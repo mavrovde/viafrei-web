@@ -1,5 +1,5 @@
 /**
- * A Land page and the index of the sixteen from the API (`WEB_API_SOURCES` `state`, viafrei-web#13), written in the
+ * A Land page and the index of the sixteen from the API (viafrei-web#13), written in the
  * main app's Land fragment contract (`renderStatePage` / `renderStateIndex` in its digest) so `StatePage.astro` and
  * `StatesPage.astro` render them unchanged: the root carries the head (`data-title`, `data-description`, `data-land`,
  * `data-land-name`, `data-lastmod`, read and stripped by `stateHeadOf`), the first block (`#page-first`, lifted by
@@ -34,7 +34,7 @@ import { entryHtml, sourceNames, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { timelineHtml } from "./motorway-page.js";
 import { LIVE_MAP_READ_MS, STATE_LIVE_MAP_ID, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
-import { extentOf, mapCard, stateFrame } from "./state-map.js";
+import { extentOf, mapCard, stateFrame, stateIndexMapHtml, type IndexLand } from "./state-map.js";
 import { distanceText } from "./place-fuel.js";
 import { AFFECTED_PATH, stationChips, stationTopRows } from "./station-top.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
@@ -622,11 +622,13 @@ export function renderStateIndex(lang: Lang, rows: readonly (BlockRead | null)[]
   if (first === undefined) return null;
   const t = BLOCKS_COPY[lang].state;
   const words = PAGE_HEAD_COPY[lang].lamp;
+  const lands: IndexLand[] = [];
   const items = STATES.map((s, i) => {
     const r = rows[i] ?? null;
     const roads = r === null || r.stale ? null : roadsOf(r.data);
     const lamp: StatusLamp = r === null || r.stale || !isObj(r.data) ? "unknown" : lampOf(r.data["lamp"]);
     const code = String(i + 1).padStart(2, "0");
+    lands.push({ href: statePath(lang, s.slug), name: landName(lang, code), assetName: landName("de", code), lamp });
     const ct = roads === null ? null : countsText(lang, landCountsOf(roads));
     let what = "";
     if (ct !== null) {
@@ -639,7 +641,7 @@ export function renderStateIndex(lang: Lang, rows: readonly (BlockRead | null)[]
   const indexTitle = `${t.indexTitle} – ViaFrei`;
   return (
     `<section class="stateindex" id="stateindex" data-title="${esc(indexTitle)}" data-description="${esc(fill(t.indexDescription, { stand: whenOf(lang, newest, now) }))}" data-robots="index, follow" data-path="/${lang}/states">` +
-    `<p class="lead">${esc(t.indexLead)}</p><ul class="stateindex__list">${items}</ul>` +
+    `<p class="lead">${esc(t.indexLead)}</p>${stateIndexMapHtml(lang, lands)}<ul class="stateindex__list">${items}</ul>` +
     `<p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>` +
     foot(lang, newest, AUTOBAHN) +
     `</section>`

@@ -3,8 +3,8 @@
  * exactly when a `GOOGLE_TAG` is configured, and which consent island a page carries follows the measured set — the
  * bar (`mountBar`, analytics/consent-ui.ts) on a measured page, the settings dialog only (`mountSettings`, which loads nothing)
  * on a page without analytics, and no island on the fuel board, which runs no script (its link goes to the Datenschutz
- * page's settings anchor). The real page components are compiled by Astro's Vite plugin over the e2e fixture's real
- * digest (loopback, no database, no network), as in `in-page-anchors.test.ts`. The browser half is
+ * page's settings anchor). The real page components are compiled by Astro's Vite plugin over the API mock
+ * (`api-mock-server.ts`: loopback, no database, no network), as in `in-page-anchors.test.ts`. The browser half is
  * `e2e/consent-1185.e2e.ts`.
  */
 import { readFileSync } from "node:fs";
@@ -14,19 +14,19 @@ import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all } from "@viafrei/design/testing";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { startApiMockServer } from "./api-mock-server.js";
 import { pathFor, type Lang } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { PRIVACY_SETTINGS_ANCHOR } from "../src/analytics/consent-store.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ORIGIN = "https://viafrei.de";
-let digest: Awaited<ReturnType<typeof startRealDigest>> | undefined;
+let api: Awaited<ReturnType<typeof startApiMockServer>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
 /** The legal pages refuse to render without the § 5 DDG identity; planted values, as `pages-content.test.ts` does. */
 const IDENTITY = { IMPRESSUM_NAME: "Erika Mustermann", IMPRESSUM_STREET: "Musterstraße 1", IMPRESSUM_CITY: "12345 Musterstadt", IMPRESSUM_EMAIL: "e@example.invalid" } as const;
-const saved: Record<string, string | undefined> = Object.fromEntries(["DIGEST_URL", ...Object.keys(IDENTITY)].map((k) => [k, process.env[k]]));
+const saved: Record<string, string | undefined> = Object.fromEntries(["VIAFREI_API_URL", ...Object.keys(IDENTITY)].map((k) => [k, process.env[k]]));
 
 type Island = "bar" | "settings" | "none";
 type Page = { readonly name: string; readonly file: string; readonly params: Record<string, string>; readonly path: string; readonly island: Island };
@@ -44,8 +44,8 @@ const pages = (lang: Lang): readonly Page[] => [
 ];
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  process.env["DIGEST_URL"] = digest.url;
+  api = await startApiMockServer();
+  process.env["VIAFREI_API_URL"] = api.url;
   Object.assign(process.env, IDENTITY);
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
@@ -60,7 +60,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await vite?.close();
-  await digest?.close();
+  await api?.close();
   for (const [k, v] of Object.entries(saved)) {
     if (v === undefined) delete process.env[k];
     else process.env[k] = v;

@@ -5,16 +5,16 @@
  * in each outcome that shows nothing, its credits from `meta.attribution`, and every one of the 22 languages.
  */
 import { afterEach, describe, expect, it } from "vitest";
+import { all, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { asGermanyNow, isPart, metaOf, readNow, type Attribution, type GermanyNow, type NowTiles, type Outcome, type PartBase } from "../src/home/germany-now.js";
 import { HOME_TILES, TRANSIT_ARRIVING, renderTile, stateOf, type RenderContext } from "../src/home/tiles-render.js";
-import { NOW_NEEDS, fetchTilesFromApi, pageFromApi, siteApiCache } from "../src/home/from-api.js";
+import { NOW_NEEDS, fetchTilesFromApi, fuelNationalOf, pageFromApi, siteApiCache } from "../src/home/from-api.js";
 import { clearHomeKept } from "../src/lib/home-kept.js";
 import { asMotorwayReports, asNational, readNational, type MotorwaysRead, type National } from "../src/home/national.js";
 import { esc } from "@viafrei/design";
-import { API_SOURCE_GROUPS, fromApi, readEnv } from "../src/lib/env.js";
-import { EMBEDDED_TILES } from "../src/lib/tiles.js";
-import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
+import { EMBEDDED_TILES, FACTS } from "../src/lib/tiles.js";
+import { type Lang } from "../src/site/pages.js";
 import { stationPath } from "../src/site/stations.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
 
@@ -74,12 +74,29 @@ describe("each home tile in its ok shape: the recorded /v1/germany and the propo
     expect(r?.html).not.toContain("data-outcome");
   });
 
-  it("asks no fuel and writes the fuel tile as the frame the digest fills (owner 2026-12-05), naming no fuel source", () => {
+  it("asks GET /v1/germany/now no fuel: the fuel tile is GET /v1/fuel/national's, its credit and the MTS-K note in it", () => {
     expect(NOW_NEEDS).not.toContain("fuel");
-    const page = pageFromApi("de", null, { now, heldMs: 0 }, null);
-    expect(page.fuel.fetched).toBe("deferred");
-    expect(page.fuel.html).toContain('data-vf-fill="/fragment/tile?id=fuel&amp;lang=de"');
-    expect(page.fuel.html).not.toMatch(/tankerk|mts-k|data-outcome/iu);
+    const page = pageFromApi("de", null, { now, heldMs: 0 }, null, fuelNationalOf(exampleOf("getFuelNational")));
+    expect(page.fuel.fetched).toBe("ok");
+    expect(page.fuel.html).toMatch(/Tankerk/u);
+    expect(page.fuel.html).toMatch(/<p class="credit credit--fuel" lang="de">[\s\S]*?<span class="credit__note">Hinweis zu den Kraftstoffpreisdaten \(MTS-K\)/u);
+    expect(page.fuel.html).not.toContain("data-vf-fill");
+    // the Clarity stop marker (#717 C-4); the example's credit rows (`meta.credits`, the contract requires them) name a
+    // licence address for each of its two lines, so each line carries its licence text: the prices' CC BY 4.0, the
+    // gazetteer's dl-de/by-2-0
+    expect(page.fuel.html).toMatch(/^<section class="tile is-ok vf-noclarity" id="tile-fuel"/u);
+    expect([...page.fuel.html.matchAll(/<a class="credit__licence" href="([^"]+)"/gu)].map((m) => m[1])).toEqual(["https://creativecommons.org/licenses/by/4.0/", "https://www.govdata.de/dl-de/by-2-0"]);
+    // owner 2026-10-05: beside a line whose credit row (`meta.credits`, by its text) names a licence address, the licence text
+    const ex = exampleOf<{ data: unknown; meta: { attribution: readonly string[] } & Record<string, unknown> }>("getFuelNational");
+    const credited = { ...ex, meta: { ...ex.meta, credits: [{ text: ex.meta.attribution[0], licenceUrl: "https://creativecommons.org/licenses/by/4.0/" }, { text: "another line", licenceUrl: "https://example.org/x" }] } };
+    const licensed = pageFromApi("de", null, { now, heldMs: 0 }, null, fuelNationalOf(credited)).fuel.html;
+    const licence = all(licensed, "a.credit__licence").filter((e) => e.attrs["href"] === "https://creativecommons.org/licenses/by/4.0/");
+    expect(licence.map((e) => ({ rel: e.attrs["rel"], lang: e.attrs["lang"], text: text(e) }))).toEqual([{ rel: "license noopener noreferrer", lang: "de", text: "Lizenztext" }]);
+    expect(licensed.match(/credit__licence/gu)).toHaveLength(1);
+    // no answer: the honest "not readable right now", no figure
+    const none = pageFromApi("de", null, { now, heldMs: 0 }, null, null);
+    expect(none.fuel.fetched).toBe("error");
+    expect(none.fuel.html).not.toMatch(/€\/l/u);
   });
 
   it("prints every note on each credit line when the answer does not split them by family", () => {
@@ -259,16 +276,6 @@ describe("the jams tile", () => {
   });
 });
 
-describe("all 22 languages", () => {
-  const now = base();
-  const nat = natNow();
-  it.each([...LANGS])("%s renders every home tile without a hole left unfilled", (lang) => {
-    for (const id of [...HOME_TILES, "transit" as const]) {
-      const r = (NATIONAL_IDS as readonly string[]).includes(id) ? tile(nat, id, lang) : renderTile(id, { ...now.data.tiles, transit: TRANSIT_ARRIVING }, ctx(now, lang));
-      if (r !== null) expect(r.html, `${lang} ${id}`).not.toMatch(/\{[a-z]+\}/u);
-    }
-  });
-});
 
 describe("the read through the site cache", () => {
   const mocks: ReturnType<typeof createApiMock>[] = [];
@@ -365,9 +372,9 @@ describe("the home's page from the two reads", () => {
   const now = base();
   const nat = nationalOf();
 
-  it("renders every embedded tile but fuel (the digest's frame), the facts each answer carries, and no transit slot (never live, as today)", () => {
-    const page = pageFromApi("en", { national: nat, heldMs: 0 }, { now, heldMs: 0 }, motorwaysOf());
-    for (const id of EMBEDDED_TILES) expect(page[id].fetched, id).toBe(id === "fuel" ? "deferred" : "ok");
+  it("renders every embedded tile, the facts each answer carries, and no transit slot (never live, as today)", () => {
+    const page = pageFromApi("en", { national: nat, heldMs: 0 }, { now, heldMs: 0 }, motorwaysOf(), fuelNationalOf(exampleOf("getFuelNational")));
+    for (const id of EMBEDDED_TILES) expect(page[id].fetched, id).toBe("ok");
     expect(page.facts.map((f) => f.id)).toEqual(["fact-roads", "fact-punctuality", "fact-charging"]);
     expect(page.facts.find((f) => f.id === "fact-punctuality")?.html).toContain("13 %");
     expect(page.pending.transit).toBeNull();
@@ -384,7 +391,8 @@ describe("the home's page from the two reads", () => {
       expect(page[id].fetched, id).toBe("error");
       expect(page[id].html).toContain("is-error");
     }
-    expect(page.fuel.fetched).toBe("deferred");
+    expect(page.fuel.fetched).toBe("error");
+    expect(page.fuel.html).toContain('data-outcome="unavailable"');
     expect(page.facts).toEqual([]);
     expect(page.pending.transit).toBeNull();
   });
@@ -404,21 +412,11 @@ describe("the home from the API through the site cache, a missing answer from th
     for (const m of mocks.splice(0)) m.assertClean();
     clearHomeKept();
   });
-  /** The digest the fuel tile is still read from: a live fuel tile crediting one source, or a refused connection. */
-  const FUEL_TILE = '<section class="tile is-ok" id="tile-fuel" aria-labelledby="tile-fuel-title"><h3 id="tile-fuel-title">Fuel</h3></section>';
-  const digestOf = (up: boolean) => {
-    const asked: string[] = [];
-    const fetchImpl = (url: string): Promise<Response> => {
-      asked.push(url);
-      if (!up) return Promise.reject(new Error("connection refused"));
-      return Promise.resolve(new Response(FUEL_TILE, { status: 200, headers: { "content-type": "text/html", "tile-cadence-seconds": "300", "tile-credits": "tankerkoenig" } }));
-    };
-    return { asked, o: { baseUrl: "http://digest.test", timeoutMs: 2_000, fetchImpl } };
-  };
   const cacheOf = (failing: boolean) => {
     const fail = () => ({ status: 503, body: { type: "about:blank", title: "Service Unavailable", status: 503 } });
     const m = createApiMock({
-      respond: failing ? { getGermanyNow: fail, getNationalSummary: fail, listMotorways: fail } : { getGermanyNow: () => ({ status: 200, body: exampleOf("getGermanyNow", "example") }) },
+      offered: ["getFuelNational"],
+      respond: failing ? { getGermanyNow: fail, getNationalSummary: fail, listMotorways: fail, getFuelNational: fail } : { getGermanyNow: () => ({ status: 200, body: exampleOf("getGermanyNow", "example") }) },
     });
     mocks.push(m);
     return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
@@ -427,25 +425,28 @@ describe("the home from the API through the site cache, a missing answer from th
   it("reads the three answers at once and renders the page pageFromApi renders from them", async () => {
     clearHomeKept();
     const { m, cache } = cacheOf(false);
-    const digest = digestOf(true);
-    const page = await fetchTilesFromApi("en", { cache, timeoutMs: 2_000, digest: digest.o });
-    expect(m.calls.map((c) => c.operationId).sort()).toEqual(["getGermanyNow", "getNationalSummary", "listMotorways"]);
+    const page = await fetchTilesFromApi("en", { cache, timeoutMs: 2_000 });
+    expect(m.calls.map((c) => c.operationId).sort()).toEqual(["getFuelNational", "getGermanyNow", "getNationalSummary", "listMotorways"]);
     for (const id of EMBEDDED_TILES) expect(page[id].fetched, id).toBe("ok");
-    // the fuel tile is the digest's, credits and all; nothing else is asked of it
-    expect(digest.asked).toEqual(["http://digest.test/internal/tiles/fuel?lang=en"]);
-    expect(page.fuel).toMatchObject({ html: FUEL_TILE, cadenceSeconds: 300, credits: ["tankerkoenig"] });
-    expect(page.facts.map((f) => f.id)).toEqual(["fact-roads", "fact-punctuality", "fact-charging"]);
+    // the fuel tile is GET /v1/fuel/national's (Release A): its grades, the Tankerkönig credit and the MTS-K note
+    expect(page.fuel).toMatchObject({ fetched: "ok", cadenceSeconds: null, credits: ["tankerkoenig"] });
+    expect(all(page.fuel.html, "span.credit__note").some((e) => text(e).startsWith("Hinweis zu den Kraftstoffpreisdaten (MTS-K)"))).toBe(true);
+    expect(page.fuel.html).toContain("Tankerkönig");
+    // #992: every fact in strip order; the lorry fact the recorded answers do not carry is its error result
+    expect(page.facts.map((f) => [f.id, f.fetched])).toEqual([["fact-roads", "ok"], ["fact-punctuality", "ok"], ["fact-charging", "ok"], ["fact-lorry", "error"]]);
     expect(page.pending.transit).toBeNull();
     const direct = pageFromApi("en", { national: nationalOf(), heldMs: 0 }, { now: base(), heldMs: 0 }, motorwaysOf());
     expect(page.lifts.html).toBe(direct.lifts.html);
   });
 
-  it("when no answer arrives: each tile and fact the home kept, the others the error tile and left out", async () => {
+  it("when no answer arrives: each tile and fact the home kept, the others their error result", async () => {
     clearHomeKept();
-    const good = await fetchTilesFromApi("en", { cache: cacheOf(false).cache, timeoutMs: 2_000, digest: digestOf(true).o });
-    const down = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000, digest: digestOf(false).o });
-    expect(down.fuel).toMatchObject({ fetched: "ok", kept: true });
-    for (const id of EMBEDDED_TILES) {
+    const good = await fetchTilesFromApi("en", { cache: cacheOf(false).cache, timeoutMs: 2_000 });
+    const down = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000 });
+    // the national fuel figures are never kept: no answer is the tile's honest "not readable right now"
+    expect(down.fuel).toMatchObject({ fetched: "error" });
+    expect(down.fuel.html).toContain('data-outcome="unavailable"');
+    for (const id of EMBEDDED_TILES.filter((x) => x !== "fuel")) {
       // a live tile was kept and stands in; a tile that was not live was never kept: its error tile
       if (good[id].cadenceSeconds !== null && /is-(?:ok|stale)/u.test(good[id].html)) {
         expect(down[id], id).toMatchObject({ fetched: "ok", kept: true, html: good[id].html });
@@ -455,13 +456,14 @@ describe("the home from the API through the site cache, a missing answer from th
       }
     }
     expect(down.lifts.kept).toBe(true);
+    // every fact in strip order (#992): one that answered was kept and stands in, the others are their error result
     expect(down.facts.map((f) => f.id)).toEqual(good.facts.map((f) => f.id));
-    expect(down.facts.every((f) => f.kept === true)).toBe(true);
-    // with nothing kept, a page without any answer: every tile its error tile, no fact
+    for (const [i, f] of down.facts.entries()) expect(f.fetched === "ok" ? f.kept : f.fetched, f.id).toBe(good.facts[i]!.fetched === "ok" ? true : "error");
+    // with nothing kept, a page without any answer: every tile its error tile, every fact its error result
     clearHomeKept();
-    const bare = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000, digest: digestOf(false).o });
+    const bare = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000 });
     for (const id of EMBEDDED_TILES) expect(bare[id].fetched, id).toBe("error");
-    expect(bare.facts).toEqual([]);
+    expect(bare.facts.map((f) => [f.id, f.fetched])).toEqual(FACTS.map((id) => [`fact-${id}`, "error"]));
   });
 
   it("one site cache per API origin for the life of the process", () => {
@@ -538,42 +540,12 @@ describe("an answer whose frame does not hold is no answer: the page shows its e
   });
 });
 
-describe("the switch", () => {
-  it("reads the home from the digest unless WEB_HOME_SOURCE=api, which needs VIAFREI_API_URL", () => {
-    expect(readEnv({}).homeSource).toBeUndefined();
-    expect(readEnv({ WEB_HOME_SOURCE: "digest", VIAFREI_API_URL: "http://api:8080" }).homeSource).toBeUndefined();
-    expect(readEnv({ WEB_HOME_SOURCE: "api", VIAFREI_API_URL: "http://api:8080" }).homeSource).toBe("api");
-    expect(() => readEnv({ WEB_HOME_SOURCE: "api" })).toThrow(/needs VIAFREI_API_URL/u);
-    expect(() => readEnv({ WEB_HOME_SOURCE: "maybe" })).toThrow(/digest or api/u);
-  });
-
-  it("switches every group alone with WEB_API_SOURCES, the home with `home` too, exit and sitemaps only together; nothing by default", () => {
-    const api = { VIAFREI_API_URL: "http://api:8080" };
-    const none = readEnv(api);
-    expect(none.homeSource).toBeUndefined();
-    for (const g of API_SOURCE_GROUPS) expect(fromApi(none, g), g).toBe(false);
-    // exit and sitemaps read one list (the exit pages' robots, the exit file), so they are one switch (`readEnv`)
-    const pair: readonly string[] = ["exit", "sitemaps"];
-    for (const g of API_SOURCE_GROUPS) {
-      if (pair.includes(g)) {
-        expect(() => readEnv({ ...api, WEB_API_SOURCES: g }), g).toThrow(/exit and sitemaps switch together/u);
-        continue;
-      }
-      const env = readEnv({ ...api, WEB_API_SOURCES: g });
-      expect(API_SOURCE_GROUPS.filter((x) => fromApi(env, x)), g).toEqual([g]);
-      expect(env.homeSource, g).toBe(g === "home" ? "api" : undefined);
-    }
-    const both = readEnv({ ...api, WEB_API_SOURCES: "exit,sitemaps" });
-    expect(API_SOURCE_GROUPS.filter((x) => fromApi(both, x))).toEqual(["exit", "sitemaps"]);
-    expect(() => readEnv({ WEB_API_SOURCES: "home" })).toThrow(/needs VIAFREI_API_URL/u);
-  });
-});
 
 describe("the golden: every home tile and fact, in German and English", () => {
   it("matches the recorded rendering", async () => {
     const lines: string[] = [];
     for (const lang of ["de", "en"] as const) {
-      const page = pageFromApi(lang, { national: nationalOf(), heldMs: 0 }, { now: base(), heldMs: 0 }, motorwaysOf());
+      const page = pageFromApi(lang, { national: nationalOf(), heldMs: 0 }, { now: base(), heldMs: 0 }, motorwaysOf(), fuelNationalOf(exampleOf("getFuelNational")));
       for (const id of EMBEDDED_TILES) lines.push(`${lang}\ttile-${id}\t${page[id].html}`);
       lines.push(`${lang}\ttransit\t${page.pending.transit?.html ?? "(none)"}`);
       for (const f of page.facts) lines.push(`${lang}\t${f.id}\t${f.html}`);

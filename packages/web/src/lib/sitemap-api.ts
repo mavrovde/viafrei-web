@@ -1,5 +1,5 @@
 /**
- * The sitemaps' lists from viafrei-api (viafrei-web#13, `WEB_API_SOURCES` `sitemaps`): the same files, the same
+ * The sitemaps' lists from viafrei-api (viafrei-web#13): the same files, the same
  * addresses and the same lastmod as the digest's lists give them (`site/sitemaps.ts` writes both), read from
  * GET /v1/catalogue/{kind} (places, exits, stations, roads, states) and the released GET /v1/motorways.
  *
@@ -168,7 +168,7 @@ export async function readExits(cache: ApiCache, timeoutMs: number = SITEMAP_API
 }
 
 /**
- * Whether the exit list (`readExits`) lists `<road>/<segment>`: the exit page's robots under `WEB_API_SOURCES` `exit`
+ * Whether the exit list (`readExits`) lists `<road>/<segment>`: the exit page's robots
  * (viafrei-web#13), from the list the exit file reads. False when no list answers within `timeoutMs` and the process
  * holds none: never indexable without the list. The page is `no-store`; the exit file is sent with `max-age=3600`
  * (`XML_HEADERS`), so a copy of the file a reader kept can trail the page's list by at most that hour.

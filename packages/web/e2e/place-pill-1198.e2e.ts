@@ -20,7 +20,7 @@ import { pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
 import { AUTOHOF_FUEL_SLUG } from "./energy-autohof.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8977;
@@ -30,18 +30,18 @@ const KEPT = { at: "ags:05111000", how: "manual", label: "Düsseldorf" };
 const base = `http://127.0.0.1:${String(PORT)}`;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 
 beforeAll(async () => {
-  digest = await startRealDigest({});
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 type Lang = "de" | "en";
@@ -50,9 +50,10 @@ const KINDS: readonly Kind[] = ["home", "place", "station", "motorway", "exit", 
 
 async function exitPath(lang: Lang): Promise<string> {
   const a7 = await (await fetch(`${base}/${lang}/autobahn/a7`)).text();
-  const href = /<a href="(a7\/exit-[a-z0-9-]+)"/u.exec(a7)?.[1];
+  // the motorway page links its exits by their full path (`motorwayExitPath`)
+  const href = new RegExp(`<a href="(/${lang}/autobahn/a7/exit-[a-z0-9-]+)"`, "u").exec(a7)?.[1];
   if (href === undefined) throw new Error("the A7 names no junction");
-  return `/${lang}/autobahn/${href}`;
+  return href;
 }
 async function pathOf(kind: Kind, lang: Lang): Promise<string> {
   switch (kind) {

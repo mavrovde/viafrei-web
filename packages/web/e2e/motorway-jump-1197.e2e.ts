@@ -15,7 +15,7 @@
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type BrowserContext, type BrowserType, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8974;
@@ -32,20 +32,20 @@ const BACK_MAX = 4;
 const TRACE_MS = 1_500;
 const ENGINES: readonly (readonly [string, BrowserType])[] = [["chromium", chromium]];
 
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 const browsers = new Map<string, Browser>();
 const url = (path: string): string => `http://127.0.0.1:${String(PORT)}${path}`;
 
 beforeAll(async () => {
-  digest = await startRealDigest({});
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1" });
   for (const [name, type] of ENGINES) browsers.set(name, await type.launch());
 });
 afterAll(async () => {
   for (const b of browsers.values()) await b.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The recorder: every scroll event and every frame, from `window.__vfStart()` for TRACE_MS. */

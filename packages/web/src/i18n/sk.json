@@ -935,6 +935,8 @@
     },
     "germany": "Celé Nemecko",
     "outsideFar": "Vaša poloha je mimo Nemecka. Zobrazujeme celé Nemecko – vyberte miesto a uvidíte jeho karty.",
+    "outsideLead": "Mimo Nemecka — najbližšie nemecké miesto: {place}, {d}",
+    "outsideCrossings": "Diaľničné hraničné priechody do Nemecka v okolí",
     "choose": "Vybrať miesto",
     "loaded": "Karty pre miesto {place} sú načítané",
     "failed": "Toto miesto sa teraz nepodarilo načítať.",
@@ -1186,7 +1188,8 @@
     },
     "offerOsm": "Tieto záznamy pochádzajú z našej databázy odvodenej z OpenStreetMap. Úplnú strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 pošleme na požiadanie bezplatne – kontakt nájdete v {link}.",
     "offerDb": "Tieto záznamy pochádzajú z našej databázy odvodenej z „{db}“. Databázu, ktorú verejne používame – bez záznamov, ktoré vydavateľ označuje ako dôverné –, pošleme ako strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 na požiadanie bezplatne – kontakt nájdete v {link}.",
-    "offerLink": "tiráži"
+    "offerLink": "tiráži",
+    "shareAlike": "Tieto údaje sú pod {source} (rovnaké šírenie), ako ich licencuje zdroj; naše spracovanie poskytujeme pod {licence}: kto ho šíri ďalej alebo z neho odvodí niečo nové, musí výsledok šíriť pod rovnakou licenciou a s týmto uvedením zdroja."
   },
   "connectNote": {
     "text": "Túto odpoveď vám AI asistent dá iba vtedy, keď je ViaFrei pripojený.",

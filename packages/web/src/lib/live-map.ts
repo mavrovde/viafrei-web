@@ -4,7 +4,7 @@
  * motorway a path inside a link to its page, the hot ones drawn again on top by reference. This script makes the SAME
  * paths live — it sends no geometry and asks for none (AC 2):
  *
- *  - it fetches the overlay (`/fragment/motorway-overlay`, the digest's `/internal/motorway/overlay`: a class and the
+ *  - it fetches the overlay (`/fragment/motorway-overlay`, from viafrei-api: a class and the
  *    words per road, the credit lines of every toggle combination, the hours of today on offer) and re-classes the
  *    paths by `<use>` groups, one per state, closure on top;
  *  - the layer toggles (Autobahn, Baustellen) and the zoom buttons appear only once that answer is in, so a page whose
@@ -16,7 +16,7 @@
  *  - hovering or focusing a line names it ("A2 · 6 Sperrungen · 3 Staus") in a tip; the name is also the link's;
  *  - the time slider asks the overlay for a past full hour of today and says on the map that it is not current;
  *  - Bahn and Wetterwarnungen (off on a first visit) ask their geometry once, when turned on (`/fragment/map-layer`,
- *    the digest's `/internal/map/rail|kreise`): DB InfraGO's lines with the station dots, and the VG2500 Kreise, put
+ *    from viafrei-api and the site's assets): DB InfraGO's lines with the station dots, and the VG2500 Kreise, put
  *    into the SAME svg under the motorways (LM4); the overlay names the warned Kreise and the script colours those;
  *    a copy of them past its TTL comes with its read time (`warnAt`, #1313), said in their list as "Stand <t>";
  *  - the CC BY-SA delay layer (Bahn's sub-toggle, LM12–LM17) is its OWN `<svg>` stacked over the base figure, filled
@@ -31,10 +31,7 @@ import { createHash } from "node:crypto";
 import { PAGE_HEAD_COPY, foldWhole } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
-import { digestFetch } from "./agent-class.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
-import type { FetchLike, TileFetchOptions } from "./tiles.js";
-import { readDeadline } from "./read-deadline.js";
 import { SETTINGS } from "./settings.js";
 
 /** The public route the script asks. */
@@ -176,7 +173,7 @@ function paintLayers() {
     while (twin.firstChild) twin.removeChild(twin.firstChild);
     if (layers.warn && ks) for (var t = 0; t < ks.length; t++) twin.appendChild(li(ks[t][2]));
     if (layers.warn && !ks) twin.appendChild(li(word("lmap__warnpast")));
-    if (layers.warn && ks && typeof shown.warnAt === "string") twin.appendChild(li(word("lmap__asof").replace("{t}", shown.warnAt)));
+    if (layers.warn && ks && typeof shown.warnAt === "string") twin.appendChild(li(word("lmap__asof").replace("{t}", function () { return shown.warnAt; })));
     twin.hidden = !twin.firstChild;
   }
   var lgs = fig.querySelectorAll(".lmap__lg");
@@ -362,7 +359,7 @@ function load(h, tries) {
       }
       if (at !== h) return;
       shown = p;
-      status.textContent = blank(p) ? word("lmap__none") : word("lmap__asof").replace("{t}", p.at);
+      status.textContent = blank(p) ? word("lmap__none") : word("lmap__asof").replace("{t}", function () { return p.at; });
       fig.classList.add("lmap--past");
       paint();
     })
@@ -387,7 +384,7 @@ export function hasLiveMap(html: string): boolean {
 
 /** #1183 part 5: the home's slot for the national live map, filled by the loader (never by the server: the home's byte budget). */
 export const HOME_LIVE_MAP_SLOT = "lmap-home-slot";
-/** The public route of the home's figure (the digest's `/internal/map/live`). */
+/** The public route of the home's figure. */
 export const LIVE_MAP_FIGURE_ROUTE = "/fragment/live-map";
 /** The public route of the live map's script as a file, the one the home's loader adds (`'strict-dynamic'` trusts it). */
 export const LIVE_MAP_SCRIPT_ROUTE = "/fragment/live-map.js";
@@ -398,6 +395,8 @@ export const LIVE_MAP_SCRIPT_ROUTE = "/fragment/live-map.js";
  * by `liveMapScriptFile`. Nothing happens without fetch; a figure that does not arrive leaves the slot empty and hidden.
  */
 export const LIVE_MAP_LOADER_JS = `var slot = document.getElementById("${HOME_LIVE_MAP_SLOT}");
+// the file it adds carries the page's nonce, as every script of the page does ('strict-dynamic' trusts it either way)
+var nonce = document.currentScript ? document.currentScript.nonce : "";
 if (!slot || typeof fetch !== "function") return;
 fetch("${LIVE_MAP_FIGURE_ROUTE}?lang=" + C.lang, { credentials: "omit", headers: { accept: "text/html" } })
   .then(function (r) { return r.status === 200 ? r.text() : null; })
@@ -407,6 +406,7 @@ fetch("${LIVE_MAP_FIGURE_ROUTE}?lang=" + C.lang, { credentials: "omit", headers:
     slot.hidden = false;
     var s = document.createElement("script");
     s.src = "${LIVE_MAP_SCRIPT_ROUTE}?lang=" + C.lang + "&v=" + C.v;
+    if (nonce) s.nonce = nonce;
     document.head.appendChild(s);
   })
   .catch(function () {});`;
@@ -458,7 +458,7 @@ export const HOME_LIVE_MAP_FOLD = "lmap__homefold";
  * eight screens.
  */
 export function homeMapFold(lang: Lang, figure: string): string {
-  const label = PAGE_HEAD_COPY[lang].showCounted.replace("{x}", PAGE_HEAD_COPY[lang].map).replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
+  const label = PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => PAGE_HEAD_COPY[lang].map).replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
   return foldWhole(lang, figure, label, HOME_LIVE_MAP_FOLD);
 }
 
@@ -471,41 +471,6 @@ export function homeMapFoldTag(lang: Lang): string {
   return createHash("sha256").update(homeMapFold(lang, "")).digest("hex").slice(0, 10);
 }
 
-/** GET `/fragment/live-map?lang=<l>`: the digest's home figure checked in its shape, in its own fold (`homeMapFold`), revalidated by its ETag and the fold's (`homeMapFoldTag`). */
-export async function liveMapFigureRoute(req: Request, o: TileFetchOptions): Promise<Response> {
-  if (req.method !== "GET") return empty(405, { allow: "GET" });
-  const q = new URL(req.url).searchParams;
-  const lang = q.get("lang") ?? "";
-  if (!isLang(lang) || [...q.keys()].some((k) => k !== "lang")) return empty(400);
-  const fold = `-f${homeMapFoldTag(lang)}"`;
-  // A tag is forwarded only when it was made with THIS wrapper; another (an older release's) asks unconditionally.
-  const asked = req.headers.get("if-none-match");
-  const inner = asked !== null && asked.endsWith(fold) ? `${asked.slice(0, -fold.length)}"` : null;
-  const deadline = readDeadline(o.timeoutMs);
-  try {
-    const get: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-    const r = await get(`${o.baseUrl}/internal/map/live?lang=${lang}`, { signal: deadline.signal, headers: { accept: "text/html", ...(inner !== null && ETAG.test(inner) ? { "if-none-match": inner } : {}) } });
-    const etag = r.headers.get("etag");
-    const own: Record<string, string> = { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "no-cache" };
-    if (etag !== null && ETAG.test(etag)) own["etag"] = `${etag.slice(0, -1)}${fold}`;
-    if (r.status === 304) {
-      delete own["content-type"];
-      return new Response(null, { status: 304, headers: own });
-    }
-    if (r.status === 404) return empty(404);
-    const body = r.status === 200 ? await r.text() : "";
-    if (r.status !== 200 || !isHomeFigure(body)) return empty(502);
-    return new Response(homeMapFold(lang, body), { status: 200, headers: own });
-  } catch {
-    return empty(504);
-  } finally {
-    deadline.clear();
-  }
-}
-/** What the overlay route answers with, beside the body. */
-const HEADERS = { "content-type": "application/json; charset=utf-8", "x-robots-tag": "noindex" } as const;
-/** A strong ETag as the digest writes it (`fragmentEtag`, `platformEtag`). */
-const ETAG = /^"mw-[a-z0-9]+-[A-Za-z0-9_-]{16}(?:-[a-z]+)?"$/;
 const empty = (status: number, extra: Record<string, string> = {}): Response => new Response(null, { status, headers: { "cache-control": "no-store", ...extra } });
 
 /** The sixteen combinations of the four toggles (roads, works, rail, warn), as the digest keys them. */
@@ -533,43 +498,6 @@ export function isOverlay(body: string): boolean {
   return o.roads.every((r) => Array.isArray(r) && r.length === 4 && typeof r[0] === "string" && ["", "free", "roadworks", "jam", "closure"].includes(r[1] as string) && (r[2] === 0 || r[2] === 1) && typeof r[3] === "string");
 }
 
-/**
- * GET `/fragment/motorway-overlay?lang=<l>[&h=<hour>]`: the digest's overlay passed on — 200 with its ETag (now:
- * revalidated on every ask, `no-cache`; a past hour: kept ten minutes), a 304 for an unchanged one, a 503 with
- * `Retry-After` while a frame is still being read, and anything else refused. No position, no person: the hour is a
- * number of today, the language one of the site's (LM23).
- */
-export async function motorwayOverlayRoute(req: Request, o: TileFetchOptions): Promise<Response> {
-  if (req.method !== "GET") return empty(405, { allow: "GET" });
-  const q = new URL(req.url).searchParams;
-  const lang = q.get("lang") ?? "";
-  const h = q.get("h");
-  if (!isLang(lang) || (h !== null && !/^(?:[0-9]|1[0-9]|2[0-3])$/.test(h)) || [...q.keys()].some((k) => k !== "lang" && k !== "h")) return empty(400);
-  const asked = req.headers.get("if-none-match");
-  const hour = h === null ? "" : `&h=${h}`;
-  const deadline = readDeadline(o.timeoutMs);
-  try {
-    const get: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-    const r = await get(`${o.baseUrl}/internal/motorway/overlay?lang=${lang}${hour}`, { signal: deadline.signal, headers: { accept: "application/json", ...(asked !== null && ETAG.test(asked) ? { "if-none-match": asked } : {}) } });
-    const etag = r.headers.get("etag");
-    const own: Record<string, string> = { ...HEADERS, "cache-control": h === null ? "no-cache" : "private, max-age=600" };
-    if (etag !== null && ETAG.test(etag)) own["etag"] = etag;
-    if (r.status === 304) {
-      delete own["content-type"];
-      return new Response(null, { status: 304, headers: own });
-    }
-    if (r.status === 503) return empty(503, { "retry-after": /^\d{1,2}$/.test(r.headers.get("retry-after") ?? "") ? r.headers.get("retry-after")! : "1" });
-    if (r.status === 404) return empty(404);
-    const body = r.status === 200 ? await r.text() : "";
-    if (r.status !== 200 || !isOverlay(body)) return empty(502);
-    return new Response(body, { status: 200, headers: own });
-  } catch {
-    return empty(504);
-  } finally {
-    deadline.clear();
-  }
-}
-
 /** A geometry layer the script may put into the base svg: one `<g>` of the layer's class, paths, circles and same-site links only. */
 export function isGeoLayer(kind: "rail" | "kreise", body: string): boolean {
   if (!body.startsWith(`<g class="lmap__${kind}"`) || !body.endsWith("</g>") || UNSAFE.test(body)) return false;
@@ -592,38 +520,3 @@ export function isSaLayer(body: string): boolean {
   return o.stations.every((s) => Array.isArray(s) && s.length === 3 && typeof s[0] === "string" && /^[a-z0-9-]+$/.test(s[0]) && (s[1] === "late" || s[1] === "bad") && typeof s[2] === "string");
 }
 
-/**
- * GET `/fragment/map-layer?l=rail|kreise|sa&lang=<l>` (#1183): the digest's `/internal/map/<l>` passed on only in its
- * shape — the two geometry layers kept a day with their ETag, the CC BY-SA layer revalidated on every ask, a 503 with
- * `Retry-After` while it is still being read. No position, no person (LM23).
- */
-export async function mapLayerRoute(req: Request, o: TileFetchOptions): Promise<Response> {
-  if (req.method !== "GET") return empty(405, { allow: "GET" });
-  const q = new URL(req.url).searchParams;
-  const lang = q.get("lang") ?? "";
-  const l = q.get("l") ?? "";
-  if (!isLang(lang) || !["rail", "kreise", "sa"].includes(l) || [...q.keys()].some((k) => k !== "lang" && k !== "l")) return empty(400);
-  const asked = req.headers.get("if-none-match");
-  const deadline = readDeadline(o.timeoutMs);
-  try {
-    const get: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-    const path = l === "sa" ? "rail-sa" : l;
-    const r = await get(`${o.baseUrl}/internal/map/${path}?lang=${lang}`, { signal: deadline.signal, headers: { accept: l === "sa" ? "application/json" : "image/svg+xml", ...(asked !== null && ETAG.test(asked) ? { "if-none-match": asked } : {}) } });
-    const etag = r.headers.get("etag");
-    const own: Record<string, string> = { "content-type": l === "sa" ? "application/json; charset=utf-8" : "image/svg+xml; charset=utf-8", "x-robots-tag": "noindex", "cache-control": l === "sa" ? "no-cache" : "public, max-age=86400" };
-    if (etag !== null && ETAG.test(etag)) own["etag"] = etag;
-    if (r.status === 304) {
-      delete own["content-type"];
-      return new Response(null, { status: 304, headers: own });
-    }
-    if (r.status === 503 && l === "sa") return empty(503, { "retry-after": /^\d{1,2}$/.test(r.headers.get("retry-after") ?? "") ? r.headers.get("retry-after")! : "1" });
-    if (r.status === 404) return empty(404);
-    const body = r.status === 200 ? await r.text() : "";
-    if (r.status !== 200 || !(l === "sa" ? isSaLayer(body) : isGeoLayer(l as "rail" | "kreise", body))) return empty(502);
-    return new Response(body, { status: 200, headers: own });
-  } catch {
-    return empty(504);
-  } finally {
-    deadline.clear();
-  }
-}

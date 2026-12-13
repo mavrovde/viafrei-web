@@ -115,7 +115,13 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Åbn i kortappen"
-    }
+    },
+    "germanOnlyText": "Teksten findes kun på tysk",
+    "translationPending": "oversættelse på vej",
+    "fullText": "Hele teksten",
+    "autoTranslation": "Automatisk oversættelse",
+    "originalGerman": "Original (tysk)",
+    "translatedNote": "Automatisk oversat af ViaFrei; den tyske original er gældende."
   },
   "mw": {
     "page": {
@@ -137,6 +143,10 @@
       "byDirection": "Efter retning",
       "direction": "{dir}: {counts}",
       "noDirection": "ingen retning angivet",
+      "nextClosure": "Næste planlagte totalspærring: {where}, fra {t}",
+      "jamTotalsHead": "Tidstab pr. retning",
+      "jamTotal": "{dir}: +{m} min. ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} nu: kø, spærringer og vejarbejde, live fra Autobahn GmbH – med alle tilslutningsanlæg og motorvejskryds.",
       "stand": "pr. {t}",
       "n": {
@@ -185,7 +195,11 @@
       "title": "{road} {exit}: kø, vejarbejde, spærringer nu – ViaFrei",
       "plain": "{road} {exit}: spærringer, kø og vejarbejde ved dette tilslutningsanlæg, live fra motorvejsoperatøren.",
       "introNow": "{junction} ({road}) – meldt nu: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – lige nu er intet meldt ({stand})."
+      "introQuiet": "{junction} ({road}) – lige nu er intet meldt ({stand}).",
+      "nav": "Langs {road}",
+      "prev": "Forrige: {junction}",
+      "next": "Næste: {junction}",
+      "whole": "Hele {road}"
     },
     "cards": {
       "kind": {
@@ -225,6 +239,7 @@
       "dataDate": "data pr. {d}",
       "sources": "kilder: {list}",
       "quiet": "Intet meldt:",
+      "refBlock": "Broer og grænser",
       "checked": "kontrolleret {t}",
       "never": "endnu ikke læst",
       "onAsk": "priser ved forespørgsel"
@@ -267,6 +282,20 @@
       "more": "Flere grunde i listerne nedenfor: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Grunde",
+      "how": {
+        "head": "Sådan fastsættes trafiklyset",
+        "red": "Rød ved totalspærring af kørebanen, en spøgelsesbilist, genstande, personer eller dyr på vejen, en ulykke med spærring, en vejrvarsel på niveau {red} eller en kø med {m} minutters forsinkelse eller mere.",
+        "yellow": "Gul ved en kortere kø, vejarbejde med indsnævring, en anden trafikadvarsel, en vejrvarsel på niveau {yellow}, glat føre i vejvejrsprognosen, en spærret til- eller frakørsel — eller når en kilde mangler eller er forældet.",
+        "green": "Grøn kun, når intet af dette er meldt, og meldingerne fra Autobahn GmbH, varslerne fra Deutscher Wetterdienst og, for hver delstat i området, en egen kilde fra politiet er aktuelle. Grøn er ingen garanti for fri vej.",
+        "position": "Med din position tæller alt inden for den valgte radius langs motorvejen, der ligger foran dig i den valgte kørselsretning; det, der ligger bag dig eller på den modsatte kørebane, tæller ikke. Er du mere end {km} fra motorvejen, regnes der fra det nærmeste tilslutningsanlæg.",
+        "read": "Læst: Autobahn GmbH (spærringer, køer, trafikadvarsler, vejarbejde), trafikmeldinger fra politi og delstater (for de delstater, vi har en egen kilde for), broernes tilstand i Slesvig-Holsten og Deutscher Wetterdienst (varsler, vejvejr).",
+        "notRead": "Ingen farve fra: omkørsler, grænseovergange, lastbilnet, parkering og opladning. En delstat uden aktuel egen kilde fra politiet holder lyset på gul."
+      },
+      "pos": {
+        "here": "ved din position",
+        "ahead": "{km} foran dig",
+        "away": "{km} væk"
+      },
       "sight": {
         "autobahnStale": "Begrænset sigt: meldingerne fra Autobahn GmbH er måske forældede (pr. {t})",
         "autobahnMissing": "Begrænset sigt: meldingerne fra Autobahn GmbH kan ikke læses lige nu"
@@ -297,6 +326,7 @@
       "note": "Den anden motorvejs trafiklys er det, dens egen side viser for dette kryds, efter samme regel; gråt betyder, at vi ikke har læst det lige nu.",
       "connects": "forbundet med {roads}",
       "relatedHead": "Forbundet uden motorvejskryds",
+      "relatedRows": "Afgreninger og afbrydelser",
       "relatedLink": "{road} på dette sted",
       "spur": "afgrener fra {road} ved {junction}",
       "joins": "{road} begynder eller ender på den ved {junction}",
@@ -347,7 +377,13 @@
       "osmCap": "Vist: {n} af {m}, i rækkefølge langs vejen. Vælg en strækning for at se alle.",
       "osm": "Flere parkeringspladser og parkeringshuse ifølge OpenStreetMap",
       "offer": "Disse poster stammer fra vores database, der er afledt af OpenStreetMap. En fuldstændig, maskinlæsbar kopi (CSV) under ODbL 1.0 sender vi gratis på forespørgsel – kontaktoplysninger i {link}.",
-      "offerLink": "kolofonen"
+      "offerLink": "kolofonen",
+      "sa": {
+        "headTrucklounge": "Lastbilparkeringer fra databasen „{db}“ (ODbL), holdt for sig — ikke afstemt med oplysningerne ovenfor",
+        "headNrwPr": "P+R-anlæg fra {db} ({lic}), holdt for sig — ikke afstemt med oplysningerne ovenfor",
+        "offer": "Disse poster stammer fra vores database, der er afledt af „{db}“. Den database, vi bruger offentligt – uden de poster, udgiveren markerer som fortrolige – sender vi som maskinlæsbar kopi (CSV) under ODbL 1.0 gratis på forespørgsel – kontaktoplysninger i {link}.",
+        "notHeld": "ingen aktuel belægning hos os"
+      }
     },
     "charging": {
       "head": "Opladning",
@@ -430,6 +466,7 @@
       "title": "Skematisk kort over {road}",
       "desc": "{road} fra {a} til {b}, tegnet skematisk gennem tilslutningsanlæggene, med de meldte spærringer, vejarbejder og køer.",
       "schematic": "Skematisk: linjen forbinder punkterne i Location Code List i deres rækkefølge – ikke målfast, intet navigationskort. Hvor listen har et hul, er linjen også afbrudt.",
+      "gap": "Afbrudt mellem {a} og {b}: Location Code List angiver intet forløb derimellem, så vi tegner ingen linje dér.",
       "sources": "Kortets kilder",
       "legend": "Signaturforklaring",
       "closure": "Spærring",
@@ -439,8 +476,11 @@
       "notDrawn": "Meldinger, der ligger for langt fra linjen og kun står i listerne: {n}.",
       "stand": "Status {t}",
       "parking": "Rasteplads eller lastbilparkering",
+      "amenities": "Faciliteter ifølge udgiveren",
       "charging": "Ladestation",
-      "weather": "Vejvejrstation"
+      "weather": "Vejvejrstation",
+      "warning": "Strækning med en officiel varsel fra DWD",
+      "marksCredit": "Markeringer af varslerne:"
     },
     "rules": {
       "head": "På alle motorveje",
@@ -528,7 +568,37 @@
         "playground": "legeplads: findes ikke",
         "wifi": "wi-fi: findes ikke",
         "security": "overvåget område: findes ikke"
-      }
+      },
+      "chips": {
+        "legend": "Vis kun anlæg med:",
+        "truck": "Lastbilpladser",
+        "free": "ledige nu",
+        "nearLegend": "I nærheden ifølge OpenStreetMap:",
+        "nearHint": "I luftlinje, inden for en fast radius om anlægget, ikke fra udgiveren. Hvor intet er nævnt: ukendt, ikke udelukket — OpenStreetMap kender kun navngivne objekter.",
+        "stated": {
+          "n_zero": {
+            "other": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket.",
+            "one": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket."
+          },
+          "n_one": {
+            "other": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket.",
+            "one": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket."
+          },
+          "n_few": {
+            "other": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket.",
+            "one": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket."
+          },
+          "n_many": {
+            "other": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket.",
+            "one": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket."
+          },
+          "n_other": {
+            "other": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket.",
+            "one": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket."
+          }
+        }
+      },
+      "nearRoad": "I nærheden ifølge OpenStreetMap (i luftlinje, adgang ikke kontrolleret): {list}"
     },
     "intro": {
       "route": "{road} går fra {a} til {b}",
@@ -541,6 +611,12 @@
       "interchanges": {
         "one": " (heraf {n} motorvejskryds)",
         "other": " (heraf {n} motorvejskryds)"
+      },
+      "gap": "; forløbet er afbrudt mellem {a} og {b}",
+      "gaps2": "; forløbet er afbrudt mellem {a} og {b} og mellem {c} og {d}",
+      "gapsN": {
+        "one": "; forløbet er afbrudt {n} sted",
+        "other": "; forløbet er afbrudt {n} steder"
       },
       "end": "."
     },
@@ -697,6 +773,66 @@
         "weihnacht1": "1. juledag",
         "weihnacht2": "2. juledag"
       }
+    },
+    "filter": {
+      "head": "Strækning og retning",
+      "from": "Fra",
+      "to": "Til",
+      "start": "Begyndelse",
+      "end": "Slutning",
+      "dir": "Retning",
+      "both": "begge retninger",
+      "towards": "mod {name}",
+      "layers": "Vis",
+      "layer": {
+        "events": "Meldinger",
+        "parking": "Parkering",
+        "charging": "Opladning",
+        "weather": "Vejr",
+        "cameras": "Kameraer"
+      },
+      "apply": "Vis",
+      "whole": "Hele motorvejen",
+      "shown": "Vist: fra {a} til {b}",
+      "shownDir": "kun mod {name}",
+      "noDirection": "Meldinger uden genkendelig retning forbliver synlige i begge retninger.",
+      "noLayer": "Intet lag valgt – vælg ovenfor, hvad der skal vises.",
+      "all": "Alle",
+      "none": "Ingen",
+      "allLabel": "Vælg alle lag",
+      "noneLabel": "Ingen – fravælg alle lag",
+      "typed": {
+        "AS": "tilslutningsanlæg {n}",
+        "AK": "motorvejskryds {n}",
+        "AD": "motorvejsforgrening {n}"
+      },
+      "radiusStart": "Start på din radius ({a})",
+      "radiusEnd": "Slut på din radius ({b})"
+    },
+    "you": {
+      "youLabel": "Du er her",
+      "youBetween": "mellem {a} og {b}",
+      "youAt": "ved {a}",
+      "youEntry": "Hvis du kører på motorvejen ved den nærmeste påkørsel, {junction} ({km} fra din placering), er du her",
+      "youEntryPlace": "Hvis du kører på motorvejen ved den nærmeste påkørsel, {junction} ({km} fra {place}), er du her",
+      "towards": "{km} mod {to}",
+      "towardsEntry": "{km} fra påkørslen mod {to}",
+      "here": "her, hvor du er",
+      "hereEntry": "ved påkørslen",
+      "crow": "i luftlinje",
+      "mapEntry": "Nærmeste påkørsel {junction} – forbundet med en stiplet linje til din position",
+      "mapEntryIp": "Nærmeste påkørsel {junction} – forbundet med en stiplet linje til din omtrentlige placering",
+      "mapEntryChosen": "Nærmeste påkørsel {junction} – forbundet med en stiplet linje til det valgte sted",
+      "ahead": "{km} foran dig",
+      "behind": "{km} bag dig",
+      "aheadEntry": "{km} fra påkørslen, foran dig",
+      "behindEntry": "{km} fra påkørslen, bag dig",
+      "behindMore": {
+        "one": "{n} bag dig",
+        "other": "{n} bag dig"
+      },
+      "mapAhead": "Strækning foran dig",
+      "mapBehind": "Strækning bag dig"
     }
   },
   "fuel": {
@@ -822,9 +958,14 @@
       "free": "ledige: {n}",
       "pct": "{p} % optaget",
       "full": "fuldt",
-      "closed": "lukket"
+      "closed": "lukket",
+      "near": {
+        "osm": "I nærheden ifølge OpenStreetMap (i luftlinje): {list}",
+        "charger": "I nærheden (i luftlinje): {list}"
+      }
     },
     "stations": {
+      "here": "denne station",
       "none": "Ifølge køreplanen er der intet stoppested inden for {d}.",
       "error": "Stoppestederne i nærheden og deres afgange kan vi ikke oplyse lige nu.",
       "mode": {
@@ -851,7 +992,46 @@
         "stand": "perron {p}",
         "noForecast": "ingen prognose"
       },
-      "timetable": "køreplan"
+      "timetable": "køreplan",
+      "survey": {
+        "label": "BFRK-registrering, ukontrolleret",
+        "labelChecked": "BFRK-registrering",
+        "labelBy": "registrering ved {by}",
+        "lifts": {
+          "one": "{n} elevator",
+          "other": "{n} elevatorer"
+        },
+        "ramps": {
+          "one": "{n} rampe",
+          "other": "{n} ramper"
+        },
+        "guidance": {
+          "one": "{n} perron med ledelinjer for blinde",
+          "other": "{n} perroner med ledelinjer for blinde"
+        },
+        "boardingLevel": {
+          "one": "{n} perron med trinfri indstigning",
+          "other": "{n} perroner med trinfri indstigning"
+        },
+        "boardingLimited": {
+          "one": "{n} perron delvist trinfri",
+          "other": "{n} perroner delvist trinfri"
+        },
+        "boardingNone": {
+          "one": "{n} perron ikke trinfri",
+          "other": "{n} perroner ikke trinfri"
+        },
+        "stepFreeYes": "trinfri",
+        "stepFreePartial": "delvist trinfri"
+      },
+      "facilities": "Faciliteter",
+      "facility": {
+        "elevator": "Elevatorer",
+        "escalator": "Rulletrapper",
+        "travelator": "Rullefortove",
+        "other": "Andre anlæg"
+      },
+      "outOfService": "ude af drift"
     },
     "needs": {
       "lead": "De nærmeste inden for {d} ifølge OpenStreetMap",
@@ -903,10 +1083,19 @@
     "ampel": {
       "head": "Trafiklys for {place}",
       "scope": "Inden for {km} af {place}.",
-      "sightRoads": "Begrænset udsyn: trafikmeldingerne for dette sted kan ikke læses lige nu"
+      "sightRoads": "Begrænset udsyn: trafikmeldingerne for dette sted kan ikke læses lige nu",
+      "map": {
+        "title": "Kort: {km} omkring",
+        "desc": "Grunde markeret på kortet: {n}. Listen over grunde er kortet i ord.",
+        "caption": "Skematisk kort – ikke til navigation.",
+        "stand": "Status {t}"
+      }
     },
     "motorways": {
-      "lead": "Motorveje inden for {d}, nærmeste først"
+      "lead": "Motorveje inden for {d}, nærmeste først",
+      "pageLink": "Alle meldinger om {road} →",
+      "indexLink": "Alle motorveje",
+      "near": "I nærheden"
     },
     "neighbours": {
       "lead": "De nærmeste store og mellemstore byer inden for {d}, hver med lyset for sine motorveje:",
@@ -1117,6 +1306,27 @@
         "noOccupancy": "byen offentliggør ingen belægning — om en plads er ledig, vides ikke",
         "onSite": "skiltningen på stedet gælder"
       }
+    },
+    "lorry": {
+      "head": "For lastbiler",
+      "block": "Begrænsninger for lastbiler inden for {km} km ({who}):",
+      "odblHeld": "særskilt ført database under ODbL 1.0",
+      "more": "Flere poster i området: {n}",
+      "moreUnnamed": "heraf uden angivet gade: {m}",
+      "unnamedOnly": "Poster i området, alle uden angivet gade: {n}",
+      "notAllClear": "Det er ingen frigivelse: skiltningen på stedet gælder.",
+      "priority": "Prioriteret net for lastbiler: nærmeste strækning {d}",
+      "priorityRoads": "Prioriterede ruter for lastbiler i området: {roads} (nærmeste strækning {d})",
+      "long": "Positivnet for lange lastbiler i nærheden: {roads}",
+      "hamburg2015": "Hamborg, status 2015",
+      "binding": "Bindende er bilaget til § 2 Abs. 1 i LKWÜberlStVAusnV.",
+      "notice": "Udgiveren oplyser, at dataene ikke gør krav på at være fuldstændige eller korrekte, ikke har nogen juridisk eller officiel betydning og ikke egner sig til navigation eller lignende formål.",
+      "hbCondition": "VMZ Bremens højder og vægte vises her, som de er offentliggjort (læst den {date}). Kun skiltningen på stedet er bindende; dataene er ikke beregnet til rutevejledning. Mangler en oplysning, betyder det ikke, at der ikke er nogen begrænsning.",
+      "banNote": "Kørselsforbud for lastbiler vises her som information, ikke som juridisk rådgivning: kun skiltningen på stedet siger, hvem og hvornår et forbud gælder for.",
+      "heavyTransport": "Net for særtransport og tung transport: nærmeste strækning {d}",
+      "heavyTransportNote": "Nettet for særtransport og tung transport hjælper ved en ansøgning i VEMAGS og er ingen tilladelse: en særtransport eller tung transport kræver sin egen tilladelse eller dispensation (§ 29 Abs. 3, § 46 Abs. 1 StVO), og skiltningen på stedet gælder. Nettet er LBV’s sammenstilling af de oftest benyttede ruter; det angiver ingen tilladte mål, vægte eller akseltryk, og den rute, en transport må køre, fastsættes af dens tilladelse.",
+      "noneListed": "ingen begrænsning for lastbiler registreret inden for {km} km ({who}) — det er ingen frigivelse, skiltningen på stedet gælder",
+      "direction": "retning {dir}"
     }
   },
   "board": {
@@ -1206,6 +1416,7 @@
       "liftUnknown": "tilstand ukendt",
       "liftReason": "Årsag: {r}",
       "liftNumber": "anlæg nr. {n}",
+      "liftPlatform": "spor {p}",
       "liftsNone": "Der er ingen elevatorer eller rulletrapper registreret for denne station.",
       "liftsError": "Elevatorerne og rulletrapperne kan ikke læses lige nu.",
       "liftKind": {
@@ -1242,6 +1453,7 @@
         "track": "Spor {p}",
         "stop": "Stoppested {p}",
         "stand": "Busstoppested {p}",
+        "standSev": "Busstoppested {p} (togbus)",
         "groups": {
           "track": "Spor",
           "stop": "Stoppested",
@@ -1320,7 +1532,9 @@
       "roadsNone": "Ingen trafikmelding inden for {d}.",
       "roadsError": "Trafikmeldingerne kan ikke læses lige nu.",
       "map": "Kort: stationen i midten, stoppestederne med deres bogstaver",
-      "alerts": "Meddelelser ved dette stoppested"
+      "alerts": "Meddelelser ved dette stoppested",
+      "back": "Tilbage til {name}",
+      "stopLead": "{d} fra {name} station"
     },
     "parkingCharging": {
       "title": "Parkering og opladning",
@@ -1344,7 +1558,10 @@
       "found": "{n} resultater for “{q}”",
       "none": "Ingen station passer til “{q}”.",
       "allIn": "Alle stationer i {land}",
-      "count": "{n} stationer"
+      "count": "{n} stationer",
+      "nearHead": "Stationer i nærheden",
+      "nearLead": "De nærmeste stationer ved {place}, i luftlinje:",
+      "nearNone": "Vi kender ingen station inden for {km} km fra {place}."
     }
   },
   "state": {
@@ -1372,6 +1589,7 @@
     "indexTitle": "De 16 tyske delstater: motorveje nu",
     "indexDescription": "Alle 16 tyske delstater med meldingerne på deres motorveje, status {stand}.",
     "indexLead": "De 16 tyske delstater, hver med sin egen side: motorvejene nu, de største byer og nabodelstaterne.",
+    "indexMap": "Kort over de 16 delstater, hver med sin lampe",
     "indexNothing": "intet meldt",
     "firstLine": "Motorveje i {land}: {counts}",
     "roads": "Veje",
@@ -1453,7 +1671,19 @@
     "outOfOrder": "ude af drift",
     "staleOnly": "status fra {t} — måske forældet",
     "type2": "Type 2",
-    "stand": "pr. {t}"
+    "stand": "pr. {t}",
+    "fuelTitle": "{name} i {town}: tankstation",
+    "fuelTitleNoTown": "{name}: tankstation",
+    "fuelDescription": "Tankstation {name}, {address}: adresse, de senest meldte brændstofpriser med tidspunkt, ladestationer og motorvejsfrakørsel i nærheden.",
+    "fuelLead": "Tankstationen med adresse, de senest meldte priser og det, der er i nærheden.",
+    "prices": "Brændstofpriser",
+    "loading": "Priserne indlæses …",
+    "failed": "Priserne kan ikke hentes lige nu.",
+    "noScript": "Denne side skal bruge JavaScript for at indlæse priserne.",
+    "wholeDay": "Døgnåbent",
+    "around": "I nærheden",
+    "nearFuel": "Tankstationer i nærheden",
+    "allFuel": "Brændstofpriser i Tyskland"
   },
   "lmap": {
     "layers": "Lag",
@@ -1490,5 +1720,107 @@
     "mapHot": "med spærring eller kø nu",
     "mapHead": "Oversigt",
     "nothing": "intet meldt"
+  },
+  "road": {
+    "lead": "Spærringer og vejarbejde på {road} ud fra meldingerne fra vejmyndighederne og politiet.",
+    "leadLand": "Spærringer og vejarbejde på {road} i {land} ud fra meldingerne fra vejmyndighederne og politiet.",
+    "closures": "Spærringer: {n}",
+    "works": "Vejarbejde: {n}",
+    "now": "Gælder nu",
+    "soon": "Varslet",
+    "ended": "Afsluttet inden for de sidste 7 dage",
+    "none": "På {road} er der i øjeblikket ingen meldt spærring og intet vejarbejde.",
+    "since": "siden {t}",
+    "until": "indtil {t}",
+    "endedAt": "afsluttet {t}",
+    "near": "ved {place}",
+    "noPoint": "Udgiveren angav intet sted.",
+    "germanOnly": "Meldingens tekst står på den tyske side.",
+    "detour": "Omkørsel via {via}",
+    "more": "Flere meldinger: {n}",
+    "stand": "Status {t}",
+    "places": "Steder ved {road}",
+    "sources": "Kilder",
+    "title": "{road} {place}: aktuelle spærringer og vejarbejde",
+    "titleNoPlace": "{road}: aktuelle spærringer og vejarbejde",
+    "descNow": "{road} nu: {counts}. Steder, tider og omkørsler, status {stand}.",
+    "descQuiet": "{road}: i øjeblikket ingen meldt spærring og intet vejarbejde, status {stand}."
+  },
+  "mwIndex": {
+    "townHits": "“{q}” på disse motorveje",
+    "atJunctions": "ved {junctions}",
+    "near": "Motorveje inden for {d} fra {place}:",
+    "nearNone": "Ingen motorvej inden for {d} fra {place}.",
+    "hint": "Efter nummer, afkørsel eller by, for eksempel 7.",
+    "noMatch": "Ingen motorvej, afkørsel eller by “{q}” fundet.",
+    "page": {
+      "nothing": "intet meldt",
+      "liveError": "Live-tallene kan ikke læses lige nu; motorvejenes sider svarer måske stadig.",
+      "stale": "Tal pr. {t} – ikke aktuelle, derfor vises ingen.",
+      "countsNote": "Vi beregner disse tal én gang pr. aflæsning af Autobahn GmbH, med de samme forespørgsler, din AI-assistent svarer ud fra; hver motorvejs side nævner hver melding for sig."
+    },
+    "extras": {
+      "search": "Find en motorvej",
+      "searchButton": "Søg",
+      "sort": "Rækkefølge",
+      "sortWorst": "Hårdest ramt nu først",
+      "sortNumber": "Efter nummer",
+      "found": {
+        "one": "{n} motorvej for „{q}“",
+        "other": "{n} motorveje for „{q}“"
+      },
+      "noMatch": "Ingen motorvej med nummeret „{q}“.",
+      "showAll": "Vis alle",
+      "worstNote": "Først motorvejene med flest spærringer og køer tilsammen, derefter efter den længste meldte forsinkelse, de øvrige advarsler og vejarbejderne.",
+      "mapHead": "Oversigt"
+    },
+    "seo": {
+      "description": "Vejarbejde og spærringer på de tyske motorveje nu: {list} – hver motorvej med kort, live fra operatøren.",
+      "head": "Nu på motorvejene",
+      "on": "{what} på {roads}",
+      "none": {
+        "closures": "ingen spærring",
+        "jams": "ingen kø",
+        "roadworks": "intet vejarbejde"
+      },
+      "unread": "Uden aktuelle tal: {roads}"
+    },
+    "connects": "forbundet med {roads}",
+    "label": "Alle motorveje"
+  },
+  "refresh": {
+    "label": "Opdater dette kort",
+    "updated": "Kortet er opdateret",
+    "failed": "Status {t} – opdatering mislykkedes"
+  },
+  "sid": {
+    "head": "Belægning på lastbilparkeringer (Toll Collect, SID)",
+    "button": "Vis belægning",
+    "accept": "Ved at klikke accepterer du {terms} (afsnit 2, lastbilparkering).",
+    "terms": "brugsbetingelserne",
+    "noScript": "Belægningen indlæses først efter klikket, hvilket kræver JavaScript.",
+    "loading": "Indlæser belægning …",
+    "error": "Belægningen er ikke tilgængelig lige nu.",
+    "none": "Der er ingen belægning for disse lastbilparkeringer lige nu.",
+    "notice": "Oplysningerne kan være unøjagtige, ufuldstændige eller forældede; ingen garanti. ViaFreis {terms}, afsnit 2, gælder."
+  },
+  "pager": {
+    "more": "Flere afgange",
+    "loaded": "Flere afgange indlæst",
+    "end": "Ingen flere afgange før {t} ifølge køreplanen",
+    "limit": "Spørg din AI-assistent med ViaFrei om flere afgange",
+    "refreshed": "Data opdateret, listen genindlæst",
+    "failed": "Kunne ikke indlæses – åbn igen for at prøve igen",
+    "listNext": "Næste {k} ({a}–{b} af {n})",
+    "listShow": "Vis meddelelser {a}–{b}",
+    "listEnd": "Slut på listen ({n} meddelelser)",
+    "listLoaded": "{k} meddelelser mere indlæst"
+  },
+  "fuelRefresh": {
+    "refreshed": "Priserne er netop blevet hentet på ny.",
+    "pending": "De aktuelle priser hentes lige nu.",
+    "queued": "Din prisforespørgsel står i kø som nummer {n} og sendes om ca. {t} – udbyderen tillader én forespørgsel i minuttet.",
+    "unavailable": "Priserne kunne ikke hentes på ny lige nu. Her står den senest kendte pris med klokkeslæt.",
+    "paused": "Live-opdatering er sat på pause: vores forespørgselsbudget til live-opdateringer er brugt op. Her er de senest gemte priser, hver med sit tidspunkt."
   }
 }

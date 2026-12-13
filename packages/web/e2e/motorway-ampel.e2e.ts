@@ -1,7 +1,6 @@
 /**
  * #895: the motorway Ampel in a real browser, against the BUILT shell and the
- * real digest (`real-digest.ts`: the fixture A7 at production's size — six
- * closures in force along it, forty roadworks, a DWD warning), in de and en:
+ * API stand-in, in de and en:
  *
  *   - switch OFF (production's default before 2.3.7): the Ampel at the top,
  *     above everything, for the whole motorway; for a stretch and a direction
@@ -13,7 +12,7 @@
  *   - 390 px with no horizontal scroll, the "how" disclosure and the reasons by
  *     keyboard, axe on the Ampel in light and dark.
  *
- * The fixture's positions (`real-digest.ts` motorwayListing): closures at
+ * The fixture's positions: closures at
  * lat 53.0, 52.7, 52.4, 52.1, 51.8, 51.5 (lon 9.8), the line running south from
  * 54.8 in a zigzag (so the distance ALONG the road is longer than the
  * latitudes say, and a closure at lon 9.8 lies on the line only where the
@@ -26,7 +25,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { junctionSlugs, towardsSlug } from "@viafrei/ingest";
 import { motorwayPath } from "../src/site/motorways.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const ON_PORT = 8846;
@@ -46,18 +45,18 @@ const SHOTS = process.env["TMPDIR"] ?? "/tmp";
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shells.push(await startShell(ON_PORT, { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1" }));
-  shells.push(await startShell(OFF_PORT, { ...ID, DIGEST_URL: digest.url }));
+  api = await startApiStandIn();
+  shells.push(await startShell(ON_PORT, { ...ID, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1" }));
+  shells.push(await startShell(OFF_PORT, { ...ID, VIAFREI_API_URL: api.url }));
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   for (const s of shells) s.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function open(port: number, pos: typeof MIDDLE | null, path: string, o: { width?: number; scheme?: "light" | "dark" } = {}): Promise<{ ctx: BrowserContext; page: Page }> {

@@ -1,5 +1,5 @@
 /**
- * #1085 AC 1 and 2 (2.4.8) against the REAL built shell and a stand-in digest whose place fragment carries the place
+ * #1085 AC 1 and 2 (2.4.8) against the REAL built shell and an API stand-in whose place fragment carries the place
  * Ampel (`STUB_AMPEL`): the topic filter hides a hidden card's marks on the place map, and the bar says when the Ampel
  * took a reason from a hidden card — the motorway page's D8 rule. With JavaScript on (a tick) and off (the GET form's
  * address), because the stylesheet alone does it.
@@ -8,17 +8,35 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
+
+/** owner 2026-12-10 (390 px round): on a phone the topic boxes stand behind "+ Themen (n)"; the person opens it first. */
+async function unfold(page: Page): Promise<void> {
+  const line = page.locator(".tpf__fold:not([open]) > .fold__summary").first();
+  if ((await line.count()) > 0 && (await line.isVisible())) await line.click();
+}
+
+/**
+ * As 0.11.7 drew it, the place Ampel's map stands folded ("Karte zeigen"); the person opens the fold first, by the
+ * keyboard (the marks' focus ring is the keyboard's: a mouse click before would hide it, as `:focus-visible` rules).
+ */
+async function openMap(page: Page): Promise<void> {
+  const fold = page.locator("#place-ampel > details.ampel__mapfold:not([open]) > .fold__summary");
+  if ((await fold.count()) === 0 || !(await fold.isVisible())) return;
+  await fold.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("#place-ampel > details.ampel__mapfold[open]", { state: "attached", timeout: 2000 });
+}
 
 const PORT = 8913;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  stub = await startStubDigest({}, 5000, { fullCards: true, ampel: true });
-  shell = await startShell(PORT, { DIGEST_URL: stub.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  stub = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: stub.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
@@ -58,6 +76,7 @@ describe("#1085: the topic filter and the place Ampel", () => {
   it("JavaScript on: unticking roads hides its mark and shows the note within 2 s; ticking it again undoes both", async () => {
     const page = await open(true, "/en/place/berlin");
     expect(await visible(page, "#tpf-ampel")).toBe(false);
+    await unfold(page);
     await page.uncheck("#tpf input[value=roads]");
     await page.waitForFunction(() => getComputedStyle(document.querySelector("#tpf-ampel")!).display !== "none", undefined, { timeout: 2000 });
     expect(await visible(page, ".pam-mark--in-roads")).toBe(false);
@@ -91,6 +110,7 @@ describe("#1085 AC 2 (owner 2026-10-28): a map mark links to its row — 24 px t
   it("JavaScript off: the tap target reaches 11 px from the mark in every direction and not 14 px; a click lands on the row", async () => {
     // reduced motion: the jump is instant (the site's smooth scroll is a preference, not the behaviour under test)
     const page = await open(false, "/de/place/berlin", "reduce");
+    await openMap(page);
     await page.$eval("svg.pam__svg", (e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
     for (const [dx, dy] of [[0, 0], [11, 0], [-11, 0], [0, 11], [0, -11], [7, 7]] as const) expect(await hitAt(page, "#parking-r0", dx, dy), `${String(dx)},${String(dy)}`).toBe("#parking-r0");
     expect(await hitAt(page, "#parking-r0", 14, 0)).not.toBe("#parking-r0");
@@ -114,6 +134,7 @@ describe("#1085 AC 2 (owner 2026-10-28): a map mark links to its row — 24 px t
   });
   it("every mark is a named link in the tab order whose target exists on the page; the focused mark shows its ring", async () => {
     const page = await open(true, "/de/place/berlin");
+    await openMap(page);
     const links = await page.$$eval("svg.pam__svg a.map-link", (as) => as.map((a) => ({ href: a.getAttribute("href") ?? "", name: a.querySelector(":scope > title")?.textContent ?? "", label: a.getAttribute("aria-label"), tab: (a as unknown as SVGAElement).tabIndex })));
     expect(links.length).toBe(3);
     for (const l of links) {

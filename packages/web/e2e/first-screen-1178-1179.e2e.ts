@@ -9,7 +9,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pathFor } from "../src/site/pages.js";
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG } from "./energy-autohof.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8898;
@@ -19,19 +19,19 @@ const ID = { IMPRESSUM_NAME: "Fold Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRE
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 const base = `http://127.0.0.1:${String(PORT)}`;
 
 beforeAll(async () => {
-  digest = await startRealDigest({ energy: "autohof" });
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function open(path: string): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {

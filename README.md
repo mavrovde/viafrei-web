@@ -74,7 +74,7 @@ The image is `ghcr.io/mavrovde/viafrei-web:X.Y.Z`.
 |---|---|
 | port | 8792 (`PORT`); the health check is `/healthz` |
 | user | uid 10001; it runs with a read-only root, and has no npm |
-| reads | `DIGEST_URL` (the digest's internal base URL), `APP_VERSION`, `APP_BUILT_AT` and the `IMPRESSUM_*` identity. Without the identity, the legal pages answer 500 |
+| reads | `VIAFREI_API_URL` (viafrei-api's base URL), `APP_VERSION`, `APP_BUILT_AT` and the `IMPRESSUM_*` identity. Without the identity, the legal pages answer 500 |
 | ships | `/app/packages/web/dist`, `/app/scripts/geoip-build.mjs`, `/srv/site-static/{fallback,preview}/index.html`, `/srv/site-static/site-pages.txt` |
 
 To build the GeoIP file with the image, with no network:

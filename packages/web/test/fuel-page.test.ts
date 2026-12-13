@@ -108,7 +108,7 @@ describe("the fuel page's words (data-steward ruling 2026-10-06)", () => {
     expect(t("de", "day.fuelAll")).toBe("Je Bundesland bis zu drei Tankstellen mit Adresse und Preis");
   });
 
-  it("C5: only the fuel page and the place pages pass noarchive; a motorway VARIANT passes noindex (#716) and the bare motorway page nothing (M28)", () => {
+  it("C5: only the fuel page, the place pages and the home (its fuel tile) pass noarchive; a motorway VARIANT passes noindex (#716) and the bare motorway page nothing (M28)", () => {
     const src = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
     const astro = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? astro(join(dir, e.name)) : e.name.endsWith(".astro") ? [join(dir, e.name)] : []));
@@ -118,8 +118,10 @@ describe("the fuel page's words (data-steward ruling 2026-10-06)", () => {
     expect(readFileSync(join(src, "pages", "[lang]", "station", "[slug]", "stop", "[stop].astro"), "utf8")).toContain('robots="noindex, follow"');
     // #1111: the site search's result page is never indexed (it holds no Tankerkönig datum, so no noarchive)
     expect(readFileSync(join(src, "layouts", "SearchPage.astro"), "utf8")).toContain('robots="noindex, follow"');
-    // #1050: a home filtered by topic (`?topics=`, `?f=1`) is a variant, `noindex, follow` with the bare home canonical; the bare home carries no directive.
-    expect(readFileSync(join(src, "layouts", "Home.astro"), "utf8")).toContain('robots={filtered ? "noindex, follow" : undefined}');
+    // #1050: a home filtered by topic (`?topics=`, `?f=1`) is a variant, `noindex, follow` with the bare home canonical.
+    // Condition 10 of the national fuel ruling (viafrei-api#345, 2026-12-10): the home prints Tankerkönig prices in its fuel
+    // tile, so it passes noarchive, filtered or not.
+    expect(readFileSync(join(src, "layouts", "Home.astro"), "utf8")).toContain('robots={filtered ? "noindex, follow, noarchive" : "noarchive"}');
     // #716: a stretch/direction/layer variant is `noindex, follow` with the bare page canonical; the bare page carries no directive (open to every crawler, no noarchive — M28).
     // #1025: an exit page (a bare `exit-…` segment, no query) takes the digest's exit rule — `index` only over live content.
     const mw = readFileSync(join(src, "layouts", "MotorwayPage.astro"), "utf8");

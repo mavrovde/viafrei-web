@@ -935,6 +935,8 @@
     },
     "germany": "Tutta la Germania",
     "outsideFar": "La sua posizione è fuori dalla Germania. Mostriamo tutta la Germania: scelga un luogo per vederne le schede.",
+    "outsideLead": "Fuori dalla Germania — località tedesca più vicina: {place}, {d}",
+    "outsideCrossings": "Valichi di frontiera autostradali verso la Germania nelle vicinanze",
     "choose": "Scegli un luogo",
     "loaded": "Schede per {place} caricate",
     "failed": "Al momento non è stato possibile caricare questo luogo.",
@@ -1186,7 +1188,8 @@
     },
     "offerOsm": "Queste voci provengono dal nostro database derivato da OpenStreetMap. Su richiesta inviamo gratuitamente una copia completa leggibile da una macchina (CSV) con licenza ODbL 1.0 – i contatti sono nelle {link}.",
     "offerDb": "Queste voci provengono dal nostro database derivato da «{db}». Su richiesta inviamo gratuitamente il database che usiamo pubblicamente – senza le voci che l’editore indica come riservate – come copia leggibile da una macchina (CSV) con licenza ODbL 1.0 – i contatti sono nelle {link}.",
-    "offerLink": "note legali"
+    "offerLink": "note legali",
+    "shareAlike": "Questi dati sono sotto {source} (condividi allo stesso modo), come li licenzia la fonte; pubblichiamo il nostro adattamento sotto {licence}: chi lo diffonde o ne deriva qualcosa di nuovo deve diffondere il risultato con la stessa licenza e con questa attribuzione."
   },
   "connectNote": {
     "text": "Il tuo assistente IA dà questa risposta solo se ViaFrei è collegato.",

@@ -10,6 +10,7 @@
  * Not a measured page (no consent bar), and the IP is not read here at all —
  * the URL decides the place.
  */
+import { iconSprite } from "../lib/motorway-icons.js";
 import Base from "./Base.astro";
 import EndpointCopy from "../components/EndpointCopy.astro";
 import PlaceBlock from "../components/PlaceBlock.astro";
@@ -60,12 +61,15 @@ const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, placePath(l, slu
 Astro.response.headers.set("Cache-Control", "no-store");
 Astro.locals.hasScript = true;
 // #1153: the header's place row names this page's own place ("make this my place" while another one is remembered).
+// the symbols the cards' freshness signs point at (`<use href="#mwi-f-…">`), one inline sprite, as the motorway pages
+const sprite = iconSprite(lifted.first + place.html);
 const headerPlace = blockHeaderPlace(lang, { source: "page", place, path: placePath(lang, slug) });
 ---
 
 <Base
   lang={lang}
   page="start"
+  desk={true}
   place={headerPlace}
   robots={opened || filtered ? "noindex, noarchive" : "noarchive"}
   dynamic={{ ...placeMeta(place.label, lang, placeNowOf(lifted.first), land), path: placePath(lang, slug), alternates, jsonLd: placeJsonLd(lang, place.label, placePath(lang, slug), land) }}
@@ -73,7 +77,7 @@ const headerPlace = blockHeaderPlace(lang, { source: "page", place, path: placeP
   <Crumbs lang={lang} crumbs={placeCrumbs(lang, place.label, placePath(lang, slug))} namesFrom={1} />
   {/* #1180: the desktop dashboard — from 1024 px one grid, the page's blocks in the left column in their DOM order and the
       place's Ampel card with its map sticky in the right (`site.css`, "desktop"); below 1024 px nothing moves. */}
-  <div class="desk desk--place">
+  <div class="desk desk--place desk--wait">
   <PageHead class="place-page__head" h1={place.label} h1Translate={false} first={lifted.first}>
     <p class="lead">{leadBefore}<span translate="no">{place.label}</span>{leadAfter}</p>
   </PageHead>
@@ -91,4 +95,5 @@ const headerPlace = blockHeaderPlace(lang, { source: "page", place, path: placeP
   <script is:inline set:html={fillScript()} />
   {/* #1003: the endpoint chip's copy script, once for every chip on the page */}
   <EndpointCopy />
+  {sprite !== "" && <Fragment set:html={sprite} />}
 </Base>

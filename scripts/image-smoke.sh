@@ -57,7 +57,7 @@ geo="$(docker run --rm -i "${HARDEN[@]}" --network none --entrypoint sh "$IMAGE"
   < "$ROOT/packages/web/test/fixtures/geoip-fixture.csv" || true)"
 [ "$geo" = "VFGEO1" ] && ok "geoip-build.mjs builds a VFGEO1 file from the fixture with no network" || bad "geoip-build.mjs did not build a VFGEO1 file (got '$geo')"
 
-docker run -d --name "vfweb-app-$TAG" "${HARDEN[@]}" -e DIGEST_URL=http://127.0.0.1:9 "$IMAGE" >/dev/null
+docker run -d --name "vfweb-app-$TAG" "${HARDEN[@]}" -e VIAFREI_API_URL=http://127.0.0.1:9 "$IMAGE" >/dev/null
 # status, whether a CSP header came, and the body's length; 000 when nothing answered
 fetch() {
   docker exec "vfweb-app-$TAG" node -e '

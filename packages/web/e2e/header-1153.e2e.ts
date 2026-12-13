@@ -2,8 +2,8 @@
  * #1153 (owner 2026-11-03): the header is the site's ONE search and location dispatcher — "live for <place>", one
  * dynamic search field (no button), "use my location", the recent places, "Your browser remembers this place · Forget
  * place" while a place is stored, "All of Germany", and the beta notice — on every page, and the chosen place affects
- * all of them. Against the REAL built shell and a stand-in digest (`stub-digest.ts`, its `/internal/search` answering
- * "A7" and "Köln Hbf").
+ * all of them. Against the REAL built shell and an API stand-in (`api-stand-in.ts`: the contract mock's search
+ * answers).
  *
  *  - the markup, over the whole route map (`scripts/site-pages.txt`) in every live language and the dynamic
  *    families: exactly one site search form, in `<header>`, with no submit button; each place, scope and search
@@ -26,7 +26,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, classesOf, parse } from "@viafrei/design/testing";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { placePath } from "../src/site/places.js";
@@ -37,7 +37,7 @@ const BASE = `http://127.0.0.1:${String(PORT)}`;
 const HERE = dirname(fileURLToPath(import.meta.url));
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 /** The route map's pages (not its redirects, not its identity files), and the dynamic families, in every language. */
 function paths(): string[] {
@@ -64,8 +64,8 @@ type Seen = { readonly path: string; readonly status: number; readonly html: str
 const inventory: Seen[] = [];
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true, around: true });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
   for (const path of paths()) {
     const r = await fetch(`${BASE}${path}`, { redirect: "manual", headers: { "accept-language": "de" } });
@@ -75,7 +75,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const pages = (): Seen[] => inventory.filter((s) => (s.status === 200 || s.status === 404) && /^<!doctype html/i.test(s.html));
@@ -118,7 +118,7 @@ describe("#1153 the markup: one search, in the header, on every page of the map 
   });
   it("one combobox with one label", () => {
     for (const s of pages()) {
-      for (const c of all(s.html, '[role="combobox"]')) expect(["place-hq", "station-top-q", "station-q"], s.path).toContain(c.attrs.id);
+      for (const c of all(s.html, '[role="combobox"]')) expect(["place-hq", "station-top-q", "station-q", "pcard-station-board-to"], s.path).toContain(c.attrs.id);
       expect(all(s.html, 'header [role="combobox"]#place-hq').length, s.path).toBe(1);
       expect(all(s.html, 'label[for="place-hq"]').length, s.path).toBe(1);
     }

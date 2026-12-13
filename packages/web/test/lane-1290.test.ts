@@ -14,8 +14,8 @@
  * 20 a minute is never refused, a spoofed one and a verified GPTBot are) is run in the edge configuration tests.
  * No network: the resolver and the range files are stubs, the global fetch a recorder.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AGENT_CLASS_HEADER, digestFetch, withAgentClass } from "../src/lib/agent-class.js";
+import { describe, expect, it } from "vitest";
+import { AGENT_CLASS_HEADER, withAgentClass } from "../src/lib/agent-class.js";
 import { notAPerson } from "../src/lib/degraded.js";
 import { createCrawlerVerifier, declaresAgent, isAiAssistant, type RangeFetch, type Resolver } from "../src/overload/crawler-verify.js";
 import { requestAgentClass, VERIFIED_BOT_HEADER, type ClassDeps } from "../src/overload/verified-class.js";
@@ -267,39 +267,3 @@ describe("#1290: a declared agent never reads on the person lane, a person never
   });
 });
 
-describe("#1290: the lane marker the digest reads comes from the request's scope only", () => {
-  let seen: (string | null)[] = [];
-  beforeEach(() => {
-    seen = [];
-    vi.stubGlobal("fetch", (_url: string, init?: RequestInit) => {
-      seen.push(new Headers(init?.headers).get(AGENT_CLASS_HEADER));
-      return Promise.resolve(new Response("ok"));
-    });
-  });
-  afterEach(() => vi.unstubAllGlobals());
-
-  it("a person's request sends no marker even when a fetcher's headers carry one", async () => {
-    for (const v of ["search", "crawler", "seo", "person", ""]) {
-      await withAgentClass(null, () => digestFetch("http://digest/internal/place/cards", { headers: { [AGENT_CLASS_HEADER]: v, accept: "text/html" } }));
-    }
-    // and outside any request
-    await digestFetch("http://digest/internal/place/cards", { headers: new Headers({ [AGENT_CLASS_HEADER]: "search" }) });
-    expect(seen).toEqual([null, null, null, null, null, null]);
-  });
-
-  it("a crawler's request sends its own class, over whatever a fetcher's headers carried", async () => {
-    await withAgentClass("crawler", () => digestFetch("http://digest/x", { headers: { [AGENT_CLASS_HEADER]: "search" } }));
-    await withAgentClass("seo", () => digestFetch("http://digest/x", { headers: [[AGENT_CLASS_HEADER, "crawler"]] }));
-    await withAgentClass("search", () => digestFetch("http://digest/x", { headers: { [AGENT_CLASS_HEADER]: "" } }));
-    await withAgentClass("crawler", () => digestFetch("http://digest/x"));
-    expect(seen).toEqual(["crawler", "seo", "search", "crawler"]);
-  });
-
-  it("a person's fetch with no marker handed in is the caller's own init, untouched (the pre-#1290 path)", async () => {
-    const init: RequestInit = { headers: { accept: "text/html" } };
-    let got: RequestInit | undefined;
-    vi.stubGlobal("fetch", (_u: string, i?: RequestInit) => ((got = i), Promise.resolve(new Response("ok"))));
-    await digestFetch("http://digest/x", init);
-    expect(got).toBe(init);
-  });
-});

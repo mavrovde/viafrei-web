@@ -1,10 +1,10 @@
 /**
- * One charging site's page from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=charging`): `getChargingSite` by the
+ * One charging site's page from viafrei-api (viafrei-web#13): `getChargingSite` by the
  * page's slug (the proposed `getChargingSite.chargingId`), `describeLocation` at its point, `listChargingOptions`
  * around it, the place cards of its point. The answers are the RECORDED ones (TankE's Ludwigstr. 6 in Köln, its two
  * 22 kW points stale; the location read at the Dom, 400 m away; the twenty sites around it), with the proposed
  * fields a test adds said SYNTHETIC where they are set: the slugs, the address, the plugs, the Gemeinde's slug and
- * the junction's register number. Every outcome: the page, the 404 (once the API takes slugs; a 503 while proposed), the 301, the 503, a site with a live state, one
+ * the junction's register number. Every outcome: the page, the 404 (once the API takes slugs; a 503 while proposed), the 404 for an answer under another slug, the 503, a site with a live state, one
  * whose operator publishes none, the parts around it failing; the words in all 22 languages; no fuel anywhere.
  */
 import { afterEach, describe, expect, it } from "vitest";
@@ -13,8 +13,7 @@ import { createApiCache } from "../src/api/cache.js";
 import { connectorsOf, ENERGY_ALTERNATIVES_SHOWN, ENERGY_POINTS_SHOWN, fitHeading, placeHeading, readChargingPage, renderChargingPage, siteOf, streetLine } from "../src/blocks/charging-page.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { energyHeadOf, resolveChargingPageFromApi } from "../src/lib/energy-page.js";
-import { API_SOURCE_GROUPS } from "../src/lib/env.js";
-import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
+import { type Lang, LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: Record<string, unknown> & { chargePoints?: Record<string, unknown>[] }; meta: Record<string, unknown> & { generatedAt: string; attribution: { family: string }[] } };
@@ -156,15 +155,15 @@ describe("a charging site's page from the API", () => {
     expect(first(html, ".energypage__near")).toBeNull();
   });
 
-  it("the 404, the 301 and the 503", async () => {
+  it("the 404, the 404 for an answer under another slug (never a 301) and the 503", async () => {
     // getChargingSite.chargingId takes the slug (the contract since group 1): the API's 404 is the 404 page
     expect((await page("de", { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ kind: "missing" });
-    expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) })).a).toEqual({ kind: "moved", slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" });
+    expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) })).a).toEqual({ kind: "missing" });
     expect((await page("de", { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ kind: "failed" });
     expect((await page("de", { getChargingSite: () => ok({ data: {}, meta: snap("getChargingSite").meta }) })).a).toEqual({ kind: "failed" });
   });
 
-  it("the route's answers: nothing asked for a slug that cannot be a page; 404, 301, 503 and the page with its around block", async () => {
+  it("the route's answers: nothing asked for a slug that cannot be a page; 404 (also for an answer under another slug, never a 301), 503 and the page with its around block", async () => {
     const run = async (raw: string, r: Respond = {}) => {
       const { m, cache } = apiOf(r);
       return { m, a: await resolveChargingPageFromApi("de", raw, { cache, now: () => NOW }) };
@@ -175,7 +174,7 @@ describe("a charging site's page from the API", () => {
     expect((await run(SLUG, { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ kind: "missing" });
     expect((await run(SLUG, { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ kind: "unavailable" });
     const moved = await run(SLUG, { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) });
-    expect(moved.a).toEqual({ kind: "redirect", to: "/de/charging/tanke-koeln-ludwigstrasse-6-qwertzuiop" });
+    expect(moved.a).toEqual({ kind: "missing" });
     const p = await run(SLUG);
     expect(p.a.kind).toBe("page");
     if (p.a.kind !== "page") return;
@@ -210,9 +209,6 @@ describe("a charging site's page from the API", () => {
 });
 
 describe("the switch, the words, the fuel rule", () => {
-  it("charging is a group of its own", () => {
-    expect(API_SOURCE_GROUPS).toContain("charging");
-  });
 
   it.each([...LANGS])("%s holds every German key of the energy section, with its placeholders, none empty", (lang: Lang) => {
     const de = BLOCKS_COPY.de.energy;

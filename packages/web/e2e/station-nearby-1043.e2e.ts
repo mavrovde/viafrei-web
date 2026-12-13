@@ -1,5 +1,5 @@
 /**
- * #1043 (c) against the REAL built shell and the REAL digest, in a real browser: Köln Hbf's "Haltestellen in der Nähe"
+ * #1043 (c) against the REAL built shell and the API stand-in (`api-stand-in.ts`), in a real browser: Köln Hbf's "Haltestellen in der Nähe"
  * card — a static map (inline SVG, no tile, no third-party script) with the stops lettered A, B; the list with each
  * stop's next departures, plan vs live; the alert naming the bus stop on that stop and nowhere else; each stop's own
  * view at its own address with a link back to the card; and the road traffic around the station in two rings, each
@@ -8,26 +8,28 @@
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { PLACE_SHOWN } from "../src/blocks/place-cards.js";
 import { stationPath } from "../src/site/stations.js";
-import { BRESLAUER_ALERT, startRealDigest } from "./real-digest.js";
+import { BRESLAUER_ALERT } from "./fixture-world.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 9002;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 const external: string[] = [];
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const open = async (lang: "de" | "en", path: string, status = 200): Promise<Page> => {
@@ -70,15 +72,20 @@ describe("#1043 (c) the stops around Köln Hbf", () => {
     await page.context().close();
   });
 
-  it("de: the roads around the station — the inner and the outer ring, each with its street and its Stand", async () => {
+  it("de: the roads around the station — the inner and the outer ring, listed as the place card lists them, each with its Stand", async () => {
     const page = await open("de", stationPath("de", "koeln-hbf"));
     const roads = card(page).locator("section.stlive__roads");
     expect(await roads.locator("h4.stlive__ring").allTextContents()).toEqual(["Bis 300 m", "300 m bis 600 m"]);
     const items = (await roads.locator("ul.stlive__roadlist > li").allTextContents()).map((x) => x.replace(/\s+/g, " "));
-    expect(items).toHaveLength(2);
-    expect(items[0]).toContain("Trankgasse");
-    expect(items[1]).toContain("Komödienstraße");
-    for (const i of items) expect(i).toMatch(/Stand \d{2}:\d{2}/);
+    // the API's answer around Köln Hbf holds 18 permit works within 600 m (the recorded `listRoadConditions`; the
+    // digest's fixture named two streets, Trankgasse and Komödienstraße, which no API answer carries): the card lists
+    // them as 0.11.7's `roadListing` did, one row per site, the nearest first and the shown rows capped (#1175), never
+    // the whole answer
+    expect(items.length).toBeGreaterThanOrEqual(1);
+    expect(items.length).toBeLessThanOrEqual(PLACE_SHOWN + 2);
+    expect(items[0]).toContain("Brückenarbeiten");
+    // each its Stand, the publisher's last update (the recorded rows' are days old: a day before the clock)
+    for (const i of items) expect(i).toMatch(/Stand (?:\d{1,2}\. [A-Za-zä]{3,5}\.?(?: \d{4})?, )?\d{2}:\d{2}/u);
     await page.context().close();
   });
 
@@ -98,6 +105,21 @@ describe("#1043 (c) the stops around Köln Hbf", () => {
     await stop.waitForURL(`${BASE}/en/station/koeln-hbf#pcard-station-nearby`);
     expect(await stop.locator("#pcard-station-nearby").isVisible()).toBe(true);
     await stop.context().close();
+  });
+
+  // the prod finding of 2026-12-13: 0.11.x linked stop places the digest's stop route never knew, every view a 404
+  it("every stop view the card links (the map's letters, the list's names) answers 200, in both languages", async () => {
+    for (const lang of ["de", "en"] as const) {
+      const page = await open(lang, stationPath(lang, "koeln-hbf"));
+      const hrefs = await card(page).locator("a[href*='/stop/']").evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
+      await page.context().close();
+      const links = [...new Set(hrefs)];
+      expect(links.length, lang).toBeGreaterThanOrEqual(2);
+      for (const href of links) {
+        expect(href, href).toMatch(new RegExp(`^/${lang}/station/koeln-hbf/stop/[a-z]{2}-\\d{5}-[A-Za-z0-9_.-]+$`, "u"));
+        expect((await fetch(`${BASE}${href}`, { redirect: "manual" })).status, href).toBe(200);
+      }
+    }
   });
 
   it("a key naming no stop around the station is a 404", async () => {

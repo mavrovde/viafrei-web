@@ -202,6 +202,9 @@ strong { font-weight: var(--weight-strong); }
 .hero__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-5); }
 /* #1089's longer call to action ("In einer Minute mit Ihrer KI verbinden", 363 px) is wider than a 320 px phone: in the hero it wraps inside its pill rather than push the page sideways */
 .hero__actions .btn { max-width: 100%; white-space: normal; text-align: center; }
+/* #1180: the ask box's connect button wraps inside a phone's column (ru and uk at 320 px were 5 and 9 px wider) */
+.askbox { min-width: 0; max-width: 100%; }
+.askbox__go { max-width: 100%; white-space: normal; text-align: center; }
 /* On a phone the long form wraps to two lines (de 363 px in a 310 px pill at 390), which pushed #1088's place headline
    below the first screen and overflowed the bottom bar's one-line button: below 480 px the hero's and the bar's
    button say the header's form "Mit Ihrer KI verbinden" (nav.cta, #1089) — still naming what is connected. The hidden
@@ -263,6 +266,13 @@ a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 .is-stale .tile__num { color: var(--fg-muted); }
 .is-empty .tile__num, .is-error .tile__num { color: var(--fg-muted); }
 .is-error { border-color: rgb(from var(--error) r g b / 0.45); }
+/* owner 2026-12-10 (390 px round): a folded tile on a phone is a "+ show …" line, not a card — the neutral rim whatever its
+   state (its state shows once opened, the pill and the note inside), and no fold gap under the line. From 601 px the fold
+   stands open without the attribute (the fold block below), so this is a phone's rule only. */
+@media (max-width: 600px) {
+  .tile:has(> .fold:not([open])) { border-color: var(--line); }
+  .tile > .fold:not([open]) > .fold__summary { margin-bottom: 0; }
+}
 /* #564 render-then-fill: a panel on its way. The SAME box as the error tile (header, pill, figure, note), so the
    answer arriving moves nothing; the empty state's colours and a ring for its shape (words say it too). */
 .is-loading .age { background: var(--empty-bg); color: var(--empty); }
@@ -367,6 +377,12 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 .tpf__set { margin: 0; padding: 0; border: 0; min-width: 0; }
 .tpf__legend { padding: 0; margin: 0 0 var(--s-2); font-size: var(--fs-1); font-weight: var(--weight-strong); }
 .tpf__opts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+/* the fold's own line names the topics on a phone ("+ Themen (19)"), so the legend is there for a screen reader only */
+@media (max-width: 600px) {
+  .tpf__set:has(> .tpf__fold) > .tpf__legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tpf__fold > .fold__summary { margin-bottom: var(--s-2); }
+  .tpf__fold:not([open]) > .fold__summary { margin-bottom: 0; }
+}
 /* owner 2026-10-27: every checkbox filter is the lorry-parking chip (.chip, 32 px) and applies on change, no Apply button */
 .tpf__opt { cursor: pointer; }
 .tpf__opt:has(input:checked) { font-weight: var(--weight-strong); }
@@ -520,6 +536,29 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 @media (min-width: 601px) {
   .fold > .fold__summary { display: none; }
   .fold::details-content { content-visibility: visible; display: block; }
+}
+/* owner 2026-12-11 ("Fold everything needed", `WEB_FOLD_CREDIT_LINES`): a card whose credit block is too long folds whole,
+   data and credits in one fold (FS1–FS4), its summary the card's lead and every publisher (FS3). On a phone the card
+   already stands whole inside its own fold (the band's "… anzeigen", a place's card fold), so this one stands open there:
+   one level, no second click to a line that stays in view (FS2, FS6). From 601 px, where those open, it is closed. */
+.fold.fold--long > .fold__summary::before { content: none; }
+.fold.fold--long::details-content { content-visibility: visible; display: block; }
+@media screen and (min-width: 601px) {
+  .fold.fold--long > .fold__summary { display: list-item; }
+  .fold.fold--long > .fold__summary::before { content: "+ "; }
+  .fold.fold--long[open] > .fold__summary::before { content: "− "; }
+  .fold.fold--long:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
+}
+/* owner 2026-12-11 (`WEB_FOLD_CARD_ROWS`): a long data card with no lead of its own folds under its "… anzeigen"; on a
+   phone, where the fold stands open, that line would be a dead label above the rows, so it is not shown there */
+@media screen and (max-width: 600px) {
+  .fold.fold--bare > .fold__summary { display: none; }
+}
+/* one level (FS6): a card the desk already folds on its own fold (`data-desk="native"`, its summary the FS3 line) keeps
+   its long-card fold open inside, so opening the card is the one click to its rows and credit lines */
+@media screen and (min-width: 601px) {
+  .desk [data-desk="native"] .fold.fold--long > .fold__summary { display: none; }
+  .desk [data-desk="native"] .fold.fold--long::details-content { content-visibility: visible; display: block; height: auto; }
 }
 
 /* -------------------------------------------------------------- now --- */
@@ -1301,6 +1340,8 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .pcard--attention { border: 2px solid var(--warn-rim); }
 .pcard--error { background: var(--error-bg); }
 .pcard__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
+/* a card's ↻ is a pointer target of its own: WCAG 2.5.8's 24 px, its glyph centred (it stands right above the card's fold summary) */
+.pcard__refresh { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; }
 .pcard__title { margin: 0; font-size: var(--fs-3); }
 .pcard__badge { padding: 0 var(--s-2); border-radius: var(--r-pill); background: var(--error-bg); color: var(--error); font-size: var(--fs-0); font-weight: var(--weight-strong); }
 .pcard__lead, .pcard__note, .pcard__ask { margin: 0; }
@@ -1517,6 +1558,9 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .credits__more > .sources > summary > .fold__sources { display: inline; margin-top: 0; }
 /* its summary is a control of its own on the examples page: the 44 px target (a11y e2e); the card footers' .sources keep theirs */
 .credits__more > .sources > summary { min-height: var(--target); padding-block: var(--s-2); box-sizing: border-box; }
+/* the a11y rule's 44 px target for the sources fold of an index page's footer (the home's motorway block, the motorway,
+   station and state indexes), as the credits list's own fold has it; 0.11.7 left these at 24 px */
+.motorway__foot > .sources > summary, .stpage-index > .pcard__foot > .sources > summary, .statepage__src > .sources > summary { min-height: var(--target); padding-block: var(--s-2); box-sizing: border-box; }
 .place__clear, .place__none { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r); background: var(--ok-bg); color: var(--fg); }
 .place__clear p { margin: 0; }
 /* #693: one row per quiet card, each with its own source line, so no card's words sit under another's heading. */
@@ -2013,7 +2057,8 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 .timeline__bar--l2 > * { border-bottom-width: 20px; border-bottom-color: var(--lamp-wait); }
 .timeline__bar--l3 > * { border-bottom-width: 28px; border-bottom-color: var(--lamp-stop); }
 .timeline__bar--gap > * { border-bottom: 4px dashed var(--stale); }
-.timeline__bar--later > * { border-bottom: 1px solid var(--stale); opacity: .6; }
+/* the hours still to come: a thin line, the hour in the muted ink at full strength (an opacity on it failed axe's colour contrast, #1180 AC 6) */
+.timeline__bar--later > * { border-bottom: 1px solid var(--stale); }
 .timeline__quiet { margin: var(--s-1) 0 0; font-size: var(--fs-0); color: var(--fg-muted); }
 .timeline__panel { display: none; margin-top: var(--s-2); font-size: var(--fs-0); }
 .timeline__panel:target { display: block; }
@@ -2141,7 +2186,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    stand in the grid as they stand in the page (`display: contents`), so the map needs no second copy and a swap of the
    fragment's content keeps the layout. */
 @media (min-width: 1024px) {
-  body:has(.desk) { --max: 1360px; }
+  html.has-desk { --max: 1360px; }
   .desk { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); column-gap: var(--s-5); align-items: start; }
   .desk > *, .desk--road .motorway-page > .motorway > * { grid-column: 1; min-width: 0; }
   .desk .wrap { width: auto; margin-inline: 0; }
@@ -2173,6 +2218,9 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   /* the area under the station, the full width (the sticky map's own rows end above it), and its Ampel's map behind
      its line as on a phone (#1175) — the browser's own fold */
   .desk--station > .placebar { grid-column: 1 / -1; padding-block-start: 0; }
+  /* the area's speed card the full width (owner 2026-12-11 "Fold everything needed"): its § 23 StVO notice stands in view
+     whole (it never folds), and in one of the grid's three columns it stood ~310 px tall, its card alone in the last row */
+  .desk--station .place__cards > #pcard-speed { grid-column: 1 / -1; }
   /* the map card in the narrower column: the drawing over its stops, as large as the column lets it be */
   .desk--station #pcard-station-nearby .stlive__nearby { grid-template-columns: minmax(0, 1fr); }
   .desk--station #pcard-station-nearby .stmap { max-width: min(100%, 22rem); }
@@ -2222,8 +2270,23 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    dashboard's "Frag deine KI" box, which the script puts under the sticky map of a road, place or station page. */
 .desk__col, .desk__stick, .desk__top { display: contents; }
 .desk__heat { display: none; }
+/* #1180: no paint of a dashboard before the desk script laid it out. The script moves blocks above the fold (the
+   home's heat strip out of "Deutschland jetzt", the star and the ask box under a map) and folds sections; a paint
+   before it (a busy device paints while the grid is still parsed) showed the blocks in the phone's order first, and
+   the move then shifted the whole column under them (CLS 0.11-0.14 on the home). The grid's children stay unpainted
+   until the script marks the grid (`data-desk-on`, at the end of its first run, in the same task as the parse), so
+   the first paint is the laid-out dashboard. Only a grid whose layout emits the script waits (`desk--wait`; the
+   news page's grid has none and is painted at once), only where a script runs; below 1024 px nothing moves and
+   nothing waits. The animation is the safety: a script that never ran shows the blocks after 2 s, also under reduced motion
+   (it moves nothing; this rule outranks the reduced-motion reset). */
+@media (min-width: 1024px) and (scripting: enabled) {
+  .desk.desk--wait:not([data-desk-on]) > * { visibility: hidden; animation: desk-show 0s linear 2s forwards !important; }
+}
+@keyframes desk-show { to { visibility: visible; } }
 /* #1181 feature 5: below 1024 px the box stands at the end of the page, its questions each with ChatGPT, Claude and copy */
-#desk-ask { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
+/* owner 2026-12-10 (390 px round): the box keeps the page's gutter (`.wrap`'s width) — it stands outside every `.wrap`,
+   and its heading, questions and buttons sat at the screen's left edge */
+#desk-ask { display: grid; gap: var(--s-2); margin-top: var(--s-3); width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
 .askai { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
 .askai > li { display: grid; gap: var(--s-1); }
 .askai__apps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin: 0; font-size: var(--fs-0); }
@@ -2341,6 +2404,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--home .hero--rest .sign__arrow { width: 52px; height: 52px; }
   .desk--home .hero--rest .sign__arrow::before { width: 30px; height: 11px; margin-top: -5.5px; }
   .desk--home .hero--rest .sign__arrow::after { margin-top: -17px; border-top-width: 17px; border-bottom-width: 17px; border-left-width: 24px; }
+  .desk #desk-ask { width: auto; margin-inline: 0; }
   #desk-ask { display: grid; gap: var(--s-2); margin-top: var(--s-3); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
   .askbox__h { font-size: var(--fs-2); margin: 0; }
   .askbox__q { margin: 0; color: var(--fg); }
@@ -2371,6 +2435,11 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   /* a list that says where you are (`.mwk__you`, the visitor's position on the road, D13) is about you: it never folds */
   .desk [data-desk="folded"]:not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more) { display: none; }
   .desk [data-desk="folded"]:has(.mwk__you) > .desk__more { display: none; }
+  /* a station card's group heads (`.stpage__h3`) head rows that are folded: they fold with them */
+  .desk [data-desk="folded"] > .stpage__h3 { display: none; }
+  /* the station's register folded: the lines kept in view beside data (FS4, `mustShow`) stand, the others fold */
+  .desk [data-desk="folded"] > .stpage__sources:has(> .stpage__keep) { display: grid; }
+  .desk [data-desk="folded"] > .stpage__sources > :not(.stpage__keep) { display: none; }
   .desk [data-desk="folded"].pcard { gap: var(--s-2); }
   .desk .desk__cut { display: none; }
   /* a card closed by its own fold (#1176): its summary — the label and the FS3 line — stands again, its body only when open */
@@ -2379,8 +2448,8 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk [data-desk="native"].pcard:has(> .fold:not([open])) { gap: var(--s-1); }
   /* the connect block under a dashboard: its legacy endpoint and the per-client steps stay behind their line, as on a
      phone — the browser's own fold, so it opens without a script; the endpoint and the steps above it stand */
-  body:has(.desk) #start .fold--on-sign > .fold__summary { display: list-item; }
-  body:has(.desk) #start .fold--on-sign:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
+  html.has-desk #start .fold--on-sign > .fold__summary { display: list-item; }
+  html.has-desk #start .fold--on-sign:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
   .desk__more { align-self: flex-start; min-height: var(--target); white-space: normal; max-width: 100%; text-align: start; }
   .desk [id] { scroll-margin-top: calc(var(--s-6) * 2); }
   .desk .is-hot:not(svg a), .desk .is-hit { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }

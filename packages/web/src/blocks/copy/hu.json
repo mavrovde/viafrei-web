@@ -115,7 +115,13 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Megnyitás térképalkalmazásban"
-    }
+    },
+    "germanOnlyText": "A szöveg csak németül",
+    "translationPending": "fordítás folyamatban",
+    "fullText": "Teljes szöveg",
+    "autoTranslation": "Gépi fordítás",
+    "originalGerman": "Eredeti (német)",
+    "translatedNote": "A ViaFrei automatikus fordítása; a német eredeti a mérvadó."
   },
   "mw": {
     "page": {
@@ -137,6 +143,10 @@
       "byDirection": "Irányonként",
       "direction": "{dir}: {counts}",
       "noDirection": "irány nincs megadva",
+      "nextClosure": "Következő tervezett teljes útlezárás: {where}, kezdete: {t}",
+      "jamTotalsHead": "Késés irányonként",
+      "jamTotal": "{dir}: +{m} perc ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} most: dugók, lezárások és útépítések, élőben az Autobahn GmbH-tól – minden csomóponttal.",
       "stand": "állapot: {t}",
       "n": {
@@ -185,7 +195,11 @@
       "title": "{road} {exit}: dugó, útfelújítás, lezárás most – ViaFrei",
       "plain": "{road} {exit}: lezárások, dugók és útfelújítások ennél a csomópontnál, élőben az autópálya-üzemeltetőtől.",
       "introNow": "{junction} ({road}) – most bejelentve: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – jelenleg nincs bejelentés ({stand})."
+      "introQuiet": "{junction} ({road}) – jelenleg nincs bejelentés ({stand}).",
+      "nav": "A(z) {road} mentén",
+      "prev": "Előző: {junction}",
+      "next": "Következő: {junction}",
+      "whole": "A teljes {road} autópálya"
     },
     "cards": {
       "kind": {
@@ -225,6 +239,7 @@
       "dataDate": "adatok állapota: {d}",
       "sources": "források: {list}",
       "quiet": "Nincs bejelentés:",
+      "refBlock": "Hidak és határok",
       "checked": "ellenőrizve: {t}",
       "never": "még nincs lekérve",
       "onAsk": "árak lekéréskor"
@@ -267,6 +282,20 @@
       "more": "További okok az alábbi listákban: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Okok",
+      "how": {
+        "head": "Hogyan áll be a lámpa",
+        "red": "Piros az úttest teljes lezárásakor, forgalommal szemben haladó jármű, tárgyak, emberek vagy állatok esetén az úttesten, lezárással járó balesetnél, {red}. fokozatú időjárási figyelmeztetésnél vagy legalább {m} perc késést okozó dugónál.",
+        "yellow": "Sárga rövidebb dugónál, útszűkületet okozó útépítésnél, egyéb forgalmi figyelmeztetésnél, {yellow}. fokozatú időjárási figyelmeztetésnél, csúszós útburkolatnál az útidőjárás-előrejelzésben, lezárt fel- vagy lehajtónál — vagy ha egy forrás hiányzik vagy elavult.",
+        "green": "Zöld csak akkor, ha ezek közül semmit sem jelentenek, és az Autobahn GmbH bejelentései, a Deutscher Wetterdienst figyelmeztetései és – a térség minden tartományára – egy saját rendőrségi forrás aktuális. A zöld nem garancia a szabad útra.",
+        "position": "Az Ön helyzetével minden számít, ami a választott sugáron belül az autópálya mentén, a választott irányban Ön előtt van; ami Ön mögött vagy a másik úttesten van, az nem. Ha {km}-nél messzebb van az autópályától, a legközelebbi csomóponttól számolunk.",
+        "read": "Beolvasva: az Autobahn GmbH (lezárások, dugók, forgalmi figyelmeztetések, útépítések), rendőrségi és tartományi forgalmi bejelentések (azokra a tartományokra, amelyekhez saját forrásunk van), a schleswig-holsteini hidak állapota és a Deutscher Wetterdienst (figyelmeztetések, útidőjárás).",
+        "notRead": "Nem ad színt: terelőutak, határátkelők, tehergépjármű-hálózatok, parkolás és töltés. Egy tartomány saját aktuális rendőrségi forrás nélkül sárgán tartja a lámpát."
+      },
+      "pos": {
+        "here": "az Ön helyzeténél",
+        "ahead": "Ön előtt, {km} távolságra",
+        "away": "{km} távolságra"
+      },
       "sight": {
         "autobahnStale": "Korlátozott rálátás: az Autobahn GmbH bejelentései elavultak lehetnek (állapot: {t})",
         "autobahnMissing": "Korlátozott rálátás: az Autobahn GmbH bejelentései most nem olvashatók"
@@ -297,6 +326,7 @@
       "note": "A másik autópálya jelzőlámpája az, amelyet a saját oldala mutat ehhez a csomóponthoz, ugyanazon szabály szerint; a szürke azt jelenti, hogy épp nem olvastuk be.",
       "connects": "kapcsolódik: {roads}",
       "relatedHead": "Csomópont nélkül kapcsolódó autópályák",
+      "relatedRows": "Leágazások és megszakítások",
       "relatedLink": "{road} ezen a helyen",
       "spur": "{junction} közelében ágazik le erről: {road}",
       "joins": "itt kezdődik vagy ér véget ezen: {road}, {junction} közelében",
@@ -347,7 +377,13 @@
       "osmCap": "Látható: {n} / {m}, útsorrendben. Válasszon szakaszt, hogy mindet lássa.",
       "osm": "További parkolók az OpenStreetMap térképéről",
       "offer": "Ezek a bejegyzések az OpenStreetMapből származtatott adatbázisunkból származnak. Kérésre ingyenesen elküldjük teljes, géppel olvasható másolatát (CSV) az ODbL 1.0 alatt – elérhetőség: {link}.",
-      "offerLink": "impresszum"
+      "offerLink": "impresszum",
+      "sa": {
+        "headTrucklounge": "Kamionparkolók a(z) „{db}” adatbázisból (ODbL), külön kezelve — nincsenek összevetve a fenti bejegyzésekkel",
+        "headNrwPr": "P+R parkolók innen: {db} ({lic}), külön kezelve — nincsenek összevetve a fenti bejegyzésekkel",
+        "offer": "Ezek a bejegyzések a(z) „{db}” adatbázisból származtatott adatbázisunkból származnak. Az általunk nyilvánosan használt adatbázist – a kiadó által bizalmasnak jelölt bejegyzések nélkül – géppel olvasható másolatként (CSV) az ODbL 1.0 alatt kérésre ingyenesen elküldjük – elérhetőség: {link}.",
+        "notHeld": "nincs aktuális foglaltsági adatunk"
+      }
     },
     "charging": {
       "head": "Töltés",
@@ -430,6 +466,7 @@
       "title": "Sematikus térkép – {road}",
       "desc": "{road}: {a} – {b}, sematikusan a csomópontjain át rajzolva, a bejelentett lezárásokkal, útépítésekkel és dugókkal.",
       "schematic": "Sematikus: a vonal a Location Code List pontjait köti össze sorrendjükben – nem méretarányos, nem navigációs térkép. Ahol a listában hézag van, ott a vonal is megszakad.",
+      "gap": "Megszakad a(z) {a} – {b} szakaszon: a Location Code List itt nem ad meg nyomvonalat, ezért ott nem rajzolunk vonalat.",
       "sources": "A térkép forrásai",
       "legend": "Jelmagyarázat",
       "closure": "Lezárás",
@@ -439,8 +476,11 @@
       "notDrawn": "Túl messze a vonaltól, csak a listákban szereplő bejelentések: {n}.",
       "stand": "Állapot: {t}",
       "parking": "Pihenőhely vagy kamionparkoló",
+      "amenities": "Szolgáltatások a kiadó szerint",
       "charging": "Töltőállomás",
-      "weather": "Útmeteorológiai állomás"
+      "weather": "Útmeteorológiai állomás",
+      "warning": "Szakasz a DWD hivatalos figyelmeztetésével",
+      "marksCredit": "Figyelmeztető jelek:"
     },
     "rules": {
       "head": "Minden autópályán",
@@ -528,7 +568,37 @@
         "playground": "játszótér: nincs",
         "wifi": "wifi: nincs",
         "security": "őrzött terület: nincs"
-      }
+      },
+      "chips": {
+        "legend": "Csak az ilyen helyek mutatása:",
+        "truck": "Kamionhelyek",
+        "free": "most szabad",
+        "nearLegend": "A közelben az OpenStreetMap szerint:",
+        "nearHint": "Légvonalban, a hely körüli rögzített sugárban, nem a kiadótól. Ahol semmi sincs megnevezve: ismeretlen, nem kizárt — az OpenStreetMap csak a megnevezett objektumokat ismeri.",
+        "stated": {
+          "n_zero": {
+            "other": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt.",
+            "one": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt."
+          },
+          "n_one": {
+            "other": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt.",
+            "one": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt."
+          },
+          "n_few": {
+            "other": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt.",
+            "one": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt."
+          },
+          "n_many": {
+            "other": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt.",
+            "one": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt."
+          },
+          "n_other": {
+            "other": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt.",
+            "one": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt."
+          }
+        }
+      },
+      "nearRoad": "A közelben az OpenStreetMap szerint (légvonalban, a megközelíthetőség nincs ellenőrizve): {list}"
     },
     "intro": {
       "route": "{road}: {a} – {b}",
@@ -541,6 +611,12 @@
       "interchanges": {
         "one": " (ebből autópálya-csomópont: {n})",
         "other": " (ebből autópálya-csomópont: {n})"
+      },
+      "gap": "; a nyomvonala megszakad a(z) {a} – {b} szakaszon",
+      "gaps2": "; a nyomvonala megszakad a(z) {a} – {b} és a(z) {c} – {d} szakaszon",
+      "gapsN": {
+        "one": "; a nyomvonala ennyi helyen szakad meg: {n}",
+        "other": "; a nyomvonala ennyi helyen szakad meg: {n}"
       },
       "end": "."
     },
@@ -697,6 +773,66 @@
         "weihnacht1": "Karácsony első napja",
         "weihnacht2": "Karácsony második napja"
       }
+    },
+    "filter": {
+      "head": "Szakasz és irány",
+      "from": "Innen",
+      "to": "Idáig",
+      "start": "Kezdet",
+      "end": "Vég",
+      "dir": "Irány",
+      "both": "mindkét irány",
+      "towards": "{name} felé",
+      "layers": "Mutasd",
+      "layer": {
+        "events": "Bejelentések",
+        "parking": "Parkolás",
+        "charging": "Töltés",
+        "weather": "Időjárás",
+        "cameras": "Kamerák"
+      },
+      "apply": "Mutasd",
+      "whole": "Teljes autópálya",
+      "shown": "Látható: {a} – {b}",
+      "shownDir": "csak {name} felé",
+      "noDirection": "A felismerhető irány nélküli bejelentések mindkét irányban láthatók maradnak.",
+      "noLayer": "Nincs kiválasztott réteg – fent válassza ki, mi jelenjen meg.",
+      "all": "Mind",
+      "none": "Egyik sem",
+      "allLabel": "Mind – az összes réteg kiválasztása",
+      "noneLabel": "Egyik sem – az összes réteg kijelölésének törlése",
+      "typed": {
+        "AS": "{n} csomópont",
+        "AK": "{n} autópálya-csomópont",
+        "AD": "{n} autópálya-elágazás"
+      },
+      "radiusStart": "A sugár eleje ({a})",
+      "radiusEnd": "A sugár vége ({b})"
+    },
+    "you": {
+      "youLabel": "Ön itt van",
+      "youBetween": "{a} és {b} között",
+      "youAt": "{a} közelében",
+      "youEntry": "Ha a legközelebbi felhajtónál, a(z) {junction} csomópontnál hajt fel az autópályára (a tartózkodási helyétől {km}), itt lesz",
+      "youEntryPlace": "Ha a legközelebbi felhajtónál, a(z) {junction} csomópontnál hajt fel az autópályára ({km} innen: {place}), itt lesz",
+      "towards": "{km}, {to} felé",
+      "towardsEntry": "{km} a felhajtótól, {to} felé",
+      "here": "itt, ahol Ön van",
+      "hereEntry": "a felhajtónál",
+      "crow": "légvonalban",
+      "mapEntry": "Legközelebbi felhajtó: {junction} – szaggatott vonallal összekötve az Ön helyzetével",
+      "mapEntryIp": "Legközelebbi felhajtó: {junction} – szaggatott vonallal összekötve az Ön hozzávetőleges helyzetével",
+      "mapEntryChosen": "Legközelebbi felhajtó: {junction} – szaggatott vonallal összekötve a kiválasztott hellyel",
+      "ahead": "Ön előtt, {km} távolságra",
+      "behind": "Ön mögött, {km} távolságra",
+      "aheadEntry": "{km} a felhajtótól, Ön előtt",
+      "behindEntry": "{km} a felhajtótól, Ön mögött",
+      "behindMore": {
+        "one": "{n} Ön mögött",
+        "other": "{n} Ön mögött"
+      },
+      "mapAhead": "Szakasz Ön előtt",
+      "mapBehind": "Szakasz Ön mögött"
     }
   },
   "fuel": {
@@ -822,9 +958,14 @@
       "free": "{n} szabad",
       "pct": "{p} % foglalt",
       "full": "tele",
-      "closed": "zárva"
+      "closed": "zárva",
+      "near": {
+        "osm": "A közelben az OpenStreetMap szerint (légvonalban): {list}",
+        "charger": "A közelben (légvonalban): {list}"
+      }
     },
     "stations": {
+      "here": "ez az állomás",
       "none": "A menetrendben nincs megálló {d} körzetben.",
       "error": "A közeli megállókat és indulásaikat most nem tudjuk megnevezni.",
       "mode": {
@@ -851,7 +992,46 @@
         "stand": "{p}. kocsiállás",
         "noForecast": "nincs előrejelzés"
       },
-      "timetable": "menetrend"
+      "timetable": "menetrend",
+      "survey": {
+        "label": "BFRK-felmérés, ellenőrizetlen",
+        "labelChecked": "BFRK-felmérés",
+        "labelBy": "felmérte: {by}",
+        "lifts": {
+          "one": "{n} lift",
+          "other": "{n} lift"
+        },
+        "ramps": {
+          "one": "{n} rámpa",
+          "other": "{n} rámpa"
+        },
+        "guidance": {
+          "one": "{n} peron taktilis vezetősávval",
+          "other": "{n} peron taktilis vezetősávval"
+        },
+        "boardingLevel": {
+          "one": "{n} peron szintbeli beszállással",
+          "other": "{n} peron szintbeli beszállással"
+        },
+        "boardingLimited": {
+          "one": "{n} peron részben akadálymentes",
+          "other": "{n} peron részben akadálymentes"
+        },
+        "boardingNone": {
+          "one": "{n} peron nem akadálymentes",
+          "other": "{n} peron nem akadálymentes"
+        },
+        "stepFreeYes": "akadálymentes",
+        "stepFreePartial": "részben akadálymentes"
+      },
+      "facilities": "Felszereltség",
+      "facility": {
+        "elevator": "Liftek",
+        "escalator": "Mozgólépcsők",
+        "travelator": "Mozgójárdák",
+        "other": "Egyéb berendezések"
+      },
+      "outOfService": "üzemen kívül"
     },
     "needs": {
       "lead": "A legközelebbiek {d} sugarú körben, az OpenStreetMap szerint",
@@ -903,10 +1083,19 @@
     "ampel": {
       "head": "Közlekedési lámpa: {place}",
       "scope": "{place} {km}-es körzetében.",
-      "sightRoads": "Korlátozott rálátás: a hely közlekedési hírei most nem olvashatók"
+      "sightRoads": "Korlátozott rálátás: a hely közlekedési hírei most nem olvashatók",
+      "map": {
+        "title": "Térkép: {km}-es körzet",
+        "desc": "A térképen jelölt okok: {n}. Az okok listája a térkép szavakban.",
+        "caption": "Vázlatos térkép – navigációra nem alkalmas.",
+        "stand": "Állapot: {t}"
+      }
     },
     "motorways": {
-      "lead": "Autópályák {d} körzetben, a legközelebbivel kezdve"
+      "lead": "Autópályák {d} körzetben, a legközelebbivel kezdve",
+      "pageLink": "Minden bejelentés – {road} →",
+      "indexLink": "Minden autópálya",
+      "near": "A közelben"
     },
     "neighbours": {
       "lead": "A legközelebbi nagy- és középvárosok {d} távolságon belül, mindegyik az autópályái lámpájával:",
@@ -1117,6 +1306,27 @@
         "noOccupancy": "a város nem tesz közzé foglaltságot — nem ismert, szabad-e egy hely",
         "onSite": "a helyszíni táblák érvényesek"
       }
+    },
+    "lorry": {
+      "head": "Tehergépjárműveknek",
+      "block": "Tehergépjármű-korlátozások {km} km-en belül ({who}):",
+      "odblHeld": "külön vezetett adatbázis, ODbL 1.0 alatt",
+      "more": "További bejegyzések a körzetben: {n}",
+      "moreUnnamed": "ebből utca megadása nélkül: {m}",
+      "unnamedOnly": "Bejegyzések a körzetben, mind utca megadása nélkül: {n}",
+      "notAllClear": "Ez nem jelent szabad utat: a helyszíni jelzések az irányadók.",
+      "priority": "Tehergépjármű-elsőbbségi hálózat: legközelebbi szakasz {d}",
+      "priorityRoads": "Tehergépjármű-elsőbbségi útvonalak a körzetben: {roads} (legközelebbi szakasz {d})",
+      "long": "Hosszú tehergépjárművek pozitív hálózata a közelben: {roads}",
+      "hamburg2015": "Hamburg, 2015-ös állapot",
+      "binding": "A kötelező érvényű a § 2 Abs. 1 LKWÜberlStVAusnV melléklete.",
+      "notice": "A kiadó közli, hogy az adatok nem tartanak igényt teljességre vagy helyességre, nincs jogi vagy hatósági jelentőségük, és nem alkalmasak navigációra vagy hasonló célokra.",
+      "hbCondition": "A VMZ Bremen magasságait és tömegeit közzétett formájukban mutatjuk (beolvasva: {date}). Csak a helyszíni táblák kötelezőek; az adatok nem útvonalvezetésre valók. Egy hiányzó bejegyzés nem jelenti, hogy nincs korlátozás.",
+      "banNote": "A tehergépjármű-tilalmakat itt tájékoztatásként mutatjuk, nem jogi tanácsként: csak a helyszíni táblák mondják meg, kire és mikor vonatkozik egy tilalom.",
+      "heavyTransport": "Túlméretes és nehéz szállítmányok hálózata: legközelebbi szakasz {d}",
+      "heavyTransportNote": "A túlméretes és nehéz szállítmányok hálózata a VEMAGS-ban benyújtott kérelemhez nyújt segítséget, és nem engedély: egy túlméretes vagy nehéz szállítmánynak saját engedély vagy felmentés kell (§ 29 Abs. 3, § 46 Abs. 1 StVO), és a helyszíni táblák érvényesek. A hálózat azoknak az útvonalaknak a gyűjteménye, amelyekre az LBV-nek a leggyakrabban van szüksége; nem ad meg megengedett méreteket, tömegeket vagy tengelyterheléseket, és azt az útvonalat, amelyen egy szállítmány haladhat, az engedélye határozza meg.",
+      "noneListed": "{km} km-en belül nincs nyilvántartott tehergépjármű-korlátozás ({who}) — ez nem jelent veszélyelhárítást, a helyszíni táblák érvényesek",
+      "direction": "irány: {dir}"
     }
   },
   "board": {
@@ -1206,6 +1416,7 @@
       "liftUnknown": "állapota ismeretlen",
       "liftReason": "Ok: {r}",
       "liftNumber": "berendezés száma: {n}",
+      "liftPlatform": "vágány: {p}",
       "liftsNone": "Ehhez az állomáshoz nincs nyilvántartott lift vagy mozgólépcső.",
       "liftsError": "A liftek és mozgólépcsők most nem olvashatók.",
       "liftKind": {
@@ -1242,6 +1453,7 @@
         "track": "{p}. vágány",
         "stop": "{p}. megálló",
         "stand": "{p}. buszállás",
+        "standSev": "{p}. buszállás (pótlóbusz)",
         "groups": {
           "track": "Vágány",
           "stop": "Megálló",
@@ -1320,7 +1532,9 @@
       "roadsNone": "Nincs forgalmi hír {d} távolságon belül.",
       "roadsError": "A forgalmi hírek most nem olvashatók.",
       "map": "Térkép: középen az állomás, a megállók a betűjükkel",
-      "alerts": "Közlemények ennél a megállónál"
+      "alerts": "Közlemények ennél a megállónál",
+      "back": "Vissza: {name}",
+      "stopLead": "{d} a(z) {name} állomástól"
     },
     "parkingCharging": {
       "title": "Parkolás és töltés",
@@ -1344,7 +1558,10 @@
       "found": "{n} találat erre: „{q}”",
       "none": "Egy pályaudvar sem felel meg ennek: „{q}”.",
       "allIn": "Összes pályaudvar: {land}",
-      "count": "{n} pályaudvar"
+      "count": "{n} pályaudvar",
+      "nearHead": "Pályaudvarok a közelében",
+      "nearLead": "A legközelebbi pályaudvarok itt: {place}, légvonalban:",
+      "nearNone": "{place} {km} km-es körzetében nem ismerünk pályaudvart."
     }
   },
   "state": {
@@ -1372,6 +1589,7 @@
     "indexTitle": "A 16 német tartomány: autópályák most",
     "indexDescription": "Mind a 16 német tartomány az autópályáik bejelentéseivel, állapot: {stand}.",
     "indexLead": "A 16 német tartomány, mindegyik saját oldallal: az autópályák most, a legnagyobb városok és a szomszédos tartományok.",
+    "indexMap": "A 16 tartomány térképe, mindegyik a saját lámpájával",
     "indexNothing": "nincs bejelentés",
     "firstLine": "Autópályák itt: {land}: {counts}",
     "roads": "Utak",
@@ -1453,7 +1671,19 @@
     "outOfOrder": "üzemen kívül",
     "staleOnly": "állapot ideje: {t} — esetleg elavult",
     "type2": "2-es típus",
-    "stand": "állapot: {t}"
+    "stand": "állapot: {t}",
+    "fuelTitle": "{name}, {town}: benzinkút",
+    "fuelTitleNoTown": "{name}: benzinkút",
+    "fuelDescription": "{name} benzinkút, {address}: cím, a legutóbb jelentett üzemanyagárak időponttal, töltőállomások és autópálya-csomópont a közelben.",
+    "fuelLead": "A benzinkút a címével, a legutóbb jelentett árakkal és azzal, ami a közelben van.",
+    "prices": "Üzemanyagárak",
+    "loading": "Árak betöltése …",
+    "failed": "Az árak most nem kérhetők le.",
+    "noScript": "Az árak betöltéséhez ennek az oldalnak JavaScriptre van szüksége.",
+    "wholeDay": "Éjjel-nappal nyitva",
+    "around": "A közelben",
+    "nearFuel": "Benzinkutak a közelben",
+    "allFuel": "Üzemanyagárak Németországban"
   },
   "lmap": {
     "layers": "Rétegek",
@@ -1490,5 +1720,107 @@
     "mapHot": "most lezárással vagy dugóval",
     "mapHead": "Áttekintés",
     "nothing": "nincs bejelentés"
+  },
+  "road": {
+    "lead": "Lezárások és útépítések a(z) {road} úton, a közútkezelők és a rendőrség közleményei alapján.",
+    "leadLand": "Lezárások és útépítések a(z) {road} úton ({land} tartomány), a közútkezelők és a rendőrség közleményei alapján.",
+    "closures": "Lezárások: {n}",
+    "works": "Útépítések: {n}",
+    "now": "Most érvényes",
+    "soon": "Bejelentett",
+    "ended": "Az elmúlt 7 napban véget ért",
+    "none": "A(z) {road} úton jelenleg nincs bejelentett lezárás és útépítés.",
+    "since": "{t} óta",
+    "until": "{t}-ig",
+    "endedAt": "véget ért: {t}",
+    "near": "{place} közelében",
+    "noPoint": "A kiadó nem adott meg helyet.",
+    "germanOnly": "A közlemény szövege a német oldalon olvasható.",
+    "detour": "Terelés: {via}",
+    "more": "További közlemények: {n}",
+    "stand": "Állapot: {t}",
+    "places": "Települések a(z) {road} út mentén",
+    "sources": "Források",
+    "title": "{road} {place}: aktuális lezárások és útépítések",
+    "titleNoPlace": "{road}: aktuális lezárások és útépítések",
+    "descNow": "{road} most: {counts}. Helyek, időpontok és terelések, állapot: {stand}.",
+    "descQuiet": "{road}: jelenleg nincs bejelentett lezárás és útépítés, állapot: {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}” ezeken az autópályákon",
+    "atJunctions": "itt: {junctions}",
+    "near": "Autópályák {place} {d} körzetében:",
+    "nearNone": "Nincs autópálya {place} {d} körzetében.",
+    "hint": "Szám, kijárat vagy város szerint, például 7.",
+    "noMatch": "Nem található „{q}” nevű autópálya, kijárat vagy város.",
+    "page": {
+      "nothing": "nincs bejelentés",
+      "liveError": "Az élő számok most nem olvashatók; az autópálya-oldalak ettől még válaszolhatnak.",
+      "stale": "Számok, állapot: {t} – nem aktuálisak, ezért egyet sem mutatunk.",
+      "countsNote": "Ezeket a számokat az Autobahn GmbH minden beolvasásakor egyszer számoljuk, ugyanazokkal a lekérdezésekkel, amelyekből MI-asszisztense válaszol; minden autópálya oldala külön felsorol minden bejelentést."
+    },
+    "extras": {
+      "search": "Autópálya keresése",
+      "searchButton": "Keresés",
+      "sort": "Sorrend",
+      "sortWorst": "Elöl a most leginkább érintettek",
+      "sortNumber": "Szám szerint",
+      "found": {
+        "one": "{n} autópálya erre: „{q}”",
+        "other": "{n} autópálya erre: „{q}”"
+      },
+      "noMatch": "Nincs autópálya ezzel a számmal: „{q}”.",
+      "showAll": "Mind mutatása",
+      "worstNote": "Először a legtöbb lezárással és dugóval együtt rendelkező autópályák, aztán a leghosszabb bejelentett késés, az egyéb figyelmeztetések és az útépítések szerint.",
+      "mapHead": "Áttekintés"
+    },
+    "seo": {
+      "description": "Útfelújítások és lezárások a német autópályákon most: {list} – minden autópálya térképpel, élőben az üzemeltetőtől.",
+      "head": "Most az autópályákon",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "nincs lezárás",
+        "jams": "nincs dugó",
+        "roadworks": "nincs útfelújítás"
+      },
+      "unread": "Friss adatok nélkül: {roads}"
+    },
+    "connects": "kapcsolódik: {roads}",
+    "label": "Minden autópálya"
+  },
+  "refresh": {
+    "label": "A kártya frissítése",
+    "updated": "A kártya frissült",
+    "failed": "Állapot: {t} – a frissítés nem sikerült"
+  },
+  "sid": {
+    "head": "Kamionparkolók foglaltsága (Toll Collect, SID)",
+    "button": "Foglaltság megjelenítése",
+    "accept": "A kattintással elfogadja a {terms} (2. szakasz, kamionparkolás).",
+    "terms": "felhasználási feltételeket",
+    "noScript": "A foglaltság csak a kattintás után töltődik be, ehhez JavaScript szükséges.",
+    "loading": "Foglaltság betöltése …",
+    "error": "A foglaltság jelenleg nem érhető el.",
+    "none": "Ezekhez a kamionparkolókhoz jelenleg nincs foglaltsági adat.",
+    "notice": "Az adatok pontatlanok, hiányosak vagy elavultak lehetnek; szavatosság nélkül. A ViaFrei {terms}, 2. szakasz, érvényesek."
+  },
+  "pager": {
+    "more": "További indulások",
+    "loaded": "További indulások betöltve",
+    "end": "A menetrend szerint {t}-ig nincs további indulás",
+    "limit": "További indulásokért kérdezze AI-asszisztensét a ViaFrei segítségével",
+    "refreshed": "Adatok frissítve, a lista újratöltve",
+    "failed": "Nem sikerült betölteni – az újrapróbáláshoz nyissa meg újra",
+    "listNext": "Következő {k} ({a}–{b} / {n})",
+    "listShow": "{a}–{b}. bejegyzés megjelenítése",
+    "listEnd": "A lista vége ({n} bejegyzés)",
+    "listLoaded": "További {k} bejegyzés betöltve"
+  },
+  "fuelRefresh": {
+    "refreshed": "Az árakat épp most kérdeztük le újra.",
+    "pending": "Az aktuális árak lekérdezése éppen folyamatban van.",
+    "queued": "Az árlekérése a sorban ezen a helyen áll: {n}, és kb. ennyi idő múlva megy el: {t} – a szolgáltató percenként egy lekérdezést enged.",
+    "unavailable": "Az árakat most nem sikerült újra lekérdezni. Ez az utolsó ismert ár az idejével.",
+    "paused": "Az élő frissítés szünetel: az élő frissítésekre szánt lekérdezési keretünk elfogyott. Itt a legutóbb tárolt árak láthatók, mindegyik a saját idejével."
   }
 }

@@ -3,6 +3,9 @@
 escaping	packages/design/test/connect-note.test.ts	<b>
 escaping	packages/design/test/endpoint-chip.test.ts	<b>
 escaping	packages/design/test/html.test.ts	<b>
+escaping	packages/web/test/escape-once.test.ts	<script
+escaping	packages/web/test/escape-once.test.ts	<script
+escaping	packages/web/test/escape-once.test.ts	<script
 escaping	packages/web/test/site-search-1111.test.ts	<b>x
 csp	packages/web/test/csp.test.ts	<script type="application/ld+json" nonce="${nonce}">{}</script>
 csp	packages/web/test/csp.test.ts	<script nonce="${nonce}">1</script>
@@ -10,6 +13,8 @@ feed	packages/web/test/news.test.ts	<category term="plan"/>
 feed	packages/web/test/news.test.ts	<link rel="self" type="application/atom+xml" href="https://viafrei.de${feedPath(l)}"/>
 feed	packages/web/test/place-routes.test.ts	<loc>https://viafrei.de/${l}/place/koeln</loc><lastmod>${lastmodOf("place", l)!}</lastmod>
 source	packages/web/test/credit-links.test.ts	<li lang="de"><a href={c.url}
+source	packages/web/test/desk-1180.test.ts	<html lang={htmlLangOf(lang)} class={desk ? "has-desk" : undefined}>
+source	packages/web/test/desk-1180.test.ts	<div class="desk desk--news">
 source	packages/web/test/example-ledger.test.ts	<a href={pathFor("examples", lang)}>{t(lang, "day.allExamples")}</a>
 source	packages/web/test/example-ledger.test.ts	<a href={pathFor("examples", lang)}>{t(lang, "connectPage.allExamples")}</a>
 source	packages/web/test/location.test.ts	<p class="placebar__kept" id="place-kept" hidden>{t(lang, "place.kept")}
@@ -22,7 +27,6 @@ source	packages/web/test/place-asks.test.ts	`<article class="pcard pcard--${c.ve
 source	packages/web/test/place-asks.test.ts	`<p class="pcard__ask"><span class="pcard__asklabel">${safe(copy.ask.label)}:</span> <q class="pcard__q">${fillHtml(cardAsk(lang, c.id), { place: nameHtml(place) })}</q></p>`
 sequence	packages/web/e2e/motorway-amenities.e2e.ts	<span class="mw-key mw-key--amen" aria-hidden="true"></span>${legend}</li>
 sequence	packages/web/e2e/site.e2e.ts	class="credit__licence" href="${licenceTextFor(r.license)!.url}"
-sequence	packages/web/test/place-stations.test.ts	<span class="pcard__sub pcard__fac">Aufzüge: 5 von 6 in Betrieb · Fahrtreppen: 6 von 6 in Betrieb · Parkhaus oder Parkplatz <span translate="no">Parkhaus Dom</span> (200 m, 520 Plätze)
 feed	packages/web/test/seo-241.test.ts	<lastmod>2026-10-20</lastmod>
 feed	packages/web/e2e/seo-241.e2e.ts	<loc>${ORIGIN}/sitemap-exits-de.xml</loc>
 feed	packages/web/e2e/seo-241.e2e.ts	<loc>${ORIGIN}/sitemap-exits-${l}.xml</loc>
@@ -36,6 +40,20 @@ sequence	packages/web/test/home-blocks-13.test.ts	<a class="sttop" href="/de/sta
 sequence	packages/web/test/home-blocks-13.test.ts	<span class="sttop__chip" data-kind="lifts">Aufzüge/Rolltreppen außer Betrieb: 20</span>
 sequence	packages/web/test/home-blocks-13.test.ts	<span class="sttop"><span class="sttop__n" translate="no">Wuppertal Zoolog. Garten Bf</span>
 sequence	packages/web/test/entry-13.test.ts	</span><span class="entry__l">+25 min</span><span class="entry__l entry__wording">
-sequence	packages/web/test/entry-13.test.ts	<q lang="de">A3 Beispielmeldung 1
 sequence	packages/web/test/entry-13.test.ts	<q>A3 Beispielmeldung 1
 source	packages/web/test/example-fuel-13.test.ts	t.startsWith('<div class="${EXAMPLE_FUEL_ROOT}">')
+sequence	packages/web/test/automation-agents-1221.test.ts	<p class="pcard__fresh pcard__fresh--paused">Die Live-Aktualisierung ist pausiert
+sequence	packages/web/test/card-more-departures-938.test.ts	<p class="pcard__note pager__end">Weitere Abfahrten im KI-Assistenten mit ViaFrei abfragen</p>
+sequence	packages/web/test/card-refresh-939.test.ts	<article class="pcard pcard--info" id="pcard-fuel"
+sequence	packages/web/test/card-refresh-939.test.ts	<article class="pcard pcard--info" id="pcard-lorry" aria-labelledby="y" data-card="/fragment/card?place=koeln&amp;card=lorry&amp;lang=de" data-updated="Karte aktualisiert" data-failed="Stand {t} – Aktualisierung fehlgeschlagen">
+sequence	packages/web/test/card-refresh-939.test.ts	<h3>L</h3><a class="pcard__refresh" href="/de/place/koeln#pcard-lorry" rel="nofollow" aria-label="Diese Karte aktualisieren" title="Diese Karte aktualisieren"><span aria-hidden="true">↻</span></a></header>
+sequence	packages/web/test/card-refresh-ampel-1114.test.ts	<a class="pcard__refresh" href="/de/place/koeln#place-ampel"
+sequence	packages/web/test/motorway-around-parity.test.ts	class="mwc-roads"
+sequence	packages/web/test/motorway-fuel-api.test.ts	<p class="pcard__fresh pcard__fresh--refreshed">
+sequence	packages/web/test/motorway-index-api.test.ts	class="motorway-index__joins"
+sequence	packages/web/test/place-cards-13.test.ts	<div class="sid-gate" data-sid-at="50.940000,6.957500" data-sid-ids="sid:4711,sid:4712" data-sid-lang="de" data-sid-accept="sid-terms-1">
+sequence	packages/web/test/sid.test.ts	<button type="button" class="sid-gate__btn" hidden>
+sequence	packages/web/test/card-more-departures-938.test.ts	<details
+sequence	packages/web/test/motorway-near-api.test.ts	<span translate="no">Musterstadt</span>
+sequence	packages/web/test/motorway-near-api.test.ts	<span translate="no">Regensburg</span>
+sequence	packages/web/test/sid.test.ts	<a href="/terms#sid">

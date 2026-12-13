@@ -96,6 +96,34 @@ function valuesOf(q: URLSearchParams, key: string): readonly string[] {
     .slice(0, 16);
 }
 
+/** The lower and upper power of each band, kW (`powerBandOf`'s edges; null: no bound). */
+const BAND_KW: Readonly<Record<PowerBand, { readonly min: number | null; readonly max: number | null }>> = { ac: { min: null, max: 22.2 }, mid: { min: 22.3, max: 49.9 }, fast: { min: 50, max: 149.9 }, hpc: { min: 150, max: null } };
+
+/** The charging-options query of a filter: what viafrei-api can keep for it (`min_kw`, `max_kw`, `connector`, `operator`, `only_available`). */
+export type ChargingApiQuery = { readonly min_kw?: number; readonly max_kw?: number; readonly connector?: Connector; readonly operator?: string; readonly only_available?: boolean };
+
+/**
+ * A filter as viafrei-api's charging-options read keeps it (row #8's gap): the chosen bands' power range, when they are
+ * one run of bands (`min_kw`, `max_kw`); the plug, when one is chosen (`connector`); the operator's brand key (an
+ * operator not stated is no brand the API names, so it stays the page's); free now (`only_available`). What the API
+ * cannot say (two bands apart, two plugs) the page still keeps from the rows (`chargingViewOf`), so the read only ever
+ * narrows to sites the filter keeps.
+ */
+export function chargingApiQueryOf(f: ChargingFilter): ChargingApiQuery {
+  const idx = f.bands.map((b) => POWER_BANDS.indexOf(b));
+  const run = idx.length > 0 && idx.every((k, i) => i === 0 || k === idx[i - 1]! + 1);
+  const lo = run ? BAND_KW[f.bands[0]!].min : null;
+  const hi = run ? BAND_KW[f.bands[f.bands.length - 1]!].max : null;
+  const op = f.operators[0];
+  return {
+    ...(lo === null ? {} : { min_kw: lo }),
+    ...(hi === null ? {} : { max_kw: hi }),
+    ...(f.plugs.length === 1 ? { connector: f.plugs[0]! } : {}),
+    ...(op === undefined || op === NO_OPERATOR_KEY ? {} : { operator: op }),
+    ...(f.freeNow ? { only_available: true } : {}),
+  };
+}
+
 /** The filter an address names (today's `chargingFilterOf`): a value the filter does not know is dropped, never an error. */
 export function chargingFilterOf(q: URLSearchParams): ChargingFilter {
   const kw = new Set(valuesOf(q, "ev_kw"));
@@ -309,6 +337,6 @@ function activeFiltersHtml(lang: Lang, v: ChargingView): string {
 /** No site of the circle matches (today's `chargingNoMatchHtml`): the sentence naming the filters, and the way back. */
 export function chargingNoMatchHtml(lang: Lang, v: ChargingView, anchor: string): string {
   const w = BLOCKS_COPY[lang].place.chargingFilter;
-  const sentence = esc(fill(w.noMatch, { d: distanceText(lang, v.radiusM), filters: "\u0000" })).replace("\u0000", activeFiltersHtml(lang, v));
+  const sentence = esc(fill(w.noMatch, { d: distanceText(lang, v.radiusM), filters: "\u0000" })).replace("\u0000", () => activeFiltersHtml(lang, v));
   return `<p class="pcard__note evf__none">${sentence} <a class="evf__reset" href="?#${esc(anchor)}" rel="nofollow">${esc(w.reset)}</a></p>`;
 }

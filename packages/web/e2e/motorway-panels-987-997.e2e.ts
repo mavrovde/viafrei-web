@@ -1,5 +1,5 @@
 /**
- * Review S2 of 2.3.23, against the BUILT shell and the REAL digest (`real-digest.ts`), in a real browser:
+ * Review S2 of 2.3.23, against the BUILT shell and the API stand-in (`api-stand-in.ts`; the clock is `fixture-world.ts` NOW), in a real browser:
  *
  *  - #997: on /de/autobahn/a4 (the planted A4) the description's junction, Kreuz and roadworks figures are links, and
  *    following each lands on its panel — with JavaScript and with JavaScript off;
@@ -17,7 +17,8 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { NOW, startRealDigest } from "./real-digest.js";
+import { NOW } from "./fixture-world.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8824;
@@ -26,17 +27,17 @@ const ID = { IMPRESSUM_NAME: "Panels Probe", IMPRESSUM_STREET: "Probeweg 9", IMP
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function open(road: string, js: boolean, width = 1200, lang: Lang = "de"): Promise<{ ctx: BrowserContext; page: Page }> {

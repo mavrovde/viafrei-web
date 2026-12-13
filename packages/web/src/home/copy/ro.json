@@ -129,7 +129,8 @@
     "places.carparks": "Parcări și P+R în orașe",
     "tile.withheld": "indisponibil",
     "tile.withheldNote": "Licența acestei surse nu ne permite acum să arătăm nimic aici, așa că nu arătăm nimic.",
-    "tile.timeoutNote": "Această sursă nu a răspuns la timp. Preferăm să nu arătăm nimic decât o cifră veche drept nouă."
+    "tile.timeoutNote": "Această sursă nu a răspuns la timp. Preferăm să nu arătăm nimic decât o cifră veche drept nouă.",
+    "parking.hamburgNote": "Locuri libere în parcările din Hamburg: editorul precizează {quote} — aceste date în timp real nu sunt verificate."
   },
   "cityNames": {
     "berlin": "Berlin",

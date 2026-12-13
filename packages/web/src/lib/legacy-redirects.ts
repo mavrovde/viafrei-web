@@ -13,9 +13,9 @@
  * `src/middleware.ts`; its test is `test/legacy-redirects.test.ts`. Removing
  * it is: this file, its test, the middleware's call, the `legacy` rows of
  * `scripts/site-pages.txt` (generated from `LEGACY_FIXED` below by
- * `scripts/site-map.ts`), and the two helpers it reads in the digest — the
- * `?ags=` direction of `/internal/place/key` and the BASt-code arm of
- * `filterOf` (both marked "#898").
+ * `scripts/site-map.ts`), and the helper it reads in the digest — the
+ * BASt-code arm of `filterOf` (marked "#898"). The place-ags rule reads the
+ * API's `getPlaceByAgs`.
  *
  * Every hit is COUNTED: one line on stderr, `{"kind":"legacy_redirect","key":<rule>}`,
  * the rule's name and nothing else — no address, no query value, no client
@@ -47,11 +47,13 @@
 import { LIVE_LANGS, pathFor, type Lang, type PageId } from "../site/pages.js";
 import { isPlaceSlug, placePath, placesByName } from "../site/places.js";
 import { cachedPlaceIndex } from "./place-page.js";
+import { slugOfAgs } from "./place-catalogue.js";
+import type { ApiCache } from "../api/cache.js";
 import { canonicalMotorway, motorwayPath } from "../site/motorways.js";
 import { logLine } from "./log.js";
-import { getFragment } from "./place.js";
-import { fetchMotorwayPage, motorwayChoice, motorwayViewQuery } from "./motorway.js";
-import type { TileFetchOptions } from "./tiles.js";
+import { readBlock } from "../blocks/common.js";
+import { choiceJunctionsOf, choiceOf } from "./motorway-choice.js";
+import { motorwayViewQuery } from "./motorway.js";
 import { withDeadline } from "./fill.js";
 import { budgetFrom, budgetLeft, withinBudget } from "./page-budget.js";
 
@@ -140,6 +142,9 @@ export function countLegacyHit(rule: LegacyRule): void {
   logLine(30, { kind: "legacy_redirect", key: rule, status: 301 }, "a pre-#892 address was redirected (temporary, #898)");
 }
 
+/** A lookup's options: its deadline (the request's own, `withinBudget`). */
+type LookupOptions = { readonly timeoutMs: number };
+
 const moved = (to: string): Response => new Response(null, { status: 301, headers: { location: to, "cache-control": "public, max-age=86400" } });
 
 /**
@@ -150,48 +155,61 @@ const moved = (to: string): Response => new Response(null, { status: 301, header
  * left of it, and the page a null passes the request on to reads under the same budget, so the lookup and the page's
  * own reads share the two seconds instead of adding up. The lookup is decided when the budget ends, whatever it does.
  */
-export async function legacyRedirect(url: URL, o: TileFetchOptions, endsAt: number = budgetFrom()): Promise<Response | null> {
+export async function legacyRedirect(url: URL, o: LookupOptions, endsAt: number = budgetFrom(), index?: ApiCache): Promise<Response | null> {
   const d = legacyDecision(url);
   if (d === null) return null;
   if ("to" in d) {
     countLegacyHit(d.rule);
     return moved(d.to);
   }
-  return withDeadline(lookup(d, withinBudget(o, endsAt)), budgetLeft(endsAt), null);
+  return withDeadline(lookup(d, withinBudget(o, endsAt), index), budgetLeft(endsAt), null);
 }
 
-async function lookup(d: Exclude<LegacyDecision, { readonly to: `/${string}` }>, o: TileFetchOptions): Promise<Response | null> {
+/**
+ * stretch-lcl: the path the old location codes' stretch has now, read against the road's junctions from viafrei-api
+ * (`/v1/motorways?road=`, each junction's id ending in its code; `choiceOf`, the stretch page's own rule); null when
+ * the API gives no junctions.
+ */
+async function stretchPathOf(api: ApiCache, lang: Lang, road: string, params: URLSearchParams, timeoutMs: number | undefined): Promise<`/${string}` | null> {
+  const list = await readBlock(api, lang, "/v1/motorways", { road }, timeoutMs === undefined ? {} : { timeoutMs });
+  const js = list === null ? null : choiceJunctionsOf(list.data, road);
+  if (js === null) return null;
+  const c = choiceOf(js, { from: params.get("from"), to: params.get("to"), dir: params.get("dir") });
+  return `${motorwayPath(lang, road)}${c.path}` as `/${string}`;
+}
+
+async function lookup(d: Exclude<LegacyDecision, { readonly to: `/${string}` }>, o: LookupOptions, index: ApiCache | undefined): Promise<Response | null> {
   try {
     if (d.rule === "place-ags") {
-      const r = await getFragment(`${o.baseUrl}/internal/place/key?ags=${d.ags}`, o, /^<p class="place-slug">/, "</p>");
-      const slug = r.ok ? /^<p class="place-slug">([a-z0-9-]{1,80})<\/p>$/.exec(r.html.trim())?.[1] : undefined;
-      if (slug === undefined) return null;
+      // the Gemeinde key's page from the place catalogue (Release A, every Gemeinde with its key)
+      const slug = index === undefined ? undefined : await slugOfAgs(index, d.ags, o.timeoutMs);
+      if (slug === undefined || slug === null) return null;
       countLegacyHit(d.rule);
       return moved(placePath(d.lang, slug));
     }
     if (d.rule === "place-ort") {
-      const found = await placesNamed(d.name, o);
+      const found = index === undefined ? null : await placesNamed(d.name, index, o.timeoutMs);
       countLegacyHit(d.rule);
       return moved(found !== null && found.length === 1 ? placePath(d.lang, found[0]!.slug) : d.fallback);
     }
-    // stretch-lcl: the digest names the path the old codes' stretch has now
-    const f = await fetchMotorwayPage(d.road, d.lang, o, motorwayChoice(d.params));
-    if (f.kind !== "ok") {
-      // a `/motorway/` address the digest cannot answer still leaves the old word, in the same one hop
+    // stretch-lcl: the path the old codes' stretch has now, from the API's junctions
+    const path = index === undefined ? null : await stretchPathOf(index, d.lang, d.road, d.params, o.timeoutMs);
+    if (path === null) {
+      // a `/motorway/` address the API cannot answer still leaves the old word, in the same one hop
       if (d.fallback === null) return null;
       countLegacyHit("motorway");
       return moved(d.fallback);
     }
     const view = motorwayViewQuery(d.params);
     countLegacyHit(d.rule);
-    return moved(`${f.path ?? motorwayPath(d.lang, d.road)}${view === "" ? "" : `?${view}`}`);
+    return moved(`${path}${view === "" ? "" : `?${view}`}`);
   } catch {
     return null;
   }
 }
 
 /** The place pages a typed name stands for, off the cached index the page route reads too; null when there is no index. */
-async function placesNamed(name: string, o: TileFetchOptions): Promise<readonly { readonly slug: string }[] | null> {
-  const index = await cachedPlaceIndex(o);
+async function placesNamed(name: string, cache: ApiCache, timeoutMs: number): Promise<readonly { readonly slug: string }[] | null> {
+  const index = await cachedPlaceIndex(cache, timeoutMs);
   return index === null ? null : placesByName(index, name);
 }

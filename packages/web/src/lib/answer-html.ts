@@ -78,6 +78,21 @@ export function offerOsmHtml(lang: Lang, offerUrl: string): string {
   return `<p class="qa-answer__note qa-answer__offer" lang="${lang}">${fillHtml(lang, "ask.offerOsm", { link })}</p>`;
 }
 
+/** The server's share-alike note (CC BY-SA § 3(b)(2)): the licence our adaptation is passed on under, its URI inside. */
+const SHARE_ALIKE_NOTE = /^Diese Angaben stehen unter (CC BY-SA) \(Share-alike\), so lizenziert sie die Quelle; unsere Bearbeitung geben wir unter (CC BY-SA [0-9.]+) \((https:\/\/creativecommons\.org\/licenses\/by-sa\/[0-9.]+\/)\) weiter/u;
+
+/**
+ * One legal note of an answer, verbatim in German; the share-alike note on a translated page in the page's own words
+ * (#449), its licence named and linked as the note links it, so its URI is never lost (C6); both licence names come
+ * from the note, never from the copy deck (A7: a catalogue value names no licence).
+ */
+function noteHtml(lang: Lang, n: string): string {
+  const sa = lang === "de" ? null : SHARE_ALIKE_NOTE.exec(n);
+  if (sa === null) return `<p class="qa-answer__note" lang="de">${esc(n)}</p>`;
+  const licence = `<a href="${esc(sa[3] ?? "")}" rel="license noopener noreferrer">${esc(sa[2] ?? "")}</a>`;
+  return `<p class="qa-answer__note" lang="${lang}">${esc(t(lang, "ask.shareAlike", { source: sa[1] ?? "", licence: "\u0000" })).replace("\u0000", () => licence)}</p>`;
+}
+
 /**
  * What stands under every live answer, wherever it is shown (the cards, the place cards, the sign — C3): a register
  * credit line per answering source with its licence link and condition, the result's legal notes verbatim in German,
@@ -93,7 +108,7 @@ export function answerCreditsHtml(lang: Lang, e: AskEntry): string {
       : `<p class="qa-answer__credits live-ask__credit" lang="de">${esc(e.projection.attribution)}</p>`;
   // A legal note the register already prints under its credit line (the condition) is not printed twice.
   const notes = (e.projection.notes ?? []).filter((n) => !(known ?? []).some((c) => c.condition === n));
-  return creditBlock + notes.map((n) => `<p class="qa-answer__note" lang="de">${esc(n)}</p>`).join("") + offerHtml(lang, e.projection.sources);
+  return creditBlock + notes.map((n) => noteHtml(lang, n)).join("") + offerHtml(lang, e.projection.sources);
 }
 
 /**

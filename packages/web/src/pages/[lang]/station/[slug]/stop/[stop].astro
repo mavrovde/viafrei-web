@@ -1,8 +1,8 @@
 ---
 /**
  * `/<lang>/station/<slug>/stop/<key>` — one stop around a station (#1043 (c)): its every departure in the window (plan
- * vs live), its own alerts and the way back to the station's "Haltestellen in der Nähe" card. The digest's fragment
- * (`/internal/station/<slug>/stop/<key>`), a minute old at most; never indexed (`noindex, follow`), the station page
+ * vs live), its own alerts and the way back to the station's "Haltestellen in der Nähe" card. Read from viafrei-api
+ * (`/v1/stations/{id}/page` and `/v1/stop-boards`, `lib/station-page.ts` `resolveStationStop`); never indexed (`noindex, follow`), the station page
  * is the one to find. 404 for a key naming no stop around the station, 301 for another spelling of the station.
  */
 import Base from "../../../../../layouts/Base.astro";
@@ -12,6 +12,7 @@ import { isLang } from "../../../../../i18n/index.js";
 import { readEnv } from "../../../../../lib/env.js";
 import { withinBudget } from "../../../../../lib/page-budget.js";
 import { unavailableAnswer } from "../../../../../lib/degraded.js";
+import { siteApiCache } from "../../../../../home/from-api.js";
 import { resolveStationStop, stationStopPath } from "../../../../../lib/station-page.js";
 import { LIVE_LANGS, type Lang } from "../../../../../site/pages.js";
 import { fitDescription, fitTitle } from "../../../../../site/meta.js";
@@ -20,7 +21,7 @@ import stationPageCss from "../../../../../styles/station-page.css?raw";
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-const a = await resolveStationStop(lang, Astro.params["slug"] ?? "", Astro.params["stop"] ?? "", withinBudget({ baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs, mapPlatform: Astro.locals.mapPlatform }, Astro.locals.budgetEndsAt));
+const a = await resolveStationStop(lang, Astro.params["slug"] ?? "", Astro.params["stop"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt).timeoutMs });
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);

@@ -119,7 +119,13 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Atvērt karšu lietotnē"
-    }
+    },
+    "germanOnlyText": "Teksts tikai vācu valodā",
+    "translationPending": "tulkojums tiek gatavots",
+    "fullText": "Viss teksts",
+    "autoTranslation": "Automātisks tulkojums",
+    "originalGerman": "Oriģināls (vāciski)",
+    "translatedNote": "Automātiski tulkojis ViaFrei; saistošs ir oriģināls vācu valodā."
   },
   "mw": {
     "page": {
@@ -141,6 +147,10 @@
       "byDirection": "Pa virzieniem",
       "direction": "{dir}: {counts}",
       "noDirection": "virziens nav norādīts",
+      "nextClosure": "Nākamā plānotā pilnīgā slēgšana: {where}, no {t}",
+      "jamTotalsHead": "Kavējums pa virzieniem",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} tagad: sastrēgumi, slēgti posmi un ceļa darbi, tiešsaistē no Autobahn GmbH – ar katru mezglu un krustojumu.",
       "stand": "dati uz: {t}",
       "n": {
@@ -194,7 +204,11 @@
       "title": "{road} {exit}: sastrēgumi, ceļa darbi, slēgšana tagad – ViaFrei",
       "plain": "{road} {exit}: slēgšana, sastrēgumi un ceļa darbi pie šī mezgla, tiešsaistē no autobāņu operatora.",
       "introNow": "{junction} ({road}) – tagad ziņots: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – pašlaik nekas nav ziņots ({stand})."
+      "introQuiet": "{junction} ({road}) – pašlaik nekas nav ziņots ({stand}).",
+      "nav": "Pa autobāni {road}",
+      "prev": "Iepriekšējā: {junction}",
+      "next": "Nākamā: {junction}",
+      "whole": "Viss autobānis {road}"
     },
     "cards": {
       "kind": {
@@ -235,6 +249,7 @@
       "dataDate": "dati uz {d}",
       "sources": "avoti: {list}",
       "quiet": "Nekas nav ziņots:",
+      "refBlock": "Tilti un robežas",
       "checked": "pārbaudīts {t}",
       "never": "vēl nav nolasīts",
       "onAsk": "cenas pēc pieprasījuma"
@@ -277,6 +292,20 @@
       "more": "Citi iemesli zemāk esošajos sarakstos: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Iemesli",
+      "how": {
+        "head": "Kā tiek iestatīts luksofors",
+        "red": "Sarkans – pilnīgas brauktuves slēgšanas, pretējā virzienā braucoša transportlīdzekļa, priekšmetu, cilvēku vai dzīvnieku uz ceļa, satiksmes negadījuma ar slēgšanu, {red}. līmeņa brīdinājuma par laikapstākļiem vai sastrēguma ar {m} min vai lielāku kavējumu dēļ.",
+        "yellow": "Dzeltens – īsāka sastrēguma, ceļu sašaurinošu ceļa darbu, cita satiksmes brīdinājuma, {yellow}. līmeņa brīdinājuma par laikapstākļiem, slidena ceļa pēc ceļu laikapstākļu prognozes, slēgtas uzbrauktuves vai nobrauktuves dēļ — vai ja avota trūkst vai tas ir novecojis.",
+        "green": "Zaļš – tikai tad, ja nekas no tā nav ziņots un ir aktuāli Autobahn GmbH ziņojumi, Deutscher Wetterdienst brīdinājumi un katrai apvidus federālajai zemei savs policijas avots. Zaļš negarantē brīvu ceļu.",
+        "position": "Ar jūsu atrašanās vietu skaitās viss, kas izvēlētajā rādiusā gar autobānu ir priekšā izvēlētajā virzienā; tas, kas ir aiz jums vai otrā brauktuvē, neskaitās. Vairāk nekā {km} no autobāna skaita no tuvākā mezgla.",
+        "read": "Tiek nolasīts: Autobahn GmbH (slēgšanas, sastrēgumi, satiksmes brīdinājumi, ceļa darbi), policijas un federālo zemju satiksmes ziņojumi (tām zemēm, kurām mums ir savs avots), tiltu stāvoklis Šlēsvigā-Holšteinā un Deutscher Wetterdienst (brīdinājumi, ceļu laikapstākļi).",
+        "notRead": "Krāsu nenosaka: apbraucamie ceļi, robežšķērsošanas vietas, kravas automašīnu tīkli, stāvvietas un uzlāde. Federālā zeme bez pašreizēja sava policijas avota atstāj luksoforu dzeltenu."
+      },
+      "pos": {
+        "here": "jūsu atrašanās vietā",
+        "ahead": "{km} priekšā",
+        "away": "{km} attālumā"
+      },
       "sight": {
         "autobahnStale": "Ierobežota redzamība: Autobahn GmbH ziņojumi var būt novecojuši (dati uz: {t})",
         "autobahnMissing": "Ierobežota redzamība: Autobahn GmbH ziņojumus pašlaik nevar nolasīt"
@@ -309,6 +338,7 @@
       "note": "Otra autobāņa luksofors ir tas, ko šim mezglam rāda tā paša lapa pēc tā paša noteikuma; pelēks nozīmē, ka mēs to tikko neesam nolasījuši.",
       "connects": "savienots ar {roads}",
       "relatedHead": "Savienoti bez mezgla",
+      "relatedRows": "Atzari un pārtraukumi",
       "relatedLink": "{road} šajā vietā",
       "spur": "atzarojas no {road} pie {junction}",
       "joins": "{road} sākas vai beidzas uz tā pie {junction}",
@@ -360,7 +390,13 @@
       "osmCap": "Parādīts: {n} no {m}, ceļa secībā. Izvēlieties posmu, lai redzētu visas.",
       "osm": "Vairāk autostāvvietu, kas atzīmētas OpenStreetMap",
       "offer": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no OpenStreetMap. Pēc pieprasījuma bez maksas nosūtām pilnu mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
-      "offerLink": "rekvizītos"
+      "offerLink": "rekvizītos",
+      "sa": {
+        "headTrucklounge": "Kravas automašīnu stāvvietas no datubāzes „{db}“ (ODbL), glabātas atsevišķi — nav salīdzinātas ar augstāk esošajiem ierakstiem",
+        "headNrwPr": "P+R stāvvietas no {db} ({lic}), glabātas atsevišķi — nav salīdzinātas ar augstāk esošajiem ierakstiem",
+        "offer": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no „{db}“. Mūsu publiski izmantoto datubāzi – bez ierakstiem, ko izdevējs atzīmē kā konfidenciālus – pēc pieprasījuma bez maksas nosūtām kā mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
+        "notHeld": "pašreizēja noslogojuma rādījuma mums nav"
+      }
     },
     "charging": {
       "head": "Uzlāde",
@@ -444,6 +480,7 @@
       "title": "{road} shematiskā karte",
       "desc": "{road} no {a} līdz {b}, shematiski uzzīmēts caur mezgliem, ar ziņotajiem slēgtajiem posmiem, ceļa darbiem un sastrēgumiem.",
       "schematic": "Shēma: līnija savieno Vietu kodu saraksta (Location Code List) punktus to secībā – ne mērogā, ne navigācijas karte. Kur sarakstā ir robs, arī līnija pārtrūkst.",
+      "gap": "Pārtraukts starp {a} un {b}: Vietu kodu saraksts starp tiem nenorāda trasi, tāpēc tur līniju nezīmējam.",
       "sources": "Kartes avoti",
       "legend": "Leģenda",
       "closure": "Slēgšana",
@@ -453,8 +490,11 @@
       "notDrawn": "Ziņojumi pārāk tālu no līnijas, tāpēc tikai sarakstos: {n}.",
       "stand": "Stāvoklis {t}",
       "parking": "Atpūtas vieta vai kravas automašīnu stāvvieta",
+      "amenities": "Ērtības pēc izdevēja datiem",
       "charging": "Uzlādes stacija",
-      "weather": "Ceļu meteostacija"
+      "weather": "Ceļu meteostacija",
+      "warning": "Posms ar oficiālu DWD brīdinājumu",
+      "marksCredit": "Brīdinājumu zīmes:"
     },
     "rules": {
       "head": "Uz katra autobāna",
@@ -544,7 +584,42 @@
         "playground": "rotaļu laukums: nav",
         "wifi": "Wi-Fi: nav",
         "security": "apsargāta teritorija: nav"
-      }
+      },
+      "chips": {
+        "legend": "Rādīt tikai vietas ar:",
+        "truck": "Kravas auto vietas",
+        "free": "tagad brīvas",
+        "nearLegend": "Tuvumā pēc OpenStreetMap datiem:",
+        "nearHint": "Taisnā līnijā, noteiktā rādiusā ap vietu, nevis no izdevēja. Kur nekas nav nosaukts: nav zināms, nevis izslēgts — OpenStreetMap zina tikai nosauktus objektus.",
+        "stated": {
+          "n_zero": {
+            "zero": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "one": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "other": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts."
+          },
+          "n_one": {
+            "zero": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "one": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "other": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts."
+          },
+          "n_few": {
+            "zero": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "one": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "other": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts."
+          },
+          "n_many": {
+            "zero": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "one": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "other": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts."
+          },
+          "n_other": {
+            "zero": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "one": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "other": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts."
+          }
+        }
+      },
+      "nearRoad": "Tuvumā pēc OpenStreetMap datiem (taisnā līnijā, piekļuve nav pārbaudīta): {list}"
     },
     "intro": {
       "route": "{road} ved no {a} līdz {b}",
@@ -559,6 +634,13 @@
         "zero": " (no tiem {n} autobānu krustojumi)",
         "one": " (no tiem {n} autobānu krustojums)",
         "other": " (no tiem {n} autobānu krustojumi)"
+      },
+      "gap": "; tā trase pārtrūkst starp {a} un {b}",
+      "gaps2": "; tā trase pārtrūkst starp {a} un {b} un starp {c} un {d}",
+      "gapsN": {
+        "zero": "; tā trase pārtrūkst {n} vietās",
+        "one": "; tā trase pārtrūkst {n} vietā",
+        "other": "; tā trase pārtrūkst {n} vietās"
       },
       "end": "."
     },
@@ -717,6 +799,67 @@
         "weihnacht1": "Ziemassvētki",
         "weihnacht2": "Otrie Ziemassvētki"
       }
+    },
+    "filter": {
+      "head": "Posms un virziens",
+      "from": "No",
+      "to": "Līdz",
+      "start": "Sākums",
+      "end": "Beigas",
+      "dir": "Virziens",
+      "both": "abos virzienos",
+      "towards": "virzienā {name}",
+      "layers": "Rādīt",
+      "layer": {
+        "events": "Ziņojumi",
+        "parking": "Stāvvietas",
+        "charging": "Uzlāde",
+        "weather": "Laikapstākļi",
+        "cameras": "Kameras"
+      },
+      "apply": "Rādīt",
+      "whole": "Viss autobāns",
+      "shown": "Parādīts: no {a} līdz {b}",
+      "shownDir": "tikai virzienā {name}",
+      "noDirection": "Ziņojumi bez atpazīstama virziena paliek redzami abos virzienos.",
+      "noLayer": "Nav atlasīts neviens slānis – augstāk izvēlieties, ko rādīt.",
+      "all": "Visi",
+      "none": "Neviens",
+      "allLabel": "Visi – atlasīt visus slāņus",
+      "noneLabel": "Neviens – noņemt atlasi visiem slāņiem",
+      "typed": {
+        "AS": "mezgls {n}",
+        "AK": "autobānu krustojums {n}",
+        "AD": "autobānu atzarojums {n}"
+      },
+      "radiusStart": "Rādiusa sākums ({a})",
+      "radiusEnd": "Rādiusa beigas ({b})"
+    },
+    "you": {
+      "youLabel": "Jūs esat šeit",
+      "youBetween": "starp mezgliem {a} un {b}",
+      "youAt": "pie mezgla {a}",
+      "youEntry": "Ja iebrauksiet automaģistrālē pie tuvākās iebrauktuves {junction} ({km} no jūsu atrašanās vietas), jūs būsiet šeit",
+      "youEntryPlace": "Ja iebrauksiet automaģistrālē pie tuvākās iebrauktuves {junction} ({km} no vietas “{place}”), jūs būsiet šeit",
+      "towards": "{km} virzienā {to}",
+      "towardsEntry": "{km} no iebrauktuves virzienā uz {to}",
+      "here": "šeit, kur jūs esat",
+      "hereEntry": "pie iebrauktuves",
+      "crow": "taisnā līnijā",
+      "mapEntry": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar jūsu atrašanās vietu",
+      "mapEntryIp": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar jūsu aptuveno atrašanās vietu",
+      "mapEntryChosen": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar izvēlēto vietu",
+      "ahead": "{km} priekšā",
+      "behind": "{km} aiz jums",
+      "aheadEntry": "{km} no iebrauktuves, priekšā",
+      "behindEntry": "{km} no iebrauktuves, aiz jums",
+      "behindMore": {
+        "zero": "{n} aiz jums",
+        "one": "{n} aiz jums",
+        "other": "{n} aiz jums"
+      },
+      "mapAhead": "Posms priekšā",
+      "mapBehind": "Posms aiz jums"
     }
   },
   "fuel": {
@@ -844,9 +987,14 @@
       "free": "brīvas: {n}",
       "pct": "aizņemts {p} %",
       "full": "pilna",
-      "closed": "slēgta"
+      "closed": "slēgta",
+      "near": {
+        "osm": "Tuvumā pēc OpenStreetMap datiem (taisnā līnijā): {list}",
+        "charger": "Tuvumā (taisnā līnijā): {list}"
+      }
     },
     "stations": {
+      "here": "šī stacija",
       "none": "Sarakstā {d} rādiusā nav nevienas pieturas.",
       "error": "Pašlaik nevaram nosaukt tuvumā esošās pieturas un to atiešanas.",
       "mode": {
@@ -873,7 +1021,52 @@
         "stand": "perons {p}",
         "noForecast": "nav prognozes"
       },
-      "timetable": "saraksts"
+      "timetable": "saraksts",
+      "survey": {
+        "label": "BFRK apsekojums, nepārbaudīts",
+        "labelChecked": "BFRK apsekojums",
+        "labelBy": "apsekoja: {by}",
+        "lifts": {
+          "zero": "{n} lifti",
+          "one": "{n} lifts",
+          "other": "{n} lifti"
+        },
+        "ramps": {
+          "zero": "{n} uzbrauktuves",
+          "one": "{n} uzbrauktuve",
+          "other": "{n} uzbrauktuves"
+        },
+        "guidance": {
+          "zero": "{n} peroni ar taktilajām vadlīnijām",
+          "one": "{n} perons ar taktilo vadlīniju",
+          "other": "{n} peroni ar taktilajām vadlīnijām"
+        },
+        "boardingLevel": {
+          "zero": "{n} peroni ar iekāpšanu vienā līmenī",
+          "one": "{n} perons ar iekāpšanu vienā līmenī",
+          "other": "{n} peroni ar iekāpšanu vienā līmenī"
+        },
+        "boardingLimited": {
+          "zero": "{n} peroni daļēji bez pakāpieniem",
+          "one": "{n} perons daļēji bez pakāpieniem",
+          "other": "{n} peroni daļēji bez pakāpieniem"
+        },
+        "boardingNone": {
+          "zero": "{n} peroni ar pakāpieniem",
+          "one": "{n} perons ar pakāpieniem",
+          "other": "{n} peroni ar pakāpieniem"
+        },
+        "stepFreeYes": "bez pakāpieniem",
+        "stepFreePartial": "daļēji bez pakāpieniem"
+      },
+      "facilities": "Aprīkojums",
+      "facility": {
+        "elevator": "Lifti",
+        "escalator": "Eskalatori",
+        "travelator": "Slīdošie celiņi",
+        "other": "Citas iekārtas"
+      },
+      "outOfService": "nedarbojas"
     },
     "needs": {
       "lead": "Tuvākie {d} rādiusā, pēc OpenStreetMap datiem",
@@ -925,10 +1118,19 @@
     "ampel": {
       "head": "Luksofors: {place}",
       "scope": "{km} rādiusā ap {place}.",
-      "sightRoads": "Ierobežots skats: šīs vietas satiksmes ziņojumus pašlaik nevar nolasīt"
+      "sightRoads": "Ierobežots skats: šīs vietas satiksmes ziņojumus pašlaik nevar nolasīt",
+      "map": {
+        "title": "Karte: rādiuss {km}",
+        "desc": "Kartē atzīmētie iemesli: {n}. Iemeslu saraksts ir karte vārdos.",
+        "caption": "Shematiska karte – nav paredzēta navigācijai.",
+        "stand": "Stāvoklis {t}"
+      }
     },
     "motorways": {
-      "lead": "Autobāni {d} rādiusā, tuvākie vispirms"
+      "lead": "Autobāni {d} rādiusā, tuvākie vispirms",
+      "pageLink": "Visi ziņojumi par {road} →",
+      "indexLink": "Visi autobāni",
+      "near": "Tuvumā"
     },
     "neighbours": {
       "lead": "Tuvākās lielās un vidējās pilsētas {d} rādiusā, katra ar savu automaģistrāļu luksoforu:",
@@ -1144,6 +1346,27 @@
         "noOccupancy": "pilsēta noslogojumu nepublicē — vai vieta ir brīva, nav zināms",
         "onSite": "spēkā ir zīmes uz vietas"
       }
+    },
+    "lorry": {
+      "head": "Kravas automašīnām",
+      "block": "Kravas automašīnu ierobežojumi {km} km rādiusā ({who}):",
+      "odblHeld": "atsevišķi uzturēta datubāze saskaņā ar ODbL 1.0",
+      "more": "Vēl ieraksti rādiusā: {n}",
+      "moreUnnamed": "no tiem bez norādītas ielas: {m}",
+      "unnamedOnly": "Ieraksti rādiusā, visi bez norādītas ielas: {n}",
+      "notAllClear": "Tā nav atļauja: spēkā ir zīmes uz vietas.",
+      "priority": "Kravas automašīnu prioritārais tīkls: tuvākais posms {d}",
+      "priorityRoads": "Kravas automašīnu prioritārie maršruti rādiusā: {roads} (tuvākais posms {d})",
+      "long": "Garo kravas automašīnu atļauto ceļu tīkls tuvumā: {roads}",
+      "hamburg2015": "Hamburga, 2015. gada dati",
+      "binding": "Saistošs ir LKWÜberlStVAusnV § 2 Abs. 1 pielikums.",
+      "notice": "Izdevējs norāda, ka dati nepretendē uz pilnīgumu vai pareizību, tiem nav juridiskas vai oficiālas nozīmes un tie nav piemēroti navigācijai vai līdzīgiem mērķiem.",
+      "hbCondition": "VMZ Bremen augstumi un masas ir parādīti, kā publicēts (nolasīts {date}). Saistošas ir tikai zīmes uz vietas; dati nav paredzēti maršruta vadībai. Ieraksta trūkums nenozīmē, ka ierobežojuma nav.",
+      "banNote": "Kravas automašīnu satiksmes aizliegumi šeit ir parādīti kā informācija, nevis juridiska konsultācija: tikai zīmes uz vietas nosaka, kam un kad aizliegums ir saistošs.",
+      "heavyTransport": "Lielgabarīta un smagsvara pārvadājumu tīkls: tuvākais posms {d}",
+      "heavyTransportNote": "Lielgabarīta un smagsvara pārvadājumu tīkls palīdz ar pieteikumu sistēmā VEMAGS un nav atļauja: lielgabarīta vai smagsvara pārvadājumam vajadzīga sava atļauja vai izņēmuma atļauja (§ 29 Abs. 3, § 46 Abs. 1 StVO), un spēkā ir zīmes uz vietas. Tīkls ir LBV apkopojums ar biežāk vajadzīgajiem maršrutiem; tajā nav norādīti atļautie izmēri, masas vai asu slodzes, un maršrutu, pa kuru pārvadājums drīkst braukt, nosaka tā atļauja.",
+      "noneListed": "{km} km rādiusā ({who}) nav norādīts neviens kravas automašīnu ierobežojums — tas nenozīmē, ka to nav, spēkā ir zīmes uz vietas",
+      "direction": "virziens {dir}"
     }
   },
   "board": {
@@ -1233,6 +1456,7 @@
       "liftUnknown": "stāvoklis nav zināms",
       "liftReason": "Iemesls: {r}",
       "liftNumber": "iekārtas Nr. {n}",
+      "liftPlatform": "ceļš {p}",
       "liftsNone": "Šai stacijai nav reģistrēti ne lifti, ne eskalatori.",
       "liftsError": "Liftus un eskalatorus pašlaik nevar nolasīt.",
       "liftKind": {
@@ -1269,6 +1493,7 @@
         "track": "{p}. sliežu ceļš",
         "stop": "{p}. pietura",
         "stand": "{p}. autobusu stāvvieta",
+        "standSev": "{p}. autobusu stāvvieta (aizvietošanas transports)",
         "groups": {
           "track": "Sliežu ceļš",
           "stop": "Pietura",
@@ -1347,7 +1572,9 @@
       "roadsNone": "Satiksmes ziņu {d} rādiusā nav.",
       "roadsError": "Satiksmes ziņas pašlaik nevar nolasīt.",
       "map": "Karte: stacija centrā, pieturas ar saviem burtiem",
-      "alerts": "Paziņojumi šajā pieturā"
+      "alerts": "Paziņojumi šajā pieturā",
+      "back": "Atpakaļ uz {name}",
+      "stopLead": "{d} no stacijas {name}"
     },
     "parkingCharging": {
       "title": "Stāvvietas un uzlāde",
@@ -1371,7 +1598,10 @@
       "found": "Rezultāti vaicājumam “{q}”: {n}",
       "none": "Neviena stacija neatbilst “{q}”.",
       "allIn": "Visas stacijas: {land}",
-      "count": "Staciju skaits: {n}"
+      "count": "Staciju skaits: {n}",
+      "nearHead": "Stacijas jūsu tuvumā",
+      "nearLead": "Tuvākās stacijas pie {place}, gaisa līnijā:",
+      "nearNone": "{km} km rādiusā ap {place} mēs nezinām nevienu staciju."
     }
   },
   "state": {
@@ -1399,6 +1629,7 @@
     "indexTitle": "16 Vācijas federālās zemes: automaģistrāles tagad",
     "indexDescription": "Visas 16 Vācijas federālās zemes ar ziņojumiem uz to automaģistrālēm, stāvoklis {stand}.",
     "indexLead": "16 Vācijas federālās zemes, katra ar savu lapu: automaģistrāles tagad, lielākās pilsētas un kaimiņu federālās zemes.",
+    "indexMap": "16 federālo zemju karte, katra ar savu luksoforu",
     "indexNothing": "nekas nav ziņots",
     "firstLine": "Automaģistrāles: {land}: {counts}",
     "roads": "Ceļi",
@@ -1480,7 +1711,19 @@
     "outOfOrder": "bojāts",
     "staleOnly": "statuss no {t} — var būt novecojis",
     "type2": "2. tips",
-    "stand": "dati uz: {t}"
+    "stand": "dati uz: {t}",
+    "fuelTitle": "{name}, {town}: degvielas uzpildes stacija",
+    "fuelTitleNoTown": "{name}: degvielas uzpildes stacija",
+    "fuelDescription": "Degvielas uzpildes stacija {name}, {address}: adrese, pēdējās paziņotās degvielas cenas ar laiku, uzlādes stacijas un automaģistrāles mezgls tuvumā.",
+    "fuelLead": "Degvielas uzpildes stacija ar adresi, pēdējām paziņotajām cenām un to, kas ir tuvumā.",
+    "prices": "Degvielas cenas",
+    "loading": "Ielādē cenas …",
+    "failed": "Cenas pašlaik nevar iegūt.",
+    "noScript": "Lai ielādētu cenas, šai lapai vajadzīgs JavaScript.",
+    "wholeDay": "Atvērts visu diennakti",
+    "around": "Tuvumā",
+    "nearFuel": "Degvielas uzpildes stacijas tuvumā",
+    "allFuel": "Degvielas cenas Vācijā"
   },
   "lmap": {
     "layers": "Slāņi",
@@ -1517,5 +1760,108 @@
     "mapHot": "tagad ar slēgtu posmu vai sastrēgumu",
     "mapHead": "Pārskats",
     "nothing": "nekas nav ziņots"
+  },
+  "road": {
+    "lead": "Slēgšanas un ceļa darbi uz ceļa {road} pēc ceļu pārvalžu un policijas paziņojumiem.",
+    "leadLand": "Slēgšanas un ceļa darbi uz ceļa {road} (federālā zeme {land}) pēc ceļu pārvalžu un policijas paziņojumiem.",
+    "closures": "Slēgšanas: {n}",
+    "works": "Ceļa darbi: {n}",
+    "now": "Spēkā tagad",
+    "soon": "Izziņoti",
+    "ended": "Beigušies pēdējo 7 dienu laikā",
+    "none": "Uz ceļa {road} pašlaik nav ziņots ne par slēgšanu, ne par ceļa darbiem.",
+    "since": "kopš {t}",
+    "until": "līdz {t}",
+    "endedAt": "beidzās {t}",
+    "near": "pie {place}",
+    "noPoint": "Izdevējs nenorādīja vietu.",
+    "germanOnly": "Paziņojuma teksts ir vāciskajā lapā.",
+    "detour": "Apbraucamais ceļš caur {via}",
+    "more": "Vairāk paziņojumu: {n}",
+    "stand": "Dati uz {t}",
+    "places": "Vietas pie ceļa {road}",
+    "sources": "Avoti",
+    "title": "{road} {place}: aktuālās slēgšanas un ceļa darbi",
+    "titleNoPlace": "{road}: aktuālās slēgšanas un ceļa darbi",
+    "descNow": "{road} tagad: {counts}. Vietas, laiki un apbraucamie ceļi, dati uz {stand}.",
+    "descQuiet": "{road}: pašlaik nav ziņots ne par slēgšanu, ne par ceļa darbiem, dati uz {stand}."
+  },
+  "mwIndex": {
+    "townHits": "“{q}” uz šiem autobāņiem",
+    "atJunctions": "pie {junctions}",
+    "near": "Autobāni {d} rādiusā no {place}:",
+    "nearNone": "Autobānu {d} rādiusā no {place} nav.",
+    "hint": "Pēc numura, nobrauktuves vai pilsētas, piemēram, 7.",
+    "noMatch": "Autobānis, nobrauktuve vai pilsēta “{q}” netika atrasta.",
+    "page": {
+      "nothing": "nekas nav ziņots",
+      "liveError": "Tiešsaistes skaitļus pašlaik nevar nolasīt; autobānu lapas joprojām var atbildēt.",
+      "stale": "Skaitļi uz: {t} – nav aktuāli, tāpēc netiek rādīti.",
+      "countsNote": "Šos skaitļus aprēķinām reizi katrā Autobahn GmbH nolasīšanā ar tiem pašiem vaicājumiem, no kuriem atbild jūsu MI asistents; katra autobāna lapā katrs ziņojums ir uzskaitīts atsevišķi."
+    },
+    "extras": {
+      "search": "Atrast autobānu",
+      "searchButton": "Meklēt",
+      "sort": "Secība",
+      "sortWorst": "Vispirms tagad visvairāk skartie",
+      "sortNumber": "Pēc numura",
+      "found": {
+        "zero": "Pēc „{q}“ atrasti {n} autobāni",
+        "one": "Pēc „{q}“ atrasts {n} autobāns",
+        "other": "Pēc „{q}“ atrasti {n} autobāni"
+      },
+      "noMatch": "Autobāna ar numuru „{q}“ nav.",
+      "showAll": "Rādīt visus",
+      "worstNote": "Vispirms autobāni, kuros kopā ir visvairāk slēgtu posmu un sastrēgumu, tad pēc garākā ziņotā kavējuma, citiem brīdinājumiem un ceļa darbiem.",
+      "mapHead": "Pārskats"
+    },
+    "seo": {
+      "description": "Ceļa darbi un slēgšana Vācijas autobāņos tagad: {list} – katrs autobānis ar karti, tiešsaistē no operatora.",
+      "head": "Tagad autobāņos",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "nav slēgšanas",
+        "jams": "nav sastrēgumu",
+        "roadworks": "nav ceļa darbu"
+      },
+      "unread": "Bez aktuāliem skaitļiem: {roads}"
+    },
+    "connects": "savienots ar {roads}",
+    "label": "Visi autobāni"
+  },
+  "refresh": {
+    "label": "Atjaunināt šo karti",
+    "updated": "Karte atjaunināta",
+    "failed": "Stāvoklis {t} – atjaunināšana neizdevās"
+  },
+  "sid": {
+    "head": "Kravas automašīnu stāvvietu noslodze (Toll Collect, SID)",
+    "button": "Rādīt noslodzi",
+    "accept": "Noklikšķinot jūs piekrītat {terms} (2. sadaļa, kravas automašīnu stāvēšana).",
+    "terms": "lietošanas noteikumiem",
+    "noScript": "Noslodze tiek ielādēta tikai pēc klikšķa, kam nepieciešams JavaScript.",
+    "loading": "Ielādē noslodzi …",
+    "error": "Noslodze pašlaik nav pieejama.",
+    "none": "Šīm kravas automašīnu stāvvietām pašlaik nav ziņots par noslodzi.",
+    "notice": "Dati var būt neprecīzi, nepilnīgi vai novecojuši; bez garantijas. Ir spēkā ViaFrei {terms}, 2. sadaļa."
+  },
+  "pager": {
+    "more": "Vairāk atiešanas laiku",
+    "loaded": "Ielādēti vairāk atiešanas laiku",
+    "end": "Saskaņā ar sarakstu līdz {t} citu atiešanu nav",
+    "limit": "Par nākamajām atiešanām jautājiet savam MI asistentam ar ViaFrei",
+    "refreshed": "Dati atjaunināti, saraksts ielādēts no jauna",
+    "failed": "Neizdevās ielādēt – atveriet vēlreiz, lai mēģinātu atkārtoti",
+    "listNext": "Nākamie {k} ({a}–{b} no {n})",
+    "listShow": "Rādīt ierakstus {a}–{b}",
+    "listEnd": "Saraksta beigas (ierakstu: {n})",
+    "listLoaded": "Ielādēti vēl ieraksti: {k}"
+  },
+  "fuelRefresh": {
+    "refreshed": "Cenas tikko tika pieprasītas no jauna.",
+    "pending": "Pašreizējās cenas tiek pieprasītas tieši tagad.",
+    "queued": "Jūsu cenu pieprasījums ir rindā {n}. vietā un tiks nosūtīts aptuveni pēc {t} – piegādātājs atļauj vienu pieprasījumu minūtē.",
+    "unavailable": "Cenas tikko neizdevās pieprasīt no jauna. Šī ir pēdējā zināmā cena ar tās laiku.",
+    "paused": "Tiešraides atjaunināšana ir apturēta: mūsu pieprasījumu budžets tiešraides atjauninājumiem ir iztērēts. Šeit ir pēdējās saglabātās cenas, katra ar savu laiku."
   }
 }

@@ -5,9 +5,8 @@
  */
 import type { APIRoute } from "astro";
 import { isLang } from "../i18n/index.js";
-import { fromApi, readEnv } from "../lib/env.js";
+import { readEnv } from "../lib/env.js";
 import { readCatalogue, sitemapApiCache, stateEntriesOf } from "../lib/sitemap-api.js";
-import { STATE_LIST_TIMEOUT_MS, fetchStateList } from "../lib/state-page.js";
 import { isSitemapLang, statesLangXml } from "../site/sitemaps.js";
 import { sitemapAnswer } from "../lib/sitemap-held.js";
 
@@ -16,8 +15,8 @@ export const GET: APIRoute = async ({ params }) => {
   // #49: a language other than de and en has no sitemap (`SITEMAP_LANGS`)
   if (!isLang(lang) || !isSitemapLang(lang)) return new Response(null, { status: 404 });
   const env = readEnv();
-  // viafrei-web#13: WEB_API_SOURCES=sitemaps reads the API's catalogue of the sixteen
-  const list = fromApi(env, "sitemaps") ? await statesFromApi(env.apiUrl) : await fetchStateList({ baseUrl: env.digestUrl, timeoutMs: STATE_LIST_TIMEOUT_MS });
+  // viafrei-web#13: reads the API's catalogue of the sixteen
+  const list = await statesFromApi(env.apiUrl);
   // the list not answering serves the last list this process built (a 200, logged), else the 503
   return sitemapAnswer(`sitemap-states-${lang}`, list === null ? null : statesLangXml(lang, list), 300);
 };

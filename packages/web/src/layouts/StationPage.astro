@@ -2,11 +2,9 @@
 /**
  * A station page (#1041): `/<lang>/station/<slug>` — the static cards of one
  * DB station (platforms, facilities, around the station, connections, the
- * sources), the digest's fragment (`/internal/station/<slug>`), each card with
- * its licence line. The `<h1>` is the station's name, read off the fragment
- * (`lib/station-head.ts`). Unmeasured, like a place page. `no-store`: the page
- * carries a per-request CSP nonce; the fragment is cached by its ETag one level
- * down (`lib/station.ts`). The language switcher points at the SAME station in
+ * sources), written from viafrei-api (`lib/station-page.ts`), each card with
+ * its licence line. The `<h1>` is the station's name. Unmeasured, like a place
+ * page. `no-store`: the page carries a per-request CSP nonce. The language switcher points at the SAME station in
  * every language (the slug is the same in all of them).
  */
 import { carriesChargingFilterForm, chargingSubmitScript, keepChoicesInChargingForm, needsChargingSubmit } from "../lib/charging-filter.js";
@@ -27,6 +25,7 @@ import AroundBlock from "../components/AroundBlock.astro";
 import type { PlaceCardId } from "../lib/topic-filter.js";
 import stationPageCss from "../styles/station-page.css?raw";
 import freshnessCss from "../styles/freshness.css?raw";
+import { iconSprite } from "../lib/motorway-icons.js";
 import { freshAgesScript } from "../lib/motorway-filter.js";
 import { carriesSuggest } from "../lib/suggest.js";
 import { deskScript, stationDesk } from "../lib/desk.js";
@@ -90,14 +89,16 @@ const suggests = carriesSuggest(head.html);
 if (suggests) Astro.locals.hasScript = true;
 // #1180: the desktop dashboard's one script
 Astro.locals.hasScript = true;
+// the symbols the cards' freshness signs point at (`<use href="#mwi-f-…">`), one inline sprite, as the motorway pages
+const sprite = iconSprite(head.html + (area.kind === "ok" ? area.html : ""));
 const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
-<Base lang={lang} page="stations" robots={variant || loading.static ? (archive ? "noindex, follow, noarchive" : "noindex, follow") : archive ? "noarchive" : undefined} dynamic={{ ...meta, path, alternates, jsonLd: stationJsonLd(lang, name, path, facts) }}>
+<Base lang={lang} page="stations" desk={true} robots={variant || loading.static ? (archive ? "noindex, follow, noarchive" : "noindex, follow") : archive ? "noarchive" : undefined} dynamic={{ ...meta, path, alternates, jsonLd: stationJsonLd(lang, name, path, facts) }}>
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={stationCrumbs(lang, name, path, facts)} />
   {/* #1180: from 1024 px a dashboard — the board and the station's cards on the left, the nearby stops' map sticky on the right */}
-  <div class="desk desk--station">
+  <div class="desk desk--station desk--wait">
     {/* #1195: the station's part in a box of its own from 1024 px, so its sticky map ends with it, above the area */}
     <div class="desk__top">
     <PageHead h1={label} h1Translate={false} first={first} />
@@ -114,4 +115,5 @@ const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "")
   {refreshes && <script is:inline set:html={cardRefreshScript()} />}
   {evSubmit && <script is:inline set:html={chargingSubmitScript()} />}
   {hasAges && <script is:inline set:html={freshAgesScript(lang)} />}
+  {sprite !== "" && <Fragment set:html={sprite} />}
 </Base>

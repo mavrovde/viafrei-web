@@ -5,8 +5,8 @@
  * station URL or a fuel sitemap, and `/sitemap-fuel*.xml` is no route (404).
  *
  * Every sitemap route FILE under `src/pages` is driven here — in every live language and, for a part file, its first
- * parts — against a loopback digest that answers EVERY station list (`/internal/<kind>/list`) with planted station
- * slugs, so a route that asked the fuel list would print fuel URLs and go red. No network beyond loopback, no provider.
+ * parts — against a loopback API that answers EVERY catalogue (`/v1/catalogue/<kind>`) with planted fuel station
+ * slugs, so a route that asked a fuel list would print fuel URLs and go red. No network beyond loopback, no provider.
  */
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -24,29 +24,30 @@ const PLANTED = ["beispiel-beispielstadt-beispielweg-abcdefghij", "shell-fulda-h
 /** A fuel station page's address, in any language, absolute or not. */
 const FUEL_URL = /\/[a-z]{2}\/fuel\/[a-z0-9-]+/u;
 
-let digest: Server | undefined;
+let api: Server | undefined;
 const asked: string[] = [];
-const saved = process.env["DIGEST_URL"];
+const saved = process.env["VIAFREI_API_URL"];
 
 beforeAll(async () => {
-  digest = createServer((req, res) => {
+  api = createServer((req, res) => {
     const u = new URL(req.url ?? "/", "http://x");
     asked.push(u.pathname);
-    if (/^\/internal\/(?:fuel|charging)\/list$/u.test(u.pathname)) {
-      res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "energy-pages": String(PLANTED.length), "energy-parts": "1" });
-      res.end(PLANTED.map((s) => `${s}\t2026-11-03\n`).join(""));
+    if (u.pathname.startsWith("/v1/catalogue/")) {
+      const items = PLANTED.map((slug) => ({ slug, path: `/de/fuel/${slug}`, lastmod: "2026-11-03" }));
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ data: { items, total: items.length }, meta: { page: { hasMore: false, nextCursor: null } } }));
       return;
     }
-    res.writeHead(404, { "content-type": "text/html; charset=utf-8" }).end("<p>no</p>");
+    res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 }));
   });
-  await new Promise<void>((r) => digest!.listen(0, "127.0.0.1", () => r()));
-  process.env["DIGEST_URL"] = `http://127.0.0.1:${String((digest.address() as AddressInfo).port)}`;
+  await new Promise<void>((r) => api!.listen(0, "127.0.0.1", () => r()));
+  process.env["VIAFREI_API_URL"] = `http://127.0.0.1:${String((api.address() as AddressInfo).port)}`;
 });
 
 afterAll(async () => {
-  await new Promise<void>((r) => (digest === undefined ? r() : digest.close(() => r())));
-  if (saved === undefined) delete process.env["DIGEST_URL"];
-  else process.env["DIGEST_URL"] = saved;
+  await new Promise<void>((r) => (api === undefined ? r() : api.close(() => r())));
+  if (saved === undefined) delete process.env["VIAFREI_API_URL"];
+  else process.env["VIAFREI_API_URL"] = saved;
 });
 
 type Route = { readonly GET: (ctx: APIContext) => Response | Promise<Response> };
@@ -85,8 +86,8 @@ describe("#1167 S1: no sitemap, robots line or llms*.txt names a fuel station's 
     // the sweep served every route file; #49 A: no body names a charging page or a charging sitemap either
     expect(bodies.length).toBeGreaterThanOrEqual(files.length);
     for (const [where, body] of bodies) expect(body, where).not.toMatch(/\/charging\/|sitemap-charging/u);
-    // and nothing asked the digest for an energy list
-    expect(asked.filter((p) => /^\/internal\/(?:fuel|charging)\//u.test(p))).toEqual([]);
+    // and nothing asked the API for an energy list
+    expect(asked.filter((p) => /^\/v1\/(?:catalogue\/)?(?:fuel|charging)/u.test(p))).toEqual([]);
   });
 
   it("robots.txt names no fuel sitemap; llms.txt and llms-full.txt name no fuel station URL", () => {

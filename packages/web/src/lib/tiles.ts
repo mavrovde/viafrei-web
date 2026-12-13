@@ -1,27 +1,13 @@
 /**
- * The live tiles, fetched from the digest and embedded server-side (#375 A3,
- * #378 PR-04). This is the ONLY place the shell talks to anything: one GET per
- * tile per page render, over the compose network, with a deadline.
- *
- * Isolation is the contract: a tile that fails, is slow, or answers something
- * that is not a tile renders as THAT tile's `is-error` state and the rest of
- * the page is unaffected. The page never waits longer than the deadline for
- * any tile (`AbortController`), never throws past this module, and never
- * embeds a body it did not recognise as one of our fragments — the check is
- * cheap and the alternative is a page that prints whatever an upstream said.
- *
- * What the shell knows about a tile is its id, its page slot and which
- * language to ask for. Cadence, credit lines and states are the digest's
- * (`packages/digest/src/presentation/tiles.ts`): the fragment arrives with
- * them, and `Tile-Cadence-Seconds` is read for the My board later.
+ * The live tiles' shared parts (#375 A3, #378): the ids the shell embeds, the tile's result shape, the shell's own
+ * error tile and the home's kept answers (`withKept`, #772). The tiles are written from viafrei-api's answers
+ * (`home/from-api.ts`). Isolation is the contract: a tile that fails, is slow, or answers something that is not a
+ * tile renders as THAT tile's `is-error` state and the rest of the page is unaffected.
  */
 import { agePill, esc, tileNote, tileShell, type MapPlatform } from "@viafrei/design";
 import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
-import { tilePlaceholder } from "./fill.js";
-import { logFragmentFailure } from "./log.js";
 import { declareHomeSlots, keepHome, keptHome, type HomeSlot } from "./home-kept.js";
-import { digestFetch } from "./agent-class.js";
 
 /**
  * The ids the shell EMBEDS, in page order (#379 "Ihr Tag mit ViaFrei"): one
@@ -80,6 +66,12 @@ export type TileResult = {
    * when it does not say or says it unreadably. Absent on what the digest did not answer.
    */
   readonly credits?: readonly string[] | null;
+  /**
+   * For an API tile, each credited family's register page (its credit line's `sourceUrl`, null when none is stated):
+   * viafrei-api credits by its own family ids, so the business page classes those by this page (#1190). Absent on a
+   * digest fragment, whose credits are register ids.
+   */
+  readonly creditSourceUrls?: Readonly<Record<string, string | null>>;
   /** Why it is an error, for the log — never rendered. */
   readonly reason?: string;
   /** #772: the home's own last good answer stood in for one that did not arrive (`lib/home-kept.ts`). */
@@ -96,8 +88,6 @@ export type TileFetchOptions = {
   readonly baseUrl: string;
   readonly timeoutMs: number;
   readonly fetchImpl?: FetchLike;
-  /** #936 D: `DIGEST_FRAGMENT_URL`, read only by the place cards and the motorway pages (`lib/fragment-cache.ts`). */
-  readonly fragmentUrl?: string | undefined;
   /**
    * #944: the visitor's platform for the map links (`locals.mapPlatform`, the middleware's reduction of the
    * User-Agent to android | ios | other). Sent as `map=` to the fragments that carry map links, so it is part
@@ -142,171 +132,29 @@ export function errorTile(id: EmbeddedTileId, lang: Lang): string {
   });
 }
 
-/** A body is a fragment of ours when it is exactly one tile section with a known state. */
-export function isFragment(body: string, id: AnyId): boolean {
-  const open = id.startsWith("fact-")
-    ? new RegExp(`^<section class="tile tile--fact is-(ok|stale|empty|error)" id="${id}"`)
-    : // #717 C-4: the fuel tile's root also carries the Clarity stop marker after its state
-      new RegExp(`^<section class="tile is-(ok|stale|empty|error)(?: vf-noclarity)?" id="tile-${id}"`);
-  return open.test(body) && body.trimEnd().endsWith("</section>") && !/<script|<style|javascript:/i.test(body);
-}
-
-/**
- * A fact that did not answer LIVE is simply not shown: the strip carries three
- * headlines or fewer, never a placeholder sentence without a number. A 200
- * whose fragment is `is-empty` or `is-error` ("— der Fahrten in — verspätet")
- * is a fact that did not answer, the same rule as `fetchPending`.
- */
-export async function fetchFact(id: FactId, lang: Lang, o: TileFetchOptions): Promise<TileResult> {
-  const key = `fact-${id}` as const;
-  const r = await fetchOne(`${o.baseUrl}/internal/tiles/${id}?lang=${lang}&view=fact`, key, o, () => "");
-  return r.fetched === "ok" && !isLive(r.html) ? { ...r, fetched: "error", html: "", reason: NOT_LIVE } : r;
-}
-
-/** Why a fact or the pending slot that answered is not shown: the digest said it has no figure. An answer, not a failure. */
-const NOT_LIVE = "fact not live";
-
-/** The reason a non-200 answer is recorded under — `statusOf` reads the status back out of it. */
-const httpReason = (status: number): string => `HTTP ${String(status)}`;
-/** A fragment's licence gate answers 404: an answer that stands, never a fault and never replaced by a kept one. */
-const GATED = httpReason(404);
-
-/** `is-ok` or `is-stale`: a fragment carrying a figure. */
-function isLive(html: string): boolean {
-  return /^<section class="tile (?:tile--fact )?is-(ok|stale)(?: vf-noclarity)?"/.test(html);
-}
-
-export async function fetchTile(id: EmbeddedTileId, lang: Lang, o: TileFetchOptions): Promise<TileResult> {
-  return fetchOne(`${o.baseUrl}/internal/tiles/${id}?lang=${lang}`, id, o, () => errorTile(id, lang));
-}
-
-async function fetchOne(url: string, id: AnyId, o: TileFetchOptions, fallback: () => string): Promise<TileResult> {
-  const t0 = Date.now();
-  const r = await fetchOneRaw(url, id, o, fallback);
-  // #741: a tile that did not arrive is a line; a 404 is the licence gate's answer, not a fault.
-  if (r.fetched === "error" && r.reason !== GATED) logFragmentFailure(url, statusOf(r.reason), r.reason ?? "", Date.now() - t0);
-  return r;
-}
-
-/** `HTTP 502` → 502; any other reason carries no status. */
-const statusOf = (reason: string | undefined): number | null => {
-  const m = /^HTTP (\d{3})$/.exec(reason ?? "");
-  return m === null ? null : Number(m[1]);
-};
-
-/** The `Tile-Credits` header: `a,b`, or empty for a fragment crediting nothing. Missing or anything else is no statement. */
-export function parseCredits(header: string | null): readonly string[] | null {
-  if (header === null) return null;
-  if (header === "") return [];
-  return /^[a-z0-9_]{1,60}(?:,[a-z0-9_]{1,60})*$/u.test(header) ? header.split(",") : null;
-}
-
-async function fetchOneRaw(url: string, id: AnyId, o: TileFetchOptions, fallback: () => string): Promise<TileResult> {
-  const fetchImpl: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), o.timeoutMs);
-  try {
-    const res = await fetchImpl(url, { signal: controller.signal, headers: { accept: "text/html" } });
-    if (res.status !== 200) return { id, fetched: "error", html: fallback(), cadenceSeconds: null, reason: httpReason(res.status) };
-    const type = res.headers.get("content-type") ?? "";
-    if (!type.startsWith("text/html")) return { id, fetched: "error", html: fallback(), cadenceSeconds: null, reason: `content-type ${type}` };
-    const body = await res.text();
-    if (!isFragment(body, id)) return { id, fetched: "error", html: fallback(), cadenceSeconds: null, reason: "not a tile fragment" };
-    const cadence = Number(res.headers.get("tile-cadence-seconds") ?? "");
-    return { id, fetched: "ok", html: body, cadenceSeconds: Number.isInteger(cadence) && cadence > 0 ? cadence : null, credits: parseCredits(res.headers.get("tile-credits")) };
-  } catch (err) {
-    let reason = String(err);
-    if (err instanceof Error) reason = err.name === "AbortError" ? `timeout after ${o.timeoutMs} ms` : err.message;
-    return { id, fetched: "error", html: fallback(), cadenceSeconds: null, reason };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-/**
- * The fuel page's tile (v1.8.18): the fuel tile WITH the per-Land station
- * board (`?view=board`), which left the home for a page of its own (owner
- * 2026-10-06). Same id, same isolation and the same error tile as the home's.
- */
-export async function fetchFuelBoard(lang: Lang, o: TileFetchOptions): Promise<TileResult> {
-  return fetchOne(`${o.baseUrl}/internal/tiles/fuel?lang=${lang}&view=board`, "fuel", o, () => errorTile("fuel", lang));
-}
-
-/** A pending tile's fragment when it is LIVE (ok or stale), otherwise null and the slot is not rendered. */
-export async function fetchPending(id: PendingTileId, lang: Lang, o: TileFetchOptions): Promise<TileResult | null> {
-  const r = await fetchPendingRaw(id, lang, o);
-  return r.fetched === "ok" ? r : null;
-}
-
-/** The pending slot's answer: `ok` when live, `error` with `NOT_LIVE` when it answered without a figure, `error` when it did not answer. */
-async function fetchPendingRaw(id: PendingTileId, lang: Lang, o: TileFetchOptions): Promise<TileResult> {
-  const r = await fetchOne(`${o.baseUrl}/internal/tiles/${id}?lang=${lang}`, id, o, () => "");
-  return r.fetched === "ok" && !isLive(r.html) ? { ...r, fetched: "error", html: "", reason: NOT_LIVE } : r;
-}
-
-/** A tile id the shell embeds — the one check `/fragment/tile` makes before it asks the digest anything. */
-export const isEmbeddedTile = (v: unknown): v is EmbeddedTileId => typeof v === "string" && (EMBEDDED_TILES as readonly string[]).includes(v);
-
-/** The same-origin path a deferred tile is filled from (`pages/fragment/tile.ts`). */
-export const tileFillPath = (id: EmbeddedTileId, lang: Lang): string => `/fragment/tile?id=${id}&lang=${lang}`;
-
-/**
- * A tile that missed the panel deadline (#564): its loading placeholder. Only a TIMEOUT defers — a digest that
- * answered with an error is the error tile, as before, because asking again in the browser would not change it.
- */
-function deferred(r: TileResult, id: EmbeddedTileId, lang: Lang): TileResult {
-  if (r.fetched !== "error" || !(r.reason ?? "").startsWith("timeout")) return r;
-  return { id, fetched: "deferred", html: tilePlaceholder(id, t(lang, TITLE_KEY[id]), lang, tileFillPath(id, lang)), cadenceSeconds: null, reason: r.reason ?? "timeout" };
-}
-
 export type PageTiles = Readonly<Record<EmbeddedTileId, TileResult>> & {
-  /** The facts that answered, in strip order; a fact that did not is left out. */
+  /**
+   * The facts, in strip order: every fact, one that did not answer as its error result (#992). The home shows only
+   * those that answered.
+   */
   readonly facts: readonly TileResult[];
   readonly pending: Readonly<Record<PendingTileId, TileResult | null>>;
 };
 
-/**
- * Every embedded tile, every fact and every pending slot, in parallel, each with its own deadline; the slowest bounds
- * the page at `timeoutMs` — or, with `deadlineMs` (#564, render-then-fill), at that: a tile past it is a loading
- * placeholder the page fills in the background, and a fact or the pending slot past it is simply not shown (their rule
- * for any answer that is not live).
- */
-export async function fetchTiles(lang: Lang, o: TileFetchOptions & { readonly deadlineMs?: number }): Promise<PageTiles> {
-  if (o.deadlineMs === undefined) {
-    const [tiles, facts, transit] = await Promise.all([Promise.all(EMBEDDED_TILES.map((id) => fetchTile(id, lang, o))), Promise.all(FACTS.map((id) => fetchFact(id, lang, o))), fetchPending("transit", lang, o)]);
-    return pageOf(tiles, facts, transit);
-  }
-  // The home's render-then-fill path (#564): every block under the panel deadline, and (#772) a block that did not
-  // arrive answered from the home's own last good one before it becomes a placeholder or is left out.
-  const first: TileFetchOptions = { ...o, timeoutMs: Math.min(o.timeoutMs, o.deadlineMs) };
-  const [tiles, facts, transit] = await Promise.all([
-    Promise.all(EMBEDDED_TILES.map((id) => fetchHomeTile(id, lang, first))),
-    Promise.all(FACTS.map(async (id) => withKept(await fetchFact(id, lang, first), `fact-${id}`, lang))),
-    fetchPendingRaw("transit", lang, first).then((r) => withKept(r, "pending-transit", lang)),
-  ]);
-  return pageOf(tiles, facts, transit.fetched === "ok" ? transit : null);
-}
-
-/**
- * One home tile from the digest under the panel deadline (`o.timeoutMs`, already capped by it): a live answer, or the
- * home's kept last good one, or, past the deadline, the loading placeholder the page fills in the background; any other
- * miss is the slot's error tile.
- */
-export async function fetchHomeTile(id: EmbeddedTileId, lang: Lang, o: TileFetchOptions): Promise<TileResult> {
-  return deferred(withKept(await fetchTile(id, lang, o), `tile-${id}`, lang), id, lang);
-}
-
-function pageOf(tiles: readonly TileResult[], facts: readonly TileResult[], transit: TileResult | null): PageTiles {
-  return {
-    ...(Object.fromEntries(tiles.map((r) => [r.id, r])) as Record<EmbeddedTileId, TileResult>),
-    facts: facts.filter((f) => f.fetched === "ok"),
-    pending: { transit },
-  };
-}
-
 /** Every home slot this module owns (#772): the kept store holds these and nothing else. */
 export const HOME_TILE_SLOTS: readonly HomeSlot[] = [...EMBEDDED_TILES.map((id) => `tile-${id}` as const), ...FACTS.map((id) => `fact-${id}` as const), ...PENDING_TILES.map((id) => `pending-${id}` as const)];
 declareHomeSlots(HOME_TILE_SLOTS);
+
+/** The reason a fact that answered without a figure is recorded under: an answer, never kept over. */
+const NOT_LIVE = "fact not live";
+
+/** The reason of the licence gate's 404: an answer that stands. */
+const GATED = "HTTP 404";
+
+/** `is-ok` or `is-stale`: a tile carrying a figure. */
+export function isLive(html: string): boolean {
+  return /^<section class="tile (?:tile--fact )?is-(ok|stale)(?: vf-noclarity)?"/.test(html);
+}
 
 /**
  * #772: a live answer is kept for its own cadence; one that did not ARRIVE (a timeout, a refused connection, a 5xx,

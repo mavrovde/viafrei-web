@@ -37,7 +37,7 @@ describe("Datenschutz: the map links (#944, condition 10)", () => {
   });
 
   it("'diese Einordnung wird nicht protokolliert': no log line in the shell carries the platform", () => {
-    for (const f of ["packages/web/src/middleware.ts", "packages/web/src/lib/log.ts", "packages/web/src/lib/fragment-cache.ts", "packages/web/src/lib/place.ts", "packages/web/src/lib/motorway.ts"]) {
+    for (const f of ["packages/web/src/middleware.ts", "packages/web/src/lib/log.ts", "packages/web/src/lib/place.ts", "packages/web/src/lib/motorway.ts"]) {
       for (const call of read(f).match(/logLine\([^;]*\)|logFragmentFailure\([^;]*\)/g) ?? []) expect(call, f).not.toMatch(/mapPlatform|user-agent|userAgent/i);
     }
   });

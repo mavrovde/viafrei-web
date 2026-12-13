@@ -13,7 +13,6 @@
 import type { Lang } from "../site/pages.js";
 import { ROBOTS_CRAWLERS } from "../site/crawlers.js";
 import type { PlaceFragment } from "../lib/place.js";
-import type { TileFetchOptions } from "../lib/tiles.js";
 import { placeFirstRender, type FirstRenderOptions } from "../lib/place-first.js";
 import { clientIp } from "./client-ip.js";
 import { sharedGeoIp, type GeoIp } from "./geoip.js";
@@ -56,7 +55,7 @@ export type HomePlace = {
 export async function homePlace(
   headers: { get(n: string): string | null },
   lang: Lang,
-  o: TileFetchOptions & FirstRenderOptions & { readonly geoipFile: string | undefined; readonly geo?: GeoIp | null; readonly method?: string; readonly url?: string; readonly ev?: string },
+  o: FirstRenderOptions & { readonly geoipFile: string | undefined; readonly geo?: GeoIp | null; readonly method?: string; readonly url?: string; readonly ev?: string },
 ): Promise<HomePlace> {
   const none: HomePlace = { source: "none", place: null, usedGeoIp: false };
   // #1088: the address's own choice comes first and needs no lookup — "Ganz Deutschland" (`?scope=de`) looks up

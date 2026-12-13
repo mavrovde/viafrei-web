@@ -10,6 +10,7 @@
  */
 
 import { dateTimeFormat } from "../lib/intl-formats.js";
+import { codeUnitOrder } from "../lib/text-scan.js";
 
 export type LastmodEntry = readonly [hash: string, date: string];
 export type LastmodMapV2 = { readonly version: 2; readonly pages: Readonly<Record<string, LastmodEntry>> };
@@ -35,7 +36,7 @@ export function fromParsed(raw: unknown): LastmodMapV2 {
 
 /** The map's text: version 2, one entry per line, sorted by key, a trailing newline. */
 export function writeMap(m: LastmodMapV2): string {
-  const keys = Object.keys(m.pages).sort();
+  const keys = Object.keys(m.pages).sort(codeUnitOrder);
   const lines = keys.map((k, i) => `    ${JSON.stringify(k)}: [${JSON.stringify(m.pages[k]![0])}, ${JSON.stringify(m.pages[k]![1])}]${i < keys.length - 1 ? "," : ""}`);
   return `{\n  "version": 2,\n  "pages": {\n${lines.join("\n")}\n  }\n}\n`;
 }

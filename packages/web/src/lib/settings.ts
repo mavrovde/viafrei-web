@@ -51,9 +51,6 @@ export const SETTING_SPECS = {
   heapShareApi: { env: "WEB_HEAP_SHARE_API", def: 0.16, kind: "frac", min: 0.016, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.api`", doc: "The site API cache's share of the old space." },
   heapShareSearch: { env: "WEB_HEAP_SHARE_SEARCH", def: 0.06, kind: "frac", min: 0.006, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.search`", doc: "The search's held lists' share of the old space." },
   heapShareSitemap: { env: "WEB_HEAP_SHARE_SITEMAP", def: 0.06, kind: "frac", min: 0.006, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.sitemap`", doc: "The sitemaps' held lists' share of the old space." },
-  heapShareMotorway: { env: "WEB_HEAP_SHARE_MOTORWAY", def: 0.07, kind: "frac", min: 0.007, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.motorway`", doc: "The motorway fragment cache's share of the old space." },
-  heapShareStation: { env: "WEB_HEAP_SHARE_STATION", def: 0.03, kind: "frac", min: 0.003, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.station`", doc: "The station fragment cache's share of the old space." },
-  heapSharePlace: { env: "WEB_HEAP_SHARE_PLACE", def: 0.02, kind: "frac", min: 0.002, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.place`", doc: "The kept place keys' share of the old space: the slug → key and name answers and the picked points." },
   heapHeadroomFraction: { env: "WEB_HEAP_HEADROOM_FRACTION", def: 0.6, kind: "frac", min: 0.06, max: 0.9, usedIn: "lib/heap-budget.ts `HEAP_HEADROOM_FRACTION`", doc: "The least part of the old space the stores together leave to everything else." },
   liveMaxFraction: { env: "WEB_LIVE_MAX_FRACTION", def: 0.8, kind: "frac", min: 0.08, max: 1.0, usedIn: "scripts/place-heap-load.ts `LIVE_MAX_FRACTION`", doc: "The most of the old space the heap may hold after a full collection, every store full." },
   searchHeldTimeoutMs: { env: "WEB_SEARCH_HELD_TIMEOUT_MS", def: 8000, kind: "int", min: 800, max: 80_000, usedIn: "blocks/site-search.ts `SEARCH_HELD_TIMEOUT_MS`", doc: "A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`)." },
@@ -72,12 +69,6 @@ export const SETTING_SPECS = {
   sitemapHeldMax: { env: "WEB_SITEMAP_HELD_MAX", def: 2000, kind: "int", min: 200, max: 20_000, usedIn: "lib/sitemap-held.ts `SITEMAP_HELD_MAX`", doc: "Bound of the held bodies: every sitemap address of every language and part, with room to spare." },
   sitemapHeldMaxBytes: { env: "WEB_SITEMAP_HELD_MAX_BYTES", def: 4_194_304, kind: "int", min: 419_431, max: 41_943_040, usedIn: "lib/sitemap-held.ts `SITEMAP_HELD_MAX_BYTES`", doc: "Held sitemap bodies, gzip, in all." },
   sitemapHeldEntryMaxBytes: { env: "WEB_SITEMAP_HELD_ENTRY_MAX_BYTES", def: 1_048_576, kind: "int", min: 104_858, max: 10_485_760, usedIn: "lib/sitemap-held.ts `SITEMAP_HELD_ENTRY_MAX_BYTES`", doc: "One held sitemap body, gzip, at most." },
-  motorwayFragmentCacheMax: { env: "WEB_MOTORWAY_FRAGMENT_CACHE_MAX", def: 1000, kind: "int", min: 100, max: 10_000, usedIn: "lib/motorway.ts `MOTORWAY_FRAGMENT_CACHE_MAX`", doc: "Motorway fragments kept, count." },
-  motorwayKeptServeSeconds: { env: "WEB_MOTORWAY_KEPT_SERVE_SECONDS", def: 1800, kind: "int", min: 180, max: 18_000, usedIn: "lib/motorway.ts `MOTORWAY_KEPT_SERVE_SECONDS`", doc: "A kept motorway fragment is served this long when the digest fails." },
-  stationFragmentCacheMax: { env: "WEB_STATION_FRAGMENT_CACHE_MAX", def: 1000, kind: "int", min: 100, max: 10_000, usedIn: "lib/station.ts `STATION_FRAGMENT_CACHE_MAX`", doc: "At most this many fragments are kept, and this many bytes of them (the shell runs in 128 MB; a station page is ~10\u201325 KB). The bytes: at most 8 MiB, a share of the old space (viafrei-web#116, `lib/heap-budget.ts`; 2.88 MiB on the production flags)." },
-  stationKeptServeSeconds: { env: "WEB_STATION_KEPT_SERVE_SECONDS", def: 86_400, kind: "int", min: 8640, max: 864_000, usedIn: "lib/station.ts `STATION_KEPT_SERVE_SECONDS`", doc: "A kept station fragment is served this long when the digest fails." },
-  motorwayTopKeptSeconds: { env: "WEB_MOTORWAY_TOP_KEPT_SECONDS", def: 600, kind: "int", min: 60, max: 6000, usedIn: "lib/home-kept.ts `MOTORWAY_TOP_KEPT_SECONDS`", doc: "The motorway panel's kept age, s: the digest's `MOTORWAY_STALE_MAX_SECONDS` (the shell imports no digest module; the test holds them equal)." },
-  stationTopKeptSeconds: { env: "WEB_STATION_TOP_KEPT_SECONDS", def: 600, kind: "int", min: 60, max: 6000, usedIn: "lib/station-top.ts `STATION_TOP_KEPT_SECONDS`", doc: "The block's kept age, s: the digest's `STATION_TOP_STALE_S` (the shell imports no digest module; the test holds them equal)." },
   pageBudgetMs: { env: "WEB_PAGE_BUDGET_MS", def: 2000, kind: "int", min: 200, max: 20_000, usedIn: "lib/page-budget.ts `PAGE_BUDGET_MS`", doc: "A person's page budget." },
   crawlerPageBudgetMs: { env: "WEB_CRAWLER_PAGE_BUDGET_MS", def: 8000, kind: "int", min: 800, max: 80_000, usedIn: "lib/page-budget.ts `CRAWLER_PAGE_BUDGET_MS`", doc: "A verified crawler's page budget." },
   placePageBudgetMs: { env: "WEB_PLACE_PAGE_BUDGET_MS", def: 2000, kind: "int", min: 200, max: 20_000, usedIn: "lib/place-page.ts `PLACE_PAGE_BUDGET_MS`", doc: "A place page's budget." },
@@ -85,12 +76,8 @@ export const SETTING_SPECS = {
   placeIndexReserveMs: { env: "WEB_PLACE_INDEX_RESERVE_MS", def: 400, kind: "int", min: 40, max: 4000, usedIn: "lib/place-page.ts `PLACE_INDEX_RESERVE_MS`", doc: "The part of the budget kept for the name index when the cards are late (the digest holds it in memory: no pool)." },
   placeCardsBundlePermits: { env: "WEB_PLACE_CARDS_BUNDLE_PERMITS", def: 4, kind: "int", min: 1, max: 40, usedIn: "blocks/place-cards.ts `PLACE_CARDS_BUNDLE_PERMITS`", doc: "The API permits one bundled card read (`listPlaceCards`) holds of the site key's VIAFREI_API_MAX_IN_FLIGHT; it must equal the API's effective `admission.cards_inflight` (when that is 0, half the key's per-key in-flight cap). The default 4 mirrors prod's per-key cap 8 with cards_inflight 0 (half of 8); the API's own default per-key cap, 4, would give 2. The API takes the permits one by one up to that number, so the site's count is a safe upper bound. At most VIAFREI_API_MAX_IN_FLIGHT; equal to it is valid but slow, so keep VIAFREI_API_MAX_IN_FLIGHT at least twice it." },
   placeCardsBundle: { env: "WEB_PLACE_CARDS_BUNDLE", def: 1, kind: "int", min: 0, max: 1, usedIn: "blocks/place-cards.ts `PLACE_CARDS_BUNDLE` (on at 1)", doc: "1: the place, charging and station pages read their cards in one bundled read (`listPlaceCards`, viafrei-api 2.9.0 or later); 0: one read per card, as before (the rollback, no release needed, and the setting for an API older than 2.9.0)." },
-  placeNameIndexTtlMs: { env: "WEB_PLACE_NAME_INDEX_TTL_MS", def: 600_000, kind: "int", min: 60_000, max: 6_000_000, usedIn: "lib/place-page.ts `PLACE_NAME_INDEX_TTL_MS`", doc: "The place name index is read again after this." },
   cardsMinMs: { env: "WEB_CARDS_MIN_MS", def: 250, kind: "int", min: 25, max: 2500, usedIn: "lib/place-first.ts `CARDS_MIN_MS`", doc: "The least time the cards get, ms: a warm digest answers in well under 10." },
   panelDeadlineMs: { env: "WEB_PANEL_DEADLINE_MS", def: 500, kind: "int", min: 50, max: 5000, usedIn: "lib/fill.ts `PANEL_DEADLINE_MS`", doc: "A page panel's read deadline." },
-  stateListTimeoutMs: { env: "WEB_STATE_LIST_TIMEOUT_MS", def: 2000, kind: "int", min: 200, max: 20_000, usedIn: "lib/state-page.ts `STATE_LIST_TIMEOUT_MS`", doc: "The sitemap's read of the Land list: sixteen lines." },
-  roadListTimeoutMs: { env: "WEB_ROAD_LIST_TIMEOUT_MS", def: 2000, kind: "int", min: 200, max: 20_000, usedIn: "lib/road-page.ts `ROAD_LIST_TIMEOUT_MS`", doc: "The sitemap's read of the road list: the sitemaps' own deadline (a list of a few thousand lines)." },
-  stationListTimeoutMs: { env: "WEB_STATION_LIST_TIMEOUT_MS", def: 2000, kind: "int", min: 200, max: 20_000, usedIn: "lib/station.ts `STATION_LIST_TIMEOUT_MS`", doc: "The station list's deadline: the digest answers it from its warm index (the two-second ceiling, owner 2026-10-26)." },
   searchPageTimeoutMs: { env: "WEB_SEARCH_PAGE_TIMEOUT_MS", def: 1500, kind: "int", min: 150, max: 15_000, usedIn: "lib/search-page.ts `SEARCH_PAGE_TIMEOUT_MS`", doc: "The search page's read deadline." },
   headerSuggestTimeoutMs: { env: "WEB_HEADER_SUGGEST_TIMEOUT_MS", def: 300, kind: "int", min: 30, max: 3000, usedIn: "lib/header-suggest.ts `HEADER_SUGGEST_TIMEOUT_MS`", doc: "The header suggestions' read deadline." },
   spotTimeoutMs: { env: "WEB_SPOT_TIMEOUT_MS", def: 1500, kind: "int", min: 150, max: 15_000, usedIn: "lib/spot.ts `SPOT_TIMEOUT_MS`", doc: "Under the island's 2 s, with the digest's own deadlines (connect 500 ms, statement 800 ms) inside it." },
@@ -98,6 +85,7 @@ export const SETTING_SPECS = {
   placeAsksSsrMs: { env: "WEB_PLACE_ASKS_SSR_MS", def: 400, kind: "int", min: 40, max: 4000, usedIn: "lib/place-asks.ts `PLACE_ASKS_SSR_MS`", doc: "How long a first render waits for a place's answers, ms; the background fill waits longer." },
   placeAsksFillMs: { env: "WEB_PLACE_ASKS_FILL_MS", def: 2500, kind: "int", min: 250, max: 25_000, usedIn: "lib/place-asks.ts `PLACE_ASKS_FILL_MS`", doc: "How long the place questions' fill waits." },
   liveMapReadMs: { env: "WEB_LIVE_MAP_READ_MS", def: 600, kind: "int", min: 60, max: 6000, usedIn: "blocks/live-map.ts `LIVE_MAP_READ_MS`", doc: "How long a Land page waits for the live map's reads before it draws the base map instead (the main app's `LIVE_MAP_READ_MS`)." },
+  aroundListMax: { env: "WEB_AROUND_LIST_MAX", def: 30, kind: "int", min: 3, max: 300, usedIn: "blocks/motorway-around.ts `AROUND_LIST_MAX`", doc: "At most this many items in a motorway's around list (the count line counts every one)." },
   aroundMinMs: { env: "WEB_AROUND_MIN_MS", def: 250, kind: "int", min: 25, max: 2500, usedIn: "lib/motorway-around.ts `AROUND_MIN_MS`", doc: "The least time worth reading a motorway's surroundings." },
   placeBusyRefillMs: { env: "WEB_PLACE_BUSY_REFILL_MS", def: 2000, kind: "int", min: 200, max: 20_000, usedIn: "lib/fragment-route.ts `PLACE_BUSY_REFILL_MS`", doc: "#1184: how long the placeholder of a refused fill waits before it asks again (the filler's own floor)." },
   fragmentMaxBodyBytes: { env: "WEB_FRAGMENT_MAX_BODY_BYTES", def: 512, kind: "int", min: 52, max: 5120, usedIn: "lib/fragment-route.ts `MAX_BODY`", doc: "The largest fragment request body." },
@@ -108,10 +96,6 @@ export const SETTING_SPECS = {
   fuelFillHeadMaxMs: { env: "WEB_FUEL_FILL_HEAD_MAX_MS", def: 60_000, kind: "int", min: 6000, max: 600_000, usedIn: "lib/fuel-refresh.ts `FUEL_FILL_HEAD_MAX_MS`", doc: "The head's back-off ceiling: one key spacing, within which the head's own request is sent." },
   fuelFillRetryMs: { env: "WEB_FUEL_FILL_RETRY_MS", def: 30_000, kind: "int", min: 3000, max: 300_000, usedIn: "lib/fuel-refresh.ts `FUEL_FILL_RETRY_MS`", doc: "Our own process unreachable or answering 5xx (a restart): the re-read waits this long." },
   fuelFillMarginMs: { env: "WEB_FUEL_FILL_MARGIN_MS", def: 1500, kind: "int", min: 150, max: 15_000, usedIn: "lib/fuel-refresh.ts `FUEL_FILL_MARGIN_MS`", doc: "Added to the queue's ETA: the request's own time to be sent and stored." },
-  fragmentCacheFlushMs: { env: "WEB_FRAGMENT_CACHE_FLUSH_MS", def: 300_000, kind: "int", min: 30_000, max: 3_000_000, usedIn: "lib/fragment-cache.ts `FLUSH_MS`", doc: "The fragment cache's flush interval." },
-  stationNamesTtlMs: { env: "WEB_STATION_NAMES_TTL_MS", def: 600_000, kind: "int", min: 60_000, max: 6_000_000, usedIn: "lib/station-names.ts `STATION_NAMES_TTL_MS`", doc: "Station names are read again after this." },
-  stationNamesRetryMs: { env: "WEB_STATION_NAMES_RETRY_MS", def: 60_000, kind: "int", min: 6000, max: 600_000, usedIn: "lib/station-names.ts `STATION_NAMES_RETRY_MS`", doc: "A failed ask is repeated after this long, not on every page." },
-  slugNameRetryMs: { env: "WEB_SLUG_NAME_RETRY_MS", def: 60_000, kind: "int", min: 6000, max: 600_000, usedIn: "lib/place.ts `SLUG_NAME_RETRY_MS`", doc: "#1279 review: how soon a slug whose key came without a name asks the digest for it again." },
   geoipRecheckMs: { env: "WEB_GEOIP_RECHECK_MS", def: 3_600_000, kind: "int", min: 360_000, max: 36_000_000, usedIn: "location/geoip.ts `GEOIP_RECHECK_MS`", doc: "How often the shared reader looks whether the monthly refresh replaced the file (a rename keeps the old inode open)." },
   tryItMaxAgeMs: { env: "WEB_TRY_IT_MAX_AGE_MS", def: 86_400_000, kind: "int", min: 8_640_000, max: 864_000_000, usedIn: "lib/try-it.ts `TRY_IT_MAX_AGE_MS`", doc: "The page's own ceiling (#992 \"no example answer older than 24 h\"); the MCP side's is far shorter." },
   tryItMaxBytes: { env: "WEB_TRY_IT_MAX_BYTES", def: 64_000, kind: "int", min: 6400, max: 640_000, usedIn: "lib/try-it.ts `TRY_IT_MAX_BYTES`", doc: "The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response)." },
@@ -143,17 +127,27 @@ export const SETTING_SPECS = {
   headersTimeoutMs: { env: "WEB_HEADERS_TIMEOUT_MS", def: HEADERS_TIMEOUT_MS, kind: "int", min: 12_500, max: 299_000, usedIn: "server/entry.ts `withIdleTimeouts`", doc: "How long the server waits for a request's headers: above the keep-alive, below Node's 300 s requestTimeout." },
   searchStoreCeilingBytes: { env: "WEB_SEARCH_STORE_CEILING_BYTES", def: 25_165_824, kind: "int", min: 2_516_583, max: 251_658_240, usedIn: "blocks/site-search.ts `SEARCH_API_BUDGET_BYTES` (ceiling)", doc: "The most held heap the search's store may have, whatever its share." },
   sitemapStoreCeilingBytes: { env: "WEB_SITEMAP_STORE_CEILING_BYTES", def: 25_165_824, kind: "int", min: 2_516_583, max: 251_658_240, usedIn: "lib/sitemap-api.ts `SITEMAP_API_BUDGET_BYTES` (ceiling)", doc: "The most held heap the sitemaps' store may have, whatever its share." },
-  motorwayStoreCeilingBytes: { env: "WEB_MOTORWAY_STORE_CEILING_BYTES", def: 16_777_216, kind: "int", min: 1_677_722, max: 167_772_160, usedIn: "lib/motorway.ts `MOTORWAY_FRAGMENT_CACHE_BYTES` (ceiling)", doc: "The most held heap the motorway fragments may have, whatever their share." },
-  stationStoreCeilingBytes: { env: "WEB_STATION_STORE_CEILING_BYTES", def: 8_388_608, kind: "int", min: 838_861, max: 83_886_080, usedIn: "lib/station.ts `STATION_FRAGMENT_CACHE_BYTES` (ceiling)", doc: "The most held heap the station fragments may have, whatever their share." },
-  placeStoreCeilingBytes: { env: "WEB_PLACE_STORE_CEILING_BYTES", def: 8_388_608, kind: "int", min: 838_861, max: 83_886_080, usedIn: "lib/place.ts `PLACE_KEYS_BYTES` (ceiling)", doc: "The most held heap the kept place keys may have, whatever their share (12 000 slugs with key and name measured 2.75 MiB, as many picks 1.95 MiB)." },
   newsPageLimit: { env: "WEB_NEWS_PAGE_LIMIT", def: 100, kind: "int", min: 10, max: 1000, usedIn: "blocks/news-traffic.ts `NEWS_PAGE_LIMIT`", doc: "Closures asked per page of the news read." },
   newsMaxPages: { env: "WEB_NEWS_MAX_PAGES", def: 3, kind: "int", min: 1, max: 30, usedIn: "blocks/news-traffic.ts `NEWS_MAX_PAGES`", doc: "Pages of the news read at most." },
+  roadSituationsRead: { env: "WEB_ROAD_SITUATIONS_READ", def: 40, kind: "int", min: 20, max: 200, usedIn: "blocks/road-page.ts `ROAD_SITUATIONS_READ`", doc: "Rows a road page reads (listRoadSituations limit), newest first: 40, the main app's road page bound (the API's default; its most is 200)." },
+  motorwayIndexSummaryRoads: { env: "WEB_MOTORWAY_INDEX_SUMMARY_ROADS", def: 6, kind: "int", min: 1, max: 30, usedIn: "blocks/motorway-index.ts `SUMMARY_ROADS_MAX`", doc: "Motorways the index's summary names per line, the rest as +N (the main app's SUMMARY_ROADS_MAX)." },
+  motorwayIndexDescriptionMax: { env: "WEB_MOTORWAY_INDEX_DESCRIPTION_MAX", def: 158, kind: "int", min: 80, max: 300, usedIn: "blocks/motorway-index.ts `INDEX_DESCRIPTION_MAX`", doc: "The longest description the index's summary writes (the main app's SEO_DESCRIPTION_MAX); a longer one leaves the catalogue's." },
+  motorwayPagerPagesMax: { env: "WEB_MOTORWAY_PAGER_PAGES_MAX", def: 10, kind: "int", min: 1, max: 99, usedIn: "blocks/motorway-pager.ts `MOTORWAY_PAGER_PAGES_MAX`", doc: "The most pages of a motorway's conditions a stretch or direction page's no-script card pager (`?<card>=N`) reads, one after another by the API's cursor." },
+  foldCardRows: { env: "WEB_FOLD_CARD_ROWS", def: 5, kind: "int", min: 1, max: 50, usedIn: "blocks/common.ts `FOLD_CARD_ROWS`", doc: "The most list rows a long data card (a place's roads, warnings, speed limits and neighbours; a station's around and connections — not its nearby stops, the desk's sticky map column beside the station, whose height never sets the page's and whose map marks pair with its rows) shows open on a desktop (owner 2026-12-11, \"Fold everything needed\"): a card listing more folds whole, its lead the summary, its rows and credit lines in one closed `<details>` (FS1–FS4 of data-steward ruling FS-2026-11-06); a card crediting Tankerkönig never folds (FS5); on a phone it stands open. Splitting the rows instead (the first N open, the rest folded) was measured and left out: at any N from 2 the rich world's place page still stood 9.2 screens high at 1280 px (a road row is ~250 px tall), while the whole fold brings every page under 8. 5: the most that still folds the rich world's roads (8 rows), warnings forecast (6) and speed limits (20); a place's 3 neighbours stay open." },
+  foldCreditLines: { env: "WEB_FOLD_CREDIT_LINES", def: 10, kind: "int", min: 1, max: 100, usedIn: "blocks/common.ts `FOLD_CREDIT_LINES`", doc: "The most credit lines a card shows open (owner 2026-12-11, \"Fold everything needed\"): a card whose credit block holds more folds whole, its data and its credit lines in one closed `<details>` (FS1–FS4 of data-steward ruling FS-2026-11-06), its summary the card's lead and every publisher's name (FS3); a card crediting Tankerkönig never folds (FS5). 10: on the prod-sized data only the home's motorway block (14 lines, 13 publishers) is over it; the longest card after it holds 9 (the road page's parking card)." },
+  motorwayCardPageSize: { env: "WEB_MOTORWAY_CARD_PAGE_SIZE", def: 12, kind: "int", min: 4, max: 60, usedIn: "blocks/motorway-card-pager.ts `MOTORWAY_CARD_PAGE_SIZE`", doc: "Rows a motorway card shows before its pager fold (#1061, the digest's ui.card_page_size), and the rows each step of the fold loads." },
+  motorwayIndexSearchMax: { env: "WEB_MOTORWAY_INDEX_SEARCH_MAX", def: 40, kind: "int", min: 12, max: 80, usedIn: "blocks/motorway-index.ts `INDEX_SEARCH_MAX`", doc: "The longest query the motorway index's form takes and reads (the main app's INDEX_SEARCH_MAX)." },
+  motorwayFuelMax: { env: "WEB_MOTORWAY_FUEL_MAX", def: 10, kind: "int", min: 1, max: 25, usedIn: "blocks/motorway-fuel.ts `MOTORWAY_FUEL_MAX`", doc: "Stations a motorway's fuel layer shows, in the API's order (the main app's MOTORWAY_FUEL_MAX, the n of its disclosure); at most the data ruling's 25." },
   fuelStationsRead: { env: "WEB_FUEL_STATIONS_READ", def: 25, kind: "int", min: 3, max: 25, usedIn: "blocks/place-fuel.ts `FUEL_STATIONS_READ`", doc: "Stations the fuel card reads, nearest first; at most 25, the data ruling's bound, at least the 3 it shows." },
   fuelStaleAfterS: { env: "WEB_FUEL_STALE_AFTER_S", def: 3600, kind: "int", min: 360, max: 36_000, usedIn: "blocks/fuel-board.ts `FUEL_STALE_AFTER_S`", doc: "A fuel price older than this is no longer fresh: the fuel board dates its row as older and its pill as stale (the digest's fuel stale-after)." },
   starMaxPages: { env: "WEB_STAR_MAX_PAGES", def: 12, kind: "int", min: 2, max: 120, usedIn: "lib/star.ts `STAR_MAX_PAGES`", doc: "Starred pages a browser keeps, the oldest dropped (rendered into the script)." },
   intlFormatsMax: { env: "WEB_INTL_FORMATS_MAX", def: 512, kind: "int", min: 52, max: 5120, usedIn: "lib/intl-formats.ts `INTL_FORMATS_MAX`", doc: "Intl formatters kept at once." },
   fuelFillPollsSeen: { env: "WEB_FUEL_FILL_POLLS_SEEN", def: 1000, kind: "int", min: 100, max: 10_000, usedIn: "lib/fuel-refresh.ts `FUEL_FILL_POLLS_SEEN`", doc: "The highest poll count a fill's counter carries." },
   answerFreshMs: { env: "WEB_ANSWER_FRESH_MS", def: 1_200_000, kind: "int", min: 120_000, max: 12_000_000, usedIn: "lib/ask.ts `ANSWER_FRESH_MS`", doc: "An AI answer younger than this is shown as fresh." },
+  examplesIntervalMs: { env: "WEB_EXAMPLES_INTERVAL_MS", def: 900_000, kind: "int", min: 90_000, max: 9_000_000, usedIn: "lib/site-examples.ts `EXAMPLES_INTERVAL_MS`", doc: "The site asks viafrei-mcp its example questions this often, one session per pass, one question after another." },
+  examplesFirstDelayMs: { env: "WEB_EXAMPLES_FIRST_DELAY_MS", def: 30_000, kind: "int", min: 3000, max: 300_000, usedIn: "lib/site-examples.ts `EXAMPLES_FIRST_DELAY_MS`", doc: "The first pass starts this long after the first page that shows an example, so a start does not ask at once." },
+  examplesCallTimeoutMs: { env: "WEB_EXAMPLES_CALL_TIMEOUT_MS", def: 20_000, kind: "int", min: 2000, max: 200_000, usedIn: "lib/site-examples.ts `EXAMPLES_CALL_TIMEOUT_MS`", doc: "Each request of a pass (the handshake, each tools/call, the session's end) may take this long." },
+  examplesMaxAgeMs: { env: "WEB_EXAMPLES_MAX_AGE_MS", def: 2_100_000, kind: "int", min: 210_000, max: 21_000_000, usedIn: "lib/site-examples.ts `EXAMPLES_MAX_AGE_MS`", doc: "An example answer older than this is no longer served (two passes missed, and five minutes): the card shows its error state, never an old answer as live." },
   exampleMaxAgeMs: { env: "WEB_EXAMPLE_MAX_AGE_MS", def: 86_400_000, kind: "int", min: 8_640_000, max: 864_000_000, usedIn: "lib/ask.ts `EXAMPLE_MAX_AGE_MS`", doc: "An example card older than this is not shown." },
   degradedRefreshS: { env: "WEB_DEGRADED_REFRESH_S", def: 5, kind: "int", min: 1, max: 50, usedIn: "lib/degraded.ts `DEGRADED_REFRESH_S`", doc: "A degraded page's first refresh; doubled per step up to WEB_DEGRADED_REFRESH_MAX_S." },
   degradedRefreshMaxS: { env: "WEB_DEGRADED_REFRESH_MAX_S", def: 60, kind: "int", min: 6, max: 600, usedIn: "lib/degraded.ts `DEGRADED_REFRESH_MAX_S`", doc: "A degraded page's longest refresh." },
@@ -192,8 +186,8 @@ function valueOf(spec: SettingSpec, raw: string | undefined): number {
 
 /** The API read deadlines: each must leave the limiter more than `limiterMinStartMs`, or no read under it starts. */
 export const READ_DEADLINES: readonly SettingKey[] = [
-  "apiMaxTimeoutMs", "searchHeldTimeoutMs", "sitemapApiTimeoutMs", "sitemapPlacesIndexTimeoutMs", "stateListTimeoutMs",
-  "roadListTimeoutMs", "stationListTimeoutMs", "searchPageTimeoutMs", "placePageBudgetMs", "pageBudgetMs", "crawlerPageBudgetMs", "readTimeoutCeilingMs",
+  "apiMaxTimeoutMs", "searchHeldTimeoutMs", "sitemapApiTimeoutMs", "sitemapPlacesIndexTimeoutMs",
+  "searchPageTimeoutMs", "placePageBudgetMs", "pageBudgetMs", "crawlerPageBudgetMs", "readTimeoutCeilingMs",
   "searchSuggestDeadlineMs", "searchResultsDeadlineMs", "liveMapReadMs", "headerSuggestTimeoutMs", "essentialMinAttemptMs",
   "placeAsksSsrMs", "placeAsksFillMs", "tileTimeoutMs", "placeTimeoutMs",
 ];
@@ -202,7 +196,7 @@ const RULE_PAIRS: readonly (readonly [SettingKey, SettingKey])[] = [
   ["apiDefaultFreshMs", "apiDefaultMaxStaleMs"], ["drivingRulesFreshMs", "drivingRulesMaxStaleMs"], ["locationFreshMs", "locationMaxStaleMs"], ["stationsNearFreshMs", "stationsNearMaxStaleMs"],
   ["speedCamerasFreshMs", "speedCamerasMaxStaleMs"], ["searchHeldFreshMs", "searchHeldMaxStaleMs"], ["catalogueFreshMs", "catalogueMaxStaleMs"],
 ];
-export const HEAP_SHARE_KEYS = ["heapShareApi", "heapShareSearch", "heapShareSitemap", "heapShareMotorway", "heapShareStation", "heapSharePlace"] as const;
+export const HEAP_SHARE_KEYS = ["heapShareApi", "heapShareSearch", "heapShareSitemap"] as const;
 
 /** The settings that must fit together; each failure names the variables. */
 function crossChecks(s: Settings): void {
@@ -232,6 +226,7 @@ function crossChecks(s: Settings): void {
   if (s.pageHeldEntryMaxBytes > s.pageHeldMaxBytes) throw new Error(`${name("pageHeldEntryMaxBytes")} must be at most ${name("pageHeldMaxBytes")}`);
   if (s.sitemapHeldEntryMaxBytes > s.sitemapHeldMaxBytes) throw new Error(`${name("sitemapHeldEntryMaxBytes")} must be at most ${name("sitemapHeldMaxBytes")}`);
   if (s.placePageCardsMs + s.placeIndexReserveMs > s.placePageBudgetMs) throw new Error(`${name("placePageCardsMs")} and ${name("placeIndexReserveMs")} must fit in ${name("placePageBudgetMs")}`);
+  if (s.examplesMaxAgeMs <= s.examplesIntervalMs) throw new Error(`${name("examplesMaxAgeMs")} (${String(s.examplesMaxAgeMs)}) must be above ${name("examplesIntervalMs")} (${String(s.examplesIntervalMs)}): every answer would expire before the next pass`);
   if (s.fuelFillMinMs > s.fuelFillMaxMs || s.fuelFillHeadMaxMs > s.fuelFillMaxMs) throw new Error(`${name("fuelFillMinMs")} and ${name("fuelFillHeadMaxMs")} must be at most ${name("fuelFillMaxMs")}`);
 }
 
@@ -245,6 +240,23 @@ export function readSettings(env: Env): Settings {
 /** One setting from `env`, validated on its own (its range; the cross-checks are `readSettings`'). */
 export function readSetting(key: SettingKey, env: Env): number {
   return valueOf(SETTING_SPECS[key], env[SETTING_SPECS[key].env]);
+}
+
+/** viafrei-mcp's public endpoint, which the site's example answers are asked of (`lib/site-examples.ts`). */
+export const DEFAULT_MCP_URL = "https://mcp.viafrei.de/mcp";
+
+/** `WEB_MCP_URL`, validated: an http(s) URL without credentials, query or fragment; unset, the public endpoint. */
+export function readMcpUrl(env: Env): string {
+  const v = (env["WEB_MCP_URL"] ?? "").trim();
+  if (v === "") return DEFAULT_MCP_URL;
+  let u: URL | null = null;
+  try {
+    u = new URL(v);
+  } catch {
+    u = null;
+  }
+  if (u === null || (u.protocol !== "https:" && u.protocol !== "http:") || u.username !== "" || u.password !== "" || u.search !== "" || u.hash !== "") throw new Error(`WEB_MCP_URL must be an http(s) URL without credentials, query or fragment, got '${v}'`);
+  return v;
 }
 
 /** The defaults, every setting unset. */

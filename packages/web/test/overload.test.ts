@@ -566,10 +566,11 @@ describe("one purpose, no record (P1, P5)", () => {
 });
 
 describe("the pressure reading fails open", () => {
-  it("is read at most once a second, and a digest that does not answer is 'ok'", async () => {
+  it("is read at most once a second from viafrei-api's /v1/pressure, and an API that does not answer is 'ok'", async () => {
     let t = 0;
     let asks = 0;
-    const p = createPressure({ baseUrl: "http://digest", now: () => t, fetchImpl: () => (asks++, Promise.resolve({ status: 200, text: () => Promise.resolve("saturated\n") })) });
+    const asked: string[] = [];
+    const p = createPressure({ baseUrl: "http://api", now: () => t, fetchImpl: (u) => (asks++, asked.push(u), Promise.resolve({ status: 200, text: () => Promise.resolve('{"data":{"state":"saturated"}}\n') })) });
     expect(await p.saturated()).toBe(true);
     t += 500;
     expect(await p.saturated()).toBe(true);
@@ -577,10 +578,14 @@ describe("the pressure reading fails open", () => {
     t += 600;
     await p.saturated();
     expect(asks).toBe(2);
-    const down = createPressure({ baseUrl: "http://digest", fetchImpl: () => Promise.reject(new Error("down")) });
+    expect(new Set(asked)).toEqual(new Set(["http://api/v1/pressure"]));
+    const down = createPressure({ baseUrl: "http://api", fetchImpl: () => Promise.reject(new Error("down")) });
     expect(await down.saturated()).toBe(false);
-    const odd = createPressure({ baseUrl: "http://digest", fetchImpl: () => Promise.resolve({ status: 500, text: () => Promise.resolve("saturated") }) });
+    const odd = createPressure({ baseUrl: "http://api", fetchImpl: () => Promise.resolve({ status: 500, text: () => Promise.resolve('{"data":{"state":"saturated"}}') }) });
     expect(await odd.saturated()).toBe(false);
+    // the digest's old plain word is no answer of the API's
+    const word = createPressure({ baseUrl: "http://api", fetchImpl: () => Promise.resolve({ status: 200, text: () => Promise.resolve("saturated") }) });
+    expect(await word.saturated()).toBe(false);
   });
 });
 

@@ -2,14 +2,14 @@
 /**
  * The motorway index (#715, 2.1.13): `/de/autobahn` and `/<lang>/motorway` —
  * every motorway of the register in natural order, each linked to its page,
- * with its live counts from the per-motorway summary (the digest's
- * `/internal/motorway/index`). A row of the page map ("motorways"), so its
+ * with its live counts from viafrei-api (`blocks/motorway-index.ts`). A row of the page map ("motorways"), so its
  * title, alternates and JSON-LD come from the map like every page's.
  *
  * 2.1.16 (#716 C1): a search (`?q=`) and an order (`?sort=worst`) — a GET
  * form that works with no script; such a variant is `noindex` with the bare
  * index as its canonical (the page map's path), and is never kept.
  */
+import { iconSprite } from "../lib/motorway-icons.js";
 import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";
 import RoadLinks from "../components/RoadLinks.astro";
@@ -53,6 +53,8 @@ if (near) Astro.locals.hasScript = true;
 const liveMap = hasLiveMap(html);
 if (liveMap) Astro.locals.hasScript = true;
 // #986: the overview's freshness sign rides inline on this page only, like the road page's rules (never site.css).
+// the sign's shape (#986): the page's one sprite of the symbols its body uses
+const sprite = iconSprite(html);
 const pageCss = freshnessCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
@@ -64,6 +66,7 @@ const pageCss = freshnessCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " 
   </PageHead>
   {near && <div class="wrap motorway-near-slot" id={MOTORWAY_NEAR_SLOT} hidden />}
   {near && <script is:inline set:html={motorwayNearScript(lang)} />}
+  {sprite !== "" && <Fragment set:html={sprite} />}
   <div class="wrap motorway-page" set:html={html} />
   {/* review S3: the sign's relative age beside its absolute time, filled like the road page's (the request's nonce) */}
   {hasAges && <script is:inline set:html={freshAgesScript(lang)} />}

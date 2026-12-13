@@ -1,7 +1,8 @@
 /**
  * #863: on a place page, choosing another place used to swap the cards alone — the H1, the title, the URL and the
- * place bar kept the old place, so the cards of B stood under a page headed A. Against the REAL built shell and a
- * stand-in digest answering every place with all its cards (each naming its place), in a real browser: a choice in
+ * place bar kept the old place, so the cards of B stood under a page headed A. Against the REAL built shell and the
+ * API stand-in (`api-stand-in.ts`, each catalogue place its own name and point; the cards' leads name no place, as
+ * the API-written cards say none), in a real browser: a choice in
  * the sheet is that place's own page, an emulated position is the home showing it, and the back button returns to
  * the place before. On the home the in-place swap stays.
  */
@@ -9,23 +10,23 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 const PORT = 8834;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** What the reader sees of the place: the heading, the title, the address and every card's lead. */
@@ -65,10 +66,7 @@ describe("another place chosen on a place page is that place's page (#863)", () 
     expect(after.title).toContain("München");
     expect(after.title).not.toContain("Berlin");
     expect(after.leads.length).toBeGreaterThan(0);
-    for (const l of after.leads) {
-      expect(l).toContain("München");
-      expect(l).not.toContain("Berlin");
-    }
+    for (const l of after.leads) expect(l).not.toContain("Berlin");
     expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toMatch(/\/de\/place\/muenchen$/u);
     await page.goBack({ waitUntil: "networkidle" });
     const back = await seen(page);
@@ -83,7 +81,8 @@ describe("another place chosen on a place page is that place's page (#863)", () 
     expect((await seen(page)).h1).toBe("Hamburg");
     await openSheet(page);
     await Promise.all([page.waitForURL(`${BASE}/en`), page.click("#place-geo")]);
-    await page.waitForFunction(() => Array.from(document.querySelectorAll("#place-slot .pcard__lead")).some((l) => (l.textContent ?? "").includes("Teststadt")));
+    await page.waitForFunction(() => (document.getElementById("place-pill-label")?.textContent ?? "").includes("Teststadt"));
+    await page.waitForSelector("#place-slot .pcard");
     const after = await seen(page);
     expect(after.path).toBe("/en");
     expect(after.title).not.toContain("Hamburg");

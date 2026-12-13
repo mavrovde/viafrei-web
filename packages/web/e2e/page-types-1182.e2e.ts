@@ -1,6 +1,6 @@
 /**
- * #1182 AC 1 and AC 3: every page type of #1182 at 375×812 and at 1440×900, in German and English, over the REAL digest
- * on the fixture database (`real-digest.ts`).
+ * #1182 AC 1 and AC 3: every page type of #1182 at 375×812 and at 1440×900, in German and English, over the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
+ * on the fixture database (`api-stand-in.ts`).
  *
  *   AC 1  the components in the #1173 order: the H1 first in `main`, then the first block where the page has live data
  *         (status line, top items, jump links), then the page's own content; the H1 on the first screen (its top at most
@@ -20,7 +20,7 @@ import { gzipSync } from "node:zlib";
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
 import { roadPath } from "../src/site/roads.js";
@@ -44,7 +44,7 @@ const DESK_H1_TOP_MAX = 160;
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 const base = `http://127.0.0.1:${String(PORT)}`;
 
@@ -63,7 +63,8 @@ const KINDS: readonly Kind[] = [
   { id: "states", path: (l) => Promise.resolve(`/${l}/states`), live: false },
   // #49: the roads sitemaps are de and en alone, so the road is read off the German file and addressed in each language
   { id: "road", path: async (l) => roadPath(l as Lang, (await firstHref("/sitemap-roads-de.xml", /<loc>https?:\/\/[^/]+(\/[^<]+)<\/loc>/u, "road")).slice(roadPath("de", "").length)), live: true },
-  { id: "exit", path: async (l) => firstHref(`/${l}/autobahn/a7`, /<a href="(a7\/exit-[a-z0-9-]+)"/u, "junction"), live: true },
+  // prod 0.11.7 links a motorway page's exits by their full path (`motorwayExitPath`), not relative to the page
+  { id: "exit", path: async (l) => firstHref(`/${l}/autobahn/a7`, new RegExp(`<a href="(/${l}/autobahn/a7/exit-[a-z0-9-]+)"`, "u"), "junction"), live: true },
   { id: "motorways", path: (l) => Promise.resolve(`/${l}/autobahn`), live: false },
   { id: "stations", path: (l) => Promise.resolve(`/${l}/station`), live: false },
   { id: "stop", path: async (l) => firstHref(await firstHref(`/${l}/station`, /<a href="(\/[a-z]{2}\/station\/[^"?#]+)" translate="no">/u, "station"), /<a [^>]*href="([^"]*\/stop\/[^"]+)"/u, "stop"), live: false },
@@ -77,14 +78,14 @@ const KINDS: readonly Kind[] = [
 ];
 
 beforeAll(async () => {
-  digest = await startRealDigest({});
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function open(path: string, v: (typeof VIEWS)[number]): Promise<Page> {

@@ -1,5 +1,5 @@
 /**
- * #1120 in a browser, against the REAL built shell and the REAL digest renderer over the fixture (no database, no
+ * #1120 in a browser, against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (no database, no
  * network), on Köln's place page — its cards carry OpenStreetMap, transit, charging, parking and road lines:
  *
  *  - the RAW server response (no script has run): every card footer that folds anything carries the short line and the
@@ -18,7 +18,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import { LICENCE_CATALOGUE, datedAttribution } from "@viafrei/ingest";
 import { ATTRIBUTION } from "@viafrei/ingest";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 /** #1176: on a phone a place's cards after the first (a station's area: every card) are folded; a person opens a card's fold first. */
@@ -35,17 +35,17 @@ const DESKTOP = { width: 1280, height: 900 };
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The register's credit strings, dated as a line renders them (#804: the year of retrieval is the reader's year). */

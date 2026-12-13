@@ -42,18 +42,30 @@ export const BUSINESS_CASES: readonly BusinessCase[] = [
 export const BUSINESS_ASK_KEYS: readonly AskKey[] = [BUSINESS_HERO_ASK, ...BUSINESS_CASES.flatMap((c) => (c.ask === null ? [] : [c.ask]))];
 
 const CLASSES: Readonly<Record<string, string>> = contract.licenceClasses;
+/** The same classes by the page the register names for a source: how an API credit, which names its own family id, is classed. */
+const CLASSES_BY_SOURCE_URL: Readonly<Record<string, string>> = contract.licenceClassesBySourceUrl;
 
 /** The classes this page may credit (B6): whatever else the contract holds, or comes to hold, is refused. */
 const CREDITABLE: ReadonlySet<string> = new Set(["open", "attribution", "shareAlike", "own"]);
 
-/** Whether the register classes this source id, and in a class this page may credit. */
-export const creditableToBusiness = (source: string): boolean => Object.hasOwn(CLASSES, source) && CREDITABLE.has(CLASSES[source]!);
+/**
+ * Whether the register classes this source, and in a class this page may credit. `sourceUrl` is given for a credit of
+ * viafrei-api's, which names its own family id and the page the register names for it (its line's `sourceUrl`): it is
+ * classed by that page, and refused when the API states none or the register classes that page nowhere. Without it the
+ * id is the register's own (an MCP answer's `_meta.sources`, a digest fragment's credits).
+ */
+export function creditableToBusiness(source: string, sourceUrl?: string | null): boolean {
+  if (sourceUrl === null) return false;
+  // anything but a string (none, or an index when passed to `filter`) is no page: the id is the register's
+  if (typeof sourceUrl !== "string") return Object.hasOwn(CLASSES, source) && CREDITABLE.has(CLASSES[source]!);
+  return Object.hasOwn(CLASSES_BY_SOURCE_URL, sourceUrl) && CREDITABLE.has(CLASSES_BY_SOURCE_URL[sourceUrl]!);
+}
 
 const logged = new Set<string>();
 
 /** Whether everything named here may be credited; each refusal is logged once, as `<what>:<refused id>`. */
-function creditable(what: string, sources: readonly string[]): boolean {
-  const refused = sources.filter((s) => !creditableToBusiness(s));
+function creditable(what: string, sources: readonly string[], sourceUrls?: Readonly<Record<string, string | null>>): boolean {
+  const refused = sources.filter((s) => !creditableToBusiness(s, sourceUrls === undefined ? undefined : (sourceUrls[s] ?? null)));
   for (const id of refused) drop(`${what}:${id}`);
   return refused.length === 0;
 }
@@ -81,5 +93,5 @@ export function shownOnBusinessPage(r: TileResult): boolean {
     drop(`${r.id}:no_credit_statement`);
     return false;
   }
-  return creditable(r.id, credits);
+  return creditable(r.id, credits, r.creditSourceUrls);
 }

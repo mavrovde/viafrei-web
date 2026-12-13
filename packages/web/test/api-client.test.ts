@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { getOperations, render, type OpenApi } from "../scripts/api-contract.js";
 import { API_CONTRACT, API_GET_OPERATIONS, API_KEY_ENV, RELEASED_GET_OPERATIONS, API_MAX_TIMEOUT_MS, apiHeaders, apiUrlOf, createApiClient, type ApiFetch, type ApiGetPath } from "../src/api/client.js";
 import { readEnv } from "../src/lib/env.js";
-import { API_PRESSURE_PATH, apiPressureWord, createPressure, PRESSURE_ROUTE } from "../src/overload/pressure.js";
+import { API_PRESSURE_PATH, apiPressureWord, createPressure } from "../src/overload/pressure.js";
 
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const walk = (dir: string, out: string[] = []): string[] => {
@@ -29,7 +29,7 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
 
   it("builds the contract's URLs only, skipping undefined query values", () => {
     expect(apiUrlOf("http://api:8080", "/v1/motorways", { road: "A1", limit: 5, state: undefined })).toBe("http://api:8080/v1/motorways?road=A1&limit=5");
-    expect(() => apiUrlOf("http://api:8080", "/internal/pressure" as ApiGetPath)).toThrow(/not a GET operation of the contract/);
+    expect(() => apiUrlOf("http://api:8080", "/v1/no-such-read" as ApiGetPath)).toThrow(/not a GET operation of the contract/);
   });
 
   it("fills the path parameters, and refuses a missing one or a parameter the operation does not take", () => {
@@ -51,14 +51,15 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
     expect(API_GET_OPERATIONS[API_PRESSURE_PATH].operationId).toBe("getPressure");
   });
 
-  // pin-skew: the client is generated from viafrei-api 2.9.0, the release that carries the bundled card read
-  // `listPlaceCards` (the contract copy the mock serves); images.pin's `api` row is the deploy pin and still names
+  // pin-skew: the client is generated from viafrei-api's Release B tag v2.12.1 (release A's reads off the digest, plus
+  // the crossings' related motorways, the situations' Autobahn list and the charging sites' plugs; the contract copy
+  // the mock serves, byte-equal to the integration document 2.11.2-35-g987b47c1 it replaces); images.pin's `api` row is the deploy pin and still names
   // 0.3.2. The pin moves at the connect step (viafrei-web#13), to the release that carries group 1; the client is then
   // generated from that release, this test fails, and becomes `expect(pin).toBe(API_CONTRACT.version)` again.
   it("is generated from the viafrei-api release images.pin pins, once the pin moves (the known skew named)", () => {
     const pin = /^api ghcr\.io\/mavrovde\/viafrei-api:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{64}$/mu.exec(readFileSync(fileURLToPath(new URL("../../../images.pin", import.meta.url)), "utf8"));
     expect(pin?.[1]).toBe("0.3.2");
-    expect(API_CONTRACT.version).toBe("2.9.0");
+    expect(API_CONTRACT.version).toBe("2.12.1");
   });
 
   it("answers the envelope on a 2xx JSON answer and null on anything else, capping the deadline", async () => {
@@ -73,7 +74,8 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
   });
 
   it("reads VIAFREI_API_URL as an origin, and the key is never a WebEnv field", () => {
-    expect(readEnv({}).apiUrl).toBeUndefined();
+    // unset, the local API origin: the site has no other source
+    expect(readEnv({}).apiUrl).toBe("http://127.0.0.1:8080");
     const e = readEnv({ VIAFREI_API_URL: "http://api:8080", [API_KEY_ENV]: "secret-value-of-the-site" });
     expect(e.apiUrl).toBe("http://api:8080");
     expect(JSON.stringify(e)).not.toContain("secret-value-of-the-site");
@@ -120,7 +122,7 @@ describe("the contract generator (scripts/api-contract.ts)", () => {
 describe("the pressure word from viafrei-api (the web→API switch)", () => {
   it("asks /v1/pressure and is saturated only on data.state saturated", async () => {
     const urls: string[] = [];
-    const answer = (body: string) => createPressure({ baseUrl: "http://api", api: true, fetchImpl: (url) => (urls.push(url), Promise.resolve({ status: 200, text: () => Promise.resolve(body) })) });
+    const answer = (body: string) => createPressure({ baseUrl: "http://api", fetchImpl: (url) => (urls.push(url), Promise.resolve({ status: 200, text: () => Promise.resolve(body) })) });
     expect(await answer(JSON.stringify({ data: { state: "saturated" } })).saturated()).toBe(true);
     expect(urls).toEqual([`http://api${API_PRESSURE_PATH}`]);
     expect(await answer(JSON.stringify({ data: { state: "ok" } })).saturated()).toBe(false);
@@ -130,9 +132,4 @@ describe("the pressure word from viafrei-api (the web→API switch)", () => {
     expect(apiPressureWord("saturated")).toBe(false);
   });
 
-  it("still asks the digest's route without api", async () => {
-    const urls: string[] = [];
-    await createPressure({ baseUrl: "http://digest", fetchImpl: (url) => (urls.push(url), Promise.resolve({ status: 200, text: () => Promise.resolve("ok") })) }).saturated();
-    expect(urls).toEqual([`http://digest${PRESSURE_ROUTE}`]);
-  });
 });

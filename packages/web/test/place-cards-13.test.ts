@@ -9,14 +9,17 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/blocks/place-cards.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
-import { AREA_SHAPE } from "../src/lib/object-area.js";
+import { t } from "../src/i18n/index.js";
 import { placeFuelScript } from "../src/lib/place-fuel.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
-import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
+import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, RELEASED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+
+/** An around block's shape: the place cards' section. */
+const AREA_SHAPE = /^<section class="place" id="place-cards"/;
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -72,6 +75,8 @@ const cards = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, pl
 };
 /** A held station catalogue that decides none of the stops' pages: each stop's page is linked, no notice. */
 const HELD_STATIONS: BlockRead = { data: { items: [] }, meta: { ...(snap("listStopBoards") as unknown as { meta: BlockRead["meta"] }).meta, attribution: [], notesByFamily: {} }, heldMs: 0, stale: false };
+/** A recorded parking answer listing no OpenStreetMap car park: a test of its own rows (the recording lists five around the Dom). */
+const noOsm = (e: Env): Env => ({ ...e, meta: { ...e.meta, around: { ...(e.meta["around"] as Record<string, unknown>), osmCarParks: [] } } });
 const blockOf = (body: unknown, stale = false): BlockRead => {
   const e = body as { data: unknown; meta: BlockRead["meta"] };
   return { data: e.data, meta: { ...e.meta, notesByFamily: {} }, heldMs: 0, stale };
@@ -107,8 +112,9 @@ describe("the place cards from the API", () => {
     const q = (op: string) => m.calls.filter((c) => c.operationId === op).map((c) => Object.fromEntries(c.url.searchParams));
     expect(q("listRoadConditions")).toEqual([{ at: AT, radius_m: String(PLACE_RINGS_M.roads), limit: String(PLACE_LIMITS.roads), lang: "de" }]);
     expect(q("listParkingOptions").map((x) => x["kind"] ?? "")).toEqual(["", "truck", "rest_area"]);
-    expect(q("listNearby")[0]?.["categories"]).toBe(["junction", ...NEEDS].join(","));
-    expect(q("listStopBoards")).toEqual([{ at: AT, radius_m: String(PLACE_RINGS_M.stops), lang: "de" }]);
+    expect(q("listNearby")[0]?.["categories"], "the junctions, the nearest motorways with their lamps, the needs").toBe(["junction", "motorways", ...NEEDS].join(","));
+    // #1147: with each stop's lifts and escalators, for its "Ausstattung" disclosure
+    expect(q("listStopBoards")).toEqual([{ at: AT, radius_m: String(PLACE_RINGS_M.stops), include: STOP_BOARD_INCLUDE, lang: "de" }]);
     expect(m.calls.map((c) => c.url.pathname)).toContain("/v1/places/koeln/neighbours");
   });
 
@@ -118,7 +124,7 @@ describe("the place cards from the API", () => {
     expect(a.attrs["class"]).toContain("ampel--red");
     expect(text(one(html, "#pampel-h"))).toBe("Ampel für Köln");
     const reasons = all(html, "#pampel-why li");
-    expect(reasons.map((r) => r.attrs["class"])).toEqual(["ampel__reason ampel__reason--red", "ampel__reason ampel__reason--yellow"]);
+    expect(reasons.map((r) => r.attrs["class"])).toEqual(["ampel__reason ampel__reason--red ampel__reason--in-roads", "ampel__reason ampel__reason--yellow ampel__reason--in-roads"]);
     expect(text(reasons[0] ?? a)).toBe("Vollsperrung · 2 ×");
     expect(one(html, "#pampel-why a").attrs["href"]).toBe("#pcard-roads");
   });
@@ -151,7 +157,7 @@ describe("the place cards from the API", () => {
   });
 
   it("say each card's none sentence for an empty answer, with its ring", () => {
-    const empty = (id: string, data: unknown): BlockRead => blockOf({ ...snap(id), data });
+    const empty = (id: string, data: unknown): BlockRead => blockOf({ ...(id === "listParkingOptions" ? noOsm(snap(id)) : snap(id)), data });
     const reads: PlaceCardReads = {
       roads: empty("listRoadConditions", { ...(snap("listRoadConditions").data as object), situations: [] }),
       weather: empty("getWeatherRisk", { lamp: "green", warnings: [] }),
@@ -173,7 +179,9 @@ describe("the place cards from the API", () => {
     expect(lead("parking")).toBe(fill(c.none, { d: distanceText("de", PLACE_RINGS_M.parking), list: c.title.parking }));
     expect(lead("groceries")).toBe(fill(c.needs.none.groceries, { d: "5,0 km" }));
     expect(lead("neighbours")).toBe(fill(c.neighbours.none, { d: "60 km" }));
-    for (const id of PLACE_CARD_ORDER.filter((x) => x !== "fuel" && x !== "warnings")) expect(failed("de", card(html, id)), id).toBe(false);
+    // no speed site in the ring: no speed card, as prod 0.11.7's digest wrote none (never "no checks here")
+    expect(all(html, "#pcard-speed")).toEqual([]);
+    for (const id of PLACE_CARD_ORDER.filter((x) => x !== "fuel" && x !== "warnings" && x !== "speed")) expect(failed("de", card(html, id)), id).toBe(false);
   });
 
   it("mark a kept answer past its life as stale on its card, with the time it was read", () => {
@@ -187,13 +195,24 @@ describe("the place cards from the API", () => {
   });
 
   it("withhold the occupancy the terms gate and say where to ask, the row standing without it", () => {
-    const r = snap("listParkingOptions");
+    const r = noOsm(snap("listParkingOptions"));
     const rows = (r.data as Record<string, unknown>[]).slice(0, 2).map((x) => ({ ...x, termsRequired: true, occupancy: null }));
     const reads: PlaceCardReads = { roads: null, weather: null, parking: blockOf({ ...r, data: rows }), lorry: null, charging: null, nearby: null, stops: null, speed: null };
     const html = card(renderPlaceCards("en", reads, { label: "Köln", slug: "koeln", now: NOW }), "parking");
     expect(all(html, ".pcard__list li").length).toBe(2);
     expect(all(html, ".pcard__state")).toEqual([]);
     expect(all(html, ".pcard__note").map(text)).toContain(BLOCKS_COPY.en.place.parking.noLive);
+  });
+
+  it("row #32: the lorry card's withheld SID figures stand behind the click's gate (#707), with the point and the sites, no figure", () => {
+    const r = snap("listParkingOptions");
+    const rows = (r.data as Record<string, unknown>[]).slice(0, 2).map((x, i) => ({ ...x, id: `sid:${String(4711 + i)}`, kind: "truck", termsRequired: true, occupancy: null }));
+    const reads: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: blockOf({ ...r, data: rows }), charging: null, nearby: null, stops: null, speed: null, at: { lat: 50.94, lon: 6.9575 } };
+    const page = renderPlaceCards("de", reads, { label: "Köln", slug: "koeln", now: NOW });
+    const html = card(page, "lorry");
+    expect(page).toContain('<div class="sid-gate" data-sid-at="50.940000,6.957500" data-sid-ids="sid:4711,sid:4712" data-sid-lang="de" data-sid-accept="sid-terms-1">');
+    expect(all(html, ".pcard__state")).toEqual([]);
+    expect(all(html, ".pcard__note").map(text)).not.toContain(BLOCKS_COPY.de.place.parking.noLive);
   });
 
   it("charging: a site key's rows link by their slug; a row whose slug is null stands without a link", () => {
@@ -208,7 +227,7 @@ describe("the place cards from the API", () => {
   });
 
   it("say each occupancy as itself: full, closed, the free count with its share, the free count of an unknown total, no count", () => {
-    const r = snap("listParkingOptions");
+    const r = noOsm(snap("listParkingOptions"));
     const base = (r.data as Record<string, unknown>[])[0] ?? {};
     const P = BLOCKS_COPY.en.place.parking;
     const row = (name: string, occupancy: Record<string, unknown> | null) => ({ ...base, name, termsRequired: false, occupancy });
@@ -360,7 +379,8 @@ describe("the place page from the API", () => {
     const a = await resolvePlacePageFromApi("de", "koeln", { cache, now: () => NOW });
     if (a?.kind !== "page") throw new Error(`no page: ${String(a?.kind)}`);
     expect(a.place.label).toBe("Köln");
-    expect(a.place.at).toBe("ags:05315000");
+    // the page's key is its slug's: no whereabouts read for a Gemeinde key (the fuel slot asks its point itself)
+    expect(a.place.at).toBe("slug:koeln");
     expect(a.place.html).toMatch(AREA_SHAPE);
     // the page a crawler reads: no fuel operation asked, no Tankerkönig datum written
     expect(a.place.html).not.toMatch(FUEL);
@@ -391,7 +411,7 @@ describe("the exit page's place cards", () => {
     const s = snap("listMotorways") as { data: Record<string, unknown>[]; meta: unknown };
     const exits = [{ id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 }];
     const { cache, m } = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }) } });
-    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true });
+    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache, catalogue: cache });
     if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(`no area: ${r.kind}`);
     expect(r.area.html).toMatch(AREA_SHAPE);
     expect(text(one(r.area.html, "#place-title"))).toBe("In der Nähe von A3 AS Passau-Nord");
@@ -404,7 +424,7 @@ describe("the exit page's place cards", () => {
     expect(m.calls.some((c) => c.operationId === "listRoadConditions")).toBe(false);
     // one read per card (WEB_PLACE_CARDS_BUNDLE=0): each card's own read at the same point
     const single = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }) } });
-    const r0 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: single.cache, catalogue: single.cache, motorway: false, exit: true, cardsBundle: false });
+    const r0 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache: single.cache, catalogue: single.cache, cardsBundle: false });
     if (r0.kind !== "page" || r0.area?.kind !== "ok") throw new Error(`no area: ${r0.kind}`);
     expect(r0.area.html).toMatch(AREA_SHAPE);
     expect(single.m.calls.some((c) => c.operationId === "listPlaceCards")).toBe(false);
@@ -420,7 +440,7 @@ describe("the exit page's place cards", () => {
     const loc = snap("describeLocation") as { data: Record<string, unknown>; meta: unknown };
     const gemeinde = { name: "Passau", code: "09262000", inside: true, kreis: "Passau", bezirk: "Niederbayern", sourceFamily: "bkg_gvisys", slug: "passau" };
     const { cache, m } = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde } }) } });
-    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true });
+    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache, catalogue: cache });
     if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(`no area: ${r.kind}`);
     expect(all(r.area.html, "#pcard-fuel .pcard__fuelslot")).toHaveLength(1);
     // the script's own pattern for the link, as shipped
@@ -436,21 +456,26 @@ describe("the exit page's place cards", () => {
     expect(m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => [c.url.searchParams.get("place"), c.url.searchParams.get("city")])).toEqual([["passau", "Passau"]]);
     // only the nearest Gemeinde (inside false): still linked, as the digest links a point's NEAREST Gemeinde
     const near = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: { ...gemeinde, inside: false } } }) } });
-    const r1 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: near.cache, catalogue: near.cache, motorway: false, exit: true });
+    const r1 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache: near.cache, catalogue: near.cache });
     if (r1.kind !== "page" || r1.area?.kind !== "ok") throw new Error(`no area: ${r1.kind}`);
     expect(all(r1.area.html, "a.place__page").map((a) => a.attrs["href"])).toEqual(["/de/place/passau"]);
     // no Gemeinde (the point may lie outside Germany, or none near): no link, as the digest's point without an ags
     const none = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: null } }) } });
-    const r2 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: none.cache, catalogue: none.cache, motorway: false, exit: true });
+    const r2 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache: none.cache, catalogue: none.cache });
     if (r2.kind !== "page" || r2.area?.kind !== "ok") throw new Error(`no area: ${r2.kind}`);
     expect(all(r2.area.html, "a.place__page")).toEqual([]);
   });
 
-  it("are the area's error when no card's read answered", async () => {
+  it("are the area's loading state when no card's read answered — the error sentence without script, asked again with it (2.4.6)", async () => {
     const fail = () => problem(503, "unavailable");
     const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules"].map((k) => [k, fail]));
     const { cache } = cacheOf({ respond });
-    expect((await placeCardsArea(cache, "de", AT, "A3 AS Passau-Nord")).kind).toBe("error");
+    const area = await placeCardsArea(cache, "de", AT, "A3 AS Passau-Nord");
+    expect(area.kind).toBe("loading");
+    if (area.kind !== "loading") return;
+    expect(first(area.html, "section#place-cards")!.attrs["class"]).toBe("place stpart--loading");
+    expect(all(area.html, "p.place__none").map((p) => text(p))).toEqual([t("de", "tile.errorNote"), t("de", "tile.loading")]);
+    expect(all(area.html, "article.pcard")).toEqual([]);
   });
 });
 

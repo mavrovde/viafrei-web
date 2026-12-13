@@ -1,16 +1,10 @@
 /**
- * The deferred fuel fragments, the parts both pages share (#716 motorway
- * layer, #1065 place card; steward ruling M14–M22): the headers every answer
- * carries, the shape check, the read of the digest's fragment, the #712
- * re-read wrapper, and the browser's re-read loop. `motorway-fuel.ts` and
- * `place-fuel.ts` hold only what differs — the query, the route's ask, and
- * WHEN the page asks (the card coming into view
- * on a place page).
+ * The deferred fuel fragments, the parts both pages share (#716 motorway layer, #1065 place card; steward ruling
+ * M14–M22): the headers every answer carries, the shape check, the #712 re-read wrapper, and the browser's re-read
+ * loop. The routes read viafrei-api (`blocks/motorway-fuel.ts`, `blocks/place-fuel.ts`, `blocks/fuel-page.ts`).
  */
 import { FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_RETRY_MS } from "./fuel-refresh.js";
-import { digestFetch } from "./agent-class.js";
 import { scriptLiteral } from "./script-literal.js";
-import type { FetchLike, TileFetchOptions } from "./tiles.js";
 
 /** (b): every answer, the sentence included — no shared cache keeps a copy, no index or snippet is made of it. */
 export const FUEL_PRIVATE_HEADERS: Readonly<Record<string, string>> = {
@@ -29,29 +23,12 @@ export function isFragmentOf(root: string, body: string): boolean {
 
 /** The fragment wrapped to be re-read (#712): the delay and the poll count ride on its own root tag. */
 export function refillOf(root: string, body: string, delayMs: number, polls: number, head = 0): string {
-  return body.replace(`<div class="${root}">`, `<div class="${root}" data-vf-refill="${String(Math.ceil(delayMs))}" data-vf-polls="${String(polls)}" data-vf-head="${String(head)}">`);
+  return body.replace(`<div class="${root}">`, () => `<div class="${root}" data-vf-refill="${String(Math.ceil(delayMs))}" data-vf-polls="${String(polls)}" data-vf-head="${String(head)}">`);
 }
 
 /** The digest's `Fuel-Ask` point, by its own shape only (a `pt:` key, 4 decimals); anything else asks nothing. */
 export function fuelAskOf(v: string | null): string | null {
   return v !== null && /^pt:-?\d{1,2}\.\d{1,4},-?\d{1,3}\.\d{1,4}$/.test(v) ? v : null;
-}
-
-/** One read of the digest's fragment: the body when it has the shape (of any of the roots given), and the `Fuel-Ask` point it names; null for anything else. */
-export async function readFuelFragment(url: string, o: TileFetchOptions, root: string | readonly string[]): Promise<{ readonly body: string; readonly ask: string | null } | null> {
-  const fetchImpl: FetchLike = o.fetchImpl ?? ((u, init) => digestFetch(u, init));
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), o.timeoutMs);
-  try {
-    const res = await fetchImpl(url, { signal: controller.signal, headers: { accept: "text/html" } });
-    if (res.status !== 200) return null;
-    const body = await res.text();
-    return (typeof root === "string" ? [root] : root).some((r) => isFragmentOf(r, body)) ? { body, ask: fuelAskOf(res.headers.get("fuel-ask")) } : null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 /**

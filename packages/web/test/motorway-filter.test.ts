@@ -17,7 +17,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { all } from "@viafrei/design/testing";
-import { AROUND_REF_KIND, MOTORWAY_ANCHOR_KIND as DIGEST_ANCHORS, MOTORWAY_KIND_MAP, MOTORWAY_KIND_META, MOTORWAY_KINDS, cardHtml, cardsGridHtml, renderMotorwayPage, type MotorwayKind } from "@viafrei/digest";
+import { AROUND_REF_KIND, MOTORWAY_ANCHOR_KIND as PLATFORM_ANCHORS, MOTORWAY_KIND_MAP, MOTORWAY_KIND_META, MOTORWAY_KINDS, cardHtml, cardsGridHtml, renderMotorwayPage, type MotorwayKind } from "@viafrei/digest";
 import {
   FILTER_JS,
   MOTORWAY_ANCHOR_KIND,
@@ -53,7 +53,7 @@ describe("D3: the shell's kinds are the digest's block registry", () => {
     for (const k of MOTORWAY_KINDS) expect(MOTORWAY_FILTER_ICONS[k], k).toBe(MOTORWAY_KIND_META[k].icon);
   });
   it("the Ampel's anchors by kind", () => {
-    expect(MOTORWAY_ANCHOR_KIND).toEqual(DIGEST_ANCHORS);
+    expect(MOTORWAY_ANCHOR_KIND).toEqual(PLATFORM_ANCHORS);
   });
   it("no stylesheet rule per kind (the home's 60 KB budget pays for every byte of site.css): the script hides by kind", () => {
     expect(css).not.toMatch(/mwf-off-/);

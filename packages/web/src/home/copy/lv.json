@@ -129,7 +129,8 @@
     "places.carparks": "Autostāvvietas un P+R pilsētās",
     "tile.withheld": "nav pieejams",
     "tile.withheldNote": "Šī avota licence pašlaik neļauj šeit neko parādīt, tāpēc mēs neko nerādām.",
-    "tile.timeoutNote": "Šis avots neatbildēja laikā. Labāk neko nerādām, nekā vecu skaitli kā jaunu."
+    "tile.timeoutNote": "Šis avots neatbildēja laikā. Labāk neko nerādām, nekā vecu skaitli kā jaunu.",
+    "parking.hamburgNote": "Brīvās vietas Hamburgas autostāvvietās: izdevējs norāda {quote} — šie reāllaika dati nav pārbaudīti."
   },
   "cityNames": {
     "berlin": "Berlīne",

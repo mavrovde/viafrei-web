@@ -11,6 +11,7 @@
  * `lib/header-place.ts` `blockHeaderPlace`); this block keeps the cards, the topic filter and the island that swaps them.
  */
 import { t } from "../i18n/index.js";
+import freshnessCss from "../styles/freshness.css?raw";
 import GermanyNote from "./GermanyNote.astro";
 import { blockHeaderPlace } from "../lib/header-place.js";
 import { islandScript } from "../location/island.js";
@@ -74,11 +75,19 @@ const bar = showTopicsFilter ? topicBarHtml(lang, cards, topics, path) : "";
 const cardsHtml = place === null ? "" : keepChoicesInChargingForm(applyTopics(place.html, topics), Astro.url.searchParams);
 const firstBar = place === null || bar === "" ? null : barAfterFirst(cardsHtml, bar);
 const evSubmit = needsChargingSubmit({ refresh: refreshes, html: place?.html ?? "", swaps: true });
+// the cards' freshness signs (`.fresh`, as on the station and motorway pages): their style on every place block, since the
+// island swaps cards in after the first render — without it each sign's icon is an unsized svg (300 x 150 px)
+const freshCss = freshnessCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
 <section class="placebar vf-noclarity" id="place" aria-labelledby="place-head-lead">
+  <style is:inline set:html={freshCss}></style>
   <div class="wrap">
-    <GermanyNote lang={lang} place={scope} />
+    {/*
+      A place page shows its place's cards whatever the visitor chose in the header: a kept "Ganz Deutschland" there
+      named nationwide figures the page does not hold, under the place's name (owner 2026-12-10, 390 px round).
+    */}
+    {source !== "page" && <GermanyNote lang={lang} place={scope} />}
     {/*
       The topic filter (#1050): one box per card, "Alle" / "Keine", a GET form whose choice is the address
       (`?topics=`), working without JavaScript; with it, ticking applies at once (`lib/topic-filter.ts`).

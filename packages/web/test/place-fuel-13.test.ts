@@ -1,5 +1,5 @@
 /**
- * The place fuel card's prices from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=fuel`), under data-steward's
+ * The place fuel card's prices from viafrei-api (viafrei-web#13), under data-steward's
  * Tankerkoenig ruling (viafrei-api#345): the released, area-bounded `listFuelOptions` (radius at most 25 km, at most
  * FUEL_STATIONS_READ stations, 25 as the main app considers, which the released operation allows a key with the scope site, nearest first), read only for a person's same-origin fetch of `/fragment/place-fuel`; a crawler's or an
  * automation agent's request, a HEAD, a prefetch, a prerender or a navigation makes no API call at all. Every answer
@@ -285,11 +285,11 @@ describe("the fuel fragment from the API: a person's view", () => {
   });
 });
 
-describe("the route's switch", () => {
-  it("answers from the API only behind WEB_API_SOURCES=fuel, with the site cache and the place deadline", () => {
+describe("the route", () => {
+  it("answers from the API alone, with the site cache, the place deadline and the site door", () => {
     const src = readFileSync(new URL("../src/pages/fragment/place-fuel.ts", import.meta.url), "utf8");
-    expect(src).toMatch(/if \(fromApi\(env, "fuel"\)\) return placeFuelApiRoute\(request, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.placeTimeoutMs \}\);/u);
-    expect(src.indexOf("placeFuelApiRoute(")).toBeLessThan(src.indexOf("placeFuelRoute("));
+    expect(src).toMatch(/return placeFuelApiRoute\(request, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.placeTimeoutMs, refreshUrl: refreshTarget\(env\.apiUrl\) \}\);/u);
+    expect(src).not.toContain("placeFuelRoute(");
   });
 });
 

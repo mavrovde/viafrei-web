@@ -1,5 +1,5 @@
 /**
- * #1095 against the BUILT shell and the REAL digest (`real-digest.ts`): two station pages — Köln Hbf (no town page in
+ * #1095 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`api-stand-in.ts`): two station pages — Köln Hbf (no town page in
  * the fixture) and Bonn Hbf (its Gemeinde's town page) — in German and English carry the head a search result is made
  * of: the title and the description of `stationMeta`, the station as the one h1, a visible lead naming it with its
  * Land, and a JSON-LD graph whose trail runs home → stations → the Land → (the town →) the station, every step a page
@@ -14,22 +14,22 @@ import { stationMeta } from "../src/site/meta.js";
 import { pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8819;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ORIGIN = "https://viafrei.de";
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "SEO Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "SEO Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
 });
 afterAll(async () => {
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string): Promise<{ status: number; body: string }> => {
@@ -42,8 +42,10 @@ const graphOf = (body: string): Record<string, unknown>[] => {
   return (JSON.parse(ld!) as { "@graph": Record<string, unknown>[] })["@graph"];
 };
 
+// the town is the station point's Gemeinde as the API describes it (`describeLocation`): Köln Hbf lies in Köln, as
+// Bonn Hbf in Bonn (the digest's fixture named no town for Köln)
 const CASES = [
-  { slug: "koeln-hbf", name: "Köln Hbf", city: "Köln", land: { de: "Nordrhein-Westfalen", en: "North Rhine-Westphalia" }, landKey: "05", town: null, now: "disruption" },
+  { slug: "koeln-hbf", name: "Köln Hbf", city: "Köln", land: { de: "Nordrhein-Westfalen", en: "North Rhine-Westphalia" }, landKey: "05", town: "koeln" as string | null, now: "disruption" },
   { slug: "bonn-hbf", name: "Bonn Hbf", city: "Bonn", land: { de: "Nordrhein-Westfalen", en: "North Rhine-Westphalia" }, landKey: "05", town: "bonn", now: "nothing" },
 ] as const;
 

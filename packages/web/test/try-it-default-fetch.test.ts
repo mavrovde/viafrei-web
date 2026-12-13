@@ -1,30 +1,30 @@
 /**
- * `fetchTryIt` without a `fetchImpl` (#992): the page's own read goes through `digestFetch`, i.e. the global fetch,
- * to the digest's example-call route, with only an `accept` header and a deadline. The global fetch is a stub here;
- * nothing leaves the process.
+ * `fetchTryIt` (#992) reads the call this process's example store holds (`lib/site-examples.ts`): a page's read never
+ * fetches anything. The global fetch is a stub that counts; it must stay at zero.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TRY_IT_PATH, fetchTryIt } from "../src/lib/try-it.js";
+import { fetchTryIt } from "../src/lib/try-it.js";
+import { askAll, resetSiteExamples } from "../src/lib/site-examples.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  resetSiteExamples();
 });
 
-describe("fetchTryIt's default fetch", () => {
-  it("asks the digest's example-call URL through the global fetch, accept JSON and a deadline, and returns the call", async () => {
-    const now = new Date("2026-12-02T12:00:00Z");
-    const call = { tool: "find_charging_station", args: { place: "Köln" }, askedAt: "2026-12-02T11:58:00Z", result: { content: [{ type: "text", text: "3 Ladepunkte frei." }] } };
-    const asked: { url: string; init: RequestInit }[] = [];
-    vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
-      asked.push({ url: String(url), init });
-      return Promise.resolve(new Response(JSON.stringify({ call }), { status: 200, headers: { "content-type": "application/json" } }));
+describe("fetchTryIt reads the store, never the network", () => {
+  it("returns the held charging call, refuses one naming Tankerkönig, and fetches nothing", async () => {
+    let fetched = 0;
+    vi.stubGlobal("fetch", () => {
+      fetched += 1;
+      return Promise.reject(new Error("no network in a page read"));
     });
-    expect(await fetchTryIt({ baseUrl: "http://digest:8791", timeoutMs: 500, now })).toEqual(call);
-    expect(asked).toHaveLength(1);
-    expect(asked[0]!.url).toBe(`http://digest:8791${TRY_IT_PATH}`);
-    expect(asked[0]!.url).toBe("http://digest:8791/internal/examples/call?key=charging");
-    expect(new Headers(asked[0]!.init.headers).get("accept")).toBe("application/json");
-    expect([...new Headers(asked[0]!.init.headers).keys()]).toEqual(["accept"]);
-    expect(asked[0]!.init.signal).toBeInstanceOf(AbortSignal);
+    const now = new Date("2026-12-02T12:00:00Z");
+    const result = (text: string) => ({ content: [{ type: "text", text }], structuredContent: { asOf: "2026-12-02T11:58:00Z", place: "Leipzig", sites: [] }, _meta: { attribution: "Ladepunkte", sources: ["eco_movement"] } });
+    const deps = (text: string) => ({ connect: () => Promise.resolve({ callTool: (name: string) => (name === "find_charging_station" ? Promise.resolve(result(text)) : Promise.reject(new Error("x"))), close: () => Promise.resolve() }), now: () => now.getTime() });
+    await askAll(deps("3 Ladepunkte frei."));
+    expect((await fetchTryIt({ now }))?.result).toEqual(result("3 Ladepunkte frei."));
+    await askAll(deps("Preise laut Tankerkönig"));
+    expect(await fetchTryIt({ now })).toBeNull();
+    expect(fetched).toBe(0);
   });
 });

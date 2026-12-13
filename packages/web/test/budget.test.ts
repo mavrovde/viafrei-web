@@ -343,7 +343,7 @@ describe("#1076 AC 6: the biggest station pages are measured under the issue's 5
   it("the budget run measures both Autohof pages in every language with the 500 KB limit", () => {
     const src = readFileSync(new URL("../scripts/budget.ts", import.meta.url), "utf8");
     expect(src).toMatch(/for \(const lang of LIVE_LANGS\) for \(const e of ENERGY_PAGES\) rows\.push\(await measure\([^)]*"stations", energyPath\(e\.kind, lang, e\.slug\), cache, \{ label: e\.label, expect: e\.expect, rawMax: ENERGY_RAW_MAX, around: true \}\)\)/);
-    expect(src).toMatch(/startRealDigest\(\{ scale: "production", energy: "autohof" \}\)/);
+    expect(src).toMatch(/const api = await startApiStandIn\(\);/);
     // the row carries its own limit into the judge (measure → Measured.rawMax)
     expect(src).toContain("...(as.rawMax === undefined ? {} : { rawMax: as.rawMax })");
   });

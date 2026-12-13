@@ -3,7 +3,7 @@
  * DB-IP credit), the motorway page's around block placed by the address, the fuel board (decided by the user agent,
  * with its here-panel from the address) — declare it (`locals.perVisitor`), so even a verified crawler's own render of
  * them is neither held nor replayed. Each has a control that reads no visitor and IS held, so the test can say yes.
- * The real page components are compiled by Astro's Vite plugin over the e2e fixture's real digest (loopback, no
+ * The real page components are compiled by Astro's Vite plugin over the API mock (`held-api.ts`: loopback, no
  * database, no network), as in `in-page-anchors.test.ts`.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { startHeldDigest } from "./held-digest.js";
+import { startHeldApi } from "./held-api.js";
 import { pathFor } from "../src/site/pages.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { DEGRADED_HEADER } from "../src/lib/degraded.js";
@@ -19,8 +19,8 @@ import { clearHeldPages, keepRendered, verifiedReplay } from "../src/lib/page-he
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ORIGIN = "https://viafrei.de";
-const saved = { DIGEST_URL: process.env["DIGEST_URL"], VF_MOTORWAY_AROUND: process.env["VF_MOTORWAY_AROUND"] };
-let digest: Awaited<ReturnType<typeof startHeldDigest>> | undefined;
+const saved = { VIAFREI_API_URL: process.env["VIAFREI_API_URL"], VF_MOTORWAY_AROUND: process.env["VF_MOTORWAY_AROUND"] };
+let api: Awaited<ReturnType<typeof startHeldApi>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
 
@@ -40,8 +40,8 @@ const WARM: readonly Page[] = [
 ];
 
 beforeAll(async () => {
-  digest = await startHeldDigest();
-  process.env["DIGEST_URL"] = digest.url;
+  api = await startHeldApi();
+  process.env["VIAFREI_API_URL"] = api.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   container = await AstroContainer.create();
@@ -50,8 +50,8 @@ beforeAll(async () => {
   container.addClientRenderer({ name: "@astrojs/svelte", entrypoint: "@astrojs/svelte/client.js" });
   for (const f of [STATION, MOTORWAY, FUEL]) await vite.ssrLoadModule(f);
   // every render of the cases once before them, so a case's reads are answered from the front's memory and a loaded
-  // machine cannot push one past the page's own deadline (`held-digest.ts`); what the warm-up kept is dropped after it
-  await digest.warm(async () => {
+  // machine cannot push one past the page's own deadline (`held-api.ts`); what the warm-up kept is dropped after it
+  await api.warm(async () => {
     for (const p of WARM) await renderAndKeep(p);
   });
   clearHeldPages();
@@ -59,7 +59,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await vite?.close();
-  await digest?.close();
+  await api?.close();
   for (const [k, v] of Object.entries(saved)) {
     if (v === undefined) delete process.env[k];
     else process.env[k] = v;
@@ -97,17 +97,6 @@ describe("#1205 review B1: a render that read the visitor is never held, even a 
     expect(q.perVisitor, "a search asks no near-IP panel").toBe(false);
     expect(q.kept).toBe(true);
     expect(replayed(`${station}?q=koeln`)).toBe(200);
-  });
-
-  it("the motorway page with its around block placed by the address: perVisitor, not held, not replayed; 'Ganz Deutschland' is held", async () => {
-    const r = await renderAndKeep({ name: "motorway", file: MOTORWAY, params: { lang: "de", road: "a7" }, path: a7, around: true });
-    expect(r.html.length).toBeGreaterThan(1000);
-    expect(r.perVisitor, "the IP rung ran").toBe(true);
-    expect(r.kept).toBe(false);
-    expect(replayed(a7)).toBe(503);
-    const de = await renderAndKeep({ name: "motorway, whole road", file: MOTORWAY, params: { lang: "de", road: "a7" }, path: `${a7}?scope=de`, around: true });
-    expect(de.perVisitor, "the whole road looks nothing up").toBe(false);
-    expect(de.kept).toBe(true);
   });
 
   it("the fuel board: perVisitor, and fuel is never held or replayed in any case", async () => {

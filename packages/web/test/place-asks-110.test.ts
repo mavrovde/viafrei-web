@@ -1,5 +1,5 @@
 /**
- * viafrei-web#110: the place cards from viafrei-api (`WEB_API_SOURCES` `place`) carry each card's question line
+ * viafrei-web#110: the place cards from viafrei-api carry each card's question line
  * (`pcard__ask`) and, for a person's view, the live answers `lib/place-asks.ts` puts under it — read through the API's
  * released operations (owner 2026-12-05: never a call to the MCP from the site). The ACs:
  *  1. every card the digest's path gives a question line has the same line, in all languages, in the same place;
@@ -19,7 +19,7 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { NEEDS, PLACE_CARD_ORDER, readPlaceCards, renderPlaceCards, type PlaceCardId } from "../src/blocks/place-cards.js";
 import { answerText } from "../src/lib/ask.js";
 import { chargingAsk, parkingAsk, pharmacyAsk, PLACE_ASKS_RING_M, readPlaceAsks, registerIdOf, roadsAsk, spliceAnswers, weatherAsk, WEATHER_LOOKAHEAD_H } from "../src/lib/place-asks.js";
-import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
+import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -111,6 +111,12 @@ const card = (html: string, id: string) => {
   if (e === null) throw new Error(`no card ${id}`);
   return e;
 };
+/** A card's own body: its fold's content on a card past the first (#1176, folded on a phone), else the card itself. */
+/** A card's body: inside its phone fold when it has one, and inside its desktop long-card fold (`WEB_FOLD_CARD_ROWS`) when that folds it whole. */
+const bodyOf = (e: ReturnType<typeof card>) => {
+  const b = first(e, "details.pcard__fold") ?? e;
+  return first(b, "details.fold--long") ?? b;
+};
 const asks = (e: ReturnType<typeof card>): string[] => all(e, ".pcard__ask").map((p) => text(p));
 const blockOf = (body: Env, stale = false): BlockRead => ({ data: body.data, meta: { ...(body.meta as unknown as BlockRead["meta"]), notesByFamily: {} }, heldMs: 0, stale });
 
@@ -142,7 +148,7 @@ describe("the place cards' question lines from the API (#110 AC1, AC4)", () => {
 
   it("stand after the card's rows and before its sources, as the digest places them", async () => {
     const { html } = await cardsOf("en");
-    const roads = card(html, "roads");
+    const roads = bodyOf(card(html, "roads"));
     const kinds = roads.children.filter((c) => typeof c !== "string").map((c) => (c as { attrs: Record<string, string> }).attrs["class"] ?? "");
     const ask = kinds.findIndex((k) => k === "pcard__ask");
     expect(ask).toBeGreaterThan(kinds.findIndex((k) => k === "pcard__list"));
@@ -165,7 +171,7 @@ describe("the place cards' live answers from the API (#110 AC2)", () => {
     const out = spliceAnswers(html, "en", set, NOW);
     const said = (id: string): string => {
       const e = card(out, id);
-      const kids = e.children.filter((c) => typeof c !== "string") as { attrs: Record<string, string> }[];
+      const kids = bodyOf(e).children.filter((c) => typeof c !== "string") as { attrs: Record<string, string> }[];
       // the answer stands right after the card's first question line
       expect(kids[kids.findIndex((k) => k.attrs["class"] === "pcard__ask") + 1]?.attrs["class"], id).toContain("qa-answer");
       return text(first(e, ".qa-answer__text") ?? e);

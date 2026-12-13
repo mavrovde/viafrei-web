@@ -4,10 +4,12 @@
  * `viafrei.place` and writes NOTHING: a remembered place asks `/fragment/motorway-near` and fills the slot; a
  * remembered "Ganz Deutschland", nothing remembered, an entry twelve months old or a malformed key ask nothing (the
  * index is the whole country); a shared `?scope=de` or `?at=` wins over the remembered choice without changing it. The
- * route forwards only an `ags:`/`pt:` key (a `slug:` turned into its `ags:`), behind the road pages' switch, no-store.
+ * route takes only a `pt:`, `slug:` or `ags:` key (read from the API, `motorway-near-api.test.ts`), behind the road pages' switch.
  */
 import { describe, expect, it } from "vitest";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
+import { API_BASE, createApiMock } from "./api-mock.js";
+import { createApiCache } from "../src/api/cache.js";
 import { MOTORWAY_NEAR_OPEN, MOTORWAY_NEAR_ROUTE, MOTORWAY_NEAR_SLOT, motorwayNearRoute, motorwayNearScript } from "../src/lib/motorway-near.js";
 
 const BLOCK = '<section class="motorway-near" id="motorway-near" aria-label="x"><h2 class="motorway__h2">x</h2></section>';
@@ -92,40 +94,23 @@ describe("the motorway index's remembered-place script (#1113)", () => {
 
 describe("POST /fragment/motorway-near (#1113)", () => {
   const post = (body: unknown): Request => new Request("http://shell/fragment/motorway-near", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const digest = (seen: string[], status = 200, html = BLOCK) => ({
-    baseUrl: "http://digest",
-    timeoutMs: 1000,
-    fetchImpl: (url: string) => {
-      seen.push(url);
-      const slug = /\/internal\/place\/key\?slug=koeln$/.test(url);
-      return Promise.resolve(new Response(slug ? '<p class="place-key">ags:05315000</p>' : html, { status: slug ? 200 : status, headers: { "content-type": "text/html" } }));
-    },
-  });
+  const api = () => {
+    const m = createApiMock();
+    return { m, api: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 1000 } };
+  };
 
   it("is off with the road pages' position switch: 404, nothing asked", async () => {
-    const seen: string[] = [];
-    expect((await motorwayNearRoute(post({ at: "ags:09184132", lang: "de" }), digest(seen), false)).status).toBe(404);
-    expect(seen).toEqual([]);
+    const { m, api: a } = api();
+    expect((await motorwayNearRoute(post({ at: "ags:09184132", lang: "de" }), a, false)).status).toBe(404);
+    expect(m.calls).toEqual([]);
   });
 
-  it("forwards an ags:/pt: key with the default radius, a slug: as its ags:, and answers no-store", async () => {
-    const seen: string[] = [];
-    const r = await motorwayNearRoute(post({ at: "pt:51.315,9.4875", lang: "en" }), digest(seen), true);
-    expect(r.status).toBe(200);
-    expect(r.headers.get("cache-control")).toBe("no-store");
-    expect(await r.text()).toBe(BLOCK);
-    expect(seen).toEqual(["http://digest/internal/motorway/near?at=pt%3A51.315%2C9.4875&r=25&lang=en"]);
-    const s2: string[] = [];
-    expect((await motorwayNearRoute(post({ at: "slug:koeln", lang: "de" }), digest(s2), true)).status).toBe(200);
-    expect(s2[1]).toBe("http://digest/internal/motorway/near?at=ags%3A05315000&r=25&lang=de");
-  });
-
-  it("refuses another key, a bad language, a GET; passes the digest's 404 on", async () => {
-    const seen: string[] = [];
-    expect((await motorwayNearRoute(post({ at: "dst:123", lang: "de" }), digest(seen), true)).status).toBe(400);
-    expect((await motorwayNearRoute(post({ at: "ags:09184132", lang: "xx" }), digest(seen), true)).status).toBe(400);
-    expect((await motorwayNearRoute(new Request("http://shell/fragment/motorway-near"), digest(seen), true)).status).toBe(405);
-    expect(seen).toEqual([]);
-    expect((await motorwayNearRoute(post({ at: "ags:01001000", lang: "de" }), digest(seen, 404, "<p>no such place</p>"), true)).status).toBe(404);
+  it("refuses another key, a bad language, a GET: nothing asked", async () => {
+    const { m, api: a } = api();
+    expect((await motorwayNearRoute(post({ at: "dst:123", lang: "de" }), a, true)).status).toBe(400);
+    expect((await motorwayNearRoute(post({ at: "ags:09184132", lang: "xx" }), a, true)).status).toBe(400);
+    expect((await motorwayNearRoute(new Request("http://shell/fragment/motorway-near"), a, true)).status).toBe(405);
+    expect(m.calls).toEqual([]);
+    m.assertClean();
   });
 });

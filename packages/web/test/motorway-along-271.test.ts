@@ -275,9 +275,16 @@ describe("the page asks the along and exit reads once each, within today's budge
       const r = await fetchMotorwayPageFromApi("de", "A3", cache, segment === undefined ? {} : { segment, indexed: true }, () => NOW);
       expect(m.calls.filter((c) => c.operationId === "listMotorwayAlong"), String(segment)).toHaveLength(1);
       expect(m.calls.filter((c) => c.operationId === "getMotorwayExit").map((c) => decodeURIComponent(c.url.pathname)), String(segment)).toEqual(exits === 1 ? ["/v1/motorways/A3/exits/58:1:1001"] : []);
-      // 11 before 2.7.1 (the towns were not asked), 14 now: the towns, the along read and the lorry ban outlook; an exit page
-      // asks no hours (the road page's alone), and its exit read when the segment names a junction
-      expect(m.calls.length, String(segment)).toBe(segment === undefined ? 14 : 13 + exits);
+      // 11 before 2.7.1 (the towns were not asked), 14 then: the towns, the along read and the lorry ban outlook; a road
+      // page's map adds the national Großstädte (`getMapTowns`, 0.11.7's map context), one key every road shares (below);
+      // an exit page asks no hours (the road page's alone) and no national towns, and its exit read when the segment
+      // names a junction
+      expect(m.calls.length, String(segment)).toBe(segment === undefined ? 15 : 13 + exits);
+      if (segment === undefined) {
+        // the map's towns are one read for every road: a second road on the same cache asks none
+        await fetchMotorwayPageFromApi("de", "A7", cache, {}, () => NOW);
+        expect(m.calls.filter((c) => c.operationId === "getMapTowns")).toHaveLength(1);
+      }
       if (exits === 1 && r.kind === "page") {
         expect(r.html).toContain('id="exit-ways"');
         expect([...classesIn(r.html)].filter((c) => c.startsWith("topitems"))).toEqual([]);

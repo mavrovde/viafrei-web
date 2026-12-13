@@ -105,7 +105,8 @@
 .mws__hit { margin-block: var(--s-1); }
 .mws__n, .mws__stand, .motorway__km, .mwc__stand { color: var(--fg-muted); font-size: var(--fs-0); }
 .mw-in { text-decoration-style: dotted; }
-.mwc__other { display: inline-flex; align-items: center; gap: var(--s-1); margin-inline-end: var(--s-2); }
+/* an interchange that meets several motorways wraps its shields: a 390 px phone never scrolls sideways */
+.mwc__other { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); margin-inline-end: var(--s-2); }
 .mw-ext__mark { margin-inline-start: 0.2em; }
 .motorway__landmark { display: block; font-weight: var(--weight-strong); margin-block-start: var(--s-2); }
 .motorway__landmark:empty { display: none; }

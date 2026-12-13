@@ -41,6 +41,13 @@ export type BlocksCopy = {
   readonly motorwayTop: Readonly<Record<keyof typeof de.motorwayTop, string>>;
   readonly counts: Readonly<Record<keyof typeof de.counts, Plural>>;
   readonly stationTop: Readonly<Record<keyof typeof de.stationTop, string>>;
+  /** A card refreshed in place (the main app's `ENTRIES_COPY.refresh`): its ↻ label and its two sentences. */
+  readonly refresh: Readonly<Record<keyof typeof de.refresh, string>>;
+  /** The SID clickwrap (#707, the main app's `SID_COPY`): the gate's words and the notice beside the figures. */
+  readonly sid: Readonly<Record<keyof typeof de.sid, string>>;
+  readonly fuelRefresh: Readonly<Record<keyof typeof de.fuelRefresh, string>>;
+  /** A stop's next departures behind a fold (#938 E1, the main app's `ENTRIES_COPY` departures and pager words). */
+  readonly pager: Readonly<Record<keyof typeof de.pager, string>>;
   readonly sources: Readonly<Record<keyof typeof de.sources, string>>;
   readonly entries: typeof de.entries;
   /** The motorway page's words: the main app's motorway, card, panel, Ampel, timeline, crossing, town, layer and plan words. */
@@ -63,6 +70,10 @@ export type BlocksCopy = {
   readonly energy: Readonly<Record<keyof typeof de.energy, string>>;
   /** The live map's words (the main app's `LIVE_MAP_COPY`, `MOTORWAY_EXTRAS_COPY.index`'s map words and `MOTORWAY_COPY.index.nothing`): its controls, legend and line names. */
   readonly lmap: Readonly<Record<keyof typeof de.lmap, string>>;
+  /** A Bundes- or Landesstraße's page (the main app's `ROAD_PAGES_COPY`): its title, lead, groups, times and sources. */
+  readonly road: Readonly<Record<keyof typeof de.road, string>>;
+  /** The motorway index's words (the main app's `MOTORWAY_LINKS_COPY.index`): the "near your place" block, and the index from the API (the main app's `MOTORWAY_COPY.index`, `MOTORWAY_EXTRAS_COPY.index`, `SEO_PAGES_COPY.index`). */
+  readonly mwIndex: typeof de.mwIndex;
 };
 
 export const BLOCKS_COPY: Readonly<Record<Lang, BlocksCopy>> = Object.freeze({ de, en, ru, bg, uk, ro, tr, fr, es, it, pt, nl, da, pl, cs, sk, hu, hr, sr, lt, lv, el });

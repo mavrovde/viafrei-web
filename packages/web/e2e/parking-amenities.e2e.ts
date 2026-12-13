@@ -1,7 +1,6 @@
 /**
- * #891: the parking card's amenity filter chips, driven in a real browser against the BUILT shell and the REAL
- * digest (`startRealDigest`: `renderPlace` over the fixture's rows, one of which — P+R Weiden West — carries a
- * publisher-stated WC and accessible WC and a stated "no shower"; P+R Köln-Messe states nothing). The chips need no
+ * #891: the parking card's amenity filter chips, driven in a real browser against the BUILT shell and the API
+ * stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP). The chips need no
  * script: a checked chip hides, by the built `site.css` and `:has()`, every row whose amenity line lacks the
  * amenity, and the OpenStreetMap blocks (which state no amenity, and which `find_parking {facilities}` does not read).
  * German and English, one language per page. Since the steward ruling of 2026-10-21 (#891 O1–O9, C1–C6) each site
@@ -12,7 +11,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import type { NodeResult, Result } from "axe-core";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 /** #1176: on a phone a place's cards after the first (a station's area: every card) are folded; a person opens a card's fold first. */
@@ -25,17 +24,17 @@ const PORT = 8839;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const visibleRows = async (page: Page): Promise<string[]> => (await page.locator("#pcard-parking .pcard__list > li:visible").allTextContents()).map((t) => t.replace(/\s+/gu, " "));

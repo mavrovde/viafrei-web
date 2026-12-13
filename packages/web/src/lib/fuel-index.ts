@@ -22,35 +22,19 @@
  * `noarchive` (C5).
  */
 import { esc } from "./answer-html.js";
-import { fetchPlace } from "./place.js";
-import type { TileFetchOptions } from "./tiles.js";
-import { motorwayIpCell } from "../location/server.js";
-import type { GeoIp } from "../location/geoip.js";
 import { t } from "../i18n/index.js";
 import { placePath, POPULAR_PLACES, popularSlug } from "../site/places.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { CORPUS_CRAWLERS, SEO_CRAWLERS, isAutomationAgent } from "../site/crawlers.js";
-
-/** The place whose prices the slot asks for: its name and its place page's slug. */
-export type FuelHere = { readonly label: string; readonly slug: string };
-
-/** The visitor's place for the fuel index, or null (no rung, no page, or the digest did not answer in time). */
-export async function fuelHereOf(
-  headers: { get(n: string): string | null },
-  lang: Lang,
-  o: TileFetchOptions & { readonly geoipFile: string | undefined; readonly geo?: GeoIp | null },
-): Promise<FuelHere | null> {
-  const cell = motorwayIpCell(headers, o);
-  if (cell.at === null) return null;
-  const p = await fetchPlace(cell.at, lang, { ...o, snap: true, deferFuel: true, fuel: null });
-  return p === null || p.slug === undefined || p.label === "" ? null : { label: p.label, slug: p.slug };
-}
 
 /** `{place}` in a sentence, as the link the fuel script reads the place from (`a.place__page`). */
 function withPlace(lang: Lang, link: string): string {
   const MARK = "\u0000";
   return t(lang, "fuelPage.hereHead", { place: MARK }).split(MARK).map((x) => esc(x)).join(link);
 }
+
+/** The visitor's place on the fuel index: its name and its page's slug. */
+export type FuelHere = { readonly label: string; readonly slug: string };
 
 /** The first block: the place's slot (a frame with no figure) or, with no place, the line that says how to get one. */
 export function fuelHereHtml(lang: Lang, here: FuelHere | null): string {

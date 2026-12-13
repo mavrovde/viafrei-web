@@ -1,5 +1,5 @@
 /**
- * #1310 B2, B1 and D2 in a browser, over the BUILT shell and the real digest renderer on the fixture snapshot.
+ * #1310 B2, B1 and D2 in a browser, over the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) on the fixture snapshot.
  *
  * B2: the head of two pages of each type — place, station, Autobahn, road, state — read as a browser loads it: the meta
  * description is evergreen (120–160 characters, no clock time, no digit but the subject's own, no "Gewähr"), unique
@@ -14,7 +14,7 @@
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8911;
@@ -38,18 +38,18 @@ const PAGES = [
 ] as const;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 
 beforeAll(async () => {
-  digest = await startRealDigest({});
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function open(path: string, viewport: { readonly width: number; readonly height: number } = PHONE): Promise<Page> {
@@ -100,7 +100,8 @@ describe("the home's title (#1310 B1)", () => {
 describe("the subject's live items above the fold on a phone (#1310 D2, 375×812)", () => {
   async function exitPath(): Promise<string> {
     const a7 = await (await fetch(`${BASE}/de/autobahn/a7`, { headers: { "user-agent": UA } })).text();
-    const href = /<a href="(a7\/exit-[a-z0-9-]+)"/u.exec(a7)?.[1];
+    // prod 0.11.7 links a motorway page's exits by their full path (`motorwayExitPath`), not relative to the page
+    const href = new RegExp(`<a href="/de/autobahn/(a7/exit-[a-z0-9-]+)"`, "u").exec(a7)?.[1];
     if (href === undefined) throw new Error("the A7 names no junction");
     return `/de/autobahn/${href}`;
   }

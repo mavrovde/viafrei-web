@@ -1,5 +1,5 @@
 /**
- * The fuel page's tile from viafrei-api (`WEB_API_SOURCES=fuel`, `GET /v1/fuel/board`) is today's tile: the pinned
+ * The fuel page's tile from viafrei-api (`GET /v1/fuel/board`) is today's tile: the pinned
  * digest's own renderer (`renderFuelBoard`, `presentation/tiles.ts` `fuelTile(…, "board")`) over the same answer, put
  * into the digest's report as its reads would have (`fuel-board-report.ts`), renders the same HTML, byte for byte, in
  * every live language and in every state the tile has. The one difference allowed is how an apostrophe is written: the
@@ -9,7 +9,7 @@
  * the credits in the final shape of the API's release 4 (`meta.credits`, `meta.notes.purpose`). Each state below is the fixture with one SYNTHETIC
  * change, named in its title.
  */
-import { FUEL_BOARD_PER_LAND as DIGEST_PER_LAND, renderFuelBoard } from "@viafrei/digest";
+import { FUEL_BOARD_PER_LAND as PLATFORM_PER_LAND, renderFuelBoard } from "@viafrei/digest";
 import { describe, expect, it } from "vitest";
 import { FUEL_BOARD_PER_LAND, renderFuelBoardTile } from "../src/blocks/fuel-board.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -72,7 +72,7 @@ const STATES: readonly (readonly [string, (e: Envelope) => void])[] = [
 
 describe("the fuel board from the API renders today's tile", () => {
   it("the bound the note states is the digest's", () => {
-    expect(FUEL_BOARD_PER_LAND).toBe(DIGEST_PER_LAND);
+    expect(FUEL_BOARD_PER_LAND).toBe(PLATFORM_PER_LAND);
   });
 
   for (const lang of LIVE_LANGS) {

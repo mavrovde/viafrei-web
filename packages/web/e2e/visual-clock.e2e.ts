@@ -8,7 +8,7 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AGES_JS } from "../src/lib/motorway-filter.js";
 import { FROZEN_AT, PAGE_MASKS, frozenPage } from "../scripts/visual.js";
-import { NOW } from "./real-digest.js";
+import { NOW } from "./fixture-world.js";
 
 let browser: Browser;
 beforeAll(async () => {

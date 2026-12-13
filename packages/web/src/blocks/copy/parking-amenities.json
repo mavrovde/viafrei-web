@@ -1,0 +1,901 @@
+{
+  "order": [
+    "toilet",
+    "accessible_toilet",
+    "shower",
+    "restaurant",
+    "snack",
+    "cafe",
+    "shop",
+    "fuel",
+    "charging",
+    "drinking_water",
+    "picnic",
+    "playground",
+    "wifi",
+    "security"
+  ],
+  "separator": " · ",
+  "langs": {
+    "bg": {
+      "head": "Оборудване по данни на издателя: {list}",
+      "none": "Оборудване: няма данни",
+      "yes": {
+        "toilet": "тоалетна",
+        "accessible_toilet": "тоалетна за хора с увреждания",
+        "shower": "душ",
+        "restaurant": "ресторант",
+        "snack": "закусвалня",
+        "cafe": "кафе",
+        "shop": "магазин",
+        "fuel": "бензиностанция",
+        "charging": "зарядна станция",
+        "drinking_water": "питейна вода",
+        "picnic": "място за пикник",
+        "playground": "детска площадка",
+        "wifi": "Wi-Fi",
+        "security": "охраняема територия"
+      },
+      "no": {
+        "toilet": "тоалетна: няма",
+        "accessible_toilet": "тоалетна за хора с увреждания: няма",
+        "shower": "душ: няма",
+        "restaurant": "ресторант: няма",
+        "snack": "закусвалня: няма",
+        "cafe": "кафе: няма",
+        "shop": "магазин: няма",
+        "fuel": "бензиностанция: няма",
+        "charging": "зарядна станция: няма",
+        "drinking_water": "питейна вода: няма",
+        "picnic": "място за пикник: няма",
+        "playground": "детска площадка: няма",
+        "wifi": "Wi-Fi: няма",
+        "security": "охраняема територия: няма"
+      },
+      "chips": {
+        "legend": "Покажи само места с:",
+        "hint": "По данни на издателите; където няма данни, оборудването е неизвестно, не изключено."
+      }
+    },
+    "cs": {
+      "head": "Vybavení podle vydavatele: {list}",
+      "none": "Vybavení: neuvedeno",
+      "yes": {
+        "toilet": "WC",
+        "accessible_toilet": "bezbariérové WC",
+        "shower": "sprcha",
+        "restaurant": "restaurace",
+        "snack": "občerstvení",
+        "cafe": "kavárna",
+        "shop": "obchod",
+        "fuel": "čerpací stanice",
+        "charging": "nabíjecí stanice",
+        "drinking_water": "pitná voda",
+        "picnic": "místo pro piknik",
+        "playground": "dětské hřiště",
+        "wifi": "Wi-Fi",
+        "security": "střežený areál"
+      },
+      "no": {
+        "toilet": "WC: není",
+        "accessible_toilet": "bezbariérové WC: není",
+        "shower": "sprcha: není",
+        "restaurant": "restaurace: není",
+        "snack": "občerstvení: není",
+        "cafe": "kavárna: není",
+        "shop": "obchod: není",
+        "fuel": "čerpací stanice: není",
+        "charging": "nabíjecí stanice: není",
+        "drinking_water": "pitná voda: není",
+        "picnic": "místo pro piknik: není",
+        "playground": "dětské hřiště: není",
+        "wifi": "Wi-Fi: není",
+        "security": "střežený areál: není"
+      },
+      "chips": {
+        "legend": "Zobrazit jen místa s:",
+        "hint": "Podle vydavatelů; kde nic není uvedeno, je vybavení neznámé, ne vyloučené."
+      }
+    },
+    "da": {
+      "head": "Faciliteter ifølge udgiveren: {list}",
+      "none": "Faciliteter: ikke oplyst",
+      "yes": {
+        "toilet": "toilet",
+        "accessible_toilet": "handicaptoilet",
+        "shower": "bad",
+        "restaurant": "restaurant",
+        "snack": "grillbar",
+        "cafe": "café",
+        "shop": "butik",
+        "fuel": "tankstation",
+        "charging": "ladestander",
+        "drinking_water": "drikkevand",
+        "picnic": "picnicplads",
+        "playground": "legeplads",
+        "wifi": "wi-fi",
+        "security": "overvåget område"
+      },
+      "no": {
+        "toilet": "toilet: findes ikke",
+        "accessible_toilet": "handicaptoilet: findes ikke",
+        "shower": "bad: findes ikke",
+        "restaurant": "restaurant: findes ikke",
+        "snack": "grillbar: findes ikke",
+        "cafe": "café: findes ikke",
+        "shop": "butik: findes ikke",
+        "fuel": "tankstation: findes ikke",
+        "charging": "ladestander: findes ikke",
+        "drinking_water": "drikkevand: findes ikke",
+        "picnic": "picnicplads: findes ikke",
+        "playground": "legeplads: findes ikke",
+        "wifi": "wi-fi: findes ikke",
+        "security": "overvåget område: findes ikke"
+      },
+      "chips": {
+        "legend": "Vis kun anlæg med:",
+        "hint": "Ifølge udgiverne; hvor intet er angivet, er faciliteterne ukendte, ikke udelukket."
+      }
+    },
+    "de": {
+      "head": "Ausstattung laut Herausgeber: {list}",
+      "none": "Ausstattung: keine Angaben",
+      "yes": {
+        "toilet": "WC",
+        "accessible_toilet": "barrierefreies WC",
+        "shower": "Dusche",
+        "restaurant": "Restaurant",
+        "snack": "Imbiss",
+        "cafe": "Café",
+        "shop": "Shop",
+        "fuel": "Tankstelle",
+        "charging": "Ladesäule",
+        "drinking_water": "Trinkwasser",
+        "picnic": "Picknickplatz",
+        "playground": "Spielplatz",
+        "wifi": "WLAN",
+        "security": "gesichertes Gelände"
+      },
+      "no": {
+        "toilet": "kein WC",
+        "accessible_toilet": "kein barrierefreies WC",
+        "shower": "keine Dusche",
+        "restaurant": "kein Restaurant",
+        "snack": "kein Imbiss",
+        "cafe": "kein Café",
+        "shop": "kein Shop",
+        "fuel": "keine Tankstelle",
+        "charging": "keine Ladesäule",
+        "drinking_water": "kein Trinkwasser",
+        "picnic": "kein Picknickplatz",
+        "playground": "kein Spielplatz",
+        "wifi": "kein WLAN",
+        "security": "kein gesichertes Gelände"
+      },
+      "chips": {
+        "legend": "Nur Anlagen mit dieser Ausstattung zeigen:",
+        "hint": "Nach Angaben der Herausgeber; wo keine vorliegen, ist die Ausstattung unbekannt, nicht ausgeschlossen."
+      }
+    },
+    "el": {
+      "head": "Παροχές σύμφωνα με τον εκδότη: {list}",
+      "none": "Παροχές: δεν αναφέρονται",
+      "yes": {
+        "toilet": "τουαλέτα",
+        "accessible_toilet": "τουαλέτα ΑμεΑ",
+        "shower": "ντους",
+        "restaurant": "εστιατόριο",
+        "snack": "σνακ μπαρ",
+        "cafe": "καφέ",
+        "shop": "κατάστημα",
+        "fuel": "πρατήριο καυσίμων",
+        "charging": "σταθμός φόρτισης",
+        "drinking_water": "πόσιμο νερό",
+        "picnic": "χώρος πικνίκ",
+        "playground": "παιδική χαρά",
+        "wifi": "Wi-Fi",
+        "security": "φυλασσόμενος χώρος"
+      },
+      "no": {
+        "toilet": "χωρίς τουαλέτα",
+        "accessible_toilet": "χωρίς τουαλέτα ΑμεΑ",
+        "shower": "χωρίς ντους",
+        "restaurant": "χωρίς εστιατόριο",
+        "snack": "χωρίς σνακ μπαρ",
+        "cafe": "χωρίς καφέ",
+        "shop": "χωρίς κατάστημα",
+        "fuel": "χωρίς πρατήριο καυσίμων",
+        "charging": "χωρίς σταθμός φόρτισης",
+        "drinking_water": "χωρίς πόσιμο νερό",
+        "picnic": "χωρίς χώρος πικνίκ",
+        "playground": "χωρίς παιδική χαρά",
+        "wifi": "χωρίς Wi-Fi",
+        "security": "χωρίς φυλασσόμενος χώρος"
+      },
+      "chips": {
+        "legend": "Εμφάνιση μόνο εγκαταστάσεων με:",
+        "hint": "Σύμφωνα με τους εκδότες· όπου δεν αναφέρεται τίποτα, οι παροχές είναι άγνωστες, όχι αποκλεισμένες."
+      }
+    },
+    "en": {
+      "head": "Facilities per the publisher: {list}",
+      "none": "Facilities: not reported",
+      "yes": {
+        "toilet": "toilet",
+        "accessible_toilet": "accessible toilet",
+        "shower": "shower",
+        "restaurant": "restaurant",
+        "snack": "snack bar",
+        "cafe": "café",
+        "shop": "shop",
+        "fuel": "fuel station",
+        "charging": "EV charger",
+        "drinking_water": "drinking water",
+        "picnic": "picnic area",
+        "playground": "playground",
+        "wifi": "Wi-Fi",
+        "security": "secured site"
+      },
+      "no": {
+        "toilet": "no toilet",
+        "accessible_toilet": "no accessible toilet",
+        "shower": "no shower",
+        "restaurant": "no restaurant",
+        "snack": "no snack bar",
+        "cafe": "no café",
+        "shop": "no shop",
+        "fuel": "no fuel station",
+        "charging": "no EV charger",
+        "drinking_water": "no drinking water",
+        "picnic": "no picnic area",
+        "playground": "no playground",
+        "wifi": "no Wi-Fi",
+        "security": "no secured site"
+      },
+      "chips": {
+        "legend": "Show only sites with:",
+        "hint": "Per the publishers; where nothing is stated, the facilities are unknown, not ruled out."
+      }
+    },
+    "es": {
+      "head": "Servicios según el editor: {list}",
+      "none": "Servicios: sin datos",
+      "yes": {
+        "toilet": "aseos",
+        "accessible_toilet": "aseos accesibles",
+        "shower": "ducha",
+        "restaurant": "restaurante",
+        "snack": "cafetería-snack",
+        "cafe": "cafetería",
+        "shop": "tienda",
+        "fuel": "gasolinera",
+        "charging": "punto de recarga",
+        "drinking_water": "agua potable",
+        "picnic": "zona de pícnic",
+        "playground": "parque infantil",
+        "wifi": "wifi",
+        "security": "recinto vigilado"
+      },
+      "no": {
+        "toilet": "sin aseos",
+        "accessible_toilet": "sin aseos accesibles",
+        "shower": "sin ducha",
+        "restaurant": "sin restaurante",
+        "snack": "sin cafetería-snack",
+        "cafe": "sin cafetería",
+        "shop": "sin tienda",
+        "fuel": "sin gasolinera",
+        "charging": "sin punto de recarga",
+        "drinking_water": "sin agua potable",
+        "picnic": "sin zona de pícnic",
+        "playground": "sin parque infantil",
+        "wifi": "sin wifi",
+        "security": "sin recinto vigilado"
+      },
+      "chips": {
+        "legend": "Mostrar solo instalaciones con:",
+        "hint": "Según los editores; cuando no se indica nada, los servicios son desconocidos, no descartados."
+      }
+    },
+    "fr": {
+      "head": "Équipements selon l’éditeur : {list}",
+      "none": "Équipements : non indiqués",
+      "yes": {
+        "toilet": "toilettes",
+        "accessible_toilet": "toilettes accessibles",
+        "shower": "douche",
+        "restaurant": "restaurant",
+        "snack": "snack",
+        "cafe": "café",
+        "shop": "boutique",
+        "fuel": "station-service",
+        "charging": "borne de recharge",
+        "drinking_water": "eau potable",
+        "picnic": "aire de pique-nique",
+        "playground": "aire de jeux",
+        "wifi": "Wi-Fi",
+        "security": "site sécurisé"
+      },
+      "no": {
+        "toilet": "pas de toilettes",
+        "accessible_toilet": "pas de toilettes accessibles",
+        "shower": "pas de douche",
+        "restaurant": "pas de restaurant",
+        "snack": "pas de snack",
+        "cafe": "pas de café",
+        "shop": "pas de boutique",
+        "fuel": "pas de station-service",
+        "charging": "pas de borne de recharge",
+        "drinking_water": "pas de eau potable",
+        "picnic": "pas de aire de pique-nique",
+        "playground": "pas de aire de jeux",
+        "wifi": "pas de Wi-Fi",
+        "security": "pas de site sécurisé"
+      },
+      "chips": {
+        "legend": "Afficher seulement les sites avec :",
+        "hint": "Selon les éditeurs ; quand rien n’est indiqué, les équipements sont inconnus, pas exclus."
+      }
+    },
+    "hr": {
+      "head": "Sadržaji prema izdavaču: {list}",
+      "none": "Sadržaji: nema podataka",
+      "yes": {
+        "toilet": "WC",
+        "accessible_toilet": "WC za osobe s invaliditetom",
+        "shower": "tuš",
+        "restaurant": "restoran",
+        "snack": "zalogajnica",
+        "cafe": "kafić",
+        "shop": "trgovina",
+        "fuel": "benzinska postaja",
+        "charging": "punionica",
+        "drinking_water": "pitka voda",
+        "picnic": "mjesto za piknik",
+        "playground": "dječje igralište",
+        "wifi": "Wi-Fi",
+        "security": "čuvano područje"
+      },
+      "no": {
+        "toilet": "WC: nema",
+        "accessible_toilet": "WC za osobe s invaliditetom: nema",
+        "shower": "tuš: nema",
+        "restaurant": "restoran: nema",
+        "snack": "zalogajnica: nema",
+        "cafe": "kafić: nema",
+        "shop": "trgovina: nema",
+        "fuel": "benzinska postaja: nema",
+        "charging": "punionica: nema",
+        "drinking_water": "pitka voda: nema",
+        "picnic": "mjesto za piknik: nema",
+        "playground": "dječje igralište: nema",
+        "wifi": "Wi-Fi: nema",
+        "security": "čuvano područje: nema"
+      },
+      "chips": {
+        "legend": "Prikaži samo lokacije sa:",
+        "hint": "Prema podacima izdavača; gdje ih nema, opremljenost je nepoznata, a ne isključena."
+      }
+    },
+    "hu": {
+      "head": "Szolgáltatások a kiadó szerint: {list}",
+      "none": "Szolgáltatások: nincs adat",
+      "yes": {
+        "toilet": "mosdó",
+        "accessible_toilet": "akadálymentes mosdó",
+        "shower": "zuhany",
+        "restaurant": "étterem",
+        "snack": "büfé",
+        "cafe": "kávézó",
+        "shop": "bolt",
+        "fuel": "benzinkút",
+        "charging": "töltőállomás",
+        "drinking_water": "ivóvíz",
+        "picnic": "pihenőhely piknikasztallal",
+        "playground": "játszótér",
+        "wifi": "wifi",
+        "security": "őrzött terület"
+      },
+      "no": {
+        "toilet": "mosdó: nincs",
+        "accessible_toilet": "akadálymentes mosdó: nincs",
+        "shower": "zuhany: nincs",
+        "restaurant": "étterem: nincs",
+        "snack": "büfé: nincs",
+        "cafe": "kávézó: nincs",
+        "shop": "bolt: nincs",
+        "fuel": "benzinkút: nincs",
+        "charging": "töltőállomás: nincs",
+        "drinking_water": "ivóvíz: nincs",
+        "picnic": "pihenőhely piknikasztallal: nincs",
+        "playground": "játszótér: nincs",
+        "wifi": "wifi: nincs",
+        "security": "őrzött terület: nincs"
+      },
+      "chips": {
+        "legend": "Csak az ilyen helyek mutatása:",
+        "hint": "A kiadók szerint; ahol nincs megadva semmi, a szolgáltatások ismeretlenek, nem kizártak."
+      }
+    },
+    "it": {
+      "head": "Servizi secondo l’editore: {list}",
+      "none": "Servizi: non indicati",
+      "yes": {
+        "toilet": "servizi igienici",
+        "accessible_toilet": "servizi igienici accessibili",
+        "shower": "doccia",
+        "restaurant": "ristorante",
+        "snack": "snack bar",
+        "cafe": "caffè",
+        "shop": "negozio",
+        "fuel": "distributore di carburante",
+        "charging": "colonnina di ricarica",
+        "drinking_water": "acqua potabile",
+        "picnic": "area picnic",
+        "playground": "parco giochi",
+        "wifi": "Wi-Fi",
+        "security": "area sorvegliata"
+      },
+      "no": {
+        "toilet": "senza servizi igienici",
+        "accessible_toilet": "senza servizi igienici accessibili",
+        "shower": "senza doccia",
+        "restaurant": "senza ristorante",
+        "snack": "senza snack bar",
+        "cafe": "senza caffè",
+        "shop": "senza negozio",
+        "fuel": "senza distributore di carburante",
+        "charging": "senza colonnina di ricarica",
+        "drinking_water": "senza acqua potabile",
+        "picnic": "senza area picnic",
+        "playground": "senza parco giochi",
+        "wifi": "senza Wi-Fi",
+        "security": "senza area sorvegliata"
+      },
+      "chips": {
+        "legend": "Mostra solo le strutture con:",
+        "hint": "Secondo gli editori; dove non è indicato nulla, i servizi sono sconosciuti, non esclusi."
+      }
+    },
+    "lt": {
+      "head": "Įranga pagal leidėją: {list}",
+      "none": "Įranga: duomenų nėra",
+      "yes": {
+        "toilet": "tualetas",
+        "accessible_toilet": "pritaikytas tualetas",
+        "shower": "dušas",
+        "restaurant": "restoranas",
+        "snack": "užkandinė",
+        "cafe": "kavinė",
+        "shop": "parduotuvė",
+        "fuel": "degalinė",
+        "charging": "įkrovimo stotelė",
+        "drinking_water": "geriamasis vanduo",
+        "picnic": "iškylų vieta",
+        "playground": "vaikų žaidimų aikštelė",
+        "wifi": "Wi-Fi",
+        "security": "saugoma teritorija"
+      },
+      "no": {
+        "toilet": "tualetas: nėra",
+        "accessible_toilet": "pritaikytas tualetas: nėra",
+        "shower": "dušas: nėra",
+        "restaurant": "restoranas: nėra",
+        "snack": "užkandinė: nėra",
+        "cafe": "kavinė: nėra",
+        "shop": "parduotuvė: nėra",
+        "fuel": "degalinė: nėra",
+        "charging": "įkrovimo stotelė: nėra",
+        "drinking_water": "geriamasis vanduo: nėra",
+        "picnic": "iškylų vieta: nėra",
+        "playground": "vaikų žaidimų aikštelė: nėra",
+        "wifi": "Wi-Fi: nėra",
+        "security": "saugoma teritorija: nėra"
+      },
+      "chips": {
+        "legend": "Rodyti tik vietas su:",
+        "hint": "Pagal leidėjus; kur nieko nenurodyta, patogumai nežinomi, o ne atmesti."
+      }
+    },
+    "lv": {
+      "head": "Aprīkojums pēc izdevēja datiem: {list}",
+      "none": "Aprīkojums: nav norādīts",
+      "yes": {
+        "toilet": "tualete",
+        "accessible_toilet": "pielāgota tualete",
+        "shower": "duša",
+        "restaurant": "restorāns",
+        "snack": "uzkodu bārs",
+        "cafe": "kafejnīca",
+        "shop": "veikals",
+        "fuel": "degvielas uzpildes stacija",
+        "charging": "uzlādes stacija",
+        "drinking_water": "dzeramais ūdens",
+        "picnic": "piknika vieta",
+        "playground": "rotaļu laukums",
+        "wifi": "Wi-Fi",
+        "security": "apsargāta teritorija"
+      },
+      "no": {
+        "toilet": "tualete: nav",
+        "accessible_toilet": "pielāgota tualete: nav",
+        "shower": "duša: nav",
+        "restaurant": "restorāns: nav",
+        "snack": "uzkodu bārs: nav",
+        "cafe": "kafejnīca: nav",
+        "shop": "veikals: nav",
+        "fuel": "degvielas uzpildes stacija: nav",
+        "charging": "uzlādes stacija: nav",
+        "drinking_water": "dzeramais ūdens: nav",
+        "picnic": "piknika vieta: nav",
+        "playground": "rotaļu laukums: nav",
+        "wifi": "Wi-Fi: nav",
+        "security": "apsargāta teritorija: nav"
+      },
+      "chips": {
+        "legend": "Rādīt tikai vietas ar:",
+        "hint": "Pēc izdevēju datiem; kur nekas nav norādīts, ērtības nav zināmas, nevis izslēgtas."
+      }
+    },
+    "nl": {
+      "head": "Voorzieningen volgens de uitgever: {list}",
+      "none": "Voorzieningen: niet opgegeven",
+      "yes": {
+        "toilet": "toilet",
+        "accessible_toilet": "toegankelijk toilet",
+        "shower": "douche",
+        "restaurant": "restaurant",
+        "snack": "snackbar",
+        "cafe": "café",
+        "shop": "winkel",
+        "fuel": "tankstation",
+        "charging": "laadpaal",
+        "drinking_water": "drinkwater",
+        "picnic": "picknickplaats",
+        "playground": "speeltuin",
+        "wifi": "wifi",
+        "security": "beveiligd terrein"
+      },
+      "no": {
+        "toilet": "geen toilet",
+        "accessible_toilet": "geen toegankelijk toilet",
+        "shower": "geen douche",
+        "restaurant": "geen restaurant",
+        "snack": "geen snackbar",
+        "cafe": "geen café",
+        "shop": "geen winkel",
+        "fuel": "geen tankstation",
+        "charging": "geen laadpaal",
+        "drinking_water": "geen drinkwater",
+        "picnic": "geen picknickplaats",
+        "playground": "geen speeltuin",
+        "wifi": "geen wifi",
+        "security": "geen beveiligd terrein"
+      },
+      "chips": {
+        "legend": "Alleen locaties tonen met:",
+        "hint": "Volgens de uitgevers; waar niets is opgegeven, zijn de voorzieningen onbekend, niet uitgesloten."
+      }
+    },
+    "pl": {
+      "head": "Wyposażenie według wydawcy: {list}",
+      "none": "Wyposażenie: brak danych",
+      "yes": {
+        "toilet": "toaleta",
+        "accessible_toilet": "toaleta dla niepełnosprawnych",
+        "shower": "prysznic",
+        "restaurant": "restauracja",
+        "snack": "bar przekąskowy",
+        "cafe": "kawiarnia",
+        "shop": "sklep",
+        "fuel": "stacja paliw",
+        "charging": "stacja ładowania",
+        "drinking_water": "woda pitna",
+        "picnic": "miejsce piknikowe",
+        "playground": "plac zabaw",
+        "wifi": "Wi-Fi",
+        "security": "teren strzeżony"
+      },
+      "no": {
+        "toilet": "toaleta: brak",
+        "accessible_toilet": "toaleta dla niepełnosprawnych: brak",
+        "shower": "prysznic: brak",
+        "restaurant": "restauracja: brak",
+        "snack": "bar przekąskowy: brak",
+        "cafe": "kawiarnia: brak",
+        "shop": "sklep: brak",
+        "fuel": "stacja paliw: brak",
+        "charging": "stacja ładowania: brak",
+        "drinking_water": "woda pitna: brak",
+        "picnic": "miejsce piknikowe: brak",
+        "playground": "plac zabaw: brak",
+        "wifi": "Wi-Fi: brak",
+        "security": "teren strzeżony: brak"
+      },
+      "chips": {
+        "legend": "Pokaż tylko miejsca z:",
+        "hint": "Według wydawców; gdzie nic nie podano, wyposażenie jest nieznane, a nie wykluczone."
+      }
+    },
+    "pt": {
+      "head": "Serviços segundo o editor: {list}",
+      "none": "Serviços: sem informação",
+      "yes": {
+        "toilet": "casa de banho",
+        "accessible_toilet": "casa de banho acessível",
+        "shower": "duche",
+        "restaurant": "restaurante",
+        "snack": "snack-bar",
+        "cafe": "café",
+        "shop": "loja",
+        "fuel": "posto de combustível",
+        "charging": "posto de carregamento",
+        "drinking_water": "água potável",
+        "picnic": "parque de merendas",
+        "playground": "parque infantil",
+        "wifi": "Wi-Fi",
+        "security": "recinto vigiado"
+      },
+      "no": {
+        "toilet": "sem casa de banho",
+        "accessible_toilet": "sem casa de banho acessível",
+        "shower": "sem duche",
+        "restaurant": "sem restaurante",
+        "snack": "sem snack-bar",
+        "cafe": "sem café",
+        "shop": "sem loja",
+        "fuel": "sem posto de combustível",
+        "charging": "sem posto de carregamento",
+        "drinking_water": "sem água potável",
+        "picnic": "sem parque de merendas",
+        "playground": "sem parque infantil",
+        "wifi": "sem Wi-Fi",
+        "security": "sem recinto vigiado"
+      },
+      "chips": {
+        "legend": "Mostrar só instalações com:",
+        "hint": "Segundo os editores; onde nada é indicado, os equipamentos são desconhecidos, não excluídos."
+      }
+    },
+    "ro": {
+      "head": "Dotări potrivit editorului: {list}",
+      "none": "Dotări: nu sunt raportate",
+      "yes": {
+        "toilet": "toaletă",
+        "accessible_toilet": "toaletă accesibilă",
+        "shower": "duș",
+        "restaurant": "restaurant",
+        "snack": "bufet",
+        "cafe": "cafenea",
+        "shop": "magazin",
+        "fuel": "benzinărie",
+        "charging": "stație de încărcare",
+        "drinking_water": "apă potabilă",
+        "picnic": "loc de picnic",
+        "playground": "loc de joacă",
+        "wifi": "Wi-Fi",
+        "security": "zonă securizată"
+      },
+      "no": {
+        "toilet": "fără toaletă",
+        "accessible_toilet": "fără toaletă accesibilă",
+        "shower": "fără duș",
+        "restaurant": "fără restaurant",
+        "snack": "fără bufet",
+        "cafe": "fără cafenea",
+        "shop": "fără magazin",
+        "fuel": "fără benzinărie",
+        "charging": "fără stație de încărcare",
+        "drinking_water": "fără apă potabilă",
+        "picnic": "fără loc de picnic",
+        "playground": "fără loc de joacă",
+        "wifi": "fără Wi-Fi",
+        "security": "fără zonă securizată"
+      },
+      "chips": {
+        "legend": "Arată doar locurile cu:",
+        "hint": "După editori; unde nu se declară nimic, dotările sunt necunoscute, nu excluse."
+      }
+    },
+    "ru": {
+      "head": "Оснащение по данным издателя: {list}",
+      "none": "Оснащение: нет данных",
+      "yes": {
+        "toilet": "туалет",
+        "accessible_toilet": "туалет для людей с инвалидностью",
+        "shower": "душ",
+        "restaurant": "ресторан",
+        "snack": "закусочная",
+        "cafe": "кафе",
+        "shop": "магазин",
+        "fuel": "заправка",
+        "charging": "зарядная станция",
+        "drinking_water": "питьевая вода",
+        "picnic": "место для пикника",
+        "playground": "детская площадка",
+        "wifi": "Wi-Fi",
+        "security": "охраняемая территория"
+      },
+      "no": {
+        "toilet": "туалет: нет",
+        "accessible_toilet": "туалет для людей с инвалидностью: нет",
+        "shower": "душ: нет",
+        "restaurant": "ресторан: нет",
+        "snack": "закусочная: нет",
+        "cafe": "кафе: нет",
+        "shop": "магазин: нет",
+        "fuel": "заправка: нет",
+        "charging": "зарядная станция: нет",
+        "drinking_water": "питьевая вода: нет",
+        "picnic": "место для пикника: нет",
+        "playground": "детская площадка: нет",
+        "wifi": "Wi-Fi: нет",
+        "security": "охраняемая территория: нет"
+      },
+      "chips": {
+        "legend": "Показать только места, где есть:",
+        "hint": "По данным издателей; где данных нет, оснащение неизвестно, а не исключено."
+      }
+    },
+    "sk": {
+      "head": "Vybavenie podľa vydavateľa: {list}",
+      "none": "Vybavenie: neuvedené",
+      "yes": {
+        "toilet": "WC",
+        "accessible_toilet": "bezbariérové WC",
+        "shower": "sprcha",
+        "restaurant": "reštaurácia",
+        "snack": "občerstvenie",
+        "cafe": "kaviareň",
+        "shop": "obchod",
+        "fuel": "čerpacia stanica",
+        "charging": "nabíjacia stanica",
+        "drinking_water": "pitná voda",
+        "picnic": "miesto na piknik",
+        "playground": "detské ihrisko",
+        "wifi": "Wi-Fi",
+        "security": "strážený areál"
+      },
+      "no": {
+        "toilet": "WC: nie je",
+        "accessible_toilet": "bezbariérové WC: nie je",
+        "shower": "sprcha: nie je",
+        "restaurant": "reštaurácia: nie je",
+        "snack": "občerstvenie: nie je",
+        "cafe": "kaviareň: nie je",
+        "shop": "obchod: nie je",
+        "fuel": "čerpacia stanica: nie je",
+        "charging": "nabíjacia stanica: nie je",
+        "drinking_water": "pitná voda: nie je",
+        "picnic": "miesto na piknik: nie je",
+        "playground": "detské ihrisko: nie je",
+        "wifi": "Wi-Fi: nie je",
+        "security": "strážený areál: nie je"
+      },
+      "chips": {
+        "legend": "Zobraziť len zariadenia s:",
+        "hint": "Podľa vydavateľov; kde nie je nič uvedené, vybavenie je neznáme, nie vylúčené."
+      }
+    },
+    "sr": {
+      "head": "Садржаји према издавачу: {list}",
+      "none": "Садржаји: нема података",
+      "yes": {
+        "toilet": "тоалет",
+        "accessible_toilet": "тоалет за особе са инвалидитетом",
+        "shower": "туш",
+        "restaurant": "ресторан",
+        "snack": "брза храна",
+        "cafe": "кафић",
+        "shop": "продавница",
+        "fuel": "бензинска пумпа",
+        "charging": "пуњач за електрична возила",
+        "drinking_water": "вода за пиће",
+        "picnic": "место за пикник",
+        "playground": "дечје игралиште",
+        "wifi": "Wi-Fi",
+        "security": "обезбеђен простор"
+      },
+      "no": {
+        "toilet": "тоалет: нема",
+        "accessible_toilet": "тоалет за особе са инвалидитетом: нема",
+        "shower": "туш: нема",
+        "restaurant": "ресторан: нема",
+        "snack": "брза храна: нема",
+        "cafe": "кафић: нема",
+        "shop": "продавница: нема",
+        "fuel": "бензинска пумпа: нема",
+        "charging": "пуњач за електрична возила: нема",
+        "drinking_water": "вода за пиће: нема",
+        "picnic": "место за пикник: нема",
+        "playground": "дечје игралиште: нема",
+        "wifi": "Wi-Fi: нема",
+        "security": "обезбеђен простор: нема"
+      },
+      "chips": {
+        "legend": "Прикажи само локације са:",
+        "hint": "Према подацима издавача; где их нема, опремљеност је непозната, а не искључена."
+      }
+    },
+    "tr": {
+      "head": "Yayıncıya göre olanaklar: {list}",
+      "none": "Olanaklar: bilgi yok",
+      "yes": {
+        "toilet": "tuvalet",
+        "accessible_toilet": "engelli tuvaleti",
+        "shower": "duş",
+        "restaurant": "restoran",
+        "snack": "büfe",
+        "cafe": "kafe",
+        "shop": "market",
+        "fuel": "akaryakıt istasyonu",
+        "charging": "şarj istasyonu",
+        "drinking_water": "içme suyu",
+        "picnic": "piknik alanı",
+        "playground": "oyun alanı",
+        "wifi": "Wi-Fi",
+        "security": "güvenlikli alan"
+      },
+      "no": {
+        "toilet": "tuvalet yok",
+        "accessible_toilet": "engelli tuvaleti yok",
+        "shower": "duş yok",
+        "restaurant": "restoran yok",
+        "snack": "büfe yok",
+        "cafe": "kafe yok",
+        "shop": "market yok",
+        "fuel": "akaryakıt istasyonu yok",
+        "charging": "şarj istasyonu yok",
+        "drinking_water": "içme suyu yok",
+        "picnic": "piknik alanı yok",
+        "playground": "oyun alanı yok",
+        "wifi": "Wi-Fi yok",
+        "security": "güvenlikli alan yok"
+      },
+      "chips": {
+        "legend": "Yalnızca şunları olan yerler:",
+        "hint": "Yayıncıların bildirdiğine göre; bilgi yoksa olanaklar bilinmiyor, hariç değil."
+      }
+    },
+    "uk": {
+      "head": "Оснащення за даними видавця: {list}",
+      "none": "Оснащення: немає даних",
+      "yes": {
+        "toilet": "туалет",
+        "accessible_toilet": "туалет для людей з інвалідністю",
+        "shower": "душ",
+        "restaurant": "ресторан",
+        "snack": "закусочна",
+        "cafe": "кафе",
+        "shop": "магазин",
+        "fuel": "заправка",
+        "charging": "зарядна станція",
+        "drinking_water": "питна вода",
+        "picnic": "місце для пікніка",
+        "playground": "дитячий майданчик",
+        "wifi": "Wi-Fi",
+        "security": "охоронювана територія"
+      },
+      "no": {
+        "toilet": "туалет: немає",
+        "accessible_toilet": "туалет для людей з інвалідністю: немає",
+        "shower": "душ: немає",
+        "restaurant": "ресторан: немає",
+        "snack": "закусочна: немає",
+        "cafe": "кафе: немає",
+        "shop": "магазин: немає",
+        "fuel": "заправка: немає",
+        "charging": "зарядна станція: немає",
+        "drinking_water": "питна вода: немає",
+        "picnic": "місце для пікніка: немає",
+        "playground": "дитячий майданчик: немає",
+        "wifi": "Wi-Fi: немає",
+        "security": "охоронювана територія: немає"
+      },
+      "chips": {
+        "legend": "Показати лише місця, де є:",
+        "hint": "За даними видавців; де даних немає, оснащення невідоме, а не виключене."
+      }
+    }
+  }
+}

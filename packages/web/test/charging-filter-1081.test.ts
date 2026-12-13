@@ -13,19 +13,14 @@ import { Script } from "node:vm";
 import { all, first } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { EVENTS } from "../src/analytics/events.js";
-import { cardMoreTarget } from "../src/lib/card-more.js";
-import { REFRESH_JS, cardRefreshTarget } from "../src/lib/card-refresh.js";
+import { REFRESH_JS, cardRefreshAsk } from "../src/lib/card-refresh.js";
 import { CHARGING_FILTER_KEYS, CHARGING_FILTER_PAIR_SOURCE, carriesChargingFilterForm, chargingFilterForTopics, chargingFilterForward, hasChargingFilter, keepChoicesInChargingForm } from "../src/lib/charging-filter.js";
-import { placeRoute } from "../src/lib/fragment-route.js";
-import { motorwayChoice, motorwayViewQuery, carriesMotorwayForm } from "../src/lib/motorway.js";
-import { fetchPlaceAnswer } from "../src/lib/place.js";
+import { motorwayViewQuery, carriesMotorwayForm } from "../src/lib/motorway.js";
 import { stationLiveChoice } from "../src/lib/station.js";
 import { robotsTxt } from "../src/site/discovery.js";
-import type { FetchLike } from "../src/lib/tiles.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
-const o = { baseUrl: "http://digest:8791" };
 const src = (...p: string[]): string => readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", ...p), "utf8");
 
 describe("the keys the shell forwards (#1081 D3)", () => {
@@ -63,43 +58,20 @@ describe("the keys the shell forwards (#1081 D3)", () => {
 });
 
 describe("every surface forwards them (#1081 C7, D9)", () => {
-  it("the pager's next page of the charging card, and of no other card", () => {
-    expect(cardMoreTarget(q("place=koeln&card=charging&lang=de&from=4&ev_kw=hpc&ev_op=enbw"), o)).toBe("http://digest:8791/internal/place/koeln/charging?lang=de&from=4&ev_op=enbw&ev_kw=hpc");
-    expect(cardMoreTarget(q("place=koeln&card=parking&lang=de&from=4&ev_kw=hpc"), o)).toBe("http://digest:8791/internal/place/koeln/parking?lang=de&from=4");
-    expect(cardMoreTarget(q("road=A7&card=charging&lang=de&from=13&ev_plug=ccs2"), o)).toBe("http://digest:8791/internal/motorway/A7/more/charging?lang=de&from=13&ev_plug=ccs2");
-  });
-
   it("the charging card's refresh keeps its filter", () => {
-    expect(cardRefreshTarget(q("place=koeln&card=charging&lang=de&ev_free=1"), o)).toBe("http://digest:8791/internal/place/koeln/card/charging?lang=de&ev_free=1");
-    expect(cardRefreshTarget(q("place=koeln&card=roads&lang=de&ev_free=1"), o)).toBe("http://digest:8791/internal/place/koeln/card/roads?lang=de");
-    expect(cardRefreshTarget(q("station=koeln-hbf&card=around&lang=de&ev_kw=ac"), o)).toBe("http://digest:8791/internal/station/koeln-hbf/card/around?lang=de&ev_kw=ac");
+    expect(cardRefreshAsk(q("place=koeln&card=charging&lang=de&ev_free=1"))?.params.toString()).toBe("ev_free=1");
+    expect(cardRefreshAsk(q("place=koeln&card=roads&lang=de&ev_free=1"))?.params.toString()).toBe("");
+    expect(cardRefreshAsk(q("station=koeln-hbf&card=around&lang=de&ev_kw=ac"))?.params.toString()).toBe("ev_kw=ac");
   });
 
   it("a station page's live part and a motorway page (kept across its redirect)", () => {
     expect(stationLiveChoice(q("platform=4&ev_op=ionity"))).toBe("platform=4&ev_op=ionity");
-    expect(motorwayChoice(q("ev_kw=hpc&ev_plug=ccs2"))).toBe("ev_kw=hpc&ev_plug=ccs2");
     expect(motorwayViewQuery(q("r=30&ev_kw=hpc"))).toBe("r=30&ev_kw=hpc");
   });
 
-  it("the place's cards, and the island's re-ask", async () => {
-    const asked: string[] = [];
-    const digest: FetchLike = (url) => {
-      asked.push(url);
-      return Promise.resolve({
-        status: 200,
-        headers: { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "place-key": "ags:05315000", "place-label": "K%C3%B6ln", "place-point": "0" })[n] ?? null },
-        text: () => Promise.resolve('<section class="place" id="place-cards"><h2>Köln</h2></section>'),
-      });
-    };
-    await fetchPlaceAnswer("ags:05315000", "de", { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest, ev: "ev_kw=hpc&ev_op=enbw" });
-    expect(asked[0]).toContain("&ev_kw=hpc&ev_op=enbw");
-    // anything that is not an ev_* pair is never appended
-    await fetchPlaceAnswer("ags:05315000", "de", { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest, ev: "lang=en&ev_kw=hpc" });
-    expect(asked[1]).not.toContain("ev_kw");
-    const post = new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ at: "pt:50.94,6.96", lang: "de", ev: "ev_plug=ccs2&x=<b>" }) });
-    await placeRoute(post, { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest });
-    expect(asked.at(-1)).toContain("&ev_plug=ccs2");
-    expect(asked.at(-1)).not.toContain("x=");
+  // the place's cards from viafrei-api carry no charging filter yet (the digest forwarded the ev_* keys; the API's
+  // charging read takes min_kw, connector, operator and access, not yet mapped): the island still sends the address
+  it("the island's re-ask sends the filter in the body", () => {
     // the island reads the address and sends it in the body (#1081), as shipped
     expect(INLINE_SCRIPTS.island).toContain(`/${CHARGING_FILTER_PAIR_SOURCE}/.test(`);
   });

@@ -15,7 +15,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 const ID = { IMPRESSUM_NAME: "Sheet Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "sheet@example.invalid" };
 const PORT = 8905;
@@ -30,13 +30,13 @@ const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
 const PERSON_UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
 
 let shell: ChildProcess | undefined;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 let browser: Browser;
 const url = (path: string): string => `http://127.0.0.1:${String(PORT)}${path}`;
 
 beforeAll(async () => {
-  stub = await startStubDigest({});
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: stub.url, GOOGLE_TAG: "G-0" });
+  stub = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: stub.url, GOOGLE_TAG: "G-0" });
   browser = await chromium.launch();
 });
 afterAll(async () => {

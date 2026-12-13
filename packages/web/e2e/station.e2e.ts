@@ -1,6 +1,5 @@
 /**
- * The station pages of #1041 against the BUILT shell and the REAL digest
- * (`real-digest.ts`, whose station fixture is Köln Hbf and Bonn Hbf): the
+ * The station pages of #1041 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP): the
  * catalogue and a station page answer 200 in every language with the station's
  * name as the one h1, the canonical and every language's alternate pointing at
  * the same station, each card's licence line, and a JSON-LD graph carrying
@@ -17,21 +16,21 @@ import { DEFAULT_LANG, LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
 import { isSitemapLang, stationsSitemap } from "../src/site/sitemaps.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8817;
 const BASE = `http://127.0.0.1:${PORT}`;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
 });
 afterAll(async () => {
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string): Promise<{ status: number; location: string | null; body: string; headers: Headers }> => {

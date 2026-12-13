@@ -3,7 +3,7 @@
  * file holds most of the browser run: it was 960 of a11y.e2e.ts's 1014 s in release run 47804545479, and a file is
  * the unit a shard takes. Part k audits the pages of the map at the positions p with p mod AXE_PARTS = k − 1, in
  * light and dark; together the parts audit every page in both schemes (`axePaths`, judged in test/shard-plan.test.ts).
- * Against the BUILT shell with tiles from the stub digest: axe-core (WCAG 2.0/2.1/2.2 A and AA) reports zero
+ * Against the BUILT shell with tiles from the API stand-in: axe-core (WCAG 2.0/2.1/2.2 A and AA) reports zero
  * `serious` or `critical` violations. A part that audited no page is a failure, not a pass (§5b).
  */
 import type { ChildProcess } from "node:child_process";
@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { HOME_REFRESH_CONTENT, LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
 import { homeReload } from "../src/lib/auto-reload.js";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 /** How many files the axe audit is cut into. */
 export const AXE_PARTS = 4;
@@ -28,15 +28,15 @@ export const axePaths = (part: number): readonly string[] => a11yPaths().filter(
 /** The axe audit of one part, on its own shell at `port`. */
 export function axeSuite(part: number, port: number): void {
   let shell: ChildProcess;
-  let stub: Awaited<ReturnType<typeof startStubDigest>>;
+  let stub: Awaited<ReturnType<typeof startApiStandIn>>;
   let browser: Browser;
   const audited: string[] = [];
   const paths = axePaths(part);
 
   beforeAll(async () => {
-    stub = await startStubDigest({});
+    stub = await startApiStandIn();
     shell = await startShell(port, {
-      DIGEST_URL: stub.url,
+      VIAFREI_API_URL: stub.url,
       IMPRESSUM_NAME: "A11y Probe",
       IMPRESSUM_STREET: "Probeweg 4",
       IMPRESSUM_CITY: "00000 Probe",

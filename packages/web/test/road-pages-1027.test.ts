@@ -9,30 +9,15 @@ import { roadRefOfId, parseRoadRef, roadPageId, type RoadRef } from "../../../.p
 import { renderRoadPage } from "../../../.pinned/app/packages/digest/dist/src/presentation/road-page-html.js";
 import { roadPageOf, roadPageSources } from "../../../.pinned/app/packages/digest/dist/src/analysis/road-page.js";
 import { ROAD_AT, roadRow } from "./digest-support/road-service.test.support.js";
-import { fetchRoadList, fetchRoadPage, resolveRoadPage, roadHeadOf, ROAD_HEAD_DESCRIPTION_LIMIT, ROAD_HEAD_TITLE_LIMIT } from "../src/lib/road-page.js";
+import { roadHeadOf, ROAD_HEAD_DESCRIPTION_LIMIT, ROAD_HEAD_TITLE_LIMIT } from "../src/lib/road-page.js";
 import { ROAD_LAND_SLUGS, isRoadId, roadAddress, roadLabelOfId, roadPath } from "../src/site/roads.js";
 import { roadJsonLd } from "../src/site/structured-data.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import type { FetchLike } from "../src/lib/tiles.js";
 
 const SOURCES = roadPageSources();
 const B51 = roadRefOfId("b51") as RoadRef;
 const fragment = (lang: (typeof LIVE_LANGS)[number] = "de", rows = [roadRow()]): string => renderRoadPage(lang, roadPageOf(B51, rows, SOURCES, ROAD_AT, 40));
 
-type Answer = { status: number; type?: string; body?: string; headers?: Record<string, string> };
-function stub(answers: Record<string, Answer>): FetchLike & { calls: string[] } {
-  const calls: string[] = [];
-  const f = ((url: string) => {
-    calls.push(url);
-    const path = url.replace(/^http:\/\/digest:8791/, "").replace(/\?.*$/, "");
-    const a = answers[path] ?? { status: 404, type: "text/html", body: "<p>no</p>" };
-    const headers: Record<string, string> = { "content-type": a.type ?? "text/html; charset=utf-8", ...(a.headers ?? {}) };
-    return Promise.resolve({ status: a.status, headers: { get: (n: string) => headers[n.toLowerCase()] ?? null }, text: () => Promise.resolve(a.body ?? "") });
-  }) as unknown as FetchLike & { calls: string[] };
-  f.calls = calls;
-  return f;
-}
-const o = (f: FetchLike) => ({ baseUrl: "http://digest:8791", timeoutMs: 1000, fetchImpl: f });
 
 describe("the id grammar is the digest's", () => {
   it("accepts exactly the ids the digest names and answers, over the same samples", () => {
@@ -102,35 +87,7 @@ describe("roadHeadOf over the digest's own fragment", () => {
   });
 });
 
-describe("resolveRoadPage", () => {
-  it("the page, a 301 for another spelling, the 404 page for an unknown road, a 503 for a digest that does not answer", async () => {
-    const ok = stub({ "/internal/road/b51": { status: 200, body: fragment("de") } });
-    const page = await resolveRoadPage("de", "b51", o(ok));
-    expect(page.kind).toBe("page");
-    expect(ok.calls).toEqual(["http://digest:8791/internal/road/b51?lang=de"]);
-    const respell = stub({});
-    expect(await resolveRoadPage("de", "B51", o(respell))).toEqual({ kind: "redirect", to: "/de/road/b51" });
-    expect(respell.calls).toEqual([]);
-    expect(await resolveRoadPage("de", "b52", o(stub({})))).toEqual({ kind: "missing" });
-    expect(await resolveRoadPage("de", "k12", o(stub({})))).toEqual({ kind: "missing" });
-    expect(await resolveRoadPage("de", "b51", o(stub({ "/internal/road/b51": { status: 500 } })))).toEqual({ kind: "unavailable" });
-    // an answer that is not a road fragment is no answer
-    expect(await resolveRoadPage("de", "b51", o(stub({ "/internal/road/b51": { status: 200, body: "<section class=\"motorway\"></section>" } })))).toEqual({ kind: "unavailable" });
-    expect((await fetchRoadPage("b51", "de", o(stub({ "/internal/road/b51": { status: 200, body: `${fragment("de").slice(0, -10)}<script>x</script></section>` } })))).kind).toBe("failed");
-  });
-});
 
-describe("fetchRoadList", () => {
-  it("reads id and day a line, and refuses the whole list when a line or the count is not ours", async () => {
-    const good = stub({ "/internal/road/list": { status: 200, type: "text/plain; charset=utf-8", body: "b51\t2026-11-01\nnw/l249\t2026-11-02\n", headers: { "road-pages": "2" } } });
-    expect(await fetchRoadList(o(good))).toEqual([{ id: "b51", day: "2026-11-01" }, { id: "nw/l249", day: "2026-11-02" }]);
-    const bad = stub({ "/internal/road/list": { status: 200, type: "text/plain", body: "b51\t2026-11-01\nk12\t2026-11-01\n" } });
-    expect(await fetchRoadList(o(bad))).toBeNull();
-    const short = stub({ "/internal/road/list": { status: 200, type: "text/plain", body: "b51\t2026-11-01\n", headers: { "road-pages": "2" } } });
-    expect(await fetchRoadList(o(short))).toBeNull();
-    expect(await fetchRoadList(o(stub({})))).toBeNull();
-  });
-});
 
 describe("roadJsonLd", () => {
   it("names the road and the page, and carries no live figure", () => {

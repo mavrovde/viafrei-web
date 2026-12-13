@@ -1,5 +1,5 @@
 /**
- * The site search from viafrei-api (viafrei-web#13, `WEB_API_SOURCES` `search`): the digest's kinds (motorways, roads,
+ * The site search from viafrei-api (viafrei-web#13): the digest's kinds (motorways, roads,
  * places, stations, exits, addresses, points of interest) read from the API and written in the digest's answer, merged
  * with the shell's own kinds as before. Each outcome: found, empty, no query, the API down, one kind failing, an answer
  * without those fields (those kinds said missing, never guessed), and a family whose line the answer does
@@ -12,10 +12,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { API_SEARCH_KINDS, apiSiteSearch, createSearchApiCache, namesStations, SEARCH_RESULTS_DEADLINE_MS, type ApiSearchAsk } from "../src/blocks/site-search.js";
 import { t } from "../src/i18n/index.js";
-import { API_SOURCE_GROUPS } from "../src/lib/env.js";
 import { resolveSearchPage } from "../src/lib/search-page.js";
 import { siteSearch } from "../src/lib/site-search.js";
-import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
+import { type Lang, LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Body = { data: unknown; meta: { generatedAt: string; attribution: { family: string }[] } & Record<string, unknown>; links?: unknown };
@@ -27,7 +26,6 @@ const snap = (id: string): Body => {
 const ok = (body: unknown): MockReply => ({ status: 200, body });
 const NOW = new Date(snap("listMotorways").meta.generatedAt);
 /** No digest: the shell's own kinds answer, the digest's kinds come from the API or not at all. */
-const NO_DIGEST = { baseUrl: "http://127.0.0.1:9", timeoutMs: 50 };
 const FUEL = /tankerk(?:ö|oe)nig|MTS-K|fuel-price|\bfuel\b|tankstelle/iu;
 
 /** FIXTURE, SYNTHETIC junctions: the recorded motorway list, the A3 and the A4 with a few exits and the Kreuz they share. */
@@ -80,7 +78,7 @@ const search = async (lang: Lang, q: string, r: Respond = {}, today = false) => 
 };
 const page = async (lang: Lang, q: string, r: Respond = {}, today = false) => {
   const { m, cache } = apiOf(r, today);
-  const { html } = await resolveSearchPage(lang, new URLSearchParams({ q }), NO_DIGEST, { cache });
+  const { html } = await resolveSearchPage(lang, new URLSearchParams({ q }), { cache });
   return { m, html };
 };
 const tx = (html: string, sel: string): string => {
@@ -92,9 +90,6 @@ const names = (html: string, kind: string) => all(first(html, `.ss-group--${kind
 const KINDS_DOWN = (r: (u: URL) => MockReply): Respond => Object.fromEntries(["listMotorways", "listCatalogue", "listPlaces", "listPois", "listAddresses"].map((k) => [k, r]));
 
 describe("the site search from the API", () => {
-  it("search is a group of its own", () => {
-    expect(API_SOURCE_GROUPS).toContain("search");
-  });
 
   it("finds a motorway by its number, the whole one first, and links its page; reads each held list once", async () => {
     const { m, html } = await page("de", "A3");
@@ -226,7 +221,7 @@ describe("the site search from the API", () => {
 
   it("asks the digest nothing and keeps the shell's own kinds", async () => {
     const { cache } = apiOf();
-    const r = await siteSearch("de", "Köln", NO_DIGEST, { mode: "suggest" }, { cache });
+    const r = await siteSearch("de", "Köln", { mode: "suggest" }, { cache });
     expect(r?.groups.map((g) => g.kind)).toEqual(expect.arrayContaining(["place", "station"]));
     expect(API_SEARCH_KINDS).toEqual(["motorway", "road", "place", "station", "exit", "area", "poi"]);
   });

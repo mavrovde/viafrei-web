@@ -152,10 +152,10 @@ describe("one station page's reads and permits", () => {
     expect(a.slug).toBe("koeln-hbf");
   });
 
-  it("a bundle that fails leaves the around and connections cards to say so; the page stands", async () => {
+  it("a bundle that fails leaves the around and connections cards to say so, the area its loading state (asked again, 0.11.7); the page stands", async () => {
     const { a, count } = await run(true, { listPlaceCards: () => problem(503, "unavailable") });
     expect(count("listNearby")).toBe(0);
-    expect(a.area.kind).toBe("error");
+    expect(a.area.kind).toBe("loading");
     expect(a.html).toContain('id="pcard-station-around"');
   });
 

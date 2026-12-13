@@ -1,5 +1,5 @@
 /**
- * #1083 against the REAL built shell and the REAL digest (Köln Hbf's fixture board), the browser half of the issue's
+ * #1083 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (Köln Hbf's fixture board), the browser half of the issue's
  * test list:
  *  - at 320, 360, 375, 390, 412, 430 and 460 px (460 is just above the narrow layout of the cards, which ends at about 450 px), in every live language, the station page scrolls sideways nowhere: the board's wide
  *    table scrolls inside its own named box, never the page;
@@ -17,7 +17,7 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { stationPath } from "../src/site/stations.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8962;
@@ -25,17 +25,17 @@ const BASE = `http://127.0.0.1:${String(PORT)}`;
 const BOARD = "#pcard-station-board";
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 describe("#1083 AC 8: no horizontal scroll at phone widths either side of the narrow layout, in every language", () => {

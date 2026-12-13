@@ -1,6 +1,6 @@
 /**
  * 2.1.17 (#716 search): a motorway page's rendered head and intro, against the
- * BUILT shell and the REAL digest (`real-digest.ts`) — the A7 (production's
+ * BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`api-stand-in.ts`) — the A7 (production's
  * size, live), the A1 (a short live one), the A61 (its chain broken once,
  * nothing reported) and the A34 (no course in the LCL). Each in every
  * language: the per-motorway title and description in `<title>`, the meta
@@ -14,21 +14,21 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX, motorwayMeta } from "../src/site/meta.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8817;
 const BASE = `http://127.0.0.1:${PORT}`;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
 });
 afterAll(async () => {
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const decode = (s: string): string => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");

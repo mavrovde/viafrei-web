@@ -1,6 +1,6 @@
 /**
- * The News page's long closures from viafrei-api (`WEB_API_SOURCES` `news`, viafrei-web#13), written in the main app's
- * `/internal/news/traffic` fragment contract (`renderAnnouncements`), so `NewsPage.astro` embeds it unchanged.
+ * The News page's long closures from viafrei-api (viafrei-web#13), written in the main app's traffic-news markup
+ * (`renderAnnouncements`), so `NewsPage.astro` embeds it unchanged.
  *
  * The read: `listStateRoadConditions` for all of Germany (`state=de`), closures only, with `min_duration_h=24`
  * ("News long closures"): the closures whose publisher states an end at least a
@@ -33,7 +33,7 @@ import { contextOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY } from "./copy.js";
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
-import { apiLangOf } from "../api/client.js";
+import { apiLangFor } from "../api/client.js";
 
 export const ROADS_PATH = "/v1/states/{state}/road-conditions" as const;
 /** A closure is "long" from one day of planned duration (the main app's `ANNOUNCE_MIN_S`). */
@@ -199,7 +199,7 @@ export function whatOf(road: string | null, title: string | null): string | null
   return cleaned === "" || NON_VALUE_RE.test(cleaned) ? null : cleaned;
 }
 
-const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", road) });
+const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
 
 /** The reads the block is written from: the pages of the answer (null: no answer and nothing kept). */
 export type NewsReads = { readonly pages: readonly BlockRead[] | null };
@@ -219,11 +219,13 @@ export function renderNewsTraffic(lang: Lang, reads: NewsReads, now: Date): stri
 function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeof contextOf>, byFamily: ReadonlyMap<string, Attribution>): string {
   const c = BLOCKS_COPY[lang].news;
   const road = a.road === null ? "" : `${shield(lang, a.road)} `;
-  const ask = a.road === null ? c.askNoRoad : c.ask.replace("{road}", a.road);
+  const named = a.road;
+  const ask = named === null ? c.askNoRoad : c.ask.replace("{road}", () => named);
   const words = whatOf(a.road, a.headline);
   const what = lang === "de" && words !== null ? `<p class="news-entry__text">${esc(words)}</p>` : "";
   const germanOnly = lang !== "de" && words !== null && c.germanOnly !== "" ? `<p class="news-entry__note">${esc(c.germanOnly)}</p>` : "";
-  const since = a.since === null ? "" : ` · ${esc(c.since.replace("{t}", momentText(lang, a.since, now)))}`;
+  const from = a.since;
+  const since = from === null ? "" : ` · ${esc(c.since.replace("{t}", () => momentText(lang, from, now)))}`;
   // the entry's own lines: its publisher's, then each other publisher of its copies, once per licence (the main app's rule)
   const own = byFamily.get(a.family);
   const others = a.also.map((f) => byFamily.get(f)).filter((x): x is Attribution => x !== undefined && x.licence !== own?.licence);
@@ -231,7 +233,7 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
   return (
     `<li class="news-entry news-entry--traffic" id="${announcementId(a.key ?? a.id)}">` +
     `<p class="news-entry__meta"><span class="news-badge news-badge--traffic">${esc(c.badge)}</span> ` +
-    `<span class="news-entry__when">${esc(c.until.replace("{t}", momentText(lang, a.until, now)))}${since}</span></p>` +
+    `<span class="news-entry__when">${esc(c.until.replace("{t}", () => momentText(lang, a.until, now)))}${since}</span></p>` +
     `<h3 class="news-entry__title">${road}${esc(tt(lang, "kind.closure"))}</h3>` +
     what +
     germanOnly +
@@ -259,7 +261,7 @@ export async function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly
   let cursor: string | undefined;
   for (let i = 0; i < NEWS_MAX_PAGES; i++) {
     const params = { state: "de", kinds: "closure", min_duration_h: ANNOUNCE_MIN_S / 3600, limit: NEWS_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }) };
-    const page = pageOf(await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { apiLang: apiLangOf(lang), ...o }));
+    const page = pageOf(await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { apiLang: apiLangFor(ROADS_PATH, lang), ...o }));
     // a first page not given is no answer; a later one leaves the pages read (the longest are judged among them)
     if (page === null) return { pages: pages.length === 0 ? null : pages };
     pages.push(page.read);
@@ -269,7 +271,7 @@ export async function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly
   return { pages };
 }
 
-/** The fragment from the API (`NewsPage.astro`, `WEB_API_SOURCES` `news`). */
+/** The fragment from the API (`NewsPage.astro`). */
 export async function newsTrafficFromApi(lang: Lang, api: { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date }): Promise<string> {
   const reads = await readNewsTraffic(api.cache, lang, api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs });
   return renderNewsTraffic(lang, reads, api.now?.() ?? new Date());

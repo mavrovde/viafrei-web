@@ -48,6 +48,38 @@ export const LIVE_MAP_INDEX_ID = "lmap";
 export const HOME_LIVE_MAP_ID = "lmap-home";
 /** A Land page's figure id. */
 export const STATE_LIVE_MAP_ID = "lmap-land";
+/** A road page's live map's figure id (one per page; the index's is `lmap`). */
+export const ROAD_LIVE_MAP_ID = "lmap-road";
+/** The shortest side of a frame cropped to points (km; the main app's `LIVE_MAP_MIN_SIDE_KM`). */
+export const LIVE_MAP_MIN_SIDE_KM = 60;
+/** The margin around the points, a share of the frame's longer side (the main app's `CROP_PAD`). */
+const LIVE_MAP_CROP_PAD = 0.1;
+
+/**
+ * The frame of a live map cropped to points (the main app's `liveFrameOf`): their box, at least `LIVE_MAP_MIN_SIDE_KM`
+ * a side, with the margin, in the asset's aspect; never wider than Germany. Null with no point.
+ */
+export function liveFrameOf(points: readonly { readonly lat: number; readonly lon: number }[]): MapFrame | null {
+  const ps = points.filter((p) => fin(p.lat) && fin(p.lon)).map((p) => frameOf(p.lat, p.lon));
+  if (ps.length === 0) return null;
+  const x0 = Math.min(...ps.map((p) => p.x));
+  const x1 = Math.max(...ps.map((p) => p.x));
+  const y0 = Math.min(...ps.map((p) => p.y));
+  const y1 = Math.max(...ps.map((p) => p.y));
+  const side = Math.max(x1 - x0, y1 - y0, LIVE_MAP_MIN_SIDE_KM);
+  const a = VG2500.height / VG2500.width;
+  let w = Math.max(x1 - x0, LIVE_MAP_MIN_SIDE_KM) + 2 * side * LIVE_MAP_CROP_PAD;
+  let h = Math.max(y1 - y0, LIVE_MAP_MIN_SIDE_KM) + 2 * side * LIVE_MAP_CROP_PAD;
+  if (h / w > a) w = h / a;
+  else h = w * a;
+  // never wider than Germany: a road across the whole country is the national frame, cropped to nothing
+  if (w > VG2500.width) {
+    w = VG2500.width;
+    h = VG2500.height;
+  }
+  return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
+}
+
 /** How far outside its frame a cropped map still draws a road (km). */
 export const LIVE_MAP_FRAME_MARGIN_KM = 15;
 /** How long a Land page waits for the live map's reads before it draws the base map instead (the main app's `LIVE_MAP_READ_MS`). */
@@ -171,8 +203,12 @@ export function hoursOf(states: unknown): [number, string][] {
 
 /** A frame of a cropped map, in the asset's units. */
 export type MapFrame = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
-/** Where a figure stands: its id, its frame (null: the national map), its title, whether it carries its own heading. */
-export type LiveMapPlace = { readonly id: string; readonly frame: MapFrame | null; readonly title: string; readonly heading: boolean };
+/**
+ * Where a figure stands: its id, its frame (null: the national map), its title, whether it carries its own heading;
+ * `order`: the roads in the order of the list the figure stands beside (the index's rows), which its lines and so its
+ * Tab order follow, a road the list lacks after them by number.
+ */
+export type LiveMapPlace = { readonly id: string; readonly frame: MapFrame | null; readonly title: string; readonly heading: boolean; readonly order?: readonly string[] };
 
 /** Whether a road's path has a vertex inside the frame widened by the margin — the roads a cropped map draws. */
 export function pathInFrame(d: string, f: MapFrame): boolean {
@@ -244,7 +280,12 @@ export function liveMapHtml(lang: Lang, x: LiveMapReads, at: LiveMapPlace): stri
   const keys = [...paths.keys()].filter((r) => f === null || pathInFrame(paths.get(r)!, f));
   if (keys.length === 0) return "";
   const t = BLOCKS_COPY[lang].lmap;
-  const roads = roadsOnMap(lang, keys, x.states?.data);
+  const byNumber = roadsOnMap(lang, keys, x.states?.data);
+  const rank = (road: string): number => {
+    const i = at.order?.indexOf(road) ?? -1;
+    return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  const roads = at.order === undefined ? byNumber : [...byNumber].sort((a, b) => rank(a.road) - rank(b.road));
   const lines = roads.map((r) => `<a href="${esc(motorwayPath(lang, r.road))}" aria-label="${esc(r.label)}"><path id="${roadPathId(r.road, at.id)}" d="${paths.get(r.road)!}"/></a>`).join("");
   const warm = roads
     .filter((r) => r.state === "closure" || r.state === "jam")

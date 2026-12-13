@@ -13,7 +13,7 @@ import { esc } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
 import { motorwayReachM, zoneDistance } from "../src/blocks/place-cards.js";
-import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
+import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 

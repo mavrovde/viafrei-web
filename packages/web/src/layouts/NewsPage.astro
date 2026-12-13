@@ -10,11 +10,10 @@
  *     entries — "planned", no date, a question the tool will answer once it
  *     ships, no source lines (the section and its chip are left out while it is
  *     empty);
- *   - traffic: long closures in force with a stated end, embedded server-side
- *     from the digest's `/internal/news/traffic` fragment (or, behind
- *     `WEB_API_SOURCES=news`, written from viafrei-api: `blocks/news-traffic.ts`) — our own rows under
- *     their own source's line, gone once their end has passed (the digest
- *     judges that with its clock at every render). The shell reads no database.
+ *   - traffic: long closures in force with a stated end, written from
+ *     viafrei-api (`blocks/news-traffic.ts`) — our own rows under their own
+ *     source's line, gone once their end has passed (judged with the site's
+ *     clock at every render). The shell reads no database.
  *
  * The filter chips are in-page anchors (no script). One language per page
  * (#449): an entry without text in this language is not shown here.
@@ -23,8 +22,7 @@ import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";
 import NewsItem from "../components/NewsItem.astro";
 import { t } from "../i18n/index.js";
-import { fromApi, readEnv } from "../lib/env.js";
-import { fetchNewsTraffic } from "../lib/news.js";
+import { readEnv } from "../lib/env.js";
 import { newsTrafficFromApi } from "../blocks/news-traffic.js";
 import { siteApiCache } from "../home/from-api.js";
 import { feedPath } from "../news/atom.js";
@@ -37,8 +35,8 @@ interface Props {
 }
 const { lang } = Astro.props;
 const env = readEnv();
-// viafrei-web#13: WEB_API_SOURCES=news writes the long closures from viafrei-api (off by default: the digest's fragment)
-const traffic = fromApi(env, "news") ? await newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs }) : await fetchNewsTraffic(lang, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs });
+// viafrei-web#13: writes the long closures from viafrei-api
+const traffic = await newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs });
 const all = entriesFor(lang);
 const fresh = all.filter((e) => e.kind === "new");
 const plans = all.filter((e) => e.kind === "plan");
@@ -47,7 +45,7 @@ const SHOWN = 10;
 const older = fresh.slice(SHOWN);
 ---
 
-<Base lang={lang} page="news" feed={{ href: feedPath(lang), title: `${t(lang, "newsPage.title")} — ${t(lang, "meta.siteName")}` }}>
+<Base lang={lang} page="news" desk={true} feed={{ href: feedPath(lang), title: `${t(lang, "newsPage.title")} — ${t(lang, "meta.siteName")}` }}>
   {/* #1180: from 1024 px a dashboard — the head over the whole width, the news on the left, the plans and the long
       closures on the right; no script, below 1024 px nothing moves */}
   <div class="desk desk--news">
@@ -79,7 +77,7 @@ const older = fresh.slice(SHOWN);
       {
         older.length > 0 && (
           <details class="news-older">
-            <summary>{PAGE_HEAD_COPY[lang].showAll.replace("{n}", String(fresh.length))}</summary>
+            <summary>{PAGE_HEAD_COPY[lang].showAll.replace("{n}", () => String(fresh.length))}</summary>
             <div class="news-list">{older.map((e) => <NewsItem e={e} lang={lang} />)}</div>
           </details>
         )

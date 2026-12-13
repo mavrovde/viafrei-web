@@ -1,5 +1,5 @@
 /**
- * #938 E1 against the REAL built shell and the REAL digest renderer over the fixture (no database, no network), at
+ * #938 E1 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (no database, no network), at
  * 390 px: on Köln's place page, the "more" fold under Köln Hbf's departures, pressed three times, appends fifteen
  * further departures in time order — none twice — through the card pager's own script, moving the focus to the first
  * new one and saying so politely; the page still carries no more inline scripts than before. Without JavaScript the
@@ -14,27 +14,29 @@ import { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, conditionAsRegistered, datedAttr
 import { ATTRIBUTION } from "@viafrei/ingest";
 import { placePath } from "../src/site/places.js";
 import { COLLECT_JS, judge, type PageText } from "./language-purity.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8859;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 const PHONE = { width: 390, height: 844 };
+import ROAD_WEATHER from "../test/fixtures/api-snapshots/getWeatherRisk.json" with { type: "json" };
+
 const HBF = encodeURIComponent("de:05315:11201");
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** Köln Hbf's entry on the stations card: the list item holding the fold whose step asks for its stop. */
@@ -149,8 +151,10 @@ describe("#938 E1: Köln Hbf's departures, three more steps (a phone's browser)"
     const link = page.locator(`${STOP} details.pager[data-deps] a`).first();
     expect(await link.getAttribute("rel")).toBe("nofollow");
     const href = (await link.getAttribute("href")) ?? "";
-    expect(href).toMatch(new RegExp(`\\?stop=${HBF.replace(/%/gu, "%")}&departures=1$`, "u"));
-    await page.goto(`${BASE}${href}`);
+    // the board's own stop: Köln Hbf's, as the API's stop board names it (a platform under the station)
+    expect(href).toMatch(new RegExp(`\\?stop=${HBF}(?:%3A[^&]*)?&departures=1$`, "u"));
+    // the link is the page's own address with the step asked for (relative, as a browser resolves it)
+    await page.goto(new URL(href, page.url()).href);
     await unfold(page);
     const after = (await times(page)).length;
     expect(after).toBeGreaterThanOrEqual(before + STEP_MIN);
@@ -163,10 +167,35 @@ describe("#938 E1: Köln Hbf's departures, three more steps (a phone's browser)"
 });
 
 /** What a page may print verbatim in German on any page (`language.e2e.ts`' list): the publishers' credit lines. */
+describe("#938 C1: a step is kept from the crawlers", () => {
+  it("the address every departures fold asks is disallowed for every crawler group, and its answer says noindex, nofollow", async () => {
+    const html = await (await fetch(`${BASE}/de/place/koeln`)).text();
+    const asks = [...html.matchAll(/<details class="pcard__more pager" data-deps="1" data-more="([^"]+)"/gu)].map((m) => m[1]!.replace(/&amp;/gu, "&"));
+    expect(asks.length).toBeGreaterThan(0);
+    const robots = await (await fetch(`${BASE}/robots.txt`)).text();
+    const groups = robots.split(/\n(?=User-agent:)/u).filter((g) => g.startsWith("User-agent:"));
+    expect(groups.length).toBeGreaterThan(1);
+    for (const ask of asks) {
+      const path = new URL(ask, BASE).pathname;
+      for (const g of groups) {
+        const disallowed = [...g.matchAll(/^Disallow: (\S+)$/gmu)].some((m) => path.startsWith(m[1]!));
+        expect(disallowed, `${g.split("\n")[0]!} vs ${path}`).toBe(true);
+      }
+    }
+    const r = await fetch(`${BASE}${asks[0]!}`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+  }, 30_000);
+});
+
 const VERBATIM: readonly string[] = [
   MTSK_CONSUMER_NOTE,
+  // the road-weather stations' own names as the API answers it (a DWD measuring point, printed as a name)
+  ...(ROAD_WEATHER as { readonly data: { readonly roadForecast: readonly { readonly name: string }[] } }).data.roadForecast.map((f) => f.name),
   ...Object.values(ATTRIBUTION).map((r) => datedAttribution(r.text, new Date())),
   ...Object.values(ATTRIBUTION).flatMap((r) => (r.conditionNote === undefined ? [] : [conditionAsRegistered(r.conditionNote.de, "de")])),
+  // the register's English form, which the API answers every page not in German with (the road-weather disclaimer)
+  ...Object.values(ATTRIBUTION).flatMap((r) => (r.conditionNote?.en === undefined ? [] : [conditionAsRegistered(r.conditionNote.en, "en")])),
   ...Object.values(LICENCE_CATALOGUE).map((r) => datedAttribution(r.attribution ?? "", new Date())),
   DWD_SUMMARY_LINE,
   // #1085: the place Ampel credits a slipperiness reason with the road-weather summary line, as the motorway Ampel does
@@ -193,7 +222,11 @@ describe("#938 D1: a translated place page with Köln Hbf's departures opened sp
           expect(judge(lang, text, VERBATIM).map((f) => `${f.why} @ ${f.where}: ${f.text}`), where).toEqual([]);
         };
         await judgeNow(`${lang} three steps`);
-        await page.goto(`${BASE}${placePath(lang, "koeln")}?stop=${HBF}&departures=6`);
+        // the stop the fold reads: Köln Hbf's, as the API's stop board names it
+        const more = (await page.locator(`${STOP} details.pager[data-deps]`).first().getAttribute("data-more")) ?? "";
+        const stop = new URLSearchParams(more.split("?")[1] ?? "").get("stop") ?? "";
+        expect(stop.startsWith("de:05315:11201"), more).toBe(true);
+        await page.goto(`${BASE}${placePath(lang, "koeln")}?stop=${encodeURIComponent(stop)}&departures=6`);
         await unfold(page);
         // the end of the plan: no fold is left under the stop, the end line names the window's end
         expect(await page.locator("#pcard-stations .pager__end").count()).toBe(1);

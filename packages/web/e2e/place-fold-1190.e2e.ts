@@ -19,7 +19,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { t } from "../src/i18n/index.js";
 import { firstScreen, PHONE } from "./first-screen.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8881;
@@ -41,22 +41,22 @@ const A7 = "/de/autobahn/a7";
 const ROWS = [".site-place__geo", "#place-hq", ".site-place__tools", ".placepos__privacy"] as const;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 const shells: ChildProcess[] = [];
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shells.push(await startShell(PORT, { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1" }));
+  api = await startApiStandIn();
+  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1" }));
   const csv = A7_ROW + readFileSync(join(HERE, "..", "test", "fixtures", "geoip-fixture.csv"), "utf8");
   execFileSync(process.execPath, [join(HERE, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", GEO_FILE, "--min-de-ranges", "1"], { input: csv, encoding: "utf8" });
-  shells.push(await startShell(IP_PORT, { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1", GEOIP_FILE: GEO_FILE }));
-  shells.push(await startShell(NO_AROUND_PORT, { ...ID, DIGEST_URL: digest.url }));
+  shells.push(await startShell(IP_PORT, { ...ID, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1", GEOIP_FILE: GEO_FILE }));
+  shells.push(await startShell(NO_AROUND_PORT, { ...ID, VIAFREI_API_URL: api.url }));
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   for (const s of shells) s.kill();
-  await digest?.close();
+  await api?.close();
   rmSync(GEO_DIR, { recursive: true, force: true });
 });
 

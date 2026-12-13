@@ -1,42 +1,25 @@
 /**
- * What a station address resolves to (#1041), decided before anything renders
- * — Astro lets only a PAGE answer with a redirect, so the route files call this.
+ * What a station address resolves to (#1041), decided before anything renders — Astro lets only a PAGE answer with a
+ * redirect, so the route files call this. Every part is read from viafrei-api (viafrei-web#13):
  *
  *   - the stored slug (`/de/station/koeln-hbf`) → the page;
  *   - another spelling of a slug (`Köln Hbf`, capitals) → 301 to the folded one;
- *   - a renamed station's old slug (the digest's `moved`) → 301 to its new page;
- *   - a slug the digest does not hold → the 404 page (a station is not a place
- *     an address can be guessed into);
- *   - the digest not answering → 503, never a redirect that would tell an
- *     index the page has moved — 2.4.6: ONLY when this shell cannot vouch for
- *     the slug. A station page is never a 503 because a part of it is slow
- *     (prod 2026-10-28: Frankfurt and Hamburg Hbf, cold): the static part
- *     falls back to the last copy this shell was sent, else to its loading
- *     frame named from the held station list (`station-names.ts`); the live
- *     part and the place cards to their loading blocks. The page's script
- *     asks for the page again and puts each part in its place.
+ *   - a slug the API does not hold → the 404 page (a station is not a place an address can be guessed into);
+ *   - the API not answering → 503, never a redirect that would tell an index the page has moved.
  */
 import type { Lang } from "../site/pages.js";
 import { stationAddress, stationPath } from "../site/stations.js";
-import { fetchStationIndex, fetchStationLive, fetchStationPage, fetchStationStop, stationIndexChoice, stationLiveChoice, stationStopNames, type StationFacts, type StationFetchOptions } from "./station.js";
-import { stationPageLoading, withStationLive } from "./station-live.js";
-import { heldStationName, primeStationNames } from "./station-names.js";
-import { fetchArea, type ObjectArea } from "./object-area.js";
+import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./station.js";
+import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle, type PlaceCardReads } from "../blocks/place-cards.js";
-import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, stationOsmOf } from "../blocks/station-page.js";
-import { BOARD_KEYS, boardFilterOf } from "../blocks/station-board-filter.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads } from "../blocks/place-cards.js";
+import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml } from "../blocks/station-page.js";
+import { boardFilterOf } from "../blocks/station-board-filter.js";
 import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
 import { linkedStationSlugs, OSM_STATION_MARKER, withLinkedOsmNotice } from "../blocks/osm-station-notice.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
-import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
+import { withRefreshHooks } from "./card-hooks.js";
 
-/**
- * Whether the API path renders an address: the bare page, or one whose every key is a board choice (`BOARD_KEYS`) or a
- * charging filter's (`CHARGING_FILTER_KEYS`) but the terms of use, which no released answer states per site.
- */
-const API_KEYS: ReadonlySet<string> = new Set([...BOARD_KEYS, ...CHARGING_FILTER_KEYS.filter((k) => k !== "ev_term")]);
-export const apiRendersStation = (params: URLSearchParams): boolean => [...params.keys()].every((k) => API_KEYS.has(k));
 import { readBlock, type BlockRead } from "../blocks/common.js";
 import { LOCATION_PATH } from "../blocks/charging-page.js";
 import { metaOf } from "../home/germany-now.js";
@@ -64,30 +47,6 @@ export type StationPageAnswer =
       readonly loading: { readonly any: boolean; readonly static: boolean };
     };
 
-export async function resolveStationPage(lang: Lang, raw: string, o: StationFetchOptions, params: URLSearchParams = new URLSearchParams()): Promise<StationPageAnswer> {
-  const a = stationAddress(raw);
-  if (a.kind === "none") return { kind: "missing" };
-  if (a.kind === "respell") return { kind: "redirect", to: stationPath(lang, a.slug) };
-  const choice = stationLiveChoice(params);
-  // the static page, the live part and the place cards of its position (#1084) are asked together, each under the same
-  // deadline (the two-second ceiling)
-  void primeStationNames(o);
-  const [r, live, area] = await Promise.all([fetchStationPage(a.slug, lang, o), fetchStationLive(a.slug, lang, o, choice), fetchArea({ kind: "station", slug: a.slug }, lang, o, params)]);
-  if (r.kind === "moved") return { kind: "redirect", to: stationPath(lang, r.to) };
-  if (r.kind === "missing") return { kind: "missing" };
-  const variant = choice !== "" || [...params.keys()].length > 0;
-  const liveHtml = live.kind === "ok" ? live.html : null;
-  const liveMissing = live.kind === "failed" && isTransient(live.reason) ? "loading" : "error";
-  if (r.kind === "failed") {
-    // only a part that may be ready on the next ask is a loading frame; an answer that is not the page stays a 503
-    const name = isTransient(r.reason) ? heldStationName(a.slug) : null;
-    if (name === undefined || name === null) return { kind: "unavailable" };
-    return { kind: "page", slug: a.slug, html: withStationLive(stationPageLoading(lang, name), liveHtml, lang, liveMissing), path: stationPath(lang, a.slug), facts: null, variant, area, loading: { any: true, static: true } };
-  }
-  const any = (liveHtml === null && liveMissing === "loading") || area.kind === "loading";
-  return { kind: "page", slug: a.slug, html: withStationLive(r.html, liveHtml, lang, liveMissing), path: stationPath(lang, a.slug), facts: r.facts ?? null, variant, area, loading: { any, static: false } };
-}
-
 export type StationApiPath = {
   readonly cache: ApiCache;
   readonly timeoutMs?: number;
@@ -97,7 +56,7 @@ export type StationApiPath = {
 };
 
 /**
- * viafrei-web#13: the station page from the API (`WEB_API_SOURCES` `station`), the same answers as the digest's:
+ * viafrei-web#13: the station page from the API, the same answers as the digest's:
  *   - another spelling of a slug → 301 to the folded one; no slug at all → the 404 page;
  *   - the board's choices in the address (`boardFilterOf`: side, mode, platform, to, line, time, issues, stepfree) are
  *     the board filters of `listStationDepartures`; a page under a choice is a variant (noindex, the bare page
@@ -142,10 +101,10 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   const placeOf = (x: BlockRead | null | undefined) => gemeindeOf(x?.data, { nearest: true });
   // bundled: the cards are one read, asked as soon as the point's Gemeinde is known; its nearby card is the station's own
   const cards = at === null || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : location.then(placeOf).then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
-  const reading = readStationParts(api.cache, lang, a.slug, { ...t, at, eva: h.eva, filter, now, location, ...(cards === undefined ? {} : { nearby: cards.then((c) => c.nearby) }) });
+  const reading = readStationParts(api.cache, lang, a.slug, { ...t, at, eva: h.eva, filter, ev: chargingFilterOf(params), now, location, ...(cards === undefined ? {} : { nearby: cards.then((c) => c.nearby) }) });
   // the cards link the page of the station's Gemeinde from the one description of the point
   const place = cards === undefined ? reading.then((x) => placeOf(x.location)) : location.then(placeOf);
-  const areaOf = (point: string, reads?: PlaceCardReads): Promise<ObjectArea> => placeCardsArea(api.cache, lang, point, h.name, { ...t, place, ...(reads === undefined ? {} : { reads }), ...(api.now === undefined ? {} : { now: api.now() }) });
+  const areaOf = (point: string, reads?: PlaceCardReads): Promise<ObjectArea> => placeCardsArea(api.cache, lang, point, h.name, { ...t, place, open: STATION_CARDS_OPEN, ownStation: a.slug, chargingFilter: chargingFilterOf(params), ...(reads === undefined ? {} : { reads }), ...(api.now === undefined ? {} : { now: api.now() }) });
   const area = at === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : cards === undefined ? areaOf(at) : cards.then((reads) => areaOf(at, reads));
   const [parts, placeArea] = await Promise.all([reading, area]);
   const out = renderStationSections(lang, s, { page, ...parts }, now, filter, chargingFilterOf(params));
@@ -158,28 +117,18 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
     if (linked === null) return { kind: "unavailable" };
     html = linked;
   }
-  return { kind: "page", slug: a.slug, html, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area: placeArea, loading: { any: false, static: false } };
-}
-
-/**
- * 2.4.6: whether a failed fragment may be ready on the next ask — a deadline, a refused connection or a 5xx (the
- * digest's pool was busy) — rather than an answer that is not the fragment (another shape, a script, a 4xx).
- */
-export function isTransient(reason: string): boolean {
-  return /^timeout after /.test(reason) || /^HTTP 5\d\d$/.test(reason) || !/^(?:HTTP \d{3}|not |a 301)/.test(reason);
+  // rows #26: the live cards and the cards of the station's position refresh in place from the API (`/fragment/card`),
+  // a live card with the board's choices of the address
+  const choice = stationLiveChoice(params);
+  const hooked = withRefreshHooks(lang, html, { station: a.slug, ...(choice === "" ? {} : { choice }) });
+  const hookedArea = placeArea.kind === "ok" ? { kind: "ok" as const, html: withRefreshHooks(lang, placeArea.html, { station: a.slug, area: true }) } : placeArea;
+  return { kind: "page", slug: a.slug, html: hooked, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area: hookedArea, loading: { any: out.liveLoading === true || placeArea.kind === "loading", static: false } };
 }
 
 export type StationIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };
 
-/** `params`: a search or one Land's list renders that choice, is never kept, and is `noindex` with the bare catalogue as its canonical. */
-export async function resolveStationIndex(lang: Lang, o: StationFetchOptions, params: URLSearchParams = new URLSearchParams()): Promise<StationIndexAnswer> {
-  const choice = stationIndexChoice(params);
-  const r = await fetchStationIndex(lang, o, choice);
-  return r.kind === "ok" ? { kind: "page", html: r.html, variant: choice !== "" || [...params.keys()].length > 0 } : { kind: "unavailable" };
-}
-
 /**
- * viafrei-web#13: the station catalogue from the API (`WEB_API_SOURCES` `station`): the person's choice read as the
+ * viafrei-web#13: the station catalogue from the API: the person's choice read as the
  * digest's catalogue reads it (`stationIndexChoice`: the cleaned search, a Land's key), the list from
  * GET /v1/catalogue/stations (`blocks/station-index.ts`). A choice is a variant, as the digest's is; no catalogue, or
  * one listing a matched station it does not credit, is the 503.
@@ -202,15 +151,37 @@ export type StationStopAnswer =
 export const stationStopPath = (lang: Lang, slug: string, key: string): `/${string}` => `${stationPath(lang, slug)}/stop/${key}`;
 
 /** The stop view: a respelled or renamed station's slug is a 301 to the same stop; a key naming no stop around it is a 404. */
-export async function resolveStationStop(lang: Lang, raw: string, key: string, o: StationFetchOptions): Promise<StationStopAnswer> {
+/**
+ * A stop around a station, on viafrei-api (row #27): the station's page read (its name, its point, a respelt or moved
+ * slug's address), the stop boards within the walk (`/v1/stop-boards`, every departure of the window up to the
+ * `per_stop` ceiling) and the station's own stop place (its board's `stopCode`, left out of the list as on the
+ * station's card); the stop is the one whose family the key folds. 404 for a key naming no stop of the walk.
+ */
+export async function resolveStationStop(lang: Lang, raw: string, key: string, api: StationApiPath): Promise<StationStopAnswer> {
   const a = stationAddress(raw);
-  if (a.kind === "none") return { kind: "missing" };
+  if (a.kind === "none" || !STOP_KEY.test(key)) return { kind: "missing" };
   if (a.kind === "respell") return { kind: "redirect", to: stationStopPath(lang, a.slug, key) };
-  const r = await fetchStationStop(a.slug, key, lang, o);
-  if (r.kind === "missing") return { kind: "missing" };
-  if (r.kind === "moved") return { kind: "redirect", to: stationStopPath(lang, r.to, key) };
-  if (r.kind === "failed") return { kind: "unavailable" };
-  const names = stationStopNames(r.html);
-  if (names === null) return { kind: "unavailable" };
-  return { kind: "page", slug: a.slug, html: r.html, path: stationStopPath(lang, a.slug, key), back: `${stationPath(lang, a.slug)}#pcard-station-nearby`, ...names };
+  const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
+  const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangOf(lang), essential: true, ...t });
+  if (r.state === "not-found") return { kind: keyNotFound("getStationPage") };
+  if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
+  const s = sectionsOf((r.envelope as { data?: unknown }).data);
+  if (s === null) return { kind: "unavailable" };
+  const h = headerOf(s);
+  if (h.slug !== null && h.slug !== a.slug) return { kind: "redirect", to: stationStopPath(lang, h.slug, key) };
+  const p = pointOf(s);
+  if (p === null) return { kind: "missing" };
+  const at = `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
+  const n = STATION_NEARBY;
+  const [stops, board] = await Promise.all([
+    readBlock(api.cache, lang, "/v1/stop-boards", { at, radius_m: n.stopsM, limit: n.stops + 1, per_stop: STOP_VIEW.perStop, duration_min: STOP_VIEW.durationMin, modes: n.modes.join(",") }, t),
+    readBlock(api.cache, lang, "/v1/stations/{stationId}/departures", { stationId: a.slug, limit: 1 }, t),
+  ]);
+  if (stops === null) return { kind: "unavailable" };
+  const st = board !== null && isRecord(board.data) && isRecord(board.data["station"]) ? board.data["station"]["stopCode"] : null;
+  const view = stopViewHtml(lang, { slug: a.slug, name: h.name, family: typeof st === "string" ? st : null }, stops, key, api.now?.() ?? new Date());
+  if (view === null) return { kind: "missing" };
+  return { kind: "page", slug: a.slug, html: view.html, path: stationStopPath(lang, a.slug, key), back: `${stationPath(lang, a.slug)}#pcard-station-nearby`, stop: view.stop, station: h.name };
 }
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

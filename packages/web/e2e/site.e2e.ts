@@ -26,12 +26,13 @@ import { anchorFor } from "../src/site/example-archive.js";
 import { EXAMPLE_LEDGER } from "../src/site/example-ledger.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { OG_IMAGE, pageMeta } from "../src/site/meta.js";
-import { DEFAULT_LANG, LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
+import { DEFAULT_LANG, LIVE_LANGS, PAGES, pathFor, type Lang } from "../src/site/pages.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
 import { MCP_REGISTRY_AUTH, llmsFullTxt, llmsTxt, robotsTxt, securityTxt, serverCard } from "../src/site/discovery.js";
 import { FAQ_PAGES, NO_JSON_LD, deployedVersion, structuredData } from "../src/site/structured-data.js";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 /**
  * One credit line as the connect page prints it: the register's line, verbatim,
@@ -55,7 +56,7 @@ const creditLi = (l: (typeof LIVE_LANGS)[number], r: { readonly text: string; re
 
 const PORT = 8800;
 let shell: ChildProcess;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 const html = new Map<string, string>();
 const fetches = new Map<string, number>();
 
@@ -66,9 +67,9 @@ async function get(path: string): Promise<{ status: number; body: string }> {
 }
 
 beforeAll(async () => {
-  stub = await startStubDigest({});
+  stub = await startApiStandIn();
   shell = await startShell(PORT, {
-    DIGEST_URL: stub.url,
+    VIAFREI_API_URL: stub.url,
     IMPRESSUM_NAME: "Site Probe",
     IMPRESSUM_STREET: "Probeweg 3",
     IMPRESSUM_CITY: "00000 Probe",
@@ -152,6 +153,15 @@ describe("the discovery routes (#531)", () => {
   });
 });
 
+/** The motorway index's sums sentence (`indexDescriptionOf`) as a pattern: its list any words, its tail after " – " optional. */
+function sumsDescription(l: Lang): RegExp {
+  const text = BLOCKS_COPY[l].mwIndex.seo.description;
+  const q = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  const [head = "", tail = ""] = text.split("{list}");
+  const dash = tail.lastIndexOf(" – ");
+  return dash < 0 ? new RegExp(`^${q(head)}.+${q(tail)}$`, "u") : new RegExp(`^${q(head)}.+(?:${q(tail)}|${q(tail.slice(0, dash))}\\.)$`, "u");
+}
+
 describe("per-page title and social card (F-20, F-22)", () => {
   const esc = (x: string): string => x.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const attr = (body: string, key: string, name: string): string | undefined => new RegExp(`<meta ${key}="${name}" content="([^"]*)"`).exec(body)?.[1];
@@ -165,10 +175,16 @@ describe("per-page title and social card (F-20, F-22)", () => {
         // Astro escapes text and attributes alike; compare the unescaped form.
         const plain = (x: string | undefined): string => (x ?? "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
         expect(plain(title)).toBe(m.title);
-        expect(plain(attr(body, "name", "description"))).toBe(m.description);
+        // #1028: prod 0.11.7's motorway index describes itself by the national sums it read ("Roadworks and closures
+        // now: … reported"), the page map's sentence only when no current read answered; the stand-in answers one
+        const sums = p.id === "motorways" ? sumsDescription(l) : null;
+        const description = plain(attr(body, "name", "description"));
+        if (sums === null) expect(description).toBe(m.description);
+        else expect(description, path).toMatch(sums);
         // #935: the home's card is the tagline and the whole pitch; every other page's is its title and description
         expect(plain(attr(body, "property", "og:title"))).toBe(m.og?.title ?? m.title);
-        expect(plain(attr(body, "property", "og:description"))).toBe(m.og?.description ?? m.description);
+        if (sums === null) expect(plain(attr(body, "property", "og:description"))).toBe(m.og?.description ?? m.description);
+        else expect(plain(attr(body, "property", "og:description"))).toBe(description);
         expect(attr(body, "property", "og:site_name")).toBe("ViaFrei");
         expect(attr(body, "property", "og:image")).toBe(OG_IMAGE.url);
         // the English brand line is on the English pages only (one language per page)
@@ -466,8 +482,20 @@ describe("at most three Tankerkönig examples on the whole site (data-steward Ve
       expect(home, `${l}: the fuel requests in a fold`).not.toMatch(/<details[^>]*id="fuel-asks"/u);
       const box = /<section class="fuelasks" id="fuel-asks"[\s\S]*?<\/section>/.exec(home)?.[0] ?? "";
       expect(slots(box), `${l}: the fuel requests hold the live example`).toEqual(["goerlitz"]);
-      // no document carries a fuel figure: the euro-per-litre unit stands in no page
-      for (const path of new Set(PAGES.map((p) => pathFor(p.id, l)))) expect(/\d[,.]\d{3}\s?€\/l/u.test(html.get(path)!), `${path}: a fuel price in the document`).toBe(false);
+      // no document carries a fuel figure outside the home's national tile: the euro-per-litre unit stands in no other
+      // block of any page. The home's tile prints GET /v1/fuel/national's figures (owner 2026-12-10, Release A; 0.11.7
+      // filled a withheld tile after the load) and then carries the MTS-K consumer note and the Tankerkönig credit with them
+      const PRICE = /\d[,.]\d{3}\s?€\/l/u;
+      const tile = /<section[^>]*id="tile-fuel"[\s\S]*?<\/section>/u;
+      for (const path of new Set(PAGES.map((p) => pathFor(p.id, l)))) expect(PRICE.test(html.get(path)!.replace(tile, "")), `${path}: a fuel price in the document`).toBe(false);
+      const fuelTile = tile.exec(home)?.[0] ?? "";
+      // condition 10 (data-steward, viafrei-api#345): the register's credit line and the MTS-K note, word for word
+      const words = (h: string | undefined): string => (h ?? "").replace(/<[^>]+>/gu, "").replace(/&quot;/gu, '"').replace(/&#39;/gu, "'").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
+      if (PRICE.test(fuelTile))
+        expect([[...fuelTile.matchAll(/<p class="credit credit--fuel"[^>]*>\s*<a [^>]*>([\s\S]*?)<\/a>/gu)].map((m) => words(m[1])), words(/<span class="credit__note">([\s\S]*?)<\/span>/u.exec(fuelTile)?.[1])], `${l}: the national tile's credit and note`).toEqual([
+          ["Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet"],
+          "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt.",
+        ]);
     });
   }
 });

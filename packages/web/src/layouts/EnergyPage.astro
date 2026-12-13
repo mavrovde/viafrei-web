@@ -1,7 +1,7 @@
 ---
 /**
- * #1076: one fuel station's page `/<lang>/fuel/<slug>` and one charging site's `/<lang>/charging/<slug>` — the digest's
- * fragment (`/internal/<kind>/<slug>`), its title, description and name off the fragment's root (`lib/energy-page.ts`
+ * #1076: one fuel station's page `/<lang>/fuel/<slug>` and one charging site's `/<lang>/charging/<slug>` — written
+ * from viafrei-api, its title, description and name off the rendered page's root (`lib/energy-page.ts`
  * `energyHeadOf`). Unmeasured, like a station page. `no-store`: the page carries a per-request CSP nonce. The language
  * switcher points at the SAME station in every language (the slug is the same in all).
  *
@@ -9,7 +9,7 @@
  * `noarchive`, off the corpus crawlers in robots.txt (`/<lang>/fuel` covers it, `site/discovery.ts` `CORPUS_DISALLOW`),
  * in no sitemap, no price in the HTML and NO JSON-LD at all (S2: the WebPage and breadcrumb nodes would carry the name
  * too); the prices are the person-gated `/fragment/fuel-station`, asked by the page's one script when the slot is in
- * view (`lib/fuel-station.ts`). A charging site's page carries no fuel data (S3: the digest's charging page names no
+ * view (`lib/fuel-station.ts`). A charging site's page carries no fuel data (S3: the charging page names no
  * fuel station — no brand, street, slug or Tankerkönig credit) and no script of its own.
  *
  * #1188: under the object, "In der Nähe" — THE around block of every object page (`components/AroundBlock.astro`, the
@@ -19,6 +19,7 @@
  * loading, which may bring it) keeps the page out of every archive, as on a station page. A block not ready inside the
  * deadline is its loading state, filled in place by the refresh script (`lib/card-refresh.ts`).
  */
+import { iconSprite } from "../lib/motorway-icons.js";
 import Base from "./Base.astro";
 import Crumbs from "../components/Crumbs.astro";
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
@@ -31,6 +32,7 @@ import { liftPlaceFirst } from "../lib/place-head.js";
 import PageHead from "../components/PageHead.astro";
 import { FUEL_STATION_FRAGMENT_ON, fuelStationScript } from "../lib/fuel-station.js";
 import energyPageCss from "../styles/energy-page.css?raw";
+import freshnessCss from "../styles/freshness.css?raw";
 import type { ObjectArea } from "../lib/object-area.js";
 import AroundBlock from "../components/AroundBlock.astro";
 import { topicsOf } from "../lib/topic-filter.js";
@@ -55,13 +57,15 @@ const h1 = head.h1 ?? title.replace(/\s[—–]\sViaFrei$/u, "");
 const lifted = liftPlaceFirst(head.html);
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, energyPath(kind, l, slug)])) as Record<Lang, `/${string}`>;
 Astro.response.headers.set("Cache-Control", "no-store");
-const pageCss = energyPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
+const pageCss = (energyPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 const script = kind === "fuel" && FUEL_STATION_FRAGMENT_ON && head.html.includes('class="energypage__prices"');
 if (script) Astro.locals.hasScript = true;
 // #1188: the around block's fuel card (or a block still loading) keeps the page out of every archive, as a station page's
 const archive = kind === "fuel" || (area.kind === "ok" && area.html.includes('id="pcard-fuel"')) || area.kind === "loading";
 // a block still loading is filled in place by the shell's one refresh script
 const refills = area.kind === "loading";
+// the symbols the cards' freshness signs point at (`<use href="#mwi-f-…">`), one inline sprite, as the motorway pages
+const sprite = iconSprite(head.html + (area.kind === "ok" ? area.html : ""));
 if (refills) Astro.locals.hasScript = true;
 ---
 
@@ -78,4 +82,5 @@ if (refills) Astro.locals.hasScript = true;
   <AroundBlock lang={lang} area={area} path={path} topics={topicsOf(Astro.url.searchParams)} />
   {script && <script is:inline set:html={fuelStationScript()} />}
   {refills && <script is:inline set:html={cardRefreshScript()} />}
+  {sprite !== "" && <Fragment set:html={sprite} />}
 </Base>

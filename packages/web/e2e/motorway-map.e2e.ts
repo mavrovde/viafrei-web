@@ -1,8 +1,7 @@
 /**
  * The motorway page's map, junction strip, filter, service layers and the
  * deferred fuel fragment of #716 (2.1.15), against the BUILT shell and the
- * REAL digest (`real-digest.ts` + `real-motorway.ts`: the A7 at production's
- * size, its LCL chain broken once), in every language — and the measurement
+ * API stand-in, in every language — and the measurement
  * of G1–G4 on a shell WITH a tag, in a clean browser profile.
  */
 import type { ChildProcess } from "node:child_process";
@@ -15,7 +14,7 @@ import { FRAGMENT_DISALLOW } from "../src/site/discovery.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8816;
@@ -33,18 +32,18 @@ const LCL = "TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shells.push(await startShell(PORT, { ...ID, DIGEST_URL: digest.url }));
-  shells.push(await startShell(TAG_PORT, { ...ID, DIGEST_URL: digest.url, GOOGLE_TAG: "G-0" }));
+  api = await startApiStandIn();
+  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url }));
+  shells.push(await startShell(TAG_PORT, { ...ID, VIAFREI_API_URL: api.url, GOOGLE_TAG: "G-0" }));
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   for (const s of shells) s.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string, headers: Record<string, string> = {}, base = BASE) => {
@@ -156,8 +155,10 @@ describe("the junction strip and the filter (M9, M30)", () => {
     // a layer switched off is not rendered
     const noParking = await get(`${motorwayPath("de", "A7")}?f=1&layer=events&layer=charging`);
     expect(all(noParking.body, "meta[name=\"robots\"][content=\"noindex, follow\"]").length).toBeGreaterThan(0);
-    expect(noParking.body).not.toContain('id="mw-parking"');
-    expect(noParking.body).toContain('id="mw-charging"');
+    // prod 0.11.7 named these card heads `mw-parking`/`mw-charging`; the site's cards are `mwk-<kind>` (as every other
+    // card test here reads them): the check is which card renders, not the anchor's spelling
+    expect(noParking.body).not.toContain('id="mwk-parking"');
+    expect(noParking.body).toContain('id="mwk-charging"');
   });
 
   it("works without JavaScript: the form submits and the page answers the choice", async () => {
@@ -188,7 +189,7 @@ describe("the junction strip and the filter (M9, M30)", () => {
 describe("the service layers (M10–M13, M23, M24)", () => {
   it("parking with live free spaces and its own credits; the OSM car parks, Trucklounge and P+R NRW each in their own block with the offer", async () => {
     const r = await get(motorwayPath("de", "A7"));
-    const parking = between(r.body, /<section class="pcard mwk" id="mwk-parking" aria-labelledby="mw-parking">/, "</section>");
+    const parking = between(r.body, /<section class="pcard mwk" id="mwk-parking" aria-labelledby="mwk-parking-t">/, "</section>");
     expect(parking).not.toBe("");
     expect(text(parking)).toMatch(/frei/);
     expect(parking).toContain("pcard__osm");
@@ -199,8 +200,8 @@ describe("the service layers (M10–M13, M23, M24)", () => {
 
   it("chargers, cameras as links (never an image) and road weather as a forecast", async () => {
     const r = await get(motorwayPath("de", "A7"));
-    expect(r.body).toContain('id="mw-charging"');
-    const cams = between(r.body, /<section class="pcard mwk" id="mwk-cameras" aria-labelledby="mw-cameras">/, "</section>");
+    expect(r.body).toContain('id="mwk-charging"');
+    const cams = between(r.body, /<section class="pcard mwk" id="mwk-cameras" aria-labelledby="mwk-cameras-t">/, "</section>");
     expect(cams).not.toBe("");
     expect(cams).not.toMatch(/<img|<picture|<iframe|<video/);
     expect(r.body).not.toMatch(/<img\b/);
@@ -231,7 +232,7 @@ describe("no fuel datum on the crawler-open page (M14, M15)", () => {
         expect(r.body).not.toMatch(FUEL_DATUM);
         expect(all(r.body, ".motorway__fuelout")).toHaveLength(1);
         expect(between(r.body, /<div class="motorway__fuelout"[^>]*>/, "</div>")).toMatch(/^<div class="motorway__fuelout"[^>]*>\s*<\/div>$/);
-        expect(r.body).toMatch(/<section class="pcard mwk motorway__fuel vf-noclarity" id="mwk-fuel" aria-labelledby="mw-fuel" data-nosnippet>/);
+        expect(r.body).toMatch(/<section class="pcard mwk motorway__fuel vf-noclarity" id="mwk-fuel" aria-labelledby="mwk-fuel-t" data-nosnippet>/);
       });
     }
   }
@@ -254,8 +255,14 @@ describe("the fuel fragment (M16–M22)", () => {
       expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive, nosnippet");
       expect(r.body).not.toMatch(/<script|astro-island|vf-consent|googletagmanager/);
     }
-    expect(person.body).toContain("Muster Tankstelle");
-    expect(crawler.body).not.toMatch(/Muster Tankstelle|tankerk|\d[.,]\d{3}/i);
+    // prod 0.11.7's digest fixture named its stations "Muster Tankstelle n"; the site lists the API's fuel options, so
+    // the check is the stand-in's own first station on the A7
+    const fuel = (await (await fetch(`${api.url}/v1/motorways/A7/fuel-options`)).json()) as { data: { stations: readonly { name: string }[] } };
+    const station = fuel.data.stations[0]?.name ?? "";
+    expect(station).not.toBe("");
+    expect(person.body).toContain(station);
+    expect(crawler.body).not.toContain(station);
+    expect(crawler.body).not.toMatch(/tankerk|\d[.,]\d{3}/i);
     // (M17) at most ten stations
     expect([...person.body.matchAll(/<li>/g)].length).toBeLessThanOrEqual(10);
     expect([...person.body.matchAll(/<li>/g)].length).toBeGreaterThan(0);
@@ -267,7 +274,7 @@ describe("the fuel fragment (M16–M22)", () => {
     // a POST is refused (Astro's origin check answers 403 first; the route's own ALL is 405) and carries no station
     const post = await fetch(`${BASE}${MOTORWAY_FUEL_PATH}?road=A7&lang=de`, { method: "POST" });
     expect([403, 405]).toContain(post.status);
-    expect(await post.text()).not.toContain("Muster Tankstelle");
+    expect(await post.text()).not.toContain(station);
   });
 
   for (const lang of ["de", "tr"] as const) {

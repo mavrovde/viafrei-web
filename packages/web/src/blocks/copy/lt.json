@@ -123,7 +123,13 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Atidaryti žemėlapių programėlėje"
-    }
+    },
+    "germanOnlyText": "Tekstas tik vokiečių kalba",
+    "translationPending": "vertimas ruošiamas",
+    "fullText": "Visas tekstas",
+    "autoTranslation": "Automatinis vertimas",
+    "originalGerman": "Originalas (vokiečių k.)",
+    "translatedNote": "Automatiškai išvertė ViaFrei; galioja originalas vokiečių kalba."
   },
   "mw": {
     "page": {
@@ -145,6 +151,10 @@
       "byDirection": "Pagal kryptį",
       "direction": "{dir}: {counts}",
       "noDirection": "kryptis nenurodyta",
+      "nextClosure": "Kitas planuojamas visiškas uždarymas: {where}, nuo {t}",
+      "jamTotalsHead": "Vėlavimas pagal kryptį",
+      "jamTotal": "{dir}: +{m} min. ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} dabar: spūstys, uždarymai ir kelio darbai, gyvai iš Autobahn GmbH – su kiekviena sankryža.",
       "stand": "duomenys: {t}",
       "n": {
@@ -203,7 +213,11 @@
       "title": "{road} {exit}: spūstys, kelio darbai, uždarymai dabar – ViaFrei",
       "plain": "{road} {exit}: uždarymai, spūstys ir kelio darbai prie šios sankryžos, gyvai iš greitkelių operatoriaus.",
       "introNow": "{junction} ({road}) – dabar pranešta: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – šiuo metu nieko nepranešta ({stand})."
+      "introQuiet": "{junction} ({road}) – šiuo metu nieko nepranešta ({stand}).",
+      "nav": "Palei greitkelį {road}",
+      "prev": "Ankstesnė: {junction}",
+      "next": "Kita: {junction}",
+      "whole": "Visas greitkelis {road}"
     },
     "cards": {
       "kind": {
@@ -245,6 +259,7 @@
       "dataDate": "duomenys {d}",
       "sources": "šaltiniai: {list}",
       "quiet": "Nieko nepranešta:",
+      "refBlock": "Tiltai ir sienos",
       "checked": "patikrinta {t}",
       "never": "dar nenuskaityta",
       "onAsk": "kainos pagal užklausą"
@@ -287,6 +302,20 @@
       "more": "Kitos priežastys žemiau esančiuose sąrašuose: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Priežastys",
+      "how": {
+        "head": "Kaip nustatomas šviesoforas",
+        "red": "Raudona – dėl visiško važiuojamosios dalies uždarymo, priešinga kryptimi važiuojančios transporto priemonės, daiktų, žmonių ar gyvūnų kelyje, eismo įvykio su uždarymu, {red} lygio įspėjimo dėl orų arba spūsties su {m} min. ar didesniu vėlavimu.",
+        "yellow": "Geltona – dėl trumpesnės spūsties, kelią siaurinančių kelio darbų, kito eismo įspėjimo, {yellow} lygio įspėjimo dėl orų, slidžios kelio dangos pagal kelių orų prognozę, uždaryto įvažiavimo ar išvažiavimo — arba kai šaltinio trūksta ar jis pasenęs.",
+        "green": "Žalia – tik kai nieko iš to nepranešta ir aktualūs Autobahn GmbH pranešimai, Deutscher Wetterdienst įspėjimai ir kiekvienos teritorijos žemės savas policijos šaltinis. Žalia negarantuoja laisvo kelio.",
+        "position": "Nurodžius padėtį, skaičiuojama viskas, kas pasirinktu spinduliu palei greitkelį yra priekyje pasirinkta kryptimi; tai, kas už jūsų ar kitoje važiuojamojoje dalyje, neskaičiuojama. Daugiau nei {km} nuo greitkelio skaičiuojama nuo artimiausios sankryžos.",
+        "read": "Skaitoma: Autobahn GmbH (uždarymai, spūstys, eismo įspėjimai, kelio darbai), policijos ir žemių eismo pranešimai (toms žemėms, kurių savą šaltinį turime), tiltų būklė Šlėzvige-Holšteine ir Deutscher Wetterdienst (įspėjimai, kelių orai).",
+        "notRead": "Spalvos nelemia: apvažiavimai, pasienio perėjos, sunkvežimių tinklai, parkavimas ir įkrovimas. Žemė be dabartinio savo policijos šaltinio palieka šviesoforą geltoną."
+      },
+      "pos": {
+        "here": "jūsų padėtyje",
+        "ahead": "{km} priekyje",
+        "away": "už {km}"
+      },
       "sight": {
         "autobahnStale": "Ribotas matomumas: Autobahn GmbH pranešimai gali būti pasenę (duomenys: {t})",
         "autobahnMissing": "Ribotas matomumas: Autobahn GmbH pranešimų šiuo metu nuskaityti negalima"
@@ -321,6 +350,7 @@
       "note": "Kito greitkelio šviesoforas yra tas, kurį šiai sankryžai rodo jo paties puslapis pagal tą pačią taisyklę; pilka reiškia, kad jo ką tik neperskaitėme.",
       "connects": "susijęs su {roads}",
       "relatedHead": "Sujungti be sankryžos",
+      "relatedRows": "Atšakos ir pertrūkiai",
       "relatedLink": "{road} šioje vietoje",
       "spur": "atsišakoja nuo {road} ties {junction}",
       "joins": "{road} prasideda arba baigiasi ant jo ties {junction}",
@@ -373,7 +403,13 @@
       "osmCap": "Rodoma: {n} iš {m}, kelio tvarka. Pasirinkite atkarpą, kad matytumėte visas.",
       "osm": "Daugiau automobilių stovėjimo aikštelių, pažymėtų OpenStreetMap",
       "offer": "Šie įrašai gauti iš mūsų duomenų bazės, išvestos iš OpenStreetMap. Paprašius nemokamai atsiunčiame visą mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
-      "offerLink": "rekvizituose"
+      "offerLink": "rekvizituose",
+      "sa": {
+        "headTrucklounge": "Sunkvežimių aikštelės iš duomenų bazės „{db}“ (ODbL), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais",
+        "headNrwPr": "P+R aikštelės iš {db} ({lic}), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais",
+        "offer": "Šie įrašai gauti iš mūsų duomenų bazės, išvestos iš „{db}“. Mūsų viešai naudojamą duomenų bazę – be įrašų, kuriuos leidėjas pažymi kaip konfidencialius – paprašius nemokamai atsiunčiame kaip mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
+        "notHeld": "dabartinio užimtumo rodmens neturime"
+      }
     },
     "charging": {
       "head": "Įkrovimas",
@@ -458,6 +494,7 @@
       "title": "Schematinis greitkelio {road} žemėlapis",
       "desc": "{road} nuo {a} iki {b}, schemiškai nubrėžtas per sankryžas, su praneštais uždarymais, kelio darbais ir spūstimis.",
       "schematic": "Schema: linija jungia Vietų kodų sąrašo (Location Code List) taškus jų eilės tvarka – ne masteliu, ne navigacijos žemėlapis. Kur sąraše yra spraga, linija taip pat nutrūksta.",
+      "gap": "Nutrūksta tarp {a} ir {b}: Vietų kodų sąraše trasa tarp jų nenurodyta, todėl linijos ten nebrėžiame.",
       "sources": "Žemėlapio šaltiniai",
       "legend": "Legenda",
       "closure": "Uždarymas",
@@ -467,8 +504,11 @@
       "notDrawn": "Pranešimai per toli nuo linijos, todėl pateikti tik sąrašuose: {n}.",
       "stand": "Būklė {t}",
       "parking": "Poilsio aikštelė ar sunkvežimių stovėjimo vieta",
+      "amenities": "Patogumai pagal leidėją",
       "charging": "Įkrovimo stotelė",
-      "weather": "Kelių orų stotis"
+      "weather": "Kelių orų stotis",
+      "warning": "Atkarpa su oficialiu DWD įspėjimu",
+      "marksCredit": "Įspėjimų ženklai:"
     },
     "rules": {
       "head": "Kiekviename greitkelyje",
@@ -560,7 +600,42 @@
         "playground": "vaikų žaidimų aikštelė: nėra",
         "wifi": "Wi-Fi: nėra",
         "security": "saugoma teritorija: nėra"
-      }
+      },
+      "chips": {
+        "legend": "Rodyti tik vietas su:",
+        "truck": "Sunkvežimių vietos",
+        "free": "dabar laisvos",
+        "nearLegend": "Netoliese pagal OpenStreetMap:",
+        "nearHint": "Tiesia linija, fiksuotu spinduliu aplink vietą, ne iš leidėjo. Kur nieko nepaminėta: nežinoma, o ne atmesta — OpenStreetMap žino tik objektus su pavadinimais.",
+        "stated": {
+          "n_zero": {
+            "other": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "one": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "few": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti."
+          },
+          "n_one": {
+            "other": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "one": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "few": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti."
+          },
+          "n_few": {
+            "other": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "one": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "few": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti."
+          },
+          "n_many": {
+            "other": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "one": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "few": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti."
+          },
+          "n_other": {
+            "other": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "one": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "few": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti."
+          }
+        }
+      },
+      "nearRoad": "Netoliese pagal OpenStreetMap (tiesiąja linija, privažiavimas netikrintas): {list}"
     },
     "intro": {
       "route": "{road} eina nuo {a} iki {b}",
@@ -577,6 +652,14 @@
         "few": " (iš jų {n} greitkelių sankryžos)",
         "many": " (iš jų {n} greitkelių sankryžos)",
         "other": " (iš jų {n} greitkelių sankryžų)"
+      },
+      "gap": "; jo trasa nutrūksta tarp {a} ir {b}",
+      "gaps2": "; jo trasa nutrūksta tarp {a} ir {b} bei tarp {c} ir {d}",
+      "gapsN": {
+        "one": "; jo trasa nutrūksta {n} vietoje",
+        "few": "; jo trasa nutrūksta {n} vietose",
+        "many": "; jo trasos nutrūkimų: {n}",
+        "other": "; jo trasos nutrūkimų: {n}"
       },
       "end": "."
     },
@@ -737,6 +820,68 @@
         "weihnacht1": "Kalėdos",
         "weihnacht2": "Antroji Kalėdų diena"
       }
+    },
+    "filter": {
+      "head": "Atkarpa ir kryptis",
+      "from": "Nuo",
+      "to": "Iki",
+      "start": "Pradžia",
+      "end": "Pabaiga",
+      "dir": "Kryptis",
+      "both": "abiem kryptimis",
+      "towards": "kryptimi {name}",
+      "layers": "Rodyti",
+      "layer": {
+        "events": "Pranešimai",
+        "parking": "Parkavimas",
+        "charging": "Įkrovimas",
+        "weather": "Orai",
+        "cameras": "Kameros"
+      },
+      "apply": "Rodyti",
+      "whole": "Visas greitkelis",
+      "shown": "Rodoma: nuo {a} iki {b}",
+      "shownDir": "tik kryptimi {name}",
+      "noDirection": "Pranešimai be atpažįstamos krypties lieka matomi abiem kryptimis.",
+      "noLayer": "Nepasirinktas nė vienas sluoksnis – aukščiau pasirinkite, ką rodyti.",
+      "all": "Visi",
+      "none": "Nė vieno",
+      "allLabel": "Visi – pasirinkti visus sluoksnius",
+      "noneLabel": "Nė vieno – atžymėti visus sluoksnius",
+      "typed": {
+        "AS": "sankryža {n}",
+        "AK": "greitkelių sankryža {n}",
+        "AD": "greitkelių atšaka {n}"
+      },
+      "radiusStart": "Spindulio pradžia ({a})",
+      "radiusEnd": "Spindulio pabaiga ({b})"
+    },
+    "you": {
+      "youLabel": "Jūs esate čia",
+      "youBetween": "tarp sankryžų {a} ir {b}",
+      "youAt": "ties sankryža {a}",
+      "youEntry": "Jei įvažiuosite į greitkelį artimiausiame įvažiavime {junction} ({km} nuo jūsų vietos), būsite čia",
+      "youEntryPlace": "Jei įvažiuosite į greitkelį artimiausiame įvažiavime {junction} ({km} nuo vietovės „{place}“), būsite čia",
+      "towards": "{km} kryptimi {to}",
+      "towardsEntry": "{km} nuo įvažiavimo kryptimi {to}",
+      "here": "čia, kur esate",
+      "hereEntry": "prie įvažiavimo",
+      "crow": "tiesia linija",
+      "mapEntry": "Artimiausias įvažiavimas {junction} – punktyru sujungtas su jūsų padėtimi",
+      "mapEntryIp": "Artimiausias įvažiavimas {junction} – punktyru sujungtas su apytiksle jūsų vieta",
+      "mapEntryChosen": "Artimiausias įvažiavimas {junction} – punktyru sujungtas su pasirinkta vieta",
+      "ahead": "{km} priekyje",
+      "behind": "{km} už jūsų",
+      "aheadEntry": "{km} nuo įvažiavimo, priekyje",
+      "behindEntry": "{km} nuo įvažiavimo, už jūsų",
+      "behindMore": {
+        "one": "{n} už jūsų",
+        "few": "{n} už jūsų",
+        "many": "{n} už jūsų",
+        "other": "{n} už jūsų"
+      },
+      "mapAhead": "Atkarpa priekyje",
+      "mapBehind": "Atkarpa už jūsų"
     }
   },
   "fuel": {
@@ -866,9 +1011,14 @@
       "free": "laisva: {n}",
       "pct": "užimta {p} %",
       "full": "pilna",
-      "closed": "uždaryta"
+      "closed": "uždaryta",
+      "near": {
+        "osm": "Netoliese pagal OpenStreetMap (tiesiąja linija): {list}",
+        "charger": "Netoliese (tiesiąja linija): {list}"
+      }
     },
     "stations": {
+      "here": "ši stotis",
       "none": "Tvarkaraštyje {d} spinduliu nėra jokios stotelės.",
       "error": "Šiuo metu negalime nurodyti netoliese esančių stotelių ir jų išvykimų.",
       "mode": {
@@ -895,7 +1045,58 @@
         "stand": "peronas {p}",
         "noForecast": "nėra prognozės"
       },
-      "timetable": "tvarkaraštis"
+      "timetable": "tvarkaraštis",
+      "survey": {
+        "label": "BFRK apžiūra, nepatikrinta",
+        "labelChecked": "BFRK apžiūra",
+        "labelBy": "apžiūrėjo: {by}",
+        "lifts": {
+          "one": "{n} liftas",
+          "few": "{n} liftai",
+          "many": "{n} lifto",
+          "other": "{n} liftų"
+        },
+        "ramps": {
+          "one": "{n} pandusas",
+          "few": "{n} pandusai",
+          "many": "{n} panduso",
+          "other": "{n} pandusų"
+        },
+        "guidance": {
+          "one": "{n} peronas su taktiline orientavimo juosta",
+          "few": "{n} peronai su taktilinėmis orientavimo juostomis",
+          "many": "{n} perono su taktilinėmis orientavimo juostomis",
+          "other": "{n} peronų su taktilinėmis orientavimo juostomis"
+        },
+        "boardingLevel": {
+          "one": "{n} peronas su įlipimu be pakopos",
+          "few": "{n} peronai su įlipimu be pakopos",
+          "many": "{n} perono su įlipimu be pakopos",
+          "other": "{n} peronų su įlipimu be pakopos"
+        },
+        "boardingLimited": {
+          "one": "{n} peronas iš dalies be laiptų",
+          "few": "{n} peronai iš dalies be laiptų",
+          "many": "{n} perono iš dalies be laiptų",
+          "other": "{n} peronų iš dalies be laiptų"
+        },
+        "boardingNone": {
+          "one": "{n} peronas nepasiekiamas be laiptų",
+          "few": "{n} peronai nepasiekiami be laiptų",
+          "many": "{n} perono nepasiekiama be laiptų",
+          "other": "{n} peronų nepasiekiama be laiptų"
+        },
+        "stepFreeYes": "be laiptų",
+        "stepFreePartial": "iš dalies be laiptų"
+      },
+      "facilities": "Įranga",
+      "facility": {
+        "elevator": "Liftai",
+        "escalator": "Eskalatoriai",
+        "travelator": "Judantieji takai",
+        "other": "Kiti įrenginiai"
+      },
+      "outOfService": "neveikia"
     },
     "needs": {
       "lead": "Artimiausi {d} spinduliu, pagal OpenStreetMap",
@@ -947,10 +1148,19 @@
     "ampel": {
       "head": "Šviesoforas: {place}",
       "scope": "{km} spinduliu aplink {place}.",
-      "sightRoads": "Ribotas vaizdas: šios vietos eismo pranešimų šiuo metu neįmanoma perskaityti"
+      "sightRoads": "Ribotas vaizdas: šios vietos eismo pranešimų šiuo metu neįmanoma perskaityti",
+      "map": {
+        "title": "Žemėlapis: {km} spindulys",
+        "desc": "Žemėlapyje pažymėtos priežastys: {n}. Priežasčių sąrašas yra žemėlapis žodžiais.",
+        "caption": "Schematinis žemėlapis – ne navigacijai.",
+        "stand": "Būklė {t}"
+      }
     },
     "motorways": {
-      "lead": "Greitkeliai {d} spinduliu, artimiausi pirmiau"
+      "lead": "Greitkeliai {d} spinduliu, artimiausi pirmiau",
+      "pageLink": "Visi greitkelio {road} pranešimai →",
+      "indexLink": "Visi greitkeliai",
+      "near": "Netoliese"
     },
     "neighbours": {
       "lead": "Artimiausi dideli ir vidutiniai miestai {d} spinduliu, kiekvienas su savo greitkelių šviesoforu:",
@@ -1168,6 +1378,27 @@
         "noOccupancy": "miestas užimtumo neskelbia — ar vieta laisva, nežinoma",
         "onSite": "galioja ženklai vietoje"
       }
+    },
+    "lorry": {
+      "head": "Sunkvežimiams",
+      "block": "Sunkvežimių ribojimai {km} km spinduliu ({who}):",
+      "odblHeld": "atskirai tvarkoma duomenų bazė pagal ODbL 1.0",
+      "more": "Daugiau įrašų spinduliu: {n}",
+      "moreUnnamed": "iš jų be nurodytos gatvės: {m}",
+      "unnamedOnly": "Įrašai spinduliu, visi be nurodytos gatvės: {n}",
+      "notAllClear": "Tai nėra leidimas: galioja ženklai vietoje.",
+      "priority": "Sunkvežimių prioritetinis tinklas: artimiausia atkarpa {d}",
+      "priorityRoads": "Sunkvežimių prioritetiniai maršrutai spinduliu: {roads} (artimiausia atkarpa {d})",
+      "long": "Ilgųjų sunkvežimių leidžiamų kelių tinklas netoliese: {roads}",
+      "hamburg2015": "Hamburgas, 2015 m. duomenys",
+      "binding": "Privalomas yra LKWÜberlStVAusnV § 2 Abs. 1 priedas.",
+      "notice": "Leidėjas nurodo, kad duomenys nepretenduoja į išsamumą ar teisingumą, neturi teisinės ar oficialios reikšmės ir netinka navigacijai ar panašiems tikslams.",
+      "hbCondition": "VMZ Bremen aukščiai ir masės rodomi taip, kaip paskelbta (nuskaityta {date}). Privalomi tik ženklai vietoje; duomenys neskirti maršrutui nurodyti. Įrašo nebuvimas nereiškia, kad apribojimo nėra.",
+      "banNote": "Sunkvežimių eismo draudimai čia rodomi kaip informacija, o ne teisinė konsultacija: tik ženklai vietoje nurodo, kam ir kada draudimas galioja.",
+      "heavyTransport": "Negabaritinių ir sunkiasvorių krovinių tinklas: artimiausia atkarpa {d}",
+      "heavyTransportNote": "Negabaritinių ir sunkiasvorių krovinių tinklas padeda teikiant paraišką VEMAGS sistemoje ir nėra leidimas: negabaritiniam ar sunkiasvoriam kroviniui reikia atskiro leidimo ar išimties (§ 29 Abs. 3, § 46 Abs. 1 StVO), ir galioja ženklai vietoje. Tinklas yra LBV dažniausiai reikalingų maršrutų rinkinys; jame nenurodyti leidžiami matmenys, masės ar ašių apkrovos, o maršrutą, kuriuo krovinys gali važiuoti, nustato jo leidimas.",
+      "noneListed": "{km} km spinduliu ({who}) sunkvežimių ribojimų nenurodyta — tai nereiškia, kad jų nėra, galioja ženklai vietoje",
+      "direction": "kryptis {dir}"
     }
   },
   "board": {
@@ -1257,6 +1488,7 @@
       "liftUnknown": "būklė nežinoma",
       "liftReason": "Priežastis: {r}",
       "liftNumber": "įrenginio Nr. {n}",
+      "liftPlatform": "kelias {p}",
       "liftsNone": "Šiai stočiai neužregistruota nei liftų, nei eskalatorių.",
       "liftsError": "Liftų ir eskalatorių šiuo metu nepavyksta nuskaityti.",
       "liftKind": {
@@ -1293,6 +1525,7 @@
         "track": "{p} kelias",
         "stop": "{p} stotelė",
         "stand": "{p} autobusų aikštelė",
+        "standSev": "{p} autobusų aikštelė (pakaitinis transportas)",
         "groups": {
           "track": "Kelias",
           "stop": "Stotelė",
@@ -1371,7 +1604,9 @@
       "roadsNone": "Eismo pranešimų {d} spinduliu nėra.",
       "roadsError": "Eismo pranešimų dabar nepavyksta perskaityti.",
       "map": "Žemėlapis: stotis centre, stotelės su raidėmis",
-      "alerts": "Pranešimai šioje stotelėje"
+      "alerts": "Pranešimai šioje stotelėje",
+      "back": "Atgal į {name}",
+      "stopLead": "{d} nuo {name} stoties"
     },
     "parkingCharging": {
       "title": "Stovėjimas ir įkrovimas",
@@ -1395,7 +1630,10 @@
       "found": "Rezultatų pagal „{q}“: {n}",
       "none": "Nėra stoties, atitinkančios „{q}“.",
       "allIn": "Visos stotys: {land}",
-      "count": "Stočių: {n}"
+      "count": "Stočių: {n}",
+      "nearHead": "Stotys netoliese",
+      "nearLead": "Artimiausios stotys prie {place}, oro linija:",
+      "nearNone": "{km} km spinduliu aplink {place} stoties nežinome."
     }
   },
   "state": {
@@ -1423,6 +1661,7 @@
     "indexTitle": "16 Vokietijos žemių: greitkeliai dabar",
     "indexDescription": "Visos 16 Vokietijos žemių su pranešimais jų greitkeliuose, būklė {stand}.",
     "indexLead": "16 Vokietijos žemių, kiekviena su savo puslapiu: greitkeliai dabar, didžiausi miestai ir kaimyninės žemės.",
+    "indexMap": "16 federalinių žemių žemėlapis, kiekviena su savo šviesoforu",
     "indexNothing": "nieko nepranešta",
     "firstLine": "Greitkeliai: {land}: {counts}",
     "roads": "Keliai",
@@ -1504,7 +1743,19 @@
     "outOfOrder": "sugedęs",
     "staleOnly": "būsena iš {t} — gali būti pasenusi",
     "type2": "2 tipas",
-    "stand": "duomenys: {t}"
+    "stand": "duomenys: {t}",
+    "fuelTitle": "{name}, {town}: degalinė",
+    "fuelTitleNoTown": "{name}: degalinė",
+    "fuelDescription": "Degalinė {name}, {address}: adresas, paskutinės praneštos degalų kainos su laiku, įkrovimo stotelės ir greitkelio sankryža netoliese.",
+    "fuelLead": "Degalinė su adresu, paskutinėmis praneštomis kainomis ir tuo, kas yra netoliese.",
+    "prices": "Degalų kainos",
+    "loading": "Kainos įkeliamos …",
+    "failed": "Kainų šiuo metu gauti nepavyksta.",
+    "noScript": "Kainoms įkelti šiam puslapiui reikia JavaScript.",
+    "wholeDay": "Atidaryta visą parą",
+    "around": "Netoliese",
+    "nearFuel": "Degalinės netoliese",
+    "allFuel": "Degalų kainos Vokietijoje"
   },
   "lmap": {
     "layers": "Sluoksniai",
@@ -1541,5 +1792,109 @@
     "mapHot": "dabar su uždarymu ar spūstimi",
     "mapHead": "Apžvalga",
     "nothing": "nieko nepranešta"
+  },
+  "road": {
+    "lead": "Uždarymai ir kelio darbai kelyje {road} pagal kelių administracijų ir policijos pranešimus.",
+    "leadLand": "Uždarymai ir kelio darbai kelyje {road} (žemė {land}) pagal kelių administracijų ir policijos pranešimus.",
+    "closures": "Uždarymai: {n}",
+    "works": "Kelio darbai: {n}",
+    "now": "Galioja dabar",
+    "soon": "Paskelbti",
+    "ended": "Baigti per pastarąsias 7 dienas",
+    "none": "Kelyje {road} šiuo metu nepranešta nei apie uždarymus, nei apie kelio darbus.",
+    "since": "nuo {t}",
+    "until": "iki {t}",
+    "endedAt": "baigta {t}",
+    "near": "prie {place}",
+    "noPoint": "Leidėjas nenurodė vietos.",
+    "germanOnly": "Pranešimo tekstas yra vokiškame puslapyje.",
+    "detour": "Apvažiavimas per {via}",
+    "more": "Daugiau pranešimų: {n}",
+    "stand": "Duomenys {t}",
+    "places": "Vietovės prie kelio {road}",
+    "sources": "Šaltiniai",
+    "title": "{road} {place}: dabartiniai uždarymai ir kelio darbai",
+    "titleNoPlace": "{road}: dabartiniai uždarymai ir kelio darbai",
+    "descNow": "{road} dabar: {counts}. Vietos, laikas ir apvažiavimai, duomenys {stand}.",
+    "descQuiet": "{road}: šiuo metu nepranešta nei apie uždarymus, nei apie kelio darbus, duomenys {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}“ prie šių greitkelių",
+    "atJunctions": "prie {junctions}",
+    "near": "Greitkeliai {d} spinduliu nuo {place}:",
+    "nearNone": "Greitkelių {d} spinduliu nuo {place} nėra.",
+    "hint": "Pagal numerį, nuvažiavimą ar miestą, pavyzdžiui, 7.",
+    "noMatch": "Greitkelis, nuvažiavimas ar miestas „{q}“ nerastas.",
+    "page": {
+      "nothing": "nieko nepranešta",
+      "liveError": "Gyvų skaičių šiuo metu nuskaityti negalima; greitkelių puslapiai vis tiek gali atsakyti.",
+      "stale": "Skaičiai: {t} – neaktualūs, todėl nerodomi.",
+      "countsNote": "Šiuos skaičius apskaičiuojame kartą per kiekvieną Autobahn GmbH nuskaitymą, tomis pačiomis užklausomis, iš kurių atsako jūsų DI asistentas; kiekvieno greitkelio puslapyje išvardytas kiekvienas pranešimas atskirai."
+    },
+    "extras": {
+      "search": "Rasti greitkelį",
+      "searchButton": "Ieškoti",
+      "sort": "Tvarka",
+      "sortWorst": "Pirmiausia labiausiai paveikti dabar",
+      "sortNumber": "Pagal numerį",
+      "found": {
+        "one": "Pagal „{q}“ rastas {n} greitkelis",
+        "few": "Pagal „{q}“ rasti {n} greitkeliai",
+        "many": "Pagal „{q}“ rasta {n} greitkelio",
+        "other": "Pagal „{q}“ rasta {n} greitkelių"
+      },
+      "noMatch": "Greitkelio su numeriu „{q}“ nėra.",
+      "showAll": "Rodyti visus",
+      "worstNote": "Pirmiausia greitkeliai, kuriuose kartu daugiausia uždarymų ir spūsčių, tada pagal ilgiausią praneštą vėlavimą, kitus įspėjimus ir kelio darbus.",
+      "mapHead": "Apžvalga"
+    },
+    "seo": {
+      "description": "Kelio darbai ir uždarymai Vokietijos greitkeliuose dabar: {list} – kiekvienas greitkelis su žemėlapiu, gyvai iš operatoriaus.",
+      "head": "Dabar greitkeliuose",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "uždarymų nėra",
+        "jams": "spūsčių nėra",
+        "roadworks": "kelio darbų nėra"
+      },
+      "unread": "Be naujausių duomenų: {roads}"
+    },
+    "connects": "susijęs su {roads}",
+    "label": "Visi greitkeliai"
+  },
+  "refresh": {
+    "label": "Atnaujinti šią kortelę",
+    "updated": "Kortelė atnaujinta",
+    "failed": "Būsena {t} – atnaujinti nepavyko"
+  },
+  "sid": {
+    "head": "Sunkvežimių stovėjimo aikštelių užimtumas (Toll Collect, SID)",
+    "button": "Rodyti užimtumą",
+    "accept": "Spustelėdami sutinkate su {terms} (2 skirsnis, sunkvežimių stovėjimas).",
+    "terms": "naudojimo sąlygomis",
+    "noScript": "Užimtumas įkeliamas tik po spustelėjimo, tam reikia JavaScript.",
+    "loading": "Įkeliamas užimtumas …",
+    "error": "Užimtumas šiuo metu nepasiekiamas.",
+    "none": "Šiuo metu šioms sunkvežimių aikštelėms užimtumas nepranešamas.",
+    "notice": "Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei {terms}, 2 skirsnis."
+  },
+  "pager": {
+    "more": "Daugiau išvykimų",
+    "loaded": "Įkelta daugiau išvykimų",
+    "end": "Pagal tvarkaraštį iki {t} daugiau išvykimų nėra",
+    "limit": "Apie kitus išvykimus klauskite savo DI asistento su ViaFrei",
+    "refreshed": "Duomenys atnaujinti, sąrašas įkeltas iš naujo",
+    "failed": "Nepavyko įkelti – atidarykite dar kartą ir bandykite iš naujo",
+    "listNext": "Kiti {k} ({a}–{b} iš {n})",
+    "listShow": "Rodyti įrašus {a}–{b}",
+    "listEnd": "Sąrašo pabaiga (įrašų: {n})",
+    "listLoaded": "Įkelta dar įrašų: {k}"
+  },
+  "fuelRefresh": {
+    "refreshed": "Kainų ką tik paklausta iš naujo.",
+    "pending": "Dabartinių kainų kaip tik dabar klausiama.",
+    "queued": "Jūsų kainos užklausa eilėje {n} vietoje ir bus išsiųsta maždaug po {t} – tiekėjas leidžia vieną užklausą per minutę.",
+    "unavailable": "Kainų ką tik nepavyko užklausti iš naujo. Tai paskutinė žinoma kaina su jos laiku.",
+    "paused": "Tiesioginis atnaujinimas pristabdytas: mūsų užklausų biudžetas tiesioginiams atnaujinimams išnaudotas. Čia paskutinės išsaugotos kainos, kiekviena su savo laiku."
   }
 }

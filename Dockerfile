@@ -1,7 +1,7 @@
 # viafrei-web: the viafrei.de site shell (Astro SSR, node standalone adapter) and the files the edge
 # serves without it, in one small image (viafrei-web#2).
 #
-#   docker run -p 8792:8792 -e DIGEST_URL=http://digest:8791 IMAGE
+#   docker run -p 8792:8792 -e VIAFREI_API_URL=http://api:8080 IMAGE
 #
 #   /app/packages/web/dist/server/entry.mjs     the shell, port 8792; the bundle is self-contained
 #                                               (vite.ssr.noExternal), so no node_modules ship

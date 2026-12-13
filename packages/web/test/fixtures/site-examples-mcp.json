@@ -1,0 +1,303 @@
+{
+ "_about": "SYNTHETIC, like the API mock's unrecorded answers: one whole tools/call result per example key the site asks viafrei-mcp (src/lib/site-examples.ts SITE_EXAMPLES, the same tool and arguments), in the shape src/lib/mcp-client.ts hands the store (content, structuredContent, _meta) and src/lib/site-examples-project.ts reads. Each result is built so that it projects to the answer recorded in asks.json (same figures, names, attribution and sources); none was asked of a live server. The charging key's result is the RECORDED call in try-it.json (asked of mcp.viafrei.de on 2026-11-04), with a SYNTHETIC _meta (the attribution and register ids recorded in asks.json), which the recording client did not keep. test/mcp-stub.ts serves them over loopback Streamable HTTP, each asOf reset to the stub's age.",
+ "examples": {
+  "roads": {
+   "tool": "check_autobahn_traffic",
+   "args": {
+    "roads": [
+     "A8"
+    ],
+    "language": "de"
+   },
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "A8: kein Stau, 5 Sperrungen, 74 Baustellen."
+     }
+    ],
+    "structuredContent": {
+     "asOf": "2026-11-05T18:47:31.000Z",
+     "byRoad": [
+      {
+       "road": "A8",
+       "counts": {
+        "jams": 0,
+        "closures": 5,
+        "roadworks": 74
+       }
+      }
+     ],
+     "events": []
+    },
+    "_meta": {
+     "attribution": "Verkehrsdaten: Autobahn GmbH des Bundes (https://verkehr.autobahn.de)",
+     "sources": [
+      "autobahn"
+     ],
+     "registerSources": [
+      "autobahn"
+     ]
+    }
+   }
+  },
+  "lorryPark": {
+   "tool": "find_parking",
+   "args": {
+    "road": "A3",
+    "kind": "truck",
+    "limit": 1,
+    "language": "de"
+   },
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "A3: 345 Lkw-Parkplätze, 1 meldet eine Belegung."
+     }
+    ],
+    "structuredContent": {
+     "asOf": "2026-11-05T18:47:31.000Z",
+     "road": "A3",
+     "kind": "truck",
+     "facilitiesInScope": 345,
+     "withoutOccupancy": 344,
+     "facilities": []
+    },
+    "_meta": {
+     "attribution": "LKW-Parken: © Lkw-Parken BAB Deutschland / Bundesministerium für Verkehr (BMV) 2026 — GeoNutzV, Daten verändert (https://mobilithek.info/offers/110000000002465001) · OSM-Standortdaten: © OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright; Lizenz: ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/) · Ladepunkte: Eco-Movement via Mobilithek, CC BY 4.0, bearbeitet (https://mobilithek.info/offers/954064102947180544; Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) · TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen (BASt), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), bearbeitet (https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/LCL/location-code-list.html)",
+     "sources": [
+      "mobilithek_truckpark_static_geonutzv",
+      "osm",
+      "mobilithek_afir_ecomovement",
+      "bast_lcl"
+     ],
+     "registerSources": [
+      "mobilithek_truckpark_static_geonutzv",
+      "osm",
+      "mobilithek_afir_ecomovement",
+      "bast_lcl"
+     ]
+    }
+   }
+  },
+  "hydrogen": {
+   "tool": "find_hydrogen_station",
+   "args": {
+    "place": "Frankfurt am Main",
+    "vehicle": "truck",
+    "language": "de"
+   },
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Frankfurt - Hanauer Landstr., 4,5 km: Hanauer Landstr. 334, 60314 Frankfurt am Main."
+     }
+    ],
+    "structuredContent": {
+     "asOf": "2026-11-05T18:47:31.000Z",
+     "place": "Frankfurt am Main",
+     "vehicle": "truck",
+     "radiusKm": 25,
+     "stations": [
+      {
+       "name": "Frankfurt - Hanauer Landstr.",
+       "addressText": "Hanauer Landstr. 334, 60314 Frankfurt am Main",
+       "distanceM": 4500
+      }
+     ]
+    },
+    "_meta": {
+     "attribution": "Wasserstofftankstellen: H2 Mobility Deutschland GmbH & Co. KG via Mobilithek, CC BY 4.0, bearbeitet (https://mobilithek.info/offers/608445319190814720; Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) · Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert) (https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html; Lizenz: dl-de/by-2-0, https://www.govdata.de/dl-de/by-2-0)",
+     "sources": [
+      "mobilithek_h2_stations",
+      "bkg_gvisys"
+     ],
+     "registerSources": [
+      "mobilithek_h2_stations",
+      "bkg_gvisys"
+     ]
+    }
+   }
+  },
+  "weatherLand": {
+   "tool": "check_weather_warnings",
+   "args": {
+    "place": "Bayern",
+    "language": "de"
+   },
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Bayern: 3 amtliche Warnungen, höchste Stufe 1 (FROST)."
+     }
+    ],
+    "structuredContent": {
+     "asOf": "2026-11-05T18:47:31.000Z",
+     "place": "Bayern",
+     "available": true,
+     "degraded": false,
+     "lookaheadHours": 24,
+     "highestLevel": 1,
+     "warnings": [
+      {
+       "event": "FROST",
+       "level": 1
+      },
+      {
+       "event": "FROST",
+       "level": 1
+      },
+      {
+       "event": "FROST",
+       "level": 1
+      }
+     ]
+    },
+    "_meta": {
+     "attribution": "Datenbasis: Deutscher Wetterdienst, zusammengefasst (https://www.dwd.de/copyright; Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) · Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert) (https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html; Lizenz: dl-de/by-2-0, https://www.govdata.de/dl-de/by-2-0)",
+     "sources": [
+      "dwd",
+      "bkg_gvisys"
+     ],
+     "registerSources": [
+      "dwd",
+      "bkg_gvisys"
+     ]
+    }
+   }
+  },
+  "transit": {
+   "tool": "check_transit_disruption",
+   "args": {
+    "region": "Nordrhein-Westfalen",
+    "language": "de"
+   },
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Nordrhein-Westfalen: 17 % von 7036 Fahrten verspätet (letzte 60 Minuten)."
+     }
+    ],
+    "structuredContent": {
+     "asOf": "2026-11-05T18:47:31.000Z",
+     "region": {
+      "name": "Nordrhein-Westfalen"
+     },
+     "thin": false,
+     "lateShare": 0.1686,
+     "tripsLate": 1186,
+     "tripsObserved": 7036,
+     "windowMinutes": 60,
+     "shareAlikeNote": "Diese Angaben stehen unter CC BY-SA (Share-alike), so lizenziert sie die Quelle; unsere Bearbeitung geben wir unter CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) weiter: wer sie weitergibt oder daraus etwas Neues ableitet, muss das Ergebnis unter derselben Lizenz und mit dieser Quellenangabe weitergeben."
+    },
+    "_meta": {
+     "attribution": "Echtzeitdaten: DELFI e.V. via Mobilithek, CC BY-SA, bearbeitet (https://mobilithek.info/offers/858688352316981248; Lizenz: CC BY-SA, https://www.dcat-ap.de/def/licenses/cc-by-sa) · Fahrplandaten: DELFI e.V., CC BY 4.0, bearbeitet (https://www.opendata-oepnv.de; Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)",
+     "sources": [
+      "delfi_rt_tu",
+      "delfi_static"
+     ],
+     "registerSources": [
+      "delfi_rt_tu",
+      "delfi_static"
+     ]
+    }
+   }
+  },
+  "charging": {
+   "tool": "find_charging_station",
+   "args": {
+    "place": "Leipzig",
+    "min_power_kw": 150,
+    "language": "de"
+   },
+   "resultFrom": "try-it.json",
+   "_meta": {
+    "attribution": "Ladepunkte: Eco-Movement via Mobilithek, CC BY 4.0, bearbeitet (https://mobilithek.info/offers/954064102947180544; Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) · Ladepunkt-Verfügbarkeit: Eco-Movement via Mobilithek, CC BY 4.0, bearbeitet (https://mobilithek.info/offers/955166494396665856; Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) · Ladesäulenregister: Bundesnetzagentur.de, CC BY 4.0, bearbeitet (https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenkarte/start.htm; Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) · Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert) (https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html; Lizenz: dl-de/by-2-0, https://www.govdata.de/dl-de/by-2-0)",
+    "sources": [
+     "mobilithek_afir_ecomovement",
+     "mobilithek_afir_ecomovement_dyn",
+     "bnetza_lsr",
+     "bkg_gvisys"
+    ],
+    "registerSources": [
+     "mobilithek_afir_ecomovement",
+     "mobilithek_afir_ecomovement_dyn",
+     "bnetza_lsr",
+     "bkg_gvisys"
+    ]
+   }
+  },
+  "parking": {
+   "tool": "find_parking",
+   "args": {
+    "place": "Münster Hbf",
+    "kind": "car_park",
+    "only_with_free_spaces": true,
+    "language": "de"
+   },
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Parkhaus Bahnhofstraße, 0,2 km: 190 von 320 Plätzen frei."
+     }
+    ],
+    "structuredContent": {
+     "asOf": "2026-11-05T18:47:31.000Z",
+     "place": "Münster Hauptbahnhof",
+     "facilities": [
+      {
+       "name": "Parkhaus Bahnhofstraße",
+       "spacesFree": 190,
+       "spacesTotal": 320,
+       "distanceKm": 0.2
+      },
+      {
+       "name": "Parkhaus Engelenschanze",
+       "spacesFree": 120,
+       "spacesTotal": 300,
+       "distanceKm": 0.5
+      },
+      {
+       "name": "Parkhaus Bremer Platz",
+       "spacesFree": 80,
+       "spacesTotal": 250,
+       "distanceKm": 0.6
+      },
+      {
+       "name": "Parkhaus Stubengasse",
+       "spacesFree": 60,
+       "spacesTotal": 400,
+       "distanceKm": 0.9
+      },
+      {
+       "name": "Parkhaus Aegidii",
+       "spacesFree": 45,
+       "spacesTotal": 500,
+       "distanceKm": 1.1
+      }
+     ]
+    },
+    "_meta": {
+     "attribution": "Parkhausbelegung Münster — Datenquelle: Stadt Münster, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert (https://opendata.stadt-muenster.de/dataset/parkleitsystem-parkhausbelegung-aktuell) · OSM-Standortdaten: © OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright; Lizenz: ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/) · Ladepunkte: chargecloud GmbH via Mobilithek, CC0 1.0 (https://mobilithek.info/offers/978597062404620288) · Haltestellendaten: DELFI e.V. (zentrales Haltestellenverzeichnis), CC BY 4.0, bearbeitet (https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite; Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)",
+     "sources": [
+      "muenster_pls",
+      "osm",
+      "mobilithek_afir_chargecloud_stat",
+      "delfi_zhv"
+     ],
+     "registerSources": [
+      "muenster_pls",
+      "osm",
+      "mobilithek_afir_chargecloud_stat",
+      "delfi_zhv"
+     ]
+    }
+   }
+  }
+ }
+}

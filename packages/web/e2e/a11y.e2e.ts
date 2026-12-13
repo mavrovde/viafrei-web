@@ -1,6 +1,6 @@
 /**
  * Accessibility of every page of the map in every live language (#381 item 6),
- * against the BUILT shell with tiles from the stub digest:
+ * against the BUILT shell with tiles from the API stand-in:
  *   - axe-core's audit of every page in light AND dark colour scheme runs in its own
  *     files, `a11y-axe-<k>.e2e.ts` (a11y-axe.ts), so that no one file holds most of the run;
  *   - the keyboard path reaches the skip link, the header and the language list,
@@ -15,18 +15,18 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { searchPath } from "../src/site/search.js";
 import { a11yPaths } from "./a11y-axe.js";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 const PORT = 8801;
 let shell: ChildProcess;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 let browser: Browser;
 const paths = a11yPaths();
 
 beforeAll(async () => {
-  stub = await startStubDigest({});
+  stub = await startApiStandIn();
   shell = await startShell(PORT, {
-    DIGEST_URL: stub.url,
+    VIAFREI_API_URL: stub.url,
     IMPRESSUM_NAME: "A11y Probe",
     IMPRESSUM_STREET: "Probeweg 4",
     IMPRESSUM_CITY: "00000 Probe",

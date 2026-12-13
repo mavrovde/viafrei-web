@@ -88,7 +88,54 @@ export type Departure = {
   readonly destination: string | null;
   readonly platform: string | null;
   readonly travel: TravelMode;
+  /** The route's own colour when the answer carries one that a badge's text reaches 4.5:1 on (`lineColourOf`); else null. */
+  readonly colour?: LineColour | null;
 };
+
+/**
+ * The fields of a departure that carry its route's colours (GTFS `route_color`, `route_text_color`; the API's Release B,
+ * "#RRGGBB" or null, the key always present). Null, or an answer before that release, keeps the mode's token, as now.
+ */
+export const LINE_COLOUR_FIELD = "lineColor";
+export const LINE_TEXT_COLOUR_FIELD = "lineTextColor";
+/** The two inks a feed colour may carry its line name in: `--on-line` and `--on-line-ink` of the tokens. */
+export const LINE_INK = { light: "#ffffff", dark: "#131a24" } as const;
+/** WCAG's text floor, the one `web-contrast.mjs` applies. */
+export const LINE_CONTRAST_MIN = 4.5;
+export type LineColour = { readonly bg: string; readonly ink: "light" | "dark" };
+const channel = (c: number): number => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+const luminanceOf = (hex: string): number => {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+};
+const contrastOf = (a: string, b: string): number => {
+  const [hi, lo] = [luminanceOf(a), luminanceOf(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+};
+const hexOf = (raw: unknown): string | null => {
+  if (typeof raw !== "string") return null;
+  const m = /^#?([0-9a-f]{6})$/iu.exec(raw.trim());
+  return m === null ? null : `#${m[1]!.toLowerCase()}`;
+};
+/**
+ * The route's own colour (prod 0.11.7's `lineColourOf`), when it is a six-digit colour and white or ink reaches 4.5:1
+ * on it; null otherwise: the badge then takes its mode's token, never a colour that fails. The line name is written in
+ * the ink the route's text colour names (`text`: the ink nearer to it, white for a light text colour, ink for a dark
+ * one) when that ink reaches 4.5:1, else in the better of the two (no fill reads 4.5:1 with both inks, so a text colour
+ * that would not read never wins). The page allows no inline style: the text takes one of the two ink tokens, never
+ * the feed's exact text colour.
+ */
+export function lineColourOf(raw: unknown, text: unknown = null): LineColour | null {
+  const bg = hexOf(raw);
+  if (bg === null) return null;
+  const light = contrastOf(bg, LINE_INK.light);
+  const dark = contrastOf(bg, LINE_INK.dark);
+  if (Math.max(light, dark) < LINE_CONTRAST_MIN) return null;
+  const fg = hexOf(text);
+  const named: "light" | "dark" | null = fg === null ? null : contrastOf(fg, LINE_INK.light) <= contrastOf(fg, LINE_INK.dark) ? "light" : "dark";
+  if (named !== null && (named === "light" ? light : dark) >= LINE_CONTRAST_MIN) return { bg, ink: named };
+  return { bg, ink: light >= dark ? "light" : "dark" };
+}
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
@@ -112,6 +159,7 @@ export function departureOf(x: unknown): Departure | null {
     destination: str(x["destination"]),
     platform: str(x["platform"]),
     travel: travelModeOf({ routeType: int(x["routeType"]), line, category }),
+    colour: lineColourOf(x[LINE_COLOUR_FIELD], x[LINE_TEXT_COLOUR_FIELD]),
   };
 }
 
@@ -185,7 +233,15 @@ export function platformText(lang: Lang, mode: TravelMode, p: string): string {
 }
 
 /** The line as a badge, keyed on its mode. */
-export const lineBadge = (line: string, mode: TravelMode): string => `<span class="pcard__badge" data-mode="${mode}"><span class="pcard__badgetext" translate="no">${esc(line)}</span></span>`;
+export function lineBadge(line: string, mode: TravelMode, colour: LineColour | null = null): string {
+  const name = `<span class="pcard__badgetext" translate="no">${esc(line)}</span>`;
+  if (colour === null) return `<span class="pcard__badge" data-mode="${mode}">${name}</span>`;
+  // the line's own colour as an SVG fill, so a forced-colours page drops it (`.pcard__badgebg`) and keeps the outline
+  return (
+    `<span class="pcard__badge pcard__badge--own pcard__badge--${colour.ink}" data-mode="${mode}">` +
+    `<svg class="pcard__badgebg" aria-hidden="true" focusable="false" viewBox="0 0 1 1" preserveAspectRatio="none"><rect width="1" height="1" fill="${colour.bg}"/></svg>${name}</span>`
+  );
+}
 
 /** The rail-replacement badge: the bus pictogram and the word in the page's language. */
 const sevBadge = (lang: Lang): string => `<span class="pcard__sev"><span aria-hidden="true">🚌</span> ${esc(BLOCKS_COPY[lang].place.stations.replacementBus)}</span>`;
@@ -197,10 +253,23 @@ export function departureStateHtml(lang: Lang, d: Pick<Departure, "cancelled" | 
   return `<span class="pcard__state pcard__state--${st.kind}${st.strong ? " pcard__state--strong" : ""}"><span aria-hidden="true">${st.symbol}</span> ${word}</span>`;
 }
 
-/** One row of the board. */
-export function departureRow(lang: Lang, d: Departure, now: Date): string {
+/**
+ * How a board writes its rows beyond the place card's table: the table's class, its caption (the station display's
+ * head line, #1083) and the place column's words (#1092 item 3: "Gleis 8 D-G", "Steig 11", "Bussteig 85
+ * (Ersatzverkehr)"; null keeps the short "Gl. 7").
+ */
+export type BoardTableOptions = {
+  readonly tableClass?: string;
+  readonly caption?: { readonly id: string; readonly html: string } | null;
+  readonly place?: ((d: Departure) => string | null) | null;
+  /** The rows past `shown` go in a second body (`tbody.pcard__rest#<id>`), the same columns, folded by the caller's toggle. */
+  readonly fold?: { readonly shown: number; readonly id: string } | null;
+};
+
+/** One row of the board; `place` words the place column as the station display says it. */
+export function departureRow(lang: Lang, d: Departure, now: Date, place: BoardTableOptions["place"] = null): string {
   const s = BLOCKS_COPY[lang].place.stations;
-  const line = d.line === null ? "–" : lineBadge(d.line, d.travel);
+  const line = d.line === null ? "–" : lineBadge(d.line, d.travel, d.colour ?? null);
   const pf = d.platform ?? "";
   const sev = d.travel === "sev" ? `<span class="pcard__sevline">${sevBadge(lang)}${pf === "" ? ` ${esc(s.replacementStop)}` : ""}</span>` : "";
   const dest = d.destination === null ? null : destinationShown(d.destination);
@@ -209,9 +278,10 @@ export function departureRow(lang: Lang, d: Departure, now: Date): string {
     dest === null
       ? `<span class="pcard__dest">–</span>`
       : isReplacementStopCode(dest)
-        ? `<span class="pcard__dest">${esc(fill(s.toReplacement, { d: "\u0000" })).replace("\u0000", titled(dest))}</span>`
+        ? `<span class="pcard__dest">${esc(fill(s.toReplacement, { d: "\u0000" })).replace("\u0000", () => titled(dest))}</span>`
         : `<span class="pcard__dest" translate="no" title="${esc(dest)}">${esc(dest)}</span>`;
-  const platform = pf === "" ? "–" : `<span translate="no">${esc(platformText(lang, d.travel, pf))}</span>`;
+  const said = pf === "" || place === null ? null : place(d);
+  const platform = pf === "" ? "–" : said === null ? `<span translate="no">${esc(platformText(lang, d.travel, pf))}</span>` : `<span class="stlive__gleis" translate="no">${esc(said)}</span>`;
   return (
     `<tr class="pcard__dep${d.cancelled ? " pcard__dep--cancelled" : ""}" data-mode="${d.travel}"><td class="pcard__when">${departureWhenHtml(lang, d, now)}</td><td class="pcard__lc">${line}</td>` +
     `<td class="pcard__to">${sev}${destHtml}</td><td class="pcard__pf">${platform}</td><td class="pcard__st">${departureStateHtml(lang, d)}</td></tr>`
@@ -219,12 +289,19 @@ export function departureRow(lang: Lang, d: Departure, now: Date): string {
 }
 
 /** The board: a table of five columns, its heads in the page's language; `fromWord` heads an arrivals board's origins. */
-export function departuresTable(lang: Lang, deps: readonly Departure[], now: Date, fromWord: string | null = null): string {
+export function departuresTable(lang: Lang, deps: readonly Departure[], now: Date, fromWord: string | null = null, opts: BoardTableOptions = {}): string {
   const k = BLOCKS_COPY[lang].board;
   const head =
     `<thead><tr><th scope="col">${esc(k.colTime)}</th><th scope="col">${esc(k.colLine)}</th>` +
     `<th scope="col">${esc(fromWord ?? k.colTo)}</th><th scope="col">${esc(k.colPlatform)}</th><th scope="col">${esc(k.colNote)}</th></tr></thead>`;
-  return `<table class="pcard__board">${head}<tbody>${deps.map((d) => departureRow(lang, d, now)).join("")}</tbody></table>`;
+  const cap = opts.caption ?? null;
+  const caption = cap === null ? "" : `<caption class="stlive__cap" id="${cap.id}">${cap.html}</caption>`;
+  const row = (d: Departure): string => departureRow(lang, d, now, opts.place ?? null);
+  const fold = opts.fold ?? null;
+  const shown = fold === null ? deps : deps.slice(0, fold.shown);
+  const rest = fold === null ? [] : deps.slice(fold.shown);
+  const restBody = fold === null || rest.length === 0 ? "" : `<tbody class="pcard__rest" id="${fold.id}">${rest.map(row).join("")}</tbody>`;
+  return `<table class="${opts.tableClass ?? "pcard__board"}">${caption}${head}<tbody>${shown.map(row).join("")}</tbody>${restBody}</table>`;
 }
 
 /**

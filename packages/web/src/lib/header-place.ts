@@ -78,8 +78,8 @@ export function blockHeaderPlace(
     hrefs: scopeHrefs(path, place?.slug !== undefined ? placePath(lang, place.slug) : null),
     why: t(lang, "place.why"),
     scopeOn: label === null ? "germany" : "place",
-    // 2.4.5 review: the nationwide figures ("Ganz Deutschland") are the home's band (`#now`); a place page has none, so its note goes there
-    noteHref: source === "page" ? `${pathFor("start", lang)}#now` : "#now",
+    // the nationwide figures ("Ganz Deutschland") are the home's band (`#now`); a place page carries no note (PlaceBlock.astro)
+    noteHref: "#now",
     head: { ip: source === "ip" && label !== null, at: label !== null, label },
     island: true,
     chip: label,

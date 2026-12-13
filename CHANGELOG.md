@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.0](https://github.com/mavrovde/viafrei-web/compare/v0.11.11...v0.12.0) (2026-12-13)
+
+
+### Added
+
+* the site reads only viafrei-api, never the digest ([#177](https://github.com/mavrovde/viafrei-web/issues/177)) ([edc15d1](https://github.com/mavrovde/viafrei-web/commit/edc15d10de5cdb48efa761157b1a89ae34c399b4))
+
 ## [0.11.11](https://github.com/mavrovde/viafrei-web/compare/v0.11.10...v0.11.11) (2026-12-11)
 
 

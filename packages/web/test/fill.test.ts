@@ -6,10 +6,8 @@
  * its error state with its sentence, never left blank.
  */
 import { describe, expect, it } from "vitest";
-import { all } from "@viafrei/design/testing";
 import { fillScript, PANEL_DEADLINE_MS, placeFill, TILE_SHOW_BY_MS, tilePlaceholder, withDeadline } from "../src/lib/fill.js";
-import { errorTile, fetchTiles, type FetchLike } from "../src/lib/tiles.js";
-import { tileRoute } from "../src/lib/fragment-route.js";
+import { errorTile } from "../src/lib/tiles.js";
 import { FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_RETRY_MS } from "../src/lib/fuel-refresh.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 
@@ -17,66 +15,16 @@ import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 // The server half
 // ---------------------------------------------------------------------------
 
-/** A digest whose tiles answer after `slow[id]` ms (default at once). */
-function digest(slow: Record<string, number> = {}): FetchLike {
-  return (url, init) =>
-    new Promise((resolve, reject) => {
-      const id = /\/internal\/tiles\/([a-z]+)/.exec(url)?.[1] ?? "";
-      const fact = url.includes("view=fact");
-      const t = setTimeout(() => {
-        resolve({
-          status: 200,
-          headers: { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "tile-cadence-seconds": "60" })[n] ?? null },
-          text: () => Promise.resolve(fact ? `<section class="tile tile--fact is-ok" id="fact-${id}"><p>1</p></section>` : `<section class="tile is-ok" id="tile-${id}"><p>42</p></section>`),
-        });
-      }, slow[id] ?? 0);
-      init.signal.addEventListener("abort", () => {
-        clearTimeout(t);
-        const e = new Error("aborted");
-        e.name = "AbortError";
-        reject(e);
-      });
-    });
-}
 
 describe("the first render", () => {
-  it("a fast panel is in the first HTML; a slow one is a loading placeholder carrying its same-origin path — and the page does not wait for it", async () => {
-    const t0 = Date.now();
-    const tiles = await fetchTiles("de", { baseUrl: "http://digest", timeoutMs: 2_000, deadlineMs: 120, fetchImpl: digest({ fuel: 1_500, jams: 1_500 }) });
-    expect(Date.now() - t0).toBeLessThan(600);
-    expect(tiles.lifts).toMatchObject({ fetched: "ok", html: '<section class="tile is-ok" id="tile-lifts"><p>42</p></section>' });
-    expect(tiles.fuel.fetched).toBe("deferred");
-    expect(tiles.fuel.html).toMatch(/^<section class="tile is-loading" id="tile-fuel" aria-labelledby="tile-fuel-title" aria-busy="true" data-vf-fill="\/fragment\/tile\?id=fuel&amp;lang=de" data-vf-shape="tile" data-vf-id="tile-fuel">/);
-    expect(tiles.jams.fetched).toBe("deferred");
-  });
 
   it("no layout jump: the placeholder is the error tile's box — the same elements, classes and order, only the state and the words differ", () => {
     const shape = (h: string): string => h.replace(/>[^<]*</g, "><").replace(/ (aria-busy|data-vf-[a-z]+)="[^"]*"/g, "").replace(/is-(loading|error)/, "is-X");
     expect(shape(tilePlaceholder("fuel", "Tanken", "de", "/fragment/tile?id=fuel&lang=de"))).toBe(shape(errorTile("fuel", "de")));
   });
 
-  it("a digest that ANSWERS with an error is the error tile at once — only a timeout is deferred, because asking again would not change an error", async () => {
-    const failing: FetchLike = () => Promise.resolve({ status: 500, headers: { get: () => null }, text: () => Promise.resolve("") });
-    const tiles = await fetchTiles("de", { baseUrl: "http://digest", timeoutMs: 2_000, deadlineMs: 100, fetchImpl: failing });
-    expect(tiles.fuel.fetched).toBe("error");
-    expect(all(tiles.fuel.html, ".tile.is-error").length).toBeGreaterThan(0);
-  });
 
-  it("without a deadline (every other page) nothing changes: the 2 s tile deadline and the error tile", async () => {
-    const tiles = await fetchTiles("de", { baseUrl: "http://digest", timeoutMs: 150, fetchImpl: digest({ fuel: 1_000 }) });
-    expect(tiles.fuel.fetched).toBe("error");
-  });
 
-  it("GET /fragment/tile answers one embedded tile, and refuses anything else", async () => {
-    const o = { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest() };
-    const ok = await tileRoute(new Request("http://shell/fragment/tile?id=fuel&lang=de"), o);
-    expect(ok.status).toBe(200);
-    expect(await ok.text()).toBe('<section class="tile is-ok" id="tile-fuel"><p>42</p></section>');
-    for (const q of ["id=nope&lang=de", "id=fuel&lang=ja", "id=fuel", "lang=de"]) expect((await tileRoute(new Request(`http://shell/fragment/tile?${q}`), o)).status, q).toBe(400);
-    expect((await tileRoute(new Request("http://shell/fragment/tile?id=fuel&lang=de", { method: "POST" }), o)).status).toBe(405);
-    const down: FetchLike = () => Promise.resolve({ status: 500, headers: { get: () => null }, text: () => Promise.resolve("") });
-    expect((await tileRoute(new Request("http://shell/fragment/tile?id=fuel&lang=de"), { ...o, fetchImpl: down })).status).toBe(502);
-  });
 
   it("the deadline is half a second, and withDeadline gives the fallback, never a rejection", async () => {
     expect(PANEL_DEADLINE_MS).toBe(500);
@@ -176,7 +124,7 @@ function page(panels: Node[], answers: Record<string, Answer | Answer[]>, reduce
 }
 
 const run = async (w: unknown): Promise<void> => {
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- running the shipped script is the point
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped script is the point
   new Function("window", fillScript())(w);
   for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
 };

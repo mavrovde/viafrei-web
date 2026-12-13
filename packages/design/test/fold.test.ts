@@ -16,6 +16,11 @@ describe("#1176/#1177: liftCredits takes the named credit lines out of a fold's 
     const r = liftCredits(`${A}${BODY}${B}`, (b) => b.includes("credit--"));
     expect(r).toEqual({ rest: `${A}${BODY}`, lifted: B });
   });
+  it("a line inside a legal notice block stays in its notice, whole; the lines around it are lifted", () => {
+    const notice = `<div class="credit-osmst" data-osm-stations="1">${A}<p class="tile__licence">offer</p></div>`;
+    const r = liftCredits(`${B}${BODY}${notice}${A}`);
+    expect(r).toEqual({ rest: `${BODY}${notice}`, lifted: `${B}${A}` });
+  });
   it("nothing to lift: the content as it was", () => {
     expect(liftCredits(BODY)).toEqual({ rest: BODY, lifted: "" });
   });

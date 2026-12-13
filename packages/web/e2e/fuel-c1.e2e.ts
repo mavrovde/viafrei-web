@@ -9,13 +9,12 @@
  * MCP listener are loopback stand-ins; nothing here reaches a provider.
  */
 import type { ChildProcess } from "node:child_process";
-import { createServer, request as httpRequest } from "node:http";
-import type { AddressInfo } from "node:net";
+import { request as httpRequest } from "node:http";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { POPULAR_PLACES, popularSlug } from "../src/site/places.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
 import { API, BEARER } from "../test/refresh-api.js";
 
 const PORT = 8834;
@@ -25,31 +24,13 @@ const PATH = `/de/place/${popularSlug(PLACE)}`;
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
 let mcp: { url: string; refreshes: string[]; close(): Promise<void> };
 
 /** viafrei-api's refresh door (the main app's 2.6.60): records every fuel refresh it is asked and answers it `refreshed`; no local answers. */
+/** viafrei-api's stand-in: the contract mock's answers, and `POST /v1/refreshes` recorded behind the site key (401 without it). */
 async function startMcp(): Promise<typeof mcp> {
-  const refreshes: string[] = [];
-  const server = createServer((req, res) => {
-    if (req.method === "POST" && req.url === "/v1/refreshes") {
-      // viafrei-api refuses a refresh without the site's key (401), so a site that stopped sending it is refused here too.
-      if (req.headers.authorization !== BEARER) {
-        res.writeHead(401, { "content-type": "application/problem+json" }).end(JSON.stringify({ title: "Unauthorized", status: 401 }));
-        return;
-      }
-      let body = "";
-      req.on("data", (c: Buffer) => (body += c.toString("utf8")));
-      req.on("end", () => {
-        refreshes.push(body);
-        res.writeHead(201, { "content-type": "application/json" }).end(JSON.stringify({ data: { id: "1", source: "fuel-prices-de", state: "refreshed", createdAt: new Date().toISOString(), settledAt: new Date().toISOString(), reason: null, reused: false, queue: null } }));
-      });
-      return;
-    }
-    res.writeHead(404, { "content-type": "application/json" }).end("{}");
-  });
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
-  return { url: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`, refreshes, close: () => new Promise<void>((r) => server.close(() => r())) };
+  const s = await startApiStandIn({ refreshAuth: BEARER });
+  return { url: s.url, refreshes: s.refreshes, close: () => s.close() };
 }
 
 /** A raw GET with EXACTLY these headers — `fetch` (undici) rewrites the Fetch Metadata the walk forges. */
@@ -79,15 +60,13 @@ function rawPost(path: string, headers: Record<string, string>, body: string): P
 }
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true });
   mcp = await startMcp();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: API.key, WEB_TILE_TIMEOUT_MS: "2000" });
+  shell = await startShell(PORT, { VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: API.key, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
   await mcp?.close();
 });
 beforeEach(() => {
@@ -130,7 +109,9 @@ describe("a place page's document render never asks Tankerkönig (#981 C1)", () 
     await page.goto(`${BASE}${PATH}`, { waitUntil: "networkidle" });
     await page.locator("#pcard-fuel .pcard__fuelslot").scrollIntoViewIfNeeded();
     await page.waitForSelector("#pcard-fuel .pcard__fuelout .pcard__fresh--refreshed", { timeout: 10_000 });
-    expect(mcp.refreshes).toEqual([JSON.stringify({ source: "fuel-prices-de", subject: { at: `ags:${PLACE.ags}` } })]);
+    // asked at the Gemeinde's point, answered as that Gemeinde (`snap`), as the fuel slot's fragment reads its prices
+    expect(mcp.refreshes).toHaveLength(1);
+    expect(JSON.parse(mcp.refreshes[0] ?? "{}")).toMatchObject({ source: "fuel-prices-de", subject: { at: expect.stringMatching(/^pt:52\.5\d*,13\.4\d*$/u), snap: true } });
     expect(gets).toHaveLength(1);
     expect(gets[0]).toContain(`/fragment/place-fuel?place=${popularSlug(PLACE)}&lang=de`);
     // the cards themselves are not re-read: no fill marker, no POST
@@ -145,7 +126,7 @@ describe("a place page's document render never asks Tankerkönig (#981 C1)", () 
     expect(await page.locator("[data-vf-fill]").count()).toBe(0);
     await page.locator("#pcard-fuel .pcard__fuelslot").scrollIntoViewIfNeeded();
     await page.waitForSelector("#pcard-fuel .pcard__fuelout .place-fuel", { timeout: 10_000 });
-    expect(await page.locator("#pcard-fuel .pcard__fuelout").textContent()).toBe("refused");
+    expect(await page.locator("#pcard-fuel .pcard__fuelout").textContent()).toBe("Die Preise werden nur einer Person gezeigt, die diese Seite ansieht.");
     await ctx.close();
     const cross = await fetch(`${BASE}/fragment/place`, { method: "POST", headers: { "user-agent": CHROME, "content-type": "application/json", "sec-fetch-site": "cross-site", "sec-fetch-mode": "cors", origin: "https://example.org" }, body: JSON.stringify({ at: `ags:${PLACE.ags}`, lang: "de", how: "page" }) });
     expect(cross.status).toBeLessThan(500);
@@ -153,13 +134,14 @@ describe("a place page's document render never asks Tankerkönig (#981 C1)", () 
   });
 
   it("review B1: the marker's POST replayed with a NAVIGATION's forged headers (same-origin, navigate/document) asks nothing; a fetch's shape asks once", async () => {
-    const body = JSON.stringify({ at: `ags:${PLACE.ags}`, lang: "de", how: "page" });
+    // a point: its cards carry the prices, so a person's request asks the refresh (a Gemeinde's fuel slot asks its own, #1065)
+    const body = JSON.stringify({ at: "pt:52.52,13.405", lang: "de", how: "page" });
     const nav = { "user-agent": CHROME, "sec-fetch-site": "same-origin", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document", "sec-fetch-user": "?1" };
     expect((await rawPost("/fragment/place", nav, body)).status).toBeLessThan(500);
     expect((await rawPost("/fragment/place", { "user-agent": CHROME, "sec-fetch-site": "same-origin" }, body)).status).toBeLessThan(500);
     expect(mcp.refreshes).toEqual([]);
     // the control: the same POST in the shape a page script sends it
     expect((await rawPost("/fragment/place", { "user-agent": CHROME, "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" }, body)).status).toBe(200);
-    expect(mcp.refreshes).toEqual([JSON.stringify({ source: "fuel-prices-de", subject: { at: `ags:${PLACE.ags}` } })]);
+    expect(mcp.refreshes).toEqual([JSON.stringify({ source: "fuel-prices-de", subject: { at: "pt:52.52,13.405" } })]);
   });
 });

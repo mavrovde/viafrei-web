@@ -115,7 +115,13 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Open in maps app"
-    }
+    },
+    "germanOnlyText": "Text only in German",
+    "translationPending": "translation pending",
+    "fullText": "Full text",
+    "autoTranslation": "Automatic translation",
+    "originalGerman": "Original (German)",
+    "translatedNote": "Translated automatically by ViaFrei; the German original is binding."
   },
   "mw": {
     "page": {
@@ -137,6 +143,10 @@
       "byDirection": "By direction",
       "direction": "{dir}: {counts}",
       "noDirection": "no direction given",
+      "nextClosure": "Next planned full closure: {where}, from {t}",
+      "jamTotalsHead": "Delay per direction",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "The {road} now: jams, closures and roadworks, live from Autobahn GmbH – with every junction and interchange.",
       "stand": "as of {t}",
       "n": {
@@ -185,7 +195,11 @@
       "title": "{road} {exit}: traffic jams, roadworks, closures now – ViaFrei",
       "plain": "{road} {exit}: closures, jams and roadworks at this junction, live from the motorway operator.",
       "introNow": "At {junction} on the {road}, reported now: {counts} ({stand}).",
-      "introQuiet": "At {junction} on the {road}, nothing is reported at the moment ({stand})."
+      "introQuiet": "At {junction} on the {road}, nothing is reported at the moment ({stand}).",
+      "nav": "Along the {road}",
+      "prev": "Previous: {junction}",
+      "next": "Next: {junction}",
+      "whole": "The whole {road}"
     },
     "cards": {
       "kind": {
@@ -225,6 +239,7 @@
       "dataDate": "data as of {d}",
       "sources": "sources: {list}",
       "quiet": "Nothing reported:",
+      "refBlock": "Bridges and borders",
       "checked": "checked {t}",
       "never": "not read yet",
       "onAsk": "prices on request"
@@ -267,6 +282,20 @@
       "more": "{n} more reasons in the lists below.",
       "grouped": "{n} ×",
       "reasonsLabel": "Reasons",
+      "how": {
+        "head": "How the traffic light is set",
+        "red": "Red for a full closure of the carriageway, a wrong-way driver, objects, people or animals on the road, an accident with a closure, a weather warning of level {red} or a jam with a delay of {m} minutes or more.",
+        "yellow": "Yellow for a shorter jam, roadworks narrowing the road, another traffic warning, a weather warning of level {yellow}, slippery roads in the road-weather forecast, a closed entry or exit — or when a source is missing or out of date.",
+        "green": "Green only when none of this is reported and the Autobahn GmbH reports, the Deutscher Wetterdienst warnings and, for every state in the area, a police source of its own are current. Green is no guarantee of a clear road.",
+        "position": "With your position, everything within the chosen radius along the motorway that lies ahead of you in the chosen direction counts; what lies behind you or on the other carriageway does not. More than {km} away from the motorway, it is counted from the nearest junction.",
+        "read": "Read: the Autobahn GmbH (closures, jams, traffic warnings, roadworks), police and state traffic messages (for the states we hold a source of their own for), the bridge states in Schleswig-Holstein and the Deutscher Wetterdienst (warnings, road weather).",
+        "notRead": "No colour from: detours, border crossings, lorry networks, parking and charging. A state with no current police source of its own keeps the light at yellow."
+      },
+      "pos": {
+        "here": "at your position",
+        "ahead": "{km} ahead of you",
+        "away": "{km} away"
+      },
       "sight": {
         "autobahnStale": "Limited sight: the Autobahn GmbH reports may be out of date (as of {t})",
         "autobahnMissing": "Limited sight: the Autobahn GmbH reports cannot be read right now"
@@ -297,6 +326,7 @@
       "note": "The other motorway's traffic light is the one its own page shows for this interchange, by the same rule; grey means we have not read it just now.",
       "connects": "connects with {roads}",
       "relatedHead": "Connected without an interchange",
+      "relatedRows": "Spurs and interruptions",
       "relatedLink": "{road} at this point",
       "spur": "branches off the {road} at {junction}",
       "joins": "the {road} begins or ends on it at {junction}",
@@ -347,7 +377,13 @@
       "osmCap": "Shown: {n} of {m}, in road order. Choose a stretch to see all.",
       "osm": "More car parks mapped by OpenStreetMap",
       "offer": "These entries come from our database derived from OpenStreetMap. We send a complete machine-readable copy (CSV) under the ODbL 1.0 free of charge on request – contact details in the {link}.",
-      "offerLink": "imprint"
+      "offerLink": "imprint",
+      "sa": {
+        "headTrucklounge": "Lorry parks from the “{db}” database (ODbL), held separately — not cross-checked with the entries above",
+        "headNrwPr": "P+R sites from {db} ({lic}), held separately — not cross-checked with the entries above",
+        "offer": "These entries come from our database derived from “{db}”. We send the database we use publicly – without the entries the publisher marks confidential – as a machine-readable copy (CSV) under the ODbL 1.0, free of charge on request – contact details in the {link}.",
+        "notHeld": "no current occupancy reading held"
+      }
     },
     "charging": {
       "head": "Charging",
@@ -430,6 +466,7 @@
       "title": "Schematic map of the {road}",
       "desc": "The {road} from {a} to {b}, drawn schematically through its junctions, with the reported closures, roadworks and jams.",
       "schematic": "Schematic: the line joins the points of the Location Code List in their order – not to scale, not a navigation map. Where the list has a gap, the line breaks too.",
+      "gap": "Broken between {a} and {b}: the Location Code List gives no course in between, so we draw no line there.",
       "sources": "Map sources",
       "legend": "Legend",
       "closure": "Closure",
@@ -439,8 +476,11 @@
       "notDrawn": "{n} reports lie too far from the line and are in the lists only.",
       "stand": "As of {t}",
       "parking": "Service area or lorry park",
+      "amenities": "Facilities per the publisher",
       "charging": "Charging station",
-      "weather": "Road-weather station"
+      "weather": "Road-weather station",
+      "warning": "Stretch with an official DWD warning",
+      "marksCredit": "Warning marks:"
     },
     "rules": {
       "head": "On every motorway",
@@ -528,7 +568,37 @@
         "playground": "no playground",
         "wifi": "no Wi-Fi",
         "security": "no secured site"
-      }
+      },
+      "chips": {
+        "legend": "Show only sites with:",
+        "truck": "Lorry spaces",
+        "free": "free now",
+        "nearLegend": "Nearby according to OpenStreetMap:",
+        "nearHint": "As the crow flies, within a fixed radius of the site, not from its publisher. Where nothing is named: unknown, not ruled out — OpenStreetMap holds named objects only.",
+        "stated": {
+          "n_zero": {
+            "other": "{k} of {n} sites state any facilities — for the rest they are unknown, not ruled out.",
+            "one": "{k} of {n} sites states any facilities — for the rest they are unknown, not ruled out."
+          },
+          "n_one": {
+            "other": "{k} of {n} site state any facilities — for the rest they are unknown, not ruled out.",
+            "one": "{k} of {n} site states any facilities — for the rest they are unknown, not ruled out."
+          },
+          "n_few": {
+            "other": "{k} of {n} sites state any facilities — for the rest they are unknown, not ruled out.",
+            "one": "{k} of {n} sites states any facilities — for the rest they are unknown, not ruled out."
+          },
+          "n_many": {
+            "other": "{k} of {n} sites state any facilities — for the rest they are unknown, not ruled out.",
+            "one": "{k} of {n} sites states any facilities — for the rest they are unknown, not ruled out."
+          },
+          "n_other": {
+            "other": "{k} of {n} sites state any facilities — for the rest they are unknown, not ruled out.",
+            "one": "{k} of {n} sites states any facilities — for the rest they are unknown, not ruled out."
+          }
+        }
+      },
+      "nearRoad": "Nearby per OpenStreetMap (straight line, access not checked): {list}"
     },
     "intro": {
       "route": "The {road} runs from {a} to {b}",
@@ -541,6 +611,12 @@
       "interchanges": {
         "one": " ({n} of them an interchange)",
         "other": " ({n} of them interchanges)"
+      },
+      "gap": "; its course is broken between {a} and {b}",
+      "gaps2": "; its course is broken between {a} and {b} and between {c} and {d}",
+      "gapsN": {
+        "one": "; its course is broken in {n} place",
+        "other": "; its course is broken in {n} places"
       },
       "end": "."
     },
@@ -697,6 +773,66 @@
         "weihnacht1": "Christmas Day",
         "weihnacht2": "Boxing Day"
       }
+    },
+    "filter": {
+      "head": "Stretch and direction",
+      "from": "From",
+      "to": "To",
+      "start": "Start",
+      "end": "End",
+      "dir": "Direction",
+      "both": "both directions",
+      "towards": "towards {name}",
+      "layers": "Show",
+      "layer": {
+        "events": "Reports",
+        "parking": "Parking",
+        "charging": "Charging",
+        "weather": "Weather",
+        "cameras": "Cameras"
+      },
+      "apply": "Show",
+      "whole": "Whole motorway",
+      "shown": "Shown: from {a} to {b}",
+      "shownDir": "only towards {name}",
+      "noDirection": "Reports with no recognisable direction stay visible in both directions.",
+      "noLayer": "No layer selected – choose above what to show.",
+      "all": "All",
+      "none": "None",
+      "allLabel": "Select all layers",
+      "noneLabel": "None – clear all layers",
+      "typed": {
+        "AS": "{n} junction",
+        "AK": "{n} interchange",
+        "AD": "{n} three-way interchange"
+      },
+      "radiusStart": "Start of your radius ({a})",
+      "radiusEnd": "End of your radius ({b})"
+    },
+    "you": {
+      "youLabel": "You are here",
+      "youBetween": "between {a} and {b}",
+      "youAt": "at {a}",
+      "youEntry": "If you join at the nearest entry, {junction} ({km} from your location), you are here",
+      "youEntryPlace": "If you join at the nearest entry, {junction} ({km} from {place}), you are here",
+      "towards": "{km} towards {to}",
+      "towardsEntry": "{km} from the entry towards {to}",
+      "here": "here, where you are",
+      "hereEntry": "at the entry",
+      "crow": "as the crow flies",
+      "mapEntry": "Nearest entry {junction} – dashed line to your position",
+      "mapEntryIp": "Nearest entry {junction} – dashed line to your approximate location",
+      "mapEntryChosen": "Nearest entry {junction} – dashed line to the chosen place",
+      "ahead": "{km} ahead of you",
+      "behind": "{km} behind you",
+      "aheadEntry": "{km} from the entry, ahead of you",
+      "behindEntry": "{km} from the entry, behind you",
+      "behindMore": {
+        "one": "{n} behind you",
+        "other": "{n} behind you"
+      },
+      "mapAhead": "Stretch ahead of you",
+      "mapBehind": "Stretch behind you"
     }
   },
   "fuel": {
@@ -822,9 +958,14 @@
       "free": "{n} free",
       "pct": "{p} % occupied",
       "full": "full",
-      "closed": "closed"
+      "closed": "closed",
+      "near": {
+        "osm": "Nearby per OpenStreetMap (straight line): {list}",
+        "charger": "Nearby (straight line): {list}"
+      }
     },
     "stations": {
+      "here": "this station",
       "none": "The timetable has no stop within {d}.",
       "error": "We cannot name the nearby stops and their departures right now.",
       "mode": {
@@ -851,7 +992,46 @@
         "stand": "Bay {p}",
         "noForecast": "no forecast"
       },
-      "timetable": "timetable"
+      "timetable": "timetable",
+      "survey": {
+        "label": "BFRK survey, unchecked",
+        "labelChecked": "BFRK survey",
+        "labelBy": "survey by {by}",
+        "lifts": {
+          "one": "{n} lift",
+          "other": "{n} lifts"
+        },
+        "ramps": {
+          "one": "{n} ramp",
+          "other": "{n} ramps"
+        },
+        "guidance": {
+          "one": "{n} platform with a tactile guidance strip",
+          "other": "{n} platforms with tactile guidance strips"
+        },
+        "boardingLevel": {
+          "one": "{n} platform with level boarding",
+          "other": "{n} platforms with level boarding"
+        },
+        "boardingLimited": {
+          "one": "{n} platform partly step-free",
+          "other": "{n} platforms partly step-free"
+        },
+        "boardingNone": {
+          "one": "{n} platform not step-free",
+          "other": "{n} platforms not step-free"
+        },
+        "stepFreeYes": "step-free",
+        "stepFreePartial": "partly step-free"
+      },
+      "facilities": "Facilities",
+      "facility": {
+        "elevator": "Lifts",
+        "escalator": "Escalators",
+        "travelator": "Moving walkways",
+        "other": "Other units"
+      },
+      "outOfService": "out of service"
     },
     "needs": {
       "lead": "The nearest within {d}, according to OpenStreetMap",
@@ -903,10 +1083,19 @@
     "ampel": {
       "head": "Traffic light for {place}",
       "scope": "Within {km} of {place}.",
-      "sightRoads": "Limited view: the traffic messages for this place cannot be read right now"
+      "sightRoads": "Limited view: the traffic messages for this place cannot be read right now",
+      "map": {
+        "title": "Map: {km} around",
+        "desc": "Reasons marked on the map: {n}. The list of reasons is the map in words.",
+        "caption": "Schematic map – not for navigation.",
+        "stand": "As of {t}"
+      }
     },
     "motorways": {
-      "lead": "Motorways within {d}, nearest first"
+      "lead": "Motorways within {d}, nearest first",
+      "pageLink": "All reports on the {road} →",
+      "indexLink": "All motorways",
+      "near": "Nearby"
     },
     "neighbours": {
       "lead": "The nearest large and medium-sized towns within {d}, each with the lamp of its motorways:",
@@ -1117,6 +1306,27 @@
         "noOccupancy": "the city publishes no occupancy — whether a bay is free is not known",
         "onSite": "the signs on site apply"
       }
+    },
+    "lorry": {
+      "head": "For lorries",
+      "block": "Lorry restrictions within {km} km ({who}):",
+      "odblHeld": "a separate database under ODbL 1.0",
+      "more": "More entries in range: {n}",
+      "moreUnnamed": "of them with no street given: {m}",
+      "unnamedOnly": "Entries in range, none with a street given: {n}",
+      "notAllClear": "This is not an all-clear: the signs on site apply.",
+      "priority": "Lorry priority network: nearest section {d}",
+      "priorityRoads": "Lorry priority routes in range: {roads} (nearest section {d})",
+      "long": "Long-lorry positive network nearby: {roads}",
+      "hamburg2015": "Hamburg, as of 2015",
+      "binding": "What binds is the Annex to § 2(1) of the LKWÜberlStVAusnV.",
+      "notice": "The publisher states that the data make no claim to be complete or correct, have no legal or official meaning, and are not suitable for navigation or similar purposes.",
+      "hbCondition": "VMZ Bremen's heights and weights are shown as published (read on {date}). Only the signs on site are binding; the data is not for route guidance. A missing entry does not mean there is no restriction.",
+      "banNote": "Lorry bans are shown here as information, not legal advice: only the signs on site say whom and when a ban binds.",
+      "heavyTransport": "Oversize and heavy transport network: nearest section {d}",
+      "heavyTransportNote": "The oversize and heavy transport network helps with an application in VEMAGS and is no permit: an oversize or heavy transport needs its own permit or authorisation (§ 29(3), § 46(1) StVO), and the signs on site apply. The network is the LBV's compilation of the routes most often needed; it names no permitted dimensions, weights or axle loads, and the route a transport may take is the one its permit sets.",
+      "noneListed": "no lorry restriction listed within {km} km ({who}) — this is not an all-clear, the signs on site apply",
+      "direction": "direction {dir}"
     }
   },
   "board": {
@@ -1206,6 +1416,7 @@
       "liftUnknown": "state unknown",
       "liftReason": "Reason: {r}",
       "liftNumber": "unit no. {n}",
+      "liftPlatform": "platform {p}",
       "liftsNone": "No lifts or escalators are listed for this station.",
       "liftsError": "The lifts and escalators cannot be read right now.",
       "liftKind": {
@@ -1242,6 +1453,7 @@
         "track": "Platform {p}",
         "stop": "Stop {p}",
         "stand": "Bus stand {p}",
+        "standSev": "Bus stand {p} (rail replacement)",
         "groups": {
           "track": "Platform",
           "stop": "Stop",
@@ -1320,7 +1532,9 @@
       "roadsNone": "No traffic report within {d}.",
       "roadsError": "The traffic reports cannot be read right now.",
       "map": "Map: the station in the centre, the stops with their letters",
-      "alerts": "Alerts at this stop"
+      "alerts": "Alerts at this stop",
+      "back": "Back to {name}",
+      "stopLead": "{d} from {name} station"
     },
     "parkingCharging": {
       "title": "Parking and charging",
@@ -1344,7 +1558,10 @@
       "found": "{n} results for “{q}”",
       "none": "No station matches “{q}”.",
       "allIn": "All stations in {land}",
-      "count": "{n} stations"
+      "count": "{n} stations",
+      "nearHead": "Stations near you",
+      "nearLead": "The nearest stations to {place}, as the crow flies:",
+      "nearNone": "We know of no station within {km} km of {place}."
     }
   },
   "state": {
@@ -1372,6 +1589,7 @@
     "indexTitle": "The 16 German Länder: motorways now",
     "indexDescription": "All 16 German Länder with the reports on their motorways, as of {stand}.",
     "indexLead": "The 16 German Länder, each with its own page: the motorways now, the largest towns and the neighbouring Länder.",
+    "indexMap": "Map of the 16 Länder, each with its lamp",
     "indexNothing": "nothing reported",
     "firstLine": "Motorways in {land}: {counts}",
     "roads": "Roads",
@@ -1453,7 +1671,19 @@
     "outOfOrder": "out of order",
     "staleOnly": "status from {t} — possibly out of date",
     "type2": "Type 2",
-    "stand": "as of {t}"
+    "stand": "as of {t}",
+    "fuelTitle": "{name} in {town}: fuel station",
+    "fuelTitleNoTown": "{name}: fuel station",
+    "fuelDescription": "Fuel station {name}, {address}: address, the last reported fuel prices with their time, charging stations and the motorway junction nearby.",
+    "fuelLead": "The fuel station with its address, its last reported prices and what is nearby.",
+    "prices": "Fuel prices",
+    "loading": "Loading prices …",
+    "failed": "The prices cannot be fetched right now.",
+    "noScript": "This page needs JavaScript to load the prices.",
+    "wholeDay": "Open around the clock",
+    "around": "Nearby",
+    "nearFuel": "Fuel stations nearby",
+    "allFuel": "Fuel prices in Germany"
   },
   "lmap": {
     "layers": "Layers",
@@ -1490,5 +1720,107 @@
     "mapHot": "with a closure or jam now",
     "mapHead": "Overview",
     "nothing": "nothing reported"
+  },
+  "road": {
+    "lead": "Closures and roadworks on the {road}, from the reports of the road authorities and the police.",
+    "leadLand": "Closures and roadworks on the {road} in {land}, from the reports of the road authorities and the police.",
+    "closures": "Closures: {n}",
+    "works": "Roadworks: {n}",
+    "now": "In force now",
+    "soon": "Announced",
+    "ended": "Ended in the last 7 days",
+    "none": "No closure and no roadworks are reported on the {road} at the moment.",
+    "since": "since {t}",
+    "until": "until {t}",
+    "endedAt": "ended {t}",
+    "near": "near {place}",
+    "noPoint": "The publisher gave no location.",
+    "germanOnly": "The report's own text is on the German page.",
+    "detour": "Detour via {via}",
+    "more": "More reports: {n}",
+    "stand": "As of {t}",
+    "places": "Places on the {road}",
+    "sources": "Sources",
+    "title": "{road} {place}: closures and roadworks now",
+    "titleNoPlace": "{road}: closures and roadworks now",
+    "descNow": "{road} now: {counts}. Places, times and detours, as of {stand}.",
+    "descQuiet": "{road}: no closure and no roadworks reported at the moment, as of {stand}."
+  },
+  "mwIndex": {
+    "townHits": "“{q}” on these motorways",
+    "atJunctions": "at {junctions}",
+    "near": "Motorways within {d} of {place}:",
+    "nearNone": "No motorway within {d} of {place}.",
+    "hint": "By number, junction or town, for example 7.",
+    "noMatch": "No motorway, junction or town “{q}” found.",
+    "page": {
+      "nothing": "nothing reported",
+      "liveError": "The live figures cannot be read right now; the motorway pages may still answer.",
+      "stale": "Figures as of {t} – not current, so none are shown.",
+      "countsNote": "We compute these figures once per Autobahn GmbH read, with the same queries your AI assistant answers from; each motorway's page lists every report on its own."
+    },
+    "extras": {
+      "search": "Find a motorway",
+      "searchButton": "Search",
+      "sort": "Order",
+      "sortWorst": "Most affected now first",
+      "sortNumber": "By number",
+      "found": {
+        "one": "{n} motorway for “{q}”",
+        "other": "{n} motorways for “{q}”"
+      },
+      "noMatch": "No motorway with the number “{q}”.",
+      "showAll": "Show all",
+      "worstNote": "First the motorways with the most closures and jams together, then by the longest reported delay, the other warnings and the roadworks.",
+      "mapHead": "Overview"
+    },
+    "seo": {
+      "description": "German motorway roadworks and closures now: {list} reported – every Autobahn with its map, live from the motorway operator.",
+      "head": "On the motorways now",
+      "on": "{what} on {roads}",
+      "none": {
+        "closures": "no closure",
+        "jams": "no jam",
+        "roadworks": "no roadworks"
+      },
+      "unread": "No current figures: {roads}"
+    },
+    "connects": "connects with {roads}",
+    "label": "All motorways"
+  },
+  "refresh": {
+    "label": "Refresh this card",
+    "updated": "Card updated",
+    "failed": "As of {t} – refresh failed"
+  },
+  "sid": {
+    "head": "Truck-parking occupancy (Toll Collect, SID)",
+    "button": "Show occupancy",
+    "accept": "By clicking you accept the {terms} (section 2, truck parking).",
+    "terms": "terms of use",
+    "noScript": "Occupancy is loaded only after the click, which needs JavaScript.",
+    "loading": "Loading occupancy …",
+    "error": "Occupancy is not available right now.",
+    "none": "No occupancy is reported for these lorry parks right now.",
+    "notice": "The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's {terms}, section 2, apply."
+  },
+  "pager": {
+    "more": "More departures",
+    "loaded": "More departures loaded",
+    "end": "No further departures until {t} in the timetable",
+    "limit": "Ask your AI assistant with ViaFrei for further departures",
+    "refreshed": "Data updated, list reloaded",
+    "failed": "Could not be loaded – open again to retry",
+    "listNext": "Next {k} ({a}–{b} of {n})",
+    "listShow": "Show entries {a}–{b}",
+    "listEnd": "End of the list ({n} entries)",
+    "listLoaded": "{k} more entries loaded"
+  },
+  "fuelRefresh": {
+    "refreshed": "The prices were just asked for again.",
+    "pending": "The current prices are being asked for right now.",
+    "queued": "Your price request is queued at position {n} and will be sent in about {t} – the provider allows one request a minute.",
+    "unavailable": "The prices could not be asked for again just now. This is the last known price with its time.",
+    "paused": "Live refresh is paused: our request budget for live refreshes is spent. These are the last stored prices, each with its time."
   }
 }

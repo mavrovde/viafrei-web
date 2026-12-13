@@ -174,6 +174,8 @@ export type NowMeta = {
   readonly freshness?: readonly { readonly family: string; readonly dataAsOf: string | null }[];
   /** meta.around (the parking answer's): what lies around the asked point beside the list, as the API sends it; absent when an answer carries none. */
   readonly around?: Readonly<Record<string, unknown>>;
+  /** meta.related (the crossings answer's, Release B): the motorways related to the road that it does not cross; absent when an answer carries none. */
+  readonly related?: readonly unknown[];
 };
 export type GermanyNow = {
   readonly data: { readonly tiles?: NowTiles; readonly facts?: NowFacts };
@@ -241,6 +243,7 @@ export function metaOf(meta: unknown): NowMeta | null {
     notesByFamily: isObj(meta["notesByFamily"]) ? (meta["notesByFamily"] as NowMeta["notesByFamily"]) : {},
     ...(Array.isArray(meta["freshness"]) ? { freshness: meta["freshness"].filter(isObj).flatMap(freshnessOf) } : {}),
     ...(isObj(meta["around"]) ? { around: meta["around"] } : {}),
+    ...(Array.isArray(meta["related"]) ? { related: meta["related"] as readonly unknown[] } : {}),
   };
 }
 

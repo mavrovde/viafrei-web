@@ -1,6 +1,6 @@
 /**
- * #1070 against the REAL built shell and the REAL digest renderer over the fixture (no database, no network; the
- * fixture's boundary is `real-digest.ts` BORDER_TOWNS): an emulated browser position in Flensburg shows local cards,
+ * #1070 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP; no database, no
+ * network): an emulated browser position in Flensburg shows local cards,
  * in Strasbourg Kehl's cards under the honest line with the motorway crossing, in Paris and in Reykjavik (outside the
  * old box) "Ganz Deutschland" and never an error — in de, en and tr. Nothing about an outside position is stored.
  */
@@ -8,24 +8,24 @@ import type { ChildProcess } from "node:child_process";
 import { all } from "@viafrei/design/testing";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8901;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const WORDS = {

@@ -1,5 +1,5 @@
 /**
- * #1092 against the REAL built shell and the REAL digest (Köln Hbf's fixture board: an RE from bus stand 85, an ICE
+ * #1092 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (Köln Hbf's fixture board: an RE from bus stand 85, an ICE
  * at 8 D-G, a KVB tram at its platform 11, the register's tracks 1–11): real tracks only under "Gleis", the filters
  * apply on change with no Apply button, every choice is in the address and comes back from it, the reset clears them,
  * the departures/arrivals switch, and a browser without scripts filters through the <noscript> button. The source half
@@ -9,7 +9,7 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8934;
@@ -19,17 +19,17 @@ const CARD = "#pcard-station-board";
 const WAIT = { timeout: 2000 } as const;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const open = async (query = "", js = true): Promise<Page> => {

@@ -20,7 +20,15 @@ const NOW = new Date("2026-12-01T18:45:00Z");
 const DOM = { lat: 50.9413, lon: 6.9583 };
 type Env = { data: unknown; meta: BlockRead["meta"] };
 const envOf = (id: string): Env => snapshotOf<Env>(id) ?? exampleOf<Env>(id);
-const read = (id: string, data: unknown, meta: Partial<BlockRead["meta"]> = {}): BlockRead => ({ data, meta: { ...envOf(id).meta, notesByFamily: {}, ...meta }, heldMs: 0, stale: false });
+/** A read of `id` with the recorded meta and `meta` over it; a parking read lists no OpenStreetMap car park unless `meta` plants some. */
+const read = (id: string, data: unknown, meta: Partial<BlockRead["meta"]> = {}): BlockRead => ({
+  data,
+  meta: { ...envOf(id).meta, notesByFamily: {}, ...(id === "listParkingOptions" ? { around: { ...envOf(id).meta.around, osmCarParks: [] } } : {}), ...meta },
+  heldMs: 0,
+  stale: false,
+});
+/** The recorded parking meta's `around` with the OpenStreetMap car parks `osm`. */
+const osmAround = (osm: unknown[]): Partial<BlockRead["meta"]> => ({ around: { ...envOf("listParkingOptions").meta.around, osmCarParks: osm } });
 const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
 const pageOf = (reads: Partial<PlaceCardReads>) => renderPlaceCards("de", { ...none, ...reads }, { label: "Köln", slug: "koeln", now: NOW });
 const cardIn = (html: string, id: string): string => {
@@ -45,7 +53,7 @@ describe("the weather card: today's DWD road-surface forecast on every day", () 
     const card = cardIn(html, "warnings");
     expect(text(all(card, ".pcard__lead")[0]!)).toBe(BLOCKS_COPY.de.place.warnings.clear);
     expect(card).toContain("Modellvorhersage (Lauf 18:00)");
-    expect(card).toContain("Die nächsten Stunden an Koeln-Ost AK");
+    expect(card).toContain('Die nächsten Stunden an <span translate="no">Koeln-Ost AK</span>');
     // the recorded run from 18:00 UTC on; 18:00 is over at 18:45, so 19:00 UTC (20:00 in Berlin) is the first
     const rows = all(card, "ul.pcard__deps li").map(text);
     expect(rows).toHaveLength(ROAD_WEATHER_HOURS);
@@ -101,8 +109,7 @@ describe("OpenStreetMap's car parks: today's compass word and twin rules", () =>
   const site = (name: string, n: number, e = 0) => ({ ...base, name, distanceM: Math.round(Math.hypot(n, e)), location: at(n, e) });
   const osmRow = (name: string | null, n: number, e = 0, located = true) => ({ id: `way/${String(n)}`, ...(name === null ? {} : { name }), distanceM: Math.round(Math.hypot(n, e)), ...(located ? { location: at(n, e) } : {}) });
   const card = (sites: unknown[], osm: unknown[], from: PlaceCardReads["at"] | null = DOM) => {
-    const nearby = read("listNearby", { ...(snapshotOf<Env>("listNearby")?.data as object), osmParking: osm });
-    return cardIn(pageOf({ parking: read("listParkingOptions", sites), nearby, ...(from === null || from === undefined ? {} : { at: from }) }), "parking");
+    return cardIn(pageOf({ parking: read("listParkingOptions", sites, osmAround(osm)), ...(from === null || from === undefined ? {} : { at: from }) }), "parking");
   };
   const osmLines = (html: string) => all(html.slice(html.indexOf("pcard__osm")), "li").map(text);
 
@@ -203,15 +210,15 @@ describe("P+R NRW's share-alike rows: a block of their own, never counted or com
   });
 
   it("where OpenStreetMap maps a car park inside 5 km, no site beyond 5 km is listed, nor P+R NRW's (the Alsdorf shape)", () => {
-    const nearby = (osm: unknown[]) => read("listNearby", { ...(snapshotOf<Env>("listNearby")?.data as object), osmParking: osm });
+    const withOsm = (rows: unknown[], osm: unknown[]) => read("listParkingOptions", rows, { attribution: [...meta.attribution, prLine], ...osmAround(osm) });
     const far = [row("Parkhaus Weit", 33_000, "park_nrw_parken"), row("P+R Ferne", 33_500, PR_FAMILY), { ...row("Ohne Abstand", 0, "park_nrw_parken"), distanceM: null }];
-    const card = cardIn(pageOf({ parking: parking(far), nearby: nearby([null, { id: "way/0", name: "Ohne Abstand" }, { id: "way/1", name: "Am Markt", distanceM: 300, location: at(300) }]) }), "parking");
+    const card = cardIn(pageOf({ parking: withOsm(far, [null, { id: "way/0", name: "Ohne Abstand" }, { id: "way/1", name: "Am Markt", distanceM: 300, location: at(300) }]) }), "parking");
     expect(card).not.toContain("Parkhaus Weit");
     expect(blockOf(card)).toBe("");
     expect(all(card, ".pcard__lead")).toHaveLength(0);
     expect(all(card, "ul.pcard__list li").map((li) => text(li).split(" · ")[0])).toEqual(["Am Markt"]);
     // OpenStreetMap only beyond 5 km: today's rings as before
-    const wide = cardIn(pageOf({ parking: parking(far), nearby: nearby([{ id: "way/2", name: "Weit weg", distanceM: 6000, location: at(6000) }]) }), "parking");
+    const wide = cardIn(pageOf({ parking: withOsm(far, [{ id: "way/2", name: "Weit weg", distanceM: 6000, location: at(6000) }]) }), "parking");
     expect(wide).toContain("Parkhaus Weit");
     expect(blockOf(wide)).not.toBe("");
   });
@@ -360,5 +367,51 @@ describe("the coach places' and bays' facts: today's reading of the publisher's 
     for (const coaches of [2.5, 0, "3"]) expect(coachParkingFactsOf(null, { coaches }).coaches).toBeNull();
     expect(coachParkingFactsOf("  ", {}).remark).toBeNull();
     expect(streetParkingFactsOf(null, { vehicles: "", max_minutes: 1.5 }, 2)).toEqual({ rules: [], maxMinutes: null, vehicles: null, bays: 2 });
+  });
+});
+
+describe("the motorways card's lamps and the first screen's road links (coordinator 2026-12-11)", () => {
+  const nearbyEnv = envOf("listNearby");
+  const junctions = (nearbyEnv.data as { junctions: readonly { road: string | null }[] }).junctions;
+  const roads = [...new Set(junctions.flatMap((j) => (j.road !== null && /^A\d{1,3}$/u.test(j.road) ? [j.road] : [])))];
+  const withMotorways = (motorways: unknown) => read("listNearby", { ...(nearbyEnv.data as object), motorways });
+  const lis = (html: string): readonly string[] => cardIn(html, "motorways").split("<li>").slice(1);
+
+  it("each listed motorway carries its road's lamp as the 0.11.7 dot, grey when the answer lists the road without one", () => {
+    expect(roads.length).toBeGreaterThan(0);
+    const [first, ...rest] = roads;
+    const html = pageOf({ nearby: withMotorways([{ road: first, junction: {}, motorway: { road: first, lamp: "red" }, sourceFamily: "osm" }, ...rest.map((r) => ({ road: r, junction: {}, sourceFamily: "osm" }))]) });
+    const firstRow = lis(html).find((x) => x.includes(`>${first!}</a>`))!;
+    expect(all(firstRow, "span.mw-lamp.mw-lamp--red").map((e) => all(e, "span.mw-lamp__dot").map((d) => d.attrs["aria-hidden"]))).toEqual([["true"]]);
+    for (const r of rest) expect(lis(html).find((x) => x.includes(`>${r}</a>`)), `${r}: no catalogue row, the grey lamp`).toContain("mw-lamp--grey");
+  });
+
+  it("Release B's motorways are the rows, nearest first, each junction a link to the road's page centred on it (#1000)", () => {
+    const row = (road: string, no: string | null, name: string, distanceM: number, lamp: string) => ({
+      road, junction: { code: 1, number: no, name, location: { lat: 50.9, lon: 6.9 }, distanceM }, motorway: { road, lamp }, sourceFamily: "bast_lcl",
+    });
+    const html = pageOf({ nearby: withMotorways([row("A3", "22", "Köln-Mülheim", 5200, "green"), row("A1", null, "Kreuz Köln-Nord", 8900, "red")]) });
+    const rows = lis(html);
+    expect(rows.map((x) => /class="shield"[^>]*>(A\d+)</u.exec(x)?.[1])).toEqual(["A3", "A1"]);
+    expect(all(rows[0]!, "a").map((e) => e.attrs["href"])).toContain("/de/autobahn/a3/exit-22-koeln-muelheim");
+    expect(all(rows[1]!, "a").map((e) => e.attrs["href"])).toContain("/de/autobahn/a1/exit-kreuz-koeln-nord");
+    expect(rows[1]).toContain("mw-lamp--red");
+    // the row's lamp is the road's own (its catalogue row): the contract states no junction-local lamp
+    const roadWide = lis(pageOf({ nearby: withMotorways([row("A3", "22", "Köln-Mülheim", 5200, "red"), row("A1", null, "Kreuz Köln-Nord", 8900, "amber")]) }));
+    expect(roadWide[0]).toContain("mw-lamp--red");
+    expect(roadWide[1]).toContain("mw-lamp--yellow");
+    // the junctions the answer also lists make no row of their own: the motorways are the card's rows
+    for (const r of roads.filter((x) => x !== "A1" && x !== "A3")) expect(rows.some((x) => x.includes(`>${r}</a>`)), r).toBe(false);
+  });
+
+  it("an answer that carries no motorways (a read that did not ask them) draws no lamp", () => {
+    expect(cardIn(pageOf({ nearby: read("listNearby", nearbyEnv.data) }), "motorways")).not.toContain("mw-lamp");
+  });
+
+  it("every first-screen road link names an anchor the page carries", () => {
+    const html = pageOf({ at: DOM, roads: read("listRoadConditions", envOf("listRoadConditions").data), nearby: read("listNearby", nearbyEnv.data) });
+    const hrefs = [...html.matchAll(/class="mw-in" href="#([^"]+)"/gu)].map((m) => m[1]!);
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const id of hrefs) expect(html, `#${id}`).toContain(`id="${id}"`);
   });
 });

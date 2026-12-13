@@ -92,8 +92,8 @@ describe("AC1: a call to any other host or service, in code or configuration, fa
     ["node:net's connect (its address helpers alone are allowed)", (r) => { put(r, PLANT, 'import { connect, isIP } from "node:net";\nexport const go = [connect, isIP];\n'); }, "the network module node:net"],
     ["node:dns outside its pending scope", (r) => { put(r, PLANT, 'import { lookup } from "node:dns";\nexport const go = lookup;\n'); }, "the network module node:dns"],
     ["a computed import", (r) => { put(r, PLANT, "export const go = (m: string) => import(m);\n"); }, "an import or require of a computed name"],
-    ["the web service given another backend's address", (r) => { edit(r, "docker-compose.yml", (s) => s.replace("      DIGEST_URL: http://digest:8791\n", "      DIGEST_URL: http://digest:8791\n      WEATHER_URL: http://weather:9000\n")); }, "the environment variable WEATHER_URL"],
-    ["the web service depending on another service", (r) => { edit(r, "docker-compose.yml", (s) => s.replace("      digest: { condition: service_healthy }\n    ports:\n", "      digest: { condition: service_healthy }\n      weather: { condition: service_healthy }\n    ports:\n")); }, "the host weather"],
+    ["the web service given another backend's address", (r) => { edit(r, "docker-compose.yml", (s) => s.replace("      VIAFREI_API_URL: http://api:8080\n", "      VIAFREI_API_URL: http://api:8080\n      WEATHER_URL: http://weather:9000\n")); }, "the environment variable WEATHER_URL"],
+    ["the web service depending on another service", (r) => { edit(r, "docker-compose.yml", (s) => s.replace("      api: { condition: service_healthy }\n    ports:\n", "      api: { condition: service_healthy }\n      weather: { condition: service_healthy }\n    ports:\n")); }, "the host weather"],
     ["an ENV of the Dockerfile", (r) => { edit(r, "Dockerfile", (s) => s.replace("USER 10001:10001\n", "ENV WEATHER_URL=http://weather:9000\nUSER 10001:10001\n")); }, "the environment variable WEATHER_URL"],
   ])("%s", (_name, plant, says) => {
     const v = judge(plant);
@@ -197,7 +197,7 @@ describe("AC3: a browser script behind consent and a map asset pass; the allow l
     const entries = parseAllow(readFileSync(join(REPO, ALLOW_FILE), "utf8"));
     for (const e of entries.filter((x) => x.cls === "pending")) expect(e.until, `${e.kind}:${e.value}`).toMatch(/^#\d+$/u);
     for (const e of entries.filter((x) => x.cls === "mcp")) expect(e.scope?.length, `${e.kind}:${e.value}`).toBeGreaterThan(0);
-    expect(entries.filter((x) => x.cls === "api").map((e) => `${e.kind}:${e.value}`)).toEqual(["env:VIAFREI_API_URL", "env:VIAFREI_API_KEY", "host:api"]);
+    expect(entries.filter((x) => x.cls === "api").map((e) => `${e.kind}:${e.value}`)).toEqual(["env:VIAFREI_API_URL", "env:VIAFREI_API_KEY", "host:api", "host:127.0.0.1:8080"]); // the last: a local stack's API, the origin without VIAFREI_API_URL
   });
 });
 

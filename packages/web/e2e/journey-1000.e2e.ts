@@ -1,36 +1,37 @@
 /**
- * #1000 (2.3.23), the owner's journey in a real browser against the BUILT shell and the REAL digest
- * (`real-digest.ts`): from a motorway to the motorway it crosses, to a town along it, to a neighbouring town, and
+ * #1000 (2.3.23), the owner's journey in a real browser against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
+ * (`api-stand-in.ts`): from a motorway to the motorway it crosses, to a town along it, to a neighbouring town, and
  * back to a motorway — each step one click, each showing its live state with its Stand, and the state a link carries
  * the state its target shows. Then a crawl of three hops from a motorway page and a place page: no link lands on a
  * missing or empty page, and no page is a dead end.
  *
- * The fixture's world (`real-digest.ts` `ALONG`): the A7 meets the A1 at its first junction, where the A1's one
- * closure lies (a red lamp); Köln lies along the A1 and the A3, Düsseldorf along the A3, Essen along none.
+ * The fixture's world: the A7 meets the A1 at its first junction, where the A1's one
+ * closure lies (a red lamp); Köln lies along the A1 and the A3, its neighbour Leverkusen along the A3, the A1 and the
+ * A59, Essen along none.
  */
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
 import { placePath } from "../src/site/places.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8817;
 const BASE = `http://127.0.0.1:${PORT}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The colour of a lamp element's class (`mw-lamp--red` → red). */
@@ -74,7 +75,7 @@ async function deskOpen(page: Page, sel: string): Promise<void> {
 }
 
 describe("#1000: the owner's journey, one click a step, each target agreeing with the link that led there", () => {
-  it("A7 → the A1 at the crossing (red) → Köln along the A1 → Düsseldorf next door → the A3 at Düsseldorf's exit", async () => {
+  it("A7 → the A1 at the crossing (red) → Köln along the A1 → Leverkusen next door → the A3 at Leverkusen's exit", async () => {
     const page = await browser.newPage();
     try {
       // 1. the A7: its crossings card names the A1 at the AD, with the A1's own lamp there — red, the A1 is closed there
@@ -112,22 +113,27 @@ describe("#1000: the owner's journey, one click a step, each target agreeing wit
       expect(rows.join("")).toMatch(/\/de\/autobahn\/a1\//);
       expect(rows.join("")).toMatch(/\/de\/autobahn\/a3\//);
 
-      // 4. one click: Düsseldorf from the Nachbarorte card — the line's state is the state Düsseldorf's page shows
+      // 4. one click: Leverkusen from the Nachbarorte card — the line's state is the state Leverkusen's page shows
       await deskOpen(page, "#pcard-neighbours");
-      const nb = page.locator(`#pcard-neighbours li:has(a[href="${placePath("de", "duesseldorf")}"])`).first();
+      const nb = page.locator(`#pcard-neighbours li:has(a[href="${placePath("de", "leverkusen")}"])`).first();
       const nbState = colourOf(await nb.locator(".mw-lamp").getAttribute("class"));
       expect(nbState).not.toBe("none");
-      await Promise.all([page.waitForURL(new RegExp(`${placePath("de", "duesseldorf")}$`)), nb.locator(`a[href="${placePath("de", "duesseldorf")}"]`).click()]);
+      await Promise.all([page.waitForURL(new RegExp(`${placePath("de", "leverkusen")}$`)), nb.locator(`a[href="${placePath("de", "leverkusen")}"]`).click()]);
       await oneLamp(page);
       expect(await hasStand(page)).toBe(true);
 
-      // 5. one click: back to a motorway — the A3 centred on Düsseldorf's exit, its Ampel the row's lamp
+      // 5. one click: back to a motorway — the A3 centred on Leverkusen's exit. The row's lamp is the A3's own, road-wide
+      // (its catalogue row; the contract states no junction-local lamp), so it is the lamp the A3's page lights, not
+      // necessarily the exit-centred page's
       await deskOpen(page, "#pcard-motorways");
       const row = page.locator(`#pcard-motorways li:has(a[href^="${motorwayPath("de", "A3")}/"])`).first();
       const rowLamp = colourOf(await row.locator(".mw-lamp").first().getAttribute("class"));
+      expect(rowLamp).not.toBe("none");
       await Promise.all([page.waitForURL(/\/de\/autobahn\/a3\/.+/), row.locator(`a[href^="${motorwayPath("de", "A3")}/"]`).first().click()]);
-      expect(await litAmpel(page)).toBe(rowLamp);
+      expect(await litAmpel(page)).not.toBe("none");
       expect(await hasStand(page)).toBe(true);
+      await page.goto(`${BASE}${motorwayPath("de", "A3")}`, { waitUntil: "load" });
+      expect(await litAmpel(page), "the row's lamp is the A3's road-wide lamp").toBe(rowLamp);
     } finally {
       await page.close();
     }

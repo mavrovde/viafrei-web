@@ -1,5 +1,5 @@
 /**
- * #1088: the place choice, in a real browser against the REAL built shell and a stand-in digest (`stub-digest.ts`):
+ * #1088: the place choice, in a real browser against the REAL built shell and a stand-in API stand-in (`api-stand-in.ts`):
  * the headline "Live für [📍 X ▾] [🇩🇪 Ganz Deutschland]" in the first screen, the two-way switch (radio group
  * "Bereich") with and without JavaScript, and the search for an address, a postcode and a district in the headline —
  * with no address, postcode or typed text in any URL the page requests or shows (since #1112 the page's own address
@@ -16,24 +16,24 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { motorwayPath } from "../src/site/motorways.js";
 
 const PORT = 8941;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /**
@@ -127,10 +127,10 @@ describe("the two-way switch (#1088 AC 6)", () => {
     expect(await radio(page, "place-pill")).toBe("true");
     expect(await page.textContent("#place-upd")).toBe("aktualisiert für Köln");
     // #1113: both radios are a choice, kept on the click — going back keeps Köln, the place it went back to, and no
-    // point; #1112: the address follows the choice with the place's key
+    // point; #1112: the address follows the choice with the place's key (its page's slug since the place pages are the API's)
     const kept = await page.evaluate(() => JSON.parse(window.localStorage.getItem("viafrei.place") ?? "null") as { at: string; label: string; how: string } | null);
-    expect(kept).toMatchObject({ at: "ags:05315000", label: "Köln", how: "manual" });
-    expect(new URL(page.url()).search).toBe("?at=ags:05315000");
+    expect(kept).toMatchObject({ at: "slug:koeln", label: "Köln", how: "manual" });
+    expect(new URL(page.url()).search).toBe("?at=slug:koeln");
     await ctx.close();
   });
   // #1153: the echo is retired — the header's own headline names the place, on a wide screen and on a phone
@@ -180,7 +180,7 @@ describe("the two-way switch (#1088 AC 6)", () => {
   it("without JavaScript both radios are links: ?scope=de is all of Germany, the place radio leads back", async () => {
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 }, javaScriptEnabled: false });
     const page = await ctx.newPage();
-    const before = digest.hits.length;
+    const before = api.hits.length;
     await page.goto(`${BASE}/de?scope=de`, { waitUntil: "networkidle" });
     expect(await radio(page, "place-scope-de")).toBe("true");
     expect(await page.getAttribute("#place-pill", "href")).toBe("/de");
@@ -189,7 +189,7 @@ describe("the two-way switch (#1088 AC 6)", () => {
     expect(await page.locator("#place-head").isVisible()).toBe(true);
     expect(await page.getAttribute("#place-head", "method")).toBe("get");
     // no place's cards were asked for this render: "Ganz Deutschland" looks nothing up
-    expect(digest.hits.slice(before).filter((h) => h.startsWith("/internal/place/cards"))).toEqual([]);
+    expect(api.hits.slice(before).filter((h) => h.startsWith("/v1/place-cards"))).toEqual([]);
     await ctx.close();
   });
   it("on a motorway page too", async () => {
@@ -213,11 +213,11 @@ describe("search in the headline: address, postcode, district, point of interest
     await page.fill("#place-hq", "Wehlheiden");
     const opt = page.locator("#place-hresults li.place-sug", { hasText: "Wehlheiden" });
     await opt.waitFor({ timeout: 2000 });
-    expect(await opt.textContent()).toContain("Stadtteil");
-    expect(await opt.locator(".place-sug__map a").textContent()).toBe("Karte");
+    // the site's own list item (`site-search.ts` itemHtml): "name, town"; the kind word and map link were the old stub's markup
+    expect(await opt.textContent()).toContain("Wehlheiden, Kassel");
     expect(await page.getAttribute("#place-hq", "aria-expanded")).toBe("true");
     await opt.locator("a.place-opt").click();
-    await page.waitForFunction(() => document.getElementById("place-pill-label")?.textContent?.trim() === "Kassel-Wehlheiden");
+    await page.waitForFunction(() => (document.getElementById("place-pill-label")?.textContent ?? "").includes("Wehlheiden"));
     for (const u of urls) expect(u).not.toMatch(/Wehlheiden|dst%3A|dst:/iu);
     expect(urls.addresses.map((u) => new URL(u).search)).toEqual(["?at=dst:2891122"]);
     await ctx.close();
@@ -233,7 +233,9 @@ describe("search in the headline: address, postcode, district, point of interest
     expect(urls.addresses.map((u) => new URL(u).search)).toEqual(["?at=plz:34121"]);
     await ctx.close();
   });
-  it("an address whose house number is missing: the nearest is offered and said so; nothing of it in any URL", async () => {
+  // since the 12-09 API switch (viafrei-web#90) the site lists an address the API finds (here the nearest number it
+  // knows) under its postcode and picks the postcode: the street and number travel in no URL
+  it("an address whose house number is missing: the nearest the API knows is offered with its postcode; nothing of it in any URL", async () => {
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
     const page = await ctx.newPage();
     const urls = watch(page);
@@ -241,15 +243,16 @@ describe("search in the headline: address, postcode, district, point of interest
     await page.fill("#place-hq", "Wilhelmshöher Allee 100, Kassel");
     const opt = page.locator("#place-hresults li.place-sug", { hasText: "Wilhelmshöher" });
     await opt.waitFor({ timeout: 2000 });
-    expect(await opt.textContent()).toContain("Hausnummer 100 nicht gefunden – nächste: 99");
+    expect(await opt.locator(".place-opt__name").textContent()).toBe("Wilhelmshöher Allee 99, Kassel");
+    expect(await opt.locator(".place-opt__where").textContent()).toBe("· 34121 Kassel");
     await opt.locator("a.place-opt").click();
-    await page.waitForFunction(() => document.getElementById("place-pill-label")?.textContent?.trim() === "Wilhelmshöher Allee 99, Kassel");
+    await page.waitForFunction(() => document.getElementById("place-pill-label")?.textContent?.trim() === "34121 Kassel");
     for (const u of urls) expect(u).not.toMatch(/Wilhelm|Allee|pt%3A|pt:/iu);
-    expect(new URL(page.url()).search).toBe("");
+    expect(urls.addresses.map((u) => new URL(u).search)).toEqual(["?at=plz:34121"]);
     await ctx.close();
   });
   // owner 2026-10-28: "Main search must also provide search by poi additionaly"
-  it("a point of interest: typed, listed with its town and kind, picked — the headline names the POI", async () => {
+  it("a point of interest: typed, listed with its town, picked — the headline names the POI and its town", async () => {
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
     const page = await ctx.newPage();
     const urls = watch(page);
@@ -257,12 +260,11 @@ describe("search in the headline: address, postcode, district, point of interest
     await page.fill("#place-hq", "Allianz Arena");
     const opt = page.locator("#place-hresults li.place-sug", { hasText: "Allianz Arena" });
     await opt.waitFor({ timeout: 2000 });
-    expect(await opt.locator(".place-opt__where").textContent()).toBe("· München · Stadion");
-    expect(await opt.locator(".place-sug__map a").textContent()).toBe("Karte");
+    expect(await opt.locator(".place-opt__where").textContent()).toBe("· München");
     await opt.locator("a.place-opt").click();
     await page.waitForFunction(() => document.getElementById("place-pill-label")?.textContent?.trim() === "Allianz Arena, München");
-    // the POI is the place: the digest was asked about its key, and what was typed is in no URL
-    expect(digest.hits.some((h) => h.includes("poi%3A418230") || h.includes("poi:418230"))).toBe(true);
+    // the POI is the place: the API was asked for it by its id (GET /v1/pois/{poiId}), and what was typed is in no URL
+    expect(api.hits.some((h) => h.includes("/v1/pois/418230"))).toBe(true);
     for (const u of urls) expect(u).not.toMatch(/Allianz/iu);
     await ctx.close();
   });
@@ -297,7 +299,7 @@ describe("#1098: the header echo on the first load", () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const csv = readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv"), "utf8");
     execFileSync(process.execPath, [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", GEO_FILE, "--min-de-ranges", "1"], { input: csv, encoding: "utf8" });
-    ipShell = await startShell(IP_PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", GEOIP_FILE: GEO_FILE });
+    ipShell = await startShell(IP_PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000", GEOIP_FILE: GEO_FILE });
   });
   afterAll(() => {
     ipShell?.kill();

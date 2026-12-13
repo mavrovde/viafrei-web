@@ -370,9 +370,9 @@ jobs:
           password: ${{ secrets.GHCR_READ_TOKEN }}
       - name: Every version tag of images.pin still names its pinned digest
         run: bash scripts/pins.sh check
-      # The database migrated from empty by the pinned viafrei-database, the pinned viafrei-app's
-      # digest on it, and the shell built here in front: every fragment of the home must be used.
-      - name: Up, and the home renders every fragment from the pinned digest
+      # The database migrated from empty by the pinned viafrei-database, the pinned viafrei-api on
+      # it, and the shell built here in front: every API read of the home must be used.
+      - name: Up, and the home renders from the pinned API
         run: bash scripts/stack-smoke.sh
       - name: Logs
         if: failure()

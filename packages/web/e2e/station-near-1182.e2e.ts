@@ -1,6 +1,5 @@
 /**
- * #1182, the data steward's ruling of 2026-11-08 (point 2), against the REAL built shell and the REAL digest
- * (`real-digest.ts`: Köln Hbf and Neumarkt near a Köln cell) with a GeoIP file built from the test fixture (its
+ * #1182, the data steward's ruling of 2026-11-08 (point 2), against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) with a GeoIP file built from the test fixture (its
  * 192.0.2.0/24 is Köln):
  *  (a) a crawler, DNT and GPC get the catalogue with no near list and no DB-IP line;
  *  (b) a person's page carries the list, `private, no-store`, `Vary: X-Forwarded-For`, and no coordinate;
@@ -19,8 +18,11 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, first } from "@viafrei/design/testing";
 import { pathFor } from "../src/site/pages.js";
-import { startRealDigest } from "./real-digest.js";
+import { STATION_NEAR_M, STATION_NEIGHBOURS } from "../src/blocks/station-page.js";
+import { startApiStandIn } from "./api-stand-in.js";
+import { stationsNear } from "./api-world-station.js";
 import { startShell } from "./server.js";
+import { cellKey } from "../src/location/ladder.js";
 
 const PORT = 8991;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
@@ -38,19 +40,19 @@ const STATIONS = pathFor("stations", "de");
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
+  api = await startApiStandIn();
   const csv = readFileSync(join(HERE, "..", "test", "fixtures", "geoip-fixture.csv"), "utf8");
   execFileSync(process.execPath, [join(HERE, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", GEO_FILE, "--min-de-ranges", "1"], { input: csv, encoding: "utf8" });
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url, GEOIP_FILE: GEO_FILE });
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, GEOIP_FILE: GEO_FILE });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
   rmSync(GEO_DIR, { recursive: true, force: true });
 });
 
@@ -79,8 +81,14 @@ describe("#1182 stations near the visitor on the station index", () => {
     expect(r.ms).toBeLessThan(2000);
     expect(r.res.headers.get("cache-control")).toBe("private, no-store");
     expect(r.res.headers.get("vary") ?? "").toContain("X-Forwarded-For");
-    const hrefs = all(r.html, "#station-near a").map((a) => a.attrs.href);
-    expect(hrefs).toEqual(["/de/station/koeln-hbf", "/de/station/koeln-neumarkt"]);
+    const hrefs = all(r.html, "#station-near .stpage__list a").map((a) => a.attrs.href);
+    // the railway stations the API answers nearest the IP rung's point (the GeoIP fixture's Köln row, snapped to its
+    // cell before anything is asked), as many as the list shows
+    const [, , , , , , lat, lon] = readFileSync(join(HERE, "..", "test", "fixtures", "geoip-fixture.csv"), "utf8").split("\n")[0]!.split(",");
+    const cell = /^pt:(.+),(.+)$/u.exec(cellKey(Number(lat), Number(lon)))!;
+    const answered = (stationsNear(new URLSearchParams({ at: `${Number(cell[1]).toFixed(5)},${Number(cell[2]).toFixed(5)}`, radius_m: String(STATION_NEAR_M), limit: String(STATION_NEIGHBOURS * 3), railway: "true" })) ?? []).map((x) => `/de/station/${String(x["slug"])}`);
+    expect(answered[0], "the world's nearest railway station is Köln Hbf").toBe("/de/station/koeln-hbf");
+    expect(hrefs).toEqual(answered.slice(0, STATION_NEIGHBOURS));
     expect(r.html.indexOf('class="stpage-search"')).toBeLessThan(r.html.indexOf('id="station-near"'));
     expect(r.html).toContain("IP Geolocation by DB-IP");
     for (const x of ["50.9375", "6.9603", "50.94", KOELN_IP]) expect(r.html, x).not.toContain(x);

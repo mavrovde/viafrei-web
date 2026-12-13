@@ -55,6 +55,19 @@ describe("the shared entry from the API's road situation", () => {
     expect(same).not.toContain("52");
   });
 
+  it("a junction the API names bare gets its type word from the kind beside it, then its number (0.11.7's junctionNamed)", () => {
+    const pair = { junctionFrom: "Nürnberg-Nord", junctionTo: "Nürnberg", junctionFromNumber: "85", junctionToNumber: "86", junctionFromKind: "junction", junctionToKind: "interchange" };
+    const de = whereHtml("de", with_({ position: pair, town: null, state: null }));
+    expect(de.replace(/<[^>]+>/gu, "")).toBe(fill(BLOCKS_COPY.de.entries.where.between, { a: "AS Nürnberg-Nord (85)", b: "AK Nürnberg (86)" }));
+    // on a translated page the type stands in the page's words, never the German abbreviation
+    const en = whereHtml("en", with_({ position: pair, town: null, state: null })).replace(/<[^>]+>/gu, "");
+    expect(en).not.toMatch(/\bA[SKD] /u);
+    expect(en).toContain("Nürnberg-Nord");
+    // no kind: the name as the API gives it
+    const bare = whereHtml("de", with_({ position: { junctionFrom: "Idstein", junctionTo: null }, town: null, state: null }));
+    expect(bare.replace(/<[^>]+>/gu, "")).toBe(fill(BLOCKS_COPY.de.entries.where.at, { a: "Idstein" }));
+  });
+
   it("at the to-junction alone when the answer names only it; a town without a page named, not linked", () => {
     const W = BLOCKS_COPY.en.entries.where;
     const to = whereHtml("en", with_({ position: { junctionFrom: null, junctionTo: "Beispielkreuz", junctionFromNumber: null, junctionToNumber: "12" }, town: null, state: null }));
@@ -105,8 +118,10 @@ describe("the shared entry from the API's road situation", () => {
     expect(whenText("en", with_({ validity: { from: "unknown", until: null } }), NOW)).toBe(BLOCKS_COPY.en.entries.when.unknown);
   });
 
-  it("quotes the publisher's German once, marked German on a translated page and not on the German one", () => {
-    expect(entryHtml("en", { situation: first, sources: [] }, NOW)).toContain('<q lang="de">A3 Beispielmeldung 1');
+  it("quotes the publisher's German once on the German page; a translated page says the text is German only and prints none of it (0.11.7's `messageTextHtml`, #449)", () => {
+    const en = entryHtml("en", { situation: first, sources: [] }, NOW);
+    expect(en).not.toContain("A3 Beispielmeldung 1");
+    expect(en).toContain(`${BLOCKS_COPY.en.entries.wording}: ${BLOCKS_COPY.en.entries.germanOnlyText}`);
     expect(entryHtml("de", { situation: first, sources: [] }, NOW)).toContain("<q>A3 Beispielmeldung 1");
     expect(entryHtml("en", { situation: with_({ headline: "", description: null }), sources: [] }, NOW)).not.toContain("entry__wording");
   });

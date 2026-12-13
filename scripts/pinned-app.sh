@@ -2,10 +2,10 @@
 # scripts/pinned-app.sh — the released digest and ingest packages the tests read, taken out of
 # the pinned viafrei-app image and nothing else (viafrei-web#2: "depends only on other RELEASED images").
 #
-# The site's runtime imports none of them (scripts/check_web_boundary.sh). Its TESTS do: the browser
-# harness (packages/web/e2e/real-digest.ts) renders the fragments with the digest's own createApp and
-# buildDigest, and the agreement tests hold the shell's copies equal to the register, the slugs and the
-# attribution lines those packages own. In viafrei they were workspace links to the sources; here they
+# The site's runtime imports none of them (scripts/check_web_boundary.sh). Its TESTS do: the parity
+# tests run the platform's renderers beside the site's blocks, and the agreement tests hold the shell's
+# copies equal to the register, the slugs and the attribution lines those packages own. No test starts
+# the digest: the site reads viafrei-api alone. In viafrei they were workspace links to the sources; here they
 # are the compiled packages of the image `images.pin` names as `digest`.
 #
 #   bash scripts/pinned-app.sh install   extract /app/packages/{design,digest,ingest} and

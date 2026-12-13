@@ -1,12 +1,11 @@
 /**
  * The site's live assistant answers, read by the shell (#743/#744).
  *
- * The digest asks viafrei-mcp the site's example questions (the main app's 2.6.60; the old MCP process until then) and serves
- * language-neutral projections on its internal route (`/internal/examples`,
- * cluster only, never a provider). This module fetches them once per
- * render under a deadline, refuses anything not exactly that shape, and
- * renders one sentence per answer in the page's language from the `ask.*`
- * templates of the copy deck.
+ * The site asks viafrei-mcp its example questions itself, on a timer, and holds
+ * language-neutral projections of the answers in this process
+ * (`lib/site-examples.ts`; never a provider). This module reads what is held,
+ * refuses anything not exactly that shape, and renders one sentence per
+ * answer in the page's language from the `ask.*` templates of the copy deck.
  *
  * A missing, slow or malformed answer is no answer: the card then shows its
  * question without one. A sentence is never rendered with a hole in it —
@@ -16,10 +15,8 @@
 import { catalogue, t, type MessageKey } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { berlinTime } from "./dates.js";
-import type { FetchLike } from "./tiles.js";
 import { numberFormat } from "./intl-formats.js";
-import { digestFetch } from "./agent-class.js";
-import { readDeadline } from "./read-deadline.js";
+import { ensureStarted, heldAsks } from "./site-examples.js";
 import { SETTINGS } from "./settings.js";
 
 export const ASK_KEYS = ["roads", "lorryPark", "hydrogen", "weatherLand", "transit", "charging", "chargingNear", "parking", "roadsNear", "weather", "nearby", "poi"] as const;
@@ -41,9 +38,6 @@ export type AskEntry = { readonly key: AskKey; readonly tool: string; readonly a
 export type AskSet = ReadonlyMap<AskKey, AskEntry>;
 
 export const EMPTY_ASKS: AskSet = new Map();
-
-/** Path on the digest's internal listener (the main app's 2.6.60); the request's agent class rides along (digestFetch). */
-export const ASKS_PATH = "/internal/examples";
 
 const obj = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const isIso = (v: unknown): v is string => typeof v === "string" && v.length <= 40 && !Number.isNaN(Date.parse(v));
@@ -106,20 +100,13 @@ export function parseAsks(body: unknown): AskSet {
   return out;
 }
 
-/** One GET under its deadline. No origin configured, a timeout, a non-200 or a body that is not JSON: the empty set. */
-export async function fetchAsks(o: { readonly baseUrl: string | undefined; readonly timeoutMs: number; readonly fetchImpl?: FetchLike }): Promise<AskSet> {
-  if (o.baseUrl === undefined) return EMPTY_ASKS;
-  const f: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-  const deadline = readDeadline(o.timeoutMs);
-  try {
-    const r = await f(`${o.baseUrl}${ASKS_PATH}`, { signal: deadline.signal, headers: { accept: "application/json" } });
-    if (r.status !== 200) return EMPTY_ASKS;
-    return parseAsks(JSON.parse(await r.text()));
-  } catch {
-    return EMPTY_ASKS;
-  } finally {
-    deadline.clear();
-  }
+/**
+ * The answers held in this process (`lib/site-examples.ts`), each checked as `parseAsk` checks any; the first read
+ * starts the store's timer. Nothing is awaited: a page never waits for the MCP server, and none held is the empty set.
+ */
+export async function fetchAsks(o: { readonly now?: Date } = {}): Promise<AskSet> {
+  ensureStarted();
+  return Promise.resolve(parseAsks({ examples: heldAsks((o.now ?? new Date()).getTime()) }));
 }
 
 /** A figure in the page's language: "0,3" in German, "0.3" in English. */
