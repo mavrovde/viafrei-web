@@ -735,7 +735,11 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const given = new Promise<CachedAnswer<unknown>>((resolve) => {
       leave = (): void => {
         f.waiting--;
-        if (!f.kept && f.waiting === 0) f.stop.abort();
+        // dropped: no caller is left on it, so the next caller of the key starts a read of its own, never joins this one
+        if (!f.kept && f.waiting === 0) {
+          f.stop.abort();
+          if (inflight.get(key) === f) inflight.delete(key);
+        }
         resolve(missOf(key, rule));
       };
       if (signal.aborted) leave();
@@ -876,8 +880,13 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     // an ahead refresh is the page's own read, so it starts before the cards' when calls queue
     const ahead = opt.aheadMs !== undefined;
     const stop = new AbortController();
-    const p = answer(key, url, path, policy, timeoutMs, callMs, opt.essential === true, opt.first === true || ahead, opt.permits ?? 1, opt.aheadMs, stop.signal).finally(() => inflight.delete(key));
+    // a dropped read (`waitOn`) left the map already; when it settles it must not remove the read that took its place
+    const settled = { flight: undefined as Flight | undefined };
+    const p = answer(key, url, path, policy, timeoutMs, callMs, opt.essential === true, opt.first === true || ahead, opt.permits ?? 1, opt.aheadMs, stop.signal).finally(() => {
+      if (inflight.get(key) === settled.flight) inflight.delete(key);
+    });
     const flight: Flight = { p, ahead, endsAt: now() + timeoutMs, crawler: timeoutMs > callMs, stop, waiting: 0, kept: false };
+    settled.flight = flight;
     inflight.set(key, flight);
     return (await waitOn(flight, opt.signal, key, policy)) as CachedAnswer<T>;
   };

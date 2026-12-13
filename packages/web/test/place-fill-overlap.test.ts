@@ -9,6 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { createApiCache, type ApiCache } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";
+import { apiProblemsNow, withApiProblems } from "../src/lib/api-problems.js";
 import { placeRoute } from "../src/lib/fragment-route.js";
 import { API_BASE, RELEASE_A, createApiMock, type MockReply } from "./api-mock.js";
 import { locationWith } from "./place-api-fake.js";
@@ -162,6 +163,58 @@ describe("a read given up by one caller runs on for another (single-flight)", ()
     two.abort();
     expect([(await a).state, (await b).state]).toEqual(["error", "error"]);
     await sleep(150);
+    expect(events).toEqual([`start ${PATH}`, `abort ${PATH}`]);
+  });
+
+  it("a caller that comes right after a read was dropped starts its own and gets its answer; a later one joins that read", async () => {
+    const { events, api } = slowApi({ delayMs: () => 100 });
+    const gaveUp = new AbortController();
+    const dropped = api.cache.get(PATH, at, { apiLang: "de", timeoutMs: 2_000, signal: gaveUp.signal });
+    await sleep(10);
+    gaveUp.abort();
+    const next = api.cache.get(PATH, at, { apiLang: "de", timeoutMs: 2_000 });
+    expect((await dropped).state).toBe("error");
+    // the dropped read has settled by now: it must not have taken the new read out of the map
+    await sleep(10);
+    const joined = api.cache.get(PATH, at, { apiLang: "de", timeoutMs: 2_000 });
+    expect([(await next).state, (await joined).state]).toEqual(["fresh", "fresh"]);
+    expect(events).toEqual([`start ${PATH}`, `abort ${PATH}`, `start ${PATH}`, `end ${PATH}`]);
+  });
+});
+
+describe("a read given up is not counted as the limiter's refusal", () => {
+  const PATH = "/v1/weather-risk" as const;
+
+  it("queued behind a hanging read, it leaves the queue with no limiter problem on the request", async () => {
+    // one permit, held by a description that hangs; the card read queues behind it
+    const { events, api } = slowApi({ maxInFlight: 1, delayMs: (p) => (p === "/v1/location" ? "hang" : 10) });
+    const hold = new AbortController();
+    await withApiProblems(async () => {
+      const described = api.cache.get("/v1/location", { at: "50.94000,6.95750" }, { apiLang: "de", timeoutMs: 2_000, signal: hold.signal });
+      const gaveUp = new AbortController();
+      const card = api.cache.get(PATH, { at: "50.94000,6.95750" }, { apiLang: "de", timeoutMs: 2_000, signal: gaveUp.signal });
+      await sleep(20);
+      gaveUp.abort();
+      expect((await card).state).toBe("error");
+      await sleep(20);
+      expect(apiProblemsNow() ?? {}).toEqual({});
+      hold.abort();
+      expect((await described).state).toBe("error");
+    });
+    expect(events.filter((e) => e.includes(PATH))).toEqual([]);
+  });
+
+  it("in flight, its aborted call records nothing", async () => {
+    const { events, api } = slowApi({ maxInFlight: 1, delayMs: () => "hang" });
+    await withApiProblems(async () => {
+      const gaveUp = new AbortController();
+      const card = api.cache.get(PATH, { at: "50.94000,6.95750" }, { apiLang: "de", timeoutMs: 2_000, signal: gaveUp.signal });
+      await sleep(20);
+      gaveUp.abort();
+      expect((await card).state).toBe("error");
+      await sleep(20);
+      expect(apiProblemsNow() ?? {}).toEqual({});
+    });
     expect(events).toEqual([`start ${PATH}`, `abort ${PATH}`]);
   });
 });
