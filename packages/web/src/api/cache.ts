@@ -38,13 +38,20 @@
  *   read, and a card read before a `background` cache's (the sitemaps' and the search's held lists), which hold at most
  *   `BACKGROUND_MAX_IN_FLIGHT` permits at once. A read, queued or not, that cannot start with `LIMITER_MIN_START_MS` of its deadline left fails at once, as any failed
  *   read does: its stale copy, else its card's error; the page still answers. A held fresh copy never queues.
+ * - **A verified crawler's read** (the request's class `search`, `lib/agent-class.ts`) waits for its permit through what is
+ *   left of ITS page budget (#1310: the caller's `timeoutMs`, `withinBudget`), not through the cache's `maxTimeoutMs`:
+ *   behind a full limiter its page was otherwise a 503 with nothing held (`lib/degraded.ts`). The API call itself, once
+ *   started, still gets at most `maxTimeoutMs`, the API's own hard deadline (`crawlerWaitMs`). Everyone else's read is as
+ *   before: its wait and its call within `min(timeoutMs, maxTimeoutMs)`.
  * - **Retry-After**: an essential read's next attempt waits at least the refusal's `Retry-After`; when that is longer
  *   than what is left of the deadline, the read fails at once instead of waiting to fail.
  * - **Each 429 and 503** is counted on the request's page line by the API's problem type (`lib/api-problems.ts`).
  * - **Trimmed answers** (`trim`, the site cache's `trimSiteAnswer`): what is kept, and handed to the renderer, is the
  *   answer less the parts no renderer of the site reads, so the budget holds more of what pages re-read.
  * - **Concurrent reads of one key** share one API call, and with it the FIRST caller's deadline. A later caller
- *   with a shorter `timeoutMs` waits as long as the first one does, never longer than `API_MAX_TIMEOUT_MS` (a cache's own `maxTimeoutMs`).
+ *   with a shorter `timeoutMs` waits as long as the first one does, never longer than `API_MAX_TIMEOUT_MS` (a cache's own `maxTimeoutMs`);
+ *   one whose own deadline ends before a verified crawler's longer wait does waits only its own, then is answered as a
+ *   failed read: the copy held within the rule's stale time, else an error.
  *
  * Server side only, like `client.ts`, whose URL and header rules it reuses. The page's own response headers are
  * not set here. The page reads `ageMs` and keeps the headers the edge reads today, so this cache never hands the
@@ -53,6 +60,7 @@
 import { API_MAX_TIMEOUT_MS, apiHeaders, readDeadline, apiUrlOf, type ApiEnvelope, type ApiFetch, type ApiGetPath, type ApiLang, type ApiParams } from "./client.js";
 import { OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
+import { currentAgentClass } from "../lib/agent-class.js";
 import { apiRequestNow, LIMITER_PROBLEM, noteApiMost, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 import { answeredCards } from "./place-cards.js";
@@ -500,6 +508,16 @@ export function cacheKey(url: string): string {
   return url;
 }
 
+/**
+ * #1310: the whole deadline of a read (its wait for a permit and its call), given the caller's `timeoutMs` and the
+ * call's own `callMs` (`min(timeoutMs, maxTimeoutMs)`). A verified crawler's (the request's class `search`) is the
+ * caller's `timeoutMs`, what is left of its page budget (`withinBudget`), so it waits behind a full limiter instead of
+ * failing at the cache's two seconds; its call is still `callMs` at most. Anyone else's is `callMs`, as before.
+ */
+export function crawlerWaitMs(timeoutMs: number | undefined, callMs: number): number {
+  return currentAgentClass() === "search" && timeoutMs !== undefined && timeoutMs > callMs ? timeoutMs : callMs;
+}
+
 export function createApiCache(o: ApiCacheOptions): ApiCache {
   const fetchImpl: ApiFetch = o.fetchImpl ?? ((url, init) => fetch(url, init));
   const env = o.env ?? process.env;
@@ -517,7 +535,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   const trim = o.trim ?? ((_p: ApiGetPath, e: ApiEnvelope<unknown>) => e);
   const entries = new Map<string, Entry>();
   // a running read of a key, and whether it is an ahead refresh (a visitor never waits on one while a fresh copy is held)
-  const inflight = new Map<string, { readonly p: Promise<CachedAnswer<unknown>>; readonly ahead: boolean }>();
+  // `endsAt`: when the running read's whole deadline ends (a verified crawler's can be past a person's, `crawlerWaitMs`)
+  const inflight = new Map<string, { readonly p: Promise<CachedAnswer<unknown>>; readonly ahead: boolean; readonly endsAt: number; readonly crawler: boolean }>();
   const pinPercent = o.pinPercent ?? PIN_SHARE_PERCENT;
   if (!(pinPercent > 0 && pinPercent <= 100)) throw new Error("api cache: the pinned share must be a percentage above zero");
   const pinCapBytes = Math.floor((budgetBytes * pinPercent) / 100);
@@ -574,10 +593,11 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     entries.set(key, e);
   };
 
-  // one API call, within `timeoutMs` from now: the wait for a slot of the limiter and the call itself. A read that cannot
-  // start with `LIMITER_MIN_START_MS` left fails at once (counted as the limiter's); a 429 or a 503 is counted by its
-  // problem type, on the request's page line
-  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number): Promise<Read> => {
+  // one API call, within `timeoutMs` from now: the wait for a slot of the limiter and the call itself, the call at most
+  // `callMs` (a verified crawler's wait may be longer than its call, `crawlerWaitMs`). A read that cannot start with
+  // `LIMITER_MIN_START_MS` left fails at once (counted as the limiter's); a 429 or a 503 is counted by its problem type,
+  // on the request's page line
+  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number, callMs: number = timeoutMs): Promise<Read> => {
     const t0 = performance.now();
     const waitMs = timeoutMs - LIMITER_MIN_START_MS;
     const release = await limiter.acquire(lane, waitMs, permits);
@@ -601,7 +621,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     apiCalls++;
     const headers = apiHeaders(env);
     if (etag !== null) headers["if-none-match"] = etag;
-    const deadline = readDeadline(Math.max(1, Math.ceil(timeoutMs - (performance.now() - t0))));
+    const deadline = readDeadline(Math.max(1, Math.ceil(Math.min(callMs, timeoutMs - (performance.now() - t0)))));
     try {
       const res = await fetchImpl(url, { headers, signal: deadline.signal });
       if (res.status === 429 || res.status === 503) noteApiProblem(`${res.status} ${problemTypeOf(await res.json().catch(() => null))}`);
@@ -646,7 +666,15 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     return { parts: out };
   };
 
-  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, essential: boolean, first: boolean, permits: number, aheadMs?: number): Promise<CachedAnswer<unknown>> => {
+  // a read that did not answer in time: the copy held within the rule's stale time, else an error
+  const missOf = (key: string, rule: CacheRule): CachedAnswer<unknown> => {
+    const last = entries.get(key);
+    if (last === undefined) return { state: "error" };
+    const age = now() - last.storedAt;
+    return age <= rule.maxStaleMs ? { state: "stale", envelope: last.envelope, ageMs: age, ...partsNow(rule, last.parts) } : { state: "error" };
+  };
+
+  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, callMs: number, essential: boolean, first: boolean, permits: number, aheadMs?: number): Promise<CachedAnswer<unknown>> => {
     const ahead = aheadMs !== undefined;
     const held = entries.get(key);
     // a fresh copy answers; an ahead refresh asks only when the copy has `aheadMs` or less of its fresh time left
@@ -655,7 +683,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt, ...partsNow(rule, held.parts) };
     }
     const started = now();
-    let r = await read(url, path, held?.etag ?? null, timeoutMs, essential || first ? "first" : o.background === true ? "background" : "card", permits);
+    let r = await read(url, path, held?.etag ?? null, timeoutMs, essential || first ? "first" : o.background === true ? "background" : "card", permits, callMs);
     // an essential read the API's admission refused, with no copy to answer from: asked again after a pause (at least
     // the refusal's Retry-After), every attempt within the one deadline of the caller (`timeoutMs` in all); no attempt
     // when what is left of it is less than the pause and `ESSENTIAL_MIN_ATTEMPT_MS`, and none when the Retry-After alone
@@ -666,7 +694,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const pause = Math.max(ESSENTIAL_RETRY_PAUSE_MS * n, r.retryAfterMs ?? 0);
       if (left < pause + ESSENTIAL_MIN_ATTEMPT_MS) break;
       await sleep(pause);
-      r = await read(url, path, null, left - pause, "first", permits);
+      r = await read(url, path, null, left - pause, "first", permits, callMs);
     }
     // the rule's fresh time, or the answer's own max-age when the rule honours it and it is shorter
     const freshOf = (cc: string | null): number => {
@@ -727,12 +755,14 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   return {
     get: async <T, P extends ApiGetPath = ApiGetPath>(path: P, params: ApiParams<P> | undefined, opt: CachedReadOptions): Promise<CachedAnswer<T>> => {
       const url = apiUrlOf(o.baseUrl, path, params, opt.apiLang);
-      const timeoutMs = Math.min(opt.timeoutMs ?? maxTimeoutMs, maxTimeoutMs);
+      // the API call's own deadline; a verified crawler's read may wait longer for its permit (`crawlerWaitMs`)
+      const callMs = Math.min(opt.timeoutMs ?? maxTimeoutMs, maxTimeoutMs);
+      const timeoutMs = crawlerWaitMs(opt.timeoutMs, callMs);
       const policy = ANSWER_HELD[path] ?? o.rules?.[path] ?? defaultRule;
       const consent = (params as Readonly<Record<string, unknown>> | undefined)?.[CONSENT_PARAM] !== undefined;
       if (opt.visitor === true || consent || policy === "never" || NEVER_CACHED.has(path)) {
         // a per-visitor read is never the background's: a visitor waits on it
-        const r = await read(url, path, null, timeoutMs, opt.essential === true || opt.first === true ? "first" : "card", opt.permits ?? 1);
+        const r = await read(url, path, null, timeoutMs, opt.essential === true || opt.first === true ? "first" : "card", opt.permits ?? 1, callMs);
         if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
         return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
       }
@@ -745,12 +775,25 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
           touch(key, held);
           return { state: "fresh", envelope: held.envelope as ApiEnvelope<T>, ageMs: now() - held.storedAt, ...partsNow(policy, held.parts) };
         }
-        return (await running.p) as CachedAnswer<T>;
+        // the running read a verified crawler's longer wait (`crawlerWaitMs`): a caller whose own deadline ends first (a
+        // person's) waits no longer than its own, then is answered as a failed read of its own would be, the copy held
+        // within the rule's stale time, else an error; any other running read is joined as before
+        const ownMs = Math.ceil(timeoutMs);
+        if (!running.crawler || now() + ownMs >= running.endsAt) return (await running.p) as CachedAnswer<T>;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const own = new Promise<CachedAnswer<unknown>>((resolve) => {
+          timer = setTimeout(() => resolve(missOf(key, policy)), ownMs);
+        });
+        try {
+          return (await Promise.race([running.p, own])) as CachedAnswer<T>;
+        } finally {
+          clearTimeout(timer);
+        }
       }
       // an ahead refresh is the page's own read, so it starts before the cards' when calls queue
       const ahead = opt.aheadMs !== undefined;
-      const p = answer(key, url, path, policy, timeoutMs, opt.essential === true, opt.first === true || ahead, opt.permits ?? 1, opt.aheadMs).finally(() => inflight.delete(key));
-      inflight.set(key, { p, ahead });
+      const p = answer(key, url, path, policy, timeoutMs, callMs, opt.essential === true, opt.first === true || ahead, opt.permits ?? 1, opt.aheadMs).finally(() => inflight.delete(key));
+      inflight.set(key, { p, ahead, endsAt: now() + timeoutMs, crawler: timeoutMs > callMs });
       return (await p) as CachedAnswer<T>;
     },
     stats: () => ({ entries: entries.size, bytes, budgetBytes, apiCalls, pinned: [...entries.values()].filter((e) => e.pinned === true).length, pinnedBytes }),
