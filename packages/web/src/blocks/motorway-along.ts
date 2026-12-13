@@ -151,11 +151,14 @@ function messageRow(lang: Lang, r: BlockRead, m: Record<string, unknown>, k: num
   const also = others.length === 0 ? "" : `<span class="pcard__sub">${fillHtml(c.alsoBy, { list: others.map(nameHtml).join(", ") })}</span>`;
   const since = str(m["since"]);
   const when = since === null ? "" : `<span class="entry__l entry__when">${esc(weekdayWhen(lang, new Date(since), now))}</span>`;
+  const map = mapOf(lang, m["location"]).replace(/^ · /u, "");
   return (
     `<li id="mw-m${String(k)}"><div class="entry">` +
     (where === "" ? "" : `<span class="entry__l entry__where">${where}</span>`) +
     when +
-    `<span class="entry__l entry__what">${facts}${mapOf(lang, m["location"])}</span>` +
+    `<span class="entry__l entry__what">${facts}</span>` +
+    // its map links on the source line, as every entry carries them (production's `entryHtml`, #1061)
+    (map === "" ? "" : `<span class="entry__l entry__src">${map}</span>`) +
     wording +
     also +
     `</div></li>`

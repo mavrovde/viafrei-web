@@ -57,7 +57,7 @@ export function withRows(r: BlockRead, kept: readonly Readonly<Record<string, un
  * GET `path` through the site cache; null when the API failed and nothing is kept, or the frame does not hold. `first`:
  * a read of the page's own, started before any card read when calls queue (`CachedReadOptions.first`).
  */
-export async function readBlock<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P> | undefined, o: Pick<CachedReadOptions, "timeoutMs" | "first"> = {}): Promise<BlockRead | null> {
+export async function readBlock<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P> | undefined, o: Pick<CachedReadOptions, "timeoutMs" | "first" | "signal"> = {}): Promise<BlockRead | null> {
   const answer = await cache.get<unknown>(path, params, { apiLang: apiLangFor(path, lang), ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope;
