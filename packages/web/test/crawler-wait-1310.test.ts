@@ -6,7 +6,9 @@
  *  - the crawler's read waits for a permit past the cache's ceiling, inside its own deadline, and is answered;
  *  - its API call, once started, still ends at the ceiling (the API's own hard deadline);
  *  - a person's read is unchanged: it waits and calls within `min(timeoutMs, maxTimeoutMs)`, and fails where it failed;
- *  - a person joining a crawler's longer read of one key waits no longer than its own deadline.
+ *  - a person joining a crawler's longer read of one key waits no longer than its own deadline;
+ *  - a crawler joining a person's read of one key that misses reads the key itself with its budget left, once;
+ *  - a crawler's queued read whose client is gone (the request's signal) leaves the queue at once.
  * No network: the fetch is a stub. The ceiling is lowered (`maxTimeoutMs`) so the waits stay short.
  */
 import { describe, expect, it } from "vitest";
@@ -120,5 +122,55 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     const first = cache.get("/v1/weather-risk", { at: "5,5" }, { timeoutMs: CEILING });
     const second = cache.get("/v1/weather-risk", { at: "5,5" }, { timeoutMs: CEILING - 100 });
     expect(await second).toEqual(await first);
+  });
+
+  it("a crawler joining a person's read of the same key that misses reads it itself, with its own budget left", async () => {
+    const calls = { n: 0, aborted: 0 };
+    const { limiter, freed } = await fullLimiter();
+    const cache = cacheOf(slowApi(10, calls), { limiter });
+    // the person's read queues behind the held permit and fails at the ceiling, unstarted
+    const person = cache.get("/v1/weather-risk", { at: "7,7" }, { timeoutMs: CEILING });
+    await new Promise((r) => setTimeout(r, 10));
+    const crawler = withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "7,7" }, { timeoutMs: CRAWLER_MS, essential: true }));
+    expect(await person).toEqual({ state: "error" });
+    // the person's miss is not the crawler's answer: it waits for its own permit and is answered
+    expect((await crawler).state).toBe("fresh");
+    await freed;
+    expect(calls).toEqual({ n: 1, aborted: 0 });
+  });
+
+  it("a crawler's queued read leaves the queue when its request's signal aborts (the client is gone)", async () => {
+    const calls = { n: 0, aborted: 0 };
+    const { limiter, freed } = await fullLimiter();
+    const cache = cacheOf(slowApi(10, calls), { limiter });
+    const gone = new AbortController();
+    const t0 = Date.now();
+    const crawler = withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "6,6" }, { timeoutMs: CRAWLER_MS, essential: true }), gone.signal);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(limiter.stats().queued).toBe(1);
+    gone.abort();
+    expect(await crawler).toEqual({ state: "error" });
+    // left at the abort, long before the permit came back or its own deadline
+    expect(Date.now() - t0).toBeLessThan(HOLD_MS);
+    expect(limiter.stats().queued).toBe(0);
+    await freed;
+    expect(calls).toEqual({ n: 0, aborted: 0 });
+  });
+
+  it("the limiter: an aborted waiter's place goes to the next one, and a signal aborted before the ask is refused at once", async () => {
+    const limiter = createApiLimiter(1);
+    const release = await limiter.acquire("first", 1_000);
+    if (release === null) throw new Error("the permit was not granted");
+    const gone = new AbortController();
+    const first = limiter.acquire("first", 1_000, 1, gone.signal);
+    const second = limiter.acquire("first", 1_000);
+    gone.abort();
+    expect(await first).toBeNull();
+    release();
+    const next = await second;
+    expect(next).not.toBeNull();
+    next?.();
+    expect(await limiter.acquire("first", 1_000, 1, AbortSignal.abort())).toBeNull();
+    expect(limiter.stats()).toMatchObject({ inFlight: 0, queued: 0 });
   });
 });

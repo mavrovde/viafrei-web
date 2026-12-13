@@ -1104,7 +1104,6 @@ mwa__legend--entry
 pcard__fac
 pcard__here
 place__outside-src
-return
 pcard__lorry-credit
 pcard__lorry-db
 pcard__lorry

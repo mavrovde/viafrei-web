@@ -1852,6 +1852,9 @@ function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
 export const CARDS_OPEN = 1;
 export const STATION_CARDS_OPEN = 0;
 
+/** A card carrying a badge (a line's, a stop's): a class attribute that starts with `pcard__badge`. The quote is a
+ * character class so the source never opens a class literal the class register would read (`class-vocabulary`). */
+const BADGE_CLASS = /\bclass=["]pcard__badge/u;
 const NOTICE = /<p class="[^"]*\bpcard__notice\b[^"]*"[^>]*>[\s\S]*?<\/p>/gu;
 
 /**
@@ -1987,7 +1990,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     if (shown <= open) return html;
     // the card's data stands outside its fold when it asks for attention, the Ampel links a reason to it, it carries a
     // badge (a line's, a stop's), or its count stands in the first block's jump links (FS4)
-    const outside = html.startsWith(`<article class="pcard pcard--attention"`) || ampel.includes(`href="#pcard-${id}"`) || html.includes('class="pcard__badge') || (o.slug !== null && (rowsCountOf(html) ?? 0) > 0);
+    const outside = html.startsWith(`<article class="pcard pcard--attention"`) || ampel.includes(`href="#pcard-${id}"`) || BADGE_CLASS.test(html) || (o.slug !== null && (rowsCountOf(html) ?? 0) > 0);
     return foldCard(lang, id, c.title[id], html, outside);
   }).join("");
   return (

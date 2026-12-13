@@ -64,6 +64,9 @@ export const newApiProblems = (): ApiProblemCount => new Map();
  */
 export const inApiProblems = <T>(count: ApiProblemCount, fn: () => T): T => scope.run(count, fn);
 
+/** Runs `fn` outside every request's count (`lib/outside-requests.ts`): what it schedules counts against none. */
+export const outsideApiProblems = <T>(fn: () => T): T => scope.exit(fn);
+
 /** Runs `fn` (a page's render) with a fresh count of its refusals. */
 export const withApiProblems = <T>(fn: () => T): T => scope.run(newApiProblems(), fn);
 

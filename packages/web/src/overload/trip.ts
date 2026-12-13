@@ -26,6 +26,7 @@ import { createHmac, randomBytes } from "node:crypto";
 import { isIP } from "node:net";
 import type { AgentClass } from "../lib/agent-class.js";
 import { logLine } from "../lib/log.js";
+import { outsideRequests } from "../lib/outside-requests.js";
 import { ROBOTS_CRAWLERS } from "../site/crawlers.js";
 import { claimedFamily } from "./crawler-verify.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -91,9 +92,9 @@ export function clientPart(ip: string): string {
 }
 
 export type Every = (fn: () => void, ms: number) => void;
-/** The hourly writer's timer: unref'd, so it never holds the process open. */
+/** The hourly writer's timer: unref'd, so it never holds the process open; created by the first request, run as none. */
 const EVERY: Every = (fn, ms) => {
-  setInterval(fn, ms).unref();
+  outsideRequests(() => setInterval(fn, ms)).unref();
 };
 
 export function createClientTrip(

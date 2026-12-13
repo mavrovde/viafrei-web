@@ -32,6 +32,7 @@
 import { DEFAULT_RULE, type ApiCache } from "../api/cache.js";
 import type { ApiGetPath, ApiLang } from "../api/client.js";
 import { apiLangOf } from "../api/client.js";
+import { outsideRequests } from "../lib/outside-requests.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { NOW_PATH } from "./germany-now.js";
@@ -107,7 +108,8 @@ export function createNationalKeeper(cache: ApiCache, o: { readonly aheadMs?: nu
   };
   const startTimer = (): void => {
     if (timer === null && o.timer !== false) {
-      timer = setInterval(() => void tick(), Math.max(1, Math.floor(aheadMs / 2)));
+      // started by the first home view, but its ticks are no request's: not its class, not its problem count
+      timer = outsideRequests(() => setInterval(() => void tick(), Math.max(1, Math.floor(aheadMs / 2))));
       timer.unref?.();
     }
   };

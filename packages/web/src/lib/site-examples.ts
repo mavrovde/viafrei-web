@@ -12,6 +12,7 @@
  */
 import { connectMcp, type McpCallResult, type McpClient } from "./mcp-client.js";
 import { logLine } from "./log.js";
+import { outsideRequests } from "./outside-requests.js";
 import { readMcpUrl, SETTINGS } from "./settings.js";
 import { projectSiteExample, siteExampleRefusal, type SiteExampleKey } from "./site-examples-project.js";
 import type { AskEntry } from "./ask.js";
@@ -120,11 +121,12 @@ export async function askAll(deps: ExamplesDeps = defaultDeps()): Promise<void> 
 }
 
 function schedule(delayMs: number, deps: () => ExamplesDeps): void {
-  timer = setTimeout(() => {
+  // started by the first page that shows an example, but the passes are no request's (`outsideRequests`)
+  timer = outsideRequests(() => setTimeout(() => {
     void askAll(deps()).finally(() => {
       if (started) schedule(EXAMPLES_INTERVAL_MS, deps);
     });
-  }, delayMs);
+  }, delayMs));
   timer.unref();
 }
 

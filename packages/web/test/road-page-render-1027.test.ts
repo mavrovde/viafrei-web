@@ -121,6 +121,8 @@ afterAll(async () => {
  * page says depends on the API's answer and never on how loaded the machine is. Real time made a loaded run (the whole
  * suite under coverage) read past the tile deadline, and the page answered 503. The answers still travel over loopback
  * HTTP, which no fake timer touches.
+ * A hang here means a read queued for a permit or slept on a timer (a retry pause, a limiter wait): under held timers
+ * it never ends, so the page's code waited where it must not, not that the machine was slow.
  */
 const render = async (file: string, params: Record<string, string>, url: string, lang: Lang): Promise<string> => {
   const mod = (await vite!.ssrLoadModule(file)) as { default: Parameters<AstroContainer["renderToString"]>[0] };

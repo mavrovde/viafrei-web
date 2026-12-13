@@ -3,6 +3,9 @@
 escaping	packages/design/test/connect-note.test.ts	<b>
 escaping	packages/design/test/endpoint-chip.test.ts	<b>
 escaping	packages/design/test/html.test.ts	<b>
+escaping	packages/web/test/escape-once.test.ts	<script
+escaping	packages/web/test/escape-once.test.ts	<script
+escaping	packages/web/test/escape-once.test.ts	<script
 escaping	packages/web/test/site-search-1111.test.ts	<b>x
 csp	packages/web/test/csp.test.ts	<script type="application/ld+json" nonce="${nonce}">{}</script>
 csp	packages/web/test/csp.test.ts	<script nonce="${nonce}">1</script>
@@ -10,6 +13,8 @@ feed	packages/web/test/news.test.ts	<category term="plan"/>
 feed	packages/web/test/news.test.ts	<link rel="self" type="application/atom+xml" href="https://viafrei.de${feedPath(l)}"/>
 feed	packages/web/test/place-routes.test.ts	<loc>https://viafrei.de/${l}/place/koeln</loc><lastmod>${lastmodOf("place", l)!}</lastmod>
 source	packages/web/test/credit-links.test.ts	<li lang="de"><a href={c.url}
+source	packages/web/test/desk-1180.test.ts	<html lang={htmlLangOf(lang)} class={desk ? "has-desk" : undefined}>
+source	packages/web/test/desk-1180.test.ts	<div class="desk desk--news">
 source	packages/web/test/example-ledger.test.ts	<a href={pathFor("examples", lang)}>{t(lang, "day.allExamples")}</a>
 source	packages/web/test/example-ledger.test.ts	<a href={pathFor("examples", lang)}>{t(lang, "connectPage.allExamples")}</a>
 source	packages/web/test/location.test.ts	<p class="placebar__kept" id="place-kept" hidden>{t(lang, "place.kept")}

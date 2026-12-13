@@ -20,11 +20,20 @@ export type AgentClass = (typeof AGENT_CLASSES)[number];
 /** One of nginx's classes, or null for anything else (no header, empty, unknown). */
 export const agentClassOf = (v: string | null | undefined): AgentClass | null => ((AGENT_CLASSES as readonly string[]).includes(v ?? "") ? (v as AgentClass) : null);
 
-const scope = new AsyncLocalStorage<AgentClass | null>();
+const scope = new AsyncLocalStorage<{ readonly cls: AgentClass | null; readonly signal?: AbortSignal }>();
 
-/** Runs `fn` — a whole request — with `cls` as its class. */
-export const withAgentClass = <T>(cls: AgentClass | null, fn: () => T): T => scope.run(cls, fn);
+/**
+ * Runs `fn` — a whole request — with `cls` as its class, and `signal`, the request's own (aborted when its client
+ * goes away), when the caller has one: a verified crawler's queued API read gives up its place on it (`api/cache.ts`).
+ */
+export const withAgentClass = <T>(cls: AgentClass | null, fn: () => T, signal?: AbortSignal): T => scope.run(signal === undefined ? { cls } : { cls, signal }, fn);
 
 /** The class of the request this code runs for, or null (a person, or no request at all). */
-export const currentAgentClass = (): AgentClass | null => scope.getStore() ?? null;
+export const currentAgentClass = (): AgentClass | null => scope.getStore()?.cls ?? null;
+
+/** The signal of the request this code runs for, or undefined (no request, or none given). */
+export const currentRequestSignal = (): AbortSignal | undefined => scope.getStore()?.signal;
+
+/** Runs `fn` as no request's class (`lib/outside-requests.ts`): what it schedules carries no class either. */
+export const outsideAgentClass = <T>(fn: () => T): T => scope.exit(fn);
 
