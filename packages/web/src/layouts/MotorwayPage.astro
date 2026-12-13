@@ -149,7 +149,7 @@ const headerPlace = aroundServer === null ? undefined : motorwayHeaderPlace(lang
 const pageCss = (motorwayPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
-<Base lang={lang} page="motorways" desk={true} measure={true} place={headerPlace} robots={robots} dynamic={{ ...meta, path: canonical, alternates, jsonLd }}>
+<Base lang={lang} page="motorways" measure={true} desk={true} place={headerPlace} robots={robots} dynamic={{ ...meta, path: canonical, alternates, jsonLd }}>
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={crumbs} />
   {/* #1180: the desktop dashboard — one grid from 1024 px, the page's own blocks in the left column in their DOM order and

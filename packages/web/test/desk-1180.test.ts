@@ -65,13 +65,13 @@ describe("#1180: the dashboard's width from the first paint", () => {
   it("every layout that draws a dashboard says so to the shell, and the stylesheet reads the body's class, not the grid under it", () => {
     // read from `body:has(.desk)`, the header widened once the grid was parsed: a layout shift of the whole header row
     expect(CSS).not.toMatch(/:has\(\.desk\)/u);
-    expect(CSS).toMatch(/body\.has-desk \{ --max: /u);
+    expect(CSS).toMatch(/html\.has-desk \{ --max: /u);
     for (const name of ["Home", "PlacePage", "MotorwayPage", "StationPage", "ConnectPage", "NewsPage"]) {
       const src = layout(name);
       expect(src, name).toMatch(/class="desk desk--/u);
       expect(/<Base\b[^>]*\bdesk=\{true\}/u.test(src), `${name} passes desk`).toBe(true);
     }
-    expect(layout("Base")).toContain('class={desk ? "has-desk" : undefined}');
+    expect(layout("Base")).toContain('<html lang={htmlLangOf(lang)} class={desk ? "has-desk" : undefined}>');
   });
 });
 

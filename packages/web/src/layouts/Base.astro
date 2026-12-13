@@ -70,7 +70,7 @@ interface Props {
   /** #1153: the search page's query, shown in the header's one search field. */
   searchQuery?: string;
   /**
-   * #1180: the page is a desktop dashboard (`.desk`). The body says so from its first byte (`has-desk`), so the header
+   * #1180: the page is a desktop dashboard (`.desk`). The root element says so from its first byte (`html.has-desk`; the body's tag stays the Clarity mask's alone), so the header
    * stands at the dashboard's width (`--max`) at the first paint: read from `body:has(.desk)`, it widened once the grid
    * under it was parsed, a layout shift of the whole header row.
    */
@@ -129,7 +129,7 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
 ---
 
 <!doctype html>
-<html lang={htmlLangOf(lang)}>
+<html lang={htmlLangOf(lang)} class={desk ? "has-desk" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -166,7 +166,7 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
     {/* #901: a page's own inline rules (the motorway page's cards and filter), under the request's nonce; empty on every other page. */}
     <slot name="head" />
   </head>
-  <body class={desk ? "has-desk" : undefined} data-clarity-mask={clarity !== undefined ? "true" : undefined}>
+  <body data-clarity-mask={clarity !== undefined ? "true" : undefined}>
     <a class="skip" href="#main">{t(lang, "a11y.skip")}</a>
     <Header lang={lang} page={page} hrefs={dynamic?.alternates} place={place} q={searchQuery} scripts={suggests} onHome={page === "start" && dynamic === undefined} />
     <main id="main">

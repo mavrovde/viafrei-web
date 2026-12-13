@@ -2176,7 +2176,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    stand in the grid as they stand in the page (`display: contents`), so the map needs no second copy and a swap of the
    fragment's content keeps the layout. */
 @media (min-width: 1024px) {
-  body.has-desk { --max: 1360px; }
+  html.has-desk { --max: 1360px; }
   .desk { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); column-gap: var(--s-5); align-items: start; }
   .desk > *, .desk--road .motorway-page > .motorway > * { grid-column: 1; min-width: 0; }
   .desk .wrap { width: auto; margin-inline: 0; }
@@ -2425,8 +2425,8 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk [data-desk="native"].pcard:has(> .fold:not([open])) { gap: var(--s-1); }
   /* the connect block under a dashboard: its legacy endpoint and the per-client steps stay behind their line, as on a
      phone — the browser's own fold, so it opens without a script; the endpoint and the steps above it stand */
-  body.has-desk #start .fold--on-sign > .fold__summary { display: list-item; }
-  body.has-desk #start .fold--on-sign:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
+  html.has-desk #start .fold--on-sign > .fold__summary { display: list-item; }
+  html.has-desk #start .fold--on-sign:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
   .desk__more { align-self: flex-start; min-height: var(--target); white-space: normal; max-width: 100%; text-align: start; }
   .desk [id] { scroll-margin-top: calc(var(--s-6) * 2); }
   .desk .is-hot:not(svg a), .desk .is-hit { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
