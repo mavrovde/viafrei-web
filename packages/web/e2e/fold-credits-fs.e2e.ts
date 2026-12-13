@@ -163,14 +163,22 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
 
   it("in print every fold is open and its credit lines are laid out", async () => {
     const { ctx, page } = await open();
+    // the live map's credit lines are judged too: once its figure has landed (its script then swaps the lines for the
+    // layers shown, so the lines are found and measured in one step, never a line the swap has just taken out)
+    await page.waitForSelector("#lmap-home-slot figure.lmap", { state: "attached" });
     await page.emulateMedia({ media: "print" });
     const closed = await page.locator(FOLDS).evaluateAll((ds) =>
       ds.flatMap((d) => Array.from(d.querySelectorAll(":scope > :not(summary)")).slice(0, 1)).filter((e) => e.getBoundingClientRect().height === 0).length,
     );
     expect(closed).toBe(0);
-    const credits = await page.locator(`:is(${FOLDS}) p.credit`).evaluateAll((ps) => ps.filter((p) => p.closest("details.sources") === null).map((p) => p.getBoundingClientRect().height > 0));
+    const credits = await page.evaluate((sel) =>
+      Array.from(document.querySelectorAll(sel))
+        .filter((p) => p.closest("details.sources") === null)
+        .map((p) => ({ laid: p.getBoundingClientRect().height > 0, map: p.closest("#lmap-home-slot") !== null, t: (p.textContent ?? "").trim().slice(0, 80) })),
+    `:is(${FOLDS}) p.credit`);
     expect(credits.length).toBeGreaterThan(0);
-    expect(credits.every(Boolean)).toBe(true);
+    expect(credits.some((c) => c.map), "the live map's credit lines are among them").toBe(true);
+    expect(credits.filter((c) => !c.laid).map((c) => c.t)).toEqual([]);
     await ctx.close();
   });
 
