@@ -21,6 +21,13 @@ function wholeCatalogue(url: string, body: unknown): unknown {
 
 export type ApiMockServer = { readonly url: string; readonly mock: ApiMock; readonly close: () => Promise<void> };
 
+/**
+ * Every answer closes its connection (`connection: close`), so the client pools none. The client is the site's fetch in
+ * this same process, and a page test renders under a held clock (`vi.useFakeTimers`): the fetch's idle expiry of a
+ * pooled connection runs on the global `setTimeout`, so armed under that clock it never fires, and the client kept a
+ * connection the stand-in had closed on its own idle time. Reused, it was reset (ECONNRESET): the read failed and the
+ * page answered degraded, on a slow run only (the B 52 case of `road-page-render-1027.test.ts` in CI).
+ */
 export async function startApiMockServer(o: Parameters<typeof createApiMock>[0] = { offered: RELEASE_A, fields: "all" }): Promise<ApiMockServer> {
   const mock = createApiMock(o);
   const server: Server = createServer((req, res) => {
@@ -32,11 +39,11 @@ export async function startApiMockServer(o: Parameters<typeof createApiMock>[0] 
         const body = JSON.stringify(wholeCatalogue(req.url ?? "/", await r.json()));
         const type = r.headers.get("content-type") ?? "application/json";
         const etag = r.headers.get("etag");
-        res.writeHead(r.status, { "content-type": type, ...(etag === null || etag === "" ? {} : { etag }) });
+        res.writeHead(r.status, { "content-type": type, connection: "close", ...(etag === null || etag === "" ? {} : { etag }) });
         res.end(body);
       })
       .catch((e: unknown) => {
-        res.writeHead(500, { "content-type": "text/plain" });
+        res.writeHead(500, { "content-type": "text/plain", connection: "close" });
         res.end(String(e));
       });
   });

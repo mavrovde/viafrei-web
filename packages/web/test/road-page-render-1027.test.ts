@@ -180,15 +180,8 @@ describe("#1027: a road page, rendered, in every language", () => {
 
   it("a road with nothing in force and nothing ended this week is noindex, follow; the page still renders", async () => {
     const html = await render(FILE, { lang: "de", rest: "b52" }, `${SITE_ORIGIN}/de/road/b52`, "de");
-    // which page answered, should it not be the road's: its title, its robots and whether it holds the road page at all;
-    // and what its read met: the stand-in's B 52 calls, what it refused or did not know, the site limiter and cache
-    const { siteApiLimiter } = (await vite!.ssrLoadModule("/src/api/cache.ts")) as { siteApiLimiter: () => { stats: () => unknown } };
-    const { siteApiCache } = (await vite!.ssrLoadModule("/src/home/from-api.ts")) as { siteApiCache: (u: string) => { stats: () => unknown } };
-    const b52Calls = api!.mock.calls.filter((c) => c.url.pathname.includes("/B52/")).length;
-    const seen =
-      `title ${JSON.stringify(all(html, "title").map(nodeText).join(""))}, robots ${JSON.stringify(all(html, 'meta[name="robots"]').map((e) => String(e.attrs.content)))}, road page ${String(all(html, "section.roadpage").length)}, ${String(html.length)} bytes; ` +
-      `B 52 calls ${String(b52Calls)} of ${String(api!.mock.calls.length)}, refused ${JSON.stringify(api!.mock.refused)}, unhandled ${JSON.stringify(api!.mock.unhandled)}, ` +
-      `env url is the stand-in's ${String(process.env["VIAFREI_API_URL"] === api!.url)}, limiter ${JSON.stringify(siteApiLimiter().stats())}, cache ${JSON.stringify(siteApiCache(api!.url).stats())}`;
+    // which page answered, should it not be the road's: its title, its robots and whether it holds the road page at all
+    const seen = `title ${JSON.stringify(all(html, "title").map(nodeText).join(""))}, robots ${JSON.stringify(all(html, 'meta[name="robots"]').map((e) => String(e.attrs.content)))}, road page ${String(all(html, "section.roadpage").length)}, ${String(html.length)} bytes`;
     expect(all(html, 'meta[name="robots"][content="noindex, follow"]').length, seen).toBe(1);
     expect(all(html, "h1").map(nodeText).join(""), seen).toContain("B 52");
   });
