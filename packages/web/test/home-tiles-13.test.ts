@@ -5,6 +5,7 @@
  * in each outcome that shows nothing, its credits from `meta.attribution`, and every one of the 22 languages.
  */
 import { afterEach, describe, expect, it } from "vitest";
+import { all, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { asGermanyNow, isPart, metaOf, readNow, type Attribution, type GermanyNow, type NowTiles, type Outcome, type PartBase } from "../src/home/germany-now.js";
 import { HOME_TILES, TRANSIT_ARRIVING, renderTile, stateOf, type RenderContext } from "../src/home/tiles-render.js";
@@ -89,7 +90,8 @@ describe("each home tile in its ok shape: the recorded /v1/germany and the propo
     const ex = exampleOf<{ data: unknown; meta: { attribution: readonly string[] } & Record<string, unknown> }>("getFuelNational");
     const credited = { ...ex, meta: { ...ex.meta, credits: [{ text: ex.meta.attribution[0], licenceUrl: "https://creativecommons.org/licenses/by/4.0/" }, { text: "another line", licenceUrl: "https://example.org/x" }] } };
     const licensed = pageFromApi("de", null, { now, heldMs: 0 }, null, fuelNationalOf(credited)).fuel.html;
-    expect(licensed).toContain(' · <a class="credit__licence" href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener noreferrer" lang="de">Lizenztext</a>');
+    const licence = all(licensed, "a.credit__licence").filter((e) => e.attrs["href"] === "https://creativecommons.org/licenses/by/4.0/");
+    expect(licence.map((e) => ({ rel: e.attrs["rel"], lang: e.attrs["lang"], text: text(e) }))).toEqual([{ rel: "license noopener noreferrer", lang: "de", text: "Lizenztext" }]);
     expect(licensed.match(/credit__licence/gu)).toHaveLength(1);
     // no answer: the honest "not readable right now", no figure
     const none = pageFromApi("de", null, { now, heldMs: 0 }, null, null);
@@ -428,7 +430,7 @@ describe("the home from the API through the site cache, a missing answer from th
     for (const id of EMBEDDED_TILES) expect(page[id].fetched, id).toBe("ok");
     // the fuel tile is GET /v1/fuel/national's (Release A): its grades, the Tankerkönig credit and the MTS-K note
     expect(page.fuel).toMatchObject({ fetched: "ok", cadenceSeconds: null, credits: ["tankerkoenig"] });
-    expect(page.fuel.html).toContain('<span class="credit__note">Hinweis zu den Kraftstoffpreisdaten (MTS-K)');
+    expect(all(page.fuel.html, "span.credit__note").some((e) => text(e).startsWith("Hinweis zu den Kraftstoffpreisdaten (MTS-K)"))).toBe(true);
     expect(page.fuel.html).toContain("Tankerkönig");
     // #992: every fact in strip order; the lorry fact the recorded answers do not carry is its error result
     expect(page.facts.map((f) => [f.id, f.fetched])).toEqual([["fact-roads", "ok"], ["fact-punctuality", "ok"], ["fact-charging", "ok"], ["fact-lorry", "error"]]);

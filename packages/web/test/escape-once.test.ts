@@ -6,6 +6,7 @@
  * comes out escaped exactly once: the reader sees the value as it was given.
  */
 import { describe, expect, it } from "vitest";
+import { all } from "@viafrei/design/testing";
 import { esc } from "@viafrei/design";
 import { aroundJunctionsOf, aroundMapSvg, aroundOf, junctionHtml, junctionText, renderMotorwayAround, type Around, type AroundItem } from "../src/blocks/motorway-around.js";
 import { placeAmpelHtml, placeAmpelReason, placeFirstHtml } from "../src/blocks/place-cards.js";
@@ -30,7 +31,7 @@ describe("a junction's words: from its values, escaped once where written", () =
         // the HTML holds it escaped once, never raw and never twice
         const html = junctionHtml(lang, j);
         expect(html).toContain(ONCE[name]);
-        expect(html).not.toContain("<script");
+        expect(all(html, "script")).toEqual([]);
         expect(html).not.toContain(esc(ONCE[name]));
       });
     }
@@ -66,7 +67,7 @@ describe("a junction's words: from its values, escaped once where written", () =
       const j = { id: "j-1", type: "AS" as const, no: "5", name, lat: base.nearest.lat, lon: base.nearest.lon };
       const a: Around = { ...base, onRoad: false, entry: { j: 0, metres: 1200 }, junctions: [j] };
       const { svg } = aroundMapSvg("en", a, { how: "manual" });
-      expect(svg).not.toContain("<script");
+      expect(all(svg, "script")).toEqual([]);
       expect(svg).toMatch(new RegExp(`<text class="mwa-entry-t"[^>]*>[^<]*${ONCE[name].replace(/[$()]/gu, "\\$&")}[^<]*</text>`, "u"));
       expect(svg).not.toContain(esc(ONCE[name]));
     });
@@ -93,7 +94,7 @@ describe("the place Ampel's reason in the first block: from the reads, escaped o
       const r = roads({ lamp: "red", situations: [] });
       const html = placeFirstHtml("en", '<div class="ampel ampel--red"></div>', reason, r, [], now);
       expect(html).toContain(ONCE[reason]);
-      expect(html).not.toContain("<script");
+      expect(all(html, "script")).toEqual([]);
       expect(html).not.toContain(esc(ONCE[reason]));
     });
   }

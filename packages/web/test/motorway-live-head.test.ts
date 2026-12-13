@@ -112,8 +112,8 @@ describe("the head line under 'reported now'", () => {
   it("escapes a publisher's direction and title", () => {
     const d = conditions([sit("jam", "<b>X</b>", 3), sit("jam", "Y")], { closures: 0, jams: 2, warnings: 0, roadworks: 0 }, [planned("2026-12-02T20:00:00Z", "<i>t</i>", null)]);
     const html = liveHeadLine("de", d, read(d), NOW);
-    expect(html).not.toContain("<b>");
-    expect(html).not.toContain("<i>");
+    expect(all(html, "b")).toEqual([]);
+    expect(all(html, "i")).toEqual([]);
   });
 });
 

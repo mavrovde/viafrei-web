@@ -387,7 +387,7 @@ describe("the service cards from the released motorway operations, with today's 
     const c = BLOCKS_COPY.de;
     // the notice's opening words (the court it cites is printed as a name, untranslated)
     const notice = c.place.speed.notice.split("OLG Karlsruhe")[0]!;
-    expect(card).toContain('<span translate="no">OLG Karlsruhe</span>');
+    expect(all(card, 'span[translate="no"]').map(text)).toContain("OLG Karlsruhe");
     expect(card.indexOf(notice)).toBeGreaterThan(card.indexOf("</header>"));
     expect(card.indexOf(notice)).toBeLessThan(card.indexOf("<ul"));
     const [official] = lisOf(card, "ul.motorway__list");
@@ -497,7 +497,7 @@ describe("the road map's Großstädte (0.11.7's overview context, #984)", () => 
     expect(credit).not.toBe("");
     expect(fig).toContain(credit);
     const bare = roadMapHtml("de", ROAD, { lines: lineRead(), junctions: js, reports: [], cond: blockOf(conditions()) }, NOW);
-    expect(bare).not.toContain('class="mwc-towns"');
+    expect(all(bare, ".mwc-towns")).toEqual([]);
     expect(bare).not.toContain(credit);
   });
 });
@@ -519,7 +519,7 @@ describe("the jams' delay labels on the road's map (prod 0.11.7's digest map, #7
     const ru = roadMapHtml("ru", ROAD, { lines: lineRead(), junctions: null, reports: [jam("j1", 54.2, 9.6, 8)], cond: blockOf(conditions()) }, NOW);
     expect(ru).toContain(`>${fill(BLOCKS_COPY.ru.mw.messages.delay, { m: 8 })}</text>`);
     const none = roadMapHtml("de", ROAD, { lines: lineRead(), junctions: null, reports: [jam("j2", 50.5, 9.8, null), jam("j3", 50.6, 9.8, 0)], cond: blockOf(conditions()) }, NOW);
-    expect(none).toContain('class="mw-jam"');
+    expect(all(none, ".mw-jam")).not.toEqual([]);
     expect(none).not.toContain("mw-delay");
   });
 

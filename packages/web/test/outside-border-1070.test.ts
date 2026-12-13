@@ -4,6 +4,7 @@
  * 0.11.7's `outsideHtml` did.
  */
 import { describe, expect, it } from "vitest";
+import { all, parse, text } from "@viafrei/design/testing";
 import { outsideHtml } from "../src/blocks/place-cards.js";
 import { borderTownOf } from "../src/lib/place-api.js";
 import { t } from "../src/i18n/index.js";
@@ -25,9 +26,11 @@ describe("#1070: the border line and its crossings", () => {
   it("lists each crossing linking its motorway page, with its point's name and distance, under the register's credit", () => {
     const html = outsideHtml("de", { place: "Kehl", metres: 4_700, crossings: [{ road: "A5", name: "Neuenburg", metres: 12_400 }, { road: "A35", name: "", metres: 20_000 }], credit: '<p class="credit">LCL</p>' });
     expect(html).toContain(t("de", "place.outsideCrossings"));
-    expect(html).toContain('<a href="/de/autobahn/a5" translate="no">A5</a> · <span translate="no">Neuenburg</span>');
-    expect(html).toContain('<a href="/de/autobahn/a35" translate="no">A35</a> · ');
-    expect(html).toContain('<footer class="place__outside-src"><p class="credit">LCL</p></footer>');
+    expect(all(html, 'a[translate="no"]').map((e) => [e.attrs["href"], text(e)])).toEqual([["/de/autobahn/a5", "A5"], ["/de/autobahn/a35", "A35"]]);
+    expect(all(html, 'span[translate="no"]').map(text)).toContain("Neuenburg");
+    expect(text(parse(html).root)).toContain("A5 · Neuenburg");
+    expect(text(parse(html).root)).toContain("A35 · ");
+    expect(all(html, "footer.place__outside-src p.credit").map(text)).toEqual(["LCL"]);
   });
 
   it("without crossings the line is the town alone", () => {

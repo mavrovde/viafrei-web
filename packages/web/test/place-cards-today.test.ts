@@ -382,7 +382,7 @@ describe("the motorways card's lamps and the first screen's road links (coordina
     const [first, ...rest] = roads;
     const html = pageOf({ nearby: withMotorways([{ road: first, junction: {}, motorway: { road: first, lamp: "red" }, sourceFamily: "osm" }, ...rest.map((r) => ({ road: r, junction: {}, sourceFamily: "osm" }))]) });
     const firstRow = lis(html).find((x) => x.includes(`>${first!}</a>`))!;
-    expect(firstRow).toContain('class="mw-lamp mw-lamp--red"><span class="mw-lamp__dot" aria-hidden="true">');
+    expect(all(firstRow, "span.mw-lamp.mw-lamp--red").map((e) => all(e, "span.mw-lamp__dot").map((d) => d.attrs["aria-hidden"]))).toEqual([["true"]]);
     for (const r of rest) expect(lis(html).find((x) => x.includes(`>${r}</a>`)), `${r}: no catalogue row, the grey lamp`).toContain("mw-lamp--grey");
   });
 
@@ -393,8 +393,8 @@ describe("the motorways card's lamps and the first screen's road links (coordina
     const html = pageOf({ nearby: withMotorways([row("A3", "22", "Köln-Mülheim", 5200, "green"), row("A1", null, "Kreuz Köln-Nord", 8900, "red")]) });
     const rows = lis(html);
     expect(rows.map((x) => /class="shield"[^>]*>(A\d+)</u.exec(x)?.[1])).toEqual(["A3", "A1"]);
-    expect(rows[0]).toContain('<a href="/de/autobahn/a3/exit-22-koeln-muelheim">');
-    expect(rows[1]).toContain('<a href="/de/autobahn/a1/exit-kreuz-koeln-nord">');
+    expect(all(rows[0]!, "a").map((e) => e.attrs["href"])).toContain("/de/autobahn/a3/exit-22-koeln-muelheim");
+    expect(all(rows[1]!, "a").map((e) => e.attrs["href"])).toContain("/de/autobahn/a1/exit-kreuz-koeln-nord");
     expect(rows[1]).toContain("mw-lamp--red");
     // the row's lamp is the road's own (its catalogue row): the contract states no junction-local lamp
     const roadWide = lis(pageOf({ nearby: withMotorways([row("A3", "22", "Köln-Mülheim", 5200, "red"), row("A1", null, "Kreuz Köln-Nord", 8900, "amber")]) }));

@@ -4,6 +4,7 @@
  * words in every language.
  */
 import { describe, expect, it } from "vitest";
+import { all as els, first, text } from "@viafrei/design/testing";
 import { cardListOf, cardOpenOf, cardRowsOf, cardStepHtml, foldAfter, MOTORWAY_CARD_PAGE_SIZE, pageCard, type CardPaging } from "../src/blocks/motorway-card-pager.js";
 import { listMore } from "../src/blocks/motorway-layers.js";
 import { cardHtml } from "../src/blocks/motorway-card.js";
@@ -31,12 +32,12 @@ describe("the motorway card pager (#1061)", () => {
   it("a card of more than 12 rows: the first 12, then the fold; the rest of the card kept; 12 or fewer as they were", () => {
     const html = pageCard(card(30), P);
     expect(ids(html)).toEqual(Array.from({ length: 12 }, (_, i) => String(i)));
-    expect(html).toContain('<details class="pcard__more pager" data-more="/fragment/more?card=parking&amp;lang=de&amp;road=A7&amp;n=30&amp;from=13"');
+    expect(first(html, "details.pcard__more.pager")?.attrs["data-more"]).toBe("/fragment/more?card=parking&lang=de&road=A7&n=30&from=13");
     expect(html).toContain("Nächste 12 (13–24 von 30)");
-    expect(html).toContain('<a href="?parking=2" rel="nofollow">Einträge 13–24 anzeigen</a>');
+    expect(els(html, 'a[href="?parking=2"]').map((e) => [e.attrs["rel"], text(e)])).toEqual([["nofollow", "Einträge 13–24 anzeigen"]]);
     expect(html).not.toContain("mwk__more");
-    expect(html).toContain("<p>lead</p>");
-    expect(html).toContain('<p class="foot">credits</p>');
+    expect(els(html, "p").filter((e) => e.attrs["class"] === undefined).map(text)).toContain("lead");
+    expect(els(html, "p.foot").map(text)).toEqual(["credits"]);
     expect(pageCard(card(12), P)).toBe(card(12));
   });
 
@@ -49,7 +50,7 @@ describe("the motorway card pager (#1061)", () => {
     expect(ids(pageCard(card(30), { ...P, open: { kind: "charging", pages: 2 } })).length).toBe(12);
     const all = pageCard(card(30), { ...P, open: { kind: "parking", pages: 3 } });
     expect(ids(all).length).toBe(30);
-    expect(all).toContain('<p class="pcard__note pager__end">Ende der Liste (30 Einträge)</p>');
+    expect(els(all, "p.pcard__note.pager__end").map(text)).toEqual(["Ende der Liste (30 Einträge)"]);
     expect(all).not.toContain("pcard__more pager");
   });
 

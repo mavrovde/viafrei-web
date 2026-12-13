@@ -11,7 +11,7 @@
  * and says is checked against the main app's model, not against the answer the test wrote. SYNTHETIC answers, as the
  * contract's own example for the operation is.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
@@ -115,13 +115,25 @@ afterAll(async () => {
   else process.env["VIAFREI_API_URL"] = saved;
 });
 
+/**
+ * One page, rendered under the test's clock: the read deadlines (the tile's, the limiter's start floor, the cache's
+ * ceiling) are timers and clock reads of the page's own code, and they are held still while it renders, so what the
+ * page says depends on the API's answer and never on how loaded the machine is. Real time made a loaded run (the whole
+ * suite under coverage) read past the tile deadline, and the page answered 503. The answers still travel over loopback
+ * HTTP, which no fake timer touches.
+ */
 const render = async (file: string, params: Record<string, string>, url: string, lang: Lang): Promise<string> => {
   const mod = (await vite!.ssrLoadModule(file)) as { default: Parameters<AstroContainer["renderToString"]>[0] };
-  return container.renderToString(mod.default, {
-    params,
-    request: new Request(url, { headers: { "accept-language": lang, "user-agent": "Mozilla/5.0" } }),
-    locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
-  });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date", "performance"] });
+  try {
+    return await container.renderToString(mod.default, {
+      params,
+      request: new Request(url, { headers: { "accept-language": lang, "user-agent": "Mozilla/5.0" } }),
+      locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
+    });
+  } finally {
+    vi.useRealTimers();
+  }
 };
 const amp = (s: string): string => s.replaceAll("&amp;", "&");
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

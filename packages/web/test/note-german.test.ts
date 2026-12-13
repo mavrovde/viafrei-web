@@ -5,6 +5,7 @@
  * The texts are the API's English notes as the recorded answers carry them (fixtures/api-snapshots/listSources.json).
  */
 import { describe, expect, it } from "vitest";
+import { all, parse, text } from "@viafrei/design/testing";
 import { noteHtml, noteLang, type RenderContext } from "../src/home/tiles-render.js";
 
 const meta = (language: string): RenderContext["meta"] => ({ requestId: "", generatedAt: "2026-10-03T08:00:00.000Z", language, asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} });
@@ -16,24 +17,28 @@ const HAMBURG_EN = "Free spaces of the Hamburg car parks: the publisher states �
 /** The note's text outside every `translate="no"` element. */
 const outsideNames = (html: string): string => html.replace(/<span translate="no">[^<]*<\/span>/g, " ").replace(/<[^>]+>/g, "");
 
+/** The note's untranslated names, as written. */
+const namesOf = (html: string): readonly string[] => all(html, 'span[translate="no"]').map(text);
+
 describe("a publisher's German inside a note on a translated page is marked untranslated", () => {
   it("the RVWD note on /en: each German body a name, no German letter or word left as copy", () => {
     const html = noteHtml({ lang: "en", meta: meta("en") }, RVWD_EN);
-    expect(html).toContain('<span translate="no">Landesmeldestelle Baden-Württemberg</span>');
-    expect(html).toContain('<span translate="no">Rahmenrichtlinie für den Verkehrswarndienst</span>');
+    expect(namesOf(html)).toEqual(expect.arrayContaining(["Landesmeldestelle Baden-Württemberg", "Rahmenrichtlinie für den Verkehrswarndienst"]));
     expect(html).toContain('(<span translate="no">Verkehrswarndienst</span>)');
     expect(outsideNames(html)).not.toMatch(/[äöüß]|\bfür\b/u);
   });
   it("KVB's company name and the Hamburg publisher's quoted words", () => {
-    expect(noteHtml({ lang: "en", meta: meta("en") }, KVB_EN)).toContain('<span translate="no">Kölner Verkehrs-Betriebe AG</span> provides');
+    const kvb = noteHtml({ lang: "en", meta: meta("en") }, KVB_EN);
+    expect(namesOf(kvb)).toContain("Kölner Verkehrs-Betriebe AG");
+    expect(text(parse(kvb).root)).toContain("Kölner Verkehrs-Betriebe AG provides");
     const hh = noteHtml({ lang: "en", meta: meta("en") }, HAMBURG_EN);
-    expect(hh).toContain('<span translate="no">„Diese Echtzeitdaten sind ungeprüft.“</span>');
+    expect(namesOf(hh)).toContain("„Diese Echtzeitdaten sind ungeprüft.“");
     expect(outsideNames(hh)).not.toMatch(/[äöüß„]/u);
   });
   it("a third language prints the RVWD condition in its own words, names marked, as before", () => {
     const html = noteHtml({ lang: "nl", meta: meta("en") }, RVWD_EN);
     expect(html).toMatch(/^<span class="credit__note" lang="nl">Officiële meldingen/u);
-    expect(html).toContain('<span translate="no">Landesmeldestelle Baden-Württemberg</span>');
+    expect(namesOf(html)).toContain("Landesmeldestelle Baden-Württemberg");
   });
   it("the German page prints the note as given, names unmarked", () => {
     expect(noteHtml({ lang: "de", meta: meta("de") }, KVB_EN)).toBe(`<span class="credit__note" lang="en">${KVB_EN}</span>`);

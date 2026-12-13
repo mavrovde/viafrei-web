@@ -533,8 +533,7 @@ describe("the motorway page from the API", () => {
     const C = BLOCKS_COPY.de.mw.crossings;
     // the bridged row: both ends named, the one on this road whole from its junction
     expect(html).toContain(C.bridged.split("{a}")[0]);
-    expect(html).toContain('<span translate="no">Kreuz Nord</span>');
-    expect(html).toContain('<span translate="no">AS Süd</span>');
+    expect(all(html, 'span[translate="no"]').map(text)).toEqual(expect.arrayContaining(["Kreuz Nord", "AS Süd"]));
     expect(html).toContain(fill(C.bridged.split("{b}")[1] ?? "", { road: "A3" }));
     // a bridge row whose answer carries no ends says only where its link leads
     expect(html).toContain(fill(C.relatedLink, { road: "A45" }));

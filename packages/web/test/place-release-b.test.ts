@@ -5,6 +5,7 @@
  * error, from an answer without them (today's API). The world's Release B parts carry the release's required fields.
  */
 import { describe, expect, it } from "vitest";
+import { all, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { stopSurveyHtml } from "../src/blocks/place-cards.js";
 import { placeLorry } from "../src/blocks/place-lorry.js";
@@ -58,7 +59,7 @@ describe("the stations card's survey line (#1075)", () => {
   it("a city publisher is named, its counts said, behind the facilities fold", () => {
     const html = stopSurveyHtml("de", { source: "vbb_haltestellenzugaenge", validated: null, lifts: 3, ramps: 0, guidance: 0, stepFree: null });
     expect(textOf(html)).toBe("AusstattungErhebung VBB: 3 Aufzüge");
-    expect(html).toContain('<details class="pcard__more">');
+    expect(all(html, "details").map((e) => e.attrs["class"])).toContain("pcard__more");
     expect(textOf(stopSurveyHtml("en", { source: "vbb_haltestellenzugaenge", validated: null, lifts: 1, ramps: 2, guidance: 0, stepFree: null }))).toContain("survey by VBB: 1 lift, 2 ramps");
   });
   it("a BFRK survey says its data status: checked only when validated", () => {
@@ -77,7 +78,7 @@ describe("the parking card's charger line (#891 C3)", () => {
   it("names the power, the distance and the operator, in the page's words", () => {
     expect(textOf(placeChargerHtml("de", charger))).toBe("In der Nähe (Luftlinie): Ladesäule 150 kW, 110 m (RheinEnergie)");
     expect(textOf(placeChargerHtml("en", charger))).toBe("Nearby (straight line): EV charger 150 kW, 110 m (RheinEnergie)");
-    expect(placeChargerHtml("de", charger)).toContain('<span translate="no">RheinEnergie</span>');
+    expect(all(placeChargerHtml("de", charger), 'span[translate="no"]').map(text)).toContain("RheinEnergie");
     // linked to its point where the answer gives one (`nearestCharging.location`), unlinked where it does not
     expect(placeChargerHtml("de", { ...charger, location: { lat: 50.9475, lon: 6.9822 } })).toMatch(/href="https:\/\/www\.openstreetmap\.org\/\?mlat=50\.9475\d*&amp;mlon=6\.9822/u);
     expect(placeChargerHtml("de", charger)).not.toContain("openstreetmap.org");
@@ -105,7 +106,7 @@ describe("the road card's lorry block (#943, #1193)", () => {
     expect(t).toContain("Trankgasse, Köln");
     expect(t).toContain("Weitere Einträge im Umkreis: 1, davon ohne Straßenangabe: 1.");
     expect(t).toContain("Lkw-Vorrangrouten im Umkreis: Rheinuferstraße, Severinsbrücke");
-    expect(l.html).toContain('<footer class="pcard__lorry-credit"><p class="credit');
+    expect(all(l.html, "footer.pcard__lorry-credit p.credit").length).toBeGreaterThan(0);
     expect([...l.inBlock]).toEqual(["lorry_sevas_nrw"]);
     expect(l.foot).toEqual([]);
     // the foot's short line names the in-block publisher too (#1120)

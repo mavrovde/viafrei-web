@@ -72,7 +72,7 @@ describe("#1180: the dashboard's width from the first paint", () => {
       expect(src, name).toMatch(/class="desk desk--/u);
       expect(/<Base\b[^>]*\bdesk=\{true\}/u.test(src), `${name} passes desk`).toBe(true);
     }
-    expect(layout("Base")).toContain('<html lang={htmlLangOf(lang)} class={desk ? "has-desk" : undefined}>');
+    expect(layout("Base")).toMatch(/<html lang=\{htmlLangOf\(lang\)\} class=\{desk \? "has-desk" : undefined\}>/u);
   });
   it("no block of a dashboard is painted before the script laid it out: a waiting grid's blocks wait for its mark, with a safety, only where a script runs", () => {
     // a paint while the grid was still parsed showed the phone's order first, and the script's moves then shifted the
@@ -102,7 +102,7 @@ describe("#1180: the dashboard's width from the first paint", () => {
       if (emits) expect(grids, `${f} emits the desk script for one grid`).toHaveLength(1);
     }
     expect(waiting).toBe(5);
-    expect(layout("NewsPage")).toContain('<div class="desk desk--news">');
+    expect(layout("NewsPage")).toMatch(/<div class="desk desk--news">/u);
   });
 });
 

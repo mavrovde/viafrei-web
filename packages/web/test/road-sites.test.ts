@@ -65,7 +65,7 @@ describe("a departure's own line colour (0.11.7's lineColourOf)", () => {
     const html = lineBadge("U7", "subway", lineColourOf("#0065ae"));
     expect(first(html, "rect")?.attrs["fill"]).toBe("#0065ae");
     expect(first(html, "span.pcard__badge--own.pcard__badge--light")).not.toBeNull();
-    expect(lineBadge("U7", "subway")).not.toContain("<svg");
+    expect(all(lineBadge("U7", "subway"), "svg")).toEqual([]);
   });
   it("the line name takes the ink the route's text colour names, when that ink reads on the fill", () => {
     // the feed's black text on yellow is the dark ink, its white text on blue the white

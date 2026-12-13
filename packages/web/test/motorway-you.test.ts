@@ -3,6 +3,7 @@
  * rows by id (#901), a row it cannot name by its rule, the divider and badges (#982), and the map's marks.
  */
 import { describe, expect, it } from "vitest";
+import { all, first, text } from "@viafrei/design/testing";
 import type { AroundJunction } from "../src/blocks/motorway-around.js";
 import { aheadBehind, alongByRule, betweenOf, eventAlong, HERE_M, keptOf, youListHtml, youMapLegendHtml, youMapSvg, type PageYou } from "../src/blocks/motorway-you.js";
 import { youReadsOf } from "../src/blocks/motorway-layers.js";
@@ -34,6 +35,12 @@ const you = (o: Partial<PageYou> = {}): PageYou => ({
   dir: null,
   ...o,
 });
+
+/** A row of the list: its whole text and each badge's classes and words. */
+const rowOf = (html: string, sel: string): { readonly words: string; readonly badges: readonly string[] } => {
+  const e = first(html, sel);
+  return { words: e === null ? "" : text(e), badges: e === null ? [] : all(e, "span.mwk__rel").map((s) => `${s.attrs["class"] ?? ""}: ${text(s)}`) };
+};
 
 describe("the rows a radius keeps", () => {
   it("keeps exactly the rows the answer names, by id, with its along metres", () => {
@@ -75,16 +82,22 @@ describe("the list around the person", () => {
     expect(html.indexOf('id="b"')).toBeLessThan(html.indexOf("mwk__you"));
     expect(html.indexOf("mwk__you")).toBeLessThan(html.indexOf('id="a"'));
     expect(html.indexOf('id="a"')).toBeLessThan(html.indexOf('id="d"'));
-    expect(html).toContain('<li class="mwk__you"><span class="mw-key mw-key--you" aria-hidden="true"></span> <strong>Sie sind hier</strong> – zwischen');
+    const here = all(html, "li.mwk__you");
+    expect(here.map((e) => e.attrs["class"])).toEqual(["mwk__you"]);
+    expect(here.map((e) => all(e, "span.mw-key.mw-key--you").map((k) => [k.attrs["aria-hidden"], text(k)]))).toEqual([[["true", ""]]]);
+    expect(here.map((e) => all(e, "strong").map(text))).toEqual([["Sie sind hier"]]);
+    expect(here.map(text)[0]).toMatch(/^ Sie sind hier – zwischen /u);
     expect(html).toContain("AS Mitte");
-    expect(html).toContain('<ul class="mwk__herelist"><li id="c"><span class="mwk__rel mwk__rel--here">hier bei Ihnen</span> C</li></ul>');
-    expect(html).toContain('<li id="a"><span class="mwk__rel mwk__rel--towards"><span aria-hidden="true">↓</span> 2,0 km Richtung Nord</span> A</li>');
-    expect(html).toContain('<li id="d">D</li>');
+    expect(all(html, "ul.mwk__herelist li").map((e) => e.attrs["id"])).toEqual(["c"]);
+    expect(rowOf(html, "ul.mwk__herelist li#c")).toEqual({ words: "hier bei Ihnen C", badges: ["mwk__rel mwk__rel--here: hier bei Ihnen"] });
+    expect(rowOf(html, "li#a")).toEqual({ words: "↓ 2,0 km Richtung Nord A", badges: ["mwk__rel mwk__rel--towards: ↓ 2,0 km Richtung Nord"] });
+    expect(all(html, 'li#a span[aria-hidden="true"]').map(text)).toEqual(["↓"]);
+    expect(rowOf(html, "li#d")).toEqual({ words: "D", badges: [] });
   });
 
   it("off the road: the entry's divider with its map link, every badge 'ab der Auffahrt'", () => {
     const html = youListHtml("de", you({ onRoad: false, entry: { j: JS[2]!, metres: 17_000 } }), rows);
-    expect(html).toContain('<li class="mwk__you mwk__you--entry">');
+    expect(all(html, "li.mwk__you.mwk__you--entry")).toHaveLength(1);
     expect(html).toMatch(/Wenn Sie an der nächsten Auffahrt .*AS Mitte.* auffahren \(17 km von Ihrem Standort\), sind Sie hier<\/strong> · <a /u);
     expect(html).not.toContain("Sie sind hier –");
     expect(html).toContain("ab der Auffahrt Richtung Nord");
@@ -94,8 +107,9 @@ describe("the list around the person", () => {
   it("D13 with a direction: ahead and behind badges, the rows behind folded above the list under their count", () => {
     const html = youListHtml("de", you({ dir: "pos" }), rows);
     expect(html.startsWith('<details class="pcard__more mwk__behindbox"><summary class="pcard__moresum">1 hinter Ihnen</summary>')).toBe(true);
-    expect(html).toContain('<li id="b" class="mwk__behind"><span class="mwk__rel mwk__rel--behind"><span aria-hidden="true">↑</span> 4,0 km hinter Ihnen</span> B</li>');
-    expect(html).toContain('<li id="a"><span class="mwk__rel mwk__rel--ahead"><span aria-hidden="true">↓</span> 2,0 km vor Ihnen</span> A</li>');
+    expect(rowOf(html, "li#b.mwk__behind")).toEqual({ words: "↑ 4,0 km hinter Ihnen B", badges: ["mwk__rel mwk__rel--behind: ↑ 4,0 km hinter Ihnen"] });
+    expect(rowOf(html, "li#a")).toEqual({ words: "↓ 2,0 km vor Ihnen A", badges: ["mwk__rel mwk__rel--ahead: ↓ 2,0 km vor Ihnen"] });
+    expect(first(html, "li#a")?.attrs["class"]).toBeUndefined();
     expect(html).not.toContain("Richtung");
     // the road list itself starts at the divider: nothing behind stands in it
     const road = html.slice(html.indexOf("mwk__road"));
@@ -105,7 +119,7 @@ describe("the list around the person", () => {
   it("D13 against the road's order: the travel order reverses, the far side is ahead", () => {
     const html = youListHtml("de", you({ dir: "neg" }), rows);
     expect(html).toContain("1 hinter Ihnen");
-    expect(html).toContain('<li id="a" class="mwk__behind">');
+    expect(all(html, "li#a.mwk__behind")).toHaveLength(1);
     expect(html).toContain("4,0 km vor Ihnen</span> B");
     expect(html.indexOf("mwk__you")).toBeLessThan(html.indexOf('<li id="b"'));
   });

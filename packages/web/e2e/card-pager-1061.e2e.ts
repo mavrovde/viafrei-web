@@ -14,6 +14,7 @@
 import { type ChildProcess } from "node:child_process";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { all as els } from "@viafrei/design/testing";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 import { sweepEntries } from "./entry-sweep.js";
@@ -88,7 +89,7 @@ describe("the motorway card pager (#1061, as prod 0.11.7)", () => {
     const n = Number(/[?&]n=(\d+)/u.exec(unesc(more!))?.[1]);
     expect(n).toBeGreaterThan(24);
     expect(parking).toContain(`Nächste 12 (13–24 von ${String(n)})`);
-    expect(parking).toContain('<a href="?parking=2" rel="nofollow">');
+    expect(els(parking, 'a[href="?parking=2"]').map((e) => e.attrs["rel"])).toContain("nofollow");
     const seen = [...rowIds(parking)];
     let next: string | undefined = unesc(more!);
     for (let step = 0; next !== undefined && step < 20; step += 1) {

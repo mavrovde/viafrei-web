@@ -16,7 +16,7 @@
 import { createServer as createHttp } from "node:http";
 import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
-import { first, text } from "@viafrei/design/testing";
+import { all, first, text } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayTopForHome } from "../src/blocks/motorway-top.js";
 import { pageFromApi } from "../src/home/from-api.js";
@@ -143,7 +143,7 @@ describe("the fuel tile: GET /v1/fuel/national", () => {
       const tile = sectionById(ours, "tile-fuel") ?? "";
       expect(tile, lang).toMatch(/^<section class="tile is-ok/u);
       expect(tile, lang).toMatch(/Tankerk/u);
-      expect(tile, lang).toContain('<p class="credit credit--fuel" lang="de">');
+      expect(all(tile, 'p.credit.credit--fuel[lang="de"]').length, lang).toBeGreaterThan(0);
       expect(first(sectionById(ours, "now-energy") ?? "", `a[href="${pathFor("fuel", lang)}"]`), lang).not.toBeNull();
     }
     expect(mock.calls.map((c) => c.url.pathname).filter((p) => /fuel/u.test(p))).toEqual(["/v1/fuel/national", "/v1/fuel/national", "/v1/fuel/national"]);
@@ -175,10 +175,10 @@ describe("the fuel tile: GET /v1/fuel/national", () => {
       expect(credits).toHaveLength(2);
       expect(credits[0]).toMatch(/^<p class="credit credit--fuel" lang="de">/u);
       expect(plain(/<a [^>]*>([\s\S]*?)<\/a>/u.exec(credits[0]!)?.[1] ?? "")).toBe(CREDIT);
-      expect(credits[0]).toContain('class="credit__licence" href="https://creativecommons.org/licenses/by/4.0/"');
+      expect(all(credits[0]!, "a.credit__licence").map((e) => e.attrs["href"])).toContain("https://creativecommons.org/licenses/by/4.0/");
       expect(plain(/<span class="credit__note">([\s\S]*?)<\/span>/u.exec(credits[0]!)?.[1] ?? "")).toBe(MTSK);
       expect(plain(credits[1]!)).toMatch(/^Verwaltungseinheiten: © BKG/u);
-      expect(credits[1]).toContain('class="credit__licence" href="https://www.govdata.de/dl-de/by-2-0"');
+      expect(all(credits[1]!, "a.credit__licence").map((e) => e.attrs["href"])).toContain("https://www.govdata.de/dl-de/by-2-0");
       expect(plain(/<p class="fuel-nat__window">[\s\S]*?<\/p>/u.exec(tile)?.[0] ?? "")).toBe("12.873 mit Preis aus den letzten 60 min");
     });
 

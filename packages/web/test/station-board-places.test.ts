@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { all, text } from "@viafrei/design/testing";
 import { boardCaption, placeWords } from "../src/blocks/station-page.js";
 import type { BoardChoices } from "../src/blocks/station-board-filter.js";
 import { departuresTable, type Departure } from "../src/blocks/departures.js";
@@ -31,7 +32,7 @@ describe("#1092 item 3: the station board's place words, as prod 0.11.7's digest
     const at = new Date("2026-10-03T08:00:00Z");
     const html = boardCaption("de", "Abfahrt", at, "Köln Hbf", at);
     expect(html.replace(/<[^>]+>/gu, "")).toBe("Abfahrt Köln Hbf Stand: 10:00");
-    expect(html).toContain('<span class="stlive__cap-name" translate="no">Köln Hbf</span>');
+    expect(all(html, 'span.stlive__cap-name[translate="no"]').map(text)).toEqual(["Köln Hbf"]);
     expect(boardCaption("de", "Ankunft", at, null, at)).not.toContain("stlive__cap-name");
   });
 

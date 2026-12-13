@@ -5,6 +5,7 @@
  * stop's opened steps; and the pager script is unchanged — no new script carries the steps.
  */
 import { describe, expect, it } from "vitest";
+import { all, first, text } from "@viafrei/design/testing";
 import { DEPARTURES_MORE_HEADERS, DEPARTURES_STEPS_MAX, cardMoreRoute, carriesDeparturesFold, carriesPager, departuresFold, openDeparturesSteps, placeOpenOf } from "../src/lib/card-more.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
@@ -98,7 +99,9 @@ describe("#938 E1: a stop's next departures through /fragment/more, from viafrei
 
   it("without a script: the fold holds a nofollow link to the page with the stop's step opened", () => {
     const fold = departuresFold("de", AT, STOP, AFTER, 1);
-    expect(fold).toContain(`<div class="pcard__morebody"><a href="?stop=${encodeURIComponent(STOP)}&amp;departures=1" rel="nofollow">Weitere Abfahrten</a></div>`);
+    const link = first(fold, "div.pcard__morebody a");
+    expect(link?.attrs).toMatchObject({ href: `?stop=${encodeURIComponent(STOP)}&departures=1`, rel: "nofollow" });
+    expect(link === null ? null : text(link)).toBe("Weitere Abfahrten");
     expect(departuresFold("de", AT, STOP, AFTER, 3)).toContain("&amp;departures=3\" rel=\"nofollow\"");
   });
 
@@ -123,7 +126,7 @@ describe("#938 E1: a stop's next departures through /fragment/more, from viafrei
 
   it("without a script: the window's end closes the list; a read that fails leaves the fold and its link", async () => {
     const end = await openDeparturesSteps(departuresFold("de", AT, STOP, AFTER, 1), `departures:6@${STOP}`, api(boards([AFTER])).o);
-    expect(end).toContain('<p class="pcard__note pager__end">Keine weiteren Abfahrten bis 20:50 laut Fahrplan</p>');
+    expect(all(end, "p.pcard__note.pager__end").map(text)).toEqual(["Keine weiteren Abfahrten bis 20:50 laut Fahrplan"]);
     const failed = api(() => problem(500, "internal"));
     const fold = departuresFold("de", AT, STOP, AFTER, 1);
     expect(await openDeparturesSteps(fold, `departures:2@${STOP}`, failed.o)).toBe(fold);

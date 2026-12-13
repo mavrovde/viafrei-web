@@ -6,6 +6,7 @@
  * is never split; the setting is read and validated. (FS8's lift is `foldWhole`'s own, tested with it in the design leaf.)
  */
 import { describe, expect, it } from "vitest";
+import { all, decode, first, text } from "@viafrei/design/testing";
 import { creditLineCount, FOLD_CARD_ROWS, FOLD_CREDIT_LINES, foldLongCard, foldLongCredits, listRowCount, showLabel, type BlockRead } from "../src/blocks/common.js";
 import { renderMotorwayTop } from "../src/blocks/motorway-top.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
@@ -44,7 +45,7 @@ describe("a card's credit block", () => {
     expect(html).not.toMatch(/<details[^>]* open/u);
     expect(html.endsWith("</details>")).toBe(true);
     const summary = /<summary class="fold__summary">([\s\S]*?)<\/summary>/u.exec(html)?.[1] ?? "";
-    expect(summary).toContain('<span class="fold__label">Liste anzeigen</span>');
+    expect(all(summary, "span.fold__label").map(text)).toEqual(["Liste anzeigen"]);
     for (const who of ["A", "B", "C", "D"]) expect(summary, who).toContain(`Herausgeber ${who}`);
     expect(summary).not.toMatch(/weitere|more/u);
     // nothing of the data in the summary (FS4); every line and the data after it, inside the fold
@@ -108,7 +109,7 @@ describe("the home's motorway block on a long credit block (the rich world, prod
     const r = read();
     const { html } = renderMotorwayTop("de", { ...r, meta: { ...r.meta, attribution: r.meta.attribution.slice(0, 2) } });
     expect(html).not.toContain("fold--long");
-    expect(html).toContain('<p class="motorway-top__lead">');
+    expect(first(html, "p.motorway-top__lead")).not.toBeNull();
     expect(html.indexOf('class="motorway-top__cta"')).toBeLessThan(html.indexOf('<footer class="motorway__foot">'));
   });
 });
@@ -147,7 +148,7 @@ describe("a long data card", () => {
     expect(html.startsWith('<details class="fold fold--long fold--rows">')).toBe(true);
     expect(html).not.toMatch(/<details[^>]* open/u);
     const summary = /<summary class="fold__summary">([\s\S]*?)<\/summary>/u.exec(html)?.[1] ?? "";
-    expect(summary).toContain('<span class="fold__label"><span class="pcard__lead">4 Meldungen: 1 Sperrung</span></span>');
+    expect(all(summary, "span.fold__label").map((e) => all(e, "span.pcard__lead").map(text))).toEqual([["4 Meldungen: 1 Sperrung"]]);
     for (const who of ["A", "B"]) expect(summary, who).toContain(`Herausgeber ${who}`);
     expect(summary).not.toMatch(/weitere|more/u);
     // the lead stands once, in the summary; the rows and lines in the fold
@@ -167,7 +168,7 @@ describe("a long data card", () => {
   it("with no lead of its own, folds under its \"… anzeigen\" (fold--bare, not shown on a phone where the fold stands open)", () => {
     const html = foldLongCard("en", '<p class="pcard__note">Notice</p>' + rows(4) + lines(1), "Speed limits", 3);
     expect(html.startsWith('<details class="fold fold--long fold--rows fold--bare">')).toBe(true);
-    expect(html).toContain(`<span class="fold__label">${showLabel("en", "Speed limits")}</span>`);
+    expect(all(html, "span.fold__label").map(text)).toContain(decode(showLabel("en", "Speed limits")));
     expect(html.indexOf("Notice")).toBeGreaterThan(html.indexOf("</summary>"));
   });
 

@@ -3,6 +3,7 @@
  * server's German note, never from the copy deck (legal-strings A7), and the adaptation's licence keeps its URI (C6).
  */
 import { describe, expect, it } from "vitest";
+import { all, text } from "@viafrei/design/testing";
 import { answerCreditsHtml } from "../src/lib/answer-html.js";
 import type { AskEntry } from "../src/lib/ask.js";
 
@@ -21,11 +22,11 @@ describe("the share-alike note (#449)", () => {
     const html = answerCreditsHtml("en", entry([NOTE]));
     expect(html).toContain('lang="en"');
     expect(html).toContain("These figures are under CC BY-SA (share-alike), as their source licenses them");
-    expect(html).toContain('<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener noreferrer">CC BY-SA 4.0</a>');
+    expect(all(html, 'a[href="https://creativecommons.org/licenses/by-sa/4.0/"]').map((e) => [e.attrs["rel"], text(e)])).toEqual([["license noopener noreferrer", "CC BY-SA 4.0"]]);
     expect(html).not.toContain("{source}");
   });
 
   it("keeps the German note verbatim on the German page", () => {
-    expect(answerCreditsHtml("de", entry([NOTE]))).toContain(`<p class="qa-answer__note" lang="de">${NOTE}</p>`);
+    expect(all(answerCreditsHtml("de", entry([NOTE])), 'p.qa-answer__note[lang="de"]').map(text)).toContain(NOTE);
   });
 });
