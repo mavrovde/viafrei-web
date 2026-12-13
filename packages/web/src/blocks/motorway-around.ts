@@ -320,12 +320,18 @@ export function junctionHtml(lang: Lang, j: Pick<AroundJunction, "type" | "name"
   const name = typedJunction(j.name)?.name ?? j.name;
   if (lang === "de") return nameHtml(`${j.type} ${name}`);
   const c = COPY[lang];
-  return safe(j.type === "AS" ? c.exit : c.interchange).replace("{n}", nameHtml(name));
+  return safe(j.type === "AS" ? c.exit : c.interchange).replace("{n}", () => nameHtml(name));
+}
+/** The same words without markup, from the junction's values (an SVG text, a mark's label): escaped where written. */
+export function junctionText(lang: Lang, j: Pick<AroundJunction, "type" | "name">): string {
+  const name = typedJunction(j.name)?.name ?? j.name;
+  if (lang === "de") return `${j.type} ${name}`;
+  const c = COPY[lang];
+  return (j.type === "AS" ? c.exit : c.interchange).replace("{n}", () => name);
 }
 /** A junction with its number, as the position's divider names it (today's `junctionNamed`): "AS Düren (5)". */
 export const junctionNumberedHtml = (lang: Lang, j: Pick<AroundJunction, "type" | "name" | "no">): string =>
   `${junctionHtml(lang, j)}${j.no === null || j.no === "" ? "" : ` (${nameHtml(j.no)})`}`;
-const svgText = (html: string): string => html.replace(/<[^>]*>/g, "");
 const r2 = (v: number): string => (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, "");
 /** A circle as two exact half arcs (the platform's `circlePath`). */
 const circle = (c: Pt, r: number): string => {
@@ -449,7 +455,7 @@ function shieldLinksOf(lang: Lang, a: Around): ShieldLink[] {
     const href = `${motorwayPath(lang, s.road)}${s.segment === null ? "" : `/${s.segment}`}`;
     if (out.some((x) => x.href === href)) continue;
     const word = s.lamp === "grey" ? (s.asOf ? COPY[lang].stale : c.grey) : COPY[lang].ampelLamp[s.lamp];
-    const plain = svgText(junctionHtml(lang, j)).replace(/&(amp|lt|gt|quot|#39);/gu, (_, e: string) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[e] ?? "");
+    const plain = junctionText(lang, j);
     out.push({ road: s.road, at: frameOf(j.lat, j.lon), href, lamp: s.lamp, label: fillCopy(c.shield, { road: s.road, junction: plain, lamp: fillCopy(c.lamp, { lamp: word }) }) });
   }
   return out;
@@ -517,8 +523,8 @@ export function aroundMapSvg(lang: Lang, a: Around, v: Pick<AroundView, "how">):
     parts.push(`<path class="mwa-way" d="M${r1(you.x)} ${r1(you.y)}L${r1(e.x)} ${r1(e.y)}" stroke-width="${r1(u * 0.5)}" stroke-dasharray="${r1(u * 1.2)} ${r1(u * 0.8)}"/>`);
     parts.push(`<path class="mwa-nearest" d="${dots([n])}" stroke-width="${r1(u * 1.2)}"/>`);
     parts.push(`<path class="mwa-entry" d="${dots([e])}" stroke-width="${r1(u * 1.8)}"/>`);
-    const name = svgText(junctionHtml(lang, entryJ));
-    parts.push(`<text class="mwa-entry-t" x="${r1(e.x + u * 1.5)}" y="${r1(e.y + u * 0.6)}" font-size="${r1(u * 2)}" translate="no">${name}</text>`);
+    const name = junctionText(lang, entryJ);
+    parts.push(`<text class="mwa-entry-t" x="${r1(e.x + u * 1.5)}" y="${r1(e.y + u * 0.6)}" font-size="${r1(u * 2)}" translate="no">${safe(name)}</text>`);
     sources.add("bast_lcl");
     avoid.push(pointBox(e, u * 1.5), pointBox(n, u * 1.2), { x0: e.x + u * 1.2, y0: e.y - u * 1.8, x1: e.x + u * 1.8 + name.length * u * 1.2, y1: e.y + u * 1.2 });
   }

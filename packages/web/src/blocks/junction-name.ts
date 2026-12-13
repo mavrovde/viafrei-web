@@ -57,5 +57,3 @@ export function sectionNameHtml(lang: Lang, full: string): string {
   return ends.length === 2 ? `${junctionNameHtml(lang, ends[0]!)} – ${junctionNameHtml(lang, ends[1]!)}` : junctionNameHtml(lang, full);
 }
 
-/** The words of a junction named whole, without markup (an SVG title, an `aria-label`). */
-export const junctionNameText = (lang: Lang, full: string): string => junctionNameHtml(lang, full).replace(/<[^>]*>/gu, "").replace(/&amp;/gu, "&").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&quot;/gu, '"').replace(/&#39;/gu, "'");

@@ -545,7 +545,9 @@ type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count
 /** The Ampel's reason codes in the motorway pages' words; a code with none reads as a warning, never dropped. */
 const WHY: Readonly<Record<string, "closure" | "ramp" | "jam" | "roadworks" | "warning">> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", limited_sight: "warning", weather_warning: "warning" };
 
-type AmpelPart = { readonly lamp: Lamp; readonly reasons: readonly string[] };
+/** A reason of the Ampel: its list item, and its words without markup (the first block's sentence, escaped where written). */
+type AmpelReason = { readonly html: string; readonly text: string };
+type AmpelPart = { readonly lamp: Lamp; readonly reasons: readonly AmpelReason[] };
 /**
  * The roads' part of the Ampel: their lamp with a reason per code, or a yellow reason of its own when the read failed.
  * A reason names the card it links (`ampel__reason--in-<card>`), so the topic filter's note says when its card is
@@ -555,20 +557,31 @@ function roadsAmpel(lang: Lang, roads: BlockRead | null): AmpelPart {
   const c = BLOCKS_COPY[lang].place;
   const mw = BLOCKS_COPY[lang].mw.ampel;
   const roadLamp = isObj(roads?.data) && isLamp(roads.data["lamp"]) ? roads.data["lamp"] : null;
-  if (roadLamp === null) return { lamp: "amber", reasons: [`<li class="ampel__reason ampel__reason--yellow">${esc(c.ampel.sightRoads)}</li>`] };
+  if (roadLamp === null) return { lamp: "amber", reasons: [{ html: `<li class="ampel__reason ampel__reason--yellow">${esc(c.ampel.sightRoads)}</li>`, text: c.ampel.sightRoads }] };
   const rs = arr(isObj(roads?.data) ? roads.data["lampReasons"] : null).filter((x): x is LampReason => isObj(x) && typeof x["reason"] === "string" && isLamp(x["lamp"]) && typeof x["count"] === "number" && x["count"] > 0);
-  return { lamp: roadLamp, reasons: rs.map((x) => `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]} ampel__reason--in-roads"><a href="#pcard-roads"><strong>${esc(mw.why[WHY[x.reason] ?? "warning"])}</strong> · ${esc(fill(mw.grouped, { n: x.count }))}</a></li>`) };
+  return {
+    lamp: roadLamp,
+    reasons: rs.map((x) => {
+      const why = mw.why[WHY[x.reason] ?? "warning"];
+      const n = fill(mw.grouped, { n: x.count });
+      return { html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]} ampel__reason--in-roads"><a href="#pcard-roads"><strong>${esc(why)}</strong> · ${esc(n)}</a></li>`, text: `${why} · ${n}` };
+    }),
+  };
 }
 /** The DWD's part of the Ampel: its lamp with the warnings' count, nothing when green, a yellow reason when the read failed. */
 function weatherAmpel(lang: Lang, weather: BlockRead | null): AmpelPart {
   const c = BLOCKS_COPY[lang].place;
   const mw = BLOCKS_COPY[lang].mw.ampel;
   const wxLamp = isObj(weather?.data) && isLamp(weather.data["lamp"]) ? weather.data["lamp"] : null;
-  if (wxLamp === null) return { lamp: "amber", reasons: [`<li class="ampel__reason ampel__reason--yellow">${esc(`${c.title.warnings}: ${c.error}`)}</li>`] };
+  if (wxLamp === null) return { lamp: "amber", reasons: [{ html: `<li class="ampel__reason ampel__reason--yellow">${esc(`${c.title.warnings}: ${c.error}`)}</li>`, text: `${c.title.warnings}: ${c.error}` }] };
   if (wxLamp === "green") return { lamp: "green", reasons: [] };
   const n = arr(isObj(weather?.data) ? weather.data["warnings"] : null).length;
-  return { lamp: wxLamp, reasons: [`<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]} ampel__reason--in-warnings"><a href="#pcard-warnings"><strong>${esc(mw.why.warning)}</strong> · ${esc(n === 1 ? c.warnings.countOne : fill(c.warnings.count, { n }))}</a></li>`] };
+  const count = n === 1 ? c.warnings.countOne : fill(c.warnings.count, { n });
+  return { lamp: wxLamp, reasons: [{ html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]} ampel__reason--in-warnings"><a href="#pcard-warnings"><strong>${esc(mw.why.warning)}</strong> · ${esc(count)}</a></li>`, text: `${mw.why.warning} · ${count}` }] };
 }
+/** The words of the place Ampel's first reason (the order its list shows them), without markup; none when it has none. */
+export const placeAmpelReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null): string | undefined =>
+  [...roadsAmpel(lang, roads).reasons, ...weatherAmpel(lang, weather).reasons][0]?.text;
 const AMPEL_KIND: Readonly<Record<Lamp, string>> = { red: "attention", amber: "info", green: "clear" };
 
 /**
@@ -608,7 +621,7 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
       : `<strong class="ampel__word">${esc(mw.lamp[w])}</strong>`;
   const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", nameHtml(label));
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", nameHtml(label));
-  const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.join("")}</ol>`;
+  const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.map((x) => x.html).join("")}</ol>`;
   return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapFold(lang, placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(roads.meta.asOf ?? roads.meta.generatedAt), now))}</div>`;
 }
 
@@ -650,7 +663,7 @@ function rowsCountOf(html: string): number | null {
  * the cards shown. Built from the reads the cards already hold; a block resting on an `ALWAYS_SHOWN` source keeps its
  * register line beside it and stands in a `data-nosnippet` box (FS11d), so the head reads no "now" from it.
  */
-export function placeFirstHtml(lang: Lang, ampel: string, roads: BlockRead | null, cards: readonly { readonly id: PlaceCardId; readonly title: string; readonly html: string }[], now: Date, at: Point | null = null): string {
+export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undefined, roads: BlockRead | null, cards: readonly { readonly id: PlaceCardId; readonly title: string; readonly html: string }[], now: Date, at: Point | null = null): string {
   const h = PAGE_HEAD_COPY[lang];
   const w = BLOCKS_COPY[lang].counts;
   const read = roads !== null && isObj(roads.data) && Array.isArray(roads.data["situations"]);
@@ -660,8 +673,7 @@ export function placeFirstHtml(lang: Lang, ampel: string, roads: BlockRead | nul
   const n = (k: keyof typeof FIRST_SEVERITY): number => rows.filter((s) => cardOf(s) === k).length;
   const counted = [plural(lang, w.closures, n("closures")), plural(lang, w.jams, n("jams")), plural(lang, w.warnings, n("warnings")), plural(lang, w.roadworks, n("roadworks"))].filter((_, i) => [n("closures"), n("jams"), n("warnings"), n("roadworks")][i]! > 0);
   // no road row and not green: the Ampel's first reason is the sentence ("nothing reported" would contradict the lamp)
-  const reason = /<li class="ampel__reason[^"]*">([\s\S]*?)<\/li>/u.exec(ampel)?.[1];
-  const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : lamp !== "green" && reason !== undefined ? reason.replace(/<[^>]+>/gu, "") : esc(h.nothing);
+  const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : lamp !== "green" && reason !== undefined ? esc(reason) : esc(h.nothing);
   const stand = read ? esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(roads), now) })) : null;
   // each item links to its row where a card lists it (the roads card's listed rows, the motorways card's Autobahn rows),
   // else to the card that holds it: an anchor no listed row carries is never linked
@@ -1980,7 +1992,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     return foldCard(lang, id, c.title[id], html, outside);
   }).join("");
   return (
-    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reads.roads, jumps, o.now, reads.at ?? null)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
+    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, placeAmpelReason(lang, reads.roads, reads.weather), reads.roads, jumps, o.now, reads.at ?? null)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
     ampel +
     (body === "" ? "" : `<div class="place__cards">${body}</div>`) +
     placeZoneHtml(lang, reads, o, page) +
