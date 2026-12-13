@@ -1,8 +1,8 @@
 /**
  * The world's regional punctuality (`listTransitDisruptions`, `data.punctuality`): each Land's 30-minute figure as web
  * 0.11.7's fixture recorded it, so the stations card's region lead reads as it did there. A Kreis or city key is left
- * to the mock, whose punctuality is null (the source counted no trip at that level): the lead falls back to the Land,
- * as 0.11.7's ladder did for a place with no city row.
+ * to the mock: its recorded answer (Köln's city row, 796 trips) speaks for Köln, as a city row with enough trips did in
+ * 0.11.7's ladder; a place whose Kreis row is thinner falls back to its Land here.
  */
 import { landNameOf } from "@viafrei/design";
 import { attributionOf } from "./api-world-station.js";
