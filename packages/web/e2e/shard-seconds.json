@@ -19,6 +19,7 @@
   "packages/web/e2e/credit-once-1193.e2e.ts": 3,
   "packages/web/e2e/csp-inline-style-1103.e2e.ts": 15,
   "packages/web/e2e/csp.e2e.ts": 13,
+  "packages/web/e2e/desk-paint-gate.e2e.ts": 33,
   "packages/web/e2e/desktop-1180.e2e.ts": 23,
   "packages/web/e2e/desktop-home-1180.e2e.ts": 29,
   "packages/web/e2e/desktop-place-1180.e2e.ts": 18,
