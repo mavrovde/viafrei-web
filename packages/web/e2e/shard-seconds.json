@@ -1,8 +1,8 @@
 {
-  "packages/web/e2e/a11y-axe-1.e2e.ts": 181,
-  "packages/web/e2e/a11y-axe-2.e2e.ts": 181,
-  "packages/web/e2e/a11y-axe-3.e2e.ts": 181,
-  "packages/web/e2e/a11y-axe-4.e2e.ts": 181,
+  "packages/web/e2e/a11y-axe-1.e2e.ts": 244,
+  "packages/web/e2e/a11y-axe-2.e2e.ts": 244,
+  "packages/web/e2e/a11y-axe-3.e2e.ts": 244,
+  "packages/web/e2e/a11y-axe-4.e2e.ts": 244,
   "packages/web/e2e/a11y.e2e.ts": 55,
   "packages/web/e2e/answers.e2e.ts": 6,
   "packages/web/e2e/around-block-1188.e2e.ts": 3,
