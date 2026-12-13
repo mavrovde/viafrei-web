@@ -120,12 +120,12 @@ export function scaledRoadWeather(road: string): Obj {
   return { road, stations };
 }
 
-/** GET /v1/motorways/{road}/car-parks at production scale: OpenStreetMap's car parks at the road's junctions, about a hundred (#1064's fixture). */
+/** GET /v1/motorways/{road}/car-parks at production scale: OpenStreetMap's car parks at the road's junctions, as many as the parking card's entries, so the card's OpenStreetMap share reaches its cap whatever the other shares hold. */
 export function scaledCarParks(road: string): Obj {
   const at = junctionsOf(road);
   const ex = exampleOf<Credited>("listMotorwayCarParks");
   const tpl = first(ex.data["carParks"], "car park");
-  const n = 100;
+  const n = count("parking");
   const carParks = Array.from({ length: n }, (_, k) => {
     const p = at(k, n);
     return fit(tpl, { id: `way/${String(790_001 + k)}`, name: `Parkplatz ${String(p.junction["name"])}`, street: `Rastweg ${String(k + 1)}`, houseNumber: null, location: p.at, distanceM: 120 + ((k * 41) % 700), junction: p.junction });

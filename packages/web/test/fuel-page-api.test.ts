@@ -55,22 +55,44 @@ describe("the fuel station page from the API", () => {
     expect(a.head.html).not.toMatch(/1[.,]799|undefined|\{[a-z]+\}/u);
   });
 
-  it("names the charging sites nearby, as production's page does: each a link to its page, its feed credited; a far or uncredited one is not named", async () => {
+  // production reads its cards bundled (`WEB_PLACE_CARDS_BUNDLE`, on by default): the near list is the bundle's charging
+  // card; read card by card, it is the charging card's own read, asked once
+  const chargingAt = (sites: (row: Record<string, unknown>, family: string) => Record<string, unknown>[]) => {
     const ex = exampleOf<{ data: Record<string, unknown>[]; meta: Record<string, unknown> }>("listChargingOptions");
     const row = ex.data[0]!;
     const family = String(row["sourceFamily"]);
-    expect((ex.meta["attribution"] as Record<string, unknown>[]).some((a) => a["family"] === family)).toBe(true);
-    const site = (slug: string, distanceM: number, sourceFamily = family) => ({ ...row, id: `${sourceFamily}:${slug}`, slug, distanceM, sourceFamily, operator: `Op ${slug}` });
-    ex.data = [site("near-a", 300), site("far-b", 4_000), site("odd-c", 200, "no_such_feed")];
-    const { m, cache } = api({ listChargingOptions: () => ({ status: 200, body: ex }) });
-    const a = await resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle: false });
+    const line = (ex.meta["attribution"] as Record<string, unknown>[]).find((a) => a["family"] === family);
+    expect(line).toBeDefined();
+    ex.data = sites(row, family);
+    return { reply: (): MockReply => ({ status: 200, body: ex }), credit: String(line!["text"]) };
+  };
+  const sourcesOf = (html: string): string => /<div class="energypage__sources">[\s\S]*?<\/section>/u.exec(html)?.[0] ?? "";
+  const creditCount = (html: string): number => sourcesOf(html).split('<p class="credit"').length - 1;
+  it.each([
+    ["bundled", true, ["getFuelStation", "describeLocation", "listPlaceCards"]],
+    ["card by card", false, ["getFuelStation", "describeLocation", "listChargingOptions"]],
+  ] as const)("names the charging sites nearby (%s), as production's page does: each a link to its page, its feed credited once; a far or uncredited one is neither named nor credited", async (_, cardsBundle, reads) => {
+    const site = (row: Record<string, unknown>, slug: string, distanceM: number, sourceFamily: string) => ({ ...row, id: `${sourceFamily}:${slug}`, slug, distanceM, sourceFamily, operator: `Op ${slug}` });
+    const { reply, credit } = chargingAt((row, family) => [site(row, "near-a", 300, family), site(row, "far-b", 4_000, family), site(row, "odd-c", 200, "no_such_feed")]);
+    const { m, cache } = api({ listChargingOptions: reply });
+    const a = await resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle });
     expect(a.kind).toBe("page");
     if (a.kind !== "page") return;
     expect(a.head.html).toMatch(/<h2>Ladestationen in der Nähe<\/h2><ul class="energypage__near"><li><a href="\/de\/charging\/near-a"[^>]*>Op near-a/u);
     expect(a.head.html).not.toContain("far-b");
     expect(a.head.html).not.toContain("odd-c");
-    // the card's own read, asked once for both
-    expect(m.calls.filter((c) => c.operationId === "listChargingOptions")).toHaveLength(1);
+    // the card's own read, asked once for both: bundled, the page asks exactly the station, its place and the cards
+    const ops = m.calls.map((c) => c.operationId);
+    if (cardsBundle) expect(ops).toEqual(reads);
+    else expect(ops.filter((o) => (reads as readonly string[]).includes(o)).sort()).toEqual([...reads].sort());
+    // the sources: near-a's family credited, the excluded odd-c's family adding none, beside the page with no site nearby
+    const bare = api({ listChargingOptions: chargingAt(() => []).reply });
+    const b = await resolveFuelPageFromApi("de", SLUG, { cache: bare.cache, cardsBundle });
+    if (b.kind !== "page") throw new Error("no bare page");
+    expect(sourcesOf(b.head.html)).not.toContain(credit);
+    expect(sourcesOf(a.head.html)).toContain(credit);
+    expect(sourcesOf(a.head.html)).not.toContain("no_such_feed");
+    expect(creditCount(a.head.html)).toBe(creditCount(b.head.html) + 1);
   });
 
   it("another slug in the answer is the 404 page, never a 301; the API's 404 the 404 page; a malformed slug asks nothing", async () => {

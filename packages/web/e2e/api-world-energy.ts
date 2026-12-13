@@ -38,7 +38,6 @@ export function autohofCharging(id: string): Record<string, unknown> | undefined
   return { name: SITE_NAME, operator: OPERATOR, location: AUTOHOF_AT, slug: AUTOHOF_CHARGING_SLUG, address: { street: STREET, number: "1", postcode: "97318", city: "Kitzingen" }, summary, chargePoints };
 }
 
-
 /** GET /v1/fuel-options/{fuelId} for the Autohof's page slug: its fields over the mock's station; undefined otherwise. */
 export function autohofFuel(id: string): Record<string, unknown> | undefined {
   if (id !== AUTOHOF_FUEL_SLUG) return undefined;
