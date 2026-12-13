@@ -121,7 +121,7 @@ const nameHtml = (n: string): string => `<span translate="no">${s(n)}</span>`;
 const nameLink = (n: string, href: string | null): string => (href === null ? nameHtml(n) : `<a href="${s(href)}" translate="no">${s(n)}</a>`);
 
 function shield(lang: Lang, road: string): string {
-  return motorwayBadge(s(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", road) });
+  return motorwayBadge(s(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
 }
 
 // ---------------------------------------------------------------------------

@@ -176,7 +176,7 @@ function kindsText(lang: Lang, titles: readonly string[]): string {
 function entriesText(lang: Lang, c: ReturnType<typeof filterCopy>, n: number): string {
   const r = pluralRules(TAGS[lang]).select(n);
   const tpl = r === "zero" ? c.zero : r === "one" ? c.one : r === "few" ? c.few : r === "many" ? c.many : c.other;
-  return tpl.replace("{n}", numberFormat(TAGS[lang]).format(n));
+  return tpl.replace("{n}", () => numberFormat(TAGS[lang]).format(n));
 }
 
 /** The summary line for a choice (the server's first render and the script's, the same words). */
@@ -187,7 +187,7 @@ export function summaryText(lang: Lang, cards: readonly FilterCard[], shown: Rea
   const n = on.reduce((a, x) => a + (x.n ?? 0), 0);
   const decode = (s: string): string => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
   const kinds = on.length === cards.length ? c.everything : kindsText(lang, on.map((x) => decode(x.title)));
-  return (radiusKm === null ? c.sum : c.sumR).replace("{kinds}", kinds).replace("{r}", String(radiusKm)).replace("{n}", entriesText(lang, c, n));
+  return (radiusKm === null ? c.sum : c.sumR).replace("{kinds}", () => kinds).replace("{r}", () => String(radiusKm)).replace("{n}", () => entriesText(lang, c, n));
 }
 
 /**
@@ -318,7 +318,7 @@ function main() { return document.getElementById("motorway-main"); }
 // #901 review 2: the radius is named only while the cards ARE the radius's — the around block then carries its count
 // line; a radius holding no junction shows the whole road with no count line, and the summary then names no radius.
 function radius() { var f = document.getElementById("mwr"), r = document.getElementById("mwr-range"); return f && !f.hidden && r && document.querySelector("#motorway-around .mwa__count") ? Number(r.value) : null; }
-function entries(n) { var r = new Intl.PluralRules(C.lang).select(n); var t = r === "zero" ? C.c.zero : r === "one" ? C.c.one : r === "few" ? C.c.few : r === "many" ? C.c.many : C.c.other; return t.replace("{n}", new Intl.NumberFormat(C.lang).format(n)); }
+function entries(n) { var r = new Intl.PluralRules(C.lang).select(n); var t = r === "zero" ? C.c.zero : r === "one" ? C.c.one : r === "few" ? C.c.few : r === "many" ? C.c.many : C.c.other; return t.replace("{n}", function () { return new Intl.NumberFormat(C.lang).format(n); }); }
 // A kind the bar does not offer (a card a later swap brought, which has no box) is never hidden.
 function off(list, k) { return offered.indexOf(k) >= 0 && list.indexOf(k) < 0; }
 // The maps' marks of each kind (SVG paths and legend keys) by the CSSOM, which the CSP allows (no style attribute is written).
@@ -354,7 +354,7 @@ function apply() {
   if (sum && cards.length > 0) {
     var r = radius();
     var kinds = titles.length === 0 ? null : titles.length === cards.length ? C.c.everything : new Intl.ListFormat(C.lang, { style: "long", type: "conjunction" }).format(titles);
-    var t = kinds === null ? C.c.nothing : (r === null ? C.c.sum : C.c.sumR).replace("{kinds}", kinds).replace("{r}", String(r)).replace("{n}", entries(n));
+    var t = kinds === null ? C.c.nothing : (r === null ? C.c.sum : C.c.sumR).replace("{kinds}", function () { return kinds; }).replace("{r}", function () { return String(r); }).replace("{n}", function () { return entries(n); });
     // written only when it changes: a write is itself a mutation the parse-time observer would answer (and the live
     // region would read out a sentence that did not change)
     if (sum.textContent !== t) sum.textContent = t;

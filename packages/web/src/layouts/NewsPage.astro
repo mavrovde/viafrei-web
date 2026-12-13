@@ -77,7 +77,7 @@ const older = fresh.slice(SHOWN);
       {
         older.length > 0 && (
           <details class="news-older">
-            <summary>{PAGE_HEAD_COPY[lang].showAll.replace("{n}", String(fresh.length))}</summary>
+            <summary>{PAGE_HEAD_COPY[lang].showAll.replace("{n}", () => String(fresh.length))}</summary>
             <div class="news-list">{older.map((e) => <NewsItem e={e} lang={lang} />)}</div>
           </details>
         )

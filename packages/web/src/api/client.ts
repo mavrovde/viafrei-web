@@ -125,7 +125,7 @@ export function apiUrlOf<P extends ApiGetPath>(baseUrl: string, path: P, params:
   for (const name of op.path) {
     const v = given[name];
     if (v === undefined || v === "") throw new Error(`api: ${path} needs its path parameter ${name}`);
-    filled = filled.replaceAll(`{${name}}`, encodeURIComponent(String(v)));
+    filled = filled.replaceAll(`{${name}}`, () => encodeURIComponent(String(v)));
   }
   if (filled.includes("{")) throw new Error(`api: ${path} has a path parameter the contract does not list`);
   const u = new URL(filled, baseUrl);

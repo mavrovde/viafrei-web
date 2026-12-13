@@ -173,7 +173,7 @@ function paintLayers() {
     while (twin.firstChild) twin.removeChild(twin.firstChild);
     if (layers.warn && ks) for (var t = 0; t < ks.length; t++) twin.appendChild(li(ks[t][2]));
     if (layers.warn && !ks) twin.appendChild(li(word("lmap__warnpast")));
-    if (layers.warn && ks && typeof shown.warnAt === "string") twin.appendChild(li(word("lmap__asof").replace("{t}", shown.warnAt)));
+    if (layers.warn && ks && typeof shown.warnAt === "string") twin.appendChild(li(word("lmap__asof").replace("{t}", function () { return shown.warnAt; })));
     twin.hidden = !twin.firstChild;
   }
   var lgs = fig.querySelectorAll(".lmap__lg");
@@ -359,7 +359,7 @@ function load(h, tries) {
       }
       if (at !== h) return;
       shown = p;
-      status.textContent = blank(p) ? word("lmap__none") : word("lmap__asof").replace("{t}", p.at);
+      status.textContent = blank(p) ? word("lmap__none") : word("lmap__asof").replace("{t}", function () { return p.at; });
       fig.classList.add("lmap--past");
       paint();
     })
@@ -458,7 +458,7 @@ export const HOME_LIVE_MAP_FOLD = "lmap__homefold";
  * eight screens.
  */
 export function homeMapFold(lang: Lang, figure: string): string {
-  const label = PAGE_HEAD_COPY[lang].showCounted.replace("{x}", PAGE_HEAD_COPY[lang].map).replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
+  const label = PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => PAGE_HEAD_COPY[lang].map).replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
   return foldWhole(lang, figure, label, HOME_LIVE_MAP_FOLD);
 }
 

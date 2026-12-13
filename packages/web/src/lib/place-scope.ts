@@ -83,7 +83,7 @@ export const PLACEHEAD_JS = `function (C) {
     // #1177: the home's open bar folds when the place arrives (a kept one, a just-found one); a person who opened it keeps it
     if (label !== null && fold && !fold.hasAttribute("data-fold")) folded(true);
     if (label !== prev && upd) {
-      upd.textContent = C.upd.replace("{place}", label === null ? C.germany : label);
+      upd.textContent = C.upd.replace("{place}", function () { return label === null ? C.germany : label; });
       show(upd, true);
     }
     prev = label;

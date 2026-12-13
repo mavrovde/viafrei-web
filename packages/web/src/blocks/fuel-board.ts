@@ -220,7 +220,7 @@ const intl = (lang: Lang, n: number): string => numberFormat(TAGS[lang], { maxim
 /** "2,139": the published digits kept, only the decimal mark the page's language writes (no rounding, no Number). */
 export function priceText(lang: Lang, price: string): string {
   const mark = numberFormat(TAGS[lang]).formatToParts(1.5).find((p) => p.type === "decimal")?.value ?? ".";
-  return price.replace(".", mark);
+  return price.replace(".", () => mark);
 }
 
 const gradeOf = (lang: Lang, code: Grade): string => HOME_COPY[lang].fuelWords?.grades[code] ?? BOARD_GRADES.find((g) => g.code === code)?.label ?? code;

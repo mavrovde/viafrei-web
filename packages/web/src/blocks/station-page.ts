@@ -341,7 +341,7 @@ const stationNameOf = (data: Record<string, unknown>): string | null => {
 export function boardCaption(lang: Lang, word: string, at: Date, name: string | null, now: Date): string {
   const named = name === null ? "" : ` <span class="stlive__cap-name" translate="no">${esc(name)}</span>`;
   const time = `<time datetime="${at.toISOString()}">${esc(berlinWhen(lang, at, now))}</time>`;
-  return `<span class="stlive__side-word">${esc(word)}</span>${named} <span class="stlive__stand">${esc(BLOCKS_COPY[lang].station.page.stand).replace("{t}", time)}</span>`;
+  return `<span class="stlive__side-word">${esc(word)}</span>${named} <span class="stlive__stand">${esc(BLOCKS_COPY[lang].station.page.stand).replace("{t}", () => time)}</span>`;
 }
 
 /** Which place a mode leaves from when the answer's choices do not say: a train a track, a tram or U-Bahn a Steig, a bus a stand. */
@@ -607,7 +607,7 @@ function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date, point: 
   // each message with its Stand (the publisher's last update of it, `updatedAt`), as 0.11.7's rows said it
   const standOfRow = (x: RoadRow): string => {
     const u = standOf((x as unknown as Record<string, unknown>)["updatedAt"]);
-    return u === null ? "" : ` <span class="pcard__sub stpage__stand">${esc(BLOCKS_COPY[lang].road.stand).replace("{t}", `<time datetime="${u.toISOString()}">${esc(berlinWhen(lang, u, now))}</time>`)}</span>`;
+    return u === null ? "" : ` <span class="pcard__sub stpage__stand">${esc(BLOCKS_COPY[lang].road.stand).replace("{t}", () => `<time datetime="${u.toISOString()}">${esc(berlinWhen(lang, u, now))}</time>`)}</span>`;
   };
   const item = (x: RoadRow): string => "<li>" + entryHtml(lang, { situation: x, sources: sourceNames(roads.meta.attribution, x.sourceFamily) }, at) + standOfRow(x) + "</li>";
   const ring = (title: string, xs: readonly RoadRow[]): string => (xs.length === 0 ? "" : `<h4 class="stlive__ring">${esc(title)}</h4><ul class="pcard__list stlive__roadlist">${xs.map(item).join("")}</ul>`);

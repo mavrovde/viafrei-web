@@ -45,7 +45,7 @@ const esc = (s: string): string => s.replace(/&/gu, "&amp;").replace(/</gu, "&lt
 const folded = (html: string, label: string, cls: string): string => nowFolded(lang, html, esc(label), cls);
 const folds = (p: TileResult, i: number): boolean => nowPanelFolds(p, i);
 const words = catalogue(lang);
-const show = (title: string): string => PAGE_HEAD_COPY[lang].showCounted.replace("{x}", title);
+const show = (title: string): string => PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => title);
 const panelTitle = (p: TileResult, g: NowGroup): string => words[`tiles.${p.id}`] ?? g.title;
 const groups: readonly NowGroup[] = [
   { key: "roads", title: t(lang, "tools.groups.roads"), panels: [fact("roads"), tiles.reports, tiles.jams].filter(live) },

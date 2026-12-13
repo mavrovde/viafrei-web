@@ -158,7 +158,7 @@ export function foldLongCard(lang: Lang, body: string, title: string, limit: num
 }
 
 /** A card's "… anzeigen" summary label from its title (escaped). */
-export const showLabel = (lang: Lang, title: string): string => esc(PAGE_HEAD_COPY[lang].showCounted.replace("{x}", title));
+export const showLabel = (lang: Lang, title: string): string => esc(PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => title));
 
 /** The main app's `sourcesFootHtml`: the credits as they are when nothing may be folded, else the line, the kept lines and the fold. */
 export function sourcesFoot(lang: Lang, credits: string, also = ""): string {

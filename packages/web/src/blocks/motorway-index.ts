@@ -134,7 +134,7 @@ export function indexDescriptionOf(lang: Lang, s: IndexSummary | null, max: numb
   return short.length <= max ? short : null;
 }
 
-const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", road) });
+const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
 /** A text with `{name}` holes filled by markup: the text escaped, the markup as it is. */
 const fillHtml = (text: string, vars: Readonly<Record<string, string>>): string => {
   const marks = Object.keys(vars).map((k, i) => [k, `\u0000${String(i)}\u0000`] as const);

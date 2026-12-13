@@ -64,7 +64,7 @@ const keep=(e,v)=>{e.n=Math.min((e.n||0)+v,999);e.t=Date.now();e.i=items().map(x
 let rec=st.p[key];show(!!rec);
 if(rec){const now=items(),m=M(Array.isArray(rec.i)?rec.i:[],now);const tag=(e,word,c)=>{const s=document.createElement("span");s.className="since since--"+c;s.textContent=word;e.querySelector(".topitems__body")?.prepend(s)};
 for(const x of now){if(m.fresh.includes(x.k))tag(x.e,W.neu,"new");else if(m.longer.includes(x.k))tag(x.e,W.longer,"longer")}
-if(m.gone.length>0){const p=document.createElement("p");p.className="since__gone";p.textContent=String(W.gone).replace("{list}",m.gone.filter(Boolean).join(", "));document.querySelector("#page-first .topitems, #page-first .statusline")?.after(p)}
+if(m.gone.length>0){const p=document.createElement("p");p.className="since__gone";p.textContent=String(W.gone).replace("{list}",()=>m.gone.filter(Boolean).join(", "));document.querySelector("#page-first .topitems, #page-first .statusline")?.after(p)}
 keep(rec,1);wr(st);sw()}
 let ask=null;const offer=()=>{const r=st.p[key];if(!ask||!r||r.n<2)return;const i=document.getElementById("vf-install");if(!i)return;i.hidden=false;i.onclick=()=>{ask.prompt();ask=null;i.hidden=true}};
 w.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;offer()});

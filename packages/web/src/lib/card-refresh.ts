@@ -198,7 +198,7 @@ function failedLine(a, s) {
     if (head && head.parentNode) head.parentNode.insertBefore(p, head.nextSibling);
     else a.insertBefore(p, a.firstChild);
   }
-  p.textContent = (a.getAttribute("data-failed") || "").replace("{t}", fmt ? fmt.format(s.asOf) : "");
+  p.textContent = (a.getAttribute("data-failed") || "").replace("{t}", function () { return fmt ? fmt.format(s.asOf) : ""; });
   return p.textContent;
 }
 function tell(a, how, result) {

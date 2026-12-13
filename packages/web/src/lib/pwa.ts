@@ -32,7 +32,7 @@ const keepable=(u,res)=>{if(!res||!res.ok||res.type!=="basic"||u.search!=="")ret
 const put=async(req,res)=>{const body=await res.text();if(/<meta name="robots" content="[^"]*noarchive/i.test(body))return;const h=new Headers(res.headers);h.set("x-vf-at",String(Date.now()));const c=await caches.open(C);await c.put(req,new Response(body,{status:200,headers:h}));const ks=await c.keys();for(let i=0;i<ks.length-MAX;i++)await c.delete(ks[i])};
 const offline=async res=>{const body=await res.text(),at=Number(res.headers.get("x-vf-at")),lang=(/<html lang="([a-z]{2})/.exec(body)||[])[1]||"de",say=(/<meta name="vf-offline" content="([^"]*)"/.exec(body)||[])[1]||"offline";
 let t="";try{t=new Intl.DateTimeFormat(lang,{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit"}).format(new Date(at))}catch(_){t=""}
-const line='<p class="offline" role="status">'+say.replace("{t}",t)+"</p>";const h=new Headers(res.headers);h.set("cache-control","no-store");return new Response(body.replace(/<main[^>]*>/,m=>m+line),{status:200,headers:h})};
+const line='<p class="offline" role="status">'+say.replace("{t}",()=>t)+"</p>";const h=new Headers(res.headers);h.set("cache-control","no-store");return new Response(body.replace(/<main[^>]*>/,m=>m+line),{status:200,headers:h})};
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||r.mode!=="navigate")return;const u=new URL(r.url);if(u.origin!==self.location.origin||NEVER.test(u.pathname))return;
 e.respondWith(fetch(r).then(res=>{if(keepable(u,res))e.waitUntil(put(r,res.clone()).catch(()=>{}));return res}).catch(()=>caches.open(C).then(c=>c.match(r)).then(m=>m?offline(m):Response.error())))});
 `;

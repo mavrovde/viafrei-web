@@ -199,7 +199,7 @@ export function whatOf(road: string | null, title: string | null): string | null
   return cleaned === "" || NON_VALUE_RE.test(cleaned) ? null : cleaned;
 }
 
-const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", road) });
+const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
 
 /** The reads the block is written from: the pages of the answer (null: no answer and nothing kept). */
 export type NewsReads = { readonly pages: readonly BlockRead[] | null };
@@ -219,11 +219,13 @@ export function renderNewsTraffic(lang: Lang, reads: NewsReads, now: Date): stri
 function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeof contextOf>, byFamily: ReadonlyMap<string, Attribution>): string {
   const c = BLOCKS_COPY[lang].news;
   const road = a.road === null ? "" : `${shield(lang, a.road)} `;
-  const ask = a.road === null ? c.askNoRoad : c.ask.replace("{road}", a.road);
+  const named = a.road;
+  const ask = named === null ? c.askNoRoad : c.ask.replace("{road}", () => named);
   const words = whatOf(a.road, a.headline);
   const what = lang === "de" && words !== null ? `<p class="news-entry__text">${esc(words)}</p>` : "";
   const germanOnly = lang !== "de" && words !== null && c.germanOnly !== "" ? `<p class="news-entry__note">${esc(c.germanOnly)}</p>` : "";
-  const since = a.since === null ? "" : ` · ${esc(c.since.replace("{t}", momentText(lang, a.since, now)))}`;
+  const from = a.since;
+  const since = from === null ? "" : ` · ${esc(c.since.replace("{t}", () => momentText(lang, from, now)))}`;
   // the entry's own lines: its publisher's, then each other publisher of its copies, once per licence (the main app's rule)
   const own = byFamily.get(a.family);
   const others = a.also.map((f) => byFamily.get(f)).filter((x): x is Attribution => x !== undefined && x.licence !== own?.licence);
@@ -231,7 +233,7 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
   return (
     `<li class="news-entry news-entry--traffic" id="${announcementId(a.key ?? a.id)}">` +
     `<p class="news-entry__meta"><span class="news-badge news-badge--traffic">${esc(c.badge)}</span> ` +
-    `<span class="news-entry__when">${esc(c.until.replace("{t}", momentText(lang, a.until, now)))}${since}</span></p>` +
+    `<span class="news-entry__when">${esc(c.until.replace("{t}", () => momentText(lang, a.until, now)))}${since}</span></p>` +
     `<h3 class="news-entry__title">${road}${esc(tt(lang, "kind.closure"))}</h3>` +
     what +
     germanOnly +

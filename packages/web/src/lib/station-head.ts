@@ -26,5 +26,5 @@ export function withParkingJump(first: string | null, area: string | null): stri
   if (first === null || area === null) return first;
   const title = /id="pcard-parking-t"[^>]*>(?:<span[^>]*>[^<]*<\/span>)?\s*([^<]+)</u.exec(area)?.[1]?.trim();
   if (title === undefined || title === "") return first;
-  return first.replace("</ul></nav>", `${jumpItem({ target: "pcard-parking", label: raw(title), count: null })}</ul></nav>`);
+  return first.replace("</ul></nav>", () => `${jumpItem({ target: "pcard-parking", label: raw(title), count: null })}</ul></nav>`);
 }

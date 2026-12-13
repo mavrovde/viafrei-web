@@ -120,7 +120,7 @@ export function topicCopy(lang: Lang): Readonly<Record<"legend" | "apply" | "all
 
 /** "3 von 9 Themen angezeigt". */
 export function shownText(lang: Lang, n: number, total: number): string {
-  return topicCopy(lang).shown.replace("{n}", String(n)).replace("{total}", String(total));
+  return topicCopy(lang).shown.replace("{n}", () => String(n)).replace("{total}", () => String(total));
 }
 
 /**
@@ -138,7 +138,7 @@ export function topicBarHtml(lang: Lang, cards: readonly TopicCard[], chosen: re
   // #1158: "Alle · Keine" is the one shared control (`@viafrei/design` `allNone`), its links the no-script targets
   const allOpt = { text: escHtml(c.all), label: escHtml(c.allLabel), hook: "tpf__all", href: path } as const;
   const alerts = hidden
-    .map((x) => `<a class="chip tpf__alert" href="${esc(`${path}${topicsQuery([...(chosen ?? []), x.id].filter((v, i, a) => a.indexOf(v) === i))}`)}" data-topic="${x.id}">${esc(c.attention.replace("{topic}", x.title))}</a>`)
+    .map((x) => `<a class="chip tpf__alert" href="${esc(`${path}${topicsQuery([...(chosen ?? []), x.id].filter((v, i, a) => a.indexOf(v) === i))}`)}" data-topic="${x.id}">${esc(c.attention.replace("{topic}", () => x.title))}</a>`)
     .join(" ");
   return (
     `<form class="tpf" id="tpf" method="get" action="${esc(path)}"${cards.length === 0 ? " hidden" : ""}>` +
@@ -254,7 +254,7 @@ export const TOPICS_JS = `function (C) {
         a.className = "chip tpf__alert";
         a.setAttribute("href", window.location.pathname + q(ids.filter(function (x) { return on.indexOf(x) >= 0 || x === c.id; })));
         a.setAttribute("data-topic", c.id);
-        a.textContent = C.attention.replace("{topic}", c.title);
+        a.textContent = C.attention.replace("{topic}", function () { return c.title; });
         alerts.appendChild(a);
       });
       alerts.hidden = warn.length === 0;
@@ -262,7 +262,7 @@ export const TOPICS_JS = `function (C) {
     if (nothing) nothing.hidden = !(chosen !== null && chosen.length === 0 && cs.length > 0);
     // #1194: "merken" once there is a choice to keep — every topic is what a bare address shows anyway
     if (save) save.hidden = chosen === null;
-    var text = cs.length === 0 ? "" : C.shown.replace("{n}", String(shown)).replace("{total}", String(cs.length));
+    var text = cs.length === 0 ? "" : C.shown.replace("{n}", function () { return String(shown); }).replace("{total}", function () { return String(cs.length); });
     if (sum && sum.textContent !== text) sum.textContent = text;
   };
   var push = function () {

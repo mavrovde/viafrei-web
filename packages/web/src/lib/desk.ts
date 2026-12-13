@@ -235,7 +235,7 @@ export const DESK_JS = `function (C) {
     // its heading, never "alle 0 anzeigen"
     var n = count(s), h = s.querySelector("h2, h3");
     var name = h ? (h.textContent || "").trim() : "";
-    b.textContent = n !== "0" ? C.more.replace("{n}", n) : name !== "" ? C.named.replace("{x}", name) : C.more.split("{n}").join("").replace("  ", " ").trim();
+    b.textContent = n !== "0" ? C.more.replace("{n}", function () { return n; }) : name !== "" ? C.named.replace("{x}", function () { return name; }) : C.more.split("{n}").join("").replace("  ", " ").trim();
     b.addEventListener("click", function () { open(s, true, b); });
     return b;
   }

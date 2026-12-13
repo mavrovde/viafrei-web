@@ -23,7 +23,7 @@ export function isFragmentOf(root: string, body: string): boolean {
 
 /** The fragment wrapped to be re-read (#712): the delay and the poll count ride on its own root tag. */
 export function refillOf(root: string, body: string, delayMs: number, polls: number, head = 0): string {
-  return body.replace(`<div class="${root}">`, `<div class="${root}" data-vf-refill="${String(Math.ceil(delayMs))}" data-vf-polls="${String(polls)}" data-vf-head="${String(head)}">`);
+  return body.replace(`<div class="${root}">`, () => `<div class="${root}" data-vf-refill="${String(Math.ceil(delayMs))}" data-vf-polls="${String(polls)}" data-vf-head="${String(head)}">`);
 }
 
 /** The digest's `Fuel-Ask` point, by its own shape only (a `pt:` key, 4 decimals); anything else asks nothing. */

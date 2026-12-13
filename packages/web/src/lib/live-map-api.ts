@@ -103,7 +103,7 @@ const SA_DATASET = "DELFI-Realtime SIRI ET";
 function saNoticeHtml(lang: Lang, texts: readonly string[]): string {
   const db = texts.map((x) => /„([^“]+)“/u.exec(x)?.[1]).find((x) => x !== undefined) ?? SA_DATASET;
   const licence = `<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">${SA_LICENCE}</a>`;
-  return `<p class="lmap__sa-licence">${esc(BLOCKS_COPY[lang].lmap.saLicence).replace("{db}", `<span lang="de">${esc(db)}</span>`).replace("{licence}", licence)}</p>`;
+  return `<p class="lmap__sa-licence">${esc(BLOCKS_COPY[lang].lmap.saLicence).replace("{db}", () => `<span lang="de">${esc(db)}</span>`).replace("{licence}", () => licence)}</p>`;
 }
 
 /**

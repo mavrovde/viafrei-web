@@ -120,7 +120,7 @@ describe("#939: the refresh script", () => {
     expect(failed).toContain("s.fails = Math.min(s.fails + 1, 3)");
     expect(failed).not.toContain("innerHTML");
     expect(REFRESH_JS).toContain("var wait = e * Math.pow(2, s.fails);");
-    expect(REFRESH_JS).toContain('.replace("{t}", fmt ? fmt.format(s.asOf) : "")');
+    expect(REFRESH_JS).toContain('.replace("{t}", function () { return fmt ? fmt.format(s.asOf) : ""; })');
     expect(REFRESH_JS).toContain('timeZone: "Europe/Berlin"');
   });
 

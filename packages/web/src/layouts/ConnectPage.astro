@@ -254,7 +254,7 @@ Astro.locals.hasScript = true;
       <p>{t(lang, "connectPage.sourcesLead")}</p>
       {/* #1179: on a phone the whole register is one "show all N" line (about forty screens open); open from 601 px up */}
       <details class="fold connect-sources">
-        <summary class="fold__summary">{PAGE_HEAD_COPY[lang].showAll.replace("{n}", String(catalogue.credits.length))}</summary>
+        <summary class="fold__summary">{PAGE_HEAD_COPY[lang].showAll.replace("{n}", () => String(catalogue.credits.length))}</summary>
         <ul class="catalogue credits">
           {catalogue.credits.map((c) => <CreditItem c={c} lang={lang} />)}
         </ul>

@@ -35,7 +35,7 @@ export function nearRowsOf(data: unknown): readonly NearRow[] | null {
   return out;
 }
 
-const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", road) });
+const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
 
 /** The block: the digest's `renderMotorwayNear`, word for word. */
 export function renderMotorwayNearFromApi(lang: Lang, a: { readonly place: string; readonly radiusKm: number; readonly rows: readonly NearRow[] }): string {

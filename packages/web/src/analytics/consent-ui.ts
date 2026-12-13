@@ -146,7 +146,8 @@ function storage(win: Win): Storage | undefined {
 /** R3: the state sentence of the stored decision, in the page's language. */
 export function stateSentence(win: Win, states: ConsentWords["states"]): string {
   const st = stateOf(readStored(storage(win)), win.Date.now());
-  return st.key === "none" || st.day === null ? states.none : states[st.key].replace("{date}", formatDay(st.day, win.document.documentElement.lang));
+  const day = st.day;
+  return st.key === "none" || day === null ? states.none : states[st.key].replace("{date}", () => formatDay(day, win.document.documentElement.lang));
 }
 
 /** The footer's settings link, delegated on the document, so it works on every page with the dialog. */
