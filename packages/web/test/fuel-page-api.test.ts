@@ -5,6 +5,7 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
+import type { ApiFetch, ApiResponse } from "../src/api/client.js";
 import { fuelStationApiRoute, resolveFuelPageFromApi } from "../src/blocks/fuel-page.js";
 import { MTSK_NOTE, TANKERKOENIG_CREDIT, TANKERKOENIG_URL } from "../src/blocks/place-fuel.js";
 import { API_BASE, createApiMock, exampleOf, problem, type ApiMock, type MockReply } from "./api-mock.js";
@@ -18,9 +19,10 @@ const SLUG = "belnan-namueningen-beispielweg-2";
 const NOW = new Date("2026-03-30T01:00:00Z");
 type Ex = { data: Record<string, unknown>; meta: Record<string, unknown> };
 /** The released example as the API answers it once it takes the slug: the page's slug, a street, the ruling's line and note. */
-function station(o: { slug?: string; ruling?: boolean } = {}): MockReply {
+function station(o: { slug?: string; ruling?: boolean; point?: boolean } = {}): MockReply {
   const ex = exampleOf<Ex>("getFuelStation");
   ex.data["slug"] = o.slug ?? SLUG;
+  if (o.point === false) ex.data["location"] = null;
   ex.data["address"] = { street: "Beispielweg", number: "2", postcode: "12345", place: "Namüningen" };
   ex.data["sourceFamily"] = "tankerkoenig";
   const line = (ex.meta["attribution"] as Record<string, unknown>[])[0]!;
@@ -93,6 +95,82 @@ describe("the fuel station page from the API", () => {
     expect(sourcesOf(a.head.html)).toContain(credit);
     expect(sourcesOf(a.head.html)).not.toContain("no_such_feed");
     expect(creditCount(a.head.html)).toBe(creditCount(b.head.html) + 1);
+  });
+
+  it.each([true, false])("a charging read that fails names no site nearby and credits no charging feed, the page itself served (bundled: %s)", async (cardsBundle) => {
+    const failed = api({ listChargingOptions: () => problem(503, "unavailable") });
+    const a = await resolveFuelPageFromApi("de", SLUG, { cache: failed.cache, cardsBundle });
+    const bare = api({ listChargingOptions: chargingAt(() => []).reply });
+    const b = await resolveFuelPageFromApi("de", SLUG, { cache: bare.cache, cardsBundle });
+    if (a.kind !== "page" || b.kind !== "page") throw new Error("no page");
+    expect(a.head.html).not.toContain("energypage__near");
+    expect(a.head.html).toContain(`data-station="${SLUG}"`);
+    expect(sourcesOf(a.head.html)).toBe(sourcesOf(b.head.html));
+  });
+
+  it.each([true, false])("a station without a point asks nothing around it: no whereabouts, no cards, no site nearby, no around block (bundled: %s)", async (cardsBundle) => {
+    const { m, cache } = api({ getFuelStation: () => station({ point: false }) });
+    const a = await resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle });
+    expect(m.calls.map((c) => c.operationId)).toEqual(["getFuelStation"]);
+    if (a.kind !== "page") throw new Error("no page");
+    expect(a.area).toEqual({ kind: "none" });
+    expect(a.head.name).toBe("Belnan Namüningen");
+    expect(a.head.html).not.toContain("energypage__near");
+    // the sources: the station's own line alone
+    expect(creditCount(a.head.html)).toBe(1);
+    expect(sourcesOf(a.head.html)).toContain(TANKERKOENIG_CREDIT);
+  });
+
+  it("production's default reads the cards bundled: with no choice given, the page asks the station, its place and the cards", async () => {
+    const { m, cache } = api();
+    expect((await resolveFuelPageFromApi("de", SLUG, { cache })).kind).toBe("page");
+    expect(m.calls.map((c) => c.operationId)).toEqual(["getFuelStation", "describeLocation", "listPlaceCards"]);
+  });
+
+  it("the bundle is asked for the point's Gemeinde (its slug and name) and, when the whereabouts fail, at the point alone; the page served both ways", async () => {
+    const inKoeln = (): MockReply => {
+      const ex = exampleOf<Ex>("describeLocation");
+      ex.data["gemeinde"] = { ...(ex.data["gemeinde"] as object), slug: "koeln", name: "Köln" };
+      return { status: 200, body: ex };
+    };
+    const cardsAsked = async (describeLocation: () => MockReply) => {
+      const { m, cache } = api({ describeLocation });
+      expect((await resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle: true })).kind).toBe("page");
+      return m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => Object.fromEntries(c.url.searchParams));
+    };
+    const known = await cardsAsked(inKoeln);
+    expect(known).toHaveLength(1);
+    expect(known[0]).toMatchObject({ place: "koeln", city: "Köln" });
+    const failed = await cardsAsked(() => problem(503, "unavailable"));
+    expect(failed).toHaveLength(1);
+    expect(failed[0]).not.toHaveProperty("place");
+    expect(failed[0]).not.toHaveProperty("city");
+  });
+
+  it("the station's answer credits its own feed only: another family's line in it is not in the sources", async () => {
+    const other = station();
+    const body = other.body as Ex;
+    const own = (body.meta["attribution"] as Record<string, unknown>[])[0]!;
+    body.meta["attribution"] = [own, { ...own, family: "elsewhere", text: "Elsewhere, not this station's" }];
+    const { cache } = api({ getFuelStation: () => other });
+    const a = await resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle: false });
+    if (a.kind !== "page") throw new Error("no page");
+    expect(sourcesOf(a.head.html)).toContain(TANKERKOENIG_CREDIT);
+    expect(sourcesOf(a.head.html)).not.toContain("Elsewhere");
+  });
+
+  it("the page's time budget holds for the charging read too: a read that does not answer within it names no site, the page served", async () => {
+    const { m } = api();
+    // the charging read hangs until its deadline aborts it; every other read is the mock's
+    const fetchImpl: ApiFetch = (url, init) =>
+      url.includes("/v1/charging") ? new Promise<ApiResponse>((_, reject) => init.signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true })) : m.fetch(url, init);
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl, env: {} });
+    const started = Date.now();
+    const a = await resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle: false, timeoutMs: 300 });
+    expect(Date.now() - started).toBeLessThan(5_000);
+    if (a.kind !== "page") throw new Error("no page");
+    expect(a.head.html).not.toContain("energypage__near");
+    expect(a.head.html).toContain(`data-station="${SLUG}"`);
   });
 
   it("another slug in the answer is the 404 page, never a 301; the API's 404 the 404 page; a malformed slug asks nothing", async () => {

@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { FUEL_BOARD_PER_LAND } from "@viafrei/digest";
 import { readFileSync } from "node:fs";
-import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, crossingsShape, firstPaintRequests, inspect, measuredRow, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, subresources, type Measured } from "../scripts/budget.js";
+import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, crossingsShape, firstPaintRequests, inspect, measuredRow, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, startStandIns, subresources, type Measured } from "../scripts/budget.js";
+import { setMotorwayScale } from "../e2e/api-world-motorway.js";
+import { askAll, resetSiteExamples, SITE_EXAMPLES } from "../src/lib/site-examples.js";
+import { stubDeps } from "./mcp-stub.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { AUTOHOF_POINTS, autohofChargingPage, autohofFuelPage } from "../e2e/energy-autohof.js";
 import { ENERGY_POINTS_SHOWN, renderChargingPage, renderFuelPage } from "../../../.pinned/app/packages/digest/dist/src/presentation/energy-page-html.js";
@@ -343,8 +346,8 @@ describe("#1076 AC 6: the biggest station pages are measured under the issue's 5
   it("the budget run measures both Autohof pages in every language with the 500 KB limit", () => {
     const src = readFileSync(new URL("../scripts/budget.ts", import.meta.url), "utf8");
     expect(src).toMatch(/for \(const lang of LIVE_LANGS\) for \(const e of ENERGY_PAGES\) rows\.push\(await measure\([^)]*"stations", energyPath\(e\.kind, lang, e\.slug\), cache, \{ label: e\.label, expect: e\.expect, rawMax: ENERGY_RAW_MAX, around: true \}\)\)/);
-    // #1064: the world at production scale, the A1's and the A7's cards and the board as full as production's
-    expect(src).toMatch(/const api = await startApiStandIn\(\{ scale: "production" \}\);/);
+    // #1064: the world at production scale (startStandIns, below), the A1's and the A7's cards and the board as full as production's
+    expect(src).toMatch(/const \{ api, mcp, close \} = await startStandIns\(\);/);
     // the row carries its own limit into the judge (measure → Measured.rawMax)
     expect(src).toContain("...(as.rawMax === undefined ? {} : { rawMax: as.rawMax })");
   });
@@ -355,11 +358,34 @@ describe("#744: the run's home carries its live answers", () => {
   // WEB_MCP_URL asks a closed port (`e2e/server.ts`), holds no answer, and the gate refused every home (0.12.0's release)
   it("the shell asks the MCP stub, at its first pass's soonest, and nothing is measured before that pass", () => {
     const src = readFileSync(new URL("../scripts/budget.ts", import.meta.url), "utf8");
-    expect(src).toMatch(/const mcp = await startMcpStub\(\);/);
+    expect(src).toMatch(/const \{ api, mcp, close \} = await startStandIns\(\);/);
     expect(src).toMatch(/startShell\(port, \{[^}]*WEB_MCP_URL: mcp\.url,\s*\.\.\.EXAMPLES_FIRST_PASS_ENV,/);
     const held = src.indexOf("await examplesHeld(`http://127.0.0.1:${port}`, mcp);");
     expect(held).toBeGreaterThan(0);
     expect(held).toBeLessThan(src.indexOf("rows.push(await measure("));
-    expect(src).toMatch(/await mcp\.close\(\);/);
+    expect(src).toMatch(/\} finally \{\s*shell\.kill\(\);\s*await close\(\);/);
+  });
+});
+
+describe("#744, #1064: the run's stand-ins", () => {
+  afterEach(() => {
+    setMotorwayScale(false);
+    resetSiteExamples();
+  });
+  it("the API answers at production scale (every Land of the board with its stations), the MCP stub answers the site's example pass, and close stops both", async () => {
+    const s = await startStandIns();
+    let closed = false;
+    try {
+      const board = (await (await fetch(`${s.api.url}/v1/fuel/board`)).json()) as { data: { lands: { stations: unknown[] }[] } };
+      expect(board.data.lands.flatMap((l) => l.stations)).toHaveLength(BOARD_STATIONS);
+      await askAll(stubDeps(s.mcp.url, s.mcp.ageMinutes));
+      expect(s.mcp.calls).toHaveLength(SITE_EXAMPLES.length);
+      await s.close();
+      closed = true;
+      await expect(fetch(`${s.api.url}/v1/fuel/board`)).rejects.toThrow();
+      await expect(fetch(s.mcp.url, { method: "POST" })).rejects.toThrow();
+    } finally {
+      if (!closed) await s.close();
+    }
   });
 });

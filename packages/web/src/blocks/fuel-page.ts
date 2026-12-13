@@ -32,7 +32,7 @@ import { STATES, statePath } from "../site/states.js";
 import { isLang } from "../i18n/index.js";
 import { berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { areaLabelOf, CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN, LOCATION_PATH, nearItem, nearOf, nearSitesOf, whereaboutsOf, type Whereabouts } from "./charging-page.js";
+import { areaLabelOf, CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN, LOCATION_PATH, nearItem, nearOf, nearSitesOf, whereaboutsOf, type NearSite, type Whereabouts } from "./charging-page.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "./place-cards.js";
 import type { ObjectArea } from "../lib/object-area.js";
 import { addressText, distanceText, gemeindeOf, priceText, rulingLinesOf } from "./place-fuel.js";
@@ -128,6 +128,28 @@ function factsOf(lang: Lang, s: FuelPageStation, w: Whereabouts): { readonly fac
   return { facts, used };
 }
 
+/** A charging site the page names, with its feed's line. */
+type NamedSite = { readonly site: NearSite; readonly line: Attribution };
+
+/** The charging sites nearby the page names: the charging card's rows within reach whose feed's line the answer carries, at most `ENERGY_ALTERNATIVES_SHOWN`. */
+function nearNamed(nearRead: BlockRead | null): readonly NamedSite[] {
+  if (nearRead === null) return [];
+  const families = new Map<string, Attribution>(nearRead.meta.attribution.map((a) => [a.family, a] as const));
+  return nearSitesOf(nearRead.data, null).flatMap((site) => {
+    const line = families.get(site.family);
+    return line === undefined ? [] : [{ site, line }];
+  }).slice(0, ENERGY_ALTERNATIVES_SHOWN);
+}
+
+/** The page's credit lines: the station's own line (who names it), the gazetteer's lines the facts used and the nearby sites' own, once each. */
+function pageLines(s: FuelPageStation, station: BlockRead, location: BlockRead | null, used: readonly (string | null)[], near: readonly NamedSite[]): Attribution[] {
+  const lines = new Map<string, Attribution>();
+  for (const a of station.meta.attribution) if (a.family === s.family) lines.set(a.family, a);
+  for (const a of location?.meta.attribution ?? []) if (used.includes(a.family)) lines.set(a.family, a);
+  for (const n of near) lines.set(n.site.family, n.line);
+  return [...lines.values()];
+}
+
 const dataAttr = (name: string, v: string | null): string => (v === null ? "" : ` data-${name}="${esc(v)}"`);
 
 /**
@@ -149,15 +171,9 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
     `<p class="energypage__pricesloading" hidden>${esc(e.loading)}</p>` +
     `<p class="energypage__pricesfailed" hidden>${esc(e.failed)}</p>` +
     `<div class="energypage__pricesout"></div></div>`;
-  const nearFamilies = new Map<string, Attribution>((nearRead?.meta.attribution ?? []).map((a) => [a.family, a] as const));
-  const near = nearRead === null ? [] : nearSitesOf(nearRead.data, null).filter((n) => nearFamilies.has(n.family)).slice(0, ENERGY_ALTERNATIVES_SHOWN);
-  const nearList = near.length === 0 ? "" : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => nearItem(lang, n)).join("")}</ul>`;
-  // the station's own line (who names it), the gazetteer's lines the facts used and the nearby sites' own, once each
-  const lines = new Map<string, Attribution>();
-  for (const a of station.meta.attribution) if (a.family === s.family) lines.set(a.family, a);
-  if (location !== null) for (const a of location.meta.attribution) if (used.includes(a.family)) lines.set(a.family, a);
-  for (const n of near) lines.set(n.family, nearFamilies.get(n.family) as Attribution);
-  const credits = creditsOf({ ...contextOf(lang, station), meta: { ...station.meta, notes: { condition: [], purpose: [] }, notesByFamily: {} } }, [...lines.values()]);
+  const near = nearNamed(nearRead);
+  const nearList = near.length === 0 ? "" : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => nearItem(lang, n.site)).join("")}</ul>`;
+  const credits = creditsOf({ ...contextOf(lang, station), meta: { ...station.meta, notes: { condition: [], purpose: [] }, notesByFamily: {} } }, pageLines(s, station, location, used, near));
   const head =
     ` data-kind="fuel" data-slug="${esc(slug)}"` +
     ` data-h1="${esc(s.name)}" data-title="${esc(title)}" data-description="${esc(description)}" data-name="${esc(s.name)}"` +
@@ -207,21 +223,42 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
   const r = await readFuelStation(api.cache, lang, raw, api);
   if (r.kind === "missing") return { kind: "missing" };
   if (r.kind === "failed") return { kind: "unavailable" };
-  const at = r.station.lat === null || r.station.lon === null ? null : `${r.station.lat.toFixed(5)},${r.station.lon.toFixed(5)}`;
-  const location = at === null ? null : blockOf(await api.cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang: apiLangOf(lang), ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }) }));
+  const at = pointOf(r.station);
+  if (at === null) {
+    const html = renderFuelPage(lang, raw, r.read, r.station, null, null);
+    return { kind: "page", slug: raw, path: energyPath("fuel", lang, raw), head: energyHeadOf(html, "fuel", raw), area: { kind: "none" } };
+  }
+  const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
+  const location = blockOf(await api.cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang: apiLangOf(lang), ...t }));
   // #1188: the around block — the place cards of the station's point, headed by its brand (else name), street and town,
   // as the charging page heads its own; the point's Gemeinde is the whereabouts already read, never asked twice
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
   const place = location === null ? null : gemeindeOf(location.data, { nearest: true });
   const label = areaLabelOf({ operator: r.station.brand, name: r.station.name, street: r.station.street }, town, raw);
-  const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  // bundled (`cardsBundle`), the cards are one read for the point's Gemeinde, as the exit and station pages ask them
-  const reads = at === null || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : await readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(place === null ? {} : { placeId: place.slug, town: place.label }) });
-  // the charging sites nearby: the charging card's rows (bundled, the cards' own answer; else the card's same read, one cached answer for both)
-  const nearRead = at === null ? null : nearOf(reads !== undefined ? reads.charging : blockOf(await api.cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang: apiLangOf(lang), ...t })));
+  const reads = await cardsBundleOf(api, lang, at, place, t);
+  const nearRead = await nearReadOf(api.cache, lang, at, reads, t);
   const html = renderFuelPage(lang, raw, r.read, r.station, location, nearRead);
-  const area: ObjectArea = at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, at, label, { place, ...t, ...(reads === undefined ? {} : { reads }) });
+  const area: ObjectArea = await placeCardsArea(api.cache, lang, at, label, { place, ...t, ...(reads === undefined ? {} : { reads }) });
   return { kind: "page", slug: raw, path: energyPath("fuel", lang, raw), head: energyHeadOf(html, "fuel", raw), area };
+}
+
+/** The station's point as the API's `at` asks it, or null when the station has none. */
+const pointOf = (s: FuelPageStation): string | null => (s.lat === null || s.lon === null ? null : `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`);
+
+type ReadTimeout = { readonly timeoutMs?: number };
+type CardsBundle = Awaited<ReturnType<typeof readPlaceCardsBundle>>;
+
+/** Bundled (`cardsBundle`), the cards are one read for the point's Gemeinde, as the exit and station pages ask them; card by card, none here. */
+async function cardsBundleOf(api: { readonly cache: ApiCache; readonly cardsBundle?: boolean }, lang: Lang, at: string, place: { readonly slug: string; readonly label: string } | null, t: ReadTimeout): Promise<CardsBundle | undefined> {
+  if (!(api.cardsBundle ?? PLACE_CARDS_BUNDLE)) return undefined;
+  return readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(place === null ? {} : { placeId: place.slug, town: place.label }) });
+}
+
+/** The charging sites nearby: the charging card's rows — bundled, the cards' own answer; else the card's same read, one cached answer for both. */
+async function nearReadOf(cache: ApiCache, lang: Lang, at: string, reads: CardsBundle | undefined, t: ReadTimeout): Promise<BlockRead | null> {
+  if (reads !== undefined) return nearOf(reads.charging);
+  const card = blockOf(await cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang: apiLangOf(lang), ...t }));
+  return nearOf(card);
 }
 
 /** The price block (the main app's `renderFuelPrices`): one row per grade, its price and when it was reported, and the ruling's line with its note. */

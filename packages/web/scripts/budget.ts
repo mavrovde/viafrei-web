@@ -80,8 +80,8 @@ import { PAGES, LIVE_LANGS, pathFor, type PageId } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
 import { motorwayPath } from "../src/site/motorways.js";
-import { startApiStandIn } from "../e2e/api-stand-in.js";
-import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
+import { startApiStandIn, type ApiStandIn } from "../e2e/api-stand-in.js";
+import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub, type McpStub } from "../test/mcp-stub.js";
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG, AUTOHOF_POINTS } from "../e2e/energy-autohof.js";
 import { energyPath } from "../src/site/energy.js";
 import { ENERGY_POINTS_SHOWN } from "../../../.pinned/app/packages/digest/dist/src/presentation/energy-page-html.js";
@@ -371,13 +371,31 @@ async function measure(base: string, page: PageId, path: string, cache: Map<stri
   return measuredRow(page, path, res.status, html, gz, thirdParty, as);
 }
 
+/** The run's stand-ins and how to stop both. */
+export type StandIns = { readonly api: ApiStandIn; readonly mcp: McpStub; readonly close: () => Promise<void> };
+
+/**
+ * The run's two stand-ins: viafrei-api's contract mock over HTTP, the world at production scale (#1064: the A1's and the
+ * A7's cards as full as production's profile, every Land of the fuel board with its three stations), and the MCP stub
+ * the shell asks the home's example answers of (#744: the shell asks them of viafrei-mcp itself).
+ */
+export async function startStandIns(): Promise<StandIns> {
+  const api = await startApiStandIn({ scale: "production" });
+  const mcp = await startMcpStub();
+  return {
+    api,
+    mcp,
+    close: async () => {
+      await api.close();
+      await mcp.close();
+    },
+  };
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = 18_900 + randomInt(90); // spreads parallel runs over ports; not a secret
-  // the site reads viafrei-api alone: its contract mock over HTTP, the world at production scale (#1064: the A1's and the
-  // A7's cards as full as production's profile, every Land of the fuel board with its three stations)
-  const api = await startApiStandIn({ scale: "production" });
-  // the example answers the home carries (#744): the shell asks them of viafrei-mcp itself, here of the stub
-  const mcp = await startMcpStub();
+  // the site reads viafrei-api alone, here its stand-in at production scale; the home's example answers, the MCP stub
+  const { api, mcp, close } = await startStandIns();
   const geoDir = mkdtempSync(join(tmpdir(), "vf-budget-geo-"));
   const here = fileURLToPath(new URL(".", import.meta.url));
   execFileSync("node", [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", join(geoDir, "geoip.vfgeo"), "--min-de-ranges", "1"], { input: readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv")), stdio: ["pipe", "ignore", "inherit"] });
@@ -429,8 +447,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`✗ budget: could not check — ${(e as Error).message}`);
   } finally {
     shell.kill();
-    await api.close();
-    await mcp.close();
+    await close();
     rmSync(geoDir, { recursive: true, force: true });
   }
   process.exit(code);
