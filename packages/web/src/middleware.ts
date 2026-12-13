@@ -13,7 +13,7 @@ import { clarityConfigOf } from "./analytics/clarity.js";
 import { mapPlatformOfUserAgent } from "@viafrei/design";
 import { resolveMapApps } from "./blocks/map-app.js";
 import { varyWith } from "./lib/vary.js";
-import { currentAgentClass, currentBudgetEnd, withAgentClass } from "./lib/agent-class.js";
+import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
 import { countVerifiedRefused, keepRendered, verifiedReplay } from "./lib/page-held.js";
 import { warmExitCatalogue } from "./lib/sitemap-api.js";
 import { warmPlaceIndex } from "./lib/place-page.js";
@@ -98,11 +98,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // #1205: a claimed crawler's class is checked against its address (`overload/verified-class.ts`): a verified one
   // gets a verified crawler's budget, an unverified claim of it does not
   const cls = await requestAgentClass(context.request.headers, overloadDeps());
-  // the request's budget opens here, for its class, and rides the scope with it (`currentBudgetEnd`)
   return withAgentClass(cls, async (): Promise<Response> => {
     const response = await handle(context, next);
     return STAGING ? withStagingRobots(response) : response;
-  }, budgetFrom(Date.now(), cls));
+  });
 });
 
 type Handler = Parameters<typeof defineMiddleware>[0];
@@ -113,7 +112,7 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // logged, and no client hint is asked for (no Accept-CH).
   context.locals.mapPlatform = mapPlatformOfUserAgent(context.request.headers.get("user-agent"));
   // #1166: one two-second budget for every API read of this request (#1310: a verified crawler's is eight, `pageBudgetMs`) — the legacy lookup below and the page's own.
-  context.locals.budgetEndsAt = currentBudgetEnd() ?? budgetFrom(Date.now(), currentAgentClass());
+  context.locals.budgetEndsAt = budgetFrom(Date.now(), currentAgentClass());
   const nonce = newNonce((n) => randomBytes(n));
   const googleTag = STAGING || process.env["GOOGLE_TAG"] === "" ? undefined : process.env["GOOGLE_TAG"];
   context.locals.nonce = nonce;

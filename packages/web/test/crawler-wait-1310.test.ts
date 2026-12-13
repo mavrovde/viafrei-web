@@ -6,9 +6,7 @@
  *  - the crawler's read waits for a permit past the cache's ceiling, inside its own deadline, and is answered;
  *  - its API call, once started, still ends at the ceiling (the API's own hard deadline);
  *  - a person's read is unchanged: it waits and calls within `min(timeoutMs, maxTimeoutMs)`, and fails where it failed;
- *  - a person joining a crawler's longer read of one key waits no longer than its own deadline;
- *  - the crawler's wait never runs past its request's budget, however many phases the page reads in (2026-12-13 mixed
- *    probe: station pages read in phases, each handed the route's 8 s, took 12 s at p95 and 17 s at most for an 8 s budget).
+ *  - a person joining a crawler's longer read of one key waits no longer than its own deadline.
  * No network: the fetch is a stub. The ceiling is lowered (`maxTimeoutMs`) so the waits stay short.
  */
 import { describe, expect, it } from "vitest";
@@ -62,20 +60,6 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     expect(withAgentClass(null, () => crawlerWaitMs(8_000, 2_000))).toBe(2_000);
     expect(withAgentClass("crawler", () => crawlerWaitMs(8_000, 2_000))).toBe(2_000);
     expect(withAgentClass("seo", () => crawlerWaitMs(8_000, 2_000))).toBe(2_000);
-  });
-
-  it("a verified crawler's wait ends with its request's budget, whatever phase of the page asks it; a person's is the call's", () => {
-    const now = 1_000_000;
-    // a phase asking with the 8 s it was handed at the route, 3 s before the budget ends: 3 s
-    expect(withAgentClass("search", () => crawlerWaitMs(8_000, 2_000, now), now + 3_000)).toBe(3_000);
-    // less left than one call: what is left, not the call's 2 s
-    expect(withAgentClass("search", () => crawlerWaitMs(8_000, 2_000, now), now + 500)).toBe(500);
-    // the budget spent: nothing, so the limiter starts no read
-    expect(withAgentClass("search", () => crawlerWaitMs(8_000, 2_000, now), now - 10)).toBe(0);
-    // the caller's own deadline is shorter than what is left: the caller's
-    expect(withAgentClass("search", () => crawlerWaitMs(1_000, 1_000, now), now + 6_000)).toBe(1_000);
-    // a person inside an open budget: the call's deadline, as before
-    expect(withAgentClass(null, () => crawlerWaitMs(8_000, 2_000, now), now + 6_000)).toBe(2_000);
   });
 
   it("behind a full limiter: the crawler's page read waits past the ceiling and is answered; the same read of a person fails at the ceiling, as before", async () => {

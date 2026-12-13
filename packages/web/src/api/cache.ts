@@ -60,7 +60,7 @@
 import { API_MAX_TIMEOUT_MS, apiHeaders, readDeadline, apiUrlOf, type ApiEnvelope, type ApiFetch, type ApiGetPath, type ApiLang, type ApiParams } from "./client.js";
 import { OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
-import { currentAgentClass, currentBudgetEnd } from "../lib/agent-class.js";
+import { currentAgentClass } from "../lib/agent-class.js";
 import { apiRequestNow, LIMITER_PROBLEM, noteApiMost, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 import { answeredCards } from "./place-cards.js";
@@ -512,15 +512,10 @@ export function cacheKey(url: string): string {
  * #1310: the whole deadline of a read (its wait for a permit and its call), given the caller's `timeoutMs` and the
  * call's own `callMs` (`min(timeoutMs, maxTimeoutMs)`). A verified crawler's (the request's class `search`) is the
  * caller's `timeoutMs`, what is left of its page budget (`withinBudget`), so it waits behind a full limiter instead of
- * failing at the cache's two seconds; its call is still `callMs` at most. It never runs past the end of the request's
- * budget (`currentBudgetEnd`): a page that reads in phases (a station's page, then its point, then its cards) hands
- * each phase the `timeoutMs` it computed once, and the phases would otherwise add up to several budgets. Anyone else's
- * is `callMs`, as before.
+ * failing at the cache's two seconds; its call is still `callMs` at most. Anyone else's is `callMs`, as before.
  */
-export function crawlerWaitMs(timeoutMs: number | undefined, callMs: number, now: number = Date.now()): number {
-  if (currentAgentClass() !== "search" || timeoutMs === undefined) return callMs;
-  const end = currentBudgetEnd();
-  return end === undefined ? Math.max(timeoutMs, callMs) : Math.max(0, Math.min(timeoutMs, end - now));
+export function crawlerWaitMs(timeoutMs: number | undefined, callMs: number): number {
+  return currentAgentClass() === "search" && timeoutMs !== undefined && timeoutMs > callMs ? timeoutMs : callMs;
 }
 
 export function createApiCache(o: ApiCacheOptions): ApiCache {
