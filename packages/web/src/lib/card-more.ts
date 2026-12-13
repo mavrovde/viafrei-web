@@ -25,6 +25,7 @@ import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
 import { cardRowsOf, cardStepHtml, MOTORWAY_CARD_PAGE_SIZE } from "../blocks/motorway-card-pager.js";
 import { MOTORWAY_FILTER_KINDS, type MotorwayFilterKind } from "./motorway-filter.js";
 import { EXIT_SEGMENT } from "./motorway.js";
+import { codeUnitOrder } from "./text-scan.js";
 
 /** The public route. */
 export const CARD_MORE_ROUTE = "/fragment/more";
@@ -146,8 +147,16 @@ export async function openDeparturesSteps(html: string, open: string | null | un
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const plannedOf = (x: Readonly<Record<string, unknown>>): string | null => (typeof x["plannedAt"] === "string" && AFTER.test(x["plannedAt"]) ? x["plannedAt"] : null);
 
-/** The last planned instant of a board's rows (the fold's cursor), or null when none is readable. */
-export const lastPlannedOf = (raw: readonly Readonly<Record<string, unknown>>[]): string | null => raw.map(plannedOf).filter((t): t is string => t !== null).sort().pop() ?? null;
+/**
+ * The last planned instant of a board's rows (the fold's cursor), or null when none is readable. Each is UTC in one
+ * fixed shape (`AFTER`), so the order of its characters is the order in time.
+ */
+export const lastPlannedOf = (raw: readonly Readonly<Record<string, unknown>>[]): string | null =>
+  raw
+    .map(plannedOf)
+    .filter((t): t is string => t !== null)
+    .sort(codeUnitOrder)
+    .pop() ?? null;
 
 export type CardMoreOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date };
 

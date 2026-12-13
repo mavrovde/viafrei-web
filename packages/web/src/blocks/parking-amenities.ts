@@ -26,7 +26,7 @@ export function amenitiesHtml(lang: Lang, a: unknown): string {
   const present = presentOf(a);
   const absent = isObj(a) ? ORDER.filter((x) => listOf(a["absent"]).includes(x) && !present.includes(x)) : [];
   if (present.length + absent.length === 0) return `<span class="pcard__sub pcard__amen">${esc(w.none)}</span>`;
-  const words = [...present.map((x) => w.yes[x] ?? x), ...absent.map((x) => w.no[x] ?? x)].map(esc).join(esc(COPY.separator));
+  const words = [...present.map((x) => w.yes[x] ?? x), ...absent.map((x) => w.no[x] ?? x)].map((x) => esc(x)).join(esc(COPY.separator));
   const [before = "", after = ""] = w.head.split("{list}");
   const classes = present.map((x) => ` am-${x.replaceAll("_", "-")}`).join("");
   return `<span class="pcard__sub pcard__amen${classes}">${esc(before)}${words}${esc(after)}</span>`;

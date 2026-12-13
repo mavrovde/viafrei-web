@@ -4,7 +4,8 @@
 #   bash scripts/stack.sh up | down | status
 #
 # stack.sh reads images.pin and exports VF_API_IMAGE and VF_DATABASE_IMAGE before compose runs,
-# so the pins have one home. The database is a throwaway (tmpfs) migrated by the pinned
+# so the pins have one home. It also exports VF_STACK_DB_PASSWORD, a random password made for each
+# stack unless the caller set one: the file holds no password and refuses to run without it. The database is a throwaway (tmpfs) migrated by the pinned
 # viafrei-database release; the API is the pinned viafrei-api release; the shell is this
 # repository's image and reads the API alone. Only the shell and the API are published, on loopback,
 # on ports that do not collide with viafrei's own local stack (8080/8792).
@@ -15,7 +16,7 @@ services:
     image: postgis/postgis:16-3.6@sha256:d07ce3f06f657b6516c7511412232e97174d7e9dcf4c9fe520109b682b44a201
     environment:
       POSTGRES_USER: viafrei
-      POSTGRES_PASSWORD: ${VF_STACK_DB_PASSWORD:-viafrei-web-local}
+      POSTGRES_PASSWORD: ${VF_STACK_DB_PASSWORD:?run through scripts/stack.sh, which makes a throwaway password}
       POSTGRES_DB: viafrei
     tmpfs:
       - /var/lib/postgresql/data
@@ -30,7 +31,7 @@ services:
     command: ["migrate"]
     environment:
       # the image's one interface (viafrei-database README; viafrei-ingestor's test-db.sh hands it the same)
-      DATABASE_URL: postgres://viafrei:${VF_STACK_DB_PASSWORD:-viafrei-web-local}@db:5432/viafrei
+      DATABASE_URL: postgres://viafrei:${VF_STACK_DB_PASSWORD:?run through scripts/stack.sh, which makes a throwaway password}@db:5432/viafrei
     depends_on:
       db: { condition: service_healthy }
     restart: "no"
@@ -40,7 +41,7 @@ services:
     read_only: true
     environment:
       # viafrei-api's docs/container.md; the stack's superuser on a throwaway database
-      VFAPI_DB_URL: postgres://viafrei:${VF_STACK_DB_PASSWORD:-viafrei-web-local}@db:5432/viafrei
+      VFAPI_DB_URL: postgres://viafrei:${VF_STACK_DB_PASSWORD:?run through scripts/stack.sh, which makes a throwaway password}@db:5432/viafrei
       # the stack's own network only: the shell is its one caller
       VFAPI_CALLERS_ALLOW_CIDR: 0.0.0.0/0,::/0
     depends_on:

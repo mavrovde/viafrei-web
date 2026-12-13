@@ -822,7 +822,7 @@ export function stopSurveyHtml(lang: Lang, survey: unknown, facilities: unknown 
     return n === 0 ? [] : [`${words[k] ?? words["other"] ?? k}: ${String(n)} ${s.outOfService}`];
   });
   const out = units.filter((u) => u.state === "inactive").map((u) => u.name);
-  const parts = [surveyLine, out.length === 0 ? "" : `<strong>${esc(s.outOfService)}:</strong> ${out.map(esc).join(", ")}`].filter((x) => x !== "");
+  const parts = [surveyLine, out.length === 0 ? "" : `<strong>${esc(s.outOfService)}:</strong> ${out.map((x) => esc(x)).join(", ")}`].filter((x) => x !== "");
   const summary = `${esc(s.facilities)}${down.length === 0 ? "" : ` · <strong>${esc(down.join(", "))}</strong>`}`;
   return `<details class="pcard__more"><summary class="pcard__moresum">${summary}</summary><div class="pcard__morebody"><span class="pcard__sub pcard__fac">${parts.join(" · ")}</span></div></details>`;
 }

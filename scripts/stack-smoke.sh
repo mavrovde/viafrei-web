@@ -15,8 +15,14 @@ fails=0
 ok() { printf '  ✓ %s\n' "$1"; }
 bad() { printf '  ✗ %s\n' "$1"; fails=$((fails + 1)); }
 
+# one throwaway password for the stack and this side's own compose reads below (stack.sh makes it the same way)
+if [ -z "${VF_STACK_DB_PASSWORD:-}" ]; then
+  VF_STACK_DB_PASSWORD="$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+  [ "${#VF_STACK_DB_PASSWORD}" -eq 48 ] || { echo "✗ stack smoke: could not make a password from /dev/urandom" >&2; exit 2; }
+fi
+export VF_STACK_DB_PASSWORD
 bash "$HERE/stack.sh" up || exit 2
-# the compose file refuses to read without the pins, so this side exports them the way stack.sh does
+# the compose file refuses to read without the pins and the password, so this side exports them the way stack.sh does
 VF_API_IMAGE="$(bash "$HERE/pins.sh" ref api)" && VF_DATABASE_IMAGE="$(bash "$HERE/pins.sh" ref database)" || exit 2
 export VF_API_IMAGE VF_DATABASE_IMAGE
 migrated="$(docker compose -f "$ROOT/docker-compose.yml" --project-directory "$ROOT" logs --no-log-prefix migrate 2>/dev/null | grep -E '^✓ [0-9]+ migration\(s\) applied; head = [0-9]+$' | head -1 || true)"

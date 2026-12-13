@@ -6,6 +6,7 @@
  * is a closure), "in both directions" when its members' directions differ. Pure; the rows come nearest first.
  */
 import type { Situation } from "../blocks/entry.js";
+import { codeUnitOrder } from "./text-scan.js";
 
 /** How far apart two items of one site may lie on a road (a long works site's two directions, its ramps). */
 export const ROAD_SITE_FOLD_M = 3_000;
@@ -25,7 +26,8 @@ function siteWords(text: string | null): string {
     .replace(/\b(richtung|in|beiden|richtungen|aus|nach|von|zwischen|und|der|die|das|a\d+)\b/gu, " ")
     .split(/[^a-z0-9ß]+/u)
     .filter((w) => w.length > 1)
-    .sort()
+    // by code unit: the key only has to be the same for the same words, whatever a locale says
+    .sort(codeUnitOrder)
     .join(" ");
 }
 

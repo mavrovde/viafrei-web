@@ -16,6 +16,7 @@
  * per kind caps a caller that builds options from data (the oldest goes first).
  */
 import { SETTINGS } from "./settings.js";
+import { codeUnitOrder } from "./text-scan.js";
 
 /** The most formatters kept per kind. */
 export const INTL_FORMATS_MAX = SETTINGS.intlFormatsMax;
@@ -33,7 +34,7 @@ export function intlKey(locale: string | readonly string[] | undefined, options?
   const loc = Array.isArray(locale) ? locale.join(",") : String(locale);
   if (options === undefined) return `${loc}\u0000`;
   const o = options as Record<string, unknown>;
-  const names = Object.keys(o).filter((k) => o[k] !== undefined).sort();
+  const names = Object.keys(o).filter((k) => o[k] !== undefined).sort(codeUnitOrder);
   return `${loc}\u0000${JSON.stringify(names.map((k) => [k, o[k]]))}`;
 }
 
