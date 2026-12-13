@@ -430,8 +430,14 @@ export function boardCard(lang: Lang, r: BlockRead | null, now: Date, arrivals: 
   return card(lang, "board", f.side === "arr" ? l.arrivalsTitle : l.boardTitle, body, foot[0] === foot[1] ? foot[0] ?? "" : foot.join(""), false, shown === null ? "" : headSign(lang, shown, now));
 }
 
-/** A stop's family (the stop place, `de:05315:11211` of `de:05315:11211:1:11`): the station's own is left out, its key names its view. */
-export const familyOf = (stopId: string | null): string | null => (stopId === null ? null : (/^[a-z]{2}:\d{5}:[^:]+/u.exec(stopId)?.[0] ?? null));
+/**
+ * A stop's family (the stop place, `de:05315:11211` of `de:05315:11211:1:11`): the station's own is left out, its key names its view.
+ * Only a family whose folded key is one `STOP_KEY` accepts: a stop place of other characters, or longer, gets no family
+ * (listed, never linked), so the card never links a view that answers 404; a blank after the stop place ends it.
+ */
+export const familyOf = (stopId: string | null): string | null => (stopId === null ? null : (/^[a-z]{2}:\d{5}:[A-Za-z0-9_.-]{1,60}(?=$|[:\s])/u.exec(stopId)?.[0] ?? null));
+/** A stop view's key: a family (`familyOf`) with its colons folded; the stop view reads nothing for any other shape. */
+export const STOP_KEY = /^[a-z]{2}-\d{5}-[A-Za-z0-9_.-]{1,60}$/u;
 /** A stop's view on the station's address (`/<lang>/station/<slug>/stop/<key>`, the key its family with the colons folded). */
 export const stopViewPath = (lang: Lang, slug: string, family: string): string => `${stationPath(lang, slug)}/stop/${family.replaceAll(":", "-")}`;
 /** "350 m · 5 Min. zu Fuß": the distance, then the walk (the main app's `walkText`). */

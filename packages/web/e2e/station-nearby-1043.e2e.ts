@@ -107,6 +107,21 @@ describe("#1043 (c) the stops around Köln Hbf", () => {
     await stop.context().close();
   });
 
+  // the prod finding of 2026-12-13: 0.11.x linked stop places the digest's stop route never knew, every view a 404
+  it("every stop view the card links (the map's letters, the list's names) answers 200, in both languages", async () => {
+    for (const lang of ["de", "en"] as const) {
+      const page = await open(lang, stationPath(lang, "koeln-hbf"));
+      const hrefs = await card(page).locator("a[href*='/stop/']").evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
+      await page.context().close();
+      const links = [...new Set(hrefs)];
+      expect(links.length, lang).toBeGreaterThanOrEqual(2);
+      for (const href of links) {
+        expect(href, href).toMatch(new RegExp(`^/${lang}/station/koeln-hbf/stop/[a-z]{2}-\\d{5}-[A-Za-z0-9_.-]+$`, "u"));
+        expect((await fetch(`${BASE}${href}`, { redirect: "manual" })).status, href).toBe(200);
+      }
+    }
+  });
+
   it("a key naming no stop around the station is a 404", async () => {
     const page = await open("de", "/de/station/koeln-hbf/stop/de-05315-99999", 404);
     await page.context().close();

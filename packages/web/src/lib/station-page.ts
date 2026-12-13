@@ -13,7 +13,7 @@ import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./stat
 import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads } from "../blocks/place-cards.js";
-import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationOsmOf, STOP_VIEW, stopViewHtml } from "../blocks/station-page.js";
+import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml } from "../blocks/station-page.js";
 import { boardFilterOf } from "../blocks/station-board-filter.js";
 import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
 import { linkedStationSlugs, OSM_STATION_MARKER, withLinkedOsmNotice } from "../blocks/osm-station-notice.js";
@@ -159,7 +159,7 @@ export const stationStopPath = (lang: Lang, slug: string, key: string): `/${stri
  */
 export async function resolveStationStop(lang: Lang, raw: string, key: string, api: StationApiPath): Promise<StationStopAnswer> {
   const a = stationAddress(raw);
-  if (a.kind === "none" || !/^[a-z]{2}-\d{5}-[A-Za-z0-9_.-]{1,60}$/u.test(key)) return { kind: "missing" };
+  if (a.kind === "none" || !STOP_KEY.test(key)) return { kind: "missing" };
   if (a.kind === "respell") return { kind: "redirect", to: stationStopPath(lang, a.slug, key) };
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangOf(lang), essential: true, ...t });
