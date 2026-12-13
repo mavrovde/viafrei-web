@@ -27,6 +27,11 @@ const FEED = "afir_chargecloud_stat";
 export const AUTOHOF_CHARGING_SLUG = chargingPageKeyedSlug({ sourceFeed: FEED, siteId: "AUTOHOF-KT-1", operator: OPERATOR, name: SITE_NAME, city: "Kitzingen", street: STREET });
 export const AUTOHOF_FUEL_SLUG = fuelPageKeyedSlug({ id: "autohof-kt-fuel", brand: "Autohof Kitzingen Tankstelle", name: "Autohof Kitzingen-Schwarzach Tank- und Rastanlage", city: "Kitzingen", street: STREET });
 
+/** The three charging sites beside the Autohof a fuel page names (90, 180 and 270 m away), each with its own page. */
+export const AUTOHOF_NEAR: readonly { readonly feed: string; readonly siteId: string; readonly operator: string; readonly name: string; readonly street: string; readonly slug: string; readonly metres: number }[] = [1, 2, 3].map((i) => {
+  const street = `${STREET} ${String(i)}`;
+  return { feed: FEED, siteId: `near-${String(i)}`, operator: OPERATOR, name: SITE_NAME, street, slug: chargingPageKeyedSlug({ sourceFeed: FEED, siteId: `near-${String(i)}`, operator: OPERATOR, name: SITE_NAME, city: "Kitzingen", street }), metres: 90 * i };
+});
 const EXIT = { road: "A3", junction_no: "74", name: "Kitzingen-Schwarzach", metres: 650 };
 const TOWN = { ags: "09675139", name: "Kitzingen" };
 
@@ -67,7 +72,7 @@ export const autohofFuelPage = (): FuelPage => ({
   row: { id: "autohof-kt-fuel", brand: "Autohof Kitzingen Tankstelle", name: "Autohof Kitzingen-Schwarzach Tank- und Rastanlage", street: STREET, house_no: "1", postcode: "97318", city: "Kitzingen", land: "BY", town_places: null, whole_day: true, lat: AT.lat, lon: AT.lon, day: "2026-10-02" },
   town: TOWN,
   exit: EXIT,
-  near: [1, 2, 3].map((i) => ({ slug: chargingPageKeyedSlug({ sourceFeed: FEED, siteId: `near-${String(i)}`, operator: OPERATOR, name: SITE_NAME, city: "Kitzingen", street: `${STREET} ${String(i)}` }), label: `${OPERATOR}, ${STREET} ${String(i)}`, metres: 90 * i, source_feed: FEED })),
+  near: AUTOHOF_NEAR.map((n) => ({ slug: n.slug, label: `${OPERATOR}, ${n.street}`, metres: n.metres, source_feed: FEED })),
 });
 
 /** The page service of the fixture digest: the two Autohof pages, nothing else (no prices: the budget weighs the first HTML). */

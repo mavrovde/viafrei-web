@@ -55,6 +55,24 @@ describe("the fuel station page from the API", () => {
     expect(a.head.html).not.toMatch(/1[.,]799|undefined|\{[a-z]+\}/u);
   });
 
+  it("names the charging sites nearby, as production's page does: each a link to its page, its feed credited; a far or uncredited one is not named", async () => {
+    const ex = exampleOf<{ data: Record<string, unknown>[]; meta: Record<string, unknown> }>("listChargingOptions");
+    const row = ex.data[0]!;
+    const family = String(row["sourceFamily"]);
+    expect((ex.meta["attribution"] as Record<string, unknown>[]).some((a) => a["family"] === family)).toBe(true);
+    const site = (slug: string, distanceM: number, sourceFamily = family) => ({ ...row, id: `${sourceFamily}:${slug}`, slug, distanceM, sourceFamily, operator: `Op ${slug}` });
+    ex.data = [site("near-a", 300), site("far-b", 4_000), site("odd-c", 200, "no_such_feed")];
+    const { m, cache } = api({ listChargingOptions: () => ({ status: 200, body: ex }) });
+    const a = await resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle: false });
+    expect(a.kind).toBe("page");
+    if (a.kind !== "page") return;
+    expect(a.head.html).toMatch(/<h2>Ladestationen in der Nähe<\/h2><ul class="energypage__near"><li><a href="\/de\/charging\/near-a"[^>]*>Op near-a/u);
+    expect(a.head.html).not.toContain("far-b");
+    expect(a.head.html).not.toContain("odd-c");
+    // the card's own read, asked once for both
+    expect(m.calls.filter((c) => c.operationId === "listChargingOptions")).toHaveLength(1);
+  });
+
   it("another slug in the answer is the 404 page, never a 301; the API's 404 the 404 page; a malformed slug asks nothing", async () => {
     expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => station({ slug: "belnan-neu-beispielweg-2" }) }).cache })).toEqual({ kind: "missing" });
     expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => problem(404, "not-found") }).cache })).toEqual({ kind: "missing" });

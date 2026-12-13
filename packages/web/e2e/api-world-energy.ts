@@ -4,7 +4,7 @@
  * and `getFuelStation` answer them by their page slugs, over the mock's recorded answer (its charge points and prices
  * stay the mock's). Their town is Kitzingen: `api-world-places.ts` names the Gemeinde at that point.
  */
-import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG } from "./energy-autohof.js";
+import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG, AUTOHOF_NEAR, AUTOHOF_POINTS } from "./energy-autohof.js";
 import { NOW } from "./fixture-world.js";
 
 /** The Autohof's point and address, the fixture's. */
@@ -13,11 +13,31 @@ const STREET = "Gewerbegebiet an der Bundesautobahn A 3 Würzburg–Nürnberg";
 const OPERATOR = "Autohof Kitzingen Schnellladepark Betriebsgesellschaft mbH & Co. KG";
 const SITE_NAME = "Schnellladepark am Autohof Kitzingen-Schwarzach, Nord- und Südseite";
 
-/** GET /v1/charging-options/{chargingId} for the Autohof's page slug: its fields over the mock's site; undefined otherwise. */
+/**
+ * GET /v1/charging-options/{chargingId} for the Autohof's page slug: its fields over the mock's site; undefined otherwise.
+ * Its points are the hub's `AUTOHOF_POINTS` (the fixture's: more than the page lists one by one, so the table is at its
+ * longest and the "+N" line printed), each with four plugs, its power and a fresh state; the mock's recorded site has two.
+ */
 export function autohofCharging(id: string): Record<string, unknown> | undefined {
   if (id !== AUTOHOF_CHARGING_SLUG) return undefined;
-  return { name: SITE_NAME, operator: OPERATOR, location: AUTOHOF_AT, slug: AUTOHOF_CHARGING_SLUG, address: { street: STREET, number: "1", postcode: "97318", city: "Kitzingen" } };
+  const states = ["available", "occupied", "out_of_order", "available"] as const;
+  const at = new Date(NOW.getTime() - 60_000).toISOString();
+  const terms = { open247: null, card: null, free: null, public: null };
+  const chargePoints = Array.from({ length: AUTOHOF_POINTS }, (_, i) => {
+    const kw = i % 3 === 0 ? 400 : i % 3 === 1 ? 150 : 22;
+    return {
+      id: `AUTOHOF-KT-1-${String(i + 1)}`,
+      current: kw >= 50 ? "dc" : "ac",
+      maxPowerKw: kw,
+      availability: { state: states[i % states.length]!, observedAt: at },
+      connectors: ["CCS2", "CHAdeMO", "Typ 2", "Schuko"].map((type) => ({ type, powerKw: kw, count: 1 })),
+      terms,
+    };
+  });
+  const summary = { chargePoints: AUTOHOF_POINTS, availableNow: chargePoints.filter((p) => p.availability.state === "available").length, maxPowerKw: 400 };
+  return { name: SITE_NAME, operator: OPERATOR, location: AUTOHOF_AT, slug: AUTOHOF_CHARGING_SLUG, address: { street: STREET, number: "1", postcode: "97318", city: "Kitzingen" }, summary, chargePoints };
 }
+
 
 /** GET /v1/fuel-options/{fuelId} for the Autohof's page slug: its fields over the mock's station; undefined otherwise. */
 export function autohofFuel(id: string): Record<string, unknown> | undefined {
@@ -27,7 +47,7 @@ export function autohofFuel(id: string): Record<string, unknown> | undefined {
 
 /** A charge point of a planted site: its power, its last report (`state` `ageMin` minutes old) and its plug, as the fixture had them. */
 type PlantedPoint = { readonly kw: number | null; readonly state?: "available" | "occupied" | "out_of_order"; readonly ageMin?: number; readonly plug?: "ccs2" | "type2" };
-type PlantedSite = { readonly family: string; readonly id: string; readonly name: string; readonly operator: string | null; readonly operatorKey: string | null; readonly street: string; readonly number: string; readonly city: string; readonly lat: number; readonly lon: number; readonly distanceM: number; readonly points: readonly PlantedPoint[] };
+type PlantedSite = { readonly family: string; readonly id: string; readonly name: string; readonly operator: string | null; readonly operatorKey: string | null; readonly street: string; readonly number: string; readonly city: string; readonly lat: number; readonly lon: number; readonly distanceM: number; readonly slug?: string; readonly points: readonly PlantedPoint[] };
 const times = (n: number, pt: PlantedPoint): readonly PlantedPoint[] => Array.from({ length: n }, () => pt);
 
 /**
@@ -52,6 +72,13 @@ const PLANTED_CHARGING: readonly PlantedSite[] = [
   { family: "bnetza_lsr", id: "c9", name: "Supercharger Hürth", operator: "Tesla Germany GmbH", operatorKey: "tesla", street: "Theresienhöhe", number: "1", city: "Hürth", lat: 50.8806, lon: 6.8764, distanceM: 12500, points: times(8, { kw: 250, plug: "ccs2" }) },
 ];
 
+/** The charging sites beside the Autohof (`AUTOHOF_NEAR`), each with its page: what a read at the Autohof's point finds. */
+const AUTOHOF_NEIGHBOURS: readonly PlantedSite[] = AUTOHOF_NEAR.map((n) => ({
+  family: n.feed, id: n.siteId, name: n.name, operator: n.operator, operatorKey: null, street: n.street, number: "1", city: "Kitzingen",
+  lat: AUTOHOF_AT.lat, lon: AUTOHOF_AT.lon, distanceM: n.metres, slug: n.slug, points: times(4, { kw: 150, state: "available", ageMin: 1, plug: "ccs2" }),
+}));
+const atAutohof = (at: string | null): boolean => at !== null && /^49\.742\d*,10\.146\d*$/.test(at);
+
 /** The parameters the planted world answers; any other (`group`, `conditions`, `access`) leaves the read to the mock. */
 const CHARGING_PARAMS = new Set(["at", "radius_m", "limit", "min_kw", "max_kw", "connector", "operator", "only_available", "lang"]);
 
@@ -74,7 +101,7 @@ function chargingSite(x: PlantedSite, lang: string, keep: (p: PlantedPoint) => b
   return {
     id: `${x.family}:${x.id}`, name: x.name, operator: x.operator, operatorKey: x.operatorKey, location: { lat: x.lat, lon: x.lon }, distanceM: x.distanceM, access: "public",
     summary: { chargePoints: pts.length, availableNow: reported.length === 0 ? null : reported.filter((p) => p.state === "available").length, maxPowerKw: kws.length === 0 ? null : Math.max(...kws) },
-    chargePoints, sourceFamily: x.family, slug: null, address: { street: x.street, number: x.number, postcode: null, city: x.city }, sourceEnded: null, bay: null, terms,
+    chargePoints, sourceFamily: x.family, slug: x.slug ?? null, address: { street: x.street, number: x.number, postcode: null, city: x.city }, sourceEnded: null, bay: null, terms,
   };
 }
 
@@ -94,20 +121,22 @@ export function chargingOptions(q: URLSearchParams): { readonly rows: readonly R
   const free = q.get("only_available") === "true";
   const inRange = (p: PlantedPoint): boolean => (min === null || (p.kw !== null && p.kw >= min)) && (max === null || (p.kw !== null && p.kw <= max));
   const point = (p: PlantedPoint): boolean => inRange(p) && (plug === null || p.plug === plug) && (!free || p.state === "available");
-  const kept = PLANTED_CHARGING.filter((x) => x.distanceM <= radius && (op === null || x.operatorKey === op) && x.points.some(point));
+  // the Autohof's point (#1188) finds the sites beside it; any other point the Köln world
+  const kept = (atAutohof(q.get("at")) ? AUTOHOF_NEIGHBOURS : PLANTED_CHARGING).filter((x) => x.distanceM <= radius && (op === null || x.operatorKey === op) && x.points.some(point));
   const rows = kept.slice(0, limit).map((x) => chargingSite(x, q.get("lang") ?? "de", min === null ? () => true : inRange));
   return { rows, limit, total: kept.length };
 }
 
 /** Every Autohof request the world answers, for the contract test: each field it sets (the rest is the mock's recorded site). */
 export const ENERGY_REQUESTS: readonly { readonly template: string; readonly url: string; readonly only: string }[] = [
-  ...["name", "operator", "location", "slug", "address"].map((only) => ({ template: "/v1/charging-options/{chargingId}", url: `/v1/charging-options/${AUTOHOF_CHARGING_SLUG}`, only })),
+  ...["name", "operator", "location", "slug", "address", "summary", "chargePoints"].map((only) => ({ template: "/v1/charging-options/{chargingId}", url: `/v1/charging-options/${AUTOHOF_CHARGING_SLUG}`, only })),
   ...["name", "brand", "location", "slug", "address"].map((only) => ({ template: "/v1/fuel-options/{fuelId}", url: `/v1/fuel-options/${AUTOHOF_FUEL_SLUG}`, only })),
 ];
 
 /** Every planted charging request the world answers, for the contract test: the card's read, the circle's and filtered ones. */
 export const CHARGING_REQUESTS: readonly { readonly template: string; readonly url: string }[] = [
   { template: "/v1/charging-options", url: "/v1/charging-options?at=50.93333,6.95&radius_m=5000&limit=5" },
+  { template: "/v1/charging-options", url: "/v1/charging-options?at=49.74250,10.14670&radius_m=5000&limit=5" },
   { template: "/v1/charging-options", url: "/v1/charging-options?at=50.93333,6.95&radius_m=5000&limit=100" },
   { template: "/v1/charging-options", url: "/v1/charging-options?at=50.93333,6.95&radius_m=20000&limit=100&min_kw=50&max_kw=149.99&connector=ccs2&lang=en" },
   { template: "/v1/charging-options", url: "/v1/charging-options?at=50.93333,6.95&radius_m=20000&limit=100&operator=enbw&only_available=true" },

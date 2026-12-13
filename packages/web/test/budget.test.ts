@@ -348,3 +348,17 @@ describe("#1076 AC 6: the biggest station pages are measured under the issue's 5
     expect(src).toContain("...(as.rawMax === undefined ? {} : { rawMax: as.rawMax })");
   });
 });
+
+describe("#744: the run's home carries its live answers", () => {
+  // the shell asks its example questions of viafrei-mcp itself (`lib/site-examples.ts`): a shell started without
+  // WEB_MCP_URL asks a closed port (`e2e/server.ts`), holds no answer, and the gate refused every home (0.12.0's release)
+  it("the shell asks the MCP stub, at its first pass's soonest, and nothing is measured before that pass", () => {
+    const src = readFileSync(new URL("../scripts/budget.ts", import.meta.url), "utf8");
+    expect(src).toMatch(/const mcp = await startMcpStub\(\);/);
+    expect(src).toMatch(/startShell\(port, \{[^}]*WEB_MCP_URL: mcp\.url,\s*\.\.\.EXAMPLES_FIRST_PASS_ENV,/);
+    const held = src.indexOf("await examplesHeld(`http://127.0.0.1:${port}`, mcp);");
+    expect(held).toBeGreaterThan(0);
+    expect(held).toBeLessThan(src.indexOf("rows.push(await measure("));
+    expect(src).toMatch(/await mcp\.close\(\);/);
+  });
+});

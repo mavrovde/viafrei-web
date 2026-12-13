@@ -46,7 +46,7 @@ const WEHLHEIDEN = {
 /** GET /v1/places/{slug}/overview: a catalogue place's (or Teststadt's) own name and point; 404 for a slug the API knows not; Köln's the mock's. */
 export function placeOverview(slug: string): { readonly status: 404 } | { readonly place: Record<string, unknown> } | undefined {
   if (slug === KOELN) return undefined;
-  const g = [...PLACES, TESTSTADT, KEHL, KITZINGEN, BONN, ...KOELN_NEIGHBOURS].find((p) => p.slug === slug);
+  const g = [...PLACES, TESTSTADT, KEHL, WEIL_AM_RHEIN, KITZINGEN, BONN, ...KOELN_NEIGHBOURS].find((p) => p.slug === slug);
   if (g === undefined) return { status: 404 };
   return { place: { id: g.code, name: g.name, kind: "municipality", location: g.at, sourceFamily: "geonames" } };
 }
@@ -56,6 +56,8 @@ export function placeOverview(slug: string): { readonly status: 404 } | { readon
  * a Gemeinde with its own page.
  */
 const KEHL: Gemeinde = { name: "Kehl", slug: "kehl", code: "08317057", at: { lat: 48.5728, lon: 7.8156 } };
+/** #1070: the nearest German town to Basel (the page-weight gate's border address, `test/fixtures/geoip-fixture.csv`). */
+const WEIL_AM_RHEIN: Gemeinde = { name: "Weil am Rhein", slug: "weil-am-rhein", code: "08336091", at: { lat: 47.5947, lon: 7.6106 } };
 /** #1188: Kitzingen, the town of the Autohof (`api-world-energy.ts`), a Gemeinde at the Autohof's point. */
 const KITZINGEN: Gemeinde = { name: "Kitzingen", slug: "kitzingen", code: "09675139", at: { lat: 49.7425, lon: 10.1467 } };
 /** Köln's neighbours the recorded answers link by slug (listNeighbouringPlaces' Leverkusen, Hürth and Frechen), at their points. */
@@ -66,11 +68,16 @@ export const KOELN_NEIGHBOURS: readonly Gemeinde[] = [
   { name: "Hürth", slug: "huerth", code: "05362028", at: { lat: 50.86948, lon: 6.864 } },
   { name: "Frechen", slug: "frechen", code: "05362016", at: { lat: 50.90971, lon: 6.81232 } },
 ];
-/** Strasbourg, across the Rhine from Kehl: the one foreign position inside Germany's box the world knows, and its reach. */
-const STRASBOURG = { lat: 48.5734, lon: 7.7521 };
-const STRASBOURG_REACH_M = 3_000;
-/** #1070: the motorway border crossing near Strasbourg the world's location code list holds (`borderCrossings`). */
-const STRASBOURG_CROSSINGS = [{ road: "A5", name: "", distanceM: 12_400 }] as const;
+/**
+ * The foreign positions inside Germany's box the world knows, each with its reach and the motorway border crossings
+ * near it its location code list holds (`borderCrossings`): Strasbourg across the Rhine from Kehl (the browser suites'
+ * border position), and Basel beside Weil am Rhein (the page-weight gate's, `scripts/budget.ts` RUNGS).
+ */
+const FOREIGN: readonly { readonly at: Point; readonly crossings: readonly { readonly road: string; readonly name: string; readonly distanceM: number }[] }[] = [
+  { at: { lat: 48.5734, lon: 7.7521 }, crossings: [{ road: "A5", name: "", distanceM: 12_400 }] },
+  { at: { lat: 47.5596, lon: 7.5886 }, crossings: [{ road: "A5", name: "", distanceM: 4_300 }] },
+];
+const FOREIGN_REACH_M = 3_000;
 /** The farthest a foreign point's nearest German Gemeinde is named, as `describeLocation`'s `borderGemeinde` (30 km). */
 const BORDER_GEMEINDE_M = 30_000;
 /** A point this near Kehl's or Kitzingen's own point is that town's. */
@@ -81,23 +88,24 @@ const BOX = { south: 47.27, north: 55.06, west: 5.87, east: 15.04 };
 const MUNICIPALITY_REACH_M = 50_000;
 
 /**
- * GET /v1/location's facts for a point outside Germany (Strasbourg, or anything outside Germany's box), as viafrei-api
- * answers one (#1070): it may lie outside Germany, no Gemeinde is named, and the nearest German municipality within
- * its reach (Kehl from Strasbourg; none from Paris or Reykjavik) is, as `municipality` and, within 30 km, as
- * Release B's `borderGemeinde`; asked with `include=border_crossings`, the motorway crossings near it (Strasbourg's
- * A5; none elsewhere). Undefined for a point in Germany.
+ * GET /v1/location's facts for a point outside Germany (Strasbourg, Basel, or anything outside Germany's box), as
+ * viafrei-api answers one (#1070): it may lie outside Germany, no Gemeinde is named, and the nearest German municipality
+ * within its reach (Kehl from Strasbourg, Weil am Rhein from Basel; none from Paris or Reykjavik) is, as `municipality`
+ * and, within 30 km, as Release B's `borderGemeinde`; asked with `include=border_crossings`, the motorway crossings
+ * near it (the A5 at both; none elsewhere). Undefined for a point in Germany.
  */
 export function locationOutside(at: string | null, include: string | null = null): Record<string, unknown> | undefined {
   const [lat, lon] = (at ?? "").split(",").map(Number);
   if (lat === undefined || lon === undefined || Number.isNaN(lat) || Number.isNaN(lon)) return undefined;
   const here = { lat, lon };
   const outBox = lat < BOX.south || lat > BOX.north || lon < BOX.west || lon > BOX.east;
-  if (!outBox && metres(here, STRASBOURG) > STRASBOURG_REACH_M) return undefined;
-  const near = [...PLACES, KEHL].map((p) => ({ p, m: metres(here, p.at) })).sort((a, b) => a.m - b.m)[0];
+  const foreign = FOREIGN.find((f) => metres(here, f.at) <= FOREIGN_REACH_M);
+  if (!outBox && foreign === undefined) return undefined;
+  const near = [...PLACES, KEHL, WEIL_AM_RHEIN].map((p) => ({ p, m: metres(here, p.at) })).sort((a, b) => a.m - b.m)[0];
   const municipality = near === undefined || near.m > MUNICIPALITY_REACH_M ? null : { id: near.p.code, name: near.p.name, location: near.p.at, distanceM: Math.round(near.m / 100) * 100, sourceFamily: "bkg_gvisys" };
   const borderGemeinde = near === undefined || near.m > BORDER_GEMEINDE_M ? null : { name: near.p.name, code: near.p.code, slug: near.p.slug, location: near.p.at, distanceM: Math.round(near.m / 100) * 100, sourceFamily: "bkg_gvisys" };
   const asked = (include ?? "").split(",").includes("border_crossings");
-  const crossings = asked ? { borderCrossings: !outBox ? STRASBOURG_CROSSINGS.map((c) => ({ ...c })) : [] } : {};
+  const crossings = asked ? { borderCrossings: (foreign?.crossings ?? []).map((c) => ({ ...c })) } : {};
   return { gemeinde: null, mayLieOutsideGermany: true, municipality, borderGemeinde, ...crossings };
 }
 
@@ -108,6 +116,7 @@ export function locationGemeinde(at: string | null): Record<string, unknown> | u
   const here = { lat, lon };
   if (metres(here, KITZINGEN.at) <= PLANTED_REACH_M) return { name: KITZINGEN.name, slug: KITZINGEN.slug, code: KITZINGEN.code, inside: true, kreis: "Kitzingen", bezirk: "Unterfranken", sourceFamily: "bkg_gvisys" };
   if (metres(here, KEHL.at) <= PLANTED_REACH_M) return { name: KEHL.name, slug: KEHL.slug, code: KEHL.code, inside: true, kreis: "Ortenaukreis", bezirk: "Freiburg", sourceFamily: "bkg_gvisys" };
+  if (metres(here, WEIL_AM_RHEIN.at) <= PLANTED_REACH_M) return { name: WEIL_AM_RHEIN.name, slug: WEIL_AM_RHEIN.slug, code: WEIL_AM_RHEIN.code, inside: true, kreis: "Lörrach", bezirk: "Freiburg", sourceFamily: "bkg_gvisys" };
   const near = [...PLACES, BONN].map((p) => ({ p, m: metres(here, p.at) })).sort((a, b) => a.m - b.m)[0];
   const koeln = PLACES.find((p) => p.slug === KOELN)!;
   // near Köln the recorded answer, its Gemeinde with the page's slug the contract requires (recorded before the field);
@@ -204,6 +213,10 @@ export const PLACES_REQUESTS: readonly { readonly template: string; readonly url
   { template: "/v1/location", url: "/v1/location?at=49.74250,10.14670", only: "gemeinde" },
   { template: "/v1/location", url: "/v1/location?at=48.85660,2.35220", only: "municipality" },
   { template: "/v1/location", url: "/v1/location?at=48.57340,7.75210", only: "borderGemeinde" },
+  { template: "/v1/location", url: "/v1/location?at=47.55960,7.58860", only: "borderGemeinde" },
+  { template: "/v1/location", url: "/v1/location?at=47.55960,7.58860&include=border_crossings", only: "borderCrossings" },
+  { template: "/v1/location", url: "/v1/location?at=47.59470,7.61060", only: "gemeinde" },
+  { template: "/v1/places/{placeId}/overview", url: "/v1/places/weil-am-rhein/overview", only: "place" },
   { template: "/v1/location", url: "/v1/location?at=48.57340,7.75210&include=border_crossings", only: "borderCrossings" },
   { template: "/v1/places", url: "/v1/places?geoname_id=2891122&limit=1" },
   { template: "/v1/places", url: "/v1/places?q=wehl&kind=locality&limit=5" },

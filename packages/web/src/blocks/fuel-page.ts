@@ -32,7 +32,7 @@ import { STATES, statePath } from "../site/states.js";
 import { isLang } from "../i18n/index.js";
 import { berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { areaLabelOf, LOCATION_PATH, whereaboutsOf, type Whereabouts } from "./charging-page.js";
+import { areaLabelOf, CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN, LOCATION_PATH, nearItem, nearOf, nearSitesOf, whereaboutsOf, type Whereabouts } from "./charging-page.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "./place-cards.js";
 import type { ObjectArea } from "../lib/object-area.js";
 import { addressText, distanceText, gemeindeOf, priceText, rulingLinesOf } from "./place-fuel.js";
@@ -130,8 +130,12 @@ function factsOf(lang: Lang, s: FuelPageStation, w: Whereabouts): { readonly fac
 
 const dataAttr = (name: string, v: string | null): string => (v === null ? "" : ` data-${name}="${esc(v)}"`);
 
-/** The page's fragment: the head on the root, the prices slot, the lead, the facts and the sources. */
-export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: FuelPageStation, location: BlockRead | null): string {
+/**
+ * The page's fragment: the head on the root, the prices slot, the charging sites nearby (`near`, the charging card's
+ * rows within `ENERGY_NEAR_M`: each a link to its page, only those whose feed's line the answer carries, each line in
+ * the sources), the lead, the facts and the sources. Production's fuel page names them (0.11.7, #1167 S3).
+ */
+export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: FuelPageStation, location: BlockRead | null, nearRead: BlockRead | null = null): string {
   const e = BLOCKS_COPY[lang].energy;
   const w = location === null ? { town: null, land: null, exit: null } : whereaboutsOf(location.data);
   const town = w.town?.name ?? s.city;
@@ -145,10 +149,14 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
     `<p class="energypage__pricesloading" hidden>${esc(e.loading)}</p>` +
     `<p class="energypage__pricesfailed" hidden>${esc(e.failed)}</p>` +
     `<div class="energypage__pricesout"></div></div>`;
-  // the station's own line (who names it) and the gazetteer's lines the facts used, once each
+  const nearFamilies = new Map<string, Attribution>((nearRead?.meta.attribution ?? []).map((a) => [a.family, a] as const));
+  const near = nearRead === null ? [] : nearSitesOf(nearRead.data, null).filter((n) => nearFamilies.has(n.family)).slice(0, ENERGY_ALTERNATIVES_SHOWN);
+  const nearList = near.length === 0 ? "" : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => nearItem(lang, n)).join("")}</ul>`;
+  // the station's own line (who names it), the gazetteer's lines the facts used and the nearby sites' own, once each
   const lines = new Map<string, Attribution>();
   for (const a of station.meta.attribution) if (a.family === s.family) lines.set(a.family, a);
   if (location !== null) for (const a of location.meta.attribution) if (used.includes(a.family)) lines.set(a.family, a);
+  for (const n of near) lines.set(n.family, nearFamilies.get(n.family) as Attribution);
   const credits = creditsOf({ ...contextOf(lang, station), meta: { ...station.meta, notes: { condition: [], purpose: [] }, notesByFamily: {} } }, [...lines.values()]);
   const head =
     ` data-kind="fuel" data-slug="${esc(slug)}"` +
@@ -164,6 +172,7 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
     `<section class="energypage energypage--fuel" id="energypage"${head}>` +
     (first.length === 0 ? "" : `<div class="pagefirst" id="page-first"><p class="energypage__first">${first.join(" · ")}</p></div><!--/page-first-->`) +
     slot +
+    nearList +
     `<p class="lead">${esc(e.fuelLead)}</p>` +
     `<ul class="energypage__facts">${facts.join("")}</ul>` +
     `<p class="energypage__all"><a href="${esc(pathFor("fuel", lang))}">${esc(e.allFuel)}</a></p>` +
@@ -200,7 +209,6 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
   if (r.kind === "failed") return { kind: "unavailable" };
   const at = r.station.lat === null || r.station.lon === null ? null : `${r.station.lat.toFixed(5)},${r.station.lon.toFixed(5)}`;
   const location = at === null ? null : blockOf(await api.cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang: apiLangOf(lang), ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }) }));
-  const html = renderFuelPage(lang, raw, r.read, r.station, location);
   // #1188: the around block — the place cards of the station's point, headed by its brand (else name), street and town,
   // as the charging page heads its own; the point's Gemeinde is the whereabouts already read, never asked twice
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
@@ -209,6 +217,9 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   // bundled (`cardsBundle`), the cards are one read for the point's Gemeinde, as the exit and station pages ask them
   const reads = at === null || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : await readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(place === null ? {} : { placeId: place.slug, town: place.label }) });
+  // the charging sites nearby: the charging card's rows (bundled, the cards' own answer; else the card's same read, one cached answer for both)
+  const nearRead = at === null ? null : nearOf(reads !== undefined ? reads.charging : blockOf(await api.cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang: apiLangOf(lang), ...t })));
+  const html = renderFuelPage(lang, raw, r.read, r.station, location, nearRead);
   const area: ObjectArea = at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, at, label, { place, ...t, ...(reads === undefined ? {} : { reads }) });
   return { kind: "page", slug: raw, path: energyPath("fuel", lang, raw), head: energyHeadOf(html, "fuel", raw), area };
 }

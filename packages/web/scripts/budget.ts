@@ -39,10 +39,11 @@
  *     `FUEL_BOARD_PER_LAND` stations (16 × 3 = 48 `fuel-board__station` items);
  *   - a 404 from any path other than the 404 page's own;
  *   - since #744, a home whose Wegweiser carries no LIVE answer, or whose
- *     "Heute" strip pairs fewer than three facts with a live answer: the run
- *     serves production's recorded answers (`test/fixtures/asks.json`) from a
- *     stand-in for the MCP internal listener, so a home without them is a home
- *     the stand-in did not reach, and lighter than production's.
+ *     "Heute" strip pairs fewer than three facts with a live answer: the shell
+ *     asks its example questions itself (`lib/site-examples.ts`), here of the
+ *     MCP stub (`test/mcp-stub.ts`, production's recorded answers), and the run
+ *     waits for its first pass before measuring, so a home without them is a
+ *     home the stub did not reach, and lighter than production's.
  *   - since #1064, a motorway page any of whose cards carries fewer entries than
  *     production's profile (`test/fixtures/motorway-profile.json`, read off
  *     A1, A3 and A7 on 2026-10-25): the gate measured a fixture A7 of 399 KB
@@ -80,6 +81,7 @@ import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
+import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG, AUTOHOF_POINTS } from "../e2e/energy-autohof.js";
 import { energyPath } from "../src/site/energy.js";
 import { ENERGY_POINTS_SHOWN } from "../../../.pinned/app/packages/digest/dist/src/presentation/energy-page-html.js";
@@ -373,12 +375,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = 18_900 + randomInt(90); // spreads parallel runs over ports; not a secret
   // the site reads viafrei-api alone: its contract mock over HTTP
   const api = await startApiStandIn();
+  // the example answers the home carries (#744): the shell asks them of viafrei-mcp itself, here of the stub
+  const mcp = await startMcpStub();
   const geoDir = mkdtempSync(join(tmpdir(), "vf-budget-geo-"));
   const here = fileURLToPath(new URL(".", import.meta.url));
   execFileSync("node", [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", join(geoDir, "geoip.vfgeo"), "--min-de-ranges", "1"], { input: readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv")), stdio: ["pipe", "ignore", "inherit"] });
   const shell = await startShell(port, {
     GEOIP_FILE: join(geoDir, "geoip.vfgeo"),
     VIAFREI_API_URL: api.url,
+    WEB_MCP_URL: mcp.url,
+    ...EXAMPLES_FIRST_PASS_ENV,
     IMPRESSUM_NAME: "Budget Probe",
     IMPRESSUM_STREET: "Probestraße 1",
     IMPRESSUM_CITY: "00000 Probe",
@@ -391,6 +397,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   });
   let code: 0 | 1 | 2 = 2;
   try {
+    // the shell holds the examples from its first pass on, as a running site does; measured before it, a home is lighter
+    await examplesHeld(`http://127.0.0.1:${port}`, mcp);
     const cache = new Map<string, number>();
     const rows: Measured[] = [];
     for (const p of PAGES) for (const lang of LIVE_LANGS) rows.push(await measure(`http://127.0.0.1:${port}`, p.id, pathFor(p.id, lang), cache));
@@ -421,6 +429,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   } finally {
     shell.kill();
     await api.close();
+    await mcp.close();
     rmSync(geoDir, { recursive: true, force: true });
   }
   process.exit(code);

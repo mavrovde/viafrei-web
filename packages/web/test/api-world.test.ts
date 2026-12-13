@@ -116,3 +116,24 @@ describe("the catalogues are the fixture's, whole, on one page", () => {
     expect(b.meta.page).toMatchObject({ hasMore: false, nextCursor: null });
   });
 });
+
+describe("#1070: the border positions the world knows", () => {
+  type Loc = { readonly data: Readonly<Record<string, unknown>> };
+  const read = async (q: string): Promise<Loc> => (await (await fetch(`${api.url}/v1/location?${q}`)).json()) as Loc;
+  // the page-weight gate's border address is Basel (`test/fixtures/geoip-fixture.csv`, `scripts/budget.ts` RUNGS): a
+  // world that answered it as a German Gemeinde rendered no "outside Germany" line, and the gate refused the home
+  it("Basel lies outside Germany: no Gemeinde, its nearest German town Weil am Rhein, and the A5's crossing near it", async () => {
+    const basel = await read("at=47.55960,7.58860&include=border_crossings");
+    expect(basel.data["gemeinde"]).toBeNull();
+    expect(basel.data["mayLieOutsideGermany"]).toBe(true);
+    expect(basel.data["borderGemeinde"]).toMatchObject({ name: "Weil am Rhein", slug: "weil-am-rhein" });
+    expect(basel.data["borderCrossings"]).toEqual([{ road: "A5", name: "", distanceM: 4_300 }]);
+    // and the town's own point is that Gemeinde, inside Germany
+    expect((await read("at=47.59470,7.61060")).data["gemeinde"]).toMatchObject({ name: "Weil am Rhein", slug: "weil-am-rhein", inside: true });
+  });
+  it("Strasbourg keeps Kehl and its own crossing", async () => {
+    const s = await read("at=48.57340,7.75210&include=border_crossings");
+    expect(s.data["borderGemeinde"]).toMatchObject({ name: "Kehl" });
+    expect(s.data["borderCrossings"]).toEqual([{ road: "A5", name: "", distanceM: 12_400 }]);
+  });
+});
