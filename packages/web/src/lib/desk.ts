@@ -48,6 +48,8 @@ export type DeskConfig = {
   readonly map: string;
   /** "alle {n} anzeigen" in the page's language. */
   readonly more: string;
+  /** "{x} anzeigen" in the page's language: the button of a section with no row to count, {x} its heading's words. */
+  readonly named: string;
   /**
    * Blocks the desktop shows in another column: each `[block, into]` is appended to `into` from 1024 px and put back in
    * its place below (a comment holds it), so the phone's order is the HTML's. The home's heat strip, the star and the
@@ -82,6 +84,7 @@ export function roadDesk(lang: Lang): DeskConfig {
     ],
     map: ".motorway__map",
     more: PAGE_HEAD_COPY[lang].showAll,
+    named: PAGE_HEAD_COPY[lang].showCounted,
     move: [STAR_INTO(".motorway__map"), ASK_INTO(".motorway__map")],
   };
 }
@@ -108,6 +111,7 @@ export function placeDesk(lang: Lang): DeskConfig {
     cap: [["#place-ampel ol.ampel__why", 2]],
     map: "#place-ampel",
     more: PAGE_HEAD_COPY[lang].showAll,
+    named: PAGE_HEAD_COPY[lang].showCounted,
     move: [STAR_INTO("#place-ampel"), ASK_INTO("#place-ampel")],
   };
 }
@@ -127,6 +131,7 @@ export function stationDesk(lang: Lang): DeskConfig {
     cap: [["#place-ampel ol.ampel__why", 2]],
     map: "#pcard-station-nearby",
     more: PAGE_HEAD_COPY[lang].showAll,
+    named: PAGE_HEAD_COPY[lang].showCounted,
     move: [STAR_INTO("#pcard-station-nearby"), ASK_INTO("#pcard-station-nearby")],
   };
 }
@@ -162,6 +167,7 @@ export function homeDesk(lang: Lang): DeskConfig {
     ],
     map: "#place-ampel",
     more: PAGE_HEAD_COPY[lang].showAll,
+    named: PAGE_HEAD_COPY[lang].showCounted,
     move: [
       ["#now-roads > .now__widefold", "#desk-heat"],
       ["#now-rail > .now__widefold", "#desk-heat"],
@@ -183,6 +189,7 @@ export function connectDesk(lang: Lang): DeskConfig {
     cap: [["#answers .cards", 3]],
     map: "#endpoint",
     more: PAGE_HEAD_COPY[lang].showAll,
+    named: PAGE_HEAD_COPY[lang].showCounted,
   };
 }
 
@@ -214,7 +221,11 @@ export const DESK_JS = `function (C) {
     b.className = "btn desk__more";
     b.setAttribute("aria-expanded", "false");
     b.setAttribute("aria-controls", s.id);
-    b.textContent = C.more.replace("{n}", count(s));
+    // a section with no row to count (paragraphs, no list: a station's connections that are only its town) is named by
+    // its heading, never "alle 0 anzeigen"
+    var n = count(s), h = s.querySelector("h2, h3");
+    var name = h ? (h.textContent || "").trim() : "";
+    b.textContent = n !== "0" ? C.more.replace("{n}", n) : name !== "" ? C.named.replace("{x}", name) : C.more.split("{n}").join("").replace("  ", " ").trim();
     b.addEventListener("click", function () { open(s, true, b); });
     return b;
   }

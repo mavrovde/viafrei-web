@@ -109,7 +109,7 @@ class Doc {
   }
 }
 
-const C: DeskConfig = { fold: ".f", cap: [], map: "#nomap", more: "alle {n} anzeigen" };
+const C: DeskConfig = { fold: ".f", cap: [], map: "#nomap", more: "alle {n} anzeigen", named: "{x} anzeigen" };
 
 function section(doc: Doc, id?: string): El {
   const s = new El(doc, "section", ["f"], id ? { id } : {});
@@ -180,6 +180,25 @@ for (const [name, src] of [["source", DESK_JS], ["shipped", INLINE_SCRIPTS.desk]
       expect(a2.querySelector(".desk__more")!.hidden).toBe(true);
       // one with no id of its own is a new section to the script: folded
       expect(n2.getAttribute("data-desk")).toBe("folded");
+    });
+    it("a section with no row to count folds behind a button named by its heading, never \"alle 0 anzeigen\"", () => {
+      const p = boot(src, true);
+      const a = new El(p.doc, "section", ["f"], { id: "station-connections" });
+      const h = new El(p.doc, "h2");
+      h.textContent = " Verbindungen ";
+      a.append(h);
+      a.append(new El(p.doc, "p"));
+      const bare = new El(p.doc, "section", ["f"]);
+      bare.append(new El(p.doc, "p"));
+      const b = section(p.doc);
+      p.root.append(a);
+      p.root.append(bare);
+      p.root.append(b);
+      p.run();
+      expect(a.getAttribute("data-desk")).toBe("folded");
+      expect(a.querySelector(".desk__more")!.textContent).toBe("Verbindungen anzeigen");
+      expect(bare.querySelector(".desk__more")!.textContent).toBe("alle anzeigen");
+      expect(b.querySelector(".desk__more")!.textContent).toBe("alle 1 anzeigen");
     });
     it("a phone runs none of it: no --desk-top, no observer, no resize listener, nothing folded", () => {
       const p = boot(src, false);
