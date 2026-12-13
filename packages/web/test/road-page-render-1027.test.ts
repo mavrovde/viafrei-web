@@ -180,7 +180,9 @@ describe("#1027: a road page, rendered, in every language", () => {
 
   it("a road with nothing in force and nothing ended this week is noindex, follow; the page still renders", async () => {
     const html = await render(FILE, { lang: "de", rest: "b52" }, `${SITE_ORIGIN}/de/road/b52`, "de");
-    expect(all(html, 'meta[name="robots"][content="noindex, follow"]').length).toBe(1);
-    expect(all(html, "h1").map(nodeText).join("")).toContain("B 52");
+    // which page answered, should it not be the road's: its title, its robots and whether it holds the road page at all
+    const seen = `title ${JSON.stringify(all(html, "title").map(nodeText).join(""))}, robots ${JSON.stringify(all(html, 'meta[name="robots"]').map((e) => String(e.attrs.content)))}, road page ${String(all(html, "section.roadpage").length)}, ${String(html.length)} bytes`;
+    expect(all(html, 'meta[name="robots"][content="noindex, follow"]').length, seen).toBe(1);
+    expect(all(html, "h1").map(nodeText).join(""), seen).toContain("B 52");
   });
 });

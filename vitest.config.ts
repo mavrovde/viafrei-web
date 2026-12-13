@@ -35,13 +35,15 @@ export default defineConfig({
     // and a coverage report is uploaded (an artifact, the SonarCloud analysis) from a public repository.
     // `include` names what sonar.sources names (packages, scripts): a source the report leaves out is
     // read by SonarCloud as never run, however well its tests cover it (scripts/check_backends.ts, #51).
+    // Only the script and module files there: a shell script, a page template, a table or a note is no module
+    // V8 counts, and named here it was only parsed as one, failed, and was left out with an error per file.
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
       reportsDirectory: "coverage",
-      include: ["packages/**", "scripts/**"],
+      include: ["packages/**/*.{ts,mts,cts,js,mjs,cjs}", "scripts/**/*.{ts,mts,cts,js,mjs,cjs}"],
       // a test's goldens and a fixture folder's NOTICE are data, not sources: read as code they only fail to parse
-      exclude: [".pinned/**", "**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.e2e.ts", "**/__golden__/**", "**/fixtures/**/NOTICE"],
+      exclude: [".pinned/**", "**/node_modules/**", "**/dist/**", "**/build/**", "**/*.test.ts", "**/*.e2e.ts", "**/__golden__/**", "**/fixtures/**/NOTICE"],
     },
   },
 });
