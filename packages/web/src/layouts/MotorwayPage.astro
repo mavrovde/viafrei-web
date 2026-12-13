@@ -154,7 +154,7 @@ const pageCss = (motorwayPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, ""
   <Crumbs lang={lang} crumbs={crumbs} />
   {/* #1180: the desktop dashboard — one grid from 1024 px, the page's own blocks in the left column in their DOM order and
       the road's map sticky in the right (`site.css`, "desktop"); below 1024 px the grid is not there and nothing moves. */}
-  <div class="desk desk--road">
+  <div class="desk desk--road desk--wait">
   <PageHead class="motorway-page__head" h1={h1} first={head.first}>
     {head.intro !== null ? <p class="lead motorway__intro" set:html={head.intro} /> : <p class="lead">{exitRef !== null ? meta.description : t(lang, "seo.motorwayLead", { road })}</p>}
     {head.note !== null && <p class="motorway__note" set:html={head.note} />}

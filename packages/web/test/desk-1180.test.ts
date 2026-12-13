@@ -3,7 +3,8 @@
  * `e2e/desktop-1180.e2e.ts` and `e2e/desktop-place-1180.e2e.ts`). What must be seen never folds: a road's closures, jams,
  * DWD warnings and fuel (#1173, FS-2026-11-06: fuel never folds); a place's roads, warnings and fuel.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DESK_FROM_PX, DESK_JS, connectDesk, deskScript, homeDesk, placeDesk, roadDesk, stationDesk } from "../src/lib/desk.js";
@@ -73,12 +74,35 @@ describe("#1180: the dashboard's width from the first paint", () => {
     }
     expect(layout("Base")).toContain('<html lang={htmlLangOf(lang)} class={desk ? "has-desk" : undefined}>');
   });
-  it("no block of a dashboard is painted before the script laid it out: the grid's blocks wait for its mark, with a safety, only where a script runs", () => {
+  it("no block of a dashboard is painted before the script laid it out: a waiting grid's blocks wait for its mark, with a safety, only where a script runs", () => {
     // a paint while the grid was still parsed showed the phone's order first, and the script's moves then shifted the
     // column under them (CLS 0.11-0.14 on a busy device)
-    expect(CSS).toMatch(/@media \(min-width: 1024px\) and \(scripting: enabled\) \{\n {2}\.desk:not\(\[data-desk-on\]\) > \* \{ visibility: hidden; animation: desk-show 0s linear 2s forwards !important; \}/u);
+    expect(CSS).toMatch(/@media \(min-width: 1024px\) and \(scripting: enabled\) \{\n {2}\.desk\.desk--wait:not\(\[data-desk-on\]\) > \* \{ visibility: hidden; animation: desk-show 0s linear 2s forwards !important; \}/u);
     expect(CSS).toMatch(/@keyframes desk-show \{ to \{ visibility: visible; \} \}/u);
-    expect(DESK_JS).toMatch(/ {2}run\(\);\n[^]*root\.setAttribute\("data-desk-on", ""\);\n\}$/u);
+    // only the waiting grids are held: no other rule of the stylesheet hides a dashboard's blocks
+    expect(CSS.match(/:not\(\[data-desk-on\]\)/gu)).toHaveLength(1);
+    // the mark on every way out: no script support, the end of the first run, and a throw in it
+    expect(DESK_JS).toContain('function on() { root.setAttribute("data-desk-on", ""); }');
+    expect(DESK_JS).toContain("if (!window.matchMedia) return on();");
+    expect(DESK_JS).toMatch(/ {2}try \{\n {4}run\(\);\n {2}\} finally \{\n {4}on\(\);\n {2}\}\n\}$/u);
+  });
+  it("a grid waits for the desk script only where its layout emits that script, and every layout that emits it marks its grid", () => {
+    // a waiting grid with no script would stay blank for the safety's 2 s on every desktop view (the news page has none)
+    const dir = fileURLToPath(new URL("../src/layouts/", import.meta.url));
+    const layouts = readdirSync(dir).filter((f) => f.endsWith(".astro"));
+    let waiting = 0;
+    for (const f of layouts) {
+      const src = readFileSync(join(dir, f), "utf8");
+      const grids = src.match(/<div class="desk desk--[a-z]+(?: desk--wait)?">/gu) ?? [];
+      const emits = /<script is:inline set:html=\{deskScript\(/u.test(src);
+      for (const g of grids) {
+        expect(g.includes(" desk--wait"), `${f}: ${g} waits only with the desk script emitted`).toBe(emits);
+        if (emits) waiting++;
+      }
+      if (emits) expect(grids, `${f} emits the desk script for one grid`).toHaveLength(1);
+    }
+    expect(waiting).toBe(5);
+    expect(layout("NewsPage")).toContain('<div class="desk desk--news">');
   });
 });
 

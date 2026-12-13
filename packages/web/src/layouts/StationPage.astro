@@ -98,7 +98,7 @@ const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "")
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={stationCrumbs(lang, name, path, facts)} />
   {/* #1180: from 1024 px a dashboard — the board and the station's cards on the left, the nearby stops' map sticky on the right */}
-  <div class="desk desk--station">
+  <div class="desk desk--station desk--wait">
     {/* #1195: the station's part in a box of its own from 1024 px, so its sticky map ends with it, above the area */}
     <div class="desk__top">
     <PageHead h1={label} h1Translate={false} first={first} />

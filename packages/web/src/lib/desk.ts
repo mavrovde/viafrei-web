@@ -201,7 +201,11 @@ export function connectDesk(lang: Lang): DeskConfig {
 
 export const DESK_JS = `function (C) {
   var root = document.querySelector(".desk");
-  if (!root || !window.matchMedia) return;
+  if (!root) return;
+  // laid out (or nothing to lay out here): the grid may be painted now. site.css holds a waiting grid's blocks
+  // unpainted until this mark, so it is set on every way out, a throw included: none costs the page its safety's 2 s
+  function on() { root.setAttribute("data-desk-on", ""); }
+  if (!window.matchMedia) return on();
   var mq = matchMedia("(min-width: ${String(DESK_FROM_PX)}px)");
   var hit = null, io = null, ro = null;
   // a generated section id is unique for the page's life, not per run: a run after a swap (\`vf:main\`, \`vf:loaded\`,
@@ -445,10 +449,11 @@ export const DESK_JS = `function (C) {
   if (mq.addEventListener) mq.addEventListener("change", run);
   // a swap of the page's main fragment (a road page) or of the place's cards (the island, the home) is collapsed again
   ["vf:main", "vf:loaded", "vf:swapped"].forEach(function (n) { document.addEventListener(n, run); });
-  run();
-  // laid out: the grid may be painted now (site.css holds its blocks unpainted until this mark, so no block moves
-  // after the first paint)
-  root.setAttribute("data-desk-on", "");
+  try {
+    run();
+  } finally {
+    on();
+  }
 }`;
 
 /** The text a desk page carries: the minified function called with the page's configuration. */
