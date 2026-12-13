@@ -129,7 +129,6 @@ export function foldLongCredits(lang: Lang, body: string, labelHtml: string, lim
   return foldWhole(lang, body, labelHtml, "fold--long");
 }
 
-/** A card's "… anzeigen" summary label from its title (escaped). */
 /** The most list rows a long data card shows open on a desktop (`WEB_FOLD_CARD_ROWS`, owner 2026-12-11 "Fold everything needed"). */
 export const FOLD_CARD_ROWS = SETTINGS.foldCardRows;
 
@@ -158,6 +157,7 @@ export function foldLongCard(lang: Lang, body: string, title: string, limit: num
   return foldWhole(lang, body.slice(m[0].length), `<span class="${m[1] ?? ""}">${m[2] ?? ""}</span>`, "fold--long fold--rows", mustShow);
 }
 
+/** A card's "… anzeigen" summary label from its title (escaped). */
 export const showLabel = (lang: Lang, title: string): string => esc(PAGE_HEAD_COPY[lang].showCounted.replace("{x}", title));
 
 /** The main app's `sourcesFootHtml`: the credits as they are when nothing may be folded, else the line, the kept lines and the fold. */
