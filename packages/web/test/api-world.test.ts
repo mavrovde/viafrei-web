@@ -10,6 +10,9 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn, type ApiStandIn } from "../e2e/api-stand-in.js";
 import { WORLD_REQUESTS } from "../e2e/api-world.js";
+import { MOTORWAY_PROFILE_CARDS, PARKING_CARD_CAPS, setMotorwayScale } from "../e2e/api-world-motorway.js";
+import { OSM_PARKING_SHOWN, PARKING_SHOWN } from "../src/blocks/motorway-layers.js";
+import { FUEL_BOARD_PER_LAND } from "../src/blocks/fuel-board.js";
 
 type Schema = Readonly<Record<string, unknown>>;
 const spec = JSON.parse(readFileSync(new URL("./fixtures/api-openapi.json", import.meta.url), "utf8")) as {
@@ -114,5 +117,75 @@ describe("the catalogues are the fixture's, whole, on one page", () => {
     expect(b.data.items).toHaveLength(n);
     expect(b.data.total).toBe(n);
     expect(b.meta.page).toMatchObject({ hasMore: false, nextCursor: null });
+  });
+});
+
+describe("#1070: the border positions the world knows", () => {
+  type Loc = { readonly data: Readonly<Record<string, unknown>> };
+  const read = async (q: string): Promise<Loc> => (await (await fetch(`${api.url}/v1/location?${q}`)).json()) as Loc;
+  // the page-weight gate's border address is Basel (`test/fixtures/geoip-fixture.csv`, `scripts/budget.ts` RUNGS): a
+  // world that answered it as a German Gemeinde rendered no "outside Germany" line, and the gate refused the home
+  it("Basel lies outside Germany: no Gemeinde, its nearest German town Weil am Rhein, and the A5's crossing near it", async () => {
+    const basel = await read("at=47.55960,7.58860&include=border_crossings");
+    expect(basel.data["gemeinde"]).toBeNull();
+    expect(basel.data["mayLieOutsideGermany"]).toBe(true);
+    expect(basel.data["borderGemeinde"]).toMatchObject({ name: "Weil am Rhein", slug: "weil-am-rhein" });
+    expect(basel.data["borderCrossings"]).toEqual([{ road: "A5", name: "", distanceM: 4_300 }]);
+    // and the town's own point is that Gemeinde, inside Germany
+    expect((await read("at=47.59470,7.61060")).data["gemeinde"]).toMatchObject({ name: "Weil am Rhein", slug: "weil-am-rhein", inside: true });
+  });
+  it("Strasbourg keeps Kehl and its own crossing", async () => {
+    const s = await read("at=48.57340,7.75210&include=border_crossings");
+    expect(s.data["borderGemeinde"]).toMatchObject({ name: "Kehl" });
+    expect(s.data["borderCrossings"]).toEqual([{ road: "A5", name: "", distanceM: 12_400 }]);
+  });
+});
+
+describe("#1064: the world at production scale (the page budget's), in the contract's shape and at production's counts", () => {
+  type Body = { readonly data: unknown };
+  const schemaOf = (template: string): Schema => spec.paths[template]!.get!.responses["200"]!.content!["application/json"]!.schema!;
+  const read = async (url: string, template: string): Promise<Body> => {
+    const r = await fetch(api.url + url);
+    expect(r.status, url).toBe(200);
+    const body = (await r.json()) as Body;
+    const found = violations(body, schemaOf(template));
+    expect(found, `${url}\n${found.join("\n")}`).toEqual([]);
+    return body;
+  };
+  const n = (card: string): number => MOTORWAY_PROFILE_CARDS[card]!;
+  beforeAll(() => setMotorwayScale(true));
+  afterAll(() => setMotorwayScale(false));
+  it.each(["A1", "A7"])("the %s: messages, detours, cameras, weather, road weather, car parks and towns as many as production's cards", async (road) => {
+    const along = (await read(`/v1/motorways/${road}/along`, "/v1/motorways/{road}/along")).data as Record<string, { items: unknown[]; standing?: unknown[] }>;
+    expect(along["messages"]!.items.length).toBe(n("messages"));
+    expect(along["detours"]!.items.length + (along["detours"]!.standing ?? []).length).toBeGreaterThanOrEqual(n("detours"));
+    expect(along["webcams"]!.items.length).toBe(n("cameras"));
+    expect(((await read(`/v1/motorways/${road}/weather`, "/v1/motorways/{road}/weather")).data as { warnings: unknown[] }).warnings.length).toBe(n("weather"));
+    expect(((await read(`/v1/motorways/${road}/road-weather`, "/v1/motorways/{road}/road-weather")).data as { stations: unknown[] }).stations.length).toBe(n("roadweather"));
+    expect(((await read(`/v1/motorways/${road}/car-parks`, "/v1/motorways/{road}/car-parks")).data as { carParks: unknown[] }).carParks.length).toBeGreaterThan(0);
+    expect(((await read(`/v1/motorways/${road}/places`, "/v1/motorways/{road}/places")).data as unknown[]).length).toBe(n("cities"));
+    const c = (await read(`/v1/motorways/${road}/conditions`, "/v1/motorways/{road}/conditions")).data as { roadStatus: { items: { status: string; kind: string }[] }; situations: { kind: string }[] };
+    expect(c.roadStatus.items.filter((i) => i.status === "planned").length).toBe(n("planned"));
+    expect(c.roadStatus.items.filter((i) => i.status === "closed").length).toBe(n("closures"));
+    expect(c.roadStatus.items.filter((i) => i.status === "current").length).toBe(n("roadworks"));
+    expect(c.situations.filter((s) => s.kind === "jam").length).toBe(n("jams"));
+    expect(((await read(`/v1/motorways/${road}/crossings`, "/v1/motorways/{road}/crossings")).data as unknown[]).length).toBeGreaterThanOrEqual(n("crossings"));
+    await read(`/v1/motorways/${road}/parking-options`, "/v1/motorways/{road}/parking-options");
+  });
+  it("the parking card's caps the world mirrors are the site's own", () => {
+    expect(PARKING_CARD_CAPS).toEqual({ listed: PARKING_SHOWN, osm: OSM_PARKING_SHOWN });
+  });
+  it("the fuel board: every Land with its stations (its data; the meta is the recorded frame the e2e board has too)", async () => {
+    const r = await fetch(`${api.url}/v1/fuel/board`);
+    expect(r.status).toBe(200);
+    const deref = (x: Schema | undefined): Schema | undefined => (typeof x?.["$ref"] === "string" ? spec.components.schemas[x["$ref"].replace("#/components/schemas/", "")] : x);
+    const dataSchema = deref((deref(schemaOf("/v1/fuel/board"))?.["properties"] as Readonly<Record<string, Schema>> | undefined)?.["data"]);
+    expect(dataSchema).toBeDefined();
+    const body = (await r.json()) as Body;
+    const found = violations(body.data, dataSchema!, "$.data");
+    expect(found, found.join("\n")).toEqual([]);
+    const b = body.data as { lands: { stations: unknown[] }[] };
+    expect(b.lands.map((l) => l.stations.length)).toEqual(b.lands.map(() => FUEL_BOARD_PER_LAND));
+    expect(b.lands).toHaveLength(16);
   });
 });
