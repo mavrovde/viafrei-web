@@ -17,7 +17,8 @@ describe("#1070: the border line and its crossings", () => {
     // Release B says none is near: no town, never the older field's farther one
     expect(borderTownOf({ ...data, borderGemeinde: null })).toBeNull();
     // an answer before Release B names it as the municipality
-    const { borderGemeinde: _, ...old } = data;
+    const { borderGemeinde, ...old } = data;
+    expect(borderGemeinde.name).toBe("Kehl");
     expect(borderTownOf(old)?.name).toBe("Elsewhere");
   });
 

@@ -861,7 +861,6 @@ function withSlots(text: string, vars: Readonly<Record<string, string | number>>
 export function liveHeadLine(lang: Lang, d: Conditions, cond: BlockRead, now: Date): string {
   const w = d.roadWide;
   if (w === null) return "";
-  const c = BLOCKS_COPY[lang].mw.page;
   const head = `<p class="motorway__counts"><strong>${esc(liveCountsText(lang, w))}</strong> ${freshHtml(lang, cond, now)}</p>`;
   const byCard = { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
   for (const s of d.situations) {

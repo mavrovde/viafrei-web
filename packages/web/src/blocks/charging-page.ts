@@ -27,7 +27,7 @@ import { keyNotFound } from "../api/pending-operations.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
 import { creditLine, momentText } from "../home/tiles-render.js";
 import { TAGS } from "../lib/dates.js";
-import { dateTimeFormat, numberFormat, relativeTimeFormat } from "../lib/intl-formats.js";
+import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { energyPath } from "../site/energy.js";
 import { motorwayExitPath, MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";

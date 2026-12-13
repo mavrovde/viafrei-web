@@ -206,7 +206,7 @@ for (const [name, src] of [["source", DESK_JS], ["shipped", INLINE_SCRIPTS.desk]
       const cfg: DeskConfig = { ...C, fold: "", move: [['[id="roads"] > .wide', '[id="heat"]'], ['[id="rail"] > .wide', '[id="heat"]'], ['[id="slot"]', '[id="heat"]']] };
       const p = boot(src, true, true, cfg);
       const heat = new El(p.doc, "div", [], { id: "heat" });
-      const [roads, rail] = ["roads", "rail"].map((id) => {
+      const [roads] = ["roads", "rail"].map((id) => {
         const g = new El(p.doc, "section", [], { id });
         const w = new El(p.doc, "div", ["wide"], { id: `${id}-w` });
         g.append(w);

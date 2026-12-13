@@ -53,7 +53,8 @@ function roadReadNow(body: Envelope, path: string): Envelope {
   const now = Date.now();
   const t = new Date(now).toISOString();
   // the announced closures' window moves with it, as long after the read as it was in the example (its days unchanged)
-  const was = Date.parse(String(body.meta.asOf ?? body.meta.generatedAt ?? ""));
+  const stamp = body.meta.asOf ?? body.meta.generatedAt;
+  const was = Date.parse(typeof stamp === "string" ? stamp : "");
   const data = body.data as { roadStatus?: { windowEnd?: string | null } | null } | null;
   const end = data?.roadStatus?.windowEnd;
   const shifted =

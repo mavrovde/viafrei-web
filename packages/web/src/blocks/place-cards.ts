@@ -495,8 +495,6 @@ export function cardAskHtml(lang: Lang, id: PlaceCardId, place: string): string 
 
 const lead = (text: string): string => `<p class="pcard__lead">${esc(text)}</p>`;
 const note = (text: string): string => `<p class="pcard__note">${esc(text)}</p>`;
-/** A copy line with one slot holding a proper name: the line escaped, the name put in untranslated. */
-const fillNameHtml = (template: string, slot: string, n: string): string => esc(fill(template, { [slot]: "\u0000" })).replace("\u0000", () => nameHtml(n));
 /** The speed-camera notice: the court it cites (OLG Karlsruhe) is a proper name, untranslated. */
 export const speedNoticeHtml = (text: string): string => esc(text).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"));
 const list = (rows: readonly string[]): string => `<ul class="pcard__list">${rows.join("")}</ul>`;

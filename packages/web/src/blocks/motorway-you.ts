@@ -152,7 +152,7 @@ function dividerHtml(lang: Lang, you: PageYou, hereList: string): string {
   if (off(you)) {
     const e = you.entry!;
     const named = you.picked && you.place !== null && you.place !== "";
-    const text = fillHtml(named ? c.youEntryPlace : c.youEntry, { km: distanceText(lang, e.metres), ...(named ? { place: you.place! } : {}) }, { junction: junctionNumberedHtml(lang, e.j) });
+    const text = fillHtml(named ? c.youEntryPlace : c.youEntry, { km: distanceText(lang, e.metres), ...(named ? { place: you.place } : {}) }, { junction: junctionNumberedHtml(lang, e.j) });
     return `<li class="mwk__you mwk__you--entry"><span class="mw-key mw-key--entry" aria-hidden="true"></span> <strong>${text}</strong>${mapPart(lang, e.j.lat, e.j.lon)}${hereList}</li>`;
   }
   // with a direction the two junctions are named in the travel order
