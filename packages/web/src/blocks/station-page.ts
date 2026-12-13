@@ -20,7 +20,7 @@ import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import type { StationFacts } from "../lib/station.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, readBlock, showLabel, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, readBlock, showLabel, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stationLiveLoading } from "../lib/station-live.js";
 import { freshHtml } from "./motorway-card.js";
@@ -723,19 +723,22 @@ export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | unde
   const c = BLOCKS_COPY[lang].station;
   // the match's family is credited once, as its notice with the offer, last (today's order)
   const seen = new Set<string>(osm === null ? [] : [OSM_STATION_FAMILY]);
-  const li = reads.flatMap((r) => {
+  // a line the sources component keeps in view (`mustShow`: ALWAYS_SHOWN, `credit--…`, `credit__note`) is marked: where the
+  // desktop folds this card (owner 2026-12-11 "Fold everything needed"), it stands in view beside the data it credits (FS4)
+  const li = (html: string): string => `<li${mustShow(html) ? ' class="stpage__keep"' : ""}>${html}</li>`;
+  const lines = reads.flatMap((r) => {
     if (r === null || r === undefined) return [];
     return r.meta.attribution.flatMap((a) => {
       if (seen.has(a.family) || a.family === "tankerkoenig" || (only !== null && !only.has(a.family))) return [];
       seen.add(a.family);
       const day = r.meta.freshness?.find((f) => f.family === a.family)?.dataAsOf ?? null;
       const t = day === null || Number.isNaN(Date.parse(day)) ? "" : `<span class="stpage__stand">${esc(fill(c.page.stand, { t: calendarDay(berlinDayOf(new Date(day)), lang) }))}</span>`;
-      return [`<li>${creditsOf(contextOf(lang, r), [a])}${t}</li>`];
+      return [li(`${creditsOf(contextOf(lang, r), [a])}${t}`)];
     });
   });
   const page = reads[0];
-  const notice = osm === null || page === null || page === undefined ? "" : `<li>${osmStationNoticeHtml(lang, page.meta, osm)}</li>`;
-  return staticCard("sources", c.sources.title, `<p class="stpage__lead">${esc(c.sources.lead)}</p><ul class="stpage__sources">${li.join("")}${notice}</ul>`);
+  const notice = osm === null || page === null || page === undefined ? "" : li(osmStationNoticeHtml(lang, page.meta, osm));
+  return staticCard("sources", c.sources.title, `<p class="stpage__lead">${esc(c.sources.lead)}</p><ul class="stpage__sources">${lines.join("")}${notice}</ul>`);
 }
 
 const LIFT_SYM: Readonly<Record<string, string>> = { elevator: "🛗", escalator: "↗", travelator: "→" };

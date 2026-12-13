@@ -118,16 +118,18 @@ export function placeDesk(lang: Lang): DeskConfig {
 
 /**
  * A station page's (#1175 on a phone: the station's own block first and open, every card of its area folded): the same
- * on a desktop — the board and the station's live cards stand in the left column, its platforms and facilities as their
- * head, their sources and one button; the area under them, the full width, its cards closed on their own fold (their
+ * on a desktop — the board and the station's live cards stand in the left column, its platforms, facilities, the places
+ * around it and its connections as their head, their sources and one button; the area under them, the full width, its cards closed on their own fold (their
  * summary carries the FS3 line) except the fuel (FS-2026-11-06 FS5), its Ampel's reasons cut to two and its map behind
  * its line as on a phone. The map is the nearby-stops card, sticky in the right column beside the station: its marks are
  * the stops' links (#1043), paired with the rows.
  */
 export function stationDesk(lang: Lang): DeskConfig {
   return {
-    // the station's static facts (its platforms, its facilities) stand as their head, their sources and one button
-    fold: ["#pcard-station-platforms", "#station-facilities", ...PLACE_CARD_IDS.filter((id) => id !== "fuel").map((id) => `.place__cards > #pcard-${id}`)].join(", "),
+    // the station's static facts (its platforms, its facilities, the places around it, its connections) stand as their
+    // head, their sources and one button; the register of its sources as its head, the lines kept in view beside data
+    // (FS4, `stpage__keep`) and one button (owner 2026-12-11 "Fold everything needed")
+    fold: ["#pcard-station-platforms", "#station-facilities", "#station-around", "#station-connections", "#station-sources", ...PLACE_CARD_IDS.filter((id) => id !== "fuel").map((id) => `.place__cards > #pcard-${id}`)].join(", "),
     cap: [["#place-ampel ol.ampel__why", 2]],
     map: "#pcard-station-nearby",
     more: PAGE_HEAD_COPY[lang].showAll,

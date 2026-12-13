@@ -2208,6 +2208,9 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   /* the area under the station, the full width (the sticky map's own rows end above it), and its Ampel's map behind
      its line as on a phone (#1175) — the browser's own fold */
   .desk--station > .placebar { grid-column: 1 / -1; padding-block-start: 0; }
+  /* the area's speed card the full width (owner 2026-12-11 "Fold everything needed"): its § 23 StVO notice stands in view
+     whole (it never folds), and in one of the grid's three columns it stood ~310 px tall, its card alone in the last row */
+  .desk--station .place__cards > #pcard-speed { grid-column: 1 / -1; }
   /* the map card in the narrower column: the drawing over its stops, as large as the column lets it be */
   .desk--station #pcard-station-nearby .stlive__nearby { grid-template-columns: minmax(0, 1fr); }
   .desk--station #pcard-station-nearby .stmap { max-width: min(100%, 22rem); }
@@ -2409,6 +2412,11 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   /* a list that says where you are (`.mwk__you`, the visitor's position on the road, D13) is about you: it never folds */
   .desk [data-desk="folded"]:not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more) { display: none; }
   .desk [data-desk="folded"]:has(.mwk__you) > .desk__more { display: none; }
+  /* a station card's group heads (`.stpage__h3`) head rows that are folded: they fold with them */
+  .desk [data-desk="folded"] > .stpage__h3 { display: none; }
+  /* the station's register folded: the lines kept in view beside data (FS4, `mustShow`) stand, the others fold */
+  .desk [data-desk="folded"] > .stpage__sources:has(> .stpage__keep) { display: grid; }
+  .desk [data-desk="folded"] > .stpage__sources > :not(.stpage__keep) { display: none; }
   .desk [data-desk="folded"].pcard { gap: var(--s-2); }
   .desk .desk__cut { display: none; }
   /* a card closed by its own fold (#1176): its summary — the label and the FS3 line — stands again, its body only when open */

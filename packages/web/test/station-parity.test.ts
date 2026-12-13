@@ -383,7 +383,7 @@ describe("the sources: today's card", () => {
       expect(all(h, ".stpage__stand").length).toBeGreaterThan(0);
       expect(text(one(h, "ul"))).not.toMatch(/Tankerk/u);
     };
-    turnsRed(check, html, html.replace(/<li>[\s\S]*?<\/li>/u, ""));
+    turnsRed(check, html, html.replace(/<li\b[^>]*>[\s\S]*?<\/li>/u, ""));
   });
 
   it("the Stand is the Europe/Berlin day: late in the UTC evening it is already the next day", () => {
@@ -394,6 +394,16 @@ describe("the sources: today's card", () => {
       expect(text(one(h, ".stpage__stand"))).toBe(fill(c.page.stand, { t: calendarDay("2026-12-01", "de") }));
     };
     turnsRed(check, html, sourcesCard("de", [{ ...late, meta: { ...late.meta, freshness: late.meta.freshness.map((f) => ({ ...f, dataAsOf: "2026-11-30T22:30:00Z" })) } }]));
+  });
+
+  it("a line kept in view beside its data (ALWAYS_SHOWN) is marked, so the desktop's fold of the register leaves it standing (FS4)", () => {
+    const r = env("listStationDepartures");
+    const a = r.meta.attribution[0]!;
+    const read = (text: string): typeof r => ({ ...r, meta: { ...r.meta, attribution: [{ ...a, text }] } });
+    const check = (h: string): void => {
+      expect(all(h, "ul.stpage__sources li.stpage__keep")).toHaveLength(1);
+    };
+    turnsRed(check, sourcesCard("de", [read("© OpenStreetMap-Mitwirkende")]), sourcesCard("de", [read("Deutsche Bahn AG")]));
   });
 
   it("a station the register knows carries no ODbL notice (a matched one: station-api-gaps.test.ts)", () => {
