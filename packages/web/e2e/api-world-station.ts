@@ -144,6 +144,13 @@ const NEUMARKT_KVB = [
 const modeOf = (rt: number): string => (rt === 3 || rt === 700 || rt === 714 ? "bus" : rt === 900 || rt === 0 ? "tram" : rt === 400 || rt === 1 ? "subway" : rt === 109 ? "sbahn" : "rail");
 /** The board's travel choice of a route type (`TravelChoice.mode`). */
 const travelOf = (rt: number): string => (rt === 714 ? "sev" : rt === 101 || rt === 102 ? "long" : rt === 106 ? "regional" : rt === 109 ? "sbahn" : rt === 400 || rt === 1 ? "subway" : rt === 900 || rt === 0 ? "tram" : "bus");
+/** The API's travel modes in the board's order (`TravelModes` of viafrei-api's board filter). */
+const TRAVEL_ORDER = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
+/** The API's frequent destinations (`BoardChoices.destinations`): most rows first, German order on a tie, at most 5, none when fewer than 3 are distinct. */
+export function topDestinations(counts: ReadonlyMap<string, number>): { name: string; n: number }[] {
+  const all = [...counts].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "de"));
+  return all.length < 3 ? [] : all.slice(0, 5);
+}
 /** A platform's kind on the board: a bus's stand, a tram's stop, a train's track. */
 const placeKindOf = (rt: number): string => (rt === 3 || rt === 700 || rt === 714 ? "stand" : rt === 900 || rt === 0 ? "stop" : "track");
 
@@ -313,8 +320,13 @@ export function stationDepartures(id: string, q: URLSearchParams, o: { readonly 
           // every name the rows run to, in German order, at most 40 (`BoardChoices.names`: the name box's suggestions)
           names: [...new Set(rows.map((p) => p.destination))].sort((x, y) => x.localeCompare(y, "de")).slice(0, 40),
           places: [...count(rows, (p) => p.platform)].map(([value, n]) => ({ value, kind: kindOf.get(value) ?? "plain", key: value, n })),
-          destinations: [...count(rows, (p) => p.destination)].map(([name, n]) => ({ name, n })),
-          travel: [...count(rows, (p) => travelOf(p.routeType))].map(([mode, n]) => ({ mode, n })),
+          // the API's `BoardChoices.destinations`: most rows first (German order on a tie), at most 5, none under 3 distinct
+          destinations: topDestinations(count(rows, (p) => p.destination)),
+          // the API's `BoardChoices.travel`: each mode present, in the board's order (`TravelModes`), not the rows' order
+          travel: TRAVEL_ORDER.flatMap((mode) => {
+            const n = count(rows, (p) => travelOf(p.routeType)).get(mode) ?? 0;
+            return n > 0 ? [{ mode, n }] : [];
+          }),
         };
   const from = NOW;
   const until = inMin(span);
