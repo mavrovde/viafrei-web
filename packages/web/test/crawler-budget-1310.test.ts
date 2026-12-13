@@ -60,6 +60,7 @@ describe("every database page resolves inside the request's budget (the routes, 
     "[lang]/autobahn.astro",
     "[lang]/autobahn/[road]/[...rest].astro",
     "[lang]/station.astro",
+    "[lang]/charging/[slug].astro",
   ])("%s", (p) => {
     expect(route(p)).toMatch(/withinBudget\(\{ timeoutMs: env\.(?:tile|place)TimeoutMs[^}]*\}, Astro\.locals\.budgetEndsAt\)/);
   });
