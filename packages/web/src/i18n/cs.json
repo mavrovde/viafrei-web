@@ -232,12 +232,12 @@
         "title": "Ráno do práce",
         "scene": "7:10, káva v ruce: jezdí městská doprava normálně — a jede můj vlak?",
         "q1": "Jezdí autobusy a vlaky v Hamburku právě teď včas?",
-        "a1": "{share} % sledovaných spojů za posledních 30 minut mělo alespoň jednou zpoždění ({late} z {trips}); kromě toho {skipped} spojů vynechává alespoň jednu zastávku.",
+        "a1": "{share} % sledovaných spojů za posledních 30 minut mělo alespoň jednou zpoždění ({late} z {trips}); žádný spoj teď nevynechává zastávku.",
         "limit": "Dochvilnost ukazujeme po regionech, ne po linkách.",
         "q2": "Kdy jede další vlak z hlavního nádraží v Hannoveru a má zpoždění?",
         "q3": "Odpadnou na odjezdové tabuli hlavního nádraží v Kolíně nad Rýnem v příští hodině nějaké vlaky?",
-        "a2": "Podle jízdního řádu nejdřív {l1}, směr {d1} (podle plánu {t1}, kolej {p1}), +{delay} min, odjezd kolem {exp}. {l2}, směr {d2}, v {t2} jede včas.",
-        "a3": "Jeden odpadá, {l0}, směr {d0}, v {t0}: {n, plural, one {# odjezd} few {# odjezdy} other {# odjezdů}} do {last}; největší zpoždění má {l1}, směr {d1}: +{delay} min."
+        "a2": "Podle jízdního řádu nejdřív {l1}, směr {d1} (podle plánu {t1}, kolej {p1}), +{delay} min, odjezd kolem {exp}. {l2}, směr {d2}, v {t2} má také zpoždění, +{delay2} min.",
+        "a3": "Žádný neodpadá: {n, plural, one {# odjezd} few {# odjezdy} other {# odjezdů}} do {last}; největší zpoždění má {l1}, směr {d1}: +{delay} min."
       },
       "bus": {
         "title": "Autobusem a tramvají",
@@ -247,7 +247,7 @@
         "a1": "{s1}, {km},{kmd} km odsud; dál {s2} a {s3}.",
         "limit": "Jízdní řád každé autobusové a tramvajové zastávky ukážeme, jakmile bude načten — do té doby nádraží a situaci ve vašem regionu.",
         "board": "Jízdní řád na vaší zastávce",
-        "a2": "Nejdřív {l1}, směr {d1}, v {t1} z koleje {p1}, včas; {l2}, směr {d2}, podle plánu {t2}, má +{delay2} min, odjezd kolem {exp2}.",
+        "a2": "Nejdřív {l1}, směr {d1}, v {t1} z koleje {p1}, +{delay1} min, a {l2}, směr {d2}, v {t2}, +{delay2} min; větší zpoždění hlášena nejsou.",
         "q3": "Odjíždějí teď z hlavního nádraží v Lipsku vlaky se zpožděním?",
         "a3": "Ano, {late} z {total}, mezi nimi: {l1}, směr {d1}, +{dl1} min, z koleje {p1}, a {l2}, směr {d2}, +{dl2} min; ostatní nejbližší odjezdy ({n}) jsou včas."
       },
@@ -283,8 +283,8 @@
         "limit": "Ve městech vidíme městské dálnice a v Berlíně, Kolíně nad Rýnem a Hannoveru i městská dopravní hlášení — zatím ne situaci v každé ulici. Hlášení pro Hamburk a stav dopravy v Kolíně jsme si u poskytovatelů vyžádali.",
         "q2": "Stojí se teď na kolínském dálničním okruhu — A1, A3 nebo A4?",
         "q3": "Je A7 v Hamburku dnes uzavřená?",
-        "a3": "Hlášena je uzavírka mezi křižovatkami {a} a {b} (rozšíření na osm pruhů, nový {tunnel}); na celé A7 je {n, plural, one {# uzavírka} few {# uzavírky} other {# uzavírek}}.",
-        "a2": "Ano, na A1: v úseku {a} – {b} směrem na Kolín nad Rýnem je provoz zpomalený, asi +{delay} min; na dotazovaných dálnicích hlášené kolony: {n}."
+        "a3": "Ne: na dnešek odpověď na A7 žádný uzavřený úsek nehlásí, jen omezení: {n}.",
+        "a2": "Ano, na {road}: v úseku {a} – {b} ve směru {dir} je provoz zpomalený, asi +{delay} min; na dotazovaných dálnicích hlášené kolony: {n}."
       },
       "parking": {
         "title": "Parkování",
@@ -387,7 +387,7 @@
       "stadtbahn": {
         "title": "Eskalátory na hlavním nádraží",
         "q": "Které eskalátory na nádraží {station} jsou právě mimo provoz?",
-        "a": "{out} z {total} hlášených zařízení je mimo provoz: {maint} v údržbě, {rebuild} v přestavbě. Počítají se zařízení, která Deutsche Bahn pro nádraží hlásí; zařízení městských dopravců v tom nejsou.",
+        "a": "{out} z {total} hlášených zařízení je mimo provoz, z toho {maint} v údržbě a {rebuild} v přestavbě. Počítají se zařízení, která Deutsche Bahn pro nádraží hlásí; zařízení městských dopravců v tom nejsou.",
         "note": "Z dat Deutsche Bahn o výtazích a eskalátorech — každé zařízení se svým stavem a, pokud ji Bahn uvádí, s příčinou."
       },
       "bikes": {
@@ -405,13 +405,13 @@
       "alert": {
         "title": "Hlášení o mimořádnostech v autobusech a vlacích",
         "q": "Jsou teď v Dolním Sasku nějaká hlášení o mimořádnostech v autobusech a vlacích?",
-        "a": "Platí {count, plural, one {# hlášení} few {# hlášení} other {# hlášení}}, mj.: linky {lines} jezdí podle výlukového řádu, protože {road} je uzavřena v úseku {a} – {b}, od {from} do {to}.",
+        "a": "Platí {count, plural, one {# hlášení} few {# hlášení} other {# hlášení}}; navíc {share} % spojů za posledních 30 minut mělo alespoň jednou zpoždění ({late} z {trips}).",
         "note": "Hlášení dopravních svazů přes DELFI, jen dokud platí. Hlášení bez zastávky přiřadí ViaFrei ke spolkové zemi podle dopravní sítě a dodá, že se může týkat i sousední země."
       },
       "enbw": {
         "title": "Rychlonabíječka s živou obsazeností",
         "q": "Je teď na nabíjecí stanici {brand} na adrese {address} volný nabíjecí bod?",
-        "a": "{site}: až {kw} kW, {euro},{cent} €/kWh; poslední stav je z {t} — příliš starý na to, abychom řekli „volný“.",
+        "a": "{site}: až {kw} kW, {euro},{cent} €/kWh; provozovatel teď nehlásí žádný stav — tedy „neznámý“, ne „volný“.",
         "note": "Lokality a obsazenost hlásí provozovatel sám; „stav“ je čas jeho posledního hlášení."
       },
       "ecomove": {
@@ -453,7 +453,7 @@
       "motorway": {
         "title": "Uzavřený nájezd na dálnici",
         "q": "Je teď na A6 u místa {place} něco uzavřeno?",
-        "a": "Ano: nájezd {place} na A6 je uzavřen, stavební objekt se staví nově – tato fáze stavby od {from} do {to}. Pro celou A6 odpověď uvádí {count, plural, one {# uzavírku} few {# uzavírky} other {# uzavírek}}.",
+        "a": "Ano: nájezd {place} na A6 je uzavřen, stavební objekt se staví nově – tato fáze stavby trvá od {from}.",
         "note": "Uzavírky a práce na silnici na dálnicích pocházejí od Autobahn GmbH, s obdobím každé fáze stavby. Na dotaz k dálnici uvádí ViaFrei nejprve uzavírky."
       },
       "citywork": {
@@ -476,7 +476,7 @@
       },
       "bwroad": {
         "title": "Práce na silnici na zemské silnici",
-        "q": "Jsou příští týden plánované práce na silnici na L1100 v Bádensku-Württembersku?",
+        "q": "Jsou tento týden plánované práce na silnici na L1100 v Bádensku-Württembersku?",
         "a": "Pracoviště: {count}, od {from} do {to}; jedno z nich trvá do {until}.",
         "note": "Ministerstvo dopravy Bádenska-Württemberska zveřejňuje své stavby (BEMaS) přes MobiData BW. ViaFrei z nich odpovídá pro spolkové a zemské silnice podle úseku a období – plánované jako plánované, bez živého zdržení."
       },
@@ -519,13 +519,13 @@
       "closure": {
         "title": "Uzavírka před vámi",
         "q": "Je teď na A7 u Hamburku něco uzavřeno?",
-        "a": "Ano: Autobahn GmbH hlásí uzavírku v úseku mezi křižovatkami {a} a {b}, kde se rozšiřuje A7. Tato fáze stavby končí {until} v {end} h.",
+        "a": "Ano: Autobahn GmbH hlásí uzavírku v úseku mezi křižovatkami {a} a {b}, kde se rozšiřuje A7; konec hlášení neuvádí.",
         "note": "Uzavírky a práce na silnici na dálnicích pocházejí od Autobahn GmbH, s obdobím každé fáze stavby."
       },
       "weather": {
         "title": "Kontrola počasí před horami",
         "q": "Platí dnes pro {name} varování před počasím?",
-        "a": "Ne: pro {name} momentálně neplatí žádné oficiální varování DWD (zkontrolováno pro nyní a příštích 24 hodin).",
+        "a": "Ano: pro {name} platí dvě oficiální varování DWD 2. stupně — sněžení a trvalý déšť.",
         "note": "Varování se čtou každých 5 minut a platí pro oblast; nové může být vydáno v krátké době."
       },
       "fuelcity": {
@@ -547,7 +547,7 @@
       "train": {
         "title": "Dochvilnost v regionální dopravě",
         "q": "Jede další regionální vlak ze stanice {station} do stanice {dest} včas?",
-        "a": "Ano: {line} v {planned} z koleje {platform}, včas – jako {n} z {all} regionálních vlaků do {last}.",
+        "a": "Ne: {line} v {planned} z koleje {platform} odpadá; {n} z {all} regionálních vlaků do {last} jede včas.",
         "note": "Když rozhraní jízdních řádů Deutsche Bahn nedává čas v reálném čase, přidá ViaFrei regionální vlaky a S-Bahn z DELFI SIRI ET – ve vlastním bloku, nikdy smíchané s řádky dráhy."
       },
       "fuelroad": {

@@ -232,12 +232,12 @@
         "title": "El trayecto de la mañana",
         "scene": "Las 7:10, café en mano: ¿funciona con normalidad el transporte público y llega a su hora mi tren?",
         "q1": "¿Van puntuales ahora mismo los autobuses y trenes en Hamburgo?",
-        "a1": "El {share} % de los trayectos de los últimos 30 minutos se notificó con retraso al menos una vez ({late} de {trips}); además, {skipped} trayectos omiten al menos una parada.",
+        "a1": "El {share} % de los trayectos de los últimos 30 minutos se notificó con retraso al menos una vez ({late} de {trips}); ahora mismo ningún trayecto omite una parada.",
         "limit": "Indicamos la puntualidad por región, no por línea.",
         "q2": "¿Cuándo sale el próximo tren de la estación central de Hannover y lleva retraso?",
         "q3": "¿Hay trenes cancelados en el panel de salidas de la estación central de Colonia en la próxima hora?",
-        "a2": "Según el horario, primero el {l1} a {d1} (previsto a las {t1}, vía {p1}), con +{delay} min, sale hacia las {exp}. El {l2} a {d2} a las {t2} va puntual.",
-        "a3": "Uno está cancelado, el {l0} a {d0} de las {t0}; salidas hasta las {last}: {n}; el mayor retraso lo lleva el {l1} a {d1}, +{delay} min."
+        "a2": "Según el horario, primero el {l1} a {d1} (previsto a las {t1}, vía {p1}), con +{delay} min, sale hacia las {exp}. El {l2} a {d2} de las {t2} también va con retraso, +{delay2} min.",
+        "a3": "Ninguno está cancelado; salidas hasta las {last}: {n}; el mayor retraso lo lleva el {l1} a {d1}, +{delay} min."
       },
       "bus": {
         "title": "En autobús y tranvía",
@@ -247,7 +247,7 @@
         "a1": "{s1}, a {km},{kmd} km; después vienen {s2} y {s3}.",
         "limit": "Mostraremos el horario de cada parada de autobús y tranvía en cuanto esté cargado; hasta entonces, las estaciones y la situación en su región.",
         "board": "Horario en su parada",
-        "a2": "El próximo es el {l1} a {d1} a las {t1} desde la vía {p1}, puntual; el {l2} a {d2} previsto a las {t2} lleva +{delay2} min, sale hacia las {exp2}.",
+        "a2": "El próximo es el {l1} a {d1} a las {t1} desde la vía {p1}, +{delay1} min, y el {l2} a {d2} a las {t2}, +{delay2} min; no se notifican retrasos mayores.",
         "q3": "¿Salen con retraso ahora mismo los trenes de la estación central de Leipzig?",
         "a3": "Sí, {late} de {total}, entre ellos: el {l1} a {d1}, +{dl1} min, desde la vía {p1}, y el {l2} a {d2}, +{dl2} min; las otras salidas próximas ({n}) son puntuales."
       },
@@ -283,8 +283,8 @@
         "limit": "En las ciudades vemos las autopistas urbanas y, en Berlín, Colonia y Hannover, también los avisos de tráfico propios de la ciudad, pero todavía no la situación en cada calle. Los avisos de Hamburgo y el estado del tráfico de Colonia se han solicitado a los proveedores.",
         "q2": "¿Hay retenciones ahora mismo en el anillo de autopistas de Colonia: A1, A3 o A4?",
         "q3": "¿Está cerrada hoy la A7 en Hamburgo?",
-        "a3": "Se notifica un cierre entre los enlaces {a} y {b} (ampliación a ocho carriles, nuevo {tunnel}); en toda la A7, cierres: {n}.",
-        "a2": "Sí, en la A1: entre {a} y {b}, en dirección a Colonia, el tráfico va lento, unos +{delay} min; en las autopistas consultadas se notifican atascos: {n}."
+        "a3": "No: para hoy la respuesta no notifica ningún tramo cerrado de la A7, solo restricciones: {n}.",
+        "a2": "Sí, en la {road}: entre {a} y {b}, en dirección {dir}, el tráfico va lento, unos +{delay} min; en las autopistas consultadas se notifican atascos: {n}."
       },
       "parking": {
         "title": "Aparcar",
@@ -387,7 +387,7 @@
       "stadtbahn": {
         "title": "Escaleras mecánicas en una estación central",
         "q": "¿Qué escaleras mecánicas de la estación {station} están fuera de servicio ahora mismo?",
-        "a": "{out} de {total} instalaciones notificadas están fuera de servicio: {maint} en mantenimiento, {rebuild} en obras de reforma. Se cuentan las instalaciones que Deutsche Bahn notifica para la estación; las de los transportes urbanos no están incluidas.",
+        "a": "{out} de {total} instalaciones notificadas están fuera de servicio, entre ellas {maint} en mantenimiento y {rebuild} en obras de reforma. Se cuentan las instalaciones que Deutsche Bahn notifica para la estación; las de los transportes urbanos no están incluidas.",
         "note": "De los datos de Deutsche Bahn sobre ascensores y escaleras mecánicas: cada instalación con su estado y, donde la Bahn lo indica, el motivo."
       },
       "bikes": {
@@ -405,13 +405,13 @@
       "alert": {
         "title": "Avisos de incidencias en autobús y tren",
         "q": "¿Hay ahora mismo avisos de incidencias de autobús y tren en Baja Sajonia?",
-        "a": "Avisos en vigor: {count}, entre ellos: las líneas {lines} circulan con horario de obras porque la carretera {road} está cerrada entre {a} y {b}, válido del {from} al {to}.",
+        "a": "Avisos en vigor: {count}; además, el {share} % de los trayectos de los últimos 30 minutos se retrasó al menos una vez ({late} de {trips}).",
         "note": "Avisos de los consorcios de transporte a través de DELFI, solo mientras están en vigor. Un aviso que no nombra ninguna parada se asigna a un estado federado según su red, y ViaFrei dice que puede afectar también a un estado vecino."
       },
       "enbw": {
         "title": "Cargador rápido con ocupación en directo",
         "q": "¿Hay un punto de recarga libre ahora mismo en la estación de {brand} de {address}?",
-        "a": "{site}: hasta {kw} kW, {euro},{cent} €/kWh; el último estado es de {t}, demasiado antiguo para decir «libre».",
+        "a": "{site}: hasta {kw} kW, {euro},{cent} €/kWh; el operador no notifica ahora ningún estado, así que «desconocido», no «libre».",
         "note": "El operador publica él mismo sus ubicaciones y su ocupación; la hora indicada es la de su último aviso."
       },
       "ecomove": {
@@ -453,7 +453,7 @@
       "motorway": {
         "title": "Un ramal de autopista cerrado",
         "q": "¿Hay algo cerrado ahora mismo en la A6 cerca de {place}?",
-        "a": "Sí: el acceso de {place} a la A6 está cerrado mientras se reconstruye una estructura; esta fase de obras va del {from} al {to}. Para toda la A6, la respuesta enumera cierres: {count}.",
+        "a": "Sí: el acceso de {place} a la A6 está cerrado mientras se reconstruye una estructura; esta fase de obras dura desde el {from}.",
         "note": "Los cierres y obras de las autopistas proceden de la Autobahn GmbH, con el periodo de cada fase de obras. Si se le pregunta por una autopista, ViaFrei enumera primero los cierres."
       },
       "citywork": {
@@ -476,7 +476,7 @@
       },
       "bwroad": {
         "title": "Obras en una carretera regional",
-        "q": "¿Hay obras previstas en la L1100 en Baden-Wurtemberg la semana que viene?",
+        "q": "¿Hay obras previstas en la L1100 en Baden-Wurtemberg esta semana?",
         "a": "Obras: {count}, del {from} al {to}; una de ellas dura hasta el {until}.",
         "note": "El Ministerio de Transportes de Baden-Wurtemberg publica sus obras (BEMaS) a través de MobiData BW. ViaFrei las responde para carreteras federales y regionales, por tramo y periodo: las previstas como previstas, sin retraso en directo."
       },
@@ -519,13 +519,13 @@
       "closure": {
         "title": "Un cierre por delante",
         "q": "¿Hay algo cerrado ahora mismo en la A7 cerca de Hamburgo?",
-        "a": "Sí: la Autobahn GmbH notifica un cierre en el tramo entre los enlaces {a} y {b}, donde se amplía la A7. Esta fase de obras termina el {until} a las {end}.",
+        "a": "Sí: la Autobahn GmbH notifica un cierre en el tramo entre los enlaces {a} y {b}, donde se amplía la A7; el aviso no indica fecha de fin.",
         "note": "Los cierres y obras de las autopistas proceden de la Autobahn GmbH, con el periodo de cada fase de obras."
       },
       "weather": {
         "title": "Un vistazo al tiempo antes de la montaña",
         "q": "¿Hay hoy algún aviso meteorológico para {name}?",
-        "a": "No: ahora mismo no hay ningún aviso meteorológico oficial del DWD para {name} (comprobado para ahora y las próximas 24 horas).",
+        "a": "Sí: para {name} rigen dos avisos oficiales del DWD de nivel 2: nevadas y lluvia persistente.",
         "note": "Los avisos se leen cada 5 minutos y se aplican por zona; se puede emitir uno nuevo con poca antelación."
       },
       "fuelcity": {
@@ -547,7 +547,7 @@
       "train": {
         "title": "Tren regional, puntual o no",
         "q": "¿Sale puntual el próximo tren regional de {station} a {dest}?",
-        "a": "Sí: {line} a las {planned} desde la vía {platform}, puntual, como {n} de {all} trenes regionales hasta las {last}.",
+        "a": "No: el {line} de las {planned} desde la vía {platform} está cancelado; {n} de {all} trenes regionales hasta las {last} van puntuales.",
         "note": "Cuando la interfaz de horarios de Deutsche Bahn no da horas en directo, ViaFrei añade trenes regionales y de cercanías de DELFI SIRI ET, en un bloque propio, sin mezclarlos nunca con las líneas del ferrocarril."
       },
       "fuelroad": {

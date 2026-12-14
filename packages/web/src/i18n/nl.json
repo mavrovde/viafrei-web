@@ -232,12 +232,12 @@
         "title": "’s Ochtends naar het werk",
         "scene": "7.10 uur, koffie in de hand: rijdt het openbaar vervoer normaal — en rijdt mijn trein?",
         "q1": "Rijden bussen en treinen in Hamburg nu op tijd?",
-        "a1": "{share}% van de ritten van de afgelopen 30 minuten is minstens één keer als vertraagd gemeld ({late} van {trips}); daarnaast slaan {skipped} ritten minstens één halte over.",
+        "a1": "{share}% van de ritten van de afgelopen 30 minuten is minstens één keer als vertraagd gemeld ({late} van {trips}); geen rit slaat op dit moment een halte over.",
         "limit": "Stiptheid tonen we per regio, niet per lijn.",
         "q2": "Wanneer vertrekt de volgende trein van Hannover Centraal, en heeft hij vertraging?",
         "q3": "Vallen er op het vertrekbord van Keulen Centraal het komende uur treinen uit?",
-        "a2": "Volgens de dienstregeling eerst {l1} naar {d1} (gepland {t1}, spoor {p1}) met +{delay} min, rond {exp}. {l2} naar {d2} om {t2} is op tijd.",
-        "a3": "Er valt er één uit, de {l0} naar {d0} om {t0}: {n} vertrekken tot {last}; de grootste vertraging heeft {l1} naar {d1}, +{delay} min."
+        "a2": "Volgens de dienstregeling eerst {l1} naar {d1} (gepland {t1}, spoor {p1}) met +{delay} min, rond {exp}. Ook {l2} naar {d2} om {t2} is vertraagd, +{delay2} min.",
+        "a3": "Er valt er geen uit: {n} vertrekken tot {last}; de grootste vertraging heeft {l1} naar {d1}, +{delay} min."
       },
       "bus": {
         "title": "Met bus en tram",
@@ -247,7 +247,7 @@
         "a1": "{s1}, op {km},{kmd} km; daarna {s2} en {s3}.",
         "limit": "De dienstregeling van elke bus- en tramhalte tonen we zodra die geladen is — tot dan stations en de situatie in je regio.",
         "board": "Dienstregeling bij je halte",
-        "a2": "Eerst de {l1} naar {d1} om {t1} van spoor {p1}, op tijd; de {l2} naar {d2} van {t2} heeft +{delay2} min, rond {exp2}.",
+        "a2": "Eerst de {l1} naar {d1} om {t1} van spoor {p1}, +{delay1} min, en de {l2} naar {d2} om {t2}, +{delay2} min; grotere vertragingen zijn niet gemeld.",
         "q3": "Vertrekken er op het hoofdstation van Leipzig nu treinen met vertraging?",
         "a3": "Ja, {late} van de {total}, waaronder: de {l1} naar {d1} met +{dl1} min van spoor {p1} en de {l2} naar {d2} met +{dl2} min; de andere {n} komende vertrekken zijn op tijd."
       },
@@ -283,8 +283,8 @@
         "limit": "In de stad zien we de stadssnelwegen, en in Berlijn, Keulen en Hannover ook de verkeersmeldingen van de stad zelf – nog niet de situatie in elke straat. De meldingen voor Hamburg en de verkeerssituatie voor Keulen zijn bij de aanbieders aangevraagd.",
         "q2": "Staat er nu file op de snelwegring rond Keulen — A1, A3 of A4?",
         "q3": "Is de A7 bij Hamburg vandaag afgesloten?",
-        "a3": "Gemeld is een afsluiting tussen de aansluitingen {a} en {b} (verbreding naar acht rijstroken, nieuwbouw {tunnel}); op de hele A7 zijn het er {n}.",
-        "a2": "Ja, op de A1: tussen {a} en {b} richting Keulen staat het verkeer stil en rijdt het langzaam, ongeveer +{delay} min; op de gevraagde snelwegen zijn {n} files gemeld."
+        "a3": "Nee: voor vandaag meldt het antwoord geen afgesloten deel van de A7, alleen {n} beperkingen.",
+        "a2": "Ja, op de {road}: tussen {a} en {b} richting {dir} rijdt het verkeer langzaam, ongeveer +{delay} min; op de gevraagde snelwegen zijn {n} files gemeld."
       },
       "parking": {
         "title": "Parkeren",
@@ -387,7 +387,7 @@
       "stadtbahn": {
         "title": "Roltrappen op een hoofdstation",
         "q": "Welke roltrappen op station {station} zijn nu buiten bedrijf?",
-        "a": "{out} van de {total} gemelde voorzieningen zijn buiten bedrijf: {maint} voor onderhoud, {rebuild} in verbouwing. Geteld worden de voorzieningen die Deutsche Bahn voor het station meldt; die van stedelijke vervoerders horen daar niet bij.",
+        "a": "{out} van de {total} gemelde voorzieningen zijn buiten bedrijf, waaronder {maint} voor onderhoud en {rebuild} in verbouwing. Geteld worden de voorzieningen die Deutsche Bahn voor het station meldt; die van stedelijke vervoerders horen daar niet bij.",
         "note": "Uit de gegevens van Deutsche Bahn over liften en roltrappen — elke voorziening met haar status en, waar de Bahn die noemt, de reden."
       },
       "bikes": {
@@ -405,13 +405,13 @@
       "alert": {
         "title": "Storingsmeldingen voor bus en trein",
         "q": "Zijn er nu storingsmeldingen voor bus en trein in Nedersaksen?",
-        "a": "Er gelden nu {count} meldingen, waaronder: lijnen {lines} rijden een omleidingsdienstregeling, want de {road} is tussen {a} en {b} afgesloten – van {from} tot {to}.",
+        "a": "Er gelden nu {count} meldingen; daarnaast was {share}% van de ritten van de afgelopen 30 minuten minstens één keer vertraagd ({late} van {trips}).",
         "note": "Meldingen van de vervoerregio’s via DELFI, alleen zolang ze gelden. Een melding zonder halte koppelt ViaFrei via het vervoersnet aan een deelstaat en zegt erbij dat ze ook een buurdeelstaat kan betreffen."
       },
       "enbw": {
         "title": "Snellader met live bezetting",
         "q": "Is er bij het {brand}-laadstation {address} nu een laadpunt vrij?",
-        "a": "{site}: tot {kw} kW, € {euro},{cent}/kWh; de laatste status is van {t} – te oud om “vrij” te zeggen.",
+        "a": "{site}: tot {kw} kW, € {euro},{cent}/kWh; de exploitant meldt nu geen status – dus “onbekend”, niet “vrij”.",
         "note": "Locaties en bezetting meldt de exploitant zelf; het tijdstip is dat van zijn laatste melding."
       },
       "ecomove": {
@@ -453,7 +453,7 @@
       "motorway": {
         "title": "Afgesloten oprit aan de snelweg",
         "q": "Is er op de A6 bij {place} nu iets afgesloten?",
-        "a": "Ja: de oprit {place} naar de A6 is afgesloten, een kunstwerk wordt herbouwd – deze bouwfase loopt van {from} tot {to}. Voor de hele A6 noemt het antwoord {count} afsluitingen.",
+        "a": "Ja: de oprit {place} naar de A6 is afgesloten, een kunstwerk wordt herbouwd – deze bouwfase loopt sinds {from}.",
         "note": "Afsluitingen en wegwerkzaamheden op de snelwegen komen van Autobahn GmbH, met de periode van elke bouwfase. Gevraagd naar een snelweg noemt ViaFrei eerst de afsluitingen."
       },
       "citywork": {
@@ -476,7 +476,7 @@
       },
       "bwroad": {
         "title": "Wegwerkzaamheden op een provinciale weg",
-        "q": "Zijn er volgende week wegwerkzaamheden gepland op de L1100 in Baden-Württemberg?",
+        "q": "Zijn er deze week wegwerkzaamheden gepland op de L1100 in Baden-Württemberg?",
         "a": "Werkvakken: {count}, van {from} tot {to}; één loopt tot {until}.",
         "note": "Het ministerie van Verkeer van Baden-Württemberg publiceert zijn wegwerkzaamheden (BEMaS) via MobiData BW. ViaFrei beantwoordt daarmee vragen over rijks- en deelstaatwegen, per traject en periode – gepland als gepland, zonder live vertraging."
       },
@@ -519,13 +519,13 @@
       "closure": {
         "title": "Een afsluiting verderop",
         "q": "Is er op de A7 bij Hamburg nu iets afgesloten?",
-        "a": "Ja: Autobahn GmbH meldt een afsluiting op het traject tussen de aansluitingen {a} en {b}, waar de A7 wordt verbreed. Deze bouwfase eindigt op {until} om {end} uur.",
+        "a": "Ja: Autobahn GmbH meldt een afsluiting op het traject tussen de aansluitingen {a} en {b}, waar de A7 wordt verbreed; de melding noemt geen einde.",
         "note": "Afsluitingen en wegwerkzaamheden op de snelwegen komen van Autobahn GmbH, met de periode van elke bouwfase."
       },
       "weather": {
         "title": "Weercheck voor de bergen",
         "q": "Is er vandaag een weerwaarschuwing voor {name}?",
-        "a": "Nee: voor {name} is er nu geen officiële weerswaarschuwing van de DWD (gecontroleerd voor nu en de komende 24 uur).",
+        "a": "Ja: voor {name} gelden twee officiële waarschuwingen van de DWD van niveau 2 – sneeuwval en langdurige regen.",
         "note": "Waarschuwingen worden elke 5 minuten gelezen en gelden per gebied; een nieuwe kan op korte termijn worden uitgegeven."
       },
       "fuelcity": {
@@ -547,7 +547,7 @@
       "train": {
         "title": "Stiptheid in het regionale vervoer",
         "q": "Vertrekt de volgende regionale trein van {station} naar {dest} op tijd?",
-        "a": "Ja: {line} om {planned} van spoor {platform}, op tijd – net als {n} van de {all} regionale treinen tot {last}.",
+        "a": "Nee: {line} om {planned} van spoor {platform} valt uit; {n} van de {all} regionale treinen tot {last} zijn op tijd.",
         "note": "Geeft de dienstregelingsinterface van Deutsche Bahn geen realtime tijden, dan noemt ViaFrei regionale en S-Bahn-treinen uit DELFI SIRI ET – in een eigen blok, nooit gemengd met de regels van de spoorwegen."
       },
       "fuelroad": {

@@ -232,12 +232,12 @@
         "title": "Sabah işe giderken",
         "scene": "07.10, elinizde kahve: toplu taşıma normal çalışıyor mu — trenim zamanında mı?",
         "q1": "Hamburg'da otobüs ve trenler şu anda zamanında mı?",
-        "a1": "Son 30 dakikada izlenen seferlerin % {share} kadarı en az bir kez gecikmiş bildirildi ({trips} seferin {late} tanesi); ayrıca {skipped} sefer en az bir durağı atlıyor.",
+        "a1": "Son 30 dakikada izlenen seferlerin % {share} kadarı en az bir kez gecikmiş bildirildi ({trips} seferin {late} tanesi); şu anda hiçbir sefer durak atlamıyor.",
         "limit": "Dakikliği hat bazında değil, bölge bazında gösteriyoruz.",
         "q2": "Hannover Ana Garı'ndan bir sonraki tren ne zaman ve gecikmeli mi?",
         "q3": "Köln Ana Garı kalkış tablosunda önümüzdeki bir saatte iptal edilen tren var mı?",
-        "a2": "Tarifeye göre ilk sırada {d1} yönüne {l1} (tarifeye göre {t1}, peron {p1}) +{delay} dk gecikmeli, {exp} civarında kalkıyor. {d2} yönüne {l2}, saat {t2}'de, zamanında.",
-        "a3": "Biri iptal edildi, {d0} yönüne {l0} (saat {t0}); saat {last}'e kadar {n} kalkış; en büyük gecikme {d1} yönüne {l1} treninde, +{delay} dk."
+        "a2": "Tarifeye göre ilk sırada {d1} yönüne {l1} (tarifeye göre {t1}, peron {p1}) +{delay} dk gecikmeli, {exp} civarında kalkıyor. {d2} yönüne saat {t2}'deki {l2} de gecikmeli, +{delay2} dk.",
+        "a3": "Hiçbiri iptal edilmedi; saat {last}'e kadar {n} kalkış; en büyük gecikme {d1} yönüne {l1} treninde, +{delay} dk."
       },
       "bus": {
         "title": "Otobüs ve tramvayla",
@@ -247,7 +247,7 @@
         "a1": "{s1}, {km},{kmd} km uzaklıkta; ardından {s2} ve {s3}.",
         "limit": "Her otobüs ve tramvay durağının saatlerini yüklendiği anda göstereceğiz — o zamana kadar istasyonlar ve bölgenizdeki durum.",
         "board": "Durağınızdaki sefer saatleri",
-        "a2": "Sıradaki, {d1} yönüne {l1}: saat {t1}, peron {p1}, zamanında; {d2} yönüne saat {t2}'deki {l2} +{delay2} dk gecikmeli, {exp2} civarında.",
+        "a2": "Sıradaki, {d1} yönüne {l1}: saat {t1}, peron {p1}, +{delay1} dk; ardından {d2} yönüne saat {t2}'deki {l2}, +{delay2} dk; daha büyük gecikme bildirilmedi.",
         "q3": "Leipzig Ana Garı'ndan şu anda gecikmeli kalkan tren var mı?",
         "a3": "Evet, {total} içinden {late}, aralarında: {d1} yönüne {l1} +{dl1} dk gecikmeli, {p1} numaralı perondan; {d2} yönüne {l2} +{dl2} dk gecikmeli; sıradaki diğer {n} kalkış zamanında."
       },
@@ -283,8 +283,8 @@
         "limit": "Şehirlerde şehir içi otobanları, Berlin, Köln ve Hannover'de ise şehirlerin kendi trafik bildirimlerini de görüyoruz — henüz her sokaktaki durumu değil. Hamburg'un bildirimleri ve Köln'ün trafik durumu sağlayıcılardan talep edildi.",
         "q2": "Köln otoban çevre yolunda şu anda sıkışıklık var mı — A1, A3 veya A4?",
         "q3": "A7 bugün Hamburg'da kapalı mı?",
-        "a3": "{a} ile {b} bağlantıları arasında bir kapanış bildirildi (sekiz şeride genişletme, yeni {tunnel}); A7'nin tamamında {n} kapanış var.",
-        "a2": "Evet, A1'te: {a} ile {b} arasında Köln yönünde trafik yavaş, yaklaşık +{delay} dk; sorulan otoyollarda {n} sıkışıklık bildiriliyor."
+        "a3": "Hayır: yanıt bugün için A7'de kapalı bir kesim bildirmiyor, yalnızca {n} kısıtlama var.",
+        "a2": "Evet, {road} üzerinde: {a} ile {b} arasında {dir} yönünde trafik yavaş, yaklaşık +{delay} dk; sorulan otoyollarda {n} sıkışıklık bildiriliyor."
       },
       "parking": {
         "title": "Park etme",
@@ -387,7 +387,7 @@
       "stadtbahn": {
         "title": "Ana istasyonda yürüyen merdivenler",
         "q": "{station} istasyonunda hangi yürüyen merdivenler şu anda hizmet dışı?",
-        "a": "Bildirilen {total} tesisten {out} tanesi hizmet dışı: {maint} bakımda, {rebuild} yeniden yapım aşamasında. Deutsche Bahn'ın istasyon için bildirdiği tesisler sayılır; şehir içi ulaşım işletmelerinin tesisleri dahil değildir.",
+        "a": "Bildirilen {total} tesisten {out} tanesi hizmet dışı; bunlardan {maint} tanesi bakımda, {rebuild} tanesi yeniden yapım aşamasında. Deutsche Bahn'ın istasyon için bildirdiği tesisler sayılır; şehir içi ulaşım işletmelerinin tesisleri dahil değildir.",
         "note": "Deutsche Bahn'ın asansör ve yürüyen merdiven verilerinden — her tesis durumuyla ve Bahn belirtiyorsa nedeniyle birlikte."
       },
       "bikes": {
@@ -405,13 +405,13 @@
       "alert": {
         "title": "Otobüs ve tren arıza bildirimleri",
         "q": "Aşağı Saksonya'da şu anda otobüs ve trenler için arıza bildirimi var mı?",
-        "a": "Şu anda {count} duyuru geçerli, aralarında: {a} ile {b} arasındaki {road} yolu kapalı olduğu için {lines} hatları şantiye tarifesiyle çalışıyor – {from} – {to} arasında geçerli.",
+        "a": "Şu anda {count} duyuru geçerli; ayrıca son 30 dakikadaki seferlerin % {share} kadarı en az bir kez gecikti ({trips} seferin {late} tanesi).",
         "note": "DELFI üzerinden ulaşım birliklerinin duyuruları, yalnızca geçerli oldukları sürece. Durak adı içermeyen bir duyuruyu ViaFrei ağı üzerinden bir eyalete bağlar ve komşu bir eyaleti de ilgilendirebileceğini belirtir."
       },
       "enbw": {
         "title": "Canlı doluluk bilgili hızlı şarj",
         "q": "{address} adresindeki {brand} istasyonunda şu anda boş bir şarj noktası var mı?",
-        "a": "{site}: en fazla {kw} kW, kWh başına {euro},{cent} €; son durum {t} tarihli — “boş” demek için fazla eski.",
+        "a": "{site}: en fazla {kw} kW, kWh başına {euro},{cent} €; işletmeci şu anda durum bildirmiyor — yani “boş” değil, “bilinmiyor”.",
         "note": "İstasyonları ve doluluklarını işletmeci kendisi yayımlar; “itibarıyla” saati son bildirimidir."
       },
       "ecomove": {
@@ -453,7 +453,7 @@
       "motorway": {
         "title": "Otobanda kapalı bir giriş",
         "q": "Şu anda A6'da {place} yakınında kapalı bir yer var mı?",
-        "a": "Evet: {place} bağlantısından A6'ya giriş kapalı, bir yapı yeniden inşa ediliyor – bu çalışma aşaması {from} – {to}. Tüm A6 için yanıtta {count} kapanma var.",
+        "a": "Evet: {place} bağlantısından A6'ya giriş kapalı, bir yapı yeniden inşa ediliyor – bu çalışma aşaması {from} tarihinden beri sürüyor.",
         "note": "Otobanlardaki kapanmalar ve yol çalışmaları Autobahn GmbH'den, her çalışma aşamasının dönemiyle birlikte gelir. Bir otoban sorulduğunda ViaFrei önce kapanmaları sayar."
       },
       "citywork": {
@@ -476,7 +476,7 @@
       },
       "bwroad": {
         "title": "Bir eyalet yolunda yol çalışması",
-        "q": "Gelecek hafta Baden-Württemberg'de L1100 üzerinde planlanmış yol çalışması var mı?",
+        "q": "Bu hafta Baden-Württemberg'de L1100 üzerinde planlanmış yol çalışması var mı?",
         "a": "Çalışma alanları: {count}, {from} – {to} arasında; biri {until} tarihine kadar sürüyor.",
         "note": "Baden-Württemberg Ulaştırma Bakanlığı yol çalışmalarını (BEMaS) MobiData BW üzerinden yayımlar. ViaFrei bunları federal ve eyalet yolları için kesim ve süreyle yanıtlar; planlanan çalışma planlanan olarak gösterilir, canlı gecikme yok."
       },
@@ -519,13 +519,13 @@
       "closure": {
         "title": "İleride bir kapanma",
         "q": "Şu anda Hamburg yakınında A7'de kapalı bir yer var mı?",
-        "a": "Evet: Autobahn GmbH, A7'nin genişletildiği {a} ile {b} kavşakları arasındaki kesimde bir kapatma bildiriyor. Bu çalışma aşaması {until} günü saat {end}'de sona eriyor.",
+        "a": "Evet: Autobahn GmbH, A7'nin genişletildiği {a} ile {b} kavşakları arasındaki kesimde bir kapatma bildiriyor; bildirimde bitiş tarihi yok.",
         "note": "Otobanlardaki kapanmalar ve yol çalışmaları Autobahn GmbH'den, her çalışma aşamasının dönemiyle birlikte gelir."
       },
       "weather": {
         "title": "Dağlardan önce hava kontrolü",
         "q": "Bugün {name} için hava durumu uyarısı var mı?",
-        "a": "Hayır: {name} için şu anda DWD'nin resmî bir hava uyarısı yok (şimdi ve önümüzdeki 24 saat için kontrol edildi).",
+        "a": "Evet: {name} için DWD'nin 2. seviye iki resmî uyarısı geçerli — kar yağışı ve sürekli yağmur.",
         "note": "Uyarılar 5 dakikada bir okunur ve bölge bazında geçerlidir; kısa sürede yenisi yayımlanabilir."
       },
       "fuelcity": {
@@ -547,7 +547,7 @@
       "train": {
         "title": "Bölgesel trenlerde dakiklik",
         "q": "{station} istasyonundan {dest} yönüne bir sonraki bölgesel tren zamanında mı?",
-        "a": "Evet: {line} saat {planned}'de {platform} numaralı perondan, zamanında — {last}'e kadarki {all} bölgesel trenin {n} tanesi gibi.",
+        "a": "Hayır: saat {planned}'deki {line}, {platform} numaralı perondan, iptal edildi; {last}'e kadarki {all} bölgesel trenin {n} tanesi zamanında.",
         "note": "Deutsche Bahn tarife arayüzü canlı saat vermediğinde ViaFrei bölgesel trenleri ve S-Bahn'ı DELFI SIRI ET'ten ekler – ayrı bir blokta, demiryolunun satırlarına asla karıştırmadan."
       },
       "fuelroad": {

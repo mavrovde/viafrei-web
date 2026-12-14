@@ -232,12 +232,12 @@
         "title": "Dimineața spre serviciu",
         "scene": "7:10, cafeaua în mână: transportul public circulă normal — și e trenul meu la timp?",
         "q1": "Circulă acum la timp autobuzele și trenurile în Hamburg?",
-        "a1": "{share} % dintre cursele din ultimele 30 de minute au fost raportate cu întârziere cel puțin o dată ({late} din {trips}); în plus, {skipped} curse omit cel puțin o stație.",
+        "a1": "{share} % dintre cursele din ultimele 30 de minute au fost raportate cu întârziere cel puțin o dată ({late} din {trips}); în prezent nicio cursă nu omite vreo stație.",
         "limit": "Arătăm punctualitatea pe regiuni, nu pe linii.",
         "q2": "Când pleacă următorul tren din Gara Centrală din Hanovra și are întârziere?",
         "q3": "Sunt trenuri anulate pe tabela Gării Centrale din Köln în următoarea oră?",
-        "a2": "Conform orarului, primul este {l1} spre {d1} (programat la {t1}, linia {p1}) are +{delay} min și pleacă pe la {exp}. {l2} spre {d2} la {t2} este la timp.",
-        "a3": "Unul e anulat, {l0} spre {d0} la {t0}: {n} plecări până la {last}; cea mai mare întârziere o are {l1} spre {d1}, +{delay} min."
+        "a2": "Conform orarului, primul este {l1} spre {d1} (programat la {t1}, linia {p1}) are +{delay} min și pleacă pe la {exp}. Și {l2} spre {d2} la {t2} are întârziere, +{delay2} min.",
+        "a3": "Niciunul nu e anulat: {n} plecări până la {last}; cea mai mare întârziere o are {l1} spre {d1}, +{delay} min."
       },
       "bus": {
         "title": "Cu autobuzul și tramvaiul",
@@ -247,7 +247,7 @@
         "a1": "{s1}, la {km},{kmd} km; apoi {s2} și {s3}.",
         "limit": "Mersul fiecărei stații de autobuz și tramvai îl vom arăta după ce va fi încărcat — până atunci, gările și situația din regiunea ta.",
         "board": "Mersul la stația ta",
-        "a2": "Următorul este {l1} spre {d1} la {t1} de la linia {p1}, la timp; {l2} spre {d2} de la {t2} are +{delay2} min – pe la {exp2}.",
+        "a2": "Următorul este {l1} spre {d1} la {t1} de la linia {p1}, +{delay1} min, apoi {l2} spre {d2} la {t2}, +{delay2} min; întârzieri mai mari nu sunt raportate.",
         "q3": "Pleacă acum trenuri cu întârziere din Gara Centrală din Leipzig?",
         "a3": "Da, {late} din {total}, printre ele: {l1} spre {d1}, +{dl1} min, de la linia {p1}, și {l2} spre {d2}, +{dl2} min; celelalte {n} plecări următoare sunt la timp."
       },
@@ -283,8 +283,8 @@
         "limit": "În orașe vedem autostrăzile urbane, iar în Berlin, Köln și Hanovra și mesajele de trafic ale orașelor – încă nu situația de pe fiecare stradă. Mesajele pentru Hamburg și starea traficului pentru Köln au fost solicitate de la furnizori.",
         "q2": "Este aglomerat acum inelul de autostrăzi din Köln — A1, A3 sau A4?",
         "q3": "Este închisă azi A7 în Hamburg?",
-        "a3": "Este raportată o închidere între ieșirile {a} și {b} (lărgire la opt benzi, noul {tunnel}); pe toată A7 sunt {n} închideri.",
-        "a2": "Da, pe A1: între {a} și {b}, spre Köln, traficul e îngreunat, cam +{delay} min; pe autostrăzile întrebate sunt raportate {n} ambuteiaje."
+        "a3": "Nu: pentru azi răspunsul nu raportează niciun tronson închis pe A7, doar {n} restricții.",
+        "a2": "Da, pe {road}: între {a} și {b}, spre {dir}, traficul e îngreunat, cam +{delay} min; pe autostrăzile întrebate sunt raportate {n} ambuteiaje."
       },
       "parking": {
         "title": "Parcare",
@@ -387,7 +387,7 @@
       "stadtbahn": {
         "title": "Scări rulante la o gară centrală",
         "q": "Care scări rulante din gara {station} sunt scoase din uz în acest moment?",
-        "a": "{out} din {total} instalații raportate sunt scoase din uz: {maint} în mentenanță, {rebuild} în reamenajare. Se numără instalațiile pe care Deutsche Bahn le raportează pentru gară; cele ale transportului urban nu sunt incluse.",
+        "a": "{out} din {total} instalații raportate sunt scoase din uz, printre ele {maint} în mentenanță și {rebuild} în reamenajare. Se numără instalațiile pe care Deutsche Bahn le raportează pentru gară; cele ale transportului urban nu sunt incluse.",
         "note": "Din datele Deutsche Bahn despre lifturi și scări rulante — fiecare instalație cu starea ei și, unde Bahn o indică, motivul."
       },
       "bikes": {
@@ -405,13 +405,13 @@
       "alert": {
         "title": "Avertizări pentru autobuze și trenuri",
         "q": "Există acum avertizări pentru autobuze și trenuri în Saxonia Inferioară?",
-        "a": "Sunt în vigoare {count} anunțuri, printre ele: liniile {lines} circulă după un orar de șantier, pentru că drumul {road} dintre {a} și {b} este închis – valabil de la {from} la {to}.",
+        "a": "Sunt în vigoare {count} anunțuri; în plus, {share} % dintre cursele din ultimele 30 de minute au întârziat cel puțin o dată ({late} din {trips}).",
         "note": "Anunțuri ale asociațiilor de transport prin DELFI, doar cât timp sunt în vigoare. Un anunț fără stație este atribuit unui land prin rețeaua sa, iar ViaFrei spune că poate privi și un land vecin."
       },
       "enbw": {
         "title": "Încărcare rapidă cu ocupare live",
         "q": "Există acum un punct de încărcare liber la stația {brand} de la {address}?",
-        "a": "{site}: până la {kw} kW, {euro},{cent} €/kWh; ultima stare e din {t} – prea veche ca să spunem „liber”.",
+        "a": "{site}: până la {kw} kW, {euro},{cent} €/kWh; operatorul nu raportează acum nicio stare – deci „necunoscut”, nu „liber”.",
         "note": "Stațiile și ocuparea lor sunt publicate chiar de operator; ora „situația la” este ultimul său raport."
       },
       "ecomove": {
@@ -453,7 +453,7 @@
       "motorway": {
         "title": "O intrare închisă pe autostradă",
         "q": "E ceva închis acum pe A6 lângă {place}?",
-        "a": "Da: intrarea {place} pe A6 este închisă, o structură se reconstruiește – această etapă durează de la {from} la {to}. Pentru întreaga A6, răspunsul numește {count} închideri.",
+        "a": "Da: intrarea {place} pe A6 este închisă, o structură se reconstruiește – această etapă durează din {from}.",
         "note": "Închiderile și lucrările de pe autostrăzi vin de la Autobahn GmbH, cu perioada fiecărei etape. Întrebat despre o autostradă, ViaFrei numește întâi închiderile."
       },
       "citywork": {
@@ -476,7 +476,7 @@
       },
       "bwroad": {
         "title": "Lucrări pe un drum de land",
-        "q": "Sunt lucrări planificate săptămâna viitoare pe L1100 în Baden-Württemberg?",
+        "q": "Sunt lucrări planificate săptămâna aceasta pe L1100 în Baden-Württemberg?",
         "a": "Șantiere: {count}, din {from} până în {to}; una durează până la {until}.",
         "note": "Ministerul Transporturilor din Baden-Württemberg își publică lucrările (BEMaS) prin MobiData BW. ViaFrei răspunde din ele pentru drumurile federale și de land, pe porțiune și perioadă – lucrările planificate ca planificate, fără întârziere în timp real."
       },
@@ -519,13 +519,13 @@
       "closure": {
         "title": "O închidere în față",
         "q": "E ceva închis acum pe A7 lângă Hamburg?",
-        "a": "Da: Autobahn GmbH anunță o închidere pe porțiunea dintre nodurile {a} și {b}, unde A7 este lărgită. Această etapă de lucru se încheie pe {until} la ora {end}.",
+        "a": "Da: Autobahn GmbH anunță o închidere pe porțiunea dintre nodurile {a} și {b}, unde A7 este lărgită; anunțul nu indică un termen de final.",
         "note": "Închiderile și lucrările de pe autostrăzi vin de la Autobahn GmbH, cu perioada fiecărei etape."
       },
       "weather": {
         "title": "Verificarea vremii înainte de munte",
         "q": "Există azi o avertizare meteo pentru {name}?",
-        "a": "Nu: pentru {name} nu există momentan niciun avertisment meteo oficial al DWD (verificat pentru acum și următoarele 24 de ore).",
+        "a": "Da: pentru {name} sunt în vigoare două avertismente oficiale DWD de nivelul 2 – ninsoare și ploaie persistentă.",
         "note": "Avertizările sunt citite la fiecare 5 minute și se aplică pe zone; una nouă poate apărea oricând."
       },
       "fuelcity": {
@@ -547,7 +547,7 @@
       "train": {
         "title": "Punctualitatea trenurilor regionale",
         "q": "Pleacă la timp următorul tren regional din {station} spre {dest}?",
-        "a": "Da: {line} la {planned} de la linia {platform}, la timp – ca {n} din {all} trenuri regionale până la {last}.",
+        "a": "Nu: {line} de la {planned} de la linia {platform} este anulat; {n} din {all} trenuri regionale până la {last} sunt la timp.",
         "note": "Când interfața de mers al trenurilor Deutsche Bahn nu dă timpi în timp real, ViaFrei adaugă trenurile regionale și S-Bahn din DELFI SIRI ET – într-un bloc separat, niciodată amestecate cu rândurile căii ferate."
       },
       "fuelroad": {

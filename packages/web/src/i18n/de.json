@@ -232,12 +232,12 @@
         "title": "Morgens zur Arbeit",
         "scene": "7:10 Uhr, Kaffee in der Hand: Läuft der Nahverkehr normal — und fährt mein Zug?",
         "q1": "Fahren Busse und Bahnen in Hamburg gerade pünktlich?",
-        "a1": "{share} % der Fahrten der letzten 30 Minuten waren mindestens einmal verspätet ({late} von {trips}); außerdem lassen {skipped} Fahrten mindestens einen Halt aus.",
+        "a1": "{share} % der Fahrten der letzten 30 Minuten waren mindestens einmal verspätet ({late} von {trips}); keine Fahrt lässt gerade einen Halt aus.",
         "limit": "Pünktlichkeit zeigen wir je Region, nicht je Linie.",
         "q2": "Wann fährt der nächste Zug ab Hannover Hbf, und hat er Verspätung?",
         "q3": "Fallen an der Abfahrtstafel vom Kölner Hauptbahnhof in der nächsten Stunde Züge aus?",
-        "a2": "Laut Plan zuerst {l1} nach {d1} (planmäßig {t1}, Gleis {p1}) mit +{delay} Min., gegen {exp}. {l2} nach {d2} um {t2} fährt pünktlich.",
-        "a3": "Einer fällt aus, {l0} nach {d0} um {t0}: {n} Abfahrten bis {last}; die größte Verspätung hat {l1} nach {d1} mit +{delay} Min."
+        "a2": "Laut Plan zuerst {l1} nach {d1} (planmäßig {t1}, Gleis {p1}) mit +{delay} Min., gegen {exp}. Auch {l2} nach {d2} um {t2} hat Verspätung, +{delay2} Min.",
+        "a3": "Keiner fällt aus: {n} Abfahrten bis {last}; die größte Verspätung hat {l1} nach {d1} mit +{delay} Min."
       },
       "bus": {
         "title": "Mit Bus und Tram",
@@ -247,7 +247,7 @@
         "a1": "{s1}, {km},{kmd} km entfernt; danach {s2} und {s3}.",
         "limit": "Den Fahrplan jeder Bus- und Tramhaltestelle zeigen wir, sobald er geladen ist — bis dahin Bahnhöfe und die Lage in Ihrer Region.",
         "board": "Fahrplan an Ihrer Haltestelle",
-        "a2": "Als Nächstes die {l1} nach {d1} um {t1} von Gleis {p1}, pünktlich; die {l2} nach {d2} von {t2} kommt mit +{delay2} Min. gegen {exp2}.",
+        "a2": "Als Nächstes die {l1} nach {d1} um {t1} von Gleis {p1}, +{delay1} Min., und die {l2} nach {d2} um {t2}, +{delay2} Min.; größere Verspätungen sind nicht gemeldet.",
         "q3": "Fahren am Leipziger Hauptbahnhof gerade Züge mit Verspätung ab?",
         "a3": "Ja, {late} von {total}, darunter: der {l1} nach {d1} mit +{dl1} Min. von Gleis {p1} und die {l2} nach {d2} mit +{dl2} Min.; die übrigen {n} der nächsten Abfahrten sind pünktlich."
       },
@@ -283,8 +283,8 @@
         "limit": "In der Stadt sehen wir die Stadtautobahnen und in Berlin, Köln und Hannover auch die Verkehrsmeldungen der Stadt – noch nicht die Lage auf jeder Straße. Die Meldungen für Hamburg und die Verkehrslage für Köln sind bei den Anbietern beantragt.",
         "q2": "Staut es sich in Köln gerade auf dem Autobahnring — A1, A3 oder A4?",
         "q3": "Ist die A7 in Hamburg heute gesperrt?",
-        "a3": "Gemeldet ist eine Sperrung zwischen den Anschlussstellen {a} und {b} (achtstreifiger Ausbau, Neubau {tunnel}); auf der ganzen A7 sind es {n} Sperrungen.",
-        "a2": "Ja, auf der A1: Zwischen {a} und {b} Richtung Köln stockt der Verkehr, etwa +{delay} Min.; auf den gefragten Autobahnen sind {n} Staus gemeldet."
+        "a3": "Nein: Für heute meldet die Antwort keinen gesperrten Abschnitt der A7, nur {n} Einschränkungen.",
+        "a2": "Ja, auf der {road}: Zwischen {a} und {b} Richtung {dir} stockt der Verkehr, etwa +{delay} Min.; auf den gefragten Autobahnen sind {n} Staus gemeldet."
       },
       "parking": {
         "title": "Parken",
@@ -387,7 +387,7 @@
       "stadtbahn": {
         "title": "Fahrtreppen im Hauptbahnhof",
         "q": "Welche Fahrtreppen sind am Bahnhof {station} gerade außer Betrieb?",
-        "a": "{out} von {total} gemeldeten Anlagen sind außer Betrieb: {maint} in Wartung, {rebuild} im Umbau. Gezählt sind die Anlagen, die die Bahn für den Bahnhof meldet; Anlagen städtischer Verkehrsbetriebe fehlen.",
+        "a": "{out} von {total} gemeldeten Anlagen sind außer Betrieb, darunter {maint} in Wartung und {rebuild} im Umbau. Gezählt sind die Anlagen, die die Bahn für den Bahnhof meldet; Anlagen städtischer Verkehrsbetriebe fehlen.",
         "note": "Aus den Daten der Bahn zu Aufzügen und Fahrtreppen – jede Anlage mit ihrem Status und, wo die Bahn sie nennt, dem Grund."
       },
       "bikes": {
@@ -405,13 +405,13 @@
       "alert": {
         "title": "Störungsmeldungen für Bus und Bahn",
         "q": "Gibt es gerade Störungsmeldungen für Bus und Bahn in Niedersachsen?",
-        "a": "{count} Meldungen gelten gerade, darunter: Die Linien {lines} fahren nach Baustellenfahrplan, weil die {road} zwischen {a} und {b} gesperrt ist – gültig vom {from} bis {to}.",
+        "a": "{count} Meldungen gelten gerade; außerdem waren {share} % der Fahrten der letzten 30 Minuten mindestens einmal verspätet ({late} von {trips}).",
         "note": "Meldungen der Verkehrsverbünde über DELFI, nur solange sie gelten. Eine Meldung ohne Haltestelle ordnet ViaFrei über ihr Verkehrsnetz einem Land zu und sagt dazu, dass sie auch ein Nachbarland betreffen kann."
       },
       "enbw": {
         "title": "Schnelllader mit Live-Belegung",
         "q": "Ist an der {brand}-Ladestation {address} gerade ein Ladepunkt frei?",
-        "a": "{site}: bis {kw} kW, {euro},{cent} €/kWh; der letzte Status stammt vom {t} – zu alt, um „frei“ zu sagen.",
+        "a": "{site}: bis {kw} kW, {euro},{cent} €/kWh; einen Status meldet der Betreiber gerade nicht – also „unbekannt“, nicht „frei“.",
         "note": "Standorte und Belegung meldet der Betreiber selbst; der Stand ist die Zeit seiner letzten Meldung."
       },
       "ecomove": {
@@ -453,7 +453,7 @@
       "motorway": {
         "title": "Gesperrte Auffahrt an der Autobahn",
         "q": "Ist an der A6 bei {place} gerade etwas gesperrt?",
-        "a": "Ja: Die Auffahrt {place} auf die A6 ist gesperrt, ein Bauwerk wird neu gebaut – diese Bauphase vom {from} bis {to}. Für die ganze A6 nennt die Antwort {count} Sperrungen.",
+        "a": "Ja: Die Auffahrt {place} auf die A6 ist gesperrt, ein Bauwerk wird neu gebaut – diese Bauphase läuft seit {from}.",
         "note": "Sperrungen und Baustellen auf den Autobahnen kommen von der Autobahn GmbH, mit dem Zeitraum jeder Bauphase. Gefragt nach einer Autobahn, nennt ViaFrei die Sperrungen zuerst."
       },
       "citywork": {
@@ -476,7 +476,7 @@
       },
       "bwroad": {
         "title": "Baustelle auf einer Landesstraße",
-        "q": "Sind nächste Woche Baustellen auf der L1100 in Baden-Württemberg geplant?",
+        "q": "Sind diese Woche Baustellen auf der L1100 in Baden-Württemberg geplant?",
         "a": "Arbeitsstellen: {count}, vom {from} bis {to}; eine davon läuft bis {until}.",
         "note": "Das Verkehrsministerium Baden-Württemberg veröffentlicht seine Baustellen (BEMaS) über MobiData BW. ViaFrei beantwortet daraus Bundes- und Landesstraßen nach Abschnitt und Zeitraum – Geplantes als geplant, ohne Live-Verzögerung."
       },
@@ -519,13 +519,13 @@
       "closure": {
         "title": "Eine Sperrung voraus",
         "q": "Ist auf der A7 bei Hamburg gerade etwas gesperrt?",
-        "a": "Ja: die Autobahn GmbH meldet eine Sperrung auf dem Abschnitt zwischen den Anschlussstellen {a} und {b}, wo die A7 ausgebaut wird. Diese Bauphase endet am {until} um {end} Uhr.",
+        "a": "Ja: die Autobahn GmbH meldet eine Sperrung auf dem Abschnitt zwischen den Anschlussstellen {a} und {b}, wo die A7 ausgebaut wird; ein Ende nennt die Meldung nicht.",
         "note": "Sperrungen und Baustellen auf den Autobahnen kommen von der Autobahn GmbH, mit dem Zeitraum jeder Bauphase."
       },
       "weather": {
         "title": "Wettercheck vor den Bergen",
         "q": "Gibt es heute eine Wetterwarnung für {name}?",
-        "a": "Nein: Für {name} liegt derzeit keine amtliche Wetterwarnung des DWD vor (geprüft für jetzt und die nächsten 24 Stunden).",
+        "a": "Ja: Für {name} gelten zwei amtliche Warnungen des DWD der Stufe 2 – Schneefall und Dauerregen.",
         "note": "Warnungen werden alle 5 Minuten gelesen und gelten je Gebiet; eine neue kann kurzfristig herausgegeben werden."
       },
       "fuelcity": {
@@ -547,7 +547,7 @@
       "train": {
         "title": "Pünktlichkeit im Regionalverkehr",
         "q": "Fährt der nächste Regionalzug von {station} nach {dest} pünktlich?",
-        "a": "Ja: {line} um {planned} von Gleis {platform}, pünktlich – wie {n} von {all} Regionalzügen bis {last}.",
+        "a": "Nein: {line} um {planned} von Gleis {platform} fällt aus; {n} von {all} Regionalzügen bis {last} fahren pünktlich.",
         "note": "Liefert die Fahrplanschnittstelle der Deutschen Bahn keine Echtzeit, nennt ViaFrei Regional- und S-Bahn-Züge aus DELFI SIRI ET – in einem eigenen Block, nie in die Zeilen der Bahn gemischt."
       },
       "fuelroad": {
