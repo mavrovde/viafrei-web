@@ -378,7 +378,7 @@ describe("the fuel grade switch (#1116 AC4)", () => {
 /**
  * #1222: what `/fragment/place-fuel` answers, one meaning per status — the table in `src/lib/place-fuel.ts`'s header.
  * The edge's own answers (a 429 from `vf_auto` or the per-address zone) never reach this route, so they are asserted
- * on the edge configuration, which is viafrei-infra's (skipped here); a 403 is answered by nobody since the interim hand
+ * on the edge configuration, which is the private ops repository's (skipped here); a 403 is answered by nobody since the interim hand
  * edit of 2026-11-08 was retired.
  */
 describe("#1222: one meaning per answer of /fragment/place-fuel", () => {
@@ -407,6 +407,6 @@ describe("#1222: one meaning per answer of /fragment/place-fuel", () => {
   it("no code path of the route answers 403", () => {
     for (const f of ["lib/place-fuel.ts", "blocks/place-fuel.ts", "lib/fuel-fragment.ts", "pages/fragment/place-fuel.ts"]) expect(readFileSync(join(SRC, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, ""), f).not.toMatch(/\b403\b/);
   });
-  // cross-repo(viafrei-infra): the edge's configuration is viafrei-infra's
+  // cross-repo(ops): the edge's configuration is the private ops repository's
   it.skip("the edge answers no 403 on the route: a refusal there is a 429 with its zone in the error log", () => {});
 });

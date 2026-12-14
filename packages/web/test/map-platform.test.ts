@@ -5,7 +5,7 @@
  *    in the middleware, only that value reaches a fragment's address (`map=`) and
  *    so every cache key; no Accept-CH header is set anywhere;
  *  - AC 5: a fragment kept for one platform is never served to another — by the
- *    fragment cache (viafrei-infra's: key `$uri|$args`);
+ *    fragment cache (the private ops repository's: key `$uri|$args`);
  *  - condition 6: a click on a map-app link is no analytics event.
  *
  * Retired with the digest (the site reads viafrei-api alone): AC 1/AC 3 and conditions 1 and 5, the sweep over the
@@ -43,7 +43,7 @@ describe("condition 9: the platform, reduced first and alone", () => {
   it("no Accept-CH anywhere in the shell or its security headers", () => {
     for (const f of ["packages/web/src/middleware.ts", "packages/web/src/security/csp.ts"]) expect(read(f), f).not.toMatch(/["'`](?:accept-ch|critical-ch)["'`]|add_header\s+(?:accept-ch|critical-ch)/i);
   });
-  // cross-repo(viafrei-infra): the nginx configuration of the edge and the fragment cache is viafrei-infra's
+  // cross-repo(ops): the nginx configuration of the edge and the fragment cache is the private ops repository's
   it.skip("no Accept-CH anywhere in the nginx configuration", () => {});
 
   it("only three values reach a fragment's address, and other adds nothing to a URL", () => {
@@ -75,6 +75,6 @@ describe("condition 6: a click on a map-app link is never an event", () => {
 });
 
 describe("AC 5: the fragment cache's key carries the platform", () => {
-  // cross-repo(viafrei-infra): the fragment cache's key is viafrei-infra's configuration
+  // cross-repo(ops): the fragment cache's key is the private ops repository's configuration
   it.skip("fragcache keys on the path and the whole query the shell sent", () => {});
 });

@@ -1,5 +1,5 @@
 /**
- * #992: `src/generated/contract.json` — what the developers page lists. Since the main app's 2.6.60 its tools and codes are
+ * #992: `src/generated/contract.json` — what the developers page lists. Since the old app's 2.6.60 its tools and codes are
  * the copy 2.6.59's server registered, carried forward by `scripts/generate-catalogue.ts`; the contract releases and
  * the licence classes are recomputed, so a stale file fails this test (`developers-992.test.ts` reads the cards off it).
  */
@@ -14,8 +14,8 @@ describe("contract.json (#992)", () => {
   // THIS repository's package.json version and CHANGELOG.md, while the committed files carry the main app's release and
   // its CHANGELOG's contract releases. A fresh build here says release 0.2.x and no contract releases; it can equal the
   // committed copy only where the main app's release history is read.
-  // cross-repo(viafrei): the main app's release and CHANGELOG contract releases, which this repository does not hold.
-  it.skip("equals a fresh build: no drift between the carried server half, CHANGELOG.md, the register and the page (the main app's 2.6.60)", () => {
+  // cross-repo(old-app): the main app's release and CHANGELOG contract releases, which this repository does not hold.
+  it.skip("equals a fresh build: no drift between the carried server half, CHANGELOG.md, the register and the page (the old app's 2.6.60)", () => {
     expect(JSON.parse(JSON.stringify(buildContract()))).toEqual(contract);
   });
 

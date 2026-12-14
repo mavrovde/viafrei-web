@@ -56,6 +56,6 @@ describe("the page's script fills a loading part from the page itself", () => {
     // the newly placed cards are scheduled for their refreshes, and the cards' own scripts hear of them
     expect(REFRESH_JS).toContain('document.dispatchEvent(new CustomEvent("vf:swapped"))');
   });
-  // cross-repo(viafrei-infra): the edge's access log is viafrei-infra's configuration
+  // cross-repo(ops): the edge's access log is the private ops repository's configuration
   it.skip("the edge's access log does not count a request marked x-vf-fill as a page view (2.4.6 review)", () => {});
 });

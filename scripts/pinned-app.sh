@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/pinned-app.sh — the released digest and ingest packages the tests read, taken out of
-# the pinned viafrei-app image and nothing else (viafrei-web#2: "depends only on other RELEASED images").
+# the pinned app image and nothing else (viafrei-web#2: "depends only on other RELEASED images").
 #
 # The site's runtime imports none of them (scripts/check_web_boundary.sh). Its TESTS do: the parity
 # tests run the platform's renderers beside the site's blocks, and the agreement tests hold the shell's

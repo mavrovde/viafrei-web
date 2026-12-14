@@ -1,7 +1,7 @@
 /**
  * The Lighthouse gate measures what a visitor receives: the front it puts before the shell compresses exactly as
- * the edge configuration does (2.3.13). That file is viafrei-infra's, so the case that reads the rule from it is
- * skipped here and held by viafrei-infra; the front's own behaviour is tested here.
+ * the edge configuration does (2.3.13). That file is the private ops repository's, so the case that reads the rule from it is
+ * skipped here and held by the private ops repository; the front's own behaviour is tested here.
  */
 import { createServer, get, type IncomingMessage, type Server } from "node:http";
 import { gunzipSync } from "node:zlib";
@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { GZIP_MIN_LENGTH, compresses, startGzipFront } from "../e2e/gzip-front.js";
 
 describe("the front's rule is the edge's", () => {
-  // cross-repo(viafrei-infra): the edge's gzip directives are viafrei-infra's configuration
+  // cross-repo(ops): the edge's gzip directives are the private ops repository's configuration
   it.skip("text/html plus the conf's gzip_types, its minimum length and its level", () => {});
 
   it("compresses a page for a client that accepts gzip, and nothing else", () => {

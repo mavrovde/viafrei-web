@@ -80,7 +80,7 @@ describe("the privacy notice on the place (#564)", () => {
     it("#1171 C4 (b): the request itself is not in the access log of Punkt 3 — the page says so", () => {
       expect(sec).toContain("sie wird bei uns weder gespeichert noch protokolliert, die Anfrage selbst erscheint nicht im Zugriffsprotokoll nach Punkt 3, und auch auf Ihrem Gerät wird sie nicht gespeichert");
     });
-    // cross-repo(viafrei-infra): the edge's configuration is viafrei-infra's
+    // cross-repo(ops): the edge's configuration is the private ops repository's
     it.skip("#1171 C4 (b): nginx's /fragment/spot is access_log off in both server blocks", () => {});
 
     it("used for this lookup only, stored and logged nowhere, on the device neither — the cell is what is remembered", () => {
@@ -403,7 +403,7 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(tanken).not.toContain("nie das Gebiet, der Ort");
     // the area key, and at most the flag that it is answered as its Gemeinde — nothing of the visitor's
     // (#775 W3: or the flag that the point is a motorway page's public anchor)
-    // (the main app's 2.6.60: sent to viafrei-api as the live source's subject, beside the source's name and nothing else)
+    // (the old app's 2.6.60: sent to viafrei-api as the live source's subject, beside the source's name and nothing else)
     expect(refresh).toContain("const subject = o.snap === true ? { at, snap: true } : o.anchor === true ? { at, anchor: true } : { at };");
     expect(refresh).toContain("body: JSON.stringify({ source: FUEL_REFRESH_SOURCE, subject }),");
   });
@@ -471,7 +471,7 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
   it("scopes the released fuel behaviour to the website and leaves the MCP tool's sentences as the served MCP does them (ruling 2026-11-18)", () => {
     const live = flat(src.slice(src.indexOf('<h3 id="live-abfragen">'), src.indexOf('<p id="ort-tanken">')));
     // the MCP makes no provider call: its fuel and train asks go to our query service (API), which resolves the position to a
-    // Gemeindeschlüssel or Autobahnpunkt and queues it in live.refresh_requests (the live-ingestor makes the provider call,
+    // Gemeindeschlüssel or Autobahnpunkt and queues it in live.refresh_requests (the live refresher makes the provider call,
     // source fuel-prices-de / train-board-de); the policy text describes that one path for the site and the tools
     // (data-steward ruling 2 of 2026-12-02)
     expect(live).not.toContain("verzeichnet OpenStreetMap");
@@ -479,7 +479,7 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(live).toContain("Diese Abfragen bei Tankerkönig stellt unser Dienst für Kraftstoffpreise — für die Website wie für unsere Werkzeuge (den MCP-Server) — nacheinander über eine Warteschlange");
     expect(live).toContain("Ein Neustart unseres Servers leert sie nicht, wartende Aufträge bleiben erhalten.");
     // the request table is the website's; the tools do not write it yet
-    // the main app's 2.6.60 (data-steward R5 ruling): the stored order is the tools' as the website's, so the sentence
+    // the old app's 2.6.60 (data-steward R5 ruling): the stored order is the tools' as the website's, so the sentence
     // that the tools' asks run without one is gone, and the order names which of our own services placed it
     expect(live).not.toContain("Die Abfragen der Werkzeuge laufen derzeit noch nicht über einen solchen Auftrag.");
     expect(live).toContain("Fragt die Website oder ein KI-Assistent über unseren MCP-Server aktuelle Kraftstoffpreise an, legt unser Abfragedienst dafür in der Datenbank einen Auftrag an. Dieser enthält als Angabe zum Ort allein den achtstelligen amtlichen Gemeindeschlüssel der dem gezeigten oder abgefragten Ort nächstgelegenen Gemeinde oder bei einer Autobahn die Kennung des öffentlichen Autobahnpunkts: nie den Ort selbst, keine Koordinaten, keine IP-Adresse und keinen Bezug zu Ihnen.");
@@ -508,7 +508,7 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(page).not.toContain("Fragt die Website oder ein Werkzeug aktuelle Kraftstoffpreise an");
   });
 
-  it("says the area is not logged, and the site's ask goes to our own service inside our servers (the main app's 2.6.60, data-steward R5 ruling)", () => {
+  it("says the area is not logged, and the site's ask goes to our own service inside our servers (the old app's 2.6.60, data-steward R5 ruling)", () => {
     expect(tanken).toContain("Die Gebietskennung protokolliert keiner dieser Dienste.");
     expect(tanken).toContain("innerhalb unserer Server die Gebietskennung, die die Karten ohnehin lädt");
     expect(tanken).toContain("vom Webserver an unseren eigenen Abfragedienst, an keinen Dritten");
@@ -516,7 +516,7 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(tanken).not.toContain("vom Webserver an den Dienst, der die Abfrage stellt");
   });
 
-  it("the main app's 2.6.60 (data-steward R5 ruling): says the web server asks our own refresh service and the page service our own MCP server, inside our servers", () => {
+  it("the old app's 2.6.60 (data-steward R5 ruling): says the web server asks our own refresh service and the page service our own MCP server, inside our servers", () => {
     expect(flat(src)).toContain("Dabei fragt der Webserver unseren eigenen Abfragedienst und unser Dienst für die Seiteninhalte unseren eigenen MCP-Server, jeweils innerhalb unserer Server; an Dritte geht dabei nichts.");
   });
 
@@ -543,7 +543,7 @@ describe("the place cards' live answers in the privacy notice (#745, data-stewar
     );
   });
 
-  it("and the 15 minutes are the digest's own TTL, and its sweep's (the examples engine moved there in the main app's 2.6.60)", () => {
+  it("and the 15 minutes are the digest's own TTL, and its sweep's (the examples engine moved there in the old app's 2.6.60)", () => {
     const engine = read("packages/digest/src/server/site-examples.ts");
     expect(engine).toContain("export const LOCAL_TTL_MS = 15 * 60_000;");
     // An entry is dropped one sweep before it would pass 15 minutes, so none is held longer (site-examples.test.ts pins every phase).
@@ -581,7 +581,7 @@ describe("data-steward ruling 2026-12-02: one queue, a database table, for the w
 
 describe("data-steward ruling 2 of 2026-12-02: the MCP server asks our query service, never a provider", () => {
   // the MCP makes no provider call: its fuel and train asks go to our query service (API), which resolves the position to a
-  // Gemeindeschlüssel or Autobahnpunkt and queues it in live.refresh_requests (the live-ingestor makes the provider call,
+  // Gemeindeschlüssel or Autobahnpunkt and queues it in live.refresh_requests (the live refresher makes the provider call,
   // source fuel-prices-de / train-board-de); the policy text describes that one path for the site and the tools
   const page = flat(src);
   it.each([

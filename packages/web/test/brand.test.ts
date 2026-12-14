@@ -1,6 +1,6 @@
 /**
  * The brand line (#935, owner 2026-10-22): one tagline and one pitch,
- * `TAGLINE_EN` and `PITCH_EN` in `src/site/brand.ts` (the old MCP server's until the main app's 2.6.60), and every
+ * `TAGLINE_EN` and `PITCH_EN` in `src/site/brand.ts` (the old MCP server's until the old app's 2.6.60), and every
  * copy that cannot import them held equal here — the site's `en.json`, the README headline, the package
  * descriptions and the two project briefs — so an edit to one of them alone is
  * red. Then the site's side: every language carries both lines in its own words,
@@ -31,7 +31,7 @@ describe("one brand line, held equal everywhere (#935 AC 4, AC 9)", () => {
     expect(t("en", "meta.pitch")).toBe(PITCH_EN);
   });
 
-  // cross-repo(viafrei): viafrei's README.md is the product's front page; this repository's README is the site's (viafrei-web#2, docs/moved-from-viafrei.md)
+  // cross-repo(old-app): viafrei's README.md is the product's front page; this repository's README is the site's (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("the README: H1 ViaFrei, the tagline as the subtitle, the pitch as the first paragraph, then the connect snippet", () => {
     const lines = read("README.md").split("\n");
     expect(lines[0]).toBe("# ViaFrei");
@@ -48,7 +48,7 @@ describe("one brand line, held equal everywhere (#935 AC 4, AC 9)", () => {
     for (const p of ["web"]) expect(desc(`packages/${p}/package.json`), p).toMatch(new RegExp(`^ViaFrei, ${tail}: \\S`));
   });
 
-  // cross-repo(viafrei): viafrei's CLAUDE.md and .claude/PLAYBOOK.md (viafrei-web#2, docs/moved-from-viafrei.md)
+  // cross-repo(old-app): viafrei's CLAUDE.md and .claude/PLAYBOOK.md (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("the project briefs open with it", () => {
     expect(read("CLAUDE.md").split("\n")[2]).toContain(TAGLINE_EN);
     // The PLAYBOOK's §0 opens with it — found by its heading, not by a line

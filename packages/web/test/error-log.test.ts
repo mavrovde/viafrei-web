@@ -36,7 +36,7 @@ afterEach(() => {
 
 
 describe("the mask copy (#741)", () => {
-  // cross-repo(viafrei): a byte-for-byte copy of an ingest SOURCE file; the released image ships it compiled, so the one-source check belongs to viafrei, which holds both until the copy is retired (viafrei-web#2, docs/moved-from-viafrei.md)
+  // cross-repo(old-app): a byte-for-byte copy of an ingest SOURCE file; the released image ships it compiled, so the one-source check belongs to viafrei, which holds both until the copy is retired (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("is byte-identical to packages/ingest/src/platform/log-mask.ts", () => {
     const original = readFileSync(new URL("../../../.pinned/app/packages/ingest/dist/platform/log-mask.js", import.meta.url), "utf8");
     const copy = readFileSync(new URL("../src/lib/log-mask.ts", import.meta.url), "utf8");
