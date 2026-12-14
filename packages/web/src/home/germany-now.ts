@@ -22,6 +22,10 @@ export const OUTCOMES = ["ok", "empty", "unavailable", "timeout", "withheld"] as
 export type Outcome = (typeof OUTCOMES)[number];
 
 export type NowSeen = { readonly at: string | null; readonly ageS: number | null; readonly staleAfterS: number; readonly stale: boolean };
+/** A family the answer names no freshness for is a figure of unknown age: shown as never seen, and stale. */
+export const UNSEEN: NowSeen = { at: null, ageS: null, staleAfterS: 0, stale: true };
+/** The newest of `list` by its data instant (an unseen one only when none is seen); UNSEEN for an empty list. */
+export const newestOf = (list: readonly NowSeen[]): NowSeen => list.reduce<NowSeen | null>((best, x) => (best === null || (x.at !== null && (best.at === null || x.at > best.at)) ? x : best), null) ?? UNSEEN;
 
 /** What every part has: how it went, how often it can change, its newest figure, and whom it credits. */
 export type PartBase = {
@@ -160,6 +164,8 @@ export type Attribution = {
   readonly termsUrl: string | null;
   readonly sourceUrl: string | null;
 };
+/** One family's entry of meta.freshness: its data instant (null when unknown), and whether the API calls it stale by the family's own cadence (absent when it does not say). */
+export type FreshnessEntry = { readonly family: string; readonly dataAsOf: string | null; readonly stale?: boolean };
 export type NowMeta = {
   readonly requestId: string;
   readonly generatedAt: string;
@@ -171,7 +177,7 @@ export type NowMeta = {
   /** meta.notes by the family each note belongs to (every data answer of the contract carries it); {} when an answer does not. */
   readonly notesByFamily: Readonly<Record<string, { readonly condition: readonly string[]; readonly purpose: readonly string[] }>>;
   /** meta.freshness: each family's data instant (`dataAsOf`, null when unknown); absent when the answer carries none. */
-  readonly freshness?: readonly { readonly family: string; readonly dataAsOf: string | null }[];
+  readonly freshness?: readonly FreshnessEntry[];
   /** meta.around (the parking answer's): what lies around the asked point beside the list, as the API sends it; absent when an answer carries none. */
   readonly around?: Readonly<Record<string, unknown>>;
   /** meta.related (the crossings answer's, Release B): the motorways related to the road that it does not cross; absent when an answer carries none. */
@@ -220,9 +226,37 @@ export function asGermanyNow(envelope: unknown): GermanyNow | null {
 }
 
 /** One family's freshness entry: its family and its data instant; none when it names no family. */
-function freshnessOf(f: Readonly<Record<string, unknown>>): { readonly family: string; readonly dataAsOf: string | null }[] {
+function freshnessOf(f: Readonly<Record<string, unknown>>): FreshnessEntry[] {
   if (typeof f["family"] !== "string") return [];
-  return [{ family: f["family"], dataAsOf: typeof f["dataAsOf"] === "string" ? f["dataAsOf"] : null }];
+  return [{ family: f["family"], dataAsOf: typeof f["dataAsOf"] === "string" ? f["dataAsOf"] : null, ...(typeof f["stale"] === "boolean" ? { stale: f["stale"] } : {}) }];
+}
+
+/** The family whose tick is the motorway panels' Stand (the owner rule): the Autobahn GmbH feed. */
+export const MOTORWAY_STAND_FAMILY = "autobahn";
+
+/** An answer's Stand: the instant it shows, and whether that instant's source is past its own cadence. */
+export type Stand = { readonly at: string; readonly stale: boolean };
+
+const instantOf = (v: string | null): string | null => (v === null || Number.isNaN(Date.parse(v)) ? null : v);
+
+/**
+ * An answer's Stand by the owner rule: the freshest delivering source, never the oldest one's check (the API's
+ * `meta.asOf`, which one slow feed holds back). With `family` and an entry of that family that carries a data instant,
+ * that family's (the motorway panels show the Autobahn GmbH tick); else the newest data instant among the entries the API
+ * does not call stale, each judged against its own cadence, else the newest of any. `meta.asOf` stands only when the
+ * answer carries no data instant in `meta.freshness` (or no freshness at all); null when it has none either.
+ */
+export function standOf(meta: Pick<NowMeta, "asOf" | "freshness">, family?: string): Stand | null {
+  const seen: (NowSeen & { readonly family: string })[] = (meta.freshness ?? []).flatMap((f) => {
+    const at = instantOf(f.dataAsOf);
+    return at === null ? [] : [{ family: f.family, at, ageS: null, staleAfterS: 0, stale: f.stale === true }];
+  });
+  const own = family === undefined ? undefined : seen.find((x) => x.family === family);
+  const live = seen.filter((x) => !x.stale);
+  const pick = own ?? newestOf(live.length > 0 ? live : seen);
+  if (pick.at !== null) return { at: pick.at, stale: pick.stale };
+  const asOf = instantOf(meta.asOf);
+  return asOf === null ? null : { at: asOf, stale: false };
 }
 
 /** An answer's meta, when it holds: `generatedAt` a date, every attribution complete, the notes present. */

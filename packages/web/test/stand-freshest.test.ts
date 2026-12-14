@@ -1,0 +1,91 @@
+/**
+ * The Stand a block shows is the freshest delivering source's, never the API's `meta.asOf` (the oldest live source's
+ * last check, which one slow feed holds back): the owner rule. The motorway panels show the Autobahn GmbH tick. Whether
+ * the sign says "current" is judged by the source's own cadence (`meta.freshness[].stale`), not only by the site cache.
+ */
+import { describe, expect, it } from "vitest";
+import { MOTORWAY_STAND_FAMILY, standOf, type NowMeta } from "../src/home/germany-now.js";
+import { berlinWhen, type BlockRead } from "../src/blocks/common.js";
+import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
+import { freshHtml } from "../src/blocks/motorway-card.js";
+import { renderMotorwayTop } from "../src/blocks/motorway-top.js";
+import { renderStationTop } from "../src/blocks/station-top.js";
+import { snapshotOf, withAddedFields } from "./api-mock.js";
+
+const OLD = "2026-12-01T18:00:00.000Z";
+const MID = "2026-12-01T18:30:00.000Z";
+const FRESH = "2026-12-01T18:42:00.000Z";
+const NEWER = "2026-12-01T18:43:00.000Z";
+const entry = (family: string, dataAsOf: string | null, stale = false) => ({ family, dataAsOf, ageS: 60, staleAfterS: 900, stale, lastCheckedAt: dataAsOf });
+const meta = (asOf: string | null, freshness?: readonly ReturnType<typeof entry>[]): Pick<NowMeta, "asOf" | "freshness"> => ({ asOf, ...(freshness === undefined ? {} : { freshness }) });
+
+/** A block read of a snapshot's body with its stand replaced: `asOf` the oldest check, `freshness` the families'. */
+function readOf(op: string, asOf: string, freshness: readonly ReturnType<typeof entry>[], stale = false): BlockRead {
+  const b = withAddedFields(op, snapshotOf(op)) as { data: unknown; meta: BlockRead["meta"] };
+  return { data: b.data, meta: { ...b.meta, asOf, freshness, notesByFamily: {} }, heldMs: 0, stale };
+}
+const at = (r: BlockRead): Date => new Date(r.meta.generatedAt);
+
+describe("standOf: the freshest delivering source", () => {
+  it("one old and one fresh family: the fresh one's instant, not asOf (the oldest)", () => {
+    expect(standOf(meta(OLD, [entry("hourly_roadworks", OLD), entry("live_feed", FRESH)]))).toEqual({ at: FRESH, stale: false });
+  });
+
+  it("a newer family the API calls stale by its own cadence is passed over", () => {
+    expect(standOf(meta(OLD, [entry("a", MID), entry("b", NEWER, true)]))).toEqual({ at: MID, stale: false });
+  });
+
+  it("every family stale: the newest of them, said stale", () => {
+    expect(standOf(meta(OLD, [entry("a", MID, true), entry("b", FRESH, true)]))).toEqual({ at: FRESH, stale: true });
+  });
+
+  it("with a family named and carried: that family's tick, even when another is newer", () => {
+    const m = meta(OLD, [entry("ald_14d", OLD), entry(MOTORWAY_STAND_FAMILY, FRESH), entry("bab_messages", NEWER)]);
+    expect(standOf(m, MOTORWAY_STAND_FAMILY)).toEqual({ at: FRESH, stale: false });
+    expect(standOf(meta(OLD, [entry(MOTORWAY_STAND_FAMILY, MID, true), entry("x", FRESH)]), MOTORWAY_STAND_FAMILY)).toEqual({ at: MID, stale: true });
+    // a named family the answer does not carry: the freshest delivering source
+    expect(standOf(meta(OLD, [entry("dwd_warnings", FRESH)]), MOTORWAY_STAND_FAMILY)).toEqual({ at: FRESH, stale: false });
+  });
+
+  it("asOf only when the answer carries no data instant; null with neither", () => {
+    expect(standOf(meta(OLD))).toEqual({ at: OLD, stale: false });
+    expect(standOf(meta(OLD, [entry("a", null), entry("b", "not a date")]))).toEqual({ at: OLD, stale: false });
+    expect(standOf(meta(null))).toBeNull();
+    expect(standOf(meta("not a date", []))).toBeNull();
+  });
+});
+
+describe("the blocks show the freshest Stand", () => {
+  it("a card's freshness sign: the fresh family's time and live, never asOf", () => {
+    const r = readOf("listRoadConditions", OLD, [entry("koeln_baustellen", OLD), entry("dwd_warnings", FRESH)]);
+    const html = freshHtml("de", r, at(r));
+    expect(html).toContain(`datetime="${new Date(FRESH).toISOString()}"`);
+    expect(html).toContain(fill(BLOCKS_COPY.de.mw.page.stand, { t: berlinWhen("de", new Date(FRESH), at(r)) }));
+    expect(html).not.toContain(new Date(OLD).toISOString());
+    expect(html).toContain("fresh--live");
+  });
+
+  it("the motorway sign is the Autobahn GmbH tick, and stale when that source is past its cadence", () => {
+    const fam = [entry("ald_14d", OLD), entry(MOTORWAY_STAND_FAMILY, FRESH), entry("bab_messages", NEWER)];
+    const r = readOf("listMotorways", OLD, fam);
+    const html = freshHtml("de", r, at(r), MOTORWAY_STAND_FAMILY);
+    expect(html).toContain(`datetime="${new Date(FRESH).toISOString()}"`);
+    expect(html).toContain("fresh--live");
+    const late = readOf("listMotorways", OLD, [entry(MOTORWAY_STAND_FAMILY, MID, true), entry("bab_messages", NEWER)]);
+    expect(freshHtml("de", late, at(late), MOTORWAY_STAND_FAMILY)).toContain("fresh--stale");
+  });
+
+  it("the home's motorway block: the Autobahn GmbH tick, not the hourly feed's check", () => {
+    const r = readOf("listMotorways", OLD, [entry("ald_14d", OLD), entry(MOTORWAY_STAND_FAMILY, FRESH), entry("bab_messages", NEWER)], true);
+    const html = renderMotorwayTop("en", r).html;
+    expect(html).toContain(fill(BLOCKS_COPY.en.motorwayTop.stale, { t: berlinWhen("en", new Date(FRESH), at(r)) }));
+    expect(html).not.toContain(berlinWhen("en", new Date(OLD), at(r)));
+  });
+
+  it("the home's station block: the freshest real-time feed's time, not the slowest feed's check", () => {
+    const r = readOf("listAffectedStations", OLD, [entry("siri_et_slow", OLD), entry("db_fasta", FRESH)]);
+    const html = renderStationTop("en", r, null).html;
+    expect(html).toContain(berlinWhen("en", new Date(FRESH), at(r)));
+    expect(html).not.toContain(berlinWhen("en", new Date(OLD), at(r)));
+  });
+});

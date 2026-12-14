@@ -15,6 +15,7 @@ import { MOTORWAY_REGISTER, compareMotorways, motorwayPath } from "../site/motor
 import { pathFor, type Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { atOf, berlinWhen, contextOf, creditsOf, foldLongCredits, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 
 /** How many motorways a phone lists; a desktop's heat strip twice as many (the main app's HOME_WORST_MAX/DESK). */
 export const MOTORWAY_TOP_MAX = 5;
@@ -82,9 +83,11 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   const rows = motorwayTopRows(r.data);
   if (rows === null) return note(c.liveError, "unavailable");
   const at = atOf(r);
-  if (r.meta.asOf === null) return note(c.liveError, "unavailable");
-  const stand = berlinWhen(lang, new Date(r.meta.asOf), at);
-  if (r.stale) return note(fill(c.stale, { t: stand }), "stale");
+  // the owner rule: the Stand is the Autobahn GmbH tick (the freshest delivering source), not the oldest feed's check
+  const s = standOf(r.meta, MOTORWAY_STAND_FAMILY);
+  if (s === null) return note(c.liveError, "unavailable");
+  const stand = berlinWhen(lang, new Date(s.at), at);
+  if (r.stale || s.stale) return note(fill(c.stale, { t: stand }), "stale");
   // prod 0.11.7's motorway foot (the digest's `motorwayFootHtml`): the "Daten:" line, the lines that stay in view
   // (`mustShow`: a condition, a note) in view, the rest under "Quellen und Lizenzen" (FS-2026-11-06 FS9 (c))
   const foot = `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;

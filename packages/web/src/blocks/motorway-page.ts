@@ -26,6 +26,7 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { NO_CHARGING_FILTER, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { directionHtml, entryHtml, footnoteHtml, sourceNames, whereHtml, type Situation } from "./entry.js";
@@ -139,7 +140,9 @@ function roadReadOf(cond: BlockRead, d: Conditions): { readonly cond: BlockRead;
   const stamp = (d.sourceStamps ?? []).find((s) => s.family === "autobahn" && s.lastCheckedAt !== null);
   if (stamp?.lastCheckedAt === undefined || stamp.lastCheckedAt === null) return { cond: { ...cond, stale: true }, unread: true };
   const at = stamp.lastCheckedAt;
-  return { cond: { ...cond, meta: { ...cond.meta, generatedAt: at, asOf: at }, heldMs: 0, stale: cond.stale || stamp.possiblyStale }, unread: false };
+  // the Stand is that read alone: it stands as the answer's only freshness entry, so no other family's instant is shown
+  const freshness = [{ family: MOTORWAY_STAND_FAMILY, dataAsOf: at, stale: stamp.possiblyStale }];
+  return { cond: { ...cond, meta: { ...cond.meta, generatedAt: at, asOf: at, freshness }, heldMs: 0, stale: cond.stale || stamp.possiblyStale }, unread: false };
 }
 
 /**
@@ -315,7 +318,7 @@ function placedOf(d: Conditions): PlacedReport[] {
  */
 function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: RoadCounts & { readonly warnings: number }, r: BlockRead, now: Date, junctionHref: JunctionHref = () => null, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
   const c = BLOCKS_COPY[lang].mw;
-  const fresh = freshHtml(lang, r, now);
+  const fresh = freshHtml(lang, r, now, MOTORWAY_STAND_FAMILY);
   const at = atOf(r);
   const out: string[] = [];
   let unplaced = 0;
@@ -962,7 +965,7 @@ function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
   // today's page keeps its Ampel whatever the live state (its sight says the Autobahn GmbH is not read or old) and
   // only says so under "reported now"; a kept answer past its life states no lamp or reason of its own as current
   if (unread || cond.stale) {
-    const at = new Date(cond.meta.asOf ?? cond.meta.generatedAt);
+    const at = new Date(standOf(cond.meta, MOTORWAY_STAND_FAMILY)?.at ?? cond.meta.generatedAt);
     const old: Conditions = kept ? { ...d, lamp: "amber", lampReasons: [] } : d;
     const sight: AutobahnSight = unread ? { state: "missing" } : { state: "stale", at };
     const note = unread ? c.liveError : fill(c.stale, { t: berlinWhen(lang, at, now) });

@@ -21,6 +21,7 @@ import { MOTORWAY_REGISTER, compareMotorways, motorwayExitPath, motorwayPath } f
 import { exitSlug } from "../site/slug.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
 import { LIVE_MAP_INDEX_ID, liveMapHtml, readLiveMap } from "./live-map.js";
 import { freshHtml } from "./motorway-card.js";
@@ -190,14 +191,16 @@ export function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: Ind
   const c = BLOCKS_COPY[lang].mwIndex;
   const rows = x.list === null ? [] : indexRowsOf(x.list.data);
   if (rows === null) return null;
-  const state = x.list === null || x.list.meta.asOf === null ? "error" : x.list.stale ? "stale" : "ok";
-  const sign = x.list === null ? "" : ` ${freshHtml(lang, x.list, now)}`;
+  // the owner rule: the Stand is the Autobahn GmbH tick (the freshest delivering source), not the oldest feed's check
+  const s = x.list === null ? null : standOf(x.list.meta, MOTORWAY_STAND_FAMILY);
+  const state = x.list === null || s === null ? "error" : x.list.stale || s.stale ? "stale" : "ok";
+  const sign = x.list === null ? "" : ` ${freshHtml(lang, x.list, now, MOTORWAY_STAND_FAMILY)}`;
   const at = x.list === null ? now : atOf(x.list);
   const stand =
     state === "error"
       ? `<p class="motorway__error">${esc(c.page.liveError)}${sign}</p>`
       : state === "stale"
-        ? `<p class="motorway__stale">${esc(fill(c.page.stale, { t: berlinWhen(lang, new Date(x.list?.meta.asOf ?? at.toISOString()), at) }))}${sign}</p>`
+        ? `<p class="motorway__stale">${esc(fill(c.page.stale, { t: berlinWhen(lang, new Date(s?.at ?? at.toISOString()), at) }))}${sign}</p>`
         : `<p class="motorway__stand">${sign.trim()}</p>`;
   const hits = query.q === "" ? null : text ? rows.map((r) => r.road) : searchByNumber(rows.map((r) => r.road), query.q);
   const allowed = hits === null ? null : new Set(hits);

@@ -11,6 +11,7 @@ import { berlinWhen, readBlock, sourcesFoot, type BlockRead } from "../src/block
 import { MOTORWAYS_PATH, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwayTop, topChips } from "../src/blocks/motorway-top.js";
 import { AFFECTED_PATH, fetchStationTopFromApi, renderStationTop, stationTopRows } from "../src/blocks/station-top.js";
 import { stationTopError } from "../src/lib/station-top.js";
+import { MOTORWAY_STAND_FAMILY, standOf } from "../src/home/germany-now.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -112,7 +113,7 @@ describe("the motorway block", () => {
     const b = blockOf(withAddedFields("listMotorways", snapshotOf("listMotorways")), true);
     const r = renderMotorwayTop("en", b);
     expect(r.state).toBe("stale");
-    expect(r.html).toContain(fill(BLOCKS_COPY.en.motorwayTop.stale, { t: berlinWhen("en", new Date(b.meta.asOf ?? ""), new Date(b.meta.generatedAt)) }));
+    expect(r.html).toContain(fill(BLOCKS_COPY.en.motorwayTop.stale, { t: berlinWhen("en", new Date(standOf(b.meta, MOTORWAY_STAND_FAMILY)?.at ?? ""), new Date(b.meta.generatedAt)) }));
     expect(r.html).not.toContain("mwcard");
   });
 
@@ -125,7 +126,7 @@ describe("the motorway block", () => {
 
   it("says an answer without its time is not current: the error note, no ranking", () => {
     const b = blockOf(withAddedFields("listMotorways", snapshotOf("listMotorways")));
-    const r = renderMotorwayTop("en", { ...b, meta: { ...b.meta, asOf: null } });
+    const r = renderMotorwayTop("en", { ...b, meta: { ...b.meta, asOf: null, freshness: [] } });
     expect(r.state).toBe("unavailable");
     expect(r.html).toContain(BLOCKS_COPY.en.motorwayTop.liveError);
     expect(r.html).not.toContain("mwcard");
@@ -201,12 +202,13 @@ describe("the station block", () => {
     expect(stationTopRows([null, [], { name: " " }, { displayName: "Köln Hbf", name: "Koeln", slug: "", cancelled: 2, late: -1, alerts: 1.5 }])).toEqual([{ name: "Köln Hbf", slug: null, cancelled: 2, late: 0, alerts: 0, liftsOut: 0 }]);
   });
 
-  // whether the feeds are live is the answer's stand (`meta.asOf`), never its rows: a quiet hour is still live
+  // whether the feeds are live is the answer's stand, never its rows: a quiet hour is still live (no data instant in
+  // `meta.freshness` here, so `meta.asOf` stands; the freshest-source rule is stand-freshest.test.ts)
   const C = BLOCKS_COPY.en.stationTop;
   const bodyOf = (rows: (r: Record<string, unknown>) => Record<string, unknown> | null, asOf: string | null) => {
     const b = snapshotOf<{ data: Record<string, unknown>[]; meta: Record<string, unknown> }>("listAffectedStations");
     if (b === undefined) throw new Error("no snapshot");
-    return { ...b, data: b.data.flatMap((r) => rows(r) ?? []), meta: { ...b.meta, asOf } };
+    return { ...b, data: b.data.flatMap((r) => rows(r) ?? []), meta: { ...b.meta, asOf, freshness: [] } };
   };
   const ASOF = "2026-12-01T18:24:52.908Z";
   const T = berlinWhen("en", new Date(ASOF), new Date(snapshotOf<{ meta: { generatedAt: string } }>("listAffectedStations")?.meta.generatedAt ?? ""));
