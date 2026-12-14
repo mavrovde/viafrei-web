@@ -42,14 +42,17 @@ import { motorwayPath, MOTORWAY_NUMBER } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { calendarDay } from "../lib/dates.js";
+import { SETTINGS } from "../lib/settings.js";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 const int = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) ? v : null);
 const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 
-/** The most rows each list asks: the released document's maximum for the board (15), and the lifts. */
-export const STATION_LIMITS = { board: 15, lifts: 50 } as const;
+/** The board's rows asked (`WEB_STATION_BOARD_ROWS`): the API's most, the hour's window whole, so its fold holds every row it counts. */
+export const STATION_BOARD_ROWS = SETTINGS.stationBoardRows;
+/** The most rows each list asks: the board's setting, and the lifts. */
+export const STATION_LIMITS = { board: STATION_BOARD_ROWS, lifts: 50 } as const;
 /** The board's rows shown before its fold (#1175; prod 0.11.7's digest `BOARD_SHOWN`). */
 export const BOARD_SHOWN = 10;
 
@@ -390,10 +393,10 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
   // #1091/#1175 (prod 0.11.7's digest `boardTable`): ten rows shown, the rest folded in the same table under one toggle
   const restId = `pcard-station-${side === "arr" ? "arrivals" : "board"}-rest`;
   // one count of the departures past those shown (0.11.7 read the whole window and folded all of them under one
-  // "Weitere Abfahrten: n"): the API gives at most STATION_LIMITS.board rows, so the fold's summary counts every match
-  // past the shown ten, those folded and those the window holds beyond the answer, and no second count follows it
+  // "Weitere Abfahrten: n"): the board asks the API's most rows (`STATION_BOARD_ROWS`), so its fold holds the window's
+  // rest and its summary counts exactly the rows folded; a window longer than even that answer names its rest after the table
   const folded = Math.max(0, deps.length - BOARD_SHOWN);
-  const toggle = folded === 0 ? "" : `<details class="pcard__more pcard__more--rows"><summary class="pcard__moresum" aria-controls="${restId}">${esc(fill(sw.more, { n: Math.max(folded, matched - BOARD_SHOWN) }))}</summary></details>`;
+  const toggle = folded === 0 ? "" : `<details class="pcard__more pcard__more--rows"><summary class="pcard__moresum" aria-controls="${restId}">${esc(fill(sw.more, { n: folded }))}</summary></details>`;
   const html =
     leadP(fill(sw.lead, { t: berlinWhen(lang, atOf(r), now) }) + startsAtText(lang, f, now)) +
     (filtered ? `<p class="stlive__count" role="status">${esc(fill(l.filtered, { n: matched, total: choices.total }))}</p>` : "") +
@@ -402,7 +405,7 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
     // its caption the display's head line (#1083): the side word, the station's name and the Stand, naming the region
     `<div class="stpage__scroll stlive__display" tabindex="0" role="region" aria-labelledby="${capId}">${departuresTable(lang, deps, now, sw.col, { tableClass: "stpage__table pcard__board stlive__board", caption: { id: capId, html: boardCaption(lang, side === "arr" ? l.arrivalsTitle : l.boardTitle, atOf(r), stationNameOf(r.data), now) }, place: (d) => placeWords(lang, choices, d), fold: { shown: BOARD_SHOWN, id: restId }, signed: true })}</div>` +
     toggle +
-    (folded === 0 && more > 0 ? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>` : "") +
+    (more > 0 ? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>` : "") +
     staleHtml(lang, r, now);
   return { html, families, choices };
 }
