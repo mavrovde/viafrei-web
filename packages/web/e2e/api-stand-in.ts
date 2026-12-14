@@ -125,14 +125,16 @@ function bundleWithWorld(body: Envelope, q: URLSearchParams, equal: boolean): En
 
 /**
  * Release B (viafrei-api release/b, `cards.go`): the bundle's road card asks the lorry networks, its parking card each
- * site's nearest charging site, its stops card each stop's facilities and step-free survey, its nearby card the three
+ * site's nearest charging site, its stops card each stop's facilities and step-free survey (and, since the owner's
+ * option A of 2026-12-14, the shared bikes around the place), its nearby card the three
  * nearest motorways with their lamp beside the junctions and the needs. The single operations' contract mock
  * (`PLACE_CARD_QUERIES`) is the released one; the stand-in's world answers what the API's next release adds.
  */
 const RELEASE_B_QUERY: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   roads: { include: "lorry" },
   parking: { include: "nearest_charging" },
-  stops: { include: "facilities,survey" },
+  // owner 2026-12-14 (option A): the bundle's stops card carries the shared bikes around the place
+  stops: { include: "facilities,survey,sharing" },
   nearby: { categories: "junction,motorways,groceries,health,money,food,lodging,garage,police,toilets" },
 };
 

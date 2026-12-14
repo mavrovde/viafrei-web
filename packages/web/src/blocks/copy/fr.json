@@ -1044,6 +1044,27 @@
         "error": "Nous ne pouvons pas indiquer la part des trajets en retard pour le moment."
       }
     },
+    "sharing": {
+      "lead": "Vélos en libre-service dans un rayon de {d}",
+      "bikes": {
+        "one": "{n} vélo disponible",
+        "other": "{n} vélos disponibles"
+      },
+      "electric": {
+        "one": "dont {n} vélo électrique",
+        "other": "dont {n} vélos électriques"
+      },
+      "floating": {
+        "one": "En libre-service sans station : {n} vélo garé à proximité, à {d}",
+        "other": "En libre-service sans station : {n} vélos garés à proximité, le plus proche à {d}"
+      },
+      "atLeast": "au moins {n}",
+      "noneAvailable": {
+        "one": "{n} station de vélos en libre-service à proximité, sans vélo à louer selon le dernier décompte",
+        "other": "{n} stations de vélos en libre-service à proximité, aucune avec un vélo à louer selon le dernier décompte"
+      },
+      "at": "état : {t}"
+    },
     "needs": {
       "lead": "Les plus proches dans un rayon de {d}, selon OpenStreetMap",
       "leadWide": "Peu à proximité – les plus proches dans un rayon de {d}, selon OpenStreetMap",

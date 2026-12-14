@@ -1043,6 +1043,27 @@
         "error": "Andelen af forsinkede afgange kan vi ikke oplyse lige nu."
       }
     },
+    "sharing": {
+      "lead": "Delecykler inden for {d}",
+      "bikes": {
+        "one": "{n} cykel ledig",
+        "other": "{n} cykler ledige"
+      },
+      "electric": {
+        "one": "heraf {n} elcykel",
+        "other": "heraf {n} elcykler"
+      },
+      "floating": {
+        "one": "Uden station: {n} frit parkeret cykel, {d} væk",
+        "other": "Uden station: {n} frit parkerede cykler, den nærmeste {d} væk"
+      },
+      "atLeast": "mindst {n}",
+      "noneAvailable": {
+        "one": "{n} delecykelstation i nærheden, ifølge den aktuelle optælling uden cykel at leje",
+        "other": "{n} delecykelstationer i nærheden, ifølge den aktuelle optælling ingen med en cykel at leje"
+      },
+      "at": "pr. {t}"
+    },
     "needs": {
       "lead": "De nærmeste inden for {d} ifølge OpenStreetMap",
       "leadWide": "Få i nærheden – de nærmeste inden for {d} ifølge OpenStreetMap",

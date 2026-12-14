@@ -1043,6 +1043,27 @@
         "error": "Het aandeel vertraagde ritten kunnen we nu niet geven."
       }
     },
+    "sharing": {
+      "lead": "Deelfietsen binnen {d}",
+      "bikes": {
+        "one": "{n} fiets beschikbaar",
+        "other": "{n} fietsen beschikbaar"
+      },
+      "electric": {
+        "one": "waarvan {n} e-bike",
+        "other": "waarvan {n} e-bikes"
+      },
+      "floating": {
+        "one": "Zonder station: {n} vrij geparkeerde fiets, op {d}",
+        "other": "Zonder station: {n} vrij geparkeerde fietsen, de dichtstbijzijnde op {d}"
+      },
+      "atLeast": "minstens {n}",
+      "noneAvailable": {
+        "one": "{n} deelfietsstation in de buurt, volgens de huidige telling zonder fiets om te huren",
+        "other": "{n} deelfietsstations in de buurt, volgens de huidige telling geen enkele met een fiets om te huren"
+      },
+      "at": "stand {t}"
+    },
     "needs": {
       "lead": "De dichtstbijzijnde binnen {d}, volgens OpenStreetMap",
       "leadWide": "Weinig in de buurt – de dichtstbijzijnde binnen {d}, volgens OpenStreetMap",

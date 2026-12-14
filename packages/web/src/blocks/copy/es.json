@@ -1044,6 +1044,27 @@
         "error": "No podemos dar en este momento la proporción de trayectos con retraso."
       }
     },
+    "sharing": {
+      "lead": "Bicicletas compartidas en un radio de {d}",
+      "bikes": {
+        "one": "{n} bicicleta disponible",
+        "other": "{n} bicicletas disponibles"
+      },
+      "electric": {
+        "one": "de ellas, {n} eléctrica",
+        "other": "de ellas, {n} eléctricas"
+      },
+      "floating": {
+        "one": "Sin estación fija: {n} bicicleta aparcada cerca, a {d}",
+        "other": "Sin estación fija: {n} bicicletas aparcadas cerca, la más cercana a {d}"
+      },
+      "atLeast": "al menos {n}",
+      "noneAvailable": {
+        "one": "{n} estación de bicicletas compartidas cerca, sin bicicleta para alquilar según el recuento actual",
+        "other": "{n} estaciones de bicicletas compartidas cerca, ninguna con bicicleta para alquilar según el recuento actual"
+      },
+      "at": "actualizado: {t}"
+    },
     "needs": {
       "lead": "Los más cercanos en un radio de {d}, según OpenStreetMap",
       "leadWide": "Pocos cerca – los más cercanos en un radio de {d}, según OpenStreetMap",

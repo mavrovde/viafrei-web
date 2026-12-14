@@ -1043,6 +1043,27 @@
         "error": "A késő járatok arányát most nem tudjuk megadni."
       }
     },
+    "sharing": {
+      "lead": "Közbringák {d} körzetben",
+      "bikes": {
+        "one": "{n} kerékpár elérhető",
+        "other": "{n} kerékpár elérhető"
+      },
+      "electric": {
+        "one": "ebből {n} elektromos kerékpár",
+        "other": "ebből {n} elektromos kerékpár"
+      },
+      "floating": {
+        "one": "Állomás nélkül: {n} szabadon leparkolt kerékpár a közelben, távolság: {d}",
+        "other": "Állomás nélkül: {n} szabadon leparkolt kerékpár a közelben, a legközelebbi távolsága: {d}"
+      },
+      "atLeast": "legalább {n}",
+      "noneAvailable": {
+        "one": "{n} kerékpár-kölcsönző állomás a közelben, a jelenlegi számlálás szerint kölcsönözhető kerékpár nélkül",
+        "other": "{n} kerékpár-kölcsönző állomás a közelben, a jelenlegi számlálás szerint egyiken sincs kölcsönözhető kerékpár"
+      },
+      "at": "állapot: {t}"
+    },
     "needs": {
       "lead": "A legközelebbiek {d} sugarú körben, az OpenStreetMap szerint",
       "leadWide": "Kevés van a közelben – a legközelebbiek {d} sugarú körben, az OpenStreetMap szerint",

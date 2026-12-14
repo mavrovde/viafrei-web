@@ -1043,6 +1043,27 @@
         "error": "We cannot give the share of late trips right now."
       }
     },
+    "sharing": {
+      "lead": "Shared bikes within {d}",
+      "bikes": {
+        "one": "{n} bike available",
+        "other": "{n} bikes available"
+      },
+      "electric": {
+        "one": "{n} of them an e-bike",
+        "other": "{n} of them e-bikes"
+      },
+      "floating": {
+        "one": "Free-floating: {n} bike parked nearby, {d} away",
+        "other": "Free-floating: {n} bikes parked nearby, the nearest {d} away"
+      },
+      "atLeast": "at least {n}",
+      "noneAvailable": {
+        "one": "{n} bike-share station nearby, with no bike to rent by the current count",
+        "other": "{n} bike-share stations nearby, none with a bike to rent by the current count"
+      },
+      "at": "as of {t}"
+    },
     "needs": {
       "lead": "The nearest within {d}, according to OpenStreetMap",
       "leadWide": "Few nearby – the nearest within {d}, according to OpenStreetMap",

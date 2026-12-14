@@ -1108,6 +1108,35 @@
         "error": "Šiuo metu negalime pateikti vėluojančių reisų dalies."
       }
     },
+    "sharing": {
+      "lead": "Bendrinami dviračiai {d} spinduliu",
+      "bikes": {
+        "one": "{n} laisvas dviratis",
+        "few": "{n} laisvi dviračiai",
+        "many": "{n} laisvo dviračio",
+        "other": "{n} laisvų dviračių"
+      },
+      "electric": {
+        "one": "iš jų {n} elektrinis",
+        "few": "iš jų {n} elektriniai",
+        "many": "iš jų {n} elektrinio",
+        "other": "iš jų {n} elektrinių"
+      },
+      "floating": {
+        "one": "Be stotelių: netoliese pastatytas {n} dviratis, už {d}",
+        "few": "Be stotelių: netoliese pastatyti {n} dviračiai, artimiausias už {d}",
+        "many": "Be stotelių: netoliese pastatyta {n} dviračio, artimiausias už {d}",
+        "other": "Be stotelių: netoliese pastatyta {n} dviračių, artimiausias už {d}"
+      },
+      "atLeast": "ne mažiau kaip {n}",
+      "noneAvailable": {
+        "one": "Netoliese {n} dviračių nuomos stotelė, pagal dabartinį skaičių be išnuomojamo dviračio",
+        "few": "Netoliese {n} dviračių nuomos stotelės, pagal dabartinį skaičių nė vienoje nėra išnuomojamo dviračio",
+        "many": "Netoliese {n} dviračių nuomos stotelės, pagal dabartinį skaičių nė vienoje nėra išnuomojamo dviračio",
+        "other": "Netoliese {n} dviračių nuomos stotelių, pagal dabartinį skaičių nė vienoje nėra išnuomojamo dviračio"
+      },
+      "at": "duomenys: {t}"
+    },
     "needs": {
       "lead": "Artimiausi {d} spinduliu, pagal OpenStreetMap",
       "leadWide": "Netoliese mažai – artimiausi {d} spinduliu, pagal OpenStreetMap",

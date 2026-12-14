@@ -1113,6 +1113,35 @@
         "error": "Nie możemy teraz podać udziału opóźnionych kursów."
       }
     },
+    "sharing": {
+      "lead": "Rowery miejskie w promieniu {d}",
+      "bikes": {
+        "one": "{n} wolny rower",
+        "few": "{n} wolne rowery",
+        "many": "{n} wolnych rowerów",
+        "other": "{n} wolnego roweru"
+      },
+      "electric": {
+        "one": "w tym {n} rower elektryczny",
+        "few": "w tym {n} rowery elektryczne",
+        "many": "w tym {n} rowerów elektrycznych",
+        "other": "w tym {n} roweru elektrycznego"
+      },
+      "floating": {
+        "one": "Bez stacji: {n} rower zaparkowany w pobliżu, {d} stąd",
+        "few": "Bez stacji: {n} rowery zaparkowane w pobliżu, najbliższy {d} stąd",
+        "many": "Bez stacji: {n} rowerów zaparkowanych w pobliżu, najbliższy {d} stąd",
+        "other": "Bez stacji: {n} roweru zaparkowanego w pobliżu, najbliższy {d} stąd"
+      },
+      "atLeast": "co najmniej {n}",
+      "noneAvailable": {
+        "one": "{n} stacja rowerowa w pobliżu, według bieżącego stanu bez roweru do wypożyczenia",
+        "few": "{n} stacje rowerowe w pobliżu, według bieżącego stanu żadna z rowerem do wypożyczenia",
+        "many": "{n} stacji rowerowych w pobliżu, według bieżącego stanu żadna z rowerem do wypożyczenia",
+        "other": "{n} stacji rowerowej w pobliżu, według bieżącego stanu żadna z rowerem do wypożyczenia"
+      },
+      "at": "stan {t}"
+    },
     "needs": {
       "lead": "Najbliższe w promieniu {d}, według OpenStreetMap",
       "leadWide": "Niewiele w pobliżu – najbliższe w promieniu {d}, według OpenStreetMap",

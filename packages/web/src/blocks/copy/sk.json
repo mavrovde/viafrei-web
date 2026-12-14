@@ -1108,6 +1108,35 @@
         "error": "Podiel meškajúcich jázd teraz nevieme uviesť."
       }
     },
+    "sharing": {
+      "lead": "Zdieľané bicykle do {d}",
+      "bikes": {
+        "one": "{n} voľný bicykel",
+        "few": "{n} voľné bicykle",
+        "many": "{n} voľného bicykla",
+        "other": "{n} voľných bicyklov"
+      },
+      "electric": {
+        "one": "z toho {n} elektrobicykel",
+        "few": "z toho {n} elektrobicykle",
+        "many": "z toho {n} elektrobicykla",
+        "other": "z toho {n} elektrobicyklov"
+      },
+      "floating": {
+        "one": "Bez stanice: {n} voľne odstavený bicykel, {d} odtiaľto",
+        "few": "Bez stanice: {n} voľne odstavené bicykle, najbližší {d} odtiaľto",
+        "many": "Bez stanice: {n} voľne odstaveného bicykla, najbližší {d} odtiaľto",
+        "other": "Bez stanice: {n} voľne odstavených bicyklov, najbližší {d} odtiaľto"
+      },
+      "atLeast": "najmenej {n}",
+      "noneAvailable": {
+        "one": "{n} stanica požičovne bicyklov v okolí, podľa aktuálneho stavu bez bicykla na požičanie",
+        "few": "{n} stanice požičovne bicyklov v okolí, podľa aktuálneho stavu žiadna s bicyklom na požičanie",
+        "many": "{n} stanice požičovne bicyklov v okolí, podľa aktuálneho stavu žiadna s bicyklom na požičanie",
+        "other": "{n} staníc požičovne bicyklov v okolí, podľa aktuálneho stavu žiadna s bicyklom na požičanie"
+      },
+      "at": "stav {t}"
+    },
     "needs": {
       "lead": "Najbližšie v okruhu {d}, podľa OpenStreetMap",
       "leadWide": "V blízkosti ich je málo – najbližšie v okruhu {d}, podľa OpenStreetMap",

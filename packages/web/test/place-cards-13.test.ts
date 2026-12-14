@@ -345,6 +345,31 @@ describe("the place cards from the API", () => {
     expect(all(small, "details.pcard__rest")).toEqual([]);
   });
 
+  it("fold every card's own list after its first three rows on a Gemeinde's cards, and on no point's, as 0.11.7 paged them (#1176)", async () => {
+    const { reads, html } = await cards("de");
+    let folded = 0;
+    for (const id of PLACE_CARD_ORDER) {
+      const e = first(html, `#pcard-${id}`);
+      if (e === null) continue;
+      for (const rest of all(e, "details.pcard__rest")) {
+        folded += 1;
+        // the open list right before the fold holds three rows; the summary counts the whole list
+        const inside = one(one(rest, ".pcard__morebody"), "ul.pcard__list").children.filter((n) => "tag" in n && n.tag === "li").length;
+        expect(text(one(rest, "summary.pcard__moresum")), id).toBe(`alle ${String(3 + inside)} anzeigen`);
+      }
+    }
+    // the recorded Köln: the roads card's messages and the stops each list more than three rows
+    for (const id of ["roads", "stations"]) expect(all(card(html, id), "details.pcard__rest").length, id).toBe(1);
+    expect(folded).toBeGreaterThanOrEqual(2);
+    // the jump chip counts the whole list, the rows behind the fold too (0.11.7's `countOf`)
+    const chip = all(html, "a.jumps__chip").find((x) => x.attrs["href"] === "#pcard-roads");
+    expect(text(one(chip ?? html, ".jumps__n"))).toBe(String(all(card(html, "roads"), ".pcard__list li").length));
+    // a point's cards (0.11.7: no pager links) stand whole
+    const point = renderPlaceCards("de", reads, { label: "Köln", slug: null, now: NOW, stations: HELD_STATIONS });
+    expect(all(point, "details.pcard__rest")).toEqual([]);
+    expect(all(card(point, "roads"), ".pcard__list li").length).toBe(all(card(html, "roads"), ".pcard__list li").length);
+  });
+
   it("credit the timetable and each live feed a shown departure names, and say the stops unread when the read fails", async () => {
     const { html } = await cards("en");
     const foot = text(one(card(html, "stations"), ".pcard__foot"));

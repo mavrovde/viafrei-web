@@ -1044,6 +1044,27 @@
         "error": "Al momento non possiamo indicare la percentuale di corse in ritardo."
       }
     },
+    "sharing": {
+      "lead": "Bici condivise entro {d}",
+      "bikes": {
+        "one": "{n} bici disponibile",
+        "other": "{n} bici disponibili"
+      },
+      "electric": {
+        "one": "di cui {n} elettrica",
+        "other": "di cui {n} elettriche"
+      },
+      "floating": {
+        "one": "Senza postazione: {n} bici parcheggiata qui vicino, a {d}",
+        "other": "Senza postazione: {n} bici parcheggiate qui vicino, la più vicina a {d}"
+      },
+      "atLeast": "almeno {n}",
+      "noneAvailable": {
+        "one": "{n} postazione di bike sharing nelle vicinanze, secondo il conteggio attuale senza bici da noleggiare",
+        "other": "{n} postazioni di bike sharing nelle vicinanze, secondo il conteggio attuale nessuna con bici da noleggiare"
+      },
+      "at": "aggiornato alle {t}"
+    },
     "needs": {
       "lead": "I più vicini entro {d}, secondo OpenStreetMap",
       "leadWide": "Pochi nelle vicinanze – i più vicini entro {d}, secondo OpenStreetMap",

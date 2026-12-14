@@ -1044,6 +1044,27 @@
         "error": "Neste momento não podemos indicar a percentagem de viagens atrasadas."
       }
     },
+    "sharing": {
+      "lead": "Bicicletas partilhadas num raio de {d}",
+      "bikes": {
+        "one": "{n} bicicleta disponível",
+        "other": "{n} bicicletas disponíveis"
+      },
+      "electric": {
+        "one": "das quais {n} elétrica",
+        "other": "das quais {n} elétricas"
+      },
+      "floating": {
+        "one": "Sem estação: {n} bicicleta estacionada aqui perto, a {d}",
+        "other": "Sem estação: {n} bicicletas estacionadas aqui perto, a mais próxima a {d}"
+      },
+      "atLeast": "pelo menos {n}",
+      "noneAvailable": {
+        "one": "{n} estação de bicicletas partilhadas nas proximidades, segundo a contagem atual sem bicicleta para alugar",
+        "other": "{n} estações de bicicletas partilhadas nas proximidades, segundo a contagem atual nenhuma com bicicleta para alugar"
+      },
+      "at": "dados das {t}"
+    },
     "needs": {
       "lead": "Os mais próximos num raio de {d}, segundo o OpenStreetMap",
       "leadWide": "Poucos por perto – os mais próximos num raio de {d}, segundo o OpenStreetMap",

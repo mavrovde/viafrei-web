@@ -1078,6 +1078,31 @@
         "error": "Momentan nu putem indica ponderea curselor întârziate."
       }
     },
+    "sharing": {
+      "lead": "Biciclete de închiriat pe o rază de {d}",
+      "bikes": {
+        "one": "{n} bicicletă liberă",
+        "few": "{n} biciclete libere",
+        "other": "{n} de biciclete libere"
+      },
+      "electric": {
+        "one": "dintre care {n} electrică",
+        "few": "dintre care {n} electrice",
+        "other": "dintre care {n} electrice"
+      },
+      "floating": {
+        "one": "Fără stație: {n} bicicletă parcată în apropiere, la {d}",
+        "few": "Fără stație: {n} biciclete parcate în apropiere, cea mai apropiată la {d}",
+        "other": "Fără stație: {n} de biciclete parcate în apropiere, cea mai apropiată la {d}"
+      },
+      "atLeast": "cel puțin {n}",
+      "noneAvailable": {
+        "one": "{n} stație de închiriere biciclete în apropiere, fără bicicletă disponibilă conform numărării actuale",
+        "few": "{n} stații de închiriere biciclete în apropiere, niciuna cu bicicletă disponibilă conform numărării actuale",
+        "other": "{n} de stații de închiriere biciclete în apropiere, niciuna cu bicicletă disponibilă conform numărării actuale"
+      },
+      "at": "la {t}"
+    },
     "needs": {
       "lead": "Cele mai apropiate pe o rază de {d}, conform OpenStreetMap",
       "leadWide": "Puține în apropiere – cele mai apropiate pe o rază de {d}, conform OpenStreetMap",

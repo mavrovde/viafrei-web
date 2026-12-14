@@ -1043,6 +1043,27 @@
         "error": "Den Anteil verspäteter Fahrten können wir gerade nicht nennen."
       }
     },
+    "sharing": {
+      "lead": "Leihräder im Umkreis von {d}",
+      "bikes": {
+        "one": "{n} Rad frei",
+        "other": "{n} Räder frei"
+      },
+      "electric": {
+        "one": "davon {n} E-Rad",
+        "other": "davon {n} E-Räder"
+      },
+      "floating": {
+        "one": "Ohne Station: {n} frei abgestelltes Rad, {d} entfernt",
+        "other": "Ohne Station: {n} frei abgestellte Räder, das nächste {d} entfernt"
+      },
+      "atLeast": "mindestens {n}",
+      "noneAvailable": {
+        "one": "{n} Leihrad-Station im Umkreis, laut aktueller Zählung ohne ausleihbares Rad",
+        "other": "{n} Leihrad-Stationen im Umkreis, laut aktueller Zählung keine mit ausleihbarem Rad"
+      },
+      "at": "Stand {t}"
+    },
     "needs": {
       "lead": "Die nächsten im Umkreis von {d}, laut OpenStreetMap",
       "leadWide": "Wenige in der Nähe – die nächsten im Umkreis von {d}, laut OpenStreetMap",

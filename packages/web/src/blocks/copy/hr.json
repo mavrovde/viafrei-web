@@ -1078,6 +1078,31 @@
         "error": "Udio vožnji s kašnjenjem trenutačno ne možemo navesti."
       }
     },
+    "sharing": {
+      "lead": "Bicikli za najam u krugu od {d}",
+      "bikes": {
+        "one": "{n} slobodan bicikl",
+        "few": "{n} slobodna bicikla",
+        "other": "{n} slobodnih bicikala"
+      },
+      "electric": {
+        "one": "od toga {n} električni",
+        "few": "od toga {n} električna",
+        "other": "od toga {n} električnih"
+      },
+      "floating": {
+        "one": "Bez stanice: {n} slobodno parkiran bicikl, udaljen {d}",
+        "few": "Bez stanice: {n} slobodno parkirana bicikla, najbliži udaljen {d}",
+        "other": "Bez stanice: {n} slobodno parkiranih bicikala, najbliži udaljen {d}"
+      },
+      "atLeast": "najmanje {n}",
+      "noneAvailable": {
+        "one": "{n} stanica bicikala za najam u blizini, prema trenutačnom brojanju bez bicikla za najam",
+        "few": "{n} stanice bicikala za najam u blizini, prema trenutačnom brojanju nijedna s biciklom za najam",
+        "other": "{n} stanica bicikala za najam u blizini, prema trenutačnom brojanju nijedna s biciklom za najam"
+      },
+      "at": "stanje {t}"
+    },
     "needs": {
       "lead": "Najbliži u krugu od {d}, prema OpenStreetMapu",
       "leadWide": "Malo ih je u blizini – najbliži u krugu od {d}, prema OpenStreetMapu",

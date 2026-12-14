@@ -236,6 +236,33 @@ export function stopOrder<T extends Pick<Stop, "name" | "metres" | "lines">>(sto
   return station === undefined ? all.slice(0, limit) : [station, ...all.filter((s) => s !== station).slice(0, limit - 1)];
 }
 
+/**
+ * The shared bikes of the v0.11.7 fixture (`SHARING_STATIONS_SQL`, `SHARING_VEHICLES_SQL`, lines 1698–1720): four KVB-Rad
+ * stations of nextbike's feed (three with a bike, one empty) and two Donkey Republic bikes of the current snapshot, in
+ * the shape `listSharingOptions` answers and the stops card's `include=sharing` carries (owner 2026-12-14, option A).
+ * The fixture's rows were seen two minutes before its NOW (`status_seen_at: ago(2)`), when each count was read.
+ */
+export function sharingPart(now: Date = NOW): Record<string, unknown> {
+  const seen = iso(new Date(now.getTime() - 2 * MIN_MS));
+  const reported = iso(new Date(now.getTime() - 21 * MIN_MS));
+  const rows = [
+    { name: "Neumarkt", metres: 180, bikes: 4, electric: 1 },
+    { name: "Dom/Hbf", metres: 260, bikes: 7, electric: 0 },
+    { name: "Rudolfplatz", metres: 520, bikes: 0, electric: 0 },
+    { name: "Appellhofplatz", metres: 610, bikes: 2, electric: 2 },
+  ];
+  const stations = rows.map((x, i) => ({
+    id: `nextbike_kg:kvb-${String(i)}`, system: "nextbike_kg", systemLabel: "KVB-Rad", name: x.name, capacity: 12, virtual: false,
+    location: { lat: 50.936 + i * 0.002, lon: 6.948 }, distanceM: x.metres, current: true, available: x.bikes > 0, bikes: x.bikes, electricBikes: x.electric,
+    freeDocks: 12 - x.bikes, renting: true, takesReturns: true, countedAt: seen, reportedAt: reported, sourceFamily: "gbfs_nextbike",
+  }));
+  const nearest = [
+    { distanceM: 340, vehicleType: "bicycle", propulsion: "human", rangeLeftM: null, sourceFamily: "gbfs_donkey" },
+    { distanceM: 780, vehicleType: "bicycle", propulsion: "electric_assist", rangeLeftM: 31_000, sourceFamily: "gbfs_donkey" },
+  ];
+  return { stations, stationsInRadius: stations.length, vehicles: { count: nearest.length, electric: 1, atLeast: false, nearest } };
+}
+
 /** The place's stop boards (`listStopBoards` at a 5 km ring): the v0.11.7 stops inside the rich world's window, each stop's Release B parts kept. */
 function stops(body: Envelope, q: URLSearchParams): Envelope {
   const data = body.data as { readonly window?: { readonly from: string; readonly until: string }; readonly stops?: readonly Record<string, unknown>[] };
@@ -265,7 +292,9 @@ function stops(body: Envelope, q: URLSearchParams): Envelope {
         ...(extra?.["facilities"] === undefined ? {} : { facilities: extra["facilities"] }),
       };
     });
-  return { ...body, data: { ...data, stops: out }, meta: { ...stationStamps(body.meta), attribution: recredit(body.meta, ["delfi_static", "delfi_siri_et", "tripupdates"], new Set()) } };
+  const sharing = (q.get("include") ?? "").split(",").includes("sharing");
+  const families = ["delfi_static", "delfi_siri_et", "tripupdates", ...(sharing ? ["gbfs_donkey", "gbfs_nextbike"] : [])];
+  return { ...body, data: { ...data, stops: out, ...(sharing ? { sharing: sharingPart() } : {}) }, meta: { ...stationStamps(body.meta), attribution: recredit(body.meta, families, new Set()) } };
 }
 
 /**

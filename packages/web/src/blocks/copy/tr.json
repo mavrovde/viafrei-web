@@ -1043,6 +1043,27 @@
         "error": "Geciken seferlerin oranını şu anda veremiyoruz."
       }
     },
+    "sharing": {
+      "lead": "{d} çevresinde kiralık bisikletler",
+      "bikes": {
+        "one": "{n} bisiklet müsait",
+        "other": "{n} bisiklet müsait"
+      },
+      "electric": {
+        "one": "{n} tanesi elektrikli",
+        "other": "{n} tanesi elektrikli"
+      },
+      "floating": {
+        "one": "İstasyon dışında: çevrede {n} bisiklet, {d} uzaklıkta",
+        "other": "İstasyon dışında: çevrede {n} bisiklet, en yakını {d} uzaklıkta"
+      },
+      "atLeast": "en az {n}",
+      "noneAvailable": {
+        "one": "Çevrede {n} bisiklet istasyonu var, ancak güncel sayıma göre kiralanabilir bisiklet yok",
+        "other": "Çevrede {n} bisiklet istasyonu var, ancak güncel sayıma göre kiralanabilir bisiklet yok"
+      },
+      "at": "{t} itibarıyla"
+    },
     "needs": {
       "lead": "{d} yarıçap içindeki en yakınlar, OpenStreetMap'e göre",
       "leadWide": "Yakında az var – {d} yarıçap içindeki en yakınlar, OpenStreetMap'e göre",
