@@ -440,4 +440,16 @@ describe("the station page's quieter states (SYNTHETIC rows)", () => {
     expect(all(dep, ".pcard__note").map(text).filter((x) => x.startsWith(word))).toEqual([]);
     expect(text(dep).split(word).length - 1).toBe(1);
   });
+  it("a board whose answer holds the whole window folds every row its summary counts", () => {
+    const s = snap("listStationDepartures");
+    const d = s.data as { departures: Record<string, unknown>[] } & Record<string, unknown>;
+    for (const n of [11, 21, 38]) {
+      const rows = Array.from({ length: n }, (_, i) => ({ ...d.departures[i % d.departures.length]!, tripId: `t${String(i)}` }));
+      const board = blockOf({ ...s, data: { ...d, departures: rows, window: { ...(d["window"] as object), matched: n } } });
+      const dep = one(render("de", { board }), "#pcard-station-board-dep");
+      const folded = all(one(dep, "tbody.pcard__rest"), "tr.pcard__dep").length;
+      expect(folded, String(n)).toBe(n - BOARD_SHOWN);
+      expect(text(one(dep, ".pcard__moresum")), String(n)).toBe(fill(W.live.boardMore, { n: folded }));
+    }
+  });
 });
