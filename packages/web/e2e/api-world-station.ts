@@ -251,10 +251,16 @@ function railAmpelSection(r: StationRecord, at: string): Record<string, unknown>
  * The `platforms` section from the station's OpenStation register (`KOELN_REGISTER`, #1092): tracks 1–11, 76 cm, track
  * 6 step-free, nothing else assessed; no register for any other station.
  */
-function platformsSection(r: StationRecord, at: string): Record<string, unknown> {
-  if (r.slug !== "koeln-hbf") return { id: "platforms", asOf: null, sources: [] };
+/** The station's OpenStation register (`KOELN_REGISTER`): tracks 1–11 at 76 cm, track 6 step-free; null for any other. */
+function registerOf(r: StationRecord): readonly { readonly name: null; readonly tracks: readonly string[]; readonly stated: true; readonly facts: Readonly<Record<string, string>>; readonly heightCm: { readonly min: number; readonly max: number } }[] | null {
+  if (r.slug !== "koeln-hbf") return null;
   const unknown = { stepFree: "unknown", wheelchair: "unknown", tactileGuidance: "unknown", levelBoarding: "unknown" };
-  const list = Array.from({ length: 11 }, (_, i) => ({ name: null, tracks: [String(i + 1)], stated: true, facts: { ...unknown, stepFree: i + 1 === 6 ? "yes" : "no" }, heightCm: { min: 76, max: 76 } }));
+  return Array.from({ length: 11 }, (_, i) => ({ name: null, tracks: [String(i + 1)], stated: true, facts: { ...unknown, stepFree: i + 1 === 6 ? "yes" : "no" }, heightCm: { min: 76, max: 76 } }));
+}
+
+function platformsSection(r: StationRecord, at: string): Record<string, unknown> {
+  const list = registerOf(r);
+  if (list === null) return { id: "platforms", asOf: null, sources: [] };
   return {
     id: "platforms", asOf: at, sources: ["openstation_netex"],
     platforms: { releasedOn: "2026-10-01", stations: [{ name: r.name, station: null, stepFreeCounts: { yes: 1, partial: 0, no: 10, unknown: 0 }, total: list.length, list }] },
@@ -281,6 +287,27 @@ function unitsData(name: string, all: readonly { readonly state: string }[], lim
   return { station: { name }, facilities: all.slice(0, limit), counts: { active: n("active"), inactive: n("inactive"), unknown: n("unknown") }, platforms: null };
 }
 
+/** A platform's number and optional letter, sections dropped ("8 D-G" 8, "10a" 10a; the API's `PlatformKey`); "" for none. */
+const platformKey = (p: string | null): string => {
+  const m = /(\d{1,3})([a-z](?![a-z]))?/iu.exec(p ?? "");
+  return m === null ? "" : m[1]! + (m[2] === undefined || /^\s*[-–—]/u.test((p ?? "").slice(m.index + m[0].length)) ? "" : m[2].toLowerCase());
+};
+
+/**
+ * The tracks reachable step-free now (the API's `StepFreeTracks`): of the register's platforms called step-free, those
+ * whose elevators all work or that no elevator names (`PlatformLift` ok or none); null for a station without a register.
+ */
+function stepFreeTracks(r: StationRecord): ReadonlySet<string> | null {
+  const list = registerOf(r);
+  if (list === null) return null;
+  const units = r.slug === "koeln-hbf" ? KOELN_LIFTS : [];
+  const lift = (tracks: readonly string[]): string => {
+    const named = units.filter((u) => u.kind === "elevator" && tracks.includes(/Gleis\s+(\d+)/u.exec(u.description)?.[1] ?? ""));
+    return named.length === 0 ? "none" : named.some((u) => u.state === "inactive") ? "out" : named.every((u) => u.state === "active") ? "ok" : "unknown";
+  };
+  return new Set(list.filter((p) => p.facts.stepFree === "yes" && ["ok", "none"].includes(lift(p.tracks))).flatMap((p) => p.tracks.map(platformKey)).filter((k) => k !== ""));
+}
+
 /**
  * GET /v1/stations/{stationId}/departures: the record's board (or its arrivals), its choices, narrowed by the person's
  * choices; null for no record. `windowed`: only the calls inside the asked window (`duration_min`, 60 by default), as
@@ -297,7 +324,13 @@ export function stationDepartures(id: string, q: URLSearchParams, o: { readonly 
     (q.get("platform") === null || p.platform === q.get("platform")) &&
     (q.get("line") === null || p.line === q.get("line")) &&
     (q.get("to") === null || p.destination === q.get("to")) &&
-    (q.get("travel") === null || (q.get("travel") ?? "").split(",").includes(travelOf(p.routeType)));
+    (q.get("travel") === null || (q.get("travel") ?? "").split(",").includes(travelOf(p.routeType))) &&
+    // the plan holds no disruption: the issues filter keeps no row
+    q.get("issues") !== "true" &&
+    (q.get("step_free") !== "true" || stepFreeAt(p));
+  // the API's step-free count (`ChoicesOf`): the rows at a track reachable step-free now; null without a register
+  const steps = stepFreeTracks(r);
+  const stepFreeAt = (p: Plan): boolean => steps !== null && placeKindOf(p.routeType) === "track" && steps.has(platformKey(p.platform));
   const kept = rows.filter(keep);
   const limit = Number(q.get("limit") ?? "10");
   const count = <K extends string>(xs: readonly Plan[], key: (p: Plan) => K | null): Map<K, number> => {
@@ -315,7 +348,7 @@ export function stationDepartures(id: string, q: URLSearchParams, o: { readonly 
       : {
           total: rows.length,
           issues: 0,
-          stepFree: null,
+          stepFree: steps === null ? null : kept.filter(stepFreeAt).length,
           dropped: null,
           // every name the rows run to, in German order, at most 40 (`BoardChoices.names`: the name box's suggestions)
           names: [...new Set(rows.map((p) => p.destination))].sort((x, y) => x.localeCompare(y, "de")).slice(0, 40),

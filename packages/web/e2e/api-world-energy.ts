@@ -54,21 +54,23 @@ const times = (n: number, pt: PlantedPoint): readonly PlantedPoint[] => Array.fr
  * viafrei-api alone): three sites inside the card's 5 km ring, the card every place page shows unfiltered, and the
  * sites only a wider ring or a filter reaches, with the mixed cases the filter names (an 11 kW Type 2 and a 150 kW
  * CCS2 point on one site, a site whose points state no power, a site naming no operator, EnBW in a second spelling).
- * As in the fixture, each site's distance is the same from any asked point.
+ * As in the fixture, each site's distance is the same from any asked point. Each site has its charging page (#1190: the
+ * fixture served one for every planted site, so the card links each), its slug the one v0.11.7's keyed rule gave it
+ * (`chargingPageKeyedSlug`); the site key reads every slug (`ChargingSite.slug`: filled for a key with the scope site).
  */
 const PLANTED_CHARGING: readonly PlantedSite[] = [
-  { family: "afir_chargecloud_stat", id: "c1", name: "Ladepark Köln-Deutz", operator: "RheinEnergie", operatorKey: "rheinenergie", street: "Deutz-Mülheimer Str.", number: "30", city: "Köln", lat: 50.9401, lon: 6.9752, distanceM: 900,
+  { family: "afir_chargecloud_stat", id: "c1", slug: "rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", name: "Ladepark Köln-Deutz", operator: "RheinEnergie", operatorKey: "rheinenergie", street: "Deutz-Mülheimer Str.", number: "30", city: "Köln", lat: 50.9401, lon: 6.9752, distanceM: 900,
     points: [...times(4, { kw: 150, state: "available", ageMin: 3 }), { kw: 150, state: "occupied", ageMin: 3 }, { kw: 50 }] },
-  { family: "bnetza_lsr", id: "c2", name: "Parkhaus Cäcilienstraße", operator: "TankE", operatorKey: "tanke", street: "Cäcilienstr.", number: "32", city: "Cologne", lat: 50.9335, lon: 6.9443, distanceM: 1700, points: times(4, { kw: 22 }) },
-  { family: "afir_enbw_stat", id: "c3", name: "Ladesäule Ehrenfeld", operator: "EnBW", operatorKey: "enbw", street: "Venloer Str.", number: "421", city: "Köln", lat: 50.9494, lon: 6.9157, distanceM: 3600,
+  { family: "bnetza_lsr", id: "c2", slug: "tanke-cologne-caecilienstr-yzbmbnvyvh", name: "Parkhaus Cäcilienstraße", operator: "TankE", operatorKey: "tanke", street: "Cäcilienstr.", number: "32", city: "Cologne", lat: 50.9335, lon: 6.9443, distanceM: 1700, points: times(4, { kw: 22 }) },
+  { family: "afir_enbw_stat", id: "c3", slug: "enbw-koeln-venloer-str-ljxyldybyn", name: "Ladesäule Ehrenfeld", operator: "EnBW", operatorKey: "enbw", street: "Venloer Str.", number: "421", city: "Köln", lat: 50.9494, lon: 6.9157, distanceM: 3600,
     points: [{ kw: 50, state: "out_of_order", ageMin: 3 }, { kw: 50, state: "available", ageMin: 3 }] },
-  { family: "afir_enbw_stat", id: "c4", name: "Schnellladepark Köln-Marsdorf", operator: "EnBW mobility+ AG & Co. KG", operatorKey: "enbw", street: "Max-Planck-Str.", number: "2", city: "Köln", lat: 50.9203, lon: 6.8592, distanceM: 6200,
+  { family: "afir_enbw_stat", id: "c4", slug: "enbw-mobility-ag-co-kg-koeln-max-planck-str-mkvswbnuzp", name: "Schnellladepark Köln-Marsdorf", operator: "EnBW mobility+ AG & Co. KG", operatorKey: "enbw", street: "Max-Planck-Str.", number: "2", city: "Köln", lat: 50.9203, lon: 6.8592, distanceM: 6200,
     points: times(4, { kw: 300, state: "available", ageMin: 3, plug: "ccs2" }) },
-  { family: "bnetza_lsr", id: "c5", name: "Ladepark Köln-Niehl", operator: "IONITY GmbH", operatorKey: "ionity", street: "Emdener Str.", number: "1", city: "Köln", lat: 51.0003, lon: 6.9541, distanceM: 7400, points: times(6, { kw: 350, plug: "ccs2" }) },
-  { family: "bnetza_lsr", id: "c6", name: "Autohof Frechen", operator: "Aral pulse", operatorKey: "aral", street: "Europaallee", number: "30", city: "Frechen", lat: 50.9132, lon: 6.8247, distanceM: 9100, points: [{ kw: 11, plug: "type2" }, { kw: 150, plug: "ccs2" }] },
-  { family: "bnetza_lsr", id: "c7", name: "Parkplatz am Rathaus Pulheim", operator: null, operatorKey: null, street: "Alte Kölner Str.", number: "26", city: "Pulheim", lat: 51.0003, lon: 6.8072, distanceM: 10300, points: times(2, { kw: 22, plug: "type2" }) },
-  { family: "bnetza_lsr", id: "c8", name: "Hotel Lindenhof", operator: "RheinEnergie", operatorKey: "rheinenergie", street: "Lindenallee", number: "4", city: "Bergisch Gladbach", lat: 50.9921, lon: 7.1325, distanceM: 11800, points: times(2, { kw: null }) },
-  { family: "bnetza_lsr", id: "c9", name: "Supercharger Hürth", operator: "Tesla Germany GmbH", operatorKey: "tesla", street: "Theresienhöhe", number: "1", city: "Hürth", lat: 50.8806, lon: 6.8764, distanceM: 12500, points: times(8, { kw: 250, plug: "ccs2" }) },
+  { family: "bnetza_lsr", id: "c5", slug: "ionity-gmbh-koeln-emdener-str-wlgtmamvqb", name: "Ladepark Köln-Niehl", operator: "IONITY GmbH", operatorKey: "ionity", street: "Emdener Str.", number: "1", city: "Köln", lat: 51.0003, lon: 6.9541, distanceM: 7400, points: times(6, { kw: 350, plug: "ccs2" }) },
+  { family: "bnetza_lsr", id: "c6", slug: "aral-pulse-frechen-europaallee-lbjqwqegjo", name: "Autohof Frechen", operator: "Aral pulse", operatorKey: "aral", street: "Europaallee", number: "30", city: "Frechen", lat: 50.9132, lon: 6.8247, distanceM: 9100, points: [{ kw: 11, plug: "type2" }, { kw: 150, plug: "ccs2" }] },
+  { family: "bnetza_lsr", id: "c7", slug: "parkplatz-am-rathaus-pulheim-pulheim-alte-koelner-str-llkoqpssgi", name: "Parkplatz am Rathaus Pulheim", operator: null, operatorKey: null, street: "Alte Kölner Str.", number: "26", city: "Pulheim", lat: 51.0003, lon: 6.8072, distanceM: 10300, points: times(2, { kw: 22, plug: "type2" }) },
+  { family: "bnetza_lsr", id: "c8", slug: "rheinenergie-bergisch-gladbach-lindenallee-wgqyqtgkxc", name: "Hotel Lindenhof", operator: "RheinEnergie", operatorKey: "rheinenergie", street: "Lindenallee", number: "4", city: "Bergisch Gladbach", lat: 50.9921, lon: 7.1325, distanceM: 11800, points: times(2, { kw: null }) },
+  { family: "bnetza_lsr", id: "c9", slug: "tesla-germany-gmbh-huerth-theresienhoehe-qikpfvbjnb", name: "Supercharger Hürth", operator: "Tesla Germany GmbH", operatorKey: "tesla", street: "Theresienhöhe", number: "1", city: "Hürth", lat: 50.8806, lon: 6.8764, distanceM: 12500, points: times(8, { kw: 250, plug: "ccs2" }) },
 ];
 
 /** The charging sites beside the Autohof (`AUTOHOF_NEAR`), each with its page: what a read at the Autohof's point finds. */
@@ -126,10 +128,18 @@ export function chargingOptions(q: URLSearchParams): { readonly rows: readonly R
   return { rows, limit, total: kept.length };
 }
 
-/** Every Autohof request the world answers, for the contract test: each field it sets (the rest is the mock's recorded site). */
+/** GET /v1/charging-options/{chargingId} for a planted Köln site's page slug: the site whole; undefined otherwise. */
+export function plantedCharging(id: string, lang: string): Record<string, unknown> | undefined {
+  const x = PLANTED_CHARGING.find((y) => y.slug === id);
+  return x === undefined ? undefined : chargingSite(x, lang, () => true);
+}
+
+/** Every Autohof and planted-page request the world answers, for the contract test: each field it sets (the rest is the mock's recorded site). */
 export const ENERGY_REQUESTS: readonly { readonly template: string; readonly url: string; readonly only: string }[] = [
   ...["name", "operator", "location", "slug", "address", "summary", "chargePoints"].map((only) => ({ template: "/v1/charging-options/{chargingId}", url: `/v1/charging-options/${AUTOHOF_CHARGING_SLUG}`, only })),
   ...["name", "brand", "location", "slug", "address"].map((only) => ({ template: "/v1/fuel-options/{fuelId}", url: `/v1/fuel-options/${AUTOHOF_FUEL_SLUG}`, only })),
+  // #1190: a planted Köln site's page, its fields over the mock's recorded site
+  ...["id", "name", "operator", "location", "slug", "address", "summary", "chargePoints", "sourceFamily"].map((only) => ({ template: "/v1/charging-options/{chargingId}", url: "/v1/charging-options/rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", only })),
 ];
 
 /** Every planted charging request the world answers, for the contract test: the card's read, the circle's and filtered ones. */

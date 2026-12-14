@@ -18,7 +18,7 @@ import { frameOf } from "../src/blocks/state-map.js";
 import { berlinRoads } from "./api-world-berlin.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
-import { autohofCharging, autohofFuel, CHARGING_REQUESTS, chargingOptions, ENERGY_REQUESTS } from "./api-world-energy.js";
+import { autohofCharging, autohofFuel, CHARGING_REQUESTS, chargingOptions, ENERGY_REQUESTS, plantedCharging } from "./api-world-energy.js";
 import { germanyNowCredits, germanyNowTopics } from "./api-world-home.js";
 import { stateRoads } from "./api-world-states.js";
 import { transitDisruptions } from "./api-world-punctuality.js";
@@ -331,6 +331,9 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const id = decodeURIComponent(en[2]!);
     const data = en[1] === "charging" ? autohofCharging(id) : autohofFuel(id);
     if (data !== undefined) return { merge: true, data };
+    // #1190: a planted Köln site's own page, the page its place card links
+    const site = en[1] === "charging" ? plantedCharging(id, q.get("lang") ?? "de") : undefined;
+    if (site !== undefined) return { merge: true, data: site, meta: { attribution: attributionOf([site]) } };
   }
   if (path === "/v1/location") {
     const outside = locationOutside(q.get("at"), q.get("include"));

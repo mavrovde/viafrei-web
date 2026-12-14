@@ -12,7 +12,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { aroundItemsOf, renderStationPage, STATION_LIMITS, type StationReads } from "../src/blocks/station-page.js";
+import { aroundItemsOf, BOARD_SHOWN, renderStationPage, STATION_LIMITS, type StationReads } from "../src/blocks/station-page.js";
 import { liftPlaceFirst, stationNowOf } from "../src/lib/place-head.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
@@ -426,5 +426,18 @@ describe("the station page's quieter states (SYNTHETIC rows)", () => {
     expect(text(one(arr, ".stpage__lead")).startsWith(W.live.arrivalsNone.split("{m}")[0] ?? "?")).toBe(true);
     expect(all(one(html, "#pcard-station-board-dep"), ".pcard__note").map(text).filter((x) => x.startsWith(W.live.boardMore.split("{n}")[0] ?? "?"))).toEqual([]);
     expect(all(one(html, "#pcard-station-platforms"), "tr").slice(1).map((r) => all(r, "td").map(text)[0])).toEqual([""]);
+  });
+  it("a board past its fold counts the departures beyond the shown ten once: in the fold's summary, with no second count", () => {
+    const s = snap("listStationDepartures");
+    const d = s.data as { departures: Record<string, unknown>[] } & Record<string, unknown>;
+    // the API's most rows (15) of a window matching 21: ten shown, five folded, six more the answer does not hold
+    const rows = Array.from({ length: STATION_LIMITS.board }, (_, i) => ({ ...d.departures[i % d.departures.length]!, tripId: `t${String(i)}` }));
+    const board = blockOf({ ...s, data: { ...d, departures: rows, window: { ...(d["window"] as object), matched: 21 } } });
+    const dep = one(render("de", { board }), "#pcard-station-board-dep");
+    const word = W.live.boardMore.split("{n}")[0] ?? "?";
+    expect(all(dep, "tr.pcard__dep").length).toBe(STATION_LIMITS.board);
+    expect(text(one(dep, ".pcard__moresum"))).toBe(fill(W.live.boardMore, { n: 21 - BOARD_SHOWN }));
+    expect(all(dep, ".pcard__note").map(text).filter((x) => x.startsWith(word))).toEqual([]);
+    expect(text(dep).split(word).length - 1).toBe(1);
   });
 });

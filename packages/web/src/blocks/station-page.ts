@@ -389,8 +389,11 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
   const capId = `pcard-station-board-${side}-cap`;
   // #1091/#1175 (prod 0.11.7's digest `boardTable`): ten rows shown, the rest folded in the same table under one toggle
   const restId = `pcard-station-${side === "arr" ? "arrivals" : "board"}-rest`;
+  // one count of the departures past those shown (0.11.7 read the whole window and folded all of them under one
+  // "Weitere Abfahrten: n"): the API gives at most STATION_LIMITS.board rows, so the fold's summary counts every match
+  // past the shown ten, those folded and those the window holds beyond the answer, and no second count follows it
   const folded = Math.max(0, deps.length - BOARD_SHOWN);
-  const toggle = folded === 0 ? "" : `<details class="pcard__more pcard__more--rows"><summary class="pcard__moresum" aria-controls="${restId}">${esc(fill(sw.more, { n: folded }))}</summary></details>`;
+  const toggle = folded === 0 ? "" : `<details class="pcard__more pcard__more--rows"><summary class="pcard__moresum" aria-controls="${restId}">${esc(fill(sw.more, { n: Math.max(folded, matched - BOARD_SHOWN) }))}</summary></details>`;
   const html =
     leadP(fill(sw.lead, { t: berlinWhen(lang, atOf(r), now) }) + startsAtText(lang, f, now)) +
     (filtered ? `<p class="stlive__count" role="status">${esc(fill(l.filtered, { n: matched, total: choices.total }))}</p>` : "") +
@@ -399,7 +402,7 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
     // its caption the display's head line (#1083): the side word, the station's name and the Stand, naming the region
     `<div class="stpage__scroll stlive__display" tabindex="0" role="region" aria-labelledby="${capId}">${departuresTable(lang, deps, now, sw.col, { tableClass: "stpage__table pcard__board stlive__board", caption: { id: capId, html: boardCaption(lang, side === "arr" ? l.arrivalsTitle : l.boardTitle, atOf(r), stationNameOf(r.data), now) }, place: (d) => placeWords(lang, choices, d), fold: { shown: BOARD_SHOWN, id: restId }, signed: true })}</div>` +
     toggle +
-    (more > 0 ? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>` : "") +
+    (folded === 0 && more > 0 ? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>` : "") +
     staleHtml(lang, r, now);
   return { html, families, choices };
 }

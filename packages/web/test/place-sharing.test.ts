@@ -4,7 +4,7 @@
  * with a bike, one empty, two Donkey Republic bikes; the time of the newest count; each publisher's line beside the list.
  */
 import { describe, expect, it } from "vitest";
-import { all, first, text } from "@viafrei/design/testing";
+import { all, first, parse, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
@@ -41,7 +41,7 @@ describe("the shared bikes under the stops (0.11.7's sharingHtml)", () => {
       "Appellhofplatz KVB-Rad · 2 Räder frei, davon 2 E-Räder · 600 m",
     ]);
     expect(lines.slice(1)).toEqual(["Ohne Station: 2 frei abgestellte Räder, das nächste 350 m entfernt (davon 1 E-Rad)", "Stand 09:58"]);
-    const credits = text(box ?? html);
+    const credits = text(box ?? parse(html).root);
     for (const a of GBFS) expect(credits).toContain(a.text);
   });
 
@@ -51,7 +51,7 @@ describe("the shared bikes under the stops (0.11.7's sharingHtml)", () => {
     const html = sharingHtml("de", read(empty), NOW);
     expect(all(html, "li")).toEqual([]);
     expect(all(html, ".pcard__note").map(text)).toEqual(["Leihräder im Umkreis von 1,0 km", "4 Leihrad-Stationen im Umkreis, laut aktueller Zählung keine mit ausleihbarem Rad"]);
-    expect(text(first(html, "div.pcard__sharing") ?? html)).not.toContain("Donkey");
+    expect(text(first(html, "div.pcard__sharing") ?? parse(html).root)).not.toContain("Donkey");
   });
 
   it("write nothing for an answer without the part, or with nothing near", () => {
@@ -67,7 +67,7 @@ describe("the shared bikes under the stops (0.11.7's sharingHtml)", () => {
       const card = page.slice(from, page.indexOf("</article>", from));
       expect(card.indexOf('class="pcard__sharing"'), lang).toBeGreaterThan(card.indexOf('class="pcard__foot"'));
       expect(card.indexOf('class="pcard__foot"'), lang).toBeGreaterThan(0);
-      expect(text(first(card, "div.pcard__sharing") ?? ""), lang).toContain(fill(BLOCKS_COPY[lang].place.sharing.lead, { d: distanceText(lang, SHARING_RADIUS_M) }));
+      expect(text(first(card, "div.pcard__sharing") ?? parse("").root), lang).toContain(fill(BLOCKS_COPY[lang].place.sharing.lead, { d: distanceText(lang, SHARING_RADIUS_M) }));
     }
   });
 
