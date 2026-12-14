@@ -222,6 +222,20 @@ function call(p: Plan): Record<string, unknown> {
   return { ...d, realtime: true, realtimeSource: "delfi_siri_et", cancelled: s.cancelled, delayMin: s.delayMin, expectedAt: s.delayMin === null ? null : new Date(at + s.delayMin * MIN_MS).toISOString().replace(".000Z", "Z") };
 }
 
+/** The railway modes: a stop serving one of them is a railway or S-Bahn station (v0.11.7's `RAIL_MODES`). */
+const RAIL_MODES: ReadonlySet<string> = new Set(["rail", "sbahn"]);
+
+/**
+ * The stops in the contract's order (`StopBoardsData.stops`: "the nearest railway or S-Bahn station first wherever it
+ * lies in the radius, then the nearest stops by distance", v0.11.7's `pickFamilies`), at most `limit` (the API's
+ * default 8): the nearest stop serving rail or S-Bahn first, the rest by walking distance, a tie by name.
+ */
+export function stopOrder<T extends Pick<Stop, "name" | "metres" | "lines">>(stops: readonly T[], limit = 8): readonly T[] {
+  const all = [...stops].sort((a, b) => a.metres - b.metres || a.name.localeCompare(b.name, "de"));
+  const station = all.find((s) => s.lines.some(([, mode]) => RAIL_MODES.has(mode)));
+  return station === undefined ? all.slice(0, limit) : [station, ...all.filter((s) => s !== station).slice(0, limit - 1)];
+}
+
 /** The place's stop boards (`listStopBoards` at a 5 km ring): the v0.11.7 stops inside the rich world's window, each stop's Release B parts kept. */
 function stops(body: Envelope, q: URLSearchParams): Envelope {
   const data = body.data as { readonly window?: { readonly from: string; readonly until: string }; readonly stops?: readonly Record<string, unknown>[] };
@@ -232,8 +246,7 @@ function stops(body: Envelope, q: URLSearchParams): Envelope {
   const per = Number(q.get("per_stop") ?? "5");
   const radius = Number(q.get("radius_m") ?? "1000");
   const rich = new Map((data.stops ?? []).map((s) => [String(s["stopId"]), s]));
-  const out = STOPS.filter((s) => s.metres <= radius)
-    .sort((a, b) => a.metres - b.metres)
+  const out = stopOrder(STOPS.filter((s) => s.metres <= radius), Number(q.get("limit") ?? "8"))
     .map((s) => {
       const extra = rich.get(`${s.id}:1:1`);
       const departures = PLANS.filter((p) => p.grp === s.id)

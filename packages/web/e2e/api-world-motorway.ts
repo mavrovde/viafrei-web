@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { NOW } from "./fixture-world.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { MAP_TOWNS } from "./real-towns.js";
+import { clipPolyline, type Pt } from "../src/blocks/map-context.js";
 
 const ago = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
 
@@ -863,6 +864,30 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
       .filter((c) => metres(anchor, c.junction) <= radiusM)
       .flatMap((c) => c.roads.map((o) => ({ road: o.road, exitId: c.junction.id, lamp: o.lamp, lampStale: false, location: { lat: c.junction.lat, lon: c.junction.lon }, otherExit: { exitId: o.junction.id, number: o.junction.number, name: o.junction.name } }))),
     related: [],
-    map: { frame, line, context: { towns: [], network: [], streets: null }, vg250: [] },
+    map: { frame, line, context: aroundContext(road, frame, frameOf), vg250: [] },
   };
+}
+
+/**
+ * The around map's context as the API reads it (viafrei-api `aroundContext`, `roads.AroundNetwork`): the fixture's
+ * Gemeinden whose point lies in the frame, largest first, each ranked by the count from it to the last (never its
+ * population), and every other motorway's chains cut to the frame, by road name. No street layer: the world holds
+ * none (`streets: null`, a key that may read no street).
+ */
+export function aroundContext(road: string, frame: Frame, frameOf: (lat: number, lon: number) => Pt): { readonly towns: readonly { readonly name: string; readonly x: number; readonly y: number; readonly pop: number }[]; readonly network: readonly { readonly road: string; readonly chains: readonly (readonly Pt[])[] }[]; readonly streets: null } {
+  const r = { x0: frame.x, y0: frame.y, x1: frame.x + frame.w, y1: frame.y + frame.h };
+  const inFrame = (q: Pt): boolean => q.x >= r.x0 && q.x <= r.x1 && q.y >= r.y0 && q.y <= r.y1;
+  const placed = [...MAP_TOWNS]
+    .sort((a, b) => b.population - a.population)
+    .flatMap((t) => {
+      const q = frameOf(t.lat, t.lon);
+      return inFrame(q) ? [{ name: t.name, x: q.x, y: q.y }] : [];
+    });
+  const towns = placed.map((t, i) => ({ ...t, pop: placed.length - i }));
+  const network = MOTORWAY_REGISTER.filter((x) => x !== road)
+    .map((x) => ({ road: x, chains: runsOf(motorwayPoints(x)).flatMap((run) => clipPolyline(run.map((p) => frameOf(p.lat, p.lon)), r)) }))
+    .filter((n) => n.chains.length > 0)
+    // Go's cmp.Compare of two strings: byte order ("A1" < "A10" < "A2")
+    .sort((a, b) => (a.road < b.road ? -1 : a.road > b.road ? 1 : 0));
+  return { towns, network, streets: null };
 }

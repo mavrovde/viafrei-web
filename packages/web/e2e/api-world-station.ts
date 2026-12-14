@@ -480,16 +480,39 @@ const MODES: Readonly<Record<string, readonly string[]>> = {
   "koeln-hbf": ["rail", "tram", "bus"],
 };
 
+/** The realtime family the station board's departure counts read (the world's SIRI ET calls, as the rail-delays layer credits them). */
+export const AFFECTED_REALTIME: readonly string[] = ["delfi_siri_et"];
+/** The lift families the world's key may read (its stations' DB FaSta units and KVB's), credited whether a lift is out or none. */
+export const AFFECTED_LIFT_FAMILIES: readonly string[] = ["db_fasta", "kvb_aufzugsstoerung"];
+
 /**
  * GET /v1/affected-stations (#1087): the fixture's two stations with something to say now — Köln Hbf with cancelled and
- * late departures and a lift out, Aachen Hbf late with an alert — in the API's row shape, most affected first.
+ * late departures and a lift out, Aachen Hbf late with an alert — in the API's row shape, most affected first. Each
+ * row's `families` are the contract's: the stop's own first, then those of the departures, alerts and lifts counted,
+ * then the register's that names it (`slug`, `displayName`).
  */
 export function affectedStations(): readonly Record<string, unknown>[] {
   const row = (r: StationRecord, n: { cancelled: number; late: number; alerts: number; liftsOut: number }): Record<string, unknown> => ({
     id: `stada:${r.station_no}`, name: r.name, location: { lat: r.lat, lon: r.lon }, stopCode: r.ifopt, eva: r.eva_nos[0] ?? null, evaNumbers: r.eva_nos,
-    districtCode: null, modes: ["rail"], distanceM: null, sourceFamily: "delfi_static", ...n, slug: r.slug, displayName: r.name, families: ["delfi_static"],
+    districtCode: null, modes: ["rail"], distanceM: null, sourceFamily: "delfi_static", ...n, slug: r.slug, displayName: r.name,
+    families: [
+      "delfi_static",
+      ...(n.cancelled + n.late > 0 ? AFFECTED_REALTIME : []),
+      ...(n.alerts > 0 ? ["service_alerts_gtfsrt"] : []),
+      ...(n.liftsOut > 0 ? ["db_fasta"] : []),
+      "db_stada",
+    ],
   });
   return [row(RECORDS["koeln-hbf"]!, { cancelled: 2, late: 5, alerts: 0, liftsOut: 1 }), row(RECORDS["aachen-hbf"]!, { cancelled: 0, late: 3, alerts: 1, liftsOut: 0 })];
+}
+
+/**
+ * The station board's credits as the API gives them (viafrei-api `AffectedStations`): the lift families the key may
+ * read, every realtime family the counts read (a listed station affected by it or not) and every family a row's
+ * figures came from.
+ */
+export function affectedFamilies(rows: readonly Record<string, unknown>[]): readonly string[] {
+  return [...new Set([...AFFECTED_LIFT_FAMILIES, ...AFFECTED_REALTIME, ...rows.flatMap((r) => (Array.isArray(r["families"]) ? (r["families"] as unknown[]).filter((f): f is string => typeof f === "string") : []))])].sort();
 }
 
 /**

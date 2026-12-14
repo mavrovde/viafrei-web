@@ -22,7 +22,7 @@ import { autohofCharging, autohofFuel, CHARGING_REQUESTS, chargingOptions, ENERG
 import { germanyNowCredits, germanyNowTopics } from "./api-world-home.js";
 import { stateRoads } from "./api-world-states.js";
 import { transitDisruptions } from "./api-world-punctuality.js";
-import { affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
+import { affectedFamilies, affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
 
 
 /** A keyed answer: the body's `data`, and its `meta.page` when the operation pages; `status` 404: the API knows no such key. */
@@ -359,7 +359,7 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   }
   if (path === "/v1/affected-stations") {
     const data = affectedStations();
-    return { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+    return { data, meta: { ...NO_NOTES, attribution: attributionOf({ sources: affectedFamilies(data) }) } };
   }
   if (path === "/v1/stations") {
     const data = stationsNear(q);
@@ -460,7 +460,10 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     }
     if (mw[2] === "around") {
       const data = motorwayAround(road, q, frameOf);
-      return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf({ sources: ["autobahn"] }) } };
+      // the contract's example credits the Autobahn GmbH's reports and the BASt LCL's line; the API adds the towns'
+      // family when the frame holds a town (`aroundContext`: the town layer's families, only with a town drawn)
+      const towns = (data as { map?: { context?: { towns?: readonly unknown[] } } } | undefined)?.map?.context?.towns ?? [];
+      return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf({ sources: ["autobahn", "bast_lcl", ...(towns.length > 0 ? ["bkg_gvisys"] : [])] }) } };
     }
   }
   return undefined;
