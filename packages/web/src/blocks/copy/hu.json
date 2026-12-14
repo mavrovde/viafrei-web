@@ -1041,7 +1041,14 @@
         "windowOf": "az utolsó {min} perc, {late} percnél több késésnek számít",
         "kreis": "járás: {n}",
         "error": "A késő járatok arányát most nem tudjuk megadni."
-      }
+      },
+      "alert": "Zavar",
+      "alertLines": "vonal: {lines}",
+      "alertAt": "megálló: {stops}",
+      "alertUntil": "eddig: {t}",
+      "alertsAll": "Minden közlemény ({n})",
+      "alertsMore": "További közlemények: {n}",
+      "germanOnly": "A közlekedési vállalatok saját közleményszövegei a német oldalon olvashatók."
     },
     "sharing": {
       "lead": "Közbringák {d} körzetben",

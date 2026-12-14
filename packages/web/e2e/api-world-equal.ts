@@ -24,7 +24,7 @@
  * owner's list names these counts, the live answers and their freshness, and nothing here is tuned toward a cap.
  */
 import { NOW } from "./fixture-world.js";
-import { BRESLAUER_ALERT, attributionOf, departure, plan, stationDepartures, type Plan } from "./api-world-station.js";
+import { attributionOf, departure, plan, stationDepartures, type Plan } from "./api-world-station.js";
 
 type Envelope = { data?: unknown; meta?: Record<string, unknown> };
 type Point = { readonly lat: number; readonly lon: number };
@@ -263,8 +263,20 @@ export function sharingPart(now: Date = NOW): Record<string, unknown> {
   return { stations, stationsInRadius: stations.length, vehicles: { count: nearest.length, electric: 1, atLeast: false, nearest } };
 }
 
+/**
+ * `ALERT_ROWS` (v0.11.7 lines 696–736): the three service alerts the place's stops card listed ("Alle Meldungen (3)"),
+ * headlines past `ALERT_FULL`, one carried by both alert feeds. In the API's shape each rides on the stops it was chosen
+ * for: by its lines (the S11's, the RE9's stops) or by the stop it names (fx-a2, Köln Hbf); `namesStop` only there.
+ */
+const ALERT_LONG = " Fahrgäste nutzen bitte die Ersatzhaltestellen, die vor Ort ausgeschildert sind; Fahrräder können in den Ersatzbussen nicht mitgenommen werden, Fahrgäste mit Rollstuhl wenden sich bitte an das Servicepersonal, das an den Bahnsteigen und an den Ersatzhaltestellen bereitsteht.";
+const PLACE_ALERTS: readonly { readonly header: string; readonly lines: readonly string[]; readonly untilMin: number | null; readonly families: readonly string[]; readonly on: readonly string[]; readonly names: readonly string[] }[] = [
+  { header: `S11: Bauarbeiten zwischen Köln Hbf und Köln-Dellbrück, Ersatzverkehr mit Bussen.${ALERT_LONG}`, lines: ["S11"], untilMin: 5 * 1440, families: ["service_alerts_gtfsrt", "service_alerts_siri_sx"], on: [HBF, HANSARING], names: [] },
+  { header: `Köln Hbf: Aufzug zu Gleis 4/5 außer Betrieb, bitte nutzen Sie den Aufzug zu Gleis 6/7 und den Übergang im Untergeschoss.${ALERT_LONG}`, lines: [], untilMin: 2 * 1440, families: ["service_alerts_gtfsrt"], on: [HBF], names: [HBF] },
+  { header: `RE9: Zugausfälle zwischen Köln Messe/Deutz und Siegen Hbf wegen einer Signalstörung, Ersatzverkehr wird eingerichtet.${ALERT_LONG}`, lines: ["RE9"], untilMin: null, families: ["service_alerts_gtfsrt"], on: [DEUTZ], names: [] },
+];
+
 /** The place's stop boards (`listStopBoards` at a 5 km ring): the v0.11.7 stops inside the rich world's window, each stop's Release B parts kept. */
-function stops(body: Envelope, q: URLSearchParams): Envelope {
+function stops(body: Envelope, q: URLSearchParams, now: Date): Envelope {
   const data = body.data as { readonly window?: { readonly from: string; readonly until: string }; readonly stops?: readonly Record<string, unknown>[] };
   if (data.window === undefined) return body;
   const window = data.window;
@@ -287,14 +299,15 @@ function stops(body: Envelope, q: URLSearchParams): Envelope {
       return {
         id: `1:${s.id}:1:1`, name: s.name, stopId: `${s.id}:1:1`, distanceM: s.metres, slug: s.slug, location: stopPoint(s), departures,
         lines: s.lines.map(([line, mode]) => ({ line, mode })),
-        alerts: s.id === BRESLAUER ? [{ header: BRESLAUER_ALERT, lines: ["132"], until: window.until }] : [],
+        alerts: PLACE_ALERTS.filter((x) => x.on.includes(s.id)).map((x) => ({ header: x.header, lines: x.lines, until: x.untilMin === null ? null : iso(new Date(now.getTime() + x.untilMin * MIN_MS)), sourceFamilies: x.families, namesStop: x.names.includes(s.id) })),
         ...(extra?.["survey"] === undefined ? {} : { survey: extra["survey"] }),
         ...(extra?.["facilities"] === undefined ? {} : { facilities: extra["facilities"] }),
       };
     });
   const sharing = (q.get("include") ?? "").split(",").includes("sharing");
   const families = ["delfi_static", "delfi_siri_et", "tripupdates", ...(sharing ? ["gbfs_donkey", "gbfs_nextbike"] : [])];
-  return { ...body, data: { ...data, stops: out, ...(sharing ? { sharing: sharingPart() } : {}) }, meta: { ...stationStamps(body.meta), attribution: recredit(body.meta, families, new Set()) } };
+  const alerted = [...new Set(PLACE_ALERTS.flatMap((x) => x.families))];
+  return { ...body, data: { ...data, stops: out, alertsTotal: PLACE_ALERTS.length, ...(sharing ? { sharing: sharingPart() } : {}) }, meta: { ...stationStamps(body.meta), attribution: recredit(body.meta, [...families, ...alerted], new Set()) } };
 }
 
 /**
@@ -353,7 +366,7 @@ export function equalOver(body: Envelope, path: string, q: URLSearchParams, now:
   if (path === "/v1/road-conditions") return roads(body, q, at, now);
   if (path === "/v1/weather-risk") return weather(body, now);
   if (path === "/v1/speed-cameras") return speed(body);
-  if (path === "/v1/stop-boards" && Number(q.get("radius_m") ?? "0") >= PLACE_STOPS_M) return stops(body, q);
+  if (path === "/v1/stop-boards" && Number(q.get("radius_m") ?? "0") >= PLACE_STOPS_M) return stops(body, q, now);
   if (path === "/v1/nearby" && metres(at, KOELN_HBF) <= STATION_POINT_M) return stationNearby(body);
   // the stations near Köln Hbf: none, as the v0.11.7 fixture answered the station page's neighbour statement
   // (`STATION_EMPTY`, line 1422: `STATION_NEIGHBOURS_SQL`); its connections card listed no station

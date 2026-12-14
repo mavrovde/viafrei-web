@@ -1106,7 +1106,14 @@
         "windowOf": "posledných {min} minút, viac ako {late} minút sa počíta ako meškanie",
         "kreis": "okres {n}",
         "error": "Podiel meškajúcich jázd teraz nevieme uviesť."
-      }
+      },
+      "alert": "Porucha",
+      "alertLines": "linka {lines}",
+      "alertAt": "na zastávke {stops}",
+      "alertUntil": "do {t}",
+      "alertsAll": "Všetky hlásenia ({n})",
+      "alertsMore": "Ďalšie hlásenia: {n}",
+      "germanOnly": "Vlastné znenie hlásení dopravných podnikov je na nemeckej stránke."
     },
     "sharing": {
       "lead": "Zdieľané bicykle do {d}",

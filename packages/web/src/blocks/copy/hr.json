@@ -1076,7 +1076,14 @@
         "windowOf": "posljednjih {min} minuta, više od {late} minuta računa se kao kašnjenje",
         "kreis": "okrug {n}",
         "error": "Udio vožnji s kašnjenjem trenutačno ne možemo navesti."
-      }
+      },
+      "alert": "Smetnja",
+      "alertLines": "linija {lines}",
+      "alertAt": "stanica: {stops}",
+      "alertUntil": "do {t}",
+      "alertsAll": "Sve obavijesti ({n})",
+      "alertsMore": "Daljnje obavijesti: {n}",
+      "germanOnly": "Izvorni tekst obavijesti prijevoznika nalazi se na njemačkoj stranici."
     },
     "sharing": {
       "lead": "Bicikli za najam u krugu od {d}",

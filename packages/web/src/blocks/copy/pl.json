@@ -1111,7 +1111,14 @@
         "windowOf": "ostatnie {min} minut, ponad {late} minut liczy się jako opóźnienie",
         "kreis": "powiat {n}",
         "error": "Nie możemy teraz podać udziału opóźnionych kursów."
-      }
+      },
+      "alert": "Utrudnienie",
+      "alertLines": "linia {lines}",
+      "alertAt": "przystanki: {stops}",
+      "alertUntil": "do {t}",
+      "alertsAll": "Wszystkie komunikaty ({n})",
+      "alertsMore": "Kolejne komunikaty: {n}",
+      "germanOnly": "Oryginalna treść komunikatów przewoźników jest na niemieckiej stronie."
     },
     "sharing": {
       "lead": "Rowery miejskie w promieniu {d}",

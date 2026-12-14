@@ -1041,7 +1041,14 @@
         "windowOf": "son {min} dakika, {late} dakikadan fazlası gecikme sayılır",
         "kreis": "{n} ilçesi",
         "error": "Geciken seferlerin oranını şu anda veremiyoruz."
-      }
+      },
+      "alert": "Aksaklık bildirimi",
+      "alertLines": "hat {lines}",
+      "alertAt": "{stops} durağında",
+      "alertUntil": "{t} saatine kadar",
+      "alertsAll": "Tüm bildirimler ({n})",
+      "alertsMore": "Diğer bildirimler: {n}",
+      "germanOnly": "Ulaşım şirketlerinin bildirim metinleri Almanca sayfadadır."
     },
     "sharing": {
       "lead": "{d} çevresinde kiralık bisikletler",

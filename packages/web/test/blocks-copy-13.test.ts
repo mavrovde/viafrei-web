@@ -33,9 +33,9 @@ const HOLES_DIFFER: Readonly<Record<string, readonly Lang[]>> = { "mw.seo.endsLa
 /**
  * Empty-value exceptions. `state.alert.germanOnly` and `news.germanOnly` say "the publisher's own words are on the
  * German page"; on the German page that sentence has nothing to say, so German's is empty and the pages
- * (`state-page.ts`, `news-traffic.ts`) print nothing for an empty one.
+ * (`state-page.ts`, `news-traffic.ts`, the stops card's alerts in `place-alerts.ts`) print nothing for an empty one.
  */
-const EMPTY_OK: Readonly<Record<string, readonly Lang[]>> = { "state.alert.germanOnly": ["de"], "news.germanOnly": ["de"], "road.germanOnly": ["de"] };
+const EMPTY_OK: Readonly<Record<string, readonly Lang[]>> = { "state.alert.germanOnly": ["de"], "news.germanOnly": ["de"], "road.germanOnly": ["de"], "place.stations.germanOnly": ["de"] };
 /**
  * Empty list places, in every language. `mw.roadWeather.cls` is read by the issuer's road-condition class, which
  * the contract numbers 1 to 6 (`RoadForecastHour.roadCondition`, minimum 1): place 0 is never read and is empty.

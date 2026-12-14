@@ -66,6 +66,7 @@ import { departuresFold, lastPlannedOf } from "../lib/card-more.js";
 import { placeMapHtml, roadMark, svgNameHtml, type PlaceMapMark } from "./place-map.js";
 import { placeLorry, type PlaceLorry } from "./place-lorry.js";
 import { sharingHtml } from "./place-sharing.js";
+import { stopAlertsHtml } from "./place-alerts.js";
 import { t } from "../i18n/index.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
@@ -979,8 +980,10 @@ function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: Blo
   });
   // a survey said on a stop is credited beside the departures (its family is the survey's `source`)
   const surveyed = shown.flatMap(({ st }) => [...(isObj(st["survey"]) && stopSurveyLine(lang, st["survey"]) !== "" ? [st["survey"]["source"]] : []), ...facilityFamiliesOf(st["facilities"])]);
-  const families = [...shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])), ...surveyed].map((f) => ({ sourceFamily: f }));
-  const body = before + lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + cardList(items, fold) + after + staleHtml(lang, r, now);
+  // 0.11.7's alerts under the stops: the first in a line, "Alle Meldungen (N)" in a fold, each shown one credited
+  const alerts = stopAlertsHtml(lang, r, now);
+  const families = [...shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])), ...surveyed, ...alerts.families].map((f) => ({ sourceFamily: f }));
+  const body = before + lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + cardList(items, fold) + alerts.html + after + staleHtml(lang, r, now);
   const linksDecided = credit !== null && shown.some(({ st }) => { const s = str(st["slug"]); return links(s) && decided?.has(s) === true; });
   const credited = new Set(families.map((f) => f.sourceFamily).filter((f): f is string => typeof f === "string"));
   const cancelled = shown.some(({ deps }) => deps.some((x) => x.cancelled));

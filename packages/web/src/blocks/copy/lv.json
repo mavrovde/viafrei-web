@@ -1076,7 +1076,14 @@
         "windowOf": "pēdējās {min} minūtes, par kavējumu uzskata vairāk nekā {late} minūtes",
         "kreis": "apriņķis {n}",
         "error": "Pašlaik nevaram sniegt kavēto braucienu daļu."
-      }
+      },
+      "alert": "Traucējums",
+      "alertLines": "līnijas: {lines}",
+      "alertAt": "pieturās: {stops}",
+      "alertUntil": "līdz {t}",
+      "alertsAll": "Visi paziņojumi ({n})",
+      "alertsMore": "Citi paziņojumi: {n}",
+      "germanOnly": "Transporta uzņēmumu oriģinālais paziņojumu formulējums ir vāciskajā lapā."
     },
     "sharing": {
       "lead": "Koplietošanas velosipēdi {d} rādiusā",

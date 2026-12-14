@@ -1042,7 +1042,14 @@
         "windowOf": "ultimi {min} minuti, conta come ritardo oltre {late} minuti",
         "kreis": "circondario di {n}",
         "error": "Al momento non possiamo indicare la percentuale di corse in ritardo."
-      }
+      },
+      "alert": "Disservizio",
+      "alertLines": "linea {lines}",
+      "alertAt": "presso {stops}",
+      "alertUntil": "fino al {t}",
+      "alertsAll": "Tutti gli avvisi ({n})",
+      "alertsMore": "Altri avvisi: {n}",
+      "germanOnly": "Il testo originale degli avvisi delle aziende di trasporto si trova nella pagina in tedesco."
     },
     "sharing": {
       "lead": "Bici condivise entro {d}",

@@ -1042,7 +1042,14 @@
         "windowOf": "{min} dernières minutes, retard compté au-delà de {late} minutes",
         "kreis": "arrondissement de {n}",
         "error": "Nous ne pouvons pas indiquer la part des trajets en retard pour le moment."
-      }
+      },
+      "alert": "Perturbation",
+      "alertLines": "ligne {lines}",
+      "alertAt": "à {stops}",
+      "alertUntil": "jusqu’à {t}",
+      "alertsAll": "Tous les avis ({n})",
+      "alertsMore": "Autres avis : {n}",
+      "germanOnly": "Le texte original des avis des entreprises de transport figure sur la page allemande."
     },
     "sharing": {
       "lead": "Vélos en libre-service dans un rayon de {d}",

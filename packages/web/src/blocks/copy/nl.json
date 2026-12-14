@@ -1041,7 +1041,14 @@
         "windowOf": "laatste {min} minuten, meer dan {late} minuten telt als te laat",
         "kreis": "district {n}",
         "error": "Het aandeel vertraagde ritten kunnen we nu niet geven."
-      }
+      },
+      "alert": "Storing",
+      "alertLines": "lijn {lines}",
+      "alertAt": "bij {stops}",
+      "alertUntil": "tot {t}",
+      "alertsAll": "Alle meldingen ({n})",
+      "alertsMore": "Meer meldingen: {n}",
+      "germanOnly": "De eigen tekst van de vervoerders bij de meldingen staat op de Duitse pagina."
     },
     "sharing": {
       "lead": "Deelfietsen binnen {d}",

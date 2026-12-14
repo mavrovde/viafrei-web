@@ -1041,7 +1041,14 @@
         "windowOf": "seneste {min} minutter, mere end {late} minutter tæller som forsinket",
         "kreis": "kredsen {n}",
         "error": "Andelen af forsinkede afgange kan vi ikke oplyse lige nu."
-      }
+      },
+      "alert": "Driftsforstyrrelse",
+      "alertLines": "linje {lines}",
+      "alertAt": "ved {stops}",
+      "alertUntil": "indtil {t}",
+      "alertsAll": "Alle meldinger ({n})",
+      "alertsMore": "Flere meldinger: {n}",
+      "germanOnly": "Trafikselskabernes egen ordlyd af meldingerne står på den tyske side."
     },
     "sharing": {
       "lead": "Delecykler inden for {d}",

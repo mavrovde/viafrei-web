@@ -1041,7 +1041,14 @@
         "windowOf": "last {min} minutes, more than {late} minutes counts as late",
         "kreis": "district of {n}",
         "error": "We cannot give the share of late trips right now."
-      }
+      },
+      "alert": "Disruption",
+      "alertLines": "line {lines}",
+      "alertAt": "at {stops}",
+      "alertUntil": "until {t}",
+      "alertsAll": "All notices ({n})",
+      "alertsMore": "Further notices: {n}",
+      "germanOnly": "The transport companies' own wording of the notices is on the German page."
     },
     "sharing": {
       "lead": "Shared bikes within {d}",

@@ -1042,7 +1042,14 @@
         "windowOf": "últimos {min} minutos; más de {late} minutos cuenta como retraso",
         "kreis": "distrito de {n}",
         "error": "No podemos dar en este momento la proporción de trayectos con retraso."
-      }
+      },
+      "alert": "Incidencia",
+      "alertLines": "línea {lines}",
+      "alertAt": "en {stops}",
+      "alertUntil": "hasta {t}",
+      "alertsAll": "Todos los avisos ({n})",
+      "alertsMore": "Otros avisos: {n}",
+      "germanOnly": "El texto original de los avisos de las empresas de transporte está en la página en alemán."
     },
     "sharing": {
       "lead": "Bicicletas compartidas en un radio de {d}",

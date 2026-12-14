@@ -1076,7 +1076,14 @@
         "windowOf": "ultimele {min} de minute, peste {late} minute contează ca întârziere",
         "kreis": "districtul {n}",
         "error": "Momentan nu putem indica ponderea curselor întârziate."
-      }
+      },
+      "alert": "Anunț de perturbare",
+      "alertLines": "linia {lines}",
+      "alertAt": "la {stops}",
+      "alertUntil": "până la {t}",
+      "alertsAll": "Toate anunțurile ({n})",
+      "alertsMore": "Alte anunțuri: {n}",
+      "germanOnly": "Textele anunțurilor companiilor de transport sunt pe pagina în germană."
     },
     "sharing": {
       "lead": "Biciclete de închiriat pe o rază de {d}",

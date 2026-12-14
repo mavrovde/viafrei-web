@@ -1041,7 +1041,14 @@
         "windowOf": "letzte {min} Minuten, mehr als {late} Minuten zählt als verspätet",
         "kreis": "Kreis {n}",
         "error": "Den Anteil verspäteter Fahrten können wir gerade nicht nennen."
-      }
+      },
+      "alert": "Störung",
+      "alertLines": "Linie {lines}",
+      "alertAt": "an {stops}",
+      "alertUntil": "bis {t}",
+      "alertsAll": "Alle Meldungen ({n})",
+      "alertsMore": "Weitere Meldungen: {n}",
+      "germanOnly": ""
     },
     "sharing": {
       "lead": "Leihräder im Umkreis von {d}",
