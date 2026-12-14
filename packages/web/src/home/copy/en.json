@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Cities that form a district of their own, with the most trips in the window. The city is the district in the stop's ID (DHID), named from the BKG municipality register — derived on every read, stored nowhere.",
     "tile.punctuality.noCities": "No city with a district of its own is reporting trips right now.",
     "tile.punctuality.landsSummary": "All 16 federal states",
-    "tile.punctuality.landsRanked": "Most observed trips first; each bar is measured against the highest share on the list.",
+    "tile.punctuality.landsRanked": "Most trips first; each bar is measured against the highest share on the list.",
     "tile.punctuality.colLand": "State",
     "tile.punctuality.colTrips": "Trips",
     "tile.punctuality.colLate": "Late",
