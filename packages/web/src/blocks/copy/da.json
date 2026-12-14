@@ -1031,7 +1031,46 @@
         "travelator": "Rullefortove",
         "other": "Andre anlæg"
       },
-      "outOfService": "ude af drift"
+      "outOfService": "ude af drift",
+      "punct": {
+        "share": "{late} af {observed} afgange forsinket ({pct} %) — {area}",
+        "skipped": "afgange, der springer et stop over: {n}",
+        "busTram": "Talt er busser og sporvogne fra VRN’s realtidsdata; tog indgår ikke.",
+        "withheld": "For {area} viser vi ingen andel lige nu: de meldte data rækker ikke til det.",
+        "window": "seneste 30 minutter, mere end 5 minutter tæller som forsinket",
+        "windowOf": "seneste {min} minutter, mere end {late} minutter tæller som forsinket",
+        "kreis": "kredsen {n}",
+        "error": "Andelen af forsinkede afgange kan vi ikke oplyse lige nu."
+      },
+      "alert": "Driftsforstyrrelse",
+      "alertLines": "linje {lines}",
+      "alertAt": "ved {stops}",
+      "alertUntil": "indtil {t}",
+      "alertsAll": "Alle meldinger ({n})",
+      "alertsMore": "Flere meldinger: {n}",
+      "germanOnly": "Trafikselskabernes egen ordlyd af meldingerne står på den tyske side."
+    },
+    "sharing": {
+      "lead": "Delecykler inden for {d}",
+      "leadNear": "Delecykler i nærheden",
+      "bikes": {
+        "one": "{n} cykel ledig",
+        "other": "{n} cykler ledige"
+      },
+      "electric": {
+        "one": "heraf {n} elcykel",
+        "other": "heraf {n} elcykler"
+      },
+      "floating": {
+        "one": "Uden station: {n} frit parkeret cykel, {d} væk",
+        "other": "Uden station: {n} frit parkerede cykler, den nærmeste {d} væk"
+      },
+      "atLeast": "mindst {n}",
+      "noneAvailable": {
+        "one": "{n} delecykelstation i nærheden, ifølge den aktuelle optælling uden cykel at leje",
+        "other": "{n} delecykelstationer i nærheden, ifølge den aktuelle optælling ingen med en cykel at leje"
+      },
+      "at": "pr. {t}"
     },
     "needs": {
       "lead": "De nærmeste inden for {d} ifølge OpenStreetMap",
@@ -1327,7 +1366,8 @@
       "heavyTransportNote": "Nettet for særtransport og tung transport hjælper ved en ansøgning i VEMAGS og er ingen tilladelse: en særtransport eller tung transport kræver sin egen tilladelse eller dispensation (§ 29 Abs. 3, § 46 Abs. 1 StVO), og skiltningen på stedet gælder. Nettet er LBV’s sammenstilling af de oftest benyttede ruter; det angiver ingen tilladte mål, vægte eller akseltryk, og den rute, en transport må køre, fastsættes af dens tilladelse.",
       "noneListed": "ingen begrænsning for lastbiler registreret inden for {km} km ({who}) — det er ingen frigivelse, skiltningen på stedet gælder",
       "direction": "retning {dir}"
-    }
+    },
+    "badgeAttention": "Bemærk"
   },
   "board": {
     "colTime": "Tid",

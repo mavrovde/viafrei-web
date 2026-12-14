@@ -1032,7 +1032,46 @@
         "travelator": "Tapetes rolantes",
         "other": "Outros equipamentos"
       },
-      "outOfService": "fora de serviço"
+      "outOfService": "fora de serviço",
+      "punct": {
+        "share": "viagens atrasadas: {late} de {observed} ({pct}%) — {area}",
+        "skipped": "viagens que saltam uma paragem: {n}",
+        "busTram": "São contados autocarros e elétricos a partir dos dados em tempo real do VRN; os comboios não estão incluídos.",
+        "withheld": "Para {area} não mostramos neste momento nenhuma percentagem: os dados comunicados não são suficientes.",
+        "window": "últimos 30 minutos, mais de 5 minutos conta como atraso",
+        "windowOf": "últimos {min} minutos, mais de {late} minutos conta como atraso",
+        "kreis": "distrito de {n}",
+        "error": "Neste momento não podemos indicar a percentagem de viagens atrasadas."
+      },
+      "alert": "Perturbação",
+      "alertLines": "linha {lines}",
+      "alertAt": "em {stops}",
+      "alertUntil": "até {t}",
+      "alertsAll": "Todos os avisos ({n})",
+      "alertsMore": "Mais avisos: {n}",
+      "germanOnly": "O texto original dos avisos das empresas de transporte está na página em alemão."
+    },
+    "sharing": {
+      "lead": "Bicicletas partilhadas num raio de {d}",
+      "leadNear": "Bicicletas partilhadas nas proximidades",
+      "bikes": {
+        "one": "{n} bicicleta disponível",
+        "other": "{n} bicicletas disponíveis"
+      },
+      "electric": {
+        "one": "das quais {n} elétrica",
+        "other": "das quais {n} elétricas"
+      },
+      "floating": {
+        "one": "Sem estação: {n} bicicleta estacionada aqui perto, a {d}",
+        "other": "Sem estação: {n} bicicletas estacionadas aqui perto, a mais próxima a {d}"
+      },
+      "atLeast": "pelo menos {n}",
+      "noneAvailable": {
+        "one": "{n} estação de bicicletas partilhadas nas proximidades, segundo a contagem atual sem bicicleta para alugar",
+        "other": "{n} estações de bicicletas partilhadas nas proximidades, segundo a contagem atual nenhuma com bicicleta para alugar"
+      },
+      "at": "dados das {t}"
     },
     "needs": {
       "lead": "Os mais próximos num raio de {d}, segundo o OpenStreetMap",
@@ -1328,7 +1367,8 @@
       "heavyTransportNote": "A rede para transportes especiais e pesados ajuda no pedido no VEMAGS e não é uma autorização: um transporte especial ou pesado precisa da sua própria autorização ou licença (§ 29 Abs. 3, § 46 Abs. 1 StVO), e aplica-se a sinalização no local. A rede é a compilação do LBV dos percursos mais frequentemente necessários; não indica dimensões, pesos ou cargas por eixo admitidos, e o percurso que um transporte pode fazer é o fixado na sua autorização.",
       "noneListed": "nenhuma restrição a pesados registada num raio de {km} km ({who}) — isto não é uma autorização, aplica-se a sinalização no local",
       "direction": "sentido {dir}"
-    }
+    },
+    "badgeAttention": "Atenção"
   },
   "board": {
     "colTime": "Hora",

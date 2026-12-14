@@ -1101,7 +1101,54 @@
         "travelator": "Chodniki ruchome",
         "other": "Inne urządzenia"
       },
-      "outOfService": "nieczynne"
+      "outOfService": "nieczynne",
+      "punct": {
+        "share": "opóźnione kursy: {late} z {observed} ({pct}%) — {area}",
+        "skipped": "kursy z pominiętym przystankiem: {n}",
+        "busTram": "Liczone są autobusy i tramwaje z danych w czasie rzeczywistym VRN; nie ma w nich pociągów.",
+        "withheld": "Dla obszaru {area} nie pokazujemy teraz udziału: zgłoszone dane nie wystarczają.",
+        "window": "ostatnie 30 minut, ponad 5 minut liczy się jako opóźnienie",
+        "windowOf": "ostatnie {min} minut, ponad {late} minut liczy się jako opóźnienie",
+        "kreis": "powiat {n}",
+        "error": "Nie możemy teraz podać udziału opóźnionych kursów."
+      },
+      "alert": "Utrudnienie",
+      "alertLines": "linia {lines}",
+      "alertAt": "przystanki: {stops}",
+      "alertUntil": "do {t}",
+      "alertsAll": "Wszystkie komunikaty ({n})",
+      "alertsMore": "Kolejne komunikaty: {n}",
+      "germanOnly": "Oryginalna treść komunikatów przewoźników jest na niemieckiej stronie."
+    },
+    "sharing": {
+      "lead": "Rowery miejskie w promieniu {d}",
+      "leadNear": "Rowery miejskie w pobliżu",
+      "bikes": {
+        "one": "{n} wolny rower",
+        "few": "{n} wolne rowery",
+        "many": "{n} wolnych rowerów",
+        "other": "{n} wolnego roweru"
+      },
+      "electric": {
+        "one": "w tym {n} rower elektryczny",
+        "few": "w tym {n} rowery elektryczne",
+        "many": "w tym {n} rowerów elektrycznych",
+        "other": "w tym {n} roweru elektrycznego"
+      },
+      "floating": {
+        "one": "Bez stacji: {n} rower zaparkowany w pobliżu, {d} stąd",
+        "few": "Bez stacji: {n} rowery zaparkowane w pobliżu, najbliższy {d} stąd",
+        "many": "Bez stacji: {n} rowerów zaparkowanych w pobliżu, najbliższy {d} stąd",
+        "other": "Bez stacji: {n} roweru zaparkowanego w pobliżu, najbliższy {d} stąd"
+      },
+      "atLeast": "co najmniej {n}",
+      "noneAvailable": {
+        "one": "{n} stacja rowerowa w pobliżu, według bieżącego stanu bez roweru do wypożyczenia",
+        "few": "{n} stacje rowerowe w pobliżu, według bieżącego stanu żadna z rowerem do wypożyczenia",
+        "many": "{n} stacji rowerowych w pobliżu, według bieżącego stanu żadna z rowerem do wypożyczenia",
+        "other": "{n} stacji rowerowej w pobliżu, według bieżącego stanu żadna z rowerem do wypożyczenia"
+      },
+      "at": "stan {t}"
     },
     "needs": {
       "lead": "Najbliższe w promieniu {d}, według OpenStreetMap",
@@ -1407,7 +1454,8 @@
       "heavyTransportNote": "Sieć dla transportów ponadgabarytowych i ciężkich pomaga przy wniosku w VEMAGS i nie jest zezwoleniem: transport ponadgabarytowy lub ciężki potrzebuje własnego zezwolenia lub pozwolenia (§ 29 Abs. 3, § 46 Abs. 1 StVO), a obowiązują znaki na miejscu. Sieć to zestawienie LBV najczęściej potrzebnych tras; nie podaje dopuszczalnych wymiarów, mas ani nacisków osi, a trasę, którą transport może jechać, wyznacza jego zezwolenie.",
       "noneListed": "w promieniu {km} km brak zarejestrowanego ograniczenia dla ciężarówek ({who}) — to nie jest zgoda na przejazd, obowiązują znaki na miejscu",
       "direction": "kierunek {dir}"
-    }
+    },
+    "badgeAttention": "Uwaga"
   },
   "board": {
     "colTime": "Godzina",

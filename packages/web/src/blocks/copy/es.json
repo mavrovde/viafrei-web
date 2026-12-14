@@ -1032,7 +1032,46 @@
         "travelator": "Cintas transportadoras",
         "other": "Otras instalaciones"
       },
-      "outOfService": "fuera de servicio"
+      "outOfService": "fuera de servicio",
+      "punct": {
+        "share": "{late} de {observed} trayectos con retraso ({pct} %): {area}",
+        "skipped": "trayectos que omiten una parada: {n}",
+        "busTram": "Se cuentan autobuses y tranvías de los datos en tiempo real del VRN; no incluyen trenes.",
+        "withheld": "Ahora mismo no mostramos ninguna proporción para {area}: los datos notificados no bastan.",
+        "window": "últimos 30 minutos; más de 5 minutos cuenta como retraso",
+        "windowOf": "últimos {min} minutos; más de {late} minutos cuenta como retraso",
+        "kreis": "distrito de {n}",
+        "error": "No podemos dar en este momento la proporción de trayectos con retraso."
+      },
+      "alert": "Incidencia",
+      "alertLines": "línea {lines}",
+      "alertAt": "en {stops}",
+      "alertUntil": "hasta {t}",
+      "alertsAll": "Todos los avisos ({n})",
+      "alertsMore": "Otros avisos: {n}",
+      "germanOnly": "El texto original de los avisos de las empresas de transporte está en la página en alemán."
+    },
+    "sharing": {
+      "lead": "Bicicletas compartidas en un radio de {d}",
+      "leadNear": "Bicicletas compartidas cerca",
+      "bikes": {
+        "one": "{n} bicicleta disponible",
+        "other": "{n} bicicletas disponibles"
+      },
+      "electric": {
+        "one": "de ellas, {n} eléctrica",
+        "other": "de ellas, {n} eléctricas"
+      },
+      "floating": {
+        "one": "Sin estación fija: {n} bicicleta aparcada cerca, a {d}",
+        "other": "Sin estación fija: {n} bicicletas aparcadas cerca, la más cercana a {d}"
+      },
+      "atLeast": "al menos {n}",
+      "noneAvailable": {
+        "one": "{n} estación de bicicletas compartidas cerca, sin bicicleta para alquilar según el recuento actual",
+        "other": "{n} estaciones de bicicletas compartidas cerca, ninguna con bicicleta para alquilar según el recuento actual"
+      },
+      "at": "actualizado: {t}"
     },
     "needs": {
       "lead": "Los más cercanos en un radio de {d}, según OpenStreetMap",
@@ -1328,7 +1367,8 @@
       "heavyTransportNote": "La red de transportes especiales ayuda a preparar una solicitud en VEMAGS y no es un permiso: un transporte especial necesita su propio permiso o autorización (§ 29, apdo. 3, y § 46, apdo. 1, StVO), y prevalece la señalización en el lugar. La red es la recopilación del LBV de las rutas que más se necesitan; no indica dimensiones, pesos ni cargas por eje permitidos, y la ruta que puede seguir un transporte es la que fija su permiso.",
       "noneListed": "ninguna restricción para camiones en un radio de {km} km ({who}): esto no equivale a vía libre; prevalece la señalización en el lugar",
       "direction": "sentido {dir}"
-    }
+    },
+    "badgeAttention": "Atención"
   },
   "board": {
     "colTime": "Hora",

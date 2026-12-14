@@ -56,6 +56,8 @@ import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 /** The around block's words the road page shares (the no-course note). */
 const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, { readonly noCourse: string; readonly stale: string }>>;
 /** A related motorway's lamp whose reading is not fresh (0.11.7's `motorwayRelated.stale`). */
+/** A row with no point says so (0.11.7's `mapOrNoCoords`): "keine Koordinaten" in the page's language. */
+const AROUND_NO_COORDS = Object.fromEntries(Object.entries(AROUND_COPY.langs).map(([l, w]) => [l, w.around.noCoords])) as Readonly<Record<Lang, string>>;
 const AROUND_STALE = Object.fromEntries(Object.entries(AROUND_WORDS).map(([l, w]) => [l, w.stale])) as Readonly<Record<Lang, string>>;
 
 export type Lamp = "red" | "amber" | "green";
@@ -458,7 +460,12 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
       .join(" ");
     const no = x.junction.number === null ? "" : `<span class="motorway__no">${esc(x.junction.number)}</span> `;
     const km = x.km === null ? "" : ` <span class="motorway__km">${esc(fill(c.km, { km: kmText(lang, x.km, 0) }))}</span>`;
-    return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${junctionNameHtml(lang, wholeJunction(x.junction))}${km} → ${others}</li>`;
+    // 0.11.7's row (`motorway-crossings-html.ts`): its link to the junction's row in the route ("im Verlauf", where the
+    // page lists that junction), then its map links, or that it has no point ("keine Koordinaten", `mapOrNoCoords`)
+    const inRoute = junctions?.some((j) => j.id === x.junction.id) === true ? ` · <a href="#${esc(junctionAnchor(x.junction))}">${esc(c.crossings.row)}</a>` : "";
+    const map = mapPart(lang, x.junction.lat, x.junction.lon);
+    const where = map === "" ? ` · <span class="motorway__nocoord">${esc(AROUND_NO_COORDS[lang])}</span>` : map;
+    return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${junctionNameHtml(lang, wholeJunction(x.junction))}${km} → ${others}${inRoute}${where}</li>`;
   });
   return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length + related.length, freshHtml(lang, r, now), head + `<ul class="pcard__list motorway__list mwc__list">${items.join("")}</ul>` + rel, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>` });
 }

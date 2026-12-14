@@ -326,6 +326,75 @@ describe("the place cards from the API", () => {
     expect(all(c, ".tmchips input").map((e) => e.attrs["value"])).toEqual(["", "regional", "sbahn", "tram", "bus"]);
   });
 
+  it("stand the first three stops open and the rest behind \"alle N anzeigen\", as 0.11.7's card pager wrote them (#1176)", async () => {
+    const { html } = await cards("de");
+    const c = card(html, "stations");
+    const rec = snap("listStopBoards").data as { stops: { name: string }[] };
+    expect(rec.stops.length).toBeGreaterThan(3);
+    const open = first(c, "ul.pcard__list") ?? c;
+    expect(all(open, ".pcard__stop").map(text)).toEqual(rec.stops.slice(0, 3).map((x) => x.name));
+    const rest = one(c, "details.pcard__more.pcard__rest");
+    expect(text(one(rest, "summary.pcard__moresum"))).toBe(`alle ${String(rec.stops.length)} anzeigen`);
+    expect(all(one(rest, ".pcard__morebody"), ".pcard__stop").map(text)).toEqual(rec.stops.slice(3).map((x) => x.name));
+    // a list that fits the open rows stands whole, with no fold
+    const three = snap("listStopBoards");
+    const d = three.data as { stops: unknown[] };
+    const reads: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: blockOf({ ...three, data: { ...d, stops: d.stops.slice(0, 3) } }), speed: null };
+    const small = card(renderPlaceCards("de", reads, { label: "Köln", slug: "koeln", now: NOW }), "stations");
+    expect(all(small, ".pcard__stop").length).toBe(3);
+    expect(all(small, "details.pcard__rest")).toEqual([]);
+  });
+
+  it("fold every card's own list after its first three rows on a Gemeinde's cards, and on no point's, as 0.11.7 paged them (#1176)", async () => {
+    const { reads, html } = await cards("de");
+    let folded = 0;
+    for (const id of PLACE_CARD_ORDER) {
+      const e = first(html, `#pcard-${id}`);
+      if (e === null) continue;
+      for (const rest of all(e, "details.pcard__rest")) {
+        folded += 1;
+        // the open list right before the fold holds three rows; the summary counts the whole list
+        const inside = one(one(rest, ".pcard__morebody"), "ul.pcard__list").children.filter((n) => "tag" in n && n.tag === "li").length;
+        expect(text(one(rest, "summary.pcard__moresum")), id).toBe(`alle ${String(3 + inside)} anzeigen`);
+      }
+    }
+    // the recorded Köln: the stops and the roads card's four messages split (the roads stay under the whole fold's rows)
+    for (const id of ["roads", "stations"]) expect(all(card(html, id), "details.pcard__rest").length, id).toBe(1);
+    expect(folded).toBeGreaterThanOrEqual(2);
+    // the jump chip counts the whole list, the rows behind the fold too (0.11.7's `countOf`)
+    const chip = all(html, "a.jumps__chip").find((x) => x.attrs["href"] === "#pcard-roads");
+    expect(text(one(chip ?? html, ".jumps__n"))).toBe(String(all(card(html, "roads"), ".pcard__list li").length));
+    // a point's cards (0.11.7: no pager links) stand whole
+    const point = renderPlaceCards("de", reads, { label: "Köln", slug: null, now: NOW, stations: HELD_STATIONS });
+    expect(all(point, "details.pcard__rest")).toEqual([]);
+    expect(all(card(point, "roads"), ".pcard__list li").length).toBe(all(card(html, "roads"), ".pcard__list li").length);
+  });
+
+  it("keep a card the owner's whole fold closes (2026-12-11) unsplit inside it: never a fold inside a fold; split the rest", async () => {
+    const { html } = await cards("de");
+    let whole = 0;
+    for (const id of PLACE_CARD_ORDER) {
+      const e = first(html, `#pcard-${id}`);
+      if (e === null) continue;
+      const long = all(e, "details.fold--long");
+      if (long.length === 0) continue;
+      whole += 1;
+      expect(all(e, "details.pcard__rest"), id).toEqual([]);
+    }
+    // the recorded Köln's 20 speed sites are past FOLD_CARD_ROWS: folded whole, their list one, every row in it
+    const speed = card(html, "speed");
+    expect(all(speed, "details.fold--long").length).toBe(1);
+    expect(all(speed, "ul.pcard__list").length).toBe(1);
+    expect(all(speed, ".pcard__list li").length).toBeGreaterThan(3);
+    expect(whole).toBeGreaterThanOrEqual(1);
+    // the stops card is no long card: its rows split, and no whole fold holds them
+    const stops = card(html, "stations");
+    expect(all(stops, "details.fold--long")).toEqual([]);
+    expect(all(stops, "details.pcard__rest").length).toBe(1);
+    // nothing of the split's marks is left in the page
+    expect(html).not.toMatch(/pcard-rest/u);
+  });
+
   it("credit the timetable and each live feed a shown departure names, and say the stops unread when the read fails", async () => {
     const { html } = await cards("en");
     const foot = text(one(card(html, "stations"), ".pcard__foot"));

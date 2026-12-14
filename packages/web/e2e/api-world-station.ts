@@ -144,6 +144,13 @@ const NEUMARKT_KVB = [
 const modeOf = (rt: number): string => (rt === 3 || rt === 700 || rt === 714 ? "bus" : rt === 900 || rt === 0 ? "tram" : rt === 400 || rt === 1 ? "subway" : rt === 109 ? "sbahn" : "rail");
 /** The board's travel choice of a route type (`TravelChoice.mode`). */
 const travelOf = (rt: number): string => (rt === 714 ? "sev" : rt === 101 || rt === 102 ? "long" : rt === 106 ? "regional" : rt === 109 ? "sbahn" : rt === 400 || rt === 1 ? "subway" : rt === 900 || rt === 0 ? "tram" : "bus");
+/** The API's travel modes in the board's order (`TravelModes` of viafrei-api's board filter). */
+const TRAVEL_ORDER = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
+/** The API's frequent destinations (`BoardChoices.destinations`): most rows first, German order on a tie, at most 5, none when fewer than 3 are distinct. */
+export function topDestinations(counts: ReadonlyMap<string, number>): { name: string; n: number }[] {
+  const all = [...counts].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "de"));
+  return all.length < 3 ? [] : all.slice(0, 5);
+}
 /** A platform's kind on the board: a bus's stand, a tram's stop, a train's track. */
 const placeKindOf = (rt: number): string => (rt === 3 || rt === 700 || rt === 714 ? "stand" : rt === 900 || rt === 0 ? "stop" : "track");
 
@@ -244,10 +251,16 @@ function railAmpelSection(r: StationRecord, at: string): Record<string, unknown>
  * The `platforms` section from the station's OpenStation register (`KOELN_REGISTER`, #1092): tracks 1–11, 76 cm, track
  * 6 step-free, nothing else assessed; no register for any other station.
  */
-function platformsSection(r: StationRecord, at: string): Record<string, unknown> {
-  if (r.slug !== "koeln-hbf") return { id: "platforms", asOf: null, sources: [] };
+/** The station's OpenStation register (`KOELN_REGISTER`): tracks 1–11 at 76 cm, track 6 step-free; null for any other. */
+function registerOf(r: StationRecord): readonly { readonly name: null; readonly tracks: readonly string[]; readonly stated: true; readonly facts: Readonly<Record<string, string>>; readonly heightCm: { readonly min: number; readonly max: number } }[] | null {
+  if (r.slug !== "koeln-hbf") return null;
   const unknown = { stepFree: "unknown", wheelchair: "unknown", tactileGuidance: "unknown", levelBoarding: "unknown" };
-  const list = Array.from({ length: 11 }, (_, i) => ({ name: null, tracks: [String(i + 1)], stated: true, facts: { ...unknown, stepFree: i + 1 === 6 ? "yes" : "no" }, heightCm: { min: 76, max: 76 } }));
+  return Array.from({ length: 11 }, (_, i) => ({ name: null, tracks: [String(i + 1)], stated: true, facts: { ...unknown, stepFree: i + 1 === 6 ? "yes" : "no" }, heightCm: { min: 76, max: 76 } }));
+}
+
+function platformsSection(r: StationRecord, at: string): Record<string, unknown> {
+  const list = registerOf(r);
+  if (list === null) return { id: "platforms", asOf: null, sources: [] };
   return {
     id: "platforms", asOf: at, sources: ["openstation_netex"],
     platforms: { releasedOn: "2026-10-01", stations: [{ name: r.name, station: null, stepFreeCounts: { yes: 1, partial: 0, no: 10, unknown: 0 }, total: list.length, list }] },
@@ -274,6 +287,27 @@ function unitsData(name: string, all: readonly { readonly state: string }[], lim
   return { station: { name }, facilities: all.slice(0, limit), counts: { active: n("active"), inactive: n("inactive"), unknown: n("unknown") }, platforms: null };
 }
 
+/** A platform's number and optional letter, sections dropped ("8 D-G" 8, "10a" 10a; the API's `PlatformKey`); "" for none. */
+const platformKey = (p: string | null): string => {
+  const m = /(\d{1,3})([a-z](?![a-z]))?/iu.exec(p ?? "");
+  return m === null ? "" : m[1]! + (m[2] === undefined || /^\s*[-–—]/u.test((p ?? "").slice(m.index + m[0].length)) ? "" : m[2].toLowerCase());
+};
+
+/**
+ * The tracks reachable step-free now (the API's `StepFreeTracks`): of the register's platforms called step-free, those
+ * whose elevators all work or that no elevator names (`PlatformLift` ok or none); null for a station without a register.
+ */
+function stepFreeTracks(r: StationRecord): ReadonlySet<string> | null {
+  const list = registerOf(r);
+  if (list === null) return null;
+  const units = r.slug === "koeln-hbf" ? KOELN_LIFTS : [];
+  const lift = (tracks: readonly string[]): string => {
+    const named = units.filter((u) => u.kind === "elevator" && tracks.includes(/Gleis\s+(\d+)/u.exec(u.description)?.[1] ?? ""));
+    return named.length === 0 ? "none" : named.some((u) => u.state === "inactive") ? "out" : named.every((u) => u.state === "active") ? "ok" : "unknown";
+  };
+  return new Set(list.filter((p) => p.facts.stepFree === "yes" && ["ok", "none"].includes(lift(p.tracks))).flatMap((p) => p.tracks.map(platformKey)).filter((k) => k !== ""));
+}
+
 /**
  * GET /v1/stations/{stationId}/departures: the record's board (or its arrivals), its choices, narrowed by the person's
  * choices; null for no record. `windowed`: only the calls inside the asked window (`duration_min`, 60 by default), as
@@ -290,7 +324,13 @@ export function stationDepartures(id: string, q: URLSearchParams, o: { readonly 
     (q.get("platform") === null || p.platform === q.get("platform")) &&
     (q.get("line") === null || p.line === q.get("line")) &&
     (q.get("to") === null || p.destination === q.get("to")) &&
-    (q.get("travel") === null || (q.get("travel") ?? "").split(",").includes(travelOf(p.routeType)));
+    (q.get("travel") === null || (q.get("travel") ?? "").split(",").includes(travelOf(p.routeType))) &&
+    // the plan holds no disruption: the issues filter keeps no row
+    q.get("issues") !== "true" &&
+    (q.get("step_free") !== "true" || stepFreeAt(p));
+  // the API's step-free count (`ChoicesOf`): the rows at a track reachable step-free now; null without a register
+  const steps = stepFreeTracks(r);
+  const stepFreeAt = (p: Plan): boolean => steps !== null && placeKindOf(p.routeType) === "track" && steps.has(platformKey(p.platform));
   const kept = rows.filter(keep);
   const limit = Number(q.get("limit") ?? "10");
   const count = <K extends string>(xs: readonly Plan[], key: (p: Plan) => K | null): Map<K, number> => {
@@ -308,13 +348,18 @@ export function stationDepartures(id: string, q: URLSearchParams, o: { readonly 
       : {
           total: rows.length,
           issues: 0,
-          stepFree: null,
+          stepFree: steps === null ? null : kept.filter(stepFreeAt).length,
           dropped: null,
           // every name the rows run to, in German order, at most 40 (`BoardChoices.names`: the name box's suggestions)
           names: [...new Set(rows.map((p) => p.destination))].sort((x, y) => x.localeCompare(y, "de")).slice(0, 40),
           places: [...count(rows, (p) => p.platform)].map(([value, n]) => ({ value, kind: kindOf.get(value) ?? "plain", key: value, n })),
-          destinations: [...count(rows, (p) => p.destination)].map(([name, n]) => ({ name, n })),
-          travel: [...count(rows, (p) => travelOf(p.routeType))].map(([mode, n]) => ({ mode, n })),
+          // the API's `BoardChoices.destinations`: most rows first (German order on a tie), at most 5, none under 3 distinct
+          destinations: topDestinations(count(rows, (p) => p.destination)),
+          // the API's `BoardChoices.travel`: each mode present, in the board's order (`TravelModes`), not the rows' order
+          travel: TRAVEL_ORDER.flatMap((mode) => {
+            const n = count(rows, (p) => travelOf(p.routeType)).get(mode) ?? 0;
+            return n > 0 ? [{ mode, n }] : [];
+          }),
         };
   const from = NOW;
   const until = inMin(span);
@@ -367,6 +412,7 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
   const plansOf = (s: NearStop): readonly Plan[] => (!own && s.id === HBF ? KOELN_BOARD : s.plans);
   const placed = KOELN_NEARBY.map((s) => ({ s, m: own ? s.metres : metresBetween(asked, stopPoint(s)) })).filter((x) => x.m <= radius).sort((x, y) => x.m - y.m);
   return {
+    alertsTotal: placed.some(({ s }) => s.id === BRESLAUER) ? 1 : 0,
     location: own ? { lat: KOELN.lat, lon: KOELN.lon } : asked,
     window: { from: iso(inMin(from)), fromLocal: berlin(inMin(from)), until: iso(until), untilLocal: berlin(until) },
     stops: placed.map(({ s, m }) => ({
@@ -374,7 +420,8 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
       location: stopPoint(s),
       departures: plansOf(s).filter((x) => own || (x.aimed >= from && x.aimed <= from + duration)).sort((x, y) => x.aimed - y.aimed).slice(0, per).map((p) => departure(p)),
       lines: s.lines,
-      alerts: s.id === "de:05315:12001" ? [{ header: BRESLAUER_ALERT, lines: ["132"], until: iso(inMin(3 * 1440)) }] : [],
+      // v0.11.7's KOELN_STOP_ALERT names the bus stop by its id (`stop_ids`): the stop is told it, and named
+      alerts: s.id === BRESLAUER ? [BRESLAUER_STOP_ALERT] : [],
       // Release B (`include=survey`): the step-free survey's counts at the stop; absent when not asked or none lists it
       ...(survey && s.id === "de:05315:11111" ? { survey: DOM_SURVEY } : {}),
       // Release B (`include=facilities`): the stop's lifts and escalators as listStationFacilities answers them
@@ -382,6 +429,9 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
     })),
   };
 }
+
+const BRESLAUER = "de:05315:12001";
+const BRESLAUER_STOP_ALERT = { header: BRESLAUER_ALERT, lines: ["132"], until: iso(inMin(3 * 1440)), namesStop: true, sourceFamilies: ["service_alerts_gtfsrt"] };
 
 /** KVB's units at Dom/Hbf (#1147): a lift out of service, an escalator in service. */
 const DOM_KVB = [
@@ -468,16 +518,39 @@ const MODES: Readonly<Record<string, readonly string[]>> = {
   "koeln-hbf": ["rail", "tram", "bus"],
 };
 
+/** The realtime family the station board's departure counts read (the world's SIRI ET calls, as the rail-delays layer credits them). */
+export const AFFECTED_REALTIME: readonly string[] = ["delfi_siri_et"];
+/** The lift families the world's key may read (its stations' DB FaSta units and KVB's), credited whether a lift is out or none. */
+export const AFFECTED_LIFT_FAMILIES: readonly string[] = ["db_fasta", "kvb_aufzugsstoerung"];
+
 /**
  * GET /v1/affected-stations (#1087): the fixture's two stations with something to say now — Köln Hbf with cancelled and
- * late departures and a lift out, Aachen Hbf late with an alert — in the API's row shape, most affected first.
+ * late departures and a lift out, Aachen Hbf late with an alert — in the API's row shape, most affected first. Each
+ * row's `families` are the contract's: the stop's own first, then those of the departures, alerts and lifts counted,
+ * then the register's that names it (`slug`, `displayName`).
  */
 export function affectedStations(): readonly Record<string, unknown>[] {
   const row = (r: StationRecord, n: { cancelled: number; late: number; alerts: number; liftsOut: number }): Record<string, unknown> => ({
     id: `stada:${r.station_no}`, name: r.name, location: { lat: r.lat, lon: r.lon }, stopCode: r.ifopt, eva: r.eva_nos[0] ?? null, evaNumbers: r.eva_nos,
-    districtCode: null, modes: ["rail"], distanceM: null, sourceFamily: "delfi_static", ...n, slug: r.slug, displayName: r.name, families: ["delfi_static"],
+    districtCode: null, modes: ["rail"], distanceM: null, sourceFamily: "delfi_static", ...n, slug: r.slug, displayName: r.name,
+    families: [
+      "delfi_static",
+      ...(n.cancelled + n.late > 0 ? AFFECTED_REALTIME : []),
+      ...(n.alerts > 0 ? ["service_alerts_gtfsrt"] : []),
+      ...(n.liftsOut > 0 ? ["db_fasta"] : []),
+      "db_stada",
+    ],
   });
   return [row(RECORDS["koeln-hbf"]!, { cancelled: 2, late: 5, alerts: 0, liftsOut: 1 }), row(RECORDS["aachen-hbf"]!, { cancelled: 0, late: 3, alerts: 1, liftsOut: 0 })];
+}
+
+/**
+ * The station board's credits as the API gives them (viafrei-api `AffectedStations`): the lift families the key may
+ * read, every realtime family the counts read (a listed station affected by it or not) and every family a row's
+ * figures came from.
+ */
+export function affectedFamilies(rows: readonly Record<string, unknown>[]): readonly string[] {
+  return [...new Set([...AFFECTED_LIFT_FAMILIES, ...AFFECTED_REALTIME, ...rows.flatMap((r) => (Array.isArray(r["families"]) ? (r["families"] as unknown[]).filter((f): f is string => typeof f === "string") : []))])].sort();
 }
 
 /**

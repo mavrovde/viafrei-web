@@ -1031,7 +1031,46 @@
         "travelator": "Mozgójárdák",
         "other": "Egyéb berendezések"
       },
-      "outOfService": "üzemen kívül"
+      "outOfService": "üzemen kívül",
+      "punct": {
+        "share": "Késik {late} / {observed} járat ({pct} %) — {area}",
+        "skipped": "Megállót kihagyó járatok: {n}",
+        "busTram": "A VRN valós idejű adataiból származó buszokat és villamosokat számoljuk; vonatokat nem tartalmaz.",
+        "withheld": "Erre a területre most nem mutatunk arányt: {area} – a jelentett adatok nem elegendők hozzá.",
+        "window": "az utolsó 30 perc, 5 percnél több késésnek számít",
+        "windowOf": "az utolsó {min} perc, {late} percnél több késésnek számít",
+        "kreis": "járás: {n}",
+        "error": "A késő járatok arányát most nem tudjuk megadni."
+      },
+      "alert": "Zavar",
+      "alertLines": "vonal: {lines}",
+      "alertAt": "megálló: {stops}",
+      "alertUntil": "eddig: {t}",
+      "alertsAll": "Minden közlemény ({n})",
+      "alertsMore": "További közlemények: {n}",
+      "germanOnly": "A közlekedési vállalatok saját közleményszövegei a német oldalon olvashatók."
+    },
+    "sharing": {
+      "lead": "Közbringák {d} körzetben",
+      "leadNear": "Közbringák a közelben",
+      "bikes": {
+        "one": "{n} kerékpár elérhető",
+        "other": "{n} kerékpár elérhető"
+      },
+      "electric": {
+        "one": "ebből {n} elektromos kerékpár",
+        "other": "ebből {n} elektromos kerékpár"
+      },
+      "floating": {
+        "one": "Állomás nélkül: {n} szabadon leparkolt kerékpár a közelben, távolság: {d}",
+        "other": "Állomás nélkül: {n} szabadon leparkolt kerékpár a közelben, a legközelebbi távolsága: {d}"
+      },
+      "atLeast": "legalább {n}",
+      "noneAvailable": {
+        "one": "{n} kerékpár-kölcsönző állomás a közelben, a jelenlegi számlálás szerint kölcsönözhető kerékpár nélkül",
+        "other": "{n} kerékpár-kölcsönző állomás a közelben, a jelenlegi számlálás szerint egyiken sincs kölcsönözhető kerékpár"
+      },
+      "at": "állapot: {t}"
     },
     "needs": {
       "lead": "A legközelebbiek {d} sugarú körben, az OpenStreetMap szerint",
@@ -1327,7 +1366,8 @@
       "heavyTransportNote": "A túlméretes és nehéz szállítmányok hálózata a VEMAGS-ban benyújtott kérelemhez nyújt segítséget, és nem engedély: egy túlméretes vagy nehéz szállítmánynak saját engedély vagy felmentés kell (§ 29 Abs. 3, § 46 Abs. 1 StVO), és a helyszíni táblák érvényesek. A hálózat azoknak az útvonalaknak a gyűjteménye, amelyekre az LBV-nek a leggyakrabban van szüksége; nem ad meg megengedett méreteket, tömegeket vagy tengelyterheléseket, és azt az útvonalat, amelyen egy szállítmány haladhat, az engedélye határozza meg.",
       "noneListed": "{km} km-en belül nincs nyilvántartott tehergépjármű-korlátozás ({who}) — ez nem jelent veszélyelhárítást, a helyszíni táblák érvényesek",
       "direction": "irány: {dir}"
-    }
+    },
+    "badgeAttention": "Figyelem"
   },
   "board": {
     "colTime": "Idő",

@@ -1066,7 +1066,50 @@
         "travelator": "Slīdošie celiņi",
         "other": "Citas iekārtas"
       },
-      "outOfService": "nedarbojas"
+      "outOfService": "nedarbojas",
+      "punct": {
+        "share": "kavēti braucieni: {late} no {observed} ({pct} %) — {area}",
+        "skipped": "braucieni, kas izlaiž pieturu: {n}",
+        "busTram": "Skaitīti autobusi un tramvaji no VRN reāllaika datiem; vilcienu tajos nav.",
+        "withheld": "Pašlaik nerādām daļu teritorijai {area}: ziņoto datu tam nepietiek.",
+        "window": "pēdējās 30 minūtes, par kavējumu uzskata vairāk nekā 5 minūtes",
+        "windowOf": "pēdējās {min} minūtes, par kavējumu uzskata vairāk nekā {late} minūtes",
+        "kreis": "apriņķis {n}",
+        "error": "Pašlaik nevaram sniegt kavēto braucienu daļu."
+      },
+      "alert": "Traucējums",
+      "alertLines": "līnijas: {lines}",
+      "alertAt": "pieturās: {stops}",
+      "alertUntil": "līdz {t}",
+      "alertsAll": "Visi paziņojumi ({n})",
+      "alertsMore": "Citi paziņojumi: {n}",
+      "germanOnly": "Transporta uzņēmumu oriģinālais paziņojumu formulējums ir vāciskajā lapā."
+    },
+    "sharing": {
+      "lead": "Koplietošanas velosipēdi {d} rādiusā",
+      "leadNear": "Koplietošanas velosipēdi tuvumā",
+      "bikes": {
+        "zero": "{n} pieejami velosipēdi",
+        "one": "{n} pieejams velosipēds",
+        "other": "{n} pieejami velosipēdi"
+      },
+      "electric": {
+        "zero": "no tiem {n} elektrovelosipēdi",
+        "one": "no tiem {n} elektrovelosipēds",
+        "other": "no tiem {n} elektrovelosipēdi"
+      },
+      "floating": {
+        "zero": "Bez stacijām: tuvumā novietoti {n} velosipēdi, tuvākais {d} attālumā",
+        "one": "Bez stacijām: tuvumā novietots {n} velosipēds, {d} attālumā",
+        "other": "Bez stacijām: tuvumā novietoti {n} velosipēdi, tuvākais {d} attālumā"
+      },
+      "atLeast": "vismaz {n}",
+      "noneAvailable": {
+        "zero": "Tuvumā {n} velonomas stacijas, pēc pašreizējā skaita nevienā nav nomājama velosipēda",
+        "one": "Tuvumā {n} velonomas stacija, pēc pašreizējā skaita bez nomājama velosipēda",
+        "other": "Tuvumā {n} velonomas stacijas, pēc pašreizējā skaita nevienā nav nomājama velosipēda"
+      },
+      "at": "dati uz: {t}"
     },
     "needs": {
       "lead": "Tuvākie {d} rādiusā, pēc OpenStreetMap datiem",
@@ -1367,7 +1410,8 @@
       "heavyTransportNote": "Lielgabarīta un smagsvara pārvadājumu tīkls palīdz ar pieteikumu sistēmā VEMAGS un nav atļauja: lielgabarīta vai smagsvara pārvadājumam vajadzīga sava atļauja vai izņēmuma atļauja (§ 29 Abs. 3, § 46 Abs. 1 StVO), un spēkā ir zīmes uz vietas. Tīkls ir LBV apkopojums ar biežāk vajadzīgajiem maršrutiem; tajā nav norādīti atļautie izmēri, masas vai asu slodzes, un maršrutu, pa kuru pārvadājums drīkst braukt, nosaka tā atļauja.",
       "noneListed": "{km} km rādiusā ({who}) nav norādīts neviens kravas automašīnu ierobežojums — tas nenozīmē, ka to nav, spēkā ir zīmes uz vietas",
       "direction": "virziens {dir}"
-    }
+    },
+    "badgeAttention": "Uzmanību"
   },
   "board": {
     "colTime": "Laiks",

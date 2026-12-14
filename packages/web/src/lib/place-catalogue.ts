@@ -6,7 +6,9 @@
  * catalogue rule says (`CATALOGUE_RULE`): a refresh that does not answer keeps the list the cache holds.
  */
 import type { ApiCache } from "../api/cache.js";
-import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, CATALOGUE_PATH, SITEMAP_API_TIMEOUT_MS, nextCursorOf } from "./sitemap-api.js";
+import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, CATALOGUE_PATH, SITEMAP_API_TIMEOUT_MS, nextCursorOf, sitemapApiCache } from "./sitemap-api.js";
+import { withDeadline } from "./fill.js";
+import { SETTINGS } from "./settings.js";
 
 /** One place page of the catalogue: its slug, its name and its Gemeinde key. */
 export type PlaceIndexEntry = { readonly slug: string; readonly name: string; readonly ags: string | null };
@@ -62,5 +64,72 @@ export async function agsOfSlug(cache: ApiCache, slug: string, timeoutMs?: numbe
   const index = await readPlaceIndex(cache, timeoutMs);
   if (index === null) return undefined;
   const code = index.find((e) => e.slug === slug)?.ags ?? null;
+  return code === null ? null : `ags:${code}`;
+}
+
+/** The whole index's own read deadline (the places sitemap's: it lists every Gemeinde). */
+const PLACE_INDEX_READ_MS = SETTINGS.sitemapPlacesIndexTimeoutMs;
+
+/** Per cache (one per API origin): the last whole place index read, and the read under way (one at a time). */
+type HeldIndex = { entries: readonly PlaceIndexEntry[] | null; read: Promise<readonly PlaceIndexEntry[] | null> | null };
+let held = new WeakMap<ApiCache, HeldIndex>();
+/** The API origin whose index `warmPlaceIndex` has asked. */
+let indexWarmed: string | null = null;
+
+/** One read of the whole index at a time, with the index's own long deadline; a whole answer replaces the held one. */
+function refreshPlaceIndex(index: ApiCache): { readonly h: HeldIndex; readonly read: Promise<readonly PlaceIndexEntry[] | null> } {
+  let h = held.get(index);
+  if (h === undefined) {
+    h = { entries: null, read: null };
+    held.set(index, h);
+  }
+  const box = h;
+  box.read ??= readPlaceIndex(index, PLACE_INDEX_READ_MS)
+    .then((entries) => {
+      if (entries !== null) box.entries = entries;
+      return box.entries;
+    })
+    .finally(() => {
+      box.read = null;
+    });
+  return { h: box, read: box.read };
+}
+
+/**
+ * Every place page with its name and key (`lib/place-catalogue.ts`). Each call asks the catalogue again in the
+ * background (its cache rule decides whether that reaches the API), so the index stays fresh; a process that holds
+ * one answers with it at once, a cold one waits for the read under way, `timeoutMs` at most when given.
+ */
+export async function cachedPlaceIndex(index: ApiCache, timeoutMs?: number): Promise<readonly PlaceIndexEntry[] | null> {
+  const { h, read } = refreshPlaceIndex(index);
+  if (h.entries !== null) return h.entries;
+  return timeoutMs === undefined ? read : withDeadline(read, timeoutMs, null);
+}
+
+/**
+ * Asks the place index once per process, from its first request (as `warmExitCatalogue` the exit list): a cold
+ * replica's first late place page then finds the index held, never a 50 000-place read inside a page's budget.
+ */
+export function warmPlaceIndex(apiUrl: string): void {
+  if (indexWarmed === apiUrl) return;
+  indexWarmed = apiUrl;
+  void refreshPlaceIndex(sitemapApiCache(apiUrl)).read;
+}
+
+/** Forget the held indexes and the warm-up (tests: each starts from an empty process). */
+export function clearHeldPlaceIndex(): void {
+  held = new WeakMap();
+  indexWarmed = null;
+}
+
+/**
+ * The key of a place page's slug from the HELD index alone (`ags:05315000`), never waiting: a process that holds the
+ * index answers at once (and asks it again in the background, as `cachedPlaceIndex`); a cold one answers undefined
+ * while its first read is under way. null: the index holds no such page or no key for it.
+ */
+export function heldAgsOfSlug(index: ApiCache, slug: string): string | null | undefined {
+  const { h } = refreshPlaceIndex(index);
+  if (h.entries === null) return undefined;
+  const code = h.entries.find((e) => e.slug === slug)?.ags ?? null;
   return code === null ? null : `ags:${code}`;
 }

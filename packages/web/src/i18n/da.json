@@ -232,12 +232,12 @@
         "title": "Til arbejde om morgenen",
         "scene": "Kl. 7.10, kaffe i hånden: kører den kollektive trafik normalt — og kører mit tog?",
         "q1": "Kører busser og tog i Hamborg til tiden lige nu?",
-        "a1": "{share} % af de observerede afgange de seneste 30 minutter var forsinket mindst én gang ({late} af {trips}); desuden springer {skipped} afgange mindst ét stop over.",
+        "a1": "{share} % af de observerede afgange de seneste 30 minutter var forsinket mindst én gang ({late} af {trips}); ingen afgang springer lige nu et stop over.",
         "limit": "Vi viser rettidighed pr. region, ikke pr. linje.",
         "q2": "Hvornår kører det næste tog fra Hannover Hovedbanegård, og er det forsinket?",
         "q3": "Bliver nogen tog på afgangstavlen på Köln Hovedbanegård aflyst i den næste time?",
-        "a2": "Ifølge køreplanen først {l1} til {d1} (planlagt {t1}, spor {p1}) med +{delay} min., ca. {exp}. {l2} til {d2} kl. {t2} er til tiden.",
-        "a3": "Én aflyses, {l0} til {d0} kl. {t0}: {n} afgange frem til {last}; den største forsinkelse har {l1} til {d1} med +{delay} min."
+        "a2": "Ifølge køreplanen først {l1} til {d1} (planlagt {t1}, spor {p1}) med +{delay} min., ca. {exp}. Også {l2} til {d2} kl. {t2} er forsinket, +{delay2} min.",
+        "a3": "Ingen aflyses: {n} afgange frem til {last}; den største forsinkelse har {l1} til {d1} med +{delay} min."
       },
       "bus": {
         "title": "Med bus og sporvogn",
@@ -247,7 +247,7 @@
         "a1": "{s1}, {km},{kmd} km væk; derefter {s2} og {s3}.",
         "limit": "Køreplanen for hvert bus- og sporvognsstoppested viser vi, så snart den er indlæst — indtil da stationer og situationen i din region.",
         "board": "Køreplan ved dit stoppested",
-        "a2": "Først {l1} til {d1} kl. {t1} fra spor {p1}, til tiden; {l2} til {d2} kl. {t2} har +{delay2} min., ca. {exp2}.",
+        "a2": "Først {l1} til {d1} kl. {t1} fra spor {p1}, +{delay1} min., og {l2} til {d2} kl. {t2}, +{delay2} min.; større forsinkelser er ikke meldt.",
         "q3": "Kører der tog fra Leipzig Hovedbanegård med forsinkelse lige nu?",
         "a3": "Ja, {late} af {total}, blandt dem: {l1} til {d1} med +{dl1} min. fra spor {p1} og {l2} til {d2} med +{dl2} min.; de øvrige {n} kommende afgange er til tiden."
       },
@@ -283,8 +283,8 @@
         "limit": "I byerne ser vi bymotorvejene, og i Berlin, Köln og Hannover også byens egne trafikmeldinger – endnu ikke situationen i hver gade. Meldingerne for Hamborg og trafiksituationen for Köln er søgt hos udbyderne.",
         "q2": "Er der kø på motorvejsringen om Köln lige nu — A1, A3 eller A4?",
         "q3": "Er A7 ved Hamborg spærret i dag?",
-        "a3": "Der er meldt en spærring mellem tilslutningsanlæggene {a} og {b} (udvidelse til otte spor, ny {tunnel}); på hele A7 er der {n} spærringer.",
-        "a2": "Ja, på A1: mellem {a} og {b} mod Köln går trafikken langsomt, ca. +{delay} min.; på de motorveje, der blev spurgt om, er der meldt {n} køer."
+        "a3": "Nej: for i dag melder svaret ingen spærret strækning på A7, kun {n} begrænsninger.",
+        "a2": "Ja, på {road}: mellem {a} og {b} mod {dir} går trafikken langsomt, ca. +{delay} min.; på de motorveje, der blev spurgt om, er der meldt {n} køer."
       },
       "parking": {
         "title": "Parkering",
@@ -387,7 +387,7 @@
       "stadtbahn": {
         "title": "Rulletrapper på hovedbanegården",
         "q": "Hvilke rulletrapper på stationen {station} er ude af drift lige nu?",
-        "a": "{out} af {total} meldte anlæg er ude af drift: {maint} under vedligeholdelse, {rebuild} under ombygning. Der tælles de anlæg, Deutsche Bahn melder for stationen; byernes trafikselskabers anlæg er ikke med.",
+        "a": "{out} af {total} meldte anlæg er ude af drift, heraf {maint} under vedligeholdelse og {rebuild} under ombygning. Der tælles de anlæg, Deutsche Bahn melder for stationen; byernes trafikselskabers anlæg er ikke med.",
         "note": "Fra Deutsche Bahns data om elevatorer og rulletrapper – hvert anlæg med sin status og, hvor Bahn oplyser den, årsagen."
       },
       "bikes": {
@@ -405,13 +405,13 @@
       "alert": {
         "title": "Driftsmeldinger for bus og tog",
         "q": "Er der driftsmeldinger for bus og tog i Niedersachsen lige nu?",
-        "a": "{count} meldinger gælder lige nu, bl.a.: linjerne {lines} kører efter en omkørselskøreplan, fordi {road} er spærret mellem {a} og {b} – gyldig fra {from} til {to}.",
+        "a": "{count} meldinger gælder lige nu; desuden var {share} % af afgangene de seneste 30 minutter forsinket mindst én gang ({late} af {trips}).",
         "note": "Meldinger fra trafikselskaberne via DELFI, kun så længe de gælder. En melding uden stoppested knytter ViaFrei via trafiknettet til en delstat og siger samtidig, at den også kan berøre en nabodelstat."
       },
       "enbw": {
         "title": "Lynlader med live-belægning",
         "q": "Er der et ledigt ladepunkt ved {brand}-ladestationen {address} lige nu?",
-        "a": "{site}: op til {kw} kW, {euro},{cent} €/kWh; den sidste status er fra {t} – for gammel til at sige „ledig“.",
+        "a": "{site}: op til {kw} kW, {euro},{cent} €/kWh; operatøren melder ingen status lige nu – altså „ukendt“, ikke „ledig“.",
         "note": "Placeringer og belægning melder operatøren selv; tidspunktet er dens seneste melding."
       },
       "ecomove": {
@@ -453,7 +453,7 @@
       "motorway": {
         "title": "Spærret tilkørsel på motorvejen",
         "q": "Er noget spærret på A6 ved {place} lige nu?",
-        "a": "Ja: tilkørslen {place} til A6 er spærret, et bygværk bygges om – denne byggefase løber fra {from} til {to}. For hele A6 nævner svaret {count} spærringer.",
+        "a": "Ja: tilkørslen {place} til A6 er spærret, et bygværk bygges om – denne byggefase har varet siden {from}.",
         "note": "Spærringer og vejarbejder på motorvejene kommer fra Autobahn GmbH, med perioden for hver byggefase. Spurgt om en motorvej nævner ViaFrei spærringerne først."
       },
       "citywork": {
@@ -476,7 +476,7 @@
       },
       "bwroad": {
         "title": "Vejarbejde på en delstatsvej",
-        "q": "Er der planlagt vejarbejde på L1100 i Baden-Württemberg i næste uge?",
+        "q": "Er der planlagt vejarbejde på L1100 i Baden-Württemberg i denne uge?",
         "a": "Arbejdssteder: {count}, fra {from} til {to}; én af dem løber til {until}.",
         "note": "Baden-Württembergs trafikministerium offentliggør sine vejarbejder (BEMaS) via MobiData BW. ViaFrei besvarer derudfra forbunds- og delstatsveje, pr. strækning og periode – planlagt som planlagt, uden live-forsinkelse."
       },
@@ -519,13 +519,13 @@
       "closure": {
         "title": "En spærring forude",
         "q": "Er noget spærret på A7 ved Hamborg lige nu?",
-        "a": "Ja: Autobahn GmbH melder en spærring på strækningen mellem tilkørslerne {a} og {b}, hvor A7 udvides. Denne byggefase slutter den {until} kl. {end}.",
+        "a": "Ja: Autobahn GmbH melder en spærring på strækningen mellem tilkørslerne {a} og {b}, hvor A7 udvides; meldingen nævner ingen slutdato.",
         "note": "Spærringer og vejarbejder på motorvejene kommer fra Autobahn GmbH, med perioden for hver byggefase."
       },
       "weather": {
         "title": "Vejrtjek før bjergene",
         "q": "Er der en vejrvarsel for {name} i dag?",
-        "a": "Nej: For {name} er der lige nu ingen officiel DWD-vejrvarsling (tjekket for nu og de næste 24 timer).",
+        "a": "Ja: For {name} gælder to officielle DWD-varsler på niveau 2 – snefald og vedvarende regn.",
         "note": "Varslerne læses hvert 5. minut og gælder pr. område; en ny kan udsendes med kort varsel."
       },
       "fuelcity": {
@@ -547,7 +547,7 @@
       "train": {
         "title": "Rettidighed i regionaltrafikken",
         "q": "Kører det næste regionaltog fra {station} til {dest} til tiden?",
-        "a": "Ja: {line} kl. {planned} fra spor {platform}, til tiden – ligesom {n} af {all} regionaltog frem til {last}.",
+        "a": "Nej: {line} kl. {planned} fra spor {platform} er aflyst; {n} af {all} regionaltog frem til {last} er til tiden.",
         "note": "Giver Deutsche Bahns køreplansgrænseflade ingen realtid, nævner ViaFrei regional- og S-Bahn-tog fra DELFI SIRI ET – i deres egen blok, aldrig blandet ind i jernbanens linjer."
       },
       "fuelroad": {

@@ -232,12 +232,12 @@
         "title": "Jutarnji put na posao",
         "scene": "7:10, kava u ruci: vozi li javni prijevoz normalno — i vozi li moj vlak na vrijeme?",
         "q1": "Voze li autobusi i vlakovi u Hamburgu trenutačno na vrijeme?",
-        "a1": "{share} % vožnji u posljednjih 30 minuta barem je jednom prijavljeno kao kašnjenje ({late} od {trips}); osim toga, {skipped} vožnji preskače barem jedno stajalište.",
+        "a1": "{share} % vožnji u posljednjih 30 minuta barem je jednom prijavljeno kao kašnjenje ({late} od {trips}); trenutačno nijedna vožnja ne preskače stajalište.",
         "limit": "Točnost prikazujemo po regiji, a ne po liniji.",
         "q2": "Kada polazi sljedeći vlak s glavnog kolodvora u Hannoveru i kasni li?",
         "q3": "Je li neki vlak na ploči polazaka glavnog kolodvora u Kölnu otkazan u sljedećih sat vremena?",
-        "a2": "Po voznom redu prvi je {l1} za {d1} (po voznom redu {t1}, kolosijek {p1}), kasni +{delay} min, polazi oko {exp}. {l2} za {d2} u {t2} je na vrijeme.",
-        "a3": "Jedan je otkazan, {l0} za {d0} u {t0}: {n, plural, one {# polazak} few {# polaska} other {# polazaka}} do {last}; najviše kasni {l1} za {d1}, +{delay} min."
+        "a2": "Po voznom redu prvi je {l1} za {d1} (po voznom redu {t1}, kolosijek {p1}), kasni +{delay} min, polazi oko {exp}. I {l2} za {d2} u {t2} kasni, +{delay2} min.",
+        "a3": "Nijedan nije otkazan: {n, plural, one {# polazak} few {# polaska} other {# polazaka}} do {last}; najviše kasni {l1} za {d1}, +{delay} min."
       },
       "bus": {
         "title": "Autobusom i tramvajem",
@@ -247,7 +247,7 @@
         "a1": "{s1}, udaljen {km},{kmd} km; zatim {s2} i {s3}.",
         "limit": "Vozni red svake autobusne i tramvajske stanice prikazat ćemo čim bude učitan — do tada kolodvore i stanje u vašoj regiji.",
         "board": "Vozni red na vašoj stanici",
-        "a2": "Sljedeća je {l1} za {d1} u {t1} s kolosijeka {p1}, na vrijeme; {l2} za {d2} u {t2} kasni +{delay2} min, polazi oko {exp2}.",
+        "a2": "Sljedeća je {l1} za {d1} u {t1} s kolosijeka {p1}, +{delay1} min, i {l2} za {d2} u {t2}, +{delay2} min; veća kašnjenja nisu prijavljena.",
         "q3": "Polaze li vlakovi s glavnog kolodvora u Leipzigu trenutačno s kašnjenjem?",
         "a3": "Da, {late} od {total}, među njima: {l1} za {d1}, +{dl1} min, s kolosijeka {p1}, i {l2} za {d2}, +{dl2} min; ostali sljedeći polasci ({n}) su na vrijeme."
       },
@@ -283,8 +283,8 @@
         "limit": "U gradovima vidimo gradske autoceste, a u Berlinu, Kölnu i Hannoveru i gradske prometne obavijesti — još ne stanje na svakoj ulici. Obavijesti za Hamburg i stanje prometa za Köln zatražene su od pružatelja.",
         "q2": "Ima li trenutačno zastoja na kölnskom autocestovnom prstenu — A1, A3 ili A4?",
         "q3": "Je li A7 danas zatvorena u Hamburgu?",
-        "a3": "Prijavljeno je zatvaranje između čvorova {a} i {b} (proširenje na osam traka, novi {tunnel}); na cijeloj A7 {n, plural, one {je # zatvaranje} few {su # zatvaranja} other {je # zatvaranja}}.",
-        "a2": "Da, na A1: između {a} i {b} prema Kölnu promet je usporen, oko +{delay} min; na upitanim autocestama prijavljeni zastoji: {n}."
+        "a3": "Ne: za danas odgovor ne javlja zatvorenu dionicu A7, samo ograničenja: {n}.",
+        "a2": "Da, na {road}: između {a} i {b} u smjeru {dir} promet je usporen, oko +{delay} min; na upitanim autocestama prijavljeni zastoji: {n}."
       },
       "parking": {
         "title": "Parkiranje",
@@ -387,7 +387,7 @@
       "stadtbahn": {
         "title": "Pokretne stepenice na glavnom kolodvoru",
         "q": "Koje pokretne stepenice na kolodvoru {station} trenutačno ne rade?",
-        "a": "{out} od {total} prijavljenih uređaja ne radi: {maint} zbog održavanja, {rebuild} zbog pregradnje. Broje se uređaji koje Deutsche Bahn prijavljuje za kolodvor; uređaji gradskog prijevoza nisu uključeni.",
+        "a": "{out} od {total} prijavljenih uređaja ne radi, među njima {maint} zbog održavanja i {rebuild} zbog pregradnje. Broje se uređaji koje Deutsche Bahn prijavljuje za kolodvor; uređaji gradskog prijevoza nisu uključeni.",
         "note": "Iz podataka Deutsche Bahna o liftovima i pokretnim stepenicama — svaki uređaj sa svojim stanjem i, gdje ga Bahn navodi, razlogom."
       },
       "bikes": {
@@ -405,13 +405,13 @@
       "alert": {
         "title": "Obavijesti o smetnjama za autobuse i vlakove",
         "q": "Postoje li trenutačno obavijesti o smetnjama za autobuse i vlakove u Donjoj Saskoj?",
-        "a": "Vrijedi {count, plural, one {# obavijest} few {# obavijesti} other {# obavijesti}}, među njima: linije {lines} voze po voznom redu zbog radova jer je {road} zatvorena između {a} i {b} – od {from} do {to}.",
+        "a": "Vrijedi {count, plural, one {# obavijest} few {# obavijesti} other {# obavijesti}}; osim toga, {share} % vožnji u posljednjih 30 minuta barem je jednom kasnilo ({late} od {trips}).",
         "note": "Obavijesti prometnih udruženja preko DELFI-ja, samo dok vrijede. Obavijest bez stanice ViaFrei svrstava u saveznu zemlju prema njezinoj prometnoj mreži i kaže da se može odnositi i na susjednu saveznu zemlju."
       },
       "enbw": {
         "title": "Brza punionica s popunjenošću uživo",
         "q": "Je li na punionici {brand}, {address}, trenutačno slobodan priključak?",
-        "a": "{site}: do {kw} kW, {euro},{cent} €/kWh; posljednje stanje je od {t} – prestaro da bi se reklo „slobodno“.",
+        "a": "{site}: do {kw} kW, {euro},{cent} €/kWh; operater trenutačno ne javlja stanje – dakle „nepoznato“, ne „slobodno“.",
         "note": "Lokacije i popunjenost operater objavljuje sam; vrijeme stanja je vrijeme njegove posljednje obavijesti."
       },
       "ecomove": {
@@ -453,7 +453,7 @@
       "motorway": {
         "title": "Zatvoren ulaz na autocestu",
         "q": "Je li na A6 kod mjesta {place} trenutačno nešto zatvoreno?",
-        "a": "Da: ulaz {place} na A6 zatvoren je jer se gradi novi objekt – ova faza radova traje od {from} do {to}. Za cijelu A6 odgovor navodi zatvaranja: {count}.",
+        "a": "Da: ulaz {place} na A6 zatvoren je jer se gradi novi objekt – ova faza radova traje od {from}.",
         "note": "Zatvaranja i radovi na cesti na autocestama dolaze od Autobahn GmbH, s razdobljem svake faze radova. Kad je riječ o autocesti, ViaFrei prvo navodi zatvaranja."
       },
       "citywork": {
@@ -476,7 +476,7 @@
       },
       "bwroad": {
         "title": "Radovi na cesti na zemaljskoj cesti",
-        "q": "Jesu li sljedeći tjedan planirani radovi na cesti L1100 u Baden-Württembergu?",
+        "q": "Jesu li ovaj tjedan planirani radovi na cesti L1100 u Baden-Württembergu?",
         "a": "Radilišta: {count}, od {from} do {to}; jedno traje do {until}.",
         "note": "Ministarstvo prometa Baden-Württemberga objavljuje svoja radilišta (BEMaS) preko MobiData BW. ViaFrei iz njih odgovara za savezne i zemaljske ceste, po dionici i razdoblju – planirano kao planirano, bez kašnjenja uživo."
       },
@@ -519,13 +519,13 @@
       "closure": {
         "title": "Zatvaranje ispred vas",
         "q": "Je li na A7 kod Hamburga trenutačno nešto zatvoreno?",
-        "a": "Da: Autobahn GmbH javlja zatvaranje na dionici između čvorova {a} i {b}, gdje se A7 proširuje. Ova faza radova završava {until} u {end}.",
+        "a": "Da: Autobahn GmbH javlja zatvaranje na dionici između čvorova {a} i {b}, gdje se A7 proširuje; kraj u obavijesti nije naveden.",
         "note": "Zatvaranja i radovi na cesti na autocestama dolaze od Autobahn GmbH, s razdobljem svake faze radova."
       },
       "weather": {
         "title": "Provjera vremena prije planina",
         "q": "Postoji li danas upozorenje na vremenske uvjete za {name}?",
-        "a": "Ne: za {name} trenutačno nema službenog upozorenja DWD-a (provjereno za sada i sljedeća 24 sata).",
+        "a": "Da: za {name} vrijede dva službena upozorenja DWD-a 2. stupnja – snijeg i dugotrajna kiša.",
         "note": "Upozorenja se čitaju svakih 5 minuta i vrijede po području; novo se može izdati u kratkom roku."
       },
       "fuelcity": {
@@ -547,7 +547,7 @@
       "train": {
         "title": "Regionalni vlakovi, na vrijeme ili ne",
         "q": "Vozi li sljedeći regionalni vlak od {station} do {dest} na vrijeme?",
-        "a": "Da: {line} u {planned} s kolosijeka {platform}, na vrijeme – kao i {n} od {all} regionalnih vlakova do {last}.",
+        "a": "Ne: {line} u {planned} s kolosijeka {platform} je otkazan; {n} od {all} regionalnih vlakova do {last} vozi na vrijeme.",
         "note": "Kad sučelje voznog reda Deutsche Bahna ne daje vremena uživo, ViaFrei dodaje regionalne i S-Bahn vlakove iz DELFI SIRI ET – u vlastitom bloku, nikad pomiješane s linijama željeznice."
       },
       "fuelroad": {

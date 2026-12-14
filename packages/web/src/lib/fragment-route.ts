@@ -24,6 +24,7 @@ import { fetchStationSuggest } from "./suggest.js";
 import { renderResults, siteSearch } from "./site-search.js";
 import { headerSuggest } from "./header-suggest.js";
 import type { ApiSearchOptions } from "../blocks/site-search.js";
+import type { ApiCache } from "../api/cache.js";
 import { SETTINGS } from "./settings.js";
 
 const MAX_BODY = SETTINGS.fragmentMaxBodyBytes;
@@ -121,7 +122,7 @@ export function placeLateRefillMs(polls: number): number {
  * (owner 2026-10-15: no lost requests). Every fill asks the refresh again, so a
  * request an MCP restart lost is submitted again (#712).
  */
-export async function placeRoute(req: Request, o: RefreshOptions & { readonly timeoutMs: number }, api: PickApiOptions): Promise<Response> {
+export async function placeRoute(req: Request, o: RefreshOptions & { readonly timeoutMs: number }, api: PickApiOptions & { readonly index?: ApiCache }): Promise<Response> {
   if (req.method !== "POST") return empty(405, PLACE_FRAGMENT_HEADERS);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);

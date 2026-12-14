@@ -144,6 +144,11 @@ describe("a star the desk moves under a map is hidden from the first paint (data
     expect(star![1], name).toContain(marker(into!));
   });
 
+  it("a home without a place stands Germany now's four domains one per column, in order, never two in one (0.11.7)", () => {
+    const desk = CSS.slice(CSS.indexOf(".desk--home .now > .wrap { columns: 2;"));
+    expect(desk).toContain(".desk--home:not(:has(.place__cards)) .now > .wrap { columns: 4; }");
+    expect(desk).toContain(".desk--home:not(:has(.place__cards)) .now__group + .now__group { break-before: column; }");
+  });
   it("site.css hides a marked star not yet moved, inside the 1024 px media block", () => {
     const rule = ".desk .star[data-desk-move]:not(:is(.motorway__map, #place-ampel, #pcard-station-nearby) > *)";
     const at = CSS.indexOf(rule);

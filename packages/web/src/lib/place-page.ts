@@ -6,10 +6,8 @@
 import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath, placesByName } from "../site/places.js";
 import type { PlaceFragment } from "./place.js";
-import { readPlaceIndex, type PlaceIndexEntry } from "./place-catalogue.js";
+import { cachedPlaceIndex } from "./place-catalogue.js";
 import { apiLangOf } from "../api/client.js";
-import { sitemapApiCache } from "./sitemap-api.js";
-import { withDeadline } from "./fill.js";
 import { openDeparturesSteps } from "./card-more.js";
 import { CARDS_MIN_MS, placeCardsPlaceholder, placeFirstRender, type FirstRenderOptions } from "./place-first.js";
 import { budgetLeft, pageBudgetMs } from "./page-budget.js";
@@ -18,6 +16,9 @@ import { esc } from "@viafrei/design";
 import { t } from "../i18n/index.js";
 import type { ApiCache } from "../api/cache.js";
 import { SETTINGS } from "./settings.js";
+
+// the held place index lives beside its read (`place-catalogue.ts`), so the cards' own reads can take a key from it
+export { cachedPlaceIndex, clearHeldPlaceIndex, warmPlaceIndex } from "./place-catalogue.js";
 
 export type PlacePageAnswer =
   | { readonly kind: "missing" }
@@ -43,8 +44,6 @@ export const PLACE_PAGE_BUDGET_MS = SETTINGS.placePageBudgetMs;
 export const PLACE_PAGE_CARDS_MS = SETTINGS.placePageCardsMs;
 /** The part of the budget kept for the name index when the cards are late (the digest holds it in memory: no pool). */
 const PLACE_INDEX_RESERVE_MS = SETTINGS.placeIndexReserveMs;
-/** The whole index's own read deadline (the places sitemap's: it lists every Gemeinde). */
-const PLACE_INDEX_READ_MS = SETTINGS.sitemapPlacesIndexTimeoutMs;
 
 export async function resolvePlacePage(
   lang: Lang,
@@ -93,12 +92,6 @@ async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { 
   return { kind: "page", place: { html, at: `slug:${slug}`, label: name, point: false, slug }, slug };
 }
 
-/**
- * How long the shell keeps the digest's place index for the name lookup
- * (#739). The index changes when the gazetteer is reloaded, a few times a
- * year; ten minutes bounds a burst of guessed addresses to one digest read and
- * puts a reload on the site within ten minutes.
- */
 /** The place's name from its overview (`GET /v1/places/{slug}/overview`, the cards' own lookup); null when not in time. */
 async function overviewName(api: ApiCache, lang: Lang, slug: string, timeoutMs: number): Promise<string | null> {
   const ov = await api.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), timeoutMs });
@@ -107,58 +100,6 @@ async function overviewName(api: ApiCache, lang: Lang, slug: string, timeoutMs: 
   const place = typeof d === "object" && d !== null ? (d as { readonly place?: unknown }).place : undefined;
   const name = typeof place === "object" && place !== null ? (place as { readonly name?: unknown }).name : undefined;
   return typeof name === "string" && name.trim() !== "" ? name.trim() : null;
-}
-
-/** Per cache (one per API origin): the last whole place index read, and the read under way (one at a time). */
-type HeldIndex = { entries: readonly PlaceIndexEntry[] | null; read: Promise<readonly PlaceIndexEntry[] | null> | null };
-let held = new WeakMap<ApiCache, HeldIndex>();
-/** The API origin whose index `warmPlaceIndex` has asked. */
-let indexWarmed: string | null = null;
-
-/** One read of the whole index at a time, with the index's own long deadline; a whole answer replaces the held one. */
-function refreshPlaceIndex(index: ApiCache): { readonly h: HeldIndex; readonly read: Promise<readonly PlaceIndexEntry[] | null> } {
-  let h = held.get(index);
-  if (h === undefined) {
-    h = { entries: null, read: null };
-    held.set(index, h);
-  }
-  const box = h;
-  box.read ??= readPlaceIndex(index, PLACE_INDEX_READ_MS)
-    .then((entries) => {
-      if (entries !== null) box.entries = entries;
-      return box.entries;
-    })
-    .finally(() => {
-      box.read = null;
-    });
-  return { h: box, read: box.read };
-}
-
-/**
- * Every place page with its name and key (`lib/place-catalogue.ts`). Each call asks the catalogue again in the
- * background (its cache rule decides whether that reaches the API), so the index stays fresh; a process that holds
- * one answers with it at once, a cold one waits for the read under way, `timeoutMs` at most when given.
- */
-export async function cachedPlaceIndex(index: ApiCache, timeoutMs?: number): Promise<readonly PlaceIndexEntry[] | null> {
-  const { h, read } = refreshPlaceIndex(index);
-  if (h.entries !== null) return h.entries;
-  return timeoutMs === undefined ? read : withDeadline(read, timeoutMs, null);
-}
-
-/**
- * Asks the place index once per process, from its first request (as `warmExitCatalogue` the exit list): a cold
- * replica's first late place page then finds the index held, never a 50 000-place read inside a page's budget.
- */
-export function warmPlaceIndex(apiUrl: string): void {
-  if (indexWarmed === apiUrl) return;
-  indexWarmed = apiUrl;
-  void refreshPlaceIndex(sitemapApiCache(apiUrl)).read;
-}
-
-/** Forget the held indexes and the warm-up (tests: each starts from an empty process). */
-export function clearHeldPlaceIndex(): void {
-  held = new WeakMap();
-  indexWarmed = null;
 }
 
 /** The first of the names that is one; null when none is. */

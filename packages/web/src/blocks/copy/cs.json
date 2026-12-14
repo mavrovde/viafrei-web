@@ -1073,7 +1073,50 @@
         "travelator": "Pohyblivé chodníky",
         "other": "Další zařízení"
       },
-      "outOfService": "mimo provoz"
+      "outOfService": "mimo provoz",
+      "punct": {
+        "share": "spoje se zpožděním: {late} z {observed} ({pct} %) — {area}",
+        "skipped": "spoje s vynechanou zastávkou: {n}",
+        "busTram": "Započítány jsou autobusy a tramvaje z dat VRN v reálném čase; vlaky v nich nejsou.",
+        "withheld": "Pro oblast {area} teď podíl neukazujeme: hlášená data na něj nestačí.",
+        "window": "posledních 30 minut, víc než 5 minut se počítá jako zpoždění",
+        "windowOf": "posledních {min} minut, víc než {late} minut se počítá jako zpoždění",
+        "kreis": "okres {n}",
+        "error": "Podíl zpožděných spojů teď nemůžeme uvést."
+      },
+      "alert": "Mimořádnost",
+      "alertLines": "linka {lines}",
+      "alertAt": "zastávky: {stops}",
+      "alertUntil": "do {t}",
+      "alertsAll": "Všechna hlášení ({n})",
+      "alertsMore": "Další hlášení: {n}",
+      "germanOnly": "Původní znění hlášení dopravců je na německé stránce."
+    },
+    "sharing": {
+      "lead": "Sdílená kola v okruhu {d}",
+      "leadNear": "Sdílená kola v okolí",
+      "bikes": {
+        "one": "{n} volné kolo",
+        "few": "{n} volná kola",
+        "other": "{n} volných kol"
+      },
+      "electric": {
+        "one": "z toho {n} elektrokolo",
+        "few": "z toho {n} elektrokola",
+        "other": "z toho {n} elektrokol"
+      },
+      "floating": {
+        "one": "Bez stanice: {n} volně zaparkované kolo, {d} odsud",
+        "few": "Bez stanice: {n} volně zaparkovaná kola, nejbližší {d} odsud",
+        "other": "Bez stanice: {n} volně zaparkovaných kol, nejbližší {d} odsud"
+      },
+      "atLeast": "nejméně {n}",
+      "noneAvailable": {
+        "one": "{n} stanice sdílených kol poblíž, podle aktuálního stavu bez kola k zapůjčení",
+        "few": "{n} stanice sdílených kol poblíž, podle aktuálního stavu žádná s kolem k zapůjčení",
+        "other": "{n} stanic sdílených kol poblíž, podle aktuálního stavu žádná s kolem k zapůjčení"
+      },
+      "at": "stav {t}"
     },
     "needs": {
       "lead": "Nejbližší v okruhu {d}, podle OpenStreetMap",
@@ -1374,7 +1417,8 @@
       "heavyTransportNote": "Síť pro nadrozměrnou a těžkou přepravu pomáhá při žádosti ve VEMAGS a není povolením: nadrozměrná nebo těžká přeprava potřebuje vlastní povolení či výjimku (§ 29 Abs. 3, § 46 Abs. 1 StVO) a platí značení na místě. Síť je souhrn tras, které LBV nejčastěji potřebuje; neuvádí přípustné rozměry, hmotnosti ani zatížení náprav a trasu, po které smí přeprava jet, určuje její povolení.",
       "noneListed": "v okruhu {km} km není evidováno žádné omezení pro kamiony ({who}) — to není povolení, platí značení na místě",
       "direction": "směr {dir}"
-    }
+    },
+    "badgeAttention": "Pozor"
   },
   "board": {
     "colTime": "Čas",

@@ -12,6 +12,8 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 
 /** The freshness sign's shape by state (today's `FRESH_ICONS`): a symbol of the page's sprite (`iconSprite`). */
 const FRESH_ICON = { live: "mwi-f-live", delayed: "mwi-f-delayed", stale: "mwi-f-stale", reference: "mwi-f-ref" } as const;
+/** A kind's icon (0.11.7's `kindIcon`, `MOTORWAY_KIND_META`'s id: `mwi-` and the kind), a symbol of the page's sprite. */
+export const kindIcon = (kind: string): string => `<svg class="mwi" aria-hidden="true" focusable="false"><use href="#mwi-${kind}"/></svg>`;
 export const freshIcon = (state: keyof typeof FRESH_ICON): string => `<svg class="fresh__i" aria-hidden="true" focusable="false"><use href="#${FRESH_ICON[state]}"/></svg>`;
 
 /** The freshness sign of a card's answer: live with its Stand, or stale when the kept copy is past its life. */
@@ -24,13 +26,16 @@ export function freshHtml(lang: Lang, r: BlockRead, now: Date): string {
   return `<span class="fresh fresh--${state}">${freshIcon(state)}<span class="fresh__w">${esc(c.panels.state[state])}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time><span class="fresh__age"></span></span>`;
 }
 
-/** One card in the contract `filterCardsOf` reads: header with the title, the count and the freshness, then the body. */
+/**
+ * One card in the contract `filterCardsOf` reads: header with the kind's icon (0.11.7's `cardHtml` head), the title, the
+ * count and the freshness, then the body.
+ */
 export function cardHtml(lang: Lang, kind: string, title: string, n: number | null, fresh: string, body: string, o: { readonly foot?: string; readonly cls?: string; readonly nosnippet?: boolean } = {}): string {
   const c = BLOCKS_COPY[lang].mw;
   const count = n === null ? "" : `<data class="mwk__n" value="${String(n)}">${esc(plural(lang, c.cards.entries, n))}</data>`;
   const attrs = `id="mwk-${kind}" aria-labelledby="mwk-${kind}-t"${o.nosnippet === true ? " data-nosnippet" : ""}`;
   const cls = o.cls === undefined ? "pcard mwk" : `pcard mwk ${o.cls}`;
-  return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head"><h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${foldLongCredits(lang, body + (o.foot ?? ""), showLabel(lang, title))}</section>`;
+  return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head">${kindIcon(kind)}<h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${foldLongCredits(lang, body + (o.foot ?? ""), showLabel(lang, title))}</section>`;
 }
 
 export const listHtml = (rows: readonly string[]): string => `<ul class="pcard__list motorway__list">${rows.join("")}</ul>`;
@@ -81,7 +86,7 @@ function compare(a: Laid, b: Laid): number {
 /** A card's opening tag: its classes after "mwk", its id, its heading's id, its nosnippet mark. */
 const CHIP_OPEN_RE = /^<section class="pcard mwk([^"]*)" id="(mwk-[a-z]+)" aria-labelledby="([^"]+)"( data-nosnippet)?>/u;
 /** A card's header: its title, its count (dropped), and the freshness after it. */
-const CHIP_HEAD_RE = /^<header class="pcard__head mwk__head"><h3 class="pcard__title mwk__t" id="[^"]+">([\s\S]*?)<\/h3>(?:<data class="mwk__n"[^>]*>[\s\S]*?<\/data>)?([\s\S]*?)<\/header>/u;
+const CHIP_HEAD_RE = /^<header class="pcard__head mwk__head">(?:<svg class="mwi"[^>]*><use href="#mwi-[a-z]+"\/><\/svg>)?<h3 class="pcard__title mwk__t" id="[^"]+">([\s\S]*?)<\/h3>(?:<data class="mwk__n"[^>]*>[\s\S]*?<\/data>)?([\s\S]*?)<\/header>/u;
 const CARD_END = "</section>";
 
 /** A card read in its contract's three parts: the opening tag, the header, the body up to its closing tag. */
@@ -96,7 +101,10 @@ function chipParts(html: string): readonly [string, string, string, string, stri
   return [cls, id, labelledBy, nosnippet, title, fresh, rest.slice(head[0].length, rest.length - CARD_END.length)];
 }
 
-/** A card that holds nothing as a chip of the quiet line: its word, and its body (the "none" sentence) in the fold. */
+/**
+ * A card that holds nothing as a chip of the quiet line: its kind's icon and word (0.11.7's `chipHtml`; the icon hidden
+ * on a phone, `.mwk-chip__s > .mwi`), and its body (the "none" sentence) in the fold.
+ */
 function chipOf(c: Laid): string {
   const m = chipParts(c.html);
   if (m === null) throw new Error(`a card out of its contract: ${c.kind}`);
@@ -104,7 +112,7 @@ function chipOf(c: Laid): string {
   // a stale sign stands in the summary (never folded under "checked"); a live one in the fold
   const alarm = fresh.includes("fresh--stale");
   return (
-    `<details class="mwk mwk-chip${cls}" id="${id}" aria-labelledby="${head}"${nosnippet}><summary class="mwk-chip__s"><span class="mwk-chip__t" id="${head}">${title}</span>${alarm ? fresh : ""}</summary>` +
+    `<details class="mwk mwk-chip${cls}" id="${id}" aria-labelledby="${head}"${nosnippet}><summary class="mwk-chip__s">${kindIcon(c.kind)}<span class="mwk-chip__t" id="${head}">${title}</span>${alarm ? fresh : ""}</summary>` +
     `<div class="mwk__foldbody">${alarm ? "" : fresh}${body}</div></details>`
   );
 }

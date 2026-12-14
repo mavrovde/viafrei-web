@@ -12,15 +12,17 @@ import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
-import { catalogueJunctions, conditions, crossings, heavy, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, productionScale, relatedOf } from "./api-world-motorway.js";
+import { catalogueJunctions, conditions, crossings, heavy, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, productionScale, quietRoad, relatedOf } from "./api-world-motorway.js";
 import { scaledAlong, scaledBoard, scaledCarParks, scaledPlaces, scaledRoadWeather, scaledWeather } from "./api-world-scale.js";
 import { frameOf } from "../src/blocks/state-map.js";
 import { berlinRoads } from "./api-world-berlin.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
-import { autohofCharging, autohofFuel, CHARGING_REQUESTS, chargingOptions, ENERGY_REQUESTS } from "./api-world-energy.js";
-import { germanyNowTopics } from "./api-world-home.js";
-import { affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
+import { autohofCharging, autohofFuel, CHARGING_REQUESTS, chargingOptions, ENERGY_REQUESTS, plantedCharging } from "./api-world-energy.js";
+import { germanyNowCredits, germanyNowTopics } from "./api-world-home.js";
+import { stateRoads } from "./api-world-states.js";
+import { transitDisruptions } from "./api-world-punctuality.js";
+import { affectedFamilies, affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
 
 
 /** A keyed answer: the body's `data`, and its `meta.page` when the operation pages; `status` 404: the API knows no such key. */
@@ -100,6 +102,17 @@ const KOELN_STORM = { type: "Feature", id: "05315", geometry: null, properties: 
 
 /** The fixture's motorway rows carry no source's note (the Autobahn GmbH's register states none). */
 const NO_NOTES = { notesByFamily: {} };
+/**
+ * The along answer of a quiet road: the messages, bridges, detours and border crossings parts read, each empty. The
+ * quiet roads (A34, A59, A61) all run through a Land with a national border (Lower Saxony, North Rhine-Westphalia,
+ * Rhineland-Palatinate), so the borders part says so, and the page keeps its card with the register's coverage note.
+ */
+const QUIET_ALONG = {
+  messages: { outcome: "empty", items: [], detours: [], policeSight: [], toldByLand: 0, truncated: false },
+  bridges: { outcome: "empty", items: [] },
+  detours: { outcome: "empty", standing: [], items: [] },
+  borders: { outcome: "empty", items: [], borderLand: true },
+};
 /** A card's list on one page (CardPage): the limit applied is the entries on it when none was asked. */
 const cardPage = (rows: readonly unknown[], q: URLSearchParams): WorldAnswer => ({ data: rows, page: { limit: Number(q.get("limit") ?? String(rows.length)), hasMore: false, nextCursor: null, total: rows.length } });
 const wrap = (data: unknown): WorldAnswer | undefined => (data === undefined ? undefined : { data });
@@ -138,6 +151,16 @@ const FULL_BOARD = (): { readonly data: unknown; readonly meta: Record<string, u
     const p = POPULAR_PLACES[k % POPULAR_PLACES.length]!;
     return { ags: p.ags, name: p.name, slug: slugify(p.name) };
   }));
+
+/**
+ * The board as production answers it, for the visual suite (`startApiStandIn({ fuelBoard: "full" })`): every Land as
+ * full as the board's fullest (`FULL_BOARD`) and every station placed in its Land, the Gemeinde directory loaded (no
+ * "could not be placed" count: the recording's two unplaced stations are the e2e world's, a register not loaded).
+ */
+export function fullFuelBoard(): { readonly data: unknown; readonly meta: Record<string, unknown> } {
+  const b = FULL_BOARD();
+  return { data: { ...(b.data as object), unplacedCount: 0 }, meta: b.meta };
+}
 
 type Recorded = { readonly meta: { readonly attribution: readonly { readonly family: string }[]; readonly notes: { readonly condition: readonly string[] } } };
 const recorded = (op: string): Recorded => JSON.parse(readFileSync(new URL(`../test/fixtures/api-snapshots/${op}.json`, import.meta.url), "utf8")) as Recorded;
@@ -272,6 +295,8 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const around = { osmCarParks: [], osmDataAsOf: null, roadContext: [], shareAlike: null };
     return { data: rows, page: { limit: Number(q.get("limit") ?? "20"), hasMore: false }, meta: { ...NO_NOTES, around, attribution: attributionOf({ sources: [...fams] }) } };
   }
+  // each Land's punctuality as 0.11.7's fixture recorded it: the stations card's region lead
+  if (path === "/v1/transit-disruptions") return transitDisruptions(q);
   if (path === "/v1/nearby") {
     const n = nearby(q);
     const own = new Set((n.meta["attribution"] as readonly Record<string, unknown>[]).map((a) => a["family"]));
@@ -290,7 +315,10 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   // the national fuel tile: the mock's prices, credited by the register's Tankerkönig row (its text is the answer's fuel line)
   if (path === "/v1/fuel/national") return { merge: true, data: {}, meta: { credits: attributionOf({ sources: ["tankerkoenig"] }) } };
   // the home's national answer: the example's, its jams tile answered
-  if (path === "/v1/germany/now") return { merge: true, data: { topics: germanyNowTopics() } };
+  if (path === "/v1/germany/now") {
+    const topics = germanyNowTopics();
+    return { merge: true, data: { topics }, meta: { attribution: germanyNowCredits(topics) } };
+  }
   if (path === "/v1/germany") return { merge: true, data: {}, meta: GERMANY_NOTES };
   // #1081: the place reads' charging world (`api-world-energy.ts`), the API's filter kept as it keeps it
   if (path === "/v1/charging-options") {
@@ -303,6 +331,9 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const id = decodeURIComponent(en[2]!);
     const data = en[1] === "charging" ? autohofCharging(id) : autohofFuel(id);
     if (data !== undefined) return { merge: true, data };
+    // #1190: a planted Köln site's own page, the page its place card links
+    const site = en[1] === "charging" ? plantedCharging(id, q.get("lang") ?? "de") : undefined;
+    if (site !== undefined) return { merge: true, data: site, meta: { attribution: attributionOf([site]) } };
   }
   if (path === "/v1/location") {
     const outside = locationOutside(q.get("at"), q.get("include"));
@@ -331,7 +362,7 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   }
   if (path === "/v1/affected-stations") {
     const data = affectedStations();
-    return { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+    return { data, meta: { ...NO_NOTES, attribution: attributionOf({ sources: affectedFamilies(data) }) } };
   }
   if (path === "/v1/stations") {
     const data = stationsNear(q);
@@ -349,11 +380,16 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
       ...(typeof s["facilities"] === "object" && s["facilities"] !== null ? ((s["facilities"] as { facilities?: readonly Record<string, unknown>[] }).facilities ?? []).map((u) => u["sourceFamily"]) : []),
     ]);
     if (data === undefined) return undefined;
-    const attribution = attributionOf([data, { sources: surveyed }]);
+    // each alert is credited by the families that carry it (`stops[].alerts[].sourceFamilies`)
+    const alerted = ((data["stops"] ?? []) as readonly Record<string, unknown>[]).flatMap((s) => ((s["alerts"] ?? []) as readonly { sourceFamilies?: readonly string[] }[]).flatMap((a) => a.sourceFamilies ?? []));
+    const attribution = attributionOf([data, { sources: [...surveyed, ...alerted] }]);
     return { data, meta: { ...ownNotes(attribution), attribution } };
   }
   // Release B: the road card's lorry networks (`include=lorry`) over the mock's recorded road answer, credited beside it;
   // #1085 AC 2: at Berlin's point its own rows (a city row, an Autobahn GmbH row), credited by their families
+  // each Land answers its own roads, and Germany its national reading (`api-world-states.ts`), never the one recording
+  const sr = /^\/v1\/states\/([^/]+)\/road-conditions$/.exec(path);
+  if (sr !== null) return stateRoads(decodeURIComponent(sr[1]!), q);
   if (path === "/v1/road-conditions") {
     const lorry = (q.get("include") ?? "").split(",").includes("lorry") ? roadLorry(q.get("at")) : undefined;
     const rows = berlinRoads(q.get("at"));
@@ -398,6 +434,10 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     // the A7 holds what prod 0.11.7's browser fixture held for it (the world #1180 AC 5's eight screens were set and met
     // on): no town along it, no speed-camera site, no border crossing; the other roads keep the contract's examples
     if (mw[2] === "places" && road === "A7") return cardPage([], q);
+    // a quiet road (the A61 of the quiet-line shot, as prod 0.11.7's fixture held it) has nothing along it either: no town,
+    // and every part its along answer is asked for read and empty, never the contract example's A101 rows
+    if (quietRoad(road) && mw[2] === "places") return cardPage([], q);
+    if (quietRoad(road) && mw[2] === "along") return { merge: true, data: QUIET_ALONG };
     if (mw[2] === "places" && motorwayPlaces(road) !== undefined) return { data: motorwayPlaces(road), meta: { ...NO_NOTES, ...readNow(), attribution: attributionOf({ sources: ["bkg_gvisys"] }) } };
     if (mw[2] === "speed-cameras" && road === "A7") return { merge: true, data: { official: [], officialTotal: 0, osm: [], osmTotal: 0 } };
     // the along answer's webcams part, as the API answers it for a road through Hamburg (the A7): the contract's own
@@ -425,7 +465,10 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     }
     if (mw[2] === "around") {
       const data = motorwayAround(road, q, frameOf);
-      return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf({ sources: ["autobahn"] }) } };
+      // the contract's example credits the Autobahn GmbH's reports and the BASt LCL's line; the API adds the towns'
+      // family when the frame holds a town (`aroundContext`: the town layer's families, only with a town drawn)
+      const towns = (data as { map?: { context?: { towns?: readonly unknown[] } } } | undefined)?.map?.context?.towns ?? [];
+      return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf({ sources: ["autobahn", "bast_lcl", ...(towns.length > 0 ? ["bkg_gvisys"] : [])] }) } };
     }
   }
   return undefined;
@@ -456,4 +499,9 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
   ...ENERGY_REQUESTS,
   ...CHARGING_REQUESTS,
   { template: "/v1/germany/now", url: "/v1/germany/now?needs=reports,punctuality,jams,station", only: "topics" },
+  { template: "/v1/transit-disruptions", url: "/v1/transit-disruptions?area=05&limit=1", only: "punctuality" },
+  { template: "/v1/states/{state}/road-conditions", url: "/v1/states/09/road-conditions?road_class=motorway&limit=1" },
+  { template: "/v1/states/{state}/road-conditions", url: "/v1/states/de/road-conditions?kinds=closure&min_duration_h=24&limit=50" },
+  { template: "/v1/motorways/{road}/along", url: "/v1/motorways/A61/along" },
+  { template: "/v1/motorways/{road}/places", url: "/v1/motorways/A61/places" },
 ];

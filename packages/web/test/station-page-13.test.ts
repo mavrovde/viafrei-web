@@ -12,8 +12,10 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { aroundItemsOf, renderStationPage, STATION_LIMITS, type StationReads } from "../src/blocks/station-page.js";
+import { aroundItemsOf, BOARD_SHOWN, renderStationPage, STATION_LIMITS, type StationReads } from "../src/blocks/station-page.js";
 import { liftPlaceFirst, stationNowOf } from "../src/lib/place-head.js";
+import { stationDepartures } from "../e2e/api-world-station.js";
+import { SETTING_SPECS } from "../src/lib/settings.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
@@ -426,5 +428,41 @@ describe("the station page's quieter states (SYNTHETIC rows)", () => {
     expect(text(one(arr, ".stpage__lead")).startsWith(W.live.arrivalsNone.split("{m}")[0] ?? "?")).toBe(true);
     expect(all(one(html, "#pcard-station-board-dep"), ".pcard__note").map(text).filter((x) => x.startsWith(W.live.boardMore.split("{n}")[0] ?? "?"))).toEqual([]);
     expect(all(one(html, "#pcard-station-platforms"), "tr").slice(1).map((r) => all(r, "td").map(text)[0])).toEqual([""]);
+  });
+  it("a board's fold summary never counts more rows than the fold holds, and the board asks the hour whole", () => {
+    const s = snap("listStationDepartures");
+    const d = s.data as { departures: Record<string, unknown>[] } & Record<string, unknown>;
+    const word = W.live.boardMore.split("{n}")[0] ?? "?";
+    const countIn = (t: string): number => Number(/(\d+)/u.exec(t.slice(word.length))?.[1] ?? "NaN");
+    const check = (data: unknown, label: string): { readonly folded: number; readonly summary: number } => {
+      const dep = one(render("de", { board: blockOf({ ...s, data }) }), "#pcard-station-board-dep");
+      const folded = all(one(dep, "tbody.pcard__rest"), "tr.pcard__dep").length;
+      const summary = countIn(text(one(dep, ".pcard__moresum")));
+      expect(summary, label).toBeLessThanOrEqual(folded);
+      return { folded, summary };
+    };
+    // the setting's default and most are the contract's most for the board (`listStationDepartures` limit)
+    const spec = JSON.parse(readFileSync(new URL("./fixtures/api-openapi.json", import.meta.url), "utf8")) as { components: { parameters: Record<string, { name: string; schema: { maximum: number } }> }; paths: Record<string, { get: { parameters: ({ $ref?: string } & Partial<{ name: string; schema: { maximum: number } }>)[] } }> };
+    const limit = spec.paths["/v1/stations/{stationId}/departures"]!.get.parameters.map((x) => (x.$ref === undefined ? x : spec.components.parameters[x.$ref.split("/").pop()!]!)).find((x) => x.name === "limit");
+    expect([SETTING_SPECS.stationBoardRows.def, SETTING_SPECS.stationBoardRows.max, STATION_LIMITS.board]).toEqual([limit?.schema?.maximum, limit?.schema?.maximum, limit?.schema?.maximum]);
+    // the stand-in world's Köln Hbf hour (21 departures) read at the board's setting: the fold holds the eleven past ten
+    const world = stationDepartures("koeln-hbf", new URLSearchParams(`limit=${String(STATION_LIMITS.board)}&choices=true`), { windowed: true }) as { departures: unknown[]; window: { matched: number } };
+    expect(world.departures.length, "the hour whole").toBe(world.window.matched);
+    expect(check(world, "world")).toEqual({ folded: 11, summary: 11 });
+    // an answer shorter than its window (a window longer than the API's most): the summary counts the fold alone
+    const rows = Array.from({ length: 15 }, (_, i) => ({ ...d.departures[i % d.departures.length]!, tripId: `t${String(i)}` }));
+    expect(check({ ...d, departures: rows, window: { ...(d["window"] as object), matched: 21 } }, "15 of 21")).toEqual({ folded: 5, summary: 5 });
+  });
+  it("a board whose answer holds the whole window folds every row its summary counts", () => {
+    const s = snap("listStationDepartures");
+    const d = s.data as { departures: Record<string, unknown>[] } & Record<string, unknown>;
+    for (const n of [11, 21, 38]) {
+      const rows = Array.from({ length: n }, (_, i) => ({ ...d.departures[i % d.departures.length]!, tripId: `t${String(i)}` }));
+      const board = blockOf({ ...s, data: { ...d, departures: rows, window: { ...(d["window"] as object), matched: n } } });
+      const dep = one(render("de", { board }), "#pcard-station-board-dep");
+      const folded = all(one(dep, "tbody.pcard__rest"), "tr.pcard__dep").length;
+      expect(folded, String(n)).toBe(n - BOARD_SHOWN);
+      expect(text(one(dep, ".pcard__moresum")), String(n)).toBe(fill(W.live.boardMore, { n: folded }));
+    }
   });
 });
