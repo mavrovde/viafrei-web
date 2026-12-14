@@ -18,7 +18,7 @@ merge of the release pull request into main
   -> a draft GitHub release, then the annotated tag vX.Y.Z on that commit
      (CI and Security checked again first; an existing tag is refused, never moved)
   -> release.yml, started on that tag:
-     gate -> the browser jobs, side by side, each at most 30 minutes: the browser suite in four
+     gate -> the browser jobs, side by side, each at most 15 minutes: the browser suite in six
              file shards, and the judgements (page weight, Lighthouse, latency, visual); `Web` gathers them
      -> build linux/amd64 + linux/arm64 -> checks of the image -> push by digest
      -> cosign sign (keyless) -> SLSA build provenance -> SPDX SBOM
@@ -43,13 +43,13 @@ publishes nothing (the gate skips every release check, and `publish` does not ru
 
 - the OCI `version` label equals the tag, the `revision` label the tag's commit;
 - `/srv/site-static/site-pages.txt` inside the image is byte-equal to `scripts/site-pages.txt`
-  of the tagged commit (the route map infra probes);
+  of the tagged commit (the route map the edge's probes read);
 - after the push, the verify job pulls the published digest and smokes it: hardening, the static
   pages, the route map, the GeoIP builder, `/healthz` and `/de`.
 
 `scripts/image-smoke.sh` (CI `Image`) checks the rest on every pull request: uid 10001, no npm or
 npx, the two static pages byte-equal to `packages/web/static/`, `geoip-build.mjs` building a
-VFGEO1 file with no network, `/de` with no digest reachable, the CSP header and a 404.
+VFGEO1 file with no network, `/de` with no API reachable, the CSP header and a 404.
 
 ### What the release carries
 
@@ -80,7 +80,7 @@ is on `main`: `gh api repos/mavrovde/viafrei-web/compare/main...<sha> --jq .stat
 While the version is `0.x`: `feat:` raises the minor, `fix:` the patch, and `feat!:` or a
 `BREAKING CHANGE:` footer the minor. `docs:`, `deps:`, `ci:`, `build:`, `perf:`, `refactor:` and
 `revert:` raise the patch; `test:`, `chore:` and `style:` release nothing on their own. A change
-that alters what a visitor or infra sees (a route, a route's status, the static pages, the image's
+that alters what a visitor or the edge sees (a route, a route's status, the static pages, the image's
 paths, an environment variable) is said in the release pull request's body.
 
 ## When a release stops
@@ -101,13 +101,13 @@ A version tag is never reused, moved or deleted:
   one test per project; an exhausted quota fails this job like an advisory.
 - **Snyk itself cannot run for a while (an expired `SNYK_TOKEN`):** the repository variable
   `SNYK_DISABLED` set to `true` switches Snyk off for every run, weekly and per release, until it
-  is unset (owner 2026-12-10). The Snyk job is skipped, the release publishes on that skip alone,
+  is unset. The Snyk job is skipped, the release publishes on that skip alone,
   and the run's warning and the release page say Snyk was skipped by the switch; a Snyk job that
   runs and fails still stops the release. For one release only, the `skip_snyk` dispatch input
   does the same.
 - **The fault is in the tagged commit:** fix it on `main` and release a new patch.
 
-Rollback is infra's: it deploys the previous digest (viafrei-infra). This repository never
+Rollback is the deployment's: it deploys the previous image digest. This repository never
 re-tags an older image as `latest`.
 
 ## What runs, and when
@@ -199,8 +199,8 @@ updates or deletes one.
 ## Owner setup, once
 
 - **Actions may create pull requests** (Settings, Actions, General, Workflow permissions).
-- **Read access to `viafrei-app`: `GHCR_READ_TOKEN`.** The `viafrei-app` package is private and
-  belongs to another repository, so the CI jobs that pull the pinned digest image (`Lint`,
+- **Read access to the reference image: `GHCR_READ_TOKEN`.** The image pinned as `digest` is
+  private and belongs to another repository, so the CI jobs that pull it (`Lint`,
   `Unit tests`, `Site gates`, `Web`, `Stack`) log in with `GHCR_READ_TOKEN`, never with the
   workflow's `GITHUB_TOKEN`. It is a classic personal access token with the `read:packages` scope
   only and an expiry date, used for nothing but that pull, and it is set both as an Actions secret
@@ -234,8 +234,10 @@ git commit -am "chore(release): lastmod" && git push
 `images.pin` is the one file naming the released images this repository depends on, each by
 version tag AND digest:
 
-- `digest`: the viafrei-app image whose digest service renders the fragments the shell embeds;
-  its compiled packages are also what the tests import (`scripts/pinned-app.sh`).
+- `digest`: a private reference image whose compiled packages some tests still import
+  (`scripts/pinned-app.sh`); the site reads nothing from it at run time.
+- `carry`: an earlier image whose hashed site asset files the release build keeps serving for
+  14 days (`scripts/carry-previous.sh`).
 - `database`: the viafrei-database image that migrates the stack's throwaway database.
 - `api`: the viafrei-api release the site's API client targets. `packages/web/src/generated/api-operations.ts`
   is generated from that release's `openapi.json` asset (`api/openapi.json` at its tag) with
