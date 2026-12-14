@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Pilsētas, kas veido atsevišķu apriņķi, ar visvairāk braucieniem periodā. Pilsēta ir apriņķis pieturas ID (DHID), nosaukts pēc BKG pašvaldību reģistra — atvasināts katrā nolasīšanā, nekur netiek glabāts.",
     "tile.punctuality.noCities": "Pašlaik neviena pilsēta, kas veido atsevišķu apriņķi, braucienus neziņo.",
     "tile.punctuality.landsSummary": "Visas 16 federālās zemes",
-    "tile.punctuality.landsRanked": "Vispirms visvairāk kavētās; katra josla mērīta pret lielāko daļu sarakstā.",
+    "tile.punctuality.landsRanked": "Vispirms visvairāk novēroto braucienu; katra josla mērīta pret lielāko daļu sarakstā.",
     "tile.punctuality.colLand": "Zeme",
     "tile.punctuality.colTrips": "Braucieni",
     "tile.punctuality.colLate": "Kavējas",

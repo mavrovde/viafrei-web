@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Miestai, sudarantys atskirą apskritį, su daugiausia reisų per laikotarpį. Miestas – tai apskritis stotelės ID (DHID), pavadinta pagal BKG savivaldybių registrą — išvedama kiekvieno nuskaitymo metu, niekur nesaugoma.",
     "tile.punctuality.noCities": "Šiuo metu joks miestas, sudarantis atskirą apskritį, reisų nepraneša.",
     "tile.punctuality.landsSummary": "Visos 16 federalinių žemių",
-    "tile.punctuality.landsRanked": "Pirmiausia daugiausia vėluojančios; kiekviena juosta matuojama pagal didžiausią sąrašo dalį.",
+    "tile.punctuality.landsRanked": "Pirmiausia daugiausia stebėtų reisų; kiekviena juosta matuojama pagal didžiausią sąrašo dalį.",
     "tile.punctuality.colLand": "Žemė",
     "tile.punctuality.colTrips": "Reisai",
     "tile.punctuality.colLate": "Vėluoja",

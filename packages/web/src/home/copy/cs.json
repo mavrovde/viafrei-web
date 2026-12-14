@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Statutární města s nejvíce spoji v okně. Město je okres v ID zastávky (DHID), pojmenovaný podle registru obcí BKG — odvozeno při každém čtení, nikde neukládáno.",
     "tile.punctuality.noCities": "Žádné statutární město teď nehlásí spoje.",
     "tile.punctuality.landsSummary": "Všech 16 spolkových zemí",
-    "tile.punctuality.landsRanked": "Nejvíce zpoždění nahoře; každý pruh se měří podle nejvyššího podílu v seznamu.",
+    "tile.punctuality.landsRanked": "Nejvíce sledovaných jízd nahoře; každý pruh se měří podle nejvyššího podílu v seznamu.",
     "tile.punctuality.colLand": "Země",
     "tile.punctuality.colTrips": "Spoje",
     "tile.punctuality.colLate": "se zpožděním",
