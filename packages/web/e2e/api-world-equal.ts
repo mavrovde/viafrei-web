@@ -24,7 +24,7 @@
  * owner's list names these counts, the live answers and their freshness, and nothing here is tuned toward a cap.
  */
 import { NOW } from "./fixture-world.js";
-import { attributionOf, departure, plan, stationDepartures, type Plan } from "./api-world-station.js";
+import { attributionOf, departure, plan, stationDepartures, stationFacilities, type Plan } from "./api-world-station.js";
 
 type Envelope = { data?: unknown; meta?: Record<string, unknown> };
 type Point = { readonly lat: number; readonly lon: number };
@@ -193,10 +193,15 @@ const PLANS: readonly Plan[] = [
   plan(DEUTZ, "fx-s12", "S12", "Au (Sieg)", 9, 109, "4"),
   plan(DEUTZ, "fx-s19", "S19", "Hennef (Sieg)", 15, 109, "4"),
   plan(HANSARING, "fx-s6", "S6", "Essen Hbf", 3, 109, "1"),
-  plan(DOM, "fx-u5", "5", "Sparkasse Am Butzweilerhof", 2, 900),
+  // v0.11.7 named Dom/Hbf's stop a U-Bahn and tram stop (`STOP_ROWS` modes ["subway", "tram"]); the API's stop takes its
+  // modes from its rows, so the U-Bahn 5 runs as one (route type 400) and the 16 keeps the tram
+  plan(DOM, "fx-u5", "5", "Sparkasse Am Butzweilerhof", 2, 400),
   plan(DOM, "fx-u16", "16", "Niehl Sebastianstr.", 6, 900),
   plan(BRESLAUER, "fx-b132", "132", "Meschenich Kirche", 3, 3, "B", "132017"),
   plan(BRESLAUER, "fx-b133", "133", "Zollstock Südfriedhof", 8, 3, "C"),
+  // v0.11.7's Köln Hbf was a rail, S-Bahn and tram stop (`STOP_ROWS` modes); the API's stop takes its modes from the rows
+  // it answers (five by default), so its tram level's 16 stands among them at v0.11.7's minute (`KOELN_URBAN`, track 11)
+  plan(HBF, "fx-t16", "16", "Bonn-Bad Godesberg", 6, 900, "11"),
   ...Array.from({ length: 22 }, (_, i) => plan(HBF, `fx-m${String(i + 1).padStart(2, "0")}`, i % 2 === 0 ? "RB25" : "S12", `Ziel ${String(i + 1)}`, 16 + i * 3, i % 2 === 0 ? 106 : 109, String(1 + (i % 9)))),
 ];
 /** `CALL_ROWS` (v0.11.7 lines 622–631): the SIRI ET calls on the rail rows, by trip — minutes late, or cancelled. */
@@ -296,6 +301,7 @@ function stops(body: Envelope, q: URLSearchParams, now: Date): Envelope {
   const per = Number(q.get("per_stop") ?? "5");
   const radius = Number(q.get("radius_m") ?? "1000");
   const rich = new Map((data.stops ?? []).map((s) => [String(s["stopId"]), s]));
+  const facilities = (q.get("include") ?? "").split(",").includes("facilities");
   const out = stopOrder(STOPS.filter((s) => s.metres <= radius), Number(q.get("limit") ?? "8"))
     .map((s) => {
       const extra = rich.get(`${s.id}:1:1`);
@@ -312,11 +318,12 @@ function stops(body: Envelope, q: URLSearchParams, now: Date): Envelope {
         lines: s.lines.map(([line, mode]) => ({ line, mode })),
         alerts: PLACE_ALERTS.filter((x) => x.on.includes(s.id)).map((x) => ({ header: x.header, lines: x.lines, until: x.untilMin === null ? null : iso(new Date(now.getTime() + x.untilMin * MIN_MS)), sourceFamilies: x.families, namesStop: x.names.includes(s.id) })),
         ...(extra?.["survey"] === undefined ? {} : { survey: extra["survey"] }),
-        ...(extra?.["facilities"] === undefined ? {} : { facilities: extra["facilities"] }),
+        // v0.11.7's place card told Köln Hbf's lifts (the station's DB units, one lift out of service) and no other stop's
+        ...(facilities && s.id === HBF ? { facilities: stationFacilities("koeln-hbf", new URLSearchParams()) } : {}),
       };
     });
   const sharing = (q.get("include") ?? "").split(",").includes("sharing");
-  const families = ["delfi_static", "delfi_siri_et", "tripupdates", ...(sharing ? ["gbfs_donkey", "gbfs_nextbike"] : [])];
+  const families = ["delfi_static", "delfi_siri_et", "tripupdates", ...(facilities ? ["db_fasta"] : []), ...(sharing ? ["gbfs_donkey", "gbfs_nextbike"] : [])];
   const alerted = [...new Set(PLACE_ALERTS.flatMap((x) => x.families))];
   return { ...body, data: { ...data, stops: out, alertsTotal: PLACE_ALERTS.length, ...(sharing ? { sharing: sharingPart() } : {}) }, meta: { ...stationStamps(body.meta), attribution: recredit(body.meta, [...families, ...alerted], new Set()) } };
 }
