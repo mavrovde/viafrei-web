@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.5](https://github.com/mavrovde/viafrei-web/compare/v0.12.4...v0.12.5) (2026-12-14)
+
+
+### Fixed
+
+* **web:** the station-top sources fold keeps a 44 px target and clear credit links ([#187](https://github.com/mavrovde/viafrei-web/issues/187)) ([0bc3d54](https://github.com/mavrovde/viafrei-web/commit/0bc3d54718f2ef72be8be05b47dcd99c31edf8cc))
+
 ## [0.12.4](https://github.com/mavrovde/viafrei-web/compare/v0.12.3...v0.12.4) (2026-12-14)
 
 
