@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.4](https://github.com/mavrovde/viafrei-web/compare/v0.12.3...v0.12.4) (2026-12-14)
+
+
+### Fixed
+
+* **web:** bring the [#1180](https://github.com/mavrovde/viafrei-web/issues/1180) AC 5 desktop height cap back under 8 screens on road and home+place ([#185](https://github.com/mavrovde/viafrei-web/issues/185)) ([fbe2c8c](https://github.com/mavrovde/viafrei-web/commit/fbe2c8c19b90a155635687496f3e8f89854957ad))
+
 ## [0.12.3](https://github.com/mavrovde/viafrei-web/compare/v0.12.2...v0.12.3) (2026-12-14)
 
 
