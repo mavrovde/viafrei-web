@@ -53,7 +53,8 @@ export async function readPlacePunctuality(cache: ApiCache, lang: Lang, ags: str
 }
 
 /** One area's figure as `DisruptionPunctuality` states it; null when the answer holds none or not of that shape. */
-type AreaFigure = { readonly level: string; readonly code: string; readonly name: string | null; readonly observed: number; readonly late: number; readonly skipped: number; readonly untimed: number; readonly medianS: number | null; readonly family: string | null };
+type AreaFigure = { readonly level: string; readonly code: string; readonly name: string | null; readonly observed: number; readonly late: number; readonly skipped: number; readonly untimed: number; readonly medianS: number | null; readonly family: string | null; readonly windowMin: number | null; readonly lateOverMin: number | null };
+const positive = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null);
 function figureOf(r: BlockRead | null | undefined): AreaFigure | null {
   const p = r !== null && r !== undefined && isObj(r.data) ? r.data["punctuality"] : null;
   if (!isObj(p)) return null;
@@ -70,6 +71,8 @@ function figureOf(r: BlockRead | null | undefined): AreaFigure | null {
     untimed: int(p["untimed"]) ?? 0,
     medianS: typeof p["medianWorstDelaySeconds"] === "number" ? p["medianWorstDelaySeconds"] : null,
     family: typeof p["sourceFamily"] === "string" ? p["sourceFamily"] : null,
+    windowMin: positive(p["windowMin"]),
+    lateOverMin: positive(p["lateOverMin"]),
   };
 }
 
@@ -124,7 +127,9 @@ export function punctualityLeadHtml(lang: Lang, p: PlacePunctuality): string {
   const area = areaHtml(lang, p);
   const slot = (text: string): string => esc(text).replace("\u0000", () => area);
   const lead = p.withheld !== null ? slot(fill(c.withheld, { area: "\u0000" })) : slot(fill(c.share, { area: "\u0000", late: p.figure.late, observed: p.figure.observed, pct: p.sharePct }));
-  const notes = [c.window, ...(p.figure.family === VRN_FAMILY ? [c.busTram] : []), ...(p.figure.skipped > 0 ? [fill(c.skipped, { n: p.figure.skipped })] : [])];
+  // the window and the late threshold the source counted with; 0.11.7's own wording (30 and 5 minutes) when it names neither
+  const counted = p.figure.windowMin !== null && p.figure.lateOverMin !== null ? fill(c.windowOf, { min: p.figure.windowMin, late: p.figure.lateOverMin }) : c.window;
+  const notes = [counted, ...(p.figure.family === VRN_FAMILY ? [c.busTram] : []), ...(p.figure.skipped > 0 ? [fill(c.skipped, { n: p.figure.skipped })] : [])];
   return `<p class="pcard__lead">${lead}</p>${notes.map((n) => `<p class="pcard__note">${esc(n)}</p>`).join("")}`;
 }
 

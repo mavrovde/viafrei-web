@@ -1103,6 +1103,7 @@
         "busTram": "Počítajú sa autobusy a električky z dát VRN v reálnom čase; vlaky v nich nie sú.",
         "withheld": "Pre oblasť {area} teraz neukazujeme podiel: hlásené dáta naň nestačia.",
         "window": "posledných 30 minút, viac ako 5 minút sa počíta ako meškanie",
+        "windowOf": "posledných {min} minút, viac ako {late} minút sa počíta ako meškanie",
         "kreis": "okres {n}",
         "error": "Podiel meškajúcich jázd teraz nevieme uviesť."
       }

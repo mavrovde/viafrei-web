@@ -1038,6 +1038,7 @@
         "busTram": "Talt er busser og sporvogne fra VRN’s realtidsdata; tog indgår ikke.",
         "withheld": "For {area} viser vi ingen andel lige nu: de meldte data rækker ikke til det.",
         "window": "seneste 30 minutter, mere end 5 minutter tæller som forsinket",
+        "windowOf": "seneste {min} minutter, mere end {late} minutter tæller som forsinket",
         "kreis": "kredsen {n}",
         "error": "Andelen af forsinkede afgange kan vi ikke oplyse lige nu."
       }

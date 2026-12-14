@@ -1038,6 +1038,7 @@
         "busTram": "VRN'nin gerçek zamanlı verilerindeki otobüs ve tramvaylar sayıldı; trenler dahil değildir.",
         "withheld": "{area} için şu anda bir oran göstermiyoruz: bildirilen veriler yeterli değil.",
         "window": "son 30 dakika, 5 dakikadan fazlası gecikme sayılır",
+        "windowOf": "son {min} dakika, {late} dakikadan fazlası gecikme sayılır",
         "kreis": "{n} ilçesi",
         "error": "Geciken seferlerin oranını şu anda veremiyoruz."
       }

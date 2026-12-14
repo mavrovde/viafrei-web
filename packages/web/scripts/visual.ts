@@ -233,7 +233,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`✗ visual: could not check — no baselines in ${BASELINE_DIR}. Bootstrap: run with --update on the runner and commit the images.`);
     process.exit(2);
   }
-  const api = await startApiStandIn();
+  // the fuel pages' board as production's: every Land listed, every station placed (the Gemeinde directory loaded)
+  const api = await startApiStandIn({ fuelBoard: "full" });
   // the board shots' world: Köln as 0.11.7's harness held it (`BOARD_SHOTS`)
   const equalApi = await startApiStandIn({ equalData: true });
   // 2.6.60 cut: the server's clock is the browser's (src/site/clock.ts), so a card's stated end passing on the

@@ -443,8 +443,8 @@ describe("the stations card links a stop's page against the held catalogue, a ma
   });
 
   it("the catalogue is read within the time its caller has: the page's what is left of it, the area's its own", async () => {
-    // the station catalogue's reads (the place page also reads its place index, by kind places, for the stations
-    // card's region lead: within the same deadline, asserted below)
+    // the station catalogue's reads; a read of the place index (kind places) through the page's cache is counted apart:
+    // there is none, the stations card's region lead takes its key from the index the process holds
     const asked: (number | undefined)[] = [];
     const others: (number | undefined)[] = [];
     const kindOf = (q: unknown): unknown => (typeof q === "object" && q !== null ? (q as Record<string, unknown>)["kind"] : undefined);
@@ -461,7 +461,7 @@ describe("the stations card links a stop's page against the held catalogue, a ma
     expect(asked).toHaveLength(1);
     expect(asked[0]).toBeGreaterThan(0);
     expect(asked[0]).toBeLessThanOrEqual(4_321);
-    expect(others.every((t) => t !== undefined && t > 0 && t <= 4_321)).toBe(true);
+    expect(others).toEqual([]);
     asked.length = 0;
     await placeCardsArea(timed(catalogue([MATCHED, ...ROWS])), "de", "50.94130,6.95810", "Köln Hbf", { now: NOW, place: null, timeoutMs: 2_345 });
     expect(asked).toEqual([2_345]);

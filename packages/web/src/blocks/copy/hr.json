@@ -1073,6 +1073,7 @@
         "busTram": "Broje se autobusi i tramvaji iz podataka VRN-a u stvarnom vremenu; vlakovi nisu uključeni.",
         "withheld": "Za {area} trenutačno ne prikazujemo udio: prijavljeni podaci nisu dovoljni.",
         "window": "posljednjih 30 minuta, više od 5 minuta računa se kao kašnjenje",
+        "windowOf": "posljednjih {min} minuta, više od {late} minuta računa se kao kašnjenje",
         "kreis": "okrug {n}",
         "error": "Udio vožnji s kašnjenjem trenutačno ne možemo navesti."
       }

@@ -1038,6 +1038,7 @@
         "busTram": "Gezählt sind Busse und Straßenbahnen aus den Echtzeitdaten des VRN; Züge sind darin nicht enthalten.",
         "withheld": "Für {area} zeigen wir gerade keinen Anteil: die gemeldeten Daten reichen dafür nicht.",
         "window": "letzte 30 Minuten, mehr als 5 Minuten zählt als verspätet",
+        "windowOf": "letzte {min} Minuten, mehr als {late} Minuten zählt als verspätet",
         "kreis": "Kreis {n}",
         "error": "Den Anteil verspäteter Fahrten können wir gerade nicht nennen."
       }

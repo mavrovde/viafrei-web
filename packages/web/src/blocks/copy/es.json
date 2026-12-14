@@ -1039,6 +1039,7 @@
         "busTram": "Se cuentan autobuses y tranvías de los datos en tiempo real del VRN; no incluyen trenes.",
         "withheld": "Ahora mismo no mostramos ninguna proporción para {area}: los datos notificados no bastan.",
         "window": "últimos 30 minutos; más de 5 minutos cuenta como retraso",
+        "windowOf": "últimos {min} minutos; más de {late} minutos cuenta como retraso",
         "kreis": "distrito de {n}",
         "error": "No podemos dar en este momento la proporción de trayectos con retraso."
       }

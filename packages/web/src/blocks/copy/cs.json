@@ -1080,6 +1080,7 @@
         "busTram": "Započítány jsou autobusy a tramvaje z dat VRN v reálném čase; vlaky v nich nejsou.",
         "withheld": "Pro oblast {area} teď podíl neukazujeme: hlášená data na něj nestačí.",
         "window": "posledních 30 minut, víc než 5 minut se počítá jako zpoždění",
+        "windowOf": "posledních {min} minut, víc než {late} minut se počítá jako zpoždění",
         "kreis": "okres {n}",
         "error": "Podíl zpožděných spojů teď nemůžeme uvést."
       }

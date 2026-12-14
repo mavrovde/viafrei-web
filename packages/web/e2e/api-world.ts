@@ -19,7 +19,7 @@ import { berlinRoads } from "./api-world-berlin.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
 import { autohofCharging, autohofFuel, CHARGING_REQUESTS, chargingOptions, ENERGY_REQUESTS } from "./api-world-energy.js";
-import { germanyNowTopics } from "./api-world-home.js";
+import { germanyNowCredits, germanyNowTopics } from "./api-world-home.js";
 import { transitDisruptions } from "./api-world-punctuality.js";
 import { affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
 
@@ -139,6 +139,16 @@ const FULL_BOARD = (): { readonly data: unknown; readonly meta: Record<string, u
     const p = POPULAR_PLACES[k % POPULAR_PLACES.length]!;
     return { ags: p.ags, name: p.name, slug: slugify(p.name) };
   }));
+
+/**
+ * The board as production answers it, for the visual suite (`startApiStandIn({ fuelBoard: "full" })`): every Land as
+ * full as the board's fullest (`FULL_BOARD`) and every station placed in its Land, the Gemeinde directory loaded (no
+ * "could not be placed" count: the recording's two unplaced stations are the e2e world's, a register not loaded).
+ */
+export function fullFuelBoard(): { readonly data: unknown; readonly meta: Record<string, unknown> } {
+  const b = FULL_BOARD();
+  return { data: { ...(b.data as object), unplacedCount: 0 }, meta: b.meta };
+}
 
 type Recorded = { readonly meta: { readonly attribution: readonly { readonly family: string }[]; readonly notes: { readonly condition: readonly string[] } } };
 const recorded = (op: string): Recorded => JSON.parse(readFileSync(new URL(`../test/fixtures/api-snapshots/${op}.json`, import.meta.url), "utf8")) as Recorded;
@@ -293,7 +303,10 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   // the national fuel tile: the mock's prices, credited by the register's Tankerkönig row (its text is the answer's fuel line)
   if (path === "/v1/fuel/national") return { merge: true, data: {}, meta: { credits: attributionOf({ sources: ["tankerkoenig"] }) } };
   // the home's national answer: the example's, its jams tile answered
-  if (path === "/v1/germany/now") return { merge: true, data: { topics: germanyNowTopics() } };
+  if (path === "/v1/germany/now") {
+    const topics = germanyNowTopics();
+    return { merge: true, data: { topics }, meta: { attribution: germanyNowCredits(topics) } };
+  }
   if (path === "/v1/germany") return { merge: true, data: {}, meta: GERMANY_NOTES };
   // #1081: the place reads' charging world (`api-world-energy.ts`), the API's filter kept as it keeps it
   if (path === "/v1/charging-options") {

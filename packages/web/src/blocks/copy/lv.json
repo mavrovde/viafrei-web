@@ -1073,6 +1073,7 @@
         "busTram": "Skaitīti autobusi un tramvaji no VRN reāllaika datiem; vilcienu tajos nav.",
         "withheld": "Pašlaik nerādām daļu teritorijai {area}: ziņoto datu tam nepietiek.",
         "window": "pēdējās 30 minūtes, par kavējumu uzskata vairāk nekā 5 minūtes",
+        "windowOf": "pēdējās {min} minūtes, par kavējumu uzskata vairāk nekā {late} minūtes",
         "kreis": "apriņķis {n}",
         "error": "Pašlaik nevaram sniegt kavēto braucienu daļu."
       }

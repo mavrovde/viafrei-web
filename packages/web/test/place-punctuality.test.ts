@@ -103,6 +103,26 @@ describe("the stations card's region lead (0.11.7's punctuality line)", () => {
     const html = stationsOf(reads({ punctKreis: disruptions(null), punctLand: disruptions(figure({})) }), "en");
     expect(all(html, "p.pcard__note").map(text)).toContain(BLOCKS_COPY.en.place.stations.punct.window);
   });
+
+  it("names the window and the late threshold the answer counted with, in every language; 0.11.7's own wording when it names neither", () => {
+    for (const lang of ["de", "en"] as const) {
+      const c = BLOCKS_COPY[lang].place.stations.punct;
+      const notes = (f: Record<string, unknown>): string[] => all(stationsOf(reads({ punctKreis: disruptions(null), punctLand: disruptions(figure(f)) }), lang), "p.pcard__note").map(text);
+      const sixty = fill(c.windowOf, { min: 60, late: 3 });
+      expect(sixty).toContain("60");
+      expect(notes({ windowMin: 60, lateOverMin: 3 })).toContain(sixty);
+      expect(notes({ windowMin: 60, lateOverMin: 3 })).not.toContain(c.window);
+      expect(notes({ windowMin: null, lateOverMin: null })).toContain(c.window);
+      expect(notes({ windowMin: 60, lateOverMin: undefined })).toContain(c.window);
+    }
+    // the fallback is the filled wording at 0.11.7's 30 and 5 minutes, in each of the 22 languages
+    for (const [lang, copy] of Object.entries(BLOCKS_COPY)) {
+      const c = copy.place.stations.punct;
+      expect(c.windowOf, lang).toContain("{min}");
+      expect(c.windowOf, lang).toContain("{late}");
+      expect(fill(c.windowOf, { min: 30, late: 5 }), lang).toBe(c.window);
+    }
+  });
 });
 
 describe("each stop's map links (0.11.7's stop line)", () => {

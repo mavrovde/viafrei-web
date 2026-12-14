@@ -1103,6 +1103,7 @@
         "busTram": "Skaičiuojami autobusai ir tramvajai iš VRN realaus laiko duomenų; traukinių juose nėra.",
         "withheld": "Šiuo metu nerodome dalies vietovei {area}: praneštų duomenų tam nepakanka.",
         "window": "pastarosios 30 minučių, vėlavimu laikoma daugiau nei 5 minutės",
+        "windowOf": "pastarosios {min} minučių, vėlavimu laikoma daugiau nei {late} minutės",
         "kreis": "apskritis {n}",
         "error": "Šiuo metu negalime pateikti vėluojančių reisų dalies."
       }

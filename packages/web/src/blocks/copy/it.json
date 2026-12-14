@@ -1039,6 +1039,7 @@
         "busTram": "Sono contati autobus e tram dai dati in tempo reale del VRN; i treni non sono compresi.",
         "withheld": "Per {area} al momento non mostriamo alcuna percentuale: i dati segnalati non sono sufficienti.",
         "window": "ultimi 30 minuti, conta come ritardo oltre 5 minuti",
+        "windowOf": "ultimi {min} minuti, conta come ritardo oltre {late} minuti",
         "kreis": "circondario di {n}",
         "error": "Al momento non possiamo indicare la percentuale di corse in ritardo."
       }

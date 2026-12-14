@@ -13,13 +13,15 @@
  * `{ data: { kind, slug, label } }`, anything else 204; `spotBodies` keeps each body that endpoint was sent.
  * `equalData` (owner 2026-12-11): Köln's road messages, warnings, speed sites, stops, live answers and their freshness
  * as web 0.11.7's desktop cap suites measured them (`api-world-equal.ts`), for those suites alone.
+ * `fuelBoard: "full"` (the visual suite): GET /v1/fuel/board as production answers it, every Land full and every
+ * station placed (`fullFuelBoard`), where the e2e world's board holds three Länder and two unplaced stations.
  * `refreshAuth` (#1065) answers `POST /v1/refreshes` as viafrei-api does: 201 for a request carrying exactly that
  * `authorization`, 401 for any other (the site key is required); `refreshes` keeps each accepted body.
  */
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
-import { worldAnswer } from "./api-world.js";
+import { fullFuelBoard, worldAnswer } from "./api-world.js";
 import { equalOver } from "./api-world-equal.js";
 import { inGerman } from "./api-world-german.js";
 import { setMotorwayScale } from "./api-world-motorway.js";
@@ -200,7 +202,7 @@ function withRecordedLicences(body: Envelope): Envelope {
 
 const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp; readonly nowUnanswered?: readonly string[]; readonly equalData?: boolean } = {}): Promise<ApiStandIn> {
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp; readonly nowUnanswered?: readonly string[]; readonly equalData?: boolean; readonly fuelBoard?: "full" } = {}): Promise<ApiStandIn> {
   // the world's size: production's heaviest motorway pages (#1061, #1064), or the e2e scale every other suite reads
   setMotorwayScale(o.scale === "production");
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
@@ -263,7 +265,9 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           const mocked = (await r.json()) as Envelope;
           const url = new URL(req.url ?? "/", API_BASE);
           const world = r.status !== 200 ? mocked : url.pathname === "/v1/place-cards" ? bundleWithWorld(mocked, url.searchParams, o.equalData === true) : answerOf(mocked, url.pathname, url.searchParams, o.equalData === true);
-          const spotted0 = world === null || r.status !== 200 ? world : withSpots(world, url.pathname, url.searchParams, o.spots ?? []);
+          // `fuelBoard: "full"` (the visual suite): the board as production answers it, every Land full and placed
+          const boarded = o.fuelBoard === "full" && world !== null && r.status === 200 && url.pathname === "/v1/fuel/board" ? { ...world, data: fullFuelBoard().data } : world;
+          const spotted0 = boarded === null || r.status !== 200 ? boarded : withSpots(boarded, url.pathname, url.searchParams, o.spots ?? []);
           // Release B (96a85c80): each departure row with its route's colours
           const spotted = spotted0 === null ? spotted0 : { ...spotted0, data: withRouteColours(spotted0.data) };
           // `roads: "empty"`: the API holds no road — an empty catalogue, and every road's situations an empty list

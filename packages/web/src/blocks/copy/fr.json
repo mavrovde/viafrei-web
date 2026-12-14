@@ -1039,6 +1039,7 @@
         "busTram": "Sont comptés les bus et trams des données en temps réel du VRN ; elles ne couvrent pas les trains.",
         "withheld": "Nous n’affichons pas de part pour {area} en ce moment : les données signalées ne suffisent pas.",
         "window": "30 dernières minutes, retard compté au-delà de 5 minutes",
+        "windowOf": "{min} dernières minutes, retard compté au-delà de {late} minutes",
         "kreis": "arrondissement de {n}",
         "error": "Nous ne pouvons pas indiquer la part des trajets en retard pour le moment."
       }

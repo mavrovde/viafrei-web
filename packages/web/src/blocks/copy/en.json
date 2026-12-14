@@ -1038,6 +1038,7 @@
         "busTram": "Counted are buses and trams from VRN's realtime data; it carries no trains.",
         "withheld": "We show no share for {area} right now: the reported data is not enough for one.",
         "window": "last 30 minutes, more than 5 minutes counts as late",
+        "windowOf": "last {min} minutes, more than {late} minutes counts as late",
         "kreis": "district of {n}",
         "error": "We cannot give the share of late trips right now."
       }

@@ -26,7 +26,7 @@ import { withDeadline } from "./fill.js";
 import { personAsks, type AskingRequest } from "./fuel-refresh.js";
 import type { PlaceFragment } from "./place.js";
 import { PLACE_ASKS_SSR_MS, readPlaceAsks, spliceAnswers } from "./place-asks.js";
-import { agsOfSlug, slugOfAgs } from "./place-catalogue.js";
+import { heldAgsOfSlug, slugOfAgs } from "./place-catalogue.js";
 import { withRefreshHooks } from "./card-hooks.js";
 
 export type PlaceApiOptions = {
@@ -45,6 +45,11 @@ export type PlaceApiOptions = {
   readonly asksMs?: number;
   /** #1081: the address's charging filter as forwarded (`chargingFilterForward`: `ev_kw=fast&…`), "" or absent for none. */
   readonly ev?: string;
+  /**
+   * The place index the process holds (`cachedPlaceIndex`, the place page's `index`): a slug's key for the stations
+   * card's region lead is taken from it without waiting. Absent, or not yet held: no region lead.
+   */
+  readonly index?: ApiCache;
 };
 
 export type PlaceApiAnswer =
@@ -76,8 +81,9 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   const t0 = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   // one deadline for the cards: the reads after the place's own lookup are given what is left of it
   const endsAt = Date.now() + (o.timeoutMs ?? API_MAX_TIMEOUT_MS);
-  // the place's official key (the held place index) beside the overview: the stations card's region lead is read by it
-  const agsRead = agsOfSlug(o.cache, slug, o.timeoutMs ?? API_MAX_TIMEOUT_MS);
+  // the place's official key from the held place index, never waited for: the stations card's region lead is read by
+  // it; a process that does not hold the index yet renders the card without the lead
+  const key = o.index === undefined ? undefined : heldAgsOfSlug(o.index, slug);
   const ov = await o.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), first: true, ...t0 });
   if (ov.state === "not-found") return { kind: "missing" };
   if (ov.state !== "fresh" && ov.state !== "stale") return { kind: "failed" };
@@ -94,7 +100,7 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   // #1081: the charging card's filter over its circle, read once beside the cards (and, for a choice, narrowed by the API)
   const filter = chargingFilterOf(new URLSearchParams(o.ev ?? ""));
   // the region lead's two reads start with the cards' and share their deadline; a failed one leaves the lead out or says so
-  const punctRead = agsRead.then((key) => readPlacePunctuality(o.cache, lang, typeof key === "string" ? key.slice("ags:".length) : null, { timeoutMs: Math.max(1, endsAt - Date.now()) }));
+  const punctRead = typeof key === "string" ? readPlacePunctuality(o.cache, lang, key.slice("ags:".length), left) : Promise.resolve(undefined);
   const [cardReads, zone, ev, punct] = await Promise.all([cards, zoneRead, placeChargingReads(o.cache, lang, at, filter, left), punctRead]);
   const chargingFilter = placeChargingFilter(filter, cardReads.charging, ev);
   const reads = { ...cardReads, zone, ...(punct ?? {}) };

@@ -1108,6 +1108,7 @@
         "busTram": "Liczone są autobusy i tramwaje z danych w czasie rzeczywistym VRN; nie ma w nich pociągów.",
         "withheld": "Dla obszaru {area} nie pokazujemy teraz udziału: zgłoszone dane nie wystarczają.",
         "window": "ostatnie 30 minut, ponad 5 minut liczy się jako opóźnienie",
+        "windowOf": "ostatnie {min} minut, ponad {late} minut liczy się jako opóźnienie",
         "kreis": "powiat {n}",
         "error": "Nie możemy teraz podać udziału opóźnionych kursów."
       }
