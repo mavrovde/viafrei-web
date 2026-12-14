@@ -30,7 +30,7 @@ import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { PLACE_CARDS_PATH, type PlaceCardKey } from "../api/place-cards.js";
 import { metaOf } from "../home/germany-now.js";
 import { SETTINGS } from "../lib/settings.js";
-import { alwaysShownText, esc, foldSummaryHtml, foldWhole, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import { alwaysShownText, esc, foldSummaryHtml, foldWhole, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, SECTION_ROWS, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOf } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
 import type { ApiCache } from "../api/cache.js";
@@ -505,6 +505,14 @@ const note = (text: string): string => `<p class="pcard__note">${esc(text)}</p>`
 /** The speed-camera notice: the court it cites (OLG Karlsruhe) is a proper name, untranslated. */
 export const speedNoticeHtml = (text: string): string => esc(text).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"));
 const list = (rows: readonly string[]): string => `<ul class="pcard__list">${rows.join("")}</ul>`;
+/**
+ * #1176, as 0.11.7's card pager wrote a place card's list (`pagedListHtml` with `first: SECTION_ROWS`): its first rows
+ * stand open, the rest behind one fold in the HTML, "alle N anzeigen" counting the whole list. A list that fits stands whole.
+ */
+const firstRowsList = (lang: Lang, rows: readonly string[]): string =>
+  rows.length <= SECTION_ROWS
+    ? list(rows)
+    : `${list(rows.slice(0, SECTION_ROWS))}<details class="pcard__more pcard__rest"><summary class="pcard__moresum">${esc(fill(PAGE_HEAD_COPY[lang].showAll, { n: rows.length }))}</summary><div class="pcard__morebody">${list(rows.slice(SECTION_ROWS))}</div></details>`;
 const ring = (lang: Lang, m: number): string => distanceText(lang, m);
 
 /** The card's error sentence: the API did not answer, or its answer does not hold. Nothing was shown, so no credit. */
@@ -929,7 +937,7 @@ function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: Blo
   // a survey said on a stop is credited beside the departures (its family is the survey's `source`)
   const surveyed = shown.flatMap(({ st }) => [...(isObj(st["survey"]) && stopSurveyLine(lang, st["survey"]) !== "" ? [st["survey"]["source"]] : []), ...facilityFamiliesOf(st["facilities"])]);
   const families = [...shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])), ...surveyed].map((f) => ({ sourceFamily: f }));
-  const body = before + lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + list(items) + after + staleHtml(lang, r, now);
+  const body = before + lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + firstRowsList(lang, items) + after + staleHtml(lang, r, now);
   const linksDecided = credit !== null && shown.some(({ st }) => { const s = str(st["slug"]); return links(s) && decided?.has(s) === true; });
   const credited = new Set(families.map((f) => f.sourceFamily).filter((f): f is string => typeof f === "string"));
   const cancelled = shown.some(({ deps }) => deps.some((x) => x.cancelled));

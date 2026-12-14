@@ -326,6 +326,25 @@ describe("the place cards from the API", () => {
     expect(all(c, ".tmchips input").map((e) => e.attrs["value"])).toEqual(["", "regional", "sbahn", "tram", "bus"]);
   });
 
+  it("stand the first three stops open and the rest behind \"alle N anzeigen\", as 0.11.7's card pager wrote them (#1176)", async () => {
+    const { html } = await cards("de");
+    const c = card(html, "stations");
+    const rec = snap("listStopBoards").data as { stops: { name: string }[] };
+    expect(rec.stops.length).toBeGreaterThan(3);
+    const open = first(c, "ul.pcard__list") ?? c;
+    expect(all(open, ".pcard__stop").map(text)).toEqual(rec.stops.slice(0, 3).map((x) => x.name));
+    const rest = one(c, "details.pcard__more.pcard__rest");
+    expect(text(one(rest, "summary.pcard__moresum"))).toBe(`alle ${String(rec.stops.length)} anzeigen`);
+    expect(all(one(rest, ".pcard__morebody"), ".pcard__stop").map(text)).toEqual(rec.stops.slice(3).map((x) => x.name));
+    // a list that fits the open rows stands whole, with no fold
+    const three = snap("listStopBoards");
+    const d = three.data as { stops: unknown[] };
+    const reads: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: blockOf({ ...three, data: { ...d, stops: d.stops.slice(0, 3) } }), speed: null };
+    const small = card(renderPlaceCards("de", reads, { label: "Köln", slug: "koeln", now: NOW }), "stations");
+    expect(all(small, ".pcard__stop").length).toBe(3);
+    expect(all(small, "details.pcard__rest")).toEqual([]);
+  });
+
   it("credit the timetable and each live feed a shown departure names, and say the stops unread when the read fails", async () => {
     const { html } = await cards("en");
     const foot = text(one(card(html, "stations"), ".pcard__foot"));
