@@ -26,13 +26,16 @@ export function freshHtml(lang: Lang, r: BlockRead, now: Date): string {
   return `<span class="fresh fresh--${state}">${freshIcon(state)}<span class="fresh__w">${esc(c.panels.state[state])}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time><span class="fresh__age"></span></span>`;
 }
 
-/** One card in the contract `filterCardsOf` reads: header with the title, the count and the freshness, then the body. */
+/**
+ * One card in the contract `filterCardsOf` reads: header with the kind's icon (0.11.7's `cardHtml` head), the title, the
+ * count and the freshness, then the body.
+ */
 export function cardHtml(lang: Lang, kind: string, title: string, n: number | null, fresh: string, body: string, o: { readonly foot?: string; readonly cls?: string; readonly nosnippet?: boolean } = {}): string {
   const c = BLOCKS_COPY[lang].mw;
   const count = n === null ? "" : `<data class="mwk__n" value="${String(n)}">${esc(plural(lang, c.cards.entries, n))}</data>`;
   const attrs = `id="mwk-${kind}" aria-labelledby="mwk-${kind}-t"${o.nosnippet === true ? " data-nosnippet" : ""}`;
   const cls = o.cls === undefined ? "pcard mwk" : `pcard mwk ${o.cls}`;
-  return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head"><h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${foldLongCredits(lang, body + (o.foot ?? ""), showLabel(lang, title))}</section>`;
+  return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head">${kindIcon(kind)}<h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${foldLongCredits(lang, body + (o.foot ?? ""), showLabel(lang, title))}</section>`;
 }
 
 export const listHtml = (rows: readonly string[]): string => `<ul class="pcard__list motorway__list">${rows.join("")}</ul>`;
@@ -83,7 +86,7 @@ function compare(a: Laid, b: Laid): number {
 /** A card's opening tag: its classes after "mwk", its id, its heading's id, its nosnippet mark. */
 const CHIP_OPEN_RE = /^<section class="pcard mwk([^"]*)" id="(mwk-[a-z]+)" aria-labelledby="([^"]+)"( data-nosnippet)?>/u;
 /** A card's header: its title, its count (dropped), and the freshness after it. */
-const CHIP_HEAD_RE = /^<header class="pcard__head mwk__head"><h3 class="pcard__title mwk__t" id="[^"]+">([\s\S]*?)<\/h3>(?:<data class="mwk__n"[^>]*>[\s\S]*?<\/data>)?([\s\S]*?)<\/header>/u;
+const CHIP_HEAD_RE = /^<header class="pcard__head mwk__head">(?:<svg class="mwi"[^>]*><use href="#mwi-[a-z]+"\/><\/svg>)?<h3 class="pcard__title mwk__t" id="[^"]+">([\s\S]*?)<\/h3>(?:<data class="mwk__n"[^>]*>[\s\S]*?<\/data>)?([\s\S]*?)<\/header>/u;
 const CARD_END = "</section>";
 
 /** A card read in its contract's three parts: the opening tag, the header, the body up to its closing tag. */

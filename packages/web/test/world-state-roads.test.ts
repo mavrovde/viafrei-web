@@ -88,6 +88,17 @@ describe("the world's quiet A61", () => {
     expect(chips).toEqual(["Sperrungen", "Staus", "Baustellen", "Geplante Sperrungen", "Umleitungen", "Polizei- und Landesmeldungen", "Städte an der Route", "Brücken", "Grenzübergänge"]);
   });
 
+  it("each card of the A61's grid and its reference block leads its head with its kind's icon, as 0.11.7's cardHtml did", async () => {
+    const a = await resolveMotorwayPage("de", "a61", undefined, new URLSearchParams(), { cache: siteApiCache(api.url), catalogue: sitemapApiCache(api.url) });
+    const html = a.kind === "page" ? a.html : "";
+    const heads = [...html.matchAll(/<section class="pcard mwk[^"]*" id="mwk-([a-z]+)"[^>]*><header class="pcard__head mwk__head">([\s\S]*?)<h3 /gu)];
+    expect(heads.length).toBeGreaterThan(0);
+    for (const [, kind = "", lead = ""] of heads) {
+      expect(lead, kind).toBe(`<svg class="mwi" aria-hidden="true" focusable="false"><use href="#mwi-${kind}"/></svg>`);
+      expect(iconSprite(html), kind).toContain(`<symbol id="mwi-${kind}"`);
+    }
+  });
+
   it("each quiet chip leads with its kind's icon, as 0.11.7's chipHtml wrote it, and the page's sprite draws it", async () => {
     const a = await resolveMotorwayPage("de", "a61", undefined, new URLSearchParams(), { cache: siteApiCache(api.url), catalogue: sitemapApiCache(api.url) });
     const html = a.kind === "page" ? a.html : "";
