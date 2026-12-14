@@ -380,7 +380,9 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
       ...(typeof s["facilities"] === "object" && s["facilities"] !== null ? ((s["facilities"] as { facilities?: readonly Record<string, unknown>[] }).facilities ?? []).map((u) => u["sourceFamily"]) : []),
     ]);
     if (data === undefined) return undefined;
-    const attribution = attributionOf([data, { sources: surveyed }]);
+    // each alert is credited by the families that carry it (`stops[].alerts[].sourceFamilies`)
+    const alerted = ((data["stops"] ?? []) as readonly Record<string, unknown>[]).flatMap((s) => ((s["alerts"] ?? []) as readonly { sourceFamilies?: readonly string[] }[]).flatMap((a) => a.sourceFamilies ?? []));
+    const attribution = attributionOf([data, { sources: [...surveyed, ...alerted] }]);
     return { data, meta: { ...ownNotes(attribution), attribution } };
   }
   // Release B: the road card's lorry networks (`include=lorry`) over the mock's recorded road answer, credited beside it;

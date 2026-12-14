@@ -61,7 +61,7 @@ describe("the stops card's alerts (0.11.7's stationsPiece)", () => {
   });
 
   it("count every alert the API states (alertsTotal) and name those past the three listed", () => {
-    const four = { header: "S6: Halt entfällt", lines: ["S6"], until: null, sourceFamilies: ["service_alerts_gtfsrt"] };
+    const four = { header: "S6: Halt entfällt", lines: ["S6"], until: null, sourceFamilies: ["service_alerts_gtfsrt"], namesStop: false };
     const { html } = stopAlertsHtml("de", read([...THREE, board("Köln Hansaring", [four])], { alertsTotal: 7 }), NOW);
     expect(text(first(html, "summary.pcard__moresum")!)).toBe("Alle Meldungen (7)");
     expect(all(html, "details.pcard__more li")).toHaveLength(3);
@@ -77,6 +77,12 @@ describe("the stops card's alerts (0.11.7's stationsPiece)", () => {
     expect(text(first(en, "p.pcard__note")!)).toMatch(/^⚠ Disruption · line S11 · until /u);
     expect(en).not.toContain("S11: Bauarbeiten");
     expect(text(first(en, "summary.pcard__moresum")!)).toBe("All notices (3)");
+  });
+
+  it("name a stop only for an alert that says it names it (namesStop true)", () => {
+    const named = { ...A3, namesStop: true };
+    expect(alertsOf(read([board("Köln Messe/Deutz", [named])]).data)[0]?.stops).toEqual(["Köln Messe/Deutz"]);
+    expect(alertsOf(read([board("Köln Messe/Deutz", [{ header: A3.header, lines: A3.lines, until: null, sourceFamilies: [] }])]).data)[0]?.stops).toEqual([]);
   });
 
   it("write nothing for an answer without alerts", () => {

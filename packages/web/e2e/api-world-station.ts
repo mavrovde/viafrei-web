@@ -412,6 +412,7 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
   const plansOf = (s: NearStop): readonly Plan[] => (!own && s.id === HBF ? KOELN_BOARD : s.plans);
   const placed = KOELN_NEARBY.map((s) => ({ s, m: own ? s.metres : metresBetween(asked, stopPoint(s)) })).filter((x) => x.m <= radius).sort((x, y) => x.m - y.m);
   return {
+    alertsTotal: placed.some(({ s }) => s.id === BRESLAUER) ? 1 : 0,
     location: own ? { lat: KOELN.lat, lon: KOELN.lon } : asked,
     window: { from: iso(inMin(from)), fromLocal: berlin(inMin(from)), until: iso(until), untilLocal: berlin(until) },
     stops: placed.map(({ s, m }) => ({
@@ -419,7 +420,8 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
       location: stopPoint(s),
       departures: plansOf(s).filter((x) => own || (x.aimed >= from && x.aimed <= from + duration)).sort((x, y) => x.aimed - y.aimed).slice(0, per).map((p) => departure(p)),
       lines: s.lines,
-      alerts: s.id === "de:05315:12001" ? [{ header: BRESLAUER_ALERT, lines: ["132"], until: iso(inMin(3 * 1440)) }] : [],
+      // v0.11.7's KOELN_STOP_ALERT names the bus stop by its id (`stop_ids`): the stop is told it, and named
+      alerts: s.id === BRESLAUER ? [BRESLAUER_STOP_ALERT] : [],
       // Release B (`include=survey`): the step-free survey's counts at the stop; absent when not asked or none lists it
       ...(survey && s.id === "de:05315:11111" ? { survey: DOM_SURVEY } : {}),
       // Release B (`include=facilities`): the stop's lifts and escalators as listStationFacilities answers them
@@ -427,6 +429,9 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
     })),
   };
 }
+
+const BRESLAUER = "de:05315:12001";
+const BRESLAUER_STOP_ALERT = { header: BRESLAUER_ALERT, lines: ["132"], until: iso(inMin(3 * 1440)), namesStop: true, sourceFamilies: ["service_alerts_gtfsrt"] };
 
 /** KVB's units at Dom/Hbf (#1147): a lift out of service, an escalator in service. */
 const DOM_KVB = [

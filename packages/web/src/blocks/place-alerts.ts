@@ -5,8 +5,8 @@
  * its lines, the stops it names and its end, and how many more there are.
  *
  * The API (`listStopBoards`) gives each stop's alerts (`StopBoard.alerts`): a message carried on several stops is one
- * alert here, its lines and the stops it names joined. `namesStop` false is an alert a stop carries for its lines or its
- * Kreis without naming it (0.11.7's selection): it is listed, never said "an" that stop. N is `alertsTotal` when the
+ * alert here, its lines and the stops it names joined. Only an alert whose `namesStop` is true says "an" that stop; one a
+ * stop carries for its lines or its Kreis (0.11.7's selection, `namesStop` false) is listed without it. N is `alertsTotal` when the
  * answer states it (the API lists at most 12), else the alerts listed. Each alert is credited by the families that carry
  * it (`sourceFamilies`), which the card's foot credits.
  */
@@ -43,7 +43,7 @@ export function alertsOf(data: unknown): readonly Alert[] {
       const m = byMessage.get(key) ?? { header, lines: new Set<string>(), stops: [], until, families: new Set<string>() };
       for (const l of strs(a["lines"])) m.lines.add(l);
       for (const f of strs(a["sourceFamilies"])) m.families.add(f);
-      if (a["namesStop"] !== false && name !== "" && !m.stops.includes(name)) m.stops.push(name);
+      if (a["namesStop"] === true && name !== "" && !m.stops.includes(name)) m.stops.push(name);
       byMessage.set(key, m);
     }
   }
