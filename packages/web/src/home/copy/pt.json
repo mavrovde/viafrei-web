@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Cidades independentes com mais viagens na janela. A cidade é o distrito contido no ID da paragem (DHID), com o nome retirado do registo de municípios do BKG — derivado em cada leitura, não guardado em lado nenhum.",
     "tile.punctuality.noCities": "Neste momento nenhuma cidade independente comunica viagens.",
     "tile.punctuality.landsSummary": "Os 16 estados federados",
-    "tile.punctuality.landsRanked": "Primeiro as viagens mais observadas; cada barra é medida em relação à percentagem mais alta da lista.",
+    "tile.punctuality.landsRanked": "Primeiro os que têm mais viagens observadas; cada barra é medida em relação à percentagem mais alta da lista.",
     "tile.punctuality.colLand": "Estado",
     "tile.punctuality.colTrips": "Viagens",
     "tile.punctuality.colLate": "Com atraso",

@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Önálló járást alkotó városok, a legtöbb járattal az időablakban. A város a megálló azonosítójában (DHID) szereplő járás, a BKG településjegyzéke alapján megnevezve — minden olvasáskor levezetve, sehol sem tárolva.",
     "tile.punctuality.noCities": "Most egyetlen önálló járású város sem jelent járatokat.",
     "tile.punctuality.landsSummary": "Mind a 16 tartomány",
-    "tile.punctuality.landsRanked": "Elöl a legtöbb megfigyelt járat; minden sáv a lista legmagasabb arányához mérve.",
+    "tile.punctuality.landsRanked": "Elöl a legtöbb megfigyelt járattal rendelkezők; minden sáv a lista legmagasabb arányához mérve.",
     "tile.punctuality.colLand": "Tartomány",
     "tile.punctuality.colTrips": "Járatok",
     "tile.punctuality.colLate": "Késik",

@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Città extracircondariali con il maggior numero di corse nella finestra. La città è il circondario contenuto nell’ID della fermata (DHID), con il nome tratto dal registro dei comuni del BKG — ricavato a ogni lettura, non memorizzato da nessuna parte.",
     "tile.punctuality.noCities": "Al momento nessuna città extracircondariale segnala corse.",
     "tile.punctuality.landsSummary": "Tutti i 16 Länder",
-    "tile.punctuality.landsRanked": "Prima le corse osservate più numerose; ogni barra è rapportata alla percentuale più alta dell’elenco.",
+    "tile.punctuality.landsRanked": "Prima quelli con più corse osservate; ogni barra è rapportata alla percentuale più alta dell’elenco.",
     "tile.punctuality.colLand": "Land",
     "tile.punctuality.colTrips": "Corse",
     "tile.punctuality.colLate": "In ritardo",

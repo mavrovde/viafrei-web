@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Pencerede en çok seferi olan ilçe statüsündeki şehirler. Şehir, durak kimliğindeki (DHID) ilçeden belirlenir, adı BKG belediye kayıtlarından gelir; bu her okumada yapılan bir hesaplamadır ve hiçbir yerde saklanmaz.",
     "tile.punctuality.noCities": "Şu anda ilçe statüsündeki hiçbir şehir sefer bildirmiyor.",
     "tile.punctuality.landsSummary": "16 eyaletin tümü",
-    "tile.punctuality.landsRanked": "En çok gözlemlenen sefer önce; her çubuk listedeki en yüksek paya göre ölçülür.",
+    "tile.punctuality.landsRanked": "En çok sefer gözlemlenenler önce; her çubuk listedeki en yüksek paya göre ölçülür.",
     "tile.punctuality.colLand": "Eyalet",
     "tile.punctuality.colTrips": "Sefer",
     "tile.punctuality.colLate": "Rötarlı",

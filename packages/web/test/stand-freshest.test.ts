@@ -10,6 +10,7 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { freshHtml } from "../src/blocks/motorway-card.js";
 import { renderMotorwayTop } from "../src/blocks/motorway-top.js";
 import { renderStationTop } from "../src/blocks/station-top.js";
+import { weatherAsk } from "../src/lib/place-asks.js";
 import { snapshotOf, withAddedFields } from "./api-mock.js";
 
 const OLD = "2026-12-01T18:00:00.000Z";
@@ -47,6 +48,17 @@ describe("standOf: the freshest delivering source", () => {
     expect(standOf(meta(OLD, [entry("dwd_warnings", FRESH)]), MOTORWAY_STAND_FAMILY)).toEqual({ at: FRESH, stale: false });
   });
 
+  it("the named family carried without a data instant: the newest live source", () => {
+    const m = meta(OLD, [entry(MOTORWAY_STAND_FAMILY, null), entry("ald_14d", MID), entry("bab_messages", FRESH), entry("x", NEWER, true)]);
+    expect(standOf(m, MOTORWAY_STAND_FAMILY)).toEqual({ at: FRESH, stale: false });
+  });
+
+  it("instants are compared as times, not as strings (a fraction or an offset never reorders them)", () => {
+    // as strings "…:08Z" > "…:08.5Z" and "+01:00" sorts by its wall clock; as times the fraction and the UTC instant win
+    expect(standOf(meta(OLD, [entry("a", "2026-12-01T18:43:08Z"), entry("b", "2026-12-01T18:43:08.5Z")]))).toEqual({ at: "2026-12-01T18:43:08.5Z", stale: false });
+    expect(standOf(meta(OLD, [entry("a", "2026-12-01T19:40:00+01:00"), entry("b", "2026-12-01T18:41:00Z")]))).toEqual({ at: "2026-12-01T18:41:00Z", stale: false });
+  });
+
   it("asOf only when the answer carries no data instant; null with neither", () => {
     expect(standOf(meta(OLD))).toEqual({ at: OLD, stale: false });
     expect(standOf(meta(OLD, [entry("a", null), entry("b", "not a date")]))).toEqual({ at: OLD, stale: false });
@@ -80,6 +92,14 @@ describe("the blocks show the freshest Stand", () => {
     const html = renderMotorwayTop("en", r).html;
     expect(html).toContain(fill(BLOCKS_COPY.en.motorwayTop.stale, { t: berlinWhen("en", new Date(FRESH), at(r)) }));
     expect(html).not.toContain(berlinWhen("en", new Date(OLD), at(r)));
+  });
+
+  it("a place card's answer for the assistant: its asOf is the freshest source's, not the oldest check", () => {
+    const b = snapshotOf<{ meta: BlockRead["meta"] }>("listStateWeatherWarnings");
+    if (b === undefined) throw new Error("no snapshot");
+    const r: BlockRead = { data: { warnings: [] }, meta: { ...b.meta, asOf: OLD, freshness: [entry("dwd_warnings", OLD), entry("dwd_warnings_en", FRESH)], notesByFamily: {} }, heldMs: 0, stale: false };
+    const ask = weatherAsk(r);
+    expect(ask?.projection.asOf).toBe(new Date(FRESH).toISOString());
   });
 
   it("the home's station block: the freshest real-time feed's time, not the slowest feed's check", () => {

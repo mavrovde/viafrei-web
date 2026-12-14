@@ -25,6 +25,7 @@
  */
 import type { ApiCache } from "../api/cache.js";
 import { atOf, readBlock, type BlockRead } from "../blocks/common.js";
+import { standOf } from "../home/germany-now.js";
 import { placeParam, type PlaceCardReads } from "../blocks/place-cards.js";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
 import type { Lang } from "../site/pages.js";
@@ -113,7 +114,7 @@ function entryOf(key: AskKey, tool: string, r: BlockRead, body: Body, families: 
     key,
     tool,
     askedAt: atOf(r).toISOString(),
-    projection: { ...body, asOf: new Date(r.meta.asOf ?? r.meta.generatedAt).toISOString(), attribution, sources: ids, ...(notes.length === 0 ? {} : { notes }), ...(summarised ? { summarised: true as const } : {}) },
+    projection: { ...body, asOf: new Date(standOf(r.meta)?.at ?? r.meta.generatedAt).toISOString(), attribution, sources: ids, ...(notes.length === 0 ? {} : { notes }), ...(summarised ? { summarised: true as const } : {}) },
   };
 }
 

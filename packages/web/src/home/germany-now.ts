@@ -24,8 +24,19 @@ export type Outcome = (typeof OUTCOMES)[number];
 export type NowSeen = { readonly at: string | null; readonly ageS: number | null; readonly staleAfterS: number; readonly stale: boolean };
 /** A family the answer names no freshness for is a figure of unknown age: shown as never seen, and stale. */
 export const UNSEEN: NowSeen = { at: null, ageS: null, staleAfterS: 0, stale: true };
+/** An instant's time, or null for none or one that does not parse: instants are compared as times, never as strings. */
+const timeOf = (at: string | null): number | null => {
+  const t = at === null ? Number.NaN : Date.parse(at);
+  return Number.isNaN(t) ? null : t;
+};
 /** The newest of `list` by its data instant (an unseen one only when none is seen); UNSEEN for an empty list. */
-export const newestOf = (list: readonly NowSeen[]): NowSeen => list.reduce<NowSeen | null>((best, x) => (best === null || (x.at !== null && (best.at === null || x.at > best.at)) ? x : best), null) ?? UNSEEN;
+export const newestOf = (list: readonly NowSeen[]): NowSeen =>
+  list.reduce<NowSeen | null>((best, x) => {
+    if (best === null) return x;
+    const t = timeOf(x.at);
+    const b = timeOf(best.at);
+    return t !== null && (b === null || t > b) ? x : best;
+  }, null) ?? UNSEEN;
 
 /** What every part has: how it went, how often it can change, its newest figure, and whom it credits. */
 export type PartBase = {
