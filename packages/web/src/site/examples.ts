@@ -125,7 +125,7 @@ export const MOMENTS: readonly Moment[] = [
     key: "commute", sign: "stop", tile: "punctuality", live: "transit", tools: ["check_transit_disruption", "get_train_departures", "get_train_departures"],
     answers: [
       // check_transit_disruption {region: "Hamburg"}, re-asked 2026-12-14 11:44: 5 % of the observed trips late at least once (46 of 942 in the last 30 minutes), 0 trips skipping a stop. Stand 11:44. Reworded: no trip skips a stop now.
-      { values: { share: "5", late: "46", trips: "942", asOf: "14.12.2026, 11:44" }, names: { }, credits: ["delfi_rt_tu"] },
+      { values: { share: "5", late: "46", trips: "942", asOf: "14.12.2026, 11:44" }, names: { }, credits: ["delfi_rt_sa", "delfi_rt_tu"] },
       // get_train_departures {station: "Hannover Hbf"}, re-asked 2026-12-14 11:45: "11:22 ICE 555 → Berlin Ostbahnhof, Gleis 12 (statt 8), +30 min (ca. 11:52)" and "11:35 S5 → Hannover Flughafen, Gleis 2, +14 min". Stand 11:45. Reworded: the second train is late too.
       { values: { t1: "11:22", p1: "12", delay: "30", exp: "11:52", l2: "S5", t2: "11:35", delay2: "14", asOf: "14.12.2026, 11:45" }, names: { l1: "ICE 555", d1: "Berlin Ostbahnhof", d2: "Hannover Flughafen" }, credits: ["db_stada", "delfi_static", "db_timetables", "delfi_rt_tu"] },
       // get_train_departures {station: "Köln Hbf", duration_min: 60}, re-asked 2026-12-14 11:45: ten departures shown up to 11:46, none cancelled; the largest delay "11:41 RE7 → Krefeld Hbf, +42 min". Stand 11:45. Reworded: no train is cancelled now.
@@ -175,9 +175,9 @@ export const MOMENTS: readonly Moment[] = [
       // check_autobahn_traffic {roads: ["A3"]}, re-asked 2026-12-14 11:21: 3 jams, 5 closures, 102 roadworks on the whole A3; the top jam "Niedernhausen - Wiesbadener Kreuz", direction Frankfurt, +27 min; none between Frankfurt and Würzburg. Stand 11:21.
       { values: { jams: "3", delay: "27", closures: "5", works: "102", asOf: "14.12.2026, 11:21" }, names: { a: "Niedernhausen", b: "Wiesbadener Kreuz", dir: "Frankfurt" }, credits: ["mobilithek_ald_14d", "autobahn", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern", "mobilithek_los_nrw", "mobilithek_los_nrw_lanes", "dwd", "dwd_road"], more: true },
       // check_autobahn_traffic {roads: ["A1", "A3", "A4"]}, re-asked 2026-12-14 11:14: A1 4 jams, A3 3, A4 6 = 13; at Köln the A4 "Köln-Heumar - Rodenkirchener Brücke", direction Aachen, +7 min. Reworded: on the A4, towards Aachen.
-      { values: { road: "A4", delay: "7", n: "13", asOf: "14.12.2026, 11:14" }, names: { a: "Köln-Heumar", b: "Rodenkirchener Brücke", dir: "Aachen" }, credits: ["mobilithek_ald_14d", "autobahn", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern", "mobilithek_los_nrw", "mobilithek_los_nrw_lanes", "mobilithek_traffic_sh", "mobilithek_roadworks_nrw_lvz", "mobilithek_sperrinfosys_sn", "dwd", "dwd_road"] },
+      { values: { road: "A4", delay: "7", n: "13", asOf: "14.12.2026, 11:14" }, names: { a: "Köln-Heumar", b: "Rodenkirchener Brücke", dir: "Aachen" }, credits: ["autobahn", "bast_lcl", "bkg_gvisys", "dwd", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_los_nrw", "mobilithek_los_nrw_lanes", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern", "mobilithek_roadworks_nrw_lvz", "mobilithek_sperrinfosys_sn", "mobilithek_traffic_sh"] },
       // check_road_status {road: "A7", horizon_days: 1, limit: 11}, re-asked 2026-12-14 11:21: amber, 0 closed, 77 restricted. Stand 11:21. Reworded: no closure in this answer now.
-      { values: { n: "77", asOf: "14.12.2026, 11:21" }, names: { }, credits: ["mobilithek_ald_14d", "autobahn", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"] },
+      { values: { n: "77", asOf: "14.12.2026, 11:21" }, names: { }, credits: ["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"] },
     ],
   },
   {

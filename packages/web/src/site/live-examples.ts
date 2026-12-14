@@ -300,7 +300,7 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_charging_station",
     sign: "charging",
     question: "connectPage.live.enbw.q",
-    // find_charging_station {place: "Schumanstraße 4, Würselen", limit: 3}, re-asked 2026-12-14 11:43: "Schumanstraße 4, 52146 Würselen (ENBW) — 67 m, bis 300 kW, 0,70 €/kWh", no status. Reworded: no status at all now, so "unbekannt".
+    // find_charging_station {place: "Schumanstraße 4, Würselen", limit: 3}, re-asked 2026-12-14 11:43: "Schumanstraße 4, 52146 Würselen (ENBW) — 67 m, bis 300 kW, 0,70 €/kWh", no status. Reworded: no status at all now, so "unbekannt". The EnBW availability line stays credited: the same answer (12:16) carries a stale status for its second site, Adenauerstraße 14-16.
     credits: ["mobilithek_afir_enbw_dyn", "mobilithek_afir_enbw_stat", "bnetza_lsr", "osm"],
     names: { brand: "EnBW", address: "Schumanstraße 4, Würselen", site: "EnBW" },
     values: { kw: "300", euro: "0", cent: "70", asOf: "14.12.2026, 11:43" },
@@ -336,10 +336,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_charging_station",
     sign: "charging",
     question: "connectPage.live.lsr.q",
-    // find_charging_station {place: "Friedrich-Ebert-Straße 51, Leipzig", limit: 1}, re-asked 2026-12-14 ~11:50: "Friedrich-Ebert-Str. 51, 04109 Leipzig (Stadtwerke Leipzig GmbH) — 19 m, bis 170 kW, laut Ladesäulenregister", no status. Stand 02:37.
+    // find_charging_station {place: "Friedrich-Ebert-Straße 51, Leipzig", limit: 1}, re-asked 2026-12-14 ~11:50: "Friedrich-Ebert-Str. 51, 04109 Leipzig (Stadtwerke Leipzig GmbH) — 19 m, bis 170 kW, laut Ladesäulenregister", no status. Stand 14.12.2026, 02:37; the answer names no other register date, so the register's Stand is that day (was 01.09.2026 from the 30.11 notes).
     credits: ["bnetza_lsr", "osm"],
     names: { address: "Friedrich-Ebert-Straße 51, Leipzig" },
-    values: { m: "19", kw: "170", register: "01.09.2026", asOf: "14.12.2026, 02:37" },
+    values: { m: "19", kw: "170", register: "14.12.2026", asOf: "14.12.2026, 02:37" },
   },
   {
     key: "charger",
@@ -397,9 +397,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     sign: "parking",
     question: "connectPage.live.carpark.q",
     name: "Altstadt-Nord/Hbf",
-    // find_parking {place: "Köln Hbf", kind: "car_park"}, re-asked 2026-12-14 11:43: "Altstadt-Nord/Hbf — Parkhaus, 550 Plätze, 200 frei" with the other car parks and their occupancy.
+    // find_parking {place: "Köln Hbf", kind: "car_park"}, re-asked 2026-12-14 11:43: "Altstadt-Nord/Hbf — Parkhaus, 550 Plätze, 200 frei" with 19 more car parks and their occupancy (the 12:13 answer of the same ask; more = its rows less this one).
     credits: ["osm", "mobilithek_park_koeln_dyn", "mobilithek_park_koeln_static", "mobilithek_park_nrw_parken", "db_stada"],
-    values: { free: "200", total: "550", more: "8", asOf: "14.12.2026, 11:43" },
+    values: { free: "200", total: "550", more: "19", asOf: "14.12.2026, 11:43" },
   },
   {
     key: "motorway",
@@ -408,8 +408,8 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "check_road_status",
     sign: "autobahn",
     question: "connectPage.live.motorway.q",
-    // check_road_status {road: "A6"}, re-asked 2026-12-14 11:39: closures first — "Ersatzneubau … AS Frankenthal" since 20.03.2025. Stand 11:39. Reworded: the card names the phase's start only.
-    credits: ["autobahn", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"],
+    // check_road_status {road: "A6"}, re-asked 2026-12-14 11:39: closures first — "Ersatzneubau … AS Frankenthal" since 20.03.2025. Stand 11:39. Reworded: the card names the phase's start only. Credits as the same ask answered at 12:17 (no Verkehrsmeldungen line; the LCL and BKG lines).
+    credits: ["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"],
     names: { place: "Frankenthal" },
     values: { from: "20.03.2025", asOf: "14.12.2026, 11:39" },
   },
@@ -573,8 +573,8 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "check_road_status",
     sign: "autobahn",
     question: "connectPage.live.closure.q",
-    // check_road_status {road: "A7", limit: 11}, re-asked 2026-12-14 11:40: the first closure "A7, AS HH-Volkspark - AS HH-Othmarschen … Altonatunnel", in force since 28.02.2025, no end given. Stand 11:39. Reworded: the answer names no end now, so the card has no stated end (out of CARD_EXPIRES).
-    credits: ["autobahn", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"],
+    // check_road_status {road: "A7", limit: 11}, re-asked 2026-12-14 11:40: the first closure "A7, AS HH-Volkspark - AS HH-Othmarschen … Altonatunnel", in force since 28.02.2025, no end given. Stand 11:39. Reworded: the answer names no end now, so the card has no stated end (out of CARD_EXPIRES). Credits as the same ask answered at 12:19 (the LCL and BKG lines added).
+    credits: ["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"],
     names: { a: "HH-Volkspark", b: "HH-Othmarschen" },
     values: { asOf: "14.12.2026, 11:39" },
   },

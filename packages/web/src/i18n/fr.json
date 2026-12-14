@@ -283,7 +283,7 @@
         "limit": "En ville, nous voyons les autoroutes urbaines, et à Berlin, Cologne et Hanovre aussi les messages de trafic propres à la ville — pas encore la situation dans chaque rue. Les messages de Hambourg et l’état du trafic de Cologne ont été demandés aux fournisseurs.",
         "q2": "Le trafic est-il bloqué sur le périphérique autoroutier de Cologne en ce moment — A1, A3 ou A4 ?",
         "q3": "L’A7 est-elle fermée à Hambourg aujourd’hui ?",
-        "a3": "Non : pour aujourd’hui, la réponse ne signale aucun tronçon fermé de l’A7, seulement des restrictions : {n}.",
+        "a3": "Non : pour aujourd’hui, la réponse ne signale aucun tronçon fermé de l’A7, seulement des restrictions : {n}.",
         "a2": "Oui, sur l’{road} : entre {a} et {b} en direction de {dir}, la circulation est ralentie, environ +{delay} min ; sur les autoroutes demandées, bouchons signalés : {n}."
       },
       "parking": {
@@ -405,13 +405,13 @@
       "alert": {
         "title": "Avis de perturbation bus et train",
         "q": "Y a-t-il des avis de perturbation pour les bus et les trains en Basse-Saxe en ce moment ?",
-        "a": "Avis en vigueur : {count} ; en outre, {share} % des trajets des 30 dernières minutes ont été en retard au moins une fois ({late} sur {trips}).",
+        "a": "Avis en vigueur : {count} ; en outre, {share} % des trajets des 30 dernières minutes ont été en retard au moins une fois ({late} sur {trips}).",
         "note": "Avis des communautés de transport via DELFI, seulement tant qu’ils sont en vigueur. Un avis qui ne cite aucun arrêt est attribué à un Land d’après son réseau, et ViaFrei précise qu’il peut aussi concerner un Land voisin."
       },
       "enbw": {
         "title": "Borne rapide avec occupation en direct",
         "q": "Un point de recharge est-il libre à la station {brand} au {address} en ce moment ?",
-        "a": "{site} : jusqu’à {kw} kW, {euro},{cent} €/kWh ; l’opérateur ne déclare aucun état pour le moment — donc « inconnu », pas « libre ».",
+        "a": "{site} : jusqu’à {kw} kW, {euro},{cent} €/kWh ; l’opérateur ne déclare aucun état pour le moment — donc « inconnu », pas « libre ».",
         "note": "L’opérateur publie lui-même ses sites et leur occupation ; l’heure indiquée est celle de son dernier signalement."
       },
       "ecomove": {
@@ -453,7 +453,7 @@
       "motorway": {
         "title": "Une bretelle d’autoroute fermée",
         "q": "Y a-t-il une fermeture sur l’A6 près de {place} en ce moment ?",
-        "a": "Oui : la bretelle d’accès de {place} vers l’A6 est fermée pendant la reconstruction d’un ouvrage – cette phase de travaux dure depuis le {from}.",
+        "a": "Oui : la bretelle d’accès de {place} vers l’A6 est fermée pendant la reconstruction d’un ouvrage – cette phase de travaux dure depuis le {from}.",
         "note": "Les fermetures et travaux sur les autoroutes proviennent de l’Autobahn GmbH, avec la période de chaque phase de travaux. Interrogé sur une autoroute, ViaFrei liste d’abord les fermetures."
       },
       "citywork": {
@@ -476,7 +476,7 @@
       },
       "bwroad": {
         "title": "Travaux sur une route régionale",
-        "q": "Des travaux sont-ils prévus sur la L1100 dans le Bade-Wurtemberg cette semaine ?",
+        "q": "Des travaux sont-ils prévus sur la L1100 dans le Bade-Wurtemberg cette semaine ?",
         "a": "Chantiers: {count}, du {from} au {to}; l’un dure jusqu’au {until}.",
         "note": "Le ministère des Transports du Bade-Wurtemberg publie ses travaux (BEMaS) via MobiData BW. ViaFrei y répond pour les routes fédérales et régionales, par tronçon et période – les travaux prévus comme prévus, sans retard en direct."
       },
