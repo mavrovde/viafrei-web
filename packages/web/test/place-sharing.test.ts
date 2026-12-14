@@ -30,8 +30,7 @@ const read = (sharing: unknown): BlockRead => ({
 
 describe("the shared bikes under the stops (0.11.7's sharingHtml)", () => {
   it("list the three nearest stations with a bike, the free-floating bikes, the time of the count and each publisher's line", () => {
-    // the ring as the API will state it (`radiusM`, its default 1000 m)
-    const html = sharingHtml("de", read({ ...sharingPart(), radiusM: 1_000 }), NOW);
+    const html = sharingHtml("de", read(sharingPart()), NOW);
     const box = first(html, "div.pcard__sharing");
     expect(box).not.toBeNull();
     const lines = all(html, ".pcard__note").map(text);
@@ -48,7 +47,7 @@ describe("the shared bikes under the stops (0.11.7's sharingHtml)", () => {
 
   it("say how many stations stand near with no bike when none has one, credited by their feed alone", () => {
     const part = sharingPart();
-    const empty = { ...part, radiusM: 1_000, stations: (part["stations"] as Record<string, unknown>[]).map((x) => ({ ...x, available: false, bikes: 0 })), vehicles: { count: 0, electric: 0, atLeast: false, nearest: [] } };
+    const empty = { ...part, stations: (part["stations"] as Record<string, unknown>[]).map((x) => ({ ...x, available: false, bikes: 0 })), vehicles: { count: 0, electric: 0, atLeast: false, nearest: [] } };
     const html = sharingHtml("de", read(empty), NOW);
     expect(all(html, "li")).toEqual([]);
     expect(all(html, ".pcard__note").map(text)).toEqual(["Leihräder im Umkreis von 1,0 km", "4 Leihrad-Stationen im Umkreis, laut aktueller Zählung keine mit ausleihbarem Rad"]);
@@ -68,7 +67,7 @@ describe("the shared bikes under the stops (0.11.7's sharingHtml)", () => {
       const card = page.slice(from, page.indexOf("</article>", from));
       expect(card.indexOf('class="pcard__sharing"'), lang).toBeGreaterThan(card.indexOf('class="pcard__foot"'));
       expect(card.indexOf('class="pcard__foot"'), lang).toBeGreaterThan(0);
-      expect(text(first(card, "div.pcard__sharing") ?? parse("").root), lang).toContain(BLOCKS_COPY[lang].place.sharing.leadNear);
+      expect(text(first(card, "div.pcard__sharing") ?? parse("").root), lang).toContain(fill(BLOCKS_COPY[lang].place.sharing.lead, { d: distanceText(lang, 1_000) }));
     }
   });
 
@@ -90,9 +89,9 @@ describe("the shared bikes under the stops (0.11.7's sharingHtml)", () => {
 
   it("name the ring the answer states (radiusM) in the lead, and leave the distance out when it states none", () => {
     const lead = (sharing: unknown): string => text(first(sharingHtml("de", read(sharing), NOW), "strong")!);
-    expect(lead({ ...sharingPart(), radiusM: 1_000 })).toBe(fill(BLOCKS_COPY.de.place.sharing.lead, { d: distanceText("de", 1_000) }));
+    expect(lead(sharingPart())).toBe(fill(BLOCKS_COPY.de.place.sharing.lead, { d: distanceText("de", 1_000) }));
     expect(lead({ ...sharingPart(), radiusM: 750 })).toBe(fill(BLOCKS_COPY.de.place.sharing.lead, { d: distanceText("de", 750) }));
-    expect(lead(sharingPart())).toBe("Leihräder in der Nähe");
+    expect(lead(Object.fromEntries(Object.entries(sharingPart()).filter(([k]) => k !== "radiusM")))).toBe("Leihräder in der Nähe");
   });
 
   it("credit every feed a printed count counts, past the rows it lists", () => {

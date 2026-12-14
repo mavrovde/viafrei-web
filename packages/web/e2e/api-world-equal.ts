@@ -242,6 +242,9 @@ export function stopOrder<T extends Pick<Stop, "name" | "metres" | "lines">>(sto
  * the shape `listSharingOptions` answers and the stops card's `include=sharing` carries (owner 2026-12-14, option A).
  * The fixture's rows were seen two minutes before its NOW (`status_seen_at: ago(2)`), when each count was read.
  */
+/** The ring the stops card's sharing part is read in: the API's default, 0.11.7's `SHARING_CARD_RADIUS_M`. */
+const SHARING_RING_M = 1_000;
+
 export function sharingPart(now: Date = NOW): Record<string, unknown> {
   const seen = iso(new Date(now.getTime() - 2 * MIN_MS));
   const reported = iso(new Date(now.getTime() - 21 * MIN_MS));
@@ -256,11 +259,19 @@ export function sharingPart(now: Date = NOW): Record<string, unknown> {
     location: { lat: 50.936 + i * 0.002, lon: 6.948 }, distanceM: x.metres, current: true, available: x.bikes > 0, bikes: x.bikes, electricBikes: x.electric,
     freeDocks: 12 - x.bikes, renting: true, takesReturns: true, countedAt: seen, reportedAt: reported, sourceFamily: "gbfs_nextbike",
   }));
-  const nearest = [
+  // every free bike the ring counts (the fixture's two), nearest first; the answer's counts and families are these rows'
+  const bikes = [
     { distanceM: 340, vehicleType: "bicycle", propulsion: "human", rangeLeftM: null, sourceFamily: "gbfs_donkey" },
     { distanceM: 780, vehicleType: "bicycle", propulsion: "electric_assist", rangeLeftM: 31_000, sourceFamily: "gbfs_donkey" },
   ];
-  return { stations, stationsInRadius: stations.length, vehicles: { count: nearest.length, electric: 1, atLeast: false, nearest } };
+  const familiesOf = (xs: readonly { readonly sourceFamily: string }[]): string[] => [...new Set(xs.map((x) => x.sourceFamily))].sort();
+  return {
+    radiusM: SHARING_RING_M,
+    stations,
+    stationsInRadius: stations.length,
+    stationsSourceFamilies: familiesOf(stations),
+    vehicles: { count: bikes.length, electric: bikes.filter((x) => x.propulsion !== "human").length, atLeast: false, nearest: bikes, sourceFamilies: familiesOf(bikes) },
+  };
 }
 
 /**
