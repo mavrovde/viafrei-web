@@ -1031,7 +1031,46 @@
         "travelator": "Yürüyen bantlar",
         "other": "Diğer tesisler"
       },
-      "outOfService": "arızalı"
+      "outOfService": "arızalı",
+      "punct": {
+        "share": "{observed} seferden {late} tanesi gecikmeli (%{pct}) — {area}",
+        "skipped": "Bir durağı atlayan {n} sefer",
+        "busTram": "VRN'nin gerçek zamanlı verilerindeki otobüs ve tramvaylar sayıldı; trenler dahil değildir.",
+        "withheld": "{area} için şu anda bir oran göstermiyoruz: bildirilen veriler yeterli değil.",
+        "window": "son 30 dakika, 5 dakikadan fazlası gecikme sayılır",
+        "windowOf": "son {min} dakika, {late} dakikadan fazlası gecikme sayılır",
+        "kreis": "{n} ilçesi",
+        "error": "Geciken seferlerin oranını şu anda veremiyoruz."
+      },
+      "alert": "Aksaklık bildirimi",
+      "alertLines": "hat {lines}",
+      "alertAt": "{stops} durağında",
+      "alertUntil": "{t} saatine kadar",
+      "alertsAll": "Tüm bildirimler ({n})",
+      "alertsMore": "Diğer bildirimler: {n}",
+      "germanOnly": "Ulaşım şirketlerinin bildirim metinleri Almanca sayfadadır."
+    },
+    "sharing": {
+      "lead": "{d} çevresinde kiralık bisikletler",
+      "leadNear": "Yakındaki kiralık bisikletler",
+      "bikes": {
+        "one": "{n} bisiklet müsait",
+        "other": "{n} bisiklet müsait"
+      },
+      "electric": {
+        "one": "{n} tanesi elektrikli",
+        "other": "{n} tanesi elektrikli"
+      },
+      "floating": {
+        "one": "İstasyon dışında: çevrede {n} bisiklet, {d} uzaklıkta",
+        "other": "İstasyon dışında: çevrede {n} bisiklet, en yakını {d} uzaklıkta"
+      },
+      "atLeast": "en az {n}",
+      "noneAvailable": {
+        "one": "Çevrede {n} bisiklet istasyonu var, ancak güncel sayıma göre kiralanabilir bisiklet yok",
+        "other": "Çevrede {n} bisiklet istasyonu var, ancak güncel sayıma göre kiralanabilir bisiklet yok"
+      },
+      "at": "{t} itibarıyla"
     },
     "needs": {
       "lead": "{d} yarıçap içindeki en yakınlar, OpenStreetMap'e göre",
@@ -1327,7 +1366,8 @@
       "heavyTransportNote": "Ağır ve gabari dışı taşıma ağı VEMAGS'taki başvuruya yardımcı olur ve bir izin değildir: ağır veya gabari dışı bir taşıma kendi iznine ihtiyaç duyar (§ 29 f. 3, § 46 f. 1 StVO) ve yerindeki işaretler geçerlidir. Ağ, LBV'nin en sık ihtiyaç duyulan güzergâhlardan oluşan derlemesidir; izin verilen ölçüleri, ağırlıkları veya dingil yüklerini belirtmez ve bir taşımanın hangi güzergâhı kullanabileceğini izni belirler.",
       "noneListed": "{km} km içinde kamyon kısıtlaması kayıtlı değil ({who}) — bu bir izin değildir, yerindeki işaretler geçerlidir",
       "direction": "{dir} yönü"
-    }
+    },
+    "badgeAttention": "Dikkat"
   },
   "board": {
     "colTime": "Saat",

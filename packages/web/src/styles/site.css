@@ -1561,6 +1561,11 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 /* the a11y rule's 44 px target for the sources fold of an index page's footer (the home's motorway block, the motorway,
    station and state indexes), as the credits list's own fold has it; 0.11.7 left these at 24 px */
 .motorway__foot > .sources > summary, .stpage-index > .pcard__foot > .sources > summary, .statepage__src > .sources > summary { min-height: var(--target); padding-block: var(--s-2); box-sizing: border-box; }
+/* the heat strip's station-top foot (the same sourcesFoot) takes the same 44 px target without growing the strip: the
+   #1180 AC 5 height cap stands 16 px under 8 screens on home+place, so the summary keeps the 24 px it stood in and its
+   target reaches 10 px over the muted note above and the card's padding below, neither of them a control */
+.station-top__foot > .sources > summary { min-height: var(--target); padding-block: calc((var(--target) - 24px) / 2); margin-block: calc((24px - var(--target)) / 2); box-sizing: border-box; }
+.station-top__foot > .sources[open] > summary { margin-block-end: 0; }
 .place__clear, .place__none { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r); background: var(--ok-bg); color: var(--fg); }
 .place__clear p { margin: 0; }
 /* #693: one row per quiet card, each with its own source line, so no card's words sit under another's heading. */
@@ -2376,6 +2381,9 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--home:not(:has(.place__cards)) > :is(.desk__col--now, .desk__col--rest) { grid-column: 1 / -1; }
   .desk--home:not(:has(.place__cards)) > .desk__col--place { grid-row: 1; }
   .desk--home:not(:has(.place__cards)) .now > .wrap { columns: 4; }
+  /* one domain per column, in the journey's order, as 0.11.7's home stood: balancing the columns by height put the
+     rail group under the road one when the energy group ran long, and left the fourth column empty */
+  .desk--home:not(:has(.place__cards)) .now__group + .now__group { break-before: column; }
   .desk--home:not(:has(.place__cards)) .moments { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .desk__heat :is(.motorway-top__h, .station-top__h) { font-size: var(--fs-3); margin-bottom: var(--s-1); }
   .desk__heat :is(.motorway-top__lead, .station-top__lead) { font-size: var(--fs-0); margin-bottom: var(--s-2); }

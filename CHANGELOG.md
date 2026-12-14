@@ -2,6 +2,27 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.5](https://github.com/mavrovde/viafrei-web/compare/v0.12.4...v0.12.5) (2026-12-14)
+
+
+### Fixed
+
+* **web:** the station-top sources fold keeps a 44 px target and clear credit links ([#187](https://github.com/mavrovde/viafrei-web/issues/187)) ([0bc3d54](https://github.com/mavrovde/viafrei-web/commit/0bc3d54718f2ef72be8be05b47dcd99c31edf8cc))
+
+## [0.12.4](https://github.com/mavrovde/viafrei-web/compare/v0.12.3...v0.12.4) (2026-12-14)
+
+
+### Fixed
+
+* **web:** bring the [#1180](https://github.com/mavrovde/viafrei-web/issues/1180) AC 5 desktop height cap back under 8 screens on road and home+place ([#185](https://github.com/mavrovde/viafrei-web/issues/185)) ([fbe2c8c](https://github.com/mavrovde/viafrei-web/commit/fbe2c8c19b90a155635687496f3e8f89854957ad))
+
+## [0.12.3](https://github.com/mavrovde/viafrei-web/compare/v0.12.2...v0.12.3) (2026-12-14)
+
+
+### Fixed
+
+* place-cards sharing, stop alerts and board rows from API 2.13.0; examples re-asked; baselines re-recorded ([#183](https://github.com/mavrovde/viafrei-web/issues/183)) ([80d1854](https://github.com/mavrovde/viafrei-web/commit/80d1854daccd99ed89dc0138d353f34e617c24e5))
+
 ## [0.12.2](https://github.com/mavrovde/viafrei-web/compare/v0.12.1...v0.12.2) (2026-12-13)
 
 

@@ -364,13 +364,13 @@ describe("the workflows", () => {
     // GHCR_READ_TOKEN behind the same check, and the publish job logs in again to push
     const r = text("release.yml");
     expect(r.split("password: ${{ secrets.GITHUB_TOKEN }}").length - 1).toBe(4);
-    expect(r.split("password: ${{ secrets.GHCR_READ_TOKEN }}").length - 1).toBe(3);
-    expect(r.split("- name: GHCR_READ_TOKEN must be set").length - 1).toBe(3);
+    expect(r.split("password: ${{ secrets.GHCR_READ_TOKEN }}").length - 1).toBe(4);
+    expect(r.split("- name: GHCR_READ_TOKEN must be set").length - 1).toBe(4);
     const pub = job(r, "publish");
     expect(pub.indexOf("- name: GHCR_READ_TOKEN must be set")).toBeLessThan(pub.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}"));
     expect(pub.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}")).toBeLessThan(pub.indexOf("scripts/carry-previous.sh"));
     expect(pub).toContain("WEB_ASSETS_PREVIOUS=${{ steps.carry.outputs.refs }}");
-    for (const id of ["web-e2e", "web-judge"]) {
+    for (const id of ["web-e2e", "web-judge", "web-visual"]) {
       const web = job(r, id);
       expect(web, id).toContain("password: ${{ secrets.GHCR_READ_TOKEN }}");
       expect(web.indexOf("- name: GHCR_READ_TOKEN must be set"), id).toBeGreaterThan(-1);
@@ -505,9 +505,9 @@ describe("the workflows", () => {
     }
     const r = text("release.yml");
     const when = "    if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'\n";
-    // the two browser jobs: same start, contents: read and nothing else, no npm cache, the gate's commit
+    // the three browser jobs: same start, contents: read and nothing else, no npm cache, the gate's commit
     const setup = ["npm run pinned", "npm run web:browsers", "npm run web:build"];
-    for (const id of ["web-e2e", "web-judge"]) {
+    for (const id of ["web-e2e", "web-judge", "web-visual"]) {
       const w = job(r, id);
       expect(w, id).toMatch(/^ {4}name: [^\n]+\n {4}needs: gate\n/u);
       expect(w, id).toContain(when);
@@ -528,29 +528,42 @@ describe("the workflows", () => {
     expect(e2e).toContain("    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2, 3, 4, 5, 6]\n");
     expect(e2e).toContain("          SHARD: ${{ matrix.shard }}\n        run: npm run web:e2e -- --shard=\"$SHARD/6\"\n");
     for (const st of ["web:budget", "web:lighthouse", "web:latency", "web:visual"]) expect(e2e, `the shards run ${st}`).not.toContain(`npm run ${st}`);
-    // the judgements, in order, none conditional but the bootstrap
+    // the judgements, in order, none conditional; the visual gate is a job of its own (the 0.12.2 run met the cap with it here)
     const judge = job(r, "web-judge");
     expect(judge).not.toContain("npm run web:e2e");
-    const order = ["npm run web:build", "npm run web:budget", "npm run web:lighthouse", "npm run web:latency", "npm run web:visual\n", "npm run web:visual -- --update", "name: visual-baselines-linux"];
+    expect(judge).not.toContain("npm run web:visual");
     let at = -1;
-    for (const st of order) {
+    for (const st of ["npm run web:build", "npm run web:budget", "npm run web:lighthouse", "npm run web:latency"]) {
       const i = judge.indexOf(st);
       expect(i, `web-judge runs ${st} after the step before`).toBeGreaterThan(at);
       at = i;
     }
-    expect(judge.split("\n        if:").length - 1, "only the failed-shot upload and the two bootstrap steps are conditional").toBe(3);
+    expect(judge.split("\n        if:").length - 1, "no judgement is conditional").toBe(0);
+    // the visual gate, then its bootstrap, none conditional but the failed-shot upload and the two bootstrap steps
+    const visual = job(r, "web-visual");
+    expect(visual).not.toContain("npm run web:e2e");
+    for (const st of ["web:budget", "web:lighthouse", "web:latency"]) expect(visual, `the visual job runs no ${st}`).not.toContain(`npm run ${st}`);
+    at = -1;
+    for (const st of ["npm run web:build", "npm run web:visual\n", "npm run web:visual -- --update", "name: visual-baselines-linux"]) {
+      const i = visual.indexOf(st);
+      expect(i, `web-visual runs ${st} after the step before`).toBeGreaterThan(at);
+      at = i;
+    }
+    expect(visual.split("\n        if:").length - 1, "only the failed-shot upload and the two bootstrap steps are conditional").toBe(3);
     // the shots that failed are uploaded as this run took them, on a visual failure only
-    expect(judge).toContain('        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual\n');
-    expect(judge).toContain("        if: failure() && steps.visual.outcome == 'failure'\n        uses: actions/upload-artifact@");
-    expect(judge).toContain("          name: visual-actual-linux\n          path: ${{ runner.temp }}/visual-actual\n");
-    // the fan-in keeps the name and fails on anything but two successes, a cancelled run aside
+    expect(visual).toContain('        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual\n');
+    expect(visual).toContain("        if: failure() && steps.visual.outcome == 'failure'\n        uses: actions/upload-artifact@");
+    expect(visual).toContain("          name: visual-actual-linux\n          path: ${{ runner.temp }}/visual-actual\n");
+    // the fan-in keeps the name and fails on anything but three successes, a cancelled run aside
     const web = job(r, "web");
-    expect(web).toMatch(/^ {4}name: Web \(the site shell, built and judged\)\n {4}needs: \[gate, web-e2e, web-judge\]\n/u);
+    expect(web).toMatch(/^ {4}name: Web \(the site shell, built and judged\)\n {4}needs: \[gate, web-e2e, web-judge, web-visual\]\n/u);
     expect(web).toContain(`    if: "!cancelled() && (needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true')"\n`);
     expect(web).toContain("[[ $SHARDS == success ]] || {");
     expect(web).toContain("[[ $JUDGED == success ]] || {");
+    expect(web).toContain("[[ $VISUAL == success ]] || {");
     expect(web).toContain("SHARDS: ${{ needs.web-e2e.result }}");
     expect(web).toContain("JUDGED: ${{ needs.web-judge.result }}");
+    expect(web).toContain("VISUAL: ${{ needs.web-visual.result }}");
     // publish needs it, so a failure blocks the signed image; verify, tag and the page need publish
     expect(job(r, "publish")).toMatch(/^ {4}name: [^\n]+\n {4}needs: \[gate, web, snyk\]\n(?: {4}#[^\n]*\n)* {4}if: >-\n {6}\$\{\{ !cancelled\(\) && needs\.gate\.result == 'success' && needs\.gate\.outputs\.publish == 'true' && needs\.web\.result == 'success' &&\n/u);
     for (const j of ["verify", "tag", "release-page"]) expect(job(r, j), j).toMatch(/^ {4}name: [^\n]+\n {4}needs: \[gate, publish[\],]/u);

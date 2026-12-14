@@ -24,7 +24,7 @@
  * owner's list names these counts, the live answers and their freshness, and nothing here is tuned toward a cap.
  */
 import { NOW } from "./fixture-world.js";
-import { BRESLAUER_ALERT, attributionOf, departure, plan, stationDepartures, type Plan } from "./api-world-station.js";
+import { attributionOf, departure, plan, stationDepartures, stationFacilities, type Plan } from "./api-world-station.js";
 
 type Envelope = { data?: unknown; meta?: Record<string, unknown> };
 type Point = { readonly lat: number; readonly lon: number };
@@ -193,10 +193,15 @@ const PLANS: readonly Plan[] = [
   plan(DEUTZ, "fx-s12", "S12", "Au (Sieg)", 9, 109, "4"),
   plan(DEUTZ, "fx-s19", "S19", "Hennef (Sieg)", 15, 109, "4"),
   plan(HANSARING, "fx-s6", "S6", "Essen Hbf", 3, 109, "1"),
-  plan(DOM, "fx-u5", "5", "Sparkasse Am Butzweilerhof", 2, 900),
+  // v0.11.7 named Dom/Hbf's stop a U-Bahn and tram stop (`STOP_ROWS` modes ["subway", "tram"]); the API's stop takes its
+  // modes from its rows, so the U-Bahn 5 runs as one (route type 400) and the 16 keeps the tram
+  plan(DOM, "fx-u5", "5", "Sparkasse Am Butzweilerhof", 2, 400),
   plan(DOM, "fx-u16", "16", "Niehl Sebastianstr.", 6, 900),
   plan(BRESLAUER, "fx-b132", "132", "Meschenich Kirche", 3, 3, "B", "132017"),
   plan(BRESLAUER, "fx-b133", "133", "Zollstock Südfriedhof", 8, 3, "C"),
+  // v0.11.7's Köln Hbf was a rail, S-Bahn and tram stop (`STOP_ROWS` modes); the API's stop takes its modes from the rows
+  // it answers (five by default), so its tram level's 16 stands among them at v0.11.7's minute (`KOELN_URBAN`, track 11)
+  plan(HBF, "fx-t16", "16", "Bonn-Bad Godesberg", 6, 900, "11"),
   ...Array.from({ length: 22 }, (_, i) => plan(HBF, `fx-m${String(i + 1).padStart(2, "0")}`, i % 2 === 0 ? "RB25" : "S12", `Ziel ${String(i + 1)}`, 16 + i * 3, i % 2 === 0 ? 106 : 109, String(1 + (i % 9)))),
 ];
 /** `CALL_ROWS` (v0.11.7 lines 622–631): the SIRI ET calls on the rail rows, by trip — minutes late, or cancelled. */
@@ -222,8 +227,72 @@ function call(p: Plan): Record<string, unknown> {
   return { ...d, realtime: true, realtimeSource: "delfi_siri_et", cancelled: s.cancelled, delayMin: s.delayMin, expectedAt: s.delayMin === null ? null : new Date(at + s.delayMin * MIN_MS).toISOString().replace(".000Z", "Z") };
 }
 
+/** The railway modes: a stop serving one of them is a railway or S-Bahn station (v0.11.7's `RAIL_MODES`). */
+const RAIL_MODES: ReadonlySet<string> = new Set(["rail", "sbahn"]);
+
+/**
+ * The stops in the contract's order (`StopBoardsData.stops`: "the nearest railway or S-Bahn station first wherever it
+ * lies in the radius, then the nearest stops by distance", v0.11.7's `pickFamilies`), at most `limit` (the API's
+ * default 8): the nearest stop serving rail or S-Bahn first, the rest by walking distance, a tie by name.
+ */
+export function stopOrder<T extends Pick<Stop, "name" | "metres" | "lines">>(stops: readonly T[], limit = 8): readonly T[] {
+  const all = [...stops].sort((a, b) => a.metres - b.metres || a.name.localeCompare(b.name, "de"));
+  const station = all.find((s) => s.lines.some(([, mode]) => RAIL_MODES.has(mode)));
+  return station === undefined ? all.slice(0, limit) : [station, ...all.filter((s) => s !== station).slice(0, limit - 1)];
+}
+
+/**
+ * The shared bikes of the v0.11.7 fixture (`SHARING_STATIONS_SQL`, `SHARING_VEHICLES_SQL`, lines 1698–1720): four KVB-Rad
+ * stations of nextbike's feed (three with a bike, one empty) and two Donkey Republic bikes of the current snapshot, in
+ * the shape `listSharingOptions` answers and the stops card's `include=sharing` carries (owner 2026-12-14, option A).
+ * The fixture's rows were seen two minutes before its NOW (`status_seen_at: ago(2)`), when each count was read.
+ */
+/** The ring the stops card's sharing part is read in: the API's default, 0.11.7's `SHARING_CARD_RADIUS_M`. */
+const SHARING_RING_M = 1_000;
+
+export function sharingPart(now: Date = NOW): Record<string, unknown> {
+  const seen = iso(new Date(now.getTime() - 2 * MIN_MS));
+  const reported = iso(new Date(now.getTime() - 21 * MIN_MS));
+  const rows = [
+    { name: "Neumarkt", metres: 180, bikes: 4, electric: 1 },
+    { name: "Dom/Hbf", metres: 260, bikes: 7, electric: 0 },
+    { name: "Rudolfplatz", metres: 520, bikes: 0, electric: 0 },
+    { name: "Appellhofplatz", metres: 610, bikes: 2, electric: 2 },
+  ];
+  const stations = rows.map((x, i) => ({
+    id: `nextbike_kg:kvb-${String(i)}`, system: "nextbike_kg", systemLabel: "KVB-Rad", name: x.name, capacity: 12, virtual: false,
+    location: { lat: 50.936 + i * 0.002, lon: 6.948 }, distanceM: x.metres, current: true, available: x.bikes > 0, bikes: x.bikes, electricBikes: x.electric,
+    freeDocks: 12 - x.bikes, renting: true, takesReturns: true, countedAt: seen, reportedAt: reported, sourceFamily: "gbfs_nextbike",
+  }));
+  // every free bike the ring counts (the fixture's two), nearest first; the answer's counts and families are these rows'
+  const bikes = [
+    { distanceM: 340, vehicleType: "bicycle", propulsion: "human", rangeLeftM: null, sourceFamily: "gbfs_donkey" },
+    { distanceM: 780, vehicleType: "bicycle", propulsion: "electric_assist", rangeLeftM: 31_000, sourceFamily: "gbfs_donkey" },
+  ];
+  const familiesOf = (xs: readonly { readonly sourceFamily: string }[]): string[] => [...new Set(xs.map((x) => x.sourceFamily))].sort();
+  return {
+    radiusM: SHARING_RING_M,
+    stations,
+    stationsInRadius: stations.length,
+    stationsSourceFamilies: familiesOf(stations),
+    vehicles: { count: bikes.length, electric: bikes.filter((x) => x.propulsion !== "human").length, atLeast: false, nearest: bikes, sourceFamilies: familiesOf(bikes) },
+  };
+}
+
+/**
+ * `ALERT_ROWS` (v0.11.7 lines 696–736): the three service alerts the place's stops card listed ("Alle Meldungen (3)"),
+ * headlines past `ALERT_FULL`, one carried by both alert feeds. In the API's shape each rides on the stops it was chosen
+ * for: by its lines (the S11's, the RE9's stops) or by the stop it names (fx-a2, Köln Hbf); `namesStop` only there.
+ */
+const ALERT_LONG = " Fahrgäste nutzen bitte die Ersatzhaltestellen, die vor Ort ausgeschildert sind; Fahrräder können in den Ersatzbussen nicht mitgenommen werden, Fahrgäste mit Rollstuhl wenden sich bitte an das Servicepersonal, das an den Bahnsteigen und an den Ersatzhaltestellen bereitsteht.";
+const PLACE_ALERTS: readonly { readonly header: string; readonly lines: readonly string[]; readonly untilMin: number | null; readonly families: readonly string[]; readonly on: readonly string[]; readonly names: readonly string[] }[] = [
+  { header: `S11: Bauarbeiten zwischen Köln Hbf und Köln-Dellbrück, Ersatzverkehr mit Bussen.${ALERT_LONG}`, lines: ["S11"], untilMin: 5 * 1440, families: ["service_alerts_gtfsrt", "service_alerts_siri_sx"], on: [HBF, HANSARING], names: [] },
+  { header: `Köln Hbf: Aufzug zu Gleis 4/5 außer Betrieb, bitte nutzen Sie den Aufzug zu Gleis 6/7 und den Übergang im Untergeschoss.${ALERT_LONG}`, lines: [], untilMin: 2 * 1440, families: ["service_alerts_gtfsrt"], on: [HBF], names: [HBF] },
+  { header: `RE9: Zugausfälle zwischen Köln Messe/Deutz und Siegen Hbf wegen einer Signalstörung, Ersatzverkehr wird eingerichtet.${ALERT_LONG}`, lines: ["RE9"], untilMin: null, families: ["service_alerts_gtfsrt"], on: [DEUTZ], names: [] },
+];
+
 /** The place's stop boards (`listStopBoards` at a 5 km ring): the v0.11.7 stops inside the rich world's window, each stop's Release B parts kept. */
-function stops(body: Envelope, q: URLSearchParams): Envelope {
+function stops(body: Envelope, q: URLSearchParams, now: Date): Envelope {
   const data = body.data as { readonly window?: { readonly from: string; readonly until: string }; readonly stops?: readonly Record<string, unknown>[] };
   if (data.window === undefined) return body;
   const window = data.window;
@@ -232,8 +301,8 @@ function stops(body: Envelope, q: URLSearchParams): Envelope {
   const per = Number(q.get("per_stop") ?? "5");
   const radius = Number(q.get("radius_m") ?? "1000");
   const rich = new Map((data.stops ?? []).map((s) => [String(s["stopId"]), s]));
-  const out = STOPS.filter((s) => s.metres <= radius)
-    .sort((a, b) => a.metres - b.metres)
+  const facilities = (q.get("include") ?? "").split(",").includes("facilities");
+  const out = stopOrder(STOPS.filter((s) => s.metres <= radius), Number(q.get("limit") ?? "8"))
     .map((s) => {
       const extra = rich.get(`${s.id}:1:1`);
       const departures = PLANS.filter((p) => p.grp === s.id)
@@ -247,12 +316,16 @@ function stops(body: Envelope, q: URLSearchParams): Envelope {
       return {
         id: `1:${s.id}:1:1`, name: s.name, stopId: `${s.id}:1:1`, distanceM: s.metres, slug: s.slug, location: stopPoint(s), departures,
         lines: s.lines.map(([line, mode]) => ({ line, mode })),
-        alerts: s.id === BRESLAUER ? [{ header: BRESLAUER_ALERT, lines: ["132"], until: window.until }] : [],
+        alerts: PLACE_ALERTS.filter((x) => x.on.includes(s.id)).map((x) => ({ header: x.header, lines: x.lines, until: x.untilMin === null ? null : iso(new Date(now.getTime() + x.untilMin * MIN_MS)), sourceFamilies: x.families, namesStop: x.names.includes(s.id) })),
         ...(extra?.["survey"] === undefined ? {} : { survey: extra["survey"] }),
-        ...(extra?.["facilities"] === undefined ? {} : { facilities: extra["facilities"] }),
+        // v0.11.7's place card told Köln Hbf's lifts (the station's DB units, one lift out of service) and no other stop's
+        ...(facilities && s.id === HBF ? { facilities: stationFacilities("koeln-hbf", new URLSearchParams()) } : {}),
       };
     });
-  return { ...body, data: { ...data, stops: out }, meta: { ...stationStamps(body.meta), attribution: recredit(body.meta, ["delfi_static", "delfi_siri_et", "tripupdates"], new Set()) } };
+  const sharing = (q.get("include") ?? "").split(",").includes("sharing");
+  const families = ["delfi_static", "delfi_siri_et", "tripupdates", ...(facilities ? ["db_fasta"] : []), ...(sharing ? ["gbfs_donkey", "gbfs_nextbike"] : [])];
+  const alerted = [...new Set(PLACE_ALERTS.flatMap((x) => x.families))];
+  return { ...body, data: { ...data, stops: out, alertsTotal: PLACE_ALERTS.length, ...(sharing ? { sharing: sharingPart() } : {}) }, meta: { ...stationStamps(body.meta), attribution: recredit(body.meta, [...families, ...alerted], new Set()) } };
 }
 
 /**
@@ -311,7 +384,7 @@ export function equalOver(body: Envelope, path: string, q: URLSearchParams, now:
   if (path === "/v1/road-conditions") return roads(body, q, at, now);
   if (path === "/v1/weather-risk") return weather(body, now);
   if (path === "/v1/speed-cameras") return speed(body);
-  if (path === "/v1/stop-boards" && Number(q.get("radius_m") ?? "0") >= PLACE_STOPS_M) return stops(body, q);
+  if (path === "/v1/stop-boards" && Number(q.get("radius_m") ?? "0") >= PLACE_STOPS_M) return stops(body, q, now);
   if (path === "/v1/nearby" && metres(at, KOELN_HBF) <= STATION_POINT_M) return stationNearby(body);
   // the stations near Köln Hbf: none, as the v0.11.7 fixture answered the station page's neighbour statement
   // (`STATION_EMPTY`, line 1422: `STATION_NEIGHBOURS_SQL`); its connections card listed no station

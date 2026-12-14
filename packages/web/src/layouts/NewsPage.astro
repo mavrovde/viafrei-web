@@ -28,6 +28,7 @@ import { siteApiCache } from "../home/from-api.js";
 import { feedPath } from "../news/atom.js";
 import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { entriesFor } from "../news/entries.js";
+import { siteNow } from "../site/clock.js";
 import type { Lang } from "../site/pages.js";
 
 interface Props {
@@ -35,8 +36,9 @@ interface Props {
 }
 const { lang } = Astro.props;
 const env = readEnv();
-// viafrei-web#13: writes the long closures from viafrei-api
-const traffic = await newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs });
+// viafrei-web#13: writes the long closures from viafrei-api, judged in force at the site's clock (a test build's frozen
+// instant, so a baseline is no statement about the calendar; the real clock everywhere else)
+const traffic = await newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs, now: () => siteNow() });
 const all = entriesFor(lang);
 const fresh = all.filter((e) => e.kind === "new");
 const plans = all.filter((e) => e.kind === "plan");

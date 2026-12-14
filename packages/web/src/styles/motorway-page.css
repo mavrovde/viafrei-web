@@ -68,6 +68,10 @@
 .mwi { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; margin-inline-end: 0.3em; color: var(--fg-muted); }
 .motorway-page .mwk__head { justify-content: flex-start; align-items: center; column-gap: var(--s-1); }
 .mwk__head .mwk__t { flex: 1 1 auto; }
+/* the desk's half-width cards (#1180 AC 5): a title as wide as its text left no room beside the kind's icon, so the icon
+   stood on a line of its own, +28 px a card row; from a zero basis the title takes the line's rest beside the icon and
+   wraps inside it, the count beside it as in a full-width card. Below the desk the head stands as it did. */
+@media (min-width: 1024px) { .mwk__head > .mwi + .mwk__t { flex: 1 1 0; min-width: 0; } }
 .mwk__head .fresh { flex-basis: 100%; }
 /* #987, #1051: the topics that hold nothing — ONE wrapped line at the END of the lists: the lead, a chip per topic (icon
    and word, no frame, no count; each opens its coverage note with no script), one "checked" time. Baseline-aligned. */

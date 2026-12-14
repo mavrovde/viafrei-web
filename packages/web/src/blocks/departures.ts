@@ -264,12 +264,39 @@ export type BoardTableOptions = {
   readonly place?: ((d: Departure) => string | null) | null;
   /** The rows past `shown` go in a second body (`tbody.pcard__rest#<id>`), the same columns, folded by the caller's toggle. */
   readonly fold?: { readonly shown: number; readonly id: string } | null;
+  /** The line as the sign reads it (`signedLine`): the station page's board; the place card keeps the bare name. */
+  readonly signed?: boolean;
 };
 
-/** One row of the board; `place` words the place column as the station display says it. */
-export function departureRow(lang: Lang, d: Departure, now: Date, place: BoardTableOptions["place"] = null): string {
+/** The modes whose sign puts the mode word before the line's name; a train (and its replacement bus) keeps its line. */
+const SIGNED_MODES = { subway: "subway", tram: "tram", bus: "bus" } as const;
+/** The words a line's own name may start with that already say its mode, besides the page's word for it. */
+const SIGN_WORDS: Readonly<Record<keyof typeof SIGNED_MODES, readonly string[]>> = { subway: ["U-Bahn"], tram: ["Tram", "STR", "Straßenbahn"], bus: ["Bus"] };
+
+/**
+ * A row's line as a person reads the sign (the main app's station board `lineHtml`, owner 2026-10-26: "U2", "U5",
+ * "Tram M4"): the mode word in the page's language before a U-Bahn, tram or bus name that does not already say it
+ * ("Straßenbahn 16", "Bus 3A"); a name already starting with its mode's word ("Bus 3A", "Tram 16", "STR 16") or with
+ * "U" and a number, and any train, keep the line as given.
+ */
+export function signedLine(lang: Lang, line: string, mode: TravelMode): string {
+  const name = line.trim();
+  const word = mode in SIGNED_MODES ? SIGNED_MODES[mode as keyof typeof SIGNED_MODES] : null;
+  if (word === null || /^U\s?\d/u.test(name)) return name;
+  const said = BLOCKS_COPY[lang].place.stations.mode[word];
+  // a name already starting with its mode's word (the page's, or the sign's own: "Bus 3A", "Tram 16", "STR 16") is the sign
+  const lower = name.toLocaleLowerCase(lang);
+  const says = [said, ...SIGN_WORDS[word]].some((x) => {
+    const w = x.toLocaleLowerCase(lang);
+    return lower.startsWith(w) && /^(?:$|[\s\d-])/u.test(lower.slice(w.length));
+  });
+  return says ? name : `${said} ${name}`;
+}
+
+/** One row of the board; `place` words the place column as the station display says it; `signed` the line as its sign reads (`signedLine`). */
+export function departureRow(lang: Lang, d: Departure, now: Date, place: BoardTableOptions["place"] = null, signed = false): string {
   const s = BLOCKS_COPY[lang].place.stations;
-  const line = d.line === null ? "–" : lineBadge(d.line, d.travel, d.colour ?? null);
+  const line = d.line === null ? "–" : lineBadge(signed ? signedLine(lang, d.line, d.travel) : d.line, d.travel, d.colour ?? null);
   const pf = d.platform ?? "";
   const sev = d.travel === "sev" ? `<span class="pcard__sevline">${sevBadge(lang)}${pf === "" ? ` ${esc(s.replacementStop)}` : ""}</span>` : "";
   const dest = d.destination === null ? null : destinationShown(d.destination);
@@ -296,7 +323,7 @@ export function departuresTable(lang: Lang, deps: readonly Departure[], now: Dat
     `<th scope="col">${esc(fromWord ?? k.colTo)}</th><th scope="col">${esc(k.colPlatform)}</th><th scope="col">${esc(k.colNote)}</th></tr></thead>`;
   const cap = opts.caption ?? null;
   const caption = cap === null ? "" : `<caption class="stlive__cap" id="${cap.id}">${cap.html}</caption>`;
-  const row = (d: Departure): string => departureRow(lang, d, now, opts.place ?? null);
+  const row = (d: Departure): string => departureRow(lang, d, now, opts.place ?? null, opts.signed === true);
   const fold = opts.fold ?? null;
   const shown = fold === null ? deps : deps.slice(0, fold.shown);
   const rest = fold === null ? [] : deps.slice(fold.shown);

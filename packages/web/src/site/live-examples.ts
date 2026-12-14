@@ -253,13 +253,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "check_station_facilities",
     sign: "info",
     question: "connectPage.live.stadtbahn.q",
-    // check_station_facilities {station: "Frankfurt (Main) Hbf", facility: "escalator"}, re-asked 2026-11-30 12:04: "In Frankfurt (Main)
-    // Hauptbahnhof sind 6 von 42 gemeldeten Anlagen außer Betrieb. … Fahrtreppe von EG zu UG: außer Betrieb — in Wartung" (2 in Wartung, 4
-    // im Umbau); Stand 12:02. REPLACED in place (the ledger keeps the key `stadtbahn`): production refuses the KVB Ebertplatz lookup now
-    // ("kein Bahnhof"), so the card is a station of the Bahn's own FaSta data, as the data steward allows (credits as answered).
+    // check_station_facilities {station: "Frankfurt (Main) Hbf", facility: "escalator"}, re-asked 2026-12-14 11:49: 11 of 41 escalators with a known status out of service (1 unknown, 42 reported), among them 2 in Wartung and 4 im Umbau. Stand 11:49. Reworded: the two reasons no longer add up to all that are out. The key stays `stadtbahn` (the ledger keeps it); a station of the Bahn's own FaSta data, as the data steward allows.
     credits: ["db_fasta", "delfi_static"],
     names: { station: "Frankfurt (Main) Hbf" },
-    values: { out: "6", total: "42", maint: "2", rebuild: "4", asOf: "30.11.2026, 12:02" },
+    values: { out: "11", total: "42", maint: "2", rebuild: "4", asOf: "14.12.2026, 11:49" },
   },
   {
     key: "bikes",
@@ -268,10 +265,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_sharing",
     sign: "info",
     question: "connectPage.live.bikes.q",
-    // find_sharing {place: "Kiel Hbf"}, re-asked 2026-11-30 12:04: "Leihräder nahe Kiel Hbf (Umkreis 1 km): … - Hauptbahnhof (Donkey Republic Kiel) — 7 Räder frei, davon 1 E-Rad · 0,1 km" — eight stations; Stand 12:03. Kiel and not Köln on purpose (data steward, #486).
+    // find_sharing {place: "Kiel Hbf"}, re-asked 2026-12-14 11:50: eight stations within 1 km; "Hauptbahnhof (Donkey Republic Kiel)" 112 m, 12 bikes. Stand 11:50. Kiel and not Köln on purpose (data steward, #486).
     credits: ["gbfs_donkey", "db_stada"],
     names: { station: "Kiel Hbf", dock: "Hauptbahnhof", operator: "Donkey Republic" },
-    values: { free: "7", docks: "8", radius: "1", asOf: "30.11.2026, 12:03" },
+    values: { free: "12", docks: "8", radius: "1", asOf: "14.12.2026, 11:50" },
   },
   {
     key: "lift",
@@ -280,10 +277,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "check_station_facilities",
     sign: "info",
     question: "connectPage.live.lift.q",
-    // check_station_facilities {station: "Köln Hbf", facility: "elevator"}, re-asked 2026-11-30 12:04: "In Köln Hbf sind 7 von 7 gemeldeten Anlagen mit bekanntem Status in Betrieb. Bei 1 Anlage meldet die Bahn keinen Status" — "Aufzug zu Gleis 8/9 (Anlage diid:…): Status unbekannt — wird nicht überwacht"; 8 lifts. Stand 11:53.
+    // check_station_facilities {station: "Köln Hbf", facility: "elevator"}, re-asked 2026-12-14 11:32: 7 of 7 with a known status in service, 1 with no status ("Aufzug zu Gleis 8/9 … wird nicht überwacht"); 8 lifts. Stand 11:32.
     credits: ["db_fasta", "delfi_static", "mobilithek_openstation_netex", "mobilithek_openstation_siri_fm"],
     names: { station: "Köln Hbf" },
-    values: { total: "8", working: "7", platforms: "8/9", asOf: "30.11.2026, 11:53" },
+    values: { total: "8", working: "7", platforms: "8/9", asOf: "14.12.2026, 11:32" },
   },
   {
     key: "alert",
@@ -292,10 +289,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "check_transit_disruption",
     sign: "stop",
     question: "connectPage.live.alert.q",
-    // check_transit_disruption {region: "Niedersachsen"}, re-asked 2026-11-30 12:04 (Stand 11:30): "189 Störungsmeldungen in Kraft für Niedersachsen, 6 davon hier: … 863, 831, 864: Linien 831, 863, 864: Baustellenfahrpläne gültig wegen Sperrung der L133 Lilienthal-Grasberg ab 27.7.26 bis Februar 2027 (bis 12.12. 23:59)". Its punctuality part counts trips late at least once in the last 30 minutes now.
+    // check_transit_disruption {region: "Niedersachsen"}, re-asked 2026-12-14 11:49 (Stand 11:10): 120 alerts in force; 12 % of the trips late at least once (528 of 4.511 in the last 30 minutes). Reworded: the L133 alert ended on 12.12. and the answer names no alert text now, so the card says the count and the punctuality.
     credits: ["delfi_rt_sa", "delfi_siri_sx", "delfi_rt_tu"],
-    names: { a: "Lilienthal", b: "Grasberg" },
-    values: { count: "189", lines: "831, 863, 864", road: "L133", from: "27.07.2026", to: "12.12.2026", asOf: "30.11.2026, 11:30" },
+    values: { count: "120", share: "12", late: "528", trips: "4511", asOf: "14.12.2026, 11:10" },
   },
   {
     key: "enbw",
@@ -304,10 +300,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_charging_station",
     sign: "charging",
     question: "connectPage.live.enbw.q",
-    // find_charging_station {place: "Schumanstraße 4, Würselen", limit: 3}, re-asked 2026-11-30 12:04: "1. Schumanstraße 4, 52146 Würselen (ENBW) — 0,1 km, CCS2/Typ 2, bis 300 kW, 0,7 €/kWh brutto, 5 frei, Status von 26.11. 20:50 — möglicherweise veraltet". Reworded: the answer carries a status now, but one too old to say "frei" (the ecomove card's sentence).
+    // find_charging_station {place: "Schumanstraße 4, Würselen", limit: 3}, re-asked 2026-12-14 11:43: "Schumanstraße 4, 52146 Würselen (ENBW) — 67 m, bis 300 kW, 0,70 €/kWh", no status. Reworded: no status at all now, so "unbekannt". The EnBW availability line stays credited: the same answer (12:16) carries a stale status for its second site, Adenauerstraße 14-16.
     credits: ["mobilithek_afir_enbw_dyn", "mobilithek_afir_enbw_stat", "bnetza_lsr", "osm"],
     names: { brand: "EnBW", address: "Schumanstraße 4, Würselen", site: "EnBW" },
-    values: { kw: "300", euro: "0", cent: "70", t: "26.11., 20:50", asOf: "30.11.2026, 11:48" },
+    values: { kw: "300", euro: "0", cent: "70", asOf: "14.12.2026, 11:43" },
   },
   {
     key: "ecomove",
@@ -316,10 +312,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_charging_station",
     sign: "charging",
     question: "connectPage.live.ecomove.q",
-    // find_charging_station {place: "Schiffbeker Weg 299, Hamburg", limit: 2}, re-asked 2026-11-30 12:04: "1. Schiffbeker Weg 299, 22043 Hamburg (JOLT Energy) — 20 m, CCS2, bis 350 kW, 0,785 €/kWh brutto, 1 frei, 1 belegt, Status von 01:25 (vor 10 h 39 min) — möglicherweise veraltet". Stand 11:52.
+    // find_charging_station {place: "Schiffbeker Weg 299, Hamburg", limit: 2}, re-asked 2026-12-14 11:36: "Schiffbeker Weg 299, 22043 Hamburg (JOLT Energy) — bis 350 kW, 0,833 €/kWh, Status von 11.12. — möglicherweise veraltet". Stand 11:36.
     credits: ["mobilithek_afir_ecomovement", "mobilithek_afir_ecomovement_dyn", "osm"],
     names: { site: "JOLT Energy", address: "Schiffbeker Weg 299, Hamburg" },
-    values: { kw: "350", euro: "0", cent: "785", t: "30.11., 01:25", asOf: "30.11.2026, 11:52" },
+    values: { kw: "350", euro: "0", cent: "833", t: "11.12.", asOf: "14.12.2026, 11:36" },
   },
   {
     key: "ocpdb",
@@ -328,10 +324,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_charging_station",
     sign: "charging",
     question: "connectPage.live.ocpdb.q",
-    // find_charging_station {place: "Ottostraße 7, 50823 Köln", limit: 1}, re-asked 2026-11-30 12:04: "1. [LIS-K] Ottostraße 7, 50823 Köln (TankE GmbH) — 0,1 km, CCS2/Typ 2, bis 50 kW, 0,49 €/kWh netto, 1 von 2 frei (Stand 12:04)". Reworded: a current status now.
+    // find_charging_station {place: "Ottostraße 7, 50823 Köln", limit: 1}, re-asked 2026-12-14 12:02 (three earlier tries lost the connection): "[LIS-K] Ottostraße 7, 50823 Köln (TankE GmbH) — 52 m, CCS2 50 kW / Typ 2 22 kW, 0,49 €/kWh netto, 2 von 2 frei". Stand 12:02.
     credits: ["mobilithek_afir_chargecloud_stat", "ocpdb_chargecloud", "osm"],
     names: { address: "Ottostraße 7, 50823 Köln" },
-    values: { free: "1", total: "2", kw: "50", euro: "0", cent: "49", asOf: "30.11.2026, 12:04" },
+    values: { free: "2", total: "2", kw: "50", euro: "0", cent: "49", asOf: "14.12.2026, 12:02" },
   },
   {
     key: "lsr",
@@ -340,10 +336,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_charging_station",
     sign: "charging",
     question: "connectPage.live.lsr.q",
-    // find_charging_station {place: "Friedrich-Ebert-Straße 51, Leipzig", limit: 1}, re-asked 2026-11-30 12:05: "1. Friedrich-Ebert-Str. 51, 04109 Leipzig (Stadtwerke Leipzig GmbH) — 19 m, Typ 2/CCS2, bis 170 kW, keine Statusdaten, laut Ladesäulenregister" and "Stand des Ladesäulenregisters: 01.09.2026 … ohne Gewähr". Stand 12:05.
+    // find_charging_station {place: "Friedrich-Ebert-Straße 51, Leipzig", limit: 1}, re-asked 2026-12-14 ~11:50: "Friedrich-Ebert-Str. 51, 04109 Leipzig (Stadtwerke Leipzig GmbH) — 19 m, bis 170 kW, laut Ladesäulenregister", no status. Stand 14.12.2026, 02:37; the answer names no other register date, so the register's Stand is that day (was 01.09.2026 from the 30.11 notes).
     credits: ["bnetza_lsr", "osm"],
     names: { address: "Friedrich-Ebert-Straße 51, Leipzig" },
-    values: { m: "19", kw: "170", register: "01.09.2026", asOf: "30.11.2026, 12:05" },
+    values: { m: "19", kw: "170", register: "14.12.2026", asOf: "14.12.2026, 02:37" },
   },
   {
     key: "charger",
@@ -352,10 +348,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_charging_station",
     sign: "charging",
     question: "connectPage.live.charger.q",
-    // find_charging_station {place: "Martin-Luther-Platz 26, Düsseldorf", limit: 2}, re-asked 2026-11-30 12:05: "2. Parkhaus Schadow Arkaden, Martin-Luther-Platz 26, 40212 Düsseldorf (Ladenetz) — 33 m, Typ 2, bis 22,08 kW, 0,403 €/kWh netto, 4 frei, 7 belegt, Status von 10:14 (vor 1 h 51 min) — möglicherweise veraltet". Reworded: free and busy counts with a status too old to say "frei".
+    // find_charging_station {place: "Martin-Luther-Platz 26, Düsseldorf", limit: 2}, re-asked 2026-12-14 11:48: "2. Parkhaus Schadow Arkaden, Martin-Luther-Platz 26 (Ladenetz) — 11 Ladepunkte, 7 frei, 3 belegt, Status von 07:09 — möglicherweise veraltet".
     credits: ["mobilithek_afir_eclearing_dyn", "mobilithek_afir_eclearing_stat", "bnetza_lsr", "osm"],
     names: { address: "Martin-Luther-Platz 26, Düsseldorf", site: "Parkhaus Schadow Arkaden" },
-    values: { free: "4", busy: "7", t: "30.11., 10:14", asOf: "30.11.2026, 11:51" },
+    values: { free: "7", busy: "3", t: "14.12., 07:09", asOf: "14.12.2026, 11:48" },
   },
   {
     key: "hamburg",
@@ -364,10 +360,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_parking",
     sign: "parking",
     question: "connectPage.live.hamburg.q",
-    // find_parking {place: "Hamburg Jungfernstieg"}, re-asked 2026-11-30 12:05: "2. Alsterhaus — Parkhaus, 0,2 km, 87 Plätze, 4 frei, zu 95 % belegt, Status laut Betreiber: voll (Stand 12:00)" under "Diese Echtzeitdaten sind ungeprüft."
+    // find_parking {place: "Hamburg Jungfernstieg"}, re-asked 2026-12-14 11:46: "Alsterhaus — Parkhaus, 87 Plätze, 1 frei, Status laut Betreiber: voll" under "Diese Echtzeitdaten sind ungeprüft."
     credits: ["hamburg_parkhaeuser", "hh_parkraum", "hh_reisebusparkplaetze", "osm", "delfi_zhv"],
     names: { stop: "Jungfernstieg", park: "Alsterhaus" },
-    values: { free: "4", total: "87", asOf: "30.11.2026, 12:00" },
+    values: { free: "1", total: "87", asOf: "14.12.2026, 11:46" },
   },
   {
     key: "hhworks",
@@ -376,10 +372,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_roadworks_ahead",
     sign: "warning",
     question: "connectPage.live.hhworks.q",
-    // find_roadworks_ahead {place: "Steinstraße, Hamburg"}, re-asked 2026-11-30 16:51 (the first ask at 16:49 answered "die API antwortet gerade nicht"): "• Steinstraße, Speersort / Straßenumbau — … Autoverkehr: Die Steinstraße bleibt bis auf die Vollsperrung (voraussichtlich im Frühjahr 2027) durchgehend auf einem Fahrstreifen in Richtung Osten befahrbar. … 31.08.2026, 00:00 – 01.06.2028, 00:00 · 300 m" (7 Baustellen). Stand 15:50.
+    // find_roadworks_ahead {place: "Steinstraße, Hamburg"}, re-asked 2026-12-14 11:30 (the first ask answered "die API antwortet gerade nicht"): "Steinstraße, Speersort / Straßenumbau … 31.08.2026 – 01.06.2028" among 7 sites. Stand 11:26.
     credits: ["hh_bauweiser", "delfi_zhv", "geonames", "bkg_gvisys"],
     names: { street: "Steinstraße", b: "Speersort" },
-    values: { from: "31.08.2026", to: "01.06.2028", asOf: "30.11.2026, 15:50" },
+    values: { from: "31.08.2026", to: "01.06.2028", asOf: "14.12.2026, 11:26" },
   },
   {
     key: "muenster",
@@ -389,9 +385,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     sign: "parking",
     question: "connectPage.live.muenster.q",
     name: "Parkhaus Stubengasse",
-    // find_parking {place: "Stubengasse, Münster", kind: "car_park"}, re-asked 2026-11-30 12:05: "1. Parkhaus Stubengasse — 49 m, 285 Plätze, 1 frei, zu 100 % belegt, Status laut Betreiber: Plätze frei (Stand 12:05)" and 17 more car parks with their occupancy.
+    // find_parking {place: "Stubengasse, Münster", kind: "car_park"}, re-asked 2026-12-14 11:53: "Parkhaus Stubengasse — 288 Plätze, 3 frei" and 18 more car parks with their occupancy.
     credits: ["muenster_pls", "osm", "bkg_gvisys", "delfi_zhv"],
-    values: { free: "1", total: "285", more: "17", asOf: "30.11.2026, 12:05" },
+    values: { free: "3", total: "288", more: "18", asOf: "14.12.2026, 11:53" },
   },
   {
     key: "carpark",
@@ -401,9 +397,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     sign: "parking",
     question: "connectPage.live.carpark.q",
     name: "Altstadt-Nord/Hbf",
-    // find_parking {place: "Köln Hbf", kind: "car_park"}, re-asked 2026-11-30 12:05: "4. Altstadt-Nord/Hbf — Parkhaus, 0,2 km, 550 Plätze, 200 frei, zu 64 % belegt, Status laut Betreiber: Plätze frei (Stand 12:04)" and 8 more car parks with their occupancy. Reworded: a current figure, as the Münster card says it.
+    // find_parking {place: "Köln Hbf", kind: "car_park"}, re-asked 2026-12-14 11:43: "Altstadt-Nord/Hbf — Parkhaus, 550 Plätze, 200 frei" with 19 more car parks and their occupancy (the 12:13 answer of the same ask; more = its rows less this one).
     credits: ["osm", "mobilithek_park_koeln_dyn", "mobilithek_park_koeln_static", "mobilithek_park_nrw_parken", "db_stada"],
-    values: { free: "200", total: "550", more: "8", asOf: "30.11.2026, 12:04" },
+    values: { free: "200", total: "550", more: "19", asOf: "14.12.2026, 11:43" },
   },
   {
     key: "motorway",
@@ -412,12 +408,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "check_road_status",
     sign: "autobahn",
     question: "connectPage.live.motorway.q",
-    // check_road_status {road: "A6"}, re-asked 2026-11-30 16:49: "A6: im Zeitraum teilweise gesperrt — 10 Sperrungen, 99 Einschränkungen …" — "• Sperrung: A6 Ersatzneubau BW 6416707 AS Frankenthal · AS Frankenthal (aus Richtung Frankenthal) nach A6 — … Ende: 30.01.27 (20.03.2025–01.03.2027)". Stand 16:33.
-    // The count is the answer's own header sentence ("10 Sperrungen, 99 Einschränkungen … laut Autobahn GmbH des Bundes und Bundesanstalt für Straßen- und Verkehrswesen (BASt)"): the closures are those two publishers'. The one Baden-Württemberg row ("A6 Heilbronn Richtung Nürnberg … Gefahr, Richtungsfahrbahn gesperrt") is a hazard message, listed below the closures and not counted in the header, which is why the card does not credit that feed.
-    // The answer's Quelle line also names the Baden-Württemberg police feed (the A6 runs to its border); the card quotes none of its messages, so it does not credit it (#454 C1: that credit owes the verbatim text).
-    credits: ["autobahn", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"],
+    // check_road_status {road: "A6"}, re-asked 2026-12-14 11:39: closures first — "Ersatzneubau … AS Frankenthal" since 20.03.2025. Stand 11:39. Reworded: the card names the phase's start only. Credits as the same ask answered at 12:17 (no Verkehrsmeldungen line; the LCL and BKG lines).
+    credits: ["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"],
     names: { place: "Frankenthal" },
-    values: { from: "20.03.2025", to: "30.01.2027", count: "10", asOf: "30.11.2026, 16:33" },
+    values: { from: "20.03.2025", asOf: "14.12.2026, 11:39" },
   },
   {
     key: "citywork",
@@ -426,10 +420,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "check_road_status",
     sign: "warning",
     question: "connectPage.live.citywork.q",
-    // check_road_status {place: "Schiffbauerdamm, Berlin"}, re-asked 2026-11-30 16:49, REWORDED: the answer no longer names the street or its section ("Ort nicht angegeben" on every row), so the Leitungsbau card cannot be confirmed. It lists "Arbeitsstelle: Vollsperrung beider Fahrbahnen · Ort nicht angegeben bis 22.12.2028, 00:00 · 300 m" among its nearest-first rows; the card says that and no more. Stand 16:36. CITYWORK_CARD_EXPIRES = that end.
+    // check_road_status {place: "Schiffbauerdamm, Berlin"}, re-asked 2026-12-14 11:31: the first row "Vollsperrung beider Fahrbahnen … bis 22.12.2028, 00:00 · 300 m". Stand 11:31.
     credits: ["berlin_planb", "mobilithek_traffic_berlin", "osm"],
     names: { city: "Schiffbauerdamm, Berlin" },
-    values: { to: "22.12.2028", asOf: "30.11.2026, 16:36" },
+    values: { to: "22.12.2028", asOf: "14.12.2026, 11:31" },
   },
   {
     key: "landroad",
@@ -438,10 +432,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_roadworks_ahead",
     sign: "warning",
     question: "connectPage.live.landroad.q",
-    // find_roadworks_ahead {road: "L1025"}, re-asked 2026-11-30 16:49: "Im Zeitraum 30.11.2026–07.12.2026 eine Baustelle: • L1025: Baustelle · bei 50.865, 10.622 · 04.05.2026, 00:00 – 04.05.2028, 23:59". Stand 13:52. REWORDED: the answer names a position and no longer "Alte Hauptstraße / Kirchplatz" or a traffic-light narrowing.
+    // find_roadworks_ahead {road: "L1025"}, re-asked 2026-12-14 11:47: one site "bei 50.865, 10.622 · 04.05.2026 – 04.05.2028". Stand 11:47.
     credits: ["mobilithek_roadworks_ald_th"],
     names: { site: "50.865, 10.622" },
-    values: { from: "04.05.2026", to: "04.05.2028", asOf: "30.11.2026, 13:52" },
+    values: { from: "04.05.2026", to: "04.05.2028", asOf: "14.12.2026, 11:47" },
   },
   {
     key: "saxony",
@@ -450,10 +444,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_roadworks_ahead",
     sign: "warning",
     question: "connectPage.live.saxony.q",
-    // find_roadworks_ahead {road: "S95"}, re-asked 2026-11-30 16:56. CHANGED ROAD: the B6 answer no longer says which Land a site is in and runs through three, so the card asks a Staatsstraße of Sachsen: "Im Zeitraum 30.11.2026–07.12.2026 eine Baustelle: • S95: Baustelle · bei 51.092, 13.839 · 27.11.2026, 00:00 – 22.12.2026, 23:59". Stand 14:58.
+    // find_roadworks_ahead {road: "S95"}, re-asked 2026-12-14 ~11:48: one site "bei 51.092, 13.839 · 27.11.2026 – 22.12.2026". Stand 09:14.
     credits: ["mobilithek_roadworks_ald_sn", "mobilithek_sperrinfosys_sn"],
     names: { site: "51.092, 13.839" },
-    values: { from: "27.11.2026", to: "22.12.2026", asOf: "30.11.2026, 14:58" },
+    values: { from: "27.11.2026", to: "22.12.2026", asOf: "14.12.2026, 09:14" },
   },
   {
     key: "bwroad",
@@ -462,9 +456,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_roadworks_ahead",
     sign: "warning",
     question: "connectPage.live.bwroad.q",
-    // find_roadworks_ahead {road: "L1100", from: "2026-12-07", to: "2026-12-13"}, re-asked 2026-11-30 16:55. CHANGED ROAD: the B27 answer lists sites in four Länder without naming them, so the card asks a Landesstraße of Baden-Württemberg: "Im Zeitraum 07.12.2026–13.12.2026 2 Baustellen: • L1100: … 10.11.2026 – 07.12.2026 • L1100: … 20.12.2024 – 31.12.2029". Stand 16:42.
+    // find_roadworks_ahead {road: "L1100", from: "2026-12-14", to: "2026-12-20"}, re-asked 2026-12-14 ~11:50: "Im Zeitraum 14.12.2026–20.12.2026 eine Baustelle: L1100 … bis 31.12.2029". Stand 11:45. Asked for this week now (was the coming week).
     credits: ["bemas_bw", "mobilithek_roadworks_ald_th"],
-    values: { count: "2", from: "07.12.2026", to: "13.12.2026", until: "31.12.2029", asOf: "30.11.2026, 16:42" },
+    values: { count: "1", from: "14.12.2026", to: "20.12.2026", until: "31.12.2029", asOf: "14.12.2026, 11:45" },
   },
   {
     key: "roadworks",
@@ -473,10 +467,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_roadworks_ahead",
     sign: "warning",
     question: "connectPage.live.roadworks.q",
-    // find_roadworks_ahead {road: "L111"}, re-asked 2026-11-30 16:53. CHANGED ROAD: the B3 answer spans Germany (21 sites, no Land named), so the card asks a Landesstraße of Niedersachsen: "Im Zeitraum 30.11.2026–07.12.2026 eine Baustelle: • L111: Baustelle · bei 53.656, 9.477 · 01.09.2025, 09:02 – 01.09.2027, 09:02". Stand 05:39.
+    // find_roadworks_ahead {road: "L111"}, re-asked 2026-12-14 ~11:48: one site "bei 53.656, 9.477 · 01.09.2025, 09:02 – 01.09.2027, 09:02". Stand 05:54.
     credits: ["mobilithek_roadworks_ald_ni", "mobilithek_roadworks_nlstbv"],
     names: { site: "53.656, 9.477" },
-    values: { from: "01.09.2025", to: "01.09.2027", asOf: "30.11.2026, 05:39" },
+    values: { from: "01.09.2025", to: "01.09.2027", asOf: "14.12.2026, 05:54" },
   },
   {
     key: "kiel",
@@ -485,10 +479,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "check_road_status",
     sign: "warning",
     question: "connectPage.live.kiel.q",
-    // check_road_status {place: "Kiel"}, re-asked 2026-11-30 16:49, REWORDED: the answer lists the works by kind and period ("Herstellung einer Fernwärme-Netzleitung · Vollsperrung Fahrbahn, Einengung Gehweg bis 19.12.2026, 00:00 · 1,8 km") and no longer names the street, so the Lorentzendamm card (over on 27.11.) is replaced by what it says. Stand 16:09. KIEL_CARD_EXPIRES = that end.
+    // check_road_status {place: "Kiel"}, re-asked 2026-12-14 11:44: 2 closed, 16 restricted; "Herstellung einer Fernwärme-Netzleitung · Vollsperrung … bis 19.12.2026, 00:00 · 1,8 km" still listed. Stand 11:44. KIEL_CARD_EXPIRES = that end.
     credits: ["kiel_baustellen", "sh_baustellen", "bkg_gvisys"],
     names: { city: "Kiel" },
-    values: { to: "19.12.2026", asOf: "30.11.2026, 16:09" },
+    values: { to: "19.12.2026", asOf: "14.12.2026, 11:44" },
   },
   {
     key: "truckstop",
@@ -498,9 +492,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     sign: "lorry",
     question: "connectPage.live.truckstop.q",
     name: "BREAK Autohof Hamburg-Nordheide",
-    // find_parking {lat: 53.162, lon: 10.062, kind: "truck"}, re-asked 2026-11-30 12:06: "1. BREAK Autohof Hamburg-Nordheide — Lkw-Parkplatz, 28 m, 122 frei, Status laut Betreiber: Plätze frei (Stand 12:03)". The answer names no total now. Reworded: free spaces only.
+    // find_parking {lat: 53.162, lon: 10.062, kind: "truck"}, re-asked 2026-12-14 11:55: "BREAK Autohof Hamburg-Nordheide — Lkw-Parkplatz, 28 m, 142 frei".
     credits: ["osm", "mobilithek_park_bosch_dyn", "mobilithek_park_bosch_static", "mobilithek_truckpark_static_geonutzv"],
-    values: { free: "122", asOf: "30.11.2026, 12:03" },
+    values: { free: "142", asOf: "14.12.2026, 11:55" },
   },
   {
     key: "lorry",
@@ -510,9 +504,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     sign: "lorry",
     question: "connectPage.live.lorry.q",
     name: "Trucklounge Ecopark",
-    // find_parking {place: "Emstek"}, re-asked 2026-11-30 12:06: "2. Trucklounge Ecopark — Lkw-Parkplatz, 3,0 km, 52 frei, Status laut Betreiber: Plätze frei (Stand 11:54)".
+    // find_parking {place: "Emstek", limit: 3}, re-asked 2026-12-14 11:57: "2. Trucklounge Ecopark — Lkw-Parkplatz, 3,0 km, 56 frei".
     credits: ["osm", "mobilithek_park_trucklounge_occ", "mobilithek_park_trucklounge", "mobilithek_truckpark_static_geonutzv", "bkg_gvisys"],
-    values: { free: "52", asOf: "30.11.2026, 11:54" },
+    values: { free: "56", asOf: "14.12.2026, 11:57" },
   },
   {
     key: "parkride",
@@ -521,10 +515,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_parking",
     sign: "parking",
     question: "connectPage.live.parkride.q",
-    // find_parking {place: "Dortmund", kind: "park_and_ride"}, re-asked 2026-11-30 12:06: "2. Dortmund Hafen — P+R, 1,7 km, keine Belegungsdaten veröffentlicht" and "Dortmund Westfalenpark — P+R, 2,0 km, …".
+    // find_parking {place: "Dortmund", kind: "park_and_ride", limit: 3}, re-asked 2026-12-14 ~11:58: "Dortmund Hbf — P+R, 0,9 km" and "Dortmund Hafen — P+R, 1,7 km", no occupancy published.
     credits: ["osm", "mobilithek_park_nrw_pr", "vrr_park_ride", "bkg_gvisys"],
-    names: { p1: "Dortmund Hafen", p2: "Dortmund Westfalenpark" },
-    values: { km1: "1", kmd1: "7", km2: "2", kmd2: "0", asOf: "30.11.2026, 12:06" },
+    names: { p1: "Dortmund Hbf", p2: "Dortmund Hafen" },
+    values: { km1: "0", kmd1: "9", km2: "1", kmd2: "7", asOf: "14.12.2026, 11:58" },
   },
   {
     key: "platform",
@@ -533,10 +527,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "get_train_departures",
     sign: "train",
     question: "connectPage.live.platform.q",
-    // get_train_departures {station: "Berlin Hbf"}, re-asked 2026-11-30 12:06: "12:08 ICE 802 → Hamburg-Altona, Gleis 7, +13 min (ca. 12:21)". Stand 12:01.
+    // get_train_departures {station: "Berlin Hbf"}, re-asked 2026-12-14 12:00 (an earlier try lost the connection): "11:21 ICE 843 → Berlin Ostbahnhof, Gleis 11, +41 min (ca. 12:02)". Stand 12:00.
     credits: ["db_stada", "delfi_static", "db_timetables"],
-    names: { station: "Berlin Hbf", train: "ICE 802", dest: "Hamburg-Altona" },
-    values: { planned: "12:08", expected: "12:21", delay: "13", platform: "7", asOf: "30.11.2026, 12:01" },
+    names: { station: "Berlin Hbf", train: "ICE 843", dest: "Berlin Ostbahnhof" },
+    values: { planned: "11:21", expected: "12:02", delay: "41", platform: "11", asOf: "14.12.2026, 12:00" },
   },
   {
     key: "train",
@@ -545,10 +539,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "get_train_departures",
     sign: "stop",
     question: "connectPage.live.train.q",
-    // get_train_departures {station: "Frankfurt (Main) Hbf", categories: ["RE", "RB"]}, re-asked 2026-11-30 12:06: "12:20 RE70 → Mannheim Hbf, Gleis 17, pünktlich" — all ten departures shown up to 12:50 on time. Stand 12:06.
+    // get_train_departures {station: "Frankfurt (Main) Hbf", categories: ["RE", "RB"]}, re-asked 2026-12-14 12:00: "12:20 RE70 → Mannheim Hbf, Gleis 17, fällt aus"; the other nine up to 12:38 on time. Stand 12:00. Reworded: the train to Mannheim is cancelled.
     credits: ["db_stada", "delfi_static", "db_timetables", "delfi_rt_tu"],
     names: { station: "Frankfurt (Main) Hbf", dest: "Mannheim Hbf" },
-    values: { line: "RE70", planned: "12:20", platform: "17", n: "10", all: "10", last: "12:50", asOf: "30.11.2026, 12:06" },
+    values: { line: "RE70", planned: "12:20", platform: "17", n: "9", all: "10", last: "12:38", asOf: "14.12.2026, 12:00" },
   },
   {
     key: "region",
@@ -557,9 +551,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "check_transit_disruption",
     sign: "stop",
     question: "connectPage.live.region.q",
-    // check_transit_disruption {region: "Nordrhein-Westfalen"}, re-asked 2026-11-30 12:04: "Nordrhein-Westfalen: 12 % der beobachteten Fahrten mindestens einmal verspätet (1.026 von 8.835 Fahrten in den letzten 30 Minuten …); außerdem 223 Fahrten lassen mindestens einen Halt aus". REPLACED: "Rhein-Ruhr" now resolves to the single Kreis "Duisburg Rhein-Ruhr-Halle" and "Ruhrgebiet" is unknown, so the card asks for the Land.
+    // check_transit_disruption {region: "Nordrhein-Westfalen"}, re-asked 2026-12-14 11:59: 15 % late at least once (1.053 of 6.985 trips in the last 30 minutes); 59 trips skip at least one stop.
     credits: ["delfi_rt_tu"],
-    values: { share: "12", late: "1026", trips: "8835", skipped: "223", asOf: "30.11.2026, 12:03" },
+    values: { share: "15", late: "1053", trips: "6985", skipped: "59", asOf: "14.12.2026, 11:59" },
   },
   {
     key: "tomorrow",
@@ -568,9 +562,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "find_roadworks_ahead",
     sign: "warning",
     question: "connectPage.live.tomorrow.q",
-    // find_roadworks_ahead {road: "A7", from: "2026-12-01", to: "2026-12-01"}, re-asked 2026-11-30 16:50: "Im Zeitraum 01.12.2026–01.12.2026 mindestens 20 Baustellen; … A7: Baustelle · km 346,2 · 23.03.2023 – 27.07.2029". Stand 16:22.
+    // find_roadworks_ahead {road: "A7", from: "2026-12-15", to: "2026-12-15"}, re-asked 2026-12-14 11:40: "Im Zeitraum 15.12.2026–15.12.2026 73 Baustellen" (first 20 shown), the first until 27.07.2029. Stand 11:39.
     credits: ["autobahn", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"],
-    values: { count: "20", from: "01.12.2026", to: "01.12.2026", until: "27.07.2029", asOf: "30.11.2026, 16:22" },
+    values: { count: "73", from: "15.12.2026", to: "15.12.2026", until: "27.07.2029", asOf: "14.12.2026, 11:39" },
   },
   {
     key: "closure",
@@ -579,10 +573,10 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     tool: "check_road_status",
     sign: "autobahn",
     question: "connectPage.live.closure.q",
-    // check_road_status {road: "A7", limit: 11}, re-asked 2026-11-30 16:50: "• Sperrung: A7, AS HH-Volkspark - AS HH-Othmarschen, achtstreifige Erweiterung und Neubau Altonatunnel — … Ende: 31.10.27 um 05:00 Uhr". Stand 16:33.
-    credits: ["autobahn", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"],
+    // check_road_status {road: "A7", limit: 11}, re-asked 2026-12-14 11:40: the first closure "A7, AS HH-Volkspark - AS HH-Othmarschen … Altonatunnel", in force since 28.02.2025, no end given. Stand 11:39. Reworded: the answer names no end now, so the card has no stated end (out of CARD_EXPIRES). Credits as the same ask answered at 12:19 (the LCL and BKG lines added).
+    credits: ["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"],
     names: { a: "HH-Volkspark", b: "HH-Othmarschen" },
-    values: { until: "31.10.2027", end: "05:00", asOf: "30.11.2026, 16:33" },
+    values: { asOf: "14.12.2026, 11:39" },
   },
   {
     key: "weather",
@@ -592,9 +586,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     sign: "warning",
     question: "connectPage.live.weather.q",
     name: "Oberstdorf",
-    // check_weather_warnings {place: "Oberstdorf"}, re-asked 2026-11-30 12:06: "Für Oberstdorf liegt derzeit keine amtliche Wetterwarnung des DWD vor (geprüft für jetzt und die nächsten 24 Stunden). Das ist keine Entwarnung für die weitere Strecke …". Reworded: no warning now.
+    // check_weather_warnings {place: "Oberstdorf"}, re-asked 2026-12-14 11:54: two DWD warnings of level 2 in force, SCHNEEFALL (13.12. 09:00 – 15.12. 09:00) and DAUERREGEN (13.12. 11:00 – 15.12. 02:00). Reworded: warnings now.
     credits: ["dwd", "dwd_road", "bkg_gvisys"],
-    values: { asOf: "30.11.2026, 12:06" },
+    values: { asOf: "14.12.2026, 11:54" },
   },
   fuelCard("fuelcity", "connectPage.live.fuelcity.q"),
   fuelCard("fuelroad", "connectPage.live.fuelroad.q"),
@@ -625,16 +619,8 @@ export const KIEL_CARD_EXPIRES = new Date("2026-12-19T00:00:00+01:00");
 export const CITYWORK_CARD_EXPIRES = new Date("2028-12-22T00:00:00+01:00");
 
 /**
- * When the closure card stops being true (v1.9.6; re-asked 2.5.4): this construction phase of the A7 works between
- * HH-Volkspark and HH-Othmarschen, with the ramp at Hamburg-Bahrenfeld closed, ends 31.10.2027 05:00 Europe/Berlin
- * (winter time by then, so +01:00), and the card answers "yes" to a "right now" question. The same rule as the Kiel
- * and Berlin cards: after this instant ask production again and replace it, or reword it. Pinned to the example's
- * `until`/`end`.
- */
-export const CLOSURE_CARD_EXPIRES = new Date("2027-10-31T05:00:00+01:00");
-
-/**
- * The cards that describe a state with a stated end, and that end (#473, #474, v1.9.6). Past it a card would
+ * The cards that describe a state with a stated end, and that end (#473, #474; the closure card left on 2026-12-14,
+ * when its answer stopped naming an end). Past it a card would
  * answer a "right now" question with something that is over, so the connect page leaves it out — judged with
  * the REQUEST's clock (`connectExamples`), not at build time — until it is asked of production again and
  * replaced or reworded (then its constant moves).
@@ -642,7 +628,6 @@ export const CLOSURE_CARD_EXPIRES = new Date("2027-10-31T05:00:00+01:00");
 export const CARD_EXPIRES: Readonly<Partial<Record<LiveExample["key"], Date>>> = {
   kiel: KIEL_CARD_EXPIRES,
   citywork: CITYWORK_CARD_EXPIRES,
-  closure: CLOSURE_CARD_EXPIRES,
 };
 
 /** The cards the connect page renders at `now`: `CONNECT_EXAMPLES` without a card whose stated end has passed. */

@@ -232,12 +232,12 @@
         "title": "Rīta ceļš uz darbu",
         "scene": "7:10, kafija rokā: vai sabiedriskais transports kursē kā parasti — un vai mans vilciens ir laikā?",
         "q1": "Vai autobusi un vilcieni Hamburgā pašlaik kursē laikā?",
-        "a1": "{share} % pēdējo 30 minūšu braucienu vismaz vienu reizi tika ziņots kā kavējošies ({late} no {trips}); turklāt {skipped} braucieni izlaiž vismaz vienu pieturu.",
+        "a1": "{share} % pēdējo 30 minūšu braucienu vismaz vienu reizi tika ziņots kā kavējošies ({late} no {trips}); pašlaik neviens brauciens neizlaiž pieturu.",
         "limit": "Punktualitāti rādām pa reģioniem, nevis pa līnijām.",
         "q2": "Kad atiet nākamais vilciens no Hannoveres centrālās stacijas, un vai tas kavējas?",
         "q3": "Vai tuvākās stundas laikā kāds vilciens Ķelnes centrālās stacijas atiešanas tablo ir atcelts?",
-        "a2": "Pēc saraksta pirmais ir {l1} uz {d1} (pēc saraksta {t1}, ceļš {p1}), kavējas +{delay} min, atiet ap {exp}. {l2} uz {d2} {t2} – laikā.",
-        "a3": "Viens ir atcelts — {l0} uz {d0} {t0}: {n, plural, zero {# atiešanas} one {# atiešana} other {# atiešanas}} līdz {last}; visvairāk kavējas {l1} uz {d1}, +{delay} min."
+        "a2": "Pēc saraksta pirmais ir {l1} uz {d1} (pēc saraksta {t1}, ceļš {p1}), kavējas +{delay} min, atiet ap {exp}. Arī {l2} uz {d2} {t2} kavējas, +{delay2} min.",
+        "a3": "Neviens nav atcelts: {n, plural, zero {# atiešanas} one {# atiešana} other {# atiešanas}} līdz {last}; visvairāk kavējas {l1} uz {d1}, +{delay} min."
       },
       "bus": {
         "title": "Ar autobusu un tramvaju",
@@ -247,7 +247,7 @@
         "a1": "{s1}, {km},{kmd} km attālumā; tālāk {s2} un {s3}.",
         "limit": "Katras autobusu un tramvaju pieturas sarakstu rādīsim, tiklīdz tas būs ielādēts — līdz tam stacijas un situāciju jūsu reģionā.",
         "board": "Saraksts jūsu pieturā",
-        "a2": "Nākamais ir {l1} uz {d1} {t1} no ceļa {p1}, laikā; {l2} uz {d2}, paredzēts {t2}, +{delay2} min, atiet ap {exp2}.",
+        "a2": "Nākamais ir {l1} uz {d1} {t1} no ceļa {p1}, +{delay1} min, un {l2} uz {d2} {t2}, +{delay2} min; lielāki kavējumi nav ziņoti.",
         "q3": "Vai vilcieni no Leipcigas centrālās stacijas pašlaik kavējas?",
         "a3": "Jā, {late} no {total}, starp tiem: {l1} uz {d1}, +{dl1} min, no ceļa {p1}, un {l2} uz {d2}, +{dl2} min; {n, plural, zero {pārējās # tuvākās atiešanas ir laikā} one {pārējā # tuvākā atiešana ir laikā} other {pārējās # tuvākās atiešanas ir laikā}}."
       },
@@ -283,8 +283,8 @@
         "limit": "Pilsētās mēs redzam pilsētas autobānus, bet Berlīnē, Ķelnē un Hannoverē arī pašu pilsētu satiksmes ziņojumus — pagaidām ne situāciju katrā ielā. Hamburgas ziņojumus un Ķelnes satiksmes stāvokli esam pieprasījuši no piegādātājiem.",
         "q2": "Vai Ķelnes autobānu lokā pašlaik ir sastrēgumi — A1, A3 vai A4?",
         "q3": "Vai A7 Hamburgā šodien ir slēgts?",
-        "a3": "Ziņots par slēgtu posmu starp {a} un {b} mezgliem (paplašināšana līdz astoņām joslām, jauns {tunnel}); visā A7 {n, plural, zero {# slēgti posmi} one {# slēgts posms} other {# slēgti posmi}}.",
-        "a2": "Jā, uz A1: starp {a} un {b} Ķelnes virzienā satiksme ir lēna, ap +{delay} min; uz jautātajiem autoceļiem ziņoto sastrēgumu skaits: {n}."
+        "a3": "Nē: šodienai atbildē nav slēgtu A7 posmu, tikai ierobežojumi: {n}.",
+        "a2": "Jā, uz {road}: starp {a} un {b} virzienā uz {dir} satiksme ir lēna, ap +{delay} min; uz jautātajiem autoceļiem ziņoto sastrēgumu skaits: {n}."
       },
       "parking": {
         "title": "Stāvvieta",
@@ -387,7 +387,7 @@
       "stadtbahn": {
         "title": "Eskalatori galvenajā stacijā",
         "q": "Kuri eskalatori stacijā {station} pašlaik nedarbojas?",
-        "a": "No {total} ziņotajām iekārtām {out} nedarbojas: {maint} uzturēšanā, {rebuild} pārbūvē. Tiek skaitītas iekārtas, par kurām Deutsche Bahn ziņo šai stacijai; pilsētas transporta uzņēmumu iekārtas nav iekļautas.",
+        "a": "No {total} ziņotajām iekārtām {out} nedarbojas, tostarp {maint} uzturēšanā un {rebuild} pārbūvē. Tiek skaitītas iekārtas, par kurām Deutsche Bahn ziņo šai stacijai; pilsētas transporta uzņēmumu iekārtas nav iekļautas.",
         "note": "No Deutsche Bahn datiem par liftiem un eskalatoriem — katra iekārta ar savu statusu un, ja Bahn to norāda, cēloni."
       },
       "bikes": {
@@ -405,13 +405,13 @@
       "alert": {
         "title": "Autobusu un dzelzceļa satiksmes paziņojumi",
         "q": "Vai Lejassaksijā pašlaik ir autobusu un dzelzceļa satiksmes paziņojumi?",
-        "a": "Paziņojumi spēkā: {count}, starp tiem: līnijas {lines} kursē pēc ceļa darbu saraksta, jo {road} ir slēgts starp {a} un {b}, no {from} līdz {to}.",
+        "a": "Paziņojumi spēkā: {count}; turklāt {share} % pēdējo 30 minūšu braucienu vismaz reizi kavējās ({late} no {trips}).",
         "note": "Transporta apvienību paziņojumi caur DELFI, tikai kamēr tie ir spēkā. Paziņojumu, kurā nav nosaukta pietura, pēc tīkla piesaista federālajai zemei, un ViaFrei saka, ka tas var attiekties arī uz kaimiņu zemi."
       },
       "enbw": {
         "title": "Ātrās uzlādes stacija ar tiešsaistes noslogojumu",
         "q": "Vai {brand} stacijā adresē {address} pašlaik ir brīvs uzlādes punkts?",
-        "a": "{site}: līdz {kw} kW, {euro},{cent} €/kWh; pēdējais statuss ir no {t} — pārāk vecs, lai teiktu „brīvs“.",
+        "a": "{site}: līdz {kw} kW, {euro},{cent} €/kWh; operators pašlaik statusu neziņo — tātad „nezināms“, nevis „brīvs“.",
         "note": "Operators pats publicē savas stacijas un noslogojumu; laiks „dati uz“ ir tā jaunākais ziņojums."
       },
       "ecomove": {
@@ -453,7 +453,7 @@
       "motorway": {
         "title": "Slēgta nobrauktuve uz autobāna",
         "q": "Vai uz A6 netālu no {place} pašlaik kaut kas ir slēgts?",
-        "a": "Jā: uzbrauktuve uz A6 pie {place} ir slēgta, kamēr pārbūvē inženierbūvi – šis būvdarbu posms ilgst no {from} līdz {to}. Visam A6 atbilde min slēgšanas: {count}.",
+        "a": "Jā: uzbrauktuve uz A6 pie {place} ir slēgta, kamēr pārbūvē inženierbūvi – šis būvdarbu posms ilgst kopš {from}.",
         "note": "Autobānu slēgšanas un ceļa darbi nāk no Autobahn GmbH, ar katra būvdarbu posma periodu. Jautāts par autobānu, ViaFrei vispirms uzskaita slēgšanas."
       },
       "citywork": {
@@ -476,7 +476,7 @@
       },
       "bwroad": {
         "title": "Ceļa darbi uz reģionālā ceļa",
-        "q": "Vai nākamnedēļ uz ceļa L1100 Bādenē-Virtembergā plānoti ceļa darbi?",
+        "q": "Vai šonedēļ uz ceļa L1100 Bādenē-Virtembergā plānoti ceļa darbi?",
         "a": "Ceļa darbu posmi: {count}, no {from} līdz {to}; viens ilgst līdz {until}.",
         "note": "Bādenes-Virtembergas transporta ministrija savus ceļa darbus (BEMaS) publicē caur MobiData BW. ViaFrei uz tiem atbild federālajiem un reģionālajiem ceļiem, pa posmiem un periodiem – plānotie darbi kā plānoti, bez tiešsaistes kavējuma."
       },
@@ -519,13 +519,13 @@
       "closure": {
         "title": "Slēgts posms priekšā",
         "q": "Vai uz A7 netālu no Hamburgas pašlaik kaut kas ir slēgts?",
-        "a": "Jā: Autobahn GmbH ziņo par slēgšanu posmā starp mezgliem {a} un {b}, kur paplašina A7. Šis būvdarbu posms beidzas {until} {end}.",
+        "a": "Jā: Autobahn GmbH ziņo par slēgšanu posmā starp mezgliem {a} un {b}, kur paplašina A7; beigas ziņojumā nav norādītas.",
         "note": "Autobānu slēgšanas un ceļa darbi nāk no Autobahn GmbH, ar katra būvdarbu posma periodu."
       },
       "weather": {
         "title": "Laikapstākļu pārbaude pirms kalniem",
         "q": "Vai šodien vietai {name} ir brīdinājums par laikapstākļiem?",
-        "a": "Nē: {name} pašlaik nav oficiāla DWD laikapstākļu brīdinājuma (pārbaudīts tagad un nākamajām 24 stundām).",
+        "a": "Jā: {name} ir spēkā divi oficiāli 2. līmeņa DWD brīdinājumi — snigšana un ilgstošs lietus.",
         "note": "Brīdinājumus nolasa ik pēc 5 minūtēm, un tie attiecas uz zonām; jaunu var izsludināt pēkšņi."
       },
       "fuelcity": {
@@ -547,7 +547,7 @@
       "train": {
         "title": "Reģionālie vilcieni: laikā vai ne",
         "q": "Vai nākamais reģionālais vilciens no {station} uz {dest} ir laikā?",
-        "a": "Jā: {line} {planned} no ceļa {platform}, laikā — tāpat kā {n} no {all} reģionālajiem vilcieniem līdz {last}.",
+        "a": "Nē: {line} {planned} no ceļa {platform} ir atcelts; {n} no {all} reģionālajiem vilcieniem līdz {last} ir laikā.",
         "note": "Kad Deutsche Bahn sarakstu saskarne nesniedz tiešsaistes laikus, ViaFrei pievieno reģionālos un S-Bahn vilcienus no DELFI SIRI ET – atsevišķā blokā, nekad nesajauktus ar dzelzceļa līnijām."
       },
       "fuelroad": {
