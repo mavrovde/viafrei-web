@@ -1052,6 +1052,7 @@
     },
     "sharing": {
       "lead": "Delecykler inden for {d}",
+      "leadNear": "Delecykler i nærheden",
       "bikes": {
         "one": "{n} cykel ledig",
         "other": "{n} cykler ledige"

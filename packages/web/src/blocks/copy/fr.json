@@ -1053,6 +1053,7 @@
     },
     "sharing": {
       "lead": "Vélos en libre-service dans un rayon de {d}",
+      "leadNear": "Vélos en libre-service à proximité",
       "bikes": {
         "one": "{n} vélo disponible",
         "other": "{n} vélos disponibles"

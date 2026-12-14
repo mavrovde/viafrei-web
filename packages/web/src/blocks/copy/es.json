@@ -1053,6 +1053,7 @@
     },
     "sharing": {
       "lead": "Bicicletas compartidas en un radio de {d}",
+      "leadNear": "Bicicletas compartidas cerca",
       "bikes": {
         "one": "{n} bicicleta disponible",
         "other": "{n} bicicletas disponibles"

@@ -6,9 +6,10 @@
  *
  * The API (`listStopBoards`) gives each stop's alerts (`StopBoard.alerts`): a message carried on several stops is one
  * alert here, its lines and the stops it names joined. Only an alert whose `namesStop` is true says "an" that stop; one a
- * stop carries for its lines or its Kreis (0.11.7's selection, `namesStop` false) is listed without it. N is `alertsTotal` when the
- * answer states it (the API lists at most 12), else the alerts listed. Each alert is credited by the families that carry
- * it (`sourceFamilies`), which the card's foot credits.
+ * stop carries for its lines or its Kreis (0.11.7's selection, `namesStop` false) is listed without it. The fold lists
+ * every alert the answer carries (the API reads at most 12; `WEB_STATION_ALERTS_SHOWN`): N is `alertsTotal`, and
+ * "Weitere Meldungen" names only its part past the alerts listed. Each listed alert is credited by the families that
+ * carry it (`sourceFamilies`) in the card's foot; an alert not listed is not credited.
  */
 import { esc } from "@viafrei/design";
 import { berlinWhen, type BlockRead } from "./common.js";

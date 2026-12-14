@@ -1087,6 +1087,7 @@
     },
     "sharing": {
       "lead": "Bicikli za najam u krugu od {d}",
+      "leadNear": "Bicikli za najam u blizini",
       "bikes": {
         "one": "{n} slobodan bicikl",
         "few": "{n} slobodna bicikla",

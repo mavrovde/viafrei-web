@@ -60,12 +60,27 @@ describe("the stops card's alerts (0.11.7's stationsPiece)", () => {
     expect(families).toEqual(["service_alerts_gtfsrt", "service_alerts_siri_sx"]);
   });
 
-  it("count every alert the API states (alertsTotal) and name those past the three listed", () => {
+  it("list every alert the answer carries, and name only the part of alertsTotal past them", () => {
     const four = { header: "S6: Halt entfällt", lines: ["S6"], until: null, sourceFamilies: ["service_alerts_gtfsrt"], namesStop: false };
     const { html } = stopAlertsHtml("de", read([...THREE, board("Köln Hansaring", [four])], { alertsTotal: 7 }), NOW);
     expect(text(first(html, "summary.pcard__moresum")!)).toBe("Alle Meldungen (7)");
-    expect(all(html, "details.pcard__more li")).toHaveLength(3);
-    expect(all(html, "details.pcard__more p.pcard__note").map(text)).toEqual(["Weitere Meldungen: 4"]);
+    expect(all(html, "details.pcard__more li")).toHaveLength(4);
+    expect(all(html, "details.pcard__more p.pcard__note").map(text)).toEqual(["Weitere Meldungen: 3"]);
+    // an answer whose alertsTotal is the alerts it gave names no more
+    const exact = stopAlertsHtml("de", read([...THREE, board("Köln Hansaring", [four])], { alertsTotal: 4 }), NOW).html;
+    expect(all(exact, "details.pcard__more li")).toHaveLength(4);
+    expect(exact).not.toContain("Weitere Meldungen");
+  });
+
+  it("credit every listed alert's families, a fourth's own one too, and none of an alert past the listed twelve", () => {
+    const only = (header: string, family: string): Record<string, unknown> => ({ header, lines: [], until: null, sourceFamilies: [family], namesStop: false });
+    const four = [only("A eins", "service_alerts_gtfsrt"), only("B zwei", "service_alerts_gtfsrt"), only("C drei", "service_alerts_gtfsrt"), only("D vier", "service_alerts_siri_sx")];
+    expect(stopAlertsHtml("de", read([board("Köln Hbf", four)], { alertsTotal: 4 }), NOW).families).toEqual(["service_alerts_gtfsrt", "service_alerts_siri_sx"]);
+    const twelve = Array.from({ length: 12 }, (_, i) => only(`Meldung ${String(i + 1)}`, "service_alerts_gtfsrt"));
+    const past = stopAlertsHtml("de", read([board("Köln Hbf", [...twelve, only("Meldung 13", "service_alerts_siri_sx")])], { alertsTotal: 13 }), NOW);
+    expect(all(past.html, "details.pcard__more li")).toHaveLength(12);
+    expect(past.families).toEqual(["service_alerts_gtfsrt"]);
+    expect(all(past.html, "details.pcard__more p.pcard__note").map(text)).toEqual(["Weitere Meldungen: 1"]);
   });
 
   it("say a short German alert in its note alone, with no fold; elsewhere the facts in the page's words", () => {

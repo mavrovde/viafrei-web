@@ -1052,6 +1052,7 @@
     },
     "sharing": {
       "lead": "Deelfietsen binnen {d}",
+      "leadNear": "Deelfietsen in de buurt",
       "bikes": {
         "one": "{n} fiets beschikbaar",
         "other": "{n} fietsen beschikbaar"

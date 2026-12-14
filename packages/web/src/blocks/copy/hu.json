@@ -1052,6 +1052,7 @@
     },
     "sharing": {
       "lead": "Közbringák {d} körzetben",
+      "leadNear": "Közbringák a közelben",
       "bikes": {
         "one": "{n} kerékpár elérhető",
         "other": "{n} kerékpár elérhető"

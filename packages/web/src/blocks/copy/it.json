@@ -1053,6 +1053,7 @@
     },
     "sharing": {
       "lead": "Bici condivise entro {d}",
+      "leadNear": "Bici condivise nelle vicinanze",
       "bikes": {
         "one": "{n} bici disponibile",
         "other": "{n} bici disponibili"

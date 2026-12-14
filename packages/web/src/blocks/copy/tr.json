@@ -1052,6 +1052,7 @@
     },
     "sharing": {
       "lead": "{d} çevresinde kiralık bisikletler",
+      "leadNear": "Yakındaki kiralık bisikletler",
       "bikes": {
         "one": "{n} bisiklet müsait",
         "other": "{n} bisiklet müsait"

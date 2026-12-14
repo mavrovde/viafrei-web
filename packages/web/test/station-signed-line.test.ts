@@ -23,6 +23,13 @@ describe("signedLine", () => {
   it("keeps a train's, a replacement bus's and a U-numbered line as given", () => {
     for (const [line, mode] of [["RE5", "regional"], ["ICE 594", "long"], ["S11", "sbahn"], ["RE8", "sev"], ["U2", "subway"], ["U 5", "tram"]] as const) expect(signedLine("de", line, mode)).toBe(line);
   });
+  it("keeps a name that already starts with its mode's word, the sign's or the page's", () => {
+    for (const [line, mode] of [["Bus 3A", "bus"], ["BUS 132", "bus"], ["Tram 16", "tram"], ["STR 16", "tram"], ["Straßenbahn 1", "tram"], ["U-Bahn 5", "subway"]] as const) expect(signedLine("de", line, mode)).toBe(line);
+    expect(signedLine("en", `${BLOCKS_COPY.en.place.stations.mode.tram} 7`, "tram")).toBe(`${BLOCKS_COPY.en.place.stations.mode.tram} 7`);
+    // a word that only begins the name is not its mode's word
+    expect(signedLine("de", "Busshuttle", "bus")).toBe("Bus Busshuttle");
+    expect(signedLine("de", "Strand 3", "tram")).toBe("Straßenbahn Strand 3");
+  });
   it("has the mode word in every language", () => {
     for (const lang of LIVE_LANGS) {
       const w = BLOCKS_COPY[lang].place.stations.mode;

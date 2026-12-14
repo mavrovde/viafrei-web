@@ -1094,6 +1094,7 @@
     },
     "sharing": {
       "lead": "Sdílená kola v okruhu {d}",
+      "leadNear": "Sdílená kola v okolí",
       "bikes": {
         "one": "{n} volné kolo",
         "few": "{n} volná kola",

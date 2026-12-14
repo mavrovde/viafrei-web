@@ -1087,6 +1087,7 @@
     },
     "sharing": {
       "lead": "Koplietošanas velosipēdi {d} rādiusā",
+      "leadNear": "Koplietošanas velosipēdi tuvumā",
       "bikes": {
         "zero": "{n} pieejami velosipēdi",
         "one": "{n} pieejams velosipēds",

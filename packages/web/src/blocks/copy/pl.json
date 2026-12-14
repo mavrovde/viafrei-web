@@ -1122,6 +1122,7 @@
     },
     "sharing": {
       "lead": "Rowery miejskie w promieniu {d}",
+      "leadNear": "Rowery miejskie w pobliżu",
       "bikes": {
         "one": "{n} wolny rower",
         "few": "{n} wolne rowery",

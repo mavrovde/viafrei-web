@@ -1117,6 +1117,7 @@
     },
     "sharing": {
       "lead": "Bendrinami dviračiai {d} spinduliu",
+      "leadNear": "Bendrinami dviračiai netoliese",
       "bikes": {
         "one": "{n} laisvas dviratis",
         "few": "{n} laisvi dviračiai",

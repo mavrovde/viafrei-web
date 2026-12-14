@@ -1087,6 +1087,7 @@
     },
     "sharing": {
       "lead": "Biciclete de închiriat pe o rază de {d}",
+      "leadNear": "Biciclete de închiriat în apropiere",
       "bikes": {
         "one": "{n} bicicletă liberă",
         "few": "{n} biciclete libere",

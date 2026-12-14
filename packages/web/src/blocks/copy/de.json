@@ -1052,6 +1052,7 @@
     },
     "sharing": {
       "lead": "Leihräder im Umkreis von {d}",
+      "leadNear": "Leihräder in der Nähe",
       "bikes": {
         "one": "{n} Rad frei",
         "other": "{n} Räder frei"

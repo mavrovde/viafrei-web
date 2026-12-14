@@ -1052,6 +1052,7 @@
     },
     "sharing": {
       "lead": "Shared bikes within {d}",
+      "leadNear": "Shared bikes nearby",
       "bikes": {
         "one": "{n} bike available",
         "other": "{n} bikes available"

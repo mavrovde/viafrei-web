@@ -11,16 +11,11 @@ import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
 import { mapPart } from "./map-app.js";
 import { creditLinesFor } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
+import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 
 /** The most stations the block lists, nearest first (0.11.7's `SHARING_CARD_ROWS`). */
-export const SHARING_SHOWN = 3;
-/**
- * The ring the stops card's sharing part is read in: the API's default when no radius is asked (viafrei-api's
- * `transit.sharing_radius_m`, 1000 m, as 0.11.7's `SHARING_CARD_RADIUS_M`). The answer states no radius, so the lead
- * names this one.
- */
-export const SHARING_RADIUS_M = 1_000;
+export const SHARING_SHOWN = SETTINGS.sharingShown;
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -28,6 +23,7 @@ const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
+const familiesOf = (v: unknown): readonly string[] => arr(v).flatMap((f) => (str(f) === null ? [] : [str(f) ?? ""]));
 
 /** The block under the stops card's foot, or "" when the answer carries no sharing part or it states nothing near. */
 export function sharingHtml(lang: Lang, r: BlockRead, now: Date): string {
@@ -37,6 +33,9 @@ export function sharingHtml(lang: Lang, r: BlockRead, now: Date): string {
   const all = arr(d["stations"]).filter(isObj);
   const shown = all.filter((x) => x["available"] === true).slice(0, SHARING_SHOWN);
   const inRadius = num(d["stationsInRadius"]) ?? all.length;
+  // the ring the answer was read in (`radiusM`); an answer that states none leaves the distance out
+  const stated = num(d["radiusM"]);
+  const radius = stated !== null && stated > 0 ? stated : null;
   const v = isObj(d["vehicles"]) ? d["vehicles"] : null;
   const nearest = v === null ? [] : arr(v["nearest"]).filter(isObj);
   const count = v === null ? 0 : (num(v["count"]) ?? 0);
@@ -60,11 +59,14 @@ export function sharingHtml(lang: Lang, r: BlockRead, now: Date): string {
   }
   const seen = shown.map((x) => Date.parse(str(x["countedAt"]) ?? "")).filter((t) => Number.isFinite(t));
   if (seen.length > 0) notes.push(fill(w.at, { t: berlinWhen(lang, new Date(Math.max(...seen)), now) }));
-  // each publisher whose station or bike is stated; "N stations near, none with a bike" is those stations' feeds' fact
-  const families = new Set([...(shown.length === 0 ? all : shown), ...(first === null ? [] : nearest)].map((x) => str(x["sourceFamily"])).filter((f): f is string => f !== null));
+  // each publisher whose station or bike is stated; a printed count is the fact of every feed it counts
+  // (`stationsSourceFamilies`, `vehicles.sourceFamilies`), whether a listed row comes from it or not
+  const counted = [...(shown.length === 0 && inRadius > 0 ? familiesOf(d["stationsSourceFamilies"]) : []), ...(v !== null && first !== null ? familiesOf(v["sourceFamilies"]) : [])];
+  const rowFamilies = [...(shown.length === 0 ? all : shown), ...(first === null ? [] : nearest)].map((x) => str(x["sourceFamily"])).filter((f): f is string => f !== null);
+  const families = new Set([...rowFamilies, ...counted]);
   return (
     `<div class="pcard__sharing">` +
-    `<p class="pcard__note"><strong>${esc(fill(w.lead, { d: distanceText(lang, SHARING_RADIUS_M) }))}</strong></p>` +
+    `<p class="pcard__note"><strong>${esc(radius === null ? w.leadNear : fill(w.lead, { d: distanceText(lang, radius) }))}</strong></p>` +
     (items.length === 0 ? "" : `<ul class="pcard__list">${items.join("")}</ul>`) +
     notes.map((n) => `<p class="pcard__note">${esc(n)}</p>`).join("") +
     creditLinesFor(lang, r, families) +

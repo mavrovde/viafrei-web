@@ -1117,6 +1117,7 @@
     },
     "sharing": {
       "lead": "Zdieľané bicykle do {d}",
+      "leadNear": "Zdieľané bicykle v okolí",
       "bikes": {
         "one": "{n} voľný bicykel",
         "few": "{n} voľné bicykle",
