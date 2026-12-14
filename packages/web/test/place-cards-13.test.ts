@@ -358,7 +358,7 @@ describe("the place cards from the API", () => {
         expect(text(one(rest, "summary.pcard__moresum")), id).toBe(`alle ${String(3 + inside)} anzeigen`);
       }
     }
-    // the recorded Köln: the roads card's messages and the stops each list more than three rows
+    // the recorded Köln: the stops and the roads card's four messages split (the roads stay under the whole fold's rows)
     for (const id of ["roads", "stations"]) expect(all(card(html, id), "details.pcard__rest").length, id).toBe(1);
     expect(folded).toBeGreaterThanOrEqual(2);
     // the jump chip counts the whole list, the rows behind the fold too (0.11.7's `countOf`)
@@ -368,6 +368,31 @@ describe("the place cards from the API", () => {
     const point = renderPlaceCards("de", reads, { label: "Köln", slug: null, now: NOW, stations: HELD_STATIONS });
     expect(all(point, "details.pcard__rest")).toEqual([]);
     expect(all(card(point, "roads"), ".pcard__list li").length).toBe(all(card(html, "roads"), ".pcard__list li").length);
+  });
+
+  it("keep a card the owner's whole fold closes (2026-12-11) unsplit inside it: never a fold inside a fold; split the rest", async () => {
+    const { html } = await cards("de");
+    let whole = 0;
+    for (const id of PLACE_CARD_ORDER) {
+      const e = first(html, `#pcard-${id}`);
+      if (e === null) continue;
+      const long = all(e, "details.fold--long");
+      if (long.length === 0) continue;
+      whole += 1;
+      expect(all(e, "details.pcard__rest"), id).toEqual([]);
+    }
+    // the recorded Köln's 20 speed sites are past FOLD_CARD_ROWS: folded whole, their list one, every row in it
+    const speed = card(html, "speed");
+    expect(all(speed, "details.fold--long").length).toBe(1);
+    expect(all(speed, "ul.pcard__list").length).toBe(1);
+    expect(all(speed, ".pcard__list li").length).toBeGreaterThan(3);
+    expect(whole).toBeGreaterThanOrEqual(1);
+    // the stops card is no long card: its rows split, and no whole fold holds them
+    const stops = card(html, "stations");
+    expect(all(stops, "details.fold--long")).toEqual([]);
+    expect(all(stops, "details.pcard__rest").length).toBe(1);
+    // nothing of the split's marks is left in the page
+    expect(html).not.toMatch(/pcard-rest/u);
   });
 
   it("credit the timetable and each live feed a shown departure names, and say the stops unread when the read fails", async () => {

@@ -9,7 +9,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
 import { SHARING_RADIUS_M, sharingHtml } from "../src/blocks/place-sharing.js";
-import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards, withBundleNotes, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { sharingPart } from "../e2e/api-world-equal.js";
 import { NOW } from "../e2e/fixture-world.js";
@@ -69,5 +69,26 @@ describe("the shared bikes under the stops (0.11.7's sharingHtml)", () => {
       expect(card.indexOf('class="pcard__foot"'), lang).toBeGreaterThan(0);
       expect(text(first(card, "div.pcard__sharing") ?? ""), lang).toContain(fill(BLOCKS_COPY[lang].place.sharing.lead, { d: distanceText(lang, SHARING_RADIUS_M) }));
     }
+  });
+
+  it("print the bundle's licence note of a family beside that family's credit (meta.notesByFamily)", () => {
+    const note = { condition: ["Nur zur Information."], purpose: [] };
+    const meta = { ...stops.meta, attribution: [...stops.meta.attribution, ...GBFS], notesByFamily: {} } as unknown as Record<string, unknown>;
+    const merged = withBundleNotes(meta, { gbfs_nextbike: note, not_credited: note }) as { notesByFamily: Record<string, unknown> };
+    expect(merged.notesByFamily).toEqual({ gbfs_nextbike: note });
+    // the card's own note wins
+    const own = { condition: ["eigene"], purpose: [] };
+    expect((withBundleNotes({ ...meta, notesByFamily: { gbfs_nextbike: own } }, { gbfs_nextbike: note }) as { notesByFamily: unknown }).notesByFamily).toEqual({ gbfs_nextbike: own });
+    // a card whose notes are not split by family keeps them printed once after its credits: nothing is merged
+    const loose = { ...meta, notes: { condition: ["Stand ungeprüft."], purpose: [] } };
+    expect(withBundleNotes(loose, { gbfs_nextbike: note })).toBe(loose);
+    const r: BlockRead = { ...read(sharingPart()), meta: { ...read(sharingPart()).meta, notesByFamily: { gbfs_nextbike: note } } };
+    const line = all(sharingHtml("de", r, NOW), "p").map(text).find((x) => x.includes("nextbike"));
+    expect(line).toContain("Nur zur Information.");
+  });
+
+  it("write nothing for the API's recorded bundle example, whose sharing part is empty", () => {
+    const empty = { stations: [], stationsInRadius: 0, vehicles: { count: 0, electric: 0, atLeast: false, nearest: [] } };
+    expect(sharingHtml("de", read(empty), NOW)).toBe("");
   });
 });
