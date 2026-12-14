@@ -12,7 +12,7 @@ import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
-import { catalogueJunctions, conditions, crossings, heavy, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, productionScale, relatedOf } from "./api-world-motorway.js";
+import { catalogueJunctions, conditions, crossings, heavy, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, productionScale, quietRoad, relatedOf } from "./api-world-motorway.js";
 import { scaledAlong, scaledBoard, scaledCarParks, scaledPlaces, scaledRoadWeather, scaledWeather } from "./api-world-scale.js";
 import { frameOf } from "../src/blocks/state-map.js";
 import { berlinRoads } from "./api-world-berlin.js";
@@ -20,6 +20,7 @@ import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } fr
 import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
 import { autohofCharging, autohofFuel, CHARGING_REQUESTS, chargingOptions, ENERGY_REQUESTS } from "./api-world-energy.js";
 import { germanyNowCredits, germanyNowTopics } from "./api-world-home.js";
+import { stateRoads } from "./api-world-states.js";
 import { transitDisruptions } from "./api-world-punctuality.js";
 import { affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
 
@@ -101,6 +102,17 @@ const KOELN_STORM = { type: "Feature", id: "05315", geometry: null, properties: 
 
 /** The fixture's motorway rows carry no source's note (the Autobahn GmbH's register states none). */
 const NO_NOTES = { notesByFamily: {} };
+/**
+ * The along answer of a quiet road: the messages, bridges, detours and border crossings parts read, each empty. The
+ * quiet roads (A34, A59, A61) all run through a Land with a national border (Lower Saxony, North Rhine-Westphalia,
+ * Rhineland-Palatinate), so the borders part says so, and the page keeps its card with the register's coverage note.
+ */
+const QUIET_ALONG = {
+  messages: { outcome: "empty", items: [], detours: [], policeSight: [], toldByLand: 0, truncated: false },
+  bridges: { outcome: "empty", items: [] },
+  detours: { outcome: "empty", standing: [], items: [] },
+  borders: { outcome: "empty", items: [], borderLand: true },
+};
 /** A card's list on one page (CardPage): the limit applied is the entries on it when none was asked. */
 const cardPage = (rows: readonly unknown[], q: URLSearchParams): WorldAnswer => ({ data: rows, page: { limit: Number(q.get("limit") ?? String(rows.length)), hasMore: false, nextCursor: null, total: rows.length } });
 const wrap = (data: unknown): WorldAnswer | undefined => (data === undefined ? undefined : { data });
@@ -370,6 +382,9 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   }
   // Release B: the road card's lorry networks (`include=lorry`) over the mock's recorded road answer, credited beside it;
   // #1085 AC 2: at Berlin's point its own rows (a city row, an Autobahn GmbH row), credited by their families
+  // each Land answers its own roads, and Germany its national reading (`api-world-states.ts`), never the one recording
+  const sr = /^\/v1\/states\/([^/]+)\/road-conditions$/.exec(path);
+  if (sr !== null) return stateRoads(decodeURIComponent(sr[1]!), q);
   if (path === "/v1/road-conditions") {
     const lorry = (q.get("include") ?? "").split(",").includes("lorry") ? roadLorry(q.get("at")) : undefined;
     const rows = berlinRoads(q.get("at"));
@@ -414,6 +429,10 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     // the A7 holds what prod 0.11.7's browser fixture held for it (the world #1180 AC 5's eight screens were set and met
     // on): no town along it, no speed-camera site, no border crossing; the other roads keep the contract's examples
     if (mw[2] === "places" && road === "A7") return cardPage([], q);
+    // a quiet road (the A61 of the quiet-line shot, as prod 0.11.7's fixture held it) has nothing along it either: no town,
+    // and every part its along answer is asked for read and empty, never the contract example's A101 rows
+    if (quietRoad(road) && mw[2] === "places") return cardPage([], q);
+    if (quietRoad(road) && mw[2] === "along") return { merge: true, data: QUIET_ALONG };
     if (mw[2] === "places" && motorwayPlaces(road) !== undefined) return { data: motorwayPlaces(road), meta: { ...NO_NOTES, ...readNow(), attribution: attributionOf({ sources: ["bkg_gvisys"] }) } };
     if (mw[2] === "speed-cameras" && road === "A7") return { merge: true, data: { official: [], officialTotal: 0, osm: [], osmTotal: 0 } };
     // the along answer's webcams part, as the API answers it for a road through Hamburg (the A7): the contract's own
@@ -473,4 +492,8 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
   ...CHARGING_REQUESTS,
   { template: "/v1/germany/now", url: "/v1/germany/now?needs=reports,punctuality,jams,station", only: "topics" },
   { template: "/v1/transit-disruptions", url: "/v1/transit-disruptions?area=05&limit=1", only: "punctuality" },
+  { template: "/v1/states/{state}/road-conditions", url: "/v1/states/09/road-conditions?road_class=motorway&limit=1" },
+  { template: "/v1/states/{state}/road-conditions", url: "/v1/states/de/road-conditions?kinds=closure&min_duration_h=24&limit=50" },
+  { template: "/v1/motorways/{road}/along", url: "/v1/motorways/A61/along" },
+  { template: "/v1/motorways/{road}/places", url: "/v1/motorways/A61/places" },
 ];

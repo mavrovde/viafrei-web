@@ -67,4 +67,8 @@ describe("the wiring", () => {
     expect(visual).toContain("const frozen = FROZEN_AT.toISOString();");
     expect(visual).toContain("const cardsWant = connectExamples(FROZEN_AT)");
   });
+
+  it("the News page judges its long closures in force at siteNow(), so the frozen shell lists the world's closures", () => {
+    expect(read("packages/web/src/layouts/NewsPage.astro")).toMatch(/newsTrafficFromApi\(lang, \{[^}]*now: \(\) => siteNow\(\) \}\)/u);
+  });
 });

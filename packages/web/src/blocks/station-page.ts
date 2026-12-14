@@ -397,7 +397,7 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
     (choices === null ? modeChipsHtml(lang, sw.chipsId, deps) : "") +
     // the station's display (#1083, #1180; prod 0.11.7's digest board): a dark panel whose wide table scrolls inside it
     // its caption the display's head line (#1083): the side word, the station's name and the Stand, naming the region
-    `<div class="stpage__scroll stlive__display" tabindex="0" role="region" aria-labelledby="${capId}">${departuresTable(lang, deps, now, sw.col, { tableClass: "stpage__table pcard__board stlive__board", caption: { id: capId, html: boardCaption(lang, side === "arr" ? l.arrivalsTitle : l.boardTitle, atOf(r), stationNameOf(r.data), now) }, place: (d) => placeWords(lang, choices, d), fold: { shown: BOARD_SHOWN, id: restId } })}</div>` +
+    `<div class="stpage__scroll stlive__display" tabindex="0" role="region" aria-labelledby="${capId}">${departuresTable(lang, deps, now, sw.col, { tableClass: "stpage__table pcard__board stlive__board", caption: { id: capId, html: boardCaption(lang, side === "arr" ? l.arrivalsTitle : l.boardTitle, atOf(r), stationNameOf(r.data), now) }, place: (d) => placeWords(lang, choices, d), fold: { shown: BOARD_SHOWN, id: restId }, signed: true })}</div>` +
     toggle +
     (more > 0 ? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>` : "") +
     staleHtml(lang, r, now);

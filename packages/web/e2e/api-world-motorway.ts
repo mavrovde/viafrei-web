@@ -22,6 +22,8 @@ const A59 = "A59";
 const A10 = "A10";
 /** The fixture's roads with nothing reported (an empty listing, no event, zero counts). */
 const QUIET_ROADS: readonly string[] = ["A34", A59, "A61"];
+/** Whether a road is one of the quiet ones: nothing reported on it, and nothing along it (no detour, message, bridge, border crossing or town). */
+export const quietRoad = (road: string): boolean => QUIET_ROADS.includes(road);
 /**
  * Production scale (#1061, #1064): the A1 is heavy as well, as production's heaviest motorway page carried it — the
  * scale the card pager's page-wide sweep was written against (`startRealDigest({ scale: "production" })` until the
