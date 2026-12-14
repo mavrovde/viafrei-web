@@ -2366,6 +2366,9 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--home:not(:has(.place__cards)) > :is(.desk__col--now, .desk__col--rest) { grid-column: 1 / -1; }
   .desk--home:not(:has(.place__cards)) > .desk__col--place { grid-row: 1; }
   .desk--home:not(:has(.place__cards)) .now > .wrap { columns: 4; }
+  /* one domain per column, in the journey's order, as 0.11.7's home stood: balancing the columns by height put the
+     rail group under the road one when the energy group ran long, and left the fourth column empty */
+  .desk--home:not(:has(.place__cards)) .now__group + .now__group { break-before: column; }
   .desk--home:not(:has(.place__cards)) .moments { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .desk__heat :is(.motorway-top__h, .station-top__h) { font-size: var(--fs-3); margin-bottom: var(--s-1); }
   .desk__heat :is(.motorway-top__lead, .station-top__lead) { font-size: var(--fs-0); margin-bottom: var(--s-2); }
