@@ -12,6 +12,8 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 
 /** The freshness sign's shape by state (today's `FRESH_ICONS`): a symbol of the page's sprite (`iconSprite`). */
 const FRESH_ICON = { live: "mwi-f-live", delayed: "mwi-f-delayed", stale: "mwi-f-stale", reference: "mwi-f-ref" } as const;
+/** A kind's icon (0.11.7's `kindIcon`, `MOTORWAY_KIND_META`'s id: `mwi-` and the kind), a symbol of the page's sprite. */
+export const kindIcon = (kind: string): string => `<svg class="mwi" aria-hidden="true" focusable="false"><use href="#mwi-${kind}"/></svg>`;
 export const freshIcon = (state: keyof typeof FRESH_ICON): string => `<svg class="fresh__i" aria-hidden="true" focusable="false"><use href="#${FRESH_ICON[state]}"/></svg>`;
 
 /** The freshness sign of a card's answer: live with its Stand, or stale when the kept copy is past its life. */
@@ -96,7 +98,10 @@ function chipParts(html: string): readonly [string, string, string, string, stri
   return [cls, id, labelledBy, nosnippet, title, fresh, rest.slice(head[0].length, rest.length - CARD_END.length)];
 }
 
-/** A card that holds nothing as a chip of the quiet line: its word, and its body (the "none" sentence) in the fold. */
+/**
+ * A card that holds nothing as a chip of the quiet line: its kind's icon and word (0.11.7's `chipHtml`; the icon hidden
+ * on a phone, `.mwk-chip__s > .mwi`), and its body (the "none" sentence) in the fold.
+ */
 function chipOf(c: Laid): string {
   const m = chipParts(c.html);
   if (m === null) throw new Error(`a card out of its contract: ${c.kind}`);
@@ -104,7 +109,7 @@ function chipOf(c: Laid): string {
   // a stale sign stands in the summary (never folded under "checked"); a live one in the fold
   const alarm = fresh.includes("fresh--stale");
   return (
-    `<details class="mwk mwk-chip${cls}" id="${id}" aria-labelledby="${head}"${nosnippet}><summary class="mwk-chip__s"><span class="mwk-chip__t" id="${head}">${title}</span>${alarm ? fresh : ""}</summary>` +
+    `<details class="mwk mwk-chip${cls}" id="${id}" aria-labelledby="${head}"${nosnippet}><summary class="mwk-chip__s">${kindIcon(c.kind)}<span class="mwk-chip__t" id="${head}">${title}</span>${alarm ? fresh : ""}</summary>` +
     `<div class="mwk__foldbody">${alarm ? "" : fresh}${body}</div></details>`
   );
 }

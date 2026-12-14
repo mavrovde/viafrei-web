@@ -14,6 +14,7 @@ import { newsTrafficFromApi } from "../src/blocks/news-traffic.js";
 import { resolveStateIndexFromApi } from "../src/lib/state-page.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { sitemapApiCache } from "../src/lib/sitemap-api.js";
+import { iconSprite } from "../src/lib/motorway-icons.js";
 
 let api: ApiStandIn;
 beforeAll(async () => {
@@ -85,5 +86,16 @@ describe("the world's quiet A61", () => {
     const quiet = html.slice(html.indexOf('id="mw-quiet"'));
     const chips = [...quiet.matchAll(/class="mwk-chip__t"[^>]*>([^<]*)</gu)].map((m) => m[1]);
     expect(chips).toEqual(["Sperrungen", "Staus", "Baustellen", "Geplante Sperrungen", "Umleitungen", "Polizei- und Landesmeldungen", "Städte an der Route", "Brücken", "Grenzübergänge"]);
+  });
+
+  it("each quiet chip leads with its kind's icon, as 0.11.7's chipHtml wrote it, and the page's sprite draws it", async () => {
+    const a = await resolveMotorwayPage("de", "a61", undefined, new URLSearchParams(), { cache: siteApiCache(api.url), catalogue: sitemapApiCache(api.url) });
+    const html = a.kind === "page" ? a.html : "";
+    const chips = [...html.matchAll(/<details class="mwk mwk-chip[^"]*" id="mwk-([a-z]+)"[^>]*><summary class="mwk-chip__s">([\s\S]*?)<span class="mwk-chip__t"/gu)];
+    expect(chips.length).toBe(9);
+    for (const [, kind = "", lead = ""] of chips) {
+      expect(lead, kind).toBe(`<svg class="mwi" aria-hidden="true" focusable="false"><use href="#mwi-${kind}"/></svg>`);
+      expect(iconSprite(html), kind).toContain(`<symbol id="mwi-${kind}"`);
+    }
   });
 });
