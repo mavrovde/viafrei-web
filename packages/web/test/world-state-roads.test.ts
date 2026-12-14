@@ -15,6 +15,7 @@ import { resolveStateIndexFromApi } from "../src/lib/state-page.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { sitemapApiCache } from "../src/lib/sitemap-api.js";
 import { iconSprite } from "../src/lib/motorway-icons.js";
+import { all } from "@viafrei/design/testing";
 
 let api: ApiStandIn;
 beforeAll(async () => {
@@ -95,7 +96,7 @@ describe("the world's quiet A61", () => {
     expect(heads.length).toBeGreaterThan(0);
     for (const [, kind = "", lead = ""] of heads) {
       expect(lead, kind).toBe(`<svg class="mwi" aria-hidden="true" focusable="false"><use href="#mwi-${kind}"/></svg>`);
-      expect(iconSprite(html), kind).toContain(`<symbol id="mwi-${kind}"`);
+      expect(all(iconSprite(html), `symbol#mwi-${kind}`), kind).toHaveLength(1);
     }
   });
 
@@ -106,7 +107,7 @@ describe("the world's quiet A61", () => {
     expect(chips.length).toBe(9);
     for (const [, kind = "", lead = ""] of chips) {
       expect(lead, kind).toBe(`<svg class="mwi" aria-hidden="true" focusable="false"><use href="#mwi-${kind}"/></svg>`);
-      expect(iconSprite(html), kind).toContain(`<symbol id="mwi-${kind}"`);
+      expect(all(iconSprite(html), `symbol#mwi-${kind}`), kind).toHaveLength(1);
     }
   });
 });

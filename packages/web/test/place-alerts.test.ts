@@ -86,7 +86,7 @@ describe("the stops card's alerts (0.11.7's stationsPiece)", () => {
   it("say a short German alert in its note alone, with no fold; elsewhere the facts in the page's words", () => {
     const short = { header: "Aufzug Gleis 1 defekt", lines: [], until: null, sourceFamilies: ["service_alerts_gtfsrt"], namesStop: false };
     const de = stopAlertsHtml("de", read([board("Köln Hbf", [short])]), NOW).html;
-    expect(de).not.toContain("<details");
+    expect(all(de, "details")).toEqual([]);
     expect(text(first(de, "p.pcard__note")!)).toBe("⚠ Aufzug Gleis 1 defekt");
     const en = stopAlertsHtml("en", read(THREE), NOW).html;
     expect(text(first(en, "p.pcard__note")!)).toMatch(/^⚠ Disruption · line S11 · until /u);

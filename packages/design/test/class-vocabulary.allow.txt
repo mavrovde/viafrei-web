@@ -608,6 +608,7 @@ motorway__junctions
 motorway__km
 motorway__list
 motorway__no
+motorway__nocoord
 motorway__strip
 motorway__warnings
 mw-ext
@@ -627,6 +628,7 @@ pcard__list
 pcard__morebody
 pcard__moresum
 pcard__official
+pcard__sharing
 pcard__sub
 # viafrei-web#13: the place fuel card's prices from viafrei-api (src/blocks/place-fuel.ts), the main app's digest names carried over.
 place-fuel

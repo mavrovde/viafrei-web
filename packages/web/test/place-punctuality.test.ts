@@ -61,7 +61,7 @@ describe("the stations card's region lead (0.11.7's punctuality line)", () => {
     expect(text(el(html, "p.pcard__lead"))).toBe(fill(P.share, { late: 708, observed: 7864, pct: 9, area: "Nordrhein-Westfalen" }));
     expect(all(html, "p.pcard__note").map(text)).toEqual(expect.arrayContaining([P.window, fill(P.skipped, { n: 232 })]));
     expect(html).toContain(RT.text);
-    expect(html).not.toContain(`class="pcard__badge">${BLOCKS_COPY.de.place.badgeAttention}<`);
+    expect(all(html, "header span.pcard__badge")).toEqual([]);
     expect(el(html, "article").attrs["class"]).toContain("pcard--info");
   });
 
