@@ -47,12 +47,6 @@ export const LANGS: readonly Lang[] = ["de", "en"];
 export const MAX_DIFF_RATIO = 0.002;
 /** The instant every shot's browser clock is frozen at: the fixture snapshot's own clock (2.5.4 cut). */
 export const FROZEN_AT: Date = FIXTURE_NOW;
-/**
- * The instant the stand-in's world starts at: Monday 2026-12-14 23:44 Berlin, before the Berlin midnight. All 208
- * baselines match the world at this hour (the branch run of 2026-12-14 22:45 UTC), while the road pages did not at
- * 13:00 and the place stations shot does not after 00:20.
- */
-export const WORLD_CLOCK: Date = new Date("2026-12-14T22:44:00.000Z");
 /** What a full-page shot masks: the age pills, the motorway index's computed age, every `<time>`. */
 export const PAGE_MASKS = [".age", ".fresh__age", "time"] as const;
 
@@ -239,20 +233,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`✗ visual: could not check — no baselines in ${BASELINE_DIR}. Bootstrap: run with --update on the runner and commit the images.`);
     process.exit(2);
   }
-  // The stand-in is in this process and plants its reads (a warning's window, a price's age, a Stand) relative to the
-  // process clock. On the real clock the layout above a card moved by a fraction of a pixel with the hour of the run
-  // (the place stations shot passed in the evening and failed from Berlin midnight on the unchanged main), so this
-  // process's clock starts at WORLD_CLOCK, the day and Berlin hour the baselines were recorded at, and ticks from there
-  // (the runner's own timeouts are unchanged). The shell keeps its own frozen instant (VF_FROZEN_NOW).
-  const realStart = Date.now();
-  const RealDate = Date;
-  const worldNow = (): number => WORLD_CLOCK.getTime() + (RealDate.now() - realStart);
-  // a Proxy over the real Date, not a subclass: an instant made before this line (the fixture's constants) must stay an
-  // `instanceof Date`, and `Date()` called as a function must still answer
-  globalThis.Date = new Proxy(RealDate, {
-    construct: (target, args, newTarget) => Reflect.construct(target, args.length === 0 ? [worldNow()] : args, newTarget),
-    get: (target, key, receiver) => (key === "now" ? worldNow : Reflect.get(target, key, receiver)),
-  });
   // the fuel pages' board as production's: every Land listed, every station placed (the Gemeinde directory loaded)
   const api = await startApiStandIn({ fuelBoard: "full" });
   // the board shots' world: Köln as 0.11.7's harness held it (`BOARD_SHOTS`)
