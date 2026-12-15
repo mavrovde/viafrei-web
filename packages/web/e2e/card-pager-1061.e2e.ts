@@ -92,7 +92,8 @@ describe("the motorway card pager (#1061, as prod 0.11.7)", () => {
     expect(els(parking, 'a[href="?parking=2"]').map((e) => e.attrs["rel"])).toContain("nofollow");
     const seen = [...rowIds(parking)];
     let next: string | undefined = unesc(more!);
-    for (let step = 0; next !== undefined && step < 20; step += 1) {
+    // every step gives 12 rows: the chain ends within the steps the count needs, never by a fixed cap (#200 lists all)
+    for (let step = 0, steps = Math.ceil(n / 12); next !== undefined && step < steps; step += 1) {
       const r = await fetch(`${BASE}${next}`);
       expect([r.status, r.headers.get("cache-control"), r.headers.get("x-robots-tag")], next).toEqual([200, "no-store", "noindex, nofollow"]);
       const body = await r.text();
