@@ -275,7 +275,10 @@ describe("the shared builder never answers an empty or missing list with a urlse
     for (const kind of ["places", "roads", "states"] as const) {
       const r = await withApi(page, () => sitemapFile(kind, "de", "http://127.0.0.1:4"));
       expect(r.status, kind).toBe(200);
-      expect(await r.text(), kind).toContain("<urlset");
+      expect(r.headers.get("content-type"), kind).toMatch(/^application\/xml/u);
+      // one <loc> per listed record, as the other sitemap tests read a file
+      const locs = [...(await r.text()).matchAll(/<loc>([^<]+)<\/loc>/gu)].map((m) => m[1] ?? "");
+      expect(locs.length, kind).toBe(rows[kind]?.length);
     }
     expect(heldSitemaps().lists).toBe(3);
   });
