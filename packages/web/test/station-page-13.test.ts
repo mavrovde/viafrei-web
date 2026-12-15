@@ -155,7 +155,8 @@ describe("the station page from the API", () => {
     const board = one(a.html, "#pcard-station-board");
     const rec = snap("listStationDepartures").data as { departures: unknown[]; window: { matched: number } };
     expect(all(one(board, "#pcard-station-board-dep"), "tr.pcard__dep").length).toBe(rec.departures.length);
-    expect(text(one(board, ".pcard__note"))).toBe(fill(BLOCKS_COPY.de.station.live.boardMore, { n: rec.window.matched - rec.departures.length }));
+    // 2026-12-15: the window's rows past the read stand behind the pager's fold (read when opened), never only counted
+    expect(text(one(one(board, "#pcard-station-board-dep"), "details.pager summary"))).toBe(fill(BLOCKS_COPY.de.station.live.boardMore, { n: rec.window.matched - rec.departures.length }));
     expect(text(one(board, ".pcard__foot"))).toMatch(/DELFI/u);
     const lifts = one(a.html, "#pcard-station-lifts");
     expect(lifts.attrs["class"]).toContain("pcard--attention");

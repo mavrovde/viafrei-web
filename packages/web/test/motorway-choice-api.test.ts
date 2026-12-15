@@ -6,7 +6,7 @@
  * charging filter (`listMotorwayCharging`'s proposed parameters) on a stretch; an old location-code stretch address.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { createApiCache } from "../src/api/cache.js";
+import { createApiCache, type ApiCache, type CachedReadOptions } from "../src/api/cache.js";
 import { chargingAskOf, pagerPagesOf, readConditionsPages } from "../src/blocks/motorway-pager.js";
 import { commuteRoute } from "../src/lib/commute.js";
 import { legacyRedirect } from "../src/lib/legacy-redirects.js";
@@ -42,7 +42,9 @@ describe("the stretch, direction and layer pages from the API", () => {
     const { m, api } = setup();
     const a = await resolveMotorwayPage("de", "a3", "mittelort-to-kreuzfeld/towards-nordheim", new URLSearchParams(), api);
     expect(a).toMatchObject({ kind: "page", road: "A3", variant: true, path: "/de/autobahn/a3/mittelort-to-kreuzfeld/towards-nordheim" });
-    expect(condCalls(m)).toEqual([{ from_exit: "58:1:2", to_exit: "58:1:3", direction: "north", lang: "de" }]);
+    // every page of the stretch's conditions at the API's largest page (the recorded answer names a next page, which repeats it)
+    const q = { from_exit: "58:1:2", to_exit: "58:1:3", direction: "north", limit: "100", lang: "de" };
+    expect(condCalls(m)).toEqual([q, { ...q, cursor: "20" }]);
   });
 
   it("another spelling is a 301 to the canonical path, the form a 303, a segment naming nothing the road's page; the layers kept", async () => {
@@ -58,7 +60,7 @@ describe("the stretch, direction and layer pages from the API", () => {
     expect(a.kind).toBe("page");
     if (a.kind !== "page") return;
     expect(a.variant).toBe(true);
-    expect(condCalls(m)).toEqual([{ lang: "de" }]);
+    expect(condCalls(m)).toEqual([{ limit: "100", lang: "de" }, { limit: "100", cursor: "20", lang: "de" }]);
     expect(a.html).not.toContain('id="mwk-weather"');
   });
 });
@@ -84,11 +86,74 @@ describe("the stretch page's pager, search and filters from the API", () => {
     expect(((r?.data as { situations: { id: string }[] }).situations).map((x) => x.id)).toEqual(["s0", "s1", "s2"]);
   });
 
+  it("a page that repeats the rows before it ends the read: each situation once, no further page asked", async () => {
+    // an answer naming a next page that holds only rows already read (a list that moved at the seam, or the recorded
+    // answer, which repeats itself): the read stops there, never ten copies
+    const same = (url: URL): MockReply => {
+      const ex = exampleOf<{ data: Record<string, unknown>; meta: Record<string, unknown> }>("getMotorwayConditions");
+      ex.meta = { ...ex.meta, page: { limit: 100, hasMore: true, nextCursor: String(Number(url.searchParams.get("cursor") ?? "0") + 100) } };
+      return { status: 200, body: ex };
+    };
+    const { m, cache } = setup({ getMotorwayConditions: same });
+    const r = await readConditionsPages(cache, "de", { road: "A3" }, 10);
+    expect(condCalls(m)).toHaveLength(2);
+    const ids = ((r?.data as { situations: { id: string }[] }).situations).map((x) => x.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("review of #200: the later pages share one deadline, the request's or the first read's start plus timeoutMs", async () => {
+    // a road whose every page holds new rows: unbounded, ten pages would be read one after another
+    const fresh = (url: URL): MockReply => {
+      const ex = exampleOf<{ data: { situations: Record<string, unknown>[] } & Record<string, unknown>; meta: Record<string, unknown> }>("getMotorwayConditions");
+      const c = url.searchParams.get("cursor") ?? "0";
+      ex.data = { ...ex.data, situations: ex.data.situations.map((x, i) => ({ ...x, id: `${c}-${String(i)}` })) };
+      ex.meta = { ...ex.meta, page: { limit: 100, hasMore: true, nextCursor: String(Number(c) + 1) } };
+      return { status: 200, body: ex };
+    };
+    const free = setup({ getMotorwayConditions: fresh });
+    await readConditionsPages(free.cache, "de", { road: "A3" }, 10);
+    expect(condCalls(free.m)).toHaveLength(10);
+    // the request's deadline already spent: the first page alone
+    const spent = setup({ getMotorwayConditions: fresh });
+    await readConditionsPages(spent.cache, "de", { road: "A3" }, 10, { timeoutMs: 2000, endsAt: Date.now() - 1 });
+    expect(condCalls(spent.m)).toHaveLength(1);
+    // each page takes 400 ms of a 1000 ms deadline: the second is asked with what is left; past it less than the limiter's
+    // least start (200 ms) is left, so no third
+    const slow = setup({
+      getMotorwayConditions: (url) => {
+        const until = Date.now() + 400;
+        while (Date.now() < until) {
+          // the API is slow
+        }
+        return fresh(url);
+      },
+    });
+    // each later page asked of the cache: its cursor and the deadline it was given
+    const later: { cursor: unknown; timeoutMs: number | undefined }[] = [];
+    const spied: ApiCache = {
+      ...slow.cache,
+      get: ((path: never, params: Record<string, unknown> | undefined, o: CachedReadOptions = {}) => {
+        if (params?.["cursor"] !== undefined) later.push({ cursor: params["cursor"], timeoutMs: o.timeoutMs });
+        return slow.cache.get(path, params as never, o);
+      }) as ApiCache["get"],
+    };
+    await readConditionsPages(spied, "de", { road: "A3" }, 10, { timeoutMs: 1000 });
+    expect(condCalls(slow.m)).toHaveLength(2);
+    // the second page gets only what is left (under the 1000 ms), and no third is asked of the limiter at all
+    expect(later).toHaveLength(1);
+    expect(later[0]!.timeoutMs).toBeLessThan(1000);
+    // the stretch page passes the request's deadline down (`MotorwayApiPath.endsAt`): spent, its first page alone
+    const page = setup({ getMotorwayConditions: paged });
+    await resolveMotorwayPage("de", "a3", "mittelort-to-kreuzfeld", new URLSearchParams(""), { ...page.api, endsAt: Date.now() - 1 });
+    expect(condCalls(page.m).map((q) => q["cursor"] ?? "")).toEqual([""]);
+  });
+
   it("the pager, a search and the type filter on a stretch are its page; an unknown key is a 301 to it, the view kept", async () => {
     const { m, api } = setup({ getMotorwayConditions: paged });
     const a = await resolveMotorwayPage("de", "a3", "mittelort-to-kreuzfeld", new URLSearchParams("jams=2&find=Kreuzfeld&show=jams"), api);
     expect(a).toMatchObject({ kind: "page", variant: true, path: "/de/autobahn/a3/mittelort-to-kreuzfeld" });
-    expect(condCalls(m).map((q) => q["cursor"] ?? "")).toEqual(["", "1"]);
+    // every page, whatever the pager asks (a card counts only what it lists, so the page lists all it reads)
+    expect(condCalls(m).map((q) => q["cursor"] ?? "")).toEqual(["", "1", "2"]);
     expect(await resolveMotorwayPage("de", "a3", "mittelort-to-kreuzfeld", new URLSearchParams("show=jams&junk=1"), api)).toEqual({ kind: "redirect", to: "/de/autobahn/a3/mittelort-to-kreuzfeld?show=jams", status: 301 });
     // an exit page with a query is still its junction's page, as a variant (0.11.7: noindex, the bare exit page its canonical)
     expect(await resolveMotorwayPage("de", "a3", "exit-2-mittelort", new URLSearchParams("junk=1"), api)).toMatchObject({ kind: "page", variant: true, path: "/de/autobahn/a3/exit-2-mittelort" });

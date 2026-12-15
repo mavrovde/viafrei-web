@@ -381,6 +381,8 @@ describe("7. place and motorway snippets match what searchers type (#1020 round 
     const html = '<a class="shield" href="/de/autobahn/a9" translate="no">A9</a> x <span class="shield shield--b">B96</span> <a class="shield" href="/de/autobahn/a9">A9</a> <span class="shield">L249</span> <span class="shield">Ampel</span> <span class="notshield">A1</span>';
     expect(placeRoadsOf(html)).toEqual(["A9", "B96", "L249"]);
     expect(placeRoadsOf("<p>keine Straße</p>")).toEqual([]);
+    // a suffix in either case is one road, written lower case (the API's key is upper-cased: B27A, 2026-12-15)
+    expect(placeRoadsOf('<span class="shield">B27A</span> <span class="shield">B27a</span> <span class="shield">L201B</span> <span class="shield">a9</span>')).toEqual(["B27a", "L201b"]);
   });
   it("the canonical motorway address is /autobahn: no sitemap, hreflang or llms file names a /motorway address", () => {
     const all = [sitemapXml(), ...LIVE_LANGS.map((l) => motorwaysLangXml(l, MOTORWAY_REGISTER)), ...LIVE_LANGS.map((l) => placesLangXml(l, ["koeln"])), llmsTxt(), llmsFullTxt()].join("\n");

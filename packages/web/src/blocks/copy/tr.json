@@ -173,7 +173,6 @@
       },
       "listsHead": "{road} otoyolunda kapanmalar, sıkışıklık ve yol çalışmaları",
       "noneHere": "yok",
-      "more": "ve {n} tane daha – yapay zekâ asistanınız hepsini sayar",
       "landFrom": "buradan itibaren {land}",
       "length": "Location Code List noktaları boyunca yaklaşık {km} (şematik)"
     },
@@ -242,7 +241,8 @@
       "refBlock": "Köprüler ve sınırlar",
       "checked": "kontrol: {t}",
       "never": "henüz okunmadı",
-      "onAsk": "fiyatlar talep üzerine"
+      "onAsk": "fiyatlar talep üzerine",
+      "speedMore": "Kaynak tek seferde {m} konum veriyor; bu otoyoldaki {n} konum daha listelenmedi."
     },
     "ampel": {
       "head": "{road} için trafik ışığı",
@@ -372,9 +372,7 @@
       "along": "güzergâh üzerinde",
       "none": "Burada otopark bilgimiz yok.",
       "error": "Otoparklar şu anda okunamıyor.",
-      "cap": "Gösterilen: {m} içinden {n} – önce boş yer bilgisi verenler, sonra yol sırasıyla. Tümü için bir kesim seçin.",
       "noLive": "Boş yer bilgisi yok: işletmeci bildirmiyor.",
-      "osmCap": "Gösterilen: {m} içinden {n}, yol sırasıyla. Tümü için bir kesim seçin.",
       "osm": "OpenStreetMap'e göre diğer otoparklar",
       "offer": "Bu bilgiler, OpenStreetMap'ten türetilmiş veritabanımızdan gelir. ODbL 1.0 lisansıyla tam, makinece okunabilir bir kopyayı (CSV) istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
       "offerLink": "Künye",
@@ -391,7 +389,6 @@
       "error": "Şarj istasyonları şu anda okunamıyor.",
       "none": "Burada şarj istasyonu bilgimiz yok.",
       "read": "Şarj istasyonları {t} okundu; her noktanın durumu kendi saatiyle.",
-      "cap": "Gösterilen: {m} içinden {n} – önce boş noktası olanlar, sonra yol sırasıyla. Tümü için bir kesim seçin.",
       "anchors": "Kavşaklara ve dinlenme tesislerine {d} mesafedeki şarj istasyonları."
     },
     "fuel": {
@@ -415,7 +412,6 @@
       "none": "Autobahn GmbH önümüzdeki {d} gün için bu otoyolda tam kapanma duyurmuyor ({t} itibarıyla).",
       "noneStretch": "Autobahn GmbH önümüzdeki {d} gün için bu kesimde tam kapanma duyurmuyor ({t} itibarıyla); otoyolun tamamı için seçimi kaldırın.",
       "from": "{t} itibarıyla",
-      "more": "ve {n} tane daha – yapay zekâ asistanınız hepsini söyler",
       "error": "Planlanan kapanmalar şu anda okunamıyor.",
       "n": {
         "one": "{n} planlanmış tam kapanma",
@@ -647,7 +643,6 @@
       "alsoBy": "ayrıca bildiren: {list}",
       "none": "Okunan kaynaklarda {road} üzerinde polis veya eyalet bildirimi yok.",
       "error": "Polis ve eyalet bildirimleri şu anda okunamadı.",
-      "more": "{n} bildirim daha — trafik ışığında sayılırlar.",
       "truncated": "Bu otoyolda sayfanın bir kerede okuduğundan daha fazla bildirim var; liste eksik.",
       "coverage": "Güncel polis ve eyalet bildirimlerini burada şu eyaletler için okuyoruz: {held}.",
       "coverageMissing": "{missing} için kendi güncel polis kaynağımız yok — orada trafik ışığı en fazla sarıdır.",
@@ -682,7 +677,6 @@
       "bw": "Sürekli sapma güzergâhı {u}",
       "between": "{a} ile {b} arası",
       "coverage": "İşaretli sapma güzergâhlarını burada Kuzey Ren-Vestfalya, Baden-Württemberg ve Hamburg için gösteriyoruz. Schleswig-Holstein'ın sapma güzergâhlarını da tutuyoruz, ancak bunlar bir otoyola bağlı değil. Sapmalar trafik ışığına renk vermez.",
-      "moreBw": "Bu otoyolda {n} sürekli sapma güzergâhı daha.",
       "signed": "İşaretli sapma güzergâhları",
       "hhHead": "Yakındaki işaretli otoyol alternatif güzergâhları (460/455 levhaları)",
       "nearest": "en yakın kesim: {street}"
@@ -954,7 +948,7 @@
       },
       "spaces": "{n} yer",
       "truck": "{n} tır yeri",
-      "noLive": "Canlı doluluk yalnızca işletmecinin yayımladığı yerlerde — asistanınıza sorun.",
+      "noLive": "Canlı doluluk yalnızca işletmecinin yayımladığı yerlerde.",
       "free": "{n} boş",
       "pct": "%{p} dolu",
       "full": "dolu",
@@ -1668,7 +1662,6 @@
       "head": "Kısa vadeli planlanan yol çalışmaları (Autobahn GmbH planlaması)",
       "planned": "planlanan: {span}",
       "now": "plana göre şu an: {span}",
-      "more": "+{n} daha",
       "note": "Kısa süreli yol çalışmaları kısa sürede planlanır ve sık değişir; ne gabari dışı ve ağır taşımacılık iznini ne de yola çıkmadan önceki güzergâh kontrolünü yerine tutar (yayıncının notunun bizim çevirimiz)."
     },
     "longHead": "Bir günden uzun süren tam kapanmalar",
@@ -1848,7 +1841,7 @@
     "more": "Daha fazla kalkış",
     "loaded": "Daha fazla kalkış yüklendi",
     "end": "Tarifeye göre {t} saatine kadar başka kalkış yok",
-    "limit": "Sonraki kalkışları ViaFrei ile yapay zekâ asistanınıza sorun",
+    "limit": "{t} saatine kadarki kalkışlar gösterildi",
     "refreshed": "Veriler güncellendi, liste yeniden yüklendi",
     "failed": "Yüklenemedi – yeniden denemek için tekrar açın",
     "listNext": "Sonraki {k} ({n} içinden {a}–{b})",

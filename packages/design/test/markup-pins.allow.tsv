@@ -43,7 +43,6 @@ sequence	packages/web/test/entry-13.test.ts	</span><span class="entry__l">+25 mi
 sequence	packages/web/test/entry-13.test.ts	<q>A3 Beispielmeldung 1
 source	packages/web/test/example-fuel-13.test.ts	t.startsWith('<div class="${EXAMPLE_FUEL_ROOT}">')
 sequence	packages/web/test/automation-agents-1221.test.ts	<p class="pcard__fresh pcard__fresh--paused">Die Live-Aktualisierung ist pausiert
-sequence	packages/web/test/card-more-departures-938.test.ts	<p class="pcard__note pager__end">Weitere Abfahrten im KI-Assistenten mit ViaFrei abfragen</p>
 sequence	packages/web/test/card-refresh-939.test.ts	<article class="pcard pcard--info" id="pcard-fuel"
 sequence	packages/web/test/card-refresh-939.test.ts	<article class="pcard pcard--info" id="pcard-lorry" aria-labelledby="y" data-card="/fragment/card?place=koeln&amp;card=lorry&amp;lang=de" data-updated="Karte aktualisiert" data-failed="Stand {t} – Aktualisierung fehlgeschlagen">
 sequence	packages/web/test/card-refresh-939.test.ts	<h3>L</h3><a class="pcard__refresh" href="/de/place/koeln#pcard-lorry" rel="nofollow" aria-label="Diese Karte aktualisieren" title="Diese Karte aktualisieren"><span aria-hidden="true">↻</span></a></header>

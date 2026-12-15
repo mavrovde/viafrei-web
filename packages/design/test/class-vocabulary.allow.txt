@@ -847,7 +847,6 @@ motorway__fuelloading
 motorway__fuelout
 motorway__landmark
 motorway__layer
-motorway__more
 motorway__nojs
 motorway__rules
 motorway__src

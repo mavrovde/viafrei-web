@@ -191,7 +191,6 @@
       },
       "listsHead": "Uzávierky, kolóny a práce na ceste na diaľnici {road}",
       "noneHere": "žiadne",
-      "more": "a ďalšie: {n} – váš AI asistent uvedie všetky",
       "landFrom": "odtiaľto {land}",
       "length": "asi {km} pozdĺž bodov Location Code List (schematicky)"
     },
@@ -262,7 +261,8 @@
       "refBlock": "Mosty a hranice",
       "checked": "skontrolované {t}",
       "never": "zatiaľ nenačítané",
-      "onAsk": "ceny na požiadanie"
+      "onAsk": "ceny na požiadanie",
+      "speedMore": "Zdroj vracia naraz {m} miest; ďalších {n} na tejto diaľnici nie je uvedených."
     },
     "ampel": {
       "head": "Semafor pre diaľnicu {road}",
@@ -398,9 +398,7 @@
       "along": "pozdĺž diaľnice",
       "none": "Tu neevidujeme žiadne parkovisko.",
       "error": "Parkoviská sa teraz nedajú načítať.",
-      "cap": "Zobrazené: {n} z {m} – najprv tie s údajom o voľných miestach, potom v poradí na trase. Vyberte úsek, ak chcete vidieť všetky.",
       "noLive": "Bez údaja o voľných miestach: prevádzkovateľ žiadny nehlási.",
-      "osmCap": "Zobrazené: {n} z {m}, v poradí na trase. Vyberte úsek, ak chcete vidieť všetky.",
       "osm": "Ďalšie parkoviská a parkovacie domy podľa OpenStreetMap",
       "offer": "Tieto záznamy pochádzajú z našej databázy odvodenej z OpenStreetMap. Úplnú strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 pošleme na požiadanie bezplatne – kontakt nájdete v {link}.",
       "offerLink": "tiráži",
@@ -417,7 +415,6 @@
       "error": "Nabíjacie stanice sa teraz nedajú načítať.",
       "none": "Tu neevidujeme žiadnu nabíjaciu stanicu.",
       "read": "Nabíjacie stanice načítané {t}; stav každého bodu s vlastným časom.",
-      "cap": "Zobrazené: {n} z {m} – najprv tie s voľným bodom, potom v poradí na trase. Vyberte úsek, ak chcete vidieť všetky.",
       "anchors": "Nabíjacie stanice do {d} od križovatiek a odpočívadiel."
     },
     "fuel": {
@@ -441,7 +438,6 @@
       "none": "Autobahn GmbH na tejto diaľnici neohlasuje na najbližšie dni ({d}) žiadnu úplnú uzávierku (stav {t}).",
       "noneStretch": "Autobahn GmbH na tomto úseku neohlasuje na najbližšie dni ({d}) žiadnu úplnú uzávierku (stav {t}); pre celú diaľnicu zrušte výber.",
       "from": "od {t}",
-      "more": "a ďalšie: {n} – váš AI asistent uvedie všetky",
       "error": "Plánované uzávierky sa teraz nedajú načítať.",
       "n": {
         "one": "{n} plánovaná úplná uzávierka",
@@ -692,7 +688,6 @@
       "alsoBy": "hlásia aj: {list}",
       "none": "V zdrojoch, ktoré čítame, nie je žiadne hlásenie polície ani krajín na diaľnici {road}.",
       "error": "Dopravné hlásenia polície a krajín sa teraz nepodarilo načítať.",
-      "more": "Ďalšie hlásenia: {n} – počítajú sa do semaforu.",
       "truncated": "Na tejto diaľnici je viac hlásení, než stránka načíta naraz; zoznam je neúplný.",
       "coverage": "Aktuálne hlásenia polície a krajín tu čítame pre: {held}.",
       "coverageMissing": "Pre krajiny {missing} nemáme aktuálny vlastný zdroj polície – tam je semafor nanajvýš žltý.",
@@ -729,7 +724,6 @@
       "bw": "Stála obchádzka {u}",
       "between": "{a} – {b}",
       "coverage": "Značené obchádzky tu ukazujeme pre Severné Porýnie-Vestfálsko, Bádensko-Württembersko a Hamburg. Obchádzkové trasy Šlezvicka-Holštajnska máme tiež, nie sú však priradené k žiadnej diaľnici. Obchádzky semaforu nedávajú farbu.",
-      "moreBw": "Ďalšie stále obchádzky na tejto diaľnici: {n}.",
       "signed": "Značené obchádzky",
       "hhHead": "Značené diaľničné obchádzky v okolí (značky 460/455)",
       "nearest": "najbližší úsek: {street}"
@@ -1007,7 +1001,7 @@
       },
       "spaces": "miesta: {n}",
       "truck": "miesta pre kamióny: {n}",
-      "noLive": "Obsadenosť naživo len tam, kde ju prevádzkovateľ zverejňuje – opýtajte sa svojho asistenta.",
+      "noLive": "Obsadenosť naživo len tam, kde ju prevádzkovateľ zverejňuje.",
       "free": "voľné: {n}",
       "pct": "obsadené na {p} %",
       "full": "plné",
@@ -1748,7 +1742,6 @@
       "head": "Krátkodobo plánované práce na ceste (plán Autobahn GmbH)",
       "planned": "plánované {span}",
       "now": "podľa plánu teraz, {span}",
-      "more": "+{n} ďalších",
       "note": "Krátkodobé práce na ceste sa plánujú s krátkym predstihom a často sa menia; nenahrádzajú povolenie na nadrozmernú a ťažkú prepravu ani kontrolu trasy pred odchodom (náš preklad poznámky vydavateľa)."
     },
     "longHead": "Úplné uzávery dlhšie ako jeden deň",
@@ -1930,7 +1923,7 @@
     "more": "Ďalšie odchody",
     "loaded": "Ďalšie odchody načítané",
     "end": "Podľa cestovného poriadku žiadne ďalšie odchody do {t}",
-    "limit": "Na ďalšie odchody sa opýtajte svojho AI asistenta s ViaFrei",
+    "limit": "Zobrazené odchody do {t}",
     "refreshed": "Údaje aktualizované, zoznam znova načítaný",
     "failed": "Nepodarilo sa načítať – pre nový pokus otvorte znova",
     "listNext": "Ďalších {k} ({a}–{b} z {n})",

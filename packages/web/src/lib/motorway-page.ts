@@ -84,6 +84,8 @@ export type MotorwayApiPath = {
   readonly cache: ApiCache;
   readonly catalogue: ApiCache;
   readonly timeoutMs?: number;
+  /** The request's deadline (epoch ms, `locals.budgetEndsAt`), for the conditions' later pages. */
+  readonly endsAt?: number;
   /** An exit page's place cards in one bundled read, or one read each (default `PLACE_CARDS_BUNDLE`, `WEB_PLACE_CARDS_BUNDLE`). */
   readonly cardsBundle?: boolean;
 };
@@ -115,7 +117,7 @@ async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, ap
   const timeout = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   // an exit page's robots: index exactly when the API's exit catalogue lists it (the exit file's list), read beside the page
   // the cards' pager (#1061): their first rows, a `?<card>=N` card opened to its first N pages
-  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, paging: { open }, ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
+  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }), paging: { open }, ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
   if (r.kind === "unavailable") return { kind: "unavailable" };
   // an exit the road does not hold is the road's page; a road the register does not hold is the index
   if (r.kind === "not-found") return { kind: "redirect", to: exit === null ? pathFor("motorways", lang) : motorwayPath(lang, road) };
@@ -150,6 +152,7 @@ async function apiChoicePage(lang: Lang, road: string, segments: readonly string
   const r = await fetchMotorwayPageFromApi(lang, road, api.cache, {
     ...(paged ? { paging: { open: cardOpenOf(params) } } : {}),
     ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }),
+    ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }),
     choice,
     layers,
     ...(find === "" ? {} : { find }),

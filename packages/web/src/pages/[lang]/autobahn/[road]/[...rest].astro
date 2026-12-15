@@ -24,7 +24,7 @@ const env = readEnv();
 // catalogue from the sitemaps' cache, the list the exit file serves (`exitListed`). #1166: the request's two-second
 // budget, shared with a legacy lookup before it, bounds the reads
 const { timeoutMs } = withinBudget({ timeoutMs: env.placeTimeoutMs }, Astro.locals.budgetEndsAt);
-const a = await resolveMotorwayPage(lang, Astro.params["road"] ?? "", Astro.params["rest"], Astro.url.searchParams, { cache: siteApiCache(env.apiUrl), catalogue: sitemapApiCache(env.apiUrl), timeoutMs });
+const a = await resolveMotorwayPage(lang, Astro.params["road"] ?? "", Astro.params["rest"], Astro.url.searchParams, { cache: siteApiCache(env.apiUrl), catalogue: sitemapApiCache(env.apiUrl), timeoutMs, ...(Astro.locals.budgetEndsAt === undefined ? {} : { endsAt: Astro.locals.budgetEndsAt }) });
 if (a.kind === "redirect") return Astro.redirect(a.to, a.status ?? 301);
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 ---

@@ -173,7 +173,6 @@
       },
       "listsHead": "Sperrungen, Staus und Baustellen auf der {road}",
       "noneHere": "keine",
-      "more": "und {n} weitere – Ihr KI-Assistent nennt alle",
       "landFrom": "ab hier {land}",
       "length": "etwa {km} entlang der Punkte der Location Code List (schematisch)"
     },
@@ -242,7 +241,8 @@
       "refBlock": "Brücken und Grenzen",
       "checked": "geprüft {t}",
       "never": "noch kein Abruf",
-      "onAsk": "Preise beim Abruf"
+      "onAsk": "Preise beim Abruf",
+      "speedMore": "Die Quelle liefert {m} Standorte auf einmal; {n} weitere an dieser Autobahn sind nicht aufgeführt."
     },
     "ampel": {
       "head": "Ampel für die {road}",
@@ -372,9 +372,7 @@
       "along": "an der Strecke",
       "none": "Hier führen wir keinen Parkplatz.",
       "error": "Die Parkplätze sind gerade nicht lesbar.",
-      "cap": "Gezeigt: {n} von {m} – zuerst die mit Angabe freier Plätze, dann in Streckenfolge. Wählen Sie einen Abschnitt für alle.",
       "noLive": "Ohne Angabe freier Plätze: Der Betreiber meldet keine.",
-      "osmCap": "Gezeigt: {n} von {m}, in Streckenfolge. Wählen Sie einen Abschnitt für alle.",
       "osm": "Weitere Parkplätze und Parkhäuser laut OpenStreetMap",
       "offer": "Diese Einträge stammen aus unserer von OpenStreetMap abgeleiteten Datenbank. Eine vollständige, maschinenlesbare Kopie (CSV) unter der ODbL 1.0 senden wir auf Anfrage kostenlos – Kontakt im {link}.",
       "offerLink": "Impressum",
@@ -391,7 +389,6 @@
       "error": "Die Ladestationen sind gerade nicht lesbar.",
       "none": "Hier führen wir keine Ladestation.",
       "read": "Ladestationen gelesen {t}; der Status jedes Punkts mit seiner eigenen Zeit.",
-      "cap": "Gezeigt: {n} von {m} – zuerst die mit freiem Ladepunkt, dann in Streckenfolge. Wählen Sie einen Abschnitt für alle.",
       "anchors": "Ladestationen bis {d} um die Anschlussstellen und Rastanlagen."
     },
     "fuel": {
@@ -415,7 +412,6 @@
       "none": "Für die nächsten {d} Tage kündigt die Autobahn GmbH auf dieser Autobahn keine Vollsperrung an (Stand {t}).",
       "noneStretch": "In diesem Abschnitt kündigt die Autobahn GmbH für die nächsten {d} Tage keine Vollsperrung an (Stand {t}); für die ganze Autobahn siehe ohne Auswahl.",
       "from": "ab {t}",
-      "more": "und {n} weitere – Ihr KI-Assistent nennt alle",
       "error": "Die geplanten Sperrungen sind gerade nicht lesbar.",
       "n": {
         "one": "{n} geplante Vollsperrung",
@@ -647,7 +643,6 @@
       "alsoBy": "auch gemeldet von: {list}",
       "none": "Keine Meldung von Polizei und Ländern auf der {road} in den gelesenen Quellen.",
       "error": "Die Meldungen von Polizei und Ländern konnten gerade nicht gelesen werden.",
-      "more": "{n} weitere Meldungen — sie zählen in der Ampel mit.",
       "truncated": "Auf dieser Autobahn liegen mehr Meldungen vor, als die Seite auf einmal liest; die Liste ist unvollständig.",
       "coverage": "Aktuelle Polizei- und Landesmeldungen lesen wir hier für: {held}.",
       "coverageMissing": "Für {missing} halten wir keine aktuelle eigene Quelle der Polizei — dort ist die Ampel höchstens gelb.",
@@ -682,7 +677,6 @@
       "bw": "Bedarfsumleitung {u}",
       "between": "von {a} nach {b}",
       "coverage": "Ausgeschilderte Umleitungen zeigen wir hier für Nordrhein-Westfalen, Baden-Württemberg und Hamburg. Die Umleitungsstrecken Schleswig-Holsteins halten wir auch, sie sind aber keiner Autobahn zugeordnet. Umleitungen geben der Ampel keine Farbe.",
-      "moreBw": "{n} weitere Bedarfsumleitungen auf dieser Autobahn.",
       "signed": "Ausgeschilderte Umleitungen",
       "hhHead": "Bedarfsumleitungen für den Autobahnverkehr in der Nähe (Zeichen 460/455)",
       "nearest": "nächster Abschnitt: {street}"
@@ -954,7 +948,7 @@
       },
       "spaces": "{n} Plätze",
       "truck": "{n} Lkw-Plätze",
-      "noLive": "Belegung live nur dort, wo der Betreiber sie veröffentlicht — fragen Sie Ihren Assistenten.",
+      "noLive": "Belegung live nur dort, wo der Betreiber sie veröffentlicht.",
       "free": "{n} frei",
       "pct": "zu {p} % belegt",
       "full": "voll",
@@ -1668,7 +1662,6 @@
       "head": "Kurzfristig geplante Arbeitsstellen (Planung der Autobahn GmbH)",
       "planned": "geplant {span}",
       "now": "laut Planung jetzt {span}",
-      "more": "+{n} weitere",
       "note": "Geplante Arbeitsstellen kürzerer Dauer werden kurzfristig geplant und oft geändert; sie ersetzen weder eine Genehmigung für Großraum- und Schwertransporte noch die Wegkontrolle vor Fahrtantritt."
     },
     "longHead": "Vollsperrungen seit mehr als einem Tag",
@@ -1848,7 +1841,7 @@
     "more": "Weitere Abfahrten",
     "loaded": "Weitere Abfahrten geladen",
     "end": "Keine weiteren Abfahrten bis {t} laut Fahrplan",
-    "limit": "Weitere Abfahrten im KI-Assistenten mit ViaFrei abfragen",
+    "limit": "Abfahrten bis {t} angezeigt",
     "refreshed": "Daten aktualisiert, Liste neu geladen",
     "failed": "Konnte nicht geladen werden – zum erneuten Versuch noch einmal öffnen",
     "listNext": "Nächste {k} ({a}–{b} von {n})",

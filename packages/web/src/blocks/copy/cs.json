@@ -182,7 +182,6 @@
       },
       "listsHead": "Uzavírky, kolony a práce na silnici na {road}",
       "noneHere": "žádné",
-      "more": "a další: {n} – váš AI asistent je uvede všechny",
       "landFrom": "odsud {land}",
       "length": "asi {km} podél bodů Location Code List (schematicky)"
     },
@@ -253,7 +252,8 @@
       "refBlock": "Mosty a hranice",
       "checked": "zkontrolováno {t}",
       "never": "zatím nenačteno",
-      "onAsk": "ceny na vyžádání"
+      "onAsk": "ceny na vyžádání",
+      "speedMore": "Zdroj vrací najednou {m} míst; dalších {n} na této dálnici není uvedeno."
     },
     "ampel": {
       "head": "Semafor pro {road}",
@@ -389,9 +389,7 @@
       "along": "u trasy",
       "none": "Žádné parkoviště zde nevedeme.",
       "error": "Parkoviště teď nelze přečíst.",
-      "cap": "Zobrazeno: {n} z {m} – nejprve ta s údajem o volných místech, pak v pořadí trasy. Vyberte úsek a uvidíte všechna.",
       "noLive": "Bez údaje o volných místech: provozovatel žádný nehlásí.",
-      "osmCap": "Zobrazeno: {n} z {m}, v pořadí trasy. Vyberte úsek a uvidíte všechna.",
       "osm": "Další parkoviště a parkovací domy podle OpenStreetMap",
       "offer": "Tyto záznamy pocházejí z naší databáze odvozené z OpenStreetMap. Úplnou strojově čitelnou kopii (CSV) pod licencí ODbL 1.0 vám na požádání zdarma pošleme – kontakt: {link}.",
       "offerLink": "tiráž",
@@ -408,7 +406,6 @@
       "error": "Nabíjecí stanice teď nelze přečíst.",
       "none": "Žádnou nabíjecí stanici tu nevedeme.",
       "read": "Nabíjecí stanice načteny {t}; stav každého bodu s vlastním časem.",
-      "cap": "Zobrazeno: {n} z {m} – nejdřív ty s volným bodem, pak v pořadí po trase. Vyberte úsek, abyste viděli všechny.",
       "anchors": "Nabíjecí stanice do {d} od křižovatek a odpočívadel."
     },
     "fuel": {
@@ -432,7 +429,6 @@
       "none": "Autobahn GmbH na této dálnici neohlašuje na příštích {d} dní žádnou úplnou uzavírku (stav {t}).",
       "noneStretch": "Na tomto úseku Autobahn GmbH neohlašuje na příštích {d} dní žádnou úplnou uzavírku (stav {t}); pro celou dálnici zrušte výběr.",
       "from": "od {t}",
-      "more": "a další: {n} – váš asistent AI je jmenuje všechny",
       "error": "Plánované uzavírky teď nelze načíst.",
       "n": {
         "one": "{n} plánovaná úplná uzavírka",
@@ -677,7 +673,6 @@
       "alsoBy": "hlásí také: {list}",
       "none": "Ve zdrojích, které čteme, není na {road} žádné hlášení policie ani spolkové země.",
       "error": "Dopravní hlášení policie a spolkových zemí teď nelze načíst.",
-      "more": "Další hlášení: {n} — počítají se do semaforu.",
       "truncated": "Tato dálnice má víc hlášení, než stránka načte najednou; seznam je neúplný.",
       "coverage": "Aktuální dopravní hlášení policie a spolkových zemí tu čteme pro: {held}.",
       "coverageMissing": "Pro: {missing} nemáme aktuální vlastní zdroj policie — tam je semafor nanejvýš žlutý.",
@@ -713,7 +708,6 @@
       "bw": "Stálá objížďka {u}",
       "between": "v úseku {a} – {b}",
       "coverage": "Značené objížďky tu ukazujeme pro Severní Porýní-Vestfálsko, Bádensko-Württembersko a Hamburk. Trasy objížděk Šlesvicka-Holštýnska máme také, nejsou ale přiřazeny k žádné dálnici. Objížďky semaforu nedávají barvu.",
-      "moreBw": "Další stálé objížďky na této dálnici: {n}.",
       "signed": "Značené objížďky",
       "hhHead": "Značené dálniční objížďky poblíž (značky 460/455)",
       "nearest": "nejbližší úsek: {street}"
@@ -990,7 +984,7 @@
       },
       "spaces": "míst: {n}",
       "truck": "míst pro kamiony: {n}",
-      "noLive": "Živá obsazenost jen tam, kde ji provozovatel zveřejňuje — zeptejte se svého asistenta.",
+      "noLive": "Živá obsazenost jen tam, kde ji provozovatel zveřejňuje.",
       "free": "volno: {n}",
       "pct": "obsazeno na {p} %",
       "full": "plno",
@@ -1719,7 +1713,6 @@
       "head": "Krátkodobě plánované práce na silnici (plán Autobahn GmbH)",
       "planned": "plánováno {span}",
       "now": "podle plánu nyní, {span}",
-      "more": "+{n} dalších",
       "note": "Krátkodobé práce na silnici se plánují s krátkým předstihem a často se mění; nenahrazují povolení pro nadrozměrnou a těžkou přepravu ani kontrolu trasy před odjezdem (náš překlad poznámky vydavatele)."
     },
     "longHead": "Úplné uzavírky déle než jeden den",
@@ -1900,7 +1893,7 @@
     "more": "Další odjezdy",
     "loaded": "Další odjezdy načteny",
     "end": "Podle jízdního řádu žádné další odjezdy do {t}",
-    "limit": "Na další odjezdy se zeptejte svého AI asistenta s ViaFrei",
+    "limit": "Zobrazeny odjezdy do {t}",
     "refreshed": "Data aktualizována, seznam znovu načten",
     "failed": "Nepodařilo se načíst – pro nový pokus otevřete znovu",
     "listNext": "Dalších {k} ({a}–{b} z {n})",

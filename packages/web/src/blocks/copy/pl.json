@@ -191,7 +191,6 @@
       },
       "listsHead": "Zamknięcia, korki i roboty drogowe na {road}",
       "noneHere": "brak",
-      "more": "i kolejne: {n} – Twój asystent AI poda wszystkie",
       "landFrom": "od tego miejsca {land}",
       "length": "ok. {km} wzdłuż punktów Location Code List (schematycznie)"
     },
@@ -262,7 +261,8 @@
       "refBlock": "Mosty i granice",
       "checked": "sprawdzono {t}",
       "never": "jeszcze nie odczytano",
-      "onAsk": "ceny na żądanie"
+      "onAsk": "ceny na żądanie",
+      "speedMore": "Źródło podaje naraz {m} lokalizacji; kolejnych {n} na tej autostradzie nie wymieniono."
     },
     "ampel": {
       "head": "Sygnalizacja świetlna dla {road}",
@@ -398,9 +398,7 @@
       "along": "przy trasie",
       "none": "Nie prowadzimy tu żadnego parkingu.",
       "error": "Parkingi są chwilowo nieczytelne.",
-      "cap": "Pokazano: {n} z {m} – najpierw te z liczbą wolnych miejsc, potem w kolejności trasy. Wybierz odcinek, by zobaczyć wszystkie.",
       "noLive": "Bez liczby wolnych miejsc: operator jej nie podaje.",
-      "osmCap": "Pokazano: {n} z {m}, w kolejności trasy. Wybierz odcinek, by zobaczyć wszystkie.",
       "osm": "Więcej parkingów według OpenStreetMap",
       "offer": "Te wpisy pochodzą z naszej bazy danych utworzonej na podstawie OpenStreetMap. Pełną kopię do odczytu maszynowego (CSV) na licencji ODbL 1.0 wyślemy bezpłatnie na życzenie – kontakt: {link}.",
       "offerLink": "nota prawna",
@@ -417,7 +415,6 @@
       "error": "Stacje ładowania są chwilowo nieczytelne.",
       "none": "Nie prowadzimy tu żadnej stacji ładowania.",
       "read": "Stacje ładowania odczytane {t}; stan każdego punktu z jego własnym czasem.",
-      "cap": "Pokazano: {n} z {m} – najpierw te z wolnym punktem, potem w kolejności trasy. Wybierz odcinek, by zobaczyć wszystkie.",
       "anchors": "Stacje ładowania do {d} od węzłów i MOP-ów."
     },
     "fuel": {
@@ -441,7 +438,6 @@
       "none": "Autobahn GmbH nie zapowiada na tej autostradzie żadnego całkowitego zamknięcia w ciągu najbliższych {d} dni (stan {t}).",
       "noneStretch": "Na tym odcinku Autobahn GmbH nie zapowiada całkowitego zamknięcia w ciągu najbliższych {d} dni (stan {t}); dla całej autostrady usuń wybór.",
       "from": "od {t}",
-      "more": "i kolejne: {n} – Twój asystent AI poda wszystkie",
       "error": "Planowane zamknięcia są chwilowo nieczytelne.",
       "n": {
         "one": "{n} planowane całkowite zamknięcie",
@@ -697,7 +693,6 @@
       "alsoBy": "zgłaszają też: {list}",
       "none": "W odczytywanych przez nas źródłach nie ma komunikatu policji ani kraju związkowego na {road}.",
       "error": "Komunikatów drogowych policji i krajów związkowych nie da się teraz odczytać.",
-      "more": "Kolejne komunikaty: {n} — liczą się w sygnalizacji świetlnej.",
       "truncated": "Ta autostrada ma więcej komunikatów, niż strona odczytuje naraz; lista jest niepełna.",
       "coverage": "Aktualne komunikaty drogowe policji i krajów związkowych odczytujemy tu dla: {held}.",
       "coverageMissing": "Dla: {missing} nie mamy aktualnego własnego źródła policji — tam sygnalizacja jest co najwyżej żółta.",
@@ -734,7 +729,6 @@
       "bw": "Stały objazd {u}",
       "between": "na odcinku {a} – {b}",
       "coverage": "Oznakowane objazdy pokazujemy tu dla Nadrenii Północnej-Westfalii, Badenii-Wirtembergii i Hamburga. Mamy też trasy objazdów w Szlezwiku-Holsztynie, ale nie są przypisane do żadnej autostrady. Objazdy nie nadają sygnalizacji koloru.",
-      "moreBw": "Kolejne stałe objazdy na tej autostradzie: {n}.",
       "signed": "Oznakowane objazdy",
       "hhHead": "Oznakowane objazdy autostradowe w pobliżu (znaki 460/455)",
       "nearest": "najbliższy odcinek: {street}"
@@ -1012,7 +1006,7 @@
       },
       "spaces": "miejsca: {n}",
       "truck": "miejsca dla ciężarówek: {n}",
-      "noLive": "Zajętość na żywo tylko tam, gdzie publikuje ją operator — zapytaj swojego asystenta.",
+      "noLive": "Zajętość na żywo tylko tam, gdzie publikuje ją operator.",
       "free": "wolne: {n}",
       "pct": "zajęte w {p}%",
       "full": "pełny",
@@ -1756,7 +1750,6 @@
       "head": "Roboty drogowe planowane krótkoterminowo (planowanie Autobahn GmbH)",
       "planned": "zaplanowane {span}",
       "now": "według planu teraz, {span}",
-      "more": "+{n} więcej",
       "note": "Krótkotrwałe roboty drogowe są planowane z krótkim wyprzedzeniem i często zmieniane; nie zastępują ani zezwolenia na transport ponadgabarytowy i ciężki, ani sprawdzenia trasy przed wyjazdem (nasze tłumaczenie uwagi wydawcy)."
     },
     "longHead": "Pełne zamknięcia trwające ponad dobę",
@@ -1938,7 +1931,7 @@
     "more": "Więcej odjazdów",
     "loaded": "Wczytano więcej odjazdów",
     "end": "Według rozkładu brak kolejnych odjazdów do {t}",
-    "limit": "O kolejne odjazdy zapytaj swojego asystenta AI z ViaFrei",
+    "limit": "Pokazano odjazdy do {t}",
     "refreshed": "Dane zaktualizowane, lista wczytana ponownie",
     "failed": "Nie udało się wczytać – otwórz ponownie, aby spróbować jeszcze raz",
     "listNext": "Następne {k} ({a}–{b} z {n})",

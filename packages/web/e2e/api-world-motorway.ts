@@ -44,9 +44,9 @@ export const heavy = (road: string): boolean => road === "A7" || (PRODUCTION_SCA
  */
 export const MOTORWAY_PROFILE_CARDS: Readonly<Record<string, number>> = (JSON.parse(readFileSync(new URL("../test/fixtures/motorway-profile.json", import.meta.url), "utf8")) as { readonly cards: Record<string, number> }).cards;
 /**
- * The motorway parking card's own caps (`PARKING_SHOWN` listed sites, `OSM_PARKING_SHOWN` OpenStreetMap car parks, in
- * `src/blocks/motorway-layers.ts`), mirrored because the world must not load the site's blocks before the site does (their
- * module cycle); `test/api-world.test.ts` holds them equal.
+ * The parking card's caps when production's profile was measured (50 listed sites, 24 OpenStreetMap car parks): the
+ * profile's parking count held those rows, so the world sizes its share-alike sites from them. The site has listed every
+ * row since 2026-12-15; the caps are the profile's, not the site's.
  */
 export const PARKING_CARD_CAPS = { listed: 50, osm: 24 } as const;
 /** A road's count of a card: production's (the profile's) for a heavy road at production scale, else the e2e scale's `e2e`. */
