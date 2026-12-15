@@ -89,7 +89,7 @@ const html = (body: string, extra: Record<string, string> = {}, base: Readonly<R
 
 const langOf = (b: Record<string, unknown>): Lang | null => (typeof b["lang"] === "string" && isLang(b["lang"]) ? b["lang"] : null);
 
-/** Where the fuel refresh is asked (viafrei-api, the main app's 2.6.60), and an injectable fetch for the tests. */
+/** Where the fuel refresh is asked (viafrei-api, the old app's 2.6.60), and an injectable fetch for the tests. */
 export type RefreshOptions = {
   readonly refreshUrl?: RefreshTarget | undefined;
   readonly refreshFetch?: PostLike;
@@ -112,7 +112,7 @@ export function placeLateRefillMs(polls: number): number {
  * obtained (`manual`, `browser`, `saved`, `auto`, `page`, `ip`, or `fill`, the
  * background re-read of a first render whose fuel prices were on their way) —
  * and a person's request with a known `how` asks the fuel refresh for the
- * place first (`lib/fuel-refresh.ts`; every limit is the live-ingestor's, asked through viafrei-api, the main app's 2.6.60).
+ * place first (`lib/fuel-refresh.ts`; every limit is the live refresher's, asked through viafrei-api, the old app's 2.6.60).
  * A missing or unknown `how`, `held` (the island on a page the meta refresh
  * reloaded), a crawler, a prefetch, a request the browser does not mark as
  * coming from this origin's page: the cards from held prices, no refresh. `snap: true` answers a point as its Gemeinde (the IP rung's fill).

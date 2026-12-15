@@ -19,8 +19,8 @@ import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { CARRY_DAYS, FIRST_BUILD, MANIFEST_NAME, NO_PREVIOUS_MARKER, carryAssets, planCarry, readManifest, type CarryManifest } from "../scripts/carry-assets.js";
 
-const REF_A = "ghcr.io/mavrovde/viafrei-app@sha256:" + "a".repeat(64);
-const REF_B = "ghcr.io/mavrovde/viafrei-app@sha256:" + "b".repeat(64);
+const REF_A = "ghcr.io/mavrovde/app-image@sha256:" + "a".repeat(64);
+const REF_B = "ghcr.io/mavrovde/app-image@sha256:" + "b".repeat(64);
 const DAY = 86_400_000;
 const T0 = new Date("2026-11-17T10:00:00.000Z");
 const at = (days: number): Date => new Date(T0.getTime() + days * DAY);

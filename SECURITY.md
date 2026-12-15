@@ -29,8 +29,12 @@ Until 1.0.0 only the newest release receives fixes.
   `/app/scripts/geoip-build.mjs`;
 - the boundary: the shell reads no database (`scripts/check_web_boundary.sh`).
 
-The digest that renders the fragments, the MCP server and the status console
-are viafrei's; the edge and nginx are viafrei-infra's. Report those there.
+The data the site shows comes from viafrei-api, and the example questions from
+viafrei-mcp: report a problem there through
+[viafrei-api's](https://github.com/mavrovde/viafrei-api/security/advisories/new) or
+[viafrei-mcp's](https://github.com/mavrovde/viafrei-mcp/security/advisories/new)
+private reporting. A problem with the edge in front of viafrei.de (TLS, routing)
+can be reported here; we pass it on.
 
 ## Automated checks
 
@@ -77,8 +81,8 @@ equal to that range.
 
 ### What a public CI log can carry
 
-The tests run against the pinned viafrei-app release, extracted into `.pinned/` (never committed).
-That is private compiled code, and some tests assert on its source text: a FAILING assertion of
+Some tests run against the private reference image pinned as `digest`, extracted into `.pinned/`
+(never committed). That is private compiled code, and some tests assert on its source text: a FAILING assertion of
 that kind prints the text it compared, into a CI log that anyone can read on this public
 repository. Coverage is limited to `packages/**` and leaves `.pinned/` out, and the uploaded
 artifacts (coverage, visual baselines, the ZAP report) are kept one day. A failing source-text
@@ -99,7 +103,7 @@ digest):
 | `zaproxy/zap-stable` | the DAST scan | `scripts/zap-scan.sh` |
 | `postgis/postgis` | the stack's throwaway database | `docker-compose.yml` |
 
-The two ViaFrei images the stack runs are pinned in `images.pin`
+The ViaFrei images the stack runs (viafrei-api, viafrei-database) are pinned in `images.pin`
 ([RELEASING](docs/RELEASING.md#the-pins-imagespin)).
 
 Release images are signed with cosign (keyless) and carry a build-provenance

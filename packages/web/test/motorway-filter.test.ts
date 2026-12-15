@@ -41,11 +41,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(here, "../src/styles/site.css"), "utf8");
 
 describe("D3: the shell's kinds are the digest's block registry", () => {
-  // pin-skew: the shell is 2.6.18 (the `speed` kind, #1304); the pinned digest is viafrei-app 2.6.17 and has no `speed` block. Green again when images.pin names a released viafrei-app >= 2.6.18 (viafrei-web#2, docs/moved-from-viafrei.md)
+  // pin-skew: the shell is 2.6.18 (the `speed` kind, #1304); the pinned digest is app image 2.6.17 and has no `speed` block. Green again when images.pin names a released app image >= 2.6.18 (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("the kinds, in the registry's order", () => {
     expect([...MOTORWAY_FILTER_KINDS]).toEqual([...MOTORWAY_KINDS]);
   });
-  // pin-skew: the shell is 2.6.18 (the `speed` kind, #1304); the pinned digest is viafrei-app 2.6.17 and has no `speed` block. Green again when images.pin names a released viafrei-app >= 2.6.18 (viafrei-web#2, docs/moved-from-viafrei.md)
+  // pin-skew: the shell is 2.6.18 (the `speed` kind, #1304); the pinned digest is app image 2.6.17 and has no `speed` block. Green again when images.pin names a released app image >= 2.6.18 (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("each kind's map classes", () => {
     expect(MOTORWAY_FILTER_MAP).toEqual(MOTORWAY_KIND_MAP);
   });
@@ -183,7 +183,7 @@ describe("D9: the address and the device", () => {
     expect(showOf(new URLSearchParams(""))).toBeNull();
     expect(showOf(new URLSearchParams("show="))).toEqual([]);
   });
-  // pin-skew: the shell is 2.6.18 (the `speed` kind, #1304); the pinned digest is viafrei-app 2.6.17 and has no `speed` block. Green again when images.pin names a released viafrei-app >= 2.6.18 (viafrei-web#2, docs/moved-from-viafrei.md)
+  // pin-skew: the shell is 2.6.18 (the `speed` kind, #1304); the pinned digest is app image 2.6.17 and has no `speed` block. Green again when images.pin names a released app image >= 2.6.18 (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("a redirect keeps the choice, and every kind is no choice", () => {
     expect(showQuery(new URLSearchParams("show=parking"))).toBe("show=parking");
     expect(showQuery(new URLSearchParams(`show=${MOTORWAY_KINDS.join(",")}`))).toBe("");

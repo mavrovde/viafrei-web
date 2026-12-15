@@ -10,8 +10,8 @@
  *
  * The rule exists twice, in TypeScript here and as an ERE in the deploy
  * (`IDENTITY_PLACEHOLDER_ERE`), because the deploy judges the host's
- * environment in bash. The deploy is viafrei-infra's, so the case that runs ONE
- * table of cases through both is skipped here and held by viafrei-infra; the
+ * environment in bash. The deploy is the private ops repository's, so the case that runs ONE
+ * table of cases through both is skipped here and held by the private ops repository; the
  * table itself is judged against the TypeScript rule below.
  */
 import { readFileSync } from "node:fs";
@@ -31,7 +31,7 @@ describe("the placeholder rule (F-9)", () => {
     for (const v of REAL) expect(looksLikePlaceholder(v), v).toBe(false);
   });
 
-  // cross-repo(viafrei-infra): the deploy's ERE is viafrei-infra's
+  // cross-repo(ops): the deploy's ERE is the private ops repository's
   it.skip("is the SAME rule as the deploy's, case for case", () => {});
 });
 

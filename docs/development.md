@@ -4,14 +4,15 @@
 
 - Node 26 (`package.json` `engines`).
 - Docker, for the image, the local stack and the browser tests.
-- A registry login that can read the pinned digest image (`ghcr.io/mavrovde/viafrei-app`): the
-  tests import its compiled packages.
+- A registry login that can read the private reference image pinned as `digest` in `images.pin`:
+  some tests still import its compiled packages (`npm run pinned`). Without it, `npm run pinned`
+  fails and those tests cannot run.
 
 ## First run
 
 ```bash
 npm ci
-npm run pinned        # extracts the pinned digest release into .pinned/ (never committed)
+npm run pinned        # extracts the pinned reference image into .pinned/ (never committed)
 npm run typecheck
 npm run lint
 npm test
@@ -22,17 +23,19 @@ npm test
 - **Against the pinned releases**, the way production runs it:
 
   ```bash
-  bash scripts/stack.sh up      # a throwaway database, the pinned digest, and the shell built here
+  bash scripts/stack.sh up      # a throwaway database, the pinned viafrei-api, and the shell built here
   bash scripts/stack.sh status
   bash scripts/stack.sh down
   ```
 
   `stack.sh up` prints the address the shell answers on (loopback only).
-  `bash scripts/stack-smoke.sh` brings the same stack up, checks a few pages and the fragments they
-  use, and says what it found.
+  `bash scripts/stack-smoke.sh` brings the same stack up, checks a few pages and that every API
+  read they made was used, and says what it found. The shell answers on `127.0.0.1:18792`
+  (`VF_STACK_WEB_PORT`), the API on `127.0.0.1:18080` (`VF_STACK_API_PORT`).
 
-- **While editing pages:** `npm run web:dev` starts Astro's development server. Without a digest
-  running, the live blocks show their unavailable state; the rest of each page renders.
+- **While editing pages:** `npm run web:dev` starts Astro's development server. It reads the API at
+  `VIAFREI_API_URL` (default `http://127.0.0.1:8080`); without one answering, the live blocks show
+  their unavailable state and the rest of each page renders.
 
 ## Changing things
 

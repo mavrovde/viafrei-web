@@ -303,7 +303,7 @@ describe("crawlers by address, not by user agent (P7, P8, P9)", () => {
     expect(files.filter((f) => PUBLIC_RESOLVER.test(readFileSync(f, "utf8"))).map((f) => f.slice(REPO.length))).toEqual([]);
     expect(PUBLIC_RESOLVER.test("resolver.setServers(['1.1.1.1'])")).toBe(true);
   });
-  // cross-repo(viafrei-infra): the deploy's files are viafrei-infra's
+  // cross-repo(ops): the deploy's files are the private ops repository's
   it.skip("P8: no public resolver and no setServers in the deploy", () => {});
 });
 
@@ -404,7 +404,7 @@ describe("#1205: one pass key for every replica", () => {
   it("the web's key rule is exactly 64 hex characters (#1205 review N1)", () => {
     expect(PASS_KEY_HEX.source).toBe("^[0-9a-fA-F]{64}$");
   });
-  // cross-repo(viafrei-infra): the host's key rule is in viafrei-infra's deploy
+  // cross-repo(ops): the host's key rule is in the private ops repository's deploy
   it.skip("the web's key rule and the host's are the one rule (#1205 review N1)", () => {});
 
   it("the process-wide book reads the shared key", () => {
@@ -412,7 +412,7 @@ describe("#1205: one pass key for every replica", () => {
     expect(index).toContain("createPassBook(passBookDeps())");
     expect(index).toContain("passKeyFrom(process.env)");
   });
-  // cross-repo(viafrei-infra): generating the key on the host is viafrei-infra's deploy
+  // cross-repo(ops): generating the key on the host is the private ops repository's deploy
   it.skip("the host generates the shared key for every replica (compose and the k8s Secret alike)", () => {});
 });
 
@@ -541,7 +541,7 @@ describe("one purpose, no record (P1, P5)", () => {
     const allowed = new Set([join(REPO, "packages/web/src/overload/pass.ts"), join(REPO, "packages/web/src/components/LegalPrivacy.astro")]);
     expect(readers(runtime).filter((f) => !allowed.has(f)).map((f) => f.slice(REPO.length))).toEqual([]);
   });
-  // cross-repo(viafrei-infra): the edge's configuration is viafrei-infra's
+  // cross-repo(ops): the edge's configuration is the private ops repository's
   it.skip("deploy: the edge forwards the pass cookie and nothing else there names it (#1245)", () => {});
   it("the scan can say no: a planted reader is found", () => {
     expect(/vf_pass(?![a-z])/.test('const p = cookies.get("__Host-vf_pass");')).toBe(true);
@@ -827,7 +827,7 @@ describe("#1205: a VERIFIED crawler reads on its own lane and is served under sa
     expect(r.calls.length + fetches, "the quiet read looked nothing up").toBe(madeCalls);
   });
 
-  // cross-repo(viafrei-infra): the edge's $vf_ua_verify map is viafrei-infra's configuration
+  // cross-repo(ops): the edge's $vf_ua_verify map is the private ops repository's configuration
   it.skip("#1205 review S1: nginx's range-checked claims are the same list as its $vf_ua_verify map", () => {});
 
   it("#1205 review N6: Google's user-triggered fetchers are no range that makes `search` in the web's verifier", () => {
@@ -835,7 +835,7 @@ describe("#1205: a VERIFIED crawler reads on its own lane and is served under sa
     expect(google?.ranges.length).toBe(2);
     expect(google?.ranges.join(" ")).not.toContain("user-triggered");
   });
-  // cross-repo(viafrei-infra): the range generator and the edge's configuration are viafrei-infra's
+  // cross-repo(ops): the range generator and the edge's configuration are the private ops repository's
   it.skip("#1205 review N6: nor in the generator or either conf", () => {});
 
   it("#1205 review S2: an SEO tool keeps nginx's seo class even when the edge vouches for it; a verified search engine or AI assistant is the lane, a verified training crawler is not (#1290)", async () => {
@@ -853,7 +853,7 @@ describe("#1205: a VERIFIED crawler reads on its own lane and is served under sa
     expect(r.calls).toEqual([]);
   });
 
-  // cross-repo(viafrei-infra): the edge's $vf_ua_claimed map is viafrei-infra's configuration
+  // cross-repo(ops): the edge's $vf_ua_claimed map is the private ops repository's configuration
   it.skip("#1205 review S2: meta-externalagent is an AI crawler in nginx's map (the crawler class, which the edge's marker no longer lifts to the lane since #1290: a training crawler), no longer an SEO tool", () => {});
 
   it("the middleware runs the request under the address-checked class", () => {

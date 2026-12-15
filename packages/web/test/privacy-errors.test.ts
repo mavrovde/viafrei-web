@@ -7,8 +7,8 @@
  *
  * Read as text (tests may read the register; the web runtime imports nothing
  * from the database-holding workspaces — check_web_boundary.sh). The collector,
- * the timer, the deploy and the backup are viafrei-infra's: the cases that read
- * them are skipped here and held by viafrei-infra.
+ * the timer, the deploy and the backup are the private ops repository's: the cases that read
+ * them are skipped here and held by the private ops repository.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -36,26 +36,26 @@ describe("Fehlermeldungen unserer Dienste (#741 T12)", () => {
     expect(migration).toContain(`char_length(message) <= ${String(MESSAGE_MAX_CHARS)}`);
     expect(migration).toContain(`octet_length(stack_sample) <= ${String(STACK_MAX_BYTES)}`);
   });
-  // cross-repo(viafrei-infra): the collector is viafrei-infra's
+  // cross-repo(ops): the collector is the private ops repository's
   it.skip("the collector enforces the same bounds", () => {});
   it("states the thirty days the collector deletes after and the deploy gate checks", () => {
     expect(section).toContain("nach 30 Tagen automatisch gelöscht; bei jeder Bereitstellung prüfen wir, dass kein älterer Eintrag besteht.");
   });
-  // cross-repo(viafrei-infra): the collector and the deploy gate are viafrei-infra's
+  // cross-repo(ops): the collector and the deploy gate are the private ops repository's
   it.skip("the collector deletes after thirty days and the deploy gate checks", () => {});
   it("states the five minutes and the run before every update", () => {
     expect(section).toContain("alle fünf Minuten und vor jeder Aktualisierung");
   });
-  // cross-repo(viafrei-infra): the timer and the deploy are viafrei-infra's
+  // cross-repo(ops): the timer and the deploy are the private ops repository's
   it.skip("the collector runs every five minutes and before every update", () => {});
   it("leaves out the delivering web server", () => {
     expect(section).toContain("Die Protokolle des ausliefernden Webservers der Website (oben unter „Website viafrei.de“) gehören nicht dazu.");
   });
-  // cross-repo(viafrei-infra): the collector is viafrei-infra's
+  // cross-repo(ops): the collector is the private ops repository's
   it.skip("the collector leaves out the delivering web server", () => {});
   it("says the backup leaves them out", () => {
     expect(section).toContain("nicht in die nächtliche Datensicherung aufgenommen");
   });
-  // cross-repo(viafrei-infra): the backup is viafrei-infra's
+  // cross-repo(ops): the backup is the private ops repository's
   it.skip("the backup leaves them out", () => {});
 });

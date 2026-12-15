@@ -3,7 +3,7 @@
  * text of 2026-10-11, and it ships with the mechanism it describes (ruling
  * C10). Each claim the text makes is pinned to the file that makes it true:
  * the seven days to the rotation script and the deploy gate, the GPC/DNT
- * fields to the nginx log format (all three viafrei-infra's, so that case is
+ * fields to the nginx log format (all three in the private ops repository, so that case is
  * skipped here), the /64 and the HMAC to the counter. Read as
  * text (tests may read the register; the web runtime imports nothing from the
  * database-holding workspaces — check_web_boundary.sh).
@@ -43,7 +43,7 @@ describe("section 3 of the privacy notice (T1)", () => {
     expect(website).not.toContain("hängt allein vom Zugriffsaufkommen ab");
   });
 
-  // cross-repo(viafrei-infra): the log rotation, its deploy gate and the edge's log format are viafrei-infra's
+  // cross-repo(ops): the log rotation, its deploy gate and the edge's log format are the private ops repository's
   it.skip("says seven days because the rotation deletes on day seven and the deploy fails past seven days and an hour", () => {});
 });
 

@@ -452,8 +452,8 @@ describe("the wiring of this repository's compose file", () => {
 });
 
 describe("prod wiring (production's compose file and its template)", () => {
-  // cross-repo(viafrei-infra): production's compose file is viafrei-infra's
+  // cross-repo(ops): production's compose file is the private ops repository's
   it.skip("production's web service is handed the id and the switch, empty by default, and no other service is", () => {});
-  // cross-repo(viafrei-infra): production's environment template is viafrei-infra's
+  // cross-repo(ops): production's environment template is the private ops repository's
   it.skip("the template lists all three, the token empty", () => {});
 });

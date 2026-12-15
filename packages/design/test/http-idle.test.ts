@@ -21,7 +21,7 @@ import { HEADERS_TIMEOUT_MS, KEEP_ALIVE_TIMEOUT_MS, UPSTREAM_IDLE_MS, withIdleTi
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 describe("#1332: the shared idle keep-alive outlasts the proxy in front", () => {
-  // cross-repo(viafrei-infra): Traefik's idleConnTimeout is the infra's configuration, held against UPSTREAM_IDLE_MS there
+  // cross-repo(ops): Traefik's idleConnTimeout is the infra's configuration, held against UPSTREAM_IDLE_MS there
   it.skip("holds Traefik's idleConnTimeout as the infra sets it", () => {});
 
   it("orders upstream idle < keepAliveTimeout < headersTimeout < Node's requestTimeout", () => {
