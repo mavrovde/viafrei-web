@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
 import { metaOf } from "../src/home/germany-now.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { groupOf, readRoadPage, resolveRoadPageFromApi, roadPageModel, roadQueryOf, ROAD_SITUATIONS_READ } from "../src/blocks/road-page.js";
+import { groupOf, readRoadPage, resolveRoadPageFromApi, roadKeyOf, roadPageModel, roadQueryOf, ROAD_SITUATIONS_READ } from "../src/blocks/road-page.js";
 import { API_BASE, createApiMock, exampleOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 let mocks: ApiMock[] = [];
@@ -93,5 +93,35 @@ describe("the road page from listRoadSituations", () => {
     expect(await resolveRoadPageFromApi("de", "k12", cache)).toEqual({ kind: "missing" });
     const down = api({ respond: () => ({ status: 503, body: { status: 503, code: "unavailable" } }) });
     expect((await resolveRoadPageFromApi("de", "b51", down.cache)).kind).toBe("unavailable");
+  });
+
+  // prod 2026-12-15: the API answers a road's key upper-cased (`B33A`, its RoadPageOf), and the page that read only a
+  // lower-case suffix answered every suffixed road (b33a, b96n, bw/l201b, …) unavailable: a crawler's 503, a person's
+  // loading page that never resolved
+  it("reads the API's key case-insensitively and writes a suffix lower case (the main app's B 96n)", async () => {
+    expect(roadKeyOf("B33A")).toBe("B33a");
+    expect(roadKeyOf("b33a")).toBe("B33a");
+    expect(roadKeyOf("L201B")).toBe("L201b");
+    expect(roadKeyOf("B51")).toBe("B51");
+    for (const bad of ["A3", "K12", "B051", "B33aa", "B", 33, null]) expect(roadKeyOf(bad)).toBeNull();
+    const ex = exampleOf<Ex>("listRoadSituations");
+    const answer = (road: string, state: string | null) => () => ({ status: 200, body: { ...ex, data: { ...ex.data, road, state } }, headers: { "content-type": "application/json" } });
+    for (const [road, id, label] of [
+      ["B33A", "b33a", "B 33a"],
+      ["b33a", "b33a", "B 33a"],
+    ] as const) {
+      const { cache } = api({ respond: answer(road, null) });
+      const a = await resolveRoadPageFromApi("lv", id, cache, { now: () => NOW });
+      expect(a.kind).toBe("page");
+      if (a.kind === "page") expect(a.head.road).toBe(label);
+    }
+    const { cache } = api({ respond: answer("L201B", "08") });
+    expect(await resolveRoadPageFromApi("fr", "BW/L201B", cache)).toEqual({ kind: "redirect", to: "/fr/road/bw/l201b" });
+    const a = await resolveRoadPageFromApi("fr", "bw/l201b", cache, { now: () => NOW });
+    expect(a.kind).toBe("page");
+    if (a.kind === "page") {
+      expect(a.head.road).toBe("L 201b");
+      expect(a.head.title).toContain("L 201b");
+    }
   });
 });
