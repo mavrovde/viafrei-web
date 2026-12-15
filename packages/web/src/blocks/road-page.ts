@@ -95,7 +95,7 @@ export function roadQueryOf(id: string): { readonly road: string; readonly state
  * case-insensitively; a page that refused the API's spelling answered every suffixed road unavailable (a crawler's 503).
  */
 export function roadKeyOf(v: unknown): string | null {
-  const m = typeof v === "string" ? /^([BLS])([1-9][0-9]{0,3})([A-Z]?)$/iu.exec(v.trim()) : null;
+  const m = typeof v === "string" ? /^([BLS])([1-9]\d{0,3})([A-Z]?)$/iu.exec(v.trim()) : null;
   return m === null ? null : `${(m[1] ?? "").toUpperCase()}${m[2] ?? ""}${(m[3] ?? "").toLowerCase()}`;
 }
 
