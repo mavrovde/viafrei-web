@@ -246,15 +246,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   // (the runner's own timeouts are unchanged). The shell keeps its own frozen instant (VF_FROZEN_NOW).
   const realStart = Date.now();
   const RealDate = Date;
-  globalThis.Date = class extends RealDate {
-    constructor(...a: []) {
-      if (a.length === 0) super(WORLD_CLOCK.getTime() + (RealDate.now() - realStart));
-      else super(...(a as unknown as [number]));
-    }
-    static override now(): number {
-      return WORLD_CLOCK.getTime() + (RealDate.now() - realStart);
-    }
-  } as DateConstructor;
+  const worldNow = (): number => WORLD_CLOCK.getTime() + (RealDate.now() - realStart);
+  // a Proxy over the real Date, not a subclass: an instant made before this line (the fixture's constants) must stay an
+  // `instanceof Date`, and `Date()` called as a function must still answer
+  globalThis.Date = new Proxy(RealDate, {
+    construct: (target, args, newTarget) => Reflect.construct(target, args.length === 0 ? [worldNow()] : args, newTarget),
+    get: (target, key, receiver) => (key === "now" ? worldNow : Reflect.get(target, key, receiver)),
+  });
   // the fuel pages' board as production's: every Land listed, every station placed (the Gemeinde directory loaded)
   const api = await startApiStandIn({ fuelBoard: "full" });
   // the board shots' world: Köln as 0.11.7's harness held it (`BOARD_SHOTS`)
