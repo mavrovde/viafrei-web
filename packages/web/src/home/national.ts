@@ -20,15 +20,13 @@
  */
 import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
-import { metaOf, type NowFact, type NowFacts, type NowLifts, type NowMeta, type NowSeen, type NowSourceCount, type NowTiles, type Part } from "./germany-now.js";
+import { metaOf, newestOf, UNSEEN, type NowFact, type NowFacts, type NowLifts, type NowMeta, type NowSeen, type NowSourceCount, type NowTiles, type Part } from "./germany-now.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangOf } from "../api/client.js";
 
 export const NATIONAL_PATH = "/v1/germany";
 /** How often the digest rendered these tiles (its tile cadence); the API's answer does not name one. */
 const CADENCE_S = SETTINGS.nationalCadenceS;
-/** A family the answer names no freshness for is a figure of unknown age: shown as never seen, and stale. */
-const UNSEEN: NowSeen = { at: null, ageS: null, staleAfterS: 0, stale: true };
 
 type Freshness = { readonly family: string; readonly dataAsOf: string | null; readonly ageS: number | null; readonly staleAfterS: number; readonly stale: boolean };
 type Count = { readonly key: string; readonly count: number; readonly sourceFamily: string; readonly spaces?: number | null; readonly onMotorways?: number | null };
@@ -52,7 +50,6 @@ function freshnessOf(meta: Record<string, unknown>): ReadonlyMap<string, NowSeen
   return new Map(list.map((f) => [f.family, { at: f.dataAsOf, ageS: f.ageS, staleAfterS: f.staleAfterS, stale: f.stale }]));
 }
 
-const newestOf = (list: readonly NowSeen[]): NowSeen => list.reduce<NowSeen | null>((best, x) => (best === null || (x.at !== null && (best.at === null || x.at > best.at)) ? x : best), null) ?? UNSEEN;
 const part = <F>(sources: readonly string[], seen: NowSeen, figures: F | null): Part<F> =>
   figures === null ? { outcome: "empty", cadenceSeconds: CADENCE_S, seen, sources: [...new Set(sources)], missingSources: [] } : { outcome: "ok", cadenceSeconds: CADENCE_S, seen, sources: [...new Set(sources)], missingSources: [], figures };
 

@@ -9,6 +9,7 @@ import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, foldLongCredits, showLabel, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { standOf } from "../home/germany-now.js";
 
 /** The freshness sign's shape by state (today's `FRESH_ICONS`): a symbol of the page's sprite (`iconSprite`). */
 const FRESH_ICON = { live: "mwi-f-live", delayed: "mwi-f-delayed", stale: "mwi-f-stale", reference: "mwi-f-ref" } as const;
@@ -16,11 +17,16 @@ const FRESH_ICON = { live: "mwi-f-live", delayed: "mwi-f-delayed", stale: "mwi-f
 export const kindIcon = (kind: string): string => `<svg class="mwi" aria-hidden="true" focusable="false"><use href="#mwi-${kind}"/></svg>`;
 export const freshIcon = (state: keyof typeof FRESH_ICON): string => `<svg class="fresh__i" aria-hidden="true" focusable="false"><use href="#${FRESH_ICON[state]}"/></svg>`;
 
-/** The freshness sign of a card's answer: live with its Stand, or stale when the kept copy is past its life. */
-export function freshHtml(lang: Lang, r: BlockRead, now: Date): string {
+/**
+ * The freshness sign of a card's answer: live with its Stand, or stale when the kept copy is past its life or the source
+ * the Stand is read off is past its own cadence. The Stand is the freshest delivering source's (`standOf`), `family`'s
+ * when given and the answer carries it (the motorway panels: the Autobahn GmbH tick).
+ */
+export function freshHtml(lang: Lang, r: BlockRead, now: Date, family?: string): string {
   const c = BLOCKS_COPY[lang].mw;
-  const at = new Date(r.meta.asOf ?? r.meta.generatedAt);
-  const state = r.stale ? "stale" : "live";
+  const stand = standOf(r.meta, family);
+  const at = new Date(stand?.at ?? r.meta.generatedAt);
+  const state = r.stale || stand?.stale === true ? "stale" : "live";
   // #986 (lost in the API move, rebuilt from the read's own time): the sign's shape from the page's sprite, and the empty
   // `.fresh__age` the page's script fills with the relative age ("vor 3 Min.") and keeps current
   return `<span class="fresh fresh--${state}">${freshIcon(state)}<span class="fresh__w">${esc(c.panels.state[state])}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time><span class="fresh__age"></span></span>`;

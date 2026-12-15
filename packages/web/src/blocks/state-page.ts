@@ -21,7 +21,7 @@
  */
 import { esc, jumpLinks, landNameOf, pageDescription, PAGE_HEAD_COPY, raw, sectionHead, statusLamp, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import type { Attribution } from "../home/germany-now.js";
+import { standOf as answerStand, type Attribution } from "../home/germany-now.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { motorwayPath } from "../site/motorways.js";
@@ -205,10 +205,10 @@ function warningsOf(r: BlockRead | null): readonly Warn[] | null {
   });
 }
 
-/** When an answer stands: its `asOf`, else the time it was written at. */
+/** When an answer stands: its freshest delivering source's instant (`answerStand`), else the time it was written at. */
 const whenOf = (lang: Lang, r: BlockRead, now: Date): string => {
-  const asOf = Date.parse(r.meta.asOf ?? "");
-  return berlinWhen(lang, Number.isNaN(asOf) ? atOf(r) : new Date(asOf), now);
+  const s = answerStand(r.meta);
+  return berlinWhen(lang, s === null ? atOf(r) : new Date(s.at), now);
 };
 const standOf = (lang: Lang, r: BlockRead, now: Date): string => fill(BLOCKS_COPY[lang].state.stand, { t: whenOf(lang, r, now) });
 
@@ -550,8 +550,8 @@ export function factsCard(lang: Lang, code: string, r: BlockRead | null): string
 
 /** The day the page last changed: its answer's Stand (UTC day, as the main app's `data-lastmod`). */
 const dayOf = (r: BlockRead): string => {
-  const asOf = Date.parse(r.meta.asOf ?? "");
-  return (Number.isNaN(asOf) ? atOf(r) : new Date(asOf)).toISOString().slice(0, 10);
+  const s = answerStand(r.meta);
+  return (s === null ? atOf(r) : new Date(s.at)).toISOString().slice(0, 10);
 };
 
 /** The Land page's fragment, its head on the root; null for no Land. */

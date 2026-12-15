@@ -22,7 +22,7 @@ import { EMBEDDED_TILES, FACTS, errorTile, withKept, type EmbeddedTileId, type F
 import type { Lang } from "../site/pages.js";
 import { readNow, type NowFacts, type NowRead, type NowTiles } from "./germany-now.js";
 import { readMotorwayReports, readNational, type MotorwaysRead, type NationalRead } from "./national.js";
-import { HOME_NEEDS, TRANSIT_ARRIVING, fuelNationalTile, fuelWithheldTile, renderFact, renderTile, type FuelNational, type RenderContext, type Rendered } from "./tiles-render.js";
+import { HOME_NEEDS, TRANSIT_ARRIVING, fuelNationalTile, fuelWithheldTile, rankedLands, renderFact, renderTile, type FuelNational, type RenderContext, type Rendered } from "./tiles-render.js";
 
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
@@ -163,11 +163,11 @@ export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowR
 /** The transit slot states no source and no time, so it needs no answer's frame: an empty one stands in. */
 export const EMPTY_META: RenderContext["meta"] = { requestId: "", generatedAt: new Date(0).toISOString(), language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} };
 
-/** The punctuality fact: the punctuality tile's lead Land (the largest late share), under the tile's own sources. */
+/** The punctuality fact: the punctuality tile's lead Land (`rankedLands`: most observed trips), under the tile's own sources. */
 function punctualityFact(part: NowTiles["punctuality"]): NowFacts {
   if (part === undefined) return {};
   const base = { cadenceSeconds: part.cadenceSeconds, seen: part.seen, sources: part.sources, missingSources: part.missingSources };
   if (part.outcome !== "ok" || part.figures === undefined) return { punctuality: { ...base, outcome: part.outcome === "ok" ? "unavailable" : part.outcome } };
-  const lead = part.figures.lands.filter((l) => l.withheld === null && l.observed > 0).sort((x, y) => y.sharePct - x.sharePct || y.observed - x.observed)[0];
+  const lead = rankedLands(part.figures.lands)[0];
   return { punctuality: lead === undefined ? { ...base, outcome: "empty" } : { ...base, outcome: "ok", figures: { figure: lead.sharePct, ags: lead.code, sourceFamily: null } } };
 }

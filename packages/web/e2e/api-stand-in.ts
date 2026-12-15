@@ -63,7 +63,10 @@ function roadReadNow(body: Envelope, path: string): Envelope {
     typeof end === "string" && Number.isFinite(was) && data !== null && data.roadStatus
       ? { ...data, roadStatus: { ...data.roadStatus, windowEnd: new Date(now + (Date.parse(end) - was)).toISOString() } }
       : body.data;
-  return { ...body, data: pricesNow(shifted, now, was), meta: { ...body.meta, asOf: t, generatedAt: t } };
+  // each family's data instant is the read's time too (the half-hourly check stamps them together): the recorded day's
+  // `freshness[]` would otherwise stand, six months old, as the Stand the page now reads off it
+  const freshness = Array.isArray(body.meta.freshness) ? (body.meta.freshness as Record<string, unknown>[]).map((f) => ({ ...f, dataAsOf: t, lastCheckedAt: t, ageS: 0 })) : undefined;
+  return { ...body, data: pricesNow(shifted, now, was), meta: { ...body.meta, asOf: t, generatedAt: t, ...(freshness === undefined ? {} : { freshness }) } };
 }
 
 /**

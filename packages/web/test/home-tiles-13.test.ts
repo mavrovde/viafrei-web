@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { asGermanyNow, isPart, metaOf, readNow, type Attribution, type GermanyNow, type NowTiles, type Outcome, type PartBase } from "../src/home/germany-now.js";
-import { HOME_TILES, TRANSIT_ARRIVING, renderTile, stateOf, type RenderContext } from "../src/home/tiles-render.js";
+import { HOME_TILES, TRANSIT_ARRIVING, rankedLands, renderTile, stateOf, type RenderContext } from "../src/home/tiles-render.js";
 import { NOW_NEEDS, fetchTilesFromApi, fuelNationalOf, pageFromApi, siteApiCache } from "../src/home/from-api.js";
 import { clearHomeKept } from "../src/lib/home-kept.js";
 import { asMotorwayReports, asNational, readNational, type MotorwaysRead, type National } from "../src/home/national.js";
@@ -480,14 +480,25 @@ describe("the punctuality fact: the punctuality tile's lead Land", () => {
   const lands = (now.data.tiles?.punctuality as unknown as { figures: { lands: Record<string, unknown>[] } }).figures.lands;
   const factOf = (punctuality: unknown) => pageFromApi("en", null, { now: withTiles(now, { punctuality }), heldMs: 0 }, null).facts.find((f) => f.id === "fact-punctuality");
 
-  it("leads with the largest late share among the Länder not withheld; a tie goes to the more observed", () => {
+  it("leads with the most observed trips among the Länder not withheld (the owner rule), never the largest late share", () => {
     const p = structuredClone(now.data.tiles?.punctuality) as unknown as { figures: { lands: Record<string, unknown>[] } };
-    const a = { ...lands[0], code: "09", sharePct: 40, observed: 10, withheld: null };
-    const b = { ...lands[0], code: "05", sharePct: 40, observed: 99, withheld: null };
-    const w = { ...lands[0], code: "11", sharePct: 90, observed: 99, withheld: "untimed" };
+    const a = { ...lands[0], code: "09", sharePct: 60, observed: 10, withheld: null };
+    const b = { ...lands[0], code: "05", sharePct: 20, observed: 99, withheld: null };
+    const w = { ...lands[0], code: "11", sharePct: 90, observed: 500, withheld: "untimed" };
     p.figures.lands = [a, b, w];
-    expect(factOf(p)?.html).toContain("40 %");
+    expect(factOf(p)?.html).toContain("20 %");
     expect(factOf(p)?.html).toMatch(/Nordrhein-Westfalen|North Rhine-Westphalia/u);
+  });
+
+  it("a tie on observed trips goes to the lower Land code; the tile ranks the same way", () => {
+    const p = structuredClone(now.data.tiles?.punctuality) as unknown as { figures: { lands: Record<string, unknown>[] } };
+    const nrw = { ...lands[0], code: "05", sharePct: 50, observed: 99, withheld: null };
+    const nds = { ...lands[0], code: "03", sharePct: 10, observed: 99, withheld: null };
+    const by = { ...lands[0], code: "09", sharePct: 70, observed: 98, withheld: null };
+    p.figures.lands = [by, nrw, nds];
+    expect(factOf(p)?.html).toContain("10 %");
+    expect(factOf(p)?.html).toMatch(/Niedersachsen|Lower Saxony/u);
+    expect(rankedLands(p.figures.lands as unknown as Parameters<typeof rankedLands>[0]).map((l) => l.code)).toEqual(["03", "05", "09"]);
   });
 
   it("no Land with a share: the fact says empty, no figure; a part not ok: its own outcome; ok without figures: unavailable", () => {

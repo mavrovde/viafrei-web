@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Градови који су сами свој округ, са највише вожњи у периоду. Град је округ у идентификатору станице (DHID), назван према регистру општина BKG-а — изводи се при сваком читању, нигде се не чува.",
     "tile.punctuality.noCities": "Тренутно ниједан град који је сам свој округ не јавља вожње.",
     "tile.punctuality.landsSummary": "Свих 16 савезних држава",
-    "tile.punctuality.landsRanked": "Највише кашњења прво; свака трака се мери према највећем уделу на списку.",
+    "tile.punctuality.landsRanked": "Највише посматраних вожњи прво; свака трака се мери према највећем уделу на списку.",
     "tile.punctuality.colLand": "Савезна држава",
     "tile.punctuality.colTrips": "Вожње",
     "tile.punctuality.colLate": "Касни",

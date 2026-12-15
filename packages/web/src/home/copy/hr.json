@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Gradovi koji su sami svoj okrug, s najviše vožnji u razdoblju. Grad je okrug u identifikatoru stanice (DHID), nazvan prema registru općina BKG-a — izvodi se pri svakom čitanju, nigdje se ne sprema.",
     "tile.punctuality.noCities": "Trenutačno nijedan grad koji je sam svoj okrug ne javlja vožnje.",
     "tile.punctuality.landsSummary": "Svih 16 saveznih zemalja",
-    "tile.punctuality.landsRanked": "Najviše kašnjenja prvo; svaka se traka mjeri prema najvećem udjelu na popisu.",
+    "tile.punctuality.landsRanked": "Najviše promatranih vožnji prvo; svaka se traka mjeri prema najvećem udjelu na popisu.",
     "tile.punctuality.colLand": "Savezna zemlja",
     "tile.punctuality.colTrips": "Vožnje",
     "tile.punctuality.colLate": "Kasni",

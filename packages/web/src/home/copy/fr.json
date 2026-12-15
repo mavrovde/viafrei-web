@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Les villes formant un arrondissement à elles seules, avec le plus de trajets sur la période. La ville est l’arrondissement figurant dans l’identifiant de l’arrêt (DHID), nommé d’après le registre des communes du BKG — déduit à chaque lecture, enregistré nulle part.",
     "tile.punctuality.noCities": "Aucune ville formant un arrondissement à elle seule ne signale de trajets en ce moment.",
     "tile.punctuality.landsSummary": "Les 16 Länder",
-    "tile.punctuality.landsRanked": "Les plus en retard d’abord ; chaque barre est mesurée par rapport à la part la plus élevée de la liste.",
+    "tile.punctuality.landsRanked": "Ceux qui comptent le plus de trajets observés d’abord ; chaque barre est mesurée par rapport à la part la plus élevée de la liste.",
     "tile.punctuality.colLand": "Land",
     "tile.punctuality.colTrips": "Trajets",
     "tile.punctuality.colLate": "En retard",

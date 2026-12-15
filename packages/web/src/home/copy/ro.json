@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Orașele cu statut de district cu cele mai multe curse în fereastră. Orașul se stabilește după districtul din identificatorul stației (DHID), iar numele vine din registrul comunelor BKG; este un calcul la fiecare citire și nu se salvează nicăieri.",
     "tile.punctuality.noCities": "În acest moment niciun oraș cu statut de district nu raportează curse.",
     "tile.punctuality.landsSummary": "Toate cele 16 landuri",
-    "tile.punctuality.landsRanked": "Mai întâi cele cu cele mai multe întârzieri; fiecare bară este raportată la cea mai mare pondere din listă.",
+    "tile.punctuality.landsRanked": "Mai întâi cele cu cele mai multe curse observate; fiecare bară este raportată la cea mai mare pondere din listă.",
     "tile.punctuality.colLand": "Land",
     "tile.punctuality.colTrips": "Curse",
     "tile.punctuality.colLate": "Întârziate",

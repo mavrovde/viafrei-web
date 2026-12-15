@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Ciudades que forman un distrito propio, con más trayectos en el periodo. La ciudad es el distrito que figura en el identificador de la parada (DHID), con el nombre del registro de municipios del BKG; se deduce en cada lectura y no se guarda en ninguna parte.",
     "tile.punctuality.noCities": "Ninguna ciudad con distrito propio está notificando trayectos en este momento.",
     "tile.punctuality.landsSummary": "Los 16 estados federados",
-    "tile.punctuality.landsRanked": "Primero los de más retrasos; cada barra se mide respecto a la proporción más alta de la lista.",
+    "tile.punctuality.landsRanked": "Primero los de más viajes observados; cada barra se mide respecto a la proporción más alta de la lista.",
     "tile.punctuality.colLand": "Estado",
     "tile.punctuality.colTrips": "Trayectos",
     "tile.punctuality.colLate": "Con retraso",

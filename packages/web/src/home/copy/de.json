@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Kreisfreie Städte mit den meisten Fahrten im Fenster. Die Stadt ist der Kreis in der Haltestellen-ID (DHID), benannt nach dem Gemeindeverzeichnis des BKG — bei jedem Lesen abgeleitet, nirgends gespeichert.",
     "tile.punctuality.noCities": "Gerade meldet keine kreisfreie Stadt Fahrten.",
     "tile.punctuality.landsSummary": "Alle 16 Bundesländer",
-    "tile.punctuality.landsRanked": "Die meisten Verspätungen zuerst; jeder Balken ist am höchsten Anteil der Liste gemessen.",
+    "tile.punctuality.landsRanked": "Meiste Fahrten zuerst; jeder Balken ist am höchsten Anteil der Liste gemessen.",
     "tile.punctuality.colLand": "Land",
     "tile.punctuality.colTrips": "Fahrten",
     "tile.punctuality.colLate": "verspätet",

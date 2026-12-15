@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Miasta na prawach powiatu z największą liczbą kursów w oknie. Miasto to powiat w identyfikatorze przystanku (DHID), nazwany według rejestru gmin BKG — wyznaczany przy każdym odczycie, nigdzie nie zapisywany.",
     "tile.punctuality.noCities": "Żadne miasto na prawach powiatu nie zgłasza teraz kursów.",
     "tile.punctuality.landsSummary": "Wszystkie 16 krajów związkowych",
-    "tile.punctuality.landsRanked": "Najwięcej opóźnień najpierw; każdy pasek jest mierzony względem najwyższego udziału na liście.",
+    "tile.punctuality.landsRanked": "Najwięcej obserwowanych kursów najpierw; każdy pasek jest mierzony względem najwyższego udziału na liście.",
     "tile.punctuality.colLand": "Kraj związkowy",
     "tile.punctuality.colTrips": "Kursy",
     "tile.punctuality.colLate": "opóźnione",
