@@ -64,10 +64,24 @@ export const BOARD_SHOWN = 10;
  */
 export const STATION_NEARBY = { stopsM: 400, modes: ["subway", "tram", "bus"], stops: 8, shown: 3, roadsInM: 300, roadsOutM: 600, roads: 20 } as const;
 export const STATION_PARKING_CHARGING_M = 500;
-/** How many parking sites the station page asks for (its own read, unchanged by the place cards' ring rule). */
-export const STATION_PARKING_LIMIT = 5;
-/** The rows each half lists, nearest first (today's `CARD_ROWS`, the place cards' own). */
+/**
+ * How many parking sites the station page asks for in its ring (`WEB_STATION_PARKING_ROWS`, the API's most), so the
+ * card lists every one (review of #200: no card lists fewer than exist).
+ */
+export const STATION_PARKING_LIMIT = SETTINGS.stationParkingRows;
+/** The rows each half shows open, nearest first (today's `CARD_ROWS`, the place cards' own); the rest sit in its fold. */
 export const STATION_AROUND_ROWS = 3;
+
+/**
+ * A half's list (review of #200, the all-cards rule): its first `STATION_AROUND_ROWS` rows open, every other row in a
+ * fold under "Alle n zeigen", so the card lists each site it read and none is held back.
+ */
+export function aroundListHtml(lang: Lang, items: readonly string[]): string {
+  const open = items.slice(0, STATION_AROUND_ROWS);
+  const rest = items.slice(STATION_AROUND_ROWS);
+  const fold = rest.length === 0 ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: items.length }))}</summary><ul class="pcard__list">${rest.join("")}</ul></details>`;
+  return `<ul class="pcard__list">${open.join("")}</ul>${fold}`;
+}
 /** The charging sites one read asks within that ring: the API's most, so the filter bar counts the whole circle. */
 export const STATION_CHARGING_CIRCLE = 100;
 /** The letters the stops are named with, nearest first (today's map and list). */
@@ -728,9 +742,8 @@ export function parkingChargingCard(lang: Lang, parking: BlockRead | null, charg
   const chargeRows = ringRows(charging);
   if (parkRows?.length === 0 && chargeRows?.length === 0) return "";
   const parkingBody = (rows: readonly Row[]): HalfBody => {
-    const shown = rows.slice(0, STATION_AROUND_ROWS);
     const note = rows.some((x) => x["termsRequired"] === true) ? `<p class="pcard__note">${esc(c.parking.noLive)}</p>` : "";
-    return { html: `<ul class="pcard__list">${shown.map((x) => parkingRow(lang, "parking", x)).join("")}</ul>` + note, shown };
+    return { html: aroundListHtml(lang, rows.map((x) => parkingRow(lang, "parking", x))) + note, shown: rows };
   };
   const parkingHtml = aroundHalf(lang, now, { title: c.title.parking, none: fill(k.noParking, { d }), r: parking, rows: parkRows }, parkingBody);
   const chargingHtml = aroundHalf(lang, now, { title: c.title.charging, none: fill(k.noCharging, { d }), r: charging, rows: chargeRows }, (rows) => chargingHalfHtml(lang, rows, charging, ev, now, filtered));
@@ -754,7 +767,7 @@ const wholeCircle = (r: BlockRead | null): boolean => r !== null && Array.isArra
 
 /**
  * The charging half's body (today's `chargingPiece`): the circle's summary line, the filter bar and what it did, then
- * the sites it keeps (the nearest `STATION_AROUND_ROWS`), or the sentence that none matches and the way back. The
+ * the sites it keeps (the nearest `STATION_AROUND_ROWS` open, the rest in the fold), or the sentence that none matches and the way back. The
  * summary and the bar count the circle's sites, so they stand only when the read held all of them.
  */
 function chargingHalfHtml(lang: Lang, rows: readonly Row[], r: BlockRead | null, ev: ChargingFilter, now: Date, filtered: BlockRead | null = null): HalfBody {
@@ -766,10 +779,10 @@ function chargingHalfHtml(lang: Lang, rows: readonly Row[], r: BlockRead | null,
   const anchor = "pcard-station-around";
   const intro = whole ? chargingSummaryHtml(lang, v) + chargingFilterBarHtml(lang, v, anchor) + chargingFilterSummaryHtml(lang, v, now) : "";
   if (v.shown.length === 0) return { html: intro + chargingNoMatchHtml(lang, v, anchor), shown: [] };
-  const shown = v.shown.slice(0, STATION_AROUND_ROWS);
+  const shown = v.shown;
   const x = chargingItems(lang, shown, now);
   const note = x.unknown ? `<p class="pcard__note">${esc(c.charging.unknownNote)}</p>` : "";
-  return { html: intro + `<ul class="pcard__list">${x.items.join("")}</ul>` + note, shown };
+  return { html: intro + aroundListHtml(lang, x.items) + note, shown };
 }
 
 /**
