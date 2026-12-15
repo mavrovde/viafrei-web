@@ -9,10 +9,11 @@
  *  - `ev_op`, `ev_kw`, `ev_plug`, `ev_free`, `ev_term` (#1081): the charging read asked with `listMotorwayCharging`'s
  *    filter parameters (proposed: `operator`, `power_bands`, `connector`, `only_available`, `conditions`).
  */
-import type { ApiCache } from "../api/cache.js";
+import { LIMITER_MIN_START_MS, type ApiCache } from "../api/cache.js";
 import { apiLangOf, type ApiParams } from "../api/client.js";
 import { MOTORWAY_FILTER_KINDS } from "../lib/motorway-filter.js";
 import { SETTINGS } from "../lib/settings.js";
+import { budgetLeft } from "../lib/page-budget.js";
 import type { Lang } from "../site/pages.js";
 import { readBlock, type BlockRead } from "./common.js";
 
@@ -44,21 +45,29 @@ function nextCursorOf(envelope: unknown): string | null {
 /**
  * The conditions for `query` over up to `pages` pages: the first page as `readBlock` reads it, its `situations` joined
  * by those of the pages after it, read one after another by the cursor each names. A later page that fails ends the
- * list there (the cards say what the pages read hold); null only when the first page gave no answer.
+ * list there (the cards say what the pages read hold); null only when the first page gave no answer. The later pages share
+ * ONE deadline (review of #200): the request's (`endsAt`, `locals.budgetEndsAt`), else the first read's start plus
+ * `timeoutMs`; each is given only what is left of it, and none is asked once less than the limiter's least start is left.
  */
-export async function readConditionsPages(cache: ApiCache, lang: Lang, query: ApiParams<typeof CONDITIONS>, pages: number, o: { readonly timeoutMs?: number; readonly first?: boolean } = {}): Promise<BlockRead | null> {
-  const first = await readBlock(cache, lang, CONDITIONS, query, o);
+export async function readConditionsPages(cache: ApiCache, lang: Lang, query: ApiParams<typeof CONDITIONS>, pages: number, o: { readonly timeoutMs?: number; readonly first?: boolean; readonly endsAt?: number } = {}): Promise<BlockRead | null> {
+  const started = Date.now();
+  const { endsAt, ...read } = o;
+  const first = await readBlock(cache, lang, CONDITIONS, query, read);
   if (first === null || pages <= 1 || !isObj(first.data)) return first;
-  const opts = { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) };
+  const deadline = endsAt ?? (o.timeoutMs === undefined ? undefined : started + o.timeoutMs);
+  const optsOf = (left: number) => ({ apiLang: apiLangOf(lang), ...(Number.isFinite(left) ? { timeoutMs: Math.min(o.timeoutMs ?? left, left) } : o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
   const situations: unknown[] = Array.isArray(first.data["situations"]) ? [...(first.data["situations"] as readonly unknown[])] : [];
   // a row's identity: its id, or the row itself when it names none (never merged with another)
   const idOf = (x: unknown): unknown => (isObj(x) && typeof x["id"] === "string" ? x["id"] : x);
   const seen = new Set<unknown>(situations.map(idOf));
   // the first page again from the cache (the read above kept it), for the cursor its meta names
-  const head = await cache.get<unknown>(CONDITIONS, query, opts);
+  const head = await cache.get<unknown>(CONDITIONS, query, optsOf(Math.max(1, budgetLeft(deadline))));
   let cursor = head.state === "fresh" || head.state === "stale" ? nextCursorOf(head.envelope) : null;
   for (let n = 2; n <= pages && cursor !== null; n += 1) {
-    const r = await cache.get<unknown>(CONDITIONS, { ...query, cursor }, opts);
+    const left = budgetLeft(deadline);
+    // too little left for the limiter to start a read (`LIMITER_MIN_START_MS`): the list ends here, no refused read asked
+    if (left <= LIMITER_MIN_START_MS) break;
+    const r = await cache.get<unknown>(CONDITIONS, { ...query, cursor }, optsOf(left));
     if (r.state !== "fresh" && r.state !== "stale") break;
     const d = isObj(r.envelope) ? r.envelope["data"] : null;
     // a situation once (a list that moved between two pages repeats a row at their seam); a page with nothing new ends it

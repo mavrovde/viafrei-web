@@ -173,7 +173,6 @@
       },
       "listsHead": "Lezárások, dugók és útépítések – {road}",
       "noneHere": "nincs",
-      "more": "és további: {n} – MI-asszisztense mindet megnevezi",
       "landFrom": "innen {land}",
       "length": "kb. {km} a Location Code List pontjai mentén (sematikus)"
     },
@@ -242,7 +241,8 @@
       "refBlock": "Hidak és határok",
       "checked": "ellenőrizve: {t}",
       "never": "még nincs lekérve",
-      "onAsk": "árak lekéréskor"
+      "onAsk": "árak lekéréskor",
+      "speedMore": "A forrás egyszerre {m} helyet ad vissza; további {n} hely ezen az autópályán nem szerepel."
     },
     "ampel": {
       "head": "Közlekedési lámpa – {road}",
@@ -372,9 +372,7 @@
       "along": "az autópálya mentén",
       "none": "Itt nem ismerünk parkolót.",
       "error": "A parkolók most nem olvashatók.",
-      "cap": "Látható: {n} / {m} – először a szabad helyet jelentők, aztán útsorrendben. Válasszon szakaszt, hogy mindet lássa.",
       "noLive": "Nincs szabadhely-szám: az üzemeltető nem jelent ilyet.",
-      "osmCap": "Látható: {n} / {m}, útsorrendben. Válasszon szakaszt, hogy mindet lássa.",
       "osm": "További parkolók az OpenStreetMap térképéről",
       "offer": "Ezek a bejegyzések az OpenStreetMapből származtatott adatbázisunkból származnak. Kérésre ingyenesen elküldjük teljes, géppel olvasható másolatát (CSV) az ODbL 1.0 alatt – elérhetőség: {link}.",
       "offerLink": "impresszum",
@@ -391,7 +389,6 @@
       "error": "A töltőállomások most nem olvashatók.",
       "none": "Itt nem ismerünk töltőállomást.",
       "read": "Töltőállomások beolvasva: {t}; minden pont állapota a saját idejével.",
-      "cap": "Látható: {n} / {m} – először a szabad ponttal rendelkezők, aztán útsorrendben. Válasszon szakaszt, hogy mindet lássa.",
       "anchors": "Töltőállomások a csomópontok és pihenőhelyek {d} körzetében."
     },
     "fuel": {
@@ -415,7 +412,6 @@
       "none": "Az Autobahn GmbH a következő {d} napra nem jelent be teljes útlezárást ezen az autópályán (állapot: {t}).",
       "noneStretch": "Az Autobahn GmbH a következő {d} napra nem jelent be teljes útlezárást ezen a szakaszon (állapot: {t}); a teljes autópályához törölje a kijelölést.",
       "from": "kezdete: {t}",
-      "more": "és további: {n} – MI-asszisztense mindet megnevezi",
       "error": "A tervezett lezárások most nem olvashatók.",
       "n": {
         "one": "{n} tervezett teljes útlezárás",
@@ -647,7 +643,6 @@
       "alsoBy": "bejelentette még: {list}",
       "none": "Az általunk olvasott forrásokban nincs rendőrségi vagy tartományi forgalmi bejelentés – {road}.",
       "error": "A rendőrségi és tartományi forgalmi bejelentéseket most nem sikerült beolvasni.",
-      "more": "További bejelentések: {n} — a lámpába beleszámítanak.",
       "truncated": "Ennek az autópályának több bejelentése van, mint amennyit az oldal egyszerre beolvas; a lista hiányos.",
       "coverage": "Aktuális rendőrségi és tartományi forgalmi bejelentéseket itt olvasunk ezekre: {held}.",
       "coverageMissing": "Ezekre nincs saját aktuális rendőrségi forrásunk: {missing} — ott a lámpa legfeljebb sárga.",
@@ -682,7 +677,6 @@
       "bw": "Állandó terelőút: {u}",
       "between": "{a} – {b}",
       "coverage": "Kitáblázott terelőutakat itt Észak-Rajna-Vesztfáliára, Baden-Württembergre és Hamburgra mutatunk. Schleswig-Holstein terelőútvonalait is ismerjük, de nincsenek autópályához kötve. A terelőutak nem adnak színt a lámpának.",
-      "moreBw": "További állandó terelőutak ezen az autópályán: {n}.",
       "signed": "Kitáblázott terelőutak",
       "hhHead": "Kitáblázott autópálya-terelőutak a közelben (460/455 tábla)",
       "nearest": "legközelebbi szakasz: {street}"
@@ -954,7 +948,7 @@
       },
       "spaces": "{n} hely",
       "truck": "{n} kamionhely",
-      "noLive": "Élő foglaltság csak ott, ahol az üzemeltető közzéteszi — kérdezze meg asszisztensét.",
+      "noLive": "Élő foglaltság csak ott, ahol az üzemeltető közzéteszi.",
       "free": "{n} szabad",
       "pct": "{p} % foglalt",
       "full": "tele",
@@ -1668,7 +1662,6 @@
       "head": "Rövid távon tervezett útfelújítások (az Autobahn GmbH tervezése)",
       "planned": "tervezett: {span}",
       "now": "a terv szerint most: {span}",
-      "more": "+{n} további",
       "note": "A rövid idejű útfelújításokat rövid határidővel tervezik és gyakran módosítják; nem helyettesítik sem a túlméretes és nehéz szállítmányokra vonatkozó engedélyt, sem az útvonal ellenőrzését indulás előtt (a kiadó megjegyzésének saját fordítása)."
     },
     "longHead": "Egy napnál hosszabb teljes lezárások",

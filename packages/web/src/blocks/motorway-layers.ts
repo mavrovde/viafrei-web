@@ -622,10 +622,12 @@ export function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   // every OpenStreetMap row the card counts is listed (prod 2026-12-15: A3 counted 30, listed 20), the long list folded
   const osmRows = osmAll;
   const fam = (rows: readonly Record<string, unknown>[]): Set<string> => new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
-  const plus = (n: number): string => (n > 0 ? `<p class="pcard__note">+${String(n)}</p>` : "");
-  const officialPart = official.length === 0 ? "" : listMore(lang, official.map((x) => speedRow(lang, x))) + plus(more) + datesHtml(lang, official) + creditsFor(lang, r, fam(official));
+  // review of #200: the page asks every location the API gives (`MOTORWAY_SPEED_ROWS`, its most); a corridor holding more
+  // says so in words (the source's batch, the rest not listed), never a bare "+N"
+  const plus = (n: number, given: number): string => (n > 0 ? `<p class="pcard__note">${esc(fill(c.mw.panels.speedMore, { n, m: given }))}</p>` : "");
+  const officialPart = official.length === 0 ? "" : listMore(lang, official.map((x) => speedRow(lang, x))) + plus(more, listed.length) + datesHtml(lang, official) + creditsFor(lang, r, fam(official));
   const osmList = listMore(lang, osmRows.map((x) => speedRow(lang, x)), CARD_FIRST, "pcard__list");
-  const osm = osmRows.length === 0 ? "" : `<div class="pcard__osm">${osmList}${plus(osmTotal - osmRows.length)}${creditsFor(lang, r, fam(osmRows))}${offerHtml(lang)}</div>`;
+  const osm = osmRows.length === 0 ? "" : `<div class="pcard__osm">${osmList}${plus(osmTotal - osmRows.length, osmRows.length)}${creditsFor(lang, r, fam(osmRows))}${offerHtml(lang)}</div>`;
   return cardHtml(lang, "speed", c.mw.cards.kind.speed, official.length + osmAll.length, freshHtml(lang, r, now), `<p class="pcard__note">${esc(c.place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"))}</p>${officialPart}${osm}`);
 }
 

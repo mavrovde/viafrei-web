@@ -173,7 +173,6 @@
       },
       "listsHead": "Spærringer, køer og vejarbejde på {road}",
       "noneHere": "ingen",
-      "more": "og {n} mere – din AI-assistent nævner dem alle",
       "landFrom": "herfra {land}",
       "length": "ca. {km} langs punkterne i Location Code List (skematisk)"
     },
@@ -242,7 +241,8 @@
       "refBlock": "Broer og grænser",
       "checked": "kontrolleret {t}",
       "never": "endnu ikke læst",
-      "onAsk": "priser ved forespørgsel"
+      "onAsk": "priser ved forespørgsel",
+      "speedMore": "Kilden returnerer {m} steder ad gangen; {n} flere på denne motorvej er ikke vist."
     },
     "ampel": {
       "head": "Trafiklys for {road}",
@@ -372,9 +372,7 @@
       "along": "langs motorvejen",
       "none": "Her har vi ingen parkeringsplads.",
       "error": "Parkeringspladserne kan ikke læses lige nu.",
-      "cap": "Vist: {n} af {m} – først dem med ledige pladser, derefter i rækkefølge langs vejen. Vælg en strækning for at se alle.",
       "noLive": "Intet tal for ledige pladser: operatøren melder ingen.",
-      "osmCap": "Vist: {n} af {m}, i rækkefølge langs vejen. Vælg en strækning for at se alle.",
       "osm": "Flere parkeringspladser og parkeringshuse ifølge OpenStreetMap",
       "offer": "Disse poster stammer fra vores database, der er afledt af OpenStreetMap. En fuldstændig, maskinlæsbar kopi (CSV) under ODbL 1.0 sender vi gratis på forespørgsel – kontaktoplysninger i {link}.",
       "offerLink": "kolofonen",
@@ -391,7 +389,6 @@
       "error": "Ladestationerne kan ikke læses lige nu.",
       "none": "Her har vi ingen ladestation.",
       "read": "Ladestationer læst {t}; hvert punkts status med dets eget tidspunkt.",
-      "cap": "Vist: {n} af {m} – først dem med et ledigt ladepunkt, derefter i rækkefølge langs vejen. Vælg en strækning for at se alle.",
       "anchors": "Ladestationer inden for {d} af tilslutningsanlæg og rastepladser."
     },
     "fuel": {
@@ -415,7 +412,6 @@
       "none": "Autobahn GmbH varsler ingen totalspærring på denne motorvej de næste {d} dage (pr. {t}).",
       "noneStretch": "Autobahn GmbH varsler ingen totalspærring på denne strækning de næste {d} dage (pr. {t}); for hele motorvejen skal du fjerne markeringen.",
       "from": "fra {t}",
-      "more": "og {n} mere – din AI-assistent nævner dem alle",
       "error": "De planlagte spærringer kan ikke læses lige nu.",
       "n": {
         "one": "{n} planlagt totalspærring",
@@ -647,7 +643,6 @@
       "alsoBy": "også meldt af: {list}",
       "none": "Ingen trafikmelding fra politi eller delstater på {road} i de kilder, vi læser.",
       "error": "Trafikmeldingerne fra politi og delstater kunne ikke læses lige nu.",
-      "more": "Flere meldinger: {n} — de tæller med i trafiklyset.",
       "truncated": "På denne motorvej er der flere meldinger, end siden læser på én gang; listen er ufuldstændig.",
       "coverage": "Aktuelle trafikmeldinger fra politi og delstater læser vi her for: {held}.",
       "coverageMissing": "For {missing} har vi ingen aktuel egen kilde fra politiet — dér er trafiklyset højst gult.",
@@ -682,7 +677,6 @@
       "bw": "Fast omkørsel {u}",
       "between": "fra {a} til {b}",
       "coverage": "Skiltede omkørsler viser vi her for Nordrhein-Westfalen, Baden-Württemberg og Hamborg. Slesvig-Holstens omkørselsruter har vi også, men de er ikke knyttet til nogen motorvej. Omkørsler giver ikke trafiklyset nogen farve.",
-      "moreBw": "Flere faste omkørsler på denne motorvej: {n}.",
       "signed": "Skiltede omkørsler",
       "hhHead": "Skiltede omkørsler for motorvejstrafik i nærheden (tavle 460/455)",
       "nearest": "nærmeste strækning: {street}"
@@ -954,7 +948,7 @@
       },
       "spaces": "pladser: {n}",
       "truck": "lastbilpladser: {n}",
-      "noLive": "Live-belægning kun, hvor operatøren offentliggør den — spørg din assistent.",
+      "noLive": "Live-belægning kun, hvor operatøren offentliggør den.",
       "free": "ledige: {n}",
       "pct": "{p} % optaget",
       "full": "fuldt",
@@ -1668,7 +1662,6 @@
       "head": "Kortvarigt planlagte vejarbejder (Autobahn GmbH's planlægning)",
       "planned": "planlagt {span}",
       "now": "ifølge planen nu, {span}",
-      "more": "+{n} flere",
       "note": "Kortvarige vejarbejder planlægges med kort varsel og ændres ofte; de erstatter hverken en tilladelse til særtransport og tung transport eller kontrollen af ruten før afgang (vores oversættelse af udgiverens bemærkning)."
     },
     "longHead": "Fulde spærringer i mere end en dag",

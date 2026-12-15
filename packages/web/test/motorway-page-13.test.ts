@@ -412,7 +412,7 @@ describe("the motorway page from the API", () => {
     // the empty card stands in the quiet line ("none"), as every card that lists nothing
     expect(first(html, "#mw-quiet #mwk-jams")).not.toBeNull();
     expect(first(html, ".motorway__more")).toBeNull();
-    expect(html).not.toContain(fill(BLOCKS_COPY.en.mw.page.more, { n: 6 }));
+    expect(html).not.toContain("names them all");
   });
 
   it("the hours' levels: none, one, two or three, more; a day without a jam says it was quiet", () => {
@@ -744,6 +744,16 @@ describe("an exit page's API reads", () => {
 // none and sent the rest to "your AI assistant". The site answers in full: every card's count is the rows it lists, and
 // every row the API holds is listed (the card pager folds the long lists; this render, unpaged, holds every row)
 describe("every card lists every row it counts", () => {
+  it("review of #200: no copy left that counts rows a card does not list or sends the reader to an assistant", () => {
+    const gone: readonly (readonly string[])[] = [["mw", "page", "more"], ["mw", "planned", "more"], ["mw", "parking", "cap"], ["mw", "parking", "osmCap"], ["mw", "charging", "cap"], ["mw", "messages", "more"], ["mw", "detours", "moreBw"], ["state", "akd", "more"]];
+    const at = (o: unknown, path: readonly string[]): unknown => path.reduce<unknown>((x, k) => (typeof x === "object" && x !== null ? (x as Record<string, unknown>)[k] : undefined), o);
+    for (const [lang, copy] of Object.entries(BLOCKS_COPY)) {
+      for (const path of gone) expect(at(copy, path), `${lang} ${path.join(".")}`).toBeUndefined();
+      expect(copy.place.parking.noLive, lang).not.toMatch(/assist|асист|ассист|asystent|asisten|βοηθ|asszisztens|asistan/iu);
+    }
+    expect(Object.keys(BLOCKS_COPY)).toHaveLength(22);
+  });
+
   type Rows = Record<string, unknown>[];
   const times = (rows: Rows, n: number, key: string): Rows => Array.from({ length: n }, (_, k) => ({ ...rows[k % rows.length], [key]: `${key}-${String(k)}` }));
   const countOf = (html: string, kind: string): number => Number(new RegExp(`id="mwk-${kind}"[^>]*>[\\s\\S]*?<data class="mwk__n" value="(\\d+)"`, "u").exec(html)?.[1] ?? NaN);
@@ -784,7 +794,7 @@ describe("every card lists every row it counts", () => {
       listed += n;
     }
     expect(listed).toBe(230);
-    expect(html).not.toContain(BLOCKS_COPY.en.mw.page.more.split("{n}")[1]!);
+    expect(html).not.toContain("names them all");
   });
 
   it("a card under a road-wide count beyond its rows (a stretch's, a position's) counts the rows it lists", () => {
@@ -821,7 +831,7 @@ describe("every card lists every row it counts", () => {
     expect(all(html, "#mwk-charging li")).toHaveLength(55);
     expect(countOf(html, "speed")).toBe(33);
     expect(lisOf(html, "speed")).toBe(33);
-    for (const k of ["cap", "osmCap"] as const) expect(html).not.toContain(BLOCKS_COPY.de.mw.parking[k].split("{n}")[0]!);
-    expect(html).not.toContain(BLOCKS_COPY.de.mw.charging.cap.split("{n}")[0]!);
+    // no "Gezeigt: n von m" line (the retired parking, OSM and charging caps)
+    expect(html).not.toMatch(/Gezeigt: \d+ von \d+/u);
   });
 });

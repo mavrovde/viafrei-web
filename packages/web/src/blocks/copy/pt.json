@@ -173,7 +173,6 @@
       },
       "listsHead": "Cortes, filas e obras na {road}",
       "noneHere": "nenhum",
-      "more": "e mais {n} – o seu assistente de IA indica-os todos",
       "landFrom": "a partir daqui {land}",
       "length": "cerca de {km} ao longo dos pontos da Location Code List (esquemático)"
     },
@@ -242,7 +241,8 @@
       "refBlock": "Pontes e fronteiras",
       "checked": "verificado {t}",
       "never": "ainda sem leitura",
-      "onAsk": "preços a pedido"
+      "onAsk": "preços a pedido",
+      "speedMore": "A fonte devolve {m} locais de cada vez; outros {n} nesta autoestrada não são listados."
     },
     "ampel": {
       "head": "Semáforo para a {road}",
@@ -372,9 +372,7 @@
       "along": "ao longo da autoestrada",
       "none": "Aqui não temos nenhum parque de estacionamento.",
       "error": "Os parques de estacionamento não estão legíveis neste momento.",
-      "cap": "Mostrados: {n} de {m} – primeiro os que indicam lugares livres, depois pela ordem do traçado. Escolha um troço para ver todos.",
       "noLive": "Sem indicação de lugares livres: o operador não os comunica.",
-      "osmCap": "Mostrados: {n} de {m}, pela ordem do traçado. Escolha um troço para ver todos.",
       "osm": "Mais parques de estacionamento cartografados pelo OpenStreetMap",
       "offer": "Estes registos vêm da nossa base de dados derivada do OpenStreetMap. Enviamos gratuitamente, a pedido, uma cópia completa legível por máquina (CSV) sob a ODbL 1.0 – contactos na {link}.",
       "offerLink": "informação legal",
@@ -391,7 +389,6 @@
       "error": "Os postos de carregamento não estão legíveis neste momento.",
       "none": "Aqui não temos nenhum posto de carregamento.",
       "read": "Postos de carregamento lidos às {t}; o estado de cada ponto com a sua própria hora.",
-      "cap": "Mostrados: {n} de {m} – primeiro os que têm um ponto livre, depois pela ordem do traçado. Escolha um troço para ver todos.",
       "anchors": "Postos de carregamento até {d} dos nós e das áreas de serviço."
     },
     "fuel": {
@@ -415,7 +412,6 @@
       "none": "A Autobahn GmbH não anuncia nenhum corte total nesta autoestrada para os próximos {d} dias (dados das {t}).",
       "noneStretch": "A Autobahn GmbH não anuncia nenhum corte total neste troço para os próximos {d} dias (dados das {t}); para toda a autoestrada, anule a seleção.",
       "from": "a partir de {t}",
-      "more": "e mais {n} – o seu assistente de IA indica-os todos",
       "error": "Os cortes programados não estão legíveis neste momento.",
       "n": {
         "one": "{n} corte total programado",
@@ -647,7 +643,6 @@
       "alsoBy": "também comunicado por: {list}",
       "none": "Nenhuma comunicação da polícia ou dos estados federados na {road} nas fontes que lemos.",
       "error": "Não foi possível ler as comunicações da polícia e dos estados federados neste momento.",
-      "more": "Mais comunicações: {n} — contam para o semáforo.",
       "truncated": "Esta autoestrada tem mais comunicações do que a página lê de uma vez; a lista está incompleta.",
       "coverage": "Aqui lemos as comunicações atuais da polícia e dos estados federados para: {held}.",
       "coverageMissing": "Para {missing} não temos nenhuma fonte atual própria da polícia — aí o semáforo está, no máximo, amarelo.",
@@ -682,7 +677,6 @@
       "bw": "Desvio permanente {u}",
       "between": "de {a} a {b}",
       "coverage": "Os desvios sinalizados são mostrados aqui para a Renânia do Norte-Vestefália, Baden-Württemberg e Hamburgo. Também temos os percursos de desvio de Schleswig-Holstein, mas não estão associados a nenhuma autoestrada. Os desvios não dão cor ao semáforo.",
-      "moreBw": "Mais desvios permanentes nesta autoestrada: {n}.",
       "signed": "Desvios sinalizados",
       "hhHead": "Desvios sinalizados para o trânsito de autoestrada nas proximidades (sinais 460/455)",
       "nearest": "troço mais próximo: {street}"
@@ -955,7 +949,7 @@
       },
       "spaces": "lugares: {n}",
       "truck": "lugares para pesados: {n}",
-      "noLive": "Ocupação em direto apenas onde o operador a publica — pergunte ao seu assistente.",
+      "noLive": "Ocupação em direto apenas onde o operador a publica.",
       "free": "livres: {n}",
       "pct": "ocupação de {p}%",
       "full": "cheio",
@@ -1669,7 +1663,6 @@
       "head": "Obras planeadas a curto prazo (planeamento da Autobahn GmbH)",
       "planned": "prevista {span}",
       "now": "segundo o plano agora, {span}",
-      "more": "+{n} mais",
       "note": "As obras de curta duração são planeadas com pouca antecedência e mudam com frequência; não substituem nem uma autorização para transportes especiais e pesados nem a verificação do percurso antes de partir (a nossa tradução da nota do editor)."
     },
     "longHead": "Cortes totais há mais de um dia",

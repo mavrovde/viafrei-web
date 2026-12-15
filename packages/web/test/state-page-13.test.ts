@@ -470,7 +470,7 @@ describe("the Land's roadworks of the week and its most affected stations (the m
     expect(all(html, "li").map((x) => text(x).split(" ")[0])).toEqual(["A1", "A3", "A2", "A43", "A44", "A45"]);
     expect(all(html, ".statepage__more li").map((x) => text(x).split(" ")[0])).toEqual(["A45"]);
     expect(text(one(html, ".statepage__more summary"))).toBe(fill(BLOCKS_COPY.de.mw.cards.showAll, { n: 6 }));
-    expect(html).not.toContain(fill(W.akd.more, { n: 1 }));
+    expect(html).not.toContain("+1");
     expect(text(one(html, ".statepage__method"))).toBe(W.akd.note);
     expect(all(html, "a").filter((x) => x.attrs["translate"] === "no").map((x) => x.attrs["href"])).toEqual(["/de/autobahn/a1", "/de/autobahn/a3", "/de/autobahn/a2", "/de/autobahn/a43", "/de/autobahn/a44", "/de/autobahn/a45"]);
   });

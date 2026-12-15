@@ -173,7 +173,6 @@
       },
       "listsHead": "Closures, jams and roadworks on the {road}",
       "noneHere": "none",
-      "more": "and {n} more – your AI assistant names them all",
       "landFrom": "from here {land}",
       "length": "about {km} along the points of the Location Code List (schematic)"
     },
@@ -242,7 +241,8 @@
       "refBlock": "Bridges and borders",
       "checked": "checked {t}",
       "never": "not read yet",
-      "onAsk": "prices on request"
+      "onAsk": "prices on request",
+      "speedMore": "The source returns {m} locations at once; {n} more on this motorway are not listed."
     },
     "ampel": {
       "head": "Traffic light for the {road}",
@@ -372,9 +372,7 @@
       "along": "along the motorway",
       "none": "We hold no car park here.",
       "error": "The car parks cannot be read right now.",
-      "cap": "Shown: {n} of {m} – first those reporting free spaces, then in road order. Choose a stretch to see all.",
       "noLive": "No free-space figure: the operator reports none.",
-      "osmCap": "Shown: {n} of {m}, in road order. Choose a stretch to see all.",
       "osm": "More car parks mapped by OpenStreetMap",
       "offer": "These entries come from our database derived from OpenStreetMap. We send a complete machine-readable copy (CSV) under the ODbL 1.0 free of charge on request – contact details in the {link}.",
       "offerLink": "imprint",
@@ -391,7 +389,6 @@
       "error": "The charging stations cannot be read right now.",
       "none": "We hold no charging station here.",
       "read": "Charging stations read {t}; each point's status with its own time.",
-      "cap": "Shown: {n} of {m} – first those with a free point, then in road order. Choose a stretch to see all.",
       "anchors": "Charging stations within {d} of the junctions and service areas."
     },
     "fuel": {
@@ -415,7 +412,6 @@
       "none": "Autobahn GmbH announces no full closure on this motorway for the next {d} days (as of {t}).",
       "noneStretch": "Autobahn GmbH announces no full closure in this stretch for the next {d} days (as of {t}); for the whole motorway, clear the selection.",
       "from": "from {t}",
-      "more": "and {n} more – your AI assistant names them all",
       "error": "The planned closures cannot be read right now.",
       "n": {
         "one": "{n} planned full closure",
@@ -647,7 +643,6 @@
       "alsoBy": "also reported by: {list}",
       "none": "No police or state traffic message on the {road} in the sources we read.",
       "error": "The police and state traffic messages could not be read right now.",
-      "more": "{n} more messages — they count in the traffic light.",
       "truncated": "This motorway has more messages than the page reads at once; the list is incomplete.",
       "coverage": "We read current police and state traffic messages here for: {held}.",
       "coverageMissing": "For {missing} we hold no current police source of its own — there the traffic light is yellow at best.",
@@ -682,7 +677,6 @@
       "bw": "Standing detour {u}",
       "between": "from {a} to {b}",
       "coverage": "Signed detours are shown here for North Rhine-Westphalia, Baden-Württemberg and Hamburg. We also hold Schleswig-Holstein's detour routes, but they are not tied to a motorway. Detours give the traffic light no colour.",
-      "moreBw": "{n} more standing detours on this motorway.",
       "signed": "Signed detours",
       "hhHead": "Signed motorway detours nearby (signs 460/455)",
       "nearest": "nearest section: {street}"
@@ -954,7 +948,7 @@
       },
       "spaces": "{n} spaces",
       "truck": "{n} lorry spaces",
-      "noLive": "Live occupancy only where the operator publishes it — ask your assistant.",
+      "noLive": "Live occupancy only where the operator publishes it.",
       "free": "{n} free",
       "pct": "{p} % occupied",
       "full": "full",
@@ -1668,7 +1662,6 @@
       "head": "Short-notice planned roadworks (Autobahn GmbH plan)",
       "planned": "planned {span}",
       "now": "planned for now, {span}",
-      "more": "+{n} more",
       "note": "Short-duration roadworks are planned at short notice and often changed; they replace neither a permit for oversize and heavy transport nor the route check before setting off (our translation of the publisher's note)."
     },
     "longHead": "Full closures for more than a day",

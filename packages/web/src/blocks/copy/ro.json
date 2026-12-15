@@ -182,7 +182,6 @@
       },
       "listsHead": "Închideri, ambuteiaje și lucrări pe {road}",
       "noneHere": "niciuna",
-      "more": "și încă {n} – asistentul tău AI le numește pe toate",
       "landFrom": "de aici {land}",
       "length": "aproximativ {km} de-a lungul punctelor din Location Code List (schematic)"
     },
@@ -252,7 +251,8 @@
       "refBlock": "Poduri și frontiere",
       "checked": "verificat {t}",
       "never": "încă necitit",
-      "onAsk": "prețuri la cerere"
+      "onAsk": "prețuri la cerere",
+      "speedMore": "Sursa returnează {m} locații o dată; alte {n} de pe această autostradă nu sunt listate."
     },
     "ampel": {
       "head": "Semafor pentru {road}",
@@ -385,9 +385,7 @@
       "along": "pe traseu",
       "none": "Aici nu avem nicio parcare.",
       "error": "Parcările nu pot fi citite acum.",
-      "cap": "Afișate: {n} din {m} – întâi cele cu date despre locuri libere, apoi în ordinea drumului. Alegeți o porțiune pentru toate.",
       "noLive": "Fără date despre locuri libere: operatorul nu raportează.",
-      "osmCap": "Afișate: {n} din {m}, în ordinea drumului. Alegeți o porțiune pentru toate.",
       "osm": "Alte parcări, conform OpenStreetMap",
       "offer": "Aceste informații provin din baza noastră de date derivată din OpenStreetMap. Trimitem gratuit, la cerere, o copie completă, în format citibil automat (CSV), sub licența ODbL 1.0 – date de contact în {link}.",
       "offerLink": "„Date legale”",
@@ -404,7 +402,6 @@
       "error": "Stațiile de încărcare nu pot fi citite acum.",
       "none": "Aici nu avem nicio stație de încărcare.",
       "read": "Stații de încărcare citite {t}; starea fiecărui punct cu ora sa.",
-      "cap": "Afișate: {n} din {m} – întâi cele cu un punct liber, apoi în ordinea drumului. Alegeți o porțiune pentru toate.",
       "anchors": "Stații de încărcare până la {d} de noduri și zonele de servicii."
     },
     "fuel": {
@@ -428,7 +425,6 @@
       "none": "Pentru următoarele {d} zile Autobahn GmbH nu anunță nicio închidere totală pe această autostradă (situația la {t}).",
       "noneStretch": "Pe acest tronson Autobahn GmbH nu anunță nicio închidere totală pentru următoarele {d} zile (situația la {t}); pentru întreaga autostradă, anulați selecția.",
       "from": "de la {t}",
-      "more": "și încă {n} – asistentul tău AI le numește pe toate",
       "error": "Închiderile planificate nu pot fi citite acum.",
       "n": {
         "one": "{n} închidere totală planificată",
@@ -672,7 +668,6 @@
       "alsoBy": "semnalat și de: {list}",
       "none": "Niciun mesaj al poliției sau al landurilor pe {road} în sursele citite.",
       "error": "Mesajele poliției și ale landurilor nu au putut fi citite acum.",
-      "more": "Încă {n} mesaje — ele contează în semafor.",
       "truncated": "Pe această autostradă există mai multe mesaje decât citește pagina deodată; lista este incompletă.",
       "coverage": "Citim aici mesaje actuale ale poliției și ale landurilor pentru: {held}.",
       "coverageMissing": "Pentru {missing} nu avem o sursă proprie actuală a poliției — acolo semaforul este cel mult galben.",
@@ -708,7 +703,6 @@
       "bw": "Ocolire permanentă {u}",
       "between": "de la {a} la {b}",
       "coverage": "Ocolirile semnalizate le arătăm aici pentru Renania de Nord-Westfalia, Baden-Württemberg și Hamburg. Avem și traseele de ocolire din Schleswig-Holstein, dar ele nu sunt legate de o autostradă. Ocolirile nu dau culoare semaforului.",
-      "moreBw": "Încă {n} ocoliri permanente pe această autostradă.",
       "signed": "Ocoliri semnalizate",
       "hhHead": "Rute ocolitoare semnalizate pentru autostradă în apropiere (indicatoarele 460/455)",
       "nearest": "cel mai apropiat tronson: {street}"
@@ -983,7 +977,7 @@
       },
       "spaces": "{n} locuri",
       "truck": "{n} locuri pentru camioane",
-      "noLive": "Gradul de ocupare live doar unde operatorul îl publică — întrebați asistentul.",
+      "noLive": "Gradul de ocupare live doar unde operatorul îl publică.",
       "free": "{n} libere",
       "pct": "ocupat {p} %",
       "full": "plin",
@@ -1712,7 +1706,6 @@
       "head": "Lucrări planificate pe termen scurt (planificarea Autobahn GmbH)",
       "planned": "planificat {span}",
       "now": "conform planului acum, {span}",
-      "more": "+{n} altele",
       "note": "Lucrările de scurtă durată sunt planificate cu puțin timp înainte și se schimbă des; ele nu înlocuiesc nici o autorizație pentru transporturi agabaritice și grele, nici verificarea traseului înainte de plecare (traducerea noastră a notei editorului)."
     },
     "longHead": "Închideri totale de mai mult de o zi",

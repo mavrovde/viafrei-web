@@ -75,7 +75,7 @@ export async function resolvePlacePage(
   if (r.kind === "missing") return byName(lang, slug, o.index, within());
   if (r.kind !== "place") return { kind: "unavailable" };
   // #938 E1 without a script: a stop's departures steps the address asks for, opened in place (no address, no read)
-  const html = await openDeparturesSteps(r.place.html, o.open, { cache: o.api, timeoutMs: within() });
+  const html = await openDeparturesSteps(r.place.html, o.open, { cache: o.api, timeoutMs: within(), endsAt });
   return { kind: "page", place: html === r.place.html ? r.place : { ...r.place, html }, slug };
 }
 

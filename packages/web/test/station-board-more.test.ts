@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { cardMoreRoute } from "../src/lib/card-more.js";
-import { createApiCache, type ApiCache } from "../src/api/cache.js";
+import { createApiCache, type ApiCache, type CachedReadOptions } from "../src/api/cache.js";
 import { API_BASE, createApiMock, snapshotOf, type MockReply } from "./api-mock.js";
 import { boardCard, STATION_LIMITS } from "../src/blocks/station-page.js";
 import { boardMoreAskOf, STATION_BOARD_STEPS } from "../src/blocks/station-board-more.js";
@@ -41,7 +41,7 @@ function api(rows: readonly Row[]) {
   const m = createApiMock({ fields: "all", respond: { listStationDepartures: station(rows) } });
   const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
   const lanes: unknown[] = [];
-  const spied: ApiCache = { ...cache, get: ((path: never, params: never, o?: { first?: boolean }) => (lanes.push(o?.first ?? "card"), cache.get(path, params, o))) as ApiCache["get"] };
+  const spied: ApiCache = { ...cache, get: ((path: never, params: never, o: CachedReadOptions = {}) => (lanes.push(o.first ?? "card"), cache.get(path, params, o))) as ApiCache["get"] };
   return { m, lanes, o: { cache: spied, timeoutMs: 1000, now: () => NOW } };
 }
 const pageRead = (rows: readonly Row[]): BlockRead => {
@@ -96,7 +96,7 @@ describe("a station board lists every row of its window (2026-12-15)", () => {
     const { m, o } = api(rows);
     const at = `/fragment/more?card=board&lang=de&station=koeln-hbf&side=dep&after=2026-12-01T19%3A05%3A00Z&skip=2&until=2026-12-01T19%3A45%3A34Z&steps=${String(STATION_BOARD_STEPS)}`;
     const html = await (await cardMoreRoute(ask(at), o)).text();
-    expect(html).not.toContain("<details");
+    expect(first(html, "details")).toBeNull();
     expect(text(one(html, "p.pcard__note"))).toBe(fill(W.boardMore, { n: 8 }));
     for (const bad of [
       at.replace(`steps=${String(STATION_BOARD_STEPS)}`, `steps=${String(STATION_BOARD_STEPS + 1)}`),

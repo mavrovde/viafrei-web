@@ -281,7 +281,10 @@ describe("the first render waits at most the tile deadline (review 2.3.6)", () =
     expect(page).not.toContain("8 s");
     const route = readFileSync(join(import.meta.dirname, "..", "src", "pages", "[lang]", "autobahn", "[road]", "[...rest].astro"), "utf8");
     expect(route).toMatch(/const \{ timeoutMs \} = withinBudget\(\{[^}]*timeoutMs: env\.placeTimeoutMs[^}]*\}, Astro\.locals\.budgetEndsAt\);/);
-    expect(/const a = [^;]*resolveMotorwayPage\([^;]*\);/.exec(route)?.[0] ?? "").toMatch(/catalogue: sitemapApiCache\(env\.apiUrl\), timeoutMs \}/);
+    const read = /const a = [^;]*resolveMotorwayPage\([^;]*\);/.exec(route)?.[0] ?? "";
+    expect(read).toMatch(/catalogue: sitemapApiCache\(env\.apiUrl\), timeoutMs, /);
+    // review of #200: the conditions' later pages share the request's budget too
+    expect(read).toContain("{ endsAt: Astro.locals.budgetEndsAt }");
   });
   it("an API slower than the deadline: the page gets no block, in about the deadline, and the bar is still offered", async () => {
     const { execFileSync } = await import("node:child_process");

@@ -182,7 +182,6 @@
       },
       "listsHead": "Slēgti posmi, sastrēgumi un ceļa darbi uz {road}",
       "noneHere": "nav",
-      "more": "un vēl {n} – jūsu MI asistents nosauks tos visus",
       "landFrom": "no šejienes {land}",
       "length": "aptuveni {km} pa Vietu kodu saraksta punktiem (shematiski)"
     },
@@ -252,7 +251,8 @@
       "refBlock": "Tilti un robežas",
       "checked": "pārbaudīts {t}",
       "never": "vēl nav nolasīts",
-      "onAsk": "cenas pēc pieprasījuma"
+      "onAsk": "cenas pēc pieprasījuma",
+      "speedMore": "Avots vienlaikus sniedz {m} vietas; vēl {n} uz šīs automaģistrāles nav uzskaitītas."
     },
     "ampel": {
       "head": "Luksofors: autobāns {road}",
@@ -385,9 +385,7 @@
       "along": "gar autobānu",
       "none": "Šeit mums nav nevienas stāvvietas.",
       "error": "Stāvvietas pašlaik nevar nolasīt.",
-      "cap": "Parādīts: {n} no {m} – vispirms tās, kas ziņo brīvas vietas, tad ceļa secībā. Izvēlieties posmu, lai redzētu visas.",
       "noLive": "Brīvo vietu skaita nav: operators to neziņo.",
-      "osmCap": "Parādīts: {n} no {m}, ceļa secībā. Izvēlieties posmu, lai redzētu visas.",
       "osm": "Vairāk autostāvvietu, kas atzīmētas OpenStreetMap",
       "offer": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no OpenStreetMap. Pēc pieprasījuma bez maksas nosūtām pilnu mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
       "offerLink": "rekvizītos",
@@ -404,7 +402,6 @@
       "error": "Uzlādes stacijas pašlaik nevar nolasīt.",
       "none": "Šeit mums nav nevienas uzlādes stacijas.",
       "read": "Uzlādes stacijas nolasītas {t}; katra punkta statuss ar savu laiku.",
-      "cap": "Parādīts: {n} no {m} – vispirms tās, kurās ir brīvs punkts, tad ceļa secībā. Izvēlieties posmu, lai redzētu visas.",
       "anchors": "Uzlādes stacijas līdz {d} no mezgliem un atpūtas vietām."
     },
     "fuel": {
@@ -428,7 +425,6 @@
       "none": "Autobahn GmbH nākamajām {d} dienām uz šī autobāna pilnīgu slēgšanu neizziņo (dati uz: {t}).",
       "noneStretch": "Autobahn GmbH nākamajām {d} dienām šajā posmā pilnīgu slēgšanu neizziņo (dati uz: {t}); lai redzētu visu autobānu, noņemiet izvēli.",
       "from": "no {t}",
-      "more": "un vēl {n} – jūsu MI asistents nosauks tās visas",
       "error": "Plānotās slēgšanas pašlaik nevar nolasīt.",
       "n": {
         "zero": "{n} plānotas pilnīgas slēgšanas",
@@ -672,7 +668,6 @@
       "alsoBy": "ziņoja arī: {list}",
       "none": "Mūsu nolasītajos avotos uz {road} nav neviena policijas vai federālās zemes satiksmes ziņojuma.",
       "error": "Policijas un federālo zemju satiksmes ziņojumus pašlaik neizdevās nolasīt.",
-      "more": "Vēl ziņojumi: {n} — tie tiek ņemti vērā luksoforā.",
       "truncated": "Šim autobānam ir vairāk ziņojumu, nekā lapa nolasa vienlaikus; saraksts nav pilnīgs.",
       "coverage": "Šeit nolasām pašreizējos policijas un federālo zemju satiksmes ziņojumus: {held}.",
       "coverageMissing": "{missing} – mums nav pašreizēja sava policijas avota, tāpēc tur luksofors labākajā gadījumā ir dzeltens.",
@@ -708,7 +703,6 @@
       "bw": "Pastāvīgs apbraucamais ceļš {u}",
       "between": "no {a} līdz {b}",
       "coverage": "Norādītie apbraucamie ceļi šeit tiek rādīti Ziemeļreinai-Vestfālenei, Bādenei-Virtembergai un Hamburgai. Mums ir arī Šlēsvigas-Holšteinas apbraucamo ceļu maršruti, bet tie nav piesaistīti autobānam. Apbraucamie ceļi luksofora krāsu nenosaka.",
-      "moreBw": "Vēl pastāvīgi apbraucamie ceļi uz šī autobāna: {n}.",
       "signed": "Norādīti apbraucamie ceļi",
       "hhHead": "Norādītie autobānu apbraucamie ceļi tuvumā (zīmes 460/455)",
       "nearest": "tuvākais posms: {street}"
@@ -983,7 +977,7 @@
       },
       "spaces": "vietas: {n}",
       "truck": "kravas automašīnu vietas: {n}",
-      "noLive": "Tiešsaistes noslogojums tikai tur, kur operators to publicē — pajautājiet savam asistentam.",
+      "noLive": "Tiešsaistes noslogojums tikai tur, kur operators to publicē.",
       "free": "brīvas: {n}",
       "pct": "aizņemts {p} %",
       "full": "pilna",
@@ -1712,7 +1706,6 @@
       "head": "Īstermiņā plānoti ceļa darbi (Autobahn GmbH plānošana)",
       "planned": "plānots {span}",
       "now": "saskaņā ar plānu tagad, {span}",
-      "more": "+{n} vēl",
       "note": "Īslaicīgi ceļa darbi tiek plānoti īsā laikā un bieži mainīti; tie neaizstāj ne atļauju lielgabarīta un smagsvara pārvadājumiem, ne maršruta pārbaudi pirms izbraukšanas (mūsu izdevēja piezīmes tulkojums)."
     },
     "longHead": "Pilnīgas slēgšanas ilgāk par dienu",

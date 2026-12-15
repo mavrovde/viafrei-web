@@ -70,7 +70,7 @@ describe("the messages card (listMotorwayAlong messages)", () => {
     const c = BLOCKS_COPY.en.mw.messages;
     expect(all(html, "li")).toHaveLength(42);
     expect(/<data class="mwk__n" value="(\d+)"/u.exec(html)?.[1]).toBe("42");
-    expect(html).not.toContain(fill(c.more, { n: 2 }));
+    expect(html).not.toContain("more messages — they count");
     expect(html).toContain(fill(c.toldByLand, { n: 2 }));
     expect(html).toContain(c.truncated);
     expect(html).toContain(c.coverageNone);
@@ -140,7 +140,8 @@ describe("the bridges, detours and border crossings cards", () => {
     expect(lis).toHaveLength(2 + 10);
     expect(/<data class="mwk__n" value="(\d+)"/u.exec(de)?.[1]).toBe(String(all(de, "li").length));
     expect(all(de, ".motorway__list a.mw-in").map((e) => e.attrs["href"])).toContain("#mw-j-58-1-1001");
-    expect(de).not.toContain(fill(d.moreBw, { n: 2 }));
+    // no line counts detours it does not list (the retired `moreBw`, "{n} weitere Bedarfsumleitungen")
+    expect(de).not.toContain("weitere Bedarfsumleitungen");
     expect(de).toContain(d.hhHead);
     expect(text(first(de.slice(de.indexOf('<p class="pcard__subhead">')), "li") ?? { text: "" })).toContain("U 7");
     expect(first(detoursCard("en", r, NOW), ".motorway__list q")).toBeNull();

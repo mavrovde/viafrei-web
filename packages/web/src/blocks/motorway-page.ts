@@ -18,6 +18,7 @@
  * directions (`getMotorwayExit`). A read that fails says so in its card where today's does; nothing is guessed. No fuel datum is read here: the fuel card stays the person-gated
  * fragment the layout loads (`motorway-fuel.ts`).
  */
+import { SETTINGS } from "../lib/settings.js";
 import { esc, nowTitle, pageDescription as describe, type NowKind } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { numberFormat } from "../lib/intl-formats.js";
@@ -48,6 +49,8 @@ import { askHtml, banStatesOf, faqHtml, lorryBanHtml, plannedSituation, roadLeng
 
 /** How many days after today the lorry ban's outlook looks ahead (today's `lorryBanOutlook` default, the API's too). */
 export const BAN_DAYS = 7;
+/** Locations of each speed block a page asks (`WEB_MOTORWAY_SPEED_ROWS`, the API's most). */
+export const MOTORWAY_SPEED_ROWS = SETTINGS.motorwaySpeedRows;
 import { junctionAnchor, junctionOfName, landAnchor, motorwayFirstHtml, motorwayIntroHtml, usedAttributions, type RoadJunction } from "./motorway-first.js";
 import { junctionLinkHtml, junctionNameHtml, sectionNameHtml, wholeJunction } from "./junction-name.js";
 import { motorwaySearchHtml } from "./motorway-search.js";
@@ -691,6 +694,8 @@ export async function fetchMotorwayPageFromApi(
   cache: ApiCache,
   o: {
     readonly timeoutMs?: number;
+    /** The request's deadline (epoch ms, `locals.budgetEndsAt`): the conditions' later pages get what is left of it. */
+    readonly endsAt?: number;
     readonly segment?: string;
     readonly indexed?: boolean | Promise<boolean>;
     readonly find?: string;
@@ -716,6 +721,7 @@ export async function fetchMotorwayPageFromApi(
   // the two reads the page cannot stand without (the conditions and the junctions) are the page's own: they start before
   // any card read queued at the site's limiter, as a station's or a place's own read does (`first`)
   const own = { ...t, first: true };
+  const paged = { ...own, ...(o.endsAt === undefined ? {} : { endsAt: o.endsAt }) };
   const listP = readBlock(cache, lang, "/v1/motorways", { road }, own);
   const segment = o.segment;
   const exitP =
@@ -744,7 +750,7 @@ export async function fetchMotorwayPageFromApi(
   // one card-lane read, up to the pager's cap; a `?<card>=N` address asks no fewer
   const pages = Math.max(o.pages ?? 1, MOTORWAY_PAGER_PAGES_MAX);
   const lim = { limit: MOTORWAY_CONDITIONS_LIMIT };
-  const condP = o.choice === undefined ? readConditionsPages(cache, lang, { ...at, ...lim }, pages, own) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query, ...lim }, pages, own)));
+  const condP = o.choice === undefined ? readConditionsPages(cache, lang, { ...at, ...lim }, pages, paged) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query, ...lim }, pages, paged)));
   const chargingFilter = o.chargingFilter ?? NO_CHARGING_FILTER;
   // under a choice the bar still offers what the whole road holds: its unfiltered read beside the card's own
   const circleP = isChargingFiltered(chargingFilter) ? readBlock(cache, lang, "/v1/motorways/{road}/charging", at, t) : Promise.resolve(null);
@@ -779,7 +785,7 @@ export async function fetchMotorwayPageFromApi(
     readBlock(cache, lang, "/v1/motorways/{road}/parking-options", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/car-parks", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/charging", { ...at, ...o.charging }, t),
-    readBlock(cache, lang, "/v1/motorways/{road}/speed-cameras", at, t),
+    readBlock(cache, lang, "/v1/motorways/{road}/speed-cameras", { ...at, limit: MOTORWAY_SPEED_ROWS }, t),
     exitP,
     banP,
     circleP,

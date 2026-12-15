@@ -1065,7 +1065,7 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   // each row under its anchor (`<card>-r<k>`), which the place map's mark links (#1085 AC 2)
   const items = rows.map((x, k) => parkingRow(lang, id, x).replace(/^<li>/u, `<li id="${id}-r${String(k)}">`).replace(/<\/li>$/u, `${amenitiesHtml(lang, x["amenities"])}${nearsrc === "" ? "" : placeNearHtml(lang, x["nearbyAmenities"])}${placeChargerHtml(lang, x["nearestCharging"])}</li>`));
   const chips = amenityChipsHtml(lang, rows.map((x) => x["amenities"]));
-  // occupancy the terms gate (`termsRequired`) is withheld: the row stands without it, and the line says where to ask
+  // occupancy the terms gate (`termsRequired`) is withheld: the row stands without it, and the line says where it is published
   const live = withheld || id === "lorry" ? note(p.noLive) : "";
   // row #32: the SID figures withheld here are the click's (#707): the gate names the point and the sites
   const gateAt = from === null ? "" : `${from.lat.toFixed(6)},${from.lon.toFixed(6)}`;

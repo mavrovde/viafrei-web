@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import { DEPARTURES_MORE_HEADERS, DEPARTURES_STEPS_MAX, cardMoreRoute, carriesDeparturesFold, carriesPager, departuresFold, openDeparturesSteps, placeOpenOf } from "../src/lib/card-more.js";
+import { DEPARTURES_MORE_HEADERS, DEPARTURES_STEPS_MAX, DEPARTURES_STEPS_PER_REQUEST, cardMoreRoute, carriesDeparturesFold, carriesPager, departuresFold, openDeparturesSteps, placeOpenOf } from "../src/lib/card-more.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
 import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
@@ -136,9 +136,41 @@ describe("#938 E1: a stop's next departures through /fragment/more, from viafrei
     expect(await openDeparturesSteps(fold, `departures:2@${STOP}`, failed.o)).toBe(fold);
   });
 
-  it("the no-script ?stop=<id>&departures=N (1..6) is open=departures:N@<id>; anything else is nothing", () => {
+  it("security review of #200: one request opens at most DEPARTURES_STEPS_PER_REQUEST steps, however many it asks", async () => {
+    // a busy stop: a departure every minute for five hours, so every step has a next one
+    const times = Array.from({ length: 300 }, (_, i) => new Date(Date.parse(AFTER) + i * 60_000).toISOString().replace(".000Z", "Z"));
+    const { m, o } = api(boards(times));
+    const html = await openDeparturesSteps(departuresFold("de", AT, STOP, AFTER, 1), `departures:${String(DEPARTURES_STEPS_MAX)}@${STOP}`, o);
+    expect(DEPARTURES_STEPS_PER_REQUEST).toBe(6);
+    expect(m.calls.length).toBe(DEPARTURES_STEPS_PER_REQUEST);
+    // the fold past them links to its own step (one read), never to a page that would open them all again
+    const link = first(html, "details.pager .pcard__morebody a")!.attrs["href"]!.replace(/&amp;/gu, "&");
+    expect(link.startsWith("/fragment/more?card=departures&")).toBe(true);
+    expect(link).toContain(`steps=${String(DEPARTURES_STEPS_PER_REQUEST + 1)}`);
+  });
+
+  it("security review of #200: a chain of steps stops when the request's deadline is spent", async () => {
+    const times = Array.from({ length: 300 }, (_, i) => new Date(Date.parse(AFTER) + i * 60_000).toISOString().replace(".000Z", "Z"));
+    const spent = api(boards(times));
+    await openDeparturesSteps(departuresFold("de", AT, STOP, AFTER, 1), `departures:6@${STOP}`, { ...spent.o, endsAt: Date.now() - 1 });
+    expect(spent.m.calls.length).toBe(0);
+    // the first read takes the whole budget: no second one
+    const reply = boards(times);
+    const slow = api((url) => {
+      const until = Date.now() + 600;
+      while (Date.now() < until) {
+        // the read outlasts the request's budget
+      }
+      return reply(url);
+    });
+    await openDeparturesSteps(departuresFold("de", AT, STOP, AFTER, 1), `departures:6@${STOP}`, { ...slow.o, endsAt: Date.now() + 500 });
+    expect(slow.m.calls.length).toBe(1);
+  });
+
+  it("the no-script ?stop=<id>&departures=N (1..DEPARTURES_STEPS_PER_REQUEST) is open=departures:N@<id>; anything else is nothing", () => {
     expect(placeOpenOf(q(`stop=${encodeURIComponent(STOP)}&departures=2`))).toBe(`departures:2@${STOP}`);
-    for (const x of ["departures=2", "stop=x", "stop=x&departures=25", "stop=x&departures=100", "stop=x&departures=0", "stop=a%20b&departures=2"]) expect(placeOpenOf(q(x)), x).toBeNull();
+    expect(placeOpenOf(q(`stop=${encodeURIComponent(STOP)}&departures=6`))).toBe(`departures:6@${STOP}`);
+    for (const x of ["departures=2", "stop=x", "stop=x&departures=7", "stop=x&departures=24", "stop=x&departures=25", "stop=x&departures=100", "stop=x&departures=0", "stop=a%20b&departures=2"]) expect(placeOpenOf(q(x)), x).toBeNull();
   });
 });
 

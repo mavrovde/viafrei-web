@@ -173,7 +173,6 @@
       },
       "listsHead": "Fermetures, bouchons et travaux sur l’{road}",
       "noneHere": "aucun",
-      "more": "et {n} de plus – votre assistant IA les cite tous",
       "landFrom": "à partir d’ici {land}",
       "length": "environ {km} le long des points de la Location Code List (schématique)"
     },
@@ -242,7 +241,8 @@
       "refBlock": "Ponts et frontières",
       "checked": "vérifié {t}",
       "never": "pas encore lu",
-      "onAsk": "prix sur demande"
+      "onAsk": "prix sur demande",
+      "speedMore": "La source renvoie {m} emplacements à la fois ; {n} autres sur cette autoroute ne sont pas listés."
     },
     "ampel": {
       "head": "Feu tricolore pour l’{road}",
@@ -372,9 +372,7 @@
       "along": "le long de l’autoroute",
       "none": "Nous ne connaissons aucun parking ici.",
       "error": "Les parkings ne peuvent pas être lus pour le moment.",
-      "cap": "Affichés : {n} sur {m} – d’abord ceux qui signalent des places libres, puis dans l’ordre de la route. Choisissez un tronçon pour tout voir.",
       "noLive": "Pas de chiffre de places libres : l’exploitant n’en signale aucun.",
-      "osmCap": "Affichés : {n} sur {m}, dans l’ordre de la route. Choisissez un tronçon pour tout voir.",
       "osm": "Autres parkings cartographiés par OpenStreetMap",
       "offer": "Ces entrées proviennent de notre base de données dérivée d’OpenStreetMap. Sur demande, nous envoyons gratuitement une copie complète lisible par machine (CSV) sous licence ODbL 1.0 – coordonnées dans les {link}.",
       "offerLink": "mentions légales",
@@ -391,7 +389,6 @@
       "error": "Les stations de recharge ne peuvent pas être lues pour le moment.",
       "none": "Nous ne connaissons aucune station de recharge ici.",
       "read": "Stations de recharge lues : {t} ; l’état de chaque point avec sa propre heure.",
-      "cap": "Affichées : {n} sur {m} – d’abord celles avec un point libre, puis dans l’ordre de la route. Choisissez un tronçon pour tout voir.",
       "anchors": "Stations de recharge à moins de {d} des sorties et des aires de service."
     },
     "fuel": {
@@ -415,7 +412,6 @@
       "none": "L’Autobahn GmbH n’annonce aucune fermeture totale sur cette autoroute pour les {d} prochains jours (état : {t}).",
       "noneStretch": "L’Autobahn GmbH n’annonce aucune fermeture totale sur ce tronçon pour les {d} prochains jours (état : {t}) ; pour toute l’autoroute, effacez la sélection.",
       "from": "à partir de {t}",
-      "more": "et {n} de plus – votre assistant IA les cite toutes",
       "error": "Les fermetures prévues ne peuvent pas être lues pour le moment.",
       "n": {
         "one": "{n} fermeture totale prévue",
@@ -647,7 +643,6 @@
       "alsoBy": "également signalé par : {list}",
       "none": "Aucun message de trafic de la police ou d’un Land sur l’{road} dans les sources que nous lisons.",
       "error": "Les messages de trafic de la police et des Länder n’ont pas pu être lus pour le moment.",
-      "more": "Autres messages : {n} — ils comptent pour le feu tricolore.",
       "truncated": "Cette autoroute a plus de messages que la page n’en lit à la fois ; la liste est incomplète.",
       "coverage": "Nous lisons ici les messages de trafic actuels de la police et des Länder pour : {held}.",
       "coverageMissing": "Pour {missing}, nous ne disposons d’aucune source de police propre et à jour — le feu y est au mieux à l’orange.",
@@ -682,7 +677,6 @@
       "bw": "Déviation permanente {u}",
       "between": "de {a} à {b}",
       "coverage": "Les déviations signalées sont affichées ici pour la Rhénanie-du-Nord-Westphalie, le Bade-Wurtemberg et Hambourg. Nous disposons aussi des itinéraires de déviation du Schleswig-Holstein, mais ils ne sont rattachés à aucune autoroute. Les déviations n’influencent pas la couleur du feu.",
-      "moreBw": "Autres déviations permanentes sur cette autoroute : {n}.",
       "signed": "Déviations signalées",
       "hhHead": "Déviations autoroutières signalées à proximité (panneaux 460/455)",
       "nearest": "tronçon le plus proche : {street}"
@@ -955,7 +949,7 @@
       },
       "spaces": "places : {n}",
       "truck": "places poids lourds : {n}",
-      "noLive": "L’occupation en direct seulement là où l’exploitant la publie — demandez à votre assistant.",
+      "noLive": "L’occupation en direct seulement là où l’exploitant la publie.",
       "free": "libres : {n}",
       "pct": "occupé à {p} %",
       "full": "complet",
@@ -1669,7 +1663,6 @@
       "head": "Chantiers planifiés à court terme (planification de l'Autobahn GmbH)",
       "planned": "prévu {span}",
       "now": "prévu en ce moment, {span}",
-      "more": "+{n} autres",
       "note": "Les chantiers de courte durée sont planifiés à court terme et souvent modifiés ; ils ne remplacent ni une autorisation pour les transports exceptionnels ni le contrôle de l'itinéraire avant le départ (notre traduction de la note de l'éditeur)."
     },
     "longHead": "Fermetures totales depuis plus d'un jour",

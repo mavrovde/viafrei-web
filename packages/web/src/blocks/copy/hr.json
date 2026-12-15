@@ -182,7 +182,6 @@
       },
       "listsHead": "Zatvaranja, zastoji i radovi na cesti na autocesti {road}",
       "noneHere": "nema",
-      "more": "i još {n} – vaš AI asistent navodi sve",
       "landFrom": "odavde {land}",
       "length": "oko {km} duž točaka Location Code List (shematski)"
     },
@@ -252,7 +251,8 @@
       "refBlock": "Mostovi i granice",
       "checked": "provjereno {t}",
       "never": "još nije očitano",
-      "onAsk": "cijene na upit"
+      "onAsk": "cijene na upit",
+      "speedMore": "Izvor vraća {m} lokacija odjednom; još {n} na ovoj autocesti nije navedeno."
     },
     "ampel": {
       "head": "Semafor za {road}",
@@ -385,9 +385,7 @@
       "along": "uz autocestu",
       "none": "Ovdje ne vodimo nijedno parkiralište.",
       "error": "Parkirališta trenutačno nisu čitljiva.",
-      "cap": "Prikazano: {n} od {m} – prvo ona koja javljaju slobodna mjesta, zatim redom uz cestu. Odaberite dionicu da vidite sva.",
       "noLive": "Bez broja slobodnih mjesta: operater ih ne javlja.",
-      "osmCap": "Prikazano: {n} od {m}, redom uz cestu. Odaberite dionicu da vidite sva.",
       "osm": "Još parkirališta i garaža prema OpenStreetMapu",
       "offer": "Ovi unosi dolaze iz naše baze podataka izvedene iz OpenStreetMapa. Cjelovitu strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0 šaljemo besplatno na zahtjev – kontakt je u {link}.",
       "offerLink": "impresumu",
@@ -404,7 +402,6 @@
       "error": "Punionice trenutačno nisu čitljive.",
       "none": "Ovdje ne vodimo nijednu punionicu.",
       "read": "Punionice pročitane {t}; stanje svakog priključka sa svojim vremenom.",
-      "cap": "Prikazano: {n} od {m} – prvo one sa slobodnim priključkom, zatim redom uz cestu. Odaberite dionicu da vidite sve.",
       "anchors": "Punionice do {d} oko čvorova i odmorišta."
     },
     "fuel": {
@@ -428,7 +425,6 @@
       "none": "Autobahn GmbH za sljedećih {d} dana ne najavljuje potpuno zatvaranje na ovoj autocesti (stanje {t}).",
       "noneStretch": "Autobahn GmbH za sljedećih {d} dana ne najavljuje potpuno zatvaranje na ovoj dionici (stanje {t}); za cijelu autocestu poništite odabir.",
       "from": "od {t}",
-      "more": "i još {n} – vaš AI asistent navodi sve",
       "error": "Planirana zatvaranja trenutačno nisu čitljiva.",
       "n": {
         "one": "{n} planirano potpuno zatvaranje",
@@ -672,7 +668,6 @@
       "alsoBy": "također prijavio: {list}",
       "none": "U izvorima koje čitamo nema obavijesti policije ni saveznih zemalja na autocesti {road}.",
       "error": "Obavijesti policije i saveznih zemalja trenutačno se nisu mogle pročitati.",
-      "more": "Još obavijesti: {n} – računaju se u semaforu.",
       "truncated": "Ova autocesta ima više obavijesti nego što stranica čita odjednom; popis je nepotpun.",
       "coverage": "Aktualne obavijesti policije i saveznih zemalja ovdje čitamo za: {held}.",
       "coverageMissing": "Za {missing} nemamo ažuran vlastiti izvor policije – ondje je semafor najviše žut.",
@@ -708,7 +703,6 @@
       "bw": "Stalna obilaznica {u}",
       "between": "{a} – {b}",
       "coverage": "Označene obilaznice ovdje prikazujemo za Sjevernu Rajnu-Vestfaliju, Baden-Württemberg i Hamburg. Obilaznice savezne zemlje Schleswig-Holstein također imamo, ali nisu vezane ni uz jednu autocestu. Obilaznice ne daju semaforu boju.",
-      "moreBw": "Još stalnih obilaznica na ovoj autocesti: {n}.",
       "signed": "Označene obilaznice",
       "hhHead": "Obilaznice za promet s autoceste u blizini (znakovi 460/455)",
       "nearest": "najbliža dionica: {street}"
@@ -983,7 +977,7 @@
       },
       "spaces": "mjesta: {n}",
       "truck": "mjesta za kamione: {n}",
-      "noLive": "Popunjenost uživo samo ondje gdje je operater objavljuje — pitajte svog asistenta.",
+      "noLive": "Popunjenost uživo samo ondje gdje je operater objavljuje.",
       "free": "slobodno: {n}",
       "pct": "popunjeno {p} %",
       "full": "puno",
@@ -1712,7 +1706,6 @@
       "head": "Kratkoročno planirani radovi na cesti (planiranje Autobahn GmbH)",
       "planned": "planirano {span}",
       "now": "prema planu sada, {span}",
-      "more": "+{n} više",
       "note": "Kratkotrajni radovi na cesti planiraju se u kratkom roku i često se mijenjaju; ne zamjenjuju ni dozvolu za izvanredni i teški prijevoz ni provjeru rute prije polaska (naš prijevod napomene izdavača)."
     },
     "longHead": "Potpune zatvorenosti dulje od jednog dana",

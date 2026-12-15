@@ -30,6 +30,7 @@ import { MOTORWAY_FILTER_KINDS, type MotorwayFilterKind } from "./motorway-filte
 import { EXIT_SEGMENT } from "./motorway.js";
 import { codeUnitOrder } from "./text-scan.js";
 import { SETTINGS } from "./settings.js";
+import { budgetLeft } from "./page-budget.js";
 
 /** The public route. */
 export const CARD_MORE_ROUTE = "/fragment/more";
@@ -59,13 +60,15 @@ const AT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
 const AFTER = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/u;
 /** At most this many steps under one stop (`WEB_DEPARTURES_STEPS_MAX`; the digest's 6). */
 export const DEPARTURES_STEPS_MAX = SETTINGS.departuresStepsMax;
+/** At most this many steps one no-script request opens server-side (`WEB_DEPARTURES_STEPS_PER_REQUEST`), each one read. */
+export const DEPARTURES_STEPS_PER_REQUEST = SETTINGS.departuresStepsPerRequest;
 /** Departures one step shows, and the window it is read in (the API's `per_stop` maximum, its default window). */
 export const DEPARTURES_STEP_SIZE = 8;
 const STEP_READ = { radius_m: 100, limit: 20, per_stop: 15, duration_min: 60 } as const;
 
 /**
  * A place page's no-script `?<card>=N` (N 2..99) as `open=<card>:<N>`, or a stop's `?stop=<id>&departures=N`
- * (N 1..`DEPARTURES_STEPS_MAX`) as `open=departures:<N>@<stop>`; null when there is none.
+ * (N 1..`DEPARTURES_STEPS_PER_REQUEST`, the most one request opens) as `open=departures:<N>@<stop>`; null when there is none.
  */
 export function placeOpenOf(params: URLSearchParams): string | null {
   for (const id of PLACE_PAGER_CARDS) {
@@ -74,7 +77,7 @@ export function placeOpenOf(params: URLSearchParams): string | null {
   }
   const steps = params.get(DEPARTURES_CARD);
   const stop = params.get("stop");
-  if (steps !== null && stop !== null && /^[1-9]\d?$/u.test(steps) && Number(steps) <= DEPARTURES_STEPS_MAX && STOP_ID.test(stop)) return `${DEPARTURES_CARD}:${steps}@${stop}`;
+  if (steps !== null && stop !== null && /^[1-9]\d?$/u.test(steps) && Number(steps) <= DEPARTURES_STEPS_PER_REQUEST && STOP_ID.test(stop)) return `${DEPARTURES_CARD}:${steps}@${stop}`;
   return null;
 }
 
@@ -101,6 +104,14 @@ export const departuresMoreOf = (lang: Lang, at: string, stop: string, after: st
 export const departuresOpenHref = (stop: string, steps: number): string => `?stop=${encodeURIComponent(stop)}&${DEPARTURES_CARD}=${String(steps)}`;
 
 /**
+ * The fold's no-script link: the page with the first `steps` steps opened while one request may open them all
+ * (`DEPARTURES_STEPS_PER_REQUEST`); past that, the step's own fragment (one read, noindex, no-store), so no request
+ * ever opens more than that many steps.
+ */
+const noScriptHref = (lang: Lang, at: string, stop: string, after: string, steps: number): string =>
+  steps <= DEPARTURES_STEPS_PER_REQUEST ? departuresOpenHref(stop, steps) : departuresMoreOf(lang, at, stop, after, steps);
+
+/**
  * #938 E1: the fold under a stop's departures: the card pager's own `details.pager` (#1061), so the pager's one
  * script loads its step; `data-deps` tells the card refresh (#939) it is a stop's step, not a page of the card.
  * Without a script the opened fold holds a link to the page with this step opened in place (`openDeparturesSteps`),
@@ -110,7 +121,7 @@ export function departuresFold(lang: Lang, at: string, stop: string, after: stri
   const c = BLOCKS_COPY[lang].pager;
   return (
     `<details class="pcard__more pager" data-deps="1" data-more="${esc(departuresMoreOf(lang, at, stop, after, steps))}" data-loaded="${esc(c.loaded)}" data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
-    `<summary class="pcard__moresum">${esc(c.more)}</summary><div class="pcard__morebody"><a href="${esc(departuresOpenHref(stop, steps))}" rel="nofollow">${esc(c.more)}</a></div></details>`
+    `<summary class="pcard__moresum">${esc(c.more)}</summary><div class="pcard__morebody"><a href="${esc(noScriptHref(lang, at, stop, after, steps))}" rel="nofollow">${esc(c.more)}</a></div></details>`
   );
 }
 
@@ -122,15 +133,20 @@ const unesc = (s: string): string => s.replace(/&quot;/gu, '"').replace(/&#39;/g
  * #938 E1 without a script: a place page asked with `?stop=<id>&departures=N` (`placeOpenOf`) has that stop's first N
  * steps opened in place, each read as the script reads it (`departuresStep`) and put where its fold stood, in order,
  * the last one's fold (or the end line) closing the list. Only on that address, which is noindex and followed by no crawler (the link is nofollow).
- * A step that does not arrive leaves its fold (and its link) as it was.
+ * A step that does not arrive leaves its fold (and its link) as it was. One request opens at most
+ * `DEPARTURES_STEPS_PER_REQUEST` steps (one read each), and none once the request's deadline (`endsAt`) is spent, each
+ * read's own deadline cut to what is left.
  */
 export async function openDeparturesSteps(html: string, open: string | null | undefined, o: CardMoreOptions): Promise<string> {
   const m = /^departures:([1-9]\d?)@(.+)$/u.exec(open ?? "");
   if (m === null) return html;
-  const want = Number(m[1]);
+  // security review of #200: one request opens at most `DEPARTURES_STEPS_PER_REQUEST` steps, each inside its deadline
+  const want = Math.min(Number(m[1]), DEPARTURES_STEPS_PER_REQUEST);
   const stop = m[2]!;
   let out = html;
   for (let step = 1; step <= want; step++) {
+    const left = budgetLeft(o.endsAt);
+    if (left <= 0) return out;
     let found: { readonly whole: string; readonly ask: DeparturesAsk } | null = null;
     for (const f of out.matchAll(FOLD)) {
       const ask = departuresAskOf(new URLSearchParams(unesc(f[1]!).split("?")[1] ?? ""));
@@ -140,7 +156,7 @@ export async function openDeparturesSteps(html: string, open: string | null | un
       }
     }
     if (found === null) return out;
-    const body = await departuresStep(found.ask, o);
+    const body = await departuresStep(found.ask, { ...o, timeoutMs: Math.max(1, Math.min(o.timeoutMs, left)) });
     if (body === null || body === "") return out;
     // the step in the fold's place: its rows, then its own fold (the next step) or the end line, as the digest did
     out = out.replace(found.whole, () => body);
@@ -162,7 +178,8 @@ export const lastPlannedOf = (raw: readonly Readonly<Record<string, unknown>>[])
     .sort(codeUnitOrder)
     .pop() ?? null;
 
-export type CardMoreOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date };
+/** `endsAt`: the request's deadline (epoch ms, `locals.budgetEndsAt`); a chain of steps stops when it is spent. */
+export type CardMoreOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date; readonly endsAt?: number };
 
 /**
  * One step: the stop's departures after the cursor (at most `DEPARTURES_STEP_SIZE`), then the next fold; or the end of
@@ -218,7 +235,7 @@ export function motorwayMoreAskOf(params: URLSearchParams, size: number = MOTORW
  * 409 for a list whose length is no longer the one the page was written with.
  */
 export async function motorwayStep(ask: MotorwayMoreAsk, o: CardMoreOptions): Promise<{ readonly status: number; readonly html: string }> {
-  const r = await fetchMotorwayPageFromApi(ask.lang, ask.road, o.cache, { timeoutMs: o.timeoutMs, ...(ask.exit === null ? {} : { segment: ask.exit }) }, o.now);
+  const r = await fetchMotorwayPageFromApi(ask.lang, ask.road, o.cache, { timeoutMs: o.timeoutMs, ...(o.endsAt === undefined ? {} : { endsAt: o.endsAt }), ...(ask.exit === null ? {} : { segment: ask.exit }) }, o.now);
   if (r.kind === "unavailable") return { status: 502, html: "" };
   if (r.kind !== "page") return { status: 404, html: "" };
   const list = cardRowsOf(r.html, ask.kind);
