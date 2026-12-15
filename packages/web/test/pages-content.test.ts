@@ -26,7 +26,7 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = join(WEB, "..", "..");
 
 describe("connect page questions (#142, #449)", () => {
-  // cross-repo(viafrei): reads viafrei's evals/prompts/, the MCP server's golden-prompt corpus (viafrei-web#2, docs/moved-from-viafrei.md)
+  // cross-repo(old-app): reads viafrei's evals/prompts/, the MCP server's golden-prompt corpus (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("are five, each a golden prompt in its OWN tool's file with that expect_tool and lang, for every graded language", () => {
     expect(CONNECT_PROMPTS).toHaveLength(5);
     for (const lang of GRADED_PROMPT_LANGS) {
@@ -117,8 +117,8 @@ describe("developer page catalogue (#143)", () => {
   // THIS repository's package.json version and CHANGELOG.md, while the committed files carry the main app's release and
   // its CHANGELOG's contract releases. A fresh build here says release 0.2.x and no contract releases; it can equal the
   // committed copy only where the main app's release history is read.
-  // cross-repo(viafrei): the main app's release and CHANGELOG contract releases, which this repository does not hold.
-  it.skip("equals a fresh build, so a stale release, credit or carried tool line is not missed (the main app's 2.6.60)", () => {
+  // cross-repo(old-app): the main app's release and CHANGELOG contract releases, which this repository does not hold.
+  it.skip("equals a fresh build, so a stale release, credit or carried tool line is not missed (the old app's 2.6.60)", () => {
     const live = buildCatalogue();
     // whole objects — a changed title or description makes the committed page stale too
     expect(catalogue).toEqual(live);
@@ -130,8 +130,8 @@ describe("developer page catalogue (#143)", () => {
   it("no template links the private platform repository", () => {
     // The repositories a template may name are the PUBLIC ones, read from the list the JSON-LD's `sameAs` is
     // built from (PUBLIC_REPOS), never typed a second time here; plus `viafrei-bridge`, the bridge's name before
-    // it became viafrei-mcp, which Glama's listing still carries (GLAMA_LISTING). viafrei, viafrei-infra and
-    // viafrei-ingestor are private and in neither.
+    // it became viafrei-mcp, which Glama's listing still carries (GLAMA_LISTING). The private repositories (the old app,
+    // the ops and the ingest repositories) are in neither.
     const GITHUB = "https://github.com/mavrovde/";
     for (const u of PUBLIC_REPOS) expect(u.startsWith(GITHUB), u).toBe(true);
     const allowed = new Set([...PUBLIC_REPOS.map((u) => u.slice(GITHUB.length)), "viafrei-bridge"]);

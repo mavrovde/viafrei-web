@@ -7,7 +7,7 @@
  * It reads GET /v1/affected-stations with its row fields `slug` and `displayName`, and the count from
  * GET /v1/catalogue/stations. Each outcome says itself: no answer is the
  * block's error state (the site's own, `stationTopError`); a row without a slug is named but not linked; without the catalogue the link carries no count.
- * Whether the real-time departures are live is read off the answer's stand (`meta.asOf`), not off its rows, as the main
+ * Whether the real-time departures are live is read off the answer's stand (its freshest delivering feed, `meta.freshness`), not off its rows, as the main
  * app reads its newest real-time check: a quiet hour with live feeds counts nothing and is still live.
  */
 import { esc } from "@viafrei/design";
@@ -20,6 +20,7 @@ import { t } from "../i18n/index.js";
 import { searchForm, stationTopError } from "../lib/station-top.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { standOf as answerStand } from "../home/germany-now.js";
 import type { BlockHtml } from "./motorway-top.js";
 
 export const STATION_TOP_MAX = 5;
@@ -58,9 +59,10 @@ export function totalOf(r: BlockRead | null): number | null {
   return typeof n === "number" && Number.isInteger(n) && n >= 0 ? n : null;
 }
 
-/** The answer's stand in Berlin time, or null when it carries none or one that does not parse. */
+/** The answer's stand in Berlin time (its freshest delivering feed's, `answerStand`), or null when it carries none that parses. */
 function standOf(lang: Lang, r: BlockRead): string | null {
-  return r.meta.asOf === null || Number.isNaN(Date.parse(r.meta.asOf)) ? null : berlinWhen(lang, new Date(r.meta.asOf), atOf(r));
+  const s = answerStand(r.meta);
+  return s === null ? null : berlinWhen(lang, new Date(s.at), atOf(r));
 }
 
 /** The lead over the list: lifts only or not, with the stand or without a live answer. */

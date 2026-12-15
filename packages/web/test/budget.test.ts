@@ -190,7 +190,7 @@ describe("#1064: the motorway pages are measured at production's size", () => {
     expect(judge([motorwayRow(atProfile(), { rawHtml: 480_000, gzipTotal: 200 * 1024 + 1 })]).code).toBe(1);
   });
 
-  // cross-repo(viafrei-infra): production's compose file is viafrei-infra's
+  // cross-repo(ops): production's compose file is the private ops repository's
   it.skip("the measured shell carries production's own switches of the web service (the production compose file)", () => {});
 });
 

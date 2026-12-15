@@ -41,7 +41,7 @@ describe("the stylesheet", () => {
   it("a hidden card's marks are hidden, for each card the digest tags a mark with", () => {
     for (const c of ["roads", "motorways"] as const) expect(css, c).toMatch(new RegExp(`body:has\\(#pcard-${c}\\[hidden\\]\\) \\.pam-mark--in-${c}[,\\s{]`, "u"));
   });
-  // cross-repo(viafrei): asserts TypeScript source text (a type, a `readonly`/`as const` declaration) that the released viafrei-app ships compiled, so it cannot be decided here (viafrei-web#2, docs/moved-from-viafrei.md)
+  // cross-repo(old-app): asserts TypeScript source text (a type, a `readonly`/`as const` declaration) that the released app image ships compiled, so it cannot be decided here (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("the cards the rules name are the cards the digest can tag with — no tag without a rule", () => {
     expect(analysis).toMatch(/card: "roads" \| "motorways"/u);
     expect(renderer).toContain("ampel__reason--in-${card}");

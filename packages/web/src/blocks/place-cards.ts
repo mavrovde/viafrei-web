@@ -28,7 +28,7 @@ import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
 import { junctionNameHtml } from "./junction-name.js";
 import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { PLACE_CARDS_PATH, type PlaceCardKey } from "../api/place-cards.js";
-import { metaOf } from "../home/germany-now.js";
+import { metaOf, standOf } from "../home/germany-now.js";
 import { SETTINGS } from "../lib/settings.js";
 import { alwaysShownText, esc, foldSummaryHtml, foldWhole, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, SECTION_ROWS, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOf } from "./motorway-first.js";
@@ -564,7 +564,7 @@ function errorCard(lang: Lang, id: PlaceCardId, title: string, sentence = BLOCKS
 function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
   if (!r.stale) return "";
   const c = BLOCKS_COPY[lang].mw;
-  const at = new Date(r.meta.asOf ?? r.meta.generatedAt);
+  const at = new Date(standOf(r.meta)?.at ?? r.meta.generatedAt);
   return `<p class="pcard__note fresh fresh--stale"><span class="fresh__w">${esc(c.panels.state.stale)}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time></p>`;
 }
 
@@ -675,7 +675,7 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", () => nameHtml(label));
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", () => nameHtml(label));
   const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.map((x) => x.html).join("")}</ol>`;
-  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapFold(lang, placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(roads.meta.asOf ?? roads.meta.generatedAt), now))}</div>`;
+  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapFold(lang, placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(standOf(roads.meta)?.at ?? roads.meta.generatedAt), now))}</div>`;
 }
 
 /**

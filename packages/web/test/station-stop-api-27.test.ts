@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { resolveStationStop } from "../src/lib/station-page.js";
-import { API_BASE, createApiMock } from "./api-mock.js";
+import { API_BASE, createApiMock, problem } from "./api-mock.js";
 
 const NOW = new Date("2026-12-01T18:45:00Z");
 const setup = () => {
@@ -51,6 +51,17 @@ describe("#27: a stop around a station on viafrei-api", () => {
     const { m, api } = setup();
     for (const k of ["x", "de:05315:11212", "de-0531-1", `de-05315-${"a".repeat(61)}`]) expect((await resolveStationStop("de", "koeln-hbf", k, api)).kind, k).toBe("missing");
     expect(m.calls).toEqual([]);
+  });
+
+  it("410 for an old five-part address (the 0.11 site's quay key) of a known station; 404 for any other key it names no stop by, and for an unknown station", async () => {
+    // the 0.11 site linked DELFI quay ids folded, five parts: today's views are keyed by the stop place (three parts)
+    for (const k of ["de-05315-11212-1-1", "de-08317-33014-1-1", "de-05315-11201-2-A"]) expect((await resolveStationStop("de", "koeln-hbf", k, setup().api)).kind, k).toBe("gone");
+    // three parts (today's shape) naming no stop of the walk, four parts, an empty part, a part past its bound: 404
+    for (const k of ["de-05315-99999", "de-05315-11212-1", "de-02000-21060--210148", `de-05315-11212-1-${"a".repeat(21)}`]) expect((await resolveStationStop("de", "koeln-hbf", k, setup().api)).kind, k).toBe("missing");
+    // an unknown station: the API's 404, whatever the key's shape
+    const m = createApiMock({ fields: "all", respond: { getStationPage: () => problem(404, "not-found") } });
+    const unknown = { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 1000, now: () => NOW };
+    expect((await resolveStationStop("de", "nirgendwo-hbf", "de-08317-33014-1-1", unknown)).kind).toBe("missing");
   });
 
   it("another spelling of the station is a 301 to its stop under the canonical slug", async () => {

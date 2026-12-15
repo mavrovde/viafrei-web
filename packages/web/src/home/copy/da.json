@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Byer, der udgør deres egen kreds, med flest afgange i vinduet. Byen er kredsen i stoppestedets ID (DHID), navngivet efter BKG’s kommuneregister — udledt ved hver læsning, gemt ingen steder.",
     "tile.punctuality.noCities": "Lige nu melder ingen by med egen kreds afgange.",
     "tile.punctuality.landsSummary": "Alle seksten delstater",
-    "tile.punctuality.landsRanked": "Flest forsinkelser først; hver bjælke er målt mod den højeste andel på listen.",
+    "tile.punctuality.landsRanked": "Flest observerede ture først; hver bjælke er målt mod den højeste andel på listen.",
     "tile.punctuality.colLand": "Delstat",
     "tile.punctuality.colTrips": "Afgange",
     "tile.punctuality.colLate": "Forsinket",

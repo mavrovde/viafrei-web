@@ -4,9 +4,11 @@ The ViaFrei user interface: the public website [viafrei.de](https://viafrei.de) 
 blocks its pages are made of.
 
 ViaFrei collects German open transport data (motorway traffic and roadworks, fuel prices, EV
-charging, parking, departures, weather warnings) and answers questions about it, mainly through AI
-assistants. This repository is the website: every page, in every language, rendered on the server
-from small live fragments that another ViaFrei service produces.
+charging, parking, departures, weather warnings) and answers questions about it, on this site and
+through AI assistants (the MCP endpoint `https://mcp.viafrei.de/mcp`). This repository is the website:
+every page, in every language, rendered on the server from the answers of
+[viafrei-api](https://github.com/mavrovde/viafrei-api) ([api.viafrei.de](https://api.viafrei.de)).
+The site reads no database and no other data service.
 
 ## Documentation
 
@@ -19,28 +21,28 @@ from small live fragments that another ViaFrei service produces.
 
 ## The ViaFrei projects
 
-ViaFrei is a group of repositories, each with its own area; some of them are private. The database is the only interface between the data and the services; a change that crosses an area is an issue in the project that owns it.
+ViaFrei is a group of repositories, each with its own area. The public ones:
 
 | project | area |
 |---|---|
-| viafrei (private) | the product core: the MCP server (the product), the digest (the live fragments the site embeds) and the status console |
 | **viafrei-web** (this one) | the UI: the viafrei.de site shell, the design system and the UI gates |
-| [viafrei-database](https://github.com/mavrovde/viafrei-database) | the schema and its changes: migrations, partitions and their retention, roles and grants, views, the throwaway test database |
-| viafrei-ingestor (private) | collects open data and writes it into the shared domain tables |
-| viafrei-infra (private) | runs everything: Kubernetes, the host, the edge, deploys, backups and monitoring |
+| [viafrei-api](https://github.com/mavrovde/viafrei-api) | the HTTP API every client reads: this site and the MCP server |
+| [viafrei-mcp](https://github.com/mavrovde/viafrei-mcp) | the MCP server for AI assistants; it reads viafrei-api |
+| [viafrei-database](https://github.com/mavrovde/viafrei-database) | the schema, shipped as a signed image with its TypeScript migrator |
 
-Several areas still live in `viafrei` and move out step by step. The database code moves to viafrei-database ([viafrei-database#1](https://github.com/mavrovde/viafrei-database/issues/1)). The UI has moved here ([viafrei-web#2](https://github.com/mavrovde/viafrei-web/issues/2)). The collectors and runtime have already moved to viafrei-ingestor and viafrei-infra; their old copies in viafrei are being removed.
+Data collection and operations (hosting, the edge, deploys, backups) live in private repositories.
+A change that crosses an area is an issue in the project that owns it.
 
 ## What this project owns
 
 - **The site shell** (`packages/web`): Astro SSR with Svelte islands.
   - every page of the page map, in every language: place pages, the News page, sitemaps,
-    robots.txt and the AI-reader files;
+    robots.txt and the AI-reader files (`llms.txt`, `llms-full.txt`);
+  - the server-side viafrei-api client and its cache (`packages/web/src/api/`);
   - consent and analytics, the CSP middleware and the location choice.
-- **The design tokens and building blocks the site uses** (`packages/design`).
-  - This is a copy. The status console in viafrei keeps its own.
-  - It is not published as a package.
-- **The static pages infra serves when the shell cannot answer:** the nginx fallback and the owner
+- **The design tokens and building blocks the site uses** (`packages/design`). It is not published
+  as a package.
+- **The static pages the edge serves when the shell cannot answer:** the fallback page and the owner
   preview. They live in `packages/web/static/`, and in the image at
   `/srv/site-static/{fallback,preview}/index.html`.
 - **The route map `scripts/site-pages.txt`**, generated from the page map. It is shipped in the
@@ -55,11 +57,32 @@ Several areas still live in `viafrei` and move out step by step. The database co
 
 ## What it does not own
 
-- **The data.** The shell reads no database. It embeds the digest's fragments over the internal
-  network, and the digest stays in viafrei.
-- **The edge and the nginx routing.** These belong to viafrei-infra. The route map is the contract
-  between the two.
-- **The MCP server, its tools and the status console.** These belong to viafrei.
+- **The data.** The shell holds no database connection (`scripts/check_web_boundary.sh`) and
+  reaches no backend but viafrei-api (`scripts/check_backends.ts`); the example questions on the
+  site are asked of the public MCP endpoint (`WEB_MCP_URL`).
+- **The edge** (TLS, routing, rate limits, caching). The route map is the contract with it.
+- **The MCP server and its tools.** These are viafrei-mcp's.
+
+## Configuration
+
+The image reads its configuration from the environment. The main variables:
+
+| variable | default | what it is |
+|---|---|---|
+| `VIAFREI_API_URL` | `http://127.0.0.1:8080` | viafrei-api's origin (no path); the site's only data source |
+| `VIAFREI_API_KEY` | unset (keyless reads) | the site's API key, sent as a Bearer header and never logged; 16 to 512 visible ASCII characters |
+| `HOST`, `PORT` | `0.0.0.0`, `8792` in the image | the listener |
+| `IMPRESSUM_NAME`, `IMPRESSUM_STREET`, `IMPRESSUM_CITY`, `IMPRESSUM_EMAIL` | unset | the § 5 DDG identity; without it `/impressum` and `/datenschutz` answer 500. Optional: `IMPRESSUM_PHONE`, `IMPRESSUM_VAT_ID`, `IMPRESSUM_AUTHORITY`, `CONTACT_EMAIL` |
+| `GOOGLE_TAG`, `CLARITY_PROJECT_ID`, `CLARITY_ENABLED` | unset (no analytics) | analytics, started only after consent |
+| `INDEXNOW_KEY` | unset (`/<key>.txt` is a 404) | the IndexNow key file |
+| `GEOIP_FILE` | unset (the IP step is skipped) | absolute path of the VFGEO1 file `geoip-build.mjs` writes |
+| `VF_STAGING` | off | `1` marks a staging site: `noindex`, a disallow-all robots.txt and no analytics |
+| `APP_VERSION` | unset (no version shown) | the version the developers page and the structured data show |
+| `APP_BUILT_AT` | unset | the build time the sitemaps' page dates start from |
+
+Every limit, timeout and cap (`WEB_*`, `VIAFREI_API_MAX_IN_FLIGHT`) is a setting with a default and
+a checked range: see [docs/settings.md](docs/settings.md). A value out of range stops the start
+with a message naming the variable.
 
 ## The image
 
@@ -74,7 +97,6 @@ The image is `ghcr.io/mavrovde/viafrei-web:X.Y.Z`.
 |---|---|
 | port | 8792 (`PORT`); the health check is `/healthz` |
 | user | uid 10001; it runs with a read-only root, and has no npm |
-| reads | `VIAFREI_API_URL` (viafrei-api's base URL), `APP_VERSION`, `APP_BUILT_AT` and the `IMPRESSUM_*` identity. Without the identity, the legal pages answer 500 |
 | ships | `/app/packages/web/dist`, `/app/scripts/geoip-build.mjs`, `/srv/site-static/{fallback,preview}/index.html`, `/srv/site-static/site-pages.txt` |
 
 To build the GeoIP file with the image, with no network:
@@ -86,31 +108,32 @@ gunzip -c dbip-city-lite-YYYY-MM.csv.gz | docker run --rm -i --network none -v "
 
 ## What it depends on
 
-It depends on released images only, pinned in `images.pin`:
+Released images only, each pinned by version and digest in [`images.pin`](images.pin):
 
-| key | image | used for |
-|---|---|---|
-| `digest` | `ghcr.io/mavrovde/viafrei-app:2.6.23` | the digest service the stack runs, and its compiled packages for the tests |
-| `database` | `ghcr.io/mavrovde/viafrei-database:0.2.0` | migrating the stack's throwaway database |
-| `api` | `ghcr.io/mavrovde/viafrei-api:0.3.2` | the contract the site's API client is generated from (`api/openapi.json` at the tag) |
-| `carry` | `ghcr.io/mavrovde/viafrei-app:2.6.23` | the earlier image whose site asset files a release build keeps serving for 14 days |
+| key | used for |
+|---|---|
+| `api` | the viafrei-api release the site's API client is generated from (`api/openapi.json` at its tag) and the local stack runs |
+| `database` | the viafrei-database release that migrates the local stack's throwaway database |
+| `digest` | a private reference image whose compiled packages some tests still import (`npm run pinned`); the site reads nothing from it at run time |
+| `carry` | the earlier image whose hashed site asset files a release build keeps serving for 14 days |
 
-## Working on it
+## Quick start
 
 [docs/development.md](docs/development.md) explains the set-up; [CONTRIBUTING.md](CONTRIBUTING.md)
 lists every check.
 
 1. Run `npm ci && npm run pinned`.
 2. Run `npm run typecheck`, `npm run lint` and `npm test`.
-3. Run `bash scripts/stack-smoke.sh` to try the shell against the pinned releases.
+3. Run `bash scripts/stack-smoke.sh` to try the shell against the pinned releases
+   (`bash scripts/stack.sh down` removes the stack).
 
-## Status
+## Data and attribution
 
-- The shell moved here from viafrei at `ea91377ba` (release/2.6.18), under
-  [viafrei-web#2](https://github.com/mavrovde/viafrei-web/issues/2).
-- [docs/moved-from-viafrei.md](docs/moved-from-viafrei.md) lists every path, and what could not
-  move yet.
-- viafrei removes its copy once this repository ships a release and infra runs it.
+Every live figure on the site comes from viafrei-api, and each answer carries its sources'
+attribution, which the site prints with the card it belongs to. The data terms of each source are
+binding: a change must keep every credit line visible wherever its data is shown. The site's own
+additions carry their own credits: map data © OpenStreetMap contributors (ODbL 1.0), and, where the
+approximate location from the IP address is used, "IP Geolocation by DB-IP" (CC BY 4.0).
 
 ## Licence
 

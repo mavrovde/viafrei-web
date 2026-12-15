@@ -204,7 +204,7 @@ describe("#1065: a person's view shows the prices with no click", () => {
 
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Each language's price-time words ("Preis von {t}", "prix de {t}", "{t} fiyatı" …), read from the digest's own packs. */
-// viafrei-web#2: the strings of the digest the stack runs: the pinned viafrei-app's compiled l10n (test/pinned-source.ts), not viafrei's source
+// viafrei-web#2: the strings of the digest the stack runs: the pinned app image's compiled l10n (test/pinned-source.ts), not the old app's source
 const L10N = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..", "..", ".pinned", "app", "packages", "digest", "dist", "src", "presentation", "l10n");
 const priceTimeWords = (lang: string): string => {
   const m = /"fuel\.board\.seen":\s*"([^"]+)"/.exec(readFileSync(join(L10N, `${lang}.js`), "utf8"));

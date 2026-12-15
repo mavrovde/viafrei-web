@@ -3,7 +3,7 @@
  * 2026-10-12): WHO triggers it — a person on any known position, never a
  * crawler, a prefetch or a HEAD — and what the page does when it does not
  * come back in time. viafrei-api is a stub here (`refresh-api.ts`; the
- * live-ingestor behind it holds the provider key and the guards): no provider
+ * live refresher behind it holds the provider key and the guards): no provider
  * is reachable from this package at all, and no test here makes a live call.
  */
 import { describe, expect, it } from "vitest";
@@ -262,7 +262,7 @@ describe("a queued refresh: the page keeps re-reading until it settles (#712)", 
   it("the note: a pending answer carries its queue place; a malformed one is dropped, never trusted; a refusal is final", async () => {
     expect(await ask(mcp("pending", { queue: { position: 2, etaMs: 118_000 } }))).toEqual({ state: "pending", at: null, queue: { position: 2, etaMs: 118_000 } });
     expect(await ask(mcp("pending"))).toEqual({ state: "pending", at: null });
-    // the main app's 2.6.60: viafrei-api says the place alone (no ETA); 0 is "running", no place to show
+    // the old app's 2.6.60: viafrei-api says the place alone (no ETA); 0 is "running", no place to show
     expect(await ask(mcp("pending", { queue: { position: 2 } }))).toEqual({ state: "pending", at: null, queue: { position: 2 } });
     for (const bad of [{ position: 0 }, { position: 0, etaMs: 1 }, { position: 1.5, etaMs: 1 }, { position: "2", etaMs: 1 }, { position: 2, etaMs: -1 }, null, "x"]) {
       expect(await ask(mcp("pending", { queue: bad }))).toEqual({ state: "pending", at: null });

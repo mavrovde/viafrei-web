@@ -9,7 +9,7 @@ Changes reach `main` through a pull request with green checks. `main` is squash-
 
 A pull request from a fork cannot read the repository's secrets, `GHCR_READ_TOKEN` among them, so
 its `Lint`, `Unit tests`, `Site gates`, `Web` and `Stack` jobs fail on the pull of the private
-viafrei-app image (each says `GHCR_READ_TOKEN must be set`). That is not a fault in the change: a
+reference image pinned as `digest` (each says `GHCR_READ_TOKEN must be set`). That is not a fault in the change: a
 maintainer re-runs it by pushing the same commits to a branch of this repository and opening the
 pull request from there.
 
@@ -17,9 +17,9 @@ pull request from there.
 
 You need Node 26 (CI and the image run 26.13.1), and Docker for the image and the stack.
 
-The tests import the compiled packages of the pinned viafrei-app image. So `npm run pinned`
-extracts that image into `.pinned/` first. It needs a registry login that can read
-`ghcr.io/mavrovde/viafrei-app`.
+Some tests still import the compiled packages of the private reference image pinned as `digest` in
+`images.pin`. So `npm run pinned` extracts that image into `.pinned/` first; it needs a registry
+login that can read it.
 
 ```bash
 npm ci
@@ -50,19 +50,18 @@ runs that job alone on a branch and publishes nothing.
 
 ## Rules the gates hold
 
-- **The shell reads no database** (`scripts/check_web_boundary.sh`). Live content comes from the
-  digest's fragments over the internal network; that the edge routes nothing under `/internal` is
-  viafrei-infra's rule.
+- **The shell reads no database** (`scripts/check_web_boundary.sh`). Live content comes from
+  viafrei-api, read on the server (`packages/web/src/api/client.ts`).
 - **No test reaches the network** (`test/offline-guard.ts`, the unit suite's setup file). Loopback
   and the `.test` TLD only. A blocked connection names its host and port.
 - **The site reaches viafrei-api and nothing else** (`scripts/check_backends.ts`, viafrei-web#51).
-  The code and the configuration name no backend but the API, and the MCP only for the
-  example asks, wherever the site shows them (decision 4). Browser scripts behind consent and map
+  The code and the configuration name no backend but the API, and the MCP endpoint only for the
+  example questions, wherever the site shows them. Browser scripts behind consent and map
   assets are listed as `browser`; that class is trusted by review, not enforced.
   The one reviewed list is `scripts/backends.allow`; a backend the site still reaches today is
   `pending`, with the issue that removes it, and an entry nothing uses fails as stale.
-- **Every job stays at or under 30 minutes** (`timeout-minutes` on every job, `test/workflows.test.ts`);
-  a longer one is split into parallel jobs.
+- **Every job has a `timeout-minutes`**: at most 15 in `release.yml`, at most 30 elsewhere
+  (`test/workflows.test.ts`); a longer job is split into parallel jobs.
 - **The lastmod map changes only at a release** (`scripts/check_lastmod_commits.sh`; see
   [RELEASING](docs/RELEASING.md#the-lastmod-map-at-the-cut)).
 - **Every colour pair is declared and passes the contrast check** in both themes: 4.5:1, and 7:1
@@ -87,9 +86,6 @@ runs that job alone on a branch and publishes nothing.
 - **Every action is pinned by commit SHA, and every third-party image by digest**
   (`test/workflows.test.ts`).
 
-`packages/design` is a copy, and the status console in viafrei keeps its own. A change to a token
-here changes the site only.
-
 ## Pull requests
 
 - **One topic per pull request**, with a Conventional Commit title (`feat:`, `fix:`, `docs:`,
@@ -99,7 +95,7 @@ here changes the site only.
     [RELEASING](docs/RELEASING.md#version-rules)).
 - **Do not edit by hand** a released section of `CHANGELOG.md` or the version in `package.json`.
   The release pull request writes both.
-- **Say so in the body, with the route diff,** when a change alters what a visitor or infra sees:
+- **Say so in the body, with the route diff,** when a change alters what a visitor or the edge sees:
   a route, a status code, the static pages, an image path or an environment variable.
 - **Re-record the visual baselines** in the same pull request when a page changes. Do it in the
   Playwright container.

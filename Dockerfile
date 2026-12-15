@@ -8,7 +8,7 @@
 #   /srv/site-static/fallback/index.html        the nginx error_page fallback (#405)
 #   /srv/site-static/preview/index.html         the owner preview's page
 #   /srv/site-static/site-pages.txt             the public route map (packages/web/scripts/site-map.ts)
-#   /app/scripts/geoip-build.mjs                the VFGEO1 builder; viafrei-infra's monthly job runs it,
+#   /app/scripts/geoip-build.mjs                the VFGEO1 builder; the deployment's monthly job runs it,
 #                                               writing to a mounted directory (the root is read-only):
 #                                               gunzip -c dbip-city-lite-YYYY-MM.csv.gz | docker run --rm -i \
 #                                                 --network none -v DIR:/out IMAGE node /app/scripts/geoip-build.mjs \

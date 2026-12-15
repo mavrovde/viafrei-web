@@ -1,8 +1,8 @@
 /**
  * #1222: the edge and the shell use ONE automation list. The edge's `$vf_auto_class` map limits the clients
  * that name themselves automation on the card fragments; its tokens must be `AUTOMATION_AGENTS` (crawlers.ts) —
- * lower-cased, a dot escaped, in its order. The edge's configuration is viafrei-infra's, so the two cases that
- * read it are skipped here (viafrei-infra holds them against this repository's release); what stays is this
+ * lower-cased, a dot escaped, in its order. The edge's configuration is the private ops repository's, so the two cases that
+ * read it are skipped here (the private ops repository holds them against this repository's release); what stays is this
  * repository's half: the regex derived from AUTOMATION_AGENTS matches exactly what isAutomationAgent matches.
  */
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ import { AUTOMATION_AGENTS, isAutomationAgent } from "../src/site/crawlers.js";
 const derivedTokens = (): string[] => AUTOMATION_AGENTS.map((a) => a.token.toLowerCase().replace(/\./gu, "\\."));
 
 describe("the edge's automation class (#1222)", () => {
-  // cross-repo(viafrei-infra): the edge's nginx map is viafrei-infra's configuration
+  // cross-repo(ops): the edge's nginx map is the private ops repository's configuration
   it.skip("is AUTOMATION_AGENTS, token for token, in its order", () => {});
   it("matches, as nginx's case-insensitive regex of the derived tokens, exactly what isAutomationAgent matches", () => {
     const rx = new RegExp(`(${derivedTokens().join("|")})`, "iu");
@@ -29,6 +29,6 @@ describe("the edge's automation class (#1222)", () => {
     ];
     for (const ua of uas) expect(ua !== "" && rx.test(ua), ua).toBe(isAutomationAgent(ua));
   });
-  // cross-repo(viafrei-infra): the zone and the include are viafrei-infra's configuration
+  // cross-repo(ops): the zone and the include are the private ops repository's configuration
   it.skip("is limited on the card fragments only, by a zone of its own keyed by the class (verified-aware since #1205)", () => {});
 });

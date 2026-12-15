@@ -1,7 +1,7 @@
 /**
  * viafrei-web#2: the agreement tests that read another package's SOURCE in
  * viafrei (`packages/digest/src/…/x.ts`) read the same module of the released
- * viafrei-app this repository pins (`images.pin` `digest`, extracted by
+ * the app image this repository pins (`images.pin` `digest`, extracted by
  * `scripts/pinned-app.sh`): its compiled JavaScript, which keeps the strings,
  * the constants and the comments those tests look for. A path of any other
  * package — the shell's own, the design's, a snapshot — is returned unchanged.

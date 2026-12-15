@@ -30,7 +30,7 @@ services:
     image: ${VF_DATABASE_IMAGE:?run through scripts/stack.sh, which reads images.pin}
     command: ["migrate"]
     environment:
-      # the image's one interface (viafrei-database README; viafrei-ingestor's test-db.sh hands it the same)
+      # the image's one interface (viafrei-database README)
       DATABASE_URL: postgres://viafrei:${VF_STACK_DB_PASSWORD:?run through scripts/stack.sh, which makes a throwaway password}@db:5432/viafrei
     depends_on:
       db: { condition: service_healthy }

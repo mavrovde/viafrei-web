@@ -233,6 +233,18 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`✗ visual: could not check — no baselines in ${BASELINE_DIR}. Bootstrap: run with --update on the runner and commit the images.`);
     process.exit(2);
   }
+  // The stand-in is in this process and plants its reads (a warning's window, a price's age, a Stand) relative to the
+  // process clock. On the real clock a baseline encoded the hour it was recorded at (the place stations shot passed in
+  // the evening and failed from Berlin midnight, on the unchanged main too), so this process's clock starts at the
+  // same one instant as the shell's and the browser's, FROZEN_AT, and ticks from there (the runner's own timeouts are
+  // unchanged). A Proxy over the real Date, not a subclass: the fixture's instants made earlier stay `instanceof Date`.
+  const realStart = Date.now();
+  const RealDate = Date;
+  const worldNow = (): number => FROZEN_AT.getTime() + (RealDate.now() - realStart);
+  globalThis.Date = new Proxy(RealDate, {
+    construct: (target, args, newTarget) => Reflect.construct(target, args.length === 0 ? [worldNow()] : args, newTarget),
+    get: (target, key, receiver) => (key === "now" ? worldNow : Reflect.get(target, key, receiver)),
+  });
   // the fuel pages' board as production's: every Land listed, every station placed (the Gemeinde directory loaded)
   const api = await startApiStandIn({ fuelBoard: "full" });
   // the board shots' world: Köln as 0.11.7's harness held it (`BOARD_SHOTS`)

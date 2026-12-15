@@ -3,9 +3,11 @@
  * `/<lang>/station/<slug>/stop/<key>` — one stop around a station (#1043 (c)): its every departure in the window (plan
  * vs live), its own alerts and the way back to the station's "Haltestellen in der Nähe" card. Read from viafrei-api
  * (`/v1/stations/{id}/page` and `/v1/stop-boards`, `lib/station-page.ts` `resolveStationStop`); never indexed (`noindex, follow`), the station page
- * is the one to find. 404 for a key naming no stop around the station, 301 for another spelling of the station.
+ * is the one to find. 404 for a key naming no stop around the station, 410 for an old five-part address (the 0.11
+ * site's, `OLD_STOP_KEY`) of a known station naming none, 301 for another spelling of the station.
  */
 import Base from "../../../../../layouts/Base.astro";
+import GonePage from "../../../../../layouts/GonePage.astro";
 import PageHead from "../../../../../components/PageHead.astro";
 import { liftPlaceFirst } from "../../../../../lib/place-head.js";
 import { isLang } from "../../../../../i18n/index.js";
@@ -25,10 +27,13 @@ const a = await resolveStationStop(lang, Astro.params["slug"] ?? "", Astro.param
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);
-Astro.response.headers.set("Cache-Control", "no-store");
+// an old five-part stop address of a known station naming no stop of its walk: the gone page (410), as the 404 page
+// answers (its headers, no robots meta), with no redirect and no link
+const p = a.kind === "page" ? a : null;
+if (p !== null) Astro.response.headers.set("Cache-Control", "no-store");
 const key = Astro.params["stop"] ?? "";
-const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, stationStopPath(l, a.slug, key)])) as Record<Lang, `/${string}`>;
-const lead = /<p class="stpage__lead">([\s\S]*?)<\/p>/.exec(a.html)?.[1] ?? "";
+const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, stationStopPath(l, p?.slug ?? "", key)])) as Record<Lang, `/${string}`>;
+const lead = p === null ? "" : (/<p class="stpage__lead">([\s\S]*?)<\/p>/.exec(p.html)?.[1] ?? "");
 const leadText = lead
   .replace(/<[^>]*>/g, "")
   .replace(/&quot;/g, '"')
@@ -38,13 +43,19 @@ const leadText = lead
   .replace(/&amp;/g, "&")
   .trim();
 // #1182: the stop page opens like every page type (#1173): H1, then the fragment's first block when it carries one
-const lifted = liftPlaceFirst(a.html);
-const title = fitTitle(`${a.stop} · ${a.station}`);
+const lifted = liftPlaceFirst(p?.html ?? "");
+const title = p === null ? "" : fitTitle(`${p.stop} · ${p.station}`);
 const pageCss = stationPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
-<Base lang={lang} page="stations" robots="noindex, follow" dynamic={{ title, description: fitDescription(`${a.stop}: ${leadText}`), path: a.path, alternates }}>
-  <style is:inline slot="head" set:html={pageCss}></style>
-  <PageHead h1={a.stop} h1Translate={false} first={lifted.first} />
-  <div class="wrap" set:html={lifted.html} />
-</Base>
+{
+  p === null ? (
+    <GonePage lang={lang} />
+  ) : (
+    <Base lang={lang} page="stations" robots="noindex, follow" dynamic={{ title, description: fitDescription(`${p.stop}: ${leadText}`), path: p.path, alternates }}>
+      <style is:inline slot="head" set:html={pageCss}></style>
+      <PageHead h1={p.stop} h1Translate={false} first={lifted.first} />
+      <div class="wrap" set:html={lifted.html} />
+    </Base>
+  )
+}

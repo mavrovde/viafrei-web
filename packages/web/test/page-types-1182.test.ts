@@ -9,7 +9,8 @@
  *
  * Exempt, each with its reason (and an exemption that matches no route is itself a finding, so it cannot go stale):
  *  - `Home.astro`: the home's head is the place bar and the place cards of #1176, its own first screen by design;
- *  - `NotFound.astro`: the 404 picks one of two headings by what was asked, and holds no live data.
+ *  - `NotFound.astro`: the 404 picks one of two headings by what was asked, and holds no live data;
+ *  - `GonePage.astro`: the 410 of an older address, the 404's own heading and words, no live data.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -24,6 +25,7 @@ const LAYOUTS = join(SRC, "layouts");
 const EXEMPT: Readonly<Record<string, string>> = {
   "Home.astro": "the home's first screen is the place bar and its cards (#1176)",
   "NotFound.astro": "two alternative headings by what was asked, no live data",
+  "GonePage.astro": "the 410 of an older address: the 404's heading and words, no live data",
 };
 /** The legal pages: header, footer and compact place bar only — Base, and no page head of their own (#1182). */
 const LEGAL_LAYOUT = "Legal.astro";

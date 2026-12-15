@@ -1,0 +1,31 @@
+---
+/**
+ * 410 Gone for an older address the site no longer answers: a charging or fuel page's slug the API knows under another
+ * one, and a stop view's old five-part key (owner: a page answers only at its current address, never a 301). The not-found page's words and way back, with status 410 so a
+ * crawler drops the address sooner; it names and links no current slug. A layout of its own, read by the two energy
+ * routes and the stop view alone, so no other page's closure (and its lastmod) changes with it.
+ */
+import Base from "./Base.astro";
+import { t } from "../i18n/index.js";
+import { pathFor, type Lang } from "../site/pages.js";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+Astro.response.status = 410;
+---
+
+<Base lang={lang} page="404" withAlternates={false}>
+  <section class="wrap notfound">
+    <p class="notfound__code" aria-hidden="true">410</p>
+    <h1>{t(lang, "notFound.title")}</h1>
+    <p class="lead">{t(lang, "notFound.text")}</p>
+    <p><a class="btn btn--primary" href={pathFor("start", lang)}>{t(lang, "notFound.back")}</a></p>
+    <ul class="notfound__links">
+      <li><a href={pathFor("connect", lang)}>{t(lang, "notFound.connect")}</a></li>
+      <li><a href={pathFor("developers", lang)}>{t(lang, "notFound.developers")}</a></li>
+      <li><a href={pathFor("business", lang)}>{t(lang, "notFound.business")}</a></li>
+    </ul>
+  </section>
+</Base>

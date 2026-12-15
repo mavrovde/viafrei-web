@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Steden die een eigen district vormen, met de meeste ritten in het venster. De stad is het district in de halte-ID (DHID), genoemd naar het gemeenteregister van het BKG — bij elke lezing afgeleid, nergens opgeslagen.",
     "tile.punctuality.noCities": "Op dit moment meldt geen stad met een eigen district ritten.",
     "tile.punctuality.landsSummary": "Alle zestien deelstaten",
-    "tile.punctuality.landsRanked": "Meeste vertragingen eerst; elke balk is gemeten aan het hoogste aandeel in de lijst.",
+    "tile.punctuality.landsRanked": "Meeste waargenomen ritten eerst; elke balk is gemeten aan het hoogste aandeel in de lijst.",
     "tile.punctuality.colLand": "Deelstaat",
     "tile.punctuality.colTrips": "Ritten",
     "tile.punctuality.colLate": "Te laat",

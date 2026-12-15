@@ -14,6 +14,13 @@ export const ENTRY = process.env["WEB_E2E_ENTRY"] ?? join(PKG, "dist", "server",
  * that wants answers starts `test/mcp-stub.ts` and passes its `WEB_MCP_URL`.
  */
 const NO_MCP = "http://127.0.0.1:9/mcp";
+/**
+ * The boot warm-up's bound (`lib/sitemap-warm.ts`) at its smallest: many suites stand the shell before an API stub
+ * that hangs or answers slowly on purpose, and the warm-up's reads of the sitemaps' lists would hold `/healthz` at 503
+ * for the default 30 s, past the 10 s this waits. 3 s keeps the gate (a stub that answers is warmed in milliseconds)
+ * inside the wait; a suite may still pass its own value.
+ */
+const WARM_READY_MS = "3000";
 
 export async function startShell(port: number, env: Readonly<Record<string, string>>): Promise<ChildProcess> {
   if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing — run \`npm run web:build\` first; this suite refuses to pass on nothing`);
@@ -22,7 +29,7 @@ export async function startShell(port: number, env: Readonly<Record<string, stri
   // Lighthouse gate pages with no CSS and the gate reported a11y 91 about a build it never loaded. Refuse.
   if (await answers(port)) throw new Error(`port ${port} is already in use by another process — stop it first; this suite will not judge a server it did not start`);
   const child = spawn(process.execPath, [ENTRY], {
-    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", WEB_MCP_URL: NO_MCP, ...env },
+    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", WEB_MCP_URL: NO_MCP, WEB_SITEMAP_WARM_READY_MS: WARM_READY_MS, ...env },
     stdio: "ignore",
   });
   const until = Date.now() + 10_000;

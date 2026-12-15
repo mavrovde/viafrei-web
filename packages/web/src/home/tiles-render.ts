@@ -682,8 +682,12 @@ function panel(cls: string, head: string, body: string, credits: string): string
   return `<div class="tile__panel ${cls}">${head}${body}<footer class="tile__foot">${credits}</footer></div>`;
 }
 
-/** The Länder with a share, most late first; the lead is the first. */
-const rankedLands = (lands: readonly NowArea[]): readonly NowArea[] => lands.filter((l) => l.withheld === null && l.observed > 0).sort((x, y) => y.sharePct - x.sharePct || y.observed - x.observed);
+/**
+ * The Länder with a share, by the owner rule: most observed trips first, then by Land code; the lead is the first. A
+ * small Land with a few late trips never leads over the Länder that carry the traffic.
+ */
+export const rankedLands = (lands: readonly NowArea[]): readonly NowArea[] =>
+  lands.filter((l) => l.withheld === null && l.observed > 0).sort((x, y) => y.observed - x.observed || (x.code < y.code ? -1 : x.code > y.code ? 1 : 0));
 
 function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rendered {
   const lang = c.lang;

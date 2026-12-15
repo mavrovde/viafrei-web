@@ -275,7 +275,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
   });
 
 
-  // cross-repo(viafrei-infra): production's compose file is viafrei-infra's
+  // cross-repo(ops): production's compose file is the private ops repository's
   it.skip("G5.1 (production): the prod web service sets VF_MOTORWAY_AROUND, and no other service does", () => {});
 
   it("G5.2: no rung, and no radius change, marks the root or fires vf:location — Consent has nothing to send as location_source", async () => {
@@ -383,7 +383,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     }
   });
 
-  // cross-repo(viafrei): asserts the digest's route SOURCE carries no `log.`/`fetch(` call; compiled, the route reads its logger through the import it was compiled from, so the text proves nothing either way (viafrei-web#2, docs/moved-from-viafrei.md)
+  // cross-repo(old-app): asserts the digest's route SOURCE carries no `log.`/`fetch(` call; compiled, the route reads its logger through the import it was compiled from, so the text proves nothing either way (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("G5.8: the digest's around route is no-store, logs the road only and asks no third party", () => {
     const app = readFileSync(join(DIGEST, "server", "app.js"), "utf8");
     const from = app.indexOf("app.get(`${MOTORWAY_ROUTE_PREFIX}:road/around`");
@@ -430,7 +430,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     expect(flat).toContain("nach Punkt 3 und wird darüber hinaus weder auf Ihrem Gerät noch sonst bei uns gespeichert.");
   });
 
-  // cross-repo(viafrei): asserts TypeScript source text (a type, a `readonly`/`as const` declaration) that the released viafrei-app ships compiled, so it cannot be decided here (viafrei-web#2, docs/moved-from-viafrei.md)
+  // cross-repo(old-app): asserts TypeScript source text (a type, a `readonly`/`as const` declaration) that the released app image ships compiled, so it cannot be decided here (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("G5.7 (2026-10-21, page changes and outbound clicks OFF since the owner-approved Admin API change): § 5 names every enhanced-measurement event the stream still sends, and no longer the two that are off, and the facts it states about our pages hold in the code", () => {
     const legal = readSrc("components", "LegalPrivacy.astro");
     const flat = legal.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");

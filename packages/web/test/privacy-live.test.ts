@@ -6,7 +6,7 @@
  * fourth live caller added to the server turns this red until the page says so.
  * Since the data-steward's ruling 2 of 2026-12-02 the MCP makes no provider call
  * itself: its fuel and train asks go to our query service (API), which queues
- * them for the live-ingestor; three tools trigger such an ask, and
+ * them for the live refresher; three tools trigger such an ask, and
  * check_station_facilities is named only to say it triggers none.
  *
  * Read as text (tests may read the register; the web runtime imports nothing

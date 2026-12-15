@@ -4,8 +4,9 @@
  * and STRIPPED here (`energyHeadOf`); a value that is not plausibly ours is ignored, and the layout falls back to its
  * own words. The charging page is read from viafrei-api (`resolveChargingPageFromApi`):
  *   - a slug that cannot be one (no ten-letter key) → the 404 page, nothing asked;
- *   - the API's site under the slug asked → the page; an answer under another slug → the 404 page, never a 301
- *     (owner: a page answers only at its current slug);
+ *   - the API's site under the slug asked → the page; an answer under another slug (an older address: the ten-letter
+ *     key published before the slugs were stored, or another record of the site's place) → the gone page (410), never
+ *     a 301 and never a link (owner: a page answers only at its current slug), so a crawler drops it sooner;
  *   - none → the 404 page; the API not answering → 503, never a redirect.
  *
  * No fuel figure travels this way (data-steward #1065 PF1, applied to one station): the page's prices are a slot the
@@ -78,6 +79,8 @@ export function energyHeadOf(fragment: string, kind: EnergyKind, slug: string): 
 export type EnergyPageAnswer =
   | { readonly kind: "unavailable" }
   | { readonly kind: "missing" }
+  /** An older address the API knows under another slug: 410, no redirect, no link. */
+  | { readonly kind: "gone" }
   | { readonly kind: "page"; readonly slug: string; readonly path: `/${string}`; readonly head: EnergyHead; readonly area: ObjectArea };
 
 export type ChargingApiPath = {
@@ -91,7 +94,7 @@ export type ChargingApiPath = {
 /**
  * viafrei-web#13: a charging site's page from the API, the same answers as the
  * digest's: a slug that cannot be a page → the 404 page, nothing asked; the API's 404 → the 404 page; another slug in
- * the answer → the 404 page, never a 301 (owner: only the current slug is a page); any other failure → 503. The page's around block is the place
+ * the answer → the gone page (410), never a 301 (owner: only the current slug is a page); any other failure → 503. The page's around block is the place
  * cards of the site's point (`placeCardsArea`), asked once the site's point is known, headed as today's page heads
  * it (`areaLabelOf`: "In der Nähe von <operator>, <street>, <town>") and with the site itself left out of its
  * charging card, as today's page leaves it out.
@@ -107,6 +110,7 @@ export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: C
   const r = await readChargingPage(api.cache, lang, raw, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now }), ...(cardsOf === undefined ? {} : { cardsOf }) });
   if (r.kind === "missing") return { kind: "missing" };
   if (r.kind === "failed") return { kind: "unavailable" };
+  if (r.kind === "gone") return { kind: "gone" };
   const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, ...(r.cards === undefined ? {} : { reads: r.cards }), timeoutMs: Math.max(1, endsAt - Date.now()), ...(api.now === undefined ? {} : { now: api.now() }) });
   return { kind: "page", slug: raw, path: energyPath("charging", lang, raw), head: energyHeadOf(r.html, "charging", raw), area };
 }

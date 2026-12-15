@@ -2,6 +2,32 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.8](https://github.com/mavrovde/viafrei-web/compare/v0.12.7...v0.12.8) (2026-12-15)
+
+
+### Fixed
+
+* older charging/fuel addresses and old stop-view keys answer 410 Gone, not 404 ([#195](https://github.com/mavrovde/viafrei-web/issues/195)) ([ad4a7a0](https://github.com/mavrovde/viafrei-web/commit/ad4a7a0de85524ff00eca155ef554cfe79197169))
+
+## [0.12.7](https://github.com/mavrovde/viafrei-web/compare/v0.12.6...v0.12.7) (2026-12-15)
+
+
+### Fixed
+
+* **sitemaps:** build the sitemaps before ready; a verified crawler's sitemap read is its page's own ([#192](https://github.com/mavrovde/viafrei-web/issues/192)) ([d2119d5](https://github.com/mavrovde/viafrei-web/commit/d2119d541c49cfd895ab881472aad615404533cf))
+
+## [0.12.6](https://github.com/mavrovde/viafrei-web/compare/v0.12.5...v0.12.6) (2026-12-15)
+
+
+### Fixed
+
+* the Stand shows the freshest source; punctuality ranks by observed trips ([#189](https://github.com/mavrovde/viafrei-web/issues/189)) ([6ab8f1f](https://github.com/mavrovde/viafrei-web/commit/6ab8f1f140daddc8150ce29e3928a2cbfd0a0e2a))
+
+
+### Documentation
+
+* the site reads only viafrei-api; refresh the public documents ([#190](https://github.com/mavrovde/viafrei-web/issues/190)) ([1b036b2](https://github.com/mavrovde/viafrei-web/commit/1b036b25f013ac5bcd9d47edc49fe241238377a9))
+
 ## [0.12.5](https://github.com/mavrovde/viafrei-web/compare/v0.12.4...v0.12.5) (2026-12-14)
 
 

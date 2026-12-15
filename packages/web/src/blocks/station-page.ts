@@ -29,7 +29,7 @@ import { freshHtml } from "./motorway-card.js";
 const headSign = (lang: Lang, r: BlockRead, now: Date): string => (r.stale ? "" : freshHtml(lang, r, now));
 import { departuresOf, departuresTable, lineBadge, modeChipsHtml, TRAVEL_MODES, type Departure, type TravelMode } from "./departures.js";
 import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
-import type { Attribution } from "../home/germany-now.js";
+import { standOf as answerStand, type Attribution } from "../home/germany-now.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
 import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
@@ -290,7 +290,7 @@ function staticCard(id: StaticCardId, title: string, body: string, foot = "", la
 function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
   if (!r.stale) return "";
   const c = BLOCKS_COPY[lang].mw;
-  const at = new Date(r.meta.asOf ?? r.meta.generatedAt);
+  const at = new Date(answerStand(r.meta)?.at ?? r.meta.generatedAt);
   return `<p class="pcard__note fresh fresh--stale"><span class="fresh__w">${esc(c.panels.state.stale)}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time></p>`;
 }
 

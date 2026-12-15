@@ -85,7 +85,7 @@
     "tile.punctuality.citiesRule": "Mestá, ktoré tvoria samostatný okres, s najviac jazdami v okne. Mesto je okres v ID zastávky (DHID), pomenovaný podľa registra obcí BKG – odvodené pri každom čítaní, nikde neuložené.",
     "tile.punctuality.noCities": "Žiadne mesto so samostatným okresom práve nehlási jazdy.",
     "tile.punctuality.landsSummary": "Všetkých 16 spolkových krajín",
-    "tile.punctuality.landsRanked": "Najviac meškaní najprv; každý stĺpec je meraný voči najvyššiemu podielu v zozname.",
+    "tile.punctuality.landsRanked": "Najviac pozorovaných jázd najprv; každý stĺpec je meraný voči najvyššiemu podielu v zozname.",
     "tile.punctuality.colLand": "Krajina",
     "tile.punctuality.colTrips": "Jazdy",
     "tile.punctuality.colLate": "Mešká",

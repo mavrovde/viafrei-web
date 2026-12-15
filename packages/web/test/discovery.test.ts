@@ -17,7 +17,7 @@ import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { newestNewsDate } from "../src/news/entries.js";
 import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
-// the main app's 2.6.60: the old MCP server left this repository; what the tests read from it is written here, as it stood at 2.6.59
+// the old app's 2.6.60: the old MCP server left this repository; what the tests read from it is written here, as it stood at 2.6.59
 // (mcp.viafrei.de, now viafrei-mcp, serves the card on these three paths and points at this security.txt).
 const SERVER_CARD_PATHS = ["/mcp/server-card", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json"] as const;
 const SECURITY_TXT_URL = "https://viafrei.de/.well-known/security.txt";
@@ -92,9 +92,9 @@ describe("robots.txt (#531)", () => {
     const named = new Set([...AI_CRAWLERS, "Googlebot", "YandexBot"].map((x) => x.toLowerCase()));
     for (const ua of SEO_CRAWLERS) expect(named.has(ua.toLowerCase()), ua).toBe(false);
   });
-  // cross-repo(viafrei-infra): the edge's user-agent class map is viafrei-infra's configuration
+  // cross-repo(ops): the edge's user-agent class map is the private ops repository's configuration
   it.skip("names the same SEO tools as nginx's seo class, the limit behind the request (the edge configuration, #936 C)", () => {});
-  // cross-repo(viafrei-infra): the edge's per-network budget map is viafrei-infra's configuration
+  // cross-repo(ops): the edge's per-network budget map is the private ops repository's configuration
   it.skip("leaves the search engines and exactly the AI assistants out of nginx's per-network budget (#1077 review, #1290)", () => {});
   it("paces Meta's search indexer like the SEO tools; its AI crawler is an AI crawler again, unpaced (owner 2026-10-23; #1205 review S2)", () => {
     expect([...PACED_CRAWLERS]).toEqual(["meta-webindexer"]);
@@ -257,8 +257,8 @@ describe("/llms.txt and /llms-full.txt (#531, the llmstxt.org shape)", () => {
   // THIS repository's package.json version and CHANGELOG.md, while the committed files carry the main app's release and
   // its CHANGELOG's contract releases. A fresh build here says release 0.2.x and no contract releases; it can equal the
   // committed copy only where the main app's release history is read.
-  // cross-repo(viafrei): the main app's release and CHANGELOG contract releases, which this repository does not hold.
-  it.skip("the committed catalogue equals a fresh build: the release, the credits and the carried server half (the main app's 2.6.60)", () => {
+  // cross-repo(old-app): the main app's release and CHANGELOG contract releases, which this repository does not hold.
+  it.skip("the committed catalogue equals a fresh build: the release, the credits and the carried server half (the old app's 2.6.60)", () => {
     expect(JSON.parse(JSON.stringify(buildCatalogue()))).toEqual(catalogue);
   });
   it("a one-liner ends at its sentence, not at an abbreviation inside brackets, and is cut at a word when too long", () => {
@@ -318,7 +318,7 @@ describe("the card on both hosts, from one source (#734)", () => {
       expect(src, p).not.toMatch(/de\.viafrei\/mcp|"version"/);
     }
   });
-  // cross-repo(viafrei-infra): the edge's routing is viafrei-infra's configuration
+  // cross-repo(ops): the edge's routing is the private ops repository's configuration
   it.skip("nginx routes every /.well-known/ discovery route to the shell on both server blocks", () => {});
 });
 

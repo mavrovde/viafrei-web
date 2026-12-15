@@ -1,30 +1,31 @@
 # The overload check: interest balancing
 
-Record under Art. 5(2) GDPR for the overload check of viafrei.de (#1184
-phase 2). Source: the data-steward ruling of 2026-11-04, "APPROVED WITH
-CONDITIONS P1–P12" (issue #1184, comment 6642945582), and its amendment of
-2026-11-13 for the per-client trip (#1205, conditions T1–T8). The ruling is a
+Record under Art. 5(2) GDPR for the overload check of viafrei.de (phase 2
+of the overload work). Source: the data-steward ruling of 2026-11-04,
+"APPROVED WITH CONDITIONS P1–P12", and its amendment of 2026-11-13 for the
+per-client trip (conditions T1–T8). The ruling is a
 privacy and compliance assessment, not legal advice. The owner's
 Verzeichnis von Verarbeitungstätigkeiten (Art. 30) gains one entry,
 "Überlastschutz", that cites this file (P11).
 
 ## What is processed
 
-Only while the digest's person pool is saturated (`/internal/pressure`
-answers `saturated`), a request for a page that reads the database
+Only while viafrei-api reports the site's source saturated
+(`GET /v1/pressure` answers `saturated`; until 2026-12 the retired digest
+service's person pool gave that signal), a request for a page that reads the database
 (`DB_PAGE` in `src/overload/challenge.ts`) is served:
 
 - to a verified search engine or AI assistant (class `search`,
   `src/overload/verified-class.ts`), which is never counted;
 - to a browser holding a valid pass, which is not counted either;
-- to every other client within its share (`src/overload/trip.ts`, #1205):
+- to every other client within its share (`src/overload/trip.ts`):
   at most 4 database pages per client in a window of 10 seconds.
 
 Only a client past its share gets the interim page. With N web replicas a
 client may be served about N times the share, because each process counts
 alone.
 
-- **The per-client count** (#1205) runs only while the pool is saturated
+- **The per-client count** runs only while the pool is saturated
   (P2). The client is its address as the edge hands it on, an IPv6 address
   by its /64. The address is reduced at once to an HMAC-SHA-256 under a
   32-byte key the process draws at start. The key is never configured,
@@ -81,15 +82,15 @@ entry restates them.
 1. *Legitimate interest:* the service's availability to the people who use
    it.
 2. *Necessity:* the measured 503s. A distributed scraper's cold reads held
-   the person pool, and real visitors' cards missed the 2 s deadline (#1184).
+   the person pool, and real visitors' cards missed the 2 s deadline.
    Phase 1 bounds the cold reads. A client that will not run the page's
    script, or will not spend the work per pass, is what still fills the pool.
 3. *Balancing:*
    - The check is invisible and needs no interaction.
    - It runs only under overload.
    - Under overload only the client past its own share sees the interim
-     page; everyone else is served as always (#1205). Before #1205 four
-     parallel reads of one client put the page in front of every visitor.
+     page; everyone else is served as always. Before the per-client count,
+     four parallel reads of one client put the page in front of every visitor.
    - The count holds a keyed hash under a key that dies with the process,
      for 10 seconds per window, in memory only.
    - No third party is involved: the check is self-hosted and uses the
@@ -106,11 +107,11 @@ the same change as the mechanism (P12), and both are pinned by
 `test/overload.test.ts`.
 
 The per-client count is described in the paragraph's first part and in
-the paragraph on the hourly sums (#1205, 2026-11-13). Its figures are
+the paragraph on the hourly sums (2026-11-13). Its figures are
 pinned to `TRIP_WINDOW_MS`, `TRIP_LIMIT` and `TRIP_MAX_CLIENTS` by the
 same test.
 
-### English rendering of the #1205 sentences (the German text is binding)
+### English rendering of the per-client sentences (the German text is binding)
 
 > Only during that time do we count how many such pages one connection
 > requests in a window of 10 seconds. To do so, our server derives a check

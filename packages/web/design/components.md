@@ -1,10 +1,10 @@
 # ViaFrei 1.6 — the component contract
 
-Phase 0 of the site design flow (#376 PR-02), within the owner's decisions
-D1–D6 (#377) and the budgets of #375 A8. One entry per component: what it is
+Phase 0 of the site design flow, within the owner's design decisions
+D1–D6 and the page budgets. One entry per component: what it is
 for, its states, the **exact class names** (`src/styles/site.css` is the only
 place they are styled), and what the no-JS version does — which, for every
-component but one, *is* the version. Tokens: `packages/design/tokens.css` (shared with the status console since #560). Copy:
+component but one, *is* the version. Tokens: `packages/design/tokens.css` (this repository's copy). Copy:
 `src/i18n/{de,en}.json`. Legal strings: the register, never here.
 
 The previews below are the built home, rendered by `astro build` and
@@ -84,8 +84,8 @@ sign and at the head of every report row.
 ### Tile — THE TILE CONTRACT
 
 - **Purpose:** a live instrument: one figure, the moment it was seen, its
-  state, and the credit line(s) that permit it. The unit of Phase 2's digest
-  fragments (#378) and of the later My board.
+  state, and the credit line(s) that permit it. The unit of the live
+  blocks and of the later My board.
 - **Element:** `<article class="tile is-<state>" aria-labelledby="tile-<id>-title">`
   with:
   - `.tile__head` → `h3.tile__title#tile-<id>-title` and the **age pill**
@@ -107,13 +107,13 @@ sign and at the head of every report row.
   | `is-error` | gerade nicht lesbar / not readable right now | triangle, `--error` on `--error-bg`, tile border tinted | “—” | `tile.errorNote` — never an old figure as a new one |
 
   A fifth state, **`loading`**, is defined with the four in `@viafrei/design`
-  (`packages/design/src/tile.ts`, #922, shared with the digest) and printed
-  only by the shell's render-then-fill placeholder (`lib/fill.ts`, #564);
+  (`packages/design/src/tile.ts`) and printed
+  only by the shell's render-then-fill placeholder (`lib/fill.ts`);
   `tile-contract.test.ts` fails on any other `is-loading` in `src/`. The tile
   frame itself — head, pill, figure, note, credit foot — is one builder,
-  `tileShell`, in the same package, for the digest's tiles and the shell's.
+  `tileShell`, in the same package, for every tile the shell renders.
 - **Rules:** `ok` → `stale` is decided by age (`freshness()`: three cadences);
-  `empty` and `error` are states of the source, decided by the digest, never
+  `empty` and `error` are states of the source, decided from the API's answer, never
   by age. The figure is never a round cap and never rounded (`figure()` prints
   “61.804”, not “60.000+”). No `data-` attribute carries a figure; no JSON is
   embedded. **A tile with no credit line does not render** — `Tile.astro`
@@ -167,16 +167,16 @@ state its tile does not have.
 
 ### Consent bar — the one island
 
-- **Purpose:** § 25 TDDDG consent for Google Analytics (#54; GA rules 1, 2, 5).
+- **Purpose:** § 25 TDDDG consent for Google Analytics (GA rules 1, 2, 5).
   The only `<script>` on the site, present only when `GOOGLE_TAG` is set.
 - **Component:** `src/components/Consent.svelte`, mounted by `Base.astro` with
   `client:load`. Classes: `.consent[role="dialog"]` → `.wrap.consent__row` →
   `.consent__title`, `.consent__body` (with the privacy link), and
   `.consent__actions` holding two **equal-width** `.btn` (decline first, accept
-  focused on open — owner 2026-10-19, agree is the default action, so Enter
+  focused on open — agree is the default action, so Enter
   agrees; focus alone fetches nothing — Escape = decline).
 - **States:** hidden until the decision is unknown; `localStorage`
-  `viafrei.consent.analytics` (the digest's key, 12 months) remembers either
+  `viafrei.consent.analytics` (12 months) remembers either
   answer. Accept loads gtag.js and sends `consent_accept` through
   `src/analytics/events.ts`; decline sends nothing, ever.
 - **No JS:** the bar does not exist — the page is complete and legal without
@@ -192,16 +192,16 @@ state its tile does not have.
   aria-current="page">`. In the header and the footer.
 - **States:** `[aria-current="page"]` filled with `--surface-2`.
 - **Rule (D6):** only `LIVE_LANGS` (de, en) are rendered. The five hidden
-  languages of #235 appear in no list, no sitemap and no `hreflang` until a
+  languages not yet released appear in no list, no sitemap and no `hreflang` until a
   native reviewer signs; `pages.test.ts` keeps the two sets disjoint.
 - **No JS:** plain links to the twin path from `pages.ts`.
 
-### Domain card (Phase 2, #379 owner instruction 2026-10-03)
+### Domain card (Phase 2)
 
 - **Purpose:** the section a first-time visitor decides on — "Was ViaFrei
   weiß": four cards, one per domain (motorways, rail and public transport,
   parking, charging), each a promise in one line, the domain's LIVE tile as
-  it arrived from the digest, three real questions with the tool that answers
+  the shell rendered it from viafrei-api, three real questions with the tool that answers
   them, one honest limit, the Verbinden action.
 - **Classes:** `<article class="domain domain--<key>" aria-labelledby>` →
   `.domain__head` (`h3.domain__title`, `p.domain__promise`), `.domain__tile`
@@ -214,8 +214,8 @@ state its tile does not have.
 
 ### Fold
 
-- **Purpose:** the mobile height budget (#379: under 6 000 px at 390 px;
-  6 200 px since #423 put the fuel tile back, because its sample, qualifier
+- **Purpose:** the mobile height budget (under 6 000 px at 390 px;
+  6 200 px since the fuel tile came back, because its sample, qualifier
   and MTS-K note are data-steward conditions that may not fold)
   without hiding a legal line: a `<details class="fold">` is CLOSED on a phone
   and OPEN from 601 px up with one markup and no script — the stylesheet
@@ -223,7 +223,7 @@ state its tile does not have.
   catalogue, the duplicate credit list (D4 rule 9 — a duplicate may fold; a
   tile's or card's credit lines fold only WITH its data, under FS-2026-11-06;
   a credit never folds away from data in view), each domain card's questions,
-  the client steps, the audience cards, and (#1176/#1177) the place cards and
+  the client steps, the audience cards, and the place cards and
   the home's tiles below the first: data and full credit lines in one fold, the
   summary naming every publisher ("Quellen: …", FS3, `.fold__sources`), a line
   beside data kept in view outside the fold (FS4) or of a class the ruling did
@@ -235,12 +235,12 @@ state its tile does not have.
 
 ### The live tile (Phase 2)
 
-From PR-03 the tiles on the home are the digest's fragments
-(`packages/digest/src/presentation/tiles.ts`, `GET /internal/tiles/<id>`),
-rendered in exactly the markup of the tile contract above and embedded
-server-side by `src/lib/tiles.ts` with a 2 s deadline per tile. The shell's
-own `is-error` tile (no figure, no credit line) replaces any tile the digest
-did not answer. `transit` is defined and not live, so it is not embedded.
+The tiles on the home are rendered by the shell from viafrei-api's answers
+(`src/home/from-api.ts`), in exactly the markup of the tile contract above,
+with a 2 s deadline per tile (`WEB_TILE_TIMEOUT_MS`; `src/lib/tiles.ts`). The
+shell's own `is-error` tile (no figure, no credit line) replaces any tile whose
+read failed. (Until December 2026 the tiles were fragments of the retired
+digest service.) The `transit` slot is shown only while it is live.
 
 ### Also on the page (not components of their own)
 
@@ -248,13 +248,13 @@ did not answer. `transit` is defined and not live, so it is not embedded.
 list; below 720 px the anchors hide and `.actionbar` — fixed bottom, one
 button — appears), `.band` (the connect block's sign-blue ground),
 `.endpoint` (`<pre><code>` with `user-select: all`), `.draft` (the yellow
-“Entwurf” label until #142 verifies a client), `.prompt` (a question card with
+“Entwurf” label until a client is verified), `.prompt` (a question card with
 the tool that answers it), `.toolgroup`, `.card`, `.kv` (a definition list
 for two or three figures), `.site-foot`.
 
-## The ten credit-line rules (data-steward ruling on D4, #377, 2026-10-02)
+## The ten credit-line rules (data-steward ruling on D4, 2026-10-02)
 
-Cited by number from Phase 2 (#378) and Phase 5 (#381). Verbatim from the
+Cited by number from Phase 2 and Phase 5. Verbatim from the
 ruling, numbered as it numbers them:
 
 1. **Verbatim, German, whole.** The line is copied from `LICENCE_CATALOGUE` at
@@ -299,7 +299,7 @@ rule 9 in `Sources.astro` (the list is a duplicate of the tiles' lines and
 claims no page licence); rule 10 through `register-copy.test.ts`. Rules 5, 7
 and 8 bind tiles that do not exist until Phase 2.
 
-## What a page must not carry (from #375 “Rules for every phase”)
+## What a page must not carry (from the site plan's “Rules for every phase”)
 
 No third party before consent; no font file; no image except the favicon and
 the OG image; no version or commit; no machine-readable surface (JSON, CSV,
