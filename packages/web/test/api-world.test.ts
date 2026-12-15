@@ -10,8 +10,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn, type ApiStandIn } from "../e2e/api-stand-in.js";
 import { WORLD_REQUESTS } from "../e2e/api-world.js";
-import { MOTORWAY_PROFILE_CARDS, PARKING_CARD_CAPS, setMotorwayScale } from "../e2e/api-world-motorway.js";
-import { OSM_PARKING_SHOWN, PARKING_SHOWN } from "../src/blocks/motorway-layers.js";
+import { MOTORWAY_PROFILE_CARDS, setMotorwayScale } from "../e2e/api-world-motorway.js";
 import { FUEL_BOARD_PER_LAND } from "../src/blocks/fuel-board.js";
 
 type Schema = Readonly<Record<string, unknown>>;
@@ -171,9 +170,6 @@ describe("#1064: the world at production scale (the page budget's), in the contr
     expect(c.situations.filter((s) => s.kind === "jam").length).toBe(n("jams"));
     expect(((await read(`/v1/motorways/${road}/crossings`, "/v1/motorways/{road}/crossings")).data as unknown[]).length).toBeGreaterThanOrEqual(n("crossings"));
     await read(`/v1/motorways/${road}/parking-options`, "/v1/motorways/{road}/parking-options");
-  });
-  it("the parking card's caps the world mirrors are the site's own", () => {
-    expect(PARKING_CARD_CAPS).toEqual({ listed: PARKING_SHOWN, osm: OSM_PARKING_SHOWN });
   });
   it("the fuel board: every Land with its stations (its data; the meta is the recorded frame the e2e board has too)", async () => {
     const r = await fetch(`${api.url}/v1/fuel/board`);

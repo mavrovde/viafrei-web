@@ -46,19 +46,13 @@ const pointOf = (v: unknown): { readonly lat: number; readonly lon: number } | n
 
 /** The most rows a list shows before the rest folds behind "Show all N" (today's `CARD_FIRST`, the card page size). */
 export const CARD_FIRST = 12;
-/** The charging sites a whole road's card lists (today's `CHARGING_SHOWN`). */
-export const CHARGING_SHOWN = 40;
-/** The parking sites a whole road's card lists (today's `PARKING_SHOWN`). */
-export const PARKING_SHOWN = 50;
-/** OpenStreetMap's car parks a whole road's card lists (today's `OSM_PARKING_SHOWN`). */
-export const OSM_PARKING_SHOWN = 24;
-/** OpenStreetMap's speed cameras listed in the card's block (today's `MOTORWAY_SPEED_OSM_SHOWN`). */
-export const SPEED_OSM_SHOWN = 20;
 
 /** Today's `listWithMore`: the first rows, the rest behind a `<details>` that opens with no script. */
-export function listMore(lang: Lang, lis: readonly string[], first = CARD_FIRST): string {
-  if (lis.length <= first + 1) return listHtml(lis);
-  return `${listHtml(lis.slice(0, first))}<details class="pcard__more mwk__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: lis.length }))}</summary><div class="pcard__morebody">${listHtml(lis.slice(first))}</div></details>`;
+export function listMore(lang: Lang, lis: readonly string[], first = CARD_FIRST, cls: string | null = null): string {
+  // `cls`: a card's second list (OpenStreetMap's rows) in a list of its own class, which the card pager never reads as the card's
+  const ul = (rows: readonly string[]): string => (cls === null ? listHtml(rows) : `<ul class="${cls}">${rows.join("")}</ul>`);
+  if (lis.length <= first + 1) return ul(lis);
+  return `${ul(lis.slice(0, first))}<details class="pcard__more mwk__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: lis.length }))}</summary><div class="pcard__morebody">${ul(lis.slice(first))}</div></details>`;
 }
 
 /** The junction nearest a point (a parking row names none): the road's own junction list, flat-earth distance. */
@@ -316,12 +310,10 @@ function osmParkingRow(lang: Lang, o: Record<string, unknown>): string {
 }
 
 /** OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its cap, its line and the ODbL offer. */
-function osmParkingHtml(lang: Lang, carParks: BlockRead, rows: readonly Record<string, unknown>[], total: number): string {
+function osmParkingHtml(lang: Lang, carParks: BlockRead, rows: readonly Record<string, unknown>[]): string {
   const c = BLOCKS_COPY[lang].mw;
-  const list = rows.map((o) => osmParkingRow(lang, o)).join("");
-  const cap = rows.length < total ? `<p class="motorway__more">${esc(fill(c.parking.osmCap, { n: rows.length, m: total }))}</p>` : "";
   const credits = creditsFor(lang, carParks, new Set(carParks.meta.attribution.map((a) => a.family)));
-  return `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(c.parking.osm)}</strong></p><ul class="pcard__list">${list}</ul>${cap}${credits}${offerHtml(lang)}</div>`;
+  return `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(c.parking.osm)}</strong></p>${listMore(lang, rows.map((o) => osmParkingRow(lang, o)), CARD_FIRST, "pcard__list")}${credits}${offerHtml(lang)}</div>`;
 }
 
 /**
@@ -340,13 +332,13 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
     return rs.length === 0 ? [] : [{ db, html: shareAlikeBlockHtml(lang, parking, db, rs, now), n: rs.length }];
   });
   const sa = saBlocks.map((b) => b.html).join("");
-  // a radius's rows (`youReadsOf`) are all listed, in road order around the person; the cap is a whole road's
-  const listed = you === null ? all.slice(0, PARKING_SHOWN) : all;
+  // every site is listed (prod 2026-12-15: a whole road's card stopped at 50 and sent the rest to a stretch): the card
+  // pager folds the rows past its first, in road order around the person on a radius's render (`youReadsOf`)
+  const listed = all;
   const ordered = ([0, 1, 2] as const).flatMap((g) => listed.filter((x) => groupOf(str(x["kind"]), str(x["name"])) === g));
   const rows = ordered.map((x) => parkingRow(lang, x, rowsAll.indexOf(x), js, now));
   const alongOf = you === null ? null : new Map(keptOf(you, "parking", ordered.map(rowRef("id"))).map((k) => [k.i, k.d] as const));
   const autohof = ordered.some((x) => groupOf(str(x["kind"]), str(x["name"])) === 0) ? `<p class="motorway__note">${esc(c.parking.autohofNote)}</p>` : "";
-  const cap = listed.length < all.length ? `<p class="motorway__more">${esc(fill(c.parking.cap, { n: listed.length, m: all.length }))}</p>` : "";
   const credits = ordered.length === 0 ? "" : creditsFor(lang, parking, new Set(ordered.map((x) => str(x["sourceFamily"]) ?? "")));
   const gate = sidRoadGateHtml(lang, road, ordered.filter((x) => x["termsRequired"] === true).flatMap((x) => str(x["id"]) ?? []));
   // D7 (O3, O4): the OpenStreetMap line and the § 4.6 offer when a listed site names something OpenStreetMap maps near it
@@ -355,12 +347,12 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
   const chips = parkingChipsHtml(lang, ordered, (x) => readingHtml(lang, x["occupancy"], now).free && !parking.stale);
   // OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its line and the ODbL offer
   const osmAll = carParks !== null && isObj(carParks.data) ? arr(carParks.data["carParks"]).filter(isObj) : [];
-  const osmRows = you === null ? osmAll.slice(0, OSM_PARKING_SHOWN) : osmAll;
-  const osm = carParks === null || osmRows.length === 0 ? "" : osmParkingHtml(lang, carParks, osmRows, osmAll.length);
+  const osmRows = osmAll;
+  const osm = carParks === null || osmRows.length === 0 ? "" : osmParkingHtml(lang, carParks, osmRows);
   const n = rows.length + saBlocks.reduce((a, b) => a + b.n, 0) + (osm === "" ? 0 : osmRows.length);
   const list = you === null || alongOf === null ? listMore(lang, rows) : youListHtml(lang, you, rows.map((li, k) => ({ li, d: alongOf.get(k) ?? null })));
   const body = rows.length === 0 && osm === "" && sa === "" ? `<p class="motorway__none">${esc(c.parking.none)}</p>` : list;
-  return cardHtml(lang, "parking", title, n, freshHtml(lang, parking, now), chips + (rows.length === 0 && (osm !== "" || sa !== "") ? "" : body) + autohof + cap + credits + gate + nearsrc + sa + osm);
+  return cardHtml(lang, "parking", title, n, freshHtml(lang, parking, now), chips + (rows.length === 0 && (osm !== "" || sa !== "") ? "" : body) + autohof + credits + gate + nearsrc + sa + osm);
 }
 
 /**
@@ -547,9 +539,8 @@ export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: Pa
     const s = chargingSiteOf(x);
     return s === null ? [] : [{ s, x, i }];
   });
-  const free = (s: Site): number => Number(s.points.some((p) => p.state === "available"));
-  const kept = new Set(you === null && all.length > CHARGING_SHOWN ? [...all].sort((a, b) => free(b.s) - free(a.s)).slice(0, CHARGING_SHOWN) : all);
-  const shown = all.filter((x) => kept.has(x));
+  // every site is listed (prod 2026-12-15: a whole road's card stopped at 40 of 221), the card pager folding the rest
+  const shown = all;
   const circle = bar === undefined ? null : (bar.circle ?? r);
   const view = bar === undefined || circle === null || !isObj(circle.data) ? null : chargingViewOf(arr(circle.data["sites"]).filter(isObj).map(barRowOf), bar.filter, MOTORWAY_CHARGING_ANCHOR_M);
   // the bar submits to this page (the filtered page is a person's choice, kept by nobody), over the road's read note
@@ -564,11 +555,10 @@ export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: Pa
     return `<li id="mw-ch${String(i)}">${chargingBlockHtml(lang, s, now, atJunctionHtml(lang, j) + mapPart(lang, s.lat, s.lon))}</li>`;
   });
   const unknown = shown.some(({ s }) => s.ended === null && s.points.some((p) => p.state === "unknown")) ? `<p class="motorway__note">${esc(BLOCKS_COPY[lang].place.charging.unknownNote)}</p>` : "";
-  const cap = shown.length < all.length ? `<p class="motorway__more">${esc(fill(c.charging.cap, { n: shown.length, m: all.length }))}</p>` : "";
   const families = new Set(shown.flatMap(({ s, x }) => [s.family, ...arr(x["alsoFamilies"]).filter((f): f is string => typeof f === "string")]));
   const alongOf = you === null ? null : new Map(keptOf(you, "charging", shown.map(({ x }) => x).map(rowRef("siteId"))).map((k) => [k.i, k.d] as const));
   const list = you === null || alongOf === null ? listMore(lang, rows) : youListHtml(lang, you, rows.map((li, k) => ({ li, d: alongOf.get(k) ?? null })));
-  return cardHtml(lang, "charging", title, rows.length, freshHtml(lang, r, now), lead + list, { foot: cap + unknown + creditsFor(lang, r, families) });
+  return cardHtml(lang, "charging", title, rows.length, freshHtml(lang, r, now), lead + list, { foot: unknown + creditsFor(lang, r, families) });
 }
 
 /** Today's fast charger: at least this power, kW (its `FAST_KW`). */
@@ -629,12 +619,13 @@ export function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const c = BLOCKS_COPY[lang];
   const osmTotal = Math.max(num(r.data["osmTotal"]) ?? 0, osmAll.length);
   const more = Math.max(0, (num(r.data["officialTotal"]) ?? listed.length) - listed.length);
-  const osmRows = osmAll.slice(0, SPEED_OSM_SHOWN);
+  // every OpenStreetMap row the card counts is listed (prod 2026-12-15: A3 counted 30, listed 20), the long list folded
+  const osmRows = osmAll;
   const fam = (rows: readonly Record<string, unknown>[]): Set<string> => new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
   const plus = (n: number): string => (n > 0 ? `<p class="pcard__note">+${String(n)}</p>` : "");
   const officialPart = official.length === 0 ? "" : listMore(lang, official.map((x) => speedRow(lang, x))) + plus(more) + datesHtml(lang, official) + creditsFor(lang, r, fam(official));
-  const osmList = osmRows.map((x) => speedRow(lang, x)).join("");
-  const osm = osmRows.length === 0 ? "" : `<div class="pcard__osm"><ul class="pcard__list">${osmList}</ul>${plus(osmTotal - osmRows.length)}${creditsFor(lang, r, fam(osmRows))}${offerHtml(lang)}</div>`;
+  const osmList = listMore(lang, osmRows.map((x) => speedRow(lang, x)), CARD_FIRST, "pcard__list");
+  const osm = osmRows.length === 0 ? "" : `<div class="pcard__osm">${osmList}${plus(osmTotal - osmRows.length)}${creditsFor(lang, r, fam(osmRows))}${offerHtml(lang)}</div>`;
   return cardHtml(lang, "speed", c.mw.cards.kind.speed, official.length + osmAll.length, freshHtml(lang, r, now), `<p class="pcard__note">${esc(c.place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"))}</p>${officialPart}${osm}`);
 }
 

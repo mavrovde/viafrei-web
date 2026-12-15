@@ -33,7 +33,7 @@ import { directionHtml, entryHtml, footnoteHtml, sourceNames, whereHtml, type Si
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.js";
-import { readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
+import { MOTORWAY_CONDITIONS_LIMIT, MOTORWAY_PAGER_PAGES_MAX, readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
 import { pageCard, type CardPaging } from "./motorway-card-pager.js";
 import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
@@ -316,19 +316,18 @@ function placedOf(d: Conditions): PlacedReport[] {
  * jams and the roadworks always stand, an empty one saying "none" (it folds into the quiet line), and a road-wide count
  * beyond the rows listed is said ("and N more"); the further warnings only when there are any.
  */
-function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: RoadCounts & { readonly warnings: number }, r: BlockRead, now: Date, junctionHref: JunctionHref = () => null, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
+function situationCards(lang: Lang, placed: readonly PlacedReport[], r: BlockRead, now: Date, junctionHref: JunctionHref = () => null, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
   const c = BLOCKS_COPY[lang].mw;
   const fresh = freshHtml(lang, r, now, MOTORWAY_STAND_FAMILY);
   const at = atOf(r);
   const out: string[] = [];
   let unplaced = 0;
   for (const kind of CARD_ORDER) {
+    // a card counts the rows it lists (prod 2026-12-15: a stretch's or a position's rows under the whole road's count
+    // said "1 entry", listed none and sent the rest to the AI assistant): the site answers in full, never "and N more"
     const rows = placed.filter((x) => x.card === kind);
-    const more = Math.max(0, counts[kind] - rows.length);
-    const moreLine = more === 0 ? "" : `<p class="motorway__more">${esc(fill(c.page.more, { n: more }))}</p>`;
     if (rows.length === 0) {
-      // a road-wide count with no row listed is no empty card: it says how many, never "none"
-      if (kind !== "warnings" || more > 0) out.push(cardHtml(lang, kind, c.cards.kind[kind], more, fresh, more === 0 ? `<p class="motorway__none">${esc(c.page.noneHere)}</p>` : moreLine));
+      if (kind !== "warnings") out.push(cardHtml(lang, kind, c.cards.kind[kind], 0, fresh, `<p class="motorway__none">${esc(c.page.noneHere)}</p>`));
       continue;
     }
     const items = rows.map(({ s, anchor }) => {
@@ -337,7 +336,7 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
     });
     // D13: on a page rendered for a position every list stands in the travel order around it, the divider between
     const list = you === null ? listHtml(items) : youListHtml(lang, you, items.map((li, k) => ({ li, d: eventAlong(you, rows[k]!.s.id, rows[k]!.s.location) })));
-    out.push(cardHtml(lang, kind, c.cards.kind[kind], rows.length + more, fresh, list + moreLine));
+    out.push(cardHtml(lang, kind, c.cards.kind[kind], rows.length, fresh, list));
   }
   return { cards: out, foot: footnoteHtml(lang, unplaced) };
 }
@@ -740,8 +739,12 @@ export async function fetchMotorwayPageFromApi(
           const js = list === null ? null : choiceJunctionsOf(list.data, road);
           return js === null ? null : choiceOf(js, o.choice ?? {});
         });
-  const pages = o.pages ?? 1;
-  const condP = o.choice === undefined ? readConditionsPages(cache, lang, at, pages, own) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query }, pages, own)));
+  // every page of the conditions (prod 2026-12-15: one page under the whole road's count left A3's roadworks at 3 of
+  // 66 and sent the rest to the AI assistant): the API's largest page, page after page by its cursor, each later page
+  // one card-lane read, up to the pager's cap; a `?<card>=N` address asks no fewer
+  const pages = Math.max(o.pages ?? 1, MOTORWAY_PAGER_PAGES_MAX);
+  const lim = { limit: MOTORWAY_CONDITIONS_LIMIT };
+  const condP = o.choice === undefined ? readConditionsPages(cache, lang, { ...at, ...lim }, pages, own) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query, ...lim }, pages, own)));
   const chargingFilter = o.chargingFilter ?? NO_CHARGING_FILTER;
   // under a choice the bar still offers what the whole road holds: its unfiltered read beside the card's own
   const circleP = isChargingFiltered(chargingFilter) ? readBlock(cache, lang, "/v1/motorways/{road}/charging", at, t) : Promise.resolve(null);
@@ -987,7 +990,7 @@ function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
 /** The live cards of a fresh answer: the reports' cards and the planned closures; none for an old one. */
 function liveCards(lang: Lang, d: Conditions, placed: readonly PlacedReport[], cond: BlockRead, now: Date, junctionHref: JunctionHref, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
   if (cond.stale) return { cards: [], foot: "" };
-  const live = situationCards(lang, placed, countsOf(d), cond, now, junctionHref, you);
+  const live = situationCards(lang, placed, cond, now, junctionHref, you);
   return { cards: [...live.cards, plannedCard(lang, d, cond, now)], foot: live.foot };
 }
 

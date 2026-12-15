@@ -19,6 +19,9 @@ import { readBlock, type BlockRead } from "./common.js";
 /** The most pages of the conditions a `?<card>=N` address reads (`WEB_MOTORWAY_PAGER_PAGES_MAX`). */
 export const MOTORWAY_PAGER_PAGES_MAX = SETTINGS.motorwayPagerPagesMax;
 
+/** Situations asked per page of a motorway's conditions (`WEB_MOTORWAY_CONDITIONS_LIMIT`, the API's `limit`). */
+export const MOTORWAY_CONDITIONS_LIMIT = SETTINGS.motorwayConditionsLimit;
+
 const CONDITIONS = "/v1/motorways/{road}/conditions" as const;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -48,6 +51,9 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
   if (first === null || pages <= 1 || !isObj(first.data)) return first;
   const opts = { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) };
   const situations: unknown[] = Array.isArray(first.data["situations"]) ? [...(first.data["situations"] as readonly unknown[])] : [];
+  // a row's identity: its id, or the row itself when it names none (never merged with another)
+  const idOf = (x: unknown): unknown => (isObj(x) && typeof x["id"] === "string" ? x["id"] : x);
+  const seen = new Set<unknown>(situations.map(idOf));
   // the first page again from the cache (the read above kept it), for the cursor its meta names
   const head = await cache.get<unknown>(CONDITIONS, query, opts);
   let cursor = head.state === "fresh" || head.state === "stale" ? nextCursorOf(head.envelope) : null;
@@ -55,7 +61,11 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
     const r = await cache.get<unknown>(CONDITIONS, { ...query, cursor }, opts);
     if (r.state !== "fresh" && r.state !== "stale") break;
     const d = isObj(r.envelope) ? r.envelope["data"] : null;
-    if (isObj(d) && Array.isArray(d["situations"])) situations.push(...(d["situations"] as readonly unknown[]));
+    // a situation once (a list that moved between two pages repeats a row at their seam); a page with nothing new ends it
+    const fresh = isObj(d) && Array.isArray(d["situations"]) ? (d["situations"] as readonly unknown[]).filter((x) => !seen.has(idOf(x))) : [];
+    if (fresh.length === 0) break;
+    for (const x of fresh) seen.add(idOf(x));
+    situations.push(...fresh);
     cursor = nextCursorOf(r.envelope);
   }
   return { ...first, data: { ...first.data, situations } };

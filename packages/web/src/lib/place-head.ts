@@ -12,14 +12,19 @@
  * no database (A2): the cards are the only source.
  */
 
-/** A road number as the shields print it: A7, B96, L249, K12, St2047, S7 (an optional letter suffix: B27a). */
+/**
+ * A road number as the shields print it: A7, B96, L249, K12, St2047, S7, with an optional letter suffix in either case
+ * (B27a; the API writes a key upper-cased, B27A, as the road pages found on 2026-12-15), read lower case.
+ */
 const ROAD = /^(?:A|B|L|K|St|S)\s?\d{1,4}[a-z]?$/u;
 
 /** The shields' road numbers in the fragment, in order, each once. */
 export function placeRoadsOf(html: string): string[] {
   const out: string[] = [];
   for (const m of html.matchAll(/<(?:a|span)\b[^>]*\bclass="shield(?:\s[^"]*)?"[^>]*>([^<]{1,12})<\/(?:a|span)>/gu)) {
-    const road = (m[1] ?? "").trim().replace(/\s+/gu, "");
+    const raw = (m[1] ?? "").trim().replace(/\s+/gu, "");
+    // the class letters as printed (A, B, St …), the suffix lower case: B27A and B27a are one road, B27a
+    const road = /\d[A-Za-z]$/u.test(raw) ? raw.slice(0, -1) + raw.slice(-1).toLowerCase() : raw;
     if (ROAD.test(road) && !out.includes(road)) out.push(road);
   }
   return out;
