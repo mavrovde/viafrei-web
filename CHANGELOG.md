@@ -2,6 +2,15 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.9](https://github.com/mavrovde/viafrei-web/compare/v0.12.8...v0.12.9) (2026-12-15)
+
+
+### Fixed
+
+* **motorway, place, station:** every card lists every row it counts (the motorway and place cards, the station board's fold, the station's parking and charging); the Land week shows every row in its fold; the speed card says in words how many locations the source did not return; the stop pager names its limit without the AI line; and chained card reads are capped per request and stop at the request's deadline ([#200](https://github.com/mavrovde/viafrei-web/issues/200)) ([ac632ba](https://github.com/mavrovde/viafrei-web/commit/ac632ba79d6846c159cd19c1e9a8281a6e718bf1))
+* **road, state:** the page's own read starts first and a verified crawler reads within its own budget ([#198](https://github.com/mavrovde/viafrei-web/issues/198)) ([a9c6f87](https://github.com/mavrovde/viafrei-web/commit/a9c6f87e4f1a45ba74cc6951cfaa7bf000aaf348))
+* **road:** read the API's upper-cased road key, so a suffixed road's page renders instead of answering 503 ([#197](https://github.com/mavrovde/viafrei-web/issues/197)) ([08bc82f](https://github.com/mavrovde/viafrei-web/commit/08bc82fd3dd4bbcf22542d2e4ee045ae9a8d5d0e))
+
 ## [0.12.8](https://github.com/mavrovde/viafrei-web/compare/v0.12.7...v0.12.8) (2026-12-15)
 
 
