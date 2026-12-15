@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.6](https://github.com/mavrovde/viafrei-web/compare/v0.12.5...v0.12.6) (2026-12-15)
+
+
+### Fixed
+
+* the Stand shows the freshest source; punctuality ranks by observed trips ([#189](https://github.com/mavrovde/viafrei-web/issues/189)) ([6ab8f1f](https://github.com/mavrovde/viafrei-web/commit/6ab8f1f140daddc8150ce29e3928a2cbfd0a0e2a))
+
+
+### Documentation
+
+* the site reads only viafrei-api; refresh the public documents ([#190](https://github.com/mavrovde/viafrei-web/issues/190)) ([1b036b2](https://github.com/mavrovde/viafrei-web/commit/1b036b25f013ac5bcd9d47edc49fe241238377a9))
+
 ## [0.12.5](https://github.com/mavrovde/viafrei-web/compare/v0.12.4...v0.12.5) (2026-12-14)
 
 
