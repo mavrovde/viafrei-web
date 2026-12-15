@@ -2,7 +2,7 @@
 /**
  * The 404 in one language (#379 PR-06): one sentence, the way back, and the
  * three places most people were looking for. No analytics (GA rule 6), no
- * alternates (the missing address has no twin), status 404.
+ * alternates (the missing address has no twin), status 404 — or 410 for an address that is gone for good (`status`).
  */
 import Base from "./Base.astro";
 import { t } from "../i18n/index.js";
@@ -12,14 +12,16 @@ interface Props {
   lang: Lang;
   /** #739: the place pages a name alone matched, when there are several; the page then asks which one. */
   choices?: readonly { readonly name: string; readonly path: string }[];
+  /** 410 for an older address of a page that now answers only at its current one (no redirect, no link); else 404. */
+  status?: 404 | 410;
 }
-const { lang, choices } = Astro.props;
-Astro.response.status = 404;
+const { lang, choices, status = 404 } = Astro.props;
+Astro.response.status = status;
 ---
 
 <Base lang={lang} page="404" withAlternates={false}>
   <section class="wrap notfound">
-    <p class="notfound__code" aria-hidden="true">404</p>
+    <p class="notfound__code" aria-hidden="true">{status}</p>
     {
       choices !== undefined && choices.length > 0 ? (
         <>
