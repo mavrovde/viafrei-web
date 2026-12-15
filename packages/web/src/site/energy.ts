@@ -4,7 +4,8 @@
  * unless two pages of the kind share it, when each carries the shortest distinguishing key of at least four letters
  * (`canonicalPageSlugs` in `@viafrei/ingest`, `platform/page-slug.ts`). An address published before #1200 — the
  * description and a ten-letter key, `beispiel-beispielstadt-beispielweg-abcdefghij` — and a renamed page's previous slug
- * are still slugs the shell asks the digest about, which answers them with the move (301) to the current slug.
+ * are still slugs the shell asks the API about; it answers the page under its current slug, and the shell moves the
+ * address there (301).
  *
  * The shell reads no ingest package (A2), so the address rule is stated here a second time; `test/energy-pages.test.ts`
  * holds it equal to the ingest's.

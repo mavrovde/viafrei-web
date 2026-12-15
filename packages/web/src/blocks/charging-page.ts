@@ -9,7 +9,7 @@
  * The reads:
  *   - `getChargingSite` by the page's slug (`getChargingSite.chargingId` takes it), with
  *     `ChargingSite.slug`, `ChargingSite.address` and `ChargePoint.connectors`. The page stands or falls with it: its
- *     404 is the 404 page (`keyNotFound`; the operation takes the slug since the contract at ecee25e5), another slug in the answer the 404 page too (never a 301), any other failure a 503.
+ *     404 is the 404 page (`keyNotFound`; the operation takes the slug since the contract at ecee25e5), another slug in the answer a 301 to that slug, any other failure a 503.
  *   - `describeLocation` at the site's point: the town (its place page by `LocationData.gemeinde.slug`),
  *     the Land, the nearest junction (its exit page by `LocationData.junction.number`), each credited to
  *     the family the answer names for it.
@@ -28,7 +28,7 @@ import { metaOf, type Attribution } from "../home/germany-now.js";
 import { creditLine, momentText } from "../home/tiles-render.js";
 import { TAGS } from "../lib/dates.js";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
-import { energyPath } from "../site/energy.js";
+import { energyPath, isEnergySlug } from "../site/energy.js";
 import { motorwayExitPath, MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
@@ -585,7 +585,7 @@ export function areaLabelOf(s: Pick<Site, "operator" | "name" | "street">, town:
   return t === "" || t === name ? name : `${name}, ${t}`;
 }
 
-/** What the page's address resolves to: the page, the 404 page (also for an answer under another slug, never a 301), or a 503. */
+/** What the page's address resolves to: the page, the 404 page, a 301 to the slug the API answers under (`moved`), or a 503. */
 export type ChargingResolved =
   | {
       readonly kind: "page";
@@ -598,6 +598,8 @@ export type ChargingResolved =
       readonly cards?: PlaceCardReads;
     }
   | { readonly kind: "missing" }
+  /** The API answers the site under another slug: an old keyed address, or another record of the site's place. */
+  | { readonly kind: "moved"; readonly slug: string }
   | { readonly kind: "failed" };
 
 /** The around block's cards of the site's point, read once its Gemeinde is known (the bundled read), within `timeoutMs`. */
@@ -632,7 +634,8 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   const site = blockOf(answer);
   const s = site === null ? null : siteOf(site.data);
   if (site === null || s === null) return { kind: "failed" };
-  if (s.slug !== null && s.slug !== slug) return { kind: "missing" };
+  // a slug the API answers under another one moves there; a slug that cannot be a page is no answer of ours (a 503)
+  if (s.slug !== null && s.slug !== slug) return isEnergySlug(s.slug) ? { kind: "moved", slug: s.slug } : { kind: "failed" };
   const at = s.lat === null || s.lon === null ? null : `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`;
   // the page's own whereabouts (its town, its Gemeinde): started before any card read when calls queue
   const whereabouts = (p: string): Promise<BlockRead | null> => cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at: p }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => blockOf(a));
