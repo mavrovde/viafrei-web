@@ -1893,7 +1893,7 @@
     "more": "Više polazaka",
     "loaded": "Učitano je više polazaka",
     "end": "Prema voznom redu nema daljnjih polazaka do {t}",
-    "limit": "Za daljnje polaske pitajte svog AI asistenta s ViaFrei",
+    "limit": "Prikazani polasci do {t}",
     "refreshed": "Podaci ažurirani, popis ponovno učitan",
     "failed": "Nije se moglo učitati – otvorite ponovno za novi pokušaj",
     "listNext": "Sljedećih {k} ({a}–{b} od {n})",

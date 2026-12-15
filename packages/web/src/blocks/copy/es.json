@@ -1849,7 +1849,7 @@
     "more": "Más salidas",
     "loaded": "Más salidas cargadas",
     "end": "No hay más salidas hasta las {t} según el horario",
-    "limit": "Pregunte a su asistente de IA con ViaFrei por más salidas",
+    "limit": "Salidas mostradas hasta las {t}",
     "refreshed": "Datos actualizados, lista recargada",
     "failed": "No se pudo cargar – ábralo de nuevo para reintentar",
     "listNext": "Siguientes {k} ({a}–{b} de {n})",

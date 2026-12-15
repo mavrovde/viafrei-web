@@ -1893,7 +1893,7 @@
     "more": "Vairāk atiešanas laiku",
     "loaded": "Ielādēti vairāk atiešanas laiku",
     "end": "Saskaņā ar sarakstu līdz {t} citu atiešanu nav",
-    "limit": "Par nākamajām atiešanām jautājiet savam MI asistentam ar ViaFrei",
+    "limit": "Parādītas atiešanas līdz {t}",
     "refreshed": "Dati atjaunināti, saraksts ielādēts no jauna",
     "failed": "Neizdevās ielādēt – atveriet vēlreiz, lai mēģinātu atkārtoti",
     "listNext": "Nākamie {k} ({a}–{b} no {n})",

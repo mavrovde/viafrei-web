@@ -32,6 +32,7 @@ import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from 
 import { standOf as answerStand, type Attribution } from "../home/germany-now.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
+import { boardFold, instantOf, nextOf, STATION_BOARD_STEPS, windowMinutesOf, type BoardMoreAsk } from "./station-board-more.js";
 import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
 import { LOCATION_PATH, whereaboutsOf } from "./charging-page.js";
 import { chargingItems, listedRoadSituations, nearbyQuery, parkingRow } from "./place-cards.js";
@@ -325,6 +326,56 @@ function matchedOf(data: Readonly<Record<string, unknown>>, given: number): numb
   const w = isObj(data["window"]) ? data["window"] : {};
   return int(w["matched"]) ?? given;
 }
+/**
+ * 2026-12-15: the window's rows past the board's read, behind the pager's fold (`station-board-more.ts`): read on from
+ * the last row's instant to the window's end when the person opens it. Null when the board has no address (no slug)
+ * or its answer names no window end or no row instant: then the rest is counted as before.
+ */
+function boardRestFold(lang: Lang, side: Side, data: Readonly<Record<string, unknown>>, rows: readonly Readonly<Record<string, unknown>>[], f: BoardFilter, slug: string | null, label: string): string | null {
+  const w = isObj(data["window"]) ? data["window"] : {};
+  const until = typeof w["until"] === "string" ? instantOf(w["until"]) : null;
+  const next = nextOf(rows);
+  if (slug === null || until === null || next === null || next.after >= until) return null;
+  return boardFold({ lang, station: slug, filter: { ...f, side }, after: next.after, skip: next.skip, until, steps: 1 }, side, label);
+}
+
+/**
+ * A board step (`/fragment/more?card=board`): the window's rows from `after` to its end, the `skip` rows at `after`
+ * already shown left out, as the board's table; then the next fold while rows remain and steps are left, else the count
+ * of the rest. Null when the read fails. One read of `STATION_BOARD_ROWS` on the card lane.
+ */
+export async function boardStep(ask: BoardMoreAsk, o: { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date }): Promise<string | null> {
+  const side = ask.filter.side;
+  const now = o.now?.() ?? new Date();
+  const params = { stationId: ask.station, limit: STATION_LIMITS.board, ...boardParams(ask.filter, side, now), from: ask.after, duration_min: windowMinutesOf(ask) };
+  const r = await readBlock(o.cache, ask.lang, "/v1/stations/{stationId}/departures", params, { timeoutMs: o.timeoutMs });
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["departures"])) return null;
+  const sw = sideWordsOf(BLOCKS_COPY[ask.lang].station.live, side);
+  const answered = r.data["departures"].filter(isObj);
+  // the window's own rows (the read's minutes are whole, its end may pass the window's by under one)
+  const inWindow = answered.filter((x) => {
+    const t = typeof x["plannedAt"] === "string" ? instantOf(x["plannedAt"]) : null;
+    return t !== null && t <= ask.until;
+  });
+  let skipped = 0;
+  const rows = inWindow.filter((x) => {
+    if (skipped < ask.skip && instantOf(String(x["plannedAt"])) === ask.after) {
+      skipped++;
+      return false;
+    }
+    return true;
+  });
+  if (rows.length === 0) return "";
+  const deps = departuresOf(side === "arr" ? rows.map((x) => ({ ...x, destination: x["origin"] ?? null })) : rows);
+  const table = departuresTable(ask.lang, deps, now, sw.col, { tableClass: "stpage__table pcard__board stlive__board", place: (d) => placeWords(ask.lang, null, d), signed: true });
+  // the rows the window still holds past this read: its count less the rows at `after` shown before and the rows read
+  const rest = matchedOf(r.data, answered.length) - skipped - rows.length;
+  const next = nextOf(inWindow);
+  if (rest <= 0 || next === null || answered.length > inWindow.length) return table;
+  const label = fill(sw.more, { n: rest });
+  return table + (ask.steps < STATION_BOARD_STEPS ? boardFold({ ...ask, after: next.after, skip: next.skip, steps: ask.steps + 1 }, side, label) : `<p class="pcard__note">${esc(label)}</p>`);
+}
+
 /** " · from 14:30" when the filter starts the board later than now; "" otherwise. */
 function startsAtText(lang: Lang, f: BoardFilter, now: Date): string {
   const start = boardStartOf(f.time, now);
@@ -372,7 +423,7 @@ export function placeWords(lang: Lang, choices: BoardChoices | null, d: Departur
  * (`BoardWindow.choices`; null when it holds none). Under a choice the panel counts what it keeps of the window
  * ("12 of 38") and says when nothing does; the mode chips over the rows are the form's once the answer has choices.
  */
-function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: BoardFilter = NO_FILTER): { readonly html: string; readonly families: readonly unknown[] | null; readonly choices: BoardChoices | null } {
+function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: BoardFilter = NO_FILTER, slug: string | null = null): { readonly html: string; readonly families: readonly unknown[] | null; readonly choices: BoardChoices | null } {
   const l = BLOCKS_COPY[lang].station.live;
   const sw = sideWordsOf(l, side);
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["departures"])) return { html: leadP(sw.error), families: null, choices: null };
@@ -405,7 +456,7 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
     // its caption the display's head line (#1083): the side word, the station's name and the Stand, naming the region
     `<div class="stpage__scroll stlive__display" tabindex="0" role="region" aria-labelledby="${capId}">${departuresTable(lang, deps, now, sw.col, { tableClass: "stpage__table pcard__board stlive__board", caption: { id: capId, html: boardCaption(lang, side === "arr" ? l.arrivalsTitle : l.boardTitle, atOf(r), stationNameOf(r.data), now) }, place: (d) => placeWords(lang, choices, d), fold: { shown: BOARD_SHOWN, id: restId }, signed: true })}</div>` +
     toggle +
-    (more > 0 ? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>` : "") +
+    (more > 0 ? (boardRestFold(lang, side, r.data, rows, mine, slug, fill(sw.more, { n: more })) ?? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>`) : "") +
     staleHtml(lang, r, now);
   return { html, families, choices };
 }
@@ -419,8 +470,8 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
 export function boardCard(lang: Lang, r: BlockRead | null, now: Date, arrivals: BlockRead | null = null, view: BoardView | null = null): string {
   const l = BLOCKS_COPY[lang].station.live;
   const f = view?.filter ?? NO_FILTER;
-  const dep = boardPanel(lang, "dep", r, now, f);
-  const arrPanel = boardPanel(lang, "arr", arrivals, now, f);
+  const dep = boardPanel(lang, "dep", r, now, f, view?.slug ?? null);
+  const arrPanel = boardPanel(lang, "arr", arrivals, now, f, view?.slug ?? null);
   const id = "pcard-station-board";
   const word = (sd: Side): string => esc(sd === "arr" ? l.arrivalsTitle : l.boardTitle);
   const tab = (sd: Side): string =>

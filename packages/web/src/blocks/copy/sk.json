@@ -1930,7 +1930,7 @@
     "more": "Ďalšie odchody",
     "loaded": "Ďalšie odchody načítané",
     "end": "Podľa cestovného poriadku žiadne ďalšie odchody do {t}",
-    "limit": "Na ďalšie odchody sa opýtajte svojho AI asistenta s ViaFrei",
+    "limit": "Zobrazené odchody do {t}",
     "refreshed": "Údaje aktualizované, zoznam znova načítaný",
     "failed": "Nepodarilo sa načítať – pre nový pokus otvorte znova",
     "listNext": "Ďalších {k} ({a}–{b} z {n})",

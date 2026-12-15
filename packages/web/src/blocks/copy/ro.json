@@ -1893,7 +1893,7 @@
     "more": "Mai multe plecări",
     "loaded": "Au fost încărcate mai multe plecări",
     "end": "Conform orarului, nicio altă plecare până la {t}",
-    "limit": "Întrebați asistentul AI cu ViaFrei despre următoarele plecări",
+    "limit": "Plecări afișate până la {t}",
     "refreshed": "Date actualizate, listă reîncărcată",
     "failed": "Nu s-a putut încărca – deschideți din nou pentru a reîncerca",
     "listNext": "Următoarele {k} ({a}–{b} din {n})",

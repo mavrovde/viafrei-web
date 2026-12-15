@@ -1938,7 +1938,7 @@
     "more": "Więcej odjazdów",
     "loaded": "Wczytano więcej odjazdów",
     "end": "Według rozkładu brak kolejnych odjazdów do {t}",
-    "limit": "O kolejne odjazdy zapytaj swojego asystenta AI z ViaFrei",
+    "limit": "Pokazano odjazdy do {t}",
     "refreshed": "Dane zaktualizowane, lista wczytana ponownie",
     "failed": "Nie udało się wczytać – otwórz ponownie, aby spróbować jeszcze raz",
     "listNext": "Następne {k} ({a}–{b} z {n})",

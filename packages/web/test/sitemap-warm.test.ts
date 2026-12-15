@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
 import { createApiLimiter, storedLane } from "../src/api/cache.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
+import { readEnv } from "../src/lib/env.js";
 import { setLogSink } from "../src/lib/log.js";
 import { SETTING_SPECS, readSettings } from "../src/lib/settings.js";
 import { SITEMAP_FILE_KINDS, sitemapFile, sitemapFileKey, type SitemapFileKind } from "../src/lib/sitemap-files.js";
@@ -157,8 +158,9 @@ describe("/healthz is the readiness", () => {
 
   it("answers 503 warming while the warm-up runs, then 200 ok", async () => {
     const g = gatedBuild();
-    // the probe's call starts nothing new: the warm-up of this origin already runs
-    warmSitemaps(process.env["VIAFREI_API_URL"] ?? API, { build: g.build });
+    // the probe's call starts nothing new: the warm-up of this origin already runs (the origin the probe reads, `readEnv`:
+    // the unset variable's default too, which a laptop without VIAFREI_API_URL runs on)
+    warmSitemaps(readEnv().apiUrl, { build: g.build });
     const before = await call();
     expect(before.status).toBe(503);
     expect(await before.text()).toBe('{"status":"warming"}');

@@ -411,7 +411,7 @@ describe("the motorway page from the API", () => {
     expect(all(html, "#mwk-jams li")).toHaveLength(0);
     // the empty card stands in the quiet line ("none"), as every card that lists nothing
     expect(first(html, "#mw-quiet #mwk-jams")).not.toBeNull();
-    expect(html).not.toContain('class="motorway__more"');
+    expect(first(html, ".motorway__more")).toBeNull();
     expect(html).not.toContain(fill(BLOCKS_COPY.en.mw.page.more, { n: 6 }));
   });
 
@@ -796,7 +796,7 @@ describe("every card lists every row it counts", () => {
     const html = htmlOf(renderMotorwayPage("en", "A3", { cond: blockOf(base), list: blockOf(motorways()), timeline: null, crossings: null, weather: null, roadWeather: null, places: null }, undefined, NOW));
     expect(countOf(html, "closures")).toBe(1);
     expect(all(html, "#mwk-closures li")).toHaveLength(1);
-    expect(html).not.toContain('class="motorway__more"');
+    expect(first(html, ".motorway__more")).toBeNull();
     // the warnings card stands only with a row of its own
     expect(html).not.toContain('id="mwk-warnings"');
   });

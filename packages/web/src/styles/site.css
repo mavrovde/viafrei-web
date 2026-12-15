@@ -1111,7 +1111,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .motorway__note { margin: 0; font-size: var(--fs-0); }
 .motorway__error { padding: var(--s-2) var(--s-3); border-radius: var(--r); background: var(--error-bg); }
 .motorway__list, .motorway__dirs { margin: 0; padding-inline-start: var(--s-4); display: grid; gap: var(--s-2); }
-.motorway__more { margin: 0; font-size: var(--fs-1); color: var(--fg-muted); }
 .motorway__junctions { margin: 0; padding-inline-start: var(--s-5); columns: 16rem; column-gap: var(--s-5); font-size: var(--fs-1); }
 .motorway__junctions li { break-inside: avoid; }
 .motorway__no { display: inline-block; min-width: 2.2em; color: var(--fg-muted); font-variant-numeric: tabular-nums; }

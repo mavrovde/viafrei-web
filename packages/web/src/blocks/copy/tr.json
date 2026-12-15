@@ -1848,7 +1848,7 @@
     "more": "Daha fazla kalkış",
     "loaded": "Daha fazla kalkış yüklendi",
     "end": "Tarifeye göre {t} saatine kadar başka kalkış yok",
-    "limit": "Sonraki kalkışları ViaFrei ile yapay zekâ asistanınıza sorun",
+    "limit": "{t} saatine kadarki kalkışlar gösterildi",
     "refreshed": "Veriler güncellendi, liste yeniden yüklendi",
     "failed": "Yüklenemedi – yeniden denemek için tekrar açın",
     "listNext": "Sonraki {k} ({n} içinden {a}–{b})",

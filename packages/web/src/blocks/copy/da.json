@@ -1848,7 +1848,7 @@
     "more": "Flere afgange",
     "loaded": "Flere afgange indlæst",
     "end": "Ingen flere afgange før {t} ifølge køreplanen",
-    "limit": "Spørg din AI-assistent med ViaFrei om flere afgange",
+    "limit": "Afgange vist frem til {t}",
     "refreshed": "Data opdateret, listen genindlæst",
     "failed": "Kunne ikke indlæses – åbn igen for at prøve igen",
     "listNext": "Næste {k} ({a}–{b} af {n})",

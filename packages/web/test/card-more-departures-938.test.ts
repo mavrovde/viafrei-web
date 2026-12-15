@@ -61,11 +61,14 @@ describe("#938 E1: a stop's next departures through /fragment/more, from viafrei
     expect(m.calls.map((c) => [c.operationId, c.url.searchParams.get("at"), c.url.searchParams.get("from")])).toEqual([["listStopBoards", AT, AFTER]]);
   });
 
-  it("no departure after the cursor: the end of the window; at the step limit: the pointer to the assistant", async () => {
+  it("no departure after the cursor: the end of the window; at the step limit: the time shown up to, never an assistant", async () => {
     const end = await (await cardMoreRoute(ask(STEP), api(boards([AFTER])).o)).text();
     expect(end).toMatch(/^<p class="pcard__note pager__end">Keine weiteren Abfahrten bis 20:50 laut Fahrplan<\/p>$/u);
     const limit = await (await cardMoreRoute(ask(STEP.replace("steps=1", `steps=${String(DEPARTURES_STEPS_MAX)}`)), api().o)).text();
-    expect(limit).toContain('<p class="pcard__note pager__end">Weitere Abfahrten im KI-Assistenten mit ViaFrei abfragen</p>');
+    // 2026-12-15: no pointer to an assistant; the line names the last departure's time the list reached (20:05 Berlin)
+    expect(all(limit, "p.pcard__note.pager__end").map(text)).toEqual(["Abfahrten bis 20:05 angezeigt"]);
+    expect(limit).not.toMatch(/KI-Assistent|AI assistant/u);
+    expect(DEPARTURES_STEPS_MAX).toBe(24);
     expect(limit).not.toContain("<details");
   });
 
@@ -76,7 +79,8 @@ describe("#938 E1: a stop's next departures through /fragment/more, from viafrei
       STEP.replace(`stop=${encodeURIComponent(STOP)}`, "stop=a%20b"),
       STEP.replace(`at=${encodeURIComponent(AT)}`, "at=K%C3%B6ln"),
       STEP.replace(`after=${encodeURIComponent(AFTER)}`, "after=0.1793000000.dDE"),
-      STEP.replace("steps=1", "steps=7"),
+      STEP.replace("steps=1", `steps=${String(DEPARTURES_STEPS_MAX + 1)}`),
+      STEP.replace("steps=1", "steps=100"),
       STEP.replace("lang=de", "lang=xx"),
       STEP.replace("card=departures", "card=roads"),
     ]) {
@@ -134,7 +138,7 @@ describe("#938 E1: a stop's next departures through /fragment/more, from viafrei
 
   it("the no-script ?stop=<id>&departures=N (1..6) is open=departures:N@<id>; anything else is nothing", () => {
     expect(placeOpenOf(q(`stop=${encodeURIComponent(STOP)}&departures=2`))).toBe(`departures:2@${STOP}`);
-    for (const x of ["departures=2", "stop=x", "stop=x&departures=7", "stop=x&departures=0", "stop=a%20b&departures=2"]) expect(placeOpenOf(q(x)), x).toBeNull();
+    for (const x of ["departures=2", "stop=x", "stop=x&departures=25", "stop=x&departures=100", "stop=x&departures=0", "stop=a%20b&departures=2"]) expect(placeOpenOf(q(x)), x).toBeNull();
   });
 });
 

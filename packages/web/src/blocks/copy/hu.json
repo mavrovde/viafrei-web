@@ -1848,7 +1848,7 @@
     "more": "További indulások",
     "loaded": "További indulások betöltve",
     "end": "A menetrend szerint {t}-ig nincs további indulás",
-    "limit": "További indulásokért kérdezze AI-asszisztensét a ViaFrei segítségével",
+    "limit": "Indulások {t}-ig megjelenítve",
     "refreshed": "Adatok frissítve, a lista újratöltve",
     "failed": "Nem sikerült betölteni – az újrapróbáláshoz nyissa meg újra",
     "listNext": "Következő {k} ({a}–{b} / {n})",

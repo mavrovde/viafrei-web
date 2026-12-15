@@ -1848,7 +1848,7 @@
     "more": "More departures",
     "loaded": "More departures loaded",
     "end": "No further departures until {t} in the timetable",
-    "limit": "Ask your AI assistant with ViaFrei for further departures",
+    "limit": "Departures shown up to {t}",
     "refreshed": "Data updated, list reloaded",
     "failed": "Could not be loaded – open again to retry",
     "listNext": "Next {k} ({a}–{b} of {n})",

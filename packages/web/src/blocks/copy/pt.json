@@ -1849,7 +1849,7 @@
     "more": "Mais partidas",
     "loaded": "Mais partidas carregadas",
     "end": "Sem mais partidas até às {t} segundo o horário",
-    "limit": "Pergunte ao seu assistente de IA com o ViaFrei pelas partidas seguintes",
+    "limit": "Partidas mostradas até às {t}",
     "refreshed": "Dados atualizados, lista recarregada",
     "failed": "Não foi possível carregar – abra de novo para tentar outra vez",
     "listNext": "Próximas {k} ({a}–{b} de {n})",

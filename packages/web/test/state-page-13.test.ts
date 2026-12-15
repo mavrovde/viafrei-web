@@ -466,10 +466,13 @@ describe("the Land's roadworks of the week and its most affected stations (the m
     ];
     const html = weekBlock("de", "05", blockOfW({ situations: rows }, ["autobahn", "roadworks_akd"]), NOW_W);
     expect(text(one(html, "h3"))).toBe(W.weekHead);
-    expect(all(html, "li").map((x) => text(x).split(" ")[0])).toEqual(["A1", "A3", "A2", "A43", "A44"]);
-    expect(text(one(html, ".statepage__more"))).toBe(fill(W.akd.more, { n: 1 }));
+    // every one listed (2026-12-15: five, then "+1 more"): five open, the sixth in the fold that names all six
+    expect(all(html, "li").map((x) => text(x).split(" ")[0])).toEqual(["A1", "A3", "A2", "A43", "A44", "A45"]);
+    expect(all(html, ".statepage__more li").map((x) => text(x).split(" ")[0])).toEqual(["A45"]);
+    expect(text(one(html, ".statepage__more summary"))).toBe(fill(BLOCKS_COPY.de.mw.cards.showAll, { n: 6 }));
+    expect(html).not.toContain(fill(W.akd.more, { n: 1 }));
     expect(text(one(html, ".statepage__method"))).toBe(W.akd.note);
-    expect(all(html, "a").filter((x) => x.attrs["translate"] === "no").map((x) => x.attrs["href"])).toEqual(["/de/autobahn/a1", "/de/autobahn/a3", "/de/autobahn/a2", "/de/autobahn/a43", "/de/autobahn/a44"]);
+    expect(all(html, "a").filter((x) => x.attrs["translate"] === "no").map((x) => x.attrs["href"])).toEqual(["/de/autobahn/a1", "/de/autobahn/a3", "/de/autobahn/a2", "/de/autobahn/a43", "/de/autobahn/a44", "/de/autobahn/a45"]);
   });
 
   it("at the same start the road decides, then the id; under the cap and with no estimate, no count and no method line", () => {

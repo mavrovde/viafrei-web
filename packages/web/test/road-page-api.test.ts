@@ -33,6 +33,8 @@ describe("the road page from listRoadSituations", () => {
     const { m, cache } = api();
     await readRoadPage(cache, "de", "nw/l249", { now: () => NOW });
     expect(Object.fromEntries(m.calls[0]!.url.searchParams)).toEqual({ state: "05", limit: String(ROAD_SITUATIONS_READ), lang: "de" });
+    // the API's most rows in one read (2026-12-15): the page lists every reading, never 40 and "more reports"
+    expect(ROAD_SITUATIONS_READ).toBe(200);
     expect(m.calls[0]!.url.pathname).toBe("/v1/roads/L249/situations");
   });
 

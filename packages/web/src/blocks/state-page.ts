@@ -343,7 +343,7 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
 
 /**
  * The main app's week block: the Land's motorway roadworks that begin after now and within seven days, the
- * earliest first, five shown and the rest counted; each the shared entry (its start in the
+ * earliest first, every one (the first five open, the rest in a fold); each the shared entry (its start in the
  * entry's own words); the AkD plans' note under a list that holds one. A read that
  * failed says so; none says none.
  */
@@ -357,15 +357,18 @@ export function weekBlock(lang: Lang, code: string, r: BlockRead | null, now: Da
     .filter((x) => x.kind === "roadworks" && isObj(x.validity) && starts(x) > now.getTime() && starts(x) <= until)
     .sort((a, b) => starts(a) - starts(b) || roadOf(a).localeCompare(roadOf(b), "de", { numeric: true }) || a.id.localeCompare(b.id));
   if (mine.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.weekNone, { land: nameSpan(landName(lang, code)) })}</p>`;
-  const shown = mine.slice(0, STATE_LIMITS.week);
+  // every planned works is listed (2026-12-15: five, the rest only counted): the first five open, the rest in a fold
+  const shown = mine;
   const rows = shown.map((x) => {
     const road = roadOf(x);
     const shield = road === "" ? "" : `${link(motorwayPath(lang, road), road)} `;
     return `<li>${shield}${entryHtml(lang, { situation: x, sources: sourceNames(r.meta.attribution, x.sourceFamily) }, now)}</li>`;
   });
-  const more = mine.length > shown.length ? `<p class="statepage__more">${esc(fill(t.akd.more, { n: mine.length - shown.length }))}</p>` : "";
+  const open = rows.slice(0, STATE_LIMITS.week);
+  const rest = rows.slice(STATE_LIMITS.week);
+  const list = `<ul class="statepage__week">${open.join("")}</ul>${rest.length === 0 ? "" : `<details class="pcard__more statepage__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: rows.length }))}</summary><ul class="statepage__week">${rest.join("")}</ul></details>`}`;
   const note = shown.some((x) => x.sourceFamily === AKD_FAMILY) ? `<p class="statepage__method">${esc(t.akd.note)}</p>` : "";
-  return `${head}<ul class="statepage__week">${rows.join("")}</ul>${more}${note}${foot(lang, r, new Set(shown.map((x) => x.sourceFamily)))}`;
+  return `${head}${list}${note}${foot(lang, r, new Set(shown.map((x) => x.sourceFamily)))}`;
 }
 const roadOf = (x: Situation): string => {
   const road = (x as unknown as { road?: unknown }).road;

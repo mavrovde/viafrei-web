@@ -1849,7 +1849,7 @@
     "more": "Altre partenze",
     "loaded": "Altre partenze caricate",
     "end": "Nessun’altra partenza fino alle {t} secondo l’orario",
-    "limit": "Chieda le partenze successive al suo assistente IA con ViaFrei",
+    "limit": "Partenze mostrate fino alle {t}",
     "refreshed": "Dati aggiornati, elenco ricaricato",
     "failed": "Impossibile caricare – riapra per riprovare",
     "listNext": "Prossime {k} ({a}–{b} di {n})",

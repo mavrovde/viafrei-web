@@ -1900,7 +1900,7 @@
     "more": "Další odjezdy",
     "loaded": "Další odjezdy načteny",
     "end": "Podle jízdního řádu žádné další odjezdy do {t}",
-    "limit": "Na další odjezdy se zeptejte svého AI asistenta s ViaFrei",
+    "limit": "Zobrazeny odjezdy do {t}",
     "refreshed": "Data aktualizována, seznam znovu načten",
     "failed": "Nepodařilo se načíst – pro nový pokus otevřete znovu",
     "listNext": "Dalších {k} ({a}–{b} z {n})",

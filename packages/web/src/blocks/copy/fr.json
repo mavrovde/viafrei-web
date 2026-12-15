@@ -1849,7 +1849,7 @@
     "more": "Plus de départs",
     "loaded": "Départs supplémentaires chargés",
     "end": "Aucun autre départ avant {t} selon l’horaire",
-    "limit": "Demandez les départs suivants à votre assistant IA avec ViaFrei",
+    "limit": "Départs affichés jusqu'à {t}",
     "refreshed": "Données mises à jour, liste rechargée",
     "failed": "Chargement impossible – rouvrez pour réessayer",
     "listNext": "{k} suivants ({a}–{b} sur {n})",

@@ -1848,7 +1848,7 @@
     "more": "Weitere Abfahrten",
     "loaded": "Weitere Abfahrten geladen",
     "end": "Keine weiteren Abfahrten bis {t} laut Fahrplan",
-    "limit": "Weitere Abfahrten im KI-Assistenten mit ViaFrei abfragen",
+    "limit": "Abfahrten bis {t} angezeigt",
     "refreshed": "Daten aktualisiert, Liste neu geladen",
     "failed": "Konnte nicht geladen werden – zum erneuten Versuch noch einmal öffnen",
     "listNext": "Nächste {k} ({a}–{b} von {n})",

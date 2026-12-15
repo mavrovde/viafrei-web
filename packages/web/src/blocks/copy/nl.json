@@ -1848,7 +1848,7 @@
     "more": "Meer vertrektijden",
     "loaded": "Meer vertrektijden geladen",
     "end": "Volgens de dienstregeling geen vertrekken meer tot {t}",
-    "limit": "Vraag uw AI-assistent met ViaFrei naar verdere vertrektijden",
+    "limit": "Vertrektijden getoond tot {t}",
     "refreshed": "Gegevens bijgewerkt, lijst opnieuw geladen",
     "failed": "Kon niet worden geladen – open opnieuw om het nog eens te proberen",
     "listNext": "Volgende {k} ({a}–{b} van {n})",
