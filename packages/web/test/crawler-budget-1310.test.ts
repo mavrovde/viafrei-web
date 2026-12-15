@@ -61,8 +61,16 @@ describe("every database page resolves inside the request's budget (the routes, 
     "[lang]/autobahn/[road]/[...rest].astro",
     "[lang]/station.astro",
     "[lang]/charging/[slug].astro",
+    // prod 2026-12-15: the road, Land and fuel pages read with a person's two seconds, so a verified crawler queued behind
+    // a full limiter was refused at 1.8 s (`verified_refused`, the final round's /road/ and /state/ reds)
+    "[lang]/road/[...rest].astro",
+    "[lang]/state/[slug].astro",
+    "[lang]/fuel/[slug].astro",
   ])("%s", (p) => {
-    expect(route(p)).toMatch(/withinBudget\(\{ timeoutMs: env\.(?:tile|place)TimeoutMs[^}]*\}, Astro\.locals\.budgetEndsAt\)/);
+    const src = route(p);
+    expect(src).toMatch(/withinBudget\(\{ timeoutMs: env\.(?:tile|place)TimeoutMs[^}]*\}, Astro\.locals\.budgetEndsAt\)/);
+    // and no read is handed the bare per-read deadline beside it
+    expect(src).not.toMatch(/timeoutMs: env\.(?:tile|place)TimeoutMs \}\)/);
   });
   // 2.6.18 review N1: the real `onRequest`, driven once with a verified search engine and once with a person — the
   // budget is read off the locals the page would be handed, never off the middleware's source text.

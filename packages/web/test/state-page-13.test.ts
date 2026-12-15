@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { PAGE_HEAD_COPY } from "@viafrei/design";
-import { createApiCache } from "../src/api/cache.js";
+import { createApiCache, type ApiLane, type ApiLimiter } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { citiesCard, factsCard, lampOf, longestJams, mapRoads, railCard, renderStatePage, STATE_LIMITS, stateFirstHtml, stationsBlock, trafficCard, weekBlock, type StateReads } from "../src/blocks/state-page.js";
@@ -355,9 +355,33 @@ describe("the Land page from the API", () => {
     expect(idx.kind === "page" ? idx.html : "").not.toMatch(FUEL);
   });
 
+  // prod 2026-12-15: the Land's motorways read, the one the page stands or falls with, went in the card lane behind every
+  // other page's cards (65–135 queued) and failed at its deadline: a crawler's 503 at 1.8 s with the limiter full
+  it("asks the read the page stands on in the first lane, every other read as a card", async () => {
+    const lanes: ApiLane[] = [];
+    const limiter: ApiLimiter = {
+      acquire: (lane) => {
+        lanes.push(lane);
+        return Promise.resolve(() => undefined);
+      },
+      stats: () => ({ max: 16, inFlight: 0, background: 0, queued: 0 }),
+    };
+    const m = createApiMock({ fields: FIELDS, respond: { listStateRoadConditions: roadsFor(FIELDS), getStateFacts: factsFor } });
+    mocks.push(m);
+    const a = await resolveStatePageFromApi("de", NRW, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, limiter }), now: () => NOW });
+    expect(a.kind).toBe("page");
+    // the page's own read is asked first and synchronously, so the limiter's first acquire is its
+    expect(Object.fromEntries(m.calls[0]!.url.searchParams)).not.toHaveProperty("kinds");
+    expect(m.calls[0]!.url.pathname).toBe("/v1/states/05/road-conditions");
+    expect(lanes[0]).toBe("first");
+    expect(lanes.length).toBeGreaterThan(5);
+    expect(lanes.slice(1).every((l) => l === "card")).toBe(true);
+  });
+
   it("answers from the API", () => {
     const p = readFileSync(new URL("../src/pages/[lang]/state/[slug].astro", import.meta.url), "utf8");
-    expect(p).toMatch(/const a = await resolveStatePageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\);/u);
+    expect(p).toMatch(/const \{ timeoutMs \} = withinBudget\(\{ timeoutMs: env\.tileTimeoutMs \}, Astro\.locals\.budgetEndsAt\);/u);
+    expect(p).toMatch(/const a = await resolveStatePageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs \}\);/u);
     const i = readFileSync(new URL("../src/pages/[lang]/states.astro", import.meta.url), "utf8");
     expect(i).toMatch(/const a = await resolveStateIndexFromApi\(lang, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\);/u);
   });

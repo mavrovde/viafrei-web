@@ -4,7 +4,7 @@
  * read by `roadHeadOf`, the 301 for another spelling, and today's API (the operation not served) a 503, never a 404.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { createApiCache } from "../src/api/cache.js";
+import { createApiCache, type ApiLane, type ApiLimiter } from "../src/api/cache.js";
 import { metaOf } from "../src/home/germany-now.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { groupOf, readRoadPage, resolveRoadPageFromApi, roadKeyOf, roadPageModel, roadQueryOf, ROAD_SITUATIONS_READ } from "../src/blocks/road-page.js";
@@ -125,5 +125,27 @@ describe("the road page from listRoadSituations", () => {
       expect(a.head.road).toBe("L 201b");
       expect(a.head.title).toContain("L 201b");
     }
+  });
+
+  // prod 2026-12-15: the road page's own read went in the card lane, behind every other page's card reads (65–120
+  // queued), and failed at its deadline: a crawler's 503 at 1.8 s with the limiter full
+  it("asks its own read in the first lane, the live map's reads as cards", async () => {
+    // the road's read is asked first and synchronously (the live map's after it), so the limiter's first acquire is its
+    const lanes: ApiLane[] = [];
+    const limiter: ApiLimiter = {
+      acquire: (lane) => {
+        lanes.push(lane);
+        return Promise.resolve(() => undefined);
+      },
+      stats: () => ({ max: 16, inFlight: 0, background: 0, queued: 0 }),
+    };
+    const m = createApiMock();
+    mocks.push(m);
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, limiter });
+    await readRoadPage(cache, "de", "b51", { now: () => NOW });
+    expect(m.calls[0]!.url.pathname).toBe("/v1/roads/B51/situations");
+    expect(lanes[0]).toBe("first");
+    expect(lanes.length).toBeGreaterThan(1);
+    expect(lanes.slice(1).every((l) => l === "card")).toBe(true);
   });
 });
