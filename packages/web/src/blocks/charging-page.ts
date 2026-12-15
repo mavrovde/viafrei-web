@@ -9,7 +9,7 @@
  * The reads:
  *   - `getChargingSite` by the page's slug (`getChargingSite.chargingId` takes it), with
  *     `ChargingSite.slug`, `ChargingSite.address` and `ChargePoint.connectors`. The page stands or falls with it: its
- *     404 is the 404 page (`keyNotFound`; the operation takes the slug since the contract at ecee25e5), another slug in the answer the 404 page too (never a 301), any other failure a 503.
+ *     404 is the 404 page (`keyNotFound`; the operation takes the slug since the contract at ecee25e5), another slug in the answer the gone page (410, never a 301), any other failure a 503.
  *   - `describeLocation` at the site's point: the town (its place page by `LocationData.gemeinde.slug`),
  *     the Land, the nearest junction (its exit page by `LocationData.junction.number`), each credited to
  *     the family the answer names for it.
@@ -585,7 +585,7 @@ export function areaLabelOf(s: Pick<Site, "operator" | "name" | "street">, town:
   return t === "" || t === name ? name : `${name}, ${t}`;
 }
 
-/** What the page's address resolves to: the page, the 404 page (also for an answer under another slug, never a 301), or a 503. */
+/** What the page's address resolves to: the page, the 404 page, the gone page for an answer under another slug (410, never a 301), or a 503. */
 export type ChargingResolved =
   | {
       readonly kind: "page";
@@ -598,6 +598,8 @@ export type ChargingResolved =
       readonly cards?: PlaceCardReads;
     }
   | { readonly kind: "missing" }
+  /** The API answers the site under another slug: this address is an older one, gone for good. */
+  | { readonly kind: "gone" }
   | { readonly kind: "failed" };
 
 /** The around block's cards of the site's point, read once its Gemeinde is known (the bundled read), within `timeoutMs`. */
@@ -632,7 +634,7 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   const site = blockOf(answer);
   const s = site === null ? null : siteOf(site.data);
   if (site === null || s === null) return { kind: "failed" };
-  if (s.slug !== null && s.slug !== slug) return { kind: "missing" };
+  if (s.slug !== null && s.slug !== slug) return { kind: "gone" };
   const at = s.lat === null || s.lon === null ? null : `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`;
   // the page's own whereabouts (its town, its Gemeinde): started before any card read when calls queue
   const whereabouts = (p: string): Promise<BlockRead | null> => cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at: p }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => blockOf(a));

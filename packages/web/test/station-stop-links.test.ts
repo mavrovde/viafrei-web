@@ -77,8 +77,9 @@ describe("every stop view the station page links answers 200", () => {
     }
   });
 
-  it("a key naming no stop of the walk is a 404, as is the quay's own key (the family names the view)", async () => {
-    for (const k of ["de-05315-99999", "de-05315-11212-2", "de-13075-6431-1-2"]) expect((await resolveStationStop("de", "koeln-hbf", k, setup())).kind, k).toBe("missing");
+  it("a key naming no stop of the walk is a 404, as is a quay's four-part key; the 0.11 site's five-part quay key is gone (410)", async () => {
+    for (const k of ["de-05315-99999", "de-05315-11212-2"]) expect((await resolveStationStop("de", "koeln-hbf", k, setup())).kind, k).toBe("missing");
+    expect((await resolveStationStop("de", "koeln-hbf", "de-13075-6431-1-2", setup())).kind).toBe("gone");
   });
 
   it("every family folds to a key the stop view reads; a stop place no key can name has none", () => {

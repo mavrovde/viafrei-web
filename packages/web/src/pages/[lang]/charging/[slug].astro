@@ -1,6 +1,7 @@
 ---
-/** `/<lang>/charging/<slug>` — one charging site's page (#1076): 404 for no such page or an answer under another slug (never a 301), 503 when the digest (or, behind the API) does not answer. */
+/** `/<lang>/charging/<slug>` — one charging site's page (#1076): 404 for no such page, 410 for an older address the API knows under another slug (never a 301), 503 when the digest (or, behind the API) does not answer. */
 import EnergyPage from "../../../layouts/EnergyPage.astro";
+import GonePage from "../../../layouts/GonePage.astro";
 import { isLang } from "../../../i18n/index.js";
 import { readEnv } from "../../../lib/env.js";
 import { unavailableAnswer } from "../../../lib/degraded.js";
@@ -17,4 +18,4 @@ if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 ---
 
-<EnergyPage kind="charging" lang={lang} slug={a.slug} head={a.head} area={a.area} />
+{a.kind === "gone" ? <GonePage lang={lang} /> : <EnergyPage kind="charging" lang={lang} slug={a.slug} head={a.head} area={a.area} />}
