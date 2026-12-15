@@ -26,13 +26,13 @@ interface Props {
 }
 const { h1, first = null, class: cls, h1Translate = true, h1Id, as = "section", wrap = true } = Astro.props;
 const Tag = as;
-// the header's location island, right after the H1 (`lib/header-island.ts`)
+// the header's location island, right after the H1, its first block and its lead (`lib/header-island.ts`)
 const island = takeHeaderIsland(Astro.locals);
 ---
 
 <Tag class:list={[wrap && "wrap", "pagehead", cls]}>
   {h1Translate ? <h1 id={h1Id}>{h1}</h1> : <h1 id={h1Id} translate="no">{h1}</h1>}
-  {island !== null && <script is:inline set:html={island} />}
   {first !== null && <div class="pagefirst" id="page-first" set:html={first} />}
   <slot />
+  {island !== null && <script is:inline set:html={island} />}
 </Tag>

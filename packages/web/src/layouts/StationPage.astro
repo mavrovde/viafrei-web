@@ -44,15 +44,17 @@ interface Props {
   point: boolean;
   /** #1084: the address's topic choice for those cards (`topicsOf`); null = every topic. */
   topics?: readonly PlaceCardId[] | null;
+  /** What the title may claim, from the page answer's rail lamp (`stationNowFromLamp`). */
+  now: { readonly kind: "disruption" | "nothing" } | null;
   /** The cards once read, written after the head and the H1 have left. */
   cards: Promise<StationCards>;
 }
-const { lang, slug, name: own, facts, variant = false, noarchive = false, point, topics = null, cards } = Astro.props;
+const { lang, slug, name: own, facts, variant = false, noarchive = false, point, now, topics = null, cards } = Astro.props;
 const name = own ?? t(lang, "seo.crumbStations");
 const path = stationPath(lang, slug);
-// the head leaves before the cards are read, so the title is the evergreen one: the board's status line is the first
-// block's, under the H1 (`LateFirst`), never a title the cards could not yet confirm
-const meta = stationMeta(name, lang, facts.city ?? null, null, facts.land ?? null);
+// #1175 AC6: the head leaves before the cards are read, so the title's claim is the page answer's own rail lamp — the
+// lamp of the status line the first block writes under the H1 (`LateFirst`)
+const meta = stationMeta(name, lang, facts.city ?? null, now, facts.land ?? null);
 // #1095: the H1 names the station AND its town (the title's label: "Kleinhalt (Görlitz)", "Köln Hbf" as it is), and a
 // visible lead says what the page shows for it, with its Land — the description's sentence, so what a search result
 // promises is the first thing the page says. The names are proper names (`translate="no"`); the rest is the page's language.

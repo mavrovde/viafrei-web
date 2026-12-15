@@ -30,6 +30,7 @@ import stationAstro from "../layouts/StationPage.astro?raw";
 import stateFirstTs from "../blocks/state-page.ts?raw";
 import roadFirstTs from "../blocks/road-page.ts?raw";
 import motorwayFirstTs from "../blocks/motorway-first.ts?raw";
+import flagsTs from "../i18n/flags.ts?raw";
 import { classTable, firstScreenCss, sourceClasses, sourceElements } from "../lib/first-screen-css.js";
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */
@@ -57,6 +58,9 @@ export const FIRST_SCREEN_SOURCES = [
   stateFirstTs,
   roadFirstTs,
   motorwayFirstTs,
+  // the header's language menu writes the hidden flag sprite (`flagSprite`): without its rule the sprite is an svg's
+  // default 300 × 150 box in the header row until the sheet applies, and the whole page moves up when it does
+  flagsTs,
 ] as const;
 
 /** The subset inlined in every page's head. */

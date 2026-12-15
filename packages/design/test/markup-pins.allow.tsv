@@ -56,3 +56,15 @@ sequence	packages/web/test/card-more-departures-938.test.ts	<details
 sequence	packages/web/test/motorway-near-api.test.ts	<span translate="no">Musterstadt</span>
 sequence	packages/web/test/motorway-near-api.test.ts	<span translate="no">Regensburg</span>
 sequence	packages/web/test/sid.test.ts	<a href="/terms#sid">
+source	packages/web/test/state-ask-1182.test.ts	<div class="wrap" set:html={html} />
+sequence	packages/web/test/stream-middleware.test.ts	<p class="lead">Was neu ist</p>
+sequence	packages/web/test/first-screen-css.test.ts	<style>${FIRST_SCREEN_CSS}</style>
+sequence	packages/web/test/first-screen-css.test.ts	<noscript><link
+csp	packages/web/test/html-stream.test.ts	<script nonce="${NONCE}">
+csp	packages/web/test/html-stream.test.ts	<style nonce="${NONCE}">
+sequence	packages/web/test/html-stream.test.ts	<h1>Shell</h1>
+csp	packages/web/test/html-stream.test.ts	<style nonce="${NONCE}">
+sequence	packages/web/test/stream-cards.test.ts	<title>
+sequence	packages/web/test/stream-middleware.test.ts	<h1>Neuigkeiten</h1>
+sequence	packages/web/test/stream-middleware.test.ts	<p>Sperrung</p>
+sequence	packages/web/test/stream-middleware.test.ts	<h1>Neuigkeiten</h1>

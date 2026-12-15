@@ -22,7 +22,7 @@ export function safeCut(s: string): number {
   if (lt >= 0 && s.indexOf(">", lt) < 0) cut = lt;
   const note = s.lastIndexOf(NOTE_OPEN);
   if (note >= 0 && s.indexOf(NOTE_CLOSE, note) < 0) cut = Math.min(cut, note);
-  // a note's opening tag itself arriving in two pieces: `<details class="conn` is an open tag (above), so it waits
+  // a note's opening tag itself arriving in two pieces: a `<details` tag cut inside its class attribute is an open tag (above), so it waits
   return cut;
 }
 

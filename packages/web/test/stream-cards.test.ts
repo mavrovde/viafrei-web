@@ -21,6 +21,7 @@ import { resolveStationPageFromApi, resolveStationPageStreamed } from "../src/li
 import { resolveMotorwayPageStreamed, resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
+import { liftPlaceFirst, stationNowOf } from "../src/lib/place-head.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ORIGIN = "https://viafrei.de";
@@ -179,6 +180,11 @@ describe("the head from the page's own reads is the whole page's", () => {
     expect(s.name).toBe(stationHeadOf(whole.html).name);
     expect(s.name).not.toBeNull();
     expect(s.facts).toEqual(whole.facts);
+    // #1175 AC6: the title's claim before the cards is the lamp the whole page's status line shows (its register-line
+    // guard, \`data-nosnippet\`, is decided by the cards' credits, so it is not part of the claim before them)
+    const claim = stationNowOf((liftPlaceFirst(whole.html).first ?? "").replace(" data-nosnippet", ""));
+    expect(claim).not.toBeNull();
+    expect(s.now).toEqual(claim === null ? null : { kind: claim.kind });
   }, 30_000);
 
   for (const exit of [undefined, "exit-115-passau-nord"] as const) {

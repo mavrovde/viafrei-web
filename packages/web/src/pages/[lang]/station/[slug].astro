@@ -25,4 +25,4 @@ if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);
 ---
 
-<StationPage lang={lang} slug={a.slug} name={a.name} facts={a.facts} variant={a.variant} noarchive={hasChargingFilter(Astro.url.searchParams)} point={a.point} topics={topicsOf(Astro.url.searchParams)} cards={a.cards} />
+<StationPage lang={lang} slug={a.slug} name={a.name} facts={a.facts} variant={a.variant} noarchive={hasChargingFilter(Astro.url.searchParams)} point={a.point} now={a.now} topics={topicsOf(Astro.url.searchParams)} cards={a.cards} />

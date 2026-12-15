@@ -17,12 +17,13 @@ describe("lib/header-island: the header's island after the H1, taken once", () =
     expect(takeHeaderIsland(locals)).toBeNull();
   });
 
-  it("the header leaves it and writes no island of its own; PageHead writes it right after its H1; main's end takes the rest", () => {
+  it("the header leaves it and writes no island of its own; PageHead writes it after its H1, first block and lead; main's end takes the rest", () => {
     const header = src("components/Header.astro");
     expect(header).toContain("leaveHeaderIsland(Astro.locals, ownIsland);");
     expect(header).not.toMatch(/set:html=\{ownIsland\}/);
     const head = src("components/PageHead.astro");
-    expect(head).toMatch(/<h1 id=\{h1Id\} translate="no">\{h1\}<\/h1>\}\n\s*\{island !== null && <script is:inline set:html=\{island\} \/>\}/);
+    // after the H1, the first block and the lead, so they stay neighbours (seo-241: `</h1>`, `#page-first`, the intro)
+    expect(head).toMatch(/<\/h1>\}\n\s*\{first !== null && <div class="pagefirst" id="page-first" set:html=\{first\} \/>\}\n\s*<slot \/>\n\s*\{island !== null && <script is:inline set:html=\{island\} \/>\}\n<\/Tag>/);
     expect(src("components/Hero.astro")).toMatch(/hero__pitch[^\n]*\n\s*<\/div>\n\s*\{island !== null && <script is:inline set:html=\{island\} \/>\}/);
     expect(src("layouts/Base.astro")).toMatch(/<slot \/>\n\s*<HeaderIslandRest \/>\n\s*<\/main>/);
   });

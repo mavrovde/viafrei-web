@@ -128,6 +128,11 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
     for (const sel of [":root{", ".site-head", ".hero__pitch", ".lead", ".pagehead", ".crumbs", ".wrap"]) expect(css, sel).toContain(sel);
   }, 60_000);
 
+  it("hides the header's flag sprite: unstyled, an svg's 300 × 150 box stood in the header row until the sheet applied", async () => {
+    const { css } = await subset();
+    expect(css).toMatch(/\.flag-sprite\s*\{[^}]*position:\s*absolute;[^}]*height:\s*0/);
+  }, 60_000);
+
   it("is a part of the sheet, not all of it: the slow blocks' cards wait for the whole sheet", async () => {
     const { css, whole } = await subset();
     expect(whole.length).toBeGreaterThan(100_000);

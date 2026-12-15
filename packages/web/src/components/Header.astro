@@ -78,6 +78,9 @@ const headScript = placeHeadScript(lang, place.head);
 const ownIsland = scripts && !place.island ? islandScript({ lang, server: { source: "none", at: null, label: null }, labels: islandLabels(lang), cell: { lat: 0, lon: 0 }, ...(place.spot === false ? { spot: false as const } : {}) }) : null;
 // written after the page's H1 (`lib/header-island.ts`), so the first screen's text is not behind its bytes
 leaveHeaderIsland(Astro.locals, ownIsland);
+// the island runs after the H1, so a place this browser keeps would show its line late: one line, in the head script
+// right after the bar, marks it held, and the bar lays the line out (unseen) before anything under it is drawn (`site.css`)
+const keptCheck = 'try{if(localStorage.getItem("viafrei.place"))document.getElementById("place-kept").setAttribute("data-held","")}catch(e){}';
 ---
 
 <header class="site-head">
@@ -104,7 +107,7 @@ leaveHeaderIsland(Astro.locals, ownIsland);
     </p></div></div></div>
   </div>
   <PlaceBar lang={lang} place={place} q={q} scripts={scripts} fold={fold} closed={foldClosed} />
-  {scripts && <script is:inline set:html={headScript} />}
+  {scripts && <script is:inline set:html={ownIsland !== null ? `${headScript}\n;${keptCheck}` : headScript} />}
   {/* #1186: a recent place stored before the types is upgraded once (`lib/recent-kinds.ts`) */}
   {scripts && <script is:inline set:html={recentKindsScript()} />}
   {scripts && <script is:inline set:html={actionBarScript() + connectHowScript()} />}
