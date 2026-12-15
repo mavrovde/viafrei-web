@@ -48,7 +48,9 @@ describe("#1099: the streets are stroked lines, never filled shapes", () => {
   });
 
   it("site.css (loaded by Base on every page) strokes the street paths and fills none", () => {
-    expect(base).toMatch(/import "\.\.\/styles\/site\.css";/);
+    // Base links the one sheet (`styles/sheet.css`), and the sheet imports site.css
+    expect(base).toMatch(/import siteSheet from "\.\.\/styles\/sheet\.css\?url";/);
+    expect(readFileSync(join(STYLES, "sheet.css"), "utf8")).toMatch(/@import "\.\/site\.css";/);
     const rule = /\.mwc-streets path \{([^}]*)\}/.exec(site)?.[1] ?? "";
     expect(rule).toMatch(/fill: none/);
     expect(rule).toMatch(/stroke: var\(--map-road\)/);

@@ -54,8 +54,8 @@ export function connectNoteLineHtml(lang: Lang, source: ConnectSource): Html {
 /** The id of the one full how-to on a page: every later note's link leads to it. */
 export const CONNECT_HOW_ID = "connect-how";
 
-const NOTE_OPEN = `<details class="${C.connectNote}">`;
-const NOTE_CLOSE = "</details>";
+export const NOTE_OPEN = `<details class="${C.connectNote}">`;
+export const NOTE_CLOSE = "</details>";
 const SUMMARY = new RegExp(`^${NOTE_OPEN}<summary class="${C.connectNoteSummary}">([\\s\\S]*?)</summary>`, "u");
 const LINK = new RegExp(`<span class="${C.connectNoteLink}">([\\s\\S]*)</span>$`, "u");
 const BODY = `<div class="${C.connectNoteBody}">`;
@@ -69,29 +69,40 @@ const BODY = `<div class="${C.connectNoteBody}">`;
  * keeps its own notes whole. A note this does not recognise is left exactly as it was.
  */
 export function oneConnectNote(html: string): string {
-  if (!/^<!doctype html>/iu.test(html)) return html;
-  let at = html.indexOf(NOTE_OPEN);
-  if (at < 0) return html;
-  let out = "";
-  let from = 0;
+  return connectNoteRewriter(/^<!doctype html>/iu.test(html))(html);
+}
+
+/**
+ * `oneConnectNote` over a document that arrives in pieces (`lib/html-stream.ts`): each piece holds every note it
+ * starts whole, and the first note of the document, in whichever piece it comes, keeps the how-to. `document` false
+ * (a fragment): every piece passes as it is.
+ */
+export function connectNoteRewriter(document: boolean): (piece: string) => string {
   let first = true;
-  while (at >= 0) {
-    const end = html.indexOf(NOTE_CLOSE, at);
-    if (end < 0) break;
-    const note = html.slice(at, end + NOTE_CLOSE.length);
-    const summary = SUMMARY.exec(note)?.[1];
-    const link = summary === undefined ? undefined : LINK.exec(summary);
-    let next = note;
-    if (first && note.includes(BODY)) {
-      next = note.replace(BODY, `<div class="${C.connectNoteBody}" id="${CONNECT_HOW_ID}">`);
-      first = false;
-    } else if (!first && summary !== undefined && link !== null && link !== undefined) {
-      const head = summary.slice(0, link.index);
-      next = `<p class="${C.connectNote} connect-note--ref">${head}<a class="${C.connectNoteLink}" href="#${CONNECT_HOW_ID}">${String(link[1])}</a></p>`;
+  return (html: string): string => {
+    if (!document) return html;
+    let at = html.indexOf(NOTE_OPEN);
+    if (at < 0) return html;
+    let out = "";
+    let from = 0;
+    while (at >= 0) {
+      const end = html.indexOf(NOTE_CLOSE, at);
+      if (end < 0) break;
+      const note = html.slice(at, end + NOTE_CLOSE.length);
+      const summary = SUMMARY.exec(note)?.[1];
+      const link = summary === undefined ? undefined : LINK.exec(summary);
+      let next = note;
+      if (first && note.includes(BODY)) {
+        next = note.replace(BODY, `<div class="${C.connectNoteBody}" id="${CONNECT_HOW_ID}">`);
+        first = false;
+      } else if (!first && summary !== undefined && link !== null && link !== undefined) {
+        const head = summary.slice(0, link.index);
+        next = `<p class="${C.connectNote} connect-note--ref">${head}<a class="${C.connectNoteLink}" href="#${CONNECT_HOW_ID}">${String(link[1])}</a></p>`;
+      }
+      out += html.slice(from, at) + next;
+      from = end + NOTE_CLOSE.length;
+      at = html.indexOf(NOTE_OPEN, from);
     }
-    out += html.slice(from, at) + next;
-    from = end + NOTE_CLOSE.length;
-    at = html.indexOf(NOTE_OPEN, from);
-  }
-  return out + html.slice(from);
+    return out + html.slice(from);
+  };
 }

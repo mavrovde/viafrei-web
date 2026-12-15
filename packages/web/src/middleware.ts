@@ -24,7 +24,7 @@ import { overloadGate, PASS_ROUTE, passRoute } from "./overload/challenge.js";
 import { overloadDeps } from "./overload/index.js";
 import { passKeyFrom } from "./overload/pass.js";
 import { stagingOf, withStagingRobots } from "./lib/staging.js";
-import { oneConnectNote } from "./lib/connect-note.js";
+import { rewrittenStream } from "./lib/html-stream.js";
 
 /**
  * One nonce per request, the CSP header for it, and the nonce written onto the script and style elements of the
@@ -194,22 +194,25 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   if (response.headers.has("Content-Security-Policy")) return (logOutcome(), response);
 
   const headers = new Headers(response.headers);
-  const raw = await inApiProblems(seen, () => response.text());
-  logOutcome();
-  const apiRefused = apiProblemsOf(seen) !== undefined;
-  // #1205 review S3/B1: a verified crawler's own render of a held page family, whole and about no visitor, is kept for its next miss
-  keepRendered({ method: context.request.method, url: context.url, mapPlatform: context.locals.mapPlatform, cls, perVisitor: context.locals.perVisitor === true, status: response.status, headers, cookie: context.request.headers.has("cookie"), raw, nonce, flags: { hasScript: context.locals.hasScript === true, hasForm: context.locals.hasForm === true, clarityPage: context.locals.clarityPage === true }, apiRefused });
-  // The page DECLARES its script (`locals.hasScript`, set while it rendered —
-  // the body has been read, so rendering is done): never sniffed from the
-  // HTML, where a `<script` inside an embedded fragment would switch the
-  // policy itself (#404 review). A page that declares none keeps
+  // The page leaves as it is written (`lib/html-stream.ts`): the shell before the slow blocks' reads resolve. The
+  // policy is sent with the first byte, so it is decided on what the page declared by its first piece: Base.astro
+  // declares its script, its form and whether it is a Clarity page in its frontmatter, before it writes a byte; a
+  // declaration made later cannot reach the header and is logged (`csp_late_declaration`), never silently dropped.
+  const body = response.body;
+  const reader = body?.getReader();
+  const first = reader === undefined ? undefined : await inApiProblems(seen, () => reader.read());
+  const flagsNow = () => ({ hasScript: context.locals.hasScript === true, hasForm: context.locals.hasForm === true, clarityPage: context.locals.clarityPage === true });
+  const declared = flagsNow();
+  // the render's own headers, before this pass adds its own: what a held copy is judged by (`answerIsPerClient`)
+  const rendered = new Headers(headers);
+  // The page DECLARES its script (`locals.hasScript`) — never sniffed from the HTML, where a `<script` inside an
+  // embedded fragment would switch the policy itself (#404 review). A page that declares none keeps
   // `script-src 'none'` without a tag.
-  const hasScript = context.locals.hasScript === true;
   // #716: the motorway page's filter is a GET form to this origin (`locals.hasForm`).
   // #717: Clarity's origins only on a page Base.astro declared a Clarity page (`locals.clarityPage`): an island page
   // that is not a motorway page (the C-4 fallback of 2026-10-27).
-  const clarity = CLARITY !== undefined && context.locals.clarityPage === true;
-  headers.set("Content-Security-Policy", contentSecurityPolicy(nonce, googleTag, hasScript, context.locals.hasForm === true, clarity));
+  const clarity = CLARITY !== undefined && declared.clarityPage;
+  headers.set("Content-Security-Policy", contentSecurityPolicy(nonce, googleTag, declared.hasScript, declared.hasForm, clarity));
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
   // #944: a page's map links follow the User-Agent's platform, so every HTML answer says so to any cache on the way
   // (the pages are no-store today; this keeps a future shared cache from serving one platform's links to another).
@@ -220,11 +223,29 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
     for (const name of REDIRECT_VARY) headers.set("Vary", varyWith(headers.get("vary"), name));
     if (!/\b(?:private|no-store)\b/.test(headers.get("cache-control") ?? "")) headers.set("Cache-Control", "private, no-cache");
   }
+  headers.delete("content-length");
+  // the edge passes each piece on as it arrives (nginx buffers a proxied answer, and its gzip holds a small one, unless told)
+  headers.set("X-Accel-Buffering", "no");
+  const ended = (raw: string): void => {
+    logOutcome();
+    const late = (["hasScript", "hasForm", "clarityPage"] as const).filter((k) => (context.locals[k] === true) !== declared[k]);
+    if (late.length > 0) logLine(50, { kind: "csp_late_declaration", key: routeTemplate(context.routePattern), status: response.status, count: late.length }, `a page declared ${late.join(", ")} after its first byte left: the policy sent did not name it`);
+    // #1205 review S3/B1: a verified crawler's own render of a held page family, whole and about no visitor, is kept for its
+    // next miss, with what the whole render declared (a replay leaves in one piece)
+    keepRendered({ method: context.request.method, url: context.url, mapPlatform: context.locals.mapPlatform, cls, perVisitor: context.locals.perVisitor === true, status: response.status, headers: rendered, cookie: context.request.headers.has("cookie"), raw, nonce, flags: flagsNow(), apiRefused: apiProblemsOf(seen) !== undefined });
+  };
+  if (reader === undefined || first === undefined || first.done) {
+    ended(first?.value === undefined ? "" : new TextDecoder().decode(first.value));
+    return new Response(null, { status: response.status, headers });
+  }
   // #1103: the nonce goes onto every page's <style> and <script> elements — a page's inline style does not depend on
   // whether it carries a script, and every page's policy names the nonce in `style-src` (`noScriptPolicy`).
-  // viafrei-web#13: the API pages' map-app slots become the request's platform links as the page leaves
-  // a page of many example answers carries the connect how-to once, every later note a link to it
-  const html = withNonce(oneConnectNote(resolveMapApps(raw, context.locals.mapPlatform)), nonce);
-  headers.delete("content-length");
-  return new Response(html, { status: response.status, headers });
+  // viafrei-web#13: the API pages' map-app slots become the request's platform links as the page leaves; a page of many
+  // example answers carries the connect how-to once, every later note a link to it (`rewrittenStream`)
+  const platform = context.locals.mapPlatform;
+  const stream = rewrittenStream(reader, first.value, { before: (piece) => resolveMapApps(piece, platform), after: (piece) => withNonce(piece, nonce) }, {
+    onEnd: ended,
+    onAbort: () => logOutcome(),
+  });
+  return new Response(stream, { status: response.status, headers });
 };

@@ -1,0 +1,63 @@
+/**
+ * The first screen's sources and the stylesheets the subset is extracted from (`lib/first-screen-css.ts`), read as
+ * text when the server bundle is built (Vite's `?raw`), and the subset, extracted once when this module loads.
+ *
+ * The first screen is what a page shows before its slow blocks arrive: the document shell (`Base.astro`), the header
+ * and what it holds, the breadcrumb, the page head (H1, first block, intro) of every page type, and the home's hero.
+ * A class written by none of these is styled once the whole sheet has loaded, a moment later.
+ */
+import tokensCss from "../../../design/tokens.css?raw";
+import brandCss from "../../../design/brand.css?raw";
+import siteCss from "./site.css?raw";
+import designClasses from "../../../design/src/classes.ts?raw";
+import pageHeadTs from "../../../design/src/page-head.ts?raw";
+import baseAstro from "../layouts/Base.astro?raw";
+import headerAstro from "../components/Header.astro?raw";
+import languageListAstro from "../components/LanguageList.astro?raw";
+import placeBarAstro from "../components/PlaceBar.astro?raw";
+import roadSignAstro from "../components/RoadSign.astro?raw";
+import crumbsAstro from "../components/Crumbs.astro?raw";
+import pageHeadAstro from "../components/PageHead.astro?raw";
+import placeHeadAstro from "../components/PlaceHead.astro?raw";
+import heroAstro from "../components/Hero.astro?raw";
+import homeAstro from "../layouts/Home.astro?raw";
+import newsAstro from "../layouts/NewsPage.astro?raw";
+import stateAstro from "../layouts/StatePage.astro?raw";
+import roadAstro from "../layouts/RoadPage.astro?raw";
+import placeAstro from "../layouts/PlacePage.astro?raw";
+import motorwayAstro from "../layouts/MotorwayPage.astro?raw";
+import stationAstro from "../layouts/StationPage.astro?raw";
+import stateFirstTs from "../blocks/state-page.ts?raw";
+import roadFirstTs from "../blocks/road-page.ts?raw";
+import motorwayFirstTs from "../blocks/motorway-first.ts?raw";
+import { classTable, firstScreenCss, sourceClasses } from "../lib/first-screen-css.js";
+
+/** The site's whole stylesheet, in the order Base.astro imports it. */
+export const SITE_CSS_SOURCES = [tokensCss, brandCss, siteCss] as const;
+
+/** What the first screen is made of (see the module comment). */
+export const FIRST_SCREEN_SOURCES = [
+  baseAstro,
+  headerAstro,
+  languageListAstro,
+  placeBarAstro,
+  roadSignAstro,
+  crumbsAstro,
+  pageHeadAstro,
+  placeHeadAstro,
+  heroAstro,
+  homeAstro,
+  newsAstro,
+  stateAstro,
+  roadAstro,
+  placeAstro,
+  motorwayAstro,
+  stationAstro,
+  pageHeadTs,
+  stateFirstTs,
+  roadFirstTs,
+  motorwayFirstTs,
+] as const;
+
+/** The subset inlined in every page's head. */
+export const FIRST_SCREEN_CSS = firstScreenCss(SITE_CSS_SOURCES.join("\n"), sourceClasses(FIRST_SCREEN_SOURCES, classTable(designClasses)));

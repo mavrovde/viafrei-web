@@ -2,8 +2,8 @@
 /**
  * The document shell every page shares (#375 A1, A6, A8).
  *
- * What is here and why: both stylesheets (Astro bundles them into the ONE
- * external file), the automatic reload only where a page asks for it (D3, amended by
+ * What is here and why: the first screen's rules inline (`styles/first-screen.ts`, extracted from the stylesheets)
+ * and the ONE external stylesheet loaded without blocking the first paint (`lib/sheet.ts`), the automatic reload only where a page asks for it (D3, amended by
  * the owner 2026-10-03: the home reloads every 20 min, `HOME_REFRESH_S`) — a script that waits while the person types,
  * touches the page or has the tab hidden (`lib/auto-reload.ts`), with the meta refresh only inside `<noscript>` —
  * the hreflang alternates for the LIVE languages only (D6),
@@ -12,9 +12,9 @@
  * page also carries the beta notice (#471) — since #1153 in the header, with the
  * place row and the one search (`Header.astro`).
  */
-import "../../../design/tokens.css";
-import "../../../design/brand.css";
-import "../styles/site.css";
+import siteSheet from "../styles/sheet.css?url";
+import { FIRST_SCREEN_CSS } from "../styles/first-screen.js";
+import { SHEET_ID, SHEET_SWAP_SCRIPT } from "../lib/sheet.js";
 import ConsentHost from "../components/ConsentHost.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -116,6 +116,9 @@ const jsonLd = dynamic === undefined ? pageJsonLd(page, lang, deployedVersion())
 // Kept as a name on purpose: Header takes it as its `scripts` prop, and a page that ever drops the scripts again sets it here.
 const suggests = true;
 Astro.locals.hasScript = true;
+// The header (`Header.astro`) carries the one search, a GET form to this origin, on every page. Declared here, before
+// the page's first byte, because the policy leaves with it (`middleware.ts`): the header renders after the head.
+Astro.locals.hasForm = true;
 /**
  * #1185 R3/R4: with a tag, a page outside the measured set gets the settings dialog only — it never opens by itself
  * and loads nothing — except the fuel board, which runs the header's scripts (#1198) but still gets no settings dialog (its footer link goes to the Datenschutz anchor).
@@ -165,6 +168,12 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
     {jsonLd !== null && <script is:inline type="application/ld+json" nonce={Astro.locals.nonce} set:html={jsonLd} />}
     {/* #901: a page's own inline rules (the motorway page's cards and filter), under the request's nonce; empty on every other page. */}
     <slot name="head" />
+    {/* #1051: after the page's own rules, as the bundled sheet stood, so the shared sheet still wins at equal specificity. The first
+        screen's rules, then the whole sheet: fetched at once, applied when it has loaded, so the shell paints without it (`lib/sheet.ts`). */}
+    <style is:inline set:html={FIRST_SCREEN_CSS}></style>
+    <link rel="stylesheet" href={siteSheet} media="print" id={SHEET_ID} />
+    <script is:inline set:html={SHEET_SWAP_SCRIPT} />
+    <noscript><link rel="stylesheet" href={siteSheet} /></noscript>
   </head>
   <body data-clarity-mask={clarity !== undefined ? "true" : undefined}>
     <a class="skip" href="#main">{t(lang, "a11y.skip")}</a>

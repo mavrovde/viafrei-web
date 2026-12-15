@@ -4,7 +4,7 @@
  * skipped here and held by the private ops repository; the front's own behaviour is tested here.
  */
 import { createServer, get, type IncomingMessage, type Server } from "node:http";
-import { gunzipSync } from "node:zlib";
+import { createGunzip, gunzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { GZIP_MIN_LENGTH, compresses, startGzipFront } from "../e2e/gzip-front.js";
 
@@ -24,6 +24,8 @@ describe("the front's rule is the edge's", () => {
 });
 
 describe("through a running front", () => {
+  let openGate: () => void = () => undefined;
+  const gate = new Promise<void>((r) => (openGate = r));
   const PAGE = `<!doctype html><title>x</title>${"<p>ViaFrei</p>".repeat(400)}`;
   let upstream: Server;
   let front: Server;
@@ -31,6 +33,13 @@ describe("through a running front", () => {
   const FRONT = 18_972;
   beforeAll(async () => {
     upstream = createServer((req, res) => {
+      if (req.url === "/stream") {
+        // an unbuffered page: its shell now, its rest only when the test opens the gate
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8", "x-accel-buffering": "no" });
+        res.write("<!doctype html><h1>Shell</h1>");
+        void gate.then(() => res.end("<p>late</p>"));
+        return;
+      }
       if (req.url === "/png") {
         res.writeHead(200, { "content-type": "image/png" });
         res.end(Buffer.alloc(4096));
@@ -61,6 +70,24 @@ describe("through a running front", () => {
     expect(body.length).toBeLessThan(PAGE.length / 4);
     expect(Number(res.headers["content-length"])).toBe(body.length);
     expect(gunzipSync(body).toString("utf8")).toBe(PAGE);
+  });
+
+  it("an unbuffered page (X-Accel-Buffering: no) leaves piece by piece, gzipped: its shell before its end exists", async () => {
+    const z = createGunzip();
+    const seen: string[] = [];
+    z.on("data", (c: Buffer) => seen.push(c.toString("utf8")));
+    const res = await new Promise<IncomingMessage>((resolve, reject) => {
+      get(`http://127.0.0.1:${FRONT}/stream`, { headers: { "accept-encoding": "gzip" } }, resolve).on("error", reject);
+    });
+    expect(res.headers["content-encoding"]).toBe("gzip");
+    expect(res.headers["x-accel-buffering"]).toBeUndefined();
+    res.pipe(z);
+    // the shell inflates while the upstream still holds the rest
+    await new Promise<void>((resolve) => z.once("data", () => resolve()));
+    expect(seen.join("")).toBe("<!doctype html><h1>Shell</h1>");
+    openGate();
+    await new Promise<void>((resolve) => z.on("end", () => resolve()));
+    expect(seen.join("")).toBe("<!doctype html><h1>Shell</h1><p>late</p>");
   });
 
   it("an image is passed as it came", async () => {
