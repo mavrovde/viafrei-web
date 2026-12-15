@@ -89,6 +89,16 @@ export function roadQueryOf(id: string): { readonly road: string; readonly state
   return { road: up(b), state: String(i + 1).padStart(2, "0") };
 }
 
+/**
+ * The road's key of an answer, written as the site writes it: the class letter upper case, a letter suffix lower case
+ * (`B33a`, `L201b`, `B96n`). The API answers the key upper-cased (`B33A`, its `RoadPageOf`), so the suffix is read
+ * case-insensitively; a page that refused the API's spelling answered every suffixed road unavailable (a crawler's 503).
+ */
+export function roadKeyOf(v: unknown): string | null {
+  const m = typeof v === "string" ? /^([BLS])([1-9][0-9]{0,3})([A-Z]?)$/iu.exec(v.trim()) : null;
+  return m === null ? null : `${(m[1] ?? "").toUpperCase()}${m[2] ?? ""}${(m[3] ?? "").toLowerCase()}`;
+}
+
 /** The road's label as a reader writes it (`B 51`, `L 249`, `B 96n`). */
 const labelOf = (road: string): string => road.replace(/^([BLS])/u, "$1 ");
 
@@ -126,8 +136,8 @@ function placeOf(v: unknown): RoadPlace | null {
 export function roadPageModel(read: BlockRead, at: Date): RoadPageModel | null {
   const d = read.data;
   if (!isObj(d) || !Array.isArray(d["items"])) return null;
-  const road = str(d["road"]);
-  if (road === null || !/^[BLS][1-9][0-9]{0,3}[a-z]?$/u.test(road)) return null;
+  const road = roadKeyOf(d["road"]);
+  if (road === null) return null;
   const known = new Set(read.meta.attribution.map((a) => a.family));
   const byPub = new Map<string, RoadItem>();
   for (const r of d["items"]) {
