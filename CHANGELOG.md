@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.7](https://github.com/mavrovde/viafrei-web/compare/v0.12.6...v0.12.7) (2026-12-15)
+
+
+### Fixed
+
+* **sitemaps:** build the sitemaps before ready; a verified crawler's sitemap read is its page's own ([#192](https://github.com/mavrovde/viafrei-web/issues/192)) ([d2119d5](https://github.com/mavrovde/viafrei-web/commit/d2119d541c49cfd895ab881472aad615404533cf))
+
 ## [0.12.6](https://github.com/mavrovde/viafrei-web/compare/v0.12.5...v0.12.6) (2026-12-15)
 
 
