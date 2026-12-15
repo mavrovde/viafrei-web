@@ -165,10 +165,10 @@ describe("(c) nothing on this page asks the exact-position endpoint", () => {
 
 describe("(e) the request log names no place and no coordinate", () => {
 
-  // cross-repo(viafrei-infra): the edge's log format is viafrei-infra's configuration
+  // cross-repo(ops): the edge's log format is the private ops repository's configuration
   it.skip("the format logs the request line and no body", () => {});
 
-  // cross-repo(viafrei-infra): the edge's log format is viafrei-infra's configuration
+  // cross-repo(ops): the edge's log format is the private ops repository's configuration
   it.skip("the page and the near ask: a path with no place name and no coordinate beyond two decimals", () => {});
 
   it("the shell's own failure line is the route's path, never its query (where the cell travels)", async () => {

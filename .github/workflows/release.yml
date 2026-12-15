@@ -42,7 +42,7 @@
 # (viafrei-web#2: viafrei-database's release.yml, unchanged in every gate and
 # step; what differs is the image's own check — there is no schema head here —
 # and the release page, which also carries site-pages.txt as a release asset,
-# the file viafrei-infra's probes and smoke read.)
+# the file the deployment's probes and smoke read.)
 #
 # Then, in this order, so a failure at any step leaves no tag behind:
 #   0. web: the browser job on the gate's commit: the site built, the browser
@@ -698,7 +698,7 @@ jobs:
             printf "cosign verify-attestation %s@%s --type spdxjson \\\\\n  --certificate-identity-regexp '%s' \\\\\n  --certificate-oidc-issuer %s \\\\\n  --certificate-github-workflow-sha %s\n" "$IMAGE" "$DIGEST" "$IDENTITY" "$ISSUER" "$COMMIT"
             printf '```\n'
           } > "$notes"
-          # The route map viafrei-infra's probes read, as an asset of the draft, read back byte for byte
+          # The route map the deployment's probes read, as an asset of the draft, read back byte for byte
           # before the page is published (the same file is in the image at /srv/site-static/site-pages.txt).
           gh release upload "$TAG" scripts/site-pages.txt --clobber
           asset=$(gh api "repos/$GH_REPO/releases/$id/assets" --jq '.[] | select(.name == "site-pages.txt") | .id')

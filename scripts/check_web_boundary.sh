@@ -12,10 +12,9 @@
 #      `DATABASE_URL`, no `POSTGRES_*`, no other `*_DATABASE_URL` and no `*pg`
 #      merge — and exists.
 #
-# The production side of the boundary (the production compose file, the edge
-# routing no /internal, the fragment cache publishing no port, the web pod's
-# Secret and the Ingress) is viafrei-infra's configuration and is held there
-# (viafrei-web#2, docs/moved-from-viafrei.md).
+# The production side of the boundary (the edge's routing, the web pod's
+# Secret and the Ingress) is the private deployment's configuration and is
+# held there (viafrei-web#2, docs/moved-from-viafrei.md).
 #
 # Exit 0 = every rule holds; 1 = a rule is broken, named; 2 = could not check
 # (no runtime files found, a compose file without a `web` service) — "could not check" is never "passed" (PLAYBOOK §5b).

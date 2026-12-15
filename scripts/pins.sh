@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/pins.sh — read images.pin, the one file naming the released images this
-# repository depends on (viafrei-web#2; the shape of viafrei-ingestor's database.pin).
+# repository depends on (viafrei-web#2).
 #
 #   bash scripts/pins.sh lint          every line parses, every key is known and named once (carry: each
 #                                      reference once, the key repeatable),

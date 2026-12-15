@@ -62,7 +62,7 @@ describe("the privacy notice on the retired status page and console (2.0.2, reti
     expect(sec).toContain("Zum Zeitpunkt dieser Erklärung enthält das Prüfprotokoll keine Einträge.");
   });
 
-  // cross-repo(viafrei-infra): the backup and rollup jobs are viafrei-infra's
+  // cross-repo(ops): the backup and rollup jobs are the private ops repository's
   it.skip("the audit log's addresses are deleted after twelve months (#692): the backup job keeps seven, the rollup job runs the forget", () => {});
 
   it("the audit log's addresses are deleted after twelve months (#692): the pinned database's schema says so", () => {

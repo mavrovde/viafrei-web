@@ -6,15 +6,15 @@
 #   packages/web/static/preview/index.html    the owner preview's page
 #
 # Both ship in the image at /srv/site-static/{fallback,preview}/index.html (Dockerfile), verbatim:
-# viafrei-infra mounts them from there. Each is judged as served bytes, comments dropped, by the rules
-# viafrei-infra's tests/landing-conf.test.sh §3c holds the fallback to (ported here, unchanged):
+# the deployment mounts them from there. Each is judged as served bytes, comments dropped, by the rules
+# the deployment's own tests hold the fallback to (ported here, unchanged):
 # something in its <main>, exactly one sentence, no figure (a number on a page served when nothing can
 # be read could only be a stale one), both legal links, no script, no external asset, nothing left to
 # substitute, at most 4096 bytes.
 #
 #   bash scripts/check_static_pages.sh           judge both pages
 #
-# That viafrei-infra serves these bytes (and no older copy of its own) is viafrei-infra's check to hold:
+# That the edge serves these bytes (and no older copy of its own) is the deployment's check to hold:
 # it reads them out of the released image (viafrei-web#2).
 #
 # STATIC_PAGES_ROOT overrides the tree (the self-test's planted copies).

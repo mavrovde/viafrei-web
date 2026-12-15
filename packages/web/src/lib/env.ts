@@ -45,8 +45,8 @@ export type WebEnv = {
   readonly geoipFile: string | undefined;
   /**
    * viafrei-api's base URL (`VIAFREI_API_URL`, an origin), where the shell reads the data it renders itself
-   * (`api/client.ts`) and where the fuel card's on-demand refresh is asked (the main app's 2.6.60, `POST /v1/refreshes`, which the
-   * live-ingestor serves under the Tankerkönig key's guards; `refreshTarget` in `api/client.ts`). The site's only
+   * (`api/client.ts`) and where the fuel card's on-demand refresh is asked (the old app's 2.6.60, `POST /v1/refreshes`, which the
+   * live refresher serves under the Tankerkönig key's guards; `refreshTarget` in `api/client.ts`). The site's only
    * source: unset, the local origin (`LOCAL_API_URL`).
    * The site's API key is deliberately NOT a field here: `api/client.ts` reads `VIAFREI_API_KEY` itself and keeps it
    * inside its own request headers, so no template, island or log line can be handed it.
@@ -88,7 +88,7 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   // the site's one source (it reads no digest, owner 2026-12-10): unset, the local API origin, as a compose stack names it
   const api = (env["VIAFREI_API_URL"] ?? "").trim() || LOCAL_API_URL;
   if (!/^https?:\/\/[^/\s]+$/.test(api)) throw new Error(`VIAFREI_API_URL must be an origin like http://api:8080, got '${api}'`);
-  // the main app's 2.6.60: the site key is checked here and kept nowhere (`api/client.ts` reads it per call); a message names its length only
+  // the old app's 2.6.60: the site key is checked here and kept nowhere (`api/client.ts` reads it per call); a message names its length only
   const apiKey = (env["VIAFREI_API_KEY"] ?? "").trim();
   if (apiKey !== "" && !/^[\x21-\x7e]{16,512}$/u.test(apiKey)) throw new Error(`VIAFREI_API_KEY must be 16 to 512 visible ASCII characters (got ${String(apiKey.length)})`);
   const apiMaxInFlight = settings.apiMaxInFlight;

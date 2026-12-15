@@ -51,7 +51,7 @@ const aroundCalls = (m: ApiMock): URL[] => m.calls.filter((c) => c.operationId =
 const post = (body: unknown): Request => new Request("http://shell/fragment/motorway-around", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
 describe("the radius constants are the digest's", () => {
-  // cross-repo(viafrei): asserts TypeScript source text (a type, a `readonly`/`as const` declaration) that the released viafrei-app ships compiled, so it cannot be decided here (viafrei-web#2, docs/moved-from-viafrei.md)
+  // cross-repo(old-app): asserts TypeScript source text (a type, a `readonly`/`as const` declaration) that the released app image ships compiled, so it cannot be decided here (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("chips, default and bounds", () => {
     expect(DIGEST).toContain(`RADIUS_CHIPS_KM = [${AROUND_CHIPS_KM.join(", ")}] as const`);
     expect(DIGEST).toContain(`RADIUS_DEFAULT_KM = ${String(AROUND_DEFAULT_KM)};`);

@@ -91,7 +91,8 @@ describe("JSON-LD on every page, every language (#531)", () => {
       expect(u).toMatch(/^https:\/\//);
       if (u.includes("github.com")) expect(PUBLIC_REPOS, u).toContain(u);
     }
-    for (const priv of ["viafrei", "viafrei-infra", "viafrei-ingestor"]) expect(SAME_AS, priv).not.toContain(`https://github.com/mavrovde/${priv}`);
+    // the public list itself names only the public projects, so no private repository can pass the check above
+    for (const r of PUBLIC_REPOS) expect(r).toMatch(/^https:\/\/github\.com\/mavrovde\/viafrei-(?:mcp|api|database|web)$/u);
     expect(new Set(SAME_AS).size).toBe(SAME_AS.length);
     for (const r of PUBLIC_REPOS) expect(SAME_AS).toContain(r);
     expect(SAME_AS).toContain("https://github.com/mavrovde/viafrei-mcp");

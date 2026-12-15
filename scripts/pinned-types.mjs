@@ -1,4 +1,4 @@
-// scripts/pinned-types.mjs — the type names the tests import from the pinned viafrei-app that its
+// scripts/pinned-types.mjs — the type names the tests import from the pinned app image that its
 // INFERRED declarations do not carry (viafrei-web#2).
 //
 // The image ships compiled JavaScript only; scripts/pinned-app.sh infers declarations from it, and
@@ -6,7 +6,7 @@
 // For each such name a test or the e2e harness imports, this appends `export type Name = any;` to
 // the declaration file the import resolves to — inside .pinned/, generated, never committed — and
 // prints how many it wrote, so the gap is counted rather than silent. The real fix is outside this
-// repository: viafrei-app shipping its own .d.ts. Called by pinned-app.sh; reads, besides .pinned/,
+// repository: the app image shipping its own .d.ts. Called by pinned-app.sh; reads, besides .pinned/,
 // only packages/web.
 import { readdirSync, readFileSync, appendFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -112,7 +112,7 @@ for (const [dts, names] of wanted) {
   const have = new Set(sym === undefined ? [] : checker.getExportsOfModule(sym).map((s) => s.getName()));
   const missing = [...names].filter((n) => !have.has(n)).sort();
   if (missing.length === 0) continue;
-  // Each of these is an `any` until viafrei-app ships its own .d.ts
+  // Each of these is an `any` until the app image ships its own .d.ts
   // (docs/moved-from-viafrei.md): a type-only export the image's JavaScript cannot carry.
   appendFileSync(dts, `\n// pinned-types.mjs (viafrei-web#2): a type-only export the image's JavaScript cannot carry\n${missing.map((n) => `export type ${n} = any;`).join("\n")}\n`);
   stubbed += missing.length;
