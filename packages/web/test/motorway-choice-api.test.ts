@@ -7,6 +7,7 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache, type ApiCache, type CachedReadOptions } from "../src/api/cache.js";
+import type { BlockRead } from "../src/blocks/common.js";
 import { chargingAskOf, pagerPagesOf, readConditionsPages } from "../src/blocks/motorway-pager.js";
 import { commuteRoute } from "../src/lib/commute.js";
 import { legacyRedirect } from "../src/lib/legacy-redirects.js";
@@ -146,6 +147,78 @@ describe("the stretch page's pager, search and filters from the API", () => {
     const page = setup({ getMotorwayConditions: paged });
     await resolveMotorwayPage("de", "a3", "mittelort-to-kreuzfeld", new URLSearchParams(""), { ...page.api, endsAt: Date.now() - 1 });
     expect(condCalls(page.m).map((q) => q["cursor"] ?? "")).toEqual([""]);
+  });
+
+  it("web 0.12.10: the later pages the counts announce are asked at once, bounded, and taken only along the cursor chain", async () => {
+    // SYNTHETIC: a road of `kept` situations, `limit` a page, the cursor the offset (as the API mints it) unless `jump`
+    const road = (kept: number, jump = false) => (url: URL): MockReply => {
+      const ex = exampleOf<{ data: { situations: Record<string, unknown>[] } & Record<string, unknown>; meta: Record<string, unknown> }>("getMotorwayConditions");
+      const at = Number(url.searchParams.get("cursor") ?? "0");
+      const limit = Number(url.searchParams.get("limit"));
+      const s0 = ex.data.situations[0] ?? {};
+      const rows = Array.from({ length: Math.max(0, Math.min(limit, kept - at)) }, (_, i) => ({ ...s0, id: `r${String(at + i)}` }));
+      const end = at + rows.length;
+      ex.data = { ...ex.data, situations: rows, counts: [{ sourceFamily: "roads_alpha", situations: kept }] };
+      ex.meta = { ...ex.meta, page: end < kept ? { limit, hasMore: true, nextCursor: String(jump && at > 0 ? end + 1 : end) } : { limit, hasMore: false, nextCursor: null } };
+      return { status: 200, body: ex };
+    };
+    // each later page asked of the cache: its cursor, and how many were in flight when it was asked
+    const spy = (cache: ApiCache) => {
+      const asked: string[] = [];
+      let flying = 0;
+      let most = 0;
+      const spied: ApiCache = {
+        ...cache,
+        get: ((path: never, params: Record<string, unknown> | undefined, o: CachedReadOptions = {}) => {
+          const c = params?.["cursor"];
+          if (typeof c !== "string") return cache.get(path, params as never, o);
+          asked.push(c);
+          flying += 1;
+          most = Math.max(most, flying);
+          return cache.get(path, params as never, o).finally(() => {
+            flying -= 1;
+          });
+        }) as ApiCache["get"],
+      };
+      return { spied, asked, most: () => most };
+    };
+    const ids = (r: BlockRead | null): string[] => ((r?.data as { situations: { id: string }[] }).situations).map((x) => x.id);
+    const all = Array.from({ length: 7 }, (_, i) => `r${String(i)}`);
+    // one after another (concurrency 1): the chain's list, one read in flight
+    const one = setup({ getMotorwayConditions: road(7) });
+    const serial = spy(one.cache);
+    expect(ids(await readConditionsPages(serial.spied, "de", { road: "A3", limit: 2 }, 10, { concurrency: 1 }))).toEqual(all);
+    expect(serial.most()).toBe(1);
+    // at once: the same list, the pages 2..4 in flight together, none past the kept count (7 rows: cursors 2, 4, 6)
+    const many = setup({ getMotorwayConditions: road(7) });
+    const ahead = spy(many.cache);
+    expect(ids(await readConditionsPages(ahead.spied, "de", { road: "A3", limit: 2 }, 10, { concurrency: 4 }))).toEqual(all);
+    expect(ahead.most()).toBe(3);
+    expect([...ahead.asked].sort()).toEqual(["2", "4", "6"]);
+    // bounded: two at a time, still every page once
+    const two = setup({ getMotorwayConditions: road(7) });
+    const bounded = spy(two.cache);
+    expect(ids(await readConditionsPages(bounded.spied, "de", { road: "A3", limit: 2 }, 10, { concurrency: 2 }))).toEqual(all);
+    expect(bounded.most()).toBe(2);
+    expect([...bounded.asked].sort()).toEqual(["2", "4", "6"]);
+    // a chain that leaves the guesses after page 2 (its cursor 5, not 4): the guesses of 4 and 6 are not taken, the list
+    // is the chain's, read on by its own cursors
+    const odd = setup({ getMotorwayConditions: road(7, true) });
+    const chain = setup({ getMotorwayConditions: road(7, true) });
+    const guessed = ids(await readConditionsPages(odd.cache, "de", { road: "A3", limit: 2 }, 10, { concurrency: 4 }));
+    expect(guessed).toEqual(["r0", "r1", "r2", "r3", "r5", "r6"]);
+    expect(guessed).toEqual(ids(await readConditionsPages(chain.cache, "de", { road: "A3", limit: 2 }, 10, { concurrency: 1 })));
+    // the request's deadline spent: no page is asked ahead
+    const spent = setup({ getMotorwayConditions: road(7) });
+    const none = spy(spent.cache);
+    await readConditionsPages(none.spied, "de", { road: "A3", limit: 2 }, 10, { timeoutMs: 2000, endsAt: Date.now() - 1, concurrency: 4 });
+    expect(condCalls(spent.m)).toHaveLength(1);
+    expect(none.asked).toEqual([]);
+    // the pager's cap holds: three pages asked, two of them later ones
+    const capped = setup({ getMotorwayConditions: road(7) });
+    const cap = spy(capped.cache);
+    expect(ids(await readConditionsPages(cap.spied, "de", { road: "A3", limit: 2 }, 3, { concurrency: 4 }))).toEqual(all.slice(0, 6));
+    expect([...cap.asked].sort()).toEqual(["2", "4"]);
   });
 
   it("the pager, a search and the type filter on a stretch are its page; an unknown key is a 301 to it, the view kept", async () => {

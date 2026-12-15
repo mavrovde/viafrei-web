@@ -747,7 +747,8 @@ export async function fetchMotorwayPageFromApi(
         });
   // every page of the conditions (prod 2026-12-15: one page under the whole road's count left A3's roadworks at 3 of
   // 66 and sent the rest to the AI assistant): the API's largest page, page after page by its cursor, each later page
-  // one card-lane read, up to the pager's cap; a `?<card>=N` address asks no fewer
+  // one card-lane read, up to the pager's cap, those the counts announce asked at once (web 0.12.10,
+  // `MOTORWAY_CONDITIONS_CONCURRENCY`); a `?<card>=N` address asks no fewer
   const pages = Math.max(o.pages ?? 1, MOTORWAY_PAGER_PAGES_MAX);
   const lim = { limit: MOTORWAY_CONDITIONS_LIMIT };
   const condP = o.choice === undefined ? readConditionsPages(cache, lang, { ...at, ...lim }, pages, paged) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query, ...lim }, pages, paged)));
