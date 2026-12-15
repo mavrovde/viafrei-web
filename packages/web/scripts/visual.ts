@@ -47,6 +47,8 @@ export const LANGS: readonly Lang[] = ["de", "en"];
 export const MAX_DIFF_RATIO = 0.002;
 /** The instant every shot's browser clock is frozen at: the fixture snapshot's own clock (2.5.4 cut). */
 export const FROZEN_AT: Date = FIXTURE_NOW;
+/** The instant the stand-in's world starts at: Monday 2026-12-14 13:00 Berlin, the day and hour the current baselines were recorded (80d1854d). */
+export const WORLD_CLOCK: Date = new Date("2026-12-14T12:00:00.000Z");
 /** What a full-page shot masks: the age pills, the motorway index's computed age, every `<time>`. */
 export const PAGE_MASKS = [".age", ".fresh__age", "time"] as const;
 
@@ -233,6 +235,22 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`✗ visual: could not check — no baselines in ${BASELINE_DIR}. Bootstrap: run with --update on the runner and commit the images.`);
     process.exit(2);
   }
+  // The stand-in is in this process and plants its reads (a warning's window, a price's age, a Stand) relative to the
+  // process clock. On the real clock the layout above a card moved by a fraction of a pixel with the hour of the run
+  // (the place stations shot passed in the evening and failed from Berlin midnight on the unchanged main), so this
+  // process's clock starts at WORLD_CLOCK, the day and Berlin hour the baselines were recorded at, and ticks from there
+  // (the runner's own timeouts are unchanged). The shell keeps its own frozen instant (VF_FROZEN_NOW).
+  const realStart = Date.now();
+  const RealDate = Date;
+  globalThis.Date = class extends RealDate {
+    constructor(...a: []) {
+      if (a.length === 0) super(WORLD_CLOCK.getTime() + (RealDate.now() - realStart));
+      else super(...(a as unknown as [number]));
+    }
+    static override now(): number {
+      return WORLD_CLOCK.getTime() + (RealDate.now() - realStart);
+    }
+  } as DateConstructor;
   // the fuel pages' board as production's: every Land listed, every station placed (the Gemeinde directory loaded)
   const api = await startApiStandIn({ fuelBoard: "full" });
   // the board shots' world: Köln as 0.11.7's harness held it (`BOARD_SHOTS`)
