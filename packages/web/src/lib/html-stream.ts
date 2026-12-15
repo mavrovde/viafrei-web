@@ -65,9 +65,40 @@ export function pageRewriter(rewrite: PieceRewrite): { push(text: string): strin
 export type StreamHooks = {
   /** Called once with the whole raw body (before any rewrite) when the render ends without error. */
   readonly onEnd: (raw: string) => void;
-  /** Called once when the body fails or is cancelled before its end. */
-  readonly onAbort: (err: unknown) => void;
+  /** Called once when the render fails before its end, with the raw body written until then; the stream then ends. */
+  readonly onFail: (err: unknown, raw: string) => void;
+  /** Called once when the reader cancels before the end (the client went away). */
+  readonly onAbort: (reason: unknown) => void;
 };
+
+/** The elements HTML never closes. */
+const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+
+/**
+ * The end tags that close what `html` left open, innermost first: a render cut after its first byte still ends as a
+ * whole document. A piece cut inside a tag or inside a script's, a style's or a comment's text is closed first (`>`,
+ * the element's end tag, `-->`), so what follows is markup again. Void elements and self-closed tags open nothing.
+ */
+export function closingTags(html: string): string {
+  const open: string[] = [];
+  let lead = "";
+  const re = /<!--[\s\S]*?(?:-->|$)|<(script|style|textarea|title)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)|<\/([a-zA-Z][\w-]*)\s*>|<([a-zA-Z][\w-]*)\b(?:"[^"]*"|'[^']*'|[^'">])*?(\/?)(>|$)|<!doctype[^>]*>/gi;
+  for (const m of html.matchAll(re)) {
+    const [whole, raw, close, tag, self, end] = m;
+    if (whole.startsWith("<!--")) {
+      if (!whole.endsWith("-->")) lead = "-->";
+    } else if (raw !== undefined) {
+      if (!new RegExp(`</${raw}\\s*>$`, "i").test(whole)) lead = (/^<[^>]*>/.test(whole) ? "" : ">") + `</${raw.toLowerCase()}>`;
+    } else if (close !== undefined) {
+      const at = open.lastIndexOf(close.toLowerCase());
+      if (at >= 0) open.length = at;
+    } else if (tag !== undefined) {
+      if (end === "") lead = ">";
+      if (self !== "/" && !VOID.has(tag.toLowerCase())) open.push(tag.toLowerCase());
+    }
+  }
+  return lead + open.reverse().map((t) => `</${t}>`).join("");
+}
 
 /**
  * `body` rewritten piece by piece (`pageRewriter`), every read of it in the scope it was created in (the request's
@@ -100,9 +131,14 @@ export function rewrittenStream(reader: ReadableStreamDefaultReader<Uint8Array>,
         try {
           r = await inScope(() => reader.read());
         } catch (err) {
+          // the render failed after the first byte: the status is sent, so the page ends where it stopped, its open
+          // elements closed (`closingTags`), and the failure is the caller's to log (`onFail`) — the connection is not cut
+          const written = raw.join("");
+          const tail = page.end() + closingTags(written);
+          if (tail !== "") controller.enqueue(encoder.encode(tail));
           settled = true;
-          hooks.onAbort(err);
-          controller.error(err);
+          hooks.onFail(err, written);
+          controller.close();
           return;
         }
         if (r.done) {

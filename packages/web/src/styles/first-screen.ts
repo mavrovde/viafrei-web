@@ -30,7 +30,7 @@ import stationAstro from "../layouts/StationPage.astro?raw";
 import stateFirstTs from "../blocks/state-page.ts?raw";
 import roadFirstTs from "../blocks/road-page.ts?raw";
 import motorwayFirstTs from "../blocks/motorway-first.ts?raw";
-import { classTable, firstScreenCss, sourceClasses } from "../lib/first-screen-css.js";
+import { classTable, firstScreenCss, sourceClasses, sourceElements } from "../lib/first-screen-css.js";
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */
 export const SITE_CSS_SOURCES = [tokensCss, brandCss, siteCss] as const;
@@ -60,4 +60,4 @@ export const FIRST_SCREEN_SOURCES = [
 ] as const;
 
 /** The subset inlined in every page's head. */
-export const FIRST_SCREEN_CSS = firstScreenCss(SITE_CSS_SOURCES.join("\n"), sourceClasses(FIRST_SCREEN_SOURCES, classTable(designClasses)));
+export const FIRST_SCREEN_CSS = firstScreenCss(SITE_CSS_SOURCES.join("\n"), sourceClasses(FIRST_SCREEN_SOURCES, classTable(designClasses)), sourceElements(FIRST_SCREEN_SOURCES));

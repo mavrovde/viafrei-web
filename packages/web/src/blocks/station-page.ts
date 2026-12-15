@@ -1111,12 +1111,25 @@ function staticSources(s: StationSections, around: string, nearby: BlockRead | n
 /** The family of the junctions' location codes (BASt's TMC list). */
 const JUNCTION_FAMILY = "bast_lcl";
 
+/**
+ * The station's facts for the title, the description, the trail and the structured data: StaDa's, and (#1095) the town
+ * the station lies in (the point's Gemeinde, `describeLocation`), the trail's step before the station. Both are the
+ * page's own reads, so the page's head is written from them before its cards are read (`resolveStationPageStreamed`).
+ */
+export function stationFactsOf(lang: Lang, s: StationSections, location: BlockRead | null): StationFacts {
+  const town = location === null ? null : whereaboutsOf(location.data).town;
+  return { ...factsOf(lang, s), place: town === null || town.slug === null ? null : { slug: town.slug, name: town.name } };
+}
+
+/** The fragment's name line, which the layout reads the page's name off (`stationHeadOf`). */
+export function stationNameHtml(name: string): string {
+  return `<p class="stpage__name" translate="no">${esc(name)}</p>`;
+}
+
 /** The station's fragment from the page answer's sections, already read (`sectionsOf(reads.page.data)`). */
 export function renderStationSections(lang: Lang, s: StationSections, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER): StationRender {
   const h = headerOf(s);
-  // #1095: the town the station lies in (the point's Gemeinde, `describeLocation`), the trail's step before the station
-  const town = reads.location === null || reads.location === undefined ? null : whereaboutsOf(reads.location.data).town;
-  const facts: StationFacts = { ...factsOf(lang, s), place: town === null || town.slug === null ? null : { slug: town.slug, name: town.name } };
+  const facts = stationFactsOf(lang, s, reads.location ?? null);
   const point = pointOf(s) !== null;
   const osm = stationOsmOf(reads.page);
   // the callers leave such a page out (`renderStationPage`, the resolver): never a page without its notice
@@ -1152,7 +1165,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
       `</section>`;
   const html =
     `<section class="stpage" id="station">` +
-    `<p class="stpage__name" translate="no">${esc(h.name)}</p>` +
+    stationNameHtml(h.name) +
     firstHtml(lang, reads.page, s, reads.lifts, now, reads.board, live) +
     headHtml(lang, h, facts, cards) +
     liveSection +

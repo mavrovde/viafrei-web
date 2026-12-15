@@ -28,14 +28,24 @@ const SLUG = "aral-kitzingen-autohof";
 
 /** The layouts of the object pages, and the one block they all render. */
 const LAYOUTS = join(SRC, "layouts");
-const objectLayouts = (): string[] => readdirSync(LAYOUTS).filter((f) => f.endsWith(".astro") && readFileSync(join(LAYOUTS, f), "utf8").includes("lib/object-area.js"));
+/** The components a layout renders that render the around block: a streamed page's late body (`StationArea`, `MotorwayBody`). */
+const lateBodies = (src: string): string[] =>
+  [...src.matchAll(/import \w+ from "\.\.\/components\/(\w+\.astro)";/g)]
+    .map((m) => readFileSync(join(SRC, "components", m[1] ?? ""), "utf8"))
+    .filter((c) => /<AroundBlock\s/.test(c));
+/** A layout's template with its late bodies after it, in the order the page writes them. */
+const pageSource = (f: string): string => {
+  const src = readFileSync(join(LAYOUTS, f), "utf8");
+  return [src, ...lateBodies(src)].join("\n");
+};
+const objectLayouts = (): string[] => readdirSync(LAYOUTS).filter((f) => f.endsWith(".astro") && (readFileSync(join(LAYOUTS, f), "utf8").includes("lib/object-area.js") || lateBodies(readFileSync(join(LAYOUTS, f), "utf8")).length > 0));
 /**
  * What makes a layout a COPY of the around block rather than a user of it: the block's own pieces written in place —
  * the topic bar, the cards slot, the block's script — or no `<AroundBlock` at all, or the block before the object.
  */
 export function aroundCopies(src: string): string[] {
   const why: string[] = [];
-  if (!/import AroundBlock from "\.\.\/components\/AroundBlock\.astro";/.test(src)) why.push("does not import the shared AroundBlock");
+  if (!/import AroundBlock from "\.\.?\/(?:components\/)?AroundBlock\.astro";/.test(src)) why.push("does not import the shared AroundBlock");
   if (!/<AroundBlock\s/.test(src)) why.push("does not render <AroundBlock>");
   for (const [piece, re] of [
     ["the topic bar", /topicBarHtml\(/],
@@ -55,7 +65,7 @@ describe("#1188 AC 3: one shared component", () => {
   it("every object layout renders the block through AroundBlock, after its object, with no copy of its own", () => {
     const layouts = objectLayouts();
     expect(layouts.sort()).toEqual(["EnergyPage.astro", "MotorwayPage.astro", "StationPage.astro"]);
-    for (const f of layouts) expect(aroundCopies(readFileSync(join(LAYOUTS, f), "utf8")), f).toEqual([]);
+    for (const f of layouts) expect(aroundCopies(pageSource(f)), f).toEqual([]);
     // the block itself is the one place its pieces are written
     const block = readFileSync(join(SRC, "components", "AroundBlock.astro"), "utf8");
     expect(block).toMatch(/topicBarHtml\(/);

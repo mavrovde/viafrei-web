@@ -13,7 +13,8 @@ import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./stat
 import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads } from "../blocks/place-cards.js";
-import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml } from "../blocks/station-page.js";
+import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationFactsOf, stationNameHtml, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml } from "../blocks/station-page.js";
+import { stationHeadOf } from "./station-head.js";
 import { boardFilterOf } from "../blocks/station-board-filter.js";
 import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
 import { linkedStationSlugs, OSM_STATION_MARKER, withLinkedOsmNotice } from "../blocks/osm-station-notice.js";
@@ -47,6 +48,33 @@ export type StationPageAnswer =
       readonly loading: { readonly any: boolean; readonly static: boolean };
     };
 
+/** The station page's parts that rest on its cards' reads, written after its head and H1 have left. */
+export type StationCards = Pick<Extract<StationPageAnswer, { kind: "page" }>, "html" | "facts" | "area" | "loading">;
+
+/**
+ * A station page whose status and head are known before its cards: from the page's own reads (`getStationPage` and
+ * the point's description), the name, the facts and whether it has a point; `cards` the rest once the card reads
+ * answered. A neighbour's OpenStreetMap notice that cannot be shown (`withLinkedOsmNotice`) fails `cards`: after the
+ * first byte that is the cards' error line, no longer the page's 503.
+ */
+export type StationStreamAnswer =
+  | Exclude<StationPageAnswer, { kind: "page" }>
+  | {
+      readonly kind: "page";
+      readonly slug: string;
+      readonly path: `/${string}`;
+      readonly variant: boolean;
+      /** The name the fragment's name line carries (`stationHeadOf`), null when it carries none. */
+      readonly name: string | null;
+      readonly facts: StationFacts;
+      /** The station has a point, so its place cards are read (and may carry the fuel card). */
+      readonly point: boolean;
+      readonly cards: Promise<StationCards>;
+    };
+
+/** The OpenStreetMap notice of a linked neighbour could not be shown: the catalogue that tells it was not read. */
+export class StationNoticeUnread extends Error {}
+
 export type StationApiPath = {
   readonly cache: ApiCache;
   readonly timeoutMs?: number;
@@ -75,6 +103,22 @@ export type StationApiPath = {
  * A part that failed says so in its card; the page itself stands with the station's own answer.
  */
 export async function resolveStationPageFromApi(lang: Lang, raw: string, api: StationApiPath, params: URLSearchParams = new URLSearchParams()): Promise<StationPageAnswer> {
+  const a = await resolveStationPageStreamed(lang, raw, api, params);
+  if (a.kind !== "page") return a;
+  try {
+    const c = await a.cards;
+    return { kind: "page", slug: a.slug, path: a.path, variant: a.variant, ...c };
+  } catch (err) {
+    if (err instanceof StationNoticeUnread) return { kind: "unavailable" };
+    throw err;
+  }
+}
+
+/**
+ * The same page, its status and head decided by the page's own reads alone (`getStationPage`, the point's
+ * description); the card reads start beside them and are awaited by the page's body (`StationPage.astro`).
+ */
+export async function resolveStationPageStreamed(lang: Lang, raw: string, api: StationApiPath, params: URLSearchParams = new URLSearchParams()): Promise<StationStreamAnswer> {
   const a = stationAddress(raw);
   if (a.kind === "none") return { kind: "missing" };
   if (a.kind === "respell") return { kind: "redirect", to: stationPath(lang, a.slug) };
@@ -100,12 +144,13 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   const location = at === null ? Promise.resolve(null) : readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true });
   const placeOf = (x: BlockRead | null | undefined) => gemeindeOf(x?.data, { nearest: true });
   // bundled: the cards are one read, asked as soon as the point's Gemeinde is known; its nearby card is the station's own
-  const cards = at === null || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : location.then(placeOf).then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
-  const reading = readStationParts(api.cache, lang, a.slug, { ...t, at, eva: h.eva, filter, ev: chargingFilterOf(params), now, location, ...(cards === undefined ? {} : { nearby: cards.then((c) => c.nearby) }) });
+  const bundle = at === null || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : location.then(placeOf).then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
+  const reading = readStationParts(api.cache, lang, a.slug, { ...t, at, eva: h.eva, filter, ev: chargingFilterOf(params), now, location, ...(bundle === undefined ? {} : { nearby: bundle.then((c) => c.nearby) }) });
   // the cards link the page of the station's Gemeinde from the one description of the point
-  const place = cards === undefined ? reading.then((x) => placeOf(x.location)) : location.then(placeOf);
+  const place = bundle === undefined ? reading.then((x) => placeOf(x.location)) : location.then(placeOf);
   const areaOf = (point: string, reads?: PlaceCardReads): Promise<ObjectArea> => placeCardsArea(api.cache, lang, point, h.name, { ...t, place, open: STATION_CARDS_OPEN, ownStation: a.slug, chargingFilter: chargingFilterOf(params), ...(reads === undefined ? {} : { reads }), ...(api.now === undefined ? {} : { now: api.now() }) });
-  const area = at === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : cards === undefined ? areaOf(at) : cards.then((reads) => areaOf(at, reads));
+  const area = at === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : bundle === undefined ? areaOf(at) : bundle.then((reads) => areaOf(at, reads));
+  const cards = (async (): Promise<StationCards> => {
   const [parts, placeArea] = await Promise.all([reading, area]);
   const out = renderStationSections(lang, s, { page, ...parts }, now, filter, chargingFilterOf(params));
   // a neighbour linked whose page only the OpenStreetMap match decided brings the notice: which one is, and the
@@ -114,7 +159,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   if (!html.includes(OSM_STATION_MARKER) && linkedStationSlugs(lang, html).some((x) => x !== a.slug)) {
     const catalogue = await readStationIndex(api.cache, api.timeoutMs);
     const linked = catalogue === null ? null : withLinkedOsmNotice(lang, html, meta, catalogue);
-    if (linked === null) return { kind: "unavailable" };
+    if (linked === null) throw new StationNoticeUnread("a linked station's OpenStreetMap notice is unread: the station catalogue did not answer");
     html = linked;
   }
   // rows #26: the live cards and the cards of the station's position refresh in place from the API (`/fragment/card`),
@@ -122,7 +167,14 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   const choice = stationLiveChoice(params);
   const hooked = withRefreshHooks(lang, html, { station: a.slug, ...(choice === "" ? {} : { choice }) });
   const hookedArea = placeArea.kind === "ok" ? { kind: "ok" as const, html: withRefreshHooks(lang, placeArea.html, { station: a.slug, area: true }) } : placeArea;
-  return { kind: "page", slug: a.slug, html: hooked, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area: hookedArea, loading: { any: out.liveLoading === true || placeArea.kind === "loading", static: false } };
+  return { html: hooked, facts: out.facts, area: hookedArea, loading: { any: out.liveLoading === true || placeArea.kind === "loading", static: false } };
+  })();
+  // its failure is the page body's to log and show (`streamedBlock`): marked handled here, so the time until the body
+  // awaits it never makes it an unhandled rejection
+  cards.catch(() => undefined);
+  // the head's facts and name, as the fragment writes them (`renderStationSections`), from the page's own reads
+  const located = await location;
+  return { kind: "page", slug: a.slug, path: stationPath(lang, a.slug), variant: [...params.keys()].length > 0, name: stationHeadOf(stationNameHtml(h.name)).name, facts: stationFactsOf(lang, s, located), point: at !== null, cards };
 }
 
 export type StationIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };

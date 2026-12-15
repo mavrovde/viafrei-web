@@ -1,0 +1,14 @@
+---
+/**
+ * The degraded markup of a block written after the page's first byte whose reads failed (`lib/streamed-block.ts`): one
+ * line in the page's language, in the block's place; the page around it stands, whole.
+ */
+import { t } from "../i18n/index.js";
+import type { Lang } from "../site/pages.js";
+
+interface Props {
+  lang: Lang;
+}
+---
+
+<p class="wrap late-error" role="status">{t(Astro.props.lang, "tile.errorNote")}</p>

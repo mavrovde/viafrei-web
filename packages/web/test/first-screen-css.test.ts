@@ -1,19 +1,17 @@
 /**
  * The first screen's stylesheet (`lib/first-screen-css.ts`, `styles/first-screen.ts`): extracted from the site's own
  * stylesheets by the classes the first screen writes, inlined in every page's head, and the whole sheet linked so that
- * it never blocks the first paint (`lib/sheet.ts`). The page is rendered for real: Astro's Vite plugin over the API
+ * it never blocks the first paint: its one link stands at the end of the body, a preload in the head. The page is rendered for real: Astro's Vite plugin over the API
  * mock (`api-mock-server.ts`: loopback, no database, no network), as in `degraded-wait-1205.test.ts`.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { runInNewContext } from "node:vm";
 import { fileURLToPath } from "node:url";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all } from "@viafrei/design/testing";
 import { startApiMockServer } from "./api-mock-server.js";
-import { classTable, firstScreenCss, foldCss, selectorClasses, sourceClasses } from "../src/lib/first-screen-css.js";
-import { SHEET_ID, SHEET_SWAP_SCRIPT } from "../src/lib/sheet.js";
+import { classTable, codeOf, firstScreenCss, foldCss, selectorClasses, selectorIds, selectorTypes, sourceClasses, sourceElements } from "../src/lib/first-screen-css.js";
 
 describe("lib/first-screen-css: the subset is extracted, never kept by hand", () => {
   const CSS = `
@@ -27,24 +25,49 @@ describe("lib/first-screen-css: the subset is extracted, never kept by hand", ()
     @media (min-width: 1024px) { .lead { margin: 1px; } .pcard { margin: 2px; } }
     @media print { .pcard { display: none; } }
     @keyframes spin { from { opacity: 0; } to { opacity: 1; } }
+    vf-consent { display: contents; }
+    table td, h1 { padding: 0; }
+    #desk-ask .lead, #gone { margin: 0; }
+    .lead::after { content: "a: b"; }
   `;
-  const known = new Set(["hero__pitch", "lead", "wrap"]);
-  const out = firstScreenCss(CSS, known);
+  const known = new Set(["hero__pitch", "lead", "wrap", "desk-ask"]);
+  const out = firstScreenCss(CSS, known, sourceElements(['<h1 class="lead"><a href="#">']));
 
   it("keeps the rules every class of which the first screen writes, and the rules with no class", () => {
-    expect(out).toContain(":root{--a: 1px;}");
-    expect(out).toContain("h1{margin: 0;}");
-    expect(out).toContain(".hero__pitch{font-size: 2rem;}");
-    expect(out).toContain('.wrap .lead:hover > a[href*=".x"]{color: blue;}');
+    expect(out).toContain(":root{--a:1px}");
+    expect(out).toContain("h1{margin:0}");
+    expect(out).toContain(".hero__pitch{font-size:2rem}");
+    expect(out).toContain('.wrap .lead:hover>a[href*=".x"]{color:blue}');
+    // a string keeps its spaces
+    expect(out).toContain('.lead::after{content:"a: b"}');
   });
 
   it("drops a rule whose class it never writes, keeps the written selectors of a list, prunes @media blocks", () => {
     expect(out).not.toContain("pcard");
-    expect(out).toContain(".lead{color: red;}");
-    expect(out).toContain("@media (min-width: 1024px){.lead{margin: 1px;}}");
+    expect(out).toContain(".lead{color:red}");
+    expect(out).toContain("@media (min-width:1024px){.lead{margin:1px}}");
     expect(out).not.toContain("@media print");
     expect(out).toContain("@keyframes spin");
     expect(out).not.toContain("comment");
+  });
+
+  it("drops a selector naming an element or an id no first-screen source writes: vf-consent, a table, #gone", () => {
+    expect(out).not.toContain("vf-consent");
+    expect(out).not.toContain("table");
+    expect(out).toContain("h1{padding:0}");
+    expect(out).toContain("#desk-ask .lead{margin:0}");
+    expect(out).not.toContain("#gone");
+    // without an element set every element counts as written (the classes alone decide)
+    expect(firstScreenCss("vf-consent { display: contents; }", new Set())).toContain("vf-consent");
+  });
+
+  it("reads the elements and ids a selector names, the elements a source writes, and code without its comments", () => {
+    expect(selectorTypes('ul.chips > li a:hover, [data-x="table"] *')).toEqual(["ul", "li", "a"]);
+    expect(selectorTypes(".a:not(p) b")).toEqual(["b"]);
+    expect(selectorIds('#a .b[href="#c"] #d-e')).toEqual(["a", "d-e"]);
+    expect([...sourceElements(["<vf-consent hidden><P>"])].sort()).toEqual(["body", "html", "p", "vf-consent"]);
+    expect(codeOf("a /* gone */ b <!-- x --> c // y\nhttps://d e")).toBe("a  b  c \nhttps://d e");
+    expect([...sourceClasses(["/* .pcard */ <p class=\"lead\">"], {})]).not.toContain("pcard");
   });
 
   it("reads the classes a selector names, a source writes, and the design table's C.<key>", () => {
@@ -114,40 +137,26 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
 });
 
 describe("layouts/Base: the first screen's rules inline, the whole sheet never blocks", () => {
-  it("the head carries the subset inline, and the sheet's only blocking link is the one a browser without scripts reads", async () => {
+  it("the head carries the subset inline and a preload; the sheet's one link stands at the body's end, no script, no noscript", async () => {
     const html = await render();
     const { css: FIRST_SCREEN_CSS } = await subset();
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head).toContain(`<style>${FIRST_SCREEN_CSS}</style>`);
-    const links = all(head.replace(/<noscript>[\s\S]*?<\/noscript>/g, ""), 'link[rel="stylesheet"]');
-    expect(links.length).toBe(1);
-    const sheet = links[0]!;
-    expect(sheet.attrs["media"]).toBe("print");
-    expect(sheet.attrs["id"]).toBe(SHEET_ID);
-    const href = sheet.attrs["href"] ?? "";
+    expect(all(head, 'link[rel="stylesheet"]').length).toBe(0);
+    const preload = all(head, 'link[rel="preload"]').find((l) => l.attrs["as"] === "style");
+    const href = preload?.attrs["href"] ?? "";
     expect(href).toMatch(/\.css(?:\?|$)/);
-    // the fallback for no script: the same sheet, blocking
-    expect(head).toMatch(new RegExp(`<noscript><link rel="stylesheet" href="${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"\\s*/?></noscript>`));
-    // the swap runs where the link is, after it
-    expect(head.indexOf(SHEET_SWAP_SCRIPT)).toBeGreaterThan(head.indexOf(`id="${SHEET_ID}"`));
-    // the subset stands before the sheet, so the sheet's rules win at equal specificity once it applies
-    expect(head.indexOf(FIRST_SCREEN_CSS)).toBeLessThan(head.indexOf(`id="${SHEET_ID}"`));
+    const links = all(html, 'link[rel="stylesheet"]');
+    expect(links.length).toBe(1);
+    expect(links[0]!.attrs["href"]).toBe(href);
+    expect(links[0]!.attrs["media"]).toBeUndefined();
+    // the link is the body's last element: after the H1 and every block, so it holds no first paint
+    const at = html.indexOf('<link rel="stylesheet"');
+    expect(at).toBeGreaterThan(html.indexOf("</main>"));
+    expect(html.slice(at).replace(/<link[^>]*>/, "").trim()).toMatch(/^<\/body>\s*<\/html>$/);
+    expect(html).not.toContain("<noscript><link");
     expect(all(html, "h1").length).toBe(1);
   }, 60_000);
-
-  it("the swap applies the sheet to the screen once it has loaded, and at once when it already has", () => {
-    const run = (loaded: boolean): { media: string; fire: () => void } => {
-      let onload: () => void = () => undefined;
-      const link = { media: "print", sheet: loaded ? {} : null, addEventListener: (_e: string, f: () => void) => (onload = f) };
-      runInNewContext(SHEET_SWAP_SCRIPT, { document: { getElementById: (id: string) => (id === SHEET_ID ? link : null) } });
-      return { get media() { return link.media; }, fire: () => onload() };
-    };
-    const late = run(false);
-    expect(late.media).toBe("print");
-    late.fire();
-    expect(late.media).toBe("all");
-    expect(run(true).media).toBe("all");
-  });
 });
 
 describe("the news page: its long closures are read where they stand, and are in the page a crawler reads", () => {

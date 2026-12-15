@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { connectNoteHtml, oneConnectNote } from "../src/lib/connect-note.js";
 import { mapAppSlot, resolveMapApps } from "../src/blocks/map-app.js";
 import { withNonce } from "../src/security/csp.js";
-import { pageRewriter, rewrittenStream, safeCut, type PieceRewrite } from "../src/lib/html-stream.js";
+import { closingTags, pageRewriter, rewrittenStream, safeCut, type PieceRewrite } from "../src/lib/html-stream.js";
 
 const NONCE = "n0nce";
 const rewrite = (platform: "ios" | "android" | "other"): PieceRewrite => ({ before: (p) => resolveMapApps(p, platform), after: (p) => withNonce(p, NONCE) });
@@ -89,7 +89,7 @@ describe("lib/html-stream: the shell leaves before the slow block", () => {
     const reader = slowRender(shell, rest, gate).getReader();
     const first = await reader.read();
     let raw: string | undefined;
-    const out = rewrittenStream(reader, first.value, rewrite("other"), { onEnd: (r) => (raw = r), onAbort: () => undefined }).getReader();
+    const out = rewrittenStream(reader, first.value, rewrite("other"), { onEnd: (r) => (raw = r), onFail: () => undefined, onAbort: () => undefined }).getReader();
     const dec = new TextDecoder();
     const head = await Promise.race([out.read(), new Promise<"late">((r) => setTimeout(() => r("late"), 500))]);
     expect(head).not.toBe("late");
@@ -104,20 +104,30 @@ describe("lib/html-stream: the shell leaves before the slow block", () => {
     expect(raw).toBe(shell + rest);
   });
 
-  it("a render that fails half way is reported once as aborted, never as ended", async () => {
+  it("a render that fails half way ends the stream with what it wrote, reported once as failed, never as ended", async () => {
     const enc = new TextEncoder();
     const body = new ReadableStream<Uint8Array>({
       start(c) {
-        c.enqueue(enc.encode("<!doctype html><h1>a</h1>"));
+        c.enqueue(enc.encode("<!doctype html><h1>a</h1><p"));
         queueMicrotask(() => c.error(new Error("render failed")));
       },
     });
     const reader = body.getReader();
     const first = await reader.read();
     const seen: string[] = [];
-    const out = rewrittenStream(reader, first.value, rewrite("other"), { onEnd: () => seen.push("end"), onAbort: () => seen.push("abort") }).getReader();
-    await out.read();
-    await expect(out.read()).rejects.toThrow("render failed");
-    expect(seen).toEqual(["abort"]);
+    const out = rewrittenStream(reader, first.value, rewrite("other"), { onEnd: () => seen.push("end"), onFail: (e, raw) => seen.push(`fail:${(e as Error).message}:${raw}`), onAbort: () => seen.push("abort") }).getReader();
+    let text = "";
+    for (let r = await out.read(); !r.done; r = await out.read()) text += new TextDecoder().decode(r.value);
+    // the cut tag and its element are closed: the document ends whole
+    expect(text).toBe("<!doctype html><h1>a</h1><p></p>");
+    expect(seen).toEqual(["fail:render failed:<!doctype html><h1>a</h1><p"]);
+  });
+
+  it("closes what a cut render left open, innermost first: a cut tag, a script's text, a comment; void elements open nothing", () => {
+    expect(closingTags('<!doctype html><html><head><meta charset="utf-8"><style>a{}</style></head><body><main><h1>a</h1><p')).toBe("></p></main></body></html>");
+    expect(closingTags('<html><body><div><script>var a="<p>"')).toBe("</script></div></body></html>");
+    expect(closingTags("<html><body><!-- x")).toBe("--></body></html>");
+    expect(closingTags("<html><body><ul><li>a</li><li>b<br/><img src=x>")).toBe("</li></ul></body></html>");
+    expect(closingTags("<html><body></body></html>")).toBe("");
   });
 });

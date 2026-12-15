@@ -710,6 +710,7 @@ describe("an exit page's API reads", () => {
     const { r, paths } = await exitPage(true);
     expect(r.area?.kind).toBe("ok");
     expect([...paths].sort()).toEqual([...PAGE, "/v1/location", "/v1/place-cards"].sort());
+    expect(paths.indexOf("/v1/location")).toBeLessThan(paths.indexOf("/v1/place-cards"));
     expect(paths).toHaveLength(16);
     // web 0.12.12: the area is asked as soon as the junction list names the exit, beside the page's reads, not after
     // them all (prod 2026-12-16: after them, the exit pages took 3.0 to 3.5 s)

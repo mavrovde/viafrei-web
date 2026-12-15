@@ -1,0 +1,78 @@
+---
+/**
+ * A motorway page's body under its head (#716, #895, #901, #1110, #1188), written once its card reads answered
+ * (`resolveMotorwayPageStreamed`), after the head, the H1 and the lead have left: the star, the "Weiter" row, the
+ * Ampel, the around block, the type filter, the cards, an exit page's place cards and the scripts they need. A failed
+ * read (`lib/streamed-block.ts`, logged there) is the cards' error line; the around block and the page stand.
+ */
+import type { Lang } from "../site/pages.js";
+import type { StreamedBlock } from "../lib/streamed-block.js";
+import type { MotorwayLateView } from "../lib/motorway-late.js";
+import type { aroundFirstRender } from "../lib/motorway-around.js";
+
+type AroundFirst = Awaited<ReturnType<typeof aroundFirstRender>>;
+import { nextRoads, type AskAbout } from "../lib/next-step.js";
+import { keepChoicesInChargingForm, chargingSubmitScript, needsChargingSubmit } from "../lib/charging-filter.js";
+import { iconSprite } from "../lib/motorway-icons.js";
+import { filterCardsOf, motorwayFilterHtml, motorwayFilterScript, showOf } from "../lib/motorway-filter.js";
+import { carriesMotorwayForm } from "../lib/motorway.js";
+import { cardRefreshScript } from "../lib/card-refresh.js";
+import { topicsOf } from "../lib/topic-filter.js";
+import Star from "./Star.astro";
+import NextStep from "./NextStep.astro";
+import MotorwayPlace from "./MotorwayPlace.astro";
+import AroundBlock from "./AroundBlock.astro";
+import LateError from "./LateError.astro";
+
+interface Props {
+  lang: Lang;
+  road: string;
+  /** The road's own address, the star's. */
+  bare: `/${string}`;
+  path: `/${string}`;
+  nextAbout: AskAbout;
+  /** An exit page's row leads with its own road; a road page names the roads its cards name but itself. */
+  exitPage: boolean;
+  /** The junction's place cards belong under the junction (an exit segment that names one). */
+  exitAround: boolean;
+  around: AroundFirst;
+  aroundServer: { readonly source: "ip" | "none" | "outside" | "germany" | "chosen"; readonly at: string | null; readonly label: string | null } | null;
+  aroundHtml: string | null;
+  aroundAmpel: string | null;
+  chosenStretch: string | null;
+  from: Promise<StreamedBlock<MotorwayLateView>>;
+}
+const { lang, road, bare, path, nextAbout, exitPage, exitAround, around, aroundServer, aroundHtml, aroundAmpel, chosenStretch } = Astro.props;
+const read = await Astro.props.from;
+const late = read.ok ? read.value : null;
+const html = late?.html ?? "";
+// #1110 item 3: the "Weiter" row — an exit (or interchange) page leads with its own road, then the roads its cards name;
+// a road page names the roads its cards name but itself
+const next = late === null ? [] : nextRoads(lang, late.fragment, exitPage ? { first: road } : { except: road });
+// #895: with a position the top shows ITS Ampel (radius, direction); the page's waits in a template for when the position goes.
+const topAmpel = aroundAmpel ?? late?.ampel ?? null;
+const aroundArea = exitAround ? late?.area : undefined;
+const refills = aroundArea?.kind === "loading";
+// #901 D3/D4/D9: the type filter, one box per card the fragment holds; `?show=` checks the boxes as asked. Rendered
+// hidden and shown by the script right after it, which runs before the cards below are parsed (no shift, D10).
+const filterBar = late === null ? "" : motorwayFilterHtml(lang, filterCardsOf(html), showOf(Astro.url.searchParams));
+// the icons' sprite, unless the body already carries one: the symbols the filter bar and the cards use
+// (and the freshness signs of the around block's cards)
+const sprite = html.includes('class="mwi-sprite"') ? "" : iconSprite(`${filterBar}${html}${aroundHtml ?? ""}${aroundArea?.kind === "ok" ? aroundArea.html : ""}`);
+// 2.4.4 review B2: the charging block's filter sends itself on change (its Apply is in <noscript>); this page carries no
+// refresh script, so the rule rides alone — also when the around block may bring a charging card after the first render.
+const evSubmit = needsChargingSubmit({ refresh: false, html, swaps: around !== null });
+---
+
+<Star lang={lang} path={bare} label={road} road={road} moves={html.includes('<figure class="motorway__map"')} />
+<NextStep lang={lang} roads={next} about={nextAbout} />
+{topAmpel !== null && <div class="wrap ampel-slot" id="ampel-slot" set:html={topAmpel} />}
+{around !== null && late?.ampel != null && <template id="ampel-whole" set:html={late.ampel} />}
+{around !== null && <MotorwayPlace lang={lang} road={road} radiusKm={around.radiusKm} server={aroundServer!} html={aroundHtml} usedGeoIp={around.ip.usedGeoIp} stretch={chosenStretch} layers={around.layers} />}
+{sprite !== "" && <Fragment set:html={sprite} />}
+{filterBar !== "" && <Fragment set:html={filterBar} />}
+{(filterBar !== "" || carriesMotorwayForm(html)) && <script is:inline set:html={motorwayFilterScript(lang)} />}
+{late === null ? <LateError lang={lang} /> : <div class="wrap motorway-page" id="motorway-main" set:html={keepChoicesInChargingForm(html, Astro.url.searchParams)} />}
+{aroundArea !== undefined && <AroundBlock lang={lang} area={aroundArea} path={path} topics={topicsOf(Astro.url.searchParams)} slot="exit-around-slot" sid={false} />}
+{refills && <script is:inline set:html={cardRefreshScript()} />}
+{evSubmit && <script is:inline set:html={chargingSubmitScript()} />}

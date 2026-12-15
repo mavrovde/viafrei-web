@@ -228,8 +228,10 @@ describe("2.3.8: the page's main block follows the radius (owner 2026-10-21)", (
     listeners.forEach((f) => f());
     expect(runs).toBe(2);
     expect(rebindOnMainSwap("")).toBe("");
+    // the main block is the page's late body (`MotorwayBody`), written once the card reads answered
     const page = readFileSync(join(import.meta.dirname, "..", "src", "layouts", "MotorwayPage.astro"), "utf8");
-    expect(page).toContain('id="motorway-main"');
+    expect(page).toContain("<MotorwayBody ");
+    expect(readFileSync(join(import.meta.dirname, "..", "src", "components", "MotorwayBody.astro"), "utf8")).toContain('id="motorway-main"');
     expect(page).toMatch(/set:html=\{rebindOnMainSwap\(/);
   });
 });
@@ -281,7 +283,7 @@ describe("the first render waits at most the tile deadline (review 2.3.6)", () =
     expect(page).not.toContain("8 s");
     const route = readFileSync(join(import.meta.dirname, "..", "src", "pages", "[lang]", "autobahn", "[road]", "[...rest].astro"), "utf8");
     expect(route).toMatch(/const \{ timeoutMs \} = withinBudget\(\{[^}]*timeoutMs: env\.placeTimeoutMs[^}]*\}, Astro\.locals\.budgetEndsAt\);/);
-    const read = /const a = [^;]*resolveMotorwayPage\([^;]*\);/.exec(route)?.[0] ?? "";
+    const read = /const a = [^;]*resolveMotorwayPageStreamed\([^;]*\);/.exec(route)?.[0] ?? "";
     expect(read).toMatch(/catalogue: sitemapApiCache\(env\.apiUrl\), timeoutMs, /);
     // review of #200: the conditions' later pages share the request's budget too
     expect(read).toContain("{ endsAt: Astro.locals.budgetEndsAt }");

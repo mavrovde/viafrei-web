@@ -4,8 +4,9 @@
  * (`Base.astro`). Nothing here is a hand-kept copy of a rule: the subset is EXTRACTED from the stylesheets themselves
  * (`firstScreenCss`), by the classes the first screen's own sources write (`FIRST_SCREEN_SOURCES`, `styles/first-screen.ts`):
  *
- *   - a rule is kept with those of its selectors whose every class is written by a first-screen source; a selector
- *     with no class (`html`, `h1`, `:root`, `*`) is always kept;
+ *   - a rule is kept with those of its selectors whose every class and id is written by a first-screen source and
+ *     whose every element is one a first-screen source writes (`<tag`; `html` and `body` always): `vf-consent`, a
+ *     `table` or a `dialog` the shell never writes are left to the whole sheet;
  *   - an `@media`/`@supports` block keeps the rules kept inside it, and is dropped when none is;
  *   - `@keyframes` and every other at-rule are kept whole; comments go, runs of white space become one space.
  *
@@ -18,14 +19,39 @@ export function selectorClasses(selector: string): string[] {
 }
 
 /**
- * Every word a source writes that could be a class: a token of letters, digits, `_` and `-`, so a class written in a
- * template, a comment's example or a composed name's fixed part counts too (more rules inline, fewer late restyles of
+ * The element names a selector names (`ul.chips > li a:hover` → ul, li, a): each compound's leading type, `*` aside.
+ */
+export function selectorTypes(selector: string): string[] {
+  const bare = selector.replace(/"[^"]*"|'[^']*'|\[[^\]]*\]|\([^)]*\)/g, "");
+  return [...bare.matchAll(/(?:^|[\s>+~])([a-zA-Z][\w-]*)/g)].map((m) => m[1]!.toLowerCase());
+}
+
+/** The elements a source writes (`<tag`), and the document's own (`html`, `body`) that every page has. */
+export function sourceElements(sources: readonly string[]): Set<string> {
+  const out = new Set<string>(["html", "body"]);
+  for (const s of sources) for (const m of s.matchAll(/<([a-zA-Z][\w-]*)/g)) out.add(m[1]!.toLowerCase());
+  return out;
+}
+
+/** The ids a selector names (`#desk-ask .x` → desk-ask). */
+export function selectorIds(selector: string): string[] {
+  return [...selector.replace(/"[^"]*"|'[^']*'|\[[^\]]*\]/g, "").matchAll(/#(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]!);
+}
+
+/** A source without its comments (`/* … *\/`, `// …` that is no `://`, `<!-- … -->`): their words write no class. */
+export function codeOf(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(^|[^:"'`\\])\/\/[^\n]*/g, (_m, before: string | undefined) => before ?? "");
+}
+
+/**
+ * Every word a source's code writes that could be a class (`codeOf`: its comments aside): a token of letters, digits,
+ * `_` and `-`, so a class written in a template or a composed name's fixed part counts too (more rules inline, fewer late restyles of
  * what the first screen shows). A source that writes `C.<key>` of `@viafrei/design`'s class table (`classes`) writes
  * that key's class too.
  */
 export function sourceClasses(sources: readonly string[], classes: Readonly<Record<string, string>> = {}): Set<string> {
   const out = new Set<string>();
-  for (const s of sources) {
+  for (const s of sources.map(codeOf)) {
     for (const m of s.matchAll(/[_a-zA-Z][\w-]*/g)) out.add(m[0]);
     for (const m of s.matchAll(/\bC\.([A-Za-z_$][\w$]*)/g)) {
       const c = classes[m[1]!];
@@ -87,7 +113,7 @@ function uncomment(css: string): string {
 const CONDITIONAL = /^@(?:media|supports|container|layer)\b/i;
 
 /** The statements of `css` (comments out) that the first screen keeps (see the module comment). */
-function prune(css: string, known: ReadonlySet<string>): string {
+function prune(css: string, known: ReadonlySet<string>, elements: ReadonlySet<string> | undefined): string {
   let out = "";
   let i = 0;
   while (i < css.length) {
@@ -108,27 +134,39 @@ function prune(css: string, known: ReadonlySet<string>): string {
     if (prelude.startsWith("@")) {
       if (!CONDITIONAL.test(prelude)) out += `${prelude}{${body}}`;
       else {
-        const inner = prune(body, known);
+        const inner = prune(body, known, elements);
         if (inner.trim() !== "") out += `${prelude}{${inner}}`;
       }
       continue;
     }
-    const sel = splitSelectors(prelude).filter((s) => selectorClasses(s).every((c) => known.has(c)));
+    const sel = splitSelectors(prelude).filter((s) => firstScreenSelector(s, known, elements));
     if (sel.length > 0) out += `${sel.join(",")}{${body}}`;
   }
   return out;
 }
 
-/** Comments gone, white space folded: the subset is inlined in every page, so its bytes count. */
+/**
+ * A selector the first screen can match: every class and id it names is a word a first-screen source writes, and every
+ * element it names is one a first-screen source writes (`elements`; undefined: any element).
+ */
+function firstScreenSelector(s: string, known: ReadonlySet<string>, elements: ReadonlySet<string> | undefined): boolean {
+  if (!selectorClasses(s).every((c) => known.has(c)) || !selectorIds(s).every((i) => known.has(i))) return false;
+  return elements === undefined || selectorTypes(s).every((t) => elements.has(t));
+}
+
+/**
+ * Comments gone, white space folded, outside strings: around `{ } ; , >` none and none after a `:` (the space before one is a descendant's, `.a :hover`), a block's last `;` dropped. The subset is
+ * inlined in every page, so its bytes count; a string (`content: "a: b"`) is kept as it is.
+ */
 export function foldCss(css: string): string {
   return css
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/\s+/g, " ")
-    .replace(/\s*([{};])\s*/g, "$1")
+    .replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\/\*[\s\S]*?\*\/|\s+/g, (m, str: string | undefined) => str ?? (m.startsWith("/*") ? "" : " "))
+    .replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\s*([{};,>])\s*|(:)\s+/g, (m, str: string | undefined, p: string | undefined, colon: string | undefined) => str ?? p ?? colon ?? m)
+    .replace(/;}/g, "}")
     .trim();
 }
 
 /** The rules of `css` the first screen's classes (`known`) need, folded (see the module comment). */
-export function firstScreenCss(css: string, known: ReadonlySet<string>): string {
-  return foldCss(prune(uncomment(css), known));
+export function firstScreenCss(css: string, known: ReadonlySet<string>, elements?: ReadonlySet<string>): string {
+  return foldCss(prune(uncomment(css), known, elements));
 }

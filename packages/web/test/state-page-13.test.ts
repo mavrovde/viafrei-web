@@ -381,7 +381,7 @@ describe("the Land page from the API", () => {
   it("answers from the API", () => {
     const p = readFileSync(new URL("../src/pages/[lang]/state/[slug].astro", import.meta.url), "utf8");
     expect(p).toMatch(/const \{ timeoutMs \} = withinBudget\(\{ timeoutMs: env\.tileTimeoutMs \}, Astro\.locals\.budgetEndsAt\);/u);
-    expect(p).toMatch(/const a = await resolveStatePageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs \}\);/u);
+    expect(p).toMatch(/const a = await resolveStatePageStreamed\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs \}\);/u);
     const i = readFileSync(new URL("../src/pages/[lang]/states.astro", import.meta.url), "utf8");
     expect(i).toMatch(/const a = await resolveStateIndexFromApi\(lang, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\);/u);
   });

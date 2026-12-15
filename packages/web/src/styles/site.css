@@ -94,6 +94,12 @@ strong { font-weight: var(--weight-strong); }
 .site-place .placehead__upd::before { content: " · "; color: var(--fg-muted); }
 .site-place .placepill__how:empty + .placehead__upd::before { content: none; }
 .site-place .placehead__confirm, .site-place .placebar__geo { margin: 0; }
+/* the location line is a fixed box: the island's swap (the server's guess, then the device's or a kept place, its
+   script after the H1) changes its words, never its height — the pill and its scope one line each, the status one
+   line cut with an ellipsis, and the kept place's line laid out (unseen) before it shows */
+.site-place .placehead__scope, .site-place .placepill { flex-wrap: nowrap; min-width: 0; }
+.site-place .placehead__src { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.site-place #place-kept[hidden] { display: block !important; visibility: hidden; }
 /* "Mein Standort": a secondary action on its own row, symbol and words on every screen; a long sentence wraps */
 .site-place__geo { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .site-place__geo[hidden] { display: none; }
@@ -138,7 +144,7 @@ strong { font-weight: var(--weight-strong); }
   .site-place .site-place__wrap[data-fold="closed"] .btn.site-place__open { display: inline-flex; flex: none; justify-content: center; width: var(--target); min-height: var(--target); margin: 0; padding: 0; border-color: var(--line); }
   .site-place__open-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .site-place .site-place__wrap[data-fold="open"] .btn.site-place__close { display: inline-flex; align-self: flex-start; max-width: 100%; margin: 0; padding: var(--s-1) var(--s-3); border-color: var(--line); font-size: var(--fs-1); white-space: normal; text-align: start; }
-  .site-place__wrap[data-fold="closed"] .site-place__rows > :is(.site-place__geo, .placebar__geo, .site-place__search, .site-place__tools), .site-place__wrap[data-fold="closed"] .site-place__foot > .placepos__privacy, .site-place__wrap[data-fold="closed"] .site-place__foot:not(:has(#place-kept:not([hidden]))) { display: none; }
+  .site-place__wrap[data-fold="closed"] .site-place__rows > :is(.site-place__geo, .placebar__geo, .site-place__search, .site-place__tools), .site-place__wrap[data-fold="closed"] .site-place__foot > .placepos__privacy { display: none; }
 }
 @media (max-width: 600px) {
   /* a phone: the rows closer together, so the page's own first screen keeps its call to action (tiles.e2e #1153) */
@@ -2153,12 +2159,13 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .site-place .site-place__wrap[data-fold="open"] .btn.site-place__close { display: inline-flex; align-self: flex-start; margin: 0; padding: var(--s-1) var(--s-3); border-color: var(--line); font-size: var(--fs-1); }
   .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__open-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* the line: the pill, then the field filling what is left; the status, "Mein Standort", the chips and the lock wait
-     behind the pill. What the browser keeps and the IP guess's question stay in view, on a second line of the cell. */
+     behind the pill. What the browser keeps and the IP guess's question stay in view, on a second line of the cell —
+     the kept place's line laid out before it shows, so showing it moves nothing. */
   .site-place__wrap:has(#place-open):not([data-fold="open"]) { flex-direction: row; flex-wrap: wrap; align-items: center; width: auto; margin: 0; padding-block: var(--s-1); gap: var(--s-1) var(--s-2); }
   .site-place__wrap:has(#place-open):not([data-fold="open"]) .placehead { flex: none; flex-wrap: nowrap; }
   .site-place__wrap:has(#place-open):not([data-fold="open"]) :is(.placehead__lead, .placehead__src) { display: none; }
   .site-place__wrap:has(#place-open):not([data-fold="open"]) .placepill { flex-wrap: nowrap; max-width: 16rem; }
-  .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__rows > :is(.site-place__geo, .placebar__geo, .site-place__tools), .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__foot > .placepos__privacy, .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__foot:not(:has(#place-kept:not([hidden]))) { display: none; }
+  .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__rows > :is(.site-place__geo, .placebar__geo, .site-place__tools), .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__foot > .placepos__privacy { display: none; }
   .site-place .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__search { flex: 1 1 9rem; width: auto; min-width: 9rem; max-width: 28rem; }
   /* #1201: the second line (what the browser keeps, the IP guess's question) takes the cell's width and gives it none:
      its one-line length was the cell's max-content, so a kept place widened the auto column and squeezed the beta

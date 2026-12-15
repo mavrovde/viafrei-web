@@ -3,7 +3,7 @@
  * The document shell every page shares (#375 A1, A6, A8).
  *
  * What is here and why: the first screen's rules inline (`styles/first-screen.ts`, extracted from the stylesheets)
- * and the ONE external stylesheet loaded without blocking the first paint (`lib/sheet.ts`), the automatic reload only where a page asks for it (D3, amended by
+ * and the ONE external stylesheet linked at the end of the body, so it does not block the first paint, the automatic reload only where a page asks for it (D3, amended by
  * the owner 2026-10-03: the home reloads every 20 min, `HOME_REFRESH_S`) — a script that waits while the person types,
  * touches the page or has the tab hidden (`lib/auto-reload.ts`), with the meta refresh only inside `<noscript>` —
  * the hreflang alternates for the LIVE languages only (D6),
@@ -12,9 +12,9 @@
  * page also carries the beta notice (#471) — since #1153 in the header, with the
  * place row and the one search (`Header.astro`).
  */
+import HeaderIslandRest from "../components/HeaderIslandRest.astro";
 import siteSheet from "../styles/sheet.css?url";
 import { FIRST_SCREEN_CSS } from "../styles/first-screen.js";
-import { SHEET_ID, SHEET_SWAP_SCRIPT } from "../lib/sheet.js";
 import ConsentHost from "../components/ConsentHost.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -168,18 +168,17 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
     {jsonLd !== null && <script is:inline type="application/ld+json" nonce={Astro.locals.nonce} set:html={jsonLd} />}
     {/* #901: a page's own inline rules (the motorway page's cards and filter), under the request's nonce; empty on every other page. */}
     <slot name="head" />
-    {/* #1051: after the page's own rules, as the bundled sheet stood, so the shared sheet still wins at equal specificity. The first
-        screen's rules, then the whole sheet: fetched at once, applied when it has loaded, so the shell paints without it (`lib/sheet.ts`). */}
+    {/* the first screen's rules (`styles/first-screen.ts`), after the page's own as the bundled sheet stood (#1051) */}
     <style is:inline set:html={FIRST_SCREEN_CSS}></style>
-    <link rel="stylesheet" href={siteSheet} media="print" id={SHEET_ID} />
-    <script is:inline set:html={SHEET_SWAP_SCRIPT} />
-    <noscript><link rel="stylesheet" href={siteSheet} /></noscript>
+    {/* fetched from the start, applied where it is linked (the end of the body): one request, the sheet's */}
+    <link rel="preload" href={siteSheet} as="style" />
   </head>
   <body data-clarity-mask={clarity !== undefined ? "true" : undefined}>
     <a class="skip" href="#main">{t(lang, "a11y.skip")}</a>
     <Header lang={lang} page={page} hrefs={dynamic?.alternates} place={place} q={searchQuery} scripts={suggests} onHome={page === "start" && dynamic === undefined} />
     <main id="main">
       <slot />
+      <HeaderIslandRest />
     </main>
     {/* The footer's "reloads every 20 minutes" sentence is said exactly when this page sets that reload (#564: place pages share the home's page id and set none). */}
     <Footer lang={lang} page={page} hrefs={dynamic?.alternates} refreshes={refresh !== undefined} settings={tag !== undefined} />
@@ -221,5 +220,9 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
         />
       )
     }
+    {/* the whole sheet, last: a stylesheet in the body holds back only what comes after it, so the first screen paints
+        on its inline rules and the sheet applies when it has loaded; later in the document than the page's own rules,
+        so it still wins at equal specificity (#1051) */}
+    <link rel="stylesheet" href={siteSheet} />
   </body>
 </html>

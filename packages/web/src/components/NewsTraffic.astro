@@ -10,6 +10,7 @@ import { readEnv } from "../lib/env.js";
 import { newsTrafficFromApi } from "../blocks/news-traffic.js";
 import { siteApiCache } from "../home/from-api.js";
 import { siteNow } from "../site/clock.js";
+import { streamedBlock } from "../lib/streamed-block.js";
 import type { Lang } from "../site/pages.js";
 
 interface Props {
@@ -17,7 +18,9 @@ interface Props {
 }
 const { lang } = Astro.props;
 const env = readEnv();
-const traffic = await newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs, now: () => siteNow() });
+// a read that throws is the section's error line, the page whole (`lib/streamed-block.ts`)
+const read = await streamedBlock("news_traffic", () => newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs, now: () => siteNow() }));
+const traffic = read.ok ? read.value : null;
 ---
 
 {traffic === null ? <p class="news-traffic news-traffic--error">{t(lang, "newsPage.trafficError")}</p> : <Fragment set:html={traffic} />}

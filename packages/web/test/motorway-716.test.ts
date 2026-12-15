@@ -367,7 +367,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     // the address changes are still ?r= alone (G5.3), whatever the zoom does: the control's, and 2.3.11's show/hide
     expect([...script.matchAll(/replaceState\(/g)].length).toBe(2);
     expect(LIVE_BLOCKS.split(", ")).toEqual(expect.arrayContaining([".mwa", ".motorway-page"]));
-    expect(readSrc("layouts", "MotorwayPage.astro")).toContain('<div class="wrap motorway-page" id="motorway-main"');
+    expect(readSrc("components", "MotorwayBody.astro")).toContain('<div class="wrap motorway-page" id="motorway-main"');
     expect(clickEvent({ href: null, insideTile: true, insideLangs: false, where: null }, "de")).toBeNull();
   });
 

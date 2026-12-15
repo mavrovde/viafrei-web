@@ -113,13 +113,12 @@ describe("where the stand-alone script is carried (needsChargingSubmit)", () => 
   });
 
   it("each page decides with it and renders the script on that decision", () => {
-    const mw = src("layouts", "MotorwayPage.astro");
+    // the motorway's and the station's cards are their late bodies (`MotorwayBody`, `stationLateOf` + `StationScripts`)
+    const mw = src("components", "MotorwayBody.astro");
     expect(mw).toContain("const evSubmit = needsChargingSubmit({ refresh: false, html, swaps: around !== null });");
     expect(mw).toContain("{evSubmit && <script is:inline set:html={chargingSubmitScript()} />}");
-    const st = src("layouts", "StationPage.astro");
-    expect(st).toContain("const evSubmit = needsChargingSubmit({ refresh: refreshes, html: head.html, swaps: false });");
-    expect(st).toContain("if (refreshes || evSubmit) Astro.locals.hasScript = true;");
-    expect(st).toContain("{evSubmit && <script is:inline set:html={chargingSubmitScript()} />}");
+    expect(src("lib", "station-late.ts")).toContain("evSubmit: needsChargingSubmit({ refresh: refreshes, html, swaps: false }),");
+    expect(src("components", "StationScripts.astro")).toContain("{late?.evSubmit && <script is:inline set:html={chargingSubmitScript()} />}");
     const pb = src("components", "PlaceBlock.astro");
     expect(pb).toContain('const evSubmit = needsChargingSubmit({ refresh: refreshes, html: place?.html ?? "", swaps: true });');
     expect(pb).toContain("{evSubmit && <script is:inline set:html={chargingSubmitScript()} />}");

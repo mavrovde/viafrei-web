@@ -245,6 +245,11 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   const platform = context.locals.mapPlatform;
   const stream = rewrittenStream(reader, first.value, { before: (piece) => resolveMapApps(piece, platform), after: (piece) => withNonce(piece, nonce) }, {
     onEnd: ended,
+    // a render that failed after its first byte: the page ended where it stopped (never held), and the failure is logged
+    onFail: (err) => {
+      logOutcome();
+      logLine(50, { kind: "page_stream_failed", key: routeTemplate(context.routePattern), status: response.status, err }, "a page's render failed after its first byte left: the page ends where it stopped");
+    },
     onAbort: () => logOutcome(),
   });
   return new Response(stream, { status: response.status, headers });

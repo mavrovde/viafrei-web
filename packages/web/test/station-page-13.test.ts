@@ -304,7 +304,7 @@ describe("the station page from the API", () => {
 
   it("answers every address from the API: the board's choices, the charging filter, the step-free view as the board's", () => {
     const src = readFileSync(new URL("../src/pages/[lang]/station/[slug].astro", import.meta.url), "utf8");
-    expect(src).toMatch(/const a = await resolveStationPageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: withinBudget\(/u);
+    expect(src).toMatch(/const a = await resolveStationPageStreamed\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: withinBudget\(/u);
     expect(src).toMatch(/if \(params\.get\("access"\) === "1" && !params\.has\("stepfree"\)\) params\.set\("stepfree", "1"\);/u);
     expect(src).not.toMatch(/resolveStationPage\(/u);
   });
