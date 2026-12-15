@@ -47,8 +47,12 @@ export const LANGS: readonly Lang[] = ["de", "en"];
 export const MAX_DIFF_RATIO = 0.002;
 /** The instant every shot's browser clock is frozen at: the fixture snapshot's own clock (2.5.4 cut). */
 export const FROZEN_AT: Date = FIXTURE_NOW;
-/** The instant the stand-in's world starts at: Monday 2026-12-14 13:00 Berlin, the day and hour the current baselines were recorded (80d1854d). */
-export const WORLD_CLOCK: Date = new Date("2026-12-14T12:00:00.000Z");
+/**
+ * The instant the stand-in's world starts at: Monday 2026-12-14 23:44 Berlin, before the Berlin midnight. All 208
+ * baselines match the world at this hour (the branch run of 2026-12-14 22:45 UTC), while the road pages did not at
+ * 13:00 and the place stations shot does not after 00:20.
+ */
+export const WORLD_CLOCK: Date = new Date("2026-12-14T22:44:00.000Z");
 /** What a full-page shot masks: the age pills, the motorway index's computed age, every `<time>`. */
 export const PAGE_MASKS = [".age", ".fresh__age", "time"] as const;
 
