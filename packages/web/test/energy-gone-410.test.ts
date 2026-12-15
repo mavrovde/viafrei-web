@@ -1,11 +1,13 @@
 /**
- * An older address of a charging or fuel page (the ten-letter key published before the slugs were stored, or another
+ * An older address the site no longer answers — a charging or fuel page (the ten-letter key published before the slugs were stored, or another
  * record of the site's place) that the API answers under another, current slug: the RENDERED route answers 410 Gone,
  * never a 301 and never a link to the current slug (owner: a page answers only at its current slug), so a crawler
- * drops it sooner than a 404. An unknown slug stays 404. Through Astro's container, on the API mock (loopback, no network).
+ * drops it sooner than a 404. An unknown slug stays 404. The same for a stop view's old five-part key (the 0.11 site's
+ * quay key) on a known station; a three-part key naming no stop of the walk stays 404, as on 0.11.7. Through Astro's container, on the API mock (loopback, no network).
  */
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { first, text } from "@viafrei/design/testing";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
@@ -16,6 +18,7 @@ import { SITE_ORIGIN } from "../src/site/endpoints.js";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const FUEL_FILE = "/src/pages/[lang]/fuel/[slug].astro";
 const CHARGING_FILE = "/src/pages/[lang]/charging/[slug].astro";
+const STOP_FILE = "/src/pages/[lang]/station/[slug]/stop/[stop].astro";
 const OLD = "stromwerk-fulda-ladeweg-abcdefghij";
 const UNKNOWN = "nobody-nowhere-noweg";
 const CURRENT = "stromwerk-fulda-ladeweg";
@@ -50,11 +53,11 @@ afterAll(async () => {
   else process.env["VIAFREI_API_URL"] = saved;
 });
 
-const render = async (file: string, kind: string, slug: string): Promise<Response> => {
+const render = async (file: string, kind: string, slug: string, stop?: string): Promise<Response> => {
   const mod = (await vite!.ssrLoadModule(file)) as { default: Parameters<AstroContainer["renderToResponse"]>[0] };
   return container.renderToResponse(mod.default, {
-    params: { lang: "de", slug },
-    request: new Request(`${SITE_ORIGIN}/de/${kind}/${slug}`, { headers: { "accept-language": "de", "user-agent": "Mozilla/5.0" } }),
+    params: stop === undefined ? { lang: "de", slug } : { lang: "de", slug, stop },
+    request: new Request(`${SITE_ORIGIN}/de/${kind}/${slug}${stop === undefined ? "" : `/stop/${stop}`}`, { headers: { "accept-language": "de", "user-agent": "Mozilla/5.0" } }),
     locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
   });
 };
@@ -66,7 +69,8 @@ describe("an older address the API knows under another slug: 410, no redirect, n
       expect(r.status).toBe(410);
       expect(r.headers.get("location")).toBeNull();
       const html = await r.text();
-      expect(html).toContain('class="notfound__code" aria-hidden="true">410<');
+      const code = first(html, ".notfound__code");
+      expect(code === null ? null : text(code)).toBe("410");
       expect(html).not.toContain(CURRENT);
       expect(html).not.toContain(`energypage--${kind}`);
     });
@@ -75,4 +79,22 @@ describe("an older address the API knows under another slug: 410, no redirect, n
       await expect(render(file, kind, UNKNOWN)).rejects.toThrow(/route \/404\b/);
     });
   }
+});
+
+describe("a stop view's old five-part key on a known station: 410, no redirect, no link; a three-part key it names no stop by: 404", () => {
+  it("the old key", async () => {
+    const r = await render(STOP_FILE, "station", "koeln-hbf", "de-05315-11212-1-1");
+    expect(r.status).toBe(410);
+    expect(r.headers.get("location")).toBeNull();
+    // as the 404 page answers: no robots meta, no no-store of the stop view
+    expect(r.headers.get("cache-control")).toBeNull();
+    const html = await r.text();
+    const code = first(html, ".notfound__code");
+    expect(code === null ? null : text(code)).toBe("410");
+    expect(html).not.toContain("/stop/");
+    expect(html).not.toContain('name="robots"');
+  });
+  it("a three-part key naming no stop of the walk is the 404 page", async () => {
+    await expect(render(STOP_FILE, "station", "koeln-hbf", "de-05315-99999")).rejects.toThrow(/route \/404\b/);
+  });
 });

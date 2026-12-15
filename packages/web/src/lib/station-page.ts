@@ -144,8 +144,17 @@ export async function resolveStationIndexFromApi(lang: Lang, api: StationApiPath
 export type StationStopAnswer =
   | { readonly kind: "unavailable" }
   | { readonly kind: "missing" }
+  /** An old stop address of a known station (`OLD_STOP_KEY`) naming no stop of its walk: 410, no redirect, no link. */
+  | { readonly kind: "gone" }
   | { readonly kind: "redirect"; readonly to: `/${string}` }
   | { readonly kind: "page"; readonly slug: string; readonly html: string; readonly path: `/${string}`; readonly back: `/${string}`; readonly stop: string; readonly station: string };
+
+/**
+ * The stop address the 0.11 site linked: a DELFI quay-level id folded, five parts (`de-08317-33014-1-1`: country,
+ * Kreis, stop place, area, quay). Today's views are keyed by the stop place alone (three parts, `familyOf`), so an
+ * address of this shape that names no stop of the walk is gone for good (owner: 410, never a redirect).
+ */
+export const OLD_STOP_KEY = /^[a-z]{2}-\d{5}-[A-Za-z0-9_.]{1,40}-[A-Za-z0-9_.]{1,20}-[A-Za-z0-9_.]{1,20}$/u;
 
 /** A stop's view address (`/<lang>/station/<slug>/stop/<key>`). */
 export const stationStopPath = (lang: Lang, slug: string, key: string): `/${string}` => `${stationPath(lang, slug)}/stop/${key}`;
@@ -155,7 +164,8 @@ export const stationStopPath = (lang: Lang, slug: string, key: string): `/${stri
  * A stop around a station, on viafrei-api (row #27): the station's page read (its name, its point, a respelt or moved
  * slug's address), the stop boards within the walk (`/v1/stop-boards`, every departure of the window up to the
  * `per_stop` ceiling) and the station's own stop place (its board's `stopCode`, left out of the list as on the
- * station's card); the stop is the one whose family the key folds. 404 for a key naming no stop of the walk.
+ * station's card); the stop is the one whose family the key folds. 404 for a key naming no stop of the walk, 410 for an
+ * old five-part address (`OLD_STOP_KEY`) of a known station naming none.
  */
 export async function resolveStationStop(lang: Lang, raw: string, key: string, api: StationApiPath): Promise<StationStopAnswer> {
   const a = stationAddress(raw);
@@ -180,7 +190,7 @@ export async function resolveStationStop(lang: Lang, raw: string, key: string, a
   if (stops === null) return { kind: "unavailable" };
   const st = board !== null && isRecord(board.data) && isRecord(board.data["station"]) ? board.data["station"]["stopCode"] : null;
   const view = stopViewHtml(lang, { slug: a.slug, name: h.name, family: typeof st === "string" ? st : null }, stops, key, api.now?.() ?? new Date());
-  if (view === null) return { kind: "missing" };
+  if (view === null) return { kind: OLD_STOP_KEY.test(key) ? "gone" : "missing" };
   return { kind: "page", slug: a.slug, html: view.html, path: stationStopPath(lang, a.slug, key), back: `${stationPath(lang, a.slug)}#pcard-station-nearby`, stop: view.stop, station: h.name };
 }
 
