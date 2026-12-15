@@ -9,17 +9,14 @@
 import type { APIRoute } from "astro";
 import { isLang } from "../i18n/index.js";
 import { readEnv } from "../lib/env.js";
-import { readExits, sitemapApiCache } from "../lib/sitemap-api.js";
-import { isSitemapLang, exitsLangXml } from "../site/sitemaps.js";
-import { sitemapAnswer } from "../lib/sitemap-held.js";
+import { sitemapFile } from "../lib/sitemap-files.js";
+import { isSitemapLang } from "../site/sitemaps.js";
 
-export const GET: APIRoute = async ({ params }) => {
+export const GET: APIRoute = ({ params }) => {
   const lang = params["lang"] ?? "";
   // #49: a language other than de and en has no sitemap (`SITEMAP_LANGS`)
   if (!isLang(lang) || !isSitemapLang(lang)) return new Response(null, { status: 404 });
-  const env = readEnv();
-  // viafrei-web#13: reads the API's catalogue of exits (read live by the API, kept for hours
-  // here) through the list the exit pages' robots read (`readExits`): a held list is answered as held (degraded)
-  const list = await readExits(sitemapApiCache(env.apiUrl));
-  return sitemapAnswer(`sitemap-exits-${lang}`, list === null ? null : exitsLangXml(lang, list.entries), 180, list?.held === true);
+  // viafrei-web#13: the file from the API's list; the list not answering serves the last body this process built
+  // (a 200, logged), else the 503 (`lib/sitemap-files.ts`, which the boot warm-up builds with too)
+  return sitemapFile("exits", lang, readEnv().apiUrl);
 };
