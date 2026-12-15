@@ -605,9 +605,12 @@ export async function readStateParts(cache: ApiCache, lang: Lang, code: string, 
   return { jams, national, alerts, weather, facts, week, stations, long, timeline, motorways, live };
 }
 
-/** The Land's motorways read: the page stands or falls with it. */
+/**
+ * The Land's motorways read: the page stands or falls with it, so it is the page's own read (`first`), started before
+ * every card read when calls queue; in the card lane it waited behind other pages' cards and failed at its deadline.
+ */
 export function readStateRoads(cache: ApiCache, lang: Lang, code: string, o: Timeout = {}): Promise<BlockRead | null> {
-  return readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code), o);
+  return readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code), { ...o, first: true });
 }
 
 /** The index row's read: the lamp and the counts of one Land's motorways (one situation asked, the counts are before the limit). */

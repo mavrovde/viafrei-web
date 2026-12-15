@@ -7,12 +7,14 @@ import { readEnv } from "../../../lib/env.js";
 import { unavailableAnswer } from "../../../lib/degraded.js";
 import { resolveFuelPageFromApi } from "../../../blocks/fuel-page.js";
 import { siteApiCache } from "../../../home/from-api.js";
+import { withinBudget } from "../../../lib/page-budget.js";
 
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-// writes the page from viafrei-api (getFuelStation by the slug)
-const a = await resolveFuelPageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: env.placeTimeoutMs });
+// writes the page from viafrei-api (getFuelStation by the slug), within the request's budget (#1166, #1310)
+const { timeoutMs } = withinBudget({ timeoutMs: env.placeTimeoutMs }, Astro.locals.budgetEndsAt);
+const a = await resolveFuelPageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs });
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 ---

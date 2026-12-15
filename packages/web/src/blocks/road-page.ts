@@ -95,7 +95,7 @@ export function roadQueryOf(id: string): { readonly road: string; readonly state
  * case-insensitively; a page that refused the API's spelling answered every suffixed road unavailable (a crawler's 503).
  */
 export function roadKeyOf(v: unknown): string | null {
-  const m = typeof v === "string" ? /^([BLS])([1-9][0-9]{0,3})([A-Z]?)$/iu.exec(v.trim()) : null;
+  const m = typeof v === "string" ? /^([BLS])([1-9]\d{0,3})([A-Z]?)$/iu.exec(v.trim()) : null;
   return m === null ? null : `${(m[1] ?? "").toUpperCase()}${m[2] ?? ""}${(m[3] ?? "").toLowerCase()}`;
 }
 
@@ -364,7 +364,9 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: {
   if (q === null) return { kind: "missing" };
   const params = { road: q.road, limit: ROAD_SITUATIONS_READ, ...(q.state === null ? {} : { state: q.state }) };
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
-  const answerP = cache.get<unknown>(ROAD_SITUATIONS_PATH, params, { apiLang: apiLangOf(lang), ...t });
+  // the page's own read (`first`): it starts before every card read when calls queue, as a station's, a place's or a
+  // motorway's own does; in the card lane it waited behind other pages' cards and failed at its deadline (a 503)
+  const answerP = cache.get<unknown>(ROAD_SITUATIONS_PATH, params, { apiLang: apiLangOf(lang), first: true, ...t });
   // the live map's two reads, the index's, the Land's and the home's (kept and shared): asked after the road's own and
   // beside it, dropped past the map's budget, never waited for by a page whose road read failed
   const liveP = readLiveMapWithin(cache, lang, LIVE_MAP_READ_MS, t);
