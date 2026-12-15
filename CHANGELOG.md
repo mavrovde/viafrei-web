@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.10](https://github.com/mavrovde/viafrei-web/compare/v0.12.9...v0.12.10) (2026-12-15)
+
+
+### Fixed
+
+* **motorway:** the later pages of a road's conditions are asked at once, not one after another ([#202](https://github.com/mavrovde/viafrei-web/issues/202)) ([0ca333a](https://github.com/mavrovde/viafrei-web/commit/0ca333a3ab8e59eacbf9061cddb2c331f02bd8aa))
+
 ## [0.12.9](https://github.com/mavrovde/viafrei-web/compare/v0.12.8...v0.12.9) (2026-12-15)
 
 
