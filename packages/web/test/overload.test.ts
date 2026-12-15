@@ -746,11 +746,16 @@ describe("#1205: a sitemap the digest did not answer serves its last list, never
     const dir = join(REPO, "packages/web/src/pages");
     const files = readdirSync(dir).filter((f) => /^sitemap-\w+-\[lang\]\.xml\.ts$/.test(f));
     expect(files.length).toBe(6);
+    // each route answers through the shared builder (the one the boot warm-up builds with), which answers through sitemapAnswer
     for (const f of files) {
       const src = readFileSync(join(dir, f), "utf8");
-      expect(src, f).toContain("return sitemapAnswer(");
+      const kind = /^sitemap-(\w+)-/.exec(f)?.[1] ?? "";
+      expect(src, f).toContain(`return sitemapFile("${kind}", lang,`);
       expect(src, f).not.toMatch(/status:\s*503/);
     }
+    const builder = readFileSync(join(REPO, "packages/web/src/lib/sitemap-files.ts"), "utf8");
+    expect(builder.match(/return sitemapAnswer\(/g)?.length).toBe(6);
+    expect(builder).not.toMatch(/status:\s*503/);
     // #49 A: the charging part files and their reader are retired
     expect(readdirSync(dir).filter((f) => f.startsWith("sitemap-charging"))).toEqual([]);
   });

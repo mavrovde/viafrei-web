@@ -7,22 +7,14 @@
 import type { APIRoute } from "astro";
 import { isLang } from "../i18n/index.js";
 import { readEnv } from "../lib/env.js";
-import { placeSlugsOf, readCatalogue, sitemapApiCache } from "../lib/sitemap-api.js";
-import { isSitemapLang, placesLangXml } from "../site/sitemaps.js";
-import { sitemapAnswer } from "../lib/sitemap-held.js";
+import { sitemapFile } from "../lib/sitemap-files.js";
+import { isSitemapLang } from "../site/sitemaps.js";
 
-export const GET: APIRoute = async ({ params }) => {
+export const GET: APIRoute = ({ params }) => {
   const lang = params["lang"] ?? "";
   // #49: a language other than de and en has no sitemap (`SITEMAP_LANGS`)
   if (!isLang(lang) || !isSitemapLang(lang)) return new Response(null, { status: 404 });
-  const env = readEnv();
-  // viafrei-web#13: reads the API's catalogue (places of 10 000 people or more, the largest first)
-  const slugs = await placeSlugsFromApi(env.apiUrl);
-  // the list not answering serves the last list this process built (a 200, logged), else the 503
-  return sitemapAnswer(`sitemap-places-${lang}`, slugs === null || slugs.length === 0 ? null : placesLangXml(lang, slugs), 300);
-};
-
-async function placeSlugsFromApi(apiUrl: string): Promise<readonly string[] | null> {
-  const rows = await readCatalogue(sitemapApiCache(apiUrl), "places");
-  return rows === null ? null : placeSlugsOf(rows);
+  // viafrei-web#13: the file from the API's list; the list not answering serves the last body this process built
+  // (a 200, logged), else the 503 (`lib/sitemap-files.ts`, which the boot warm-up builds with too)
+  return sitemapFile("places", lang, readEnv().apiUrl);
 };

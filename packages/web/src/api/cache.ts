@@ -35,7 +35,7 @@
  *   admission), across every cache that is handed the same `limiter` (`siteApiLimiter`: the site's, the search's and
  *   the sitemaps' caches, one key). The rest wait in three lanes, each read under its own deadline: a read marked
  *   `first` or `essential` (the page's own: a charging site's, a place's lookup and whereabouts) starts before any card
- *   read, and a card read before a `background` cache's (the sitemaps' and the search's held lists), which hold at most
+ *   read, and a card read before a `background` cache's (the sitemaps' and the search's held lists; a verified crawler's read of one is its page's own, `storedLane`), which hold at most
  *   `BACKGROUND_MAX_IN_FLIGHT` permits at once. A read, queued or not, that cannot start with `LIMITER_MIN_START_MS` of its deadline left fails at once, as any failed
  *   read does: its stale copy, else its card's error; the page still answers. A held fresh copy never queues.
  * - **A verified crawler's read** (the request's class `search`, `lib/agent-class.ts`) waits for its permit through what is
@@ -68,7 +68,7 @@
 import { API_MAX_TIMEOUT_MS, apiHeaders, readDeadline, apiUrlOf, type ApiEnvelope, type ApiFetch, type ApiGetPath, type ApiLang, type ApiParams } from "./client.js";
 import { OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
-import { currentAgentClass, currentRequestSignal } from "../lib/agent-class.js";
+import { currentAgentClass, currentRequestSignal, type AgentClass } from "../lib/agent-class.js";
 import { apiRequestNow, LIMITER_PROBLEM, noteApiMost, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 import { answeredCards } from "./place-cards.js";
@@ -535,6 +535,19 @@ type Read =
   | { readonly kind: "fail"; readonly refused?: true; readonly retryAfterMs?: number }
   | { readonly kind: "gone"; readonly notFound: boolean };
 
+/**
+ * The lane of a stored read (`ApiLimiter`): the page's own (`first` or `essential`) first; a `background` cache's (the
+ * sitemaps' and the search's held lists) the background lane, unless a verified crawler (the request's class
+ * `search`) is waiting on it — a crawler that asked a sitemap waits on that list as on its page's own read, so it
+ * reads in the first lane and is not queued behind every card read (which, behind a full limiter, ran out its deadline
+ * and answered the 503); everything else a card read.
+ */
+export function storedLane(essential: boolean, first: boolean, background: boolean, cls: AgentClass | null = currentAgentClass()): ApiLane {
+  if (essential || first) return "first";
+  if (background) return cls === "search" ? "first" : "background";
+  return "card";
+}
+
 /** A 4xx that settles the answer: every one but 408 (timeout) and 429 (rate limit), which are passing. */
 export function isDefinitive4xx(status: number): boolean {
   return status >= 400 && status <= 499 && status !== 408 && status !== 429;
@@ -761,7 +774,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt, ...partsNow(rule, held.parts) };
     }
     const started = now();
-    let r = await read(url, path, held?.etag ?? null, timeoutMs, essential || first ? "first" : o.background === true ? "background" : "card", permits, callMs, stop);
+    let r = await read(url, path, held?.etag ?? null, timeoutMs, storedLane(essential, first, o.background === true), permits, callMs, stop);
     // an essential read the API's admission refused, with no copy to answer from: asked again after a pause (at least
     // the refusal's Retry-After), every attempt within the one deadline of the caller (`timeoutMs` in all); no attempt
     // when what is left of it is less than the pause and `ESSENTIAL_MIN_ATTEMPT_MS`, and none when the Retry-After alone
