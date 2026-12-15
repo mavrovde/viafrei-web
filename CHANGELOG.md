@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.8](https://github.com/mavrovde/viafrei-web/compare/v0.12.7...v0.12.8) (2026-12-15)
+
+
+### Fixed
+
+* older charging/fuel addresses and old stop-view keys answer 410 Gone, not 404 ([#195](https://github.com/mavrovde/viafrei-web/issues/195)) ([ad4a7a0](https://github.com/mavrovde/viafrei-web/commit/ad4a7a0de85524ff00eca155ef554cfe79197169))
+
 ## [0.12.7](https://github.com/mavrovde/viafrei-web/compare/v0.12.6...v0.12.7) (2026-12-15)
 
 
