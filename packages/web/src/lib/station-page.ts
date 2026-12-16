@@ -13,7 +13,6 @@ import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./stat
 import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads } from "../blocks/place-cards.js";
-import { railLamp } from "../blocks/station-first.js";
 import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationFactsOf, stationNameHtml, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml } from "../blocks/station-page.js";
 import { stationHeadOf } from "./station-head.js";
 import { boardFilterOf } from "../blocks/station-board-filter.js";
@@ -70,8 +69,6 @@ export type StationStreamAnswer =
       readonly facts: StationFacts;
       /** The station has a point, so its place cards are read (and may carry the fuel card). */
       readonly point: boolean;
-      /** What the title may claim, from the page answer's rail lamp (`stationNowFromLamp`); null when unjudged. */
-      readonly now: { readonly kind: "disruption" | "nothing" } | null;
       readonly cards: Promise<StationCards>;
     };
 
@@ -177,16 +174,7 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   cards.catch(() => undefined);
   // the head's facts and name, as the fragment writes them (`renderStationSections`), from the page's own reads
   const located = await location;
-  return { kind: "page", slug: a.slug, path: stationPath(lang, a.slug), variant: [...params.keys()].length > 0, name: stationHeadOf(stationNameHtml(h.name)).name, facts: stationFactsOf(lang, s, located), point: at !== null, now: stationNowFromLamp(s["rail_ampel"]?.["railAmpel"]), cards };
-}
-
-/**
- * #1175 AC6 before the cards: the title's claim from the page answer's own rail lamp — the lamp the first block's status
- * line shows (\`stationFirstHtml\`) — so the head can leave before the board, lifts and alerts are read. Unjudged: none.
- */
-export function stationNowFromLamp(ampel: unknown): { readonly kind: "disruption" | "nothing" } | null {
-  const lamp = railLamp(typeof ampel === "object" && ampel !== null ? (ampel as Record<string, unknown>)["lamp"] : undefined);
-  return lamp === "unknown" ? null : { kind: lamp === "green" ? "nothing" : "disruption" };
+  return { kind: "page", slug: a.slug, path: stationPath(lang, a.slug), variant: [...params.keys()].length > 0, name: stationHeadOf(stationNameHtml(h.name)).name, facts: stationFactsOf(lang, s, located), point: at !== null, cards };
 }
 
 export type StationIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };

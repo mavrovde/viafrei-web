@@ -22,11 +22,12 @@ import { resolveMotorwayPageStreamed, resolveMotorwayPage } from "../src/lib/mot
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
 import { liftPlaceFirst, stationNowOf } from "../src/lib/place-head.js";
+import { stationMeta } from "../src/site/meta.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ORIGIN = "https://viafrei.de";
 /** A page's own reads, which the gate never holds: the Land's motorways, the station and its point, the road's conditions, junctions, crossings and map lines, an exit's ways. */
-const OWN = [/^\/v1\/states\/[^/]+\/road-conditions\?(?![^#]*kinds=)/u, /^\/v1\/stations\/[^/]+\/page/u, /^\/v1\/locations\/describe/u, /^\/v1\/motorways\?road=/u, /^\/v1\/motorways\/[^/]+\/conditions/u, /^\/v1\/map\/layers\/motorways(?:\?|$)/u, /^\/v1\/motorways\/[^/]+\/crossings/u, /^\/v1\/motorways\/[^/]+\/exits\//u, /^\/v1\/catalogue\//u];
+const OWN = [/^\/v1\/states\/[^/]+\/road-conditions\?(?![^#]*kinds=)/u, /^\/v1\/stations\/[^/]+\/page/u, /^\/v1\/locations\/describe/u, /^\/v1\/motorways\?road=/u, /^\/v1\/motorways\/[^/]+\/conditions/u, /^\/v1\/map\/layers\/motorways(?:\?|$)/u, /^\/v1\/motorways\/[^/]+\/crossings/u, /^\/v1\/motorways\/[^/]+\/exits\//u, /^\/v1\/catalogue\//u, /^\/v1\/places\/[^/]+\/overview/u];
 let api: Awaited<ReturnType<typeof startApiMockServer>> | undefined;
 let gateServer: Server | undefined;
 let gateUrl = "";
@@ -110,6 +111,7 @@ async function route(file: string, params: Record<string, string>, path: string)
 const PAGES = [
   { name: "a Land", file: "/src/pages/[lang]/state/[slug].astro", params: { lang: "de", slug: "nordrhein-westfalen" }, path: "/de/state/nordrhein-westfalen", card: 'id="statepage"' },
   { name: "a station", file: "/src/pages/[lang]/station/[slug].astro", params: { lang: "de", slug: "koeln-hbf" }, path: "/de/station/koeln-hbf", card: 'class="stpage"' },
+  { name: "a place", file: "/src/pages/[lang]/place/[slug].astro", params: { lang: "de", slug: "koeln" }, path: "/de/place/koeln", card: 'id="place-slot"' },
   { name: "a motorway", file: "/src/pages/[lang]/autobahn/[road]/[...rest].astro", params: { lang: "de", road: "a3" }, path: "/de/autobahn/a3", card: 'id="motorway-main"' },
 ] as const;
 
@@ -180,11 +182,18 @@ describe("the head from the page's own reads is the whole page's", () => {
     expect(s.name).toBe(stationHeadOf(whole.html).name);
     expect(s.name).not.toBeNull();
     expect(s.facts).toEqual(whole.facts);
-    // #1175 AC6: the title's claim before the cards is the lamp the whole page's status line shows (its register-line
-    // guard, \`data-nosnippet\`, is decided by the cards' credits, so it is not part of the claim before them)
-    const claim = stationNowOf((liftPlaceFirst(whole.html).first ?? "").replace(" data-nosnippet", ""));
-    expect(claim).not.toBeNull();
-    expect(s.now).toEqual(claim === null ? null : { kind: claim.kind });
+    // #1175 AC6: the head that leaves before the cards never claims what main would not: its title is the plain one,
+    // and for the same data main's whole page (its status under a stated card's register line, `data-nosnippet`) has
+    // that same title
+    const plain = stationMeta(s.name ?? "", "de", s.facts.city ?? null, null, s.facts.land ?? null).title;
+    const mainTitle = stationMeta(s.name ?? "", "de", whole.facts?.city ?? null, stationNowOf(liftPlaceFirst(whole.html).first), whole.facts?.land ?? null).title;
+    expect(whole.html).toContain("data-nosnippet");
+    expect(mainTitle).toBe(plain);
+    // and the page sent has it, though its status line under the H1 reports the disruption
+    open();
+    const sent = await (await route(PAGES[1].file, PAGES[1].params, PAGES[1].path)).text();
+    expect(/<head>[\s\S]*?<title>([^<]*)<\/title>/u.exec(sent)?.[1]?.replace(/&amp;/g, "&")).toBe(plain);
+    expect(whole.html).toMatch(/statusline--(red|yellow)/u);
   }, 30_000);
 
   for (const exit of [undefined, "exit-115-passau-nord"] as const) {

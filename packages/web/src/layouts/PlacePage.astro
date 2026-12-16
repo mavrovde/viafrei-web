@@ -10,24 +10,23 @@
  * Not a measured page (no consent bar), and the IP is not read here at all —
  * the URL decides the place.
  */
-import { iconSprite } from "../lib/motorway-icons.js";
 import Base from "./Base.astro";
 import EndpointCopy from "../components/EndpointCopy.astro";
-import PlaceBlock from "../components/PlaceBlock.astro";
+import PlaceLate from "../components/PlaceLate.astro";
+import LateFirst from "../components/LateFirst.astro";
 import RoadLinks from "../components/RoadLinks.astro";
-import NextStep from "../components/NextStep.astro";
 import AskBox from "../components/AskBox.astro";
-import Star from "../components/Star.astro";
-import { nextRoads } from "../lib/next-step.js";
 import Start from "../components/Start.astro";
 import { fillScript } from "../lib/fill.js";
 import { t } from "../i18n/index.js";
 import type { PlaceFragment } from "../lib/place.js";
+import type { PlaceHead } from "../lib/place-page.js";
+import { streamedBlock } from "../lib/streamed-block.js";
 import type { PlaceCardId } from "../lib/topic-filter.js";
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
 import { placeMeta } from "../site/meta.js";
-import { liftPlaceFirst, placeNowOf } from "../lib/place-head.js";
+import { liftPlaceFirst } from "../lib/place-head.js";
 import { landNameOf } from "@viafrei/design";
 import PageHead from "../components/PageHead.astro";
 import { placeCrumbs, placeJsonLd } from "../site/structured-data.js";
@@ -37,20 +36,26 @@ import { deskScript, placeDesk } from "../lib/desk.js";
 
 interface Props {
   lang: Lang;
-  place: PlaceFragment;
-  slug: string;
+  /** The head from the place's own read (`resolvePlacePageStreamed`): its name, its slug, its key. */
+  head: PlaceHead;
+  /** The cards once their reads answered (late ones the placeholder the filler fetches), written after the H1. */
+  cards: Promise<PlaceFragment>;
   /** #1061: a no-script `?<card>=N` render — kept out of every index; the canonical stays the page's. */
   opened?: boolean;
   /** #1050: the address's topic choice; a filtered view is noindex like an opened one, its canonical the page's own. */
   topics?: readonly PlaceCardId[] | null;
   filtered?: boolean;
 }
-const { lang, place: whole, slug, opened = false, topics = null, filtered = false } = Astro.props;
-// #1176: the status block stands under the H1; a filtered or opened render keeps the same block
-const lifted = liftPlaceFirst(whole.html);
-const place = { ...whole, html: lifted.html };
+const { lang, head, cards, opened = false, topics = null, filtered = false } = Astro.props;
+const { slug, label } = head;
+// #1176: the status block stands under the H1; a filtered or opened render keeps the same block — lifted off the
+// cards once they answered, written after the head and the H1 have left
+const late = streamedBlock("place_cards", () => cards.then((whole) => {
+  const lifted = liftPlaceFirst(whole.html);
+  return { first: lifted.first, place: { ...whole, html: lifted.html } };
+}));
 // #1310 B2: the Land of a Gemeinde page (its key's first two digits), in the page's language, for the description
-const land = landNameOf(lang, place.at.replace(/^ags:/u, ""));
+const land = landNameOf(lang, head.at.replace(/^ags:/u, ""));
 // The lead around the town's name: the name is the gazetteer's German proper name, printed as such and marked
 // translate="no" (#449: a translated page may name a place, it may not say other words in German).
 const MARK = "\u0000";
@@ -58,10 +63,12 @@ const [leadBefore = "", leadAfter = ""] = t(lang, "place.pageLead", { place: MAR
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, placePath(l, slug)])) as Record<Lang, `/${string}`>;
 Astro.response.headers.set("Cache-Control", "no-store");
 Astro.locals.hasScript = true;
-// #1153: the header's place row names this page's own place ("make this my place" while another one is remembered).
-// the symbols the cards' freshness signs point at (`<use href="#mwi-f-…">`), one inline sprite, as the motorway pages
-const sprite = iconSprite(lifted.first + place.html);
-const headerPlace = blockHeaderPlace(lang, { source: "page", place, path: placePath(lang, slug) });
+// #1153: the header's place row names this page's own place ("make this my place" while another one is remembered):
+// its name and its page, both the place's own read's
+const headerPlace = blockHeaderPlace(lang, { source: "page", place: { html: "", at: head.at, label, point: false, slug }, path: placePath(lang, slug) });
+// #1175 AC6 with the stream: the head leaves before the cards, so the title claims nothing they would decide — the plain
+// one, true whatever the cards say (the status stays in the first block under the H1)
+const meta = placeMeta(label, lang, null, land);
 ---
 
 <Base
@@ -70,21 +77,19 @@ const headerPlace = blockHeaderPlace(lang, { source: "page", place, path: placeP
   desk={true}
   place={headerPlace}
   robots={opened || filtered ? "noindex, noarchive" : "noarchive"}
-  dynamic={{ ...placeMeta(place.label, lang, placeNowOf(lifted.first), land), path: placePath(lang, slug), alternates, jsonLd: placeJsonLd(lang, place.label, placePath(lang, slug), land) }}
+  dynamic={{ ...meta, path: placePath(lang, slug), alternates, jsonLd: placeJsonLd(lang, label, placePath(lang, slug), land) }}
 >
-  <Crumbs lang={lang} crumbs={placeCrumbs(lang, place.label, placePath(lang, slug))} namesFrom={1} />
+  <Crumbs lang={lang} crumbs={placeCrumbs(lang, label, placePath(lang, slug))} namesFrom={1} />
   {/* #1180: the desktop dashboard — from 1024 px one grid, the page's blocks in the left column in their DOM order and the
       place's Ampel card with its map sticky in the right (`site.css`, "desktop"); below 1024 px nothing moves. */}
   <div class="desk desk--place desk--wait">
-  <PageHead class="place-page__head" h1={place.label} h1Translate={false} first={lifted.first}>
-    <p class="lead">{leadBefore}<span translate="no">{place.label}</span>{leadAfter}</p>
+  <PageHead class="place-page__head" h1={label} h1Translate={false}>
+    <LateFirst from={late} />
+    <p class="lead">{leadBefore}<span translate="no">{label}</span>{leadAfter}</p>
   </PageHead>
-  <Star lang={lang} path={placePath(lang, slug)} label={place.label} moves={place.html.includes('id="place-ampel"')} />
-  <PlaceBlock lang={lang} source="page" place={place} topics={topics} path={placePath(lang, slug)} />
-  {/* #1110 item 3: the roads the place's cards name, and the AI link asking about the place */}
-  <NextStep lang={lang} roads={nextRoads(lang, place.html)} about={{ kind: "place", place: place.label }} />
+  <PlaceLate lang={lang} from={late} topics={topics} path={placePath(lang, slug)} label={label} />
   <RoadLinks lang={lang} here={placePath(lang, slug)} />
-  <AskBox lang={lang} about={{ kind: "place", place: place.label }} />
+  <AskBox lang={lang} about={{ kind: "place", place: label }} />
   </div>
   {/* #1180: the desktop's collapse and the row ↔ marker pairing (nothing below 1024 px) */}
   <script is:inline set:html={deskScript(placeDesk(lang))} />
@@ -93,5 +98,4 @@ const headerPlace = blockHeaderPlace(lang, { source: "page", place, path: placeP
   <script is:inline set:html={fillScript()} />
   {/* #1003: the endpoint chip's copy script, once for every chip on the page */}
   <EndpointCopy />
-  {sprite !== "" && <Fragment set:html={sprite} />}
 </Base>

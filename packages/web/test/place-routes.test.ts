@@ -17,7 +17,6 @@ import { placesLangXml } from "../src/site/sitemaps.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { placeMeta } from "../src/site/meta.js";
-import { liftPlaceFirst, placeNowOf } from "../src/lib/place-head.js";
 import { robotsTxt } from "../src/site/discovery.js";
 import { DEFAULT_PLACE_TIMEOUT_MS, DEFAULT_TILE_TIMEOUT_MS } from "../src/lib/env.js";
 import { API_BASE, RELEASE_A, createApiMock, type ApiMock, type MockReply } from "./api-mock.js";
@@ -439,8 +438,8 @@ describe("#1166: a place page answers inside two seconds — late cards are fill
       const a = await within(resolvePlacePage(lang, "koeln", prod({ cards: "hang" })), PLACE_PAGE_CARDS_MS + 50);
       expect(loading(a), lang).toBe(true);
       const page = a as Extract<PlacePageAnswer, { kind: "page" }>;
-      // what PlacePage.astro puts in the head (pinned below as its source)
-      const meta = placeMeta(page.place.label, lang, placeNowOf(liftPlaceFirst(page.place.html).first));
+      // what PlacePage.astro puts in the head (pinned below as its source): the plain title, written before the cards
+      const meta = placeMeta(page.place.label, lang, null);
       expect(meta.description, lang).toBe(placeMeta("Köln", lang).description);
       expect(meta.description, lang).toContain("Köln");
       expect(meta.description.length, lang).toBeGreaterThanOrEqual(60);
@@ -449,7 +448,8 @@ describe("#1166: a place page answers inside two seconds — late cards are fill
     }
     const layout = readFileSync(new URL("../src/layouts/PlacePage.astro", import.meta.url), "utf8");
     // the head's meta IS that one: nothing after it in the same object overrides its title or description
-    expect(layout).toMatch(/dynamic=\{\{ \.\.\.placeMeta\(place\.label, lang, placeNowOf\(lifted\.first\), land\), path: placePath\(lang, slug\), alternates, jsonLd: [^}]*\}\}/);
+    expect(layout).toContain("const meta = placeMeta(label, lang, null, land);");
+    expect(layout).toMatch(/dynamic=\{\{ \.\.\.meta, path: placePath\(lang, slug\), alternates, jsonLd: [^}]*\}\}/);
   });
 
   it("a fuel, charging or motorway page IS its fragment (head, 301, 404 come from it): a late read is answered at the page deadline, now 2 s — a person's degraded 200, a crawler's 503 with Retry-After (#1205)", () => {
