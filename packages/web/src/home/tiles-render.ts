@@ -616,6 +616,8 @@ export type FuelNational = {
 };
 
 const FUEL_GRADES = ["e5", "e10", "diesel"] as const;
+/** A string with something in it (an answer's field read unchecked may be anything). */
+const isText = (x: unknown): x is string => typeof x === "string" && x.trim() !== "";
 // the price and its unit never break apart (owner 2026-10-05: "1,739\u00a0€/l", as 0.11.7's board wrote it)
 const euro = (lang: Lang, v: string): string => `${numberFormat(TAGS[lang], { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(Number(v))}\u00a0${HOME_COPY[lang].fuelWords?.units["EUR/l"] ?? "€/l"}`;
 const EMPTY_CONTEXT_META: RenderContext["meta"] = { requestId: "", generatedAt: new Date(0).toISOString(), language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} };
@@ -633,7 +635,9 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
   if (n === null || n.attribution.length === 0) return quietTile("fuel", c, title, "unavailable", null);
   if (grades.length === 0) return quietTile("fuel", c, title, "empty", null);
   const rows = grades.map((g) => {
-    const where = [g.cheapest.brand ?? g.cheapest.name, g.cheapest.town ?? g.cheapest.city].filter((x): x is string => x !== null && x.trim() !== "").map((x) => nameHtml(x)).join(", ");
+    // the answer's grades are read unchecked (`fuelNationalOf`): a brand, name, town or city that is not a string is
+    // left out, never trimmed (web 0.12.13 prod: `x.trim is not a function`, a 500 on the language home)
+    const where = [[g.cheapest.brand, g.cheapest.name].find(isText), [g.cheapest.town, g.cheapest.city].find(isText)].filter(isText).map((x) => nameHtml(x)).join(", ");
     const name = HOME_COPY[lang].fuelWords?.grades[g.grade] ?? g.grade;
     return `<li class="fuel-nat__row"><span class="fuel-nat__grade">${s(name)}</span> <span class="fuel-nat__cheap">${s(tt(lang, "fuel.cheapest"))}: <strong>${s(euro(lang, g.cheapestEur))}</strong>${where === "" ? "" : ` (${where})`}</span> · <span class="fuel-nat__median">${s(tt(lang, "fuel.medianOf", { p: euro(lang, g.medianEur) }))}</span> · <span class="fuel-nat__sample">${s(tt(lang, "fuel.sample", { n: intl(lang, g.sample) }))}</span></li>`;
   });

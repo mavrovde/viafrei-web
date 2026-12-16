@@ -16,12 +16,15 @@ import { API_BASE } from "./api-mock.js";
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
-/** One station page's burst and one charging page's bundle on a limiter of 8; the order the queued card reads start in. */
-async function burstThenBundle(fairShare: boolean): Promise<readonly string[]> {
+/**
+ * One station page's burst and one charging page's bundle on a limiter of 8; the order the queued card reads start in.
+ * Strictly first in, first out past a head that does not fit unless `wideBypassMs` is given (`WEB_LIMITER_WIDE_BYPASS_MS`).
+ */
+async function burstThenBundle(fairShare: boolean, wideBypassMs = 0): Promise<readonly string[]> {
   const station = {};
   const charging = {};
   let page: object = station;
-  const l = createApiLimiter(8, { fairShare, ownerOf: () => page });
+  const l = createApiLimiter(8, { fairShare, ownerOf: () => page, wideBypassMs });
   const order: string[] = [];
   // the station page holds all 8 permits and has its further reads queued: eight more single reads and its bundle
   const running = await Promise.all(Array.from({ length: 8 }, () => l.acquire("card", 5_000)));

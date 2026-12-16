@@ -311,8 +311,8 @@ describe("the limiter counts API permits: a bundled read holds the API's cards s
     expect(l.stats()).toMatchObject({ inFlight: 0, queued: 0 });
   });
 
-  it("fairness: no card or background read fills around a waiting bundle; the page's own reads still go first; then FIFO", async () => {
-    const l = createApiLimiter(4);
+  it("fairness, strictly first in, first out (`WEB_LIMITER_WIDE_BYPASS_MS` 0, the rollback): no card or background read fills around a waiting bundle; the page's own reads still go first; then FIFO", async () => {
+    const l = createApiLimiter(4, { wideBypassMs: 0 });
     const order: string[] = [];
     const held = await l.acquire("card", 1_000);
     const bundle = l.acquire("card", 1_000, 4).then((r) => (order.push("bundle"), r));
@@ -341,8 +341,8 @@ describe("the limiter counts API permits: a bundled read holds the API's cards s
     expect(l.stats()).toMatchObject({ inFlight: 0, background: 0, queued: 0 });
   });
 
-  it("a bundle that cannot start before its deadline fails at once, and the reads it held back start", async () => {
-    const l = createApiLimiter(4);
+  it("a bundle that cannot start before its deadline fails at once, and the reads it held back start (strictly first in, first out)", async () => {
+    const l = createApiLimiter(4, { wideBypassMs: 0 });
     const held = await l.acquire("card", 1_000);
     const bundle = l.acquire("card", 50, 4);
     const card = l.acquire("card", 1_000);

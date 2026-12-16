@@ -67,7 +67,9 @@ describe("the ranges are plausible", () => {
       // the reviewer's named bounds: the trip at most 100 in 10 minutes, an unverified crawler's verdict at most a day, an unknown one an hour
       const named: Partial<Record<SettingKey, number>> = { tripLimit: 100, tripWindowMs: 600_000, unverifiedTtlMs: 86_400_000, unknownTtlMs: 3_600_000 };
       expect(s.max, k).toBeLessThanOrEqual(s.kind === "frac" ? 1 : (named[k] ?? s.def * 10));
-      expect(s.min, k).toBeGreaterThanOrEqual(s.kind === "frac" ? s.def / 10 - 1e-9 : Math.floor(s.def / 10));
+      // the named lower bound: the limiter's wide bypass at 0 is strictly first in, first out (the rollback)
+      const namedMin: Partial<Record<SettingKey, number>> = { limiterWideBypassMs: 0 };
+      expect(s.min, k).toBeGreaterThanOrEqual(s.kind === "frac" ? s.def / 10 - 1e-9 : (namedMin[k] ?? Math.floor(s.def / 10)));
     }
   });
 
