@@ -69,4 +69,20 @@ describe("a read's permit is released once its body's bytes are in", () => {
     expect(await cache.get("/v1/weather-risk", { at: "1,1" }, {})).toEqual({ state: "error" });
     expect(limiter.stats().inFlight).toBe(0);
   });
+  it("a body whose read throws (text() or, without it, json()) fails the read, its permit released and nothing held", async () => {
+    for (const bad of [
+      { ...answer(), text: () => Promise.reject(new Error("socket hang up")) },
+      { ...answer({ text: false }), json: () => Promise.reject(new Error("socket hang up")) },
+    ] satisfies ApiResponse[]) {
+      const limiter = createApiLimiter(1);
+      const cache = createApiCache({ baseUrl: BASE, fetchImpl: () => Promise.resolve(bad), env: {}, limiter });
+      expect(await cache.get("/v1/weather-risk", { at: "1,1" }, {})).toEqual({ state: "error" });
+      expect(limiter.stats().inFlight).toBe(0);
+      expect(cache.stats().bytes).toBe(0);
+      // the permit is truly free: a second read is granted it and answers
+      const ok = createApiCache({ baseUrl: BASE, fetchImpl: () => Promise.resolve(answer()), env: {}, limiter });
+      expect((await ok.get("/v1/weather-risk", { at: "1,1" }, {})).state).toBe("fresh");
+      expect(limiter.stats().inFlight).toBe(0);
+    }
+  });
 });

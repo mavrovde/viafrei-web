@@ -6,6 +6,7 @@
  * `motorway-card-retry-script.test.ts`.
  */
 import { readFileSync } from "node:fs";
+import { all, text as nodeText } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApiCache, createApiLimiter } from "../src/api/cache.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
@@ -95,15 +96,25 @@ describe("the card's address", () => {
   });
 });
 
+/** The card's error lines in order (siblings of one parent), each with its text and whether it is hidden. */
+function errorLines(html: string): readonly { readonly text: string; readonly hidden: boolean }[] {
+  const ps = all(html, "section.mwk p.motorway__error");
+  expect(new Set(ps.map((e) => e.parent)).size).toBe(1);
+  const sibs = ps[0]?.parent?.children.filter((n) => "tag" in n) ?? [];
+  const at = sibs.indexOf(ps[0]!);
+  expect(sibs.slice(at, at + ps.length)).toEqual(ps);
+  return ps.map((e) => ({ text: nodeText(e), hidden: "hidden" in e.attrs }));
+}
+
 describe("the card's markup", () => {
   const c = BLOCKS_COPY.de.mw;
   it("a failed read with a retry: the error as before, the loading sentence hidden beside it, the address and the reserved height", () => {
     const html = parkingCard("de", "A3", null, null, [], NOW, null, RETRY);
-    expect(html).toContain(`<p class="motorway__error">${c.parking.error}</p><p class="motorway__error" hidden>${t("de", "tile.loading")}</p>`);
+    expect(errorLines(html)).toEqual([{ text: c.parking.error, hidden: false }, { text: t("de", "tile.loading"), hidden: true }]);
     expect(html).toMatch(/^<section class="pcard mwk mwk--retry" id="mwk-parking" aria-labelledby="mwk-parking-t" data-retry="\/fragment\/motorway-card\?lang=de&amp;road=A3&amp;card=parking" data-retry-waits="1500,3750">/u);
     expect(carriesCardRetry(html)).toBe(true);
     const ch = chargingCard("de", null, NOW, null, undefined, { ...RETRY, href: "/fragment/motorway-card?lang=de&road=A3&card=charging" });
-    expect(ch).toContain(`<p class="motorway__error">${c.charging.error}</p><p class="motorway__error" hidden>`);
+    expect(errorLines(ch)).toEqual([{ text: c.charging.error, hidden: false }, { text: t("de", "tile.loading"), hidden: true }]);
     expect(ch).toContain(`id="mwk-charging" aria-labelledby="mwk-charging-t" data-retry="/fragment/motorway-card?lang=de&amp;road=A3&amp;card=charging"`);
   });
 
