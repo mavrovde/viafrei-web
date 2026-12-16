@@ -56,6 +56,7 @@ import { choiceJunctionsOf, choiceOf } from "./motorway-choice.js";
 import { motorwayViewQuery } from "./motorway.js";
 import { withDeadline } from "./fill.js";
 import { budgetFrom, budgetLeft, withinBudget } from "./page-budget.js";
+import { SETTINGS } from "./settings.js";
 
 /** The rules, by the name each hit is counted under. */
 export const LEGACY_RULES = ["page-word", "motorway", "place-ort", "place-ags", "stretch-lcl"] as const;
@@ -145,7 +146,9 @@ export function countLegacyHit(rule: LegacyRule): void {
 /** A lookup's options: its deadline (the request's own, `withinBudget`). */
 type LookupOptions = { readonly timeoutMs: number };
 
-const moved = (to: string): Response => new Response(null, { status: 301, headers: { location: to, "cache-control": "public, max-age=86400" } });
+/** An old address's 301 max-age (`WEB_LEGACY_REDIRECT_MAX_AGE_S`). */
+const LEGACY_REDIRECT_MAX_AGE_S = SETTINGS.legacyRedirectMaxAgeS;
+const moved = (to: string): Response => new Response(null, { status: 301, headers: { location: to, "cache-control": `public, max-age=${String(LEGACY_REDIRECT_MAX_AGE_S)}` } });
 
 /**
  * The one entry point (`src/middleware.ts`): a 301 for a legacy address, or

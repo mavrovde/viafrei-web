@@ -103,7 +103,7 @@ export const STATION_POI_KINDS = {
 export type StationPoiKind = keyof typeof STATION_POI_KINDS;
 export const STATION_POI_ORDER: readonly StationPoiKind[] = ["pharmacy", "food", "supermarket", "police", "atm", "hotel"];
 /** The stations near one (the main app's neighbour statement): within 25 km, at most five, the station itself left out. */
-export const STATION_NEAR_M = 25_000;
+export const STATION_NEAR_M = SETTINGS.stationNearM;
 export const STATION_NEIGHBOURS = 5;
 /** The junctions near a station: those of the nearby read (15 km), at most twelve, a numbered motorway's only. */
 export const STATION_JUNCTIONS = 12;

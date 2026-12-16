@@ -8,6 +8,7 @@ import { CARD_MORE_HEADERS, cardMoreRoute, cardPagerScript, carriesPager, motorw
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
+import { SETTINGS } from "../src/lib/settings.js";
 
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
 const api = () => ({ cache: createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ fields: "all" }).fetch, env: {} }), timeoutMs: 1000 });
@@ -27,8 +28,8 @@ describe("the card fragment route (#1061; rows #14 and #21 on viafrei-api)", () 
     for (const x of ["roads=1", "roads=x", "roads=100", "roadworks=2", "fuel=2", ""]) expect(placeOpenOf(q(x)), x).toBeNull();
   });
 
-  it("the pager script: the minified text, called with nothing; a page carries it only with a pager fold", () => {
-    expect(cardPagerScript()).toBe(`(${INLINE_SCRIPTS.pager})();`);
+  it("the pager script: the minified text, called with its reload wait (WEB_PAGER_RELOAD_MS); a page carries it only with a pager fold", () => {
+    expect(cardPagerScript()).toBe(`(${INLINE_SCRIPTS.pager})({"reload":${String(SETTINGS.pagerReloadMs)}});`);
     for (const x of ["data-more", "toggle", "vf-pager-live", "aria-live", "focus", "location.reload"]) expect(INLINE_SCRIPTS.pager, x).toContain(x);
     expect(carriesPager('<details class="pcard__more pager" data-more="/x">')).toBe(true);
     expect(carriesPager('<details class="pcard__more">')).toBe(false);

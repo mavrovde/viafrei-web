@@ -7,7 +7,11 @@
 import type { Lang } from "../site/pages.js";
 import { placeSlugsOf, readCatalogue, readExits, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf } from "./sitemap-api.js";
 import { exitsLangXml, motorwaysLangXml, placesLangXml, roadsLangXml, stationsLangXml, statesLangXml } from "../site/sitemaps.js";
-import { sitemapAnswer } from "./sitemap-held.js";
+import { sitemapAnswer, SITEMAP_RETRY_AFTER_S } from "./sitemap-held.js";
+import { SETTINGS } from "./settings.js";
+
+/** The exits' file's Retry-After: its list is the longest read, asked again sooner. */
+const EXITS_RETRY_AFTER_S = SETTINGS.sitemapExitsRetryAfterS;
 
 /** The language files read from the API, in the order the warm-up builds them. Each list reader answers null for an empty list (`placeSlugsOf`, `readMotorwayRoads`, `stationEntriesOf`, `roadEntriesOf`, `stateEntriesOf`): never an empty urlset. */
 export const SITEMAP_FILE_KINDS = ["places", "motorways", "exits", "stations", "roads", "states"] as const;
@@ -29,32 +33,32 @@ export async function sitemapFile(kind: SitemapFileKind, lang: Lang, apiUrl: str
       // the API's catalogue (places of 10 000 people or more, the largest first)
       const rows = await readCatalogue(cache, "places");
       const slugs = rows === null ? null : placeSlugsOf(rows);
-      return sitemapAnswer(key, slugs === null ? null : placesLangXml(lang, slugs), 300);
+      return sitemapAnswer(key, slugs === null ? null : placesLangXml(lang, slugs), SITEMAP_RETRY_AFTER_S);
     }
     case "motorways": {
       // the API's motorway catalogue (GET /v1/motorways)
       const roads = await readMotorwayRoads(cache);
-      return sitemapAnswer(key, roads === null ? null : motorwaysLangXml(lang, roads), 300);
+      return sitemapAnswer(key, roads === null ? null : motorwaysLangXml(lang, roads), SITEMAP_RETRY_AFTER_S);
     }
     case "exits": {
       // the exit list the exit pages' robots read (`readExits`): a held list is answered as held (degraded)
       const list = await readExits(cache);
-      return sitemapAnswer(key, list === null ? null : exitsLangXml(lang, list.entries), 180, list !== null && list.held);
+      return sitemapAnswer(key, list === null ? null : exitsLangXml(lang, list.entries), EXITS_RETRY_AFTER_S, list !== null && list.held);
     }
     case "stations": {
       const rows = await readCatalogue(cache, "stations");
       const list = rows === null ? null : stationEntriesOf(rows);
-      return sitemapAnswer(key, list === null ? null : stationsLangXml(lang, list), 300);
+      return sitemapAnswer(key, list === null ? null : stationsLangXml(lang, list), SITEMAP_RETRY_AFTER_S);
     }
     case "roads": {
       const rows = await readCatalogue(cache, "roads");
       const list = rows === null ? null : roadEntriesOf(rows);
-      return sitemapAnswer(key, list === null ? null : roadsLangXml(lang, list), 300);
+      return sitemapAnswer(key, list === null ? null : roadsLangXml(lang, list), SITEMAP_RETRY_AFTER_S);
     }
     case "states": {
       const rows = await readCatalogue(cache, "states");
       const list = rows === null ? null : stateEntriesOf(rows);
-      return sitemapAnswer(key, list === null ? null : statesLangXml(lang, list), 300);
+      return sitemapAnswer(key, list === null ? null : statesLangXml(lang, list), SITEMAP_RETRY_AFTER_S);
     }
   }
 }

@@ -30,6 +30,10 @@ import { TAGS } from "./dates.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { allNone, esc as escHtml } from "@viafrei/design";
 import { listFormat, numberFormat, pluralRules } from "./intl-formats.js";
+import { SETTINGS } from "./settings.js";
+
+/** How often the freshness signs' ages are repainted in the browser (`WEB_AGES_REPAINT_MS`), in both scripts' configuration. */
+const AGES_REPAINT_MS = SETTINGS.agesRepaintMs;
 
 /**
  * The digest's block registry (`MOTORWAY_KINDS`), in its order — pinned equal by `test/motorway-filter.test.ts`. #987:
@@ -233,7 +237,7 @@ function ages() {
   });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ages); else ages();
-setInterval(ages, 30000);
+setInterval(ages, C.every);
 // After the island's own writes in the same task, before the next paint (a microtask): a later task let the new
 // block paint with no age first (2.6.60 cut).
 ["vf:main", "vf:loaded"].forEach(function (ev) { document.addEventListener(ev, function () { Promise.resolve().then(ages); }); });`;
@@ -244,7 +248,7 @@ setInterval(ages, 30000);
  */
 export function freshAgesScript(lang: Lang): string {
   // #1064: AGES_JS as the build minified it (`src/generated/inline-scripts.json`), its configuration the one argument
-  return `(${INLINE_SCRIPTS.ages})(${JSON.stringify({ lang: TAGS[lang] })});`;
+  return `(${INLINE_SCRIPTS.ages})(${JSON.stringify({ lang: TAGS[lang], every: AGES_REPAINT_MS })});`;
 }
 
 /**
@@ -255,7 +259,7 @@ export function freshAgesScript(lang: Lang): string {
  */
 export function motorwayFilterScript(lang: Lang): string {
   const c = filterCopy(lang);
-  const cfg = { lang: TAGS[lang], kinds: MOTORWAY_FILTER_KINDS, map: MOTORWAY_FILTER_MAP, anchors: MOTORWAY_ANCHOR_KIND, store: MOTORWAY_FILTER_STORE, c };
+  const cfg = { lang: TAGS[lang], every: AGES_REPAINT_MS, kinds: MOTORWAY_FILTER_KINDS, map: MOTORWAY_FILTER_MAP, anchors: MOTORWAY_ANCHOR_KIND, store: MOTORWAY_FILTER_STORE, c };
   // #1064: FILTER_JS as the build minified it (`src/generated/inline-scripts.json`), its configuration the one argument
   return `(${INLINE_SCRIPTS.filter})(${JSON.stringify(cfg).replace(/</g, "\\u003c")});`;
 }

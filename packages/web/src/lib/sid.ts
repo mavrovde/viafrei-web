@@ -38,7 +38,7 @@ export const SID_ACCEPT = "sid-terms-1";
 /** The visitor waits at most this long (owner 2026-10-26, the two-second ceiling). */
 export const SID_DEADLINE_MS = SETTINGS.sidDeadlineMs;
 /** At most this many sites behind one gate (the digest's `SID_MAX_IDS`). */
-export const SID_MAX_IDS = 40;
+export const SID_MAX_IDS = SETTINGS.sidMaxIds;
 
 /** Every answer: one person's click, never cached, never indexed. */
 export const SID_HEADERS: Readonly<Record<string, string>> = {

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { all, first, text as textOf } from "@viafrei/design/testing";
-import { challengePage, DB_PAGE, GUARD_S, overloadGate, PASS_ROUTE, passRoute, solvePass, type OverloadDeps } from "../src/overload/challenge.js";
+import { challengePage, DB_PAGE, GUARD_S, overloadGate, PASS_ROUTE, passRoute, POW_BATCH, solvePass, type OverloadDeps } from "../src/overload/challenge.js";
 import { CHALLENGE_COPY } from "../src/overload/copy.js";
 import { claimedFamily, createCrawlerVerifier, CRAWLER_FAMILIES, UNKNOWN_TTL_MS, UNVERIFIED_TTL_MS, VERDICT_MAX, VERIFIED_TTL_MS, type RangeFetch, type Resolver } from "../src/overload/crawler-verify.js";
 import { createPassBook, leadingZeroBits, PASS_COOKIE, PASS_COOKIE_ATTRIBUTES, PASS_MAX_AGE_S, PASS_MAX_USES, POW_BITS, PASS_KEY_HEX, passKeyFrom, passOf } from "../src/overload/pass.js";
@@ -432,7 +432,7 @@ describe("the challenge script (P4)", () => {
     const c = /data-c="([^"]+)"/.exec(html)![1]!;
     let reloaded = 0;
     let cookie = "";
-    const el = { getAttribute: (k: string) => (k === "data-c" ? c : k === "data-bits" ? String(POW_BITS) : null) };
+    const el = { getAttribute: (k: string) => (k === "data-c" ? c : k === "data-bits" ? String(POW_BITS) : k === "data-batch" ? String(POW_BATCH) : null) };
     const note = { hidden: true };
     const w = {
       document: { getElementById: (id: string) => (id === "vf-pass" ? el : id === "vf-pass-note" ? note : null) },
@@ -462,7 +462,7 @@ describe("the challenge script (P4)", () => {
   const onPage = (c: string, hash: string) => {
     const note = { hidden: true };
     const seen = { posted: 0, reloaded: 0, replaced: [] as string[] };
-    const el = { getAttribute: (k: string) => (k === "data-c" ? c : k === "data-bits" ? String(POW_BITS) : k === "data-guard" ? String(GUARD_S) : null) };
+    const el = { getAttribute: (k: string) => (k === "data-c" ? c : k === "data-bits" ? String(POW_BITS) : k === "data-guard" ? String(GUARD_S) : k === "data-batch" ? String(POW_BATCH) : null) };
     const w = {
       document: { getElementById: (id: string) => (id === "vf-pass" ? el : id === "vf-pass-note" ? note : null) },
       location: { hash, pathname: "/de/station/hamburg-hbf", search: "?platform=5", reload: () => void seen.reloaded++ },

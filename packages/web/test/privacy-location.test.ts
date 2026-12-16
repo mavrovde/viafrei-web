@@ -280,7 +280,7 @@ describe("the privacy notice on the place (#564)", () => {
     expect(island).toMatch(/if \(H\) \{\n      remember\(at, label, "manual", null, k\);/u);
     expect(island).toMatch(/list\.contains\(a\)[^\n]*\{\n\s*supersede\(\);\n\s*remember\(at, name, "manual", null, k\);\n\s*go\(href\);/u);
     // #1170: the same button, while the cards are the visitor's own position, adds that area to the recent places alone
-    expect(island).toMatch(/click\(mineBtn, \(\) => \{\n    const l = located\(\);\n    if \(l !== null\) \{[\s\S]{0,160}addRecent\(l, pillRaw\);[\s\S]{0,400}if \(!onPage \|\| cfg\.server\.at === null\) \{[\s\S]{0,60}remember\(cfg\.server\.at, /u);
+    expect(island).toMatch(/click\(mineBtn, \(\) => \{\n    const l = located\(\);\n    if \(l !== null\) \{[\s\S]{0,160}addRecent\(l, pillRaw\);[\s\S]{0,400}if \(!onPage \|\| SV\.at === null\) \{[\s\S]{0,60}remember\(SV\.at, /u);
     // and one entry is ADDED to the recent list in one place, addRecent(), called by remember() and that click alone (the
     // other two writes are the #706 month stamp and a chip's ×, which only keep or drop entries already there)
     expect((island.match(/addRecent\(/g) ?? []).length).toBe(3);

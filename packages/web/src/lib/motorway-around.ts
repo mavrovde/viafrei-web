@@ -39,7 +39,7 @@ import { SETTINGS } from "./settings.js";
 
 /** The radius chips (km) and the default, pinned by test/motorway-around.test.ts. */
 export const AROUND_CHIPS_KM = [5, 10, 25, 50, 100] as const;
-export const AROUND_DEFAULT_KM = 25;
+export const AROUND_DEFAULT_KM = SETTINGS.aroundDefaultKm;
 export const AROUND_MIN_KM = 1;
 export const AROUND_MAX_KM = 100;
 const HOWS = new Set(["browser", "ip", "manual", "saved"]);

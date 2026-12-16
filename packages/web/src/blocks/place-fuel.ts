@@ -46,9 +46,9 @@ export const MTSK_NOTE =
   "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt.";
 
 /** The main app's inner ring (`FUEL_CARD_NEAR_M`), asked first. */
-export const FUEL_NEAR_RADIUS_M = 5_000;
+export const FUEL_NEAR_RADIUS_M = SETTINGS.fuelNearRadiusM;
 /** The main app's outer ring (`FUEL_CARD_MAX_M`), asked when the inner one holds no station. */
-export const FUEL_OUTER_RADIUS_M = 10_000;
+export const FUEL_OUTER_RADIUS_M = SETTINGS.fuelOuterRadiusM;
 /** The ruling's bound: no read ever asks a wider radius. */
 export const FUEL_MAX_RADIUS_M = 25_000;
 /** The stations listed whatever their prices (the main app's `FUEL_CARD_NEAREST`). */

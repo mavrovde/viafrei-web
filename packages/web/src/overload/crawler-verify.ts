@@ -28,6 +28,9 @@ import { AI_ASSISTANTS } from "../site/crawlers.js";
 import { readDeadline } from "../lib/read-deadline.js";
 import { SETTINGS } from "../lib/settings.js";
 
+/** How long one operator's published ranges may take to read (`WEB_CRAWLER_RANGES_TIMEOUT_MS`). */
+const RANGES_TIMEOUT_MS = SETTINGS.crawlerRangesTimeoutMs;
+
 export const VERIFIED_TTL_MS = SETTINGS.verifiedTtlMs;
 export const UNVERIFIED_TTL_MS = SETTINGS.unverifiedTtlMs;
 /** #1205 review: a lookup that could not answer (a timeout, no range file read) is held as unverified this long, so a
@@ -164,7 +167,7 @@ export function createCrawlerVerifier(o: { readonly resolver?: Resolver; readonl
   // one file that cannot be read costs its own ranges, never the others'
   // #1205 review: a moved list is unreadable, never followed — the operator's own URL or nothing
   const readRanges = (url: string): Promise<RangesDoc | null> => {
-    const deadline = readDeadline(5_000);
+    const deadline = readDeadline(RANGES_TIMEOUT_MS);
     return fetchRanges(url, { signal: deadline.signal, redirect: "error" })
       .then((res) => (res.ok ? (res.json() as Promise<RangesDoc>) : null))
       .catch(() => null)

@@ -1862,7 +1862,7 @@ describe("the island on a motorway page (#890: the same ladder, asking for 'arou
   });
 
   // 2.3.11 (owner 2026-10-21): "it must be visible only for the current position if the user wants to provide it".
-  const mwR = (server: IslandConfig["server"], r: number): IslandConfig => ({ ...cfg(server), around: { road: "A7", r, rd: 25, follow: true } });
+  const mwR = (server: IslandConfig["server"], r: number): IslandConfig => ({ ...cfg(server), around: { road: "A7", r, follow: true } });
   it("2.3.11: the radius is the visitor's own position's only — a standing grant shows it and asks at the address's radius", async () => {
     const f = fakeWindow({ permission: "granted", position: { latitude: 51.31, longitude: 9.49 } });
     await run(f, mwR({ source: "none", at: null, label: null }, 10));
@@ -2125,7 +2125,7 @@ describe("#1113 the position choice is kept on every click that changes it and r
     expect(g.events).toEqual(["ip"]);
   });
   describe("a motorway road page applies the kept choice (AC 4)", () => {
-    const mw = (server: IslandConfig["server"]): IslandConfig => ({ ...cfg(server), around: { road: "A9", r: 25, rd: 25, follow: true } });
+    const mw = (server: IslandConfig["server"]): IslandConfig => ({ ...cfg(server), around: { road: "A9", r: 25, follow: true } });
     it("a kept Ganz Deutschland: the whole road — the IP block goes, nothing is asked, no radius", async () => {
       const f = fakeWindow({ permission: "granted", position: { latitude: 48.1, longitude: 11.5 }, withSheet: true, withHead: true, stored: { "viafrei.place": { at: null, label: "", how: "germany", back: neuried } } });
       f.els["place-slot"]!.innerHTML = '<section class="mwa">IP</section>';
@@ -2496,7 +2496,7 @@ describe("#1112 recent chips are links by the pill's rule; place-live speaks the
       ["/de", cfg({ source: "ip", at: "ags:05315000", label: "Köln" })],
       ["/de", cfg({ source: "none", at: null, label: null })],
       ["/de/place/koeln", cfg({ source: "page", at: "ags:05315000", label: "Köln" })],
-      ["/de/autobahn/a7", { ...cfg({ source: "ip", at: "pt:51.31,9.4875", label: "Kassel" }), around: { road: "A7", r: 25, rd: 25, follow: true } }],
+      ["/de/autobahn/a7", { ...cfg({ source: "ip", at: "pt:51.31,9.4875", label: "Kassel" }), around: { road: "A7", r: 25, follow: true } }],
     ];
     for (const [pathname, c] of loads)
       for (const permission of ["prompt", "granted", "denied"] as const) {

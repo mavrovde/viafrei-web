@@ -428,8 +428,11 @@ export function securityTxt(releaseDate: string = catalogue.release.date): strin
 }
 
 /** The headers every discovery file is served with: plain, cacheable for an hour like robots.txt. */
-export const TEXT_HEADERS = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } as const;
-export const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } as const;
+/** The discovery files' Cache-Control (`WEB_DISCOVERY_MAX_AGE_S`): robots.txt, llms.txt, the JSON cards. */
+export const DISCOVERY_MAX_AGE_S = SETTINGS.discoveryMaxAgeS;
+export const DISCOVERY_CACHE = `public, max-age=${String(DISCOVERY_MAX_AGE_S)}`;
+export const TEXT_HEADERS = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": DISCOVERY_CACHE } as const;
+export const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": DISCOVERY_CACHE } as const;
 /**
  * The server card's headers: JSON's, plus the card's CORS rule as
  * mcp.viafrei.de applies it (`app.ts`, SEP-2127) — `*`, because the card is
