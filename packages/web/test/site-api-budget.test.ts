@@ -151,8 +151,9 @@ describe("the limiter", () => {
       expect(Date.now() - s0).toBeLessThan(300);
       // the refusal's diagnostics: one permit in flight, held since the first read started; nothing else queued
       const p = apiProblemsNow() ?? {};
-      expect(Object.keys(p).sort()).toEqual(["limiter", "limiter_in_flight", "limiter_late_ms", "limiter_oldest_ms", "limiter_queued"]);
-      expect(p).toMatchObject({ limiter: 1, limiter_in_flight: 1, limiter_queued: 0 });
+      expect(Object.keys(p).sort()).toEqual(["limiter", "limiter_cold", "limiter_in_flight", "limiter_late_ms", "limiter_oldest_ms", "limiter_queued"]);
+      // no copy held for the key: a cold refusal (the block's error), told apart from one a stale copy answered
+      expect(p).toMatchObject({ limiter: 1, limiter_cold: 1, limiter_in_flight: 1, limiter_queued: 0 });
       expect(p.limiter_oldest_ms).toBeGreaterThanOrEqual(300 - LIMITER_MIN_START_MS - 20);
       release();
       expect(await first).toEqual({ state: "error" });
@@ -167,7 +168,7 @@ describe("the limiter", () => {
     await withApiProblems(async () => {
       expect(await cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: 50 })).toEqual({ state: "error" });
       // refused at once with no wait left: told apart from a queued read's refusal, with the limiter idle
-      expect(apiProblemsNow()).toEqual({ limiter: 1, limiter_no_time: 1, limiter_in_flight: 0, limiter_queued: 0, limiter_oldest_ms: 0 });
+      expect(apiProblemsNow()).toEqual({ limiter: 1, limiter_cold: 1, limiter_no_time: 1, limiter_in_flight: 0, limiter_queued: 0, limiter_oldest_ms: 0 });
     });
     expect(calls).toBe(0);
     expect(cache.stats().apiCalls).toBe(0);

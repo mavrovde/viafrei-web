@@ -17,6 +17,7 @@
  * Off the V8 heap, and so not counted here: the held pages and sitemaps (`page-held.ts`, `sitemap-held.ts`), kept
  * as gzip in Buffers of their own.
  */
+import { readFileSync } from "node:fs";
 import { getHeapStatistics } from "node:v8";
 import { SETTINGS } from "./settings.js";
 
@@ -33,7 +34,8 @@ function flagValue(flag: string, flags: readonly string[], i: number): string | 
 
 /** A size flag of V8 (`--max-old-space-size=96`, `--max_old_space_size 96`), MiB, from the process's flags; null when not given. The last one given wins, as in V8. */
 function sizeFlag(name: string, flags: readonly string[]): number | null {
-  const forms = [name, name.replaceAll("-", "_")];
+  // V8 takes a flag with dashes or underscores after its leading "--" (`--max_old_space_size`)
+  const forms = [name, `--${name.slice(2).replaceAll("-", "_")}`];
   let found: number | null = null;
   for (let i = 0; i < flags.length; i++) {
     for (const form of forms) {
@@ -54,6 +56,44 @@ export function oldSpaceOf(heapLimitBytes: number, execArgv: readonly string[], 
   if (old !== null) return Math.min(old * MiB, heapLimitBytes);
   const semi = sizeFlag("--max-semi-space-size", flags) ?? DEFAULT_SEMI_SPACE_MIB;
   return Math.max(heapLimitBytes - 3 * semi * MiB, Math.floor(heapLimitBytes / 2));
+}
+
+/**
+ * The whole V8 heap an explicit `--max-old-space-size` fixes (the old space and three semi-spaces), bytes, or null when
+ * the process was given no old-space size: V8 then sizes its heap from the container's memory by itself.
+ */
+export function explicitHeapBytesOf(execArgv: readonly string[], nodeOptions: string | undefined): number | null {
+  const flags = [...(nodeOptions ?? "").split(/\s+/u).filter((x) => x !== ""), ...execArgv];
+  const old = sizeFlag("--max-old-space-size", flags);
+  if (old === null) return null;
+  return (old + 3 * (sizeFlag("--max-semi-space-size", flags) ?? DEFAULT_SEMI_SPACE_MIB)) * MiB;
+}
+
+/** The container's memory limit, bytes (cgroup v2 `memory.max`, else v1 `memory.limit_in_bytes`), or null without one. */
+export function containerMemoryLimitOf(read: (path: string) => string | null): number | null {
+  for (const path of ["/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"]) {
+    const v = read(path)?.trim();
+    // cgroup v1 writes a page-rounded maximum of the 64-bit range for "no limit"
+    if (v !== undefined && /^\d+$/u.test(v) && Number(v) < 2 ** 60) return Number(v);
+  }
+  return null;
+}
+
+/** The part of the container's memory limit the whole V8 heap must leave free (`checkPodMemory`). */
+export const POD_MEMORY_HEADROOM = SETTINGS.podMemoryHeadroomFraction;
+
+/**
+ * Refuses a heap the container cannot hold with `headroom` of its memory to spare: the whole V8 heap an explicit
+ * old-space size fixes (`explicitHeapBytesOf`) must be at most (1 − `headroom`) of the container's limit. The rest is
+ * the process off the heap: the held pages' gzip buffers, the code, the sockets. Nothing is checked without both.
+ * Prod 2026-12-16: 256 MiB old space + 24 MiB young generation = 280 MiB of the web pod's 512 MiB, 0.55 (the bound
+ * at the default 0.3 is 358 MiB); the pod used 321 to 334 MiB with its API cache full.
+ */
+export function checkPodMemory(heapBytes: number | null, limitBytes: number | null, headroom: number = POD_MEMORY_HEADROOM): void {
+  if (heapBytes === null || limitBytes === null) return;
+  if (heapBytes > (1 - headroom) * limitBytes) {
+    throw new Error(`heap budget: the V8 heap (${String(heapBytes)} bytes) must leave ${String(headroom)} of the container's memory limit (${String(limitBytes)} bytes) free`);
+  }
 }
 
 /** This process's heap limit, bytes, read once at load. */
@@ -84,6 +124,17 @@ export function checkHeapShares(shares: Readonly<Record<string, number>>): void 
   if (sum > 1 - HEAP_HEADROOM_FRACTION + 1e-9) throw new Error(`heap budget: the shares leave less than ${String(HEAP_HEADROOM_FRACTION)} of the old space as headroom`);
 }
 checkHeapShares(HEAP_SHARES);
+checkPodMemory(
+  explicitHeapBytesOf(process.execArgv, process.env["NODE_OPTIONS"]),
+  containerMemoryLimitOf((path) => {
+    try {
+      return readFileSync(path, "utf8");
+    } catch {
+      // no such cgroup file: not in a container with that controller, so no limit to hold the heap to
+      return null;
+    }
+  }),
+);
 
 /** A store's budget, bytes: its share of `oldSpaceBytes`, never above `ceilingBytes` (its fixed budget before #116). */
 export function heapShareBytes(store: HeapStore, ceilingBytes: number, oldSpaceBytes: number = OLD_SPACE_BYTES): number {

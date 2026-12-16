@@ -333,8 +333,9 @@ describe("a failed card is that card's error alone", () => {
   });
 });
 
-describe("a no-store bundle costs no more reads than its cards' single reads (WEB_API_DEFAULT_FRESH_MS)", () => {
-  const FRESH = SITE_CACHE_RULES[PLACE_CARDS_PATH]!.freshMs;
+describe("a no-store bundle costs no more reads than its cards' single reads (WEB_PLACE_CARDS_BARE_FRESH_MS)", () => {
+  // a no-store bundle has no max-age: it is kept for the rule's bare fresh time, the default rule's by default
+  const FRESH = SITE_CACHE_RULES[PLACE_CARDS_PATH]!.bareFreshMs!;
   const AT = "50.93836,6.95513";
   // an empty disabled-bays answer credits no source, so the API's answer has no ETag and the bundle is no-store
   const emptyBays = (): MockReply => {
@@ -343,7 +344,8 @@ describe("a no-store bundle costs no more reads than its cards' single reads (WE
   };
   const bundles = (m: ApiMock): number => m.calls.filter((c) => c.operationId === "listPlaceCards").length;
 
-  it("the fresh time is the default rule's, WEB_API_DEFAULT_FRESH_MS", () => {
+  it("the fresh time is WEB_PLACE_CARDS_BARE_FRESH_MS, by default the default rule's (WEB_API_DEFAULT_FRESH_MS)", () => {
+    expect(FRESH).toBe(SETTING_SPECS.placeCardsBareFreshMs.def);
     expect(FRESH).toBe(SETTING_SPECS.apiDefaultFreshMs.def);
   });
 

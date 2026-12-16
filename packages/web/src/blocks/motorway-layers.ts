@@ -27,7 +27,7 @@ import { numberFormat, pluralRules } from "../lib/intl-formats.js";
 import { chargingBlockHtml, type Point, type PointState, type Site } from "./charging-page.js";
 import { mapPart } from "./map-app.js";
 import { distanceText } from "./place-fuel.js";
-import { cardHtml, freshHtml, freshIcon, listHtml } from "./motorway-card.js";
+import { cardErrorHtml, cardHtml, freshHtml, freshIcon, listHtml, type CardRetry } from "./motorway-card.js";
 import { sidRoadGateHtml } from "../lib/sid.js";
 import { keptOf, youListHtml, type PageYou } from "./motorway-you.js";
 import { junctionNameHtml } from "./junction-name.js";
@@ -321,10 +321,12 @@ function osmParkingHtml(lang: Lang, carParks: BlockRead, rows: readonly Record<s
  * A listed site whose reading viafrei-api withholds behind the SID terms (`termsRequired`) stands without its figure, and
  * the card carries today's gate under the source lines (#707): the button, the terms, the road and those sites' ids.
  */
-export function parkingCard(lang: Lang, road: string, parking: BlockRead | null, carParks: BlockRead | null, js: readonly LayerJunction[], now: Date, you: PageYou | null = null): string {
+export function parkingCard(lang: Lang, road: string, parking: BlockRead | null, carParks: BlockRead | null, js: readonly LayerJunction[], now: Date, you: PageYou | null = null, retry?: CardRetry): string {
   const c = BLOCKS_COPY[lang].mw;
   const title = c.cards.kind.parking;
-  if (parking === null || !Array.isArray(parking.data)) return cardHtml(lang, "parking", title, null, parking === null ? "" : freshHtml(lang, parking, now), `<p class="motorway__error">${esc(c.parking.error)}</p>`);
+  // a read that failed with no copy held (null) is asked again by the browser when the page offers it (`retry`)
+  if (parking === null) return cardHtml(lang, "parking", title, null, "", cardErrorHtml(lang, c.parking.error, retry), retry === undefined ? {} : { retry });
+  if (!Array.isArray(parking.data)) return cardHtml(lang, "parking", title, null, freshHtml(lang, parking, now), `<p class="motorway__error">${esc(c.parking.error)}</p>`);
   const rowsAll = parking.data.filter(isObj);
   const all = rowsAll.filter((x) => shareAlikeOf(parking, x) === null);
   const saBlocks = (["trucklounge", "nrw_pr"] as const).flatMap((db) => {
@@ -531,10 +533,11 @@ function barRowOf(x: Readonly<Record<string, unknown>>): Readonly<Record<string,
   return { operator: x["operator"] ?? null, chargePoints };
 }
 
-export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: PageYou | null = null, bar?: MotorwayChargingBar): string {
+export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: PageYou | null = null, bar?: MotorwayChargingBar, retry?: CardRetry): string {
   const c = BLOCKS_COPY[lang].mw;
   const title = c.cards.kind.charging;
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["sites"])) return cardHtml(lang, "charging", title, null, r === null ? "" : freshHtml(lang, r, now), `<p class="motorway__error">${esc(c.charging.error)}</p>`);
+  if (r === null) return cardHtml(lang, "charging", title, null, "", cardErrorHtml(lang, c.charging.error, retry), retry === undefined ? {} : { retry });
+  if (!isObj(r.data) || !Array.isArray(r.data["sites"])) return cardHtml(lang, "charging", title, null, freshHtml(lang, r, now), `<p class="motorway__error">${esc(c.charging.error)}</p>`);
   const all = r.data["sites"].filter(isObj).flatMap((x, i) => {
     const s = chargingSiteOf(x);
     return s === null ? [] : [{ s, x, i }];

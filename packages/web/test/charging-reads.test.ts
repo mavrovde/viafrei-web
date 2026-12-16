@@ -119,9 +119,13 @@ describe("the API reads of one charging page", () => {
     expect(again).not.toContain("getDrivingRules");
     expect(again).not.toContain("listSpeedCameras");
     expect(again).not.toContain("describeLocation");
-    // the default rule's life (30 s) is past: the live reads are asked again
+    // the default rule's life (30 s) is past: the live reads on it are asked again; the parking and charging lists
+    // nearby (`/v1/parking-options`, `/v1/charging-options`) have their own fresh times (WEB_PARKING_FRESH_MS,
+    // WEB_CHARGING_FRESH_MS, two minutes by default) and are kept
     expect(again).toContain("getChargingSite");
-    expect(again).toHaveLength(14 - 3);
+    expect(again).not.toContain("listParkingOptions");
+    expect(again).not.toContain("listChargingOptions");
+    expect(again).toHaveLength(14 - 3 - 4);
   });
 
   it("a neighbouring site of the same speed cell, its page read next, does not ask the speed cameras again", async () => {

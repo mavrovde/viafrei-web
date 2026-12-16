@@ -33,7 +33,8 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { directionHtml, entryHtml, footnoteHtml, sourceNames, whereHtml, type Situation } from "./entry.js";
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
-import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.js";
+import { cardHtml, freshHtml, layoutCardsHtml, listHtml, type CardRetry } from "./motorway-card.js";
+import { CARD_RETRY_WAITS_MS, motorwayRetryHref, type CardRetryKind } from "../lib/motorway-retry-href.js";
 import { MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditionsPages, wholeListEndsAt, type ChargingAsk } from "./motorway-pager.js";
 import { CUT_CARD_CLASS, pageCard, wholeListLink, type CardPaging } from "./motorway-card-pager.js";
 import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
@@ -1179,6 +1180,14 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // no corridor — said once, plainly, and no card placed along it (parking, charging, cameras, speed, fuel, towns)
   const noCourse = junctions !== null && junctions.length === 0 && (lines === null || (pathsOf(lines.data).get(road) ?? "") === "");
   const coursed = (xs: readonly string[]): readonly string[] => (noCourse ? [] : xs);
+  // a live card whose read failed with no copy held is asked again by the browser (`lib/motorway-retry.ts`): only on the
+  // road page and its exit pages, whose card the fragment writes from the same reads; never for a choice, a layer
+  // choice or a position, nor for a card opened by its no-script pager
+  const retryOf = (card: CardRetryKind): CardRetry | undefined => {
+    if (you !== null || chosen !== null || layers !== null || (paging !== null && paging.open !== null)) return undefined;
+    const href = motorwayRetryHref(lang, road, segment ?? null, card);
+    return href === null ? undefined : { href, waitsMs: CARD_RETRY_WAITS_MS };
+  };
   const allCards = [
     ...(shown("live") ? live.cards : []),
     ...(shown("crossings") ? [crossingsCard(lang, road, crossings, now, stretch !== null, junctions)] : []),
@@ -1187,8 +1196,8 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     ...(shown("weather") ? [weatherCard(lang, weather, now)] : []),
     ...(shown("roadWeather") ? [roadWeatherCard(lang, roadWeather, now)] : []),
     ...coursed([
-      ...(shown("parking") ? [parkingCard(lang, road, parking, carParks, js, now, you)] : []),
-      ...(shown("charging") ? [chargingCard(lang, charging, now, you, you === null ? (reads.chargingBar ?? { filter: NO_CHARGING_FILTER, circle: null }) : undefined)] : []),
+      ...(shown("parking") ? [parkingCard(lang, road, parking, carParks, js, now, you, retryOf("parking"))] : []),
+      ...(shown("charging") ? [chargingCard(lang, charging, now, you, you === null ? (reads.chargingBar ?? { filter: NO_CHARGING_FILTER, circle: null }) : undefined, retryOf("charging"))] : []),
       ...(shown("cameras") ? [by.cameras] : []),
       fuelCard(lang),
       citiesCard(lang, road, places, now),
