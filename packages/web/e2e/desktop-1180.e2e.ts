@@ -67,6 +67,9 @@ async function open(path: string, viewport: { readonly width: number; readonly h
   await ctx.route(THIRD_PARTY, (r) => r.fulfill({ status: 204, body: "" }));
   const page = await ctx.newPage();
   await page.goto(url(path));
+  // the blocks below the first screen are held back until the whole sheet has come (`lib/late-sheet.ts`): measured
+  // once it has, as a visitor sees them
+  await page.waitForFunction(() => document.querySelector(".vf-hold") === null);
   return { ctx, page };
 }
 

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { LATE_SCRIPTS_CACHE, LATE_SCRIPTS_ROUTE, lateScriptsFile, lateScriptsFileText, lateScriptsRewriter, lateScriptsSrc, lateScriptsVersion, queuedCall } from "../src/lib/late-scripts.js";
+import { LATE_SCRIPTS_CACHE, LATE_SCRIPTS_ROUTE, STAYS_INLINE, lateScriptsFile, lateScriptsFileText, lateScriptsRewriter, lateScriptsSrc, lateScriptsVersion, queuedCall } from "../src/lib/late-scripts.js";
 import { lateSheetScript } from "../src/lib/late-sheet.js";
 
 const HOLD = `<script>${lateSheetScript("/_astro/s.css")}</script>`;
@@ -26,39 +26,42 @@ describe("lib/late-scripts: the scripts below the hold as one file", () => {
     expect(lateScriptsFile(new Request(`http://shell${lateScriptsSrc()}`, { method: "POST" })).status).toBe(405);
   });
 
-  it("the file carries every build function but the island's, which has its own file", () => {
+  it("the file carries every build function but the island's (its own file) and the desk's (the desktop's paint gate waits for it)", () => {
     const text = lateScriptsFileText();
+    expect([...STAYS_INLINE].sort()).toEqual(["desk", "island"]);
     for (const [n, fn] of Object.entries(INLINE_SCRIPTS)) {
-      if (n === "island") expect(text).not.toContain(fn);
+      if (n === "island" || n === "desk") expect(text, n).not.toContain(fn);
       else expect(text, n).toContain(`${n}:${fn}`);
     }
+    // the desk's script is left in the page
+    expect(queuedCall(call("desk", "1"))).toBeNull();
   });
 
   it("a build function called with arguments becomes its queued call; any other script is none", () => {
-    expect(queuedCall(call("desk", '{"a":1}, "x"'))).toBe(`(self.vfQ=self.vfQ||[]).push(f=>f.desk({"a":1}, "x"))`);
+    expect(queuedCall(call("topics", '{"a":1}, "x"'))).toBe(`(self.vfQ=self.vfQ||[]).push(f=>f.topics({"a":1}, "x"))`);
     expect(queuedCall(`(${INLINE_SCRIPTS.refresh})();`)).toBe("(self.vfQ=self.vfQ||[]).push(f=>f.refresh())");
     // no `;` at the end, and a trailing space
     expect(queuedCall(`(${INLINE_SCRIPTS.ages})(1) `)).toBe("(self.vfQ=self.vfQ||[]).push(f=>f.ages(1))");
     expect(queuedCall("(()=>{const w=window})();")).toBeNull();
     expect(queuedCall(`(${INLINE_SCRIPTS.island})(window);`)).toBeNull();
     // the function alone, not called
-    expect(queuedCall(`(${INLINE_SCRIPTS.desk});`)).toBeNull();
+    expect(queuedCall(`(${INLINE_SCRIPTS.topics});`)).toBeNull();
   });
 
   it("queues the build functions after the hold's script only; a page without a hold passes as it is", () => {
     const before = `<script>${call("placehead", "1")}</script>`;
-    const after = `<script>${call("desk", "2")}</script><script type="application/ld+json">{}</script><script>(()=>{})();</script>`;
+    const after = `<script>${call("topics", "2")}</script><script type="application/ld+json">{}</script><script>(()=>{})();</script>`;
     const r = lateScriptsRewriter();
     const out = r(`<head>${before}</head><body>${HOLD}${after}`);
     expect(out).toContain(before);
     expect(out).toContain(HOLD);
-    expect(out).toContain("<script>(self.vfQ=self.vfQ||[]).push(f=>f.desk(2))</script>");
-    expect(out).not.toContain(INLINE_SCRIPTS.desk);
+    expect(out).toContain("<script>(self.vfQ=self.vfQ||[]).push(f=>f.topics(2))</script>");
+    expect(out).not.toContain(INLINE_SCRIPTS.topics);
     expect(out).toContain('<script type="application/ld+json">{}</script><script>(()=>{})();</script>');
     // a later piece of the same page is queued too
     expect(r(`<script>${call("ages", "3")}</script>`)).toBe("<script>(self.vfQ=self.vfQ||[]).push(f=>f.ages(3))</script>");
     // another page, no hold: nothing changes
-    const plain = `<body><script>${call("desk", "2")}</script>`;
+    const plain = `<body><script>${call("topics", "2")}</script>`;
     expect(lateScriptsRewriter()(plain)).toBe(plain);
   });
 
@@ -66,13 +69,13 @@ describe("lib/late-scripts: the scripts below the hold as one file", () => {
     const self: { vfQ?: unknown } = {};
     const runs: string[] = [];
     const thrown: (() => void)[] = [];
-    const fns = { desk: (a: string) => runs.push(`desk ${a}`), ages: () => { throw new Error("ages broke"); }, refresh: () => runs.push("refresh") };
+    const fns = { topics: (a: string) => runs.push(`topics ${a}`), ages: () => { throw new Error("ages broke"); }, refresh: () => runs.push("refresh") };
     // the queue the page filled, as its scripts write it
     const push = (src: string): void => {
       // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the page's own text, run as the browser runs it
       new Function("self", src)(self);
     };
-    push(queuedCall(call("desk", '"one"'))!);
+    push(queuedCall(call("topics", '"one"'))!);
     push(queuedCall(call("ages", ""))!);
     expect(runs).toEqual([]);
     // the file, its functions replaced by stand-ins of the same names
@@ -80,9 +83,9 @@ describe("lib/late-scripts: the scripts below the hold as one file", () => {
     expect(text).toContain("const f=FNS;");
     // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the file's own text, run as the browser runs it
     new Function("self", "FNS", "setTimeout", text)(self, fns, (cb: () => void) => thrown.push(cb));
-    expect(runs).toEqual(["desk one"]);
+    expect(runs).toEqual(["topics one"]);
     push(queuedCall(call("refresh", ""))!);
-    expect(runs).toEqual(["desk one", "refresh"]);
+    expect(runs).toEqual(["topics one", "refresh"]);
     // the error is thrown again in its own task: the browser reports it as it did inline
     expect(thrown).toHaveLength(1);
     expect(() => thrown[0]!()).toThrow("ages broke");

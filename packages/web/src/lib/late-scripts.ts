@@ -16,8 +16,16 @@ import { createHash } from "node:crypto";
 import { INLINE_SCRIPTS, type InlineScriptName } from "./inline-scripts.js";
 import { LATE_SHEET_HOLD } from "./late-sheet.js";
 
-/** The functions the file carries: every build function but the location island's (its own file, `location/island.ts`). */
-const LATE_NAMES = (Object.keys(INLINE_SCRIPTS) as InlineScriptName[]).filter((n) => n !== "island").sort();
+/**
+ * The build functions that stay in the page: the location island's (its own file, `location/island.ts`), and the
+ * desk's — a desktop dashboard's blocks wait unpainted until it has laid them out (the paint gate, `data-desk-on`),
+ * the first screen's among them, so from the file it delayed a desktop's first paint by the file's round trip (lab,
+ * desktop: station 391 -> 497 ms).
+ */
+export const STAYS_INLINE: ReadonlySet<InlineScriptName> = new Set(["island", "desk"]);
+
+/** The functions the file carries. */
+const LATE_NAMES = (Object.keys(INLINE_SCRIPTS) as InlineScriptName[]).filter((n) => !STAYS_INLINE.has(n)).sort();
 
 export const LATE_SCRIPTS_ROUTE = "/fragment/late.js";
 
