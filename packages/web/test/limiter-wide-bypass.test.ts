@@ -9,7 +9,7 @@
  *  - lane order holds for the reads that start past it;
  *  - the default is a validated setting, and 0 is strictly first in, first out (the rollback).
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createApiLimiter, LIMITER_WIDE_BYPASS_MS } from "../src/api/cache.js";
 import { readSettings, SETTING_SPECS } from "../src/lib/settings.js";
 
@@ -54,40 +54,123 @@ describe("the limiter lets reads that fit start past a wide head that does not, 
   });
 
   it("the starvation bound: past its bypass time no read starts past the wide head, so it starts as soon as the reads in flight answer", async () => {
-    const BYPASS = 60;
-    const HOLD = 30;
-    const l = createApiLimiter(4, { wideBypassMs: BYPASS });
-    const order: string[] = [];
-    const held = await l.acquire("card", 5_000);
-    const t0 = Date.now();
-    let bundleAt = -1;
-    const bundle = l.acquire("card", 5_000, 4).then((r) => ((bundleAt = Date.now() - t0), order.push("bundle"), r));
-    // a stream of single reads, one every 10 ms for 400 ms, each answering after HOLD ms: enough to keep the bundle out for ever
-    const stream: Promise<void>[] = [];
-    for (let n = 0; n < 40; n++) {
-      stream.push(
-        l.acquire("card", 5_000).then(async (r) => {
-          order.push(`card${String(n)}`);
-          await sleep(HOLD);
-          r?.();
-        }),
-      );
-      if (n === 1) held!();
-      await sleep(10);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setImmediate", "performance"] });
+    try {
+      const BYPASS = 60;
+      const HOLD = 30;
+      const l = createApiLimiter(4, { wideBypassMs: BYPASS });
+      const order: string[] = [];
+      const held = await l.acquire("card", 5_000);
+      const t0 = performance.now();
+      let bundleAt = -1;
+      const bundle = l.acquire("card", 5_000, 4).then((r) => ((bundleAt = performance.now() - t0), order.push("bundle"), r));
+      // a stream of single reads, one every 10 ms for 400 ms, each answering after HOLD ms: enough to keep the bundle out for ever
+      const stream: Promise<void>[] = [];
+      for (let n = 0; n < 40; n++) {
+        stream.push(
+          l.acquire("card", 5_000).then(async (r) => {
+            order.push(`card${String(n)}`);
+            await new Promise((res) => setTimeout(res, HOLD));
+            r?.();
+          }),
+        );
+        if (n === 1) held!();
+        await vi.advanceTimersByTimeAsync(10);
+      }
+      const b = await bundle;
+      expect(b).not.toBeNull();
+      // the last read let past it started before its bypass time ended and answered HOLD later: the bundle started then
+      expect(bundleAt).toBeGreaterThanOrEqual(BYPASS);
+      expect(bundleAt).toBeLessThanOrEqual(BYPASS + HOLD);
+      // reads did start past it meanwhile
+      expect(order.indexOf("bundle")).toBeGreaterThan(0);
+      b!();
+      await vi.advanceTimersByTimeAsync(2_000);
+      await Promise.all(stream);
+      // and the stream went on after it: every read started once
+      expect(order).toHaveLength(41);
+      expect(order.indexOf("bundle")).toBeLessThan(40);
+      expect(l.stats()).toMatchObject({ inFlight: 0, queued: 0 });
+    } finally {
+      vi.useRealTimers();
     }
-    const b = await bundle;
-    expect(b).not.toBeNull();
-    // the bundle started within its bypass time and one hold of the reads in flight (with the timers' slack)
-    expect(bundleAt).toBeGreaterThanOrEqual(BYPASS);
-    expect(bundleAt).toBeLessThan(BYPASS + HOLD + 120);
-    // reads did start past it meanwhile
-    expect(order.indexOf("bundle")).toBeGreaterThan(0);
-    b!();
-    await Promise.all(stream);
-    // and the stream went on after it: every read started once
-    expect(order).toHaveLength(41);
-    expect(order.indexOf("bundle")).toBeLessThan(40);
-    expect(l.stats()).toMatchObject({ inFlight: 0, queued: 0 });
+  });
+
+  it("the bound holds for every wide read past its bypass time, not the head alone: behind a young head of an earlier lane, nothing starts past an aged bundle", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setImmediate", "performance"] });
+    try {
+      const l = createApiLimiter(4, { wideBypassMs: 50 });
+      const order: string[] = [];
+      const held = await Promise.all([1, 2, 3, 4].map(() => l.acquire("card", 5_000)));
+      const bundle = l.acquire("card", 5_000, 4).then((r) => (order.push("bundle"), r));
+      await vi.advanceTimersByTimeAsync(60);
+      // the page's own read of two permits, young, heads the queue now; a single card read behind both
+      const wide = l.acquire("first", 5_000, 2).then((r) => (order.push("wide"), r));
+      const card = l.acquire("card", 5_000).then((r) => (order.push("card"), r));
+      held[0]!();
+      await vi.advanceTimersByTimeAsync(0);
+      // one permit free, the young head needs two: the single card read would fit, but the aged bundle holds it back
+      expect(order).toEqual([]);
+      expect(l.stats()).toMatchObject({ inFlight: 3, queued: 3 });
+      held[1]!();
+      const w = await wide;
+      held[2]!();
+      held[3]!();
+      w!();
+      const b = await bundle;
+      expect(order).toEqual(["wide", "bundle"]);
+      b!();
+      (await card)!();
+      expect(order).toEqual(["wide", "bundle", "card"]);
+      expect(l.stats()).toMatchObject({ inFlight: 0, queued: 0 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("the bound holds under the card lane's fair share: an aged bundle the fair share does not make the head is not passed by a single read", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setImmediate", "performance"] });
+    try {
+      const a = {};
+      const b = {};
+      const c = {};
+      let page: object = a;
+      const l = createApiLimiter(4, { wideBypassMs: 50, fairShare: true, ownerOf: () => page });
+      const order: string[] = [];
+      // page A holds every permit and queues its bundle of three
+      const held = await Promise.all([1, 2, 3, 4].map(() => l.acquire("card", 5_000)));
+      const aged = l.acquire("card", 5_000, 3).then((r) => (order.push("aged"), r));
+      await vi.advanceTimersByTimeAsync(60);
+      // page B (holding none) queues a young read of two: the fair share's head; page C a single read behind it
+      page = b;
+      const young = l.acquire("card", 5_000, 2).then((r) => (order.push("young"), r));
+      page = c;
+      const single = l.acquire("card", 5_000).then((r) => (order.push("single"), r));
+      held[0]!();
+      await vi.advanceTimersByTimeAsync(0);
+      // one permit free: the single read would fit, but page A's aged bundle holds it back
+      expect(order).toEqual([]);
+      expect(l.stats()).toMatchObject({ inFlight: 3, queued: 3 });
+      for (const r of held.slice(1)) r!();
+      await vi.advanceTimersByTimeAsync(0);
+      // as the permits come back the fair share's heads go first, as before the bypass (the pages holding fewer card
+      // permits: B's, then C's); the aged bundle starts as soon as theirs answer
+      expect(order).toEqual(["young", "single"]);
+      (await young)!();
+      (await single)!();
+      (await aged)!();
+      expect(order).toEqual(["young", "single", "aged"]);
+      expect(l.stats()).toMatchObject({ inFlight: 0, queued: 0 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("refuses a wide bypass that is negative, infinite or not a number", () => {
+    expect(() => createApiLimiter(4, { wideBypassMs: -1 })).toThrow(/wide bypass/u);
+    expect(() => createApiLimiter(4, { wideBypassMs: Number.NaN })).toThrow(/wide bypass/u);
+    expect(() => createApiLimiter(4, { wideBypassMs: Number.POSITIVE_INFINITY })).toThrow(/wide bypass/u);
+    expect(createApiLimiter(4, { wideBypassMs: 0 }).stats().max).toBe(4);
   });
 
   it("lane order holds past a wide head: a card read before a background read queued earlier, then the page's own read, the background read last of them", async () => {

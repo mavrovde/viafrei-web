@@ -194,8 +194,10 @@ const LANES: readonly ApiLane[] = ["first", "card", "background"];
  * permits are free. A head that does not fit (a read of several permits, the bundled cards') lets the reads behind it
  * that fit in the permits free start past it, in lane order and then queue order, for `wideBypassMs` from its queueing
  * (`WEB_LIMITER_WIDE_BYPASS_MS`); past that, no read behind it, in its lane or a later one, starts before it does, so
- * the permits coming back are reserved for it: a wide read waits at most its bypass time plus the time the reads in
- * flight take to answer, never for an endless stream of one-permit reads filling around it, and the permits it cannot
+ * the permits coming back are reserved for it, and so for every queued read that does not fit and has waited that
+ * long, the head or not: such a read waits its bypass time plus the time the reads in flight take to answer, besides
+ * what lane order and the card lane's fair share put ahead of it (an earlier lane's reads, the head a page holding
+ * fewer card permits gets), never an endless stream of one-permit reads filling around it, and the permits it cannot
  * use yet are not left idle meanwhile. 0 is strictly first in, first out (the rollback). A read of an earlier lane still
  * goes ahead of it (lane order), as it always did; every wait ends at the read's deadline. Permits equal to `max` are
  * valid but slow: such a read starts only on an idle limiter and holds back the card and background lanes behind it,
@@ -221,6 +223,7 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
   const fairShare = o.fairShare ?? API_CARD_FAIR_SHARE;
   const ownerOf = o.ownerOf ?? apiRequestNow;
   const wideBypassMs = o.wideBypassMs ?? LIMITER_WIDE_BYPASS_MS;
+  if (!(Number.isFinite(wideBypassMs) && wideBypassMs >= 0)) throw new Error("api limiter: the wide bypass must be a finite number of ms, 0 or more");
   // the one page every read outside a request is charged to
   const unscoped = {};
   type Waiter = { readonly permits: number; readonly owner: object; readonly queuedAt: number; readonly grant: (release: (() => void) | null) => void; timer: ReturnType<typeof setTimeout> | null };
@@ -264,11 +267,17 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
     return best;
   };
   // the first queued read from lane `lane` on that fits, in lane order then queue order (called when the lane's head
-  // does not fit, so it is never the head)
-  const fitBehind = (lane: ApiLane): { readonly lane: ApiLane; readonly i: number } | undefined => {
+  // does not fit, so it is never the head); none past a read that does not fit and has waited its bypass time, the
+  // head or not (a later lane's bundle behind a young head of an earlier lane, or a bundle the fair share does not
+  // make the head): the permits are reserved for every such read, not for the head alone
+  const fitBehind = (lane: ApiLane, at: number): { readonly lane: ApiLane; readonly i: number } | undefined => {
     for (const l of LANES.slice(LANES.indexOf(lane))) {
       const q = queues[l];
-      for (let i = 0; i < q.length; i++) if (fits(l, q[i]!.permits)) return { lane: l, i };
+      for (let i = 0; i < q.length; i++) {
+        const w = q[i]!;
+        if (fits(l, w.permits)) return { lane: l, i };
+        if (at - w.queuedAt >= wideBypassMs) return undefined;
+      }
     }
     return undefined;
   };
@@ -290,8 +299,9 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
         start(lane, i);
         continue;
       }
-      if (performance.now() - w.queuedAt >= wideBypassMs) return;
-      const next = fitBehind(lane);
+      const at = performance.now();
+      if (at - w.queuedAt >= wideBypassMs) return;
+      const next = fitBehind(lane, at);
       if (next === undefined) return;
       start(next.lane, next.i);
     }
