@@ -86,15 +86,6 @@ export const FIRST_SCREEN_SOURCES = [
   stateFirstTs,
   roadFirstTs,
   motorwayFirstTs,
-  // the station's own cards paint before the sheet, which follows them (`StationPage.astro`): their markup's rules
-  stationPageTs,
-  stationFirstTs,
-  // what those cards hold: the departure rows lifted into the first block (`pcard__in`, `pcard__clock`, the line badge),
-  // the first block's source names and the station's star. Without them the rows were 17 px high until the sheet came,
-  // then 56 px, and the page below moved down (CLS 0.10 phone, 0.13 desktop on a slow line)
-  DEPARTURE_ROW_MARKUP,
-  sourcesNamesTs,
-  starAstro,
   // the header's language menu writes the hidden flag sprite (`flagSprite`, `i18n/flags.ts`): without its rule the sprite
   // is an svg's default 300 × 150 box in the header row until the sheet applies, and the whole page moves up when it
   // does. Its markup alone, not the file: the file's SVG path data would read as class names and pull unrelated rules in
@@ -103,3 +94,13 @@ export const FIRST_SCREEN_SOURCES = [
 
 /** The subset inlined in every page's head. */
 export const FIRST_SCREEN_CSS = firstScreenCss(SITE_CSS_SOURCES.join("\n"), sourceClasses(FIRST_SCREEN_SOURCES, classTable(designClasses)), sourceElements(FIRST_SCREEN_SOURCES));
+
+/**
+ * A station page's first screen: the shell's, and the station's own cards, which paint before the whole sheet (it
+ * follows them, `StationPage.astro`): their markup's rules, the departure rows lifted into the first block
+ * (`pcard__in`, `pcard__clock`, the line badge), the first block's source names and the star. Without them a row stood
+ * 17 px high until the sheet came, then 56 px, and the page below moved (CLS 0.10 phone, 0.13 desktop on a slow line).
+ * Inlined in the station page's head only, in place of the shell's subset: every other page keeps its weight.
+ */
+export const STATION_FIRST_SCREEN_SOURCES = [...FIRST_SCREEN_SOURCES, stationPageTs, stationFirstTs, DEPARTURE_ROW_MARKUP, sourcesNamesTs, starAstro] as const;
+export const STATION_FIRST_SCREEN_CSS = firstScreenCss(SITE_CSS_SOURCES.join("\n"), sourceClasses(STATION_FIRST_SCREEN_SOURCES, classTable(designClasses)), sourceElements(STATION_FIRST_SCREEN_SOURCES));

@@ -107,10 +107,10 @@ afterAll(async () => {
 });
 
 /** The subset as the server bundle has it: the stylesheets and sources read through Vite's `?raw`, as the build does. */
-async function subset(): Promise<{ css: string; whole: string }> {
+async function subset(): Promise<{ css: string; station: string; whole: string }> {
   if (vite === undefined) throw new Error("vite did not start");
-  const m = (await vite.ssrLoadModule("/src/styles/first-screen.ts")) as { FIRST_SCREEN_CSS: string; SITE_CSS_SOURCES: readonly string[] };
-  return { css: m.FIRST_SCREEN_CSS, whole: foldCss(m.SITE_CSS_SOURCES.join("\n")) };
+  const m = (await vite.ssrLoadModule("/src/styles/first-screen.ts")) as { FIRST_SCREEN_CSS: string; STATION_FIRST_SCREEN_CSS: string; SITE_CSS_SOURCES: readonly string[] };
+  return { css: m.FIRST_SCREEN_CSS, station: m.STATION_FIRST_SCREEN_CSS, whole: foldCss(m.SITE_CSS_SOURCES.join("\n")) };
 }
 
 async function render(file = FILE, path = "/de/connect"): Promise<string> {
@@ -140,7 +140,10 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
   }, 60_000);
 
   it("styles a station's first block, which paints before the sheet: its departure rows, its sources and its star", async () => {
-    const { css } = await subset();
+    const { css: shell, station: css } = await subset();
+    // the station's own subset, the shell's and more; every other page keeps the shell's weight
+    expect(css.length).toBeGreaterThan(shell.length);
+    expect(shell).not.toMatch(/\.pcard__in\s*\{/);
     // unstyled, each lifted departure row stood 17 px high until the sheet applied, then 56 px: the page below moved
     expect(css).toMatch(/\.pcard__in\s*\{[^}]*display:\s*block/);
     expect(css).toMatch(/\.pcard__clock\s*\{[^}]*display:\s*block/);
@@ -152,10 +155,7 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
     const { css, whole } = await subset();
     expect(whole.length).toBeGreaterThan(100_000);
     expect(css.length).toBeLessThan(whole.length / 2);
-    // a slow block's own rules (the area's fuel card, a card's refresh line) wait for the sheet; a station's cards, which
-    // paint before it, are first-screen
-    expect(css).not.toMatch(/\.pcard__fuelstate\b/);
-    expect(css).not.toMatch(/\.pcard__refresh\b/);
+    expect(css).not.toMatch(/\.pcard__morebody\b/);
   }, 60_000);
 });
 

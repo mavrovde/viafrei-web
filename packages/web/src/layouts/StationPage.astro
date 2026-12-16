@@ -26,6 +26,7 @@ import { stationLateOf } from "../lib/station-late.js";
 import AskBox from "../components/AskBox.astro";
 import LateFirst from "../components/LateFirst.astro";
 import SheetRest from "../components/SheetRest.astro";
+import { STATION_FIRST_SCREEN_CSS } from "../styles/first-screen.js";
 import StationMain from "../components/StationMain.astro";
 import StationArea from "../components/StationArea.astro";
 import StationScripts from "../components/StationScripts.astro";
@@ -76,7 +77,7 @@ const late = streamedBlock("station_cards", () => cards.then(stationLateOf));
 const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
-<Base lang={lang} page="stations" desk={true} robots={variant ? (archive ? "noindex, follow, noarchive" : "noindex, follow") : archive ? "noarchive" : undefined} dynamic={{ ...meta, path, alternates, jsonLd: stationJsonLd(lang, name, path, facts) }}>
+<Base lang={lang} page="stations" firstCss={STATION_FIRST_SCREEN_CSS} desk={true} robots={variant ? (archive ? "noindex, follow, noarchive" : "noindex, follow") : archive ? "noarchive" : undefined} dynamic={{ ...meta, path, alternates, jsonLd: stationJsonLd(lang, name, path, facts) }}>
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={stationCrumbs(lang, name, path, facts)} />
   {/* #1180: from 1024 px a dashboard — the board and the station's cards on the left, the nearby stops' map sticky on the right */}
@@ -84,7 +85,7 @@ const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "")
     {/* #1195: the station's part in a box of its own from 1024 px, so its sticky map ends with it, above the area */}
     <div class="desk__top">
     {/* the whole sheet after the station's own cards, not after its head: those cards, the page's largest first-screen
-        block, paint on the first-screen CSS (`styles/first-screen.ts` holds their markup) without waiting for it */}
+        block, paint on the station's first-screen CSS (`STATION_FIRST_SCREEN_CSS`) without waiting for it */}
     <PageHead h1={label} h1Translate={false} sheet={false}><LateFirst from={late} /></PageHead>
     <StationMain lang={lang} path={path} label={label} from={late} />
     <SheetRest />

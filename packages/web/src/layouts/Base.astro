@@ -33,6 +33,8 @@ import type { HeaderPlace } from "../lib/header-place.js";
 
 interface Props {
   lang: Lang;
+  /** The first screen's rules inlined in the head; a station page passes its own (`STATION_FIRST_SCREEN_CSS`). */
+  firstCss?: string;
   page: PageId;
   /** Seconds between automatic reloads, or none. The home passes `HOME_REFRESH_S` (D3). */
   refresh?: number;
@@ -78,7 +80,7 @@ interface Props {
    */
   desk?: boolean;
 }
-const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, feed, measure = false, description: liveDescription, place, searchQuery, desk = false } = Astro.props;
+const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, feed, measure = false, description: liveDescription, place, searchQuery, desk = false, firstCss = FIRST_SCREEN_CSS } = Astro.props;
 // the whole sheet is linked right after the page's head (`PageHead`, `Hero`), or at the body's end (`SheetRest`)
 leaveSheet(Astro.locals, siteSheet);
 const here = dynamic?.path ?? pathFor(page, lang);
@@ -173,7 +175,7 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
     {/* #901: a page's own inline rules (the motorway page's cards and filter), under the request's nonce; empty on every other page. */}
     <slot name="head" />
     {/* the first screen's rules (`styles/first-screen.ts`), after the page's own as the bundled sheet stood (#1051) */}
-    <style is:inline set:html={FIRST_SCREEN_CSS}></style>
+    <style is:inline set:html={firstCss}></style>
     {/* fetched from the start, applied where it is linked (the end of the body): one request, the sheet's */}
     <link rel="preload" href={siteSheet} as="style" />
   </head>
