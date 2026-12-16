@@ -154,6 +154,27 @@ jobs:
       # when the base has none (the bootstrap). A .gitleaksignore anywhere in the tree is refused: gitleaks reads
       # one from the scanned tree whatever --gitleaks-ignore-path says (measured on v8.30.1), so a fingerprint
       # in it would silence a finding with no review of the exception.
+      # The tool installer judges from the BASE revision on a pull request, as .gitleaks.toml does, so a pull
+      # request cannot hand this job a scanner of its own; the pull request's own copy only when the base has
+      # none (the bootstrap). A base missing from the clone fails the step, never falls back to the head's copy.
+      - name: The tool installer (the base revision's on a pull request)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            # fetch-depth: 0 already holds the base; no fetch here (a --depth fetch would make the clone shallow)
+            git cat-file -e "$PR_BASE^{commit}" || { echo "::error::the base revision $PR_BASE is not in the clone"; exit 1; }
+            if git cat-file -e "$PR_BASE:scripts/ci-tool.sh" 2> /dev/null; then
+              git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"
+              echo "ci-tool: the base revision's installer"
+            else
+              cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
+              echo "::notice::ci-tool: the base has no scripts/ci-tool.sh (the bootstrap); the pull request's own copy installs"
+            fi
+          else
+            cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
+          fi
       - name: gitleaks over the full history
         env:
           EVENT: ${{ github.event_name }}
@@ -174,9 +195,14 @@ jobs:
             echo "::error::no .gitleaks.toml to judge with"
             exit 1
           fi
-          docker run --rm -v "$PWD:/repo" -v "$cfg:/gitleaks.toml:ro" \
-            zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
-            git /repo --config /gitleaks.toml --redact --no-banner --exit-code 1 --log-opts="--all"
+          # 8.30.1, the release binary checked against its sha256 (the installer above), not the Docker Hub image
+          gitleaks="$(bash "$RUNNER_TEMP/ci-tool.sh" gitleaks)"
+          # the full history or nothing: a shallow clone would scan less than --all promises
+          if [ "$(git rev-parse --is-shallow-repository)" != false ]; then
+            echo "::error::the clone is shallow; gitleaks scans the full history only"
+            exit 1
+          fi
+          "$gitleaks" git . --config "$cfg" --redact --no-banner --exit-code 1 --log-opts="--all"
 
   zap:
     name: DAST (OWASP ZAP against the container)
@@ -191,7 +217,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # BuildKit by digest from mirror.gcr.io (Docker Hub's anonymous cache), not Docker Hub
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .

@@ -233,7 +233,7 @@ describe("the workflows", () => {
   });
 
   it("run on the Node of the image", () => {
-    const docker = /^FROM (?:--platform=\S+ )?node:(\d+\.\d+\.\d+)-/mu.exec(read("Dockerfile"))?.[1];
+    const docker = /^FROM (?:--platform=\S+ )?mirror\.gcr\.io\/library\/node:(\d+\.\d+\.\d+)-/mu.exec(read("Dockerfile"))?.[1];
     expect(docker).toMatch(/^\d+\.\d+\.\d+$/u);
     const seen = files.flatMap((f) => [...text(f).matchAll(/(?:node-version|NODE_VERSION):\s*(?!\$\{)(\S+)/gu)].map((m) => `${f} ${m[1] ?? ""}`));
     expect(seen.length).toBeGreaterThan(3);
@@ -243,17 +243,98 @@ describe("the workflows", () => {
   it("run every third-party image by digest (the ones CONTRIBUTING.md says are bumped by hand)", () => {
     const sources = files.map((f) => `.github/workflows/${f}`).concat(["Dockerfile", "docker-compose.yml", "scripts/zap-scan.sh"]);
     const all = sources.map((p) => read(p)).join("\n");
-    for (const image of ["rhysd/actionlint", "aquasec/trivy", "zricethezav/gitleaks", "zaproxy/zap-stable", "postgis/postgis"]) {
-      const refs = [...all.matchAll(new RegExp(`(?:^|[\\s="])(${image.replace("/", "\\/")}(?::[\\w.-]+)?)(@sha256:[0-9a-f]{64})?`, "gmu"))];
-      expect(refs.length, `${image} is used nowhere`).toBeGreaterThan(0);
-      for (const r of refs) expect(r[2], `${r[1] ?? ""} is not pinned by digest`).toBeDefined();
-    }
+    // every mirror.gcr.io reference of these four images, each pinned by digest (trivy's database, also
+    // read from mirror.gcr.io, is data trivy fetches by its own tag, not an image run)
+    const pinned = ["zaproxy/zap-stable", "postgis/postgis", "moby/buildkit", "tonistiigi/binfmt"];
+    const refs = [...all.matchAll(/(?:^|[\s="])(mirror\.gcr\.io\/([\w.-]+\/[\w.-]+)(?::[\w.-]+)?)(@sha256:[0-9a-f]{64})?/gmu)].filter((r) => pinned.includes(r[2] ?? ""));
+    for (const r of refs) expect(r[3], `${r[1] ?? ""} is not pinned by digest`).toBeDefined();
+    for (const repo of pinned) expect(refs.some((r) => r[2] === repo), `${repo} is used nowhere`).toBe(true);
     const from = [...read("Dockerfile").matchAll(/^FROM (?:--platform=\S+ )?(\S+)/gmu)].map((m) => m[1] ?? "");
     expect(from.length).toBe(3); // the default carry stage (viafrei-web#36), the build, the runtime
     expect(new Set(from).size, "every stage is the one pinned node").toBe(1);
-    for (const f of from) expect(f).toMatch(/^node:[\w.-]+@sha256:[0-9a-f]{64}$/u);
+    for (const f of from) expect(f).toMatch(/^mirror\.gcr\.io\/library\/node:[\w.-]+@sha256:[0-9a-f]{64}$/u);
     // The build stage runs natively; under QEMU the arm64 build overran the publish limit (v0.1.0).
-    expect(read("Dockerfile")).toMatch(/^FROM --platform=\$BUILDPLATFORM node:\S+ AS build$/mu);
+    expect(read("Dockerfile")).toMatch(/^FROM --platform=\$BUILDPLATFORM mirror\.gcr\.io\/library\/node:\S+ AS build$/mu);
+  });
+
+  it("pull no image from Docker Hub: every image of a workflow, script, compose file or Dockerfile names mirror.gcr.io, ghcr.io or mcr.microsoft.com", () => {
+    const sources = execFileSync("git", ["ls-files", "--", ".github/workflows", "scripts", "Dockerfile*", "*compose*.yml", "*compose*.yaml"], { encoding: "utf8" })
+      .split("\n")
+      .filter((p) => /\.(ya?ml|sh|mjs|js|ts)$|(^|\/)Dockerfile[^/]*$/u.test(p) && !/\.test\./u.test(p));
+    expect(sources.length).toBeGreaterThan(10);
+    const allowed = /^(?:mirror\.gcr\.io|ghcr\.io|mcr\.microsoft\.com)\//u;
+    // a reference is a FROM, an image: or image= value, a NAME=... assignment pinned by digest, or anything pinned by digest
+    const shapes = [
+      /^FROM (?:--platform=\S+ )?(\S+)/gmu,
+      /^[ \t]*image:[ \t]*["']?([^\s"']+)/gmu,
+      /\bimage=([^\s"',]+)/gu,
+      /(?:^|[\s="'(])([\w.-]+(?:\/[\w.-]+)+(?::[\w.-]+)?@sha256:[0-9a-f]{64})/gmu,
+      /(?:^|[\s="'(])([\w.-]+(?::[\w.-]+)?@sha256:[0-9a-f]{64})/gmu,
+    ];
+    // built here (viafrei-web:…), a stage name, or a value the job or script fills in
+    const local = /^(?:\$|viafrei-web[:@]|[a-z][\w-]*$)/u;
+    let seen = 0;
+    for (const p of sources) {
+      const t = read(p);
+      for (const re of shapes) {
+        for (const m of t.matchAll(re)) {
+          const ref = m[1] ?? "";
+          if (local.test(ref)) continue;
+          seen++;
+          expect(ref, `${p}: ${ref} is pulled from Docker Hub`).toMatch(allowed);
+        }
+      }
+    }
+    expect(seen, "no image reference was read at all").toBeGreaterThan(8);
+    expect(sources.map((p) => read(p)).join("\n")).not.toContain("docker.io/");
+  });
+
+  it("install actionlint, trivy and gitleaks from their GitHub release, each pinned by version and sha256, never from Docker Hub", () => {
+    const tool = read("scripts/ci-tool.sh");
+    const pins = [...tool.matchAll(/^ {2}(\w+)\)\n {4}repo="([\w.-]+\/[\w.-]+)"; version="([\d.]+)"\n {4}asset="([^"]+)"\n {4}sha256="([0-9a-f]{64})"$/gmu)];
+    expect(pins.map((p) => p[1])).toEqual(["actionlint", "trivy", "gitleaks"]);
+    // the asset is the pinned version's, so a version bump without a new asset and sha256 is refused
+    for (const p of pins) expect(p[4], p[1]).toContain(p[3]);
+    // the download is checked before it is unpacked, and a mismatch exits non-zero
+    expect(tool).toMatch(/if \[ "\$got" != "\$sha256" \]; then\n[^\n]*\n {2}exit 1\n/u);
+    const all = files.map((f) => text(f)).join("\n");
+    // an image reference (a tag or a digest), not trivy's database repository (aquasec/trivy-db)
+    for (const image of ["rhysd/actionlint", "aquasec/trivy", "zricethezav/gitleaks"]) expect(all, image).not.toMatch(new RegExp(`${image.replace("/", "\\/")}[:@\\s]`, "u"));
+    // each runs through the installer the job copied, the base revision's on a pull request (never the head's
+    // own script, which a pull request could rewrite into a fake scanner); the job holds that step before the run
+    for (const name of ["actionlint", "trivy", "gitleaks"]) expect(all, name).toContain(`bash "$RUNNER_TEMP/ci-tool.sh" ${name})`);
+    expect(all).not.toMatch(/"\$\(scripts\/ci-tool\.sh/u);
+    for (const [file, name] of [["ci.yml", "actionlint"], ["ci.yml", "trivy"], ["security.yml", "gitleaks"]] as const) {
+      const t = text(file);
+      const run = t.indexOf(`bash "$RUNNER_TEMP/ci-tool.sh" ${name})`);
+      const installer = t.lastIndexOf('git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"', run);
+      expect(installer, `${file} ${name}: the base revision's installer before the run`).toBeGreaterThan(-1);
+      // no other job's step in between: the installer is this job's own
+      expect(t.slice(installer, run), `${file} ${name}`).not.toMatch(/^ {2}[\w-]+:\n/mu);
+    }
+  });
+
+  it("download every tool over HTTPS only, redirects included", () => {
+    expect(read("scripts/ci-tool.sh")).toMatch(/curl [^\n]*--proto '=https' --proto-redir '=https'/u);
+  });
+
+  it("scan the full history with gitleaks: no fetch in its job, the base checked present, a shallow clone refused", () => {
+    const t = text("security.yml");
+    const job = t.slice(t.indexOf("\n  gitleaks:\n"), t.indexOf("\n  gitleaks:\n") + t.slice(t.indexOf("\n  gitleaks:\n") + 1).search(/\n {2}[\w-]+:\n/u) + 1);
+    expect(job).toContain("fetch-depth: 0");
+    expect(job).not.toMatch(/git fetch/u);
+    expect(job).toContain('git cat-file -e "$PR_BASE^{commit}" ||');
+    const shallow = job.indexOf('[ "$(git rev-parse --is-shallow-repository)" != false ]');
+    expect(shallow).toBeGreaterThan(-1);
+    expect(shallow).toBeLessThan(job.indexOf('"$gitleaks" git .'));
+  });
+
+  it("run trivy from an empty directory and refuse an ignore or configuration file in the tree", () => {
+    const t = text("ci.yml");
+    const step = t.slice(t.indexOf("- name: Trivy (HIGH and CRITICAL fail)"), t.indexOf("- name: Upload SARIF to code scanning"));
+    expect(step).toContain("for f in .trivyignore .trivyignore.yaml trivy.yaml trivy.yml; do");
+    expect(step).toMatch(/cd "\$\(mktemp -d\)"\n\s+"\$trivy" image/u);
+    expect(step).toContain('--output "$out"');
   });
 
   it("allow exactly the licences scripts/licences.mjs allows", () => {
