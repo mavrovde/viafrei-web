@@ -126,12 +126,18 @@ async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, ap
   // an exit page's robots: index exactly when the API's exit catalogue lists it (the exit file's list), read beside the page
   // the cards' pager (#1061): their first rows, a `?<card>=N` card opened to its first N pages; that page and a search
   // read the whole list, the bare page one read (`wholeListOf`)
-  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }), paging: { open }, pages: wholeListOf(open, find), ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
+  // the exit's place cards from the API too, read at its junction's point as soon as the junction list names it, beside
+  // the page's own reads (web 0.12.12; after the whole page they held the exit pages at 3.0 to 3.5 s)
+  let areaP: Promise<ObjectArea> | undefined;
+  const onExit = (e: { readonly name: string; readonly lat: number; readonly lon: number }): void => {
+    areaP = exitArea(lang, `${e.lat.toFixed(5)},${e.lon.toFixed(5)}`, `${road} ${e.name}`, api, timeout);
+  };
+  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }), ...(exit === null ? {} : { onExit }), paging: { open }, pages: wholeListOf(open, find), ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
   if (r.kind === "unavailable") return { kind: "unavailable" };
   // an exit the road does not hold is the road's page; a road the register does not hold is the index
   if (r.kind === "not-found") return { kind: "redirect", to: exit === null ? pathFor("motorways", lang) : motorwayPath(lang, road) };
-  // the exit's place cards from the API too, read at its junction's point once the page named it
-  const area = r.exit === undefined ? undefined : await exitArea(lang, `${r.exit.lat.toFixed(5)},${r.exit.lon.toFixed(5)}`, `${road} ${r.exit.name}`, api, timeout);
+  // the area asked when the junction list named the exit (`onExit`), the same junction the page names (`r.exit`)
+  const area = r.exit === undefined ? undefined : await areaP;
   const path = exit === null ? motorwayPath(lang, road) : motorwayExitPath(lang, road, exit);
   // a search is a variant: an ordinary, shareable page, never indexed, whatever its text (a bare or junk `?find=` too)
   return { kind: "page", road, html: r.html, variant: find !== null, path, ...(area === undefined ? {} : { area }) };

@@ -4,6 +4,8 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { all, text } from "@viafrei/design/testing";
 import { delayText, directionHtml, entryHtml, footnoteHtml, impactHtml, sourceNames, whenText, whereHtml, type Situation } from "../src/blocks/entry.js";
 import { snapshotOf } from "./api-mock.js";
+import AROUND_COPY from "../src/blocks/copy/motorway-around.json" with { type: "json" };
+import { junctionNameHtml } from "../src/blocks/junction-name.js";
 
 type Conditions = { data: { situations: Situation[] }; meta: { generatedAt: string; attribution: { family: string; text: string }[] } };
 const snap = snapshotOf<Conditions>("getMotorwayConditions");
@@ -153,5 +155,43 @@ describe("the shared entry from the API's road situation", () => {
       (["de", "en"] as const).map((lang) => `${lang}\t${s.id}\t${entryHtml(lang, { situation: s, sources: sourceNames(snap.meta.attribution, s.sourceFamily) }, NOW).replace(/\s+/gu, " ")}`),
     );
     await expect(`${rows.join("\n")}\n`).toMatchFileSnapshot("./__golden__/entry-13.tsv");
+  });
+});
+
+// prod 2026-12-16 (web 0.12.11, /uk/autobahn/a7): "розв&#39;язка" stood on the page as written, the junction word's copy
+// held its apostrophe already escaped and the render escaped it once more. The copy holds plain text; the render escapes
+// it exactly once, in every language whose words carry an apostrophe
+describe("the copy is plain text, escaped once in the page", () => {
+  const ENTITY = /&(?:#[0-9]+|#x[0-9a-f]+|[a-z]+);/iu;
+  const APOS = /['’ʼ]/u;
+  // the text a browser shows: the tags gone, each entity read once
+  const shown = (h: string): string => h.replace(/<[^>]+>/gu, "").replace(/&#39;/gu, "'").replace(/&quot;/gu, '"').replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&");
+  const strings = (v: unknown, at: string, out: [string, string][]): [string, string][] => {
+    if (typeof v === "string") out.push([at, v]);
+    else if (Array.isArray(v)) v.forEach((x, i) => strings(x, `${at}.${String(i)}`, out));
+    else if (typeof v === "object" && v !== null) for (const [k, x] of Object.entries(v)) strings(x, `${at}.${k}`, out);
+    return out;
+  };
+  it("no copy string of any language holds an HTML entity (the render escapes it)", () => {
+    const all = [...strings(BLOCKS_COPY, "blocks", []), ...strings(AROUND_COPY, "around", [])];
+    expect(all.length).toBeGreaterThan(1000);
+    expect(all.filter(([, s]) => ENTITY.test(s)).map(([at]) => at)).toEqual([]);
+  });
+  it("a junction named in the page's words: each language's apostrophe escaped once, never twice", () => {
+    const words = AROUND_COPY.langs as Readonly<Record<string, { readonly exit: string; readonly interchange: string }>>;
+    const withApos = LANGS.filter((l) => APOS.test(words[l]?.exit ?? "") || APOS.test(words[l]?.interchange ?? ""));
+    expect(withApos).toContain("uk");
+    for (const lang of LANGS) {
+      for (const [full, word] of [["AS Neumünster-Nord", words[lang]!.exit], ["AK Kassel-Mitte", words[lang]!.interchange]] as const) {
+        const html = junctionNameHtml(lang, full);
+        expect(html, `${lang} ${full}`).not.toMatch(/&amp;(?:#|[a-z]+;)/u);
+        // read back once (as a browser does), the words are the copy's, the name the API's
+        if (APOS.test(word)) expect(shown(html), `${lang} ${full}`).toBe(fill(word, { n: full.slice(3) }));
+      }
+      // the same in a row's place (the entry's "at {a}")
+      const row = whereHtml(lang, with_({ position: { junctionFrom: "Neumünster-Nord", junctionTo: null, junctionFromKind: "junction" }, town: null, state: null }));
+      expect(row, lang).not.toMatch(/&amp;(?:#|[a-z]+;)/u);
+      if (APOS.test(words[lang]!.exit)) expect(shown(row), lang).toContain(fill(words[lang]!.exit, { n: "Neumünster-Nord" }));
+    }
   });
 });
