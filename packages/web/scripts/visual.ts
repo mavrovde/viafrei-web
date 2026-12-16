@@ -25,6 +25,7 @@
  * baselines on Linux (the bootstrap: run --update and commit the artifact), a
  * baseline missing for one image, or a size mismatch.
  */
+import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -208,6 +209,41 @@ async function pageStack(page: Page, waitMs: number): Promise<string[]> {
 }
 
 /**
+ * v0.14.0: this process runs on the frozen world's clock (`globalThis.Date` below), and Playwright's server ran in it.
+ * `page.clock.setFixedTime` logs the call with the SERVER's `Date.now()` and the page replays that log by advancing
+ * its fake ticks by the page's real `Date.now()` minus that time — here the whole distance from the frozen instant
+ * to today (74.6 days on 2026-12-16). The clock's real-time pump then armed the browser's setTimeout with a delay of
+ * minus that many milliseconds, which the browser reads as a 32-bit integer: from 2026-12-16T21:34:10Z (the frozen
+ * instant plus 3·2^31 ms) it wrapped to +24.8 days, the pump never ran, and with it no timer or animation frame of the
+ * page — every shot waited for ever. The browser and Playwright's server now run in their own process, on the real
+ * clock, and this process drives them over Playwright's protocol; only the page's clock is frozen, as before.
+ */
+const BROWSER_SERVER = `const { chromium } = await import("playwright");
+const server = await chromium.launchServer({ host: "127.0.0.1" });
+process.stdout.write(server.wsEndpoint() + "\\n");
+process.stdin.on("end", () => void server.close().then(() => process.exit(0)));
+process.stdin.resume();`;
+
+/** Starts the browser server in its own process (the real clock); its endpoint, and a stop that ends it. */
+async function browserServer(): Promise<{ readonly ws: string; readonly stop: () => void }> {
+  const child = spawn(process.execPath, ["--input-type=module", "-e", BROWSER_SERVER], { stdio: ["pipe", "pipe", "inherit"] });
+  const stop = (): void => {
+    child.stdin.end();
+    child.kill();
+  };
+  const ws = await new Promise<string>((resolve, reject) => {
+    let out = "";
+    child.stdout.on("data", (b: Buffer) => {
+      out += b.toString();
+      const line = out.split("\n")[0] ?? "";
+      if (out.includes("\n") && line.startsWith("ws://")) resolve(line.trim());
+    });
+    child.on("exit", (code) => reject(new Error(`the browser server ended (exit ${String(code)}) before it named its endpoint`)));
+  });
+  return { ws, stop };
+}
+
+/**
  * The page's fake clock as the DevTools protocol reads it, past Playwright's own evaluate (which a stalled clock holds):
  * its time and ticks and every timer it holds — the timer a stall turns on is among them.
  */
@@ -366,7 +402,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const equal = await startShell(18992, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: equalApi.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   stoppers.push(() => equal.kill(), () => around.kill(), () => shell.kill());
   step("Chromium launches");
-  const browser = await chromium.launch();
+  const server = await browserServer();
+  stoppers.push(server.stop);
+  const browser = await chromium.connect(server.ws);
   const lines: string[] = [];
   let code: 0 | 1 | 2 = 0;
   let shots = 0;
@@ -542,6 +580,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   } finally {
     step("closing");
     await browser.close();
+    server.stop();
     equal.kill();
     around.kill();
     shell.kill();

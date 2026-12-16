@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 import { BOARD_SHOTS, BOARD_SHOT_COUNT, CHARGING_FILTER_SHOT, chargingFilterShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, STEADY_TRIES, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName, steadyShot, Unsettled, VISUAL_STALL_MS, progressWatch } from "../scripts/visual.js";
@@ -148,5 +149,16 @@ describe("the visual run's progress and stall watchdog (v0.14.0: 14 silent minut
     w.check();
     expect(stalls).toEqual(["starting"]);
     expect(VISUAL_STALL_MS).toBeLessThanOrEqual(3 * 60_000);
+  });
+});
+
+describe("the browser runs on the real clock (v0.14.0: the frozen Date reached Playwright's clock and stopped every page timer)", () => {
+  it("drives a browser server in its own process; this process, on the frozen clock, never launches one in itself", () => {
+    const src = readFileSync(new URL("../scripts/visual.ts", import.meta.url), "utf8");
+    expect(src).not.toMatch(/chromium\.launch\(/u);
+    expect(src).toContain("chromium.launchServer(");
+    expect(src).toContain("await chromium.connect(server.ws)");
+    // the child is started before anything else needs the browser, and with the process's own Node, not a shell
+    expect(src).toMatch(/spawn\(process\.execPath, \["--input-type=module", "-e", BROWSER_SERVER\]/u);
   });
 });
