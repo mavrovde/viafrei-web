@@ -1341,9 +1341,9 @@ export const ISLAND_HOLD_MS = SETTINGS.islandHoldMs;
 export const ISLAND_SETTLE_MS = SETTINGS.islandSettleMs;
 
 /** The script text the page carries: the island and its configuration, nothing else. */
-export function islandScript(cfg: IslandConfig): string {
-  // `<` is escaped so no label can close the element it is printed into.
-  const run: IslandRunConfig = {
+/** The island's run configuration: the page's own values and the settings', as the page's script receives them. */
+export function islandRunConfig(cfg: IslandConfig): IslandRunConfig {
+  return {
     ...cfg,
     cell: CELL_DEG,
     holdMs: ISLAND_HOLD_MS,
@@ -1358,7 +1358,11 @@ export function islandScript(cfg: IslandConfig): string {
     rMin: AROUND_MIN_KM,
     rMax: AROUND_MAX_KM,
   };
-  const json = JSON.stringify(run).replaceAll("<", "\\u003c");
+}
+
+export function islandScript(cfg: IslandConfig): string {
+  // `<` is escaped so no label can close the element it is printed into.
+  const json = JSON.stringify(islandRunConfig(cfg)).replaceAll("<", "\\u003c");
   // #1064: the island as the build minified it (`src/generated/inline-scripts.json`, `scripts/inline-min.ts`)
   // #1224: with the one ask-again of a part that did not answer, and its waits (`lib/fragment-retry.ts`)
   return `(${INLINE_SCRIPTS.island})(window, ${json}, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)});`;

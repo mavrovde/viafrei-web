@@ -33,13 +33,15 @@ import { CELL_DEG, cellKey, isPlaceKey, serverRung } from "../src/location/ladde
 import { clientIp } from "../src/location/client-ip.js";
 import { placeApi } from "./place-api-fake.js";
 import { homePlace } from "../src/location/server.js";
-import { islandScript, placeIsland, type IslandConfig } from "../src/location/island.js";
+import { islandRunConfig, islandScript, placeIsland, type IslandConfig, type IslandRunConfig } from "../src/location/island.js";
+import { askAgain } from "../src/lib/fragment-retry.js";
 import { minifyInline } from "../scripts/inline-min.js";
 import { islandLabels } from "../src/location/labels.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { slugify } from "../src/site/slug.js";
 import { SETTINGS } from "../src/lib/settings.js";
+import { AROUND_DEFAULT_KM, AROUND_MAX_KM, AROUND_MIN_KM } from "../src/lib/motorway-around.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..", "..");
@@ -549,7 +551,18 @@ const spend = async (f: Fake): Promise<number[]> => {
   }
   return slept;
 };
+/**
+ * Set by `location-direct.test.ts`, which runs this whole suite a second time on `placeIsland` itself (the module, so
+ * coverage instruments it), with the run configuration `islandScript` prints; here, the very text the page carries.
+ */
+const DIRECT = (globalThis as { VF_ISLAND_DIRECT?: boolean }).VF_ISLAND_DIRECT === true;
+/** Runs the island directly on a run configuration (the settings-driven values changed by a test). */
+const runDirect = async (f: Fake, c: IslandRunConfig): Promise<void> => {
+  placeIsland(f.win, c, askAgain, RETRY_WAITS_MS);
+  await flush();
+};
 const run = async (f: Fake, c: IslandConfig): Promise<void> => {
+  if (DIRECT) return runDirect(f, islandRunConfig(c));
   // The very text the page carries.
   // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- running the shipped script is the point
   new Function("window", islandScript(c))(f.win);
@@ -3289,5 +3302,87 @@ describe("#1224: a place the digest did not answer is asked again, the cards loa
     expect(f.retries).toEqual([]);
     expect(asks(f)).toBe(1);
     expect(f.els["place-live"]?.textContent).toBe(LABELS.failed);
+  });
+});
+
+// The settings audit: the island holds no timing or radius of its own; each comes from its run configuration, which
+// `islandScript` fills from the settings (WEB_ISLAND_*, WEB_AROUND_DEFAULT_KM) and the API's radius range.
+describe("the island's timings and radius come from its run configuration (settings audit)", () => {
+  const home = cfg({ source: "ip", at: "ags:05334002", label: "Alsdorf" });
+  /** Every wait the island asked for, ms, in order (the fake's own handling kept). */
+  const waits = (f: Fake): number[] => {
+    const ms: number[] = [];
+    const st = f.win["setTimeout"] as (fn: () => void, m: number) => unknown;
+    f.win["setTimeout"] = (fn: () => void, m: number) => (ms.push(m), st(fn, m));
+    return ms;
+  };
+
+  it("the run configuration carries today's values from the settings and the API's radius range", () => {
+    expect(islandRunConfig(home)).toMatchObject({
+      suggestMs: SETTINGS.islandSuggestDebounceMs,
+      geoPreciseMs: SETTINGS.islandGeoPreciseTimeoutMs,
+      geoCoarseMs: SETTINGS.islandGeoCoarseTimeoutMs,
+      geoMaxAgeMs: SETTINGS.islandGeoMaxAgeMs,
+      giveUpMs: SETTINGS.islandLocateGiveUpMs,
+      rd: AROUND_DEFAULT_KM,
+      rMin: AROUND_MIN_KM,
+      rMax: AROUND_MAX_KM,
+    });
+    expect(islandRunConfig(home)).toMatchObject({ suggestMs: 200, geoPreciseMs: 15_000, geoCoarseMs: 7_000, geoMaxAgeMs: 300_000, giveUpMs: 20_000, rd: 25, rMin: 1, rMax: 100 });
+  });
+
+  it("the browser position is asked with the configured timeouts and age, and a locating is given up after the configured time", async () => {
+    const f = fakeWindow({ permission: "granted", position: { latitude: 50.951234, longitude: 6.917891 }, withSheet: true });
+    await runDirect(f, { ...islandRunConfig(home), geoPreciseMs: 12_345, geoCoarseMs: 6_789, geoMaxAgeMs: 99_999 });
+    await click(f, "place-geo");
+    expect(f.geoOpts).toEqual([
+      { enableHighAccuracy: false, maximumAge: 99_999, timeout: 6_789 },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 12_345 },
+    ]);
+    const g = fakeWindow({ permission: "prompt", unanswered: true, withSheet: true });
+    const ms = waits(g);
+    await runDirect(g, { ...islandRunConfig(home), giveUpMs: 23_456 });
+    await click(g, "place-geo");
+    expect(ms).toContain(23_456);
+    expect(ms).not.toContain(SETTINGS.islandLocateGiveUpMs);
+  });
+
+  it("the address field rests the configured time before it asks, and the labels and the server's reading are the configuration's", async () => {
+    const list = '<div class="place-suggest"><ul class="place-suggest__list"><li>Kassel</li></ul></div>';
+    const f = fakeWindow({ permission: "denied", withSheet: true, suggest: { html: list, n: 1 } });
+    const ms = waits(f);
+    await runDirect(f, { ...islandRunConfig({ ...home, labels: { ...LABELS, found: "Treffer: {n}" } }), suggestMs: 321 });
+    f.els["place-hq"]!.value = "Kass";
+    for (const l of f.els["place-hq"]!.listeners["input"] ?? []) l({});
+    await flush();
+    expect(ms).toContain(321);
+    expect(ms).not.toContain(SETTINGS.islandSuggestDebounceMs);
+    expect(f.posts.at(-1)?.url).toBe("/fragment/suggest");
+    expect(f.els["place-hstatus"]?.textContent).toBe("Treffer: 1");
+  });
+
+  it("an answer whose body cannot be read says the configuration's failure label, nothing stored", async () => {
+    const f = fakeWindow({ permission: "denied", stored: { "viafrei.place": { at: "ags:05315000", label: "Köln", how: "manual" } } });
+    f.win["fetch"] = () => Promise.resolve({ status: 200, headers: { get: () => null }, text: () => Promise.reject(new Error("body lost")) });
+    await runDirect(f, islandRunConfig({ ...cfg({ source: "none", at: null, label: null }), labels: { ...LABELS, failed: "Karten nicht geladen" } }));
+    expect(f.els["place-live"]?.textContent).toBe("Karten nicht geladen");
+    expect(f.writes).toEqual([]);
+  });
+
+  it("a motorway page asks a chosen place at the configured default radius, and the radius control within the configured range", async () => {
+    const mw = (server: IslandConfig["server"]): IslandConfig => ({ ...cfg(server), around: { road: "A7", r: 25 } });
+    const f = fakeWindow({ stored: { "viafrei.place": { at: "ags:06611000", label: "Kassel", how: "manual" } } });
+    await runDirect(f, { ...islandRunConfig(mw({ source: "none", at: null, label: null })), rd: 40 });
+    expect(JSON.parse(f.posts[0]?.body ?? "{}")).toMatchObject({ at: "ags:06611000", how: "saved", r: 40, main: false });
+    const g = fakeWindow({ permission: "granted", position: { latitude: 51.31, longitude: 9.49 } });
+    await runDirect(g, { ...islandRunConfig(mw({ source: "none", at: null, label: null })), rMin: 10, rMax: 150 });
+    const asked = g.posts.length;
+    for (const fn of g.docListeners["vf:radius"] ?? []) fn({ detail: { r: 5 } });
+    await flush();
+    expect(g.posts).toHaveLength(asked);
+    for (const fn of g.docListeners["vf:radius"] ?? []) fn({ detail: { r: 150 } });
+    await flush();
+    expect(g.posts).toHaveLength(asked + 1);
+    expect(JSON.parse(g.posts.at(-1)?.body ?? "{}")).toMatchObject({ at: cellKey(51.31, 9.49), r: 150 });
   });
 });
