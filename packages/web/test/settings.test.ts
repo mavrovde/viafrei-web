@@ -82,12 +82,16 @@ describe("each setting", () => {
   });
 });
 
+// the settings whose default 0 is today's behaviour (off): their bound is named, as no tenfold of 0 is one. The stale
+// shelf at most 128 MiB (a third of a 384 MiB old space), the timing line a switch, its minimum at most a minute
+const OFF_BY_DEFAULT_MAX: Partial<Record<SettingKey, number>> = { apiCacheStaleShelfBytes: 134_217_728, pageTimingLine: 1, pageTimingMinMs: 60_000 };
+
 describe("the ranges are plausible", () => {
   it("about a tenth to ten times each default (a fraction at most 1), or the bound named for it", () => {
     for (const k of KEYS) {
       const s = SETTING_SPECS[k];
       // the reviewer's named bounds: the trip at most 100 in 10 minutes, an unverified crawler's verdict at most a day, an unknown one an hour
-      const named: Partial<Record<SettingKey, number>> = { tripLimit: 100, tripWindowMs: 600_000, unverifiedTtlMs: 86_400_000, unknownTtlMs: 3_600_000 };
+      const named: Partial<Record<SettingKey, number>> = { tripLimit: 100, tripWindowMs: 600_000, unverifiedTtlMs: 86_400_000, unknownTtlMs: 3_600_000, ...OFF_BY_DEFAULT_MAX };
       expect(s.max, k).toBeLessThanOrEqual(s.kind === "frac" ? 1 : (named[k] ?? s.def * 10));
       // the named lower bound: the limiter's wide bypass at 0 is strictly first in, first out (the rollback)
       // and the late hold's gate is a sum of page-type bits, 0 the rollback (every type lifts on the sheet alone)

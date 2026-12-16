@@ -124,6 +124,20 @@ export function checkHeapShares(shares: Readonly<Record<string, number>>): void 
   if (sum > 1 - HEAP_HEADROOM_FRACTION + 1e-9) throw new Error(`heap budget: the shares leave less than ${String(HEAP_HEADROOM_FRACTION)} of the old space as headroom`);
 }
 checkHeapShares(HEAP_SHARES);
+
+/**
+ * Refuses an API cache stale shelf (`WEB_API_CACHE_STALE_SHELF_BYTES`, heap beside the stores' shares) that, with the
+ * shares at their full size, leaves less than `headroom` of the old space: the shelf is counted as the stores are, so
+ * no legal combination of the two can grow the held heap past what the headroom promises.
+ */
+export function checkShelfHeadroom(shelfBytes: number, shares: Readonly<Record<string, number>>, oldSpaceBytes: number, headroom: number = HEAP_HEADROOM_FRACTION): void {
+  if (shelfBytes === 0) return;
+  const stores = Object.values(shares).reduce((a, f) => a + f, 0) * oldSpaceBytes;
+  if (stores + shelfBytes > (1 - headroom) * oldSpaceBytes + 1e-3) {
+    throw new Error(`heap budget: the stale shelf (${String(shelfBytes)} bytes) and the shares (${String(Math.floor(stores))} bytes) leave less than ${String(headroom)} of the old space (${String(oldSpaceBytes)} bytes) as headroom`);
+  }
+}
+checkShelfHeadroom(SETTINGS.apiCacheStaleShelfBytes, HEAP_SHARES, OLD_SPACE_BYTES);
 checkPodMemory(
   explicitHeapBytesOf(process.execArgv, process.env["NODE_OPTIONS"]),
   containerMemoryLimitOf((path) => {
