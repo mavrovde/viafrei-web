@@ -154,6 +154,26 @@ jobs:
       # when the base has none (the bootstrap). A .gitleaksignore anywhere in the tree is refused: gitleaks reads
       # one from the scanned tree whatever --gitleaks-ignore-path says (measured on v8.30.1), so a fingerprint
       # in it would silence a finding with no review of the exception.
+      # The tool installer judges from the BASE revision on a pull request, as .gitleaks.toml does, so a pull
+      # request cannot hand this job a scanner of its own; the pull request's own copy only when the base has
+      # none (the bootstrap). A base that cannot be fetched fails the step, never falls back to the head's copy.
+      - name: The tool installer (the base revision's on a pull request)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --quiet --no-tags --depth=1 origin "$PR_BASE"
+            if git cat-file -e "$PR_BASE:scripts/ci-tool.sh" 2> /dev/null; then
+              git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"
+              echo "ci-tool: the base revision's installer"
+            else
+              cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
+              echo "::notice::ci-tool: the base has no scripts/ci-tool.sh (the bootstrap); the pull request's own copy installs"
+            fi
+          else
+            cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
+          fi
       - name: gitleaks over the full history
         env:
           EVENT: ${{ github.event_name }}
@@ -174,8 +194,8 @@ jobs:
             echo "::error::no .gitleaks.toml to judge with"
             exit 1
           fi
-          # 8.30.1, the release binary checked against its sha256 (scripts/ci-tool.sh), not the Docker Hub image
-          gitleaks="$(scripts/ci-tool.sh gitleaks)"
+          # 8.30.1, the release binary checked against its sha256 (the installer above), not the Docker Hub image
+          gitleaks="$(bash "$RUNNER_TEMP/ci-tool.sh" gitleaks)"
           "$gitleaks" git . --config "$cfg" --redact --no-banner --exit-code 1 --log-opts="--all"
 
   zap:

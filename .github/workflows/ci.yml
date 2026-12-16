@@ -113,12 +113,32 @@ jobs:
       - run: npm run lint
       - name: Shell syntax
         run: for f in scripts/*.sh; do bash -n "$f"; done
+      # The tool installer judges from the BASE revision on a pull request, as .gitleaks.toml does, so a pull
+      # request cannot hand this job a scanner of its own; the pull request's own copy only when the base has
+      # none (the bootstrap). A base that cannot be fetched fails the step, never falls back to the head's copy.
+      - name: The tool installer (the base revision's on a pull request)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --quiet --no-tags --depth=1 origin "$PR_BASE"
+            if git cat-file -e "$PR_BASE:scripts/ci-tool.sh" 2> /dev/null; then
+              git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"
+              echo "ci-tool: the base revision's installer"
+            else
+              cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
+              echo "::notice::ci-tool: the base has no scripts/ci-tool.sh (the bootstrap); the pull request's own copy installs"
+            fi
+          else
+            cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
+          fi
       # Every workflow file, with shellcheck (the runner's) over each run: script. 1.7.7, the release
       # binary checked against its sha256 (scripts/ci-tool.sh), not the Docker Hub image: Docker Hub
       # refused the runners' anonymous pulls on 2026-12-16.
       - name: actionlint
         run: |
-          actionlint="$(scripts/ci-tool.sh actionlint)"
+          actionlint="$(bash "$RUNNER_TEMP/ci-tool.sh" actionlint)"
           "$actionlint" -no-color
 
   unit:
@@ -322,15 +342,44 @@ jobs:
           build-args: |
             VERSION=ci
             GIT_SHA=${{ github.sha }}
+      # The tool installer judges from the BASE revision on a pull request, as .gitleaks.toml does, so a pull
+      # request cannot hand this job a scanner of its own; the pull request's own copy only when the base has
+      # none (the bootstrap). A base that cannot be fetched fails the step, never falls back to the head's copy.
+      - name: The tool installer (the base revision's on a pull request)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --quiet --no-tags --depth=1 origin "$PR_BASE"
+            if git cat-file -e "$PR_BASE:scripts/ci-tool.sh" 2> /dev/null; then
+              git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"
+              echo "ci-tool: the base revision's installer"
+            else
+              cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
+              echo "::notice::ci-tool: the base has no scripts/ci-tool.sh (the bootstrap); the pull request's own copy installs"
+            fi
+          else
+            cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
+          fi
       - name: Trivy (HIGH and CRITICAL fail)
         run: |
+          # an ignore or configuration file in the tree would silence findings: an exception is never the tree's
+          for f in .trivyignore .trivyignore.yaml trivy.yaml trivy.yml; do
+            if [ -e "$f" ]; then
+              echo "::error::$f is in the tree; trivy takes no ignore file or configuration from a checkout"
+              exit 1
+            fi
+          done
           mkdir -p sarif
-          # 0.76.0, the release binary checked against its sha256 (scripts/ci-tool.sh), reading the
-          # image from the runner's Docker daemon
-          trivy="$(scripts/ci-tool.sh trivy)"
+          out="$PWD/sarif/trivy-image.sarif"
+          # 0.76.0, the release binary checked against its sha256 (the installer above), reading the image from
+          # the runner's Docker daemon, run from an empty directory so it reads no file of the checkout
+          trivy="$(bash "$RUNNER_TEMP/ci-tool.sh" trivy)"
+          cd "$(mktemp -d)"
           "$trivy" image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress \
             --db-repository mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 \
-            --format sarif --output sarif/trivy-image.sarif viafrei-web:ci
+            --format sarif --output "$out" viafrei-web:ci
       - name: Upload SARIF to code scanning
         if: always() && hashFiles('sarif/trivy-image.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

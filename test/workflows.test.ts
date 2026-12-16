@@ -267,7 +267,26 @@ describe("the workflows", () => {
     const all = files.map((f) => text(f)).join("\n");
     // an image reference (a tag or a digest), not trivy's database repository (aquasec/trivy-db)
     for (const image of ["rhysd/actionlint", "aquasec/trivy", "zricethezav/gitleaks"]) expect(all, image).not.toMatch(new RegExp(`${image.replace("/", "\\/")}[:@\\s]`, "u"));
-    for (const name of ["actionlint", "trivy", "gitleaks"]) expect(all, name).toContain(`scripts/ci-tool.sh ${name})`);
+    // each runs through the installer the job copied, the base revision's on a pull request (never the head's
+    // own script, which a pull request could rewrite into a fake scanner); the job holds that step before the run
+    for (const name of ["actionlint", "trivy", "gitleaks"]) expect(all, name).toContain(`bash "$RUNNER_TEMP/ci-tool.sh" ${name})`);
+    expect(all).not.toMatch(/"\$\(scripts\/ci-tool\.sh/u);
+    for (const [file, name] of [["ci.yml", "actionlint"], ["ci.yml", "trivy"], ["security.yml", "gitleaks"]] as const) {
+      const t = text(file);
+      const run = t.indexOf(`bash "$RUNNER_TEMP/ci-tool.sh" ${name})`);
+      const installer = t.lastIndexOf('git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"', run);
+      expect(installer, `${file} ${name}: the base revision's installer before the run`).toBeGreaterThan(-1);
+      // no other job's step in between: the installer is this job's own
+      expect(t.slice(installer, run), `${file} ${name}`).not.toMatch(/^ {2}[\w-]+:\n/mu);
+    }
+  });
+
+  it("run trivy from an empty directory and refuse an ignore or configuration file in the tree", () => {
+    const t = text("ci.yml");
+    const step = t.slice(t.indexOf("- name: Trivy (HIGH and CRITICAL fail)"), t.indexOf("- name: Upload SARIF to code scanning"));
+    expect(step).toContain("for f in .trivyignore .trivyignore.yaml trivy.yaml trivy.yml; do");
+    expect(step).toMatch(/cd "\$\(mktemp -d\)"\n\s+"\$trivy" image/u);
+    expect(step).toContain('--output "$out"');
   });
 
   it("allow exactly the licences scripts/licences.mjs allows", () => {
