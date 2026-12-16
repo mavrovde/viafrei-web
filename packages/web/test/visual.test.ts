@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
-import { BOARD_SHOTS, BOARD_SHOT_COUNT, CHARGING_FILTER_SHOT, chargingFilterShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, STEADY_TRIES, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName, steadyShot, Unsettled } from "../scripts/visual.js";
+import { BOARD_SHOTS, BOARD_SHOT_COUNT, CHARGING_FILTER_SHOT, chargingFilterShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, STEADY_TRIES, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName, steadyShot, Unsettled, VISUAL_STALL_MS, progressWatch } from "../scripts/visual.js";
 
 /** A w×h PNG filled with one colour, with `dots` single pixels flipped to black. */
 function png(w: number, h: number, dots = 0): Buffer {
@@ -100,5 +101,64 @@ describe("a steady shot", () => {
     expect(err).toBeInstanceOf(Unsettled);
     expect((err as Error).message).toBe(`did not settle: no two of ${String(STEADY_TRIES)} shots in a row were equal`);
     expect(s.taken()).toBe(STEADY_TRIES);
+  });
+});
+
+describe("the visual run's progress and stall watchdog (v0.14.0: 14 silent minutes, cancelled by the job's limit)", () => {
+  it("prints each step with its time since the start and ends a phase that makes no progress, naming it, once", () => {
+    let now = 1_000;
+    const out: string[] = [];
+    const stalls: string[] = [];
+    const w = progressWatch(5_000, (l) => out.push(l), (phase) => stalls.push(phase), () => now);
+    now += 2_500;
+    w.step("page /de 375 light");
+    expect(out).toEqual(["· visual +2.5 s: page /de 375 light"]);
+    now += 5_000;
+    w.check(); // exactly the limit: still progress
+    expect(stalls).toEqual([]);
+    w.step("page /de 375 dark"); // a new step resets the clock
+    now += 5_001;
+    w.check();
+    w.check();
+    expect(stalls).toEqual(["page /de 375 dark"]);
+  });
+
+  it("names the action within a step a stall sits in, without a line of its own, its clock reset", () => {
+    let now = 0;
+    const out: string[] = [];
+    const stalls: string[] = [];
+    const w = progressWatch(1_000, (l) => out.push(l), (phase) => stalls.push(phase), () => now);
+    w.step("page /de 375 light");
+    now = 900;
+    w.sub("the navigation");
+    now = 1_800; // 1.8 s since the step, 0.9 s since its action
+    w.check();
+    expect(stalls).toEqual([]);
+    w.sub("the fonts and two frames");
+    now = 2_801;
+    w.check();
+    expect(stalls).toEqual(["page /de 375 light › the fonts and two frames"]);
+    expect(out).toEqual(["· visual +0.0 s: page /de 375 light"]);
+  });
+
+  it("names a stall before anything started as the start, and stops well inside the job's 15 minutes", () => {
+    let now = 0;
+    const stalls: string[] = [];
+    const w = progressWatch(VISUAL_STALL_MS, () => undefined, (phase) => stalls.push(phase), () => now);
+    now = VISUAL_STALL_MS + 1;
+    w.check();
+    expect(stalls).toEqual(["starting"]);
+    expect(VISUAL_STALL_MS).toBeLessThanOrEqual(3 * 60_000);
+  });
+});
+
+describe("the browser runs on the real clock (v0.14.0: the frozen Date reached Playwright's clock and stopped every page timer)", () => {
+  it("drives a browser server in its own process; this process, on the frozen clock, never launches one in itself", () => {
+    const src = readFileSync(new URL("../scripts/visual.ts", import.meta.url), "utf8");
+    expect(src).not.toMatch(/chromium\.launch\(/u);
+    expect(src).toContain("chromium.launchServer(");
+    expect(src).toContain("await chromium.connect(server.ws)");
+    // the child is started before anything else needs the browser, and with the process's own Node, not a shell
+    expect(src).toMatch(/spawn\(process\.execPath, \["--input-type=module", "-e", BROWSER_SERVER\]/u);
   });
 });
