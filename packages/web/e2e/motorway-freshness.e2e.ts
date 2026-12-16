@@ -37,6 +37,9 @@ async function open(o: { js: boolean; clockAt?: Date; path?: string }): Promise<
   const page = await ctx.newPage();
   if (o.clockAt !== undefined) await page.clock.install({ time: o.clockAt });
   await page.goto(`${BASE}${o.path ?? A7}`);
+  // the panels are held back until the sheet and the late scripts have come (`lib/late-sheet.ts`); the ages are
+  // written by a late script before the hold lifts, so they are read once it has, as a visitor sees them
+  if (o.js) await page.waitForFunction(() => document.querySelector(".vf-hold") === null);
   return { ctx, page };
 }
 
