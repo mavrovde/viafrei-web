@@ -25,6 +25,7 @@ import { overloadDeps } from "./overload/index.js";
 import { passKeyFrom } from "./overload/pass.js";
 import { stagingOf, withStagingRobots } from "./lib/staging.js";
 import { rewrittenStream } from "./lib/html-stream.js";
+import { lateScriptsRewriter } from "./lib/late-scripts.js";
 
 /**
  * One nonce per request, the CSP header for it, and the nonce written onto the script and style elements of the
@@ -278,8 +279,10 @@ const streamed = (context: Parameters<Handler>[0], response: Response, piece: Fi
   // whether it carries a script, and every page's policy names the nonce in `style-src` (`noScriptPolicy`).
   // viafrei-web#13: the API pages' map-app slots become the request's platform links as the page leaves; a page of many
   // example answers carries the connect how-to once, every later note a link to it (`rewrittenStream`)
+  // the page's scripts below the late sheet's hold leave as calls queued for one file (`lib/late-scripts.ts`)
   const platform = context.locals.mapPlatform;
-  const stream = rewrittenStream(piece.reader, piece.first.value, { before: (html) => resolveMapApps(html, platform), after: (html) => withNonce(html, nonce) }, {
+  const late = lateScriptsRewriter();
+  const stream = rewrittenStream(piece.reader, piece.first.value, { before: (html) => late(resolveMapApps(html, platform)), after: (html) => withNonce(html, nonce) }, {
     onEnd: ended,
     // a render that failed after its first byte: the page ended where it stopped (never held), and the failure is logged
     onFail: (err) => {

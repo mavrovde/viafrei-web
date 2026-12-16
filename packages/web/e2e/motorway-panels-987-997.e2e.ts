@@ -44,6 +44,9 @@ async function open(road: string, js: boolean, width = 1200, lang: Lang = "de"):
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, javaScriptEnabled: js });
   const page = await ctx.newPage();
   await page.goto(`${BASE}${motorwayPath(lang, road)}`, { waitUntil: "load" });
+  // the panels below the first screen are held back until the whole sheet has come (`lib/late-sheet.ts`): measured
+  // once it has, as a visitor sees them
+  if (js) await page.waitForFunction(() => document.querySelector(".vf-hold") === null);
   return { ctx, page };
 }
 

@@ -39,15 +39,11 @@ import roadFirstTs from "../blocks/road-page.ts?raw";
 import motorwayFirstTs from "../blocks/motorway-first.ts?raw";
 import stationPageTs from "../blocks/station-page.ts?raw";
 import stationFirstTs from "../blocks/station-first.ts?raw";
-import departuresTs from "../blocks/departures.ts?raw";
 import sourcesNamesTs from "../../../design/src/sources-names.ts?raw";
 import starAstro from "../components/Star.astro?raw";
 import placeFirstTs from "../lib/place-head.ts?raw";
-import stationPageCss from "./station-page.css?raw";
-import freshnessCss from "./freshness.css?raw";
 import { classTable, firstScreenCss, sourceClasses, sourceElements } from "../lib/first-screen-css.js";
-import { departureStateHtml, departureWhenHtml, lineBadge } from "../blocks/departures.js";
-import { freshIcon } from "../blocks/motorway-card.js";
+import { departureWhenHtml, lineBadge } from "../blocks/departures.js";
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */
 /** The one element of `flagSprite()` the first screen must style: its hidden sprite. */
@@ -57,21 +53,6 @@ const FLAG_SPRITE_MARKUP = `<svg class="flag-sprite">`;
  * functions that write it: the markup, not `blocks/departures.ts`, whose other cards' class names would pull their rules in.
  */
 const DEPARTURE_ROW_MARKUP = departureWhenHtml("de", { aimed: new Date(0), delayMin: null, cancelled: false }, new Date(0)) + lineBadge("S1", "sbahn");
-
-/**
- * What a live board writes under composed class names (`pcard__state--${kind}`, `fresh--${state}`), which no source
- * spells out: each departure state's cell and each freshness line with its icon, written by their own functions. Unread,
- * a cancelled train's colour and the freshness icon's size (an svg's 300 × 150 box) came only with the station's sheet.
- */
-const BOARD_STATE_MARKUP = [
-  departureStateHtml("de", { cancelled: true, live: true, noForecast: false, delayMin: null }),
-  departureStateHtml("de", { cancelled: false, live: false, noForecast: false, delayMin: null }),
-  departureStateHtml("de", { cancelled: false, live: true, noForecast: true, delayMin: null }),
-  departureStateHtml("de", { cancelled: false, live: true, noForecast: false, delayMin: 0 }),
-  departureStateHtml("de", { cancelled: false, live: true, noForecast: false, delayMin: 7 }),
-  departureStateHtml("de", { cancelled: false, live: true, noForecast: false, delayMin: -2 }),
-  ...(["live", "delayed", "stale", "reference"] as const).map((st) => `<p class="fresh fresh--${st}"><span class="fresh__w"></span>${freshIcon(st)}</p>`),
-].join("");
 
 export const SITE_CSS_SOURCES = [tokensCss, brandCss, siteCss] as const;
 
@@ -143,21 +124,13 @@ export const FIRST_SCREEN_SOURCES_OF = {
   /**
    * A station page's first screen: its own cards paint before the whole sheet (it follows them, `StationPage.astro`):
    * their markup's rules, the departure rows lifted into the first block (`pcard__in`, `pcard__clock`, the line badge),
-   * and the star (the first block's source names are the shell's); the live board's table (`blocks/departures.ts`: its
-   * columns, `pcard__to`, `pcard__dest`, its cells' elements) for the station's own rules (`STATION_PAGE_FIRST_CSS`). Without them a row stood 17 px high until the sheet came, then 56 px,
+   * and the star (the first block's source names are the shell's). Without them a row stood 17 px high until the sheet came, then 56 px,
    * and the page below moved (CLS 0.10 phone, 0.13 desktop on a slow line).
    */
-  station: [...SHELL_FIRST_SCREEN_SOURCES, stationAstro, lateFirstAstro, stationMainAstro, stationAreaAstro, stationPageTs, stationFirstTs, departuresTs, DEPARTURE_ROW_MARKUP, BOARD_STATE_MARKUP, starAstro],
+  station: [...SHELL_FIRST_SCREEN_SOURCES, stationAstro, lateFirstAstro, stationMainAstro, stationAreaAstro, stationPageTs, stationFirstTs, DEPARTURE_ROW_MARKUP, starAstro],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 export type FirstScreenType = keyof typeof FIRST_SCREEN_SOURCES_OF;
-
-/**
- * A station page's own rules its first screen needs (`station-page.css`, `freshness.css`: the same subset of its own
- * sheet as of the site's), inline in its head; the whole of both comes after the first paint, ahead of the site's
- * sheet (`station-sheet.css`). All 14 KB of them stood inline before, styled against every element of the page.
- */
-export const STATION_PAGE_FIRST_CSS = firstScreenCss(`${stationPageCss}\n${freshnessCss}`, sourceClasses(FIRST_SCREEN_SOURCES_OF.station, classTable(designClasses)), sourceElements(FIRST_SCREEN_SOURCES_OF.station));
 
 /**
  * The page types whose whole sheet comes after the first paint (`lib/late-sheet.ts`). Not the home: what stands below its

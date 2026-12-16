@@ -5,8 +5,6 @@
  * mock (`api-mock-server.ts`: loopback, no database, no network), as in `degraded-wait-1205.test.ts`.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
@@ -238,7 +236,7 @@ describe("a lab page type: its own rules inline, the whole sheet fetched after t
     const at = html.indexOf('document.createElement("link")');
     expect(at).toBeGreaterThan(html.indexOf("</h1>"));
     expect(at).toBeLessThan(html.indexOf("<noscript><link"));
-    expect(html.slice(html.lastIndexOf("<script", at), html.indexOf("</script>", at))).toContain(JSON.stringify(late![1]));
+    expect(html.slice(at, html.indexOf("</script>", at))).toContain(JSON.stringify(late![1]));
     expect(at).toBeLessThan(html.indexOf("</main>"));
   }, 60_000);
 });
@@ -257,39 +255,6 @@ describe("a station page: the sheet after its live board", () => {
     // the held cards are written as before: a crawler and a browser without scripts read them all
     for (const id of ["pcard-station-lifts", "pcard-station-nearby"]) expect(html.indexOf(`id="${id}"`), id).toBeGreaterThan(hold);
     expect(html.lastIndexOf("<footer")).toBeGreaterThan(hold);
-  }, 60_000);
-
-  it("its own rules: the first screen's inline, the whole of them a sheet of its own after the first paint, ahead of the site's", async () => {
-    const m = (await vite!.ssrLoadModule("/src/styles/first-screen.ts")) as { STATION_PAGE_FIRST_CSS: string };
-    const whole = foldCss(["station-page.css", "freshness.css"].map((f) => readFileSync(join(ROOT, "src/styles", f), "utf8")).join("\n"));
-    if (process.env["VF_PRINT_SIZES"]) console.log("STATION_PAGE_FIRST_CSS", m.STATION_PAGE_FIRST_CSS.length, "whole", whole.length);
-    expect(m.STATION_PAGE_FIRST_CSS.length).toBeLessThan(whole.length);
-    // the live board paints on these rules; the station index's search and list are not this page's
-    for (const sel of [".stlive__board", ".stpage__table"]) expect(m.STATION_PAGE_FIRST_CSS, sel).toContain(sel);
-    for (const sel of [".stpage-search", ".stpage-index", ".stpage-list"]) expect(m.STATION_PAGE_FIRST_CSS, sel).not.toContain(sel);
-    const html = await render("/src/pages/[lang]/station/[slug].astro", "/de/station/koeln-hbf", { slug: "koeln-hbf" });
-    const head = html.slice(0, html.indexOf("</head>"));
-    expect(head).toContain(`<style>${m.STATION_PAGE_FIRST_CSS}</style>`);
-    expect(head).not.toContain(".stpage-index");
-    const links = html.match(/<noscript>((?:<link rel="stylesheet" href="[^"]+">)+)<\/noscript>/)?.[1] ?? "";
-    const hrefs = [...links.matchAll(/href="([^"]+)"/g)].map((x) => x[1] ?? "");
-    expect(hrefs).toHaveLength(2);
-    expect(hrefs[0]).toMatch(/station-sheet/);
-    expect(hrefs[1]).toMatch(/\/sheet\./);
-    expect(html).toContain(`for(const u of ${JSON.stringify(hrefs)})`);
-  }, 60_000);
-
-  it("every rule of its own the server's HTML before the hold needs is inline: nothing shown before the sheet restyles", async () => {
-    const m = (await vite!.ssrLoadModule("/src/styles/first-screen.ts")) as { STATION_PAGE_FIRST_CSS: string };
-    const own = ["station-page.css", "freshness.css"].map((f) => readFileSync(join(ROOT, "src/styles", f), "utf8")).join("\n");
-    const html = await render("/src/pages/[lang]/station/[slug].astro", "/de/station/koeln-hbf", { slug: "koeln-hbf" });
-    const body = html.slice(html.indexOf("<body"), html.indexOf('document.createElement("link")'));
-    const needed = firstScreenCss(own, sourceClasses([body]), sourceElements([body]));
-    const inline = new Set(m.STATION_PAGE_FIRST_CSS.match(/[^{}]+\{[^{}]*\}/g) ?? []);
-    const rules = (css: string): string[] => css.match(/[^{}]+\{[^{}]*\}/g) ?? [];
-    // a rule the shown markup needs stands inline whole, or as the larger list it is a part of
-    const missing = rules(needed).filter((r) => !inline.has(r) && ![...inline].some((i) => i.endsWith(r.slice(r.indexOf("{"))) && r.slice(0, r.indexOf("{")).split(",").every((sel) => i.slice(0, i.indexOf("{")).split(",").includes(sel))));
-    expect(missing).toEqual([]);
   }, 60_000);
 });
 

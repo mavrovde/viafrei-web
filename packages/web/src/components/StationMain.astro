@@ -26,7 +26,7 @@ const { lang, path, label } = Astro.props;
 const sheet = takeSheet(Astro.locals);
 const read = await Astro.props.from;
 const cards = read.ok ? keepChoicesInChargingForm(read.value.html, Astro.url.searchParams) : "";
-const held = read.ok && sheet !== null ? sheetAfterBoard(cards, sheetMarkup(sheet, Astro.locals.sheetLate === true, Astro.locals.sheetBefore)) : null;
+const held = read.ok && sheet !== null ? sheetAfterBoard(cards, sheetMarkup(sheet, Astro.locals.sheetLate === true)) : null;
 ---
 
 {

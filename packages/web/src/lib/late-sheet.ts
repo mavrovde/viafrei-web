@@ -7,7 +7,16 @@
  * linked sheet held back before, so nothing paints unstyled), and once the page has painted (the next frame, then a
  * task) appends the sheet's link to the head; when it has loaded, or failed, the hold is removed and the rest shows.
  * Nothing above the hold moves: what appears stands below it. Without scripts, a `<noscript>` link stands in its place.
+ * With the sheet it adds the page's scripts below the hold as one file (`lib/late-scripts.ts`), and the hold goes when
+ * both have come, loaded or failed: those scripts act on the held part before it shows.
+ *
+ * A page loaded with a `#hash` whose target is held back: the browser found nothing to scroll to (the target was not
+ * shown), so when the hold goes the target is scrolled to once, as the browser would have (its `scroll-margin-top`
+ * keeps it below the header, #1197) — unless the page has moved already (the browser reached a target above the hold,
+ * or the visitor scrolled).
  */
+
+import { lateScriptsSrc } from "./late-scripts.js";
 
 /** The hold's class: the script writes it as an empty `<i hidden>` right before itself. */
 export const LATE_SHEET_HOLD = "vf-hold";
@@ -28,12 +37,10 @@ const SHEET_HREF = /^\/[\w./-]+\.css$/;
  * The whole sheet's markup where a page links it (`SheetLink`): the late script and its `<noscript>` link on a lab page
  * type, else the plain link.
  */
-export function sheetMarkup(href: string, late: boolean, before: readonly string[] = []): string {
-  const all = [...before, href];
-  for (const h of all) if (!SHEET_HREF.test(h)) throw new Error(`late sheet: not a sheet address: ${h}`);
-  const links = all.map((h) => `<link rel="stylesheet" href="${h}">`).join("");
-  if (!late) return links;
-  return `<script>${lateSheetScript(href, before)}</script><noscript>${links}</noscript>`;
+export function sheetMarkup(href: string, late: boolean): string {
+  if (!SHEET_HREF.test(href)) throw new Error(`late sheet: not a sheet address: ${href}`);
+  if (!late) return `<link rel="stylesheet" href="${href}">`;
+  return `<script>${lateSheetScript(href)}</script><noscript><link rel="stylesheet" href="${href}"></noscript>`;
 }
 
 /**
@@ -52,18 +59,17 @@ export function sheetAfterBoard(html: string, markup: string): string | null {
   return html.slice(0, next) + markup + html.slice(next);
 }
 
-/**
- * The script written where the page's head ends; `href` is the bundled sheet's own address (`sheet.css?url`), `before`
- * a page's own late sheets (the station's, `station-sheet.css?url`), linked ahead of it in this order, as their rules
- * stood ahead of the site's sheet when they were inline. The hold goes when every one has loaded, or failed.
- */
-export function lateSheetScript(href: string, before: readonly string[] = []): string {
-  const all = [...before, href];
-  for (const h of all) if (!SHEET_HREF.test(h)) throw new Error(`late sheet: not a sheet address: ${h}`);
+/** The script written where the page's head ends; `href` is the bundled sheet's own address (`sheet.css?url`). */
+export function lateSheetScript(href: string): string {
+  if (!SHEET_HREF.test(href)) throw new Error(`late sheet: not a sheet address: ${href}`);
   return (
     `(()=>{const s=document.currentScript,h=document.createElement("i");h.className=${JSON.stringify(LATE_SHEET_HOLD)};h.hidden=true;` +
-    `if(s&&s.parentNode)s.parentNode.insertBefore(h,s);const done=()=>{h.remove();document.dispatchEvent(new Event(${JSON.stringify(LATE_SHEET_EVENT)}))};` +
-    `const go=()=>{let n=${String(all.length)};const one=()=>{if(--n===0)done()};for(const u of ${JSON.stringify(all)}){const l=document.createElement("link");l.rel="stylesheet";l.href=u;l.onload=one;l.onerror=one;document.head.appendChild(l)}};` +
+    `if(s&&s.parentNode)s.parentNode.insertBefore(h,s);const done=()=>{h.remove();landOnHash();document.dispatchEvent(new Event(${JSON.stringify(LATE_SHEET_EVENT)}))};` +
+    `const landOnHash=()=>{let t=null;try{t=location.hash.length>1?document.getElementById(decodeURIComponent(location.hash.slice(1))):null}catch{}` +
+    `if(t&&window.scrollY<1&&t.getClientRects().length>0)t.scrollIntoView({block:"start"})};` +
+    `let n=2;const one=()=>{if(--n===0)done()};const n0=s&&s.nonce||"";` +
+    `const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(href)};l.onload=one;l.onerror=one;document.head.appendChild(l);` +
+    `const j=document.createElement("script");j.src=${JSON.stringify(lateScriptsSrc())};if(n0)j.nonce=n0;j.onload=one;j.onerror=one;document.head.appendChild(j)};` +
     `requestAnimationFrame(()=>setTimeout(go,0))})();`
   );
 }

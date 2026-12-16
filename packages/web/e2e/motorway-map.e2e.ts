@@ -17,6 +17,9 @@ import { placePath } from "../src/site/places.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
+/** A fragment's data asked of the server: not a script file the page loads after its first paint (`/fragment/*.js`). */
+const dataAsk = (u: string): boolean => u.includes("/fragment/") && !new URL(u).pathname.endsWith(".js");
+
 const PORT = 8816;
 const TAG_PORT = 8817;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -286,7 +289,7 @@ describe("the fuel fragment (M16–M22)", () => {
         const page = await ctx.newPage();
         const asked: string[] = [];
         page.on("request", (q) => {
-          if (q.url().includes("/fragment/")) asked.push(q.url());
+          if (dataAsk(q.url())) asked.push(q.url());
         });
         await page.goto(`${BASE}${motorwayPath(lang, "A7")}`, { waitUntil: "networkidle" });
         await page.waitForTimeout(300);
@@ -312,7 +315,7 @@ describe("the fuel fragment (M16–M22)", () => {
       const page = await ctx.newPage();
       const asked: string[] = [];
       page.on("request", (q) => {
-        if (q.url().includes("/fragment/")) asked.push(q.url());
+        if (dataAsk(q.url())) asked.push(q.url());
       });
       const r = await get(motorwayPath("de", "A7"));
       const opts = [...between(r.body, /<select name="from"/, "</select>").matchAll(/<option value="([a-z0-9-]+)"/g)].map((m) => m[1]!);

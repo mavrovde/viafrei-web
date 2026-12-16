@@ -12,4 +12,4 @@ interface Props {
 const { href } = Astro.props;
 ---
 
-{href !== null && <Fragment set:html={sheetMarkup(href, Astro.locals.sheetLate === true, Astro.locals.sheetBefore)} />}
+{href !== null && <Fragment set:html={sheetMarkup(href, Astro.locals.sheetLate === true)} />}

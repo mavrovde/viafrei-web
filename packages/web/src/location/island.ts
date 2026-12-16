@@ -196,6 +196,13 @@ export type IslandConfig = {
   readonly around?: { readonly road: string; r: number; readonly s?: string | null; readonly l?: readonly string[] | null; readonly follow?: boolean };
   /** #1182 (steward ruling 2026-11-08, point 2): false — the page asks no exact position (`/fragment/spot`); the cell sorts its list. */
   readonly spot?: false;
+  /**
+   * #1153: true — the header's own island (`Header.astro`, a page with no place island): it never takes a page's
+   * `#place-slot` as its own. Said by the page, not read from the document: since the island is a file run after the
+   * first paint, a station's cards (with their own slot, further down) are parsed by the time it runs, where the
+   * inline island ran before them and found none.
+   */
+  readonly header?: true;
 };
 
 /**
@@ -348,8 +355,9 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   const live = $("place-live");
   // #1153: no slot — the header's own island on a page with no cards (`Header.astro`): it names the remembered place,
   // writes a choice on its click and loads no cards; a detached element stands in for the slot.
-  const H = $("place-slot") === null;
-  const slot = H ? d.createElement("div") : $("place-slot");
+  const pageSlot = $("place-slot");
+  const H = cfg.header || pageSlot === null;
+  const slot = H ? d.createElement("div") : pageSlot;
   const bar = $("place-bar");
   // The line under the bar: shown while a remembered choice is in use; showing it stores nothing.
   const kept = $("place-kept");

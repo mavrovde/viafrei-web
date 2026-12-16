@@ -1,4 +1,0 @@
-/* A station page's own sheet, fetched after its first paint ahead of the site's (`lib/late-sheet.ts`): its page rules
-   and the freshness lines'. The rules its first screen needs are inline (`STATION_PAGE_FIRST_CSS`, `styles/first-screen.ts`). */
-@import "./station-page.css";
-@import "./freshness.css";
