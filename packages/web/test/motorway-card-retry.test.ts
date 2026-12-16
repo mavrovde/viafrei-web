@@ -38,13 +38,13 @@ afterEach(() => {
 const NOW = new Date((snapshotOf<{ meta: { generatedAt: string } }>("getMotorwayConditions")?.meta.generatedAt) ?? "2026-12-16T12:00:00Z");
 const RETRY = { href: "/fragment/motorway-card?lang=de&road=A3&card=parking", waitsMs: CARD_RETRY_WAITS_MS };
 const refused = () => problem(503, "upstream_unavailable");
-/** The A3 with two SYNTHETIC junctions (as `motorway-page-13.test.ts`): a road with a course, so its live cards are placed. */
+/** The A3 with two SYNTHETIC junctions (as `motorway-page-13.test.ts`): a road with a course, so its live cards are placed; in the register's order, so an exit page has its Ampel read. */
 const motorways = (): unknown => {
   const s = snapshotOf<{ data: Record<string, unknown>[]; meta: unknown }>("listMotorways");
   if (s === undefined) throw new Error("no recorded listMotorways");
   const exits = [
-    { id: "lcl:118", number: "118", name: "AS Pocking", kind: "junction", state: "09", lat: 48.40123, lon: 13.30456 },
-    { id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 },
+    { id: "lcl:118", number: "118", name: "AS Pocking", kind: "junction", state: "09", lat: 48.40123, lon: 13.30456, order: 1 },
+    { id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4, order: 2 },
   ];
   return { ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] };
 };
@@ -158,7 +158,9 @@ describe("the road page", () => {
 });
 
 describe("the fragment route", () => {
-  const ask = (q: string) => new Request(`https://viafrei.test${CARD_RETRY_ROUTE}?${q}`);
+  // the retry script's own fetch, as a browser sends it: same-origin, a fetch's destination and mode
+  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-dest": "empty", "sec-fetch-mode": "cors" };
+  const ask = (q: string, h: Record<string, string> = PERSON, method = "GET") => new Request(`https://viafrei.test${CARD_RETRY_ROUTE}?${q}`, { method, headers: h });
   const run = async (q: string, fail: readonly string[] = []) => {
     const { m, cache } = cacheOf(fail);
     const r = await cardRetryRoute(ask(q), { cache, timeoutMs: 1000, now: () => NOW });
@@ -206,11 +208,49 @@ describe("the fragment route", () => {
     expect(again.status).toBe(502);
     // a failed read holds no copy, so it alone is asked again (once: no retry on the server)
     expect(m.calls.slice(before).map((c) => c.operationId)).toEqual(["listMotorwayParking"]);
-    // the fragment writes the card from the page's reads: any ask asks again only the reads with no copy held (here
-    // the parking read, still failing), each once; a card that answered is written from the held reads
+    // an ask for the other card starts its own card's reads alone: the parking read, still failing, is not asked
     const n = m.calls.length;
     expect((await cardRetryRoute(ask("lang=de&road=A3&card=charging"), { cache, timeoutMs: 1000, now: () => NOW })).status).toBe(200);
-    expect(m.calls.slice(n).map((c) => c.operationId)).toEqual(["listMotorwayParking"]);
+    expect(m.calls.slice(n).map((c) => c.operationId)).toEqual([]);
+  });
+
+  it("an ask starts only the page's own reads and the asked card's reads, never another card's", async () => {
+    const own = ["getMotorwayConditions", "listMotorways"];
+    const reads = async (card: string, exit = ""): Promise<string[]> => {
+      const { m, cache } = cacheOf();
+      expect((await cardRetryRoute(ask(`lang=de&road=A3&card=${card}${exit}`), { cache, timeoutMs: 1000, now: () => NOW })).status).toBe(200);
+      return m.calls.map((c) => c.operationId).sort();
+    };
+    expect(await reads("parking")).toEqual([...own, "listMotorwayCarParks", "listMotorwayParking"].sort());
+    expect(await reads("charging")).toEqual([...own, "listMotorwayCharging"].sort());
+    // an exit page's: its exit's own read too, and not its Ampel's (a second conditions read, the page's card)
+    expect(await reads("parking", "&exit=exit-115-passau-nord")).toEqual([...own, "getMotorwayExit", "listMotorwayCarParks", "listMotorwayParking"].sort());
+    // the whole page asks far more: the bound is the card's
+    const { m, cache } = cacheOf();
+    await fetchMotorwayPageFromApi("de", "A3", cache, {}, () => NOW);
+    expect(new Set(m.calls.map((c) => c.operationId)).size).toBeGreaterThan(8);
+  });
+
+  it("only a person's script asks: any other request is answered 403 before any read", async () => {
+    const cases: readonly [string, Record<string, string>, string?][] = [
+      ["no headers", {}],
+      ["a crawler", { ...PERSON, "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }],
+      ["a declared automation agent", { ...PERSON, "user-agent": "Mozilla/5.0 HeadlessChrome/131.0" }],
+      ["a navigation, not a fetch", { ...PERSON, "sec-fetch-dest": "document", "sec-fetch-mode": "navigate" }],
+      ["from another site", { ...PERSON, "sec-fetch-site": "cross-site" }],
+      ["a prefetch", { ...PERSON, "sec-purpose": "prefetch" }],
+      ["a user-agent class from the edge", { ...PERSON, "x-vf-agent-class": "bot" }],
+      ["a HEAD", PERSON, "HEAD"],
+    ];
+    for (const [name, h, method] of cases) {
+      const { m, cache } = cacheOf();
+      const r = await cardRetryRoute(ask("lang=de&road=A3&card=parking", h, method), { cache, timeoutMs: 1000, now: () => NOW });
+      expect(r.status, name).toBe(403);
+      expect(m.calls, name).toEqual([]);
+      expect(r.headers.get("cache-control"), name).toBe("no-store");
+    }
+    // and the person's own ask is read
+    expect((await run("lang=de&road=A3&card=parking")).r.status).toBe(200);
   });
 
   it("lies under the robots.txt disallow of every fragment", () => {

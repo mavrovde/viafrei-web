@@ -9,9 +9,12 @@
  * swaps the card in once it is read; after the last failed ask the error sentence stands again.
  *
  * Bounded so it cannot add load in a burst: at most `CARD_RETRY_WAITS_MS.length` asks a card a page view, each one
- * render of the page's reads through the same site API cache and so the same limiter (`fetchMotorwayPageFromApi`),
- * where the reads the page just made are held fresh and only the refused one is asked again; an ask the limiter refuses
- * again answers 502 at once. Only the road page and its exit pages carry it (`motorwayRetryHref`): a choice or a
+ * render of the page's own reads and the asked card's reads alone (`onlyCard`) through the same site API cache and so the
+ * same limiter (`fetchMotorwayPageFromApi`), where the reads the page just made are held fresh; an ask the limiter
+ * refuses again answers 502 at once. Only a person's script asks it (`personAsks(…, "fragment")`, no user-agent class
+ * from the edge, as `/fragment/motorway-fuel`): any other request is answered 403 before any read. While the API is
+ * saturated it is behind the same overload gate as the page (`overload/challenge.ts` `GATED_FRAGMENTS`), its asks
+ * counted against the client's share. Only the road page and its exit pages carry it (`motorwayRetryHref`): a choice or a
  * position is written from other reads. The fragment is never indexed and `/fragment/` is disallowed in robots.txt.
  */
 import { isLang } from "../i18n/index.js";
@@ -23,6 +26,8 @@ import { CARD_RETRY_KINDS, type CardRetryKind } from "./motorway-retry-href.js";
 
 export { CARD_RETRY_KINDS, CARD_RETRY_ON, CARD_RETRY_ROUTE, CARD_RETRY_WAITS_MS, cardRetryWaitsOf, motorwayRetryHref, type CardRetryKind } from "./motorway-retry-href.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
+import { AGENT_CLASS_HEADER } from "./agent-class.js";
+import { personAsks } from "./fuel-refresh.js";
 
 /** Headers of every answer: one card of one page view, never kept, never indexed. */
 export const CARD_RETRY_HEADERS: Readonly<Record<string, string>> = {
@@ -62,13 +67,16 @@ export type CardRetryOptions = { readonly cache: ApiCache; readonly timeoutMs: n
 
 /**
  * The card read again: 200 with its section, 502 while its read still fails (the card again carries `data-retry`) or
- * the page's own reads fail, 404 for a road, exit or card the page does not show, 400 for a malformed ask.
+ * the page's own reads fail, 404 for a road, exit or card the page does not show, 400 for a malformed ask, 403 for an
+ * ask that is not a person's script (`personAsks(…, "fragment")` and no user-agent class), before any read.
  */
 export async function cardRetryRoute(request: Request, o: CardRetryOptions): Promise<Response> {
   const refuse = (status: number): Response => new Response("", { status, headers: CARD_RETRY_HEADERS });
   const ask = cardRetryAskOf(new URL(request.url).searchParams);
   if (ask === null) return refuse(400);
-  const r = await fetchMotorwayPageFromApi(ask.lang, ask.road, o.cache, { timeoutMs: o.timeoutMs, ...(o.endsAt === undefined ? {} : { endsAt: o.endsAt }), paging: { open: null }, ...(ask.exit === null ? {} : { segment: ask.exit }) }, o.now);
+  const person = (request.headers.get(AGENT_CLASS_HEADER) ?? "").trim() === "" && personAsks({ method: request.method, headers: request.headers, url: request.url }, "fragment");
+  if (!person) return refuse(403);
+  const r = await fetchMotorwayPageFromApi(ask.lang, ask.road, o.cache, { timeoutMs: o.timeoutMs, ...(o.endsAt === undefined ? {} : { endsAt: o.endsAt }), paging: { open: null }, onlyCard: ask.card, ...(ask.exit === null ? {} : { segment: ask.exit }) }, o.now);
   if (r.kind === "unavailable") return refuse(502);
   if (r.kind !== "page") return refuse(404);
   const card = cardSectionOf(r.html, `mwk-${ask.card}`);

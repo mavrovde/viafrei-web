@@ -30,6 +30,7 @@ import type { Lang } from "../site/pages.js";
 import { contextOf, creditsOf, readBlock } from "../blocks/common.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
 import { parkingRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
+import { cappedBody } from "./capped-body.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
@@ -101,10 +102,11 @@ type Fields = { readonly where: Where; readonly ids: readonly string[]; readonly
 /** The request's fields, or null when one is missing or malformed. The token is checked apart (403, not 400). */
 async function fieldsOf(req: Request): Promise<Fields | null> {
   if (!(req.headers.get("content-type") ?? "").startsWith("application/json")) return null;
-  const text = await req.text();
-  if (text.length > MAX_BODY) return null;
+  // read to the cap and no further (`capped-body.ts`): a larger body is never held whole
+  const read = await cappedBody(req, MAX_BODY);
+  if (read.kind !== "ok") return null;
   try {
-    const v: unknown = JSON.parse(text);
+    const v: unknown = JSON.parse(read.text);
     if (typeof v !== "object" || v === null || Array.isArray(v)) return null;
     const b = v as Record<string, unknown>;
     const { at, road, ids, lang } = b;

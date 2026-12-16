@@ -26,51 +26,17 @@ import { headerSuggest } from "./header-suggest.js";
 import type { ApiSearchOptions } from "../blocks/site-search.js";
 import type { ApiCache } from "../api/cache.js";
 import { SETTINGS } from "./settings.js";
+import { cappedBody } from "./capped-body.js";
 
 const MAX_BODY = SETTINGS.fragmentMaxBodyBytes;
 
-/**
- * At most `MAX_BODY` BYTES of the body, read from the stream and no further:
- * a larger body is refused after byte 513 is seen and the rest is never read
- * (review N3 — `req.text()` buffered the whole upload before the check). A
- * declared `content-length` above the cap is refused before any read.
- */
-async function capped(req: Request): Promise<string | null> {
-  const declared = Number(req.headers.get("content-length") ?? "0");
-  if (Number.isFinite(declared) && declared > MAX_BODY) return null;
-  if (req.body === null) return "";
-  const reader = req.body.getReader();
-  const parts: Uint8Array[] = [];
-  let n = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      n += value.byteLength;
-      if (n > MAX_BODY) {
-        await reader.cancel().catch(() => undefined);
-        return null;
-      }
-      parts.push(value);
-    }
-  } catch {
-    return null;
-  }
-  const all = new Uint8Array(n);
-  let o = 0;
-  for (const p of parts) {
-    all.set(p, o);
-    o += p.byteLength;
-  }
-  return new TextDecoder("utf-8", { fatal: false }).decode(all);
-}
-
+/** At most `MAX_BODY` BYTES of the body, read from the stream and no further (`capped-body.ts`). */
 export async function bodyOf(req: Request): Promise<Record<string, unknown> | null> {
   if (!(req.headers.get("content-type") ?? "").startsWith("application/json")) return null;
-  const text = await capped(req);
-  if (text === null) return null;
+  const read = await cappedBody(req, MAX_BODY);
+  if (read.kind !== "ok") return null;
   try {
-    const v: unknown = JSON.parse(text);
+    const v: unknown = JSON.parse(read.text);
     return typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
   } catch {
     return null;
