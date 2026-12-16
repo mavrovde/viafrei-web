@@ -1898,6 +1898,7 @@
     "failed": "Nepodařilo se načíst – pro nový pokus otevřete znovu",
     "listNext": "Dalších {k} ({a}–{b} z {n})",
     "listShow": "Zobrazit záznamy {a}–{b}",
+    "listAll": "Zobrazit všechny záznamy",
     "listEnd": "Konec seznamu (záznamů: {n})",
     "listLoaded": "Načteno dalších záznamů: {k}"
   },

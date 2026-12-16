@@ -23,6 +23,7 @@ import { berlinWhen, readBlock } from "../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { departuresOf, departuresTable } from "../blocks/departures.js";
 import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
+import { MOTORWAY_PAGER_PAGES_MAX } from "../blocks/motorway-pager.js";
 import { boardStep } from "../blocks/station-page.js";
 import { boardMoreAskOf } from "../blocks/station-board-more.js";
 import { cardRowsOf, cardStepHtml, MOTORWAY_CARD_PAGE_SIZE } from "../blocks/motorway-card-pager.js";
@@ -235,7 +236,8 @@ export function motorwayMoreAskOf(params: URLSearchParams, size: number = MOTORW
  * 409 for a list whose length is no longer the one the page was written with.
  */
 export async function motorwayStep(ask: MotorwayMoreAsk, o: CardMoreOptions): Promise<{ readonly status: number; readonly html: string }> {
-  const r = await fetchMotorwayPageFromApi(ask.lang, ask.road, o.cache, { timeoutMs: o.timeoutMs, ...(o.endsAt === undefined ? {} : { endsAt: o.endsAt }), ...(ask.exit === null ? {} : { segment: ask.exit }) }, o.now);
+  // a fold stands only under a whole list (a card cut by the one read offers the whole list instead): the whole list
+  const r = await fetchMotorwayPageFromApi(ask.lang, ask.road, o.cache, { timeoutMs: o.timeoutMs, ...(o.endsAt === undefined ? {} : { endsAt: o.endsAt }), pages: MOTORWAY_PAGER_PAGES_MAX, ...(ask.exit === null ? {} : { segment: ask.exit }) }, o.now);
   if (r.kind === "unavailable") return { status: 502, html: "" };
   if (r.kind !== "page") return { status: 404, html: "" };
   const list = cardRowsOf(r.html, ask.kind);

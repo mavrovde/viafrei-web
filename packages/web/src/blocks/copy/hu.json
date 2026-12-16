@@ -1846,6 +1846,7 @@
     "failed": "Nem sikerült betölteni – az újrapróbáláshoz nyissa meg újra",
     "listNext": "Következő {k} ({a}–{b} / {n})",
     "listShow": "{a}–{b}. bejegyzés megjelenítése",
+    "listAll": "Az összes bejegyzés megjelenítése",
     "listEnd": "A lista vége ({n} bejegyzés)",
     "listLoaded": "További {k} bejegyzés betöltve"
   },

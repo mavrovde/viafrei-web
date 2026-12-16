@@ -23,7 +23,7 @@ import { LOCATION_PATH } from "../blocks/charging-page.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pathFor } from "../site/pages.js";
-import { chargingAskOf, pagerPagesOf } from "../blocks/motorway-pager.js";
+import { chargingAskOf, MOTORWAY_PAGER_PAGES_MAX } from "../blocks/motorway-pager.js";
 import { cardOpenOf, type CardPaging } from "../blocks/motorway-card-pager.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
@@ -112,12 +112,21 @@ function exitSegmentOf(segments: readonly string[]): string | null {
   return EXIT_SEGMENT.test(one) ? one : null;
 }
 
+/**
+ * The pages of the conditions a road page or an exit page reads: the whole list (`MOTORWAY_PAGER_PAGES_MAX`) for a card
+ * opened by `?<card>=N` (a card's fold) or a search over the rows, else 1 (one read of web 0.12.8's size).
+ */
+export function wholeListOf(open: CardPaging["open"], find: string | null): number {
+  return open !== null || (find !== null && find !== "") ? MOTORWAY_PAGER_PAGES_MAX : 1;
+}
+
 /** The bare road page or an exit page from the API, with the exit's place cards read at its junction's point. */
 async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath, find: string | null = null, open: CardPaging["open"] = null): Promise<MotorwayPageAnswer> {
   const timeout = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   // an exit page's robots: index exactly when the API's exit catalogue lists it (the exit file's list), read beside the page
-  // the cards' pager (#1061): their first rows, a `?<card>=N` card opened to its first N pages
-  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }), paging: { open }, ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
+  // the cards' pager (#1061): their first rows, a `?<card>=N` card opened to its first N pages; that page and a search
+  // read the whole list, the bare page one read (`wholeListOf`)
+  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }), paging: { open }, pages: wholeListOf(open, find), ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
   if (r.kind === "unavailable") return { kind: "unavailable" };
   // an exit the road does not hold is the road's page; a road the register does not hold is the index
   if (r.kind === "not-found") return { kind: "redirect", to: exit === null ? pathFor("motorways", lang) : motorwayPath(lang, road) };
@@ -156,8 +165,8 @@ async function apiChoicePage(lang: Lang, road: string, segments: readonly string
     choice,
     layers,
     ...(find === "" ? {} : { find }),
-    // a paged page's `?<card>=N` opens its card's rows; a stretch's reads the conditions' further pages by the API's cursor
-    pages: paged ? 1 : pagerPagesOf(params),
+    // a paged page reads the whole list for a `?<card>=N` or a search, else one read; a stretch the whole list (no fold)
+    pages: paged ? wholeListOf(cardOpenOf(params), find) : MOTORWAY_PAGER_PAGES_MAX,
     charging,
     chargingFilter: chargingFilterOf(params),
   });

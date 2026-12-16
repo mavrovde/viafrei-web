@@ -1928,6 +1928,7 @@
     "failed": "Nepavyko įkelti – atidarykite dar kartą ir bandykite iš naujo",
     "listNext": "Kiti {k} ({a}–{b} iš {n})",
     "listShow": "Rodyti įrašus {a}–{b}",
+    "listAll": "Rodyti visus įrašus",
     "listEnd": "Sąrašo pabaiga (įrašų: {n})",
     "listLoaded": "Įkelta dar įrašų: {k}"
   },

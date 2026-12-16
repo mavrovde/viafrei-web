@@ -169,7 +169,7 @@ describe("the API path's road page has today's sections, in today's order", () =
     expect(first(html, "path.mw-line")).not.toBeNull();
     expect(html).toMatch(/<a class="map-link" href="#mw-c0">/u);
     expect(html).toContain('id="mw-c0"');
-    expect(html).toMatch(/<div class="place__cards mwk-grid" id="mw-cards"><section class="pcard mwk" id="mwk-closures"/u);
+    expect(html).toMatch(/<div class="place__cards mwk-grid" id="mw-cards"><section class="pcard mwk(?: mwk--cut)?" id="mwk-closures"/u);
     expect(html).toContain("Rettungsgasse");
     expect(all(html, '#mw-rules span[translate="no"]').map((e) => text(e))).toContain("§ 11 Abs. 2 StVO");
     expect(html).toContain("Geprüft am 19. September 2026");

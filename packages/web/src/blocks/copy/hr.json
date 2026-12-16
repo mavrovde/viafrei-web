@@ -1891,6 +1891,7 @@
     "failed": "Nije se moglo učitati – otvorite ponovno za novi pokušaj",
     "listNext": "Sljedećih {k} ({a}–{b} od {n})",
     "listShow": "Prikaži unose {a}–{b}",
+    "listAll": "Prikaži sve unose",
     "listEnd": "Kraj popisa (unosa: {n})",
     "listLoaded": "Učitano još unosa: {k}"
   },

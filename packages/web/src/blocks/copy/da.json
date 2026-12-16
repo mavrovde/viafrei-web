@@ -1846,6 +1846,7 @@
     "failed": "Kunne ikke indlæses – åbn igen for at prøve igen",
     "listNext": "Næste {k} ({a}–{b} af {n})",
     "listShow": "Vis meddelelser {a}–{b}",
+    "listAll": "Vis alle poster",
     "listEnd": "Slut på listen ({n} meddelelser)",
     "listLoaded": "{k} meddelelser mere indlæst"
   },

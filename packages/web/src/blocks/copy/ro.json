@@ -1891,6 +1891,7 @@
     "failed": "Nu s-a putut încărca – deschideți din nou pentru a reîncerca",
     "listNext": "Următoarele {k} ({a}–{b} din {n})",
     "listShow": "Arată intrările {a}–{b}",
+    "listAll": "Afișează toate intrările",
     "listEnd": "Sfârșitul listei ({n} intrări)",
     "listLoaded": "Încă {k} intrări încărcate"
   },

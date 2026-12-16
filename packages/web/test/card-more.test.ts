@@ -56,4 +56,11 @@ describe("the card fragment route (#1061; rows #14 and #21 on viafrei-api)", () 
     const none = await cardMoreRoute(new Request("https://viafrei.de/fragment/more?card=fuel&lang=de&road=A3&n=20&from=13"), api());
     expect([none.status, none.headers.get("cache-control")]).toEqual([404, "no-store"]);
   });
+
+  it("web 0.12.11: a motorway step reads the whole list (the API's largest page), never the road page's one read of 0.12.8's size", async () => {
+    const m = createApiMock({ fields: "all" });
+    await cardMoreRoute(new Request("https://viafrei.de/fragment/more?card=jams&lang=uk&road=A3&n=9999&from=13"), { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 1000 });
+    const asked = m.calls.filter((c) => c.operationId === "getMotorwayConditions").map((c) => [c.url.searchParams.get("limit"), c.url.searchParams.get("lang")]);
+    expect(asked[0]).toEqual(["100", "uk"]);
+  });
 });
