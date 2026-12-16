@@ -149,6 +149,8 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
     expect(css).toMatch(/\.pcard__clock\s*\{[^}]*display:\s*block/);
     expect(css).toMatch(/\.pagefirst__sources\s*\{[^}]*font-size/);
     expect(css).toMatch(/\.star__btn\s*\{[^}]*min-height:\s*44px/);
+    // from 1024 px a star the desk will move under the nearby stops' map takes no room before the sheet either
+    expect(css).toMatch(/@media \(min-width:\s*1024px\)[^@]*\.desk--station \.star\[data-desk-move\]:not\(#pcard-station-nearby>\*\)\{display:none\}/);
   }, 60_000);
 
   it("is a part of the sheet, not all of it: the slow blocks' cards wait for the whole sheet", async () => {

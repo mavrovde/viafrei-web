@@ -2251,6 +2251,10 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
      the `:has` alone left a paint in between with the star's row shown; the `:has` still covers a map that came later */
   .desk .star[data-desk-move]:not(:is(.motorway__map, #place-ampel, #pcard-station-nearby) > *),
   .desk:has(:is(.motorway__map, #place-ampel, #pcard-station-nearby)) .star:not(:is(.motorway__map, #place-ampel, #pcard-station-nearby) > *) { display: none; }
+  /* the same for a station, in the station page's first-screen CSS (`STATION_FIRST_SCREEN_CSS`): its cards paint before
+     the whole sheet, and the rule above names the other pages' maps too, so the subset cannot carry it; without it the
+     star's 44 px row stood under the head until the sheet came and the station's blocks then moved up by it */
+  .desk--station .star[data-desk-move]:not(#pcard-station-nearby > *) { display: none; }
   /* a moved star with no button shown (none revealed yet, or the script gave up) leaves no empty row with its margin */
   .star:not(:has(> :not([hidden]))) { display: none; }
   /* through the guarded statement's display:contents box (FS11d, `.pagefirst__now`) as well as directly */
