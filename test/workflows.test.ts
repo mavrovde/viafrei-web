@@ -243,11 +243,12 @@ describe("the workflows", () => {
   it("run every third-party image by digest (the ones CONTRIBUTING.md says are bumped by hand)", () => {
     const sources = files.map((f) => `.github/workflows/${f}`).concat(["Dockerfile", "docker-compose.yml", "scripts/zap-scan.sh"]);
     const all = sources.map((p) => read(p)).join("\n");
-    for (const image of ["mirror.gcr.io/zaproxy/zap-stable", "mirror.gcr.io/postgis/postgis", "mirror.gcr.io/moby/buildkit", "mirror.gcr.io/tonistiigi/binfmt"]) {
-      const refs = [...all.matchAll(new RegExp(`(?:^|[\\s="])(${image.replaceAll(".", "\\.").replaceAll("/", "\\/")}(?::[\\w.-]+)?)(@sha256:[0-9a-f]{64})?`, "gmu"))];
-      expect(refs.length, `${image} is used nowhere`).toBeGreaterThan(0);
-      for (const r of refs) expect(r[2], `${r[1] ?? ""} is not pinned by digest`).toBeDefined();
-    }
+    // every mirror.gcr.io reference of these four images, each pinned by digest (trivy's database, also
+    // read from mirror.gcr.io, is data trivy fetches by its own tag, not an image run)
+    const pinned = ["zaproxy/zap-stable", "postgis/postgis", "moby/buildkit", "tonistiigi/binfmt"];
+    const refs = [...all.matchAll(/(?:^|[\s="])(mirror\.gcr\.io\/([\w.-]+\/[\w.-]+)(?::[\w.-]+)?)(@sha256:[0-9a-f]{64})?/gmu)].filter((r) => pinned.includes(r[2] ?? ""));
+    for (const r of refs) expect(r[3], `${r[1] ?? ""} is not pinned by digest`).toBeDefined();
+    for (const repo of pinned) expect(refs.some((r) => r[2] === repo), `${repo} is used nowhere`).toBe(true);
     const from = [...read("Dockerfile").matchAll(/^FROM (?:--platform=\S+ )?(\S+)/gmu)].map((m) => m[1] ?? "");
     expect(from.length).toBe(3); // the default carry stage (viafrei-web#36), the build, the runtime
     expect(new Set(from).size, "every stage is the one pinned node").toBe(1);
@@ -285,7 +286,7 @@ describe("the workflows", () => {
       }
     }
     expect(seen, "no image reference was read at all").toBeGreaterThan(8);
-    expect(sources.map((p) => read(p)).join("\n")).not.toMatch(/\bdocker\.io\//u);
+    expect(sources.map((p) => read(p)).join("\n")).not.toContain("docker.io/");
   });
 
   it("install actionlint, trivy and gitleaks from their GitHub release, each pinned by version and sha256, never from Docker Hub", () => {
