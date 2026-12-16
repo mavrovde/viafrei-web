@@ -9,7 +9,7 @@ import { nowTitle, PAGE_HEAD_COPY, pageDescription } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache, createApiLimiter, type ApiCache, type CachedReadOptions } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { citiesCard, crossingsCard, exitNowKind, fetchMotorwayPageFromApi, junctionSlug, renderMotorwayPage, roadNowKind, roadWeatherCard, routeHtml, timelineHtml, weatherCard, type MotorwayReads } from "../src/blocks/motorway-page.js";
+import { citiesCard, crossingsCard, exitNowKind, fetchMotorwayPageFromApi, fetchMotorwayPageStreamed, junctionSlug, renderMotorwayPage, roadNowKind, roadWeatherCard, routeHtml, timelineHtml, weatherCard, type MotorwayReads } from "../src/blocks/motorway-page.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
@@ -750,6 +750,53 @@ describe("an exit page's API reads", () => {
     expect(laneOf("/v1/motorways/{road}/conditions", 20)).toEqual([true]);
     expect(laneOf("/v1/motorways/{road}/crossings")).toEqual([false]);
     expect(laneOf("/v1/lorry-rules/outlook")).toEqual([false]);
+  });
+
+  it.each([1, 4])("the card reads are asked beside the page's own, before the conditions answer (pages %i), and a page that turns out none gives them up", async (pages) => {
+    const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
+    mocks.push(m);
+    const real = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    let answer: () => void = () => undefined;
+    const conditionsHeld = new Promise<void>((r) => (answer = r));
+    const asked: string[] = [];
+    const signals: (AbortSignal | undefined)[] = [];
+    const cache: ApiCache = {
+      ...real,
+      get: ((path: string, params: Record<string, unknown> | undefined, o: CachedReadOptions = {}) => {
+        asked.push(path);
+        if (path === "/v1/motorways/{road}/weather") signals.push(o.signal);
+        const read = () => real.get(path as never, params as never, o);
+        // the page's conditions answer only when the test lets them
+        return path === "/v1/motorways/{road}/conditions" ? conditionsHeld.then(read) : read();
+      }) as ApiCache["get"],
+    };
+    const r = fetchMotorwayPageStreamed("de", "A3", cache, { timeoutMs: 2000, pages });
+    await new Promise((done) => setTimeout(done, 20));
+    for (const card of ["/v1/motorways/{road}/weather", "/v1/motorways/{road}/places", "/v1/motorways/{road}/charging", "/v1/motorways/{road}/speed-cameras", "/v1/motorways/{road}/timeline", "/v1/lorry-rules/outlook"]) expect(asked, card).toContain(card);
+    answer();
+    const a = await r;
+    expect(a.kind).toBe("stream");
+    if (a.kind === "stream") expect((await a.page).kind).toBe("page");
+    expect(signals).toHaveLength(1);
+    expect(signals[0]?.aborted).toBe(false);
+  });
+
+  it("an address that turns out no road gives its card reads up (their signal aborts)", async () => {
+    const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => problem(404, "not-found") } });
+    mocks.push(m);
+    const real = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    const signals: (AbortSignal | undefined)[] = [];
+    const cache: ApiCache = {
+      ...real,
+      get: ((path: string, params: Record<string, unknown> | undefined, o: CachedReadOptions = {}) => {
+        if (path === "/v1/motorways/{road}/weather") signals.push(o.signal);
+        return real.get(path as never, params as never, o);
+      }) as ApiCache["get"],
+    };
+    const a = await fetchMotorwayPageStreamed("de", "A999", cache, { timeoutMs: 2000 });
+    expect(a.kind).toBe("not-found");
+    expect(signals).toHaveLength(1);
+    expect(signals[0]?.aborted).toBe(true);
   });
 
   it("the conditions and the junctions, which decide the page, start before a card read queued ahead of them (the first lane)", async () => {

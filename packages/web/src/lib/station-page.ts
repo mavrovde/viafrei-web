@@ -13,7 +13,7 @@ import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./stat
 import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads } from "../blocks/place-cards.js";
-import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationFactsOf, stationNameHtml, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml } from "../blocks/station-page.js";
+import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationFactsOf, stationNameHtml, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml, type StationSections } from "../blocks/station-page.js";
 import { stationHeadOf } from "./station-head.js";
 import { boardFilterOf } from "../blocks/station-board-filter.js";
 import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
@@ -114,6 +114,50 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   }
 }
 
+/** The area cards of a station's point: none without a point; with the bundle, from its one read (`readPlaceCardsBundle`). */
+function stationArea(at: string | null, bundle: Promise<PlaceCardReads> | undefined, areaOf: (point: string, reads?: PlaceCardReads) => Promise<ObjectArea>): Promise<ObjectArea> {
+  if (at === null) return Promise.resolve({ kind: "none" });
+  return bundle === undefined ? areaOf(at) : bundle.then((reads) => areaOf(at, reads));
+}
+
+/**
+ * A station's cards, written once its parts and its area answered: the sections, a linked station's OpenStreetMap
+ * notice (`StationNoticeUnread` when the catalogue that says which one owes it did not answer), the refresh hooks.
+ */
+async function stationCards(
+  lang: Lang,
+  s: StationSections,
+  o: {
+    readonly page: BlockRead;
+    readonly meta: Parameters<typeof withLinkedOsmNotice>[2];
+    readonly now: Date;
+    readonly filter: ReturnType<typeof boardFilterOf>;
+    readonly params: URLSearchParams;
+    readonly api: StationApiPath;
+    readonly slug: string;
+    readonly reading: ReturnType<typeof readStationParts>;
+    readonly area: Promise<ObjectArea>;
+  },
+): Promise<StationCards> {
+  const [parts, placeArea] = await Promise.all([o.reading, o.area]);
+  const out = renderStationSections(lang, s, { page: o.page, ...parts }, o.now, o.filter, chargingFilterOf(o.params));
+  // a neighbour linked whose page only the OpenStreetMap match decided brings the notice: which one is, and the
+  // match's credit, the held catalogue says; unread, the page cannot tell it owes none, so it is not shown
+  let html = out.html;
+  if (!html.includes(OSM_STATION_MARKER) && linkedStationSlugs(lang, html).some((x) => x !== o.slug)) {
+    const catalogue = await readStationIndex(o.api.cache, o.api.timeoutMs);
+    const linked = catalogue === null ? null : withLinkedOsmNotice(lang, html, o.meta, catalogue);
+    if (linked === null) throw new StationNoticeUnread("a linked station's OpenStreetMap notice is unread: the station catalogue did not answer");
+    html = linked;
+  }
+  // rows #26: the live cards and the cards of the station's position refresh in place from the API (`/fragment/card`),
+  // a live card with the board's choices of the address
+  const choice = stationLiveChoice(o.params);
+  const hooked = withRefreshHooks(lang, html, { station: o.slug, ...(choice === "" ? {} : { choice }) });
+  const hookedArea = placeArea.kind === "ok" ? { kind: "ok" as const, html: withRefreshHooks(lang, placeArea.html, { station: o.slug, area: true }) } : placeArea;
+  return { html: hooked, facts: out.facts, area: hookedArea, loading: { any: out.liveLoading === true || placeArea.kind === "loading", static: false } };
+}
+
 /**
  * The same page, its status and head decided by the page's own reads alone (`getStationPage`, the point's
  * description); the card reads start beside them and are awaited by the page's body (`StationPage.astro`).
@@ -149,26 +193,8 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   // the cards link the page of the station's Gemeinde from the one description of the point
   const place = bundle === undefined ? reading.then((x) => placeOf(x.location)) : location.then(placeOf);
   const areaOf = (point: string, reads?: PlaceCardReads): Promise<ObjectArea> => placeCardsArea(api.cache, lang, point, h.name, { ...t, place, open: STATION_CARDS_OPEN, ownStation: a.slug, chargingFilter: chargingFilterOf(params), ...(reads === undefined ? {} : { reads }), ...(api.now === undefined ? {} : { now: api.now() }) });
-  const area = at === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : bundle === undefined ? areaOf(at) : bundle.then((reads) => areaOf(at, reads));
-  const cards = (async (): Promise<StationCards> => {
-  const [parts, placeArea] = await Promise.all([reading, area]);
-  const out = renderStationSections(lang, s, { page, ...parts }, now, filter, chargingFilterOf(params));
-  // a neighbour linked whose page only the OpenStreetMap match decided brings the notice: which one is, and the
-  // match's credit, the held catalogue says; unread, the page cannot tell it owes none, so it is not shown
-  let html = out.html;
-  if (!html.includes(OSM_STATION_MARKER) && linkedStationSlugs(lang, html).some((x) => x !== a.slug)) {
-    const catalogue = await readStationIndex(api.cache, api.timeoutMs);
-    const linked = catalogue === null ? null : withLinkedOsmNotice(lang, html, meta, catalogue);
-    if (linked === null) throw new StationNoticeUnread("a linked station's OpenStreetMap notice is unread: the station catalogue did not answer");
-    html = linked;
-  }
-  // rows #26: the live cards and the cards of the station's position refresh in place from the API (`/fragment/card`),
-  // a live card with the board's choices of the address
-  const choice = stationLiveChoice(params);
-  const hooked = withRefreshHooks(lang, html, { station: a.slug, ...(choice === "" ? {} : { choice }) });
-  const hookedArea = placeArea.kind === "ok" ? { kind: "ok" as const, html: withRefreshHooks(lang, placeArea.html, { station: a.slug, area: true }) } : placeArea;
-  return { html: hooked, facts: out.facts, area: hookedArea, loading: { any: out.liveLoading === true || placeArea.kind === "loading", static: false } };
-  })();
+  const area = stationArea(at, bundle, areaOf);
+  const cards = stationCards(lang, s, { page, meta, now, filter, params, api, slug: a.slug, reading, area });
   // its failure is the page body's to log and show (`streamedBlock`): marked handled here, so the time until the body
   // awaits it never makes it an unhandled rejection
   cards.catch(() => undefined);

@@ -1118,7 +1118,7 @@ const JUNCTION_FAMILY = "bast_lcl";
  */
 export function stationFactsOf(lang: Lang, s: StationSections, location: BlockRead | null): StationFacts {
   const town = location === null ? null : whereaboutsOf(location.data).town;
-  return { ...factsOf(lang, s), place: town === null || town.slug === null ? null : { slug: town.slug, name: town.name } };
+  return { ...factsOf(lang, s), place: typeof town?.slug === "string" ? { slug: town.slug, name: town.name } : null };
 }
 
 /** The fragment's name line, which the layout reads the page's name off (`stationHeadOf`). */

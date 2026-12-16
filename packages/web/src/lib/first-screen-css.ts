@@ -13,16 +13,37 @@
  * The rules keep their order, and the whole sheet loads after them, so the cascade a page ends with is the whole
  * sheet's: the subset decides only what the shell looks like before it arrives.
  */
+/**
+ * `selector` without its strings (`"…"`, `'…'`), its attribute tests (`[…]`) and, with `parens`, its arguments (`(…)`):
+ * each from its opening character to the first closing one, an unclosed one kept as it is. A scan, one pass: the
+ * selectors are the whole stylesheet's, so no pattern may backtrack over them.
+ */
+function bareSelector(selector: string, parens: boolean): string {
+  const closer: Readonly<Record<string, string>> = parens ? { '"': '"', "'": "'", "[": "]", "(": ")" } : { '"': '"', "'": "'", "[": "]" };
+  let out = "";
+  let i = 0;
+  while (i < selector.length) {
+    const ch = selector[i]!;
+    const close = closer[ch];
+    const end = close === undefined ? -1 : selector.indexOf(close, i + 1);
+    if (end < 0) {
+      out += ch;
+      i += 1;
+    } else i = end + 1;
+  }
+  return out;
+}
+
 /** The class names a selector names (`.a .b:hover > .c--d` → a, b, c--d). */
 export function selectorClasses(selector: string): string[] {
-  return [...selector.replace(/"[^"]*"|'[^']*'|\[[^\]]*\]/g, "").matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]!);
+  return [...bareSelector(selector, false).matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]!);
 }
 
 /**
  * The element names a selector names (`ul.chips > li a:hover` → ul, li, a): each compound's leading type, `*` aside.
  */
 export function selectorTypes(selector: string): string[] {
-  const bare = selector.replace(/"[^"]*"|'[^']*'|\[[^\]]*\]|\([^)]*\)/g, "");
+  const bare = bareSelector(selector, true);
   return [...bare.matchAll(/(?:^|[\s>+~])([a-zA-Z][\w-]*)/g)].map((m) => m[1]!.toLowerCase());
 }
 
@@ -35,7 +56,7 @@ export function sourceElements(sources: readonly string[]): Set<string> {
 
 /** The ids a selector names (`#desk-ask .x` → desk-ask). */
 export function selectorIds(selector: string): string[] {
-  return [...selector.replace(/"[^"]*"|'[^']*'|\[[^\]]*\]/g, "").matchAll(/#(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]!);
+  return [...bareSelector(selector, false).matchAll(/#(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]!);
 }
 
 /** A source without its comments (`/* … *\/`, `// …` that is no `://`, `<!-- … -->`): their words write no class. */
@@ -63,7 +84,9 @@ export function sourceClasses(sources: readonly string[], classes: Readonly<Reco
 
 /** The class table of `@viafrei/design` (`classes.ts`, its `C`), read off its source: `key: "class"` pairs. */
 export function classTable(source: string): Record<string, string> {
-  return Object.fromEntries([...source.matchAll(/^\s*([A-Za-z_$][\w$]*):\s*"([^"]*)"/gm)].map((m) => [m[1]!, m[2]!]));
+  // line by line, each from its first non-space character: no pattern runs over a line's end
+  const pairs = source.split("\n").map((line) => /^([A-Za-z_$][\w$]*): *"([^"]*)"/.exec(line.trimStart()));
+  return Object.fromEntries(pairs.filter((m) => m !== null).map((m) => [m[1]!, m[2]!]));
 }
 
 /** Splits a selector list at its top-level commas (not those inside `:is(…)`, `[…]` or a string). */
@@ -105,9 +128,55 @@ function blockEnd(css: string, open: number): number {
   return -1;
 }
 
+/** One piece of a stylesheet's text (`cssTokens`): a string, a comment, a run of white space, or one other character. */
+type CssToken = { readonly kind: "string" | "comment" | "space" | "char"; readonly text: string };
+
+const isSpace = (ch: string): boolean => ch === " " || ch === "\n" || ch === "\t" || ch === "\r" || ch === "\f" || ch === "\v";
+
+/** The end (after its closing quote) of the string opening at `from`, its escapes skipped; -1 when it never closes. */
+function stringEnd(css: string, from: number): number {
+  const quote = css[from];
+  for (let i = from + 1; i < css.length; i++) {
+    if (css[i] === "\\") i++;
+    else if (css[i] === quote) return i + 1;
+  }
+  return -1;
+}
+
+/** The token starting at `i` (`cssTokens`). An unclosed string or comment is its first character alone. */
+function cssTokenAt(css: string, i: number, comments: boolean): CssToken {
+  const ch = css[i]!;
+  if (ch === '"' || ch === "'") {
+    const end = stringEnd(css, i);
+    if (end > 0) return { kind: "string", text: css.slice(i, end) };
+  } else if (comments && css.startsWith("/*", i)) {
+    const end = css.indexOf("*/", i + 2);
+    if (end > 0) return { kind: "comment", text: css.slice(i, end + 2) };
+  } else if (isSpace(ch)) {
+    let end = i + 1;
+    while (end < css.length && isSpace(css[end]!)) end++;
+    return { kind: "space", text: css.slice(i, end) };
+  }
+  return { kind: "char", text: ch };
+}
+
+/** A stylesheet's text as tokens, one pass (`comments`: `/* … *\/` is a token, else its characters are). */
+function cssTokens(css: string, comments: boolean): CssToken[] {
+  const out: CssToken[] = [];
+  for (let i = 0; i < css.length; ) {
+    const t = cssTokenAt(css, i, comments);
+    out.push(t);
+    i += t.text.length;
+  }
+  return out;
+}
+
 /** Comments out, outside strings. */
 function uncomment(css: string): string {
-  return css.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\/\*[\s\S]*?\*\//g, (_m, str: string | undefined) => str ?? "");
+  return cssTokens(css, true)
+    .filter((t) => t.kind !== "comment")
+    .map((t) => t.text)
+    .join("");
 }
 
 const CONDITIONAL = /^@(?:media|supports|container|layer)\b/i;
@@ -128,21 +197,21 @@ function prune(css: string, known: ReadonlySet<string>, elements: ReadonlySet<st
     if (open < 0) break;
     const close = blockEnd(css, open);
     if (close < 0) throw new Error(`first-screen-css: a block opened at ${String(open)} never closes`);
-    const prelude = css.slice(i, open).trim();
-    const body = css.slice(open + 1, close);
+    out += keptBlock(css.slice(i, open).trim(), css.slice(open + 1, close), known, elements);
     i = close + 1;
-    if (prelude.startsWith("@")) {
-      if (!CONDITIONAL.test(prelude)) out += `${prelude}{${body}}`;
-      else {
-        const inner = prune(body, known, elements);
-        if (inner.trim() !== "") out += `${prelude}{${inner}}`;
-      }
-      continue;
-    }
-    const sel = splitSelectors(prelude).filter((s) => firstScreenSelector(s, known, elements));
-    if (sel.length > 0) out += `${sel.join(",")}{${body}}`;
   }
   return out;
+}
+
+/** One block as the first screen keeps it: a conditional at-rule with what it keeps inside, any other whole, a rule with its kept selectors; "" for none. */
+function keptBlock(prelude: string, body: string, known: ReadonlySet<string>, elements: ReadonlySet<string> | undefined): string {
+  if (prelude.startsWith("@")) {
+    if (!CONDITIONAL.test(prelude)) return `${prelude}{${body}}`;
+    const inner = prune(body, known, elements);
+    return inner.trim() === "" ? "" : `${prelude}{${inner}}`;
+  }
+  const sel = splitSelectors(prelude).filter((s) => firstScreenSelector(s, known, elements));
+  return sel.length > 0 ? `${sel.join(",")}{${body}}` : "";
 }
 
 /**
@@ -159,12 +228,27 @@ function firstScreenSelector(s: string, known: ReadonlySet<string>, elements: Re
  * inlined in every page, so its bytes count; a string (`content: "a: b"`) is kept as it is.
  */
 export function foldCss(css: string): string {
-  return css
-    .replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\/\*[\s\S]*?\*\/|\s+/g, (m, str: string | undefined) => str ?? (m.startsWith("/*") ? "" : " "))
-    .replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\s*([{};,>])\s*|(:)\s+/g, (m, str: string | undefined, p: string | undefined, colon: string | undefined) => str ?? p ?? colon ?? m)
-    .replace(/;}/g, "}")
-    .trim();
+  // comments out, each run of white space one space
+  const spaced = cssTokens(css, true).map(foldedText).join("");
+  // no space around `{ } ; , >`, none after a `:`
+  const tokens = cssTokens(spaced, false);
+  let out = "";
+  for (const [k, t] of tokens.entries()) {
+    if (t.kind !== "space") out += t.text;
+    else if (!TIGHT.has(tokens[k + 1]?.text ?? "") && !TIGHT_AFTER.has(tokens[k - 1]?.kind === "char" ? tokens[k - 1]!.text : "")) out += t.text;
+  }
+  return out.replaceAll(";}", "}").trim();
 }
+
+/** A token as the folded subset writes it: a comment as nothing, a run of white space as one space. */
+function foldedText(t: CssToken): string {
+  if (t.kind === "comment") return "";
+  return t.kind === "space" ? " " : t.text;
+}
+
+/** The characters no space stands around in the folded subset (`foldCss`); after these, and after a `:`, none follows. */
+const TIGHT: ReadonlySet<string> = new Set(["{", "}", ";", ",", ">"]);
+const TIGHT_AFTER: ReadonlySet<string> = new Set([...TIGHT, ":"]);
 
 /** The rules of `css` the first screen's classes (`known`) need, folded (see the module comment). */
 export function firstScreenCss(css: string, known: ReadonlySet<string>, elements?: ReadonlySet<string>): string {

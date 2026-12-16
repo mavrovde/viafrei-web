@@ -73,6 +73,10 @@ describe("lib/first-screen-css: the subset is extracted, never kept by hand", ()
 
   it("reads the classes a selector names, a source writes, and the design table's C.<key>", () => {
     expect(selectorClasses('.a .b:hover > .c--d[data-x=".e"]')).toEqual(["a", "b", "c--d"]);
+    // an attribute test is no class, quoted or not, and an unclosed one is read as it is
+    expect(selectorClasses("[data-x=a.no] .yes")).toEqual(["yes"]);
+    expect(selectorIds("[href=#no] #yes")).toEqual(["yes"]);
+    expect(selectorClasses(".a[data-x .b")).toEqual(["a", "b"]);
     const table = classTable(`export const C = {\n  tile: "tile",\n  tileHead: "tile__head",\n};`);
     expect(table).toEqual({ tile: "tile", tileHead: "tile__head" });
     const words = sourceClasses(['<p class="lead stpage__intro">', "`<h2 class=\"${C.tileHead}\">`"], table);

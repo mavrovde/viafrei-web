@@ -129,5 +129,21 @@ describe("lib/html-stream: the shell leaves before the slow block", () => {
     expect(closingTags("<html><body><!-- x")).toBe("--></body></html>");
     expect(closingTags("<html><body><ul><li>a</li><li>b<br/><img src=x>")).toBe("</li></ul></body></html>");
     expect(closingTags("<html><body></body></html>")).toBe("");
+    // cut inside a quoted attribute (a `>` inside the quotes is no end), inside an end tag, inside a raw element's end tag
+    expect(closingTags('<html><body><p class="a>b')).toBe('"></p></body></html>');
+    expect(closingTags("<html><body><main><p>a</p")).toBe("></main></body></html>");
+    expect(closingTags("<html><body><script>a</SCRIPT")).toBe("></body></html>");
+    expect(closingTags("<html><body><script>a</scripts></script ><p>x")).toBe("</p></body></html>");
+    // a `<` that opens nothing is text; a self-closed element and a declaration open nothing
+    expect(closingTags("<!DOCTYPE html><html><body><p>1 < 2 <x-a/><span>")).toBe("</span></p></body></html>");
+  });
+
+  it("closingTags reads a long page in one pass (no pattern backtracks over it)", () => {
+    const long = `<html><body>${"<p a='1' b=\"2\">x".repeat(20_000)}<script>${"<".repeat(200_000)}`;
+    const t0 = performance.now();
+    const tail = closingTags(long);
+    expect(performance.now() - t0).toBeLessThan(500);
+    expect(tail.startsWith("</script>")).toBe(true);
+    expect(tail.endsWith("</p></body></html>")).toBe(true);
   });
 });

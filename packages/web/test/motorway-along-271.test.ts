@@ -293,17 +293,14 @@ describe("the page asks the along and exit reads once each, within today's budge
       const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
       const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
       const r = await fetchMotorwayPageFromApi("de", "A3", cache, segment === undefined ? {} : { segment, indexed: true }, () => NOW);
-      // an unknown segment is no page: its own reads alone, no card's (the card reads start once the head is a page)
-      const page = segment !== "exit-9-nirgendwo";
-      expect(m.calls.filter((c) => c.operationId === "listMotorwayAlong"), String(segment)).toHaveLength(page ? 1 : 0);
+      expect(m.calls.filter((c) => c.operationId === "listMotorwayAlong"), String(segment)).toHaveLength(1);
       expect(m.calls.filter((c) => c.operationId === "getMotorwayExit").map((c) => decodeURIComponent(c.url.pathname)), String(segment)).toEqual(exits === 1 ? ["/v1/motorways/A3/exits/58:1:1001"] : []);
       // 11 before 2.7.1 (the towns were not asked), 14 then: the towns, the along read and the lorry ban outlook; a road
       // page's map adds the national Großstädte (`getMapTowns`, 0.11.7's map context), one key every road shares (below);
       // an exit page asks no hours (the road page's alone) and no national towns, and its exit read when the segment
       // names a junction
       // names a junction; the conditions are one read (web 0.12.11: the page reads one page, the cards link the rest)
-      // an unknown segment: the junctions, the conditions, the map's lines and the crossings
-      expect(m.calls.length, String(segment)).toBe(segment === undefined ? 15 : page ? 13 + exits : 4);
+      expect(m.calls.length, String(segment)).toBe(segment === undefined ? 15 : 13 + exits);
       if (segment === undefined) {
         // the map's towns are one read for every road: a second road on the same cache asks none
         await fetchMotorwayPageFromApi("de", "A7", cache, {}, () => NOW);

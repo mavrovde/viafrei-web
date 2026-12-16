@@ -19,9 +19,9 @@ import { connectNoteRewriter, NOTE_CLOSE, NOTE_OPEN } from "./connect-note.js";
 export function safeCut(s: string): number {
   let cut = s.length;
   const lt = s.lastIndexOf("<");
-  if (lt >= 0 && s.indexOf(">", lt) < 0) cut = lt;
+  if (lt >= 0 && !s.includes(">", lt)) cut = lt;
   const note = s.lastIndexOf(NOTE_OPEN);
-  if (note >= 0 && s.indexOf(NOTE_CLOSE, note) < 0) cut = Math.min(cut, note);
+  if (note >= 0 && !s.includes(NOTE_CLOSE, note)) cut = Math.min(cut, note);
   // a note's opening tag itself arriving in two pieces: a `<details` tag cut inside its class attribute is an open tag (above), so it waits
   return cut;
 }
@@ -73,31 +73,97 @@ export type StreamHooks = {
 
 /** The elements HTML never closes. */
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+/** The elements whose text is no markup until their own end tag. */
+const RAW_TEXT = new Set(["script", "style", "textarea", "title"]);
+/** A tag's name, read from the character after `<` or `</` (anchored, no backtracking). */
+const TAG_NAME = /^[a-zA-Z][\w-]*/;
+
+const isSpace = (ch: string | undefined): boolean => ch === " " || ch === "\n" || ch === "\t" || ch === "\r" || ch === "\f";
+
+/** Where the tag whose name ends at `from` ends (after its `>`, quotes respected), or the quote it was cut inside ("" outside one). */
+function tagEnd(html: string, from: number): { readonly end: number; readonly quote: string } {
+  let quote = "";
+  for (let i = from; i < html.length; i++) {
+    const ch = html[i];
+    if (quote !== "") {
+      if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === ">") return { end: i + 1, quote: "" };
+  }
+  return { end: -1, quote };
+}
+
+/** After a raw-text element's text from `from`: the index past its end tag, or what the page needs written to close it. */
+function rawTextEnd(html: string, lower: string, from: number, tag: string): number | string {
+  for (let at = lower.indexOf(`</${tag}`, from); at >= 0; at = lower.indexOf(`</${tag}`, at + 2)) {
+    let i = at + 2 + tag.length;
+    while (isSpace(html[i])) i++;
+    if (i === html.length) return ">";
+    if (html[i] === ">") return i + 1;
+  }
+  return `</${tag}>`;
+}
+
+/** A declaration (`<!doctype …>`) or a `<` that opens nothing (text): where reading goes on, or `>` when the page ends inside one. */
+function declarationAt(html: string, lt: number): number | string {
+  if (html[lt + 1] !== "!") return lt + 1;
+  const end = html.indexOf(">", lt);
+  return end < 0 ? ">" : end + 1;
+}
+
+/**
+ * The markup at `lt` (a `<`) read on: the index where reading goes on, or, when the page ends inside it, what must be
+ * written to end it (`>`, a quote and `>`, `-->`, a raw-text element's end tag). `open` gains an element it opens and
+ * loses those an end tag closes.
+ */
+function markupAt(html: string, lower: string, lt: number, open: string[]): number | string {
+  if (html.startsWith("<!--", lt)) {
+    const end = html.indexOf("-->", lt + 4);
+    return end < 0 ? "-->" : end + 3;
+  }
+  const closing = html[lt + 1] === "/";
+  const from = lt + (closing ? 2 : 1);
+  const name = TAG_NAME.exec(html.slice(from, from + 64))?.[0];
+  if (name === undefined) return declarationAt(html, lt);
+  const tag = name.toLowerCase();
+  const { end, quote } = tagEnd(html, from + name.length);
+  if (!closing) return openTagAt(html, lower, { tag, end, quote }, open);
+  const at = open.lastIndexOf(tag);
+  if (at >= 0) open.length = at;
+  return end < 0 ? `${quote}>` : end;
+}
+
+/** An open tag read (`markupAt`): the element it opens kept in `open`, a raw-text element's text read past. */
+function openTagAt(html: string, lower: string, t: { readonly tag: string; readonly end: number; readonly quote: string }, open: string[]): number | string {
+  const { tag, end, quote } = t;
+  const raw = RAW_TEXT.has(tag);
+  const self = end >= 0 && html[end - 2] === "/";
+  if (!self && !raw && !VOID.has(tag)) open.push(tag);
+  if (end < 0) return `${quote}>${raw ? `</${tag}>` : ""}`;
+  return raw && !self ? rawTextEnd(html, lower, end, tag) : end;
+}
 
 /**
  * The end tags that close what `html` left open, innermost first: a render cut after its first byte still ends as a
  * whole document. A piece cut inside a tag or inside a script's, a style's or a comment's text is closed first (`>`,
  * the element's end tag, `-->`), so what follows is markup again. Void elements and self-closed tags open nothing.
+ * One scan of the page, no pattern that backtracks: it runs on the whole page written until a failure.
  */
 export function closingTags(html: string): string {
   const open: string[] = [];
+  const lower = html.toLowerCase();
   let lead = "";
-  const re = /<!--[\s\S]*?(?:-->|$)|<(script|style|textarea|title)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)|<\/([a-zA-Z][\w-]*)\s*>|<([a-zA-Z][\w-]*)\b(?:"[^"]*"|'[^']*'|[^'">])*?(\/?)(>|$)|<!doctype[^>]*>/gi;
-  for (const m of html.matchAll(re)) {
-    const [whole, raw, close, tag, self, end] = m;
-    if (whole.startsWith("<!--")) {
-      if (!whole.endsWith("-->")) lead = "-->";
-    } else if (raw !== undefined) {
-      if (!new RegExp(`</${raw}\\s*>$`, "i").test(whole)) lead = (/^<[^>]*>/.test(whole) ? "" : ">") + `</${raw.toLowerCase()}>`;
-    } else if (close !== undefined) {
-      const at = open.lastIndexOf(close.toLowerCase());
-      if (at >= 0) open.length = at;
-    } else if (tag !== undefined) {
-      if (end === "") lead = ">";
-      if (self !== "/" && !VOID.has(tag.toLowerCase())) open.push(tag.toLowerCase());
+  for (let i = html.indexOf("<"); i >= 0; ) {
+    const next = markupAt(html, lower, i, open);
+    if (typeof next === "string") {
+      lead = next;
+      break;
     }
+    i = html.indexOf("<", next);
   }
-  return lead + open.reverse().map((t) => `</${t}>`).join("");
+  let tags = "";
+  for (let k = open.length - 1; k >= 0; k--) tags += `</${open[k]!}>`;
+  return lead + tags;
 }
 
 /**

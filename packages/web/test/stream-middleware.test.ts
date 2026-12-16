@@ -8,7 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearHeldPages, heldPages } from "../src/lib/page-held.js";
 import { VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
 import { setLogSink } from "../src/lib/log.js";
-import { wellFormed } from "@viafrei/design/testing";
+import { all, first, text as textOf, wellFormed } from "@viafrei/design/testing";
+import { streamedBlock } from "../src/lib/streamed-block.js";
+import { DEGRADED_HEADER } from "../src/lib/degraded.js";
 
 vi.mock("astro:middleware", () => ({ defineMiddleware: <T>(f: T): T => f }));
 
@@ -146,5 +148,61 @@ describe("the middleware streams a page: the shell leaves before its slow block"
     } finally {
       restore();
     }
+  });
+
+  /**
+   * A render whose late block's read fails (`streamedBlock`): `before` the shell is written (the read rejected before
+   * the first byte left) or after it.
+   */
+  const failingBlock = (when: "before" | "after") => (locals: Locals) => (): Promise<Response> => {
+    locals["hasScript"] = true;
+    const enc = new TextEncoder();
+    // the read fails a moment later, as an API read does: after the first byte left, for the "after" render
+    const block = () => streamedBlock("test_cards", () => new Promise<never>((_, reject) => setTimeout(() => reject(new Error("cards read failed")), 10)));
+    const body = new ReadableStream<Uint8Array>({
+      async start(c) {
+        if (when === "before") await block();
+        c.enqueue(enc.encode(SHELL));
+        if (when === "after") await block();
+        c.enqueue(enc.encode(`<section id="traffic"><p class="error">-</p></section></body></html>`));
+        c.close();
+      },
+    });
+    return Promise.resolve(new Response(body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } }));
+  };
+
+  it("a crawler's render whose block failed after the first byte is answered whole, but never held for its later misses", async () => {
+    const res = await run("crawler", failingBlock("after"), "/de/place/koeln");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(all(html, "h1").map(textOf)).toEqual(["Neuigkeiten"]);
+    expect(first(html, "#traffic p.error")).not.toBeNull();
+    expect(heldPages().pages).toBe(0);
+    // so a later miss is the crawler's 503 (main's answer), never a replay of the failed card
+    const miss = await run("crawler", () => () => Promise.resolve(new Response(null, { status: 503 })), "/de/place/koeln");
+    expect(miss.status).toBe(503);
+  });
+
+  it("a block that failed before the first byte: a crawler gets main's 503 (or the copy held before), a person the page", async () => {
+    const res = await run("crawler", failingBlock("before"), "/de/place/koeln");
+    expect(res.status).toBe(503);
+    expect(res.headers.get("retry-after")).toBe("60");
+    expect(await res.text()).toBe("");
+    expect(heldPages().pages).toBe(0);
+    // with a whole copy held, the verified crawler's 503 is replayed over, as main did; the failed render is not it
+    let open: () => void = () => undefined;
+    const good = await run("crawler", slow(new Promise<void>((r) => (open = r))), "/de/place/koeln");
+    open();
+    expect(await good.text()).toContain("Sperrung");
+    expect(heldPages().pages).toBe(1);
+    const replayed = await run("crawler", failingBlock("before"), "/de/place/koeln");
+    expect(replayed.status).toBe(200);
+    expect(replayed.headers.get(DEGRADED_HEADER)).toBe("1");
+    const copy = await replayed.text();
+    expect(copy).toContain("Sperrung");
+    expect(first(copy, "p.error")).toBeNull();
+    const person = await run("person", failingBlock("before"), "/de/place/koeln");
+    expect(person.status).toBe(200);
+    expect(first(await person.text(), "#traffic p.error")).not.toBeNull();
   });
 });
