@@ -190,6 +190,19 @@ export const VISUAL_STALL_MS = 90_000;
 
 /** The action within the current shot, for the watchdog's stall line (`progressWatch`'s `sub`, set by the run). */
 let mark: (what: string) => void = () => undefined;
+/** The page the current shot drives: on a stall its script is paused and the stack it stood in is printed. */
+let current: Page | null = null;
+
+/** Pauses the page's script through the DevTools protocol and returns its stack, innermost first (empty: nothing ran). */
+async function pageStack(page: Page, waitMs: number): Promise<string[]> {
+  const cdp = await page.context().newCDPSession(page);
+  const paused = new Promise<string[]>((resolve) => {
+    cdp.on("Debugger.paused", (e) => resolve(e.callFrames.slice(0, 12).map((f) => `${f.functionName || "(anonymous)"} ${f.url}:${String(f.location.lineNumber + 1)}:${String((f.location.columnNumber ?? 0) + 1)}`)));
+  });
+  await cdp.send("Debugger.enable");
+  await cdp.send("Debugger.pause");
+  return Promise.race([paused, new Promise<string[]>((r) => setTimeout(() => r([]), waitMs))]);
+}
 
 /**
  * The run's progress line and its watchdog: `step` names what starts now (a line), `sub` the action within it (no line,
@@ -248,6 +261,7 @@ export async function steadyShot(take: () => Promise<Buffer>, accept: (png: Buff
 export async function frozenPage(ctx: BrowserContext): Promise<Page> {
   mark("the page opens");
   const page = await ctx.newPage();
+  current = page;
   mark("the page's clock is frozen");
   await page.clock.setFixedTime(FROZEN_AT);
   return page;
@@ -281,8 +295,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const stoppers: Array<() => void> = [];
   const watch = progressWatch(VISUAL_STALL_MS, (l) => console.log(l), (phase) => {
     console.log(`✗ visual: could not check — no progress for ${String(VISUAL_STALL_MS / 1000)} s, stalled at: ${phase}`);
-    for (const stop of stoppers) stop();
-    process.exit(2);
+    // where the page's own script stood: a busy page never answers an evaluate, but the debugger pauses it
+    const stack = current === null ? Promise.resolve([] as string[]) : pageStack(current, 10_000).catch((e: unknown) => [`(no stack: ${(e as Error).message})`]);
+    void stack.then((frames) => {
+      console.log(frames.length === 0 ? "  the page's script: idle (no frame paused within 10 s)" : `  the page's script stood in:\n${frames.map((f) => `    at ${f}`).join("\n")}`);
+      for (const stop of stoppers) stop();
+      process.exit(2);
+    });
   });
   setInterval(watch.check, 1_000).unref();
   const step = watch.step;
