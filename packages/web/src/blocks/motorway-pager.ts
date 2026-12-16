@@ -25,6 +25,19 @@ export const MOTORWAY_CONDITIONS_LIMIT = SETTINGS.motorwayConditionsLimit;
 /** Situations the road page and an exit page ask in their one conditions read (`WEB_MOTORWAY_CONDITIONS_FIRST_LIMIT`, 0.12.8's 20). */
 export const MOTORWAY_CONDITIONS_FIRST_LIMIT = SETTINGS.motorwayConditionsFirstLimit;
 
+/** The whole list's own deadline (`WEB_MOTORWAY_WHOLE_LIST_BUDGET_MS`), from the request's start. */
+export const MOTORWAY_WHOLE_LIST_BUDGET_MS = SETTINGS.motorwayWholeListBudgetMs;
+
+/**
+ * The deadline the conditions' later pages share: for one read (`pages` 1) the request's own (`endsAt`); for the whole
+ * list the later of it and the whole list's own (`MOTORWAY_WHOLE_LIST_BUDGET_MS` from `started`), so an opened card is
+ * read to its end and lists what it counts, not cut at a person's two-second page budget (prod 2026-12-16, A7). No
+ * request deadline at all stays none.
+ */
+export function wholeListEndsAt(endsAt: number | undefined, pages: number, started: number = Date.now()): number | undefined {
+  return endsAt === undefined || pages <= 1 ? endsAt : Math.max(endsAt, started + MOTORWAY_WHOLE_LIST_BUDGET_MS);
+}
+
 /** Later pages of a motorway's conditions asked at once ahead of the cursor chain (`WEB_MOTORWAY_CONDITIONS_CONCURRENCY`); 1 = one after another. */
 export const MOTORWAY_CONDITIONS_CONCURRENCY = SETTINGS.motorwayConditionsConcurrency;
 

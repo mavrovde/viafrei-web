@@ -8,7 +8,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache, type ApiCache, type CachedReadOptions } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { chargingAskOf, readConditionsPages } from "../src/blocks/motorway-pager.js";
+import { chargingAskOf, MOTORWAY_PAGER_PAGES_MAX, MOTORWAY_WHOLE_LIST_BUDGET_MS, readConditionsPages, wholeListEndsAt } from "../src/blocks/motorway-pager.js";
+import { CUT_CARD_CLASS } from "../src/blocks/motorway-card-pager.js";
 import { commuteRoute } from "../src/lib/commute.js";
 import { legacyRedirect } from "../src/lib/legacy-redirects.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
@@ -141,10 +142,11 @@ describe("the stretch page's pager, search and filters from the API", () => {
     // the second page gets only what is left (under the 1000 ms), and no third is asked of the limiter at all
     expect(later).toHaveLength(1);
     expect(later[0]!.timeoutMs).toBeLessThan(1000);
-    // the stretch page passes the request's deadline down (`MotorwayApiPath.endsAt`): spent, its first page alone
+    // web 0.12.12: a stretch reads its whole list under the whole list's own deadline (`wholeListEndsAt`), not the
+    // page's: the request's two seconds spent, it still reads every page (prod 2026-12-16, A7's opened card stayed cut)
     const page = setup({ getMotorwayConditions: paged });
     await resolveMotorwayPage("de", "a3", "mittelort-to-kreuzfeld", new URLSearchParams(""), { ...page.api, endsAt: Date.now() - 1 });
-    expect(condCalls(page.m).map((q) => q["cursor"] ?? "")).toEqual([""]);
+    expect(condCalls(page.m).map((q) => q["cursor"] ?? "")).toEqual(["", "1", "2"]);
   });
 
   it("web 0.12.10: the later pages the counts announce are asked at once, bounded, and taken only along the cursor chain", async () => {
@@ -259,6 +261,30 @@ describe("the stretch page's pager, search and filters from the API", () => {
     const whole = setup({ getMotorwayConditions: road });
     await resolveMotorwayPage("uk", "a3", undefined, new URLSearchParams("jams=99"), whole.api);
     expect(condCalls(whole.m)).toEqual([{ limit: "100", lang: "uk" }]);
+  });
+
+  it("web 0.12.12: the whole list has its own deadline, so an opened card is read to its end; one read keeps the page's", async () => {
+    expect(wholeListEndsAt(undefined, MOTORWAY_PAGER_PAGES_MAX, 1_000)).toBeUndefined();
+    expect(wholeListEndsAt(5_000, 1, 1_000)).toBe(5_000);
+    expect(wholeListEndsAt(5_000, MOTORWAY_PAGER_PAGES_MAX, 1_000)).toBe(1_000 + MOTORWAY_WHOLE_LIST_BUDGET_MS);
+    expect(wholeListEndsAt(1_000 + MOTORWAY_WHOLE_LIST_BUDGET_MS + 1, 2, 1_000)).toBe(1_000 + MOTORWAY_WHOLE_LIST_BUDGET_MS + 1);
+    // prod 2026-12-16 (/uk/autobahn/a7?closures=99): each page takes 400 ms, the request has 500 ms left; the opened card
+    // reads every page and lists every row (no cut card, no link past it)
+    const slowPaged = (url: URL): MockReply => {
+      const until = Date.now() + 400;
+      while (Date.now() < until) {
+        // the API is slow
+      }
+      return paged(url);
+    };
+    const open = setup({ getMotorwayConditions: slowPaged });
+    const r = await resolveMotorwayPage("en", "a3", undefined, new URLSearchParams("closures=99"), { ...open.api, endsAt: Date.now() + 500 });
+    expect(condCalls(open.m).map((q) => q["cursor"] ?? "")).toEqual(["", "1", "2"]);
+    expect(r.kind === "page" && r.html.includes(CUT_CARD_CLASS)).toBe(false);
+    // the bare page's one read under the same 500 ms: one read
+    const bare = setup({ getMotorwayConditions: slowPaged });
+    await resolveMotorwayPage("en", "a3", undefined, new URLSearchParams(""), { ...bare.api, endsAt: Date.now() + 500 });
+    expect(condCalls(bare.m)).toHaveLength(1);
   });
 
   it("web 0.12.11: a page asked ahead that fails is read again along the chain; one asked ahead and not taken is given up", async () => {

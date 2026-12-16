@@ -34,7 +34,7 @@ import { directionHtml, entryHtml, footnoteHtml, sourceNames, whereHtml, type Si
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.js";
-import { MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
+import { MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditionsPages, wholeListEndsAt, type ChargingAsk } from "./motorway-pager.js";
 import { CUT_CARD_CLASS, pageCard, wholeListLink, type CardPaging } from "./motorway-card-pager.js";
 import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
@@ -723,6 +723,12 @@ export async function fetchMotorwayPageFromApi(
     readonly you?: PageYou | null;
     /** The card pager (#1061, `motorway-card-pager.ts`): the cards' first rows and their folds, a `?<card>=N` card opened; absent: every row. */
     readonly paging?: { readonly open: CardPaging["open"] };
+    /**
+     * An exit page's junction as soon as the junction list names it (web 0.12.12): its caller starts the exit's own
+     * reads at its point (the place cards) then, beside the page's, not after the whole page (prod 2026-12-16: read
+     * after it, they held the exit pages at 3.0 to 3.5 s).
+     */
+    readonly onExit?: (exit: { readonly name: string; readonly lat: number; readonly lon: number }) => void;
   } = {},
   nowOf: () => Date = () => new Date(),
 ): Promise<MotorwayApiAnswer> {
@@ -733,7 +739,6 @@ export async function fetchMotorwayPageFromApi(
   // so are its junction's own reads, the exit and its Ampel (prod 2026-12-16: chained after the junctions, they queued
   // behind the card reads and held the exit pages' p90 near 3 s)
   const own = { ...t, first: true };
-  const paged = { ...own, ...(o.endsAt === undefined ? {} : { endsAt: o.endsAt }) };
   const listP = readBlock(cache, lang, "/v1/motorways", { road }, own);
   const segment = o.segment;
   const exitP =
@@ -741,6 +746,7 @@ export async function fetchMotorwayPageFromApi(
       ? Promise.resolve(null)
       : listP.then((list) => {
           const exit = junctionsOf(list, road)?.find((j) => junctionSlug(j) === segment);
+          if (exit !== undefined) o.onExit?.({ name: exit.name, lat: exit.lat, lon: exit.lon });
           return exit === undefined ? null : readBlock(cache, lang, "/v1/motorways/{road}/exits/{exitId}", { road, exitId: exit.id }, own);
         });
   // the lorry ban's outlook over the road's Länder, an exit page's over its junction's (today's `sectionLands`): asked once the list named them
@@ -762,6 +768,9 @@ export async function fetchMotorwayPageFromApi(
   // 3 s); the whole list (`pages` above 1) reads the API's largest page, page after page by its cursor, those the counts
   // announce asked at once (`MOTORWAY_CONDITIONS_CONCURRENCY`)
   const pages = o.pages ?? 1;
+  // the whole list has its own deadline, not the page's two seconds (`wholeListEndsAt`); one read keeps the request's
+  const ends = wholeListEndsAt(o.endsAt, pages);
+  const paged = { ...own, ...(ends === undefined ? {} : { endsAt: ends }) };
   const lim = { limit: pages > 1 ? MOTORWAY_CONDITIONS_LIMIT : MOTORWAY_CONDITIONS_FIRST_LIMIT };
   const condP = o.choice === undefined ? readConditionsPages(cache, lang, { ...at, ...lim }, pages, paged) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query, ...lim }, pages, paged)));
   const chargingFilter = o.chargingFilter ?? NO_CHARGING_FILTER;

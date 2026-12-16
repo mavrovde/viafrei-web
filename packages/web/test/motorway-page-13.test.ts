@@ -709,9 +709,13 @@ describe("an exit page's API reads", () => {
   it("bundled (the default), the area is two reads, the point then its cards: 16 reads, where the page asked 27 with its hours and one read per card", async () => {
     const { r, paths } = await exitPage(true);
     expect(r.area?.kind).toBe("ok");
-    expect(paths.slice(0, PAGE.length).sort()).toEqual([...PAGE].sort());
-    expect(paths.slice(PAGE.length)).toEqual(["/v1/location", "/v1/place-cards"]);
+    expect([...paths].sort()).toEqual([...PAGE, "/v1/location", "/v1/place-cards"].sort());
     expect(paths).toHaveLength(16);
+    // web 0.12.12: the area is asked as soon as the junction list names the exit, beside the page's reads, not after
+    // them all (prod 2026-12-16: after them, the exit pages took 3.0 to 3.5 s)
+    expect(paths.indexOf("/v1/location")).toBeLessThan(paths.indexOf("/v1/lorry-rules/outlook"));
+    // asked with the exit's own read, as soon as the junction list named it
+    expect(paths[paths.indexOf("/v1/location") + 1]).toMatch(/^\/v1\/motorways\/A3\/exits\//u);
   });
 
   it("one read per card (WEB_PLACE_CARDS_BUNDLE=0, the rollback) keeps the area's single reads: 26 reads", async () => {
