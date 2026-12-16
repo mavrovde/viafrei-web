@@ -16,7 +16,8 @@ import HeaderIslandRest from "../components/HeaderIslandRest.astro";
 import SheetRest from "../components/SheetRest.astro";
 import { leaveSheet } from "../lib/header-island.js";
 import siteSheet from "../styles/sheet.css?url";
-import { FIRST_SCREEN_CSS } from "../styles/first-screen.js";
+import { FIRST_SCREEN_CSS, FIRST_SCREEN_CSS_OF, LATE_SHEET_TYPES, type FirstScreenType } from "../styles/first-screen.js";
+import { LATE_SHEET_CSS } from "../lib/late-sheet.js";
 import ConsentHost from "../components/ConsentHost.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -33,8 +34,12 @@ import type { HeaderPlace } from "../lib/header-place.js";
 
 interface Props {
   lang: Lang;
-  /** The first screen's rules inlined in the head; a station page passes its own (`STATION_FIRST_SCREEN_CSS`). */
-  firstCss?: string;
+  /**
+   * A lab page type: its own first-screen rules inline (`FIRST_SCREEN_CSS_OF`), and, but on the home (`LATE_SHEET_TYPES`),
+   * the whole sheet fetched after the first paint (`lib/late-sheet.ts`), never preloaded. Any other page: every type's
+   * rules, the sheet preloaded and linked.
+   */
+  firstScreen?: FirstScreenType;
   page: PageId;
   /** Seconds between automatic reloads, or none. The home passes `HOME_REFRESH_S` (D3). */
   refresh?: number;
@@ -80,9 +85,11 @@ interface Props {
    */
   desk?: boolean;
 }
-const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, feed, measure = false, description: liveDescription, place, searchQuery, desk = false, firstCss = FIRST_SCREEN_CSS } = Astro.props;
+const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, feed, measure = false, description: liveDescription, place, searchQuery, desk = false, firstScreen } = Astro.props;
+const late = firstScreen !== undefined && LATE_SHEET_TYPES.has(firstScreen);
+const firstCss = firstScreen === undefined ? FIRST_SCREEN_CSS : FIRST_SCREEN_CSS_OF[firstScreen] + (late ? LATE_SHEET_CSS : "");
 // the whole sheet is linked right after the page's head (`PageHead`, `Hero`), or at the body's end (`SheetRest`)
-leaveSheet(Astro.locals, siteSheet);
+leaveSheet(Astro.locals, siteSheet, late);
 const here = dynamic?.path ?? pathFor(page, lang);
 const alternateOf = (l: Lang): string => dynamic?.alternates[l] ?? pathFor(page, l);
 const tag = Astro.locals.googleTag;
@@ -176,8 +183,8 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
     <slot name="head" />
     {/* the first screen's rules (`styles/first-screen.ts`), after the page's own as the bundled sheet stood (#1051) */}
     <style is:inline set:html={firstCss}></style>
-    {/* fetched from the start, applied where it is linked (the end of the body): one request, the sheet's */}
-    <link rel="preload" href={siteSheet} as="style" />
+    {/* fetched from the start, applied where it is linked: one request, the sheet's; a lab page type fetches it after its first paint */}
+    {!late && <link rel="preload" href={siteSheet} as="style" />}
   </head>
   <body data-clarity-mask={clarity !== undefined ? "true" : undefined}>
     <a class="skip" href="#main">{t(lang, "a11y.skip")}</a>
@@ -186,6 +193,9 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
       <slot />
       <HeaderIslandRest />
     </main>
+    {/* a lab page type whose head did not take the sheet (a page written whole: the road, the station after its cards)
+        holds back the footer and what follows it until the sheet has come, after the first paint (`lib/late-sheet.ts`) */}
+    {late && <SheetRest />}
     {/* The footer's "reloads every 20 minutes" sentence is said exactly when this page sets that reload (#564: place pages share the home's page id and set none). */}
     <Footer lang={lang} page={page} hrefs={dynamic?.alternates} refreshes={refresh !== undefined} settings={tag !== undefined} />
     {suggests && <script is:inline set:html={suggestScript()} />}
@@ -230,6 +240,6 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
         wait for it and never paint unstyled), else here, last. A stylesheet in the body holds back only what comes after
         it, so the first screen paints on its inline rules; later in the document than the page's own rules, so it still
         wins at equal specificity (#1051) */}
-    <SheetRest />
+    {!late && <SheetRest />}
   </body>
 </html>

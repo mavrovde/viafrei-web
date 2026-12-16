@@ -9,6 +9,7 @@
  * order H1 → first block → the page's one action is the same while the hero keeps its columns.
  */
 import { takeHeaderIsland, takeSheet } from "../lib/header-island.js";
+import SheetLink from "./SheetLink.astro";
 
 interface Props {
   h1: string;
@@ -45,5 +46,5 @@ const sheet = linkSheet ? takeSheet(Astro.locals) : null;
   {first !== null && <div class="pagefirst" id="page-first" set:html={first} />}
   <slot />
   {island !== null && <script is:inline set:html={island} />}
-  {sheet !== null && <link rel="stylesheet" href={sheet} />}
+  <SheetLink href={sheet} />
 <Fragment set:html={close} />

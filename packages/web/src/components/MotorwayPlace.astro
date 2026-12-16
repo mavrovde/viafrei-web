@@ -36,7 +36,7 @@
 import { t } from "../i18n/index.js";
 import GermanyNote from "./GermanyNote.astro";
 import { motorwayHeaderPlace } from "../lib/header-place.js";
-import { islandScript } from "../location/island.js";
+import { islandLoader } from "../location/island.js";
 import { islandLabels } from "../location/labels.js";
 import type { Lang } from "../site/pages.js";
 import { AROUND_CHIPS_KM, AROUND_DEFAULT_KM, AROUND_MAX_KM, AROUND_MIN_KM } from "../lib/motorway-around.js";
@@ -66,7 +66,7 @@ const { lang, road, radiusKm, server, html, usedGeoIp, stretch, layers = null } 
 const follow = true;
 Astro.locals.hasScript = true;
 const shown = html !== null && server.at !== null;
-const script = islandScript({
+const script = islandLoader({
   lang,
   server: shown ? server : { source: server.source === "outside" || server.source === "germany" ? server.source : "none", at: null, label: null },
   labels: islandLabels(lang),

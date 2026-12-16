@@ -41,6 +41,7 @@ import stationPageTs from "../blocks/station-page.ts?raw";
 import stationFirstTs from "../blocks/station-first.ts?raw";
 import sourcesNamesTs from "../../../design/src/sources-names.ts?raw";
 import starAstro from "../components/Star.astro?raw";
+import placeFirstTs from "../lib/place-head.ts?raw";
 import { classTable, firstScreenCss, sourceClasses, sourceElements } from "../lib/first-screen-css.js";
 import { departureWhenHtml, lineBadge } from "../blocks/departures.js";
 
@@ -92,15 +93,52 @@ export const FIRST_SCREEN_SOURCES = [
   FLAG_SPRITE_MARKUP,
 ] as const;
 
-/** The subset inlined in every page's head. */
-export const FIRST_SCREEN_CSS = firstScreenCss(SITE_CSS_SOURCES.join("\n"), sourceClasses(FIRST_SCREEN_SOURCES, classTable(designClasses)), sourceElements(FIRST_SCREEN_SOURCES));
+/** A subset of the site's sheet: the rules every class and element the given sources write needs. */
+const subsetOf = (sources: readonly string[]): string => firstScreenCss(SITE_CSS_SOURCES.join("\n"), sourceClasses(sources, classTable(designClasses)), sourceElements(sources));
+
+/** The subset inlined in the head of every page that has no first screen of its own below (`FIRST_SCREEN_CSS_OF`). */
+export const FIRST_SCREEN_CSS = subsetOf(FIRST_SCREEN_SOURCES);
 
 /**
- * A station page's first screen: the shell's, and the station's own cards, which paint before the whole sheet (it
- * follows them, `StationPage.astro`): their markup's rules, the departure rows lifted into the first block
- * (`pcard__in`, `pcard__clock`, the line badge), the first block's source names and the star. Without them a row stood
- * 17 px high until the sheet came, then 56 px, and the page below moved (CLS 0.10 phone, 0.13 desktop on a slow line).
- * Inlined in the station page's head only, in place of the shell's subset: every other page keeps its weight.
+ * What every page's first screen shares: the document shell, the header and what it holds (the language list, the
+ * place bar and its headline, the road signs), the breadcrumb and the page head, the first block's source line
+ * (`pagefirst__sources`, `design/src/sources-names.ts`: unstyled it stood at the body's 17 px until the sheet came, then
+ * 13 px, and the jump links under it moved up 8 px, CLS 0.011 on the Köln place, phone lab), and the header's hidden flag sprite.
  */
-export const STATION_FIRST_SCREEN_SOURCES = [...FIRST_SCREEN_SOURCES, stationPageTs, stationFirstTs, DEPARTURE_ROW_MARKUP, sourcesNamesTs, starAstro] as const;
-export const STATION_FIRST_SCREEN_CSS = firstScreenCss(SITE_CSS_SOURCES.join("\n"), sourceClasses(STATION_FIRST_SCREEN_SOURCES, classTable(designClasses)), sourceElements(STATION_FIRST_SCREEN_SOURCES));
+export const SHELL_FIRST_SCREEN_SOURCES = [baseAstro, headerAstro, languageListAstro, placeBarAstro, placeHeadAstro, roadSignAstro, crumbsAstro, pageHeadAstro, pageHeadTs, sourcesNamesTs, FLAG_SPRITE_MARKUP] as const;
+
+/**
+ * Each lab page type's first screen: the shell's and its own layout's, with what that layout writes before the whole
+ * sheet applies (its streamed first block, its first cards). One page type's head no longer carries every other type's
+ * rules: the head is part of the document a phone must load before its first paint.
+ */
+export const FIRST_SCREEN_SOURCES_OF = {
+  home: [...SHELL_FIRST_SCREEN_SOURCES, heroAstro, homeAstro],
+  news: [...SHELL_FIRST_SCREEN_SOURCES, newsAstro, newsTrafficAstro],
+  state: [...SHELL_FIRST_SCREEN_SOURCES, stateAstro, lateFirstAstro, stateCardsAstro, stateFirstTs],
+  road: [...SHELL_FIRST_SCREEN_SOURCES, roadAstro, nextStepAstro, roadFirstTs],
+  // the place page's late block (`PlaceLate.astro`) carries the "Weiter" row and the place cards' motorway rows
+  // and its first block's top items can name a motorway by its shield (`lib/place-head.ts`)
+  place: [...SHELL_FIRST_SCREEN_SOURCES, placeAstro, lateFirstAstro, nextStepAstro, motorwayFirstTs, placeFirstTs],
+  motorway: [...SHELL_FIRST_SCREEN_SOURCES, motorwayAstro, motorwayBodyAstro, nextStepAstro, motorwayFirstTs],
+  /**
+   * A station page's first screen: its own cards paint before the whole sheet (it follows them, `StationPage.astro`):
+   * their markup's rules, the departure rows lifted into the first block (`pcard__in`, `pcard__clock`, the line badge),
+   * and the star (the first block's source names are the shell's). Without them a row stood 17 px high until the sheet came, then 56 px,
+   * and the page below moved (CLS 0.10 phone, 0.13 desktop on a slow line).
+   */
+  station: [...SHELL_FIRST_SCREEN_SOURCES, stationAstro, lateFirstAstro, stationMainAstro, stationAreaAstro, stationPageTs, stationFirstTs, DEPARTURE_ROW_MARKUP, starAstro],
+} as const satisfies Readonly<Record<string, readonly string[]>>;
+
+export type FirstScreenType = keyof typeof FIRST_SCREEN_SOURCES_OF;
+
+/**
+ * The page types whose whole sheet comes after the first paint (`lib/late-sheet.ts`). Not the home: what stands below its
+ * head (the "Deutschland jetzt" band) is in a phone's first screen, and shown when the sheet came it became the largest
+ * paint, after the first (lab, simulated: LCP 1057 ms on the band's summary against 977 ms FCP); the home keeps the sheet
+ * preloaded and linked after its head, with its own lighter inline rules.
+ */
+export const LATE_SHEET_TYPES: ReadonlySet<FirstScreenType> = new Set(["news", "state", "road", "place", "motorway", "station"]);
+
+/** Each lab page type's subset, extracted once when this module loads. */
+export const FIRST_SCREEN_CSS_OF: Readonly<Record<FirstScreenType, string>> = Object.fromEntries(Object.entries(FIRST_SCREEN_SOURCES_OF).map(([k, v]) => [k, subsetOf(v)])) as Record<FirstScreenType, string>;

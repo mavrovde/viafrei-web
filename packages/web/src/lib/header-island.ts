@@ -5,7 +5,7 @@
  * a page with neither. Taken once: never two islands. The location line it swaps keeps its box (`site.css`, "the
  * location line is a fixed box"), so the swap moves nothing whenever it runs.
  */
-type Held = { headerIsland?: string | null; sheet?: string | null };
+type Held = { headerIsland?: string | null; sheet?: string | null; sheetLate?: boolean };
 
 export function leaveHeaderIsland(locals: Held, script: string | null): void {
   locals.headerIsland = script;
@@ -17,8 +17,9 @@ export function leaveHeaderIsland(locals: Held, script: string | null): void {
  * cards below wait for the sheet and never paint unstyled. Taken once; `Base` links it at the body's end when no head
  * took it.
  */
-export function leaveSheet(locals: Held, href: string): void {
+export function leaveSheet(locals: Held, href: string, late = false): void {
   locals.sheet = href;
+  locals.sheetLate = late;
 }
 
 export function takeSheet(locals: Held): string | null {

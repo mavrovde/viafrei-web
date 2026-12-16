@@ -27,7 +27,7 @@ import { placeHeadScript } from "../lib/place-scope.js";
 import { recentKindsScript } from "../lib/recent-kinds.js";
 import { actionBarScript } from "../lib/action-bar.js";
 import { connectHowScript } from "../lib/connect-how.js";
-import { islandScript } from "../location/island.js";
+import { islandLoader } from "../location/island.js";
 import { islandLabels } from "../location/labels.js";
 import { leaveHeaderIsland } from "../lib/header-island.js";
 
@@ -75,7 +75,7 @@ const foldClosed = fold && (!onHome || (place.label !== null && place.label !== 
 // The headline's script, before any island so it hears the island's first `vf:place` (`lib/place-scope.ts`).
 const headScript = placeHeadScript(lang, place.head);
 // The header's own island on a page that prints none in its body: the remembered place, no cards (`location/island.ts`).
-const ownIsland = scripts && !place.island ? islandScript({ lang, server: { source: "none", at: null, label: null }, labels: islandLabels(lang), cell: { lat: 0, lon: 0 }, ...(place.spot === false ? { spot: false as const } : {}) }) : null;
+const ownIsland = scripts && !place.island ? islandLoader({ lang, server: { source: "none", at: null, label: null }, labels: islandLabels(lang), cell: { lat: 0, lon: 0 }, ...(place.spot === false ? { spot: false as const } : {}) }) : null;
 // written after the page's H1 (`lib/header-island.ts`), so the first screen's text is not behind its bytes
 leaveHeaderIsland(Astro.locals, ownIsland);
 // the island runs after the H1, so a place this browser keeps would show its line late: one line, in the head script

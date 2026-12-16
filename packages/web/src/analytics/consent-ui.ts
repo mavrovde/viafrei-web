@@ -50,6 +50,7 @@ import { event, isLocationSource, type TrackedEvent } from "./events.js";
 import { expireClarityCookies, expireGaCookies } from "./ga-cookies.js";
 import { CODE_COPY_EVENT, cardMoreEvent, cardRefreshEvent, cleanLocation, clickEvent, copyEvent, devCopyEvent, factsOf, isAutomaticReload, isLang, pageView } from "./listener.js";
 import { ENDPOINT_COPY_EVENT } from "../lib/endpoint-copy.js";
+import { LATE_SHEET_EVENT } from "../lib/late-sheet.js";
 
 export const GTAG_ORIGIN = "https://www.googletagmanager.com";
 /** The element the page renders for the dialog; its `data-config` is a {@link ConsentConfig} as JSON. */
@@ -172,7 +173,12 @@ function dialog(win: Win, host: Element, w: ConsentWords): { open: (stateText: s
       close();
       const p = openPanel(win, host, w, stateText, sheet, onDecide);
       current = p;
-      win.queueMicrotask(() => p.accept.focus());
+      win.queueMicrotask(() => {
+        p.accept.focus();
+        // on a lab page type the bar stands below the hold until the whole sheet has come (`lib/late-sheet.ts`): a hidden
+        // control takes no focus, so it takes it when the hold goes, if this panel is still the one on screen
+        if (win.document.activeElement !== p.accept) win.document.addEventListener(LATE_SHEET_EVENT, () => current === p && p.accept.focus(), { once: true });
+      });
     },
     close,
   };

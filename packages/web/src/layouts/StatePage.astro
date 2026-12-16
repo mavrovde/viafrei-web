@@ -50,7 +50,7 @@ Astro.locals.hasScript = true;
 const pageCss = statePageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
-<Base lang={lang} page="states" dynamic={{ ...meta, path, alternates, jsonLd: stateJsonLd(lang, name, row?.iso ?? "", meta.title, meta.description, path) }}>
+<Base lang={lang} page="states" dynamic={{ ...meta, path, alternates, jsonLd: stateJsonLd(lang, name, row?.iso ?? "", meta.title, meta.description, path) }} firstScreen="state">
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={stateCrumbs(lang, name, path)} namesFrom={2} />
   <PageHead h1={h1}><LateFirst from={cards} /></PageHead>

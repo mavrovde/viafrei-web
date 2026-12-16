@@ -20,6 +20,7 @@
  * stands right under the call to action and the connect button still follows the pitch (#935 rule 2).
  */
 import { takeHeaderIsland, takeSheet } from "../lib/header-island.js";
+import SheetLink from "./SheetLink.astro";
 import Sign from "./Sign.astro";
 import { t } from "../i18n/index.js";
 import type { AskSet } from "../lib/ask.js";
@@ -56,7 +57,7 @@ const sheet = head ? takeSheet(Astro.locals) : null;
       <p class="hero__pitch">{t(lang, "meta.pitch")}</p>
     </div>
     {island !== null && <script is:inline set:html={island} />}
-    {sheet !== null && <link rel="stylesheet" href={sheet} />}
+    <SheetLink href={sheet} />
     <div class="hero__act">
       <div class="hero__actions">
         <a class="btn btn--primary" href="#start"><span class="cta-long">{t(lang, "hero.primary")}</span><span class="cta-short">{t(lang, "nav.cta")}</span></a>
