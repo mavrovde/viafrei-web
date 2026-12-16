@@ -843,7 +843,7 @@ describe("every card lists every row it counts", () => {
     }
     expect(listed).toBe(230);
     expect(html).not.toContain(CUT_CARD_CLASS);
-    expect(html).not.toContain('class="pcard__note mwk__all"');
+    expect(first(html, ".mwk__all")).toBeNull();
   });
 
   it("a road or an exit page reads the whole list only for a card's `?<card>=N` or a search", () => {
