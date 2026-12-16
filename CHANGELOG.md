@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.12](https://github.com/mavrovde/viafrei-web/compare/v0.12.11...v0.12.12) (2026-12-16)
+
+
+### Fixed
+
+* **motorway:** an opened card (?&lt;card&gt;=N, the fold's steps, a stretch, a search) reads its whole list to the end on its own budget, WEB_MOTORWAY_WHOLE_LIST_BUDGET_MS (8 s), not the page's 2 s, so it lists what it counts; an exit page starts its area reads (location, place cards) as soon as the junction list names the exit, beside the page's reads; the uk junction word's apostrophe is escaped once, not twice ([#206](https://github.com/mavrovde/viafrei-web/issues/206)) ([d817dee](https://github.com/mavrovde/viafrei-web/commit/d817deedd1ca17064fc4e75947bb64c775544a0d))
+
 ## [0.12.11](https://github.com/mavrovde/viafrei-web/compare/v0.12.10...v0.12.11) (2026-12-16)
 
 
