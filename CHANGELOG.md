@@ -2,6 +2,24 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.14.0](https://github.com/mavrovde/viafrei-web/compare/v0.13.0...v0.14.0) (2026-12-16)
+
+
+### Added
+
+* **cache:** route quota, stale shelf and page timing line for the slow motorway pages ([#217](https://github.com/mavrovde/viafrei-web/issues/217)) ([260719e](https://github.com/mavrovde/viafrei-web/commit/260719ed8b0d7092e62e2b00d530f3d52d4a1ddd))
+
+
+### Fixed
+
+* **image:** hold the runtime's apk packages at a CVE floor, not an exact release ([#218](https://github.com/mavrovde/viafrei-web/issues/218)) ([01bdcde](https://github.com/mavrovde/viafrei-web/commit/01bdcde7e6dfa247462163f605b87b417d3100d5))
+* **lastmod:** the site cache and pending operations are no page's content ([#220](https://github.com/mavrovde/viafrei-web/issues/220)) ([a819c43](https://github.com/mavrovde/viafrei-web/commit/a819c43a954c02d7d4552c3bbe4183c0ae692b02))
+
+
+### Build and CI
+
+* install actionlint, trivy and gitleaks from their GitHub release, pinned by sha256 ([#221](https://github.com/mavrovde/viafrei-web/issues/221)) ([3953119](https://github.com/mavrovde/viafrei-web/commit/3953119ad903f2812d72a86addd6d8d255f2c98c))
+
 ## [0.13.0](https://github.com/mavrovde/viafrei-web/compare/v0.12.14...v0.13.0) (2026-12-16)
 
 
