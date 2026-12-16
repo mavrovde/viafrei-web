@@ -1,23 +1,30 @@
 /**
  * The whole sheet fetched after the first paint (`lib/late-sheet.ts`): the script writes the hold before itself, appends
- * the sheet's link to the head after the next frame and a task, and removes the hold once the sheet has loaded or failed.
+ * the sheet's link to the head after the next frame and a task (a task alone in a hidden tab), and removes the hold once
+ * the sheet has loaded or failed, or at `WEB_LATE_HOLD_MAX_MS` at the latest; the scripts' file never holds it.
  * Run here against a minimal document stand-in: the order of those steps is the contract.
  */
 import { describe, expect, it } from "vitest";
 import { lateScriptsSrc } from "../src/lib/late-scripts.js";
-import { LATE_SHEET_CSS, LATE_SHEET_EVENT, LATE_SHEET_HOLD, lateSheetScript, sheetAfterBoard, sheetMarkup } from "../src/lib/late-sheet.js";
+import { SETTING_SPECS } from "../src/lib/settings.js";
+import { LATE_HOLD_MAX_MS, LATE_SHEET_CSS, LATE_SHEET_EVENT, LATE_SHEET_HOLD, lateSheetScript, sheetAfterBoard, sheetMarkup } from "../src/lib/late-sheet.js";
 
 type El = { tag: string; className?: string; hidden?: boolean; rel?: string; href?: string; src?: string; nonce?: string; onload?: () => void; onerror?: () => void; removed?: boolean; remove: () => void };
 
-type Page = { hash?: string; scrollY?: number; target?: { shown: boolean } };
+type Page = { hash?: string; scrollY?: number; target?: { shown: boolean }; hidden?: boolean };
 
-function run(href: string, pg: Page = {}): { order: string[]; hold: () => El | undefined; link: () => El | undefined; file: () => El | undefined; frame: () => void; task: () => void } {
+type Run = { order: string[]; hold: () => El | undefined; link: () => El | undefined; file: () => El | undefined; frame: () => void; task: () => void; elapse: (ms: number) => void };
+
+/** The script against a document stand-in, with a clock of its own: `elapse` runs every timer due by then. */
+function run(href: string, pg: Page = {}): Run {
   const order: string[] = [];
   const made: El[] = [];
   let frameCb: (() => void) | undefined;
-  let taskCb: (() => void) | undefined;
+  let now = 0;
+  const timers: { at: number; cb: () => void }[] = [];
   const script = { nonce: "n0nce", parentNode: { insertBefore: (el: El) => order.push(`before-script:${el.tag}`) } };
   const document = {
+    hidden: pg.hidden ?? false,
     currentScript: script,
     createElement: (tag: string): El => {
       const el: El = { tag, remove: () => ((el.removed = true), order.push(`removed:${tag}`)) };
@@ -34,7 +41,11 @@ function run(href: string, pg: Page = {}): { order: string[]; hold: () => El | u
   const location = { hash: pg.hash ?? "" };
   const window = { scrollY: pg.scrollY ?? 0 };
   const requestAnimationFrame = (cb: () => void): void => void (frameCb = cb);
-  const setTimeout = (cb: () => void): void => void (taskCb = cb);
+  const setTimeout = (cb: () => void, ms = 0): void => void timers.push({ at: now + ms, cb });
+  const elapse = (ms: number): void => {
+    now += ms;
+    for (let i = timers.findIndex((t) => t.at <= now); i >= 0; i = timers.findIndex((t) => t.at <= now)) timers.splice(i, 1)[0]!.cb();
+  };
   // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the script's own text, run as the browser runs it
   new Function("document", "requestAnimationFrame", "setTimeout", "location", "window", lateSheetScript(href))(document, requestAnimationFrame, setTimeout, location, window);
   return {
@@ -43,7 +54,8 @@ function run(href: string, pg: Page = {}): { order: string[]; hold: () => El | u
     link: () => made.find((e) => e.tag === "link"),
     file: () => made.find((e) => e.tag === "script"),
     frame: () => frameCb?.(),
-    task: () => taskCb?.(),
+    task: () => elapse(0),
+    elapse,
   };
 }
 
@@ -61,10 +73,11 @@ describe("lib/late-sheet: the sheet after the first paint, what follows the hold
     expect(r.file()).toMatchObject({ src: lateScriptsSrc(), nonce: "n0nce" });
     expect(r.order).toEqual(["before-script:i", "head:link", "head:script"]);
     expect(r.hold()?.removed).toBeUndefined();
+    // the hold waits for the sheet alone, never for the scripts' file: it acts whenever it lands, and a crawler that
+    // renders without fetching it still sees the whole page
+    expect(r.file()?.onload).toBeUndefined();
+    expect(r.file()?.onerror).toBeUndefined();
     r.link()?.onload?.();
-    // the sheet alone does not lift it: the held part's scripts have not run yet
-    expect(r.hold()?.removed).toBeUndefined();
-    r.file()?.onload?.();
     expect(r.hold()?.removed).toBe(true);
     // the hold goes first, then the document hears it (the consent bar below it takes the focus then)
     expect(r.order).toEqual(["before-script:i", "head:link", "head:script", "removed:i", `event:${LATE_SHEET_EVENT}`]);
@@ -76,7 +89,6 @@ describe("lib/late-sheet: the sheet after the first paint, what follows the hold
       r.frame();
       r.task();
       r.link()?.onload?.();
-      r.file()?.onload?.();
       return r.order.slice(r.order.indexOf("removed:i"));
     };
     expect(land({ hash: "#closure-a%C3%BC", target: { shown: true } })).toEqual(["removed:i", "lookup:closure-aü", 'scroll:{"block":"start"}', `event:${LATE_SHEET_EVENT}`]);
@@ -95,10 +107,43 @@ describe("lib/late-sheet: the sheet after the first paint, what follows the hold
     r.frame();
     r.task();
     r.link()?.onerror?.();
-    expect(r.hold()?.removed).toBeUndefined();
-    r.file()?.onerror?.();
     expect(r.hold()?.removed).toBe(true);
     expect(r.order.at(-1)).toBe(`event:${LATE_SHEET_EVENT}`);
+  });
+
+  it("a sheet and a file that never answer (a stalled request) hold nothing past WEB_LATE_HOLD_MAX_MS; an answer after it changes nothing", () => {
+    expect(LATE_HOLD_MAX_MS).toBe(SETTING_SPECS.lateHoldMaxMs.def);
+    const r = run("/_astro/sheet.css");
+    r.frame();
+    r.task();
+    expect(r.link()).toBeDefined();
+    expect(r.file()).toBeDefined();
+    r.elapse(LATE_HOLD_MAX_MS - 1);
+    expect(r.hold()?.removed).toBeUndefined();
+    r.elapse(1);
+    expect(r.hold()?.removed).toBe(true);
+    // the hold goes once and the document hears it once, whatever answers later
+    r.link()?.onload?.();
+    r.link()?.onerror?.();
+    expect(r.order.filter((o) => o === "removed:i")).toHaveLength(1);
+    expect(r.order.filter((o) => o === `event:${LATE_SHEET_EVENT}`)).toHaveLength(1);
+  });
+
+  it("the bound runs from the script, not from the first frame: a page whose frame never comes is shown at the bound", () => {
+    const r = run("/_astro/sheet.css");
+    r.elapse(LATE_HOLD_MAX_MS);
+    expect(r.hold()?.removed).toBe(true);
+    expect(r.link()).toBeUndefined();
+  });
+
+  it("in a tab opened in the background (no frame runs) the sheet and the file are asked for on a task alone", () => {
+    const r = run("/_astro/sheet.css", { hidden: true });
+    expect(r.link()).toBeUndefined();
+    r.task();
+    expect(r.link()).toMatchObject({ rel: "stylesheet", href: "/_astro/sheet.css" });
+    expect(r.file()).toMatchObject({ src: lateScriptsSrc(), nonce: "n0nce" });
+    r.link()?.onload?.();
+    expect(r.hold()?.removed).toBe(true);
   });
 
   it("writes only a sheet address of the site's own into the script", () => {

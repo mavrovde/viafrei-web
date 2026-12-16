@@ -21,6 +21,14 @@ import { NOW } from "./fixture-world.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
+/**
+ * The held part as a visitor sees it once the page has settled: the late sheet's hold gone (`lib/late-sheet.ts`) and
+ * the late scripts' file run (`lib/late-scripts.ts`: it replaces the page's queue `self.vfQ` with its runner). The
+ * hold waits for the sheet alone, so the file may land just before or just after it.
+ */
+const LATE_SETTLED = 'document.querySelector(".vf-hold") === null && typeof self.vfQ === "object" && self.vfQ !== null && !Array.isArray(self.vfQ)';
+
+
 const PORT = 8824;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ID = { IMPRESSUM_NAME: "Panels Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "panels@example.invalid" };
@@ -46,7 +54,7 @@ async function open(road: string, js: boolean, width = 1200, lang: Lang = "de"):
   await page.goto(`${BASE}${motorwayPath(lang, road)}`, { waitUntil: "load" });
   // the panels below the first screen are held back until the whole sheet has come (`lib/late-sheet.ts`): measured
   // once it has, as a visitor sees them
-  if (js) await page.waitForFunction(() => document.querySelector(".vf-hold") === null);
+  if (js) await page.waitForFunction(LATE_SETTLED);
   return { ctx, page };
 }
 

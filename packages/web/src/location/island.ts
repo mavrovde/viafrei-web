@@ -1409,7 +1409,10 @@ export function islandScriptFile(req: Request): Response {
 
 /**
  * What the page prints: the island's configuration and a loader that, after the first paint (the next frame, then a
- * task), adds the island's file once per page (under the page's nonce) and runs the island with this configuration.
+ * task; a task alone in a tab opened in the background, where no frame runs), adds the island's file once per page
+ * (under the page's nonce) and runs the island with this configuration. A file that fails is asked for once more; if
+ * that fails too, the page keeps the server's location line (the island's degraded state) and the error is thrown in a
+ * task of its own, so the browser reports it, once per island, and no rejection is left unhandled.
  */
 export function islandLoader(cfg: IslandConfig): string {
   const run: IslandRunConfig = { ...cfg, cell: CELL_DEG, holdMs: ISLAND_HOLD_MS, settleMs: ISLAND_SETTLE_MS, spotMs: SETTINGS.islandSpotMs };
@@ -1417,7 +1420,9 @@ export function islandLoader(cfg: IslandConfig): string {
   const src = `${ISLAND_SCRIPT_ROUTE}?v=${islandScriptVersion()}`;
   return (
     `(()=>{const w=window,d=document,c=${json},n=d.currentScript?d.currentScript.nonce:"";` +
-    `const go=()=>{w.vfIslandP=w.vfIslandP||new Promise((ok,no)=>{const s=d.createElement("script");s.src=${JSON.stringify(src)};if(n)s.nonce=n;s.onload=ok;s.onerror=()=>no(new Error("island file failed: "+s.src));d.head.appendChild(s)});` +
-    `w.vfIslandP.then(()=>w.vfIsland(w,c,w.vfRetry,${JSON.stringify(RETRY_WAITS_MS)}))};requestAnimationFrame(()=>setTimeout(go,0))})();`
+    `const load=()=>new Promise((ok,no)=>{const s=d.createElement("script");s.src=${JSON.stringify(src)};if(n)s.nonce=n;s.onload=ok;s.onerror=()=>no(new Error("island file failed: "+s.src));d.head.appendChild(s)});` +
+    `const go=()=>{w.vfIslandP=w.vfIslandP||load().catch(load);` +
+    `w.vfIslandP.then(()=>w.vfIsland(w,c,w.vfRetry,${JSON.stringify(RETRY_WAITS_MS)}),e=>setTimeout(()=>{throw e},0))};` +
+    `if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`
   );
 }

@@ -11,6 +11,14 @@ import { motorwayPath } from "../src/site/motorways.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
+/**
+ * The held part as a visitor sees it once the page has settled: the late sheet's hold gone (`lib/late-sheet.ts`) and
+ * the late scripts' file run (`lib/late-scripts.ts`: it replaces the page's queue `self.vfQ` with its runner). The
+ * hold waits for the sheet alone, so the file may land just before or just after it.
+ */
+const LATE_SETTLED = 'document.querySelector(".vf-hold") === null && typeof self.vfQ === "object" && self.vfQ !== null && !Array.isArray(self.vfQ)';
+
+
 const PORT = 8897;
 const BASE = `http://127.0.0.1:${PORT}`;
 const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -37,9 +45,9 @@ async function open(o: { js: boolean; clockAt?: Date; path?: string }): Promise<
   const page = await ctx.newPage();
   if (o.clockAt !== undefined) await page.clock.install({ time: o.clockAt });
   await page.goto(`${BASE}${o.path ?? A7}`);
-  // the panels are held back until the sheet and the late scripts have come (`lib/late-sheet.ts`); the ages are
-  // written by a late script before the hold lifts, so they are read once it has, as a visitor sees them
-  if (o.js) await page.waitForFunction(() => document.querySelector(".vf-hold") === null);
+  // the panels are held back until the sheet has come (`lib/late-sheet.ts`), and the ages are written by a late script
+  // (`lib/late-scripts.ts`): they are read once both have, as a visitor sees them
+  if (o.js) await page.waitForFunction(LATE_SETTLED);
   return { ctx, page };
 }
 

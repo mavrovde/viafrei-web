@@ -28,7 +28,7 @@ describe("lib/late-scripts: the scripts below the hold as one file", () => {
 
   it("the file carries every build function but the island's (its own file) and the desk's (the desktop's paint gate waits for it)", () => {
     const text = lateScriptsFileText();
-    expect([...STAYS_INLINE].sort()).toEqual(["desk", "island"]);
+    expect([...STAYS_INLINE].sort((a, b) => a.localeCompare(b))).toEqual(["desk", "island"]);
     for (const [n, fn] of Object.entries(INLINE_SCRIPTS)) {
       if (n === "island" || n === "desk") expect(text, n).not.toContain(fn);
       else expect(text, n).toContain(`${n}:${fn}`);
@@ -63,6 +63,18 @@ describe("lib/late-scripts: the scripts below the hold as one file", () => {
     // another page, no hold: nothing changes
     const plain = `<body><script>${call("topics", "2")}</script>`;
     expect(lateScriptsRewriter()(plain)).toBe(plain);
+  });
+
+  it("an upper-case tag, and an end tag the parser also ends a script at, are the same script; a tag with attributes is left alone", () => {
+    const r = lateScriptsRewriter();
+    r(`<body>${HOLD}`);
+    expect(r(`<SCRIPT>${call("ages", "4")}</SCRIPT>`)).toBe("<script>(self.vfQ=self.vfQ||[]).push(f=>f.ages(4))</script>");
+    expect(r(`<script>${call("ages", "5")}</script >`)).toBe("<script>(self.vfQ=self.vfQ||[]).push(f=>f.ages(5))</script>");
+    expect(r(`<script>${call("ages", "6")}</script\tx>`)).toBe("<script>(self.vfQ=self.vfQ||[]).push(f=>f.ages(6))</script>");
+    // one script ends at its first end tag, whatever follows it
+    expect(r(`<script>${call("ages", "7")}</Script><p>x</p><script>(()=>{})();</script>`)).toBe("<script>(self.vfQ=self.vfQ||[]).push(f=>f.ages(7))</script><p>x</p><script>(()=>{})();</script>");
+    const own = `<script nonce="n">${call("ages", "8")}</script>`;
+    expect(r(own)).toBe(own);
   });
 
   it("the file runs the queue in its order, a later call at once, and an error does not stop the others", () => {

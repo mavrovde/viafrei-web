@@ -12,13 +12,14 @@ const CFG = { lang: "de" as const, server: { source: "ip" as const, at: "ags:053
 
 type Fake = { added: { src: string; nonce: string; onload?: () => void; onerror?: () => void }[]; runs: unknown[][]; frame: () => void; task: () => void; w: Record<string, unknown> };
 
-function load(script: string, w: Record<string, unknown> = {}): Fake {
+function load(script: string, w: Record<string, unknown> = {}, hidden = false): Fake {
   const added: Fake["added"] = [];
   const runs: unknown[][] = [];
   let frameCb: (() => void) | undefined;
   let taskCb: (() => void) | undefined;
   w["vfIsland"] ??= undefined;
   const document = {
+    hidden,
     currentScript: { nonce: "N0nce" },
     createElement: () => ({ src: "", nonce: "" }) as Fake["added"][number],
     head: { appendChild: (s: Fake["added"][number]) => added.push(s) },
@@ -83,21 +84,52 @@ describe("location/island: the island as a file, loaded after the first paint", 
     expect(runs[1]![1]).toMatchObject({ lang: "en" });
   });
 
-  it("a file that fails runs no island and says which file failed", async () => {
+  it("a file that fails is asked for once more; when that fails too, no island runs, nothing is left unhandled and the error is thrown in its own task", async () => {
     const f = load(islandLoader(CFG));
     f.frame();
     f.task();
-    // the browser reports it as an uncaught rejection in the console: never swallowed
     const seen: unknown[] = [];
     const hear = (e: unknown): void => void seen.push(e);
     process.on("unhandledRejection", hear);
+    let ran = false;
+    f.w["vfIsland"] = () => void (ran = true);
     try {
       f.added[0]!.onerror?.();
+      await new Promise((ok) => setTimeout(ok, 0));
+      // the one retry: a second request for the same file, under the nonce
+      expect(f.added).toHaveLength(2);
+      expect(f.added[1]).toMatchObject({ src: f.added[0]!.src, nonce: "N0nce" });
+      f.added[1]!.onerror?.();
       await expect(f.w["vfIslandP"] as Promise<unknown>).rejects.toThrow(/island file failed: \/fragment\/island\.js\?v=/);
       await new Promise((ok) => setTimeout(ok, 10));
     } finally {
       process.off("unhandledRejection", hear);
     }
-    expect(String(seen[0])).toMatch(/island file failed/);
+    expect(seen).toEqual([]);
+    expect(ran).toBe(false);
+    // no third request: the retry is bounded
+    expect(f.added).toHaveLength(2);
+    // the error is thrown in a task of its own, so the browser reports it
+    expect(() => f.task()).toThrow(/island file failed/);
+  });
+
+  it("a file that fails once and loads on the retry runs the island", async () => {
+    const f = load(islandLoader(CFG));
+    f.frame();
+    f.task();
+    const runs: unknown[][] = [];
+    f.w["vfIsland"] = (...a: unknown[]) => void runs.push(a);
+    f.added[0]!.onerror?.();
+    await new Promise((ok) => setTimeout(ok, 0));
+    f.added[1]!.onload?.();
+    await new Promise((ok) => setTimeout(ok, 0));
+    expect(runs).toHaveLength(1);
+  });
+
+  it("in a tab opened in the background (no frame runs) the file is asked for on a task alone", () => {
+    const f = load(islandLoader(CFG), {}, true);
+    expect(f.added).toEqual([]);
+    f.task();
+    expect(f.added).toHaveLength(1);
   });
 });

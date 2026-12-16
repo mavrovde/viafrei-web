@@ -7,8 +7,11 @@
  * linked sheet held back before, so nothing paints unstyled), and once the page has painted (the next frame, then a
  * task) appends the sheet's link to the head; when it has loaded, or failed, the hold is removed and the rest shows.
  * Nothing above the hold moves: what appears stands below it. Without scripts, a `<noscript>` link stands in its place.
- * With the sheet it adds the page's scripts below the hold as one file (`lib/late-scripts.ts`), and the hold goes when
- * both have come, loaded or failed: those scripts act on the held part before it shows.
+ * With the sheet it adds the page's scripts below the hold as one file (`lib/late-scripts.ts`), which acts whenever it
+ * lands: the hold waits for the sheet alone, never for a script (a crawler that renders but does not run the file
+ * still sees the whole page). The hold goes at the latest after `WEB_LATE_HOLD_MAX_MS`, loaded or not: a request that
+ * stalls without an answer hides nothing for longer. In a tab opened in the background no frame runs, so the files are
+ * asked for on a task there, not after a frame.
  *
  * A page loaded with a `#hash` whose target is held back: the browser found nothing to scroll to (the target was not
  * shown), so when the hold goes the target is scrolled to once, as the browser would have (its `scroll-margin-top`
@@ -17,6 +20,10 @@
  */
 
 import { lateScriptsSrc } from "./late-scripts.js";
+import { SETTINGS } from "./settings.js";
+
+/** The hold goes at the latest this long after the script ran, the sheet loaded or not (`WEB_LATE_HOLD_MAX_MS`). */
+export const LATE_HOLD_MAX_MS = SETTINGS.lateHoldMaxMs;
 
 /** The hold's class: the script writes it as an empty `<i hidden>` right before itself. */
 export const LATE_SHEET_HOLD = "vf-hold";
@@ -63,13 +70,14 @@ export function sheetAfterBoard(html: string, markup: string): string | null {
 export function lateSheetScript(href: string): string {
   if (!SHEET_HREF.test(href)) throw new Error(`late sheet: not a sheet address: ${href}`);
   return (
-    `(()=>{const s=document.currentScript,h=document.createElement("i");h.className=${JSON.stringify(LATE_SHEET_HOLD)};h.hidden=true;` +
-    `if(s&&s.parentNode)s.parentNode.insertBefore(h,s);const done=()=>{h.remove();landOnHash();document.dispatchEvent(new Event(${JSON.stringify(LATE_SHEET_EVENT)}))};` +
-    `const landOnHash=()=>{let t=null;try{t=location.hash.length>1?document.getElementById(decodeURIComponent(location.hash.slice(1))):null}catch{}` +
+    `(()=>{const d=document,s=d.currentScript,h=d.createElement("i");h.className=${JSON.stringify(LATE_SHEET_HOLD)};h.hidden=true;` +
+    `if(s&&s.parentNode)s.parentNode.insertBefore(h,s);let gone=false;` +
+    `const done=()=>{if(gone)return;gone=true;h.remove();landOnHash();d.dispatchEvent(new Event(${JSON.stringify(LATE_SHEET_EVENT)}))};` +
+    `const landOnHash=()=>{let t=null;try{t=location.hash.length>1?d.getElementById(decodeURIComponent(location.hash.slice(1))):null}catch{}` +
     `if(t&&window.scrollY<1&&t.getClientRects().length>0)t.scrollIntoView({block:"start"})};` +
-    `let n=2;const one=()=>{if(--n===0)done()};const n0=s&&s.nonce||"";` +
-    `const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(href)};l.onload=one;l.onerror=one;document.head.appendChild(l);` +
-    `const j=document.createElement("script");j.src=${JSON.stringify(lateScriptsSrc())};if(n0)j.nonce=n0;j.onload=one;j.onerror=one;document.head.appendChild(j)};` +
-    `requestAnimationFrame(()=>setTimeout(go,0))})();`
+    `setTimeout(done,${String(LATE_HOLD_MAX_MS)});const n0=s&&s.nonce||"";` +
+    `const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(href)};l.onload=done;l.onerror=done;d.head.appendChild(l);` +
+    `const j=d.createElement("script");j.src=${JSON.stringify(lateScriptsSrc())};if(n0)j.nonce=n0;d.head.appendChild(j)};` +
+    `if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`
   );
 }

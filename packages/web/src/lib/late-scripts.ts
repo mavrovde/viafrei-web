@@ -5,8 +5,8 @@
  * below the hold (the cards' refresh, the desk, the topic filter, the ages, …), which only act on what the hold keeps
  * hidden until the sheet has come. Here each such script (`<script>(FN)(args)</script>`, FN one of the build's
  * minified functions, `INLINE_SCRIPTS`) is written as a call queued by name with its own arguments; the late sheet's
- * script adds this file after the first paint, and lifts the hold only once both the sheet and the file have come
- * (loaded or failed), so the queued scripts have run on the held part before it shows, as they did inline.
+ * script adds this file after the first paint, beside the sheet. The hold waits for the sheet alone: the file acts
+ * whenever it lands, before or after the held part shows, and a client that never runs it still sees the whole page.
  *
  * The file defines the functions and runs the queue in its order; a call queued after it (a card streamed later) runs
  * at once. A function that throws does not stop the others: its error is thrown again in its own task, so the
@@ -25,7 +25,7 @@ import { LATE_SHEET_HOLD } from "./late-sheet.js";
 export const STAYS_INLINE: ReadonlySet<InlineScriptName> = new Set(["island", "desk"]);
 
 /** The functions the file carries. */
-const LATE_NAMES = (Object.keys(INLINE_SCRIPTS) as InlineScriptName[]).filter((n) => !STAYS_INLINE.has(n)).sort();
+const LATE_NAMES = (Object.keys(INLINE_SCRIPTS) as InlineScriptName[]).filter((n) => !STAYS_INLINE.has(n)).sort((a, b) => a.localeCompare(b));
 
 export const LATE_SCRIPTS_ROUTE = "/fragment/late.js";
 
@@ -58,8 +58,13 @@ export function lateScriptsFile(req: Request): Response {
   return new Response(lateScriptsFileText(), { status: 200, headers: { "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": LATE_SCRIPTS_CACHE } });
 }
 
-/** One inline script, without attributes (a data block or a script that has its own attributes is left alone). */
-const SCRIPT = /<script>([\s\S]*?)<\/script>/g;
+/**
+ * One inline script without attributes (a data block, or a script with its own attributes, is left alone), in any
+ * letter case, closed by any end tag the HTML parser ends a script at (`</script >`, `</SCRIPT foo>`). Only the
+ * page's own rendered markup is rewritten, and only a body that is one of the build's functions is changed
+ * (`queuedCall`); everything else is written back as it was.
+ */
+const SCRIPT = /<script>([\s\S]*?)<\/script[^>]*>/gi;
 
 /** The script's text as a queued call, or `null` when it is not one of the build's functions called with arguments. */
 export function queuedCall(body: string): string | null {

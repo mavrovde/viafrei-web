@@ -38,6 +38,8 @@ import { statePath } from "./states.js";
 import { roadPath } from "./roads.js";
 import { GLAMA_CANONICAL } from "./structured-data.js";
 import { SETTINGS } from "../lib/settings.js";
+import { LATE_SCRIPTS_ROUTE } from "../lib/late-scripts.js";
+import { ISLAND_SCRIPT_ROUTE } from "../location/island.js";
 
 export const WIKI = `${BRIDGE_REPO}/wiki`;
 export const NPM_BRIDGE = "viafrei";
@@ -78,6 +80,18 @@ export const CORPUS_DISALLOW: readonly string[] = LIVE_LANGS.map((l) => pathFor(
  */
 export const FRAGMENT_DISALLOW = "/fragment/";
 
+/**
+ * The two script files under that prefix a page itself loads: the location island (`location/island.ts`) and the
+ * scripts below a lab page's late-sheet hold (`lib/late-scripts.ts`). A crawler that renders a page runs them as a
+ * browser does, so they are allowed by their exact paths in every group, right after the prefix's `Disallow`: by
+ * RFC 9309 the longest matching rule wins, so each file (and its `?v=` version) is allowed and every other fragment
+ * stays refused. The files answer `X-Robots-Tag: noindex`.
+ */
+export const FRAGMENT_ALLOW: readonly string[] = [ISLAND_SCRIPT_ROUTE, LATE_SCRIPTS_ROUTE];
+
+/** The fragments' lines of every group: the prefix refused, the page's own script files allowed. */
+const FRAGMENT_LINES = `Disallow: ${FRAGMENT_DISALLOW}\n${FRAGMENT_ALLOW.map((p) => `Allow: ${p}\n`).join("")}`;
+
 /** Seconds between two requests asked of an SEO crawler: 6 a minute, the nginx `seo` zone's rate. */
 export const SEO_CRAWL_DELAY_S = SETTINGS.seoCrawlDelayS;
 
@@ -93,10 +107,10 @@ const SEARCH_LINES = SEARCH_DISALLOW.map((p) => `Disallow: ${p}\n`).join("");
 
 export function robotsTxt(): string {
   const fuel = CORPUS_DISALLOW.map((p) => `Disallow: ${p}\n`).join("");
-  const groups = ["*", ...AI_CRAWLERS].map((ua) => `User-agent: ${ua}\nAllow: /\nDisallow: ${FRAGMENT_DISALLOW}\n${SEARCH_LINES}${(CORPUS_CRAWLERS as readonly string[]).includes(ua) ? fuel : ""}`);
+  const groups = ["*", ...AI_CRAWLERS].map((ua) => `User-agent: ${ua}\nAllow: /\n${FRAGMENT_LINES}${SEARCH_LINES}${(CORPUS_CRAWLERS as readonly string[]).includes(ua) ? fuel : ""}`);
   // #1182 (data-steward ruling 2026-11-08, B3): an SEO tool's or a paced crawler's own group replaces `*`, and the board
   // was never meant for a backlink database — the fuel page is disallowed there as in the corpus groups.
-  groups.push(...[...SEO_CRAWLERS, ...PACED_CRAWLERS].map((ua) => `User-agent: ${ua}\nAllow: /\nDisallow: ${FRAGMENT_DISALLOW}\n${SEARCH_LINES}${fuel}Crawl-delay: ${SEO_CRAWL_DELAY_S}\n`));
+  groups.push(...[...SEO_CRAWLERS, ...PACED_CRAWLERS].map((ua) => `User-agent: ${ua}\nAllow: /\n${FRAGMENT_LINES}${SEARCH_LINES}${fuel}Crawl-delay: ${SEO_CRAWL_DELAY_S}\n`));
   return [`# ViaFrei — a summary for AI tools: ${SITE_ORIGIN}/llms.txt (the full one: ${SITE_ORIGIN}/llms-full.txt)\n`, ...groups, ALL_SITEMAPS.map((p) => `Sitemap: ${SITE_ORIGIN}${p}\n`).join("")].join("\n");
 }
 
