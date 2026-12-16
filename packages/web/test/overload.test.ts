@@ -867,7 +867,7 @@ describe("#1205: a VERIFIED crawler reads on its own lane and is served under sa
 
   it("#1205: the middleware hands the gate that same class, so a verified engine or assistant is never counted against a share", () => {
     const src = read("packages/web/src/middleware.ts");
-    expect(src).toMatch(/const interim = await overloadGate\(context\.request, context\.url, nonce, overloadDeps\(\), currentAgentClass\(\)\);/);
+    expect(src).toMatch(/const interim = await overloadGate\(context\.request, context\.url, nonce, overloadDeps\(\), currentAgentClass\(\), context\.routePattern\);/);
     // and the gate runs inside the class's scope: handle() is called from withAgentClass's callback
     expect(src).toMatch(/return withAgentClass\(cls, async \(\): Promise<Response> => \{\s*const response = await handle\(context, next\);/);
   });

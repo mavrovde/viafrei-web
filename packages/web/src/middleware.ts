@@ -128,7 +128,8 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // share (#1205, `overload/trip.ts`) that holds no pass; a verified search engine or AI assistant never is, and
   // nothing of it runs otherwise (`overload/challenge.ts`).
   if (context.url.pathname === PASS_ROUTE) return passRoute(context.request, overloadDeps());
-  const interim = await overloadGate(context.request, context.url, nonce, overloadDeps(), currentAgentClass());
+  // the router's resolved pattern too: an address it normalises to a gated page or fragment is gated as that page
+  const interim = await overloadGate(context.request, context.url, nonce, overloadDeps(), currentAgentClass(), context.routePattern);
   if (interim !== null) return interim;
 
   // TEMPORARY (#892, removed by #898): a pre-#892 address answers its one-hop 301 here and nowhere else.

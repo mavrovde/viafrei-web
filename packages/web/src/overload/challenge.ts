@@ -43,11 +43,20 @@ export const PASS_ROUTE = "/_vf/pass";
 /** The pages a walk costs the database for: a place, a station, a motorway, a road, a Land, a charging site, a fuel page. */
 export const DB_PAGE = /^\/([a-z]{2})\/(?:place|station|autobahn|road|state|charging|fuel)\/[^/]/;
 /**
+ * The same pages by the router's own resolved pattern (`context.routePattern`, e.g. `/[lang]/place/[slug]`): an
+ * address the router decodes or normalises to one of them (a trailing slash, a %-encoded letter) is gated as the page
+ * it renders, whatever its spelling; the address test above stays for a caller that has no pattern.
+ */
+export const DB_ROUTE = /^\/\[lang\]\/(?:place|station|autobahn|road|state|charging|fuel)\/\[/;
+/** The language segment of an address, however many slashes lead it: the interim page's language. */
+const LANG_SEGMENT = /^\/+([a-z]{2})(?:\/|$)/;
+/**
  * The fragments that read a page's reads again (a motorway card asked again, `lib/motorway-retry.ts`): behind the same
  * gate as their page, so an ask counts against the client's share as the page does; refused, they are answered a plain
  * 503 `no-store` with no body (no interim page: a script reads the answer, not a person).
  */
 export const GATED_FRAGMENTS: ReadonlySet<string> = new Set([CARD_RETRY_ROUTE]);
+// a fragment's route pattern is its address (`src/pages/fragment/<name>.ts`): the same set judges both
 export const RETRY_AFTER_S = SETTINGS.challengeRetryAfterS;
 /** How long after the challenge's server second its reload guard still stops the page (#1205): the reload right after the answer, never a later visit. Handed to the script as `data-guard`. */
 export const GUARD_S = SETTINGS.challengeGuardS;
@@ -157,13 +166,14 @@ export type OverloadDeps = {
  * verified search engine or AI assistant is served; a client holding a pass is served; a client within its share
  * (`trip.ts`) is served; only a client past it is answered the interim page, and that refusal is counted and logged
  * by class. `cls` is the request's class as the middleware decided it (`verified-class.ts`); left out, it is decided
- * here the same way.
+ * here the same way. `route`: the router's resolved pattern for the address (`context.routePattern`); a request is
+ * gated when its address OR its route names a gated page or fragment, so no spelling the router accepts passes by.
  */
-export async function overloadGate(req: Request, url: URL, nonce: string, d: OverloadDeps, cls?: AgentClass | null): Promise<Response | null> {
+export async function overloadGate(req: Request, url: URL, nonce: string, d: OverloadDeps, cls?: AgentClass | null, route?: string): Promise<Response | null> {
   if (req.method !== "GET" && req.method !== "HEAD") return null;
-  const m = DB_PAGE.exec(url.pathname);
-  const fragment = GATED_FRAGMENTS.has(url.pathname);
-  if (m === null && !fragment) return null;
+  const page = DB_PAGE.test(url.pathname) || (route !== undefined && DB_ROUTE.test(route));
+  const fragment = GATED_FRAGMENTS.has(url.pathname) || (route !== undefined && GATED_FRAGMENTS.has(route));
+  if (!page && !fragment) return null;
   if (!(await d.pressure.saturated())) {
     d.trip.idle();
     return null;
@@ -177,8 +187,9 @@ export async function overloadGate(req: Request, url: URL, nonce: string, d: Ove
     return null;
   }
   d.trip.count("refused", refusalLabel(c, req.headers.get("user-agent")));
-  if (m === null) return new Response(null, { status: 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Retry-After": String(RETRY_AFTER_S) } });
-  const lang = isLang(m[1] ?? "") ? (m[1] as Lang) : DEFAULT_LANG;
+  if (!page) return new Response(null, { status: 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Retry-After": String(RETRY_AFTER_S) } });
+  const seg = LANG_SEGMENT.exec(url.pathname)?.[1] ?? "";
+  const lang = isLang(seg) ? seg : DEFAULT_LANG;
   const headers = new Headers({
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",
