@@ -154,6 +154,7 @@ import { RETRY_WAITS_MS, type askAgain as AskAgain } from "../lib/fragment-retry
 import { SETTINGS } from "../lib/settings.js";
 import { AROUND_DEFAULT_KM, AROUND_MAX_KM, AROUND_MIN_KM } from "../lib/motorway-around.js";
 import { SECURITY_HEADERS } from "../security/csp.js";
+import { ISLAND_SCRIPT_ROUTE } from "./island-route.js";
 
 export type IslandLabels = {
   readonly exact: string;
@@ -1385,7 +1386,7 @@ export function islandScript(cfg: IslandConfig): string {
  * configuration and a loader that asks for the file after the first paint (`islandLoader`). The location line keeps
  * its box (`site.css`, "the location line is a fixed box"), so the island's swap moves nothing whenever it runs.
  */
-export const ISLAND_SCRIPT_ROUTE = "/fragment/island.js";
+export { ISLAND_SCRIPT_ROUTE };
 
 /** The file's text: the island and its retry, the build's minified functions (`src/generated/inline-scripts.json`). */
 export function islandFileText(): string {
@@ -1420,8 +1421,7 @@ export function islandScriptFile(req: Request): Response {
  * task of its own, so the browser reports it, once per island, and no rejection is left unhandled.
  */
 export function islandLoader(cfg: IslandConfig): string {
-  const run: IslandRunConfig = { ...cfg, cell: CELL_DEG, holdMs: ISLAND_HOLD_MS, settleMs: ISLAND_SETTLE_MS, spotMs: SETTINGS.islandSpotMs };
-  const json = JSON.stringify(run).replaceAll("<", "\\u003c");
+  const json = JSON.stringify(islandRunConfig(cfg)).replaceAll("<", "\\u003c");
   const src = `${ISLAND_SCRIPT_ROUTE}?v=${islandScriptVersion()}`;
   return (
     `(()=>{const w=window,d=document,c=${json},n=d.currentScript?d.currentScript.nonce:"";` +

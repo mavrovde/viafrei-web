@@ -8,8 +8,11 @@
  * task) appends the sheet's link to the head; when it has loaded, or failed, the hold is removed and the rest shows.
  * Nothing above the hold moves: what appears stands below it. Without scripts, a `<noscript>` link stands in its place.
  * With the sheet it adds the page's scripts below the hold as one file (`lib/late-scripts.ts`), which acts whenever it
- * lands: the hold waits for the sheet alone, never for a script (a crawler that renders but does not run the file
- * still sees the whole page). The hold goes at the latest after `WEB_LATE_HOLD_MAX_MS`, loaded or not: a request that
+ * lands: the hold waits for the sheet alone (a crawler that renders but does not run the file still sees the whole
+ * page), but on the page types `WEB_LATE_HOLD_GATE_PAGES` names (a station's, by default), where those scripts re-lay
+ * out the held cards above the page's first block and showing them first moved it (lab, desktop station: CLS 0.207 in
+ * 2 of 8 runs; 0 of 8 gated): there the hold also waits for the file, lifted at once on its error and at the bound
+ * below at the latest. robots.txt allows the file (`site/discovery.ts`), so a rendering crawler fetches it. The hold goes at the latest after `WEB_LATE_HOLD_MAX_MS`, loaded or not: a request that
  * stalls without an answer hides nothing for longer. In a tab opened in the background no frame runs, so the files are
  * asked for on a task there, not after a frame.
  *
@@ -26,6 +29,18 @@ import { SETTINGS } from "./settings.js";
 
 /** The hold goes at the latest this long after the script ran, the sheet loaded or not (`WEB_LATE_HOLD_MAX_MS`). */
 export const LATE_HOLD_MAX_MS = SETTINGS.lateHoldMaxMs;
+
+/** The page types whose hold also waits for the late scripts' file, as a sum of `LATE_HOLD_GATE_BITS` (`WEB_LATE_HOLD_GATE_PAGES`). */
+export const LATE_HOLD_GATE_PAGES = SETTINGS.lateHoldGatePages;
+
+/** Each late-sheet page type's bit in `WEB_LATE_HOLD_GATE_PAGES` (`styles/first-screen.ts`, `LATE_SHEET_TYPES`). */
+export const LATE_HOLD_GATE_BITS: Readonly<Record<string, number>> = { news: 1, state: 2, road: 4, place: 8, motorway: 16, station: 32 };
+
+/** Whether a page type's hold also waits for the late scripts' file, under a given setting (the server's by default). */
+export function holdWaitsForScripts(type: string, pages: number = LATE_HOLD_GATE_PAGES): boolean {
+  const bit = LATE_HOLD_GATE_BITS[type];
+  return bit !== undefined && (pages & bit) !== 0;
+}
 
 /** The hold's class: the script writes it as an empty `<i hidden>` right before itself. */
 export const LATE_SHEET_HOLD = "vf-hold";
@@ -46,10 +61,10 @@ const SHEET_HREF = /^\/[\w./-]+\.css$/;
  * The whole sheet's markup where a page links it (`SheetLink`): the late script and its `<noscript>` link on a lab page
  * type, else the plain link.
  */
-export function sheetMarkup(href: string, late: boolean): string {
+export function sheetMarkup(href: string, late: boolean, gate = false): string {
   if (!SHEET_HREF.test(href)) throw new Error(`late sheet: not a sheet address: ${href}`);
   if (!late) return `<link rel="stylesheet" href="${href}">`;
-  return `<script>${lateSheetScript(href)}</script><noscript><link rel="stylesheet" href="${href}"></noscript>`;
+  return `<script>${lateSheetScript(href, gate)}</script><noscript><link rel="stylesheet" href="${href}"></noscript>`;
 }
 
 /**
@@ -68,17 +83,21 @@ export function sheetAfterBoard(html: string, markup: string): string | null {
   return html.slice(0, next) + markup + html.slice(next);
 }
 
-/** The script written where the page's head ends; `href` is the bundled sheet's own address (`sheet.css?url`). */
-export function lateSheetScript(href: string): string {
+/**
+ * The script written where the page's head ends; `href` is the bundled sheet's own address (`sheet.css?url`); `gate`:
+ * the hold also waits for the late scripts' file (`holdWaitsForScripts`).
+ */
+export function lateSheetScript(href: string, gate = false): string {
   if (!SHEET_HREF.test(href)) throw new Error(`late sheet: not a sheet address: ${href}`);
   return (
     `(()=>{const d=document,s=d.currentScript,h=d.createElement("i");h.className=${JSON.stringify(LATE_SHEET_HOLD)};h.hidden=true;` +
-    `if(s&&s.parentNode)s.parentNode.insertBefore(h,s);let gone=false,ran=false,landed=false;` +
-    `const land=()=>{if(gone&&ran&&!landed){landed=true;landOnHash()}};const ranAll=()=>{ran=true;land()};` +
-    `const done=()=>{if(gone)return;gone=true;h.remove();land();d.dispatchEvent(new Event(${JSON.stringify(LATE_SHEET_EVENT)}))};` +
+    `if(s&&s.parentNode)s.parentNode.insertBefore(h,s);let gone=false,sheet=false,ran=false,landed=false;` +
+    `const land=()=>{if(gone&&ran&&!landed){landed=true;landOnHash()}};` +
+    `const lift=()=>{if(gone||!sheet${gate ? "||!ran" : ""})return;gone=true;h.remove();land();d.dispatchEvent(new Event(${JSON.stringify(LATE_SHEET_EVENT)}))};` +
+    `const done=()=>{sheet=true;lift()};const ranAll=()=>{ran=true;lift();land()};` +
     `const landOnHash=()=>{let t=null;try{t=location.hash.length>1?d.getElementById(decodeURIComponent(location.hash.slice(1))):null}catch{}` +
     `if(t&&window.scrollY<1&&t.getClientRects().length>0)t.scrollIntoView({block:"start"})};` +
-    `setTimeout(()=>{done();ranAll()},${String(LATE_HOLD_MAX_MS)});const n0=s&&s.nonce||"";` +
+    `setTimeout(()=>{sheet=true;ranAll()},${String(LATE_HOLD_MAX_MS)});const n0=s&&s.nonce||"";` +
     `const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(href)};l.onload=done;l.onerror=done;d.head.appendChild(l);` +
     `const j=d.createElement("script");j.src=${JSON.stringify(lateScriptsSrc())};if(n0)j.nonce=n0;j.onload=ranAll;j.onerror=ranAll;d.head.appendChild(j)};` +
     `if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`

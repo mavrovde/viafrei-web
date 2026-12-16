@@ -7,11 +7,12 @@
 import { describe, expect, it } from "vitest";
 import { lateScriptsSrc } from "../src/lib/late-scripts.js";
 import { SETTING_SPECS } from "../src/lib/settings.js";
-import { LATE_HOLD_MAX_MS, LATE_SHEET_CSS, LATE_SHEET_EVENT, LATE_SHEET_HOLD, lateSheetScript, sheetAfterBoard, sheetMarkup } from "../src/lib/late-sheet.js";
+import { LATE_SHEET_TYPES } from "../src/styles/first-screen.js";
+import { LATE_HOLD_GATE_BITS, LATE_HOLD_GATE_PAGES, LATE_HOLD_MAX_MS, holdWaitsForScripts, LATE_SHEET_CSS, LATE_SHEET_EVENT, LATE_SHEET_HOLD, lateSheetScript, sheetAfterBoard, sheetMarkup } from "../src/lib/late-sheet.js";
 
 type El = { tag: string; className?: string; hidden?: boolean; rel?: string; href?: string; src?: string; nonce?: string; onload?: () => void; onerror?: () => void; removed?: boolean; remove: () => void };
 
-type Page = { hash?: string; scrollY?: number; target?: { shown: boolean }; hidden?: boolean };
+type Page = { hash?: string; scrollY?: number; target?: { shown: boolean }; hidden?: boolean; gate?: boolean };
 
 type Run = { order: string[]; hold: () => El | undefined; link: () => El | undefined; file: () => El | undefined; frame: () => void; task: () => void; elapse: (ms: number) => void };
 
@@ -47,7 +48,7 @@ function run(href: string, pg: Page = {}): Run {
     for (let i = timers.findIndex((t) => t.at <= now); i >= 0; i = timers.findIndex((t) => t.at <= now)) timers.splice(i, 1)[0]!.cb();
   };
   // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the script's own text, run as the browser runs it
-  new Function("document", "requestAnimationFrame", "setTimeout", "location", "window", lateSheetScript(href))(document, requestAnimationFrame, setTimeout, location, window);
+  new Function("document", "requestAnimationFrame", "setTimeout", "location", "window", lateSheetScript(href, pg.gate === true))(document, requestAnimationFrame, setTimeout, location, window);
   return {
     order,
     hold: () => made.find((e) => e.tag === "i"),
@@ -171,6 +172,70 @@ describe("lib/late-sheet: the sheet after the first paint, what follows the hold
     expect(r.file()).toMatchObject({ src: lateScriptsSrc(), nonce: "n0nce" });
     r.link()?.onload?.();
     expect(r.hold()?.removed).toBe(true);
+  });
+
+  describe("a page type whose hold also waits for the late scripts (WEB_LATE_HOLD_GATE_PAGES; a station's by default)", () => {
+    const gated = (): Run => {
+      const r = run("/_astro/sheet.css", { gate: true, hash: "#a", target: { shown: true } });
+      r.frame();
+      r.task();
+      return r;
+    };
+    it("the sheet alone does not lift it; the file's load does, then the hash lands, then the document hears it", () => {
+      const r = gated();
+      r.link()?.onload?.();
+      expect(r.hold()?.removed).toBeUndefined();
+      r.file()?.onload?.();
+      expect(r.hold()?.removed).toBe(true);
+      expect(r.order.slice(r.order.indexOf("removed:i"))).toEqual(["removed:i", "lookup:a", 'scroll:{"block":"start"}', `event:${LATE_SHEET_EVENT}`]);
+    });
+    it("the file first, then the sheet: lifted when the sheet comes", () => {
+      const r = gated();
+      r.file()?.onload?.();
+      expect(r.hold()?.removed).toBeUndefined();
+      r.link()?.onload?.();
+      expect(r.hold()?.removed).toBe(true);
+    });
+    it("a file that fails lifts it at once (with the sheet in), not at the bound", () => {
+      const r = gated();
+      r.link()?.onload?.();
+      r.file()?.onerror?.();
+      expect(r.hold()?.removed).toBe(true);
+      expect(r.order.filter((o) => o === `event:${LATE_SHEET_EVENT}`)).toHaveLength(1);
+    });
+    it("a file that never answers holds it to WEB_LATE_HOLD_MAX_MS, no longer", () => {
+      const r = gated();
+      r.link()?.onload?.();
+      r.elapse(LATE_HOLD_MAX_MS - 1);
+      expect(r.hold()?.removed).toBeUndefined();
+      r.elapse(1);
+      expect(r.hold()?.removed).toBe(true);
+      expect(r.order.filter((o) => o === "removed:i")).toHaveLength(1);
+      expect(r.order.filter((o) => o.startsWith("scroll:"))).toHaveLength(1);
+    });
+    it("a page type not named keeps the sheet-only lift", () => {
+      const r = run("/_astro/sheet.css", { gate: false });
+      r.frame();
+      r.task();
+      r.link()?.onload?.();
+      expect(r.hold()?.removed).toBe(true);
+    });
+    it("the setting: one bit per late-sheet page type, a station's alone by default, 0 none and 63 all", () => {
+      expect(Object.keys(LATE_HOLD_GATE_BITS).sort((a, b) => a.localeCompare(b))).toEqual([...LATE_SHEET_TYPES].sort((a, b) => a.localeCompare(b)));
+      expect(new Set(Object.values(LATE_HOLD_GATE_BITS)).size).toBe(LATE_SHEET_TYPES.size);
+      expect(Object.values(LATE_HOLD_GATE_BITS).reduce((a, b) => a | b, 0)).toBe(SETTING_SPECS.lateHoldGatePages.max);
+      expect(LATE_HOLD_GATE_PAGES).toBe(SETTING_SPECS.lateHoldGatePages.def);
+      expect([...LATE_SHEET_TYPES].filter((t) => holdWaitsForScripts(t))).toEqual(["station"]);
+      expect([...LATE_SHEET_TYPES].filter((t) => holdWaitsForScripts(t, 0))).toEqual([]);
+      expect([...LATE_SHEET_TYPES].filter((t) => holdWaitsForScripts(t, 63))).toEqual([...LATE_SHEET_TYPES]);
+      expect([...LATE_SHEET_TYPES].filter((t) => holdWaitsForScripts(t, 8 | 32))).toEqual(["place", "station"]);
+      expect(holdWaitsForScripts("home", 63)).toBe(false);
+    });
+    it("the markup carries the gate only where asked", () => {
+      expect(sheetMarkup("/_a/site.css", true, true)).toBe(`<script>${lateSheetScript("/_a/site.css", true)}</script><noscript><link rel="stylesheet" href="/_a/site.css"></noscript>`);
+      expect(lateSheetScript("/_a/site.css", true)).not.toBe(lateSheetScript("/_a/site.css"));
+      expect(sheetMarkup("/_a/site.css", false, true)).toBe('<link rel="stylesheet" href="/_a/site.css">');
+    });
   });
 
   it("writes only a sheet address of the site's own into the script", () => {

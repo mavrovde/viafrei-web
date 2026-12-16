@@ -238,6 +238,9 @@ describe("a lab page type: its own rules inline, the whole sheet fetched after t
     expect(at).toBeLessThan(html.indexOf("<noscript><link"));
     expect(html.slice(at, html.indexOf("</script>", at))).toContain(JSON.stringify(late![1]));
     expect(at).toBeLessThan(html.indexOf("</main>"));
+    // a news page's hold lifts on the sheet alone (`WEB_LATE_HOLD_GATE_PAGES` names a station's only)
+    expect(html).not.toContain("||!ran)return");
+    expect(html).toContain("if(gone||!sheet)return");
   }, 60_000);
 });
 
@@ -246,6 +249,8 @@ describe("a station page: the sheet after its live board", () => {
     const html = await render("/src/pages/[lang]/station/[slug].astro", "/de/station/koeln-hbf", { slug: "koeln-hbf" });
     const hold = html.indexOf('document.createElement("link")');
     expect(html.match(/document\.createElement\("link"\)/g)?.length).toBe(1);
+    // a station's hold also waits for its late scripts (`WEB_LATE_HOLD_GATE_PAGES`, a station's by default)
+    expect(html.match(/if\(gone\|\|!sheet\|\|!ran\)return/g)?.length).toBe(1);
     expect(html.match(/<noscript><link rel="stylesheet"/g)?.length).toBe(1);
     const board = html.indexOf('id="pcard-station-board"');
     expect(board).toBeGreaterThan(html.indexOf("</h1>"));

@@ -39,7 +39,7 @@ import { roadPath } from "./roads.js";
 import { GLAMA_CANONICAL } from "./structured-data.js";
 import { SETTINGS } from "../lib/settings.js";
 import { LATE_SCRIPTS_ROUTE } from "../lib/late-scripts.js";
-import { ISLAND_SCRIPT_ROUTE } from "../location/island.js";
+import { ISLAND_SCRIPT_ROUTE } from "../location/island-route.js";
 
 export const WIKI = `${BRIDGE_REPO}/wiki`;
 export const NPM_BRIDGE = "viafrei";

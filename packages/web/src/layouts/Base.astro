@@ -17,7 +17,7 @@ import SheetRest from "../components/SheetRest.astro";
 import { leaveSheet } from "../lib/header-island.js";
 import siteSheet from "../styles/sheet.css?url";
 import { FIRST_SCREEN_CSS, FIRST_SCREEN_CSS_OF, LATE_SHEET_TYPES, type FirstScreenType } from "../styles/first-screen.js";
-import { LATE_SHEET_CSS } from "../lib/late-sheet.js";
+import { LATE_SHEET_CSS, holdWaitsForScripts } from "../lib/late-sheet.js";
 import ConsentHost from "../components/ConsentHost.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -89,7 +89,7 @@ const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, 
 const late = firstScreen !== undefined && LATE_SHEET_TYPES.has(firstScreen);
 const firstCss = firstScreen === undefined ? FIRST_SCREEN_CSS : FIRST_SCREEN_CSS_OF[firstScreen] + (late ? LATE_SHEET_CSS : "");
 // the whole sheet is linked right after the page's head (`PageHead`, `Hero`), or at the body's end (`SheetRest`)
-leaveSheet(Astro.locals, siteSheet, late);
+leaveSheet(Astro.locals, siteSheet, late, late && firstScreen !== undefined && holdWaitsForScripts(firstScreen));
 const here = dynamic?.path ?? pathFor(page, lang);
 const alternateOf = (l: Lang): string => dynamic?.alternates[l] ?? pathFor(page, l);
 const tag = Astro.locals.googleTag;

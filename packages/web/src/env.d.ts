@@ -34,5 +34,7 @@ declare namespace App {
     sheet?: string | null;
     /** True on a lab page type (`Base.astro`'s `firstScreen`): the sheet is fetched after the first paint (`lib/late-sheet.ts`). */
     sheetLate?: boolean;
+    /** True where the late hold also waits for the page's late scripts (`lib/late-sheet.ts`, `WEB_LATE_HOLD_GATE_PAGES`). */
+    sheetGate?: boolean;
   }
 }
