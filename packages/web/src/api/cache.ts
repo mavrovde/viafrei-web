@@ -465,6 +465,13 @@ export type CachedReadOptions = {
    * with more left is answered without asking. A failed ask leaves the held copy as it was.
    */
   readonly aheadMs?: number;
+  /**
+   * How long this read may wait for a permit and call, when longer than its call (`crawlerWaitMs`): a motorway's whole
+   * list (`readConditionsPages`, web 0.12.13) waits in its lane's queue through what is left of the list's own deadline,
+   * as a verified crawler's read waits through its page budget; its call, once it holds a permit, still ends at
+   * `maxTimeoutMs`. Waiting holds no permit, and the lanes' order and shares stay as they are.
+   */
+  readonly waitMs?: number;
 };
 
 export type ApiCacheOptions = {
@@ -568,8 +575,10 @@ export function cacheKey(url: string): string {
  * caller's `timeoutMs`, what is left of its page budget (`withinBudget`), so it waits behind a full limiter instead of
  * failing at the cache's two seconds; its call is still `callMs` at most. Anyone else's is `callMs`, as before.
  */
-export function crawlerWaitMs(timeoutMs: number | undefined, callMs: number): number {
-  return currentAgentClass() === "search" && timeoutMs !== undefined && timeoutMs > callMs ? timeoutMs : callMs;
+export function crawlerWaitMs(timeoutMs: number | undefined, callMs: number, waitMs?: number): number {
+  if (currentAgentClass() === "search" && timeoutMs !== undefined && timeoutMs > callMs) return timeoutMs;
+  // a read that asks for a longer wait of its own (`CachedReadOptions.waitMs`): the whole list's later pages
+  return waitMs !== undefined && waitMs > callMs ? waitMs : callMs;
 }
 
 export function createApiCache(o: ApiCacheOptions): ApiCache {
@@ -655,8 +664,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number, callMs: number = timeoutMs, stop?: AbortSignal): Promise<Read> => {
     const t0 = performance.now();
     const waitMs = timeoutMs - LIMITER_MIN_START_MS;
-    // a verified crawler's read may queue through its whole budget, so it leaves the queue when its client is gone
-    const gone = currentAgentClass() === "search" ? currentRequestSignal() : undefined;
+    // a verified crawler's read, or any read whose wait is longer than its call (`waitMs`), may queue through its whole
+    // budget, so it leaves the queue when its client is gone
+    const gone = currentAgentClass() === "search" || timeoutMs > callMs ? currentRequestSignal() : undefined;
     const waitSignal = gone === undefined ? stop : stop === undefined ? gone : AbortSignal.any([gone, stop]);
     const release = await limiter.acquire(lane, waitMs, permits, waitSignal);
     if (stop?.aborted === true) {
@@ -849,7 +859,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const url = apiUrlOf(o.baseUrl, path, params, opt.apiLang);
     // the API call's own deadline; a verified crawler's read may wait longer for its permit (`crawlerWaitMs`)
     const callMs = Math.min(opt.timeoutMs ?? maxTimeoutMs, maxTimeoutMs);
-    const timeoutMs = crawlerWaitMs(opt.timeoutMs, callMs);
+    const timeoutMs = crawlerWaitMs(opt.timeoutMs, callMs, opt.waitMs);
     const policy = ANSWER_HELD[path] ?? o.rules?.[path] ?? defaultRule;
     const consent = (params as Readonly<Record<string, unknown>> | undefined)?.[CONSENT_PARAM] !== undefined;
     if (opt.visitor === true || consent || policy === "never" || NEVER_CACHED.has(path)) {
@@ -878,7 +888,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
         const left = timeoutMs - (now() - t0);
         const missed = joined.state === "error" || joined.state === "stale";
         if (!rejoin || running.crawler || timeoutMs <= callMs || !missed || left <= LIMITER_MIN_START_MS) return joined;
-        return get<T, P>(path, params, { ...opt, timeoutMs: left }, false);
+        return get<T, P>(path, params, { ...opt, timeoutMs: left, ...(opt.waitMs === undefined ? {} : { waitMs: left }) }, false);
       }
       let timer: ReturnType<typeof setTimeout> | undefined;
       const own = new Promise<CachedAnswer<unknown>>((resolve) => {

@@ -103,13 +103,17 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
   const started = Date.now();
   const { endsAt, concurrency = MOTORWAY_CONDITIONS_CONCURRENCY, ...read } = o;
   const apiLang = apiLangFor(CONDITIONS, lang);
-  const answer = await cache.get<unknown>(CONDITIONS, query, { apiLang, ...read });
+  const deadline = endsAt ?? (o.timeoutMs === undefined ? undefined : started + o.timeoutMs);
+  // the whole list's reads (`pages` above 1) may wait in their lane's queue through what is left of its deadline
+  // (`CachedReadOptions.waitMs`, web 0.12.13: under the morning's queue a two-second wait refused them), each call
+  // still ending at the cache's ceiling
+  const waitOf = (left: number) => (pages > 1 && Number.isFinite(left) ? { waitMs: left } : {});
+  const answer = await cache.get<unknown>(CONDITIONS, query, { apiLang, ...read, ...waitOf(budgetLeft(deadline)) });
   const first = blockReadOf(answer);
   if (first === null) return null;
   let cursor = answer.state === "fresh" || answer.state === "stale" ? nextCursorOf(answer.envelope) : null;
   if (pages <= 1 || !isObj(first.data)) return { ...first, more: cursor !== null };
-  const deadline = endsAt ?? (o.timeoutMs === undefined ? undefined : started + o.timeoutMs);
-  const optsOf = (left: number) => ({ apiLang, ...(Number.isFinite(left) ? { timeoutMs: Math.min(o.timeoutMs ?? left, left) } : o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
+  const optsOf = (left: number) => ({ apiLang, ...waitOf(left), ...(Number.isFinite(left) ? { timeoutMs: Math.min(o.timeoutMs ?? left, left) } : o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
   const situations: unknown[] = Array.isArray(first.data["situations"]) ? [...(first.data["situations"] as readonly unknown[])] : [];
   // a row's identity: its id, or the row itself when it names none (never merged with another)
   const idOf = (x: unknown): unknown => (isObj(x) && typeof x["id"] === "string" ? x["id"] : x);

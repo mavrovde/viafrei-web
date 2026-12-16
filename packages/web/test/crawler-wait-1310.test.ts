@@ -157,6 +157,65 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     expect(calls).toEqual({ n: 0, aborted: 0 });
   });
 
+  it("web 0.12.13: a read's own longer wait (`waitMs`, a motorway's whole list) waits past the ceiling as a crawler's does; its call still ends at it", async () => {
+    // the pure rule: the longer wait for anyone who asks it, never shorter than the call
+    expect(crawlerWaitMs(CEILING, CEILING, CRAWLER_MS)).toBe(CRAWLER_MS);
+    expect(crawlerWaitMs(CEILING, CEILING, CEILING - 1)).toBe(CEILING);
+    expect(crawlerWaitMs(CEILING, CEILING)).toBe(CEILING);
+    expect(withAgentClass("search", () => crawlerWaitMs(CRAWLER_MS, CEILING, CEILING * 2))).toBe(CRAWLER_MS);
+    // behind a full limiter: a person's read with a longer wait is answered after the permit comes back
+    const calls = { n: 0, aborted: 0 };
+    const { limiter, freed } = await fullLimiter();
+    const cache = cacheOf(slowApi(10, calls), { limiter });
+    const t0 = Date.now();
+    const r = await cache.get("/v1/weather-risk", { at: "4,4" }, { timeoutMs: CRAWLER_MS, waitMs: CRAWLER_MS, first: true });
+    expect(r.state).toBe("fresh");
+    expect(Date.now() - t0).toBeGreaterThan(CEILING);
+    await freed;
+    // its call, with a free permit, still ends at the ceiling
+    const slow = cacheOf(slowApi(CRAWLER_MS * 2, calls));
+    const t1 = Date.now();
+    expect(await slow.get("/v1/weather-risk", { at: "4,5" }, { timeoutMs: CRAWLER_MS, waitMs: CRAWLER_MS })).toEqual({ state: "error" });
+    expect(Date.now() - t1).toBeLessThan(CEILING + 150);
+    expect(calls).toEqual({ n: 2, aborted: 1 });
+  });
+
+  it("web 0.12.13: a queued read with a longer wait of its own leaves the queue when its request's signal aborts", async () => {
+    const calls = { n: 0, aborted: 0 };
+    const { limiter, freed } = await fullLimiter();
+    const cache = cacheOf(slowApi(10, calls), { limiter });
+    const gone = new AbortController();
+    const t0 = Date.now();
+    const read = withAgentClass(null, () => cache.get("/v1/weather-risk", { at: "6,7" }, { timeoutMs: CRAWLER_MS, waitMs: CRAWLER_MS, first: true }), gone.signal);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(limiter.stats().queued).toBe(1);
+    gone.abort();
+    expect(await read).toEqual({ state: "error" });
+    expect(Date.now() - t0).toBeLessThan(HOLD_MS);
+    expect(limiter.stats().queued).toBe(0);
+    await freed;
+    expect(calls).toEqual({ n: 0, aborted: 0 });
+  });
+
+  it("web 0.12.13: a read with a longer wait that joined a person's read which missed reads the key itself, within its own wait only", async () => {
+    const calls = { n: 0, aborted: 0 };
+    // the one permit held past the longer read's own wait
+    const limiter = createApiLimiter(1);
+    const release = await limiter.acquire("first", 1_000);
+    if (release === null) throw new Error("the permit was not granted");
+    const cache = cacheOf(slowApi(10, calls), { limiter });
+    const person = cache.get("/v1/weather-risk", { at: "8,8" }, { timeoutMs: CEILING });
+    await new Promise((r) => setTimeout(r, 10));
+    const t0 = Date.now();
+    const patient = cache.get("/v1/weather-risk", { at: "8,8" }, { timeoutMs: CEILING * 3, waitMs: CEILING * 3, first: true });
+    expect(await person).toEqual({ state: "error" });
+    // its own read after the person's miss waits no longer than what was left of its wait, not until the permit is back
+    expect(await patient).toEqual({ state: "error" });
+    expect(Date.now() - t0).toBeLessThan(CEILING * 4);
+    release();
+    expect(calls).toEqual({ n: 0, aborted: 0 });
+  });
+
   it("the limiter: an aborted waiter's place goes to the next one, and a signal aborted before the ask is refused at once", async () => {
     const limiter = createApiLimiter(1);
     const release = await limiter.acquire("first", 1_000);
