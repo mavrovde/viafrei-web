@@ -51,7 +51,7 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_API_CACHE_CEILING_BYTES` | 67108864 | 6710887–671088640 | api/cache.ts `DEFAULT_BUDGET_BYTES` | The most held heap a cache may have, whatever the heap limit: the fixed budget before viafrei-web#116. |
 | `WEB_API_CACHE_PIN_PERCENT` | 5 | 1–25 | api/cache.ts `PIN_SHARE_PERCENT` | The share of a cache's heap budget, percent, its pinned entries (the home's national reads) may hold together; an answer past it is kept evictable. The cache's total can pass its budget by at most this cap. |
 | `WEB_HOME_KEEP_AHEAD_MS` | 10000 | 1000–60000 | home/national-keeper.ts `KEEP_AHEAD_MS` | The home's national reads are asked again when their copy has this much or less of its fresh time left; the keeper looks every half of it. Below WEB_API_DEFAULT_FRESH_MS. |
-| `WEB_EVICTION_LOG_INTERVAL_MS` | 60000 | 6000–600000 | api/cache.ts `EVICTION_LOG_INTERVAL_MS` | At most one eviction line a minute per cache; each counts the evictions since the last. |
+| `WEB_EVICTION_LOG_INTERVAL_MS` | 60000 | 6000–600000 | api/cache.ts `EVICTION_LOG_INTERVAL_MS` | At most one eviction line a minute per cache; each counts the evictions since the last. Also the interval of the cache's answers-by-route line (WEB_API_CACHE_ROUTES_LINE). |
 | `WEB_API_DEFAULT_FRESH_MS` | 30000 | 3000–300000 | api/cache.ts `DEFAULT_RULE` | An API answer is served without asking for this long (the default rule). |
 | `WEB_API_DEFAULT_MAX_STALE_MS` | 600000 | 60000–6000000 | api/cache.ts `DEFAULT_RULE` | The last good copy is served this long when the API fails (the default rule). |
 | `WEB_DRIVING_RULES_FRESH_MS` | 21600000 | 2160000–216000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/driving-rules: served without asking for this long. |
@@ -215,3 +215,7 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_ISLAND_HOLD_MS` | 8000 | 800–80000 | location/island.ts `ISLAND_HOLD_MS` | The place island shows the held place after this long at the latest (rendered into its config). |
 | `WEB_ISLAND_SETTLE_MS` | 10000 | 1000–100000 | location/island.ts `ISLAND_SETTLE_MS` | The place island settles after this long if the permission query never does (rendered into its config). |
 | `WEB_ISLAND_SPOT_MS` | 2000 | 200–20000 | location/island.ts `SPOT_MS` (its config) | How long the island's exact-position lookup may take in the browser (rendered into its config). |
+
+## Fixed design values (not settings)
+
+- `.mwk--retry { min-height: 16rem; }` (`packages/web/src/styles/motorway-page.css`): the space a motorway card asked again by the browser (`WEB_CARD_RETRY`) keeps while it loads, so the card swapped in moves the page little. It is a stylesheet value and not a `WEB_*` setting because the site's `style-src` is nonce-only: an inline `style` attribute written from a setting would be blocked.

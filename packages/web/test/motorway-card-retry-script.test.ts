@@ -5,7 +5,7 @@
  * sentence standing after the last failed ask.
  */
 import { describe, expect, it } from "vitest";
-import { CARD_RETRY_JS, cardRetryScript } from "../src/lib/motorway-retry.js";
+import { CARD_RETRY_JS, CARD_RETRY_WAITS_MS, cardRetryScript, cardRetryWaitsOf } from "../src/lib/motorway-retry.js";
 
 type P = { hidden: boolean; attrs: Record<string, string>; setAttribute(n: string, v: string): void; removeAttribute(n: string): void };
 const para = (hidden: boolean): P => {
@@ -32,7 +32,7 @@ function world(answers: Answer[], waits = "1500,4000") {
   const events: string[] = [];
   let clock = 0;
   const document = {
-    querySelectorAll: (sel: string) => (sel === "section.mwk[data-retry]" ? [card] : []),
+    querySelectorAll: (sel: string) => (sel === "section.mwk[data-retry]" && attrs["data-retry"] !== undefined ? [card] : []),
     createElement: (tag: string) => {
       if (tag !== "template") throw new Error(tag);
       const tpl = { content: { firstElementChild: null as { id: string } | null }, set innerHTML(h: string) {
@@ -134,6 +134,27 @@ describe.each(scripts)("the card retry script (%s)", (_name, code) => {
     expect(w.replaced()).toBeNull();
     expect(w.err.hidden).toBe(false);
     expect(w.wait.hidden).toBe(true);
+  });
+
+  it("the waits the page writes (WEB_CARD_RETRY_*): one ask each at most, each after its own wait, growing by the backoff", async () => {
+    for (const waits of [CARD_RETRY_WAITS_MS, cardRetryWaitsOf(1000, 3, 200)]) {
+      const w = world([{ status: 503 }, { status: 502 }, "network", { status: 200, html: CARD }], waits.join(","));
+      w.run(code);
+      await w.drain();
+      // as many asks as waits, never more, whatever answers
+      expect(w.asked).toHaveLength(waits.length);
+      // each ask after its own wait from the one before
+      expect(w.asked.map((a, i) => a.at - (i === 0 ? 0 : w.asked[i - 1]!.at))).toEqual([...waits]);
+      expect(w.timers).toEqual([]);
+    }
+  });
+
+  it("a card already being asked is not asked again by a second run of the script", async () => {
+    const w = world([{ status: 503 }, { status: 503 }]);
+    w.run(code);
+    w.run(code);
+    await w.drain();
+    expect(w.asked).toHaveLength(2);
   });
 
   it("no waits: nothing is asked, the error stands", async () => {

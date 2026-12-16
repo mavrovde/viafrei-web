@@ -13,6 +13,7 @@ import { chargingCard, parkingCard } from "../src/blocks/motorway-layers.js";
 import { cardErrorHtml, cardHtml } from "../src/blocks/motorway-card.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { t } from "../src/i18n/index.js";
+import { FRAGMENT_DISALLOW } from "../src/site/discovery.js";
 import {
   CARD_RETRY_HEADERS,
   CARD_RETRY_KINDS,
@@ -172,12 +173,37 @@ describe("the fragment route", () => {
     expect((await run("lang=de&road=A3&card=charging", ["listMotorwayParking"])).r.status).toBe(200);
   });
 
-  it("502 when the page's own reads fail; 404 for a road the API does not know; 400 for a malformed ask", async () => {
+  it("502 when the page's own reads fail; 404 for a road the API does not know; 400 for a malformed ask, before any read", async () => {
     expect((await run("lang=de&road=A3&card=parking", ["getMotorwayConditions"])).r.status).toBe(502);
-    expect((await run("lang=de&road=A3&card=fuel")).r.status).toBe(400);
+    for (const q of ["lang=de&road=A3&card=fuel", "lang=de&road=A3&card=parking&exit=x".padEnd(5000, "y"), `lang=de&road=A${"1".repeat(400)}&card=parking`, "card=parking"]) {
+      const bad = await run(q);
+      expect(bad.r.status, q.slice(0, 40)).toBe(400);
+      expect(bad.m.calls, q.slice(0, 40)).toEqual([]);
+    }
     const { m, cache } = cacheOf();
     expect((await cardRetryRoute(ask("lang=de&road=A3&card=parking&exit=exit-999-nowhere"), { cache, timeoutMs: 1000, now: () => NOW })).status).toBe(404);
     expect(m.calls.length).toBeGreaterThan(0);
+  });
+
+  it("bounded on the server: an ask after the page asks the API only for the read that failed; the held reads are not asked again", async () => {
+    const { m, cache } = cacheOf(["listMotorwayParking"]);
+    const r = await fetchMotorwayPageFromApi("de", "A3", cache, {}, () => NOW);
+    expect(r.kind).toBe("page");
+    const before = m.calls.length;
+    expect(before).toBeGreaterThan(2);
+    const again = await cardRetryRoute(ask("lang=de&road=A3&card=parking"), { cache, timeoutMs: 1000, now: () => NOW });
+    expect(again.status).toBe(502);
+    // a failed read holds no copy, so it alone is asked again (once: no retry on the server)
+    expect(m.calls.slice(before).map((c) => c.operationId)).toEqual(["listMotorwayParking"]);
+    // the fragment writes the card from the page's reads: any ask asks again only the reads with no copy held (here
+    // the parking read, still failing), each once; a card that answered is written from the held reads
+    const n = m.calls.length;
+    expect((await cardRetryRoute(ask("lang=de&road=A3&card=charging"), { cache, timeoutMs: 1000, now: () => NOW })).status).toBe(200);
+    expect(m.calls.slice(n).map((c) => c.operationId)).toEqual(["listMotorwayParking"]);
+  });
+
+  it("lies under the robots.txt disallow of every fragment", () => {
+    expect(CARD_RETRY_ROUTE.startsWith(FRAGMENT_DISALLOW)).toBe(true);
   });
 
   it("reads through the cache's limiter: a refused ask answers 502 without asking the API", async () => {
