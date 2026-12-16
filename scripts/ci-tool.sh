@@ -40,7 +40,8 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 url="https://github.com/$repo/releases/download/v$version/$asset"
-curl -fsSL --retry 3 --retry-delay 5 --max-time 120 -o "$work/$asset" "$url"
+# HTTPS only, the redirect to the release CDN included
+curl -fsSL --proto '=https' --proto-redir '=https' --tlsv1.2 --retry 3 --retry-delay 5 --max-time 120 -o "$work/$asset" "$url"
 got="$(sha256sum "$work/$asset" | cut -d' ' -f1)"
 if [ "$got" != "$sha256" ]; then
   echo "✗ $tool $version: $asset has sha256 $got, the pin is $sha256: refused" >&2

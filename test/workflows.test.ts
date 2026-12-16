@@ -281,6 +281,10 @@ describe("the workflows", () => {
     }
   });
 
+  it("download every tool over HTTPS only, redirects included", () => {
+    expect(read("scripts/ci-tool.sh")).toMatch(/curl [^\n]*--proto '=https' --proto-redir '=https'/u);
+  });
+
   it("scan the full history with gitleaks: no fetch in its job, the base checked present, a shallow clone refused", () => {
     const t = text("security.yml");
     const job = t.slice(t.indexOf("\n  gitleaks:\n"), t.indexOf("\n  gitleaks:\n") + t.slice(t.indexOf("\n  gitleaks:\n") + 1).search(/\n {2}[\w-]+:\n/u) + 1);
