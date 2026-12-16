@@ -34,6 +34,9 @@ let gateUrl = "";
 let open: () => void = () => undefined;
 let gate: Promise<void> = Promise.resolve();
 const held: string[] = [];
+/** The station's board reads (departures, arrivals) answer 503 while set: the board falls back to its static frame. */
+let boardFails = false;
+let boardRefused = 0;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
 const saved = process.env["VIAFREI_API_URL"];
@@ -55,6 +58,12 @@ beforeAll(async () => {
   // a pass-through to the mock that holds every read but the pages' own while the gate is shut
   gateServer = createHttpServer((req, res) => {
     const path = req.url ?? "/";
+    if (boardFails && /^\/v1\/stations\/[^/]+\/departures/u.test(path)) {
+      boardRefused++;
+      res.writeHead(503, { "content-type": "application/json" });
+      res.end("{}");
+      return;
+    }
     const own = OWN.some((re) => re.test(path));
     if (!own) held.push(path);
     void (own ? Promise.resolve() : gate).then(() => {
@@ -198,6 +207,32 @@ describe("the head from the page's own reads is the whole page's", () => {
     expect(/<head>[\s\S]*?<title>([^<]*)<\/title>/u.exec(sent)?.[1]?.replace(/&amp;/g, "&")).toBe(plain);
     expect(whole.html).toMatch(/statusline--(red|yellow)/u);
   }, 30_000);
+
+  // robots are never looser than main's: main's expression (`variant || loading.static ? noindex… : archive ? noarchive`)
+  // read from main's whole-page answer, for a station whose board fell back to its static frame and for a live one
+  for (const board of ["static", "live"] as const) {
+    for (const query of ["", "?direction=koeln"] as const) {
+      it(`a station with a ${board} board${query === "" ? "" : ", a variant"}: robots equal main's`, async () => {
+        open();
+        boardFails = board === "static";
+        boardRefused = 0;
+        try {
+          const params = new URLSearchParams(query);
+          const whole = await resolveStationPageFromApi("de", "koeln-hbf", { cache: cache() }, params);
+          if (whole.kind !== "page") throw new Error(`no page: ${JSON.stringify(whole).slice(0, 200)}`);
+          const archive = (whole.area.kind === "ok" && whole.area.html.includes('id="pcard-fuel"')) || whole.area.kind === "loading";
+          const main = whole.variant || whole.loading.static ? (archive ? "noindex, follow, noarchive" : "noindex, follow") : archive ? "noarchive" : null;
+          const sent = await (await route(PAGES[1].file, PAGES[1].params, `${PAGES[1].path}${query}`)).text();
+          expect(first(sent, 'meta[name="robots"]')?.attrs.content ?? null).toBe(main);
+          // the static case is one: its board reads were refused, for main's resolver and for the page sent
+          if (board === "static") expect(boardRefused).toBeGreaterThanOrEqual(2);
+          else expect(boardRefused).toBe(0);
+        } finally {
+          boardFails = false;
+        }
+      }, 30_000);
+    }
+  }
 
   for (const exit of [undefined, "exit-115-passau-nord"] as const) {
     it(`a motorway${exit === undefined ? "" : "'s exit"}: title, description, robots, exit, canonical, first block and lead`, async () => {

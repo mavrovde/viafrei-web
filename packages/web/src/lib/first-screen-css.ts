@@ -234,8 +234,8 @@ export function foldCss(css: string): string {
   const tokens = cssTokens(spaced, false);
   let out = "";
   for (const [k, t] of tokens.entries()) {
-    if (t.kind !== "space") out += t.text;
-    else if (!TIGHT.has(tokens[k + 1]?.text ?? "") && !TIGHT_AFTER.has(tokens[k - 1]?.kind === "char" ? tokens[k - 1]!.text : "")) out += t.text;
+    const before = tokens[k - 1];
+    if (t.kind !== "space" || (!TIGHT.has(tokens[k + 1]?.text ?? "") && !TIGHT_AFTER.has(before?.kind === "char" ? before.text : ""))) out += t.text;
   }
   return out.replaceAll(";}", "}").trim();
 }

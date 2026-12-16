@@ -139,7 +139,7 @@ function openTagAt(html: string, lower: string, t: { readonly tag: string; reado
   const raw = RAW_TEXT.has(tag);
   const self = end >= 0 && html[end - 2] === "/";
   if (!self && !raw && !VOID.has(tag)) open.push(tag);
-  if (end < 0) return `${quote}>${raw ? `</${tag}>` : ""}`;
+  if (end < 0) return quote + ">" + (raw ? "</" + tag + ">" : "");
   return raw && !self ? rawTextEnd(html, lower, end, tag) : end;
 }
 
