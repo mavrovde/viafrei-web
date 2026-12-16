@@ -1,0 +1,15 @@
+---
+/**
+ * The whole sheet where a page links it (`PageHead`, `Hero`, `SheetRest`): a stylesheet link that holds back what comes
+ * after it, or, on a lab page type (`Base.astro`'s `firstScreen`), the script that fetches it after the first paint and
+ * holds back the same part until then (`lib/late-sheet.ts`), with the link in a `<noscript>` for a browser without scripts.
+ */
+import { sheetMarkup } from "../lib/late-sheet.js";
+
+interface Props {
+  href: string | null;
+}
+const { href } = Astro.props;
+---
+
+{href !== null && <Fragment set:html={sheetMarkup(href, Astro.locals.sheetLate === true, Astro.locals.sheetGate === true)} />}

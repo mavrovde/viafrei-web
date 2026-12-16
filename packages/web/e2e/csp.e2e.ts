@@ -168,7 +168,7 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
     });
   }
 
-  it("without a tag the developers page holds SEVEN executable <script>s — since #1174 the bottom bar's fallback, since #1153 the header's place headline and location island beside the station type-ahead, since #992 the code boxes' and the endpoint chip's copy, since #1186 the recent places' kinds — and no Google string, beside its JSON-LD data block, all under this request's nonce (#531)", async () => {
+  it("without a tag the developers page holds EIGHT executable <script>s — since this change the location island's file, since #1174 the bottom bar's fallback, since #1153 the header's place headline and location island beside the station type-ahead, since #992 the code boxes' and the endpoint chip's copy, since #1186 the recent places' kinds — and no Google string, beside its JSON-LD data block, all under this request's nonce (#531)", async () => {
     const { page, headers, seen } = await open(NO_TAG_PORT, "/de/developers");
     const csp = headers["content-security-policy"] ?? "";
     const nonce = /'nonce-([A-Za-z0-9_-]+)'/.exec(csp)?.[1] ?? "";
@@ -176,6 +176,8 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
     expect(csp).toContain(`script-src 'nonce-${nonce}' 'strict-dynamic';`);
     expect(csp).not.toContain("google");
     expect(await page.$$eval("script:not([type='application/ld+json'])", (ss) => ss.map((x) => ({ src: x.getAttribute("src"), nonce: x.nonce })))).toEqual([
+      // the location island's file, which its loader adds to the head after the first paint (`location/island.ts`)
+      { src: expect.stringMatching(/^\/fragment\/island\.js\?v=[\w-]+$/), nonce },
       { src: null, nonce },
       { src: null, nonce },
       { src: null, nonce },
@@ -193,7 +195,7 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
     await page.context().close();
   });
 
-  it("without a tag the home holds exactly FOURTEEN scripts — since the 20-minute refresh moved from a meta refresh into a script (the meta form only under noscript) its reload, since the live fuel examples (owner 2026-12-02) the fuel slots' one script, since #1181 the starred road's commute card's, since #1180 the desktop dashboard's, since #1174 the bottom bar's fallback, the board's, since #564 the place block's and the render-then-fill filler's, since #1003 the endpoint chip's copy, since #939 the place cards' in-place refresh, since #707 the SID gate's, since 2.4.4 (review B2) the charging filter's submit, since #1088 the place headline's, since 2.4.6 the station search's type-ahead, since #1186 the recent places' kinds, all inline under this request's nonce — and the nonce policy with no Google origin (#404)", async () => {
+  it("without a tag the home holds exactly FIFTEEN scripts — since this change the location island's file, since the 20-minute refresh moved from a meta refresh into a script (the meta form only under noscript) its reload, since the live fuel examples (owner 2026-12-02) the fuel slots' one script, since #1181 the starred road's commute card's, since #1180 the desktop dashboard's, since #1174 the bottom bar's fallback, the board's, since #564 the place block's and the render-then-fill filler's, since #1003 the endpoint chip's copy, since #939 the place cards' in-place refresh, since #707 the SID gate's, since 2.4.4 (review B2) the charging filter's submit, since #1088 the place headline's, since 2.4.6 the station search's type-ahead, since #1186 the recent places' kinds, all inline under this request's nonce — and the nonce policy with no Google origin (#404)", async () => {
     const { page, seen, headers } = await open(NO_TAG_PORT, "/de");
     const csp = headers["content-security-policy"] ?? "";
     const nonce = /'nonce-([A-Za-z0-9_-]+)'/.exec(csp)?.[1] ?? "";
@@ -202,6 +204,8 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
     expect(csp).not.toContain("google");
     const scripts = await page.$$eval("script:not([type='application/ld+json'])", (ss) => ss.map((x) => ({ src: x.getAttribute("src"), nonce: x.nonce })));
     expect(scripts).toEqual([
+      // the location island's file, which its loader adds to the head after the first paint (`location/island.ts`)
+      { src: expect.stringMatching(/^\/fragment\/island\.js\?v=[\w-]+$/), nonce },
       { src: null, nonce },
       { src: null, nonce },
       { src: null, nonce },
@@ -226,14 +230,15 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
     await page.context().close();
   });
 
-  it("the home is two requests to this origin — the document and the stylesheet (A8)", async () => {
+  it("the home is three requests to this origin — the document, the stylesheet and, after the first paint, the location island's file (A8)", async () => {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     const urls: string[] = [];
     page.on("request", (r) => urls.push(r.url()));
     await page.goto(`http://127.0.0.1:${NO_TAG_PORT}/de`, { waitUntil: "networkidle" });
     const ours = urls.filter((u) => u.startsWith(`http://127.0.0.1:${NO_TAG_PORT}/`) && !u.endsWith("/favicon.svg"));
-    expect(ours).toHaveLength(2);
+    expect(ours).toHaveLength(3);
+    expect(ours.filter((u) => u.includes("/fragment/island.js?v="))).toHaveLength(1);
     expect(urls.filter((u) => !u.startsWith("http://127.0.0.1:"))).toEqual([]);
     await ctx.close();
   });
@@ -245,7 +250,11 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
     const { gzipSync } = await import("node:zlib");
     const sheet = /href="(\/_a\/site\.[^"]+\.css)"/.exec(html)?.[1] ?? "";
     const css = await (await fetch(`http://127.0.0.1:${NO_TAG_PORT}${sheet}`)).text();
-    const transfer = gzipSync(html).length + gzipSync(css).length;
+    // the location island's file counts too: it left the HTML, not the page (`location/island.ts`, `islandLoader`)
+    const island = /\/fragment\/island\.js\?v=[\w-]+/.exec(html)?.[0] ?? "";
+    expect(island).not.toBe("");
+    const js = await (await fetch(`http://127.0.0.1:${NO_TAG_PORT}${island}`)).text();
+    const transfer = gzipSync(html).length + gzipSync(css).length + gzipSync(js).length;
     // #1064: the gate's own limit (200 KB since the owner decision of 2026-10-25; 80 KB since #891), never a second copy of it.
     expect(transfer).toBeLessThan(LIMITS.gzipTotal);
   });
@@ -359,7 +368,7 @@ describe("S3 — the consent island, the only script, only with a tag", () => {
 });
 
 describe("#1003: the connect page's scripts are the endpoint chip's copy, (#1153) the header's place headline, location island and the type-ahead, and (#1186) the recent places' kinds, under the nonce policy and no Google origin", () => {
-  it("/de/connect without a tag: eight inline scripts (since #1174 the bottom bar's fallback, since #1180 the desktop dashboard's, since the live fuel examples (owner 2026-12-02) one script for both fuel cards' slots) under this request's nonce, no CSP error, and the chip's button revealed by it", async () => {
+  it("/de/connect without a tag: eight inline scripts and the location island's file (since #1174 the bottom bar's fallback, since #1180 the desktop dashboard's, since the live fuel examples (owner 2026-12-02) one script for both fuel cards' slots) under this request's nonce, no CSP error, and the chip's button revealed by it", async () => {
     const { page, seen, headers } = await open(NO_TAG_PORT, "/de/connect");
     const csp = headers["content-security-policy"] ?? "";
     const nonce = /'nonce-([A-Za-z0-9_-]+)'/.exec(csp)?.[1] ?? "";
@@ -367,6 +376,8 @@ describe("#1003: the connect page's scripts are the endpoint chip's copy, (#1153
     expect(csp).toContain(`script-src 'nonce-${nonce}' 'strict-dynamic';`);
     expect(csp).not.toContain("google");
     expect(await page.$$eval("script:not([type='application/ld+json'])", (ss) => ss.map((x) => ({ src: x.getAttribute("src"), nonce: x.nonce })))).toEqual([
+      // the location island's file, which its loader adds to the head after the first paint (`location/island.ts`)
+      { src: expect.stringMatching(/^\/fragment\/island\.js\?v=[\w-]+$/), nonce },
       { src: null, nonce },
       { src: null, nonce },
       { src: null, nonce },

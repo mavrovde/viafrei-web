@@ -2558,6 +2558,19 @@ describe("#1153 the header's own island: no slot, no cards, the remembered place
     expect(f.replaced).toEqual([]);
     expect(f.assigned).toEqual([]);
   });
+  it("said by the page (`header`), the header's island keeps to the header where a slot stands further down (a station's cards), as it did when it ran inline before them", async () => {
+    // the island runs after the first paint, from its file: the station's cards and their slot are parsed by then
+    const f = fakeWindow({ permission: "denied", withSheet: true, pathname: "/de/station/koeln-hbf" });
+    expect(f.els["place-slot"]).toBeDefined();
+    await run(f, { ...none, header: true });
+    await click(f, "place-bar", option("/de/place/koeln", "Köln"));
+    expect(f.posts).toEqual([]);
+    expect(JSON.parse(f.store.get("viafrei.place") ?? "null")).toMatchObject({ at: "slug:koeln", how: "manual" });
+    expect(f.els["place-pill-label"]?.textContent).toBe("Köln");
+    // the station's address is not touched (`?at=slug:koeln` was written when it took the station's slot for its own)
+    expect(f.replaced).toEqual([]);
+    expect(f.assigned).toEqual([]);
+  });
   it("a motorway, a station or a page in the list is an ordinary link: the island leaves it to the browser", async () => {
     const f = fakeWindow({ permission: "denied", withSheet: true, headerOnly: true });
     await run(f, none);

@@ -60,6 +60,9 @@ source	packages/web/test/state-ask-1182.test.ts	<div class="wrap" set:html={html
 sequence	packages/web/test/stream-middleware.test.ts	<p class="lead">Was neu ist</p>
 sequence	packages/web/test/first-screen-css.test.ts	<style>${FIRST_SCREEN_CSS}</style>
 sequence	packages/web/test/first-screen-css.test.ts	<noscript><link
+sequence	packages/web/test/first-screen-css.test.ts	<style>${(of["news"] ?? "") + LATE_SHEET_CSS}</style>
+sequence	packages/web/test/late-scripts.test.ts	<script>(self.vfQ=self.vfQ||[]).push(f=>f.topics(2))</script>
+sequence	packages/web/test/late-scripts.test.ts	<script type="application/ld+json">{}</script><script>(()=>{})();</script>
 csp	packages/web/test/html-stream.test.ts	<script nonce="${NONCE}">
 csp	packages/web/test/html-stream.test.ts	<style nonce="${NONCE}">
 sequence	packages/web/test/html-stream.test.ts	<h1>Shell</h1>

@@ -41,7 +41,7 @@ const SHOWN = 10;
 const older = fresh.slice(SHOWN);
 ---
 
-<Base lang={lang} page="news" desk={true} feed={{ href: feedPath(lang), title: `${t(lang, "newsPage.title")} — ${t(lang, "meta.siteName")}` }}>
+<Base lang={lang} page="news" desk={true} feed={{ href: feedPath(lang), title: `${t(lang, "newsPage.title")} — ${t(lang, "meta.siteName")}` }} firstScreen="news">
   {/* #1180: from 1024 px a dashboard — the head over the whole width, the news on the left, the plans and the long
       closures on the right; no script, below 1024 px nothing moves */}
   <div class="desk desk--news">

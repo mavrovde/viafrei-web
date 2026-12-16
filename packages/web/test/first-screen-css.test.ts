@@ -111,17 +111,17 @@ afterAll(async () => {
 });
 
 /** The subset as the server bundle has it: the stylesheets and sources read through Vite's `?raw`, as the build does. */
-async function subset(): Promise<{ css: string; station: string; whole: string }> {
+async function subset(): Promise<{ css: string; station: string; of: Readonly<Record<string, string>>; whole: string }> {
   if (vite === undefined) throw new Error("vite did not start");
-  const m = (await vite.ssrLoadModule("/src/styles/first-screen.ts")) as { FIRST_SCREEN_CSS: string; STATION_FIRST_SCREEN_CSS: string; SITE_CSS_SOURCES: readonly string[] };
-  return { css: m.FIRST_SCREEN_CSS, station: m.STATION_FIRST_SCREEN_CSS, whole: foldCss(m.SITE_CSS_SOURCES.join("\n")) };
+  const m = (await vite.ssrLoadModule("/src/styles/first-screen.ts")) as { FIRST_SCREEN_CSS: string; FIRST_SCREEN_CSS_OF: Readonly<Record<string, string>>; SITE_CSS_SOURCES: readonly string[] };
+  return { css: m.FIRST_SCREEN_CSS, station: m.FIRST_SCREEN_CSS_OF["station"] ?? "", of: m.FIRST_SCREEN_CSS_OF, whole: foldCss(m.SITE_CSS_SOURCES.join("\n")) };
 }
 
-async function render(file = FILE, path = "/de/connect"): Promise<string> {
+async function render(file = FILE, path = "/de/connect", params: Readonly<Record<string, string>> = {}): Promise<string> {
   if (vite === undefined) throw new Error("vite did not start");
   const mod = (await vite.ssrLoadModule(file)) as { default: Parameters<AstroContainer["renderToString"]>[0] };
   return container.renderToString(mod.default, {
-    params: { lang: "de" },
+    params: { lang: "de", ...params },
     request: new Request(`${ORIGIN}${path}`, { headers: { "accept-language": "de", "user-agent": "Mozilla/5.0" } }),
     locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
   });
@@ -144,9 +144,9 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
   }, 60_000);
 
   it("styles a station's first block, which paints before the sheet: its departure rows, its sources and its star", async () => {
-    const { css: shell, station: css } = await subset();
-    // the station's own subset, the shell's and more; every other page keeps the shell's weight
-    expect(css.length).toBeGreaterThan(shell.length);
+    const { css: shell, station: css, of } = await subset();
+    // the station's own subset, the shell's and more: heavier than a page type whose first screen has no cards
+    expect(css.length).toBeGreaterThan((of["news"] ?? "").length);
     expect(shell).not.toMatch(/\.pcard__in\s*\{/);
     // unstyled, each lifted departure row stood 17 px high until the sheet applied, then 56 px: the page below moved
     expect(css).toMatch(/\.pcard__in\s*\{[^}]*display:\s*block/);
@@ -155,6 +155,30 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
     expect(css).toMatch(/\.star__btn\s*\{[^}]*min-height:\s*44px/);
     // from 1024 px a star the desk will move under the nearby stops' map takes no room before the sheet either
     expect(css).toMatch(/@media \(min-width:\s*1024px\)[^@]*\.desk--station \.star\[data-desk-move\]:not\(#pcard-station-nearby>\*\)\{display:none\}/);
+  }, 60_000);
+
+  it("each lab page type carries the shell's rules and its own, never another type's: its head is lighter than every type's together", async () => {
+    const { css: union, of } = await subset();
+    expect(Object.keys(of).sort()).toEqual(["home", "motorway", "news", "place", "road", "state", "station"]);
+    // every one but the home fetches the whole sheet after its first paint: the home's band below its head is in a phone's first screen
+    const { LATE_SHEET_TYPES } = (await vite!.ssrLoadModule("/src/styles/first-screen.ts")) as { LATE_SHEET_TYPES: ReadonlySet<string> };
+    expect([...LATE_SHEET_TYPES].sort()).toEqual(["motorway", "news", "place", "road", "state", "station"]);
+    for (const [type, css] of Object.entries(of)) {
+      expect(css.length, type).toBeLessThan(union.length);
+      for (const sel of [":root{", ".site-head", ".pagehead", ".crumbs", ".wrap"]) expect(css, `${type} ${sel}`).toContain(sel);
+      expect(css, type).toMatch(/\.flag-sprite\s*\{[^}]*position:\s*absolute/);
+      // the first block's source line at its own 13 px before the sheet: at the body's 17 px it stood 8 px taller, and
+      // the jump links under it moved up when the sheet came (CLS 0.011, the Köln place on a phone, lab)
+      expect(css, type).toMatch(/\.pagefirst__sources\b[^{]*\{[^}]*font-size/);
+      // the home's H1 head is its own (the hero), the motorway's Ampel slot the motorway's, the departure rows the station's
+      expect(/\.hero__pitch\s*\{/.test(css), type).toBe(type === "home");
+      expect(/\.ampel-slot\s*\{/.test(css), type).toBe(type === "motorway");
+      expect(/\.pcard__in\s*\{/.test(css), type).toBe(type === "station");
+    }
+    // the place page's late block and the road page's lead carry the "Weiter" row
+    for (const type of ["road", "place", "motorway"]) expect(of[type], type).toMatch(/\.roadlinks\b/);
+    // the place's first block can name a motorway by its shield: styled before the sheet
+    expect(of["place"]).toMatch(/\.shield\s*\{/);
   }, 60_000);
 
   it("is a part of the sheet, not all of it: the slow blocks' cards wait for the whole sheet", async () => {
@@ -193,6 +217,49 @@ describe("layouts/Base: the first screen's rules inline, the whole sheet never b
     expect(all(html, 'link[rel="stylesheet"]').length).toBe(1);
     const at = html.indexOf('<link rel="stylesheet"');
     expect(html.slice(at).replace(/<link[^>]*>/, "").trim()).toMatch(/^<\/body>\s*<\/html>$/);
+  }, 60_000);
+});
+
+describe("a lab page type: its own rules inline, the whole sheet fetched after the first paint", () => {
+  it("no preload and no stylesheet link: the late sheet's script stands after the H1, its link in a noscript, the hold's rule inline", async () => {
+    const html = await render("/src/pages/[lang]/news.astro", "/de/news");
+    const { of } = await subset();
+    const { LATE_SHEET_CSS } = (await vite!.ssrLoadModule("/src/lib/late-sheet.ts")) as { LATE_SHEET_CSS: string };
+    const head = html.slice(0, html.indexOf("</head>"));
+    expect(head).toContain(`<style>${(of["news"] ?? "") + LATE_SHEET_CSS}</style>`);
+    expect(all(head, 'link[rel="preload"]').filter((l) => l.attrs["as"] === "style")).toEqual([]);
+    const outside = html.replace(/<noscript>[^]*?<\/noscript>/g, "");
+    expect(all(outside, 'link[rel="stylesheet"]')).toEqual([]);
+    const late = html.match(/<noscript><link rel="stylesheet" href="([^"]+\.css)"><\/noscript>/);
+    expect(late, "the noscript link").not.toBeNull();
+    expect(html.match(/<noscript><link rel="stylesheet"/g)?.length).toBe(1);
+    const at = html.indexOf('document.createElement("link")');
+    expect(at).toBeGreaterThan(html.indexOf("</h1>"));
+    expect(at).toBeLessThan(html.indexOf("<noscript><link"));
+    expect(html.slice(at, html.indexOf("</script>", at))).toContain(JSON.stringify(late![1]));
+    expect(at).toBeLessThan(html.indexOf("</main>"));
+    // a news page's hold lifts on the sheet alone (`WEB_LATE_HOLD_GATE_PAGES` names a station's only)
+    expect(html).not.toContain("||!ran)return");
+    expect(html).toContain("if(gone||!sheet)return");
+  }, 60_000);
+});
+
+describe("a station page: the sheet after its live board", () => {
+  it("the hold stands after the board and before the station's next card, once; every card is in the server's HTML", async () => {
+    const html = await render("/src/pages/[lang]/station/[slug].astro", "/de/station/koeln-hbf", { slug: "koeln-hbf" });
+    const hold = html.indexOf('document.createElement("link")');
+    expect(html.match(/document\.createElement\("link"\)/g)?.length).toBe(1);
+    // a station's hold also waits for its late scripts (`WEB_LATE_HOLD_GATE_PAGES`, a station's by default)
+    expect(html.match(/if\(gone\|\|!sheet\|\|!ran\)return/g)?.length).toBe(1);
+    expect(html.match(/<noscript><link rel="stylesheet"/g)?.length).toBe(1);
+    const board = html.indexOf('id="pcard-station-board"');
+    expect(board).toBeGreaterThan(html.indexOf("</h1>"));
+    expect(hold).toBeGreaterThan(board);
+    const next = html.indexOf("<article ", board);
+    expect(next).toBeGreaterThan(hold);
+    // the held cards are written as before: a crawler and a browser without scripts read them all
+    for (const id of ["pcard-station-lifts", "pcard-station-nearby"]) expect(html.indexOf(`id="${id}"`), id).toBeGreaterThan(hold);
+    expect(html.lastIndexOf("<footer")).toBeGreaterThan(hold);
   }, 60_000);
 });
 

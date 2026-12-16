@@ -45,7 +45,7 @@ const liveMap = hasLiveMap(lifted.html);
 if (liveMap) Astro.locals.hasScript = true;
 ---
 
-<Base lang={lang} page="motorways" robots={robots} dynamic={{ ...meta, path, alternates, jsonLd: roadJsonLd(lang, road, meta.title, path) }}>
+<Base lang={lang} page="motorways" robots={robots} dynamic={{ ...meta, path, alternates, jsonLd: roadJsonLd(lang, road, meta.title, path) }} firstScreen="road">
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={roadCrumbs(lang, road, path)} namesFrom={1} />
   <PageHead h1={h1} first={lifted.first} sheet={false} />

@@ -32,5 +32,9 @@ declare namespace App {
     headerIsland?: string | null;
     /** The whole sheet's address until a page head links it (`lib/header-island.ts`). */
     sheet?: string | null;
+    /** True on a lab page type (`Base.astro`'s `firstScreen`): the sheet is fetched after the first paint (`lib/late-sheet.ts`). */
+    sheetLate?: boolean;
+    /** True where the late hold also waits for the page's late scripts (`lib/late-sheet.ts`, `WEB_LATE_HOLD_GATE_PAGES`). */
+    sheetGate?: boolean;
   }
 }

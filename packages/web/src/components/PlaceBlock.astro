@@ -14,7 +14,7 @@ import { t } from "../i18n/index.js";
 import freshnessCss from "../styles/freshness.css?raw";
 import GermanyNote from "./GermanyNote.astro";
 import { blockHeaderPlace } from "../lib/header-place.js";
-import { islandScript } from "../location/island.js";
+import { islandLoader } from "../location/island.js";
 import { islandLabels } from "../location/labels.js";
 import { farPlaceHtml, type PlaceFragment } from "../lib/place.js";
 import type { Lang } from "../site/pages.js";
@@ -48,7 +48,7 @@ const scope = blockHeaderPlace(lang, { source, place, deferred, path });
 Astro.locals.hasScript = true;
 // #1050: the topic filter is a GET form to this page — the CSP then says `form-action 'self'` (as on the motorway pages).
 Astro.locals.hasForm = true;
-const script = islandScript({
+const script = islandLoader({
   lang,
   server: { source, at: source === "germany" ? null : (place?.at ?? deferred?.at ?? null), label: place?.label ?? null },
   labels: islandLabels(lang),

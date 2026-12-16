@@ -2,13 +2,18 @@
 /**
  * A station page's own cards (#1041), written after its head and H1 have left (`resolveStationPageStreamed`): the star
  * and the station's fragment without its first block (`LateFirst` writes that under the H1). A failed read is the
- * block's error line (`LateError`); `lib/streamed-block.ts` logged it.
+ * block's error line (`LateError`); `lib/streamed-block.ts` logged it. The whole sheet stands after the live board, the
+ * phone's first screen (`sheetAfterBoard`), else after the cards; taken before the read is awaited, so no later
+ * `SheetRest` (`Base.astro`'s, before the footer) takes it first.
  */
 import type { Lang } from "../site/pages.js";
 import type { StreamedBlock } from "../lib/streamed-block.js";
 import { keepChoicesInChargingForm } from "../lib/charging-filter.js";
+import { takeSheet } from "../lib/header-island.js";
+import { sheetAfterBoard, sheetMarkup } from "../lib/late-sheet.js";
 import Star from "./Star.astro";
 import LateError from "./LateError.astro";
+import SheetLink from "./SheetLink.astro";
 import type { StationLate } from "../lib/station-late.js";
 
 interface Props {
@@ -18,14 +23,17 @@ interface Props {
   from: Promise<StreamedBlock<StationLate>>;
 }
 const { lang, path, label } = Astro.props;
+const sheet = takeSheet(Astro.locals);
 const read = await Astro.props.from;
+const cards = read.ok ? keepChoicesInChargingForm(read.value.html, Astro.url.searchParams) : "";
+const held = read.ok && sheet !== null ? sheetAfterBoard(cards, sheetMarkup(sheet, Astro.locals.sheetLate === true, Astro.locals.sheetGate === true)) : null;
 ---
 
 {
   read.ok ? (
     <>
       <Star lang={lang} path={path} label={label} moves={read.value.html.includes('id="pcard-station-nearby"')} />
-      <div class="wrap" set:html={keepChoicesInChargingForm(read.value.html, Astro.url.searchParams)} />
+      <div class="wrap" set:html={held ?? cards} />
     </>
   ) : (
     <>
@@ -34,3 +42,4 @@ const read = await Astro.props.from;
     </>
   )
 }
+{held === null && <SheetLink href={sheet} />}

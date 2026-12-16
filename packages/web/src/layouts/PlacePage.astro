@@ -78,6 +78,7 @@ const meta = placeMeta(label, lang, null, land);
   place={headerPlace}
   robots={opened || filtered ? "noindex, noarchive" : "noarchive"}
   dynamic={{ ...meta, path: placePath(lang, slug), alternates, jsonLd: placeJsonLd(lang, label, placePath(lang, slug), land) }}
+  firstScreen="place"
 >
   <Crumbs lang={lang} crumbs={placeCrumbs(lang, label, placePath(lang, slug))} namesFrom={1} />
   {/* #1180: the desktop dashboard — from 1024 px one grid, the page's blocks in the left column in their DOM order and the

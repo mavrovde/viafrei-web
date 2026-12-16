@@ -147,11 +147,14 @@
  * away; with nothing remembered, a fix coarser than `COARSE_M` is treated as
  * no fix and the server's place stays. An unreported accuracy is not trusted.
  */
+import { createHash } from "node:crypto";
 import { CELL_DEG } from "./ladder.js";
 import { INLINE_SCRIPTS } from "../lib/inline-scripts.js";
 import { RETRY_WAITS_MS, type askAgain as AskAgain } from "../lib/fragment-retry.js";
 import { SETTINGS } from "../lib/settings.js";
 import { AROUND_DEFAULT_KM, AROUND_MAX_KM, AROUND_MIN_KM } from "../lib/motorway-around.js";
+import { SECURITY_HEADERS } from "../security/csp.js";
+import { ISLAND_SCRIPT_ROUTE } from "./island-route.js";
 
 export type IslandLabels = {
   readonly exact: string;
@@ -195,6 +198,13 @@ export type IslandConfig = {
   readonly around?: { readonly road: string; r: number; readonly s?: string | null; readonly l?: readonly string[] | null; readonly follow?: boolean };
   /** #1182 (steward ruling 2026-11-08, point 2): false — the page asks no exact position (`/fragment/spot`); the cell sorts its list. */
   readonly spot?: false;
+  /**
+   * #1153: true — the header's own island (`Header.astro`, a page with no place island): it never takes a page's
+   * `#place-slot` as its own. Said by the page, not read from the document: since the island is a file run after the
+   * first paint, a station's cards (with their own slot, further down) are parsed by the time it runs, where the
+   * inline island ran before them and found none.
+   */
+  readonly header?: true;
 };
 
 /**
@@ -347,8 +357,9 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   const live = $("place-live");
   // #1153: no slot — the header's own island on a page with no cards (`Header.astro`): it names the remembered place,
   // writes a choice on its click and loads no cards; a detached element stands in for the slot.
-  const H = $("place-slot") === null;
-  const slot = H ? d.createElement("div") : $("place-slot");
+  const pageSlot = $("place-slot");
+  const H = cfg.header || pageSlot === null;
+  const slot = H ? d.createElement("div") : pageSlot;
   const bar = $("place-bar");
   // The line under the bar: shown while a remembered choice is in use; showing it stores nothing.
   const kept = $("place-kept");
@@ -1368,3 +1379,55 @@ export function islandScript(cfg: IslandConfig): string {
   return `(${INLINE_SCRIPTS.island})(window, ${json}, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)});`;
 }
 
+
+/**
+ * The island as a file (`/fragment/island.js`), not in the page: its ~20 KB (7.8 KB compressed) were part of every page's
+ * document a phone loads before its first paint. The file defines the island and its retry; the page keeps only its
+ * configuration and a loader that asks for the file after the first paint (`islandLoader`). The location line keeps
+ * its box (`site.css`, "the location line is a fixed box"), so the island's swap moves nothing whenever it runs.
+ */
+export { ISLAND_SCRIPT_ROUTE };
+
+/** The file's text: the island and its retry, the build's minified functions (`src/generated/inline-scripts.json`). */
+export function islandFileText(): string {
+  return `window.vfIsland=${INLINE_SCRIPTS.island};window.vfRetry=${INLINE_SCRIPTS.retry};`;
+}
+
+/** The file's version, in its address: its body's hash, so a cached copy is never stale. */
+export function islandScriptVersion(): string {
+  return createHash("sha256").update(islandFileText()).digest("base64url").slice(0, 12);
+}
+
+/** The file's lifetime: its address names its body (`islandScriptVersion`), so it never changes under it. */
+export const ISLAND_SCRIPT_CACHE = "public, max-age=31536000, immutable";
+
+/**
+ * GET `/fragment/island.js?v=<version>`: the island's file; any other version or parameter is refused. Every answer
+ * carries the site's security headers (`SECURITY_HEADERS`): robots.txt allows the file, so crawlers and scanners fetch
+ * it as they fetch a page.
+ */
+export function islandScriptFile(req: Request): Response {
+  if (req.method !== "GET") return new Response(null, { status: 405, headers: { ...SECURITY_HEADERS, allow: "GET", "cache-control": "no-store" } });
+  const q = new URL(req.url).searchParams;
+  if (q.get("v") !== islandScriptVersion() || [...q.keys()].some((k) => k !== "v")) return new Response(null, { status: 400, headers: { ...SECURITY_HEADERS, "cache-control": "no-store" } });
+  return new Response(islandFileText(), { status: 200, headers: { ...SECURITY_HEADERS, "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": ISLAND_SCRIPT_CACHE } });
+}
+
+/**
+ * What the page prints: the island's configuration and a loader that, after the first paint (the next frame, then a
+ * task; a task alone in a tab opened in the background, where no frame runs), adds the island's file once per page
+ * (under the page's nonce) and runs the island with this configuration. A file that fails is asked for once more; if
+ * that fails too, the page keeps the server's location line (the island's degraded state) and the error is thrown in a
+ * task of its own, so the browser reports it, once per island, and no rejection is left unhandled.
+ */
+export function islandLoader(cfg: IslandConfig): string {
+  const json = JSON.stringify(islandRunConfig(cfg)).replaceAll("<", "\\u003c");
+  const src = `${ISLAND_SCRIPT_ROUTE}?v=${islandScriptVersion()}`;
+  return (
+    `(()=>{const w=window,d=document,c=${json},n=d.currentScript?d.currentScript.nonce:"";` +
+    `const load=()=>new Promise((ok,no)=>{const s=d.createElement("script");s.src=${JSON.stringify(src)};if(n)s.nonce=n;s.onload=ok;s.onerror=()=>no(new Error("island file failed: "+s.src));d.head.appendChild(s)});` +
+    `const go=()=>{w.vfIslandP=w.vfIslandP||load().catch(load);` +
+    `w.vfIslandP.then(()=>w.vfIsland(w,c,w.vfRetry,${JSON.stringify(RETRY_WAITS_MS)}),e=>setTimeout(()=>{throw e},0))};` +
+    `if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`
+  );
+}
