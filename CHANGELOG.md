@@ -2,6 +2,28 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.13.0](https://github.com/mavrovde/viafrei-web/compare/v0.12.14...v0.13.0) (2026-12-16)
+
+
+### Added
+
+* **settings:** the settings audit - 56 validated WEB_* settings at today's values, and the bound bugs ([#214](https://github.com/mavrovde/viafrei-web/issues/214)) ([7272115](https://github.com/mavrovde/viafrei-web/commit/72721155af56f25a63c66bdb6fb4af763bf98a6b))
+* **web:** a motorway parking or charging card whose read failed with no copy held is asked again by the browser from /fragment/motorway-card, bounded (WEB_CARD_RETRY*), its space reserved; crawlers and no-script clients read the page as before ([30d07ac](https://github.com/mavrovde/viafrei-web/commit/30d07acb47bc0329c5385357ffe6d9e98401f236))
+* **web:** an explicit V8 heap must leave WEB_POD_MEMORY_HEADROOM_FRACTION of the container's memory limit free, or the site refuses to start ([30d07ac](https://github.com/mavrovde/viafrei-web/commit/30d07acb47bc0329c5385357ffe6d9e98401f236))
+* **web:** parking, charging, motorway conditions, the place-cards bundle and a motorway's car parks are cached for their own fresh and stale times (WEB_PARKING_*, WEB_CHARGING_*, WEB_CONDITIONS_*, WEB_PLACE_CARDS_*, WEB_SITE_LISTS_*), set from measured change rates ([30d07ac](https://github.com/mavrovde/viafrei-web/commit/30d07acb47bc0329c5385357ffe6d9e98401f236))
+* **web:** the API cache writes its answers by route with the heap used (api_cache_routes, WEB_API_CACHE_ROUTES_LINE), tells a limiter refusal with or without a held copy apart on the page line, and says how long evicted entries were held ([30d07ac](https://github.com/mavrovde/viafrei-web/commit/30d07acb47bc0329c5385357ffe6d9e98401f236))
+
+
+### Fixed
+
+* **web:** an API read gives its limiter permit back once the body's bytes are in, before this process parses, trims and measures them; an answer kept whole is measured by its own bytes ([30d07ac](https://github.com/mavrovde/viafrei-web/commit/30d07acb47bc0329c5385357ffe6d9e98401f236))
+* **web:** the motorway card asked again is gated by its route and asked by a person's script only; request bodies read to their cap ([#216](https://github.com/mavrovde/viafrei-web/issues/216)) ([9b3713b](https://github.com/mavrovde/viafrei-web/commit/9b3713bbebce9e62287ec8ad1968723de6e818dd))
+
+
+### Changed
+
+* **first-screen:** per-type first-screen rules, the sheet after the first paint, the island as a file ([#210](https://github.com/mavrovde/viafrei-web/issues/210)) ([3b485a1](https://github.com/mavrovde/viafrei-web/commit/3b485a1972477ccf344f1a985e91f892c34a3c3e))
+
 ## [0.12.14](https://github.com/mavrovde/viafrei-web/compare/v0.12.13...v0.12.14) (2026-12-16)
 
 
