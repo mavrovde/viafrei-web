@@ -37,5 +37,7 @@ describe("lib/header-island: the header's island after the H1, taken once", () =
     expect(src("layouts/RoadPage.astro")).toMatch(/<PageHead [^>]*sheet=\{false\}/);
     expect(src("components/PageHead.astro")).toMatch(/const sheet = linkSheet \? takeSheet\(Astro\.locals\) : null;/);
     expect(src("layouts/Base.astro")).toMatch(/<SheetRest \/>\n\s*<\/body>/);
+    // the station's own cards (its largest first-screen block) paint before it: the sheet follows them
+    expect(src("layouts/StationPage.astro")).toMatch(/<PageHead [^>]*sheet=\{false\}[^\n]*\n\s*<StationMain [^\n]*\/>\n\s*<SheetRest \/>/);
   });
 });

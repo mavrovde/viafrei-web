@@ -37,11 +37,21 @@ import nextStepAstro from "../components/NextStep.astro?raw";
 import stateFirstTs from "../blocks/state-page.ts?raw";
 import roadFirstTs from "../blocks/road-page.ts?raw";
 import motorwayFirstTs from "../blocks/motorway-first.ts?raw";
+import stationPageTs from "../blocks/station-page.ts?raw";
+import stationFirstTs from "../blocks/station-first.ts?raw";
+import sourcesNamesTs from "../../../design/src/sources-names.ts?raw";
+import starAstro from "../components/Star.astro?raw";
 import { classTable, firstScreenCss, sourceClasses, sourceElements } from "../lib/first-screen-css.js";
+import { departureWhenHtml, lineBadge } from "../blocks/departures.js";
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */
 /** The one element of `flagSprite()` the first screen must style: its hidden sprite. */
 const FLAG_SPRITE_MARKUP = `<svg class="flag-sprite">`;
+/**
+ * A departure row as a station's first block lifts it (its countdown, its clock, its line badge), written by the
+ * functions that write it: the markup, not `blocks/departures.ts`, whose other cards' class names would pull their rules in.
+ */
+const DEPARTURE_ROW_MARKUP = departureWhenHtml("de", { aimed: new Date(0), delayMin: null, cancelled: false }, new Date(0)) + lineBadge("S1", "sbahn");
 
 export const SITE_CSS_SOURCES = [tokensCss, brandCss, siteCss] as const;
 
@@ -76,6 +86,15 @@ export const FIRST_SCREEN_SOURCES = [
   stateFirstTs,
   roadFirstTs,
   motorwayFirstTs,
+  // the station's own cards paint before the sheet, which follows them (`StationPage.astro`): their markup's rules
+  stationPageTs,
+  stationFirstTs,
+  // what those cards hold: the departure rows lifted into the first block (`pcard__in`, `pcard__clock`, the line badge),
+  // the first block's source names and the station's star. Without them the rows were 17 px high until the sheet came,
+  // then 56 px, and the page below moved down (CLS 0.10 phone, 0.13 desktop on a slow line)
+  DEPARTURE_ROW_MARKUP,
+  sourcesNamesTs,
+  starAstro,
   // the header's language menu writes the hidden flag sprite (`flagSprite`, `i18n/flags.ts`): without its rule the sprite
   // is an svg's default 300 × 150 box in the header row until the sheet applies, and the whole page moves up when it
   // does. Its markup alone, not the file: the file's SVG path data would read as class names and pull unrelated rules in

@@ -25,6 +25,7 @@ import { streamedBlock } from "../lib/streamed-block.js";
 import { stationLateOf } from "../lib/station-late.js";
 import AskBox from "../components/AskBox.astro";
 import LateFirst from "../components/LateFirst.astro";
+import SheetRest from "../components/SheetRest.astro";
 import StationMain from "../components/StationMain.astro";
 import StationArea from "../components/StationArea.astro";
 import StationScripts from "../components/StationScripts.astro";
@@ -82,8 +83,11 @@ const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "")
   <div class="desk desk--station desk--wait">
     {/* #1195: the station's part in a box of its own from 1024 px, so its sticky map ends with it, above the area */}
     <div class="desk__top">
-    <PageHead h1={label} h1Translate={false}><LateFirst from={late} /></PageHead>
+    {/* the whole sheet after the station's own cards, not after its head: those cards, the page's largest first-screen
+        block, paint on the first-screen CSS (`styles/first-screen.ts` holds their markup) without waiting for it */}
+    <PageHead h1={label} h1Translate={false} sheet={false}><LateFirst from={late} /></PageHead>
     <StationMain lang={lang} path={path} label={label} from={late} />
+    <SheetRest />
     </div>
     <StationArea lang={lang} path={path} topics={topics} from={late} />
     {own !== null && <AskBox lang={lang} about={{ kind: "place", place: name }} />}

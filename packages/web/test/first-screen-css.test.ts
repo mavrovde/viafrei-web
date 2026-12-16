@@ -139,11 +139,23 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
     expect(css).not.toMatch(/(^|[},])\s*(path|circle|symbol|use)\s*[{,]/m);
   }, 60_000);
 
+  it("styles a station's first block, which paints before the sheet: its departure rows, its sources and its star", async () => {
+    const { css } = await subset();
+    // unstyled, each lifted departure row stood 17 px high until the sheet applied, then 56 px: the page below moved
+    expect(css).toMatch(/\.pcard__in\s*\{[^}]*display:\s*block/);
+    expect(css).toMatch(/\.pcard__clock\s*\{[^}]*display:\s*block/);
+    expect(css).toMatch(/\.pagefirst__sources\s*\{[^}]*font-size/);
+    expect(css).toMatch(/\.star__btn\s*\{[^}]*min-height:\s*44px/);
+  }, 60_000);
+
   it("is a part of the sheet, not all of it: the slow blocks' cards wait for the whole sheet", async () => {
     const { css, whole } = await subset();
     expect(whole.length).toBeGreaterThan(100_000);
     expect(css.length).toBeLessThan(whole.length / 2);
-    expect(css).not.toMatch(/\.pcard__morebody\b/);
+    // a slow block's own rules (the area's fuel card, a card's refresh line) wait for the sheet; a station's cards, which
+    // paint before it, are first-screen
+    expect(css).not.toMatch(/\.pcard__fuelstate\b/);
+    expect(css).not.toMatch(/\.pcard__refresh\b/);
   }, 60_000);
 });
 
