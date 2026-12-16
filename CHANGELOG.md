@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.11](https://github.com/mavrovde/viafrei-web/compare/v0.12.10...v0.12.11) (2026-12-16)
+
+
+### Fixed
+
+* **motorway:** the road and exit pages make one conditions read of 0.12.8's size; every page is asked in the page's language (the mixed-language rows); a card cut by that read counts what it lists and links its whole list, with the fold; an exit page's exit and lamp reads go first; read-aheads left unused are cancelled, and a failed read-ahead is read again instead of ending the list ([#204](https://github.com/mavrovde/viafrei-web/issues/204)) ([c303645](https://github.com/mavrovde/viafrei-web/commit/c3036452c897f99441596aaacbb28d00c2e83b59))
+
 ## [0.12.10](https://github.com/mavrovde/viafrei-web/compare/v0.12.9...v0.12.10) (2026-12-15)
 
 
