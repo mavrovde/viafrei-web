@@ -208,6 +208,19 @@ async function pageStack(page: Page, waitMs: number): Promise<string[]> {
 }
 
 /**
+ * The page's fake clock as the DevTools protocol reads it, past Playwright's own evaluate (which a stalled clock holds):
+ * its time and ticks and every timer it holds — the timer a stall turns on is among them.
+ */
+async function clockState(page: Page, waitMs: number): Promise<string> {
+  const cdp = await page.context().newCDPSession(page);
+  const expression = `(() => { const c = globalThis.__pwClock && globalThis.__pwClock.controller; if (!c) return "no clock";
+    const ts = [...(c._timers ? c._timers.values() : [])].map((t) => ({ type: t.type, delay: t.delay, callAt: t.callAt, func: String(t.func).slice(0, 160) }));
+    return JSON.stringify({ now: c._now, realTime: c._realTime, tick: !!(c._currentRealTimeTimer && c._currentRealTimeTimer.promise), fonts: document.fonts.status, timers: ts }); })()`;
+  const r = cdp.send("Runtime.evaluate", { expression, returnByValue: true }).then((v) => String(v.result.value));
+  return Promise.race([r, new Promise<string>((ok) => setTimeout(() => ok("(the page did not answer)"), waitMs))]);
+}
+
+/**
  * The run's progress line and its watchdog: `step` names what starts now (a line), `sub` the action within it (no line,
  * it only sharpens the stall's name); a phase older than `stallMs` ends the run.
  */
@@ -309,7 +322,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const watch = progressWatch(VISUAL_STALL_MS, (l) => console.log(l), (phase) => {
     console.log(`✗ visual: could not check — no progress for ${String(VISUAL_STALL_MS / 1000)} s, stalled at: ${phase}`);
     // where the page's own script stood: a busy page never answers an evaluate, but the debugger pauses it
-    const stack = current === null ? Promise.resolve([] as string[]) : pageStack(current, 10_000).catch((e: unknown) => [`(no stack: ${(e as Error).message})`]);
+    const page = current;
+    const state = page === null ? Promise.resolve("(no page)") : clockState(page, 10_000).catch((e: unknown) => `(no clock state: ${(e as Error).message})`);
+    const stack = state.then((st) => {
+      console.log(`  the page's clock: ${st}`);
+      return page === null ? [] : pageStack(page, 10_000).catch((e: unknown) => [`(no stack: ${(e as Error).message})`]);
+    });
     void stack.then((frames) => {
       console.log(`  the page: ${current?.url() ?? "(none)"}; its navigations: ${navigations.join(" → ") || "(none)"}`);
       console.log(pending.size === 0 ? "  no request waits for its answer" : `  requests waiting for their answer:\n${[...pending.values()].map((r) => `    ${r}`).join("\n")}`);
