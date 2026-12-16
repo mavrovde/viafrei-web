@@ -8,7 +8,7 @@ import { LATE_SHEET_CSS, LATE_SHEET_EVENT, LATE_SHEET_HOLD, lateSheetScript, she
 
 type El = { tag: string; className?: string; hidden?: boolean; rel?: string; href?: string; onload?: () => void; onerror?: () => void; removed?: boolean; remove: () => void };
 
-function run(href: string): { order: string[]; hold: () => El | undefined; link: () => El | undefined; frame: () => void; task: () => void } {
+function run(href: string, before: readonly string[] = []): { order: string[]; hold: () => El | undefined; link: () => El | undefined; links: () => El[]; frame: () => void; task: () => void } {
   const order: string[] = [];
   const made: El[] = [];
   let frameCb: (() => void) | undefined;
@@ -27,11 +27,12 @@ function run(href: string): { order: string[]; hold: () => El | undefined; link:
   const requestAnimationFrame = (cb: () => void): void => void (frameCb = cb);
   const setTimeout = (cb: () => void): void => void (taskCb = cb);
   // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the script's own text, run as the browser runs it
-  new Function("document", "requestAnimationFrame", "setTimeout", lateSheetScript(href))(document, requestAnimationFrame, setTimeout);
+  new Function("document", "requestAnimationFrame", "setTimeout", lateSheetScript(href, before))(document, requestAnimationFrame, setTimeout);
   return {
     order,
     hold: () => made.find((e) => e.tag === "i"),
     link: () => made.find((e) => e.tag === "link"),
+    links: () => made.filter((e) => e.tag === "link"),
     frame: () => frameCb?.(),
     task: () => taskCb?.(),
   };
@@ -64,6 +65,20 @@ describe("lib/late-sheet: the sheet after the first paint, what follows the hold
     expect(r.order.at(-1)).toBe(`event:${LATE_SHEET_EVENT}`);
   });
 
+  it("a page's own sheet is linked ahead of the site's, in that order; the hold goes when both have come, a failed one too", () => {
+    const r = run("/_astro/sheet.css", ["/_astro/station-sheet.css"]);
+    r.frame();
+    r.task();
+    expect(r.links().map((l) => l.href)).toEqual(["/_astro/station-sheet.css", "/_astro/sheet.css"]);
+    expect(r.order).toEqual(["before-script:i", "head:link", "head:link"]);
+    r.links()[1]?.onload?.();
+    expect(r.hold()?.removed).toBeUndefined();
+    r.links()[0]?.onerror?.();
+    expect(r.hold()?.removed).toBe(true);
+    expect(r.order.filter((o) => o.startsWith("event:"))).toEqual([`event:${LATE_SHEET_EVENT}`]);
+    expect(() => lateSheetScript("/_astro/sheet.css", ['/a.css";alert(1);"'])).toThrow(/not a sheet address/);
+  });
+
   it("writes only a sheet address of the site's own into the script", () => {
     expect(() => lateSheetScript("https://x.example/a.css")).toThrow(/not a sheet address/);
     expect(() => lateSheetScript('/a.css";alert(1);"')).toThrow(/not a sheet address/);
@@ -78,6 +93,10 @@ describe("lib/late-sheet: the sheet after the first paint, what follows the hold
     expect(sheetMarkup("/_a/site.css", false)).toBe('<link rel="stylesheet" href="/_a/site.css">');
     expect(sheetMarkup("/_a/site.css", true)).toBe(`<script>${lateSheetScript("/_a/site.css")}</script><noscript><link rel="stylesheet" href="/_a/site.css"></noscript>`);
     for (const late of [false, true]) expect(() => sheetMarkup('/_a/x.css"><script>', late), String(late)).toThrow(/not a sheet address/);
+    // a page's own sheet ahead of the site's: in the noscript, and as plain links, in that order
+    expect(sheetMarkup("/_a/site.css", false, ["/_a/st.css"])).toBe('<link rel="stylesheet" href="/_a/st.css"><link rel="stylesheet" href="/_a/site.css">');
+    expect(sheetMarkup("/_a/site.css", true, ["/_a/st.css"])).toBe(`<script>${lateSheetScript("/_a/site.css", ["/_a/st.css"])}</script><noscript><link rel="stylesheet" href="/_a/st.css"><link rel="stylesheet" href="/_a/site.css"></noscript>`);
+    expect(() => sheetMarkup("/_a/site.css", false, ["/x.css<"])).toThrow(/not a sheet address/);
   });
 
   it("a station's sheet stands after its live board and before its next card; without a board, or a card after it, nothing is placed", () => {

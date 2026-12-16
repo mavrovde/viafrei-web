@@ -158,8 +158,9 @@ describe("the shell leaves before the card reads answer; the cards follow in the
         expect(html).toContain(p.card);
         expect(html.trimEnd().endsWith("</html>")).toBe(true);
         expect(wellFormed(html)).toEqual([]);
-        // the whole sheet once; a station's after its own cards, which paint on the first-screen CSS before it
-        expect(html.split('<link rel="stylesheet"').length - 1).toBe(1);
+        // the whole sheet once (a station's own late sheet beside it); a station's after its own cards, which paint on the
+        // first-screen CSS before it
+        expect(html.split('<link rel="stylesheet"').length - 1).toBe(p.name === "a station" ? 2 : 1);
         if (p.name === "a station") expect(html.indexOf('<link rel="stylesheet"')).toBeGreaterThan(html.indexOf('id="station"'));
       } finally {
         open();

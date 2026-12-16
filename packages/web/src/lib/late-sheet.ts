@@ -28,10 +28,12 @@ const SHEET_HREF = /^\/[\w./-]+\.css$/;
  * The whole sheet's markup where a page links it (`SheetLink`): the late script and its `<noscript>` link on a lab page
  * type, else the plain link.
  */
-export function sheetMarkup(href: string, late: boolean): string {
-  if (!SHEET_HREF.test(href)) throw new Error(`late sheet: not a sheet address: ${href}`);
-  if (!late) return `<link rel="stylesheet" href="${href}">`;
-  return `<script>${lateSheetScript(href)}</script><noscript><link rel="stylesheet" href="${href}"></noscript>`;
+export function sheetMarkup(href: string, late: boolean, before: readonly string[] = []): string {
+  const all = [...before, href];
+  for (const h of all) if (!SHEET_HREF.test(h)) throw new Error(`late sheet: not a sheet address: ${h}`);
+  const links = all.map((h) => `<link rel="stylesheet" href="${h}">`).join("");
+  if (!late) return links;
+  return `<script>${lateSheetScript(href, before)}</script><noscript>${links}</noscript>`;
 }
 
 /**
@@ -50,13 +52,18 @@ export function sheetAfterBoard(html: string, markup: string): string | null {
   return html.slice(0, next) + markup + html.slice(next);
 }
 
-/** The script written where the page's head ends; `href` is the bundled sheet's own address (`sheet.css?url`). */
-export function lateSheetScript(href: string): string {
-  if (!SHEET_HREF.test(href)) throw new Error(`late sheet: not a sheet address: ${href}`);
+/**
+ * The script written where the page's head ends; `href` is the bundled sheet's own address (`sheet.css?url`), `before`
+ * a page's own late sheets (the station's, `station-sheet.css?url`), linked ahead of it in this order, as their rules
+ * stood ahead of the site's sheet when they were inline. The hold goes when every one has loaded, or failed.
+ */
+export function lateSheetScript(href: string, before: readonly string[] = []): string {
+  const all = [...before, href];
+  for (const h of all) if (!SHEET_HREF.test(h)) throw new Error(`late sheet: not a sheet address: ${h}`);
   return (
     `(()=>{const s=document.currentScript,h=document.createElement("i");h.className=${JSON.stringify(LATE_SHEET_HOLD)};h.hidden=true;` +
     `if(s&&s.parentNode)s.parentNode.insertBefore(h,s);const done=()=>{h.remove();document.dispatchEvent(new Event(${JSON.stringify(LATE_SHEET_EVENT)}))};` +
-    `const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(href)};l.onload=done;l.onerror=done;document.head.appendChild(l)};` +
+    `const go=()=>{let n=${String(all.length)};const one=()=>{if(--n===0)done()};for(const u of ${JSON.stringify(all)}){const l=document.createElement("link");l.rel="stylesheet";l.href=u;l.onload=one;l.onerror=one;document.head.appendChild(l)}};` +
     `requestAnimationFrame(()=>setTimeout(go,0))})();`
   );
 }

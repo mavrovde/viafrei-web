@@ -18,8 +18,8 @@ import PageHead from "../components/PageHead.astro";
 import type { StationFacts } from "../lib/station.js";
 import type { StationCards } from "../lib/station-page.js";
 import type { PlaceCardId } from "../lib/topic-filter.js";
-import stationPageCss from "../styles/station-page.css?raw";
-import freshnessCss from "../styles/freshness.css?raw";
+import stationSheet from "../styles/station-sheet.css?url";
+import { STATION_PAGE_FIRST_CSS } from "../styles/first-screen.js";
 import { deskScript, stationDesk } from "../lib/desk.js";
 import { streamedBlock } from "../lib/streamed-block.js";
 import { stationLateOf } from "../lib/station-late.js";
@@ -72,11 +72,12 @@ Astro.locals.hasScript = true;
 const archive = noarchive || point;
 // the cards' parts once read; a failed read is logged once and is each part's degraded markup
 const late = streamedBlock("station_cards", () => cards.then(stationLateOf));
-const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
+// the page's own rules: those of its first screen inline, the whole of them after the first paint, ahead of the site's sheet
+Astro.locals.sheetBefore = [stationSheet];
 ---
 
 <Base lang={lang} page="stations" firstScreen="station" desk={true} robots={variant ? (archive ? "noindex, follow, noarchive" : "noindex, follow") : archive ? "noarchive" : undefined} dynamic={{ ...meta, path, alternates, jsonLd: stationJsonLd(lang, name, path, facts) }}>
-  <style is:inline slot="head" set:html={pageCss}></style>
+  <style is:inline slot="head" set:html={STATION_PAGE_FIRST_CSS}></style>
   <Crumbs lang={lang} crumbs={stationCrumbs(lang, name, path, facts)} />
   {/* #1180: from 1024 px a dashboard — the board and the station's cards on the left, the nearby stops' map sticky on the right */}
   <div class="desk desk--station desk--wait">

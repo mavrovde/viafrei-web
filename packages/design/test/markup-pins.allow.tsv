@@ -61,6 +61,7 @@ sequence	packages/web/test/stream-middleware.test.ts	<p class="lead">Was neu ist
 sequence	packages/web/test/first-screen-css.test.ts	<style>${FIRST_SCREEN_CSS}</style>
 sequence	packages/web/test/first-screen-css.test.ts	<noscript><link
 sequence	packages/web/test/first-screen-css.test.ts	<style>${(of["news"] ?? "") + LATE_SHEET_CSS}</style>
+sequence	packages/web/test/first-screen-css.test.ts	<style>${m.STATION_PAGE_FIRST_CSS}</style>
 csp	packages/web/test/html-stream.test.ts	<script nonce="${NONCE}">
 csp	packages/web/test/html-stream.test.ts	<style nonce="${NONCE}">
 sequence	packages/web/test/html-stream.test.ts	<h1>Shell</h1>
