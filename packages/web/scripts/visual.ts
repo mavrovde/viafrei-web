@@ -178,6 +178,34 @@ async function roomAbove(page: Page, where: string, panel: string): Promise<void
   await page.locator(`${where} .langmenu__summary`).hover();
 }
 
+/**
+ * v0.14.0's release run: the visual step printed nothing for 14 minutes and the job's limit cancelled it, twice, with
+ * no line saying where it stood. Every phase and every shot now says when it starts, and a watchdog ends the run as a
+ * named failure (exit 2) naming the phase that made no progress for this long — well inside the job's 15 minutes. The
+ * slowest single shot on the runner is a few seconds; starting the shells and Chromium is under a minute.
+ */
+export const VISUAL_STALL_MS = 90_000;
+
+/** The run's progress line and its watchdog: `step` names what starts now; a phase older than `stallMs` ends the run. */
+export function progressWatch(stallMs: number, out: (line: string) => void, onStall: (phase: string) => void, clock: () => number = () => performance.now()): { readonly step: (what: string) => void; readonly check: () => void } {
+  const started = clock();
+  let phase = "starting";
+  let since = started;
+  let stalled = false;
+  return {
+    step: (what) => {
+      phase = what;
+      since = clock();
+      out(`· visual +${((since - started) / 1000).toFixed(1)} s: ${what}`);
+    },
+    check: () => {
+      if (stalled || clock() - since <= stallMs) return;
+      stalled = true;
+      onStall(phase);
+    },
+  };
+}
+
 /** How many shots `steadyShot` takes at most before it calls the page unsettled. */
 export const STEADY_TRIES = 5;
 
@@ -233,6 +261,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`✗ visual: could not check — no baselines in ${BASELINE_DIR}. Bootstrap: run with --update on the runner and commit the images.`);
     process.exit(2);
   }
+  // a stall is a named failure with its phase, never a silent step the job's limit cancels (v0.14.0)
+  const stoppers: Array<() => void> = [];
+  const watch = progressWatch(VISUAL_STALL_MS, (l) => console.log(l), (phase) => {
+    console.log(`✗ visual: could not check — no progress for ${String(VISUAL_STALL_MS / 1000)} s, stalled at: ${phase}`);
+    for (const stop of stoppers) stop();
+    process.exit(2);
+  });
+  setInterval(watch.check, 1_000).unref();
+  const step = watch.step;
   // The stand-in is in this process and plants its reads (a warning's window, a price's age, a Stand) relative to the
   // process clock. On the real clock a baseline encoded the hour it was recorded at (the place stations shot passed in
   // the evening and failed from Berlin midnight, on the unchanged main too), so this process's clock starts at the
@@ -246,16 +283,20 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     get: (target, key, receiver) => (key === "now" ? worldNow : Reflect.get(target, key, receiver)),
   });
   // the fuel pages' board as production's: every Land listed, every station placed (the Gemeinde directory loaded)
+  step("the API stand-ins start");
   const api = await startApiStandIn({ fuelBoard: "full" });
   // the board shots' world: Köln as 0.11.7's harness held it (`BOARD_SHOTS`)
   const equalApi = await startApiStandIn({ equalData: true });
   // 2.6.60 cut: the server's clock is the browser's (src/site/clock.ts), so a card's stated end passing on the
   // calendar never changes a shot.
   const frozen = FROZEN_AT.toISOString();
+  step("the shells start (18990, 18991, 18992)");
   const shell = await startShell(18990, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   // #1032: the around block's shell (its map needs the flag and a position)
   const around = await startShell(18991, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   const equal = await startShell(18992, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: equalApi.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  stoppers.push(() => equal.kill(), () => around.kill(), () => shell.kill());
+  step("Chromium launches");
   const browser = await chromium.launch();
   const lines: string[] = [];
   let code: 0 | 1 | 2 = 0;
@@ -318,12 +359,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (update) mkdirSync(outDir, { recursive: true });
     // The shell must honour the frozen clock: a shell built without the seam (`npm run build -w @viafrei/web`, the
     // image's build) renders the connect page at the real clock, and its shots would hold the calendar again.
-    const connectHtml = await (await fetch(`http://127.0.0.1:18990${pathFor("connect", "de")}`)).text();
+    step("the shell's frozen clock is checked (the connect page)");
+    const connectHtml = await (await fetch(`http://127.0.0.1:18990${pathFor("connect", "de")}`, { signal: AbortSignal.timeout(VISUAL_STALL_MS) })).text();
     const cardsSeen = [...connectHtml.matchAll(/<article class="card answer" aria-labelledby="ans-([a-z0-9]+)"/g)].map((m) => m[1] ?? "").sort((x, y) => x.localeCompare(y)).join(",");
     const cardsWant = connectExamples(FROZEN_AT).map((e) => e.key).sort((x, y) => x.localeCompare(y)).join(",");
     if (cardsSeen !== cardsWant) throw new Error(`the shell's connect page holds the cards [${cardsSeen}], the frozen clock's are [${cardsWant}]: build it with \`npm run web:build\` (VF_TEST_BUILD=1)`);
     for (const p of PAGES) for (const lang of LANGS) for (const width of WIDTHS) for (const scheme of SCHEMES) {
       const path = pathFor(p.id, lang);
+      step(`page ${path} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
       await page.goto(`http://127.0.0.1:18990${path}`, { waitUntil: "networkidle" });
@@ -335,6 +378,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const where of MENUS) for (const lang of LANGS) for (const width of MENU_WIDTHS) for (const scheme of SCHEMES) {
+      step(`menu ${where} ${lang} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
       await page.goto(`http://127.0.0.1:18990${pathFor("start", lang)}`, { waitUntil: "networkidle" });
@@ -353,6 +397,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const width of QUIET_WIDTHS) for (const scheme of SCHEMES) {
+      step(`quiet ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
       await page.goto(`http://127.0.0.1:18990${motorwayPath("de", QUIET_ROAD)}`, { waitUntil: "networkidle" });
@@ -370,6 +415,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     }
     for (const what of RELATED_SHOTS) for (const width of RELATED_WIDTHS) for (const scheme of SCHEMES) {
       const map = what === "map";
+      step(`related ${what} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA, ...(map ? { geolocation: RELATED_POSITION, permissions: ["geolocation"] } : {}) });
       const page = await frozenPage(ctx);
       const base = map ? "http://127.0.0.1:18991" : "http://127.0.0.1:18990";
@@ -390,6 +436,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const b of BOARD_SHOTS) for (const width of b.widths) for (const scheme of SCHEMES) {
+      step(`board ${b.what} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
       await page.goto(`http://127.0.0.1:18992${b.path}`, { waitUntil: "networkidle" });
@@ -404,6 +451,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const scheme of SCHEMES) {
+      step(`charging filter ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width: CHARGING_FILTER_SHOT.width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
       await page.goto(`http://127.0.0.1:18990${CHARGING_FILTER_SHOT.path}`, { waitUntil: "networkidle" });
@@ -421,6 +469,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     code = 2;
     lines.push(`✗ visual: could not check — ${(e as Error).message}`);
   } finally {
+    step("closing");
     await browser.close();
     equal.kill();
     around.kill();
