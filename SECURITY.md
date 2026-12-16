@@ -97,11 +97,21 @@ digest):
 
 | Image | Used by | Where it is pinned |
 |---|---|---|
-| `rhysd/actionlint` | the Lint job | `.github/workflows/ci.yml` |
-| `aquasec/trivy` | the image scan | `.github/workflows/ci.yml` |
-| `zricethezav/gitleaks` | the history scan | `.github/workflows/security.yml` |
 | `zaproxy/zap-stable` | the DAST scan | `scripts/zap-scan.sh` |
 | `postgis/postgis` | the stack's throwaway database | `docker-compose.yml` |
+
+### Tools bumped by hand
+
+Installed from their GitHub release by `scripts/ci-tool.sh`, pinned by version and
+the asset's sha256 (a download that does not match is refused), not pulled from
+Docker Hub, which refused the runners' anonymous pulls on 2026-12-16
+(`test/workflows.test.ts` holds each pin's shape):
+
+| Tool | Used by | Where it is pinned |
+|---|---|---|
+| actionlint | the Lint job | `scripts/ci-tool.sh` |
+| trivy | the image scan | `scripts/ci-tool.sh` |
+| gitleaks | the history scan | `scripts/ci-tool.sh` |
 
 The ViaFrei images the stack runs (viafrei-api, viafrei-database) are pinned in `images.pin`
 ([RELEASING](docs/RELEASING.md#the-pins-imagespin)).

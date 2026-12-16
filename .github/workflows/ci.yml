@@ -113,10 +113,13 @@ jobs:
       - run: npm run lint
       - name: Shell syntax
         run: for f in scripts/*.sh; do bash -n "$f"; done
-      # Every workflow file, with shellcheck over each run: script (both are in
-      # the image). 1.7.7, pinned by digest.
+      # Every workflow file, with shellcheck (the runner's) over each run: script. 1.7.7, the release
+      # binary checked against its sha256 (scripts/ci-tool.sh), not the Docker Hub image: Docker Hub
+      # refused the runners' anonymous pulls on 2026-12-16.
       - name: actionlint
-        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 -no-color
+        run: |
+          actionlint="$(scripts/ci-tool.sh actionlint)"
+          "$actionlint" -no-color
 
   unit:
     name: Unit tests
@@ -322,11 +325,12 @@ jobs:
       - name: Trivy (HIGH and CRITICAL fail)
         run: |
           mkdir -p sarif
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/sarif:/out" \
-            aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 \
-            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress \
+          # 0.76.0, the release binary checked against its sha256 (scripts/ci-tool.sh), reading the
+          # image from the runner's Docker daemon
+          trivy="$(scripts/ci-tool.sh trivy)"
+          "$trivy" image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress \
             --db-repository mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 \
-            --format sarif --output /out/trivy-image.sarif viafrei-web:ci
+            --format sarif --output sarif/trivy-image.sarif viafrei-web:ci
       - name: Upload SARIF to code scanning
         if: always() && hashFiles('sarif/trivy-image.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

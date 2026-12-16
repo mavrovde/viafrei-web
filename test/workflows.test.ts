@@ -243,7 +243,7 @@ describe("the workflows", () => {
   it("run every third-party image by digest (the ones CONTRIBUTING.md says are bumped by hand)", () => {
     const sources = files.map((f) => `.github/workflows/${f}`).concat(["Dockerfile", "docker-compose.yml", "scripts/zap-scan.sh"]);
     const all = sources.map((p) => read(p)).join("\n");
-    for (const image of ["rhysd/actionlint", "aquasec/trivy", "zricethezav/gitleaks", "zaproxy/zap-stable", "postgis/postgis"]) {
+    for (const image of ["zaproxy/zap-stable", "postgis/postgis"]) {
       const refs = [...all.matchAll(new RegExp(`(?:^|[\\s="])(${image.replace("/", "\\/")}(?::[\\w.-]+)?)(@sha256:[0-9a-f]{64})?`, "gmu"))];
       expect(refs.length, `${image} is used nowhere`).toBeGreaterThan(0);
       for (const r of refs) expect(r[2], `${r[1] ?? ""} is not pinned by digest`).toBeDefined();
@@ -254,6 +254,20 @@ describe("the workflows", () => {
     for (const f of from) expect(f).toMatch(/^node:[\w.-]+@sha256:[0-9a-f]{64}$/u);
     // The build stage runs natively; under QEMU the arm64 build overran the publish limit (v0.1.0).
     expect(read("Dockerfile")).toMatch(/^FROM --platform=\$BUILDPLATFORM node:\S+ AS build$/mu);
+  });
+
+  it("install actionlint, trivy and gitleaks from their GitHub release, each pinned by version and sha256, never from Docker Hub", () => {
+    const tool = read("scripts/ci-tool.sh");
+    const pins = [...tool.matchAll(/^ {2}(\w+)\)\n {4}repo="([\w.-]+\/[\w.-]+)"; version="([\d.]+)"\n {4}asset="([^"]+)"\n {4}sha256="([0-9a-f]{64})"$/gmu)];
+    expect(pins.map((p) => p[1])).toEqual(["actionlint", "trivy", "gitleaks"]);
+    // the asset is the pinned version's, so a version bump without a new asset and sha256 is refused
+    for (const p of pins) expect(p[4], p[1]).toContain(p[3]);
+    // the download is checked before it is unpacked, and a mismatch exits non-zero
+    expect(tool).toMatch(/if \[ "\$got" != "\$sha256" \]; then\n[^\n]*\n {2}exit 1\n/u);
+    const all = files.map((f) => text(f)).join("\n");
+    // an image reference (a tag or a digest), not trivy's database repository (aquasec/trivy-db)
+    for (const image of ["rhysd/actionlint", "aquasec/trivy", "zricethezav/gitleaks"]) expect(all, image).not.toMatch(new RegExp(`${image.replace("/", "\\/")}[:@\\s]`, "u"));
+    for (const name of ["actionlint", "trivy", "gitleaks"]) expect(all, name).toContain(`scripts/ci-tool.sh ${name})`);
   });
 
   it("allow exactly the licences scripts/licences.mjs allows", () => {
