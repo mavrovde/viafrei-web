@@ -727,6 +727,11 @@ export type MotorwayPageOptions = {
    * after it, they held the exit pages at 3.0 to 3.5 s).
    */
   readonly onExit?: (exit: { readonly name: string; readonly lat: number; readonly lon: number }) => void;
+  /**
+   * A card asked again (`lib/motorway-retry.ts`): of the card reads, only that card's own are started; the page's own
+   * reads (the conditions, the junctions, an exit's ways) still decide whether there is a page at all.
+   */
+  readonly onlyCard?: CardRetryKind;
 };
 
 /**
@@ -817,32 +822,38 @@ export async function fetchMotorwayPageStreamed(
         });
   // the page's own reads decide its status and its head (`MotorwayStream`); every other read is a card's, started beside them
   // (the map's lines too: one national read the cache holds for every road, and the first block names the map when there is one)
-  const linesP = readBlock(cache, lang, "/v1/map/layers/motorways", undefined, t);
+  // a card asked again reads its own card's reads alone (`onlyCard`): every other card read is not started
+  const only = o.onlyCard;
+  const other = only !== undefined;
+  const none = Promise.resolve(null);
+  const linesP = other ? none : readBlock(cache, lang, "/v1/map/layers/motorways", undefined, t);
   const gaveUp = new AbortController();
   const c = { ...t, signal: gaveUp.signal };
   // the crossings too: the lead links their card (`#mwk-crossings`) only when they were read
-  const crossingsP = readBlock(cache, lang, "/v1/motorways/{road}/crossings", at, t);
+  const crossingsP = other ? none : readBlock(cache, lang, "/v1/motorways/{road}/crossings", at, t);
+  const parkingOn = only === undefined || only === "parking";
+  const chargingOn = only === undefined || only === "charging";
   // the cards' reads start here, beside the page's own (as main's one `Promise.all` did), never after them: each gets the
   // `timeoutMs` the page's budget fixed at its start, so one started after the own reads could end past the budget, and on
   // a whole-list page past the edge's proxy timeout. An address that turns out no page gives them up (`gaveUp`): a read
   // still queued leaves the queue, one in flight is dropped once no other request waits on it (`CachedReadOptions.signal`)
   const cardsP = Promise.all([
-    exitLampOf(),
+    other ? none : exitLampOf(),
     // today's hours are the road page's alone: an exit page neither shows them nor credits them (`liveHead`, `usedAttributions`)
-    segment === undefined ? readBlock(cache, lang, "/v1/motorways/{road}/timeline", at, c) : Promise.resolve(null),
-    readBlock(cache, lang, "/v1/motorways/{road}/weather", at, c),
-    readBlock(cache, lang, "/v1/motorways/{road}/road-weather", at, c),
-    readBlock(cache, lang, "/v1/motorways/{road}/places", at, c),
-    readBlock(cache, lang, "/v1/motorways/{road}/along", at, c),
+    other || segment !== undefined ? none : readBlock(cache, lang, "/v1/motorways/{road}/timeline", at, c),
+    other ? none : readBlock(cache, lang, "/v1/motorways/{road}/weather", at, c),
+    other ? none : readBlock(cache, lang, "/v1/motorways/{road}/road-weather", at, c),
+    other ? none : readBlock(cache, lang, "/v1/motorways/{road}/places", at, c),
+    other ? none : readBlock(cache, lang, "/v1/motorways/{road}/along", at, c),
     // the road map's Großstädte (0.11.7's held context, #984): one national read, the same key for every road's map,
     // which the cache holds for all of them; an exit page's map is its junction's and asks none
-    segment === undefined ? readBlock(cache, lang, "/v1/map/layers/towns", { min_population: OVERVIEW_MIN_POPULATION }, c) : Promise.resolve(null),
-    readBlock(cache, lang, "/v1/motorways/{road}/parking-options", at, c),
-    readBlock(cache, lang, "/v1/motorways/{road}/car-parks", at, c),
-    readBlock(cache, lang, "/v1/motorways/{road}/charging", { ...at, ...o.charging }, c),
-    readBlock(cache, lang, "/v1/motorways/{road}/speed-cameras", { ...at, limit: MOTORWAY_SPEED_ROWS }, c),
-    banOf(c),
-    circleOf(c),
+    other || segment !== undefined ? none : readBlock(cache, lang, "/v1/map/layers/towns", { min_population: OVERVIEW_MIN_POPULATION }, c),
+    parkingOn ? readBlock(cache, lang, "/v1/motorways/{road}/parking-options", at, c) : none,
+    parkingOn ? readBlock(cache, lang, "/v1/motorways/{road}/car-parks", at, c) : none,
+    chargingOn ? readBlock(cache, lang, "/v1/motorways/{road}/charging", { ...at, ...o.charging }, c) : none,
+    other ? none : readBlock(cache, lang, "/v1/motorways/{road}/speed-cameras", { ...at, limit: MOTORWAY_SPEED_ROWS }, c),
+    other ? none : banOf(c),
+    other ? none : circleOf(c),
   ]);
   // an address that is no page: its card reads are given up and their outcome is never read
   const giveUp = <A>(answer: A): A => {

@@ -36,11 +36,18 @@ import { refusalLabel, type ClientTrip, type TripOutcome } from "./trip.js";
 import { passOf, POW_BITS, type PassBook } from "./pass.js";
 import type { Pressure } from "./pressure.js";
 import { SETTINGS } from "../lib/settings.js";
+import { CARD_RETRY_ROUTE } from "../lib/motorway-retry-href.js";
 
 /** Where the script posts its answer. */
 export const PASS_ROUTE = "/_vf/pass";
 /** The pages a walk costs the database for: a place, a station, a motorway, a road, a Land, a charging site, a fuel page. */
 export const DB_PAGE = /^\/([a-z]{2})\/(?:place|station|autobahn|road|state|charging|fuel)\/[^/]/;
+/**
+ * The fragments that read a page's reads again (a motorway card asked again, `lib/motorway-retry.ts`): behind the same
+ * gate as their page, so an ask counts against the client's share as the page does; refused, they are answered a plain
+ * 503 `no-store` with no body (no interim page: a script reads the answer, not a person).
+ */
+export const GATED_FRAGMENTS: ReadonlySet<string> = new Set([CARD_RETRY_ROUTE]);
 export const RETRY_AFTER_S = SETTINGS.challengeRetryAfterS;
 /** How long after the challenge's server second its reload guard still stops the page (#1205): the reload right after the answer, never a later visit. Handed to the script as `data-guard`. */
 export const GUARD_S = SETTINGS.challengeGuardS;
@@ -155,7 +162,8 @@ export type OverloadDeps = {
 export async function overloadGate(req: Request, url: URL, nonce: string, d: OverloadDeps, cls?: AgentClass | null): Promise<Response | null> {
   if (req.method !== "GET" && req.method !== "HEAD") return null;
   const m = DB_PAGE.exec(url.pathname);
-  if (m === null) return null;
+  const fragment = GATED_FRAGMENTS.has(url.pathname);
+  if (m === null && !fragment) return null;
   if (!(await d.pressure.saturated())) {
     d.trip.idle();
     return null;
@@ -169,6 +177,7 @@ export async function overloadGate(req: Request, url: URL, nonce: string, d: Ove
     return null;
   }
   d.trip.count("refused", refusalLabel(c, req.headers.get("user-agent")));
+  if (m === null) return new Response(null, { status: 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Retry-After": String(RETRY_AFTER_S) } });
   const lang = isLang(m[1] ?? "") ? (m[1] as Lang) : DEFAULT_LANG;
   const headers = new Headers({
     "Content-Type": "text/html; charset=utf-8",
