@@ -122,6 +122,24 @@ describe("the visual run's progress and stall watchdog (v0.14.0: 14 silent minut
     expect(stalls).toEqual(["page /de 375 dark"]);
   });
 
+  it("names the action within a step a stall sits in, without a line of its own, its clock reset", () => {
+    let now = 0;
+    const out: string[] = [];
+    const stalls: string[] = [];
+    const w = progressWatch(1_000, (l) => out.push(l), (phase) => stalls.push(phase), () => now);
+    w.step("page /de 375 light");
+    now = 900;
+    w.sub("the navigation");
+    now = 1_800; // 1.8 s since the step, 0.9 s since its action
+    w.check();
+    expect(stalls).toEqual([]);
+    w.sub("the fonts and two frames");
+    now = 2_801;
+    w.check();
+    expect(stalls).toEqual(["page /de 375 light › the fonts and two frames"]);
+    expect(out).toEqual(["· visual +0.0 s: page /de 375 light"]);
+  });
+
   it("names a stall before anything started as the start, and stops well inside the job's 15 minutes", () => {
     let now = 0;
     const stalls: string[] = [];

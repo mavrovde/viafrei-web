@@ -133,7 +133,9 @@ async function unfold(page: Page): Promise<void> {
 }
 
 async function settled(page: Page): Promise<void> {
+  mark("the load event");
   await page.waitForLoadState("load");
+  mark("the fonts and two frames");
   // bounded (two-second rule): a browser that never settles is a named failure, not a hang until the job's timeout
   await page.evaluate(async () => {
     const settle = (async () => {
@@ -186,17 +188,29 @@ async function roomAbove(page: Page, where: string, panel: string): Promise<void
  */
 export const VISUAL_STALL_MS = 90_000;
 
-/** The run's progress line and its watchdog: `step` names what starts now; a phase older than `stallMs` ends the run. */
-export function progressWatch(stallMs: number, out: (line: string) => void, onStall: (phase: string) => void, clock: () => number = () => performance.now()): { readonly step: (what: string) => void; readonly check: () => void } {
+/** The action within the current shot, for the watchdog's stall line (`progressWatch`'s `sub`, set by the run). */
+let mark: (what: string) => void = () => undefined;
+
+/**
+ * The run's progress line and its watchdog: `step` names what starts now (a line), `sub` the action within it (no line,
+ * it only sharpens the stall's name); a phase older than `stallMs` ends the run.
+ */
+export function progressWatch(stallMs: number, out: (line: string) => void, onStall: (phase: string) => void, clock: () => number = () => performance.now()): { readonly step: (what: string) => void; readonly sub: (what: string) => void; readonly check: () => void } {
   const started = clock();
-  let phase = "starting";
+  let base = "starting";
+  let phase = base;
   let since = started;
   let stalled = false;
   return {
     step: (what) => {
+      base = what;
       phase = what;
       since = clock();
       out(`· visual +${((since - started) / 1000).toFixed(1)} s: ${what}`);
+    },
+    sub: (what) => {
+      phase = `${base} › ${what}`;
+      since = clock();
     },
     check: () => {
       if (stalled || clock() - since <= stallMs) return;
@@ -232,7 +246,9 @@ export async function steadyShot(take: () => Promise<Buffer>, accept: (png: Buff
 
 /** A page in a fresh context whose `Date.now()` is `FROZEN_AT` from the first script on (timers still run). */
 export async function frozenPage(ctx: BrowserContext): Promise<Page> {
+  mark("the page opens");
   const page = await ctx.newPage();
+  mark("the page's clock is frozen");
   await page.clock.setFixedTime(FROZEN_AT);
   return page;
 }
@@ -270,6 +286,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   });
   setInterval(watch.check, 1_000).unref();
   const step = watch.step;
+  mark = watch.sub;
   // The stand-in is in this process and plants its reads (a warning's window, a price's age, a Stand) relative to the
   // process clock. On the real clock a baseline encoded the hour it was recorded at (the place stations shot passed in
   // the evening and failed from Berlin midnight, on the unchanged main too), so this process's clock starts at the
@@ -342,6 +359,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   /** One shot of `name`, steady; null (and its line, exit 2) when the page never settled. */
   const shoot = async (name: string, take: () => Promise<Buffer>): Promise<Buffer | null> => {
     try {
+      mark("the screenshot");
       const png = await steadyShot(take, update ? undefined : (p) => matches(p, name));
       if (!update && actualDir !== "" && !matches(png, name)) {
         mkdirSync(actualDir, { recursive: true });
@@ -367,13 +385,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     for (const p of PAGES) for (const lang of LANGS) for (const width of WIDTHS) for (const scheme of SCHEMES) {
       const path = pathFor(p.id, lang);
       step(`page ${path} ${String(width)} ${scheme}`);
+      mark("the context opens");
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
-      await page.goto(`http://127.0.0.1:18990${path}`, { waitUntil: "networkidle" });
+      mark("the navigation"); await page.goto(`http://127.0.0.1:18990${path}`, { waitUntil: "networkidle" });
       await settled(page);
       const name = shotName(path, width, scheme);
       const png = await shoot(name, () => page.screenshot({ fullPage: true, animations: "disabled", mask: PAGE_MASKS.map((m) => page.locator(m)) }));
-      await ctx.close();
+      mark("the context closes"); await ctx.close();
       shots++;
       if (png !== null) judgeShot(name, png);
     }
@@ -381,7 +400,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       step(`menu ${where} ${lang} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
-      await page.goto(`http://127.0.0.1:18990${pathFor("start", lang)}`, { waitUntil: "networkidle" });
+      mark("the navigation"); await page.goto(`http://127.0.0.1:18990${pathFor("start", lang)}`, { waitUntil: "networkidle" });
       await settled(page);
       // The foot's menu is anchored (review N1): everything laid out before the footer is taken out of the flow, so
       // the footer starts at the page's top and its panel lands on the same pixels whatever the home's height above
@@ -392,7 +411,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (where === ".site-foot") await roomAbove(page, where, ".langmenu__panel");
       const name = menuShotName(where, lang, width, scheme);
       const png = await shoot(name, () => page.locator(`${where} .langmenu__panel`).screenshot({ animations: "disabled" }));
-      await ctx.close();
+      mark("the context closes"); await ctx.close();
       shots++;
       if (png !== null) judgeShot(name, png);
     }
@@ -400,7 +419,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       step(`quiet ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
-      await page.goto(`http://127.0.0.1:18990${motorwayPath("de", QUIET_ROAD)}`, { waitUntil: "networkidle" });
+      mark("the navigation"); await page.goto(`http://127.0.0.1:18990${motorwayPath("de", QUIET_ROAD)}`, { waitUntil: "networkidle" });
       await settled(page);
       // The fuel block above reads its prices when it comes into view (2.4.3): bring it into view and let its answer
       // replace the loading line BEFORE the shot, or the shot catches the row mid-move (1.6 % between two renders).
@@ -409,7 +428,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       // only the visible time: a closed chip's <time> has no box, and masking it painted over the words
       const name = quietShotName(width, scheme);
       const png = await shoot(name, () => page.locator("#mw-quiet").screenshot({ animations: "disabled", mask: [page.locator("#mw-quiet time:visible")] }));
-      await ctx.close();
+      mark("the context closes"); await ctx.close();
       shots++;
       if (png !== null) judgeShot(name, png);
     }
@@ -420,8 +439,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const page = await frozenPage(ctx);
       const base = map ? "http://127.0.0.1:18991" : "http://127.0.0.1:18990";
       // the page each lamp speaks for, first: the A2 for the card's related row, the A1 for the map's shield at the AD
-      await page.goto(`${base}${motorwayPath("de", map ? "A1" : "A2")}`, { waitUntil: "load" });
-      await page.goto(`${base}${motorwayPath("de", RELATED_ROAD)}`, { waitUntil: "networkidle" });
+      mark("the navigation"); await page.goto(`${base}${motorwayPath("de", map ? "A1" : "A2")}`, { waitUntil: "load" });
+      mark("the navigation"); await page.goto(`${base}${motorwayPath("de", RELATED_ROAD)}`, { waitUntil: "networkidle" });
       await settled(page);
       const target = map ? page.locator("#motorway-around svg.mwa__svg") : page.locator("#mwk-crossings");
       if (map) await page.waitForSelector("#motorway-around svg.mwa__svg .mwc-links a", { timeout: 2_000 });
@@ -431,7 +450,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       await target.scrollIntoViewIfNeeded();
       const name = relatedShotName(what, width, scheme);
       const png = await shoot(name, () => target.screenshot({ animations: "disabled", mask: [page.locator("#mwk-crossings time:visible, #motorway-around time:visible")] }));
-      await ctx.close();
+      mark("the context closes"); await ctx.close();
       shots++;
       if (png !== null) judgeShot(name, png);
     }
@@ -439,14 +458,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       step(`board ${b.what} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
-      await page.goto(`http://127.0.0.1:18992${b.path}`, { waitUntil: "networkidle" });
+      mark("the navigation"); await page.goto(`http://127.0.0.1:18992${b.path}`, { waitUntil: "networkidle" });
       await settled(page);
       await unfold(page);
       const target = page.locator(b.card);
       await target.scrollIntoViewIfNeeded();
       const name = boardShotName(b.what, width, scheme);
       const png = await shoot(name, () => target.screenshot({ animations: "disabled", mask: BOARD_MASKS.map((m) => page.locator(`${b.card} ${m}`)) }));
-      await ctx.close();
+      mark("the context closes"); await ctx.close();
       shots++;
       if (png !== null) judgeShot(name, png);
     }
@@ -454,14 +473,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       step(`charging filter ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width: CHARGING_FILTER_SHOT.width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
-      await page.goto(`http://127.0.0.1:18990${CHARGING_FILTER_SHOT.path}`, { waitUntil: "networkidle" });
+      mark("the navigation"); await page.goto(`http://127.0.0.1:18990${CHARGING_FILTER_SHOT.path}`, { waitUntil: "networkidle" });
       await settled(page);
       await unfold(page);
       const target = page.locator(CHARGING_FILTER_SHOT.card);
       await target.scrollIntoViewIfNeeded();
       const name = chargingFilterShotName(scheme);
       const png = await shoot(name, () => target.screenshot({ animations: "disabled", mask: BOARD_MASKS.map((m) => page.locator(`${CHARGING_FILTER_SHOT.card} ${m}`)) }));
-      await ctx.close();
+      mark("the context closes"); await ctx.close();
       shots++;
       if (png !== null) judgeShot(name, png);
     }
