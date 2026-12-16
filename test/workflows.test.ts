@@ -233,7 +233,7 @@ describe("the workflows", () => {
   });
 
   it("run on the Node of the image", () => {
-    const docker = /^FROM (?:--platform=\S+ )?node:(\d+\.\d+\.\d+)-/mu.exec(read("Dockerfile"))?.[1];
+    const docker = /^FROM (?:--platform=\S+ )?mirror\.gcr\.io\/library\/node:(\d+\.\d+\.\d+)-/mu.exec(read("Dockerfile"))?.[1];
     expect(docker).toMatch(/^\d+\.\d+\.\d+$/u);
     const seen = files.flatMap((f) => [...text(f).matchAll(/(?:node-version|NODE_VERSION):\s*(?!\$\{)(\S+)/gu)].map((m) => `${f} ${m[1] ?? ""}`));
     expect(seen.length).toBeGreaterThan(3);
@@ -243,17 +243,49 @@ describe("the workflows", () => {
   it("run every third-party image by digest (the ones CONTRIBUTING.md says are bumped by hand)", () => {
     const sources = files.map((f) => `.github/workflows/${f}`).concat(["Dockerfile", "docker-compose.yml", "scripts/zap-scan.sh"]);
     const all = sources.map((p) => read(p)).join("\n");
-    for (const image of ["zaproxy/zap-stable", "postgis/postgis"]) {
-      const refs = [...all.matchAll(new RegExp(`(?:^|[\\s="])(${image.replace("/", "\\/")}(?::[\\w.-]+)?)(@sha256:[0-9a-f]{64})?`, "gmu"))];
+    for (const image of ["mirror.gcr.io/zaproxy/zap-stable", "mirror.gcr.io/postgis/postgis", "mirror.gcr.io/moby/buildkit", "mirror.gcr.io/tonistiigi/binfmt"]) {
+      const refs = [...all.matchAll(new RegExp(`(?:^|[\\s="])(${image.replaceAll(".", "\\.").replaceAll("/", "\\/")}(?::[\\w.-]+)?)(@sha256:[0-9a-f]{64})?`, "gmu"))];
       expect(refs.length, `${image} is used nowhere`).toBeGreaterThan(0);
       for (const r of refs) expect(r[2], `${r[1] ?? ""} is not pinned by digest`).toBeDefined();
     }
     const from = [...read("Dockerfile").matchAll(/^FROM (?:--platform=\S+ )?(\S+)/gmu)].map((m) => m[1] ?? "");
     expect(from.length).toBe(3); // the default carry stage (viafrei-web#36), the build, the runtime
     expect(new Set(from).size, "every stage is the one pinned node").toBe(1);
-    for (const f of from) expect(f).toMatch(/^node:[\w.-]+@sha256:[0-9a-f]{64}$/u);
+    for (const f of from) expect(f).toMatch(/^mirror\.gcr\.io\/library\/node:[\w.-]+@sha256:[0-9a-f]{64}$/u);
     // The build stage runs natively; under QEMU the arm64 build overran the publish limit (v0.1.0).
-    expect(read("Dockerfile")).toMatch(/^FROM --platform=\$BUILDPLATFORM node:\S+ AS build$/mu);
+    expect(read("Dockerfile")).toMatch(/^FROM --platform=\$BUILDPLATFORM mirror\.gcr\.io\/library\/node:\S+ AS build$/mu);
+  });
+
+  it("pull no image from Docker Hub: every image of a workflow, script, compose file or Dockerfile names mirror.gcr.io, ghcr.io or mcr.microsoft.com", () => {
+    const sources = execFileSync("git", ["ls-files", "--", ".github/workflows", "scripts", "Dockerfile*", "*compose*.yml", "*compose*.yaml"], { encoding: "utf8" })
+      .split("\n")
+      .filter((p) => /\.(ya?ml|sh|mjs|js|ts)$|(^|\/)Dockerfile[^/]*$/u.test(p) && !/\.test\./u.test(p));
+    expect(sources.length).toBeGreaterThan(10);
+    const allowed = /^(?:mirror\.gcr\.io|ghcr\.io|mcr\.microsoft\.com)\//u;
+    // a reference is a FROM, an image: or image= value, a NAME=... assignment pinned by digest, or anything pinned by digest
+    const shapes = [
+      /^FROM (?:--platform=\S+ )?(\S+)/gmu,
+      /^[ \t]*image:[ \t]*["']?([^\s"']+)/gmu,
+      /\bimage=([^\s"',]+)/gu,
+      /(?:^|[\s="'(])([\w.-]+(?:\/[\w.-]+)+(?::[\w.-]+)?@sha256:[0-9a-f]{64})/gmu,
+      /(?:^|[\s="'(])([\w.-]+(?::[\w.-]+)?@sha256:[0-9a-f]{64})/gmu,
+    ];
+    // built here (viafrei-web:…), a stage name, or a value the job or script fills in
+    const local = /^(?:\$|viafrei-web[:@]|[a-z][\w-]*$)/u;
+    let seen = 0;
+    for (const p of sources) {
+      const t = read(p);
+      for (const re of shapes) {
+        for (const m of t.matchAll(re)) {
+          const ref = m[1] ?? "";
+          if (local.test(ref)) continue;
+          seen++;
+          expect(ref, `${p}: ${ref} is pulled from Docker Hub`).toMatch(allowed);
+        }
+      }
+    }
+    expect(seen, "no image reference was read at all").toBeGreaterThan(8);
+    expect(sources.map((p) => read(p)).join("\n")).not.toMatch(/\bdocker\.io\//u);
   });
 
   it("install actionlint, trivy and gitleaks from their GitHub release, each pinned by version and sha256, never from Docker Hub", () => {

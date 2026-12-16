@@ -91,14 +91,21 @@ it shows.
 
 ### Images bumped by hand
 
-Pinned by digest inside a `run:` line, a script or the compose file where
-Dependabot does not look (`test/workflows.test.ts` refuses one without a
-digest):
+Pinned by digest inside a `run:` line, a script, a workflow input or the compose
+file where Dependabot does not look (`test/workflows.test.ts` refuses one without a
+digest). Every image comes from `mirror.gcr.io` (Docker Hub's anonymous cache: the
+same digest, without the Docker Hub login the runners' pulls were refused for on
+2026-12-16), `ghcr.io` or `mcr.microsoft.com`, never from Docker Hub itself;
+`test/workflows.test.ts` refuses an image of any other registry in a workflow,
+script, compose file or Dockerfile:
 
 | Image | Used by | Where it is pinned |
 |---|---|---|
-| `zaproxy/zap-stable` | the DAST scan | `scripts/zap-scan.sh` |
-| `postgis/postgis` | the stack's throwaway database | `docker-compose.yml` |
+| `mirror.gcr.io/library/node` | every stage of the image | `Dockerfile` |
+| `mirror.gcr.io/zaproxy/zap-stable` | the DAST scan | `scripts/zap-scan.sh` |
+| `mirror.gcr.io/postgis/postgis` | the stack's throwaway database | `docker-compose.yml` |
+| `mirror.gcr.io/moby/buildkit` | every `setup-buildx-action` | `.github/workflows/*.yml` (`driver-opts`) |
+| `mirror.gcr.io/tonistiigi/binfmt` | the release's `setup-qemu-action` | `.github/workflows/release.yml` |
 
 ### Tools bumped by hand
 
