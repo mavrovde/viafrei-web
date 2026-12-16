@@ -281,6 +281,17 @@ describe("the workflows", () => {
     }
   });
 
+  it("scan the full history with gitleaks: no fetch in its job, the base checked present, a shallow clone refused", () => {
+    const t = text("security.yml");
+    const job = t.slice(t.indexOf("\n  gitleaks:\n"), t.indexOf("\n  gitleaks:\n") + t.slice(t.indexOf("\n  gitleaks:\n") + 1).search(/\n {2}[\w-]+:\n/u) + 1);
+    expect(job).toContain("fetch-depth: 0");
+    expect(job).not.toMatch(/git fetch/u);
+    expect(job).toContain('git cat-file -e "$PR_BASE^{commit}" ||');
+    const shallow = job.indexOf('[ "$(git rev-parse --is-shallow-repository)" != false ]');
+    expect(shallow).toBeGreaterThan(-1);
+    expect(shallow).toBeLessThan(job.indexOf('"$gitleaks" git .'));
+  });
+
   it("run trivy from an empty directory and refuse an ignore or configuration file in the tree", () => {
     const t = text("ci.yml");
     const step = t.slice(t.indexOf("- name: Trivy (HIGH and CRITICAL fail)"), t.indexOf("- name: Upload SARIF to code scanning"));

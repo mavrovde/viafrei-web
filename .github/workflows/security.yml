@@ -156,14 +156,15 @@ jobs:
       # in it would silence a finding with no review of the exception.
       # The tool installer judges from the BASE revision on a pull request, as .gitleaks.toml does, so a pull
       # request cannot hand this job a scanner of its own; the pull request's own copy only when the base has
-      # none (the bootstrap). A base that cannot be fetched fails the step, never falls back to the head's copy.
+      # none (the bootstrap). A base missing from the clone fails the step, never falls back to the head's copy.
       - name: The tool installer (the base revision's on a pull request)
         env:
           EVENT: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ "$EVENT" = pull_request ]; then
-            git fetch --quiet --no-tags --depth=1 origin "$PR_BASE"
+            # fetch-depth: 0 already holds the base; no fetch here (a --depth fetch would make the clone shallow)
+            git cat-file -e "$PR_BASE^{commit}" || { echo "::error::the base revision $PR_BASE is not in the clone"; exit 1; }
             if git cat-file -e "$PR_BASE:scripts/ci-tool.sh" 2> /dev/null; then
               git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"
               echo "ci-tool: the base revision's installer"
@@ -196,6 +197,11 @@ jobs:
           fi
           # 8.30.1, the release binary checked against its sha256 (the installer above), not the Docker Hub image
           gitleaks="$(bash "$RUNNER_TEMP/ci-tool.sh" gitleaks)"
+          # the full history or nothing: a shallow clone would scan less than --all promises
+          if [ "$(git rev-parse --is-shallow-repository)" != false ]; then
+            echo "::error::the clone is shallow; gitleaks scans the full history only"
+            exit 1
+          fi
           "$gitleaks" git . --config "$cfg" --redact --no-banner --exit-code 1 --log-opts="--all"
 
   zap:
