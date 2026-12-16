@@ -465,6 +465,13 @@ export type CachedReadOptions = {
    * with more left is answered without asking. A failed ask leaves the held copy as it was.
    */
   readonly aheadMs?: number;
+  /**
+   * How long this read may wait for a permit and call, when longer than its call (`crawlerWaitMs`): a motorway's whole
+   * list (`readConditionsPages`, web 0.12.13) waits in its lane's queue through what is left of the list's own deadline,
+   * as a verified crawler's read waits through its page budget; its call, once it holds a permit, still ends at
+   * `maxTimeoutMs`. Waiting holds no permit, and the lanes' order and shares stay as they are.
+   */
+  readonly waitMs?: number;
 };
 
 export type ApiCacheOptions = {
@@ -568,8 +575,25 @@ export function cacheKey(url: string): string {
  * caller's `timeoutMs`, what is left of its page budget (`withinBudget`), so it waits behind a full limiter instead of
  * failing at the cache's two seconds; its call is still `callMs` at most. Anyone else's is `callMs`, as before.
  */
-export function crawlerWaitMs(timeoutMs: number | undefined, callMs: number): number {
-  return currentAgentClass() === "search" && timeoutMs !== undefined && timeoutMs > callMs ? timeoutMs : callMs;
+export function crawlerWaitMs(timeoutMs: number | undefined, callMs: number, waitMs?: number): number {
+  if (currentAgentClass() === "search" && timeoutMs !== undefined && timeoutMs > callMs) return timeoutMs;
+  // a read that asks for a longer wait of its own (`CachedReadOptions.waitMs`): the whole list's later pages
+  return waitMs !== undefined && waitMs > callMs ? waitMs : callMs;
+}
+
+/**
+ * The request's signal (its client gone), for a read that may queue through more than its call (a verified crawler's
+ * or a longer wait's, `crawlerWaitMs`): only that one caller's give-up, never a shared read's (security review of
+ * web#208: a client that left must not abort the read for the others joined on its key).
+ */
+function givenUpBy(timeoutMs: number, callMs: number): AbortSignal | undefined {
+  return currentAgentClass() === "search" || timeoutMs > callMs ? currentRequestSignal() : undefined;
+}
+
+/** Either signal, or both as one; none when neither is given. */
+function anyOf(a: AbortSignal | undefined, b: AbortSignal | undefined): AbortSignal | undefined {
+  if (a === undefined) return b;
+  return b === undefined ? a : AbortSignal.any([a, b]);
 }
 
 export function createApiCache(o: ApiCacheOptions): ApiCache {
@@ -652,12 +676,13 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   // on the request's page line
   // `stop`: every caller gave the read up (`CachedReadOptions.signal`): queued, it leaves the queue; in flight, its call is
   // aborted. Neither is a refusal, so neither is counted as the limiter's.
-  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number, callMs: number = timeoutMs, stop?: AbortSignal): Promise<Read> => {
+  // `gone`: the one caller's client is gone (`givenUpBy`): queued, the read leaves the queue. Only an unshared read (a
+  // visitor's, a never-cached path) passes it: a shared read is one caller's no more, so its callers give it up through
+  // `waitOn`, and it stops only when none is left waiting (`stop`)
+  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number, callMs: number = timeoutMs, stop?: AbortSignal, gone?: AbortSignal): Promise<Read> => {
     const t0 = performance.now();
     const waitMs = timeoutMs - LIMITER_MIN_START_MS;
-    // a verified crawler's read may queue through its whole budget, so it leaves the queue when its client is gone
-    const gone = currentAgentClass() === "search" ? currentRequestSignal() : undefined;
-    const waitSignal = gone === undefined ? stop : stop === undefined ? gone : AbortSignal.any([gone, stop]);
+    const waitSignal = anyOf(gone, stop);
     const release = await limiter.acquire(lane, waitMs, permits, waitSignal);
     if (stop?.aborted === true) {
       release?.();
@@ -849,16 +874,18 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const url = apiUrlOf(o.baseUrl, path, params, opt.apiLang);
     // the API call's own deadline; a verified crawler's read may wait longer for its permit (`crawlerWaitMs`)
     const callMs = Math.min(opt.timeoutMs ?? maxTimeoutMs, maxTimeoutMs);
-    const timeoutMs = crawlerWaitMs(opt.timeoutMs, callMs);
+    const timeoutMs = crawlerWaitMs(opt.timeoutMs, callMs, opt.waitMs);
     const policy = ANSWER_HELD[path] ?? o.rules?.[path] ?? defaultRule;
     const consent = (params as Readonly<Record<string, unknown>> | undefined)?.[CONSENT_PARAM] !== undefined;
     if (opt.visitor === true || consent || policy === "never" || NEVER_CACHED.has(path)) {
       // a per-visitor read is never the background's: a visitor waits on it
-      const r = await read(url, path, null, timeoutMs, opt.essential === true || opt.first === true ? "first" : "card", opt.permits ?? 1, callMs, opt.signal);
+      const r = await read(url, path, null, timeoutMs, opt.essential === true || opt.first === true ? "first" : "card", opt.permits ?? 1, callMs, opt.signal, givenUpBy(timeoutMs, callMs));
       if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
       return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
     }
     const key = cacheKey(url);
+    // this caller's own give-up: its option's signal and, for a long wait, its client gone; never the shared read's
+    const giveUp = anyOf(givenUpBy(timeoutMs, callMs), opt.signal);
     const running = inflight.get(key);
     if (running !== undefined) {
       // a visitor never waits on an ahead refresh while the copy it refreshes is fresh: the copy answers
@@ -872,20 +899,20 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // within the rule's stale time, else an error; any other running read is joined as before
       const ownMs = Math.ceil(timeoutMs);
       if (!running.crawler || now() + ownMs >= running.endsAt) {
-        const joined = (await waitOn(running, opt.signal, key, policy)) as CachedAnswer<T>;
+        const joined = (await waitOn(running, giveUp, key, policy)) as CachedAnswer<T>;
         // a verified crawler that joined a shorter read (a person's) does not take that read's miss as its own: with
         // its budget left past a permit's minimum it reads the key itself, once, within what is left
         const left = timeoutMs - (now() - t0);
         const missed = joined.state === "error" || joined.state === "stale";
         if (!rejoin || running.crawler || timeoutMs <= callMs || !missed || left <= LIMITER_MIN_START_MS) return joined;
-        return get<T, P>(path, params, { ...opt, timeoutMs: left }, false);
+        return get<T, P>(path, params, { ...opt, timeoutMs: left, ...(opt.waitMs === undefined ? {} : { waitMs: left }) }, false);
       }
       let timer: ReturnType<typeof setTimeout> | undefined;
       const own = new Promise<CachedAnswer<unknown>>((resolve) => {
         timer = setTimeout(() => resolve(missOf(key, policy)), ownMs);
       });
       try {
-        return (await Promise.race([waitOn(running, opt.signal, key, policy), own])) as CachedAnswer<T>;
+        return (await Promise.race([waitOn(running, giveUp, key, policy), own])) as CachedAnswer<T>;
       } finally {
         clearTimeout(timer);
       }
@@ -901,7 +928,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const flight: Flight = { p, ahead, endsAt: now() + timeoutMs, crawler: timeoutMs > callMs, stop, waiting: 0, kept: false };
     settled.flight = flight;
     inflight.set(key, flight);
-    return (await waitOn(flight, opt.signal, key, policy)) as CachedAnswer<T>;
+    return (await waitOn(flight, giveUp, key, policy)) as CachedAnswer<T>;
   };
   return {
     get: <T, P extends ApiGetPath = ApiGetPath>(path: P, params: ApiParams<P> | undefined, opt: CachedReadOptions) => get<T, P>(path, params, opt, true),

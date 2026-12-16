@@ -14,9 +14,9 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
-import { resolveMotorwayPage, wholeListOf } from "../src/lib/motorway-page.js";
+import { resolveMotorwayPage, resolveMotorwayPageStreamed, wholeListOf } from "../src/lib/motorway-page.js";
 import { CUT_CARD_CLASS } from "../src/blocks/motorway-card-pager.js";
-import { MOTORWAY_PAGER_PAGES_MAX } from "../src/blocks/motorway-pager.js";
+import { MOTORWAY_PAGER_PAGES_MAX, MOTORWAY_WHOLE_LIST_BUDGET_MS } from "../src/blocks/motorway-pager.js";
 import { exitEntriesOf } from "../src/lib/sitemap-api.js";
 import { exitsLangXml } from "../src/site/sitemaps.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
@@ -725,6 +725,52 @@ describe("an exit page's API reads", () => {
     expect(paths).not.toContain("/v1/place-cards");
     expect(paths.filter((p) => p === "/v1/location")).toHaveLength(1);
     expect(paths).toHaveLength(26);
+  });
+
+  it("web 0.12.13: the whole list's reads get what is left of its own deadline, not the page's per-read timeout", async () => {
+    // prod 2026-12-16 on 0.12.12: /uk/autobahn/a7?closures=99 still cut, each later page given up (503 deadline-exhausted,
+    // client gone) at the route's per-read timeout, itself cut to the page's two seconds
+    const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
+    mocks.push(m);
+    const real = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    const asked: (number | undefined)[] = [];
+    const cache: ApiCache = {
+      ...real,
+      get: ((path: string, params: Record<string, unknown> | undefined, o: CachedReadOptions = {}) => {
+        if (path === "/v1/motorways/{road}/conditions") asked.push(o.timeoutMs);
+        return real.get(path as never, params as never, o);
+      }) as ApiCache["get"],
+    };
+    const { cache: catalogue } = cacheOf();
+    const t0 = Date.now();
+    await resolveMotorwayPage("uk", "a3", undefined, new URLSearchParams("closures=99"), { cache, catalogue, timeoutMs: 300, endsAt: t0 + 500 });
+    expect(asked.length).toBeGreaterThan(0);
+    // never the page's 300 ms: the first page within the cache's own ceiling (none given), the later ones what is left
+    // of the whole list's deadline, more than the request's 500 ms and at most its own
+    for (const ms of asked) {
+      if (ms === undefined) continue;
+      expect(ms).toBeGreaterThan(500);
+      expect(ms).toBeLessThanOrEqual(MOTORWAY_WHOLE_LIST_BUDGET_MS);
+    }
+    expect(asked[0]).toBeUndefined();
+    // the same on the streamed path the route takes (web 0.12.13 after #201): the cards are read beside the head
+    asked.length = 0;
+    const streamed = await resolveMotorwayPageStreamed("uk", "a3", undefined, new URLSearchParams("closures=99"), { cache, catalogue, timeoutMs: 300, endsAt: Date.now() + 500 });
+    if (streamed.kind === "page") await streamed.late;
+    expect(streamed.kind).toBe("page");
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked[0]).toBeUndefined();
+    expect(asked.every((ms) => ms === undefined || ms > 500)).toBe(true);
+    // the bare page's one read keeps the page's per-read timeout, on both paths
+    asked.length = 0;
+    const bare = await resolveMotorwayPageStreamed("uk", "a3", undefined, new URLSearchParams(""), { cache, catalogue, timeoutMs: 300, endsAt: Date.now() + 500 });
+    if (bare.kind === "page") await bare.late;
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toBeLessThanOrEqual(300);
+    asked.length = 0;
+    await resolveMotorwayPage("uk", "a3", undefined, new URLSearchParams(""), { cache, catalogue, timeoutMs: 300, endsAt: Date.now() + 500 });
+    expect(asked.length).toBe(1);
+    expect(asked[0]).toBeLessThanOrEqual(300);
   });
 
   it("web 0.12.11: an exit page's own reads, its exit and its Ampel, take the first lane too; its cards do not", async () => {
