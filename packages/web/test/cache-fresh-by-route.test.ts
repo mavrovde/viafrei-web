@@ -42,7 +42,9 @@ describe("the live routes' fresh times", () => {
       ["/v1/motorways/{road}/conditions", 123_000, 603_000],
       ["/v1/motorways/{road}/car-parks", 3_601_000, 21_601_000],
     ];
-    for (const [path, fresh, stale] of own) expect(rules[path], path).toEqual({ freshMs: fresh, maxStaleMs: stale });
+    // a motorway's conditions keep their evicted copy on the stale shelf (`keepStale`); the times are the settings'
+    const shelved = new Set<string>(["/v1/motorways/{road}/conditions"]);
+    for (const [path, fresh, stale] of own) expect(rules[path], path).toEqual({ freshMs: fresh, maxStaleMs: stale, ...(shelved.has(path) ? { keepStale: true } : {}) });
     expect(rules["/v1/place-cards"]).toMatchObject({ freshMs: 124_000, maxStaleMs: 604_000, bareFreshMs: 31_000, honourCacheControl: true });
   });
 

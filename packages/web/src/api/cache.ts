@@ -18,6 +18,10 @@
  *   `HEAP_FACTOR`, plus its key and `ENTRY_OVERHEAD_BYTES`. The factor is measured on fixture-shaped envelopes
  *   (`test/api-cache.test.ts`, AC2). At the budget the least recently used entries are evicted first, so the
  *   cache never grows past it. An entry larger than the whole budget is served but not kept.
+ * - **Route quota and stale shelf** (2026-12-16 final round): one route's entries hold at most `ROUTE_QUOTA_PERCENT` of
+ *   the budget, its own oldest evicted first, so a large route cannot evict the others' reads; the evicted copy of a
+ *   `keepStale` route stays on a shelf of `STALE_SHELF_BYTES` beside the budget until its stale time ends, and is taken
+ *   back by the next read of its key. Both off by default (100 %, 0 bytes).
  * - **Keys**: the exact request URL, and nothing else. A read whose answer depends on the language carries the API's
  *   `lang` in its URL (`apiLang`), so a German copy never answers a request that asks `lang=en`; a read without `lang`
  *   has a body in no language, the same for every page. So the 21 site languages that ask `lang=en` share one read,
@@ -73,6 +77,7 @@ import { currentAgentClass, currentRequestSignal, type AgentClass } from "../lib
 import { apiRequestNow, LIMITER_COLD, LIMITER_PROBLEM, LIMITER_STALE, noteApiMost, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 import { answeredCards } from "./place-cards.js";
+import { readBegins } from "../lib/page-timing.js";
 
 /** How long a copy is served without asking (`freshMs`), and how old the last good copy may be when the API fails. */
 export type CacheRule = {
@@ -108,6 +113,12 @@ export type CacheRule = {
    * copy past its time is never served: no stale copy (`freshMs` and `maxStaleMs` are 0), a failed ask is an error.
    */
   readonly holdByAnswer?: true;
+  /**
+   * An evicted copy (the heap budget or the route's quota) is kept on the cache's stale shelf (`STALE_SHELF_BYTES`,
+   * its own bytes beside the budget) until its stale time ends: the next read of the key asks again with its ETag, and
+   * a read that fails answers it as stale, as if it had never been evicted. With a shelf of 0 bytes it has no effect.
+   */
+  readonly keepStale?: true;
 };
 /** A part's last good answer (`CacheRule.partsOf`) and its age. */
 export type HeldPart = { readonly value: unknown; readonly ageMs: number };
@@ -424,7 +435,9 @@ export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> 
   "/v1/motorways/{road}/parking-options": { freshMs: SETTINGS.parkingFreshMs, maxStaleMs: SETTINGS.parkingMaxStaleMs },
   "/v1/charging-options": { freshMs: SETTINGS.chargingFreshMs, maxStaleMs: SETTINGS.chargingMaxStaleMs },
   "/v1/motorways/{road}/charging": { freshMs: SETTINGS.chargingFreshMs, maxStaleMs: SETTINGS.chargingMaxStaleMs },
-  "/v1/motorways/{road}/conditions": { freshMs: SETTINGS.conditionsFreshMs, maxStaleMs: SETTINGS.conditionsMaxStaleMs },
+  "/v1/motorways/{road}/conditions": { freshMs: SETTINGS.conditionsFreshMs, maxStaleMs: SETTINGS.conditionsMaxStaleMs, keepStale: true },
+  // a junction's exit page: the default times, its evicted copy kept on the stale shelf (2026-12-16: 840 reads, 58 held)
+  "/v1/motorways/{road}/exits/{exitId}": { ...DEFAULT_RULE, keepStale: true },
   // the sites along a road (OpenStreetMap's car parks, no live field): the list changes rarely
   "/v1/motorways/{road}/car-parks": { freshMs: SETTINGS.siteListsFreshMs, maxStaleMs: SETTINGS.siteListsMaxStaleMs },
   // the bundle: its own max-age up to `placeCardsFreshMs`; one with none (no-store, kept for a card that answered)
@@ -442,6 +455,13 @@ const ROUTES_LINE_ON = SETTINGS.apiCacheRoutesLine;
  * never evicted, so the cache's total held heap can pass its budget by at most this cap.
  */
 export const PIN_SHARE_PERCENT = SETTINGS.apiCachePinPercent;
+/**
+ * The share of a cache's heap budget, percent, one route's entries may hold together: past it the route's own least
+ * recently used entries are evicted first, so one large route cannot evict every other route's reads (100: none).
+ */
+export const ROUTE_QUOTA_PERCENT = SETTINGS.apiCacheRouteQuotaPercent;
+/** The heap, bytes, a cache keeps beside its budget for the evicted copies of the `keepStale` routes (0: none). */
+export const STALE_SHELF_BYTES = SETTINGS.apiCacheStaleShelfBytes;
 
 /**
  * A cache's heap budget, bytes: `HEAP_SHARES.api` of the old space `oldSpaceBytes`, at most `DEFAULT_BUDGET_BYTES`,
@@ -576,13 +596,17 @@ export type ApiCacheOptions = {
    * `PIN_SHARE_PERCENT`): an answer of a pinned key that would pass it is kept as any other, evictable, and logged.
    */
   readonly pinPercent?: number;
+  /** The share of the heap budget, percent, one route's entries may hold together (default `ROUTE_QUOTA_PERCENT`). */
+  readonly routeQuotaPercent?: number;
+  /** The stale shelf's bytes for the evicted copies of the `keepStale` routes (default `STALE_SHELF_BYTES`; 0: none). */
+  readonly staleShelfBytes?: number;
   /** What of an answer of `path` is kept and handed on (default: all of it). It must keep what every reader of `path` reads. */
   readonly trim?: (path: ApiGetPath, envelope: ApiEnvelope<unknown>) => ApiEnvelope<unknown>;
 };
 
 export type ApiCache = {
   readonly get: <T, P extends ApiGetPath = ApiGetPath>(path: P, params: ApiParams<P> | undefined, o: CachedReadOptions) => Promise<CachedAnswer<T>>;
-  readonly stats: () => { readonly entries: number; readonly bytes: number; readonly budgetBytes: number; readonly apiCalls: number; readonly pinned: number; readonly pinnedBytes: number };
+  readonly stats: () => { readonly entries: number; readonly bytes: number; readonly budgetBytes: number; readonly apiCalls: number; readonly pinned: number; readonly pinnedBytes: number; readonly shelved: number; readonly shelfBytes: number };
   /**
    * Pins one exact key (the URL `get` reads with these arguments): its answer is never evicted by the heap budget while
    * the pinned entries stay within their share (`ApiCacheOptions.pinPercent`). The home's keeper pins its own keys, one
@@ -693,12 +717,22 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   const pinPercent = o.pinPercent ?? PIN_SHARE_PERCENT;
   if (!(pinPercent > 0 && pinPercent <= 100)) throw new Error("api cache: the pinned share must be a percentage above zero");
   const pinCapBytes = Math.floor((budgetBytes * pinPercent) / 100);
+  const routeQuotaPercent = o.routeQuotaPercent ?? ROUTE_QUOTA_PERCENT;
+  if (!(Number.isInteger(routeQuotaPercent) && routeQuotaPercent > 0 && routeQuotaPercent <= 100)) throw new Error("api cache: the route quota must be a whole percentage above zero");
+  const routeQuotaBytes = Math.floor((budgetBytes * routeQuotaPercent) / 100);
+  const shelfCapBytes = o.staleShelfBytes ?? STALE_SHELF_BYTES;
+  if (!(Number.isInteger(shelfCapBytes) && shelfCapBytes >= 0)) throw new Error("api cache: the stale shelf must be whole bytes, zero or more");
+  // the held bytes by route (the quota), and the evicted copies of the `keepStale` routes (least recently shelved first)
+  const routeBytes = new Map<ApiGetPath | undefined, number>();
+  const shelf = new Map<string, Entry>();
+  let shelfBytes = 0;
   const pinnedKeys = new Set<string>();
   let pinnedBytes = 0;
   let pinRefusedLoggedAt = Number.NEGATIVE_INFINITY;
   let bytes = 0;
   let apiCalls = 0;
   let evicted = 0;
+  let evictedByQuota = 0;
   let evictionLoggedAt = Number.NEGATIVE_INFINITY;
   const cacheFields = (): { entries: number; bytes: number; budgetBytes: number; oldSpaceBytes: number } => ({ entries: entries.size, bytes, budgetBytes, oldSpaceBytes });
   // the heap the whole process uses beside the cache's own estimate, on each line: what a larger share would leave
@@ -736,8 +770,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     if (o.name === undefined) return;
     evicted += n;
     if (now() - evictionLoggedAt < EVICTION_LOG_INTERVAL_MS) return;
-    logLine(40, { kind: "api_cache_evict", key: o.name, count: evicted, heldMs: Math.round(evictedAgeMs / evicted), heap: heapFields(), cache: cacheFields() }, "api cache at its heap budget: least recently used entries evicted");
+    logLine(40, { kind: "api_cache_evict", key: o.name, count: evicted, byQuota: evictedByQuota, heldMs: Math.round(evictedAgeMs / evicted), shelf: { entries: shelf.size, bytes: shelfBytes, capBytes: shelfCapBytes }, heap: heapFields(), cache: cacheFields() }, "api cache at its heap budget: least recently used entries evicted");
     evicted = 0;
+    evictedByQuota = 0;
     evictedAgeMs = 0;
     evictionLoggedAt = now();
   };
@@ -747,7 +782,51 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     if (e === undefined) return;
     entries.delete(key);
     bytes -= e.bytes;
+    routeBytes.set(e.path, (routeBytes.get(e.path) ?? 0) - e.bytes);
     if (e.pinned === true) pinnedBytes -= e.bytes;
+  };
+  const ruleOf = (path: ApiGetPath | undefined): CachePolicy | undefined => (path === undefined ? undefined : (ANSWER_HELD[path] ?? o.rules?.[path]));
+  // the stale time of a shelved copy, its route's rule's; undefined: its route keeps no copy (no `keepStale` rule)
+  const shelfStaleMs = (e: Entry): number | undefined => {
+    const r = ruleOf(e.path);
+    return r === undefined || r === "never" || r.keepStale !== true ? undefined : r.maxStaleMs;
+  };
+  const withinShelfStale = (e: Entry): boolean => {
+    const staleMs = shelfStaleMs(e);
+    return staleMs !== undefined && now() - e.storedAt <= staleMs;
+  };
+  const unshelve = (key: string): Entry | undefined => {
+    const e = shelf.get(key);
+    if (e === undefined) return undefined;
+    shelf.delete(key);
+    shelfBytes -= e.bytes;
+    return e;
+  };
+  // an evicted copy of a `keepStale` route, still within its stale time, goes to the shelf; the shelf at its cap drops
+  // its oldest copies first, and a copy larger than the whole shelf is not kept
+  const toShelf = (key: string, e: Entry): void => {
+    if (shelfCapBytes === 0 || e.bytes > shelfCapBytes || e.pinned === true || !withinShelfStale(e)) return;
+    unshelve(key);
+    for (const oldest of shelf.keys()) {
+      if (shelfBytes + e.bytes <= shelfCapBytes) break;
+      unshelve(oldest);
+    }
+    shelf.set(key, e);
+    shelfBytes += e.bytes;
+  };
+  // a key's held copy, or its shelved one taken back into the cache while within its stale time
+  const heldOf = (key: string): Entry | undefined => {
+    const held = entries.get(key);
+    if (held !== undefined) return held;
+    const e = unshelve(key);
+    if (e === undefined || !withinShelfStale(e)) return undefined;
+    store(key, e);
+    return entries.get(key);
+  };
+  const evict = (key: string, held: Entry): void => {
+    evictedAgeMs += now() - held.storedAt;
+    drop(key);
+    toShelf(key, held);
   };
   const store = (key: string, e: Entry): void => {
     drop(key);
@@ -760,16 +839,28 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       }
     }
     let n = 0;
-    // least recently used first; a pinned entry (`ApiCache.pin`) is never evicted
+    // the route's quota first: its own least recently used entries make room; an entry larger than the quota is not kept
+    if (routeQuotaBytes < budgetBytes) {
+      if (e.bytes > routeQuotaBytes && e.pinned !== true) return;
+      for (const [oldest, held] of entries) {
+        if ((routeBytes.get(e.path) ?? 0) + e.bytes <= routeQuotaBytes) break;
+        if (held.path !== e.path || held.pinned === true) continue;
+        evict(oldest, held);
+        n++;
+        evictedByQuota++;
+      }
+    }
+    // then the budget: least recently used first; a pinned entry (`ApiCache.pin`) is never evicted
     for (const [oldest, held] of entries) {
       if (bytes + e.bytes <= budgetBytes) break;
       if (held.pinned === true) continue;
-      evictedAgeMs += now() - held.storedAt;
-      drop(oldest);
+      evict(oldest, held);
       n++;
     }
+    unshelve(key);
     entries.set(key, e);
     bytes += e.bytes;
+    routeBytes.set(e.path, (routeBytes.get(e.path) ?? 0) + e.bytes);
     if (e.pinned === true) pinnedBytes += e.bytes;
     if (n > 0) evictedAtBudget(n);
   };
@@ -870,7 +961,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
 
   // a read that did not answer in time: the copy held within the rule's stale time, else an error
   const missOf = (key: string, rule: CacheRule): CachedAnswer<unknown> => {
-    const last = entries.get(key);
+    const last = heldOf(key);
     if (last === undefined) return { state: "error" };
     const age = now() - last.storedAt;
     return age <= rule.maxStaleMs ? { state: "stale", envelope: last.envelope, ageMs: age, ...partsNow(rule, last.parts) } : { state: "error" };
@@ -907,7 +998,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
 
   const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, callMs: number, essential: boolean, first: boolean, permits: number, aheadMs?: number, stop?: AbortSignal): Promise<CachedAnswer<unknown>> => {
     const ahead = aheadMs !== undefined;
-    const held = entries.get(key);
+    const held = heldOf(key);
     // a fresh copy answers; an ahead refresh asks only when the copy has `aheadMs` or less of its fresh time left
     if (held !== undefined && now() - held.storedAt <= held.freshMs && (!ahead || held.freshMs - (now() - held.storedAt) > aheadMs)) {
       touch(key, held);
@@ -1070,8 +1161,16 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     return (await waitOn(flight, giveUp, key, policy)) as CachedAnswer<T>;
   };
   return {
-    get: <T, P extends ApiGetPath = ApiGetPath>(path: P, params: ApiParams<P> | undefined, opt: CachedReadOptions) => get<T, P>(path, params, opt, true),
-    stats: () => ({ entries: entries.size, bytes, budgetBytes, apiCalls, pinned: [...entries.values()].filter((e) => e.pinned === true).length, pinnedBytes }),
+    get: async <T, P extends ApiGetPath = ApiGetPath>(path: P, params: ApiParams<P> | undefined, opt: CachedReadOptions) => {
+      // the page's read wait (`page_timing`): the time any read of the request was pending
+      const ended = readBegins();
+      try {
+        return await get<T, P>(path, params, opt, true);
+      } finally {
+        ended();
+      }
+    },
+    stats: () => ({ entries: entries.size, bytes, budgetBytes, apiCalls, pinned: [...entries.values()].filter((e) => e.pinned === true).length, pinnedBytes, shelved: shelf.size, shelfBytes }),
     pin: (path, params, opt) => {
       pinnedKeys.add(cacheKey(apiUrlOf(o.baseUrl, path, params, opt.apiLang)));
     },

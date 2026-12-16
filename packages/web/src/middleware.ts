@@ -25,6 +25,8 @@ import { overloadDeps } from "./overload/index.js";
 import { passKeyFrom } from "./overload/pass.js";
 import { stagingOf, withStagingRobots } from "./lib/staging.js";
 import { rewrittenStream } from "./lib/html-stream.js";
+import { pageTimingOf } from "./lib/page-timing.js";
+import { SETTINGS } from "./lib/settings.js";
 import { lateScriptsRewriter } from "./lib/late-scripts.js";
 
 /**
@@ -42,6 +44,11 @@ import { lateScriptsRewriter } from "./lib/late-scripts.js";
  * `check_worker_health.sh` go red, and no page is served that reports to
  * nothing or says Clarity runs when it cannot.
  */
+/** 1: each page answered writes its `page_timing` line (WEB_PAGE_TIMING_LINE); 0: none. */
+const PAGE_TIMING_LINE = SETTINGS.pageTimingLine;
+/** The least total, ms, of a page whose `page_timing` line is written (WEB_PAGE_TIMING_MIN_MS; 0: every page). */
+const PAGE_TIMING_MIN_MS = SETTINGS.pageTimingMinMs;
+
 const CLARITY_ID = ((): string | undefined => {
   try {
     return clarityConfigOf(process.env);
@@ -209,6 +216,12 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
   const final = response;
   const logOutcome = (): void => {
     const problems = apiProblemsOf(seen);
+    // the page's time split, read wait and the rest (`lib/page-timing.ts`), when switched on and at least the minimum
+    const ms = Date.now() - t0;
+    if (PAGE_TIMING_LINE === 1 && ms >= PAGE_TIMING_MIN_MS) {
+      const t = pageTimingOf(seen);
+      logLine(30, { kind: "page_timing", key: routeTemplate(context.routePattern), status: final.status, ms, readWaitMs: t.readWaitMs, renderMs: Math.max(0, ms - t.readWaitMs), reads: t.reads }, "a page's time: the wait on its API reads and the rest");
+    }
     if (final.status >= 500) logLine(50, { kind: "route_5xx", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page answered with a server error");
     // #1205: a person's page whose fragment was refused, late or failed is a degraded 200 (`lib/degraded.ts`), never a
     // silent one: the same structured line, at warn, so the refusal stays counted. A page that answered while one of its
