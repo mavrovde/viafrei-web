@@ -192,6 +192,9 @@ export const VISUAL_STALL_MS = 90_000;
 let mark: (what: string) => void = () => undefined;
 /** The page the current shot drives: on a stall its script is paused and the stack it stood in is printed. */
 let current: Page | null = null;
+/** The current page's requests still without an answer, and its navigations, for the stall's report. */
+const pending = new Map<object, string>();
+const navigations: string[] = [];
 
 /** Pauses the page's script through the DevTools protocol and returns its stack, innermost first (empty: nothing ran). */
 async function pageStack(page: Page, waitMs: number): Promise<string[]> {
@@ -262,6 +265,16 @@ export async function frozenPage(ctx: BrowserContext): Promise<Page> {
   mark("the page opens");
   const page = await ctx.newPage();
   current = page;
+  pending.clear();
+  navigations.length = 0;
+  const t0 = performance.now();
+  const at = (): string => `+${((performance.now() - t0) / 1000).toFixed(1)} s`;
+  page.on("request", (r) => pending.set(r, `${r.method()} ${r.url()} (${r.resourceType()}, ${at()})`));
+  page.on("requestfinished", (r) => pending.delete(r));
+  page.on("requestfailed", (r) => pending.delete(r));
+  page.on("framenavigated", (f) => {
+    if (f === page.mainFrame()) navigations.push(`${f.url()} (${at()})`);
+  });
   mark("the page's clock is frozen");
   await page.clock.setFixedTime(FROZEN_AT);
   return page;
@@ -298,6 +311,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     // where the page's own script stood: a busy page never answers an evaluate, but the debugger pauses it
     const stack = current === null ? Promise.resolve([] as string[]) : pageStack(current, 10_000).catch((e: unknown) => [`(no stack: ${(e as Error).message})`]);
     void stack.then((frames) => {
+      console.log(`  the page: ${current?.url() ?? "(none)"}; its navigations: ${navigations.join(" → ") || "(none)"}`);
+      console.log(pending.size === 0 ? "  no request waits for its answer" : `  requests waiting for their answer:\n${[...pending.values()].map((r) => `    ${r}`).join("\n")}`);
       console.log(frames.length === 0 ? "  the page's script: idle (no frame paused within 10 s)" : `  the page's script stood in:\n${frames.map((f) => `    at ${f}`).join("\n")}`);
       for (const stop of stoppers) stop();
       process.exit(2);
