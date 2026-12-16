@@ -348,7 +348,7 @@ describe("2.4.6: a place the ADDRESS names wins over the IP guess (owner, the A4
     expect(page).toContain('around.ip.source === "chosen" ? "chosen" : "ip"');
     const island = readFileSync(join(import.meta.dirname, "..", "src", "location", "island.ts"), "utf8");
     // the island reads the server's source once (`SRC`); "chosen" is still one of the sources that fix the place
-    expect(island).toMatch(/const SRC = cfg\.server\.source;/);
+    expect(island).toMatch(/const SRC = SV\.source;/);
     expect(island).toMatch(/const fixed = [^;]*SRC === "chosen"/);
   });
 });

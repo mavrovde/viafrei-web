@@ -64,8 +64,8 @@ export const DEPARTURES_STEPS_MAX = SETTINGS.departuresStepsMax;
 /** At most this many steps one no-script request opens server-side (`WEB_DEPARTURES_STEPS_PER_REQUEST`), each one read. */
 export const DEPARTURES_STEPS_PER_REQUEST = SETTINGS.departuresStepsPerRequest;
 /** Departures one step shows, and the window it is read in (the API's `per_stop` maximum, its default window). */
-export const DEPARTURES_STEP_SIZE = 8;
-const STEP_READ = { radius_m: 100, limit: 20, per_stop: 15, duration_min: 60 } as const;
+export const DEPARTURES_STEP_SIZE = SETTINGS.departuresStepSize;
+const STEP_READ = { radius_m: SETTINGS.departuresStepRadiusM, limit: SETTINGS.departuresStepLimit, per_stop: SETTINGS.departuresStepPerStop, duration_min: SETTINGS.departuresStepWindowMin } as const;
 
 /**
  * A place page's no-script `?<card>=N` (N 2..99) as `open=<card>:<N>`, or a stop's `?stop=<id>&departures=N`
@@ -303,7 +303,7 @@ function load(d) {
   fetch(url, { credentials: "same-origin" }).then(function (r) {
     if (r.status === 409) {
       say(d.getAttribute("data-refreshed"));
-      setTimeout(function () { location.reload(); }, 1200);
+      setTimeout(function () { location.reload(); }, C.reload);
       return null;
     }
     if (r.status !== 200) throw new Error(String(r.status));
@@ -354,8 +354,11 @@ document.addEventListener("toggle", function (e) {
 }, true);`;
 
 /** The pager's script for a page that carries a pager fold. */
+/** How long a fold whose card changed under it says so before the page reloads (`WEB_PAGER_RELOAD_MS`). */
+const PAGER_RELOAD_MS = SETTINGS.pagerReloadMs;
+
 export function cardPagerScript(): string {
-  return `(${INLINE_SCRIPTS.pager})();`;
+  return `(${INLINE_SCRIPTS.pager})(${JSON.stringify({ reload: PAGER_RELOAD_MS })});`;
 }
 
 /** Whether a fragment carries a pager fold of a card's list (a stop's departures fold, #938 E1, is not one). */

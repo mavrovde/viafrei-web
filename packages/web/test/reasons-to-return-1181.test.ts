@@ -11,6 +11,8 @@ import { contentSecurityPolicy } from "../src/security/csp.js";
 import { manifest, serviceWorkerSource, SW_CACHE, SW_MAX_PAGES, SW_NEVER } from "../src/lib/pwa.js";
 import { commuteScript, sinceMarks, STAR_STORE, starScript } from "../src/lib/star.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
+import { GET as manifestGet } from "../src/pages/manifest.webmanifest.js";
+import { SETTINGS } from "../src/lib/settings.js";
 
 describe("since your last visit (#1181 feature 3)", () => {
   const a = { k: "jam|A|N", l: 10, n: "Köln-Ost" };
@@ -202,5 +204,13 @@ describe("the installable site (#1181 feature 7)", () => {
     expect(serviceWorkerSource()).toContain(JSON.stringify(SW_CACHE));
     expect(serviceWorkerSource()).toContain(`MAX=${String(SW_MAX_PAGES)}`);
     expect(manifest()).toMatchObject({ name: "ViaFrei", start_url: "/", scope: "/", display: "standalone" });
+  });
+  it("the manifest route serves it, cached for the discovery age (WEB_DISCOVERY_MAX_AGE_S, today 3600 s)", async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the route reads nothing of its context
+    const res = await manifestGet({} as any);
+    expect(res.headers.get("content-type")).toBe("application/manifest+json; charset=utf-8");
+    expect(res.headers.get("cache-control")).toBe(`public, max-age=${String(SETTINGS.discoveryMaxAgeS)}`);
+    expect(SETTINGS.discoveryMaxAgeS).toBe(3600);
+    expect(await res.json()).toEqual(manifest());
   });
 });

@@ -71,7 +71,10 @@ export function degradedPage(lang: Lang, url: URL): string {
 }
 
 /** The answer of a page whose fragment was refused, late or failed: a person's degraded 200, anyone else's 503. */
-export function unavailableAnswer(lang: Lang, request: Request, retryAfterS = 60): Response {
+/** The Retry-After of a page's 503 when the API answered nothing for it (`WEB_UNAVAILABLE_RETRY_AFTER_S`). */
+export const UNAVAILABLE_RETRY_AFTER_S = SETTINGS.unavailableRetryAfterS;
+
+export function unavailableAnswer(lang: Lang, request: Request, retryAfterS = UNAVAILABLE_RETRY_AFTER_S): Response {
   if (notAPerson(request.headers)) {
     return new Response(null, { status: 503, headers: { "retry-after": String(retryAfterS), "cache-control": "no-store", [DEGRADED_HEADER]: "1" } });
   }

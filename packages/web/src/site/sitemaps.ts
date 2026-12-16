@@ -44,6 +44,7 @@ import { stationPath } from "./stations.js";
 import { roadPath } from "./roads.js";
 import { statePath } from "./states.js";
 import { codeUnitOrder } from "../lib/text-scan.js";
+import { SETTINGS } from "../lib/settings.js";
 
 /** #49: the languages a sitemap lists — de and en; every other language's sitemap is retired. */
 export const SITEMAP_LANGS: readonly Lang[] = ["de", "en"];
@@ -168,4 +169,6 @@ export function indexFiles(exitsDay: string | null = null, stationsDay: string |
 /** The place files `/sitemap-places.xml` names. */
 export const placeIndexFiles = (): readonly { readonly path: `/${string}`; readonly lastmod: string | null }[] => SITEMAP_LANGS.map((l) => ({ path: placesSitemap(l), lastmod: lastmodOf("place", l) }));
 
-export const XML_HEADERS = { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } as const;
+/** The sitemaps' max-age (`WEB_SITEMAP_MAX_AGE_S`). */
+export const SITEMAP_MAX_AGE_S = SETTINGS.sitemapMaxAgeS;
+export const XML_HEADERS = { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": `public, max-age=${String(SITEMAP_MAX_AGE_S)}` } as const;

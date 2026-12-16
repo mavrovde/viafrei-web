@@ -38,6 +38,7 @@ import { berlinWhen, berlinWhenDay, contextOf, withRows, type BlockRead } from "
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
+import { SETTINGS } from "../lib/settings.js";
 import type { PlaceCardReads } from "./place-cards.js";
 
 export const CHARGING_SITE_PATH = "/v1/charging-options/{chargingId}" as const;
@@ -48,8 +49,8 @@ export const ENERGY_POINTS_SHOWN = 60;
 export const ENERGY_ALTERNATIVES_SHOWN = 3;
 export const ENERGY_NEAR_M = 1_500;
 /** The charging card of the cards around a point: its ring and its rows (the main app's 5 km and five). */
-export const CHARGING_CARD_RADIUS_M = 5_000;
-export const CHARGING_CARD_LIMIT = 5;
+export const CHARGING_CARD_RADIUS_M = SETTINGS.chargingCardRadiusM;
+export const CHARGING_CARD_LIMIT = SETTINGS.chargingCardLimit;
 export const CHARGING_LIST_PATH = CHARGING_NEAR_PATH;
 /**
  * The charging card's query at `at`. A charging page reads its sites nearby off this same answer (`nearOf`), the one its

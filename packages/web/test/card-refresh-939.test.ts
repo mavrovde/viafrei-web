@@ -16,6 +16,7 @@ import type { ApiFetch } from "../src/api/client.js";
 import { API_BASE, createApiMock, problem } from "./api-mock.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 import { cardRefreshEvent } from "../src/analytics/listener.js";
+import { SETTINGS } from "../src/lib/settings.js";
 
 const NOW = new Date("2026-12-01T18:45:00Z");
 /** viafrei-api over the mock; another status answers every read with that problem. */
@@ -94,7 +95,7 @@ describe("#939, row #13: the card route re-reads viafrei-api", () => {
   it("the page carries the script only when its cards carry their fragment address, and it is the minified one", () => {
     expect(carriesRefresh('<article class="pcard" id="pcard-stations" data-card="/fragment/card?place=koeln&amp;card=stations&amp;lang=de">')).toBe(true);
     expect(carriesRefresh('<article class="pcard" id="pcard-stations">')).toBe(false);
-    expect(cardRefreshScript()).toBe(`(${INLINE_SCRIPTS.refresh})();`);
+    expect(cardRefreshScript()).toBe(`(${INLINE_SCRIPTS.refresh})(${JSON.stringify({ backoff: SETTINGS.cardRefreshBackoffSteps, sample: SETTINGS.cardRefreshEventSample })});`);
   });
 });
 
@@ -117,7 +118,8 @@ describe("#939: the refresh script", () => {
 
   it("B4: a failure keeps the card, says the Stand kept and backs off ×2 up to eight times the cadence", () => {
     const failed = REFRESH_JS.slice(REFRESH_JS.indexOf("}).catch(function () {"));
-    expect(failed).toContain("s.fails = Math.min(s.fails + 1, 3)");
+    expect(failed).toContain("s.fails = Math.min(s.fails + 1, C.backoff)");
+    expect(SETTINGS.cardRefreshBackoffSteps).toBe(3);
     expect(failed).not.toContain("innerHTML");
     expect(REFRESH_JS).toContain("var wait = e * Math.pow(2, s.fails);");
     expect(REFRESH_JS).toContain('.replace("{t}", function () { return fmt ? fmt.format(s.asOf) : ""; })');
@@ -144,7 +146,8 @@ describe("#939 C4: the card_refresh event", () => {
     }
   });
 
-  it("an automatic refresh is sampled by the script, one in ten", () => {
-    expect(REFRESH_JS).toContain('if (how === "auto" && Math.random() >= 0.1) return;');
+  it("an automatic refresh is sampled by the script, one in ten (WEB_CARD_REFRESH_EVENT_SAMPLE)", () => {
+    expect(REFRESH_JS).toContain('if (how === "auto" && Math.random() >= C.sample) return;');
+    expect(SETTINGS.cardRefreshEventSample).toBe(0.1);
   });
 });

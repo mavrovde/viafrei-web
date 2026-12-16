@@ -44,6 +44,10 @@ export const DB_PAGE = /^\/([a-z]{2})\/(?:place|station|autobahn|road|state|char
 export const RETRY_AFTER_S = SETTINGS.challengeRetryAfterS;
 /** How long after the challenge's server second its reload guard still stops the page (#1205): the reload right after the answer, never a later visit. Handed to the script as `data-guard`. */
 export const GUARD_S = SETTINGS.challengeGuardS;
+/** Hashes the page's proof of work computes per batch (`WEB_POW_BATCH`), rendered as `data-batch`. */
+export const POW_BATCH = SETTINGS.powBatch;
+/** The largest body `/_vf/pass` reads (`WEB_CHALLENGE_MAX_BODY_BYTES`). */
+export const CHALLENGE_MAX_BODY_BYTES = SETTINGS.challengeMaxBodyBytes;
 
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return -- runs in a browser, serialised with toString; `any` is the honest type */
 /**
@@ -61,6 +65,9 @@ export function solvePass(w: any): void {
   const c: string = el.getAttribute("data-c") ?? "";
   const bits = Number(el.getAttribute("data-bits") ?? "0");
   const guardS = Number(el.getAttribute("data-guard") ?? "0");
+  // the hashes per batch, as the page renders them (`WEB_POW_BATCH`); a page without them cannot be solved
+  const BATCH = Number(el.getAttribute("data-batch") ?? "0");
+  if (!(BATCH >= 1)) return stop();
   // #1205: the reload guard names the SERVER's second of the challenge it answered (`#vf-pass=<s>`), and this page's
   // challenge carries the server's second too, so no clock of the device is read. It is dropped from the address at
   // once, so a reload, a bookmark or a shared link starts a new attempt; and it stops this page only when that page
@@ -85,7 +92,6 @@ export function solvePass(w: any): void {
     }
     return true;
   };
-  const BATCH = 128;
   const run = (from: number): Promise<number> =>
     Promise.all(Array.from({ length: BATCH }, (_, k) => subtle.digest("SHA-256", enc.encode(`${c}.${from + k}`)))).then((hs: ArrayBuffer[]) => {
       for (let k = 0; k < hs.length; k++) if (zero(hs[k]!)) return from + k;
@@ -118,7 +124,7 @@ export function challengePage(lang: Lang, challenge: string, nonce: string, retr
     `<meta name="robots" content="noindex"><title>ViaFrei</title>` +
     `<style nonce="${nonce}">body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:3rem auto;padding:0 1rem;color:#1a1a1a;background:#fff}` +
     `@media (prefers-color-scheme:dark){body{color:#eee;background:#111}a{color:#9cf}}footer{margin-top:2rem;font-size:.875rem}</style></head>` +
-    `<body><main><p id="vf-pass" data-c="${esc(challenge)}" data-bits="${String(POW_BITS)}" data-guard="${String(GUARD_S)}">${esc(copy.line)}</p>` +
+    `<body><main><p id="vf-pass" data-c="${esc(challenge)}" data-bits="${String(POW_BITS)}" data-guard="${String(GUARD_S)}" data-batch="${String(POW_BATCH)}">${esc(copy.line)}</p>` +
     `<p id="vf-pass-note" hidden>${esc(copy.noscript)} <a id="vf-pass-retry" href="${esc(retry)}">${esc(copy.retry)}</a></p><noscript><p>${esc(copy.noscript)}</p></noscript></main>` +
     `<footer><a href="${imprint}">${esc(t(lang, "footer.imprint"))}</a> · <a href="${privacy}">${esc(t(lang, "footer.privacy"))}</a></footer>` +
     `<script nonce="${nonce}">(${solvePass.toString()})(window);</script></body></html>`
@@ -187,7 +193,7 @@ export async function passRoute(req: Request, d: OverloadDeps): Promise<Response
   let body: unknown;
   try {
     const text = await req.text();
-    if (text.length > 512) return new Response(null, { status: 413, headers });
+    if (text.length > CHALLENGE_MAX_BODY_BYTES) return new Response(null, { status: 413, headers });
     body = JSON.parse(text);
   } catch {
     return new Response(null, { status: 400, headers });

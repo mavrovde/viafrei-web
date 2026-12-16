@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { defineMiddleware } from "astro:middleware";
 import { logLine } from "./lib/log.js";
 import { apiProblemsOf, blockFailedIn, inApiProblems, newApiProblems } from "./lib/api-problems.js";
-import { DEGRADED_HEADER, notAPerson } from "./lib/degraded.js";
+import { DEGRADED_HEADER, notAPerson, UNAVAILABLE_RETRY_AFTER_S } from "./lib/degraded.js";
 import { readEnv } from "./lib/env.js";
 import { legacyDecision, legacyRedirect } from "./lib/legacy-redirects.js";
 import { sitemapApiCache } from "./lib/sitemap-api.js";
@@ -187,7 +187,7 @@ const passesAsIs = (response: Response): boolean =>
  * The answer `main` gave a client that is no person when a block of the page failed (its whole render waited on every
  * read): the 503 a verified crawler's miss is replayed over (`verifiedReplay`), never a 200 carrying the block's error.
  */
-const blockFailedAnswer = (): Response => new Response(null, { status: 503, headers: { "retry-after": "60", "cache-control": "no-store", [DEGRADED_HEADER]: "1" } });
+const blockFailedAnswer = (): Response => new Response(null, { status: 503, headers: { "retry-after": String(UNAVAILABLE_RETRY_AFTER_S), "cache-control": "no-store", [DEGRADED_HEADER]: "1" } });
 
 const answered = async (context: Parameters<Handler>[0], rendered: Response, a: Answering): Promise<Response> => {
   const { seen, t0 } = a;

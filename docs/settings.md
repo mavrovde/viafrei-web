@@ -7,8 +7,9 @@ anything listens and exits with code 1 and the message when one is refused; `rea
 its range or the values do not fit together:
 
 - every API read deadline and attempt floor (`WEB_API_MAX_TIMEOUT_MS`, the list, page, search, live map, header
-  suggest and place-question deadlines, `WEB_ESSENTIAL_MIN_ATTEMPT_MS`, `WEB_TILE_TIMEOUT_MS`, `WEB_PLACE_TIMEOUT_MS`
-  and `WEB_READ_TIMEOUT_CEILING_MS`) is above `WEB_LIMITER_MIN_START_MS`: a queued read waits at most its deadline less that, so a
+  suggest and place-question deadlines, `WEB_ESSENTIAL_MIN_ATTEMPT_MS`, `WEB_TILE_TIMEOUT_MS`, `WEB_PLACE_TIMEOUT_MS`,
+  `WEB_READ_TIMEOUT_CEILING_MS`, `WEB_SID_DEADLINE_MS`, `WEB_PANEL_DEADLINE_MS`, `WEB_MOTORWAY_WHOLE_LIST_BUDGET_MS`,
+  `WEB_CARDS_MIN_MS` and `WEB_AROUND_MIN_MS`) is above `WEB_LIMITER_MIN_START_MS`: a queued read waits at most its deadline less that, so a
   read granted in time has that long to run; `WEB_LIMITER_LATE_START_MS` is below `WEB_LIMITER_MIN_START_MS`; the tile and place deadlines are at most `WEB_READ_TIMEOUT_CEILING_MS`;
 - `WEB_HEADERS_TIMEOUT_MS` is above `WEB_KEEP_ALIVE_TIMEOUT_MS`, which is above `WEB_UPSTREAM_IDLE_MS`;
 - `WEB_DEGRADED_REFRESH_S` is at most `WEB_DEGRADED_REFRESH_MAX_S`;
@@ -19,24 +20,45 @@ its range or the values do not fit together:
   valid but slow: a bundle then starts only on an idle limiter and holds back the card and background lanes behind it,
   so keep `VIAFREI_API_MAX_IN_FLIGHT` at least twice the bundle's permits (the deploy's pairing rule);
 - each fresh time is at most its stale limit, each held entry at most its store, the place page's cards and name
-  index fit its budget, and the fuel fill's least and head waits are at most its most.
+  index fit its budget, and the fuel fill's least and head waits are at most its most;
+- `WEB_MOTORWAY_WHOLE_LIST_BUDGET_MS` is at most `WEB_CRAWLER_PAGE_BUDGET_MS` (the whole list is read within a
+  crawler's page);
+- the motorway reaches grow with the town (`_SMALL_M` ≤ `_MID_M` ≤ `_LARGE_M`); each cell's margin
+  (`WEB_SPEED_CELL_MARGIN_M`, `WEB_LORRY_CELL_MARGIN_M`) is at least its cell's half diagonal at 47° N, so a cell's
+  read holds every point's ring;
+- `WEB_FUEL_NEAR_RADIUS_M` is at most `WEB_FUEL_OUTER_RADIUS_M`, which is at most 10 000 while
+  `WEB_FUEL_STATIONS_READ` is above 10 (the API's rule for a site key);
+- `WEB_DEPARTURES_STEP_SIZE` is at most `WEB_DEPARTURES_STEP_PER_STOP`, `WEB_SEARCH_DISTRICT_SUGGEST_LIMIT` at most
+  `WEB_SEARCH_DISTRICT_ASK_LIMIT`, and both browser position timeouts below `WEB_ISLAND_LOCATE_GIVE_UP_MS`.
+
+`WEB_FUEL_REFRESH_BG_MS` and `WEB_PRESSURE_TIMEOUT_MS` are not in the deadline check: both bound a direct request
+(the island's fuel refresh POST, the pressure reading), not a read queued at the limiter.
 
 
 Milliseconds, seconds and bytes are as each name says. Each range is a plausible one, about a tenth to ten times the
 default, narrower where a bound says so: the proof of work 10 to 20 bits, a pass at most a day and 6000 uses, a
 challenge at most an hour, the trip at most 100 in at most 10 minutes, the crawler verdicts at most 7 days (verified),
 a day (unverified) and an hour (unknown), the fuel card's read at most the 25 stations of the data ruling, the server's
-timeouts below Node's 300 s request timeout. The table is `SETTING_SPECS`; `packages/web/test/settings.test.ts` keeps
+timeouts below Node's 300 s request timeout. Where the API caps a read parameter, the setting's most is the API's
+most and, where today's value already is that most (`WEB_DEPARTURES_STEP_LIMIT`, `WEB_DEPARTURES_STEP_PER_STOP`,
+`WEB_SEARCH_DISTRICT_ASK_LIMIT`, `WEB_FUEL_STATIONS_READ`), the setting can only lower it. The table is `SETTING_SPECS`; `packages/web/test/settings.test.ts` keeps
 it equal to this page.
 
 The browser's timers (`WEB_AUTO_RELOAD_*`, `WEB_SEARCH_DEBOUNCE_MS`, `WEB_SW_MAX_PAGES`, `WEB_STAR_MAX_PAGES`,
-`WEB_TILE_SHOW_BY_MS`, `WEB_LIVE_MAP_REFRESH_MS`, `WEB_ISLAND_*`, and the fill's `WEB_FUEL_FILL_MIN_MS`, `_MAX_MS`, `_RETRY_MS`) are rendered by the server into the script or its
-configuration; the place island falls back to its defaults when its configuration carries none.
+`WEB_TILE_SHOW_BY_MS`, `WEB_LIVE_MAP_REFRESH_MS`, `WEB_ISLAND_*`, `WEB_AROUND_DEFAULT_KM`, `WEB_AROUND_SLIDER_DEBOUNCE_MS`,
+the cards' `WEB_CARD_REFRESH_*` cadences (each card's `data-refresh`), backoff and event share, `WEB_PAGER_RELOAD_MS`,
+`WEB_AGES_REPAINT_MS`, `WEB_POW_BATCH` (the challenge's `data-batch`), and the fill's `WEB_FUEL_FILL_MIN_MS`, `_MAX_MS`,
+`_RETRY_MS`) are rendered by the server into the script or its configuration; the island keeps no default of its own.
 
 Not settings: the test scripts' gate thresholds (`packages/web/scripts/`: `budget.ts`, `latency.ts`,
 `lighthouse-budget.ts`, `api-plan-gate.ts` and the like) are the oracles a change is measured against and stay fixed
-in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made a setting, as it must hold the shares); the measurement models (`HEAP_FACTOR`,
-`ENTRY_OVERHEAD_BYTES`, `DEFAULT_SEMI_SPACE_MIB`); and the page's copy and layout (counts shown, radii, title lengths).
+in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made a setting, as it must hold the shares:
+the server itself never reads it); the measurement models (`HEAP_FACTOR`, `ENTRY_OVERHEAD_BYTES`,
+`DEFAULT_SEMI_SPACE_MIB`); the page's copy and layout (counts shown, the map's marks, title lengths); the values a
+licence, a data ruling or the API contract fixes (`FUEL_MAX_RADIUS_M`, the 100 km of `AROUND_MAX_KM`, the API's
+1 km of `AROUND_MIN_KM`, the radius chips); and the values that mirror the MCP's answer, so the site says what the
+assistant would (`PLACE_ASKS_RING_M`, `WEATHER_LOOKAHEAD_H`, `ROAD_FORECAST_READ`). The live map's and the fragments'
+retries are the limiter's (`lib/fragment-retry.ts`).
 
 | Variable | Default | Range | Read in (`packages/web/src/`) | What it bounds |
 |-|-|-|-|-|
@@ -48,7 +70,7 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_ESSENTIAL_RETRIES` | 2 | 0–10 | api/cache.ts `ESSENTIAL_RETRIES` | How often an essential read refused with a 429 is asked again, and the pause before attempt n (n times this). |
 | `WEB_ESSENTIAL_RETRY_PAUSE_MS` | 250 | 25–2500 | api/cache.ts `ESSENTIAL_RETRY_PAUSE_MS` | Pause before essential attempt n is n times this, or the refusal's Retry-After when longer. |
 | `WEB_ESSENTIAL_MIN_ATTEMPT_MS` | 250 | 25–2500 | api/cache.ts `ESSENTIAL_MIN_ATTEMPT_MS` | The least time an essential read's next attempt is given: with less left of the caller's deadline, none is made. |
-| `WEB_API_CACHE_CEILING_BYTES` | 67108864 | 6710887–671088640 | api/cache.ts `DEFAULT_BUDGET_BYTES` | The most held heap a cache may have, whatever the heap limit: the fixed budget before viafrei-web#116. |
+| `WEB_API_CACHE_CEILING_BYTES` | 67108864 | 8388608–671088640 | api/cache.ts `DEFAULT_BUDGET_BYTES` | The most held heap a cache may have, whatever the heap limit: the fixed budget before viafrei-web#116. |
 | `WEB_API_CACHE_PIN_PERCENT` | 5 | 1–25 | api/cache.ts `PIN_SHARE_PERCENT` | The share of a cache's heap budget, percent, its pinned entries (the home's national reads) may hold together; an answer past it is kept evictable. The cache's total can pass its budget by at most this cap. |
 | `WEB_HOME_KEEP_AHEAD_MS` | 10000 | 1000–60000 | home/national-keeper.ts `KEEP_AHEAD_MS` | The home's national reads are asked again when their copy has this much or less of its fresh time left; the keeper looks every half of it. Below WEB_API_DEFAULT_FRESH_MS. |
 | `WEB_EVICTION_LOG_INTERVAL_MS` | 60000 | 6000–600000 | api/cache.ts `EVICTION_LOG_INTERVAL_MS` | At most one eviction line a minute per cache; each counts the evictions since the last. Also the interval of the cache's answers-by-route line (WEB_API_CACHE_ROUTES_LINE). |
@@ -98,11 +120,11 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_CATALOGUE_PAGE_LIMIT` | 50000 | 5000–500000 | lib/sitemap-api.ts `CATALOGUE_PAGE_LIMIT` | The most the API gives in one page, and the most pages followed (a cursor that never ends is no list). |
 | `WEB_CATALOGUE_MAX_PAGES` | 20 | 2–200 | lib/sitemap-api.ts `CATALOGUE_MAX_PAGES` | The most catalogue pages one list reads. |
 | `WEB_SITEMAP_PLACES_INDEX_TIMEOUT_MS` | 8000 | 800–80000 | pages/sitemap-places.xml.ts `INDEX_TIMEOUT_MS` | The digest's index can take longer than one tile: it lists every town. |
-| `WEB_PAGE_HELD_MAX_BYTES` | 8388608 | 838861–83886080 | lib/page-held.ts `PAGE_HELD_MAX_BYTES` | Held crawler pages, gzip, in all. |
-| `WEB_PAGE_HELD_ENTRY_MAX_BYTES` | 1048576 | 104858–10485760 | lib/page-held.ts `PAGE_HELD_ENTRY_MAX_BYTES` | One held crawler page, gzip, at most. |
+| `WEB_PAGE_HELD_MAX_BYTES` | 8388608 | 1048576–83886080 | lib/page-held.ts `PAGE_HELD_MAX_BYTES` | Held crawler pages, gzip, in all. |
+| `WEB_PAGE_HELD_ENTRY_MAX_BYTES` | 1048576 | 131072–10485760 | lib/page-held.ts `PAGE_HELD_ENTRY_MAX_BYTES` | One held crawler page, gzip, at most. |
 | `WEB_SITEMAP_HELD_MAX` | 2000 | 200–20000 | lib/sitemap-held.ts `SITEMAP_HELD_MAX` | Bound of the held bodies: every sitemap address of every language and part, with room to spare. |
-| `WEB_SITEMAP_HELD_MAX_BYTES` | 4194304 | 419431–41943040 | lib/sitemap-held.ts `SITEMAP_HELD_MAX_BYTES` | Held sitemap bodies, gzip, in all. |
-| `WEB_SITEMAP_HELD_ENTRY_MAX_BYTES` | 1048576 | 104858–10485760 | lib/sitemap-held.ts `SITEMAP_HELD_ENTRY_MAX_BYTES` | One held sitemap body, gzip, at most. |
+| `WEB_SITEMAP_HELD_MAX_BYTES` | 4194304 | 524288–41943040 | lib/sitemap-held.ts `SITEMAP_HELD_MAX_BYTES` | Held sitemap bodies, gzip, in all. |
+| `WEB_SITEMAP_HELD_ENTRY_MAX_BYTES` | 1048576 | 131072–10485760 | lib/sitemap-held.ts `SITEMAP_HELD_ENTRY_MAX_BYTES` | One held sitemap body, gzip, at most. |
 | `WEB_SITEMAP_WARM_READY_MS` | 30000 | 3000–120000 | lib/sitemap-warm.ts `SITEMAP_WARM_READY_MS` | The longest a fresh process answers `/healthz` 503 while it builds the de and en sitemap files from the API's lists (the boot warm-up); past it the process is ready anyway and logs `sitemap_warm_timeout`. |
 | `WEB_PAGE_BUDGET_MS` | 2000 | 200–20000 | lib/page-budget.ts `PAGE_BUDGET_MS` | A person's page budget. |
 | `WEB_CRAWLER_PAGE_BUDGET_MS` | 8000 | 800–80000 | lib/page-budget.ts `CRAWLER_PAGE_BUDGET_MS` | A verified crawler's page budget. |
@@ -122,8 +144,8 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_AROUND_LIST_MAX` | 30 | 3–300 | blocks/motorway-around.ts `AROUND_LIST_MAX` | At most this many items in a motorway's around list (the count line counts every one). |
 | `WEB_AROUND_MIN_MS` | 250 | 25–2500 | lib/motorway-around.ts `AROUND_MIN_MS` | The least time worth reading a motorway's surroundings. |
 | `WEB_PLACE_BUSY_REFILL_MS` | 2000 | 200–20000 | lib/fragment-route.ts `PLACE_BUSY_REFILL_MS` | #1184: how long the placeholder of a refused fill waits before it asks again (the filler's own floor). |
-| `WEB_FRAGMENT_MAX_BODY_BYTES` | 512 | 52–5120 | lib/fragment-route.ts `MAX_BODY` | The largest fragment request body. |
-| `WEB_SID_MAX_BODY_BYTES` | 2048 | 205–20480 | lib/sid.ts `MAX_BODY` | The largest SID request body. |
+| `WEB_FRAGMENT_MAX_BODY_BYTES` | 512 | 64–5120 | lib/fragment-route.ts `MAX_BODY` | The largest fragment request body. |
+| `WEB_SID_MAX_BODY_BYTES` | 2048 | 256–20480 | lib/sid.ts `MAX_BODY` | The largest SID request body. |
 | `WEB_FUEL_REFRESH_BG_MS` | 1500 | 150–15000 | lib/fuel-refresh.ts `FUEL_REFRESH_BG_MS` | How long a background request (the island's POST) waits for it: just over viafrei-api's own 1 200 ms deadline for the source. |
 | `WEB_FUEL_FILL_MIN_MS` | 2000 | 200–20000 | lib/fuel-refresh.ts `FUEL_FILL_MIN_MS` | The fuel fill's least wait. |
 | `WEB_FUEL_FILL_MAX_MS` | 300000 | 30000–3000000 | lib/fuel-refresh.ts `FUEL_FILL_MAX_MS` | The longest wait between two re-reads of a pending card, ms. |
@@ -160,8 +182,8 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_UPSTREAM_IDLE_MS` | 90000 | 9000–280000 | server/entry.ts (checked against the keep-alive) | What the proxy in front keeps an idle upstream connection for; the keep-alive must outlast it (`@viafrei/design/http-idle`). |
 | `WEB_KEEP_ALIVE_TIMEOUT_MS` | 120000 | 12000–290000 | server/entry.ts `withIdleTimeouts` | How long the server keeps an idle keep-alive connection: above WEB_UPSTREAM_IDLE_MS. |
 | `WEB_HEADERS_TIMEOUT_MS` | 125000 | 12500–299000 | server/entry.ts `withIdleTimeouts` | How long the server waits for a request's headers: above the keep-alive, below Node's 300 s requestTimeout. |
-| `WEB_SEARCH_STORE_CEILING_BYTES` | 25165824 | 2516583–251658240 | blocks/site-search.ts `SEARCH_API_BUDGET_BYTES` (ceiling) | The most held heap the search's store may have, whatever its share. |
-| `WEB_SITEMAP_STORE_CEILING_BYTES` | 25165824 | 2516583–251658240 | lib/sitemap-api.ts `SITEMAP_API_BUDGET_BYTES` (ceiling) | The most held heap the sitemaps' store may have, whatever its share. |
+| `WEB_SEARCH_STORE_CEILING_BYTES` | 25165824 | 2621440–251658240 | blocks/site-search.ts `SEARCH_API_BUDGET_BYTES` (ceiling) | The most held heap the search's store may have, whatever its share. |
+| `WEB_SITEMAP_STORE_CEILING_BYTES` | 25165824 | 2621440–251658240 | lib/sitemap-api.ts `SITEMAP_API_BUDGET_BYTES` (ceiling) | The most held heap the sitemaps' store may have, whatever its share. |
 | `WEB_NEWS_PAGE_LIMIT` | 100 | 10–1000 | blocks/news-traffic.ts `NEWS_PAGE_LIMIT` | Closures asked per page of the news read. |
 | `WEB_NEWS_MAX_PAGES` | 3 | 1–30 | blocks/news-traffic.ts `NEWS_MAX_PAGES` | Pages of the news read at most. |
 | `WEB_ROAD_SITUATIONS_READ` | 200 | 20–200 | blocks/road-page.ts `ROAD_SITUATIONS_READ` | Rows a road page reads (listRoadSituations limit), newest first: 200, the API's most, so the page lists every reading it holds (2026-12-15; 40 before). |
@@ -190,7 +212,7 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_FUEL_STATIONS_READ` | 25 | 3–25 | blocks/place-fuel.ts `FUEL_STATIONS_READ` | Stations the fuel card reads, nearest first; at most 25, the data ruling's bound, at least the 3 it shows. |
 | `WEB_FUEL_STALE_AFTER_S` | 3600 | 360–36000 | blocks/fuel-board.ts `FUEL_STALE_AFTER_S` | A fuel price older than this is no longer fresh: the fuel board dates its row as older and its pill as stale (the digest's fuel stale-after). |
 | `WEB_STAR_MAX_PAGES` | 12 | 2–120 | lib/star.ts `STAR_MAX_PAGES` | Starred pages a browser keeps, the oldest dropped (rendered into the script). |
-| `WEB_INTL_FORMATS_MAX` | 512 | 52–5120 | lib/intl-formats.ts `INTL_FORMATS_MAX` | Intl formatters kept at once. |
+| `WEB_INTL_FORMATS_MAX` | 512 | 64–5120 | lib/intl-formats.ts `INTL_FORMATS_MAX` | Intl formatters kept at once. |
 | `WEB_FUEL_FILL_POLLS_SEEN` | 1000 | 100–10000 | lib/fuel-refresh.ts `FUEL_FILL_POLLS_SEEN` | The highest poll count a fill's counter carries. |
 | `WEB_ANSWER_FRESH_MS` | 1200000 | 120000–12000000 | lib/ask.ts `ANSWER_FRESH_MS` | An AI answer younger than this is shown as fresh. |
 | `WEB_EXAMPLES_INTERVAL_MS` | 900000 | 90000–9000000 | lib/site-examples.ts `EXAMPLES_INTERVAL_MS` | The site asks viafrei-mcp its example questions this often, one session per pass, one question after another. |
@@ -198,7 +220,7 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_EXAMPLES_CALL_TIMEOUT_MS` | 20000 | 2000–200000 | lib/site-examples.ts `EXAMPLES_CALL_TIMEOUT_MS` | Each request of a pass (the handshake, each tools/call, the session's end) may take this long. |
 | `WEB_EXAMPLES_MAX_AGE_MS` | 2100000 | 210000–21000000 | lib/site-examples.ts `EXAMPLES_MAX_AGE_MS` | An example answer older than this is no longer served (two passes missed, and five minutes): the card shows its error state, never an old answer as live. |
 | `WEB_EXAMPLE_MAX_AGE_MS` | 86400000 | 8640000–864000000 | lib/ask.ts `EXAMPLE_MAX_AGE_MS` | An example card older than this is not shown. |
-| `WEB_DEGRADED_REFRESH_S` | 5 | 1–50 | lib/degraded.ts `DEGRADED_REFRESH_S` | A degraded page's first refresh; doubled per step up to WEB_DEGRADED_REFRESH_MAX_S. |
+| `WEB_DEGRADED_REFRESH_S` | 5 | 3–50 | lib/degraded.ts `DEGRADED_REFRESH_S` | A degraded page's first refresh; doubled per step up to WEB_DEGRADED_REFRESH_MAX_S. |
 | `WEB_DEGRADED_REFRESH_MAX_S` | 60 | 6–600 | lib/degraded.ts `DEGRADED_REFRESH_MAX_S` | A degraded page's longest refresh. |
 | `WEB_HOME_REFRESH_S` | 1200 | 120–12000 | site/pages.ts `HOME_REFRESH_S` | The home reloads after this long (owner 2026-10-03: 20 min). |
 | `WEB_NATIONAL_CADENCE_S` | 60 | 6–600 | home/national.ts `CADENCE_S` | The national figures' stated refresh cadence. |
@@ -206,8 +228,8 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_LIVE_MAP_REFRESH_MS` | 120000 | 12000–1200000 | lib/live-map.ts `LIVE_MAP_REFRESH_MS` | The live map reloads its layer this often while visible (rendered into the script). |
 | `WEB_SEO_CRAWL_DELAY_S` | 10 | 1–100 | site/discovery.ts `SEO_CRAWL_DELAY_S` | robots.txt Crawl-delay for the SEO tools and paced crawlers. |
 | `WEB_LOG_MESSAGE_MAX_CHARS` | 300 | 30–3000 | lib/log-mask.ts `MESSAGE_MAX_CHARS` | A logged message is cut to this many characters. |
-| `WEB_LOG_STACK_MAX_BYTES` | 2048 | 205–20480 | lib/log-mask.ts `STACK_MAX_BYTES` | A logged stack is cut to this many bytes. |
-| `WEB_LOG_KEY_MAX_CHARS` | 64 | 7–640 | lib/log-mask.ts `KEY_MAX_CHARS` | A logged key is cut to this many characters. |
+| `WEB_LOG_STACK_MAX_BYTES` | 2048 | 256–20480 | lib/log-mask.ts `STACK_MAX_BYTES` | A logged stack is cut to this many bytes. |
+| `WEB_LOG_KEY_MAX_CHARS` | 64 | 8–640 | lib/log-mask.ts `KEY_MAX_CHARS` | A logged key is cut to this many characters. |
 | `WEB_AUTO_RELOAD_IDLE_MS` | 60000 | 6000–600000 | lib/auto-reload.ts `AUTO_RELOAD_IDLE_MS` | The auto-reload waits for this long without input (rendered into the script's config). |
 | `WEB_AUTO_RELOAD_RETRY_MS` | 15000 | 1500–150000 | lib/auto-reload.ts `AUTO_RELOAD_RETRY_MS` | The auto-reload tries again after this while the visitor is busy (rendered into the script's config). |
 | `WEB_SEARCH_DEBOUNCE_MS` | 250 | 25–2500 | lib/motorway-search.ts `SEARCH_DEBOUNCE_MS` | The motorway search waits this long after a keystroke (rendered into the script). |
@@ -215,6 +237,62 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_ISLAND_HOLD_MS` | 8000 | 800–80000 | location/island.ts `ISLAND_HOLD_MS` | The place island shows the held place after this long at the latest (rendered into its config). |
 | `WEB_ISLAND_SETTLE_MS` | 10000 | 1000–100000 | location/island.ts `ISLAND_SETTLE_MS` | The place island settles after this long if the permission query never does (rendered into its config). |
 | `WEB_ISLAND_SPOT_MS` | 2000 | 200–20000 | location/island.ts `SPOT_MS` (its config) | How long the island's exact-position lookup may take in the browser (rendered into its config). |
+| `WEB_CARD_REFRESH_DEPARTURES_S` | 60 | 30–600 | lib/card-hooks.ts `PLACE_REFRESH_SECONDS`, `STATION_REFRESH_SECONDS` | How often an open page refreshes its departure cards by itself (the place's stations; a station's board, arrivals and nearby stops), seconds: rendered into each card's data-refresh, so every open tab asks /fragment/card this often per card. |
+| `WEB_CARD_REFRESH_ROADS_S` | 120 | 30–1200 | lib/card-hooks.ts `PLACE_REFRESH_SECONDS`, `STATION_REFRESH_SECONDS` | How often an open page refreshes its road event cards by itself (the Ampel, the roads, the motorways; a station's alerts), seconds (data-refresh). |
+| `WEB_CARD_REFRESH_STATES_S` | 300 | 30–3000 | lib/card-hooks.ts `PLACE_REFRESH_SECONDS`, `STATION_REFRESH_SECONDS` | How often an open page refreshes its state cards by itself (charging, parking, warnings; a station's lifts, platforms and surroundings), seconds (data-refresh). |
+| `WEB_CARD_REFRESH_BACKOFF_STEPS` | 3 | 0–6 | lib/card-refresh.ts `REFRESH_BACKOFF_STEPS` (its script's config) | A card whose refresh failed waits its cadence doubled once per failure, at most this many times (3: up to eight times the cadence); 0: no backoff. Rendered into the refresh script's config. |
+| `WEB_CARD_REFRESH_EVENT_SAMPLE` | 0.1 | 0.01–1 | lib/card-refresh.ts `REFRESH_EVENT_SAMPLE` (its script's config) | The share of automatic card refreshes the page tells the consent island (vf:card-refresh, an analytics event); a refresh by hand is always told. Rendered into the refresh script's config. |
+| `WEB_STATION_CARD_MAX_AGE_S` | 60 | 6–600 | lib/card-refresh.ts `STATION_CARD_PUBLIC` (max-age) | max-age of a public station card's refresh (Cache-Control public): the edge answers the same card for every tab this long. |
+| `WEB_STATION_CARD_SWR_S` | 600 | 60–6000 | lib/card-refresh.ts `STATION_CARD_PUBLIC` (stale-while-revalidate) | stale-while-revalidate of a public station card's refresh: the edge may answer the old card this long while it asks again. |
+| `WEB_STATION_CARD_SIE_S` | 600 | 60–6000 | lib/card-refresh.ts `STATION_CARD_PUBLIC` (stale-if-error) | stale-if-error of a public station card's refresh: the edge may answer the old card this long while the site fails. |
+| `WEB_UNAVAILABLE_RETRY_AFTER_S` | 60 | 6–600 | lib/degraded.ts `UNAVAILABLE_RETRY_AFTER_S` | Retry-After of a page's 503 when the API answered nothing for it (a crawler's, or a block's failed answer): when a crawler comes back. |
+| `WEB_SITEMAP_RETRY_AFTER_S` | 300 | 30–3000 | lib/sitemap-held.ts `SITEMAP_RETRY_AFTER_S` | Retry-After of a sitemap file's 503 when its list could not be read and none is held. |
+| `WEB_SITEMAP_EXITS_RETRY_AFTER_S` | 180 | 20–1800 | lib/sitemap-files.ts `EXITS_RETRY_AFTER_S` | Retry-After of the exits' sitemap file's 503 (its list is the longest read, asked again sooner). |
+| `WEB_SITEMAP_MAX_AGE_S` | 3600 | 360–36000 | site/sitemaps.ts `SITEMAP_MAX_AGE_S` | max-age of the sitemaps (the index and every file, Cache-Control public). |
+| `WEB_DISCOVERY_MAX_AGE_S` | 3600 | 360–36000 | site/discovery.ts `DISCOVERY_MAX_AGE_S` | max-age of the discovery files (robots.txt, llms.txt, the JSON cards, the news feed, the web manifest, the IndexNow key): how soon a changed robots.txt reaches the edge and the crawlers. |
+| `WEB_LEGACY_REDIRECT_MAX_AGE_S` | 86400 | 8640–604800 | lib/legacy-redirects.ts `LEGACY_REDIRECT_MAX_AGE_S` | max-age of an old address's 301 to its new page. |
+| `WEB_LIVE_MAP_OVERLAY_MAX_AGE_S` | 600 | 60–3600 | lib/live-map-api.ts `OVERLAY_MAX_AGE_S` | max-age of a live map's overlay for a picked area (Cache-Control private): the browser reuses it this long. |
+| `WEB_MAP_LAYER_MAX_AGE_S` | 86400 | 8640–604800 | lib/live-map-api.ts `MAP_LAYER_MAX_AGE_S` | max-age of a map's base layer (an SVG of reference geometry, Cache-Control public). |
+| `WEB_CRAWLER_RANGES_TIMEOUT_MS` | 5000 | 500–30000 | overload/crawler-verify.ts `RANGES_TIMEOUT_MS` | How long one crawler operator's published IP ranges may take to read (once a day, or after WEB_CRAWLER_RANGES_RETRY_MS when one failed). |
+| `WEB_DEPARTURES_STEP_SIZE` | 8 | 1–15 | lib/card-more.ts `DEPARTURES_STEP_SIZE` | Departures one step of a stop's fold shows; at most WEB_DEPARTURES_STEP_PER_STOP, which each step reads. |
+| `WEB_DEPARTURES_STEP_RADIUS_M` | 100 | 100–1000 | lib/card-more.ts `STEP_READ` (radius_m) | The radius a departures step reads its stop within (/v1/stop-boards radius_m; the API's least is 100). |
+| `WEB_DEPARTURES_STEP_LIMIT` | 20 | 2–20 | lib/card-more.ts `STEP_READ` (limit) | Stops a departures step reads (/v1/stop-boards limit). At most 20, the API's most: it can only be lowered. |
+| `WEB_DEPARTURES_STEP_PER_STOP` | 15 | 2–15 | lib/card-more.ts `STEP_READ` (per_stop) | Departures a step reads per stop (/v1/stop-boards per_stop). At most 15, the API's most: it can only be lowered. |
+| `WEB_DEPARTURES_STEP_WINDOW_MIN` | 60 | 15–600 | lib/card-more.ts `STEP_READ` (duration_min) | The window a departures step reads after its cursor, minutes (/v1/stop-boards duration_min). |
+| `WEB_MOTORWAY_REACH_LARGE_M` | 15000 | 1500–50000 | blocks/place-cards.ts `MOTORWAY_REACH_M` (large) | The reach a Großstadt's (100 000 people or more) motorways card reads within, m. |
+| `WEB_MOTORWAY_REACH_MID_M` | 8000 | 800–50000 | blocks/place-cards.ts `MOTORWAY_REACH_M` (mid) | The reach a Mittelstadt's (20 000 people or more) motorways card reads within, m; at most WEB_MOTORWAY_REACH_LARGE_M. |
+| `WEB_MOTORWAY_REACH_SMALL_M` | 3000 | 300–30000 | blocks/place-cards.ts `MOTORWAY_REACH_M` (small) | The reach any other place's motorways card reads within, m; at most WEB_MOTORWAY_REACH_MID_M. |
+| `WEB_SPEED_CELL_MILLIDEG` | 20 | 2–200 | blocks/place-cards.ts `SPEED_CELL_DEG` (in thousandths) | The side of the grid cell the speed card's read is shared in, thousandths of a degree: every point of one cell asks the API once (the cache's hit rate against the read's size). |
+| `WEB_SPEED_CELL_MARGIN_M` | 1400 | 140–14000 | blocks/place-cards.ts `SPEED_CELL_MARGIN_M` | What the speed cell's read adds to the card's ring, m: at least the cell's half diagonal at 47° N (checked at boot), so the read holds every point's ring. |
+| `WEB_LORRY_CELL_MILLIDEG` | 50 | 5–500 | blocks/place-cards.ts `LORRY_CELL_DEG` (in thousandths) | The side of the grid cell the lorry card's reads are shared in, thousandths of a degree. |
+| `WEB_LORRY_CELL_MARGIN_M` | 3500 | 350–35000 | blocks/place-cards.ts `LORRY_CELL_MARGIN_M` | What the lorry cell's read adds to the card's 15 km, m: at least the cell's half diagonal at 47° N (checked at boot). |
+| `WEB_LORRY_CELL_LIMIT` | 50 | 5–100 | blocks/place-cards.ts `LORRY_CELL_LIMIT` | Rows a lorry cell's read asks (/v1/parking-options limit, the API's most 100); a point whose rows it cannot prove complete is read at the point. |
+| `WEB_FUEL_NEAR_RADIUS_M` | 5000 | 1000–25000 | blocks/place-fuel.ts `FUEL_NEAR_RADIUS_M` | The fuel card's first ring, m (the API's least 1000); at most WEB_FUEL_OUTER_RADIUS_M, and at most 10 000 while WEB_FUEL_STATIONS_READ is above 10 (the API's rule for a site key). |
+| `WEB_FUEL_OUTER_RADIUS_M` | 10000 | 1000–25000 | blocks/place-fuel.ts `FUEL_OUTER_RADIUS_M` | The fuel card's second ring, read when the first holds no station, m; at most the 25 km of the data ruling, and at most 10 000 while WEB_FUEL_STATIONS_READ is above 10. |
+| `WEB_CHARGING_CARD_RADIUS_M` | 5000 | 500–50000 | blocks/charging-page.ts `CHARGING_CARD_RADIUS_M` | The radius of the charging page's around cards (/v1/charging-options radius_m, the API's most 50 km). |
+| `WEB_CHARGING_CARD_LIMIT` | 5 | 1–50 | blocks/charging-page.ts `CHARGING_CARD_LIMIT` | Points the charging page's around cards read (/v1/charging-options limit). |
+| `WEB_SEARCH_SUGGEST_PER_KIND` | 4 | 1–20 | blocks/site-search.ts `SUGGEST_PER_KIND` | Hits of each kind a search suggestion list shows. |
+| `WEB_SEARCH_RESULTS_PER_PAGE` | 20 | 2–50 | blocks/site-search.ts `RESULTS_PER_PAGE` | Hits a search results page shows. |
+| `WEB_SEARCH_PLACE_SUGGEST_LIMIT` | 8 | 1–10 | blocks/site-search.ts `PLACE_SUGGEST_LIMIT` | Towns a place suggestion reads and lists (/v1/places limit, the API's most 10). |
+| `WEB_SEARCH_ADDRESS_SUGGEST_LIMIT` | 3 | 1–10 | blocks/site-search.ts `ADDRESS_SUGGEST_LIMIT` | Addresses a place suggestion reads (/v1/addresses limit). |
+| `WEB_SEARCH_DISTRICT_SUGGEST_LIMIT` | 5 | 1–10 | blocks/site-search.ts `DISTRICT_SUGGEST_LIMIT` | City districts a place suggestion lists; at most WEB_SEARCH_DISTRICT_ASK_LIMIT. |
+| `WEB_SEARCH_POI_SUGGEST_LIMIT` | 3 | 1–25 | blocks/site-search.ts `POI_SUGGEST_LIMIT` | Points of interest a place suggestion reads (/v1/pois limit, the API's most 25). |
+| `WEB_SEARCH_DISTRICT_ASK_LIMIT` | 10 | 1–10 | blocks/site-search.ts `DISTRICT_ASK_LIMIT` | City districts the district read asks (/v1/places limit). At most 10, the API's most: it can only be lowered. |
+| `WEB_ISLAND_SUGGEST_DEBOUNCE_MS` | 200 | 20–2000 | location/island.ts `SUGGEST_MS` (its config) | How long the place island's address field rests before it asks /fragment/suggest (rendered into its config). |
+| `WEB_ISLAND_GEO_PRECISE_TIMEOUT_MS` | 15000 | 1500–60000 | location/island.ts `GEO_PRECISE_MS` (its config) | How long the browser's exact position may take when the person asked for it (the bar's button); below WEB_ISLAND_LOCATE_GIVE_UP_MS. |
+| `WEB_ISLAND_GEO_COARSE_TIMEOUT_MS` | 7000 | 700–60000 | location/island.ts `GEO_COARSE_MS` (its config) | How long the browser's coarse position may take otherwise. |
+| `WEB_ISLAND_GEO_MAX_AGE_MS` | 300000 | 30000–3000000 | location/island.ts `GEO_MAX_AGE_MS` (its config) | How old a coarse position the browser already holds may be. |
+| `WEB_ISLAND_LOCATE_GIVE_UP_MS` | 20000 | 2000–120000 | location/island.ts `LOCATE_GIVE_UP_MS` (its config) | When the island gives up on a locating the browser never answered and says so. |
+| `WEB_SID_MAX_IDS` | 40 | 4–100 | lib/sid.ts `SID_MAX_IDS` | Lorry parking sites behind one terms gate (/v1/parking-options limit, the API's most 100). |
+| `WEB_MAP_STREETS_BYTES_ZOOMED` | 32000 | 3200–320000 | blocks/map-context.ts `STREETS_BYTES_ZOOMED` | The most bytes the streets may add to one zoomed map's markup (the place map, a radius, a motorway's own map): page weight. |
+| `WEB_MAP_STREETS_BYTES_OVERVIEW` | 24000 | 2400–240000 | blocks/map-context.ts `STREETS_BYTES_OVERVIEW` | The most bytes the streets may add to one overview map's markup. |
+| `WEB_AROUND_DEFAULT_KM` | 25 | 2–100 | lib/motorway-around.ts `AROUND_DEFAULT_KM` | A motorway's surroundings' radius when none is chosen, km (also the place island's, rendered into its config). Within 1 to 100, the API's radius (AROUND_MAX_KM stays the API's 100). |
+| `WEB_AROUND_SLIDER_DEBOUNCE_MS` | 250 | 25–2500 | components/MotorwayPlace.astro `AROUND_SLIDER_MS` (its script's vars) | How long the radius control rests (a drag, a run of zoom steps) before the surroundings are asked once. |
+| `WEB_STATION_NEAR_M` | 25000 | 2500–50000 | blocks/station-page.ts `STATION_NEAR_M` | The radius a station's neighbouring stations are read within (/v1/stations radius_m, the API's most 50 km), m; the page names it in km. |
+| `WEB_POW_BATCH` | 128 | 16–1024 | overload/challenge.ts `POW_BATCH` (its script's argument) | Hashes the challenge page's proof of work computes per batch in the browser (the browser's own pace, not the difficulty). |
+| `WEB_CHALLENGE_MAX_BODY_BYTES` | 512 | 64–4096 | overload/challenge.ts `CHALLENGE_MAX_BODY_BYTES` | The largest body /_vf/pass reads (a solved challenge); a longer one is a 413. |
+| `WEB_AGES_REPAINT_MS` | 30000 | 3000–300000 | lib/motorway-filter.ts `AGES_REPAINT_MS` (its scripts' config) | How often a page repaints its freshness signs' relative ages ("vor 3 Min.") in the browser. |
+| `WEB_PAGER_RELOAD_MS` | 1200 | 120–12000 | lib/card-more.ts `PAGER_RELOAD_MS` (its script's config) | How long a fold whose card changed under it (a 409) says so before the page reloads. |
 
 ## Fixed design values (not settings)
 

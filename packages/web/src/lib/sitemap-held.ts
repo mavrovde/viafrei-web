@@ -31,7 +31,10 @@ export function unavailableSitemap(retryAfterS: number): Response {
  * `xml` built now (kept for the next miss and answered), or null: the held body for `key`, else the 503. `degraded`:
  * `xml` was built from a held list rather than a list read now (the exit file, `readExits`), answered as a held body is.
  */
-export function sitemapAnswer(key: string, xml: string | null, retryAfterS = 300, degraded = false): Response {
+/** The Retry-After of a sitemap file's 503 (`WEB_SITEMAP_RETRY_AFTER_S`). */
+export const SITEMAP_RETRY_AFTER_S = SETTINGS.sitemapRetryAfterS;
+
+export function sitemapAnswer(key: string, xml: string | null, retryAfterS = SITEMAP_RETRY_AFTER_S, degraded = false): Response {
   if (xml !== null) {
     store.set(key, xml, null);
     if (!degraded) return new Response(xml, { headers: XML_HEADERS });

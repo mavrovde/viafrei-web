@@ -16,7 +16,7 @@ import { PAGES, DEFAULT_LANG, pathFor, type Lang, type PageId } from "../site/pa
 import { reviewedLocales } from "../i18n/locales.js";
 import { SITE_ORIGIN } from "../site/endpoints.js";
 import { lastmodOf } from "../site/lastmod.js";
-import { isSitemapLang } from "../site/sitemaps.js";
+import { isSitemapLang, XML_HEADERS } from "../site/sitemaps.js";
 
 /** The sitemap; `lastmod` is per page and language, `lastmodOf` unless a test hands another. */
 export function sitemapXml(lastmod: (page: PageId, lang: Lang) => string | null = lastmodOf): string {
@@ -37,4 +37,4 @@ export function sitemapXml(lastmod: (page: PageId, lang: Lang) => string | null 
 }
 
 export const GET: APIRoute = () =>
-  new Response(sitemapXml(), { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  new Response(sitemapXml(), { headers: XML_HEADERS });

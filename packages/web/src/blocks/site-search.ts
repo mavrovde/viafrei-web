@@ -498,8 +498,8 @@ export type ApiSearchOptions = {
 };
 
 /** The ask's slice of each kind: a suggestion list's first few, or a results page's page. */
-export const SUGGEST_PER_KIND = 4;
-export const RESULTS_PER_PAGE = 20;
+export const SUGGEST_PER_KIND = SETTINGS.searchSuggestPerKind;
+export const RESULTS_PER_PAGE = SETTINGS.searchResultsPerPage;
 
 /**
  * The digest's kinds for what was typed, from the API: null when it is no query. A kind whose read failed, was refused
@@ -588,20 +588,20 @@ async function roadIdsOf(o: ApiSearchOptions): Promise<string[]> {
 }
 
 /** The digest's place list (`suggestPlaces`): at most eight entries across places, areas and points of interest. */
-export const PLACE_SUGGEST_LIMIT = 8;
+export const PLACE_SUGGEST_LIMIT = SETTINGS.searchPlaceSuggestLimit;
 /** The digest's addresses in that list (`ADDRESS_SUGGEST_LIMIT`). */
-export const ADDRESS_SUGGEST_LIMIT = 3;
+export const ADDRESS_SUGGEST_LIMIT = SETTINGS.searchAddressSuggestLimit;
 /** The digest's districts in that list (`place-pick.ts` `DISTRICT_SUGGEST_LIMIT`). */
-export const DISTRICT_SUGGEST_LIMIT = 5;
+export const DISTRICT_SUGGEST_LIMIT = SETTINGS.searchDistrictSuggestLimit;
 /** The digest's points of interest in that list (`place-pick.ts` `POI_SUGGEST_LIMIT`). */
-export const POI_SUGGEST_LIMIT = 3;
+export const POI_SUGGEST_LIMIT = SETTINGS.searchPoiSuggestLimit;
 /** The kinds the place list answers, as the digest's one read answers them. */
 const PLACE_LIST_KINDS: readonly ApiSearchKind[] = ["place", "area", "poi"];
 /** The digest's ranks (`rankSuggestions`): an address, a Gemeinde named exactly, a district named exactly, a prefix, the rest. */
 const RANK = { address: 0, town: 1, exact: 2, prefix: 3, fuzzy: 4 } as const;
 
 /** How many city districts the district read asks: the API's largest `limit` for `listPlaces`, so the five listed are chosen from more. */
-export const DISTRICT_ASK_LIMIT = 10;
+export const DISTRICT_ASK_LIMIT = SETTINGS.searchDistrictAskLimit;
 
 /** Whether a query asks for city districts at all (the digest's `suggestDistricts`): three letters at least, not digits alone. */
 export function asksDistricts(q: SearchQuery): boolean {

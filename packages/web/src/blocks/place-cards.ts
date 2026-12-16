@@ -180,9 +180,9 @@ export function readBays(cache: ApiCache, lang: Lang, at: string, t: { readonly 
  * without a location cannot be placed in a ring and is not listed. Where the cell holds more sites than the read's
  * limit, the API's choice of rows covers the wider ring, as at the point it covers the point's ring: either is a part.
  */
-export const SPEED_CELL_DEG = 0.02;
-/** The cell's half diagonal, rounded up: 0.01 degrees of latitude (1.11 km) and of longitude at 47 degrees north (0.76 km). */
-export const SPEED_CELL_MARGIN_M = 1_400;
+export const SPEED_CELL_DEG = SETTINGS.speedCellMillideg / 1000;
+/** At least the cell's half diagonal, rounded up: 0.01 degrees of latitude (1.11 km) and of longitude at 47 degrees north (0.76 km) by default; checked at boot (`cellHalfDiagonalM`). */
+export const SPEED_CELL_MARGIN_M = SETTINGS.speedCellMarginM;
 
 /** The centre of the grid cell of `deg` degrees that `at` lies in. */
 export function cellCentreOf(at: Point, deg: number): Point {
@@ -249,10 +249,10 @@ export function geodesicMetres(p: Point, q: Point): number {
  * centre as its farthest row, so at least that, less the point's distance from the centre, from the point. When that
  * bound does not prove the point's rows complete, or a row has no location, the kind is read at the point, as before.
  */
-export const LORRY_CELL_DEG = 0.05;
-/** The half diagonal of a 0.05 degree cell, rounded up: 2.78 km of latitude and 1.90 km of longitude at 47 degrees north. */
-export const LORRY_CELL_MARGIN_M = 3_500;
-export const LORRY_CELL_LIMIT = 50;
+export const LORRY_CELL_DEG = SETTINGS.lorryCellMillideg / 1000;
+/** At least the cell's half diagonal, rounded up: 2.78 km of latitude and 1.90 km of longitude at 47 degrees north for 0.05 degrees; checked at boot (`cellHalfDiagonalM`). */
+export const LORRY_CELL_MARGIN_M = SETTINGS.lorryCellMarginM;
+export const LORRY_CELL_LIMIT = SETTINGS.lorryCellLimit;
 const LORRY_KINDS = ["truck", "rest_area"] as const;
 
 /** The point's rows off a cell's answer of one lorry kind; null when they cannot be proved to be a point read's rows. */
@@ -1631,9 +1631,10 @@ function needCard(lang: Lang, need: Need, r: BlockRead | null, now: Date, fold =
 }
 
 /** The reach a town's motorways are read within, by its size (today's site's `CITY_REACH`): a Großstadt's, a Mittelstadt's, any other's. */
+export const MOTORWAY_REACH_M = { large: SETTINGS.motorwayReachLargeM, mid: SETTINGS.motorwayReachMidM, small: SETTINGS.motorwayReachSmallM } as const;
 export function motorwayReachM(population: number | null): number {
-  if (population !== null && population >= 100_000) return 15_000;
-  return population !== null && population >= 20_000 ? 8_000 : 3_000;
+  if (population !== null && population >= 100_000) return MOTORWAY_REACH_M.large;
+  return population !== null && population >= 20_000 ? MOTORWAY_REACH_M.mid : MOTORWAY_REACH_M.small;
 }
 
 /**
