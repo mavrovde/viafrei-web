@@ -1846,6 +1846,7 @@
     "failed": "Kon niet worden geladen – open opnieuw om het nog eens te proberen",
     "listNext": "Volgende {k} ({a}–{b} van {n})",
     "listShow": "Toon meldingen {a}–{b}",
+    "listAll": "Toon alle meldingen",
     "listEnd": "Einde van de lijst ({n} meldingen)",
     "listLoaded": "{k} meldingen extra geladen"
   },

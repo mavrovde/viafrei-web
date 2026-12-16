@@ -10,12 +10,11 @@
  *    filter parameters (proposed: `operator`, `power_bands`, `connector`, `only_available`, `conditions`).
  */
 import { LIMITER_MIN_START_MS, type ApiCache, type CachedAnswer } from "../api/cache.js";
-import { apiLangOf, type ApiParams } from "../api/client.js";
-import { MOTORWAY_FILTER_KINDS } from "../lib/motorway-filter.js";
+import { apiLangFor, type ApiParams } from "../api/client.js";
 import { SETTINGS } from "../lib/settings.js";
 import { budgetLeft } from "../lib/page-budget.js";
 import type { Lang } from "../site/pages.js";
-import { readBlock, type BlockRead } from "./common.js";
+import { blockReadOf, type BlockRead } from "./common.js";
 
 /** The most pages of the conditions a `?<card>=N` address reads (`WEB_MOTORWAY_PAGER_PAGES_MAX`). */
 export const MOTORWAY_PAGER_PAGES_MAX = SETTINGS.motorwayPagerPagesMax;
@@ -23,20 +22,14 @@ export const MOTORWAY_PAGER_PAGES_MAX = SETTINGS.motorwayPagerPagesMax;
 /** Situations asked per page of a motorway's conditions (`WEB_MOTORWAY_CONDITIONS_LIMIT`, the API's `limit`). */
 export const MOTORWAY_CONDITIONS_LIMIT = SETTINGS.motorwayConditionsLimit;
 
+/** Situations the road page and an exit page ask in their one conditions read (`WEB_MOTORWAY_CONDITIONS_FIRST_LIMIT`, 0.12.8's 20). */
+export const MOTORWAY_CONDITIONS_FIRST_LIMIT = SETTINGS.motorwayConditionsFirstLimit;
+
 /** Later pages of a motorway's conditions asked at once ahead of the cursor chain (`WEB_MOTORWAY_CONDITIONS_CONCURRENCY`); 1 = one after another. */
 export const MOTORWAY_CONDITIONS_CONCURRENCY = SETTINGS.motorwayConditionsConcurrency;
 
 const CONDITIONS = "/v1/motorways/{road}/conditions" as const;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-
-/** The pages a `?<card>=N` address asks (the first such key, 2 to 99, as the shell forwarded it), at most the cap; 1 without one. */
-export function pagerPagesOf(params: URLSearchParams, max: number = MOTORWAY_PAGER_PAGES_MAX): number {
-  for (const k of MOTORWAY_FILTER_KINDS) {
-    const v = params.get(k);
-    if (v !== null && /^(?:[2-9]|[1-9][0-9])$/u.test(v)) return Math.min(Number(v), max);
-  }
-  return 1;
-}
 
 /** The next page's cursor an answer names (`meta.page.nextCursor`), or null on the last page. */
 function nextCursorOf(envelope: unknown): string | null {
@@ -75,63 +68,82 @@ export function cursorsAhead(first: string, limit: unknown, kept: number | null,
   return out;
 }
 
+/** The conditions as `readConditionsPages` read them: the block's read, and whether the API holds rows past the pages read. */
+export type ConditionsRead = BlockRead & { readonly more: boolean };
+
 /**
- * The conditions for `query` over up to `pages` pages: the first page as `readBlock` reads it, its `situations` joined
- * by those of the pages after it, in the order of the cursor each names. The later pages the counts announce are asked
- * at once, `concurrency` at a time (`cursorsAhead`); a page is taken only when its cursor is the one the page before
- * named, so the list is the one the chain reads, and past a guess the chain did not confirm it reads on one by one. A later page that fails ends the
- * list there (the cards say what the pages read hold); null only when the first page gave no answer. The later pages share
- * ONE deadline (review of #200): the request's (`endsAt`, `locals.budgetEndsAt`), else the first read's start plus
- * `timeoutMs`; each is given only what is left of it, and none is asked once less than the limiter's least start is left.
+ * The conditions for `query` over up to `pages` pages: the first page as a block reads it, its `situations` joined by
+ * those of the pages after it, in the order of the cursor each names, and `more` when the API names a page past the
+ * last one read (the cards then offer the whole list, `?<card>=N`). Every page is asked in the language the block's own
+ * read asks (`apiLangFor`: a message-text read, in the page's own language), and the first page's cursor is taken from
+ * its own answer (prod 2026-12-16, web 0.12.10: a second read of the first page in "en" missed the cache on every page
+ * in another language, one more full conditions call after the first, and the later pages' rows came in English).
+ * The later pages the counts announce are asked at once, `concurrency` at a time (`cursorsAhead`); a page is taken only
+ * when its cursor is the one the page before named, so the list is the one the chain reads, and past a guess the chain
+ * did not confirm it reads on one by one; a page asked ahead and not taken is given up (its signal). A later page that
+ * fails ends the list there (the cards say what the pages read hold); null only when the first page gave no answer. The
+ * later pages share ONE deadline (review of #200): the request's (`endsAt`, `locals.budgetEndsAt`), else the first
+ * read's start plus `timeoutMs`; each is given only what is left of it, and none is asked once less than the limiter's
+ * least start is left.
  */
-export async function readConditionsPages(cache: ApiCache, lang: Lang, query: ApiParams<typeof CONDITIONS>, pages: number, o: { readonly timeoutMs?: number; readonly first?: boolean; readonly endsAt?: number; readonly concurrency?: number } = {}): Promise<BlockRead | null> {
+export async function readConditionsPages(cache: ApiCache, lang: Lang, query: ApiParams<typeof CONDITIONS>, pages: number, o: { readonly timeoutMs?: number; readonly first?: boolean; readonly endsAt?: number; readonly concurrency?: number } = {}): Promise<ConditionsRead | null> {
   const started = Date.now();
   const { endsAt, concurrency = MOTORWAY_CONDITIONS_CONCURRENCY, ...read } = o;
-  const first = await readBlock(cache, lang, CONDITIONS, query, read);
-  if (first === null || pages <= 1 || !isObj(first.data)) return first;
+  const apiLang = apiLangFor(CONDITIONS, lang);
+  const answer = await cache.get<unknown>(CONDITIONS, query, { apiLang, ...read });
+  const first = blockReadOf(answer);
+  if (first === null) return null;
+  let cursor = answer.state === "fresh" || answer.state === "stale" ? nextCursorOf(answer.envelope) : null;
+  if (pages <= 1 || !isObj(first.data)) return { ...first, more: cursor !== null };
   const deadline = endsAt ?? (o.timeoutMs === undefined ? undefined : started + o.timeoutMs);
-  const optsOf = (left: number) => ({ apiLang: apiLangOf(lang), ...(Number.isFinite(left) ? { timeoutMs: Math.min(o.timeoutMs ?? left, left) } : o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
+  const optsOf = (left: number) => ({ apiLang, ...(Number.isFinite(left) ? { timeoutMs: Math.min(o.timeoutMs ?? left, left) } : o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
   const situations: unknown[] = Array.isArray(first.data["situations"]) ? [...(first.data["situations"] as readonly unknown[])] : [];
   // a row's identity: its id, or the row itself when it names none (never merged with another)
   const idOf = (x: unknown): unknown => (isObj(x) && typeof x["id"] === "string" ? x["id"] : x);
   const seen = new Set<unknown>(situations.map(idOf));
-  // the first page again from the cache (the read above kept it), for the cursor its meta names
-  const head = await cache.get<unknown>(CONDITIONS, query, optsOf(Math.max(1, budgetLeft(deadline))));
-  let cursor = head.state === "fresh" || head.state === "stale" ? nextCursorOf(head.envelope) : null;
   // the later pages asked ahead, `concurrency` in flight; a read of a cursor the chain names is taken from here
   const ahead = cursor === null || concurrency <= 1 ? [] : cursorsAhead(cursor, query.limit, keptOf(first.data), pages);
-  const asked = new Map<string, Promise<CachedAnswer<unknown>>>();
+  const asked = new Map<string, { readonly p: Promise<CachedAnswer<unknown> | null>; readonly stop: AbortController }>();
+  const taken = new Set<string>();
   let next = 0;
   const askAhead = (upTo: number): void => {
     for (; next < ahead.length && next < upTo; next += 1) {
       const left = budgetLeft(deadline);
       if (left <= LIMITER_MIN_START_MS) return;
       const c = ahead[next]!;
-      const p = cache.get<unknown>(CONDITIONS, { ...query, cursor: c }, optsOf(left));
-      // a guess the chain never takes is still settled: its failure is no unhandled rejection
-      p.catch(() => undefined);
-      asked.set(c, p);
+      const stop = new AbortController();
+      // a page asked ahead that fails is only a guess lost: the chain then reads that cursor itself
+      const p = cache.get<unknown>(CONDITIONS, { ...query, cursor: c }, { ...optsOf(left), signal: stop.signal }).catch(() => null);
+      asked.set(c, { p, stop });
     }
   };
   askAhead(concurrency);
-  for (let n = 2; n <= pages && cursor !== null; n += 1) {
-    const left = budgetLeft(deadline);
-    // too little left for the limiter to start a read (`LIMITER_MIN_START_MS`): the list ends here, no refused read asked
-    if (left <= LIMITER_MIN_START_MS) break;
-    const early = asked.get(cursor);
-    const r = await (early ?? cache.get<unknown>(CONDITIONS, { ...query, cursor }, optsOf(left)));
-    // the window moves on by the page just taken: the next guess starts while this one is merged
-    if (early !== undefined) askAhead(ahead.indexOf(cursor) + 1 + concurrency);
-    if (r.state !== "fresh" && r.state !== "stale") break;
-    const d = isObj(r.envelope) ? r.envelope["data"] : null;
-    // a situation once (a list that moved between two pages repeats a row at their seam); a page with nothing new ends it
-    const fresh = isObj(d) && Array.isArray(d["situations"]) ? (d["situations"] as readonly unknown[]).filter((x) => !seen.has(idOf(x))) : [];
-    if (fresh.length === 0) break;
-    for (const x of fresh) seen.add(idOf(x));
-    situations.push(...fresh);
-    cursor = nextCursorOf(r.envelope);
+  try {
+    for (let n = 2; n <= pages && cursor !== null; n += 1) {
+      // the deadline spent: the rows read stand, the next page is not asked
+      if (budgetLeft(deadline) <= LIMITER_MIN_START_MS) break;
+      const early = asked.get(cursor);
+      if (early !== undefined) taken.add(cursor);
+      // a guess that failed (an error answer, or a read given up) is only a guess lost: the chain reads that cursor itself
+      const guessed = early === undefined ? null : await early.p;
+      const held = guessed !== null && (guessed.state === "fresh" || guessed.state === "stale") ? guessed : null;
+      const r = held ?? (await cache.get<unknown>(CONDITIONS, { ...query, cursor }, optsOf(budgetLeft(deadline))));
+      // the next guesses go out as soon as the chain took one, so `concurrency` stay in flight
+      if (early !== undefined) askAhead(ahead.indexOf(cursor) + 1 + concurrency);
+      if (r.state !== "fresh" && r.state !== "stale") break;
+      const d = isObj(r.envelope) ? r.envelope["data"] : null;
+      // a page that adds no row ends the chain (a cursor the API repeats, or a page past the rows)
+      const fresh = isObj(d) && Array.isArray(d["situations"]) ? (d["situations"] as readonly unknown[]).filter((x) => !seen.has(idOf(x))) : [];
+      if (fresh.length === 0) break;
+      for (const x of fresh) seen.add(idOf(x));
+      situations.push(...fresh);
+      cursor = nextCursorOf(r.envelope);
+    }
+  } finally {
+    // the pages asked ahead that the chain did not take are given up: queued, they leave the limiter's queue
+    for (const [c, x] of asked) if (!taken.has(c)) x.stop.abort();
   }
-  return { ...first, data: { ...first.data, situations } };
+  return { ...first, data: { ...first.data, situations }, more: cursor !== null };
 }
 
 /** `listMotorwayCharging`'s filter parameters (proposed) for an address's `ev_*` keys; empty without one. */

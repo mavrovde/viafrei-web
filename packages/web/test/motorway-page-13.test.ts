@@ -7,14 +7,16 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { nowTitle, PAGE_HEAD_COPY, pageDescription } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
-import { createApiCache, createApiLimiter } from "../src/api/cache.js";
+import { createApiCache, createApiLimiter, type ApiCache, type CachedReadOptions } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { citiesCard, crossingsCard, exitNowKind, fetchMotorwayPageFromApi, junctionSlug, renderMotorwayPage, roadNowKind, roadWeatherCard, routeHtml, timelineHtml, weatherCard, type MotorwayReads } from "../src/blocks/motorway-page.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
-import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
+import { resolveMotorwayPage, wholeListOf } from "../src/lib/motorway-page.js";
+import { CUT_CARD_CLASS } from "../src/blocks/motorway-card-pager.js";
+import { MOTORWAY_PAGER_PAGES_MAX } from "../src/blocks/motorway-pager.js";
 import { exitEntriesOf } from "../src/lib/sitemap-api.js";
 import { exitsLangXml } from "../src/site/sitemaps.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
@@ -215,15 +217,15 @@ describe("the motorway page from the API", () => {
     expect(lifted.ampel).toMatch(/^<section class="pcard pcard--attention ampel ampel--red" id="motorway-ampel" /u);
     expect(lifted.ampel).toContain("Ampel für die A3");
     // the along answer (its contract example) holds Hamburg's detours and a border crossing: their cards stand in their tiers;
-    // the recorded conditions list no warning and no roadwork (their road-wide counts are past its page), so the warnings
-    // card is absent and the roadworks card says none in the quiet tier: a card counts what it lists (2026-12-15)
-    expect(filterCardsOf(lifted.html).map((c) => c.kind)).toEqual(["closures", "jams", "weather", "roadweather", "crossings", "detours", "parking", "charging", "fuel", "cities", "speed", "borders", "roadworks", "planned"]);
+    // the recorded conditions list no warning and no roadwork, their road-wide counts past the page's one read: so the
+    // warnings and roadworks cards stand in their tiers, each counting what it lists and linking its whole list (0.12.11)
+    expect(filterCardsOf(lifted.html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "detours", "parking", "charging", "fuel", "cities", "speed", "borders", "planned"]);
     expect(html).toContain('id="mw-tl"');
     // the strip links each exit page relative to the road's own page (0.11.7's `a3/exit-…`), resolving to /de/autobahn/a3/exit-…
     expect(html).toContain('href="a3/exit-115-passau-nord"');
     expect(html).toContain("Durch Bayern, Hessen, Nordrhein-Westfalen");
     expect(html).toContain("Autobahn GmbH");
-    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/lorry-rules/outlook", "/v1/map/layers/motorways", "/v1/map/layers/towns", "/v1/motorways", "/v1/motorways/A3/along", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/conditions", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
+    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/lorry-rules/outlook", "/v1/map/layers/motorways", "/v1/map/layers/towns", "/v1/motorways", "/v1/motorways/A3/along", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
   });
 
   it("asks no fuel operation and writes no fuel datum; the fuel card stays the person-gated fragment", async () => {
@@ -237,7 +239,7 @@ describe("the motorway page from the API", () => {
   it("renders on the 2.7.1 API: a released read that fails says so in its card (the towns), the others stand", async () => {
     const { r } = await page("en", { respond: { listMotorwayPlaces: () => ({ status: 503, body: {} }) } });
     const html = htmlOf(r);
-    expect(filterCardsOf(liftAmpel(motorwayHeadOf("A3", html).html).html).map((c) => c.kind)).toEqual(["closures", "jams", "weather", "roadweather", "crossings", "detours", "parking", "charging", "fuel", "cities", "speed", "borders", "roadworks", "planned"]);
+    expect(filterCardsOf(liftAmpel(motorwayHeadOf("A3", html).html).html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "detours", "parking", "charging", "fuel", "cities", "speed", "borders", "planned"]);
     expect(html).toContain('id="mw-tl"');
     expect(html).toContain(BLOCKS_COPY.en.mw.cities.unread);
     expect(html).toContain('id="mw-route"');
@@ -701,15 +703,15 @@ describe("an exit page's API reads", () => {
     expect(m.calls.map((c) => c.url.pathname)).toContain("/v1/motorways/A3/timeline");
   });
 
-  /** The page's own reads (the road's), each once but the conditions, whose recorded answer names a second page (every page is read); the area's after them. */
-  const PAGE = ["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/weather", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/places", "/v1/motorways/A3/along", "/v1/map/layers/motorways", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/exits/lcl%3A115", "/v1/lorry-rules/outlook"];
+  /** The page's own reads (the road's), each once, the conditions one read (web 0.12.11: the cards link the rest); the area's after them. */
+  const PAGE = ["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/weather", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/places", "/v1/motorways/A3/along", "/v1/map/layers/motorways", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/exits/lcl%3A115", "/v1/lorry-rules/outlook"];
 
   it("bundled (the default), the area is two reads, the point then its cards: 16 reads, where the page asked 27 with its hours and one read per card", async () => {
     const { r, paths } = await exitPage(true);
     expect(r.area?.kind).toBe("ok");
     expect(paths.slice(0, PAGE.length).sort()).toEqual([...PAGE].sort());
     expect(paths.slice(PAGE.length)).toEqual(["/v1/location", "/v1/place-cards"]);
-    expect(paths).toHaveLength(17);
+    expect(paths).toHaveLength(16);
   });
 
   it("one read per card (WEB_PLACE_CARDS_BUNDLE=0, the rollback) keeps the area's single reads: 26 reads", async () => {
@@ -717,7 +719,32 @@ describe("an exit page's API reads", () => {
     expect(r.area?.kind).toBe("ok");
     expect(paths).not.toContain("/v1/place-cards");
     expect(paths.filter((p) => p === "/v1/location")).toHaveLength(1);
-    expect(paths).toHaveLength(27);
+    expect(paths).toHaveLength(26);
+  });
+
+  it("web 0.12.11: an exit page's own reads, its exit and its Ampel, take the first lane too; its cards do not", async () => {
+    const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
+    mocks.push(m);
+    const real = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    // each read asked of the cache: its path, its query's limit, and whether it asked the first lane
+    const lanes: [string, unknown, boolean][] = [];
+    const cache: ApiCache = {
+      ...real,
+      get: ((path: string, params: Record<string, unknown> | undefined, o: CachedReadOptions = {}) => {
+        lanes.push([path, params?.["limit"], o.first === true]);
+        return real.get(path as never, params as never, o);
+      }) as ApiCache["get"],
+    };
+    const { cache: catalogue } = cacheOf();
+    const r = await resolveMotorwayPage("de", "a3", SEG, new URLSearchParams(), { cache, catalogue, cardsBundle: true });
+    expect(r.kind).toBe("page");
+    const laneOf = (path: string, limit?: unknown): boolean[] => lanes.filter(([p, l]) => p === path && (limit === undefined || l === limit)).map(([, , f]) => f);
+    expect(laneOf("/v1/motorways")).toEqual([true]);
+    expect(laneOf("/v1/motorways/{road}/exits/{exitId}")).toEqual([true]);
+    // the page's conditions, 0.12.8's size (the junction's Ampel, one row, in the stretch pages' test)
+    expect(laneOf("/v1/motorways/{road}/conditions", 20)).toEqual([true]);
+    expect(laneOf("/v1/motorways/{road}/crossings")).toEqual([false]);
+    expect(laneOf("/v1/lorry-rules/outlook")).toEqual([false]);
   });
 
   it("the conditions and the junctions, which decide the page, start before a card read queued ahead of them (the first lane)", async () => {
@@ -779,8 +806,30 @@ describe("every card lists every row it counts", () => {
     return ok({ ...e, data: f(e.data as Record<string, unknown>) });
   };
 
-  it("the live cards hold every situation of every page, each card counting its rows, and nothing is sent to the AI assistant", async () => {
+  it("web 0.12.11: the road page asks one read of 0.12.8's size, each card counting the rows it lists and linking its whole list", async () => {
     const { m, r } = await page("en", { respond: { getMotorwayConditions: condPage } });
+    const html = htmlOf(r);
+    const asked = m.calls.filter((c) => c.operationId === "getMotorwayConditions").map((c) => [c.url.searchParams.get("limit"), c.url.searchParams.get("cursor")]);
+    expect(asked).toEqual([["20", null]]);
+    let listed = 0;
+    for (const kind of ["closures", "jams", "warnings", "roadworks"]) {
+      if (!html.includes(`id="mwk-${kind}"`)) continue;
+      // a card with no row of the read writes no count (the whole list may hold some)
+      const n = Number(first(html, `#mwk-${kind} .mwk__n`)?.attrs["value"] ?? "0");
+      expect(n, kind).toBe(lisOf(html, kind));
+      listed += n;
+      // the read was cut: the card links its whole list, a page that reads it (`?<card>=99`), never a "none"
+      expect(first(html, `#mwk-${kind}`)?.attrs["class"], kind).toContain(CUT_CARD_CLASS);
+      expect(first(html, `#mwk-${kind} .mwk__all a`)?.attrs["href"], kind).toBe(`?${kind}=99`);
+      expect(first(html, `#mwk-${kind} .motorway__none`), kind).toBeNull();
+    }
+    expect(listed).toBe(20);
+    expect(html).not.toContain("names them all");
+  });
+
+  it("the whole list (a card's `?<card>=N`) holds every situation of every page, each card counting its rows, and links nothing further", async () => {
+    const { m, cache } = cacheOf({ respond: { getMotorwayConditions: condPage } });
+    const r = await fetchMotorwayPageFromApi("en", "A3", cache, { pages: MOTORWAY_PAGER_PAGES_MAX }, () => NOW);
     const html = htmlOf(r);
     // three reads of the API's largest page, page after page by its cursor
     const asked = m.calls.filter((c) => c.operationId === "getMotorwayConditions").map((c) => [c.url.searchParams.get("limit"), c.url.searchParams.get("cursor")]);
@@ -788,13 +837,20 @@ describe("every card lists every row it counts", () => {
     let listed = 0;
     for (const kind of ["closures", "jams", "warnings", "roadworks"]) {
       if (!html.includes(`id="mwk-${kind}"`)) continue;
-      // a card with no row stands as a chip in the quiet line, its count unwritten: none
       const n = Number.isNaN(countOf(html, kind)) ? 0 : countOf(html, kind);
       expect(n, kind).toBe(lisOf(html, kind));
       listed += n;
     }
     expect(listed).toBe(230);
-    expect(html).not.toContain("names them all");
+    expect(html).not.toContain(CUT_CARD_CLASS);
+    expect(html).not.toContain('class="pcard__note mwk__all"');
+  });
+
+  it("a road or an exit page reads the whole list only for a card's `?<card>=N` or a search", () => {
+    expect(wholeListOf(null, null)).toBe(1);
+    expect(wholeListOf(null, "")).toBe(1);
+    expect(wholeListOf({ kind: "jams", pages: 2 }, null)).toBe(MOTORWAY_PAGER_PAGES_MAX);
+    expect(wholeListOf(null, "Köln")).toBe(MOTORWAY_PAGER_PAGES_MAX);
   });
 
   it("a card under a road-wide count beyond its rows (a stretch's, a position's) counts the rows it lists", () => {

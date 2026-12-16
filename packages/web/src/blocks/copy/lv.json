@@ -1891,6 +1891,7 @@
     "failed": "Neizdevās ielādēt – atveriet vēlreiz, lai mēģinātu atkārtoti",
     "listNext": "Nākamie {k} ({a}–{b} no {n})",
     "listShow": "Rādīt ierakstus {a}–{b}",
+    "listAll": "Rādīt visus ierakstus",
     "listEnd": "Saraksta beigas (ierakstu: {n})",
     "listLoaded": "Ielādēti vēl ieraksti: {k}"
   },

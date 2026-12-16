@@ -1846,6 +1846,7 @@
     "failed": "Could not be loaded – open again to retry",
     "listNext": "Next {k} ({a}–{b} of {n})",
     "listShow": "Show entries {a}–{b}",
+    "listAll": "Show all entries",
     "listEnd": "End of the list ({n} entries)",
     "listLoaded": "{k} more entries loaded"
   },

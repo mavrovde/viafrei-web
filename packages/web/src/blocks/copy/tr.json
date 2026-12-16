@@ -1846,6 +1846,7 @@
     "failed": "Yüklenemedi – yeniden denemek için tekrar açın",
     "listNext": "Sonraki {k} ({n} içinden {a}–{b})",
     "listShow": "{a}–{b} arası kayıtları göster",
+    "listAll": "Tüm kayıtları göster",
     "listEnd": "Listenin sonu ({n} kayıt)",
     "listLoaded": "{k} kayıt daha yüklendi"
   },

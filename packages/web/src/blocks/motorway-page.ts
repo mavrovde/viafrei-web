@@ -34,8 +34,8 @@ import { directionHtml, entryHtml, footnoteHtml, sourceNames, whereHtml, type Si
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.js";
-import { MOTORWAY_CONDITIONS_LIMIT, MOTORWAY_PAGER_PAGES_MAX, readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
-import { pageCard, type CardPaging } from "./motorway-card-pager.js";
+import { MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
+import { CUT_CARD_CLASS, pageCard, wholeListLink, type CardPaging } from "./motorway-card-pager.js";
 import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
@@ -319,7 +319,7 @@ function placedOf(d: Conditions): PlacedReport[] {
  * jams and the roadworks always stand, an empty one saying "none" (it folds into the quiet line), and a road-wide count
  * beyond the rows listed is said ("and N more"); the further warnings only when there are any.
  */
-function situationCards(lang: Lang, placed: readonly PlacedReport[], r: BlockRead, now: Date, junctionHref: JunctionHref = () => null, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
+function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: RoadCounts & { readonly warnings: number }, r: BlockRead & { readonly more?: boolean }, now: Date, junctionHref: JunctionHref = () => null, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
   const c = BLOCKS_COPY[lang].mw;
   const fresh = freshHtml(lang, r, now, MOTORWAY_STAND_FAMILY);
   const at = atOf(r);
@@ -329,8 +329,15 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], r: BlockRea
     // a card counts the rows it lists (prod 2026-12-15: a stretch's or a position's rows under the whole road's count
     // said "1 entry", listed none and sent the rest to the AI assistant): the site answers in full, never "and N more"
     const rows = placed.filter((x) => x.card === kind);
+    // the page's one read cut the list (web 0.12.11, `more`): a card that lists rows, or whose kind the road-wide count
+    // holds past them, counts the rows it lists and links its whole list (`?<card>=99`), never "none" for a kind whose
+    // rows may stand past the read; a kind the road-wide count holds none of stays "none", as on web 0.12.8
+    const cutHere = r.more === true && (rows.length > 0 || counts[kind] > 0);
+    const cut = cutHere ? { cls: CUT_CARD_CLASS } : {};
+    const all = cutHere ? wholeListLink(lang, kind) : "";
     if (rows.length === 0) {
-      if (kind !== "warnings") out.push(cardHtml(lang, kind, c.cards.kind[kind], 0, fresh, `<p class="motorway__none">${esc(c.page.noneHere)}</p>`));
+      if (cutHere) out.push(cardHtml(lang, kind, c.cards.kind[kind], null, fresh, all, cut));
+      else if (kind !== "warnings") out.push(cardHtml(lang, kind, c.cards.kind[kind], 0, fresh, `<p class="motorway__none">${esc(c.page.noneHere)}</p>`));
       continue;
     }
     const items = rows.map(({ s, anchor }) => {
@@ -339,7 +346,7 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], r: BlockRea
     });
     // D13: on a page rendered for a position every list stands in the travel order around it, the divider between
     const list = you === null ? listHtml(items) : youListHtml(lang, you, items.map((li, k) => ({ li, d: eventAlong(you, rows[k]!.s.id, rows[k]!.s.location) })));
-    out.push(cardHtml(lang, kind, c.cards.kind[kind], rows.length, fresh, list));
+    out.push(cardHtml(lang, kind, c.cards.kind[kind], rows.length, fresh, list + all, cut));
   }
   return { cards: out, foot: footnoteHtml(lang, unplaced) };
 }
@@ -701,7 +708,10 @@ export async function fetchMotorwayPageFromApi(
     readonly find?: string;
     readonly choice?: ChoiceAsk;
     readonly layers?: ReadonlySet<string> | null;
-    /** A `?<card>=N` pager's pages of the conditions (`readConditionsPages`); 1 by default. */
+    /**
+     * The pages of the conditions read (`readConditionsPages`): 1 by default, one read of `MOTORWAY_CONDITIONS_FIRST_LIMIT`
+     * (web 0.12.8's), the rest behind each card's fold; more, the whole list, by pages of `MOTORWAY_CONDITIONS_LIMIT`.
+     */
     readonly pages?: number;
     /** The charging filter's parameters (`chargingAskOf`); none by default. */
     readonly charging?: ChargingAsk;
@@ -719,7 +729,9 @@ export async function fetchMotorwayPageFromApi(
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const at = { road };
   // the two reads the page cannot stand without (the conditions and the junctions) are the page's own: they start before
-  // any card read queued at the site's limiter, as a station's or a place's own read does (`first`)
+  // any card read queued at the site's limiter, as a station's or a place's own read does (`first`); on an exit page
+  // so are its junction's own reads, the exit and its Ampel (prod 2026-12-16: chained after the junctions, they queued
+  // behind the card reads and held the exit pages' p90 near 3 s)
   const own = { ...t, first: true };
   const paged = { ...own, ...(o.endsAt === undefined ? {} : { endsAt: o.endsAt }) };
   const listP = readBlock(cache, lang, "/v1/motorways", { road }, own);
@@ -729,7 +741,7 @@ export async function fetchMotorwayPageFromApi(
       ? Promise.resolve(null)
       : listP.then((list) => {
           const exit = junctionsOf(list, road)?.find((j) => junctionSlug(j) === segment);
-          return exit === undefined ? null : readBlock(cache, lang, "/v1/motorways/{road}/exits/{exitId}", { road, exitId: exit.id }, t);
+          return exit === undefined ? null : readBlock(cache, lang, "/v1/motorways/{road}/exits/{exitId}", { road, exitId: exit.id }, own);
         });
   // the lorry ban's outlook over the road's Länder, an exit page's over its junction's (today's `sectionLands`): asked once the list named them
   const banP = listP.then((list) => {
@@ -745,12 +757,12 @@ export async function fetchMotorwayPageFromApi(
           const js = list === null ? null : choiceJunctionsOf(list.data, road);
           return js === null ? null : choiceOf(js, o.choice ?? {});
         });
-  // every page of the conditions (prod 2026-12-15: one page under the whole road's count left A3's roadworks at 3 of
-  // 66 and sent the rest to the AI assistant): the API's largest page, page after page by its cursor, each later page
-  // one card-lane read, up to the pager's cap, those the counts announce asked at once (web 0.12.10,
-  // `MOTORWAY_CONDITIONS_CONCURRENCY`); a `?<card>=N` address asks no fewer
-  const pages = Math.max(o.pages ?? 1, MOTORWAY_PAGER_PAGES_MAX);
-  const lim = { limit: MOTORWAY_CONDITIONS_LIMIT };
+  // the conditions: by default one read of web 0.12.8's size, each card's rows past it behind its fold (`?<card>=N`,
+  // the whole list: prod 2026-12-16, every page read on every road page took the motorway pages' p90 from about 1.5 to
+  // 3 s); the whole list (`pages` above 1) reads the API's largest page, page after page by its cursor, those the counts
+  // announce asked at once (`MOTORWAY_CONDITIONS_CONCURRENCY`)
+  const pages = o.pages ?? 1;
+  const lim = { limit: pages > 1 ? MOTORWAY_CONDITIONS_LIMIT : MOTORWAY_CONDITIONS_FIRST_LIMIT };
   const condP = o.choice === undefined ? readConditionsPages(cache, lang, { ...at, ...lim }, pages, paged) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query, ...lim }, pages, paged)));
   const chargingFilter = o.chargingFilter ?? NO_CHARGING_FILTER;
   // under a choice the bar still offers what the whole road holds: its unfiltered read beside the card's own
@@ -764,7 +776,7 @@ export async function fetchMotorwayPageFromApi(
       : listP.then((list) => {
           const js = list === null ? null : choiceJunctionsOf(list.data, road);
           const c = js === null ? null : choiceOf(js, { stretch: segment });
-          return c === null || c.stretch === null || c.stretch.lo !== c.stretch.hi ? null : readBlock(cache, lang, "/v1/motorways/{road}/conditions", { road, ...c.query, limit: 1 }, t);
+          return c === null || c.stretch === null || c.stretch.lo !== c.stretch.hi ? null : readBlock(cache, lang, "/v1/motorways/{road}/conditions", { road, ...c.query, limit: 1 }, own);
         });
   const [exitLamp, chosen, indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, towns, parking, carParks, charging, speed, exitWays, ban, chargingCircle] = await Promise.all([
     exitLampP,
@@ -799,7 +811,7 @@ export async function fetchMotorwayPageFromApi(
 }
 
 /** The reads one page is written from; null where the API answered nothing usable (`lines`: the map's, absent: no map). */
-export type MotorwayReads = { readonly cond: BlockRead | null; /** An exit page's own junction's conditions (its Ampel's scope), one row. */ readonly exitLamp?: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null; readonly along?: BlockRead | null; readonly exitWays?: BlockRead | null; readonly ban?: BlockRead | null; readonly lines?: BlockRead | null; /** The map's towns (`getMapTowns`). */ readonly towns?: BlockRead | null; readonly parking?: BlockRead | null; readonly carParks?: BlockRead | null; readonly charging?: BlockRead | null; readonly speed?: BlockRead | null; readonly chargingBar?: MotorwayChargingBar };
+export type MotorwayReads = { /** `more`: the API holds rows past those read (`readConditionsPages`). */ readonly cond: (BlockRead & { readonly more?: boolean }) | null; /** An exit page's own junction's conditions (its Ampel's scope), one row. */ readonly exitLamp?: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null; readonly along?: BlockRead | null; readonly exitWays?: BlockRead | null; readonly ban?: BlockRead | null; readonly lines?: BlockRead | null; /** The map's towns (`getMapTowns`). */ readonly towns?: BlockRead | null; readonly parking?: BlockRead | null; readonly carParks?: BlockRead | null; readonly charging?: BlockRead | null; readonly speed?: BlockRead | null; readonly chargingBar?: MotorwayChargingBar };
 
 type MotorwayWords = (typeof BLOCKS_COPY)[Lang]["mw"];
 
@@ -997,7 +1009,7 @@ function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
 /** The live cards of a fresh answer: the reports' cards and the planned closures; none for an old one. */
 function liveCards(lang: Lang, d: Conditions, placed: readonly PlacedReport[], cond: BlockRead, now: Date, junctionHref: JunctionHref, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
   if (cond.stale) return { cards: [], foot: "" };
-  const live = situationCards(lang, placed, cond, now, junctionHref, you);
+  const live = situationCards(lang, placed, countsOf(d), cond, now, junctionHref, you);
   return { cards: [...live.cards, plannedCard(lang, d, cond, now)], foot: live.foot };
 }
 

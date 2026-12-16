@@ -127,8 +127,24 @@ export function foldAfter(p: Pick<CardPaging, "lang" | "road" | "exit">, kind: M
   );
 }
 
-/** One card with its list paged: its first page (or the pages a `?<card>=N` opened) and the fold; a card with no longer list as it was. */
+/** The `?<card>=N` that opens a card to its whole list: the most pages the key names (`cardOpenOf`, 99). */
+export const WHOLE_LIST_PAGES = 99;
+/** The class of a card cut by the page's one conditions read (`wholeListLink` under its rows; no fold of its own). */
+export const CUT_CARD_CLASS = "mwk--cut";
+const CUT_CARD = new RegExp(`^<section class="pcard mwk[^"]*\\b${CUT_CARD_CLASS}\\b`, "u");
+
+/**
+ * The link under a card the page's one conditions read cut (web 0.12.11, the station board's way): the card's page with
+ * `?<card>=99`, which reads the whole list and opens that card to it, its count then the rows it lists; nofollow, as the
+ * fold's no-script link.
+ */
+export function wholeListLink(lang: Lang, kind: MotorwayFilterKind): string {
+  return `<p class="pcard__note mwk__all"><a href="?${kind}=${String(WHOLE_LIST_PAGES)}" rel="nofollow">${esc(BLOCKS_COPY[lang].pager.listAll)}</a></p>`;
+}
+
+/** One card with its list paged: its first page (or the pages a `?<card>=N` opened) and the fold; a card with no longer list, or one cut by the one read (`CUT_CARD_CLASS`), as it was. */
 export function pageCard(card: string, p: CardPaging, size: number = MOTORWAY_CARD_PAGE_SIZE): string {
+  if (CUT_CARD.test(card)) return card;
   const kind = CARD_KIND.exec(card)?.[1] as MotorwayFilterKind | undefined;
   if (kind === undefined || !(MOTORWAY_FILTER_KINDS as readonly string[]).includes(kind)) return card;
   const list = cardListOf(card);

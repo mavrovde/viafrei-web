@@ -299,8 +299,8 @@ describe("the page asks the along and exit reads once each, within today's budge
       // page's map adds the national Großstädte (`getMapTowns`, 0.11.7's map context), one key every road shares (below);
       // an exit page asks no hours (the road page's alone) and no national towns, and its exit read when the segment
       // names a junction
-      // names a junction; and the conditions' second page, which the recorded answer names (every page is read, 2026-12-15)
-      expect(m.calls.length, String(segment)).toBe(segment === undefined ? 16 : 14 + exits);
+      // names a junction; the conditions are one read (web 0.12.11: the page reads one page, the cards link the rest)
+      expect(m.calls.length, String(segment)).toBe(segment === undefined ? 15 : 13 + exits);
       if (segment === undefined) {
         // the map's towns are one read for every road: a second road on the same cache asks none
         await fetchMotorwayPageFromApi("de", "A7", cache, {}, () => NOW);

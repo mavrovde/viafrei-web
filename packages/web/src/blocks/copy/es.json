@@ -1847,6 +1847,7 @@
     "failed": "No se pudo cargar – ábralo de nuevo para reintentar",
     "listNext": "Siguientes {k} ({a}–{b} de {n})",
     "listShow": "Mostrar entradas {a}–{b}",
+    "listAll": "Mostrar todas las entradas",
     "listEnd": "Fin de la lista ({n} entradas)",
     "listLoaded": "{k} entradas más cargadas"
   },

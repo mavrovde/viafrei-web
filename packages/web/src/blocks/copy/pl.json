@@ -1936,6 +1936,7 @@
     "failed": "Nie udało się wczytać – otwórz ponownie, aby spróbować jeszcze raz",
     "listNext": "Następne {k} ({a}–{b} z {n})",
     "listShow": "Pokaż wpisy {a}–{b}",
+    "listAll": "Pokaż wszystkie wpisy",
     "listEnd": "Koniec listy (wpisów: {n})",
     "listLoaded": "Wczytano kolejne wpisy: {k}"
   },

@@ -1847,6 +1847,7 @@
     "failed": "Impossibile caricare – riapra per riprovare",
     "listNext": "Prossime {k} ({a}–{b} di {n})",
     "listShow": "Mostra le voci {a}–{b}",
+    "listAll": "Mostra tutte le voci",
     "listEnd": "Fine dell’elenco ({n} voci)",
     "listLoaded": "{k} voci in più caricate"
   },

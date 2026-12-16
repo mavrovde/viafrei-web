@@ -1846,6 +1846,7 @@
     "failed": "Konnte nicht geladen werden – zum erneuten Versuch noch einmal öffnen",
     "listNext": "Nächste {k} ({a}–{b} von {n})",
     "listShow": "Einträge {a}–{b} anzeigen",
+    "listAll": "Alle Einträge anzeigen",
     "listEnd": "Ende der Liste ({n} Einträge)",
     "listLoaded": "{k} weitere Einträge geladen"
   },

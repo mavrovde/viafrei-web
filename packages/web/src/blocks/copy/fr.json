@@ -1847,6 +1847,7 @@
     "failed": "Chargement impossible – rouvrez pour réessayer",
     "listNext": "{k} suivants ({a}–{b} sur {n})",
     "listShow": "Afficher les entrées {a}–{b}",
+    "listAll": "Afficher toutes les entrées",
     "listEnd": "Fin de la liste ({n} entrées)",
     "listLoaded": "{k} entrées supplémentaires chargées"
   },
