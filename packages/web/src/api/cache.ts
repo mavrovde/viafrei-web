@@ -145,6 +145,13 @@ export const API_MAX_IN_FLIGHT_ENV = SETTING_SPECS.apiMaxInFlight.env;
  * read started with this left answers in time about nine times in ten, and a permit is not spent on one that cannot.
  */
 export const LIMITER_MIN_START_MS = SETTINGS.limiterMinStartMs;
+/**
+ * How long a queued read that does not fit at the head of the queue (a bundle of several permits) lets the reads behind
+ * it that fit start past it, before the permits are reserved for it (`createApiLimiter`). Prod 2026-12-16 11:11-11:41:
+ * strictly first in, first out, a bundle of 8 of 16 permits at the head held back every read behind it (queue median
+ * 72, in flight median 13 of 16, 10 684 refusals in 30 minutes) while the API ran at a mean concurrency of 3.2.
+ */
+export const LIMITER_WIDE_BYPASS_MS = SETTINGS.limiterWideBypassMs;
 /** A grant delayed past the queued wait (a stalled event loop) with this or less left is refused unstarted. */
 export const LIMITER_LATE_START_MS = SETTINGS.limiterLateStartMs;
 /**
@@ -183,10 +190,15 @@ const LANES: readonly ApiLane[] = ["first", "card", "background"];
  * A limiter of `max` permits in flight. Queued reads start in lane order: the page's own first, then the cards, then
  * the background lists, which hold at most `BACKGROUND_MAX_IN_FLIGHT` permits (and never all `max`) at once.
  *
- * Fairness: first in, first out within a lane, and no read passes a queued one. The read at the head of the first
- * lane with a queue starts when its permits are free; until then no read behind it, in its lane or a later one,
- * starts, even one that would fit in the permits free: a read of several permits waits only for the permits the
- * reads ahead of it hold, never for a stream of one-permit reads filling around it. A read of an earlier lane still
+ * Fairness: first in, first out within a lane. The read at the head of the first lane with a queue starts when its
+ * permits are free. A head that does not fit (a read of several permits, the bundled cards') lets the reads behind it
+ * that fit in the permits free start past it, in lane order and then queue order, for `wideBypassMs` from its queueing
+ * (`WEB_LIMITER_WIDE_BYPASS_MS`); past that, no read behind it, in its lane or a later one, starts before it does, so
+ * the permits coming back are reserved for it, and so for every queued read that does not fit and has waited that
+ * long, the head or not: such a read waits its bypass time plus the time the reads in flight take to answer, besides
+ * what lane order and the card lane's fair share put ahead of it (an earlier lane's reads, the head a page holding
+ * fewer card permits gets), never an endless stream of one-permit reads filling around it, and the permits it cannot
+ * use yet are not left idle meanwhile. 0 is strictly first in, first out (the rollback). A read of an earlier lane still
  * goes ahead of it (lane order), as it always did; every wait ends at the read's deadline. Permits equal to `max` are
  * valid but slow: such a read starts only on an idle limiter and holds back the card and background lanes behind it,
  * so `max` should be at least twice the bundle's permits (`WEB_PLACE_CARDS_BUNDLE_PERMITS`; the deploy's pairing rule).
@@ -205,14 +217,16 @@ const LANES: readonly ApiLane[] = ["first", "card", "background"];
  * burst and failed at its deadline (prod 2026-12-09: a charging page's one lost read, the bundle, the page answered at
  * its budget). The lane order is unchanged. Off, the card lane is first in, first out.
  */
-export function createApiLimiter(max: number, o: { readonly fairShare?: boolean; readonly ownerOf?: () => object | undefined } = {}): ApiLimiter {
+export function createApiLimiter(max: number, o: { readonly fairShare?: boolean; readonly ownerOf?: () => object | undefined; readonly wideBypassMs?: number } = {}): ApiLimiter {
   if (!(Number.isInteger(max) && max > 0)) throw new Error("api limiter: the calls in flight must be a positive integer");
   const backgroundMax = Math.max(1, Math.min(BACKGROUND_MAX_IN_FLIGHT, max - 1));
   const fairShare = o.fairShare ?? API_CARD_FAIR_SHARE;
   const ownerOf = o.ownerOf ?? apiRequestNow;
+  const wideBypassMs = o.wideBypassMs ?? LIMITER_WIDE_BYPASS_MS;
+  if (!(Number.isFinite(wideBypassMs) && wideBypassMs >= 0)) throw new Error("api limiter: the wide bypass must be a finite number of ms, 0 or more");
   // the one page every read outside a request is charged to
   const unscoped = {};
-  type Waiter = { readonly permits: number; readonly owner: object; readonly grant: (release: (() => void) | null) => void; timer: ReturnType<typeof setTimeout> | null };
+  type Waiter = { readonly permits: number; readonly owner: object; readonly queuedAt: number; readonly grant: (release: (() => void) | null) => void; timer: ReturnType<typeof setTimeout> | null };
   // the card permits each page holds in flight
   const held = new Map<object, number>();
   const heldBy = (owner: object): number => held.get(owner) ?? 0;
@@ -252,17 +266,44 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
     for (let i = 1; i < q.length; i++) if (heldBy(q[i]!.owner) < heldBy(q[best]!.owner)) best = i;
     return best;
   };
-  // the head of the first lane with a queue starts when it fits; nothing behind it starts before it does
+  // the first queued read from lane `lane` on that fits, in lane order then queue order (called when the lane's head
+  // does not fit, so it is never the head); none past a read that does not fit and has waited its bypass time, the
+  // head or not (a later lane's bundle behind a young head of an earlier lane, or a bundle the fair share does not
+  // make the head): the permits are reserved for every such read, not for the head alone
+  const fitBehind = (lane: ApiLane, at: number): { readonly lane: ApiLane; readonly i: number } | undefined => {
+    for (const l of LANES.slice(LANES.indexOf(lane))) {
+      const q = queues[l];
+      for (let i = 0; i < q.length; i++) {
+        const w = q[i]!;
+        if (fits(l, w.permits)) return { lane: l, i };
+        if (at - w.queuedAt >= wideBypassMs) return undefined;
+      }
+    }
+    return undefined;
+  };
+  const start = (lane: ApiLane, i: number): void => {
+    const w = queues[lane][i]!;
+    queues[lane].splice(i, 1);
+    if (w.timer !== null) clearTimeout(w.timer);
+    w.grant(take(lane, w.permits, w.owner));
+  };
+  // the head of the first lane with a queue starts when it fits; a head that does not fit lets the reads behind it that
+  // fit start past it within its bypass time (`wideBypassMs`), past that nothing behind it starts before it does
   const pump = (): void => {
     for (;;) {
       const lane = LANES.find((l) => queues[l].length > 0);
       if (lane === undefined) return;
       const i = headOf(lane);
       const w = queues[lane][i]!;
-      if (!fits(lane, w.permits)) return;
-      queues[lane].splice(i, 1);
-      if (w.timer !== null) clearTimeout(w.timer);
-      w.grant(take(lane, w.permits, w.owner));
+      if (fits(lane, w.permits)) {
+        start(lane, i);
+        continue;
+      }
+      const at = performance.now();
+      if (at - w.queuedAt >= wideBypassMs) return;
+      const next = fitBehind(lane, at);
+      if (next === undefined) return;
+      start(next.lane, next.i);
     }
   };
   const ahead = (lane: ApiLane): boolean => queues.first.length > 0 || (lane !== "first" && queues.card.length > 0) || (lane === "background" && queues.background.length > 0);
@@ -290,6 +331,7 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
         const w: Waiter = {
           permits,
           owner,
+          queuedAt: performance.now(),
           grant: (release) => {
             signal?.removeEventListener("abort", leave);
             resolve(release);
@@ -313,8 +355,9 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
           });
         }, waitMs);
         q.push(w);
-        // under the fair share a read just queued may be the lane's head (its page holds fewer card permits)
-        if (lane === "card" && fairShare) pump();
+        // under the fair share a read just queued may be the lane's head (its page holds fewer card permits); a read that
+        // fits may start past a head that does not, within that head's bypass time
+        pump();
       });
     },
     stats: () => ({ max, inFlight, background, queued: queues.first.length + queues.card.length + queues.background.length }),

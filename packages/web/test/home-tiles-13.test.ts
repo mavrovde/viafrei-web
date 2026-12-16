@@ -99,6 +99,28 @@ describe("each home tile in its ok shape: the recorded /v1/germany and the propo
     expect(none.fuel.html).not.toMatch(/€\/l/u);
   });
 
+  it("web 0.12.13 prod (a 500 on the language home, `x.trim is not a function`): a cheapest station's brand, name, town or city that is not a string is left out, never trimmed", () => {
+    const ex = exampleOf<{ data: { grades: readonly { cheapest: Record<string, unknown> }[] } & Record<string, unknown>; meta: Record<string, unknown> }>("getFuelNational");
+    expect(ex.data.grades.length).toBeGreaterThanOrEqual(3);
+    const odd = [
+      { brand: 42, name: "Station Nord", town: { x: 1 }, city: "Köln" },
+      { brand: null, name: ["A"], town: 7, city: false },
+      { brand: "  ", name: "Tankstelle Süd", town: "", city: "Bonn" },
+    ];
+    const grades = ex.data.grades.map((g, i) => ({ ...g, cheapest: { ...g.cheapest, ...(odd[i] ?? odd[2]) } }));
+    const fuel = pageFromApi("en", null, { now, heldMs: 0 }, null, fuelNationalOf({ ...ex, data: { ...ex.data, grades } })).fuel;
+    expect(fuel.fetched).toBe("ok");
+    const rows = all(fuel.html, "li.fuel-nat__row").map((e) => text(e));
+    expect(rows).toHaveLength(ex.data.grades.length);
+    // the first string of each pair: the name past a brand that is a number, the city past a town that is an object
+    expect(rows[0]).toContain("Station Nord, Köln");
+    expect(rows[0]).not.toMatch(/42|object/u);
+    // no string at all: the row is printed without its station's place
+    expect(rows[1]).not.toMatch(/\(|false|\b7\b/u);
+    // a blank string is no name either: the next one
+    expect(rows[2]).toContain("(Tankstelle Süd, Bonn)");
+  });
+
   it("prints every note on each credit line when the answer does not split them by family", () => {
     const unsplit: GermanyNow = { ...now, meta: { ...now.meta, notesByFamily: {} } };
     expect(tile(unsplit, "station")?.html).toContain(now.meta.notes.purpose[0] ?? "-");
