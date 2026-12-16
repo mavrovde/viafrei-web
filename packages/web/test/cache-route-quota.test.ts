@@ -4,7 +4,7 @@
  * answers were blocking reads). The quota keeps one route from evicting the others; the shelf keeps an evicted copy of
  * a `keepStale` route within its stale time, so a failed read still answers it. Both default to today's behaviour.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApiCache, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR, ROUTE_QUOTA_PERCENT, SITE_CACHE_RULES, STALE_SHELF_BYTES, DEFAULT_RULE, type ApiCacheOptions, type CacheRule } from "../src/api/cache.js";
 import type { ApiFetch, ApiGetPath } from "../src/api/client.js";
 import { SETTING_SPECS } from "../src/lib/settings.js";
@@ -227,5 +227,49 @@ describe("the stale shelf", () => {
     expect(cache.stats().shelved).toBe(1);
     expect(cache.stats().shelfBytes).toBeLessThanOrEqual(ONE);
     expect(cache.stats().bytes).toBeLessThanOrEqual(ONE * 2);
+  });
+});
+
+describe("the stale shelf is counted against the heap headroom (review of #217)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+  const MIB = 1_048_576;
+
+  it("a shelf that, with the shares at full size, leaves less than the headroom is refused at boot", async () => {
+    // shares 0.28 + 0.06 + 0.06 = 0.40 = 1 - the default headroom 0.6: not one byte is left for a shelf
+    vi.stubEnv("WEB_HEAP_SHARE_API", "0.28");
+    vi.stubEnv("WEB_API_CACHE_STALE_SHELF_BYTES", String(MIB));
+    vi.resetModules();
+    await expect(import("../src/lib/heap-budget.js")).rejects.toThrow(/stale shelf .* headroom/u);
+  });
+
+  it("the same shares with no shelf, and the default shares with a shelf that fits, boot", async () => {
+    vi.stubEnv("WEB_HEAP_SHARE_API", "0.28");
+    vi.resetModules();
+    await expect(import("../src/lib/heap-budget.js")).resolves.toBeDefined();
+    vi.unstubAllEnvs();
+    vi.stubEnv("WEB_API_CACHE_STALE_SHELF_BYTES", String(MIB));
+    vi.resetModules();
+    await expect(import("../src/lib/heap-budget.js")).resolves.toBeDefined();
+  });
+
+  it("the bound is exact: shares and shelf up to (1 - headroom) of the old space pass, a byte more is refused", async () => {
+    const { checkShelfHeadroom } = await import("../src/lib/heap-budget.js");
+    const old = 512 * MIB;
+    const shares = { api: 0.2, search: 0.1 };
+    // free for the shelf: (1 - 0.6 - 0.3) of 512 MiB
+    const room = Math.floor(0.1 * old);
+    expect(() => checkShelfHeadroom(room, shares, old, 0.6)).not.toThrow();
+    expect(() => checkShelfHeadroom(room + 1, shares, old, 0.6)).toThrow(/stale shelf/u);
+    expect(() => checkShelfHeadroom(0, { api: 0.4 }, old, 0.6)).not.toThrow();
+    // prod's flags of the review: 512 MiB old space, shares 0.535, headroom 0.465: the 128 MiB maximum is refused
+    expect(() => checkShelfHeadroom(128 * MIB, { all: 0.535 }, old, 0.465)).toThrow(/stale shelf/u);
+  });
+
+  it("a cache made with a shelf its old space cannot hold is refused", () => {
+    const { fetchImpl } = fakeApi(ok);
+    expect(() => createApiCache(base({ fetchImpl, oldSpaceBytes: 64 * MIB, staleShelfBytes: 64 * MIB }))).toThrow(/stale shelf/u);
   });
 });

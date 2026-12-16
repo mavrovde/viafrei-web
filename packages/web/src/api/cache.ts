@@ -71,7 +71,7 @@
  */
 import { API_MAX_TIMEOUT_MS, apiHeaders, readDeadline, apiUrlOf, type ApiEnvelope, type ApiFetch, type ApiGetPath, type ApiLang, type ApiParams } from "./client.js";
 import { getHeapStatistics } from "node:v8";
-import { HEAP_LIMIT_BYTES, OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
+import { HEAP_LIMIT_BYTES, HEAP_SHARES, OLD_SPACE_BYTES, checkShelfHeadroom, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
 import { currentAgentClass, currentRequestSignal, type AgentClass } from "../lib/agent-class.js";
 import { apiRequestNow, LIMITER_COLD, LIMITER_PROBLEM, LIMITER_STALE, noteApiMost, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
@@ -722,6 +722,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   const routeQuotaBytes = Math.floor((budgetBytes * routeQuotaPercent) / 100);
   const shelfCapBytes = o.staleShelfBytes ?? STALE_SHELF_BYTES;
   if (!(Number.isInteger(shelfCapBytes) && shelfCapBytes >= 0)) throw new Error("api cache: the stale shelf must be whole bytes, zero or more");
+  // the shelf is heap beside the shares: refused when, with them, it leaves less than the headroom of this old space
+  checkShelfHeadroom(shelfCapBytes, HEAP_SHARES, oldSpaceBytes);
   // the held bytes by route (the quota), and the evicted copies of the `keepStale` routes (least recently shelved first)
   const routeBytes = new Map<ApiGetPath | undefined, number>();
   const shelf = new Map<string, Entry>();
