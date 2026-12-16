@@ -9,7 +9,7 @@
  * `test/gzip-front.test.ts`.
  */
 import { createServer, request, type IncomingHttpHeaders, type Server } from "node:http";
-import { gzipSync } from "node:zlib";
+import { constants, createGzip, gzipSync } from "node:zlib";
 
 /** text/html (nginx's default) and the conf's `gzip_types`, in its order. */
 export const GZIP_TYPES = [
@@ -36,9 +36,33 @@ export function compresses(reqHeaders: IncomingHttpHeaders, resHeaders: Incoming
 }
 
 /** Listen on `port` (loopback) and pass every request to the shell on `upstream`, compressed as the edge would. */
+/** An answer the upstream asks not to buffer (`X-Accel-Buffering: no`, nginx's header): the site's streamed pages. */
+export function streams(resHeaders: IncomingHttpHeaders): boolean {
+  return String(resHeaders["x-accel-buffering"] ?? "").trim().toLowerCase() === "no";
+}
+
 export function startGzipFront(port: number, upstream: number): Promise<Server> {
   const server = createServer((req, res) => {
     const up = request({ host: "127.0.0.1", port: upstream, method: req.method, path: req.url, headers: req.headers }, (u) => {
+      if (streams(u.headers)) {
+        // the edge's rule for an unbuffered answer: each piece leaves as it arrives; nginx compresses a body of unknown
+        // length whatever its size (no Content-Length to hold against gzip_min_length), flushing each piece
+        const headers = { ...u.headers };
+        delete headers["x-accel-buffering"];
+        if (!compresses(req.headers, u.headers, Number.MAX_SAFE_INTEGER)) {
+          res.writeHead(u.statusCode ?? 502, headers);
+          u.pipe(res);
+          return;
+        }
+        delete headers["content-length"];
+        headers["content-encoding"] = "gzip";
+        headers["vary"] = headers["vary"] ? `${String(headers["vary"])}, Accept-Encoding` : "Accept-Encoding";
+        res.writeHead(u.statusCode ?? 502, headers);
+        const z = createGzip({ level: GZIP_LEVEL, flush: constants.Z_SYNC_FLUSH });
+        z.pipe(res);
+        u.pipe(z);
+        return;
+      }
       const chunks: Buffer[] = [];
       u.on("data", (c: Buffer) => chunks.push(c));
       u.on("end", () => {

@@ -563,14 +563,25 @@ export function renderStatePage(lang: Lang, slug: string, reads: StateReads, now
   return code === null ? null : renderStateFragment(lang, slug, code, reads, now);
 }
 
+/**
+ * The Land page's head, as the root's attributes: its title, description, robots, Land and the day it last changed.
+ * Written from the page's own read alone (the Land's motorways, `roads`), so the page's head leaves before its cards are
+ * read (`lib/state-page.ts`, `resolveStatePageStreamed`) and is the same head the whole fragment carries.
+ */
+export function stateHeadAttrs(lang: Lang, slug: string, code: string, roads: BlockRead): string {
+  const land = landName(lang, code);
+  const title = `${fill(BLOCKS_COPY[lang].state.title, { land })} – ViaFrei`;
+  return (
+    ` data-title="${esc(title)}" data-description="${esc(pageDescription(lang, { kind: "state", name: land }))}" data-robots="index, follow"` +
+    ` data-land="${esc(slug)}" data-land-name="${esc(land)}" data-lastmod="${dayOf(roads)}"`
+  );
+}
+
 /** The Land page's fragment for a Land already known: its slug and its two-digit code (`stateCodeOf(slug)`). */
 export function renderStateFragment(lang: Lang, slug: string, code: string, reads: StateReads, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const land = landName(lang, code);
-  const title = `${fill(t.title, { land })} – ViaFrei`;
-  const head =
-    ` data-title="${esc(title)}" data-description="${esc(pageDescription(lang, { kind: "state", name: land }))}" data-robots="index, follow"` +
-    ` data-land="${esc(slug)}" data-land-name="${esc(land)}" data-lastmod="${dayOf(reads.roads)}"`;
+  const head = stateHeadAttrs(lang, slug, code, reads.roads);
   return (
     `<section class="statepage" id="statepage"${head}>` +
     stateFirstHtml(lang, code, reads, now) +

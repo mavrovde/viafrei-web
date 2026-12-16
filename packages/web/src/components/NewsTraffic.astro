@@ -1,0 +1,26 @@
+---
+/**
+ * The news page's long closures (viafrei-web#13), read in this component and not in the page's frontmatter: the page's
+ * head, its H1 and its entries leave before this read answers (`lib/html-stream.ts`), and the section is written into
+ * the page in its place when it does. The read and what it shows are the page's as before: writes the long closures
+ * from viafrei-api, judged in force at the site's clock; a failed read is the section's own error line.
+ */
+import { t } from "../i18n/index.js";
+import { readEnv } from "../lib/env.js";
+import { newsTrafficFromApi } from "../blocks/news-traffic.js";
+import { siteApiCache } from "../home/from-api.js";
+import { siteNow } from "../site/clock.js";
+import { streamedBlock } from "../lib/streamed-block.js";
+import type { Lang } from "../site/pages.js";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const env = readEnv();
+// a read that throws is the section's error line, the page whole (`lib/streamed-block.ts`)
+const read = await streamedBlock("news_traffic", () => newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs, now: () => siteNow() }));
+const traffic = read.ok ? read.value : null;
+---
+
+{traffic === null ? <p class="news-traffic news-traffic--error">{t(lang, "newsPage.trafficError")}</p> : <Fragment set:html={traffic} />}

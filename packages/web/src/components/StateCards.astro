@@ -1,0 +1,23 @@
+---
+/**
+ * A Land page's cards (#1074), written after its head and H1 have left: the fragment once the card reads answered
+ * (`resolveStatePageStreamed`), without its first block (`LateFirst` writes that under the H1), and the live map's
+ * script when the fragment carries the map. A failed render is the block's error line (`LateError`).
+ */
+import type { Lang } from "../site/pages.js";
+import type { StreamedBlock } from "../lib/streamed-block.js";
+import { hasLiveMap, liveMapScript } from "../lib/live-map.js";
+import LateError from "./LateError.astro";
+
+interface Props {
+  lang: Lang;
+  from: Promise<StreamedBlock<{ readonly html: string }>>;
+}
+const { lang } = Astro.props;
+const read = await Astro.props.from;
+const html = read.ok ? read.value.html : null;
+const liveMap = html !== null && hasLiveMap(html);
+---
+
+{html === null ? <LateError lang={lang} /> : <div class="wrap" set:html={html} />}
+{liveMap && <script is:inline set:html={liveMapScript(lang)} />}

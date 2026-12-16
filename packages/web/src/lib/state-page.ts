@@ -16,7 +16,7 @@ import type { Lang } from "../site/pages.js";
 import { stateAddress, statePath } from "../site/states.js";
 import { unescapeAttr } from "./motorway-head.js";
 import type { ApiCache } from "../api/cache.js";
-import { readStateParts, readStateRoads, readStateRow, renderStateFragment, renderStateIndex, stateCodeOf } from "../blocks/state-page.js";
+import { readStateParts, readStateRoads, readStateRow, renderStateFragment, renderStateIndex, stateCodeOf, stateHeadAttrs } from "../blocks/state-page.js";
 import { LAND_KEYS } from "@viafrei/design";
 
 export const STATE_HEAD_TITLE_LIMIT = 100;
@@ -76,6 +76,16 @@ export type StatePageAnswer =
   | { readonly kind: "redirect"; readonly to: `/${string}` }
   | { readonly kind: "page"; readonly slug: string; readonly path: `/${string}`; readonly head: StateHead };
 
+/**
+ * A Land page whose head is known before its cards: `head` from the page's own read (the Land's motorways; its `html`
+ * empty), `page` the whole page once the card reads answered — the head it carries is the same (`stateHeadAttrs`).
+ */
+export type StateStreamAnswer =
+  | { readonly kind: "unavailable" }
+  | { readonly kind: "missing" }
+  | { readonly kind: "redirect"; readonly to: `/${string}` }
+  | { readonly kind: "page"; readonly slug: string; readonly path: `/${string}`; readonly head: StateHead; readonly page: Promise<StateHead> };
+
 export type StateIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string };
 
 /** The API's path (viafrei-web#13): the site cache, the read deadline, the clock. */
@@ -86,16 +96,31 @@ export type StateApiPath = { readonly cache: ApiCache; readonly timeoutMs?: numb
  * motorways read — the page stands or falls with it (503) — and the other reads beside it, each failing in its card.
  */
 export async function resolveStatePageFromApi(lang: Lang, raw: string, api: StateApiPath): Promise<StatePageAnswer> {
+  const a = await resolveStatePageStreamed(lang, raw, api);
+  return a.kind === "page" ? { kind: "page", slug: a.slug, path: a.path, head: await a.page } : a;
+}
+
+/**
+ * The same page, its status and head decided by the page's own read alone: the card reads start beside it and are
+ * awaited by the page's body (`StatePage.astro`), after its head and H1 have left.
+ */
+export async function resolveStatePageStreamed(lang: Lang, raw: string, api: StateApiPath): Promise<StateStreamAnswer> {
   const a = stateAddress(raw);
   if (a.kind === "respell") return { kind: "redirect", to: statePath(lang, a.slug) };
   const slug = a.kind === "none" ? null : a.slug;
   const code = slug === null ? null : stateCodeOf(slug);
   if (slug === null || code === null) return { kind: "missing" };
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  const [roads, parts] = await Promise.all([readStateRoads(api.cache, lang, code, t), readStateParts(api.cache, lang, code, t)]);
+  // the page's own read asks first, so it holds its permit before the card reads queue for theirs
+  const roadsP = readStateRoads(api.cache, lang, code, t);
+  const parts = readStateParts(api.cache, lang, code, t);
+  const roads = await roadsP;
   if (roads === null) return { kind: "unavailable" };
-  const html = renderStateFragment(lang, slug, code, { roads, ...parts }, api.now?.() ?? new Date());
-  return { kind: "page", slug, path: statePath(lang, slug), head: stateHeadOf(html, slug) };
+  const head = stateHeadOf(`<section class="statepage" id="statepage"${stateHeadAttrs(lang, slug, code, roads)}>`, slug);
+  const page = parts.then((p) => stateHeadOf(renderStateFragment(lang, slug, code, { roads, ...p }, api.now?.() ?? new Date()), slug));
+  // its failure is the page body's to log and show (`streamedBlock`): marked handled until the body awaits it
+  page.catch(() => undefined);
+  return { kind: "page", slug, path: statePath(lang, slug), head: { ...head, html: "" }, page };
 }
 
 /** The index from the API: one read per Land; 503 only when none answers (a Land that does not is its unknown row). */

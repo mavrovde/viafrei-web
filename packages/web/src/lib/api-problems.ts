@@ -21,6 +21,11 @@ export type ApiProblemType = (typeof API_PROBLEM_TYPES)[number];
 export const API_PROBLEM_STATUSES = [429, 503] as const;
 /** A queued read the limiter failed at its deadline, counted beside the API's refusals. */
 export const LIMITER_PROBLEM = "limiter";
+/**
+ * A block written after the page's first byte whose read failed (`lib/streamed-block.ts`): its degraded markup stands in
+ * the page, so the render is never the copy a verified crawler's later misses get (`keepRendered` refuses any count).
+ */
+export const BLOCK_FAILED = "block_failed";
 
 /**
  * What the limiter held when it failed a read, beside its `limiter` count (the most of each over the request's
@@ -34,8 +39,8 @@ export const LIMITER_DIAGNOSTICS = ["limiter_no_time", "limiter_in_flight", "lim
 export type LimiterDiagnostic = (typeof LIMITER_DIAGNOSTICS)[number];
 
 /** The key of one count: `"429 overloaded"`, `"503 other"`, `limiter`, or one of the limiter's diagnostics. */
-export type ApiProblemKey = `${(typeof API_PROBLEM_STATUSES)[number]} ${ApiProblemType}` | typeof LIMITER_PROBLEM | LimiterDiagnostic;
-const KEYS: ReadonlySet<string> = new Set<string>([LIMITER_PROBLEM, ...LIMITER_DIAGNOSTICS, ...API_PROBLEM_STATUSES.flatMap((s) => API_PROBLEM_TYPES.map((t) => `${String(s)} ${t}`))]);
+export type ApiProblemKey = `${(typeof API_PROBLEM_STATUSES)[number]} ${ApiProblemType}` | typeof LIMITER_PROBLEM | typeof BLOCK_FAILED | LimiterDiagnostic;
+const KEYS: ReadonlySet<string> = new Set<string>([LIMITER_PROBLEM, BLOCK_FAILED, ...LIMITER_DIAGNOSTICS, ...API_PROBLEM_STATUSES.flatMap((s) => API_PROBLEM_TYPES.map((t) => `${String(s)} ${t}`))]);
 /** A key the log line may carry: one of the fixed vocabulary, nothing the API's body chose. */
 export const isApiProblemKey = (k: string): k is ApiProblemKey => KEYS.has(k);
 
@@ -84,6 +89,9 @@ export function noteApiMost(key: Exclude<LimiterDiagnostic, "limiter_no_time">, 
 
 /** The request this code runs for (its count, one object per request), or undefined outside one: the limiter's page (`createApiLimiter`). */
 export const apiRequestNow = (): object | undefined => scope.getStore();
+
+/** Whether a block of the request failed after its first byte (`BLOCK_FAILED`). */
+export const blockFailedIn = (count: ApiProblemCount): boolean => (count.get(BLOCK_FAILED) ?? 0) > 0;
 
 /** A count's refusals, or undefined for none. */
 export function apiProblemsOf(count: ApiProblemCount | undefined): Readonly<Partial<Record<ApiProblemKey, number>>> | undefined {

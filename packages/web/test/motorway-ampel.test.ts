@@ -77,7 +77,8 @@ describe("the swap script (G5.5: it moves nodes, nothing else)", () => {
 });
 
 describe("the layout", () => {
-  const astro = readFileSync(new URL("../src/layouts/MotorwayPage.astro", import.meta.url), "utf8");
+  // the Ampel, the position bar and the main block are the page's late body, written once its card reads answered
+  const astro = readFileSync(new URL("../src/components/MotorwayBody.astro", import.meta.url), "utf8");
   it("puts the Ampel slot above the position bar and the page fragment", () => {
     expect(astro.indexOf('id="ampel-slot"')).toBeLessThan(astro.indexOf("<MotorwayPlace"));
     expect(astro.indexOf("<MotorwayPlace")).toBeLessThan(astro.indexOf('class="wrap motorway-page"'));

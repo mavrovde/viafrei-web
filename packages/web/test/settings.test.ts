@@ -76,6 +76,8 @@ describe("the ranges are plausible", () => {
     ["tripLimit", 1, 100], ["tripWindowMs", 1_000, 600_000], ["verifiedTtlMs", 8_640_000, 604_800_000],
     ["unverifiedTtlMs", 360_000, 86_400_000], ["unknownTtlMs", 6_000, 3_600_000], ["verdictMax", 5_000, 500_000],
     ["passMemoryMax", 5_000, 500_000], ["tripMaxClients", 2_000, 200_000], ["fuelStationsRead", 3, 25],
+    // the whole list ends at 9 s at the latest, under the edge's 12 s proxy timeout with the reads after it
+    ["motorwayWholeListBudgetMs", 2_000, 9_000],
   ] as const)("%s: %i to %i, the default inside, both edges taken and one past each refused", (k, lo, hi) => {
     const s = SETTING_SPECS[k];
     expect([s.min, s.max]).toEqual([lo, hi]);

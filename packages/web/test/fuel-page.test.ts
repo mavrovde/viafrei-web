@@ -128,7 +128,9 @@ describe("the fuel page's words (data-steward ruling 2026-10-06)", () => {
     // #1188: an exit page's junction block carrying the fuel frame (or still loading) adds noarchive, as a station page's
     expect(mw).toContain('const indexable = exitPage ? head.robots === "index, follow" : !variant;');
     expect(mw).toContain('const robots = indexable ? (archive ? "noarchive" : undefined) : archive ? "noindex, follow, noarchive" : "noindex, follow";');
-    expect(mw).toContain('const archive = aroundArea !== undefined && ((aroundArea.kind === "ok" && aroundArea.html.includes(\'id="pcard-fuel"\')) || aroundArea.kind === "loading");');
+    // decided before the cards are read: every junction page with the block (its place cards carry the fuel card whenever its read answers)
+    expect(mw).toContain("const exitAround = EXIT_SEGMENT.test(tail.replace(/^\\//, \"\")) && head.exit !== null;");
+    expect(mw).toContain("const archive = exitAround;");
     expect(mw).toContain("robots={robots}");
     // #1110 item 3: the connect page carrying a subject (`?about=`, `?road=`) is a variant; the bare page carries no directive.
     expect(readFileSync(join(src, "layouts", "ConnectPage.astro"), "utf8")).toContain('robots={asksAbout(params) ? "noindex, follow" : undefined}');
@@ -145,8 +147,10 @@ describe("the fuel page's words (data-steward ruling 2026-10-06)", () => {
     const st = readFileSync(join(src, "layouts", "StationPage.astro"), "utf8");
     // 2.4.6: a page whose static part is its loading frame is `noindex, follow` like a variant (the next crawl sees the
     // page), and cards still loading may bring the fuel card in place, so they are kept out of every archive as well.
-    expect(st).toContain('robots={variant || loading.static ? (archive ? "noindex, follow, noarchive" : "noindex, follow") : archive ? "noarchive" : undefined}');
-    expect(st).toContain(`const archive = noarchive || (area.kind === "ok" && area.html.includes('id="pcard-fuel"')) || area.kind === "loading";`);
+    // the head leaves before the cards are read: noarchive for every station with a point (its place cards may carry the
+    // fuel card), noindex for a variant only (no longer for a static-board page, which is known only once the cards are read)
+    expect(st).toContain("const archive = noarchive || point;");
+    expect(st).toContain('robots={variant ? (archive ? "noindex, follow, noarchive" : "noindex, follow") : archive ? "noarchive" : undefined}');
     expect(readFileSync(join(src, "pages", "[lang]", "station", "[slug].astro"), "utf8")).toContain("noarchive={hasChargingFilter(Astro.url.searchParams)}");
     expect(readFileSync(join(src, "layouts", "FuelPage.astro"), "utf8")).toContain('robots="noarchive"');
     // A place page carries the Tankerkönig board as a card (#564): the same condition 4, the same directive.

@@ -1,0 +1,40 @@
+---
+/**
+ * A place page's cards, written after its head and H1 have left (`resolvePlacePageStreamed`): the star over the
+ * first block's items, the cards, the next step with the roads they name, and the inline sprite their freshness signs
+ * point at (`<use href="#mwi-f-…">`). A render that failed (`lib/streamed-block.ts`, logged there) is the cards' one
+ * error line; the page around it stands, whole.
+ */
+import PlaceBlock from "./PlaceBlock.astro";
+import NextStep from "./NextStep.astro";
+import Star from "./Star.astro";
+import LateError from "./LateError.astro";
+import { nextRoads } from "../lib/next-step.js";
+import { iconSprite } from "../lib/motorway-icons.js";
+import type { StreamedBlock } from "../lib/streamed-block.js";
+import type { PlaceFragment } from "../lib/place.js";
+import type { PlaceCardId } from "../lib/topic-filter.js";
+import type { Lang } from "../site/pages.js";
+
+interface Props {
+  lang: Lang;
+  from: Promise<StreamedBlock<{ readonly first: string | null; readonly place: PlaceFragment }>>;
+  topics: readonly PlaceCardId[] | null;
+  path: string;
+  label: string;
+}
+const { lang, from, topics, path, label } = Astro.props;
+const read = await from;
+const place = read.ok ? read.value.place : null;
+const sprite = read.ok ? iconSprite((read.value.first ?? "") + read.value.place.html) : "";
+---
+
+{place === null ? <LateError lang={lang} /> : (
+  <>
+    <Star lang={lang} path={path} label={label} moves={place.html.includes('id="place-ampel"')} />
+    <PlaceBlock lang={lang} source="page" place={place} topics={topics} path={path} />
+    {/* #1110 item 3: the roads the place's cards name, and the AI link asking about the place */}
+    <NextStep lang={lang} roads={nextRoads(lang, place.html)} about={{ kind: "place", place: label }} />
+    {sprite !== "" && <Fragment set:html={sprite} />}
+  </>
+)}

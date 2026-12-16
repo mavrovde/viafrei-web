@@ -139,7 +139,10 @@ describe("a star the desk moves under a map is hidden from the first paint (data
   it.each(cases)("%s marks its star by the same selector its desk moves the star into", (name, desk) => {
     const into = desk.move?.find(([what]) => what === "p.star")?.[1];
     expect(into, `${name}: the desk moves p.star`).toBeDefined();
-    const star = /<Star [^>]*moves=\{[^}]*?\.includes\('([^']*)'\)\}/u.exec(layout(name));
+    // a streamed page's star is in its late body, written once the cards are read (`MotorwayBody`, `StationMain`, `PlaceLate`)
+    const body = { MotorwayPage: "MotorwayBody", StationPage: "StationMain", PlacePage: "PlaceLate" }[name as string];
+    const text = body === undefined ? layout(name) : readFileSync(fileURLToPath(new URL(`../src/components/${body}.astro`, import.meta.url)), "utf8");
+    const star = /<Star [^>]*moves=\{[^}]*?\.includes\('([^']*)'\)\}/u.exec(text);
     expect(star, `${name}: <Star moves={….includes('…')}>`).not.toBeNull();
     expect(star![1], name).toContain(marker(into!));
   });

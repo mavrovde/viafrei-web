@@ -285,7 +285,7 @@ describe("the CSP (src/security/csp.ts) and who asks for it", () => {
     expect(contentSecurityPolicy(NONCE, undefined, true, false, true)).not.toMatch(/clarity|bing/);
   });
   it("the middleware asks for them only with an id AND a page Base declared a Clarity page; Base declares it only where Clarity runs", () => {
-    expect(read("src/middleware.ts")).toContain("const clarity = CLARITY !== undefined && context.locals.clarityPage === true;");
+    expect(read("src/middleware.ts")).toContain("const clarity = CLARITY !== undefined && declared.clarityPage;");
     const base = read("src/layouts/Base.astro");
     expect(base).toContain("const where = measurementOf(page, dynamic !== undefined, measure);");
     expect(base).toContain("const measured = tag !== undefined && where.ga;");

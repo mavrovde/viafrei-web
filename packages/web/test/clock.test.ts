@@ -69,6 +69,6 @@ describe("the wiring", () => {
   });
 
   it("the News page judges its long closures in force at siteNow(), so the frozen shell lists the world's closures", () => {
-    expect(read("packages/web/src/layouts/NewsPage.astro")).toMatch(/newsTrafficFromApi\(lang, \{[^}]*now: \(\) => siteNow\(\) \}\)/u);
+    expect(read("packages/web/src/components/NewsTraffic.astro")).toMatch(/newsTrafficFromApi\(lang, \{[^}]*now: \(\) => siteNow\(\) \}\)/u);
   });
 });

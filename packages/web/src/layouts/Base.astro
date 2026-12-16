@@ -2,8 +2,8 @@
 /**
  * The document shell every page shares (#375 A1, A6, A8).
  *
- * What is here and why: both stylesheets (Astro bundles them into the ONE
- * external file), the automatic reload only where a page asks for it (D3, amended by
+ * What is here and why: the first screen's rules inline (`styles/first-screen.ts`, extracted from the stylesheets)
+ * and the ONE external stylesheet linked at the end of the body, so it does not block the first paint, the automatic reload only where a page asks for it (D3, amended by
  * the owner 2026-10-03: the home reloads every 20 min, `HOME_REFRESH_S`) — a script that waits while the person types,
  * touches the page or has the tab hidden (`lib/auto-reload.ts`), with the meta refresh only inside `<noscript>` —
  * the hreflang alternates for the LIVE languages only (D6),
@@ -12,9 +12,11 @@
  * page also carries the beta notice (#471) — since #1153 in the header, with the
  * place row and the one search (`Header.astro`).
  */
-import "../../../design/tokens.css";
-import "../../../design/brand.css";
-import "../styles/site.css";
+import HeaderIslandRest from "../components/HeaderIslandRest.astro";
+import SheetRest from "../components/SheetRest.astro";
+import { leaveSheet } from "../lib/header-island.js";
+import siteSheet from "../styles/sheet.css?url";
+import { FIRST_SCREEN_CSS } from "../styles/first-screen.js";
 import ConsentHost from "../components/ConsentHost.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -31,6 +33,8 @@ import type { HeaderPlace } from "../lib/header-place.js";
 
 interface Props {
   lang: Lang;
+  /** The first screen's rules inlined in the head; a station page passes its own (`STATION_FIRST_SCREEN_CSS`). */
+  firstCss?: string;
   page: PageId;
   /** Seconds between automatic reloads, or none. The home passes `HOME_REFRESH_S` (D3). */
   refresh?: number;
@@ -76,7 +80,9 @@ interface Props {
    */
   desk?: boolean;
 }
-const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, feed, measure = false, description: liveDescription, place, searchQuery, desk = false } = Astro.props;
+const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, feed, measure = false, description: liveDescription, place, searchQuery, desk = false, firstCss = FIRST_SCREEN_CSS } = Astro.props;
+// the whole sheet is linked right after the page's head (`PageHead`, `Hero`), or at the body's end (`SheetRest`)
+leaveSheet(Astro.locals, siteSheet);
 const here = dynamic?.path ?? pathFor(page, lang);
 const alternateOf = (l: Lang): string => dynamic?.alternates[l] ?? pathFor(page, l);
 const tag = Astro.locals.googleTag;
@@ -116,6 +122,9 @@ const jsonLd = dynamic === undefined ? pageJsonLd(page, lang, deployedVersion())
 // Kept as a name on purpose: Header takes it as its `scripts` prop, and a page that ever drops the scripts again sets it here.
 const suggests = true;
 Astro.locals.hasScript = true;
+// The header (`Header.astro`) carries the one search, a GET form to this origin, on every page. Declared here, before
+// the page's first byte, because the policy leaves with it (`middleware.ts`): the header renders after the head.
+Astro.locals.hasForm = true;
 /**
  * #1185 R3/R4: with a tag, a page outside the measured set gets the settings dialog only — it never opens by itself
  * and loads nothing — except the fuel board, which runs the header's scripts (#1198) but still gets no settings dialog (its footer link goes to the Datenschutz anchor).
@@ -165,12 +174,17 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
     {jsonLd !== null && <script is:inline type="application/ld+json" nonce={Astro.locals.nonce} set:html={jsonLd} />}
     {/* #901: a page's own inline rules (the motorway page's cards and filter), under the request's nonce; empty on every other page. */}
     <slot name="head" />
+    {/* the first screen's rules (`styles/first-screen.ts`), after the page's own as the bundled sheet stood (#1051) */}
+    <style is:inline set:html={firstCss}></style>
+    {/* fetched from the start, applied where it is linked (the end of the body): one request, the sheet's */}
+    <link rel="preload" href={siteSheet} as="style" />
   </head>
   <body data-clarity-mask={clarity !== undefined ? "true" : undefined}>
     <a class="skip" href="#main">{t(lang, "a11y.skip")}</a>
     <Header lang={lang} page={page} hrefs={dynamic?.alternates} place={place} q={searchQuery} scripts={suggests} onHome={page === "start" && dynamic === undefined} />
     <main id="main">
       <slot />
+      <HeaderIslandRest />
     </main>
     {/* The footer's "reloads every 20 minutes" sentence is said exactly when this page sets that reload (#564: place pages share the home's page id and set none). */}
     <Footer lang={lang} page={page} hrefs={dynamic?.alternates} refreshes={refresh !== undefined} settings={tag !== undefined} />
@@ -212,5 +226,10 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
         />
       )
     }
+    {/* the whole sheet, once: right after the page's head when a PageHead or a Hero took it (the streamed cards below
+        wait for it and never paint unstyled), else here, last. A stylesheet in the body holds back only what comes after
+        it, so the first screen paints on its inline rules; later in the document than the page's own rules, so it still
+        wins at equal specificity (#1051) */}
+    <SheetRest />
   </body>
 </html>
