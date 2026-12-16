@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.13](https://github.com/mavrovde/viafrei-web/compare/v0.12.12...v0.12.13) (2026-12-16)
+
+
+### Fixed
+
+* **motorway:** an opened card's whole list (pages above the first) waits in its lane's queue for a permit through what is left of its own deadline, WEB_MOTORWAY_WHOLE_LIST_BUDGET_MS (at most 9000 ms), instead of the page's two seconds; each API call, once it holds a permit, is still capped at WEB_API_MAX_TIMEOUT_MS (2 s); the bare page's one read keeps its own timeout; a client that leaves gives up only its own wait and no longer cancels a read shared with other requests on the same key ([#208](https://github.com/mavrovde/viafrei-web/issues/208)) ([fe269e1](https://github.com/mavrovde/viafrei-web/commit/fe269e1158ac7c290ea1b7731e534a9b1c8f5693))
+
+
+### Changed
+
+* **web:** every page streams its shell (head, H1, lead) before its slow blocks, with the first screen's CSS inlined, so mobile LCP is about 0.7 to 0.8 s; a block that fails after the first byte becomes its error line, logged and never held for a crawler, and one that failed before it keeps main's 503 for a client that is no person; the motorway card reads start beside the page's own reads; WEB_MOTORWAY_WHOLE_LIST_BUDGET_MS takes at most 9000 ms; robots now decided before the cards: exit pages with the junction block and stations with a point always carry noarchive (main: only when the area carried the fuel card or was loading), owner-approved: the head is never held to decide robots; station noindex equals main's ([#201](https://github.com/mavrovde/viafrei-web/issues/201)) ([5f0b86d](https://github.com/mavrovde/viafrei-web/commit/5f0b86d3c9ddb4a3688533db0e1a8b1b8a7109b6))
+
 ## [0.12.12](https://github.com/mavrovde/viafrei-web/compare/v0.12.11...v0.12.12) (2026-12-16)
 
 
