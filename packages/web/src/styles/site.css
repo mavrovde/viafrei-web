@@ -1235,6 +1235,13 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .lmap__key--works { border-radius: 2px; height: 0.3em; vertical-align: middle; background: repeating-linear-gradient(90deg, var(--fg-muted) 0 4px, transparent 4px 7px); }
 .lmap__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-2); font-size: var(--fs-1); }
 .lmap__bar[hidden], .lmap__legend[hidden], .lmap__tip[hidden] { display: none; }
+/* where a script runs, the controls' row keeps its room (unseen) until the script shows it: it shows them once the first
+   overlay answered, after the first paint, and the map under them moved down by the row (144 px on a Land page's
+   desktop, CLS 0.047). `!important` because the global `[hidden]` rule is (line 30). The script's fetch failing leaves
+   the room empty, as a slow overlay would anyway */
+@media (scripting: enabled) {
+  .lmap:not(.lmap--live) > .lmap__bar[hidden] { display: flex !important; visibility: hidden; }
+}
 .lmap__layers { display: inline-flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin: 0; padding: 0; border: 0; }
 .lmap__layers legend { float: inline-start; margin-inline-end: var(--s-2); padding: 0; font-weight: var(--weight-strong); }
 .lmap__layers label, .lmap__time { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--target); }
