@@ -19,7 +19,7 @@
  * `head` (tagline, pitch, connect button) and `rest` (the conversation, the lead, the chips), so the visitor's place
  * stands right under the call to action and the connect button still follows the pitch (#935 rule 2).
  */
-import { takeHeaderIsland } from "../lib/header-island.js";
+import { takeHeaderIsland, takeSheet } from "../lib/header-island.js";
 import Sign from "./Sign.astro";
 import { t } from "../i18n/index.js";
 import type { AskSet } from "../lib/ask.js";
@@ -44,6 +44,8 @@ const chips = ["free", "account", "app", "sources"] as const;
 const clients = NOTE_CLIENTS.map((c) => c.name);
 // the header's location island, after the H1 and the pitch (`lib/header-island.ts`); only the part that writes the H1 takes it
 const island = head ? takeHeaderIsland(Astro.locals) : null;
+// and the whole sheet after it (`takeSheet`): what comes below waits for it, the H1 and the pitch do not
+const sheet = head ? takeSheet(Astro.locals) : null;
 ---
 
 <section class:list={["hero wrap", { "hero--head": part === "head", "hero--rest": part === "rest" }]} id={rest && !head ? "hero-more" : "hero"}>
@@ -54,6 +56,7 @@ const island = head ? takeHeaderIsland(Astro.locals) : null;
       <p class="hero__pitch">{t(lang, "meta.pitch")}</p>
     </div>
     {island !== null && <script is:inline set:html={island} />}
+    {sheet !== null && <link rel="stylesheet" href={sheet} />}
     <div class="hero__act">
       <div class="hero__actions">
         <a class="btn btn--primary" href="#start"><span class="cta-long">{t(lang, "hero.primary")}</span><span class="cta-short">{t(lang, "nav.cta")}</span></a>

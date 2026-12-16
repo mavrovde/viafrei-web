@@ -27,13 +27,22 @@ import roadAstro from "../layouts/RoadPage.astro?raw";
 import placeAstro from "../layouts/PlacePage.astro?raw";
 import motorwayAstro from "../layouts/MotorwayPage.astro?raw";
 import stationAstro from "../layouts/StationPage.astro?raw";
+import lateFirstAstro from "../components/LateFirst.astro?raw";
+import motorwayBodyAstro from "../components/MotorwayBody.astro?raw";
+import newsTrafficAstro from "../components/NewsTraffic.astro?raw";
+import stateCardsAstro from "../components/StateCards.astro?raw";
+import stationMainAstro from "../components/StationMain.astro?raw";
+import stationAreaAstro from "../components/StationArea.astro?raw";
+import nextStepAstro from "../components/NextStep.astro?raw";
 import stateFirstTs from "../blocks/state-page.ts?raw";
 import roadFirstTs from "../blocks/road-page.ts?raw";
 import motorwayFirstTs from "../blocks/motorway-first.ts?raw";
-import flagsTs from "../i18n/flags.ts?raw";
 import { classTable, firstScreenCss, sourceClasses, sourceElements } from "../lib/first-screen-css.js";
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */
+/** The one element of `flagSprite()` the first screen must style: its hidden sprite. */
+const FLAG_SPRITE_MARKUP = `<svg class="flag-sprite">`;
+
 export const SITE_CSS_SOURCES = [tokensCss, brandCss, siteCss] as const;
 
 /** What the first screen is made of (see the module comment). */
@@ -54,13 +63,23 @@ export const FIRST_SCREEN_SOURCES = [
   placeAstro,
   motorwayAstro,
   stationAstro,
+  // what the streamed layouts write after their head (the parts that stood in the layouts above before they streamed):
+  // the motorway's Ampel slot and "Weiter" row, the station's and the Land's first cards, sized before the sheet applies
+  lateFirstAstro,
+  motorwayBodyAstro,
+  newsTrafficAstro,
+  stateCardsAstro,
+  stationMainAstro,
+  stationAreaAstro,
+  nextStepAstro,
   pageHeadTs,
   stateFirstTs,
   roadFirstTs,
   motorwayFirstTs,
-  // the header's language menu writes the hidden flag sprite (`flagSprite`): without its rule the sprite is an svg's
-  // default 300 × 150 box in the header row until the sheet applies, and the whole page moves up when it does
-  flagsTs,
+  // the header's language menu writes the hidden flag sprite (`flagSprite`, `i18n/flags.ts`): without its rule the sprite
+  // is an svg's default 300 × 150 box in the header row until the sheet applies, and the whole page moves up when it
+  // does. Its markup alone, not the file: the file's SVG path data would read as class names and pull unrelated rules in
+  FLAG_SPRITE_MARKUP,
 ] as const;
 
 /** The subset inlined in every page's head. */

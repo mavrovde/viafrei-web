@@ -30,5 +30,7 @@ declare namespace App {
     perVisitor?: boolean;
     /** The header's own location island (`Header.astro`), written right after the page's H1 by the first `PageHead` or `Hero` that takes it, else at the end of `<main>` (`lib/header-island.ts`). */
     headerIsland?: string | null;
+    /** The whole sheet's address until a page head links it (`lib/header-island.ts`). */
+    sheet?: string | null;
   }
 }

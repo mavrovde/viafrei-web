@@ -68,3 +68,4 @@ sequence	packages/web/test/stream-cards.test.ts	<title>
 sequence	packages/web/test/stream-middleware.test.ts	<h1>Neuigkeiten</h1>
 sequence	packages/web/test/stream-middleware.test.ts	<p>Sperrung</p>
 sequence	packages/web/test/stream-middleware.test.ts	<h1>Neuigkeiten</h1>
+source	packages/web/test/first-screen-css.test.ts	<svg class="flag-sprite"

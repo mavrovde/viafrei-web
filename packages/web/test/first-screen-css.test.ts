@@ -11,6 +11,7 @@ import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all } from "@viafrei/design/testing";
 import { startApiMockServer } from "./api-mock-server.js";
+import { flagSprite } from "../src/i18n/flags.js";
 import { classTable, codeOf, firstScreenCss, foldCss, selectorClasses, selectorIds, selectorTypes, sourceClasses, sourceElements } from "../src/lib/first-screen-css.js";
 
 describe("lib/first-screen-css: the subset is extracted, never kept by hand", () => {
@@ -126,11 +127,16 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
   it("styles the shell: the tokens, the header, the H1's head and the intro of each page type", async () => {
     const { css } = await subset();
     for (const sel of [":root{", ".site-head", ".hero__pitch", ".lead", ".pagehead", ".crumbs", ".wrap"]) expect(css, sel).toContain(sel);
+    // and what the streamed layouts write after the head: the motorway's Ampel slot and its "Weiter" row
+    for (const sel of [".ampel-slot", ".roadlinks"]) expect(css, sel).toContain(sel);
   }, 60_000);
 
   it("hides the header's flag sprite: unstyled, an svg's 300 × 150 box stood in the header row until the sheet applied", async () => {
     const { css } = await subset();
     expect(css).toMatch(/\.flag-sprite\s*\{[^}]*position:\s*absolute;[^}]*height:\s*0/);
+    // the sprite the header writes is the one the subset styles, and the subset reads no SVG path data as classes
+    expect(flagSprite()).toContain('<svg class="flag-sprite"');
+    expect(css).not.toMatch(/(^|[},])\s*(path|circle|symbol|use)\s*[{,]/m);
   }, 60_000);
 
   it("is a part of the sheet, not all of it: the slow blocks' cards wait for the whole sheet", async () => {
@@ -142,7 +148,7 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
 });
 
 describe("layouts/Base: the first screen's rules inline, the whole sheet never blocks", () => {
-  it("the head carries the subset inline and a preload; the sheet's one link stands at the body's end, no script, no noscript", async () => {
+  it("the head carries the subset inline and a preload; the sheet's one link stands right after the page's head, no script, no noscript", async () => {
     const html = await render();
     const { css: FIRST_SCREEN_CSS } = await subset();
     const head = html.slice(0, html.indexOf("</head>"));
@@ -155,12 +161,20 @@ describe("layouts/Base: the first screen's rules inline, the whole sheet never b
     expect(links.length).toBe(1);
     expect(links[0]!.attrs["href"]).toBe(href);
     expect(links[0]!.attrs["media"]).toBeUndefined();
-    // the link is the body's last element: after the H1 and every block, so it holds no first paint
+    // the link follows the page's H1 and its lead (the page head, `takeSheet`): the head paints on the inline rules,
+    // what comes below waits for the sheet and never paints unstyled
     const at = html.indexOf('<link rel="stylesheet"');
-    expect(at).toBeGreaterThan(html.indexOf("</main>"));
-    expect(html.slice(at).replace(/<link[^>]*>/, "").trim()).toMatch(/^<\/body>\s*<\/html>$/);
+    expect(at).toBeGreaterThan(html.indexOf("</h1>"));
+    expect(at).toBeLessThan(html.indexOf("</main>"));
     expect(html).not.toContain("<noscript><link");
     expect(all(html, "h1").length).toBe(1);
+  }, 60_000);
+
+  it("a page with no page head links the sheet once, at the body's end", async () => {
+    const html = await render("/src/pages/[lang]/404.astro", "/de/404");
+    expect(all(html, 'link[rel="stylesheet"]').length).toBe(1);
+    const at = html.indexOf('<link rel="stylesheet"');
+    expect(html.slice(at).replace(/<link[^>]*>/, "").trim()).toMatch(/^<\/body>\s*<\/html>$/);
   }, 60_000);
 });
 

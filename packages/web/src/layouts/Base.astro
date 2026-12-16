@@ -13,6 +13,8 @@
  * place row and the one search (`Header.astro`).
  */
 import HeaderIslandRest from "../components/HeaderIslandRest.astro";
+import SheetRest from "../components/SheetRest.astro";
+import { leaveSheet } from "../lib/header-island.js";
 import siteSheet from "../styles/sheet.css?url";
 import { FIRST_SCREEN_CSS } from "../styles/first-screen.js";
 import ConsentHost from "../components/ConsentHost.astro";
@@ -77,6 +79,8 @@ interface Props {
   desk?: boolean;
 }
 const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, feed, measure = false, description: liveDescription, place, searchQuery, desk = false } = Astro.props;
+// the whole sheet is linked right after the page's head (`PageHead`, `Hero`), or at the body's end (`SheetRest`)
+leaveSheet(Astro.locals, siteSheet);
 const here = dynamic?.path ?? pathFor(page, lang);
 const alternateOf = (l: Lang): string => dynamic?.alternates[l] ?? pathFor(page, l);
 const tag = Astro.locals.googleTag;
@@ -220,9 +224,10 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
         />
       )
     }
-    {/* the whole sheet, last: a stylesheet in the body holds back only what comes after it, so the first screen paints
-        on its inline rules and the sheet applies when it has loaded; later in the document than the page's own rules,
-        so it still wins at equal specificity (#1051) */}
-    <link rel="stylesheet" href={siteSheet} />
+    {/* the whole sheet, once: right after the page's head when a PageHead or a Hero took it (the streamed cards below
+        wait for it and never paint unstyled), else here, last. A stylesheet in the body holds back only what comes after
+        it, so the first screen paints on its inline rules; later in the document than the page's own rules, so it still
+        wins at equal specificity (#1051) */}
+    <SheetRest />
   </body>
 </html>

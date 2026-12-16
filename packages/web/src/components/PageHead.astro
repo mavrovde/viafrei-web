@@ -8,7 +8,7 @@
  * grid (business, developers, examples, fuel) puts it inside its own `.wrap` as a `div` with `wrap={false}`, so the
  * order H1 → first block → the page's one action is the same while the hero keeps its columns.
  */
-import { takeHeaderIsland } from "../lib/header-island.js";
+import { takeHeaderIsland, takeSheet } from "../lib/header-island.js";
 
 interface Props {
   h1: string;
@@ -23,11 +23,16 @@ interface Props {
   as?: "section" | "div";
   /** False inside a hero that already sets the page width. */
   wrap?: boolean;
+  /** False on a page written whole: the whole sheet stays at the body's end (`takeSheet`), its body paints at once. */
+  sheet?: boolean;
 }
-const { h1, first = null, class: cls, h1Translate = true, h1Id, as = "section", wrap = true } = Astro.props;
+const { h1, first = null, class: cls, h1Translate = true, h1Id, as = "section", wrap = true, sheet: linkSheet = true } = Astro.props;
 const Tag = as;
 // the header's location island, right after the H1, its first block and its lead (`lib/header-island.ts`)
 const island = takeHeaderIsland(Astro.locals);
+// and the whole sheet after it: what streams below waits for it, the head above does not
+// — on a page that streams; one written whole (`sheet={false}`) keeps it at the body's end, so its lead paints at once
+const sheet = linkSheet ? takeSheet(Astro.locals) : null;
 ---
 
 <Tag class:list={[wrap && "wrap", "pagehead", cls]}>
@@ -35,4 +40,5 @@ const island = takeHeaderIsland(Astro.locals);
   {first !== null && <div class="pagefirst" id="page-first" set:html={first} />}
   <slot />
   {island !== null && <script is:inline set:html={island} />}
+  {sheet !== null && <link rel="stylesheet" href={sheet} />}
 </Tag>
