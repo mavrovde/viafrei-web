@@ -25,7 +25,7 @@ export const MOTORWAY_CONDITIONS_LIMIT = SETTINGS.motorwayConditionsLimit;
 /** Situations the road page and an exit page ask in their one conditions read (`WEB_MOTORWAY_CONDITIONS_FIRST_LIMIT`, 0.12.8's 20). */
 export const MOTORWAY_CONDITIONS_FIRST_LIMIT = SETTINGS.motorwayConditionsFirstLimit;
 
-/** The whole list's own deadline (`WEB_MOTORWAY_WHOLE_LIST_BUDGET_MS`), from the request's start. */
+/** The whole list's own deadline (`WEB_MOTORWAY_WHOLE_LIST_BUDGET_MS`), measured from the start of the page's read. */
 export const MOTORWAY_WHOLE_LIST_BUDGET_MS = SETTINGS.motorwayWholeListBudgetMs;
 
 /**
