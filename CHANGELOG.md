@@ -2,6 +2,14 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.14](https://github.com/mavrovde/viafrei-web/compare/v0.12.13...v0.12.14) (2026-12-16)
+
+
+### Fixed
+
+* **home:** the national fuel tile no longer fails the language home when a cheapest station's brand, name, town or city is not a string ([90d5656](https://github.com/mavrovde/viafrei-web/commit/90d5656c738c504c7d36c6c8af74ac12b8d32913))
+* **web:** a queued read that does not fit in the API permits free (a place-cards bundle) no longer holds back the reads behind it that do: they start past it for WEB_LIMITER_WIDE_BYPASS_MS (default 250 ms, 0 = strictly first in, first out), after which the permits are reserved for it ([90d5656](https://github.com/mavrovde/viafrei-web/commit/90d5656c738c504c7d36c6c8af74ac12b8d32913))
+
 ## [0.12.13](https://github.com/mavrovde/viafrei-web/compare/v0.12.12...v0.12.13) (2026-12-16)
 
 
