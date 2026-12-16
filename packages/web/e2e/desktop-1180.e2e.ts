@@ -30,11 +30,16 @@ import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";
 import { startShell } from "./server.js";
 
 /**
- * The held part as a visitor sees it once the page has settled: the late sheet's hold gone (`lib/late-sheet.ts`) and
- * the late scripts' file run (`lib/late-scripts.ts`: it replaces the page's queue `self.vfQ` with its runner). The
- * hold waits for the sheet alone, so the file may land just before or just after it.
+ * The held part as a visitor sees it once the page has settled: the late sheet's hold gone (`lib/late-sheet.ts`) and,
+ * where the page asked for the late scripts' file (`lib/late-scripts.ts`), that file run (it replaces the page's queue
+ * `self.vfQ` with its runner). The hold waits for the sheet alone, so the file may land just before or after it. A
+ * function, not a string: the page's CSP refuses eval.
  */
-const LATE_SETTLED = 'document.querySelector(".vf-hold") === null && typeof self.vfQ === "object" && self.vfQ !== null && !Array.isArray(self.vfQ)';
+const LATE_SETTLED = (): boolean => {
+  const q = (self as unknown as { vfQ?: unknown }).vfQ;
+  const asked = document.querySelector('script[src^="/fragment/late.js"]') !== null;
+  return document.querySelector(".vf-hold") === null && (!asked || (typeof q === "object" && q !== null && !Array.isArray(q)));
+};
 
 
 const PORT = 8956;

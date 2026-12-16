@@ -153,6 +153,7 @@ import { INLINE_SCRIPTS } from "../lib/inline-scripts.js";
 import { RETRY_WAITS_MS, type askAgain as AskAgain } from "../lib/fragment-retry.js";
 import { SETTINGS } from "../lib/settings.js";
 import { AROUND_DEFAULT_KM, AROUND_MAX_KM, AROUND_MIN_KM } from "../lib/motorway-around.js";
+import { SECURITY_HEADERS } from "../security/csp.js";
 
 export type IslandLabels = {
   readonly exact: string;
@@ -1399,12 +1400,16 @@ export function islandScriptVersion(): string {
 /** The file's lifetime: its address names its body (`islandScriptVersion`), so it never changes under it. */
 export const ISLAND_SCRIPT_CACHE = "public, max-age=31536000, immutable";
 
-/** GET `/fragment/island.js?v=<version>`: the island's file; any other version or parameter is refused. */
+/**
+ * GET `/fragment/island.js?v=<version>`: the island's file; any other version or parameter is refused. Every answer
+ * carries the site's security headers (`SECURITY_HEADERS`): robots.txt allows the file, so crawlers and scanners fetch
+ * it as they fetch a page.
+ */
 export function islandScriptFile(req: Request): Response {
-  if (req.method !== "GET") return new Response(null, { status: 405, headers: { allow: "GET", "cache-control": "no-store" } });
+  if (req.method !== "GET") return new Response(null, { status: 405, headers: { ...SECURITY_HEADERS, allow: "GET", "cache-control": "no-store" } });
   const q = new URL(req.url).searchParams;
-  if (q.get("v") !== islandScriptVersion() || [...q.keys()].some((k) => k !== "v")) return new Response(null, { status: 400, headers: { "cache-control": "no-store" } });
-  return new Response(islandFileText(), { status: 200, headers: { "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": ISLAND_SCRIPT_CACHE } });
+  if (q.get("v") !== islandScriptVersion() || [...q.keys()].some((k) => k !== "v")) return new Response(null, { status: 400, headers: { ...SECURITY_HEADERS, "cache-control": "no-store" } });
+  return new Response(islandFileText(), { status: 200, headers: { ...SECURITY_HEADERS, "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": ISLAND_SCRIPT_CACHE } });
 }
 
 /**

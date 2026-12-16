@@ -14,9 +14,11 @@
  * asked for on a task there, not after a frame.
  *
  * A page loaded with a `#hash` whose target is held back: the browser found nothing to scroll to (the target was not
- * shown), so when the hold goes the target is scrolled to once, as the browser would have (its `scroll-margin-top`
- * keeps it below the header, #1197) — unless the page has moved already (the browser reached a target above the hold,
- * or the visitor scrolled).
+ * shown), so the target is scrolled to once, as the browser would have (its `scroll-margin-top` keeps it below the
+ * header, #1197), when the hold has gone and the scripts' file has run (or failed, or the bound has passed): those
+ * scripts lay out what stands above the target (folds, filters), and a landing before them ended above or below it.
+ * Only the scroll waits for them, never what is shown. Not if the page has moved already (the browser reached a target
+ * above the hold, or the visitor scrolled).
  */
 
 import { lateScriptsSrc } from "./late-scripts.js";
@@ -71,13 +73,14 @@ export function lateSheetScript(href: string): string {
   if (!SHEET_HREF.test(href)) throw new Error(`late sheet: not a sheet address: ${href}`);
   return (
     `(()=>{const d=document,s=d.currentScript,h=d.createElement("i");h.className=${JSON.stringify(LATE_SHEET_HOLD)};h.hidden=true;` +
-    `if(s&&s.parentNode)s.parentNode.insertBefore(h,s);let gone=false;` +
-    `const done=()=>{if(gone)return;gone=true;h.remove();landOnHash();d.dispatchEvent(new Event(${JSON.stringify(LATE_SHEET_EVENT)}))};` +
+    `if(s&&s.parentNode)s.parentNode.insertBefore(h,s);let gone=false,ran=false,landed=false;` +
+    `const land=()=>{if(gone&&ran&&!landed){landed=true;landOnHash()}};const ranAll=()=>{ran=true;land()};` +
+    `const done=()=>{if(gone)return;gone=true;h.remove();land();d.dispatchEvent(new Event(${JSON.stringify(LATE_SHEET_EVENT)}))};` +
     `const landOnHash=()=>{let t=null;try{t=location.hash.length>1?d.getElementById(decodeURIComponent(location.hash.slice(1))):null}catch{}` +
     `if(t&&window.scrollY<1&&t.getClientRects().length>0)t.scrollIntoView({block:"start"})};` +
-    `setTimeout(done,${String(LATE_HOLD_MAX_MS)});const n0=s&&s.nonce||"";` +
+    `setTimeout(()=>{done();ranAll()},${String(LATE_HOLD_MAX_MS)});const n0=s&&s.nonce||"";` +
     `const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(href)};l.onload=done;l.onerror=done;d.head.appendChild(l);` +
-    `const j=d.createElement("script");j.src=${JSON.stringify(lateScriptsSrc())};if(n0)j.nonce=n0;d.head.appendChild(j)};` +
+    `const j=d.createElement("script");j.src=${JSON.stringify(lateScriptsSrc())};if(n0)j.nonce=n0;j.onload=ranAll;j.onerror=ranAll;d.head.appendChild(j)};` +
     `if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`
   );
 }

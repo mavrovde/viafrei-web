@@ -75,31 +75,58 @@ describe("lib/late-sheet: the sheet after the first paint, what follows the hold
     expect(r.hold()?.removed).toBeUndefined();
     // the hold waits for the sheet alone, never for the scripts' file: it acts whenever it lands, and a crawler that
     // renders without fetching it still sees the whole page
-    expect(r.file()?.onload).toBeUndefined();
-    expect(r.file()?.onerror).toBeUndefined();
+    r.file()?.onload?.();
+    r.file()?.onerror?.();
+    expect(r.hold()?.removed).toBeUndefined();
     r.link()?.onload?.();
     expect(r.hold()?.removed).toBe(true);
     // the hold goes first, then the document hears it (the consent bar below it takes the focus then)
     expect(r.order).toEqual(["before-script:i", "head:link", "head:script", "removed:i", `event:${LATE_SHEET_EVENT}`]);
   });
 
-  it("a load carrying a hash whose target was held back lands on it once, after the hold and before the event (#1197)", () => {
-    const land = (pg: Page): string[] => {
+  it("a load carrying a hash whose target was held back lands on it once, when the hold has gone and the scripts' file has run (#1197)", () => {
+    const EV = `event:${LATE_SHEET_EVENT}`;
+    const land = (pg: Page, fileFirst = true): string[] => {
       const r = run("/_astro/sheet.css", pg);
       r.frame();
       r.task();
+      if (fileFirst) r.file()?.onload?.();
       r.link()?.onload?.();
+      if (!fileFirst) r.file()?.onload?.();
+      // nothing answers twice
+      r.elapse(LATE_HOLD_MAX_MS);
       return r.order.slice(r.order.indexOf("removed:i"));
     };
-    expect(land({ hash: "#closure-a%C3%BC", target: { shown: true } })).toEqual(["removed:i", "lookup:closure-aü", 'scroll:{"block":"start"}', `event:${LATE_SHEET_EVENT}`]);
+    expect(land({ hash: "#closure-a%C3%BC", target: { shown: true } })).toEqual(["removed:i", "lookup:closure-aü", 'scroll:{"block":"start"}', EV]);
+    // the file after the sheet: what it lays out above the target comes first, then the landing (the held part shows
+    // at once, only the scroll waits)
+    expect(land({ hash: "#a", target: { shown: true } }, false)).toEqual(["removed:i", EV, "lookup:a", 'scroll:{"block":"start"}']);
     // the browser reached a target above the hold, or the visitor scrolled: the page is not moved again
-    expect(land({ hash: "#a", scrollY: 1, target: { shown: true } })).toEqual(["removed:i", "lookup:a", `event:${LATE_SHEET_EVENT}`]);
+    expect(land({ hash: "#a", scrollY: 1, target: { shown: true } })).toEqual(["removed:i", "lookup:a", EV]);
     // a target still not shown (a closed fold, a phone's hidden copy), none at all, no hash, a hash that does not decode
-    expect(land({ hash: "#a", target: { shown: false } })).toEqual(["removed:i", "lookup:a", `event:${LATE_SHEET_EVENT}`]);
-    expect(land({ hash: "#a" })).toEqual(["removed:i", "lookup:a", `event:${LATE_SHEET_EVENT}`]);
-    expect(land({ hash: "#" })).toEqual(["removed:i", `event:${LATE_SHEET_EVENT}`]);
-    expect(land({})).toEqual(["removed:i", `event:${LATE_SHEET_EVENT}`]);
-    expect(land({ hash: "#%E0%A4%A", target: { shown: true } })).toEqual(["removed:i", `event:${LATE_SHEET_EVENT}`]);
+    expect(land({ hash: "#a", target: { shown: false } })).toEqual(["removed:i", "lookup:a", EV]);
+    expect(land({ hash: "#a" })).toEqual(["removed:i", "lookup:a", EV]);
+    expect(land({ hash: "#" })).toEqual(["removed:i", EV]);
+    expect(land({})).toEqual(["removed:i", EV]);
+    expect(land({ hash: "#%E0%A4%A", target: { shown: true } })).toEqual(["removed:i", EV]);
+  });
+
+  it("a scripts' file that fails, or never answers, still lets the hash land: at its error, or at the bound", () => {
+    const failed = run("/_astro/sheet.css", { hash: "#a", target: { shown: true } });
+    failed.frame();
+    failed.task();
+    failed.link()?.onload?.();
+    expect(failed.order).not.toContain("lookup:a");
+    failed.file()?.onerror?.();
+    expect(failed.order.filter((o) => o.startsWith("scroll:"))).toHaveLength(1);
+    const stalled = run("/_astro/sheet.css", { hash: "#a", target: { shown: true } });
+    stalled.frame();
+    stalled.task();
+    stalled.link()?.onload?.();
+    stalled.elapse(LATE_HOLD_MAX_MS - 1);
+    expect(stalled.order).not.toContain("lookup:a");
+    stalled.elapse(1);
+    expect(stalled.order.filter((o) => o.startsWith("scroll:"))).toHaveLength(1);
   });
 
   it("a sheet that fails shows what it held back, unstyled, rather than nothing", () => {

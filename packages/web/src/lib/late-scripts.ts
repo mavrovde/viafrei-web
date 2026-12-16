@@ -15,6 +15,7 @@
 import { createHash } from "node:crypto";
 import { INLINE_SCRIPTS, type InlineScriptName } from "./inline-scripts.js";
 import { LATE_SHEET_HOLD } from "./late-sheet.js";
+import { SECURITY_HEADERS } from "../security/csp.js";
 
 /**
  * The build functions that stay in the page: the location island's (its own file, `location/island.ts`), and the
@@ -50,12 +51,16 @@ export function lateScriptsSrc(): string {
 
 export const LATE_SCRIPTS_CACHE = "public, max-age=31536000, immutable";
 
-/** GET `/fragment/late.js?v=<version>`: the file; any other version or parameter is refused. */
+/**
+ * GET `/fragment/late.js?v=<version>`: the file; any other version or parameter is refused. Every answer carries the
+ * site's security headers (`SECURITY_HEADERS`: nosniff above all, for a script): robots.txt allows the file, so
+ * crawlers and scanners fetch it as they fetch a page.
+ */
 export function lateScriptsFile(req: Request): Response {
-  if (req.method !== "GET") return new Response(null, { status: 405, headers: { allow: "GET", "cache-control": "no-store" } });
+  if (req.method !== "GET") return new Response(null, { status: 405, headers: { ...SECURITY_HEADERS, allow: "GET", "cache-control": "no-store" } });
   const q = new URL(req.url).searchParams;
-  if (q.get("v") !== lateScriptsVersion() || [...q.keys()].some((k) => k !== "v")) return new Response(null, { status: 400, headers: { "cache-control": "no-store" } });
-  return new Response(lateScriptsFileText(), { status: 200, headers: { "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": LATE_SCRIPTS_CACHE } });
+  if (q.get("v") !== lateScriptsVersion() || [...q.keys()].some((k) => k !== "v")) return new Response(null, { status: 400, headers: { ...SECURITY_HEADERS, "cache-control": "no-store" } });
+  return new Response(lateScriptsFileText(), { status: 200, headers: { ...SECURITY_HEADERS, "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": LATE_SCRIPTS_CACHE } });
 }
 
 /**

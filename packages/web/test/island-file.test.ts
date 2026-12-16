@@ -4,6 +4,7 @@
  * configuration. The island's own behaviour is `location.test.ts`'s, which runs `islandScript` (the same functions).
  */
 import { describe, expect, it } from "vitest";
+import { SECURITY_HEADERS } from "../src/security/csp.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 import { ISLAND_SCRIPT_CACHE, ISLAND_SCRIPT_ROUTE, islandFileText, islandLoader, islandScriptFile, islandScriptVersion } from "../src/location/island.js";
@@ -50,6 +51,13 @@ describe("location/island: the island as a file, loaded after the first paint", 
     expect(await r.text()).toBe(islandFileText());
     for (const q of ["v=old", "", `v=${v}&x=1`]) expect(islandScriptFile(new Request(`http://shell${ISLAND_SCRIPT_ROUTE}?${q}`)).status, q).toBe(400);
     expect(islandScriptFile(new Request(`http://shell${ISLAND_SCRIPT_ROUTE}?v=${v}`, { method: "POST" })).status).toBe(405);
+    // every answer carries the site's security headers: robots.txt allows the file, scanners fetch it as a page
+    for (const q of [`?v=${islandScriptVersion()}`, "", "?v=old"]) {
+      for (const method of ["GET", "POST"]) {
+        const h = islandScriptFile(new Request(`http://shell${ISLAND_SCRIPT_ROUTE}${q}`, { method })).headers;
+        for (const [k, v] of Object.entries(SECURITY_HEADERS)) expect(h.get(k), `${method} ${q} ${k}`).toBe(v);
+      }
+    }
   });
 
   it("the page's loader carries no island code; after a frame and a task it adds the file once, under the nonce, and runs the island with its configuration", async () => {

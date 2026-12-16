@@ -4,6 +4,7 @@
  * the queue in its order, and a call queued after it at once.
  */
 import { describe, expect, it } from "vitest";
+import { SECURITY_HEADERS } from "../src/security/csp.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 import { LATE_SCRIPTS_CACHE, LATE_SCRIPTS_ROUTE, STAYS_INLINE, lateScriptsFile, lateScriptsFileText, lateScriptsRewriter, lateScriptsSrc, lateScriptsVersion, queuedCall } from "../src/lib/late-scripts.js";
 import { lateSheetScript } from "../src/lib/late-sheet.js";
@@ -24,6 +25,13 @@ describe("lib/late-scripts: the scripts below the hold as one file", () => {
     expect(await r.text()).toBe(lateScriptsFileText());
     for (const q of ["v=old", "", `v=${v}&x=1`]) expect(lateScriptsFile(new Request(`http://shell${LATE_SCRIPTS_ROUTE}?${q}`)).status, q).toBe(400);
     expect(lateScriptsFile(new Request(`http://shell${lateScriptsSrc()}`, { method: "POST" })).status).toBe(405);
+    // every answer carries the site's security headers: robots.txt allows the file, scanners fetch it as a page
+    for (const q of [`?v=${lateScriptsVersion()}`, "", "?v=old"]) {
+      for (const method of ["GET", "POST"]) {
+        const h = lateScriptsFile(new Request(`http://shell${LATE_SCRIPTS_ROUTE}${q}`, { method })).headers;
+        for (const [k, v] of Object.entries(SECURITY_HEADERS)) expect(h.get(k), `${method} ${q} ${k}`).toBe(v);
+      }
+    }
   });
 
   it("the file carries every build function but the island's (its own file) and the desk's (the desktop's paint gate waits for it)", () => {
