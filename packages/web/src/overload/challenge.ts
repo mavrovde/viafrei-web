@@ -37,6 +37,7 @@ import { passOf, POW_BITS, type PassBook } from "./pass.js";
 import type { Pressure } from "./pressure.js";
 import { SETTINGS } from "../lib/settings.js";
 import { CARD_RETRY_ROUTE } from "../lib/motorway-retry-href.js";
+import { cappedBody } from "../lib/capped-body.js";
 
 /** Where the script posts its answer. */
 export const PASS_ROUTE = "/_vf/pass";
@@ -210,11 +211,13 @@ export async function passRoute(req: Request, d: OverloadDeps): Promise<Response
   if (req.method !== "POST") return new Response(null, { status: 405, headers });
   // the page's own script only: a same-origin fetch
   if (req.headers.get("sec-fetch-site") !== null && req.headers.get("sec-fetch-site") !== "same-origin") return new Response(null, { status: 403, headers });
+  // read to the cap and no further (`capped-body.ts`): a declared or streamed body past it is a 413 before any parse
+  const read = await cappedBody(req, CHALLENGE_MAX_BODY_BYTES);
+  if (read.kind === "over") return new Response(null, { status: 413, headers });
+  if (read.kind === "failed") return new Response(null, { status: 400, headers });
   let body: unknown;
   try {
-    const text = await req.text();
-    if (text.length > CHALLENGE_MAX_BODY_BYTES) return new Response(null, { status: 413, headers });
-    body = JSON.parse(text);
+    body = JSON.parse(read.text);
   } catch {
     return new Response(null, { status: 400, headers });
   }
