@@ -66,10 +66,11 @@
  * edge a page it believes is newer than it is.
  */
 import { API_MAX_TIMEOUT_MS, apiHeaders, readDeadline, apiUrlOf, type ApiEnvelope, type ApiFetch, type ApiGetPath, type ApiLang, type ApiParams } from "./client.js";
-import { OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
+import { getHeapStatistics } from "node:v8";
+import { HEAP_LIMIT_BYTES, OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
 import { currentAgentClass, currentRequestSignal, type AgentClass } from "../lib/agent-class.js";
-import { apiRequestNow, LIMITER_PROBLEM, noteApiMost, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
+import { apiRequestNow, LIMITER_COLD, LIMITER_PROBLEM, LIMITER_STALE, noteApiMost, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 import { answeredCards } from "./place-cards.js";
 
@@ -87,6 +88,11 @@ export type CacheRule = {
    * with no part (every card failed) is not kept.
    */
   readonly honourCacheControl?: boolean;
+  /**
+   * With `honourCacheControl`, the fresh time of an answer that names no max-age of its own (a no-store bundle kept for
+   * a part that answered): `freshMs` is then only the ceiling of an answer's own max-age. Absent: `freshMs`.
+   */
+  readonly bareFreshMs?: number;
   /**
    * The parts of an answer that answered (the bundled read's cards with status 200), by name. With it, the cache keeps
    * each part's last good answer beside the copy (`parts`): a part the newest answer failed is answered by the one an
@@ -398,11 +404,11 @@ export function retryAfterMsOf(v: string | null, nowMs: number = Date.now()): nu
  *    day of its answer and leaves out an announced mobile check whose last day is past, so a fresh read never lists
  *    a past day's check; a copy held across midnight still does, and the cards drop it when they render
  *    (`speedRowsOn`);
- *  - `/v1/place-cards`: the bundled card read, kept by the default rule within its own Cache-Control (`honourCacheControl`):
- *    fresh no longer than its max-age, the shortest of its cards' own (a short one while a card failed); each card's
+ *  - `/v1/place-cards`: the bundled card read, kept within its own Cache-Control (`honourCacheControl`): fresh for its
+ *    max-age, at most `placeCardsFreshMs`, the shortest of its cards' own (a short one while a card failed); each card's
  *    last good answer kept beside it (`partsOf`), so a card that fails is answered by an earlier one while it may. A
  *    no-store bundle with a card that answered (one unversioned card, such as an empty bays answer, makes the API say
- *    no-store) is kept for the default fresh time, as each card's single read is; one where every card failed is not.
+ *    no-store) is kept for the default fresh time (`bareFreshMs`); one where every card failed is not.
  */
 export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> = {
   "/v1/driving-rules": { freshMs: SETTINGS.drivingRulesFreshMs, maxStaleMs: SETTINGS.drivingRulesMaxStaleMs },
@@ -412,12 +418,25 @@ export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> 
   // the stations near a station page's point (`listStations`): register data, no live field, so kept like the point's description
   "/v1/stations": { freshMs: SETTINGS.stationsNearFreshMs, maxStaleMs: SETTINGS.stationsNearMaxStaleMs },
   "/v1/speed-cameras": { freshMs: SETTINGS.speedCamerasFreshMs, maxStaleMs: SETTINGS.speedCamerasMaxStaleMs },
-  "/v1/place-cards": { ...DEFAULT_RULE, honourCacheControl: true, partsOf: answeredCards },
+  // the live blocks the place, station and motorway pages read most, each with its own fresh time from its data's
+  // measured change rate (`SETTINGS.parkingFreshMs` and the rest, docs/settings.md), and a stale time of its own
+  "/v1/parking-options": { freshMs: SETTINGS.parkingFreshMs, maxStaleMs: SETTINGS.parkingMaxStaleMs },
+  "/v1/motorways/{road}/parking-options": { freshMs: SETTINGS.parkingFreshMs, maxStaleMs: SETTINGS.parkingMaxStaleMs },
+  "/v1/charging-options": { freshMs: SETTINGS.chargingFreshMs, maxStaleMs: SETTINGS.chargingMaxStaleMs },
+  "/v1/motorways/{road}/charging": { freshMs: SETTINGS.chargingFreshMs, maxStaleMs: SETTINGS.chargingMaxStaleMs },
+  "/v1/motorways/{road}/conditions": { freshMs: SETTINGS.conditionsFreshMs, maxStaleMs: SETTINGS.conditionsMaxStaleMs },
+  // the sites along a road (OpenStreetMap's car parks, no live field): the list changes rarely
+  "/v1/motorways/{road}/car-parks": { freshMs: SETTINGS.siteListsFreshMs, maxStaleMs: SETTINGS.siteListsMaxStaleMs },
+  // the bundle: its own max-age up to `placeCardsFreshMs`; one with none (no-store, kept for a card that answered)
+  // `placeCardsBareFreshMs`, the default's fresh time by default, as each card's single read had before
+  "/v1/place-cards": { freshMs: SETTINGS.placeCardsFreshMs, maxStaleMs: SETTINGS.placeCardsMaxStaleMs, bareFreshMs: SETTINGS.placeCardsBareFreshMs, honourCacheControl: true, partsOf: answeredCards },
 };
 /** The most held heap a cache may have, whatever the heap limit: the fixed budget before viafrei-web#116. */
 export const DEFAULT_BUDGET_BYTES = SETTINGS.apiCacheCeilingBytes;
 /** At most one eviction line a minute per cache; each counts the evictions since the last. */
 export const EVICTION_LOG_INTERVAL_MS = SETTINGS.evictionLogIntervalMs;
+/** Whether a named cache writes its answers by route (`api_cache_routes`), on at 1. */
+const ROUTES_LINE_ON = SETTINGS.apiCacheRoutesLine;
 /**
  * The share of a cache's heap budget, percent, its pinned entries may hold together (`ApiCache.pin`). Pinned entries are
  * never evicted, so the cache's total held heap can pass its budget by at most this cap.
@@ -532,6 +551,10 @@ export type ApiCacheOptions = {
   readonly now?: () => number;
   /** The pause before an essential read is asked again (tests); default a timer. */
   readonly sleep?: (ms: number) => Promise<void>;
+  /** The heap in use, bytes, written on the cache's lines (default: V8's `used_heap_size`). */
+  readonly heapUsed?: () => number;
+  /** Whether a named cache writes its answers by route (`api_cache_routes`); `WEB_API_CACHE_ROUTES_LINE` by default. */
+  readonly routesLine?: boolean;
   /**
    * The longest deadline a read of this cache may have (default and at most for the page caches: `API_MAX_TIMEOUT_MS`).
    * Only a cache no visitor waits on sets more: the sitemaps' lists (`lib/sitemap-api.ts`), read with the deadline the
@@ -578,11 +601,21 @@ type Part = { readonly value: unknown; readonly at: number };
  * drops it; `waiting`, the callers that may still give it up; `kept`, whether a caller that never gives up waits on it.
  */
 type Flight = { readonly p: Promise<CachedAnswer<unknown>>; readonly ahead: boolean; readonly endsAt: number; readonly crawler: boolean; readonly stop: AbortController; waiting: number; kept: boolean };
-type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number; freshMs: number; readonly parts?: ReadonlyMap<string, Part>; pinned?: true };
+type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number; freshMs: number; readonly parts?: ReadonlyMap<string, Part>; pinned?: true; /** the path's template, for the minute line's held bytes by route */ path?: ApiGetPath };
+/**
+ * What one caller of a shared path was answered with, counted by the path's template on the cache's minute line
+ * (`api_cache_routes`): `fresh`, a held copy inside its fresh time, no call; `joined`, a read already running for the
+ * key, shared; `read`, a new answer; `revalidated`, the held copy confirmed (304); `stale`, the held copy past its fresh
+ * time after a read that failed; `error`, nothing to answer with (a 4xx, or a failed read with no copy in its stale
+ * time); `refused_cold` and `refused_stale`, of the failed reads, those the site's own limiter refused, with no copy to
+ * answer and with one.
+ */
+export const ROUTE_OUTCOMES = ["fresh", "joined", "read", "revalidated", "stale", "error", "refused_cold", "refused_stale"] as const;
+export type RouteOutcome = (typeof ROUTE_OUTCOMES)[number];
 type Read =
   | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null; readonly age: string | null }
   | { readonly kind: "not-modified"; readonly cacheControl: string | null; readonly age: string | null }
-  | { readonly kind: "fail"; readonly refused?: true; readonly retryAfterMs?: number }
+  | { readonly kind: "fail"; readonly refused?: true; readonly retryAfterMs?: number; /** the site's own limiter refused it (no API call) */ readonly limiter?: true }
   | { readonly kind: "gone"; readonly notFound: boolean };
 
 /**
@@ -604,7 +637,7 @@ export function isDefinitive4xx(status: number): boolean {
 }
 
 function checkRule(path: string, r: CacheRule): void {
-  if (!(r.freshMs >= 0) || !(r.maxStaleMs >= r.freshMs)) throw new Error(`api cache: the rule of ${path} needs 0 <= freshMs <= maxStaleMs`);
+  if (!(r.freshMs >= 0) || !(r.maxStaleMs >= r.freshMs) || (r.bareFreshMs !== undefined && !(r.bareFreshMs >= 0 && r.bareFreshMs <= r.maxStaleMs))) throw new Error(`api cache: the rule of ${path} needs 0 <= freshMs <= maxStaleMs`);
 }
 
 /** The key of one read: the exact URL the API is asked, its `lang` among its parameters. */
@@ -668,13 +701,44 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   let evicted = 0;
   let evictionLoggedAt = Number.NEGATIVE_INFINITY;
   const cacheFields = (): { entries: number; bytes: number; budgetBytes: number; oldSpaceBytes: number } => ({ entries: entries.size, bytes, budgetBytes, oldSpaceBytes });
+  // the heap the whole process uses beside the cache's own estimate, on each line: what a larger share would leave
+  const heapUsed = o.heapUsed ?? ((): number => getHeapStatistics().used_heap_size);
+  const heapFields = (): { usedBytes: number; limitBytes: number } => ({ usedBytes: heapUsed(), limitBytes: HEAP_LIMIT_BYTES });
+  // the answers by route since the last minute line (`ROUTE_OUTCOMES`), and how long the evicted entries had been held
+  let outcomes = new Map<ApiGetPath, Record<RouteOutcome, number>>();
+  let routesLoggedAt = now();
+  let evictedAgeMs = 0;
+  const routesOn = o.routesLine ?? ROUTES_LINE_ON === 1;
+  const routesLine = (): void => {
+    if (o.name === undefined || !routesOn || now() - routesLoggedAt < EVICTION_LOG_INTERVAL_MS) return;
+    const routes: Record<string, Partial<Record<RouteOutcome | "entries" | "bytes", number>>> = {};
+    for (const [p, c] of outcomes) routes[p] = Object.fromEntries(Object.entries(c).filter(([, n]) => n > 0));
+    for (const e of entries.values()) {
+      const r = (routes[e.path ?? "other"] ??= {});
+      r.entries = (r.entries ?? 0) + 1;
+      r.bytes = (r.bytes ?? 0) + e.bytes;
+    }
+    logLine(30, { kind: "api_cache_routes", key: o.name, ms: now() - routesLoggedAt, routes, heap: heapFields(), cache: cacheFields() }, "api cache: its answers and held entries by route since the last line");
+    outcomes = new Map();
+    routesLoggedAt = now();
+  };
+  const count = (path: ApiGetPath, outcome: RouteOutcome): void => {
+    let c = outcomes.get(path);
+    if (c === undefined) {
+      c = Object.fromEntries(ROUTE_OUTCOMES.map((k) => [k, 0])) as Record<RouteOutcome, number>;
+      outcomes.set(path, c);
+    }
+    c[outcome]++;
+    routesLine();
+  };
   if (o.name !== undefined) logLine(30, { kind: "api_cache_budget", key: o.name, cache: cacheFields() }, "api cache made: its heap budget");
   const evictedAtBudget = (n: number): void => {
     if (o.name === undefined) return;
     evicted += n;
     if (now() - evictionLoggedAt < EVICTION_LOG_INTERVAL_MS) return;
-    logLine(40, { kind: "api_cache_evict", key: o.name, count: evicted, cache: cacheFields() }, "api cache at its heap budget: least recently used entries evicted");
+    logLine(40, { kind: "api_cache_evict", key: o.name, count: evicted, heldMs: Math.round(evictedAgeMs / evicted), heap: heapFields(), cache: cacheFields() }, "api cache at its heap budget: least recently used entries evicted");
     evicted = 0;
+    evictedAgeMs = 0;
     evictionLoggedAt = now();
   };
 
@@ -700,6 +764,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     for (const [oldest, held] of entries) {
       if (bytes + e.bytes <= budgetBytes) break;
       if (held.pinned === true) continue;
+      evictedAgeMs += now() - held.storedAt;
       drop(oldest);
       n++;
     }
@@ -740,7 +805,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       noteApiMost("limiter_in_flight", st.inFlight);
       noteApiMost("limiter_queued", st.queued);
       noteApiMost("limiter_oldest_ms", limiter.oldestHeldMs?.() ?? 0);
-      return { kind: "fail" };
+      return { kind: "fail", limiter: true };
     };
     if (release === null) return refuse();
     // a grant delayed past the wait by a stalled loop may leave too little to answer: not started
@@ -763,10 +828,17 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       }
       if (res.status < 200 || res.status > 299) return { kind: "fail" };
       if (!(res.headers.get("content-type") ?? "").includes("json")) return { kind: "fail" };
-      const body: unknown = await res.json();
+      // the permit holds the API's call, not this process's work on its answer: released once the body's bytes are in,
+      // before they are parsed, trimmed and measured (prod 2026-12-16 on 0.12.14: about 100 ms of each permit was this
+      // process's own parse, trim and byte count on a busy loop, some 4.7 of the 16 permits at the peak)
+      const text = res.text === undefined ? undefined : await res.text();
+      const raw: unknown = text === undefined ? await res.json() : undefined;
+      release();
+      const body: unknown = text === undefined ? raw : JSON.parse(text);
       if (body === null || typeof body !== "object" || !("data" in body)) return { kind: "fail" };
       const kept = trim(path, body);
-      return { kind: "ok", envelope: kept, etag: res.headers.get("etag"), bytes: Buffer.byteLength(JSON.stringify(kept)), cacheControl: res.headers.get("cache-control"), age: res.headers.get("age") };
+      // an answer kept whole is measured by its own bytes; only a trimmed one is written again to be measured
+      return { kind: "ok", envelope: kept, etag: res.headers.get("etag"), bytes: kept === body && text !== undefined ? Buffer.byteLength(text) : Buffer.byteLength(JSON.stringify(kept)), cacheControl: res.headers.get("cache-control"), age: res.headers.get("age") };
     } catch {
       return { kind: "fail" };
     } finally {
@@ -839,6 +911,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     // a fresh copy answers; an ahead refresh asks only when the copy has `aheadMs` or less of its fresh time left
     if (held !== undefined && now() - held.storedAt <= held.freshMs && (!ahead || held.freshMs - (now() - held.storedAt) > aheadMs)) {
       touch(key, held);
+      count(path, "fresh");
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt, ...partsNow(rule, held.parts) };
     }
     const started = now();
@@ -858,16 +931,14 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     // the rule's fresh time, or the answer's own max-age when the rule honours it and it is shorter
     const freshOf = (cc: string | null): number => {
       const m = rule.honourCacheControl === true ? cacheControlOf(cc).maxAgeMs : undefined;
-      return m === undefined ? rule.freshMs : Math.min(rule.freshMs, m);
+      return m === undefined ? (rule.bareFreshMs ?? rule.freshMs) : Math.min(rule.freshMs, m);
     };
     if (r.kind === "ok" && rule.holdByAnswer === true) {
       // held only as the answer says, from its generation; an answer that may not be held ends the copy before it
       const hold = answerHoldMs(r.cacheControl, r.age);
-      if (hold === null) {
-        drop(key);
-        return { state: "fresh", envelope: r.envelope, ageMs: 0 };
-      }
-      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes: Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES, freshMs: hold });
+      if (hold === null) drop(key);
+      else store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes: Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES, freshMs: hold, path });
+      count(path, "read");
       return { state: "fresh", envelope: r.envelope, ageMs: 0 };
     }
     if (r.kind === "ok") {
@@ -876,17 +947,33 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // no-store is handed on, not kept, unless the answer has a part of its own (`honourCacheControl` above): then it
       // is kept for the rule's fresh time (`freshOf` reads no max-age from a no-store answer)
       const ownParts = rule.partsOf === undefined ? 0 : Object.keys(rule.partsOf(r.envelope)).length;
-      if (rule.honourCacheControl === true && cacheControlOf(r.cacheControl).noStore && ownParts === 0) return { state: "fresh", envelope: r.envelope, ageMs: 0, ...partsNow(rule, after?.parts) };
+      if (rule.honourCacheControl === true && cacheControlOf(r.cacheControl).noStore && ownParts === 0) {
+        count(path, "read");
+        return { state: "fresh", envelope: r.envelope, ageMs: 0, ...partsNow(rule, after?.parts) };
+      }
       const bytes = Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES + (after?.bytes ?? 0);
-      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes, freshMs: freshOf(r.cacheControl), ...(after === undefined ? {} : { parts: after.parts }) });
+      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes, freshMs: freshOf(r.cacheControl), path, ...(after === undefined ? {} : { parts: after.parts }) });
+      count(path, "read");
       return { state: "fresh", envelope: r.envelope, ageMs: 0, ...partsNow(rule, after?.parts) };
     }
     if (r.kind === "gone") {
       drop(key);
+      count(path, "error");
       return r.notFound ? { state: "not-found" } : { state: "error" };
     }
+    // a read the site's own limiter refused: told apart on the page's line and the minute line by whether a copy answered
+    const refused = (served: boolean): void => {
+      if (r.kind !== "fail" || r.limiter !== true) return;
+      noteApiProblem(served ? LIMITER_STALE : LIMITER_COLD);
+      count(path, served ? "refused_stale" : "refused_cold");
+    };
     const last = entries.get(key);
-    if (last === undefined) return { state: "error" };
+    if (last === undefined) {
+      refused(false);
+      count(path, "error");
+      return { state: "error" };
+    }
+    if (r.kind === "not-modified") count(path, "revalidated");
     if (r.kind === "not-modified" && rule.holdByAnswer === true) {
       // the same answer, newly dated by the API: held for what this one says, or no longer
       const hold = answerHoldMs(r.cacheControl, r.age);
@@ -907,8 +994,15 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     }
     const age = now() - last.storedAt;
     // an ahead refresh that failed leaves a copy still inside its fresh time fresh (a visitor who joined it gets that copy)
-    if (ahead && age <= last.freshMs) return { state: "fresh", envelope: last.envelope, ageMs: age, ...partsNow(rule, last.parts) };
-    return age <= rule.maxStaleMs ? { state: "stale", envelope: last.envelope, ageMs: age, ...partsNow(rule, last.parts) } : { state: "error" };
+    if (ahead && age <= last.freshMs) {
+      refused(true);
+      count(path, "fresh");
+      return { state: "fresh", envelope: last.envelope, ageMs: age, ...partsNow(rule, last.parts) };
+    }
+    const served = age <= rule.maxStaleMs;
+    refused(served);
+    count(path, served ? "stale" : "error");
+    return served ? { state: "stale", envelope: last.envelope, ageMs: age, ...partsNow(rule, last.parts) } : { state: "error" };
   };
 
   // `rejoin`: a verified crawler that joined a shorter read (a person's) which missed may start its own read, once
@@ -935,12 +1029,14 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const held = entries.get(key);
       if (running.ahead && opt.aheadMs === undefined && held !== undefined && now() - held.storedAt <= held.freshMs) {
         touch(key, held);
+        count(path, "fresh");
         return { state: "fresh", envelope: held.envelope as ApiEnvelope<T>, ageMs: now() - held.storedAt, ...partsNow(policy, held.parts) };
       }
       // the running read a verified crawler's longer wait (`crawlerWaitMs`): a caller whose own deadline ends first (a
       // person's) waits no longer than its own, then is answered as a failed read of its own would be, the copy held
       // within the rule's stale time, else an error; any other running read is joined as before
       const ownMs = Math.ceil(timeoutMs);
+      count(path, "joined");
       if (!running.crawler || now() + ownMs >= running.endsAt) {
         const joined = (await waitOn(running, giveUp, key, policy)) as CachedAnswer<T>;
         // a verified crawler that joined a shorter read (a person's) does not take that read's miss as its own: with

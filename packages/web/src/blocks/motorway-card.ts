@@ -9,6 +9,7 @@ import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, foldLongCredits, showLabel, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { t } from "../i18n/index.js";
 import { standOf } from "../home/germany-now.js";
 
 /** The freshness sign's shape by state (today's `FRESH_ICONS`): a symbol of the page's sprite (`iconSprite`). */
@@ -36,12 +37,25 @@ export function freshHtml(lang: Lang, r: BlockRead, now: Date, family?: string):
  * One card in the contract `filterCardsOf` reads: header with the kind's icon (0.11.7's `cardHtml` head), the title, the
  * count and the freshness, then the body.
  */
-export function cardHtml(lang: Lang, kind: string, title: string, n: number | null, fresh: string, body: string, o: { readonly foot?: string; readonly cls?: string; readonly nosnippet?: boolean } = {}): string {
+export function cardHtml(lang: Lang, kind: string, title: string, n: number | null, fresh: string, body: string, o: { readonly foot?: string; readonly cls?: string; readonly nosnippet?: boolean; readonly retry?: CardRetry } = {}): string {
   const c = BLOCKS_COPY[lang].mw;
   const count = n === null ? "" : `<data class="mwk__n" value="${String(n)}">${esc(plural(lang, c.cards.entries, n))}</data>`;
-  const attrs = `id="mwk-${kind}" aria-labelledby="mwk-${kind}-t"${o.nosnippet === true ? " data-nosnippet" : ""}`;
-  const cls = o.cls === undefined ? "pcard mwk" : `pcard mwk ${o.cls}`;
+  const retry = o.retry === undefined ? "" : ` data-retry="${esc(o.retry.href)}" data-retry-waits="${o.retry.waitsMs.join(",")}"`;
+  const attrs = `id="mwk-${kind}" aria-labelledby="mwk-${kind}-t"${o.nosnippet === true ? " data-nosnippet" : ""}${retry}`;
+  const cls = [o.cls === undefined ? "pcard mwk" : `pcard mwk ${o.cls}`, ...(o.retry === undefined ? [] : ["mwk--retry"])].join(" ");
   return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head">${kindIcon(kind)}<h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${foldLongCredits(lang, body + (o.foot ?? ""), showLabel(lang, title))}</section>`;
+}
+
+/** A card the browser asks again (`lib/motorway-retry.ts`): its fragment's address and the waits before each ask. */
+export type CardRetry = { readonly href: string; readonly waitsMs: readonly number[] };
+
+/**
+ * A card's error: its sentence, as before; with a retry the loading sentence beside it, hidden, which the retry script
+ * shows while it asks (`lib/motorway-retry.ts`).
+ */
+export function cardErrorHtml(lang: Lang, sentence: string, retry: CardRetry | undefined): string {
+  const error = `<p class="motorway__error">${esc(sentence)}</p>`;
+  return retry === undefined ? error : `${error}<p class="motorway__error" hidden>${esc(t(lang, "tile.loading"))}</p>`;
 }
 
 export const listHtml = (rows: readonly string[]): string => `<ul class="pcard__list motorway__list">${rows.join("")}</ul>`;

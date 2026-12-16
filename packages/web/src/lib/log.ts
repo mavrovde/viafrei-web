@@ -28,6 +28,12 @@ export type LogFields = {
   readonly problems?: Readonly<Record<string, number | undefined>>;
   /** An API cache's pinned entries at a refused pin (`ApiCache.pin`): the bytes pinned and their cap, bytes. */
   readonly pin?: { readonly pinnedBytes: number; readonly capBytes: number };
+  /** An API cache's minute line (`api_cache_routes`): each path template's answers by outcome and its held entries and bytes. */
+  readonly routes?: Readonly<Record<string, Readonly<Record<string, number | undefined>>>>;
+  /** The process's heap beside an API cache's line: in use and its limit, bytes. */
+  readonly heap?: { readonly usedBytes: number; readonly limitBytes: number };
+  /** An eviction line's evicted entries: how long they had been held, ms, on average. */
+  readonly heldMs?: number;
 };
 
 /** The bounded key of a line, null without a key. */
@@ -45,6 +51,9 @@ export function formatLogLine(level: LogLevel, fields: LogFields, message: strin
   if (typeof fields.count === "number") out["count"] = fields.count;
   if (fields.cache !== undefined) out["cache"] = { entries: fields.cache.entries, bytes: fields.cache.bytes, budgetBytes: fields.cache.budgetBytes, oldSpaceBytes: fields.cache.oldSpaceBytes };
   if (fields.pin !== undefined) out["pin"] = { pinnedBytes: fields.pin.pinnedBytes, capBytes: fields.pin.capBytes };
+  if (typeof fields.heldMs === "number") out["heldMs"] = fields.heldMs;
+  if (fields.heap !== undefined) out["heap"] = { usedBytes: fields.heap.usedBytes, limitBytes: fields.heap.limitBytes };
+  if (fields.routes !== undefined) out["routes"] = fields.routes;
   if (fields.problems !== undefined) {
     const kept = Object.entries(fields.problems).filter((e): e is [string, number] => isApiProblemKey(e[0]) && typeof e[1] === "number");
     if (kept.length > 0) out["problems"] = Object.fromEntries(kept);

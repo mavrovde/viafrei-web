@@ -22,6 +22,12 @@ export const API_PROBLEM_STATUSES = [429, 503] as const;
 /** A queued read the limiter failed at its deadline, counted beside the API's refusals. */
 export const LIMITER_PROBLEM = "limiter";
 /**
+ * Of the reads the limiter refused, those with no copy held to answer (`limiter_cold`: the block's error, or its
+ * retry placeholder for a person) and those a held copy answered (`limiter_stale`: the block stood, older).
+ */
+export const LIMITER_COLD = "limiter_cold";
+export const LIMITER_STALE = "limiter_stale";
+/**
  * A block written after the page's first byte whose read failed (`lib/streamed-block.ts`): its degraded markup stands in
  * the page, so the render is never the copy a verified crawler's later misses get (`keepRendered` refuses any count).
  */
@@ -39,8 +45,8 @@ export const LIMITER_DIAGNOSTICS = ["limiter_no_time", "limiter_in_flight", "lim
 export type LimiterDiagnostic = (typeof LIMITER_DIAGNOSTICS)[number];
 
 /** The key of one count: `"429 overloaded"`, `"503 other"`, `limiter`, or one of the limiter's diagnostics. */
-export type ApiProblemKey = `${(typeof API_PROBLEM_STATUSES)[number]} ${ApiProblemType}` | typeof LIMITER_PROBLEM | typeof BLOCK_FAILED | LimiterDiagnostic;
-const KEYS: ReadonlySet<string> = new Set<string>([LIMITER_PROBLEM, BLOCK_FAILED, ...LIMITER_DIAGNOSTICS, ...API_PROBLEM_STATUSES.flatMap((s) => API_PROBLEM_TYPES.map((t) => `${String(s)} ${t}`))]);
+export type ApiProblemKey = `${(typeof API_PROBLEM_STATUSES)[number]} ${ApiProblemType}` | typeof LIMITER_PROBLEM | typeof LIMITER_COLD | typeof LIMITER_STALE | typeof BLOCK_FAILED | LimiterDiagnostic;
+const KEYS: ReadonlySet<string> = new Set<string>([LIMITER_PROBLEM, LIMITER_COLD, LIMITER_STALE, BLOCK_FAILED, ...LIMITER_DIAGNOSTICS, ...API_PROBLEM_STATUSES.flatMap((s) => API_PROBLEM_TYPES.map((t) => `${String(s)} ${t}`))]);
 /** A key the log line may carry: one of the fixed vocabulary, nothing the API's body chose. */
 export const isApiProblemKey = (k: string): k is ApiProblemKey => KEYS.has(k);
 
