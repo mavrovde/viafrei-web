@@ -795,7 +795,9 @@ export async function fetchMotorwayPageStreamed(
   const pages = o.pages ?? 1;
   // the whole list has its own deadline, not the page's two seconds (`wholeListEndsAt`); one read keeps the request's
   const ends = wholeListEndsAt(o.endsAt, pages);
-  const paged = { ...own, ...(ends === undefined ? {} : { endsAt: ends }) };
+  // and each of its reads gets what is left of that deadline, not the page's per-read timeout (the route's `timeoutMs`,
+  // itself cut to the page's two seconds): prod 2026-12-16 on 0.12.12, A7's later pages were still given up at it
+  const paged = ends === undefined ? own : { first: true as const, ...(pages > 1 || o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), endsAt: ends };
   const lim = { limit: pages > 1 ? MOTORWAY_CONDITIONS_LIMIT : MOTORWAY_CONDITIONS_FIRST_LIMIT };
   const condP = o.choice === undefined ? readConditionsPages(cache, lang, { ...at, ...lim }, pages, paged) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query, ...lim }, pages, paged)));
   const chargingFilter = o.chargingFilter ?? NO_CHARGING_FILTER;
