@@ -193,6 +193,22 @@ describe("the content rule is unchanged (#934 A3)", () => {
     expect(allHashes(read)).toEqual(live);
   });
 
+  it("the API's transport plumbing is no page's content: a change to the site cache or the pending operations moves nothing (#219 review)", () => {
+    for (const rel of ["src/api/cache.ts", "src/api/pending-operations.ts"]) {
+      expect(diskReader(rel), rel).not.toBeNull();
+      expect(allHashes(editing(rel, (s) => `${s}\n// planted\n`)), rel).toEqual(live);
+    }
+  });
+
+  it("the API files that shape what a page shows stay hashed: a change to each moves the pages that read it", () => {
+    for (const rel of ["src/api/client.ts", "src/api/place-cards.ts", "src/api/trim.ts"]) {
+      const moved = movedKeys(allHashes(editing(rel, (s) => `${s}\n// planted\n`)));
+      expect(moved.length, rel).toBeGreaterThan(0);
+    }
+    // the place page reads the bundled cards
+    expect(movedKeys(allHashes(editing("src/api/place-cards.ts", (s) => `${s}\n// planted\n`)))).toContain("place:de");
+  });
+
   it("a page's content files are its own closure, and they exist", () => {
     for (const [page, entry] of Object.entries(ENTRY)) {
       const files = closure(entry);

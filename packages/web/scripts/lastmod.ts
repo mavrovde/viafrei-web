@@ -99,6 +99,12 @@ export const CHROME: readonly string[] = [
   "src/analytics/",
   "src/security/",
   "src/styles/",
+  // the API's transport plumbing (viafrei-web#219 review): the site cache, its limiter and its read timing, and the
+  // operations not in the contract yet; they decide when and how an answer is read, never what a page says. Kept
+  // hashed: `api/client.ts` (the language an answer is asked in), `api/place-cards.ts` (which cards answered) and
+  // `api/trim.ts` (the fields the cache keeps of an answer), as each shapes what a page shows
+  "src/api/cache.ts",
+  "src/api/pending-operations.ts",
 ];
 
 export type Reader = (rel: string) => string | null;
