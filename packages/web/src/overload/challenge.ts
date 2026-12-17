@@ -4,9 +4,12 @@
  * While the digest says its person pool is saturated (`pressure.ts`), a request for a page that reads the database
  * (`DB_PAGE`) is served to a verified search engine or AI assistant (`verified-class.ts`), to a browser holding a
  * valid pass (`pass.ts`) and, since #1205, to every client within its share of the pool (`trip.ts`). A client past
- * its share gets the interim page: a 503 (so it is not a page view, P5, and an unverified
- * robot reads "come back later"), `no-store`, `X-Robots-Tag: noindex`, in the page's language, with the Impressum and
- * Datenschutz links, no analytics and no consent bar (P6). Its one script, under this request's CSP nonce, solves the
+ * its share gets the interim page: not a page view (P5) and, for an unverified robot, "come back later", `no-store`,
+ * `X-Robots-Tag: noindex`, in the page's language, with the Impressum and Datenschutz links, no analytics and no
+ * consent bar (P6). Its status: the ruling's 503 until the owner changed it on 2026-12-17 to a 429 Too Many Requests
+ * with `Retry-After` (`OVER_SHARE_RETRY_AFTER_S`) for a client past its own share — the client's rate, not our
+ * capacity, and equally no page view; a request that carries no client address has no share of its own
+ * (`trip.ts` `NO_ADDRESS`) and keeps the 503 with `RETRY_AFTER_S` (`refusalStatus`). Its one script, under this request's CSP nonce, solves the
  * proof-of-work over the challenge the page carries and POSTs the answer to `PASS_ROUTE`; the server answers it with
  * the HttpOnly `Set-Cookie` — only while the overload lasts (P2) — and the script reloads the page.
  *
@@ -56,11 +59,21 @@ const LANG_SEGMENT = /^\/+([a-z]{2})(?:\/|$)/;
 /**
  * The fragments that read a page's reads again (a motorway card asked again, `lib/motorway-retry.ts`): behind the same
  * gate as their page, so an ask counts against the client's share as the page does; refused, they are answered a plain
- * 503 `no-store` with no body (no interim page: a script reads the answer, not a person).
+ * `no-store` refusal with no body (no interim page: a script reads the answer, not a person), its status by the same
+ * rule as the page's (`refusalStatus`): a 429 past the client's share, which ends the card's asks (a 4xx), or a 503
+ * without an address.
  */
 export const GATED_FRAGMENTS: ReadonlySet<string> = new Set([CARD_RETRY_ROUTE]);
 // a fragment's route pattern is its address (`src/pages/fragment/<name>.ts`): the same set judges both
+/** The Retry-After of the gate's 503: a refusal of a request without a client address (`WEB_CHALLENGE_RETRY_AFTER_S`). */
 export const RETRY_AFTER_S = SETTINGS.challengeRetryAfterS;
+/** The Retry-After of the gate's 429: a client past its own share (`WEB_OVER_SHARE_RETRY_AFTER_S`, owner 2026-12-17). */
+export const OVER_SHARE_RETRY_AFTER_S = SETTINGS.overShareRetryAfterS;
+
+/** Why a refusal was made (`lib/log.ts` `REFUSAL_REASONS`), its status and its Retry-After: one rule for page and fragment. */
+export function refusalStatus(ip: string | null): { readonly reason: "over_share" | "over_share_no_address"; readonly status: 429 | 503; readonly retryAfterS: number } {
+  return ip === null ? { reason: "over_share_no_address", status: 503, retryAfterS: RETRY_AFTER_S } : { reason: "over_share", status: 429, retryAfterS: OVER_SHARE_RETRY_AFTER_S };
+}
 /** How long after the challenge's server second its reload guard still stops the page (#1205): the reload right after the answer, never a later visit. Handed to the script as `data-guard`. */
 export const GUARD_S = SETTINGS.challengeGuardS;
 /** Hashes the page's proof of work computes per batch (`WEB_POW_BATCH`), rendered as `data-batch`. */
@@ -188,24 +201,24 @@ export async function overloadGate(req: Request, url: URL, nonce: string, d: Ove
     d.trip.count(outcome);
     return null;
   }
-  const ip = d.clientIp(req.headers);
+  const r = refusalStatus(d.clientIp(req.headers));
   const label = refusalLabel(c, req.headers.get("user-agent"));
   d.trip.count("refused", label);
   // one line per refusal (never hide a refusal: the hourly counts alone left a 503 with no line of its own): the route
-  // template, the client's class label and why — never the address, its key or the User-Agent
-  logLine(40, { kind: "overload_refused", key: route === undefined ? null : routeTemplate(route), status: 503, reason: ip === null ? "over_share_no_address" : "over_share", agent: label }, "a page was refused under pressure: its client was past its share");
-  if (!page) return new Response(null, { status: 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Retry-After": String(RETRY_AFTER_S) } });
+  // template, the status answered, the client's class label and why — never the address, its key or the User-Agent
+  logLine(40, { kind: "overload_refused", key: route === undefined ? null : routeTemplate(route), status: r.status, reason: r.reason, agent: label }, "a page was refused under pressure: its client was past its share");
+  if (!page) return new Response(null, { status: r.status, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Retry-After": String(r.retryAfterS) } });
   const seg = LANG_SEGMENT.exec(url.pathname)?.[1] ?? "";
   const lang = isLang(seg) ? seg : DEFAULT_LANG;
   const headers = new Headers({
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",
     "X-Robots-Tag": "noindex",
-    "Retry-After": String(RETRY_AFTER_S),
+    "Retry-After": String(r.retryAfterS),
     "Content-Security-Policy": challengePolicy(nonce),
   });
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
-  return new Response(req.method === "HEAD" ? null : challengePage(lang, d.passes.challenge(), nonce, `${url.pathname}${url.search}`), { status: 503, headers });
+  return new Response(req.method === "HEAD" ? null : challengePage(lang, d.passes.challenge(), nonce, `${url.pathname}${url.search}`), { status: r.status, headers });
 }
 
 /**

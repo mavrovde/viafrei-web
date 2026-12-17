@@ -61,8 +61,8 @@ describe("#1205: a saturating client is the one refused", () => {
     const d = deps();
     const a = { "user-agent": BROWSER, "x-forwarded-for": IP_A };
     for (let i = 0; i < TRIP_LIMIT; i++) expect(await status(d, a), `A's page ${i + 1}`).toBe(200);
-    expect(await status(d, a), "A past its share").toBe(503);
-    expect(await status(d, a, "/en/station/koeln-hbf")).toBe(503);
+    expect(await status(d, a), "A past its share").toBe(429);
+    expect(await status(d, a, "/en/station/koeln-hbf")).toBe(429);
     // a second client with the SAME User-Agent (the key is the address, not the agent)
     expect(await status(d, { "user-agent": BROWSER, "x-forwarded-for": IP_B }), "client B").toBe(200);
     // a verified Google crawler (nginx's range check) and a verified AI assistant (the edge's marker), each from A's
@@ -76,24 +76,24 @@ describe("#1205: a saturating client is the one refused", () => {
       const u = new URL("http://shell/de/place/koeln");
       expect(await overloadGate(new Request(u, { headers: a }), u, "n", d, "search"), "class search").toBeNull();
     }
-    expect(await status(d, a), "A is still past its share").toBe(503);
+    expect(await status(d, a), "A is still past its share").toBe(429);
   });
 
   it("an unproven engine or assistant claim is counted like anybody — the exemption is the proof, not the name", async () => {
     const d = deps();
     const spoofG = { "user-agent": GOOGLEBOT, "x-forwarded-for": IP_A, "x-vf-agent-class": "crawler" };
     for (let i = 0; i < TRIP_LIMIT; i++) expect(await status(d, spoofG)).toBe(200);
-    expect(await status(d, spoofG), "a Googlebot claim outside Google's ranges").toBe(503);
+    expect(await status(d, spoofG), "a Googlebot claim outside Google's ranges").toBe(429);
     const spoofC = { "user-agent": CLAUDEBOT, "x-forwarded-for": IP_B, "x-vf-agent-class": "crawler", [VERIFIED_BOT_HEADER]: "0" };
     for (let i = 0; i < TRIP_LIMIT; i++) expect(await status(d, spoofC)).toBe(200);
-    expect(await status(d, spoofC), "a ClaudeBot claim without the marker").toBe(503);
+    expect(await status(d, spoofC), "a ClaudeBot claim without the marker").toBe(429);
   });
 
   it("an SEO tool the edge vouches for is no search engine: past its share it is refused", async () => {
     const d = deps();
     const semrush = { "user-agent": SEMRUSH, "x-forwarded-for": IP_A, "x-vf-agent-class": "seo", [VERIFIED_BOT_HEADER]: "1" };
     for (let i = 0; i < TRIP_LIMIT; i++) expect(await status(d, semrush)).toBe(200);
-    expect(await status(d, semrush)).toBe(503);
+    expect(await status(d, semrush)).toBe(429);
   });
 
   it("the share runs in a window: after it, the client starts again", async () => {
@@ -101,9 +101,9 @@ describe("#1205: a saturating client is the one refused", () => {
     const d = deps({ trip: createClientTrip({ now: () => t }) });
     const a = { "user-agent": BROWSER, "x-forwarded-for": IP_A };
     for (let i = 0; i < TRIP_LIMIT; i++) await ask(d, a);
-    expect(await status(d, a)).toBe(503);
+    expect(await status(d, a)).toBe(429);
     t += TRIP_WINDOW_MS - 1;
-    expect(await status(d, a), "inside the window").toBe(503);
+    expect(await status(d, a), "inside the window").toBe(429);
     t += 1;
     expect(await status(d, a), "a new window").toBe(200);
   });
@@ -114,7 +114,7 @@ describe("#1205: a saturating client is the one refused", () => {
     const d = deps({ saturated: sat, trip });
     const a = { "user-agent": BROWSER, "x-forwarded-for": IP_A };
     for (let i = 0; i <= TRIP_LIMIT; i++) await ask(d, a);
-    expect(await status(d, a)).toBe(503);
+    expect(await status(d, a)).toBe(429);
     expect(trip.counters().clients).toBe(1);
     sat.v = false;
     for (let i = 0; i < 3 * TRIP_LIMIT; i++) expect(await status(d, a)).toBe(200);

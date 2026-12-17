@@ -33,6 +33,13 @@
  * ranges is never refused by a rate rule there, marker or not (the edge configuration `$vf_range_net`). Anthropic and
  * Meta publish no ranges: their assistants are proved by the edge's marker alone, at both layers. Amazon's are proved by
  * the marker alone.
+ * What reaches this shell of nginx's range proof (checked 2026-12-17): only its class. Its `search` class is
+ * range-checked for Google's and Bing's claims alone (`$vf_ua_verify`, `$vf_forged`); OpenAI's and Perplexity's
+ * agents are classed `crawler` (their names say "bot") or none (Perplexity-User), from their ranges or not, and the
+ * range bit `$vf_range_net` is not forwarded. So an OpenAI or Perplexity agent is on the search lane here only with the
+ * edge's marker. `NGINX_RANGE_CHECKED` must not name them: nginx's `search` for a User-Agent that also names an
+ * unchecked engine ("Applebot … PerplexityBot") comes from anywhere, and would lift a spoof onto the lane. For the
+ * shell to see the range proof, the edge must forward it, e.g. as this marker for `$vf_verified` OR `$vf_range_net`.
  * An unverified claim of a search engine or an AI assistant is a spoof and reads on the crawler lane. A request that
  * claims none of them costs no lookup (P7) and keeps nginx's class; one nginx gave NO class whose User-Agent still
  * declares an agent (`declaresAgent`: a listed crawler's claim nginx's map does not name — facebookexternalhit,

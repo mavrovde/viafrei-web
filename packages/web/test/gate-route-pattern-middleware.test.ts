@@ -32,7 +32,7 @@ describe("the middleware gates by the router's resolved pattern", () => {
       const ask = (): Promise<Response> => onRequest({ request: new Request(url, { headers }), url, locals: {}, routePattern: CARD_RETRY_ROUTE }, next);
       for (let i = 0; i < TRIP_LIMIT; i++) expect((await ask()).status, `${spelling} ask ${String(i + 1)}`).toBe(200);
       const r = await ask();
-      expect(r.status, spelling).toBe(503);
+      expect(r.status, spelling).toBe(429);
       expect(await r.text(), spelling).toBe("");
       expect(rendered, spelling).toBe(TRIP_LIMIT);
     }
