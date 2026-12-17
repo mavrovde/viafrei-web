@@ -211,7 +211,7 @@ describe("#1205: every refusal is counted by class and written hourly, never by 
     expect(c.pass).toBe(0);
   });
 
-  it("no line per request; once an hour the counts are info lines, and an hour with nothing writes nothing", async () => {
+  it("no line per served request, one per refusal; once an hour the counts are info lines, and an hour with nothing writes nothing", async () => {
     const h = hourly();
     const d = deps({ trip: createClientTrip({ every: h.every }) });
     expect(h.ms()).toBe(TRIP_FLUSH_MS);
@@ -221,7 +221,11 @@ describe("#1205: every refusal is counted by class and written hourly, never by 
       for (let i = 0; i < TRIP_LIMIT + 2; i++) await ask(d, semrush);
       await ask(d, { "user-agent": GOOGLEBOT, "x-forwarded-for": IP_B, "x-vf-agent-class": "search" });
     });
-    expect(during, "P5: nothing is written per request").toEqual([]);
+    // a served or exempt request writes nothing (P5); each refusal writes its one line (never hide a refusal)
+    expect(during.map((l) => (JSON.parse(l) as { kind: string; agent?: string }))).toEqual([
+      expect.objectContaining({ kind: "overload_refused", agent: "seo:semrushbot" }),
+      expect.objectContaining({ kind: "overload_refused", agent: "seo:semrushbot" }),
+    ]);
     const lines = await captured(() => Promise.resolve(h.fire()));
     const parsed = lines.map((l) => JSON.parse(l) as { level: number; kind: string; key: string; count?: number });
     expect(parsed.every((p) => p.level === 30 && p.kind === "overload_trip")).toBe(true);
@@ -248,7 +252,7 @@ describe("#1205: every refusal is counted by class and written hourly, never by 
     const keyOf = (ip: string): string => createHmac("sha256", secret).update(clientPart(ip)).digest("base64url").slice(0, 22);
     const needles = [IP_A, IP_B, IP_V6, "2001:db8", "198.51.100", "10.0.0.1", "Mozilla", "ExaSearchBot", "curl/8.0", "SemrushBot/7", secret.toString("hex"), secret.toString("base64url"), keyOf(IP_A), keyOf(IP_B), keyOf(IP_V6)];
     for (const needle of needles) expect(text, needle).not.toContain(needle);
-    for (const l of lines) for (const k of Object.keys(JSON.parse(l) as object)) expect(["level", "time", "kind", "key", "count", "msg"]).toContain(k);
+    for (const l of lines) for (const k of Object.keys(JSON.parse(l) as object)) expect(["level", "time", "kind", "key", "count", "status", "reason", "agent", "msg"]).toContain(k);
   });
 
   it("the label is the class and, from our closed lists only, the family", () => {

@@ -21,6 +21,7 @@ import { clearHeldSitemaps, sitemapAnswer } from "../src/lib/sitemap-held.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
 import { pinnedPath } from "./pinned-source.js";
+import { setLogSink } from "../src/lib/log.js";
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (rel: string): string => readFileSync(join(REPO, pinnedPath(rel)), "utf8");
@@ -100,6 +101,32 @@ describe("AC: the interim page under load, and never without it (P2)", () => {
     expect(html).toContain(`href="${pathFor("impressum", "de")}"`);
     expect(html).toContain(`href="${pathFor("datenschutz", "de")}"`);
     expect(html).not.toMatch(/googletagmanager|clarity|consent/i);
+  });
+
+  it("every refusal writes one line of its own: route template, class label and reason — never the address, the key or the User-Agent", async () => {
+    const lines: string[] = [];
+    const restore = setLogSink((l) => lines.push(l));
+    try {
+      const d = deps({ saturated: true });
+      const [req, u] = page({ "user-agent": "curl/8.0", "x-forwarded-for": SPOOF_IP }, "/de/charging/enercity-1");
+      expect((await overloadGate(req, u, "n", d, undefined, "/[lang]/charging/[slug]"))?.status).toBe(503);
+      const [bare, bu] = page({ "user-agent": BROWSER }, "/de/state/bayern");
+      expect((await overloadGate(bare, bu, "n", d, null, "/[lang]/state/[slug]"))?.status).toBe(503);
+      // a request that is let through writes no line (the refusal's line is the refusal's alone)
+      expect(await overloadGate(...page({ "user-agent": BROWSER }), "n", deps({ saturated: false }), null, "/[lang]/place/[slug]")).toBeNull();
+    } finally {
+      restore();
+    }
+    const parsed = lines.map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(parsed.map((l) => [l["kind"], l["level"], l["key"], l["status"], l["reason"]])).toEqual([
+      ["overload_refused", 40, "/:lang/charging/:slug", 503, "over_share"],
+      ["overload_refused", 40, "/:lang/state/:slug", 503, "over_share_no_address"],
+    ]);
+    expect(parsed[1]?.["agent"]).toBe("person");
+    for (const l of lines) {
+      expect(l).not.toContain(SPOOF_IP);
+      expect(l).not.toMatch(/curl|Mozilla|enercity|bayern/);
+    }
   });
 
   it("not saturated: nobody is challenged, nothing is read but the pressure (always-challenge mutant)", async () => {
@@ -546,11 +573,16 @@ describe("one purpose, no record (P1, P5)", () => {
   it("the scan can say no: a planted reader is found", () => {
     expect(/vf_pass(?![a-z])/.test('const p = cookies.get("__Host-vf_pass");')).toBe(true);
   });
-  it("the overload modules log nothing — but the per-client trip's hourly class counts (#1205, P9), whose lines carry no address (test/trip-1205.test.ts)", () => {
+  it("the overload modules log nothing — but the per-client trip's hourly class counts (#1205, P9) and the gate's one line per refusal, neither carrying an address (test/trip-1205.test.ts)", () => {
     const TRIP = join(REPO, "packages/web/src/overload/trip.ts");
+    const GATE = join(REPO, "packages/web/src/overload/challenge.ts");
     const files = walk(join(REPO, "packages/web/src/overload"));
     expect(files).toContain(TRIP);
-    for (const f of files.filter((x) => x !== TRIP)) expect(readFileSync(f, "utf8"), f).not.toMatch(/logLine|lib\/log\.js|console\.|pino/);
+    const gate = readFileSync(GATE, "utf8");
+    const gateCalls = [...gate.matchAll(/logLine\(([^\n]*)\);/g)].map((m) => m[1]!);
+    expect(gate.match(/logLine\(/g)?.length).toBe(1);
+    expect(gateCalls[0]).toMatch(/^40, \{ kind: "overload_refused", key: route === undefined \? null : routeTemplate\(route\), status: 503, reason: ip === null \? "over_share_no_address" : "over_share", agent: label \}/);
+    for (const f of files.filter((x) => x !== TRIP && x !== GATE)) expect(readFileSync(f, "utf8"), f).not.toMatch(/logLine|lib\/log\.js|console\.|pino/);
     const trip = readFileSync(TRIP, "utf8");
     expect(trip).not.toMatch(/console\.|pino/);
     // its one line is the hourly aggregate (P9), keyed by an outcome name or a label — never by `ip`, `ua` or a key;
