@@ -1915,7 +1915,7 @@
     "terms": "podmienkami používania",
     "noScript": "Obsadenosť sa načíta až po kliknutí, na čo je potrebný JavaScript.",
     "loading": "Načítava sa obsadenosť …",
-    "notice": "Platia {terms} ViaFrei, oddiel 2."
+    "notice": "Obsadenosť parkovísk pre nákladné vozidlá: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Údaje môžu byť nepresné, neúplné alebo zastarané; bez záruky. Platia podmienkami používania ViaFrei, oddiel 2: {url}"
   },
   "pager": {
     "more": "Ďalšie odchody",

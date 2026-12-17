@@ -1833,7 +1833,7 @@
     "terms": "gebruiksvoorwaarden",
     "noScript": "De bezetting wordt pas na de klik geladen; daarvoor is JavaScript nodig.",
     "loading": "Bezetting laden …",
-    "notice": "De {terms} van ViaFrei, deel 2, zijn van toepassing."
+    "notice": "Bezetting van vrachtwagenparkeerplaatsen: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. De gegevens kunnen onnauwkeurig, onvolledig of verouderd zijn; geen garantie. De gebruiksvoorwaarden van ViaFrei, deel 2, zijn van toepassing: {url}"
   },
   "pager": {
     "more": "Meer vertrektijden",

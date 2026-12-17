@@ -1833,7 +1833,7 @@
     "terms": "условията за ползване",
     "noScript": "Заетостта се зарежда само след кликването, за което е нужен JavaScript.",
     "loading": "Заетостта се зарежда …",
-    "notice": "Важат {terms} на ViaFrei, раздел 2."
+    "notice": "Заетост на паркинги за камиони: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Данните може да са неточни, непълни или остарели; без гаранция. Важат условията за ползване на ViaFrei, раздел 2: {url}"
   },
   "pager": {
     "more": "Още заминавания",

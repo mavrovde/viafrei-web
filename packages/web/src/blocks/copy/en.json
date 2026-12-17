@@ -1833,7 +1833,7 @@
     "terms": "terms of use",
     "noScript": "Occupancy is loaded only after the click, which needs JavaScript.",
     "loading": "Loading occupancy …",
-    "notice": "ViaFrei's {terms}, section 2, apply."
+    "notice": "Truck-parking occupancy: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's terms of use, section 2, apply: {url}"
   },
   "pager": {
     "more": "More departures",

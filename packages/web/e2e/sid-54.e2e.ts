@@ -5,7 +5,7 @@
  *
  *  - AC2: before the click, no request for occupancy leaves the page (none to `/fragment/sid`, no read with
  *    `accept_terms`) and no figure is shown; without script the button stays hidden and nothing is asked;
- *  - AC3: after the click, the figures stand with the SID source line and section 2 e) of the terms verbatim;
+ *  - AC3: after the click, the figures stand with the API's SID source line and the data steward's condition note;
  *  - AC4: a failed read leaves the card as it was, with no error text and no banner, and the button can be pressed again;
  *  - AC5: at 375 px, by keyboard (the button in the tab order, pressed with Enter), in all 22 languages, no
  *    horizontal scroll before or after;
@@ -18,9 +18,8 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { TERMS } from "../src/site/terms.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { SID_SITES, type SidMode } from "./api-world-sid.js";
+import { SID_CREDIT, SID_SITES, type SidMode } from "./api-world-sid.js";
 import { startShell } from "./server.js";
 
 const PORT = 8869;
@@ -128,7 +127,7 @@ describe("#54 AC2, AC5 at a desktop width: the folded card keeps its consent ste
 });
 
 describe("#54 AC3, AC5: accepted by keyboard at 375 px, in every language", () => {
-  it(`all ${String(LIVE_LANGS.length)} languages: the figures, the SID source line and section 2 e) verbatim; no horizontal scroll`, async () => {
+  it(`all ${String(LIVE_LANGS.length)} languages: the figures, the SID source line and the ruling's note; no horizontal scroll`, async () => {
     sid.mode = "figures";
     expect(LIVE_LANGS.length).toBe(22);
     for (const lang of LIVE_LANGS) {
@@ -142,11 +141,14 @@ describe("#54 AC3, AC5: accepted by keyboard at 375 px, in every language", () =
       expect(s.figures, lang).toBe(SID_SITES.length);
       expect(s.hidden, `${lang}: the button goes once the figures stand`).toBe(true);
       for (const site of SID_SITES) expect(s.text, lang).toContain(site.name);
-      expect(s.text, lang).toContain("Stellplatz-Informationsdienst (SID)");
-      const [label, note] = TERMS[lang].items[4] ?? ["", ""];
+      // the API's SID attribution line, whole, as its link to the provider's conditions
+      expect(await page.locator(`${OUT} .sid-figures p.credit a`).first().textContent(), lang).toBe(SID_CREDIT.text);
+      // the ruling's condition note: the source, section 2 and the terms' link written out (de and en byte for byte in the unit test)
+      const href = lang === "de" ? "/terms#sid" : `/${lang}/terms#sid`;
       const licence = (await page.locator(`${OUT} .sid-figures p.tile__licence`).textContent()) ?? "";
-      expect(licence.startsWith(`${label} ${note} `), lang).toBe(true);
-      expect(await page.locator(`${OUT} .sid-figures p.tile__licence a[href$="terms#sid"]`).count(), lang).toBe(1);
+      expect(licence, lang).toContain(": Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. ");
+      expect(licence.endsWith(`: https://viafrei.de${href}`), lang).toBe(true);
+      expect(await page.locator(`${OUT} .sid-figures p.tile__licence a[href="${href}"]`).count(), lang).toBe(1);
       expect(await noHorizontalScroll(page), `${lang}: after`).toBe(true);
       expect(asked.length, lang).toBe(1);
       expect(JSON.parse(asked[0] ?? "{}")).toMatchObject({ road: "A7", lang, accept: "sid-terms-1" });

@@ -1833,7 +1833,7 @@
     "terms": "brugsbetingelserne",
     "noScript": "Belægningen indlæses først efter klikket, hvilket kræver JavaScript.",
     "loading": "Indlæser belægning …",
-    "notice": "ViaFreis {terms}, afsnit 2, gælder."
+    "notice": "Belægning på lastbilparkeringer: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Oplysningerne kan være unøjagtige, ufuldstændige eller forældede; ingen garanti. ViaFreis brugsbetingelserne, afsnit 2, gælder: {url}"
   },
   "pager": {
     "more": "Flere afgange",

@@ -1834,7 +1834,7 @@
     "terms": "condições de utilização",
     "noScript": "A ocupação só é carregada após o clique, o que requer JavaScript.",
     "loading": "A carregar a ocupação …",
-    "notice": "Aplicam-se as {terms} da ViaFrei, secção 2."
+    "notice": "Ocupação de estacionamentos para camiões: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Os dados podem ser imprecisos, incompletos ou desatualizados; sem garantia. Aplicam-se as condições de utilização da ViaFrei, secção 2: {url}"
   },
   "pager": {
     "more": "Mais partidas",

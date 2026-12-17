@@ -15,23 +15,30 @@ export type SidMode = "figures" | "none" | "fail";
 
 /** A motorway's parking read, the only read the SID world changes. */
 export const SID_READ = /^\/v1\/motorways\/A\d+\/parking-options$/u;
-export const SID_FAMILY = "toll_collect_sid";
+/** The SID's dynamic family, as viafrei-api names it (`contract_sources.source_ref`; its register row is `toll_collect_sid`). */
+export const SID_FAMILY = "truckpark_sid_dyn";
 /** The two SID sites, their names and the figures the click shows (`figures`). */
 export const SID_SITES = [
   { id: "sid:4711", name: "Rastplatz Sidfeld", free: 17, total: 40 },
   { id: "sid:4712", name: "Rastplatz Nordheide", free: 3, total: 25 },
 ] as const;
-const SID_CREDIT = {
+/**
+ * viafrei-api's attribution row for the family, as its `api_sources` read builds it from the database (read-only on the
+ * production database, 2026-12-17): `contract_sources` (publisher, text, licence, terms page = the Mobilithek offer), the
+ * licence's link from `licence_texts`, the source page from `source_register.source_url` (`toll_collect_sid`).
+ */
+export const SID_CREDIT = {
   family: SID_FAMILY,
   domain: "parking",
-  publisher: "Toll Collect GmbH",
-  text: "Lkw-Stellplatzbelegung: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek",
-  licence: "Nutzungsbedingungen",
-  licenceUrl: "https://viafrei.de/terms#sid",
+  publisher: "Stellplatz-Informationsdienst (SID) — dynamische Daten (Toll Collect)",
+  text: "Lkw-Stellplätze: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek, Nutzungsbedingungen Version 1.0 (Stand 10.04.2026)",
+  licence: "Nutzungsbedingungen Toll Collect SID 1.0",
+  licenceUrl: "https://company.toll-collect.de/static/media/dokumente/sid/agb-sid.pdf",
   shareAlike: false,
-  termsUrl: "https://viafrei.de/terms#sid",
-  sourceUrl: null,
-};
+  shareAlikeOffer: null,
+  termsUrl: "https://mobilithek.info/offers/961256297668182016",
+  sourceUrl: "https://company.toll-collect.de/static/media/dokumente/sid/agb-sid.pdf",
+} as const;
 
 type Envelope = { data?: unknown; meta?: Record<string, unknown> };
 

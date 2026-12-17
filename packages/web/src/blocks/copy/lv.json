@@ -1878,7 +1878,7 @@
     "terms": "lietošanas noteikumiem",
     "noScript": "Noslodze tiek ielādēta tikai pēc klikšķa, kam nepieciešams JavaScript.",
     "loading": "Ielādē noslodzi …",
-    "notice": "Ir spēkā ViaFrei {terms}, 2. sadaļa."
+    "notice": "Kravas automašīnu stāvvietu noslodze: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Dati var būt neprecīzi, nepilnīgi vai novecojuši; bez garantijas. Ir spēkā ViaFrei lietošanas noteikumiem, 2. sadaļa: {url}"
   },
   "pager": {
     "more": "Vairāk atiešanas laiku",

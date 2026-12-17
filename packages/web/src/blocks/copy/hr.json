@@ -1878,7 +1878,7 @@
     "terms": "uvjete korištenja",
     "noScript": "Popunjenost se učitava tek nakon klika, za što je potreban JavaScript.",
     "loading": "Učitavanje popunjenosti …",
-    "notice": "Vrijede {terms} ViaFreija, odjeljak 2."
+    "notice": "Popunjenost parkirališta za kamione: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Podaci mogu biti netočni, nepotpuni ili zastarjeli; bez jamstva. Vrijede uvjete korištenja ViaFreija, odjeljak 2: {url}"
   },
   "pager": {
     "more": "Više polazaka",

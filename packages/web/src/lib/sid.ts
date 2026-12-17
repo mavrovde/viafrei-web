@@ -33,7 +33,7 @@ import { berlinWhen, contextOf, creditsOf, readBlock } from "../blocks/common.js
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { parkingRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 import { cappedBody } from "./capped-body.js";
-import { TERMS } from "../site/terms.js";
+import { SITE_ORIGIN } from "../site/endpoints.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
@@ -129,11 +129,15 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 /** A reading that says something: a free count or a state (an empty reading is no figure, never a zero). */
 const hasFigure = (o: unknown): boolean => isObj(o) && ((typeof o["free"] === "number" && Number.isFinite(o["free"])) || (typeof o["state"] === "string" && o["state"] !== ""));
 
-/** Section 2's note on the figures' accuracy (item e), as the terms page and viafrei-api's meta `terms` word it. */
-export function sidNote(lang: Lang): readonly [string, string] {
-  const e = TERMS[lang].items[4];
-  if (e === undefined) throw new Error(`terms ${lang}: section 2 has no item e`);
-  return e;
+/**
+ * The condition note beside the figures, verbatim as the data steward's ruling on #54 words it (the source register's
+ * `toll_collect_sid` condition note: de and en as written there; the other languages its translation, the source named
+ * as in German, section 2 and the link kept). Its `{url}` is the terms' section 2, written out and linked.
+ */
+export function sidNoteHtml(lang: Lang): string {
+  const [a, b] = BLOCKS_COPY[lang].sid.notice.split("{url}");
+  const path = sidTermsPath(lang);
+  return `${esc(a ?? "")}<a href="${esc(path)}">${esc(SITE_ORIGIN + path)}</a>${esc(b ?? "")}`;
 }
 
 /** A row's reading time (the data steward's ruling on #54: the figures are a 5-minute snapshot, so their time shows). */
@@ -144,15 +148,13 @@ function readingAt(lang: Lang, occ: unknown, now: Date): string {
 }
 
 /**
- * The fragment after the click: the asked sites' figures, each with its reading time, the terms' note verbatim with the link to section 2, their
+ * The fragment after the click: the asked sites' figures, each with its reading time, the ruling's condition note verbatim with the link to section 2, their
  * source lines. No figure: an empty block, nothing shown (no zero, no line saying so: #54 AC6).
  */
 export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string, now: Date = new Date()): string {
-  const c = BLOCKS_COPY[lang].sid;
   const lines = rows.filter((x) => hasFigure(x["occupancy"])).map((x) => parkingRow(lang, "lorry", x).replace(/<\/li>$/u, `${readingAt(lang, x["occupancy"], now)}</li>`));
   if (lines.length === 0) return `<div class="sid-figures"></div>`;
-  const [label, note] = sidNote(lang);
-  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence"><strong>${esc(label)}</strong> ${esc(note)} ${withTerms(lang, c.notice)}</p>${credits}</div>`;
+  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence">${sidNoteHtml(lang)}</p>${credits}</div>`;
 }
 
 export type SidOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
