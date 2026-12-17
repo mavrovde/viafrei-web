@@ -135,6 +135,24 @@ describe("#707: POST /fragment/sid", () => {
     for (const lang of LANGS) expect(Object.keys(BLOCKS_COPY[lang].sid), lang).toEqual(["head", "button", "accept", "terms", "noScript", "loading", "notice"]);
   });
 
+  it("#54 AC1 (ruling): each figure carries its reading time; a row without one shows none", () => {
+    const now = new Date("2026-12-17T13:10:00Z");
+    const html = sidFiguresHtml("de", [site("sid:4711", "Rastplatz Sidfeld", { state: "open", free: 9, total: 40, observedAt: "2026-12-17T13:05:00Z" }, false), site("sid:4712", "Rastplatz Nord", { state: "open", free: 3, total: 40 }, false)], "", now);
+    const items = html.split("</li>");
+    expect(items[0]).toContain('<time datetime="2026-12-17T13:05:00.000Z">Stand 14:05</time>');
+    expect(items[1]).not.toContain("<time");
+    for (const lang of LANGS) {
+      const t = first(sidFiguresHtml(lang, [site("sid:4711", "S", { state: "open", free: 9, total: 40, observedAt: "2026-12-17T13:05:00Z" }, false)], "", now), ".sid-figures li time");
+      const [pre, post] = BLOCKS_COPY[lang].mw.page.stand.split("{t}");
+      const shown = t === null ? "" : text(t);
+      expect(shown.startsWith(pre ?? "") && shown.endsWith(post ?? "") && /\d/u.test(shown), `${lang}: ${shown}`).toBe(true);
+    }
+  });
+
+  it("#54 AC1 (ruling): in every language the note keeps its link and section 2", () => {
+    for (const lang of LANGS) expect(BLOCKS_COPY[lang].sid.notice, lang).toMatch(/\{terms\}.*\b2\b|\b2\b.*\{terms\}/su);
+  });
+
   it("#54 AC3: the note beside the figures is section 2 e) of the terms, verbatim as viafrei-api's meta terms word it", () => {
     const fig = (lang: (typeof LANGS)[number]): string => sidFiguresHtml(lang, [site("sid:4711", "Rastplatz Sidfeld", { state: "open", free: 987, total: 1000 }, false)], "");
     const offer = (recorded.meta["terms"] as { accept: string; texts: { lang: string; body: string }[] }[]).find((t) => t.accept === SID_ACCEPT);

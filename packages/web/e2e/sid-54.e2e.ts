@@ -107,6 +107,26 @@ describe("#54 AC2: nothing is asked or shown before the acceptance", () => {
   });
 });
 
+describe("#54 AC2, AC5 at a desktop width: the folded card keeps its consent step in view", () => {
+  it("1200 px: the road desk folds the parking card, the button stays visible, pressed by keyboard it shows the figures with their reading time", async () => {
+    sid.mode = "figures";
+    const { ctx, page, asked } = await open("de", 1200);
+    // the desk script folds the card from 1024 px; the step and what it brings stand outside the fold
+    await page.locator("#mwk-parking[data-desk='folded']").waitFor({ state: "attached" });
+    await page.locator(BUTTON).waitFor({ state: "visible" });
+    expect(asked).toEqual([]);
+    await pressByKeyboard(page);
+    const s = await settled(page);
+    expect(s.figures).toBe(SID_SITES.length);
+    expect(await page.locator(`${OUT} .sid-figures li`).first().isVisible()).toBe(true);
+    expect(await page.locator(`${OUT} .sid-figures li time`).first().isVisible()).toBe(true);
+    expect(await page.locator(`${OUT} .sid-figures p.tile__licence`).isVisible()).toBe(true);
+    expect(await noHorizontalScroll(page)).toBe(true);
+    expect(asked.length).toBe(1);
+    await ctx.close();
+  });
+});
+
 describe("#54 AC3, AC5: accepted by keyboard at 375 px, in every language", () => {
   it(`all ${String(LIVE_LANGS.length)} languages: the figures, the SID source line and section 2 e) verbatim; no horizontal scroll`, async () => {
     sid.mode = "figures";

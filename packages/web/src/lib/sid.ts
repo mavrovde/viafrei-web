@@ -29,8 +29,8 @@ import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { SETTINGS } from "./settings.js";
 import type { ApiCache } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
-import { contextOf, creditsOf, readBlock } from "../blocks/common.js";
-import { BLOCKS_COPY } from "../blocks/copy.js";
+import { berlinWhen, contextOf, creditsOf, readBlock } from "../blocks/common.js";
+import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { parkingRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 import { cappedBody } from "./capped-body.js";
 import { TERMS } from "../site/terms.js";
@@ -136,13 +136,20 @@ export function sidNote(lang: Lang): readonly [string, string] {
   return e;
 }
 
+/** A row's reading time (the data steward's ruling on #54: the figures are a 5-minute snapshot, so their time shows). */
+function readingAt(lang: Lang, occ: unknown, now: Date): string {
+  const at = isObj(occ) && typeof occ["observedAt"] === "string" ? new Date(occ["observedAt"]) : null;
+  if (at === null || Number.isNaN(at.getTime())) return "";
+  return ` · <time datetime="${esc(at.toISOString())}">${esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, at, now) }))}</time>`;
+}
+
 /**
- * The fragment after the click: the asked sites' figures, the terms' note verbatim with the link to section 2, their
+ * The fragment after the click: the asked sites' figures, each with its reading time, the terms' note verbatim with the link to section 2, their
  * source lines. No figure: an empty block, nothing shown (no zero, no line saying so: #54 AC6).
  */
-export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string): string {
+export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string, now: Date = new Date()): string {
   const c = BLOCKS_COPY[lang].sid;
-  const lines = rows.filter((x) => hasFigure(x["occupancy"])).map((x) => parkingRow(lang, "lorry", x));
+  const lines = rows.filter((x) => hasFigure(x["occupancy"])).map((x) => parkingRow(lang, "lorry", x).replace(/<\/li>$/u, `${readingAt(lang, x["occupancy"], now)}</li>`));
   if (lines.length === 0) return `<div class="sid-figures"></div>`;
   const [label, note] = sidNote(lang);
   return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence"><strong>${esc(label)}</strong> ${esc(note)} ${withTerms(lang, c.notice)}</p>${credits}</div>`;

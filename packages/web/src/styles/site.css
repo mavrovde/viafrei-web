@@ -2444,7 +2444,9 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    lit row the accent outline; both are existing tokens, so the contrast gate already holds them in both themes. */
 @media (min-width: 1024px) {
   /* a list that says where you are (`.mwk__you`, the visitor's position on the road, D13) is about you: it never folds */
-  .desk [data-desk="folded"]:not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more) { display: none; }
+  /* #54: the SID consent step (`.sid-gate`, its figures arrive inside it) is an action the visitor takes on the page:
+     a folded card keeps it in view, or at 1024 px and up the step stood hidden under "alle N anzeigen" */
+  .desk [data-desk="folded"]:not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
   .desk [data-desk="folded"]:has(.mwk__you) > .desk__more { display: none; }
   /* a station card's group heads (`.stpage__h3`) head rows that are folded: they fold with them */
   .desk [data-desk="folded"] > .stpage__h3 { display: none; }
