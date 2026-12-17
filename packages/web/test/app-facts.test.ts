@@ -56,6 +56,19 @@ describe("the facts recorded from the app's source (#53)", () => {
   });
 });
 
+describe("the facts against the pinned image (review of 1e8d960f)", () => {
+  // CI extracts the pinned app image to .pinned/app for the tests that import it; a hand-made or stale fact, or a
+  // pin bumped without re-recording, fails here
+  const { out, misses } = record(join(REPO, ".pinned/app"), APP_FACTS.app, APP_FACTS.recorded, APP_FACTS);
+  it("every recorded fact holds in .pinned/app", () => {
+    expect(misses).toEqual([]);
+  });
+  it("every module's compiled bytes are the ones recorded (sha256)", () => {
+    for (const [source, f] of Object.entries(APP_FACTS.files)) expect(out.files[source]?.sha256, source).toBe(f.sha256);
+    expect(out).toEqual(APP_FACTS);
+  });
+});
+
 describe("the recorder", () => {
   const root = mkdtempSync(join(tmpdir(), "app-facts-"));
   afterAll(() => rmSync(root, { recursive: true, force: true }));
