@@ -11,7 +11,8 @@ import { createApiLimiter, storedLane } from "../src/api/cache.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { readEnv } from "../src/lib/env.js";
 import { setLogSink } from "../src/lib/log.js";
-import { preloadPages } from "../src/lib/page-preload.js";
+import { pageKey, preloadPages, type PreloadResult } from "../src/lib/page-preload.js";
+import { boundKey } from "../src/lib/log-mask.js";
 import { SETTING_SPECS, readSettings } from "../src/lib/settings.js";
 import { SITEMAP_FILE_KINDS, sitemapFile, sitemapFileKey, type SitemapFileKind } from "../src/lib/sitemap-files.js";
 import { clearHeldSitemaps, heldSitemaps } from "../src/lib/sitemap-held.js";
@@ -45,7 +46,7 @@ afterEach(() => {
 });
 
 /** The page modules' preload, stubbed: these cases are about the sitemaps (the preload's own cases are below). */
-const NO_PRELOAD = (): Promise<{ loaded: number; failed: number }> => Promise.resolve({ loaded: 0, failed: 0 });
+const NO_PRELOAD = (): Promise<PreloadResult> => Promise.resolve({ loaded: 0, failed: 0, failures: [] });
 const kinds = (): string[] => lines.map((l) => (JSON.parse(l) as { kind: string }).kind);
 /** Lets the warm-up's chain of awaited builds run to its end. */
 const settle = async (): Promise<void> => {
@@ -317,10 +318,10 @@ describe("the page modules' preload (the first render after a roll)", () => {
   it("loads every page module before the sitemaps are built, and the process is not ready until it ended", async () => {
     const order: string[] = [];
     let release: () => void = () => undefined;
-    const preload = (): Promise<{ loaded: number; failed: number }> =>
+    const preload = (): Promise<PreloadResult> =>
       new Promise((r) => {
         order.push("preload");
-        release = () => r({ loaded: 3, failed: 0 });
+        release = () => r({ loaded: 3, failed: 0, failures: [] });
       });
     const build = (kind: string, lang: string): Promise<Response> => (order.push(`${kind}-${lang}`), Promise.resolve(new Response("", { status: 200 })));
     warmSitemaps(API, { preload, build, now: () => 0 });
@@ -335,15 +336,38 @@ describe("the page modules' preload (the first render after a roll)", () => {
     expect([line?.level, line?.count]).toEqual([30, 3]);
   });
 
-  it("preloadPages loads each module once and counts a failed one, which is logged at warn by the warm-up", async () => {
+  it("preloadPages names each failed module; the warm-up writes one level-50 page_preload_failed line per failure with its path and message, and the summary at warn", async () => {
     let calls = 0;
     const ok = (): Promise<unknown> => (calls++, Promise.resolve({}));
-    expect(await preloadPages({ a: ok, b: ok, c: () => Promise.reject(new Error("x")) })).toEqual({ loaded: 2, failed: 1 });
+    const result = await preloadPages({
+      "../pages/index.astro": ok,
+      "../pages/[lang]/index.astro": ok,
+      "../pages/[lang]/place/[slug].astro": () => Promise.reject(new Error("Cannot find module card-more")),
+      "../pages/healthz.ts": () => Promise.reject(new Error("boom")),
+    });
     expect(calls).toBe(2);
-    warmSitemaps(API, { preload: () => Promise.resolve({ loaded: 2, failed: 1 }), build: () => Promise.resolve(new Response("", { status: 200 })) });
+    expect([result.loaded, result.failed, result.failures.map((f) => f.key)]).toEqual([2, 2, ["pages/<lang>/place/<slug>.astro", "pages/healthz.ts"]]);
+    warmSitemaps(API, { preload: () => Promise.resolve(result), build: () => Promise.resolve(new Response("", { status: 200 })) });
     await vi.waitFor(() => expect(warmReady()).toBe(true));
-    const line = lines.map((l) => JSON.parse(l) as { kind: string; level: number }).find((l) => l.kind === "page_preload");
-    expect(line?.level).toBe(40);
+    const parsed = lines.map((l) => JSON.parse(l) as { kind: string; level: number; key?: string; msg: string });
+    expect(parsed.filter((l) => l.kind === "page_preload_failed").map((l) => [l.level, l.key, l.msg])).toEqual([
+      [50, "pages/<lang>/place/<slug>.astro", "Cannot find module card-more"],
+      [50, "pages/healthz.ts", "boom"],
+    ]);
+    expect(parsed.find((l) => l.kind === "page_preload")?.level).toBe(40);
+  });
+
+  it("a reason that is no Error is still one line, with a fixed message", async () => {
+    warmSitemaps(API, { preload: () => Promise.resolve({ loaded: 0, failed: 1, failures: [{ key: "pages/x.astro", reason: "not an Error" }] }), build: () => Promise.resolve(new Response("", { status: 200 })) });
+    await vi.waitFor(() => expect(warmReady()).toBe(true));
+    const parsed = lines.map((l) => JSON.parse(l) as { kind: string; level: number; key?: string; msg: string });
+    expect(parsed.filter((l) => l.kind === "page_preload_failed").map((l) => [l.level, l.key, l.msg])).toEqual([[50, "pages/x.astro", "a page module failed to load at boot"]]);
+  });
+
+  it("a page module's path is a stored key: a route parameter's brackets become the key shape's angle brackets", () => {
+    expect(pageKey("../pages/[lang]/autobahn/[road]/[exit].astro")).toBe("pages/<lang>/autobahn/<road>/<exit>.astro");
+    expect(pageKey("../pages/sitemap-places-[lang].xml.ts")).toBe("pages/sitemap-places-<lang>.xml.ts");
+    expect(boundKey(pageKey("../pages/[lang]/place/[slug].astro"))).toBe("pages/<lang>/place/<slug>.astro");
   });
 
   it("the preload's loaders are the pages' own modules (Vite's lazy imports of src/pages)", () => {

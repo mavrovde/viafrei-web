@@ -11,9 +11,28 @@
  */
 const PAGES: Readonly<Record<string, () => Promise<unknown>>> = import.meta.glob(["../pages/**/*.astro", "../pages/**/*.ts"]);
 
-/** Loads every page module once; resolves to how many were loaded. A module that fails to load is the router's error to report, not this one's. */
-export async function preloadPages(loaders: Readonly<Record<string, () => Promise<unknown>>> = PAGES): Promise<{ readonly loaded: number; readonly failed: number }> {
-  const settled = await Promise.allSettled(Object.values(loaders).map((load) => load()));
-  const failed = settled.filter((s) => s.status === "rejected").length;
-  return { loaded: settled.length - failed, failed };
+/** A page module that did not load at boot: its source path (`pageKey`) and why. */
+export type PreloadFailure = { readonly key: string; readonly reason: unknown };
+export type PreloadResult = { readonly loaded: number; readonly failed: number; readonly failures: readonly PreloadFailure[] };
+
+/**
+ * A module's glob path as a log key: `../pages/[lang]/place/[slug].astro` -> `pages/<lang>/place/<slug>.astro`, the
+ * brackets of a route parameter written as the stored key shape allows (`lib/log-mask.ts` `KEY_SHAPE`).
+ */
+export function pageKey(globPath: string): string {
+  return globPath.replace(/^(?:\.\.\/)+/u, "").replace(/\[([^\]]*)\]/gu, "<$1>");
+}
+
+/**
+ * Loads every page module once and names each that failed: a page module that cannot load is a broken page, and the
+ * warm-up says which at boot (`page_preload_failed`, level 50) instead of leaving it to the first visitor who asks.
+ */
+export async function preloadPages(loaders: Readonly<Record<string, () => Promise<unknown>>> = PAGES): Promise<PreloadResult> {
+  const entries = Object.entries(loaders);
+  const settled = await Promise.allSettled(entries.map(([, load]) => load()));
+  const failures: PreloadFailure[] = [];
+  settled.forEach((s, i) => {
+    if (s.status === "rejected") failures.push({ key: pageKey(entries[i]![0]), reason: s.reason });
+  });
+  return { loaded: settled.length - failures.length, failed: failures.length, failures };
 }
