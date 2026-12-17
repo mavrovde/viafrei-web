@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.14.4](https://github.com/mavrovde/viafrei-web/compare/v0.14.3...v0.14.4) (2026-12-17)
+
+
+### Documentation
+
+* **privacy:** the access log names the server's derived crawler fields (data-steward 2026-12-17) ([#232](https://github.com/mavrovde/viafrei-web/issues/232)) ([8c97924](https://github.com/mavrovde/viafrei-web/commit/8c979242b5861d860613a9473c04d135b881dc74))
+
 ## [0.14.3](https://github.com/mavrovde/viafrei-web/compare/v0.14.2...v0.14.3) (2026-12-17)
 
 
