@@ -116,8 +116,8 @@ describe.each(scripts)("the card retry script (%s)", (_name, code) => {
     expect(w.replaced()).toEqual({ id: "mwk-parking" });
   });
 
-  it("a 4xx ends the asks at once", async () => {
-    for (const status of [400, 404]) {
+  it("a 4xx ends the asks at once — the overload gate's 429 for a client past its share among them (owner 2026-12-17)", async () => {
+    for (const status of [400, 404, 429]) {
       const w = world([{ status }, { status: 200, html: CARD }]);
       w.run(code);
       await w.drain();

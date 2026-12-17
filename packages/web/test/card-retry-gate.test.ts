@@ -1,10 +1,11 @@
 /**
  * Security review of #213: the motorway card asked again (`/fragment/motorway-card`) reads the page's reads again, so it
  * sits behind the same overload gate as the page (`overload/challenge.ts` `GATED_FRAGMENTS`): its asks count against
- * the client's share, and past it the answer is a plain 503 `no-store` with no body (no interim page; a script reads it).
+ * the client's share, and past it the answer is a plain 429 `no-store` with no body (no interim page; a script reads it;
+ * owner 2026-12-17: a 503 before), or the 503 for a request with no client address.
  */
 import { describe, expect, it } from "vitest";
-import { DB_PAGE, DB_ROUTE, GATED_FRAGMENTS, overloadGate, RETRY_AFTER_S, type OverloadDeps } from "../src/overload/challenge.js";
+import { DB_PAGE, DB_ROUTE, GATED_FRAGMENTS, OVER_SHARE_RETRY_AFTER_S, overloadGate, RETRY_AFTER_S, type OverloadDeps } from "../src/overload/challenge.js";
 import { createPassBook } from "../src/overload/pass.js";
 import { createClientTrip, TRIP_LIMIT, type ClientTrip } from "../src/overload/trip.js";
 import { clientIp } from "../src/location/client-ip.js";
@@ -45,22 +46,32 @@ describe("the card asked again is behind the page's overload gate", () => {
   it("each ask counts against the client's share, as a page does: past it, the page is refused too", async () => {
     const d = deps();
     for (let i = 0; i < TRIP_LIMIT; i++) expect(await status(d, CARD, A), `ask ${i + 1}`).toBe(200);
-    expect(await status(d, PAGE, A), "the page after the share was spent by asks").toBe(503);
+    expect(await status(d, PAGE, A), "the page after the share was spent by asks").toBe(429);
     // another client is not touched
     expect(await status(d, CARD, B)).toBe(200);
   });
 
-  it("past the share: a plain 503, no-store, noindex, Retry-After, no body and no interim page", async () => {
+  it("past the share: a plain 429, no-store, noindex, Retry-After, no body and no interim page (owner 2026-12-17)", async () => {
     const d = deps();
     for (let i = 0; i < TRIP_LIMIT; i++) await gate(d, PAGE, A);
     for (const method of ["GET", "HEAD"]) {
       const r = await gate(d, CARD, A, method);
-      expect(r?.status, method).toBe(503);
-      expect(Object.fromEntries(r?.headers ?? []), method).toEqual({ "cache-control": "no-store", "x-robots-tag": "noindex", "retry-after": String(RETRY_AFTER_S) });
+      expect(r?.status, method).toBe(429);
+      expect(Object.fromEntries(r?.headers ?? []), method).toEqual({ "cache-control": "no-store", "x-robots-tag": "noindex", "retry-after": String(OVER_SHARE_RETRY_AFTER_S) });
       expect(await r?.text(), method).toBe("");
     }
     // the page itself still gets its interim page
     expect((await gate(d, PAGE, A))?.headers.get("content-type")).toContain("text/html");
+  });
+
+  it("without a client address there is no share of its own: the plain 503 with its Retry-After, as before", async () => {
+    const d = deps();
+    const none = { "user-agent": BROWSER };
+    for (let i = 0; i < TRIP_LIMIT; i++) await gate(d, PAGE, none);
+    const r = await gate(d, CARD, none);
+    expect(r?.status).toBe(503);
+    expect(Object.fromEntries(r?.headers ?? [])).toEqual({ "cache-control": "no-store", "x-robots-tag": "noindex", "retry-after": String(RETRY_AFTER_S) });
+    expect(RETRY_AFTER_S, "the two Retry-Afters are two settings").not.toBe(OVER_SHARE_RETRY_AFTER_S);
   });
 
   it("a verified search engine is never refused it; a fragment that reads no page's reads is not gated", async () => {
@@ -93,17 +104,17 @@ describe("every spelling the router accepts is gated as the page or fragment it 
     for (const r of ["/[lang]/station", "/[lang]/autobahn", "/[lang]/fuel", "/[lang]/news", "/[lang]/404", "/fragment/motorway-fuel", "/[lang]/states"]) expect(DB_ROUTE.test(r), r).toBe(false);
   });
 
-  it("a card spelling counts against the share and is refused with the plain 503, as the plain address is", async () => {
+  it("a card spelling counts against the share and is refused with the plain 429, as the plain address is", async () => {
     for (const p of cardSpellings) {
       const d = deps();
       for (let i = 0; i < TRIP_LIMIT; i++) expect(await status(d, `${p}${Q}`, A, "GET", CARD_RETRY_ROUTE), `${p} ask ${i + 1}`).toBe(200);
       const r = await gate(d, `${p}${Q}`, A, "GET", CARD_RETRY_ROUTE);
-      expect(r?.status, p).toBe(503);
+      expect(r?.status, p).toBe(429);
       expect(r?.headers.get("cache-control"), p).toBe("no-store");
       expect(r?.headers.get("content-type"), p).toBeNull();
       expect(await r?.text(), p).toBe("");
       // and the share it spent is the one the plain address spends
-      expect(await status(d, CARD, A), p).toBe(503);
+      expect(await status(d, CARD, A), p).toBe(429);
     }
   });
 
@@ -112,10 +123,10 @@ describe("every spelling the router accepts is gated as the page or fragment it 
       const d = deps();
       for (let i = 0; i < TRIP_LIMIT; i++) expect(await status(d, p, A, "GET", ROAD_ROUTE), `${p} ask ${i + 1}`).toBe(200);
       const r = await gate(d, p, A, "GET", ROAD_ROUTE);
-      expect(r?.status, p).toBe(503);
+      expect(r?.status, p).toBe(429);
       expect(r?.headers.get("content-type"), p).toContain("text/html");
       expect(await r?.text(), p).toContain(`lang="en"`);
-      expect(await status(d, PAGE, A), p).toBe(503);
+      expect(await status(d, PAGE, A), p).toBe(429);
     }
   });
 

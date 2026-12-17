@@ -34,7 +34,10 @@ alone.
   window's start and a count. The count starts again with every window, so
   no refusal outlives its 10 seconds (P10).
 
-- **The interim page** is a 503 with `no-store` and `X-Robots-Tag: noindex`.
+- **The interim page** is a 429 Too Many Requests with `Retry-After`,
+  `no-store` and `X-Robots-Tag: noindex` (owner 2026-12-17; a 503 before):
+  the client is past its own share, and a 429 is no page view either. A
+  request with no client address has no share of its own and keeps the 503.
   It is in the page's language, carries the Impressum and Datenschutz links,
   and has no analytics and no consent bar (P6). Its script solves a
   proof-of-work over a server-signed challenge, using `crypto.subtle` only.
@@ -63,7 +66,7 @@ alone.
 - **One line per refusal** (owner 2026-12-17, viafrei-web#224; it narrows
   P5 to the requests that are served): each interim page the check answers
   writes one level-40 line `overload_refused` with the route template (never
-  the slug), `status` 503, a `reason` and the class label as above. The reason set
+  the slug), `status` 429 (`over_share`) or 503 (`over_share_no_address`), a `reason` and the class label as above. The reason set
   is closed — exactly `over_share` and `over_share_no_address`; the logger
   writes no other value — so it cannot carry data about a request. No address, hash
   or User-Agent is in it. Being level 40, it can reach `error_events`.
