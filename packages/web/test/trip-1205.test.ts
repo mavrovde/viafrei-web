@@ -7,7 +7,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { overloadGate, type OverloadDeps } from "../src/overload/challenge.js";
-import { createCrawlerVerifier, type RangeFetch, type Resolver } from "../src/overload/crawler-verify.js";
 import { createPassBook } from "../src/overload/pass.js";
 import { clientPart, createClientTrip, NO_ADDRESS, refusalLabel, TRIP_FLUSH_MS, TRIP_LIMIT, TRIP_WINDOW_MS, type ClientTrip, type Every } from "../src/overload/trip.js";
 import { clientIp } from "../src/location/client-ip.js";
@@ -23,16 +22,12 @@ const IP_A = "198.51.100.23";
 const IP_B = "198.51.100.77";
 const IP_V6 = "2001:db8::4f2a";
 
-const nf = (): Error => Object.assign(new Error("not found"), { code: "ENOTFOUND" });
-const nobody: Resolver = { reverse: () => Promise.reject(nf()), lookup: () => Promise.reject(nf()) };
-const noRanges: RangeFetch = () => Promise.reject(new Error("no network in a test"));
 
 function deps(o: { saturated?: { v: boolean }; trip?: ClientTrip } = {}): OverloadDeps & { trip: ClientTrip } {
   const sat = o.saturated ?? { v: true };
   return {
     pressure: { saturated: () => Promise.resolve(sat.v) },
     passes: createPassBook(),
-    crawlers: createCrawlerVerifier({ resolver: nobody, fetchRanges: noRanges }),
     clientIp,
     trip: o.trip ?? createClientTrip(),
   };

@@ -138,13 +138,13 @@ describe("the client address", () => {
   });
   it("never reads a spoofed CF-Connecting-IP, True-Client-IP or X-Real-IP (#1233)", () => {
     // The edge (Caddy) is the one reader of CF-Connecting-IP, from Cloudflare's
-    // ranges only; nginx then overwrites X-Forwarded-For. GeoIP and the crawler
-    // check both go through this function, so neither can be steered by it.
+    // ranges only; nginx then overwrites X-Forwarded-For. GeoIP and the
+    // overload gate's per-client share both go through this function, so neither can be steered by it.
     const spoof = { "cf-connecting-ip": "203.0.113.9", "true-client-ip": "203.0.113.9", "x-real-ip": "203.0.113.9" };
     expect(clientIp(new Headers(spoof))).toBeNull();
     expect(clientIp(new Headers({ ...spoof, "x-forwarded-for": "192.0.2.5" }))).toBe("192.0.2.5");
     const overload = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/overload/index.ts"), "utf8");
-    expect(overload, "the crawler verifier is handed this same clientIp").toMatch(/import \{ clientIp \} from "\.\.\/location\/client-ip\.js";[\s\S]*crawlers: createCrawlerVerifier\(\), clientIp[,\s}]/);
+    expect(overload, "the overload gate is handed this same clientIp").toMatch(/import \{ clientIp \} from "\.\.\/location\/client-ip\.js";[\s\S]*createPassBook\(passBookDeps\(\)\), clientIp[,\s}]/);
   });
 });
 

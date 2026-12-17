@@ -21,7 +21,7 @@
  */
 import { t } from "../i18n/index.js";
 import { currentAgentClass } from "./agent-class.js";
-import { declaresAgent } from "../overload/crawler-verify.js";
+import { declaresAgent } from "../overload/crawler-claims.js";
 import { edgeVerified } from "../overload/verified-class.js";
 import type { Lang } from "../site/pages.js";
 import { SETTINGS } from "./settings.js";

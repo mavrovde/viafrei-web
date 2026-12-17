@@ -159,13 +159,6 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_GEOIP_RECHECK_MS` | 3600000 | 360000–36000000 | location/geoip.ts `GEOIP_RECHECK_MS` | How often the shared reader looks whether the monthly refresh replaced the file (a rename keeps the old inode open). |
 | `WEB_TRY_IT_MAX_AGE_MS` | 86400000 | 8640000–864000000 | lib/try-it.ts `TRY_IT_MAX_AGE_MS` | The page's own ceiling (#992 "no example answer older than 24 h"); the MCP side's is far shorter. |
 | `WEB_TRY_IT_MAX_BYTES` | 64000 | 6400–640000 | lib/try-it.ts `TRY_IT_MAX_BYTES` | The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response). |
-| `WEB_CRAWLER_VERIFIED_TTL_MS` | 86400000 | 8640000–604800000 | overload/crawler-verify.ts `VERIFIED_TTL_MS` | A verified crawler's verdict is kept this long. |
-| `WEB_CRAWLER_UNVERIFIED_TTL_MS` | 3600000 | 360000–86400000 | overload/crawler-verify.ts `UNVERIFIED_TTL_MS` | A refused crawler claim's verdict is kept this long. |
-| `WEB_CRAWLER_UNKNOWN_TTL_MS` | 60000 | 6000–3600000 | overload/crawler-verify.ts `UNKNOWN_TTL_MS` | An undecided verdict (lookup failed) is kept this long. |
-| `WEB_CRAWLER_VERDICT_MAX` | 50000 | 5000–500000 | overload/crawler-verify.ts `VERDICT_MAX` | Crawler verdicts kept, count. |
-| `WEB_CRAWLER_LOOKUP_TIMEOUT_MS` | 500 | 50–5000 | overload/crawler-verify.ts `LOOKUP_TIMEOUT_MS` | A crawler's DNS lookup deadline. |
-| `WEB_CRAWLER_RANGES_REFRESH_MS` | 86400000 | 8640000–864000000 | overload/crawler-verify.ts `RANGES_REFRESH_MS` | A range file is fetched at most once a day; a failed fetch is tried again after an hour. |
-| `WEB_CRAWLER_RANGES_RETRY_MS` | 3600000 | 360000–36000000 | overload/crawler-verify.ts `RANGES_RETRY_MS` | A failed ranges read is asked again after this. |
 | `WEB_TRIP_WINDOW_MS` | 10000 | 1000–600000 | overload/trip.ts `TRIP_WINDOW_MS` | How long one client's count runs. |
 | `WEB_TRIP_LIMIT` | 4 | 1–100 | overload/trip.ts `TRIP_LIMIT` | Requests one client may make in a trip window under pressure. |
 | `WEB_TRIP_MAX_CLIENTS` | 20000 | 2000–200000 | overload/trip.ts `TRIP_MAX_CLIENTS` | The most clients counted at once; past it the oldest count is dropped. |
@@ -259,7 +252,6 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_LEGACY_REDIRECT_MAX_AGE_S` | 86400 | 8640–604800 | lib/legacy-redirects.ts `LEGACY_REDIRECT_MAX_AGE_S` | max-age of an old address's 301 to its new page. |
 | `WEB_LIVE_MAP_OVERLAY_MAX_AGE_S` | 600 | 60–3600 | lib/live-map-api.ts `OVERLAY_MAX_AGE_S` | max-age of a live map's overlay for a picked area (Cache-Control private): the browser reuses it this long. |
 | `WEB_MAP_LAYER_MAX_AGE_S` | 86400 | 8640–604800 | lib/live-map-api.ts `MAP_LAYER_MAX_AGE_S` | max-age of a map's base layer (an SVG of reference geometry, Cache-Control public). |
-| `WEB_CRAWLER_RANGES_TIMEOUT_MS` | 5000 | 500–30000 | overload/crawler-verify.ts `RANGES_TIMEOUT_MS` | How long one crawler operator's published IP ranges may take to read (once a day, or after WEB_CRAWLER_RANGES_RETRY_MS when one failed). |
 | `WEB_DEPARTURES_STEP_SIZE` | 8 | 1–15 | lib/card-more.ts `DEPARTURES_STEP_SIZE` | Departures one step of a stop's fold shows; at most WEB_DEPARTURES_STEP_PER_STOP, which each step reads. |
 | `WEB_DEPARTURES_STEP_RADIUS_M` | 100 | 100–1000 | lib/card-more.ts `STEP_READ` (radius_m) | The radius a departures step reads its stop within (/v1/stop-boards radius_m; the API's least is 100). |
 | `WEB_DEPARTURES_STEP_LIMIT` | 20 | 2–20 | lib/card-more.ts `STEP_READ` (limit) | Stops a departures step reads (/v1/stop-boards limit). At most 20, the API's most: it can only be lowered. |
