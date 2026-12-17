@@ -115,8 +115,8 @@ async function load(file: string): Promise<Page> {
   return ((await vite.ssrLoadModule(file)) as { default: Page }).default;
 }
 
-async function route(file: string, params: Record<string, string>, path: string): Promise<Response> {
-  return render(await load(file), params, path);
+function route(file: string, params: Record<string, string>, path: string): Promise<Response> {
+  return render(pageOf(file), params, path);
 }
 
 /** One render of a loaded page: what a request to the server pays, so this alone is what a time bound measures. */
@@ -128,6 +128,9 @@ function render(page: Page, params: Record<string, string>, path: string): Promi
   });
 }
 
+/** Each distinct page file the cases render, compiled and loaded once by the `beforeAll` below. */
+const loaded = new Map<string, Page>();
+
 const PAGES = [
   { name: "a Land", file: "/src/pages/[lang]/state/[slug].astro", params: { lang: "de", slug: "nordrhein-westfalen" }, path: "/de/state/nordrhein-westfalen", card: 'id="statepage"' },
   { name: "a station", file: "/src/pages/[lang]/station/[slug].astro", params: { lang: "de", slug: "koeln-hbf" }, path: "/de/station/koeln-hbf", card: 'class="stpage"' },
@@ -135,16 +138,29 @@ const PAGES = [
   { name: "a motorway", file: "/src/pages/[lang]/autobahn/[road]/[...rest].astro", params: { lang: "de", road: "a3" }, path: "/de/autobahn/a3", card: 'id="motorway-main"' },
 ] as const;
 
+// The compile is the hook's, under its own 30 s (`hookTimeout`), never a case's: the first load of a page compiles its
+// whole module graph, and under coverage on CI that took the first case past its 10 s render bound (run 50011647459).
+// Measured under coverage (`vitest run --coverage` of this file, 2026-12-17, laptop): the four page modules every case
+// renders loaded in 3.8 s, under an eighth of the hook's 30 s.
+beforeAll(async () => {
+  for (const file of new Set(PAGES.map((p) => p.file))) loaded.set(file, await load(file));
+}, 30_000);
+
+/** A page this file loaded in its hook. */
+function pageOf(file: string): Page {
+  const page = loaded.get(file);
+  if (page === undefined) throw new Error(`${file} was not loaded in the hook`);
+  return page;
+}
+
 describe("the shell leaves before the card reads answer; the cards follow in the same answer", () => {
   for (const p of PAGES) {
     it(`${p.name}: status, head and H1 while every card read is held; the whole document once they answer`, async () => {
       shut();
       held.length = 0;
       try {
-        // loaded first, outside the bound: the bound is on the render, not on compiling the page (a cold compile under
-        // coverage took the first case past 10 s on main CI, run 50011647459)
-        const page = await load(p.file);
-        const res = await within(render(page, p.params, p.path), 10_000);
+        // loaded in the hook: the bound is on the render alone, what a request pays
+        const res = await within(render(pageOf(p.file), p.params, p.path), 10_000);
         expect(res, "the answer waited for a card read").not.toBe("late");
         const r = res as Response;
         expect(r.status).toBe(200);
@@ -178,7 +194,8 @@ describe("the shell leaves before the card reads answer; the cards follow in the
       } finally {
         open();
       }
-    }, 60_000);
+      // its bounds: 10 s for the render, 10 s for the H1's reads, 5 s for the poll, and 5 s for the rest after `open()`
+    }, 30_000);
   }
 });
 
