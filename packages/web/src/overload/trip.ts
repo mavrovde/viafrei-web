@@ -17,8 +17,8 @@
  * The count is per web process: with N replicas a client is served about N × `TRIP_LIMIT` pages a window.
  *
  * Refusals are counted by CLASS — `person`, `crawler` or `seo`, with the crawler's family where the User-Agent names
- * one of our closed lists (`refusalLabel`) — never by address, key or User-Agent, and no line is written per request
- * (#1184 P5: no per-request verdict in any log). Once an hour, on a timer of its own, the counts are one info line
+ * one of our closed lists (`refusalLabel`) — never by address, key or User-Agent; no line is written per served request
+ * (#1184 P5), and each refusal's own line is the gate's (`challenge.ts`, viafrei-web#224). Once an hour, on a timer of its own, the counts are one info line
  * each (`overload_trip`, P9's hourly aggregate), which the hourly check reads; an hour with nothing counted writes
  * nothing.
  */
