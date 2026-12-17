@@ -79,6 +79,16 @@ alone.
     lookup.
 
   A failed lookup, or one slower than 500 ms, counts as not verified.
+- **The access log's derived fields** (data-steward ruling of 2026-12-17,
+  for the edge's crawler verification in the edge configuration (ops)): each
+  access-log line of the website also carries what the server derived about
+  the request: whether Cloudflare flagged it as a verified search or AI
+  crawler, whether its address lies in the published ranges of the operator
+  whose crawler the User-Agent names, the User-Agent's kind (search engine,
+  crawler, SEO tool or none), and whether those range lists are at most 14
+  days old. They add no purpose and no source: purpose, legal basis and the
+  seven-day retention are the access log's (Datenschutzerklärung, section 3,
+  "Website viafrei.de").
 - **No block list and no profile** are kept (P10).
 
 ## Interest balancing (Art. 6 Abs. 1 lit. f)
