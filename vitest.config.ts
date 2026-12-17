@@ -25,10 +25,10 @@ export default defineConfig({
       // cross-repo (viafrei-web#2, docs/moved-from-viafrei.md): whole files whose other side is a RECORDED
       // fixture of viafrei's — provider payloads and real local answers, which do not travel into this
       // repository (it is to be public, and the payloads' terms are viafrei's) — so they are not run here.
-      // packages/digest/src/server/site-examples.fixture.json. It also reads cards/parking/html.ts and
-      // presentation/place-tiles.ts through appSource (test/app-source.ts), which test/fixtures/app-facts.json does
-      // not record: re-enabled, it throws "no facts recorded" until both are added to the fixture (#53).
-      "packages/web/test/place-asks.test.ts",
+      // place-asks.test.ts also reads cards/parking/html.ts and presentation/place-tiles.ts through appSource
+      // (test/app-source.ts), which test/fixtures/app-facts.json does not record: re-enabled, it throws "no facts
+      // recorded" until both are added to the fixture (#53).
+      "packages/web/test/place-asks.test.ts", // packages/digest/src/server/site-examples.fixture.json
     ],
     // the API mock on loopback for a page rendered as the site renders it (the site reads viafrei-api alone)
     setupFiles: ["./test/offline-setup.ts", "./packages/web/test/api-env-setup.ts"],
