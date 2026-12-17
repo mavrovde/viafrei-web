@@ -4,12 +4,14 @@
  * anyway, logged once); and a verified crawler's read of a background list reads in the first lane (`storedLane`),
  * not behind every card read.
  */
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
 import { createApiLimiter, storedLane } from "../src/api/cache.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { readEnv } from "../src/lib/env.js";
 import { setLogSink } from "../src/lib/log.js";
+import { preloadPages } from "../src/lib/page-preload.js";
 import { SETTING_SPECS, readSettings } from "../src/lib/settings.js";
 import { SITEMAP_FILE_KINDS, sitemapFile, sitemapFileKey, type SitemapFileKind } from "../src/lib/sitemap-files.js";
 import { clearHeldSitemaps, heldSitemaps } from "../src/lib/sitemap-held.js";
@@ -42,6 +44,8 @@ afterEach(() => {
   clearSitemapApiCache();
 });
 
+/** The page modules' preload, stubbed: these cases are about the sitemaps (the preload's own cases are below). */
+const NO_PRELOAD = (): Promise<{ loaded: number; failed: number }> => Promise.resolve({ loaded: 0, failed: 0 });
 const kinds = (): string[] => lines.map((l) => (JSON.parse(l) as { kind: string }).kind);
 /** Lets the warm-up's chain of awaited builds run to its end. */
 const settle = async (): Promise<void> => {
@@ -69,7 +73,7 @@ describe("the warm-up gate", () => {
 
   it("is not ready while a file is being built, and ready once every file was tried", async () => {
     const g = gatedBuild();
-    warmSitemaps(API, { build: g.build, now: () => 0 });
+    warmSitemaps(API, { preload: NO_PRELOAD, build: g.build, now: () => 0 });
     await settle();
     expect(warmReady()).toBe(false);
     g.release();
@@ -83,8 +87,8 @@ describe("the warm-up gate", () => {
 
   it("starts once per API origin", async () => {
     const g = gatedBuild();
-    warmSitemaps(API, { build: g.build });
-    warmSitemaps(API, { build: g.build });
+    warmSitemaps(API, { preload: NO_PRELOAD, build: g.build });
+    warmSitemaps(API, { preload: NO_PRELOAD, build: g.build });
     await settle();
     expect(g.calls).toHaveLength(1);
     g.release();
@@ -94,7 +98,7 @@ describe("the warm-up gate", () => {
 
   it("is ready when every file was tried even if none was built (the API refusing: a 503 each), logged at warn", async () => {
     const g = gatedBuild(503);
-    warmSitemaps(API, { build: g.build });
+    warmSitemaps(API, { preload: NO_PRELOAD, build: g.build });
     g.release();
     await settle();
     expect(warmReady()).toBe(true);
@@ -110,7 +114,7 @@ describe("the warm-up gate", () => {
       if (kind === "states" && lang === "en") return Promise.reject(new Error(""));
       return Promise.resolve(new Response("x"));
     };
-    warmSitemaps(API, { build });
+    warmSitemaps(API, { preload: NO_PRELOAD, build });
     await settle();
     expect(calls).toHaveLength(12);
     expect(warmReady()).toBe(true);
@@ -122,7 +126,7 @@ describe("the warm-up gate", () => {
   it("a build that throws a non-Error is logged too", async () => {
     // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the non-Error branch is the case under test
     const build: SitemapBuild = () => Promise.reject("not an error");
-    warmSitemaps(API, { build });
+    warmSitemaps(API, { preload: NO_PRELOAD, build });
     await settle();
     expect(lines.filter((l) => l.includes("sitemap_warm_failed"))).toHaveLength(12);
   });
@@ -130,7 +134,7 @@ describe("the warm-up gate", () => {
   it("past its time the process is ready anyway, and says so once", async () => {
     let t = 0;
     const g = gatedBuild();
-    warmSitemaps(API, { build: g.build, now: () => t, readyMs: 1000 });
+    warmSitemaps(API, { preload: NO_PRELOAD, build: g.build, now: () => t, readyMs: 1000 });
     await settle();
     t = 999;
     expect(warmReady()).toBe(false);
@@ -160,7 +164,7 @@ describe("/healthz is the readiness", () => {
     const g = gatedBuild();
     // the probe's call starts nothing new: the warm-up of this origin already runs (the origin the probe reads, `readEnv`:
     // the unset variable's default too, which a laptop without VIAFREI_API_URL runs on)
-    warmSitemaps(readEnv().apiUrl, { build: g.build });
+    warmSitemaps(readEnv().apiUrl, { preload: NO_PRELOAD, build: g.build });
     const before = await call();
     expect(before.status).toBe(503);
     expect(await before.text()).toBe('{"status":"warming"}');
@@ -306,5 +310,44 @@ describe("the shared builder never answers an empty or missing list with a urlse
     // a sitemap language reads its list through the shared builder: none given and none held, the 503
     const de = await withApi(() => Promise.reject(new Error("down")), () => Promise.resolve(route({ params: { lang: "de" } } as unknown as APIContext)));
     expect(de.status).toBe(503);
+  });
+});
+
+describe("the page modules' preload (the first render after a roll)", () => {
+  it("loads every page module before the sitemaps are built, and the process is not ready until it ended", async () => {
+    const order: string[] = [];
+    let release: () => void = () => undefined;
+    const preload = (): Promise<{ loaded: number; failed: number }> =>
+      new Promise((r) => {
+        order.push("preload");
+        release = () => r({ loaded: 3, failed: 0 });
+      });
+    const build = (kind: string, lang: string): Promise<Response> => (order.push(`${kind}-${lang}`), Promise.resolve(new Response("", { status: 200 })));
+    warmSitemaps(API, { preload, build, now: () => 0 });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(order).toEqual(["preload"]);
+    expect(warmReady()).toBe(false);
+    release();
+    await vi.waitFor(() => expect(warmReady()).toBe(true));
+    expect(order[0]).toBe("preload");
+    expect(order.length).toBeGreaterThan(1);
+    const line = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number }).find((l) => l.kind === "page_preload");
+    expect([line?.level, line?.count]).toEqual([30, 3]);
+  });
+
+  it("preloadPages loads each module once and counts a failed one, which is logged at warn by the warm-up", async () => {
+    let calls = 0;
+    const ok = (): Promise<unknown> => (calls++, Promise.resolve({}));
+    expect(await preloadPages({ a: ok, b: ok, c: () => Promise.reject(new Error("x")) })).toEqual({ loaded: 2, failed: 1 });
+    expect(calls).toBe(2);
+    warmSitemaps(API, { preload: () => Promise.resolve({ loaded: 2, failed: 1 }), build: () => Promise.resolve(new Response("", { status: 200 })) });
+    await vi.waitFor(() => expect(warmReady()).toBe(true));
+    const line = lines.map((l) => JSON.parse(l) as { kind: string; level: number }).find((l) => l.kind === "page_preload");
+    expect(line?.level).toBe(40);
+  });
+
+  it("the preload's loaders are the pages' own modules (Vite's lazy imports of src/pages)", () => {
+    const src = readFileSync(new URL("../src/lib/page-preload.ts", import.meta.url), "utf8");
+    expect(src).toContain('import.meta.glob(["../pages/**/*.astro", "../pages/**/*.ts"])');
   });
 });

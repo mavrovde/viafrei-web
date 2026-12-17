@@ -12,6 +12,7 @@
  *
  * Its reads run outside any request's scope (`outsideAgentClass`): they are the process's, not a visitor's.
  */
+import { preloadPages } from "./page-preload.js";
 import type { Lang } from "../site/pages.js";
 import { outsideAgentClass } from "./agent-class.js";
 import { logLine } from "./log.js";
@@ -23,7 +24,7 @@ import { SITEMAP_LANGS } from "../site/sitemaps.js";
 export const SITEMAP_WARM_READY_MS = SETTINGS.sitemapWarmReadyMs;
 
 export type SitemapBuild = (kind: SitemapFileKind, lang: Lang, apiUrl: string) => Promise<Response>;
-export type WarmDeps = { readonly build?: SitemapBuild; readonly now?: () => number; readonly readyMs?: number };
+export type WarmDeps = { readonly build?: SitemapBuild; readonly now?: () => number; readonly readyMs?: number; readonly preload?: () => Promise<{ readonly loaded: number; readonly failed: number }> };
 
 type Warm = { readonly apiUrl: string; readonly startedAt: number; readonly readyMs: number; readonly now: () => number; done: boolean; timedOut: boolean };
 let warm: Warm | null = null;
@@ -39,6 +40,9 @@ export function warmSitemaps(apiUrl: string, deps: WarmDeps = {}): void {
   const w: Warm = { apiUrl, startedAt: now(), readyMs: deps.readyMs ?? SITEMAP_WARM_READY_MS, now, done: false, timedOut: false };
   warm = w;
   void outsideAgentClass(async () => {
+    // the page modules first, in parallel with nothing: the sitemaps' builds below load their own modules anyway
+    const pages = await (deps.preload ?? preloadPages)();
+    logLine(pages.failed === 0 ? 30 : 40, { kind: "page_preload", key: "pages", ms: now() - w.startedAt, count: pages.loaded }, pages.failed === 0 ? "the page modules were loaded before ready" : `${String(pages.failed)} page module(s) failed to load at boot`);
     let held = 0;
     let files = 0;
     for (const kind of SITEMAP_FILE_KINDS) {
