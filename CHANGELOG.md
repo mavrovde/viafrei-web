@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.14.1](https://github.com/mavrovde/viafrei-web/compare/v0.14.0...v0.14.1) (2026-12-17)
+
+
+### Fixed
+
+* **visual:** run the browser on the real clock; progress logging and stall watchdog ([#222](https://github.com/mavrovde/viafrei-web/issues/222)) ([96f7b9b](https://github.com/mavrovde/viafrei-web/commit/96f7b9bc1ae88a5a13f7f881887ff171c36185a0))
+
 ## [0.14.0](https://github.com/mavrovde/viafrei-web/compare/v0.13.0...v0.14.0) (2026-12-16)
 
 
