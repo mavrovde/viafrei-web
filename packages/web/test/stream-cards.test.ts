@@ -107,10 +107,21 @@ afterAll(async () => {
 
 const within = <T,>(p: Promise<T>, ms: number): Promise<T | "late"> => Promise.race([p, new Promise<"late">((r) => setTimeout(() => r("late"), ms))]);
 
-async function route(file: string, params: Record<string, string>, path: string): Promise<Response> {
+type Page = Parameters<AstroContainer["renderToResponse"]>[0];
+
+/** The page's module, compiled and loaded: the first load of a page compiles its whole module graph (seconds under coverage). */
+async function load(file: string): Promise<Page> {
   if (vite === undefined) throw new Error("vite did not start");
-  const mod = (await vite.ssrLoadModule(file)) as { default: Parameters<AstroContainer["renderToResponse"]>[0] };
-  return container.renderToResponse(mod.default, {
+  return ((await vite.ssrLoadModule(file)) as { default: Page }).default;
+}
+
+async function route(file: string, params: Record<string, string>, path: string): Promise<Response> {
+  return render(await load(file), params, path);
+}
+
+/** One render of a loaded page: what a request to the server pays, so this alone is what a time bound measures. */
+function render(page: Page, params: Record<string, string>, path: string): Promise<Response> {
+  return container.renderToResponse(page, {
     params,
     request: new Request(`${ORIGIN}${path}`, { headers: { "accept-language": "de", "user-agent": "Mozilla/5.0" } }),
     locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
@@ -130,7 +141,10 @@ describe("the shell leaves before the card reads answer; the cards follow in the
       shut();
       held.length = 0;
       try {
-        const res = await within(route(p.file, p.params, p.path), 10_000);
+        // loaded first, outside the bound: the bound is on the render, not on compiling the page (a cold compile under
+        // coverage took the first case past 10 s on main CI, run 50011647459)
+        const page = await load(p.file);
+        const res = await within(render(page, p.params, p.path), 10_000);
         expect(res, "the answer waited for a card read").not.toBe("late");
         const r = res as Response;
         expect(r.status).toBe(200);
