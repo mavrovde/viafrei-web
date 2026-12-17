@@ -434,7 +434,8 @@ function verdict(entries: readonly Entry[], fileCount: number, problems: readonl
   if (problems.length > 0) return { code: 1, lines: [...problems, `✗ backends: ${String(problems.length)} problem(s)`] };
   const pending = entries.filter((e) => e.cls === "pending");
   const issues = [...new Set(pending.map((e) => e.until))].join(", ");
-  return { code: 0, lines: [`✓ backends — ${String(fileCount)} runtime file(s), the web service and the Dockerfile name no backend but viafrei-api (and viafrei-mcp for the example asks, wherever the site shows them; decision 4); ${String(pending.length)} pending entr${pending.length === 1 ? "y" : "ies"} still to remove (${issues})`] };
+  const left = pending.length === 0 ? "no pending entry left" : `${String(pending.length)} pending entr${pending.length === 1 ? "y" : "ies"} still to remove (${issues})`;
+  return { code: 0, lines: [`✓ backends — ${String(fileCount)} runtime file(s), the web service and the Dockerfile name no backend but viafrei-api (and viafrei-mcp for the example asks, wherever the site shows them; decision 4); ${left}`] };
 }
 
 export function checkBackends(root: string): Verdict {
