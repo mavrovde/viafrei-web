@@ -10,7 +10,6 @@ import { CHALLENGE_MAX_BODY_BYTES, passRoute, type OverloadDeps } from "../src/o
 import { createPassBook } from "../src/overload/pass.js";
 import { createClientTrip } from "../src/overload/trip.js";
 import { clientIp } from "../src/location/client-ip.js";
-import { createCrawlerVerifier } from "../src/overload/crawler-verify.js";
 import { SID_ROUTE, sidRoute } from "../src/lib/sid.js";
 import { SETTINGS } from "../src/lib/settings.js";
 import { createApiCache } from "../src/api/cache.js";
@@ -77,7 +76,6 @@ describe("a body read to its cap and no further", () => {
 const deps = (): OverloadDeps => ({
   pressure: { saturated: () => Promise.resolve(true) },
   passes: createPassBook(),
-  crawlers: createCrawlerVerifier({ resolver: { reverse: () => Promise.reject(new Error("x")), lookup: () => Promise.reject(new Error("x")) }, fetchRanges: () => Promise.reject(new Error("x")) }),
   clientIp,
   trip: createClientTrip(),
 });

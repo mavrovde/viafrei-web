@@ -16,10 +16,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { offReason } from "../../../.pinned/app/packages/ingest/dist/cli/usage-analytics.js";
-import { pinnedPath } from "./pinned-source.js";
+import { appSource } from "./app-source.js";
 
 const REPO = new URL("../../../", import.meta.url);
-const read = (rel: string): string => readFileSync(new URL(pinnedPath(rel), REPO), "utf8");
+const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel, REPO), "utf8");
 
 const privacy = read("packages/web/src/components/LegalPrivacy.astro");
 const start = privacy.indexOf('<p id="nutzungsstatistik">');

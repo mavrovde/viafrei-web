@@ -282,14 +282,13 @@ const motorwayAround = motorwayAroundOn();
     Mit gültigem Cookie erhalten Sie die Seiten ohne Zwischenseite, und Ihre Abrufe werden nicht gezählt.
   </p>
   <p>
-    Suchmaschinen erkennen wir dabei nicht an ihrer Browserkennung, sondern an ihrer IP-Adresse: Gibt sich eine Anfrage als Crawler einer Suchmaschine aus,
-    gleichen wir ihre IP-Adresse mit den Adressbereichen ab, die der Betreiber der Suchmaschine veröffentlicht, oder fragen über den Namensdienst (DNS)
-    unseres Servers ab, zu welchem Namen die Adresse gehört, und prüfen, ob dieser Name wieder auf dieselbe Adresse verweist. Dabei erfährt der für die
-    Adresse zuständige Namensserver – in der Regel der Betreiber des Netzes, zu dem die Adresse gehört – dass die Adresse abgefragt wurde. Diese Prüfung
-    findet nur für Anfragen statt, die sich als Suchmaschine ausgeben, nie für Anfragen gewöhnlicher Browser. Das Ergebnis (bestätigt oder nicht, und
-    welche Suchmaschine) halten wir nur im Arbeitsspeicher, ein bestätigtes höchstens 24 Stunden, ein nicht bestätigtes höchstens eine Stunde; es wird
-    nicht gespeichert und nicht protokolliert und geht bei einem Neustart verloren. Bestätigte Suchmaschinen und KI-Assistenten werden nicht gezählt und
-    erhalten die Zwischenseite nie.
+    Suchmaschinen und KI-Assistenten erkennen wir dabei nicht an ihrer Browserkennung, sondern an ihrer IP-Adresse. Diese Prüfung findet vor der
+    Website-Anwendung statt: Cloudflare (oben unter „<a href="#cloudflare">Auslieferung über Cloudflare</a>“) kennzeichnet Anfragen von Crawlern, die
+    Cloudflare als bestätigt führt, und unser Webserver gleicht die IP-Adresse einer Anfrage, die sich als Crawler von Google oder Bing ausgibt, mit den
+    Adressbereichen ab, die diese Betreiber veröffentlichen. Die Website-Anwendung liest nur dieses Ergebnis, das der Anfrage mitgegeben wird; sie
+    fragt selbst keinen Namensdienst ab, ruft keine Adressbereiche ab und hält kein Prüfergebnis. Die Website-Anwendung speichert und protokolliert
+    das Ergebnis nicht; der Webserver hält es nur in den abgeleiteten Angaben seines Zugriffsprotokolls fest (oben unter „Website viafrei.de“,
+    Löschung nach sieben Tagen). Bestätigte Suchmaschinen und KI-Assistenten werden nicht gezählt und erhalten die Zwischenseite nie.
   </p>
   <p>
     Für den Betrieb schreibt die Website-Anwendung einmal pro Stunde nur Summen in ihr Containerprotokoll: wie viele dieser Seiten ausgeliefert und wie viele

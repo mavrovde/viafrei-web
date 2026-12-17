@@ -19,10 +19,10 @@ import { answerCreditsHtml, answerHtml, offerHtml } from "../src/lib/answer-html
 import { parseAsk, type AskEntry, type AskKey } from "../src/lib/ask.js";
 import { PLACE_CARD_ASK, spliceAnswers } from "../src/lib/place-asks.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
-import { pinnedPath } from "./pinned-source.js";
+import { appSource } from "./app-source.js";
 
 const REPO = new URL("../../../", import.meta.url);
-const read = (rel: string): string => readFileSync(new URL(pinnedPath(rel), REPO), "utf8");
+const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel, REPO), "utf8");
 const fixture = JSON.parse(read("packages/digest/src/server/site-examples.fixture.json")) as { answers: Record<string, { structuredContent: unknown; _meta: unknown }> };
 const TOOL: Readonly<Record<string, string>> = {
   weather: "check_weather_warnings",

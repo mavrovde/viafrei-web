@@ -109,7 +109,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // #1205: a claimed crawler's class is checked against its address (`overload/verified-class.ts`): a verified one
   // gets a verified crawler's budget, an unverified claim of it does not. The request's signal rides the scope with the
   // class: a verified crawler's queued read leaves the queue when its client is gone (`api/cache.ts`)
-  const cls = await requestAgentClass(context.request.headers, overloadDeps());
+  const cls = requestAgentClass(context.request.headers);
   return withAgentClass(cls, async (): Promise<Response> => {
     const response = await handle(context, next);
     return STAGING ? withStagingRobots(response) : response;

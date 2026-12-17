@@ -17,10 +17,10 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { PAGES_PER_VISIT_BUCKETS, SEARCH_ENGINES, SITE_VISIT_DEVICES } from "../../../.pinned/app/packages/ingest/dist/platform/site-visits.js";
-import { pinnedPath } from "./pinned-source.js";
+import { appSource } from "./app-source.js";
 
 const REPO = new URL("../../../", import.meta.url);
-const read = (rel: string): string => readFileSync(new URL(pinnedPath(rel), REPO), "utf8");
+const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel, REPO), "utf8");
 const flat = (s: string): string => s.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
 
 const src = read("packages/web/src/components/LegalPrivacy.astro");

@@ -12,45 +12,23 @@
  *    (a person's request sends none, a crawler's sends its own class over it).
  * The edge half (nginx SETS `X-VF-Agent-Class`, so a client's copy never reaches the shell; a verified assistant past
  * 20 a minute is never refused, a spoofed one and a verified GPTBot are) is run in the edge configuration tests.
- * No network: the resolver and the range files are stubs, the global fetch a recorder.
+ * No network: since #55 the shell checks no address itself (no range file, no name server); the edge does.
  */
 import { describe, expect, it } from "vitest";
 import { AGENT_CLASS_HEADER, withAgentClass } from "../src/lib/agent-class.js";
 import { notAPerson } from "../src/lib/degraded.js";
-import { createCrawlerVerifier, declaresAgent, isAiAssistant, type RangeFetch, type Resolver } from "../src/overload/crawler-verify.js";
-import { requestAgentClass, VERIFIED_BOT_HEADER, type ClassDeps } from "../src/overload/verified-class.js";
+import { declaresAgent, isAiAssistant } from "../src/overload/crawler-claims.js";
+import { requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
 import { AI_ASSISTANTS, CORPUS_CRAWLERS } from "../src/site/crawlers.js";
-import { clientIp } from "../src/location/client-ip.js";
 
 const BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 const SPOOF_IP = "203.0.113.7";
-/** An address inside the OpenAI range FIXTURE below (a documentation range; nothing is fetched). */
-const OPENAI_IP = "192.0.2.7";
-const nf = (): Error => Object.assign(new Error("not found"), { code: "ENOTFOUND" });
-const nobody: Resolver = { reverse: () => Promise.reject(nf()), lookup: () => Promise.reject(nf()) };
-const noRanges: RangeFetch = () => Promise.reject(new Error("no network in a test"));
-/** OpenAI's three range files, as a fixture: each lists 192.0.2.0/28 (never a live fetch). */
-const openaiRanges: RangeFetch = (url) =>
-  Promise.resolve({ ok: true, json: () => Promise.resolve({ prefixes: url.startsWith("https://openai.com/") ? [{ ipv4Prefix: "192.0.2.0/28" }] : [] }) });
-const deps = (saturated: boolean, fetchRanges: RangeFetch = noRanges): ClassDeps => ({
-  crawlers: createCrawlerVerifier({ resolver: nobody, fetchRanges }),
-  clientIp,
-  pressure: { saturated: () => Promise.resolve(saturated) },
-});
-const cls = (h: Record<string, string>, saturated = false) => requestAgentClass(new Headers({ "x-forwarded-for": SPOOF_IP, ...h }), deps(saturated));
+/** The class of a request; `saturated` is kept for the cases' reading: since #55 the class never depends on it. */
+const cls = (h: Record<string, string>, _saturated = false) => Promise.resolve(requestAgentClass(new Headers({ "x-forwarded-for": SPOOF_IP, ...h })));
 const uaOf = (token: string): string => `Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ${token}/1.0)`;
 const MARK = { [VERIFIED_BOT_HEADER]: "1" };
 /** Training and corpus crawlers that are not AI assistants: the crawler lane, however verified. */
 const TRAINING = ["CCBot", "Bytespider", "meta-externalagent", "cohere-training-data-crawler"];
-/** An address the Amazon resolver fixture below names in `crawl.amazonbot.amazon` (a documentation range; nothing is looked up). */
-const AMAZON_IP = "192.0.2.9";
-const AMAZON_NAME = "ec2-192-0-2-9.crawl.amazonbot.amazon";
-/** Reverse DNS of AMAZON_IP is in Amazon's crawl domain and forward-confirms; every other address resolves to nothing. */
-const amazonDns: Resolver = {
-  reverse: (ip) => (ip === AMAZON_IP ? Promise.resolve([AMAZON_NAME]) : Promise.reject(nf())),
-  lookup: (name) => (name === AMAZON_NAME ? Promise.resolve([AMAZON_IP]) : Promise.reject(nf())),
-};
-
 /** User agents nginx's `$vf_ua_class` map names no class for (no bot|crawl|spider|… word), each declaring an agent. */
 const DECLARED_UNCLASSED = [
   "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
@@ -121,7 +99,7 @@ describe("#1290 (owner 2026-11-12): the search engines and AI assistants share o
     expect(await cls({ "user-agent": uaOf("CCBot"), ...MARK, [AGENT_CLASS_HEADER]: "crawler" })).toBe("crawler");
   });
 
-  it("Amazonbot (owner 2026-11-14) — all three of Amazon's agents — is on the search lane when verified by the edge or its reverse DNS, the crawler lane when unverified", async () => {
+  it("Amazonbot (owner 2026-11-14) — all three of Amazon's agents — is on the search lane when the edge verifies it, the crawler lane when unverified (no reverse DNS at the shell since #55)", async () => {
     const AMAZONBOT = "Mozilla/5.0 (compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot)";
     for (const ua of [AMAZONBOT, uaOf("Amzn-SearchBot"), uaOf("Amzn-User")]) {
       // the edge's marker, whatever class nginx gave it
@@ -133,96 +111,37 @@ describe("#1290 (owner 2026-11-12): the search engines and AI assistants share o
         }
       }
     }
-    // reverse DNS in crawl.amazonbot.amazon, forward-confirmed: Amazon publishes no IP ranges, so this and the marker are the proof
-    const viaDns = (resolver: Resolver): ClassDeps => ({ crawlers: createCrawlerVerifier({ resolver, fetchRanges: noRanges }), clientIp, pressure: { saturated: () => Promise.resolve(true) } });
-    const d = viaDns(amazonDns);
-    const at = (ip: string, ua: string, deps_: ClassDeps = d) => requestAgentClass(new Headers({ "x-forwarded-for": ip, "user-agent": ua, [AGENT_CLASS_HEADER]: "crawler" }), deps_);
-    expect(await at(AMAZON_IP, AMAZONBOT)).toBe("search");
-    expect(await at(SPOOF_IP, AMAZONBOT)).toBe("crawler");
-    // the address alone lifts no non-assistant (CCBot claims no priority, so no lookup is made for it)
-    expect(await at(AMAZON_IP, uaOf("CCBot"))).toBe("crawler");
-    // a reverse name in Amazon's domain that does not forward-confirm is a spoof
-    const forged: Resolver = { reverse: () => Promise.resolve([AMAZON_NAME]), lookup: () => Promise.resolve(["198.51.100.1"]) };
-    expect(await at(SPOOF_IP, AMAZONBOT, viaDns(forged))).toBe("crawler");
   });
 
-  it("an assistant proved by its operator's RANGES (a fixture, no network) is on the search lane; a training crawler from the same range is not", async () => {
-    const d = deps(true, openaiRanges);
-    const at = (ip: string, ua: string) => requestAgentClass(new Headers({ "x-forwarded-for": ip, "user-agent": ua, [AGENT_CLASS_HEADER]: "crawler" }), d);
-    expect(await at(OPENAI_IP, uaOf("ChatGPT-User"))).toBe("search");
-    expect(await at(OPENAI_IP, uaOf("OAI-SearchBot"))).toBe("search");
-    expect(await at(SPOOF_IP, uaOf("ChatGPT-User"))).toBe("crawler");
-    // GPTBot (#1306): this fixture's gptbot.json lists the address too
-    expect(await at(OPENAI_IP, uaOf("GPTBot"))).toBe("search");
-    expect(await at(OPENAI_IP, uaOf("CCBot"))).toBe("crawler");
-    // quiet: no lookup is made, and a verdict already held is what counts (#1205 review S1)
-    const quiet = deps(false, openaiRanges);
-    const q = (ip: string) => requestAgentClass(new Headers({ "x-forwarded-for": ip, "user-agent": uaOf("OAI-SearchBot") }), quiet);
-    expect(await q(OPENAI_IP)).toBe("crawler");
-    await quiet.crawlers.verify(OPENAI_IP, uaOf("OAI-SearchBot"));
-    expect(await q(OPENAI_IP)).toBe("search");
-  });
-
-  it("OAI-SearchBot is proved by OpenAI's OAI-SearchBot list alone, never GPTBot's or ChatGPT-User's (owner decision 2026-11-13, #1205)", async () => {
-    // searchbot.json lists 192.0.2.0/28, the other two OpenAI lists 198.51.100.0/28 (fixtures, nothing is fetched)
-    const OTHER_IP = "198.51.100.7";
-    const split: RangeFetch = (url) =>
-      Promise.resolve({
-        ok: true,
-        json: () => Promise.resolve({ prefixes: url === "https://openai.com/searchbot.json" ? [{ ipv4Prefix: "192.0.2.0/28" }] : url.startsWith("https://openai.com/") ? [{ ipv4Prefix: "198.51.100.0/28" }] : [] }),
-      });
-    const d = deps(true, split);
-    const at = (ip: string, ua: string) => requestAgentClass(new Headers({ "x-forwarded-for": ip, "user-agent": ua, [AGENT_CLASS_HEADER]: "crawler" }), d);
-    expect(await at(OPENAI_IP, uaOf("OAI-SearchBot"))).toBe("search");
-    expect(await at(OTHER_IP, uaOf("OAI-SearchBot"))).toBe("crawler");
-    // ChatGPT-User keeps any OpenAI list, as before
-    expect(await at(OTHER_IP, uaOf("ChatGPT-User"))).toBe("search");
-    expect(await at(OPENAI_IP, uaOf("ChatGPT-User"))).toBe("search");
-    // GPTBot (#1306) is proved by gptbot.json alone: searchbot.json's address does not prove it
-    expect(await at(OPENAI_IP, uaOf("GPTBot"))).toBe("crawler");
-    expect(await at(OTHER_IP, uaOf("GPTBot"))).toBe("search");
-  });
-
-  it("#1306 (owner decision 2026-11-14, option 2): GPTBot from an address of OpenAI's gptbot.json is verified and reads on the search lane; a GPTBot claim from any other address does not", async () => {
-    // each OpenAI list its own documentation range (fixtures, nothing is fetched): which list proved it is observable
-    const GPTBOT_IP = "198.51.100.7";
-    const SEARCHBOT_IP = "192.0.2.7";
-    const CHATGPT_USER_IP = "203.0.113.200";
-    const lists: Record<string, string> = {
-      "https://openai.com/gptbot.json": "198.51.100.0/28",
-      "https://openai.com/searchbot.json": "192.0.2.0/28",
-      "https://openai.com/chatgpt-user.json": "203.0.113.192/28",
-    };
-    const fetched: string[] = [];
-    const byList: RangeFetch = (url) => {
-      fetched.push(url);
-      const p = lists[url];
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ prefixes: p === undefined ? [] : [{ ipv4Prefix: p }] }) });
-    };
+  it("#55: the shell proves no crawler by range or name — OpenAI's agents are on the search lane with the edge's marker and on the crawler lane without it, from any address", async () => {
     const GPTBOT = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)";
-    const verifier = createCrawlerVerifier({ resolver: nobody, fetchRanges: byList });
-    const d: ClassDeps = { crawlers: verifier, clientIp, pressure: { saturated: () => Promise.resolve(true) } };
-    const at = (ip: string, nginx: Record<string, string> = { [AGENT_CLASS_HEADER]: "crawler" }) =>
-      requestAgentClass(new Headers({ "x-forwarded-for": ip, "user-agent": GPTBOT, ...nginx }), d);
-    // from its own list: verified, and on the priority lane whatever class nginx gave it
-    expect(await verifier.verify(GPTBOT_IP, GPTBOT)).toEqual({ verified: true, crawler: "openai-gptbot" });
-    for (const nginx of [{}, { [AGENT_CLASS_HEADER]: "crawler" }, { [AGENT_CLASS_HEADER]: "search" }]) expect(await at(GPTBOT_IP, nginx), JSON.stringify(nginx)).toBe("search");
-    // only gptbot.json was read for it — never searchbot.json or chatgpt-user.json
-    expect([...new Set(fetched)]).toEqual(["https://openai.com/gptbot.json"]);
-    // the GPTBot user agent from any other address is not verified: OAI-SearchBot's list, ChatGPT-User's, nobody's
-    for (const ip of [SEARCHBOT_IP, CHATGPT_USER_IP, SPOOF_IP]) {
-      expect(await verifier.verify(ip, GPTBOT), ip).toEqual({ verified: false, crawler: "openai-gptbot" });
-      for (const nginx of [{}, { [AGENT_CLASS_HEADER]: "crawler" }, { [AGENT_CLASS_HEADER]: "search" }]) expect(await at(ip, nginx), `${ip} ${JSON.stringify(nginx)}`).toBe("crawler");
+    for (const ua of [GPTBOT, uaOf("OAI-SearchBot"), uaOf("ChatGPT-User")]) {
+      for (const nginx of [{}, { [AGENT_CLASS_HEADER]: "crawler" }]) expect(await cls({ "user-agent": ua, ...MARK, ...nginx }), ua).toBe("search");
+      // an address in OpenAI's published lists (a documentation range here) proves nothing at the shell: the edge's marker does
+      for (const ip of ["192.0.2.7", "198.51.100.7", SPOOF_IP]) {
+        for (const nginx of [{}, { [AGENT_CLASS_HEADER]: "crawler" }, { [AGENT_CLASS_HEADER]: "search" }]) {
+          expect(requestAgentClass(new Headers({ "x-forwarded-for": ip, "user-agent": ua, ...nginx })), `${ua} ${ip} ${JSON.stringify(nginx)}`).toBe("crawler");
+        }
+      }
     }
-    // the edge's marker proves it too, as every assistant; without the marker or a range it is a spoof, quiet or saturated
-    expect(await cls({ "user-agent": GPTBOT, ...MARK, [AGENT_CLASS_HEADER]: "crawler" })).toBe("search");
-    for (const saturated of [false, true]) expect(await cls({ "user-agent": GPTBOT, [AGENT_CLASS_HEADER]: "crawler" }, saturated)).toBe("crawler");
-    // and gptbot.json's address proves no other OpenAI agent's claim of priority but ChatGPT-User's (any OpenAI list, as before)
-    const as = (ua: string) => requestAgentClass(new Headers({ "x-forwarded-for": GPTBOT_IP, "user-agent": uaOf(ua), [AGENT_CLASS_HEADER]: "crawler" }), d);
-    expect(await as("OAI-SearchBot")).toBe("crawler");
-    expect(await as("ChatGPT-User")).toBe("search");
     // a verified GPTBot is still a corpus crawler: the lane lifts no licence ruling (the fuel board, robots.txt)
     expect(CORPUS_CRAWLERS).toContain("GPTBot");
+  });
+
+  it("#55: Google's and Bing's claims are the lane only by nginx's range-checked class or the edge's marker; the class is decided with no network", async () => {
+    const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+    const asked: string[] = [];
+    const real = globalThis.fetch;
+    globalThis.fetch = ((u: string | URL | Request) => (asked.push(u instanceof Request ? u.url : u.toString()), Promise.reject(new Error("no fetch")))) as typeof fetch;
+    try {
+      expect(await cls({ "user-agent": GOOGLEBOT, [AGENT_CLASS_HEADER]: "search" })).toBe("search");
+      expect(await cls({ "user-agent": GOOGLEBOT, ...MARK })).toBe("search");
+      for (const saturated of [false, true]) expect(await cls({ "user-agent": GOOGLEBOT, [AGENT_CLASS_HEADER]: "crawler" }, saturated)).toBe("crawler");
+      expect(await cls({ "user-agent": GOOGLEBOT })).toBe("crawler");
+    } finally {
+      globalThis.fetch = real;
+    }
+    expect(asked).toEqual([]);
   });
 });
 
