@@ -9,14 +9,17 @@ import { describe, expect, it } from "vitest";
 import { BUDGETS_FILE } from "../scripts/api-plan-gate.js";
 import {
   FACTOR, FIXTURES, MAPPER_DIR, generate, FLOOR_MS, MIN_CALLS, NO_STATEMENTS, PLACE_CARDS, collectInputs, deriveBudgets, placePageStatements, render, routesOf, trimRead,
-  backgroundBudget, type Background, type Inputs, type Read,
+  backgroundBudget, withAcceptedScans, type AcceptedScansFixture, type Background, type Inputs, type Read,
 } from "../scripts/api-statements-gen.js";
 
 const fixture = <T>(f: string): T => JSON.parse(readFileSync(join(FIXTURES, f), "utf8")) as T;
 
 describe("the committed budgets", () => {
   it("are the derivation of the committed inputs and read, byte for byte", () => {
-    expect(render(deriveBudgets(fixture<Inputs>("inputs.json"), fixture<Read>("read.json"), fixture<Background>("background.json")))).toBe(readFileSync(BUDGETS_FILE, "utf8"));
+    const inputs = fixture<Inputs>("inputs.json");
+    expect(render(withAcceptedScans(deriveBudgets(inputs, fixture<Read>("read.json"), fixture<Background>("background.json")), inputs, fixture<AcceptedScansFixture>("accepted-scans.json")))).toBe(
+      readFileSync(BUDGETS_FILE, "utf8"),
+    );
   });
   it("the read fixture holds names and figures only, no SQL", () => {
     const read = fixture<Read>("read.json");
@@ -102,6 +105,25 @@ describe("the background class (the API lane's kept-read statements, 2026-12-17)
   });
 });
 
+describe("the accepted scans (the API lane's EXPLAIN ANALYZE, 2026-12-17)", () => {
+  const inputs: Inputs = { api: "v2.14.0", endpoints: { "/v1/x": { p95Ms: 800, statements: ["api_x"] } } };
+  const scan = { statement: "api_x", relation: "public.t", why: "never executed", evidence: "never executed, 0.1 ms" };
+  const a: AcceptedScansFixture = { api: "v2.14.0", measured: "2026-12-17", scans: [scan] };
+  it("are written as $acceptedScans, bound to the version they were measured on", () => {
+    expect(withAcceptedScans({ $comment: "c" }, inputs, a)).toEqual({ $comment: "c", $acceptedScans: { api: "v2.14.0", measured: "2026-12-17", scans: [scan] } });
+    expect(withAcceptedScans({ $comment: "c" }, inputs, { ...a, scans: [] })).toEqual({ $comment: "c" });
+  });
+  it("measured on another version than the map, or on a statement no endpoint lists: refused", () => {
+    expect(() => withAcceptedScans({}, inputs, { ...a, api: "v2.13.0" })).toThrow("the accepted scans were measured on viafrei-api v2.13.0, the map is of v2.14.0: measure them again");
+    expect(() => withAcceptedScans({}, inputs, { ...a, scans: [{ ...scan, statement: "api_y" }] })).toThrow("accepted scan api_y public.t: no endpoint lists api_y");
+  });
+  it("the fixture names the version the map was made from, and every scan a statement it lists", () => {
+    const f = fixture<AcceptedScansFixture>("accepted-scans.json");
+    expect(f.api).toBe(fixture<Inputs>("inputs.json").api);
+    expect(f.scans.length).toBeGreaterThan(0);
+  });
+});
+
 describe("trimRead", () => {
   it("keeps the window and each statement's name, calls and exec ms", () => {
     const r = trimRead({ data: { window: { seconds: 60, from: "a", to: "b", extra: 1 }, statements: [{ name: "api_x", calls: 2, execMs: 3, plan: [], queryId: "1" }] } });
@@ -171,6 +193,7 @@ describe("the run", () => {
       "test/perf/classes.tsv": classesTsv,
       "test/perf/operations.tsv": operationsTsv,
       [join(FIXTURES, "background.json")]: JSON.stringify({ measured: "m", statements: { api_fuel: { meanMs: 100, p95Ms: 150 } } }),
+      [join(FIXTURES, "accepted-scans.json")]: JSON.stringify({ api: "v9.9.9", measured: "m", scans: [] }),
     };
     const written: Record<string, string> = {};
     const calls: [string, readonly string[], string][] = [];

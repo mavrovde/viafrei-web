@@ -1,0 +1,67 @@
+{
+  "$comment": "Sequential scans the plan gate accepts (viafrei-web#63): each is in the ops endpoint's estimated plan, but production's EXPLAIN (ANALYZE, BUFFERS) with real arguments shows it never runs in steady state, reads one row, or needs the whole table with the filter removing nothing. Sent by the API lane on 2026-12-17 from read-only runs on production. The list is bound to the API version it was measured on (api): when the API the gate reads runs another version, the gate cannot judge (exit 2) until the scans are measured again and this file is regenerated. Not accepted, and so still red until viafrei-api#477 lands: api_national_energy on public.fuel_stations (13,226 rows, 125 ms, a linear = ANY over 69 families per row). public.fuel_price_latest is accepted without an index (coordinator's decision, 2026-12-17): every price update changes observed_at, and an index on it would stop most updates being heap-only (110k of 146k are). control.family_status_sources (42 rows, no statistics) needs no entry: at 16 KiB it cannot hold the row limit, and the gate already judges it small.",
+  "api": "v2.14.0",
+  "measured": "2026-12-17",
+  "scans": [
+    {
+      "statement": "api_poi_match_bigrams",
+      "relation": "public.osm_pois",
+      "why": "a guarded branch, never executed",
+      "evidence": "never executed for the name-only, name+place and near shapes"
+    },
+    {
+      "statement": "api_feeding_holdings",
+      "relation": "public.fuel_stations",
+      "why": "the stale-holdings fallback, never executed while the holdings are fresh",
+      "evidence": "never executed with fresh holdings (3.9 ms in total); the fallback reads it in 449 ms; production mean 2 ms per call"
+    },
+    {
+      "statement": "api_feeding_holdings",
+      "relation": "public.gbfs_vehicles",
+      "why": "the stale-holdings fallback, never executed while the holdings are fresh",
+      "evidence": "never executed with fresh holdings (3.9 ms in total); production mean 2 ms per call"
+    },
+    {
+      "statement": "api_feeding_holdings",
+      "relation": "public.lorry_city",
+      "why": "the stale-holdings fallback, never executed while the holdings are fresh",
+      "evidence": "never executed with fresh holdings (3.9 ms in total); production mean 2 ms per call"
+    },
+    {
+      "statement": "api_feeding_holdings",
+      "relation": "public.lorry_sevas",
+      "why": "the stale-holdings fallback, never executed while the holdings are fresh",
+      "evidence": "never executed with fresh holdings (3.9 ms in total); the fallback reads its 150k rows; production mean 2 ms per call"
+    },
+    {
+      "statement": "api_now_report_places",
+      "relation": "public.gazetteer_places",
+      "why": "a one-row probe: exists(select 1 from gazetteer_places)",
+      "evidence": "actual rows 1, 2 buffers, 0.08 ms in total"
+    },
+    {
+      "statement": "api_catalogue_exits",
+      "relation": "public.tmc_locations",
+      "why": "the whole table is needed: the filter removes nothing",
+      "evidence": "38,387 of 38,387 rows kept for a hash build, 616 buffers, 12 ms"
+    },
+    {
+      "statement": "api_map_towns",
+      "relation": "public.place_slugs",
+      "why": "the whole table is needed: the filter removes nothing",
+      "evidence": "10,956 of 10,956 rows kept, 98 buffers, 2.5 ms"
+    },
+    {
+      "statement": "api_fuel_summary",
+      "relation": "public.fuel_price_latest",
+      "why": "the whole table is needed (the ever and fresh steps); no index, to keep its updates heap-only",
+      "evidence": "Seq Scan rows 29,112, Rows Removed by Filter 4,334 (13 %), 782 buffers, 7.3 ms (ever) and 10.2 ms (fresh); max(observed_at) per product needs every live row; statement total 24 ms"
+    },
+    {
+      "statement": "api_fuel_board",
+      "relation": "public.fuel_price_latest",
+      "why": "the whole table is needed (the p step); no index, to keep its updates heap-only",
+      "evidence": "Seq Scan rows 29,112, Rows Removed by Filter 4,334 (13 %), 782 buffers, 11.8 ms; the per-station max over all products is taken before the window; statement total 33 ms"
+    }
+  ]
+}

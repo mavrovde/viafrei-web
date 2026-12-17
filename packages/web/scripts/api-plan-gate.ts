@@ -13,7 +13,12 @@
  *     and each connection's first five runs of a prepared statement (PostgreSQL's custom-plan phase). The report
  *     shows every statement's re-planned share; under the minimum calls it is not judged;
  *  2. no sequential scan on a relation over `SEQ_SCAN_MAX_ROWS` rows (the planner's estimate the API reports
- *     as `seqScans[].rows`), and no temp blocks (`tempBlocksRead + tempBlocksWritten`);
+ *     as `seqScans[].rows`), and no temp blocks (`tempBlocksRead + tempBlocksWritten`). The planner's plan lists
+ *     every scan node, a branch that never runs included: a scan production's EXPLAIN (ANALYZE, BUFFERS) shows
+ *     never running, reading one row, or needing the whole table, is accepted by name in the budgets file's
+ *     `$acceptedScans` (statement, relation, why and the evidence), bound to the API version it was measured on;
+ *     when the API runs another version (`/v1/meta`'s apiVersion, or PLAN_GATE_API_VERSION with a read), the gate
+ *     cannot check (exit 2) until the scans are measured again;
  *  3. exec ms per call at or below the statement's budget in `api-statements.json`;
  *  4. every endpoint the site calls is listed there with its statements. A contract path named in the site's
  *     code but missing from that file fails, and so does a listed statement the API does not report. An endpoint
@@ -41,7 +46,8 @@
  * are built from that copy. `parseStatements` is the one place to change when the schema moves.
  *
  * The run: VIAFREI_API_URL, VIAFREI_OPS_KEY, optional PLAN_GATE_WINDOW_S (default 60), PLAN_GATE_MIN_EXERCISED
- * (default 0.25), PLAN_GATE_REPLAN_MIN_CALLS (default 200) and PLAN_GATE_REPLAN_MAX_SHARE (default 0.5); or PLAN_GATE_READ, a file
+ * (default 0.25), PLAN_GATE_REPLAN_MIN_CALLS (default 200) and PLAN_GATE_REPLAN_MAX_SHARE (default 0.5); or PLAN_GATE_READ (with
+ * PLAN_GATE_API_VERSION, the version of the API it was read from, while any scan is accepted), a file
  * holding a read taken on production by the operators (viafrei-infra's `scripts/api-ops-probe.sh run [windowS]`,
  * which prints the same answer: the ops key never leaves the cluster), judged under the same rules. The API answers from
  * the samples it keeps in memory and holds no request open, so the read is one quick call. The caller warms
@@ -54,6 +60,7 @@ import { fileURLToPath } from "node:url";
 import { API_GET_OPERATIONS } from "../src/generated/api-operations.js";
 
 export const OPS_PATH = "/v1/ops/statements";
+export const META_PATH = "/v1/meta";
 export const SEQ_SCAN_MAX_ROWS = 10_000;
 export const WINDOW_MAX_S = 300;
 export const DEFAULT_WINDOW_S = 60;
@@ -132,6 +139,11 @@ export type OpsAnswer = { readonly window: OpsWindow; readonly statements: Reado
  */
 export type StatementBudgets = Readonly<Record<string, { readonly statements: Readonly<Record<string, { readonly execMsPerCall: number | null }>>; readonly noStatements?: string }>>;
 export type Verdict = { readonly code: 0 | 1 | 2; readonly lines: readonly string[] };
+/** The budgets file's `$acceptedScans`: the API version they were measured on and why each (statement relation) is accepted. */
+export type AcceptedScans = { readonly api: string; readonly scans: ReadonlyMap<string, string> };
+export const NO_ACCEPTED_SCANS: AcceptedScans = { api: "", scans: new Map() };
+const scanKey = (statement: string, relation: string): string => `${statement} ${relation}`;
+const byCodePoint = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
 
 export class Unjudgeable extends Error {}
 
@@ -215,6 +227,44 @@ export function parseBudgets(raw: unknown): StatementBudgets {
   return Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith("$"))) as StatementBudgets;
 }
 
+/** The budgets file's `$acceptedScans`, read strictly; absent is none. */
+export function parseAcceptedScans(raw: unknown): AcceptedScans {
+  const a = isObj(raw) ? raw["$acceptedScans"] : undefined;
+  if (a === undefined) return NO_ACCEPTED_SCANS;
+  const where = "api-statements.json: $acceptedScans";
+  if (!isObj(a)) throw new Unjudgeable(`${where} is not an object`);
+  const api = a["api"];
+  if (typeof api !== "string" || !VERSION_RE.test(api)) throw new Unjudgeable(`${where} names no API version it was measured on`);
+  const scans = new Map<string, string>();
+  for (const [i, e] of list(a, "scans", where).entries()) {
+    const at = `${where}.scans[${String(i)}]`;
+    if (!isObj(e)) throw new Unjudgeable(`${at} is not an object`);
+    const [statement, relation, why, evidence] = (["statement", "relation", "why", "evidence"] as const).map((k) => e[k]);
+    for (const [k, v] of [["statement", statement], ["relation", relation], ["why", why], ["evidence", evidence]] as const) {
+      if (typeof v !== "string" || v.trim() === "") throw new Unjudgeable(`${at} has no ${k}`);
+    }
+    const key = scanKey(statement as string, relation as string);
+    if (scans.has(key)) throw new Unjudgeable(`${at}: ${key} is accepted twice`);
+    scans.set(key, why as string);
+  }
+  return { api: bare(api), scans };
+}
+
+const VERSION_RE = /^v?\d+\.\d+\.\d+$/u;
+const bare = (v: string): string => v.replace(/^v/u, "");
+
+/**
+ * The accepted scans hold only for the API version they were measured on: none accepted needs no version; a
+ * version unknown or another one cannot be judged.
+ */
+export function checkAcceptedVersion(accepted: AcceptedScans, apiVersion: string | undefined): void {
+  if (accepted.scans.size === 0) return;
+  const v = (apiVersion ?? "").trim();
+  if (v === "") throw new Unjudgeable(`the API's version is unknown, and the accepted scans hold only for viafrei-api ${accepted.api} (with PLAN_GATE_READ, set PLAN_GATE_API_VERSION to the version the read came from)`);
+  if (!VERSION_RE.test(v)) throw new Unjudgeable(`the API's version is not a version: ${v}`);
+  if (bare(v) !== accepted.api) throw new Unjudgeable(`the accepted scans were measured on viafrei-api ${accepted.api}, the API runs ${bare(v)}: re-measure them and regenerate api-statements.json`);
+}
+
 /** One endpoint of the budgets file: a GET operation of the contract with a positive budget per statement. */
 function checkBudgetEntry(path: string, e: unknown): void {
   if (!(path in API_GET_OPERATIONS)) throw new Unjudgeable(`api-statements.json: ${path} is not a GET operation of the contract`);
@@ -295,10 +345,11 @@ interface Findings {
   readonly lines: string[];
   readonly idle: Set<string>;
   readonly exercised: Set<string>;
+  readonly accepted: Set<string>;
 }
 
 /** Rules 1-3 for one listed statement of one endpoint. */
-function judgeStatement(path: string, name: string, budget: number | null, s: StatementStats | undefined, to: number, f: Findings, rules: GateRules): void {
+function judgeStatement(path: string, name: string, budget: number | null, s: StatementStats | undefined, to: number, f: Findings, rules: GateRules, accepted: AcceptedScans): void {
   if (s === undefined) {
     f.red.push(`✗ ${path} ${name}: the API reports no such statement`);
     return;
@@ -308,7 +359,9 @@ function judgeStatement(path: string, name: string, budget: number | null, s: St
   if (planWhy.length === 0) {
     for (const t of s.seqScans) {
       const n = scanRows(t)!;
-      if (n > SEQ_SCAN_MAX_ROWS) f.red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(n)} rows)`);
+      if (n <= SEQ_SCAN_MAX_ROWS) continue;
+      if (accepted.scans.has(scanKey(name, t.relation))) f.accepted.add(scanKey(name, t.relation));
+      else f.red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(n)} rows)`);
     }
   }
   if (s.calls === 0) {
@@ -338,7 +391,7 @@ function judgeStatement(path: string, name: string, budget: number | null, s: St
 }
 
 /** The verdict: rules 1-4 over one ops answer, the budgets and the endpoints the site calls. */
-export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonly string[], rules: GateRules = DEFAULT_RULES): Verdict {
+export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonly string[], rules: GateRules = DEFAULT_RULES, accepted: AcceptedScans = NO_ACCEPTED_SCANS): Verdict {
   const { minExercised } = rules;
   const to = Date.parse(ops.window.to);
   const f: Findings = {
@@ -350,11 +403,12 @@ export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonl
     ],
     idle: new Set(),
     exercised: new Set(),
+    accepted: new Set(),
   };
   for (const path of called) if (budgets[path] === undefined) f.red.push(`✗ ${path}: the site calls it, and api-statements.json lists no statements for it`);
   for (const [path, entry] of Object.entries(budgets)) {
     judgeListed(path, Object.keys(entry.statements), entry.noStatements, called, f.red);
-    for (const [name, b] of Object.entries(entry.statements)) judgeStatement(path, name, b.execMsPerCall, ops.statements.get(name), to, f, rules);
+    for (const [name, b] of Object.entries(entry.statements)) judgeStatement(path, name, b.execMsPerCall, ops.statements.get(name), to, f, rules, accepted);
   }
   const { red, unjudged, idle, exercised } = f;
   const listed = new Set(Object.values(budgets).flatMap((e) => Object.keys(e.statements)));
@@ -363,7 +417,11 @@ export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonl
   if (share < minExercised) {
     unjudged.push(`? ${String(exercised.size)} of ${String(listed.size)} listed statement(s) had calls in the window (${pct(share * 100)}), under the ${pct(minExercised * 100)} PLAN_GATE_MIN_EXERCISED asks: an idle or wrong instance, not judged`);
   }
-  const lines = notExercised === 0 ? f.lines : [...f.lines, `  ${String(notExercised)} statement(s) not exercised in the window: plans judged, figures not`];
+  const idleLines = notExercised === 0 ? f.lines : [...f.lines, `  ${String(notExercised)} statement(s) not exercised in the window: plans judged, figures not`];
+  const lines =
+    f.accepted.size === 0
+      ? idleLines
+      : [...idleLines, `  ${String(f.accepted.size)} large scan(s) accepted (measured on viafrei-api ${accepted.api}): ${[...f.accepted].sort(byCodePoint).map((k) => `${k} (${accepted.scans.get(k)!})`).join("; ")}`];
   if (red.length > 0) return { code: 1, lines: [...lines, ...red, ...unjudged, `✗ api plan gate: ${String(red.length)} problem(s)`] };
   if (unjudged.length > 0) return { code: 2, lines: [...lines, ...unjudged, `✗ api plan gate: could not check — ${String(unjudged.length)} finding(s) not judged`] };
   const figures = notExercised === 0 ? "each inside its budget" : `the ${String(exercised.size)} exercised inside their budgets, ${String(notExercised)} not exercised (figures not judged)`;
@@ -391,6 +449,22 @@ export async function readOps(baseUrl: string, key: string, windowS: number, fet
   const ops = parseStatements(await res.json());
   if (ops.window.seconds < windowS) throw new Unjudgeable(`the API holds a window of ${String(ops.window.seconds)} s, shorter than the ${String(windowS)} s asked`);
   return ops;
+}
+
+/** The running API's version: `/v1/meta`'s apiVersion (a public read). */
+export async function readApiVersion(baseUrl: string, fetchImpl: OpsFetch): Promise<string> {
+  let res: Awaited<ReturnType<OpsFetch>>;
+  try {
+    res = await fetchImpl(new URL(META_PATH, baseUrl).toString(), { headers: { accept: "application/json" }, signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
+  } catch (e) {
+    throw new Unjudgeable(`the meta endpoint did not answer: ${(e as Error).message}`);
+  }
+  if (res.status !== 200) throw new Unjudgeable(`the meta endpoint answered ${String(res.status)}`);
+  const body = await res.json();
+  const data = isObj(body) ? body["data"] : undefined;
+  const v = isObj(data) ? data["apiVersion"] : undefined;
+  if (typeof v !== "string") throw new Unjudgeable("the meta answer has no apiVersion");
+  return v;
 }
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -423,13 +497,21 @@ export async function runGate(o: { readonly env: Readonly<Record<string, string 
   try {
     const windowS = Number(o.env["PLAN_GATE_WINDOW_S"] ?? DEFAULT_WINDOW_S);
     const rules = rulesOf(o.env);
-    const budgets = parseBudgets(JSON.parse(o.budgetsJson) as unknown);
-    if (o.readJson !== undefined) return judge(readOpsFile(o.readJson, windowS), budgets, o.called, rules);
+    const raw = JSON.parse(o.budgetsJson) as unknown;
+    const budgets = parseBudgets(raw);
+    const accepted = parseAcceptedScans(raw);
+    if (o.readJson !== undefined) {
+      const ops = readOpsFile(o.readJson, windowS);
+      checkAcceptedVersion(accepted, o.env["PLAN_GATE_API_VERSION"]);
+      return judge(ops, budgets, o.called, rules, accepted);
+    }
     const url = (o.env["VIAFREI_API_URL"] ?? "").trim();
     const key = (o.env["VIAFREI_OPS_KEY"] ?? "").trim();
     if (url === "") throw new Unjudgeable("VIAFREI_API_URL is not set (or PLAN_GATE_READ, a probe's read)");
     if (key === "") throw new Unjudgeable("VIAFREI_OPS_KEY is not set");
-    return judge(await readOps(url, key, windowS, o.fetchImpl), budgets, o.called, rules);
+    const ops = await readOps(url, key, windowS, o.fetchImpl);
+    if (accepted.scans.size > 0) checkAcceptedVersion(accepted, await readApiVersion(url, o.fetchImpl));
+    return judge(ops, budgets, o.called, rules, accepted);
   } catch (e) {
     if (e instanceof Unjudgeable || e instanceof SyntaxError) return { code: 2, lines: [`✗ api plan gate: could not check — ${e.message}`] };
     throw e;

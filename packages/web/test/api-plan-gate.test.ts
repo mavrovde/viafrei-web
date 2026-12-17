@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  BUDGETS_FILE, DEFAULT_MIN_EXERCISED, DEFAULT_REPLAN_MAX_SHARE, DEFAULT_REPLAN_MIN_CALLS, DEFAULT_RULES, rulesOf, DEFAULT_WINDOW_S, MIN_ROW_BYTES, OPS_PATH, READ_TIMEOUT_MS, SEQ_SCAN_MAX_ROWS, SRC_DIR, calledEndpoints, judge, parseBudgets, parseStatements, readOps, readOpsFile, runGate,
+  BUDGETS_FILE, DEFAULT_MIN_EXERCISED, DEFAULT_REPLAN_MAX_SHARE, DEFAULT_REPLAN_MIN_CALLS, DEFAULT_RULES, rulesOf, DEFAULT_WINDOW_S, MIN_ROW_BYTES, OPS_PATH, READ_TIMEOUT_MS, SEQ_SCAN_MAX_ROWS, SRC_DIR, calledEndpoints, checkAcceptedVersion, judge, parseAcceptedScans, parseBudgets, parseStatements, readApiVersion, readOps, readOpsFile, runGate,
   type OpsFetch, type StatementBudgets,
 } from "../scripts/api-plan-gate.js";
 
@@ -146,6 +146,78 @@ describe("AC2: no sequential scan over 10 000 rows, no temp blocks", () => {
     expect(read.code).toBe(1);
     expect(read.lines).toContain("✗ /v1/germany api_lookup_eva: 3 temp blocks (3 read, 0 written)");
     expect(run(answer({ api_lookup_eva: { tempBlocksWritten: 2 } })).lines).toContain("✗ /v1/germany api_lookup_eva: 2 temp blocks (0 read, 2 written)");
+  });
+});
+
+describe("AC2: accepted scans, bound to the API version they were measured on", () => {
+  const big = { api_lorry_rules: { seqScans: [{ relation: "public.lorry_rules", bytes: 106_496, rows: 20_000 }] } };
+  const entry = { statement: "api_lorry_rules", relation: "public.lorry_rules", why: "never executed", evidence: "EXPLAIN ANALYZE: never executed" };
+  const raw = { $acceptedScans: { api: "v2.14.0", measured: "2026-12-17", scans: [entry] } };
+  const accepted = parseAcceptedScans(raw);
+
+  it("an accepted scan is not red and is named in the report; another scan of the same statement still is", () => {
+    const v = judge(parseStatements(answer(big)), budgets, called, DEFAULT_RULES, accepted);
+    expect(v.code).toBe(0);
+    expect(v.lines).toContain("  1 large scan(s) accepted (measured on viafrei-api 2.14.0): api_lorry_rules public.lorry_rules (never executed)");
+    const other = judge(parseStatements(answer({ api_lorry_rules: { seqScans: [{ relation: "public.other", bytes: 106_496, rows: 20_000 }] } })), budgets, called, DEFAULT_RULES, accepted);
+    expect(other.lines).toContain("✗ /v1/fuel-options api_lorry_rules: sequential scan on public.other (20000 rows)");
+    // without the list, the same scan is red
+    expect(run(answer(big)).code).toBe(1);
+  });
+
+  it("is read strictly: a version, and each entry's statement, relation, why and evidence", () => {
+    expect(parseAcceptedScans({})).toEqual({ api: "", scans: new Map() });
+    expect(accepted).toEqual({ api: "2.14.0", scans: new Map([["api_lorry_rules public.lorry_rules", "never executed"]]) });
+    expect(() => parseAcceptedScans({ $acceptedScans: [] })).toThrow("api-statements.json: $acceptedScans is not an object");
+    expect(() => parseAcceptedScans({ $acceptedScans: { api: "latest", scans: [] } })).toThrow("api-statements.json: $acceptedScans names no API version it was measured on");
+    expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0" } })).toThrow(/scans is not a list/u);
+    expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [1] } })).toThrow("api-statements.json: $acceptedScans.scans[0] is not an object");
+    for (const k of ["statement", "relation", "why", "evidence"]) {
+      expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [{ ...entry, [k]: " " }] } }), k).toThrow(`api-statements.json: $acceptedScans.scans[0] has no ${k}`);
+    }
+    expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [entry, entry] } })).toThrow("api-statements.json: $acceptedScans.scans[1]: api_lorry_rules public.lorry_rules is accepted twice");
+  });
+
+  it("another API version, or none known, cannot be judged: re-measure", () => {
+    expect(() => checkAcceptedVersion(accepted, "2.14.0")).not.toThrow();
+    expect(() => checkAcceptedVersion(accepted, "v2.14.0")).not.toThrow();
+    expect(() => checkAcceptedVersion(accepted, "2.15.0")).toThrow("the accepted scans were measured on viafrei-api 2.14.0, the API runs 2.15.0: re-measure them and regenerate api-statements.json");
+    expect(() => checkAcceptedVersion(accepted, undefined)).toThrow(/the API's version is unknown, and the accepted scans hold only for viafrei-api 2.14.0/u);
+    expect(() => checkAcceptedVersion(accepted, "dev")).toThrow("the API's version is not a version: dev");
+    // none accepted needs no version
+    expect(() => checkAcceptedVersion(parseAcceptedScans({}), undefined)).not.toThrow();
+  });
+
+  it("the gate reads the version: /v1/meta live, PLAN_GATE_API_VERSION with a read; a mismatch is exit 2", async () => {
+    const budgetsJson = JSON.stringify({ ...raw, ...budgets });
+    const seen: string[] = [];
+    const fetchImpl = (version: unknown): OpsFetch => (u) => {
+      seen.push(new URL(u).pathname);
+      return Promise.resolve({ status: 200, json: () => Promise.resolve(u.includes("/v1/meta") ? { data: { apiVersion: version } } : answer(big)) });
+    };
+    const env = { VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
+    expect((await runGate({ env, fetchImpl: fetchImpl("2.14.0"), budgetsJson, called })).code).toBe(0);
+    expect(seen).toEqual(["/v1/ops/statements", "/v1/meta"]);
+    const other = await runGate({ env, fetchImpl: fetchImpl("2.15.0"), budgetsJson, called });
+    expect(other).toEqual({ code: 2, lines: ["✗ api plan gate: could not check — the accepted scans were measured on viafrei-api 2.14.0, the API runs 2.15.0: re-measure them and regenerate api-statements.json"] });
+    expect((await runGate({ env, fetchImpl: fetchImpl(7), budgetsJson, called })).lines).toEqual(["✗ api plan gate: could not check — the meta answer has no apiVersion"]);
+    const readJson = JSON.stringify(answer(big));
+    expect((await runGate({ env: { PLAN_GATE_API_VERSION: "2.14.0" }, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(0);
+    expect((await runGate({ env: { PLAN_GATE_API_VERSION: "2.13.0" }, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(2);
+    expect((await runGate({ env: {}, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(2);
+  });
+
+  it("the meta read: a refusal or no answer cannot be judged", async () => {
+    await expect(readApiVersion("http://api.test", () => Promise.resolve({ status: 503, json: () => Promise.resolve({}) }))).rejects.toThrow("the meta endpoint answered 503");
+    await expect(readApiVersion("http://api.test", () => Promise.reject(new Error("down")))).rejects.toThrow("the meta endpoint did not answer: down");
+  });
+
+  it("the real file's accepted scans are bound to a version and leave the national energy scan red", () => {
+    const real = parseAcceptedScans(JSON.parse(readFileSync(BUDGETS_FILE, "utf8")) as unknown);
+    expect(real.api).toMatch(/^\d+\.\d+\.\d+$/u);
+    expect(real.scans.size).toBeGreaterThan(0);
+    expect(real.scans.has("api_national_energy public.fuel_stations")).toBe(false);
+    expect(real.scans.has("api_fuel_board public.fuel_price_latest")).toBe(true);
   });
 });
 
