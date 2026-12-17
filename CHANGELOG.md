@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.14.2](https://github.com/mavrovde/viafrei-web/compare/v0.14.1...v0.14.2) (2026-12-17)
+
+
+### Fixed
+
+* **overload:** one log line per refusal of the overload gate ([#224](https://github.com/mavrovde/viafrei-web/issues/224)) ([2ee96de](https://github.com/mavrovde/viafrei-web/commit/2ee96de064aa44cd7d86a918b34acb4ed32e6c6f))
+
 ## [0.14.1](https://github.com/mavrovde/viafrei-web/compare/v0.14.0...v0.14.1) (2026-12-17)
 
 
