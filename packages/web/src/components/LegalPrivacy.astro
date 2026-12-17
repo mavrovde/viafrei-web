@@ -313,6 +313,19 @@ const motorwayAround = motorwayAroundOn();
     Bei Einträgen mit Ortsangabe zeigen wir Links, die die Stelle bei OpenStreetMap, bei Google Maps, bei Apple Karten oder in der Karten-App Ihres Geräts öffnen. Welcher dieser Links erscheint, leitet unser Server allein aus der Browserkennung (User-Agent) Ihrer Anfrage ab (Android, iPhone/iPad oder anderes Gerät); diese Einordnung wird nicht protokolliert und keiner Person zugeordnet. Vor einem Klick besteht keine Verbindung zu diesen Anbietern. Erst wenn Sie einen solchen Link anklicken, ruft Ihr Gerät den jeweiligen Anbieter auf und übermittelt ihm dabei die Koordinaten oder die Adresse des Eintrags sowie, wie bei jedem Seitenaufruf, Ihre IP-Adresse und Browserkennung; die Adresse unserer Seite wird dabei nicht mitgesendet. Für die weitere Verarbeitung ist der jeweilige Anbieter verantwortlich; es gilt dessen Datenschutzerklärung. Rechtsgrundlage für die Auswahl des Links ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist, Ihnen den Ort in der passenden Karten-App anzubieten.
   </p>
 
+  <h3 id="crawler-pruefung">Prüfung von Suchmaschinen-Crawlern</h3>
+  <p>
+    Gibt sich ein Aufruf als Crawler von Google oder Microsoft Bing aus und stammt er aus einem von diesen veröffentlichten Adressbereich, prüfen wir per
+    DNS, ob die IP-Adresse tatsächlich dem Betreiber gehört (Rückwärts- und Vorwärtsauflösung des Namens). Dazu wird die IP-Adresse als DNS-Anfrage über
+    die Resolver unseres Hosters Hetzner Online GmbH (Auftragsverarbeiter, siehe Punkt 2) an die Namensserver des Adressinhabers (Google LLC bzw.
+    Microsoft Corporation, ggf. in den USA) gerichtet. Die IP-Adresse und das Ergebnis (bestätigt/nicht bestätigt) speichern wir ausschließlich im Arbeitsspeicher, höchstens
+    24 Stunden (technische Obergrenze 7 Tage), nicht in Logdateien.
+  </p>
+  <p>
+    <strong>Zweck:</strong> Schutz vor Aufrufen, die sich fälschlich als Suchmaschine ausgeben, und faire Verteilung der Kapazität.
+    <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO.
+  </p>
+
   <h3>MCP-Endpunkt mcp.viafrei.de</h3>
   <p>
     Für Anfragen an mcp.viafrei.de führt der vorgelagerte TLS-Proxy (Caddy) ein eigenes Zugriffsprotokoll. Je Anfrage wird eine Zeile (im JSON-Format)
