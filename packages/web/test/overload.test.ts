@@ -20,12 +20,11 @@ import { DEGRADED_HEADER, DEGRADED_REFRESH_MAX_S, DEGRADED_WAIT_PARAM, degradedP
 import { clearHeldSitemaps, sitemapAnswer } from "../src/lib/sitemap-held.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
-import { pinnedPath } from "./pinned-source.js";
 import { formatLogLine, setLogSink } from "../src/lib/log.js";
 import { boundKey, maskLogText } from "../src/lib/log-mask.js";
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
-const read = (rel: string): string => readFileSync(join(REPO, pinnedPath(rel)), "utf8");
+const read = (rel: string): string => readFileSync(join(REPO, rel), "utf8");
 const walk = (dir: string, out: string[] = []): string[] => {
   for (const e of readdirSync(dir)) {
     if (e === "node_modules" || e === "dist" || e === "build" || e === "generated" || e.startsWith(".")) continue;
