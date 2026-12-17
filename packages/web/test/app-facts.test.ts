@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { compiledOf, record } from "../scripts/record-app-facts.js";
+import { compiledOf, functionBody, main, record, stripComments } from "../scripts/record-app-facts.js";
 import { APP_FACTS, appFacts, appSource } from "./app-source.js";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -74,6 +74,37 @@ describe("the recorder", () => {
   it("names each fact that does not hold", () => {
     const { misses } = record(root, "viafrei-app 1.2.3", "2026-12-17", spec({ contains: ["B = 2"], within: { f: ["A = 1"] }, absent: ["return"] }));
     expect(misses).toHaveLength(3);
+  });
+
+  it("strips block and line comments in one pass, and keeps an unclosed block's text", () => {
+    expect(stripComments("a /* b\n c */ d // e\nf // g")).toBe("a  d \nf ");
+    expect(stripComments("x // a /* b\ny */ z")).toBe("x \ny */ z");
+    expect(stripComments("x /* never closed")).toBe("x /* never closed");
+    expect(stripComments("plain")).toBe("plain");
+  });
+
+  it("reads a function from its opener to its own closing brace line, or nothing", () => {
+    const t = "function g() {\n  return 1;\n}\nfunction f(a) {\n  if (a) {\n    return a;\n  }\n}\nexport {};\n";
+    expect(functionBody(t, "f")).toBe("function f(a) {\n  if (a) {\n    return a;\n  }\n}\n");
+    expect(functionBody(t, "h")).toBeUndefined();
+    expect(functionBody("function f() { return 1; }", "f")).toBeUndefined();
+  });
+
+  it("the CLI: a usage error is 64, a fact that does not hold is 1 and writes nothing, every fact holding writes the fixture", () => {
+    const fixture = join(root, "facts.json");
+    const text = JSON.stringify(spec({ contains: ["export const A = 1;"] }));
+    writeFileSync(fixture, text);
+    expect(main([], fixture, "2026-12-17").code).toBe(64);
+    expect(main([root, "1.2"], fixture, "2026-12-17").code).toBe(64);
+    writeFileSync(fixture, JSON.stringify(spec({ contains: ["B = 2"] })));
+    const miss = main([root, "1.2.3"], fixture, "2026-12-17");
+    expect(miss.code).toBe(1);
+    expect(miss.err).toEqual(['packages/digest/src/x/m.ts: does not contain "B = 2"']);
+    expect(readFileSync(fixture, "utf8")).toBe(JSON.stringify(spec({ contains: ["B = 2"] })));
+    writeFileSync(fixture, text);
+    const ok = main([root, "1.2.3"], fixture, "2026-12-17");
+    expect(ok).toEqual({ code: 0, out: ["recorded 1 modules of viafrei-app 1.2.3"], err: [] });
+    expect(JSON.parse(readFileSync(fixture, "utf8"))).toMatchObject({ app: "viafrei-app 1.2.3", recorded: "2026-12-17" });
   });
 
   it("maps ingest to dist/ and digest to dist/src/", () => {

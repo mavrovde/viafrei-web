@@ -21,8 +21,39 @@ export function compiledOf(source: string): string {
   return m[1] === "ingest" ? `packages/ingest/dist/${m[2]!}.js` : `packages/digest/dist/src/${m[2]!}.js`;
 }
 
-const stripComments = (t: string): string => t.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gmu, "");
-const functionBody = (t: string, name: string): string | undefined => new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}\\n`, "u").exec(t)?.[0];
+/**
+ * The text with its comments removed: a block comment from its opener to its closer, a line comment to its line's
+ * end (a comment opener inside a string is removed too: the facts are excerpts, not a parse). One linear scan.
+ */
+export function stripComments(t: string): string {
+  let out = "";
+  let i = 0;
+  while (i < t.length) {
+    const block = t.indexOf("/*", i);
+    const line = t.indexOf("//", i);
+    const at = block === -1 ? line : line === -1 ? block : Math.min(block, line);
+    if (at === -1) return out + t.slice(i);
+    out += t.slice(i, at);
+    if (at === block) {
+      const end = t.indexOf("*/", at + 2);
+      if (end === -1) return out + t.slice(at);
+      i = end + 2;
+    } else {
+      const end = t.indexOf("\n", at + 2);
+      if (end === -1) return out;
+      i = end;
+    }
+  }
+  return out;
+}
+
+/** A top-level function's text: from `function name(` to the first line that is only its closing brace. */
+export function functionBody(t: string, name: string): string | undefined {
+  const start = t.indexOf(`function ${name}(`);
+  if (start === -1) return undefined;
+  const end = t.indexOf("\n}\n", start);
+  return end === -1 ? undefined : t.slice(start, end + 3);
+}
 
 export function record(root: string, app: string, recorded: string, spec: AppFactsFile): { readonly out: AppFactsFile; readonly misses: readonly string[] } {
   const misses: string[] = [];
@@ -43,18 +74,20 @@ export function record(root: string, app: string, recorded: string, spec: AppFac
   return { out: { ...spec, app, recorded, files }, misses };
 }
 
+/** The CLI, every input injectable: the exit status, with what it printed. Writes the fixture only when every fact holds. */
+export function main(args: readonly string[], fixture: URL | string, today: string): { readonly code: number; readonly out: readonly string[]; readonly err: readonly string[] } {
+  const [root, version] = args;
+  if (root === undefined || version === undefined || !/^\d+\.\d+\.\d+$/u.test(version)) return { code: 64, out: [], err: ["usage: record-app-facts.ts <extracted app root> <app version X.Y.Z>"] };
+  const spec = JSON.parse(readFileSync(fixture, "utf8")) as AppFactsFile;
+  const { out, misses } = record(root, `viafrei-app ${version}`, today, spec);
+  if (misses.length > 0) return { code: 1, out: [], err: misses };
+  writeFileSync(fixture, `${JSON.stringify(out, null, 2)}\n`);
+  return { code: 0, out: [`recorded ${String(Object.keys(out.files).length)} modules of ${out.app}`], err: [] };
+}
+
 if (process.argv[1]?.endsWith("record-app-facts.ts") === true) {
-  const [root, version] = process.argv.slice(2);
-  if (root === undefined || version === undefined || !/^\d+\.\d+\.\d+$/u.test(version)) {
-    console.error("usage: record-app-facts.ts <extracted app root> <app version X.Y.Z>");
-    process.exit(64);
-  }
-  const spec = JSON.parse(readFileSync(FIXTURE, "utf8")) as AppFactsFile;
-  const { out, misses } = record(root, `viafrei-app ${version}`, new Date().toISOString().slice(0, 10), spec);
-  if (misses.length > 0) {
-    for (const m of misses) console.error(m);
-    process.exit(1);
-  }
-  writeFileSync(FIXTURE, `${JSON.stringify(out, null, 2)}\n`);
-  console.log(`recorded ${Object.keys(out.files).length} modules of ${out.app}`);
+  const r = main(process.argv.slice(2), FIXTURE, new Date().toISOString().slice(0, 10));
+  for (const l of r.err) console.error(l);
+  for (const l of r.out) console.log(l);
+  process.exit(r.code);
 }
