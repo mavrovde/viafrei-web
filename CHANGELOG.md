@@ -2,6 +2,19 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.14.3](https://github.com/mavrovde/viafrei-web/compare/v0.14.2...v0.14.3) (2026-12-17)
+
+
+### Fixed
+
+* **boot:** load the page modules before ready, so the first render after a roll pays no cold start ([#228](https://github.com/mavrovde/viafrei-web/issues/228)) ([0bbc25a](https://github.com/mavrovde/viafrei-web/commit/0bbc25af2dfd0dc0d4d440d05af5063bd6db18fa))
+* **lastmod:** a legal page's content is its own text, not the other two legal pages' ([#231](https://github.com/mavrovde/viafrei-web/issues/231)) ([8e4daa9](https://github.com/mavrovde/viafrei-web/commit/8e4daa981235264e133a7a05156a23277324f0e2))
+
+
+### Documentation
+
+* **privacy:** the Datenschutz text and the overload record name the per-refusal line ([#226](https://github.com/mavrovde/viafrei-web/issues/226)) ([1d45a77](https://github.com/mavrovde/viafrei-web/commit/1d45a7731d4347540f6d6648245f1603860e0524))
+
 ## [0.14.2](https://github.com/mavrovde/viafrei-web/compare/v0.14.1...v0.14.2) (2026-12-17)
 
 
