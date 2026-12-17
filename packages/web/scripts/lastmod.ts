@@ -297,7 +297,7 @@ export function contentFiles(page: HashedPage, read: Reader = diskReader, texts:
   for (const [other, file] of Object.entries(legal)) {
     if (other !== page && files.has(file)) throw new Error(`lastmod: ${page}'s content holds ${file}, the legal text of ${other}; a legal text is rendered by its own page only`);
   }
-  return [...files].sort();
+  return [...files].sort(codeUnitOrder);
 }
 
 /** A page's file closure and each file's hashed content — the same for every language. */
