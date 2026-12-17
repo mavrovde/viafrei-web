@@ -6,27 +6,53 @@
  * behind every endpoint the site calls.
  *
  * Rules, each over one window of deltas (the API measures them; at most 300 s):
- *  1. re-planned 0 %: plans / calls;
+ *  1. no statement re-planned on most of its calls: red when one with at least PLAN_GATE_REPLAN_MIN_CALLS calls
+ *     in the window (default `DEFAULT_REPLAN_MIN_CALLS`) re-planned on more than PLAN_GATE_REPLAN_MAX_SHARE of
+ *     them (default `DEFAULT_REPLAN_MAX_SHARE`). A plan on every call is the defect (a generic plan never kept);
+ *     a live database also re-plans, rightly, in groups: one per pool connection after each autovacuum ANALYZE,
+ *     and each connection's first five runs of a prepared statement (PostgreSQL's custom-plan phase). The report
+ *     shows every statement's re-planned share; under the minimum calls it is not judged;
  *  2. no sequential scan on a relation over `SEQ_SCAN_MAX_ROWS` rows (the planner's estimate the API reports
- *     as `seqScans[].rows`), and no temp blocks (`tempBlocksRead + tempBlocksWritten`);
+ *     as `seqScans[].rows`), and no temp blocks (`tempBlocksRead + tempBlocksWritten`). The planner's plan lists
+ *     every scan node, a branch that never runs included. A scan is accepted by name in the budgets file's
+ *     `$acceptedScans` (statement, relation, kind, why and production's EXPLAIN (ANALYZE, BUFFERS) evidence) when
+ *     it is one of `ACCEPTED_KINDS`: `never-executed` (a branch that does not run in steady state), `one-row` (an
+ *     existence probe), `whole-table` (the filter removes little: the answer needs every row), or `rare` (a real
+ *     full scan an index could avoid, accepted for its counted rarity: the entry carries `basis`, the calls counted,
+ *     and `removedBy`, the change that ends it). The list is bound to the API version it was measured on;
+ *     when the API runs another version (`/v1/meta`'s apiVersion, or PLAN_GATE_API_VERSION with a read), the gate
+ *     cannot check (exit 2) until the scans are measured again;
  *  3. exec ms per call at or below the statement's budget in `api-statements.json`;
  *  4. every endpoint the site calls is listed there with its statements. A contract path named in the site's
- *     code but missing from that file fails, and so does a listed statement the API does not report.
+ *     code but missing from that file fails, and so does a listed statement the API does not report. An endpoint
+ *     that reaches no statement (an answer from the API's memory) says so with a reason, `noStatements`.
+ *
+ * A statement with no calls in the window was not exercised: the report names it, and rules 1 and 3 have nothing
+ * to judge; its plan is still judged (rule 2). A window holds the statements its traffic ran, so a site endpoint
+ * whose branch nobody asked for in the window is normal, not a failure to check.
  *
  * The report lists each statement's calls, plans, re-planned %, plan ms/s and exec ms/s, the rates over the
  * statement's own span (from its `since` to the window's end).
  *
  * Exits: 0 green; 1 red (a release and a page group's cutover stop); 2 could not check. A 2 blocks as a 1
  * does. Could not check: no URL or key; the API did not answer, refused the key or answered another shape; the
- * window it holds is shorter than the one asked; or a listed statement cannot be judged: no calls in the
- * window, `held: false` (the database holds no statistics for it), `since: null` (only the newest sample asked
- * for it), `explainError` set, an empty plan, or a sequential scan whose size (`bytes` or `rows`) is unknown.
+ * window it holds is shorter than the one asked; or a listed statement cannot be judged: calls in the window
+ * with `held: false` (the database holds no statistics for it) or `since: null` (only the newest sample asked
+ * for it), `explainError` set, an empty plan, or a sequential scan whose size is unknown (`bytes` null, or
+ * `rows` null on a relation of `bytes` large enough to hold over `SEQ_SCAN_MAX_ROWS` rows); or fewer than
+ * PLAN_GATE_MIN_EXERCISED (a share of the distinct listed statements, default `DEFAULT_MIN_EXERCISED`) had calls
+ * in the window: an idle instance, or the wrong one, judges nothing (a statement with no calls has its plan judged,
+ * not its figures).
  *
  * The answer is read as the API's published schema (`StatementStatsEnvelope` in its OpenAPI document);
  * `test/fixtures/api-ops/listStatementStats.json` is a byte copy of the API's own example of it, and the tests
  * are built from that copy. `parseStatements` is the one place to change when the schema moves.
  *
- * The run: VIAFREI_API_URL, VIAFREI_OPS_KEY, optional PLAN_GATE_WINDOW_S (default 60). The API answers from
+ * The run: VIAFREI_API_URL, VIAFREI_OPS_KEY, optional PLAN_GATE_WINDOW_S (default 60), PLAN_GATE_MIN_EXERCISED
+ * (default 0.25), PLAN_GATE_REPLAN_MIN_CALLS (default 200) and PLAN_GATE_REPLAN_MAX_SHARE (default 0.5); or PLAN_GATE_READ (with
+ * PLAN_GATE_API_VERSION, the version of the API it was read from, while any scan is accepted), a file
+ * holding a read taken on production by the operators (viafrei-infra's `scripts/api-ops-probe.sh run [windowS]`,
+ * which prints the same answer: the ops key never leaves the cluster), judged under the same rules. The API answers from
  * the samples it keeps in memory and holds no request open, so the read is one quick call. The caller warms
  * the API for at least the window first (a prepared statement's first runs on a connection are planned with
  * their values); this gate only reads.
@@ -37,10 +63,57 @@ import { fileURLToPath } from "node:url";
 import { API_GET_OPERATIONS } from "../src/generated/api-operations.js";
 
 export const OPS_PATH = "/v1/ops/statements";
+export const META_PATH = "/v1/meta";
 export const SEQ_SCAN_MAX_ROWS = 10_000;
 export const WINDOW_MAX_S = 300;
 export const DEFAULT_WINDOW_S = 60;
 export const READ_TIMEOUT_MS = 30_000;
+/**
+ * The least share of the distinct listed statements that must have calls in the window (PLAN_GATE_MIN_EXERCISED).
+ * The 300 s production read of 2026-12-17 exercised 201 of 309 (65 %); a quarter leaves room for a shorter window
+ * and a quiet hour, and an idle read (0) never passes.
+ */
+export const DEFAULT_MIN_EXERCISED = 0.25;
+/**
+ * The re-plan rule's floor and share (rule 1). The legitimate plans in one window are at most one group after an
+ * ANALYZE plus the custom-plan phase of every pool connection: 16 + 16 x 5 = 96 for the API's 16 connections
+ * (the API lane's production measure, 2026-12-17). At 200 calls that is 48 %, under the half; a statement
+ * re-planned on every call is at 100 %.
+ */
+export const DEFAULT_REPLAN_MIN_CALLS = 200;
+export const DEFAULT_REPLAN_MAX_SHARE = 0.5;
+
+/** The gate's validated settings. */
+export type GateRules = { readonly minExercised: number; readonly replanMinCalls: number; readonly replanMaxShare: number };
+export const DEFAULT_RULES: GateRules = { minExercised: DEFAULT_MIN_EXERCISED, replanMinCalls: DEFAULT_REPLAN_MIN_CALLS, replanMaxShare: DEFAULT_REPLAN_MAX_SHARE };
+
+/** The settings from the environment, each checked: a share in (0, 1] or [0, 1), a whole number of calls >= 1. */
+export function rulesOf(env: Readonly<Record<string, string | undefined>>): GateRules {
+  const num = (k: string, d: number): number => {
+    const v = env[k];
+    if (v === undefined) return d;
+    return v.trim() === "" ? Number.NaN : Number(v);
+  };
+  const minExercised = num("PLAN_GATE_MIN_EXERCISED", DEFAULT_MIN_EXERCISED);
+  if (!(Number.isFinite(minExercised) && minExercised > 0 && minExercised <= 1)) {
+    throw new Unjudgeable(`PLAN_GATE_MIN_EXERCISED must be a share above 0 and at most 1, got ${String(env["PLAN_GATE_MIN_EXERCISED"])}`);
+  }
+  const replanMinCalls = num("PLAN_GATE_REPLAN_MIN_CALLS", DEFAULT_REPLAN_MIN_CALLS);
+  if (!(Number.isInteger(replanMinCalls) && replanMinCalls >= 1)) {
+    throw new Unjudgeable(`PLAN_GATE_REPLAN_MIN_CALLS must be a whole number of calls, at least 1, got ${String(env["PLAN_GATE_REPLAN_MIN_CALLS"])}`);
+  }
+  const replanMaxShare = num("PLAN_GATE_REPLAN_MAX_SHARE", DEFAULT_REPLAN_MAX_SHARE);
+  if (!(Number.isFinite(replanMaxShare) && replanMaxShare >= 0 && replanMaxShare < 1)) {
+    throw new Unjudgeable(`PLAN_GATE_REPLAN_MAX_SHARE must be a share of at least 0 and under 1, got ${String(env["PLAN_GATE_REPLAN_MAX_SHARE"])}`);
+  }
+  return { minExercised, replanMinCalls, replanMaxShare };
+}
+/**
+ * The fewest bytes a heap row takes in PostgreSQL: its 23-byte header aligned to 24, and its 4-byte line pointer.
+ * A relation of `bytes` under `SEQ_SCAN_MAX_ROWS` times this cannot hold more rows than the limit, whatever the
+ * planner's estimate (`rows: null` when the planner has none, e.g. a table never analysed).
+ */
+export const MIN_ROW_BYTES = 28;
 
 export type PlanNode = { readonly type: string; readonly relation: string | null };
 export type SeqScan = { readonly relation: string; readonly bytes: number | null; readonly rows: number | null };
@@ -67,8 +140,15 @@ export type OpsAnswer = { readonly window: OpsWindow; readonly statements: Reado
  * `api-statements.json`: per endpoint the site calls, its statements and each one's exec budget. A budget of `null`
  * is a statement named and not yet measured: rules 1, 2 and 4 judge it, rule 3 cannot (the gate could not check).
  */
-export type StatementBudgets = Readonly<Record<string, { readonly statements: Readonly<Record<string, { readonly execMsPerCall: number | null }>> }>>;
+export type StatementBudgets = Readonly<Record<string, { readonly statements: Readonly<Record<string, { readonly execMsPerCall: number | null }>>; readonly noStatements?: string }>>;
 export type Verdict = { readonly code: 0 | 1 | 2; readonly lines: readonly string[] };
+/** The budgets file's `$acceptedScans`: the API version they were measured on and why each (statement relation) is accepted. */
+export type AcceptedScans = { readonly api: string; readonly scans: ReadonlyMap<string, string> };
+/** The kinds of scan the gate accepts (rule 2). */
+export const ACCEPTED_KINDS = ["never-executed", "one-row", "whole-table", "rare"] as const;
+export const NO_ACCEPTED_SCANS: AcceptedScans = { api: "", scans: new Map() };
+const scanKey = (statement: string, relation: string): string => `${statement} ${relation}`;
+const byCodePoint = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
 
 export class Unjudgeable extends Error {}
 
@@ -152,11 +232,59 @@ export function parseBudgets(raw: unknown): StatementBudgets {
   return Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith("$"))) as StatementBudgets;
 }
 
+/** The budgets file's `$acceptedScans`, read strictly; absent is none. */
+export function parseAcceptedScans(raw: unknown): AcceptedScans {
+  const a = isObj(raw) ? raw["$acceptedScans"] : undefined;
+  if (a === undefined) return NO_ACCEPTED_SCANS;
+  const where = "api-statements.json: $acceptedScans";
+  if (!isObj(a)) throw new Unjudgeable(`${where} is not an object`);
+  const api = a["api"];
+  if (typeof api !== "string" || !VERSION_RE.test(api)) throw new Unjudgeable(`${where} names no API version it was measured on`);
+  const scans = new Map<string, string>();
+  for (const [i, e] of list(a, "scans", where).entries()) {
+    const at = `${where}.scans[${String(i)}]`;
+    if (!isObj(e)) throw new Unjudgeable(`${at} is not an object`);
+    const [statement, relation, kind, why, evidence] = (["statement", "relation", "kind", "why", "evidence"] as const).map((k) => e[k]);
+    for (const [k, v] of [["statement", statement], ["relation", relation], ["kind", kind], ["why", why], ["evidence", evidence]] as const) {
+      if (typeof v !== "string" || v.trim() === "") throw new Unjudgeable(`${at} has no ${k}`);
+    }
+    if (!(ACCEPTED_KINDS as readonly unknown[]).includes(kind)) throw new Unjudgeable(`${at}: kind ${String(kind)} is not one of ${ACCEPTED_KINDS.join(", ")}`);
+    if (kind === "rare") {
+      for (const k of ["basis", "removedBy"] as const) {
+        const v = e[k];
+        if (typeof v !== "string" || v.trim() === "") throw new Unjudgeable(`${at}: a rare scan has no ${k}`);
+      }
+    }
+    const key = scanKey(statement as string, relation as string);
+    if (scans.has(key)) throw new Unjudgeable(`${at}: ${key} is accepted twice`);
+    scans.set(key, `${kind as string}: ${why as string}`);
+  }
+  return { api: bare(api), scans };
+}
+
+const VERSION_RE = /^v?\d+\.\d+\.\d+$/u;
+const bare = (v: string): string => v.replace(/^v/u, "");
+
+/**
+ * The accepted scans hold only for the API version they were measured on: none accepted needs no version; a
+ * version unknown or another one cannot be judged.
+ */
+export function checkAcceptedVersion(accepted: AcceptedScans, apiVersion: string | undefined): void {
+  if (accepted.scans.size === 0) return;
+  const v = (apiVersion ?? "").trim();
+  if (v === "") throw new Unjudgeable(`the API's version is unknown, and the accepted scans hold only for viafrei-api ${accepted.api} (with PLAN_GATE_READ, set PLAN_GATE_API_VERSION to the version the read came from)`);
+  if (!VERSION_RE.test(v)) throw new Unjudgeable(`the API's version is not a version: ${v}`);
+  if (bare(v) !== accepted.api) throw new Unjudgeable(`the accepted scans were measured on viafrei-api ${accepted.api}, the API runs ${bare(v)}: re-measure them and regenerate api-statements.json`);
+}
+
 /** One endpoint of the budgets file: a GET operation of the contract with a positive budget per statement. */
 function checkBudgetEntry(path: string, e: unknown): void {
   if (!(path in API_GET_OPERATIONS)) throw new Unjudgeable(`api-statements.json: ${path} is not a GET operation of the contract`);
   const st = isObj(e) ? e["statements"] : undefined;
   if (!isObj(st)) throw new Unjudgeable(`api-statements.json: ${path} has no statements object`);
+  const why = isObj(e) ? e["noStatements"] : undefined;
+  if (why !== undefined && (typeof why !== "string" || why.trim() === "")) throw new Unjudgeable(`api-statements.json: ${path} has a noStatements that is not a reason`);
+  if (why !== undefined && Object.keys(st).length > 0) throw new Unjudgeable(`api-statements.json: ${path} lists statements and says it has none`);
   for (const [n, b] of Object.entries(st)) {
     const ms = isObj(b) ? b["execMsPerCall"] : undefined;
     // NaN is refused too, as the old `!(ms > 0)` did; `null` is a budget not set yet, a missing key is refused
@@ -190,11 +318,10 @@ export function calledEndpoints(srcDir: string): string[] {
   return [...out].sort((a, b) => a.localeCompare(b, "en"));
 }
 
-/** Why a statement's figures cannot be judged at all, or null when they can. */
+/** Why a called statement's figures cannot be judged, or null when they can. */
 function unjudgedFigures(s: StatementStats): string | null {
   if (!s.held) return "the database holds no statistics for it at the window's end (held: false)";
   if (s.since === null) return "only the newest sample asked for it, so its figures are zero (since: null)";
-  if (s.calls === 0) return "no calls in the window";
   return null;
 }
 
@@ -202,28 +329,39 @@ function unjudgedFigures(s: StatementStats): string | null {
 function unjudgedPlan(s: StatementStats): string[] {
   if (s.explainError !== null) return [`its last explain failed (${s.explainError})`];
   if (s.plan.length === 0) return ["no plan explained yet (an empty plan)"];
-  return s.seqScans
-    .filter((t) => t.bytes === null || t.rows === null)
-    .map((t) => `sequential scan on ${t.relation} of unknown size (${t.bytes === null ? "bytes" : "rows"}: null)`);
+  return s.seqScans.filter((t) => scanRows(t) === null).map((t) => `sequential scan on ${t.relation} of unknown size (${t.bytes === null ? "bytes" : "rows"}: null)`);
+}
+
+/**
+ * The rows a sequential scan reads, as far as the gate can tell: the planner's estimate; else, on a relation too
+ * small to hold over `SEQ_SCAN_MAX_ROWS` rows (`MIN_ROW_BYTES`), the most it can hold; else null (unknown).
+ */
+function scanRows(t: SeqScan): number | null {
+  if (t.bytes === null) return null;
+  if (t.rows !== null) return t.rows;
+  return t.bytes < SEQ_SCAN_MAX_ROWS * MIN_ROW_BYTES ? Math.floor(t.bytes / MIN_ROW_BYTES) : null;
 }
 
 const pct = (n: number): string => `${n.toFixed(1)} %`;
 const f1 = (n: number): string => n.toFixed(1);
 
-/** Rule 4 for one listed endpoint: the site calls it, and it lists statements. */
-function judgeListed(path: string, names: readonly string[], called: readonly string[], red: string[]): void {
+/** Rule 4 for one listed endpoint: the site calls it, and it lists statements, or says why it has none. */
+function judgeListed(path: string, names: readonly string[], none: string | undefined, called: readonly string[], red: string[]): void {
   if (!called.includes(path)) red.push(`✗ ${path}: listed in api-statements.json, and the site does not call it (stale)`);
-  if (names.length === 0) red.push(`✗ ${path}: no statements listed`);
+  if (names.length === 0 && none === undefined) red.push(`✗ ${path}: no statements listed`);
 }
 
 interface Findings {
   readonly red: string[];
   readonly unjudged: string[];
   readonly lines: string[];
+  readonly idle: Set<string>;
+  readonly exercised: Set<string>;
+  readonly accepted: Set<string>;
 }
 
 /** Rules 1-3 for one listed statement of one endpoint. */
-function judgeStatement(path: string, name: string, budget: number | null, s: StatementStats | undefined, to: number, f: Findings): void {
+function judgeStatement(path: string, name: string, budget: number | null, s: StatementStats | undefined, to: number, f: Findings, rules: GateRules, accepted: AcceptedScans): void {
   if (s === undefined) {
     f.red.push(`✗ ${path} ${name}: the API reports no such statement`);
     return;
@@ -231,8 +369,19 @@ function judgeStatement(path: string, name: string, budget: number | null, s: St
   const planWhy = unjudgedPlan(s);
   for (const why of planWhy) f.unjudged.push(`? ${path} ${name}: ${why}, not judged`);
   if (planWhy.length === 0) {
-    for (const t of s.seqScans) if (t.rows! > SEQ_SCAN_MAX_ROWS) f.red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(t.rows)} rows)`);
+    for (const t of s.seqScans) {
+      const n = scanRows(t)!;
+      if (n <= SEQ_SCAN_MAX_ROWS) continue;
+      if (accepted.scans.has(scanKey(name, t.relation))) f.accepted.add(scanKey(name, t.relation));
+      else f.red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(n)} rows)`);
+    }
   }
+  if (s.calls === 0) {
+    f.idle.add(name);
+    f.lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)}  not exercised in the window`);
+    return;
+  }
+  f.exercised.add(name);
   const figuresWhy = unjudgedFigures(s);
   if (figuresWhy !== null) {
     f.unjudged.push(`? ${path} ${name}: ${figuresWhy}, not judged`);
@@ -245,14 +394,17 @@ function judgeStatement(path: string, name: string, budget: number | null, s: St
   const perCall = s.execMs / s.calls;
   const temp = s.tempBlocksRead + s.tempBlocksWritten;
   f.lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)} ${String(s.plans).padStart(8)} ${pct(replanned).padStart(11)} ${f1(s.planMs / spanS).padStart(10)} ${f1(s.execMs / spanS).padStart(10)} ${f1(perCall).padStart(13)}`);
-  if (s.plans > 0) f.red.push(`✗ ${path} ${name}: re-planned ${pct(replanned)} (${String(s.plans)} plans in ${String(s.calls)} calls)`);
+  if (s.calls >= rules.replanMinCalls && s.plans / s.calls > rules.replanMaxShare) {
+    f.red.push(`✗ ${path} ${name}: re-planned ${pct(replanned)} (${String(s.plans)} plans in ${String(s.calls)} calls), over the ${pct(rules.replanMaxShare * 100)} allowed`);
+  }
   if (temp > 0) f.red.push(`✗ ${path} ${name}: ${String(temp)} temp blocks (${String(s.tempBlocksRead)} read, ${String(s.tempBlocksWritten)} written)`);
   if (budget === null) f.unjudged.push(`? ${path} ${name}: no exec budget set in api-statements.json yet, exec ms per call not judged`);
   else if (perCall > budget) f.red.push(`✗ ${path} ${name}: exec ${f1(perCall)} ms per call, over its budget of ${String(budget)} ms`);
 }
 
 /** The verdict: rules 1-4 over one ops answer, the budgets and the endpoints the site calls. */
-export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonly string[]): Verdict {
+export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonly string[], rules: GateRules = DEFAULT_RULES, accepted: AcceptedScans = NO_ACCEPTED_SCANS): Verdict {
+  const { minExercised } = rules;
   const to = Date.parse(ops.window.to);
   const f: Findings = {
     red: [],
@@ -261,16 +413,31 @@ export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonl
       `  window ${String(ops.window.seconds)} s, ${ops.window.from} to ${ops.window.to}`,
       "  statement                                  calls    plans  re-planned  plan ms/s  exec ms/s  exec ms/call",
     ],
+    idle: new Set(),
+    exercised: new Set(),
+    accepted: new Set(),
   };
   for (const path of called) if (budgets[path] === undefined) f.red.push(`✗ ${path}: the site calls it, and api-statements.json lists no statements for it`);
   for (const [path, entry] of Object.entries(budgets)) {
-    judgeListed(path, Object.keys(entry.statements), called, f.red);
-    for (const [name, b] of Object.entries(entry.statements)) judgeStatement(path, name, b.execMsPerCall, ops.statements.get(name), to, f);
+    judgeListed(path, Object.keys(entry.statements), entry.noStatements, called, f.red);
+    for (const [name, b] of Object.entries(entry.statements)) judgeStatement(path, name, b.execMsPerCall, ops.statements.get(name), to, f, rules, accepted);
   }
-  const { red, unjudged, lines } = f;
+  const { red, unjudged, idle, exercised } = f;
+  const listed = new Set(Object.values(budgets).flatMap((e) => Object.keys(e.statements)));
+  const notExercised = idle.size;
+  const share = listed.size === 0 ? 1 : exercised.size / listed.size;
+  if (share < minExercised) {
+    unjudged.push(`? ${String(exercised.size)} of ${String(listed.size)} listed statement(s) had calls in the window (${pct(share * 100)}), under the ${pct(minExercised * 100)} PLAN_GATE_MIN_EXERCISED asks: an idle or wrong instance, not judged`);
+  }
+  const idleLines = notExercised === 0 ? f.lines : [...f.lines, `  ${String(notExercised)} statement(s) not exercised in the window: plans judged, figures not`];
+  const lines =
+    f.accepted.size === 0
+      ? idleLines
+      : [...idleLines, `  ${String(f.accepted.size)} large scan(s) accepted (measured on viafrei-api ${accepted.api}): ${[...f.accepted].sort(byCodePoint).map((k) => `${k} (${accepted.scans.get(k)!})`).join("; ")}`];
   if (red.length > 0) return { code: 1, lines: [...lines, ...red, ...unjudged, `✗ api plan gate: ${String(red.length)} problem(s)`] };
   if (unjudged.length > 0) return { code: 2, lines: [...lines, ...unjudged, `✗ api plan gate: could not check — ${String(unjudged.length)} finding(s) not judged`] };
-  return { code: 0, lines: [...lines, `✓ api plan gate: ${String(called.length)} endpoint(s), every statement planned once, no large scan, no temp blocks, inside its budget`] };
+  const figures = notExercised === 0 ? "each inside its budget" : `the ${String(exercised.size)} exercised inside their budgets, ${String(notExercised)} not exercised (figures not judged)`;
+  return { code: 0, lines: [...lines, `✓ api plan gate: ${String(called.length)} endpoint(s), no statement re-planned on most of its calls, no large scan, no temp blocks; ${figures}`] };
 }
 
 export type OpsFetch = (url: string, init: { readonly headers: Record<string, string>; readonly signal: AbortSignal }) => Promise<{ readonly status: number; json(): Promise<unknown> }>;
@@ -296,20 +463,67 @@ export async function readOps(baseUrl: string, key: string, windowS: number, fet
   return ops;
 }
 
+/** The running API's version: `/v1/meta`'s apiVersion (a public read). */
+export async function readApiVersion(baseUrl: string, fetchImpl: OpsFetch): Promise<string> {
+  let res: Awaited<ReturnType<OpsFetch>>;
+  try {
+    res = await fetchImpl(new URL(META_PATH, baseUrl).toString(), { headers: { accept: "application/json" }, signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
+  } catch (e) {
+    throw new Unjudgeable(`the meta endpoint did not answer: ${(e as Error).message}`);
+  }
+  if (res.status !== 200) throw new Unjudgeable(`the meta endpoint answered ${String(res.status)}`);
+  const body = await res.json();
+  const data = isObj(body) ? body["data"] : undefined;
+  const v = isObj(data) ? data["apiVersion"] : undefined;
+  if (typeof v !== "string") throw new Unjudgeable("the meta answer has no apiVersion");
+  return v;
+}
+
 const here = fileURLToPath(new URL(".", import.meta.url));
 export const BUDGETS_FILE = join(here, "api-statements.json");
 export const SRC_DIR = join(here, "..", "src");
 
-/** The whole gate, every input injectable: what the CLI runs. */
-export async function runGate(o: { readonly env: Readonly<Record<string, string | undefined>>; readonly fetchImpl: OpsFetch; readonly budgetsJson: string; readonly called: readonly string[] }): Promise<Verdict> {
+/**
+ * A read the operators took on production (`scripts/api-ops-probe.sh run [windowS] > read.json` in viafrei-infra:
+ * the same answer, read in the cluster with the ops key, which never leaves it). Read as strictly as a live answer,
+ * and with the same window rule.
+ */
+export function readOpsFile(text: string, windowS: number): OpsAnswer {
+  if (!(Number.isInteger(windowS) && windowS > 0 && windowS <= WINDOW_MAX_S)) throw new Unjudgeable(`the window must be a whole 1-${String(WINDOW_MAX_S)} s, got ${String(windowS)}`);
+  let body: unknown;
   try {
+    body = JSON.parse(text) as unknown;
+  } catch (e) {
+    throw new Unjudgeable(`the read is not JSON: ${(e as Error).message}`);
+  }
+  const ops = parseStatements(body);
+  if (ops.window.seconds < windowS) throw new Unjudgeable(`the read holds a window of ${String(ops.window.seconds)} s, shorter than the ${String(windowS)} s asked`);
+  return ops;
+}
+
+/**
+ * The whole gate, every input injectable: what the CLI runs. With `readJson` (PLAN_GATE_READ, a probe's read) it
+ * judges that read; else it reads the ops endpoint at VIAFREI_API_URL with VIAFREI_OPS_KEY.
+ */
+export async function runGate(o: { readonly env: Readonly<Record<string, string | undefined>>; readonly fetchImpl: OpsFetch; readonly budgetsJson: string; readonly called: readonly string[]; readonly readJson?: string }): Promise<Verdict> {
+  try {
+    const windowS = Number(o.env["PLAN_GATE_WINDOW_S"] ?? DEFAULT_WINDOW_S);
+    const rules = rulesOf(o.env);
+    const raw = JSON.parse(o.budgetsJson) as unknown;
+    const budgets = parseBudgets(raw);
+    const accepted = parseAcceptedScans(raw);
+    if (o.readJson !== undefined) {
+      const ops = readOpsFile(o.readJson, windowS);
+      checkAcceptedVersion(accepted, o.env["PLAN_GATE_API_VERSION"]);
+      return judge(ops, budgets, o.called, rules, accepted);
+    }
     const url = (o.env["VIAFREI_API_URL"] ?? "").trim();
     const key = (o.env["VIAFREI_OPS_KEY"] ?? "").trim();
-    if (url === "") throw new Unjudgeable("VIAFREI_API_URL is not set");
+    if (url === "") throw new Unjudgeable("VIAFREI_API_URL is not set (or PLAN_GATE_READ, a probe's read)");
     if (key === "") throw new Unjudgeable("VIAFREI_OPS_KEY is not set");
-    const windowS = Number(o.env["PLAN_GATE_WINDOW_S"] ?? DEFAULT_WINDOW_S);
-    const budgets = parseBudgets(JSON.parse(o.budgetsJson) as unknown);
-    return judge(await readOps(url, key, windowS, o.fetchImpl), budgets, o.called);
+    const ops = await readOps(url, key, windowS, o.fetchImpl);
+    if (accepted.scans.size > 0) checkAcceptedVersion(accepted, await readApiVersion(url, o.fetchImpl));
+    return judge(ops, budgets, o.called, rules, accepted);
   } catch (e) {
     if (e instanceof Unjudgeable || e instanceof SyntaxError) return { code: 2, lines: [`✗ api plan gate: could not check — ${e.message}`] };
     throw e;
@@ -317,7 +531,14 @@ export async function runGate(o: { readonly env: Readonly<Record<string, string 
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const v = await runGate({ env: process.env, fetchImpl: (u, i) => fetch(u, i), budgetsJson: readFileSync(BUDGETS_FILE, "utf8"), called: calledEndpoints(SRC_DIR) });
+  const readFile = (process.env["PLAN_GATE_READ"] ?? "").trim();
+  const v = await runGate({
+    env: process.env,
+    fetchImpl: (u, i) => fetch(u, i),
+    budgetsJson: readFileSync(BUDGETS_FILE, "utf8"),
+    called: calledEndpoints(SRC_DIR),
+    ...(readFile === "" ? {} : { readJson: readFileSync(readFile, "utf8") }),
+  });
   for (const l of v.lines) console.log(l);
   process.exit(v.code);
 }

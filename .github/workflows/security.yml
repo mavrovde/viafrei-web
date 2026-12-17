@@ -111,8 +111,13 @@ jobs:
           # service, never in the image (scripts/licences.mjs names them with the reason).
           # SonarSource/sonarqube-scan-action (LGPL-3.0): a CI-only action, run on the runner and
           # never shipped or linked (owner 2026-11-15).
+          # golang.org/x/{tools,mod,sync} (BSD-3-Clause with Go's patent grant, the scanner's
+          #   LicenseRef-scancode-google-patent-license-golang): the api-statements mapper's modules
+          #   (packages/web/scripts/api-statements-map, viafrei-web#63), run by hand against a viafrei-api
+          #   checkout to regenerate a JSON file; never in the image, never in a test.
           allow-dependencies-licenses: >-
             pkg:githubactions/SonarSource/sonarqube-scan-action,
+            pkg:golang/golang.org/x/tools, pkg:golang/golang.org/x/mod, pkg:golang/golang.org/x/sync,
             pkg:npm/%40img/sharp-libvips-darwin-arm64, pkg:npm/%40img/sharp-libvips-darwin-x64,
             pkg:npm/%40img/sharp-libvips-linux-arm, pkg:npm/%40img/sharp-libvips-linux-arm64,
             pkg:npm/%40img/sharp-libvips-linux-ppc64, pkg:npm/%40img/sharp-libvips-linux-riscv64,

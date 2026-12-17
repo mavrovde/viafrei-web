@@ -1,0 +1,86 @@
+{
+  "$comment": "Sequential scans the plan gate accepts (viafrei-web#63): each is in the ops endpoint's estimated plan, but production's EXPLAIN (ANALYZE, BUFFERS) with real arguments shows it is one of four kinds: never-executed (never runs in steady state), one-row (an existence probe), whole-table (the filter removes little), or rare (a real full scan an index could avoid, accepted for its counted rarity, with basis and removedBy). Sent by the API lane on 2026-12-17 from read-only runs on production. The list is bound to the API version it was measured on (api): when the API the gate reads runs another version, the gate cannot judge (exit 2) until the scans are measured again and this file is regenerated. Not accepted, and so still red until viafrei-api#477 lands: api_national_energy on public.fuel_stations (13,226 rows, 125 ms, a linear = ANY over 69 families per row). public.fuel_price_latest is accepted without an index (coordinator's decision, 2026-12-17): every price update changes observed_at, and an index on it would stop most updates being heap-only (110k of 146k are). control.family_status_sources (42 rows, no statistics) needs no entry: at 16 KiB it cannot hold the row limit, and the gate already judges it small.",
+  "api": "v2.14.1",
+  "measured": "2026-12-17",
+  "scans": [
+    {
+      "statement": "api_poi_match_bigrams",
+      "relation": "public.osm_pois",
+      "kind": "never-executed",
+      "why": "a guarded branch, never executed",
+      "evidence": "v2.14.1 (text unchanged from v2.14.0): never executed for the name-only, name+place and near shapes (14 buffers; 74, 18 and 0.9 ms in total)"
+    },
+    {
+      "statement": "api_feeding_holdings",
+      "relation": "public.fuel_stations",
+      "kind": "never-executed",
+      "why": "the stale-holdings fallback, never executed while the holdings are fresh",
+      "evidence": "v2.14.1 (text unchanged): never executed with fresh holdings (3.0 ms in total); the fallback reads it in 449 ms (v2.14.0 run); production mean 2 ms per call"
+    },
+    {
+      "statement": "api_feeding_holdings",
+      "relation": "public.gbfs_vehicles",
+      "kind": "never-executed",
+      "why": "the stale-holdings fallback, never executed while the holdings are fresh",
+      "evidence": "v2.14.1 (text unchanged): never executed with fresh holdings (3.0 ms in total); production mean 2 ms per call"
+    },
+    {
+      "statement": "api_feeding_holdings",
+      "relation": "public.lorry_city",
+      "kind": "never-executed",
+      "why": "the stale-holdings fallback, never executed while the holdings are fresh",
+      "evidence": "v2.14.1 (text unchanged): never executed with fresh holdings (3.0 ms in total); production mean 2 ms per call"
+    },
+    {
+      "statement": "api_feeding_holdings",
+      "relation": "public.lorry_sevas",
+      "kind": "never-executed",
+      "why": "the stale-holdings fallback, never executed while the holdings are fresh",
+      "evidence": "v2.14.1 (text unchanged): never executed with fresh holdings (3.0 ms in total); the fallback reads its 150k rows; production mean 2 ms per call"
+    },
+    {
+      "statement": "api_now_report_places",
+      "relation": "public.gazetteer_places",
+      "kind": "one-row",
+      "why": "a one-row probe: exists(select 1 from gazetteer_places)",
+      "evidence": "v2.14.1 (text unchanged): actual rows 1, 2 buffers, 0.09 ms in total"
+    },
+    {
+      "statement": "api_catalogue_exits",
+      "relation": "public.tmc_locations",
+      "kind": "whole-table",
+      "why": "the whole table is needed: the filter removes nothing",
+      "evidence": "v2.14.1 (text unchanged): 38,387 of 38,387 rows kept for a hash build, 616 buffers, 13.4 ms"
+    },
+    {
+      "statement": "api_map_towns",
+      "relation": "public.place_slugs",
+      "kind": "whole-table",
+      "why": "the whole table is needed: the filter removes nothing",
+      "evidence": "v2.14.1 (text unchanged): 10,956 of 10,956 rows kept, 98 buffers, 2.0 ms"
+    },
+    {
+      "statement": "api_fuel_summary",
+      "relation": "public.fuel_price_latest",
+      "kind": "whole-table",
+      "why": "the whole table is needed (the ever and fresh steps); no index, to keep its updates heap-only",
+      "evidence": "v2.14.1 (text unchanged): ever step Seq Scan rows 29,112, Rows Removed by Filter 4,334 (13 %), 782 buffers, 9.9 ms; fresh step 782 buffers, 13.1 ms (0 fresh rows at the run: the prices were stale, 33,446 removed); max(observed_at) per product needs every live row; statement total 31 ms"
+    },
+    {
+      "statement": "api_fuel_board",
+      "relation": "public.fuel_price_latest",
+      "kind": "whole-table",
+      "why": "the whole table is needed (the p step); no index, to keep its updates heap-only",
+      "evidence": "v2.14.1 (text unchanged): Seq Scan rows 29,112, Rows Removed by Filter 4,334 (13 %), 782 buffers, 11.6 ms; the per-station max over all products is taken before the window; statement total 33 ms"
+    },
+    {
+      "statement": "api_line_in_timetable",
+      "relation": "public.routes",
+      "kind": "rare",
+      "why": "a rare full scan: the name-match branch normalises every line name (47 of 37,270 rows kept)",
+      "evidence": "v2.14.1 (text unchanged), generic plan, args 'S1' and the transit families: the exists branch reads 1 row, 1 buffer; the name-match branch keeps 47 of 37,270 rows (37,223 removed), 388 buffers, 47.7 ms in total, mostly regexp_replace per row; pg_stat_statements since 2026-11-14: 18 calls, mean 45 ms",
+      "basis": "18 calls from 2026-11-14 to 2026-12-17 (pg_stat_statements; about 0.5 a day), 0 calls in 26 probe windows",
+      "removedBy": "an expression index on the normalised line name (offered for viafrei-database#187); accepted as rare until then (coordinator, 2026-12-17)"
+    }
+  ]
+}
