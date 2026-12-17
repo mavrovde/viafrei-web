@@ -1,0 +1,127 @@
+{
+  "$comment": "This repository's issue 53: the facts the agreement tests assert about the app's source, recorded once from the compiled module of the app release named below, never read from the app or its image. contains: verbatim excerpts of the module; within: verbatim excerpts inside one function's body; absent: patterns the module's code (comments removed) did not match. sha256 is the recorded module's. Written and checked by scripts/record-app-facts.ts, never by hand.",
+  "app": "viafrei-app 2.6.65",
+  "recorded": "2026-12-17",
+  "files": {
+    "packages/digest/src/analysis/spot.ts": {
+      "contains": [
+        "export const SPOT_MAX_ACC = Math.max(",
+        "export const SPOT_ORDER = [\"fuel\", \"station\", \"charging\", \"rest\"];",
+        "export const SPOT_REST_STCD = [3, 4];"
+      ],
+      "compiled": "packages/digest/dist/src/analysis/spot.js",
+      "sha256": "e7380e5299e38b72d01b843e9fcc127b0c5804d849f42f6b9402492a194b17c8"
+    },
+    "packages/digest/src/presentation/motorway-layers-html.ts": {
+      "contains": [
+        "cls: \"motorway__fuel vf-noclarity\","
+      ],
+      "compiled": "packages/digest/dist/src/presentation/motorway-layers-html.js",
+      "sha256": "867b3c7fb6f92bcc2ee024dbaab49963121e54a25e6f01480c544666e566bd4c"
+    },
+    "packages/digest/src/presentation/tiles.ts": {
+      "contains": [
+        "export const CLARITY_STOP_MARKER = \"vf-noclarity\";",
+        "is-(ok|stale|empty|error)(?: vf-noclarity)?\"/.exec(fragment)"
+      ],
+      "within": {
+        "fuelTile": [
+          "stationHtml(lang, p.cheapest",
+          "marker: CLARITY_STOP_MARKER,"
+        ]
+      },
+      "compiled": "packages/digest/dist/src/presentation/tiles.js",
+      "sha256": "3549a78700df57b2c6c84130beac4105e8cdfbb290ba6ea49798f37adbe6ab3e"
+    },
+    "packages/digest/src/queries/place-label.ts": {
+      "contains": [
+        "// A cell: the street only — never the number."
+      ],
+      "compiled": "packages/digest/dist/src/queries/place-label.js",
+      "sha256": "9cad1504c50e89fb7649ec3fbbe91fa5fcb1949c5d58b571acd81aedb8e342f0"
+    },
+    "packages/digest/src/server/place-service.ts": {
+      "contains": [
+        "const labelCache = new BoundedCache((deps.resolveCacheSeconds ?? 3_600) * 1000, max, clock);"
+      ],
+      "compiled": "packages/digest/dist/src/server/place-service.js",
+      "sha256": "78c1ec8436a85b43e5e4072b0fe45e840fe34e826baa2eefde059de826aee438"
+    },
+    "packages/digest/src/server/site-examples.ts": {
+      "contains": [
+        "export const LOCAL_TTL_MS = 15 * 60_000;",
+        "if (now() - h.at < LOCAL_TTL_MS - LOCAL_SWEEP_MS)\n                break;\n            held.delete(ags);"
+      ],
+      "compiled": "packages/digest/dist/src/server/site-examples.js",
+      "sha256": "a302212f2b38dfcd367c835798ebbd08117ca272df965916ffe2cab54e83036a"
+    },
+    "packages/digest/src/server/spot-route.ts": {
+      "contains": [],
+      "absent": [
+        "\\blog\\.|console\\.|express\\.json",
+        "insert into|writeFile|appendFile|cache\\.set|\\.set\\("
+      ],
+      "compiled": "packages/digest/dist/src/server/spot-route.js",
+      "sha256": "5af9965217fb93293cfd418a0f985b46360d8a20c96c4e5f4edc1a4d0278ea2b"
+    },
+    "packages/digest/src/server/spot-service.ts": {
+      "contains": [
+        "{ kind: \"rest\", href: motorwayPath(lang, r.road),"
+      ],
+      "compiled": "packages/digest/dist/src/server/spot-service.js",
+      "sha256": "78fc3236517182ff723eb39b649aa447859093eece32f1ad34d0f044f0272e4f"
+    },
+    "packages/ingest/src/cli/site-visits.ts": {
+      "contains": [
+        "randomBytes(32)"
+      ],
+      "compiled": "packages/ingest/dist/cli/site-visits.js",
+      "sha256": "cc6373c0581c5bf6e82dc01c931eb7710e5aa80594ab26ed531392a43fa32a48"
+    },
+    "packages/ingest/src/clients/db-api.ts": {
+      "contains": [
+        "export const DB_API_BASE = \"https://apis.deutschebahn.com/db-api-marketplace/apis\";"
+      ],
+      "compiled": "packages/ingest/dist/clients/db-api.js",
+      "sha256": "b48678609fce89ac9bf035b912ec9173262d114b282e80c3db82628683ec9040"
+    },
+    "packages/ingest/src/clients/tankerkoenig.ts": {
+      "contains": [
+        "export const TANKERKOENIG_BASE = \"https://creativecommons.tankerkoenig.de/json\";",
+        "export const MAX_RADIUS_KM = FUEL_LIST_RADIUS_MAX_KM;"
+      ],
+      "compiled": "packages/ingest/dist/clients/tankerkoenig.js",
+      "sha256": "f74ba6df84b9426e08816ce48c0b52805867321e4e268e6fd99be0f156d15164"
+    },
+    "packages/ingest/src/domain/fuel/tuning.ts": {
+      "contains": [
+        "{ key: \"fuel.rediscover_days\", field: \"rediscoverDays\", default: 30, min: 1,",
+        "export const FUEL_CACHE_FRESH_S = 1_800;",
+        "{ key: \"fuel.cache_fresh_s\", field: \"cacheFreshS\", default: FUEL_CACHE_FRESH_S, min: FUEL_STATION_FLOOR_S,",
+        "export const FUEL_STATION_FLOOR_S = 300;",
+        "export const FUEL_LIST_RADIUS_MAX_KM = 25;"
+      ],
+      "compiled": "packages/ingest/dist/domain/fuel/tuning.js",
+      "sha256": "3c4f0130c228e88edc2f0d55c5ffe4058237a0ac27471d75447c6e4f06775ec9"
+    },
+    "packages/ingest/src/platform/mcp-usage.ts": {
+      "contains": [
+        "export const MCP_USAGE_HOURLY_DAYS = 90;",
+        "export const MCP_USAGE_CLIENTS"
+      ],
+      "compiled": "packages/ingest/dist/platform/mcp-usage.js",
+      "sha256": "0f9fdd6775690a35dc3b081acaa06d92df85fa27c1ec012fddc7dd3ed7908a02"
+    },
+    "packages/ingest/src/platform/site-visits.ts": {
+      "contains": [
+        "createHmac(\"sha256\", key)",
+        "key.length !== 32",
+        "::/64",
+        "export const VISIT_GAP_MS = 30 * 60_000;",
+        "export const REFERRER_MIN_VISITS = 3;"
+      ],
+      "compiled": "packages/ingest/dist/platform/site-visits.js",
+      "sha256": "e2b2d5bf626d2778a7a3837e4359ac0c5f6d5d318dec59f35571fccf81c512d7"
+    }
+  }
+}
