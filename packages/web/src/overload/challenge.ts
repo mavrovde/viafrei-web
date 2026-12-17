@@ -31,7 +31,6 @@ import { DEFAULT_LANG, pathFor, type Lang } from "../site/pages.js";
 import { SECURITY_HEADERS } from "../security/csp.js";
 import { CHALLENGE_COPY } from "./copy.js";
 import type { AgentClass } from "../lib/agent-class.js";
-import type { CrawlerVerifier } from "./crawler-verify.js";
 import { requestAgentClass } from "./verified-class.js";
 import { refusalLabel, type ClientTrip, type TripOutcome } from "./trip.js";
 import { passOf, POW_BITS, type PassBook } from "./pass.js";
@@ -158,7 +157,6 @@ export const challengePolicy = (nonce: string): string =>
 export type OverloadDeps = {
   readonly pressure: Pressure;
   readonly passes: PassBook;
-  readonly crawlers: CrawlerVerifier;
   readonly clientIp: (headers: Headers) => string | null;
   /** #1205: who is past their share of the saturated pool. */
   readonly trip: ClientTrip;
@@ -183,7 +181,7 @@ export async function overloadGate(req: Request, url: URL, nonce: string, d: Ove
     return null;
   }
   // owner 2026-11-12: a verified search engine or AI assistant is never refused, and never counted against anybody
-  const c = cls === undefined ? await requestAgentClass(req.headers, d) : cls;
+  const c = cls === undefined ? requestAgentClass(req.headers) : cls;
   const outcome: TripOutcome | null =
     c === "search" ? "exempt_verified" : d.passes.admit(passOf(req.headers.get("cookie"))) ? "pass" : d.trip.over(d.clientIp(req.headers)) ? null : "served";
   if (outcome !== null) {

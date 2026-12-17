@@ -5,7 +5,6 @@
  */
 import { describe, expect, it } from "vitest";
 import { DB_PAGE, DB_ROUTE, GATED_FRAGMENTS, overloadGate, RETRY_AFTER_S, type OverloadDeps } from "../src/overload/challenge.js";
-import { createCrawlerVerifier, type RangeFetch, type Resolver } from "../src/overload/crawler-verify.js";
 import { createPassBook } from "../src/overload/pass.js";
 import { createClientTrip, TRIP_LIMIT, type ClientTrip } from "../src/overload/trip.js";
 import { clientIp } from "../src/location/client-ip.js";
@@ -17,15 +16,11 @@ const B = { "user-agent": BROWSER, "x-forwarded-for": "198.51.100.77" };
 const CARD = `${CARD_RETRY_ROUTE}?lang=de&road=A3&card=parking`;
 const PAGE = "/de/autobahn/a3";
 
-const nf = (): Error => Object.assign(new Error("not found"), { code: "ENOTFOUND" });
-const nobody: Resolver = { reverse: () => Promise.reject(nf()), lookup: () => Promise.reject(nf()) };
-const noRanges: RangeFetch = () => Promise.reject(new Error("no network in a test"));
 
 function deps(saturated = true, trip: ClientTrip = createClientTrip()): OverloadDeps {
   return {
     pressure: { saturated: () => Promise.resolve(saturated) },
     passes: createPassBook(),
-    crawlers: createCrawlerVerifier({ resolver: nobody, fetchRanges: noRanges }),
     clientIp,
     trip,
   };
