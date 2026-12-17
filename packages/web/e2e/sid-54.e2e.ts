@@ -64,6 +64,7 @@ const acceptReads = (): string[] => api.hits.filter((h) => h.startsWith("/v1/mot
 const noHorizontalScroll = (page: Page): Promise<boolean> => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 /** The button reached and pressed by keyboard: focused, left and re-entered with the Tab key, pressed with Enter. */
 async function pressByKeyboard(page: Page): Promise<void> {
+  await page.locator(BUTTON).waitFor({ state: "visible" });
   await page.locator(BUTTON).focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
@@ -92,6 +93,9 @@ describe("#54 AC2: nothing is asked or shown before the acceptance", () => {
     for (const js of [true, false]) {
       const { ctx, page, asked } = await open("de", 1200, js);
       expect(await page.locator(GATE).count()).toBe(1);
+      // the click script comes with the page's late scripts: with script the button shows once it has run
+      if (js) await page.locator(BUTTON).waitFor({ state: "visible" });
+      else await page.waitForLoadState("load");
       expect(await page.locator(BUTTON).isVisible()).toBe(js);
       expect(await page.locator(`${OUT} .sid-figures`).count()).toBe(0);
       expect(await page.locator(OUT).textContent()).toBe("");
@@ -109,7 +113,8 @@ describe("#54 AC3, AC5: accepted by keyboard at 375 px, in every language", () =
     expect(LIVE_LANGS.length).toBe(22);
     for (const lang of LIVE_LANGS) {
       const { ctx, page, asked } = await open(lang, 375);
-      expect(await page.evaluate(() => document.documentElement.lang), lang).toBe(lang);
+      // the page's language tag: the language itself or its regional form (pt-PT)
+      expect((await page.evaluate(() => document.documentElement.lang)).split("-")[0], lang).toBe(lang);
       expect(await noHorizontalScroll(page), `${lang}: before`).toBe(true);
       const reads = acceptReads().length;
       await pressByKeyboard(page);
