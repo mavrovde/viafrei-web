@@ -65,8 +65,9 @@ alone.
 - **One line per refusal** (owner 2026-12-17, viafrei-web#224; it narrows
   P5 to the requests that are served): each interim page the check answers
   writes one level-40 line `overload_refused` with the route template (never
-  the slug), `status` 503, a closed `reason` (`over_share`, or
-  `over_share_no_address`) and the class label as above. No address, hash
+  the slug), `status` 503, a `reason` and the class label as above. The reason set
+  is closed — exactly `over_share` and `over_share_no_address`; the logger
+  writes no other value — so it cannot carry data about a request. No address, hash
   or User-Agent is in it. Being level 40, it can reach `error_events`.
   A served or exempt request writes nothing. The access log shows an
   interim page only by its status code, as before.

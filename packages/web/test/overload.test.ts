@@ -21,7 +21,8 @@ import { clearHeldSitemaps, sitemapAnswer } from "../src/lib/sitemap-held.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
 import { pinnedPath } from "./pinned-source.js";
-import { setLogSink } from "../src/lib/log.js";
+import { formatLogLine, setLogSink } from "../src/lib/log.js";
+import { boundKey, maskLogText } from "../src/lib/log-mask.js";
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (rel: string): string => readFileSync(join(REPO, pinnedPath(rel)), "utf8");
@@ -123,10 +124,32 @@ describe("AC: the interim page under load, and never without it (P2)", () => {
       ["overload_refused", 40, "/:lang/state/:slug", 503, "over_share_no_address"],
     ]);
     expect(parsed[1]?.["agent"]).toBe("person");
+    // the data-steward's ruling of 2026-12-17: exactly these keys — the route template (`key`), the status, the closed
+    // reason and the class label (`agent`), beside the logger's own level, time and message; an address or a
+    // User-Agent added to the line turns this red
+    for (const l of parsed) expect(Object.keys(l).sort()).toEqual(["agent", "key", "kind", "level", "msg", "reason", "status", "time"]);
+    // and the mask every warn line passes before error_events (lib/log-mask.ts, the collector's rules too) leaves the
+    // route template, the reason and the label as they are
+    for (const l of parsed) {
+      for (const k of ["key", "reason", "agent"] as const) {
+        const v = String(l[k]);
+        expect(maskLogText(v), k).toBe(v);
+        expect(boundKey(v), k).toBe(v);
+      }
+    }
     for (const l of lines) {
       expect(l).not.toContain(SPOOF_IP);
       expect(l).not.toMatch(/curl|Mozilla|enercity|bayern/);
     }
+  });
+
+  it("the refusal line's reason is a closed word: any other value is dropped, so it cannot carry a request's data", () => {
+    const line = (reason: string, agent: string): Record<string, unknown> =>
+      JSON.parse(formatLogLine(40, { kind: "overload_refused", key: "/:lang/place/:slug", status: 503, reason: reason as "over_share", agent }, "m", () => 0)) as Record<string, unknown>;
+    expect(line("over_share", "person")["reason"]).toBe("over_share");
+    expect(line("over_share_no_address", "crawler:google")["agent"]).toBe("crawler:google");
+    for (const leak of ["203.0.113.7", "Mozilla/5.0", "over_share 203.0.113.7"]) expect(line(leak, "person")).not.toHaveProperty("reason");
+    for (const leak of ["Mozilla/5.0 (X11)", "person 203.0.113.7", "203.0.113.7"]) expect(line("over_share", leak)).not.toHaveProperty("agent");
   });
 
   it("not saturated: nobody is challenged, nothing is read but the pressure (always-challenge mutant)", async () => {
@@ -659,7 +682,10 @@ describe("the copy and the Datenschutz text (P6, P12)", () => {
     expect(privacy).toContain("Diese Summen enthalten keine IP-Adresse, keinen Prüfwert und keine Browserkennung");
     // viafrei-web#224: a refusal writes its own line, and the text says so (it said no single request was logged)
     expect(privacy).toContain("Beantwortet die Prüfung einen Abruf mit der Zwischenseite, schreibt die Website-Anwendung dazu eine Zeile in ihr Containerprotokoll");
-    expect(privacy).toContain("ebenfalls ohne IP-Adresse, Prüfwert und Browserkennung. Diese Zeilen können in die Tabelle der Fehlermeldungen (unten) eingehen.");
+    expect(privacy).toContain("ebenfalls ohne IP-Adresse, Prüfwert und Browserkennung. Diese Zeilen können in die Tabelle der Fehlermeldungen (unten) eingehen und werden dort wie unter „Fehlermeldungen unserer Dienste“ beschrieben nach 30 Tagen gelöscht.");
+    expect(read("packages/web/src/components/LegalPrivacy.astro")).toContain(`„<a href="#fehlermeldungen">Fehlermeldungen unserer Dienste</a>“ beschrieben nach 30 Tagen gelöscht.`);
+    expect(privacy).toContain("Ausgelieferte und ausgenommene Abrufe protokolliert die Prüfung nicht einzeln");
+    expect(privacy).not.toContain("Andere Abrufe protokolliert");
     expect(privacy).not.toContain("Darüber hinaus protokolliert die Prüfung keinen einzelnen Abruf");
     const record = read("packages/web/PRIVACY-overload.md").replace(/\n> ?/g, " ").replace(/\s+/g, " ");
     expect(record).toContain(`at most ${TRIP_LIMIT} database pages per client in a window of ${s} seconds`);
@@ -668,6 +694,7 @@ describe("the copy and the Datenschutz text (P6, P12)", () => {
     expect(record).toContain("The address itself is not kept.");
     expect(record).toContain("each interim page the check answers writes one level-40 line `overload_refused`");
     expect(record).not.toContain("no line is written per request");
+    expect(record).toContain("The reason set is closed — exactly `over_share` and `over_share_no_address`");
     expect(record).toContain(`requests in a window of ${s} seconds`);
     expect(record).toContain(`requests no more than ${TRIP_LIMIT} such pages in ${s} seconds`);
     expect(record).toContain(`for at most ${bound} connections at a time`);
