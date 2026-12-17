@@ -5585,6 +5585,12 @@
         "relation": "public.fuel_price_latest",
         "why": "the whole table is needed (the p step); no index, to keep its updates heap-only",
         "evidence": "Seq Scan rows 29,112, Rows Removed by Filter 4,334 (13 %), 782 buffers, 11.8 ms; the per-station max over all products is taken before the window; statement total 33 ms"
+      },
+      {
+        "statement": "api_line_in_timetable",
+        "relation": "public.routes",
+        "why": "a rare whole-table read: the name-match branch normalises every line name",
+        "evidence": "generic plan, args 'S1' and the transit families: the exists branch reads 1 row, 1 buffer; the name-match branch keeps 47 of 37,270 rows (37,223 removed), 389 buffers, 38.7 ms in total, mostly regexp_replace per row; 3.2 MB table; pg_stat_statements since 2026-11-14: 18 calls, mean 45 ms, max 174 ms; 0 calls in 26 probe windows"
       }
     ]
   }
