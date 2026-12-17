@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.15.1](https://github.com/mavrovde/viafrei-web/compare/v0.15.0...v0.15.1) (2026-12-17)
+
+
+### Documentation
+
+* **releasing:** a fault fixed by a test: commit is released by the next releasing commit ([#241](https://github.com/mavrovde/viafrei-web/issues/241)) ([e603fd3](https://github.com/mavrovde/viafrei-web/commit/e603fd301d6fff2d1364ce39ed61a89f5458dc09))
+
 ## [0.15.0](https://github.com/mavrovde/viafrei-web/compare/v0.14.4...v0.15.0) (2026-12-17)
 
 
