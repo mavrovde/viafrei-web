@@ -1833,9 +1833,7 @@
     "terms": "felhasználási feltételeket",
     "noScript": "A foglaltság csak a kattintás után töltődik be, ehhez JavaScript szükséges.",
     "loading": "Foglaltság betöltése …",
-    "error": "A foglaltság jelenleg nem érhető el.",
-    "none": "Ezekhez a kamionparkolókhoz jelenleg nincs foglaltsági adat.",
-    "notice": "Az adatok pontatlanok, hiányosak vagy elavultak lehetnek; szavatosság nélkül. A ViaFrei {terms}, 2. szakasz, érvényesek."
+    "notice": "Kamionparkolók foglaltsága: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Az adatok pontatlanok, hiányosak vagy elavultak lehetnek; szavatosság nélkül. A ViaFrei felhasználási feltételeket, 2. szakasz, érvényesek: {url}"
   },
   "pager": {
     "more": "További indulások",

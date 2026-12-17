@@ -1923,9 +1923,7 @@
     "terms": "warunki korzystania",
     "noScript": "Zajętość jest wczytywana dopiero po kliknięciu, do czego potrzebny jest JavaScript.",
     "loading": "Wczytywanie zajętości …",
-    "error": "Zajętość jest teraz niedostępna.",
-    "none": "Dla tych parkingów dla ciężarówek nie zgłoszono teraz zajętości.",
-    "notice": "Dane mogą być niedokładne, niepełne lub nieaktualne; bez gwarancji. Obowiązują {terms} ViaFrei, sekcja 2."
+    "notice": "Zajętość parkingów dla ciężarówek: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Dane mogą być niedokładne, niepełne lub nieaktualne; bez gwarancji. Obowiązują warunki korzystania ViaFrei, sekcja 2: {url}"
   },
   "pager": {
     "more": "Więcej odjazdów",

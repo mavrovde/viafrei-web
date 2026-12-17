@@ -5,24 +5,28 @@
  *  - GET (and every other method) is a 405; a request without the click's token, or with a stale version, is a 403 and
  *    the API is NOT asked; a malformed request is a 400, not asked either;
  *  - with the token, `/v1/parking-options` is read once at the card's point with `accept_terms` (the token as the API's
- *    `meta.terms` names it), and the asked sites' figures, the notice and their source lines are answered,
- *    `private, no-store`, `noindex`; a failed or refused read is a 502;
+ *    `meta.terms` names it), and the asked sites' figures, the terms' note and their source lines are answered,
+ *    `private, no-store`, `noindex`; a failed or refused read is a 502, and the script then shows nothing;
+ *  - #54: the note is the data steward's condition note verbatim, the source line the API's SID attribution (AC3); no figure is an
+ *    empty block, no zero and no line saying so (AC6); a failed read leaves no error text in the card (AC4);
  *  - the lorry card of a place carries the gate (no figure) where the API withholds one; the script holds no storage
  *    call and asks only `/fragment/sid`.
  */
-import { first } from "@viafrei/design/testing";
+import { all, first, text, type El } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { carriesSid, SID_ACCEPT, SID_DEADLINE_MS, SID_JS, SID_ROUTE, sidGateHtml, sidRoadGateHtml, sidRoute } from "../src/lib/sid.js";
+import { carriesSid, SID_ACCEPT, SID_DEADLINE_MS, SID_JS, SID_ROUTE, sidFiguresHtml, sidGateHtml, sidRoadGateHtml, sidRoute } from "../src/lib/sid.js";
+import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { createApiCache } from "../src/api/cache.js";
+import { SID_CREDIT, SID_FAMILY } from "../e2e/api-world-sid.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
 
 const AT = "50.940000,6.957500";
+/** A literal for a RegExp. */
 type Row = Record<string, unknown>;
 const recorded = snapshotOf<{ data: Row[]; meta: Record<string, unknown> }>("listParkingOptions")!;
-const SID_FAMILY = "toll_collect_sid";
 const site = (id: string, name: string, occupancy: Row | null, termsRequired: boolean): Row => ({ ...recorded.data[0], id, name, kind: "truck", sourceFamily: SID_FAMILY, termsRequired, occupancy, distanceM: 900 });
-const SID_CREDIT = { family: SID_FAMILY, domain: "parking", publisher: "Toll Collect GmbH", text: "Lkw-Stellplatzbelegung: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek", licence: "Nutzungsbedingungen", licenceUrl: "https://viafrei.de/terms#sid", shareAlike: false, termsUrl: "https://viafrei.de/terms#sid", sourceUrl: null };
 /** The API's answer: with `accept_terms` the figures, without it the rows withheld. */
 const answer = (url: URL): MockReply => {
   const accepted = url.searchParams.get("accept_terms") === SID_ACCEPT;
@@ -84,7 +88,7 @@ describe("#707: POST /fragment/sid", () => {
     const r = await sidRoute(post({ at: AT, ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o);
     expect(r.status).toBe(200);
     const body = await r.text();
-    expect(body).toMatch(/^<div class="sid-figures"><ul class="pcard__list"><li>[^<]*<span translate="no">Rastplatz Sidfeld<\/span>[^]*987[^]*<\/li><\/ul><p class="tile__licence">[^]*<a href="\/terms#sid">Nutzungsbedingungen<\/a>/u);
+    expect(body).toMatch(/^<div class="sid-figures"><ul class="pcard__list"><li>[^<]*<span translate="no">Rastplatz Sidfeld<\/span>[^]*987[^]*<\/li><\/ul><p class="tile__licence">[^]*<a href="\/terms#sid">https:\/\/viafrei\.de\/terms#sid<\/a><\/p>/u);
     expect(body).not.toContain("Rastplatz Nord");
     expect(body).toContain("Stellplatz-Informationsdienst (SID)");
     expect(body).not.toContain("OpenStreetMap");
@@ -108,17 +112,84 @@ describe("#707: POST /fragment/sid", () => {
     expect(m.calls.map((c) => [c.operationId, c.url.pathname.endsWith("/v1/motorways/A7/parking-options"), c.url.searchParams.get("accept_terms")])).toEqual([["listMotorwayParking", true, SID_ACCEPT]]);
   });
 
-  it("a site the API still withholds, or none asked of it, is the 'none' line, never a figure", async () => {
-    const { o } = api((url) => {
+  it("#54 AC6: a site the API still withholds, none asked of it, or a reading with no figure: an empty block, nothing shown, never a zero", async () => {
+    const withheld = api((url) => {
       const a = answer(url) as { status: number; body: { data: Row[]; meta: Row } };
       return { status: 200, body: { ...a.body, data: a.body.data.map((x) => ({ ...x, termsRequired: true, occupancy: null })) } };
     });
-    const body = await (await sidRoute(post({ at: AT, ids: "sid:4711", lang: "en", accept: SID_ACCEPT }), o)).text();
-    expect(body).toMatch(/^<div class="sid-figures"><p class="pcard__note">[^<]+<\/p><p class="tile__licence">/u);
-    expect(first(body, 'a[href="/en/terms#sid"]')).not.toBeNull();
+    const empty = api((url) => {
+      const a = answer(url) as { status: number; body: { data: Row[]; meta: Row } };
+      return { status: 200, body: { ...a.body, data: a.body.data.map((x) => ({ ...x, occupancy: { free: null, total: null, state: null } })) } };
+    });
+    for (const [o, ids] of [[withheld.o, "sid:4711"], [api().o, "sid:9999"], [empty.o, "sid:4711"]] as const) {
+      const r = await sidRoute(post({ at: AT, ids, lang: "en", accept: SID_ACCEPT }), o);
+      expect(r.status).toBe(200);
+      expect(await r.text()).toBe('<div class="sid-figures"></div>');
+    }
+    // a stated full site is a figure (a state), not the empty block
+    expect(all(sidFiguresHtml("de", [site("sid:1", "Voll", { free: 0, total: 40, state: "full" }, false)], ""), ".sid-figures li").length).toBe(1);
+    // the copy holds no line for "no figure" or "failed" in any language
+    for (const lang of LANGS) expect(Object.keys(BLOCKS_COPY[lang].sid), lang).toEqual(["head", "button", "accept", "terms", "noScript", "loading", "notice"]);
   });
 
-  it("a refused or failed read: 502 (the card's error line)", async () => {
+  it("#54 AC1 (ruling): each figure carries its reading time; a row without one shows none", () => {
+    const now = new Date("2026-12-17T13:10:00Z");
+    const html = sidFiguresHtml("de", [site("sid:4711", "Rastplatz Sidfeld", { state: "open", free: 9, total: 40, observedAt: "2026-12-17T13:05:00Z" }, false), site("sid:4712", "Rastplatz Nord", { state: "open", free: 3, total: 40 }, false)], "", now);
+    const [one, two] = all(html, ".sid-figures li");
+    const t = one === undefined ? null : first(one, "time");
+    expect(t?.attrs["datetime"]).toBe("2026-12-17T13:05:00.000Z");
+    expect(t === null ? "" : text(t)).toBe("Stand 14:05");
+    expect(two === undefined ? "missing" : all(two, "time").length).toBe(0);
+    for (const lang of LANGS) {
+      const t = first(sidFiguresHtml(lang, [site("sid:4711", "S", { state: "open", free: 9, total: 40, observedAt: "2026-12-17T13:05:00Z" }, false)], "", now), ".sid-figures li time");
+      const [pre, post] = BLOCKS_COPY[lang].mw.page.stand.split("{t}");
+      const shown = t === null ? "" : text(t);
+      expect(shown.startsWith(pre ?? "") && shown.endsWith(post ?? "") && /\d/u.test(shown), `${lang}: ${shown}`).toBe(true);
+    }
+  });
+
+  it("#54 AC3: beside the figures the data steward's condition note, verbatim (de, en); every language keeps the source, section 2 and the link", () => {
+    // the ruling (web#54, the data steward's comment of 2026-12-17) and the source register's `toll_collect_sid` condition
+    // note: written out here, not read from the copy the page renders
+    const RULED = {
+      de: "Lkw-Stellplatzbelegung: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Die Angaben können ungenau, unvollständig oder veraltet sein; keine Gewähr. Es gelten die Nutzungsbedingungen, Abschnitt 2: https://viafrei.de/terms#sid",
+      en: "Truck-parking occupancy: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's terms of use, section 2, apply: https://viafrei.de/en/terms#sid",
+    } as const;
+    const note = (lang: (typeof LANGS)[number]): El | null => first(sidFiguresHtml(lang, [site("sid:4711", "Rastplatz Sidfeld", { state: "open", free: 987, total: 1000 }, false)], ""), ".sid-figures p.tile__licence");
+    for (const lang of ["de", "en"] as const) {
+      const p = note(lang);
+      expect(p === null ? "" : text(p), lang).toBe(RULED[lang]);
+    }
+    for (const lang of LANGS) {
+      const p = note(lang);
+      const shown = p === null ? "" : text(p);
+      const href = lang === "de" ? "/terms#sid" : `/${lang}/terms#sid`;
+      const a = p === null ? null : first(p, "a");
+      expect(a?.attrs["href"], lang).toBe(href);
+      expect(a === null ? "" : text(a), lang).toBe(`https://viafrei.de${href}`);
+      expect(shown.endsWith(`: https://viafrei.de${href}`), lang).toBe(true);
+      expect(shown, lang).toContain(": Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. ");
+      expect(shown, lang).toMatch(/\b2\b/u);
+      if (lang !== "de") expect(shown, lang).not.toContain("keine Haftung");
+    }
+    expect(note("de") === null ? "" : text(note("de")!)).not.toContain("keine Haftung");
+  });
+
+  it("#54 AC3: the source line under the figures is the API's SID attribution, the ruling's line in full", async () => {
+    const { o } = api();
+    const body = await (await sidRoute(post({ at: null, road: "A7", ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o)).text();
+    // the ruling's attribution line, whole, linked to the provider's conditions (the API's licence link)
+    const LINE = "Lkw-Stellplätze: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek, Nutzungsbedingungen Version 1.0 (Stand 10.04.2026)";
+    const credits = all(body, ".sid-figures p.credit");
+    expect(credits.length).toBe(1);
+    const [credit] = credits;
+    const links = credit === undefined ? [] : all(credit, "a");
+    expect(links[0] === undefined ? "" : text(links[0])).toBe(LINE);
+    expect(SID_CREDIT.text).toBe(LINE);
+    expect(links.map((a) => a.attrs["href"])).toEqual(["https://company.toll-collect.de/static/media/dokumente/sid/agb-sid.pdf", "https://company.toll-collect.de/static/media/dokumente/sid/agb-sid.pdf"]);
+  });
+
+  it("a refused or failed read: 502, and the script shows no error text (#54 AC4)", async () => {
     for (const s of [403, 503]) {
       const { o } = api(() => problem(s, "x"));
       expect((await sidRoute(post({ at: AT, ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o)).status, String(s)).toBe(502);
@@ -152,6 +223,10 @@ describe("#707: the click script", () => {
   it("is shipped minified, asks only /fragment/sid, stores nothing, waits at most two seconds", () => {
     expect(INLINE_SCRIPTS.sid).toContain("/fragment/sid");
     expect(INLINE_SCRIPTS.sid).toContain("sid-figures");
+    // #54 AC4: a failed read clears the output, no error line anywhere
+    expect(SID_JS).not.toContain("data-sid-error");
+    expect(INLINE_SCRIPTS.sid).not.toContain("data-sid-error");
+    expect(sidGateHtml("de", AT, ["sid:1"])).not.toContain("data-sid-error");
     expect(SID_JS).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|sendBeacon/);
     expect(SID_JS).toContain(`setTimeout(function () { ctl.abort(); }, ${String(SID_DEADLINE_MS)})`);
     expect(carriesSid('<div class="sid-gate" data-sid-ids="1">')).toBe(true);

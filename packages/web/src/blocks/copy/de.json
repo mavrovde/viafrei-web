@@ -1833,9 +1833,7 @@
     "terms": "Nutzungsbedingungen",
     "noScript": "Die Belegung wird erst nach dem Klick geladen; dafür ist JavaScript nötig.",
     "loading": "Belegung wird geladen …",
-    "error": "Die Belegung ist gerade nicht verfügbar.",
-    "none": "Für diese Lkw-Parkplätze liegt gerade keine Belegung vor.",
-    "notice": "Die Angaben können ungenau, unvollständig oder veraltet sein; keine Gewähr. Es gelten die {terms}, Abschnitt 2."
+    "notice": "Lkw-Stellplatzbelegung: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Die Angaben können ungenau, unvollständig oder veraltet sein; keine Gewähr. Es gelten die Nutzungsbedingungen, Abschnitt 2: {url}"
   },
   "pager": {
     "more": "Weitere Abfahrten",

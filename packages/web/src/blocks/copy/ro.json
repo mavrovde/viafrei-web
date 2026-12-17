@@ -1878,9 +1878,7 @@
     "terms": "condițiile de utilizare",
     "noScript": "Gradul de ocupare se încarcă doar după clic, pentru care este nevoie de JavaScript.",
     "loading": "Se încarcă gradul de ocupare …",
-    "error": "Gradul de ocupare nu este disponibil acum.",
-    "none": "Pentru aceste parcări de camioane nu este raportat acum niciun grad de ocupare.",
-    "notice": "Datele pot fi inexacte, incomplete sau depășite; fără garanție. Se aplică {terms} ViaFrei, secțiunea 2."
+    "notice": "Gradul de ocupare al parcărilor pentru camioane: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Datele pot fi inexacte, incomplete sau depășite; fără garanție. Se aplică condițiile de utilizare ViaFrei, secțiunea 2: {url}"
   },
   "pager": {
     "more": "Mai multe plecări",

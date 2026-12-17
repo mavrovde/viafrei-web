@@ -1915,9 +1915,7 @@
     "terms": "naudojimo sąlygomis",
     "noScript": "Užimtumas įkeliamas tik po spustelėjimo, tam reikia JavaScript.",
     "loading": "Įkeliamas užimtumas …",
-    "error": "Užimtumas šiuo metu nepasiekiamas.",
-    "none": "Šiuo metu šioms sunkvežimių aikštelėms užimtumas nepranešamas.",
-    "notice": "Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei {terms}, 2 skirsnis."
+    "notice": "Sunkvežimių stovėjimo aikštelių užimtumas: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei naudojimo sąlygomis, 2 skirsnis: {url}"
   },
   "pager": {
     "more": "Daugiau išvykimų",

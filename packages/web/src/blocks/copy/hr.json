@@ -1878,9 +1878,7 @@
     "terms": "uvjete korištenja",
     "noScript": "Popunjenost se učitava tek nakon klika, za što je potreban JavaScript.",
     "loading": "Učitavanje popunjenosti …",
-    "error": "Popunjenost trenutačno nije dostupna.",
-    "none": "Za ova parkirališta za kamione trenutačno nema podataka o popunjenosti.",
-    "notice": "Podaci mogu biti netočni, nepotpuni ili zastarjeli; bez jamstva. Vrijede {terms} ViaFreija, odjeljak 2."
+    "notice": "Popunjenost parkirališta za kamione: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Podaci mogu biti netočni, nepotpuni ili zastarjeli; bez jamstva. Vrijede uvjete korištenja ViaFreija, odjeljak 2: {url}"
   },
   "pager": {
     "more": "Više polazaka",

@@ -10,10 +10,12 @@
  *
  *  - the script below shows the button (it is `hidden` without script: nothing can be clicked, so nothing is loaded),
  *    and on a click POSTs `{ at | road, ids, lang, accept }` to `/fragment/sid`, with a 2 s deadline (the owner's two-second
- *    ceiling: a slow answer is that card's error line, and the button can be clicked again);
+ *    ceiling: a slow, failed or refused answer leaves the card as it was, with no error text, and the button can be
+ *    clicked again, #54 AC4);
  *  - `/fragment/sid` reads `/v1/parking-options` at that point, or `/v1/motorways/{road}/parking-options` (the read the
  *    motorway card was written from, `listMotorwayParking`), with `accept_terms` (the click's token, as the meta's `terms`
- *    names it) and answers the figures of the asked sites, the notice and their source lines. Without the token it
+ *    names it) and answers the figures of the asked sites, the terms' note (section 2 e, verbatim, #54 AC3) and their
+ *    source lines; with no figure it answers an empty block, nothing shown (#54 AC6). Without the token it
  *    refuses with a 403 before the API is asked. A read with `accept_terms` is the visitor's own: the API cache never
  *    keeps it (`CONSENT_PARAM`).
  *
@@ -27,10 +29,11 @@ import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { SETTINGS } from "./settings.js";
 import type { ApiCache } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
-import { contextOf, creditsOf, readBlock } from "../blocks/common.js";
-import { BLOCKS_COPY } from "../blocks/copy.js";
+import { berlinWhen, contextOf, creditsOf, readBlock } from "../blocks/common.js";
+import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { parkingRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 import { cappedBody } from "./capped-body.js";
+import { SITE_ORIGIN } from "../site/endpoints.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
@@ -92,7 +95,7 @@ function gateHtml(lang: Lang, where: Where, ids: readonly string[]): string {
     `<p class="pcard__note"><strong>${esc(c.head)}</strong></p>` +
     `<p class="sid-gate__accept"><button type="button" class="sid-gate__btn" hidden>${esc(c.button)}</button> ${withTerms(lang, c.accept)}</p>` +
     `<noscript><p class="pcard__note">${esc(c.noScript)}</p></noscript>` +
-    `<div class="sid-gate__out" aria-live="polite" data-sid-loading="${esc(c.loading)}" data-sid-error="${esc(c.error)}"></div>` +
+    `<div class="sid-gate__out" aria-live="polite" data-sid-loading="${esc(c.loading)}"></div>` +
     `</div>`
   );
 }
@@ -123,11 +126,35 @@ async function fieldsOf(req: Request): Promise<Fields | null> {
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** The fragment after the click: the asked sites' figures, the notice, their source lines. */
-export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string): string {
-  const c = BLOCKS_COPY[lang].sid;
-  const lines = rows.filter((x) => isObj(x["occupancy"])).map((x) => parkingRow(lang, "lorry", x));
-  return `<div class="sid-figures">${lines.length === 0 ? `<p class="pcard__note">${esc(c.none)}</p>` : `<ul class="pcard__list">${lines.join("")}</ul>`}<p class="tile__licence">${withTerms(lang, c.notice)}</p>${credits}</div>`;
+/** A reading that says something: a free count or a state (an empty reading is no figure, never a zero). */
+const hasFigure = (o: unknown): boolean => isObj(o) && ((typeof o["free"] === "number" && Number.isFinite(o["free"])) || (typeof o["state"] === "string" && o["state"] !== ""));
+
+/**
+ * The condition note beside the figures, verbatim as the data steward's ruling on #54 words it (the source register's
+ * `toll_collect_sid` condition note: de and en as written there; the other languages its translation, the source named
+ * as in German, section 2 and the link kept). Its `{url}` is the terms' section 2, written out and linked.
+ */
+export function sidNoteHtml(lang: Lang): string {
+  const [a, b] = BLOCKS_COPY[lang].sid.notice.split("{url}");
+  const path = sidTermsPath(lang);
+  return `${esc(a ?? "")}<a href="${esc(path)}">${esc(SITE_ORIGIN + path)}</a>${esc(b ?? "")}`;
+}
+
+/** A row's reading time (the data steward's ruling on #54: the figures are a 5-minute snapshot, so their time shows). */
+function readingAt(lang: Lang, occ: unknown, now: Date): string {
+  const at = isObj(occ) && typeof occ["observedAt"] === "string" ? new Date(occ["observedAt"]) : null;
+  if (at === null || Number.isNaN(at.getTime())) return "";
+  return ` · <time datetime="${esc(at.toISOString())}">${esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, at, now) }))}</time>`;
+}
+
+/**
+ * The fragment after the click: the asked sites' figures, each with its reading time, the ruling's condition note verbatim with the link to section 2, their
+ * source lines. No figure: an empty block, nothing shown (no zero, no line saying so: #54 AC6).
+ */
+export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string, now: Date = new Date()): string {
+  const lines = rows.filter((x) => hasFigure(x["occupancy"])).map((x) => parkingRow(lang, "lorry", x).replace(/<\/li>$/u, `${readingAt(lang, x["occupancy"], now)}</li>`));
+  if (lines.length === 0) return `<div class="sid-figures"></div>`;
+  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence">${sidNoteHtml(lang)}</p>${credits}</div>`;
 }
 
 export type SidOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
@@ -189,7 +216,7 @@ document.addEventListener("click", function (e) {
     g.removeAttribute("aria-busy");
   }).catch(function () {
     clearTimeout(timer);
-    out.textContent = out.getAttribute("data-sid-error") || "";
+    out.textContent = "";
     b.disabled = false;
     g.removeAttribute("aria-busy");
   });

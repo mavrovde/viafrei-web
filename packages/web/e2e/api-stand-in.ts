@@ -17,6 +17,9 @@
  * station placed (`fullFuelBoard`), where the e2e world's board holds three Länder and two unplaced stations.
  * `refreshAuth` (#1065) answers `POST /v1/refreshes` as viafrei-api does: 201 for a request carrying exactly that
  * `authorization`, 401 for any other (the site key is required); `refreshes` keeps each accepted body.
+ * `sid` (#54): a motorway's parking read carries two Toll Collect SID sites (`api-world-sid.ts`), withheld until the
+ * read carries `accept_terms`; its `mode` is read at each request, so a suite can switch it between clicks: `figures`,
+ * `none` (no reading), `fail` (the accepted read is a 500).
  */
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -26,6 +29,7 @@ import { equalOver } from "./api-world-equal.js";
 import { inGerman } from "./api-world-german.js";
 import { setMotorwayScale } from "./api-world-motorway.js";
 import { attributionOf, recordedLicenceUrl, servedCredits, withRouteColours } from "./api-world-station.js";
+import { SID_READ, withSid, type SidMode } from "./api-world-sid.js";
 
 /** An object the stand-in's `POST /v1/spot` finds at its point, and its page path under the language (`<kind>/<slug>`). */
 export type StandInSpot = { readonly lat: number; readonly lon: number; readonly path: string; readonly label: string };
@@ -207,7 +211,7 @@ function withRecordedLicences(body: Envelope): Envelope {
 
 const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp; readonly nowUnanswered?: readonly string[]; readonly equalData?: boolean; readonly fuelBoard?: "full" } = {}): Promise<ApiStandIn> {
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp; readonly nowUnanswered?: readonly string[]; readonly equalData?: boolean; readonly fuelBoard?: "full"; readonly sid?: { mode: SidMode } } = {}): Promise<ApiStandIn> {
   // the world's size: production's heaviest motorway pages (#1061, #1064), or the e2e scale every other suite reads
   setMotorwayScale(o.scale === "production");
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
@@ -255,6 +259,11 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
       });
       return;
     }
+    // `sid` in `fail`: the click's read (with `accept_terms`) cannot be answered
+    if (o.sid?.mode === "fail" && SID_READ.test(pathname) && new URLSearchParams((req.url ?? "").split("?")[1] ?? "").has("accept_terms")) {
+      res.writeHead(500, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "internal error", status: 500 }));
+      return;
+    }
     const roadRead = ROAD_READ.test((req.url ?? "").split("?")[0] ?? "");
     // `exits: "down"`: the exit catalogue cannot answer (a fresh API whose live read of the location code list fails)
     const exitRead = (req.url ?? "").split("?")[0] === "/v1/catalogue/exits";
@@ -274,7 +283,9 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           const boarded = o.fuelBoard === "full" && world !== null && r.status === 200 && url.pathname === "/v1/fuel/board" ? { ...world, data: fullFuelBoard().data } : world;
           const spotted0 = boarded === null || r.status !== 200 ? boarded : withSpots(boarded, url.pathname, url.searchParams, o.spots ?? []);
           // Release B (96a85c80): each departure row with its route's colours
-          const spotted = spotted0 === null ? spotted0 : { ...spotted0, data: withRouteColours(spotted0.data) };
+          const coloured = spotted0 === null ? spotted0 : { ...spotted0, data: withRouteColours(spotted0.data) };
+          // `sid` (#54): a motorway's parking read with its SID sites, withheld or (accepted) with the mode's figures
+          const spotted = coloured === null || o.sid === undefined || r.status !== 200 || !SID_READ.test(url.pathname) ? coloured : withSid(coloured, url.searchParams, o.sid.mode);
           // `roads: "empty"`: the API holds no road — an empty catalogue, and every road's situations an empty list
           const body = spotted === null || !roadRead || o.roads !== "empty" || typeof spotted.data !== "object" || spotted.data === null ? spotted : { ...spotted, data: { ...(spotted.data as object), items: [], ...("total" in (spotted.data as object) ? { total: 0 } : {}) } };
           if (body === null) {
