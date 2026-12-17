@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  BUDGETS_FILE, DEFAULT_WINDOW_S, OPS_PATH, READ_TIMEOUT_MS, SEQ_SCAN_MAX_ROWS, SRC_DIR, calledEndpoints, judge, parseBudgets, parseStatements, readOps, runGate,
+  BUDGETS_FILE, DEFAULT_MIN_EXERCISED, DEFAULT_REPLAN_MAX_SHARE, DEFAULT_REPLAN_MIN_CALLS, DEFAULT_RULES, rulesOf, DEFAULT_WINDOW_S, MIN_ROW_BYTES, OPS_PATH, READ_TIMEOUT_MS, SEQ_SCAN_MAX_ROWS, SRC_DIR, calledEndpoints, checkAcceptedVersion, judge, parseAcceptedScans, parseBudgets, parseStatements, readApiVersion, readOps, readOpsFile, runGate,
   type OpsFetch, type StatementBudgets,
 } from "../scripts/api-plan-gate.js";
 
@@ -42,6 +42,8 @@ const budgets: StatementBudgets = {
   "/v1/fuel-options": { statements: { api_lorry_rules: { execMsPerCall: 1 }, api_schema_facts: { execMsPerCall: 0.5 } } },
 };
 const called = ["/v1/fuel-options", "/v1/germany"];
+/** A statement re-planned on every one of its calls, over the rule's floor: the defect rule 1 is for. */
+const EVERY_CALL = { calls: 400, plans: 400 };
 const run = (b: unknown, bud: StatementBudgets = budgets, c: readonly string[] = called) => judge(parseStatements(b), bud, c);
 
 describe("the contract fixture", () => {
@@ -57,27 +59,65 @@ describe("the contract fixture", () => {
       seqScans: [{ relation: "public.lorry_rules", bytes: 106_496, rows: 1312 }],
     });
   });
-  it("as published, is red on the lorry rules' plan and leaves the unheld schema facts unjudged", () => {
+  it("as published, is green: the lorry rules' one plan in 7 calls is under the re-plan floor; the schema facts, never called in it, were not exercised", () => {
     const v = run(example.response);
-    expect(v.code).toBe(1);
-    expect(v.lines).toContain("✗ /v1/fuel-options api_lorry_rules: re-planned 14.3 % (1 plans in 7 calls)");
-    expect(v.lines).toContain("? /v1/fuel-options api_schema_facts: the database holds no statistics for it at the window's end (held: false), not judged");
+    expect(v.code).toBe(0);
+    expect(v.lines.some((l) => /^ {2}api_lorry_rules +7 +1 +14\.3 %/u.test(l))).toBe(true);
+    expect(v.lines.some((l) => /^ {2}api_schema_facts +0 {2}not exercised in the window$/u.test(l))).toBe(true);
+    expect(v.lines).toContain("  1 statement(s) not exercised in the window: plans judged, figures not");
+    expect(v.lines.some((l) => l.startsWith("?"))).toBe(false);
   });
 });
 
 describe("green", () => {
-  it("every statement planned once, no large scan, no temp blocks, inside its budget", () => {
+  it("no statement re-planned on most of its calls, no large scan, no temp blocks, inside its budget", () => {
     const v = run(answer());
     expect(v.code).toBe(0);
     expect(v.lines.at(-1)).toMatch(/^✓ api plan gate: 2 endpoint/u);
   });
 });
 
-describe("AC1: re-planned 0 %", () => {
-  it("one plan in a window of calls is red, naming the statement and the share", () => {
-    const v = run(answer({ api_lookup_eva: { plans: 1 } }));
+describe("AC1: no statement re-planned on most of its calls (the API lane, 2026-12-17)", () => {
+  it(`defaults: at least ${String(DEFAULT_REPLAN_MIN_CALLS)} calls, more than ${String(DEFAULT_REPLAN_MAX_SHARE * 100)} % of them re-planned`, () => {
+    expect([DEFAULT_REPLAN_MIN_CALLS, DEFAULT_REPLAN_MAX_SHARE]).toEqual([200, 0.5]);
+  });
+  it("a plan on every call is red, naming the statement, the share and the limit", () => {
+    const v = run(answer({ api_lookup_eva: EVERY_CALL }));
     expect(v.code).toBe(1);
-    expect(v.lines).toContain("✗ /v1/germany api_lookup_eva: re-planned 0.8 % (1 plans in 118 calls)");
+    expect(v.lines).toContain("✗ /v1/germany api_lookup_eva: re-planned 100.0 % (400 plans in 400 calls), over the 50.0 % allowed");
+  });
+  it("a live database's groups pass: 16 after an ANALYZE plus 16 connections' five custom plans in 200 calls (48 %)", () => {
+    expect(run(answer({ api_lookup_eva: { calls: 200, plans: 96 } })).code).toBe(0);
+  });
+  it("the share boundary: half the calls passes, one plan more is red", () => {
+    expect(run(answer({ api_lookup_eva: { calls: 200, plans: 100 } })).code).toBe(0);
+    expect(run(answer({ api_lookup_eva: { calls: 200, plans: 101 } })).code).toBe(1);
+  });
+  it("the calls floor: under it a plan on every call is not judged (the custom-plan phase), at it it is", () => {
+    expect(run(answer({ api_lookup_eva: { calls: 199, plans: 199 } })).code).toBe(0);
+    expect(run(answer({ api_lookup_eva: { calls: 200, plans: 200 } })).code).toBe(1);
+  });
+  it("the settings move both limits", () => {
+    const strict = { ...DEFAULT_RULES, replanMinCalls: 1, replanMaxShare: 0 };
+    expect(judge(parseStatements(answer({ api_lookup_eva: { plans: 1 } })), budgets, called, strict).code).toBe(1);
+    expect(judge(parseStatements(answer({ api_lookup_eva: { calls: 200, plans: 150 } })), budgets, called, { ...DEFAULT_RULES, replanMaxShare: 0.75 }).code).toBe(0);
+  });
+  it("each setting is read from the environment and checked; a bad one is a 2", async () => {
+    expect(rulesOf({})).toEqual(DEFAULT_RULES);
+    expect(rulesOf({ PLAN_GATE_REPLAN_MIN_CALLS: "50", PLAN_GATE_REPLAN_MAX_SHARE: "0", PLAN_GATE_MIN_EXERCISED: "1" })).toEqual({ minExercised: 1, replanMinCalls: 50, replanMaxShare: 0 });
+    const env = { VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
+    const fetchImpl: OpsFetch = () => Promise.resolve({ status: 200, json: () => Promise.resolve(answer()) });
+    for (const [k, bad, why] of [
+      ["PLAN_GATE_REPLAN_MIN_CALLS", "0", "a whole number of calls, at least 1"],
+      ["PLAN_GATE_REPLAN_MIN_CALLS", "2.5", "a whole number of calls, at least 1"],
+      ["PLAN_GATE_REPLAN_MIN_CALLS", "", "a whole number of calls, at least 1"],
+      ["PLAN_GATE_REPLAN_MAX_SHARE", "1", "a share of at least 0 and under 1"],
+      ["PLAN_GATE_REPLAN_MAX_SHARE", "-0.1", "a share of at least 0 and under 1"],
+      ["PLAN_GATE_REPLAN_MAX_SHARE", "x", "a share of at least 0 and under 1"],
+    ] as const) {
+      const v = await runGate({ env: { ...env, [k]: bad }, fetchImpl, budgetsJson: JSON.stringify(budgets), called });
+      expect(v, `${k}=${bad}`).toEqual({ code: 2, lines: [`✗ api plan gate: could not check — ${k} must be ${why}, got ${bad}`] });
+    }
   });
 });
 
@@ -90,11 +130,117 @@ describe("AC2: no sequential scan over 10 000 rows, no temp blocks", () => {
     expect(over.lines).toContain("✗ /v1/fuel-options api_lorry_rules: sequential scan on public.lorry_rules (10001 rows)");
     expect(run(answer(scan(10_000))).code).toBe(0);
   });
+  it("a scan with no row estimate is judged by its relation's bytes: too small to hold over the limit passes", () => {
+    expect(MIN_ROW_BYTES).toBe(28);
+    const small = (bytes: number) => ({ api_lorry_rules: { seqScans: [{ relation: "control.family_status_sources", bytes, rows: null }] } });
+    // 16 KB, production's family_status_sources (2026-12-17): at most 585 rows
+    expect(run(answer(small(16_384))).code).toBe(0);
+    expect(run(answer(small(SEQ_SCAN_MAX_ROWS * MIN_ROW_BYTES - 1))).code).toBe(0);
+    // from 280 000 bytes it could hold more: unknown, not judged
+    const big = run(answer(small(SEQ_SCAN_MAX_ROWS * MIN_ROW_BYTES)));
+    expect(big.code).toBe(2);
+    expect(big.lines).toContain("? /v1/fuel-options api_lorry_rules: sequential scan on control.family_status_sources of unknown size (rows: null), not judged");
+  });
   it("temp blocks read or written are red", () => {
     const read = run(answer({ api_lookup_eva: { tempBlocksRead: 3 } }));
     expect(read.code).toBe(1);
     expect(read.lines).toContain("✗ /v1/germany api_lookup_eva: 3 temp blocks (3 read, 0 written)");
     expect(run(answer({ api_lookup_eva: { tempBlocksWritten: 2 } })).lines).toContain("✗ /v1/germany api_lookup_eva: 2 temp blocks (0 read, 2 written)");
+  });
+});
+
+describe("AC2: accepted scans, bound to the API version they were measured on", () => {
+  const big = { api_lorry_rules: { seqScans: [{ relation: "public.lorry_rules", bytes: 106_496, rows: 20_000 }] } };
+  const entry = { statement: "api_lorry_rules", relation: "public.lorry_rules", kind: "never-executed", why: "never executed", evidence: "EXPLAIN ANALYZE: never executed" };
+  const raw = { $acceptedScans: { api: "v2.14.0", measured: "2026-12-17", scans: [entry] } };
+  const accepted = parseAcceptedScans(raw);
+
+  it("an accepted scan is not red and is named in the report; another scan of the same statement still is", () => {
+    const v = judge(parseStatements(answer(big)), budgets, called, DEFAULT_RULES, accepted);
+    expect(v.code).toBe(0);
+    expect(v.lines).toContain("  1 large scan(s) accepted (measured on viafrei-api 2.14.0): api_lorry_rules public.lorry_rules (never-executed: never executed)");
+    const other = judge(parseStatements(answer({ api_lorry_rules: { seqScans: [{ relation: "public.other", bytes: 106_496, rows: 20_000 }] } })), budgets, called, DEFAULT_RULES, accepted);
+    expect(other.lines).toContain("✗ /v1/fuel-options api_lorry_rules: sequential scan on public.other (20000 rows)");
+    // without the list, the same scan is red
+    expect(run(answer(big)).code).toBe(1);
+  });
+
+  it("is read strictly: a version, and each entry's statement, relation, why and evidence", () => {
+    expect(parseAcceptedScans({})).toEqual({ api: "", scans: new Map() });
+    expect(accepted).toEqual({ api: "2.14.0", scans: new Map([["api_lorry_rules public.lorry_rules", "never-executed: never executed"]]) });
+    expect(() => parseAcceptedScans({ $acceptedScans: [] })).toThrow("api-statements.json: $acceptedScans is not an object");
+    expect(() => parseAcceptedScans({ $acceptedScans: { api: "latest", scans: [] } })).toThrow("api-statements.json: $acceptedScans names no API version it was measured on");
+    expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0" } })).toThrow(/scans is not a list/u);
+    expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [1] } })).toThrow("api-statements.json: $acceptedScans.scans[0] is not an object");
+    for (const k of ["statement", "relation", "kind", "why", "evidence"]) {
+      expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [{ ...entry, [k]: " " }] } }), k).toThrow(`api-statements.json: $acceptedScans.scans[0] has no ${k}`);
+    }
+    expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [{ ...entry, kind: "cheap" }] } })).toThrow(
+      "api-statements.json: $acceptedScans.scans[0]: kind cheap is not one of never-executed, one-row, whole-table, rare",
+    );
+    // a rare scan names its counted basis and what removes it
+    const rare = { ...entry, kind: "rare", basis: "18 calls in a month", removedBy: "an index" };
+    expect(parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [rare] } }).scans.get("api_lorry_rules public.lorry_rules")).toBe("rare: never executed");
+    for (const k of ["basis", "removedBy"]) {
+      expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [{ ...rare, [k]: "" }] } }), k).toThrow(`api-statements.json: $acceptedScans.scans[0]: a rare scan has no ${k}`);
+    }
+    expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [entry, entry] } })).toThrow("api-statements.json: $acceptedScans.scans[1]: api_lorry_rules public.lorry_rules is accepted twice");
+  });
+
+  it("another API version, or none known, cannot be judged: re-measure", () => {
+    expect(() => checkAcceptedVersion(accepted, "2.14.0")).not.toThrow();
+    expect(() => checkAcceptedVersion(accepted, "v2.14.0")).not.toThrow();
+    expect(() => checkAcceptedVersion(accepted, "2.15.0")).toThrow("the accepted scans were measured on viafrei-api 2.14.0, the API runs 2.15.0: re-measure them and regenerate api-statements.json");
+    expect(() => checkAcceptedVersion(accepted, undefined)).toThrow(/the API's version is unknown, and the accepted scans hold only for viafrei-api 2.14.0/u);
+    expect(() => checkAcceptedVersion(accepted, "dev")).toThrow("the API's version is not a version: dev");
+    // none accepted needs no version
+    expect(() => checkAcceptedVersion(parseAcceptedScans({}), undefined)).not.toThrow();
+  });
+
+  it("the gate reads the version: /v1/meta live, PLAN_GATE_API_VERSION with a read; a mismatch is exit 2", async () => {
+    const budgetsJson = JSON.stringify({ ...raw, ...budgets });
+    const seen: string[] = [];
+    const fetchImpl = (version: unknown): OpsFetch => (u) => {
+      seen.push(new URL(u).pathname);
+      return Promise.resolve({ status: 200, json: () => Promise.resolve(u.includes("/v1/meta") ? { data: { apiVersion: version } } : answer(big)) });
+    };
+    const env = { VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
+    expect((await runGate({ env, fetchImpl: fetchImpl("2.14.0"), budgetsJson, called })).code).toBe(0);
+    expect(seen).toEqual(["/v1/ops/statements", "/v1/meta"]);
+    const other = await runGate({ env, fetchImpl: fetchImpl("2.15.0"), budgetsJson, called });
+    expect(other).toEqual({ code: 2, lines: ["✗ api plan gate: could not check — the accepted scans were measured on viafrei-api 2.14.0, the API runs 2.15.0: re-measure them and regenerate api-statements.json"] });
+    expect((await runGate({ env, fetchImpl: fetchImpl(7), budgetsJson, called })).lines).toEqual(["✗ api plan gate: could not check — the meta answer has no apiVersion"]);
+    const readJson = JSON.stringify(answer(big));
+    expect((await runGate({ env: { PLAN_GATE_API_VERSION: "2.14.0" }, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(0);
+    expect((await runGate({ env: { PLAN_GATE_API_VERSION: "2.13.0" }, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(2);
+    expect((await runGate({ env: {}, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(2);
+  });
+
+  it("live: the version /v1/meta reports decides; another one or none is exit 2, and without the check the scan would pass", async () => {
+    const budgetsJson = JSON.stringify({ ...raw, ...budgets });
+    const env = { VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
+    const live = (meta: unknown): OpsFetch => (u) => Promise.resolve({ status: 200, json: () => Promise.resolve(u.includes("/v1/meta") ? meta : answer(big)) });
+    // the same read and list judge green on the measured version: only the version makes the next two a 2
+    expect((await runGate({ env, fetchImpl: live({ data: { apiVersion: "2.14.0" } }), budgetsJson, called })).code).toBe(0);
+    expect(await runGate({ env, fetchImpl: live({ data: { apiVersion: "2.15.0" } }), budgetsJson, called })).toEqual({
+      code: 2,
+      lines: ["✗ api plan gate: could not check — the accepted scans were measured on viafrei-api 2.14.0, the API runs 2.15.0: re-measure them and regenerate api-statements.json"],
+    });
+    expect(await runGate({ env, fetchImpl: live({ data: {} }), budgetsJson, called })).toEqual({ code: 2, lines: ["✗ api plan gate: could not check — the meta answer has no apiVersion"] });
+  });
+
+  it("the meta read: a refusal or no answer cannot be judged", async () => {
+    await expect(readApiVersion("http://api.test", () => Promise.resolve({ status: 503, json: () => Promise.resolve({}) }))).rejects.toThrow("the meta endpoint answered 503");
+    await expect(readApiVersion("http://api.test", () => Promise.reject(new Error("down")))).rejects.toThrow("the meta endpoint did not answer: down");
+  });
+
+  it("the real file's accepted scans are bound to a version and leave the national energy scan red", () => {
+    const real = parseAcceptedScans(JSON.parse(readFileSync(BUDGETS_FILE, "utf8")) as unknown);
+    expect(real.api).toMatch(/^\d+\.\d+\.\d+$/u);
+    expect(real.scans.size).toBeGreaterThan(0);
+    expect(real.scans.has("api_national_energy public.fuel_stations")).toBe(false);
+    expect(real.scans.has("api_fuel_board public.fuel_price_latest")).toBe(true);
+    expect(real.scans.get("api_line_in_timetable public.routes")).toMatch(/^rare: /u);
   });
 });
 
@@ -114,6 +260,11 @@ describe("AC3: exec ms per call within the statement's budget", () => {
     expect(parseBudgets({ "/v1/germany": { statements: { a: { execMsPerCall: null } } } })).toEqual({ "/v1/germany": { statements: { a: { execMsPerCall: null } } } });
     expect(() => parseBudgets({ "/v1/germany": { statements: { a: {} } } })).toThrow(/positive execMsPerCall/u);
     expect(() => parseBudgets({ "/v1/germany": {} })).toThrow(/no statements object/u);
+    // an endpoint with no statement says why
+    expect(parseBudgets({ "/v1/pressure": { statements: {}, noStatements: "memory" } })).toEqual({ "/v1/pressure": { statements: {}, noStatements: "memory" } });
+    expect(() => parseBudgets({ "/v1/pressure": { statements: {}, noStatements: " " } })).toThrow(/not a reason/u);
+    expect(() => parseBudgets({ "/v1/pressure": { statements: {}, noStatements: 1 } })).toThrow(/not a reason/u);
+    expect(() => parseBudgets({ "/v1/germany": { statements: { a: { execMsPerCall: 1 } }, noStatements: "memory" } })).toThrow(/says it has none/u);
     expect(() => parseBudgets([])).toThrow(/not an object/u);
   });
 });
@@ -127,6 +278,9 @@ describe("AC4: every endpoint the site calls is listed with its statements", () 
   it("a listed endpoint the site no longer calls is red as stale; one with no statements is red", () => {
     expect(run(answer(), budgets, ["/v1/germany"]).lines).toContain("✗ /v1/fuel-options: listed in api-statements.json, and the site does not call it (stale)");
     expect(run(answer(), { ...budgets, "/v1/meta": { statements: {} } }, [...called, "/v1/meta"]).lines).toContain("✗ /v1/meta: no statements listed");
+    // one that says why it has none is not
+    const said = run(answer(), { ...budgets, "/v1/meta": { statements: {}, noStatements: "memory" } }, [...called, "/v1/meta"]);
+    expect(said.code).toBe(0);
   });
   it("a listed statement the API does not report is red", () => {
     const v = run(answer({ api_schema_facts: null }));
@@ -168,7 +322,7 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
 
   it("0 green, 1 red", async () => {
     expect((await runGate({ env, fetchImpl: stub(200, answer()), budgetsJson, called })).code).toBe(0);
-    expect((await runGate({ env, fetchImpl: stub(200, answer({ api_lookup_eva: { plans: 5 } })), budgetsJson, called })).code).toBe(1);
+    expect((await runGate({ env, fetchImpl: stub(200, answer({ api_lookup_eva: EVERY_CALL })), budgetsJson, called })).code).toBe(1);
   });
 
   it("2 when the gate cannot run or the answer cannot be read", async () => {
@@ -200,13 +354,24 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
   });
 
   it("2 for each statement that cannot be judged", async () => {
-    await unjudged(answer({ api_lookup_eva: { calls: 0, execMs: 0 } }), "no calls", "? /v1/germany api_lookup_eva: no calls in the window, not judged");
     await unjudged(answer({ api_lookup_eva: { held: false } }), "held false", "? /v1/germany api_lookup_eva: the database holds no statistics for it at the window's end (held: false), not judged");
     await unjudged(answer({ api_lookup_eva: { since: null } }), "since null", "? /v1/germany api_lookup_eva: only the newest sample asked for it, so its figures are zero (since: null), not judged");
     await unjudged(answer({ api_lookup_eva: { explainError: "relation \"stops\" does not exist" } }), "explain error", "? /v1/germany api_lookup_eva: its last explain failed (relation \"stops\" does not exist), not judged");
     await unjudged(answer({ api_lookup_eva: { plan: [], queryId: null } }), "empty plan", "? /v1/germany api_lookup_eva: no plan explained yet (an empty plan), not judged");
     await unjudged(answer({ api_lorry_rules: { seqScans: [{ relation: "public.lorry_rules", bytes: null, rows: 1312 }] } }), "bytes null", "? /v1/fuel-options api_lorry_rules: sequential scan on public.lorry_rules of unknown size (bytes: null), not judged");
-    await unjudged(answer({ api_lorry_rules: { seqScans: [{ relation: "public.lorry_rules", bytes: 106_496, rows: null }] } }), "rows null", "? /v1/fuel-options api_lorry_rules: sequential scan on public.lorry_rules of unknown size (rows: null), not judged");
+    await unjudged(answer({ api_lorry_rules: { seqScans: [{ relation: "public.lorry_rules", bytes: 1_064_960, rows: null }] } }), "rows null", "? /v1/fuel-options api_lorry_rules: sequential scan on public.lorry_rules of unknown size (rows: null), not judged");
+  });
+
+  it("a statement not called in the window: its plan judged, its figures not, and no 2 for it", async () => {
+    const idle = await runGate({ env, fetchImpl: stub(200, answer({ api_lookup_eva: { calls: 0, execMs: 0, plans: 0 } })), budgetsJson, called });
+    expect(idle.code).toBe(0);
+    expect(idle.lines).toContain("  1 statement(s) not exercised in the window: plans judged, figures not");
+    // held false or since null with no calls is the same: nothing ran
+    expect((await runGate({ env, fetchImpl: stub(200, answer({ api_lookup_eva: { calls: 0, execMs: 0, held: false, since: null } })), budgetsJson, called })).code).toBe(0);
+    // its plan is still judged
+    const scan = await runGate({ env, fetchImpl: stub(200, answer({ api_lorry_rules: { calls: 0, plans: 0, seqScans: [{ relation: "public.lorry_rules", bytes: 106_496, rows: 20_000 }] } })), budgetsJson, called });
+    expect(scan.code).toBe(1);
+    expect(scan.lines).toContain("✗ /v1/fuel-options api_lorry_rules: sequential scan on public.lorry_rules (20000 rows)");
   });
 
   it("a statement named with a null budget (not measured yet): its plan judged, its exec time not, the gate 2", async () => {
@@ -215,11 +380,11 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
     expect(v.code).toBe(2);
     expect(v.lines).toContain("? /v1/germany api_lookup_eva: no exec budget set in api-statements.json yet, exec ms per call not judged");
     // the rules that need no budget still judge it: a re-plan is red
-    expect((await runGate({ env, fetchImpl: stub(200, answer({ api_lookup_eva: { plans: 2 } })), budgetsJson: pending, called })).code).toBe(1);
+    expect((await runGate({ env, fetchImpl: stub(200, answer({ api_lookup_eva: EVERY_CALL })), budgetsJson: pending, called })).code).toBe(1);
   });
 
   it("an unjudged plan does not hide a red figure: the gate is 1", async () => {
-    const v = await runGate({ env, fetchImpl: stub(200, answer({ api_lookup_eva: { plan: [], plans: 2 } })), budgetsJson, called });
+    const v = await runGate({ env, fetchImpl: stub(200, answer({ api_lookup_eva: { ...EVERY_CALL, plan: [] } })), budgetsJson, called });
     expect(v.code).toBe(1);
     expect(v.lines).toContain("? /v1/germany api_lookup_eva: no plan explained yet (an empty plan), not judged");
   });
@@ -235,21 +400,91 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
     expect(READ_TIMEOUT_MS).toBe(30_000);
   });
 
-  it("the real budgets file is red today: it names the place cards' statements only, none measured yet", async () => {
+  it("the real budgets file: every endpoint the site calls, each statement with a positive budget, or a reason for none", () => {
     const file = parseBudgets(JSON.parse(readFileSync(BUDGETS_FILE, "utf8")) as unknown);
-    const v = await runGate({ env, fetchImpl: stub(200, answer()), budgetsJson: readFileSync(BUDGETS_FILE, "utf8"), called: calledEndpoints(SRC_DIR) });
+    const ends = calledEndpoints(SRC_DIR);
+    expect(Object.keys(file).sort()).toEqual([...ends].sort());
+    for (const [p, e] of Object.entries(file)) {
+      const budgetsOf = Object.values(e.statements).map((b) => b.execMsPerCall);
+      if (budgetsOf.length === 0) expect(e.noStatements, p).toMatch(/\S/u);
+      for (const b of budgetsOf) expect(typeof b === "number" && b > 0, p).toBe(true);
+    }
+    // the two that reach no named statement, by the map of viafrei-api 2.14.0
+    expect(Object.entries(file).filter(([, e]) => Object.keys(e.statements).length === 0).map(([p]) => p)).toEqual(["/v1/pressure", "/v1/refreshes/{id}"]);
+    // the fuel board's own two statements (viafrei-api's fuel.go) are among its list
+    expect(Object.keys(file["/v1/fuel/board"]!.statements)).toEqual(expect.arrayContaining(["api_fuel_board", "api_fuel_summary"]));
+  });
+});
+
+describe("PLAN_GATE_MIN_EXERCISED: a read with too little traffic is not green (review of 68f1a77, finding 1)", () => {
+  const env = { VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
+  const stub = (b: unknown): OpsFetch => () => Promise.resolve({ status: 200, json: () => Promise.resolve(b) });
+  const budgetsJson = JSON.stringify(budgets);
+  const idle = { calls: 0, execMs: 0, plans: 0, planMs: 0 };
+  const gate = (b: unknown, extra: Record<string, string> = {}) => runGate({ env: { ...env, ...extra }, fetchImpl: stub(b), budgetsJson, called });
+
+  it("defaults to a quarter of the distinct listed statements", () => {
+    expect(DEFAULT_MIN_EXERCISED).toBe(0.25);
+  });
+  it("an all-idle read (an idle or wrong instance) is a 2, naming the count and the share", async () => {
+    const v = await gate(answer({ api_lookup_eva: idle, api_lorry_rules: idle, api_schema_facts: idle }));
+    expect(v.code).toBe(2);
+    expect(v.lines).toContain("? 0 of 3 listed statement(s) had calls in the window (0.0 %), under the 25.0 % PLAN_GATE_MIN_EXERCISED asks: an idle or wrong instance, not judged");
+    expect(v.lines.at(-1)).toBe("✗ api plan gate: could not check — 1 finding(s) not judged");
+  });
+  it("at the floor passes, one statement under it is a 2", async () => {
+    const twoThirds = { PLAN_GATE_MIN_EXERCISED: String(2 / 3) };
+    expect((await gate(answer({ api_schema_facts: idle }), twoThirds)).code).toBe(0);
+    const under = await gate(answer({ api_schema_facts: idle, api_lorry_rules: idle }), twoThirds);
+    expect(under.code).toBe(2);
+    expect(under.lines).toContain("? 1 of 3 listed statement(s) had calls in the window (33.3 %), under the 66.7 % PLAN_GATE_MIN_EXERCISED asks: an idle or wrong instance, not judged");
+  });
+  it("a red finding still wins: an idle read with a large scan is a 1", async () => {
+    const v = await gate(answer({ api_lookup_eva: idle, api_schema_facts: idle, api_lorry_rules: { ...idle, seqScans: [{ relation: "public.lorry_rules", bytes: 106_496, rows: 20_000 }] } }));
     expect(v.code).toBe(1);
-    const listed = ["/v1/place-cards", "/v1/fuel/board"];
-    for (const p of calledEndpoints(SRC_DIR).filter((x) => !listed.includes(x))) expect(v.lines).toContain(`✗ ${p}: no statements listed`);
-    // the fuel board's two statements (viafrei-api's fuel.go), not measured yet
-    expect(Object.entries(file["/v1/fuel/board"]!.statements)).toEqual([["api_fuel_board", { execMsPerCall: null }], ["api_fuel_summary", { execMsPerCall: null }]]);
-    expect(v.lines).not.toContain("✗ /v1/fuel/board: no statements listed");
-    // the bundle's: the 45 statements the API's PlacePageStatements() names, each without a budget yet
-    const cards = Object.entries(file["/v1/place-cards"]!.statements);
-    expect(cards).toHaveLength(45);
-    expect(cards.every(([n, b]) => n.startsWith("api_") && b.execMsPerCall === null)).toBe(true);
-    expect(v.lines).not.toContain("✗ /v1/place-cards: no statements listed");
-    expect(v.lines).toContain("✗ /v1/place-cards api_zones_at: the API reports no such statement");
+  });
+  it("a setting that is not a share above 0 and at most 1 is a 2", async () => {
+    for (const bad of ["0", "-0.1", "1.5", "x", ""]) {
+      const v = await gate(answer(), { PLAN_GATE_MIN_EXERCISED: bad });
+      expect(v.code, bad).toBe(2);
+      expect(v.lines, bad).toEqual([`✗ api plan gate: could not check — PLAN_GATE_MIN_EXERCISED must be a share above 0 and at most 1, got ${bad}`]);
+    }
+    expect((await gate(answer(), { PLAN_GATE_MIN_EXERCISED: "1" })).code).toBe(0);
+  });
+  it("the green line names what was not exercised instead of calling it inside its budget", async () => {
+    expect((await gate(answer())).lines.at(-1)).toBe("✓ api plan gate: 2 endpoint(s), no statement re-planned on most of its calls, no large scan, no temp blocks; each inside its budget");
+    expect((await gate(answer({ api_schema_facts: idle }))).lines.at(-1)).toBe(
+      "✓ api plan gate: 2 endpoint(s), no statement re-planned on most of its calls, no large scan, no temp blocks; the 2 exercised inside their budgets, 1 not exercised (figures not judged)",
+    );
+  });
+  it("a file listing no statement at all has nothing to exercise", () => {
+    const none: StatementBudgets = { "/v1/pressure": { statements: {}, noStatements: "answers from memory" } };
+    expect(judge(parseStatements(answer()), none, ["/v1/pressure"]).code).toBe(0);
+  });
+});
+
+describe("PLAN_GATE_READ: a read the operators took on production", () => {
+  const budgetsJson = JSON.stringify(budgets);
+  const never: OpsFetch = () => Promise.reject(new Error("no live read with a file"));
+  it("is judged under the same rules, with no URL, no key and no live read", async () => {
+    const green = await runGate({ env: {}, fetchImpl: never, budgetsJson, called, readJson: JSON.stringify(answer()) });
+    expect(green.code).toBe(0);
+    const red = await runGate({ env: {}, fetchImpl: never, budgetsJson, called, readJson: JSON.stringify(answer({ api_lookup_eva: EVERY_CALL })) });
+    expect(red.code).toBe(1);
+  });
+  it("2 for a read that is not JSON, of another shape, or of a shorter window than the one asked", async () => {
+    for (const [why, readJson, env] of [
+      ["not JSON", "{", {}],
+      ["another shape", JSON.stringify({ data: { statements: [] } }), {}],
+      ["a shorter window", JSON.stringify(answer()), { PLAN_GATE_WINDOW_S: "300" }],
+      ["a window over 300 s asked", JSON.stringify(answer()), { PLAN_GATE_WINDOW_S: "301" }],
+    ] as const) {
+      const v = await runGate({ env, fetchImpl: never, budgetsJson, called, readJson });
+      expect(v.code, why).toBe(2);
+      expect(v.lines.at(-1), why).toMatch(/^✗ api plan gate: could not check/u);
+    }
+    expect(() => readOpsFile(JSON.stringify(answer()), 300)).toThrow("the read holds a window of 60 s, shorter than the 300 s asked");
+    expect(() => readOpsFile("{", 60)).toThrow(/^the read is not JSON/u);
   });
 });
 

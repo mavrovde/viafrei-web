@@ -282,14 +282,13 @@ const motorwayAround = motorwayAroundOn();
     Mit gültigem Cookie erhalten Sie die Seiten ohne Zwischenseite, und Ihre Abrufe werden nicht gezählt.
   </p>
   <p>
-    Suchmaschinen erkennen wir dabei nicht an ihrer Browserkennung, sondern an ihrer IP-Adresse: Gibt sich eine Anfrage als Crawler einer Suchmaschine aus,
-    gleichen wir ihre IP-Adresse mit den Adressbereichen ab, die der Betreiber der Suchmaschine veröffentlicht, oder fragen über den Namensdienst (DNS)
-    unseres Servers ab, zu welchem Namen die Adresse gehört, und prüfen, ob dieser Name wieder auf dieselbe Adresse verweist. Dabei erfährt der für die
-    Adresse zuständige Namensserver – in der Regel der Betreiber des Netzes, zu dem die Adresse gehört – dass die Adresse abgefragt wurde. Diese Prüfung
-    findet nur für Anfragen statt, die sich als Suchmaschine ausgeben, nie für Anfragen gewöhnlicher Browser. Das Ergebnis (bestätigt oder nicht, und
-    welche Suchmaschine) halten wir nur im Arbeitsspeicher, ein bestätigtes höchstens 24 Stunden, ein nicht bestätigtes höchstens eine Stunde; es wird
-    nicht gespeichert und nicht protokolliert und geht bei einem Neustart verloren. Bestätigte Suchmaschinen und KI-Assistenten werden nicht gezählt und
-    erhalten die Zwischenseite nie.
+    Suchmaschinen und KI-Assistenten erkennen wir dabei nicht an ihrer Browserkennung, sondern an ihrer IP-Adresse. Diese Prüfung findet vor der
+    Website-Anwendung statt: Cloudflare (oben unter „<a href="#cloudflare">Auslieferung über Cloudflare</a>“) kennzeichnet Anfragen von Crawlern, die
+    Cloudflare als bestätigt führt, und unser Webserver gleicht die IP-Adresse einer Anfrage, die sich als Crawler von Google oder Bing ausgibt, mit den
+    Adressbereichen ab, die diese Betreiber veröffentlichen. Die Website-Anwendung liest nur dieses Ergebnis, das der Anfrage mitgegeben wird; sie
+    fragt selbst keinen Namensdienst ab, ruft keine Adressbereiche ab und hält kein Prüfergebnis. Die Website-Anwendung speichert und protokolliert
+    das Ergebnis nicht; der Webserver hält es nur in den abgeleiteten Angaben seines Zugriffsprotokolls fest (oben unter „Website viafrei.de“,
+    Löschung nach sieben Tagen). Bestätigte Suchmaschinen und KI-Assistenten werden nicht gezählt und erhalten die Zwischenseite nie.
   </p>
   <p>
     Für den Betrieb schreibt die Website-Anwendung einmal pro Stunde nur Summen in ihr Containerprotokoll: wie viele dieser Seiten ausgeliefert und wie viele
@@ -312,6 +311,19 @@ const motorwayAround = motorwayAroundOn();
   </p>
   <p id="kartenlinks">
     Bei Einträgen mit Ortsangabe zeigen wir Links, die die Stelle bei OpenStreetMap, bei Google Maps, bei Apple Karten oder in der Karten-App Ihres Geräts öffnen. Welcher dieser Links erscheint, leitet unser Server allein aus der Browserkennung (User-Agent) Ihrer Anfrage ab (Android, iPhone/iPad oder anderes Gerät); diese Einordnung wird nicht protokolliert und keiner Person zugeordnet. Vor einem Klick besteht keine Verbindung zu diesen Anbietern. Erst wenn Sie einen solchen Link anklicken, ruft Ihr Gerät den jeweiligen Anbieter auf und übermittelt ihm dabei die Koordinaten oder die Adresse des Eintrags sowie, wie bei jedem Seitenaufruf, Ihre IP-Adresse und Browserkennung; die Adresse unserer Seite wird dabei nicht mitgesendet. Für die weitere Verarbeitung ist der jeweilige Anbieter verantwortlich; es gilt dessen Datenschutzerklärung. Rechtsgrundlage für die Auswahl des Links ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist, Ihnen den Ort in der passenden Karten-App anzubieten.
+  </p>
+
+  <h3 id="crawler-pruefung">Prüfung von Suchmaschinen-Crawlern</h3>
+  <p>
+    Gibt sich ein Aufruf als Crawler von Google oder Microsoft Bing aus und stammt er aus einem von diesen veröffentlichten Adressbereich, prüfen wir per
+    DNS, ob die IP-Adresse tatsächlich dem Betreiber gehört (Rückwärts- und Vorwärtsauflösung des Namens). Dazu wird die IP-Adresse als DNS-Anfrage über
+    die Resolver unseres Hosters Hetzner Online GmbH (Auftragsverarbeiter, siehe Punkt 2) an die Namensserver des Adressinhabers (Google LLC bzw.
+    Microsoft Corporation, ggf. in den USA) gerichtet. Die IP-Adresse und das Ergebnis (bestätigt/nicht bestätigt) speichern wir ausschließlich im Arbeitsspeicher, höchstens
+    24 Stunden (technische Obergrenze 7 Tage), nicht in Logdateien.
+  </p>
+  <p>
+    <strong>Zweck:</strong> Schutz vor Aufrufen, die sich fälschlich als Suchmaschine ausgeben, und faire Verteilung der Kapazität.
+    <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO.
   </p>
 
   <h3>MCP-Endpunkt mcp.viafrei.de</h3>

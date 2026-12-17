@@ -90,8 +90,8 @@ describe("the ranges are plausible", () => {
   it("about a tenth to ten times each default (a fraction at most 1), or the bound named for it", () => {
     for (const k of KEYS) {
       const s = SETTING_SPECS[k];
-      // the reviewer's named bounds: the trip at most 100 in 10 minutes, an unverified crawler's verdict at most a day, an unknown one an hour
-      const named: Partial<Record<SettingKey, number>> = { tripLimit: 100, tripWindowMs: 600_000, unverifiedTtlMs: 86_400_000, unknownTtlMs: 3_600_000, ...OFF_BY_DEFAULT_MAX };
+      // the reviewer's named bounds: the trip at most 100 in 10 minutes (the crawler verdicts' bounds left with the verifier, #55)
+      const named: Partial<Record<SettingKey, number>> = { tripLimit: 100, tripWindowMs: 600_000, ...OFF_BY_DEFAULT_MAX };
       expect(s.max, k).toBeLessThanOrEqual(s.kind === "frac" ? 1 : (named[k] ?? s.def * 10));
       // the named lower bound: the limiter's wide bypass at 0 is strictly first in, first out (the rollback)
       // and the late hold's gate is a sum of page-type bits, 0 the rollback (every type lifts on the sheet alone)
@@ -102,8 +102,7 @@ describe("the ranges are plausible", () => {
 
   it.each([
     ["powBits", 10, 20], ["passMaxUses", 60, 6_000], ["passMaxAgeS", 4_320, 86_400], ["challengeTtlS", 60, 3_600],
-    ["tripLimit", 1, 100], ["tripWindowMs", 1_000, 600_000], ["verifiedTtlMs", 8_640_000, 604_800_000],
-    ["unverifiedTtlMs", 360_000, 86_400_000], ["unknownTtlMs", 6_000, 3_600_000], ["verdictMax", 5_000, 500_000],
+    ["tripLimit", 1, 100], ["tripWindowMs", 1_000, 600_000],
     ["passMemoryMax", 5_000, 500_000], ["tripMaxClients", 2_000, 200_000], ["fuelStationsRead", 3, 25],
     // the whole list ends at 9 s at the latest, under the edge's 12 s proxy timeout with the reads after it
     ["motorwayWholeListBudgetMs", 2_000, 9_000],
@@ -257,7 +256,7 @@ describe("the defaults reproduce today's values (no change unless a variable is 
     expect([UNAVAILABLE_RETRY_AFTER_S, SITEMAP_RETRY_AFTER_S, SETTINGS.sitemapExitsRetryAfterS]).toEqual([60, 300, 180]);
     expect(XML_HEADERS["Cache-Control"]).toBe("public, max-age=3600");
     expect([TEXT_HEADERS["Cache-Control"], JSON_HEADERS["Cache-Control"], DISCOVERY_CACHE]).toEqual(["public, max-age=3600", "public, max-age=3600", "public, max-age=3600"]);
-    expect([SETTINGS.legacyRedirectMaxAgeS, SETTINGS.liveMapOverlayMaxAgeS, SETTINGS.mapLayerMaxAgeS, SETTINGS.crawlerRangesTimeoutMs]).toEqual([86_400, 600, 86_400, 5_000]);
+    expect([SETTINGS.legacyRedirectMaxAgeS, SETTINGS.liveMapOverlayMaxAgeS, SETTINGS.mapLayerMaxAgeS]).toEqual([86_400, 600, 86_400]);
   });
 
   it("the reads' sizes and reaches", () => {

@@ -50,8 +50,6 @@ alone.
   never logged (P5, P9):
   - spent challenges, until they expire;
   - a per-nonce page count, at most 600 pages per pass;
-  - crawler verdicts keyed by address: 24 h verified, 1 h unverified, at
-    most 50 000 entries, least recently used first out;
   - the per-client counts, keyed by the hash only: at most 20 000 clients,
     the oldest window first out, all of them forgotten by the first
     request after the overload.
@@ -71,14 +69,15 @@ alone.
   or User-Agent is in it. Being level 40, it can reach `error_events`.
   A served or exempt request writes nothing. The access log shows an
   interim page only by its status code, as before.
-- **Crawlers** are recognised by address, never by User-Agent alone (P7):
-  - first by the operator's published range files, fetched at most daily;
-  - then, only where the operator documents it, by reverse DNS with a
-    forward confirm, through the host's own resolver (P8);
-  - only for a User-Agent that claims a listed crawler. A browser causes no
-    lookup.
-
-  A failed lookup, or one slower than 500 ms, counts as not verified.
+- **Crawlers** are recognised by address, never by User-Agent alone (P7),
+  and since viafrei-web#55 only before the web application:
+  - Cloudflare marks a request from a crawler it lists as verified
+    (`x-vf-verified-bot: 1`, set by the edge, a client's copy removed);
+  - the edge's nginx checks a Google or Bing claim against those operators'
+    published ranges and sends the class;
+  - the web application reads that result from the request only. It makes
+    no DNS query, fetches no range file and holds no verdict (P8 holds
+    trivially: it has no resolver).
 - **The access log's derived fields** (data-steward ruling of 2026-12-17,
   for the edge's crawler verification in the edge configuration (ops)): each
   access-log line of the website also carries what the server derived about
