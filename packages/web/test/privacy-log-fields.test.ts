@@ -27,7 +27,8 @@ describe("Datenschutz section 3: the access log's derived fields (steward 2026-1
   });
 
   it("leaves the section's purpose, legal basis and retention as they were", () => {
-    expect(section).toContain("<strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO.");
+    // the section's words with the markup stripped: the legal basis is text, not a pinned tag (#922 B2)
+    expect(section.replace(/<[^>]+>/gu, "")).toContain("Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.");
     expect(section).toContain("jede\n    Datei wird am siebten Tag danach automatisch gelöscht");
     expect(items).toHaveLength(8);
   });
