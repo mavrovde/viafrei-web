@@ -1885,9 +1885,7 @@
     "terms": "podmínkami použití",
     "noScript": "Obsazenost se načte až po kliknutí, k čemuž je potřeba JavaScript.",
     "loading": "Načítá se obsazenost …",
-    "error": "Obsazenost teď není k dispozici.",
-    "none": "Pro tato parkoviště pro nákladní vozidla teď není hlášena žádná obsazenost.",
-    "notice": "Údaje mohou být nepřesné, neúplné nebo zastaralé; bez záruky. Platí {terms} ViaFrei, oddíl 2."
+    "notice": "Platí {terms} ViaFrei, oddíl 2."
   },
   "pager": {
     "more": "Další odjezdy",

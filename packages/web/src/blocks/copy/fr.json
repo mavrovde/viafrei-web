@@ -1834,9 +1834,7 @@
     "terms": "conditions d'utilisation",
     "noScript": "L'occupation n'est chargée qu'après le clic, ce qui nécessite JavaScript.",
     "loading": "Chargement de l'occupation …",
-    "error": "L'occupation n'est pas disponible pour le moment.",
-    "none": "Aucune occupation n'est signalée pour ces parkings poids lourds pour le moment.",
-    "notice": "Les données peuvent être inexactes, incomplètes ou obsolètes ; sans garantie. Les {terms} de ViaFrei, section 2, s'appliquent."
+    "notice": "Les {terms} de ViaFrei, section 2, s'appliquent."
   },
   "pager": {
     "more": "Plus de départs",

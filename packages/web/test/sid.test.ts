@@ -5,19 +5,26 @@
  *  - GET (and every other method) is a 405; a request without the click's token, or with a stale version, is a 403 and
  *    the API is NOT asked; a malformed request is a 400, not asked either;
  *  - with the token, `/v1/parking-options` is read once at the card's point with `accept_terms` (the token as the API's
- *    `meta.terms` names it), and the asked sites' figures, the notice and their source lines are answered,
- *    `private, no-store`, `noindex`; a failed or refused read is a 502;
+ *    `meta.terms` names it), and the asked sites' figures, the terms' note and their source lines are answered,
+ *    `private, no-store`, `noindex`; a failed or refused read is a 502, and the script then shows nothing;
+ *  - #54: the note is section 2 e) of the terms verbatim, as viafrei-api's meta `terms` words it (AC3); no figure is an
+ *    empty block, no zero and no line saying so (AC6); a failed read leaves no error text in the card (AC4);
  *  - the lorry card of a place carries the gate (no figure) where the API withholds one; the script holds no storage
  *    call and asks only `/fragment/sid`.
  */
-import { first } from "@viafrei/design/testing";
+import { first, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { carriesSid, SID_ACCEPT, SID_DEADLINE_MS, SID_JS, SID_ROUTE, sidGateHtml, sidRoadGateHtml, sidRoute } from "../src/lib/sid.js";
+import { carriesSid, SID_ACCEPT, SID_DEADLINE_MS, SID_JS, SID_ROUTE, sidFiguresHtml, sidGateHtml, sidNote, sidRoadGateHtml, sidRoute } from "../src/lib/sid.js";
+import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
+import { TERMS } from "../src/site/terms.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
 
 const AT = "50.940000,6.957500";
+/** A literal for a RegExp. */
+const esc = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 type Row = Record<string, unknown>;
 const recorded = snapshotOf<{ data: Row[]; meta: Record<string, unknown> }>("listParkingOptions")!;
 const SID_FAMILY = "toll_collect_sid";
@@ -108,17 +115,51 @@ describe("#707: POST /fragment/sid", () => {
     expect(m.calls.map((c) => [c.operationId, c.url.pathname.endsWith("/v1/motorways/A7/parking-options"), c.url.searchParams.get("accept_terms")])).toEqual([["listMotorwayParking", true, SID_ACCEPT]]);
   });
 
-  it("a site the API still withholds, or none asked of it, is the 'none' line, never a figure", async () => {
-    const { o } = api((url) => {
+  it("#54 AC6: a site the API still withholds, none asked of it, or a reading with no figure: an empty block, nothing shown, never a zero", async () => {
+    const withheld = api((url) => {
       const a = answer(url) as { status: number; body: { data: Row[]; meta: Row } };
       return { status: 200, body: { ...a.body, data: a.body.data.map((x) => ({ ...x, termsRequired: true, occupancy: null })) } };
     });
-    const body = await (await sidRoute(post({ at: AT, ids: "sid:4711", lang: "en", accept: SID_ACCEPT }), o)).text();
-    expect(body).toMatch(/^<div class="sid-figures"><p class="pcard__note">[^<]+<\/p><p class="tile__licence">/u);
-    expect(first(body, 'a[href="/en/terms#sid"]')).not.toBeNull();
+    const empty = api((url) => {
+      const a = answer(url) as { status: number; body: { data: Row[]; meta: Row } };
+      return { status: 200, body: { ...a.body, data: a.body.data.map((x) => ({ ...x, occupancy: { free: null, total: null, state: null } })) } };
+    });
+    for (const [o, ids] of [[withheld.o, "sid:4711"], [api().o, "sid:9999"], [empty.o, "sid:4711"]] as const) {
+      const r = await sidRoute(post({ at: AT, ids, lang: "en", accept: SID_ACCEPT }), o);
+      expect(r.status).toBe(200);
+      expect(await r.text()).toBe('<div class="sid-figures"></div>');
+    }
+    // a stated full site is a figure (a state), not the empty block
+    expect(sidFiguresHtml("de", [site("sid:1", "Voll", { free: 0, total: 40, state: "full" }, false)], "")).toContain("<li>");
+    // the copy holds no line for "no figure" or "failed" in any language
+    for (const lang of LANGS) expect(Object.keys(BLOCKS_COPY[lang].sid), lang).toEqual(["head", "button", "accept", "terms", "noScript", "loading", "notice"]);
   });
 
-  it("a refused or failed read: 502 (the card's error line)", async () => {
+  it("#54 AC3: the note beside the figures is section 2 e) of the terms, verbatim as viafrei-api's meta terms word it", () => {
+    const fig = (lang: (typeof LANGS)[number]): string => sidFiguresHtml(lang, [site("sid:4711", "Rastplatz Sidfeld", { state: "open", free: 987, total: 1000 }, false)], "");
+    const offer = (recorded.meta["terms"] as { accept: string; texts: { lang: string; body: string }[] }[]).find((t) => t.accept === SID_ACCEPT);
+    expect(offer?.texts.map((t) => t.lang).sort()).toEqual(["de", "en"]);
+    for (const t of offer?.texts ?? []) {
+      const lang = t.lang as (typeof LANGS)[number];
+      const e = t.body.split("\n").find((l) => l.startsWith("e) "));
+      const [label, note] = sidNote(lang);
+      expect(e, lang).toBe(`e) ${label} ${note}`);
+      const p = first(fig(lang), "p.tile__licence");
+      expect(p === null ? "" : text(p), lang).toMatch(new RegExp(`^${esc(`${label} ${note} `)}`, "u"));
+    }
+    // the languages the API has no text in: the terms page's own item e), its convenience translation
+    for (const lang of LANGS) {
+      const [label, note] = TERMS[lang].items[4] ?? ["", ""];
+      const html = fig(lang);
+      const strong = first(html, "p.tile__licence strong");
+      expect(strong === null ? null : text(strong), lang).toBe(label);
+      const p = first(html, "p.tile__licence");
+      expect(p === null ? "" : text(p), lang).toMatch(new RegExp(`^${esc(`${label} ${note} `)}`, "u"));
+      expect(first(html, `p.tile__licence a[href="${lang === "de" ? "/terms#sid" : `/${lang}/terms#sid`}"]`), lang).not.toBeNull();
+    }
+  });
+
+  it("a refused or failed read: 502, and the script shows no error text (#54 AC4)", async () => {
     for (const s of [403, 503]) {
       const { o } = api(() => problem(s, "x"));
       expect((await sidRoute(post({ at: AT, ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o)).status, String(s)).toBe(502);
@@ -152,6 +193,10 @@ describe("#707: the click script", () => {
   it("is shipped minified, asks only /fragment/sid, stores nothing, waits at most two seconds", () => {
     expect(INLINE_SCRIPTS.sid).toContain("/fragment/sid");
     expect(INLINE_SCRIPTS.sid).toContain("sid-figures");
+    // #54 AC4: a failed read clears the output, no error line anywhere
+    expect(SID_JS).not.toContain("data-sid-error");
+    expect(INLINE_SCRIPTS.sid).not.toContain("data-sid-error");
+    expect(sidGateHtml("de", AT, ["sid:1"])).not.toContain("data-sid-error");
     expect(SID_JS).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|sendBeacon/);
     expect(SID_JS).toContain(`setTimeout(function () { ctl.abort(); }, ${String(SID_DEADLINE_MS)})`);
     expect(carriesSid('<div class="sid-gate" data-sid-ids="1">')).toBe(true);

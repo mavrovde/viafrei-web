@@ -1833,9 +1833,7 @@
     "terms": "kullanım koşullarını",
     "noScript": "Doluluk yalnızca tıklamadan sonra yüklenir; bunun için JavaScript gerekir.",
     "loading": "Doluluk yükleniyor …",
-    "error": "Doluluk şu anda kullanılamıyor.",
-    "none": "Bu tır park yerleri için şu anda bildirilen doluluk yok.",
-    "notice": "Veriler hatalı, eksik veya güncel olmayabilir; garanti verilmez. ViaFrei'nin {terms}, bölüm 2, geçerlidir."
+    "notice": "ViaFrei'nin {terms}, bölüm 2, geçerlidir."
   },
   "pager": {
     "more": "Daha fazla kalkış",

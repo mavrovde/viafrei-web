@@ -1833,9 +1833,7 @@
     "terms": "terms of use",
     "noScript": "Occupancy is loaded only after the click, which needs JavaScript.",
     "loading": "Loading occupancy …",
-    "error": "Occupancy is not available right now.",
-    "none": "No occupancy is reported for these lorry parks right now.",
-    "notice": "The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's {terms}, section 2, apply."
+    "notice": "ViaFrei's {terms}, section 2, apply."
   },
   "pager": {
     "more": "More departures",

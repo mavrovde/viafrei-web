@@ -1834,9 +1834,7 @@
     "terms": "condições de utilização",
     "noScript": "A ocupação só é carregada após o clique, o que requer JavaScript.",
     "loading": "A carregar a ocupação …",
-    "error": "A ocupação não está disponível neste momento.",
-    "none": "Não há ocupação comunicada para estes estacionamentos de camiões neste momento.",
-    "notice": "Os dados podem ser imprecisos, incompletos ou desatualizados; sem garantia. Aplicam-se as {terms} da ViaFrei, secção 2."
+    "notice": "Aplicam-se as {terms} da ViaFrei, secção 2."
   },
   "pager": {
     "more": "Mais partidas",

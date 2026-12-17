@@ -10,10 +10,12 @@
  *
  *  - the script below shows the button (it is `hidden` without script: nothing can be clicked, so nothing is loaded),
  *    and on a click POSTs `{ at | road, ids, lang, accept }` to `/fragment/sid`, with a 2 s deadline (the owner's two-second
- *    ceiling: a slow answer is that card's error line, and the button can be clicked again);
+ *    ceiling: a slow, failed or refused answer leaves the card as it was, with no error text, and the button can be
+ *    clicked again, #54 AC4);
  *  - `/fragment/sid` reads `/v1/parking-options` at that point, or `/v1/motorways/{road}/parking-options` (the read the
  *    motorway card was written from, `listMotorwayParking`), with `accept_terms` (the click's token, as the meta's `terms`
- *    names it) and answers the figures of the asked sites, the notice and their source lines. Without the token it
+ *    names it) and answers the figures of the asked sites, the terms' note (section 2 e, verbatim, #54 AC3) and their
+ *    source lines; with no figure it answers an empty block, nothing shown (#54 AC6). Without the token it
  *    refuses with a 403 before the API is asked. A read with `accept_terms` is the visitor's own: the API cache never
  *    keeps it (`CONSENT_PARAM`).
  *
@@ -31,6 +33,7 @@ import { contextOf, creditsOf, readBlock } from "../blocks/common.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
 import { parkingRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 import { cappedBody } from "./capped-body.js";
+import { TERMS } from "../site/terms.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
@@ -92,7 +95,7 @@ function gateHtml(lang: Lang, where: Where, ids: readonly string[]): string {
     `<p class="pcard__note"><strong>${esc(c.head)}</strong></p>` +
     `<p class="sid-gate__accept"><button type="button" class="sid-gate__btn" hidden>${esc(c.button)}</button> ${withTerms(lang, c.accept)}</p>` +
     `<noscript><p class="pcard__note">${esc(c.noScript)}</p></noscript>` +
-    `<div class="sid-gate__out" aria-live="polite" data-sid-loading="${esc(c.loading)}" data-sid-error="${esc(c.error)}"></div>` +
+    `<div class="sid-gate__out" aria-live="polite" data-sid-loading="${esc(c.loading)}"></div>` +
     `</div>`
   );
 }
@@ -123,11 +126,26 @@ async function fieldsOf(req: Request): Promise<Fields | null> {
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** The fragment after the click: the asked sites' figures, the notice, their source lines. */
+/** A reading that says something: a free count or a state (an empty reading is no figure, never a zero). */
+const hasFigure = (o: unknown): boolean => isObj(o) && ((typeof o["free"] === "number" && Number.isFinite(o["free"])) || (typeof o["state"] === "string" && o["state"] !== ""));
+
+/** Section 2's note on the figures' accuracy (item e), as the terms page and viafrei-api's meta `terms` word it. */
+export function sidNote(lang: Lang): readonly [string, string] {
+  const e = TERMS[lang].items[4];
+  if (e === undefined) throw new Error(`terms ${lang}: section 2 has no item e`);
+  return e;
+}
+
+/**
+ * The fragment after the click: the asked sites' figures, the terms' note verbatim with the link to section 2, their
+ * source lines. No figure: an empty block, nothing shown (no zero, no line saying so: #54 AC6).
+ */
 export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string): string {
   const c = BLOCKS_COPY[lang].sid;
-  const lines = rows.filter((x) => isObj(x["occupancy"])).map((x) => parkingRow(lang, "lorry", x));
-  return `<div class="sid-figures">${lines.length === 0 ? `<p class="pcard__note">${esc(c.none)}</p>` : `<ul class="pcard__list">${lines.join("")}</ul>`}<p class="tile__licence">${withTerms(lang, c.notice)}</p>${credits}</div>`;
+  const lines = rows.filter((x) => hasFigure(x["occupancy"])).map((x) => parkingRow(lang, "lorry", x));
+  if (lines.length === 0) return `<div class="sid-figures"></div>`;
+  const [label, note] = sidNote(lang);
+  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence"><strong>${esc(label)}</strong> ${esc(note)} ${withTerms(lang, c.notice)}</p>${credits}</div>`;
 }
 
 export type SidOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
@@ -189,7 +207,7 @@ document.addEventListener("click", function (e) {
     g.removeAttribute("aria-busy");
   }).catch(function () {
     clearTimeout(timer);
-    out.textContent = out.getAttribute("data-sid-error") || "";
+    out.textContent = "";
     b.disabled = false;
     g.removeAttribute("aria-busy");
   });
