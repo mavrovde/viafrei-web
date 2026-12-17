@@ -108,10 +108,10 @@ A version tag is never reused, moved or deleted:
 - **The fault is in the tagged commit:** fix it on `main` and release a new patch.
   The fix opens the next release pull request only when its type releases (Version rules): a
   `test:` or `chore:` fix alone (re-recorded visual baselines, say) releases nothing, so the patch
-  is cut by the next releasing commit, a `fix:` or `docs:` one, or by a commit whose body carries
-  release-please's `Release-As: X.Y.Z` footer. The stopped tag stays as it is, with its draft and
-  no image; the new patch is the release (0.15.0 stopped in `Web visual` on the privacy page's
-  baselines, and 0.15.1 carried their re-recording).
+  is cut by the next commit of a type that releases (see Version rules), or by a commit whose body
+  carries release-please's `Release-As: X.Y.Z` footer. The stopped tag stays as it is, with its
+  draft and no image; the new patch is the release (0.15.0 stopped in `Web visual` on the privacy
+  page's baselines, and 0.15.1 carried their re-recording).
 
 Rollback is the deployment's: it deploys the previous image digest. This repository never
 re-tags an older image as `latest`.
