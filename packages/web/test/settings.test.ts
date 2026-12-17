@@ -45,6 +45,8 @@ const otherOf = (k: SettingKey): string => {
   if (k === "tileTimeoutMs" || k === "placeTimeoutMs") return String(s.def - 1);
   // the bundle's permits sit at the calls in flight: one fewer keeps them within it
   if (k === "placeCardsBundlePermits") return String(s.def - 1);
+  // the trip window sits at the 429's Retry-After (10 s = 10 000 ms): one lower keeps it within it
+  if (k === "tripWindowMs") return String(s.def - 1);
   // these sit at a bound of another setting: one lower keeps them within it (the whole list within a crawler's page,
   // the outer fuel ring within the API's 10 km for 25 rows, a cell within its margin)
   if (k === "motorwayWholeListBudgetMs" || k === "fuelOuterRadiusM" || k === "speedCellMillideg" || k === "lorryCellMillideg") return String(s.def - 1);
@@ -91,7 +93,7 @@ describe("the ranges are plausible", () => {
     for (const k of KEYS) {
       const s = SETTING_SPECS[k];
       // the reviewer's named bounds: the trip at most 100 in 10 minutes (the crawler verdicts' bounds left with the verifier, #55)
-      const named: Partial<Record<SettingKey, number>> = { tripLimit: 100, tripWindowMs: 600_000, ...OFF_BY_DEFAULT_MAX };
+      const named: Partial<Record<SettingKey, number>> = { tripLimit: 100, tripWindowMs: 600_000, overShareRetryAfterS: 600, ...OFF_BY_DEFAULT_MAX };
       expect(s.max, k).toBeLessThanOrEqual(s.kind === "frac" ? 1 : (named[k] ?? s.def * 10));
       // the named lower bound: the limiter's wide bypass at 0 is strictly first in, first out (the rollback)
       // and the late hold's gate is a sum of page-type bits, 0 the rollback (every type lifts on the sheet alone)
@@ -102,7 +104,7 @@ describe("the ranges are plausible", () => {
 
   it.each([
     ["powBits", 10, 20], ["passMaxUses", 60, 6_000], ["passMaxAgeS", 4_320, 86_400], ["challengeTtlS", 60, 3_600],
-    ["tripLimit", 1, 100], ["tripWindowMs", 1_000, 600_000],
+    ["tripLimit", 1, 100], ["tripWindowMs", 1_000, 600_000], ["overShareRetryAfterS", 1, 600],
     ["passMemoryMax", 5_000, 500_000], ["tripMaxClients", 2_000, 200_000], ["fuelStationsRead", 3, 25],
     // the whole list ends at 9 s at the latest, under the edge's 12 s proxy timeout with the reads after it
     ["motorwayWholeListBudgetMs", 2_000, 9_000],
@@ -125,6 +127,8 @@ describe("the ranges are plausible", () => {
       searchDistrictAskLimit: (v) => env("searchDistrictSuggestLimit", clamp("searchDistrictSuggestLimit", Math.min(v, SETTING_DEFAULTS.searchDistrictSuggestLimit))),
       fuelNearRadiusM: (v) => ({ ...env("fuelOuterRadiusM", clamp("fuelOuterRadiusM", Math.max(v, SETTING_DEFAULTS.fuelOuterRadiusM))), ...env("fuelStationsRead", "10") }),
       fuelOuterRadiusM: (v) => ({ ...env("fuelNearRadiusM", clamp("fuelNearRadiusM", Math.min(v, SETTING_DEFAULTS.fuelNearRadiusM))), ...env("fuelStationsRead", "10") }),
+      tripWindowMs: (v) => env("overShareRetryAfterS", clamp("overShareRetryAfterS", Math.max(Math.ceil(v / 1000), SETTING_DEFAULTS.overShareRetryAfterS))),
+      overShareRetryAfterS: (v) => env("tripWindowMs", clamp("tripWindowMs", Math.min(v * 1000, SETTING_DEFAULTS.tripWindowMs))),
       degradedRefreshS: (v) => env("degradedRefreshMaxS", clamp("degradedRefreshMaxS", Math.max(v, SETTING_DEFAULTS.degradedRefreshMaxS))),
     };
     const at = (v: number): Record<string, string> => ({ ...(along[k]?.(v) ?? {}), ...env(k, String(v)) });
@@ -137,6 +141,18 @@ describe("the ranges are plausible", () => {
 });
 
 describe("the cross-checks", () => {
+  it("the 429's Retry-After (s) is at least the trip window (ms): equal is read, one second short or one ms over is refused at start", () => {
+    expect(SETTING_DEFAULTS.overShareRetryAfterS * 1000).toBe(SETTING_DEFAULTS.tripWindowMs);
+    expect(readSettings({}).overShareRetryAfterS).toBe(10);
+    expect(readSettings({ ...env("overShareRetryAfterS", "20"), ...env("tripWindowMs", "20000") }).overShareRetryAfterS).toBe(20);
+    expect(readSettings(env("tripWindowMs", "9999")).tripWindowMs).toBe(9999);
+    const refused = /^WEB_OVER_SHARE_RETRY_AFTER_S \((\d+) s\) must be at least WEB_TRIP_WINDOW_MS \((\d+) ms\) in seconds/u;
+    expect(() => readSettings(env("overShareRetryAfterS", "9"))).toThrow(refused);
+    expect(() => readSettings(env("tripWindowMs", "10001"))).toThrow(/^WEB_OVER_SHARE_RETRY_AFTER_S \(10 s\) must be at least WEB_TRIP_WINDOW_MS \(10001 ms\)/u);
+    expect(() => readSettings({ ...env("overShareRetryAfterS", "19"), ...env("tripWindowMs", "20000") })).toThrow(refused);
+    expect(() => readEnv(env("overShareRetryAfterS", "1"))).toThrow(refused);
+  });
+
   it("every API read deadline above the limiter's start floor", () => {
     for (const k of READ_DEADLINES) {
       const floor = Math.max(SETTING_SPECS[k].min, SETTING_SPECS.limiterMinStartMs.min);
