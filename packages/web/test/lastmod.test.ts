@@ -18,11 +18,14 @@ import {
   assignDates,
   checkFile,
   closure,
+  contentFiles,
   diskReader,
   drift,
   ENTRY,
   freshProblems,
   LASTMOD_FILE,
+  LEGAL_LAYOUT,
+  legalComponents,
   META_KEYS,
   pageHash,
   readMap,
@@ -223,6 +226,32 @@ describe("the content rule is unchanged (#934 A3)", () => {
       const [page, lang] = k.split(":") as [Parameters<typeof pageHash>[0], Parameters<typeof pageHash>[1]];
       expect(live[k], k).toBe(pageHash(page, lang));
     }
+  });
+
+  it("a legal page's content is its own text, not its neighbours': a change to each legal text moves only its page (#229 review)", () => {
+    expect(legalComponents()).toEqual({
+      impressum: "src/components/LegalImpressum.astro",
+      terms: "src/components/LegalTerms.astro",
+      datenschutz: "src/components/LegalPrivacy.astro",
+    });
+    for (const [page, rel] of Object.entries(legalComponents())) {
+      const moved = movedKeys(allHashes(editing(rel, (s) => `${s}\n<!-- planted -->\n`)));
+      expect(moved.sort(), rel).toEqual(LIVE_LANGS.map((l) => `${page}:${l}`).sort());
+    }
+  });
+
+  it("each legal page still hashes its own text and the layout they share", () => {
+    for (const [page, rel] of Object.entries(legalComponents())) {
+      const files = contentFiles(page as keyof typeof ENTRY);
+      expect(files, page).toContain(rel);
+      expect(files, page).toContain(LEGAL_LAYOUT);
+      expect(files.filter((f) => f.startsWith("src/components/Legal") && f !== rel), page).toEqual([]);
+    }
+  });
+
+  it("refuses a layout that picks no legal text, or renders a component it does not import, rather than hashing more", () => {
+    expect(() => legalComponents(editing(LEGAL_LAYOUT, (s) => s.replaceAll("{which === ", "{kind === ")))).toThrow(/picks no legal text/);
+    expect(() => legalComponents(editing(LEGAL_LAYOUT, (s) => s.replace('import LegalTerms from "../components/LegalTerms.astro";\n', "")))).toThrow(/imports no such component/);
   });
 
   it("refuses an import that resolves to nothing rather than hashing less", () => {
