@@ -38,6 +38,8 @@ import type { Pressure } from "./pressure.js";
 import { SETTINGS } from "../lib/settings.js";
 import { CARD_RETRY_ROUTE } from "../lib/motorway-retry-href.js";
 import { cappedBody } from "../lib/capped-body.js";
+import { logLine } from "../lib/log.js";
+import { routeTemplate } from "../lib/log-mask.js";
 
 /** Where the script posts its answer. */
 export const PASS_ROUTE = "/_vf/pass";
@@ -187,7 +189,12 @@ export async function overloadGate(req: Request, url: URL, nonce: string, d: Ove
     d.trip.count(outcome);
     return null;
   }
-  d.trip.count("refused", refusalLabel(c, req.headers.get("user-agent")));
+  const ip = d.clientIp(req.headers);
+  const label = refusalLabel(c, req.headers.get("user-agent"));
+  d.trip.count("refused", label);
+  // one line per refusal (never hide a refusal: the hourly counts alone left a 503 with no line of its own): the route
+  // template, the client's class label and why — never the address, its key or the User-Agent
+  logLine(40, { kind: "overload_refused", key: route === undefined ? null : routeTemplate(route), status: 503, reason: ip === null ? "over_share_no_address" : "over_share", agent: label }, "a page was refused under pressure: its client was past its share");
   if (!page) return new Response(null, { status: 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Retry-After": String(RETRY_AFTER_S) } });
   const seg = LANG_SEGMENT.exec(url.pathname)?.[1] ?? "";
   const lang = isLang(seg) ? seg : DEFAULT_LANG;
