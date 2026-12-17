@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.15.2](https://github.com/mavrovde/viafrei-web/compare/v0.15.1...v0.15.2) (2026-12-17)
+
+
+### Fixed
+
+* **overload:** a client past its share gets 429 with Retry-After, not 503 ([#243](https://github.com/mavrovde/viafrei-web/issues/243)) ([db8681b](https://github.com/mavrovde/viafrei-web/commit/db8681b30dea3c4da993f0bcfe02f8f36260079a))
+
 ## [0.15.1](https://github.com/mavrovde/viafrei-web/compare/v0.15.0...v0.15.1) (2026-12-17)
 
 
