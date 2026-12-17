@@ -83,11 +83,4 @@ browser  host:c.bing.com
 # goes here, as `browser host:<host>`, when one is added.
 
 # --- pending: reached today, removed by the named issue ---------------------------------------------
-# Crawler verification (the operators' published ranges, reverse DNS): moves to the edge (#55, decision 5).
-pending  module:node:dns/promises until=#55
-pending  host:developers.google.com    until=#55
-pending  host:www.bing.com             until=#55
-pending  host:search.developer.apple.com until=#55
-pending  host:duckduckgo.com           until=#55
-pending  host:openai.com               until=#55
-pending  host:www.perplexity.ai        until=#55
+# none: crawler verification (the operators' published ranges, reverse DNS) moved to the edge (#55, decision 5).

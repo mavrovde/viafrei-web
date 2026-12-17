@@ -72,7 +72,7 @@ export const AI_CRAWLERS = [
  *    the edge configuration tests) exempts a VERIFIED one — the edge's marker — from the crawlers' 20-a-minute budget
  *    on the database pages, as Google and Bing are exempt; an unverified claim of one is a spoof and shares the
  *    unverified claims' bucket, as a forged Googlebot does;
- *  - the shell (`overload/crawler-verify.ts` `AI_ASSISTANT_UA`, built from this list): a verified one reads on the
+ *  - the shell (`overload/crawler-claims.ts` `AI_ASSISTANT_UA`, built from this list): a verified one reads on the
  *    digest's lane of the search engines and AI assistants (`search`), an unverified claim on the crawler lane
  *    (`overload/verified-class.ts`), and none is shown a person's loading page (`lib/degraded.ts`).
  * Who: the user-triggered fetchers (a person asked an assistant for the page at that moment), the AI search indexers,
@@ -82,15 +82,13 @@ export const AI_CRAWLERS = [
  * stay in `CORPUS_CRAWLERS` below: a lane priority lifts no licence ruling, so the fuel board's page stays Disallowed to
  * them. Every other training or corpus crawler (CCBot, Bytespider …) and the SEO tools are NOT here: they read
  * on the crawler lane and keep the crawlers' budget. Amazon publishes no IP ranges: an Amazonbot is proved by the edge's
- * marker or by its reverse DNS (`crawl.amazonbot.amazon`, `overload/crawler-verify.ts`), and an unverified claim of it
- * reads on the crawler lane. Google-Read-Aloud and FeedFetcher-Google are Google's own user-triggered
+ * marker, and an unverified claim of it reads on the crawler lane. Google-Read-Aloud and FeedFetcher-Google are Google's own user-triggered
  * fetchers, whose addresses are deliberately NOT in nginx's crawler ranges (#1205 review N6): the marker is their proof.
  * OAI-SearchBot, OpenAI's search indexer, is in the search engines' own group (owner decision 2026-11-13, #1205: "include
- * ChatGPT to the priority group"): proved exactly as Google's and Bing's crawlers are, by the marker or by OpenAI's
- * OAI-SearchBot list ALONE (`searchbot.json`; nginx's geo tag `openai-search`, the shell's family `openai-search` in
- * `overload/crawler-verify.ts`), never by GPTBot's or ChatGPT-User's list. GPTBot (#1306) is proved the same way by
- * ITS list alone (`gptbot.json`; the shell's family `openai-gptbot`), never by OAI-SearchBot's or ChatGPT-User's: a
- * GPTBot claim from any other address is a spoof and reads on the crawler lane.
+ * ChatGPT to the priority group"): proved exactly as Google's and Bing's crawlers are, at the edge, by the marker or by
+ * OpenAI's OAI-SearchBot list ALONE (`searchbot.json`; nginx's geo tag `openai-search`), never by GPTBot's or
+ * ChatGPT-User's list. GPTBot (#1306) is proved the same way by ITS list alone (`gptbot.json`). The shell checks no
+ * address itself (#55): at the shell, an assistant's claim the edge did not mark reads on the crawler lane.
  */
 export const AI_ASSISTANTS = [
   "OAI-SearchBot",

@@ -28,7 +28,7 @@ import type { AgentClass } from "../lib/agent-class.js";
 import { logLine } from "../lib/log.js";
 import { outsideRequests } from "../lib/outside-requests.js";
 import { ROBOTS_CRAWLERS } from "../site/crawlers.js";
-import { claimedFamily } from "./crawler-verify.js";
+import { claimedFamily } from "./crawler-claims.js";
 import { SETTINGS } from "../lib/settings.js";
 
 /** How long one client's count runs. */
