@@ -52,6 +52,9 @@ export function trimRead(answer: unknown): Read {
   return { window: { seconds: d.window.seconds, from: d.window.from, to: d.window.to }, statements: d.statements.map((s) => ({ name: s.name, calls: s.calls, execMs: s.execMs })) };
 }
 
+/** Code-point order, the order the generated file has always had (not the locale's). */
+const byCodePoint = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
+
 const rows = (tsv: string): string[][] =>
   tsv
     .split("\n")
@@ -98,14 +101,14 @@ export function collectInputs(o: {
     if (p === PLACE_CARDS) {
       const cards = [...new Set([...o.cardsGo.matchAll(/path: "(\/v1\/[^"]*)"/g)].map((m) => m[1]!))];
       const all = new Set([...cards.flatMap(statementsOf), ...placePageStatements(o.warmGo).filter((n) => o.readNames.has(n))]);
-      return [...all].sort();
+      return [...all].sort(byCodePoint);
     }
     const names = o.map[route(p).register];
     if (names === undefined) throw new Error(`the map has no entry for ${route(p).register} (${p})`);
     return [...names];
   };
   const endpoints: Record<string, { p95Ms: number; statements: string[] }> = {};
-  for (const p of [...o.endpoints].sort()) {
+  for (const p of [...o.endpoints].sort(byCodePoint)) {
     const c = cls.get(route(p).id);
     const ms = c === undefined ? undefined : p95.get(c);
     if (ms === undefined || !Number.isFinite(ms)) throw new Error(`no latency class p95 for ${route(p).id} (${p})`);

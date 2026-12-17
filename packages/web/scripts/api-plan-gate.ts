@@ -81,7 +81,8 @@ export const DEFAULT_RULES: GateRules = { minExercised: DEFAULT_MIN_EXERCISED, r
 export function rulesOf(env: Readonly<Record<string, string | undefined>>): GateRules {
   const num = (k: string, d: number): number => {
     const v = env[k];
-    return v === undefined ? d : Number(v.trim() === "" ? Number.NaN : v);
+    if (v === undefined) return d;
+    return v.trim() === "" ? Number.NaN : Number(v);
   };
   const minExercised = num("PLAN_GATE_MIN_EXERCISED", DEFAULT_MIN_EXERCISED);
   if (!(Number.isFinite(minExercised) && minExercised > 0 && minExercised <= 1)) {
