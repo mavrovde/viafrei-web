@@ -9,14 +9,14 @@ import { describe, expect, it } from "vitest";
 import { BUDGETS_FILE } from "../scripts/api-plan-gate.js";
 import {
   FACTOR, FIXTURES, MAPPER_DIR, generate, FLOOR_MS, MIN_CALLS, NO_STATEMENTS, PLACE_CARDS, collectInputs, deriveBudgets, placePageStatements, render, routesOf, trimRead,
-  type Inputs, type Read,
+  backgroundBudget, type Background, type Inputs, type Read,
 } from "../scripts/api-statements-gen.js";
 
 const fixture = <T>(f: string): T => JSON.parse(readFileSync(join(FIXTURES, f), "utf8")) as T;
 
 describe("the committed budgets", () => {
   it("are the derivation of the committed inputs and read, byte for byte", () => {
-    expect(render(deriveBudgets(fixture<Inputs>("inputs.json"), fixture<Read>("read.json")))).toBe(readFileSync(BUDGETS_FILE, "utf8"));
+    expect(render(deriveBudgets(fixture<Inputs>("inputs.json"), fixture<Read>("read.json"), fixture<Background>("background.json")))).toBe(readFileSync(BUDGETS_FILE, "utf8"));
   });
   it("the read fixture holds names and figures only, no SQL", () => {
     const read = fixture<Read>("read.json");
@@ -59,6 +59,46 @@ describe("the derivation", () => {
   });
   it("a mapped statement the read does not hold throws", () => {
     expect(() => deriveBudgets({ api: "v0", endpoints: { "/v1/x": { p95Ms: 50, statements: ["api_gone"] } } }, read([]))).toThrow("/v1/x api_gone: not in the read");
+  });
+});
+
+describe("the background class (the API lane's kept-read statements, 2026-12-17)", () => {
+  const bg: Background = { measured: "2026-12-17T10:03Z/2026-12-17T11:05Z", statements: { api_x: { meanMs: 1194, p95Ms: 1471 } } };
+  const derive = (b: Background = bg) =>
+    (deriveBudgets({ api: "v0", endpoints: { "/v1/x": { p95Ms: 800, statements: ["api_x", "api_y"] } } }, read([["api_x", 100, 100], ["api_y", 100, 100]]), b)["/v1/x"] as {
+      statements: Record<string, { execMsPerCall: number }>;
+    }).statements;
+  it("budgets a background statement from its own measurement, over the request class's p95", () => {
+    expect(derive().api_x!.execMsPerCall).toBe(3582);
+    expect(derive().api_y!.execMsPerCall).toBe(5);
+  });
+  it(`${String(FACTOR)} times the mean, at least the measured p95, at least ${String(FLOOR_MS)} ms; a mean with no p95 sampled`, () => {
+    expect(backgroundBudget({ meanMs: 1194, p95Ms: 1471 })).toBe(3582);
+    expect(backgroundBudget({ meanMs: 1, p95Ms: 30 })).toBe(30);
+    expect(backgroundBudget({ meanMs: 1, p95Ms: 3 })).toBe(FLOOR_MS);
+    expect(backgroundBudget({ meanMs: 188, p95Ms: null })).toBe(564);
+    expect(() => backgroundBudget({ meanMs: Number.NaN, p95Ms: 1 })).toThrow("a background mean must be a number of ms, got NaN");
+    expect(() => backgroundBudget({ meanMs: -1, p95Ms: 1 })).toThrow("a background mean must be a number of ms, got -1");
+  });
+  it("the comment names the class when there is one, and not otherwise", () => {
+    const withBg = deriveBudgets({ api: "v0", endpoints: {} }, read([]), bg).$comment as string;
+    expect(withBg).toContain("The background class: the API's kept-read statements its keepers refresh off the request path (1 named, measured 2026-12-17T10:03Z/2026-12-17T11:05Z");
+    expect(deriveBudgets({ api: "v0", endpoints: {} }, read([])).$comment as string).not.toContain("background class");
+  });
+  it("the committed file gives every background statement its measured budget under every endpoint", () => {
+    const b = fixture<Background>("background.json");
+    const file = JSON.parse(readFileSync(BUDGETS_FILE, "utf8")) as Record<string, { statements?: Record<string, { execMsPerCall: number }> }>;
+    let seen = 0;
+    for (const [p, e] of Object.entries(file)) {
+      if (p.startsWith("$")) continue;
+      for (const [n, m] of Object.entries(b.statements)) {
+        const got = e.statements?.[n];
+        if (got === undefined) continue;
+        seen++;
+        expect(got.execMsPerCall, `${p} ${n}`).toBe(backgroundBudget(m));
+      }
+    }
+    expect(seen).toBeGreaterThan(Object.keys(b.statements).length);
   });
 });
 
@@ -130,6 +170,7 @@ describe("the run", () => {
       "internal/adapters/store/warm_statements.go": warmGo,
       "test/perf/classes.tsv": classesTsv,
       "test/perf/operations.tsv": operationsTsv,
+      [join(FIXTURES, "background.json")]: JSON.stringify({ measured: "m", statements: { api_fuel: { meanMs: 100, p95Ms: 150 } } }),
     };
     const written: Record<string, string> = {};
     const calls: [string, readonly string[], string][] = [];
@@ -149,6 +190,6 @@ describe("the run", () => {
     expect(JSON.parse(written["/tmp/x/names.json"]!)).toEqual(["api_fuel"]);
     expect(JSON.parse(written[join(FIXTURES, "inputs.json")]!)).toEqual({ api: "v1.2.3", endpoints: { "/v1/fuel": { p95Ms: 50, statements: ["api_fuel"] } } });
     expect(JSON.parse(written[join(FIXTURES, "read.json")]!).statements).toEqual([{ name: "api_fuel", calls: 40, execMs: 400 }]);
-    expect(JSON.parse(written[BUDGETS_FILE]!)["/v1/fuel"]).toEqual({ statements: { api_fuel: { execMsPerCall: 30 } } });
+    expect(JSON.parse(written[BUDGETS_FILE]!)["/v1/fuel"]).toEqual({ statements: { api_fuel: { execMsPerCall: 300 } } });
   });
 });

@@ -1,0 +1,26 @@
+{
+  "$comment": "The API's background kept-read statements (viafrei-web#63, the 'background' budget class): they run only in the API keepers' refresh (about once a minute per key; api_road_shapes is a memo refresh), and reach a request only on a cold key, so their budget is their own measurement, not the request's latency class. Sent by the API lane on 2026-12-17 from a read-only production ops probe, 10:03-11:05 UTC: 14 spaced 60 s windows and two 300 s windows, plan + exec ms per call (9-20 sampled calls each, so p95 is near the sampled max). cumulativeMeanMs and cumulativeMaxMs are pg_stat_statements' totals (the max includes cold starts and deploys). api_road_states was in none of the sampled windows: its meanMs is the cumulative mean. Kept statements shared with the request path (api_motorways, api_motorway_exits(_warm), api_state_situations, api_affected_records, api_now_report_places, api_provenance*, api_road_lamp_*, api_motorway_*, api_road_status_*, api_crossing_*, api_charging_corridor) are not listed: they keep their request class.",
+  "measured": "2026-12-17T10:03Z/2026-12-17T11:05Z",
+  "statements": {
+    "api_national_transit": { "meanMs": 1194, "p95Ms": 1471, "cumulativeMeanMs": 842, "cumulativeMaxMs": 7699 },
+    "api_now_punctuality": { "meanMs": 1139, "p95Ms": 1403, "cumulativeMeanMs": 839, "cumulativeMaxMs": 6675 },
+    "api_now_reports": { "meanMs": 836, "p95Ms": 890, "cumulativeMeanMs": 976, "cumulativeMaxMs": 7079 },
+    "api_catalogue_exits": { "meanMs": 808, "p95Ms": 818, "cumulativeMeanMs": 856, "cumulativeMaxMs": 7268 },
+    "api_national_energy": { "meanMs": 733, "p95Ms": 781, "cumulativeMeanMs": 860, "cumulativeMaxMs": 7586 },
+    "api_national_roads": { "meanMs": 660, "p95Ms": 768, "cumulativeMeanMs": 645, "cumulativeMaxMs": 956 },
+    "api_affected_calls": { "meanMs": 596, "p95Ms": 651, "cumulativeMeanMs": 517, "cumulativeMaxMs": 995 },
+    "api_national_accessibility": { "meanMs": 328, "p95Ms": 361, "cumulativeMeanMs": 386, "cumulativeMaxMs": 5922 },
+    "api_road_shapes": { "meanMs": 323, "p95Ms": 354, "cumulativeMeanMs": 370, "cumulativeMaxMs": 698 },
+    "api_now_jams_police": { "meanMs": 164, "p95Ms": 190, "cumulativeMeanMs": 190, "cumulativeMaxMs": 1772 },
+    "api_affected_places": { "meanMs": 115, "p95Ms": 153, "cumulativeMeanMs": 82, "cumulativeMaxMs": 955 },
+    "api_now_jams_autobahn": { "meanMs": 70, "p95Ms": 107, "cumulativeMeanMs": 88, "cumulativeMaxMs": 1523 },
+    "api_affected_lifts": { "meanMs": 59, "p95Ms": 96, "cumulativeMeanMs": 80, "cumulativeMaxMs": 2322 },
+    "api_state_alerts_every": { "meanMs": 32, "p95Ms": 41, "cumulativeMeanMs": 35, "cumulativeMaxMs": 847 },
+    "api_national_parking": { "meanMs": 27, "p95Ms": 47, "cumulativeMeanMs": 28, "cumulativeMaxMs": 549 },
+    "api_affected_alerts": { "meanMs": 23, "p95Ms": 36, "cumulativeMeanMs": 9, "cumulativeMaxMs": 491 },
+    "api_now_stations": { "meanMs": 15, "p95Ms": 20, "cumulativeMeanMs": 13, "cumulativeMaxMs": 275 },
+    "api_now_junctions": { "meanMs": 3, "p95Ms": 3, "cumulativeMeanMs": 2, "cumulativeMaxMs": 52 },
+    "api_national_weather": { "meanMs": 1, "p95Ms": 3, "cumulativeMeanMs": 108, "cumulativeMaxMs": 4788 },
+    "api_road_states": { "meanMs": 188, "p95Ms": null, "cumulativeMeanMs": 188, "cumulativeMaxMs": 2883 }
+  }
+}
