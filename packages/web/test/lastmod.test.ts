@@ -18,11 +18,14 @@ import {
   assignDates,
   checkFile,
   closure,
+  contentFiles,
   diskReader,
   drift,
   ENTRY,
   freshProblems,
   LASTMOD_FILE,
+  LEGAL_LAYOUT,
+  legalTextFiles,
   META_KEYS,
   pageHash,
   readMap,
@@ -37,6 +40,7 @@ import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { berlinDay, fromParsed, readMap as parseMap, writeMap } from "../src/site/lastmod-map.js";
 import { lastmodFrom, lastmodOf, releaseDay } from "../src/site/lastmod.js";
 import { releaseDateOf } from "../scripts/release-date.js";
+import { LEGAL_TEXTS } from "../src/site/legal-texts.js";
 import { LIVE_LANGS, PAGES } from "../src/site/pages.js";
 
 const committedText = readFileSync(LASTMOD_FILE, "utf8");
@@ -223,6 +227,62 @@ describe("the content rule is unchanged (#934 A3)", () => {
       const [page, lang] = k.split(":") as [Parameters<typeof pageHash>[0], Parameters<typeof pageHash>[1]];
       expect(live[k], k).toBe(pageHash(page, lang));
     }
+  });
+
+  it("every legal route has its text in LEGAL_TEXTS, and every text in the map is a legal route's (#231 review)", () => {
+    const rendersLayout = (Object.keys(ENTRY) as (keyof typeof ENTRY)[]).filter((p) => closure(ENTRY[p]).includes(LEGAL_LAYOUT));
+    expect(rendersLayout.sort()).toEqual(Object.keys(LEGAL_TEXTS).sort());
+    for (const file of Object.values(legalTextFiles())) expect(diskReader(file), file).not.toBeNull();
+  });
+
+  it("an unmapped legal route makes the generator fail", () => {
+    const unmapped = Object.fromEntries(Object.entries(LEGAL_TEXTS).filter(([p]) => p !== "terms"));
+    expect(() => contentFiles("terms", diskReader, unmapped)).toThrow(/terms renders src\/layouts\/Legal\.astro but has no text/);
+  });
+
+  it("no component file is mapped to two legal pages (the shared-component shape)", () => {
+    expect(new Set(Object.values(LEGAL_TEXTS)).size).toBe(Object.keys(LEGAL_TEXTS).length);
+    const shared = { ...LEGAL_TEXTS, terms: LEGAL_TEXTS.datenschutz };
+    expect(() => legalTextFiles(shared)).toThrow(/legal text of both datenschutz and terms/);
+    expect(() => contentFiles("impressum", diskReader, shared)).toThrow(/legal text of both/);
+  });
+
+  it("a change to each legal text moves exactly its own page, in every language", () => {
+    for (const [page, file] of Object.entries(legalTextFiles())) {
+      const moved = movedKeys(allHashes(editing(file, (s) => `${s}\n<!-- planted -->\n`)));
+      expect(moved.sort(), file).toEqual(LIVE_LANGS.map((l) => `${page}:${l}`).sort());
+    }
+  });
+
+  it("each legal page hashes the layout and its own text, and no other legal text", () => {
+    const legal = legalTextFiles();
+    for (const [page, own] of Object.entries(legal)) {
+      const files = contentFiles(page as keyof typeof ENTRY);
+      expect(files, page).toContain(own);
+      expect(files, page).toContain(LEGAL_LAYOUT);
+      expect(files.filter((f) => Object.values(legal).includes(f)), page).toEqual([own]);
+    }
+  });
+
+  it("a legal text rendered outside its own page is refused (a static import in the layout)", () => {
+    const read = editing(LEGAL_LAYOUT, (s) => s.replace('import Base from "./Base.astro";', 'import Base from "./Base.astro";\nimport LegalPrivacy from "../components/LegalPrivacy.astro";'));
+    expect(() => contentFiles("impressum", read)).toThrow(/impressum's content holds src\/components\/LegalPrivacy\.astro, the legal text of datenschutz/);
+  });
+
+  it("a wrapper around two legal texts is refused", () => {
+    const wrapper = "src/components/LegalWrap.astro";
+    const text = '---\nimport LegalImpressum from "./LegalImpressum.astro";\nimport LegalPrivacy from "./LegalPrivacy.astro";\n---\n<LegalImpressum /><LegalPrivacy />\n';
+    const read: Reader = (r) => (r === wrapper ? text : diskReader(r));
+    const wrapped = { ...LEGAL_TEXTS, impressum: "components/LegalWrap.astro" };
+    expect(() => contentFiles("impressum", read, wrapped)).toThrow(/impressum's content holds src\/components\/LegalPrivacy\.astro/);
+  });
+
+  it("the layout renders the text from LEGAL_TEXTS and imports no text itself", () => {
+    const layout = diskReader(LEGAL_LAYOUT)!;
+    expect(layout).toContain('import { LEGAL_TEXTS, type LegalPage } from "../site/legal-texts.js";');
+    expect(layout).toContain("LEGAL_TEXTS[which]");
+    expect(layout).not.toMatch(/import \w+ from "\.\.\/components\/Legal\w*\.astro"/u);
+    expect(layout).not.toMatch(/which === "/u);
   });
 
   it("refuses an import that resolves to nothing rather than hashing less", () => {

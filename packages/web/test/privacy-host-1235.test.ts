@@ -9,6 +9,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { LEGAL_TEXTS } from "../src/site/legal-texts.js";
 
 const read = (p: string): string => readFileSync(new URL(p, import.meta.url), "utf8");
 const src = read("../src/components/LegalPrivacy.astro");
@@ -42,7 +43,8 @@ describe("#1235 the privacy page's host", () => {
   it("is rendered for every language route of the page map, with no language branch", () => {
     const routes = pageMap.split("\n").filter((l) => /^\/[a-z]{2}\/datenschutz\s/u.test(l));
     expect(routes.length).toBeGreaterThanOrEqual(7);
-    expect(layout).toContain('{which === "datenschutz" && <LegalPrivacy ');
+    expect(LEGAL_TEXTS.datenschutz).toBe("components/LegalPrivacy.astro");
+    expect(layout).toContain("LEGAL_TEXTS[which]");
     expect(src).not.toMatch(/\blang\s*===/u);
   });
 });
