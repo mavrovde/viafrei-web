@@ -1,0 +1,153 @@
+/**
+ * The generator of api-statements.json (viafrei-web#63; review of 68f1a77, finding 2): the committed file is
+ * re-derived from the two committed fixtures (the mapper's inputs and the production read it was made from), and
+ * every rule of the derivation and of the collection is pinned on small planted inputs.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { BUDGETS_FILE } from "../scripts/api-plan-gate.js";
+import {
+  FACTOR, FIXTURES, MAPPER_DIR, generate, FLOOR_MS, MIN_CALLS, NO_STATEMENTS, PLACE_CARDS, collectInputs, deriveBudgets, placePageStatements, render, routesOf, trimRead,
+  type Inputs, type Read,
+} from "../scripts/api-statements-gen.js";
+
+const fixture = <T>(f: string): T => JSON.parse(readFileSync(join(FIXTURES, f), "utf8")) as T;
+
+describe("the committed budgets", () => {
+  it("are the derivation of the committed inputs and read, byte for byte", () => {
+    expect(render(deriveBudgets(fixture<Inputs>("inputs.json"), fixture<Read>("read.json")))).toBe(readFileSync(BUDGETS_FILE, "utf8"));
+  });
+  it("the read fixture holds names and figures only, no SQL", () => {
+    const read = fixture<Read>("read.json");
+    for (const s of read.statements) expect(Object.keys(s).sort()).toEqual(["calls", "execMs", "name"]);
+    expect(Object.keys(read.window).sort()).toEqual(["from", "seconds", "to"]);
+  });
+  it("the inputs name the API version they were mapped from", () => {
+    expect(fixture<Inputs>("inputs.json").api).toMatch(/^v\d+\.\d+\.\d+$/u);
+  });
+});
+
+const read = (rows: [string, number, number][]): Read => ({
+  window: { seconds: 300, from: "2026-12-17T09:17:51.046Z", to: "2026-12-17T09:22:51.046Z" },
+  statements: rows.map(([name, calls, execMs]) => ({ name, calls, execMs })),
+});
+const budgetOf = (calls: number, execMs: number, p95Ms = 800): unknown => {
+  const out = deriveBudgets({ api: "v0.0.0", endpoints: { "/v1/x": { p95Ms, statements: ["api_x"] } } }, read([["api_x", calls, execMs]]));
+  return (out["/v1/x"] as { statements: Record<string, { execMsPerCall: number }> }).statements["api_x"]!.execMsPerCall;
+};
+
+describe("the derivation", () => {
+  it(`at ${String(MIN_CALLS)} calls: ${String(FACTOR)} times the mean, rounded up; one call fewer: the class p95`, () => {
+    expect(budgetOf(MIN_CALLS, 30 * 10.1)).toBe(31);
+    expect(budgetOf(MIN_CALLS - 1, 29 * 10.1)).toBe(800);
+  });
+  it(`at least ${String(FLOOR_MS)} ms, at most the class p95`, () => {
+    expect(budgetOf(100, 1)).toBe(FLOOR_MS);
+    expect(budgetOf(100, 100 * 300, 800)).toBe(800);
+  });
+  it("the comment states the window, the rules, the API version and the limitation", () => {
+    const c = deriveBudgets({ api: "v9.9.9", endpoints: {} }, read([])).$comment as string;
+    expect(c).toContain("viafrei-api v9.9.9");
+    expect(c).toContain("one production read of 300 s (2026-12-17T09:17:51Z to 2026-12-17T09:22:51Z");
+    expect(c).toContain("Judged against that same read, the budgets can flag only design-target breaches (the cap); against a later read, a regression past 3 times.");
+  });
+  it("an endpoint with no statement takes its reason from NO_STATEMENTS, else it throws", () => {
+    const out = deriveBudgets({ api: "v0", endpoints: { "/v1/pressure": { p95Ms: 50, statements: [] } } }, read([]));
+    expect(out["/v1/pressure"]).toEqual({ statements: {}, noStatements: NO_STATEMENTS["/v1/pressure"] });
+    expect(() => deriveBudgets({ api: "v0", endpoints: { "/v1/y": { p95Ms: 50, statements: [] } } }, read([]))).toThrow("/v1/y runs no named statement, and NO_STATEMENTS does not say why");
+  });
+  it("a mapped statement the read does not hold throws", () => {
+    expect(() => deriveBudgets({ api: "v0", endpoints: { "/v1/x": { p95Ms: 50, statements: ["api_gone"] } } }, read([]))).toThrow("/v1/x api_gone: not in the read");
+  });
+});
+
+describe("trimRead", () => {
+  it("keeps the window and each statement's name, calls and exec ms", () => {
+    const r = trimRead({ data: { window: { seconds: 60, from: "a", to: "b", extra: 1 }, statements: [{ name: "api_x", calls: 2, execMs: 3, plan: [], queryId: "1" }] } });
+    expect(r).toEqual({ window: { seconds: 60, from: "a", to: "b" }, statements: [{ name: "api_x", calls: 2, execMs: 3 }] });
+  });
+  it("throws on another shape", () => {
+    for (const b of [{}, { data: { window: { seconds: 1, from: "a", to: "b" } } }, { data: { statements: [] } }]) expect(() => trimRead(b)).toThrow("the read is not an ops answer");
+  });
+});
+
+const serverGo = `
+		{id: "getFuel", method: http.MethodGet, path: "/v1/fuel", surface: onPublic, register: registerFuel},
+		{id: "getWeather", method: http.MethodGet, path: "/v1/weather", register: registerWeather},
+		{id: "getCards", method: http.MethodGet, path: "/v1/place-cards", register: registerPlaceCards},
+		{id: "postRefresh", method: http.MethodPost, path: "/v1/refreshes", register: registerRefresh},
+		{id: "getPressure", method: http.MethodGet, path: "/v1/pressure", register: registerPressure},
+`;
+const cardsGo = `{name: "fuel", op: "getFuel", path: "/v1/fuel", query: atQuery()},\n{name: "weather", op: "getWeather", path: "/v1/weather"},`;
+const warmGo = `var placePageStatements = []string{\n\t"api_page_a", "api_page_gone",\n}\nvar other = []string{"api_not_this"}`;
+const classesTsv = "# class p50 p95 p99\nlookup\t20\t50\t80\nheavy\t200\t800\t1200\n";
+const operationsTsv = "# operation\tclass\ngetFuel\tlookup\ngetWeather\theavy\ngetCards\theavy\ngetPressure\tlookup\n";
+const map = { registerFuel: ["api_fuel"], registerWeather: ["api_weather", "api_fuel"], registerPlaceCards: [], registerPressure: [] };
+const base = { api: "v1.2.3", serverGo, cardsGo, warmGo, classesTsv, operationsTsv, map, readNames: new Set(["api_fuel", "api_weather", "api_page_a"]) };
+
+describe("the collection", () => {
+  it("routes: the GET rows only, path to id and register function", () => {
+    const r = routesOf(serverGo);
+    expect([...r.keys()]).toEqual(["/v1/fuel", "/v1/weather", "/v1/place-cards", "/v1/pressure"]);
+    expect(r.get("/v1/fuel")).toEqual({ id: "getFuel", register: "registerFuel" });
+  });
+  it("placePageStatements: the API's list, nothing after it; a source without it throws", () => {
+    expect(placePageStatements(warmGo)).toEqual(["api_page_a", "api_page_gone"]);
+    expect(() => placePageStatements("var x = 1")).toThrow("warm_statements.go has no placePageStatements");
+  });
+  it("per endpoint, sorted: its class p95 and the map's statements; place-cards the union of its cards and the page's held list", () => {
+    const i = collectInputs({ ...base, endpoints: ["/v1/weather", PLACE_CARDS, "/v1/fuel", "/v1/pressure"] });
+    expect(i).toEqual({
+      api: "v1.2.3",
+      endpoints: {
+        "/v1/fuel": { p95Ms: 50, statements: ["api_fuel"] },
+        "/v1/place-cards": { p95Ms: 800, statements: ["api_fuel", "api_page_a", "api_weather"] },
+        "/v1/pressure": { p95Ms: 50, statements: [] },
+        "/v1/weather": { p95Ms: 800, statements: ["api_weather", "api_fuel"] },
+      },
+    });
+  });
+  it("throws on an endpoint the API does not route, the map does not hold, or with no class", () => {
+    expect(() => collectInputs({ ...base, endpoints: ["/v1/nope"] })).toThrow("the API has no GET route /v1/nope");
+    expect(() => collectInputs({ ...base, map: {}, endpoints: ["/v1/fuel"] })).toThrow("the map has no entry for registerFuel (/v1/fuel)");
+    expect(() => collectInputs({ ...base, operationsTsv: "getWeather\theavy\n", endpoints: ["/v1/fuel"] })).toThrow("no latency class p95 for getFuel (/v1/fuel)");
+    expect(() => collectInputs({ ...base, classesTsv: "lookup\t20\tx\n", endpoints: ["/v1/fuel"] })).toThrow("no latency class p95 for getFuel (/v1/fuel)");
+  });
+});
+
+describe("the run", () => {
+  it("usage without both arguments is 64", () => {
+    const io = { read: () => "", write: () => undefined, exec: () => "", tempFile: () => "", endpoints: () => [] };
+    expect(generate([], io)).toEqual({ code: 64, out: "usage: api-statements-gen.ts <viafrei-api checkout> <read.json>" });
+    expect(generate(["/api"], io).code).toBe(64);
+  });
+  it("maps every route's register function against the read's names, then writes the inputs, the read and the budgets", () => {
+    const files: Record<string, string> = {
+      "/r.json": JSON.stringify({ data: { window: { seconds: 300, from: "2026-12-17T09:17:51Z", to: "2026-12-17T09:22:51Z" }, statements: [{ name: "api_fuel", calls: 40, execMs: 400, plan: [] }] } }),
+      "/api/internal/adapters/httpapi/server.go": serverGo,
+      "/api/internal/adapters/httpapi/cards.go": cardsGo,
+      "/api/internal/adapters/store/warm_statements.go": warmGo,
+      "/api/test/perf/classes.tsv": classesTsv,
+      "/api/test/perf/operations.tsv": operationsTsv,
+    };
+    const written: Record<string, string> = {};
+    const calls: [string, readonly string[], string][] = [];
+    const r = generate(["/api", "/r.json"], {
+      read: (p) => files[p] ?? (() => { throw new Error(`no ${p}`); })(),
+      write: (p, text) => { written[p] = text; },
+      exec: (cmd, a, cwd) => { calls.push([cmd, a, cwd]); return cmd === "go" ? JSON.stringify({ registerFuel: ["api_fuel"] }) : "v1.2.3\n"; },
+      tempFile: (n) => `/tmp/x/${n}`,
+      endpoints: () => ["/v1/fuel"],
+    });
+    expect(r).toEqual({ code: 0, out: "api-statements.json: 1 endpoint(s) from viafrei-api v1.2.3" });
+    expect(calls).toEqual([
+      ["go", ["run", ".", "/api", "/tmp/x/names.json", "registerFuel", "registerWeather", "registerPlaceCards", "registerPressure"], MAPPER_DIR],
+      ["git", ["describe", "--tags"], "/api"],
+    ]);
+    expect(JSON.parse(written["/tmp/x/names.json"]!)).toEqual(["api_fuel"]);
+    expect(JSON.parse(written[join(FIXTURES, "inputs.json")]!)).toEqual({ api: "v1.2.3", endpoints: { "/v1/fuel": { p95Ms: 50, statements: ["api_fuel"] } } });
+    expect(JSON.parse(written[join(FIXTURES, "read.json")]!).statements).toEqual([{ name: "api_fuel", calls: 40, execMs: 400 }]);
+    expect(JSON.parse(written[BUDGETS_FILE]!)["/v1/fuel"]).toEqual({ statements: { api_fuel: { execMsPerCall: 30 } } });
+  });
+});

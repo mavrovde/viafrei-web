@@ -26,13 +26,17 @@
  * window it holds is shorter than the one asked; or a listed statement cannot be judged: calls in the window
  * with `held: false` (the database holds no statistics for it) or `since: null` (only the newest sample asked
  * for it), `explainError` set, an empty plan, or a sequential scan whose size is unknown (`bytes` null, or
- * `rows` null on a relation of `bytes` large enough to hold over `SEQ_SCAN_MAX_ROWS` rows).
+ * `rows` null on a relation of `bytes` large enough to hold over `SEQ_SCAN_MAX_ROWS` rows); or fewer than
+ * PLAN_GATE_MIN_EXERCISED (a share of the distinct listed statements, default `DEFAULT_MIN_EXERCISED`) had calls
+ * in the window: an idle instance, or the wrong one, judges nothing (a statement with no calls has its plan judged,
+ * not its figures).
  *
  * The answer is read as the API's published schema (`StatementStatsEnvelope` in its OpenAPI document);
  * `test/fixtures/api-ops/listStatementStats.json` is a byte copy of the API's own example of it, and the tests
  * are built from that copy. `parseStatements` is the one place to change when the schema moves.
  *
- * The run: VIAFREI_API_URL, VIAFREI_OPS_KEY, optional PLAN_GATE_WINDOW_S (default 60); or PLAN_GATE_READ, a file
+ * The run: VIAFREI_API_URL, VIAFREI_OPS_KEY, optional PLAN_GATE_WINDOW_S (default 60) and PLAN_GATE_MIN_EXERCISED
+ * (default 0.25); or PLAN_GATE_READ, a file
  * holding a read taken on production by the operators (viafrei-infra's `scripts/api-ops-probe.sh run [windowS]`,
  * which prints the same answer: the ops key never leaves the cluster), judged under the same rules. The API answers from
  * the samples it keeps in memory and holds no request open, so the read is one quick call. The caller warms
@@ -49,6 +53,12 @@ export const SEQ_SCAN_MAX_ROWS = 10_000;
 export const WINDOW_MAX_S = 300;
 export const DEFAULT_WINDOW_S = 60;
 export const READ_TIMEOUT_MS = 30_000;
+/**
+ * The least share of the distinct listed statements that must have calls in the window (PLAN_GATE_MIN_EXERCISED).
+ * The 300 s production read of 2026-12-17 exercised 201 of 309 (65 %); a quarter leaves room for a shorter window
+ * and a quiet hour, and an idle read (0) never passes.
+ */
+export const DEFAULT_MIN_EXERCISED = 0.25;
 /**
  * The fewest bytes a heap row takes in PostgreSQL: its 23-byte header aligned to 24, and its 4-byte line pointer.
  * A relation of `bytes` under `SEQ_SCAN_MAX_ROWS` times this cannot hold more rows than the limit, whatever the
@@ -245,6 +255,7 @@ interface Findings {
   readonly unjudged: string[];
   readonly lines: string[];
   readonly idle: Set<string>;
+  readonly exercised: Set<string>;
 }
 
 /** Rules 1-3 for one listed statement of one endpoint. */
@@ -256,13 +267,17 @@ function judgeStatement(path: string, name: string, budget: number | null, s: St
   const planWhy = unjudgedPlan(s);
   for (const why of planWhy) f.unjudged.push(`? ${path} ${name}: ${why}, not judged`);
   if (planWhy.length === 0) {
-    for (const t of s.seqScans) if (scanRows(t)! > SEQ_SCAN_MAX_ROWS) f.red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(t.rows)} rows)`);
+    for (const t of s.seqScans) {
+      const n = scanRows(t)!;
+      if (n > SEQ_SCAN_MAX_ROWS) f.red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(n)} rows)`);
+    }
   }
   if (s.calls === 0) {
     f.idle.add(name);
     f.lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)}  not exercised in the window`);
     return;
   }
+  f.exercised.add(name);
   const figuresWhy = unjudgedFigures(s);
   if (figuresWhy !== null) {
     f.unjudged.push(`? ${path} ${name}: ${figuresWhy}, not judged`);
@@ -282,7 +297,7 @@ function judgeStatement(path: string, name: string, budget: number | null, s: St
 }
 
 /** The verdict: rules 1-4 over one ops answer, the budgets and the endpoints the site calls. */
-export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonly string[]): Verdict {
+export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonly string[], minExercised: number = DEFAULT_MIN_EXERCISED): Verdict {
   const to = Date.parse(ops.window.to);
   const f: Findings = {
     red: [],
@@ -292,17 +307,25 @@ export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonl
       "  statement                                  calls    plans  re-planned  plan ms/s  exec ms/s  exec ms/call",
     ],
     idle: new Set(),
+    exercised: new Set(),
   };
   for (const path of called) if (budgets[path] === undefined) f.red.push(`✗ ${path}: the site calls it, and api-statements.json lists no statements for it`);
   for (const [path, entry] of Object.entries(budgets)) {
     judgeListed(path, Object.keys(entry.statements), entry.noStatements, called, f.red);
     for (const [name, b] of Object.entries(entry.statements)) judgeStatement(path, name, b.execMsPerCall, ops.statements.get(name), to, f);
   }
-  const { red, unjudged, idle } = f;
-  const lines = idle.size === 0 ? f.lines : [...f.lines, `  ${String(idle.size)} statement(s) not exercised in the window: plans judged, figures not`];
+  const { red, unjudged, idle, exercised } = f;
+  const listed = new Set(Object.values(budgets).flatMap((e) => Object.keys(e.statements)));
+  const notExercised = idle.size;
+  const share = listed.size === 0 ? 1 : exercised.size / listed.size;
+  if (share < minExercised) {
+    unjudged.push(`? ${String(exercised.size)} of ${String(listed.size)} listed statement(s) had calls in the window (${pct(share * 100)}), under the ${pct(minExercised * 100)} PLAN_GATE_MIN_EXERCISED asks: an idle or wrong instance, not judged`);
+  }
+  const lines = notExercised === 0 ? f.lines : [...f.lines, `  ${String(notExercised)} statement(s) not exercised in the window: plans judged, figures not`];
   if (red.length > 0) return { code: 1, lines: [...lines, ...red, ...unjudged, `✗ api plan gate: ${String(red.length)} problem(s)`] };
   if (unjudged.length > 0) return { code: 2, lines: [...lines, ...unjudged, `✗ api plan gate: could not check — ${String(unjudged.length)} finding(s) not judged`] };
-  return { code: 0, lines: [...lines, `✓ api plan gate: ${String(called.length)} endpoint(s), every statement planned once, no large scan, no temp blocks, inside its budget`] };
+  const figures = notExercised === 0 ? "each inside its budget" : `the ${String(exercised.size)} exercised inside their budgets, ${String(notExercised)} not exercised (figures not judged)`;
+  return { code: 0, lines: [...lines, `✓ api plan gate: ${String(called.length)} endpoint(s), every statement planned once, no large scan, no temp blocks; ${figures}`] };
 }
 
 export type OpsFetch = (url: string, init: { readonly headers: Record<string, string>; readonly signal: AbortSignal }) => Promise<{ readonly status: number; json(): Promise<unknown> }>;
@@ -357,13 +380,17 @@ export function readOpsFile(text: string, windowS: number): OpsAnswer {
 export async function runGate(o: { readonly env: Readonly<Record<string, string | undefined>>; readonly fetchImpl: OpsFetch; readonly budgetsJson: string; readonly called: readonly string[]; readonly readJson?: string }): Promise<Verdict> {
   try {
     const windowS = Number(o.env["PLAN_GATE_WINDOW_S"] ?? DEFAULT_WINDOW_S);
+    const minExercised = Number(o.env["PLAN_GATE_MIN_EXERCISED"] ?? DEFAULT_MIN_EXERCISED);
+    if (!(Number.isFinite(minExercised) && minExercised > 0 && minExercised <= 1)) {
+      throw new Unjudgeable(`PLAN_GATE_MIN_EXERCISED must be a share above 0 and at most 1, got ${String(o.env["PLAN_GATE_MIN_EXERCISED"])}`);
+    }
     const budgets = parseBudgets(JSON.parse(o.budgetsJson) as unknown);
-    if (o.readJson !== undefined) return judge(readOpsFile(o.readJson, windowS), budgets, o.called);
+    if (o.readJson !== undefined) return judge(readOpsFile(o.readJson, windowS), budgets, o.called, minExercised);
     const url = (o.env["VIAFREI_API_URL"] ?? "").trim();
     const key = (o.env["VIAFREI_OPS_KEY"] ?? "").trim();
     if (url === "") throw new Unjudgeable("VIAFREI_API_URL is not set (or PLAN_GATE_READ, a probe's read)");
     if (key === "") throw new Unjudgeable("VIAFREI_OPS_KEY is not set");
-    return judge(await readOps(url, key, windowS, o.fetchImpl), budgets, o.called);
+    return judge(await readOps(url, key, windowS, o.fetchImpl), budgets, o.called, minExercised);
   } catch (e) {
     if (e instanceof Unjudgeable || e instanceof SyntaxError) return { code: 2, lines: [`✗ api plan gate: could not check — ${e.message}`] };
     throw e;

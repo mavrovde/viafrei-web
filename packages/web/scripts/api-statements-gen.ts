@@ -1,0 +1,212 @@
+/**
+ * The generator of `api-statements.json` (viafrei-web#63): which of the API's named statements each endpoint the
+ * site calls runs, and each statement's exec budget in ms per call. Never edit that file by hand: run this.
+ *
+ * Two steps, so the second can be checked in CI without the API's source:
+ *
+ * 1. collect (needs a checkout of viafrei-api at the version production runs, and Go): the call-graph mapper in
+ *    `api-statements-map/` (go/ssa: from each route's register function, every function it reaches and every
+ *    package variable those read, matched against the statement names of the read) gives the statements of each
+ *    operation; this script adds each endpoint's latency class p95 (the API's test/perf/classes.tsv and
+ *    operations.tsv) and writes `test/fixtures/api-statements/inputs.json`. The read itself is kept as
+ *    `test/fixtures/api-statements/read.json`, trimmed to what the budgets use (names and figures, no SQL).
+ * 2. derive (pure): budgets from the inputs and the read, written as `api-statements.json`. The test re-derives
+ *    them from the two fixtures and expects the committed file byte for byte.
+ *
+ * Run: `npx tsx packages/web/scripts/api-statements-gen.ts <viafrei-api checkout> <read.json>`, where the read is
+ * one production answer of the ops endpoint (viafrei-infra's `scripts/api-ops-probe.sh run 300`).
+ */
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { BUDGETS_FILE, SRC_DIR, calledEndpoints } from "./api-plan-gate.js";
+
+/** A statement with at least this many calls in the read gets a budget from its own mean. */
+export const MIN_CALLS = 30;
+/** That budget: this many times its mean exec ms per call, */
+export const FACTOR = 3;
+/** and at least this many ms. */
+export const FLOOR_MS = 5;
+
+/** The endpoints the site calls that run no named statement, and why (the file's `noStatements`). */
+export const NO_STATEMENTS: Readonly<Record<string, string>> = {
+  "/v1/pressure": "answers from the API's memory (its read slots), no SQL",
+  "/v1/refreshes/{id}":
+    "runs no named statement: its one read is the access store's unnamed query on live.refresh_requests (internal/adapters/accessstore/refresh.go), which the ops endpoint does not report",
+};
+
+/** The composite endpoint: the union of the operations it composes (cards.go) and the API's placePageStatements. */
+export const PLACE_CARDS = "/v1/place-cards";
+
+export type ReadStatement = { readonly name: string; readonly calls: number; readonly execMs: number };
+export type Read = { readonly window: { readonly seconds: number; readonly from: string; readonly to: string }; readonly statements: readonly ReadStatement[] };
+export type Inputs = { readonly api: string; readonly endpoints: Readonly<Record<string, { readonly p95Ms: number; readonly statements: readonly string[] }>> };
+type Budgets = Record<string, unknown>;
+
+/** The read as the derivation uses it: the window and, per statement, its name, calls and exec ms. */
+export function trimRead(answer: unknown): Read {
+  const d = (answer as { data?: { window?: Read["window"]; statements?: ReadStatement[] } }).data;
+  if (d?.window === undefined || !Array.isArray(d.statements)) throw new Error("the read is not an ops answer (data.window, data.statements)");
+  return { window: { seconds: d.window.seconds, from: d.window.from, to: d.window.to }, statements: d.statements.map((s) => ({ name: s.name, calls: s.calls, execMs: s.execMs })) };
+}
+
+const rows = (tsv: string): string[][] =>
+  tsv
+    .split("\n")
+    .filter((l) => l.trim() !== "" && !l.startsWith("#"))
+    .map((l) => l.trim().split(/\s+/));
+
+/** The GET routes of the API's server.go: path to operation id and register function. */
+export function routesOf(serverGo: string): Map<string, { readonly id: string; readonly register: string }> {
+  const out = new Map<string, { id: string; register: string }>();
+  for (const m of serverGo.matchAll(/\{id: "(\w+)", method: http\.Method(\w+), path: "([^"]+)"[^}]*register: (\w+)\}/g)) {
+    if (m[2] === "Get") out.set(m[3]!, { id: m[1]!, register: m[4]! });
+  }
+  return out;
+}
+
+/** The API's placePageStatements (warm_statements.go). */
+export function placePageStatements(warmGo: string): string[] {
+  const i = warmGo.indexOf("var placePageStatements");
+  if (i < 0) throw new Error("warm_statements.go has no placePageStatements");
+  return [...warmGo.slice(i, warmGo.indexOf("}", i)).matchAll(/"(api_[a-z0-9_]+)"/g)].map((m) => m[1]!);
+}
+
+/** Step 1 after the mapper: per endpoint the site calls, its class p95 and its statements. */
+export function collectInputs(o: {
+  readonly api: string;
+  readonly serverGo: string;
+  readonly cardsGo: string;
+  readonly warmGo: string;
+  readonly classesTsv: string;
+  readonly operationsTsv: string;
+  readonly map: Readonly<Record<string, readonly string[]>>;
+  readonly readNames: ReadonlySet<string>;
+  readonly endpoints: readonly string[];
+}): Inputs {
+  const routes = routesOf(o.serverGo);
+  const p95 = new Map(rows(o.classesTsv).map((r) => [r[0]!, Number(r[2])]));
+  const cls = new Map(rows(o.operationsTsv).map((r) => [r[0]!, r[1]!]));
+  const route = (p: string): { id: string; register: string } => {
+    const r = routes.get(p);
+    if (r === undefined) throw new Error(`the API has no GET route ${p}`);
+    return r;
+  };
+  const statementsOf = (p: string): string[] => {
+    if (p === PLACE_CARDS) {
+      const cards = [...new Set([...o.cardsGo.matchAll(/path: "(\/v1\/[^"]*)"/g)].map((m) => m[1]!))];
+      const all = new Set([...cards.flatMap(statementsOf), ...placePageStatements(o.warmGo).filter((n) => o.readNames.has(n))]);
+      return [...all].sort();
+    }
+    const names = o.map[route(p).register];
+    if (names === undefined) throw new Error(`the map has no entry for ${route(p).register} (${p})`);
+    return [...names];
+  };
+  const endpoints: Record<string, { p95Ms: number; statements: string[] }> = {};
+  for (const p of [...o.endpoints].sort()) {
+    const c = cls.get(route(p).id);
+    const ms = c === undefined ? undefined : p95.get(c);
+    if (ms === undefined || !Number.isFinite(ms)) throw new Error(`no latency class p95 for ${route(p).id} (${p})`);
+    endpoints[p] = { p95Ms: ms, statements: statementsOf(p) };
+  }
+  return { api: o.api, endpoints };
+}
+
+/** Step 2: the budgets file from the inputs and the read. */
+export function deriveBudgets(inputs: Inputs, read: Read): Budgets {
+  const ops = new Map(read.statements.map((s) => [s.name, s]));
+  const w = read.window;
+  const out: Budgets = {
+    $comment:
+      "viafrei-web#63: per endpoint the site calls, the API's named statements behind it and each one's exec budget in ms " +
+      `per call (scripts/api-plan-gate.ts). The statements: a call-graph map of viafrei-api ${inputs.api} (the version on ` +
+      "production when it was made): from each operation's handler, every function it reaches (static calls; interface " +
+      "calls to every implementation; function values as VTA resolves them) and every package variable those read, " +
+      "matched against the statement names production reports; /v1/place-cards is the union of the ten operations it " +
+      "composes (internal/adapters/httpapi/cards.go) and the API's own placePageStatements. It over-approximates: a " +
+      "statement a branch never takes is still listed, and the gate judges it when it runs. The budgets, from one " +
+      `production read of ${String(w.seconds)} s (${w.from.slice(0, 19)}Z to ${w.to.slice(0, 19)}Z, ` +
+      `viafrei-infra's scripts/api-ops-probe.sh): a statement with at least ${String(MIN_CALLS)} calls in it gets ${String(FACTOR)} times ` +
+      `its mean exec ms per call, at least ${String(FLOOR_MS)} ms; every budget is capped at the p95 of its operation's latency ` +
+      "class in the API (test/perf/classes.tsv, operations.tsv: no statement may take longer than its whole answer's " +
+      `design target), and a statement with fewer than ${String(MIN_CALLS)} calls gets that p95. Judged against that same read, ` +
+      `the budgets can flag only design-target breaches (the cap); against a later read, a regression past ${String(FACTOR)} times. ` +
+      "Generated by scripts/api-statements-gen.ts (inputs and read in test/fixtures/api-statements/), never by hand.",
+  };
+  for (const [p, e] of Object.entries(inputs.endpoints)) {
+    if (e.statements.length === 0) {
+      const why = NO_STATEMENTS[p];
+      if (why === undefined) throw new Error(`${p} runs no named statement, and NO_STATEMENTS does not say why`);
+      out[p] = { statements: {}, noStatements: why };
+      continue;
+    }
+    const statements: Record<string, { execMsPerCall: number }> = {};
+    for (const n of e.statements) {
+      const s = ops.get(n);
+      if (s === undefined) throw new Error(`${p} ${n}: not in the read`);
+      const measured = s.calls >= MIN_CALLS ? Math.max(FLOOR_MS, Math.ceil((FACTOR * s.execMs) / s.calls)) : e.p95Ms;
+      statements[n] = { execMsPerCall: Math.min(measured, e.p95Ms) };
+    }
+    out[p] = { statements };
+  }
+  return out;
+}
+
+export const render = (v: unknown): string => `${JSON.stringify(v, null, 2)}\n`;
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+export const FIXTURES = join(here, "..", "test", "fixtures", "api-statements");
+export const MAPPER_DIR = join(here, "api-statements-map");
+
+/** What the generator touches outside itself, injectable for its test. */
+export type GenIo = {
+  readonly read: (path: string) => string;
+  readonly write: (path: string, text: string) => void;
+  /** Runs a program in a directory and returns its stdout. */
+  readonly exec: (cmd: string, args: readonly string[], cwd: string) => string;
+  readonly tempFile: (name: string) => string;
+  readonly endpoints: () => string[];
+};
+
+/** The whole run: map the API at `apiDir` against the read in `readFile`, write the fixtures and the budgets file. */
+export function generate(args: readonly string[], io: GenIo): { readonly code: number; readonly out: string } {
+  const [apiDir, readFile] = args;
+  if (apiDir === undefined || readFile === undefined) return { code: 64, out: "usage: api-statements-gen.ts <viafrei-api checkout> <read.json>" };
+  const read = trimRead(JSON.parse(io.read(readFile)) as unknown);
+  const src = (p: string): string => io.read(join(apiDir, p));
+  const serverGo = src("internal/adapters/httpapi/server.go");
+  const namesFile = io.tempFile("names.json");
+  io.write(namesFile, JSON.stringify(read.statements.map((s) => s.name)));
+  const roots = [...new Set([...routesOf(serverGo).values()].map((r) => r.register))];
+  const map = JSON.parse(io.exec("go", ["run", ".", apiDir, namesFile, ...roots], MAPPER_DIR)) as Record<string, string[]>;
+  const api = io.exec("git", ["describe", "--tags"], apiDir).trim();
+  const inputs = collectInputs({
+    api,
+    serverGo,
+    cardsGo: src("internal/adapters/httpapi/cards.go"),
+    warmGo: src("internal/adapters/store/warm_statements.go"),
+    classesTsv: src("test/perf/classes.tsv"),
+    operationsTsv: src("test/perf/operations.tsv"),
+    map,
+    readNames: new Set(read.statements.map((s) => s.name)),
+    endpoints: io.endpoints(),
+  });
+  io.write(join(FIXTURES, "inputs.json"), render(inputs));
+  io.write(join(FIXTURES, "read.json"), render(read));
+  io.write(BUDGETS_FILE, render(deriveBudgets(inputs, read)));
+  return { code: 0, out: `api-statements.json: ${String(Object.keys(inputs.endpoints).length)} endpoint(s) from viafrei-api ${api}` };
+}
+
+if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const r = generate(process.argv.slice(2), {
+    read: (p) => readFileSync(p, "utf8"),
+    write: (p, t) => writeFileSync(p, t),
+    exec: (cmd, a, cwd) => execFileSync(cmd, a, { cwd, encoding: "utf8", maxBuffer: 64 << 20 }),
+    tempFile: (n) => join(mkdtempSync(join(tmpdir(), "api-statements-")), n),
+    endpoints: () => calledEndpoints(SRC_DIR),
+  });
+  (r.code === 0 ? console.log : console.error)(r.out);
+  process.exit(r.code);
+}

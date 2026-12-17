@@ -1,0 +1,1744 @@
+{
+  "window": {
+    "seconds": 309,
+    "from": "2026-12-17T09:17:51.046470733Z",
+    "to": "2026-12-17T09:23:01.018514432Z"
+  },
+  "statements": [
+    {
+      "name": "api_address_exact",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_address_nearest_door",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_address_objects",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_affected_alerts",
+      "calls": 4,
+      "execMs": 86.72668300001533
+    },
+    {
+      "name": "api_affected_calls",
+      "calls": 4,
+      "execMs": 2462.2409340001177
+    },
+    {
+      "name": "api_affected_lifts",
+      "calls": 4,
+      "execMs": 245.7636390000116
+    },
+    {
+      "name": "api_affected_places",
+      "calls": 4,
+      "execMs": 500.0125279999338
+    },
+    {
+      "name": "api_affected_records",
+      "calls": 5301,
+      "execMs": 1336.2123090040404
+    },
+    {
+      "name": "api_alerts_coverage",
+      "calls": 456,
+      "execMs": 3700.3255019991193
+    },
+    {
+      "name": "api_alerts_summary",
+      "calls": 456,
+      "execMs": 4800.502012002515
+    },
+    {
+      "name": "api_area_messages",
+      "calls": 2928,
+      "execMs": 86895.10929697752
+    },
+    {
+      "name": "api_area_punctuality",
+      "calls": 456,
+      "execMs": 58646.261806992814
+    },
+    {
+      "name": "api_area_punctuality_previous",
+      "calls": 453,
+      "execMs": 66831.74076199345
+    },
+    {
+      "name": "api_area_situations",
+      "calls": 2927,
+      "execMs": 69295.09618791938
+    },
+    {
+      "name": "api_area_trips",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_autobahn_newest_tick",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_bays_near",
+      "calls": 2271,
+      "execMs": 150.94782599978498
+    },
+    {
+      "name": "api_board_arrivals",
+      "calls": 667,
+      "execMs": 10980.135258999653
+    },
+    {
+      "name": "api_board_calls",
+      "calls": 1416,
+      "execMs": 18888.306495985016
+    },
+    {
+      "name": "api_border_candidates",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_bound_value_log",
+      "calls": 31,
+      "execMs": 0.17788199999961307
+    },
+    {
+      "name": "api_catalogue_charging",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_catalogue_exits",
+      "calls": 4,
+      "execMs": 3128.1338470000774
+    },
+    {
+      "name": "api_catalogue_places",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_catalogue_roads",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_catalogue_states_tick",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_catalogue_stations",
+      "calls": 15,
+      "execMs": 1652.8661279997323
+    },
+    {
+      "name": "api_charging_at_town_point",
+      "calls": 1,
+      "execMs": 5.628874999998516
+    },
+    {
+      "name": "api_charging_bays",
+      "calls": 3694,
+      "execMs": 184.23060399998212
+    },
+    {
+      "name": "api_charging_by_id",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_charging_by_id_pages",
+      "calls": 946,
+      "execMs": 2873.37659599958
+    },
+    {
+      "name": "api_charging_corridor",
+      "calls": 107,
+      "execMs": 7919.215166978538
+    },
+    {
+      "name": "api_charging_feed_register",
+      "calls": 3869,
+      "execMs": 960.881646001013
+    },
+    {
+      "name": "api_charging_in_radius",
+      "calls": 192,
+      "execMs": 111.37096699990798
+    },
+    {
+      "name": "api_charging_last_bodies",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_charging_near",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_charging_near_pages",
+      "calls": 2962,
+      "execMs": 31324.835208985023
+    },
+    {
+      "name": "api_charging_places_near",
+      "calls": 1,
+      "execMs": 123.71825699997135
+    },
+    {
+      "name": "api_charging_register_address",
+      "calls": 1,
+      "execMs": 13.718471999993199
+    },
+    {
+      "name": "api_charging_site_exit",
+      "calls": 946,
+      "execMs": 62.36694299982628
+    },
+    {
+      "name": "api_charging_site_towns",
+      "calls": 946,
+      "execMs": 205.71488499909174
+    },
+    {
+      "name": "api_charging_sites_addresses",
+      "calls": 1,
+      "execMs": 1.1356889999879058
+    },
+    {
+      "name": "api_charging_slug_owner",
+      "calls": 954,
+      "execMs": 209.02116499911062
+    },
+    {
+      "name": "api_charging_status_liveness",
+      "calls": 175,
+      "execMs": 1786.9740559980273
+    },
+    {
+      "name": "api_coverage_addresses",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_coverage_kinds",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_coverage_lands",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_crossing_lamp_messages",
+      "calls": 1724,
+      "execMs": 50153.11866290122
+    },
+    {
+      "name": "api_crossing_lamp_warnings",
+      "calls": 1724,
+      "execMs": 15370.584769025445
+    },
+    {
+      "name": "api_district_by_geoname",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_feed_check",
+      "calls": 148,
+      "execMs": 11.761219999978493
+    },
+    {
+      "name": "api_feed_checks",
+      "calls": 107,
+      "execMs": 372.08818999980576
+    },
+    {
+      "name": "api_feeding_holdings",
+      "calls": 1,
+      "execMs": 2.1529330000048503
+    },
+    {
+      "name": "api_freshness_versions",
+      "calls": 359,
+      "execMs": 4801.885167948902
+    },
+    {
+      "name": "api_fuel_board",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_fuel_by_id",
+      "calls": 18,
+      "execMs": 1.436454999999114
+    },
+    {
+      "name": "api_fuel_coverage",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_fuel_near",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_fuel_slug_owner",
+      "calls": 9,
+      "execMs": 0.7124630000000707
+    },
+    {
+      "name": "api_fuel_slugs",
+      "calls": 9,
+      "execMs": 0.4325619999997343
+    },
+    {
+      "name": "api_fuel_summary",
+      "calls": 4,
+      "execMs": 145.9510190000001
+    },
+    {
+      "name": "api_gemeinde_by_ags",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_gemeinde_centroid",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_hydrogen_near",
+      "calls": 1,
+      "execMs": 1.1522219999997105
+    },
+    {
+      "name": "api_hydrogen_nearest",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_junction_lands",
+      "calls": 1,
+      "execMs": 20.856247999996413
+    },
+    {
+      "name": "api_junction_roads_lcl",
+      "calls": 4834,
+      "execMs": 538.4596269961912
+    },
+    {
+      "name": "api_kreis_names",
+      "calls": 1539,
+      "execMs": 2592.8682170095854
+    },
+    {
+      "name": "api_lamp_warnings_near",
+      "calls": 2928,
+      "execMs": 5053.244227100164
+    },
+    {
+      "name": "api_lamp_warnings_road",
+      "calls": 118,
+      "execMs": 90.06248699955177
+    },
+    {
+      "name": "api_lamp_warnings_road_stretch",
+      "calls": 110,
+      "execMs": 34.056622999974934
+    },
+    {
+      "name": "api_lamp_warnings_state",
+      "calls": 70,
+      "execMs": 43.61342599801719
+    },
+    {
+      "name": "api_land_extent",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_land_jam_hours",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_land_jam_places",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_land_town_situations",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_land_towns",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_line_colours",
+      "calls": 4459,
+      "execMs": 1365.1187080006348
+    },
+    {
+      "name": "api_line_in_timetable",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_location_abroad_family",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_location_address",
+      "calls": 2962,
+      "execMs": 8199.151472993195
+    },
+    {
+      "name": "api_location_border_gemeinde",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_location_gemeinde",
+      "calls": 2962,
+      "execMs": 900.7856820053421
+    },
+    {
+      "name": "api_location_land_area",
+      "calls": 2962,
+      "execMs": 4084.4902110015973
+    },
+    {
+      "name": "api_location_place",
+      "calls": 6926,
+      "execMs": 23934.44563695602
+    },
+    {
+      "name": "api_location_sectors",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_location_state",
+      "calls": 2962,
+      "execMs": 232.47578500100644
+    },
+    {
+      "name": "api_lookup_ags",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_lookup_anchor",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_lookup_eva_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_lorry_long_near",
+      "calls": 2275,
+      "execMs": 20533.362776992843
+    },
+    {
+      "name": "api_lorry_place_city",
+      "calls": 2275,
+      "execMs": 11822.508229017258
+    },
+    {
+      "name": "api_lorry_place_hb",
+      "calls": 2275,
+      "execMs": 1464.6893329946324
+    },
+    {
+      "name": "api_lorry_place_ivm",
+      "calls": 2276,
+      "execMs": 1392.2060090004234
+    },
+    {
+      "name": "api_lorry_place_sevas",
+      "calls": 2275,
+      "execMs": 17755.742217002437
+    },
+    {
+      "name": "api_lorry_rules",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_map_rail_delay_stations",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_map_rail_delays",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_map_rail_stations",
+      "calls": 1,
+      "execMs": 8.010631000001013
+    },
+    {
+      "name": "api_map_streets_place",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_map_streets_radius",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_map_streets_trunk",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_map_towns",
+      "calls": 8,
+      "execMs": 249.3064229999727
+    },
+    {
+      "name": "api_map_towns_in",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_map_weather_districts",
+      "calls": 1,
+      "execMs": 0.5112890000018524
+    },
+    {
+      "name": "api_map_weather_next",
+      "calls": 1,
+      "execMs": 0.6158799999975599
+    },
+    {
+      "name": "api_motorway_car_parks",
+      "calls": 47,
+      "execMs": 275.05527799995616
+    },
+    {
+      "name": "api_motorway_context",
+      "calls": 107,
+      "execMs": 3153.2815319979563
+    },
+    {
+      "name": "api_motorway_counts",
+      "calls": 189,
+      "execMs": 8902.74957801029
+    },
+    {
+      "name": "api_motorway_counts_every",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_motorway_crossings",
+      "calls": 103,
+      "execMs": 236.0650530003477
+    },
+    {
+      "name": "api_motorway_events",
+      "calls": 189,
+      "execMs": 8490.561406020075
+    },
+    {
+      "name": "api_motorway_exit_held_listing",
+      "calls": 107,
+      "execMs": 93.47304400007124
+    },
+    {
+      "name": "api_motorway_exit_held_warnings",
+      "calls": 107,
+      "execMs": 13.775954000002457
+    },
+    {
+      "name": "api_motorway_exit_summary",
+      "calls": 109,
+      "execMs": 2.354088000000047
+    },
+    {
+      "name": "api_motorway_exits",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_motorway_exits_every",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_motorway_exits_every_warm",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_motorway_exits_warm",
+      "calls": 620,
+      "execMs": 312.8881090009818
+    },
+    {
+      "name": "api_motorway_fuel",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_motorway_interchange",
+      "calls": 22,
+      "execMs": 2.8373520000004646
+    },
+    {
+      "name": "api_motorway_jam_history",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_motorway_jam_ticks",
+      "calls": 54,
+      "execMs": 27.60423300007824
+    },
+    {
+      "name": "api_motorway_jam_usual",
+      "calls": 54,
+      "execMs": 4234.460449995473
+    },
+    {
+      "name": "api_motorway_latest_ticks",
+      "calls": 407,
+      "execMs": 50.07233999995515
+    },
+    {
+      "name": "api_motorway_lorry_ivm",
+      "calls": 107,
+      "execMs": 29.409953999980644
+    },
+    {
+      "name": "api_motorway_lorry_sevas",
+      "calls": 107,
+      "execMs": 2001.3457100009546
+    },
+    {
+      "name": "api_motorway_measured",
+      "calls": 189,
+      "execMs": 304.78893700032495
+    },
+    {
+      "name": "api_motorway_meets",
+      "calls": 108,
+      "execMs": 140.54115400032606
+    },
+    {
+      "name": "api_motorway_messages",
+      "calls": 107,
+      "execMs": 2271.3954449989833
+    },
+    {
+      "name": "api_motorway_places",
+      "calls": 102,
+      "execMs": 1608.2548260008916
+    },
+    {
+      "name": "api_motorway_plans_now",
+      "calls": 189,
+      "execMs": 264.8095889997785
+    },
+    {
+      "name": "api_motorway_relay_munis",
+      "calls": 17,
+      "execMs": 1356.0996449997183
+    },
+    {
+      "name": "api_motorway_road_weather",
+      "calls": 91,
+      "execMs": 675.2974039996043
+    },
+    {
+      "name": "api_motorway_standing_detours",
+      "calls": 107,
+      "execMs": 22.464213000006566
+    },
+    {
+      "name": "api_motorway_summary",
+      "calls": 109,
+      "execMs": 399.61013100028504
+    },
+    {
+      "name": "api_motorway_timeline",
+      "calls": 16,
+      "execMs": 2.0713060000016412
+    },
+    {
+      "name": "api_motorway_warnings",
+      "calls": 91,
+      "execMs": 98.13684600032866
+    },
+    {
+      "name": "api_motorway_webcams",
+      "calls": 107,
+      "execMs": 1229.6544490002561
+    },
+    {
+      "name": "api_motorways",
+      "calls": 107,
+      "execMs": 16840.324469996616
+    },
+    {
+      "name": "api_motorways_live_land",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_national_accessibility",
+      "calls": 5,
+      "execMs": 1682.587285000831
+    },
+    {
+      "name": "api_national_energy",
+      "calls": 5,
+      "execMs": 3854.6202019993216
+    },
+    {
+      "name": "api_national_parking",
+      "calls": 5,
+      "execMs": 111.34879000000365
+    },
+    {
+      "name": "api_national_roads",
+      "calls": 4,
+      "execMs": 2643.316410999978
+    },
+    {
+      "name": "api_national_transit",
+      "calls": 4,
+      "execMs": 5866.911945000291
+    },
+    {
+      "name": "api_national_weather",
+      "calls": 4,
+      "execMs": 2.916252000024542
+    },
+    {
+      "name": "api_near_national_border",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_nearby_junctions_gazetteer",
+      "calls": 122,
+      "execMs": 2.1000980000007985
+    },
+    {
+      "name": "api_nearby_junctions_osm",
+      "calls": 4956,
+      "execMs": 27821.625600896776
+    },
+    {
+      "name": "api_nearby_motorways",
+      "calls": 1994,
+      "execMs": 12906.379740998149
+    },
+    {
+      "name": "api_nearby_need_cash_machine",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_nearby_need_food",
+      "calls": 3964,
+      "execMs": 2745.7404520064592
+    },
+    {
+      "name": "api_nearby_need_garage",
+      "calls": 3964,
+      "execMs": 2745.7404520064592
+    },
+    {
+      "name": "api_nearby_need_groceries",
+      "calls": 1982,
+      "execMs": 1308.6997019946575
+    },
+    {
+      "name": "api_nearby_need_health",
+      "calls": 1982,
+      "execMs": 1728.8613549973816
+    },
+    {
+      "name": "api_nearby_need_lodging",
+      "calls": 1982,
+      "execMs": 1122.8288070005365
+    },
+    {
+      "name": "api_nearby_need_money",
+      "calls": 1982,
+      "execMs": 1133.8271719997283
+    },
+    {
+      "name": "api_nearby_need_pharmacy",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_nearby_need_police",
+      "calls": 3964,
+      "execMs": 759.6455290024169
+    },
+    {
+      "name": "api_nearby_need_toilets",
+      "calls": 3964,
+      "execMs": 759.6455290024169
+    },
+    {
+      "name": "api_now_jams_autobahn",
+      "calls": 4,
+      "execMs": 275.48844200000167
+    },
+    {
+      "name": "api_now_jams_police",
+      "calls": 5,
+      "execMs": 822.5521839999128
+    },
+    {
+      "name": "api_now_junctions",
+      "calls": 24,
+      "execMs": 53.64544099997147
+    },
+    {
+      "name": "api_now_punctuality",
+      "calls": 5,
+      "execMs": 6481.322960000485
+    },
+    {
+      "name": "api_now_report_places",
+      "calls": 24,
+      "execMs": 2.4644310000003316
+    },
+    {
+      "name": "api_now_reports",
+      "calls": 4,
+      "execMs": 3290.841370999813
+    },
+    {
+      "name": "api_now_stations",
+      "calls": 4,
+      "execMs": 61.48202600001241
+    },
+    {
+      "name": "api_ops_relation_sizes",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_ops_statement_counters",
+      "calls": 31,
+      "execMs": 1325.9950689999896
+    },
+    {
+      "name": "api_osm_fuel_unpriced",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_parking_corridor",
+      "calls": 111,
+      "execMs": 2088.445108999993
+    },
+    {
+      "name": "api_parking_lands_address",
+      "calls": 499,
+      "execMs": 2008.0062559987418
+    },
+    {
+      "name": "api_parking_lands_centroid",
+      "calls": 499,
+      "execMs": 140.6877300000342
+    },
+    {
+      "name": "api_parking_near",
+      "calls": 9627,
+      "execMs": 43211.563283080235
+    },
+    {
+      "name": "api_parking_near_own",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_parking_near_share_alike",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_parking_nearby_osm",
+      "calls": 4827,
+      "execMs": 7575.057266969234
+    },
+    {
+      "name": "api_parking_nearest_charging",
+      "calls": 1172,
+      "execMs": 6844.658081002533
+    },
+    {
+      "name": "api_parking_next_near",
+      "calls": 9626,
+      "execMs": 33913.050651030615
+    },
+    {
+      "name": "api_parking_next_near_own",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_parking_next_near_share_alike",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_parking_next_road",
+      "calls": 183,
+      "execMs": 1939.272509000264
+    },
+    {
+      "name": "api_parking_osm_near",
+      "calls": 2562,
+      "execMs": 4029.491724018939
+    },
+    {
+      "name": "api_parking_road",
+      "calls": 72,
+      "execMs": 657.0052570001571
+    },
+    {
+      "name": "api_parking_road_context",
+      "calls": 2543,
+      "execMs": 760.6511259975377
+    },
+    {
+      "name": "api_parking_road_scope",
+      "calls": 66,
+      "execMs": 580.7196160001331
+    },
+    {
+      "name": "api_place_address_by_place",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_address_by_place_prefix",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_address_by_postcode",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_address_street_by_place",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_address_street_by_postcode",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_addresses_loaded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_by_id",
+      "calls": 1961,
+      "execMs": 1025.6573499981314
+    },
+    {
+      "name": "api_place_candidates",
+      "calls": 5,
+      "execMs": 275.49792199977674
+    },
+    {
+      "name": "api_place_gazetteer_loaded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_junctions_named",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_kreis_names",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_lands_near",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_neighbours",
+      "calls": 1541,
+      "execMs": 3383.408162996173
+    },
+    {
+      "name": "api_place_poi_anywhere",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_poi_by_place",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_poi_by_place_fuzzy",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_poi_category_by_place",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_poi_category_near",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_poi_category_nearest",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_poi_near",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_poi_near_fuzzy",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_poi_place_words",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_road_rows",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_shown_stops",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_street_by_place",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_place_street_by_postcode",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_places_motorways",
+      "calls": 1640,
+      "execMs": 6863.486591015011
+    },
+    {
+      "name": "api_places_page_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_platform_access",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_poi_by_key",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_poi_match_bigrams",
+      "calls": 17,
+      "execMs": 222.46872399994754
+    },
+    {
+      "name": "api_point_in_germany",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_point_nearest_gemeinde",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_postcode_centre",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_postcode_town",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_provenance",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_provenance_all",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_provenance_fresh",
+      "calls": 6687,
+      "execMs": 17932.894403606653
+    },
+    {
+      "name": "api_provenance_static",
+      "calls": 4,
+      "execMs": 319.69937901198864
+    },
+    {
+      "name": "api_provenance_static_probe",
+      "calls": 620,
+      "execMs": 548.9389220009325
+    },
+    {
+      "name": "api_reference_versions",
+      "calls": 4,
+      "execMs": 467.9582159999991
+    },
+    {
+      "name": "api_register",
+      "calls": 2,
+      "execMs": 79.65979400000651
+    },
+    {
+      "name": "api_register_probe",
+      "calls": 310,
+      "execMs": 240.291796999285
+    },
+    {
+      "name": "api_road",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_road_coverage",
+      "calls": 5442,
+      "execMs": 243.7614269995247
+    },
+    {
+      "name": "api_road_covering",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_road_forecast_checked",
+      "calls": 3,
+      "execMs": 0.37419900000031703
+    },
+    {
+      "name": "api_road_forecast_near",
+      "calls": 1992,
+      "execMs": 1030.1159360008314
+    },
+    {
+      "name": "api_road_junction_lands",
+      "calls": 121,
+      "execMs": 297.7019229987636
+    },
+    {
+      "name": "api_road_junction_towns",
+      "calls": 121,
+      "execMs": 211.34051599958912
+    },
+    {
+      "name": "api_road_lamp_messages",
+      "calls": 424,
+      "execMs": 11675.061748995446
+    },
+    {
+      "name": "api_road_lamp_warnings",
+      "calls": 424,
+      "execMs": 246.94575500162318
+    },
+    {
+      "name": "api_road_messages",
+      "calls": 118,
+      "execMs": 4221.738874998409
+    },
+    {
+      "name": "api_road_messages_stretch",
+      "calls": 110,
+      "execMs": 5224.996181997936
+    },
+    {
+      "name": "api_road_page",
+      "calls": 2,
+      "execMs": 8.166292999994766
+    },
+    {
+      "name": "api_road_points",
+      "calls": 2,
+      "execMs": 29.196798999997554
+    },
+    {
+      "name": "api_road_shapes",
+      "calls": 1,
+      "execMs": 282.14041299998644
+    },
+    {
+      "name": "api_road_situations",
+      "calls": 118,
+      "execMs": 7839.433040000498
+    },
+    {
+      "name": "api_road_situations_stretch",
+      "calls": 108,
+      "execMs": 6546.0849079974
+    },
+    {
+      "name": "api_road_sources",
+      "calls": 961,
+      "execMs": 15119.091624200344
+    },
+    {
+      "name": "api_road_states",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_road_stations_loaded",
+      "calls": 25,
+      "execMs": 0.3012089999995169
+    },
+    {
+      "name": "api_road_status_autobahn",
+      "calls": 166,
+      "execMs": 6930.856322977692
+    },
+    {
+      "name": "api_road_status_checked",
+      "calls": 161,
+      "execMs": 8.230299000006198
+    },
+    {
+      "name": "api_road_status_plan_checks",
+      "calls": 6154,
+      "execMs": 1256.6151930048363
+    },
+    {
+      "name": "api_road_status_planned",
+      "calls": 192,
+      "execMs": 1730.9697950091213
+    },
+    {
+      "name": "api_road_status_strategies",
+      "calls": 6154,
+      "execMs": 40278.63746011257
+    },
+    {
+      "name": "api_road_status_ticks",
+      "calls": 407,
+      "execMs": 50.07233999995515
+    },
+    {
+      "name": "api_rule_topic",
+      "calls": 1982,
+      "execMs": 411.8178400003817
+    },
+    {
+      "name": "api_schema_facts",
+      "calls": 1,
+      "execMs": 0.10299899999995432
+    },
+    {
+      "name": "api_service_alerts",
+      "calls": 456,
+      "execMs": 6621.8092909983825
+    },
+    {
+      "name": "api_sharing_nearest",
+      "calls": 1490,
+      "execMs": 2463.796389002353
+    },
+    {
+      "name": "api_sharing_stations_near",
+      "calls": 1991,
+      "execMs": 1143.6573619968258
+    },
+    {
+      "name": "api_sharing_vehicles_near",
+      "calls": 1991,
+      "execMs": 734.9521350006107
+    },
+    {
+      "name": "api_situation",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_situations",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_sources",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_speed_official",
+      "calls": 2004,
+      "execMs": 286.26759500132175
+    },
+    {
+      "name": "api_speed_official_along",
+      "calls": 89,
+      "execMs": 113.00446200002625
+    },
+    {
+      "name": "api_speed_official_cells",
+      "calls": 10,
+      "execMs": 196.97525600006338
+    },
+    {
+      "name": "api_speed_official_place",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_speed_osm",
+      "calls": 2004,
+      "execMs": 10206.741550015286
+    },
+    {
+      "name": "api_speed_osm_along",
+      "calls": 89,
+      "execMs": 990.0446920001414
+    },
+    {
+      "name": "api_spot_candidates",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_state_alerts",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_state_alerts_every",
+      "calls": 5,
+      "execMs": 153.81328700005542
+    },
+    {
+      "name": "api_state_events_english",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_state_messages",
+      "calls": 139,
+      "execMs": 14317.682299003005
+    },
+    {
+      "name": "api_state_motorways",
+      "calls": 70,
+      "execMs": 3857.066868000664
+    },
+    {
+      "name": "api_state_placed",
+      "calls": 139,
+      "execMs": 1826.7344520003535
+    },
+    {
+      "name": "api_state_situations",
+      "calls": 353,
+      "execMs": 44695.871470008045
+    },
+    {
+      "name": "api_state_warnings",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_states_near",
+      "calls": 2928,
+      "execMs": 13357.329367004335
+    },
+    {
+      "name": "api_states_road",
+      "calls": 118,
+      "execMs": 939.9537619990297
+    },
+    {
+      "name": "api_states_road_stretch",
+      "calls": 110,
+      "execMs": 114.91245400007756
+    },
+    {
+      "name": "api_states_state",
+      "calls": 139,
+      "execMs": 1.6591050000006362
+    },
+    {
+      "name": "api_station_alerts",
+      "calls": 3325,
+      "execMs": 26842.798320988193
+    },
+    {
+      "name": "api_station_by_id",
+      "calls": 17268,
+      "execMs": 5797.251422985457
+    },
+    {
+      "name": "api_station_facilities",
+      "calls": 15165,
+      "execMs": 9873.02684796229
+    },
+    {
+      "name": "api_station_of_slug",
+      "calls": 2692,
+      "execMs": 58.1574670002592
+    },
+    {
+      "name": "api_station_record",
+      "calls": 2692,
+      "execMs": 1882.3162419907749
+    },
+    {
+      "name": "api_station_town_kreise",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_in_towns",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_in_towns_railway",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_near_named",
+      "calls": 2612,
+      "execMs": 524.8285219989484
+    },
+    {
+      "name": "api_stations_page_00_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_01_folded",
+      "calls": 168,
+      "execMs": 43613.21185898408
+    },
+    {
+      "name": "api_stations_page_02_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_03_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_04_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_05_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_06_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_07_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_08_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_09_folded",
+      "calls": 362,
+      "execMs": 9186.708521994762
+    },
+    {
+      "name": "api_stations_page_10_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_11_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_12_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_13_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_14_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_15_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_16_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_17_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_18_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_19_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_20_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_21_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_22_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_23_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_24_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_25_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_26_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_27_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_28_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_29_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_30_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stations_page_31_folded",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stop_boards_calls",
+      "calls": 2684,
+      "execMs": 103812.42476697266
+    },
+    {
+      "name": "api_stop_stations",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_stop_surveys",
+      "calls": 2000,
+      "execMs": 278.89873099999386
+    },
+    {
+      "name": "api_stops_near",
+      "calls": 2686,
+      "execMs": 27341.392530739307
+    },
+    {
+      "name": "api_storage_answers",
+      "calls": 31,
+      "execMs": 0.07583500000009735
+    },
+    {
+      "name": "api_street_near_each",
+      "calls": 193,
+      "execMs": 157.17856300028507
+    },
+    {
+      "name": "api_terms_texts",
+      "calls": 7051,
+      "execMs": 336.1570090017631
+    },
+    {
+      "name": "api_timetable_reach",
+      "calls": 2083,
+      "execMs": 246.22078599920496
+    },
+    {
+      "name": "api_town_slugs",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_train_board",
+      "calls": 846,
+      "execMs": 184.18462600003113
+    },
+    {
+      "name": "api_train_board_stored",
+      "calls": 846,
+      "execMs": 35.06149599991477
+    },
+    {
+      "name": "api_train_interchange_lines",
+      "calls": 407,
+      "execMs": 300.3241899997229
+    },
+    {
+      "name": "api_train_interchange_plan",
+      "calls": 405,
+      "execMs": 3174.410096002277
+    },
+    {
+      "name": "api_translation_read",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_trip_updates_of",
+      "calls": 41,
+      "execMs": 50.95438700000523
+    },
+    {
+      "name": "api_weather_cell_at",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_weather_cell_named",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_weather_cell_warnings",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
+      "name": "api_weather_warnings_here",
+      "calls": 1991,
+      "execMs": 41.43924900027923
+    },
+    {
+      "name": "api_weather_warnings_page",
+      "calls": 1991,
+      "execMs": 69.21182999294251
+    },
+    {
+      "name": "api_zone_entries",
+      "calls": 1121,
+      "execMs": 73.02570400018885
+    },
+    {
+      "name": "api_zone_entry_named",
+      "calls": 1984,
+      "execMs": 100.29951000047731
+    },
+    {
+      "name": "api_zones_at",
+      "calls": 4945,
+      "execMs": 2730.264912011102
+    }
+  ]
+}

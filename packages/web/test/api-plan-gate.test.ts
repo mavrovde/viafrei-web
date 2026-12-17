@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  BUDGETS_FILE, DEFAULT_WINDOW_S, MIN_ROW_BYTES, OPS_PATH, READ_TIMEOUT_MS, SEQ_SCAN_MAX_ROWS, SRC_DIR, calledEndpoints, judge, parseBudgets, parseStatements, readOps, readOpsFile, runGate,
+  BUDGETS_FILE, DEFAULT_MIN_EXERCISED, DEFAULT_WINDOW_S, MIN_ROW_BYTES, OPS_PATH, READ_TIMEOUT_MS, SEQ_SCAN_MAX_ROWS, SRC_DIR, calledEndpoints, judge, parseBudgets, parseStatements, readOps, readOpsFile, runGate,
   type OpsFetch, type StatementBudgets,
 } from "../scripts/api-plan-gate.js";
 
@@ -280,6 +280,53 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
     expect(Object.entries(file).filter(([, e]) => Object.keys(e.statements).length === 0).map(([p]) => p)).toEqual(["/v1/pressure", "/v1/refreshes/{id}"]);
     // the fuel board's own two statements (viafrei-api's fuel.go) are among its list
     expect(Object.keys(file["/v1/fuel/board"]!.statements)).toEqual(expect.arrayContaining(["api_fuel_board", "api_fuel_summary"]));
+  });
+});
+
+describe("PLAN_GATE_MIN_EXERCISED: a read with too little traffic is not green (review of 68f1a77, finding 1)", () => {
+  const env = { VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
+  const stub = (b: unknown): OpsFetch => () => Promise.resolve({ status: 200, json: () => Promise.resolve(b) });
+  const budgetsJson = JSON.stringify(budgets);
+  const idle = { calls: 0, execMs: 0, plans: 0, planMs: 0 };
+  const gate = (b: unknown, extra: Record<string, string> = {}) => runGate({ env: { ...env, ...extra }, fetchImpl: stub(b), budgetsJson, called });
+
+  it("defaults to a quarter of the distinct listed statements", () => {
+    expect(DEFAULT_MIN_EXERCISED).toBe(0.25);
+  });
+  it("an all-idle read (an idle or wrong instance) is a 2, naming the count and the share", async () => {
+    const v = await gate(answer({ api_lookup_eva: idle, api_lorry_rules: idle, api_schema_facts: idle }));
+    expect(v.code).toBe(2);
+    expect(v.lines).toContain("? 0 of 3 listed statement(s) had calls in the window (0.0 %), under the 25.0 % PLAN_GATE_MIN_EXERCISED asks: an idle or wrong instance, not judged");
+    expect(v.lines.at(-1)).toBe("✗ api plan gate: could not check — 1 finding(s) not judged");
+  });
+  it("at the floor passes, one statement under it is a 2", async () => {
+    const twoThirds = { PLAN_GATE_MIN_EXERCISED: String(2 / 3) };
+    expect((await gate(answer({ api_schema_facts: idle }), twoThirds)).code).toBe(0);
+    const under = await gate(answer({ api_schema_facts: idle, api_lorry_rules: idle }), twoThirds);
+    expect(under.code).toBe(2);
+    expect(under.lines).toContain("? 1 of 3 listed statement(s) had calls in the window (33.3 %), under the 66.7 % PLAN_GATE_MIN_EXERCISED asks: an idle or wrong instance, not judged");
+  });
+  it("a red finding still wins: an idle read with a large scan is a 1", async () => {
+    const v = await gate(answer({ api_lookup_eva: idle, api_schema_facts: idle, api_lorry_rules: { ...idle, seqScans: [{ relation: "public.lorry_rules", bytes: 106_496, rows: 20_000 }] } }));
+    expect(v.code).toBe(1);
+  });
+  it("a setting that is not a share above 0 and at most 1 is a 2", async () => {
+    for (const bad of ["0", "-0.1", "1.5", "x", ""]) {
+      const v = await gate(answer(), { PLAN_GATE_MIN_EXERCISED: bad });
+      expect(v.code, bad).toBe(2);
+      expect(v.lines, bad).toEqual([`✗ api plan gate: could not check — PLAN_GATE_MIN_EXERCISED must be a share above 0 and at most 1, got ${bad}`]);
+    }
+    expect((await gate(answer(), { PLAN_GATE_MIN_EXERCISED: "1" })).code).toBe(0);
+  });
+  it("the green line names what was not exercised instead of calling it inside its budget", async () => {
+    expect((await gate(answer())).lines.at(-1)).toBe("✓ api plan gate: 2 endpoint(s), every statement planned once, no large scan, no temp blocks; each inside its budget");
+    expect((await gate(answer({ api_schema_facts: idle }))).lines.at(-1)).toBe(
+      "✓ api plan gate: 2 endpoint(s), every statement planned once, no large scan, no temp blocks; the 2 exercised inside their budgets, 1 not exercised (figures not judged)",
+    );
+  });
+  it("a file listing no statement at all has nothing to exercise", () => {
+    const none: StatementBudgets = { "/v1/pressure": { statements: {}, noStatements: "answers from memory" } };
+    expect(judge(parseStatements(answer()), none, ["/v1/pressure"]).code).toBe(0);
   });
 });
 
