@@ -87,11 +87,11 @@ async function settled(page: Page): Promise<{ text: string; figures: number; bus
 }
 
 describe("#54 AC2: nothing is asked or shown before the acceptance", () => {
-  it("with script: the button shown, no figure, no request for occupancy; without script: the button hidden, nothing asked", async () => {
+  it("375 px, with script: the button shown, no figure, no request for occupancy; without script: the button hidden, nothing asked", async () => {
     sid.mode = "figures";
     const before = acceptReads().length;
     for (const js of [true, false]) {
-      const { ctx, page, asked } = await open("de", 1200, js);
+      const { ctx, page, asked } = await open("de", 375, js);
       expect(await page.locator(GATE).count()).toBe(1);
       // the click script comes with the page's late scripts: with script the button shows once it has run
       if (js) await page.locator(BUTTON).waitFor({ state: "visible" });
