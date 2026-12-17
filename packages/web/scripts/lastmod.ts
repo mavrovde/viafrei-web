@@ -51,6 +51,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { berlinDay, isDay, readMap as parseMap, writeMap, type LastmodMapV2 } from "../src/site/lastmod-map.js";
+import { LEGAL_TEXTS } from "../src/site/legal-texts.js";
 import { LIVE_LANGS, PAGES, type Lang, type PageId } from "../src/site/pages.js";
 import { codeUnitOrder } from "../src/lib/text-scan.js";
 
@@ -124,6 +125,32 @@ function candidates(fromRel: string, spec: string): string[] {
   const base = normalize(join(dirname(fromRel), spec));
   if (base.endsWith(".js")) return [base.replace(/\.js$/, ".ts"), base];
   return [base, `${base}.ts`, `${base}/index.ts`];
+}
+
+/**
+ * The legal pages' texts (viafrei-web#231 review): `site/legal-texts.ts` is the one source of truth, page -> the
+ * component that holds its words. `layouts/Legal.astro` renders a page's text from that map and imports no text, so
+ * no page's closure holds a legal text by itself; a legal page's content is its closure plus its own text's closure.
+ * Refused, never guessed: two pages naming the same text, a page that renders the layout without a text in the map,
+ * and a page whose content files hold another legal page's text (a text rendered outside its own page, or a wrapper
+ * around two texts). Each would date a page by words it does not show, or miss words it does.
+ */
+export const LEGAL_LAYOUT = "src/layouts/Legal.astro";
+
+export type LegalTexts = Readonly<Record<string, string>>;
+
+/** Each legal page's text as a file under the web root; throws when two pages name the same file. */
+export function legalTextFiles(texts: LegalTexts = LEGAL_TEXTS): Readonly<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const owner = new Map<string, string>();
+  for (const [page, rel] of Object.entries(texts)) {
+    const file = `src/${rel}`;
+    const other = owner.get(file);
+    if (other !== undefined) throw new Error(`lastmod: ${file} is the legal text of both ${other} and ${page}; each legal page has its own text`);
+    owner.set(file, page);
+    out[page] = file;
+  }
+  return out;
 }
 
 /** The content files of a page, sorted: its closure without the chrome. */
@@ -254,9 +281,29 @@ export function pageHash(page: PageId | "place" | "motorway", lang: Lang, read: 
 
 type HashedPage = Exclude<PageId, "404" | "news"> | "place" | "motorway";
 
+/**
+ * The files hashed as a page's content, sorted: its closure without the chrome and, for a legal page, its own text's
+ * closure too. Throws on the shapes the legal-text block above refuses.
+ */
+export function contentFiles(page: HashedPage, read: Reader = diskReader, texts: LegalTexts = LEGAL_TEXTS): string[] {
+  const legal = legalTextFiles(texts);
+  const files = new Set(closure(ENTRY[page], read));
+  const own = legal[page];
+  if (own === undefined && files.has(LEGAL_LAYOUT)) throw new Error(`lastmod: ${page} renders ${LEGAL_LAYOUT} but has no text in site/legal-texts.ts`);
+  if (own !== undefined) {
+    if (!files.has(LEGAL_LAYOUT)) throw new Error(`lastmod: ${page} has a legal text but does not render ${LEGAL_LAYOUT}`);
+    for (const f of closure(own, read)) files.add(f);
+  }
+  for (const [other, file] of Object.entries(legal)) {
+    if (other !== page && files.has(file)) throw new Error(`lastmod: ${page}'s content holds ${file}, the legal text of ${other}; a legal text is rendered by its own page only`);
+  }
+  return [...files].sort(codeUnitOrder);
+}
+
 /** A page's file closure and each file's hashed content — the same for every language. */
+
 function pageFiles(page: HashedPage, read: Reader): PageFiles {
-  const files = closure(ENTRY[page], read);
+  const files = contentFiles(page, read);
   return { files, texts: files.map((f) => contentOf(f, read(f)!)) };
 }
 
