@@ -286,8 +286,9 @@ const motorwayAround = motorwayAroundOn();
     Website-Anwendung statt: Cloudflare (oben unter „<a href="#cloudflare">Auslieferung über Cloudflare</a>“) kennzeichnet Anfragen von Crawlern, die
     Cloudflare als bestätigt führt, und unser Webserver gleicht die IP-Adresse einer Anfrage, die sich als Crawler von Google oder Bing ausgibt, mit den
     Adressbereichen ab, die diese Betreiber veröffentlichen. Die Website-Anwendung liest nur dieses Ergebnis, das der Anfrage mitgegeben wird; sie
-    fragt selbst keinen Namensdienst ab, ruft keine Adressbereiche ab und hält kein Prüfergebnis. Das Ergebnis wird nicht gespeichert und nicht
-    protokolliert. Bestätigte Suchmaschinen und KI-Assistenten werden nicht gezählt und erhalten die Zwischenseite nie.
+    fragt selbst keinen Namensdienst ab, ruft keine Adressbereiche ab und hält kein Prüfergebnis. Die Website-Anwendung speichert und protokolliert
+    das Ergebnis nicht; der Webserver hält es nur in den abgeleiteten Angaben seines Zugriffsprotokolls fest (oben unter „Website viafrei.de“,
+    Löschung nach sieben Tagen). Bestätigte Suchmaschinen und KI-Assistenten werden nicht gezählt und erhalten die Zwischenseite nie.
   </p>
   <p>
     Für den Betrieb schreibt die Website-Anwendung einmal pro Stunde nur Summen in ihr Containerprotokoll: wie viele dieser Seiten ausgeliefert und wie viele

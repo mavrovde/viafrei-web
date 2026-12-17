@@ -527,6 +527,11 @@ describe("the copy and the Datenschutz text (P6, P12)", () => {
     const hours: Record<number, string> = { 12: "zwölf", 1: "eine", 24: "24" };
     expect(privacy).toContain(`höchstens ${hours[PASS_MAX_AGE_S / 3600]!} Stunden nach seiner Ausstellung anerkannt`);
     expect(privacy).toContain("sie fragt selbst keinen Namensdienst ab, ruft keine Adressbereiche ab und hält kein Prüfergebnis");
+    // the data-steward on #227: the application keeps no result, the web server's access log carries its derived fields for 7 days
+    expect(privacy).toContain(
+      "Die Website-Anwendung speichert und protokolliert das Ergebnis nicht; der Webserver hält es nur in den abgeleiteten Angaben seines Zugriffsprotokolls fest (oben unter „Website viafrei.de“, Löschung nach sieben Tagen). Bestätigte Suchmaschinen und KI-Assistenten werden nicht gezählt und erhalten die Zwischenseite nie.",
+    );
+    expect(privacy).not.toContain("Das Ergebnis wird nicht gespeichert und nicht protokolliert.");
     expect(privacy).not.toContain("ein bestätigtes höchstens");
     expect(privacy).toContain("(§ 25 Abs. 2 Nr. 2 TDDDG), und erfordert daher keine Einwilligung.");
     expect(privacy).not.toContain("TTDSG");
