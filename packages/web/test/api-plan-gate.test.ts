@@ -151,14 +151,14 @@ describe("AC2: no sequential scan over 10 000 rows, no temp blocks", () => {
 
 describe("AC2: accepted scans, bound to the API version they were measured on", () => {
   const big = { api_lorry_rules: { seqScans: [{ relation: "public.lorry_rules", bytes: 106_496, rows: 20_000 }] } };
-  const entry = { statement: "api_lorry_rules", relation: "public.lorry_rules", why: "never executed", evidence: "EXPLAIN ANALYZE: never executed" };
+  const entry = { statement: "api_lorry_rules", relation: "public.lorry_rules", kind: "never-executed", why: "never executed", evidence: "EXPLAIN ANALYZE: never executed" };
   const raw = { $acceptedScans: { api: "v2.14.0", measured: "2026-12-17", scans: [entry] } };
   const accepted = parseAcceptedScans(raw);
 
   it("an accepted scan is not red and is named in the report; another scan of the same statement still is", () => {
     const v = judge(parseStatements(answer(big)), budgets, called, DEFAULT_RULES, accepted);
     expect(v.code).toBe(0);
-    expect(v.lines).toContain("  1 large scan(s) accepted (measured on viafrei-api 2.14.0): api_lorry_rules public.lorry_rules (never executed)");
+    expect(v.lines).toContain("  1 large scan(s) accepted (measured on viafrei-api 2.14.0): api_lorry_rules public.lorry_rules (never-executed: never executed)");
     const other = judge(parseStatements(answer({ api_lorry_rules: { seqScans: [{ relation: "public.other", bytes: 106_496, rows: 20_000 }] } })), budgets, called, DEFAULT_RULES, accepted);
     expect(other.lines).toContain("✗ /v1/fuel-options api_lorry_rules: sequential scan on public.other (20000 rows)");
     // without the list, the same scan is red
@@ -167,13 +167,22 @@ describe("AC2: accepted scans, bound to the API version they were measured on", 
 
   it("is read strictly: a version, and each entry's statement, relation, why and evidence", () => {
     expect(parseAcceptedScans({})).toEqual({ api: "", scans: new Map() });
-    expect(accepted).toEqual({ api: "2.14.0", scans: new Map([["api_lorry_rules public.lorry_rules", "never executed"]]) });
+    expect(accepted).toEqual({ api: "2.14.0", scans: new Map([["api_lorry_rules public.lorry_rules", "never-executed: never executed"]]) });
     expect(() => parseAcceptedScans({ $acceptedScans: [] })).toThrow("api-statements.json: $acceptedScans is not an object");
     expect(() => parseAcceptedScans({ $acceptedScans: { api: "latest", scans: [] } })).toThrow("api-statements.json: $acceptedScans names no API version it was measured on");
     expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0" } })).toThrow(/scans is not a list/u);
     expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [1] } })).toThrow("api-statements.json: $acceptedScans.scans[0] is not an object");
-    for (const k of ["statement", "relation", "why", "evidence"]) {
+    for (const k of ["statement", "relation", "kind", "why", "evidence"]) {
       expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [{ ...entry, [k]: " " }] } }), k).toThrow(`api-statements.json: $acceptedScans.scans[0] has no ${k}`);
+    }
+    expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [{ ...entry, kind: "cheap" }] } })).toThrow(
+      "api-statements.json: $acceptedScans.scans[0]: kind cheap is not one of never-executed, one-row, whole-table, rare",
+    );
+    // a rare scan names its counted basis and what removes it
+    const rare = { ...entry, kind: "rare", basis: "18 calls in a month", removedBy: "an index" };
+    expect(parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [rare] } }).scans.get("api_lorry_rules public.lorry_rules")).toBe("rare: never executed");
+    for (const k of ["basis", "removedBy"]) {
+      expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [{ ...rare, [k]: "" }] } }), k).toThrow(`api-statements.json: $acceptedScans.scans[0]: a rare scan has no ${k}`);
     }
     expect(() => parseAcceptedScans({ $acceptedScans: { api: "v1.0.0", scans: [entry, entry] } })).toThrow("api-statements.json: $acceptedScans.scans[1]: api_lorry_rules public.lorry_rules is accepted twice");
   });
@@ -207,6 +216,19 @@ describe("AC2: accepted scans, bound to the API version they were measured on", 
     expect((await runGate({ env: {}, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(2);
   });
 
+  it("live: the version /v1/meta reports decides; another one or none is exit 2, and without the check the scan would pass", async () => {
+    const budgetsJson = JSON.stringify({ ...raw, ...budgets });
+    const env = { VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
+    const live = (meta: unknown): OpsFetch => (u) => Promise.resolve({ status: 200, json: () => Promise.resolve(u.includes("/v1/meta") ? meta : answer(big)) });
+    // the same read and list judge green on the measured version: only the version makes the next two a 2
+    expect((await runGate({ env, fetchImpl: live({ data: { apiVersion: "2.14.0" } }), budgetsJson, called })).code).toBe(0);
+    expect(await runGate({ env, fetchImpl: live({ data: { apiVersion: "2.15.0" } }), budgetsJson, called })).toEqual({
+      code: 2,
+      lines: ["✗ api plan gate: could not check — the accepted scans were measured on viafrei-api 2.14.0, the API runs 2.15.0: re-measure them and regenerate api-statements.json"],
+    });
+    expect(await runGate({ env, fetchImpl: live({ data: {} }), budgetsJson, called })).toEqual({ code: 2, lines: ["✗ api plan gate: could not check — the meta answer has no apiVersion"] });
+  });
+
   it("the meta read: a refusal or no answer cannot be judged", async () => {
     await expect(readApiVersion("http://api.test", () => Promise.resolve({ status: 503, json: () => Promise.resolve({}) }))).rejects.toThrow("the meta endpoint answered 503");
     await expect(readApiVersion("http://api.test", () => Promise.reject(new Error("down")))).rejects.toThrow("the meta endpoint did not answer: down");
@@ -218,6 +240,7 @@ describe("AC2: accepted scans, bound to the API version they were measured on", 
     expect(real.scans.size).toBeGreaterThan(0);
     expect(real.scans.has("api_national_energy public.fuel_stations")).toBe(false);
     expect(real.scans.has("api_fuel_board public.fuel_price_latest")).toBe(true);
+    expect(real.scans.get("api_line_in_timetable public.routes")).toMatch(/^rare: /u);
   });
 });
 

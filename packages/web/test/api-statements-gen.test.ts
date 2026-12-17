@@ -83,34 +83,40 @@ describe("the background class (the API lane's kept-read statements, 2026-12-17)
     expect(() => backgroundBudget({ meanMs: Number.NaN, p95Ms: 1 })).toThrow("a background mean must be a number of ms, got NaN");
     expect(() => backgroundBudget({ meanMs: -1, p95Ms: 1 })).toThrow("a background mean must be a number of ms, got -1");
   });
+  it("a background name no endpoint lists (misspelt, renamed) is refused", () => {
+    expect(() => derive({ ...bg, statements: { ...bg.statements, api_xx: { meanMs: 1, p95Ms: 1 } } })).toThrow("background statement api_xx: no endpoint lists it");
+  });
   it("the comment names the class when there is one, and not otherwise", () => {
-    const withBg = deriveBudgets({ api: "v0", endpoints: {} }, read([]), bg).$comment as string;
+    const withBg = deriveBudgets({ api: "v0", endpoints: { "/v1/x": { p95Ms: 800, statements: ["api_x"] } } }, read([["api_x", 100, 100]]), bg).$comment as string;
     expect(withBg).toContain("The background class: the API's kept-read statements its keepers refresh off the request path (1 named, measured 2026-12-17T10:03Z/2026-12-17T11:05Z");
     expect(deriveBudgets({ api: "v0", endpoints: {} }, read([])).$comment as string).not.toContain("background class");
   });
   it("the committed file gives every background statement its measured budget under every endpoint", () => {
     const b = fixture<Background>("background.json");
     const file = JSON.parse(readFileSync(BUDGETS_FILE, "utf8")) as Record<string, { statements?: Record<string, { execMsPerCall: number }> }>;
-    let seen = 0;
+    const seen = new Set<string>();
     for (const [p, e] of Object.entries(file)) {
       if (p.startsWith("$")) continue;
       for (const [n, m] of Object.entries(b.statements)) {
         const got = e.statements?.[n];
         if (got === undefined) continue;
-        seen++;
+        seen.add(n);
         expect(got.execMsPerCall, `${p} ${n}`).toBe(backgroundBudget(m));
       }
     }
-    expect(seen).toBeGreaterThan(Object.keys(b.statements).length);
+    // every background statement is listed under at least one endpoint
+    expect([...seen].sort()).toEqual(Object.keys(b.statements).sort());
   });
 });
 
 describe("the accepted scans (the API lane's EXPLAIN ANALYZE, 2026-12-17)", () => {
   const inputs: Inputs = { api: "v2.14.0", endpoints: { "/v1/x": { p95Ms: 800, statements: ["api_x"] } } };
-  const scan = { statement: "api_x", relation: "public.t", why: "never executed", evidence: "never executed, 0.1 ms" };
+  const scan = { statement: "api_x", relation: "public.t", kind: "never-executed", why: "never executed", evidence: "never executed, 0.1 ms" };
   const a: AcceptedScansFixture = { api: "v2.14.0", measured: "2026-12-17", scans: [scan] };
   it("are written as $acceptedScans, bound to the version they were measured on", () => {
-    expect(withAcceptedScans({ $comment: "c" }, inputs, a)).toEqual({ $comment: "c", $acceptedScans: { api: "v2.14.0", measured: "2026-12-17", scans: [scan] } });
+    const w = withAcceptedScans({ $comment: "c" }, inputs, a);
+    expect(w.$acceptedScans).toEqual({ api: "v2.14.0", measured: "2026-12-17", scans: [scan] });
+    expect(w.$comment).toMatch(/^c \$acceptedScans: the large sequential scans the gate accepts \(1\)/u);
     expect(withAcceptedScans({ $comment: "c" }, inputs, { ...a, scans: [] })).toEqual({ $comment: "c" });
   });
   it("measured on another version than the map, or on a statement no endpoint lists: refused", () => {

@@ -14,9 +14,12 @@
  *     shows every statement's re-planned share; under the minimum calls it is not judged;
  *  2. no sequential scan on a relation over `SEQ_SCAN_MAX_ROWS` rows (the planner's estimate the API reports
  *     as `seqScans[].rows`), and no temp blocks (`tempBlocksRead + tempBlocksWritten`). The planner's plan lists
- *     every scan node, a branch that never runs included: a scan production's EXPLAIN (ANALYZE, BUFFERS) shows
- *     never running, reading one row, or needing the whole table, is accepted by name in the budgets file's
- *     `$acceptedScans` (statement, relation, why and the evidence), bound to the API version it was measured on;
+ *     every scan node, a branch that never runs included. A scan is accepted by name in the budgets file's
+ *     `$acceptedScans` (statement, relation, kind, why and production's EXPLAIN (ANALYZE, BUFFERS) evidence) when
+ *     it is one of `ACCEPTED_KINDS`: `never-executed` (a branch that does not run in steady state), `one-row` (an
+ *     existence probe), `whole-table` (the filter removes little: the answer needs every row), or `rare` (a real
+ *     full scan an index could avoid, accepted for its counted rarity: the entry carries `basis`, the calls counted,
+ *     and `removedBy`, the change that ends it). The list is bound to the API version it was measured on;
  *     when the API runs another version (`/v1/meta`'s apiVersion, or PLAN_GATE_API_VERSION with a read), the gate
  *     cannot check (exit 2) until the scans are measured again;
  *  3. exec ms per call at or below the statement's budget in `api-statements.json`;
@@ -141,6 +144,8 @@ export type StatementBudgets = Readonly<Record<string, { readonly statements: Re
 export type Verdict = { readonly code: 0 | 1 | 2; readonly lines: readonly string[] };
 /** The budgets file's `$acceptedScans`: the API version they were measured on and why each (statement relation) is accepted. */
 export type AcceptedScans = { readonly api: string; readonly scans: ReadonlyMap<string, string> };
+/** The kinds of scan the gate accepts (rule 2). */
+export const ACCEPTED_KINDS = ["never-executed", "one-row", "whole-table", "rare"] as const;
 export const NO_ACCEPTED_SCANS: AcceptedScans = { api: "", scans: new Map() };
 const scanKey = (statement: string, relation: string): string => `${statement} ${relation}`;
 const byCodePoint = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
@@ -239,13 +244,20 @@ export function parseAcceptedScans(raw: unknown): AcceptedScans {
   for (const [i, e] of list(a, "scans", where).entries()) {
     const at = `${where}.scans[${String(i)}]`;
     if (!isObj(e)) throw new Unjudgeable(`${at} is not an object`);
-    const [statement, relation, why, evidence] = (["statement", "relation", "why", "evidence"] as const).map((k) => e[k]);
-    for (const [k, v] of [["statement", statement], ["relation", relation], ["why", why], ["evidence", evidence]] as const) {
+    const [statement, relation, kind, why, evidence] = (["statement", "relation", "kind", "why", "evidence"] as const).map((k) => e[k]);
+    for (const [k, v] of [["statement", statement], ["relation", relation], ["kind", kind], ["why", why], ["evidence", evidence]] as const) {
       if (typeof v !== "string" || v.trim() === "") throw new Unjudgeable(`${at} has no ${k}`);
+    }
+    if (!(ACCEPTED_KINDS as readonly unknown[]).includes(kind)) throw new Unjudgeable(`${at}: kind ${String(kind)} is not one of ${ACCEPTED_KINDS.join(", ")}`);
+    if (kind === "rare") {
+      for (const k of ["basis", "removedBy"] as const) {
+        const v = e[k];
+        if (typeof v !== "string" || v.trim() === "") throw new Unjudgeable(`${at}: a rare scan has no ${k}`);
+      }
     }
     const key = scanKey(statement as string, relation as string);
     if (scans.has(key)) throw new Unjudgeable(`${at}: ${key} is accepted twice`);
-    scans.set(key, why as string);
+    scans.set(key, `${kind as string}: ${why as string}`);
   }
   return { api: bare(api), scans };
 }
