@@ -318,7 +318,7 @@ const motorwayAround = motorwayAroundOn();
     Gibt sich ein Aufruf als Crawler von Google oder Microsoft Bing aus und stammt er aus einem von diesen veröffentlichten Adressbereich, prüfen wir per
     DNS, ob die IP-Adresse tatsächlich dem Betreiber gehört (Rückwärts- und Vorwärtsauflösung des Namens). Dazu wird die IP-Adresse als DNS-Anfrage über
     die Resolver unseres Hosters Hetzner Online GmbH (Auftragsverarbeiter, siehe Punkt 2) an die Namensserver des Adressinhabers (Google LLC bzw.
-    Microsoft Corporation, ggf. in den USA) gerichtet. Das Ergebnis (bestätigt/nicht bestätigt) speichern wir ausschließlich im Arbeitsspeicher, höchstens
+    Microsoft Corporation, ggf. in den USA) gerichtet. Die IP-Adresse und das Ergebnis (bestätigt/nicht bestätigt) speichern wir ausschließlich im Arbeitsspeicher, höchstens
     24 Stunden (technische Obergrenze 7 Tage), nicht in Logdateien.
   </p>
   <p>
