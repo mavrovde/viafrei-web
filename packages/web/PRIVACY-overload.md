@@ -55,15 +55,21 @@ alone.
   - the per-client counts, keyed by the hash only: at most 20 000 clients,
     the oldest window first out, all of them forgotten by the first
     request after the overload.
-- **The hourly sums** (P9) are the one thing the check writes: once an
-  hour, one level-30 line `overload_trip` per outcome (`served`,
-  `exempt_verified`, `pass`, `tripped`, `refused:<class[:family]>`) with a
-  count. The class is `person`, `crawler` or `seo`; the family comes only
-  from our closed crawler lists. No address, hash or User-Agent is in it,
-  and no line is written per request (P5). The lines reach the web
-  container's stderr. The collector keeps level 40 and up only, so they
-  never reach `error_events`. The access log shows an interim page only by
-  its status code, as before.
+- **The hourly sums** (P9): once an hour, one level-30 line
+  `overload_trip` per outcome (`served`, `exempt_verified`, `pass`,
+  `tripped`, `refused:<class[:family]>`) with a count. The class is
+  `person`, `crawler` or `seo`; the family comes only from our closed
+  crawler lists. No address, hash or User-Agent is in it. The lines reach
+  the web container's stderr. The collector keeps level 40 and up only, so
+  they never reach `error_events`.
+- **One line per refusal** (owner 2026-12-17, viafrei-web#224; it narrows
+  P5 to the requests that are served): each interim page the check answers
+  writes one level-40 line `overload_refused` with the route template (never
+  the slug), `status` 503, a closed `reason` (`over_share`, or
+  `over_share_no_address`) and the class label as above. No address, hash
+  or User-Agent is in it. Being level 40, it can reach `error_events`.
+  A served or exempt request writes nothing. The access log shows an
+  interim page only by its status code, as before.
 - **Crawlers** are recognised by address, never by User-Agent alone (P7):
   - first by the operator's published range files, fetched at most daily;
   - then, only where the operator documents it, by reverse DNS with a

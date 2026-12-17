@@ -289,8 +289,10 @@ const motorwayAround = motorwayAroundOn();
     Für den Betrieb schreibt die Website-Anwendung einmal pro Stunde nur Summen in ihr Containerprotokoll: wie viele dieser Seiten ausgeliefert und wie viele
     Zwischenseiten gezeigt wurden, getrennt nur nach der Art des Abrufs (Besucher, Crawler, SEO-Werkzeug) und gegebenenfalls dem Namen des Crawlers.
     Diese Summen enthalten keine IP-Adresse, keinen Prüfwert und keine Browserkennung; in die Tabelle der Fehlermeldungen (unten) gehen sie nicht ein.
-    Darüber hinaus protokolliert die Prüfung keinen einzelnen
-    Abruf; im Zugriffsprotokoll der Website (oben) erscheint eine Zwischenseite wie jede Antwort nur mit ihrem Statuscode.
+    Beantwortet die Prüfung einen Abruf mit der Zwischenseite, schreibt die Website-Anwendung dazu eine Zeile in ihr Containerprotokoll: die Vorlage der
+    Seitenadresse (etwa die einer Ortsseite, ohne den Ort), den Grund, die Art des Abrufs und gegebenenfalls den Namen des Crawlers – ebenfalls ohne
+    IP-Adresse, Prüfwert und Browserkennung. Diese Zeilen können in die Tabelle der Fehlermeldungen (unten) eingehen. Andere Abrufe protokolliert die
+    Prüfung nicht einzeln; im Zugriffsprotokoll der Website (oben) erscheint eine Zwischenseite wie jede Antwort nur mit ihrem Statuscode.
   </p>
   <p>
     <strong>Zweck:</strong> die Verfügbarkeit und Sicherheit dieses Angebots. <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO; unser

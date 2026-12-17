@@ -19,9 +19,10 @@
  * #1205: the challenge trips PER CLIENT (`trip.ts`): while the pool is saturated, only a client past its share of
  * database pages is answered the interim page, and a verified search engine or AI assistant (class `search`) never is.
  *
- * No cookie, no verdict, no address and no User-Agent reaches a log line (P5): no line is written per request; a
- * refusal is only counted under its class and family (`trip.ts` `refusalLabel`), and the counts are written as hourly
- * sums (P9; data-steward 2026-11-13, T1–T8). Without the overload none of this runs: no
+ * No cookie, no verdict, no address and no User-Agent reaches a log line (P5): no line is written per served request;
+ * a refusal writes one line of its own (route template, reason, class label; viafrei-web#224, owner 2026-12-17) and is
+ * counted under its class and family (`trip.ts` `refusalLabel`), the counts written as hourly sums (P9; data-steward
+ * 2026-11-13, T1–T8). Without the overload none of this runs: no
  * request is challenged or counted and no `Set-Cookie` of it is sent (P2).
  */
 import { t } from "../i18n/index.js";

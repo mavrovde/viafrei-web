@@ -586,7 +586,7 @@ describe("one purpose, no record (P1, P5)", () => {
     const trip = readFileSync(TRIP, "utf8");
     expect(trip).not.toMatch(/console\.|pino/);
     // its one line is the hourly aggregate (P9), keyed by an outcome name or a label — never by `ip`, `ua` or a key;
-    // no line is written per request (P5)
+    // no line is written per served request (P5)
     const calls = [...trip.matchAll(/logLine\(([^\n]*)\);/g)].map((m) => m[1]!);
     expect(calls.length).toBe(1);
     expect(trip.match(/logLine\(/g)?.length).toBe(1);
@@ -657,11 +657,17 @@ describe("the copy and the Datenschutz text (P6, P12)", () => {
     expect(privacy).toContain(`Prüfwert und Zähler liegen nur im Arbeitsspeicher, für höchstens ${bound} Anschlüsse zugleich.`);
     expect(privacy).toContain("Bestätigte Suchmaschinen und KI-Assistenten werden nicht gezählt");
     expect(privacy).toContain("Diese Summen enthalten keine IP-Adresse, keinen Prüfwert und keine Browserkennung");
+    // viafrei-web#224: a refusal writes its own line, and the text says so (it said no single request was logged)
+    expect(privacy).toContain("Beantwortet die Prüfung einen Abruf mit der Zwischenseite, schreibt die Website-Anwendung dazu eine Zeile in ihr Containerprotokoll");
+    expect(privacy).toContain("ebenfalls ohne IP-Adresse, Prüfwert und Browserkennung. Diese Zeilen können in die Tabelle der Fehlermeldungen (unten) eingehen.");
+    expect(privacy).not.toContain("Darüber hinaus protokolliert die Prüfung keinen einzelnen Abruf");
     const record = read("packages/web/PRIVACY-overload.md").replace(/\n> ?/g, " ").replace(/\s+/g, " ");
     expect(record).toContain(`at most ${TRIP_LIMIT} database pages per client in a window of ${s} seconds`);
     expect(record).toContain(`the per-client counts, keyed by the hash only: at most ${bound} clients`);
     expect(record).toContain("reduced at once to an HMAC-SHA-256 under a 32-byte key the process draws at start");
     expect(record).toContain("The address itself is not kept.");
+    expect(record).toContain("each interim page the check answers writes one level-40 line `overload_refused`");
+    expect(record).not.toContain("no line is written per request");
     expect(record).toContain(`requests in a window of ${s} seconds`);
     expect(record).toContain(`requests no more than ${TRIP_LIMIT} such pages in ${s} seconds`);
     expect(record).toContain(`for at most ${bound} connections at a time`);
