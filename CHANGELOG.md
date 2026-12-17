@@ -2,6 +2,20 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.15.0](https://github.com/mavrovde/viafrei-web/compare/v0.14.4...v0.15.0) (2026-12-17)
+
+
+### Added
+
+* **overload:** crawler verification is the edge's; the shell fetches no ranges and asks no DNS ([#55](https://github.com/mavrovde/viafrei-web/issues/55)) ([#227](https://github.com/mavrovde/viafrei-web/issues/227)) ([d2844e6](https://github.com/mavrovde/viafrei-web/commit/d2844e6b029c1ac25f629cc2ed0df3501d28822f))
+* **plan-gate:** judge a production read, every endpoint mapped and budgeted ([#63](https://github.com/mavrovde/viafrei-web/issues/63)) ([#235](https://github.com/mavrovde/viafrei-web/issues/235)) ([e168c66](https://github.com/mavrovde/viafrei-web/commit/e168c6618eeddf1238e5d38b13857aac81fdaba7))
+* **sid:** the occupancy's consent step meets [#54](https://github.com/mavrovde/viafrei-web/issues/54) as written ([#237](https://github.com/mavrovde/viafrei-web/issues/237)) ([1d72321](https://github.com/mavrovde/viafrei-web/commit/1d723211945dd7082e1b55f152ecd24516a0a9ed))
+
+
+### Documentation
+
+* **privacy:** the search-engine crawler check by DNS ([#239](https://github.com/mavrovde/viafrei-web/issues/239)) ([c6bc887](https://github.com/mavrovde/viafrei-web/commit/c6bc887ae248513056ccd11fab5b862650ee729b))
+
 ## [0.14.4](https://github.com/mavrovde/viafrei-web/compare/v0.14.3...v0.14.4) (2026-12-17)
 
 
