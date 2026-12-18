@@ -61,7 +61,8 @@ const clients = ["claude", "chatgpt", "other"] as const;
         ))
       }
       </details>
-      <p class="mobile-hide"><a class="btn btn--on-sign" href={pathFor("developers", lang)}>{t(lang, "connect.cta")}</a></p>
+      {/* web#123 § 5: the developer guide a plain text link under the client steps' button, no second button */}
+      <p class="mobile-hide start__dev"><a href={pathFor("developers", lang)}>{t(lang, "connect.cta")}</a></p>
     </div>
   </div>
 </section>

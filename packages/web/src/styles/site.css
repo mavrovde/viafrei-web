@@ -83,8 +83,9 @@ strong { font-weight: var(--weight-strong); }
 .beta-pop { position: relative; }
 .beta-pop > summary { list-style: none; cursor: pointer; }
 .beta-pop > summary::-webkit-details-marker { display: none; }
-.beta-pop__pill { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--target); padding: 2px var(--s-2); border-radius: var(--r-pill, 999px); background: var(--works-bg); color: var(--on-works); font-weight: var(--weight-strong); font-size: var(--fs-0); }
-.beta-pop__pill:hover { filter: brightness(0.96); }
+.beta-pop__toggle { display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); min-width: var(--target); }
+.beta-pop__pill { display: inline-flex; align-items: center; gap: var(--s-1); padding: 2px var(--s-2); border-radius: var(--r-pill, 999px); background: var(--works-bg); color: var(--on-works); font-weight: var(--weight-strong); font-size: var(--fs-0); }
+.beta-pop__toggle:hover .beta-pop__pill { filter: brightness(0.96); }
 .beta-pop .beta__sign { --sign-size: 1.1rem; flex: none; }
 .beta-pop .beta__label { font-size: inherit; margin: 0; }
 .beta-pop__panel { position: absolute; top: calc(100% + var(--s-1)); left: 0; z-index: 40; width: max(16rem, 20vw); max-width: min(22rem, 90vw); padding: var(--s-3) var(--s-4); background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--elev-2); }
@@ -512,6 +513,18 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 .steps li { counter-increment: step; position: relative; padding: var(--s-4) var(--s-4) var(--s-4) 3.4rem; border-radius: var(--r); background: rgb(from var(--on-sign) r g b / 0.08); font-size: var(--fs-2); line-height: 1.4; }
 .steps li::before { content: counter(step); position: absolute; left: var(--s-4); top: var(--s-4); width: 1.7rem; height: 1.7rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--sign-hi); color: var(--on-sign-hi); font-weight: var(--weight-strong); }
 .draft--on-sign { display: inline-block; margin: 0 0 var(--s-4); }
+/* web#123 § 5 (2026-12-18): on the sign the draft notice is a quiet inline badge, not a second yellow field — the same
+   words in the sign's own white on its blue (--on-sign on --sign-bg, 8.4:1), the yellow kept as its rim only. The two
+   actions under it: the client steps a secondary (outline) button of the full target height, the developer guide a
+   plain text link below it. The endpoint and its copy button stay one box, the button at its right end, the address
+   wrapping inside rather than pushing the button under it. The sign itself (its blue, its white rim) stays: #748. */
+.band .draft--on-sign { background: transparent; color: var(--on-sign); box-shadow: inset 0 0 0 1px var(--sign-hi); font-weight: normal; padding: 1px var(--s-2); }
+#start .fold--on-sign > .fold__summary.btn--on-sign { min-height: var(--target); background: transparent; color: var(--on-sign); border-color: var(--on-sign); }
+#start .fold--on-sign > .fold__summary.btn--on-sign:hover { background: rgb(from var(--on-sign) r g b / 0.12); }
+#start .start__dev { margin: var(--s-2) 0 0; font-size: var(--fs-1); }
+#start .start__dev a { text-decoration: underline; text-underline-offset: 0.2em; }
+#start .endpoint .endpoint-chip { display: flex; flex-wrap: nowrap; }
+#start .endpoint .endpoint-chip__url { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 
 /* trust chips */
 .chip--trust { background: var(--surface); border: 1px solid var(--line); }
@@ -609,7 +622,7 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 .band .lead { opacity: 0.92; }
 .band a:not(.btn) { color: inherit; }
 .endpoint { margin: var(--s-4) 0; }
-.endpoint__label { display: block; font-size: var(--fs-0); opacity: 0.85; margin-bottom: var(--s-1); }
+.endpoint__label { display: block; font-size: var(--fs-meta); opacity: 0.85; margin-bottom: var(--s-1); }
 .endpoint pre { margin: 0; padding: var(--s-3) var(--s-4); background: rgb(from var(--on-sign) r g b / 0.12); border: 1px solid rgb(from var(--on-sign) r g b / 0.35); border-radius: var(--r-sm); position: relative; overflow-x: auto; }
 .endpoint code { user-select: all; -webkit-user-select: all; font-size: var(--fs-2); }
 .endpoint--legacy code { font-size: var(--fs-1); }
@@ -922,8 +935,8 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
 .notfound__choices { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2) var(--s-4); padding: 0; margin: 0 0 var(--s-5); list-style: none; font-size: 1.125rem; }
 
 /* -------------------------------------------------------------- beta --- */
-/* The notice every page carries (#471), at the top of <main> so it sits in a
-   landmark, and the fuller paragraph on /connect#beta. Owner 2026-10-05: the
+/* The notice every page carries (#471), since the 2026-12-06 redesign a pill beside the brand (`.beta-pop`, in the
+   header rules above), and the fuller paragraph on /connect#beta. Owner 2026-10-05: the
    Autobahn sign panel (.band — the rounded field with its inner border, the
    sign's type and the .sign__row layout), in the colours of the TEMPORARY
    Wegweiser at a Baustelle: a yellow field, black text, black inner border
@@ -932,20 +945,13 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
    never the route badge's --sign-hi. */
 .band--temporary { background: var(--works-bg); color: var(--on-works); box-shadow: inset 0 0 0 3px var(--on-works), inset 0 0 0 6px var(--works-bg); }
 .band--temporary a:not(.btn) { color: inherit; text-decoration: underline; font-weight: var(--weight-strong); }
-.band--slim { padding: var(--s-3) var(--s-5); }
 .band--temporary .sign__row { align-items: flex-start; margin: 0; }
 .band--temporary > :last-child { margin-bottom: 0; }
-.beta { padding-block: var(--s-4) 0; }
-.beta .sign__row { align-items: center; }
-.beta .beta__sign { --sign-size: 2.1rem; }
 .beta__text { margin: 0; font-size: var(--fs-1); }
 .beta__label { font-weight: var(--weight-strong); font-size: var(--fs-2); margin-right: var(--s-1); }
 .beta-note h2 { margin: 0; }
 .beta-note .sign__row { margin-bottom: var(--s-3); align-items: center; }
 @media (max-width: 600px) {
-  .beta { padding-block: var(--s-2) 0; }
-  .band--slim { padding: var(--s-2) var(--s-4); }
-  .beta .beta__sign { --sign-size: 1.7rem; }
   .beta-note .beta__sign { --sign-size: 2.1rem; }
   /* 2.4.3: the notice in caption size on a phone, so a motorway page's map and live summary stay on the first screen
      at 375 × 812 with the reference fonts (#1028 § 3; the wide DejaVu put them 11 and 28 px below it). */
@@ -1009,7 +1015,7 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
 .placepill { max-width: 100%; }
 /* A full label ("Dachsweg 12, Alsdorf", v2.0.10) stays on one line and ends in an ellipsis at 375 px. */
 .placepill__label { font-weight: var(--weight-strong); min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.placebar__kept { margin: var(--s-2) 0 0; font-size: var(--fs-0); color: var(--fg-muted); }
+.placebar__kept { margin: var(--s-2) 0 0; font-size: var(--fs-meta); color: var(--fg-muted); }
 .placebar__kept[hidden] { display: none; }
 /* "Use my location" gave no fix (location/island.ts): said where it is seen, not only to a screen reader. */
 .placebar__geo { margin: var(--s-2) 0 0; font-size: var(--fs-0); color: var(--fg); max-width: 60ch; }
@@ -1287,7 +1293,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .mwcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mwcard__r { flex: 1 1 8rem; min-width: 0; font-size: var(--fs-1); font-weight: var(--weight-strong); overflow-wrap: normal; hyphens: none; }
 .mwcard__c { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--s-1); }
-.mwc { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-0); line-height: 1.6; font-weight: var(--weight-strong); white-space: nowrap; hyphens: none; color: var(--fg-muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.mwc { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-meta); line-height: 1.6; font-weight: var(--weight-strong); white-space: nowrap; hyphens: none; color: var(--fg-muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .mwc--closure { color: var(--error); background: var(--error-bg); box-shadow: none; }
 .mwc--jam { color: var(--stale); background: var(--stale-bg); box-shadow: none; }
 .motorway-top__cta { margin: 0; }
@@ -2353,7 +2359,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   /* the hero's head as on a phone: the sentence and the one button (the connect block stands beside it) */
   .desk--home .hero--head .hero__actions .btn:not(.btn--primary), .desk--home .hero--head .hero__clients { display: none; }
   .desk--home .hero--head .hero__actions { margin-block-end: var(--s-2); }
-  .desk--home .hero__connected { margin-block-end: var(--s-2); font-size: var(--fs-0); }
+  .desk--home .hero__connected { margin-block-end: var(--s-2); font-size: var(--fs-meta); }
   .desk--home .tpf { margin-block: var(--s-2); }
   /* #1194: they wrap, none scrolls sideways; in the narrow first column the lorry-parking filter's compact chip
      (`.tmchips`, 28 px, still above the 24 px target of WCAG 2.5.8), so the place's status stays in the first window */
@@ -2399,12 +2405,13 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--home:not(:has(.place__cards)) .now__group + .now__group { break-before: column; }
   .desk--home:not(:has(.place__cards)) .moments { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .desk__heat :is(.motorway-top__h, .station-top__h) { font-size: var(--fs-3); margin-bottom: var(--s-1); }
-  .desk__heat :is(.motorway-top__lead, .station-top__lead) { font-size: var(--fs-0); margin-bottom: var(--s-2); }
+  .desk__heat :is(.motorway-top__lead, .station-top__lead) { font-size: var(--fs-meta); margin-bottom: var(--s-2); }
   .desk--home #start .band { padding: var(--s-4); }
   .desk--home #start .steps { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
   /* the narrow right column: a button's label and an address wrap inside it rather than poke out (ru at 1024 px,
      Linux fonts at 1280: header-1089, tiles.e2e) */
   .desk--home #start .btn { white-space: normal; max-width: 100%; text-align: center; padding-inline: var(--s-4); }
+  .desk--home #start .fold--on-sign > .fold__summary.btn { width: 100%; }
   .desk--home #start pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .desk--home #start .endpoint .endpoint-chip { font-size: var(--fs-1); }
   .desk--home #start .endpoint-chip__url, .desk--home #start .endpoint-chip__url > * { overflow-wrap: anywhere; white-space: normal; }

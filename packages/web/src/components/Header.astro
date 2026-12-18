@@ -96,9 +96,12 @@ const keptCheck = 'try{if(localStorage.getItem("viafrei.place"))document.getElem
       the full-width banner used to print stands here only while opened.
     */}
     <details class="beta-pop" id="beta-notice">
-      <summary class="beta-pop__pill" aria-label={t(lang, "beta.label")}>
-        <RoadSign kind="warning" label={t(lang, "beta.sign")} class="beta__sign" />
-        <span class="beta__label">{t(lang, "beta.label")}</span>
+      {/* the summary is the full pointer target (44 × 44, a11y.e2e); the pill drawn inside it stays one short line (#1174 AC 3) */}
+      <summary class="beta-pop__toggle" aria-label={t(lang, "beta.label")}>
+        <span class="beta-pop__pill">
+          <RoadSign kind="warning" label={t(lang, "beta.sign")} class="beta__sign" />
+          <span class="beta__label">{t(lang, "beta.label")}</span>
+        </span>
       </summary>
       <div class="beta-pop__panel" role="note">
         <p class="beta__text">{t(lang, "beta.line")} <span aria-hidden="true">·</span> <a href={`${pathFor("connect", lang)}#beta`}>{t(lang, "beta.more")}</a></p>
