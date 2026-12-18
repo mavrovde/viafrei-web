@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.15.3](https://github.com/mavrovde/viafrei-web/compare/v0.15.2...v0.15.3) (2026-12-18)
+
+
+### Fixed
+
+* release the over-share 429 ([#243](https://github.com/mavrovde/viafrei-web/issues/243)) with its browser suite fixed ([#245](https://github.com/mavrovde/viafrei-web/issues/245)) ([#246](https://github.com/mavrovde/viafrei-web/issues/246)) ([614330a](https://github.com/mavrovde/viafrei-web/commit/614330a6af96fa06d20407bdb6011c587c531566))
+
 ## [0.15.2](https://github.com/mavrovde/viafrei-web/compare/v0.15.1...v0.15.2) (2026-12-17)
 
 
