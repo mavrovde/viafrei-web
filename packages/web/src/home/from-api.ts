@@ -69,9 +69,19 @@ export const FUEL_NATIONAL_PATH = "/v1/fuel/national" as const;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
 
-/** GET /v1/fuel/national, read per view (never kept: `NEVER_CACHED`); null when it did not answer or answered no list. */
+/**
+ * GET /v1/fuel/national, read per view (never kept: `NEVER_CACHED`; the API answers it `private, no-store`); null when
+ * it did not answer or answered no list.
+ *
+ * It is the home's one read made on every view: its other national reads are held and kept fresh ahead of expiry
+ * (`home/national-keeper.ts`), so they never wait for a permit. So it is the page's own read and asks in the limiter's
+ * `first` lane. In the card lane it queued behind every other page's card reads, and with no copy to fall back on it
+ * failed. Prod, 2026-12-18: the home's `page_degraded` lines showed `limiter_in_flight` 16 and `limiter_queued` 20 to 66,
+ * the read refused within the panel deadline, and the tile said its figures could not be read. The API itself answered
+ * in under 70 ms.
+ */
 export async function readFuelNational(cache: ApiCache, o: { readonly timeoutMs?: number } = {}): Promise<FuelNational | null> {
-  const a = await cache.get<unknown>(FUEL_NATIONAL_PATH, undefined, o);
+  const a = await cache.get<unknown>(FUEL_NATIONAL_PATH, undefined, { ...o, first: true });
   return a.state !== "fresh" && a.state !== "stale" ? null : fuelNationalOf(a.envelope);
 }
 
