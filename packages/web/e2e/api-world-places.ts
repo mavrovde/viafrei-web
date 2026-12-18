@@ -6,6 +6,7 @@
  */
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { slugify } from "../src/site/slug.js";
+import { UNRECORDED } from "../test/api-mock.js";
 import { MAP_TOWNS } from "./real-towns.js";
 
 type Point = { readonly lat: number; readonly lon: number };
@@ -23,6 +24,24 @@ const PLACES: readonly Gemeinde[] = [...POPULAR_PLACES, { ags: "09564000", name:
   if (town === undefined) throw new Error(`real-towns.ts holds no point for ${p.name}`);
   return { name: p.name, slug: slugify(p.name), code: p.ags, at: { lat: town.lat, lon: town.lon } };
 });
+/**
+ * The towns a Land page links (`getStateFacts`' `cities`, the synthetic answers of `test/fixtures/api-unrecorded.json`),
+ * each a place of the world at the fixture's point for the town, as on prod every one of them is a place page. Without
+ * them the world contradicted itself: the Land page named Duisburg, Bochum, Wuppertal, Bielefeld and Münster, and the
+ * place read answered them 404 (web 0.15.4's release run: the crawl reached them through the home's Land links).
+ */
+const STATE_CITIES: readonly Gemeinde[] = Object.values(UNRECORDED.answers["getStateFacts"] ?? {})
+  .flatMap((a) => {
+    const v = a.value as { readonly data?: { readonly cities?: readonly { readonly ags?: unknown; readonly name?: unknown; readonly slug?: unknown }[] } };
+    return v.data?.cities ?? [];
+  })
+  .flatMap((c) => {
+    if (typeof c.name !== "string" || typeof c.slug !== "string" || typeof c.ags !== "string" || PLACES.some((p) => p.slug === c.slug)) return [];
+    const town = MAP_TOWNS.find((t) => t.name === c.name);
+    if (town === undefined) throw new Error(`real-towns.ts holds no point for ${c.name}, a town a Land page links`);
+    return [{ name: c.name, slug: c.slug, code: c.ags, at: { lat: town.lat, lon: town.lon } }];
+  })
+  .filter((g, i, all) => all.findIndex((x) => x.slug === g.slug) === i);
 /** The stub's name for any point that is no catalogue place, at the browser suites' emulated position. */
 const TESTSTADT: Gemeinde = { name: "Teststadt", slug: "teststadt", code: "00000000", at: { lat: 52, lon: 9 } };
 const KOELN = "koeln";
@@ -46,7 +65,7 @@ const WEHLHEIDEN = {
 /** GET /v1/places/{slug}/overview: a catalogue place's (or Teststadt's) own name and point; 404 for a slug the API knows not; Köln's the mock's. */
 export function placeOverview(slug: string): { readonly status: 404 } | { readonly place: Record<string, unknown> } | undefined {
   if (slug === KOELN) return undefined;
-  const g = [...PLACES, TESTSTADT, KEHL, WEIL_AM_RHEIN, KITZINGEN, BONN, ...KOELN_NEIGHBOURS].find((p) => p.slug === slug);
+  const g = [...PLACES, TESTSTADT, KEHL, WEIL_AM_RHEIN, KITZINGEN, BONN, ...KOELN_NEIGHBOURS, ...STATE_CITIES].find((p) => p.slug === slug);
   if (g === undefined) return { status: 404 };
   return { place: { id: g.code, name: g.name, kind: "municipality", location: g.at, sourceFamily: "geonames" } };
 }
