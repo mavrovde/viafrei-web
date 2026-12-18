@@ -186,7 +186,10 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
   }
   const junctions = junctionsOf(nearby);
   if (nearby !== null && junctions.length > 0) {
-    const li = junctions.map((x) => `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)} · ${esc(x.name)}${x.no === null ? "" : ` (${esc(x.no)})`}</a> <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}${locationMap(lang, x.location)}</span></li>`);
+    const li = junctions.map((x) => {
+      const no = x.no === null ? "" : ` (${esc(x.no)})`;
+      return `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)} · ${esc(x.name)}${no}</a> <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}${locationMap(lang, x.location)}</span></li>`;
+    });
     parts.push(`<h3 class="stpage__h3">${esc(k.motorways)}</h3><ul class="stpage__list">${li.join("")}</ul>`);
     feet.push(footOf(lang, nearby, junctions.map((x) => x.family)));
   }
@@ -620,10 +623,12 @@ function nearbyStopHtml(lang: Lang, slug: string | null, x: NearbyStop, now: Dat
   const href = stopHref(lang, slug, x);
   const name = href === null ? nameHtml(x.name) : `<a href="${esc(href)}" translate="no">${esc(x.name)}</a>`;
   const stopId = x.family === null ? "" : ` id="stop-${esc(x.family.replaceAll(":", "-"))}"`;
+  const linesPart = x.lines.length === 0 ? "" : ` · ${lineBadgesHtml(x)}`;
+  const mapHtml = x.point === null ? "" : mapPart(lang, x.point.lat, x.point.lon);
   return (
     `<li class="stlive__stop"${stopId}>` +
     `<h3 class="stlive__subhead"><span class="stlive__letter" aria-hidden="true">${esc(x.letter)}</span> ${name}</h3>` +
-    `<p class="stlive__stopmeta">${esc(walkText(lang, x.metres))}${x.lines.length === 0 ? "" : ` · ${lineBadgesHtml(x)}`}${x.point === null ? "" : mapPart(lang, x.point.lat, x.point.lon)}</p>` +
+    `<p class="stlive__stopmeta">${esc(walkText(lang, x.metres))}${linesPart}${mapHtml}</p>` +
     stopAlertsHtml(lang, x, now) +
     (shown.length === 0 ? noteP(k.noDepartures) : departuresTable(lang, shown, now)) +
     (deps.length > shown.length && href !== null ? `<p class="stlive__all"><a href="${esc(href)}">${esc(k.all)}</a></p>` : "") +

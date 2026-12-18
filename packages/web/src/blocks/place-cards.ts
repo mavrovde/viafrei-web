@@ -1473,7 +1473,10 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   if (nearest.size === 0) return cardHtml(lang, "motorways", c.title.motorways, lead(fill(c.none, { d, list: c.title.motorways })) + nearHtml + staleHtml(lang, r, now), foot(r.data["junctions"]), urgent);
   const items = [...nearest.entries()]
     .sort((a, b) => a[1].distanceM - b[1].distanceM)
-    .map(([road, j]) => `<li><a class="shield" href="${esc(motorwayPath(lang, road))}" translate="no">${esc(road)}</a> · ${j.centred ? `<a href="${esc(motorwayExitPath(lang, road, exitSlug({ no: j.no, name: j.name })))}">${nameHtml(j.name)}</a>` : nameHtml(j.name)} · ${esc(distanceText(lang, j.distanceM))}${locationMap(lang, j.location)}${lampOf(road)}</li>`);
+    .map(([road, j]) => {
+      const exit = j.centred ? `<a href="${esc(motorwayExitPath(lang, road, exitSlug({ no: j.no, name: j.name })))}">${nameHtml(j.name)}</a>` : nameHtml(j.name);
+      return `<li><a class="shield" href="${esc(motorwayPath(lang, road))}" translate="no">${esc(road)}</a> · ${exit} · ${esc(distanceText(lang, j.distanceM))}${locationMap(lang, j.location)}${lampOf(road)}</li>`;
+    });
   // prod 0.11.7's links line: all reports on the nearest motorway, then the index of every motorway
   const first = [...nearest.entries()].sort((a, b) => a[1].distanceM - b[1].distanceM)[0]?.[0];
   const index = `<a href="${esc(pathFor("motorways", lang))}">${esc(c.motorways.indexLink)}</a>`;
@@ -1627,7 +1630,9 @@ function needCard(lang: Lang, need: Need, r: BlockRead | null, now: Date, fold =
     const dist = num(x["distanceM"]);
     const street = [str(x["street"]), str(x["houseNo"])].filter((t): t is string => t !== null).join(" ");
     const sub = [dist === null ? "" : esc(distanceText(lang, dist)), street === "" ? "" : nameHtml(street)].filter((t) => t !== "").join(" · ");
-    return `<li>${k === null ? "" : `<span class="pcard__need">${esc(c.needs.kind[k])}</span> `}${name === null ? "" : `<span class="pcard__stop">${nameHtml(name)}</span> `}<span class="pcard__sub">${sub}${locationMap(lang, x["location"])}</span></li>`;
+    const kindHtml = k === null ? "" : `<span class="pcard__need">${esc(c.needs.kind[k])}</span> `;
+    const nameSpan = name === null ? "" : `<span class="pcard__stop">${nameHtml(name)}</span> `;
+    return `<li>${kindHtml}${nameSpan}<span class="pcard__sub">${sub}${locationMap(lang, x["location"])}</span></li>`;
   });
   return cardHtml(lang, need, title, lead(fill(part["widened"] === true ? c.needs.leadWide : c.needs.lead, { d })) + cardList(items, fold) + staleHtml(lang, r, now), footOf(lang, r, rows));
 }

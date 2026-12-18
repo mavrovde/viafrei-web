@@ -75,7 +75,10 @@ function itemHtml(lang: Lang, x: Record<string, unknown>): string {
   const dir = direction === null ? "" : fillHtml(BLOCKS_COPY[lang].place.lorry.direction, { dir: `${esc(q[0] ?? "")}${nameHtml(direction)}${esc(q[1] ?? "")}` });
   const whereHtml = [where === "" ? "" : nameHtml(where), dir].filter((s) => s !== "").join(", ");
   const m = num(x["distanceM"]);
-  return `<li>${lorryWhatHtml(lang, x)}${whereHtml === "" ? "" : ` — ${whereHtml}`}${m === null ? "" : `, ${esc(distanceText(lang, m))}`}${isObj(x["location"]) ? mapPart(lang, num(x["location"]["lat"]), num(x["location"]["lon"])) : ""}</li>`;
+  const wherePart = whereHtml === "" ? "" : ` — ${whereHtml}`;
+  const distPart = m === null ? "" : `, ${esc(distanceText(lang, m))}`;
+  const mapHtml = isObj(x["location"]) ? mapPart(lang, num(x["location"]["lat"]), num(x["location"]["lon"])) : "";
+  return `<li>${lorryWhatHtml(lang, x)}${wherePart}${distPart}${mapHtml}</li>`;
 }
 
 /** A road card's lorry block from its answer's `data.lorry`; nothing when the answer has none, or no network covers the point. */

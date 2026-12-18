@@ -469,11 +469,13 @@ function reportRow(c: RenderContext, item: NowReport): { readonly html: string; 
   const since = item.since === null ? "" : `<p class="report__time">${s(tt(lang, "digest.since", { t: momentText(lang, new Date(item.since), now(c)) }))}</p>`;
   // the report's own point on the map and in the visitor's map app, as every row with a point carries them; none without one
   const map = item.location === null ? "" : mapLink(lang, item.location.lat, item.location.lon);
+  const sep = where === "" || map === "" ? "" : " · ";
+  const whereLine = where === "" && map === "" ? "" : `<p class="report__where">${where}${sep}${map}</p>`;
   const html =
     `<li class="report report--${s(item.kind)}">` +
     (item.road === null ? `<span class="shield shield--none" aria-hidden="true"></span>` : shield(lang, item.road)) +
     `<div><p class="report__kind">${s(tt(lang, kindKey(item.kind)))}</p>` +
-    (where === "" && map === "" ? "" : `<p class="report__where">${where}${where === "" || map === "" ? "" : " · "}${map}</p>`) +
+    whereLine +
     `</div>${since}</li>`;
   return { html, omitted };
 }
@@ -672,7 +674,7 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
 
 const landName = (lang: Lang, code: string): string => landNameOf(lang, code) ?? code;
 
-/** The page of the Land of an AGS code ("05" → /de/bundesland/nordrhein-westfalen), or null for a code outside the 16. */
+/** The page of the Land of an AGS code ("05" → /de/state/nordrhein-westfalen), or null for a code outside the 16. */
 const landPathOf = (lang: Lang, code: string): string | null => {
   const st = /^\d{2}/u.test(code) ? STATES[Number(code.slice(0, 2)) - 1] : undefined;
   return st === undefined ? null : statePath(lang, st.slug);

@@ -182,7 +182,8 @@ function stationHtml(lang: Lang, s: FuelStation, grades: readonly Grade[], cheap
   // A priced station's point never goes into a link (the data steward, 2026-10-13 (a)): its map link searches the
   // printed address (the main app's `mapSearchLink`, (a′)); none without an address.
   const search = s.address === null || s.address === undefined ? "" : mapSearchLink(lang, addressText(s.address));
-  const head = `<div class="fuelst__head">${who}${addr} <span class="fuelst__where">${esc(distanceText(lang, s.distanceM))}${search === "" ? "" : ` · ${search}`}</span>${headSeen}</div>`;
+  const searchPart = search === "" ? "" : ` · ${search}`;
+  const head = `<div class="fuelst__head">${who}${addr} <span class="fuelst__where">${esc(distanceText(lang, s.distanceM))}${searchPart}</span>${headSeen}</div>`;
   const state = (t: string): string => `<span class="pcard__fuelstate">${esc(t)}</span>`;
   if (closed) return head + state(c.closed);
   if (s.prices.length === 0) return head + state(c.noPrice);
