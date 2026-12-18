@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.15.5](https://github.com/mavrovde/viafrei-web/compare/v0.15.4...v0.15.5) (2026-12-18)
+
+
+### Fixed
+
+* map links on every card, the home fuel tile's lane, place fuel prices after late cards, Land links ([#248](https://github.com/mavrovde/viafrei-web/issues/248)), released with the test world fixed ([#250](https://github.com/mavrovde/viafrei-web/issues/250)) ([#253](https://github.com/mavrovde/viafrei-web/issues/253)) ([335cac0](https://github.com/mavrovde/viafrei-web/commit/335cac0eba9c6ec1617cf5c5125da6641de76459))
+
+
+### Documentation
+
+* **releasing:** 0.15.4 stopped in the browser jobs; 0.15.5 carries the fixes ([#251](https://github.com/mavrovde/viafrei-web/issues/251)) ([e796ce1](https://github.com/mavrovde/viafrei-web/commit/e796ce1f548982ab39b3b01fa1a677175ebe5bc9))
+
 ## [0.15.4](https://github.com/mavrovde/viafrei-web/compare/v0.15.3...v0.15.4) (2026-12-18)
 
 
