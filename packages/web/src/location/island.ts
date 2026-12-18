@@ -147,10 +147,14 @@
  * away; with nothing remembered, a fix coarser than `COARSE_M` is treated as
  * no fix and the server's place stays. An unreported accuracy is not trusted.
  */
+import { createHash } from "node:crypto";
 import { CELL_DEG } from "./ladder.js";
 import { INLINE_SCRIPTS } from "../lib/inline-scripts.js";
 import { RETRY_WAITS_MS, type askAgain as AskAgain } from "../lib/fragment-retry.js";
 import { SETTINGS } from "../lib/settings.js";
+import { AROUND_DEFAULT_KM, AROUND_MAX_KM, AROUND_MIN_KM } from "../lib/motorway-around.js";
+import { SECURITY_HEADERS } from "../security/csp.js";
+import { ISLAND_SCRIPT_ROUTE } from "./island-route.js";
 
 export type IslandLabels = {
   readonly exact: string;
@@ -191,17 +195,39 @@ export type IslandConfig = {
    * #890: on a motorway page the island asks for "around you" on that road (`/fragment/motorway-around`) instead of
    * the place cards, with the radius the page's control sets (`vf:radius`); every load ends with `vf:loaded`.
    */
-  readonly around?: { readonly road: string; r: number; readonly s?: string | null; readonly l?: readonly string[] | null; readonly follow?: boolean; readonly rd?: number };
+  readonly around?: { readonly road: string; r: number; readonly s?: string | null; readonly l?: readonly string[] | null; readonly follow?: boolean };
   /** #1182 (steward ruling 2026-11-08, point 2): false — the page asks no exact position (`/fragment/spot`); the cell sorts its list. */
   readonly spot?: false;
+  /**
+   * #1153: true — the header's own island (`Header.astro`, a page with no place island): it never takes a page's
+   * `#place-slot` as its own. Said by the page, not read from the document: since the island is a file run after the
+   * first paint, a station's cards (with their own slot, further down) are parsed by the time it runs, where the
+   * inline island ran before them and found none.
+   */
+  readonly header?: true;
 };
 
 /**
  * The configuration the island runs with: the page's (`IslandConfig`) and the waits `islandScript` always renders
  * from the settings, so the island holds no default of its own: the hold's and the settle's longest waits
- * (`WEB_ISLAND_HOLD_MS`, `WEB_ISLAND_SETTLE_MS`) and how long the exact-position lookup may take (`WEB_ISLAND_SPOT_MS`).
+ * (`WEB_ISLAND_HOLD_MS`, `WEB_ISLAND_SETTLE_MS`) and how long the exact-position lookup may take (`WEB_ISLAND_SPOT_MS`);
+ * the address field's rest before it asks (`WEB_ISLAND_SUGGEST_DEBOUNCE_MS`); the browser position's timeouts and the
+ * age a coarse one may have (`WEB_ISLAND_GEO_*`) and when a locating is given up (`WEB_ISLAND_LOCATE_GIVE_UP_MS`); and
+ * the surroundings' radius: its default (`WEB_AROUND_DEFAULT_KM`) and the API's range, km.
  */
-export type IslandRunConfig = IslandConfig & { readonly holdMs: number; readonly settleMs: number; readonly spotMs: number };
+export type IslandRunConfig = IslandConfig & {
+  readonly holdMs: number;
+  readonly settleMs: number;
+  readonly spotMs: number;
+  readonly suggestMs: number;
+  readonly geoPreciseMs: number;
+  readonly geoCoarseMs: number;
+  readonly geoMaxAgeMs: number;
+  readonly giveUpMs: number;
+  readonly rd: number;
+  readonly rMin: number;
+  readonly rMax: number;
+};
 
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument -- the island runs in a browser and is tested against a fake one; `any` is the honest type of both */
 /**
@@ -216,6 +242,9 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   const RECENT = "viafrei.place.recent";
   /** The page's around configuration, one object for the island's life (its radius `r` is set in place). */
   const AR = cfg.around;
+  /** The labels and the server's reading, read once (the island budget: a property path is never shortened). */
+  const LB = cfg.labels;
+  const SV = cfg.server;
   const $ = (id: string): any => d.getElementById(id);
   // #1224: folded (the island budget) — a click listener on an element that may be absent, a link's href or "", the path
   const click = (el: any, f: (e: any) => void): void => el?.addEventListener("click", f);
@@ -328,8 +357,9 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   const live = $("place-live");
   // #1153: no slot — the header's own island on a page with no cards (`Header.astro`): it names the remembered place,
   // writes a choice on its click and loads no cards; a detached element stands in for the slot.
-  const H = $("place-slot") === null;
-  const slot = H ? d.createElement("div") : $("place-slot");
+  const pageSlot = $("place-slot");
+  const H = cfg.header || pageSlot === null;
+  const slot = H ? d.createElement("div") : pageSlot;
   const bar = $("place-bar");
   // The line under the bar: shown while a remembered choice is in use; showing it stores nothing.
   const kept = $("place-kept");
@@ -379,10 +409,10 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     const a = d.activeElement;
     return m != null && a != null && typeof m.contains === "function" && m.contains(a);
   };
-  let shown: string | null = cfg.server.at;
+  let shown: string | null = SV.at;
   // #1088: `chosen` — an addressable key in the home's address (`?at=`); `germany` — `?scope=de`: no place, nothing loaded.
   // The rung the server rendered (one name: the island is budgeted by its size).
-  const SRC = cfg.server.source;
+  const SRC = SV.source;
   const fixed = SRC === "page" || SRC === "chosen" || SRC === "germany";
   let source: string = SRC === "ip" ? "ip" : SRC === "page" || SRC === "chosen" ? "manual" : "none";
   let settled = false;
@@ -401,19 +431,19 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   };
   // #1187: a remembered place says how it was found — the same words on every page and after a reload as at the click
   // that kept it ("use my location": rounded; a pick: chosen), never a word of its own that changes with the page.
-  const HOW: Record<string, string> = { browser: cfg.labels.exact, ip: cfg.labels.approx, manual: cfg.labels.chosen };
+  const HOW: Record<string, string> = { browser: LB.exact, ip: LB.approx, manual: LB.chosen };
   const said = (h: string): string | undefined => HOW[h === "saved" ? savedOf()?.how : h];
   // The browser fix shown is coarser than APPROX_M: the pill says "approximate", never "exact".
   let rough = false;
   // The place's own name, as remembered; on a motorway page the pill SHOWS it after the road ("A7 · Kassel"), but the
   // road is never part of what is stored (review 2.3.6, #890): `viafrei.place`/`.recent` hold the place alone.
-  let pillRaw = AR ? (cfg.server.label ?? "") : (pillLabel?.textContent ?? "");
+  let pillRaw = AR ? (SV.label ?? "") : (pillLabel?.textContent ?? "");
   // #1070: the last answer's position outside Germany ("border": the nearest German place's cards; "far": all of
   // Germany) — never remembered as the visitor's place.
   let outside: string | null = null;
   // #1088: the place "Ganz Deutschland" can go back to (the headline's place radio): the last place shown, else the IP guess.
   // #1113: an address's or a page's place is kept as chosen when the person goes back to it; an IP guess is not kept.
-  let back: any = cfg.server.at !== null && cfg.server.label !== null ? { at: cfg.server.at, how: SRC === "ip" ? "ip" : "manual", label: cfg.server.label } : null;
+  let back: any = SV.at !== null && SV.label !== null ? { at: SV.at, how: SRC === "ip" ? "ip" : "manual", label: SV.label } : null;
   // #1143: the pill's link names the place its text names, by ONE rule — the place's own page when it has one (a slug),
   // the page with `?at=` for another addressable key, else the page itself (a position, "Ganz Deutschland"). The text
   // used to follow every answer while the link stayed the server's: "Aachen-Burtscheid" linking to /de/place/pulheim.
@@ -438,8 +468,8 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     if (label === null || at !== undefined) pill.setAttribute("href", pillHref(label, at ?? null, slug));
     const R = AR;
     // On the home the place radio keeps naming the place it goes back to; the motorway pill says "Ganz Deutschland".
-    if (pillLabel !== null) pillLabel.textContent = label === null ? (R ? R.road : back?.label || cfg.labels.choose) : R ? (label === "" ? R.road : `${R.road} · ${label}`) : label;
-    if (pillHow !== null) pillHow.textContent = label === null ? cfg.labels.choose : how === "browser" && rough ? cfg.labels.rough : (said(how) ?? "");
+    if (pillLabel !== null) pillLabel.textContent = label === null ? (R ? R.road : back?.label || LB.choose) : R ? (label === "" ? R.road : `${R.road} · ${label}`) : label;
+    if (pillHow !== null) pillHow.textContent = label === null ? LB.choose : how === "browser" && rough ? LB.rough : (said(how) ?? "");
     // #1088: the headline (`lib/place-head.ts`) follows: which radio is on, the source line, "aktualisiert für".
     fire("vf:place", { label, how, outside });
   };
@@ -450,7 +480,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   // "use my location" kept. An IP guess, a chosen town and "all of Germany" show no radius control and no zoom (hidden,
   // so out of the tab order and the accessibility tree); then `?r=` does not apply and leaves the address.
   let pos = false;
-  const RD = AR?.rd ?? 25;
+  const RD = cfg.rd;
   let atR = RD;
   // The page's radius script (MotorwayPlace.astro) shows or hides the control, the zoom and `?r=` on `vf:pos`.
   const showR = (on: boolean): void => {
@@ -569,7 +599,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
       );
       if (mine !== asked) return null;
       if (res === null || res.status !== 200) {
-        say(cfg.labels.failed);
+        say(LB.failed);
         return done(false);
       }
       const html: string = await res.text();
@@ -588,7 +618,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
         showR(false);
         geoNote(null);
         setPill(null, "none");
-        say(cfg.labels.germany);
+        say(LB.germany);
         return done(true);
       }
       let label = "";
@@ -642,12 +672,12 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
       if (!key) pillRaw = "";
       else {
         setPill(label, how, shown, slug);
-        say(cfg.labels.loaded.replace("{place}", () => pillRaw));
+        say(LB.loaded.replace("{place}", () => pillRaw));
       }
       return done(true);
     } catch {
       if (mine !== asked) return null;
-      say(cfg.labels.failed);
+      say(LB.failed);
       return done(false);
     }
   };
@@ -659,7 +689,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   // #890: the page's radius control changed the radius — the same place again, at the new radius.
   d.addEventListener("vf:radius", (e: any) => {
     const r = Number(e?.detail?.r);
-    if (!AR || !(r >= 1 && r <= 100)) return;
+    if (!AR || !(r >= cfg.rMin && r <= cfg.rMax)) return;
     AR.r = r;
     if (shown !== null && pos) void load(shown, source, false, true);
   });
@@ -810,22 +840,22 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     };
     const failed = (code: number): void => {
       if (!claim()) return onDone();
-      say(cfg.labels.noGeo);
+      say(LB.noGeo);
       repill();
       // Built after the fallback, so `{place}` names what is shown. Nothing is stored.
       fallback(() => {
         if (!fromBar) return;
-        const why = code === 1 ? cfg.labels.geoDenied : code === 3 ? cfg.labels.geoTimeout : cfg.labels.geoUnavailable;
-        const place = pillLabel?.textContent || cfg.labels.germany;
-        geoNote(cfg.labels.geoNo.replace("{why}", () => why).replace("{place}", () => place));
+        const why = code === 1 ? LB.geoDenied : code === 3 ? LB.geoTimeout : LB.geoUnavailable;
+        const place = pillLabel?.textContent || LB.germany;
+        geoNote(LB.geoNo.replace("{why}", () => why).replace("{place}", () => place));
       });
     };
     if (fromBar) {
       geoNote(null);
-      if (pillHow !== null) pillHow.textContent = cfg.labels.locating;
+      if (pillHow !== null) pillHow.textContent = LB.locating;
       pill.setAttribute("aria-busy", "true");
       // A prompt nobody answers never calls back (its timeout starts after the answer): no fix in time.
-      w.setTimeout(() => failed(3), 20_000);
+      w.setTimeout(() => failed(3), cfg.giveUpMs);
     }
     if (geo === undefined || geo === null) return failed(2);
     geo.getCurrentPosition(
@@ -871,7 +901,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
             showKept(true);
             addr(shown ?? at);
             chips();
-            if (rough) geoNote(cfg.labels.geoApprox);
+            if (rough) geoNote(LB.geoApprox);
             // #863: on a place page the position's own page (or the home), never the old heading over new cards.
             if (onPage) go(pageOf(shown ?? at, null));
           } else if (ok && fromBar) {
@@ -897,7 +927,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
       },
       (err: any) => failed(Number(err?.code)),
       // The click: fresh and precise; the silent read: cheap (header). Only the cell leaves this function, but for `spot`.
-      fromBar ? { enableHighAccuracy: true, maximumAge: 0, timeout: 15_000 } : { enableHighAccuracy: false, maximumAge: 300_000, timeout: 7_000 },
+      fromBar ? { enableHighAccuracy: true, maximumAge: 0, timeout: cfg.geoPreciseMs } : { enableHighAccuracy: false, maximumAge: cfg.geoMaxAgeMs, timeout: cfg.geoCoarseMs },
     );
   };
 
@@ -985,7 +1015,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     shown = at;
     source = how;
     setPill(label, how, at);
-    say(cfg.labels.loaded.replace("{place}", () => label));
+    say(LB.loaded.replace("{place}", () => label));
   };
   // #1153: "make this my place" — a place page's own place, offered while another one (or none) is remembered.
   const mineBtn = $("place-mine");
@@ -995,7 +1025,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   const located = (): string | null => (shown !== null && !AR && (source === "browser" || objAt(shown) !== null) ? shown : null);
   const mineOn = (): void => {
     const l = located();
-    toggle(mineBtn, l !== null ? !inRecent(l) : onPage && cfg.server.at !== null && savedOf()?.at !== cfg.server.at);
+    toggle(mineBtn, l !== null ? !inRecent(l) : onPage && SV.at !== null && savedOf()?.at !== SV.at);
   };
   // #1158: kept as this town, with this page — its chip opens it again
   click(mineBtn, () => {
@@ -1009,14 +1039,14 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     // a place page's own place only: on the home the server's place is the IP guess, which is no choice (#1113) — a
     // stale ★ there (the cards left the position since it was shown) writes nothing and is put away
     // #1187: the pill then names it
-    const lb = cfg.server.label ?? held.raw;
-    if (!onPage || cfg.server.at === null) {
+    const lb = SV.label ?? held.raw;
+    if (!onPage || SV.at === null) {
       mineOn();
       return;
     }
     supersede();
-    remember(cfg.server.at, lb, "manual", null, metaOf({ getAttribute: () => pathNow() }, cfg.server.at));
-    setPill(lb, "saved", cfg.server.at);
+    remember(SV.at, lb, "manual", null, metaOf({ getAttribute: () => pathNow() }, SV.at));
+    setPill(lb, "saved", SV.at);
     showKept(true);
     chips();
     mineOn();
@@ -1030,7 +1060,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     chips();
     showKept(false);
     mineOn();
-    say(cfg.labels.germany);
+    say(LB.germany);
   };
   click($("place-kept-forget"), forget);
   const input = $("place-hq");
@@ -1113,7 +1143,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     const rs = (Array.isArray(kept) ? kept : []).filter((r: any) => r !== null && isKey(r.at) && typeof r.label === "string").slice(0, 5);
     if (list !== null) {
       list.innerHTML = rs.length === 0 ? popular.html : "";
-      if (chipsL !== null) chipsL.textContent = rs.length === 0 ? popular.label : cfg.labels.recent;
+      if (chipsL !== null) chipsL.textContent = rs.length === 0 ? popular.label : LB.recent;
       for (const r of rs) {
         const li = d.createElement("li");
         // #1112, #1158: every chip is an ordinary link to its target (`tgt`): it works without JavaScript; with it, the
@@ -1133,7 +1163,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
         x.className = "chip__x";
         x.setAttribute("type", "button");
         x.setAttribute("value", r.at);
-        x.setAttribute("aria-label", cfg.labels.drop.replace("{place}", () => r.label));
+        x.setAttribute("aria-label", LB.drop.replace("{place}", () => r.label));
         x.textContent = "×";
         li.appendChild(x);
         list.appendChild(li);
@@ -1265,7 +1295,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
       source = "none";
       showR(false);
       setPill(null, "none");
-      say(cfg.labels.germany);
+      say(LB.germany);
       // #895: no position any more — the motorway page's Ampel goes back to the whole road's (lib/motorway-ampel.ts).
       fire("vf:cleared");
       addr(null);
@@ -1299,11 +1329,11 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
               const ok = /^<div class="place-suggest[ "]/.test(html);
               out.innerHTML = ok ? html : "";
               const n = typeof out.querySelectorAll === "function" ? out.querySelectorAll("a.place-opt").length : 0;
-              if (hstatus !== null) hstatus.textContent = ok ? cfg.labels.found.replace("{n}", () => String(n)) : "";
+              if (hstatus !== null) hstatus.textContent = ok ? LB.found.replace("{n}", () => String(n)) : "";
               fire("vf:suggested", { n });
             })
             .catch(() => undefined);
-        }, 200);
+        }, cfg.suggestMs);
       });
     };
     suggest(input, $("place-hresults"));
@@ -1322,12 +1352,82 @@ export const ISLAND_HOLD_MS = SETTINGS.islandHoldMs;
 export const ISLAND_SETTLE_MS = SETTINGS.islandSettleMs;
 
 /** The script text the page carries: the island and its configuration, nothing else. */
+/** The island's run configuration: the page's own values and the settings', as the page's script receives them. */
+export function islandRunConfig(cfg: IslandConfig): IslandRunConfig {
+  return {
+    ...cfg,
+    cell: CELL_DEG,
+    holdMs: ISLAND_HOLD_MS,
+    settleMs: ISLAND_SETTLE_MS,
+    spotMs: SETTINGS.islandSpotMs,
+    suggestMs: SETTINGS.islandSuggestDebounceMs,
+    geoPreciseMs: SETTINGS.islandGeoPreciseTimeoutMs,
+    geoCoarseMs: SETTINGS.islandGeoCoarseTimeoutMs,
+    geoMaxAgeMs: SETTINGS.islandGeoMaxAgeMs,
+    giveUpMs: SETTINGS.islandLocateGiveUpMs,
+    rd: AROUND_DEFAULT_KM,
+    rMin: AROUND_MIN_KM,
+    rMax: AROUND_MAX_KM,
+  };
+}
+
 export function islandScript(cfg: IslandConfig): string {
   // `<` is escaped so no label can close the element it is printed into.
-  const run: IslandRunConfig = { ...cfg, cell: CELL_DEG, holdMs: ISLAND_HOLD_MS, settleMs: ISLAND_SETTLE_MS, spotMs: SETTINGS.islandSpotMs };
-  const json = JSON.stringify(run).replaceAll("<", "\\u003c");
+  const json = JSON.stringify(islandRunConfig(cfg)).replaceAll("<", "\\u003c");
   // #1064: the island as the build minified it (`src/generated/inline-scripts.json`, `scripts/inline-min.ts`)
   // #1224: with the one ask-again of a part that did not answer, and its waits (`lib/fragment-retry.ts`)
   return `(${INLINE_SCRIPTS.island})(window, ${json}, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)});`;
 }
 
+
+/**
+ * The island as a file (`/fragment/island.js`), not in the page: its ~20 KB (7.8 KB compressed) were part of every page's
+ * document a phone loads before its first paint. The file defines the island and its retry; the page keeps only its
+ * configuration and a loader that asks for the file after the first paint (`islandLoader`). The location line keeps
+ * its box (`site.css`, "the location line is a fixed box"), so the island's swap moves nothing whenever it runs.
+ */
+export { ISLAND_SCRIPT_ROUTE };
+
+/** The file's text: the island and its retry, the build's minified functions (`src/generated/inline-scripts.json`). */
+export function islandFileText(): string {
+  return `window.vfIsland=${INLINE_SCRIPTS.island};window.vfRetry=${INLINE_SCRIPTS.retry};`;
+}
+
+/** The file's version, in its address: its body's hash, so a cached copy is never stale. */
+export function islandScriptVersion(): string {
+  return createHash("sha256").update(islandFileText()).digest("base64url").slice(0, 12);
+}
+
+/** The file's lifetime: its address names its body (`islandScriptVersion`), so it never changes under it. */
+export const ISLAND_SCRIPT_CACHE = "public, max-age=31536000, immutable";
+
+/**
+ * GET `/fragment/island.js?v=<version>`: the island's file; any other version or parameter is refused. Every answer
+ * carries the site's security headers (`SECURITY_HEADERS`): robots.txt allows the file, so crawlers and scanners fetch
+ * it as they fetch a page.
+ */
+export function islandScriptFile(req: Request): Response {
+  if (req.method !== "GET") return new Response(null, { status: 405, headers: { ...SECURITY_HEADERS, allow: "GET", "cache-control": "no-store" } });
+  const q = new URL(req.url).searchParams;
+  if (q.get("v") !== islandScriptVersion() || [...q.keys()].some((k) => k !== "v")) return new Response(null, { status: 400, headers: { ...SECURITY_HEADERS, "cache-control": "no-store" } });
+  return new Response(islandFileText(), { status: 200, headers: { ...SECURITY_HEADERS, "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": ISLAND_SCRIPT_CACHE } });
+}
+
+/**
+ * What the page prints: the island's configuration and a loader that, after the first paint (the next frame, then a
+ * task; a task alone in a tab opened in the background, where no frame runs), adds the island's file once per page
+ * (under the page's nonce) and runs the island with this configuration. A file that fails is asked for once more; if
+ * that fails too, the page keeps the server's location line (the island's degraded state) and the error is thrown in a
+ * task of its own, so the browser reports it, once per island, and no rejection is left unhandled.
+ */
+export function islandLoader(cfg: IslandConfig): string {
+  const json = JSON.stringify(islandRunConfig(cfg)).replaceAll("<", "\\u003c");
+  const src = `${ISLAND_SCRIPT_ROUTE}?v=${islandScriptVersion()}`;
+  return (
+    `(()=>{const w=window,d=document,c=${json},n=d.currentScript?d.currentScript.nonce:"";` +
+    `const load=()=>new Promise((ok,no)=>{const s=d.createElement("script");s.src=${JSON.stringify(src)};if(n)s.nonce=n;s.onload=ok;s.onerror=()=>no(new Error("island file failed: "+s.src));d.head.appendChild(s)});` +
+    `const go=()=>{w.vfIslandP=w.vfIslandP||load().catch(load);` +
+    `w.vfIslandP.then(()=>w.vfIsland(w,c,w.vfRetry,${JSON.stringify(RETRY_WAITS_MS)}),e=>setTimeout(()=>{throw e},0))};` +
+    `if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`
+  );
+}

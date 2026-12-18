@@ -29,6 +29,19 @@ import { startApiStandIn } from "./api-stand-in.js";
 import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";
 import { startShell } from "./server.js";
 
+/**
+ * The held part as a visitor sees it once the page has settled: the late sheet's hold gone (`lib/late-sheet.ts`) and,
+ * where the page asked for the late scripts' file (`lib/late-scripts.ts`), that file run (it replaces the page's queue
+ * `self.vfQ` with its runner). The hold waits for the sheet alone, so the file may land just before or after it. A
+ * function, not a string: the page's CSP refuses eval.
+ */
+const LATE_SETTLED = (): boolean => {
+  const q = (self as unknown as { vfQ?: unknown }).vfQ;
+  const asked = document.querySelector('script[src^="/fragment/late.js"]') !== null;
+  return document.querySelector(".vf-hold") === null && (!asked || (typeof q === "object" && q !== null && !Array.isArray(q)));
+};
+
+
 const PORT = 8956;
 const ID = { IMPRESSUM_NAME: "Fold Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "fold@example.invalid" };
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
@@ -67,6 +80,9 @@ async function open(path: string, viewport: { readonly width: number; readonly h
   await ctx.route(THIRD_PARTY, (r) => r.fulfill({ status: 204, body: "" }));
   const page = await ctx.newPage();
   await page.goto(url(path));
+  // the blocks below the first screen are held back until the whole sheet has come (`lib/late-sheet.ts`): measured
+  // once it has, as a visitor sees them
+  await page.waitForFunction(LATE_SETTLED);
   return { ctx, page };
 }
 

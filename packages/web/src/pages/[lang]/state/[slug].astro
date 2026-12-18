@@ -4,17 +4,21 @@ import StatePage from "../../../layouts/StatePage.astro";
 import { isLang } from "../../../i18n/index.js";
 import { readEnv } from "../../../lib/env.js";
 import { unavailableAnswer } from "../../../lib/degraded.js";
-import { resolveStatePageFromApi } from "../../../lib/state-page.js";
+import { resolveStatePageStreamed } from "../../../lib/state-page.js";
 import { siteApiCache } from "../../../home/from-api.js";
+import { withinBudget } from "../../../lib/page-budget.js";
 
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-// viafrei-web#13: writes the page from viafrei-api
-const a = await resolveStatePageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs });
+// viafrei-web#13: writes the page from viafrei-api, within the request's budget (#1166, #1310): a person's two seconds,
+// a verified crawler's own, so a crawler waits behind a full limiter instead of being refused at a person's deadline
+const { timeoutMs } = withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
+// the status and the head from the Land's own read; the cards are read beside it and written after the H1
+const a = await resolveStatePageStreamed(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs });
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);
 ---
 
-<StatePage lang={lang} slug={a.slug} head={a.head} />
+<StatePage lang={lang} slug={a.slug} head={a.head} page={a.page} />

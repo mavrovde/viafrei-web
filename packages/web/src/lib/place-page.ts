@@ -75,8 +75,38 @@ export async function resolvePlacePage(
   if (r.kind === "missing") return byName(lang, slug, o.index, within());
   if (r.kind !== "place") return { kind: "unavailable" };
   // #938 E1 without a script: a stop's departures steps the address asks for, opened in place (no address, no read)
-  const html = await openDeparturesSteps(r.place.html, o.open, { cache: o.api, timeoutMs: within() });
+  const html = await openDeparturesSteps(r.place.html, o.open, { cache: o.api, timeoutMs: within(), endsAt });
   return { kind: "page", place: html === r.place.html ? r.place : { ...r.place, html }, slug };
+}
+
+/** What a place page's head is written from before its cards: the place's own read (its overview) alone. */
+export type PlaceHead = { readonly label: string; readonly slug: string; readonly at: `slug:${string}` };
+
+/**
+ * A place page that streams: the head and the H1 from the place's own read (its overview, `GET /v1/places/{slug}/overview`,
+ * the first read the cards make too — joined in the cache, never asked twice), the cards after, in the same answer.
+ * Anything the overview does not decide alone — no slug, a 404 (the name lookup), a late or failed overview — is
+ * `resolvePlacePage`'s whole answer, as before. A late or failed card read is that resolver's own placeholder (the
+ * filler fetches it); its rejection is the page body's to log and show (`streamedBlock`).
+ */
+export async function resolvePlacePageStreamed(
+  lang: Lang,
+  slug: string,
+  o: Parameters<typeof resolvePlacePage>[2],
+): Promise<PlacePageAnswer | { readonly kind: "streamed"; readonly head: PlaceHead; readonly cards: Promise<PlaceFragment> }> {
+  if (!isPlaceSlug(slug)) return resolvePlacePage(lang, slug, o);
+  const endsAt = Math.min(Date.now() + Math.max(PLACE_PAGE_BUDGET_MS, pageBudgetMs()), o.endsAt ?? Number.POSITIVE_INFINITY);
+  // the place's own read gets what the cards would leave for it: their least wait and the name's reserve stay theirs
+  const ownMs = Math.max(1, Math.min(o.timeoutMs, budgetLeft(endsAt) - CARDS_MIN_MS - PLACE_INDEX_RESERVE_MS));
+  const label = await overviewName(o.api, lang, slug, ownMs, true);
+  if (label === null) return resolvePlacePage(lang, slug, o);
+  const cards = resolvePlacePage(lang, slug, o).then((a) => {
+    if (a.kind !== "page") throw new Error(`the place's cards answered ${a.kind} after its overview named it`);
+    return a.place;
+  });
+  // its failure is the page body's to log and show (`streamedBlock`): marked handled until the body awaits it
+  cards.catch(() => undefined);
+  return { kind: "streamed", head: { label, slug, at: `slug:${slug}` }, cards };
 }
 
 async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { readonly api: ApiCache; readonly index: ApiCache }, waitMs: number): Promise<PlacePageAnswer> {
@@ -93,8 +123,9 @@ async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { 
 }
 
 /** The place's name from its overview (`GET /v1/places/{slug}/overview`, the cards' own lookup); null when not in time. */
-async function overviewName(api: ApiCache, lang: Lang, slug: string, timeoutMs: number): Promise<string | null> {
-  const ov = await api.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), timeoutMs });
+async function overviewName(api: ApiCache, lang: Lang, slug: string, timeoutMs: number, first = false): Promise<string | null> {
+  // `first`: the page's own read, in the cache's first lane, as the cards' own lookup of it is (`slugCardsFromApi`)
+  const ov = await api.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), timeoutMs, ...(first ? { first: true } : {}) });
   if (ov.state !== "fresh" && ov.state !== "stale") return null;
   const d = ov.envelope.data;
   const place = typeof d === "object" && d !== null ? (d as { readonly place?: unknown }).place : undefined;

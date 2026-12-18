@@ -43,7 +43,6 @@ sequence	packages/web/test/entry-13.test.ts	</span><span class="entry__l">+25 mi
 sequence	packages/web/test/entry-13.test.ts	<q>A3 Beispielmeldung 1
 source	packages/web/test/example-fuel-13.test.ts	t.startsWith('<div class="${EXAMPLE_FUEL_ROOT}">')
 sequence	packages/web/test/automation-agents-1221.test.ts	<p class="pcard__fresh pcard__fresh--paused">Die Live-Aktualisierung ist pausiert
-sequence	packages/web/test/card-more-departures-938.test.ts	<p class="pcard__note pager__end">Weitere Abfahrten im KI-Assistenten mit ViaFrei abfragen</p>
 sequence	packages/web/test/card-refresh-939.test.ts	<article class="pcard pcard--info" id="pcard-fuel"
 sequence	packages/web/test/card-refresh-939.test.ts	<article class="pcard pcard--info" id="pcard-lorry" aria-labelledby="y" data-card="/fragment/card?place=koeln&amp;card=lorry&amp;lang=de" data-updated="Karte aktualisiert" data-failed="Stand {t} – Aktualisierung fehlgeschlagen">
 sequence	packages/web/test/card-refresh-939.test.ts	<h3>L</h3><a class="pcard__refresh" href="/de/place/koeln#pcard-lorry" rel="nofollow" aria-label="Diese Karte aktualisieren" title="Diese Karte aktualisieren"><span aria-hidden="true">↻</span></a></header>
@@ -57,3 +56,20 @@ sequence	packages/web/test/card-more-departures-938.test.ts	<details
 sequence	packages/web/test/motorway-near-api.test.ts	<span translate="no">Musterstadt</span>
 sequence	packages/web/test/motorway-near-api.test.ts	<span translate="no">Regensburg</span>
 sequence	packages/web/test/sid.test.ts	<a href="/terms#sid">
+source	packages/web/test/state-ask-1182.test.ts	<div class="wrap" set:html={html} />
+sequence	packages/web/test/stream-middleware.test.ts	<p class="lead">Was neu ist</p>
+sequence	packages/web/test/first-screen-css.test.ts	<style>${FIRST_SCREEN_CSS}</style>
+sequence	packages/web/test/first-screen-css.test.ts	<noscript><link
+sequence	packages/web/test/first-screen-css.test.ts	<style>${(of["news"] ?? "") + LATE_SHEET_CSS}</style>
+sequence	packages/web/test/late-scripts.test.ts	<script>(self.vfQ=self.vfQ||[]).push(f=>f.topics(2))</script>
+sequence	packages/web/test/late-scripts.test.ts	<script type="application/ld+json">{}</script><script>(()=>{})();</script>
+csp	packages/web/test/html-stream.test.ts	<script nonce="${NONCE}">
+csp	packages/web/test/html-stream.test.ts	<style nonce="${NONCE}">
+sequence	packages/web/test/html-stream.test.ts	<h1>Shell</h1>
+csp	packages/web/test/html-stream.test.ts	<style nonce="${NONCE}">
+csp	packages/web/test/overload.test.ts	<script nonce="N0nce">(${solvePass.toString()})(window);</script>
+sequence	packages/web/test/stream-cards.test.ts	<title>
+sequence	packages/web/test/stream-middleware.test.ts	<h1>Neuigkeiten</h1>
+sequence	packages/web/test/stream-middleware.test.ts	<p>Sperrung</p>
+sequence	packages/web/test/stream-middleware.test.ts	<h1>Neuigkeiten</h1>
+source	packages/web/test/first-screen-css.test.ts	<svg class="flag-sprite"

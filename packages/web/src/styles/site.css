@@ -101,6 +101,9 @@ strong { font-weight: var(--weight-strong); }
 .site-place .placehead__upd::before { content: " · "; color: var(--fg-muted); }
 .site-place .placepill__how:empty + .placehead__upd::before { content: none; }
 .site-place .placehead__confirm, .site-place .placebar__geo { margin: 0; }
+/* a place this browser keeps: its line is laid out (unseen) from the moment the bar is parsed (the one-line check after
+   the bar, `Header.astro`), so the location island — its script after the H1 — shows it without moving anything */
+.site-place #place-kept[hidden][data-held] { display: block !important; visibility: hidden; }
 /* "Mein Standort": a secondary action on its own row, symbol and words on every screen; a long sentence wraps */
 .site-place__geo { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .site-place__geo[hidden] { display: none; }
@@ -145,7 +148,7 @@ strong { font-weight: var(--weight-strong); }
   .site-place .site-place__wrap[data-fold="closed"] .btn.site-place__open { display: inline-flex; flex: none; justify-content: center; width: var(--target); min-height: var(--target); margin: 0; padding: 0; border-color: var(--line); }
   .site-place__open-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .site-place .site-place__wrap[data-fold="open"] .btn.site-place__close { display: inline-flex; align-self: flex-start; max-width: 100%; margin: 0; padding: var(--s-1) var(--s-3); border-color: var(--line); font-size: var(--fs-1); white-space: normal; text-align: start; }
-  .site-place__wrap[data-fold="closed"] .site-place__rows > :is(.site-place__geo, .placebar__geo, .site-place__search, .site-place__tools), .site-place__wrap[data-fold="closed"] .site-place__foot > .placepos__privacy, .site-place__wrap[data-fold="closed"] .site-place__foot:not(:has(#place-kept:not([hidden]))) { display: none; }
+  .site-place__wrap[data-fold="closed"] .site-place__rows > :is(.site-place__geo, .placebar__geo, .site-place__search, .site-place__tools), .site-place__wrap[data-fold="closed"] .site-place__foot > .placepos__privacy, .site-place__wrap[data-fold="closed"] .site-place__foot:not(:has(#place-kept:is(:not([hidden]), [data-held]))) { display: none; }
 }
 @media (max-width: 600px) {
   /* a phone: the rows closer together, so the page's own first screen keeps its call to action (tiles.e2e #1153) */
@@ -1121,7 +1124,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .motorway__note { margin: 0; font-size: var(--fs-0); }
 .motorway__error { padding: var(--s-2) var(--s-3); border-radius: var(--r); background: var(--error-bg); }
 .motorway__list, .motorway__dirs { margin: 0; padding-inline-start: var(--s-4); display: grid; gap: var(--s-2); }
-.motorway__more { margin: 0; font-size: var(--fs-1); color: var(--fg-muted); }
 .motorway__junctions { margin: 0; padding-inline-start: var(--s-5); columns: 16rem; column-gap: var(--s-5); font-size: var(--fs-1); }
 .motorway__junctions li { break-inside: avoid; }
 .motorway__no { display: inline-block; min-width: 2.2em; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
@@ -1243,6 +1245,13 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .lmap__key--works { border-radius: 2px; height: 0.3em; vertical-align: middle; background: repeating-linear-gradient(90deg, var(--fg-muted) 0 4px, transparent 4px 7px); }
 .lmap__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-2); font-size: var(--fs-1); }
 .lmap__bar[hidden], .lmap__legend[hidden], .lmap__tip[hidden] { display: none; }
+/* where a script runs, the controls' row keeps its room (unseen) until the script shows it: it shows them once the first
+   overlay answered, after the first paint, and the map under them moved down by the row (144 px on a Land page's
+   desktop, CLS 0.047). `!important` because the global `[hidden]` rule is (line 30). The script's fetch failing leaves
+   the room empty, as a slow overlay would anyway */
+@media (scripting: enabled) {
+  .lmap:not(.lmap--live) > .lmap__bar[hidden] { display: flex !important; visibility: hidden; }
+}
 .lmap__layers { display: inline-flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin: 0; padding: 0; border: 0; }
 .lmap__layers legend { float: inline-start; margin-inline-end: var(--s-2); padding: 0; font-weight: var(--weight-strong); }
 .lmap__layers label, .lmap__time { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--target); }
@@ -2173,7 +2182,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .site-place__wrap:has(#place-open):not([data-fold="open"]) .placehead { flex: none; flex-wrap: nowrap; }
   .site-place__wrap:has(#place-open):not([data-fold="open"]) :is(.placehead__lead, .placehead__src) { display: none; }
   .site-place__wrap:has(#place-open):not([data-fold="open"]) .placepill { flex-wrap: nowrap; max-width: 16rem; }
-  .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__rows > :is(.site-place__geo, .placebar__geo, .site-place__tools), .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__foot > .placepos__privacy, .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__foot:not(:has(#place-kept:not([hidden]))) { display: none; }
+  .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__rows > :is(.site-place__geo, .placebar__geo, .site-place__tools), .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__foot > .placepos__privacy, .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__foot:not(:has(#place-kept:is(:not([hidden]), [data-held]))) { display: none; }
   .site-place .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__search { flex: 1 1 9rem; width: auto; min-width: 9rem; max-width: 28rem; }
   /* #1201: the second line (what the browser keeps, the IP guess's question) takes the cell's width and gives it none:
      its one-line length was the cell's max-content, so a kept place widened the auto column and squeezed the beta
@@ -2259,6 +2268,10 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
      the `:has` alone left a paint in between with the star's row shown; the `:has` still covers a map that came later */
   .desk .star[data-desk-move]:not(:is(.motorway__map, #place-ampel, #pcard-station-nearby) > *),
   .desk:has(:is(.motorway__map, #place-ampel, #pcard-station-nearby)) .star:not(:is(.motorway__map, #place-ampel, #pcard-station-nearby) > *) { display: none; }
+  /* the same for a station, in the station page's first-screen CSS (`FIRST_SCREEN_CSS_OF.station`): its cards paint before
+     the whole sheet, and the rule above names the other pages' maps too, so the subset cannot carry it; without it the
+     star's 44 px row stood under the head until the sheet came and the station's blocks then moved up by it */
+  .desk--station .star[data-desk-move]:not(#pcard-station-nearby > *) { display: none; }
   /* a moved star with no button shown (none revealed yet, or the script gave up) leaves no empty row with its margin */
   .star:not(:has(> :not([hidden]))) { display: none; }
   /* through the guarded statement's display:contents box (FS11d, `.pagefirst__now`) as well as directly */
@@ -2441,7 +2454,9 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    lit row the accent outline; both are existing tokens, so the contrast gate already holds them in both themes. */
 @media (min-width: 1024px) {
   /* a list that says where you are (`.mwk__you`, the visitor's position on the road, D13) is about you: it never folds */
-  .desk [data-desk="folded"]:not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more) { display: none; }
+  /* #54: the SID consent step (`.sid-gate`, its figures arrive inside it) is an action the visitor takes on the page:
+     a folded card keeps it in view, or at 1024 px and up the step stood hidden under "alle N anzeigen" */
+  .desk [data-desk="folded"]:not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
   .desk [data-desk="folded"]:has(.mwk__you) > .desk__more { display: none; }
   /* a station card's group heads (`.stpage__h3`) head rows that are folded: they fold with them */
   .desk [data-desk="folded"] > .stpage__h3 { display: none; }

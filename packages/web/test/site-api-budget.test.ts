@@ -151,8 +151,9 @@ describe("the limiter", () => {
       expect(Date.now() - s0).toBeLessThan(300);
       // the refusal's diagnostics: one permit in flight, held since the first read started; nothing else queued
       const p = apiProblemsNow() ?? {};
-      expect(Object.keys(p).sort()).toEqual(["limiter", "limiter_in_flight", "limiter_late_ms", "limiter_oldest_ms", "limiter_queued"]);
-      expect(p).toMatchObject({ limiter: 1, limiter_in_flight: 1, limiter_queued: 0 });
+      expect(Object.keys(p).sort()).toEqual(["limiter", "limiter_cold", "limiter_in_flight", "limiter_late_ms", "limiter_oldest_ms", "limiter_queued"]);
+      // no copy held for the key: a cold refusal (the block's error), told apart from one a stale copy answered
+      expect(p).toMatchObject({ limiter: 1, limiter_cold: 1, limiter_in_flight: 1, limiter_queued: 0 });
       expect(p.limiter_oldest_ms).toBeGreaterThanOrEqual(300 - LIMITER_MIN_START_MS - 20);
       release();
       expect(await first).toEqual({ state: "error" });
@@ -167,7 +168,7 @@ describe("the limiter", () => {
     await withApiProblems(async () => {
       expect(await cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: 50 })).toEqual({ state: "error" });
       // refused at once with no wait left: told apart from a queued read's refusal, with the limiter idle
-      expect(apiProblemsNow()).toEqual({ limiter: 1, limiter_no_time: 1, limiter_in_flight: 0, limiter_queued: 0, limiter_oldest_ms: 0 });
+      expect(apiProblemsNow()).toEqual({ limiter: 1, limiter_cold: 1, limiter_no_time: 1, limiter_in_flight: 0, limiter_queued: 0, limiter_oldest_ms: 0 });
     });
     expect(calls).toBe(0);
     expect(cache.stats().apiCalls).toBe(0);
@@ -311,8 +312,8 @@ describe("the limiter counts API permits: a bundled read holds the API's cards s
     expect(l.stats()).toMatchObject({ inFlight: 0, queued: 0 });
   });
 
-  it("fairness: no card or background read fills around a waiting bundle; the page's own reads still go first; then FIFO", async () => {
-    const l = createApiLimiter(4);
+  it("fairness, strictly first in, first out (`WEB_LIMITER_WIDE_BYPASS_MS` 0, the rollback): no card or background read fills around a waiting bundle; the page's own reads still go first; then FIFO", async () => {
+    const l = createApiLimiter(4, { wideBypassMs: 0 });
     const order: string[] = [];
     const held = await l.acquire("card", 1_000);
     const bundle = l.acquire("card", 1_000, 4).then((r) => (order.push("bundle"), r));
@@ -341,8 +342,8 @@ describe("the limiter counts API permits: a bundled read holds the API's cards s
     expect(l.stats()).toMatchObject({ inFlight: 0, background: 0, queued: 0 });
   });
 
-  it("a bundle that cannot start before its deadline fails at once, and the reads it held back start", async () => {
-    const l = createApiLimiter(4);
+  it("a bundle that cannot start before its deadline fails at once, and the reads it held back start (strictly first in, first out)", async () => {
+    const l = createApiLimiter(4, { wideBypassMs: 0 });
     const held = await l.acquire("card", 1_000);
     const bundle = l.acquire("card", 50, 4);
     const card = l.acquire("card", 1_000);

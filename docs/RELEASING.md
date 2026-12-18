@@ -106,6 +106,14 @@ A version tag is never reused, moved or deleted:
   runs and fails still stops the release. For one release only, the `skip_snyk` dispatch input
   does the same.
 - **The fault is in the tagged commit:** fix it on `main` and release a new patch.
+  The fix opens the next release pull request only when its type releases (Version rules): a
+  `test:` or `chore:` fix alone (re-recorded visual baselines, say) releases nothing, so the patch
+  is cut by the next commit of a type that releases (see Version rules), or by a commit whose body
+  carries release-please's `Release-As: X.Y.Z` footer. The stopped tag stays as it is, with its
+  draft and no image; the new patch is the release (0.15.0 stopped in `Web visual` on the privacy
+  page's baselines, and 0.15.1 carried their re-recording; 0.15.4 stopped in the browser jobs on
+  the home's 768 baselines and on a stand-in world that answered 404 for towns its Land page links,
+  and 0.15.5 carries both fixes).
 
 Rollback is the deployment's: it deploys the previous image digest. This repository never
 re-tags an older image as `latest`.

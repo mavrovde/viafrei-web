@@ -21,24 +21,18 @@
 import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";
 import NewsItem from "../components/NewsItem.astro";
+import NewsTraffic from "../components/NewsTraffic.astro";
 import { t } from "../i18n/index.js";
-import { readEnv } from "../lib/env.js";
-import { newsTrafficFromApi } from "../blocks/news-traffic.js";
-import { siteApiCache } from "../home/from-api.js";
 import { feedPath } from "../news/atom.js";
 import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { entriesFor } from "../news/entries.js";
-import { siteNow } from "../site/clock.js";
 import type { Lang } from "../site/pages.js";
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const env = readEnv();
-// viafrei-web#13: writes the long closures from viafrei-api, judged in force at the site's clock (a test build's frozen
-// instant, so a baseline is no statement about the calendar; the real clock everywhere else)
-const traffic = await newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs, now: () => siteNow() });
+// viafrei-web#13: the long closures are read where they stand (`NewsTraffic.astro`), so the head and the entries leave first
 const all = entriesFor(lang);
 const fresh = all.filter((e) => e.kind === "new");
 const plans = all.filter((e) => e.kind === "plan");
@@ -47,7 +41,7 @@ const SHOWN = 10;
 const older = fresh.slice(SHOWN);
 ---
 
-<Base lang={lang} page="news" desk={true} feed={{ href: feedPath(lang), title: `${t(lang, "newsPage.title")} — ${t(lang, "meta.siteName")}` }}>
+<Base lang={lang} page="news" desk={true} feed={{ href: feedPath(lang), title: `${t(lang, "newsPage.title")} — ${t(lang, "meta.siteName")}` }} firstScreen="news">
   {/* #1180: from 1024 px a dashboard — the head over the whole width, the news on the left, the plans and the long
       closures on the right; no script, below 1024 px nothing moves */}
   <div class="desk desk--news">
@@ -103,7 +97,7 @@ const older = fresh.slice(SHOWN);
     <div class="wrap">
       <h2 id="traffic-h">{t(lang, "newsPage.trafficHeading")}</h2>
       <p>{t(lang, "newsPage.trafficLead")}</p>
-      {traffic === null ? <p class="news-traffic news-traffic--error">{t(lang, "newsPage.trafficError")}</p> : <Fragment set:html={traffic} />}
+      <NewsTraffic lang={lang} />
     </div>
   </section>
   </div>

@@ -186,7 +186,9 @@ describe("AC3: stats logged at the making and, at warn, when the budget evicts",
     expect(lines[1]).toMatchObject({ level: 40, kind: "api_cache_evict", key: "site", count: 1, cache: { entries: 2, budgetBytes: one * 2, oldSpaceBytes: PROD_OLD } });
     t += EVICTION_LOG_INTERVAL_MS;
     await cache.get("/v1/fuel-options", { at: "a6" }, {});
-    expect(lines).toHaveLength(3);
+    // the eviction line, then the minute's line of the answers by route (`api_cache_routes`, test/cache-routes-line.test.ts)
+    expect(lines).toHaveLength(4);
     expect(lines[2]).toMatchObject({ level: 40, kind: "api_cache_evict", count: 4 });
+    expect(lines[3]).toMatchObject({ level: 30, kind: "api_cache_routes", key: "site" });
   });
 });

@@ -8,6 +8,9 @@
  * grid (business, developers, examples, fuel) puts it inside its own `.wrap` as a `div` with `wrap={false}`, so the
  * order H1 → first block → the page's one action is the same while the hero keeps its columns.
  */
+import { takeHeaderIsland, takeSheet } from "../lib/header-island.js";
+import SheetLink from "./SheetLink.astro";
+
 interface Props {
   h1: string;
   /** The status block's markup, already escaped by its builder; none on a page with nothing live. */
@@ -21,13 +24,27 @@ interface Props {
   as?: "section" | "div";
   /** False inside a hero that already sets the page width. */
   wrap?: boolean;
+  /** False on a page written whole: the whole sheet stays at the body's end (`takeSheet`), its body paints at once. */
+  sheet?: boolean;
 }
-const { h1, first = null, class: cls, h1Translate = true, h1Id, as = "section", wrap = true } = Astro.props;
-const Tag = as;
+const { h1, first = null, class: cls, h1Translate = true, h1Id, as = "section", wrap = true, sheet: linkSheet = true } = Astro.props;
+// the element's open and close tags are written as they are, never as `<Tag>` from a variable: Astro renders a tag held
+// in a variable as a component, whose slot it renders whole to a string first, so the H1 would wait for the slot's
+// slowest read (`LateFirst`'s cards) — streamed, it leaves before them (`test/page-head-stream.test.ts`)
+const classes = [wrap && "wrap", "pagehead", cls].filter((c): c is string => typeof c === "string" && c !== "").join(" ");
+const open = `<${as === "div" ? "div" : "section"} class="${classes.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">`;
+const close = `</${as === "div" ? "div" : "section"}>`;
+// the header's location island, right after the H1, its first block and its lead (`lib/header-island.ts`)
+const island = takeHeaderIsland(Astro.locals);
+// and the whole sheet after it: what streams below waits for it, the head above does not
+// — on a page that streams; one written whole (`sheet={false}`) keeps it at the body's end, so its lead paints at once
+const sheet = linkSheet ? takeSheet(Astro.locals) : null;
 ---
 
-<Tag class:list={[wrap && "wrap", "pagehead", cls]}>
+<Fragment set:html={open} />
   {h1Translate ? <h1 id={h1Id}>{h1}</h1> : <h1 id={h1Id} translate="no">{h1}</h1>}
   {first !== null && <div class="pagefirst" id="page-first" set:html={first} />}
   <slot />
-</Tag>
+  {island !== null && <script is:inline set:html={island} />}
+  <SheetLink href={sheet} />
+<Fragment set:html={close} />

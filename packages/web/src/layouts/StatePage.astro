@@ -20,37 +20,42 @@ import { stateCrumbs, stateJsonLd } from "../site/structured-data.js";
 import type { StateHead } from "../lib/state-page.js";
 import { liftPlaceFirst } from "../lib/place-head.js";
 import statePageCss from "../styles/state-page.css?raw";
-import { hasLiveMap, liveMapScript } from "../lib/live-map.js";
+import { streamedBlock } from "../lib/streamed-block.js";
+import LateFirst from "../components/LateFirst.astro";
+import StateCards from "../components/StateCards.astro";
 
 interface Props {
   lang: Lang;
   slug: string;
+  /** The head from the page's own read (`resolveStatePageStreamed`): title, description, name; no fragment. */
   head: StateHead;
+  /** The whole page once its card reads answered: its fragment, written after the head and the H1 have left. */
+  page: Promise<StateHead>;
 }
-const { lang, slug, head } = Astro.props;
+const { lang, slug, head, page } = Astro.props;
 const row = STATES.find((s) => s.slug === slug);
 const name = head.name ?? (lang === "en" ? (row?.nameEn ?? slug) : slug);
 const path = statePath(lang, slug);
 const title = head.title ?? `${name} – ViaFrei`;
 const meta = { title: fitTitle(title), description: fitDescription(head.description ?? pageDescription(lang, { kind: "state", name })) }; // #1310 B2: evergreen
 const h1 = title.replace(/\s[—–]\sViaFrei$/u, "");
-// #1182: the first block (lamp, top items, jump links) stands under the H1, like every page type of #1173
-const lifted = liftPlaceFirst(head.html);
+// #1182: the first block (lamp, top items, jump links) stands under the H1, like every page type of #1173 — lifted off
+// the fragment once the card reads answered; a render that fails is logged once and is the cards' error line
+const cards = streamedBlock("state_cards", () => page.then((p) => liftPlaceFirst(p.html)));
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, statePath(l, slug)])) as Record<Lang, `/${string}`>;
 Astro.response.headers.set("Cache-Control", "no-store");
-// #1183 part 5: the live map cropped to the Land, declared like every inline script (the middleware writes the nonce)
-const liveMap = hasLiveMap(lifted.html);
-if (liveMap) Astro.locals.hasScript = true;
+// #1183 part 5: the live map cropped to the Land (`StateCards`), declared like every inline script before the first byte
+// (the middleware writes the nonce); the header's scripts declare it on every such page already
+Astro.locals.hasScript = true;
 const pageCss = statePageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
-<Base lang={lang} page="states" dynamic={{ ...meta, path, alternates, jsonLd: stateJsonLd(lang, name, row?.iso ?? "", meta.title, meta.description, path) }}>
+<Base lang={lang} page="states" dynamic={{ ...meta, path, alternates, jsonLd: stateJsonLd(lang, name, row?.iso ?? "", meta.title, meta.description, path) }} firstScreen="state">
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={stateCrumbs(lang, name, path)} namesFrom={2} />
-  <PageHead h1={h1} first={lifted.first} />
+  <PageHead h1={h1}><LateFirst from={cards} /></PageHead>
   {/* #1182 with #1181: the star ("seit Ihrem letzten Besuch" over the first block's items), and at the end the Land's questions */}
   <Star lang={lang} path={path} label={name} />
-  <div class="wrap" set:html={lifted.html} />
+  <StateCards lang={lang} from={cards} />
   <AskBox lang={lang} about={{ kind: "land", place: name }} />
-  {liveMap && <script is:inline set:html={liveMapScript(lang)} />}
 </Base>

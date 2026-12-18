@@ -1,16 +1,16 @@
 /**
  * #1184 phase 2: the overload challenge and the crawler check, against the data-steward ruling of 2026-11-04
- * (P1–P12). Fixtures only: the resolver and the range files are stubs, no DNS query and no provider call is made.
+ * (P1–P12). No DNS query and no provider call is made: since #55 the shell checks no address itself, the edge does.
  */
 import { createHash, webcrypto } from "node:crypto";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { all, first, text as textOf } from "@viafrei/design/testing";
-import { challengePage, DB_PAGE, GUARD_S, overloadGate, PASS_ROUTE, passRoute, solvePass, type OverloadDeps } from "../src/overload/challenge.js";
+import { challengePage, DB_PAGE, GUARD_S, OVER_SHARE_RETRY_AFTER_S, overloadGate, PASS_ROUTE, passRoute, POW_BATCH, refusalStatus, RETRY_AFTER_S, solvePass, type OverloadDeps } from "../src/overload/challenge.js";
 import { CHALLENGE_COPY } from "../src/overload/copy.js";
-import { claimedFamily, createCrawlerVerifier, CRAWLER_FAMILIES, UNKNOWN_TTL_MS, UNVERIFIED_TTL_MS, VERDICT_MAX, VERIFIED_TTL_MS, type RangeFetch, type Resolver } from "../src/overload/crawler-verify.js";
+import { claimedFamily, CRAWLER_FAMILIES } from "../src/overload/crawler-claims.js";
 import { createPassBook, leadingZeroBits, PASS_COOKIE, PASS_COOKIE_ATTRIBUTES, PASS_MAX_AGE_S, PASS_MAX_USES, POW_BITS, PASS_KEY_HEX, passKeyFrom, passOf } from "../src/overload/pass.js";
 import { createPressure } from "../src/overload/pressure.js";
 import { createClientTrip, TRIP_LIMIT, TRIP_MAX_CLIENTS, TRIP_WINDOW_MS } from "../src/overload/trip.js";
@@ -19,11 +19,12 @@ import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { DEGRADED_HEADER, DEGRADED_REFRESH_MAX_S, DEGRADED_WAIT_PARAM, degradedPage, degradedRefreshS, notAPerson, unavailableAnswer } from "../src/lib/degraded.js";
 import { clearHeldSitemaps, sitemapAnswer } from "../src/lib/sitemap-held.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
-import { requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
-import { pinnedPath } from "./pinned-source.js";
+import { NGINX_RANGE_CHECKED, requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
+import { formatLogLine, setLogSink } from "../src/lib/log.js";
+import { boundKey, maskLogText } from "../src/lib/log-mask.js";
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
-const read = (rel: string): string => readFileSync(join(REPO, pinnedPath(rel)), "utf8");
+const read = (rel: string): string => readFileSync(join(REPO, rel), "utf8");
 const walk = (dir: string, out: string[] = []): string[] => {
   for (const e of readdirSync(dir)) {
     if (e === "node_modules" || e === "dist" || e === "build" || e === "generated" || e.startsWith(".")) continue;
@@ -36,34 +37,17 @@ const walk = (dir: string, out: string[] = []): string[] => {
 
 const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
-const GOOGLE_IP = "66.249.66.1";
 const SPOOF_IP = "203.0.113.7";
-
-/** The Google range fixture: one /27 holding GOOGLE_IP. */
-const rangesFixture: RangeFetch = (url) =>
-  Promise.resolve({ ok: true, json: () => Promise.resolve({ prefixes: url.includes("common-crawlers.json") ? [{ ipv4Prefix: "66.249.66.0/27" }] : [] }) });
-const noRanges: RangeFetch = () => Promise.reject(new Error("no network in a test"));
-/** A resolver stub that counts every lookup and knows nothing (ENOTFOUND). */
-function countingResolver(answers: Record<string, string[]> = {}) {
-  const calls: string[] = [];
-  const nf = (): Error => Object.assign(new Error("not found"), { code: "ENOTFOUND" });
-  const r: Resolver = {
-    reverse: (ip) => (calls.push(`ptr ${ip}`), answers[ip] ? Promise.resolve(answers[ip]) : Promise.reject(nf())),
-    lookup: (name) => (calls.push(`a ${name}`), answers[name] ? Promise.resolve(answers[name]) : Promise.reject(nf())),
-  };
-  return { r, calls };
-}
 
 /**
  * #1205: these cases are about the interim page and who is exempt from it, so every client here is already past its
  * share of the saturated pool (`limit: 0`); the share itself is `test/trip-1205.test.ts`'s.
  */
-function deps(o: { saturated: boolean; resolver?: Resolver; ranges?: RangeFetch; now?: () => number }): OverloadDeps & { pressureAsks: number } {
+function deps(o: { saturated: boolean; now?: () => number }): OverloadDeps & { pressureAsks: number } {
   const s = { pressureAsks: 0 };
   return Object.assign(s, {
     pressure: { saturated: () => (s.pressureAsks++, Promise.resolve(o.saturated)) },
     passes: createPassBook(o.now ? { now: o.now } : {}),
-    crawlers: createCrawlerVerifier({ resolver: o.resolver ?? countingResolver().r, fetchRanges: o.ranges ?? rangesFixture }),
     clientIp,
     trip: createClientTrip({ limit: 0 }),
   });
@@ -89,7 +73,9 @@ describe("AC: the interim page under load, and never without it (P2)", () => {
   it("a script-less client asking a place page while the pool is saturated gets the interim page", async () => {
     const d = deps({ saturated: true });
     const res = await overloadGate(...page({ "user-agent": "curl/8.0" }), "N0nce", d);
+    // no client address: no share of its own, so the 503 (owner 2026-12-17 kept it for this case)
     expect(res?.status).toBe(503);
+    expect(res?.headers.get("retry-after")).toBe(String(RETRY_AFTER_S));
     expect(res?.headers.get("cache-control")).toBe("no-store");
     expect(res?.headers.get("x-robots-tag")).toBe("noindex");
     expect(res?.headers.get("set-cookie")).toBeNull();
@@ -102,11 +88,91 @@ describe("AC: the interim page under load, and never without it (P2)", () => {
     expect(html).not.toMatch(/googletagmanager|clarity|consent/i);
   });
 
+  it("owner 2026-12-17: a client past its own share gets the same interim page as a 429 with Retry-After; without an address it stays a 503", async () => {
+    const d = deps({ saturated: true });
+    const withIp = await overloadGate(...page({ "user-agent": "curl/8.0", "x-forwarded-for": SPOOF_IP }), "N0nce", d);
+    const noIp = await overloadGate(...page({ "user-agent": "curl/8.0" }), "N0nce", d);
+    expect([withIp?.status, noIp?.status]).toEqual([429, 503]);
+    expect([withIp?.headers.get("retry-after"), noIp?.headers.get("retry-after")]).toEqual([String(OVER_SHARE_RETRY_AFTER_S), String(RETRY_AFTER_S)]);
+    expect(OVER_SHARE_RETRY_AFTER_S).toBe(10);
+    // only the status and Retry-After differ: the same headers otherwise, the same page (the proof-of-work pass)
+    const rest = (r: Response | null): Record<string, string> => Object.fromEntries([...(r?.headers ?? [])].filter(([k]) => k !== "retry-after"));
+    expect(rest(withIp)).toEqual(rest(noIp));
+    expect(withIp?.headers.get("cache-control")).toBe("no-store");
+    expect(withIp?.headers.get("x-robots-tag")).toBe("noindex");
+    expect(withIp?.headers.get("set-cookie")).toBeNull();
+    expect(withIp?.headers.get("content-security-policy")).toContain("script-src 'nonce-N0nce'");
+    const html = (await withIp?.text()) ?? "";
+    expect(html).toContain(CHALLENGE_COPY.de.line);
+    expect(html).toContain('id="vf-pass" data-c="c1.');
+    expect(html).toContain(`<script nonce="N0nce">(${solvePass.toString()})(window);</script>`);
+    expect(html).not.toMatch(/googletagmanager|clarity|consent/i);
+    // HEAD: the same status, no body
+    const head = new Request("http://shell/de/place/koeln", { method: "HEAD", headers: { "user-agent": "curl/8.0", "x-forwarded-for": SPOOF_IP } });
+    const h = await overloadGate(head, new URL(head.url), "n", d);
+    expect(h?.status).toBe(429);
+    expect(await h?.text()).toBe("");
+  });
+
+  it("refusalStatus: an address is over_share, 429 and its own Retry-After; none is over_share_no_address, 503", () => {
+    expect(refusalStatus(SPOOF_IP)).toEqual({ reason: "over_share", status: 429, retryAfterS: OVER_SHARE_RETRY_AFTER_S });
+    expect(refusalStatus("2001:db8::1")).toEqual({ reason: "over_share", status: 429, retryAfterS: OVER_SHARE_RETRY_AFTER_S });
+    expect(refusalStatus(null)).toEqual({ reason: "over_share_no_address", status: 503, retryAfterS: RETRY_AFTER_S });
+    expect(RETRY_AFTER_S, "two settings, two values by default").not.toBe(OVER_SHARE_RETRY_AFTER_S);
+  });
+
+  it("every refusal writes one line of its own: route template, class label and reason — never the address, the key or the User-Agent", async () => {
+    const lines: string[] = [];
+    const restore = setLogSink((l) => lines.push(l));
+    try {
+      const d = deps({ saturated: true });
+      const [req, u] = page({ "user-agent": "curl/8.0", "x-forwarded-for": SPOOF_IP }, "/de/charging/enercity-1");
+      expect((await overloadGate(req, u, "n", d, undefined, "/[lang]/charging/[slug]"))?.status).toBe(429);
+      const [bare, bu] = page({ "user-agent": BROWSER }, "/de/state/bayern");
+      expect((await overloadGate(bare, bu, "n", d, null, "/[lang]/state/[slug]"))?.status).toBe(503);
+      // a request that is let through writes no line (the refusal's line is the refusal's alone)
+      expect(await overloadGate(...page({ "user-agent": BROWSER }), "n", deps({ saturated: false }), null, "/[lang]/place/[slug]")).toBeNull();
+    } finally {
+      restore();
+    }
+    const parsed = lines.map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(parsed.map((l) => [l["kind"], l["level"], l["key"], l["status"], l["reason"]])).toEqual([
+      ["overload_refused", 40, "/:lang/charging/:slug", 429, "over_share"],
+      ["overload_refused", 40, "/:lang/state/:slug", 503, "over_share_no_address"],
+    ]);
+    expect(parsed[1]?.["agent"]).toBe("person");
+    // the data-steward's ruling of 2026-12-17: exactly these keys — the route template (`key`), the status, the closed
+    // reason and the class label (`agent`), beside the logger's own level, time and message; an address or a
+    // User-Agent added to the line turns this red
+    for (const l of parsed) expect(Object.keys(l).sort()).toEqual(["agent", "key", "kind", "level", "msg", "reason", "status", "time"]);
+    // and the mask every warn line passes before error_events (lib/log-mask.ts, the collector's rules too) leaves the
+    // route template, the reason and the label as they are
+    for (const l of parsed) {
+      for (const k of ["key", "reason", "agent"] as const) {
+        const v = String(l[k]);
+        expect(maskLogText(v), k).toBe(v);
+        expect(boundKey(v), k).toBe(v);
+      }
+    }
+    for (const l of lines) {
+      expect(l).not.toContain(SPOOF_IP);
+      expect(l).not.toMatch(/curl|Mozilla|enercity|bayern/);
+    }
+  });
+
+  it("the refusal line's reason is a closed word: any other value is dropped, so it cannot carry a request's data", () => {
+    const line = (reason: string, agent: string): Record<string, unknown> =>
+      JSON.parse(formatLogLine(40, { kind: "overload_refused", key: "/:lang/place/:slug", status: 503, reason: reason as "over_share", agent }, "m", () => 0)) as Record<string, unknown>;
+    expect(line("over_share", "person")["reason"]).toBe("over_share");
+    expect(line("over_share_no_address", "crawler:google")["agent"]).toBe("crawler:google");
+    for (const leak of ["203.0.113.7", "Mozilla/5.0", "over_share 203.0.113.7"]) expect(line(leak, "person")).not.toHaveProperty("reason");
+    for (const leak of ["Mozilla/5.0 (X11)", "person 203.0.113.7", "203.0.113.7"]) expect(line("over_share", leak)).not.toHaveProperty("agent");
+  });
+
   it("not saturated: nobody is challenged, nothing is read but the pressure (always-challenge mutant)", async () => {
-    const { r, calls } = countingResolver();
-    const d = deps({ saturated: false, resolver: r });
+    const d = deps({ saturated: false });
     for (const ua of ["curl/8.0", BROWSER, GOOGLEBOT]) expect(await overloadGate(...page({ "user-agent": ua, "x-forwarded-for": SPOOF_IP }), "n", d)).toBeNull();
-    expect(calls).toEqual([]);
+    expect(d.pressureAsks).toBe(3);
   });
 
   it("the pass route sets no cookie while the pool is not saturated, and one with exactly the ruled attributes while it is", async () => {
@@ -144,155 +210,41 @@ describe("AC: the interim page under load, and never without it (P2)", () => {
   });
 });
 
-describe("crawlers by address, not by user agent (P7, P8, P9)", () => {
-  it("a verified crawler fixture passes", async () => {
+describe("crawlers by address, checked at the edge (P7, P8, P9; #55)", () => {
+  it("a crawler the edge verified passes: Cloudflare's marker, or nginx's range-checked search class for Google", async () => {
     const d = deps({ saturated: true });
-    expect(await overloadGate(...page({ "user-agent": GOOGLEBOT, "x-forwarded-for": GOOGLE_IP }), "n", d)).toBeNull();
+    expect(await overloadGate(...page({ "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP, [VERIFIED_BOT_HEADER]: "1" }), "n", d)).toBeNull();
+    expect(await overloadGate(...page({ "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "search" }), "n", d)).toBeNull();
   });
 
-  it("#1205 (P7): a claim whose lookup timed out is not verified — and, within its share, not refused for it", async () => {
-    const slow: Resolver = { reverse: () => new Promise(() => undefined), lookup: () => new Promise(() => undefined) };
-    const d = Object.assign(deps({ saturated: true, resolver: slow, ranges: noRanges }), { trip: createClientTrip() });
-    const h = { "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "crawler" };
-    expect(await overloadGate(...page(h), "n", d), "served within its share").toBeNull();
-    // served as any client (counted against its share), not exempt as a verified one
-    expect([d.trip.counters().served, d.trip.counters().exemptVerified]).toEqual([1, 0]);
-  });
-
-  it("a Googlebot user agent from an unlisted address is challenged", async () => {
+  it("a Googlebot user agent the edge did not verify is challenged", async () => {
     const d = deps({ saturated: true });
-    const res = await overloadGate(...page({ "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP }), "n", d);
-    expect(res?.status).toBe(503);
-  });
-
-  it("1 000 browser requests cause zero lookups; a claimed Googlebot one (then cached)", async () => {
-    const { r, calls } = countingResolver();
-    const d = deps({ saturated: true, resolver: r, ranges: noRanges });
-    for (let i = 0; i < 1_000; i++) await overloadGate(...page({ "user-agent": BROWSER, "x-forwarded-for": `198.51.100.${i % 250}` }), "n", d);
-    expect(calls).toEqual([]);
-    await overloadGate(...page({ "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP }), "n", d);
-    await overloadGate(...page({ "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP }), "n", d);
-    expect(calls).toEqual([`ptr ${SPOOF_IP}`]);
-    // and the verifier itself, asked directly about a browser, looks nothing up and keeps nothing
-    const direct = countingResolver();
-    const v = createCrawlerVerifier({ resolver: direct.r, fetchRanges: noRanges });
-    expect(await v.verify(SPOOF_IP, BROWSER)).toBeNull();
-    expect(direct.calls).toEqual([]);
-    expect(v.size()).toBe(0);
-  });
-
-  it("reverse DNS is believed only when the name is the operator's AND points back to the address", async () => {
-    const good = countingResolver({ [GOOGLE_IP]: ["crawl-66-249-66-1.googlebot.com."], "crawl-66-249-66-1.googlebot.com": [GOOGLE_IP] });
-    expect(await createCrawlerVerifier({ resolver: good.r, fetchRanges: noRanges }).verify(GOOGLE_IP, GOOGLEBOT)).toEqual({ verified: true, crawler: "google" });
-    const liar = countingResolver({ [SPOOF_IP]: ["crawl.googlebot.com.evil.example"], "crawl.googlebot.com.evil.example": [SPOOF_IP] });
-    expect((await createCrawlerVerifier({ resolver: liar.r, fetchRanges: noRanges }).verify(SPOOF_IP, GOOGLEBOT))?.verified).toBe(false);
-    const noBack = countingResolver({ [SPOOF_IP]: ["x.googlebot.com"], "x.googlebot.com": [GOOGLE_IP] });
-    expect((await createCrawlerVerifier({ resolver: noBack.r, fetchRanges: noRanges }).verify(SPOOF_IP, GOOGLEBOT))?.verified).toBe(false);
-  });
-
-  it("#1205 review: a Compute Engine VM's forward-confirmed *.bc.googleusercontent.com name is NOT Googlebot", async () => {
-    const vm = "7.113.0.203.bc.googleusercontent.com";
-    const gce = countingResolver({ [SPOOF_IP]: [`${vm}.`], [vm]: [SPOOF_IP] });
-    expect((await createCrawlerVerifier({ resolver: gce.r, fetchRanges: noRanges }).verify(SPOOF_IP, GOOGLEBOT))?.verified).toBe(false);
-    expect(CRAWLER_FAMILIES.find((f) => f.name === "google")?.dns).toEqual(["googlebot.com", "google.com"]);
-  });
-
-  it("#1205 review: a range list that moved is unreadable, never followed — the default fetch is asked with redirect: error", async () => {
-    const seen: string[] = [];
-    const spy: RangeFetch = (url, init) => (seen.push(`${url} ${init.redirect}`), rangesFixture(url, init));
-    const r = countingResolver();
-    expect(await createCrawlerVerifier({ resolver: r.r, fetchRanges: spy }).verify(GOOGLE_IP, GOOGLEBOT)).toEqual({ verified: true, crawler: "google" });
-    expect(seen.length).toBe(2);
-    for (const line of seen) expect(line).toMatch(/^https:\/\/developers\.google\.com\/static\/crawling\/ipranges\/[a-z-]+\.json error$/);
-    // the real fetch, against a loopback answer that moved: a 301 to a list that WOULD verify the address
-    const { createServer } = await import("node:http");
-    const srv = createServer((req, res) => {
-      if (req.url === "/moved.json") return void res.end(JSON.stringify({ prefixes: [{ ipv4Prefix: "66.249.66.0/27" }] }));
-      res.writeHead(301, { location: "/moved.json" }).end();
-    });
-    await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
-    const port = (srv.address() as { port: number }).port;
-    const real = globalThis.fetch;
-    let asked = 0;
-    globalThis.fetch = ((_u: string, init?: RequestInit) => (asked++, real(`http://127.0.0.1:${port}/list.json`, init))) as typeof fetch;
-    try {
-      const v = createCrawlerVerifier({ resolver: countingResolver().r });
-      expect((await v.verify(GOOGLE_IP, GOOGLEBOT))?.verified, "the redirect was not followed").toBe(false);
-      expect(asked).toBe(2);
-    } finally {
-      globalThis.fetch = real;
-      await new Promise<void>((ok) => srv.close(() => ok()));
+    for (const nginx of [{}, { "x-vf-agent-class": "crawler" }]) {
+      expect((await overloadGate(...page({ "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP, ...nginx }), "n", d))?.status, JSON.stringify(nginx)).toBe(429);
     }
   });
 
-  it("a lookup that times out is not verified, held as unverified for UNKNOWN_TTL_MS only (#1205 review), bounded far under 2 s", async () => {
-    let n = 0;
-    let t = Date.now();
-    const hang: Resolver = { reverse: () => (n++, new Promise(() => undefined)), lookup: () => new Promise(() => undefined) };
-    const v = createCrawlerVerifier({ resolver: hang, fetchRanges: noRanges, now: () => t });
-    const t0 = Date.now();
-    expect((await v.verify(SPOOF_IP, GOOGLEBOT))?.verified).toBe(false);
-    expect(Date.now() - t0).toBeLessThan(1_200);
-    expect(n).toBe(1);
-    // held: the next request inside the minute asks nobody (a slow resolver costs one lookup a minute, not one per request)
-    t += UNKNOWN_TTL_MS - 1;
-    expect((await v.verify(SPOOF_IP, GOOGLEBOT))?.verified).toBe(false);
-    expect(n).toBe(1);
-    // and only for that minute: never the hour a definite "no" is held
-    expect(UNKNOWN_TTL_MS).toBeLessThan(UNVERIFIED_TTL_MS);
-    t += 2;
-    await v.verify(SPOOF_IP, GOOGLEBOT);
-    expect(n).toBe(2);
+  it("#1205 (P7): an unverified claim is, within its share, not refused for it — served as any client, not exempt", async () => {
+    const d = Object.assign(deps({ saturated: true }), { trip: createClientTrip() });
+    const h = { "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "crawler" };
+    expect(await overloadGate(...page(h), "n", d), "served within its share").toBeNull();
+    expect([d.trip.counters().served, d.trip.counters().exemptVerified]).toEqual([1, 0]);
   });
 
-  it("verdicts: 24 h verified, 1 h unverified, at most 50 000, least recently used first", async () => {
-    let t = 0;
-    const { r, calls } = countingResolver({ [GOOGLE_IP]: ["a.googlebot.com"], "a.googlebot.com": [GOOGLE_IP] });
-    const v = createCrawlerVerifier({ resolver: r, fetchRanges: noRanges, now: () => t });
-    await v.verify(GOOGLE_IP, GOOGLEBOT);
-    await v.verify(SPOOF_IP, GOOGLEBOT);
-    const asked = calls.length;
-    t += UNVERIFIED_TTL_MS - 1;
-    await v.verify(GOOGLE_IP, GOOGLEBOT);
-    await v.verify(SPOOF_IP, GOOGLEBOT);
-    expect(calls.length).toBe(asked);
-    t += 2;
-    await v.verify(SPOOF_IP, GOOGLEBOT);
-    expect(calls.length).toBe(asked + 1);
-    t = VERIFIED_TTL_MS - 1;
-    await v.verify(GOOGLE_IP, GOOGLEBOT);
-    expect(calls.length).toBe(asked + 1);
-    t = VERIFIED_TTL_MS + 1;
-    await v.verify(GOOGLE_IP, GOOGLEBOT);
-    expect(calls.length).toBeGreaterThan(asked + 1);
-    expect(VERIFIED_TTL_MS).toBe(24 * 3_600_000);
-    expect(UNVERIFIED_TTL_MS).toBe(3_600_000);
-    // the bound
-    const many = createCrawlerVerifier({ resolver: countingResolver().r, fetchRanges: noRanges });
-    for (let i = 0; i < VERDICT_MAX + 10; i++) await many.verify(`10.${(i >> 16) & 255}.${(i >> 8) & 255}.${i & 255}`, GOOGLEBOT);
-    expect(many.size()).toBe(VERDICT_MAX);
+  it("#55: the shell has no resolver and no range fetch — nothing under src/ imports node:dns, and the claims module imports only the lists", () => {
+    const files = walk(join(REPO, "packages/web/src"));
+    expect(files.length).toBeGreaterThan(100);
+    expect(files.filter((f) => /from "(?:node:)?dns(?:\/promises)?"/.test(readFileSync(f, "utf8"))).map((f) => f.slice(REPO.length))).toEqual([]);
+    expect(existsSync(join(REPO, "packages/web/src/overload/crawler-verify.ts"))).toBe(false);
+    const text = read("packages/web/src/overload/crawler-claims.ts");
+    expect([...text.matchAll(/^import[^"]*"([^"]+)"/gm)].map((m) => m[1])).toEqual(["../site/crawlers.js"]);
+    expect(text).not.toMatch(/fetch\(|writeFile|appendFile|createWriteStream|logLine|console\.|pino/);
   });
 
-  it("the verdicts are never persisted: the module imports nothing that could write them (mutant: a persisted map)", () => {
-    const text = read("packages/web/src/overload/crawler-verify.ts");
-    const imports = [...text.matchAll(/^import[^"]*"([^"]+)"/gm)].map((m) => m[1]);
-    // `../site/crawlers.js` (#1290, the one list of the AI assistants) is constants with no import of its own;
-    // `../lib/read-deadline.js` (viafrei-web#116, a read's cleared deadline) imports nothing either
-    // `../lib/settings.js` (its TTLs, cap and lookup deadline, read from the environment once) persists nothing either
-    expect(imports.sort()).toEqual(["../lib/read-deadline.js", "../lib/settings.js", "../site/crawlers.js", "node:dns/promises", "node:net"]);
-    expect([...read("packages/web/src/site/crawlers.ts").matchAll(/^import /gm)]).toEqual([]);
-    expect([...read("packages/web/src/lib/read-deadline.ts").matchAll(/^import /gm)]).toEqual([]);
-    // and the settings import only the design leaf's idle timeouts, which import nothing
-    expect([...read("packages/web/src/lib/settings.ts").matchAll(/^import .* from "([^"]+)";$/gm)].map((m) => m[1])).toEqual(["@viafrei/design/http-idle"]);
-    expect([...read("packages/design/src/http-idle.ts").matchAll(/^import /gm)]).toEqual([]);
-    expect(text).not.toMatch(/writeFile|appendFile|createWriteStream|logLine|console\.|pino/);
-  });
-
-  it("the closed list names the ten operators of the ruling in twelve families (OpenAI's search indexer apart, 2026-11-13, and GPTBot apart, #1306), each with a range file or a DNS method or flagged open", () => {
+  it("the closed list names the ten operators of the ruling in twelve families (OpenAI's search indexer apart, 2026-11-13, and GPTBot apart, #1306)", () => {
     expect(CRAWLER_FAMILIES.map((f) => f.name)).toEqual(["google", "bing", "yandex", "apple", "duckduckgo", "openai-search", "openai-gptbot", "openai", "anthropic", "amazon", "meta", "perplexity"]);
     expect(claimedFamily(BROWSER)).toBeNull();
     expect(claimedFamily(GOOGLEBOT)?.name).toBe("google");
-    for (const f of CRAWLER_FAMILIES) for (const u of f.ranges) expect(u).toMatch(/^https:\/\//);
   });
 
   /** A public resolver or a setServers call: the shape P8 forbids. */
@@ -432,7 +384,7 @@ describe("the challenge script (P4)", () => {
     const c = /data-c="([^"]+)"/.exec(html)![1]!;
     let reloaded = 0;
     let cookie = "";
-    const el = { getAttribute: (k: string) => (k === "data-c" ? c : k === "data-bits" ? String(POW_BITS) : null) };
+    const el = { getAttribute: (k: string) => (k === "data-c" ? c : k === "data-bits" ? String(POW_BITS) : k === "data-batch" ? String(POW_BATCH) : null) };
     const note = { hidden: true };
     const w = {
       document: { getElementById: (id: string) => (id === "vf-pass" ? el : id === "vf-pass-note" ? note : null) },
@@ -462,7 +414,7 @@ describe("the challenge script (P4)", () => {
   const onPage = (c: string, hash: string) => {
     const note = { hidden: true };
     const seen = { posted: 0, reloaded: 0, replaced: [] as string[] };
-    const el = { getAttribute: (k: string) => (k === "data-c" ? c : k === "data-bits" ? String(POW_BITS) : k === "data-guard" ? String(GUARD_S) : null) };
+    const el = { getAttribute: (k: string) => (k === "data-c" ? c : k === "data-bits" ? String(POW_BITS) : k === "data-guard" ? String(GUARD_S) : k === "data-batch" ? String(POW_BATCH) : null) };
     const w = {
       document: { getElementById: (id: string) => (id === "vf-pass" ? el : id === "vf-pass-note" ? note : null) },
       location: { hash, pathname: "/de/station/hamburg-hbf", search: "?platform=5", reload: () => void seen.reloaded++ },
@@ -546,15 +498,20 @@ describe("one purpose, no record (P1, P5)", () => {
   it("the scan can say no: a planted reader is found", () => {
     expect(/vf_pass(?![a-z])/.test('const p = cookies.get("__Host-vf_pass");')).toBe(true);
   });
-  it("the overload modules log nothing — but the per-client trip's hourly class counts (#1205, P9), whose lines carry no address (test/trip-1205.test.ts)", () => {
+  it("the overload modules log nothing — but the per-client trip's hourly class counts (#1205, P9) and the gate's one line per refusal, neither carrying an address (test/trip-1205.test.ts)", () => {
     const TRIP = join(REPO, "packages/web/src/overload/trip.ts");
+    const GATE = join(REPO, "packages/web/src/overload/challenge.ts");
     const files = walk(join(REPO, "packages/web/src/overload"));
     expect(files).toContain(TRIP);
-    for (const f of files.filter((x) => x !== TRIP)) expect(readFileSync(f, "utf8"), f).not.toMatch(/logLine|lib\/log\.js|console\.|pino/);
+    const gate = readFileSync(GATE, "utf8");
+    const gateCalls = [...gate.matchAll(/logLine\(([^\n]*)\);/g)].map((m) => m[1]!);
+    expect(gate.match(/logLine\(/g)?.length).toBe(1);
+    expect(gateCalls[0]).toMatch(/^40, \{ kind: "overload_refused", key: route === undefined \? null : routeTemplate\(route\), status: r\.status, reason: r\.reason, agent: label \}/);
+    for (const f of files.filter((x) => x !== TRIP && x !== GATE)) expect(readFileSync(f, "utf8"), f).not.toMatch(/logLine|lib\/log\.js|console\.|pino/);
     const trip = readFileSync(TRIP, "utf8");
     expect(trip).not.toMatch(/console\.|pino/);
     // its one line is the hourly aggregate (P9), keyed by an outcome name or a label — never by `ip`, `ua` or a key;
-    // no line is written per request (P5)
+    // no line is written per served request (P5)
     const calls = [...trip.matchAll(/logLine\(([^\n]*)\);/g)].map((m) => m[1]!);
     expect(calls.length).toBe(1);
     expect(trip.match(/logLine\(/g)?.length).toBe(1);
@@ -598,12 +555,18 @@ describe("the copy and the Datenschutz text (P6, P12)", () => {
 
   const flat = (s: string): string => s.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
   const privacy = flat(read("packages/web/src/components/LegalPrivacy.astro"));
-  it("the paragraph names the code's cookie, its 12 h and the verdicts' 24 h / 1 h", () => {
+  it("the paragraph names the code's cookie and its 12 h, and that the crawler check is the edge's (#55)", () => {
     expect(all(read("packages/web/src/components/LegalPrivacy.astro"), "h3#ueberlastschutz").map(textOf)).toEqual(["Schutz vor Überlastung"]);
     expect(privacy).toContain(`setzt unser Server ein Cookie (${PASS_COOKIE}),`);
     const hours: Record<number, string> = { 12: "zwölf", 1: "eine", 24: "24" };
     expect(privacy).toContain(`höchstens ${hours[PASS_MAX_AGE_S / 3600]!} Stunden nach seiner Ausstellung anerkannt`);
-    expect(privacy).toContain(`ein bestätigtes höchstens ${hours[VERIFIED_TTL_MS / 3_600_000]!} Stunden, ein nicht bestätigtes höchstens ${hours[UNVERIFIED_TTL_MS / 3_600_000]!} Stunde`);
+    expect(privacy).toContain("sie fragt selbst keinen Namensdienst ab, ruft keine Adressbereiche ab und hält kein Prüfergebnis");
+    // the data-steward on #227: the application keeps no result, the web server's access log carries its derived fields for 7 days
+    expect(privacy).toContain(
+      "Die Website-Anwendung speichert und protokolliert das Ergebnis nicht; der Webserver hält es nur in den abgeleiteten Angaben seines Zugriffsprotokolls fest (oben unter „Website viafrei.de“, Löschung nach sieben Tagen). Bestätigte Suchmaschinen und KI-Assistenten werden nicht gezählt und erhalten die Zwischenseite nie.",
+    );
+    expect(privacy).not.toContain("Das Ergebnis wird nicht gespeichert und nicht protokolliert.");
+    expect(privacy).not.toContain("ein bestätigtes höchstens");
     expect(privacy).toContain("(§ 25 Abs. 2 Nr. 2 TDDDG), und erfordert daher keine Einwilligung.");
     expect(privacy).not.toContain("TTDSG");
     expect(privacy).toContain("Diese Seite setzt selbst kein Cookie außer den beiden unter „Sprachauswahl“ und „Schutz vor Überlastung“ beschriebenen");
@@ -625,11 +588,21 @@ describe("the copy and the Datenschutz text (P6, P12)", () => {
     expect(privacy).toContain(`Prüfwert und Zähler liegen nur im Arbeitsspeicher, für höchstens ${bound} Anschlüsse zugleich.`);
     expect(privacy).toContain("Bestätigte Suchmaschinen und KI-Assistenten werden nicht gezählt");
     expect(privacy).toContain("Diese Summen enthalten keine IP-Adresse, keinen Prüfwert und keine Browserkennung");
+    // viafrei-web#224: a refusal writes its own line, and the text says so (it said no single request was logged)
+    expect(privacy).toContain("Beantwortet die Prüfung einen Abruf mit der Zwischenseite, schreibt die Website-Anwendung dazu eine Zeile in ihr Containerprotokoll");
+    expect(privacy).toContain("ebenfalls ohne IP-Adresse, Prüfwert und Browserkennung. Diese Zeilen können in die Tabelle der Fehlermeldungen (unten) eingehen und werden dort wie unter „Fehlermeldungen unserer Dienste“ beschrieben nach 30 Tagen gelöscht.");
+    expect(read("packages/web/src/components/LegalPrivacy.astro")).toContain(`„<a href="#fehlermeldungen">Fehlermeldungen unserer Dienste</a>“ beschrieben nach 30 Tagen gelöscht.`);
+    expect(privacy).toContain("Ausgelieferte und ausgenommene Abrufe protokolliert die Prüfung nicht einzeln");
+    expect(privacy).not.toContain("Andere Abrufe protokolliert");
+    expect(privacy).not.toContain("Darüber hinaus protokolliert die Prüfung keinen einzelnen Abruf");
     const record = read("packages/web/PRIVACY-overload.md").replace(/\n> ?/g, " ").replace(/\s+/g, " ");
     expect(record).toContain(`at most ${TRIP_LIMIT} database pages per client in a window of ${s} seconds`);
     expect(record).toContain(`the per-client counts, keyed by the hash only: at most ${bound} clients`);
     expect(record).toContain("reduced at once to an HMAC-SHA-256 under a 32-byte key the process draws at start");
     expect(record).toContain("The address itself is not kept.");
+    expect(record).toContain("each interim page the check answers writes one level-40 line `overload_refused`");
+    expect(record).not.toContain("no line is written per request");
+    expect(record).toContain("The reason set is closed — exactly `over_share` and `over_share_no_address`");
     expect(record).toContain(`requests in a window of ${s} seconds`);
     expect(record).toContain(`requests no more than ${TRIP_LIMIT} such pages in ${s} seconds`);
     expect(record).toContain(`for at most ${bound} connections at a time`);
@@ -764,110 +737,124 @@ describe("#1205: a sitemap the digest did not answer serves its last list, never
 describe("#1205: a VERIFIED crawler reads on its own lane and is served under saturation", () => {
   const headers = (h: Record<string, string>): Headers => new Headers(h);
 
-  it("verified Googlebot: never challenged while saturated, and its reads go to the digest's search lane", async () => {
+  it("verified Googlebot (nginx's range check: search): never challenged while saturated, and its reads go to the digest's search lane", async () => {
     const d = deps({ saturated: true });
-    const h = { "user-agent": GOOGLEBOT, "x-forwarded-for": GOOGLE_IP, "x-vf-agent-class": "crawler" };
+    const h = { "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "search" };
     expect(await overloadGate(...page(h, "/de/station/hamburg-hbf"), "n", d)).toBeNull();
-    expect(await requestAgentClass(headers(h), d)).toBe("search");
+    expect(requestAgentClass(headers(h))).toBe("search");
   });
 
   it("an unverified claim of Googlebot (nginx: crawler, outside Google's ranges) is challenged under saturation and does not get the lane", async () => {
-    const d = deps({ saturated: true, ranges: noRanges });
+    const d = deps({ saturated: true });
     const h = { "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "crawler" };
-    expect((await overloadGate(...page(h, "/de/station/hamburg-hbf"), "n", d))?.status).toBe(503);
-    expect(await requestAgentClass(headers(h), d)).toBe("crawler");
+    expect((await overloadGate(...page(h, "/de/station/hamburg-hbf"), "n", d))?.status).toBe(429);
+    expect(requestAgentClass(headers(h))).toBe("crawler");
   });
 
-  it("#1205 review: nginx's search class without proof is not the search lane — SeznamBot from an address nobody can verify", async () => {
-    const r = countingResolver();
-    const d = deps({ saturated: true, resolver: r.r, ranges: noRanges });
+  it("#1205 review: nginx's search class for a UA it did not range-check is not the search lane — SeznamBot", () => {
     const seznam = { "user-agent": "SeznamBot/4.0", "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "search" };
-    expect(await requestAgentClass(headers(seznam), d)).toBe("crawler");
-    expect(await requestAgentClass(headers({ ...seznam, "user-agent": BROWSER }), d), "any UA nginx called search").toBe("crawler");
+    expect(requestAgentClass(headers(seznam))).toBe("crawler");
+    expect(requestAgentClass(headers({ ...seznam, "user-agent": BROWSER })), "any UA nginx called search").toBe("crawler");
   });
 
   it("#1205 review: the edge's marker x-vf-verified-bot: 1 is the search lane and never challenged; any other value does nothing", async () => {
-    const d = deps({ saturated: true, ranges: noRanges });
+    const d = deps({ saturated: true });
     const claude = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)";
     const h = { "user-agent": claude, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "crawler", [VERIFIED_BOT_HEADER]: "1" };
-    expect(await requestAgentClass(headers(h), d)).toBe("search");
+    expect(requestAgentClass(headers(h))).toBe("search");
     expect(await overloadGate(...page(h, "/de/station/hamburg-hbf"), "n", d)).toBeNull();
     for (const v of ["true", "0", "", "yes", "11", "1,1"]) {
       const hv = { ...h, [VERIFIED_BOT_HEADER]: v };
-      expect(await requestAgentClass(headers(hv), d), JSON.stringify(v)).not.toBe("search");
-      expect((await overloadGate(...page(hv, "/de/station/hamburg-hbf"), "n", d))?.status, JSON.stringify(v)).toBe(503);
+      expect(requestAgentClass(headers(hv)), JSON.stringify(v)).not.toBe("search");
+      expect((await overloadGate(...page(hv, "/de/station/hamburg-hbf"), "n", d))?.status, JSON.stringify(v)).toBe(429);
     }
   });
 
-  it("a client claiming no crawler keeps nginx's class and costs no lookup", async () => {
-    const r = countingResolver();
-    const d = deps({ saturated: true, resolver: r.r });
-    expect(await requestAgentClass(headers({ "user-agent": BROWSER, "x-forwarded-for": SPOOF_IP }), d)).toBeNull();
-    expect(await requestAgentClass(headers({ "user-agent": "SemrushBot/7", "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "seo" }), d)).toBe("seo");
-    expect(r.calls).toEqual([]);
+  it("a client claiming no crawler keeps nginx's class", () => {
+    expect(requestAgentClass(headers({ "user-agent": BROWSER, "x-forwarded-for": SPOOF_IP }))).toBeNull();
+    expect(requestAgentClass(headers({ "user-agent": "SemrushBot/7", "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "seo" }))).toBe("seo");
   });
 
-  it("#1205 review S1: not saturated, a fresh Googlebot address costs no lookup and no range fetch — a held verdict is read, none is made", async () => {
-    const r = countingResolver({ [GOOGLE_IP]: ["crawl-66-249-66-1.googlebot.com"], "crawl-66-249-66-1.googlebot.com": [GOOGLE_IP] });
-    let fetches = 0;
-    const counted: RangeFetch = (url, init) => (fetches++, rangesFixture(url, init));
-    const d = deps({ saturated: false, resolver: r.r, ranges: counted });
-    // nginx's range check failed (crawler) or was never made (a Googlebot UA nginx did not range-check would be crawler too)
-    const fresh = { "user-agent": GOOGLEBOT, "x-forwarded-for": GOOGLE_IP, "x-vf-agent-class": "crawler" };
-    expect(await requestAgentClass(headers(fresh), d)).toBe("crawler");
-    expect(await requestAgentClass(headers({ ...fresh, "user-agent": "Mozilla/5.0 (compatible; Applebot/0.1)" }), d)).toBe("crawler");
-    expect(r.calls, "resolver calls").toEqual([]);
-    expect(fetches, "range fetches").toBe(0);
-    expect(d.pressureAsks, "the pressure is asked, nothing else").toBe(2);
-    // nginx's own range check (`search` for a Google UA) is the lane without a lookup of ours
-    expect(await requestAgentClass(headers({ ...fresh, "x-vf-agent-class": "search" }), d)).toBe("search");
-    expect(r.calls).toEqual([]);
-    // a verdict held from a saturated moment is read when it is quiet again
-    const sat = deps({ saturated: true, resolver: r.r, ranges: counted });
-    expect(await requestAgentClass(headers(fresh), sat)).toBe("search");
-    const madeCalls = r.calls.length + fetches;
-    expect(madeCalls, "the saturated read did look").toBeGreaterThan(0);
-    const quiet = Object.assign(sat, { pressure: { saturated: () => Promise.resolve(false) } });
-    expect(await requestAgentClass(headers(fresh), quiet)).toBe("search");
-    expect(r.calls.length + fetches, "the quiet read looked nothing up").toBe(madeCalls);
+  // 2026-12-17 (prod: PerplexityBot from its published ranges refused `over_share`): nginx range-checks only Google's
+  // and Bing's claims for its `search` class; it classes Perplexity's and OpenAI's agents `crawler` (or none) and does
+  // not forward its range bit, so the shell can prove them only by the edge's marker
+  describe("PerplexityBot and OpenAI's agents: the marker proves them; nginx's class alone never does", () => {
+    const PPLX = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)";
+    const PPLX_USER = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)";
+    const OAI = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)";
+    const GPT = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.1; +https://openai.com/gptbot)";
+    const CHATGPT = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot";
+    const AGENTS = [PPLX, PPLX_USER, OAI, GPT, CHATGPT];
+
+    it("the range-checked list is exactly nginx's $vf_ua_verify claims: Google's and Bing's, none of these", () => {
+      expect(NGINX_RANGE_CHECKED.source).toBe("googlebot|google-inspectiontool|googleother|bingbot");
+      for (const ua of AGENTS) expect(NGINX_RANGE_CHECKED.test(ua), ua).toBe(false);
+    });
+
+    it("proved (the edge's marker): the search lane, never refused under saturation, whatever nginx's class", async () => {
+      const d = deps({ saturated: true });
+      for (const ua of AGENTS) {
+        for (const nginx of [{ "x-vf-agent-class": "crawler" }, {}]) {
+          const h = { "user-agent": ua, "x-forwarded-for": SPOOF_IP, ...nginx, [VERIFIED_BOT_HEADER]: "1" };
+          expect(requestAgentClass(headers(h)), ua).toBe("search");
+          expect(await overloadGate(...page(h, "/de/charging/enercity-1"), "n", d, undefined, "/[lang]/charging/[slug]"), ua).toBeNull();
+        }
+      }
+      expect(d.trip.counters().exemptVerified).toBe(2 * AGENTS.length);
+    });
+
+    it("unproved (no marker): the crawler lane, and past its share the 429, as nginx's crawler class or none", async () => {
+      const d = deps({ saturated: true });
+      for (const ua of AGENTS) {
+        for (const nginx of [{ "x-vf-agent-class": "crawler" }, {}]) {
+          const h = { "user-agent": ua, "x-forwarded-for": SPOOF_IP, ...nginx };
+          expect(requestAgentClass(headers(h)), ua).toBe("crawler");
+          expect((await overloadGate(...page(h, "/de/charging/enercity-1"), "n", d))?.status, ua).toBe(429);
+        }
+      }
+    });
+
+    it("a spoof nginx calls search by an unchecked engine's name beside the assistant's is not the lane (widening the list would lift it)", async () => {
+      const d = deps({ saturated: true });
+      const widened = new RegExp(`${NGINX_RANGE_CHECKED.source}|perplexitybot|perplexity-user|oai-searchbot|gptbot|chatgpt-user`, "i");
+      for (const ua of [`Applebot/0.1 ${PPLX}`, `SeznamBot/4.0 ${OAI}`, `DuckDuckBot/1.1 ${GPT}`]) {
+        const h = { "user-agent": ua, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "search" };
+        expect(requestAgentClass(headers(h)), ua).toBe("crawler");
+        expect((await overloadGate(...page(h, "/de/station/hamburg-hbf"), "n", d))?.status, ua).toBe(429);
+        // the mutant: the list widened to the assistants' names would take this spoof onto the lane
+        expect(widened.test(ua), ua).toBe(true);
+      }
+    });
   });
 
   // cross-repo(ops): the edge's $vf_ua_verify map is the private ops repository's configuration
   it.skip("#1205 review S1: nginx's range-checked claims are the same list as its $vf_ua_verify map", () => {});
 
-  it("#1205 review N6: Google's user-triggered fetchers are no range that makes `search` in the web's verifier", () => {
-    const google = CRAWLER_FAMILIES.find((f) => f.name === "google");
-    expect(google?.ranges.length).toBe(2);
-    expect(google?.ranges.join(" ")).not.toContain("user-triggered");
-  });
   // cross-repo(ops): the range generator and the edge's configuration are the private ops repository's
   it.skip("#1205 review N6: nor in the generator or either conf", () => {});
 
-  it("#1205 review S2: an SEO tool keeps nginx's seo class even when the edge vouches for it; a verified search engine or AI assistant is the lane, a verified training crawler is not (#1290)", async () => {
-    const r = countingResolver();
-    const d = deps({ saturated: true, resolver: r.r, ranges: noRanges });
+  it("#1205 review S2: an SEO tool keeps nginx's seo class even when the edge vouches for it; a verified search engine or AI assistant is the lane, a verified training crawler is not (#1290)", () => {
     for (const ua of ["Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)", "Mozilla/5.0 (compatible; SemrushBot/7~bl; +http://www.semrush.com/bot.html)"]) {
-      expect(await requestAgentClass(headers({ "user-agent": ua, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "seo", [VERIFIED_BOT_HEADER]: "1" }), d), ua).toBe("seo");
+      expect(requestAgentClass(headers({ "user-agent": ua, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "seo", [VERIFIED_BOT_HEADER]: "1" })), ua).toBe("seo");
     }
     const meta = "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)";
     // #1290 (owner 2026-11-12): a training crawler is no AI assistant — the crawler lane, however verified
-    expect(await requestAgentClass(headers({ "user-agent": meta, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "crawler", [VERIFIED_BOT_HEADER]: "1" }), d)).toBe("crawler");
+    expect(requestAgentClass(headers({ "user-agent": meta, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "crawler", [VERIFIED_BOT_HEADER]: "1" }))).toBe("crawler");
     const fetcher = "Mozilla/5.0 (compatible; meta-externalfetcher/1.1)";
-    expect(await requestAgentClass(headers({ "user-agent": fetcher, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "crawler", [VERIFIED_BOT_HEADER]: "1" }), d)).toBe("search");
-    expect(await requestAgentClass(headers({ "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "crawler", [VERIFIED_BOT_HEADER]: "1" }), d)).toBe("search");
-    expect(r.calls).toEqual([]);
+    expect(requestAgentClass(headers({ "user-agent": fetcher, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "crawler", [VERIFIED_BOT_HEADER]: "1" }))).toBe("search");
+    expect(requestAgentClass(headers({ "user-agent": GOOGLEBOT, "x-forwarded-for": SPOOF_IP, "x-vf-agent-class": "crawler", [VERIFIED_BOT_HEADER]: "1" }))).toBe("search");
   });
 
   // cross-repo(ops): the edge's $vf_ua_claimed map is the private ops repository's configuration
   it.skip("#1205 review S2: meta-externalagent is an AI crawler in nginx's map (the crawler class, which the edge's marker no longer lifts to the lane since #1290: a training crawler), no longer an SEO tool", () => {});
 
   it("the middleware runs the request under the address-checked class", () => {
-    expect(read("packages/web/src/middleware.ts")).toMatch(/const cls = await requestAgentClass\(context\.request\.headers, overloadDeps\(\)\);\s*return withAgentClass\(cls,/);
+    expect(read("packages/web/src/middleware.ts")).toMatch(/const cls = requestAgentClass\(context\.request\.headers\);\s*return withAgentClass\(cls,/);
   });
 
   it("#1205: the middleware hands the gate that same class, so a verified engine or assistant is never counted against a share", () => {
     const src = read("packages/web/src/middleware.ts");
-    expect(src).toMatch(/const interim = await overloadGate\(context\.request, context\.url, nonce, overloadDeps\(\), currentAgentClass\(\)\);/);
+    expect(src).toMatch(/const interim = await overloadGate\(context\.request, context\.url, nonce, overloadDeps\(\), currentAgentClass\(\), context\.routePattern\);/);
     // and the gate runs inside the class's scope: handle() is called from withAgentClass's callback
     expect(src).toMatch(/return withAgentClass\(cls, async \(\): Promise<Response> => \{\s*const response = await handle\(context, next\);/);
   });

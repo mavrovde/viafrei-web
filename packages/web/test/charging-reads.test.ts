@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache, ESSENTIAL_RETRIES, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, ENERGY_ALTERNATIVES_SHOWN, ENERGY_NEAR_M, nearOf } from "../src/blocks/charging-page.js";
-import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { speedCard as motorwaySpeedCard } from "../src/blocks/motorway-layers.js";
 import { readBlock, type BlockRead } from "../src/blocks/common.js";
 import { cellCentreOf, geodesicMetres, LORRY_CELL_DEG, LORRY_CELL_LIMIT, lorryRowsAt, mergedRows, PLACE_LIMITS, PLACE_RINGS_M, readLorry, readSpeedCell, renderPlaceCards, SPEED_CELL_MARGIN_M, speedCellOf } from "../src/blocks/place-cards.js";
@@ -119,9 +119,13 @@ describe("the API reads of one charging page", () => {
     expect(again).not.toContain("getDrivingRules");
     expect(again).not.toContain("listSpeedCameras");
     expect(again).not.toContain("describeLocation");
-    // the default rule's life (30 s) is past: the live reads are asked again
+    // the default rule's life (30 s) is past: the live reads on it are asked again; the parking and charging lists
+    // nearby (`/v1/parking-options`, `/v1/charging-options`) have their own fresh times (WEB_PARKING_FRESH_MS,
+    // WEB_CHARGING_FRESH_MS, two minutes by default) and are kept
     expect(again).toContain("getChargingSite");
-    expect(again).toHaveLength(14 - 3);
+    expect(again).not.toContain("listParkingOptions");
+    expect(again).not.toContain("listChargingOptions");
+    expect(again).toHaveLength(14 - 3 - 4);
   });
 
   it("a neighbouring site of the same speed cell, its page read next, does not ask the speed cameras again", async () => {
@@ -241,14 +245,15 @@ describe("a speed copy held across midnight", () => {
     const fixed = { ...tpl, id: "f", kind: "fixed", firstDay: null, lastDay: null, locationLabel: "Ringstraße Fest" };
     const held = (data: Record<string, unknown>): BlockRead => ({ data, meta: { ...(s.meta as unknown as BlockRead["meta"]), notesByFamily: {} }, heldMs: 0, stale: false });
 
-    it("yesterday's announced check is gone; the +n of rows the API left out is unchanged", () => {
+    it("yesterday's announced check is gone; the rows the API left out are said in words, never a bare +n", () => {
       // the API listed 3 of 7: 4 left out, whatever the card drops of the 3
       const html = motorwaySpeedCard("de", held({ official: [past, today, fixed], officialTotal: 7, osm: [], osmTotal: 0 }), night);
       expect(html).not.toContain("Ringstraße Sieben");
       expect(html).toContain("Ringstraße Acht");
       expect(html).toContain("Ringstraße Fest");
-      expect(all(html, ".pcard__note").map((n) => text(n))).toContain("+4");
-      expect(all(html, ".pcard__note").map((n) => text(n))).not.toContain("+5");
+      const notes = all(html, ".pcard__note").map((n) => text(n));
+      expect(notes).toContain(fill(BLOCKS_COPY.de.mw.panels.speedMore, { n: 4, m: 3 }));
+      expect(notes.filter((n) => /^\+\d+$/u.test(n))).toEqual([]);
     });
 
     it("only past checks and no OpenStreetMap rows: no card", () => {

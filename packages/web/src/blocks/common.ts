@@ -5,7 +5,7 @@
  * `meta.attribution` (and its notes from `meta.notes`), printed as it arrives; none is written here.
  */
 import { alwaysShownText, esc, foldWhole, PAGE_HEAD_COPY, shortSource, textOf } from "@viafrei/design";
-import type { ApiCache, CachedReadOptions } from "../api/cache.js";
+import type { ApiCache, CachedAnswer, CachedReadOptions } from "../api/cache.js";
 import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, type Attribution, type NowMeta } from "../home/germany-now.js";
 import { adapterLine, creditLine, looseNotes, type RenderContext } from "../home/tiles-render.js";
@@ -58,7 +58,11 @@ export function withRows(r: BlockRead, kept: readonly Readonly<Record<string, un
  * a read of the page's own, started before any card read when calls queue (`CachedReadOptions.first`).
  */
 export async function readBlock<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P> | undefined, o: Pick<CachedReadOptions, "timeoutMs" | "first" | "signal"> = {}): Promise<BlockRead | null> {
-  const answer = await cache.get<unknown>(path, params, { apiLang: apiLangFor(path, lang), ...o });
+  return blockReadOf(await cache.get<unknown>(path, params, { apiLang: apiLangFor(path, lang), ...o }));
+}
+
+/** A cached answer as a block reads it (`readBlock`): its data, meta and age, or null for no answer or an envelope without meta. */
+export function blockReadOf(answer: CachedAnswer<unknown>): BlockRead | null {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope;
   if (!isObj(e) || !isObj(e["meta"])) return null;

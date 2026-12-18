@@ -22,6 +22,7 @@ import { articleOf, cardAnchorOf, PLACE_REFRESH_SECONDS, STATION_REFRESH_SECONDS
 import { slugCardsFromApi } from "./place-api.js";
 import { resolveStationPageFromApi } from "./station-page.js";
 import { askAgain, RETRY_WAITS_MS } from "./fragment-retry.js";
+import { SETTINGS } from "./settings.js";
 
 export { CARD_REFRESH_ROUTE } from "./card-hooks.js";
 
@@ -37,7 +38,7 @@ export const CARD_REFRESH_HEADERS: Readonly<Record<string, string>> = {
  * cache (the digest's `stationLiveCacheControl` for a value read this instant); a choice is one person's board, and a
  * place card, or a place card of a station page, stays `private, no-cache`.
  */
-export const STATION_CARD_PUBLIC = "public, max-age=60, stale-while-revalidate=600, stale-if-error=600";
+export const STATION_CARD_PUBLIC = `public, max-age=${String(SETTINGS.stationCardMaxAgeS)}, stale-while-revalidate=${String(SETTINGS.stationCardSwrS)}, stale-if-error=${String(SETTINGS.stationCardSieS)}`;
 const isPublicCard = (origin: CardOrigin): boolean => "station" in origin && origin.area !== true && (origin.choice ?? "") === "";
 
 /** The validator the route sends: the card's HTML hashed (`"cd-<24 hex>"`). */
@@ -204,7 +205,7 @@ function failedLine(a, s) {
 function tell(a, how, result) {
   // #1081 D10: a filter's re-fetch is no refresh, and sends nothing
   if (how === "filter") return;
-  if (how === "auto" && Math.random() >= 0.1) return;
+  if (how === "auto" && Math.random() >= C.sample) return;
   try { document.dispatchEvent(new CustomEvent("vf:card-refresh", { detail: { card: a.id.replace(/^pcard-/, ""), how: how, result: result } })); } catch (e) {}
 }
 // 2.4.6 (item 3): a fold the person opened stays open through a swap — the board's "Weitere Abfahrten" closed every
@@ -306,7 +307,7 @@ function refresh(a, how, after) {
     s.busy = false;
     a.removeAttribute("aria-busy");
     if (s.again) { var g = s.again; s.again = null; s.etag = null; refresh(a, "filter", g); return; }
-    s.fails = Math.min(s.fails + 1, 3);
+    s.fails = Math.min(s.fails + 1, C.backoff);
     var said = failedLine(a, s);
     if (how !== "auto") say(said);
     plan(a);
@@ -569,8 +570,13 @@ document.addEventListener("vf:loaded", scan);
 scan();`;
 
 /** The refresh script for a page whose cards carry their fragment address. */
+/** A failed card's backoff doublings at most, and the share of automatic refreshes told to the consent island. */
+const REFRESH_BACKOFF_STEPS = SETTINGS.cardRefreshBackoffSteps;
+const REFRESH_EVENT_SAMPLE = SETTINGS.cardRefreshEventSample;
+
 export function cardRefreshScript(): string {
-  return `(${INLINE_SCRIPTS.refresh})();`;
+  // REFRESH_JS as the build minified it (`src/generated/inline-scripts.json`), its configuration the one argument
+  return `(${INLINE_SCRIPTS.refresh})(${JSON.stringify({ backoff: REFRESH_BACKOFF_STEPS, sample: REFRESH_EVENT_SAMPLE })});`;
 }
 
 /** Whether a fragment carries a card that refreshes in place. */

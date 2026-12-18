@@ -8,6 +8,7 @@ import { CARD_MORE_HEADERS, cardMoreRoute, cardPagerScript, carriesPager, motorw
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
+import { SETTINGS } from "../src/lib/settings.js";
 
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
 const api = () => ({ cache: createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ fields: "all" }).fetch, env: {} }), timeoutMs: 1000 });
@@ -27,8 +28,8 @@ describe("the card fragment route (#1061; rows #14 and #21 on viafrei-api)", () 
     for (const x of ["roads=1", "roads=x", "roads=100", "roadworks=2", "fuel=2", ""]) expect(placeOpenOf(q(x)), x).toBeNull();
   });
 
-  it("the pager script: the minified text, called with nothing; a page carries it only with a pager fold", () => {
-    expect(cardPagerScript()).toBe(`(${INLINE_SCRIPTS.pager})();`);
+  it("the pager script: the minified text, called with its reload wait (WEB_PAGER_RELOAD_MS); a page carries it only with a pager fold", () => {
+    expect(cardPagerScript()).toBe(`(${INLINE_SCRIPTS.pager})({"reload":${String(SETTINGS.pagerReloadMs)}});`);
     for (const x of ["data-more", "toggle", "vf-pager-live", "aria-live", "focus", "location.reload"]) expect(INLINE_SCRIPTS.pager, x).toContain(x);
     expect(carriesPager('<details class="pcard__more pager" data-more="/x">')).toBe(true);
     expect(carriesPager('<details class="pcard__more">')).toBe(false);
@@ -55,5 +56,12 @@ describe("the card fragment route (#1061; rows #14 and #21 on viafrei-api)", () 
     expect([changed.status, changed.headers.get("cache-control"), changed.headers.get("x-robots-tag")]).toEqual([409, "no-store", "noindex, nofollow"]);
     const none = await cardMoreRoute(new Request("https://viafrei.de/fragment/more?card=fuel&lang=de&road=A3&n=20&from=13"), api());
     expect([none.status, none.headers.get("cache-control")]).toEqual([404, "no-store"]);
+  });
+
+  it("web 0.12.11: a motorway step reads the whole list (the API's largest page), never the road page's one read of 0.12.8's size", async () => {
+    const m = createApiMock({ fields: "all" });
+    await cardMoreRoute(new Request("https://viafrei.de/fragment/more?card=jams&lang=uk&road=A3&n=9999&from=13"), { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 1000 });
+    const asked = m.calls.filter((c) => c.operationId === "getMotorwayConditions").map((c) => [c.url.searchParams.get("limit"), c.url.searchParams.get("lang")]);
+    expect(asked[0]).toEqual(["100", "uk"]);
   });
 });

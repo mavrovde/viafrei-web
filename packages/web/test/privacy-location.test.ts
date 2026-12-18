@@ -10,10 +10,10 @@ import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import { pinnedPath } from "./pinned-source.js";
+import { appFacts, appSource } from "./app-source.js";
 
 const REPO = new URL("../../../", import.meta.url);
-const read = (rel: string): string => readFileSync(new URL(pinnedPath(rel), REPO), "utf8");
+const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel, REPO), "utf8");
 const flat = (s: string): string => s.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
 const src = read("packages/web/src/components/LegalPrivacy.astro");
 const sec = flat(src.slice(src.indexOf('<h3 id="ort">'), src.indexOf("<h2>6. Kontaktaufnahme per E-Mail</h2>")));
@@ -43,8 +43,8 @@ describe("the privacy notice on the place (#564)", () => {
 
   describe("#1171: the one lookup with the precise position, said as the code does it", () => {
     const spot = read("packages/web/src/lib/spot.ts").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
-    const code = (t: string): string => t.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
-    const route = code(read("packages/digest/src/server/spot-route.ts"));
+    // what the route's code does NOT do, recorded from its compiled module with comments removed (fixtures/app-facts.json, #53)
+    const routeAbsent = appFacts("packages/digest/src/server/spot-route.ts")?.absent ?? [];
     const rule = read("packages/digest/src/analysis/spot.ts");
 
     it("the cards still get the ~500 m area alone", () => {
@@ -91,8 +91,9 @@ describe("the privacy notice on the place (#564)", () => {
       // the shell and the digest log by path or route template only, never the body (spot-route.test.ts, both packages, asserts the lines)
       expect(spot).not.toMatch(/logLine\(|console\./);
       expect((spot.match(/logFragmentFailure\(url,/g) ?? []).length).toBe(3);
-      expect(route).not.toMatch(/\blog\.|console\.|express\.json/);
-      expect(spot + route).not.toMatch(/insert into|writeFile|appendFile|cache\.set|\.set\(/);
+      expect(routeAbsent).toContain(String.raw`\blog\.|console\.|express\.json`);
+      expect(routeAbsent).toContain(String.raw`insert into|writeFile|appendFile|cache\.set|\.set\(`);
+      expect(spot).not.toMatch(/insert into|writeFile|appendFile|cache\.set|\.set\(/);
     });
   });
 
@@ -280,7 +281,7 @@ describe("the privacy notice on the place (#564)", () => {
     expect(island).toMatch(/if \(H\) \{\n      remember\(at, label, "manual", null, k\);/u);
     expect(island).toMatch(/list\.contains\(a\)[^\n]*\{\n\s*supersede\(\);\n\s*remember\(at, name, "manual", null, k\);\n\s*go\(href\);/u);
     // #1170: the same button, while the cards are the visitor's own position, adds that area to the recent places alone
-    expect(island).toMatch(/click\(mineBtn, \(\) => \{\n    const l = located\(\);\n    if \(l !== null\) \{[\s\S]{0,160}addRecent\(l, pillRaw\);[\s\S]{0,400}if \(!onPage \|\| cfg\.server\.at === null\) \{[\s\S]{0,60}remember\(cfg\.server\.at, /u);
+    expect(island).toMatch(/click\(mineBtn, \(\) => \{\n    const l = located\(\);\n    if \(l !== null\) \{[\s\S]{0,160}addRecent\(l, pillRaw\);[\s\S]{0,400}if \(!onPage \|\| SV\.at === null\) \{[\s\S]{0,60}remember\(SV\.at, /u);
     // and one entry is ADDED to the recent list in one place, addRecent(), called by remember() and that click alone (the
     // other two writes are the #706 month stamp and a chip's ×, which only keep or drop entries already there)
     expect((island.match(/addRecent\(/g) ?? []).length).toBe(3);

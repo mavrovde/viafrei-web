@@ -39,7 +39,10 @@ async function run(who: "crawler" | "person", next: (l: Locals) => () => Promise
   const headers: Record<string, string> = who === "crawler" ? { "user-agent": GOOGLEBOT, [VERIFIED_BOT_HEADER]: "1" } : { "user-agent": BROWSER };
   if (o.cookie === true) headers["cookie"] = "vf_place=koeln";
   const locals: Locals = {};
-  return onRequest({ request: new Request(url, { headers }), url, locals, routePattern: "/[lang]/place/[slug]" }, next(locals));
+  const r = await onRequest({ request: new Request(url, { headers }), url, locals, routePattern: "/[lang]/place/[slug]" }, next(locals));
+  // the page leaves as it renders, and a render is held once it has ended: read to its end, as the server does
+  await r.clone().text();
+  return r;
 }
 
 describe("#1205 review N7: the middleware holds only a verified crawler's own render, and replays it to a verified crawler", () => {

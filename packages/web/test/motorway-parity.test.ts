@@ -169,7 +169,7 @@ describe("the API path's road page has today's sections, in today's order", () =
     expect(first(html, "path.mw-line")).not.toBeNull();
     expect(html).toMatch(/<a class="map-link" href="#mw-c0">/u);
     expect(html).toContain('id="mw-c0"');
-    expect(html).toMatch(/<div class="place__cards mwk-grid" id="mw-cards"><section class="pcard mwk" id="mwk-closures"/u);
+    expect(html).toMatch(/<div class="place__cards mwk-grid" id="mw-cards"><section class="pcard mwk(?: mwk--cut)?" id="mwk-closures"/u);
     expect(html).toContain("Rettungsgasse");
     expect(all(html, '#mw-rules span[translate="no"]').map((e) => text(e))).toContain("§ 11 Abs. 2 StVO");
     expect(html).toContain("Geprüft am 19. September 2026");
@@ -314,6 +314,8 @@ describe("the service cards from the released motorway operations, with today's 
     const asked = m.calls.map((c) => c.url.pathname);
     for (const p of ["parking-options", "car-parks", "charging", "speed-cameras"]) expect(asked, p).toContain(`/v1/motorways/${ROAD}/${p}`);
     expect(asked.some((p) => /fuel/u.test(p))).toBe(false);
+    // review of #200: the speed blocks are asked at the API's most (200), so the card lists every location it has
+    expect(m.calls.find((c) => c.url.pathname.endsWith("/speed-cameras"))?.url.searchParams.get("limit")).toBe("200");
   });
 
   it("parking: today's groups (the Autohof first), each row's kind, name, spaces, the operator's reading, its junction, its map link and amenities; then OpenStreetMap's car parks with the ODbL offer", async () => {
@@ -393,7 +395,10 @@ describe("the service cards from the released motorway operations, with today's 
     const [official] = lisOf(card, "ul.motorway__list");
     expect(official).toContain("Probeort-Brücke");
     expect(official).toMatch(/· AK Probeort-12$/u);
-    expect(all(card, "p.pcard__note").map((e) => text(e))).toContain("+2");
+    // review of #200: the rows past the source's batch are said in words (1 given, 2 more not listed), never "+2"
+    const notes = all(card, "p.pcard__note").map((e) => text(e));
+    expect(notes).toContain(fill(c.mw.panels.speedMore, { n: 2, m: 1 }));
+    expect(notes).not.toContain("+2");
     expect(lisOf(card, ".pcard__osm")[0]).toMatch(/· AS Probeort-25$/u);
     expect(card).toMatch(/<div class="pcard__osm">[\s\S]*<p class="tile__licence">/u);
     const none = await servicesPage("de", { listMotorwaySpeedCameras: () => ok({ ...(speedA7() as object), data: { road: ROAD, official: [], officialTotal: 0, osm: [], osmTotal: 0 } }) });

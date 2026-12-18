@@ -41,11 +41,19 @@ const PLANT = "packages/web/src/lib/planted.ts";
 const judge = (plant: (root: string) => void): ReturnType<typeof checkBackends> => checkBackends(copy(plant));
 
 describe("the real tree", () => {
-  it("passes, and the CLI says how much it read and what is still pending (exit 0)", () => {
+  it("passes, and the CLI says how much it read and that no pending entry is left (exit 0; #55 removed the last)", () => {
     const r = spawnSync(process.execPath, [join(REPO, "scripts/check_backends.ts")], { encoding: "utf8" });
     expect(r.stderr).toBe("");
     expect(r.status).toBe(0);
-    expect(r.stdout).toMatch(/^✓ backends — \d{3,} runtime file\(s\), .* \d+ pending entr(?:y|ies) still to remove \(#\d+(?:, #\d+)*\)\n$/u);
+    expect(r.stdout).toMatch(/^✓ backends — \d{3,} runtime file\(s\), .*; no pending entry left\n$/u);
+  });
+  it("a pending entry still in use is counted with the issue that removes it", () => {
+    const v = judge((r) => {
+      edit(r, ALLOW_FILE, (s) => `${s}pending  module:node:dns/promises until=#55\n`);
+      put(r, PLANT, 'import { lookup } from "node:dns/promises";\nexport const go = lookup;\n');
+    });
+    expect(v.code).toBe(0);
+    expect(v.lines.at(-1)).toMatch(/; 1 pending entry still to remove \(#55\)$/u);
   });
 
   it("the CLI judges a copy through BACKENDS_ROOT and exits 1 on a planted backend", () => {
@@ -106,8 +114,9 @@ describe("AC1: a call to any other host or service, in code or configuration, fa
   });
 
   it("an allowed module is judged by its scope alone: in scope it passes, outside it fails once, never also as unlisted", () => {
-    const scoped = (r: string): void => { edit(r, ALLOW_FILE, (s) => s.replace("module:node:dns/promises until=#55", "module:node:dns/promises until=#55 scope=packages/web/src/lib/planted.ts")); };
-    expect(judge((r) => { scoped(r); put(r, PLANT, 'import { lookup } from "node:dns/promises";\nexport const go = lookup;\n'); }).code).toBe(1);
+    const scoped = (r: string): void => { edit(r, ALLOW_FILE, (s) => `${s}pending  module:node:dns/promises until=#55 scope=packages/web/src/lib/planted.ts\n`); };
+    // in scope it passes (before #55 this was 1: the shell's own crawler-verify.ts imported it, outside the planted scope)
+    expect(judge((r) => { scoped(r); put(r, PLANT, 'import { lookup } from "node:dns/promises";\nexport const go = lookup;\n'); }).code).toBe(0);
     const v = judge((r) => { scoped(r); put(r, "packages/web/src/lib/other.ts", 'import { lookup } from "node:dns/promises";\nexport const go = lookup;\n'); });
     const here = v.lines.filter((l) => l.includes("packages/web/src/lib/other.ts:1:"));
     expect(here).toEqual(["  ✗ packages/web/src/lib/other.ts:1: node:dns/promises is imported outside its scope in scripts/backends.allow"]);

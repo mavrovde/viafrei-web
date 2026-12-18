@@ -25,6 +25,9 @@
    stands above the grid at full width. A card hidden by the type filter carries the `hidden` attribute (D10). */
 .mwk-grid { margin-block: var(--s-3); }
 .mwk[hidden] { display: none; }
+/* a live card asked again by the browser (lib/motorway-retry.ts): the height of a folded list kept from the first
+   paint, so the card read a moment later does not push the page down */
+.mwk--retry { min-height: 16rem; }
 .mwk p { margin: 0; }
 .mwk__n { font-size: var(--fs-0); color: var(--fg-muted); white-space: nowrap; }
 .mwk .motorway__list { margin: 0; grid-template-columns: minmax(0, 1fr); }

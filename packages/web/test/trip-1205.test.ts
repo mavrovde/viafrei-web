@@ -7,7 +7,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { overloadGate, type OverloadDeps } from "../src/overload/challenge.js";
-import { createCrawlerVerifier, type RangeFetch, type Resolver } from "../src/overload/crawler-verify.js";
 import { createPassBook } from "../src/overload/pass.js";
 import { clientPart, createClientTrip, NO_ADDRESS, refusalLabel, TRIP_FLUSH_MS, TRIP_LIMIT, TRIP_WINDOW_MS, type ClientTrip, type Every } from "../src/overload/trip.js";
 import { clientIp } from "../src/location/client-ip.js";
@@ -23,16 +22,12 @@ const IP_A = "198.51.100.23";
 const IP_B = "198.51.100.77";
 const IP_V6 = "2001:db8::4f2a";
 
-const nf = (): Error => Object.assign(new Error("not found"), { code: "ENOTFOUND" });
-const nobody: Resolver = { reverse: () => Promise.reject(nf()), lookup: () => Promise.reject(nf()) };
-const noRanges: RangeFetch = () => Promise.reject(new Error("no network in a test"));
 
 function deps(o: { saturated?: { v: boolean }; trip?: ClientTrip } = {}): OverloadDeps & { trip: ClientTrip } {
   const sat = o.saturated ?? { v: true };
   return {
     pressure: { saturated: () => Promise.resolve(sat.v) },
     passes: createPassBook(),
-    crawlers: createCrawlerVerifier({ resolver: nobody, fetchRanges: noRanges }),
     clientIp,
     trip: o.trip ?? createClientTrip(),
   };
@@ -66,8 +61,8 @@ describe("#1205: a saturating client is the one refused", () => {
     const d = deps();
     const a = { "user-agent": BROWSER, "x-forwarded-for": IP_A };
     for (let i = 0; i < TRIP_LIMIT; i++) expect(await status(d, a), `A's page ${i + 1}`).toBe(200);
-    expect(await status(d, a), "A past its share").toBe(503);
-    expect(await status(d, a, "/en/station/koeln-hbf")).toBe(503);
+    expect(await status(d, a), "A past its share").toBe(429);
+    expect(await status(d, a, "/en/station/koeln-hbf")).toBe(429);
     // a second client with the SAME User-Agent (the key is the address, not the agent)
     expect(await status(d, { "user-agent": BROWSER, "x-forwarded-for": IP_B }), "client B").toBe(200);
     // a verified Google crawler (nginx's range check) and a verified AI assistant (the edge's marker), each from A's
@@ -81,24 +76,24 @@ describe("#1205: a saturating client is the one refused", () => {
       const u = new URL("http://shell/de/place/koeln");
       expect(await overloadGate(new Request(u, { headers: a }), u, "n", d, "search"), "class search").toBeNull();
     }
-    expect(await status(d, a), "A is still past its share").toBe(503);
+    expect(await status(d, a), "A is still past its share").toBe(429);
   });
 
   it("an unproven engine or assistant claim is counted like anybody — the exemption is the proof, not the name", async () => {
     const d = deps();
     const spoofG = { "user-agent": GOOGLEBOT, "x-forwarded-for": IP_A, "x-vf-agent-class": "crawler" };
     for (let i = 0; i < TRIP_LIMIT; i++) expect(await status(d, spoofG)).toBe(200);
-    expect(await status(d, spoofG), "a Googlebot claim outside Google's ranges").toBe(503);
+    expect(await status(d, spoofG), "a Googlebot claim outside Google's ranges").toBe(429);
     const spoofC = { "user-agent": CLAUDEBOT, "x-forwarded-for": IP_B, "x-vf-agent-class": "crawler", [VERIFIED_BOT_HEADER]: "0" };
     for (let i = 0; i < TRIP_LIMIT; i++) expect(await status(d, spoofC)).toBe(200);
-    expect(await status(d, spoofC), "a ClaudeBot claim without the marker").toBe(503);
+    expect(await status(d, spoofC), "a ClaudeBot claim without the marker").toBe(429);
   });
 
   it("an SEO tool the edge vouches for is no search engine: past its share it is refused", async () => {
     const d = deps();
     const semrush = { "user-agent": SEMRUSH, "x-forwarded-for": IP_A, "x-vf-agent-class": "seo", [VERIFIED_BOT_HEADER]: "1" };
     for (let i = 0; i < TRIP_LIMIT; i++) expect(await status(d, semrush)).toBe(200);
-    expect(await status(d, semrush)).toBe(503);
+    expect(await status(d, semrush)).toBe(429);
   });
 
   it("the share runs in a window: after it, the client starts again", async () => {
@@ -106,9 +101,9 @@ describe("#1205: a saturating client is the one refused", () => {
     const d = deps({ trip: createClientTrip({ now: () => t }) });
     const a = { "user-agent": BROWSER, "x-forwarded-for": IP_A };
     for (let i = 0; i < TRIP_LIMIT; i++) await ask(d, a);
-    expect(await status(d, a)).toBe(503);
+    expect(await status(d, a)).toBe(429);
     t += TRIP_WINDOW_MS - 1;
-    expect(await status(d, a), "inside the window").toBe(503);
+    expect(await status(d, a), "inside the window").toBe(429);
     t += 1;
     expect(await status(d, a), "a new window").toBe(200);
   });
@@ -119,7 +114,7 @@ describe("#1205: a saturating client is the one refused", () => {
     const d = deps({ saturated: sat, trip });
     const a = { "user-agent": BROWSER, "x-forwarded-for": IP_A };
     for (let i = 0; i <= TRIP_LIMIT; i++) await ask(d, a);
-    expect(await status(d, a)).toBe(503);
+    expect(await status(d, a)).toBe(429);
     expect(trip.counters().clients).toBe(1);
     sat.v = false;
     for (let i = 0; i < 3 * TRIP_LIMIT; i++) expect(await status(d, a)).toBe(200);
@@ -211,7 +206,7 @@ describe("#1205: every refusal is counted by class and written hourly, never by 
     expect(c.pass).toBe(0);
   });
 
-  it("no line per request; once an hour the counts are info lines, and an hour with nothing writes nothing", async () => {
+  it("no line per served request, one per refusal; once an hour the counts are info lines, and an hour with nothing writes nothing", async () => {
     const h = hourly();
     const d = deps({ trip: createClientTrip({ every: h.every }) });
     expect(h.ms()).toBe(TRIP_FLUSH_MS);
@@ -221,7 +216,11 @@ describe("#1205: every refusal is counted by class and written hourly, never by 
       for (let i = 0; i < TRIP_LIMIT + 2; i++) await ask(d, semrush);
       await ask(d, { "user-agent": GOOGLEBOT, "x-forwarded-for": IP_B, "x-vf-agent-class": "search" });
     });
-    expect(during, "P5: nothing is written per request").toEqual([]);
+    // a served or exempt request writes nothing (P5); each refusal writes its one line (never hide a refusal)
+    expect(during.map((l) => (JSON.parse(l) as { kind: string; agent?: string }))).toEqual([
+      expect.objectContaining({ kind: "overload_refused", agent: "seo:semrushbot" }),
+      expect.objectContaining({ kind: "overload_refused", agent: "seo:semrushbot" }),
+    ]);
     const lines = await captured(() => Promise.resolve(h.fire()));
     const parsed = lines.map((l) => JSON.parse(l) as { level: number; kind: string; key: string; count?: number });
     expect(parsed.every((p) => p.level === 30 && p.kind === "overload_trip")).toBe(true);
@@ -248,7 +247,7 @@ describe("#1205: every refusal is counted by class and written hourly, never by 
     const keyOf = (ip: string): string => createHmac("sha256", secret).update(clientPart(ip)).digest("base64url").slice(0, 22);
     const needles = [IP_A, IP_B, IP_V6, "2001:db8", "198.51.100", "10.0.0.1", "Mozilla", "ExaSearchBot", "curl/8.0", "SemrushBot/7", secret.toString("hex"), secret.toString("base64url"), keyOf(IP_A), keyOf(IP_B), keyOf(IP_V6)];
     for (const needle of needles) expect(text, needle).not.toContain(needle);
-    for (const l of lines) for (const k of Object.keys(JSON.parse(l) as object)) expect(["level", "time", "kind", "key", "count", "msg"]).toContain(k);
+    for (const l of lines) for (const k of Object.keys(JSON.parse(l) as object)) expect(["level", "time", "kind", "key", "count", "status", "reason", "agent", "msg"]).toContain(k);
   });
 
   it("the label is the class and, from our closed lists only, the family", () => {

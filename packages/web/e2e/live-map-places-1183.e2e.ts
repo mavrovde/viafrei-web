@@ -41,6 +41,26 @@ const vb = (page: Page, id: string): Promise<string> => page.$eval(`#${id} svg.m
 const roads = (page: Page, id: string): Promise<string[]> => page.$$eval(`#${id} .lmap__roads path`, (ps) => ps.map((p) => p.id));
 
 describe("#1183 part 5: the one live map on the Land, road and home pages", () => {
+  it("a Land page: the map does not move when the controls show (the row keeps its room until the overlay answers)", async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    // the overlay answers late, as on a real line: the first paint is before the controls show
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((ok) => (release = ok));
+    await page.route(/\/fragment\/motorway-overlay/u, async (r) => {
+      await held;
+      await r.continue();
+    });
+    await page.goto(`${BASE}/de/state/bayern`, { waitUntil: "load" });
+    const top = (): Promise<number> => page.$eval("#lmap-land svg.motorway-overview__svg", (e) => Math.round(e.getBoundingClientRect().top + window.scrollY));
+    expect(await page.$eval("#lmap-land", (f) => f.classList.contains("lmap--live"))).toBe(false);
+    const before = await top();
+    release();
+    await page.waitForSelector("#lmap-land.lmap--live", { timeout: 4000 });
+    expect(await page.$eval("#lmap-land .lmap__bar", (e) => (e as HTMLElement).hidden)).toBe(false);
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+    await page.close();
+  });
+
   it("a Land page: the live map cropped to the Land, live, its dots under its own ids", async () => {
     const page = await browser.newPage();
     await page.goto(`${BASE}/de/state/bayern`);

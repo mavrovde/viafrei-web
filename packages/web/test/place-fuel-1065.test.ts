@@ -67,7 +67,7 @@ describe("/fragment/place-fuel (#1065, the motorway page's M16)", () => {
     const lib = readFileSync(join(SRC, "blocks", "place-fuel.ts"), "utf8");
     expect(lib).toContain("const person = PLACE_FUEL_FRAGMENT_ON && personAsks(");
     const block = readFileSync(join(SRC, "components", "PlaceBlock.astro"), "utf8");
-    expect(block).toContain("const fuelScript = PLACE_FUEL_FRAGMENT_ON && place !== null;");
+    expect(block).toContain("const fuelScript = PLACE_FUEL_FRAGMENT_ON && (place !== null || deferred !== null);");
     expect(block).toContain("{fuelScript && <script is:inline set:html={placeFuelScript()} />}");
   });
 

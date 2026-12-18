@@ -173,7 +173,6 @@
       },
       "listsHead": "Afsluitingen, files en wegwerkzaamheden op de {road}",
       "noneHere": "geen",
-      "more": "en nog {n} – je AI-assistent noemt ze allemaal",
       "landFrom": "vanaf hier {land}",
       "length": "ongeveer {km} langs de punten van de Location Code List (schematisch)"
     },
@@ -242,7 +241,8 @@
       "refBlock": "Bruggen en grenzen",
       "checked": "gecontroleerd {t}",
       "never": "nog niet gelezen",
-      "onAsk": "prijzen op aanvraag"
+      "onAsk": "prijzen op aanvraag",
+      "speedMore": "De bron levert {m} locaties tegelijk; nog {n} op deze snelweg staan niet in de lijst."
     },
     "ampel": {
       "head": "Verkeerslicht voor de {road}",
@@ -372,9 +372,7 @@
       "along": "langs de snelweg",
       "none": "Hier hebben we geen parkeerplaats.",
       "error": "De parkeerplaatsen zijn nu niet leesbaar.",
-      "cap": "Getoond: {n} van {m} – eerst die met vrije plaatsen, daarna in volgorde langs de weg. Kies een traject om alles te zien.",
       "noLive": "Geen aantal vrije plaatsen: de exploitant meldt er geen.",
-      "osmCap": "Getoond: {n} van {m}, in volgorde langs de weg. Kies een traject om alles te zien.",
       "osm": "Meer parkeerplaatsen en parkeergarages volgens OpenStreetMap",
       "offer": "Deze gegevens komen uit onze database die is afgeleid van OpenStreetMap. Een volledige, machineleesbare kopie (CSV) onder de ODbL 1.0 sturen we op verzoek gratis – contactgegevens in het {link}.",
       "offerLink": "colofon",
@@ -391,7 +389,6 @@
       "error": "De laadstations zijn nu niet leesbaar.",
       "none": "Hier hebben we geen laadstation.",
       "read": "Laadstations gelezen {t}; de status van elk punt met zijn eigen tijd.",
-      "cap": "Getoond: {n} van {m} – eerst die met een vrij laadpunt, daarna in volgorde langs de weg. Kies een traject om alles te zien.",
       "anchors": "Laadstations binnen {d} van de aansluitingen en verzorgingsplaatsen."
     },
     "fuel": {
@@ -415,7 +412,6 @@
       "none": "Autobahn GmbH kondigt voor de komende {d} dagen geen volledige afsluiting op deze snelweg aan (stand {t}).",
       "noneStretch": "Autobahn GmbH kondigt voor de komende {d} dagen geen volledige afsluiting op dit traject aan (stand {t}); hef de selectie op voor de hele snelweg.",
       "from": "vanaf {t}",
-      "more": "en nog {n} – je AI-assistent noemt ze allemaal",
       "error": "De geplande afsluitingen zijn nu niet leesbaar.",
       "n": {
         "one": "{n} geplande volledige afsluiting",
@@ -647,7 +643,6 @@
       "alsoBy": "ook gemeld door: {list}",
       "none": "Geen verkeersmelding van politie of deelstaten op de {road} in de bronnen die we lezen.",
       "error": "De verkeersmeldingen van politie en deelstaten konden nu niet worden gelezen.",
-      "more": "Meer meldingen: {n} — ze tellen mee in het verkeerslicht.",
       "truncated": "Op deze snelweg zijn meer meldingen dan de pagina in één keer leest; de lijst is onvolledig.",
       "coverage": "Actuele verkeersmeldingen van politie en deelstaten lezen we hier voor: {held}.",
       "coverageMissing": "Voor {missing} hebben we geen actuele eigen bron van de politie — daar is het verkeerslicht hoogstens geel.",
@@ -682,7 +677,6 @@
       "bw": "Vaste omleiding {u}",
       "between": "van {a} naar {b}",
       "coverage": "Bewegwijzerde omleidingen tonen we hier voor Noordrijn-Westfalen, Baden-Württemberg en Hamburg. De omleidingsroutes van Sleeswijk-Holstein hebben we ook, maar ze zijn aan geen enkele snelweg gekoppeld. Omleidingen geven het verkeerslicht geen kleur.",
-      "moreBw": "Meer vaste omleidingen op deze snelweg: {n}.",
       "signed": "Bewegwijzerde omleidingen",
       "hhHead": "Bewegwijzerde omleidingen voor snelwegverkeer in de buurt (borden 460/455)",
       "nearest": "dichtstbijzijnde traject: {street}"
@@ -954,7 +948,7 @@
       },
       "spaces": "plaatsen: {n}",
       "truck": "vrachtwagenplaatsen: {n}",
-      "noLive": "Live bezetting alleen waar de exploitant die publiceert — vraag het je assistent.",
+      "noLive": "Live bezetting alleen waar de exploitant die publiceert.",
       "free": "{n} vrij",
       "pct": "{p}% bezet",
       "full": "vol",
@@ -1668,7 +1662,6 @@
       "head": "Op korte termijn geplande wegwerkzaamheden (planning van de Autobahn GmbH)",
       "planned": "gepland {span}",
       "now": "volgens planning nu, {span}",
-      "more": "+{n} meer",
       "note": "Wegwerkzaamheden van korte duur worden op korte termijn gepland en vaak gewijzigd; ze vervangen noch een vergunning voor exceptioneel en zwaar transport noch de routecontrole vóór vertrek (onze vertaling van de opmerking van de uitgever)."
     },
     "longHead": "Volledige afsluitingen langer dan een dag",
@@ -1840,19 +1833,18 @@
     "terms": "gebruiksvoorwaarden",
     "noScript": "De bezetting wordt pas na de klik geladen; daarvoor is JavaScript nodig.",
     "loading": "Bezetting laden …",
-    "error": "De bezetting is nu niet beschikbaar.",
-    "none": "Voor deze vrachtwagenparkeerplaatsen is nu geen bezetting gemeld.",
-    "notice": "De gegevens kunnen onnauwkeurig, onvolledig of verouderd zijn; geen garantie. De {terms} van ViaFrei, deel 2, zijn van toepassing."
+    "notice": "Bezetting van vrachtwagenparkeerplaatsen: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. De gegevens kunnen onnauwkeurig, onvolledig of verouderd zijn; geen garantie. De gebruiksvoorwaarden van ViaFrei, deel 2, zijn van toepassing: {url}"
   },
   "pager": {
     "more": "Meer vertrektijden",
     "loaded": "Meer vertrektijden geladen",
     "end": "Volgens de dienstregeling geen vertrekken meer tot {t}",
-    "limit": "Vraag uw AI-assistent met ViaFrei naar verdere vertrektijden",
+    "limit": "Vertrektijden getoond tot {t}",
     "refreshed": "Gegevens bijgewerkt, lijst opnieuw geladen",
     "failed": "Kon niet worden geladen – open opnieuw om het nog eens te proberen",
     "listNext": "Volgende {k} ({a}–{b} van {n})",
     "listShow": "Toon meldingen {a}–{b}",
+    "listAll": "Toon alle meldingen",
     "listEnd": "Einde van de lijst ({n} meldingen)",
     "listLoaded": "{k} meldingen extra geladen"
   },

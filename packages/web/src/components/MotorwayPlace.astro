@@ -36,10 +36,11 @@
 import { t } from "../i18n/index.js";
 import GermanyNote from "./GermanyNote.astro";
 import { motorwayHeaderPlace } from "../lib/header-place.js";
-import { islandScript } from "../location/island.js";
+import { islandLoader } from "../location/island.js";
 import { islandLabels } from "../location/labels.js";
 import type { Lang } from "../site/pages.js";
 import { AROUND_CHIPS_KM, AROUND_DEFAULT_KM, AROUND_MAX_KM, AROUND_MIN_KM } from "../lib/motorway-around.js";
+import { SETTINGS } from "../lib/settings.js";
 
 interface Props {
   lang: Lang;
@@ -65,15 +66,20 @@ const { lang, road, radiusKm, server, html, usedGeoIp, stretch, layers = null } 
 const follow = true;
 Astro.locals.hasScript = true;
 const shown = html !== null && server.at !== null;
-const script = islandScript({
+const script = islandLoader({
   lang,
   server: shown ? server : { source: server.source === "outside" || server.source === "germany" ? server.source : "none", at: null, label: null },
   labels: islandLabels(lang),
   cell: { lat: 0, lon: 0 },
-  around: { road, r: radiusKm, s: stretch, l: layers, follow, rd: AROUND_DEFAULT_KM },
+  around: { road, r: radiusKm, s: stretch, l: layers, follow },
 });
+/** How long the radius control rests before the surroundings are asked once (`WEB_AROUND_SLIDER_DEBOUNCE_MS`). */
+const AROUND_SLIDER_MS = SETTINGS.aroundSliderDebounceMs;
 const labels = {
   rd: AROUND_DEFAULT_KM,
+  rMin: AROUND_MIN_KM,
+  rMax: AROUND_MAX_KM,
+  restMs: AROUND_SLIDER_MS,
   upd: t(lang, "place.motorway.updating"),
   fail: t(lang, "place.motorway.failed"),
   follow,
@@ -156,7 +162,7 @@ const labels = {
       }
       function apply(r) {
         if (timer !== null) { clearTimeout(timer); timer = null; }
-        if (!(r >= 1 && r <= 100) || r === cur) return;
+        if (!(r >= rMin && r <= rMax) || r === cur) return;
         cur = r;
         refocus = focusedPart();
         try {
@@ -175,7 +181,7 @@ const labels = {
       function later(r) {
         mark(r);
         if (timer !== null) clearTimeout(timer);
-        timer = setTimeout(function () { apply(r); }, 250);
+        timer = setTimeout(function () { apply(r); }, restMs);
       }
       chips.forEach(function (b) { b.addEventListener("click", function () { var r = Number(b.value); mark(r); apply(r); }); });
       // A drag (input) and a key press (input AND change, in Chromium) alike ask once the slider has rested 250 ms.

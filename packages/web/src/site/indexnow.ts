@@ -12,6 +12,7 @@
  * neither the sitemap nor `scripts/site-pages.txt`.
  */
 import { stagingOf } from "../lib/staging.js";
+import { SETTINGS } from "../lib/settings.js";
 
 /** IndexNow's own key rule: 8 to 128 characters of a-z, A-Z, 0-9 and `-`. */
 export const INDEXNOW_KEY_RE = /^[A-Za-z0-9-]{8,128}$/;
@@ -26,7 +27,7 @@ export function indexNowKey(env: Readonly<Record<string, string | undefined>> = 
   return INDEXNOW_KEY_RE.test(key) ? key : undefined;
 }
 
-const KEY_HEADERS = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } as const;
+const KEY_HEADERS = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": `public, max-age=${String(SETTINGS.discoveryMaxAgeS)}` } as const;
 
 /**
  * The answer for `/<name>.txt`: 200 with exactly the key when `name` IS the

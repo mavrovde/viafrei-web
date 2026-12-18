@@ -21,6 +21,7 @@ import { placeIsland } from "../src/location/island.js";
 import { askAgain } from "../src/lib/fragment-retry.js";
 import { AGES_JS, FILTER_JS } from "../src/lib/motorway-filter.js";
 import { PAGER_JS } from "../src/lib/card-more.js";
+import { CARD_RETRY_JS } from "../src/lib/motorway-retry.js";
 import { TOPICS_JS } from "../src/lib/topic-filter.js";
 import { REFRESH_JS } from "../src/lib/card-refresh.js";
 import { SID_JS } from "../src/lib/sid.js";
@@ -41,9 +42,9 @@ export function inlineSources(): Readonly<Record<InlineScriptName, string>> {
     retry: `(${askAgain.toString()})`,
     filter: `(function (C) {\n${FILTER_JS}\n})`,
     ages: `(function (C) {\n${AGES_JS}\n})`,
-    pager: `(function () {\n${PAGER_JS}\n})`,
+    pager: `(function (C) {\n${PAGER_JS}\n})`,
     topics: `(${TOPICS_JS})`,
-    refresh: `(function () {\n${REFRESH_JS}\n})`,
+    refresh: `(function (C) {\n${REFRESH_JS}\n})`,
     sid: `(function () {\n${SID_JS}\n})`,
     evf: `(function () {\n${EVF_JS}\n})`,
     placehead: `(${PLACEHEAD_JS})`,
@@ -56,6 +57,7 @@ export function inlineSources(): Readonly<Record<InlineScriptName, string>> {
     recent: `(function () {\n${RECENT_KINDS_JS}\n})`,
     reload: `(${autoReload.toString()})`,
     connecthow: `(${openConnectHow.toString()})`,
+    mwretry: `(function () {\n${CARD_RETRY_JS}\n})`,
   };
 }
 

@@ -15,6 +15,7 @@ import { contextOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { lorryOfferHtml, lorryWhatHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
+import { mapPart } from "./map-app.js";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const arr = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
@@ -74,7 +75,10 @@ function itemHtml(lang: Lang, x: Record<string, unknown>): string {
   const dir = direction === null ? "" : fillHtml(BLOCKS_COPY[lang].place.lorry.direction, { dir: `${esc(q[0] ?? "")}${nameHtml(direction)}${esc(q[1] ?? "")}` });
   const whereHtml = [where === "" ? "" : nameHtml(where), dir].filter((s) => s !== "").join(", ");
   const m = num(x["distanceM"]);
-  return `<li>${lorryWhatHtml(lang, x)}${whereHtml === "" ? "" : ` — ${whereHtml}`}${m === null ? "" : `, ${esc(distanceText(lang, m))}`}</li>`;
+  const wherePart = whereHtml === "" ? "" : ` — ${whereHtml}`;
+  const distPart = m === null ? "" : `, ${esc(distanceText(lang, m))}`;
+  const mapHtml = isObj(x["location"]) ? mapPart(lang, num(x["location"]["lat"]), num(x["location"]["lon"])) : "";
+  return `<li>${lorryWhatHtml(lang, x)}${wherePart}${distPart}${mapHtml}</li>`;
 }
 
 /** A road card's lorry block from its answer's `data.lorry`; nothing when the answer has none, or no network covers the point. */

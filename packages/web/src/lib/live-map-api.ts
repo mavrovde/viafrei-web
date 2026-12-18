@@ -13,6 +13,11 @@ import { esc } from "./answer-html.js";
 import { isLang } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { homeMapFold, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "./live-map.js";
+import { SETTINGS } from "./settings.js";
+
+/** A picked area's overlay max-age (`WEB_LIVE_MAP_OVERLAY_MAX_AGE_S`), and a base layer's (`WEB_MAP_LAYER_MAX_AGE_S`). */
+const OVERLAY_MAX_AGE_S = SETTINGS.liveMapOverlayMaxAgeS;
+const MAP_LAYER_MAX_AGE_S = SETTINGS.mapLayerMaxAgeS;
 
 export type MapApi = { readonly cache: ApiCache; readonly timeoutMs: number };
 
@@ -61,7 +66,7 @@ export async function motorwayOverlayFromApi(req: Request, api: MapApi): Promise
   if (x === null) return h === null ? empty(504) : empty(503, { "retry-after": "1" });
   const body = JSON.stringify(overlayPayload(lang, x));
   if (!isOverlay(body)) return empty(502);
-  return send(req, body, "ov", { "content-type": "application/json; charset=utf-8", "x-robots-tag": "noindex", "cache-control": h === null ? "no-cache" : "private, max-age=600" });
+  return send(req, body, "ov", { "content-type": "application/json; charset=utf-8", "x-robots-tag": "noindex", "cache-control": h === null ? "no-cache" : `private, max-age=${String(OVERLAY_MAX_AGE_S)}` });
 }
 
 /** GET `/fragment/map-layer?l=rail|kreise&lang=<l>` from the API: the rail lines with the stations read, the Kreise (the site's asset). */
@@ -87,7 +92,7 @@ export async function mapLayerFromApi(req: Request, api: MapApi): Promise<Respon
     body = railLayerSvg(lang, st.data);
   }
   if (!isGeoLayer(l, body)) return empty(502);
-  return send(req, body, l, { "content-type": "image/svg+xml; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "public, max-age=86400" });
+  return send(req, body, l, { "content-type": "image/svg+xml; charset=utf-8", "x-robots-tag": "noindex", "cache-control": `public, max-age=${String(MAP_LAYER_MAX_AGE_S)}` });
 }
 
 const SA_LICENCE = "CC BY-SA 4.0";

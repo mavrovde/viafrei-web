@@ -11,19 +11,20 @@ import { BLOCKS_COPY } from "../blocks/copy.js";
 import type { Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
 import { stationPath } from "../site/stations.js";
+import { SETTINGS } from "./settings.js";
 
 /** The public route of a card's refresh (the digest's `CARD_FRAGMENT_PATH`). */
 export const CARD_REFRESH_ROUTE = "/fragment/card";
 
 /** The place cards' cadences, seconds (the digest's `CARD_REFRESH_SECONDS`); null: refreshed by hand only. */
 export const PLACE_REFRESH_SECONDS: Readonly<Record<string, number | null>> = {
-  ampel: 120,
-  stations: 60,
-  roads: 120,
-  motorways: 120,
-  charging: 300,
-  parking: 300,
-  warnings: 300,
+  ampel: SETTINGS.cardRefreshRoadsS,
+  stations: SETTINGS.cardRefreshDeparturesS,
+  roads: SETTINGS.cardRefreshRoadsS,
+  motorways: SETTINGS.cardRefreshRoadsS,
+  charging: SETTINGS.cardRefreshStatesS,
+  parking: SETTINGS.cardRefreshStatesS,
+  warnings: SETTINGS.cardRefreshStatesS,
   lorry: null,
   groceries: null,
   health: null,
@@ -38,7 +39,15 @@ export const PLACE_REFRESH_SECONDS: Readonly<Record<string, number | null>> = {
 };
 
 /** A station page's live cards' cadences, seconds (the digest's `STATION_LIVE_REFRESH_SECONDS`). */
-export const STATION_REFRESH_SECONDS: Readonly<Record<string, number>> = { board: 60, arrivals: 60, alerts: 120, nearby: 60, lifts: 300, platforms: 300, around: 300 };
+export const STATION_REFRESH_SECONDS: Readonly<Record<string, number>> = {
+  board: SETTINGS.cardRefreshDeparturesS,
+  arrivals: SETTINGS.cardRefreshDeparturesS,
+  alerts: SETTINGS.cardRefreshRoadsS,
+  nearby: SETTINGS.cardRefreshDeparturesS,
+  lifts: SETTINGS.cardRefreshStatesS,
+  platforms: SETTINGS.cardRefreshStatesS,
+  around: SETTINGS.cardRefreshStatesS,
+};
 
 /** Where the cards come from: a place page's slug, a station page's live cards, or the place cards of a station's position. */
 export type CardOrigin = { readonly place: string } | { readonly station: string; readonly area?: true; readonly choice?: string };

@@ -128,9 +128,12 @@ describe("one station page's reads and permits", () => {
     const single = await run(false);
     expect(bundled.ops.length).toBe(12);
     expect(single.ops.length - bundled.ops.length).toBeGreaterThanOrEqual(11);
-    // at most the station's nine card-lane reads and the bundle's permits; the single reads want 20 at once
+    // at most the station's nine card-lane reads and the bundle's permits; the single reads want 19 at once (20 before
+    // 0.12.15: a read now gives its permit back once its body's bytes are in, before this process parses them, so the
+    // first answered single read's permit is free before the last one is asked)
     expect(bundled.spy.peak()).toBeLessThanOrEqual(9 + PLACE_CARDS_BUNDLE_PERMITS);
-    expect(single.spy.peak()).toBeGreaterThanOrEqual(20);
+    expect(single.spy.peak()).toBeGreaterThanOrEqual(19);
+    expect(single.spy.peak()).toBeGreaterThan(bundled.spy.peak());
   });
 
   it("renders the same page and the same place cards either way", async () => {

@@ -32,6 +32,7 @@ import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from 
 import { standOf as answerStand, type Attribution } from "../home/germany-now.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
+import { boardFold, instantOf, nextOf, STATION_BOARD_STEPS, windowMinutesOf, type BoardMoreAsk } from "./station-board-more.js";
 import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
 import { LOCATION_PATH, whereaboutsOf } from "./charging-page.js";
 import { chargingItems, listedRoadSituations, nearbyQuery, parkingRow } from "./place-cards.js";
@@ -63,10 +64,24 @@ export const BOARD_SHOWN = 10;
  */
 export const STATION_NEARBY = { stopsM: 400, modes: ["subway", "tram", "bus"], stops: 8, shown: 3, roadsInM: 300, roadsOutM: 600, roads: 20 } as const;
 export const STATION_PARKING_CHARGING_M = 500;
-/** How many parking sites the station page asks for (its own read, unchanged by the place cards' ring rule). */
-export const STATION_PARKING_LIMIT = 5;
-/** The rows each half lists, nearest first (today's `CARD_ROWS`, the place cards' own). */
+/**
+ * How many parking sites the station page asks for in its ring (`WEB_STATION_PARKING_ROWS`, the API's most), so the
+ * card lists every one (review of #200: no card lists fewer than exist).
+ */
+export const STATION_PARKING_LIMIT = SETTINGS.stationParkingRows;
+/** The rows each half shows open, nearest first (today's `CARD_ROWS`, the place cards' own); the rest sit in its fold. */
 export const STATION_AROUND_ROWS = 3;
+
+/**
+ * A half's list (review of #200, the all-cards rule): its first `STATION_AROUND_ROWS` rows open, every other row in a
+ * fold under "Alle n zeigen", so the card lists each site it read and none is held back.
+ */
+export function aroundListHtml(lang: Lang, items: readonly string[]): string {
+  const open = items.slice(0, STATION_AROUND_ROWS);
+  const rest = items.slice(STATION_AROUND_ROWS);
+  const fold = rest.length === 0 ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: items.length }))}</summary><ul class="pcard__list">${rest.join("")}</ul></details>`;
+  return `<ul class="pcard__list">${open.join("")}</ul>${fold}`;
+}
 /** The charging sites one read asks within that ring: the API's most, so the filter bar counts the whole circle. */
 export const STATION_CHARGING_CIRCLE = 100;
 /** The letters the stops are named with, nearest first (today's map and list). */
@@ -88,7 +103,7 @@ export const STATION_POI_KINDS = {
 export type StationPoiKind = keyof typeof STATION_POI_KINDS;
 export const STATION_POI_ORDER: readonly StationPoiKind[] = ["pharmacy", "food", "supermarket", "police", "atm", "hotel"];
 /** The stations near one (the main app's neighbour statement): within 25 km, at most five, the station itself left out. */
-export const STATION_NEAR_M = 25_000;
+export const STATION_NEAR_M = SETTINGS.stationNearM;
 export const STATION_NEIGHBOURS = 5;
 /** The junctions near a station: those of the nearby read (15 km), at most twelve, a numbered motorway's only. */
 export const STATION_JUNCTIONS = 12;
@@ -144,12 +159,15 @@ export function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
 }
 
 /** The motorway junctions the connections card lists: the nearby read's, a numbered motorway's only, nearest first. */
-function junctionsOf(nearby: BlockRead | null): readonly { readonly road: string; readonly name: string; readonly no: string | null; readonly metres: number; readonly family: string | null }[] {
+/** A row's map links from its `location` (" · Karte" and the map-app slot); nothing when the answer gives it no point. */
+const locationMap = (lang: Lang, v: unknown): string => (isObj(v) ? mapPart(lang, num(v["lat"]), num(v["lon"])) : "");
+
+function junctionsOf(nearby: BlockRead | null): readonly { readonly road: string; readonly name: string; readonly no: string | null; readonly metres: number; readonly family: string | null; readonly location: unknown }[] {
   return nearby === null || !isObj(nearby.data) ? [] : arr(nearby.data["junctions"]).filter(isObj).flatMap((j) => {
     const road = str(j["road"]);
     const name = str(j["name"]);
     const metres = num(j["distanceM"]);
-    return road === null || name === null || metres === null || !MOTORWAY_NUMBER.test(road) ? [] : [{ road, name, no: str(j["number"]), metres, family: str(j["sourceFamily"]) }];
+    return road === null || name === null || metres === null || !MOTORWAY_NUMBER.test(road) ? [] : [{ road, name, no: str(j["number"]), metres, family: str(j["sourceFamily"]), location: j["location"] }];
   }).sort((a, b) => a.metres - b.metres).slice(0, STATION_JUNCTIONS);
 }
 
@@ -168,7 +186,10 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
   }
   const junctions = junctionsOf(nearby);
   if (nearby !== null && junctions.length > 0) {
-    const li = junctions.map((x) => `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)} · ${esc(x.name)}${x.no === null ? "" : ` (${esc(x.no)})`}</a> <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}</span></li>`);
+    const li = junctions.map((x) => {
+      const no = x.no === null ? "" : ` (${esc(x.no)})`;
+      return `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)} · ${esc(x.name)}${no}</a> <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}${locationMap(lang, x.location)}</span></li>`;
+    });
     parts.push(`<h3 class="stpage__h3">${esc(k.motorways)}</h3><ul class="stpage__list">${li.join("")}</ul>`);
     feet.push(footOf(lang, nearby, junctions.map((x) => x.family)));
   }
@@ -176,10 +197,10 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
     const slug = str(x["slug"]);
     const name = str(x["name"]);
     const metres = num(x["distanceM"]);
-    return slug === null || !isStationSlug(slug) || slug === h.slug || name === null || name === h.name || metres === null ? [] : [{ slug, name, metres, family: str(x["sourceFamily"]) }];
+    return slug === null || !isStationSlug(slug) || slug === h.slug || name === null || name === h.name || metres === null ? [] : [{ slug, name, metres, family: str(x["sourceFamily"]), location: x["location"] }];
   }).filter((x, i, all) => all.findIndex((y) => y.slug === x.slug) === i).sort((a, b) => a.metres - b.metres).slice(0, STATION_NEIGHBOURS);
   if (stations !== null && near.length > 0) {
-    const li = near.map((x) => `<li><a href="${esc(stationPath(lang, x.slug))}" translate="no">${esc(x.name)}</a> <span class="pcard__sub">${esc(distanceText(lang, x.metres))}</span></li>`);
+    const li = near.map((x) => `<li><a href="${esc(stationPath(lang, x.slug))}" translate="no">${esc(x.name)}</a> <span class="pcard__sub">${esc(distanceText(lang, x.metres))}${locationMap(lang, x.location)}</span></li>`);
     parts.push(`<h3 class="stpage__h3">${esc(k.stations)}</h3><ul class="stpage__list">${li.join("")}</ul>`);
     feet.push(footOf(lang, stations, near.map((x) => x.family)));
   }
@@ -325,6 +346,56 @@ function matchedOf(data: Readonly<Record<string, unknown>>, given: number): numb
   const w = isObj(data["window"]) ? data["window"] : {};
   return int(w["matched"]) ?? given;
 }
+/**
+ * 2026-12-15: the window's rows past the board's read, behind the pager's fold (`station-board-more.ts`): read on from
+ * the last row's instant to the window's end when the person opens it. Null when the board has no address (no slug)
+ * or its answer names no window end or no row instant: then the rest is counted as before.
+ */
+function boardRestFold(lang: Lang, side: Side, data: Readonly<Record<string, unknown>>, rows: readonly Readonly<Record<string, unknown>>[], f: BoardFilter, slug: string | null, label: string): string | null {
+  const w = isObj(data["window"]) ? data["window"] : {};
+  const until = typeof w["until"] === "string" ? instantOf(w["until"]) : null;
+  const next = nextOf(rows);
+  if (slug === null || until === null || next === null || next.after >= until) return null;
+  return boardFold({ lang, station: slug, filter: { ...f, side }, after: next.after, skip: next.skip, until, steps: 1 }, side, label);
+}
+
+/**
+ * A board step (`/fragment/more?card=board`): the window's rows from `after` to its end, the `skip` rows at `after`
+ * already shown left out, as the board's table; then the next fold while rows remain and steps are left, else the count
+ * of the rest. Null when the read fails. One read of `STATION_BOARD_ROWS` on the card lane.
+ */
+export async function boardStep(ask: BoardMoreAsk, o: { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date }): Promise<string | null> {
+  const side = ask.filter.side;
+  const now = o.now?.() ?? new Date();
+  const params = { stationId: ask.station, limit: STATION_LIMITS.board, ...boardParams(ask.filter, side, now), from: ask.after, duration_min: windowMinutesOf(ask) };
+  const r = await readBlock(o.cache, ask.lang, "/v1/stations/{stationId}/departures", params, { timeoutMs: o.timeoutMs });
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["departures"])) return null;
+  const sw = sideWordsOf(BLOCKS_COPY[ask.lang].station.live, side);
+  const answered = r.data["departures"].filter(isObj);
+  // the window's own rows (the read's minutes are whole, its end may pass the window's by under one)
+  const inWindow = answered.filter((x) => {
+    const t = typeof x["plannedAt"] === "string" ? instantOf(x["plannedAt"]) : null;
+    return t !== null && t <= ask.until;
+  });
+  let skipped = 0;
+  const rows = inWindow.filter((x) => {
+    if (skipped < ask.skip && instantOf(String(x["plannedAt"])) === ask.after) {
+      skipped++;
+      return false;
+    }
+    return true;
+  });
+  if (rows.length === 0) return "";
+  const deps = departuresOf(side === "arr" ? rows.map((x) => ({ ...x, destination: x["origin"] ?? null })) : rows);
+  const table = departuresTable(ask.lang, deps, now, sw.col, { tableClass: "stpage__table pcard__board stlive__board", place: (d) => placeWords(ask.lang, null, d), signed: true });
+  // the rows the window still holds past this read: its count less the rows at `after` shown before and the rows read
+  const rest = matchedOf(r.data, answered.length) - skipped - rows.length;
+  const next = nextOf(inWindow);
+  if (rest <= 0 || next === null || answered.length > inWindow.length) return table;
+  const label = fill(sw.more, { n: rest });
+  return table + (ask.steps < STATION_BOARD_STEPS ? boardFold({ ...ask, after: next.after, skip: next.skip, steps: ask.steps + 1 }, side, label) : `<p class="pcard__note">${esc(label)}</p>`);
+}
+
 /** " · from 14:30" when the filter starts the board later than now; "" otherwise. */
 function startsAtText(lang: Lang, f: BoardFilter, now: Date): string {
   const start = boardStartOf(f.time, now);
@@ -372,7 +443,7 @@ export function placeWords(lang: Lang, choices: BoardChoices | null, d: Departur
  * (`BoardWindow.choices`; null when it holds none). Under a choice the panel counts what it keeps of the window
  * ("12 of 38") and says when nothing does; the mode chips over the rows are the form's once the answer has choices.
  */
-function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: BoardFilter = NO_FILTER): { readonly html: string; readonly families: readonly unknown[] | null; readonly choices: BoardChoices | null } {
+function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: BoardFilter = NO_FILTER, slug: string | null = null): { readonly html: string; readonly families: readonly unknown[] | null; readonly choices: BoardChoices | null } {
   const l = BLOCKS_COPY[lang].station.live;
   const sw = sideWordsOf(l, side);
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["departures"])) return { html: leadP(sw.error), families: null, choices: null };
@@ -405,7 +476,7 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
     // its caption the display's head line (#1083): the side word, the station's name and the Stand, naming the region
     `<div class="stpage__scroll stlive__display" tabindex="0" role="region" aria-labelledby="${capId}">${departuresTable(lang, deps, now, sw.col, { tableClass: "stpage__table pcard__board stlive__board", caption: { id: capId, html: boardCaption(lang, side === "arr" ? l.arrivalsTitle : l.boardTitle, atOf(r), stationNameOf(r.data), now) }, place: (d) => placeWords(lang, choices, d), fold: { shown: BOARD_SHOWN, id: restId }, signed: true })}</div>` +
     toggle +
-    (more > 0 ? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>` : "") +
+    (more > 0 ? (boardRestFold(lang, side, r.data, rows, mine, slug, fill(sw.more, { n: more })) ?? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>`) : "") +
     staleHtml(lang, r, now);
   return { html, families, choices };
 }
@@ -419,8 +490,8 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
 export function boardCard(lang: Lang, r: BlockRead | null, now: Date, arrivals: BlockRead | null = null, view: BoardView | null = null): string {
   const l = BLOCKS_COPY[lang].station.live;
   const f = view?.filter ?? NO_FILTER;
-  const dep = boardPanel(lang, "dep", r, now, f);
-  const arrPanel = boardPanel(lang, "arr", arrivals, now, f);
+  const dep = boardPanel(lang, "dep", r, now, f, view?.slug ?? null);
+  const arrPanel = boardPanel(lang, "arr", arrivals, now, f, view?.slug ?? null);
   const id = "pcard-station-board";
   const word = (sd: Side): string => esc(sd === "arr" ? l.arrivalsTitle : l.boardTitle);
   const tab = (sd: Side): string =>
@@ -552,10 +623,12 @@ function nearbyStopHtml(lang: Lang, slug: string | null, x: NearbyStop, now: Dat
   const href = stopHref(lang, slug, x);
   const name = href === null ? nameHtml(x.name) : `<a href="${esc(href)}" translate="no">${esc(x.name)}</a>`;
   const stopId = x.family === null ? "" : ` id="stop-${esc(x.family.replaceAll(":", "-"))}"`;
+  const linesPart = x.lines.length === 0 ? "" : ` · ${lineBadgesHtml(x)}`;
+  const mapHtml = x.point === null ? "" : mapPart(lang, x.point.lat, x.point.lon);
   return (
     `<li class="stlive__stop"${stopId}>` +
     `<h3 class="stlive__subhead"><span class="stlive__letter" aria-hidden="true">${esc(x.letter)}</span> ${name}</h3>` +
-    `<p class="stlive__stopmeta">${esc(walkText(lang, x.metres))}${x.lines.length === 0 ? "" : ` · ${lineBadgesHtml(x)}`}</p>` +
+    `<p class="stlive__stopmeta">${esc(walkText(lang, x.metres))}${linesPart}${mapHtml}</p>` +
     stopAlertsHtml(lang, x, now) +
     (shown.length === 0 ? noteP(k.noDepartures) : departuresTable(lang, shown, now)) +
     (deps.length > shown.length && href !== null ? `<p class="stlive__all"><a href="${esc(href)}">${esc(k.all)}</a></p>` : "") +
@@ -677,9 +750,8 @@ export function parkingChargingCard(lang: Lang, parking: BlockRead | null, charg
   const chargeRows = ringRows(charging);
   if (parkRows?.length === 0 && chargeRows?.length === 0) return "";
   const parkingBody = (rows: readonly Row[]): HalfBody => {
-    const shown = rows.slice(0, STATION_AROUND_ROWS);
     const note = rows.some((x) => x["termsRequired"] === true) ? `<p class="pcard__note">${esc(c.parking.noLive)}</p>` : "";
-    return { html: `<ul class="pcard__list">${shown.map((x) => parkingRow(lang, "parking", x)).join("")}</ul>` + note, shown };
+    return { html: aroundListHtml(lang, rows.map((x) => parkingRow(lang, "parking", x))) + note, shown: rows };
   };
   const parkingHtml = aroundHalf(lang, now, { title: c.title.parking, none: fill(k.noParking, { d }), r: parking, rows: parkRows }, parkingBody);
   const chargingHtml = aroundHalf(lang, now, { title: c.title.charging, none: fill(k.noCharging, { d }), r: charging, rows: chargeRows }, (rows) => chargingHalfHtml(lang, rows, charging, ev, now, filtered));
@@ -703,7 +775,7 @@ const wholeCircle = (r: BlockRead | null): boolean => r !== null && Array.isArra
 
 /**
  * The charging half's body (today's `chargingPiece`): the circle's summary line, the filter bar and what it did, then
- * the sites it keeps (the nearest `STATION_AROUND_ROWS`), or the sentence that none matches and the way back. The
+ * the sites it keeps (the nearest `STATION_AROUND_ROWS` open, the rest in the fold), or the sentence that none matches and the way back. The
  * summary and the bar count the circle's sites, so they stand only when the read held all of them.
  */
 function chargingHalfHtml(lang: Lang, rows: readonly Row[], r: BlockRead | null, ev: ChargingFilter, now: Date, filtered: BlockRead | null = null): HalfBody {
@@ -715,10 +787,10 @@ function chargingHalfHtml(lang: Lang, rows: readonly Row[], r: BlockRead | null,
   const anchor = "pcard-station-around";
   const intro = whole ? chargingSummaryHtml(lang, v) + chargingFilterBarHtml(lang, v, anchor) + chargingFilterSummaryHtml(lang, v, now) : "";
   if (v.shown.length === 0) return { html: intro + chargingNoMatchHtml(lang, v, anchor), shown: [] };
-  const shown = v.shown.slice(0, STATION_AROUND_ROWS);
+  const shown = v.shown;
   const x = chargingItems(lang, shown, now);
   const note = x.unknown ? `<p class="pcard__note">${esc(c.charging.unknownNote)}</p>` : "";
-  return { html: intro + `<ul class="pcard__list">${x.items.join("")}</ul>` + note, shown };
+  return { html: intro + aroundListHtml(lang, x.items) + note, shown };
 }
 
 /**
@@ -1047,12 +1119,25 @@ function staticSources(s: StationSections, around: string, nearby: BlockRead | n
 /** The family of the junctions' location codes (BASt's TMC list). */
 const JUNCTION_FAMILY = "bast_lcl";
 
+/**
+ * The station's facts for the title, the description, the trail and the structured data: StaDa's, and (#1095) the town
+ * the station lies in (the point's Gemeinde, `describeLocation`), the trail's step before the station. Both are the
+ * page's own reads, so the page's head is written from them before its cards are read (`resolveStationPageStreamed`).
+ */
+export function stationFactsOf(lang: Lang, s: StationSections, location: BlockRead | null): StationFacts {
+  const town = location === null ? null : whereaboutsOf(location.data).town;
+  return { ...factsOf(lang, s), place: typeof town?.slug === "string" ? { slug: town.slug, name: town.name } : null };
+}
+
+/** The fragment's name line, which the layout reads the page's name off (`stationHeadOf`). */
+export function stationNameHtml(name: string): string {
+  return `<p class="stpage__name" translate="no">${esc(name)}</p>`;
+}
+
 /** The station's fragment from the page answer's sections, already read (`sectionsOf(reads.page.data)`). */
 export function renderStationSections(lang: Lang, s: StationSections, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER): StationRender {
   const h = headerOf(s);
-  // #1095: the town the station lies in (the point's Gemeinde, `describeLocation`), the trail's step before the station
-  const town = reads.location === null || reads.location === undefined ? null : whereaboutsOf(reads.location.data).town;
-  const facts: StationFacts = { ...factsOf(lang, s), place: town === null || town.slug === null ? null : { slug: town.slug, name: town.name } };
+  const facts = stationFactsOf(lang, s, reads.location ?? null);
   const point = pointOf(s) !== null;
   const osm = stationOsmOf(reads.page);
   // the callers leave such a page out (`renderStationPage`, the resolver): never a page without its notice
@@ -1088,7 +1173,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
       `</section>`;
   const html =
     `<section class="stpage" id="station">` +
-    `<p class="stpage__name" translate="no">${esc(h.name)}</p>` +
+    stationNameHtml(h.name) +
     firstHtml(lang, reads.page, s, reads.lifts, now, reads.board, live) +
     headHtml(lang, h, facts, cards) +
     liveSection +

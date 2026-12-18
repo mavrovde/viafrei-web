@@ -1,0 +1,19 @@
+---
+/** A station page's place cards (#1084) once read, after its head and H1 have left; none when the cards failed. */
+import type { Lang } from "../site/pages.js";
+import type { PlaceCardId } from "../lib/topic-filter.js";
+import type { StreamedBlock } from "../lib/streamed-block.js";
+import type { StationLate } from "../lib/station-late.js";
+import AroundBlock from "./AroundBlock.astro";
+
+interface Props {
+  lang: Lang;
+  path: `/${string}`;
+  topics: readonly PlaceCardId[] | null;
+  from: Promise<StreamedBlock<StationLate>>;
+}
+const { lang, path, topics } = Astro.props;
+const read = await Astro.props.from;
+---
+
+{read.ok && <AroundBlock lang={lang} area={read.value.area} path={path} topics={topics} />}

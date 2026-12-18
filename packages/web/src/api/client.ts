@@ -44,7 +44,7 @@ export type ApiEnvelope<T> = {
   readonly links?: Readonly<Record<string, unknown>>;
 };
 
-export type ApiResponse = { readonly status: number; readonly headers: { get(name: string): string | null }; json(): Promise<unknown> };
+export type ApiResponse = { readonly status: number; readonly headers: { get(name: string): string | null }; json(): Promise<unknown>; /** the body's text (fetch's own): read whole before it is parsed (`api/cache.ts`) */ text?(): Promise<string> };
 export type ApiFetch = (url: string, init: { readonly headers: Record<string, string>; readonly signal: AbortSignal }) => Promise<ApiResponse>;
 
 type ApiOperation<P extends ApiGetPath> = (typeof API_GET_OPERATIONS)[P];

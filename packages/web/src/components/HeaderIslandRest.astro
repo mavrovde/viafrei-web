@@ -1,0 +1,8 @@
+---
+/** The header's location island on a page whose H1 is not a `PageHead`'s or a `Hero`'s: at the end of `<main>` (`lib/header-island.ts`). */
+import { takeHeaderIsland } from "../lib/header-island.js";
+
+const island = takeHeaderIsland(Astro.locals);
+---
+
+{island !== null && <script is:inline set:html={island} />}

@@ -24,6 +24,7 @@ import { SITE_ORIGIN } from "../site/endpoints.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { entriesFor, newestNewsDate, NEWS_ENTRIES, type NewsEntry } from "./entries.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
+import { SETTINGS } from "../lib/settings.js";
 
 /**
  * `YYYY-MM-DD` → that day's 00:00 in Europe/Berlin as an RFC 3339 instant with
@@ -88,5 +89,5 @@ export function atomFeed(lang: Lang, entries: readonly NewsEntry[] = NEWS_ENTRIE
 /** The feed when `/${lang}/${word}.xml` IS that language's feed path; a 404 otherwise (the two feed routes share it). */
 export function feedResponse(lang: string, word: string): Response {
   if (!isLang(lang) || feedPath(lang) !== `/${lang}/${word}.xml`) return new Response("Not found\n", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-  return new Response(atomFeed(lang), { headers: { "Content-Type": "application/atom+xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  return new Response(atomFeed(lang), { headers: { "Content-Type": "application/atom+xml; charset=utf-8", "Cache-Control": `public, max-age=${String(SETTINGS.discoveryMaxAgeS)}` } });
 }

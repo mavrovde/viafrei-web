@@ -4,10 +4,10 @@
  * read by `roadHeadOf`, the 301 for another spelling, and today's API (the operation not served) a 503, never a 404.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { createApiCache } from "../src/api/cache.js";
+import { createApiCache, type ApiLane, type ApiLimiter } from "../src/api/cache.js";
 import { metaOf } from "../src/home/germany-now.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { groupOf, readRoadPage, resolveRoadPageFromApi, roadPageModel, roadQueryOf, ROAD_SITUATIONS_READ } from "../src/blocks/road-page.js";
+import { groupOf, readRoadPage, resolveRoadPageFromApi, roadKeyOf, roadPageModel, roadQueryOf, ROAD_SITUATIONS_READ } from "../src/blocks/road-page.js";
 import { API_BASE, createApiMock, exampleOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 let mocks: ApiMock[] = [];
@@ -33,6 +33,8 @@ describe("the road page from listRoadSituations", () => {
     const { m, cache } = api();
     await readRoadPage(cache, "de", "nw/l249", { now: () => NOW });
     expect(Object.fromEntries(m.calls[0]!.url.searchParams)).toEqual({ state: "05", limit: String(ROAD_SITUATIONS_READ), lang: "de" });
+    // the API's most rows in one read (2026-12-15): the page lists every reading, never 40 and "more reports"
+    expect(ROAD_SITUATIONS_READ).toBe(200);
     expect(m.calls[0]!.url.pathname).toBe("/v1/roads/L249/situations");
   });
 
@@ -93,5 +95,57 @@ describe("the road page from listRoadSituations", () => {
     expect(await resolveRoadPageFromApi("de", "k12", cache)).toEqual({ kind: "missing" });
     const down = api({ respond: () => ({ status: 503, body: { status: 503, code: "unavailable" } }) });
     expect((await resolveRoadPageFromApi("de", "b51", down.cache)).kind).toBe("unavailable");
+  });
+
+  // prod 2026-12-15: the API answers a road's key upper-cased (`B33A`, its RoadPageOf), and the page that read only a
+  // lower-case suffix answered every suffixed road (b33a, b96n, bw/l201b, …) unavailable: a crawler's 503, a person's
+  // loading page that never resolved
+  it("reads the API's key case-insensitively and writes a suffix lower case (the main app's B 96n)", async () => {
+    expect(roadKeyOf("B33A")).toBe("B33a");
+    expect(roadKeyOf("b33a")).toBe("B33a");
+    expect(roadKeyOf("L201B")).toBe("L201b");
+    expect(roadKeyOf("B51")).toBe("B51");
+    for (const bad of ["A3", "K12", "B051", "B33aa", "B", 33, null]) expect(roadKeyOf(bad)).toBeNull();
+    const ex = exampleOf<Ex>("listRoadSituations");
+    const answer = (road: string, state: string | null) => () => ({ status: 200, body: { ...ex, data: { ...ex.data, road, state } }, headers: { "content-type": "application/json" } });
+    for (const [road, id, label] of [
+      ["B33A", "b33a", "B 33a"],
+      ["b33a", "b33a", "B 33a"],
+    ] as const) {
+      const { cache } = api({ respond: answer(road, null) });
+      const a = await resolveRoadPageFromApi("lv", id, cache, { now: () => NOW });
+      expect(a.kind).toBe("page");
+      if (a.kind === "page") expect(a.head.road).toBe(label);
+    }
+    const { cache } = api({ respond: answer("L201B", "08") });
+    expect(await resolveRoadPageFromApi("fr", "BW/L201B", cache)).toEqual({ kind: "redirect", to: "/fr/road/bw/l201b" });
+    const a = await resolveRoadPageFromApi("fr", "bw/l201b", cache, { now: () => NOW });
+    expect(a.kind).toBe("page");
+    if (a.kind === "page") {
+      expect(a.head.road).toBe("L 201b");
+      expect(a.head.title).toContain("L 201b");
+    }
+  });
+
+  // prod 2026-12-15: the road page's own read went in the card lane, behind every other page's card reads (65–120
+  // queued), and failed at its deadline: a crawler's 503 at 1.8 s with the limiter full
+  it("asks its own read in the first lane, the live map's reads as cards", async () => {
+    // the road's read is asked first and synchronously (the live map's after it), so the limiter's first acquire is its
+    const lanes: ApiLane[] = [];
+    const limiter: ApiLimiter = {
+      acquire: (lane) => {
+        lanes.push(lane);
+        return Promise.resolve(() => undefined);
+      },
+      stats: () => ({ max: 16, inFlight: 0, background: 0, queued: 0 }),
+    };
+    const m = createApiMock();
+    mocks.push(m);
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, limiter });
+    await readRoadPage(cache, "de", "b51", { now: () => NOW });
+    expect(m.calls[0]!.url.pathname).toBe("/v1/roads/B51/situations");
+    expect(lanes[0]).toBe("first");
+    expect(lanes.length).toBeGreaterThan(1);
+    expect(lanes.slice(1).every((l) => l === "card")).toBe(true);
   });
 });

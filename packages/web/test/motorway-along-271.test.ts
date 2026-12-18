@@ -11,7 +11,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { sweepEntries } from "../e2e/entry-sweep.js";
 import { resolveMapApps } from "../src/blocks/map-app.js";
-import { alongCards, bordersCard, bridgesCard, camerasCard, coverageHtml, detoursCard, exitWaysHtml, lorryCard, lorryKindOf, lorryWhatHtml, messagesCard, MESSAGES_SHOWN, STANDING_SHOWN } from "../src/blocks/motorway-along.js";
+import { alongCards, bordersCard, bridgesCard, camerasCard, coverageHtml, detoursCard, exitWaysHtml, lorryCard, lorryKindOf, lorryWhatHtml, messagesCard } from "../src/blocks/motorway-along.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
 import { renderPlaceCards, LEZ_GREEN_PLAQUE, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import type { Lang } from "../src/site/pages.js";
@@ -62,14 +62,15 @@ describe("the messages card (listMotorwayAlong messages)", () => {
     expect(first(bare, "#mw-m0 .entry__src")).toBeNull();
   });
 
-  it("caps the rows, counts the rest, says the relayed, the truncated, the delay, both directions, the folded copies and who else told it", () => {
+  it("lists every row it counts (no cap, prod 2026-12-15), says the relayed, the truncated, the delay, both directions, the folded copies and who else told it", () => {
     const base = (exampleOf<Envelope>("listMotorwayAlong", "messages").data["messages"] as { items: Record<string, unknown>[] }).items[0] ?? {};
-    const many = Array.from({ length: MESSAGES_SHOWN + 2 }, (_, k) => ({ ...base, ...(k === 0 ? { delaySeconds: 600, bothDirections: true, copies: 3, since: null, junction: null, location: null, creditedFamilies: ["traffic_sh", "police_x", "bast_lcl", "other_family"], authorFamily: "police_x", detail: null } : {}) }));
+    const many = Array.from({ length: 42 }, (_, k) => ({ ...base, ...(k === 0 ? { delaySeconds: 600, bothDirections: true, copies: 3, since: null, junction: null, location: null, creditedFamilies: ["traffic_sh", "police_x", "bast_lcl", "other_family"], authorFamily: "police_x", detail: null } : {}) }));
     const r = along("messages", { messages: { outcome: "ok", items: many, detours: [], policeSight: [], toldByLand: 2, truncated: true } });
     const html = messagesCard("en", "A101", r, NOW);
     const c = BLOCKS_COPY.en.mw.messages;
-    expect(all(html, "li")).toHaveLength(MESSAGES_SHOWN);
-    expect(html).toContain(fill(c.more, { n: 2 }));
+    expect(all(html, "li")).toHaveLength(42);
+    expect(/<data class="mwk__n" value="(\d+)"/u.exec(html)?.[1]).toBe("42");
+    expect(html).not.toContain("more messages — they count");
     expect(html).toContain(fill(c.toldByLand, { n: 2 }));
     expect(html).toContain(c.truncated);
     expect(html).toContain(c.coverageNone);
@@ -116,13 +117,13 @@ describe("the bridges, detours and border crossings cards", () => {
     expect(bridgesCard("en", along("messages", { bridges: { outcome: "timeout" } }), NOW)).toBe("");
   });
 
-  it("detours: the Land's signed detours, the standing ones (the first eight, the rest counted, their ends linked), Hamburg's nearby, the notes", () => {
+  it("detours: the Land's signed detours, the standing ones (every one, its ends linked), Hamburg's nearby, the notes", () => {
     const signed = { sourceFamily: "nrw_detours", title: "Umleitung U 3", place: "Abschnitt Nord", via: "B 1", vehiclesOnly: true, location: { lat: 51, lon: 7 }, junction: null };
     const standing = (k: number) => ({ sourceFamily: "bw_bedarfsumleitungen", uNumber: `U ${String(k)}`, direction: k === 0 ? "Süd" : null, extra: null, fromNumber: "1", from: "Sausneskamp", toNumber: "2", to: "Scheirlauckingen", route: null, versionDate: null, fromJunction: k === 0 ? J1 : null, toJunction: null, junction: null });
     const ctx = exampleOf<Envelope>("listMotorwayAlong", "context").data["detours"] as Record<string, unknown>;
     const r = along("context", {
       messages: { outcome: "ok", items: [], detours: [signed, { ...signed, via: null, vehiclesOnly: false, title: null, place: null, location: null }], policeSight: [], toldByLand: 0, truncated: false },
-      detours: { ...ctx, standing: [...Array.from({ length: STANDING_SHOWN + 1 }, (_, k) => standing(k)), { ...standing(99), from: null, fromNumber: null }] },
+      detours: { ...ctx, standing: [...Array.from({ length: 9 }, (_, k) => standing(k)), { ...standing(99), from: null, fromNumber: null }] },
     });
     const de = detoursCard("de", r, NOW);
     const d = BLOCKS_COPY.de.mw.detours;
@@ -135,9 +136,12 @@ describe("the bridges, detours and border crossings cards", () => {
     expect(lis[1]).toBe(d.signed);
     expect(lis[2]).toContain(fill(d.between, { a: "1 Sausneskamp", b: "2 Scheirlauckingen" }));
     expect(lis[2]).toContain("Süd");
-    expect(lis).toHaveLength(2 + STANDING_SHOWN);
+    // every standing detour (nine and the one without a start) beside the two signed: twelve rows, and the count adds Hamburg's two nearby
+    expect(lis).toHaveLength(2 + 10);
+    expect(/<data class="mwk__n" value="(\d+)"/u.exec(de)?.[1]).toBe(String(all(de, "li").length));
     expect(all(de, ".motorway__list a.mw-in").map((e) => e.attrs["href"])).toContain("#mw-j-58-1-1001");
-    expect(de).toContain(fill(d.moreBw, { n: 2 }));
+    // no line counts detours it does not list (the retired `moreBw`, "{n} weitere Bedarfsumleitungen")
+    expect(de).not.toContain("weitere Bedarfsumleitungen");
     expect(de).toContain(d.hhHead);
     expect(text(first(de.slice(de.indexOf('<p class="pcard__subhead">')), "li") ?? { text: "" })).toContain("U 7");
     expect(first(detoursCard("en", r, NOW), ".motorway__list q")).toBeNull();
@@ -295,6 +299,7 @@ describe("the page asks the along and exit reads once each, within today's budge
       // page's map adds the national Großstädte (`getMapTowns`, 0.11.7's map context), one key every road shares (below);
       // an exit page asks no hours (the road page's alone) and no national towns, and its exit read when the segment
       // names a junction
+      // names a junction; the conditions are one read (web 0.12.11: the page reads one page, the cards link the rest)
       expect(m.calls.length, String(segment)).toBe(segment === undefined ? 15 : 13 + exits);
       if (segment === undefined) {
         // the map's towns are one read for every road: a second road on the same cache asks none

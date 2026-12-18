@@ -7,14 +7,16 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { nowTitle, PAGE_HEAD_COPY, pageDescription } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
-import { createApiCache, createApiLimiter } from "../src/api/cache.js";
+import { createApiCache, createApiLimiter, type ApiCache, type CachedReadOptions } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { citiesCard, crossingsCard, exitNowKind, fetchMotorwayPageFromApi, junctionSlug, renderMotorwayPage, roadNowKind, roadWeatherCard, routeHtml, timelineHtml, weatherCard, type MotorwayReads } from "../src/blocks/motorway-page.js";
+import { citiesCard, crossingsCard, exitNowKind, fetchMotorwayPageFromApi, fetchMotorwayPageStreamed, junctionSlug, renderMotorwayPage, roadNowKind, roadWeatherCard, routeHtml, timelineHtml, weatherCard, type MotorwayReads } from "../src/blocks/motorway-page.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
-import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
+import { resolveMotorwayPage, resolveMotorwayPageStreamed, wholeListOf } from "../src/lib/motorway-page.js";
+import { CUT_CARD_CLASS } from "../src/blocks/motorway-card-pager.js";
+import { MOTORWAY_PAGER_PAGES_MAX, MOTORWAY_WHOLE_LIST_BUDGET_MS } from "../src/blocks/motorway-pager.js";
 import { exitEntriesOf } from "../src/lib/sitemap-api.js";
 import { exitsLangXml } from "../src/site/sitemaps.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
@@ -214,7 +216,9 @@ describe("the motorway page from the API", () => {
     const lifted = liftAmpel(head.html);
     expect(lifted.ampel).toMatch(/^<section class="pcard pcard--attention ampel ampel--red" id="motorway-ampel" /u);
     expect(lifted.ampel).toContain("Ampel für die A3");
-    // the along answer (its contract example) holds Hamburg's detours and a border crossing: their cards stand in their tiers
+    // the along answer (its contract example) holds Hamburg's detours and a border crossing: their cards stand in their tiers;
+    // the recorded conditions list no warning and no roadwork, their road-wide counts past the page's one read: so the
+    // warnings and roadworks cards stand in their tiers, each counting what it lists and linking its whole list (0.12.11)
     expect(filterCardsOf(lifted.html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "detours", "parking", "charging", "fuel", "cities", "speed", "borders", "planned"]);
     expect(html).toContain('id="mw-tl"');
     // the strip links each exit page relative to the road's own page (0.11.7's `a3/exit-…`), resolving to /de/autobahn/a3/exit-…
@@ -404,10 +408,13 @@ describe("the motorway page from the API", () => {
     expect(ids("#mwk-roadworks")).toEqual(["mw-r0"]);
     expect(ids("#mwk-warnings")).toEqual(["mw-x0"]);
     expect(text(first(html, "#mw-x0") ?? { text: "" })).toContain(BLOCKS_COPY.en.entries.kinds.other);
-    // no jam row, but the road-wide count says six: the card stands with "and 6 more", never "none"
+    // no jam row though the road-wide count says six (prod 2026-12-15: "1 entry", none listed, "and 1 more – your AI
+    // assistant names them all"): a card counts the rows it lists and sends nothing to the AI assistant
     expect(all(html, "#mwk-jams li")).toHaveLength(0);
-    expect(text(first(html, "#mwk-jams .motorway__more") ?? { text: "" })).toBe(fill(BLOCKS_COPY.en.mw.page.more, { n: 6 }));
-    expect(first(html, "#mw-quiet #mwk-jams")).toBeNull();
+    // the empty card stands in the quiet line ("none"), as every card that lists nothing
+    expect(first(html, "#mw-quiet #mwk-jams")).not.toBeNull();
+    expect(first(html, ".motorway__more")).toBeNull();
+    expect(html).not.toContain("names them all");
   });
 
   it("the hours' levels: none, one, two or three, more; a day without a jam says it was quiet", () => {
@@ -696,15 +703,20 @@ describe("an exit page's API reads", () => {
     expect(m.calls.map((c) => c.url.pathname)).toContain("/v1/motorways/A3/timeline");
   });
 
-  /** The page's own reads (the road's), each once; the area's after them. */
+  /** The page's own reads (the road's), each once, the conditions one read (web 0.12.11: the cards link the rest); the area's after them. */
   const PAGE = ["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/weather", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/places", "/v1/motorways/A3/along", "/v1/map/layers/motorways", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/exits/lcl%3A115", "/v1/lorry-rules/outlook"];
 
   it("bundled (the default), the area is two reads, the point then its cards: 16 reads, where the page asked 27 with its hours and one read per card", async () => {
     const { r, paths } = await exitPage(true);
     expect(r.area?.kind).toBe("ok");
-    expect(paths.slice(0, PAGE.length).sort()).toEqual([...PAGE].sort());
-    expect(paths.slice(PAGE.length)).toEqual(["/v1/location", "/v1/place-cards"]);
+    expect([...paths].sort()).toEqual([...PAGE, "/v1/location", "/v1/place-cards"].sort());
+    expect(paths.indexOf("/v1/location")).toBeLessThan(paths.indexOf("/v1/place-cards"));
     expect(paths).toHaveLength(16);
+    // web 0.12.12: the area is asked as soon as the junction list names the exit, beside the page's reads, not after
+    // them all (prod 2026-12-16: after them, the exit pages took 3.0 to 3.5 s)
+    expect(paths.indexOf("/v1/location")).toBeLessThan(paths.indexOf("/v1/lorry-rules/outlook"));
+    // asked with the exit's own read, as soon as the junction list named it
+    expect(paths[paths.indexOf("/v1/location") + 1]).toMatch(/^\/v1\/motorways\/A3\/exits\//u);
   });
 
   it("one read per card (WEB_PLACE_CARDS_BUNDLE=0, the rollback) keeps the area's single reads: 26 reads", async () => {
@@ -713,6 +725,124 @@ describe("an exit page's API reads", () => {
     expect(paths).not.toContain("/v1/place-cards");
     expect(paths.filter((p) => p === "/v1/location")).toHaveLength(1);
     expect(paths).toHaveLength(26);
+  });
+
+  it("web 0.12.13: the whole list's reads get what is left of its own deadline, not the page's per-read timeout", async () => {
+    // prod 2026-12-16 on 0.12.12: /uk/autobahn/a7?closures=99 still cut, each later page given up (503 deadline-exhausted,
+    // client gone) at the route's per-read timeout, itself cut to the page's two seconds
+    const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
+    mocks.push(m);
+    const real = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    const asked: (number | undefined)[] = [];
+    const cache: ApiCache = {
+      ...real,
+      get: ((path: string, params: Record<string, unknown> | undefined, o: CachedReadOptions = {}) => {
+        if (path === "/v1/motorways/{road}/conditions") asked.push(o.timeoutMs);
+        return real.get(path as never, params as never, o);
+      }) as ApiCache["get"],
+    };
+    const { cache: catalogue } = cacheOf();
+    const t0 = Date.now();
+    await resolveMotorwayPage("uk", "a3", undefined, new URLSearchParams("closures=99"), { cache, catalogue, timeoutMs: 300, endsAt: t0 + 500 });
+    expect(asked.length).toBeGreaterThan(0);
+    // never the page's 300 ms: the first page within the cache's own ceiling (none given), the later ones what is left
+    // of the whole list's deadline, more than the request's 500 ms and at most its own
+    for (const ms of asked) {
+      if (ms === undefined) continue;
+      expect(ms).toBeGreaterThan(500);
+      expect(ms).toBeLessThanOrEqual(MOTORWAY_WHOLE_LIST_BUDGET_MS);
+    }
+    expect(asked[0]).toBeUndefined();
+    // the same on the streamed path the route takes (web 0.12.13 after #201): the cards are read beside the head
+    asked.length = 0;
+    const streamed = await resolveMotorwayPageStreamed("uk", "a3", undefined, new URLSearchParams("closures=99"), { cache, catalogue, timeoutMs: 300, endsAt: Date.now() + 500 });
+    if (streamed.kind === "page") await streamed.late;
+    expect(streamed.kind).toBe("page");
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked[0]).toBeUndefined();
+    expect(asked.every((ms) => ms === undefined || ms > 500)).toBe(true);
+    // the bare page's one read keeps the page's per-read timeout, on both paths
+    asked.length = 0;
+    const bare = await resolveMotorwayPageStreamed("uk", "a3", undefined, new URLSearchParams(""), { cache, catalogue, timeoutMs: 300, endsAt: Date.now() + 500 });
+    if (bare.kind === "page") await bare.late;
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toBeLessThanOrEqual(300);
+    asked.length = 0;
+    await resolveMotorwayPage("uk", "a3", undefined, new URLSearchParams(""), { cache, catalogue, timeoutMs: 300, endsAt: Date.now() + 500 });
+    expect(asked.length).toBe(1);
+    expect(asked[0]).toBeLessThanOrEqual(300);
+  });
+
+  it("web 0.12.11: an exit page's own reads, its exit and its Ampel, take the first lane too; its cards do not", async () => {
+    const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
+    mocks.push(m);
+    const real = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    // each read asked of the cache: its path, its query's limit, and whether it asked the first lane
+    const lanes: [string, unknown, boolean][] = [];
+    const cache: ApiCache = {
+      ...real,
+      get: ((path: string, params: Record<string, unknown> | undefined, o: CachedReadOptions = {}) => {
+        lanes.push([path, params?.["limit"], o.first === true]);
+        return real.get(path as never, params as never, o);
+      }) as ApiCache["get"],
+    };
+    const { cache: catalogue } = cacheOf();
+    const r = await resolveMotorwayPage("de", "a3", SEG, new URLSearchParams(), { cache, catalogue, cardsBundle: true });
+    expect(r.kind).toBe("page");
+    const laneOf = (path: string, limit?: unknown): boolean[] => lanes.filter(([p, l]) => p === path && (limit === undefined || l === limit)).map(([, , f]) => f);
+    expect(laneOf("/v1/motorways")).toEqual([true]);
+    expect(laneOf("/v1/motorways/{road}/exits/{exitId}")).toEqual([true]);
+    // the page's conditions, 0.12.8's size (the junction's Ampel, one row, in the stretch pages' test)
+    expect(laneOf("/v1/motorways/{road}/conditions", 20)).toEqual([true]);
+    expect(laneOf("/v1/motorways/{road}/crossings")).toEqual([false]);
+    expect(laneOf("/v1/lorry-rules/outlook")).toEqual([false]);
+  });
+
+  it.each([1, 4])("the card reads are asked beside the page's own, before the conditions answer (pages %i), and a page that turns out none gives them up", async (pages) => {
+    const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
+    mocks.push(m);
+    const real = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    let answer: () => void = () => undefined;
+    const conditionsHeld = new Promise<void>((r) => (answer = r));
+    const asked: string[] = [];
+    const signals: (AbortSignal | undefined)[] = [];
+    const cache: ApiCache = {
+      ...real,
+      get: ((path: string, params: Record<string, unknown> | undefined, o: CachedReadOptions = {}) => {
+        asked.push(path);
+        if (path === "/v1/motorways/{road}/weather") signals.push(o.signal);
+        const read = () => real.get(path as never, params as never, o);
+        // the page's conditions answer only when the test lets them
+        return path === "/v1/motorways/{road}/conditions" ? conditionsHeld.then(read) : read();
+      }) as ApiCache["get"],
+    };
+    const r = fetchMotorwayPageStreamed("de", "A3", cache, { timeoutMs: 2000, pages });
+    await new Promise((done) => setTimeout(done, 20));
+    for (const card of ["/v1/motorways/{road}/weather", "/v1/motorways/{road}/places", "/v1/motorways/{road}/charging", "/v1/motorways/{road}/speed-cameras", "/v1/motorways/{road}/timeline", "/v1/lorry-rules/outlook"]) expect(asked, card).toContain(card);
+    answer();
+    const a = await r;
+    expect(a.kind).toBe("stream");
+    if (a.kind === "stream") expect((await a.page).kind).toBe("page");
+    expect(signals).toHaveLength(1);
+    expect(signals[0]?.aborted).toBe(false);
+  });
+
+  it("an address that turns out no road gives its card reads up (their signal aborts)", async () => {
+    const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => problem(404, "not-found") } });
+    mocks.push(m);
+    const real = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    const signals: (AbortSignal | undefined)[] = [];
+    const cache: ApiCache = {
+      ...real,
+      get: ((path: string, params: Record<string, unknown> | undefined, o: CachedReadOptions = {}) => {
+        if (path === "/v1/motorways/{road}/weather") signals.push(o.signal);
+        return real.get(path as never, params as never, o);
+      }) as ApiCache["get"],
+    };
+    const a = await fetchMotorwayPageStreamed("de", "A999", cache, { timeoutMs: 2000 });
+    expect(a.kind).toBe("not-found");
+    expect(signals).toHaveLength(1);
+    expect(signals[0]?.aborted).toBe(true);
   });
 
   it("the conditions and the junctions, which decide the page, start before a card read queued ahead of them (the first lane)", async () => {
@@ -732,5 +862,130 @@ describe("an exit page's API reads", () => {
     expect(r.kind).toBe("page");
     expect(asked.slice(0, 2).sort()).toEqual(["/v1/motorways", "/v1/motorways/A3/conditions"]);
     expect(asked[2]).toBe("/v1/weather-risk");
+  });
+});
+
+// prod 2026-12-15 (the owner's phone, /en/autobahn/a44): the closures, jams and warnings cards said "1 entry", listed
+// none and sent the rest to "your AI assistant". The site answers in full: every card's count is the rows it lists, and
+// every row the API holds is listed (the card pager folds the long lists; this render, unpaged, holds every row)
+describe("every card lists every row it counts", () => {
+  it("review of #200: no copy left that counts rows a card does not list or sends the reader to an assistant", () => {
+    const gone: readonly (readonly string[])[] = [["mw", "page", "more"], ["mw", "planned", "more"], ["mw", "parking", "cap"], ["mw", "parking", "osmCap"], ["mw", "charging", "cap"], ["mw", "messages", "more"], ["mw", "detours", "moreBw"], ["state", "akd", "more"]];
+    const at = (o: unknown, path: readonly string[]): unknown => path.reduce<unknown>((x, k) => (typeof x === "object" && x !== null ? (x as Record<string, unknown>)[k] : undefined), o);
+    for (const [lang, copy] of Object.entries(BLOCKS_COPY)) {
+      for (const path of gone) expect(at(copy, path), `${lang} ${path.join(".")}`).toBeUndefined();
+      expect(copy.place.parking.noLive, lang).not.toMatch(/assist|асист|ассист|asystent|asisten|βοηθ|asszisztens|asistan/iu);
+    }
+    expect(Object.keys(BLOCKS_COPY)).toHaveLength(22);
+  });
+
+  type Rows = Record<string, unknown>[];
+  const times = (rows: Rows, n: number, key: string): Rows => Array.from({ length: n }, (_, k) => ({ ...rows[k % rows.length], [key]: `${key}-${String(k)}` }));
+  const countOf = (html: string, kind: string): number => Number(new RegExp(`id="mwk-${kind}"[^>]*>[\\s\\S]*?<data class="mwk__n" value="(\\d+)"`, "u").exec(html)?.[1] ?? NaN);
+  const lisOf = (html: string, kind: string): number => all(html, `#mwk-${kind} li`).length;
+  // the conditions over three pages of the API's largest page: 230 situations, the road-wide counts the whole road's
+  const situations = (): Rows => {
+    const s = conditions().data.situations;
+    return times(s, 230, "id");
+  };
+  const condPage = (url: URL): MockReply => {
+    const e = conditions();
+    const from = Number(url.searchParams.get("cursor") ?? "0");
+    const limit = Number(url.searchParams.get("limit") ?? "20");
+    const xs = situations();
+    e.data.situations = xs.slice(from, from + limit);
+    const next = from + limit < xs.length ? String(from + limit) : null;
+    e.meta = { ...e.meta, page: { limit, hasMore: next !== null, nextCursor: next } };
+    return ok(e);
+  };
+  const ex = (id: string) => exampleOf<{ data: unknown; meta: Record<string, unknown> }>(id);
+  const many = (id: string, f: (d: Record<string, unknown>) => Record<string, unknown>) => () => {
+    const e = ex(id);
+    return ok({ ...e, data: f(e.data as Record<string, unknown>) });
+  };
+
+  it("web 0.12.11: the road page asks one read of 0.12.8's size, each card counting the rows it lists and linking its whole list", async () => {
+    const { m, r } = await page("en", { respond: { getMotorwayConditions: condPage } });
+    const html = htmlOf(r);
+    const asked = m.calls.filter((c) => c.operationId === "getMotorwayConditions").map((c) => [c.url.searchParams.get("limit"), c.url.searchParams.get("cursor")]);
+    expect(asked).toEqual([["20", null]]);
+    let listed = 0;
+    for (const kind of ["closures", "jams", "warnings", "roadworks"]) {
+      if (!html.includes(`id="mwk-${kind}"`)) continue;
+      // a card with no row of the read writes no count (the whole list may hold some)
+      const n = Number(first(html, `#mwk-${kind} .mwk__n`)?.attrs["value"] ?? "0");
+      expect(n, kind).toBe(lisOf(html, kind));
+      listed += n;
+      // the read was cut: the card links its whole list, a page that reads it (`?<card>=99`), never a "none"
+      expect(first(html, `#mwk-${kind}`)?.attrs["class"], kind).toContain(CUT_CARD_CLASS);
+      expect(first(html, `#mwk-${kind} .mwk__all a`)?.attrs["href"], kind).toBe(`?${kind}=99`);
+      expect(first(html, `#mwk-${kind} .motorway__none`), kind).toBeNull();
+    }
+    expect(listed).toBe(20);
+    expect(html).not.toContain("names them all");
+  });
+
+  it("the whole list (a card's `?<card>=N`) holds every situation of every page, each card counting its rows, and links nothing further", async () => {
+    const { m, cache } = cacheOf({ respond: { getMotorwayConditions: condPage } });
+    const r = await fetchMotorwayPageFromApi("en", "A3", cache, { pages: MOTORWAY_PAGER_PAGES_MAX }, () => NOW);
+    const html = htmlOf(r);
+    // three reads of the API's largest page, page after page by its cursor
+    const asked = m.calls.filter((c) => c.operationId === "getMotorwayConditions").map((c) => [c.url.searchParams.get("limit"), c.url.searchParams.get("cursor")]);
+    expect(asked).toEqual([["100", null], ["100", "100"], ["100", "200"]]);
+    let listed = 0;
+    for (const kind of ["closures", "jams", "warnings", "roadworks"]) {
+      if (!html.includes(`id="mwk-${kind}"`)) continue;
+      const n = Number.isNaN(countOf(html, kind)) ? 0 : countOf(html, kind);
+      expect(n, kind).toBe(lisOf(html, kind));
+      listed += n;
+    }
+    expect(listed).toBe(230);
+    expect(html).not.toContain(CUT_CARD_CLASS);
+    expect(first(html, ".mwk__all")).toBeNull();
+  });
+
+  it("a road or an exit page reads the whole list only for a card's `?<card>=N` or a search", () => {
+    expect(wholeListOf(null, null)).toBe(1);
+    expect(wholeListOf(null, "")).toBe(1);
+    expect(wholeListOf({ kind: "jams", pages: 2 }, null)).toBe(MOTORWAY_PAGER_PAGES_MAX);
+    expect(wholeListOf(null, "Köln")).toBe(MOTORWAY_PAGER_PAGES_MAX);
+  });
+
+  it("a card under a road-wide count beyond its rows (a stretch's, a position's) counts the rows it lists", () => {
+    const base = conditions();
+    const d = base.data as { situations: Record<string, unknown>[]; roadWide: Record<string, number> };
+    const closure = d.situations.find((x) => x["kind"] === "closure") ?? d.situations[0]!;
+    d.situations = [{ ...closure, kind: "closure", autobahnList: "closure" }];
+    d.roadWide = { closures: 5, jams: 4, warnings: 3, roadworks: 2 };
+    const html = htmlOf(renderMotorwayPage("en", "A3", { cond: blockOf(base), list: blockOf(motorways()), timeline: null, crossings: null, weather: null, roadWeather: null, places: null }, undefined, NOW));
+    expect(countOf(html, "closures")).toBe(1);
+    expect(all(html, "#mwk-closures li")).toHaveLength(1);
+    expect(first(html, ".motorway__more")).toBeNull();
+    // the warnings card stands only with a row of its own
+    expect(html).not.toContain('id="mwk-warnings"');
+  });
+
+  it("parking (its sites and OpenStreetMap's car parks), charging and speed list every row they count", async () => {
+    const { r } = await page("de", {
+      respond: {
+        listMotorwayParking: () => {
+          const e = ex("listMotorwayParking");
+          return ok({ ...e, data: times(e.data as Rows, 70, "id").map((x) => ({ ...x, termsRequired: false, sourceFamily: "autobahn" })) });
+        },
+        listMotorwayCarParks: many("listMotorwayCarParks", (d) => ({ ...d, carParks: times(d["carParks"] as Rows, 60, "id") })),
+        listMotorwayCharging: many("listMotorwayCharging", (d) => ({ ...d, sites: times(d["sites"] as Rows, 55, "siteId") })),
+        listMotorwaySpeedCameras: many("listMotorwaySpeedCameras", (d) => ({ ...d, official: [], officialTotal: 0, osm: times(d["osm"] as Rows, 33, "id"), osmTotal: 33 })),
+      },
+    });
+    const html = htmlOf(r);
+    expect(countOf(html, "parking")).toBe(70 + 60);
+    expect(all(html, "#mwk-parking li")).toHaveLength(130);
+    expect(all(html, "#mwk-parking .pcard__osm li")).toHaveLength(60);
+    expect(countOf(html, "charging")).toBe(55);
+    expect(all(html, "#mwk-charging li")).toHaveLength(55);
+    expect(countOf(html, "speed")).toBe(33);
+    expect(lisOf(html, "speed")).toBe(33);
+    // no "Gezeigt: n von m" line (the retired parking, OSM and charging caps)
+    expect(html).not.toMatch(/Gezeigt: \d+ von \d+/u);
   });
 });

@@ -191,7 +191,6 @@
       },
       "listsHead": "Uždarymai, spūstys ir kelio darbai greitkelyje {road}",
       "noneHere": "nėra",
-      "more": "ir dar {n} – jūsų DI asistentas nurodys juos visus",
       "landFrom": "nuo čia {land}",
       "length": "apie {km} pagal Vietų kodų sąrašo taškus (schemiškai)"
     },
@@ -262,7 +261,8 @@
       "refBlock": "Tiltai ir sienos",
       "checked": "patikrinta {t}",
       "never": "dar nenuskaityta",
-      "onAsk": "kainos pagal užklausą"
+      "onAsk": "kainos pagal užklausą",
+      "speedMore": "Šaltinis vienu kartu pateikia {m} vietų; dar {n} šiame greitkelyje nenurodyta."
     },
     "ampel": {
       "head": "Šviesoforas: greitkelis {road}",
@@ -398,9 +398,7 @@
       "along": "palei greitkelį",
       "none": "Čia neturime jokios stovėjimo aikštelės.",
       "error": "Stovėjimo aikštelių šiuo metu nuskaityti negalima.",
-      "cap": "Rodoma: {n} iš {m} – pirmiausia tos, kurios praneša laisvas vietas, tada kelio tvarka. Pasirinkite atkarpą, kad matytumėte visas.",
       "noLive": "Laisvų vietų skaičiaus nėra: operatorius jo nepraneša.",
-      "osmCap": "Rodoma: {n} iš {m}, kelio tvarka. Pasirinkite atkarpą, kad matytumėte visas.",
       "osm": "Daugiau automobilių stovėjimo aikštelių, pažymėtų OpenStreetMap",
       "offer": "Šie įrašai gauti iš mūsų duomenų bazės, išvestos iš OpenStreetMap. Paprašius nemokamai atsiunčiame visą mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
       "offerLink": "rekvizituose",
@@ -417,7 +415,6 @@
       "error": "Įkrovimo stotelių šiuo metu nuskaityti negalima.",
       "none": "Čia neturime jokios įkrovimo stotelės.",
       "read": "Įkrovimo stotelės nuskaitytos {t}; kiekvieno taško būsena su savo laiku.",
-      "cap": "Rodoma: {n} iš {m} – pirmiausia tos, kuriose yra laisvas taškas, tada kelio tvarka. Pasirinkite atkarpą, kad matytumėte visas.",
       "anchors": "Įkrovimo stotelės iki {d} nuo sankryžų ir poilsio aikštelių."
     },
     "fuel": {
@@ -441,7 +438,6 @@
       "none": "Autobahn GmbH artimiausioms {d} d. šiame greitkelyje visiško uždarymo neskelbia (duomenys: {t}).",
       "noneStretch": "Autobahn GmbH artimiausioms {d} d. šioje atkarpoje visiško uždarymo neskelbia (duomenys: {t}); norėdami matyti visą greitkelį, panaikinkite pasirinkimą.",
       "from": "nuo {t}",
-      "more": "ir dar {n} – jūsų DI asistentas nurodys juos visus",
       "error": "Planuojamų uždarymų šiuo metu nuskaityti negalima.",
       "n": {
         "one": "{n} planuojamas visiškas uždarymas",
@@ -692,7 +688,6 @@
       "alsoBy": "taip pat pranešė: {list}",
       "none": "Mūsų skaitomuose šaltiniuose greitkelyje {road} policijos ar žemės eismo pranešimų nėra.",
       "error": "Policijos ir žemių eismo pranešimų šiuo metu nepavyko nuskaityti.",
-      "more": "Dar pranešimų: {n} — jie įskaičiuojami į šviesoforą.",
       "truncated": "Šiame greitkelyje pranešimų daugiau, nei puslapis nuskaito iš karto; sąrašas neišsamus.",
       "coverage": "Čia skaitome dabartinius policijos ir žemių eismo pranešimus: {held}.",
       "coverageMissing": "{missing} – neturime dabartinio savo policijos šaltinio, todėl ten šviesoforas geriausiu atveju geltonas.",
@@ -729,7 +724,6 @@
       "bw": "Nuolatinis apvažiavimas {u}",
       "between": "nuo {a} iki {b}",
       "coverage": "Pažymėti apvažiavimai čia rodomi Šiaurės Reinui-Vestfalijai, Badenui-Viurtembergui ir Hamburgui. Taip pat turime Šlėzvigo-Holšteino apvažiavimų maršrutus, bet jie nesusieti su greitkeliu. Apvažiavimai šviesoforo spalvos nelemia.",
-      "moreBw": "Dar nuolatinių apvažiavimų šiame greitkelyje: {n}.",
       "signed": "Pažymėti apvažiavimai",
       "hhHead": "Pažymėti greitkelių apvažiavimai netoliese (ženklai 460/455)",
       "nearest": "artimiausia atkarpa: {street}"
@@ -1007,7 +1001,7 @@
       },
       "spaces": "vietų: {n}",
       "truck": "sunkvežimių vietų: {n}",
-      "noLive": "Gyvas užimtumas tik ten, kur operatorius jį skelbia — paklauskite savo asistento.",
+      "noLive": "Gyvas užimtumas tik ten, kur operatorius jį skelbia.",
       "free": "laisva: {n}",
       "pct": "užimta {p} %",
       "full": "pilna",
@@ -1748,7 +1742,6 @@
       "head": "Trumpalaikiai suplanuoti kelio darbai (Autobahn GmbH planavimas)",
       "planned": "suplanuota {span}",
       "now": "pagal planą dabar, {span}",
-      "more": "+{n} daugiau",
       "note": "Trumpalaikiai kelio darbai planuojami trumpu laiku ir dažnai keičiami; jie nepakeičia nei leidimo negabaritiniams ir sunkiasvoriams pervežimams, nei maršruto patikros prieš išvykstant (mūsų leidėjo pastabos vertimas)."
     },
     "longHead": "Visiški uždarymai ilgiau nei parą",
@@ -1922,19 +1915,18 @@
     "terms": "naudojimo sąlygomis",
     "noScript": "Užimtumas įkeliamas tik po spustelėjimo, tam reikia JavaScript.",
     "loading": "Įkeliamas užimtumas …",
-    "error": "Užimtumas šiuo metu nepasiekiamas.",
-    "none": "Šiuo metu šioms sunkvežimių aikštelėms užimtumas nepranešamas.",
-    "notice": "Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei {terms}, 2 skirsnis."
+    "notice": "Sunkvežimių stovėjimo aikštelių užimtumas: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei naudojimo sąlygomis, 2 skirsnis: {url}"
   },
   "pager": {
     "more": "Daugiau išvykimų",
     "loaded": "Įkelta daugiau išvykimų",
     "end": "Pagal tvarkaraštį iki {t} daugiau išvykimų nėra",
-    "limit": "Apie kitus išvykimus klauskite savo DI asistento su ViaFrei",
+    "limit": "Rodomi išvykimai iki {t}",
     "refreshed": "Duomenys atnaujinti, sąrašas įkeltas iš naujo",
     "failed": "Nepavyko įkelti – atidarykite dar kartą ir bandykite iš naujo",
     "listNext": "Kiti {k} ({a}–{b} iš {n})",
     "listShow": "Rodyti įrašus {a}–{b}",
+    "listAll": "Rodyti visus įrašus",
     "listEnd": "Sąrašo pabaiga (įrašų: {n})",
     "listLoaded": "Įkelta dar įrašų: {k}"
   },

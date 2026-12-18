@@ -32,6 +32,7 @@
  * keyed by nothing finer than the data version (T5).
  */
 import { VG2500 } from "../generated/vg2500.js";
+import { SETTINGS } from "../lib/settings.js";
 
 /** The platform's `safe` without its mask: the five entities, every string (an empty one stays empty). */
 const ESCAPES: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -338,8 +339,8 @@ export const STREET_W_U: Readonly<Record<number, number>> = { 1: 0.36, 2: 0.32, 
  * Sized against the home, which embeds a located visitor's place map: the place-less home is measured at 241 487 B
  * against its 250 000 B bound (2.4.6), and a located one may carry at most this much more — ~11 KB gzip.
  */
-export const STREETS_BYTES_ZOOMED = 32_000;
-export const STREETS_BYTES_OVERVIEW = 24_000;
+export const STREETS_BYTES_ZOOMED = SETTINGS.mapStreetsBytesZoomed;
+export const STREETS_BYTES_OVERVIEW = SETTINGS.mapStreetsBytesOverview;
 /**
  * the most one map may weigh on the wire — its whole `<figure>`, gzip-compressed — on the largest page of
  * each type (a motorway, a busy exit, a large city, a main station). The measure: `web/test/map-budget-1114.test.ts`.

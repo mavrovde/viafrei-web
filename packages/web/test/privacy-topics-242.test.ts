@@ -70,7 +70,9 @@ describe("Themenauswahl: what reaches whom", () => {
     expect(themen).not.toContain("wird beim nächsten Besuch gelöscht");
     expect(topicsScript("de")).toContain(JSON.stringify(RETIRED_BOARD_KEY));
     expect(read("packages/web/src/layouts/Home.astro")).toContain("PlaceBlock");
-    expect(read("packages/web/src/layouts/PlacePage.astro")).toContain("PlaceBlock");
+    // a place page's cards are written after its head (`PlaceLate`)
+    expect(read("packages/web/src/layouts/PlacePage.astro")).toContain("<PlaceLate ");
+    expect(read("packages/web/src/components/PlaceLate.astro")).toContain("<PlaceBlock ");
   });
 });
 

@@ -1,0 +1,28 @@
+---
+/**
+ * A station page's scripts and icon sprite, at its end: which ones the cards need is known once they are read
+ * (`lib/station-late.ts`). The page declared its scripts before its first byte (`StationPage.astro`).
+ */
+import type { Lang } from "../site/pages.js";
+import type { StreamedBlock } from "../lib/streamed-block.js";
+import type { StationLate } from "../lib/station-late.js";
+import { cardRefreshScript } from "../lib/card-refresh.js";
+import { cardPagerScript } from "../lib/card-more.js";
+import { chargingSubmitScript } from "../lib/charging-filter.js";
+import { freshAgesScript } from "../lib/motorway-filter.js";
+
+interface Props {
+  lang: Lang;
+  from: Promise<StreamedBlock<StationLate>>;
+}
+const { lang } = Astro.props;
+const read = await Astro.props.from;
+const late = read.ok ? read.value : null;
+---
+
+{late?.refreshes && <script is:inline set:html={cardRefreshScript()} />}
+{/* 2026-12-15: the board's rows past its read load behind the pager's fold */}
+{late?.fold && <script is:inline set:html={cardPagerScript()} />}
+{late?.evSubmit && <script is:inline set:html={chargingSubmitScript()} />}
+{late?.hasAges && <script is:inline set:html={freshAgesScript(lang)} />}
+{late !== null && late.sprite !== "" && <Fragment set:html={late.sprite} />}

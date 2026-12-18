@@ -194,6 +194,8 @@ describe("the ported cards' reads", () => {
     expect([stops?.get("radius_m"), stops?.get("limit"), stops?.get("per_stop"), stops?.get("modes")]).toEqual([String(STATION_NEARBY.stopsM), String(STATION_NEARBY.stops + 1), String(STATION_NEARBY.shown + 1), "subway,tram,bus"]);
     expect(q("listRoadConditions").map((p) => p.get("radius_m"))).toContain("600");
     expect(q("listParkingOptions").map((p) => p.get("radius_m"))).toContain("500");
+    // review of #200: the ring's car parks asked at the API's most (was 5), so the half lists every one
+    expect(q("listParkingOptions").filter((p) => p.get("radius_m") === "500").map((p) => p.get("limit"))).toEqual(["100"]);
     expect(q("listChargingOptions").map((p) => p.get("radius_m"))).toContain("500");
     const at = q("listStopBoards")[0]?.get("at");
     for (const id of ["listRoadConditions", "listParkingOptions", "listChargingOptions"]) expect(q(id)[0]?.get("at"), id).toBe(at);
@@ -243,7 +245,7 @@ describe("the stops nearby: today's card", () => {
       const items = all(h, "li.stlive__stop");
       expect(items.map((x) => text(one(x, "h3")))).toEqual(["A Dom/Hbf", "B Breslauer Platz"]);
       expect(items.map((x) => one(x, "h3 a").attrs["href"])).toEqual(["/de/station/koeln-hbf/stop/de-05315-11211", "/de/station/koeln-hbf/stop/de-05315-11213"]);
-      expect(items.map((x) => text(one(x, ".stlive__stopmeta")))).toEqual([`100 m · ${fill(S.walk, { w: 1 })}`, `250 m · ${fill(S.walk, { w: 3 })}`]);
+      expect(items.map((x) => text(one(x, ".stlive__stopmeta")))).toEqual([`100 m · ${fill(S.walk, { w: 1 })} · ${BLOCKS_COPY.de.entries.map}`, `250 m · ${fill(S.walk, { w: 3 })} · ${BLOCKS_COPY.de.entries.map}`]);
       expect(items.map((x) => all(x, "tbody tr").length)).toEqual([1, 3]);
       expect(items.map((x) => all(x, ".stlive__all a").map((y) => y.attrs["href"]))).toEqual([[], ["/de/station/koeln-hbf/stop/de-05315-11213"]]);
     };
@@ -341,6 +343,28 @@ describe("parking and charging: today's card", () => {
       expect(halves.map((x) => first(x, ".pcard__foot") === null)).toEqual([false, false]);
     };
     turnsRed(check, card, card.replace(/(<ul class="pcard__list">)<li[\s\S]*?<\/li>/u, "$1"));
+  });
+
+  it("every site within 500 m is listed (review of #200): the nearest three open, the rest in the fold 'Alle n zeigen', each credited", () => {
+    const card = html();
+    const check = (h: string): void => {
+      const halves = all(h, "section.stlive__around");
+      const n = [inRing(env("listParkingOptions")), inRing(env("listChargingOptions"))];
+      expect(n.every((x) => x > STATION_AROUND_ROWS), "the fixture rings hold more than three").toBe(true);
+      expect(halves.map((x) => all(x, "li").length)).toEqual(n);
+      expect(halves.map((x) => text(one(one(x, "details.pcard__more"), "summary")))).toEqual(n.map((x) => fill(BLOCKS_COPY.de.mw.cards.showAll, { n: x })));
+      expect(halves.map((x) => kids(one(one(x, "details.pcard__more"), "ul.pcard__list"), "li"))).toEqual(n.map((x) => x - STATION_AROUND_ROWS));
+    };
+    turnsRed(check, card, card.replace(/<details class="pcard__more">[\s\S]*?<\/details>/u, ""));
+  });
+
+  it("a folded site's source is credited like an open one's (review of #200)", () => {
+    const rows = (env("listParkingOptions").data as Record<string, unknown>[]).map((x) => ({ ...x })).sort((x, y) => (x["distanceM"] as number) - (y["distanceM"] as number));
+    // SYNTHETIC: only the rows past the open three carry the occupancy family
+    const r = block("listParkingOptions", rows.map((x, i) => (i < STATION_AROUND_ROWS ? x : { ...x, sourceFamily: "park_koeln_dyn" })));
+    const foot = (h: string): string => text(one(all(h, "section.stlive__around")[0] ?? h, ".pcard__foot"));
+    expect(foot(html({ parking: r }))).toContain("Parkhaus-Belegung: Stadt Köln via Mobilithek");
+    expect(foot(html({ parking: block("listParkingOptions", rows.slice(0, STATION_AROUND_ROWS)) }))).not.toContain("Parkhaus-Belegung");
   });
 
   it("a half with nothing within 500 m says so; a half not read says the place card's error, never 'none'; both empty, no card", () => {

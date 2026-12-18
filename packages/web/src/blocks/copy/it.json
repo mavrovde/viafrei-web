@@ -173,7 +173,6 @@
       },
       "listsHead": "Chiusure, code e lavori sulla {road}",
       "noneHere": "nessuna",
-      "more": "e altre {n} – il suo assistente IA le indica tutte",
       "landFrom": "da qui {land}",
       "length": "circa {km} lungo i punti della Location Code List (schematico)"
     },
@@ -242,7 +241,8 @@
       "refBlock": "Ponti e confini",
       "checked": "verificato {t}",
       "never": "non ancora letto",
-      "onAsk": "prezzi su richiesta"
+      "onAsk": "prezzi su richiesta",
+      "speedMore": "La fonte restituisce {m} posizioni alla volta; altre {n} su questa autostrada non sono elencate."
     },
     "ampel": {
       "head": "Semaforo per la {road}",
@@ -372,9 +372,7 @@
       "along": "lungo l’autostrada",
       "none": "Qui non abbiamo alcun parcheggio.",
       "error": "I parcheggi al momento non sono leggibili.",
-      "cap": "Mostrati: {n} su {m} – prima quelli che indicano i posti liberi, poi nell’ordine del tracciato. Scelga un tratto per vederli tutti.",
       "noLive": "Nessun dato sui posti liberi: il gestore non ne comunica.",
-      "osmCap": "Mostrati: {n} su {m}, nell’ordine del tracciato. Scelga un tratto per vederli tutti.",
       "osm": "Altri parcheggi mappati da OpenStreetMap",
       "offer": "Queste voci provengono dal nostro database derivato da OpenStreetMap. Su richiesta inviamo gratuitamente una copia completa leggibile da una macchina (CSV) con licenza ODbL 1.0 – i contatti sono nelle {link}.",
       "offerLink": "note legali",
@@ -391,7 +389,6 @@
       "error": "Le stazioni di ricarica al momento non sono leggibili.",
       "none": "Qui non abbiamo alcuna stazione di ricarica.",
       "read": "Stazioni di ricarica lette alle {t}; lo stato di ogni punto con il suo orario.",
-      "cap": "Mostrate: {n} su {m} – prima quelle con un punto libero, poi nell’ordine del tracciato. Scelga un tratto per vederle tutte.",
       "anchors": "Stazioni di ricarica entro {d} dagli svincoli e dalle aree di servizio."
     },
     "fuel": {
@@ -415,7 +412,6 @@
       "none": "La Autobahn GmbH non annuncia alcuna chiusura totale su questa autostrada per i prossimi {d} giorni (aggiornato alle {t}).",
       "noneStretch": "La Autobahn GmbH non annuncia alcuna chiusura totale su questo tratto per i prossimi {d} giorni (aggiornato alle {t}); per l’intera autostrada, annulli la selezione.",
       "from": "dal {t}",
-      "more": "e altre {n} – il suo assistente IA le indica tutte",
       "error": "Le chiusure programmate al momento non sono leggibili.",
       "n": {
         "one": "{n} chiusura totale programmata",
@@ -647,7 +643,6 @@
       "alsoBy": "segnalato anche da: {list}",
       "none": "Nessuna segnalazione della polizia o dei Länder sulla {road} nelle fonti che leggiamo.",
       "error": "Al momento non è stato possibile leggere le segnalazioni della polizia e dei Länder.",
-      "more": "Altre segnalazioni: {n} — contano nel semaforo.",
       "truncated": "Su questa autostrada ci sono più segnalazioni di quante la pagina ne legga in una volta; l’elenco è incompleto.",
       "coverage": "Qui leggiamo le segnalazioni attuali della polizia e dei Länder per: {held}.",
       "coverageMissing": "Per {missing} non abbiamo alcuna fonte attuale propria della polizia — lì il semaforo è al massimo giallo.",
@@ -682,7 +677,6 @@
       "bw": "Deviazione permanente {u}",
       "between": "da {a} a {b}",
       "coverage": "Le deviazioni segnalate sono mostrate qui per la Renania Settentrionale-Vestfalia, il Baden-Württemberg e Amburgo. Abbiamo anche i percorsi di deviazione dello Schleswig-Holstein, ma non sono associati a un’autostrada. Le deviazioni non danno colore al semaforo.",
-      "moreBw": "Altre deviazioni permanenti su questa autostrada: {n}.",
       "signed": "Deviazioni segnalate",
       "hhHead": "Deviazioni segnalate per il traffico autostradale nelle vicinanze (segnali 460/455)",
       "nearest": "tratto più vicino: {street}"
@@ -955,7 +949,7 @@
       },
       "spaces": "posti: {n}",
       "truck": "posti per mezzi pesanti: {n}",
-      "noLive": "Occupazione in tempo reale solo dove il gestore la pubblica — chieda al suo assistente.",
+      "noLive": "Occupazione in tempo reale solo dove il gestore la pubblica.",
       "free": "liberi: {n}",
       "pct": "occupato al {p}%",
       "full": "pieno",
@@ -1669,7 +1663,6 @@
       "head": "Cantieri pianificati a breve termine (pianificazione della Autobahn GmbH)",
       "planned": "previsto {span}",
       "now": "previsto adesso, {span}",
-      "more": "+{n} altri",
       "note": "I cantieri di breve durata vengono pianificati con poco preavviso e cambiano spesso; non sostituiscono né un'autorizzazione per trasporti eccezionali né il controllo del percorso prima della partenza (nostra traduzione della nota dell'editore)."
     },
     "longHead": "Chiusure totali da più di un giorno",
@@ -1841,19 +1834,18 @@
     "terms": "condizioni d'uso",
     "noScript": "L'occupazione viene caricata solo dopo il clic, per cui serve JavaScript.",
     "loading": "Caricamento dell'occupazione …",
-    "error": "L'occupazione non è disponibile al momento.",
-    "none": "Al momento non è segnalata alcuna occupazione per questi parcheggi per camion.",
-    "notice": "I dati possono essere imprecisi, incompleti o non aggiornati; nessuna garanzia. Si applicano le {terms} di ViaFrei, sezione 2."
+    "notice": "Occupazione dei parcheggi per camion: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. I dati possono essere imprecisi, incompleti o non aggiornati; nessuna garanzia. Si applicano le condizioni d'uso di ViaFrei, sezione 2: {url}"
   },
   "pager": {
     "more": "Altre partenze",
     "loaded": "Altre partenze caricate",
     "end": "Nessun’altra partenza fino alle {t} secondo l’orario",
-    "limit": "Chieda le partenze successive al suo assistente IA con ViaFrei",
+    "limit": "Partenze mostrate fino alle {t}",
     "refreshed": "Dati aggiornati, elenco ricaricato",
     "failed": "Impossibile caricare – riapra per riprovare",
     "listNext": "Prossime {k} ({a}–{b} di {n})",
     "listShow": "Mostra le voci {a}–{b}",
+    "listAll": "Mostra tutte le voci",
     "listEnd": "Fine dell’elenco ({n} voci)",
     "listLoaded": "{k} voci in più caricate"
   },

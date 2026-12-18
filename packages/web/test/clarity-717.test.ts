@@ -34,12 +34,12 @@ import { readEnv } from "../src/lib/env.js";
 import { CLARITY_ORIGINS, contentSecurityPolicy } from "../src/security/csp.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../src/site/motorways.js";
 import { ANALYTICS_PAGES, CLARITY_DYNAMIC_PAGES, LIVE_LANGS, measurementOf } from "../src/site/pages.js";
-import { pinnedPath } from "./pinned-source.js";
+import { appFacts, appSource } from "./app-source.js";
 
 const WEB = new URL("../", import.meta.url).pathname;
 const ROOT = join(WEB, "..", "..");
 const read = (p: string): string => readFileSync(join(WEB, p), "utf8");
-const readRoot = (p: string): string => readFileSync(join(ROOT, pinnedPath(p)), "utf8");
+const readRoot = (p: string): string => appSource(p) ?? readFileSync(join(ROOT, p), "utf8");
 /** A fixture id: the right shape, never the real project's. */
 const FIXTURE = "vfprobe717";
 const NONCE = "abcdefghijklmnopqrstuv";
@@ -237,7 +237,8 @@ describe("C-4: no click in a marked region reaches the tag", () => {
     // shell's two shape checks still accept it (else the home would show the fuel tile as an error tile)
     const tiles = readRoot("packages/digest/src/presentation/tiles.ts");
     expect(tiles).toContain(`export const CLARITY_STOP_MARKER = "${CLARITY_STOP_CLASS}";`);
-    const fuelTile = /function fuelTile\([\s\S]*?\n}\n/.exec(tiles)?.[0] ?? "";
+    // inside the function `fuelTile`: recorded from the module's compiled body (fixtures/app-facts.json, #53)
+    const fuelTile = appFacts("packages/digest/src/presentation/tiles.ts")?.within?.["fuelTile"] ?? [];
     expect(fuelTile).toContain("stationHtml(lang, p.cheapest");
     expect(fuelTile).toContain("marker: CLARITY_STOP_MARKER,");
     expect(readRoot("packages/design/src/html.ts")).toContain('${t.marker === undefined ? "" : ` ${esc(t.marker)}`}" id="tile-${id}"');
@@ -285,7 +286,7 @@ describe("the CSP (src/security/csp.ts) and who asks for it", () => {
     expect(contentSecurityPolicy(NONCE, undefined, true, false, true)).not.toMatch(/clarity|bing/);
   });
   it("the middleware asks for them only with an id AND a page Base declared a Clarity page; Base declares it only where Clarity runs", () => {
-    expect(read("src/middleware.ts")).toContain("const clarity = CLARITY !== undefined && context.locals.clarityPage === true;");
+    expect(read("src/middleware.ts")).toContain("const clarity = CLARITY !== undefined && declared.clarityPage;");
     const base = read("src/layouts/Base.astro");
     expect(base).toContain("const where = measurementOf(page, dynamic !== undefined, measure);");
     expect(base).toContain("const measured = tag !== undefined && where.ga;");

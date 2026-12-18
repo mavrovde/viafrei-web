@@ -1,9 +1,10 @@
 /**
  * #1184 phase 2 against the REAL built shell (data-steward ruling 2026-11-04, P2, P4, P6): while viafrei-api says its
- * person pool is saturated, a place page is the interim page — a 503 with `no-store`, `X-Robots-Tag: noindex`, the
+ * person pool is saturated, a place page is the interim page — a 429 (a 503 without a client address) with `no-store`, `X-Robots-Tag: noindex`, the
  * Impressum and Datenschutz links and no analytics — and a real browser passes it with NO interaction: the page's
  * script solves the challenge, the shell sets `__Host-vf_pass`, and the reload lands on the place page itself. A
- * client that runs no script reads the 503. With the pool NOT saturated, the same request is the page as always and
+ * client that runs no script reads it. Since owner 2026-12-17 a client past its share (every case here names its
+ * address) reads it as a 429 with Retry-After; only a request without an address is still the 503. With the pool NOT saturated, the same request is the page as always and
  * no `Set-Cookie` of the pass is sent.
  *
  * Since #1205 the challenge trips PER CLIENT (`overload/trip.ts`): while the pool is saturated a client is served its
@@ -106,7 +107,7 @@ describe("#1184 phase 2: the overload check in the built shell", () => {
   it("a client within its share of the saturated pool is served the page, and another client's share is its own (#1205)", async () => {
     await spend(CLIENT.within);
     const r = await fetch(url(SATURATED, PLACE), { headers: { "user-agent": "curl/8.0", ...xff(CLIENT.within) } });
-    expect(r.status).toBe(503);
+    expect(r.status).toBe(429);
     await r.arrayBuffer();
     const o = await fetch(url(SATURATED, PLACE), { headers: { "user-agent": "curl/8.0", ...xff(CLIENT.other) } });
     expect(o.status).toBe(200);
@@ -114,13 +115,13 @@ describe("#1184 phase 2: the overload check in the built shell", () => {
     expect(await o.text()).not.toContain('id="vf-pass"');
   });
 
-  it("a client that runs no script reads the interim page: 503, no-store, noindex, the legal links, no analytics (P6)", async () => {
+  it("a client that runs no script reads the interim page: 429, no-store, noindex, the legal links, no analytics (P6)", async () => {
     await spend(CLIENT.curl);
     const r = await fetch(url(SATURATED, PLACE), { headers: { "user-agent": "curl/8.0", ...xff(CLIENT.curl) }, redirect: "manual" });
-    expect(r.status).toBe(503);
+    expect(r.status).toBe(429);
     expect(r.headers.get("cache-control")).toBe("no-store");
     expect(r.headers.get("x-robots-tag")).toBe("noindex");
-    expect(r.headers.get("retry-after")).toBe("60");
+    expect(r.headers.get("retry-after")).toBe("10"); // WEB_OVER_SHARE_RETRY_AFTER_S's default
     expect(r.headers.get("set-cookie") ?? "").not.toContain(PASS_COOKIE);
     const html = await r.text();
     expect(html).toContain(CHALLENGE_COPY.de.line);
@@ -134,7 +135,7 @@ describe("#1184 phase 2: the overload check in the built shell", () => {
     const ua = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
     await spend(CLIENT.googlebot, ua);
     const r = await fetch(url(SATURATED, PLACE), { headers: { "user-agent": ua, ...xff(CLIENT.googlebot) } });
-    expect(r.status).toBe(503);
+    expect(r.status).toBe(429);
   });
 
   it("a browser passes with no interaction: the cookie is set and the reload is the place page (P2, P4)", async () => {
@@ -153,7 +154,7 @@ describe("#1184 phase 2: the overload check in the built shell", () => {
     });
     await page.goto(url(SATURATED, PLACE));
     await page.waitForFunction(() => document.getElementById("vf-pass") === null, undefined, { timeout: 2_000 });
-    expect(statuses[0]).toBe(503);
+    expect(statuses[0]).toBe(429);
     expect(statuses.at(-1)).toBe(200);
     const pass = (await ctx.cookies()).find((c) => c.name === PASS_COOKIE);
     expect(pass).toBeDefined();
@@ -174,7 +175,7 @@ describe("#1184 phase 2: the overload check in the built shell", () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, extraHTTPHeaders: xff(CLIENT.nojs) });
     const page = await ctx.newPage();
     const res = await page.goto(url(SATURATED, PLACE));
-    expect(res?.status()).toBe(503);
+    expect(res?.status()).toBe(429);
     expect(await page.locator(`footer a[href="${pathFor("impressum", "de")}"]`).count()).toBe(1);
     expect(await page.locator(`footer a[href="${pathFor("datenschutz", "de")}"]`).count()).toBe(1);
     expect(await page.locator("noscript").count()).toBe(1);

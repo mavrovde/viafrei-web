@@ -33,14 +33,14 @@
 #   --build-arg WEB_ASSETS_PREVIOUS="<image>@sha256:… …"
 # (a named build context replaces the stage of the same name). carry-assets.ts fails the build when the
 # two disagree, so a named image that did not arrive is never a silent "nothing to carry".
-FROM --platform=$BUILDPLATFORM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS web-assets-previous
+FROM --platform=$BUILDPLATFORM mirror.gcr.io/library/node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS web-assets-previous
 RUN mkdir -p /app/packages/web/dist && touch /app/packages/web/dist/NO-PREVIOUS-RELEASE
 
 # The build stage runs on the BUILD platform, never under emulation: it ships only dist/ (JavaScript
 # and assets, the same bytes on every architecture; npm ci runs with --ignore-scripts, so no native
 # module is built). Under QEMU the linux/arm64 build ran past release.yml's 40-minute publish limit
 # (v0.1.0's first run, cancelled 2026-11-16).
-FROM --platform=$BUILDPLATFORM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
+FROM --platform=$BUILDPLATFORM mirror.gcr.io/library/node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
 WORKDIR /src
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 ASTRO_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json tsconfig.base.json ./
@@ -59,14 +59,20 @@ COPY --from=web-assets-previous /app/packages/web/dist /tmp/web-assets-previous
 RUN node packages/web/scripts/carry-assets.ts /tmp/web-assets-previous packages/web/dist "$WEB_ASSETS_PREVIOUS" \
  && rm -rf /tmp/web-assets-previous
 
-FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+FROM mirror.gcr.io/library/node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
 # tini forwards SIGTERM and reaps. npm and npx are removed: the shell never runs them, and npm's own
 # bundled dependencies are what an image scan reports (viafrei-database's measurement).
-# libssl3/libcrypto3 3.5.10-r0: the base image ships 3.5.9-r0, which carries CVE-2026-124709 (HIGH, fixed since 3.5.9-r2).
-# busybox/busybox-binsh/ssl_client 1.37.0-r32: the base image ships 1.37.0-r31, which carries CVE-2026-140044 (HIGH, fixed in r32).
-# Drop these pins once the node base image itself carries the fixes.
-RUN apk add --no-cache libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 tini=0.19.0-r3 \
-    busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 \
+# The packages are held at a FLOOR (>=), never an exact release: Alpine's index keeps only the newest release
+# of each package, and its architectures move at different times (2026-12-16: x86_64 had busybox 1.37.0-r34
+# while aarch64 still had r32), so an exact -rN pin breaks the build as soon as one arch moves, and no single
+# exact pin can build linux/amd64 and linux/arm64 together. The floor is the first release with the fix;
+# apk installs the newest release at or above it, and the published image is pinned by its digest.
+# libssl3/libcrypto3 >= 3.5.10-r0: the base image ships 3.5.9-r0, which carries CVE-2026-124709 (HIGH, fixed since 3.5.9-r2).
+# busybox/busybox-binsh/ssl_client >= 1.37.0-r32: the base image ships 1.37.0-r31, which carries CVE-2026-140044 (HIGH, fixed in r32).
+# tini >= 0.19.0-r3: the release the image was first built with.
+# Drop these floors once the node base image itself carries the fixes.
+RUN apk add --no-cache "busybox-binsh>=1.37.0-r32" "busybox>=1.37.0-r32" "libcrypto3>=3.5.10-r0" \
+    "libssl3>=3.5.10-r0" "ssl_client>=1.37.0-r32" "tini>=0.19.0-r3" \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
  && addgroup -g 10001 -S viafrei && adduser -u 10001 -S -G viafrei -H -h /tmp viafrei
 WORKDIR /app

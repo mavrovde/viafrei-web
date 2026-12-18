@@ -34,7 +34,10 @@ alone.
   window's start and a count. The count starts again with every window, so
   no refusal outlives its 10 seconds (P10).
 
-- **The interim page** is a 503 with `no-store` and `X-Robots-Tag: noindex`.
+- **The interim page** is a 429 Too Many Requests with `Retry-After`,
+  `no-store` and `X-Robots-Tag: noindex` (owner 2026-12-17; a 503 before):
+  the client is past its own share, and a 429 is no page view either. A
+  request with no client address has no share of its own and keeps the 503.
   It is in the page's language, carries the Impressum and Datenschutz links,
   and has no analytics and no consent bar (P6). Its script solves a
   proof-of-work over a server-signed challenge, using `crypto.subtle` only.
@@ -50,28 +53,44 @@ alone.
   never logged (P5, P9):
   - spent challenges, until they expire;
   - a per-nonce page count, at most 600 pages per pass;
-  - crawler verdicts keyed by address: 24 h verified, 1 h unverified, at
-    most 50 000 entries, least recently used first out;
   - the per-client counts, keyed by the hash only: at most 20 000 clients,
     the oldest window first out, all of them forgotten by the first
     request after the overload.
-- **The hourly sums** (P9) are the one thing the check writes: once an
-  hour, one level-30 line `overload_trip` per outcome (`served`,
-  `exempt_verified`, `pass`, `tripped`, `refused:<class[:family]>`) with a
-  count. The class is `person`, `crawler` or `seo`; the family comes only
-  from our closed crawler lists. No address, hash or User-Agent is in it,
-  and no line is written per request (P5). The lines reach the web
-  container's stderr. The collector keeps level 40 and up only, so they
-  never reach `error_events`. The access log shows an interim page only by
-  its status code, as before.
-- **Crawlers** are recognised by address, never by User-Agent alone (P7):
-  - first by the operator's published range files, fetched at most daily;
-  - then, only where the operator documents it, by reverse DNS with a
-    forward confirm, through the host's own resolver (P8);
-  - only for a User-Agent that claims a listed crawler. A browser causes no
-    lookup.
-
-  A failed lookup, or one slower than 500 ms, counts as not verified.
+- **The hourly sums** (P9): once an hour, one level-30 line
+  `overload_trip` per outcome (`served`, `exempt_verified`, `pass`,
+  `tripped`, `refused:<class[:family]>`) with a count. The class is
+  `person`, `crawler` or `seo`; the family comes only from our closed
+  crawler lists. No address, hash or User-Agent is in it. The lines reach
+  the web container's stderr. The collector keeps level 40 and up only, so
+  they never reach `error_events`.
+- **One line per refusal** (owner 2026-12-17, viafrei-web#224; it narrows
+  P5 to the requests that are served): each interim page the check answers
+  writes one level-40 line `overload_refused` with the route template (never
+  the slug), `status` 429 (`over_share`) or 503 (`over_share_no_address`), a `reason` and the class label as above. The reason set
+  is closed — exactly `over_share` and `over_share_no_address`; the logger
+  writes no other value — so it cannot carry data about a request. No address, hash
+  or User-Agent is in it. Being level 40, it can reach `error_events`.
+  A served or exempt request writes nothing. The access log shows an
+  interim page only by its status code, as before.
+- **Crawlers** are recognised by address, never by User-Agent alone (P7),
+  and since viafrei-web#55 only before the web application:
+  - Cloudflare marks a request from a crawler it lists as verified
+    (`x-vf-verified-bot: 1`, set by the edge, a client's copy removed);
+  - the edge's nginx checks a Google or Bing claim against those operators'
+    published ranges and sends the class;
+  - the web application reads that result from the request only. It makes
+    no DNS query, fetches no range file and holds no verdict (P8 holds
+    trivially: it has no resolver).
+- **The access log's derived fields** (data-steward ruling of 2026-12-17,
+  for the edge's crawler verification in the edge configuration (ops)): each
+  access-log line of the website also carries what the server derived about
+  the request: whether Cloudflare flagged it as a verified search or AI
+  crawler, whether its address lies in the published ranges of the operator
+  whose crawler the User-Agent names, the User-Agent's kind (search engine,
+  crawler, SEO tool or none), and whether those range lists are at most 14
+  days old. They add no purpose and no source: purpose, legal basis and the
+  seven-day retention are the access log's (Datenschutzerklärung, section 3,
+  "Website viafrei.de").
 - **No block list and no profile** are kept (P10).
 
 ## Interest balancing (Art. 6 Abs. 1 lit. f)

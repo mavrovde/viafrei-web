@@ -94,7 +94,10 @@ describe("a filtered page is a person's view (#1081 D2)", () => {
     expect(carriesChargingFilterForm(bar)).toBe(true);
     expect(carriesMotorwayForm(bar)).toBe(true);
     expect(carriesMotorwayForm("<section></section>")).toBe(false);
-    expect(src("layouts", "StationPage.astro")).toContain("carriesChargingFilterForm(head.html)");
+    // every page carries the header's search form, so `Base` declares a form to this origin before the first byte; the
+    // station page's cards, written after it, need no flag of their own
+    expect(src("layouts", "Base.astro")).toContain("Astro.locals.hasForm = true;");
+    expect(src("layouts", "StationPage.astro")).not.toContain("hasForm");
   });
 });
 
@@ -146,7 +149,8 @@ describe("a no-script submit keeps the page's other choices (#1081 review 5)", (
   });
   it("the place block, the station page and the motorway page embed their fragments through it", () => {
     expect(src("components", "PlaceBlock.astro")).toContain("keepChoicesInChargingForm(applyTopics(place.html, topics), Astro.url.searchParams)");
-    expect(src("layouts", "StationPage.astro")).toContain("keepChoicesInChargingForm(head.html, Astro.url.searchParams)");
-    expect(src("layouts", "MotorwayPage.astro")).toContain("keepChoicesInChargingForm(html, Astro.url.searchParams)");
+    // the station's and the motorway's cards are their late bodies, written once the card reads answered
+    expect(src("components", "StationMain.astro")).toContain("keepChoicesInChargingForm(read.value.html, Astro.url.searchParams)");
+    expect(src("components", "MotorwayBody.astro")).toContain("keepChoicesInChargingForm(html, Astro.url.searchParams)");
   });
 });

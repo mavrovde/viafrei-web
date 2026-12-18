@@ -1,0 +1,12 @@
+---
+/**
+ * The whole sheet on a page whose head did not link it (`lib/header-island.ts`, `takeSheet`), where this stands: after
+ * a lab page type's main, before its footer, else at the body's end (`Base.astro`). Linked once: a later one writes nothing.
+ */
+import { takeSheet } from "../lib/header-island.js";
+import SheetLink from "./SheetLink.astro";
+
+const sheet = takeSheet(Astro.locals);
+---
+
+<SheetLink href={sheet} />

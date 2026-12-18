@@ -17,7 +17,7 @@ import { pageMeta } from "../site/meta.js";
 import { PAGES, pathFor, type Lang, type PageId } from "../site/pages.js";
 import { isSearchQuery, searchPath } from "../site/search.js";
 import { esc } from "./answer-html.js";
-import { apiSiteSearch, nearestSpellings, SEARCH_RESULTS_DEADLINE_MS, SEARCH_SUGGEST_DEADLINE_MS, type ApiSearchOptions, type NearestSpellings } from "../blocks/site-search.js";
+import { apiSiteSearch, nearestSpellings, RESULTS_PER_PAGE, SEARCH_RESULTS_DEADLINE_MS, SEARCH_SUGGEST_DEADLINE_MS, SUGGEST_PER_KIND, type ApiSearchOptions, type NearestSpellings } from "../blocks/site-search.js";
 import { contextOf, creditsOf } from "../blocks/common.js";
 
 /** The searched kinds (viafrei-api's), in their tie order, then the shell's own. */
@@ -31,8 +31,6 @@ export const isKind = (k: string): k is Kind => (ALL_KINDS as readonly string[])
 export const SITE_SEARCH_ROUTE = "/fragment/search";
 /** What the digest's answer, and the shell's, begins with: the place search's list, so the type-ahead accepts it. */
 export const SITE_SEARCH_SHAPE = /^<div class="place-suggest site-results[ "]/;
-export const SUGGEST_PER_KIND = 4;
-export const RESULTS_PER_PAGE = 20;
 
 export type Group = {
   readonly kind: Kind;

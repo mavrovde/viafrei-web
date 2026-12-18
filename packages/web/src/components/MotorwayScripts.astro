@@ -1,0 +1,21 @@
+---
+/** A motorway page's scripts that its cards ask for, once they are read: the search as you type (#996), the card pager (#1061). */
+import type { StreamedBlock } from "../lib/streamed-block.js";
+import type { MotorwayLateView } from "../lib/motorway-late.js";
+import { hasSearchBox, motorwaySearchScript } from "../lib/motorway-search.js";
+import { cardPagerScript, carriesPager } from "../lib/card-more.js";
+import { cardRetryScript, carriesCardRetry } from "../lib/motorway-retry.js";
+
+interface Props {
+  from: Promise<StreamedBlock<MotorwayLateView>>;
+}
+const read = await Astro.props.from;
+const html = read.ok ? read.value.html : "";
+---
+
+{/* #996: the search as you type, when the fragment carries the box (the box is the GET form without it) */}
+{hasSearchBox(html) && <script is:inline set:html={motorwaySearchScript()} />}
+{/* #1061: the card pager — a fold opened loads the next entries (the fold keeps a no-script link) */}
+{carriesPager(html) && <script is:inline set:html={cardPagerScript()} />}
+{/* a live card read refused with no copy held: asked again from its fragment, twice at most (`lib/motorway-retry.ts`) */}
+{carriesCardRetry(html) && <script is:inline set:html={cardRetryScript()} />}

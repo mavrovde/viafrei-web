@@ -43,10 +43,6 @@ function fillHtml(template: string, slots: Readonly<Record<string, string>>, var
   return out;
 }
 
-/** The messages a whole road's card lists (today's `MESSAGES_SHOWN`); the rest are counted. */
-export const MESSAGES_SHOWN = 40;
-/** The standing detours of Baden-Württemberg a whole road's card lists (today's `BW_SHOWN`). */
-export const STANDING_SHOWN = 8;
 /** The events each direction of an exit lists (today's `EXIT_WAYS_LIST_MAX`); the rest link to "reported now". */
 export const EXIT_WAYS_LIST_MAX = 3;
 /** The camera list's family: the one register of traffic cameras the answer holds (Hamburg's). */
@@ -165,7 +161,7 @@ function messageRow(lang: Lang, r: BlockRead, m: Record<string, unknown>, k: num
   );
 }
 
-/** The police and Land messages' card: its rows (the first `MESSAGES_SHOWN`), the notes and the Länder read, or why there is none. */
+/** The police and Land messages' card: every row (the card pager folding the rest), the notes and the Länder read, or why there is none. */
 export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now: Date): string {
   const p = partOf(r, "messages");
   if (r === null || p === null || withheld(p)) return "";
@@ -175,15 +171,16 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
   const sight = arr(p["policeSight"]);
   if (failed(p)) return cardHtml(lang, "messages", title, null, freshHtml(lang, r, now), `<p class="motorway__error">${esc(m.error)}</p>${coverageHtml(lang, sight)}`);
   const items = arr(p["items"]);
-  const listed = items.slice(0, MESSAGES_SHOWN);
-  const more = items.length > listed.length ? `<p class="motorway__more">${esc(fill(m.more, { n: items.length - listed.length }))}</p>` : "";
+  // every message is listed, the card pager folding the rows past its first (prod 2026-12-15: a card listed 40 and
+  // only counted the rest)
+  const listed = items;
   const german = lang !== "de" && listed.length > 0 ? `<p class="motorway__note">${esc(m.wordingGerman)}</p>` : "";
   const toldN = numOr(p["toldByLand"], 0);
   const told = toldN > 0 ? `<p class="motorway__note">${esc(fill(m.toldByLand, { n: toldN }))}</p>` : "";
   const cut = p["truncated"] === true ? `<p class="motorway__note">${esc(m.truncated)}</p>` : "";
   const body = listed.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list">${listed.map((x, k) => messageRow(lang, r, x, k, now)).join("")}</ul>`;
   const credits = creditsFor(lang, r, familiesOf(listed, ["sourceFamily", "creditedFamilies"]));
-  return cardHtml(lang, "messages", title, items.length, freshHtml(lang, r, now), body + more + german + told + cut + coverageHtml(lang, sight) + credits);
+  return cardHtml(lang, "messages", title, items.length, freshHtml(lang, r, now), body + german + told + cut + coverageHtml(lang, sight) + credits);
 }
 
 // ---------------------------------------------------------------------------
@@ -220,8 +217,8 @@ function standingEnd(no: unknown, name: unknown, j: AlongJunction | null): strin
 }
 
 /**
- * The signed detours: the Land messages' detours (North Rhine-Westphalia's), the standing ones of Baden-Württemberg (the
- * first `STANDING_SHOWN`, the rest counted) and Hamburg's motorway detours nearby; the signage note before, the coverage
+ * The signed detours: the Land messages' detours (North Rhine-Westphalia's), the standing ones of Baden-Württemberg
+ * (every one) and Hamburg's motorway detours nearby; the signage note before, the coverage
  * note after. The card stands whenever the part answers, as today's does.
  */
 export function detoursCard(lang: Lang, r: BlockRead | null, now: Date): string {
@@ -231,8 +228,8 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date): string 
   const d = c.detours;
   const messages = partOf(r, "messages");
   const signed = messages === null ? [] : arr(messages["detours"]);
-  const standingAll = arr(p["standing"]);
-  const standing = standingAll.slice(0, STANDING_SHOWN);
+  // every standing detour is listed (prod 2026-12-15: the card stopped at 8 and only counted the rest)
+  const standing = arr(p["standing"]);
   const near = arr(p["items"]);
   const rows: string[] = [];
   for (const x of signed) {
@@ -253,7 +250,6 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date): string 
     const dir = str(x["direction"]);
     rows.push(`<li><strong>${fillHtml(d.bw, { u: nameHtml(strOr(x["uNumber"], "")) })}</strong>${between}${dir === null ? "" : ` · ${nameHtml(dir)}`}</li>`);
   }
-  const more = standingAll.length > standing.length ? `<p class="motorway__more">${esc(fill(d.moreBw, { n: standingAll.length - standing.length }))}</p>` : "";
   const hh =
     near.length === 0
       ? ""
@@ -272,7 +268,7 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date): string 
     c.cards.kind.detours,
     n,
     freshHtml(lang, r, now),
-    (n === 0 ? "" : `<p class="motorway__note">${esc(d.signage)}</p>`) + (rows.length === 0 ? "" : listHtml(rows)) + more + hh + `<p class="motorway__note">${esc(d.coverage)}</p>` + credits,
+    (n === 0 ? "" : `<p class="motorway__note">${esc(d.signage)}</p>`) + (rows.length === 0 ? "" : listHtml(rows)) + hh + `<p class="motorway__note">${esc(d.coverage)}</p>` + credits,
   );
 }
 

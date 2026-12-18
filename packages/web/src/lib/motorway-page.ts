@@ -17,13 +17,13 @@ import type { Lang } from "../site/pages.js";
 import { canonicalMotorway, motorwayExitPath, motorwayPath, motorwaySlug } from "../site/motorways.js";
 import type { ApiCache } from "../api/cache.js";
 import { fetchMotorwayIndexFromApi, indexQueryOf } from "../blocks/motorway-index.js";
-import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
+import { fetchMotorwayPageStreamed } from "../blocks/motorway-page.js";
 import { readBlock } from "../blocks/common.js";
 import { LOCATION_PATH } from "../blocks/charging-page.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pathFor } from "../site/pages.js";
-import { chargingAskOf, pagerPagesOf } from "../blocks/motorway-pager.js";
+import { chargingAskOf, MOTORWAY_PAGER_PAGES_MAX } from "../blocks/motorway-pager.js";
 import { cardOpenOf, type CardPaging } from "../blocks/motorway-card-pager.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
@@ -47,6 +47,24 @@ export type MotorwayPageAnswer =
       /** #1188: an exit page's "In der Nähe" — the cards around its junction; absent on every other view. */
       readonly area?: ObjectArea;
     };
+
+/** A motorway page's parts that rest on its cards' reads: the fragment with every card, an exit page's place cards. */
+export type MotorwayLate = { readonly html: string; readonly area?: ObjectArea };
+
+/**
+ * A motorway page whose status and head were decided by its own reads (`fetchMotorwayPageStreamed`): `head` the fragment
+ * written from them alone (its root's title, description, robots and exit, and its lead, are the whole page's), `late`
+ * the whole fragment and an exit page's place cards once read, written after the head and the H1 have left.
+ */
+export type MotorwayStreamAnswer =
+  | Exclude<MotorwayPageAnswer, { kind: "page" }>
+  | { readonly kind: "page"; readonly road: string; readonly head: string; readonly variant: boolean; readonly path: `/${string}`; readonly late: Promise<MotorwayLate> };
+
+/** Its failure is the page body's to log and show (`streamedBlock`): marked handled until the body awaits it. */
+function handled<T>(p: Promise<T>): Promise<T> {
+  p.catch(() => undefined);
+  return p;
+}
 
 /** The pure half: which canonical road an address names, or the index. */
 export function motorwayAddress(lang: Lang, raw: string): { readonly kind: "canonical"; readonly road: string } | { readonly kind: "redirect"; readonly to: `/${string}` } {
@@ -84,6 +102,8 @@ export type MotorwayApiPath = {
   readonly cache: ApiCache;
   readonly catalogue: ApiCache;
   readonly timeoutMs?: number;
+  /** The request's deadline (epoch ms, `locals.budgetEndsAt`), for the conditions' later pages. */
+  readonly endsAt?: number;
   /** An exit page's place cards in one bundled read, or one read each (default `PLACE_CARDS_BUNDLE`, `WEB_PLACE_CARDS_BUNDLE`). */
   readonly cardsBundle?: boolean;
 };
@@ -110,20 +130,36 @@ function exitSegmentOf(segments: readonly string[]): string | null {
   return EXIT_SEGMENT.test(one) ? one : null;
 }
 
+/**
+ * The pages of the conditions a road page or an exit page reads: the whole list (`MOTORWAY_PAGER_PAGES_MAX`) for a card
+ * opened by `?<card>=N` (a card's fold) or a search over the rows, else 1 (one read of web 0.12.8's size).
+ */
+export function wholeListOf(open: CardPaging["open"], find: string | null): number {
+  return open !== null || (find !== null && find !== "") ? MOTORWAY_PAGER_PAGES_MAX : 1;
+}
+
 /** The bare road page or an exit page from the API, with the exit's place cards read at its junction's point. */
-async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath, find: string | null = null, open: CardPaging["open"] = null): Promise<MotorwayPageAnswer> {
+async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath, find: string | null = null, open: CardPaging["open"] = null): Promise<MotorwayStreamAnswer> {
   const timeout = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   // an exit page's robots: index exactly when the API's exit catalogue lists it (the exit file's list), read beside the page
-  // the cards' pager (#1061): their first rows, a `?<card>=N` card opened to its first N pages
-  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, paging: { open }, ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
+  // the cards' pager (#1061): their first rows, a `?<card>=N` card opened to its first N pages; that page and a search
+  // read the whole list, the bare page one read (`wholeListOf`)
+  // the exit's place cards from the API too, read at its junction's point as soon as the junction list names it, beside
+  // the page's own reads (web 0.12.12; after the whole page they held the exit pages at 3.0 to 3.5 s)
+  let areaP: Promise<ObjectArea> | undefined;
+  const onExit = (e: { readonly name: string; readonly lat: number; readonly lon: number }): void => {
+    areaP = exitArea(lang, `${e.lat.toFixed(5)},${e.lon.toFixed(5)}`, `${road} ${e.name}`, api, timeout);
+  };
+  const r = await fetchMotorwayPageStreamed(lang, road, api.cache, { ...timeout, ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }), ...(exit === null ? {} : { onExit }), paging: { open }, pages: wholeListOf(open, find), ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
   if (r.kind === "unavailable") return { kind: "unavailable" };
   // an exit the road does not hold is the road's page; a road the register does not hold is the index
   if (r.kind === "not-found") return { kind: "redirect", to: exit === null ? pathFor("motorways", lang) : motorwayPath(lang, road) };
-  // the exit's place cards from the API too, read at its junction's point once the page named it
-  const area = r.exit === undefined ? undefined : await exitArea(lang, `${r.exit.lat.toFixed(5)},${r.exit.lon.toFixed(5)}`, `${road} ${r.exit.name}`, api, timeout);
+  // the area asked when the junction list named the exit (`onExit`), the same junction the head names (`r.head.exit`)
+  const area = r.head.exit === undefined ? undefined : areaP;
+  const late = handled(Promise.all([r.page, area]).then(([p, a]): MotorwayLate => ({ html: p.html, ...(a === undefined ? {} : { area: a }) })));
   const path = exit === null ? motorwayPath(lang, road) : motorwayExitPath(lang, road, exit);
   // a search is a variant: an ordinary, shareable page, never indexed, whatever its text (a bare or junk `?find=` too)
-  return { kind: "page", road, html: r.html, variant: find !== null, path, ...(area === undefined ? {} : { area }) };
+  return { kind: "page", road, head: r.head.html, variant: find !== null, path, late };
 }
 
 /**
@@ -140,36 +176,45 @@ const CHOICE_KEYS: ReadonlySet<string> = new Set(["from", "to", "dir", "f", "lay
  * submission is a 303 to the choice's own path, any other spelling or an unknown key a 301 there, the layers and the
  * view options kept; a segment that names no junction here is dropped, as the digest dropped it.
  */
-async function apiChoicePage(lang: Lang, road: string, segments: readonly string[], params: URLSearchParams, api: MotorwayApiPath): Promise<MotorwayPageAnswer> {
+async function apiChoicePage(lang: Lang, road: string, segments: readonly string[], params: URLSearchParams, api: MotorwayApiPath): Promise<MotorwayStreamAnswer> {
   const choice = { ...segmentsAsk(segments), from: params.get("from"), to: params.get("to"), dir: params.get("dir") };
   const layers = params.get("f") === "1" ? new Set<string>(MOTORWAY_LAYERS.filter((l) => params.getAll("layer").includes(l))) : null;
   const find = motorwaySearchText(params);
   const charging = chargingAskOf(params);
   // the road's own rows (no stretch, no charging filter) are paged as the bare page's (#1061): its fold's steps read that page
   const paged = segments.length === 0 && Object.keys(charging).length === 0;
-  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, {
+  const r = await fetchMotorwayPageStreamed(lang, road, api.cache, {
     ...(paged ? { paging: { open: cardOpenOf(params) } } : {}),
     ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }),
+    ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }),
     choice,
     layers,
     ...(find === "" ? {} : { find }),
-    // a paged page's `?<card>=N` opens its card's rows; a stretch's reads the conditions' further pages by the API's cursor
-    pages: paged ? 1 : pagerPagesOf(params),
+    // a paged page reads the whole list for a `?<card>=N` or a search, else one read; a stretch the whole list (no fold)
+    pages: paged ? wholeListOf(cardOpenOf(params), find) : MOTORWAY_PAGER_PAGES_MAX,
     charging,
     chargingFilter: chargingFilterOf(params),
   });
   if (r.kind === "unavailable") return { kind: "unavailable" };
   if (r.kind === "not-found") return { kind: "redirect", to: pathFor("motorways", lang) };
-  const path = `${motorwayPath(lang, road)}${r.choicePath ?? ""}` as `/${string}`;
+  const path = `${motorwayPath(lang, road)}${r.head.choicePath ?? ""}` as `/${string}`;
   const asked = `${motorwayPath(lang, road)}${segments.map((s) => `/${s}`).join("")}`;
   const view = motorwayViewQuery(params);
   const form = params.has("from") || params.has("to") || params.has("dir");
   const unknown = [...params.keys()].some((k) => !CHOICE_KEYS.has(k));
   if (form || unknown || path !== asked) return { kind: "redirect", to: `${path}${view === "" ? "" : `?${view}`}` as `/${string}`, status: form ? 303 : 301 };
-  return { kind: "page", road, html: r.html, variant: true, path };
+  return { kind: "page", road, head: r.head.html, variant: true, path, late: handled(r.page.then((p): MotorwayLate => ({ html: p.html }))) };
 }
 
 export async function resolveMotorwayPage(lang: Lang, raw: string, rest: string | undefined, params: URLSearchParams, api: MotorwayApiPath): Promise<MotorwayPageAnswer> {
+  const a = await resolveMotorwayPageStreamed(lang, raw, rest, params, api);
+  if (a.kind !== "page") return a;
+  const late = await a.late;
+  return { kind: "page", road: a.road, html: late.html, variant: a.variant, path: a.path, ...(late.area === undefined ? {} : { area: late.area }) };
+}
+
+/** The same page, its status and head decided by the page's own reads; its cards are awaited by the page's body. */
+export async function resolveMotorwayPageStreamed(lang: Lang, raw: string, rest: string | undefined, params: URLSearchParams, api: MotorwayApiPath): Promise<MotorwayStreamAnswer> {
   const a = motorwayAddress(lang, raw);
   if (a.kind === "redirect") return a;
   const segments = rest === undefined || rest === "" ? [] : rest.split("/");

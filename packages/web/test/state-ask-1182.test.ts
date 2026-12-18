@@ -43,7 +43,9 @@ describe("a Land page's questions (#1182 item 10)", () => {
     const at = (s: string): number => body.indexOf(s);
     expect(at("<PageHead")).toBeGreaterThan(-1);
     expect(at("<Star ")).toBeGreaterThan(at("<PageHead"));
-    expect(at('set:html={lifted.html}')).toBeGreaterThan(at("<Star "));
-    expect(at('<AskBox lang={lang} about={{ kind: "land"')).toBeGreaterThan(at("set:html={lifted.html}"));
+    // the blocks are the late body (`StateCards`), written once the card reads answered
+    expect(at("<StateCards ")).toBeGreaterThan(at("<Star "));
+    expect(at('<AskBox lang={lang} about={{ kind: "land"')).toBeGreaterThan(at("<StateCards "));
+    expect(readFileSync(new URL("../src/components/StateCards.astro", import.meta.url), "utf8")).toContain('<div class="wrap" set:html={html} />');
   });
 });

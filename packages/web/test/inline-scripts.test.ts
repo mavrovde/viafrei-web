@@ -51,11 +51,11 @@ describe("#1064: the inline scripts ship minified, and the file is today's sourc
     expect(islandScript({ lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never, cell: { lat: 0, lon: 0 } }).startsWith(`(${INLINE_SCRIPTS.island})(window, {`)).toBe(true);
     expect(motorwayFilterScript("de").startsWith(`(${INLINE_SCRIPTS.filter})({"lang":"de-DE"`)).toBe(true);
     expect(freshAgesScript("en").startsWith(`(${INLINE_SCRIPTS.ages})({"lang":"en`)).toBe(true);
-    expect(freshAgesScript("en").endsWith('"});')).toBe(true);
+    expect(freshAgesScript("en")).toMatch(/"every":\d+\}\);$/u);
   });
 
   it("a source that changed is a different file (the drift test can say no)", () => {
     const src = inlineSources();
-    expect(minifyInline(src.ages.replace("30000", "31000"))).not.toBe(INLINE_SCRIPTS.ages);
+    expect(minifyInline(src.ages.replace("C.every", "31000"))).not.toBe(INLINE_SCRIPTS.ages);
   });
 });

@@ -2,6 +2,184 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.15.5](https://github.com/mavrovde/viafrei-web/compare/v0.15.4...v0.15.5) (2026-12-18)
+
+
+### Fixed
+
+* map links on every card, the home fuel tile's lane, place fuel prices after late cards, Land links ([#248](https://github.com/mavrovde/viafrei-web/issues/248)), released with the test world fixed ([#250](https://github.com/mavrovde/viafrei-web/issues/250)) ([#253](https://github.com/mavrovde/viafrei-web/issues/253)) ([335cac0](https://github.com/mavrovde/viafrei-web/commit/335cac0eba9c6ec1617cf5c5125da6641de76459))
+
+
+### Documentation
+
+* **releasing:** 0.15.4 stopped in the browser jobs; 0.15.5 carries the fixes ([#251](https://github.com/mavrovde/viafrei-web/issues/251)) ([e796ce1](https://github.com/mavrovde/viafrei-web/commit/e796ce1f548982ab39b3b01fa1a677175ebe5bc9))
+
+## [0.15.4](https://github.com/mavrovde/viafrei-web/compare/v0.15.3...v0.15.4) (2026-12-18)
+
+
+### Fixed
+
+* map links on every card, the home fuel tile's lane, place fuel prices after late cards, Land links ([#248](https://github.com/mavrovde/viafrei-web/issues/248)) ([12f6c8e](https://github.com/mavrovde/viafrei-web/commit/12f6c8e67a1f5ae1ac3a006d70482a010d4ef45f))
+
+## [0.15.3](https://github.com/mavrovde/viafrei-web/compare/v0.15.2...v0.15.3) (2026-12-18)
+
+
+### Fixed
+
+* release the over-share 429 ([#243](https://github.com/mavrovde/viafrei-web/issues/243)) with its browser suite fixed ([#245](https://github.com/mavrovde/viafrei-web/issues/245)) ([#246](https://github.com/mavrovde/viafrei-web/issues/246)) ([614330a](https://github.com/mavrovde/viafrei-web/commit/614330a6af96fa06d20407bdb6011c587c531566))
+
+## [0.15.2](https://github.com/mavrovde/viafrei-web/compare/v0.15.1...v0.15.2) (2026-12-17)
+
+
+### Fixed
+
+* **overload:** a client past its share gets 429 with Retry-After, not 503 ([#243](https://github.com/mavrovde/viafrei-web/issues/243)) ([db8681b](https://github.com/mavrovde/viafrei-web/commit/db8681b30dea3c4da993f0bcfe02f8f36260079a))
+
+## [0.15.1](https://github.com/mavrovde/viafrei-web/compare/v0.15.0...v0.15.1) (2026-12-17)
+
+
+### Documentation
+
+* **releasing:** a fault fixed by a test: commit is released by the next releasing commit ([#241](https://github.com/mavrovde/viafrei-web/issues/241)) ([e603fd3](https://github.com/mavrovde/viafrei-web/commit/e603fd301d6fff2d1364ce39ed61a89f5458dc09))
+
+## [0.15.0](https://github.com/mavrovde/viafrei-web/compare/v0.14.4...v0.15.0) (2026-12-17)
+
+
+### Added
+
+* **overload:** crawler verification is the edge's; the shell fetches no ranges and asks no DNS ([#55](https://github.com/mavrovde/viafrei-web/issues/55)) ([#227](https://github.com/mavrovde/viafrei-web/issues/227)) ([d2844e6](https://github.com/mavrovde/viafrei-web/commit/d2844e6b029c1ac25f629cc2ed0df3501d28822f))
+* **plan-gate:** judge a production read, every endpoint mapped and budgeted ([#63](https://github.com/mavrovde/viafrei-web/issues/63)) ([#235](https://github.com/mavrovde/viafrei-web/issues/235)) ([e168c66](https://github.com/mavrovde/viafrei-web/commit/e168c6618eeddf1238e5d38b13857aac81fdaba7))
+* **sid:** the occupancy's consent step meets [#54](https://github.com/mavrovde/viafrei-web/issues/54) as written ([#237](https://github.com/mavrovde/viafrei-web/issues/237)) ([1d72321](https://github.com/mavrovde/viafrei-web/commit/1d723211945dd7082e1b55f152ecd24516a0a9ed))
+
+
+### Documentation
+
+* **privacy:** the search-engine crawler check by DNS ([#239](https://github.com/mavrovde/viafrei-web/issues/239)) ([c6bc887](https://github.com/mavrovde/viafrei-web/commit/c6bc887ae248513056ccd11fab5b862650ee729b))
+
+## [0.14.4](https://github.com/mavrovde/viafrei-web/compare/v0.14.3...v0.14.4) (2026-12-17)
+
+
+### Documentation
+
+* **privacy:** the access log names the server's derived crawler fields (data-steward 2026-12-17) ([#232](https://github.com/mavrovde/viafrei-web/issues/232)) ([8c97924](https://github.com/mavrovde/viafrei-web/commit/8c979242b5861d860613a9473c04d135b881dc74))
+
+## [0.14.3](https://github.com/mavrovde/viafrei-web/compare/v0.14.2...v0.14.3) (2026-12-17)
+
+
+### Fixed
+
+* **boot:** load the page modules before ready, so the first render after a roll pays no cold start ([#228](https://github.com/mavrovde/viafrei-web/issues/228)) ([0bbc25a](https://github.com/mavrovde/viafrei-web/commit/0bbc25af2dfd0dc0d4d440d05af5063bd6db18fa))
+* **lastmod:** a legal page's content is its own text, not the other two legal pages' ([#231](https://github.com/mavrovde/viafrei-web/issues/231)) ([8e4daa9](https://github.com/mavrovde/viafrei-web/commit/8e4daa981235264e133a7a05156a23277324f0e2))
+
+
+### Documentation
+
+* **privacy:** the Datenschutz text and the overload record name the per-refusal line ([#226](https://github.com/mavrovde/viafrei-web/issues/226)) ([1d45a77](https://github.com/mavrovde/viafrei-web/commit/1d45a7731d4347540f6d6648245f1603860e0524))
+
+## [0.14.2](https://github.com/mavrovde/viafrei-web/compare/v0.14.1...v0.14.2) (2026-12-17)
+
+
+### Fixed
+
+* **overload:** one log line per refusal of the overload gate ([#224](https://github.com/mavrovde/viafrei-web/issues/224)) ([2ee96de](https://github.com/mavrovde/viafrei-web/commit/2ee96de064aa44cd7d86a918b34acb4ed32e6c6f))
+
+## [0.14.1](https://github.com/mavrovde/viafrei-web/compare/v0.14.0...v0.14.1) (2026-12-17)
+
+
+### Fixed
+
+* **visual:** run the browser on the real clock; progress logging and stall watchdog ([#222](https://github.com/mavrovde/viafrei-web/issues/222)) ([96f7b9b](https://github.com/mavrovde/viafrei-web/commit/96f7b9bc1ae88a5a13f7f881887ff171c36185a0))
+
+## [0.14.0](https://github.com/mavrovde/viafrei-web/compare/v0.13.0...v0.14.0) (2026-12-16)
+
+
+### Added
+
+* **cache:** route quota, stale shelf and page timing line for the slow motorway pages ([#217](https://github.com/mavrovde/viafrei-web/issues/217)) ([260719e](https://github.com/mavrovde/viafrei-web/commit/260719ed8b0d7092e62e2b00d530f3d52d4a1ddd))
+
+
+### Fixed
+
+* **image:** hold the runtime's apk packages at a CVE floor, not an exact release ([#218](https://github.com/mavrovde/viafrei-web/issues/218)) ([01bdcde](https://github.com/mavrovde/viafrei-web/commit/01bdcde7e6dfa247462163f605b87b417d3100d5))
+* **lastmod:** the site cache and pending operations are no page's content ([#220](https://github.com/mavrovde/viafrei-web/issues/220)) ([a819c43](https://github.com/mavrovde/viafrei-web/commit/a819c43a954c02d7d4552c3bbe4183c0ae692b02))
+
+
+### Build and CI
+
+* install actionlint, trivy and gitleaks from their GitHub release, pinned by sha256 ([#221](https://github.com/mavrovde/viafrei-web/issues/221)) ([3953119](https://github.com/mavrovde/viafrei-web/commit/3953119ad903f2812d72a86addd6d8d255f2c98c))
+
+## [0.13.0](https://github.com/mavrovde/viafrei-web/compare/v0.12.14...v0.13.0) (2026-12-16)
+
+
+### Added
+
+* **settings:** the settings audit - 56 validated WEB_* settings at today's values, and the bound bugs ([#214](https://github.com/mavrovde/viafrei-web/issues/214)) ([7272115](https://github.com/mavrovde/viafrei-web/commit/72721155af56f25a63c66bdb6fb4af763bf98a6b))
+* **web:** a motorway parking or charging card whose read failed with no copy held is asked again by the browser from /fragment/motorway-card, bounded (WEB_CARD_RETRY*), its space reserved; crawlers and no-script clients read the page as before ([30d07ac](https://github.com/mavrovde/viafrei-web/commit/30d07acb47bc0329c5385357ffe6d9e98401f236))
+* **web:** an explicit V8 heap must leave WEB_POD_MEMORY_HEADROOM_FRACTION of the container's memory limit free, or the site refuses to start ([30d07ac](https://github.com/mavrovde/viafrei-web/commit/30d07acb47bc0329c5385357ffe6d9e98401f236))
+* **web:** parking, charging, motorway conditions, the place-cards bundle and a motorway's car parks are cached for their own fresh and stale times (WEB_PARKING_*, WEB_CHARGING_*, WEB_CONDITIONS_*, WEB_PLACE_CARDS_*, WEB_SITE_LISTS_*), set from measured change rates ([30d07ac](https://github.com/mavrovde/viafrei-web/commit/30d07acb47bc0329c5385357ffe6d9e98401f236))
+* **web:** the API cache writes its answers by route with the heap used (api_cache_routes, WEB_API_CACHE_ROUTES_LINE), tells a limiter refusal with or without a held copy apart on the page line, and says how long evicted entries were held ([30d07ac](https://github.com/mavrovde/viafrei-web/commit/30d07acb47bc0329c5385357ffe6d9e98401f236))
+
+
+### Fixed
+
+* **web:** an API read gives its limiter permit back once the body's bytes are in, before this process parses, trims and measures them; an answer kept whole is measured by its own bytes ([30d07ac](https://github.com/mavrovde/viafrei-web/commit/30d07acb47bc0329c5385357ffe6d9e98401f236))
+* **web:** the motorway card asked again is gated by its route and asked by a person's script only; request bodies read to their cap ([#216](https://github.com/mavrovde/viafrei-web/issues/216)) ([9b3713b](https://github.com/mavrovde/viafrei-web/commit/9b3713bbebce9e62287ec8ad1968723de6e818dd))
+
+
+### Changed
+
+* **first-screen:** per-type first-screen rules, the sheet after the first paint, the island as a file ([#210](https://github.com/mavrovde/viafrei-web/issues/210)) ([3b485a1](https://github.com/mavrovde/viafrei-web/commit/3b485a1972477ccf344f1a985e91f892c34a3c3e))
+
+## [0.12.14](https://github.com/mavrovde/viafrei-web/compare/v0.12.13...v0.12.14) (2026-12-16)
+
+
+### Fixed
+
+* **home:** the national fuel tile no longer fails the language home when a cheapest station's brand, name, town or city is not a string ([90d5656](https://github.com/mavrovde/viafrei-web/commit/90d5656c738c504c7d36c6c8af74ac12b8d32913))
+* **web:** a queued read that does not fit in the API permits free (a place-cards bundle) no longer holds back the reads behind it that do: they start past it for WEB_LIMITER_WIDE_BYPASS_MS (default 250 ms, 0 = strictly first in, first out), after which the permits are reserved for it ([90d5656](https://github.com/mavrovde/viafrei-web/commit/90d5656c738c504c7d36c6c8af74ac12b8d32913))
+
+## [0.12.13](https://github.com/mavrovde/viafrei-web/compare/v0.12.12...v0.12.13) (2026-12-16)
+
+
+### Fixed
+
+* **motorway:** an opened card's whole list (pages above the first) waits in its lane's queue for a permit through what is left of its own deadline, WEB_MOTORWAY_WHOLE_LIST_BUDGET_MS (at most 9000 ms), instead of the page's two seconds; each API call, once it holds a permit, is still capped at WEB_API_MAX_TIMEOUT_MS (2 s); the bare page's one read keeps its own timeout; a client that leaves gives up only its own wait and no longer cancels a read shared with other requests on the same key ([#208](https://github.com/mavrovde/viafrei-web/issues/208)) ([fe269e1](https://github.com/mavrovde/viafrei-web/commit/fe269e1158ac7c290ea1b7731e534a9b1c8f5693))
+
+
+### Changed
+
+* **web:** every page streams its shell (head, H1, lead) before its slow blocks, with the first screen's CSS inlined, so mobile LCP is about 0.7 to 0.8 s; a block that fails after the first byte becomes its error line, logged and never held for a crawler, and one that failed before it keeps main's 503 for a client that is no person; the motorway card reads start beside the page's own reads; WEB_MOTORWAY_WHOLE_LIST_BUDGET_MS takes at most 9000 ms; robots now decided before the cards: exit pages with the junction block and stations with a point always carry noarchive (main: only when the area carried the fuel card or was loading), owner-approved: the head is never held to decide robots; station noindex equals main's ([#201](https://github.com/mavrovde/viafrei-web/issues/201)) ([5f0b86d](https://github.com/mavrovde/viafrei-web/commit/5f0b86d3c9ddb4a3688533db0e1a8b1b8a7109b6))
+
+## [0.12.12](https://github.com/mavrovde/viafrei-web/compare/v0.12.11...v0.12.12) (2026-12-16)
+
+
+### Fixed
+
+* **motorway:** an opened card (?&lt;card&gt;=N, the fold's steps, a stretch, a search) reads its whole list to the end on its own budget, WEB_MOTORWAY_WHOLE_LIST_BUDGET_MS (8 s), not the page's 2 s, so it lists what it counts; an exit page starts its area reads (location, place cards) as soon as the junction list names the exit, beside the page's reads; the uk junction word's apostrophe is escaped once, not twice ([#206](https://github.com/mavrovde/viafrei-web/issues/206)) ([d817dee](https://github.com/mavrovde/viafrei-web/commit/d817deedd1ca17064fc4e75947bb64c775544a0d))
+
+## [0.12.11](https://github.com/mavrovde/viafrei-web/compare/v0.12.10...v0.12.11) (2026-12-16)
+
+
+### Fixed
+
+* **motorway:** the road and exit pages make one conditions read of 0.12.8's size; every page is asked in the page's language (the mixed-language rows); a card cut by that read counts what it lists and links its whole list, with the fold; an exit page's exit and lamp reads go first; read-aheads left unused are cancelled, and a failed read-ahead is read again instead of ending the list ([#204](https://github.com/mavrovde/viafrei-web/issues/204)) ([c303645](https://github.com/mavrovde/viafrei-web/commit/c3036452c897f99441596aaacbb28d00c2e83b59))
+
+## [0.12.10](https://github.com/mavrovde/viafrei-web/compare/v0.12.9...v0.12.10) (2026-12-15)
+
+
+### Fixed
+
+* **motorway:** the later pages of a road's conditions are asked at once, not one after another ([#202](https://github.com/mavrovde/viafrei-web/issues/202)) ([0ca333a](https://github.com/mavrovde/viafrei-web/commit/0ca333a3ab8e59eacbf9061cddb2c331f02bd8aa))
+
+## [0.12.9](https://github.com/mavrovde/viafrei-web/compare/v0.12.8...v0.12.9) (2026-12-15)
+
+
+### Fixed
+
+* **motorway, place, station:** every card lists every row it counts (the motorway and place cards, the station board's fold, the station's parking and charging); the Land week shows every row in its fold; the speed card says in words how many locations the source did not return; the stop pager names its limit without the AI line; and chained card reads are capped per request and stop at the request's deadline ([#200](https://github.com/mavrovde/viafrei-web/issues/200)) ([ac632ba](https://github.com/mavrovde/viafrei-web/commit/ac632ba79d6846c159cd19c1e9a8281a6e718bf1))
+* **road, state:** the page's own read starts first and a verified crawler reads within its own budget ([#198](https://github.com/mavrovde/viafrei-web/issues/198)) ([a9c6f87](https://github.com/mavrovde/viafrei-web/commit/a9c6f87e4f1a45ba74cc6951cfaa7bf000aaf348))
+* **road:** read the API's upper-cased road key, so a suffixed road's page renders instead of answering 503 ([#197](https://github.com/mavrovde/viafrei-web/issues/197)) ([08bc82f](https://github.com/mavrovde/viafrei-web/commit/08bc82fd3dd4bbcf22542d2e4ee045ae9a8d5d0e))
+
 ## [0.12.8](https://github.com/mavrovde/viafrei-web/compare/v0.12.7...v0.12.8) (2026-12-15)
 
 

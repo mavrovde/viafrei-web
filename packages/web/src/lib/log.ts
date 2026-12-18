@@ -28,7 +28,31 @@ export type LogFields = {
   readonly problems?: Readonly<Record<string, number | undefined>>;
   /** An API cache's pinned entries at a refused pin (`ApiCache.pin`): the bytes pinned and their cap, bytes. */
   readonly pin?: { readonly pinnedBytes: number; readonly capBytes: number };
+  /** An API cache's eviction line: of its evictions, those its route quota made (`ROUTE_QUOTA_PERCENT`). */
+  readonly byQuota?: number;
+  /** An API cache's stale shelf at an eviction line (`STALE_SHELF_BYTES`): its copies, bytes and cap, bytes. */
+  readonly shelf?: { readonly entries: number; readonly bytes: number; readonly capBytes: number };
+  /** A page's `page_timing` line: the ms at least one of its API reads was pending, and the rest of its total. */
+  readonly readWaitMs?: number;
+  readonly renderMs?: number;
+  /** A page's `page_timing` line: the API reads it asked for (fresh copies included). */
+  readonly reads?: number;
+  /** An API cache's minute line (`api_cache_routes`): each path template's answers by outcome and its held entries and bytes. */
+  readonly routes?: Readonly<Record<string, Readonly<Record<string, number | undefined>>>>;
+  /** The process's heap beside an API cache's line: in use and its limit, bytes. */
+  readonly heap?: { readonly usedBytes: number; readonly limitBytes: number };
+  /** An eviction line's evicted entries: how long they had been held, ms, on average. */
+  readonly heldMs?: number;
+  /** An overload refusal's reason (`overload/challenge.ts`): a closed word, never free text. */
+  readonly reason?: RefusalReason;
+  /** An overload refusal's client class and claimed family (`refusalLabel`), never a User-Agent or an address. */
+  readonly agent?: string;
 };
+
+/** Why the overload gate refused a page: past its share with an address, or past the one share of every request without one. */
+export const REFUSAL_REASONS = ["over_share", "over_share_no_address"] as const;
+export type RefusalReason = (typeof REFUSAL_REASONS)[number];
+const AGENT_LABEL = /^[a-z]{1,16}(?::[a-z0-9-]{1,32})?$/;
 
 /** The bounded key of a line, null without a key. */
 function keyOf(fields: LogFields): string | null {
@@ -45,6 +69,16 @@ export function formatLogLine(level: LogLevel, fields: LogFields, message: strin
   if (typeof fields.count === "number") out["count"] = fields.count;
   if (fields.cache !== undefined) out["cache"] = { entries: fields.cache.entries, bytes: fields.cache.bytes, budgetBytes: fields.cache.budgetBytes, oldSpaceBytes: fields.cache.oldSpaceBytes };
   if (fields.pin !== undefined) out["pin"] = { pinnedBytes: fields.pin.pinnedBytes, capBytes: fields.pin.capBytes };
+  if (typeof fields.heldMs === "number") out["heldMs"] = fields.heldMs;
+  if (typeof fields.byQuota === "number") out["byQuota"] = fields.byQuota;
+  if (fields.shelf !== undefined) out["shelf"] = { entries: fields.shelf.entries, bytes: fields.shelf.bytes, capBytes: fields.shelf.capBytes };
+  if (typeof fields.readWaitMs === "number") out["readWaitMs"] = fields.readWaitMs;
+  if (typeof fields.renderMs === "number") out["renderMs"] = fields.renderMs;
+  if (typeof fields.reads === "number") out["reads"] = fields.reads;
+  if (fields.reason !== undefined && (REFUSAL_REASONS as readonly string[]).includes(fields.reason)) out["reason"] = fields.reason;
+  if (typeof fields.agent === "string" && AGENT_LABEL.test(fields.agent)) out["agent"] = fields.agent;
+  if (fields.heap !== undefined) out["heap"] = { usedBytes: fields.heap.usedBytes, limitBytes: fields.heap.limitBytes };
+  if (fields.routes !== undefined) out["routes"] = fields.routes;
   if (fields.problems !== undefined) {
     const kept = Object.entries(fields.problems).filter((e): e is [string, number] => isApiProblemKey(e[0]) && typeof e[1] === "number");
     if (kept.length > 0) out["problems"] = Object.fromEntries(kept);

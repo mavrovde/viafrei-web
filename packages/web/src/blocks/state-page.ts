@@ -343,7 +343,7 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
 
 /**
  * The main app's week block: the Land's motorway roadworks that begin after now and within seven days, the
- * earliest first, five shown and the rest counted; each the shared entry (its start in the
+ * earliest first, every one (the first five open, the rest in a fold); each the shared entry (its start in the
  * entry's own words); the AkD plans' note under a list that holds one. A read that
  * failed says so; none says none.
  */
@@ -357,15 +357,18 @@ export function weekBlock(lang: Lang, code: string, r: BlockRead | null, now: Da
     .filter((x) => x.kind === "roadworks" && isObj(x.validity) && starts(x) > now.getTime() && starts(x) <= until)
     .sort((a, b) => starts(a) - starts(b) || roadOf(a).localeCompare(roadOf(b), "de", { numeric: true }) || a.id.localeCompare(b.id));
   if (mine.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.weekNone, { land: nameSpan(landName(lang, code)) })}</p>`;
-  const shown = mine.slice(0, STATE_LIMITS.week);
+  // every planned works is listed (2026-12-15: five, the rest only counted): the first five open, the rest in a fold
+  const shown = mine;
   const rows = shown.map((x) => {
     const road = roadOf(x);
     const shield = road === "" ? "" : `${link(motorwayPath(lang, road), road)} `;
     return `<li>${shield}${entryHtml(lang, { situation: x, sources: sourceNames(r.meta.attribution, x.sourceFamily) }, now)}</li>`;
   });
-  const more = mine.length > shown.length ? `<p class="statepage__more">${esc(fill(t.akd.more, { n: mine.length - shown.length }))}</p>` : "";
+  const open = rows.slice(0, STATE_LIMITS.week);
+  const rest = rows.slice(STATE_LIMITS.week);
+  const list = `<ul class="statepage__week">${open.join("")}</ul>${rest.length === 0 ? "" : `<details class="pcard__more statepage__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: rows.length }))}</summary><ul class="statepage__week">${rest.join("")}</ul></details>`}`;
   const note = shown.some((x) => x.sourceFamily === AKD_FAMILY) ? `<p class="statepage__method">${esc(t.akd.note)}</p>` : "";
-  return `${head}<ul class="statepage__week">${rows.join("")}</ul>${more}${note}${foot(lang, r, new Set(shown.map((x) => x.sourceFamily)))}`;
+  return `${head}${list}${note}${foot(lang, r, new Set(shown.map((x) => x.sourceFamily)))}`;
 }
 const roadOf = (x: Situation): string => {
   const road = (x as unknown as { road?: unknown }).road;
@@ -560,14 +563,25 @@ export function renderStatePage(lang: Lang, slug: string, reads: StateReads, now
   return code === null ? null : renderStateFragment(lang, slug, code, reads, now);
 }
 
+/**
+ * The Land page's head, as the root's attributes: its title, description, robots, Land and the day it last changed.
+ * Written from the page's own read alone (the Land's motorways, `roads`), so the page's head leaves before its cards are
+ * read (`lib/state-page.ts`, `resolveStatePageStreamed`) and is the same head the whole fragment carries.
+ */
+export function stateHeadAttrs(lang: Lang, slug: string, code: string, roads: BlockRead): string {
+  const land = landName(lang, code);
+  const title = `${fill(BLOCKS_COPY[lang].state.title, { land })} – ViaFrei`;
+  return (
+    ` data-title="${esc(title)}" data-description="${esc(pageDescription(lang, { kind: "state", name: land }))}" data-robots="index, follow"` +
+    ` data-land="${esc(slug)}" data-land-name="${esc(land)}" data-lastmod="${dayOf(roads)}"`
+  );
+}
+
 /** The Land page's fragment for a Land already known: its slug and its two-digit code (`stateCodeOf(slug)`). */
 export function renderStateFragment(lang: Lang, slug: string, code: string, reads: StateReads, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const land = landName(lang, code);
-  const title = `${fill(t.title, { land })} – ViaFrei`;
-  const head =
-    ` data-title="${esc(title)}" data-description="${esc(pageDescription(lang, { kind: "state", name: land }))}" data-robots="index, follow"` +
-    ` data-land="${esc(slug)}" data-land-name="${esc(land)}" data-lastmod="${dayOf(reads.roads)}"`;
+  const head = stateHeadAttrs(lang, slug, code, reads.roads);
   return (
     `<section class="statepage" id="statepage"${head}>` +
     stateFirstHtml(lang, code, reads, now) +
@@ -605,9 +619,12 @@ export async function readStateParts(cache: ApiCache, lang: Lang, code: string, 
   return { jams, national, alerts, weather, facts, week, stations, long, timeline, motorways, live };
 }
 
-/** The Land's motorways read: the page stands or falls with it. */
+/**
+ * The Land's motorways read: the page stands or falls with it, so it is the page's own read (`first`), started before
+ * every card read when calls queue; in the card lane it waited behind other pages' cards and failed at its deadline.
+ */
 export function readStateRoads(cache: ApiCache, lang: Lang, code: string, o: Timeout = {}): Promise<BlockRead | null> {
-  return readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code), o);
+  return readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code), { ...o, first: true });
 }
 
 /** The index row's read: the lamp and the counts of one Land's motorways (one situation asked, the counts are before the limit). */

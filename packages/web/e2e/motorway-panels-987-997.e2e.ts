@@ -21,6 +21,19 @@ import { NOW } from "./fixture-world.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
+/**
+ * The held part as a visitor sees it once the page has settled: the late sheet's hold gone (`lib/late-sheet.ts`) and,
+ * where the page asked for the late scripts' file (`lib/late-scripts.ts`), that file run (it replaces the page's queue
+ * `self.vfQ` with its runner). The hold waits for the sheet alone, so the file may land just before or after it. A
+ * function, not a string: the page's CSP refuses eval.
+ */
+const LATE_SETTLED = (): boolean => {
+  const q = (self as unknown as { vfQ?: unknown }).vfQ;
+  const asked = document.querySelector('script[src^="/fragment/late.js"]') !== null;
+  return document.querySelector(".vf-hold") === null && (!asked || (typeof q === "object" && q !== null && !Array.isArray(q)));
+};
+
+
 const PORT = 8824;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ID = { IMPRESSUM_NAME: "Panels Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "panels@example.invalid" };
@@ -44,6 +57,9 @@ async function open(road: string, js: boolean, width = 1200, lang: Lang = "de"):
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, javaScriptEnabled: js });
   const page = await ctx.newPage();
   await page.goto(`${BASE}${motorwayPath(lang, road)}`, { waitUntil: "load" });
+  // the panels below the first screen are held back until the whole sheet has come (`lib/late-sheet.ts`): measured
+  // once it has, as a visitor sees them
+  if (js) await page.waitForFunction(LATE_SETTLED);
   return { ctx, page };
 }
 

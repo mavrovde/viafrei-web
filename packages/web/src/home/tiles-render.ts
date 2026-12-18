@@ -20,11 +20,13 @@ import { CLARITY_STOP_CLASS } from "../analytics/clarity.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { slugify } from "../site/slug.js";
+import { STATES, statePath } from "../site/states.js";
 import { stationPath } from "../site/stations.js";
 import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes, type Junction, type JunctionKind } from "./report-text.js";
 import type { Lang } from "../site/pages.js";
 import { HOME_COPY, tt, type CityKey, type TileKey } from "./copy.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
+import { mapLink } from "../blocks/map-app.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
 
 /** The licence of the figures we adapt from a share-alike source (CC BY-SA 4.0 § 3(b)(2)), as the main app states it. */
@@ -465,11 +467,15 @@ function reportRow(c: RenderContext, item: NowReport): { readonly html: string; 
   const lang = c.lang;
   const { where, omitted } = lang === "de" ? { where: germanWhere(item), omitted: false } : foreignWhere(lang, item);
   const since = item.since === null ? "" : `<p class="report__time">${s(tt(lang, "digest.since", { t: momentText(lang, new Date(item.since), now(c)) }))}</p>`;
+  // the report's own point on the map and in the visitor's map app, as every row with a point carries them; none without one
+  const map = item.location === null ? "" : mapLink(lang, item.location.lat, item.location.lon);
+  const sep = where === "" || map === "" ? "" : " · ";
+  const whereLine = where === "" && map === "" ? "" : `<p class="report__where">${where}${sep}${map}</p>`;
   const html =
     `<li class="report report--${s(item.kind)}">` +
     (item.road === null ? `<span class="shield shield--none" aria-hidden="true"></span>` : shield(lang, item.road)) +
     `<div><p class="report__kind">${s(tt(lang, kindKey(item.kind)))}</p>` +
-    (where === "" ? "" : `<p class="report__where">${where}</p>`) +
+    whereLine +
     `</div>${since}</li>`;
   return { html, omitted };
 }
@@ -616,6 +622,8 @@ export type FuelNational = {
 };
 
 const FUEL_GRADES = ["e5", "e10", "diesel"] as const;
+/** A string with something in it (an answer's field read unchecked may be anything). */
+const isText = (x: unknown): x is string => typeof x === "string" && x.trim() !== "";
 // the price and its unit never break apart (owner 2026-10-05: "1,739\u00a0€/l", as 0.11.7's board wrote it)
 const euro = (lang: Lang, v: string): string => `${numberFormat(TAGS[lang], { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(Number(v))}\u00a0${HOME_COPY[lang].fuelWords?.units["EUR/l"] ?? "€/l"}`;
 const EMPTY_CONTEXT_META: RenderContext["meta"] = { requestId: "", generatedAt: new Date(0).toISOString(), language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} };
@@ -633,7 +641,9 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
   if (n === null || n.attribution.length === 0) return quietTile("fuel", c, title, "unavailable", null);
   if (grades.length === 0) return quietTile("fuel", c, title, "empty", null);
   const rows = grades.map((g) => {
-    const where = [g.cheapest.brand ?? g.cheapest.name, g.cheapest.town ?? g.cheapest.city].filter((x): x is string => x !== null && x.trim() !== "").map((x) => nameHtml(x)).join(", ");
+    // the answer's grades are read unchecked (`fuelNationalOf`): a brand, name, town or city that is not a string is
+    // left out, never trimmed (web 0.12.13 prod: `x.trim is not a function`, a 500 on the language home)
+    const where = [[g.cheapest.brand, g.cheapest.name].find(isText), [g.cheapest.town, g.cheapest.city].find(isText)].filter(isText).map((x) => nameHtml(x)).join(", ");
     const name = HOME_COPY[lang].fuelWords?.grades[g.grade] ?? g.grade;
     return `<li class="fuel-nat__row"><span class="fuel-nat__grade">${s(name)}</span> <span class="fuel-nat__cheap">${s(tt(lang, "fuel.cheapest"))}: <strong>${s(euro(lang, g.cheapestEur))}</strong>${where === "" ? "" : ` (${where})`}</span> · <span class="fuel-nat__median">${s(tt(lang, "fuel.medianOf", { p: euro(lang, g.medianEur) }))}</span> · <span class="fuel-nat__sample">${s(tt(lang, "fuel.sample", { n: intl(lang, g.sample) }))}</span></li>`;
   });
@@ -663,6 +673,12 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
 // ---------------------------------------------------------------------------
 
 const landName = (lang: Lang, code: string): string => landNameOf(lang, code) ?? code;
+
+/** The page of the Land of an AGS code ("05" → /de/state/nordrhein-westfalen), or null for a code outside the 16. */
+const landPathOf = (lang: Lang, code: string): string | null => {
+  const st = /^\d{2}/u.test(code) ? STATES[Number(code.slice(0, 2)) - 1] : undefined;
+  return st === undefined ? null : statePath(lang, st.slug);
+};
 
 function delayMinutes(lang: Lang, m: number | null): string {
   if (m === null) return "—";
@@ -729,9 +745,14 @@ function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rende
   }
   const top = Math.max(5, ...ranked.map((l) => l.sharePct));
   const name = (l: NowArea): string => `<span class="punctuality__land-name">${s(landName(lang, l.code))}</span>`;
+  // A ranked Land's name opens its Land page (owner 2026-12-18); the withheld and silent rows keep the plain name.
+  const linkedName = (l: NowArea): string => {
+    const href = landPathOf(lang, l.code);
+    return href === null ? name(l) : `<a class="punctuality__land-name" href="${s(href)}">${s(landName(lang, l.code))}</a>`;
+  };
   const rankedHtml = ranked.map(
     (l) =>
-      `<li class="punctuality__land">${name(l)}<span class="punctuality__land-pct num">${s(percent(l.sharePct))}</span>` +
+      `<li class="punctuality__land">${linkedName(l)}<span class="punctuality__land-pct num">${s(percent(l.sharePct))}</span>` +
       `<meter class="punctuality__bar" min="0" max="${String(top)}" value="${String(l.sharePct)}">${s(percent(l.sharePct))}</meter>` +
       `<span class="punctuality__land-fig">${s(rowWords(lang, l))}</span></li>`,
   );

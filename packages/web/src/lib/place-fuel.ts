@@ -109,18 +109,29 @@ export function placeFuelQuery(url: URL): { readonly slug: string; readonly lang
  * prerendering (`shown()`), never from a prefetch. The place is the card
  * set's own page link (`a.place__page`, `/<lang>/place/<slug>`). A card the
  * fragment calls empty (`place-fuel--none`) is hidden; a failure says so in
- * the card. Only the cards of the first HTML are deferred — the island's own
- * cards (`/fragment/place`) carry their prices — so the script reads the page
- * once, and again for the cards a station page puts in place of its loading
- * block (2.4.6, the `vf:swapped` event of `REFRESH_JS`); a slot is asked once.
- * No event is sent to analytics (G4).
+ * the card. The script reads the page once, and again whenever cards are put in
+ * after it ran (`PLACE_FUEL_RESCAN_EVENTS`); a slot is asked once. No event is
+ * sent to analytics (G4).
  *
  * #1142: the loading line holds its box from the first paint (the 2.4.3 CLS fix) but is INVISIBLE until the card
  * comes into view and the request is actually made — before, it read "Preise werden geladen …" from the first paint
  * while nothing was asked, so a card far down the page (Köln's, ~5 800 px) said it was loading for as long as nobody
  * scrolled to it, and a check that never reached it saw a load that never came. The line says "loading" only while it is.
  */
+/**
+ * The events after which the script looks for fuel slots again: cards put in after the first HTML carry the same slot
+ * and none of its prices (`/fragment/place` answers the frame, as the page does).
+ *  - `vf:swapped`: a station page's cards in place of its loading block (2.4.6, `REFRESH_JS`);
+ *  - `vf:filled`: the panel filler's cards in place of the placeholder of a render whose cards missed its deadline
+ *    (`lib/fill.ts`). A place page under load is often answered so (prod 2026-12-18, Alsdorf): the script had run on
+ *    the placeholder, found no slot and was never told of the cards, so the card kept its no-script sentence and no
+ *    price was ever asked;
+ *  - `vf:loaded`: the location island's cards of a place chosen or found after the first render (`location/island.ts`).
+ */
+export const PLACE_FUEL_RESCAN_EVENTS = ["vf:swapped", "vf:filled", "vf:loaded"] as const;
+
+/** The page's one fuel script: asks each fuel slot's prices when it comes into view, again after each of {@link PLACE_FUEL_RESCAN_EVENTS}. */
 export function placeFuelScript(): string {
   const loader = fuelLoaderJs({ path: PLACE_FUEL_PATH, root: ROOT, params: `const p=new URLSearchParams({place:m[2],lang:m[1]});if(held||n<0)p.set("held","1");if(g)p.set("grade",g);if(own)p.set("not",own);if(n<0)n=0;` });
-  return `(()=>{const held=new URLSearchParams(location.search).get("r")==="auto";const own=((location.pathname||"").match(/^\\/[a-z]{2}\\/fuel\\/([a-z0-9-]{1,120})$/)||[])[1]||"";const one=s=>{const o=s.querySelector(".pcard__fuelout"),l=s.querySelector(".pcard__fuelloading"),f=s.querySelector(".pcard__fuelfailed"),j=s.querySelector(".pcard__fueljs"),c=s.closest(".place"),a=c?c.querySelector("a.place__page"):null,m=a?(a.getAttribute("href")||"").match(/^\\/([a-z]{2})\\/place\\/([a-z0-9-]+)$/):null;if(!o)return;if(j)j.hidden=true;if(!m){if(f)f.hidden=false;return}if(l){l.hidden=false;l.style.visibility="hidden"}let g=null;try{g=localStorage.getItem(${scriptLiteral(FUEL_GRADE_STORE)})}catch(x){}${loader}o.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("button.fuelg__opt"):null;if(!b||!/^[a-z0-9_]{1,16}$/.test(b.value))return;g=b.value;try{localStorage.setItem(${scriptLiteral(FUEL_GRADE_STORE)},g)}catch(x){}load(-1,0).catch(()=>{if(f)f.hidden=false})});const go=async()=>{await shown();if(l){l.hidden=false;l.style.visibility=""}try{await load(0,0);const e=o.firstElementChild;if(e&&e.classList.contains("place-fuel--none")){const k=s.closest(".pcard");if(k)k.hidden=true}}catch(x){if(f)f.hidden=false}finally{if(l)l.hidden=true}};if(typeof IntersectionObserver!=="function"){go();return}const v=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){v.disconnect();go()}});v.observe(s)};const seen=new WeakSet();const all=()=>{for(const s of document.querySelectorAll(".pcard__fuelslot"))if(!seen.has(s)){seen.add(s);one(s)}};all();document.addEventListener("vf:swapped",all)})();`;
+  return `(()=>{const held=new URLSearchParams(location.search).get("r")==="auto";const own=((location.pathname||"").match(/^\\/[a-z]{2}\\/fuel\\/([a-z0-9-]{1,120})$/)||[])[1]||"";const one=s=>{const o=s.querySelector(".pcard__fuelout"),l=s.querySelector(".pcard__fuelloading"),f=s.querySelector(".pcard__fuelfailed"),j=s.querySelector(".pcard__fueljs"),c=s.closest(".place"),a=c?c.querySelector("a.place__page"):null,m=a?(a.getAttribute("href")||"").match(/^\\/([a-z]{2})\\/place\\/([a-z0-9-]+)$/):null;if(!o)return;if(j)j.hidden=true;if(!m){if(f)f.hidden=false;return}if(l){l.hidden=false;l.style.visibility="hidden"}let g=null;try{g=localStorage.getItem(${scriptLiteral(FUEL_GRADE_STORE)})}catch(x){}${loader}o.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("button.fuelg__opt"):null;if(!b||!/^[a-z0-9_]{1,16}$/.test(b.value))return;g=b.value;try{localStorage.setItem(${scriptLiteral(FUEL_GRADE_STORE)},g)}catch(x){}load(-1,0).catch(()=>{if(f)f.hidden=false})});const go=async()=>{await shown();if(l){l.hidden=false;l.style.visibility=""}try{await load(0,0);const e=o.firstElementChild;if(e&&e.classList.contains("place-fuel--none")){const k=s.closest(".pcard");if(k)k.hidden=true}}catch(x){if(f)f.hidden=false}finally{if(l)l.hidden=true}};if(typeof IntersectionObserver!=="function"){go();return}const v=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){v.disconnect();go()}});v.observe(s)};const seen=new WeakSet();const all=()=>{for(const s of document.querySelectorAll(".pcard__fuelslot"))if(!seen.has(s)){seen.add(s);one(s)}};all();for(const e of ${JSON.stringify(PLACE_FUEL_RESCAN_EVENTS)})document.addEventListener(e,all)})();`;
 }

@@ -1,0 +1,16 @@
+---
+/**
+ * A page's first block (lamp, top items, jump links) when it rests on reads the page does not wait for before its head
+ * leaves: rendered in `PageHead`'s slot, so it stands where `PageHead`'s own `first` would, right under the H1, once
+ * `from` answers. A failed read (`lib/streamed-block.ts`, logged there) renders no block: the page's body says so once.
+ */
+import type { StreamedBlock } from "../lib/streamed-block.js";
+
+interface Props {
+  from: Promise<StreamedBlock<{ readonly first: string | null }>>;
+}
+const read = await Astro.props.from;
+const first = read.ok ? read.value.first : null;
+---
+
+{first !== null && <div class="pagefirst" id="page-first" set:html={first} />}

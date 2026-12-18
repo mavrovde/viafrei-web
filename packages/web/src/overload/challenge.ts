@@ -4,9 +4,12 @@
  * While the digest says its person pool is saturated (`pressure.ts`), a request for a page that reads the database
  * (`DB_PAGE`) is served to a verified search engine or AI assistant (`verified-class.ts`), to a browser holding a
  * valid pass (`pass.ts`) and, since #1205, to every client within its share of the pool (`trip.ts`). A client past
- * its share gets the interim page: a 503 (so it is not a page view, P5, and an unverified
- * robot reads "come back later"), `no-store`, `X-Robots-Tag: noindex`, in the page's language, with the Impressum and
- * Datenschutz links, no analytics and no consent bar (P6). Its one script, under this request's CSP nonce, solves the
+ * its share gets the interim page: not a page view (P5) and, for an unverified robot, "come back later", `no-store`,
+ * `X-Robots-Tag: noindex`, in the page's language, with the Impressum and Datenschutz links, no analytics and no
+ * consent bar (P6). Its status: the ruling's 503 until the owner changed it on 2026-12-17 to a 429 Too Many Requests
+ * with `Retry-After` (`OVER_SHARE_RETRY_AFTER_S`) for a client past its own share — the client's rate, not our
+ * capacity, and equally no page view; a request that carries no client address has no share of its own
+ * (`trip.ts` `NO_ADDRESS`) and keeps the 503 with `RETRY_AFTER_S` (`refusalStatus`). Its one script, under this request's CSP nonce, solves the
  * proof-of-work over the challenge the page carries and POSTs the answer to `PASS_ROUTE`; the server answers it with
  * the HttpOnly `Set-Cookie` — only while the overload lasts (P2) — and the script reloads the page.
  *
@@ -19,9 +22,10 @@
  * #1205: the challenge trips PER CLIENT (`trip.ts`): while the pool is saturated, only a client past its share of
  * database pages is answered the interim page, and a verified search engine or AI assistant (class `search`) never is.
  *
- * No cookie, no verdict, no address and no User-Agent reaches a log line (P5): no line is written per request; a
- * refusal is only counted under its class and family (`trip.ts` `refusalLabel`), and the counts are written as hourly
- * sums (P9; data-steward 2026-11-13, T1–T8). Without the overload none of this runs: no
+ * No cookie, no verdict, no address and no User-Agent reaches a log line (P5): no line is written per served request;
+ * a refusal writes one line of its own (route template, reason, class label; viafrei-web#224, owner 2026-12-17) and is
+ * counted under its class and family (`trip.ts` `refusalLabel`), the counts written as hourly sums (P9; data-steward
+ * 2026-11-13, T1–T8). Without the overload none of this runs: no
  * request is challenged or counted and no `Set-Cookie` of it is sent (P2).
  */
 import { t } from "../i18n/index.js";
@@ -30,20 +34,52 @@ import { DEFAULT_LANG, pathFor, type Lang } from "../site/pages.js";
 import { SECURITY_HEADERS } from "../security/csp.js";
 import { CHALLENGE_COPY } from "./copy.js";
 import type { AgentClass } from "../lib/agent-class.js";
-import type { CrawlerVerifier } from "./crawler-verify.js";
 import { requestAgentClass } from "./verified-class.js";
 import { refusalLabel, type ClientTrip, type TripOutcome } from "./trip.js";
 import { passOf, POW_BITS, type PassBook } from "./pass.js";
 import type { Pressure } from "./pressure.js";
 import { SETTINGS } from "../lib/settings.js";
+import { CARD_RETRY_ROUTE } from "../lib/motorway-retry-href.js";
+import { cappedBody } from "../lib/capped-body.js";
+import { logLine } from "../lib/log.js";
+import { routeTemplate } from "../lib/log-mask.js";
 
 /** Where the script posts its answer. */
 export const PASS_ROUTE = "/_vf/pass";
 /** The pages a walk costs the database for: a place, a station, a motorway, a road, a Land, a charging site, a fuel page. */
 export const DB_PAGE = /^\/([a-z]{2})\/(?:place|station|autobahn|road|state|charging|fuel)\/[^/]/;
+/**
+ * The same pages by the router's own resolved pattern (`context.routePattern`, e.g. `/[lang]/place/[slug]`): an
+ * address the router decodes or normalises to one of them (a trailing slash, a %-encoded letter) is gated as the page
+ * it renders, whatever its spelling; the address test above stays for a caller that has no pattern.
+ */
+export const DB_ROUTE = /^\/\[lang\]\/(?:place|station|autobahn|road|state|charging|fuel)\/\[/;
+/** The language segment of an address, however many slashes lead it: the interim page's language. */
+const LANG_SEGMENT = /^\/+([a-z]{2})(?:\/|$)/;
+/**
+ * The fragments that read a page's reads again (a motorway card asked again, `lib/motorway-retry.ts`): behind the same
+ * gate as their page, so an ask counts against the client's share as the page does; refused, they are answered a plain
+ * `no-store` refusal with no body (no interim page: a script reads the answer, not a person), its status by the same
+ * rule as the page's (`refusalStatus`): a 429 past the client's share, which ends the card's asks (a 4xx), or a 503
+ * without an address.
+ */
+export const GATED_FRAGMENTS: ReadonlySet<string> = new Set([CARD_RETRY_ROUTE]);
+// a fragment's route pattern is its address (`src/pages/fragment/<name>.ts`): the same set judges both
+/** The Retry-After of the gate's 503: a refusal of a request without a client address (`WEB_CHALLENGE_RETRY_AFTER_S`). */
 export const RETRY_AFTER_S = SETTINGS.challengeRetryAfterS;
+/** The Retry-After of the gate's 429: a client past its own share (`WEB_OVER_SHARE_RETRY_AFTER_S`, owner 2026-12-17). */
+export const OVER_SHARE_RETRY_AFTER_S = SETTINGS.overShareRetryAfterS;
+
+/** Why a refusal was made (`lib/log.ts` `REFUSAL_REASONS`), its status and its Retry-After: one rule for page and fragment. */
+export function refusalStatus(ip: string | null): { readonly reason: "over_share" | "over_share_no_address"; readonly status: 429 | 503; readonly retryAfterS: number } {
+  return ip === null ? { reason: "over_share_no_address", status: 503, retryAfterS: RETRY_AFTER_S } : { reason: "over_share", status: 429, retryAfterS: OVER_SHARE_RETRY_AFTER_S };
+}
 /** How long after the challenge's server second its reload guard still stops the page (#1205): the reload right after the answer, never a later visit. Handed to the script as `data-guard`. */
 export const GUARD_S = SETTINGS.challengeGuardS;
+/** Hashes the page's proof of work computes per batch (`WEB_POW_BATCH`), rendered as `data-batch`. */
+export const POW_BATCH = SETTINGS.powBatch;
+/** The largest body `/_vf/pass` reads (`WEB_CHALLENGE_MAX_BODY_BYTES`). */
+export const CHALLENGE_MAX_BODY_BYTES = SETTINGS.challengeMaxBodyBytes;
 
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return -- runs in a browser, serialised with toString; `any` is the honest type */
 /**
@@ -61,6 +97,9 @@ export function solvePass(w: any): void {
   const c: string = el.getAttribute("data-c") ?? "";
   const bits = Number(el.getAttribute("data-bits") ?? "0");
   const guardS = Number(el.getAttribute("data-guard") ?? "0");
+  // the hashes per batch, as the page renders them (`WEB_POW_BATCH`); a page without them cannot be solved
+  const BATCH = Number(el.getAttribute("data-batch") ?? "0");
+  if (!(BATCH >= 1)) return stop();
   // #1205: the reload guard names the SERVER's second of the challenge it answered (`#vf-pass=<s>`), and this page's
   // challenge carries the server's second too, so no clock of the device is read. It is dropped from the address at
   // once, so a reload, a bookmark or a shared link starts a new attempt; and it stops this page only when that page
@@ -85,7 +124,6 @@ export function solvePass(w: any): void {
     }
     return true;
   };
-  const BATCH = 128;
   const run = (from: number): Promise<number> =>
     Promise.all(Array.from({ length: BATCH }, (_, k) => subtle.digest("SHA-256", enc.encode(`${c}.${from + k}`)))).then((hs: ArrayBuffer[]) => {
       for (let k = 0; k < hs.length; k++) if (zero(hs[k]!)) return from + k;
@@ -118,7 +156,7 @@ export function challengePage(lang: Lang, challenge: string, nonce: string, retr
     `<meta name="robots" content="noindex"><title>ViaFrei</title>` +
     `<style nonce="${nonce}">body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:3rem auto;padding:0 1rem;color:#1a1a1a;background:#fff}` +
     `@media (prefers-color-scheme:dark){body{color:#eee;background:#111}a{color:#9cf}}footer{margin-top:2rem;font-size:.875rem}</style></head>` +
-    `<body><main><p id="vf-pass" data-c="${esc(challenge)}" data-bits="${String(POW_BITS)}" data-guard="${String(GUARD_S)}">${esc(copy.line)}</p>` +
+    `<body><main><p id="vf-pass" data-c="${esc(challenge)}" data-bits="${String(POW_BITS)}" data-guard="${String(GUARD_S)}" data-batch="${String(POW_BATCH)}">${esc(copy.line)}</p>` +
     `<p id="vf-pass-note" hidden>${esc(copy.noscript)} <a id="vf-pass-retry" href="${esc(retry)}">${esc(copy.retry)}</a></p><noscript><p>${esc(copy.noscript)}</p></noscript></main>` +
     `<footer><a href="${imprint}">${esc(t(lang, "footer.imprint"))}</a> · <a href="${privacy}">${esc(t(lang, "footer.privacy"))}</a></footer>` +
     `<script nonce="${nonce}">(${solvePass.toString()})(window);</script></body></html>`
@@ -132,7 +170,6 @@ export const challengePolicy = (nonce: string): string =>
 export type OverloadDeps = {
   readonly pressure: Pressure;
   readonly passes: PassBook;
-  readonly crawlers: CrawlerVerifier;
   readonly clientIp: (headers: Headers) => string | null;
   /** #1205: who is past their share of the saturated pool. */
   readonly trip: ClientTrip;
@@ -144,35 +181,44 @@ export type OverloadDeps = {
  * verified search engine or AI assistant is served; a client holding a pass is served; a client within its share
  * (`trip.ts`) is served; only a client past it is answered the interim page, and that refusal is counted and logged
  * by class. `cls` is the request's class as the middleware decided it (`verified-class.ts`); left out, it is decided
- * here the same way.
+ * here the same way. `route`: the router's resolved pattern for the address (`context.routePattern`); a request is
+ * gated when its address OR its route names a gated page or fragment, so no spelling the router accepts passes by.
  */
-export async function overloadGate(req: Request, url: URL, nonce: string, d: OverloadDeps, cls?: AgentClass | null): Promise<Response | null> {
+export async function overloadGate(req: Request, url: URL, nonce: string, d: OverloadDeps, cls?: AgentClass | null, route?: string): Promise<Response | null> {
   if (req.method !== "GET" && req.method !== "HEAD") return null;
-  const m = DB_PAGE.exec(url.pathname);
-  if (m === null) return null;
+  const page = DB_PAGE.test(url.pathname) || (route !== undefined && DB_ROUTE.test(route));
+  const fragment = GATED_FRAGMENTS.has(url.pathname) || (route !== undefined && GATED_FRAGMENTS.has(route));
+  if (!page && !fragment) return null;
   if (!(await d.pressure.saturated())) {
     d.trip.idle();
     return null;
   }
   // owner 2026-11-12: a verified search engine or AI assistant is never refused, and never counted against anybody
-  const c = cls === undefined ? await requestAgentClass(req.headers, d) : cls;
+  const c = cls === undefined ? requestAgentClass(req.headers) : cls;
   const outcome: TripOutcome | null =
     c === "search" ? "exempt_verified" : d.passes.admit(passOf(req.headers.get("cookie"))) ? "pass" : d.trip.over(d.clientIp(req.headers)) ? null : "served";
   if (outcome !== null) {
     d.trip.count(outcome);
     return null;
   }
-  d.trip.count("refused", refusalLabel(c, req.headers.get("user-agent")));
-  const lang = isLang(m[1] ?? "") ? (m[1] as Lang) : DEFAULT_LANG;
+  const r = refusalStatus(d.clientIp(req.headers));
+  const label = refusalLabel(c, req.headers.get("user-agent"));
+  d.trip.count("refused", label);
+  // one line per refusal (never hide a refusal: the hourly counts alone left a 503 with no line of its own): the route
+  // template, the status answered, the client's class label and why — never the address, its key or the User-Agent
+  logLine(40, { kind: "overload_refused", key: route === undefined ? null : routeTemplate(route), status: r.status, reason: r.reason, agent: label }, "a page was refused under pressure: its client was past its share");
+  if (!page) return new Response(null, { status: r.status, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Retry-After": String(r.retryAfterS) } });
+  const seg = LANG_SEGMENT.exec(url.pathname)?.[1] ?? "";
+  const lang = isLang(seg) ? seg : DEFAULT_LANG;
   const headers = new Headers({
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",
     "X-Robots-Tag": "noindex",
-    "Retry-After": String(RETRY_AFTER_S),
+    "Retry-After": String(r.retryAfterS),
     "Content-Security-Policy": challengePolicy(nonce),
   });
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
-  return new Response(req.method === "HEAD" ? null : challengePage(lang, d.passes.challenge(), nonce, `${url.pathname}${url.search}`), { status: 503, headers });
+  return new Response(req.method === "HEAD" ? null : challengePage(lang, d.passes.challenge(), nonce, `${url.pathname}${url.search}`), { status: r.status, headers });
 }
 
 /**
@@ -184,11 +230,13 @@ export async function passRoute(req: Request, d: OverloadDeps): Promise<Response
   if (req.method !== "POST") return new Response(null, { status: 405, headers });
   // the page's own script only: a same-origin fetch
   if (req.headers.get("sec-fetch-site") !== null && req.headers.get("sec-fetch-site") !== "same-origin") return new Response(null, { status: 403, headers });
+  // read to the cap and no further (`capped-body.ts`): a declared or streamed body past it is a 413 before any parse
+  const read = await cappedBody(req, CHALLENGE_MAX_BODY_BYTES);
+  if (read.kind === "over") return new Response(null, { status: 413, headers });
+  if (read.kind === "failed") return new Response(null, { status: 400, headers });
   let body: unknown;
   try {
-    const text = await req.text();
-    if (text.length > 512) return new Response(null, { status: 413, headers });
-    body = JSON.parse(text);
+    body = JSON.parse(read.text);
   } catch {
     return new Response(null, { status: 400, headers });
   }
