@@ -20,6 +20,7 @@ import { CLARITY_STOP_CLASS } from "../analytics/clarity.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { slugify } from "../site/slug.js";
+import { STATES, statePath } from "../site/states.js";
 import { stationPath } from "../site/stations.js";
 import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes, type Junction, type JunctionKind } from "./report-text.js";
 import type { Lang } from "../site/pages.js";
@@ -668,6 +669,12 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
 
 const landName = (lang: Lang, code: string): string => landNameOf(lang, code) ?? code;
 
+/** The page of the Land of an AGS code ("05" → /de/bundesland/nordrhein-westfalen), or null for a code outside the 16. */
+const landPathOf = (lang: Lang, code: string): string | null => {
+  const st = /^\d{2}/u.test(code) ? STATES[Number(code.slice(0, 2)) - 1] : undefined;
+  return st === undefined ? null : statePath(lang, st.slug);
+};
+
 function delayMinutes(lang: Lang, m: number | null): string {
   if (m === null) return "—";
   return tt(lang, "tile.punctuality.minutes", { m: m < 0 ? `−${intl(lang, -m)}` : intl(lang, m) });
@@ -733,9 +740,14 @@ function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rende
   }
   const top = Math.max(5, ...ranked.map((l) => l.sharePct));
   const name = (l: NowArea): string => `<span class="punctuality__land-name">${s(landName(lang, l.code))}</span>`;
+  // A ranked Land's name opens its Land page (owner 2026-12-18); the withheld and silent rows keep the plain name.
+  const linkedName = (l: NowArea): string => {
+    const href = landPathOf(lang, l.code);
+    return href === null ? name(l) : `<a class="punctuality__land-name" href="${s(href)}">${s(landName(lang, l.code))}</a>`;
+  };
   const rankedHtml = ranked.map(
     (l) =>
-      `<li class="punctuality__land">${name(l)}<span class="punctuality__land-pct num">${s(percent(l.sharePct))}</span>` +
+      `<li class="punctuality__land">${linkedName(l)}<span class="punctuality__land-pct num">${s(percent(l.sharePct))}</span>` +
       `<meter class="punctuality__bar" min="0" max="${String(top)}" value="${String(l.sharePct)}">${s(percent(l.sharePct))}</meter>` +
       `<span class="punctuality__land-fig">${s(rowWords(lang, l))}</span></li>`,
   );
