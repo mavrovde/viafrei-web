@@ -22,7 +22,7 @@ class AtOnceInView {
 
 const run = (script: string, args: Record<string, unknown>): void => {
   const names = Object.keys(args);
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- running the shipped script is the point
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped script is the point
   new Function(...names, script)(...names.map((k) => args[k]));
 };
 
