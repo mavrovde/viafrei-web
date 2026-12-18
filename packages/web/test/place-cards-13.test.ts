@@ -297,7 +297,8 @@ describe("the place cards from the API", () => {
     const junctions = [j("A3", "Beispiel-Ost", 5_200), j("A57", "Beispiel-Nord", 3_100), j("A57", "Beispiel-Mitte", 2_400), j("B55", "Keine", 100), j("A559/A4", "Kreuz", 900)];
     const reads: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: blockOf({ ...nearby(), data: { ...(nearby().data as object), junctions } }), stops: null, speed: null };
     const rows = all(card(renderPlaceCards("de", reads, { label: "Köln", slug: "koeln", now: NOW }), "motorways"), "li").map((e) => text(e));
-    expect(rows).toEqual([`A57 · Beispiel-Mitte · ${distanceText("de", 2_400)}`, `A3 · Beispiel-Ost · ${distanceText("de", 5_200)}`]);
+    // each junction with its map link (owner 2026-12-18: every row with a point)
+    expect(rows).toEqual([`A57 · Beispiel-Mitte · ${distanceText("de", 2_400)} · Karte`, `A3 · Beispiel-Ost · ${distanceText("de", 5_200)} · Karte`]);
   });
 
   it("list the nearest stops with their departures as the station board writes them, each stop at a station linked", async () => {

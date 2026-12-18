@@ -245,7 +245,7 @@ describe("the stops nearby: today's card", () => {
       const items = all(h, "li.stlive__stop");
       expect(items.map((x) => text(one(x, "h3")))).toEqual(["A Dom/Hbf", "B Breslauer Platz"]);
       expect(items.map((x) => one(x, "h3 a").attrs["href"])).toEqual(["/de/station/koeln-hbf/stop/de-05315-11211", "/de/station/koeln-hbf/stop/de-05315-11213"]);
-      expect(items.map((x) => text(one(x, ".stlive__stopmeta")))).toEqual([`100 m · ${fill(S.walk, { w: 1 })}`, `250 m · ${fill(S.walk, { w: 3 })}`]);
+      expect(items.map((x) => text(one(x, ".stlive__stopmeta")))).toEqual([`100 m · ${fill(S.walk, { w: 1 })} · ${BLOCKS_COPY.de.entries.map}`, `250 m · ${fill(S.walk, { w: 3 })} · ${BLOCKS_COPY.de.entries.map}`]);
       expect(items.map((x) => all(x, "tbody tr").length)).toEqual([1, 3]);
       expect(items.map((x) => all(x, ".stlive__all a").map((y) => y.attrs["href"]))).toEqual([[], ["/de/station/koeln-hbf/stop/de-05315-11213"]]);
     };

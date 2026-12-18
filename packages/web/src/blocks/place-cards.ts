@@ -476,6 +476,8 @@ const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
+/** A row's map links (" · Karte" and the map-app slot) from its `location`; nothing when the answer gives the row no point. */
+const locationMap = (lang: Lang, v: unknown): string => (isObj(v) ? mapPart(lang, num(v["lat"]), num(v["lon"])) : "");
 
 type Lamp = "red" | "amber" | "green";
 const isLamp = (v: unknown): v is Lamp => v === "red" || v === "amber" || v === "green";
@@ -1037,7 +1039,7 @@ export function parkingRow(lang: Lang, id: "parking" | "lorry", x: Readonly<Reco
   const total = occ === null ? null : num(occ["total"]);
   const state = parkingState(p, occ, free, total);
   const parts = [esc(kind), name === null ? "" : nameHtml(name), total === null ? "" : esc(fill(id === "lorry" ? p.truck : p.spaces, { n: total })), state === "" ? "" : `<span class="pcard__state">${esc(state)}</span>`, dist === null ? "" : esc(distanceText(lang, dist))].filter((t) => t !== "");
-  return `<li>${parts.join(" · ")}</li>`;
+  return `<li>${parts.join(" · ")}${locationMap(lang, x["location"])}</li>`;
 }
 
 /** Parking (or lorry parking): the nearest sites, each with its spaces and, where the operator publishes it, its occupancy. */
@@ -1438,7 +1440,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["junctions"])) return errorCard(lang, "motorways", c.title.motorways);
   // `centred`: the junction is the location code list's (Release B's motorways), whose exits the motorway pages are;
   // a junction of the nearby answer's own list is named, not linked
-  const nearest = new Map<string, { readonly name: string; readonly no: string | null; readonly distanceM: number; readonly centred: boolean }>();
+  const nearest = new Map<string, { readonly name: string; readonly no: string | null; readonly distanceM: number; readonly centred: boolean; readonly location: unknown }>();
   const rowsOfMw = Array.isArray(r.data["motorways"]) ? r.data["motorways"].filter(isObj) : null;
   // Release B answers the nearest motorways themselves, each at its nearest junction; an answer without them is
   // judged from the junctions it lists
@@ -1447,7 +1449,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
     const j = isObj(m["junction"]) ? m["junction"] : null;
     const name = j === null ? null : str(j["name"]);
     const dist = j === null ? null : num(j["distanceM"]);
-    if (road !== null && name !== null && dist !== null && /^A\d{1,3}$/u.test(road) && !nearest.has(road)) nearest.set(road, { name, no: j === null ? null : str(j["number"]), distanceM: dist, centred: true });
+    if (road !== null && name !== null && dist !== null && /^A\d{1,3}$/u.test(road) && !nearest.has(road)) nearest.set(road, { name, no: j === null ? null : str(j["number"]), distanceM: dist, centred: true, location: j === null ? null : j["location"] });
   }
   if (nearest.size === 0) for (const j of r.data["junctions"].filter(isObj)) {
     const road = str(j["road"]);
@@ -1455,7 +1457,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
     const dist = num(j["distanceM"]);
     if (road === null || name === null || dist === null || !/^A\d{1,3}$/u.test(road)) continue;
     const had = nearest.get(road);
-    if (had === undefined || dist < had.distanceM) nearest.set(road, { name, no: str(j["number"]), distanceM: dist, centred: false });
+    if (had === undefined || dist < had.distanceM) nearest.set(road, { name, no: str(j["number"]), distanceM: dist, centred: false, location: j["location"] });
   }
   const d = ring(lang, PLACE_RINGS_M.nearby);
   // each row's lamp as 0.11.7's dot, the road's own (its catalogue row, `motorways[].motorway.lamp`): the contract
@@ -1471,7 +1473,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   if (nearest.size === 0) return cardHtml(lang, "motorways", c.title.motorways, lead(fill(c.none, { d, list: c.title.motorways })) + nearHtml + staleHtml(lang, r, now), foot(r.data["junctions"]), urgent);
   const items = [...nearest.entries()]
     .sort((a, b) => a[1].distanceM - b[1].distanceM)
-    .map(([road, j]) => `<li><a class="shield" href="${esc(motorwayPath(lang, road))}" translate="no">${esc(road)}</a> · ${j.centred ? `<a href="${esc(motorwayExitPath(lang, road, exitSlug({ no: j.no, name: j.name })))}">${nameHtml(j.name)}</a>` : nameHtml(j.name)} · ${esc(distanceText(lang, j.distanceM))}${lampOf(road)}</li>`);
+    .map(([road, j]) => `<li><a class="shield" href="${esc(motorwayPath(lang, road))}" translate="no">${esc(road)}</a> · ${j.centred ? `<a href="${esc(motorwayExitPath(lang, road, exitSlug({ no: j.no, name: j.name })))}">${nameHtml(j.name)}</a>` : nameHtml(j.name)} · ${esc(distanceText(lang, j.distanceM))}${locationMap(lang, j.location)}${lampOf(road)}</li>`);
   // prod 0.11.7's links line: all reports on the nearest motorway, then the index of every motorway
   const first = [...nearest.entries()].sort((a, b) => a[1].distanceM - b[1].distanceM)[0]?.[0];
   const index = `<a href="${esc(pathFor("motorways", lang))}">${esc(c.motorways.indexLink)}</a>`;
@@ -1625,7 +1627,7 @@ function needCard(lang: Lang, need: Need, r: BlockRead | null, now: Date, fold =
     const dist = num(x["distanceM"]);
     const street = [str(x["street"]), str(x["houseNo"])].filter((t): t is string => t !== null).join(" ");
     const sub = [dist === null ? "" : esc(distanceText(lang, dist)), street === "" ? "" : nameHtml(street)].filter((t) => t !== "").join(" · ");
-    return `<li>${k === null ? "" : `<span class="pcard__need">${esc(c.needs.kind[k])}</span> `}${name === null ? "" : `<span class="pcard__stop">${nameHtml(name)}</span> `}<span class="pcard__sub">${sub}</span></li>`;
+    return `<li>${k === null ? "" : `<span class="pcard__need">${esc(c.needs.kind[k])}</span> `}${name === null ? "" : `<span class="pcard__stop">${nameHtml(name)}</span> `}<span class="pcard__sub">${sub}${locationMap(lang, x["location"])}</span></li>`;
   });
   return cardHtml(lang, need, title, lead(fill(part["widened"] === true ? c.needs.leadWide : c.needs.lead, { d })) + cardList(items, fold) + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
@@ -1722,7 +1724,7 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date, fold = false): st
       limit === null ? "" : esc(`${String(limit)} km/h`),
       lorry === null ? "" : esc(`${s.hgv} ${String(lorry)} km/h`),
     ].filter((t) => t !== "");
-    return `<li>${parts.join(" · ")}</li>`;
+    return `<li>${parts.join(" · ")}${locationMap(lang, x["location"])}</li>`;
   });
   return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(items, fold) + staleHtml(lang, r, now), footOf(lang, withoutSpeedNotice(r), rows));
 }

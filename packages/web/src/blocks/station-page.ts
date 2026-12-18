@@ -159,12 +159,15 @@ export function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
 }
 
 /** The motorway junctions the connections card lists: the nearby read's, a numbered motorway's only, nearest first. */
-function junctionsOf(nearby: BlockRead | null): readonly { readonly road: string; readonly name: string; readonly no: string | null; readonly metres: number; readonly family: string | null }[] {
+/** A row's map links from its `location` (" · Karte" and the map-app slot); nothing when the answer gives it no point. */
+const locationMap = (lang: Lang, v: unknown): string => (isObj(v) ? mapPart(lang, num(v["lat"]), num(v["lon"])) : "");
+
+function junctionsOf(nearby: BlockRead | null): readonly { readonly road: string; readonly name: string; readonly no: string | null; readonly metres: number; readonly family: string | null; readonly location: unknown }[] {
   return nearby === null || !isObj(nearby.data) ? [] : arr(nearby.data["junctions"]).filter(isObj).flatMap((j) => {
     const road = str(j["road"]);
     const name = str(j["name"]);
     const metres = num(j["distanceM"]);
-    return road === null || name === null || metres === null || !MOTORWAY_NUMBER.test(road) ? [] : [{ road, name, no: str(j["number"]), metres, family: str(j["sourceFamily"]) }];
+    return road === null || name === null || metres === null || !MOTORWAY_NUMBER.test(road) ? [] : [{ road, name, no: str(j["number"]), metres, family: str(j["sourceFamily"]), location: j["location"] }];
   }).sort((a, b) => a.metres - b.metres).slice(0, STATION_JUNCTIONS);
 }
 
@@ -183,7 +186,7 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
   }
   const junctions = junctionsOf(nearby);
   if (nearby !== null && junctions.length > 0) {
-    const li = junctions.map((x) => `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)} · ${esc(x.name)}${x.no === null ? "" : ` (${esc(x.no)})`}</a> <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}</span></li>`);
+    const li = junctions.map((x) => `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)} · ${esc(x.name)}${x.no === null ? "" : ` (${esc(x.no)})`}</a> <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}${locationMap(lang, x.location)}</span></li>`);
     parts.push(`<h3 class="stpage__h3">${esc(k.motorways)}</h3><ul class="stpage__list">${li.join("")}</ul>`);
     feet.push(footOf(lang, nearby, junctions.map((x) => x.family)));
   }
@@ -191,10 +194,10 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
     const slug = str(x["slug"]);
     const name = str(x["name"]);
     const metres = num(x["distanceM"]);
-    return slug === null || !isStationSlug(slug) || slug === h.slug || name === null || name === h.name || metres === null ? [] : [{ slug, name, metres, family: str(x["sourceFamily"]) }];
+    return slug === null || !isStationSlug(slug) || slug === h.slug || name === null || name === h.name || metres === null ? [] : [{ slug, name, metres, family: str(x["sourceFamily"]), location: x["location"] }];
   }).filter((x, i, all) => all.findIndex((y) => y.slug === x.slug) === i).sort((a, b) => a.metres - b.metres).slice(0, STATION_NEIGHBOURS);
   if (stations !== null && near.length > 0) {
-    const li = near.map((x) => `<li><a href="${esc(stationPath(lang, x.slug))}" translate="no">${esc(x.name)}</a> <span class="pcard__sub">${esc(distanceText(lang, x.metres))}</span></li>`);
+    const li = near.map((x) => `<li><a href="${esc(stationPath(lang, x.slug))}" translate="no">${esc(x.name)}</a> <span class="pcard__sub">${esc(distanceText(lang, x.metres))}${locationMap(lang, x.location)}</span></li>`);
     parts.push(`<h3 class="stpage__h3">${esc(k.stations)}</h3><ul class="stpage__list">${li.join("")}</ul>`);
     feet.push(footOf(lang, stations, near.map((x) => x.family)));
   }
@@ -620,7 +623,7 @@ function nearbyStopHtml(lang: Lang, slug: string | null, x: NearbyStop, now: Dat
   return (
     `<li class="stlive__stop"${stopId}>` +
     `<h3 class="stlive__subhead"><span class="stlive__letter" aria-hidden="true">${esc(x.letter)}</span> ${name}</h3>` +
-    `<p class="stlive__stopmeta">${esc(walkText(lang, x.metres))}${x.lines.length === 0 ? "" : ` · ${lineBadgesHtml(x)}`}</p>` +
+    `<p class="stlive__stopmeta">${esc(walkText(lang, x.metres))}${x.lines.length === 0 ? "" : ` · ${lineBadgesHtml(x)}`}${x.point === null ? "" : mapPart(lang, x.point.lat, x.point.lon)}</p>` +
     stopAlertsHtml(lang, x, now) +
     (shown.length === 0 ? noteP(k.noDepartures) : departuresTable(lang, shown, now)) +
     (deps.length > shown.length && href !== null ? `<p class="stlive__all"><a href="${esc(href)}">${esc(k.all)}</a></p>` : "") +

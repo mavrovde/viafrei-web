@@ -26,6 +26,7 @@ import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes, t
 import type { Lang } from "../site/pages.js";
 import { HOME_COPY, tt, type CityKey, type TileKey } from "./copy.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
+import { mapLink } from "../blocks/map-app.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
 
 /** The licence of the figures we adapt from a share-alike source (CC BY-SA 4.0 § 3(b)(2)), as the main app states it. */
@@ -466,11 +467,13 @@ function reportRow(c: RenderContext, item: NowReport): { readonly html: string; 
   const lang = c.lang;
   const { where, omitted } = lang === "de" ? { where: germanWhere(item), omitted: false } : foreignWhere(lang, item);
   const since = item.since === null ? "" : `<p class="report__time">${s(tt(lang, "digest.since", { t: momentText(lang, new Date(item.since), now(c)) }))}</p>`;
+  // the report's own point on the map and in the visitor's map app, as every row with a point carries them; none without one
+  const map = item.location === null ? "" : mapLink(lang, item.location.lat, item.location.lon);
   const html =
     `<li class="report report--${s(item.kind)}">` +
     (item.road === null ? `<span class="shield shield--none" aria-hidden="true"></span>` : shield(lang, item.road)) +
     `<div><p class="report__kind">${s(tt(lang, kindKey(item.kind)))}</p>` +
-    (where === "" ? "" : `<p class="report__where">${where}</p>`) +
+    (where === "" && map === "" ? "" : `<p class="report__where">${where}${where === "" || map === "" ? "" : " · "}${map}</p>`) +
     `</div>${since}</li>`;
   return { html, omitted };
 }

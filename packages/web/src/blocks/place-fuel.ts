@@ -36,6 +36,7 @@ import type { RenderContext } from "../home/tiles-render.js";
 import { atOf, berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { SETTINGS } from "../lib/settings.js";
+import { mapPart, mapSearchLink } from "./map-app.js";
 import { apiLangOf } from "../api/client.js";
 
 /** The ruling's credit line, verbatim: the answer must carry exactly this text, linked to `TANKERKOENIG_URL`. */
@@ -80,7 +81,7 @@ export type FuelStation = {
   /** `FuelStation.slug`: the station's own page */
   readonly slug?: string | null;
 };
-type OsmStation = { readonly name: string | null; readonly brand: string | null; readonly address: Address | null; readonly distanceM: number };
+type OsmStation = { readonly name: string | null; readonly brand: string | null; readonly address: Address | null; readonly distanceM: number; readonly lat: number | null; readonly lon: number | null };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
@@ -178,7 +179,10 @@ function stationHtml(lang: Lang, s: FuelStation, grades: readonly Grade[], cheap
   const closed = s.openingState === "closed";
   const first = s.prices[0];
   const headSeen = !closed && first !== undefined && once ? ` <span class="fuelst__seen">${seen(first.reportedAt)}</span>` : "";
-  const head = `<div class="fuelst__head">${who}${addr} <span class="fuelst__where">${esc(distanceText(lang, s.distanceM))}</span>${headSeen}</div>`;
+  // A priced station's point never goes into a link (the data steward, 2026-10-13 (a)): its map link searches the
+  // printed address (the main app's `mapSearchLink`, (a′)); none without an address.
+  const search = s.address === null || s.address === undefined ? "" : mapSearchLink(lang, addressText(s.address));
+  const head = `<div class="fuelst__head">${who}${addr} <span class="fuelst__where">${esc(distanceText(lang, s.distanceM))}${search === "" ? "" : ` · ${search}`}</span>${headSeen}</div>`;
   const state = (t: string): string => `<span class="pcard__fuelstate">${esc(t)}</span>`;
   if (closed) return head + state(c.closed);
   if (s.prices.length === 0) return head + state(c.noPrice);
@@ -263,7 +267,9 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
 function osmHtml(lang: Lang, ctx: RenderContext, r: FuelBlock): string {
   const raw = r.osm;
   const rows: OsmStation[] = (Array.isArray(raw) ? raw : []).flatMap((v): OsmStation[] =>
-    isObj(v) && typeof v["distanceM"] === "number" ? [{ name: str(v["name"]), brand: str(v["brand"]), address: addressOf(v["address"]), distanceM: v["distanceM"] }] : [],
+    isObj(v) && typeof v["distanceM"] === "number"
+      ? [{ name: str(v["name"]), brand: str(v["brand"]), address: addressOf(v["address"]), distanceM: v["distanceM"], lat: isObj(v["location"]) && typeof v["location"]["lat"] === "number" ? v["location"]["lat"] : null, lon: isObj(v["location"]) && typeof v["location"]["lon"] === "number" ? v["location"]["lon"] : null }]
+      : [],
   );
   const line = ctx.meta.attribution.find((a) => a.family === "osm");
   if (rows.length === 0 || line === undefined) return "";
@@ -272,7 +278,8 @@ function osmHtml(lang: Lang, ctx: RenderContext, r: FuelBlock): string {
     const label = o.name ?? o.brand;
     const name = label === null ? "" : `${nameHtml(label)} `;
     const addr = o.address === null ? "" : `<span class="pcard__addr">${nameHtml(addressText(o.address))}</span> `;
-    return `<li>${name}${addr}· ${esc(distanceText(lang, o.distanceM))} — ${esc(c.osmNoPrice)}</li>`;
+    // an OpenStreetMap row has no price, so its own point is linked (the main app's `mapPart`)
+    return `<li>${name}${addr}· ${esc(distanceText(lang, o.distanceM))} — ${esc(c.osmNoPrice)}${mapPart(lang, o.lat, o.lon)}</li>`;
   });
   return `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(c.osm)}</strong></p><ul class="pcard__list">${items.join("")}</ul>${creditsOf({ ...ctx, meta: { ...ctx.meta, notes: { condition: [], purpose: [] }, notesByFamily: { osm: { condition: [], purpose: [] } } } }, [line])}</div>`;
 }
