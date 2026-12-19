@@ -598,13 +598,28 @@ export function fuelWithheldTile(lang: Lang): Rendered {
   return fuelTile({ lang, meta: EMPTY_CONTEXT_META, heldS: 0 });
 }
 
-/** One grade of GET /v1/fuel/national (Release A, owner 2026-12-10): median, cheapest with its station, sample, window. */
+/** The Gemeinde a station's town names (`FuelNationalCheapest.town`, the API's `FuelBoardTown`); its slug only when the site has its page. */
+export type FuelNationalTown = { readonly ags: string; readonly name: string; readonly slug: string | null };
+/**
+ * One grade of GET /v1/fuel/national (Release A, owner 2026-12-10), as viafrei-api's `FuelNationalGrade` states it:
+ * the median and the cheapest price with its station, how many stations the figures were taken over (`stations`), the
+ * observation window. Read checked (`fuelNationalOf`): a grade off this shape is left out, never rendered.
+ */
 export type FuelNationalGrade = {
   readonly grade: string;
-  readonly sample: number;
+  readonly stations: number;
   readonly medianEur: string;
   readonly cheapestEur: string;
-  readonly cheapest: { readonly brand: string | null; readonly name: string | null; readonly town: string | null; readonly city: string | null; readonly observedAt: string };
+  readonly cheapest: {
+    readonly brand: string | null;
+    readonly name: string | null;
+    readonly street: string | null;
+    readonly houseNo: string | null;
+    readonly postcode: string | null;
+    readonly city: string | null;
+    readonly town: FuelNationalTown | null;
+    readonly observedAt: string;
+  };
   readonly observedFrom: string;
   readonly observedTo: string;
 };
@@ -637,20 +652,20 @@ const EMPTY_CONTEXT_META: RenderContext["meta"] = { requestId: "", generatedAt: 
 export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
   const c: RenderContext = { lang, meta: { ...EMPTY_CONTEXT_META, generatedAt: n?.generatedAt ?? new Date(0).toISOString() }, heldS: 0 };
   const title = tt(lang, "fuel.heading");
-  const grades = n === null ? [] : FUEL_GRADES.flatMap((g) => n.grades.filter((x) => x.grade === g && Number.isFinite(Number(x.medianEur)) && Number.isFinite(Number(x.cheapestEur))));
+  const grades = n === null ? [] : FUEL_GRADES.flatMap((g) => n.grades.filter((x) => x.grade === g));
   if (n === null || n.attribution.length === 0) return quietTile("fuel", c, title, "unavailable", null);
   if (grades.length === 0) return quietTile("fuel", c, title, "empty", null);
   const rows = grades.map((g) => {
-    // the answer's grades are read unchecked (`fuelNationalOf`): a brand, name, town or city that is not a string is
-    // left out, never trimmed (web 0.12.13 prod: `x.trim is not a function`, a 500 on the language home)
-    const where = [[g.cheapest.brand, g.cheapest.name].find(isText), [g.cheapest.town, g.cheapest.city].find(isText)].filter(isText).map((x) => nameHtml(x)).join(", ");
+    // the station by its brand, else its name, and the Gemeinde its town names (`town`, the API's), else its published
+    // city (web 0.12.13 prod: a non-string word trimmed, a 500 on the language home; `fuelNationalOf` checks each word)
+    const where = [[g.cheapest.brand, g.cheapest.name].find(isText), [g.cheapest.town?.name, g.cheapest.city].find(isText)].filter(isText).map((x) => nameHtml(x)).join(", ");
     const name = HOME_COPY[lang].fuelWords?.grades[g.grade] ?? g.grade;
-    return `<li class="fuel-nat__row"><span class="fuel-nat__grade">${s(name)}</span> <span class="fuel-nat__cheap">${s(tt(lang, "fuel.cheapest"))}: <strong>${s(euro(lang, g.cheapestEur))}</strong>${where === "" ? "" : ` (${where})`}</span> · <span class="fuel-nat__median">${s(tt(lang, "fuel.medianOf", { p: euro(lang, g.medianEur) }))}</span> · <span class="fuel-nat__sample">${s(tt(lang, "fuel.sample", { n: intl(lang, g.sample) }))}</span></li>`;
+    return `<li class="fuel-nat__row"><span class="fuel-nat__grade">${s(name)}</span> <span class="fuel-nat__cheap">${s(tt(lang, "fuel.cheapest"))}: <strong>${s(euro(lang, g.cheapestEur))}</strong>${where === "" ? "" : ` (${where})`}</span> · <span class="fuel-nat__median">${s(tt(lang, "fuel.medianOf", { p: euro(lang, g.medianEur) }))}</span> · <span class="fuel-nat__sample">${s(tt(lang, "fuel.sample", { n: intl(lang, g.stations) }))}</span></li>`;
   });
   const first = grades[0]!;
   // condition 10: the tile says the window its prices come from ("1 234 with a price from the last 30 min"), the board's words
   const spanS = n.windowSeconds ?? Math.max(0, Math.round((Date.parse(first.observedTo) - Date.parse(first.observedFrom)) / 1000));
-  const window = s(tt(lang, "fuel.board.landCount", { n: intl(lang, first.sample), w: duration(lang, spanS) }));
+  const window = s(tt(lang, "fuel.board.landCount", { n: intl(lang, first.stations), w: duration(lang, spanS) }));
   const body = `<ul class="fuel-nat">${rows.join("")}</ul><p class="fuel-nat__window">${window}</p><p class="fuel-nat__qualifier">${s(tt(lang, "fuel.qualifier"))}</p>`;
   const link = n.attributionUrl !== null && n.attributionUrl.startsWith("https://") ? n.attributionUrl : null;
   // the board's credit (R6, today's `creditLine`): each line linked, the MTS-K note in the same element, `credit--fuel`,

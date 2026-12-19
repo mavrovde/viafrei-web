@@ -2191,52 +2191,18 @@
     },
     "getFuelNational": {
       "example": {
-        "summary": "SYNTHETIC, a proposed operation has no real response yet: illustrative national figures",
+        "summary": "SYNTHETIC, no recorded answer yet (released in API 2.16.0, the released schema): illustrative national figures",
         "value": {
           "data": {
             "windowSeconds": 3600,
             "grades": [
               {
-                "grade": "e5",
-                "sample": 12873,
-                "medianEur": "1.769",
-                "cheapestEur": "1.589",
-                "cheapest": {
-                  "brand": "Belnan",
-                  "name": "Belnan Namüningen",
-                  "street": "Hauptstraße",
-                  "houseNo": "12",
-                  "postcode": "24103",
-                  "city": "Kiel",
-                  "town": "Kiel",
-                  "observedAt": "2026-03-29T23:52:00Z"
-                },
-                "observedFrom": "2026-03-29T23:00:00Z",
-                "observedTo": "2026-03-29T23:59:00Z"
-              },
-              {
-                "grade": "e10",
-                "sample": 12544,
-                "medianEur": "1.709",
-                "cheapestEur": "1.529",
-                "cheapest": {
-                  "brand": "Dumnie",
-                  "name": "Dumnie Schömpingbach",
-                  "street": null,
-                  "houseNo": null,
-                  "postcode": "20095",
-                  "city": "Hamburg",
-                  "town": "Hamburg",
-                  "observedAt": "2026-03-29T23:48:00Z"
-                },
-                "observedFrom": "2026-03-29T23:00:00Z",
-                "observedTo": "2026-03-29T23:59:00Z"
-              },
-              {
                 "grade": "diesel",
-                "sample": 13010,
                 "medianEur": "1.659",
                 "cheapestEur": "1.479",
+                "stations": 13010,
+                "observedFrom": "2026-03-29T23:00:00Z",
+                "observedTo": "2026-03-29T23:59:00Z",
                 "cheapest": {
                   "brand": "Sockri",
                   "name": "Sockri Nombörbrück",
@@ -2244,11 +2210,57 @@
                   "houseNo": "3",
                   "postcode": "80331",
                   "city": "München",
-                  "town": "München",
+                  "town": {
+                    "ags": "09162000",
+                    "name": "München",
+                    "slug": "muenchen"
+                  },
                   "observedAt": "2026-03-29T23:55:00Z"
-                },
+                }
+              },
+              {
+                "grade": "e10",
+                "medianEur": "1.709",
+                "cheapestEur": "1.529",
+                "stations": 12544,
                 "observedFrom": "2026-03-29T23:00:00Z",
-                "observedTo": "2026-03-29T23:59:00Z"
+                "observedTo": "2026-03-29T23:59:00Z",
+                "cheapest": {
+                  "brand": "Dumnie",
+                  "name": "Dumnie Schömpingbach",
+                  "street": null,
+                  "houseNo": null,
+                  "postcode": "20095",
+                  "city": "Hamburg",
+                  "town": {
+                    "ags": "02000000",
+                    "name": "Hamburg",
+                    "slug": "hamburg"
+                  },
+                  "observedAt": "2026-03-29T23:48:00Z"
+                }
+              },
+              {
+                "grade": "e5",
+                "medianEur": "1.769",
+                "cheapestEur": "1.589",
+                "stations": 12873,
+                "observedFrom": "2026-03-29T23:00:00Z",
+                "observedTo": "2026-03-29T23:59:00Z",
+                "cheapest": {
+                  "brand": "Belnan",
+                  "name": "Belnan Namüningen",
+                  "street": "Hauptstraße",
+                  "houseNo": "12",
+                  "postcode": "24103",
+                  "city": "Kiel",
+                  "town": {
+                    "ags": "01002000",
+                    "name": "Kiel",
+                    "slug": "kiel"
+                  },
+                  "observedAt": "2026-03-29T23:52:00Z"
+                }
               }
             ]
           },
