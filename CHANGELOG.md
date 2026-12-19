@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.16.2](https://github.com/mavrovde/viafrei-web/compare/v0.16.1...v0.16.2) (2026-12-19)
+
+
+### Fixed
+
+* **place:** the fuel script on every place block (a kept place on the home loads its prices) ([#258](https://github.com/mavrovde/viafrei-web/issues/258)) ([85736fb](https://github.com/mavrovde/viafrei-web/commit/85736fb8d569b76f11355a2455969e5e93965e3b))
+
 ## [0.16.1](https://github.com/mavrovde/viafrei-web/compare/v0.16.0...v0.16.1) (2026-12-19)
 
 
