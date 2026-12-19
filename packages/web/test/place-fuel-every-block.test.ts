@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { all } from "@viafrei/design/testing";
 import { placeFuelScript } from "../src/lib/place-fuel.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -39,7 +40,7 @@ describe("every place block carries the fuel script, the island's cards included
     it(`a home rendered with no place (${source}) carries the script the island's cards need`, async () => {
       const html = await render({ source, place: null, deferred: null });
       expect(html).toContain('id="place-slot"');
-      expect(html).not.toContain('<div class="pcard__fuelslot"');
+      expect(all(html, ".pcard__fuelslot")).toHaveLength(0);
       expect(html).toContain(placeFuelScript());
     });
   }
