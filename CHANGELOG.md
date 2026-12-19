@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.16.1](https://github.com/mavrovde/viafrei-web/compare/v0.16.0...v0.16.1) (2026-12-19)
+
+
+### Fixed
+
+* **home:** the national fuel tile reads the API's `stations`, never NaN ([#256](https://github.com/mavrovde/viafrei-web/issues/256)) ([6d59b0e](https://github.com/mavrovde/viafrei-web/commit/6d59b0e16d8ffa7310ab94d19663872e6fa70800))
+
 ## [0.16.0](https://github.com/mavrovde/viafrei-web/compare/v0.15.5...v0.16.0) (2026-12-19)
 
 
