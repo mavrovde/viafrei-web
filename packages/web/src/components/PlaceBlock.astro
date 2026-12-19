@@ -61,12 +61,13 @@ const script = islandLoader({
   labels: islandLabels(lang),
   cell: { lat: 0, lon: 0 },
 });
-// #1065: the fuel card's prices, asked when the card comes into view (a person's view, never a crawler's) — on a page
-// with cards, or with the placeholder the filler puts them in later (a render whose cards missed its deadline: the
-// script looks again when they come, `PLACE_FUEL_RESCAN_EVENTS`; without it here such a home's card never asked).
-// Written on the island script's line, before it: anywhere else its empty expression adds a whitespace byte to every
-// page without cards.
-const fuelScript = PLACE_FUEL_FRAGMENT_ON && (place !== null || deferred !== null);
+// #1065: the fuel card's prices, asked when the card comes into view (a person's view, never a crawler's) — on EVERY
+// place block, as the SID click below: the island puts cards in after the first render on any of them (the kept place,
+// a pick, "use my location"), and the script looks for their slot when they come (`PLACE_FUEL_RESCAN_EVENTS`). Prod
+// 2026-12-19: a home rendered with no place of its own (no IP lookup: a GPC or Do-Not-Track signal, no GeoIP answer,
+// "Ganz Deutschland") carried no fuel script; the island then showed the kept place's cards, and their fuel card kept
+// its no-script sentence with nothing asked. Written on the island script's line, before it.
+const fuelScript = PLACE_FUEL_FRAGMENT_ON;
 // #939: the in-place refresh when the first render's cards carry their fragment address (a Gemeinde's cards).
 const refreshes = carriesRefresh(place?.html ?? "");
 // 2.4.4 review B2: without it, the charging filter's change-to-send rule rides alone — on every place block, because the
