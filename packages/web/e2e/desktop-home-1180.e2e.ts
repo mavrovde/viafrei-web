@@ -108,9 +108,11 @@ describe("the home's first viewport on a desktop (#1180 AC 1)", () => {
         const heat = await box(page, "#desk-heat");
         const fifth = (await page.locator("#desk-heat .motorway-top__list > li").nth(4).boundingBox())!;
         expect(fifth, "the fifth motorway is shown").not.toBeNull();
-        // owner redesign, 2026-12-06 (#716): the list keeps to its top 5 on every screen now, desktop included — the
-        // rest is the Autobahn directory's, not a second "show more" for the same ten rows
-        expect(await page.locator("#desk-heat .motorway-top__list > li:visible").count(), "five motorways on a desktop").toBe(5);
+        // owner redesign, 2026-12-06 (#716, web#123 § 4): the list is its top 5 on every screen, desktop included, and renders
+        // no more rows than it shows — the rest is the Autobahn directory's, linked from the block, not a hidden sixth row
+        expect(await page.locator("#desk-heat .motorway-top__list > li").count(), "five motorways rendered on a desktop").toBe(5);
+        expect(await page.locator("#desk-heat .motorway-top__list > li:visible").count(), "five motorways shown on a desktop").toBe(5);
+        expect(await page.locator(`#desk-heat .motorway-top__cta a[href="${pathFor("motorways", lang)}"]`).isVisible(), "the directory link").toBe(true);
         const ask = await box(page, "#start");
         measured[`${lang} ${String(v.width)}`] = { h1Top: Math.round(h1.y), statusEnd: Math.round(status.y + status.height), itemEnd: Math.round(last.y + last.height), heatFifthEnd: Math.round(fifth.y + fifth.height), askTop: Math.round(ask.y) };
         expect(h1.y, "the H1's top").toBeLessThanOrEqual(H1_TOP_MAX);

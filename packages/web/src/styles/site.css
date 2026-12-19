@@ -156,10 +156,13 @@ strong { font-weight: var(--weight-strong); }
   .site-place__wrap { gap: var(--s-1); padding-block: var(--s-1); }
   .site-place .placehead { row-gap: 2px; }
   .site-place .placehead__opt { padding-inline: var(--s-2); }
-  /* #1174/2026-12-06: the pill stays a single short line on a phone too; its panel is as wide as the viewport allows */
-  .beta-pop__pill { font-size: 0.75rem; }
+  /* #1174/2026-12-06: the pill stays a single short line on a phone too, at the 14 px step (web#123 § 6); its panel hangs
+     from the header, not from the pill, between the page's gutters — anchored at the pill it ran 158 px past a 375 px
+     screen (tiles.e2e, no horizontal overflow at any width) */
+  .beta-pop__pill { font-size: var(--fs-meta); }
   .beta-pop .beta__sign { --sign-size: 0.95rem; }
-  .beta-pop__panel { left: auto; right: 0; max-width: calc(100vw - 2 * var(--gutter)); }
+  .beta-pop { position: static; }
+  .beta-pop__panel { top: 100%; left: var(--gutter); right: var(--gutter); width: auto; max-width: none; }
 }
 .site-results .ss-group__head { font-size: 1rem; margin: var(--s-3) 0 var(--s-1); }
 .site-results .ss-group__n, .site-results .place-opt__where { color: var(--fg-muted); font-weight: normal; }
@@ -1281,10 +1284,9 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .motorway-top__lead { margin: 0; color: var(--fg-muted); max-width: 60ch; }
 .motorway-top__list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr; gap: var(--s-2); }
 @media (min-width: 600px) { .motorway-top__list { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } }
-/* #716 revisited (owner redesign, 2026-12-06): the home's "most affected now" list keeps to its top 5 on every screen
-   (`li.is-desk` are the rows after the fifth, `page-head.ts` `TOP_ITEMS_DESK`) — the rest stays one click away at the
-   Autobahn directory (`RoadLinks`), never a second "show more" control for the same ten rows. */
-.now__wide .motorway-top__list > li.is-desk { display: none; }
+/* #716 revisited (owner redesign, 2026-12-06): the home's "most affected now" list is its top 5 on every screen, rendered
+   so (`blocks/motorway-top.ts` `MOTORWAY_TOP_MAX`) — the rest stays one click away in the Autobahn directory, the block's
+   own call to every motorway, never a second "show more" control for the same rows. */
 .now__wide .motorway-top__list { gap: var(--s-3); }
 .now__wide .mwcard { padding: var(--s-3) var(--s-4); }
 .now__wide .mwcard .shield { min-width: 3.2em; justify-content: center; }
@@ -2056,7 +2058,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 .statusline--amber .statusline__lamp { background: var(--lamp-wait); }
 .statusline--unknown .statusline__lamp { background: transparent; box-shadow: inset 0 0 0 2px var(--stale); }
 .statusline__stand { font-weight: normal; color: var(--fg-muted); white-space: nowrap; }
-.topitems { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; font-size: var(--fs-0); line-height: 1.3; }
+.topitems { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; font-size: var(--fs-meta); line-height: 1.3; }
 .topitems__row { display: flex; gap: var(--s-2); align-items: baseline; }
 .topitems__mark { flex: none; width: .6em; height: .6em; border-radius: var(--r-sm); background: var(--works-bg); align-self: center; }
 .topitems__row--closure .topitems__mark { background: var(--lamp-stop); }
@@ -2451,7 +2453,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--connect .asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); align-items: start; }
 }
 /* #1180: the top items after the phone's three (`TOP_ITEMS_DESK` in `@viafrei/design`) stand on a desktop only. */
-@media (max-width: 1023.98px) { .topitems__extra, .pagefirst__lines--desk, .motorway-top__list > li.is-desk, .station-top__list > li.is-desk { display: none; } }
+@media (max-width: 1023.98px) { .topitems__extra, .pagefirst__lines--desk, .station-top__list > li.is-desk { display: none; } }
 /* #1180: below 1024 px the columns are `display: contents`, but a selector still sees them: `.block + .block` no longer
    reaches the connect block across its column, so its rule is said here (the phone's line above "Loslegen", as before) */
 @media (max-width: 1023.98px) { .desk--home > .desk__col--now:has(> .block:last-child) + .desk__col--ask > .desk__stick > .block:first-child { border-top: 1px solid var(--line); } }
