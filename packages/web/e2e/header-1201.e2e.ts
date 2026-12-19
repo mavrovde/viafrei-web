@@ -5,8 +5,10 @@
  * a motorway page at 1100 px), 310 px in the owner's own browser.
  *
  * At 1024, 1100, 1200, 1280 and 1440 px, with and without a kept place, on the home, a place page, a motorway page and
- * the news: the beta notice is at least 18rem wide, is one line or two broken at words (nothing inside it overflows),
- * and the header is its two rows — the brand row and the taller of the notice and the place cell — and nothing more.
+ * the news, the header is its two rows — the brand row and the place cell — and nothing more. Since the 2026-12-06
+ * redesign (web#123 § 6) the beta notice is a pill in the brand row (`.beta-pop`), its line in a panel opened by a
+ * click: the pill stays one short line inside the brand row, and the opened panel is never squeezed — at least 16rem
+ * wide, at most three lines, nothing inside it overflowing, inside the viewport.
  * Chromium (owner 2026-11-06: Chromium first; this fault shows there at 213–311 px).
  *
  * Run in the pinned Linux image (`e2e-arm.sh`); every wait is under the two-second ceiling.
@@ -25,7 +27,7 @@ const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
 const KEPT = { at: "ags:06611000", how: "manual", label: "Kassel" };
 const WIDTHS = [1024, 1100, 1200, 1280, 1440] as const;
 const PAGES = [pathFor("start", "de"), placePath("en", "koeln"), "/en/motorway/a5", "/de/autobahn/a7", pathFor("news", "de")] as const;
-const MIN_BETA = 18 * 16;
+const MIN_BETA = 16 * 16;
 
 let browser: Browser;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
@@ -43,7 +45,7 @@ afterAll(async () => {
   await api?.close();
 });
 
-describe("the compact header keeps the beta notice readable and stays two rows (#1201)", () => {
+describe("the compact header keeps the beta notice readable and stays two rows (#1201, the pill since web#123)", () => {
   const measured: Record<string, unknown> = {};
   afterAll(() => console.log(`header 1201: ${JSON.stringify(measured)}`));
   for (const kept of [true, false]) {
@@ -63,24 +65,36 @@ describe("the compact header keeps the beta notice readable and stays two rows (
             const box = (s: string): DOMRect | null => document.querySelector(s)?.getBoundingClientRect() ?? null;
             const head = box(".site-head");
             const row = box(".site-head > .site-head__row");
-            const beta = box(".site-head > .beta");
+            const pill = box(".site-head > .site-head__row .beta-pop__pill");
             const place = box(".site-head > .site-place");
-            const text = document.querySelector<HTMLElement>(".site-head > .beta .beta__text");
-            const lh = text === null ? 0 : parseFloat(getComputedStyle(text).lineHeight) || 16;
-            const over = [...(document.querySelectorAll<HTMLElement>(".site-head > .beta *"))].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0).length;
+            const pillOver = [...(document.querySelectorAll<HTMLElement>(".site-head .beta-pop__pill *"))].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0).length;
+            const inRow = pill !== null && row !== null && pill.top >= row.top - 1 && pill.bottom <= row.bottom + 1;
             const shown = document.querySelector<HTMLElement>("#place-kept")?.hidden === false;
             const compact = getComputedStyle(document.querySelector(".site-head")!).display === "grid";
-            return { compact, shown, head: head?.height ?? 0, row: row?.height ?? 0, beta: beta?.width ?? 0, betaH: beta?.height ?? 0, place: place?.height ?? 0, lines: text === null ? 0 : Math.round(text.getBoundingClientRect().height / lh), over };
+            return { compact, shown, head: head?.height ?? 0, row: row?.height ?? 0, pillH: pill?.height ?? 0, inRow, place: place?.height ?? 0, pillOver };
           });
-          measured[`${path} ${String(width)} ${kept ? "kept" : "none"}`] = { head: Math.round(m.head), beta: Math.round(m.beta), lines: m.lines, kept: m.shown };
+          // the notice's line, opened: the panel the pill opens
+          await page.locator(".site-head .beta-pop__toggle").click();
+          const p = await page.evaluate(() => {
+            const panel = document.querySelector<HTMLElement>(".site-head .beta-pop__panel");
+            const text = document.querySelector<HTMLElement>(".site-head .beta-pop .beta__text");
+            const r = panel?.getBoundingClientRect();
+            const lh = text === null ? 0 : parseFloat(getComputedStyle(text).lineHeight) || 16;
+            const over = [...(document.querySelectorAll<HTMLElement>(".site-head .beta-pop__panel *"))].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0).length;
+            return { w: r?.width ?? 0, inView: r !== undefined && r.left >= 0 && r.right <= document.documentElement.clientWidth, lines: text === null ? 0 : Math.round(text.getBoundingClientRect().height / lh), over };
+          });
+          measured[`${path} ${String(width)} ${kept ? "kept" : "none"}`] = { head: Math.round(m.head), pill: Math.round(m.pillH), panel: Math.round(p.w), lines: p.lines, kept: m.shown };
           await ctx.close();
           expect(m.compact, `${path} at ${String(width)}: the compact header (#1180)`).toBe(true);
           if (kept) expect(m.shown, `${path} at ${String(width)}: the kept place is named in the header`).toBe(true);
-          if (m.beta < MIN_BETA - 1) bad.push(`${String(width)}: the beta notice is ${String(Math.round(m.beta))} px wide (at least ${String(MIN_BETA)})`);
-          if (m.lines > 2) bad.push(`${String(width)}: the beta notice runs to ${String(m.lines)} lines`);
-          if (m.over > 0) bad.push(`${String(width)}: ${String(m.over)} element(s) of the beta notice overflow (a word broken off)`);
-          // two rows: the brand row, then the place cell (the notice beside it is never what makes the row taller than
-          // the cell's two lines) and the header's own padding
+          if (!m.inRow) bad.push(`${String(width)}: the beta pill is not inside the brand row`);
+          if (m.pillH > 28) bad.push(`${String(width)}: the beta pill is ${String(Math.round(m.pillH))} px tall (one short line, at most 28)`);
+          if (m.pillOver > 0) bad.push(`${String(width)}: ${String(m.pillOver)} element(s) of the beta pill overflow`);
+          if (p.w < MIN_BETA - 1) bad.push(`${String(width)}: the opened beta notice is ${String(Math.round(p.w))} px wide (at least ${String(MIN_BETA)})`);
+          if (p.lines > 3) bad.push(`${String(width)}: the opened beta notice runs to ${String(p.lines)} lines`);
+          if (p.over > 0) bad.push(`${String(width)}: ${String(p.over)} element(s) of the opened beta notice overflow (a word broken off)`);
+          if (!p.inView) bad.push(`${String(width)}: the opened beta notice runs past the viewport`);
+          // two rows: the brand row (the pill inside it), then the place cell and the header's own padding
           const two = m.row + Math.max(m.place, 52) + 12;
           if (m.head > two) bad.push(`${String(width)}: the header is ${String(Math.round(m.head))} px tall, more than its two rows (${String(Math.round(two))})`);
         }
