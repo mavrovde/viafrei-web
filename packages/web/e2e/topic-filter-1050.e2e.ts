@@ -212,7 +212,8 @@ describe("the home", () => {
     if (await page.locator("#place-open").isVisible()) await page.click("#place-open");
     await page.click("#place-geo");
     await page.waitForSelector("#place-slot .pcard", { state: "attached" });
-    expect(await shown(page)).toContain("parking");
+    // shown whole: every card the stand-in answers, none hidden by the address's choice
+    expect([...(await shown(page))].sort()).toEqual([...STUB_CARD_IDS].sort());
     // no topic boxes on the home (its jump chips, measured in first-screen-1176, are its one row of topics)
     expect(await page.locator("#tpf").count()).toBe(0);
     await ctx.close();
