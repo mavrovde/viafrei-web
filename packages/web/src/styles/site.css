@@ -78,10 +78,18 @@ strong { font-weight: var(--weight-strong); }
    keeps, and the lock with its words). Nothing in it is wider than the screen: a long sentence wraps, a long name
    ends in an ellipsis, the popular chips scroll sideways inside their row, never the page. */
 .site-head { position: relative; }
-.site-head .beta { padding-block: 0 var(--s-2); }
-.site-head .beta .band--slim { padding-block: var(--s-1); }
-.site-head .beta .beta__sign { --sign-size: 1.4rem; }
-.site-head .beta__label { font-size: inherit; margin: 0; }
+/* #1153/2026-12-06: the beta notice, a closed-by-default pill beside the brand — the full line and the link to the
+   explanation stand in its native `<details>` panel, open on tap or Enter, no script. */
+.beta-pop { position: relative; }
+.beta-pop > summary { list-style: none; cursor: pointer; }
+.beta-pop > summary::-webkit-details-marker { display: none; }
+.beta-pop__toggle { display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); min-width: var(--target); }
+.beta-pop__pill { display: inline-flex; align-items: center; gap: var(--s-1); padding: 2px var(--s-2); border-radius: var(--r-pill, 999px); background: var(--works-bg); color: var(--on-works); font-weight: var(--weight-strong); font-size: var(--fs-0); }
+.beta-pop__toggle:hover .beta-pop__pill { filter: brightness(0.96); }
+.beta-pop .beta__sign { --sign-size: 1.1rem; flex: none; }
+.beta-pop .beta__label { font-size: inherit; margin: 0; }
+.beta-pop__panel { position: absolute; top: calc(100% + var(--s-1)); left: 0; z-index: 40; width: max(16rem, 20vw); max-width: min(22rem, 90vw); padding: var(--s-3) var(--s-4); background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--elev-2); }
+.beta-pop .beta__text { margin: 0; font-size: var(--fs-1); line-height: 1.4; }
 .site-place { border-top: 1px solid var(--line); }
 .site-place__wrap { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-2); width: min(100% - 2 * var(--gutter), 40rem); padding-block: var(--s-2); }
 .site-place__wrap > *, .site-place__rows > * { min-width: 0; margin: 0; }
@@ -148,14 +156,13 @@ strong { font-weight: var(--weight-strong); }
   .site-place__wrap { gap: var(--s-1); padding-block: var(--s-1); }
   .site-place .placehead { row-gap: 2px; }
   .site-place .placehead__opt { padding-inline: var(--s-2); }
-  /* #1153: the beta notice is in the header now, above the place row: its caption in tighter lines */
-  .site-head .beta { padding-block: 0 var(--s-1); }
-  /* #1174: one line on a phone, in every language (e2e/first-screen-1174 measures all 22): the sign small, the panel slim */
-  .site-head .beta .band--slim { padding: 3px var(--s-2); box-shadow: inset 0 0 0 1px var(--on-works); }
-  .site-head .beta .sign__row { gap: var(--s-1); }
-  .site-head .beta .beta__sign { --sign-size: 1.05rem; flex: none; }
-  .site-head .beta__text { font-size: 0.75rem; line-height: 1.3; }
-  .site-head .beta__label { font-size: inherit; margin: 0; }
+  /* #1174/2026-12-06: the pill stays a single short line on a phone too, at the 14 px step (web#123 § 6); its panel hangs
+     from the header, not from the pill, between the page's gutters — anchored at the pill it ran 158 px past a 375 px
+     screen (tiles.e2e, no horizontal overflow at any width) */
+  .beta-pop__pill { font-size: var(--fs-meta); }
+  .beta-pop .beta__sign { --sign-size: 0.95rem; }
+  .beta-pop { position: static; }
+  .beta-pop__panel { top: 100%; left: var(--gutter); right: var(--gutter); width: auto; max-width: none; }
 }
 .site-results .ss-group__head { font-size: 1rem; margin: var(--s-3) 0 var(--s-1); }
 .site-results .ss-group__n, .site-results .place-opt__where { color: var(--fg-muted); font-weight: normal; }
@@ -509,6 +516,18 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 .steps li { counter-increment: step; position: relative; padding: var(--s-4) var(--s-4) var(--s-4) 3.4rem; border-radius: var(--r); background: rgb(from var(--on-sign) r g b / 0.08); font-size: var(--fs-2); line-height: 1.4; }
 .steps li::before { content: counter(step); position: absolute; left: var(--s-4); top: var(--s-4); width: 1.7rem; height: 1.7rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--sign-hi); color: var(--on-sign-hi); font-weight: var(--weight-strong); }
 .draft--on-sign { display: inline-block; margin: 0 0 var(--s-4); }
+/* web#123 § 5 (2026-12-18): on the sign the draft notice is a quiet inline badge, not a second yellow field — the same
+   words in the sign's own white on its blue (--on-sign on --sign-bg, 8.4:1), the yellow kept as its rim only. The two
+   actions under it: the client steps a secondary (outline) button of the full target height, the developer guide a
+   plain text link below it. The endpoint and its copy button stay one box, the button at its right end, the address
+   wrapping inside rather than pushing the button under it. The sign itself (its blue, its white rim) stays: #748. */
+.band .draft--on-sign { background: transparent; color: var(--on-sign); box-shadow: inset 0 0 0 1px var(--sign-hi); font-weight: normal; padding: 1px var(--s-2); }
+#start .fold--on-sign > .fold__summary.btn--on-sign { min-height: var(--target); background: transparent; color: var(--on-sign); border-color: var(--on-sign); }
+#start .fold--on-sign > .fold__summary.btn--on-sign:hover { background: rgb(from var(--on-sign) r g b / 0.12); }
+#start .start__dev { margin: var(--s-2) 0 0; font-size: var(--fs-1); }
+#start .start__dev a { text-decoration: underline; text-underline-offset: 0.2em; }
+#start .endpoint .endpoint-chip { display: flex; flex-wrap: nowrap; }
+#start .endpoint .endpoint-chip__url { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 
 /* trust chips */
 .chip--trust { background: var(--surface); border: 1px solid var(--line); }
@@ -606,7 +625,7 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 .band .lead { opacity: 0.92; }
 .band a:not(.btn) { color: inherit; }
 .endpoint { margin: var(--s-4) 0; }
-.endpoint__label { display: block; font-size: var(--fs-0); opacity: 0.85; margin-bottom: var(--s-1); }
+.endpoint__label { display: block; font-size: var(--fs-meta); opacity: 0.85; margin-bottom: var(--s-1); }
 .endpoint pre { margin: 0; padding: var(--s-3) var(--s-4); background: rgb(from var(--on-sign) r g b / 0.12); border: 1px solid rgb(from var(--on-sign) r g b / 0.35); border-radius: var(--r-sm); position: relative; overflow-x: auto; }
 .endpoint code { user-select: all; -webkit-user-select: all; font-size: var(--fs-2); }
 .endpoint--legacy code { font-size: var(--fs-1); }
@@ -919,8 +938,8 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
 .notfound__choices { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2) var(--s-4); padding: 0; margin: 0 0 var(--s-5); list-style: none; font-size: 1.125rem; }
 
 /* -------------------------------------------------------------- beta --- */
-/* The notice every page carries (#471), at the top of <main> so it sits in a
-   landmark, and the fuller paragraph on /connect#beta. Owner 2026-10-05: the
+/* The notice every page carries (#471), since the 2026-12-06 redesign a pill beside the brand (`.beta-pop`, in the
+   header rules above), and the fuller paragraph on /connect#beta. Owner 2026-10-05: the
    Autobahn sign panel (.band — the rounded field with its inner border, the
    sign's type and the .sign__row layout), in the colours of the TEMPORARY
    Wegweiser at a Baustelle: a yellow field, black text, black inner border
@@ -929,20 +948,13 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
    never the route badge's --sign-hi. */
 .band--temporary { background: var(--works-bg); color: var(--on-works); box-shadow: inset 0 0 0 3px var(--on-works), inset 0 0 0 6px var(--works-bg); }
 .band--temporary a:not(.btn) { color: inherit; text-decoration: underline; font-weight: var(--weight-strong); }
-.band--slim { padding: var(--s-3) var(--s-5); }
 .band--temporary .sign__row { align-items: flex-start; margin: 0; }
 .band--temporary > :last-child { margin-bottom: 0; }
-.beta { padding-block: var(--s-4) 0; }
-.beta .sign__row { align-items: center; }
-.beta .beta__sign { --sign-size: 2.1rem; }
 .beta__text { margin: 0; font-size: var(--fs-1); }
 .beta__label { font-weight: var(--weight-strong); font-size: var(--fs-2); margin-right: var(--s-1); }
 .beta-note h2 { margin: 0; }
 .beta-note .sign__row { margin-bottom: var(--s-3); align-items: center; }
 @media (max-width: 600px) {
-  .beta { padding-block: var(--s-2) 0; }
-  .band--slim { padding: var(--s-2) var(--s-4); }
-  .beta .beta__sign { --sign-size: 1.7rem; }
   .beta-note .beta__sign { --sign-size: 2.1rem; }
   /* 2.4.3: the notice in caption size on a phone, so a motorway page's map and live summary stay on the first screen
      at 375 × 812 with the reference fonts (#1028 § 3; the wide DejaVu put them 11 and 28 px below it). */
@@ -994,12 +1006,19 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
  * alone — every attention card also carries its badge word.
  * ------------------------------------------------------------------------- */
 .placebar { padding-block: var(--s-4) var(--s-2); }
+/* owner redesign, 2026-12-06: on the home, a seam between the landing pitch (the hero) and the visitor's own place
+   below it, so the two read as separate cards rather than one mixed column — a hairline rule that costs no extra
+   height (#1177's first-screen budget on a phone stays exactly as tight as it was; from 600 px up there is room to
+   also breathe a little). Scoped to the home: a place page's own block sits right under its H1 and status, where a
+   border would only repeat the breadcrumb's rule above it. */
+.desk--home .desk__col--place > .placebar { border-top: 1px solid var(--line); }
+@media (min-width: 600px) { .desk--home .desk__col--place > .placebar { margin-top: var(--s-5); padding-top: var(--s-4); } }
 .placepill { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2); min-height: var(--target); padding: var(--s-2) var(--s-4); border-radius: var(--r-pill); border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-1); cursor: pointer; text-align: start; }
 .placepill:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .placepill { max-width: 100%; }
 /* A full label ("Dachsweg 12, Alsdorf", v2.0.10) stays on one line and ends in an ellipsis at 375 px. */
 .placepill__label { font-weight: var(--weight-strong); min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.placebar__kept { margin: var(--s-2) 0 0; font-size: var(--fs-0); color: var(--fg-muted); }
+.placebar__kept { margin: var(--s-2) 0 0; font-size: var(--fs-meta); color: var(--fg-muted); }
 .placebar__kept[hidden] { display: none; }
 /* "Use my location" gave no fix (location/island.ts): said where it is seen, not only to a screen reader. */
 .placebar__geo { margin: var(--s-2) 0 0; font-size: var(--fs-0); color: var(--fg); max-width: 60ch; }
@@ -1265,12 +1284,18 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .motorway-top__lead { margin: 0; color: var(--fg-muted); max-width: 60ch; }
 .motorway-top__list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr; gap: var(--s-2); }
 @media (min-width: 600px) { .motorway-top__list { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } }
+/* #716 revisited (owner redesign, 2026-12-06): the home's "most affected now" list is its top 5 on every screen, rendered
+   so (`blocks/motorway-top.ts` `MOTORWAY_TOP_MAX`) — the rest stays one click away in the Autobahn directory, the block's
+   own call to every motorway, never a second "show more" control for the same rows. */
+.now__wide .motorway-top__list { gap: var(--s-3); }
+.now__wide .mwcard { padding: var(--s-3) var(--s-4); }
+.now__wide .mwcard .shield { min-width: 3.2em; justify-content: center; }
 .mwcard { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); min-height: var(--target); height: 100%; box-sizing: border-box; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--fg); text-decoration: none; transition: border-color var(--t-fast) var(--ease); }
 .mwcard:hover { border-color: var(--accent); }
 .mwcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mwcard__r { flex: 1 1 8rem; min-width: 0; font-size: var(--fs-1); font-weight: var(--weight-strong); overflow-wrap: normal; hyphens: none; }
 .mwcard__c { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--s-1); }
-.mwc { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-0); line-height: 1.6; font-weight: var(--weight-strong); white-space: nowrap; hyphens: none; color: var(--fg-muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.mwc { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-meta); line-height: 1.6; font-weight: var(--weight-strong); white-space: nowrap; hyphens: none; color: var(--fg-muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .mwc--closure { color: var(--error); background: var(--error-bg); box-shadow: none; }
 .mwc--jam { color: var(--stale); background: var(--stale-bg); box-shadow: none; }
 .motorway-top__cta { margin: 0; }
@@ -2008,9 +2033,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    standing too (e2e/first-screen-1174 measures each state). The breadcrumb is one line, its last step cut, never wrapped. */
 @media (max-width: 600px) {
   .site-head__row { min-height: 48px; gap: var(--s-2); }
-  .site-head .beta .beta__sign { display: none; }
-  .site-head .beta .band--slim { padding-block: 1px; }
-  .site-head .beta { padding-block: 0 2px; }
+  .beta-pop .beta__sign { display: none; }
   .site-place__wrap[data-fold] { gap: 2px; padding-block: 2px; }
   .site-place__wrap[data-fold] .placebar__forget { min-height: 24px; }
   .site-place__wrap[data-fold] .placebar__kept { line-height: 1.2; }
@@ -2035,7 +2058,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 .statusline--amber .statusline__lamp { background: var(--lamp-wait); }
 .statusline--unknown .statusline__lamp { background: transparent; box-shadow: inset 0 0 0 2px var(--stale); }
 .statusline__stand { font-weight: normal; color: var(--fg-muted); white-space: nowrap; }
-.topitems { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; font-size: var(--fs-0); line-height: 1.3; }
+.topitems { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; font-size: var(--fs-meta); line-height: 1.3; }
 .topitems__row { display: flex; gap: var(--s-2); align-items: baseline; }
 .topitems__mark { flex: none; width: .6em; height: .6em; border-radius: var(--r-sm); background: var(--works-bg); align-self: center; }
 .topitems__row--closure .topitems__mark { background: var(--lamp-stop); }
@@ -2145,18 +2168,17 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    1024 px); a page without the opener (the search page) keeps today's header. */
 @media (min-width: 1024px) {
   .site-head:has(> .site-place #place-open) {
-    /* #1201: the beta notice keeps 18rem (one line, or two broken at words), whatever the place cell holds */
-    display: grid; grid-template-columns: minmax(18rem, 1fr) minmax(0, auto); column-gap: var(--s-4); align-items: center;
+    /* 2026-12-06: the beta notice is now a pill inside the header row (`.site-head__row`) beside the brand, not a row
+       of its own, so the grid under it keeps one column — the place bar alone. */
+    display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
     padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2));
   }
-  .site-head:has(> .site-place #place-open) > .site-head__row { grid-area: 1 / 1 / 2 / -1; width: auto; margin: 0; min-height: 48px; }
+  .site-head:has(> .site-place #place-open) > .site-head__row { grid-area: 1 / 1; width: auto; margin: 0; min-height: 48px; }
   .site-head:has(> .site-place #place-open) .site-nav, .site-head:has(> .site-place #place-open) .brand__claim { display: none; }
   /* the button and the language at the row's right end, so the language panel (right-aligned to its summary) opens
      inside the viewport — left-clustered, it opened at x −96 at 1366 px (tiles.e2e, real fragments) */
   .site-head:has(> .site-place #place-open) > .site-head__row > .site-head__cta { margin-left: auto; }
-  .site-head:has(> .site-place #place-open) > .beta { grid-area: 2 / 1; min-width: 0; }
-  .site-head:has(> .site-place #place-open) > .beta .wrap { width: auto; }
-  .site-head:has(> .site-place #place-open) > .site-place { grid-area: 2 / 2; border-top: 0; min-width: 0; }
+  .site-head:has(> .site-place #place-open) > .site-place { grid-area: 2 / 1; border-top: 0; min-width: 0; }
   /* (the opener's id in the selector too: without it the folded rule above, which names #place-open, outweighs this one) */
   .site-head:has(> .site-place #place-open):has(> .site-place [data-fold="open"]) > .site-place { grid-area: 3 / 1 / 4 / -1; border-top: 1px solid var(--line); }
   .site-place .site-place__wrap:has(#place-open):not([data-fold="open"]) .btn.site-place__open { display: inline-flex; flex: none; justify-content: center; width: var(--target); min-height: var(--target); margin: 0; padding: 0; border-color: var(--line); }
@@ -2178,10 +2200,6 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .site-place__wrap:has(#place-open):not([data-fold="open"]) :is(.site-place__foot, .placehead__confirm) { flex-basis: 100%; line-height: 1.2; contain: inline-size; }
   .site-place__wrap:has(#place-open):not([data-fold="open"]) .placehead__confirm .btn { min-height: 28px; padding-block: 0; }
   .site-place__wrap:has(#place-open):not([data-fold="open"]) .placebar__forget { min-height: 24px; }
-  .site-head .beta { padding-block: 0 var(--s-1); }
-  .site-head .beta .band--slim { padding-block: 2px; }
-  .site-head .beta .beta__sign { --sign-size: 1.1rem; }
-  .site-head .beta__text { font-size: var(--fs-0); }
 }
 /* #1180: a dashboard page's grid. The left column (about 60 %) holds the page's blocks in their DOM order — the head
    first (H1, status line, top items, jump links), then its sections; the right column (about 40 %) the page's map,
@@ -2343,7 +2361,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   /* the hero's head as on a phone: the sentence and the one button (the connect block stands beside it) */
   .desk--home .hero--head .hero__actions .btn:not(.btn--primary), .desk--home .hero--head .hero__clients { display: none; }
   .desk--home .hero--head .hero__actions { margin-block-end: var(--s-2); }
-  .desk--home .hero__connected { margin-block-end: var(--s-2); font-size: var(--fs-0); }
+  .desk--home .hero__connected { margin-block-end: var(--s-2); font-size: var(--fs-meta); }
   .desk--home .tpf { margin-block: var(--s-2); }
   /* #1194: they wrap, none scrolls sideways; in the narrow first column the lorry-parking filter's compact chip
      (`.tmchips`, 28 px, still above the 24 px target of WCAG 2.5.8), so the place's status stays in the first window */
@@ -2389,12 +2407,13 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--home:not(:has(.place__cards)) .now__group + .now__group { break-before: column; }
   .desk--home:not(:has(.place__cards)) .moments { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .desk__heat :is(.motorway-top__h, .station-top__h) { font-size: var(--fs-3); margin-bottom: var(--s-1); }
-  .desk__heat :is(.motorway-top__lead, .station-top__lead) { font-size: var(--fs-0); margin-bottom: var(--s-2); }
+  .desk__heat :is(.motorway-top__lead, .station-top__lead) { font-size: var(--fs-meta); margin-bottom: var(--s-2); }
   .desk--home #start .band { padding: var(--s-4); }
   .desk--home #start .steps { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
   /* the narrow right column: a button's label and an address wrap inside it rather than poke out (ru at 1024 px,
      Linux fonts at 1280: header-1089, tiles.e2e) */
   .desk--home #start .btn { white-space: normal; max-width: 100%; text-align: center; padding-inline: var(--s-4); }
+  .desk--home #start .fold--on-sign > .fold__summary.btn { width: 100%; }
   .desk--home #start pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .desk--home #start .endpoint .endpoint-chip { font-size: var(--fs-1); }
   .desk--home #start .endpoint-chip__url, .desk--home #start .endpoint-chip__url > * { overflow-wrap: anywhere; white-space: normal; }
@@ -2434,7 +2453,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--connect .asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); align-items: start; }
 }
 /* #1180: the top items after the phone's three (`TOP_ITEMS_DESK` in `@viafrei/design`) stand on a desktop only. */
-@media (max-width: 1023.98px) { .topitems__extra, .pagefirst__lines--desk, .motorway-top__list > li.is-desk, .station-top__list > li.is-desk { display: none; } }
+@media (max-width: 1023.98px) { .topitems__extra, .pagefirst__lines--desk, .station-top__list > li.is-desk { display: none; } }
 /* #1180: below 1024 px the columns are `display: contents`, but a selector still sees them: `.block + .block` no longer
    reaches the connect block across its column, so its rule is said here (the phone's line above "Loslegen", as before) */
 @media (max-width: 1023.98px) { .desk--home > .desk__col--now:has(> .block:last-child) + .desk__col--ask > .desk__stick > .block:first-child { border-top: 1px solid var(--line); } }

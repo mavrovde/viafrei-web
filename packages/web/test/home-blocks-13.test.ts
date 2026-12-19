@@ -5,6 +5,7 @@
  * GET /v1/catalogue/{kind}'s example; every outcome, the credits from `meta.attribution`, and the 22 languages' words.
  */
 import { afterEach, describe, expect, it } from "vitest";
+import { first } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill, plural } from "../src/blocks/copy.js";
 import { berlinWhen, readBlock, sourcesFoot, type BlockRead } from "../src/blocks/common.js";
@@ -12,7 +13,7 @@ import { MOTORWAYS_PATH, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwa
 import { AFFECTED_PATH, fetchStationTopFromApi, renderStationTop, stationTopRows } from "../src/blocks/station-top.js";
 import { stationTopError } from "../src/lib/station-top.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../src/home/germany-now.js";
-import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
+import { LIVE_LANGS as LANGS, pathFor, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 
 const holes = (x: string): string[] => [...x.matchAll(/\{(\w+)\}/gu)].map((m) => m[1] ?? "").sort();
@@ -74,13 +75,14 @@ describe("the motorway block", () => {
     expect(b.html).toContain("motorway__foot");
   });
 
-  it("marks the rows after the fifth for the desktop only", () => {
+  it("renders the five worst motorways on every screen, no hidden rows; the directory link carries the rest (web#123 § 4)", () => {
     const body = withAddedFields("listMotorways", snapshotOf("listMotorways"));
     const data = (body as { data: Record<string, unknown>[] }).data;
     data.forEach((r, i) => (r["counts"] = { closures: i < 12 ? 1 : 0, jams: 0, warnings: 0, roadworks: 0 }));
     const r = renderMotorwayTop("en", blockOf(body));
-    expect(rowsOf(r.html, "mwcard")).toHaveLength(10);
-    expect(r.html.match(/class="is-desk"/gu)).toHaveLength(5);
+    expect(rowsOf(r.html, "mwcard")).toHaveLength(5);
+    expect(r.html).not.toContain("is-desk");
+    expect(first(r.html, "p.motorway-top__cta a")!.attrs["href"]).toBe(pathFor("motorways", "en"));
   });
 
   it("says today's API holds no counts (the field is only proposed): the error note and the link, never a ranking", async () => {

@@ -26,12 +26,13 @@ askbox__h
 askbox__q
 audience
 band
-band--slim
 band--temporary
-beta
 beta-note
+beta-pop
+beta-pop__panel
+beta-pop__pill
+beta-pop__toggle
 beta__label
-beta__line
 beta__sign
 beta__text
 block
@@ -374,6 +375,7 @@ sources__grid
 star
 star__btn
 start
+start__dev
 stateindex
 statepage
 station-near

@@ -44,6 +44,16 @@ export const TOPICS_STORE = "viafrei.topics";
 /** "Mein Tag"'s key (#798), retired by #1050: deleted when found, never written again. */
 export const RETIRED_BOARD_KEY = "viafrei.board";
 
+/**
+ * The retired "Mein Tag" key's one-time cleanup, written by hand rather than through `TOPICS_JS` (owner redesign,
+ * 2026-12-06): with the bar gone from the home (`showTopicsFilter={false}`), `TOPICS_JS` never runs there, yet the
+ * Datenschutz text still promises the key is deleted "beim nächsten Aufruf der Startseite oder einer Ortsseite" — a
+ * promise this keeps on every place block, bar or none, at a byte cost the full script would not be worth there.
+ */
+export function retiredBoardCleanupScript(): string {
+  return `try{localStorage.getItem(${JSON.stringify(RETIRED_BOARD_KEY)})!==null&&localStorage.removeItem(${JSON.stringify(RETIRED_BOARD_KEY)})}catch(e){}`;
+}
+
 const isId = (s: string): s is PlaceCardId => (PLACE_CARD_IDS as readonly string[]).includes(s);
 
 /**

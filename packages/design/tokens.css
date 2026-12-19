@@ -149,6 +149,7 @@
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --fs-0: 0.8125rem;                                 /* 13px  captions, credit lines */
+  --fs-meta: 0.875rem;                               /* 14px  secondary descriptions, status summaries (web#123: never below 14px) */
   --fs-1: 0.9375rem;                                 /* 15px  labels, chips */
   --fs-2: 1.0625rem;                                 /* 17px  body */
   --fs-3: 1.25rem;                                   /* 20px  lead, tile title */

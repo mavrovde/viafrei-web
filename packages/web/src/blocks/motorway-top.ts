@@ -17,9 +17,9 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { atOf, berlinWhen, contextOf, creditsOf, foldLongCredits, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 
-/** How many motorways a phone lists; a desktop's heat strip twice as many (the main app's HOME_WORST_MAX/DESK). */
+/** How many motorways the home lists, on every screen (web#123 § 4, owner redesign 2026-12-06: was five on a phone and ten in
+ * the desktop's heat strip); the rest are one click away in the Autobahn directory, the block's own call to every motorway. */
 export const MOTORWAY_TOP_MAX = 5;
-export const MOTORWAY_TOP_DESK = 10;
 export const MOTORWAYS_PATH = "/v1/motorways";
 
 export type MotorwayCounts = { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number };
@@ -91,11 +91,11 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   // prod 0.11.7's motorway foot (the digest's `motorwayFootHtml`): the "Daten:" line, the lines that stay in view
   // (`mustShow`: a condition, a note) in view, the rest under "Quellen und Lizenzen" (FS-2026-11-06 FS9 (c))
   const foot = `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
-  const top = rows.filter(troubled).sort(worstFirst).slice(0, MOTORWAY_TOP_DESK);
+  const top = rows.filter(troubled).sort(worstFirst).slice(0, MOTORWAY_TOP_MAX);
   if (top.length === 0) return { html: `${open}<p class="motorway__none">${esc(fill(c.none, { t: stand }))}</p>${all}${foot}</section>`, state: "empty" };
-  const lis = top.map((x, i) => {
+  const lis = top.map((x) => {
     const route = x.ends === null ? "" : `<span class="mwcard__r" translate="no">${esc(x.ends.from)} – ${esc(x.ends.to)}</span>`;
-    return `<li${i < MOTORWAY_TOP_MAX ? "" : ' class="is-desk"'}><a class="mwcard" href="${esc(motorwayPath(lang, x.road))}">${motorwayBadge(esc(x.road), { href: null })}${route}<span class="mwcard__c">${topChips(lang, x.counts, x.worstDelayS)}</span></a></li>`;
+    return `<li><a class="mwcard" href="${esc(motorwayPath(lang, x.road))}">${motorwayBadge(esc(x.road), { href: null })}${route}<span class="mwcard__c">${topChips(lang, x.counts, x.worstDelayS)}</span></a></li>`;
   });
   const lead = esc(fill(c.lead, { t: stand }));
   const list = `<ol class="motorway-top__list" aria-label="${esc(c.listLabel)}">${lis.join("")}</ol>`;

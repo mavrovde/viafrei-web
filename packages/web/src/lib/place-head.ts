@@ -30,6 +30,25 @@ export function placeRoadsOf(html: string): string[] {
   return out;
 }
 
+/**
+ * #1176 revisited (owner redesign, 2026-12-06): a place page's own H1 already names the place (`PageHead`'s `h1`), so
+ * the fragment's own "Für: <Ort>" heading is dropped before the fragment reaches `PlaceBlock`, and the cards' section
+ * is labelled by that H1 instead (`labelledBy`, its id), never by a heading that is gone. Its link to this very page
+ * (`place__share`) stays in the markup but hidden: the fuel card's script finds the place by that link
+ * (`a.place__page`, `lib/place-fuel.ts`), so without it the place page's fuel card would never ask for its prices.
+ * The home keeps both shown: there the heading is the visitor's own place, named nowhere else, and the link is the one
+ * way from the home to the place page.
+ */
+const PLACE_TITLE = /<h2 class="place__title" id="place-title">[\s\S]*?<\/h2>/u;
+const PLACE_LABEL = /(<section class="place" id="place-cards") aria-labelledby="place-title"/u;
+const PLACE_SHARE = /<p class="place__share">/u;
+
+/** The fragment without its own "Für: <Ort>" heading, labelled by `labelledBy`, its self-link hidden; unchanged when it holds no heading. */
+export function dropPlaceTitle(html: string, labelledBy: string): string {
+  if (!PLACE_TITLE.test(html)) return html;
+  return html.replace(PLACE_TITLE, "").replace(PLACE_LABEL, (_, open: string) => `${open} aria-labelledby="${labelledBy}"`).replace(PLACE_SHARE, '<p class="place__share" hidden>');
+}
+
 const PLACE_FIRST = /<div class="pagefirst" id="page-first">([\s\S]*?)<\/div><!--\/page-first-->/u;
 const TEXT_OF = (s: string): string => s.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ").replace(/\s([,.·])/gu, (_, x: string) => (x === "·" ? " ·" : x)).trim();
 
