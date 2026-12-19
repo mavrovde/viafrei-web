@@ -34,6 +34,7 @@
   "packages/web/e2e/flags.e2e.ts": 17,
   "packages/web/e2e/fold-credits-fs.e2e.ts": 5,
   "packages/web/e2e/fuel-c1.e2e.ts": 3,
+  "packages/web/e2e/fuel-tablet.e2e.ts": 3,
   "packages/web/e2e/header-1089.e2e.ts": 9,
   "packages/web/e2e/header-1153.e2e.ts": 44,
   "packages/web/e2e/header-1158.e2e.ts": 20,

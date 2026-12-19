@@ -20,9 +20,11 @@ import { createApiCache, SITE_CACHE_RULES, siteApiLimiter, type ApiCache } from 
 import { trimSiteAnswer } from "../api/trim.js";
 import { EMBEDDED_TILES, FACTS, errorTile, withKept, type EmbeddedTileId, type FactId, type PageTiles, type TileResult } from "../lib/tiles.js";
 import type { Lang } from "../site/pages.js";
+import { isPlaceSlug } from "../site/places.js";
+import { logLine } from "../lib/log.js";
 import { readNow, type NowFacts, type NowRead, type NowTiles } from "./germany-now.js";
 import { readMotorwayReports, readNational, type MotorwaysRead, type NationalRead } from "./national.js";
-import { HOME_NEEDS, TRANSIT_ARRIVING, fuelNationalTile, fuelWithheldTile, rankedLands, renderFact, renderTile, type FuelNational, type RenderContext, type Rendered } from "./tiles-render.js";
+import { HOME_NEEDS, TRANSIT_ARRIVING, fuelNationalTile, fuelWithheldTile, rankedLands, renderFact, renderTile, type FuelNational, type FuelNationalGrade, type FuelNationalTown, type RenderContext, type Rendered } from "./tiles-render.js";
 
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
@@ -85,11 +87,49 @@ export async function readFuelNational(cache: ApiCache, o: { readonly timeoutMs?
   return a.state !== "fresh" && a.state !== "stale" ? null : fuelNationalOf(a.envelope);
 }
 
-/** GET /v1/fuel/national's envelope as the tile reads it; null when it holds no list of grades. */
+/** A price as the API writes it ("1.739", euros per litre, to the tenth of a cent). */
+const PRICE = /^\d{1,2}\.\d{1,3}$/u;
+const instant = (v: unknown): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v));
+/** A station's published word: a string, else null (web 0.12.13 prod: a word that was not a string was trimmed, a 500). */
+const word = (v: unknown): string | null => (typeof v === "string" ? v : null);
+
+/** `FuelNationalCheapest.town` (the API's `FuelBoardTown`); null when it is null or off that shape (the city names it then). */
+function fuelTownOf(v: unknown): FuelNationalTown | null {
+  if (!isObj(v) || typeof v["ags"] !== "string" || typeof v["name"] !== "string") return null;
+  const slug = v["slug"];
+  return { ags: v["ags"], name: v["name"], slug: typeof slug === "string" && isPlaceSlug(slug) ? slug : null };
+}
+
+/**
+ * One grade of GET /v1/fuel/national as viafrei-api's `FuelNationalGrade` states it, or null when it is off that shape.
+ * The count is `stations` (a whole number above zero): web 0.16.0 read a `sample` the API never sent (the site's
+ * proposal's name) and printed "NaN Tankstellen" on every grade (prod, 2026-12-19). A grade whose figures (the count,
+ * the two prices, the three instants) are off the contract is left out, never printed with a missing figure; a station
+ * word or a town off it is read as absent, the row kept.
+ */
+export function fuelNationalGradeOf(v: unknown): FuelNationalGrade | null {
+  if (!isObj(v) || !isObj(v["cheapest"])) return null;
+  const c = v["cheapest"];
+  const { grade, stations, medianEur, cheapestEur, observedFrom, observedTo } = v;
+  if (typeof grade !== "string" || typeof stations !== "number" || !Number.isInteger(stations) || stations < 1) return null;
+  if (typeof medianEur !== "string" || !PRICE.test(medianEur) || typeof cheapestEur !== "string" || !PRICE.test(cheapestEur)) return null;
+  if (!instant(observedFrom) || !instant(observedTo) || !instant(c["observedAt"])) return null;
+  const cheapest = { brand: word(c["brand"]), name: word(c["name"]), street: word(c["street"]), houseNo: word(c["houseNo"]), postcode: word(c["postcode"]), city: word(c["city"]), town: fuelTownOf(c["town"]), observedAt: c["observedAt"] };
+  return { grade, stations, medianEur, cheapestEur, observedFrom, observedTo, cheapest };
+}
+
+/**
+ * GET /v1/fuel/national's envelope as the tile reads it; null when it holds no list of grades. Each grade is checked
+ * against the contract (`fuelNationalGradeOf`); one off it is left out and the refusal logged, so a drift between the
+ * API and the site shows in the log, never as "NaN" on the page.
+ */
 export function fuelNationalOf(env: { readonly data: unknown; readonly meta?: unknown }): FuelNational | null {
   const data = isObj(env.data) ? env.data : null;
   const meta = isObj(env.meta) ? env.meta : {};
   if (data === null || !Array.isArray(data["grades"])) return null;
+  const read: unknown[] = data["grades"];
+  const grades = read.map(fuelNationalGradeOf).filter((g): g is FuelNationalGrade => g !== null);
+  if (grades.length < read.length) logLine(40, { kind: "api_answer_off_contract", key: FUEL_NATIONAL_PATH, count: read.length - grades.length }, "the API's national fuel answer holds a grade off its contract; the grade is not shown");
   const notes = isObj(meta["notes"]) ? meta["notes"] : {};
   const purpose = Array.isArray(notes["purpose"]) ? notes["purpose"].map(str).filter((x): x is string => x !== null).join(" ") || null : str(notes["purpose"]);
   const attribution = Array.isArray(meta["attribution"]) ? meta["attribution"].map((x) => (isObj(x) ? str(x["text"]) : str(x))).filter((x): x is string => x !== null) : [];
@@ -100,7 +140,7 @@ export function fuelNationalOf(env: { readonly data: unknown; readonly meta?: un
     return { text, licenceUrl: c === undefined ? null : str(c["licenceUrl"]), sourceUrl: c === undefined ? null : str(c["sourceUrl"]) };
   });
   const w = data["windowSeconds"];
-  return { grades: data["grades"] as FuelNational["grades"], windowSeconds: typeof w === "number" && Number.isFinite(w) && w > 0 ? w : null, attribution: lines, attributionUrl: str(meta["attributionUrl"]), purpose, generatedAt: str(meta["generatedAt"]) ?? new Date().toISOString() };
+  return { grades, windowSeconds: typeof w === "number" && Number.isFinite(w) && w > 0 ? w : null, attribution: lines, attributionUrl: str(meta["attributionUrl"]), purpose, generatedAt: str(meta["generatedAt"]) ?? new Date().toISOString() };
 }
 
 /** The fuel slot from GET /v1/fuel/national's answer: its tile, or the honest error tile when it did not answer. */

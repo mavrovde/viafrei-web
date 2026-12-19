@@ -107,7 +107,9 @@ describe("each home tile in its ok shape: the recorded /v1/germany and the propo
       { brand: null, name: ["A"], town: 7, city: false },
       { brand: "  ", name: "Tankstelle Süd", town: "", city: "Bonn" },
     ];
-    const grades = ex.data.grades.map((g, i) => ({ ...g, cheapest: { ...g.cheapest, ...(odd[i] ?? odd[2]) } }));
+    // by the tile's row order (e5, e10, diesel), whatever order the answer lists them in (the API's: diesel, e10, e5)
+    const row = (g: unknown): number => ["e5", "e10", "diesel"].indexOf(String((g as { grade?: unknown }).grade));
+    const grades = ex.data.grades.map((g) => ({ ...g, cheapest: { ...g.cheapest, ...(odd[row(g)] ?? odd[2]) } }));
     const fuel = pageFromApi("en", null, { now, heldMs: 0 }, null, fuelNationalOf({ ...ex, data: { ...ex.data, grades } })).fuel;
     expect(fuel.fetched).toBe("ok");
     const rows = all(fuel.html, "li.fuel-nat__row").map((e) => text(e));
