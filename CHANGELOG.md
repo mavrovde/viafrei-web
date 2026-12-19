@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.16.0](https://github.com/mavrovde/viafrei-web/compare/v0.15.5...v0.16.0) (2026-12-19)
+
+
+### Added
+
+* **web:** nice-ui landing/place redesign — beta pill, dedup, autobahn cap ([#124](https://github.com/mavrovde/viafrei-web/issues/124)) ([b160fa3](https://github.com/mavrovde/viafrei-web/commit/b160fa372b3e43469a360b9d9c882842162c3ed2))
+
 ## [0.15.5](https://github.com/mavrovde/viafrei-web/compare/v0.15.4...v0.15.5) (2026-12-18)
 
 
