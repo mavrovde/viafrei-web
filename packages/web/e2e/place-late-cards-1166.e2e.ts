@@ -67,7 +67,8 @@ describe("#1166: a place page with late cards, from the built shell", () => {
     const r = await get("/de/place/koeln");
     expect(r.status).toBe(200);
     expect(r.ms).toBeLessThan(CEILING_MS);
-    expect(r.body).toMatch(/<h1 translate="no">Köln<\/h1>/);
+    // the H1 names the place untranslated; since web#123 § 3 it carries the id the cards' section is labelled by
+    expect(r.body).toMatch(/<h1 id="place-name" translate="no">Köln<\/h1>/);
     expect(r.body).toMatch(/<title>[^<]*Köln[^<]*<\/title>/);
     expect(first(r.body, 'link[rel="canonical"]')?.attrs["href"]).toBe("https://viafrei.de/de/place/koeln");
     expect(r.body).toContain('data-vf-fill="/fragment/place"');

@@ -186,7 +186,19 @@ describe("#1117: a stored or linked 'In der Nähe' choice opens the need cards, 
 });
 
 describe("the home", () => {
-  it("at an emulated position the filter works on the live cards the position brought, and a filtered home is noindex with the home's canonical", async () => {
+  // web#123 § 2 (2026-12-06): the home no longer carries the filter — no boxes and no filter script; its jump chips name
+  // every card with its count (the place page keeps the filter, above). A shared filtered address is still noindex with
+  // the home's canonical and keeps its choice in the reload; the server-rendered place it names is filtered by it
+  // (`applyTopics`), while the live cards a position brings later are shown whole (nothing on the home filters them).
+  it("a shared filtered home address: noindex with the home's canonical, its named place's cards filtered, no boxes; live cards from a position shown whole", async () => {
+    const at = await browser.newContext({ viewport: { width: 420, height: 900 } });
+    const p1 = await at.newPage();
+    await p1.goto(`${BASE}/de?at=ags:05315000&topics=parking`, { waitUntil: "networkidle" });
+    await p1.waitForSelector("#place-slot .pcard", { state: "attached" });
+    expect(await shown(p1)).toEqual(["parking"]);
+    expect(await p1.locator("#tpf").count(), "no topic filter on the home").toBe(0);
+    expect(await p1.getAttribute('link[rel="canonical"]', "href")).toMatch(/\/de$/);
+    await at.close();
     const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, geolocation: { latitude: 50.9375, longitude: 6.9603, accuracy: 30 }, permissions: ["geolocation"] });
     const page = await ctx.newPage();
     await page.goto(`${BASE}/de?topics=parking`, { waitUntil: "networkidle" });
@@ -200,11 +212,10 @@ describe("the home", () => {
     if (await page.locator("#place-open").isVisible()) await page.click("#place-open");
     await page.click("#place-geo");
     await page.waitForSelector("#place-slot .pcard", { state: "attached" });
-    await page.waitForFunction(() => document.querySelectorAll("#tpf input[name=topics]").length > 0);
-    expect(await shown(page)).toEqual(["parking"]);
-    await unfold(page);
-    await page.check("#tpf input[value=charging]");
-    expect(await shown(page)).toEqual(["parking", "charging"]);
+    // shown whole: every card the stand-in answers, none hidden by the address's choice
+    expect([...(await shown(page))].sort()).toEqual([...STUB_CARD_IDS].sort());
+    // no topic boxes on the home (its jump chips, measured in first-screen-1176, are its one row of topics)
+    expect(await page.locator("#tpf").count()).toBe(0);
     await ctx.close();
   });
 

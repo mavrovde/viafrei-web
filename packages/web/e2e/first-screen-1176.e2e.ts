@@ -169,16 +169,22 @@ describe("every topic in view at once (#1194, replacing #1176 AC 6's one sideway
       for (const [name, path] of pages(lang)) {
         it(`${lang} ${name} at ${String(v.width)}×${String(v.height)}: the chips wrap, none is off screen, each reached by the keyboard`, async () => {
           const { ctx, page } = await open(path, v);
-          const opts = page.locator(".tpf__opts").first();
+          // web#123 § 2 (2026-12-06): the home no longer carries the topic filter — its one row of topics is the jump
+          // chips, each naming a card with its count; #1194's ask (every topic in view at once, wrapping, each reached
+          // by the keyboard in order) holds for that row there. The place page keeps the filter and is measured on it.
+          const home = name === "home+place";
+          expect(await page.locator("#tpf").count(), home ? "no topic filter on the home" : "the place page keeps its filter").toBe(home ? 0 : 1);
+          const opts = page.locator(home ? "#page-first .jumps__row" : "#tpf .tpf__opts").first();
+          const item = home ? ".jumps__chip" : ".tpf__opt";
           expect(await opts.count(), "the fixture's place shows its topics").toBe(1);
-          // owner 2026-12-10 (390 px round): on a phone the topics stand behind their fold ("+ Themen (19)"); opened, all
-          // of them are in view at once as #1194 asks. From 601 px the fold stands open with no line to press.
-          if (v.width <= 600) {
+          // owner 2026-12-10 (390 px round): on a phone the filter's topics stand behind their fold ("+ Themen (19)");
+          // opened, all of them are in view at once as #1194 asks. From 601 px the fold stands open with no line to press.
+          if (!home && v.width <= 600) {
             expect(await opts.evaluate((el) => el.checkVisibility()), "folded on a phone").toBe(false);
             await page.locator(".tpf__fold > .fold__summary").first().click();
           }
-          const m = await opts.evaluate((el) => {
-            const chips = Array.from(el.querySelectorAll(".tpf__opt")).map((c) => c.getBoundingClientRect());
+          const m = await opts.evaluate((el, sel) => {
+            const chips = Array.from(el.querySelectorAll(sel)).map((c) => c.getBoundingClientRect());
             return {
               chips: chips.length,
               outside: chips.filter((r) => r.left < -0.5 || r.right > window.innerWidth + 0.5).length,
@@ -188,7 +194,7 @@ describe("every topic in view at once (#1194, replacing #1176 AC 6's one sideway
               page: document.documentElement.scrollWidth,
               vw: window.innerWidth,
             };
-          });
+          }, item);
           // the other sideways rows of the page, measured beside it (#1194's review: the jump links, the remembered places)
           const rows = await page.evaluate(() =>
             Array.from(document.querySelectorAll(".jumps__row, .placepos__chips")).map((e) => ({ c: e.className, items: e.children.length, scrollWidth: e.scrollWidth, clientWidth: e.clientWidth, shown: e.getBoundingClientRect().width > 0 })),
@@ -201,7 +207,7 @@ describe("every topic in view at once (#1194, replacing #1176 AC 6's one sideway
           // the jump links hid their items the same way (a scrolling row, its scrollbar hidden): they wrap too
           for (const r of rows.filter((x) => x.shown && x.c.includes("jumps__row"))) expect(r.scrollWidth, "the jump links do not scroll sideways").toBeLessThanOrEqual(r.clientWidth);
           // the keyboard: from the first chip, Tab reaches every next one in order
-          const inputs = opts.locator("input");
+          const inputs = opts.locator(home ? item : "input");
           const n = await inputs.count();
           expect(n).toBe(m.chips);
           await inputs.first().focus();
