@@ -92,6 +92,6 @@ describe("the fuel card of cards put in after the script ran asks its prices", (
 
   it("a place block whose cards are a placeholder carries the script", () => {
     const src = readFileSync(new URL("../src/components/PlaceBlock.astro", import.meta.url), "utf8");
-    expect(src).toContain("const fuelScript = PLACE_FUEL_FRAGMENT_ON && (place !== null || deferred !== null);");
+    expect(src).toContain("const fuelScript = PLACE_FUEL_FRAGMENT_ON;");
   });
 });
