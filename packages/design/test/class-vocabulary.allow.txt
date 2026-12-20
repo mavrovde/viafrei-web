@@ -1090,7 +1090,6 @@ stlive__stand
 pcard__more--rows
 stlive__display
 stpage__keep
-desk--wait
 tpf__fold
 # the same blocks, unstyled: the main app's digest names carried over for parity, or hooks the tests read as structure (a row's relation, an entry's kind, a card's part).
 motorway__radios
