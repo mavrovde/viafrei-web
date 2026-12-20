@@ -14,7 +14,14 @@
  *    them from the two fixtures and expects the committed file byte for byte.
  *
  * Run: `npx tsx packages/web/scripts/api-statements-gen.ts <viafrei-api checkout> <read.json>`, where the read is
- * one production answer of the ops endpoint (viafrei-infra's `scripts/api-ops-probe.sh run 300`).
+ * one production answer of the ops endpoint (viafrei-infra's `scripts/api-ops-probe.sh run 300`), with the checkout
+ * at the tag production runs. viafrei-infra's plan-gate step runs it on each deploy whose API version the file does
+ * not map (`$api`), so the map follows the deployed version.
+ *
+ * Budgets carry across versions: a statement whose queryId (PostgreSQL's fingerprint of its text) is the same in the
+ * committed read and the new one keeps the committed figures (and their `from`), so a regeneration at an API bump
+ * still judges the unchanged statements against an earlier read, and only a new or changed statement is budgeted
+ * from the read it is judged against. The accepted scans are bound by queryId the same way.
  */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -40,16 +47,43 @@ export const NO_STATEMENTS: Readonly<Record<string, string>> = {
 /** The composite endpoint: the union of the operations it composes (cards.go) and the API's placePageStatements. */
 export const PLACE_CARDS = "/v1/place-cards";
 
-export type ReadStatement = { readonly name: string; readonly calls: number; readonly execMs: number };
-export type Read = { readonly window: { readonly seconds: number; readonly from: string; readonly to: string }; readonly statements: readonly ReadStatement[] };
+/** One statement of a read: its figures, its queryId (null when the database holds none), and `from`, the start of the earlier read its figures were carried from. */
+export type ReadStatement = { readonly name: string; readonly queryId: string | null; readonly calls: number; readonly execMs: number; readonly from?: string };
+/** A read: its window, its statements and, when it was not the ops endpoint's answer, how it was taken (`source`). */
+export type Read = {
+  readonly window: { readonly seconds: number; readonly from: string; readonly to: string };
+  readonly source?: string;
+  readonly statements: readonly ReadStatement[];
+};
 export type Inputs = { readonly api: string; readonly endpoints: Readonly<Record<string, { readonly p95Ms: number; readonly statements: readonly string[] }>> };
 type Budgets = Record<string, unknown>;
 
-/** The read as the derivation uses it: the window and, per statement, its name, calls and exec ms. */
+/** The read as the derivation uses it: the window, its source if it names one and, per statement, its name, queryId, calls and exec ms. */
 export function trimRead(answer: unknown): Read {
-  const d = (answer as { data?: { window?: Read["window"]; statements?: ReadStatement[] } }).data;
+  const d = (answer as { data?: { window?: Read["window"]; source?: unknown; statements?: ReadStatement[] } }).data;
   if (d?.window === undefined || !Array.isArray(d.statements)) throw new Error("the read is not an ops answer (data.window, data.statements)");
-  return { window: { seconds: d.window.seconds, from: d.window.from, to: d.window.to }, statements: d.statements.map((s) => ({ name: s.name, calls: s.calls, execMs: s.execMs })) };
+  return {
+    window: { seconds: d.window.seconds, from: d.window.from, to: d.window.to },
+    ...(typeof d.source === "string" && d.source.trim() !== "" ? { source: d.source } : {}),
+    statements: d.statements.map((s) => ({ name: s.name, queryId: typeof s.queryId === "string" ? s.queryId : null, calls: s.calls, execMs: s.execMs })),
+  };
+}
+
+/**
+ * The new read with each statement whose queryId is unchanged since the prior read (the same name and the same
+ * queryId, neither null) carrying the prior figures and their `from`; every other statement takes the new read's.
+ */
+export function carryRead(prior: Read | null, next: Read): Read {
+  if (prior === null) return next;
+  const old = new Map(prior.statements.map((s) => [s.name, s]));
+  return {
+    ...next,
+    statements: next.statements.map((s) => {
+      const o = old.get(s.name);
+      if (o === undefined || o.queryId === null || o.queryId !== s.queryId) return s;
+      return { name: s.name, queryId: s.queryId, calls: o.calls, execMs: o.execMs, from: o.from ?? prior.window.from };
+    }),
+  };
 }
 
 /** Code-point order, the order the generated file has always had (not the locale's). */
@@ -140,6 +174,7 @@ export function deriveBudgets(inputs: Inputs, read: Read, background: Background
   for (const n of Object.keys(background.statements)) if (!listed.has(n)) throw new Error(`background statement ${n}: no endpoint lists it`);
   const ops = new Map(read.statements.map((s) => [s.name, s]));
   const w = read.window;
+  const carried = read.statements.filter((s) => s.from !== undefined).length;
   const out: Budgets = {
     $comment:
       "viafrei-web#63: per endpoint the site calls, the API's named statements behind it and each one's exec budget in ms " +
@@ -150,7 +185,9 @@ export function deriveBudgets(inputs: Inputs, read: Read, background: Background
       "composes (internal/adapters/httpapi/cards.go) and the API's own placePageStatements. It over-approximates: a " +
       "statement a branch never takes is still listed, and the gate judges it when it runs. The budgets, from one " +
       `production read of ${String(w.seconds)} s (${w.from.slice(0, 19)}Z to ${w.to.slice(0, 19)}Z, ` +
-      `viafrei-infra's scripts/api-ops-probe.sh): a statement with at least ${String(MIN_CALLS)} calls in it gets ${String(FACTOR)} times ` +
+      `${read.source ?? "viafrei-infra's scripts/api-ops-probe.sh"}): ` +
+      (carried === 0 ? "" : `${String(carried)} statement(s) whose queryId is unchanged keep the figures of an earlier read (their from in read.json); `) +
+      `a statement with at least ${String(MIN_CALLS)} calls in it gets ${String(FACTOR)} times ` +
       `its mean exec ms per call, at least ${String(FLOOR_MS)} ms; every budget is capped at the p95 of its operation's latency ` +
       "class in the API (test/perf/classes.tsv, operations.tsv: no statement may take longer than its whole answer's " +
       `design target), and a statement with fewer than ${String(MIN_CALLS)} calls gets that p95. Judged against that same read, ` +
@@ -161,6 +198,7 @@ export function deriveBudgets(inputs: Inputs, read: Read, background: Background
           `measured ${background.measured} as plan + exec ms per call, judged against exec ms per call) get ${String(FACTOR)} times their measured mean, at least their measured p95 ` +
           `and ${String(FLOOR_MS)} ms, under every endpoint that lists them; no request class caps them. `) +
       "Generated by scripts/api-statements-gen.ts (inputs, read, background and accepted scans in test/fixtures/api-statements/), never by hand.",
+    $api: inputs.api,
   };
   for (const [p, e] of Object.entries(inputs.endpoints)) {
     if (e.statements.length === 0) {
@@ -186,10 +224,11 @@ export function deriveBudgets(inputs: Inputs, read: Read, background: Background
   return out;
 }
 
-/** One accepted scan as the fixture holds it; a `rare` one also carries its counted `basis` and what `removedBy`. */
+/** One accepted scan as the fixture holds it, with the statement's queryId it was measured on; a `rare` one also carries its counted `basis` and what `removedBy`. */
 export type AcceptedScanEntry = {
   readonly statement: string;
   readonly relation: string;
+  readonly queryId: string;
   readonly kind: string;
   readonly why: string;
   readonly evidence: string;
@@ -197,28 +236,32 @@ export type AcceptedScanEntry = {
   readonly removedBy?: string;
 };
 
-/** The API lane's accepted scans (test/fixtures/api-statements/accepted-scans.json): measured with EXPLAIN ANALYZE on one API version. */
+/** The API lane's accepted scans (test/fixtures/api-statements/accepted-scans.json): measured with EXPLAIN ANALYZE, each on its statement's queryId. */
 export type AcceptedScansFixture = {
-  readonly api: string;
   readonly measured: string;
   readonly scans: readonly AcceptedScanEntry[];
 };
 
 /**
- * The budgets with the accepted scans as `$acceptedScans`, bound to the API version they were measured on. A fixture
- * measured on another version than the map was made from, or naming a statement no endpoint lists, is refused: measure again.
+ * The budgets with the accepted scans as `$acceptedScans`, each bound to its statement's queryId. A scan naming a
+ * statement no endpoint lists, or measured on another queryId than the read reports (the statement's text changed),
+ * is refused: measure it again.
  */
-export function withAcceptedScans(budgets: Budgets, inputs: Inputs, a: AcceptedScansFixture): Budgets {
+export function withAcceptedScans(budgets: Budgets, inputs: Inputs, a: AcceptedScansFixture, read: Read): Budgets {
   if (a.scans.length === 0) return budgets;
-  if (a.api !== inputs.api) throw new Error(`the accepted scans were measured on viafrei-api ${a.api}, the map is of ${inputs.api}: measure them again`);
   const listed = new Set(Object.values(inputs.endpoints).flatMap((e) => e.statements));
-  for (const x of a.scans) if (!listed.has(x.statement)) throw new Error(`accepted scan ${x.statement} ${x.relation}: no endpoint lists ${x.statement}`);
+  const ids = new Map(read.statements.map((s) => [s.name, s.queryId]));
+  for (const x of a.scans) {
+    if (!listed.has(x.statement)) throw new Error(`accepted scan ${x.statement} ${x.relation}: no endpoint lists ${x.statement}`);
+    const now = ids.get(x.statement) ?? null;
+    if (now !== x.queryId) throw new Error(`accepted scan ${x.statement} ${x.relation}: measured on queryId ${x.queryId}, the read reports ${now ?? "none"}: measure it again`);
+  }
   return {
     ...budgets,
     $comment:
       `${typeof budgets["$comment"] === "string" ? budgets["$comment"] : ""} $acceptedScans: the large sequential scans the gate accepts (${String(a.scans.length)}), each with its kind, ` +
-      "why and production's EXPLAIN ANALYZE evidence, bound to the API version they were measured on (accepted-scans.json).",
-    $acceptedScans: { api: a.api, measured: a.measured, scans: a.scans.map((x) => ({ ...x })) },
+      "why and production's EXPLAIN ANALYZE evidence, each bound to the queryId of the statement it was measured on (accepted-scans.json).",
+    $acceptedScans: { measured: a.measured, scans: a.scans.map((x) => ({ ...x })) },
   };
 }
 
@@ -242,7 +285,8 @@ export type GenIo = {
 export function generate(args: readonly string[], io: GenIo): { readonly code: number; readonly out: string } {
   const [apiDir, readFile] = args;
   if (apiDir === undefined || readFile === undefined) return { code: 64, out: "usage: api-statements-gen.ts <viafrei-api checkout> <read.json>" };
-  const read = trimRead(JSON.parse(io.read(readFile)) as unknown);
+  const fresh = trimRead(JSON.parse(io.read(readFile)) as unknown);
+  const read = carryRead(priorRead(io), fresh);
   const src = (p: string): string => io.read(join(apiDir, p));
   const serverGo = src("internal/adapters/httpapi/server.go");
   const namesFile = io.tempFile("names.json");
@@ -265,8 +309,22 @@ export function generate(args: readonly string[], io: GenIo): { readonly code: n
   io.write(join(FIXTURES, "read.json"), render(read));
   const background = JSON.parse(io.read(join(FIXTURES, "background.json"))) as Background;
   const accepted = JSON.parse(io.read(join(FIXTURES, "accepted-scans.json"))) as AcceptedScansFixture;
-  io.write(BUDGETS_FILE, render(withAcceptedScans(deriveBudgets(inputs, read, background), inputs, accepted)));
-  return { code: 0, out: `api-statements.json: ${String(Object.keys(inputs.endpoints).length)} endpoint(s) from viafrei-api ${api}` };
+  io.write(BUDGETS_FILE, render(withAcceptedScans(deriveBudgets(inputs, read, background), inputs, accepted, read)));
+  const carried = read.statements.filter((s) => s.from !== undefined).length;
+  return { code: 0, out: `api-statements.json: ${String(Object.keys(inputs.endpoints).length)} endpoint(s) from viafrei-api ${api}; ${String(carried)} statement(s) keep an earlier read's figures (queryId unchanged)` };
+}
+
+/** The committed read (test/fixtures/api-statements/read.json), or null when there is none yet. */
+function priorRead(io: GenIo): Read | null {
+  let text: string;
+  try {
+    text = io.read(join(FIXTURES, "read.json"));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw e;
+  }
+  const r = JSON.parse(text) as Read;
+  return { ...r, statements: r.statements.map((s) => ({ ...s, queryId: typeof s.queryId === "string" ? s.queryId : null })) };
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {

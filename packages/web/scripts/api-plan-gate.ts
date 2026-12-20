@@ -19,13 +19,19 @@
  *     it is one of `ACCEPTED_KINDS`: `never-executed` (a branch that does not run in steady state), `one-row` (an
  *     existence probe), `whole-table` (the filter removes little: the answer needs every row), or `rare` (a real
  *     full scan an index could avoid, accepted for its counted rarity: the entry carries `basis`, the calls counted,
- *     and `removedBy`, the change that ends it). The list is bound to the API version it was measured on;
- *     when the API runs another version (`/v1/meta`'s apiVersion, or PLAN_GATE_API_VERSION with a read), the gate
- *     cannot check (exit 2) until the scans are measured again;
+ *     and `removedBy`, the change that ends it). Each entry is bound to the statement's `queryId` it was measured
+ *     on (PostgreSQL's fingerprint of the statement's parsed text, which the ops endpoint reports): an API release
+ *     that leaves the statement's text alone keeps the acceptance, one that changes it changes the queryId, and the
+ *     scan is red until it is measured again;
  *  3. exec ms per call at or below the statement's budget in `api-statements.json`;
  *  4. every endpoint the site calls is listed there with its statements. A contract path named in the site's
  *     code but missing from that file fails, and so does a listed statement the API does not report. An endpoint
  *     that reaches no statement (an answer from the API's memory) says so with a reason, `noStatements`.
+ *
+ * The map is of one API version, the file's `$api`: when the API runs another (`/v1/meta`'s apiVersion, or
+ * PLAN_GATE_API_VERSION with a read), the gate cannot check (exit 2) until the file is regenerated for it
+ * (`api-statements-gen.ts`; viafrei-infra's plan-gate step regenerates it for the version it deploys, so a bump
+ * never meets a stale map).
  *
  * A statement with no calls in the window was not exercised: the report names it, and rules 1 and 3 have nothing
  * to judge; its plan is still judged (rule 2). A window holds the statements its traffic ran, so a site endpoint
@@ -50,7 +56,7 @@
  *
  * The run: VIAFREI_API_URL, VIAFREI_OPS_KEY, optional PLAN_GATE_WINDOW_S (default 60), PLAN_GATE_MIN_EXERCISED
  * (default 0.25), PLAN_GATE_REPLAN_MIN_CALLS (default 200) and PLAN_GATE_REPLAN_MAX_SHARE (default 0.5); or PLAN_GATE_READ (with
- * PLAN_GATE_API_VERSION, the version of the API it was read from, while any scan is accepted), a file
+ * PLAN_GATE_API_VERSION, the version of the API it was read from, when the file names its `$api`), a file
  * holding a read taken on production by the operators (viafrei-infra's `scripts/api-ops-probe.sh run [windowS]`,
  * which prints the same answer: the ops key never leaves the cluster), judged under the same rules. The API answers from
  * the samples it keeps in memory and holds no request open, so the read is one quick call. The caller warms
@@ -142,11 +148,13 @@ export type OpsAnswer = { readonly window: OpsWindow; readonly statements: Reado
  */
 export type StatementBudgets = Readonly<Record<string, { readonly statements: Readonly<Record<string, { readonly execMsPerCall: number | null }>>; readonly noStatements?: string }>>;
 export type Verdict = { readonly code: 0 | 1 | 2; readonly lines: readonly string[] };
-/** The budgets file's `$acceptedScans`: the API version they were measured on and why each (statement relation) is accepted. */
-export type AcceptedScans = { readonly api: string; readonly scans: ReadonlyMap<string, string> };
+/** One accepted scan: why (its kind and reason) and the statement's queryId it was measured on. */
+export type AcceptedScan = { readonly why: string; readonly queryId: string };
+/** The budgets file's `$acceptedScans`: when they were measured and each (statement relation) accepted, by queryId. */
+export type AcceptedScans = { readonly measured: string; readonly scans: ReadonlyMap<string, AcceptedScan> };
 /** The kinds of scan the gate accepts (rule 2). */
 export const ACCEPTED_KINDS = ["never-executed", "one-row", "whole-table", "rare"] as const;
-export const NO_ACCEPTED_SCANS: AcceptedScans = { api: "", scans: new Map() };
+export const NO_ACCEPTED_SCANS: AcceptedScans = { measured: "", scans: new Map() };
 const scanKey = (statement: string, relation: string): string => `${statement} ${relation}`;
 const byCodePoint = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
 
@@ -238,16 +246,17 @@ export function parseAcceptedScans(raw: unknown): AcceptedScans {
   if (a === undefined) return NO_ACCEPTED_SCANS;
   const where = "api-statements.json: $acceptedScans";
   if (!isObj(a)) throw new Unjudgeable(`${where} is not an object`);
-  const api = a["api"];
-  if (typeof api !== "string" || !VERSION_RE.test(api)) throw new Unjudgeable(`${where} names no API version it was measured on`);
-  const scans = new Map<string, string>();
+  const measured = a["measured"];
+  if (typeof measured !== "string" || measured.trim() === "") throw new Unjudgeable(`${where} does not say when it was measured`);
+  const scans = new Map<string, AcceptedScan>();
   for (const [i, e] of list(a, "scans", where).entries()) {
     const at = `${where}.scans[${String(i)}]`;
     if (!isObj(e)) throw new Unjudgeable(`${at} is not an object`);
-    const [statement, relation, kind, why, evidence] = (["statement", "relation", "kind", "why", "evidence"] as const).map((k) => e[k]);
-    for (const [k, v] of [["statement", statement], ["relation", relation], ["kind", kind], ["why", why], ["evidence", evidence]] as const) {
+    const [statement, relation, queryId, kind, why, evidence] = (["statement", "relation", "queryId", "kind", "why", "evidence"] as const).map((k) => e[k]);
+    for (const [k, v] of [["statement", statement], ["relation", relation], ["queryId", queryId], ["kind", kind], ["why", why], ["evidence", evidence]] as const) {
       if (typeof v !== "string" || v.trim() === "") throw new Unjudgeable(`${at} has no ${k}`);
     }
+    if (!QUERY_ID_RE.test(queryId as string)) throw new Unjudgeable(`${at}: queryId ${String(queryId)} is not a queryId (a signed 64-bit integer)`);
     if (!(ACCEPTED_KINDS as readonly unknown[]).includes(kind)) throw new Unjudgeable(`${at}: kind ${String(kind)} is not one of ${ACCEPTED_KINDS.join(", ")}`);
     if (kind === "rare") {
       for (const k of ["basis", "removedBy"] as const) {
@@ -257,24 +266,33 @@ export function parseAcceptedScans(raw: unknown): AcceptedScans {
     }
     const key = scanKey(statement as string, relation as string);
     if (scans.has(key)) throw new Unjudgeable(`${at}: ${key} is accepted twice`);
-    scans.set(key, `${kind as string}: ${why as string}`);
+    scans.set(key, { why: `${kind as string}: ${why as string}`, queryId: queryId as string });
   }
-  return { api: bare(api), scans };
+  return { measured, scans };
+}
+
+/** The API version the file maps (`$api`), or null for a file that names none (no version to check). */
+export function parseMapVersion(raw: unknown): string | null {
+  const v = isObj(raw) ? raw["$api"] : undefined;
+  if (v === undefined) return null;
+  if (typeof v !== "string" || !VERSION_RE.test(v)) throw new Unjudgeable("api-statements.json: $api is not the API version it maps");
+  return bare(v);
 }
 
 const VERSION_RE = /^v?\d+\.\d+\.\d+$/u;
+const QUERY_ID_RE = /^-?\d{1,20}$/u;
 const bare = (v: string): string => v.replace(/^v/u, "");
 
 /**
- * The accepted scans hold only for the API version they were measured on: none accepted needs no version; a
+ * The map holds only for the API version it was made from (`$api`): a file naming none needs no version; a
  * version unknown or another one cannot be judged.
  */
-export function checkAcceptedVersion(accepted: AcceptedScans, apiVersion: string | undefined): void {
-  if (accepted.scans.size === 0) return;
+export function checkMapVersion(mapApi: string | null, apiVersion: string | undefined): void {
+  if (mapApi === null) return;
   const v = (apiVersion ?? "").trim();
-  if (v === "") throw new Unjudgeable(`the API's version is unknown, and the accepted scans hold only for viafrei-api ${accepted.api} (with PLAN_GATE_READ, set PLAN_GATE_API_VERSION to the version the read came from)`);
+  if (v === "") throw new Unjudgeable(`the API's version is unknown, and api-statements.json maps viafrei-api ${mapApi} (with PLAN_GATE_READ, set PLAN_GATE_API_VERSION to the version the read came from)`);
   if (!VERSION_RE.test(v)) throw new Unjudgeable(`the API's version is not a version: ${v}`);
-  if (bare(v) !== accepted.api) throw new Unjudgeable(`the accepted scans were measured on viafrei-api ${accepted.api}, the API runs ${bare(v)}: re-measure them and regenerate api-statements.json`);
+  if (bare(v) !== mapApi) throw new Unjudgeable(`api-statements.json maps viafrei-api ${mapApi}, the API runs ${bare(v)}: regenerate it for ${bare(v)} (scripts/api-statements-gen.ts)`);
 }
 
 /** One endpoint of the budgets file: a GET operation of the contract with a positive budget per statement. */
@@ -372,8 +390,11 @@ function judgeStatement(path: string, name: string, budget: number | null, s: St
     for (const t of s.seqScans) {
       const n = scanRows(t)!;
       if (n <= SEQ_SCAN_MAX_ROWS) continue;
-      if (accepted.scans.has(scanKey(name, t.relation))) f.accepted.add(scanKey(name, t.relation));
-      else f.red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(n)} rows)`);
+      const a = accepted.scans.get(scanKey(name, t.relation));
+      if (a !== undefined && a.queryId === s.queryId) f.accepted.add(scanKey(name, t.relation));
+      else if (a !== undefined) {
+        f.red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(n)} rows), accepted for queryId ${a.queryId} and the API runs ${s.queryId ?? "no queryId"}: the statement changed, measure the scan again`);
+      } else f.red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(n)} rows)`);
     }
   }
   if (s.calls === 0) {
@@ -433,7 +454,7 @@ export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonl
   const lines =
     f.accepted.size === 0
       ? idleLines
-      : [...idleLines, `  ${String(f.accepted.size)} large scan(s) accepted (measured on viafrei-api ${accepted.api}): ${[...f.accepted].sort(byCodePoint).map((k) => `${k} (${accepted.scans.get(k)!})`).join("; ")}`];
+      : [...idleLines, `  ${String(f.accepted.size)} large scan(s) accepted (measured ${accepted.measured}, each on its queryId): ${[...f.accepted].sort(byCodePoint).map((k) => `${k} (${accepted.scans.get(k)!.why})`).join("; ")}`];
   if (red.length > 0) return { code: 1, lines: [...lines, ...red, ...unjudged, `✗ api plan gate: ${String(red.length)} problem(s)`] };
   if (unjudged.length > 0) return { code: 2, lines: [...lines, ...unjudged, `✗ api plan gate: could not check — ${String(unjudged.length)} finding(s) not judged`] };
   const figures = notExercised === 0 ? "each inside its budget" : `the ${String(exercised.size)} exercised inside their budgets, ${String(notExercised)} not exercised (figures not judged)`;
@@ -512,9 +533,10 @@ export async function runGate(o: { readonly env: Readonly<Record<string, string 
     const raw = JSON.parse(o.budgetsJson) as unknown;
     const budgets = parseBudgets(raw);
     const accepted = parseAcceptedScans(raw);
+    const mapApi = parseMapVersion(raw);
     if (o.readJson !== undefined) {
       const ops = readOpsFile(o.readJson, windowS);
-      checkAcceptedVersion(accepted, o.env["PLAN_GATE_API_VERSION"]);
+      checkMapVersion(mapApi, o.env["PLAN_GATE_API_VERSION"]);
       return judge(ops, budgets, o.called, rules, accepted);
     }
     const url = (o.env["VIAFREI_API_URL"] ?? "").trim();
@@ -522,7 +544,7 @@ export async function runGate(o: { readonly env: Readonly<Record<string, string 
     if (url === "") throw new Unjudgeable("VIAFREI_API_URL is not set (or PLAN_GATE_READ, a probe's read)");
     if (key === "") throw new Unjudgeable("VIAFREI_OPS_KEY is not set");
     const ops = await readOps(url, key, windowS, o.fetchImpl);
-    if (accepted.scans.size > 0) checkAcceptedVersion(accepted, await readApiVersion(url, o.fetchImpl));
+    if (mapApi !== null) checkMapVersion(mapApi, await readApiVersion(url, o.fetchImpl));
     return judge(ops, budgets, o.called, rules, accepted);
   } catch (e) {
     if (e instanceof Unjudgeable || e instanceof SyntaxError) return { code: 2, lines: [`✗ api plan gate: could not check — ${e.message}`] };
