@@ -38,7 +38,7 @@ export const PAGE_HELD_MAX_BYTES = SETTINGS.pageHeldMaxBytes;
 export const PAGE_HELD_ENTRY_MAX_BYTES = SETTINGS.pageHeldEntryMaxBytes;
 
 /** What the replay needs besides the body: the page's own declarations, which pick its CSP. */
-export type HeldFlags = { readonly hasScript: boolean; readonly hasForm: boolean; readonly clarityPage: boolean; readonly cacheControl: string | null };
+export type HeldFlags = { readonly hasScript: boolean; readonly hasForm: boolean; readonly clarityPage: boolean; readonly preloadSheet: string | null; readonly cacheControl: string | null };
 
 const store = new HeldStore<HeldFlags>(PAGE_HELD_MAX_BYTES, PAGE_HELD_ENTRY_MAX_BYTES);
 let refused = 0;

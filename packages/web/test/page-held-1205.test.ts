@@ -37,7 +37,7 @@ const FAMILIES: readonly [string, string][] = [
 ];
 const NONCE = "abc123";
 const BODY = (path: string): string => `<!doctype html><html><head><script type="application/ld+json" nonce="${NONCE}">{}</script></head><body><h1>${path}</h1></body></html>`;
-const flags = { hasScript: true, hasForm: false, clarityPage: false };
+const flags = { hasScript: true, hasForm: false, clarityPage: false, preloadSheet: null };
 /** What every database page layout sends: `no-store`, for freshness. */
 const ok = (more: Record<string, string> = {}): Headers => new Headers({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...more });
 const refused = (): Response => new Response(null, { status: 503, headers: { "retry-after": "60", [DEGRADED_HEADER]: "1" } });

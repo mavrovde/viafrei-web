@@ -8,6 +8,7 @@ import { legacyDecision, legacyRedirect } from "./lib/legacy-redirects.js";
 import { sitemapApiCache } from "./lib/sitemap-api.js";
 import { budgetFrom } from "./lib/page-budget.js";
 import { routeTemplate } from "./lib/log-mask.js";
+import { preloadLink } from "./lib/early-hints.js";
 import { SECURITY_HEADERS, contentSecurityPolicy, newNonce, securedRedirect, withNonce } from "./security/csp.js";
 import { clarityConfigOf } from "./analytics/clarity.js";
 import { mapPlatformOfUserAgent } from "@viafrei/design";
@@ -211,6 +212,7 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
     context.locals.hasScript = replay.flags.hasScript;
     context.locals.hasForm = replay.flags.hasForm;
     context.locals.clarityPage = replay.flags.clarityPage;
+    context.locals.preloadSheet = replay.flags.preloadSheet;
   }
   if (cls === "search" && response.status >= 500) countVerifiedRefused(routeTemplate(context.routePattern), response.status, Date.now() - t0);
   const final = response;
@@ -252,7 +254,7 @@ const streamed = (context: Parameters<Handler>[0], response: Response, piece: Fi
   const { seen, nonce, googleTag, logOutcome } = a;
   const cls = currentAgentClass();
   const headers = new Headers(response.headers);
-  const flagsNow = () => ({ hasScript: context.locals.hasScript === true, hasForm: context.locals.hasForm === true, clarityPage: context.locals.clarityPage === true });
+  const flagsNow = () => ({ hasScript: context.locals.hasScript === true, hasForm: context.locals.hasForm === true, clarityPage: context.locals.clarityPage === true, preloadSheet: context.locals.preloadSheet ?? null });
   const declared = flagsNow();
   // the render's own headers, before this pass adds its own: what a held copy is judged by (`answerIsPerClient`)
   const rendered = new Headers(headers);
@@ -265,6 +267,10 @@ const streamed = (context: Parameters<Handler>[0], response: Response, piece: Fi
   const clarity = CLARITY !== undefined && declared.clarityPage;
   headers.set("Content-Security-Policy", contentSecurityPolicy(nonce, googleTag, declared.hasScript, declared.hasForm, clarity));
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
+  // owner 2026-12-20: the stylesheet the page's head preloads, as a header too, so Cloudflare's Early Hints can send it
+  // in a 103 before the page (`lib/early-hints.ts`); a page that preloads nothing (a lab type) and every non-page has none
+  const link = preloadLink(declared.preloadSheet);
+  if (link !== null) headers.append("Link", link);
   // #944: a page's map links follow the User-Agent's platform, so every HTML answer says so to any cache on the way
   // (the pages are no-store today; this keeps a future shared cache from serving one platform's links to another).
   headers.set("Vary", varyWith(headers.get("vary"), "User-Agent"));
@@ -279,7 +285,8 @@ const streamed = (context: Parameters<Handler>[0], response: Response, piece: Fi
   headers.set("X-Accel-Buffering", "no");
   const ended = (raw: string): void => {
     logOutcome();
-    const late = (["hasScript", "hasForm", "clarityPage"] as const).filter((k) => (context.locals[k] === true) !== declared[k]);
+    // the preloaded sheet too: a page naming it after the headers left was sent without its `Link` (`lib/early-hints.ts`)
+    const late = [...(["hasScript", "hasForm", "clarityPage"] as const).filter((k) => (context.locals[k] === true) !== declared[k]), ...((context.locals.preloadSheet ?? null) !== declared.preloadSheet ? ["preloadSheet"] : [])];
     if (late.length > 0) logLine(50, { kind: "csp_late_declaration", key: routeTemplate(context.routePattern), status: response.status, count: late.length }, `a page declared ${late.join(", ")} after its first byte left: the policy sent did not name it`);
     // #1205 review S3/B1: a verified crawler's own render of a held page family, whole and about no visitor, is kept for its
     // next miss, with what the whole render declared (a replay leaves in one piece)

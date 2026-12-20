@@ -117,13 +117,13 @@ async function subset(): Promise<{ css: string; station: string; of: Readonly<Re
   return { css: m.FIRST_SCREEN_CSS, station: m.FIRST_SCREEN_CSS_OF["station"] ?? "", of: m.FIRST_SCREEN_CSS_OF, whole: foldCss(m.SITE_CSS_SOURCES.join("\n")) };
 }
 
-async function render(file = FILE, path = "/de/connect", params: Readonly<Record<string, string>> = {}): Promise<string> {
+async function render(file = FILE, path = "/de/connect", params: Readonly<Record<string, string>> = {}, locals: Record<string, unknown> = {}): Promise<string> {
   if (vite === undefined) throw new Error("vite did not start");
   const mod = (await vite.ssrLoadModule(file)) as { default: Parameters<AstroContainer["renderToString"]>[0] };
   return container.renderToString(mod.default, {
     params: { lang: "de", ...params },
     request: new Request(`${ORIGIN}${path}`, { headers: { "accept-language": "de", "user-agent": "Mozilla/5.0" } }),
-    locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
+    locals: Object.assign(locals, { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" as const }),
   });
 }
 
@@ -191,7 +191,8 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
 
 describe("layouts/Base: the first screen's rules inline, the whole sheet never blocks", () => {
   it("the head carries the subset inline and a preload; the sheet's one link stands right after the page's head, no script, no noscript", async () => {
-    const html = await render();
+    const locals: Record<string, unknown> = {};
+    const html = await render(FILE, "/de/connect", {}, locals);
     const { css: FIRST_SCREEN_CSS } = await subset();
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head).toContain(`<style>${FIRST_SCREEN_CSS}</style>`);
@@ -199,6 +200,8 @@ describe("layouts/Base: the first screen's rules inline, the whole sheet never b
     const preload = all(head, 'link[rel="preload"]').find((l) => l.attrs["as"] === "style");
     const href = preload?.attrs["href"] ?? "";
     expect(href).toMatch(/\.css(?:\?|$)/);
+    // the page's Link header (Cloudflare Early Hints, `lib/early-hints.ts`) names the very sheet the head preloads
+    expect(locals["preloadSheet"]).toBe(href);
     const links = all(html, 'link[rel="stylesheet"]');
     expect(links.length).toBe(1);
     expect(links[0]!.attrs["href"]).toBe(href);
@@ -222,12 +225,15 @@ describe("layouts/Base: the first screen's rules inline, the whole sheet never b
 
 describe("a lab page type: its own rules inline, the whole sheet fetched after the first paint", () => {
   it("no preload and no stylesheet link: the late sheet's script stands after the H1, its link in a noscript, the hold's rule inline", async () => {
-    const html = await render("/src/pages/[lang]/news.astro", "/de/news");
+    const locals: Record<string, unknown> = {};
+    const html = await render("/src/pages/[lang]/news.astro", "/de/news", {}, locals);
     const { of } = await subset();
     const { LATE_SHEET_CSS } = (await vite!.ssrLoadModule("/src/lib/late-sheet.ts")) as { LATE_SHEET_CSS: string };
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head).toContain(`<style>${(of["news"] ?? "") + LATE_SHEET_CSS}</style>`);
     expect(all(head, 'link[rel="preload"]').filter((l) => l.attrs["as"] === "style")).toEqual([]);
+    // nor a Link header: what the page fetches after its first paint is never hinted before it
+    expect(locals["preloadSheet"]).toBeNull();
     const outside = html.replace(/<noscript>[^]*?<\/noscript>/g, "");
     expect(all(outside, 'link[rel="stylesheet"]')).toEqual([]);
     const late = html.match(/<noscript><link rel="stylesheet" href="([^"]+\.css)"><\/noscript>/);

@@ -90,6 +90,8 @@ const late = firstScreen !== undefined && LATE_SHEET_TYPES.has(firstScreen);
 const firstCss = firstScreen === undefined ? FIRST_SCREEN_CSS : FIRST_SCREEN_CSS_OF[firstScreen] + (late ? LATE_SHEET_CSS : "");
 // the whole sheet is linked right after the page's head (`PageHead`, `Hero`), or at the body's end (`SheetRest`)
 leaveSheet(Astro.locals, siteSheet, late, late && firstScreen !== undefined && holdWaitsForScripts(firstScreen));
+// the sheet the head preloads, named to the middleware for the page's `Link` header (Cloudflare Early Hints, `lib/early-hints.ts`)
+Astro.locals.preloadSheet = late ? null : siteSheet;
 const here = dynamic?.path ?? pathFor(page, lang);
 const alternateOf = (l: Lang): string => dynamic?.alternates[l] ?? pathFor(page, l);
 const tag = Astro.locals.googleTag;
