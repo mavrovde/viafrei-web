@@ -113,7 +113,8 @@ A version tag is never reused, moved or deleted:
   draft and no image; the new patch is the release (0.15.0 stopped in `Web visual` on the privacy
   page's baselines, and 0.15.1 carried their re-recording; 0.15.4 stopped in the browser jobs on
   the home's 768 baselines and on a stand-in world that answered 404 for towns its Land page links,
-  and 0.15.5 carries both fixes).
+  and 0.15.5 carries both fixes; 0.16.2 stopped in the browser jobs on the home's script count, one
+  higher with the place block's fuel script of #258, and 0.16.3 carries the count).
 
 Rollback is the deployment's: it deploys the previous image digest. This repository never
 re-tags an older image as `latest`.
