@@ -9,7 +9,9 @@
  * Nothing above the hold moves: what appears stands below it. Without scripts, a `<noscript>` link stands in its place.
  * With the sheet it adds the page's scripts below the hold as one file (`lib/late-scripts.ts`), which acts whenever it
  * lands: the hold waits for the sheet alone (a crawler that renders but does not run the file still sees the whole
- * page), but on the page types `WEB_LATE_HOLD_GATE_PAGES` names (a station's, by default), where those scripts re-lay
+ * page), but on the page types `WEB_LATE_HOLD_GATE_PAGES` names (none by default since LCP 3, owner 2026-12-20: a
+ * station's wait for the file was a phone's 1.9 s render delay at p75, and the desk's folds now stand closed from the
+ * first paint, `deskFirstPaintCss`; a station's was named before), where those scripts re-lay
  * out the held cards above the page's first block and showing them first moved it (lab, desktop station: CLS 0.207 in
  * 2 of 8 runs; 0 of 8 gated): there the hold also waits for the file, lifted at once on its error and at the bound
  * below at the latest. robots.txt allows the file (`site/discovery.ts`), so a rendering crawler fetches it. The hold goes at the latest after `WEB_LATE_HOLD_MAX_MS`, loaded or not: a request that

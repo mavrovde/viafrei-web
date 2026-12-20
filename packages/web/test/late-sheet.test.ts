@@ -174,7 +174,7 @@ describe("lib/late-sheet: the sheet after the first paint, what follows the hold
     expect(r.hold()?.removed).toBe(true);
   });
 
-  describe("a page type whose hold also waits for the late scripts (WEB_LATE_HOLD_GATE_PAGES; a station's by default)", () => {
+  describe("a page type whose hold also waits for the late scripts (WEB_LATE_HOLD_GATE_PAGES; none by default since LCP 3)", () => {
     const gated = (): Run => {
       const r = run("/_astro/sheet.css", { gate: true, hash: "#a", target: { shown: true } });
       r.frame();
@@ -220,12 +220,14 @@ describe("lib/late-sheet: the sheet after the first paint, what follows the hold
       r.link()?.onload?.();
       expect(r.hold()?.removed).toBe(true);
     });
-    it("the setting: one bit per late-sheet page type, a station's alone by default, 0 none and 63 all", () => {
+    it("the setting: one bit per late-sheet page type, none by default (LCP 3), 32 a station's alone and 63 all", () => {
       expect(Object.keys(LATE_HOLD_GATE_BITS).sort((a, b) => a.localeCompare(b))).toEqual([...LATE_SHEET_TYPES].sort((a, b) => a.localeCompare(b)));
       expect(new Set(Object.values(LATE_HOLD_GATE_BITS)).size).toBe(LATE_SHEET_TYPES.size);
       expect(Object.values(LATE_HOLD_GATE_BITS).reduce((a, b) => a | b, 0)).toBe(SETTING_SPECS.lateHoldGatePages.max);
       expect(LATE_HOLD_GATE_PAGES).toBe(SETTING_SPECS.lateHoldGatePages.def);
-      expect([...LATE_SHEET_TYPES].filter((t) => holdWaitsForScripts(t))).toEqual(["station"]);
+      expect(LATE_HOLD_GATE_PAGES).toBe(0);
+      expect([...LATE_SHEET_TYPES].filter((t) => holdWaitsForScripts(t))).toEqual([]);
+      expect([...LATE_SHEET_TYPES].filter((t) => holdWaitsForScripts(t, 32))).toEqual(["station"]);
       expect([...LATE_SHEET_TYPES].filter((t) => holdWaitsForScripts(t, 0))).toEqual([]);
       expect([...LATE_SHEET_TYPES].filter((t) => holdWaitsForScripts(t, 63))).toEqual([...LATE_SHEET_TYPES]);
       expect([...LATE_SHEET_TYPES].filter((t) => holdWaitsForScripts(t, 8 | 32))).toEqual(["place", "station"]);
