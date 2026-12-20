@@ -67,7 +67,7 @@ trap 'unlink_app' EXIT
 mkdir -p "$ROOT/node_modules/@viafrei"
 for p in digest ingest; do ln -sfn "../../.pinned/app/packages/$p" "$ROOT/node_modules/@viafrei/$p" || refuse "could not link @viafrei/$p"; done
 
-npx tsx packages/web/scripts/record-app-facts.ts "$OUT" "$VERSION" || exit 1
+./node_modules/.bin/tsx packages/web/scripts/record-app-facts.ts "$OUT" "$VERSION" || exit 1
 
 # every unit test file that reaches a recording: it imports test/app-reference.ts, or a helper or script that does
 helpers="$(git grep -l 'app-reference.js' -- packages/web/test packages/web/scripts packages/web/e2e | grep -vE '\.(test|e2e)\.ts$' | xargs -n1 basename | sed 's/\.ts$//' | paste -sd'|' -)"
@@ -76,9 +76,9 @@ files="$(git grep -lE "app-reference\.js|(${helpers})\.js" -- 'packages/web/test
 # the unit side's recordings are taken afresh; the browser files' (e2e__*) are the container's
 rm -f packages/web/test/fixtures/app-reference/test__*.json.gz packages/web/test/fixtures/app-reference/scripts__*.json.gz
 # shellcheck disable=SC2086 # one path per word
-VF_APP_RECORD=1 npx vitest run --no-file-parallelism $files || { echo "✗ record-app-reference: a recording run failed; nothing is to be committed" >&2; exit 1; }
+VF_APP_RECORD=1 ./node_modules/.bin/vitest run --no-file-parallelism $files || { echo "✗ record-app-reference: a recording run failed; nothing is to be committed" >&2; exit 1; }
 # the recordings are committed to a public repository: no statement of the app may be in them (#53)
-npx vitest run packages/web/test/app-reference-public.test.ts || { echo "✗ record-app-reference: a recording holds SQL; nothing is to be committed" >&2; exit 1; }
+./node_modules/.bin/vitest run packages/web/test/app-reference-public.test.ts || { echo "✗ record-app-reference: a recording holds SQL; nothing is to be committed" >&2; exit 1; }
 echo "✓ record-app-reference: recorded $(echo "$files" | wc -l | tr -d ' ') unit test files from $REF"
 echo "  the browser files to record in the Playwright container (VF_APP_RECORD=1, .pinned/app linked):"
 git grep -lE "app-reference\.js|(${helpers})\.js" -- 'packages/web/e2e/*.e2e.ts' | sed 's/^/    /'
