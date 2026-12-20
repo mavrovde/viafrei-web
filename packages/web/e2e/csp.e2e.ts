@@ -195,7 +195,7 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
     await page.context().close();
   });
 
-  it("without a tag the home holds exactly SIXTEEN scripts — since this change the location island's file, since viafrei-web #258 the place block's fuel script (a kept place's cards put in by the island need it), since the 20-minute refresh moved from a meta refresh into a script (the meta form only under noscript) its reload, since the live fuel examples (owner 2026-12-02) the fuel slots' one script, since #1181 the starred road's commute card's, since #1180 the desktop dashboard's, since #1174 the bottom bar's fallback, the board's, since #564 the place block's and the render-then-fill filler's, since #1003 the endpoint chip's copy, since #939 the place cards' in-place refresh, since #707 the SID gate's, since 2.4.4 (review B2) the charging filter's submit, since #1088 the place headline's, since 2.4.6 the station search's type-ahead, since #1186 the recent places' kinds, all inline under this request's nonce — and the nonce policy with no Google origin (#404)", async () => {
+  it("without a tag the home holds exactly SEVENTEEN scripts — since this change the location island's file, since viafrei-web #267 the desktop heat strip's mover (it puts the heat lists and the live map's slot into the middle column as the band is parsed, so the first paint has the grid's final layout), since viafrei-web #258 the place block's fuel script (a kept place's cards put in by the island need it), since the 20-minute refresh moved from a meta refresh into a script (the meta form only under noscript) its reload, since the live fuel examples (owner 2026-12-02) the fuel slots' one script, since #1181 the starred road's commute card's, since #1180 the desktop dashboard's, since #1174 the bottom bar's fallback, the board's, since #564 the place block's and the render-then-fill filler's, since #1003 the endpoint chip's copy, since #939 the place cards' in-place refresh, since #707 the SID gate's, since 2.4.4 (review B2) the charging filter's submit, since #1088 the place headline's, since 2.4.6 the station search's type-ahead, since #1186 the recent places' kinds, all inline under this request's nonce — and the nonce policy with no Google origin (#404)", async () => {
     const { page, seen, headers } = await open(NO_TAG_PORT, "/de");
     const csp = headers["content-security-policy"] ?? "";
     const nonce = /'nonce-([A-Za-z0-9_-]+)'/.exec(csp)?.[1] ?? "";
@@ -220,6 +220,8 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
       { src: null, nonce },
       { src: null, nonce },
       { src: null, nonce },
+      { src: null, nonce },
+      // #267: the desktop heat strip's mover, inline right after the national band (`deskHeatScript()`)
       { src: null, nonce },
     ]);
     // and the JSON-LD data block (#531), which runs nothing, carries the same nonce
