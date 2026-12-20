@@ -81,7 +81,7 @@ async function renderAndKeep(p: Page): Promise<{ readonly html: string; readonly
     locals,
   });
   const perVisitor = locals.perVisitor === true;
-  const kept = keepRendered({ method: "GET", url, mapPlatform: "other", cls: "search", perVisitor, status: 200, headers: new Headers({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }), cookie: false, raw: html, nonce: "n", flags: { hasScript: true, hasForm: false, clarityPage: false } });
+  const kept = keepRendered({ method: "GET", url, mapPlatform: "other", cls: "search", perVisitor, status: 200, headers: new Headers({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }), cookie: false, raw: html, nonce: "n", flags: { hasScript: true, hasForm: false, clarityPage: false, preloadSheet: null } });
   return { html, perVisitor, kept };
 }
 const replayed = (path: string): number => verifiedReplay({ method: "GET", url: new URL(`${ORIGIN}${path}`), mapPlatform: "other", cls: "search", response: new Response(null, { status: 503, headers: { [DEGRADED_HEADER]: "1" } }) }).response.status;

@@ -36,5 +36,7 @@ declare namespace App {
     sheetLate?: boolean;
     /** True where the late hold also waits for the page's late scripts (`lib/late-sheet.ts`, `WEB_LATE_HOLD_GATE_PAGES`). */
     sheetGate?: boolean;
+    /** The stylesheet `Base.astro` preloads in its head, null on a lab page type: the page's `Link` header (`lib/early-hints.ts`). */
+    preloadSheet?: string | null;
   }
 }
