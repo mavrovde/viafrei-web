@@ -2,6 +2,25 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.17.0](https://github.com/mavrovde/viafrei-web/compare/v0.16.3...v0.17.0) (2026-12-20)
+
+
+### Added
+
+* **head:** Link preload header for Cloudflare Early Hints ([#266](https://github.com/mavrovde/viafrei-web/issues/266)) ([fbd8f83](https://github.com/mavrovde/viafrei-web/commit/fbd8f834d68faf4a39fb7dee4f4c56b5881437f6))
+* take packages/design, replay recorded app answers ([#53](https://github.com/mavrovde/viafrei-web/issues/53)) ([#268](https://github.com/mavrovde/viafrei-web/issues/268)) ([f61a39b](https://github.com/mavrovde/viafrei-web/commit/f61a39b4ec458b4bc241f50ac5c9828baaaf3b4b))
+
+
+### Fixed
+
+* **motorway:** the messages card shows the API's translation on non-German pages ([#105](https://github.com/mavrovde/viafrei-web/issues/105)) ([#263](https://github.com/mavrovde/viafrei-web/issues/263)) ([978ead9](https://github.com/mavrovde/viafrei-web/commit/978ead9617e0fc8dc5435bcce74d1cca67f9e9fe))
+* **plan-gate:** map viafrei-api 2.16.1, bind accepted scans to queryIds ([#63](https://github.com/mavrovde/viafrei-web/issues/63)) ([#265](https://github.com/mavrovde/viafrei-web/issues/265)) ([db8cdee](https://github.com/mavrovde/viafrei-web/commit/db8cdeed191e9916d65804b27b5865a2437d4357))
+
+
+### Changed
+
+* **lcp:** no desktop paint hold, consent after main content, station hold off ([#267](https://github.com/mavrovde/viafrei-web/issues/267)) ([1229e36](https://github.com/mavrovde/viafrei-web/commit/1229e36816f647a753198396ad6a2887bd0156cf))
+
 ## [0.16.3](https://github.com/mavrovde/viafrei-web/compare/v0.16.2...v0.16.3) (2026-12-20)
 
 
