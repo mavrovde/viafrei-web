@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.17.2](https://github.com/mavrovde/viafrei-web/compare/v0.17.1...v0.17.2) (2026-12-20)
+
+
+### Fixed
+
+* **home:** the heat strip's mover stands inside the ask column, so the phone's line above the connect block comes back ([#267](https://github.com/mavrovde/viafrei-web/issues/267)) ([#271](https://github.com/mavrovde/viafrei-web/issues/271)) ([d80dd1d](https://github.com/mavrovde/viafrei-web/commit/d80dd1d1a4500f7fed822f04fa841679ead3445b))
+
 ## [0.17.1](https://github.com/mavrovde/viafrei-web/compare/v0.17.0...v0.17.1) (2026-12-20)
 
 
