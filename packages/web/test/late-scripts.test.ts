@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { SECURITY_HEADERS } from "../src/security/csp.js";
-import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
+import { INLINE_SCRIPTS, type InlineScriptName } from "../src/lib/inline-scripts.js";
 import { LATE_SCRIPTS_CACHE, LATE_SCRIPTS_ROUTE, STAYS_INLINE, lateScriptsFile, lateScriptsFileText, lateScriptsRewriter, lateScriptsSrc, lateScriptsVersion, queuedCall } from "../src/lib/late-scripts.js";
 import { lateSheetScript } from "../src/lib/late-sheet.js";
 
@@ -34,15 +34,16 @@ describe("lib/late-scripts: the scripts below the hold as one file", () => {
     }
   });
 
-  it("the file carries every build function but the island's (its own file) and the desk's (the desktop's paint gate waits for it)", () => {
+  it("the file carries every build function but the island's (its own file) and the desk's and the home heat strip's (the first paint's folds and the home's band wait for them)", () => {
     const text = lateScriptsFileText();
-    expect([...STAYS_INLINE].sort((a, b) => a.localeCompare(b))).toEqual(["desk", "island"]);
+    expect([...STAYS_INLINE].sort((a, b) => a.localeCompare(b))).toEqual(["desk", "deskheat", "island"]);
     for (const [n, fn] of Object.entries(INLINE_SCRIPTS)) {
-      if (n === "island" || n === "desk") expect(text, n).not.toContain(fn);
+      if (STAYS_INLINE.has(n as InlineScriptName)) expect(text, n).not.toContain(fn);
       else expect(text, n).toContain(`${n}:${fn}`);
     }
     // the desk's script is left in the page
     expect(queuedCall(call("desk", "1"))).toBeNull();
+    expect(queuedCall(call("deskheat", "1"))).toBeNull();
   });
 
   it("a build function called with arguments becomes its queued call; any other script is none", () => {

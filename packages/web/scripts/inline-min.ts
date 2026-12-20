@@ -15,7 +15,7 @@
  *   npm run web:inline        (VF_INLINE_WRITE=1 vitest run packages/web/test/inline-scripts.test.ts)
  */
 import { ACTION_BAR_JS } from "../src/lib/action-bar.js";
-import { DESK_JS } from "../src/lib/desk.js";
+import { DESK_HEAT_JS, DESK_JS } from "../src/lib/desk.js";
 import { transformSync } from "esbuild";
 import { placeIsland } from "../src/location/island.js";
 import { askAgain } from "../src/lib/fragment-retry.js";
@@ -50,6 +50,7 @@ export function inlineSources(): Readonly<Record<InlineScriptName, string>> {
     placehead: `(${PLACEHEAD_JS})`,
     actionbar: `(${ACTION_BAR_JS})`,
     desk: `(${DESK_JS})`,
+    deskheat: `(${DESK_HEAT_JS})`,
     suggest: `(function () {\n${SUGGEST_JS}\n})`,
     near: `(function (C) {\n${NEAR_JS}\n})`,
     lmap: `(function (C) {\n${LIVE_MAP_JS}\n})`,
