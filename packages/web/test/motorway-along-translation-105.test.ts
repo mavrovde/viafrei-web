@@ -144,6 +144,13 @@ describe("the messages card's translated detail (viafrei-api#105 A1)", () => {
     );
   });
 
+  it("has no line for a message whose detail is absent, not a text, or white space alone (messageTextHtml says null)", () => {
+    for (const detail of [undefined, null, 7, "", "  \n\t "]) {
+      expect(messageDetailHtml("en", "A101", { detail, detailTranslation: done }, 0)).toEqual({ line: "", fold: "" });
+      expect(messageDetailHtml("en", "A101", { detail, detailTranslation: { state: "pending", language: "en", machine: false, text: null } }, 0)).toEqual({ line: "", fold: "" });
+    }
+  });
+
   it("reads the translation's fields defensively and keeps a done one with no text off the page", () => {
     expect(
       detailTranslationOf({

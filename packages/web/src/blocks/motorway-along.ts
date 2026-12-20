@@ -141,9 +141,10 @@ export function detailTranslationOf(m: Record<string, unknown>): MessageTranslat
  * translates nothing here (no translation, or none): the row then reads as it did before the translation.
  */
 export function messageDetailHtml(lang: Lang, road: string, m: Record<string, unknown>, k: number): { readonly line: string; readonly fold: string } {
-  const detail = str(m["detail"]);
   const tr = detailTranslationOf(m);
-  if (lang === "de" || detail === null || tr === null || tr.state === "none") return { line: "", fold: "" };
+  if (lang === "de" || tr === null || tr.state === "none") return { line: "", fold: "" };
+  // a message with no detail (absent, or white space alone) has no line: `messageTextHtml` says null
+  const detail = typeof m["detail"] === "string" ? m["detail"] : null;
   const said = messageTextHtml(lang, { description: detail, descriptionTranslation: tr, road, kind: strOr(m["kind"], "other") as Situation["kind"] }, `${motorwayPath("de", road)}#mw-m${String(k)}`);
   return said === null ? { line: "", fold: "" } : { line: `<span class="pcard__sub">${said.line}</span>`, fold: said.fold };
 }
