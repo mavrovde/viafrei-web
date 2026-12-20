@@ -56,8 +56,12 @@ describe("#1180: what a desktop folds", () => {
     const heat = home.indexOf("<script is:inline set:html={deskHeatScript()} />");
     expect(band).toBeGreaterThan(0);
     expect(heat).toBeGreaterThan(band);
-    // right after the band's column closes: nothing is parsed between the band and its move
-    expect(home.slice(band, heat)).toMatch(/^<NationalBand [^\n]*\/>\n {2}<\/div>\n(?: {2}\{\/\*[^]*?\*\/\}\n)? {2}$/u);
+    // right after the band's column closes, as the next column's first child: nothing is parsed between the band and its move
+    expect(home.slice(band, heat)).toMatch(/^<NationalBand [^\n]*\/>\n {2}<\/div>\n {2}<div class="desk__col desk__col--ask">\n(?: {2}\{\/\*[^]*?\*\/\}\n)? {2}$/u);
+    // and never between the two columns: the phone's line above the connect block is a rule on the band's column and the
+    // ask column standing side by side (`.desk__col--now:has(…) + .desk__col--ask`); v0.17.1's visual gate, the home 1 px short
+    expect(home).toMatch(/<\/div>\n {2}<div class="desk__col desk__col--ask">/u);
+    expect(readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8")).toContain(".desk--home > .desk__col--now:has(> .block:last-child) + .desk__col--ask > .desk__stick > .block:first-child { border-top: 1px solid var(--line); }");
     expect(home.indexOf("{deskScript(homeDesk(lang))}")).toBeGreaterThan(heat);
     expect(deskHeatScript()).toBe(`(${INLINE_SCRIPTS.deskheat})(${JSON.stringify({ move: HOME_HEAT_MOVES })});`);
     expect(DESK_HEAT_JS).toContain('root.setAttribute("data-desk-heat", "");');
