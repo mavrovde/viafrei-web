@@ -116,7 +116,9 @@ A version tag is never reused, moved or deleted:
   and 0.15.5 carries both fixes; 0.16.2 stopped in the browser jobs on the home's script count, one
   higher with the place block's fuel script of #258, and 0.16.3 carries the count; 0.17.0 stopped
   in the browser jobs on the same count, one higher with the desktop heat strip's mover of #267, and
-  0.17.1 carries the count).
+  0.17.1 carries the count; 0.17.1 stopped
+  in `Web visual` on the home 1 px short at 375 and 768, the same script standing between the band's
+  and the ask column and so breaking the phone's line above "Loslegen", and 0.17.2 puts it inside the ask column).
 
 Rollback is the deployment's: it deploys the previous image digest. This repository never
 re-tags an older image as `latest`.

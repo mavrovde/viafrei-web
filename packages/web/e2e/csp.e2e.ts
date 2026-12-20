@@ -221,7 +221,7 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
       { src: null, nonce },
       { src: null, nonce },
       { src: null, nonce },
-      // #267: the desktop heat strip's mover, inline right after the national band (`deskHeatScript()`)
+      // #267: the desktop heat strip's mover, inline right after the national band, the ask column's first child (`deskHeatScript()`)
       { src: null, nonce },
     ]);
     // and the JSON-LD data block (#531), which runs nothing, carries the same nonce

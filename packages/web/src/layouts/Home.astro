@@ -103,10 +103,11 @@ const sprite = here.place === null ? "" : iconSprite(here.place.html);
   <div class="desk__col desk__col--now">
   <NationalBand lang={lang} tiles={tiles} motorwayTop={top.kind === "ok" ? top.html : null} stationTop={stationTop.html} />
   </div>
-  {/* LCP 1: the heat strip's two lists and the live map's slot moved into the middle column as soon as the band is parsed
-      (from 1024 px; the band waits unseen for it, the first row does not) */}
-  <script is:inline set:html={deskHeatScript()} />
   <div class="desk__col desk__col--ask">
+  {/* LCP 1: the heat strip's two lists and the live map's slot moved into the middle column as soon as the band is parsed
+      (from 1024 px; the band waits unseen for it, the first row does not). Inside this column, not between the two:
+      the phone's line above "Loslegen" is drawn by a rule on the band's column and this one standing side by side */}
+  <script is:inline set:html={deskHeatScript()} />
   {/* #1195: the column stretches over its row and this inner box sticks in it, so it ends with the row */}
   <div class="desk__stick">
   <Start lang={lang} />
