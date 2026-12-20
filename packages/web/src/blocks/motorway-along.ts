@@ -7,14 +7,17 @@
  *
  * A part the answer could not give (`unavailable`, `timeout`) says so in its card where today's page does (messages,
  * lorry); a part withheld from the key, or absent, has no card; nothing is guessed. A publisher's German words stay on
- * the German page; a translated page says what kind of row it is and where the wording is.
+ * the German page; a translated page says what kind of row it is and where the wording is, and a message's detail in the
+ * page's language once the API's translation is made (`detailTranslation`, viafrei-api#105 A1), "Text only in German ·
+ * translation pending" while it is made, linked to the same row on the German page.
  */
 import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { footnoteHtml, sourceNames, weekdayWhen, whereHtml, type Situation } from "./entry.js";
+import { footnoteHtml, messageTextHtml, sourceNames, translatedNoteHtml, weekdayWhen, whereHtml, type MessageTranslation, type Situation } from "./entry.js";
+import { motorwayPath } from "../site/motorways.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, listHtml } from "./motorway-card.js";
 import { junctionAnchor } from "./motorway-first.js";
@@ -124,8 +127,30 @@ export function coverageHtml(lang: Lang, sight: readonly Record<string, unknown>
   return `<p class="motorway__note">${esc(fill(c.coverage, { held: held.join(", ") }))}${missing.length === 0 ? "" : ` ${esc(fill(c.coverageMissing, { missing: missing.join(", ") }))}`}</p>`;
 }
 
-/** One message: what, where (its junction linked to the route), when, the delay and the folded copies, the German wording on the German page, and who else told it. */
-function messageRow(lang: Lang, r: BlockRead, m: Record<string, unknown>, k: number, now: Date): string {
+/** The API's translation of a message's detail (`MessageTranslation`), or null when the answer carries none. */
+export function detailTranslationOf(m: Record<string, unknown>): MessageTranslation | null {
+  const t = m["detailTranslation"];
+  if (!isObj(t) || (t["state"] !== "done" && t["state"] !== "pending" && t["state"] !== "none")) return null;
+  return { state: t["state"], language: strOr(t["language"], ""), machine: t["machine"] === true, text: typeof t["text"] === "string" ? t["text"] : null };
+}
+
+/**
+ * A message's detail on a page in another language than German (viafrei-api#105 A1): the API's translation, marked
+ * automatic and linked to the row's German original, or, while it is made, the German-only line marked pending
+ * (`messageTextHtml`, the place cards' own). Empty on the German page, for a message with no detail, and when the API
+ * translates nothing here (no translation, or none): the row then reads as it did before the translation.
+ */
+export function messageDetailHtml(lang: Lang, road: string, m: Record<string, unknown>, k: number): { readonly line: string; readonly fold: string } {
+  const tr = detailTranslationOf(m);
+  if (lang === "de" || tr === null || tr.state === "none") return { line: "", fold: "" };
+  // a message with no detail (absent, or white space alone) has no line: `messageTextHtml` says null
+  const detail = typeof m["detail"] === "string" ? m["detail"] : null;
+  const said = messageTextHtml(lang, { description: detail, descriptionTranslation: tr, road, kind: strOr(m["kind"], "other") as Situation["kind"] }, `${motorwayPath("de", road)}#mw-m${String(k)}`);
+  return said === null ? { line: "", fold: "" } : { line: `<span class="pcard__sub">${said.line}</span>`, fold: said.fold };
+}
+
+/** One message: what, where (its junction linked to the route), when, the delay and the folded copies, the German wording on the German page (on another page its translated detail), and who else told it. */
+function messageRow(lang: Lang, road: string, r: BlockRead, m: Record<string, unknown>, k: number, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.messages;
   const kinds = c.kinds as Readonly<Record<string, string>>;
   const kind = `<strong>${esc(kinds[strOr(m["kind"], "other")] ?? c.kinds.other)}</strong>`;
@@ -140,7 +165,8 @@ function messageRow(lang: Lang, r: BlockRead, m: Record<string, unknown>, k: num
   const words = [...new Set([m["title"], m["place"], m["detail"]].map(str).filter((x): x is string => x !== null).map((x) => x.trim()))].join(" — ");
   const author = str(m["authorFamily"]) ?? strOr(m["sourceFamily"], "");
   const authorName = sourceNames(r.meta.attribution, author)[0] ?? author;
-  const wording = lang === "de" && words !== "" ? `<span class="pcard__sub">${fillHtml(c.wording, { source: nameHtml(authorName) })} <q lang="de">${esc(words)}</q></span>` : "";
+  const translated = messageDetailHtml(lang, road, m, k);
+  const wording = lang === "de" && words !== "" ? `<span class="pcard__sub">${fillHtml(c.wording, { source: nameHtml(authorName) })} <q lang="de">${esc(words)}</q></span>` : translated.line;
   const credited = Array.isArray(m["creditedFamilies"]) ? (m["creditedFamilies"] as unknown[]).filter((x): x is string => typeof x === "string") : [];
   // a family the answer credits no line to is named by its family, as today's `sourceTitle` falls back to the id
   const others = [...new Set(credited.filter((f) => f !== author && f !== m["sourceFamily"] && f !== "bast_lcl").flatMap((f) => { const t = sourceNames(r.meta.attribution, f); return t.length === 0 ? [f] : t; }))];
@@ -157,6 +183,7 @@ function messageRow(lang: Lang, r: BlockRead, m: Record<string, unknown>, k: num
     (map === "" ? "" : `<span class="entry__l entry__src">${map}</span>`) +
     wording +
     also +
+    translated.fold +
     `</div></li>`
   );
 }
@@ -178,9 +205,12 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
   const toldN = numOr(p["toldByLand"], 0);
   const told = toldN > 0 ? `<p class="motorway__note">${esc(fill(m.toldByLand, { n: toldN }))}</p>` : "";
   const cut = p["truncated"] === true ? `<p class="motorway__note">${esc(m.truncated)}</p>` : "";
-  const body = listed.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list">${listed.map((x, k) => messageRow(lang, r, x, k, now)).join("")}</ul>`;
+  const body = listed.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list">${listed.map((x, k) => messageRow(lang, road, r, x, k, now)).join("")}</ul>`;
   const credits = creditsFor(lang, r, familiesOf(listed, ["sourceFamily", "creditedFamilies"]));
-  return cardHtml(lang, "messages", title, items.length, freshHtml(lang, r, now), body + german + told + cut + coverageHtml(lang, sight) + credits);
+  // the translation's note under the list when a row shows one (ours, automatic, the German binding, the models' credit)
+  const note = translatedNoteHtml(lang, listed.map((x) => ({ descriptionTranslation: str(x["detail"]) === null ? null : detailTranslationOf(x) })));
+  const translatedNote = note === null ? "" : `<p class="motorway__note">${note}</p>`;
+  return cardHtml(lang, "messages", title, items.length, freshHtml(lang, r, now), body + german + translatedNote + told + cut + coverageHtml(lang, sight) + credits);
 }
 
 // ---------------------------------------------------------------------------
