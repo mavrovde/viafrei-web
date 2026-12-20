@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.17.1](https://github.com/mavrovde/viafrei-web/compare/v0.17.0...v0.17.1) (2026-12-20)
+
+
+### Tests
+
+* **csp:** the home holds seventeen scripts since [#267](https://github.com/mavrovde/viafrei-web/issues/267) (the desktop heat strip's mover) ([#269](https://github.com/mavrovde/viafrei-web/issues/269)) ([4f5bf48](https://github.com/mavrovde/viafrei-web/commit/4f5bf485e1520e2c12e8c163e5a9187f01f18d8a))
+
 ## [0.17.0](https://github.com/mavrovde/viafrei-web/compare/v0.16.3...v0.17.0) (2026-12-20)
 
 
