@@ -83,10 +83,23 @@ async function open(path: string, cut: readonly string[]): Promise<{ page: Page;
   page.setDefaultTimeout(10_000);
   // the page's layout shifts from its first paint on, as the browser reports them (CLS: none after an input)
   await page.addInitScript(() => {
-    const w = window as unknown as { vfShift: number };
+    type Src = { node: Node | null; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly };
+    const w = window as unknown as { vfShift: number; vfShiftSrc: string[] };
     w.vfShift = 0;
+    w.vfShiftSrc = [];
+    const name = (n: Node | null): string => {
+      if (!(n instanceof Element)) return n?.nodeName ?? "?";
+      const own = `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : ""}${n.classList.length > 0 ? `.${[...n.classList].join(".")}` : ""}`;
+      const up = n.parentElement;
+      return up ? `${up.tagName.toLowerCase()}${up.id ? `#${up.id}` : ""}${up.classList.length > 0 ? `.${[...up.classList].join(".")}` : ""} > ${own}` : own;
+    };
     new PerformanceObserver((l) => {
-      for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) w.vfShift += e.value;
+      for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean; startTime: number; sources: Src[] }[]) {
+        if (e.hadRecentInput) continue;
+        w.vfShift += e.value;
+        // which boxes moved (the browser's own sources), for the failure's message
+        for (const s of e.sources) w.vfShiftSrc.push(`${e.value.toFixed(3)}@${String(Math.round(e.startTime))}ms ${name(s.node)} y${String(Math.round(s.previousRect.y))}->${String(Math.round(s.currentRect.y))} h${String(Math.round(s.previousRect.height))}->${String(Math.round(s.currentRect.height))}`);
+      }
     }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto(url(path), { waitUntil: "domcontentloaded" });
@@ -156,8 +169,13 @@ describe("the dashboard paints at once, laid out (LCP 1: no paint gate)", () => 
         await page.waitForTimeout(PAST_MS);
         expect(await page.evaluate(() => document.querySelector(".desk")?.hasAttribute("data-desk-on") ?? false)).toBe(true);
         expect((await hiddenInGrid(page, null)).hidden).toBe(0);
-        const shift = await page.evaluate(() => (window as unknown as { vfShift: number }).vfShift);
-        expect(shift, "layout shift").toBeLessThan(CLS_MAX);
+        const { shift, src } = await page.evaluate(() => {
+          const w = window as unknown as { vfShift: number; vfShiftSrc: string[] };
+          return { shift: w.vfShift, src: w.vfShiftSrc };
+        });
+        // the measured value, one line per page, for the run's record
+        console.log(`CLS ${path} ${shift.toFixed(4)}`);
+        expect(shift, `layout shift, its sources: ${src.join(" | ")}`).toBeLessThan(CLS_MAX);
       } finally {
         await page.context().close();
       }

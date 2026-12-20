@@ -2234,6 +2234,10 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--station > .desk__top { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
   .desk--station > .desk__top > * { grid-column: 1; min-width: 0; }
   .desk--station > .desk__top > .wrap, .desk--station .stpage, .desk--station .stlive { display: contents; }
+  /* LCP 1: the page head's H1 and first block in the left column by name, not by auto-placement: before the sheet the
+     nearby card (the right column's sticky cell) is held back, so the first block flowed into the free right cell beside
+     the H1 and jumped to the left when the sheet came (desktop station CLS 0.351) */
+  .desk--station > .desk__top > .wrap > * { grid-column: 1; min-width: 0; }
   .desk--station :is(.stpage, .stlive) > * { grid-column: 1; min-width: 0; margin-block: 0 var(--s-2); }
   /* owner 2026-11-15, "compact desktop" (the eight-screen budget): the station's own cards a little tighter than a phone's */
   .desk--station .stpage__card { padding-block: var(--s-3); }

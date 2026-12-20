@@ -155,6 +155,9 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
     expect(css).toMatch(/\.star__btn\s*\{[^}]*min-height:\s*44px/);
     // from 1024 px a star the desk will move under the nearby stops' map takes no room before the sheet either
     expect(css).toMatch(/@media \(min-width:\s*1024px\)[^@]*\.desk--station \.star\[data-desk-move\]:not\(#pcard-station-nearby>\*\)\{display:none\}/);
+    // LCP 1: the page head's children are placed in the left column before the sheet holds back the nearby card (no gate
+    // hides the grid now): left to auto-placement the first block took the free right cell, then jumped (CLS 0.351)
+    expect(css).toMatch(/@media \(min-width:\s*1024px\)[^@]*\.desk--station>\.desk__top>\.wrap>\*\{grid-column:1;min-width:0\}/);
   }, 60_000);
 
   it("each lab page type carries the shell's rules and its own, never another type's: its head is lighter than every type's together", async () => {
