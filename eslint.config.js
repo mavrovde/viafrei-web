@@ -9,8 +9,8 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   // `packages/web/build/` is that workspace's tsc output (Astro owns its
   // `dist/`), and `packages/web/.astro/` is Astro's generated type directory.
-  // `.pinned/` is the released viafrei-app the tests read (scripts/pinned-app.sh):
-  // compiled code of another repository, never ours to lint.
+  // `.pinned/` is the released viafrei-database's migrations the tests read
+  // (scripts/pinned-database.sh): another repository's files, never ours to lint.
   { ignores: ["**/dist/**", "**/node_modules/**", "**/coverage/**", ".pinned/**", "build/**", "packages/web/build/**", "packages/web/.astro/**", "zap-report/**"] },
   ...tseslint.configs.recommendedTypeChecked,
   {

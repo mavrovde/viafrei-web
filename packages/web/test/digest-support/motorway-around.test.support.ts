@@ -1,10 +1,13 @@
+import { type AppAny } from "../app-reference.js";
+type MotorwayItem = AppAny;
+type MotorwayJunction = AppAny;
+type MotorwayPage = AppAny;
+type LinePoint = AppAny;
+type MotorwayParkingItem = AppAny;
 /**
  * #890: a synthetic straight motorway for the around rule's tests — 21 points due north along 9.5° E,
  * every fifth a rest area, point 10 an Autobahnkreuz. Shared by the rule's and the renderer's tests.
  */
-import type { MotorwayItem, MotorwayJunction, MotorwayPage } from "../../../../.pinned/app/packages/digest/dist/src/analysis/motorway.js";
-import type { LinePoint } from "../../../../.pinned/app/packages/digest/dist/src/analysis/motorway-view.js";
-import type { MotorwayParkingItem } from "../../../../.pinned/app/packages/digest/dist/src/analysis/motorway-layers.js";
 
 export const NOW = new Date("2026-10-21T08:00:00Z");
 /** 21 points due north along 9.5° E, 0.05° apart (~5.56 km); every fifth a rest area; point 10 an Autobahnkreuz. */

@@ -5,15 +5,15 @@
  * lives in `site.css` (through `Base.astro`) beside `.mwc-roads`, and the digest's caption no longer says "without the
  * street network", which is false wherever streets are drawn.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { L10N_PACKS, appSource } from "./app-source.js";
 
 const STYLES = join(import.meta.dirname, "..", "src", "styles");
 const site = readFileSync(join(STYLES, "site.css"), "utf8");
 const base = readFileSync(join(import.meta.dirname, "..", "src", "layouts", "Base.astro"), "utf8");
-const L10N = join(import.meta.dirname, "..", "..", "..", ".pinned", "app", "packages", "digest", "dist", "src", "presentation", "l10n");
-const MAP = readFileSync(join(import.meta.dirname, "..", "..", "..", ".pinned", "app", "packages", "digest", "dist", "src", "presentation", "map-context.js"), "utf8");
+const MAP = appSource("packages/digest/src/presentation/map-context.ts")!;
 
 /** Each catalogue's map caption after #1099: the old "without the street network" phrase is false wherever streets are drawn. */
 const CAPTIONS: Readonly<Record<string, string>> = {
@@ -57,11 +57,11 @@ describe("#1099: the streets are stroked lines, never filled shapes", () => {
   });
 
   it("every catalogue's map caption is exactly its own schematic-map sentence, with no claim about streets", () => {
-    const files = readdirSync(L10N).filter((f) => /^[a-z]{2}\.js$/.test(f));
-    expect(files.length).toBe(22);
-    expect(Object.keys(CAPTIONS).sort()).toEqual(files.map((f) => f.slice(0, 2)).sort());
+    const langs = Object.keys(L10N_PACKS);
+    expect(langs.length).toBe(22);
+    expect(Object.keys(CAPTIONS).sort()).toEqual(langs.sort());
     for (const [lang, caption] of Object.entries(CAPTIONS)) {
-      const text = readFileSync(join(L10N, `${lang}.js`), "utf8");
+      const text = appSource(L10N_PACKS[lang]!)!;
       const found = /map: \{ title: "[^"]*", desc: "[^"]*", caption: "([^"]*)"/u.exec(text)?.[1];
       expect(found, lang).toBe(caption);
     }

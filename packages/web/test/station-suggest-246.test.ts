@@ -8,12 +8,13 @@
  *    search's station kind from viafrei-api, a 502 when it does not answer — never stored.
  */
 import { describe, expect, it } from "vitest";
-import { stationSearchForm } from "../../../.pinned/app/packages/digest/dist/src/presentation/station-top-html.js";
 import { stationSuggestRoute } from "../src/lib/fragment-route.js";
 import { stationTopError } from "../src/lib/station-top.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
+import { appReference } from "./app-reference.js";
+const { stationSearchForm } = await appReference(import.meta.url, "digest:src/presentation/station-top-html.js");
 
 describe("the home block's station search is the digest's own form (2.4.6 review 1)", () => {
   for (const lang of LIVE_LANGS) {

@@ -5,11 +5,12 @@
  */
 import { runInNewContext } from "node:vm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { renderSuggestions } from "../../../.pinned/app/packages/digest/dist/src/presentation/place-suggest-html.js";
-import { resetStationSlugs, setStationSlugs } from "../../../.pinned/app/packages/digest/dist/src/analysis/station-slugs.js";
 import { cellKey } from "../src/location/ladder.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 import { RECENT_KINDS_JS, RECENT_STATION_M, recentKindsScript } from "../src/lib/recent-kinds.js";
+import { appReference } from "./app-reference.js";
+const { renderSuggestions } = await appReference(import.meta.url, "digest:src/presentation/place-suggest-html.js");
+const { resetStationSlugs, setStationSlugs } = await appReference(import.meta.url, "digest:src/analysis/station-slugs.js");
 
 const KEY = "viafrei.place.recent";
 const HBF = { slug: "eschweiler-hbf", ifopt: "de:05334:1186", name: "Eschweiler Hbf", lat: 50.8168, lon: 6.2466 };

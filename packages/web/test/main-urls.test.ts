@@ -13,7 +13,6 @@ import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { exitSlug } from "@viafrei/ingest";
 import { readFileSync } from "node:fs";
 import { startApiMockServer, type ApiMockServer } from "./api-mock-server.js";
 import { RELEASE_A, snapshotOf, withAddedFields, type MockReply } from "./api-mock.js";
@@ -26,6 +25,8 @@ import { LIVE_LANGS, pageAt, type Lang } from "../src/site/pages.js";
 import { POPULAR_PLACES, popularSlug } from "../src/site/places.js";
 import { ROUTE_WORDS, hasInternalId, isSlug } from "../src/site/slug.js";
 import { PAGES_SITEMAP, motorwaysLangXml, motorwaysSitemap, placesLangXml, placesSitemap } from "../src/site/sitemaps.js";
+import { appReference } from "./app-reference.js";
+const { exitSlug } = await appReference(import.meta.url, "@viafrei/ingest");
 
 const URLS = mainUrls();
 const declared = new Set([...robotsTxt().matchAll(/^Sitemap: (\S+)$/gmu)].map((m) => m[1]!));

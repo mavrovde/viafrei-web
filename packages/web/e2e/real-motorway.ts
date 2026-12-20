@@ -1,3 +1,5 @@
+import { appReference } from "../test/app-reference.js";
+const { CHARGING_LIVENESS_SQL, FEEDS_CHECKED_SQL, MOTORWAY_CAMERAS_SQL, MOTORWAY_CHARGING_SQL, MOTORWAY_FUEL_SQL, MOTORWAY_NEARBY_OSM_SQL, MOTORWAY_NRW_PR_SQL, MOTORWAY_OSM_PARKING_SQL, MOTORWAY_PARKING_SQL, MOTORWAY_ROAD_FORECAST_SQL, MOTORWAY_TRUCKLOUNGE_SQL, MOTORWAY_KIND_SOURCES, MOTORWAY_WARNINGS_SQL } = await appReference(import.meta.url, "@viafrei/digest");
 /**
  * The motorway page's service layers for the shell's browser fixture (#716,
  * 2.1.15): the rows the digest's corridor statements answer, in the shapes
@@ -14,21 +16,6 @@
  * The fuel rows are invented prices of invented stations: no Tankerkönig
  * datum is committed (M14).
  */
-import {
-  CHARGING_LIVENESS_SQL,
-  FEEDS_CHECKED_SQL,
-  MOTORWAY_CAMERAS_SQL,
-  MOTORWAY_CHARGING_SQL,
-  MOTORWAY_FUEL_SQL,
-  MOTORWAY_NEARBY_OSM_SQL,
-  MOTORWAY_NRW_PR_SQL,
-  MOTORWAY_OSM_PARKING_SQL,
-  MOTORWAY_PARKING_SQL,
-  MOTORWAY_ROAD_FORECAST_SQL,
-  MOTORWAY_TRUCKLOUNGE_SQL,
-  MOTORWAY_KIND_SOURCES,
-  MOTORWAY_WARNINGS_SQL,
-} from "@viafrei/digest";
 
 /**
  * The police/Land messages' and the bridges' ledger keys, read from the registry (never typed): production checks them

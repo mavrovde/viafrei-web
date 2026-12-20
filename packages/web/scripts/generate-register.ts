@@ -21,7 +21,8 @@
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, MTSK_NOTE_SOURCE, licenceTextFor } from "@viafrei/ingest";
+import { appReference } from "../test/app-reference.js";
+const { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, MTSK_NOTE_SOURCE, licenceTextFor } = await appReference(import.meta.url, "@viafrei/ingest");
 
 /**
  * The register ids the 1.6 tiles may cite (#375 tile table). An id outside

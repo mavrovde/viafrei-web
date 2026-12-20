@@ -5,8 +5,9 @@
  * `sampleStations`, its window the answer's `sampleFrom` to `sampleTo`, each grade's last seen price its `newestPriceAt`.
  */
 import { readFileSync } from "node:fs";
-import { fuelAttribution, FUEL_BOARD_PER_LAND as PLATFORM_PER_LAND, type renderFuelBoard, seen } from "@viafrei/digest";
 import { FUEL_STALE_AFTER_S, fuelBoardOf, type FuelBoard } from "../src/blocks/fuel-board.js";
+import { appReference, type AppAny } from "./app-reference.js";
+const { fuelAttribution, FUEL_BOARD_PER_LAND: PLATFORM_PER_LAND, seen } = await appReference(import.meta.url, "@viafrei/digest");
 
 export const FIXTURE = JSON.parse(readFileSync(new URL("./fixtures/fuel-board.json", import.meta.url), "utf8")) as Record<string, unknown>;
 export const board = (envelope: unknown = FIXTURE): FuelBoard => {
@@ -16,7 +17,7 @@ export const board = (envelope: unknown = FIXTURE): FuelBoard => {
 };
 
 /** The digest's report for this answer, as its reads would have built it. */
-export function reportOf(b: FuelBoard): Parameters<typeof renderFuelBoard>[0] {
+export function reportOf(b: FuelBoard): AppAny {
   const now = new Date(Date.parse(b.meta.generatedAt));
   const at = (x: string): Date => new Date(Date.parse(x));
   const town = (t: { readonly ags: string; readonly name: string } | null) => (t === null ? null : { ags: t.ags, name: t.name });
@@ -63,6 +64,6 @@ export function reportOf(b: FuelBoard): Parameters<typeof renderFuelBoard>[0] {
       heldSeconds: b.heldSeconds,
       gazetteerAttribution: gazetteer === undefined ? null : { licenceId: "bkg_gvisys", text: gazetteer.text, url: gazetteer.sourceUrl, purposeLimited: false },
     },
-  } as unknown as Parameters<typeof renderFuelBoard>[0];
+  } as unknown as AppAny;
 }
 

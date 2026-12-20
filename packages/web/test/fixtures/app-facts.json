@@ -1,7 +1,7 @@
 {
   "$comment": "This repository's issue 53: the facts the agreement tests assert about the app's source, recorded once from the compiled module of the app release named below, never read from the app or its image. contains: verbatim excerpts of the module; within: verbatim excerpts inside one function's body; absent: patterns the module's code (comments removed) did not match. sha256 is the recorded module's. Written and checked by scripts/record-app-facts.ts, never by hand.",
   "app": "viafrei-app 2.6.65",
-  "recorded": "2026-12-17",
+  "recorded": "2026-12-20",
   "files": {
     "packages/digest/src/analysis/spot.ts": {
       "contains": [
@@ -14,7 +14,8 @@
     },
     "packages/digest/src/presentation/motorway-layers-html.ts": {
       "contains": [
-        "cls: \"motorway__fuel vf-noclarity\","
+        "cls: \"motorway__fuel vf-noclarity\",",
+        "`<form class=\"motorway__filter\" method="
       ],
       "compiled": "packages/digest/dist/src/presentation/motorway-layers-html.js",
       "sha256": "0c1dd51d23a12446f89f7c49fdfe7554aa8af33ac736da8e1ece99632b3ffcf9"
@@ -122,6 +123,248 @@
       ],
       "compiled": "packages/ingest/dist/platform/site-visits.js",
       "sha256": "cb351817444f43c61d9dd03473aafeb2668ef14a42d6fae31b69d09225fc3b64"
+    },
+    "packages/digest/src/presentation/motorway-extras-html.ts": {
+      "contains": [
+        "${endpointChipOf(lang, \"motorway\")}"
+      ],
+      "absent": [
+        "safe\\(MCP_ENDPOINT_URL\\)"
+      ],
+      "compiled": "packages/digest/dist/src/presentation/motorway-extras-html.js",
+      "sha256": "afc5868ef7459342ab61283692779c95e04e5a958c119615d3d32c414f4eecc9"
+    },
+    "packages/digest/src/presentation/motorway-around-html.ts": {
+      "contains": [
+        "<a href=\"${safe(motorwayPath(lang, v.other.road))}\">"
+      ],
+      "absent": [
+        "(?i:<script|<img|<iframe|<object|<embed|srcset|url\\(|sendBeacon|new Image)",
+        "href=[\\s\\S]*href="
+      ],
+      "compiled": "packages/digest/dist/src/presentation/motorway-around-html.js",
+      "sha256": "e9fa498fbfff7be1fd810c65a450948b6a217dc3219d9fed3f5e91c15bbf9373"
+    },
+    "packages/digest/src/presentation/motorway-search-html.ts": {
+      "contains": [
+        "`<form class=\"mws__form\" method="
+      ],
+      "compiled": "packages/digest/dist/src/presentation/motorway-search-html.js",
+      "sha256": "bc8df644324e48bcc2083031c67b60c7fd60e85afc5d3763874b573ccce3ce80"
+    },
+    "packages/digest/src/presentation/place-tiles.ts": {
+      "contains": [
+        "`<article class=\"pcard pcard--${c.verdict}\" id=\"pcard-${c.id}\"",
+        "<h3 class=\"pcard__title\" id=\"pcard-${c.id}-t\"><span class=\"pcard__icon\" aria-hidden=\"true\">"
+      ],
+      "compiled": "packages/digest/dist/src/presentation/place-tiles.js",
+      "sha256": "c7a6092b1962f7dc7c55a04c0606567a5e17d881f91cd746a4d763b9d5be7ce4"
+    },
+    "packages/digest/src/presentation/l10n/bg.ts": {
+      "contains": [
+        "\"fuel.sample\": \"Станции: {n}\"",
+        "\"fuel.board.seen\": \"цена от {t}\"",
+        "map: { title: \"Карта: радиус {km}\", desc: \"Отбелязани причини на картата: {n}. Списъкът с причини е картата с думи.\", caption: \"Схематична карта – не за навигация.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/bg.js",
+      "sha256": "75b0ed807dad7d097fd182e530b597456423d38a59280adaf2e9e47d8ce77087"
+    },
+    "packages/digest/src/presentation/l10n/cs.ts": {
+      "contains": [
+        "\"fuel.sample\": \"stanice: {n}\"",
+        "\"fuel.board.seen\": \"cena z {t}\"",
+        "map: { title: \"Mapa: okruh {km}\", desc: \"Důvody vyznačené na mapě: {n}. Seznam důvodů je mapa ve slovech.\", caption: \"Schematická mapa – ne pro navigaci.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/cs.js",
+      "sha256": "8e9d482338ff0a67ae5c5a246ff542706700db5c97c1ddc073b3cc5e469d0a21"
+    },
+    "packages/digest/src/presentation/l10n/da.ts": {
+      "contains": [
+        "\"fuel.sample\": \"tankstationer: {n}\"",
+        "\"fuel.board.seen\": \"pris fra {t}\"",
+        "map: { title: \"Kort: {km} omkring\", desc: \"Grunde markeret på kortet: {n}. Listen over grunde er kortet i ord.\", caption: \"Skematisk kort – ikke til navigation.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/da.js",
+      "sha256": "a131f37e32e111cf5376a0361c06492675b48c5b8915e2d5668b54052660ebcd"
+    },
+    "packages/digest/src/presentation/l10n/de.ts": {
+      "contains": [
+        "\"fuel.sample\": \"{n} Tankstellen\"",
+        "\"fuel.board.seen\": \"Preis von {t}\"",
+        "map: { title: \"Karte: Umkreis {km}\", desc: \"Auf der Karte markierte Gründe: {n}. Die Liste der Gründe ist die Karte in Worten.\", caption: \"Schematische Karte – keine Navigation.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/de.js",
+      "sha256": "f537b700590f714892c29d0549cccb085c0aaf66fa2c3b32bc12a766053484ff"
+    },
+    "packages/digest/src/presentation/l10n/el.ts": {
+      "contains": [
+        "\"fuel.sample\": \"πρατήρια: {n}\"",
+        "\"fuel.board.seen\": \"τιμή της {t}\"",
+        "map: { title: \"Χάρτης: ακτίνα {km}\", desc: \"Λόγοι σημειωμένοι στον χάρτη: {n}. Η λίστα των λόγων είναι ο χάρτης σε λέξεις.\", caption: \"Σχηματικός χάρτης – όχι για πλοήγηση.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/el.js",
+      "sha256": "c9d6854da6dd357c12549859cc1c5ca94f9c026c1106994cf7e9f8cd8f44ba4e"
+    },
+    "packages/digest/src/presentation/l10n/en.ts": {
+      "contains": [
+        "\"fuel.sample\": \"{n} stations\"",
+        "\"fuel.board.seen\": \"price of {t}\"",
+        "map: { title: \"Map: {km} around\", desc: \"Reasons marked on the map: {n}. The list of reasons is the map in words.\", caption: \"Schematic map – not for navigation.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/en.js",
+      "sha256": "ebcaa9319e9f46bd8be6c881e71617fc099e6d0d34516dbec1917db3e0d6ed8b"
+    },
+    "packages/digest/src/presentation/l10n/es.ts": {
+      "contains": [
+        "\"fuel.sample\": \"Estaciones: {n}\"",
+        "\"fuel.board.seen\": \"precio de {t}\"",
+        "map: { title: \"Mapa: radio de {km}\", desc: \"Motivos marcados en el mapa: {n}. La lista de motivos es el mapa en palabras.\", caption: \"Mapa esquemático: no sirve para navegar.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/es.js",
+      "sha256": "25988b103a639cf41d6c0543c302cad0580850a317dd99b84f73747682d74468"
+    },
+    "packages/digest/src/presentation/l10n/fr.ts": {
+      "contains": [
+        "\"fuel.sample\": \"Stations : {n}\"",
+        "\"fuel.board.seen\": \"prix de {t}\"",
+        "map: { title: \"Carte : rayon {km}\", desc: \"Raisons marquées sur la carte : {n}. La liste des raisons est la carte en mots.\", caption: \"Carte schématique – pas pour la navigation.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/fr.js",
+      "sha256": "b14abfa9eea69d855dbb43dbd4cbbc16f5d4ee5af4b18f0ca684cd9a4d4ac32e"
+    },
+    "packages/digest/src/presentation/l10n/hr.ts": {
+      "contains": [
+        "\"fuel.sample\": \"Postaja: {n}\"",
+        "\"fuel.board.seen\": \"cijena od {t}\"",
+        "map: { title: \"Karta: polumjer {km}\", desc: \"Razlozi označeni na karti: {n}. Popis razloga je karta u riječima.\", caption: \"Shematska karta – nije za navigaciju.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/hr.js",
+      "sha256": "75520f5c7ccf387e91d8de6a7b6cad3d37dfac6eb87210a199ddd6c561810f49"
+    },
+    "packages/digest/src/presentation/l10n/hu.ts": {
+      "contains": [
+        "\"fuel.sample\": \"Kutak: {n}\"",
+        "\"fuel.board.seen\": \"ár: {t}\"",
+        "map: { title: \"Térkép: {km}-es körzet\", desc: \"A térképen jelölt okok: {n}. Az okok listája a térkép szavakban.\", caption: \"Vázlatos térkép – navigációra nem alkalmas.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/hu.js",
+      "sha256": "091886fc387135487ee69fafef8c91544d1d7035748b29e213f5e0a15b376504"
+    },
+    "packages/digest/src/presentation/l10n/it.ts": {
+      "contains": [
+        "\"fuel.sample\": \"distributori: {n}\"",
+        "\"fuel.board.seen\": \"prezzo delle {t}\"",
+        "map: { title: \"Mappa: raggio {km}\", desc: \"Motivi segnati sulla mappa: {n}. L'elenco dei motivi è la mappa a parole.\", caption: \"Mappa schematica – non per la navigazione.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/it.js",
+      "sha256": "f588a5b552173b0278f8c3017c79e8fea1259f8e7d57147526a21ad399f0ba54"
+    },
+    "packages/digest/src/presentation/l10n/lt.ts": {
+      "contains": [
+        "\"fuel.sample\": \"degalinių: {n}\"",
+        "\"fuel.board.seen\": \"kaina iš {t}\"",
+        "map: { title: \"Žemėlapis: {km} spindulys\", desc: \"Žemėlapyje pažymėtos priežastys: {n}. Priežasčių sąrašas yra žemėlapis žodžiais.\", caption: \"Schematinis žemėlapis – ne navigacijai.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/lt.js",
+      "sha256": "1a631e7be72f4467813a67ff771d81e3b4e1307653b194ee52f792a404218f5a"
+    },
+    "packages/digest/src/presentation/l10n/lv.ts": {
+      "contains": [
+        "\"fuel.sample\": \"stacijas: {n}\"",
+        "\"fuel.board.seen\": \"cena no {t}\"",
+        "map: { title: \"Karte: rādiuss {km}\", desc: \"Kartē atzīmētie iemesli: {n}. Iemeslu saraksts ir karte vārdos.\", caption: \"Shematiska karte – nav paredzēta navigācijai.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/lv.js",
+      "sha256": "1ce32b340de9633ad507980b53a7c6114a21a6fca6c4f0d37b47bcb8636b7e32"
+    },
+    "packages/digest/src/presentation/l10n/nl.ts": {
+      "contains": [
+        "\"fuel.sample\": \"tankstations: {n}\"",
+        "\"fuel.board.seen\": \"prijs van {t}\"",
+        "map: { title: \"Kaart: {km} rond\", desc: \"Redenen op de kaart: {n}. De lijst met redenen is de kaart in woorden.\", caption: \"Schematische kaart – niet voor navigatie.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/nl.js",
+      "sha256": "41f56b14473c2ba2d10ecaaa148122d8d5c589e5101f49b4919555dbd0e43afc"
+    },
+    "packages/digest/src/presentation/l10n/pl.ts": {
+      "contains": [
+        "\"fuel.sample\": \"stacje: {n}\"",
+        "\"fuel.board.seen\": \"cena z {t}\"",
+        "map: { title: \"Mapa: promień {km}\", desc: \"Powody zaznaczone na mapie: {n}. Lista powodów to mapa w słowach.\", caption: \"Mapa schematyczna – nie do nawigacji.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/pl.js",
+      "sha256": "0954fc4c93f47c8d3dd65fe91975f3adbc9ac2312fbcf389cbd778751ed56b3c"
+    },
+    "packages/digest/src/presentation/l10n/pt.ts": {
+      "contains": [
+        "\"fuel.sample\": \"postos: {n}\"",
+        "\"fuel.board.seen\": \"preço das {t}\"",
+        "map: { title: \"Mapa: raio de {km}\", desc: \"Motivos marcados no mapa: {n}. A lista de motivos é o mapa em palavras.\", caption: \"Mapa esquemático – não serve para navegação.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/pt.js",
+      "sha256": "dcbc02bcf0b066f634a79b9a2bd740a360916be015d3a5698d76ff2e87279af6"
+    },
+    "packages/digest/src/presentation/l10n/ro.ts": {
+      "contains": [
+        "\"fuel.sample\": \"Stații: {n}\"",
+        "\"fuel.board.seen\": \"preț de la {t}\"",
+        "map: { title: \"Hartă: rază {km}\", desc: \"Motive marcate pe hartă: {n}. Lista motivelor este harta în cuvinte.\", caption: \"Hartă schematică – nu pentru navigare.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/ro.js",
+      "sha256": "6020cffc34cdaf9e7952ab846b8adabc2593b801803e661e6bfc6d20eca22b82"
+    },
+    "packages/digest/src/presentation/l10n/ru.ts": {
+      "contains": [
+        "\"fuel.sample\": \"Станций: {n}\"",
+        "\"fuel.board.seen\": \"цена от {t}\"",
+        "map: { title: \"Карта: радиус {km}\", desc: \"Причины, отмеченные на карте: {n}. Список причин — это карта словами.\", caption: \"Схематическая карта — не для навигации.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/ru.js",
+      "sha256": "9afed12178104e0e9dc61e9b8a03960afa02df9dd9d3ca94ca5119b33fbd6363"
+    },
+    "packages/digest/src/presentation/l10n/sk.ts": {
+      "contains": [
+        "\"fuel.sample\": \"Čerpacie stanice: {n}\"",
+        "\"fuel.board.seen\": \"cena z {t}\"",
+        "map: { title: \"Mapa: okruh {km}\", desc: \"Dôvody vyznačené na mape: {n}. Zoznam dôvodov je mapa v slovách.\", caption: \"Schematická mapa – nie na navigáciu.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/sk.js",
+      "sha256": "0668c8fa1675b77a94e3fd556797f1309d0e88331901fa0f63ebb713e18fe19a"
+    },
+    "packages/digest/src/presentation/l10n/sr.ts": {
+      "contains": [
+        "\"fuel.sample\": \"Пумпи: {n}\"",
+        "\"fuel.board.seen\": \"цена од {t}\"",
+        "map: { title: \"Карта: круг {km}\", desc: \"Разлози означени на карти: {n}. Списак разлога је карта у речима.\", caption: \"Шематска карта – није за навигацију.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/sr.js",
+      "sha256": "b03f166966e9323d0ea42166560d6250dfbefda4a32fa80d294c4d7f780dc8d0"
+    },
+    "packages/digest/src/presentation/l10n/tr.ts": {
+      "contains": [
+        "\"fuel.sample\": \"{n} istasyon\"",
+        "\"fuel.board.seen\": \"{t} fiyatı\"",
+        "map: { title: \"Harita: {km} çevresi\", desc: \"Haritada işaretli nedenler: {n}. Neden listesi haritanın sözle anlatımıdır.\", caption: \"Şematik harita – navigasyon için değildir.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/tr.js",
+      "sha256": "a8868422ff2832ba4c56efc2bf58401d40b661cb2b4b799dea3a548d1a6cbe4d"
+    },
+    "packages/digest/src/presentation/l10n/uk.ts": {
+      "contains": [
+        "\"fuel.sample\": \"Станцій: {n}\"",
+        "\"fuel.board.seen\": \"ціна від {t}\"",
+        "map: { title: \"Карта: радіус {km}\", desc: \"Причини, позначені на карті: {n}. Список причин — це карта словами.\", caption: \"Схематична карта — не для навігації.\""
+      ],
+      "compiled": "packages/digest/dist/src/presentation/l10n/uk.js",
+      "sha256": "0459f63d0f33d3fe58fdeaa8b8928c6980e7b536c42e6f80fe88dcf266aa3c62"
+    },
+    "packages/digest/src/presentation/map-context.ts": {
+      "contains": [
+        "add(\"mwc-streets\"",
+        "mwc-st mwc-st--"
+      ],
+      "compiled": "packages/digest/dist/src/presentation/map-context.js",
+      "sha256": "c59768140d1a74603672e03ca68ed4ded2d9d6cd1029837329e83b4cdd286261"
     }
   }
 }

@@ -14,11 +14,12 @@ import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text, type El } from "@viafrei/design/testing";
-import { ATTRIBUTION } from "@viafrei/ingest";
 import type { Lang } from "../src/site/pages.js";
 import { RELEASE_A, exampleOf, snapshotOf, withAddedFields, type MockReply } from "./api-mock.js";
 import { startApiMockServer } from "./api-mock-server.js";
 import { startMcpStub, stubDeps } from "./mcp-stub.js";
+import { appReference } from "./app-reference.js";
+const { ATTRIBUTION } = await appReference(import.meta.url, "@viafrei/ingest");
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const DEVELOPERS = "/src/pages/[lang]/developers.astro";

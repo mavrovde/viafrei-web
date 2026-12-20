@@ -3,14 +3,6 @@
 # pulled; the version tag is what a reader sees, and `scripts/pins.sh check` holds
 # the two equal against the registry. A bump is a one-line change here.
 #
-#   digest    the viafrei-app image whose compiled packages the tests read as the
-#             reference the site's own blocks are held to (scripts/pinned-app.sh
-#             extracts its digest, ingest and design packages to .pinned/app): the
-#             parity tests and the outline recorders. The site reads no fragment
-#             of it, and no test starts its digest service; the site reads
-#             viafrei-api alone (the `api` pin). The key keeps its name, the image's
-#             service. viafrei-app 2.6.65; the app has carried no MCP server since
-#             its 2.6.60 (viafrei-mcp is the server).
 #   database  the viafrei-database release that migrates the integration run's
 #             database (scripts/stack.sh, the compose `migrate` service), which the
 #             pinned viafrei-api reads. Schema head 368.
@@ -21,7 +13,6 @@
 #             carries for 14 days (viafrei-web#36; scripts/carry-previous.sh, release.yml).
 #             Repeatable. viafrei-app 2.6.65 is the image prod serves the site from until
 #             this repository's image replaces it; each later release adds the one before it.
-digest ghcr.io/mavrovde/viafrei-app:2.6.65@sha256:3eee22bc58aabd71958225f62b966e917e4d2523727985e6feea0223c1da71b4
 database ghcr.io/mavrovde/viafrei-database:0.9.4@sha256:09ee714035477cb0620b1861cb4ac60d7dba33a8427e18281f2dc55e9685f533
 api ghcr.io/mavrovde/viafrei-api:0.3.2@sha256:2501a51df78e0f071588eb8c73732f1bb5aee1fb80ff0e66ab408f99f3e109ac
 carry ghcr.io/mavrovde/viafrei-app:2.6.65@sha256:3eee22bc58aabd71958225f62b966e917e4d2523727985e6feea0223c1da71b4

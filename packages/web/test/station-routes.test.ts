@@ -8,19 +8,20 @@
  * the sitemap lists every page in every language (address and lastmod; the
  * alternates are in the page's head, 2.4.2) and a real day. Loopback-free: every fetch here is a stub.
  */
-import { STATION_RESERVED_SLUGS } from "../../../.pinned/app/packages/ingest/dist/domain/transit/station-slug.js";
 import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
-import { stationIndexPath as digestIndexPath, stationPath as digestPath } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/paths.js";
-import { renderStationPage } from "../../../.pinned/app/packages/digest/dist/src/presentation/station-page-html.js";
-import { stationPageOf } from "../../../.pinned/app/packages/digest/dist/src/analysis/station-page.js";
-import type { StationRecordRow } from "../../../.pinned/app/packages/digest/dist/src/queries/station-page.sql.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { STATION_RESERVED, isStationSlug, stationAddress, stationPath } from "../src/site/stations.js";
 import { stationsLangXml } from "../src/site/sitemaps.js";
 import { stationMeta } from "../src/site/meta.js";
 import { stationJsonLd } from "../src/site/structured-data.js";
+import { appReference, type AppAny } from "./app-reference.js";
+const { STATION_RESERVED_SLUGS } = await appReference(import.meta.url, "ingest:domain/transit/station-slug.js");
+const { stationIndexPath: digestIndexPath, stationPath: digestPath } = await appReference(import.meta.url, "digest:src/cards/shared/paths.js");
+const { renderStationPage } = await appReference(import.meta.url, "digest:src/presentation/station-page-html.js");
+const { stationPageOf } = await appReference(import.meta.url, "digest:src/analysis/station-page.js");
+type StationRecordRow = AppAny;
 
 const RECORD: StationRecordRow = {
   station_no: "3320", slug: "koeln-hbf", name: "Köln Hbf & Dom", eva_no: "8000207", eva_nos: ["8000207"], ds100: "KK", ifopt: null, category: 1,

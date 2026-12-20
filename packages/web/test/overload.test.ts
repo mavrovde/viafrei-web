@@ -249,8 +249,9 @@ describe("crawlers by address, checked at the edge (P7, P8, P9; #55)", () => {
 
   /** A public resolver or a setServers call: the shape P8 forbids. */
   const PUBLIC_RESOLVER = /setServers|(?<![\w.])(?:8\.8\.8\.8|8\.8\.4\.4|1\.1\.1\.1|1\.0\.0\.1|9\.9\.9\.9)(?![\w.])|dns\.google|cloudflare-dns|dns\.quad9/;
-  it("P8: no public resolver and no setServers in web or digest", () => {
-    const files = [...walk(join(REPO, "packages/web/src")), ...walk(join(REPO, ".pinned/app/packages/digest/dist/src"))];
+  // the digest half of P8 left with the digest: the retired platform runs nowhere, and its code is not in this repository
+  it("P8: no public resolver and no setServers in the site", () => {
+    const files = walk(join(REPO, "packages/web/src"));
     expect(files.length).toBeGreaterThan(100);
     expect(files.filter((f) => PUBLIC_RESOLVER.test(readFileSync(f, "utf8"))).map((f) => f.slice(REPO.length))).toEqual([]);
     expect(PUBLIC_RESOLVER.test("resolver.setServers(['1.1.1.1'])")).toBe(true);
@@ -489,7 +490,8 @@ describe("one purpose, no record (P1, P5)", () => {
   /** A file outside the challenge that names the pass cookie. */
   const readers = (files: string[]): string[] => files.filter((f) => /vf_pass(?![a-z])/.test(readFileSync(f, "utf8")));
   it("no module outside src/overload reads the pass cookie's name", () => {
-    const runtime = [...walk(join(REPO, "packages/web/src")), ...walk(join(REPO, ".pinned/app/packages/digest/dist/src")), ...walk(join(REPO, ".pinned/app/packages/ingest/dist"))];
+    // the site is the one runtime left: the retired digest and ingest packages are not in this repository
+    const runtime = walk(join(REPO, "packages/web/src"));
     const allowed = new Set([join(REPO, "packages/web/src/overload/pass.ts"), join(REPO, "packages/web/src/components/LegalPrivacy.astro")]);
     expect(readers(runtime).filter((f) => !allowed.has(f)).map((f) => f.slice(REPO.length))).toEqual([]);
   });

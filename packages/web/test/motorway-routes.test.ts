@@ -5,14 +5,15 @@
  * digest's, and NO motorway address is a 404 — a spelling is a 301 to the page,
  * anything else a 301 to the index (the API pages' answers: `motorway-page-13.test.ts`, `motorway-choice-api.test.ts`).
  */
-import { canonicalMotorway as ingestCanonical, compareMotorways as ingestCompare, motorwaySlug as ingestSlug } from "@viafrei/ingest";
 import { describe, expect, it } from "vitest";
-import { MCP_ENDPOINT_URL, connectPath } from "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-tiles.js";
-import { motorwayIndexPath as digestIndexPath, motorwayPath as digestPath } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/paths.js";
 import { motorwayAddress } from "../src/lib/motorway-page.js";
 import { MCP_ENDPOINT } from "../src/site/endpoints.js";
 import { MOTORWAY_SEGMENT, canonicalMotorway, compareMotorways, motorwayPath, motorwaySlug } from "../src/site/motorways.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
+import { appReference } from "./app-reference.js";
+const { canonicalMotorway: ingestCanonical, compareMotorways: ingestCompare, motorwaySlug: ingestSlug } = await appReference(import.meta.url, "@viafrei/ingest");
+const { MCP_ENDPOINT_URL, connectPath } = await appReference(import.meta.url, "digest:src/presentation/motorway-tiles.js");
+const { motorwayIndexPath: digestIndexPath, motorwayPath: digestPath } = await appReference(import.meta.url, "digest:src/cards/shared/paths.js");
 
 const SPELLINGS = ["A3", "a3", "A 3", "a03", "A-3", "BAB3", "bab 3", "Autobahn 3", "A.7", "A100", "A995", "A0", "A1234", "B27", "", " ", "A", "3", "A3x", "Ä3", "A 0 3", "a007"];
 

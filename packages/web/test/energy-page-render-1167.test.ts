@@ -10,10 +10,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { chargingPageKeyedSlug, fuelPageKeyedSlug } from "../../../.pinned/app/packages/ingest/dist/index.js";
 import { startApiMockServer } from "./api-mock-server.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
+import { appReference } from "./app-reference.js";
+const { chargingPageKeyedSlug, fuelPageKeyedSlug } = await appReference(import.meta.url, "ingest:index.js");
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const FUEL_FILE = "/src/pages/[lang]/fuel/[slug].astro";

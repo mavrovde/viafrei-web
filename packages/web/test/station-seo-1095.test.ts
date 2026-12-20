@@ -12,9 +12,6 @@
  *    robots.txt blocks no station page in any group (the fuel stays behind `/fragment/`).
  */
 import { describe, expect, it } from "vitest";
-import { stationPageOf } from "../../../.pinned/app/packages/digest/dist/src/analysis/station-page.js";
-import { stationFactsHeader } from "../../../.pinned/app/packages/digest/dist/src/presentation/station-page-html.js";
-import type { StationRecordRow } from "../../../.pinned/app/packages/digest/dist/src/queries/station-page.sql.js";
 import { t } from "../src/i18n/index.js";
 import { stationFactsOf } from "../src/lib/station.js";
 import { FRAGMENT_DISALLOW, llmsFullTxt, llmsTxt, robotsTxt, serverCard } from "../src/site/discovery.js";
@@ -25,6 +22,10 @@ import { placePath } from "../src/site/places.js";
 import { SITEMAP_INDEX, stationsSitemap } from "../src/site/sitemaps.js";
 import { stationPath } from "../src/site/stations.js";
 import { stationCrumbs, stationJsonLd } from "../src/site/structured-data.js";
+import { appReference, type AppAny } from "./app-reference.js";
+const { stationPageOf } = await appReference(import.meta.url, "digest:src/analysis/station-page.js");
+const { stationFactsHeader } = await appReference(import.meta.url, "digest:src/presentation/station-page-html.js");
+type StationRecordRow = AppAny;
 
 const RECORD: StationRecordRow = {
   station_no: "8192", slug: "kleinhalt", name: "Kleinhalt", eva_no: "8099001", eva_nos: ["8099001"], ds100: null, ifopt: null, category: 6,

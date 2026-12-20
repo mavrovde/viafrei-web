@@ -22,6 +22,7 @@ import { placePath } from "../src/site/places.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 import { API, BEARER } from "../test/refresh-api.js";
+import { L10N_PACKS, appSource } from "../test/app-source.js";
 
 const PORT = 8853;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
@@ -204,15 +205,15 @@ describe("#1065: a person's view shows the prices with no click", () => {
 
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Each language's price-time words ("Preis von {t}", "prix de {t}", "{t} fiyatı" …), read from the digest's own packs. */
-// viafrei-web#2: the strings of the digest the stack runs: the pinned app image's compiled l10n (scripts/pinned-app.sh), not the old app's source
-const L10N = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..", "..", ".pinned", "app", "packages", "digest", "dist", "src", "presentation", "l10n");
+// viafrei-web#53: the strings of the retired digest, recorded from its catalogues (test/fixtures/app-facts.json)
+const L10N = (lang: string): string => appSource(L10N_PACKS[lang] ?? `packages/digest/src/presentation/l10n/${lang}.ts`)!;
 const priceTimeWords = (lang: string): string => {
-  const m = /"fuel\.board\.seen":\s*"([^"]+)"/.exec(readFileSync(join(L10N, `${lang}.js`), "utf8"));
+  const m = /"fuel\.board\.seen":\s*"([^"]+)"/.exec(L10N(lang));
   if (m === null) throw new Error(`no fuel.board.seen in ${lang}.js`);
   return m[1]!;
 };
 const stationCountWords = (lang: string): string => {
-  const m = /"fuel\.sample":\s*"([^"]+)"/.exec(readFileSync(join(L10N, `${lang}.js`), "utf8"));
+  const m = /"fuel\.sample":\s*"([^"]+)"/.exec(L10N(lang));
   if (m === null) throw new Error(`no fuel.sample in ${lang}.js`);
   return m[1]!;
 };

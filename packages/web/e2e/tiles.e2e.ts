@@ -22,7 +22,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, classesIn, classesOf, elements, parse, text as nodeText } from "@viafrei/design/testing";
 import { shortSource } from "@viafrei/design";
 import { EMBEDDED_TILES, FACTS } from "../src/lib/tiles.js";
-import { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, licenceTextFor } from "@viafrei/ingest";
 import { t } from "../src/i18n/index.js";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
@@ -31,6 +30,8 @@ import { TILE_SHOW_BY_MS } from "../src/lib/fill.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
 import { HOME_RAW_MAX, LIMITS } from "../scripts/budget.js";
+import { appReference, type AppAny } from "../test/app-reference.js";
+const { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, licenceTextFor } = await appReference(import.meta.url, "@viafrei/ingest");
 
 /** A person's browser (the fuel tile is withheld from a declared automation client, condition 10 of the ruling). */
 const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -798,7 +799,7 @@ describe("the shell", () => {
     const real = await startApiStandIn();
     shell = await startShell(PORT, { VIAFREI_API_URL: real.url });
     try {
-      const owing = Object.entries(LICENCE_CATALOGUE).filter(([, f]) => f.attribution !== null && f.attribution !== undefined && licenceTextFor(f.label) !== null);
+      const owing = Object.entries(LICENCE_CATALOGUE as Record<string, AppAny>).filter(([, f]) => f.attribution !== null && f.attribution !== undefined && licenceTextFor(f.label) !== null);
       let tileLines = 0;
       let sourceLines = 0;
       for (const lang of LIVE_LANGS) {

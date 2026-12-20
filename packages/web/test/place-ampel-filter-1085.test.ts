@@ -9,14 +9,15 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
+import { retiredAppFile } from "./app-source.js";
 import { topicBarHtml, topicCardsOf } from "../src/lib/topic-filter.js";
 import { filterCopy } from "../src/lib/motorway-filter.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(HERE, "..", "src", "styles", "site.css"), "utf8");
-const renderer = readFileSync(join(HERE, "..", "..", "..", ".pinned", "app", "packages", "digest", "dist", "src", "presentation", "place-ampel-html.js"), "utf8");
-const analysis = readFileSync(join(HERE, "..", "..", "..", ".pinned", "app", "packages", "digest", "dist", "src", "analysis", "place-ampel.js"), "utf8");
+const renderer = (): string => retiredAppFile("packages/digest/dist/src/presentation/place-ampel-html.js");
+const analysis = (): string => retiredAppFile("packages/digest/dist/src/analysis/place-ampel.js");
 const FRAG = `<section class="place"><div class="place__cards"><article class="pcard pcard--info" id="pcard-roads"><header><h3 class="pcard__title" id="pcard-roads-t">Straßen</h3></header></article></div></section>`;
 
 describe("the bar's D8 sentence", () => {
@@ -43,9 +44,9 @@ describe("the stylesheet", () => {
   });
   // cross-repo(old-app): asserts TypeScript source text (a type, a `readonly`/`as const` declaration) that the released app image ships compiled, so it cannot be decided here (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("the cards the rules name are the cards the digest can tag with — no tag without a rule", () => {
-    expect(analysis).toMatch(/card: "roads" \| "motorways"/u);
-    expect(renderer).toContain("ampel__reason--in-${card}");
-    expect(renderer).toContain("pam-mark--in-${m.card}");
-    expect(renderer).toMatch(/r\.signal\.ref\.kind === "road" \? r\.signal\.ref\.card : "warnings"/u);
+    expect(analysis()).toMatch(/card: "roads" \| "motorways"/u);
+    expect(renderer()).toContain("ampel__reason--in-${card}");
+    expect(renderer()).toContain("pam-mark--in-${m.card}");
+    expect(renderer()).toMatch(/r\.signal\.ref\.kind === "road" \? r\.signal\.ref\.card : "warnings"/u);
   });
 });

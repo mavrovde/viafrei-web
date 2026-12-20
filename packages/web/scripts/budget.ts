@@ -74,8 +74,6 @@
 import { randomInt } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { AGS_LAENDER, exitSlug } from "@viafrei/ingest";
-import { FUEL_BOARD_PER_LAND } from "@viafrei/digest";
 import { PAGES, LIVE_LANGS, pathFor, type PageId } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
@@ -84,12 +82,15 @@ import { startApiStandIn, type ApiStandIn } from "../e2e/api-stand-in.js";
 import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub, type McpStub } from "../test/mcp-stub.js";
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG, AUTOHOF_POINTS } from "../e2e/energy-autohof.js";
 import { energyPath } from "../src/site/energy.js";
-import { ENERGY_POINTS_SHOWN } from "../../../.pinned/app/packages/digest/dist/src/presentation/energy-page-html.js";
 import { startShell } from "../e2e/server.js";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { appReference } from "../test/app-reference.js";
+const { AGS_LAENDER, exitSlug } = await appReference(import.meta.url, "@viafrei/ingest");
+const { FUEL_BOARD_PER_LAND } = await appReference(import.meta.url, "@viafrei/digest");
+const { ENERGY_POINTS_SHOWN } = await appReference(import.meta.url, "digest:src/presentation/energy-page-html.js");
 
 /**
  * #564: every rung of the location ladder is measured, because the home now

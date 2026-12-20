@@ -40,7 +40,7 @@ esac
 function run(carry: readonly string[], withAssets = true): { code: number | null; out: string; stdout: string; root: string } {
   const root = mkdtempSync(join(tmpdir(), "carry-previous-"));
   dirs.push(root);
-  const pins = [`digest ${REF(HEX_A)}`, `database ${REF(HEX_A)}`, `api ${REF(HEX_A)}`, ...carry.map((h) => `carry ${REF(h)}`)].join("\n") + "\n";
+  const pins = [`database ${REF(HEX_A)}`, `api ${REF(HEX_A)}`, ...carry.map((h) => `carry ${REF(h)}`)].join("\n") + "\n";
   writeFileSync(join(root, "images.pin"), pins);
   const out = join(root, "out");
   const r = spawnSync("bash", ["scripts/carry-previous.sh", out], {

@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { retiredAppFile } from "./app-source.js";
 import { all } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";
@@ -14,7 +15,7 @@ import { motorwayViewQuery } from "../src/lib/motorway.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 import { catalogueOf } from "./place-api-fake.js";
 
-const DIGEST = readFileSync(join(import.meta.dirname, "../../../.pinned/app/packages/digest/dist/src/analysis/motorway-around.js"), "utf8");
+const DIGEST = (): string => retiredAppFile("packages/digest/dist/src/analysis/motorway-around.js");
 
 /** SYNTHETIC junctions of the road, in its order: the ids the around example names, and names to slug. */
 const EXITS = ["Nordheim", "Nesselwang", "Kempten", "Mitte", "Pentling", "Suedheim"].map((name, i) => ({
@@ -53,10 +54,10 @@ const post = (body: unknown): Request => new Request("http://shell/fragment/moto
 describe("the radius constants are the digest's", () => {
   // cross-repo(old-app): asserts TypeScript source text (a type, a `readonly`/`as const` declaration) that the released app image ships compiled, so it cannot be decided here (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("chips, default and bounds", () => {
-    expect(DIGEST).toContain(`RADIUS_CHIPS_KM = [${AROUND_CHIPS_KM.join(", ")}] as const`);
-    expect(DIGEST).toContain(`RADIUS_DEFAULT_KM = ${String(AROUND_DEFAULT_KM)};`);
-    expect(DIGEST).toContain(`RADIUS_MIN_KM = ${String(AROUND_MIN_KM)};`);
-    expect(DIGEST).toContain(`RADIUS_MAX_KM = ${String(AROUND_MAX_KM)};`);
+    expect(DIGEST()).toContain(`RADIUS_CHIPS_KM = [${AROUND_CHIPS_KM.join(", ")}] as const`);
+    expect(DIGEST()).toContain(`RADIUS_DEFAULT_KM = ${String(AROUND_DEFAULT_KM)};`);
+    expect(DIGEST()).toContain(`RADIUS_MIN_KM = ${String(AROUND_MIN_KM)};`);
+    expect(DIGEST()).toContain(`RADIUS_MAX_KM = ${String(AROUND_MAX_KM)};`);
   });
 });
 

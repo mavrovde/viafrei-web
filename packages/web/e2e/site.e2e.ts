@@ -14,8 +14,6 @@
 import type { ChildProcess } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { MTSK_CONSUMER_NOTE, conditionAsRegistered, creditParts, datedAttribution, licenceTextFor } from "@viafrei/ingest";
-import { ATTRIBUTION } from "@viafrei/ingest";
 import { t } from "../src/i18n/index.js";
 import { htmlLangOf, reviewedLocales } from "../src/i18n/locales.js";
 import { CONNECT_PROMPTS } from "../src/site/connect-prompts.js";
@@ -33,6 +31,11 @@ import { MCP_REGISTRY_AUTH, llmsFullTxt, llmsTxt, robotsTxt, securityTxt, server
 import { FAQ_PAGES, NO_JSON_LD, deployedVersion, structuredData } from "../src/site/structured-data.js";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { appReference, type AppAny } from "../test/app-reference.js";
+const { MTSK_CONSUMER_NOTE, conditionAsRegistered, creditParts, licenceTextFor } = await appReference(import.meta.url, "@viafrei/ingest");
+// the year rule is the site's own copy, held equal to the register's at every edge by test/attribution-year.test.ts
+import { datedCredit as datedAttribution } from "../src/site/attribution-year.js";
+const { ATTRIBUTION } = await appReference(import.meta.url, "@viafrei/ingest");
 
 /**
  * One credit line as the connect page prints it: the register's line, verbatim,
@@ -378,7 +381,7 @@ describe("real answers on the connect page (#472, v1.8.1)", () => {
         if (isRecorded(e)) expect(body, `${l}: ${e.key}`).toContain(t(l, `connectPage.live.${e.key}.note`));
         for (const name of Object.values(namesOf(e))) expect(all(body, "span[translate=\"no\"]").map(nodeText), `${l}: ${e.key} names ${name}`).toContain(`${name}`);
         for (const id of e.credits) {
-          const r = Object.entries(ATTRIBUTION).find(([k]) => k === id)?.[1];
+          const r = Object.entries(ATTRIBUTION as Record<string, AppAny>).find(([k]) => k === id)?.[1];
           expect(r, id).toBeDefined();
           expect(body, `${l}: ${id}`).toContain(creditLi(l, r!, id));
         }
@@ -407,7 +410,7 @@ describe("every CC BY-type credit on the site links its licence text (owner 2026
   // both credit lists of ConnectPage.astro — every connect page goes red here
   // and in the two byte pins above.
   it("no credit line whose licence owes the link renders without it, on any page in any language", () => {
-    const owing = Object.values(ATTRIBUTION).filter((r) => licenceTextFor(r.license) !== null);
+    const owing = Object.values(ATTRIBUTION as Record<string, AppAny>).filter((r) => licenceTextFor(r.license) !== null);
     expect(owing.length, "register rows owing a licence link").toBeGreaterThanOrEqual(15);
     let checked = 0;
     for (const [path, raw] of html) {
@@ -431,7 +434,7 @@ describe("credit lines on the connect page (#142 item 5, #377 D4)", () => {
     it(`${pathFor("connect", l)}: every live register row, byte for byte, lang="de", and the MTS-K note`, () => {
       const body = unescape(html.get(pathFor("connect", l))!);
       // planned AND discontinued rows hold no data and are withheld (holdsNoData in the register; #704 made DB BahnPark discontinued)
-      const live = Object.entries(ATTRIBUTION).filter(([, r]) => (r as { planned?: boolean }).planned !== true && (r as { discontinued?: unknown }).discontinued === undefined);
+      const live = Object.entries(ATTRIBUTION as Record<string, AppAny>).filter(([, r]) => (r as { planned?: boolean }).planned !== true && (r as { discontinued?: unknown }).discontinued === undefined);
       expect(live.length).toBeGreaterThanOrEqual(15);
       for (const [id, r] of live) expect(body).toContain(creditLi(l, r, id));
       expect(all(body, "p.muted[lang=\"de\"]").map(nodeText)).toContain(`${MTSK_CONSUMER_NOTE}`);

@@ -208,15 +208,16 @@ updates or deletes one.
 ## Owner setup, once
 
 - **Actions may create pull requests** (Settings, Actions, General, Workflow permissions).
-- **Read access to the reference image: `GHCR_READ_TOKEN`.** The image pinned as `digest` is
-  private and belongs to another repository, so the CI jobs that pull it (`Lint`,
-  `Unit tests`, `Site gates`, `Web`, `Stack`) log in with `GHCR_READ_TOKEN`, never with the
-  workflow's `GITHUB_TOKEN`. It is a classic personal access token with the `read:packages` scope
-  only and an expiry date, used for nothing but that pull, and it is set both as an Actions secret
-  and as a Dependabot secret (Dependabot's pull requests read only Dependabot secrets). A missing
-  token fails the job by name (`GHCR_READ_TOKEN must be set`) before anything is pulled.
-  `viafrei-database` is public. Release.yml pushes and reads this repository's own image, and for
-  that `GITHUB_TOKEN` is right.
+- **Read access to the carried image: `GHCR_READ_TOKEN`.** The `carry` pin of `images.pin` names
+  a private image of another repository, so the two jobs that read it (`Stack`, whose
+  `pins.sh check` resolves every pin, and release.yml's `publish`, which carries its assets) log in
+  with `GHCR_READ_TOKEN`, never with the workflow's `GITHUB_TOKEN`. No suite job reads it: the tests
+  replay recorded answers of the retired app (viafrei-web#53). It is a classic personal access
+  token with the `read:packages` scope only and an expiry date, used for nothing but that read,
+  and it is set both as an Actions secret and as a Dependabot secret (Dependabot's pull requests
+  read only Dependabot secrets). A missing token fails the job by name (`GHCR_READ_TOKEN must be
+  set`) before anything is pulled. `viafrei-database` and `viafrei-api` are public. Release.yml
+  pushes and reads this repository's own image, and for that `GITHUB_TOKEN` is right.
 - **Secrets:** `GHCR_READ_TOKEN` and `SONAR_TOKEN`, each also as a Dependabot secret, and
   `SNYK_TOKEN` as an Actions secret only (Snyk never runs on a pull request).
   A missing token fails its job with a message naming the secret; it never passes as a skip.

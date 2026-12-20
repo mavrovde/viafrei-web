@@ -23,10 +23,11 @@ import type { ChildProcess } from "node:child_process";
 import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { junctionSlugs, towardsSlug } from "@viafrei/ingest";
 import { motorwayPath } from "../src/site/motorways.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
+import { appReference } from "../test/app-reference.js";
+const { junctionSlugs, towardsSlug } = await appReference(import.meta.url, "@viafrei/ingest");
 
 const ON_PORT = 8846;
 const OFF_PORT = 8847;

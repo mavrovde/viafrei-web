@@ -5,10 +5,11 @@
  */
 import { describe, expect, it } from "vitest";
 import contract from "../src/generated/contract.json" with { type: "json" };
-import { ATTRIBUTION, holdsNoData } from "@viafrei/ingest";
 import { LICENCE_CLASSES, licenceClassOf } from "../src/site/licence-classes.js";
+import { appReference, type AppAny } from "./app-reference.js";
+const { ATTRIBUTION, holdsNoData } = await appReference(import.meta.url, "@viafrei/ingest");
 
-const credited = Object.entries(ATTRIBUTION).filter(([, row]) => !holdsNoData(row));
+const credited = Object.entries(ATTRIBUTION as Record<string, AppAny>).filter(([, row]) => !holdsNoData(row));
 
 describe("licence classes (#992)", () => {
   it("every credited register row falls in exactly one class of the ruling", () => {

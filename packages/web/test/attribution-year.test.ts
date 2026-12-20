@@ -3,12 +3,13 @@
  * to `@viafrei/ingest`'s `datedAttribution` on both sides of the Berlin New
  * Year — and the credits the site prints say the reader's year.
  */
-import { RETRIEVAL_YEAR as INGEST_TOKEN, datedAttribution } from "@viafrei/ingest";
 import { describe, expect, it } from "vitest";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { creditHtml } from "../src/lib/answer-html.js";
 import register from "../src/generated/register.json" with { type: "json" };
 import { RETRIEVAL_YEAR, datedCredit, shownCredits } from "../src/site/attribution-year.js";
+import { appReference } from "./app-reference.js";
+const { RETRIEVAL_YEAR: INGEST_TOKEN, datedAttribution } = await appReference(import.meta.url, "@viafrei/ingest");
 
 const GEONUTZV = ["mobilithek_roadworks_ald_th", "mobilithek_traffic_ruesselsheim", "mobilithek_roadworks_bayern", "mobilithek_roadworks_mv", "mobilithek_los_nrw", "mobilithek_truckpark_static_geonutzv"] as const;
 const EDGES = ["2026-12-31T22:59:59Z", "2026-12-31T23:00:00Z", "2026-12-31T23:30:00Z", "2027-06-30T22:30:00Z", "2027-12-31T23:00:00Z"].map((s) => new Date(s));

@@ -16,8 +16,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { PAGES_PER_VISIT_BUCKETS, SEARCH_ENGINES, SITE_VISIT_DEVICES } from "../../../.pinned/app/packages/ingest/dist/platform/site-visits.js";
 import { appSource } from "./app-source.js";
+import { appReference } from "./app-reference.js";
+const { PAGES_PER_VISIT_BUCKETS, SEARCH_ENGINES, SITE_VISIT_DEVICES } = await appReference(import.meta.url, "ingest:platform/site-visits.js");
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel, REPO), "utf8");

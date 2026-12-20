@@ -16,10 +16,13 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
-import { LICENCE_CATALOGUE, datedAttribution } from "@viafrei/ingest";
-import { ATTRIBUTION } from "@viafrei/ingest";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
+import { appReference, type AppAny } from "../test/app-reference.js";
+const { LICENCE_CATALOGUE } = await appReference(import.meta.url, "@viafrei/ingest");
+// the year rule is the site's own copy, held equal to the register's at every edge by test/attribution-year.test.ts
+import { datedCredit as datedAttribution } from "../src/site/attribution-year.js";
+const { ATTRIBUTION } = await appReference(import.meta.url, "@viafrei/ingest");
 
 /** #1176: on a phone a place's cards after the first (a station's area: every card) are folded; a person opens a card's fold first. */
 async function unfold(page: Page): Promise<void> {
@@ -50,8 +53,8 @@ afterAll(async () => {
 
 /** The register's credit strings, dated as a line renders them (#804: the year of retrieval is the reader's year). */
 const REGISTER: readonly string[] = [
-  ...Object.values(ATTRIBUTION).map((r) => r.text),
-  ...Object.values(LICENCE_CATALOGUE).flatMap((r) => (r.attribution === null ? [] : [r.attribution])),
+  ...Object.values(ATTRIBUTION as Record<string, AppAny>).map((r) => r.text),
+  ...Object.values(LICENCE_CATALOGUE as Record<string, AppAny>).flatMap((r) => (r.attribution === null ? [] : [r.attribution])),
 ].flatMap((t) => [datedAttribution(t, new Date()), datedAttribution(t, new Date("2026-10-03T10:00:00Z"))]);
 /** A line a person must see whole (#1120's table; data-steward ruling 2026-11-03 adds GeoNutzV, the DWD and CC BY 3.0). */
 const IN_VIEW = /OpenStreetMap|Open Database License|ODbL|Tankerkönig|MTS-K|Toll Collect|GeoNutzV|Deutscher Wetterdienst|CC BY 3\.0/u;

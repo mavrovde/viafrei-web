@@ -1,3 +1,11 @@
+import { appReference, type AppAny } from "../test/app-reference.js";
+const { chargingPageKeyedSlug, fuelPageKeyedSlug } = await appReference(import.meta.url, "@viafrei/ingest");
+type ChargingPage = AppAny;
+type EnergyPageService = AppAny;
+type FuelPage = AppAny;
+type ChargingPointSqlJson = AppAny;
+const { ENERGY_POINTS_SHOWN } = await appReference(import.meta.url, "digest:src/presentation/energy-page-html.js");
+const { failed } = await appReference(import.meta.url, "digest:src/queries/read-result.js");
 /**
  * #1076 AC "Page budget (500 KB / 200 KB gzip) on the biggest site (a motorway Autohof with 20+ charge points)": the
  * heaviest station pages the digest can render, planted for the page-weight gate (`scripts/budget.ts`) and its unit suite (`budget.test.ts`).
@@ -9,11 +17,6 @@
  * fuel station beside it carries the junction, the town and three nearby charging sites. Both are rendered by the digest's
  * OWN renderer (`renderChargingPage` / `renderFuelPage`) behind its own routes; only the page service is planted.
  */
-import { chargingPageKeyedSlug, fuelPageKeyedSlug } from "@viafrei/ingest";
-import type { ChargingPage, EnergyPageService, FuelPage } from "../../../.pinned/app/packages/digest/dist/src/server/energy-page-service.js";
-import type { ChargingPointSqlJson } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/sql-charging.js";
-import { ENERGY_POINTS_SHOWN } from "../../../.pinned/app/packages/digest/dist/src/presentation/energy-page-html.js";
-import { failed } from "../../../.pinned/app/packages/digest/dist/src/queries/read-result.js";
 
 /** The hub's charge points: well past 20 (the AC's "20+") and past the page's one-by-one list. */
 export const AUTOHOF_POINTS = ENERGY_POINTS_SHOWN + 20;

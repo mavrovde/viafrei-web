@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
-import { LICENCE_CATALOGUE } from "@viafrei/ingest";
 import { describe, expect, it } from "vitest";
 import { REGISTER_COPY_PATH, TILE_SOURCE_IDS, buildRegister } from "../scripts/generate-register.js";
+import { appReference, type AppAny } from "./app-reference.js";
+const { LICENCE_CATALOGUE } = await appReference(import.meta.url, "@viafrei/ingest");
 
 /**
  * `src/generated/register.json` is a CACHE of the register and never a second
@@ -29,7 +30,7 @@ describe("the generated register copy", () => {
   });
 
   it("includes no source whose register row has no approved line", () => {
-    for (const [id, facts] of Object.entries(LICENCE_CATALOGUE)) {
+    for (const [id, facts] of Object.entries(LICENCE_CATALOGUE as Record<string, AppAny>)) {
       if (facts.attribution === null) expect(fresh.sources[id], id).toBeUndefined();
     }
   });

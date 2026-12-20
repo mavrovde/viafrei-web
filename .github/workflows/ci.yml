@@ -6,8 +6,9 @@
 # or a push, and the database jobs (migration lint, PostGIS integration) have no counterpart:
 # this repository holds no schema and its runtime reads no database.
 #
-# Every job that runs the suite first extracts the pinned viafrei-app release (`npm run pinned`,
-# images.pin): the tests read its compiled digest, ingest and mcp packages, never viafrei's source.
+# Every job that runs the suite first exports the pinned viafrei-database release's migrations (`npm run pinned`,
+# images.pin): the privacy tests read its schema. No job reads the retired app image (viafrei-web#53): what the
+# tests hold the site to is recorded under packages/web/test/fixtures/.
 name: CI
 
 on:
@@ -29,7 +30,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  NODE_VERSION: 26.13.1 # the Node of the image (Dockerfile); the pinned viafrei-app runs the same major
+  NODE_VERSION: 26.13.1 # the Node of the image (Dockerfile)
 
 jobs:
   changes:
@@ -88,26 +89,6 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: GHCR_READ_TOKEN must be set
-        env:
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
-          ACTOR: ${{ github.actor }}
-        run: |
-          if [ -z "$GHCR_READ_TOKEN" ]; then
-            if [ "$ACTOR" = "dependabot[bot]" ]; then
-              echo "::error::GHCR_READ_TOKEN is not visible to this Dependabot pull request: Dependabot runs read Dependabot secrets, not Actions secrets. Add GHCR_READ_TOKEN under Settings > Secrets and variables > Dependabot (docs/RELEASING.md)."
-            else
-              echo "::error::the repository secret GHCR_READ_TOKEN is not set (a pull request from a fork never sees it); the pinned viafrei-app cannot be pulled (docs/RELEASING.md)"
-            fi
-            exit 1
-          fi
-      # viafrei-app is a private package of another repository: the job pulls it with GHCR_READ_TOKEN,
-      # a read:packages token kept for that one pull (docs/RELEASING.md), never with GITHUB_TOKEN.
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_READ_TOKEN }}
       - run: npm run pinned
       - run: npm run typecheck
       - run: npm run lint
@@ -158,26 +139,6 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: GHCR_READ_TOKEN must be set
-        env:
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
-          ACTOR: ${{ github.actor }}
-        run: |
-          if [ -z "$GHCR_READ_TOKEN" ]; then
-            if [ "$ACTOR" = "dependabot[bot]" ]; then
-              echo "::error::GHCR_READ_TOKEN is not visible to this Dependabot pull request: Dependabot runs read Dependabot secrets, not Actions secrets. Add GHCR_READ_TOKEN under Settings > Secrets and variables > Dependabot (docs/RELEASING.md)."
-            else
-              echo "::error::the repository secret GHCR_READ_TOKEN is not set (a pull request from a fork never sees it); the pinned viafrei-app cannot be pulled (docs/RELEASING.md)"
-            fi
-            exit 1
-          fi
-      # viafrei-app is a private package of another repository: the job pulls it with GHCR_READ_TOKEN,
-      # a read:packages token kept for that one pull (docs/RELEASING.md), never with GITHUB_TOKEN.
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_READ_TOKEN }}
       - run: npm run pinned
       # The unit suite with coverage, for the SonarCloud job (no threshold: viafrei held none for the
       # site, and a new one is a decision of its own).
@@ -207,26 +168,6 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: GHCR_READ_TOKEN must be set
-        env:
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
-          ACTOR: ${{ github.actor }}
-        run: |
-          if [ -z "$GHCR_READ_TOKEN" ]; then
-            if [ "$ACTOR" = "dependabot[bot]" ]; then
-              echo "::error::GHCR_READ_TOKEN is not visible to this Dependabot pull request: Dependabot runs read Dependabot secrets, not Actions secrets. Add GHCR_READ_TOKEN under Settings > Secrets and variables > Dependabot (docs/RELEASING.md)."
-            else
-              echo "::error::the repository secret GHCR_READ_TOKEN is not set (a pull request from a fork never sees it); the pinned viafrei-app cannot be pulled (docs/RELEASING.md)"
-            fi
-            exit 1
-          fi
-      # viafrei-app is a private package of another repository: the job pulls it with GHCR_READ_TOKEN,
-      # a read:packages token kept for that one pull (docs/RELEASING.md), never with GITHUB_TOKEN.
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_READ_TOKEN }}
       - run: npm run pinned
       - name: Pins (images.pin parses; pins.sh self-test)
         run: bash scripts/pins.sh lint && bash scripts/pins.test.sh
@@ -275,25 +216,6 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      # the unit suite's setup file is the pinned viafrei-app's offline guard (vitest.config.ts), pulled as in Site gates
-      - name: GHCR_READ_TOKEN must be set
-        env:
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
-          ACTOR: ${{ github.actor }}
-        run: |
-          if [ -z "$GHCR_READ_TOKEN" ]; then
-            if [ "$ACTOR" = "dependabot[bot]" ]; then
-              echo "::error::GHCR_READ_TOKEN is not visible to this Dependabot pull request: Dependabot runs read Dependabot secrets, not Actions secrets. Add GHCR_READ_TOKEN under Settings > Secrets and variables > Dependabot (docs/RELEASING.md)."
-            else
-              echo "::error::the repository secret GHCR_READ_TOKEN is not set (a pull request from a fork never sees it); the pinned viafrei-app cannot be pulled (docs/RELEASING.md)"
-            fi
-            exit 1
-          fi
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_READ_TOKEN }}
       - run: npm run pinned
       # Exits 1 on a survivor and 2 on an empty shard or a red unmutated control, so neither reads as a pass.
       - name: Every catalogue parity mutant of the shard
@@ -415,7 +337,7 @@ jobs:
             if [ "$ACTOR" = "dependabot[bot]" ]; then
               echo "::error::GHCR_READ_TOKEN is not visible to this Dependabot pull request: Dependabot runs read Dependabot secrets, not Actions secrets. Add GHCR_READ_TOKEN under Settings > Secrets and variables > Dependabot (docs/RELEASING.md)."
             else
-              echo "::error::the repository secret GHCR_READ_TOKEN is not set (a pull request from a fork never sees it); the pinned viafrei-app cannot be pulled (docs/RELEASING.md)"
+              echo "::error::the repository secret GHCR_READ_TOKEN is not set (a pull request from a fork never sees it); the private carry pin of images.pin cannot be pulled (docs/RELEASING.md)"
             fi
             exit 1
           fi

@@ -39,9 +39,10 @@ import { motorwayJsonLd, placeJsonLd, structuredData } from "../src/site/structu
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { LEGACY_FIXED } from "../src/lib/legacy-redirects.js";
 import { NEWS_ENTRIES, homeNewsFor } from "../src/news/entries.js";
-import { motorwayDescriptionOf, motorwayTitleOf } from "@viafrei/digest";
 import { pageDescription } from "@viafrei/design";
 import { placeRoadsOf } from "../src/lib/place-head.js";
+import { appReference } from "./app-reference.js";
+const { motorwayDescriptionOf, motorwayTitleOf } = await appReference(import.meta.url, "@viafrei/digest");
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const I18N = join(ROOT, "packages", "web", "src", "i18n");
@@ -337,7 +338,7 @@ describe("6. the 2.3 News entry (#1020)", () => {
   });
 });
 
-const SITE_LANGS = LIVE_LANGS as unknown as readonly Parameters<typeof motorwayDescriptionOf>[0][];
+const SITE_LANGS = LIVE_LANGS;
 
 describe("7. place and motorway snippets match what searchers type (#1020 round 2, the Search Console baseline)", () => {
   it("the motorway title keeps the live pattern: the road first, then the state words of its language, ≤ 60 once fitted", () => {

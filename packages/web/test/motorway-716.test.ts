@@ -6,11 +6,9 @@
  * address, and the deferred fuel fragment's headers, gate and off switch
  * (steward M16 a–h).
  */
-import { MOTORWAY_REGISTER as INGEST_REGISTER } from "@viafrei/ingest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LAYER_IDS } from "@viafrei/digest";
 import { describe, expect, it } from "vitest";
 import { cleanLocation, clickEvent, factsOf, LIVE_BLOCKS, pageView } from "../src/analytics/listener.js";
 import { islandScript, type IslandConfig } from "../src/location/island.js";
@@ -20,6 +18,10 @@ import { MOTORWAY_FORM_MARK, MOTORWAY_LAYERS, MOTORWAY_SEARCH_FORM_MARK, carries
 import { contentSecurityPolicy } from "../src/security/csp.js";
 import { MOTORWAY_REGISTER, motorwayPageAt, motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { appReference } from "./app-reference.js";
+import { appFacts, appSource, retiredAppFile } from "./app-source.js";
+const { MOTORWAY_REGISTER: INGEST_REGISTER } = await appReference(import.meta.url, "@viafrei/ingest");
+const { LAYER_IDS } = await appReference(import.meta.url, "@viafrei/digest");
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const NONCE = "abcdefghijklmnopqrstuv";
@@ -214,7 +216,7 @@ const RUNGS: readonly { name: string; browser: () => ReturnType<typeof motorwayB
   { name: "no position", browser: () => motorwayBrowser({ permission: "prompt" }), server: NOWHERE },
 ];
 const readSrc = (...rel: string[]): string => readFileSync(join(SRC, ...rel), "utf8");
-const DIGEST = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".pinned", "app", "packages", "digest", "dist", "src");
+const DIGEST = "packages/digest/dist/src";
 
 describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a position, the switch ON", () => {
   it("#901 review 10: a script that starts late asks the island where it stands (vf:pos-ask) and is answered with a vf:pos — nothing in the DOM", async () => {
@@ -351,11 +353,12 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     const outside = { insideTile: false, insideLangs: false, where: null } as const;
     const hrefs = ["https://www.openstreetmap.org/?mlat=51.31000&mlon=9.48750#map=15/51.31000/9.48750", "/de/autobahn/a5", "#motorway-around", "/de/autobahn/a7?r=5", "/de/connect", "/de/developers"];
     for (const href of hrefs) expect(clickEvent({ href, ...outside }, "de"), href).toBeNull();
-    const html = readFileSync(join(DIGEST, "presentation", "motorway-around-html.js"), "utf8");
-    expect(html).not.toMatch(/<script|<img|<iframe|<object|<embed|srcset|url\(|sendBeacon|new Image/i);
-    // its only literal link is a nearer motorway's BARE path; every other link is mapLink()'s
-    expect([...html.matchAll(/href=/g)].length).toBe(1);
-    expect(html).toContain('<a href="${safe(motorwayPath(lang, v.other.road))}">');
+    const around = "packages/digest/src/presentation/motorway-around-html.ts";
+    // recorded absent from the renderer's code: no script, image, frame, remote asset or beacon …
+    expect(appFacts(around)?.absent).toContain("(?i:<script|<img|<iframe|<object|<embed|srcset|url\\(|sendBeacon|new Image)");
+    // … and its only literal link is a nearer motorway's BARE path (no second href=); every other link is mapLink()'s
+    expect(appFacts(around)?.absent).toContain("href=[\\s\\S]*href=");
+    expect(appSource(around)).toContain('<a href="${safe(motorwayPath(lang, v.other.road))}">');
   });
 
   it("G5.5 (2.3.8): the map's zoom and the swapped main block send no hit either — the zoom controls are buttons with no href inside the block, the main block sits in .motorway-page, and the bar's script calls no analytics", () => {
@@ -385,7 +388,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
 
   // cross-repo(old-app): asserts the digest's route SOURCE carries no `log.`/`fetch(` call; compiled, the route reads its logger through the import it was compiled from, so the text proves nothing either way (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("G5.8: the digest's around route is no-store, logs the road only and asks no third party", () => {
-    const app = readFileSync(join(DIGEST, "server", "app.js"), "utf8");
+    const app = retiredAppFile(join(DIGEST, "server", "app.js"));
     const from = app.indexOf("app.get(`${MOTORWAY_ROUTE_PREFIX}:road/around`");
     expect(from).toBeGreaterThan(0);
     const route = app.slice(from, app.indexOf("\n  });\n", from));
@@ -405,7 +408,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     // #901 prod: the page and the chargers held to the radius rule first — still rendered here and sent, never kept
     expect(route).toMatch(/const main = renderMotorwayPage\(lang, radiusPage\(page, inRadius\), \{\s+filter,\s+charging: radiusCharging\(ch, inRadius\),/);
     expect(route).not.toMatch(/mw\.fragment\(/);
-    const ps = readFileSync(join(DIGEST, "server", "place-service.js"), "utf8");
+    const ps = retiredAppFile(join(DIGEST, "server", "place-service.js"));
     const from2 = ps.indexOf("    inGermany: async (point) => {");
     expect(from2).toBeGreaterThan(0);
     const body = ps.slice(from2, ps.indexOf("\n    },\n", from2));
@@ -456,7 +459,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     expect(ev).toBeGreaterThan(s5);
     expect(ev).toBeLessThan(legal.indexOf("<strong>Zweck:</strong>", s5));
     // The facts: the motorway index search is the ONLY field named like a GA site-search parameter …
-    const sources = [readFileSync(join(DIGEST, "presentation", "motorway-extras-html.js"), "utf8"), readFileSync(join(DIGEST, "presentation", "motorway-layers-html.js"), "utf8"), readSrc("lib", "topic-filter.ts"), readSrc("components", "PlaceBar.astro"), readFileSync(join(DIGEST, "presentation", "motorway-search-html.js"), "utf8")];
+    const sources = [retiredAppFile(join(DIGEST, "presentation", "motorway-extras-html.js")), retiredAppFile(join(DIGEST, "presentation", "motorway-layers-html.js")), readSrc("lib", "topic-filter.ts"), readSrc("components", "PlaceBar.astro"), retiredAppFile(join(DIGEST, "presentation", "motorway-search-html.js"))];
     const searchNames = sources.flatMap((t) => [...t.matchAll(/name="(q|s|search|query|keyword)"/g)].map((m) => m[1]));
     expect(searchNames).toEqual(["q", "q"]);
     expect(sources[0]).toContain('<form class="motorway-search" method="get"');
@@ -472,7 +475,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     expect(sources[4]).toContain('name="find" type="search"');
     // … and a map link is the object's point, never a cell or a radius.
     // #944: the URL is built by @viafrei/design from the row's own point (`mapPoint`), the platform link from the same target.
-    const tiles = readFileSync(join(DIGEST, "cards", "shared", "map.js"), "utf8");
+    const tiles = retiredAppFile(join(DIGEST, "cards", "shared", "map.js"));
     expect(tiles).toContain("const p = mapPoint(lat, lon);");
     expect(tiles).toContain('const t: MapTarget = { kind: "point", ...p };');
     const design = readFileSync(join(import.meta.dirname, "..", "..", "design", "src", "map.ts"), "utf8");
@@ -486,7 +489,7 @@ describe("the filter form (M30)", () => {
     expect(carriesMotorwayForm('<section class="motorway" id="motorway"><p class="motorway__none">keine Anschlussstellen</p></section>')).toBe(false);
     expect(carriesMotorwayForm('<form class="motorway__search">')).toBe(false);
     // the mark is the digest's own: its renderer is read, not a copy of it
-    const digestSource = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-layers-html.js"), "utf8");
+    const digestSource = appSource("packages/digest/src/presentation/motorway-layers-html.ts");
     expect(digestSource).toContain("`" + MOTORWAY_FORM_MARK + " method=");
   });
 
@@ -503,7 +506,7 @@ describe("the filter form (M30)", () => {
   it("#996: the page's search rides as `find` — cleaned by the digest's rule, sent, and kept by a redirect; `q` is not it", () => {
     expect(motorwayViewQuery(new URLSearchParams("find=AS 33"))).toBe("find=AS%2033");
     // the form mark is the digest's own, and a fragment with only the search form still allows form-action 'self'
-    const digestSource = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-search-html.js"), "utf8");
+    const digestSource = appSource("packages/digest/src/presentation/motorway-search-html.ts");
     expect(digestSource).toContain("`" + MOTORWAY_SEARCH_FORM_MARK + " method=");
     expect(carriesMotorwayForm('<section class="motorway" id="motorway"><form class="mws__form" method="get" action="/de/autobahn/a7#mw-search"></form></section>')).toBe(true);
   });
