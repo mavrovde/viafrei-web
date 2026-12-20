@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BUDGETS_FILE } from "../scripts/api-plan-gate.js";
 import {
-  FACTOR, FIXTURES, MAPPER_DIR, generate, FLOOR_MS, MIN_CALLS, NO_STATEMENTS, PLACE_CARDS, collectInputs, deriveBudgets, placePageStatements, render, routesOf, trimRead,
+  FACTOR, FIXTURES, MAPPER_DIR, generate, FLOOR_MS, MIN_CALLS, NO_STATEMENTS, PLACE_CARDS, carryRead, collectInputs, deriveBudgets, placePageStatements, render, routesOf, trimRead,
   backgroundBudget, withAcceptedScans, type AcceptedScansFixture, type Background, type Inputs, type Read,
 } from "../scripts/api-statements-gen.js";
 
@@ -17,23 +17,29 @@ const fixture = <T>(f: string): T => JSON.parse(readFileSync(join(FIXTURES, f), 
 describe("the committed budgets", () => {
   it("are the derivation of the committed inputs and read, byte for byte", () => {
     const inputs = fixture<Inputs>("inputs.json");
-    expect(render(withAcceptedScans(deriveBudgets(inputs, fixture<Read>("read.json"), fixture<Background>("background.json")), inputs, fixture<AcceptedScansFixture>("accepted-scans.json")))).toBe(
+    const r = fixture<Read>("read.json");
+    expect(render(withAcceptedScans(deriveBudgets(inputs, r, fixture<Background>("background.json")), inputs, fixture<AcceptedScansFixture>("accepted-scans.json"), r))).toBe(
       readFileSync(BUDGETS_FILE, "utf8"),
     );
   });
-  it("the read fixture holds names and figures only, no SQL", () => {
+  it("the read fixture holds names, queryIds and figures only, no SQL", () => {
     const read = fixture<Read>("read.json");
-    for (const s of read.statements) expect(Object.keys(s).sort()).toEqual(["calls", "execMs", "name"]);
+    for (const s of read.statements) {
+      expect(Object.keys(s).filter((k) => k !== "from").sort()).toEqual(["calls", "execMs", "name", "queryId"]);
+      expect(s.queryId, s.name).toMatch(/^-?\d+$/u);
+    }
     expect(Object.keys(read.window).sort()).toEqual(["from", "seconds", "to"]);
   });
-  it("the inputs name the API version they were mapped from", () => {
-    expect(fixture<Inputs>("inputs.json").api).toMatch(/^v\d+\.\d+\.\d+$/u);
+  it("the inputs name the API version they were mapped from, and the budgets file carries it as $api", () => {
+    const api = fixture<Inputs>("inputs.json").api;
+    expect(api).toMatch(/^v\d+\.\d+\.\d+$/u);
+    expect((JSON.parse(readFileSync(BUDGETS_FILE, "utf8")) as { $api: unknown }).$api).toBe(api);
   });
 });
 
 const read = (rows: [string, number, number][]): Read => ({
   window: { seconds: 300, from: "2026-12-17T09:17:51.046Z", to: "2026-12-17T09:22:51.046Z" },
-  statements: rows.map(([name, calls, execMs]) => ({ name, calls, execMs })),
+  statements: rows.map(([name, calls, execMs]) => ({ name, queryId: null, calls, execMs })),
 });
 const budgetOf = (calls: number, execMs: number, p95Ms = 800): unknown => {
   const out = deriveBudgets({ api: "v0.0.0", endpoints: { "/v1/x": { p95Ms, statements: ["api_x"] } } }, read([["api_x", calls, execMs]]));
@@ -52,8 +58,16 @@ describe("the derivation", () => {
   it("the comment states the window, the rules, the API version and the limitation", () => {
     const c = deriveBudgets({ api: "v9.9.9", endpoints: {} }, read([])).$comment as string;
     expect(c).toContain("viafrei-api v9.9.9");
-    expect(c).toContain("one production read of 300 s (2026-12-17T09:17:51Z to 2026-12-17T09:22:51Z");
+    expect(c).toContain("one production read of 300 s (2026-12-17T09:17:51Z to 2026-12-17T09:22:51Z, viafrei-infra's scripts/api-ops-probe.sh): a statement");
     expect(c).toContain("Judged against that same read, the budgets can flag only design-target breaches (the cap); against a later read, a regression past 3 times.");
+  });
+  it("the comment names the read's own source, and the statements carried from an earlier read", () => {
+    const r = { ...read([["api_x", 1, 1]]), source: "a psql read" };
+    const c = deriveBudgets({ api: "v9.9.9", endpoints: {} }, { ...r, statements: [{ ...r.statements[0]!, from: "2026-12-01T00:00:00Z" }] }).$comment as string;
+    expect(c).toContain("(2026-12-17T09:17:51Z to 2026-12-17T09:22:51Z, a psql read): 1 statement(s) whose queryId is unchanged keep the figures of an earlier read (their from in read.json); a statement");
+  });
+  it("writes the map's API version as $api", () => {
+    expect(deriveBudgets({ api: "v9.9.9", endpoints: {} }, read([])).$api).toBe("v9.9.9");
   });
   it("an endpoint with no statement takes its reason from NO_STATEMENTS, else it throws", () => {
     const out = deriveBudgets({ api: "v0", endpoints: { "/v1/pressure": { p95Ms: 50, statements: [] } } }, read([]));
@@ -109,31 +123,65 @@ describe("the background class (the API lane's kept-read statements, 2026-12-17)
   });
 });
 
-describe("the accepted scans (the API lane's EXPLAIN ANALYZE, 2026-12-17)", () => {
-  const inputs: Inputs = { api: "v2.14.0", endpoints: { "/v1/x": { p95Ms: 800, statements: ["api_x"] } } };
-  const scan = { statement: "api_x", relation: "public.t", kind: "never-executed", why: "never executed", evidence: "never executed, 0.1 ms" };
-  const a: AcceptedScansFixture = { api: "v2.14.0", measured: "2026-12-17", scans: [scan] };
-  it("are written as $acceptedScans, bound to the version they were measured on", () => {
-    const w = withAcceptedScans({ $comment: "c" }, inputs, a);
-    expect(w.$acceptedScans).toEqual({ api: "v2.14.0", measured: "2026-12-17", scans: [scan] });
+describe("the accepted scans (the API lane's EXPLAIN ANALYZE, 2026-12-17), each bound to its statement's queryId", () => {
+  const inputs: Inputs = { api: "v2.16.1", endpoints: { "/v1/x": { p95Ms: 800, statements: ["api_x"] } } };
+  const scan = { statement: "api_x", relation: "public.t", queryId: "-7", kind: "never-executed", why: "never executed", evidence: "never executed, 0.1 ms" };
+  const a: AcceptedScansFixture = { measured: "2026-12-17", scans: [scan] };
+  const r: Read = { ...read([["api_x", 1, 1]]), statements: [{ name: "api_x", queryId: "-7", calls: 1, execMs: 1 }] };
+  it("are written as $acceptedScans with their queryIds, whatever the map's version", () => {
+    const w = withAcceptedScans({ $comment: "c" }, inputs, a, r);
+    expect(w.$acceptedScans).toEqual({ measured: "2026-12-17", scans: [scan] });
     expect(w.$comment).toMatch(/^c \$acceptedScans: the large sequential scans the gate accepts \(1\)/u);
-    expect(withAcceptedScans({ $comment: "c" }, inputs, { ...a, scans: [] })).toEqual({ $comment: "c" });
+    expect(withAcceptedScans({ $comment: "c" }, inputs, { ...a, scans: [] }, r)).toEqual({ $comment: "c" });
+    expect(withAcceptedScans({}, { ...inputs, api: "v9.0.0" }, a, r).$acceptedScans).toEqual({ measured: "2026-12-17", scans: [scan] });
   });
-  it("measured on another version than the map, or on a statement no endpoint lists: refused", () => {
-    expect(() => withAcceptedScans({}, inputs, { ...a, api: "v2.13.0" })).toThrow("the accepted scans were measured on viafrei-api v2.13.0, the map is of v2.14.0: measure them again");
-    expect(() => withAcceptedScans({}, inputs, { ...a, scans: [{ ...scan, statement: "api_y" }] })).toThrow("accepted scan api_y public.t: no endpoint lists api_y");
+  it("measured on another queryId than the read reports (the text changed), or on a statement no endpoint lists: refused", () => {
+    expect(() => withAcceptedScans({}, inputs, { ...a, scans: [{ ...scan, queryId: "8" }] }, r)).toThrow("accepted scan api_x public.t: measured on queryId 8, the read reports -7: measure it again");
+    expect(() => withAcceptedScans({}, inputs, a, read([["api_x", 1, 1]]))).toThrow("accepted scan api_x public.t: measured on queryId -7, the read reports none: measure it again");
+    expect(() => withAcceptedScans({}, inputs, { ...a, scans: [{ ...scan, statement: "api_y" }] }, r)).toThrow("accepted scan api_y public.t: no endpoint lists api_y");
   });
-  it("the fixture names the version the map was made from, and every scan a statement it lists", () => {
+  it("the fixture's scans each carry the queryId the committed read reports for their statement", () => {
     const f = fixture<AcceptedScansFixture>("accepted-scans.json");
-    expect(f.api).toBe(fixture<Inputs>("inputs.json").api);
+    const ids = new Map(fixture<Read>("read.json").statements.map((s) => [s.name, s.queryId]));
     expect(f.scans.length).toBeGreaterThan(0);
+    for (const x of f.scans) expect(x.queryId, x.statement).toBe(ids.get(x.statement));
+  });
+});
+
+describe("carryRead: figures follow the statement's text, not the API version", () => {
+  const prior: Read = { window: { seconds: 300, from: "2026-12-01T00:00:00Z", to: "2026-12-01T00:05:00Z" }, statements: [
+    { name: "api_same", queryId: "1", calls: 100, execMs: 50 },
+    { name: "api_changed", queryId: "2", calls: 100, execMs: 50 },
+    { name: "api_unknown", queryId: null, calls: 100, execMs: 50 },
+    { name: "api_older", queryId: "4", calls: 7, execMs: 7, from: "2026-11-01T00:00:00Z" },
+  ] };
+  const next: Read = { ...read([]), statements: [
+    { name: "api_same", queryId: "1", calls: 9, execMs: 900 },
+    { name: "api_changed", queryId: "3", calls: 9, execMs: 900 },
+    { name: "api_unknown", queryId: null, calls: 9, execMs: 900 },
+    { name: "api_older", queryId: "4", calls: 9, execMs: 900 },
+    { name: "api_new", queryId: "5", calls: 9, execMs: 900 },
+  ] };
+  it("an unchanged queryId keeps the prior figures and their from; a changed, unknown or new one takes the new read's", () => {
+    expect(carryRead(prior, next)).toEqual({ ...next, statements: [
+      { name: "api_same", queryId: "1", calls: 100, execMs: 50, from: "2026-12-01T00:00:00Z" },
+      { name: "api_changed", queryId: "3", calls: 9, execMs: 900 },
+      { name: "api_unknown", queryId: null, calls: 9, execMs: 900 },
+      { name: "api_older", queryId: "4", calls: 7, execMs: 7, from: "2026-11-01T00:00:00Z" },
+      { name: "api_new", queryId: "5", calls: 9, execMs: 900 },
+    ] });
+  });
+  it("no prior read: the new one as it is", () => {
+    expect(carryRead(null, next)).toBe(next);
   });
 });
 
 describe("trimRead", () => {
-  it("keeps the window and each statement's name, calls and exec ms", () => {
-    const r = trimRead({ data: { window: { seconds: 60, from: "a", to: "b", extra: 1 }, statements: [{ name: "api_x", calls: 2, execMs: 3, plan: [], queryId: "1" }] } });
-    expect(r).toEqual({ window: { seconds: 60, from: "a", to: "b" }, statements: [{ name: "api_x", calls: 2, execMs: 3 }] });
+  it("keeps the window, a source it names, and each statement's name, queryId, calls and exec ms", () => {
+    const r = trimRead({ data: { window: { seconds: 60, from: "a", to: "b", extra: 1 }, statements: [{ name: "api_x", calls: 2, execMs: 3, plan: [], queryId: "1" }, { name: "api_y", calls: 0, execMs: 0, queryId: null }] } });
+    expect(r).toEqual({ window: { seconds: 60, from: "a", to: "b" }, statements: [{ name: "api_x", queryId: "1", calls: 2, execMs: 3 }, { name: "api_y", queryId: null, calls: 0, execMs: 0 }] });
+    expect(trimRead({ data: { window: { seconds: 60, from: "a", to: "b" }, source: "psql", statements: [] } }).source).toBe("psql");
+    expect(trimRead({ data: { window: { seconds: 60, from: "a", to: "b" }, source: " ", statements: [] } })).not.toHaveProperty("source");
   });
   it("throws on another shape", () => {
     for (const b of [{}, { data: { window: { seconds: 1, from: "a", to: "b" } } }, { data: { statements: [] } }]) expect(() => trimRead(b)).toThrow("the read is not an ops answer");
@@ -192,33 +240,62 @@ describe("the run", () => {
   });
   it("maps every route's register function against the read's names, then writes the inputs, the read and the budgets", () => {
     const files: Record<string, string> = {
-      "/r.json": JSON.stringify({ data: { window: { seconds: 300, from: "2026-12-17T09:17:51Z", to: "2026-12-17T09:22:51Z" }, statements: [{ name: "api_fuel", calls: 40, execMs: 400, plan: [] }] } }),
+      "/r.json": JSON.stringify({ data: { window: { seconds: 300, from: "2026-12-17T09:17:51Z", to: "2026-12-17T09:22:51Z" }, statements: [{ name: "api_fuel", queryId: "11", calls: 40, execMs: 400, plan: [] }] } }),
       "internal/adapters/httpapi/server.go": serverGo,
       "internal/adapters/httpapi/cards.go": cardsGo,
       "internal/adapters/store/warm_statements.go": warmGo,
       "test/perf/classes.tsv": classesTsv,
       "test/perf/operations.tsv": operationsTsv,
       [join(FIXTURES, "background.json")]: JSON.stringify({ measured: "m", statements: { api_fuel: { meanMs: 100, p95Ms: 150 } } }),
-      [join(FIXTURES, "accepted-scans.json")]: JSON.stringify({ api: "v9.9.9", measured: "m", scans: [] }),
+      [join(FIXTURES, "accepted-scans.json")]: JSON.stringify({ measured: "m", scans: [] }),
+    };
+    const enoent = (p: string): never => {
+      throw Object.assign(new Error(`no ${p}`), { code: "ENOENT" });
     };
     const written: Record<string, string> = {};
     const calls: [string, readonly string[], string][] = [];
     const r = generate(["/api", "/r.json"], {
       // the API's paths keyed below the checkout (a key naming its internal tree would trip no-digest-references)
-      read: (p) => files[p.replace(/^\/api\//u, "")] ?? files[p] ?? (() => { throw new Error(`no ${p}`); })(),
+      read: (p) => files[p.replace(/^\/api\//u, "")] ?? files[p] ?? enoent(p),
       write: (p, text) => { written[p] = text; },
       exec: (cmd, a, cwd) => { calls.push([cmd, a, cwd]); return cmd === "go" ? JSON.stringify({ registerFuel: ["api_fuel"] }) : "v1.2.3\n"; },
       tempFile: (n) => `/tmp/x/${n}`,
       endpoints: () => ["/v1/fuel"],
     });
-    expect(r).toEqual({ code: 0, out: "api-statements.json: 1 endpoint(s) from viafrei-api v1.2.3" });
+    expect(r).toEqual({ code: 0, out: "api-statements.json: 1 endpoint(s) from viafrei-api v1.2.3; 0 statement(s) keep an earlier read's figures (queryId unchanged)" });
     expect(calls).toEqual([
       ["go", ["run", ".", "/api", "/tmp/x/names.json", "registerFuel", "registerWeather", "registerPlaceCards", "registerPressure"], MAPPER_DIR],
       ["git", ["describe", "--tags"], "/api"],
     ]);
     expect(JSON.parse(written["/tmp/x/names.json"]!)).toEqual(["api_fuel"]);
     expect(JSON.parse(written[join(FIXTURES, "inputs.json")]!)).toEqual({ api: "v1.2.3", endpoints: { "/v1/fuel": { p95Ms: 50, statements: ["api_fuel"] } } });
-    expect(JSON.parse(written[join(FIXTURES, "read.json")]!).statements).toEqual([{ name: "api_fuel", calls: 40, execMs: 400 }]);
+    expect(JSON.parse(written[join(FIXTURES, "read.json")]!).statements).toEqual([{ name: "api_fuel", queryId: "11", calls: 40, execMs: 400 }]);
     expect(JSON.parse(written[BUDGETS_FILE]!)["/v1/fuel"]).toEqual({ statements: { api_fuel: { execMsPerCall: 300 } } });
+    expect(JSON.parse(written[BUDGETS_FILE]!).$api).toBe("v1.2.3");
+
+    // a second run at another API version: the committed read's unchanged statement keeps its figures
+    files[join(FIXTURES, "read.json")] = written[join(FIXTURES, "read.json")]!;
+    files["/r.json"] = JSON.stringify({ data: { window: { seconds: 300, from: "2026-12-20T09:00:00Z", to: "2026-12-20T09:05:00Z" }, statements: [{ name: "api_fuel", queryId: "11", calls: 90, execMs: 9000 }] } });
+    const again = generate(["/api", "/r.json"], {
+      read: (p) => files[p.replace(/^\/api\//u, "")] ?? files[p] ?? enoent(p),
+      write: (p, text) => { written[p] = text; },
+      exec: (cmd) => (cmd === "go" ? JSON.stringify({ registerFuel: ["api_fuel"] }) : "v1.3.0\n"),
+      tempFile: (n) => `/tmp/x/${n}`,
+      endpoints: () => ["/v1/fuel"],
+    });
+    expect(again.out).toBe("api-statements.json: 1 endpoint(s) from viafrei-api v1.3.0; 1 statement(s) keep an earlier read's figures (queryId unchanged)");
+    expect(JSON.parse(written[join(FIXTURES, "read.json")]!).statements).toEqual([{ name: "api_fuel", queryId: "11", calls: 40, execMs: 400, from: "2026-12-17T09:17:51Z" }]);
+    expect(JSON.parse(written[BUDGETS_FILE]!)["/v1/fuel"]).toEqual({ statements: { api_fuel: { execMsPerCall: 300 } } });
+    expect(JSON.parse(written[BUDGETS_FILE]!).$api).toBe("v1.3.0");
+  });
+  it("a committed read that cannot be read for another reason than its absence is an error, not a fresh start", () => {
+    const io = {
+      read: (p: string) => {
+        if (p.endsWith("read.json")) throw Object.assign(new Error("denied"), { code: "EACCES" });
+        return p === "/r.json" ? JSON.stringify({ data: { window: { seconds: 1, from: "a", to: "b" }, statements: [] } }) : "";
+      },
+      write: () => undefined, exec: () => "", tempFile: () => "", endpoints: () => [],
+    };
+    expect(() => generate(["/api", "/r.json"], io)).toThrow("denied");
   });
 });
