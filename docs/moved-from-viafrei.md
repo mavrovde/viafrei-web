@@ -16,16 +16,18 @@ A test that cannot be decided here is skipped where it stands, with a marker on 
 
 - `cross-repo(<repo>)`: its other side lives in another repository, most of them private (the
   deployment's edge, host and job configuration, and the main application).
-- `pin-skew`: the shell is newer than the pinned reference image (`digest` in `images.pin`).
+- `pin-skew`: the shell is newer than the app release its recorded answers come from
+  (`APP_REFERENCE_RELEASE` in `packages/web/test/app-reference.ts`).
 
 `test/moved.test.ts` holds this table equal to the markers and the `exclude` list of
 `vitest.config.ts`. A skip without a marker fails, and so does a marker missing from this table.
-When a pin bump settles a `pin-skew` case, un-skip it and remove its row.
+When a new recording settles a `pin-skew` case, un-skip it and remove its row.
 
 <!-- skips:begin -->
 | file | marker | skipped | why |
 |---|---|---|---|
 | `packages/design/test/http-idle.test.ts` | cross-repo | 1 | Traefik's idle timeout the shared keep-alive outlasts — the private deployment's configuration |
+| `packages/web/test/app-facts.test.ts` | cross-repo | 1 | the retired app's compiled packages, which a recording run alone reads (`scripts/record-app-reference.sh`) |
 | `packages/web/test/automation-edge.test.ts` | cross-repo | 2 | the edge's crawler map and card-fragment limits — the private deployment's configuration |
 | `packages/web/test/brand.test.ts` | cross-repo | 2 | the main application's README and project briefs (private) |
 | `packages/web/test/budget.test.ts` | cross-repo | 1 | production's compose switches — the private deployment's configuration |
@@ -38,7 +40,6 @@ When a pin bump settles a `pin-skew` case, un-skip it and remove its row.
 | `packages/web/test/map-platform.test.ts` | cross-repo | 2 | the edge's Accept-CH and cache key — the private deployment's configuration |
 | `packages/web/test/motorway-716.test.ts` | cross-repo | 3 | TypeScript source text of the retired digest (G5.7, G5.8); production's compose (G5.1) — the private deployment's configuration |
 | `packages/web/test/motorway-around.test.ts` | cross-repo | 1 | TypeScript source text of the retired digest |
-| `packages/web/test/motorway-filter.test.ts` | pin-skew | 3 | the shell's `speed` kind, newer than the reference image pinned when it was written; the pin has moved past it since, so these cases are due to be un-skipped |
 | `packages/web/test/news.test.ts` | cross-repo | 2 | the main application's CHANGELOG (private) |
 | `packages/web/test/overload.test.ts` | cross-repo | 7 | the edge's rate zones, the host's pass key, the crawler ranges' generator — the private deployment's configuration |
 | `packages/web/test/pages-content.test.ts` | cross-repo | 2 | the MCP server's golden prompts and catalogue |
@@ -54,16 +55,30 @@ When a pin bump settles a `pin-skew` case, un-skip it and remove its row.
 | `packages/web/test/place-asks.test.ts` | cross-repo | file | the MCP server's site-examples fixture |
 <!-- skips:end -->
 
-## What still reads the pinned reference image
+## What the retired app still answers
 
-Some unit tests, the browser suite's harness and a few scripts (`packages/web/scripts/budget.ts`,
-`packages/web/scripts/generate-register.ts`, `scripts/visual-container.sh`) still import the compiled
-packages of the private reference image, extracted by `scripts/pinned-app.sh` into `.pinned/`. They
-hold the site's output equal to the earlier renderer's; they go as those comparisons retire, and
-`scripts/pinned-app.sh` and `scripts/pinned-types.mjs` with them. To list them:
+No test, gate, script or CI job here reads the retired main application (`viafrei-app`) any more
+(viafrei-web#53). Where a test held the site equal to the earlier renderer, it now reads that
+renderer's recorded answers:
+
+- `packages/web/test/app-reference.ts` replays, per calling file, what each call into the app
+  answered (`packages/web/test/fixtures/app-reference/`, gzipped JSON), keyed by the call's
+  arguments; a call that was never recorded fails, it is never guessed. The app's SQL and its internal
+  notes (the registers' `note`, `evidence` and `reason`, links into its private repository, pending
+  rulings) are kept as hashes only, and `app-reference-public.test.ts` fails on any recording that
+  holds either.
+- `packages/web/test/app-source.ts` reads the recorded excerpts of the app's source text
+  (`packages/web/test/fixtures/app-facts.json`).
+
+Both name the release they come from, `APP_REFERENCE_RELEASE`. `scripts/record-app-reference.sh
+<image ref>` is the one place that reads the app's image, to regenerate them; it needs a registry
+login and is never run by a gate. `.pinned/` now holds the public database image's migrations alone
+(`scripts/pinned-database.sh`). The `record-todays-*-outline.sh` recorders under
+`packages/web/scripts/` read a checkout of the main application by design: they take new goldens,
+they gate nothing. To check nothing else imports the app (the lint self-tests' own fixtures aside):
 
 ```bash
-git grep -lE '\.pinned/app|pinned-source|@viafrei/(digest|ingest|mcp|status)'
+git grep -nE "(from |import\()['\"](@viafrei/(digest|ingest|mcp|status)|[./]*\.pinned/app)" -- packages scripts
 ```
 
 The byte-identical source copies `packages/web/src/site/slug.ts` and `packages/web/src/lib/log-mask.ts`

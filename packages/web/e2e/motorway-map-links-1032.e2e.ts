@@ -13,16 +13,20 @@ import { readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { Crossing } from "../../../.pinned/app/packages/digest/dist/src/analysis/motorway-crossings.js";
-import type { RelatedShown } from "../../../.pinned/app/packages/digest/dist/src/analysis/motorway-related.js";
-import { aroundOf } from "../../../.pinned/app/packages/digest/dist/src/analysis/motorway-around.js";
 import { AROUND_JUNCTIONS, NOW, page as supportPage } from "../test/digest-support/motorway-around.test.support.js";
-import { resetMotorwayPages, setMotorwayPages } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/shield.js";
-import { TILE_LANGS, type TileLang } from "../../../.pinned/app/packages/digest/dist/src/presentation/i18n.js";
-import type { MapContext, Pt } from "../../../.pinned/app/packages/digest/dist/src/presentation/map-context.js";
-import { renderMotorwayAround, shieldLinksOf, type AroundView } from "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-around-html.js";
-import { crossingHref } from "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-crossings-html.js";
-import { frameOf } from "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-map.js";
+import { appReference, type AppAny } from "../test/app-reference.js";
+type Crossing = AppAny;
+type RelatedShown = AppAny;
+const { aroundOf } = await appReference(import.meta.url, "digest:src/analysis/motorway-around.js");
+const { resetMotorwayPages, setMotorwayPages } = await appReference(import.meta.url, "digest:src/cards/shared/shield.js");
+const { TILE_LANGS } = await appReference(import.meta.url, "digest:src/presentation/i18n.js");
+type TileLang = AppAny;
+type MapContext = AppAny;
+type Pt = AppAny;
+const { renderMotorwayAround, shieldLinksOf } = await appReference(import.meta.url, "digest:src/presentation/motorway-around-html.js");
+type AroundView = AppAny;
+const { crossingHref } = await appReference(import.meta.url, "digest:src/presentation/motorway-crossings-html.js");
+const { frameOf } = await appReference(import.meta.url, "digest:src/presentation/motorway-map.js");
 
 const CSS = ["../../design/tokens.css", "../src/styles/site.css"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
 
@@ -106,7 +110,7 @@ describe("#1032: the map's shields are links, in every language", () => {
     expect(ls.map((l) => l.href)).toEqual([crossingHref("de", "A44", "exit-12-kreuz-mitte"), crossingHref("de", "A255", "exit-1-anfang"), crossingHref("de", "A3", "exit-2-bruecke")]);
   });
 
-  it.each(TILE_LANGS.map((l) => [l]))("%s: named links, the card's hrefs, Tab walks them with a visible ring, axe clean in both schemes", async (lang: TileLang) => {
+  it.each((TILE_LANGS as TileLang[]).map((l) => [l] as [TileLang]))("%s: named links, the card's hrefs, Tab walks them with a visible ring, axe clean in both schemes", async (lang: TileLang) => {
     for (const scheme of ["light", "dark"] as const) {
       const { ctx, page, links } = await opened(lang, scheme);
       try {

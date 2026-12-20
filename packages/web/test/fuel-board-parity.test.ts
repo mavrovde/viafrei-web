@@ -9,11 +9,12 @@
  * the credits in the final shape of the API's release 4 (`meta.credits`, `meta.notes.purpose`). Each state below is the fixture with one SYNTHETIC
  * change, named in its title.
  */
-import { FUEL_BOARD_PER_LAND as PLATFORM_PER_LAND, renderFuelBoard } from "@viafrei/digest";
 import { describe, expect, it } from "vitest";
 import { FUEL_BOARD_PER_LAND, renderFuelBoardTile } from "../src/blocks/fuel-board.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { board, FIXTURE, reportOf } from "./fuel-board-report.js";
+import { appReference } from "./app-reference.js";
+const { FUEL_BOARD_PER_LAND: PLATFORM_PER_LAND, renderFuelBoard } = await appReference(import.meta.url, "@viafrei/digest");
 
 type Envelope = { data: Record<string, unknown> & { lands: { heldCount: number; stations: { observedAt: string; current: boolean }[] }[]; summary: unknown }; meta: { credits: { family: string }[] } };
 const variant = (change: (e: Envelope) => void): Envelope => {

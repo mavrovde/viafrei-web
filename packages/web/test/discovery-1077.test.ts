@@ -4,7 +4,7 @@
  * the person gate's list, the server card the server's, and every family's JSON-LD a valid schema.org shape (an
  * offline parse and shape check; the Rich Results test is run from prod once per release).
  */
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -18,10 +18,11 @@ import { ALL_SITEMAPS, SITEMAP_LANGS } from "../src/site/sitemaps.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, PAGES, pathFor, type Lang, type PageId } from "../src/site/pages.js";
 import { MOTORWAY_ADDITIONAL_TYPE, exitJsonLd, motorwayJsonLd, placeJsonLd, stationJsonLd, structuredData } from "../src/site/structured-data.js";
-import { PLACE_PAGE_MIN_POPULATION } from "../../../.pinned/app/packages/digest/dist/src/server/place-service.js";
-// The main app's release images.pin names: the committed catalogue is a copy generated in that release (src/generated/),
-// so a pin moved without the copy fails here. This repository's own version is the site's, never the server's.
-const SERVER_VERSION = /^digest ghcr\.io\/mavrovde\/viafrei-app:(\d+\.\d+\.\d+)@/mu.exec(readFileSync(new URL("../../../images.pin", import.meta.url), "utf8"))?.[1] ?? "unpinned";
+import { APP_REFERENCE_RELEASE, appReference } from "./app-reference.js";
+const { PLACE_PAGE_MIN_POPULATION } = await appReference(import.meta.url, "digest:src/server/place-service.js");
+// The retired app's release the committed catalogue (src/generated/) was generated in, the one its recorded answers come
+// from (test/app-reference.ts, #53). This repository's own version is the site's, never the server's.
+const SERVER_VERSION = APP_REFERENCE_RELEASE.replace(/^viafrei-app /u, "");
 
 const FILES = [["llms.txt", llmsTxt()], ["llms-full.txt", llmsFullTxt()]] as const;
 const section = (txt: string, h: string): string[] => {

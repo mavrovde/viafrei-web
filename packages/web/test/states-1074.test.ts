@@ -14,14 +14,17 @@
  *  - a Land's English name altered in `site/states.ts` → "the table is the ingest's" red.
  */
 import { describe, expect, it } from "vitest";
-import { LAENDER, LAND_SLUGS, landBySlug, landIndexPath, landPagePath, type Land } from "../../../.pinned/app/packages/ingest/dist/domain/places/laender.js";
-import { statePageOf, stateListOf, type StateRead } from "../../../.pinned/app/packages/digest/dist/src/analysis/state-page.js";
-import { renderStatePage } from "../../../.pinned/app/packages/digest/dist/src/presentation/state-page-html.js";
 import { stateHeadOf, STATE_HEAD_DESCRIPTION_LIMIT, STATE_HEAD_TITLE_LIMIT } from "../src/lib/state-page.js";
 import { STATES, isStateSlug, stateAddress, statePath } from "../src/site/states.js";
 import { statesLangXml } from "../src/site/sitemaps.js";
 import { stateJsonLd } from "../src/site/structured-data.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
+import { appReference, type AppAny } from "./app-reference.js";
+const { LAENDER, LAND_SLUGS, landBySlug, landIndexPath, landPagePath } = await appReference(import.meta.url, "ingest:domain/places/laender.js");
+type Land = AppAny;
+const { statePageOf, stateListOf } = await appReference(import.meta.url, "digest:src/analysis/state-page.js");
+type StateRead = AppAny;
+const { renderStatePage } = await appReference(import.meta.url, "digest:src/presentation/state-page-html.js");
 
 const AT = new Date("2026-11-03T10:00:00Z");
 const TICK = new Date(AT.getTime() - 120_000);

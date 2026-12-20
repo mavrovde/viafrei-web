@@ -5,7 +5,6 @@
  * pages off the corpus crawlers, the charging pages not). Every digest answer is a stub: no network, no live provider.
  */
 import { describe, expect, it } from "vitest";
-import { canonicalPageSlugs, fuelPageKeyedSlug, chargingPageKeyedSlug, energyPagePath, pageKeyOf, ROUTE_WORDS as INGEST_WORDS } from "@viafrei/ingest";
 import { ALL_SITEMAPS, indexFiles } from "../src/site/sitemaps.js";
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,6 +15,8 @@ import { FUEL_STATION_PATH, fuelStationScript } from "../src/lib/fuel-station.js
 import { CORPUS_CRAWLERS, CORPUS_DISALLOW, FRAGMENT_DISALLOW, robotsTxt } from "../src/site/discovery.js";
 import { energyJsonLd } from "../src/site/structured-data.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { appReference } from "./app-reference.js";
+const { canonicalPageSlugs, fuelPageKeyedSlug, chargingPageKeyedSlug, energyPagePath, pageKeyOf, ROUTE_WORDS: INGEST_WORDS } = await appReference(import.meta.url, "@viafrei/ingest");
 
 
 const SLUG = "beispiel-beispielstadt-beispielweg-abcdefghij";

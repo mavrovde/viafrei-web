@@ -7,11 +7,12 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first } from "@viafrei/design/testing";
-import { osmStationAttribution } from "../../../.pinned/app/packages/digest/dist/src/presentation/osm-station-notice.js";
 import { createApiCache } from "../src/api/cache.js";
 import type { Attribution } from "../src/home/germany-now.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { API_BASE, createApiMock, snapshotOf, type ApiMock } from "./api-mock.js";
+import { appReference } from "./app-reference.js";
+const { osmStationAttribution } = await appReference(import.meta.url, "digest:src/presentation/osm-station-notice.js");
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string; attribution: Attribution[] } };
 const snap = (id: string): Env => {

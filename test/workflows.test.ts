@@ -432,30 +432,32 @@ describe("the workflows", () => {
     }
   });
 
-  it("pull the private viafrei-app with GHCR_READ_TOKEN, each pull behind a check that the secret is set", () => {
+  it("pull the private viafrei-app only for the carry pin, with GHCR_READ_TOKEN behind a check that the secret is set", () => {
     const ci = text("ci.yml");
+    // the Stack job alone: `pins.sh check` reads the private carry pin; the suite jobs read recordings (viafrei-web#53)
     const logins = ci.split("docker/login-action@").length - 1;
-    expect(logins).toBe(5);
+    expect(logins).toBe(1);
+    expect(job(ci, "stack")).toContain("password: ${{ secrets.GHCR_READ_TOKEN }}");
     expect(ci.split("password: ${{ secrets.GHCR_READ_TOKEN }}").length - 1).toBe(logins);
     expect(ci.split("- name: GHCR_READ_TOKEN must be set").length - 1).toBe(logins);
     expect(ci, "a job asks for packages it no longer reads").not.toMatch(/packages: read/u);
     expect(ci).not.toContain("Manage Actions access");
-    // release.yml pushes and reads this repository's own image: there GITHUB_TOKEN is right; its
-    // browser job and the publish job's carry (viafrei-web#36) pull the private viafrei-app, with
-    // GHCR_READ_TOKEN behind the same check, and the publish job logs in again to push
+    // release.yml pushes and reads this repository's own image: there GITHUB_TOKEN is right; the
+    // publish job's carry (viafrei-web#36) alone pulls the private viafrei-app, with GHCR_READ_TOKEN
+    // behind the same check, and the publish job logs in again to push
     const r = text("release.yml");
     expect(r.split("password: ${{ secrets.GITHUB_TOKEN }}").length - 1).toBe(4);
-    expect(r.split("password: ${{ secrets.GHCR_READ_TOKEN }}").length - 1).toBe(4);
-    expect(r.split("- name: GHCR_READ_TOKEN must be set").length - 1).toBe(4);
+    expect(r.split("password: ${{ secrets.GHCR_READ_TOKEN }}").length - 1).toBe(1);
+    expect(r.split("- name: GHCR_READ_TOKEN must be set").length - 1).toBe(1);
     const pub = job(r, "publish");
     expect(pub.indexOf("- name: GHCR_READ_TOKEN must be set")).toBeLessThan(pub.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}"));
     expect(pub.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}")).toBeLessThan(pub.indexOf("scripts/carry-previous.sh"));
     expect(pub).toContain("WEB_ASSETS_PREVIOUS=${{ steps.carry.outputs.refs }}");
     for (const id of ["web-e2e", "web-judge", "web-visual"]) {
       const web = job(r, id);
-      expect(web, id).toContain("password: ${{ secrets.GHCR_READ_TOKEN }}");
-      expect(web.indexOf("- name: GHCR_READ_TOKEN must be set"), id).toBeGreaterThan(-1);
-      expect(web.indexOf("- name: GHCR_READ_TOKEN must be set"), id).toBeLessThan(web.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}"));
+      // the browser jobs read recordings of the retired app, never the app (viafrei-web#53)
+      expect(web, id).not.toContain("GHCR_READ_TOKEN");
+      expect(web, id).not.toContain("docker/login-action@");
     }
   });
 

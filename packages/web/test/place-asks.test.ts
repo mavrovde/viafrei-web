@@ -11,8 +11,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { projectSiteExample, type SiteExampleKey } from "../../../.pinned/app/packages/digest/dist/src/presentation/site-examples.js";
-import { PLACE_CARD_IDS } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { t } from "../src/i18n/index.js";
 import { answerCreditsHtml, answerHtml, offerHtml } from "../src/lib/answer-html.js";
@@ -20,6 +18,10 @@ import { parseAsk, type AskEntry, type AskKey } from "../src/lib/ask.js";
 import { PLACE_CARD_ASK, spliceAnswers } from "../src/lib/place-asks.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { appSource } from "./app-source.js";
+import { appReference, type AppAny } from "./app-reference.js";
+const { projectSiteExample } = await appReference(import.meta.url, "digest:src/presentation/site-examples.js");
+type SiteExampleKey = AppAny;
+const { PLACE_CARD_IDS } = await appReference(import.meta.url, "digest:src/analysis/place.js");
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel, REPO), "utf8");
@@ -102,8 +104,8 @@ describe("production's local answers, rendered (#745)", () => {
   });
 
   it("the offers are the digest's own sentences, so a place card and its answer make the same offer", async () => {
-    const { PLACE_COPY } = await import("../../../.pinned/app/packages/digest/dist/src/presentation/i18n-place.js");
-    const { PLACE_MORE_COPY } = await import("../../../.pinned/app/packages/digest/dist/src/presentation/i18n-place-more.js");
+    const { PLACE_COPY } = await appReference(import.meta.url, "digest:src/presentation/i18n-place.js");
+    const { PLACE_MORE_COPY } = await appReference(import.meta.url, "digest:src/presentation/i18n-place-more.js");
     const tile = read("packages/digest/src/cards/parking/html.ts");
     expect(tile).toContain('const SHARE_ALIKE_DATABASE_NAME = { trucklounge: "Trucklounge Ecopark"');
     for (const lang of LIVE_LANGS) {

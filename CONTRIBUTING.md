@@ -17,9 +17,10 @@ pull request from there.
 
 You need Node 26 (CI and the image run 26.13.1), and Docker for the image and the stack.
 
-Some tests still import the compiled packages of the private reference image pinned as `digest` in
-`images.pin`. So `npm run pinned` extracts that image into `.pinned/` first; it needs a registry
-login that can read it.
+The privacy tests read the schema of the database release pinned as `database` in `images.pin`, so
+`npm run pinned` exports its migrations into `.pinned/database/` first (the image is public). What the
+tests hold the site to from the retired app is recorded in `packages/web/test/fixtures/` and read
+from there.
 
 ```bash
 npm ci

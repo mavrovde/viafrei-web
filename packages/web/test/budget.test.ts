@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { FUEL_BOARD_PER_LAND } from "@viafrei/digest";
 import { readFileSync } from "node:fs";
 import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, crossingsShape, firstPaintRequests, inspect, measuredRow, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, startStandIns, subresources, type Measured } from "../scripts/budget.js";
 import { setMotorwayScale } from "../e2e/api-world-motorway.js";
@@ -7,11 +6,14 @@ import { askAll, resetSiteExamples, SITE_EXAMPLES } from "../src/lib/site-exampl
 import { stubDeps } from "./mcp-stub.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { AUTOHOF_POINTS, autohofChargingPage, autohofFuelPage } from "../e2e/energy-autohof.js";
-import { ENERGY_POINTS_SHOWN, renderChargingPage, renderFuelPage } from "../../../.pinned/app/packages/digest/dist/src/presentation/energy-page-html.js";
-import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml } from "../../../.pinned/app/packages/digest/dist/src/cards/charging/filter-html.js";
-import { chargingCard } from "../../../.pinned/app/packages/digest/dist/src/cards/charging/judge.js";
-import { chargingFilterOf, type ChargingFacetRow } from "@viafrei/ingest";
 import { all } from "@viafrei/design/testing";
+import { appReference, type AppAny } from "./app-reference.js";
+const { FUEL_BOARD_PER_LAND } = await appReference(import.meta.url, "@viafrei/digest");
+const { ENERGY_POINTS_SHOWN, renderChargingPage, renderFuelPage } = await appReference(import.meta.url, "digest:src/presentation/energy-page-html.js");
+const { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml } = await appReference(import.meta.url, "digest:src/cards/charging/filter-html.js");
+const { chargingCard } = await appReference(import.meta.url, "digest:src/cards/charging/judge.js");
+const { chargingFilterOf } = await appReference(import.meta.url, "@viafrei/ingest");
+type ChargingFacetRow = AppAny;
 
 const ok: Measured = { path: "/de", status: 200, rawHtml: 30_000, gzipTotal: 13_000, requests: 2, modules: 1, thirdParty: [], page: "start", errorTiles: 0, boardStations: 0, scripts: 1, analytics: 0, island: true };
 const fuel: Measured = { ...ok, path: "/de/fuel", page: "fuel", boardStations: BOARD_STATIONS, scripts: 5, analytics: 0, island: false };

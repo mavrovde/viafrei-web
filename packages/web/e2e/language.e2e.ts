@@ -12,9 +12,6 @@
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DWD_LEVEL_NAMES, DWD_ROAD_SUMMARY_LINE, DWD_SUMMARY_LINE, DWD_TRANSLATED_LINE } from "@viafrei/digest";
-import { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, POI_NEEDS, conditionAsRegistered, datedAttribution } from "@viafrei/ingest";
-import { ATTRIBUTION } from "@viafrei/ingest";
 import { shortSource } from "@viafrei/design";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { LIVE_LANGS, pathFor, type PageId } from "../src/site/pages.js";
@@ -26,6 +23,12 @@ import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 import { startMcpStub } from "../test/mcp-stub.js";
 import { readFileSync } from "node:fs";
+import { appReference, type AppAny } from "../test/app-reference.js";
+const { DWD_LEVEL_NAMES, DWD_ROAD_SUMMARY_LINE, DWD_SUMMARY_LINE, DWD_TRANSLATED_LINE } = await appReference(import.meta.url, "@viafrei/digest");
+const { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, POI_NEEDS, conditionAsRegistered } = await appReference(import.meta.url, "@viafrei/ingest");
+// the year rule is the site's own copy, held equal to the register's at every edge by test/attribution-year.test.ts
+import { datedCredit as datedAttribution } from "../src/site/attribution-year.js";
+const { ATTRIBUTION } = await appReference(import.meta.url, "@viafrei/ingest");
 
 /** The stand-in's own credit texts: viafrei-api's synthetic example lines ("Synthetic data from family alpha, …"). */
 const STAND_IN_ATTRIBUTIONS: readonly string[] = [
@@ -37,13 +40,13 @@ const PAGES: readonly PageId[] = ["start", "connect", "developers", "business", 
 const VERBATIM: readonly string[] = [
   MTSK_CONSUMER_NOTE,
   // A register line naming the year of retrieval ({Jahr}, #804) is printed with the render's Berlin year.
-  ...Object.values(ATTRIBUTION).map((r) => datedAttribution(r.text, new Date())),
+  ...Object.values(ATTRIBUTION as Record<string, AppAny>).map((r) => datedAttribution(r.text, new Date())),
   // A publisher's condition of use, printed German under its credit (#454, the RVWD line).
   // A dated condition (the VMZ Bremen lines, #641) is printed on a register page with its date named, never as {date}.
-  ...Object.values(ATTRIBUTION).flatMap((r) => (r.conditionNote === undefined ? [] : [conditionAsRegistered(r.conditionNote.de, "de")])),
+  ...Object.values(ATTRIBUTION as Record<string, AppAny>).flatMap((r) => (r.conditionNote === undefined ? [] : [conditionAsRegistered(r.conditionNote.de, "de")])),
   // ... and its English form, which the register fixes as well and the API prints on a page it has no words of its own for
-  ...Object.values(ATTRIBUTION).flatMap((r) => (r.conditionNote?.en === undefined ? [] : [conditionAsRegistered(r.conditionNote.en, "en")])),
-  ...Object.values(LICENCE_CATALOGUE).map((r) => datedAttribution(r.attribution ?? "", new Date())),
+  ...Object.values(ATTRIBUTION as Record<string, AppAny>).flatMap((r) => (r.conditionNote?.en === undefined ? [] : [conditionAsRegistered(r.conditionNote.en, "en")])),
+  ...Object.values(LICENCE_CATALOGUE as Record<string, AppAny>).map((r) => datedAttribution(r.attribution ?? "", new Date())),
   // The weather card's credit for a summarised DWD warning: German on every card, as the DWD's own words are (#564).
   DWD_SUMMARY_LINE,
   // #1085: the place Ampel credits a slipperiness reason with the road-weather summary line, as the motorway Ampel does

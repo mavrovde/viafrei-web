@@ -4,9 +4,6 @@
  * renderer's over its own `roadHits`, so the shape the shell parses cannot drift from the one the digest writes.
  */
 import { describe, expect, it } from "vitest";
-import { roadHits, SEARCH_KINDS } from "../../../.pinned/app/packages/digest/dist/src/analysis/site-search.js";
-import { landOf } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/html.js";
-import { renderSiteSearch } from "../../../.pinned/app/packages/digest/dist/src/presentation/site-search-html.js";
 import { HEADER_SITE_KINDS, mergeSuggest } from "../src/lib/header-suggest.js";
 import { SEARCHED_KINDS, renderResults, type Results } from "../src/lib/site-search.js";
 
@@ -18,6 +15,10 @@ function parseDigest(html: string): Results | null {
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { all, text } from "@viafrei/design/testing";
+import { appReference } from "./app-reference.js";
+const { roadHits, SEARCH_KINDS } = await appReference(import.meta.url, "digest:src/analysis/site-search.js");
+const { landOf } = await appReference(import.meta.url, "digest:src/cards/shared/html.js");
+const { renderSiteSearch } = await appReference(import.meta.url, "digest:src/presentation/site-search-html.js");
 
 const IDS = ["b51", "b510", "nw/l249", "by/l249"];
 const answer = (lang: "de" | "en", q: string): string => {

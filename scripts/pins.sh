@@ -5,7 +5,7 @@
 #   bash scripts/pins.sh lint          every line parses, every key is known and named once (carry: each
 #                                      reference once, the key repeatable),
 #                                      every reference names a version tag AND a sha256 digest
-#   bash scripts/pins.sh ref <key>     print the reference of <key> (digest | database | api | carry:
+#   bash scripts/pins.sh ref <key>     print the reference of <key> (database | api | carry:
 #                                      every carry reference, space-separated)
 #   bash scripts/pins.sh check         lint, then ask the registry that each version tag still
 #                                      names the pinned digest (read-only; needs docker buildx)
@@ -16,7 +16,9 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="${PINS_ROOT:-$(cd "$HERE/.." && pwd -P)}"
 DOCKER="${PINS_DOCKER:-docker}"
-KEYS="digest database api carry"
+# no `digest` key since viafrei-web#53: the retired app's answers the tests hold the site to are recorded
+# (packages/web/test/fixtures/app-reference/, app-facts.json), so no test, gate or job reads its image
+KEYS="database api carry"
 REF_RE='^[a-z0-9.-]+(:[0-9]+)?/[a-z0-9._/-]+:([0-9]+\.[0-9]+\.[0-9]+)@(sha256:[0-9a-f]{64})$'
 
 usage() { echo "usage: pins.sh lint | ref <key> | check" >&2; exit 64; }
@@ -31,7 +33,7 @@ esac
 
 FILE="$ROOT/images.pin"
 [[ -r "$FILE" ]] || refuse "no images.pin in $ROOT"
-pin_digest=""; pin_database=""; pin_api=""; pin_carry=""
+pin_database=""; pin_api=""; pin_carry=""
 n=0
 while IFS= read -r line || [[ -n "$line" ]]; do
   case "$line" in ''|'#'*) continue ;; esac
@@ -41,7 +43,6 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   [[ -z "$extra" ]] || refuse "the line '$line' carries more than <key> <reference>"
   [[ "$ref" =~ $REF_RE ]] || refuse "the pin '$key' is not <image>:<X.Y.Z>@sha256:<digest>: '$ref'"
   case "$key" in
-    digest) [[ -z "$pin_digest" ]] || refuse "the key 'digest' is pinned twice"; pin_digest="$ref" ;;
     database) [[ -z "$pin_database" ]] || refuse "the key 'database' is pinned twice"; pin_database="$ref" ;;
     # api: the viafrei-api release whose contract (api/openapi.json at its tag) the site's API client is generated from
     api) [[ -z "$pin_api" ]] || refuse "the key 'api' is pinned twice"; pin_api="$ref" ;;
@@ -51,11 +52,10 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   esac
 done < "$FILE"
 [[ "$n" -gt 0 ]] || refuse "images.pin holds no pin"
-[[ -n "$pin_digest" ]] || refuse "images.pin has no 'digest' pin"
 [[ -n "$pin_database" ]] || refuse "images.pin has no 'database' pin"
 [[ -n "$pin_api" ]] || refuse "images.pin has no 'api' pin"
 
-ref_of() { case "$1" in digest) printf '%s' "$pin_digest" ;; database) printf '%s' "$pin_database" ;; api) printf '%s' "$pin_api" ;; carry) printf '%s' "$pin_carry" ;; *) return 1 ;; esac; }
+ref_of() { case "$1" in database) printf '%s' "$pin_database" ;; api) printf '%s' "$pin_api" ;; carry) printf '%s' "$pin_carry" ;; *) return 1 ;; esac; }
 
 case "$CMD" in
   lint) echo "✓ images.pin: $n pin(s) ($KEYS), each <image>:<X.Y.Z>@sha256:<digest>" ;;
@@ -64,7 +64,7 @@ case "$CMD" in
     printf '%s\n' "$r" ;;
   check)
     bad=0
-    for kr in "digest:$pin_digest" "database:$pin_database" "api:$pin_api" $(for c in $pin_carry; do printf 'carry:%s ' "$c"; done); do
+    for kr in "database:$pin_database" "api:$pin_api" $(for c in $pin_carry; do printf 'carry:%s ' "$c"; done); do
       k="${kr%%:*}"; ref="${kr#*:}"; [[ "$ref" =~ $REF_RE ]]; want="${BASH_REMATCH[3]}"
       tagged="${ref%@*}"
       got="$("$DOCKER" buildx imagetools inspect "$tagged" --format '{{json .Manifest}}' 2>/dev/null | tr -d ' \n\r\t' | grep -oE '"digest":"sha256:[0-9a-f]{64}"' | head -1 | sed 's/^"digest":"//; s/"$//')"

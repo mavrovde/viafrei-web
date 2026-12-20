@@ -10,11 +10,12 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FUEL_BOARD_PER_LAND } from "@viafrei/digest";
 import { webPinned } from "./lang-pins.js";
 import { describe, expect, it } from "vitest";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
+import { appReference } from "./app-reference.js";
+const { FUEL_BOARD_PER_LAND } = await appReference(import.meta.url, "@viafrei/digest");
 
 const OLD_CURRENT = /aktuell|current|текущ|актуал|поточн|actual|güncel/i;
 const OLD_ALL = /^(Alle|All|Все|Всички|Усі|Toate|Tüm)\b/;

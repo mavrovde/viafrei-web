@@ -19,11 +19,12 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { POI_NEEDS } from "@viafrei/ingest";
 import { stationPath } from "../src/site/stations.js";
 import { NOW } from "./fixture-world.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
+import { appReference } from "../test/app-reference.js";
+const { POI_NEEDS } = await appReference(import.meta.url, "@viafrei/ingest");
 
 const PORT = 8937;
 const PROXY_PORT = 8938;

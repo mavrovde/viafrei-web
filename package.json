@@ -16,7 +16,7 @@
     "packages/*"
   ],
   "scripts": {
-    "pinned": "bash scripts/pinned-app.sh install",
+    "pinned": "bash scripts/pinned-database.sh install",
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "test": "vitest run",

@@ -25,10 +25,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ATTRIBUTION, conditionAsRegistered, creditParts, holdsNoData, licenceTextOf } from "@viafrei/ingest";
 import { licenceClassOf, type LicenceClass } from "../src/site/licence-classes.js";
 import { releaseDateOf } from "./release-date.js";
 import listing from "../src/recorded/viafrei-mcp-listing.json" with { type: "json" };
+import { appReference, type AppAny } from "../test/app-reference.js";
+const { ATTRIBUTION, conditionAsRegistered, creditParts, holdsNoData, licenceTextOf } = await appReference(import.meta.url, "@viafrei/ingest");
 
 /** The SEP-2127 MCP Server Card (#534), as the old server built it; carried forward unchanged since 2.6.60. */
 export type ServerCard = {
@@ -161,7 +162,7 @@ export function buildCatalogue(): Catalogue {
     // 2.6.60 review: the card describes viafrei-mcp, which this repository no longer builds, so it says that server's
     // version, from its recorded listing (src/recorded/viafrei-mcp-listing.json), never this repository's release
     serverCard: { ...was.serverCard, version: listing.serverInfo.version },
-    credits: Object.entries(ATTRIBUTION)
+    credits: Object.entries(ATTRIBUTION as Record<string, AppAny>)
       .filter(([, row]) => !holdsNoData(row))
       // `licence`: the licence text the row's licence obliges a link to (CC BY 4.0 § 3(a)(1)(C), owner 2026-10-05), from the one map in @viafrei/ingest.
       // `condition`: a publisher's condition of use beyond the licence (#454, the RVWD line of the
@@ -185,7 +186,7 @@ export function buildContract(): Contract {
     tools: was.tools,
     contractReleases: contractReleasesOf(changelog, was.tools.map((t) => t.name)),
     errors: was.errors,
-    licenceClasses: Object.fromEntries(Object.entries(ATTRIBUTION).filter(([, row]) => !holdsNoData(row)).map(([id, row]) => [id, licenceClassOf(row)])),
+    licenceClasses: Object.fromEntries(Object.entries(ATTRIBUTION as Record<string, AppAny>).filter(([, row]) => !holdsNoData(row)).map(([id, row]) => [id, licenceClassOf(row)])),
     licenceClassesBySourceUrl: classesBySourceUrl(),
   };
 }
@@ -193,7 +194,7 @@ export function buildContract(): Contract {
 /** Each register page's licence class, where every row naming it is in one class (`Contract.licenceClassesBySourceUrl`). */
 function classesBySourceUrl(): Readonly<Record<string, LicenceClass>> {
   const by = new Map<string, Set<LicenceClass>>();
-  for (const row of Object.values(ATTRIBUTION)) {
+  for (const row of Object.values(ATTRIBUTION as Record<string, AppAny>)) {
     if (holdsNoData(row) || typeof row.url !== "string" || row.url === "") continue;
     by.set(row.url, (by.get(row.url) ?? new Set<LicenceClass>()).add(licenceClassOf(row)));
   }

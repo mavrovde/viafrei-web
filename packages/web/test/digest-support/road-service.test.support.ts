@@ -3,8 +3,11 @@
  * that answers each statement with its own rows and records what it was asked.
  */
 import type pg from "pg";
-import type { Queryable } from "@viafrei/ingest";
-import { ROAD_PAGE_LIST_SQL, ROAD_PAGE_SQL, type RoadPageListRow, type RoadPageRow } from "../../../../.pinned/app/packages/digest/dist/src/queries/road-pages.sql.js";
+import { appReference, type AppAny } from "../app-reference.js";
+type Queryable = AppAny;
+const { ROAD_PAGE_LIST_SQL, ROAD_PAGE_SQL } = await appReference(import.meta.url, "digest:src/queries/road-pages.sql.js");
+type RoadPageListRow = AppAny;
+type RoadPageRow = AppAny;
 
 export const ROAD_AT = new Date("2026-11-03T10:00:00.000Z");
 

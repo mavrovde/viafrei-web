@@ -6,15 +6,16 @@
  * reasons, as the road's) and the credit lines (the answer's attributions, as every block of the site credits).
  */
 import { describe, expect, it } from "vitest";
-import { aroundOf as platformAround } from "../../../.pinned/app/packages/digest/dist/src/analysis/motorway-around.js";
-import { junctionOf } from "../../../.pinned/app/packages/digest/dist/src/analysis/motorway-layers.js";
-import { nextEntry } from "../../../.pinned/app/packages/digest/dist/src/analysis/motorway-around.js";
-import { VG250_BASE, vg250Runs } from "../../../.pinned/app/packages/digest/dist/src/presentation/map-context.js";
-import { aroundBox, aroundMapSvg as platformMap, renderMotorwayAround as platformRender } from "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-around-html.js";
 import { AROUND_JUNCTIONS, LINE, NOW, at, jamItem, page, parking } from "./digest-support/motorway-around.test.support.js";
 import { aroundJunctionsOf, aroundMapSvg, aroundOf, renderMotorwayAround, type AroundView } from "../src/blocks/motorway-around.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import type { Lang } from "../src/site/pages.js";
+import { appReference } from "./app-reference.js";
+const { aroundOf: platformAround } = await appReference(import.meta.url, "digest:src/analysis/motorway-around.js");
+const { junctionOf } = await appReference(import.meta.url, "digest:src/analysis/motorway-layers.js");
+const { nextEntry } = await appReference(import.meta.url, "digest:src/analysis/motorway-around.js");
+const { VG250_BASE, vg250Runs } = await appReference(import.meta.url, "digest:src/presentation/map-context.js");
+const { aroundBox, aroundMapSvg: platformMap, renderMotorwayAround: platformRender } = await appReference(import.meta.url, "digest:src/presentation/motorway-around-html.js");
 
 type LL = { lat: number; lon: number };
 const id = (j: number): string => `58:1:${String(AROUND_JUNCTIONS[j]!.lcd)}`;

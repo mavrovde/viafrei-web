@@ -9,7 +9,8 @@ import { stationTopError } from "../src/lib/station-top.js";
 import { clearHomeKept } from "../src/lib/home-kept.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { t } from "../src/i18n/index.js";
-import { STATION_COPY } from "../../../.pinned/app/packages/digest/dist/src/presentation/i18n-station.js";
+import { appReference } from "./app-reference.js";
+const { STATION_COPY } = await appReference(import.meta.url, "digest:src/presentation/i18n-station.js");
 
 
 afterEach(() => {

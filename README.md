@@ -113,8 +113,7 @@ Released images only, each pinned by version and digest in [`images.pin`](images
 | key | used for |
 |---|---|
 | `api` | the viafrei-api release the site's API client is generated from (`api/openapi.json` at its tag) and the local stack runs |
-| `database` | the viafrei-database release that migrates the local stack's throwaway database |
-| `digest` | a private reference image whose compiled packages some tests still import (`npm run pinned`); the site reads nothing from it at run time |
+| `database` | the viafrei-database release that migrates the local stack's throwaway database, and whose schema the privacy tests read (`npm run pinned`) |
 | `carry` | the earlier image whose hashed site asset files a release build keeps serving for 14 days |
 
 ## Quick start

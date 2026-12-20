@@ -1,9 +1,10 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE } from "@viafrei/ingest";
-import { ATTRIBUTION } from "@viafrei/ingest";
 import { describe, expect, it } from "vitest";
+import { appReference, type AppAny } from "./app-reference.js";
+const { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE } = await appReference(import.meta.url, "@viafrei/ingest");
+const { ATTRIBUTION } = await appReference(import.meta.url, "@viafrei/ingest");
 
 const I18N_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "i18n");
 
@@ -16,12 +17,12 @@ const I18N_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "i18
  */
 function legalStrings(): string[] {
   const out = new Set<string>();
-  for (const row of Object.values(ATTRIBUTION)) {
+  for (const row of Object.values(ATTRIBUTION as Record<string, AppAny>)) {
     out.add(row.text);
     const altered = (row as { altered?: string }).altered;
     if (altered) out.add(altered);
   }
-  for (const facts of Object.values(LICENCE_CATALOGUE)) if (facts.attribution) out.add(facts.attribution);
+  for (const facts of Object.values(LICENCE_CATALOGUE as Record<string, AppAny>)) if (facts.attribution) out.add(facts.attribution);
   out.add(MTSK_CONSUMER_NOTE);
   return [...out];
 }

@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { compiledOf, functionBody, main, record, stripComments } from "../scripts/record-app-facts.js";
 import { APP_FACTS, appFacts, appSource } from "./app-source.js";
+import { APP_REFERENCE_RELEASE, recording } from "./app-reference.js";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -20,9 +21,8 @@ function walk(d: string): string[] {
 }
 
 describe("the facts recorded from the app's source (#53)", () => {
-  it("come from the app release images.pin names as digest", () => {
-    const pinned = /^digest\s+ghcr\.io\/mavrovde\/viafrei-app:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{64}$/mu.exec(readFileSync(join(REPO, "images.pin"), "utf8"));
-    expect(APP_FACTS.app).toBe(`viafrei-app ${pinned?.[1] ?? "?"}`);
+  it("come from the app release the recorded answers come from (test/app-reference.ts)", () => {
+    expect(APP_FACTS.app).toBe(APP_REFERENCE_RELEASE);
     expect(APP_FACTS.recorded).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
   });
 
@@ -56,14 +56,16 @@ describe("the facts recorded from the app's source (#53)", () => {
   });
 });
 
-describe("the facts against the pinned image (review of 1e8d960f)", () => {
-  // CI extracts the pinned app image to .pinned/app for the tests that import it; a hand-made or stale fact, or a
-  // pin bumped without re-recording, fails here
-  const { out, misses } = record(join(REPO, ".pinned/app"), APP_FACTS.app, APP_FACTS.recorded, APP_FACTS);
+// Only while recording (scripts/record-app-reference.sh, which extracts the retired app for that run alone): a
+// hand-made or stale fact fails here. A test run reads no app (#53), so it skips this block.
+// cross-repo(viafrei-app): the retired app's compiled packages, read by a recording run alone
+describe.runIf(recording())("the facts against the extracted app (review of 1e8d960f)", () => {
+  const extracted = (): ReturnType<typeof record> => record(join(REPO, ".pinned/app"), APP_FACTS.app, APP_FACTS.recorded, APP_FACTS);
   it("every recorded fact holds in .pinned/app", () => {
-    expect(misses).toEqual([]);
+    expect(extracted().misses).toEqual([]);
   });
   it("every module's compiled bytes are the ones recorded (sha256)", () => {
+    const { out } = extracted();
     for (const [source, f] of Object.entries(APP_FACTS.files)) expect(out.files[source]?.sha256, source).toBe(f.sha256);
     expect(out).toEqual(APP_FACTS);
   });

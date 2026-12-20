@@ -18,13 +18,14 @@ import { type ChildProcess } from "node:child_process";
 import { createServer, request, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { all, text } from "@viafrei/design/testing";
-import { mustShow } from "@viafrei/digest";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { snapshotOf } from "../test/api-mock.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
+import { appReference } from "../test/app-reference.js";
+const { mustShow } = await appReference(import.meta.url, "@viafrei/digest");
 
 const PORT = 9003;
 const PHONE = { width: 390, height: 844 } as const;

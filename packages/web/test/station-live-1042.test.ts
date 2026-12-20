@@ -7,9 +7,6 @@
  * Every fetch here is a stub.
  */
 import { describe, expect, it } from "vitest";
-import { stationFactsHeader } from "../../../.pinned/app/packages/digest/dist/src/presentation/station-page-html.js";
-import { stationPageOf } from "../../../.pinned/app/packages/digest/dist/src/analysis/station-page.js";
-import type { StationRecordRow } from "../../../.pinned/app/packages/digest/dist/src/queries/station-page.sql.js";
 import { stationFactsOf } from "../src/lib/station.js";
 import { stationLiveError, withStationLive } from "../src/lib/station-live.js";
 import { cardEtagOf, cardRefreshAsk, cardRefreshRoute, STATION_CARD_PUBLIC, validatorOf } from "../src/lib/card-refresh.js";
@@ -20,6 +17,10 @@ import { stationJsonLd } from "../src/site/structured-data.js";
 import { STADA_CREDIT } from "../src/site/stada-credit.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { t } from "../src/i18n/index.js";
+import { appReference, type AppAny } from "./app-reference.js";
+const { stationFactsHeader } = await appReference(import.meta.url, "digest:src/presentation/station-page-html.js");
+const { stationPageOf } = await appReference(import.meta.url, "digest:src/analysis/station-page.js");
+type StationRecordRow = AppAny;
 
 const RECORD: StationRecordRow = {
   station_no: "3320", slug: "koeln-hbf", name: "Köln Hbf", eva_no: "8000207", eva_nos: ["8000207"], ds100: "KK", ifopt: null, category: 1,

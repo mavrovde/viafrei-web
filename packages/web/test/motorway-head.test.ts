@@ -7,7 +7,6 @@
  * for a fragment that carries none — is the digest's no-course wording, so the
  * two cannot promise different pages.
  */
-import { MOTORWAY_SEO_COPY, motorwayDescriptionOf, motorwayHeadAttrs, motorwayTitleOf, type MotorwayFacts } from "@viafrei/digest";
 import { webPinned } from "./lang-pins.js";
 const COURSE = webPinned((p) => p.course);
 import { describe, expect, it } from "vitest";
@@ -19,6 +18,9 @@ import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX, motorwayMeta } from "../src/site/meta.js";
 import { MOTORWAY_REGISTER } from "../src/site/motorways.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { appReference, type AppAny } from "./app-reference.js";
+const { MOTORWAY_SEO_COPY, motorwayDescriptionOf, motorwayHeadAttrs, motorwayTitleOf } = await appReference(import.meta.url, "@viafrei/digest");
+type MotorwayFacts = AppAny;
 
 const fragment = (attrs: string, intro = '<p class="lead motorway__intro">Die <span translate="no">A7</span> führt von <span translate="no">AS Füssen</span> bis <span translate="no">AS Flensburg/Harrislee</span>.</p>'): string =>
   `<section class="motorway" id="motorway"${attrs} aria-labelledby="motorway-now-t">${intro}<h2 class="motorway__h2" id="motorway-now-t">Jetzt gemeldet</h2><p>x</p></section>`;

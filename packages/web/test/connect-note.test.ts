@@ -14,12 +14,13 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { C, CONNECT_SOURCES } from "@viafrei/design";
 import { all, first, text, wellFormed } from "@viafrei/design/testing";
-import { MOTORWAY_EXTRAS_COPY } from "../../../.pinned/app/packages/digest/dist/src/presentation/i18n-motorway-extras.js";
 import { t } from "../src/i18n/index.js";
 import { CONNECT_HOW_ID, connectGuideHref, connectNoteHtml, oneConnectNote } from "../src/lib/connect-note.js";
 import { CONNECT_CLIENT_IDS, NOTE_CLIENTS, clientAnchor, connectClients } from "../src/site/connect-clients.js";
 import { MCP_ENDPOINT } from "../src/site/endpoints.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { appReference } from "./app-reference.js";
+const { MOTORWAY_EXTRAS_COPY } = await appReference(import.meta.url, "digest:src/presentation/i18n-motorway-extras.js");
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const read = (p: string): string => readFileSync(join(SRC, p), "utf8");

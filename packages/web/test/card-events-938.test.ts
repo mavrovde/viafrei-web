@@ -5,11 +5,12 @@
  * import at runtime.
  */
 import { describe, expect, it } from "vitest";
-import { MOTORWAY_KINDS } from "@viafrei/digest";
-import { PLACE_CARD_IDS } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
 import { CARD_EVENT_IDS, CARD_STEP_MAX } from "../src/analytics/events.js";
 import { cardMoreEvent } from "../src/analytics/listener.js";
 import { PAGER_JS } from "../src/lib/card-more.js";
+import { appReference } from "./app-reference.js";
+const { MOTORWAY_KINDS } = await appReference(import.meta.url, "@viafrei/digest");
+const { PLACE_CARD_IDS } = await appReference(import.meta.url, "digest:src/analysis/place.js");
 
 describe("#938 C5: the card_more event", () => {
   it("names exactly the place cards and the motorway card kinds — both directions", () => {

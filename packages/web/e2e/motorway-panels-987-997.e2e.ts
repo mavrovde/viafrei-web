@@ -12,7 +12,6 @@
  *    six-day-old weekly read; in every language at 390 px nothing overflows.
  */
 import type { ChildProcess } from "node:child_process";
-import { MOTORWAY_KIND_META, type MotorwayKind } from "@viafrei/digest";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
@@ -20,6 +19,9 @@ import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { NOW } from "./fixture-world.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
+import { appReference, type AppAny } from "../test/app-reference.js";
+const { MOTORWAY_KIND_META } = await appReference(import.meta.url, "@viafrei/digest");
+type MotorwayKind = AppAny;
 
 /**
  * The held part as a visitor sees it once the page has settled: the late sheet's hold gone (`lib/late-sheet.ts`) and,

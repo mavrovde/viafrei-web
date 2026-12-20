@@ -8,11 +8,6 @@
  */
 import { all, first, text } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it } from "vitest";
-import { renderStationIndex as todaysIndex } from "../../../.pinned/app/packages/digest/dist/src/presentation/station-page-html.js";
-import { osmStationAttribution, osmStationNoticeHtml as todaysNotice } from "../../../.pinned/app/packages/digest/dist/src/presentation/osm-station-notice.js";
-import { stopAlertsHtml as todaysStopAlerts } from "../../../.pinned/app/packages/digest/dist/src/presentation/station-nearby-html.js";
-import { setStationSlugs } from "../../../.pinned/app/packages/digest/dist/src/analysis/station-slugs.js";
-import { registerLine } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/judge.js";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { linkedStationSlugs, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml, withLinkedOsmNotice } from "../src/blocks/osm-station-notice.js";
@@ -25,6 +20,12 @@ import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { placeCardsArea, stationLinksOf } from "../src/blocks/place-cards.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, UNRECORDED, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { appReference } from "./app-reference.js";
+const { renderStationIndex: todaysIndex } = await appReference(import.meta.url, "digest:src/presentation/station-page-html.js");
+const { osmStationAttribution, osmStationNoticeHtml: todaysNotice } = await appReference(import.meta.url, "digest:src/presentation/osm-station-notice.js");
+const { stopAlertsHtml: todaysStopAlerts } = await appReference(import.meta.url, "digest:src/presentation/station-nearby-html.js");
+const { setStationSlugs } = await appReference(import.meta.url, "digest:src/analysis/station-slugs.js");
+const { registerLine } = await appReference(import.meta.url, "digest:src/cards/shared/judge.js");
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string; attribution: Attribution[] } };
 const snap = (id: string): Env => {

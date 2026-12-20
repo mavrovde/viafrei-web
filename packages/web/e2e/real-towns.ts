@@ -1,10 +1,11 @@
+import { type AppAny } from "../test/app-reference.js";
+type MapTownRow = AppAny;
 /**
  * #984: the GN250 Gemeinden the motorway maps' fixture draws (`MAP_TOWNS_SQL`'s rows) — at production's SHAPE: the
  * Großstädte of 100 000 or more (the overview names them) at their approximate places and rounded populations, and a
  * deterministic scatter of small invented Gemeinden along the fixture's A7 (9.2–10.0° E), so a zoomed map of any
  * radius has towns to name. Plausible figures, not production data; no AGS (the map never carries one).
  */
-import type { MapTownRow } from "@viafrei/digest";
 
 const BIG: readonly (readonly [string, number, number, number])[] = [
   ["Berlin", 3_760_000, 52.52, 13.405], ["Hamburg", 1_890_000, 53.551, 9.994], ["München", 1_510_000, 48.137, 11.576], ["Köln", 1_080_000, 50.938, 6.96],

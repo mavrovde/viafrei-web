@@ -16,11 +16,12 @@
 import type { ChildProcess } from "node:child_process";
 import { gzipSync } from "node:zlib";
 import { AxeBuilder } from "@axe-core/playwright";
-import { LICENCE_CATALOGUE } from "@viafrei/ingest";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
+import { appReference } from "../test/app-reference.js";
+const { LICENCE_CATALOGUE } = await appReference(import.meta.url, "@viafrei/ingest");
 
 const PORT = 8833;
 const BASE = `http://127.0.0.1:${PORT}`;

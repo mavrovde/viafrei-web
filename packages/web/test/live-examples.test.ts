@@ -9,7 +9,6 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MOBILITHEK_FEEDS } from "@viafrei/ingest";
 import { webPinned } from "./lang-pins.js";
 import { describe, expect, it } from "vitest";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
@@ -20,6 +19,8 @@ import { LIVE_LANGS, PAGE_IDS } from "../src/site/pages.js";
 import { FUEL_ASKS, MOMENTS } from "../src/site/examples.js";
 import { isExampleFuelKey } from "../src/blocks/example-fuel.js";
 import { jsonLdText, pageJsonLd, structuredData } from "../src/site/structured-data.js";
+import { appReference } from "./app-reference.js";
+const { MOBILITHEK_FEEDS } = await appReference(import.meta.url, "@viafrei/ingest");
 
 /** The keys the connect page renders `ms` milliseconds after `at` (#473: an ended card is withdrawn at the request's clock). */
 const shownAt = (at: Date, ms: number): readonly string[] => connectExamples(new Date(at.getTime() + ms)).map((e) => e.key);

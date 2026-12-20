@@ -202,10 +202,9 @@ jobs:
           bash scripts/ci-gate.sh "$SHA"
 
   # The browser jobs, the only run of the browser suite in CI: browser tests once, as the
-  # pre-release. Every step runs a declared `npm run` script, never `npx`. They read the pinned
-  # viafrei-app release, a private package of another repository, so they log in with
-  # GHCR_READ_TOKEN (a read:packages token kept for that one pull, docs/RELEASING.md), never with
-  # GITHUB_TOKEN, and need nothing but contents: read. No npm cache: like the gate, they restore
+  # pre-release. Every step runs a declared `npm run` script, never `npx`. They read no private
+  # image (the retired viafrei-app answers from recordings, viafrei-web#53; the pinned database
+  # image is public), so they log in nowhere and need nothing but contents: read. No npm cache: like the gate, they restore
   # nothing another run wrote.
   #
   # Every job here is capped at 15 minutes, the owner's cap per job (it was 30: viafrei-web#51,
@@ -240,19 +239,6 @@ jobs:
         with:
           node-version: 26.13.1 # the Node of the image (Dockerfile)
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: GHCR_READ_TOKEN must be set
-        env:
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
-        run: |
-          if [ -z "$GHCR_READ_TOKEN" ]; then
-            echo "::error::the repository secret GHCR_READ_TOKEN is not set; the pinned viafrei-app cannot be pulled (docs/RELEASING.md)"
-            exit 1
-          fi
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_READ_TOKEN }}
       - run: npm run pinned
       # The browsers are Playwright's own, with their system dependencies; the version comes from the
       # lockfile, never "latest". Chromium only; no other browser is installed.
@@ -286,19 +272,6 @@ jobs:
         with:
           node-version: 26.13.1 # the Node of the image (Dockerfile)
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: GHCR_READ_TOKEN must be set
-        env:
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
-        run: |
-          if [ -z "$GHCR_READ_TOKEN" ]; then
-            echo "::error::the repository secret GHCR_READ_TOKEN is not set; the pinned viafrei-app cannot be pulled (docs/RELEASING.md)"
-            exit 1
-          fi
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_READ_TOKEN }}
       - run: npm run pinned
       # The browsers are Playwright's own, with their system dependencies; the version comes from the
       # lockfile, never "latest". Chromium only; no other browser is installed.
@@ -333,19 +306,6 @@ jobs:
         with:
           node-version: 26.13.1 # the Node of the image (Dockerfile)
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: GHCR_READ_TOKEN must be set
-        env:
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
-        run: |
-          if [ -z "$GHCR_READ_TOKEN" ]; then
-            echo "::error::the repository secret GHCR_READ_TOKEN is not set; the pinned viafrei-app cannot be pulled (docs/RELEASING.md)"
-            exit 1
-          fi
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_READ_TOKEN }}
       - run: npm run pinned
       # The browsers are Playwright's own, with their system dependencies; the version comes from the
       # lockfile, never "latest". Chromium only; no other browser is installed.

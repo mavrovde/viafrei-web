@@ -15,8 +15,9 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { offReason } from "../../../.pinned/app/packages/ingest/dist/cli/usage-analytics.js";
 import { appSource } from "./app-source.js";
+import { appReference } from "./app-reference.js";
+const { offReason } = await appReference(import.meta.url, "ingest:cli/usage-analytics.js");
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel, REPO), "utf8");

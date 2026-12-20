@@ -17,7 +17,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { all } from "@viafrei/design/testing";
-import { AROUND_REF_KIND, MOTORWAY_ANCHOR_KIND as PLATFORM_ANCHORS, MOTORWAY_KIND_MAP, MOTORWAY_KIND_META, MOTORWAY_KINDS, cardHtml, cardsGridHtml, renderMotorwayPage, type MotorwayKind } from "@viafrei/digest";
 import {
   FILTER_JS,
   MOTORWAY_ANCHOR_KIND,
@@ -36,17 +35,18 @@ import {
 import { motorwayViewQuery } from "../src/lib/motorway.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { t } from "../src/i18n/index.js";
+import { appReference, type AppAny } from "./app-reference.js";
+const { AROUND_REF_KIND, MOTORWAY_ANCHOR_KIND: PLATFORM_ANCHORS, MOTORWAY_KIND_MAP, MOTORWAY_KIND_META, MOTORWAY_KINDS, cardHtml, cardsGridHtml, renderMotorwayPage } = await appReference(import.meta.url, "@viafrei/digest");
+type MotorwayKind = AppAny;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(here, "../src/styles/site.css"), "utf8");
 
 describe("D3: the shell's kinds are the digest's block registry", () => {
-  // pin-skew: the shell is 2.6.18 (the `speed` kind, #1304); the pinned digest is app image 2.6.17 and has no `speed` block. Green again when images.pin names a released app image >= 2.6.18 (viafrei-web#2, docs/moved-from-viafrei.md)
-  it.skip("the kinds, in the registry's order", () => {
+  it("the kinds, in the registry's order", () => {
     expect([...MOTORWAY_FILTER_KINDS]).toEqual([...MOTORWAY_KINDS]);
   });
-  // pin-skew: the shell is 2.6.18 (the `speed` kind, #1304); the pinned digest is app image 2.6.17 and has no `speed` block. Green again when images.pin names a released app image >= 2.6.18 (viafrei-web#2, docs/moved-from-viafrei.md)
-  it.skip("each kind's map classes", () => {
+  it("each kind's map classes", () => {
     expect(MOTORWAY_FILTER_MAP).toEqual(MOTORWAY_KIND_MAP);
   });
   it("#987: each kind's icon is the digest's (one symbol id per kind, the card head's own)", () => {
@@ -183,8 +183,7 @@ describe("D9: the address and the device", () => {
     expect(showOf(new URLSearchParams(""))).toBeNull();
     expect(showOf(new URLSearchParams("show="))).toEqual([]);
   });
-  // pin-skew: the shell is 2.6.18 (the `speed` kind, #1304); the pinned digest is app image 2.6.17 and has no `speed` block. Green again when images.pin names a released app image >= 2.6.18 (viafrei-web#2, docs/moved-from-viafrei.md)
-  it.skip("a redirect keeps the choice, and every kind is no choice", () => {
+  it("a redirect keeps the choice, and every kind is no choice", () => {
     expect(showQuery(new URLSearchParams("show=parking"))).toBe("show=parking");
     expect(showQuery(new URLSearchParams(`show=${MOTORWAY_KINDS.join(",")}`))).toBe("");
     expect(motorwayViewQuery(new URLSearchParams("r=50&show=parking,charging"))).toBe("r=50&show=parking,charging");

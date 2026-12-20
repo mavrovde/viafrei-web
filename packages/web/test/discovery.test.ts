@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { datedCredit } from "../src/site/attribution-year.js";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { APP_REFERENCE_RELEASE } from "./app-reference.js";
 import { describe, expect, it } from "vitest";
 import { all, parse, text as nodeText } from "@viafrei/design/testing";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
@@ -21,9 +22,9 @@ import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
 // (mcp.viafrei.de, now viafrei-mcp, serves the card on these three paths and points at this security.txt).
 const SERVER_CARD_PATHS = ["/mcp/server-card", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json"] as const;
 const SECURITY_TXT_URL = "https://viafrei.de/.well-known/security.txt";
-// The main app's release images.pin names: the committed catalogue is a copy generated in that release (src/generated/),
-// so a pin moved without the copy fails here. This repository's own version is the site's, never the server's.
-const SERVER_VERSION = /^digest ghcr\.io\/mavrovde\/viafrei-app:(\d+\.\d+\.\d+)@/mu.exec(readFileSync(new URL("../../../images.pin", import.meta.url), "utf8"))?.[1] ?? "unpinned";
+// The retired app's release the committed catalogue (src/generated/) was generated in, the one its recorded answers come
+// from (test/app-reference.ts, #53). This repository's own version is the site's, never the server's.
+const SERVER_VERSION = APP_REFERENCE_RELEASE.replace(/^viafrei-app /u, "");
 import { AI_ASSISTANTS, EDGE_PRIORITY_BOTS } from "../src/site/crawlers.js";
 import { AI_CRAWLERS, CARD_HEADERS, CARD_WELL_KNOWN_PATHS, CORPUS_CRAWLERS, SECURITY_TXT_DAYS, SECURITY_TXT_PATH, TEXT_HEADERS, securityTxt, FRAGMENT_ALLOW, FRAGMENT_DISALLOW, MCP_REGISTRY_AUTH, PACED_CRAWLERS, SEO_CLASS_TOKENS, SEO_CRAWLERS, SEO_CRAWL_DELAY_S, llmsFullTxt, llmsTxt, robotsTxt, serverCard, wholeWords } from "../src/site/discovery.js";
 import { LATE_SCRIPTS_ROUTE, lateScriptsSrc } from "../src/lib/late-scripts.js";
