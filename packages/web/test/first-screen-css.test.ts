@@ -155,6 +155,9 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
     expect(css).toMatch(/\.star__btn\s*\{[^}]*min-height:\s*44px/);
     // from 1024 px a star the desk will move under the nearby stops' map takes no room before the sheet either
     expect(css).toMatch(/@media \(min-width:\s*1024px\)[^@]*\.desk--station \.star\[data-desk-move\]:not\(#pcard-station-nearby>\*\)\{display:none\}/);
+    // LCP 1: the page head's children are placed in the left column before the sheet holds back the nearby card (no gate
+    // hides the grid now): left to auto-placement the first block took the free right cell, then jumped (CLS 0.351)
+    expect(css).toMatch(/@media \(min-width:\s*1024px\)[^@]*\.desk--station>\.desk__top>\.wrap>\*\{grid-column:1;min-width:0\}/);
   }, 60_000);
 
   it("each lab page type carries the shell's rules and its own, never another type's: its head is lighter than every type's together", async () => {
@@ -244,7 +247,7 @@ describe("a lab page type: its own rules inline, the whole sheet fetched after t
     expect(at).toBeLessThan(html.indexOf("<noscript><link"));
     expect(html.slice(at, html.indexOf("</script>", at))).toContain(JSON.stringify(late![1]));
     expect(at).toBeLessThan(html.indexOf("</main>"));
-    // a news page's hold lifts on the sheet alone (`WEB_LATE_HOLD_GATE_PAGES` names a station's only)
+    // a news page's hold lifts on the sheet alone (`WEB_LATE_HOLD_GATE_PAGES` names none by default)
     expect(html).not.toContain("||!ran)return");
     expect(html).toContain("if(gone||!sheet)return");
   }, 60_000);
@@ -255,8 +258,9 @@ describe("a station page: the sheet after its live board", () => {
     const html = await render("/src/pages/[lang]/station/[slug].astro", "/de/station/koeln-hbf", { slug: "koeln-hbf" });
     const hold = html.indexOf('document.createElement("link")');
     expect(html.match(/document\.createElement\("link"\)/g)?.length).toBe(1);
-    // a station's hold also waits for its late scripts (`WEB_LATE_HOLD_GATE_PAGES`, a station's by default)
-    expect(html.match(/if\(gone\|\|!sheet\|\|!ran\)return/g)?.length).toBe(1);
+    // LCP 3: a station's hold lifts on the sheet alone (`WEB_LATE_HOLD_GATE_PAGES` 0 by default), not on its late scripts
+    expect(html).not.toContain("||!ran)return");
+    expect(html.match(/if\(gone\|\|!sheet\)return/g)?.length).toBe(1);
     expect(html.match(/<noscript><link rel="stylesheet"/g)?.length).toBe(1);
     const board = html.indexOf('id="pcard-station-board"');
     expect(board).toBeGreaterThan(html.indexOf("</h1>"));

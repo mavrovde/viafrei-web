@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DESK_FROM_PX, DESK_JS, connectDesk, deskScript, homeDesk, placeDesk, roadDesk, stationDesk } from "../src/lib/desk.js";
+import { DESK_FOLD_KEEPS, DESK_FROM_PX, DESK_HEAT_JS, DESK_JS, DESK_PAGES, HOME_HEAT_MOVES, connectDesk, deskFirstPaintCss, deskHeatScript, deskScript, homeDesk, placeDesk, roadDesk, selectorList, stationDesk } from "../src/lib/desk.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 import { HOME_LIVE_MAP_SLOT } from "../src/lib/live-map.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -38,8 +38,9 @@ describe("#1180: what a desktop folds", () => {
     // the fuel tile is never named (FS5): it carries no fold of its own (`NationalBand`'s `folds`)
     expect(fold).not.toMatch(/fuel/u);
   });
-  it("the home's heat strip is the two most-affected lists, moved into the strip, the live map's slot last; the star and then the ask box go under each map", () => {
-    expect(homeDesk("de").move).toEqual([
+  it("the home's heat strip is the two most-affected lists, then the live map's slot, moved by its own script; the star and then the ask box go under each map", () => {
+    expect(homeDesk("de").move).toBeUndefined();
+    expect(HOME_HEAT_MOVES).toEqual([
       ["#now-roads > .now__widefold", "#desk-heat"],
       ["#now-rail > .now__widefold", "#desk-heat"],
       // last: the figure the loader brings after the first paint moves nothing of the strip (a layout shift above the rail list)
@@ -48,6 +49,23 @@ describe("#1180: what a desktop folds", () => {
     expect(roadDesk("de").move).toEqual([["p.star", roadDesk("de").map], ["#desk-ask", roadDesk("de").map]]);
     expect(placeDesk("de").move).toEqual([["p.star", placeDesk("de").map], ["#desk-ask", placeDesk("de").map]]);
     expect(stationDesk("de").move).toEqual([["p.star", stationDesk("de").map], ["#desk-ask", stationDesk("de").map]]);
+  });
+  it("LCP 1: the heat strip moves as soon as the band is parsed, not at the end of the grid, and only the band waits for it", () => {
+    const home = readFileSync(fileURLToPath(new URL("../src/layouts/Home.astro", import.meta.url)), "utf8");
+    const band = home.indexOf("<NationalBand ");
+    const heat = home.indexOf("<script is:inline set:html={deskHeatScript()} />");
+    expect(band).toBeGreaterThan(0);
+    expect(heat).toBeGreaterThan(band);
+    // right after the band's column closes: nothing is parsed between the band and its move
+    expect(home.slice(band, heat)).toMatch(/^<NationalBand [^\n]*\/>\n {2}<\/div>\n(?: {2}\{\/\*[^]*?\*\/\}\n)? {2}$/u);
+    expect(home.indexOf("{deskScript(homeDesk(lang))}")).toBeGreaterThan(heat);
+    expect(deskHeatScript()).toBe(`(${INLINE_SCRIPTS.deskheat})(${JSON.stringify({ move: HOME_HEAT_MOVES })});`);
+    expect(DESK_HEAT_JS).toContain('root.setAttribute("data-desk-heat", "");');
+    expect(DESK_HEAT_JS).toMatch(/ {2}\} finally \{\n {4}root\.setAttribute\("data-desk-heat", ""\);\n {2}\}\n\}$/u);
+    expect(DESK_HEAT_JS).toContain(`matchMedia("(min-width: ${String(DESK_FROM_PX)}px)")`);
+    // the band (not the first row) is unseen until the mark, with the 2 s safety of a script that never ran
+    expect(CSS).toContain("@media (min-width: 1024px) and (scripting: enabled) {\n  .desk--home:not([data-desk-heat]) > .desk__col--now { visibility: hidden; animation: desk-show 0s linear 2s forwards !important; }\n}");
+    expect(CSS.match(/visibility: hidden; animation: desk-show/gu)).toHaveLength(1);
   });
   it("the connect page closes on a desktop the folds a phone closes, and caps the live answers to three", () => {
     expect(connectDesk("de").fold.split(", ")).toEqual(["#answers > .wrap", "#sources > .wrap", "#asks > .wrap"]);
@@ -74,35 +92,64 @@ describe("#1180: the dashboard's width from the first paint", () => {
     }
     expect(layout("Base")).toContain('<html lang={htmlLangOf(lang)} class={desk ? "has-desk" : undefined}>');
   });
-  it("no block of a dashboard is painted before the script laid it out: a waiting grid's blocks wait for its mark, with a safety, only where a script runs", () => {
-    // a paint while the grid was still parsed showed the phone's order first, and the script's moves then shifted the
-    // column under them (CLS 0.11-0.14 on a busy device)
-    expect(CSS).toMatch(/@media \(min-width: 1024px\) and \(scripting: enabled\) \{\n {2}\.desk\.desk--wait:not\(\[data-desk-on\]\) > \* \{ visibility: hidden; animation: desk-show 0s linear 2s forwards !important; \}/u);
-    expect(CSS).toMatch(/@keyframes desk-show \{ to \{ visibility: visible; \} \}/u);
-    // only the waiting grids are held: no other rule of the stylesheet hides a dashboard's blocks
-    expect(CSS.match(/:not\(\[data-desk-on\]\)/gu)).toHaveLength(1);
-    // the mark on every way out: no script support, the end of the first run, and a throw in it
+  it("no block of a dashboard waits for the script (LCP 1): the paint gate is gone, and no rule hides the grid's blocks", () => {
+    expect(CSS).not.toContain("desk--wait");
+    expect(CSS).not.toMatch(/\.desk[^{]*> \* \{ visibility: hidden/u);
+    const dir = fileURLToPath(new URL("../src/layouts/", import.meta.url));
+    let grids = 0;
+    for (const f of readdirSync(dir).filter((x) => x.endsWith(".astro"))) {
+      const src = readFileSync(join(dir, f), "utf8");
+      expect(src, f).not.toContain("desk--wait");
+      const emits = /<script is:inline set:html=\{deskScript\(/u.test(src);
+      if (emits) {
+        expect(src.match(/<div class="desk desk--[a-z]+">/gu), `${f} emits the desk script for one grid`).toHaveLength(1);
+        grids++;
+      }
+    }
+    expect(grids).toBe(DESK_PAGES.length);
+    expect(layout("NewsPage")).toContain('<div class="desk desk--news">');
+  });
+  it("the folds and caps stand closed from the first paint: the stylesheet carries the rules the configurations write, verbatim", () => {
+    const begin = CSS.indexOf("   desk first paint: begin */\n");
+    const end = CSS.indexOf("/* desk first paint: end */");
+    expect(begin).toBeGreaterThan(0);
+    expect(CSS.slice(begin + "   desk first paint: begin */\n".length, end), "regenerate it from deskFirstPaintCss()").toBe(deskFirstPaintCss());
+    // every page that emits the script is in it, each selector of each fold and cap with it
+    const css = deskFirstPaintCss();
+    for (const [scope, c] of DESK_PAGES) {
+      expect(css, scope).toContain(`.desk--${scope}:not([data-desk-on]) `);
+      for (const sel of [...selectorList(c.fold), ...c.cap.flatMap(([l]) => selectorList(l))]) expect(css, `${scope}: ${sel}`).toContain(sel.startsWith(".place__cards > ") ? sel.slice(".place__cards > ".length) : sel);
+    }
+    // the same pages, the same selectors, as the layouts call them with
+    expect(DESK_PAGES.map(([, c]) => c)).toEqual([homeDesk("de"), roadDesk("de"), placeDesk("de"), stationDesk("de"), connectDesk("de")]);
+    for (const l of LIVE_LANGS) for (const f of [homeDesk, roadDesk, placeDesk, stationDesk, connectDesk]) expect({ ...f(l), more: "", named: "" }, `${f.name} ${l}`).toEqual({ ...f("de"), more: "", named: "" });
+  });
+  it("the first-paint rules say what the script's own rules say, and keep the line of the button it adds", () => {
+    const one = deskFirstPaintCss([["x", { fold: "#a, .place__cards > #b", cap: [["ol.c", 2]], map: "#m", more: "", named: "" }]]);
+    expect(one.startsWith("@media (min-width: 1024px) and (scripting: enabled) {\n")).toBe(true);
+    // the folded section: its head, its sources line and the button's line; the rest not shown
+    expect(one).toContain(`  .desk--x:not([data-desk-on]) .place__cards > #b:not(:has(> details.fold)):not(:has(.mwk__you)) > :not(${DESK_FOLD_KEEPS}),\n  .desk--x:not([data-desk-on]) #a:not(:has(> details.fold)):not(:has(.mwk__you)) > :not(${DESK_FOLD_KEEPS}) { display: none; }`);
+    expect(CSS).toContain(`  .desk [data-desk="folded"]:not(:has(.mwk__you)) > :not(${DESK_FOLD_KEEPS}) { display: none; }`);
+    expect(one).toContain('#a:not(:has(> details.fold)):not(:has(.mwk__you))::after { content: ""; display: block; min-height: var(--target); }');
+    expect(CSS).toContain(".desk__more { align-self: flex-start; min-height: var(--target);");
+    // a card with its own fold: closed on it, its summary standing
+    expect(one).toContain("#a:has(> details.fold) > .fold > .fold__summary { display: list-item; }");
+    expect(one).toContain("#a:has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }");
+    // a capped list: its first rows, then the button's line
+    expect(one).toContain("  .desk--x:not([data-desk-on]) ol.c > :nth-child(n+3) { display: none; }");
+    expect(one).toContain('  .desk--x:not([data-desk-on]) ol.c:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }');
+    expect(selectorList("a, b:not(c, d), e:has(> f)")).toEqual(["a", "b:not(c, d)", "e:has(> f)"]);
+  });
+  it("the first-paint rules hold until the first run is over, a throw or no script support included", () => {
     expect(DESK_JS).toContain('function on() { root.setAttribute("data-desk-on", ""); }');
     expect(DESK_JS).toContain("if (!window.matchMedia) return on();");
     expect(DESK_JS).toMatch(/ {2}try \{\n {4}run\(\);\n {2}\} finally \{\n {4}on\(\);\n {2}\}\n\}$/u);
+    // the mark ends the first-paint rules only: no other rule reads it
+    expect(CSS.match(/\[data-desk-on\]/gu)?.length).toBe(deskFirstPaintCss().match(/\[data-desk-on\]/gu)?.length);
   });
-  it("a grid waits for the desk script only where its layout emits that script, and every layout that emits it marks its grid", () => {
-    // a waiting grid with no script would stay blank for the safety's 2 s on every desktop view (the news page has none)
-    const dir = fileURLToPath(new URL("../src/layouts/", import.meta.url));
-    const layouts = readdirSync(dir).filter((f) => f.endsWith(".astro"));
-    let waiting = 0;
-    for (const f of layouts) {
-      const src = readFileSync(join(dir, f), "utf8");
-      const grids = src.match(/<div class="desk desk--[a-z]+(?: desk--wait)?">/gu) ?? [];
-      const emits = /<script is:inline set:html=\{deskScript\(/u.test(src);
-      for (const g of grids) {
-        expect(g.includes(" desk--wait"), `${f}: ${g} waits only with the desk script emitted`).toBe(emits);
-        if (emits) waiting++;
-      }
-      if (emits) expect(grids, `${f} emits the desk script for one grid`).toHaveLength(1);
-    }
-    expect(waiting).toBe(5);
-    expect(layout("NewsPage")).toContain('<div class="desk desk--news">');
+  it("the ask box and the star stand on a desktop only under their map, so moving them there shifts nothing", () => {
+    expect(CSS).toContain("  .desk:has(:is(.motorway__map, #place-ampel, #pcard-station-nearby)) #desk-ask:not(:is(.motorway__map, #place-ampel, #pcard-station-nearby) > *) { display: none; }");
+    expect(CSS).toContain("  .desk .star[data-desk-move]:not(:is(.motorway__map, #place-ampel, #pcard-station-nearby) > *),");
   });
 });
 

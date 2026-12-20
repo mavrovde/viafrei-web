@@ -19,11 +19,11 @@ import { SECURITY_HEADERS } from "../security/csp.js";
 
 /**
  * The build functions that stay in the page: the location island's (its own file, `location/island.ts`), and the
- * desk's — a desktop dashboard's blocks wait unpainted until it has laid them out (the paint gate, `data-desk-on`),
- * the first screen's among them, so from the file it delayed a desktop's first paint by the file's round trip (lab,
- * desktop: station 391 -> 497 ms).
+ * desk's and the home's heat strip's: the desktop's folds and the home's band stand as the first paint shows them only
+ * until those have run (`data-desk-on`, `data-desk-heat`), so from the file they would wait for its round trip (lab,
+ * desktop: station 391 -> 497 ms, when the desk still held the whole grid unpainted).
  */
-export const STAYS_INLINE: ReadonlySet<InlineScriptName> = new Set(["island", "desk"]);
+export const STAYS_INLINE: ReadonlySet<InlineScriptName> = new Set(["island", "desk", "deskheat"]);
 
 /** The functions the file carries. */
 const LATE_NAMES = (Object.keys(INLINE_SCRIPTS) as InlineScriptName[]).filter((n) => !STAYS_INLINE.has(n)).sort((a, b) => a.localeCompare(b));

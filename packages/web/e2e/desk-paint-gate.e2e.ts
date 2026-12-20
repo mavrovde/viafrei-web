@@ -1,21 +1,25 @@
 /**
- * The dashboard's paint gate (the desk layout on a desktop): a grid whose layout emits the desk script keeps its blocks
- * unpainted until the script marks it laid out (`data-desk-on`), so no block moves after the first paint. Two
- * promises are checked in a real browser, because a stylesheet's text says nothing about either:
+ * LCP 1 (owner 2026-12-20): the desktop dashboard paints at once, laid out. The paint gate of #1180 held every block of
+ * a desk grid unseen until the desk script had run at the end of the streamed grid (or for 2 s): a real desktop's render
+ * delay of 1.9-3.4 s at p75 (RUM, 2026-12-13..20). Now the stylesheet shows the folds and caps closed from the first
+ * paint (`deskFirstPaintCss`), and only the home's band waits, for the heat script right after it. Checked in a real
+ * browser, because a stylesheet's text says nothing about either:
  *
- *   - the safety: with the desk script taken out of the page (as if it never ran), every block of the grid is shown
- *     after the safety's 2 s, the ones inside a `display: contents` wrapper (the home's columns, the station's top box)
- *     included, and none before it;
- *   - a grid with no desk script (the news page) never waits: its heading is visible at once, at 1280 px.
+ *   - with the desk script taken out of the page (as if it had not run yet), every block of each grid is visible at once
+ *     and every section the page folds stands closed;
+ *   - with the scripts in, the load shifts less than #1180's budget (the layout-shift entries from the first paint);
+ *   - the home with its heat script taken out too: the first row at once, the band after the 2 s safety;
+ *   - a grid with no desk script (the news page) never waits.
  *
- * What this does NOT measure: whether the first paint is the laid-out dashboard on a busy device (a layout-shift
- * probe under a CPU throttle measured that, 0 of 10 loads shifting); the phone, where nothing waits.
+ * What this does NOT measure: a busy device's paint while the grid is still parsed (a CPU throttle), the phone, where
+ * nothing waits.
  *
  * Run in the pinned Linux image (`e2e-arm.sh`).
  */
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { DESK_FOLD_KEEPS, DESK_PAGES } from "../src/lib/desk.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
 import { startApiStandIn } from "./api-stand-in.js";
@@ -24,17 +28,13 @@ import { startShell } from "./server.js";
 const PORT = 8992;
 const ID = { IMPRESSUM_NAME: "Gate Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "gate@example.invalid" };
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
-/** The grids that wait, each with the wrapper a `display: contents` box would hide its blocks in, if the safety missed it. */
-const WAITING = [
-  { path: "/de", wrapper: ".desk__col--now" },
-  { path: stationPath("de", "koeln-hbf"), wrapper: ".desk__top" },
-  { path: "/de/autobahn/a7", wrapper: null },
-  { path: placePath("de", "koeln"), wrapper: null },
-  { path: "/de/connect", wrapper: null },
-] as const;
-/** The safety's delay (site.css `desk-show`), and the margin a loaded container needs past it. */
+/** A page of each desk grid (`DESK_PAGES`). */
+const PATHS: Readonly<Record<string, string>> = { home: "/de", station: stationPath("de", "koeln-hbf"), road: "/de/autobahn/a7", place: placePath("de", "koeln"), connect: "/de/connect" };
+/** The safety's delay of the home's band (site.css `desk-show`), and the margin a loaded container needs past it. */
 const SAFETY_MS = 2000;
 const PAST_MS = 600;
+/** #1180's layout-shift budget on a desktop. */
+const CLS_MAX = 0.1;
 
 let browser: Browser;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
@@ -52,9 +52,9 @@ afterAll(async () => {
   await api?.close();
 });
 
-/** The page's HTML with the desk script's element taken out: the one inline script that sets the mark. */
-function withoutDeskScript(html: string): { html: string; removed: boolean } {
-  const at = html.indexOf('"data-desk-on"');
+/** The page's HTML with the inline script that sets `mark` taken out (the desk's `data-desk-on`, the heat's `data-desk-heat`). */
+function withoutScript(html: string, mark: string): { html: string; removed: boolean } {
+  const at = html.indexOf(`"${mark}"`);
   if (at < 0) return { html, removed: false };
   const start = html.lastIndexOf("<script", at);
   const end = html.indexOf("</script>", at);
@@ -62,29 +62,54 @@ function withoutDeskScript(html: string): { html: string; removed: boolean } {
   return { html: html.slice(0, start) + html.slice(end + "</script>".length), removed: true };
 }
 
-async function open(path: string, blockDesk: boolean): Promise<{ page: Page; removed: boolean }> {
+async function open(path: string, cut: readonly string[]): Promise<{ page: Page; removed: boolean }> {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await ctx.route(THIRD_PARTY, (r) => r.abort());
-  let removed = false;
-  if (blockDesk) {
+  let removed = cut.length === 0;
+  if (cut.length > 0) {
     await ctx.route(url(path), async (route) => {
       const res = await route.fetch();
-      const cut = withoutDeskScript(await res.text());
-      removed = cut.removed;
-      await route.fulfill({ response: res, body: cut.html });
+      let html = await res.text();
+      removed = true;
+      for (const m of cut) {
+        const c = withoutScript(html, m);
+        removed &&= c.removed;
+        html = c.html;
+      }
+      await route.fulfill({ response: res, body: html });
     });
   }
   const page = await ctx.newPage();
   page.setDefaultTimeout(10_000);
+  // the page's layout shifts from its first paint on, as the browser reports them (CLS: none after an input)
+  await page.addInitScript(() => {
+    type Src = { node: Node | null; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly };
+    const w = window as unknown as { vfShift: number; vfShiftSrc: string[] };
+    w.vfShift = 0;
+    w.vfShiftSrc = [];
+    const name = (n: Node | null): string => {
+      if (!(n instanceof Element)) return n?.nodeName ?? "?";
+      const own = `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : ""}${n.classList.length > 0 ? `.${[...n.classList].join(".")}` : ""}`;
+      const up = n.parentElement;
+      return up ? `${up.tagName.toLowerCase()}${up.id ? `#${up.id}` : ""}${up.classList.length > 0 ? `.${[...up.classList].join(".")}` : ""} > ${own}` : own;
+    };
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean; startTime: number; sources: Src[] }[]) {
+        if (e.hadRecentInput) continue;
+        w.vfShift += e.value;
+        // which boxes moved (the browser's own sources), for the failure's message
+        for (const s of e.sources) w.vfShiftSrc.push(`${e.value.toFixed(3)}@${String(Math.round(e.startTime))}ms ${name(s.node)} y${String(Math.round(s.previousRect.y))}->${String(Math.round(s.currentRect.y))} h${String(Math.round(s.previousRect.height))}->${String(Math.round(s.currentRect.height))}`);
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
   await page.goto(url(path), { waitUntil: "domcontentloaded" });
   return { page, removed };
 }
 
 /**
- * The grid's blocks — what the gate holds — and how many of them are not visible: the grid's children, and inside a
- * `display: contents` wrapper (the home's columns, the station's top box) its children in turn, down to the first box
- * that is laid out. A line a block hides by its own design (a fuel card's "loading" line keeps its place unseen) is no
- * block of the grid and is not counted.
+ * The grid's blocks and how many of them are not visible: the grid's children, and inside a `display: contents` wrapper
+ * (the home's columns, the station's top box) its children in turn, down to the first box that is laid out. A line a
+ * block hides by its own design (a fuel card's "loading" line keeps its place unseen) is no block of the grid.
  */
 const hiddenInGrid = (page: Page, within: string | null): Promise<{ boxes: number; hidden: number; which: string }> =>
   page.evaluate((sel) => {
@@ -104,50 +129,78 @@ const hiddenInGrid = (page: Page, within: string | null): Promise<{ boxes: numbe
     return { boxes: blocks.length, hidden: hidden.length, which: hidden.slice(0, 3).map(name).join(" | ") };
   }, within);
 
-describe("the dashboard's paint gate, in a browser", () => {
-  for (const w of WAITING) {
-    it(`${w.path} at 1280 px: with the desk script taken out, its blocks wait, then the safety shows every one of them${w.wrapper ? ` (inside ${w.wrapper} too)` : ""}`, async () => {
-      const { page, removed } = await open(w.path, true);
+/** The sections a page folds (its configuration's selectors) and how many of them stand closed: only what a folded one keeps is shown. */
+const closedFolds = (page: Page, fold: string, keeps: string): Promise<{ sections: number; closed: number; open: string }> =>
+  page.evaluate(
+    ([sel, keep]) => {
+      const all = Array.from(document.querySelectorAll(sel!)).filter((s) => s.getClientRects().length > 0);
+      const isClosed = (s: Element): boolean => {
+        const own = s.querySelector(":scope > details.fold");
+        if (own) return !own.hasAttribute("open") && getComputedStyle(own.querySelector(":scope > summary")!).display !== "none";
+        return Array.from(s.children).every((c) => c.matches(keep!) || getComputedStyle(c).display === "none");
+      };
+      const open = all.filter((s) => !isClosed(s));
+      return { sections: all.length, closed: all.length - open.length, open: open.slice(0, 3).map((s) => s.id || s.className).join(" | ") };
+    },
+    [fold, keeps] as const,
+  );
+
+describe("the dashboard paints at once, laid out (LCP 1: no paint gate)", () => {
+  for (const [scope, c] of DESK_PAGES) {
+    const path = PATHS[scope]!;
+    it(`${path} at 1280 px: with the desk script taken out, every block of the grid is visible at once and every fold stands closed`, async () => {
+      const { page, removed } = await open(path, ["data-desk-on"]);
       try {
         expect(removed, "the desk script was in the page and was taken out").toBe(true);
-        expect(await page.evaluate(() => document.querySelector(".desk")?.classList.contains("desk--wait") ?? false)).toBe(true);
         expect(await page.evaluate(() => document.querySelector(".desk")?.hasAttribute("data-desk-on") ?? true)).toBe(false);
-        const before = await hiddenInGrid(page, null);
-        expect(before.boxes).toBeGreaterThan(0);
-        // still inside the safety's delay: nothing of the grid is shown yet (the gate holds without the script)
-        expect(before.hidden, "every block waits before the safety").toBe(before.boxes);
-        await page.waitForTimeout(SAFETY_MS + PAST_MS);
-        const after = await hiddenInGrid(page, null);
-        expect(after.hidden, `every block shown after the safety: ${after.which}`).toBe(0);
-        if (w.wrapper !== null) {
-          const inner = await hiddenInGrid(page, w.wrapper);
-          expect(inner.boxes, `${w.wrapper} holds blocks`).toBeGreaterThan(0);
-          expect(inner.hidden, `every block inside ${w.wrapper} shown after the safety`).toBe(0);
-        }
+        const now = await hiddenInGrid(page, null);
+        expect(now.boxes).toBeGreaterThan(0);
+        expect(now.hidden, `nothing waits for the desk script: ${now.which}`).toBe(0);
+        const folds = await closedFolds(page, c.fold, DESK_FOLD_KEEPS);
+        expect(folds.closed, `closed from the first paint: ${folds.open}`).toBe(folds.sections);
+      } finally {
+        await page.context().close();
+      }
+    });
+    it(`${path} at 1280 px: with the scripts in, the grid is marked, nothing is hidden, and the load shifts less than ${String(CLS_MAX)}`, async () => {
+      const { page } = await open(path, []);
+      try {
+        await page.waitForLoadState("load");
+        await page.waitForTimeout(PAST_MS);
+        expect(await page.evaluate(() => document.querySelector(".desk")?.hasAttribute("data-desk-on") ?? false)).toBe(true);
+        expect((await hiddenInGrid(page, null)).hidden).toBe(0);
+        const { shift, src } = await page.evaluate(() => {
+          const w = window as unknown as { vfShift: number; vfShiftSrc: string[] };
+          return { shift: w.vfShift, src: w.vfShiftSrc };
+        });
+        // the measured value, one line per page, for the run's record
+        console.log(`CLS ${path} ${shift.toFixed(4)}`);
+        expect(shift, `layout shift, its sources: ${src.join(" | ")}`).toBeLessThan(CLS_MAX);
       } finally {
         await page.context().close();
       }
     });
   }
 
-  it("with the desk script in the page, the grid is marked laid out and every block is visible at once", async () => {
-    const { page } = await open("/de", false);
+  it("the home at 1280 px: with the heat script taken out too, the first row is visible at once and the band after the safety", async () => {
+    const { page, removed } = await open("/de", ["data-desk-on", "data-desk-heat"]);
     try {
-      expect(await page.evaluate(() => document.querySelector(".desk")?.hasAttribute("data-desk-on") ?? false)).toBe(true);
-      expect((await hiddenInGrid(page, null)).hidden).toBe(0);
+      expect(removed).toBe(true);
+      const first = await page.evaluate(() => [".desk__col--place", ".desk__col--ask"].map((s) => getComputedStyle(document.querySelector(`${s} > *`)!).visibility));
+      expect(first).toEqual(["visible", "visible"]);
+      expect((await hiddenInGrid(page, ".desk__col--now")).hidden, "the band waits for the heat script").toBeGreaterThan(0);
+      await page.waitForTimeout(SAFETY_MS + PAST_MS);
+      const after = await hiddenInGrid(page, ".desk__col--now");
+      expect(after.hidden, `the band shown after the safety: ${after.which}`).toBe(0);
     } finally {
       await page.context().close();
     }
   });
 
   it("the news page at 1280 px, a grid with no desk script, never waits: its heading is visible at once", async () => {
-    const { page } = await open("/de/news", false);
+    const { page } = await open("/de/news", []);
     try {
-      const h1 = await page.evaluate(() => {
-        const h = document.querySelector(".desk h1");
-        return h ? { visibility: getComputedStyle(h).visibility, wait: h.closest(".desk")?.classList.contains("desk--wait") ?? false } : null;
-      });
-      expect(h1).toEqual({ visibility: "visible", wait: false });
+      expect(await page.evaluate(() => getComputedStyle(document.querySelector(".desk h1")!).visibility)).toBe("visible");
       expect((await hiddenInGrid(page, null)).hidden).toBe(0);
     } finally {
       await page.context().close();

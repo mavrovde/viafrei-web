@@ -86,7 +86,7 @@ const meta = placeMeta(label, lang, null, land);
   <Crumbs lang={lang} crumbs={placeCrumbs(lang, label, placePath(lang, slug))} namesFrom={1} />
   {/* #1180: the desktop dashboard — from 1024 px one grid, the page's blocks in the left column in their DOM order and the
       place's Ampel card with its map sticky in the right (`site.css`, "desktop"); below 1024 px nothing moves. */}
-  <div class="desk desk--place desk--wait">
+  <div class="desk desk--place">
   <PageHead class="place-page__head" h1={label} h1Translate={false} h1Id={PLACE_H1_ID}>
     <LateFirst from={late} />
     <p class="lead">{leadBefore}<span translate="no">{label}</span>{leadAfter}</p>

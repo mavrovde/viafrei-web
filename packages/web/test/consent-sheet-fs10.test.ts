@@ -26,7 +26,9 @@ describe("FS10f: the sheet is the Google-only bar opened by itself, nothing else
   it("the bar decides by that predicate, and the settings dialog never asks for the sheet", () => {
     const ui = read("analytics/consent-ui.ts");
     expect(ui).toContain("ui.open(stateText, isConsentSheet({ clarity, stateText }), decide);");
-    expect(ui).toContain("ui.open(undefined, isConsentSheet({ clarity, stateText: undefined }), decide);");
+    // LCP 2: a first visit's sheet opens after the main content has painted, the same call inside the wait
+    expect(ui).toContain("afterMainPaint(win, () => ui.open(undefined, isConsentSheet({ clarity, stateText: undefined }), decide));");
+    expect(ui).not.toMatch(/^ {2}ui\.open\(undefined, /mu);
     expect(ui).toContain("const open = (): void => ui.open(stateSentence(win, c.states), false, decide);");
   });
 });

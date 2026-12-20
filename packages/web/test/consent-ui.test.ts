@@ -98,6 +98,10 @@ type Page = {
   micro: (() => void)[];
   cookies: string[];
   flush: () => void;
+  /** LCP 2: the frame callbacks, then the tasks they queued (the frame's paint stands between them). */
+  frames: (() => void)[];
+  tasks: (() => void)[];
+  paint: () => void;
 };
 
 /** A page: html lang, head, body with the host, a storage, a clock, a microtask queue, a ResizeObserver. */
@@ -124,7 +128,24 @@ function page(o: { lang?: string; href?: string; hash?: string; stored?: string;
   if (o.stored !== undefined) store.set(CONSENT_KEY, o.stored);
   const observed: El[] = [];
   const micro: (() => void)[] = [];
-  const p: Page = { win: undefined as never, doc, store, observed, disconnected: 0, micro, cookies, flush: () => micro.splice(0).forEach((f) => f()) };
+  const frames: (() => void)[] = [];
+  const tasks: (() => void)[] = [];
+  const p: Page = {
+    win: undefined as never,
+    doc,
+    store,
+    observed,
+    disconnected: 0,
+    micro,
+    cookies,
+    flush: () => micro.splice(0).forEach((f) => f()),
+    frames,
+    tasks,
+    paint: () => {
+      frames.splice(0).forEach((f) => f());
+      tasks.splice(0).forEach((f) => f());
+    },
+  };
   const href = o.href ?? "https://viafrei.de/de?x=1#y";
   const url = new URL(href);
   const now = o.now ?? Date.parse("2026-12-02T12:00:00Z");
@@ -140,6 +161,8 @@ function page(o: { lang?: string; href?: string; hash?: string; stored?: string;
     Element: El,
     addEventListener: () => undefined, // Clarity's click guard (`startClarity`), tested in clarity-717
     queueMicrotask: (f: () => void) => micro.push(f),
+    requestAnimationFrame: (f: () => void) => frames.push(f),
+    setTimeout: (f: () => void) => tasks.push(f),
     getComputedStyle: () => ({ lineHeight: o.lineHeight ?? "16px", maxHeight: o.maxHeight ?? "100px" }),
     ResizeObserver: class {
       constructor(readonly cb: () => void) {}
@@ -187,6 +210,7 @@ const host = (p: Page): El => {
 };
 const button = (h: El, d: "denied" | "granted"): El => h.find((e) => e.getAttribute("data-vf-consent") === d)!;
 const click = (e: El): void => e.dispatch({ type: "click" });
+const texts = (h: El): string[] => h.all().map((e) => e.textContent).filter((t) => t !== "");
 
 describe("openPanel: the islands' markup", () => {
   it("title, state, body with the privacy link, decline then accept; Escape refuses, another key does nothing", () => {
@@ -258,6 +282,13 @@ describe("mountBar: a first visit", () => {
     const h = host(p);
     mountBar(p.win, h as never, BAR(), clarityApi());
     expect(layer(p)).toEqual([["consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" }]]);
+    // LCP 2: the default is set at once; the sheet waits for the frame that paints the main content
+    expect(h.children).toEqual([]);
+    expect([p.frames.length, p.tasks.length]).toEqual([1, 0]);
+    p.frames.splice(0).forEach((f) => f());
+    expect(h.children).toEqual([]);
+    expect(p.tasks).toHaveLength(1);
+    p.tasks.splice(0).forEach((f) => f());
     expect(h.children[0]?.getAttribute("class")).toBe("consent consent--sheet");
     expect(button(h, "granted").focused).toBe(false);
     p.flush();
@@ -265,11 +296,30 @@ describe("mountBar: a first visit", () => {
     expect(p.doc.head.children).toEqual([]);
   });
 
+  it("LCP 2: a hidden tab, which paints no frame, opens the sheet after a task; the words and choices are the same as at once", () => {
+    const p = page();
+    const h = host(p);
+    Object.defineProperty(p.doc, "hidden", { value: true });
+    mountBar(p.win, h as never, BAR(), clarityApi());
+    expect([h.children.length, p.frames.length, p.tasks.length]).toEqual([0, 0, 1]);
+    p.paint();
+    const q = page();
+    const g = host(q);
+    (q.win as unknown as Record<string, unknown>).requestAnimationFrame = undefined;
+    mountBar(q.win, g as never, BAR(), clarityApi());
+    expect([g.children.length, q.tasks.length]).toEqual([0, 1]);
+    q.paint();
+    expect(h.children[0]?.getAttribute("class")).toBe("consent consent--sheet");
+    expect(texts(h)).toEqual(texts(g));
+    expect(texts(h)).toEqual(expect.arrayContaining([WORDS.title, WORDS.accept, WORDS.decline]));
+  });
+
   it("accept: stores the decision, loads gtag once, sends the page view at once and the consent, starts Clarity", () => {
     const p = page({ href: "https://viafrei.de/de?x=1#y" });
     const h = host(p);
     const api = clarityApi();
     mountBar(p.win, h as never, BAR({ clarity: "abcdefgh12" }), api);
+    p.paint();
     expect(h.children[0]?.getAttribute("class")).toBe("consent");
     click(button(h, "granted"));
     expect(h.children).toEqual([]);
@@ -306,6 +356,7 @@ describe("mountBar: a first visit", () => {
     const h = host(p);
     const api = clarityApi();
     mountBar(p.win, h as never, BAR({ clarity: "abcdefgh12" }), api);
+    p.paint();
     click(button(h, "denied"));
     expect(p.store.get(CONSENT_KEY)).toBe("denied|2026-12-02");
     expect(layer(p)).toHaveLength(1);

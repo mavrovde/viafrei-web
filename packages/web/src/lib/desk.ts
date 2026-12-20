@@ -25,6 +25,14 @@
  * 2026-12-02: a forced reflow of ~100 ms on the desktop home). The observer's first answer, after the browser's own
  * layout, carries the height (`borderBoxSize`); a browser without the observer reads it in the next frame.
  *
+ * **The first paint is the stylesheet's, not this script's** (LCP 1, owner 2026-12-20): no block of the grid waits for it.
+ * The home's heat strip is filled by its own small script right after "Deutschland jetzt" is parsed (`deskHeatScript`),
+ * while the band waits unseen for it (the first row does not), and every fold and cap of a page stands closed from its first paint by the rules `deskFirstPaintCss` writes from the same configuration
+ * (`site.css`, "desk first paint"), which hold only until the script's first run is over (`data-desk-on`). The
+ * script then adds the buttons (each one's line already kept by those rules) and the pairing. The star and the ask box
+ * it puts under a map are not shown on a desktop until they stand there (`site.css`): they enter the side column below
+ * the map, where nothing stands under them, so nothing moves.
+ *
  * It stores nothing and asks nothing. The fragment of a road page is swapped whole by the place island (`vf:main`):
  * the listeners sit on the `.desk` element, which is not swapped, and the collapse and the observer are run again. A
  * section the reader opened stays open across such a run when it carries an id of its own (it is remembered by that
@@ -52,9 +60,9 @@ export type DeskConfig = {
   /** "{x} anzeigen" in the page's language: the button of a section with no row to count, {x} its heading's words. */
   readonly named: string;
   /**
-   * Blocks the desktop shows in another column: each `[block, into]` is appended to `into` from 1024 px and put back in
-   * its place below (a comment holds it), so the phone's order is the HTML's. The home's heat strip, the star and the
-   * ask box under a map. A selector matching nothing moves nothing.
+   * Blocks the desktop shows under the sticky map: each `[block, into]` is appended to `into` from 1024 px and put back in
+   * its place below (a comment holds it), so the phone's order is the HTML's. The star and the ask box, which the
+   * stylesheet does not show on a desktop until they stand there. A selector matching nothing moves nothing.
    */
   readonly move?: readonly (readonly [string, string])[];
 };
@@ -144,7 +152,7 @@ export function stationDesk(lang: Lang): DeskConfig {
  * the connect block ("Loslegen", the box that says how to ask your AI) sticky on the right — then "Deutschland jetzt"
  * and the questions, the news, the tools, the audience and the sources under the two. The heat strip is the motorways
  * and the stations most affected now (`HOME_WORST_DESK` + `STATION_TOP_DESK`, ten each), moved out of their groups into
- * the middle column, open. Every other national panel, every folded moment, the tools and the
+ * the middle column, open, by the heat script (`deskHeatScript`), not by this one. Every other national panel, every folded moment, the tools and the
  * audience are closed on their own fold, whose summary names the publishers inside (FS3); the place's cards fold as on a
  * place page; the fuel never folds (FS5) and is in neither selector. The map is the place's Ampel when there is one.
  */
@@ -171,13 +179,6 @@ export function homeDesk(lang: Lang): DeskConfig {
     map: "#place-ampel",
     more: PAGE_HEAD_COPY[lang].showAll,
     named: PAGE_HEAD_COPY[lang].showCounted,
-    move: [
-      ["#now-roads > .now__widefold", "#desk-heat"],
-      ["#now-rail > .now__widefold", "#desk-heat"],
-      // the national live map's slot last in the strip: the loader fills it after the first paint (#1183), and above
-      // the rail list its closed fold pushed that list ~78 px down, a layout shift; last, nothing of the strip moves
-      [`#${HOME_LIVE_MAP_SLOT}`, "#desk-heat"],
-    ],
   };
 }
 
@@ -202,8 +203,9 @@ export function connectDesk(lang: Lang): DeskConfig {
 export const DESK_JS = `function (C) {
   var root = document.querySelector(".desk");
   if (!root) return;
-  // laid out (or nothing to lay out here): the grid may be painted now. site.css holds a waiting grid's blocks
-  // unpainted until this mark, so it is set on every way out, a throw included: none costs the page its safety's 2 s
+  // the first run is over: from here the script's own marks hold each section (\`data-desk\`), and the stylesheet's
+  // first-paint rules (\`deskFirstPaintCss\`), which closed the folds before it ran, hold nothing more. Set on every way
+  // out, a throw included, so a section never stays closed with no button to open it
   function on() { root.setAttribute("data-desk-on", ""); }
   if (!window.matchMedia) return on();
   var mq = matchMedia("(min-width: ${String(DESK_FROM_PX)}px)");
@@ -459,4 +461,140 @@ export const DESK_JS = `function (C) {
 /** The text a desk page carries: the minified function called with the page's configuration. */
 export function deskScript(c: DeskConfig): string {
   return `(${INLINE_SCRIPTS.desk})(${JSON.stringify(c).replace(/</g, "\\u003c")});`;
+}
+
+/** What a folded section keeps in view (the stylesheet's `[data-desk="folded"] > :not(…)`), before and after the script. */
+export const DESK_FOLD_KEEPS = ".pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate";
+
+/** The desk pages, by the grid's modifier class (`.desk--<scope>`), each with its configuration (its selectors are the same in every language). */
+export const DESK_PAGES: readonly (readonly [string, DeskConfig])[] = [
+  ["home", homeDesk("de")],
+  ["road", roadDesk("de")],
+  ["place", placeDesk("de")],
+  ["station", stationDesk("de")],
+  ["connect", connectDesk("de")],
+];
+
+/** The selectors of a list (`a, b:not(c, d)` → a, b:not(c, d)): split at its top-level commas only. */
+export function selectorList(list: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < list.length; i++) {
+    const ch = list[i];
+    if (ch === "(") depth++;
+    else if (ch === ")") depth--;
+    else if (ch === "," && depth === 0) {
+      out.push(list.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  out.push(list.slice(start).trim());
+  return out.filter((x) => x !== "");
+}
+
+/**
+ * LCP 1 (owner 2026-12-20, the paint gate removed): the rules that show a page's folds and caps closed from its first
+ * paint, before the script has run, so that its run moves nothing. They hold only until the script's first run is over
+ * (`data-desk-on` on the grid, set on every way out of it), and only where a script runs: without one every section
+ * stands whole, as before. After that run the script's own marks hold each section, so a section that arrives later
+ * with no run after it stands open, as before, never closed with no button. They say what the script's own rules say
+ * (`[data-desk="folded"]`, `[data-desk="native"]`, `.desk__cut`), and keep the line of the button the script adds (one
+ * `--target` line, `.desk__more`): a folded section's after its head, a capped list's under it. `site.css` carries this text verbatim between its "desk first
+ * paint" marks; `test/desk-1180.test.ts` holds the two equal.
+ */
+const CARDS = ".place__cards > ";
+
+export function deskFirstPaintCss(pages: readonly (readonly [string, DeskConfig])[] = DESK_PAGES): string {
+  const out: string[] = [];
+  // one rule per declaration, the sections in two \`:is()\` lists: the place's cards, which every page writes in its
+  // late part, and the page's own. The first screen's subset (\`lib/first-screen-css.ts\`) keeps a selector only when its
+  // page type writes every class and id in it, so a station's own folds, which paint before its whole sheet, are closed
+  // there too, the place's cards' ids notwithstanding
+  const groups = (list: string): string[] => {
+    const all = selectorList(list);
+    const one = (g: readonly string[]): string => (g.length === 1 ? g[0]! : `:is(${g.join(", ")})`);
+    const cards = all.filter((x) => x.startsWith(CARDS));
+    const own = all.filter((x) => !x.startsWith(CARDS));
+    return [...(cards.length > 0 ? [`${CARDS}${one(cards.map((x) => x.slice(CARDS.length)))}`] : []), ...(own.length > 0 ? [one(own)] : [])];
+  };
+  const rule = (sels: readonly string[], decl: string): void => {
+    if (sels.length > 0) out.push(`  ${sels.join(",\n  ")} { ${decl} }`);
+  };
+  for (const [scope, c] of pages) {
+    const at = `.desk--${scope}`;
+    const f = groups(c.fold).map((x) => `${at}:not([data-desk-on]) ${x}`);
+    const folded = f.map((x) => `${x}:not(:has(> details.fold))`);
+    const native = f.map((x) => `${x}:has(> details.fold)`);
+    rule(folded.map((x) => `${x}:not(:has(.mwk__you)) > :not(${DESK_FOLD_KEEPS})`), "display: none;");
+    rule(folded.map((x) => `${x}:not(:has(.mwk__you))::after`), 'content: ""; display: block; min-height: var(--target);');
+    rule(folded.map((x) => `${x} > .stpage__h3`), "display: none;");
+    rule(folded.map((x) => `${x} > .stpage__sources:has(> .stpage__keep)`), "display: grid;");
+    rule(folded.map((x) => `${x} > .stpage__sources > :not(.stpage__keep)`), "display: none;");
+    rule(folded.map((x) => `${x}.pcard`), "gap: var(--s-2);");
+    rule(native.map((x) => `${x} > .fold > .fold__summary`), "display: list-item;");
+    rule(native.map((x) => `${x} > .fold:not([open])::details-content`), "content-visibility: hidden;");
+    rule(native.map((x) => `${x}.pcard:has(> .fold:not([open]))`), "gap: var(--s-1);");
+    rule(native.map((x) => `${x} .fold.fold--long > .fold__summary`), "display: none;");
+    rule(native.map((x) => `${x} .fold.fold--long::details-content`), "content-visibility: visible; display: block; height: auto;");
+    for (const [list, keep] of c.cap) {
+      const l = groups(list).map((x) => `${at}:not([data-desk-on]) ${x}`);
+      rule(l.map((x) => `${x} > :nth-child(n+${String(keep + 1)})`), "display: none;");
+      rule(l.map((x) => `${x}:has(> :nth-child(${String(keep + 1)}))::after`), 'content: ""; display: block; min-height: var(--target);');
+    }
+  }
+  return `@media (min-width: ${String(DESK_FROM_PX)}px) and (scripting: enabled) {\n${out.join("\n")}\n}\n`;
+}
+
+/**
+ * The home's heat strip (#1180): the two "most affected now" lists out of their groups into the middle column, then the
+ * national live map's slot, last, because the loader fills it after the first paint (#1183) and above the rail list
+ * its closed fold pushed that list ~78 px down. A selector matching nothing moves nothing.
+ */
+export const HOME_HEAT_MOVES: readonly (readonly [string, string])[] = [
+  ["#now-roads > .now__widefold", "#desk-heat"],
+  ["#now-rail > .now__widefold", "#desk-heat"],
+  [`#${HOME_LIVE_MAP_SLOT}`, "#desk-heat"],
+];
+
+/**
+ * LCP 1 (owner 2026-12-20): the heat strip's move, written right after "Deutschland jetzt" (`Home.astro`), so it runs as
+ * soon as the band is parsed, not at the end of the streamed grid as the desk script does. From 1024 px it moves each
+ * block into its place (a comment holds its place in the band) and below it puts them back, at every change of the
+ * width; the phone's order is the HTML's. The band waits unseen for its mark (`data-desk-heat`, `site.css`), set on
+ * every way out, a throw included; the first row waits for nothing.
+ */
+export const DESK_HEAT_JS = `function (C) {
+  var root = document.querySelector(".desk--home");
+  if (!root) return;
+  var held = [];
+  function place() {
+    C.move.forEach(function (m) {
+      var b = document.querySelector(m[0]), into = document.querySelector(m[1]);
+      if (!b || !into || b.parentNode === into || b.contains(into)) return;
+      var mark = document.createComment("desk");
+      b.before(mark);
+      held.push([b, mark]);
+      into.append(b);
+    });
+  }
+  function back() {
+    held.forEach(function (h) { if (h[1].parentNode) h[1].replaceWith(h[0]); });
+    held = [];
+  }
+  try {
+    if (window.matchMedia) {
+      var mq = matchMedia("(min-width: ${String(DESK_FROM_PX)}px)");
+      var run = function () { if (mq.matches) place(); else back(); };
+      if (mq.addEventListener) mq.addEventListener("change", run);
+      run();
+    }
+  } finally {
+    root.setAttribute("data-desk-heat", "");
+  }
+}`;
+
+/** The home's heat script as the page carries it: the minified function called with its moves. */
+export function deskHeatScript(): string {
+  return `(${INLINE_SCRIPTS.deskheat})(${JSON.stringify({ move: HOME_HEAT_MOVES }).replace(/</g, "\\u003c")});`;
 }
