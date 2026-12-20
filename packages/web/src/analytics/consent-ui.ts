@@ -303,7 +303,19 @@ export function mountBar(win: Win, host: Element, c: ConsentConfig & { mode: "ba
   }
   if (was?.decision === "denied") return;
   // R1: nothing stored, or the decision ran out. Closing the page without an answer stores nothing.
-  ui.open(undefined, isConsentSheet({ clarity, stateText: undefined }), decide);
+  // LCP 2 (owner 2026-12-20): the sheet opens once the main content has painted, so a first visit's largest paint is
+  // the page's own answer, not the question. Its words, its choices and what loads (nothing before an answer: the
+  // consent default above is set at once) are the same; only the moment it appears moves by a frame.
+  afterMainPaint(win, () => ui.open(undefined, isConsentSheet({ clarity, stateText: undefined }), decide));
+}
+
+/**
+ * Runs `f` after the next frame has painted: a frame callback, then a task (the frame's paint comes between them). A
+ * hidden tab paints nothing, so there it is a task alone (the same split as the late sheet's `lift`, `lib/late-sheet.ts`).
+ */
+export function afterMainPaint(win: Win, f: () => void): void {
+  if (win.document.hidden || typeof win.requestAnimationFrame !== "function") win.setTimeout(f, 0);
+  else win.requestAnimationFrame(() => win.setTimeout(f, 0));
 }
 
 /** An unmeasured page's settings dialog: opened by the footer link or the settings address, and it loads nothing. */
