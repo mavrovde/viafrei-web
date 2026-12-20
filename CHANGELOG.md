@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.17.3](https://github.com/mavrovde/viafrei-web/compare/v0.17.2...v0.17.3) (2026-12-20)
+
+
+### Fixed
+
+* **plan-gate:** map viafrei-api 2.17.0, budgets from the 2026-12-20 read ([#63](https://github.com/mavrovde/viafrei-web/issues/63)) ([#273](https://github.com/mavrovde/viafrei-web/issues/273)) ([8434d21](https://github.com/mavrovde/viafrei-web/commit/8434d21f88d7819b17266ab2db3ec69715ce9f18))
+
 ## [0.17.2](https://github.com/mavrovde/viafrei-web/compare/v0.17.1...v0.17.2) (2026-12-20)
 
 
