@@ -1,8 +1,8 @@
 {
   "window": {
-    "seconds": 69,
-    "from": "2026-12-21T12:22:08.945997152Z",
-    "to": "2026-12-21T12:23:18.945739805Z"
+    "seconds": 309,
+    "from": "2026-12-21T12:23:58.923637892Z",
+    "to": "2026-12-21T12:29:08.911340089Z"
   },
   "statements": [
     {
@@ -85,8 +85,8 @@
     {
       "name": "api_area_punctuality_snapshot",
       "queryId": "2965508037059417697",
-      "calls": 43,
-      "execMs": 6.278741000000004
+      "calls": 165,
+      "execMs": 24.456719000000064
     },
     {
       "name": "api_area_situations",
@@ -315,8 +315,8 @@
     {
       "name": "api_crossing_lamp_warnings",
       "queryId": "3383676442295630720",
-      "calls": 259,
-      "execMs": 2651.920598999988
+      "calls": 1443,
+      "execMs": 15365.215614999957
     },
     {
       "name": "api_district_by_geoname",
@@ -342,8 +342,8 @@
     {
       "name": "api_feeding_holdings",
       "queryId": "1441196540041656727",
-      "calls": 0,
-      "execMs": 0
+      "calls": 1,
+      "execMs": 3.849703
     },
     {
       "name": "api_freshness_versions",
@@ -453,26 +453,26 @@
     {
       "name": "api_lamp_warnings_near",
       "queryId": "4496349845645465098",
-      "calls": 563,
-      "execMs": 88.95612000000091
+      "calls": 2980,
+      "execMs": 479.9450600000017
     },
     {
       "name": "api_lamp_warnings_road",
       "queryId": "-6630289539362778308",
-      "calls": 25,
-      "execMs": 60.453197
+      "calls": 168,
+      "execMs": 236.286038
     },
     {
       "name": "api_lamp_warnings_road_stretch",
       "queryId": "-1219450110951196937",
-      "calls": 19,
-      "execMs": 5.069089000000005
+      "calls": 138,
+      "execMs": 33.509287
     },
     {
       "name": "api_lamp_warnings_state",
       "queryId": "-7601083084007247430",
-      "calls": 17,
-      "execMs": 42.77710999999999
+      "calls": 71,
+      "execMs": 144.9012400000001
     },
     {
       "name": "api_land_extent",
@@ -930,8 +930,8 @@
     {
       "name": "api_motorway_warnings",
       "queryId": "-6217870514228664704",
-      "calls": 12,
-      "execMs": 41.92999700000004
+      "calls": 115,
+      "execMs": 277.3341770000001
     },
     {
       "name": "api_motorway_webcams",
@@ -992,8 +992,8 @@
     {
       "name": "api_national_weather",
       "queryId": "-6605309906435567686",
-      "calls": 1,
-      "execMs": 0.033247
+      "calls": 4,
+      "execMs": 0.07013099999999997
     },
     {
       "name": "api_near_national_border",
@@ -1565,8 +1565,8 @@
     {
       "name": "api_punctuality_snapshot_age",
       "queryId": "-3967653678435349478",
-      "calls": 12,
-      "execMs": 0.526167
+      "calls": 60,
+      "execMs": 2.4910639999999997
     },
     {
       "name": "api_reference_versions",
@@ -1648,8 +1648,8 @@
     {
       "name": "api_road_lamp_warnings",
       "queryId": "-7738381569073139916",
-      "calls": 43,
-      "execMs": 66.16381199999978
+      "calls": 296,
+      "execMs": 289.39873399999954
     },
     {
       "name": "api_road_messages",
@@ -1926,8 +1926,8 @@
     {
       "name": "api_state_warnings",
       "queryId": "4768926236886212539",
-      "calls": 0,
-      "execMs": 0
+      "calls": 1,
+      "execMs": 0.014433999999999999
     },
     {
       "name": "api_states_near",
@@ -2370,14 +2370,14 @@
     {
       "name": "api_weather_warnings_here",
       "queryId": "8874910750443708935",
-      "calls": 394,
-      "execMs": 22.01979800000001
+      "calls": 1975,
+      "execMs": 100.61992799999994
     },
     {
       "name": "api_weather_warnings_page",
       "queryId": "6299902621701150823",
-      "calls": 394,
-      "execMs": 54.2994760000002
+      "calls": 1975,
+      "execMs": 246.59403999999927
     },
     {
       "name": "api_zone_entries",

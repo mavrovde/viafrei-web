@@ -2418,7 +2418,6 @@
     "api_provenance_fresh",
     "api_provenance_static",
     "api_provenance_static_probe",
-    "api_punctuality_snapshot_age",
     "api_reference_versions",
     "api_register",
     "api_register_probe",

@@ -1,3 +1,18 @@
 {
-  "statements": {}
+  "statements": {
+    "api_area_punctuality_snapshot": {
+      "replaces": [
+        "api_area_punctuality",
+        "api_area_punctuality_kreis",
+        "api_area_punctuality_previous",
+        "api_area_punctuality_previous_kreis"
+      ],
+      "basis": "viafrei-api 2.18.0 (#507): an area's punctuality is read from the platform's minute snapshot in one statement, replacing the four reads of the live and previous window by Land and by Kreis",
+      "budgets": {
+        "/v1/transit-disruptions": 13,
+        "/v1/watch": 13
+      },
+      "from": "v2.17.2"
+    }
+  }
 }
