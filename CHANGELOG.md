@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.17.4](https://github.com/mavrovde/viafrei-web/compare/v0.17.3...v0.17.4) (2026-12-21)
+
+
+### Fixed
+
+* **plan-gate:** remap to viafrei-api 2.17.2, accept two whole-table reads, tighten-only budget override ([#275](https://github.com/mavrovde/viafrei-web/issues/275)) ([23c70a8](https://github.com/mavrovde/viafrei-web/commit/23c70a8c8444f13ababc0a24de201bee99d95107))
+
 ## [0.17.3](https://github.com/mavrovde/viafrei-web/compare/v0.17.2...v0.17.3) (2026-12-20)
 
 
