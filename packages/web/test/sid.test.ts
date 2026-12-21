@@ -41,6 +41,18 @@ const post = (body: unknown, type = "application/json"): Request =>
   new Request(`https://viafrei.de${SID_ROUTE}`, { method: "POST", headers: { "content-type": type }, body: typeof body === "string" ? body : JSON.stringify(body) });
 
 describe("#707: POST /fragment/sid", () => {
+  // the API's accepted answer carries termsRequired false (viafrei-api store test
+  // TestASIDReportIsWithheldUntilItsTermsAreAccepted), so the cards' guard on termsRequired keeps every revealed figure
+  it.each([...LANGS])("%s: the accepted answer's figures show, at a point and on a road (the cards' terms guard keeps them)", async (lang) => {
+    for (const where of [{ at: AT }, { road: "A3" }]) {
+      const { o } = api();
+      const body = await (await sidRoute(post({ ...where, ids: "sid:4711,sid:4712", lang, accept: SID_ACCEPT }), o)).text();
+      const states = all(body, ".pcard__state").map((e) => text(e));
+      expect(states, `${lang} ${JSON.stringify(where)}`).toHaveLength(2);
+      expect(states.join(" "), lang).toMatch(/987/u);
+    }
+  });
+
   it("the token is the API's own (meta.terms), the deadline the owner's two seconds", () => {
     expect((recorded.meta["terms"] as Row[]).map((t) => t["accept"])).toContain(SID_ACCEPT);
     expect(SID_DEADLINE_MS).toBeLessThanOrEqual(2_000);

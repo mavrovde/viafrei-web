@@ -39,7 +39,7 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, readBlock, showLabel, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
+import { atOf, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, readBlock, showLabel, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -1034,7 +1034,7 @@ export function parkingRow(lang: Lang, id: "parking" | "lorry", x: Readonly<Reco
   const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
   const name = str(x["name"]);
   const dist = num(x["distanceM"]);
-  const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
+  const occ = shownOccupancy(x);
   const free = occ === null ? null : num(occ["free"]);
   const total = occ === null ? null : num(occ["total"]);
   const state = parkingState(p, occ, free, total);

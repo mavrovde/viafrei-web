@@ -20,7 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { Attribution } from "../home/germany-now.js";
 import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
-import { atOf, berlinWhen, contextOf, sourcesFoot, speedRowsOn, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, shownOccupancy, sourcesFoot, speedRowsOn, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat, pluralRules } from "../lib/intl-formats.js";
@@ -277,14 +277,6 @@ function readingHtml(lang: Lang, occ: unknown, now: Date): { readonly html: stri
   const at = str(occ["observedAt"]);
   const stand = at === null ? "" : ` (${fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, new Date(at), now) })})`;
   return { html: esc(words + stand), free: free !== null && free > 0 && state !== "closed" && state !== "full" };
-}
-
-/**
- * A site's reading as the page may show it: none for a site behind the SID terms (`termsRequired`), whatever the answer
- * carries, so the card writes it as a site with no reading and only the gate's click can reveal a figure (#707).
- */
-function shownOccupancy(x: Readonly<Record<string, unknown>>): Record<string, unknown> | null {
-  return x["termsRequired"] === true || !isObj(x["occupancy"]) ? null : x["occupancy"];
 }
 
 /** One operator's site: its kind, name, spaces and reading, the junction, its map link and its amenities. */
