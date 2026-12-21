@@ -495,6 +495,7 @@ if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.
     exec: (cmd, a, cwd) => execFileSync(cmd, a, { cwd, encoding: "utf8", maxBuffer: 64 << 20 }),
     tempFile: (n) => join(mkdtempSync(join(tmpdir(), "api-statements-")), n),
     endpoints: () => calledEndpoints(SRC_DIR),
+    env: process.env,
   });
   (r.code === 0 ? console.log : console.error)(r.out);
   process.exit(r.code);

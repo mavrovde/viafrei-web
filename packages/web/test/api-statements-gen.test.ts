@@ -3,6 +3,7 @@
  * re-derived from the two committed fixtures (the mapper's inputs and the production read it was made from), and
  * every rule of the derivation and of the collection is pinned on small planted inputs.
  */
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -457,6 +458,22 @@ describe("the run", () => {
     expect([budget(), budget({ PLAN_GATE_MIN_CALLS: "30" }), budget({ PLAN_GATE_MIN_CALLS: "10" })]).toEqual([50, 50, Math.max(FLOOR_MS, Math.ceil(FACTOR * 10))]);
     expect(() => budget({ PLAN_GATE_MIN_CALLS: "x" })).toThrow("PLAN_GATE_MIN_CALLS must be a whole number of calls, at least 1, got x");
   });
+  it("the command line passes its environment: the entry under a bad PLAN_GATE_MIN_CALLS stops on it before reading anything", () => {
+    // no API checkout and no read are needed: the setting is validated first, so the run touches no file and no network
+    const entry = join(import.meta.dirname, "..", "scripts", "api-statements-gen.ts");
+    const tsx = join(import.meta.dirname, "..", "..", "..", "node_modules", ".bin", "tsx");
+    const run = (): string => {
+      try {
+        execFileSync(tsx, [entry, "/no/api", "/no/read.json"], { env: { ...process.env, PLAN_GATE_MIN_CALLS: "x" }, encoding: "utf8", stdio: "pipe" });
+        return "exit 0";
+      } catch (e) {
+        return String((e as { stderr?: unknown }).stderr);
+      }
+    };
+    const err = run();
+    expect(err).toContain("PLAN_GATE_MIN_CALLS must be a whole number of calls, at least 1, got x");
+    expect(err).not.toContain("ENOENT");
+  }, 30_000);
   it("a mapper answer without $prepared is an error", () => {
     const io = {
       read: (p: string) => {
