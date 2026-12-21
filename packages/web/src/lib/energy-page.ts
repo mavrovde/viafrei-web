@@ -38,6 +38,16 @@ export type EnergyHead = {
   readonly street: string | null;
   readonly postcode: string | null;
   readonly city: string | null;
+  /** The object's point (WGS84, from `data-lat`/`data-lon`), for its graph's `geo`; null when the fragment states none. */
+  readonly lat: number | null;
+  readonly lon: number | null;
+};
+
+/** A coordinate attribute: a decimal number within `limit` (90 for a latitude, 180 for a longitude), else null. */
+const coord = (v: string | null, limit: number): number | null => {
+  if (v === null || !/^-?\d{1,3}(?:\.\d{1,7})?$/u.test(v)) return null;
+  const n = Number(v);
+  return Math.abs(n) <= limit ? n : null;
 };
 
 function attr(attrs: string, name: string): string | null {
@@ -55,10 +65,10 @@ const clean = (v: string | null, limit: number): string | null => {
 /** The head off a page's fragment, and the fragment without it. A fragment about another page (kind or slug) yields no head. */
 export function energyHeadOf(fragment: string, kind: EnergyKind, slug: string): EnergyHead {
   const root = ENERGY_PAGE_SHAPE.exec(fragment);
-  const none = { html: fragment, h1: null, title: null, description: null, name: null, lastmod: null, street: null, postcode: null, city: null };
+  const none = { html: fragment, h1: null, title: null, description: null, name: null, lastmod: null, street: null, postcode: null, city: null, lat: null, lon: null };
   if (root === null) return none;
   const attrs = root[2] ?? "";
-  const kept = attrs.replace(/ data-(?:kind|slug|h1|title|description|name|robots|lastmod|street|postcode|city)="[^"]*"/g, "");
+  const kept = attrs.replace(/ data-(?:kind|slug|h1|title|description|name|robots|lastmod|street|postcode|city|lat|lon)="[^"]*"/g, "");
   const html = `<section class="energypage energypage--${root[1] ?? kind}" id="energypage"${kept}>${fragment.slice(root[0].length)}`;
   if (root[1] !== kind || attr(attrs, "data-kind") !== kind || attr(attrs, "data-slug") !== slug) return { ...none, html };
   const name = clean(attr(attrs, "data-name"), 100);
@@ -73,6 +83,8 @@ export function energyHeadOf(fragment: string, kind: EnergyKind, slug: string): 
     street: clean(attr(attrs, "data-street"), 120),
     postcode: ((p) => (p !== null && /^\d{5}$/.test(p) ? p : null))(attr(attrs, "data-postcode")),
     city: clean(attr(attrs, "data-city"), 80),
+    lat: coord(attr(attrs, "data-lat"), 90),
+    lon: coord(attr(attrs, "data-lon"), 180),
   };
 }
 

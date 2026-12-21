@@ -73,7 +73,7 @@ if (refills) Astro.locals.hasScript = true;
   lang={lang}
   page={kind === "fuel" ? "fuel" : "start"}
   {...(archive ? { robots: "noarchive" as const } : {})}
-  dynamic={{ ...meta, path, alternates, ...(kind === "fuel" ? {} : { jsonLd: energyJsonLd(kind, lang, name, meta.title, meta.description, path, { street: head.street, postcode: head.postcode, city: head.city }) }) }}
+  dynamic={{ ...meta, path, alternates, jsonLd: energyJsonLd(kind, lang, name, meta.title, meta.description, path, { street: head.street, postcode: head.postcode, city: head.city, lat: head.lat, lon: head.lon }, board) }}
 >
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={energyCrumbs(kind, lang, name, path, board)} namesFrom={kind === "fuel" ? 2 : 1} />
