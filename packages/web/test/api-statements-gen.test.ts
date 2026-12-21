@@ -3,13 +3,14 @@
  * re-derived from the two committed fixtures (the mapper's inputs and the production read it was made from), and
  * every rule of the derivation and of the collection is pinned on small planted inputs.
  */
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BUDGETS_FILE } from "../scripts/api-plan-gate.js";
+import { BUDGETS_FILE, rulesOf } from "../scripts/api-plan-gate.js";
 import {
   FACTOR, FIXTURES, MAPPER_DIR, generate, FLOOR_MS, MIN_CALLS, NO_STATEMENTS, PLACE_CARDS, carryRead, collectInputs, deriveBudgets, placePageStatements, render, routesOf, trimRead,
-  backgroundBudget, withAcceptedScans, type AcceptedScansFixture, type Background, type Inputs, type Read,
+  backgroundBudget, resolveSuccessors, withAcceptedScans, type AcceptedScansFixture, type Background, type Inputs, type Read, type Successors,
 } from "../scripts/api-statements-gen.js";
 
 const fixture = <T>(f: string): T => JSON.parse(readFileSync(join(FIXTURES, f), "utf8")) as T;
@@ -18,7 +19,8 @@ describe("the committed budgets", () => {
   it("are the derivation of the committed inputs and read, byte for byte", () => {
     const inputs = fixture<Inputs>("inputs.json");
     const r = fixture<Read>("read.json");
-    expect(render(withAcceptedScans(deriveBudgets(inputs, r, fixture<Background>("background.json")), inputs, fixture<AcceptedScansFixture>("accepted-scans.json"), r))).toBe(
+    const succ = fixture<Successors>("successors.json");
+    expect(render(withAcceptedScans(deriveBudgets(inputs, r, fixture<Background>("background.json"), succ), inputs, fixture<AcceptedScansFixture>("accepted-scans.json"), r))).toBe(
       readFileSync(BUDGETS_FILE, "utf8"),
     );
   });
@@ -37,6 +39,7 @@ describe("the committed budgets", () => {
   });
 });
 
+const NO_BG: Background = { measured: "", statements: {} };
 const read = (rows: [string, number, number][]): Read => ({
   window: { seconds: 300, from: "2026-12-17T09:17:51.046Z", to: "2026-12-17T09:22:51.046Z" },
   statements: rows.map(([name, calls, execMs]) => ({ name, queryId: null, calls, execMs })),
@@ -47,6 +50,15 @@ const budgetOf = (calls: number, execMs: number, p95Ms = 800): unknown => {
 };
 
 describe("the derivation", () => {
+  it("the floor is the gate's PLAN_GATE_MIN_CALLS: a lower one budgets from fewer calls, a bad one is refused", () => {
+    const one = (minCalls: number) =>
+      (deriveBudgets({ api: "v0.0.0", endpoints: { "/v1/x": { p95Ms: 800, statements: ["api_x"] } } }, read([["api_x", 10, 101]]), undefined, undefined, minCalls)["/v1/x"] as {
+        statements: Record<string, { execMsPerCall: number }>;
+      }).statements["api_x"]!.execMsPerCall;
+    expect([one(MIN_CALLS), one(10)]).toEqual([800, 31]);
+    expect(rulesOf({ PLAN_GATE_MIN_CALLS: "10" }).minCalls).toBe(10);
+    expect(() => rulesOf({ PLAN_GATE_MIN_CALLS: "0" })).toThrow("PLAN_GATE_MIN_CALLS must be a whole number of calls, at least 1, got 0");
+  });
   it(`at ${String(MIN_CALLS)} calls: ${String(FACTOR)} times the mean, rounded up; one call fewer: the class p95`, () => {
     expect(budgetOf(MIN_CALLS, 30 * 10.1)).toBe(31);
     expect(budgetOf(MIN_CALLS - 1, 29 * 10.1)).toBe(800);
@@ -161,6 +173,98 @@ describe("the accepted scans (the API lane's EXPLAIN ANALYZE, 2026-12-17), each 
   });
 });
 
+describe("a statement that replaces others: the lowest budget it replaces, per endpoint, until a read measures it", () => {
+  // #507: api_area_punctuality_snapshot replaces the four reads of an area's punctuality
+  const olds = ["api_area_punctuality", "api_area_punctuality_previous", "api_area_punctuality_kreis"];
+  const succ: Successors = { statements: { api_snap: { replaces: olds, basis: "viafrei-api#507" } } };
+  const prior = {
+    $api: "v2.17.2",
+    "/v1/a": { statements: { api_area_punctuality: { execMsPerCall: 118 }, api_area_punctuality_previous: { execMsPerCall: 105 }, api_area_punctuality_kreis: { execMsPerCall: 14 } } },
+    "/v1/b": { statements: { api_area_punctuality: { execMsPerCall: 90 }, api_area_punctuality_previous: { execMsPerCall: 120 } } },
+  };
+  const inputs: Inputs = {
+    api: "v2.18.0",
+    endpoints: { "/v1/a": { p95Ms: 200, statements: ["api_snap", "api_x"] }, "/v1/b": { p95Ms: 200, statements: ["api_snap"] } },
+    prepared: ["api_snap", "api_x"],
+  };
+  const r = read([["api_x", 100, 100]]);
+  const resolved = resolveSuccessors(succ, prior, inputs, r);
+  const under = (b: Record<string, unknown>, p: string): Record<string, { execMsPerCall: number }> => (b[p] as { statements: Record<string, { execMsPerCall: number }> }).statements;
+
+  it("carries, under each endpoint, the lowest committed budget of the statements it replaces there, with the map they came from", () => {
+    expect(resolved).toEqual({ statements: { api_snap: { replaces: olds, basis: "viafrei-api#507", budgets: { "/v1/a": 14, "/v1/b": 90 }, from: "v2.17.2" } } });
+    const b = deriveBudgets(inputs, r, NO_BG, resolved);
+    expect(under(b, "/v1/a")).toEqual({ api_snap: { execMsPerCall: 14 }, api_x: { execMsPerCall: 5 } });
+    expect(under(b, "/v1/b")).toEqual({ api_snap: { execMsPerCall: 90 } });
+    expect(b.$comment as string).toContain("The successors: 1 statement(s) that replace others and production has not measured yet carry");
+    expect(deriveBudgets({ ...inputs, endpoints: { "/v1/a": { p95Ms: 200, statements: ["api_x"] } } }, r, NO_BG, { statements: {} }).$comment as string).not.toContain("successors");
+    // without its carried budget, an unmeasured successor has none
+    expect(() => deriveBudgets(inputs, r)).toThrow("/v1/a api_snap: not in the read");
+  });
+  it("never above any statement it replaces under that endpoint", () => {
+    for (const [p, b] of Object.entries(resolved.statements["api_snap"]!.budgets!)) {
+      for (const o of olds) {
+        const was = (prior as Record<string, unknown>)[p] as { statements: Record<string, { execMsPerCall: number } | undefined> };
+        if (was.statements[o] !== undefined) expect(b, `${p} ${o}`).toBeLessThanOrEqual(was.statements[o].execMsPerCall);
+      }
+    }
+  });
+  it("a read that measures it replaces the carried budget: the run drops it, and a fixture still carrying it is refused", () => {
+    const measured = read([["api_x", 100, 100], ["api_snap", 100, 6000]]);
+    expect(resolveSuccessors(succ, prior, inputs, measured)).toEqual({ statements: {} });
+    expect(under(deriveBudgets(inputs, measured), "/v1/b")).toEqual({ api_snap: { execMsPerCall: 180 } });
+    expect(() => deriveBudgets(inputs, measured, NO_BG, resolved)).toThrow("successor api_snap: the read measures it, so its carried budget is gone: run the generator");
+  });
+  it("refuses one with no budget to carry, one naming a statement the committed map lacks, and one with no basis or nothing it replaces", () => {
+    const onC: Inputs = { ...inputs, endpoints: { ...inputs.endpoints, "/v1/c": { p95Ms: 200, statements: ["api_snap"] } } };
+    expect(() => resolveSuccessors(succ, prior, onC, r)).toThrow("/v1/c api_snap: none of api_area_punctuality, api_area_punctuality_previous, api_area_punctuality_kreis has a budget under /v1/c in the committed map");
+    expect(() => resolveSuccessors({ statements: { api_snap: { replaces: ["api_misspelt"], basis: "b" } } }, prior, inputs, r)).toThrow("successor api_snap: the committed map holds no api_misspelt");
+    expect(() => resolveSuccessors({ statements: { api_snap: { replaces: olds, basis: " " } } }, prior, inputs, r)).toThrow("successor api_snap: no basis");
+    expect(() => resolveSuccessors({ statements: { api_snap: { replaces: [], basis: "b" } } }, prior, inputs, r)).toThrow("successor api_snap: it must replace at least one other statement");
+    expect(() => resolveSuccessors({ statements: { api_snap: { replaces: ["api_snap"], basis: "b" } } }, prior, inputs, r)).toThrow("it must replace at least one other statement");
+    expect(() => deriveBudgets(inputs, r, NO_BG, { statements: { api_snap: { ...resolved.statements["api_snap"]!, budgets: { "/v1/a": 14 } } } })).toThrow(
+      "/v1/b api_snap: a successor with no carried budget under /v1/b: run the generator",
+    );
+    expect(() => deriveBudgets(inputs, r, NO_BG, { statements: { api_snap: { ...resolved.statements["api_snap"]!, budgets: { "/v1/a": 14, "/v1/b": 0 } } } })).toThrow("a successor with no carried budget under /v1/b");
+    expect(() => deriveBudgets({ ...inputs, endpoints: { "/v1/a": { p95Ms: 200, statements: ["api_x"] } } }, r, NO_BG, resolved)).toThrow("successor api_snap: no endpoint lists it");
+  });
+});
+
+describe("the map refuses a name the API does not prepare", () => {
+  const inputs: Inputs = { api: "v2.18.0", endpoints: { "/v1/a": { p95Ms: 200, statements: ["api_snap", "api_x"] } }, prepared: ["api_snap", "api_x"] };
+  const r: Read = { ...read([]), statements: [{ name: "api_x", queryId: "-7", calls: 100, execMs: 100 }] };
+  const succ: Successors = { statements: { api_snap: { replaces: ["api_area_punctuality"], basis: "b", budgets: { "/v1/a": 14 }, from: "v2.17.2" } } };
+  it("a listed statement, a background one, a successor or an accepted scan's statement it does not prepare", () => {
+    expect(deriveBudgets(inputs, r, NO_BG, succ)["$api"]).toBe("v2.18.0");
+    // a statement the API dropped (#507: api_area_punctuality), still listed from an old map
+    expect(() => deriveBudgets({ ...inputs, endpoints: { "/v1/a": { p95Ms: 200, statements: ["api_area_punctuality", "api_snap", "api_x"] } } }, read([["api_area_punctuality", 1, 1], ["api_x", 1, 1]]), NO_BG, succ)).toThrow(
+      "api_area_punctuality: listed, and the API does not prepare it",
+    );
+    expect(() => deriveBudgets({ ...inputs, prepared: ["api_snap"] }, r, { measured: "m", statements: { api_x: { meanMs: 1, p95Ms: 1 } } }, succ)).toThrow("api_x: listed, and the API does not prepare it");
+    expect(() => deriveBudgets({ ...inputs, prepared: ["api_x"], endpoints: { "/v1/a": { p95Ms: 200, statements: ["api_x"] } } }, r, { measured: "m", statements: {} }, { statements: { ...succ.statements } })).toThrow(
+      "successor api_snap: the API does not prepare it",
+    );
+    expect(() => withAcceptedScans({}, { ...inputs, prepared: ["api_snap"] }, { measured: "m", scans: [{ statement: "api_x", relation: "public.t", queryId: "-7", kind: "never-executed", why: "w", evidence: "e" }] }, r)).toThrow(
+      "accepted scan api_x public.t: the API does not prepare api_x",
+    );
+  });
+  it("a background statement it does not prepare, though an endpoint lists it", () => {
+    const bgInputs: Inputs = { ...inputs, endpoints: { "/v1/a": { p95Ms: 200, statements: ["api_x"] } }, prepared: ["api_x"] };
+    expect(deriveBudgets(bgInputs, r, { measured: "m", statements: { api_x: { meanMs: 1, p95Ms: 1 } } })["$api"]).toBe("v2.18.0");
+    expect(() => deriveBudgets({ ...bgInputs, prepared: ["api_x", "api_y"], endpoints: { "/v1/a": { p95Ms: 200, statements: ["api_x", "api_y"] } } }, read([["api_x", 1, 1], ["api_y", 1, 1]]), { measured: "m", statements: { api_z: { meanMs: 1, p95Ms: 1 } } })).toThrow(
+      "background statement api_z: no endpoint lists it",
+    );
+  });
+  it("a successor whose replaced statement the API still prepares replaces nothing", () => {
+    expect(() => deriveBudgets({ ...inputs, prepared: ["api_area_punctuality", "api_snap", "api_x"] }, r, NO_BG, succ)).toThrow("successor api_snap: the API still prepares api_area_punctuality, which it replaces");
+  });
+  it("a map made before the prepared names were recorded carries no successor", () => {
+    const old: Inputs = { api: inputs.api, endpoints: inputs.endpoints };
+    expect(() => deriveBudgets(old, r, NO_BG, succ)).toThrow("successor api_snap: the map does not record the statements the API prepares (prepared): regenerate it");
+    expect(deriveBudgets({ ...old, endpoints: { "/v1/a": { p95Ms: 200, statements: ["api_x"] } } }, r)["$api"]).toBe("v2.18.0");
+  });
+});
+
 describe("carryRead: figures follow the statement's text, not the API version", () => {
   const prior: Read = { window: { seconds: 300, from: "2026-12-01T00:00:00Z", to: "2026-12-01T00:05:00Z" }, statements: [
     { name: "api_same", queryId: "1", calls: 100, execMs: 50 },
@@ -237,6 +341,10 @@ describe("the collection", () => {
       },
     });
   });
+  it("records the names the API prepares, sorted, when the mapper gives them", () => {
+    expect(collectInputs({ ...base, endpoints: ["/v1/fuel"], prepared: new Set(["api_weather", "api_fuel"]) }).prepared).toEqual(["api_fuel", "api_weather"]);
+    expect(collectInputs({ ...base, endpoints: ["/v1/fuel"] })).not.toHaveProperty("prepared");
+  });
   it("throws on an endpoint the API does not route, the map does not hold, or with no class", () => {
     expect(() => collectInputs({ ...base, endpoints: ["/v1/nope"] })).toThrow("the API has no GET route /v1/nope");
     expect(() => collectInputs({ ...base, map: {}, endpoints: ["/v1/fuel"] })).toThrow("the map has no entry for registerFuel (/v1/fuel)");
@@ -271,7 +379,7 @@ describe("the run", () => {
       // the API's paths keyed below the checkout (a key naming its internal tree would trip no-digest-references)
       read: (p) => files[p.replace(/^\/api\//u, "")] ?? files[p] ?? enoent(p),
       write: (p, text) => { written[p] = text; },
-      exec: (cmd, a, cwd) => { calls.push([cmd, a, cwd]); return cmd === "go" ? JSON.stringify({ registerFuel: ["api_fuel"] }) : "v1.2.3\n"; },
+      exec: (cmd, a, cwd) => { calls.push([cmd, a, cwd]); return cmd === "go" ? JSON.stringify({ registerFuel: ["api_fuel"], $prepared: ["api_fuel"] }) : "v1.2.3\n"; },
       tempFile: (n) => `/tmp/x/${n}`,
       endpoints: () => ["/v1/fuel"],
     });
@@ -281,7 +389,8 @@ describe("the run", () => {
       ["git", ["describe", "--tags"], "/api"],
     ]);
     expect(JSON.parse(written["/tmp/x/names.json"]!)).toEqual(["api_fuel"]);
-    expect(JSON.parse(written[join(FIXTURES, "inputs.json")]!)).toEqual({ api: "v1.2.3", endpoints: { "/v1/fuel": { p95Ms: 50, statements: ["api_fuel"] } } });
+    expect(JSON.parse(written[join(FIXTURES, "inputs.json")]!)).toEqual({ api: "v1.2.3", endpoints: { "/v1/fuel": { p95Ms: 50, statements: ["api_fuel"] } }, prepared: ["api_fuel"] });
+    expect(written).not.toHaveProperty(join(FIXTURES, "successors.json"));
     expect(JSON.parse(written[join(FIXTURES, "read.json")]!).statements).toEqual([{ name: "api_fuel", queryId: "11", calls: 40, execMs: 400 }]);
     expect(JSON.parse(written[BUDGETS_FILE]!)["/v1/fuel"]).toEqual({ statements: { api_fuel: { execMsPerCall: 300 } } });
     expect(JSON.parse(written[BUDGETS_FILE]!).$api).toBe("v1.2.3");
@@ -292,7 +401,7 @@ describe("the run", () => {
     const again = generate(["/api", "/r.json"], {
       read: (p) => files[p.replace(/^\/api\//u, "")] ?? files[p] ?? enoent(p),
       write: (p, text) => { written[p] = text; },
-      exec: (cmd) => (cmd === "go" ? JSON.stringify({ registerFuel: ["api_fuel"] }) : "v1.3.0\n"),
+      exec: (cmd) => (cmd === "go" ? JSON.stringify({ registerFuel: ["api_fuel"], $prepared: ["api_fuel"] }) : "v1.3.0\n"),
       tempFile: (n) => `/tmp/x/${n}`,
       endpoints: () => ["/v1/fuel"],
     });
@@ -300,6 +409,81 @@ describe("the run", () => {
     expect(JSON.parse(written[join(FIXTURES, "read.json")]!).statements).toEqual([{ name: "api_fuel", queryId: "11", calls: 40, execMs: 400, from: "2026-12-17T09:17:51Z" }]);
     expect(JSON.parse(written[BUDGETS_FILE]!)["/v1/fuel"]).toEqual({ statements: { api_fuel: { execMsPerCall: 300 } } });
     expect(JSON.parse(written[BUDGETS_FILE]!).$api).toBe("v1.3.0");
+
+    // a third run at a version whose api_fuel_new replaces api_fuel: mapped by its name, carried from the committed map
+    files[join(FIXTURES, "read.json")] = written[join(FIXTURES, "read.json")]!;
+    files[BUDGETS_FILE] = written[BUDGETS_FILE]!;
+    files[join(FIXTURES, "background.json")] = JSON.stringify({ measured: "m", statements: {} });
+    files[join(FIXTURES, "successors.json")] = JSON.stringify({ statements: { api_fuel_new: { replaces: ["api_fuel"], basis: "viafrei-api#1" } } });
+    const names: string[][] = [];
+    const third = generate(["/api", "/r.json"], {
+      read: (p) => files[p.replace(/^\/api\//u, "")] ?? files[p] ?? enoent(p),
+      write: (p, text) => { written[p] = text; },
+      exec: (cmd, a) => {
+        if (cmd !== "go") return "v1.4.0\n";
+        names.push(JSON.parse(written[a[3]!]!) as string[]);
+        return JSON.stringify({ registerFuel: ["api_fuel_new"], $prepared: ["api_fuel_new"] });
+      },
+      tempFile: (n) => `/tmp/x/${n}`,
+      endpoints: () => ["/v1/fuel"],
+    });
+    expect(third.code).toBe(0);
+    expect(names).toEqual([["api_fuel", "api_fuel_new"]]);
+    expect(JSON.parse(written[join(FIXTURES, "successors.json")]!)).toEqual({ statements: { api_fuel_new: { replaces: ["api_fuel"], basis: "viafrei-api#1", budgets: { "/v1/fuel": 300 }, from: "v1.3.0" } } });
+    expect(JSON.parse(written[BUDGETS_FILE]!)["/v1/fuel"]).toEqual({ statements: { api_fuel_new: { execMsPerCall: 300 } } });
+  });
+  it("the run reads PLAN_GATE_MIN_CALLS as the gate does: 20 calls budget a statement at 10, not at the default 30; a bad one stops it", () => {
+    const files: Record<string, string> = {
+      "/r.json": JSON.stringify({ data: { window: { seconds: 300, from: "2026-12-17T09:17:51Z", to: "2026-12-17T09:22:51Z" }, statements: [{ name: "api_fuel", queryId: "11", calls: 20, execMs: 200, plan: [] }] } }),
+      "internal/adapters/httpapi/server.go": serverGo,
+      "internal/adapters/httpapi/cards.go": cardsGo,
+      "internal/adapters/store/warm_statements.go": warmGo,
+      "test/perf/classes.tsv": classesTsv,
+      "test/perf/operations.tsv": operationsTsv,
+      [join(FIXTURES, "background.json")]: JSON.stringify({ measured: "m", statements: {} }),
+      [join(FIXTURES, "accepted-scans.json")]: JSON.stringify({ measured: "m", scans: [] }),
+    };
+    const budget = (env?: Record<string, string>): unknown => {
+      const written: Record<string, string> = {};
+      generate(["/api", "/r.json"], {
+        read: (p) => files[p.replace(/^\/api\//u, "")] ?? files[p] ?? (() => { throw Object.assign(new Error(`no ${p}`), { code: "ENOENT" }); })(),
+        write: (p, text) => { written[p] = text; },
+        exec: (cmd) => (cmd === "go" ? JSON.stringify({ registerFuel: ["api_fuel"], $prepared: ["api_fuel"] }) : "v1.2.3\n"),
+        tempFile: (n) => `/tmp/x/${n}`,
+        endpoints: () => ["/v1/fuel"],
+        ...(env === undefined ? {} : { env }),
+      });
+      return (JSON.parse(written[BUDGETS_FILE]!) as Record<string, { statements: Record<string, { execMsPerCall: number }> }>)["/v1/fuel"]!.statements["api_fuel"]!.execMsPerCall;
+    };
+    expect([budget(), budget({ PLAN_GATE_MIN_CALLS: "30" }), budget({ PLAN_GATE_MIN_CALLS: "10" })]).toEqual([50, 50, Math.max(FLOOR_MS, Math.ceil(FACTOR * 10))]);
+    expect(() => budget({ PLAN_GATE_MIN_CALLS: "x" })).toThrow("PLAN_GATE_MIN_CALLS must be a whole number of calls, at least 1, got x");
+  });
+  it("the command line passes its environment: the entry under a bad PLAN_GATE_MIN_CALLS stops on it before reading anything", () => {
+    // no API checkout and no read are needed: the setting is validated first, so the run touches no file and no network
+    const entry = join(import.meta.dirname, "..", "scripts", "api-statements-gen.ts");
+    const tsx = join(import.meta.dirname, "..", "..", "..", "node_modules", ".bin", "tsx");
+    const run = (): string => {
+      try {
+        execFileSync(tsx, [entry, "/no/api", "/no/read.json"], { env: { ...process.env, PLAN_GATE_MIN_CALLS: "x" }, encoding: "utf8", stdio: "pipe" });
+        return "exit 0";
+      } catch (e) {
+        return String((e as { stderr?: unknown }).stderr);
+      }
+    };
+    const err = run();
+    expect(err).toContain("PLAN_GATE_MIN_CALLS must be a whole number of calls, at least 1, got x");
+    expect(err).not.toContain("ENOENT");
+  }, 30_000);
+  it("a mapper answer without $prepared is an error", () => {
+    const io = {
+      read: (p: string) => {
+        if (p === "/r.json") return JSON.stringify({ data: { window: { seconds: 1, from: "a", to: "b" }, statements: [] } });
+        if (p.endsWith("server.go")) return serverGo;
+        throw Object.assign(new Error("absent"), { code: "ENOENT" });
+      },
+      write: () => undefined, exec: () => JSON.stringify({ registerFuel: [] }), tempFile: () => "/tmp/n", endpoints: () => [],
+    };
+    expect(() => generate(["/api", "/r.json"], io)).toThrow("the mapper gave no $prepared");
   });
   it("a committed read that cannot be read for another reason than its absence is an error, not a fresh start", () => {
     const io = {
