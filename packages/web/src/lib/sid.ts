@@ -106,7 +106,7 @@ function gateHtml(lang: Lang, where: Where, ids: readonly string[]): string {
     `<p class="sid-gate__accept"><button type="button" class="sid-gate__btn" hidden>${esc(c.button)}</button> <span class="sid-gate__q">${withTerms(lang, c.accept)} ${esc(c.remember)}</span></p>` +
     `<noscript><p class="pcard__note">${esc(c.noScript)}</p></noscript>` +
     `<div class="sid-gate__out" aria-live="polite" data-sid-loading="${esc(c.loading)}"></div>` +
-    `<p class="sid-gate__kept" hidden><button type="button" class="sid-gate__forget">${esc(c.forget)}</button></p>` +
+    `<p class="sid-gate__kept" hidden><a href="${esc(sidTermsPath(lang))}">${esc(c.terms)}</a> · <button type="button" class="sid-gate__forget">${esc(c.forget)}</button></p>` +
     `</div>`
   );
 }
@@ -220,8 +220,9 @@ function drop() {
  * the pager announce `vf:loaded`), and on a click fetches the figures into the gate's output and remembers the
  * acceptance (`SID_STORE_JS`). A gate whose token is the remembered one is never asked: its question is taken out of
  * the card and the figures are fetched with the stored token, once per gate and view, as soon as the gate is on a
- * page a person sees (a prerendered page waits for its activation). A failed read of that kind leaves the button
- * alone, to try again, without the question. "Forget" drops the entry and puts every gate of the page back.
+ * page a person sees (a prerendered page waits for its activation). A failed read of that kind leaves the button,
+ * to try again, without the question, and under it the terms' link and "forget" (the gate's `.sid-gate__kept`, which
+ * also stands under the figures). "Forget" drops the entry and puts every gate of the page back.
  */
 export const SID_JS = `${SID_STORE_JS}
 function gates() { return Array.prototype.slice.call(document.querySelectorAll(".sid-gate")); }
@@ -271,6 +272,8 @@ function load(g, accept, auto) {
     b.disabled = false;
     b.hidden = false;
     g.removeAttribute("aria-busy");
+    // a remembered acceptance whose read failed: the terms' link and the way back stand beside the button
+    if (auto) forgetShown(g, true);
   });
 }
 function reset(g) {

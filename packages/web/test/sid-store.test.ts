@@ -351,7 +351,8 @@ describe("the click script, run", () => {
       expect(g.btn.hidden).toBe(false);
       expect(g.btn.disabled).toBe(false);
       expect(g.state.question).toBe(false);
-      expect(g.kept.hidden).toBe(true);
+      // the terms' link and "forget" stand under the button: the acceptance can be withdrawn while the read fails
+      expect(g.kept.hidden).toBe(false);
       // no loop: the events do not ask again by themselves
       p.fire("vf:loaded");
       await p.settle();
@@ -362,6 +363,31 @@ describe("the click script, run", () => {
       expect(g.state.figures).toBe(FIGURES);
       expect(g.kept.hidden).toBe(false);
     }
+  });
+
+  it("a remembered acceptance whose read fails can be withdrawn there: forget clears the entry and the question is back", async () => {
+    const m = memory({ [SID_STORE_KEY]: entry(SID_ACCEPT) });
+    const g = gate({ at: "50.940000,6.957500" });
+    const p = page({ gates: [g], storage: m, replies: [{ status: 502 }] });
+    await p.settle();
+    expect(g.kept.hidden).toBe(false);
+    p.click(g.forget);
+    await p.settle();
+    expect(m.map.size).toBe(0);
+    expect(g.state.question).toBe(true);
+    expect(g.btn.hidden).toBe(false);
+    expect(g.kept.hidden).toBe(true);
+    expect(p.posted).toHaveLength(1);
+  });
+
+  it("a failed read after a first click (nothing remembered yet) offers no forget: the question stands", async () => {
+    const g = gate({ road: "A7" });
+    const p = page({ gates: [g], storage: memory(), replies: [{ status: 502 }] });
+    p.click(g.btn);
+    await p.settle();
+    expect(g.state.question).toBe(true);
+    expect(g.kept.hidden).toBe(true);
+    expect(g.btn.disabled).toBe(false);
   });
 
   it("the script's only storage is the one localStorage key; no cookie, no other store, no beacon; only /fragment/sid is asked", () => {
@@ -385,7 +411,11 @@ describe("the gate's markup: the question apart, the way back hidden until the s
       expect(first(q[0]!, `a[href="${lang === "de" ? "/terms#sid" : `/${lang}/terms#sid`}"]`)).not.toBeNull();
       // the button stands outside the question: taking the question out leaves it
       expect(all(g, ".sid-gate__q .sid-gate__btn")).toHaveLength(0);
-      expect(g).toContain(`<p class="sid-gate__kept" hidden><button type="button" class="sid-gate__forget">`);
+      const termsHref = lang === "de" ? "/terms#sid" : `/${lang}/terms#sid`;
+      // hidden until the script shows it, the terms' link beside the forget button
+      expect(g).toMatch(/class="sid-gate__kept" hidden>/u);
+      expect(text(first(g, `.sid-gate__kept a[href="${termsHref}"]`)!)).toBe(c.terms);
+      expect(all(g, ".sid-gate__kept button.sid-gate__forget")).toHaveLength(1);
       expect(text(first(g, ".sid-gate__forget")!)).toBe(c.forget);
       expect(g.indexOf("sid-gate__kept")).toBeGreaterThan(g.indexOf("sid-gate__out"));
     }
