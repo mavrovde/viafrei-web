@@ -279,13 +279,21 @@ function readingHtml(lang: Lang, occ: unknown, now: Date): { readonly html: stri
   return { html: esc(words + stand), free: free !== null && free > 0 && state !== "closed" && state !== "full" };
 }
 
+/**
+ * A site's reading as the page may show it: none for a site behind the SID terms (`termsRequired`), whatever the answer
+ * carries, so the card writes it as a site with no reading and only the gate's click can reveal a figure (#707).
+ */
+function shownOccupancy(x: Readonly<Record<string, unknown>>): Record<string, unknown> | null {
+  return x["termsRequired"] === true || !isObj(x["occupancy"]) ? null : x["occupancy"];
+}
+
 /** One operator's site: its kind, name, spaces and reading, the junction, its map link and its amenities. */
 function parkingRow(lang: Lang, x: Record<string, unknown>, index: number, js: readonly LayerJunction[], now: Date): string {
   const p = BLOCKS_COPY[lang].place.parking;
   const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
   // the site's own name (#449): on a translated page its German kind word goes ("Rastplatz X" → "X"), the kind says it
   const name = facilityName(lang, str(x["name"]));
-  const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
+  const occ = shownOccupancy(x);
   const total = occ === null ? null : num(occ["total"]);
   const reading = readingHtml(lang, occ, now);
   const readingPart = reading.free ? `<span class="pk-free">${reading.html}</span>` : reading.html;
@@ -346,7 +354,7 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
   // D7 (O3, O4): the OpenStreetMap line and the § 4.6 offer when a listed site names something OpenStreetMap maps near it
   const nearCredit = ordered.some((x) => nearOf(x["nearbyAmenities"]).length > 0) ? creditsFor(lang, parking, OSM_FAMILIES) : "";
   const nearsrc = nearCredit === "" ? "" : `<div class="pcard__nearsrc">${nearCredit}${offerHtml(lang)}</div>`;
-  const chips = parkingChipsHtml(lang, ordered, (x) => readingHtml(lang, x["occupancy"], now).free && !parking.stale);
+  const chips = parkingChipsHtml(lang, ordered, (x) => readingHtml(lang, shownOccupancy(x), now).free && !parking.stale);
   // OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its line and the ODbL offer
   const osmAll = carParks !== null && isObj(carParks.data) ? arr(carParks.data["carParks"]).filter(isObj) : [];
   const osmRows = osmAll;

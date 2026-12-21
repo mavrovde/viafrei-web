@@ -1069,4 +1069,20 @@ describe("api#111 K3: a page without the SID acceptance is unchanged by the API'
     expect(plainPage).not.toContain('class="sid-gate"');
     expect(rowOf(await htmlWith(null))).toBe("");
   });
+
+  it.each([...LANGS])("%s: a site behind the terms writes no figure even when the answer carries one", async (lang: Lang) => {
+    const base = recorded("listMotorwayParking");
+    const rows = base.data as Rows;
+    const truck = rows.find((x) => x["kind"] === "truck") ?? rows[0];
+    const reading = rows.map((x) => x["occupancy"]).find((o) => o !== null && typeof o === "object");
+    expect(reading).toBeDefined();
+    const sid = { ...truck, id: "sid:4711", name: "Rastanlage Sidfeld", kind: "truck", sourceFamily: "toll_collect_sid" };
+    const htmlWith = async (x: Record<string, unknown>) =>
+      htmlOf((await page(lang, { offered: PROPOSED, respond: { listMotorwayParking: () => ok({ ...base, data: [...rows, x] }) } })).r);
+    // the whole page, so the row, its chips and the card's count all hold: the figure the terms gate never reaches it
+    const leaked = await htmlWith({ ...sid, occupancy: reading, termsRequired: true });
+    expect(leaked, lang).toBe(await htmlWith({ ...sid, occupancy: null, termsRequired: true }));
+    // the same reading on a site no terms gate is written, so the comparison above is about a figure the card would show
+    expect(await htmlWith({ ...sid, occupancy: reading, termsRequired: false }), lang).not.toBe(await htmlWith({ ...sid, occupancy: null, termsRequired: false }));
+  });
 });
