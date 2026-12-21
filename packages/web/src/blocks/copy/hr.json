@@ -926,7 +926,40 @@
       "clear": "nema upozorenja na nevrijeme"
     },
     "roads": {
-      "counts": "zatvaranja: {c} · zastoji i nesreće: {j} · radovi na cesti: {w} {d}",
+      "n": {
+        "closures": {
+          "one": "{n} zatvaranje",
+          "few": "{n} zatvaranja",
+          "other": "{n} zatvaranja"
+        },
+        "jams": {
+          "one": "{n} zastoj ili nesreća",
+          "few": "{n} zastoja i nesreće",
+          "other": "{n} zastoja i nesreća"
+        },
+        "roadworks": {
+          "one": "{n} radovi na cesti",
+          "few": "{n} radova na cesti",
+          "other": "{n} radova na cesti"
+        }
+      },
+      "zero": {
+        "closures": [
+          "zatvaranja"
+        ],
+        "jams": [
+          "zastoja",
+          "nesreća"
+        ],
+        "roadworks": [
+          "radova na cesti"
+        ]
+      },
+      "list": "disjunction",
+      "some": "{counts} {ring}",
+      "none": "nema {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "{ring} nema zatvaranja, zastoja, nesreća ni radova na cesti",
       "clear": "u krugu od {d} nije prijavljeno ni zatvaranje ni zastoj",
       "kind": {
         "closure": "Zatvaranje",

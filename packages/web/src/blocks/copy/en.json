@@ -898,7 +898,37 @@
       "clear": "no severe-weather warning"
     },
     "roads": {
-      "counts": "{c} closures · {j} jams and accidents · {w} roadworks {d}",
+      "n": {
+        "closures": {
+          "one": "{n} closure",
+          "other": "{n} closures"
+        },
+        "jams": {
+          "one": "{n} jam or accident",
+          "other": "{n} jams and accidents"
+        },
+        "roadworks": {
+          "one": "{n} roadworks",
+          "other": "{n} roadworks"
+        }
+      },
+      "zero": {
+        "closures": [
+          "closures"
+        ],
+        "jams": [
+          "jams",
+          "accidents"
+        ],
+        "roadworks": [
+          "roadworks"
+        ]
+      },
+      "list": "disjunction",
+      "some": "{counts} {ring}",
+      "none": "no {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "no closures, jams, accidents or roadworks {ring}",
       "clear": "no closure or jam reported within {d}",
       "kind": {
         "closure": "Closure",

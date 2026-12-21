@@ -898,7 +898,37 @@
       "clear": "keine Unwetterwarnung"
     },
     "roads": {
-      "counts": "{c} Sperrungen · {j} Staus und Unfälle · {w} Baustellen {d}",
+      "n": {
+        "closures": {
+          "one": "{n} Sperrung",
+          "other": "{n} Sperrungen"
+        },
+        "jams": {
+          "one": "{n} Stau oder Unfall",
+          "other": "{n} Staus und Unfälle"
+        },
+        "roadworks": {
+          "one": "{n} Baustelle",
+          "other": "{n} Baustellen"
+        }
+      },
+      "zero": {
+        "closures": [
+          "Sperrungen"
+        ],
+        "jams": [
+          "Staus",
+          "Unfälle"
+        ],
+        "roadworks": [
+          "Baustellen"
+        ]
+      },
+      "list": "disjunction",
+      "some": "{counts} {ring}",
+      "none": "keine {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "{ring} keine Sperrungen, Staus, Unfälle oder Baustellen",
       "clear": "keine Sperrung und kein Stau gemeldet im Umkreis von {d}",
       "kind": {
         "closure": "Sperrung",

@@ -899,7 +899,37 @@
       "clear": "aucune alerte aux intempéries"
     },
     "roads": {
-      "counts": "fermetures : {c} · bouchons et accidents : {j} · travaux : {w} {d}",
+      "n": {
+        "closures": {
+          "one": "{n} fermeture",
+          "other": "{n} fermetures"
+        },
+        "jams": {
+          "one": "{n} bouchon ou accident",
+          "other": "{n} bouchons et accidents"
+        },
+        "roadworks": {
+          "one": "{n} chantier",
+          "other": "{n} chantiers"
+        }
+      },
+      "zero": {
+        "closures": [
+          "fermetures"
+        ],
+        "jams": [
+          "bouchons",
+          "accidents"
+        ],
+        "roadworks": [
+          "travaux"
+        ]
+      },
+      "list": "disjunction",
+      "some": "{counts} {ring}",
+      "none": "aucun signalement de {kinds}",
+      "both": "{some} ; {none}",
+      "allNone": "aucune fermeture, aucun bouchon, accident ni chantier {ring}",
       "clear": "aucune fermeture ni aucun bouchon signalé dans un rayon de {d}",
       "kind": {
         "closure": "Fermeture",

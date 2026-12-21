@@ -954,7 +954,43 @@
       "clear": "brak ostrzeżenia przed groźną pogodą"
     },
     "roads": {
-      "counts": "zamknięcia: {c} · korki i wypadki: {j} · roboty drogowe: {w} {d}",
+      "n": {
+        "closures": {
+          "one": "{n} zamknięcie",
+          "few": "{n} zamknięcia",
+          "many": "{n} zamknięć",
+          "other": "{n} zamknięcia"
+        },
+        "jams": {
+          "one": "{n} korek lub wypadek",
+          "few": "{n} korki i wypadki",
+          "many": "{n} korków i wypadków",
+          "other": "{n} korków i wypadków"
+        },
+        "roadworks": {
+          "one": "{n} roboty drogowe",
+          "few": "{n} roboty drogowe",
+          "many": "{n} robót drogowych",
+          "other": "{n} robót drogowych"
+        }
+      },
+      "zero": {
+        "closures": [
+          "zamknięć"
+        ],
+        "jams": [
+          "korków",
+          "wypadków"
+        ],
+        "roadworks": [
+          "robót drogowych"
+        ]
+      },
+      "list": "disjunction",
+      "some": "{counts} {ring}",
+      "none": "brak {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "{ring} brak zamknięć, korków, wypadków i robót drogowych",
       "clear": "brak zgłoszonych zamknięć i korków w promieniu {d}",
       "kind": {
         "closure": "Zamknięcie",

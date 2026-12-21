@@ -29,7 +29,7 @@ import { junctionNameHtml } from "./junction-name.js";
 import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { PLACE_CARDS_PATH, type PlaceCardKey } from "../api/place-cards.js";
 import { metaOf, standOf } from "../home/germany-now.js";
-import { SETTINGS } from "../lib/settings.js";
+import { readSetting, SETTINGS } from "../lib/settings.js";
 import { alwaysShownText, esc, foldSummaryHtml, foldWhole, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, SECTION_ROWS, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOf } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
@@ -50,15 +50,15 @@ import { energyPath } from "../site/energy.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { areaLoading, type ObjectArea } from "../lib/object-area.js";
 import { connectNoteLineHtml } from "../lib/connect-note.js";
-import { calendarDay } from "../lib/dates.js";
+import { calendarDay, TAGS } from "../lib/dates.js";
 import { mapPart } from "./map-app.js";
 import { placePunctualityOf, punctualityCredits, punctualityLeadHtml, readPlacePunctuality, type PlacePunctuality } from "./place-punctuality.js";
-import { numberFormat } from "../lib/intl-formats.js";
+import { listFormat, numberFormat } from "../lib/intl-formats.js";
 import { creditsFor, nearChargerFamilies, nearSourceHtml, offerHtml, placeChargerHtml, placeNearHtml } from "./motorway-layers.js";
 import { ADAPTER_LICENCE } from "../home/tiles-render.js";
 import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../lib/parking-context.js";
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
-import { apiTextLangOf } from "../api/client.js";
+import { apiLangOf, apiTextLangOf } from "../api/client.js";
 import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import { readStationIndex } from "./station-index.js";
 import { sidGateHtml } from "../lib/sid.js";
@@ -117,7 +117,7 @@ const ICON: Readonly<Record<PlaceCardId, string>> = {
 };
 
 /** The reads themselves, without the point they were read at. */
-const blockReads = (reads: PlaceCardReads): readonly (BlockRead | null | undefined)[] => Object.entries(reads).flatMap(([k, v]) => (k === "at" ? [] : [v as BlockRead | null | undefined]));
+const blockReads = (reads: PlaceCardReads): readonly (BlockRead | null | undefined)[] => Object.entries(reads).flatMap(([k, v]) => (k === "at" || k === "townRead" ? [] : [v as BlockRead | null | undefined]));
 
 /** The reads of one place's cards; `neighbours` undefined: not asked (a point that is no place, an exit). */
 export type PlaceCardReads = {
@@ -146,6 +146,11 @@ export type PlaceCardReads = {
    */
   readonly punctKreis?: BlockRead | null;
   readonly punctLand?: BlockRead | null;
+  /**
+   * An object page's cards read with its Gemeinde's place-page bundle (`readObjectCardsBundle`): the town (its name,
+   * its place-page slug, its card point) and the cards shown as its own, under its chip, their rows placed from its point.
+   */
+  readonly townRead?: { readonly label: string; readonly slug: string; readonly at: Point; readonly ids: readonly PlaceCardId[] };
 };
 
 /** The nearby read's query at `at`: the junctions and every need. The station page asks the very same (one cached answer). */
@@ -453,6 +458,91 @@ export async function readPlaceCardsBundle(
     bays: card("bays"),
     ...(o.placeId === undefined ? {} : { neighbours: card("neighbours") }),
     zone: card("rules"),
+  };
+}
+
+/**
+ * Owner 2026-12-21 (option A, review rule): an object page (a charging site's, a fuel station's, a station's, a
+ * motorway exit's) asks the cards that are the TOWN's by nature exactly as its Gemeinde's place page asks them: the
+ * bundle at the Gemeinde's own point (its overview's location), with its slug and name (`slugCardsFromApi`), so every
+ * object of one town shares one answer of the API's cache and its in-flight de-duplication. Those cards
+ * (`TOWN_CARD_IDS`: the weather warnings, the lorry parks and rest areas, the speed cameras, the neighbouring towns)
+ * then render as the town's cards: their chip names the Gemeinde, links its place page and names the town's ring,
+ * as on the town page (`PlaceCardReads.townRead`). Every card whose answer is about the POINT stays at the object's
+ * point, one read each (`POINT_READS`): the roads (the Ampel's verdict and the motorways card are computed from them),
+ * parking and the disabled bays, charging, the nearby read (the motorways card, the everyday needs, the car parks), the
+ * stops, and the low-emission zone (its inside/outside verdict and its boundary distance are the point's).
+ * `WEB_TOWN_CARDS` 0 is the rollback: the whole bundle at the object's point, as before.
+ */
+/** Read per request (`readSetting`), so the switch is the process environment's at that moment. */
+export const townCardsOn = (): boolean => readSetting("townCards", process.env) === 1;
+
+/** The cards an object page shows as its Gemeinde's (read with the town page's bundle, the town's chip on them). */
+export const TOWN_CARD_IDS = ["warnings", "lorry", "speed", "neighbours"] as const satisfies readonly PlaceCardId[];
+
+/** A place overview's named point, "lat,lon" to five places (the place page's cards' `at`); null without a name or a location. */
+export function namedPointOf(data: unknown): { readonly name: string; readonly at: string } | null {
+  const place = isObj(data) ? data["place"] : null;
+  const loc = isObj(place) ? place["location"] : null;
+  const name = isObj(place) && typeof place["name"] === "string" ? place["name"].trim() : "";
+  if (!isObj(loc) || typeof loc["lat"] !== "number" || typeof loc["lon"] !== "number" || name === "") return null;
+  return { name, at: `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}` };
+}
+
+/** The Gemeinde's place page's card point by its slug: the same overview read the place page asks (`slugCardsFromApi`); null when it did not answer. */
+export async function townPointOf(cache: ApiCache, lang: Lang, slug: string, t: { readonly timeoutMs?: number } = {}): Promise<{ readonly name: string; readonly at: string } | null> {
+  const ov = await cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), first: true, ...t });
+  return ov.state === "fresh" || ov.state === "stale" ? namedPointOf(ov.envelope.data) : null;
+}
+
+const pointOf = (at: string): { readonly at?: Point } => {
+  const [lat, lon] = at.split(",").map(Number);
+  return lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? {} : { at: { lat, lon } };
+};
+
+/** The point's own cards, each read at `at` as `readPlaceCards` asks it; the zone as the object's single reads ask it (at the point, the Gemeinde's entry). */
+async function readPointCards(cache: ApiCache, lang: Lang, at: string, town: string | null, t: { readonly timeoutMs?: number }) {
+  const r = PLACE_RINGS_M;
+  const [roads, parking, charging, nearby, stops, bays, zone] = await Promise.all([
+    readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: r.roads, limit: PLACE_LIMITS.roads }, t),
+    readBlock(cache, lang, "/v1/parking-options", { at, radius_m: r.parking, limit: PLACE_LIMITS.parking }, t),
+    readBlock(cache, lang, CHARGING_LIST_PATH, chargingCardQuery(at), t),
+    readBlock(cache, lang, "/v1/nearby", nearbyQuery(at), t),
+    readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: r.stops, include: STOP_BOARD_INCLUDE }, t),
+    readBays(cache, lang, at, t),
+    readBlock(cache, lang, ZONE_PATH, zoneQuery(at, town), t),
+  ]);
+  return { roads, parking, charging, nearby, stops, bays, zone };
+}
+
+/**
+ * An object page's card reads (`townCardsOn`): the town's cards from its Gemeinde's place-page bundle, every point
+ * card at its own point. Without a Gemeinde, with the switch off, or when the Gemeinde's overview does not answer, the
+ * whole bundle at the object's point, as before. One deadline: the bundle gets what is left of it after the overview.
+ */
+export async function readObjectCardsBundle(
+  cache: ApiCache,
+  lang: Lang,
+  at: string,
+  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly town?: string | null; readonly townCards?: boolean } = {},
+): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
+  if (!(o.townCards ?? townCardsOn()) || o.placeId === undefined) return readPlaceCardsBundle(cache, lang, at, o);
+  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  const endsAt = o.timeoutMs === undefined ? undefined : Date.now() + o.timeoutMs;
+  const town = await townPointOf(cache, lang, o.placeId, t);
+  const left = endsAt === undefined ? {} : { timeoutMs: Math.max(1, endsAt - Date.now()) };
+  // the town's point unknown: today's bundle at the object's point
+  if (town === null) return readPlaceCardsBundle(cache, lang, at, { ...o, ...left });
+  const [b, p] = await Promise.all([readPlaceCardsBundle(cache, lang, town.at, { ...left, placeId: o.placeId, town: town.name }), readPointCards(cache, lang, at, o.town ?? null, left)]);
+  const townAt = pointOf(town.at).at;
+  return {
+    ...pointOf(at),
+    ...p,
+    weather: b.weather,
+    lorry: b.lorry,
+    speed: b.speed,
+    ...(b.neighbours === undefined ? {} : { neighbours: b.neighbours }),
+    ...(townAt === undefined ? {} : { townRead: { label: town.name, slug: o.placeId, at: townAt, ids: TOWN_CARD_IDS } }),
   };
 }
 
@@ -1401,6 +1491,28 @@ function roadItems(lang: Lang, r: BlockRead, rows: readonly RoadRow[], page: str
   });
 }
 
+/** The roads card's three counted kinds, in the order the summary names them. */
+const ROAD_KINDS = ["closures", "jams", "roadworks"] as const;
+export type RoadCounts = Readonly<Record<(typeof ROAD_KINDS)[number], number>>;
+
+/**
+ * Owner 2026-12-21: the roads card's summary names the kinds it counted first, in their order (closures, jams and
+ * accidents, roadworks), each with its plural form, then the ring; the kinds it did not count follow in one "none"
+ * clause. Nothing counted is one sentence for the ring. "2 ремонта в радиусе 5,0 km; перекрытий, пробок и аварий нет".
+ */
+export function roadsSummary(lang: Lang, n: RoadCounts, d: string): string {
+  const c = BLOCKS_COPY[lang].place;
+  const ring = fill(c.ring, { d });
+  const some = ROAD_KINDS.filter((k) => n[k] > 0);
+  const none = ROAD_KINDS.filter((k) => n[k] === 0);
+  if (some.length === 0) return fill(c.roads.allNone, { ring });
+  const counts = some.map((k) => plural(lang, c.roads.n[k], n[k])).join(", ");
+  const said = fill(c.roads.some, { counts, ring });
+  if (none.length === 0) return said;
+  // each zero kind's nouns (jams: jams and accidents), joined as the language lists them ("or"; "and" where its negation reads so)
+  const kinds = listFormat(TAGS[lang], { style: "long", type: c.roads.list === "conjunction" ? "conjunction" : "disjunction" }).format(none.flatMap((k) => c.roads.zero[k]));
+  return fill(c.roads.both, { some: said, none: fill(c.roads.none, { kinds }) });
+}
 /**
  * Roads: the messages around the point, each row the shared entry (the motorway pages' own), a message's own text as
  * prod web 0.11.7 printed it (`messageTextHtml`): on another language's page linked to its row on the German page of
@@ -1416,7 +1528,7 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
   const lorry = placeLorry(lang, r);
   if (rows.length === 0) return cardHtml(lang, "roads", c.title.roads, lead(fill(c.roads.clear, { d })) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry));
   const n = (k: (s: Situation) => boolean): number => rows.filter(k).length;
-  const counts = fill(c.roads.counts, { c: n((s) => s.kind === "closure"), j: n((s) => s.kind === "jam" || s.kind === "accident"), w: n((s) => s.kind === "roadworks"), d: fill(c.ring, { d }) });
+  const counts = roadsSummary(lang, { closures: n((s) => s.kind === "closure"), jams: n((s) => s.kind === "jam" || s.kind === "accident"), roadworks: n((s) => s.kind === "roadworks") }, d);
   const items = roadItems(lang, r, split.listed, page);
   const note = translatedNoteHtml(lang, split.listed.map((x) => x.s));
   return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
@@ -2040,6 +2152,8 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const chipHref = o.slug !== null ? "#place" : o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
   // 0.11.7 paged a Gemeinde's own cards, first rows open (#1176); a point's cards stood whole (`cardList`)
   const fold = o.slug !== null;
+  // an object page's cards read as its Gemeinde's (`townRead`): the town's chip, linking its page
+  const townOwns = (id: PlaceCardId): boolean => reads.townRead?.ids.includes(id) ?? false;
   const cards: Record<PlaceCardId, () => string> = {
     warnings: () => warningsCard(lang, reads.weather, o.now, fold),
     stations: () => stationsCard(lang, reads.stops, o.now, o.stations, o.ownStation ?? null, placePunctualityOf(reads.punctKreis, reads.punctLand), fold),
@@ -2048,7 +2162,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     // a point's rows are not its Gemeinde's: only a place's own cards link their rows to its German page
     roads: () => roadsCard(lang, reads.roads, o.now, o.slug, reads.at ?? null, fold),
     motorways: () => motorwaysCard(lang, reads.nearby, o.now, reads.roads, o.slug, fold),
-    lorry: () => parkingCard(lang, "lorry", reads.lorry, PLACE_RINGS_M.lorry, o.now, null, reads.at ?? null, null, fold),
+    lorry: () => parkingCard(lang, "lorry", reads.lorry, PLACE_RINGS_M.lorry, o.now, null, (townOwns("lorry") ? reads.townRead?.at : reads.at) ?? null, null, fold),
     charging: () => chargingCard(lang, reads.charging, o.now, o.ownCharging ?? null, o.chargingFilter, fold),
     groceries: () => needCard(lang, "groceries", reads.nearby, o.now, fold),
     health: () => needCard(lang, "health", reads.nearby, o.now, fold),
@@ -2066,7 +2180,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   let shown = 0;
   const jumps: { id: PlaceCardId; title: string; html: string }[] = [];
   const body = PLACE_CARD_ORDER.map((id) => {
-    const html = withFresh(withPlaceChip(lang, id, cards[id](), o.label, chipHref), cardFreshHtml(lang, id, reads, o.now)).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label));
+    const html = withFresh(townOwns(id) && reads.townRead !== undefined ? withPlaceChip(lang, id, cards[id](), reads.townRead.label, placePath(lang, reads.townRead.slug)) : withPlaceChip(lang, id, cards[id](), o.label, chipHref), cardFreshHtml(lang, id, reads, o.now)).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label));
     if (!html.startsWith("<article")) return html;
     jumps.push({ id, title: c.title[id], html });
     shown += 1;
@@ -2084,6 +2198,26 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     quietHtml(lang, reads.weather, o.now) +
     `</section>`
   );
+}
+
+/**
+ * The set's frame when its cards are read in the browser (`lib/place-cards-later.ts`): the heading and the page link a
+ * render of the cards carries, then each card of the order with its head (icon, title, the place and radius chip) and
+ * no data — the error sentence a page without script keeps, and the loading one the page's script shows while it asks
+ * the cards (`ask`, the fragment's address, on the section). Nothing is read for it; the neighbouring towns, a place's
+ * own card, are none of an object's area.
+ */
+export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label: string; readonly pageSlug?: string; readonly town?: string }): string {
+  const c = BLOCKS_COPY[lang].place;
+  const heading = esc(fill(c.headingNear, { place: "\u0000" })).replace("\u0000", () => nameHtml(o.label));
+  const share = o.pageSlug === undefined ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, o.pageSlug))}">${esc(c.pageLink)}</a></p>`;
+  const chipHref = o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
+  const later = `<p class="pcard__note pcard__laterjs">${esc(t(lang, "tile.errorNote"))}</p><p class="pcard__note pcard__laterloading" hidden>${esc(t(lang, "tile.loading"))}</p>`;
+  const body = PLACE_CARD_ORDER.filter((id) => id !== "neighbours")
+    // the town's cards (`TOWN_CARD_IDS`) wear the town's chip, as the cards that replace them will
+    .map((id) => withPlaceChip(lang, id, cardHtml(lang, id, c.title[id], later).replace(ASK_SLOT, ""), o.town !== undefined && (TOWN_CARD_IDS as readonly PlaceCardId[]).includes(id) ? o.town : o.label, chipHref))
+    .join("");
+  return `<section class="place place--later" id="place-cards" aria-labelledby="place-title" data-vf-cards="${esc(ask)}"><h2 class="place__title" id="place-title">${heading}</h2>${share}<div class="place__cards">${body}</div></section>`;
 }
 
 /** A family the place map may draw a mark of (R1, R2, R5): never OpenStreetMap's or a register the ruling keeps off the map, never a share-alike database's. */

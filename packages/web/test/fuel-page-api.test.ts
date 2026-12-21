@@ -3,7 +3,9 @@
  * slug (proposed), the whereabouts by `describeLocation`, the fragment contract read by `energyHeadOf`, no price on the
  * page itself, the prices for a person's view only and only under the Tankerkönig ruling's line and note.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { withAgentClass } from "../src/lib/agent-class.js";
+import { expectFrames, expectTownCards } from "./object-cards-check.js";
 import { createApiCache } from "../src/api/cache.js";
 import type { ApiFetch, ApiResponse } from "../src/api/client.js";
 import { fuelStationApiRoute, resolveFuelPageFromApi } from "../src/blocks/fuel-page.js";
@@ -208,5 +210,38 @@ describe("the price block from the API", () => {
     const bare = api({ getFuelStation: () => station({ ruling: false }) });
     expect((await fuelStationApiRoute(frag(`station=${SLUG}&lang=de`), { cache: bare.cache, timeoutMs: 2_000 })).status).toBe(502);
     expect((await fuelStationApiRoute(frag("station=x y&lang=de"), { cache, timeoutMs: 2_000 })).status).toBe(404);
+  });
+});
+
+describe("owner 2026-12-21: the fuel station page's cards", () => {
+  it("WEB_PLACE_CARDS_LATER 1: anyone but a verified crawler gets the frames, and the page asks no card read", async () => {
+    vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
+    try {
+      const { m, cache } = api();
+      const a = await resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle: true });
+      if (a.kind !== "page" || a.area.kind !== "ok") throw new Error(a.kind);
+      expectFrames(m.calls, a.area.html);
+      expect(m.calls.map((c) => c.operationId)).toEqual(["getFuelStation", "describeLocation", "listChargingOptions"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("WEB_TOWN_CARDS 1: a verified crawler's page asks the town's cards with its Gemeinde page's bundle, every point card at the station", async () => {
+    vi.stubEnv("WEB_TOWN_CARDS", "1");
+    try {
+      // the description names the station's Gemeinde with its place page
+      const loc = exampleOf<{ data: Record<string, unknown>; meta: unknown }>("describeLocation");
+      const gemeinde = { ...(loc.data["gemeinde"] as Record<string, unknown>), name: "Köln", slug: "koeln", inside: true };
+      const { m, cache } = api({ describeLocation: () => ({ status: 200, body: { ...loc, data: { ...loc.data, gemeinde } } }) });
+      const a = await withAgentClass("search", () => resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle: true }));
+      if (a.kind !== "page" || a.area.kind !== "ok") throw new Error(a.kind);
+      const at = m.calls.find((c) => c.operationId === "describeLocation")!.url.searchParams.get("at")!;
+      const slug = m.calls.find((c) => c.operationId === "listPlaceCards")!.url.searchParams.get("place")!;
+      expectTownCards(m.calls, at, slug);
+      expect(a.area.html).toMatch(new RegExp(`id="pcard-warnings"[^]*?<a class="pcard__at" href="/de/place/${slug}">`, "u"));
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

@@ -13,7 +13,7 @@
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import { readPlacePunctuality } from "../blocks/place-punctuality.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea, placeChargingFilter, placeChargingReads, type PlaceOutside, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
+import { namedPointOf, PLACE_CARDS_BUNDLE, placeCardsArea, placeChargingFilter, placeChargingReads, type PlaceOutside, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { contextOf, creditsOf, readBlock } from "../blocks/common.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
@@ -59,14 +59,6 @@ export type PlaceApiAnswer =
   | { readonly kind: "failed" };
 
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-
-function namedPointOf(data: unknown): { readonly name: string; readonly at: string } | null {
-  const place = isRec(data) ? data["place"] : null;
-  const loc = isRec(place) ? place["location"] : null;
-  const name = isRec(place) && typeof place["name"] === "string" ? place["name"].trim() : "";
-  if (!isRec(loc) || typeof loc["lat"] !== "number" || typeof loc["lon"] !== "number" || name === "") return null;
-  return { name, at: `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}` };
-}
 
 const pointOfKey = (at: string): string | null => {
   const m = /^pt:(-?\d{1,2}(?:\.\d{1,6})?),(-?\d{1,3}(?:\.\d{1,6})?)$/u.exec(at);

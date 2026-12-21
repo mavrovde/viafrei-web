@@ -14,6 +14,7 @@ import type { ObjectArea } from "../lib/object-area.js";
 import { applyTopics, PLACE_SLOT, topicBarHtml, topicCardsOf, topicSumHtml, topicsScript, type PlaceCardId } from "../lib/topic-filter.js";
 import { PLACE_FUEL_FRAGMENT_ON, placeFuelScript } from "../lib/place-fuel.js";
 import { sidScript } from "../lib/sid.js";
+import { placeCardsLaterScript } from "../lib/place-cards-later.js";
 
 interface Props {
   lang: Lang;
@@ -40,6 +41,8 @@ if (area.kind !== "none") {
 }
 // 2.4.6: a block in its loading state gets the cards' scripts too — the page's script puts the cards in place later
 const fuelScript = PLACE_FUEL_FRAGMENT_ON && ((area.kind === "ok" && html.includes('id="pcard-fuel"')) || area.kind === "loading");
+// owner 2026-12-21: cards left to the browser (`lib/place-cards-later.ts`) are asked when the block comes into view
+const laterScript = area.kind === "ok" && html.includes("data-vf-cards=");
 ---
 
 {
@@ -53,6 +56,7 @@ const fuelScript = PLACE_FUEL_FRAGMENT_ON && ((area.kind === "ok" && html.includ
         <Fragment set:html={topicSumHtml(lang, cards, topics)} />
       </div>
       {fuelScript && <script is:inline set:html={placeFuelScript()} />}
+      {laterScript && <script is:inline set:html={placeCardsLaterScript()} />}
       <script is:inline set:html={topicsScript(lang, slot)} />
       {sid && (area.kind === "ok" || area.kind === "loading") && <script is:inline set:html={sidScript()} />}
     </div>

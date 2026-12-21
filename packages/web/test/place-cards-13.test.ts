@@ -4,7 +4,9 @@
  * `listNeighbouringPlaces`'s and `StopBoard.slug`'s SYNTHETIC examples; every outcome of every card (ok, empty, stale, unavailable, error,
  * withheld), the place page's and the exit page's switches, no fuel datum anywhere, the 22 languages' words, one golden.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { withAgentClass } from "../src/lib/agent-class.js";
+import { expectFrames, expectTownCards } from "./object-cards-check.js";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
@@ -700,5 +702,42 @@ describe("a point's low-emission zone block, today's rules", () => {
     const h = zoneOf("de", zoneRead({ zones: [ROW], zoneVerdict: VERDICT }), { town: "Köln" });
     expect(all(h, "q").map((q) => text(q))).toEqual([fill(z.ask, { place: "Köln" })]);
     expect(all(h, "footer").map((f) => text(f)).join(" ")).toContain("Verkehrsregeln: ViaFrei");
+  });
+});
+
+describe("owner 2026-12-21: the exit page's cards", () => {
+  const exitOf = () => {
+    const s = snap("listMotorways") as { data: Record<string, unknown>[]; meta: unknown };
+    const exits = [{ id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 }];
+    const loc = snap("describeLocation") as { data: Record<string, unknown>; meta: unknown };
+    const gemeinde = { name: "Passau", code: "09262000", inside: true, kreis: "Passau", bezirk: "Niederbayern", sourceFamily: "bkg_gvisys", slug: "passau" };
+    const { cache, m } = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde } }) } });
+    return { m, page: () => resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache, catalogue: cache }) };
+  };
+
+  it("WEB_PLACE_CARDS_LATER 1: anyone but a verified crawler gets the frames, and the page asks no card read", async () => {
+    vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
+    try {
+      const { m, page } = exitOf();
+      const r = await page();
+      if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(r.kind);
+      expectFrames(m.calls, r.area.html);
+      expect(r.area.html).toContain('href="/de/place/passau"');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("WEB_TOWN_CARDS 1: a verified crawler's page asks the town's cards with its Gemeinde page's bundle, every point card at the exit", async () => {
+    vi.stubEnv("WEB_TOWN_CARDS", "1");
+    try {
+      const { m, page } = exitOf();
+      const r = await withAgentClass("search", page);
+      if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(r.kind);
+      expectTownCards(m.calls, "48.60000,13.40000", "passau");
+      expect(r.area.html).toMatch(/id="pcard-warnings"[^]*?<a class="pcard__at" href="\/de\/place\/passau">/u);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

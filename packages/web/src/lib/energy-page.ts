@@ -19,7 +19,8 @@ import { type ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS } from "../api/client.js";
 import { readChargingPage } from "../blocks/charging-page.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, readObjectCardsBundle } from "../blocks/place-cards.js";
+import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 
 export const ENERGY_HEAD_TITLE_LIMIT = 140;
 export const ENERGY_HEAD_DESCRIPTION_LIMIT = 300;
@@ -116,13 +117,15 @@ export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: C
   // one deadline for the page: the cards are given what is left of it after the site's reads
   const endsAt = Date.now() + (api.timeoutMs ?? API_MAX_TIMEOUT_MS);
   // bundled: the cards are read with the site's whereabouts, and the sites nearby are their charging card (one read)
-  const cardsOf = (api.cardsBundle ?? PLACE_CARDS_BUNDLE)
-    ? (at: string, p: { readonly label: string; readonly slug: string } | null, timeoutMs: number) => readPlaceCardsBundle(api.cache, lang, at, { timeoutMs, ...(p === null ? {} : { placeId: p.slug, town: p.label }) })
+  // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): no bundle here
+  const later = cardsLater();
+  const cardsOf = !later && (api.cardsBundle ?? PLACE_CARDS_BUNDLE)
+    ? (at: string, p: { readonly label: string; readonly slug: string } | null, timeoutMs: number) => readObjectCardsBundle(api.cache, lang, at, { timeoutMs, ...(p === null ? {} : { placeId: p.slug, town: p.label }) })
     : undefined;
   const r = await readChargingPage(api.cache, lang, raw, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now }), ...(cardsOf === undefined ? {} : { cardsOf }) });
   if (r.kind === "missing") return { kind: "missing" };
   if (r.kind === "failed") return { kind: "unavailable" };
   if (r.kind === "gone") return { kind: "gone" };
-  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, ...(r.cards === undefined ? {} : { reads: r.cards }), timeoutMs: Math.max(1, endsAt - Date.now()), ...(api.now === undefined ? {} : { now: api.now() }) });
+  const area: ObjectArea = r.at === null ? { kind: "none" } : later ? await cardsLaterArea({ lang, kind: "charging", at: r.at, label: r.label, ...(r.own === undefined || r.own === null ? {} : { own: r.own.slug }) }, r.place ?? null) : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, ...(r.cards === undefined ? {} : { reads: r.cards }), timeoutMs: Math.max(1, endsAt - Date.now()), ...(api.now === undefined ? {} : { now: api.now() }) });
   return { kind: "page", slug: raw, path: energyPath("charging", lang, raw), head: energyHeadOf(r.html, "charging", raw), area };
 }

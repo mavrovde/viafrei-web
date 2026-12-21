@@ -20,7 +20,8 @@ import { fetchMotorwayIndexFromApi, indexQueryOf } from "../blocks/motorway-inde
 import { fetchMotorwayPageStreamed } from "../blocks/motorway-page.js";
 import { readBlock } from "../blocks/common.js";
 import { LOCATION_PATH } from "../blocks/charging-page.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, readObjectCardsBundle } from "../blocks/place-cards.js";
+import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pathFor } from "../site/pages.js";
 import { chargingAskOf, MOTORWAY_PAGER_PAGES_MAX } from "../blocks/motorway-pager.js";
@@ -115,9 +116,11 @@ export type MotorwayApiPath = {
  * zone in it, so the area asks the API twice, not once per card; else one read per card (`placeCardsArea`'s own).
  */
 function exitArea(lang: Lang, at: string, label: string, api: MotorwayApiPath, t: { readonly timeoutMs?: number }): Promise<ObjectArea> {
+  // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): the frames, the point's Gemeinde alone read
+  if (cardsLater()) return cardsLaterArea({ lang, kind: "exit", at, label }, readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true }).then((x) => gemeindeOf(x?.data, { nearest: true })));
   if (!(api.cardsBundle ?? PLACE_CARDS_BUNDLE)) return placeCardsArea(api.cache, lang, at, label, t);
   const place = readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true }).then((x) => gemeindeOf(x?.data, { nearest: true }));
-  const reads = place.then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
+  const reads = place.then((g) => readObjectCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
   return reads.then((r) => placeCardsArea(api.cache, lang, at, label, { ...t, place, reads: r }));
 }
 

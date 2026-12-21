@@ -933,7 +933,43 @@
       "clear": "žádné varování před nebezpečným počasím"
     },
     "roads": {
-      "counts": "uzavírky: {c} · kolony a nehody: {j} · práce na silnici: {w} {d}",
+      "n": {
+        "closures": {
+          "one": "{n} uzavírka",
+          "few": "{n} uzavírky",
+          "many": "{n} uzavírky",
+          "other": "{n} uzavírek"
+        },
+        "jams": {
+          "one": "{n} kolona nebo nehoda",
+          "few": "{n} kolony a nehody",
+          "many": "{n} kolony a nehody",
+          "other": "{n} kolon a nehod"
+        },
+        "roadworks": {
+          "one": "{n} práce na silnici",
+          "few": "{n} práce na silnici",
+          "many": "{n} práce na silnici",
+          "other": "{n} prací na silnici"
+        }
+      },
+      "zero": {
+        "closures": [
+          "uzavírky"
+        ],
+        "jams": [
+          "kolony",
+          "nehody"
+        ],
+        "roadworks": [
+          "práce na silnici"
+        ]
+      },
+      "list": "disjunction",
+      "some": "{counts} {ring}",
+      "none": "žádné {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "{ring} žádné uzavírky, kolony, nehody ani práce na silnici",
       "clear": "v okruhu {d} není hlášena žádná uzavírka ani kolona",
       "kind": {
         "closure": "Uzavírka",

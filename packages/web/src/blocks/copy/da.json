@@ -898,7 +898,37 @@
       "clear": "ingen uvejrsvarsel"
     },
     "roads": {
-      "counts": "spærringer: {c} · køer og ulykker: {j} · vejarbejder: {w} {d}",
+      "n": {
+        "closures": {
+          "one": "{n} spærring",
+          "other": "{n} spærringer"
+        },
+        "jams": {
+          "one": "{n} kø eller ulykke",
+          "other": "{n} køer og ulykker"
+        },
+        "roadworks": {
+          "one": "{n} vejarbejde",
+          "other": "{n} vejarbejder"
+        }
+      },
+      "zero": {
+        "closures": [
+          "spærringer"
+        ],
+        "jams": [
+          "køer",
+          "ulykker"
+        ],
+        "roadworks": [
+          "vejarbejder"
+        ]
+      },
+      "list": "disjunction",
+      "some": "{counts} {ring}",
+      "none": "ingen {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "ingen spærringer, køer, ulykker eller vejarbejder {ring}",
       "clear": "ingen spærring eller kø meldt inden for {d}",
       "kind": {
         "closure": "Spærring",

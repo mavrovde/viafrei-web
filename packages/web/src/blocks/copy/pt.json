@@ -899,7 +899,37 @@
       "clear": "nenhum aviso de mau tempo"
     },
     "roads": {
-      "counts": "cortes: {c} · filas e acidentes: {j} · obras: {w} {d}",
+      "n": {
+        "closures": {
+          "one": "{n} corte",
+          "other": "{n} cortes"
+        },
+        "jams": {
+          "one": "{n} fila ou acidente",
+          "other": "{n} filas e acidentes"
+        },
+        "roadworks": {
+          "one": "{n} obra",
+          "other": "{n} obras"
+        }
+      },
+      "zero": {
+        "closures": [
+          "cortes"
+        ],
+        "jams": [
+          "filas",
+          "acidentes"
+        ],
+        "roadworks": [
+          "obras"
+        ]
+      },
+      "list": "disjunction",
+      "some": "{counts} {ring}",
+      "none": "sem {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "sem cortes, filas, acidentes nem obras {ring}",
       "clear": "nenhum corte nem fila comunicados num raio de {d}",
       "kind": {
         "closure": "Corte",

@@ -926,7 +926,40 @@
       "clear": "nicio avertizare de vreme severă"
     },
     "roads": {
-      "counts": "{c} închideri · {j} ambuteiaje și accidente · {w} lucrări {d}",
+      "n": {
+        "closures": {
+          "one": "{n} închidere",
+          "few": "{n} închideri",
+          "other": "{n} de închideri"
+        },
+        "jams": {
+          "one": "{n} ambuteiaj sau accident",
+          "few": "{n} ambuteiaje și accidente",
+          "other": "{n} de ambuteiaje și accidente"
+        },
+        "roadworks": {
+          "one": "{n} lucrare",
+          "few": "{n} lucrări",
+          "other": "{n} de lucrări"
+        }
+      },
+      "zero": {
+        "closures": [
+          "închideri"
+        ],
+        "jams": [
+          "ambuteiaje",
+          "accidente"
+        ],
+        "roadworks": [
+          "lucrări"
+        ]
+      },
+      "list": "disjunction",
+      "some": "{counts} {ring}",
+      "none": "nu sunt {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "{ring} nu sunt închideri, ambuteiaje, accidente sau lucrări",
       "clear": "nicio închidere sau ambuteiaj raportat pe o rază de {d}",
       "kind": {
         "closure": "Închidere",

@@ -11,7 +11,9 @@
  *  - both paths render the same page and the same place cards.
  * The recorded Köln answers (`api-snapshots/`) with the proposal's SYNTHETIC register record, as `station-page-13`.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { withAgentClass } from "../src/lib/agent-class.js";
+import { expectFrames, expectTownCards } from "./object-cards-check.js";
 import { all } from "@viafrei/design/testing";
 import { createApiCache, createApiLimiter, type ApiLane, type ApiLimiter } from "../src/api/cache.js";
 import { PLACE_CARDS_BUNDLE_PERMITS } from "../src/blocks/place-cards.js";
@@ -182,5 +184,33 @@ describe("one station page's reads and permits", () => {
     expect(r.location).not.toBeNull();
     expect(r.nearby).not.toBeNull();
     expect(m.calls.filter((c) => c.operationId === "describeLocation" || c.operationId === "listNearby")).toHaveLength(2);
+  });
+});
+
+describe("owner 2026-12-21: the station page's cards", () => {
+  it("WEB_PLACE_CARDS_LATER 1: anyone but a verified crawler gets the frames, and the page asks no card read", async () => {
+    vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
+    try {
+      const { m, a } = await run(true);
+      if (a.area.kind !== "ok") throw new Error(a.area.kind);
+      expectFrames(m.calls, a.area.html, ["listRoadConditions"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("WEB_TOWN_CARDS 1: a verified crawler's page asks the town's cards with its Gemeinde page's bundle, every point card at the station", async () => {
+    vi.stubEnv("WEB_TOWN_CARDS", "1");
+    try {
+      const { m, a } = await withAgentClass("search", () => run(true));
+      if (a.area.kind !== "ok") throw new Error(a.area.kind);
+      const at = m.calls.find((c) => c.operationId === "listRoadConditions")!.url.searchParams.get("at")!;
+      expect(m.calls.find((c) => c.operationId === "describeLocation")!.url.searchParams.get("at")).toBe(at);
+      const slug = m.calls.find((c) => c.operationId === "listPlaceCards")!.url.searchParams.get("place")!;
+      expectTownCards(m.calls, at, slug);
+      expect(a.area.html).toMatch(new RegExp(`id="pcard-warnings"[^]*?<a class="pcard__at" href="/de/place/${slug}">`, "u"));
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

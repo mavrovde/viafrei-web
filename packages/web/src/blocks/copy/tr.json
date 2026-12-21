@@ -898,7 +898,37 @@
       "clear": "kötü hava uyarısı yok"
     },
     "roads": {
-      "counts": "{c} kapanış · {j} trafik sıkışıklığı ve kaza · {w} yol çalışması {d}",
+      "n": {
+        "closures": {
+          "one": "{n} kapanış",
+          "other": "{n} kapanış"
+        },
+        "jams": {
+          "one": "{n} trafik sıkışıklığı veya kaza",
+          "other": "{n} trafik sıkışıklığı ve kaza"
+        },
+        "roadworks": {
+          "one": "{n} yol çalışması",
+          "other": "{n} yol çalışması"
+        }
+      },
+      "zero": {
+        "closures": [
+          "kapanış"
+        ],
+        "jams": [
+          "trafik sıkışıklığı",
+          "kaza"
+        ],
+        "roadworks": [
+          "yol çalışması"
+        ]
+      },
+      "list": "disjunction",
+      "some": "{ring} {counts}",
+      "none": "{kinds} yok",
+      "both": "{some}; {none}",
+      "allNone": "{ring} kapanış, trafik sıkışıklığı, kaza veya yol çalışması yok",
       "clear": "{d} yarıçapında bildirilmiş kapanış veya sıkışıklık yok",
       "kind": {
         "closure": "Kapanış",

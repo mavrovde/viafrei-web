@@ -899,7 +899,37 @@
       "clear": "ningún aviso de temporal"
     },
     "roads": {
-      "counts": "cierres: {c} · atascos y accidentes: {j} · obras: {w} {d}",
+      "n": {
+        "closures": {
+          "one": "{n} cierre",
+          "other": "{n} cierres"
+        },
+        "jams": {
+          "one": "{n} atasco o accidente",
+          "other": "{n} atascos y accidentes"
+        },
+        "roadworks": {
+          "one": "{n} obra",
+          "other": "{n} obras"
+        }
+      },
+      "zero": {
+        "closures": [
+          "cierres"
+        ],
+        "jams": [
+          "atascos",
+          "accidentes"
+        ],
+        "roadworks": [
+          "obras"
+        ]
+      },
+      "list": "disjunction",
+      "some": "{counts} {ring}",
+      "none": "sin {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "sin cierres, atascos, accidentes ni obras {ring}",
       "clear": "ningún cierre ni atasco notificado en un radio de {d}",
       "kind": {
         "closure": "Cierre",
