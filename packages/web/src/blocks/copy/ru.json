@@ -975,11 +975,18 @@
         }
       },
       "zero": {
-        "closures": "перекрытий",
-        "jams": "пробок и аварий",
-        "roadworks": "ремонтов"
+        "closures": [
+          "перекрытий"
+        ],
+        "jams": [
+          "пробок",
+          "аварий"
+        ],
+        "roadworks": [
+          "ремонтов"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "conjunction",
       "some": "{counts} {ring}",
       "none": "{kinds} нет",
       "both": "{some}; {none}",

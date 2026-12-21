@@ -15,17 +15,17 @@ describe("the roads card's summary", () => {
     expect(roadsSummary("ru", all(0, 0, 2), D)).toBe("2 ремонта в радиусе 5,0 km; перекрытий, пробок и аварий нет");
     expect(roadsSummary("ru", all(0, 0, 0), D)).toBe("в радиусе 5,0 km нет перекрытий, пробок, аварий и ремонтов");
     expect(roadsSummary("ru", all(1, 5, 21), D)).toBe("1 перекрытие, 5 пробок и аварий, 21 ремонт в радиусе 5,0 km");
-    expect(roadsSummary("ru", all(3, 0, 0), D)).toBe("3 перекрытия в радиусе 5,0 km; пробок и аварий, ремонтов нет");
-    expect(roadsSummary("ru", all(0, 1, 0), D)).toBe("1 пробка или авария в радиусе 5,0 km; перекрытий, ремонтов нет");
+    expect(roadsSummary("ru", all(3, 0, 0), D)).toBe("3 перекрытия в радиусе 5,0 km; пробок, аварий и ремонтов нет");
+    expect(roadsSummary("ru", all(0, 1, 0), D)).toBe("1 пробка или авария в радиусе 5,0 km; перекрытий и ремонтов нет");
     expect(roadsSummary("ru", all(2, 0, 11), D)).toBe("2 перекрытия, 11 ремонтов в радиусе 5,0 km; пробок и аварий нет");
   });
 
   it("de and en: every combination", () => {
-    expect(roadsSummary("de", all(0, 0, 2), D)).toBe("2 Baustellen im Umkreis von 5,0 km; keine Sperrungen, Staus und Unfälle");
+    expect(roadsSummary("de", all(0, 0, 2), D)).toBe("2 Baustellen im Umkreis von 5,0 km; keine Sperrungen, Staus oder Unfälle");
     expect(roadsSummary("de", all(1, 1, 1), D)).toBe("1 Sperrung, 1 Stau oder Unfall, 1 Baustelle im Umkreis von 5,0 km");
     expect(roadsSummary("de", all(0, 0, 0), D)).toBe("im Umkreis von 5,0 km keine Sperrungen, Staus, Unfälle oder Baustellen");
     expect(roadsSummary("de", all(2, 3, 0), D)).toBe("2 Sperrungen, 3 Staus und Unfälle im Umkreis von 5,0 km; keine Baustellen");
-    expect(roadsSummary("en", all(1, 0, 0), D)).toBe("1 closure within 5,0 km; no jams and accidents, roadworks");
+    expect(roadsSummary("en", all(1, 0, 0), D)).toBe("1 closure within 5,0 km; no jams, accidents or roadworks");
     expect(roadsSummary("en", all(2, 4, 6), D)).toBe("2 closures, 4 jams and accidents, 6 roadworks within 5,0 km");
     expect(roadsSummary("en", all(0, 0, 0), D)).toBe("no closures, jams, accidents or roadworks within 5,0 km");
     expect(roadsSummary("en", all(0, 1, 3), D)).toBe("1 jam or accident, 3 roadworks within 5,0 km; no closures");

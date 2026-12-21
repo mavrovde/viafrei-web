@@ -914,11 +914,18 @@
         }
       },
       "zero": {
-        "closures": "chiusure",
-        "jams": "code né incidenti",
-        "roadworks": "cantieri"
+        "closures": [
+          "chiusure"
+        ],
+        "jams": [
+          "code",
+          "incidenti"
+        ],
+        "roadworks": [
+          "cantieri"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
       "none": "nessuna segnalazione di {kinds}",
       "both": "{some}; {none}",

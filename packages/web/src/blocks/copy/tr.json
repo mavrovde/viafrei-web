@@ -913,11 +913,18 @@
         }
       },
       "zero": {
-        "closures": "kapanış",
-        "jams": "trafik sıkışıklığı ve kaza",
-        "roadworks": "yol çalışması"
+        "closures": [
+          "kapanış"
+        ],
+        "jams": [
+          "trafik sıkışıklığı",
+          "kaza"
+        ],
+        "roadworks": [
+          "yol çalışması"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{ring} {counts}",
       "none": "{kinds} yok",
       "both": "{some}; {none}",

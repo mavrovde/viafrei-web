@@ -975,11 +975,18 @@
         }
       },
       "zero": {
-        "closures": "zamknięć",
-        "jams": "korków i wypadków",
-        "roadworks": "robót drogowych"
+        "closures": [
+          "zamknięć"
+        ],
+        "jams": [
+          "korków",
+          "wypadków"
+        ],
+        "roadworks": [
+          "robót drogowych"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
       "none": "brak {kinds}",
       "both": "{some}; {none}",

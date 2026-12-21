@@ -23,7 +23,7 @@ import type { Lang } from "../site/pages.js";
 import { isEnergySlug } from "../site/energy.js";
 import { isStationSlug } from "../site/stations.js";
 import type { ApiCache } from "../api/cache.js";
-import { currentAgentClass } from "./agent-class.js";
+import { AGENT_CLASS_HEADER, currentAgentClass } from "./agent-class.js";
 import { personAsks } from "./fuel-refresh.js";
 import { fuelAnswer } from "./fuel-fragment.js";
 import { areaError, type ObjectArea } from "./object-area.js";
@@ -33,7 +33,7 @@ import { readSetting, SETTINGS } from "./settings.js";
 import { withRefreshHooks } from "./card-hooks.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { gemeindeOfPoint } from "../blocks/place-fuel.js";
-import { OWN_POINT_CARDS, PLACE_CARDS_BUNDLE, placeCardFramesHtml, placeCardsArea, readObjectCardsBundle, STATION_CARDS_OPEN, type PointGemeinde } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, townCardsOn, placeCardFramesHtml, placeCardsArea, readObjectCardsBundle, STATION_CARDS_OPEN, type PointGemeinde } from "../blocks/place-cards.js";
 
 /** The fragment's path on this origin. */
 export const PLACE_CARDS_LATER_PATH = "/fragment/place-cards";
@@ -60,6 +60,9 @@ export type CardsLaterAsk = {
 const LABEL_MAX = SETTINGS.placeCardsLaterLabelMax;
 /** The most characters of the forwarded charging filter. */
 const EV_MAX = SETTINGS.placeCardsLaterEvMax;
+/** The most decimal places of the fragment's point (the pages send five): a longer coordinate is rounded to it. */
+const AT_DECIMALS = SETTINGS.placeCardsLaterAtDecimals;
+const roundedAt = (at: string): string => at.split(",").map((x) => ((x.split(".")[1] ?? "").length > AT_DECIMALS ? Number(x).toFixed(AT_DECIMALS) : x)).join(",");
 const POINT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
 
 /** Whether this request's document leaves its cards to the browser: everyone but a verified search engine or AI assistant. */
@@ -86,20 +89,20 @@ export function cardsLaterAskOf(url: URL): CardsLaterAsk | null {
   if (!isLang(lang) || !(CARDS_LATER_KINDS as readonly string[]).includes(kind) || !POINT.test(at) || label === "" || [...label].length > LABEL_MAX || ev.length > EV_MAX) return null;
   const k = kind as CardsLaterKind;
   if (own !== "" && !(k === "charging" ? isEnergySlug(own) : k === "station" ? isStationSlug(own) : false)) return null;
-  return { lang, kind: k, at, label, ...(own === "" ? {} : { own }), ...(ev === "" || k !== "station" ? {} : { ev }) };
+  return { lang, kind: k, at: roundedAt(at), label, ...(own === "" ? {} : { own }), ...(ev === "" || k !== "station" ? {} : { ev }) };
 }
 
 /** The document's around block when its cards are left to the browser: their frames, no read but the point's Gemeinde the page already holds. */
 export async function cardsLaterArea(a: CardsLaterAsk, place: Promise<PointGemeinde | null> | PointGemeinde | null): Promise<ObjectArea> {
   const g = await Promise.resolve(place).catch(() => null);
-  return { kind: "ok", html: placeCardFramesHtml(a.lang, cardsLaterQuery(a), { label: a.label, ...(g === null ? {} : { pageSlug: g.slug }) }) };
+  return { kind: "ok", html: placeCardFramesHtml(a.lang, cardsLaterQuery(a), { label: a.label, ...(g === null ? {} : { pageSlug: g.slug, ...(townCardsOn() ? { town: g.label } : {}) }) }) };
 }
 
 /** The area of `a` as its page renders it for a verified crawler: the point's Gemeinde, the bundle (or the single reads), the page's own options. */
 export async function cardsLaterRender(cache: ApiCache, a: CardsLaterAsk, o: { readonly timeoutMs: number; readonly cardsBundle?: boolean; readonly now?: () => Date }): Promise<ObjectArea> {
   const t = { timeoutMs: o.timeoutMs };
   const place = gemeindeOfPoint(cache, a.lang, a.at, { ...t, nearest: true });
-  const reads = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? await place.then((g) => readObjectCardsBundle(cache, a.lang, a.at, { ...t, ...(a.kind === "station" ? { own: OWN_POINT_CARDS.station } : {}), ...(g === null ? {} : { placeId: g.slug, town: g.label }) })) : undefined;
+  const reads = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? await place.then((g) => readObjectCardsBundle(cache, a.lang, a.at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) })) : undefined;
   const own = a.own === undefined ? {} : a.kind === "charging" ? { ownCharging: { slug: a.own } } : a.kind === "station" ? { ownStation: a.own } : {};
   const station = a.kind === "station" ? { open: STATION_CARDS_OPEN, chargingFilter: chargingFilterOf(new URLSearchParams(a.ev ?? "")) } : {};
   const area = await placeCardsArea(cache, a.lang, a.at, a.label, { ...t, place, ...own, ...station, ...(reads === undefined ? {} : { reads }), ...(o.now === undefined ? {} : { now: o.now() }) });
@@ -112,7 +115,9 @@ export async function placeCardsLaterRoute(req: Request, cache: ApiCache, o: { r
   if (req.method !== "GET" && req.method !== "HEAD") return fuelAnswer(405, "");
   const a = cardsLaterAskOf(new URL(req.url));
   if (a === null) return fuelAnswer(404, "");
-  if (!personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment")) return fuelAnswer(200, areaError(a.lang));
+  // as the fuel fragment asks (`fuelStationApiRoute`): no agent class the edge or nginx named, and a person's view
+  const person = (req.headers.get(AGENT_CLASS_HEADER) ?? "").trim() === "" && personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
+  if (!person) return fuelAnswer(200, areaError(a.lang));
   const area = await cardsLaterRender(cache, a, o);
   return area.kind === "ok" ? fuelAnswer(200, area.html) : fuelAnswer(503, "");
 }
@@ -122,7 +127,7 @@ const ANSWER_SHAPE = '^<section class="place(?: is-error)?" id="place-cards"';
 
 /**
  * The page's script: each later block (`section[data-vf-cards]`) asks its cards when it comes into view — never while
- * the page is hidden or prerendering — and is replaced by the answer whole, the cards the topic choice hid in the frame hidden again (`vf:swapped`, so the fuel prices, the SID
+ * the page is hidden or prerendering — and is replaced by the answer whole, the cards the topic choice hid in the frame hidden again (`vf:swapped`, then `vf:loaded` for the refresh timers and the station tabs; so the fuel prices, the SID
  * click and the desk take the new cards). A 5xx or no answer is asked again after each of `RETRY_WAITS_MS`; a 4xx or
  * the waits spent leave the error sentence the frame carries.
  */
@@ -133,7 +138,7 @@ export function placeCardsLaterScript(): string {
     `const shown=()=>${visible}?Promise.resolve():new Promise(r=>{const v=()=>{if(${visible}){document.removeEventListener("visibilitychange",v);document.removeEventListener("prerenderingchange",v);r()}};document.addEventListener("visibilitychange",v);document.addEventListener("prerenderingchange",v)});` +
     `const say=(s,l)=>{for(const p of s.querySelectorAll(".pcard__laterloading"))p.hidden=!l;for(const p of s.querySelectorAll(".pcard__laterjs"))p.hidden=l};` +
     `const ask=async(s,q,i)=>{let r=null;try{r=await fetch(P+"?"+q,{credentials:"same-origin",headers:{accept:"text/html"}})}catch(x){r=null}if(!s.isConnected)return;` +
-    `if(r&&r.status===200){const t=await r.text();if(!S.test(t)||/<script|javascript:/i.test(t)){say(s,false);return}if(!s.isConnected)return;const h=[...s.querySelectorAll("article.pcard[hidden]")].map(e=>e.id),p=s.parentNode;s.outerHTML=t;const n=p?p.querySelector("#place-cards"):null;if(n)for(const id of h){const e=n.querySelector("#"+id);if(e)e.hidden=true}try{document.dispatchEvent(new CustomEvent("vf:swapped"))}catch(x){}return}` +
+    `if(r&&r.status===200){const t=await r.text();if(!S.test(t)||/<script|javascript:/i.test(t)){say(s,false);return}if(!s.isConnected)return;const h=[...s.querySelectorAll("article.pcard[hidden]")].map(e=>e.id),p=s.parentNode;s.outerHTML=t;const n=p?p.querySelector("#place-cards"):null;if(n)for(const id of h){const e=n.querySelector("#"+id);if(e)e.hidden=true}try{document.dispatchEvent(new CustomEvent("vf:swapped"));document.dispatchEvent(new CustomEvent("vf:loaded"))}catch(x){}return}` +
     `if((r&&r.status<500)||i>=W.length){say(s,false);return}setTimeout(()=>{ask(s,q,i+1)},W[i])};` +
     `const one=s=>{const q=s.getAttribute("data-vf-cards")||"";if(!/^[A-Za-z0-9=&_.%+*-]+$/.test(q))return;const go=async()=>{await shown();say(s,true);ask(s,q,0)};if(typeof IntersectionObserver!=="function"){go();return}const v=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){v.disconnect();go()}});v.observe(s)};` +
     `for(const s of document.querySelectorAll("section[data-vf-cards]"))one(s)})();`

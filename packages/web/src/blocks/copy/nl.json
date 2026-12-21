@@ -913,11 +913,18 @@
         }
       },
       "zero": {
-        "closures": "afsluitingen",
-        "jams": "files en ongevallen",
-        "roadworks": "wegwerkzaamheden"
+        "closures": [
+          "afsluitingen"
+        ],
+        "jams": [
+          "files",
+          "ongevallen"
+        ],
+        "roadworks": [
+          "wegwerkzaamheden"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
       "none": "geen {kinds}",
       "both": "{some}; {none}",

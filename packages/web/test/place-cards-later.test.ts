@@ -55,6 +55,9 @@ describe("the ask's address", () => {
     expect(bad({ kind: "charging", own: "../x" })).toBeNull();
     // an own slug is only a charging site's or a station's
     expect(bad({ own: "koeln-hbf" })).toBeNull();
+    // the point is read to the pages' five places: a longer coordinate is rounded, a shorter one kept
+    expect(cardsLaterAskOf(new URL(url(cardsLaterQuery({ ...ASK, at: "50.941301,6.958099" }))))?.at).toBe("50.94130,6.95810");
+    expect(cardsLaterAskOf(new URL(url(cardsLaterQuery({ ...ASK, at: "50.9413,6.9581" }))))?.at).toBe("50.9413,6.9581");
   });
 });
 
@@ -80,6 +83,7 @@ describe("the frames", () => {
     expect(s).toContain("IntersectionObserver");
     expect(s).toContain("prerendering");
     expect(s).toContain("vf:swapped");
+    expect(s).toContain("vf:loaded");
     expect(s).toContain("article.pcard[hidden]");
     expect(() => new Script(s)).not.toThrow();
   });
@@ -104,6 +108,9 @@ describe("GET /fragment/place-cards", () => {
       ["HEAD", PERSON],
       ["GET", { ...PERSON, "sec-purpose": "prefetch" }],
       ["GET", { ...PERSON, "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" }],
+      // a request the edge classed (any agent class, as the fuel fragment refuses it)
+      ["GET", { ...PERSON, "x-vf-agent-class": "crawler" }],
+      ["GET", { ...PERSON, "x-vf-agent-class": "search" }],
     ] as const) {
       const { m, cache } = apiOf();
       const res = await placeCardsLaterRoute(new Request(url(cardsLaterQuery(ASK)), { method, headers }), cache, { timeoutMs: 5000 });
@@ -123,7 +130,7 @@ describe("GET /fragment/place-cards", () => {
     vi.stubGlobal("fetch", () => Promise.resolve(new Response(null, { status: 503 })));
     const r = await (GET as unknown as (c: unknown) => Promise<Response>)({ request: new Request(url(cardsLaterQuery(ASK)), { headers: BOT }) });
     expect(r.status).toBe(200);
-    const all = await (ALL as unknown as (c: unknown) => Response)({ request: new Request(url(""), { method: "PUT" }) });
+    const all = (ALL as unknown as (c: unknown) => Response)({ request: new Request(url(""), { method: "PUT" }) });
     expect(all.status).toBe(405);
     expect(all.headers.get("allow")).toBe("GET");
   });

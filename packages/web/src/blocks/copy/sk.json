@@ -970,11 +970,18 @@
         }
       },
       "zero": {
-        "closures": "uzávierky",
-        "jams": "kolóny a nehody",
-        "roadworks": "práce na ceste"
+        "closures": [
+          "uzávierky"
+        ],
+        "jams": [
+          "kolóny",
+          "nehody"
+        ],
+        "roadworks": [
+          "práce na ceste"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
       "none": "žiadne {kinds}",
       "both": "{some}; {none}",

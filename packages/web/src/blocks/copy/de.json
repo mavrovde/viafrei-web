@@ -913,11 +913,18 @@
         }
       },
       "zero": {
-        "closures": "Sperrungen",
-        "jams": "Staus und Unfälle",
-        "roadworks": "Baustellen"
+        "closures": [
+          "Sperrungen"
+        ],
+        "jams": [
+          "Staus",
+          "Unfälle"
+        ],
+        "roadworks": [
+          "Baustellen"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
       "none": "keine {kinds}",
       "both": "{some}; {none}",

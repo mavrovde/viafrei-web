@@ -944,11 +944,18 @@
         }
       },
       "zero": {
-        "closures": "zatvaranja",
-        "jams": "zastoja i nesreća",
-        "roadworks": "radova na cesti"
+        "closures": [
+          "zatvaranja"
+        ],
+        "jams": [
+          "zastoja",
+          "nesreća"
+        ],
+        "roadworks": [
+          "radova na cesti"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
       "none": "nema {kinds}",
       "both": "{some}; {none}",

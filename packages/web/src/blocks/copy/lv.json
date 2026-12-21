@@ -944,11 +944,18 @@
         }
       },
       "zero": {
-        "closures": "slēgšanu",
-        "jams": "sastrēgumu un negadījumu",
-        "roadworks": "ceļa darbu"
+        "closures": [
+          "slēgšanu"
+        ],
+        "jams": [
+          "sastrēgumu",
+          "negadījumu"
+        ],
+        "roadworks": [
+          "ceļa darbu"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{ring}: {counts}",
       "none": "nav {kinds}",
       "both": "{some}; {none}",

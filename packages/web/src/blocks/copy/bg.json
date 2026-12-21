@@ -913,11 +913,18 @@
         }
       },
       "zero": {
-        "closures": "затваряния",
-        "jams": "задръствания и катастрофи",
-        "roadworks": "ремонти"
+        "closures": [
+          "затваряния"
+        ],
+        "jams": [
+          "задръствания",
+          "катастрофи"
+        ],
+        "roadworks": [
+          "ремонти"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
       "none": "няма {kinds}",
       "both": "{some}; {none}",

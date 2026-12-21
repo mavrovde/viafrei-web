@@ -1,0 +1,107 @@
+/**
+ * Owner 2026-12-21, review 5: the cards' script RUN (the shipped string in a VM over a minimal page), not read: it asks
+ * the fragment at the section's address once the block is shown, swaps the section for the answer, hides again the
+ * cards the topic choice hid, then tells the page (`vf:swapped`, `vf:loaded`); a 5xx is asked again after each wait,
+ * a 4xx or a wrong shape leaves the frames with the error sentence.
+ */
+import { describe, expect, it } from "vitest";
+import { Script, createContext } from "node:vm";
+import { PLACE_CARDS_LATER_PATH, placeCardsLaterScript } from "../src/lib/place-cards-later.js";
+import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
+
+type El = { id: string; hidden: boolean };
+type Reply = { readonly status: number; readonly body?: string };
+
+function page(replies: Reply[], o: { readonly hiddenCard?: boolean } = {}) {
+  const events: string[] = [];
+  const fetched: string[] = [];
+  const timers: (() => void)[] = [];
+  const loading: El = { id: "", hidden: true };
+  const nojs: El = { id: "", hidden: false };
+  const warnings: El = { id: "pcard-warnings", hidden: o.hiddenCard === true };
+  // the cards the swapped-in section holds, by id
+  const swapped = new Map<string, El>([["pcard-warnings", { id: "pcard-warnings", hidden: false }], ["pcard-roads", { id: "pcard-roads", hidden: false }]]);
+  let html: string | null = null;
+  const parent = { querySelector: (sel: string) => (sel === "#place-cards" && html !== null ? { querySelector: (s: string) => swapped.get(s.slice(1)) ?? null } : null) };
+  const section = {
+    isConnected: true,
+    parentNode: parent,
+    getAttribute: (k: string) => (k === "data-vf-cards" ? "lang=de&kind=fuel&at=50.94130%2C6.95810&label=X" : null),
+    querySelectorAll: (sel: string) => (sel === ".pcard__laterloading" ? [loading] : sel === ".pcard__laterjs" ? [nojs] : sel === "article.pcard[hidden]" ? [warnings].filter((e) => e.hidden) : []),
+    set outerHTML(v: string) {
+      html = v;
+    },
+  };
+  const document = {
+    hidden: false,
+    prerendering: false,
+    querySelectorAll: (sel: string) => (sel === "section[data-vf-cards]" ? [section] : []),
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: (e: { type: string }) => {
+      events.push(e.type);
+      return true;
+    },
+  };
+  const fetch = (u: string) => {
+    fetched.push(u);
+    const r = replies.shift() ?? { status: 503 };
+    return Promise.resolve({ status: r.status, text: () => Promise.resolve(r.body ?? "") });
+  };
+  const ctx = createContext({
+    document,
+    fetch,
+    CustomEvent: class {
+      constructor(readonly type: string) {}
+    },
+    setTimeout: (f: () => void) => {
+      timers.push(f);
+      return 0;
+    },
+  });
+  new Script(placeCardsLaterScript()).runInContext(ctx);
+  const settle = async () => {
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+  };
+  return { events, fetched, timers, loading, nojs, swapped, html: () => html, settle };
+}
+
+const ANSWER = '<section class="place" id="place-cards"><article class="pcard" id="pcard-warnings"></article></section>';
+
+describe("the cards' script, run", () => {
+  it("asks the fragment at the section's address, swaps the section, hides again a card the topic choice hid, then vf:swapped and vf:loaded", async () => {
+    const p = page([{ status: 200, body: ANSWER }], { hiddenCard: true });
+    await p.settle();
+    expect(p.fetched).toEqual([`${PLACE_CARDS_LATER_PATH}?lang=de&kind=fuel&at=50.94130%2C6.95810&label=X`]);
+    expect(p.html()).toBe(ANSWER);
+    expect(p.swapped.get("pcard-warnings")!.hidden).toBe(true);
+    expect(p.swapped.get("pcard-roads")!.hidden).toBe(false);
+    expect(p.events).toEqual(["vf:swapped", "vf:loaded"]);
+  });
+
+  it("a 5xx is asked again after each wait, then the error sentence; nothing swapped, no event", async () => {
+    const p = page([]);
+    await p.settle();
+    for (let i = 0; i < RETRY_WAITS_MS.length; i++) {
+      expect(p.timers).toHaveLength(i + 1);
+      p.timers[i]!();
+      await p.settle();
+    }
+    expect(p.fetched).toHaveLength(RETRY_WAITS_MS.length + 1);
+    expect(p.html()).toBeNull();
+    expect(p.events).toEqual([]);
+    expect([p.loading.hidden, p.nojs.hidden]).toEqual([true, false]);
+  });
+
+  it("a 4xx, or an answer of the wrong shape or with a script, is not asked again and leaves the error sentence", async () => {
+    for (const r of [{ status: 404 }, { status: 200, body: "<div>x</div>" }, { status: 200, body: `${ANSWER}<script>x()</script>` }]) {
+      const p = page([r]);
+      await p.settle();
+      expect(p.fetched).toHaveLength(1);
+      expect(p.timers).toHaveLength(0);
+      expect(p.html()).toBeNull();
+      expect(p.events).toEqual([]);
+      expect([p.loading.hidden, p.nojs.hidden]).toEqual([true, false]);
+    }
+  });
+});

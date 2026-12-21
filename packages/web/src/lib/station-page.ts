@@ -12,7 +12,7 @@ import { stationAddress, stationPath } from "../site/stations.js";
 import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./station.js";
 import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
-import { OWN_POINT_CARDS, PLACE_CARDS_BUNDLE, placeCardsArea, readObjectCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, readObjectCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads } from "../blocks/place-cards.js";
 import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationFactsOf, stationNameHtml, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml, type StationSections } from "../blocks/station-page.js";
 import { stationHeadOf } from "./station-head.js";
@@ -192,7 +192,7 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   // bundled: the cards are one read, asked as soon as the point's Gemeinde is known; its nearby card is the station's own
   // owner 2026-12-21: anyone but a verified crawler gets the area cards in the browser (`lib/place-cards-later.ts`): no bundle here
   const later = cardsLater();
-  const bundle = at === null || later || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : location.then(placeOf).then((g) => readObjectCardsBundle(api.cache, lang, at, { ...t, own: OWN_POINT_CARDS.station, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
+  const bundle = at === null || later || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : location.then(placeOf).then((g) => readObjectCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
   const reading = readStationParts(api.cache, lang, a.slug, { ...t, at, eva: h.eva, filter, ev: chargingFilterOf(params), now, location, ...(bundle === undefined ? {} : { nearby: bundle.then((c) => c.nearby) }) });
   // the cards link the page of the station's Gemeinde from the one description of the point
   const place = bundle === undefined ? reading.then((x) => placeOf(x.location)) : location.then(placeOf);

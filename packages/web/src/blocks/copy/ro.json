@@ -944,13 +944,20 @@
         }
       },
       "zero": {
-        "closures": "nicio închidere",
-        "jams": "niciun ambuteiaj sau accident",
-        "roadworks": "nicio lucrare"
+        "closures": [
+          "închideri"
+        ],
+        "jams": [
+          "ambuteiaje",
+          "accidente"
+        ],
+        "roadworks": [
+          "lucrări"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
-      "none": "{kinds}",
+      "none": "nu sunt {kinds}",
       "both": "{some}; {none}",
       "allNone": "{ring} nu sunt închideri, ambuteiaje, accidente sau lucrări",
       "clear": "nicio închidere sau ambuteiaj raportat pe o rază de {d}",

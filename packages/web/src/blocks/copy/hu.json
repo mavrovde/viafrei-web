@@ -913,11 +913,18 @@
         }
       },
       "zero": {
-        "closures": "lezárás",
-        "jams": "dugó és baleset",
-        "roadworks": "útépítés"
+        "closures": [
+          "lezárás"
+        ],
+        "jams": [
+          "dugó",
+          "baleset"
+        ],
+        "roadworks": [
+          "útépítés"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{ring} {counts}",
       "none": "nincs {kinds}",
       "both": "{some}; {none}",

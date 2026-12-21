@@ -970,11 +970,18 @@
         }
       },
       "zero": {
-        "closures": "uždarymų",
-        "jams": "spūsčių ir eismo įvykių",
-        "roadworks": "kelio darbų"
+        "closures": [
+          "uždarymų"
+        ],
+        "jams": [
+          "spūsčių",
+          "eismo įvykių"
+        ],
+        "roadworks": [
+          "kelio darbų"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{ring}: {counts}",
       "none": "{kinds} nėra",
       "both": "{some}; {none}",

@@ -975,11 +975,18 @@
         }
       },
       "zero": {
-        "closures": "перекриттів",
-        "jams": "заторів і аварій",
-        "roadworks": "ремонтів"
+        "closures": [
+          "перекриттів"
+        ],
+        "jams": [
+          "заторів",
+          "аварій"
+        ],
+        "roadworks": [
+          "ремонтів"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "conjunction",
       "some": "{counts} {ring}",
       "none": "{kinds} немає",
       "both": "{some}; {none}",

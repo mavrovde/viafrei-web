@@ -914,11 +914,18 @@
         }
       },
       "zero": {
-        "closures": "cierres",
-        "jams": "atascos ni accidentes",
-        "roadworks": "obras"
+        "closures": [
+          "cierres"
+        ],
+        "jams": [
+          "atascos",
+          "accidentes"
+        ],
+        "roadworks": [
+          "obras"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
       "none": "sin {kinds}",
       "both": "{some}; {none}",

@@ -913,11 +913,18 @@
         }
       },
       "zero": {
-        "closures": "spærringer",
-        "jams": "køer og ulykker",
-        "roadworks": "vejarbejder"
+        "closures": [
+          "spærringer"
+        ],
+        "jams": [
+          "køer",
+          "ulykker"
+        ],
+        "roadworks": [
+          "vejarbejder"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
       "none": "ingen {kinds}",
       "both": "{some}; {none}",

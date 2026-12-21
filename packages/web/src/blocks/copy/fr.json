@@ -914,13 +914,20 @@
         }
       },
       "zero": {
-        "closures": "aucune fermeture",
-        "jams": "aucun bouchon ni accident",
-        "roadworks": "aucun chantier"
+        "closures": [
+          "fermetures"
+        ],
+        "jams": [
+          "bouchons",
+          "accidents"
+        ],
+        "roadworks": [
+          "travaux"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
-      "none": "{kinds}",
+      "none": "aucun signalement de {kinds}",
       "both": "{some} ; {none}",
       "allNone": "aucune fermeture, aucun bouchon, accident ni chantier {ring}",
       "clear": "aucune fermeture ni aucun bouchon signalé dans un rayon de {d}",

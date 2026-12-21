@@ -913,11 +913,18 @@
         }
       },
       "zero": {
-        "closures": "κλεισίματα",
-        "jams": "μποτιλιαρίσματα και ατυχήματα",
-        "roadworks": "έργα"
+        "closures": [
+          "κλεισίματα"
+        ],
+        "jams": [
+          "μποτιλιαρίσματα",
+          "ατυχήματα"
+        ],
+        "roadworks": [
+          "έργα"
+        ]
       },
-      "pair": "{a}, {b}",
+      "list": "disjunction",
       "some": "{counts} {ring}",
       "none": "χωρίς {kinds}",
       "both": "{some}· {none}",
