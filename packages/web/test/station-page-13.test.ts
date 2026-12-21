@@ -144,7 +144,7 @@ describe("the station page from the API", () => {
     expect(q("listNearby")).toEqual([]);
     expect(q("listPlaceCards")).toEqual(["/v1/place-cards?at=50.94181%2C6.95761&lang=de"]);
     expect(q("describeLocation")).toEqual(["/v1/location?at=50.94181%2C6.95761&lang=de"]);
-    expect(q("listStations")).toEqual(["/v1/stations?at=50.94181%2C6.95761&radius_m=25000&limit=60&railway=true&lang=de"]);
+    expect(q("listStations")).toEqual(["/v1/stations?at=50.94181%2C6.95761&radius_m=25000&limit=9&railway=true&lang=de"]);
     expect(q("listStationFacilities")).toEqual([`/v1/stations/koeln-hbf/facilities?limit=${String(STATION_LIMITS.lifts)}&lang=de`]);
     // DB's train board is read for its interchange alone (the lines here), one departure, the least it lists
     expect(q("getTrainBoard")).toEqual(["/v1/train-boards/8000207?limit=1&lang=de"]);
