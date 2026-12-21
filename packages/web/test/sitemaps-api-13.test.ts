@@ -217,7 +217,7 @@ describe("the sitemap routes", () => {
   it("robots.txt is the same with the switch on: the de and en files, the parted kinds by their kind index alone", () => {
     const on = robotsBody({ VIAFREI_API_URL: API_BASE });
     expect(on).toBe(robotsBody({}));
-    expect(on.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(19);
+    expect(on.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(21); // the fuel indexes since the owner ruling 2026-12-21 (supersedes #1167 S1)
     expect(on).not.toMatch(/Sitemap: .*(?:energy|-\d+\.xml$)/mu);
   });
 

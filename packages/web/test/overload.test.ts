@@ -747,7 +747,7 @@ describe("#1205: a sitemap the digest did not answer serves its last list, never
     // the parted kinds (owner 2026-12-21; #49 A had retired the charging parts): one `[file]` route each, answering
     // through `partedRoute`, whose index and part answers go through sitemapAnswer
     const parted = readdirSync(dir).filter((f) => /^sitemap-\w+-\[file\]\.xml\.ts$/.test(f));
-    expect(parted.sort()).toEqual(["sitemap-charging-[file].xml.ts", "sitemap-stops-[file].xml.ts"]);
+    expect(parted.sort()).toEqual(["sitemap-charging-[file].xml.ts", "sitemap-fuel-[file].xml.ts", "sitemap-stops-[file].xml.ts"]);
     for (const f of parted) expect(readFileSync(join(dir, f), "utf8"), f).toMatch(/export const GET: APIRoute = partedRoute\("\w+"\);/);
     const parts = readFileSync(join(REPO, "packages/web/src/lib/sitemap-parts.ts"), "utf8");
     expect(parts.match(/return sitemapAnswer\(/g)?.length).toBeGreaterThanOrEqual(2);

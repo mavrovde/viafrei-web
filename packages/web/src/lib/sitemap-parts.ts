@@ -1,7 +1,7 @@
 /**
- * The parted sitemaps (owner 2026-12-21): every charging site page and every stop page around a station that answers
- * 200, in de and en, from viafrei-api's GET /v1/catalogue/{kind} (kinds `charging`, `stops`; `fuel` is read and written
- * the same way but served by no route while #1167 S1 stands, see `SITEMAP_PART_KINDS`). The shape is `site/sitemaps.ts`'s rule: `/sitemap-<kind>-<lang>.xml` is always an index of the numbered
+ * The parted sitemaps (owner 2026-12-21): every charging site page, every fuel station page (owner ruling 2026-12-21,
+ * supersedes #1167 S1) and every stop page around a station that answers 200, in de and en, from viafrei-api's
+ * GET /v1/catalogue/{kind} (kinds `charging`, `fuel`, `stops`). The shape is `site/sitemaps.ts`'s rule: `/sitemap-<kind>-<lang>.xml` is always an index of the numbered
  * urlset parts `/sitemap-<kind>-<lang>-<n>.xml`, and `/sitemap-index.xml` names the parts, never the kind index.
  *
  * - **One part, one read**: part n is the catalogue page of `SITEMAP_PART_MAX_URLS` records at the catalogue's cursor

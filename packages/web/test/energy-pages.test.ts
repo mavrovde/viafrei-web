@@ -1,7 +1,7 @@
 /**
  * #1076: the fuel station and charging site pages in the shell — the address rule, the resolver (page / 404, never a 301 /
  * 503), the head read off the fragment, the person-gated prices (a crawler never asks a refresh), no energy sitemap
- * (#49 A: the charging part files retired; no fuel sitemap, #1167 S1) and the robots rule (the fuel
+ * (#49 A: the charging part files retired; listed again with the fuel ones, owner ruling 2026-12-21, supersedes #1167 S1) and the robots rule (the fuel
  * pages off the corpus crawlers, the charging pages not). Every digest answer is a stub: no network, no live provider.
  */
 import { describe, expect, it } from "vitest";
@@ -120,14 +120,14 @@ describe("#1076 the prices of one station: a person's view only (PF2/PF3), and a
   });
 });
 
-describe("the energy sitemaps: charging listed again (owner 2026-12-21, superseding #49 A), fuel never (#1167 S1)", () => {
-  it("robots.txt names the charging index in de and en and no fuel sitemap; one charging route, no fuel route", () => {
+describe("the energy sitemaps: charging listed again (owner 2026-12-21, superseding #49 A), fuel too (owner ruling 2026-12-21, supersedes #1167 S1)", () => {
+  it("robots.txt names the charging and fuel indexes in de and en; one charging route, one fuel route", () => {
     const named = [...ALL_SITEMAPS, ...indexFiles("2026-11-01", "2026-11-01", "2026-11-01", "2026-11-01").map((f) => f.path)];
-    expect(named.filter((p) => /fuel/.test(p))).toEqual([]);
+    expect(named.filter((p) => /fuel/.test(p))).toEqual(["/sitemap-fuel-de.xml", "/sitemap-fuel-en.xml"]);
     expect(named.filter((p) => /charging/.test(p))).toEqual(["/sitemap-charging-de.xml", "/sitemap-charging-en.xml"]);
-    expect(robotsTxt()).not.toMatch(/^Sitemap: .*fuel/mu);
+    expect(robotsTxt().match(/^Sitemap: .*fuel.*$/gmu)).toEqual(["Sitemap: https://viafrei.de/sitemap-fuel-de.xml", "Sitemap: https://viafrei.de/sitemap-fuel-en.xml"]);
     const routes = readdirSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", "pages"));
-    expect(routes.filter((f) => /^sitemap-(charging|fuel)/.test(f))).toEqual(["sitemap-charging-[file].xml.ts"]);
+    expect(routes.filter((f) => /^sitemap-(charging|fuel)/.test(f)).sort()).toEqual(["sitemap-charging-[file].xml.ts", "sitemap-fuel-[file].xml.ts"]);
   });
   it("a charging site's page still has its address in every language", () => {
     for (const l of LIVE_LANGS) expect(energyPath("charging", l, SLUG)).toBe(`/${l}/charging/${SLUG}`);

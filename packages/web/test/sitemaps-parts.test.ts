@@ -1,6 +1,6 @@
 /**
  * The parted sitemaps (owner 2026-12-21; `src/lib/sitemap-parts.ts`, the rule in `src/site/sitemaps.ts`): the charging
- * and stop pages in de and en (the fuel kind is built by the same reads but served by no route while #1167 S1 stands), read from GET /v1/catalogue/{kind} on the API mock (the kinds `fuel` and `stops`
+ * fuel station (owner ruling 2026-12-21, supersedes #1167 S1) and stop pages in de and en, read from GET /v1/catalogue/{kind} on the API mock (the kinds `fuel` and `stops`
  * are proposed: a SYNTHETIC answer in the catalogue's shape). Each kind file is an index of numbered urlset parts, the
  * site's index names the parts and never a kind index, a part is one catalogue page, a part past the last is a 404,
  * a list not given is the held body else the 503, never an empty urlset; the stop page is indexable.
@@ -17,6 +17,7 @@ import { stationStopPath } from "../src/lib/station-page.js";
 import { SLUG_MAX } from "../src/site/slug.js";
 import { robotsBody } from "../src/pages/robots.txt.js";
 import { GET as chargingRoute } from "../src/pages/sitemap-charging-[file].xml.js";
+import { GET as fuelRoute } from "../src/pages/sitemap-fuel-[file].xml.js";
 import { GET as stopsRoute } from "../src/pages/sitemap-stops-[file].xml.js";
 import { GET as indexRoute } from "../src/pages/sitemap-index.xml.js";
 import { API_BASE, createApiMock, problem, type ApiMock, type MockReply } from "./api-mock.js";
@@ -98,8 +99,9 @@ describe("the parted files' shape", () => {
     const lines = robotsBody({}).split("\n").filter((l) => l.startsWith("Sitemap: "));
     for (const k of SITEMAP_PART_KINDS) for (const l of SITEMAP_LANGS) expect(lines).toContain(`Sitemap: https://viafrei.de${partedSitemap(k, l)}`);
     expect(lines.filter((l) => /-\d+\.xml$/u.test(l))).toEqual([]);
-    expect(ALL_SITEMAPS.filter((p) => /charging|stops/u.test(p))).toHaveLength(4);
-    expect(ALL_SITEMAPS.filter((p) => /fuel/u.test(p))).toEqual([]);
+    expect(ALL_SITEMAPS.filter((p) => /charging|fuel|stops/u.test(p))).toHaveLength(6);
+    // owner ruling 2026-12-21 (supersedes #1167 S1): the fuel kind index in de and en, like the others
+    expect(ALL_SITEMAPS.filter((p) => /fuel/u.test(p))).toEqual(["/sitemap-fuel-de.xml", "/sitemap-fuel-en.xml"]);
     // a part's address never reads as an index (the submission tool refuses a urlset named so)
     expect(partSitemap("stops", "de", 3)).toBe("/sitemap-stops-de-3.xml");
     expect(partSitemap("stops", "de", 3)).not.toMatch(/index/u);
@@ -145,11 +147,12 @@ describe("parts and kind indexes from the catalogue", () => {
     expect(idx.text).toMatch(/sitemap-charging-de-2\.xml<\/loc><lastmod>2026-12-03/u);
   });
 
-  it("the routes: a kind index and its parts in de and en; fuel built by the same reads but served by no route (#1167 S1)", async () => {
-    expect(SITEMAP_PART_KINDS).toEqual(["charging", "stops"]);
-    const idx = await text(sitemapPartedIndex("fuel", "en", API_BASE));
+  it("the routes: a kind index and its parts in de and en; fuel served like the others (owner ruling 2026-12-21, supersedes #1167 S1), the pages' addresses alone", async () => {
+    expect(SITEMAP_PART_KINDS).toEqual(["charging", "fuel", "stops"]);
+    const idx = await text(fuelRoute(ctx("en")) as Promise<Response>);
     expect(locs(idx.text)).toEqual(["https://viafrei.de/sitemap-fuel-en-1.xml"]);
-    const part = await text(sitemapPart("fuel", "en", 1, API_BASE));
+    const part = await text(fuelRoute(ctx("en-1")) as Promise<Response>);
+    expect(days(part.text)).toEqual(["2026-12-01"]);
     expect(locs(part.text)).toEqual(["https://viafrei.de/en/fuel/aral-koeln-deutz", "https://viafrei.de/en/fuel/shell-bonn-sued"]);
     expect(part.text).not.toMatch(/tankerk(?:ö|oe)nig|MTS-K|fuel-price|\be10\b|diesel|price/iu);
     const stops = await text(stopsRoute(ctx("de-1")) as Promise<Response>);
@@ -158,7 +161,7 @@ describe("parts and kind indexes from the catalogue", () => {
   });
 
   it("another language, part 0, a leading zero or no number answer 404 before the API is asked", async () => {
-    for (const r of [chargingRoute, stopsRoute]) for (const f of ["fr", "fr-1", "xx", "de-0", "de-01", "de-a", ""]) expect(((await r(ctx(f))) as Response).status, f).toBe(404);
+    for (const r of [chargingRoute, fuelRoute, stopsRoute]) for (const f of ["fr", "fr-1", "xx", "de-0", "de-01", "de-a", ""]) expect(((await r(ctx(f))) as Response).status, f).toBe(404);
     expect(m.calls).toEqual([]);
   });
 
@@ -171,13 +174,13 @@ describe("parts and kind indexes from the catalogue", () => {
         expect(named).not.toContain(`https://viafrei.de${partedSitemap(k, l)}`);
       }
     }
-    expect(named.filter((u) => /fuel/u.test(u))).toEqual([]);
-    expect(named.filter((u) => /charging|stops/u.test(u)).every((u) => /-(?:de|en)-[1-9]\d*\.xml$/u.test(u))).toBe(true);
+    expect(named.filter((u) => /fuel/u.test(u))).toEqual(["https://viafrei.de/sitemap-fuel-de-1.xml", "https://viafrei.de/sitemap-fuel-en-1.xml"]);
+    expect(named.filter((u) => /charging|fuel|stops/u.test(u)).every((u) => /-(?:de|en)-[1-9]\d*\.xml$/u.test(u))).toBe(true);
   });
 
   it("the site's index with no catalogue leaves out the kinds it never read; once read, they stay named", async () => {
     respond = () => problem(503, "unavailable");
-    expect(locs((await text(indexRoute(ctx("de")) as Promise<Response>)).text).filter((u) => /charging|stops/u.test(u))).toEqual([]);
+    expect(locs((await text(indexRoute(ctx("de")) as Promise<Response>)).text).filter((u) => /charging|fuel|stops/u.test(u))).toEqual([]);
     respond = catalogueReply(ROWS);
     expect((await text(indexRoute(ctx("de")) as Promise<Response>)).text).toContain("sitemap-stops-en-1.xml");
     clearSitemapApiCache();
@@ -243,7 +246,7 @@ describe("de and en only (owner 2026-12-21)", () => {
 
   it("every other live language: the kind index and its parts answer 404 before the API is asked", async () => {
     expect(others.length).toBeGreaterThan(0);
-    for (const [name, route] of [["charging", chargingRoute], ["stops", stopsRoute]] as const)
+    for (const [name, route] of [["charging", chargingRoute], ["fuel", fuelRoute], ["stops", stopsRoute]] as const)
       for (const l of others) for (const f of [l, `${l}-1`, `${l}-2`]) expect(((await route(ctx(f))) as Response).status, `${name} ${f}`).toBe(404);
     expect(m.calls).toEqual([]);
   });
@@ -252,7 +255,7 @@ describe("de and en only (owner 2026-12-21)", () => {
     const robots = robotsBody({});
     const index = await text(indexRoute(ctx("de")) as Promise<Response>);
     expect(index.status).toBe(200);
-    for (const kind of ["charging", "stops"] as const) {
+    for (const kind of SITEMAP_PART_KINDS) {
       for (const l of SITEMAP_LANGS) {
         expect(robots).toContain(`Sitemap: https://viafrei.de${partedSitemap(kind, l)}`);
         expect(locs(index.text)).toContain(`https://viafrei.de${partSitemap(kind, l, 1)}`);

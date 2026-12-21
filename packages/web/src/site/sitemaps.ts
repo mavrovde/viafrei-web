@@ -26,7 +26,8 @@
  *     names their PARTS directly, never a kind index, since an index may not nest another (the protocol; the
  *     submission tool refuses it). A part's address carries no "index". Entries are address and lastmod only
  *     (`plainEntry`), as in every file that lists pages by the thousand; each page's alternates are in its head.
- *     The fuel station pages are held out of every sitemap while #1167 S1 stands (`SITEMAP_PART_KINDS`).
+ *     The fuel station pages are listed the same way, in de and en (owner ruling 2026-12-21, supersedes #1167 S1): the
+ *     files name each page's address and lastmod alone, never a price or other station data.
  *   - `/sitemap-index.xml` names every sitemap; `/sitemap-places.xml` (the
  *     address search engines already hold since #564) is an index of the place
  *     files. `/sitemap.xml` stays the one urlset of the page map in the sitemap
@@ -74,12 +75,11 @@ export const statesSitemap = (lang: Lang): `/${string}` => `/sitemap-states-${la
 /** A kind whose files would be parted: an index of numbered urlset parts (owner 2026-12-21). */
 export type SitemapPartKind = "charging" | "fuel" | "stops";
 /**
- * The parted kinds the site SERVES. `fuel` is built (`lib/sitemap-parts.ts` reads and writes it like the others) but
- * held out: #1167 S1 (data-steward 2026-11-04) rules that a list of every fuel station page is the public list of all
- * stations the MTS-K terms forbid, and `test/no-fuel-list-1167.test.ts` guards it. Serving it is adding "fuel" here and
- * its route file, once that ruling is lifted.
+ * The parted kinds the site serves, in de and en. `fuel` since the owner ruling 2026-12-21 (supersedes #1167 S1, which
+ * held the fuel station pages out of every list): its files name the pages' addresses and lastmod alone, and
+ * `test/no-fuel-list-1167.test.ts` guards that no price or other station data enters them.
  */
-export const SITEMAP_PART_KINDS: readonly SitemapPartKind[] = ["charging", "stops"];
+export const SITEMAP_PART_KINDS: readonly SitemapPartKind[] = ["charging", "fuel", "stops"];
 /** A parted kind's index in one language (`/sitemap-<kind>-<lang>.xml`), which robots.txt names. */
 export const partedSitemap = (kind: SitemapPartKind, lang: Lang): `/${string}` => `/sitemap-${kind}-${lang}.xml`;
 /** Part `n` (from 1) of a parted kind in one language (`/sitemap-<kind>-<lang>-<n>.xml`): a urlset. */
