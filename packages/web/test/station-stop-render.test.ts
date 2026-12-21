@@ -46,14 +46,16 @@ const render = async (lang: string, slug: string, stop: string): Promise<string>
   });
 };
 
+const canonical = (html: string): string | undefined => /<link rel="canonical" href="([^"]*)"/u.exec(html)?.[1];
+
 describe("the stop page is indexable (owner 2026-12-21)", () => {
   for (const lang of SITEMAP_LANGS) {
     it(`${lang}: rendered with its head, no robots meta, its own canonical`, async () => {
       const html = await render(lang, "koeln-hbf", "de-05315-11212");
-      expect(html, "rendered").toContain('class="stpage__lead"');
+      expect(html, "rendered").toMatch(/class="stpage__lead"/u);
       expect(html).not.toMatch(/<meta name="robots"/u);
       expect(html).not.toMatch(/noindex/u);
-      expect(html).toContain(`<link rel="canonical" href="${SITE_ORIGIN}/${lang}/station/koeln-hbf/stop/de-05315-11212"`);
+      expect(canonical(html)).toBe(`${SITE_ORIGIN}/${lang}/station/koeln-hbf/stop/de-05315-11212`);
     });
   }
 });

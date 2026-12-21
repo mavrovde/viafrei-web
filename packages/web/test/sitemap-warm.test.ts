@@ -95,6 +95,7 @@ describe("the warm-up gate", () => {
   });
 
   it("a parted build that throws is logged with its kind index, and counted as a file not built", async () => {
+    // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the parted build's non-Error branch is a case under test
     warmSitemaps(API, { preload: NO_PRELOAD, build: () => Promise.resolve(new Response("", { status: 200 })), buildParted: (kind, lang) => (kind === "charging" && lang === "en" ? Promise.reject(new Error("boom")) : kind === "stops" ? Promise.reject("not an error") : NO_PARTED(kind, lang)) });
     await vi.waitFor(() => expect(warmReady()).toBe(true));
     const parsed = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number; key?: string; msg?: string });
