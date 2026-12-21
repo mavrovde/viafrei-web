@@ -4,6 +4,7 @@
  * junctions; every outcome, the fragment contract the layout reads (`motorwayHeadOf`, `liftAmpel`, `filterCardsOf`),
  * no fuel datum anywhere, the 22 languages' words, and one generated golden.
  */
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { nowTitle, PAGE_HEAD_COPY, pageDescription } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
@@ -987,5 +988,101 @@ describe("every card lists every row it counts", () => {
     expect(lisOf(html, "speed")).toBe(33);
     // no "Gezeigt: n von m" line (the retired parking, OSM and charging caps)
     expect(html).not.toMatch(/Gezeigt: \d+ von \d+/u);
+  });
+});
+
+/**
+ * viafrei-api#111 K3 (owner, option a): the pages a visitor sees WITHOUT the SID acceptance are unchanged by the API's
+ * withholding (2.17.2, #497: no `accept_terms`, the SID family's sites carry `occupancy: null` and `termsRequired: true`).
+ *
+ * The recorded `listMotorwayParking` answer (and the exit page's `listParkingOptions`) holds NO SID site: every row is
+ * `termsRequired: false` from a non-SID family. So the API's withholding is the identity on it, and the page it writes is
+ * the generated golden byte for byte. That alone proves nothing about a SID site, so the second half adds one, and holds
+ * the page to depend on `termsRequired` alone: a withheld site (`occupancy: null`) writes the same bytes as the same site
+ * still carrying a reading, in every site language. No figure of a site behind the terms can reach the page, so the
+ * API withholding it changes no byte; and the gate is there (the page differs from one without the site).
+ */
+describe("api#111 K3: a page without the SID acceptance is unchanged by the API's withholding", () => {
+  type Rows = Record<string, unknown>[];
+  const SID_FAMILY = /sid/iu;
+  const isSid = (x: Record<string, unknown>): boolean => (typeof x["sourceFamily"] === "string" && SID_FAMILY.test(x["sourceFamily"])) || x["termsRequired"] === true;
+  /** The API's rule without `accept_terms`: a SID site keeps its row and loses its figure. */
+  const withheld = (body: { data: unknown }): { data: unknown } => ({ ...body, data: (body.data as Rows).map((x) => (isSid(x) ? { ...x, occupancy: null, termsRequired: true } : x)) });
+  const recorded = (id: string): { data: unknown; meta: Record<string, unknown> } => {
+    const s = snapshotOf(id);
+    if (s === undefined) throw new Error(`no recorded ${id}`);
+    return structuredClone(s);
+  };
+  const OPS = ["listMotorwayParking", "listParkingOptions"] as const;
+  const respondWith = (f: (id: (typeof OPS)[number]) => { data: unknown }) => Object.fromEntries(OPS.map((id) => [id, () => ok(f(id))]));
+  const golden = readFileSync(new URL("./__golden__/motorway-page-13.tsv", import.meta.url), "utf8").split("\n").filter((l) => l !== "");
+
+  it("the recorded parking answers carry no SID site, so the withheld form is the recorded one", () => {
+    for (const id of OPS) {
+      const rows = recorded(id).data as Rows;
+      expect(rows.length, id).toBeGreaterThan(0);
+      expect(rows.filter(isSid), id).toEqual([]);
+      expect(withheld(recorded(id)), id).toEqual(recorded(id));
+    }
+  });
+
+  it("de and en: the road and exit pages from the withheld answers are the generated golden, byte for byte", async () => {
+    const lines: string[] = [];
+    for (const lang of ["de", "en"] as const) {
+      const respond = respondWith((id) => withheld(recorded(id)));
+      const { r } = await page(lang, { offered: PROPOSED, respond });
+      lines.push(`${lang}\t${htmlOf(r).replace(/\n/gu, "\\n")}`);
+      const e = await page(lang, { offered: PROPOSED, respond }, "exit-115-passau-nord");
+      lines.push(`${lang}\texit\t${htmlOf(e.r).replace(/\n/gu, "\\n")}`);
+    }
+    expect(golden).toHaveLength(4);
+    expect(lines).toEqual(golden);
+  });
+
+  it.each([...LANGS])("%s: the road and exit pages from the withheld answers are the recorded answers' pages, byte for byte", async (lang: Lang) => {
+    for (const segment of [undefined, "exit-115-passau-nord"]) {
+      const before = htmlOf((await page(lang, { offered: PROPOSED }, segment)).r);
+      const after = htmlOf((await page(lang, { offered: PROPOSED, respond: respondWith((id) => withheld(recorded(id))) }, segment)).r);
+      expect(after, `${lang} ${segment ?? "road"}`).toBe(before);
+    }
+  });
+
+  it.each([...LANGS])("%s: a withheld SID site stands as a site with no reading, behind its gate", async (lang: Lang) => {
+    const base = recorded("listMotorwayParking");
+    const rows = base.data as Rows;
+    const truck = rows.find((x) => x["kind"] === "truck") ?? rows[0];
+    const reading = rows.map((x) => x["occupancy"]).find((o) => o !== null && typeof o === "object");
+    expect(truck).toBeDefined();
+    expect(reading).toBeDefined();
+    const sid = { ...truck, id: "sid:4711", name: "Rastanlage Sidfeld", kind: "truck", sourceFamily: "toll_collect_sid" };
+    const body = (x: Record<string, unknown>) => ({ ...base, data: [...rows, x] });
+    const htmlWith = async (b: { data: unknown } | null) => htmlOf((await page(lang, { offered: PROPOSED, ...(b === null ? {} : { respond: { listMotorwayParking: () => ok(b) } }) })).r);
+    // the card writes a site's row as mw-pk<its index in the answer>: the added site is the last one
+    const rowOf = (html: string): string => html.match(new RegExp(`<li id="mw-pk${String(rows.length)}">(?:(?!</li>).)*</li>`, "su"))?.[0] ?? "";
+    // the API's answer without accept_terms: the site's reading is withheld, whatever the store held
+    const withheldPage = await htmlWith(withheld(body({ ...sid, occupancy: reading, termsRequired: false })));
+    const plainPage = await htmlWith(body({ ...sid, occupancy: null, termsRequired: false }));
+    expect(rowOf(withheldPage), lang).not.toBe("");
+    expect(rowOf(withheldPage), lang).toBe(rowOf(plainPage));
+    // the gate names the withheld site; a page without the site has neither
+    expect(withheldPage).toContain('data-sid-ids="sid:4711"');
+    expect(all(plainPage, ".sid-gate")).toHaveLength(0);
+    expect(rowOf(await htmlWith(null))).toBe("");
+  });
+
+  it.each([...LANGS])("%s: a site behind the terms writes no figure even when the answer carries one", async (lang: Lang) => {
+    const base = recorded("listMotorwayParking");
+    const rows = base.data as Rows;
+    const truck = rows.find((x) => x["kind"] === "truck") ?? rows[0];
+    const reading = rows.map((x) => x["occupancy"]).find((o) => o !== null && typeof o === "object");
+    expect(reading).toBeDefined();
+    const sid = { ...truck, id: "sid:4711", name: "Rastanlage Sidfeld", kind: "truck", sourceFamily: "toll_collect_sid" };
+    const htmlWith = async (x: Record<string, unknown>) =>
+      htmlOf((await page(lang, { offered: PROPOSED, respond: { listMotorwayParking: () => ok({ ...base, data: [...rows, x] }) } })).r);
+    // the whole page, so the row, its chips and the card's count all hold: the figure the terms gate never reaches it
+    const leaked = await htmlWith({ ...sid, occupancy: reading, termsRequired: true });
+    expect(leaked, lang).toBe(await htmlWith({ ...sid, occupancy: null, termsRequired: true }));
+    // the same reading on a site no terms gate is written, so the comparison above is about a figure the card would show
+    expect(await htmlWith({ ...sid, occupancy: reading, termsRequired: false }), lang).not.toBe(await htmlWith({ ...sid, occupancy: null, termsRequired: false }));
   });
 });

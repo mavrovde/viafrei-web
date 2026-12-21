@@ -11,6 +11,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/blocks/place-cards.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
+import { parkingChargingCard } from "../src/blocks/station-page.js";
 import { t } from "../src/i18n/index.js";
 import { placeFuelScript } from "../src/lib/place-fuel.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
@@ -202,6 +203,23 @@ describe("the place cards from the API", () => {
     expect(all(html, ".pcard__list li").length).toBe(2);
     expect(all(html, ".pcard__state")).toEqual([]);
     expect(all(html, ".pcard__note").map(text)).toContain(BLOCKS_COPY.en.place.parking.noLive);
+  });
+
+  // viafrei-api#111: the parking and lorry rows (the place page, an exit's "In der Nähe" and the station page's parking half
+  // write them with one parkingRow) show no figure of a site behind the terms, whatever the answer carries
+  it.each([...LANGS])("%s: a site behind the terms writes no figure on the parking, lorry and station cards, even when the answer carries one", (lang: Lang) => {
+    const r = noOsm(snap("listParkingOptions"));
+    const rows = r.data as Record<string, unknown>[];
+    const reading = { state: "open", free: 987, total: 1000, observedAt: r.meta.generatedAt };
+    const sid = { ...rows[0], id: "sid:4711", kind: "truck", sourceFamily: "toll_collect_sid" };
+    const write = (x: Record<string, unknown>): string => {
+      const b = blockOf({ ...r, data: [x, ...rows.slice(1)] });
+      const reads: PlaceCardReads = { roads: null, weather: null, parking: b, lorry: b, charging: null, nearby: null, stops: null, speed: null, at: { lat: 50.94, lon: 6.9575 } };
+      return renderPlaceCards(lang, reads, { label: "Köln", slug: "koeln", now: NOW }) + parkingChargingCard(lang, b, null, NOW);
+    };
+    expect(write({ ...sid, occupancy: reading, termsRequired: true }), lang).toBe(write({ ...sid, occupancy: null, termsRequired: true }));
+    // the same reading on a site no terms gate is written, so the comparison above is about a figure the cards would show
+    expect(write({ ...sid, occupancy: reading, termsRequired: false }), lang).not.toBe(write({ ...sid, occupancy: null, termsRequired: false }));
   });
 
   it("row #32: the lorry card's withheld SID figures stand behind the click's gate (#707), with the point and the sites, no figure", () => {

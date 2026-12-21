@@ -73,6 +73,16 @@ export function blockReadOf(answer: CachedAnswer<unknown>): BlockRead | null {
 /** The instant the page is written at: the answer's own time plus how long the cache held it. */
 export const atOf = (r: BlockRead): Date => new Date(Date.parse(r.meta.generatedAt) + r.heldMs);
 
+/**
+ * A parking site's reading as a page may show it: none for a site behind the SID terms (`termsRequired`), whatever the
+ * answer carries, so every card writes it as a site with no reading and only the gate's click reveals a figure (#707).
+ * The click's own answer (`accept_terms`) carries `termsRequired: false`, so a revealed figure still shows.
+ */
+export function shownOccupancy(x: Readonly<Record<string, unknown>>): Record<string, unknown> | null {
+  const o = x["occupancy"];
+  return x["termsRequired"] === true || typeof o !== "object" || o === null || Array.isArray(o) ? null : (o as Record<string, unknown>);
+}
+
 /** The main app's `berlinWhen`: the Berlin clock time today, else the short date with it (and the year when another). */
 export function berlinWhen(lang: Lang, d: Date, now: Date): string {
   const day = berlinDayOf;

@@ -20,7 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { Attribution } from "../home/germany-now.js";
 import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
-import { atOf, berlinWhen, contextOf, sourcesFoot, speedRowsOn, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, shownOccupancy, sourcesFoot, speedRowsOn, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat, pluralRules } from "../lib/intl-formats.js";
@@ -285,7 +285,7 @@ function parkingRow(lang: Lang, x: Record<string, unknown>, index: number, js: r
   const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
   // the site's own name (#449): on a translated page its German kind word goes ("Rastplatz X" → "X"), the kind says it
   const name = facilityName(lang, str(x["name"]));
-  const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
+  const occ = shownOccupancy(x);
   const total = occ === null ? null : num(occ["total"]);
   const reading = readingHtml(lang, occ, now);
   const readingPart = reading.free ? `<span class="pk-free">${reading.html}</span>` : reading.html;
@@ -346,7 +346,7 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
   // D7 (O3, O4): the OpenStreetMap line and the § 4.6 offer when a listed site names something OpenStreetMap maps near it
   const nearCredit = ordered.some((x) => nearOf(x["nearbyAmenities"]).length > 0) ? creditsFor(lang, parking, OSM_FAMILIES) : "";
   const nearsrc = nearCredit === "" ? "" : `<div class="pcard__nearsrc">${nearCredit}${offerHtml(lang)}</div>`;
-  const chips = parkingChipsHtml(lang, ordered, (x) => readingHtml(lang, x["occupancy"], now).free && !parking.stale);
+  const chips = parkingChipsHtml(lang, ordered, (x) => readingHtml(lang, shownOccupancy(x), now).free && !parking.stale);
   // OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its line and the ODbL offer
   const osmAll = carParks !== null && isObj(carParks.data) ? arr(carParks.data["carParks"]).filter(isObj) : [];
   const osmRows = osmAll;
