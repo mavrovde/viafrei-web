@@ -1094,7 +1094,7 @@
     "stationsH1": "Gares en Allemagne",
     "crumbStations": "Gares",
     "stationTitle": "{name} : départs, voies, ascenseurs, perturbations – ViaFrei",
-    "stopTitle": "{stop} ({station}): départs maintenant – ViaFrei",
+    "stopTitle": "{stop} ({station}) : départs maintenant – ViaFrei",
     "stationDescription": "{name} : les prochains départs en direct avec leur voie, les ascenseurs et escaliers mécaniques en service, les quais de plain-pied, les équipements et les alentours – données ouvertes, avec source et date.",
     "crumbHome": "Accueil",
     "crumbMotorways": "Autoroutes",

@@ -77,8 +77,8 @@ describe("the committed lastmod map: its shape, on every run (#934)", () => {
 
   it("the hashed pages are every page of the map but the 404 and the News page, and the place and motorway pages, in every language", () => {
     const keys = Object.keys(live);
-    // seven pages of the map, the motorway index (#715), the station catalogue (#1041), the examples page (#747), the terms of use (#707), the Land index (#1074), the place pages and the motorway pages
-    expect(keys).toHaveLength(14 * LIVE_LANGS.length);
+    // seven pages of the map, the motorway index (#715), the station catalogue (#1041), the examples page (#747), the terms of use (#707), the Land index (#1074), the road hub (GSC 2026-12-21), the place pages and the motorway pages
+    expect(keys).toHaveLength(15 * LIVE_LANGS.length);
     expect(keys.some((k) => k.startsWith("news:") || k.startsWith("404:"))).toBe(false);
   });
 });

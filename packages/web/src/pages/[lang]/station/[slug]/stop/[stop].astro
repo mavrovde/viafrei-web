@@ -35,7 +35,7 @@ const key = Astro.params["stop"] ?? "";
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, stationStopPath(l, p?.slug ?? "", key)])) as Record<Lang, `/${string}`>;
 // #1182: the stop page opens like every page type (#1173): H1, then the fragment's first block when it carries one
 const lifted = liftPlaceFirst(p?.html ?? "");
-// owner 2026-12-21: a unique, evergreen head per stop (`stopMeta`): the stop with its station and what the page offers
+// 2026-12-21: a unique, evergreen head per stop (`stopMeta`), the page still `noindex, follow` (the sitemaps lane indexes stops)
 const meta = p === null ? { title: "", description: "" } : stopMeta(p.stop, p.station, lang);
 const pageCss = stationPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---

@@ -27,6 +27,13 @@
  * construction (`faqPrompts`). `test/live-examples.test.ts` (6) and
  * `test/structured-data.test.ts` hold every page and language to that.
  *
+ * ONE EXCEPTION (owner ruling of 2026-12-21, superseding #1167 S2 for this
+ * page alone): a fuel station's own page `/{lang}/fuel/<slug>` carries a
+ * `GasStation` node — its name, postal address and point, read off its page —
+ * and NOTHING of its prices: no `offers`, no price, no fuel kind, no hours
+ * (`energyJsonLd`; `test/energy-page-render-1167.test.ts`). The board page keeps
+ * no graph at all (`NO_JSON_LD`).
+ *
  * Every string comes from a source that is already true on prod: the copy
  * deck (the page's own title and description, `meta.ts`), the public
  * addresses (`endpoints.ts`) and the listings the developer page links. No

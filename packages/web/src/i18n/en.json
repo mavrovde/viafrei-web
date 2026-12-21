@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Motorways in Germany",
     "motorwaysLead": "Every motorway with its current reports. Pick one for jams, closures, roadworks and its route.",
     "stationsTitle": "Train stations in Germany: platforms, facilities – ViaFrei",
-    "stationsDescription": "Every Deutsche Bahn station: platforms with height and step-free access, facilities, mobility service and what is within 300 m – from open data.",
+    "stationsDescription": "Every Deutsche Bahn station: platforms with height and step-free access, facilities, mobility service and what is right around it – from open data.",
     "stationsH1": "Train stations in Germany",
     "crumbStations": "Stations",
     "stationTitle": "{name}: departures, platforms, lifts, disruptions – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "German states: motorways now, towns and facts – ViaFrei",
-    "description": "All 16 German states at a glance: closures, jams and roadworks on the motorways now, area, capital, neighbouring states and the largest towns.",
+    "description": "Every German state at a glance: closures, jams and roadworks on the motorways now, area, capital, neighbouring states and the largest towns.",
     "h1": "The 16 German states",
     "crumb": "States"
   },

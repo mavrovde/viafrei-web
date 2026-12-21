@@ -1,7 +1,8 @@
 ---
 /**
  * The road hub `/<lang>/road` (`lib/road-index.ts`): every road page the road catalogue lists, by Land; `?land=<key>`
- * is one Land's part (any query: `noindex, follow`, the bare hub its canonical). The trail home → the roads, the graph
+ * is one Land's part (any query: `noindex, follow`, the bare hub its canonical); a catalogue with no road page:
+ * `noindex, follow` too. Its own page id (`roads`, `site/pages.ts`), so it is in `/sitemap.xml` and unmeasured. The trail home → the roads, the graph
  * a WebPage and its BreadcrumbList. `no-store`, like every page reading a live list.
  */
 import Base from "./Base.astro";
@@ -13,6 +14,7 @@ import { LIVE_LANGS, type Lang } from "../site/pages.js";
 import { fitDescription, fitTitle } from "../site/meta.js";
 import { roadIndexJsonLd, roadsCrumbs } from "../site/structured-data.js";
 import { roadIndexHtml, roadIndexPath } from "../lib/road-index.js";
+import { isRoadId } from "../site/roads.js";
 import stationPageCss from "../styles/station-page.css?raw";
 
 interface Props {
@@ -22,6 +24,8 @@ interface Props {
   variant: boolean;
 }
 const { lang, ids, land, variant } = Astro.props;
+// a hub listing no road page says only that nothing is reported: kept out of the index, its links followed
+const empty = !ids.some(isRoadId);
 Astro.response.headers.set("Cache-Control", "no-store");
 const meta = { title: fitTitle(t(lang, "roadPages.title")), description: fitDescription(t(lang, "roadPages.description")) };
 const landName = land === null ? null : (landNameOf(lang, land) ?? land);
@@ -30,7 +34,7 @@ const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, roadIndexPath(l)
 const pageCss = stationPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
-<Base lang={lang} page="motorways" robots={variant ? "noindex, follow" : undefined} dynamic={{ ...meta, path: roadIndexPath(lang), alternates, jsonLd: roadIndexJsonLd(lang, meta) }}>
+<Base lang={lang} page="roads" robots={variant || empty ? "noindex, follow" : undefined} dynamic={{ ...meta, path: roadIndexPath(lang), alternates, jsonLd: roadIndexJsonLd(lang, meta) }}>
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={roadsCrumbs(lang)} />
   <PageHead h1={h1} />

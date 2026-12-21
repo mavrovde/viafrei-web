@@ -118,7 +118,7 @@ describe("the fuel page's words (data-steward ruling 2026-10-06)", () => {
     // #1043 (c): a stop around a station is a view of the station page, `noindex, follow` (no Tankerkönig datum, so no noarchive)
     expect(readFileSync(join(src, "pages", "[lang]", "station", "[slug]", "stop", "[stop].astro"), "utf8")).toContain('robots="noindex, follow"');
     // GSC 2026-12-21: the road hub's Land part (`?land=`, any query) is a variant, `noindex, follow` (no Tankerkönig datum, so no noarchive)
-    expect(readFileSync(join(src, "layouts", "RoadIndexPage.astro"), "utf8")).toContain('robots={variant ? "noindex, follow" : undefined}');
+    expect(readFileSync(join(src, "layouts", "RoadIndexPage.astro"), "utf8")).toContain('robots={variant || empty ? "noindex, follow" : undefined}');
     // #1111: the site search's result page is never indexed (it holds no Tankerkönig datum, so no noarchive)
     expect(readFileSync(join(src, "layouts", "SearchPage.astro"), "utf8")).toContain('robots="noindex, follow"');
     // #1050: a home filtered by topic (`?topics=`, `?f=1`) is a variant, `noindex, follow` with the bare home canonical.

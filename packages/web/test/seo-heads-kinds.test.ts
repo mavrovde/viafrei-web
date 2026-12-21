@@ -11,7 +11,7 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { evergreenTitle, motorwayDescription } from "../src/blocks/motorway-page.js";
 import type { RoadJunction } from "../src/blocks/motorway-first.js";
 import { roadPageTitle } from "../src/blocks/road-page.js";
-import { fitDescription, fitTitle, motorwayMeta, placeMeta, stationMeta, stopMeta, type PageMeta } from "../src/site/meta.js";
+import { fitDescription, fitTitle, motorwayMeta, pageMeta, placeMeta, stationMeta, stopMeta, type PageMeta } from "../src/site/meta.js";
 
 const LANGS = ["de", "en"] as const;
 type L = (typeof LANGS)[number];
@@ -54,7 +54,7 @@ function heads(lang: L): Readonly<Record<string, readonly PageMeta[]>> {
       const land = landNameOf(lang, k) ?? k;
       return { title: fitTitle(`${BLOCKS_COPY[lang].state.title.replace("{land}", land)} – ViaFrei`), description: fitDescription(pageDescription(lang, { kind: "state", name: land })) };
     }),
-    // owner 2026-12-21: the stop pages are indexable — the stop with its station, the same stop name at two stations apart
+    // a unique head per stop (the page stays noindex, follow here; the sitemaps lane indexes stops) — the stop with its station, the same stop name at two stations apart
     stop: [["Markt", "Aachen Hbf"], ["Bushof", "Aachen Hbf"], ["Markt", "Köln Hbf"], ["Aachen Hbf", "Aachen Hbf"], ["Hauptbahnhof/Willy-Brandt-Platz", "Frankfurt (Main) Hbf"], ["Kurt-Schumacher-Platz", "Berlin Hauptbahnhof"]].map(([s, st]) => stopMeta(s ?? "", st ?? "", lang)),
   };
 }
@@ -85,11 +85,21 @@ describe("every page kind's head: unique within its kind, within the lengths a r
     expect(evergreenTitle("de", "A7", null, BLOCKS_COPY.de.mw)).toBe("A7 Stau aktuell: Baustellen, Sperrung, Karte – ViaFrei");
   });
 
-  it("an exit whose name leaves no room for the search words falls back to its quiet title, the name never cut", () => {
+  it("an exit whose name leaves no room for the search words: its quiet title only on a fresh 'nothing', else its name; never cut", () => {
     const long = exit("Garmisch-Partenkirchen/Murnau/Oberammergau-Süd", "BY", "8");
-    const t = evergreenTitle("de", "A95", long, BLOCKS_COPY.de.mw);
-    expect(t).toContain("Garmisch-Partenkirchen/Murnau/Oberammergau-Süd");
-    expect(t).toBe(`A95 Garmisch-Partenkirchen/Murnau/Oberammergau-Süd: ${PAGE_HEAD_COPY.de.now.nothing}`);
+    expect(evergreenTitle("de", "A95", long, BLOCKS_COPY.de.mw, "nothing")).toBe(`A95 Garmisch-Partenkirchen/Murnau/Oberammergau-Süd: ${PAGE_HEAD_COPY.de.now.nothing}`);
+    // a stale or missing read (nowKind null) claims nothing
+    for (const kind of [null, undefined] as const) {
+      const t = evergreenTitle("de", "A95", long, BLOCKS_COPY.de.mw, kind ?? null);
+      expect(t).toBe("A95 Garmisch-Partenkirchen/Murnau/Oberammergau-Süd – ViaFrei");
+      expect(t).not.toContain(PAGE_HEAD_COPY.de.now.nothing);
+    }
+  });
+
+  // owner 2026-12-21 (#1310 B2): no figure in a German or English description — "Alle 16", "300 m" and the motorway
+  // index's live sums are gone; a name's own digits (A7, B 51, E10) are names, not figures
+  it("the hub pages' German and English descriptions hold no figure", () => {
+    for (const lang of ["de", "en"] as const) for (const page of ["motorways", "stations", "states", "start", "news"] as const) expect(pageMeta(page, lang).description, `${lang} ${page}`).not.toMatch(/\d/u);
   });
 
   it("a stop's head names it with its station, once when they are the same, and holds no walk distance", () => {

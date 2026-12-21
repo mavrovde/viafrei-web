@@ -24,7 +24,7 @@ describe("scripts/site-pages.txt is the projection of pages.ts (#381 item 9)", (
     // since 2.5.2 (#1111) the search page, every language — probed, in no sitemap
     // since 2.5.8 (#1074) the index of the sixteen Länder is a twelfth
     // #734: two more discovery files, /.well-known/mcp.json and /.well-known/security.txt — six
-    expect(rows).toHaveLength(1 + 13 * LIVE_LANGS.length + LIVE_LANGS.length + 3 + 6 + 3 + LIVE_LANGS.length + LEGACY_FIXED.length);
+    expect(rows).toHaveLength(1 + 14 * LIVE_LANGS.length + LIVE_LANGS.length + 3 + 6 + 3 + LIVE_LANGS.length + LEGACY_FIXED.length);
     expect(LEGACY_FIXED).toHaveLength(4 * LIVE_LANGS.length);
     expect(rows[0]!.split(/\s+/)[0]).toBe("/");
     const redirects = rows.filter((r) => /redirect=/.test(r));

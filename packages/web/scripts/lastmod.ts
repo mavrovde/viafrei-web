@@ -73,6 +73,8 @@ export const ENTRY: Readonly<Record<Exclude<PageId, "404" | "news"> | "place" | 
   datenschutz: "src/pages/[lang]/datenschutz.astro",
   // #707: the terms of use (the text is `src/site/terms.ts`, reached through the layout's imports)
   terms: "src/pages/[lang]/terms.astro",
+  // the road hub (GSC 2026-12-21): the bare address of the road route
+  roads: "src/pages/[lang]/road/[...rest].astro",
   place: "src/pages/[lang]/place/[slug].astro",
   // #715: the motorway index (a page of the map) and a motorway page (dynamic, by its template like a place page)
   motorways: "src/pages/[lang]/autobahn.astro",
@@ -198,6 +200,7 @@ export const META_KEYS: Readonly<Record<Exclude<PageId, "404" | "news"> | "place
   impressum: ["footer.imprint", "seo.imprintDescription"],
   datenschutz: ["footer.privacy", "seo.privacyDescription"],
   terms: ["footer.terms", "seo.termsDescription"],
+  roads: ["roadPages.title", "roadPages.description"],
   motorways: ["seo.motorwaysTitle", "seo.motorwaysDescription"],
   stations: ["seo.stationsTitle", "seo.stationsDescription"],
   states: ["statePages.title", "statePages.description"],

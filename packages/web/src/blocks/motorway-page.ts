@@ -922,11 +922,16 @@ const TITLE_LIMIT = 60;
  * `TITLE_LIMIT`: the brand goes first; an exit whose name leaves no room for the search words is its quiet `nowTitle`,
  * which never cuts a name.
  */
-export function evergreenTitle(lang: Lang, road: string, exit: Junction | null, words: MotorwayWords): string {
+export function evergreenTitle(lang: Lang, road: string, exit: Junction | null, words: MotorwayWords, nowKind: NowKind | null = null): string {
   const full = exit === null ? fill(words.seo.title, { road }) : fill(words.exitSeo.title, { road, exit: exit.name });
   if (full.length <= TITLE_LIMIT) return full;
   const bare = full.replace(/\s[–—]\sViaFrei$/u, "");
-  return bare.length <= TITLE_LIMIT ? bare : nowTitle(lang, exit === null ? road : `${road} ${exit.name}`, "nothing");
+  if (bare.length <= TITLE_LIMIT) return bare;
+  const name = exit === null ? road : `${road} ${exit.name}`;
+  // "nothing reported" only on a fresh read that says so (review 2026-12-21); a stale or missing read claims nothing
+  if (nowKind === "nothing") return nowTitle(lang, name, "nothing");
+  const branded = `${name} – ViaFrei`;
+  return branded.length <= TITLE_LIMIT ? branded : name;
 }
 
 /** The page's lead: plain for an old answer, else what is on the road now or that it is quiet, with the stand. */
@@ -1187,7 +1192,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // the title leads with what is reported now (the road's, or at the exit "A3 AS Passau-Nord"), else the evergreen one.
   // A quiet road or exit keeps its search phrase, as a quiet station does (#1175): "A1 Heiligenhafen-Mitte: nichts
   // gemeldet" answered no search; the lead under the H1 still says that nothing is reported.
-  const title = nowKind !== null && nowKind !== "nothing" ? nowTitle(lang, exit === null ? road : `${road} ${exit.name}`, nowKind) : evergreenTitle(lang, road, exit, words);
+  const title = nowKind !== null && nowKind !== "nothing" ? nowTitle(lang, exit === null ? road : `${road} ${exit.name}`, nowKind) : evergreenTitle(lang, road, exit, words, nowKind);
   const description = motorwayDescription(lang, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
   const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;

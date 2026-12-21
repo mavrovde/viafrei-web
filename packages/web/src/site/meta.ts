@@ -58,6 +58,9 @@ export function rawPageMeta(page: PageId, lang: Lang): PageMeta {
     // #1074: the index of the sixteen Länder, written for search like the station catalogue's
     case "states":
       return { title: t(lang, "statePages.title"), description: t(lang, "statePages.description") };
+    // the road hub (GSC 2026-12-21), written for search like the Länder index's
+    case "roads":
+      return { title: t(lang, "roadPages.title"), description: t(lang, "roadPages.description") };
     case "examples":
       return { title: titled(lang, t(lang, "examplesPage.title")), description: t(lang, "examplesPage.lead") };
     // #1020: each legal page has a description of its own (they shared the site's, so two results read the same).
@@ -174,7 +177,7 @@ export function stationMeta(name: string, lang: Lang, city: string | null = null
 }
 
 /**
- * A stop's own title and description (owner 2026-12-21: the stop pages are indexable, each with a unique head): the
+ * A stop's own title and description (a unique head per stop, ready for the sitemaps lane, which makes the stop pages indexable; here they stay `noindex, follow`): the
  * stop named with its station — unique, as a stop is one of its station's walk — and what the page offers, evergreen
  * (no walk distance, no count, no clock: #1310 B2). A stop named as its station is named once. A title too long loses
  * the brand, then the words after the colon (`fitTitle`).

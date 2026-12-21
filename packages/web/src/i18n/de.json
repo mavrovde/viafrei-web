@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Autobahnen in Deutschland",
     "motorwaysLead": "Jede Autobahn mit ihren aktuellen Meldungen. Wählen Sie eine für Stau, Sperrungen, Baustellen und ihren Verlauf.",
     "stationsTitle": "Bahnhöfe in Deutschland: Bahnsteige, Ausstattung – ViaFrei",
-    "stationsDescription": "Jeder Bahnhof der Deutschen Bahn: Bahnsteige mit Höhe und Stufenfreiheit, Ausstattung, Mobilitätsservice und was im Umkreis von 300 m liegt – aus offenen Daten.",
+    "stationsDescription": "Jeder Bahnhof der Deutschen Bahn: Bahnsteige mit Höhe und Stufenfreiheit, Ausstattung, Mobilitätsservice und was direkt am Bahnhof liegt – aus offenen Daten.",
     "stationsH1": "Bahnhöfe in Deutschland",
     "crumbStations": "Bahnhöfe",
     "stationTitle": "{name}: Abfahrten, Gleise, Aufzüge, Störungen – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Bundesländer: Autobahnen jetzt, Städte und Fakten – ViaFrei",
-    "description": "Alle 16 Bundesländer auf einen Blick: Vollsperrungen, Staus und Baustellen auf den Autobahnen jetzt, Fläche, Hauptstadt, Nachbarländer und größte Städte.",
+    "description": "Alle Bundesländer auf einen Blick: Vollsperrungen, Staus und Baustellen auf den Autobahnen jetzt, Fläche, Hauptstadt, Nachbarländer und größte Städte.",
     "h1": "Die 16 Bundesländer",
     "crumb": "Bundesländer"
   },

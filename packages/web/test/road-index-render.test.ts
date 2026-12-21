@@ -17,14 +17,14 @@ import { t } from "../src/i18n/index.js";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const FILE = "/src/pages/[lang]/road/[...rest].astro";
 
+// the roads catalogue: a Bundesstraße, two Land roads (the mock's own example is a station catalogue)
+const items = ["b96", "he/l3047", "by/s2"].map((slug) => ({ slug, lastModified: "2026-12-20T10:00:00Z" }));
 let api: Awaited<ReturnType<typeof startApiMockServer>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
 const saved = process.env["VIAFREI_API_URL"];
 
 beforeAll(async () => {
-  // the roads catalogue: a Bundesstraße, two Land roads (the mock's own example is a station catalogue)
-  const items = ["b96", "he/l3047", "by/s2"].map((slug) => ({ slug, lastModified: "2026-12-20T10:00:00Z" }));
   api = await startApiMockServer({ offered: RELEASE_A, fields: "all", respond: { listCatalogue: () => ({ status: 200, body: { data: { kind: "roads", total: items.length, items }, meta: { page: { hasMore: false, nextCursor: null } } } }) } });
   process.env["VIAFREI_API_URL"] = api.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });

@@ -66,8 +66,10 @@ describe("owner 2026-12-21 (superseding #1167 S2 here): a fuel station's page ca
       expect(station, `${lang} fuel: a GasStation`).toBeDefined();
       expect(station?.["name"], `${lang} fuel: the mock station's name`).toBe("Beispiel-Tankstelle 1");
       expect(station?.["address"], `${lang} fuel`).toMatchObject({ "@type": "PostalAddress", addressCountry: "DE" });
+      // the point is the mock station's own (getFuelStation: 51.111, 7.111), carried to five places
+      expect(station?.["geo"], `${lang} fuel: the mock station's point`).toEqual({ "@type": "GeoCoordinates", latitude: 51.111, longitude: 7.111 });
       // name, address and point only: no price, no offer, no fuel kind, no hours anywhere in the graph
-      expect(Object.keys(station ?? {}).sort(), `${lang} fuel`).toEqual(expect.arrayContaining(["@id", "@type", "address", "name"]));
+      expect(Object.keys(station ?? {}).sort(), `${lang} fuel`).toEqual(["@id", "@type", "address", "geo", "name"]);
       for (const k of Object.keys(station ?? {})) expect(["@id", "@type", "address", "name", "geo"], `${lang} fuel: ${k}`).toContain(k);
       expect(JSON.stringify(station), `${lang} fuel`).not.toMatch(/offers|price|openingHours|e5|e10|diesel/iu);
       // the page's own copy may say "fuel prices"; no node of the graph states one

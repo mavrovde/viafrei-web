@@ -26,7 +26,7 @@ export type Lang = (typeof LIVE_LANGS)[number];
 /** German is the binding language of the legal pages and the site's default (A4). */
 export const DEFAULT_LANG: Lang = "de";
 
-export const PAGE_IDS = ["start", "connect", "developers", "business", "fuel", "news", "motorways", "stations", "states", "examples", "impressum", "datenschutz", "terms", "404"] as const;
+export const PAGE_IDS = ["start", "connect", "developers", "business", "fuel", "news", "motorways", "stations", "states", "roads", "examples", "impressum", "datenschutz", "terms", "404"] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 
 export type Page = {
@@ -77,6 +77,10 @@ export const PAGES: readonly Page[] = [
   // (`/<lang>/state/bayern` — dynamic pages, `site/states.ts`, listed in `/sitemap-states-<lang>.xml`): the motorways
   // now, the facts, the largest towns. Reached from the motorway pages and the footer, not from the header.
   { id: "states", slug: "/states", legal: false, issue: 1074, nav: null },
+  // The road hub (GSC 2026-12-21: road pages reached from the sitemap alone): `/<lang>/road`, every road page the roads
+  // catalogue lists, by Land (`lib/road-index.ts`; the road pages are `/<lang>/road/b51`, listed in
+  // `/sitemap-roads-<lang>.xml`). Reached from each Land page and from every road page's trail, not from the header.
+  { id: "roads", slug: "/road", legal: false, issue: 1027, nav: null },
   // The examples page (#747): every example question of the home and the connect
   // page, with its tool and its answer, by domain — archived there when it leaves
   // them (`site/example-ledger.ts`). (`/de/beispiele` until #892, a temporary

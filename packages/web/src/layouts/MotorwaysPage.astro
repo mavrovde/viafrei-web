@@ -21,7 +21,6 @@ import { motorwayIndexHeadOf } from "../lib/motorway-head.js";
 import { MOTORWAY_NEAR_SLOT, motorwayNearScript } from "../lib/motorway-near.js";
 import { motorwayAroundOn } from "../lib/motorway-around.js";
 import { hasLiveMap, liveMapScript } from "../lib/live-map.js";
-import { fitDescription } from "../site/meta.js";
 import { motorwaysCrumbs } from "../site/structured-data.js";
 import Crumbs from "../components/Crumbs.astro";
 import { liftPlaceFirst } from "../lib/place-head.js";
@@ -33,12 +32,13 @@ interface Props {
   variant?: boolean;
 }
 const { lang, html: fragment, variant = false } = Astro.props;
-// #1028: the national sums in words as the page's description (the catalogue's when the digest has no current read).
+// #1028 retired 2026-12-21: the national sums were the page's description; now only the fragment's head is read here.
 const head = motorwayIndexHeadOf(fragment);
 // #1182: a first block in the fragment (lamp, top items, jumps) stands under the H1 through PageHead
 const lifted = liftPlaceFirst(head.html);
 const html = lifted.html;
-const description = head.description === null || variant ? undefined : fitDescription(head.description);
+// owner 2026-12-21 (#1310 B2): no live count in a description — the page map's evergreen one always (no `description`
+// prop); the sums stay in the page's summary, where they are dated
 // 2.1.16: the index carries its search form (a GET form to this origin), so the page allows one.
 Astro.locals.hasForm = html.includes('<form class="motorway-search"');
 Astro.response.headers.set("Cache-Control", "no-store");
@@ -58,7 +58,7 @@ const sprite = iconSprite(html);
 const pageCss = freshnessCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
-<Base lang={lang} page="motorways" robots={variant ? "noindex, follow" : undefined} description={description}>
+<Base lang={lang} page="motorways" robots={variant ? "noindex, follow" : undefined}>
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={motorwaysCrumbs(lang)} />
   <PageHead h1={t(lang, "seo.motorwaysH1")} first={lifted.first} class="motorway-page__head motorway-page__head--index">
