@@ -14,7 +14,7 @@ import { roadWeatherCard } from "../src/blocks/motorway-page.js";
 import { NEEDS, parkingRow, readPlaceCards, renderPlaceCards } from "../src/blocks/place-cards.js";
 import { readPlaceFuel, renderPlaceFuel } from "../src/blocks/place-fuel.js";
 import { placeLorry } from "../src/blocks/place-lorry.js";
-import { connectionsCard, nearbyCard, type StationHeader } from "../src/blocks/station-page.js";
+import { STATION_NEIGHBOURS, STATION_NEIGHBOURS_READ, connectionsCard, nearbyCard, type StationHeader } from "../src/blocks/station-page.js";
 import { asGermanyNow, type NowReport } from "../src/home/germany-now.js";
 import { renderTile } from "../src/home/tiles-render.js";
 import { roadLorry } from "../e2e/api-world-place.js";
@@ -94,6 +94,19 @@ describe("the station page's rows link their point", () => {
   it("the motorways and stations near it", () => {
     const html = connectionsCard("de", h, null, read({ junctions: [{ road: "A1", name: "Köln-Nord", distanceM: 2000, location: AT }] }), read([{ slug: "koeln-messe-deutz", name: "Köln Messe/Deutz", distanceM: 900, location: AT }]));
     expect(html.split(SLOT)).toHaveLength(3);
+  });
+  // 2026-12-21: Köln Hbf's nearby read (one more than shown) held only its own records and stops with no page, and the
+  // card named no station; the read now asks STATION_NEIGHBOURS_READ, and the card keeps the nearest with a page
+  it("the stations near it survive a read led by the station's own records and stops with no page", () => {
+    expect(STATION_NEIGHBOURS_READ).toBeGreaterThan(STATION_NEIGHBOURS + 1);
+    const crowd = [
+      { slug: "koeln-hbf", name: "Köln Hbf", distanceM: 0, location: AT },
+      ...Array.from({ length: STATION_NEIGHBOURS + 2 }, (_, i) => ({ slug: null, name: `Haltestelle ${String.fromCharCode(65 + i)}`, distanceM: 100 + i, location: AT })),
+      { slug: "koeln-messe-deutz", name: "Köln Messe/Deutz", distanceM: 900, location: AT },
+    ];
+    const html = connectionsCard("de", h, null, null, read(crowd));
+    expect(html).toContain('href="/de/station/koeln-messe-deutz"');
+    expect(html).not.toContain('href="/de/station/koeln-hbf"');
   });
   it("the stops nearby", () => {
     const html = nearbyCard("de", h, read({ stops: [{ name: "Dom/Hbf", distanceM: 200, location: AT, departures: [], lines: [] }] }), null, null, NOW, AT);

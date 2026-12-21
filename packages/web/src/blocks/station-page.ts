@@ -105,6 +105,8 @@ export const STATION_POI_ORDER: readonly StationPoiKind[] = ["pharmacy", "food",
 /** The stations near one (the main app's neighbour statement): within 25 km, at most five, the station itself left out. */
 export const STATION_NEAR_M = SETTINGS.stationNearM;
 export const STATION_NEIGHBOURS = SETTINGS.stationNeighbours;
+/** The records the nearby read asks for: the nearest are often the station's own and stops with no page (2026-12-21). */
+export const STATION_NEIGHBOURS_READ = SETTINGS.stationNeighboursRead;
 /** The junctions near a station: those of the nearby read (15 km), at most twelve, a numbered motorway's only. */
 export const STATION_JUNCTIONS = 12;
 
@@ -1232,7 +1234,7 @@ export async function readStationParts(
     at === null ? Promise.resolve(null) : (o.location ?? readBlock(cache, lang, LOCATION_PATH, { at }, t)),
     // the register's stations around (the neighbours, and this station's own modes): a station of the DB register only
     // its kind (`railway`); a U-Bahn or Stadtbahn station carries no EVA number, so `railway` would leave its own record out
-    at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stations", { at, radius_m: STATION_NEAR_M, limit: STATION_NEIGHBOURS + 1, ...(eva === null ? {} : { railway: true }) }, t),
+    at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stations", { at, radius_m: STATION_NEAR_M, limit: Math.max(STATION_NEIGHBOURS_READ, STATION_NEIGHBOURS + 1), ...(eva === null ? {} : { railway: true }) }, t),
     // one more stop than shown, and one more departure than shown: the station's own stop may be among the nearest, and the fourth says "more leave"
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: n.stopsM, limit: n.stops + 1, per_stop: n.shown + 1, modes: n.modes.join(",") }, t),
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: n.roadsOutM, limit: n.roads }, t),
