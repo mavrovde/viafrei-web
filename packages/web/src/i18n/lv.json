@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Vācijas autobāni",
     "motorwaysLead": "Katrs autobāns ar pašreizējiem ziņojumiem. Izvēlieties vienu – sastrēgumi, slēgti posmi, ceļa darbi un tā trase.",
     "stationsTitle": "Dzelzceļa stacijas Vācijā: peroni, aprīkojums – ViaFrei",
-    "stationsDescription": "Katra Deutsche Bahn stacija: peroni ar augstumu un piekļuvi bez pakāpieniem, aprīkojums, mobilitātes pakalpojums un kas atrodas 300 m rādiusā – no atvērtajiem datiem.",
+    "stationsDescription": "Katra Deutsche Bahn stacija: peroni ar augstumu un piekļuvi bez pakāpieniem, aprīkojums, mobilitātes pakalpojums un kas atrodas pie stacijas – no atvērtajiem datiem.",
     "stationsH1": "Dzelzceļa stacijas Vācijā",
     "crumbStations": "Stacijas",
     "stationTitle": "{name}: atiešana, peroni, lifti, traucējumi – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Vācijas federālās zemes: autoceļi tagad, pilsētas – ViaFrei",
-    "description": "Visas 16 Vācijas federālās zemes vienuviet: slēgšanas, sastrēgumi un ceļa darbi uz autobāņiem tagad, platība, galvaspilsēta, kaimiņzemes un lielākās pilsētas.",
+    "description": "Visas Vācijas federālās zemes vienuviet: slēgšanas, sastrēgumi un ceļa darbi uz autobāņiem tagad, platība, galvaspilsēta, kaimiņzemes un lielākās pilsētas.",
     "h1": "16 federālās zemes",
     "crumb": "Federālās zemes"
   },

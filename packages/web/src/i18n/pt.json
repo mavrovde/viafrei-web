@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Autoestradas na Alemanha",
     "motorwaysLead": "Cada autoestrada com as suas ocorrências atuais. Escolha uma para ver filas, cortes, obras e o seu traçado.",
     "stationsTitle": "Estações de comboio na Alemanha: plataformas, serviços – ViaFrei",
-    "stationsDescription": "Cada estação da Deutsche Bahn: plataformas com altura e acesso sem degraus, serviços, assistência à mobilidade e o que existe num raio de 300 m – de dados abertos.",
+    "stationsDescription": "Cada estação da Deutsche Bahn: plataformas com altura e acesso sem degraus, serviços, assistência à mobilidade e o que existe junto à estação – de dados abertos.",
     "stationsH1": "Estações de comboio na Alemanha",
     "crumbStations": "Estações",
     "stationTitle": "{name}: partidas, linhas, elevadores, perturbações – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Estados alemães: autoestradas agora, cidades – ViaFrei",
-    "description": "Os 16 estados federados da Alemanha num relance: cortes, filas e obras nas autoestradas agora, área, capital, estados vizinhos e as maiores cidades.",
+    "description": "Todos os estados federados da Alemanha num relance: cortes, filas e obras nas autoestradas agora, área, capital, estados vizinhos e as maiores cidades.",
     "h1": "Os 16 estados alemães",
     "crumb": "Estados alemães"
   },

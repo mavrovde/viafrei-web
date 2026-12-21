@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Motorveje i Tyskland",
     "motorwaysLead": "Hver motorvej med dens aktuelle meldinger. Vælg en for kø, spærringer, vejarbejde og forløb.",
     "stationsTitle": "Togstationer i Tyskland: perroner, faciliteter – ViaFrei",
-    "stationsDescription": "Hver Deutsche Bahn-station: perroner med højde og trinfri adgang, faciliteter, mobilitetsservice og hvad der ligger inden for 300 m – fra åbne data.",
+    "stationsDescription": "Hver Deutsche Bahn-station: perroner med højde og trinfri adgang, faciliteter, mobilitetsservice og hvad der ligger lige ved stationen – fra åbne data.",
     "stationsH1": "Togstationer i Tyskland",
     "crumbStations": "Stationer",
     "stationTitle": "{name}: afgange, spor, elevatorer, driftsforstyrrelser – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Tyske delstater: motorveje nu, byer og fakta – ViaFrei",
-    "description": "Alle 16 tyske delstater på ét sted: spærringer, køer og vejarbejde på motorvejene lige nu, areal, hovedstad, nabodelstater og de største byer.",
+    "description": "Alle tyske delstater på ét sted: spærringer, køer og vejarbejde på motorvejene lige nu, areal, hovedstad, nabodelstater og de største byer.",
     "h1": "De 16 tyske delstater",
     "crumb": "Delstater"
   },

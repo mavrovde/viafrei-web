@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Dálnice v Německu",
     "motorwaysLead": "Každá dálnice s aktuálními hlášeními. Vyberte jednu a uvidíte kolony, uzavírky, práce na silnici a její průběh.",
     "stationsTitle": "Nádraží v Německu: nástupiště, vybavení – ViaFrei",
-    "stationsDescription": "Každé nádraží Deutsche Bahn: nástupiště s výškou a bezbariérovým přístupem, vybavení, služba pro cestující s omezenou pohyblivostí a co je do 300 m – z otevřených dat.",
+    "stationsDescription": "Každé nádraží Deutsche Bahn: nástupiště s výškou a bezbariérovým přístupem, vybavení, služba pro cestující s omezenou pohyblivostí a co je hned u nádraží – z otevřených dat.",
     "stationsH1": "Nádraží v Německu",
     "crumbStations": "Nádraží",
     "stationTitle": "{name}: odjezdy, nástupiště, výtahy, výluky – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Spolkové země: dálnice teď, města a fakta – ViaFrei",
-    "description": "Všech 16 spolkových zemí Německa na jednom místě: uzavírky, kolony a práce na dálnicích právě teď, rozloha, hlavní město, sousední země a největší města.",
+    "description": "Všechny spolkové země Německa na jednom místě: uzavírky, kolony a práce na dálnicích právě teď, rozloha, hlavní město, sousední země a největší města.",
     "h1": "16 spolkových zemí",
     "crumb": "Spolkové země"
   },

@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Les autoroutes d’Allemagne",
     "motorwaysLead": "Chaque autoroute avec ses signalements actuels. Choisissez-en une pour voir bouchons, fermetures, travaux et son tracé.",
     "stationsTitle": "Gares en Allemagne : quais, équipements – ViaFrei",
-    "stationsDescription": "Chaque gare de la Deutsche Bahn : quais avec hauteur et accès de plain-pied, équipements, service d'assistance et ce qui se trouve à moins de 300 m – données ouvertes.",
+    "stationsDescription": "Chaque gare de la Deutsche Bahn : quais avec hauteur et accès de plain-pied, équipements, service d'assistance et ce qui se trouve autour de la gare – données ouvertes.",
     "stationsH1": "Gares en Allemagne",
     "crumbStations": "Gares",
     "stationTitle": "{name} : départs, voies, ascenseurs, perturbations – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Länder allemands : autoroutes, villes et faits – ViaFrei",
-    "description": "Les 16 Länder allemands d'un coup d'œil : fermetures, bouchons et travaux sur les autoroutes en ce moment, superficie, capitale, Länder voisins et plus grandes villes.",
+    "description": "Tous les Länder allemands d'un coup d'œil : fermetures, bouchons et travaux sur les autoroutes en ce moment, superficie, capitale, Länder voisins et plus grandes villes.",
     "h1": "Les 16 Länder allemands",
     "crumb": "Länder allemands"
   },

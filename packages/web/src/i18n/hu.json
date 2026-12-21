@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Autópályák Németországban",
     "motorwaysLead": "Minden autópálya az aktuális bejelentéseivel. Válasszon egyet a dugókhoz, lezárásokhoz, útépítésekhez és a nyomvonalához.",
     "stationsTitle": "Vasútállomások Németországban: peronok, felszereltség – ViaFrei",
-    "stationsDescription": "A Deutsche Bahn minden állomása: peronok magassággal és lépcsőmentes hozzáféréssel, felszereltség, utassegítő szolgálat és ami 300 m-en belül van – nyílt adatokból.",
+    "stationsDescription": "A Deutsche Bahn minden állomása: peronok magassággal és lépcsőmentes hozzáféréssel, felszereltség, utassegítő szolgálat és ami az állomás körül van – nyílt adatokból.",
     "stationsH1": "Vasútállomások Németországban",
     "crumbStations": "Állomások",
     "stationTitle": "{name}: indulások, vágányok, liftek, zavarok – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Német tartományok: autópályák most, városok – ViaFrei",
-    "description": "Mind a 16 német szövetségi tartomány egy pillantásra: lezárások, dugók és útépítések az autópályákon most, terület, főváros, szomszédos tartományok és a legnagyobb városok.",
+    "description": "Az összes német szövetségi tartomány egy pillantásra: lezárások, dugók és útépítések az autópályákon most, terület, főváros, szomszédos tartományok és a legnagyobb városok.",
     "h1": "A 16 német tartomány",
     "crumb": "Tartományok"
   },

@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Vokietijos greitkeliai",
     "motorwaysLead": "Kiekvienas greitkelis su dabartiniais pranešimais. Pasirinkite vieną – spūstys, uždarymai, kelio darbai ir jo trasa.",
     "stationsTitle": "Geležinkelio stotys Vokietijoje: peronai, įranga – ViaFrei",
-    "stationsDescription": "Kiekviena Deutsche Bahn stotis: peronai su aukščiu ir prieiga be laiptelių, įranga, judumo paslauga ir kas yra 300 m spinduliu – iš atvirųjų duomenų.",
+    "stationsDescription": "Kiekviena Deutsche Bahn stotis: peronai su aukščiu ir prieiga be laiptelių, įranga, judumo paslauga ir kas yra prie stoties – iš atvirųjų duomenų.",
     "stationsH1": "Geležinkelio stotys Vokietijoje",
     "crumbStations": "Stotys",
     "stationTitle": "{name}: išvykimai, peronai, liftai, sutrikimai – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Vokietijos žemės: greitkeliai dabar, miestai – ViaFrei",
-    "description": "Visos 16 Vokietijos federalinių žemių: uždarymai, spūstys ir kelio darbai greitkeliuose dabar, plotas, sostinė, kaimyninės žemės ir didžiausi miestai.",
+    "description": "Visos Vokietijos federalinės žemės: uždarymai, spūstys ir kelio darbai greitkeliuose dabar, plotas, sostinė, kaimyninės žemės ir didžiausi miestai.",
     "h1": "16 Vokietijos žemių",
     "crumb": "Federalinės žemės"
   },

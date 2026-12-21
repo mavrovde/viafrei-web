@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Autopistas de Alemania",
     "motorwaysLead": "Cada autopista con sus avisos actuales. Elija una para ver atascos, cierres, obras y su recorrido.",
     "stationsTitle": "Estaciones de tren en Alemania: andenes, servicios – ViaFrei",
-    "stationsDescription": "Cada estación de Deutsche Bahn: andenes con altura y acceso sin escalones, servicios, asistencia a la movilidad y lo que hay a menos de 300 m – de datos abiertos.",
+    "stationsDescription": "Cada estación de Deutsche Bahn: andenes con altura y acceso sin escalones, servicios, asistencia a la movilidad y lo que hay junto a la estación – de datos abiertos.",
     "stationsH1": "Estaciones de tren en Alemania",
     "crumbStations": "Estaciones",
     "stationTitle": "{name}: salidas, andenes, ascensores, incidencias – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Estados federados: autopistas ahora, ciudades – ViaFrei",
-    "description": "Los 16 estados federados de Alemania de un vistazo: cierres, atascos y obras en las autopistas ahora, superficie, capital, estados vecinos y ciudades más grandes.",
+    "description": "Todos los estados federados de Alemania de un vistazo: cierres, atascos y obras en las autopistas ahora, superficie, capital, estados vecinos y ciudades más grandes.",
     "h1": "Los 16 estados federados",
     "crumb": "Estados federados"
   },

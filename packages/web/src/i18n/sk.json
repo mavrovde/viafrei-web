@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Diaľnice v Nemecku",
     "motorwaysLead": "Každá diaľnica s aktuálnymi hláseniami. Vyberte si jednu pre kolóny, uzávierky, práce na ceste a jej priebeh.",
     "stationsTitle": "Stanice v Nemecku: nástupištia, vybavenie – ViaFrei",
-    "stationsDescription": "Každá stanica Deutsche Bahn: nástupištia s výškou a bezbariérovým prístupom, vybavenie, služba pre cestujúcich s obmedzenou pohyblivosťou a čo je do 300 m – z otvorených dát.",
+    "stationsDescription": "Každá stanica Deutsche Bahn: nástupištia s výškou a bezbariérovým prístupom, vybavenie, služba pre cestujúcich s obmedzenou pohyblivosťou a čo je hneď pri stanici – z otvorených dát.",
     "stationsH1": "Železničné stanice v Nemecku",
     "crumbStations": "Stanice",
     "stationTitle": "{name}: odchody, nástupištia, výťahy, výluky – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Spolkové krajiny: diaľnice teraz, mestá, fakty – ViaFrei",
-    "description": "Všetkých 16 spolkových krajín Nemecka na jednom mieste: uzávierky, kolóny a práce na diaľniciach práve teraz, rozloha, hlavné mesto, susedné krajiny a najväčšie mestá.",
+    "description": "Všetky spolkové krajiny Nemecka na jednom mieste: uzávierky, kolóny a práce na diaľniciach práve teraz, rozloha, hlavné mesto, susedné krajiny a najväčšie mestá.",
     "h1": "16 spolkových krajín",
     "crumb": "Spolkové krajiny"
   },

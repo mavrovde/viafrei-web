@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Snelwegen in Duitsland",
     "motorwaysLead": "Elke snelweg met zijn actuele meldingen. Kies er een voor file, afsluitingen, wegwerkzaamheden en het verloop.",
     "stationsTitle": "Treinstations in Duitsland: perrons, voorzieningen – ViaFrei",
-    "stationsDescription": "Elk station van Deutsche Bahn: perrons met hoogte en drempelvrije toegang, voorzieningen, reisassistentie en wat er binnen 300 m ligt – uit open data.",
+    "stationsDescription": "Elk station van Deutsche Bahn: perrons met hoogte en drempelvrije toegang, voorzieningen, reisassistentie en wat er rond het station ligt – uit open data.",
     "stationsH1": "Treinstations in Duitsland",
     "crumbStations": "Treinstations",
     "stationTitle": "{name}: vertrek, sporen, liften, storingen – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Duitse deelstaten: snelwegen nu, steden, feiten – ViaFrei",
-    "description": "Alle 16 Duitse deelstaten in één oogopslag: afsluitingen, files en wegwerkzaamheden op de snelwegen nu, oppervlakte, hoofdstad, buurdeelstaten en grootste steden.",
+    "description": "Alle Duitse deelstaten in één oogopslag: afsluitingen, files en wegwerkzaamheden op de snelwegen nu, oppervlakte, hoofdstad, buurdeelstaten en grootste steden.",
     "h1": "De 16 Duitse deelstaten",
     "crumb": "Deelstaten"
   },

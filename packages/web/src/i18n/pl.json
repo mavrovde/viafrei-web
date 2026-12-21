@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Autostrady w Niemczech",
     "motorwaysLead": "Każda autostrada z bieżącymi komunikatami. Wybierz jedną, by zobaczyć korki, zamknięcia, roboty drogowe i jej przebieg.",
     "stationsTitle": "Dworce w Niemczech: perony, wyposażenie – ViaFrei",
-    "stationsDescription": "Każdy dworzec Deutsche Bahn: perony z wysokością i dostępem bez stopni, wyposażenie, pomoc w podróży i to, co jest w promieniu 300 m – z otwartych danych.",
+    "stationsDescription": "Każdy dworzec Deutsche Bahn: perony z wysokością i dostępem bez stopni, wyposażenie, pomoc w podróży i to, co jest wokół dworca – z otwartych danych.",
     "stationsH1": "Dworce kolejowe w Niemczech",
     "crumbStations": "Dworce",
     "stationTitle": "{name}: odjazdy, perony, windy, utrudnienia – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Kraje związkowe: autostrady teraz, miasta, fakty – ViaFrei",
-    "description": "Wszystkie 16 krajów związkowych Niemiec: zamknięcia, korki i roboty drogowe na autostradach teraz, powierzchnia, stolica, kraje sąsiednie i największe miasta.",
+    "description": "Wszystkie kraje związkowe Niemiec: zamknięcia, korki i roboty drogowe na autostradach teraz, powierzchnia, stolica, kraje sąsiednie i największe miasta.",
     "h1": "16 krajów związkowych",
     "crumb": "Kraje związkowe"
   },

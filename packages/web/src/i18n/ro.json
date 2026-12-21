@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Autostrăzi în Germania",
     "motorwaysLead": "Fiecare autostradă cu mesajele actuale. Alege una pentru blocaje, închideri, lucrări și traseul ei.",
     "stationsTitle": "Gări din Germania: peroane, dotări – ViaFrei",
-    "stationsDescription": "Fiecare gară Deutsche Bahn: peroane cu înălțime și acces fără trepte, dotări, serviciu de mobilitate și ce se află pe o rază de 300 m – din date deschise.",
+    "stationsDescription": "Fiecare gară Deutsche Bahn: peroane cu înălțime și acces fără trepte, dotări, serviciu de mobilitate și ce se află în jurul gării – din date deschise.",
     "stationsH1": "Gări din Germania",
     "crumbStations": "Gări",
     "stationTitle": "{name}: plecări, linii, lifturi, perturbări – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Landurile germane: autostrăzi acum, orașe, date – ViaFrei",
-    "description": "Toate cele 16 landuri ale Germaniei: închideri, ambuteiaje și lucrări pe autostrăzi acum, suprafață, capitală, landuri vecine și cele mai mari orașe.",
+    "description": "Toate landurile ale Germaniei: închideri, ambuteiaje și lucrări pe autostrăzi acum, suprafață, capitală, landuri vecine și cele mai mari orașe.",
     "h1": "Cele 16 landuri",
     "crumb": "Landuri"
   },

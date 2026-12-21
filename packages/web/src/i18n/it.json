@@ -1090,7 +1090,7 @@
     "motorwaysH1": "Autostrade in Germania",
     "motorwaysLead": "Ogni autostrada con le sue segnalazioni attuali. Ne scelga una per code, chiusure, lavori e il suo tracciato.",
     "stationsTitle": "Stazioni in Germania: binari, servizi – ViaFrei",
-    "stationsDescription": "Ogni stazione della Deutsche Bahn: marciapiedi con altezza e accesso senza gradini, servizi, assistenza alla mobilità e cosa c'è entro 300 m – da dati aperti.",
+    "stationsDescription": "Ogni stazione della Deutsche Bahn: marciapiedi con altezza e accesso senza gradini, servizi, assistenza alla mobilità e cosa c'è intorno alla stazione – da dati aperti.",
     "stationsH1": "Stazioni ferroviarie in Germania",
     "crumbStations": "Stazioni",
     "stationTitle": "{name}: partenze, binari, ascensori, perturbazioni – ViaFrei",
@@ -1252,7 +1252,7 @@
   },
   "statePages": {
     "title": "Länder tedeschi: autostrade ora, città e dati – ViaFrei",
-    "description": "Tutti i 16 Länder tedeschi in un colpo d'occhio: chiusure, code e cantieri sulle autostrade ora, superficie, capoluogo, Länder confinanti e città più grandi.",
+    "description": "Tutti i Länder tedeschi in un colpo d'occhio: chiusure, code e cantieri sulle autostrade ora, superficie, capoluogo, Länder confinanti e città più grandi.",
     "h1": "I 16 Länder tedeschi",
     "crumb": "Länder tedeschi"
   },
