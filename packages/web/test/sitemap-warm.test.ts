@@ -25,7 +25,7 @@ import { GET as exitsRoute } from "../src/pages/sitemap-exits-[lang].xml.js";
 import { GET as stationsRoute } from "../src/pages/sitemap-stations-[lang].xml.js";
 import { GET as roadsRoute } from "../src/pages/sitemap-roads-[lang].xml.js";
 import { GET as statesRoute } from "../src/pages/sitemap-states-[lang].xml.js";
-import { SITEMAP_LANGS } from "../src/site/sitemaps.js";
+import { SITEMAP_PART_KINDS, SITEMAP_LANGS } from "../src/site/sitemaps.js";
 import type { Lang } from "../src/site/pages.js";
 import { STATES } from "../src/site/states.js";
 
@@ -47,6 +47,12 @@ afterEach(() => {
 
 /** The page modules' preload, stubbed: these cases are about the sitemaps (the preload's own cases are below). */
 const NO_PRELOAD = (): Promise<PreloadResult> => Promise.resolve({ loaded: 0, failed: 0, failures: [] });
+/** The parted kinds' builds, answered at once (their own tests are `sitemaps-parts.test.ts`). */
+const PARTED: string[] = [];
+const NO_PARTED = (kind: string, lang: string): Promise<{ files: number; held: number }> => {
+  PARTED.push(`${kind}-${lang}`);
+  return Promise.resolve({ files: 2, held: 2 });
+};
 const kinds = (): string[] => lines.map((l) => (JSON.parse(l) as { kind: string }).kind);
 /** Lets the warm-up's chain of awaited builds run to its end. */
 const settle = async (): Promise<void> => {
@@ -74,7 +80,7 @@ describe("the warm-up gate", () => {
 
   it("is not ready while a file is being built, and ready once every file was tried", async () => {
     const g = gatedBuild();
-    warmSitemaps(API, { preload: NO_PRELOAD, build: g.build, now: () => 0 });
+    warmSitemaps(API, { preload: NO_PRELOAD, buildParted: NO_PARTED, build: g.build, now: () => 0 });
     await settle();
     expect(warmReady()).toBe(false);
     g.release();
@@ -83,13 +89,23 @@ describe("the warm-up gate", () => {
     // every API-read language file, one after the other, each language of a kind after its first
     expect(g.calls).toEqual(SITEMAP_FILE_KINDS.flatMap((k) => SITEMAP_LANGS.map((l) => `${k}-${l}`)));
     const done = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number; key?: string }).find((l) => l.kind === "sitemap_warm");
-    expect(done).toMatchObject({ level: 30, count: 12, key: "sitemaps" });
+    // then each served parted kind (charging, stops) in de and en: its index and every part, two files each here
+    expect(PARTED.slice(-4)).toEqual(SITEMAP_PART_KINDS.flatMap((k) => SITEMAP_LANGS.map((l) => `${k}-${l}`)));
+    expect(done).toMatchObject({ level: 30, count: 12 + 2 * 4, key: "sitemaps" });
+  });
+
+  it("a parted build that throws is logged with its kind index, and counted as a file not built", async () => {
+    warmSitemaps(API, { preload: NO_PRELOAD, build: () => Promise.resolve(new Response("", { status: 200 })), buildParted: (kind, lang) => (kind === "charging" && lang === "en" ? Promise.reject(new Error("boom")) : kind === "stops" ? Promise.reject("not an error") : NO_PARTED(kind, lang)) });
+    await vi.waitFor(() => expect(warmReady()).toBe(true));
+    const parsed = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number; key?: string; msg?: string });
+    expect(parsed.filter((l) => l.kind === "sitemap_warm_failed").map((l) => l.key)).toEqual(["sitemap-charging-en", "sitemap-stops-de", "sitemap-stops-en"]);
+    expect(parsed.find((l) => l.kind === "sitemap_warm")).toMatchObject({ level: 40, count: 12 + 2 * 1 });
   });
 
   it("starts once per API origin", async () => {
     const g = gatedBuild();
-    warmSitemaps(API, { preload: NO_PRELOAD, build: g.build });
-    warmSitemaps(API, { preload: NO_PRELOAD, build: g.build });
+    warmSitemaps(API, { preload: NO_PRELOAD, buildParted: NO_PARTED, build: g.build });
+    warmSitemaps(API, { preload: NO_PRELOAD, buildParted: NO_PARTED, build: g.build });
     await settle();
     expect(g.calls).toHaveLength(1);
     g.release();
@@ -99,7 +115,7 @@ describe("the warm-up gate", () => {
 
   it("is ready when every file was tried even if none was built (the API refusing: a 503 each), logged at warn", async () => {
     const g = gatedBuild(503);
-    warmSitemaps(API, { preload: NO_PRELOAD, build: g.build });
+    warmSitemaps(API, { preload: NO_PRELOAD, buildParted: () => Promise.resolve({ files: 1, held: 0 }), build: g.build });
     g.release();
     await settle();
     expect(warmReady()).toBe(true);
@@ -115,7 +131,7 @@ describe("the warm-up gate", () => {
       if (kind === "states" && lang === "en") return Promise.reject(new Error(""));
       return Promise.resolve(new Response("x"));
     };
-    warmSitemaps(API, { preload: NO_PRELOAD, build });
+    warmSitemaps(API, { preload: NO_PRELOAD, buildParted: NO_PARTED, build });
     await settle();
     expect(calls).toHaveLength(12);
     expect(warmReady()).toBe(true);
@@ -127,7 +143,7 @@ describe("the warm-up gate", () => {
   it("a build that throws a non-Error is logged too", async () => {
     // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the non-Error branch is the case under test
     const build: SitemapBuild = () => Promise.reject("not an error");
-    warmSitemaps(API, { preload: NO_PRELOAD, build });
+    warmSitemaps(API, { preload: NO_PRELOAD, buildParted: NO_PARTED, build });
     await settle();
     expect(lines.filter((l) => l.includes("sitemap_warm_failed"))).toHaveLength(12);
   });
@@ -135,7 +151,7 @@ describe("the warm-up gate", () => {
   it("past its time the process is ready anyway, and says so once", async () => {
     let t = 0;
     const g = gatedBuild();
-    warmSitemaps(API, { preload: NO_PRELOAD, build: g.build, now: () => t, readyMs: 1000 });
+    warmSitemaps(API, { preload: NO_PRELOAD, buildParted: NO_PARTED, build: g.build, now: () => t, readyMs: 1000 });
     await settle();
     t = 999;
     expect(warmReady()).toBe(false);
@@ -165,7 +181,7 @@ describe("/healthz is the readiness", () => {
     const g = gatedBuild();
     // the probe's call starts nothing new: the warm-up of this origin already runs (the origin the probe reads, `readEnv`:
     // the unset variable's default too, which a laptop without VIAFREI_API_URL runs on)
-    warmSitemaps(readEnv().apiUrl, { preload: NO_PRELOAD, build: g.build });
+    warmSitemaps(readEnv().apiUrl, { preload: NO_PRELOAD, buildParted: NO_PARTED, build: g.build });
     const before = await call();
     expect(before.status).toBe(503);
     expect(await before.text()).toBe('{"status":"warming"}');
@@ -324,7 +340,7 @@ describe("the page modules' preload (the first render after a roll)", () => {
         release = () => r({ loaded: 3, failed: 0, failures: [] });
       });
     const build = (kind: string, lang: string): Promise<Response> => (order.push(`${kind}-${lang}`), Promise.resolve(new Response("", { status: 200 })));
-    warmSitemaps(API, { preload, build, now: () => 0 });
+    warmSitemaps(API, { preload, build, buildParted: NO_PARTED, now: () => 0 });
     await new Promise((r) => setTimeout(r, 0));
     expect(order).toEqual(["preload"]);
     expect(warmReady()).toBe(false);
@@ -347,7 +363,7 @@ describe("the page modules' preload (the first render after a roll)", () => {
     });
     expect(calls).toBe(2);
     expect([result.loaded, result.failed, result.failures.map((f) => f.key)]).toEqual([2, 2, ["pages/<lang>/place/<slug>.astro", "pages/healthz.ts"]]);
-    warmSitemaps(API, { preload: () => Promise.resolve(result), build: () => Promise.resolve(new Response("", { status: 200 })) });
+    warmSitemaps(API, { preload: () => Promise.resolve(result), buildParted: NO_PARTED, build: () => Promise.resolve(new Response("", { status: 200 })) });
     await vi.waitFor(() => expect(warmReady()).toBe(true));
     const parsed = lines.map((l) => JSON.parse(l) as { kind: string; level: number; key?: string; msg: string });
     expect(parsed.filter((l) => l.kind === "page_preload_failed").map((l) => [l.level, l.key, l.msg])).toEqual([
@@ -358,7 +374,7 @@ describe("the page modules' preload (the first render after a roll)", () => {
   });
 
   it("a reason that is no Error is still one line, with a fixed message", async () => {
-    warmSitemaps(API, { preload: () => Promise.resolve({ loaded: 0, failed: 1, failures: [{ key: "pages/x.astro", reason: "not an Error" }] }), build: () => Promise.resolve(new Response("", { status: 200 })) });
+    warmSitemaps(API, { preload: () => Promise.resolve({ loaded: 0, failed: 1, failures: [{ key: "pages/x.astro", reason: "not an Error" }] }), buildParted: NO_PARTED, build: () => Promise.resolve(new Response("", { status: 200 })) });
     await vi.waitFor(() => expect(warmReady()).toBe(true));
     const parsed = lines.map((l) => JSON.parse(l) as { kind: string; level: number; key?: string; msg: string });
     expect(parsed.filter((l) => l.kind === "page_preload_failed").map((l) => [l.level, l.key, l.msg])).toEqual([[50, "pages/x.astro", "a page module failed to load at boot"]]);

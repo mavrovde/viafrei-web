@@ -1,6 +1,6 @@
 /**
  * The boot warm-up of the sitemaps: a fresh process builds every de and en file that reads the API's lists
- * (`sitemap-files.ts`) before it says it is ready, so the first crawler that asks one after a roll finds its body
+ * (`sitemap-files.ts`, and the parted kinds' indexes and every part, `sitemap-parts.ts`) before it says it is ready, so the first crawler that asks one after a roll finds its body
  * held (`sitemap-held.ts`) and its lists in the sitemaps' cache, instead of queueing behind a full limiter and
  * getting the 503 that a process holding nothing answers.
  *
@@ -18,13 +18,16 @@ import { outsideAgentClass } from "./agent-class.js";
 import { logLine } from "./log.js";
 import { SETTINGS } from "./settings.js";
 import { SITEMAP_FILE_KINDS, sitemapFile, type SitemapFileKind } from "./sitemap-files.js";
-import { SITEMAP_LANGS } from "../site/sitemaps.js";
+import { SITEMAP_LANGS, SITEMAP_PART_KINDS, type SitemapPartKind } from "../site/sitemaps.js";
+import { warmParted } from "./sitemap-parts.js";
 
 /** The longest `/healthz` waits for the warm-up before the process is ready anyway. */
 export const SITEMAP_WARM_READY_MS = SETTINGS.sitemapWarmReadyMs;
 
 export type SitemapBuild = (kind: SitemapFileKind, lang: Lang, apiUrl: string) => Promise<Response>;
-export type WarmDeps = { readonly build?: SitemapBuild; readonly now?: () => number; readonly readyMs?: number; readonly preload?: () => Promise<PreloadResult> };
+/** Builds a parted kind's index and every part in one language (`warmParted`): how many files it tried and built. */
+export type PartedBuild = (kind: SitemapPartKind, lang: Lang, apiUrl: string) => Promise<{ readonly files: number; readonly held: number }>;
+export type WarmDeps = { readonly build?: SitemapBuild; readonly buildParted?: PartedBuild; readonly now?: () => number; readonly readyMs?: number; readonly preload?: () => Promise<PreloadResult> };
 
 type Warm = { readonly apiUrl: string; readonly startedAt: number; readonly readyMs: number; readonly now: () => number; done: boolean; timedOut: boolean };
 let warm: Warm | null = null;
@@ -37,6 +40,7 @@ export function warmSitemaps(apiUrl: string, deps: WarmDeps = {}): void {
   if (warm?.apiUrl === apiUrl) return;
   const now = deps.now ?? Date.now;
   const build = deps.build ?? sitemapFile;
+  const buildParted = deps.buildParted ?? warmParted;
   const w: Warm = { apiUrl, startedAt: now(), readyMs: deps.readyMs ?? SITEMAP_WARM_READY_MS, now, done: false, timedOut: false };
   warm = w;
   void outsideAgentClass(async () => {
@@ -54,6 +58,19 @@ export function warmSitemaps(apiUrl: string, deps: WarmDeps = {}): void {
         try {
           if ((await build(kind, lang, apiUrl)).status === 200) held += 1;
         } catch (err) {
+          logLine(50, { kind: "sitemap_warm_failed", key: `sitemap-${kind}-${lang}` }, err instanceof Error ? err.message : "a sitemap file failed to build at boot");
+        }
+      }
+    }
+    // the parted kinds (charging, fuel, stops): each index, then every part its total gives
+    for (const kind of SITEMAP_PART_KINDS) {
+      for (const lang of SITEMAP_LANGS) {
+        try {
+          const r = await buildParted(kind, lang, apiUrl);
+          files += r.files;
+          held += r.held;
+        } catch (err) {
+          files += 1;
           logLine(50, { kind: "sitemap_warm_failed", key: `sitemap-${kind}-${lang}` }, err instanceof Error ? err.message : "a sitemap file failed to build at boot");
         }
       }

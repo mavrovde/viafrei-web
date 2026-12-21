@@ -16,11 +16,17 @@
  *     `/sitemap-stations-<lang>.xml` (every DB station's page) and, since #1027,
  *     `/sitemap-roads-<lang>.xml` (the indexable Bundes- and Landesstraße pages) and, since #1074,
  *     `/sitemap-states-<lang>.xml` (the sixteen Land pages, with their alternates).
- *   - NO ENERGY SITEMAP (#49 A): the charging site pages (#1076) are in no sitemap since #49 — their part files held
- *     about 1.84 million URLs across 22 languages and took most of a search engine's crawl for discovery. The pages
- *     still answer 200 and stay linked from their place, station and motorway pages; `/sitemap-charging.xml` and its
- *     part files answer 404. A fuel station's page was never in one (#1167, data-steward 2026-11-04 S1: the list
- *     would be the MTS-K station set; `site/energy.ts`).
+ *   - THE PARTED FILES (owner 2026-12-21, which supersedes #49 A's retirement of the charging sitemaps and the
+ *     11-15 "only stops with departures" rule): every charging site page and every stop page
+ *     around a station (`/<lang>/station/<slug>/stop/<key>`, indexable since the same order) that answers 200, in de
+ *     and en. Each kind is ALWAYS a sitemap index of its own, `/sitemap-<kind>-<lang>.xml`, naming numbered urlset
+ *     parts `/sitemap-<kind>-<lang>-<n>.xml` (n from 1), each one catalogue page of at most `SITEMAP_PART_MAX_URLS`
+ *     addresses and `SITEMAP_PART_MAX_BYTES` bytes (`lib/sitemap-parts.ts`): a stable shape whatever the count, so a
+ *     declared address never turns from a urlset into an index. robots.txt names the kind indexes; `/sitemap-index.xml`
+ *     names their PARTS directly, never a kind index, since an index may not nest another (the protocol; the
+ *     submission tool refuses it). A part's address carries no "index". Entries are address and lastmod only
+ *     (`plainEntry`), as in every file that lists pages by the thousand; each page's alternates are in its head.
+ *     The fuel station pages are held out of every sitemap while #1167 S1 stands (`SITEMAP_PART_KINDS`).
  *   - `/sitemap-index.xml` names every sitemap; `/sitemap-places.xml` (the
  *     address search engines already hold since #564) is an index of the place
  *     files. `/sitemap.xml` stays the one urlset of the page map in the sitemap
@@ -65,8 +71,22 @@ export const roadsSitemap = (lang: Lang): `/${string}` => `/sitemap-roads-${lang
 /** #1074: the sixteen Land pages of one language (`/sitemap-states-<lang>.xml`). */
 export const statesSitemap = (lang: Lang): `/${string}` => `/sitemap-states-${lang}.xml`;
 
-/** Every sitemap the site serves, the index first; robots.txt names each. #49: the de and en files only, no energy file. */
-export const ALL_SITEMAPS: readonly `/${string}`[] = [SITEMAP_INDEX, PAGES_SITEMAP, PLACES_INDEX, ...SITEMAP_LANGS.map(placesSitemap), ...SITEMAP_LANGS.map(motorwaysSitemap), ...SITEMAP_LANGS.map(exitsSitemap), ...SITEMAP_LANGS.map(stationsSitemap), ...SITEMAP_LANGS.map(roadsSitemap), ...SITEMAP_LANGS.map(statesSitemap)];
+/** A kind whose files would be parted: an index of numbered urlset parts (owner 2026-12-21). */
+export type SitemapPartKind = "charging" | "fuel" | "stops";
+/**
+ * The parted kinds the site SERVES. `fuel` is built (`lib/sitemap-parts.ts` reads and writes it like the others) but
+ * held out: #1167 S1 (data-steward 2026-11-04) rules that a list of every fuel station page is the public list of all
+ * stations the MTS-K terms forbid, and `test/no-fuel-list-1167.test.ts` guards it. Serving it is adding "fuel" here and
+ * its route file, once that ruling is lifted.
+ */
+export const SITEMAP_PART_KINDS: readonly SitemapPartKind[] = ["charging", "stops"];
+/** A parted kind's index in one language (`/sitemap-<kind>-<lang>.xml`), which robots.txt names. */
+export const partedSitemap = (kind: SitemapPartKind, lang: Lang): `/${string}` => `/sitemap-${kind}-${lang}.xml`;
+/** Part `n` (from 1) of a parted kind in one language (`/sitemap-<kind>-<lang>-<n>.xml`): a urlset. */
+export const partSitemap = (kind: SitemapPartKind, lang: Lang, n: number): `/${string}` => `/sitemap-${kind}-${lang}-${String(n)}.xml`;
+
+/** Every sitemap the site serves, the index first; robots.txt names each. #49: the de and en files only, and the parted kinds' indexes. */
+export const ALL_SITEMAPS: readonly `/${string}`[] = [SITEMAP_INDEX, PAGES_SITEMAP, PLACES_INDEX, ...SITEMAP_LANGS.map(placesSitemap), ...SITEMAP_LANGS.map(motorwaysSitemap), ...SITEMAP_LANGS.map(exitsSitemap), ...SITEMAP_LANGS.map(stationsSitemap), ...SITEMAP_LANGS.map(roadsSitemap), ...SITEMAP_LANGS.map(statesSitemap), ...SITEMAP_PART_KINDS.flatMap((k) => SITEMAP_LANGS.map((l) => partedSitemap(k, l)))];
 
 const HEAD = `<?xml version="1.0" encoding="UTF-8"?>\n`;
 const URLSET = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`;
@@ -135,6 +155,11 @@ export function roadsLangXml(lang: Lang, roads: readonly { readonly id: string; 
  */
 export function statesLangXml(lang: Lang, states: readonly { readonly slug: string; readonly day: string | null }[]): string {
   return urlset(states.map((st) => urlEntry(lang, (l) => statePath(l, st.slug), st.day)));
+}
+
+/** A part file of a parted kind in one language: address and lastmod only (`plainEntry`), in the catalogue's order. */
+export function partLangXml(lang: Lang, entries: readonly { readonly pathOf: (l: Lang) => string; readonly day: string | null }[]): string {
+  return urlset(entries.map((e) => plainEntry(lang, e.pathOf, e.day)));
 }
 
 /** The newest of some days, or null when none is known. */

@@ -4,7 +4,8 @@
  * GET /v1/catalogue/{kind} (places, exits, stations, roads, states) and the released GET /v1/motorways.
  *
  * - **What is listed**: the de and en files robots.txt names, nothing else (viafrei-web#49): the place, motorway, exit, station,
- *   road and Land files and the index. No charging kind is ever read: the charging site pages are in no sitemap.
+ *   road and Land files and the index. The charging, fuel and stop files (owner 2026-12-21) read their kinds one part
+ *   at a time through their own cache (`sitemap-parts.ts`), never through this one.
  * - **The days**: an exit's is the Europe/Berlin day its live state last moved (the digest's exit register), a
  *   station's, road's and Land's the UTC day its record last changed (the digest's lists); the place and motorway
  *   files keep their template's day. A record without one (`lastModified: null`) gives the template's day or none.
@@ -34,7 +35,7 @@ import { EXIT_SEGMENT, type ExitRegisterEntry } from "./motorway.js";
 import { codeUnitOrder } from "./text-scan.js";
 import { SETTINGS } from "./settings.js";
 
-/** The catalogue's kinds a sitemap lists; `charging` is not one (viafrei-web#49 A). */
+/** The catalogue's kinds read whole through this cache; the parted kinds (charging, fuel, stops) are `sitemap-parts.ts`'s. */
 export type SitemapCatalogueKind = "places" | "exits" | "stations" | "roads" | "states";
 export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
 export const MOTORWAYS_PATH = "/v1/motorways" as const;
@@ -81,7 +82,7 @@ const instantOf = (v: unknown): Date | null | undefined => {
 };
 
 /** One catalogue page's rows with the catalogue's total; null when the page is not of that kind or a row is malformed. */
-function cataloguePageOf(d: unknown, kind: SitemapCatalogueKind): { readonly total: number; readonly rows: readonly CatalogueRow[] } | null {
+export function cataloguePageOf(d: unknown, kind: string): { readonly total: number; readonly rows: readonly CatalogueRow[] } | null {
   if (!isObj(d) || d["kind"] !== kind || !Array.isArray(d["items"]) || typeof d["total"] !== "number" || !Number.isInteger(d["total"]) || d["total"] < 0) return null;
   const rows: CatalogueRow[] = [];
   for (const it of d["items"]) {

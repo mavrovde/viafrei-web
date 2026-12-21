@@ -295,12 +295,14 @@ describe("#1077 drift: a page or a page family added to the site is named in llm
 describe("#1077 drift: a language or a sitemap added is in robots.txt", () => {
   it("the sitemap route files, each per-language one in de and en (#49), are exactly ALL_SITEMAPS", () => {
     const files = readdirSync(PAGES_DIR).filter((f) => /^sitemap.*\.xml\.ts$/u.test(f));
-    // #49 A: no part file is left (the charging parts are retired; there is no fuel sitemap, #1167 S1)
+    // #49 A: no `[part]` file is left; since the owner's order of 2026-12-21 a parted kind is one `[file]` route serving its
+    // index in de and en (its numbered parts are named by that index, not by robots.txt); no fuel sitemap, #1167 S1
     expect(files.filter((f) => f.includes("[part]"))).toEqual([]);
+    expect(files.filter((f) => f.includes("fuel"))).toEqual([]);
     const routes = files.map((f) => `/${f.replace(/\.ts$/u, "")}`);
     expect(routes.length).toBeGreaterThanOrEqual(5);
     // #49: a per-language route serves de and en alone (`SITEMAP_LANGS`); every other language answers 404
-    const expanded = routes.flatMap((r) => (r.includes("[lang]") ? SITEMAP_LANGS.map((l) => r.replace("[lang]", l)) : [r]));
+    const expanded = routes.flatMap((r) => (r.includes("[lang]") ? SITEMAP_LANGS.map((l) => r.replace("[lang]", l)) : r.includes("[file]") ? SITEMAP_LANGS.map((l) => r.replace("[file]", l)) : [r]));
     expect([...expanded].sort()).toEqual([...ALL_SITEMAPS].sort());
   });
   it("robots.txt names every sitemap, once each, and no other — after the last group, as a record of the whole file", () => {

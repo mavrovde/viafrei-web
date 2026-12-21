@@ -11,7 +11,7 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { robotsTxt, CORPUS_CRAWLERS, CORPUS_DISALLOW } from "../src/site/discovery.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { LIVE_LANGS, PAGES, pathFor, type Lang } from "../src/site/pages.js";
-import { ALL_SITEMAPS, SITEMAP_LANGS, exitsSitemap, indexFiles, isSitemapLang, roadsLangXml, roadsSitemap, stationsSitemap, statesSitemap, motorwaysLangXml, motorwaysSitemap, placeIndexFiles, placesLangXml, placesSitemap, sitemapIndexXml } from "../src/site/sitemaps.js";
+import { ALL_SITEMAPS, SITEMAP_LANGS, SITEMAP_PART_KINDS, partedSitemap, exitsSitemap, indexFiles, isSitemapLang, roadsLangXml, roadsSitemap, stationsSitemap, statesSitemap, motorwaysLangXml, motorwaysSitemap, placeIndexFiles, placesLangXml, placesSitemap, sitemapIndexXml } from "../src/site/sitemaps.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { GET as placesRoute } from "../src/pages/sitemap-places-[lang].xml.js";
 import { GET as motorwaysRoute } from "../src/pages/sitemap-motorways-[lang].xml.js";
@@ -87,18 +87,20 @@ describe("the sitemap rule", () => {
     expect(locs(idx)).toEqual(["/sitemap.xml", ...SITEMAP_LANGS.map(placesSitemap), ...SITEMAP_LANGS.map(motorwaysSitemap), ...SITEMAP_LANGS.map(exitsSitemap), ...SITEMAP_LANGS.map(stationsSitemap), ...SITEMAP_LANGS.map(roadsSitemap), ...SITEMAP_LANGS.map(statesSitemap)].map((p) => `https://viafrei.de${p}`));
     expect(locs(sitemapIndexXml(placeIndexFiles()))).toEqual(SITEMAP_LANGS.map((l) => `https://viafrei.de${placesSitemap(l)}`));
   });
-  it("#49: robots.txt and every index declare de and en sitemaps only and no charging part — 15 sitemaps, 136 before", () => {
+  it("#49: robots.txt and every index declare de and en sitemaps only — 19 sitemaps since the charging and stop indexes (owner 2026-12-21), 15 before, 136 before #49", () => {
     const txt = robotsTxt();
     const lines = txt.split("\n").filter((l) => l.startsWith("Sitemap: ")).map((l) => l.slice("Sitemap: ".length));
     const indexed = [...locs(sitemapIndexXml(indexFiles("2026-11-01", "2026-11-01", "2026-11-01", "2026-11-01"))), ...locs(sitemapIndexXml(placeIndexFiles()))];
     for (const u of [...lines, ...indexed]) {
-      expect(u, u).not.toMatch(/charging|fuel/);
+      // the parted kinds are declared by their kind index alone; an index of the site never names a kind index (no nesting); no fuel file (#1167 S1)
+      expect(u, u).not.toMatch(/fuel/);
+      if (/charging|stops/.test(u)) expect(SITEMAP_PART_KINDS.flatMap((k) => SITEMAP_LANGS.map((l) => `https://viafrei.de${partedSitemap(k, l)}`)), u).toContain(u);
       const per = /-([a-z]{2})(?:-\d+)?\.xml$/.exec(u);
       if (per !== null) expect(["de", "en"], u).toContain(per[1]);
     }
     for (const l of LIVE_LANGS.filter((x) => !isSitemapLang(x))) expect(txt, l).not.toMatch(new RegExp(`-${l}(?:-\\d+)?\\.xml$`, "m"));
-    expect(lines).toHaveLength(3 + 6 * SITEMAP_LANGS.length);
-    expect(lines).toHaveLength(15);
+    expect(lines).toHaveLength(3 + 8 * SITEMAP_LANGS.length);
+    expect(lines).toHaveLength(19);
   });
   it("#49: a per-language sitemap of any other language answers 404, before the digest is asked", async () => {
     const ctx = (lang: string): APIContext => ({ params: { lang } }) as unknown as APIContext;
@@ -110,9 +112,9 @@ describe("the sitemap rule", () => {
   it("robots.txt names every sitemap, and the corpus crawlers are kept off the fuel pages — not off the place pages (#1065) or the motorway pages", () => {
     const txt = robotsTxt();
     for (const s of ALL_SITEMAPS) expect(txt).toMatch(new RegExp(`^Sitemap: https://viafrei\\.de${s.replace(/\./g, "\\.")}$`, "m"));
-    expect(ALL_SITEMAPS).toHaveLength(15);
-    // #1065: robots.txt is the source of truth of the sitemap list: 47 lines, 69 since #1025's 22 exit files, 91 since #1041's 22 station files, 113 since #1027's 22 road files, 135 since #1074's 22 Land files, 137 since #1076's two station indexes, 136 since #1167 dropped the fuel index (S1), 15 since #49 (de and en only, no charging index)
-    expect(txt.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(15);
+    expect(ALL_SITEMAPS).toHaveLength(19);
+    // #1065: robots.txt is the source of truth of the sitemap list: 47 lines, 69 since #1025's 22 exit files, 91 since #1041's 22 station files, 113 since #1027's 22 road files, 135 since #1074's 22 Land files, 137 since #1076's two station indexes, 136 since #1167 dropped the fuel index (S1), 15 since #49 (de and en only, no charging index), 19 since the owner's order of 2026-12-21 (the charging and stop indexes in de and en; no fuel index, #1167 S1)
+    expect(txt.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(19);
     for (const l of LIVE_LANGS) {
       expect(CORPUS_DISALLOW).toContain(pathFor("fuel", l));
       expect(CORPUS_DISALLOW.some((d) => `/${l}/place/koeln`.startsWith(d)), l).toBe(false);

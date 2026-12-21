@@ -2,8 +2,9 @@
 /**
  * `/<lang>/station/<slug>/stop/<key>` — one stop around a station (#1043 (c)): its every departure in the window (plan
  * vs live), its own alerts and the way back to the station's "Haltestellen in der Nähe" card. Read from viafrei-api
- * (`/v1/stations/{id}/page` and `/v1/stop-boards`, `lib/station-page.ts` `resolveStationStop`); never indexed (`noindex, follow`), the station page
- * is the one to find. 404 for a key naming no stop around the station, 410 for an old five-part address (the 0.11
+ * (`/v1/stations/{id}/page` and `/v1/stop-boards`, `lib/station-page.ts` `resolveStationStop`). Indexable since the
+ * owner's order of 2026-12-21 (it was `noindex, follow`): every stop page that answers 200 is listed in the stop
+ * sitemaps (`/sitemap-stops-<lang>.xml`, `site/sitemaps.ts`); its address has no variant, so it carries no robots meta. 404 for a key naming no stop around the station, 410 for an old five-part address (the 0.11
  * site's, `OLD_STOP_KEY`) of a known station naming none, 301 for another spelling of the station.
  */
 import Base from "../../../../../layouts/Base.astro";
@@ -35,7 +36,7 @@ const key = Astro.params["stop"] ?? "";
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, stationStopPath(l, p?.slug ?? "", key)])) as Record<Lang, `/${string}`>;
 // #1182: the stop page opens like every page type (#1173): H1, then the fragment's first block when it carries one
 const lifted = liftPlaceFirst(p?.html ?? "");
-// 2026-12-21: a unique, evergreen head per stop (`stopMeta`), the page still `noindex, follow` (the sitemaps lane indexes stops)
+// 2026-12-21: a unique, evergreen head per stop (`stopMeta`); the page is indexable and listed in the stop sitemaps
 const meta = p === null ? { title: "", description: "" } : stopMeta(p.stop, p.station, lang);
 const pageCss = stationPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
@@ -44,7 +45,7 @@ const pageCss = stationPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, 
   p === null ? (
     <GonePage lang={lang} />
   ) : (
-    <Base lang={lang} page="stations" robots="noindex, follow" dynamic={{ title: meta.title, description: meta.description, path: p.path, alternates }}>
+    <Base lang={lang} page="stations" dynamic={{ title: meta.title, description: meta.description, path: p.path, alternates }}>
       <style is:inline slot="head" set:html={pageCss}></style>
       <PageHead h1={p.stop} h1Translate={false} first={lifted.first} />
       <div class="wrap" set:html={lifted.html} />
