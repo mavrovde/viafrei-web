@@ -36,10 +36,11 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BUDGETS_FILE, SRC_DIR, calledEndpoints } from "./api-plan-gate.js";
+import { BUDGETS_FILE, DEFAULT_MIN_CALLS, SRC_DIR, calledEndpoints } from "./api-plan-gate.js";
 
 /** A statement with at least this many calls in the read gets a budget from its own mean. */
-export const MIN_CALLS = 30;
+/** The fewest calls a budget is measured from: the plan gate's own floor (DEFAULT_MIN_CALLS), one setting for both. */
+export const MIN_CALLS = DEFAULT_MIN_CALLS;
 /** That budget: this many times its mean exec ms per call, */
 export const FACTOR = 3;
 /** and at least this many ms. */

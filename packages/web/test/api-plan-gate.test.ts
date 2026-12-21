@@ -8,9 +8,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  BUDGETS_FILE, DEFAULT_MIN_EXERCISED, DEFAULT_REPLAN_MAX_SHARE, DEFAULT_REPLAN_MIN_CALLS, DEFAULT_RULES, rulesOf, DEFAULT_WINDOW_S, MIN_ROW_BYTES, OPS_PATH, READ_TIMEOUT_MS, SEQ_SCAN_MAX_ROWS, SRC_DIR, calledEndpoints, checkMapVersion, judge, parseAcceptedScans, parseBudgets, parseMapVersion, parseStatements, readApiVersion, readOps, readOpsFile, runGate,
-  type OpsFetch, type StatementBudgets,
+  BUDGETS_FILE, DEFAULT_MIN_CALLS, DEFAULT_MIN_EXERCISED, DEFAULT_REPLAN_MAX_SHARE, DEFAULT_REPLAN_MIN_CALLS, DEFAULT_RULES, rulesOf, DEFAULT_WINDOW_S, MIN_ROW_BYTES, OPS_PATH, READ_TIMEOUT_MS, SEQ_SCAN_MAX_ROWS, SRC_DIR, calledEndpoints, checkMapVersion, judge, parseAcceptedScans, parseBudgets, parseMapVersion, parseStatements, readApiVersion, readOps, readOpsFile, runGate,
+  type GateRules, type OpsFetch, type StatementBudgets,
 } from "../scripts/api-plan-gate.js";
+import { MIN_CALLS } from "../scripts/api-statements-gen.js";
 
 type Example = { request: string; response: { data: { window: { from: string; to: string; seconds: number }; statements: Row[] } } };
 type Row = Record<string, unknown> & { name: string };
@@ -44,7 +45,14 @@ const budgets: StatementBudgets = {
 const called = ["/v1/fuel-options", "/v1/germany"];
 /** A statement re-planned on every one of its calls, over the rule's floor: the defect rule 1 is for. */
 const EVERY_CALL = { calls: 400, plans: 400 };
-const run = (b: unknown, bud: StatementBudgets = budgets, c: readonly string[] = called) => judge(parseStatements(b), bud, c);
+/**
+ * The API's example is a 60 s window whose statements have a few calls each: the tests of the other rules read it
+ * with that window and judge every exercised statement's figures (EX, R1). The defaults (300 s, 30 calls) have
+ * tests of their own ("the min-calls floor").
+ */
+const EX = { PLAN_GATE_WINDOW_S: "60", PLAN_GATE_MIN_CALLS: "1" } as const;
+const R1: GateRules = { ...DEFAULT_RULES, minCalls: 1 };
+const run = (b: unknown, bud: StatementBudgets = budgets, c: readonly string[] = called) => judge(parseStatements(b), bud, c, R1);
 
 describe("the contract fixture", () => {
   it("is the API's example as published, asked with windowS", () => {
@@ -98,16 +106,20 @@ describe("AC1: no statement re-planned on most of its calls (the API lane, 2026-
     expect(run(answer({ api_lookup_eva: { calls: 200, plans: 200 } })).code).toBe(1);
   });
   it("the settings move both limits", () => {
-    const strict = { ...DEFAULT_RULES, replanMinCalls: 1, replanMaxShare: 0 };
+    const strict = { ...R1, replanMinCalls: 1, replanMaxShare: 0 };
     expect(judge(parseStatements(answer({ api_lookup_eva: { plans: 1 } })), budgets, called, strict).code).toBe(1);
-    expect(judge(parseStatements(answer({ api_lookup_eva: { calls: 200, plans: 150 } })), budgets, called, { ...DEFAULT_RULES, replanMaxShare: 0.75 }).code).toBe(0);
+    expect(judge(parseStatements(answer({ api_lookup_eva: { calls: 200, plans: 150 } })), budgets, called, { ...R1, replanMaxShare: 0.75 }).code).toBe(0);
   });
   it("each setting is read from the environment and checked; a bad one is a 2", async () => {
     expect(rulesOf({})).toEqual(DEFAULT_RULES);
-    expect(rulesOf({ PLAN_GATE_REPLAN_MIN_CALLS: "50", PLAN_GATE_REPLAN_MAX_SHARE: "0", PLAN_GATE_MIN_EXERCISED: "1" })).toEqual({ minExercised: 1, replanMinCalls: 50, replanMaxShare: 0 });
-    const env = { VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
+    expect(rulesOf({ PLAN_GATE_REPLAN_MIN_CALLS: "50", PLAN_GATE_REPLAN_MAX_SHARE: "0", PLAN_GATE_MIN_EXERCISED: "1" })).toEqual({ minExercised: 1, minCalls: 30, replanMinCalls: 50, replanMaxShare: 0 });
+    expect(rulesOf({ PLAN_GATE_MIN_CALLS: "5" }).minCalls).toBe(5);
+    const env = { ...EX, VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
     const fetchImpl: OpsFetch = () => Promise.resolve({ status: 200, json: () => Promise.resolve(answer()) });
     for (const [k, bad, why] of [
+      ["PLAN_GATE_MIN_CALLS", "0", "a whole number of calls, at least 1"],
+      ["PLAN_GATE_MIN_CALLS", "29.5", "a whole number of calls, at least 1"],
+      ["PLAN_GATE_MIN_CALLS", "", "a whole number of calls, at least 1"],
       ["PLAN_GATE_REPLAN_MIN_CALLS", "0", "a whole number of calls, at least 1"],
       ["PLAN_GATE_REPLAN_MIN_CALLS", "2.5", "a whole number of calls, at least 1"],
       ["PLAN_GATE_REPLAN_MIN_CALLS", "", "a whole number of calls, at least 1"],
@@ -158,22 +170,22 @@ describe("AC2: accepted scans, each bound to its statement's queryId", () => {
   const accepted = parseAcceptedScans(raw);
 
   it("an accepted scan is not red and is named in the report; another scan of the same statement still is", () => {
-    const v = judge(parseStatements(answer(big)), budgets, called, DEFAULT_RULES, accepted);
+    const v = judge(parseStatements(answer(big)), budgets, called, R1, accepted);
     expect(v.code).toBe(0);
     expect(v.lines).toContain("  1 large scan(s) accepted (measured 2026-12-17, each on its queryId): api_lorry_rules public.lorry_rules (never-executed: never executed)");
-    const other = judge(parseStatements(answer({ api_lorry_rules: { seqScans: [{ relation: "public.other", bytes: 106_496, rows: 20_000 }] } })), budgets, called, DEFAULT_RULES, accepted);
+    const other = judge(parseStatements(answer({ api_lorry_rules: { seqScans: [{ relation: "public.other", bytes: 106_496, rows: 20_000 }] } })), budgets, called, R1, accepted);
     expect(other.lines).toContain("✗ /v1/fuel-options api_lorry_rules: sequential scan on public.other (20000 rows)");
     // without the list, the same scan is red
     expect(run(answer(big)).code).toBe(1);
   });
 
   it("a statement whose queryId changed (its text changed in an API release) loses the acceptance: red, naming both ids", () => {
-    const changed = judge(parseStatements(answer({ api_lorry_rules: { ...big.api_lorry_rules, queryId: "42" } })), budgets, called, DEFAULT_RULES, accepted);
+    const changed = judge(parseStatements(answer({ api_lorry_rules: { ...big.api_lorry_rules, queryId: "42" } })), budgets, called, R1, accepted);
     expect(changed.code).toBe(1);
     expect(changed.lines).toContain(
       `✗ /v1/fuel-options api_lorry_rules: sequential scan on public.lorry_rules (20000 rows), accepted for queryId ${QID} and the API runs 42: the statement changed, measure the scan again`,
     );
-    const none = judge(parseStatements(answer({ api_lorry_rules: { ...big.api_lorry_rules, queryId: null } })), budgets, called, DEFAULT_RULES, accepted);
+    const none = judge(parseStatements(answer({ api_lorry_rules: { ...big.api_lorry_rules, queryId: null } })), budgets, called, R1, accepted);
     expect(none.lines).toContain(
       `✗ /v1/fuel-options api_lorry_rules: sequential scan on public.lorry_rules (20000 rows), accepted for queryId ${QID} and the API runs no queryId: the statement changed, measure the scan again`,
     );
@@ -209,7 +221,7 @@ describe("AC2: accepted scans, each bound to its statement's queryId", () => {
   it("an API version bump that leaves the statement alone keeps the acceptance: no version is asked for the scans", async () => {
     const readJson = JSON.stringify(answer(big));
     const never: OpsFetch = () => Promise.reject(new Error("no live read with a file"));
-    expect((await runGate({ env: {}, fetchImpl: never, budgetsJson: JSON.stringify({ ...raw, ...budgets }), called, readJson })).code).toBe(0);
+    expect((await runGate({ env: EX, fetchImpl: never, budgetsJson: JSON.stringify({ ...raw, ...budgets }), called, readJson })).code).toBe(0);
   });
 });
 
@@ -238,7 +250,7 @@ describe("the map's API version ($api): a bump meets a regenerated map, or the g
       seen.push(new URL(u).pathname);
       return Promise.resolve({ status: 200, json: () => Promise.resolve(u.includes("/v1/meta") ? { data: { apiVersion: version } } : answer()) });
     };
-    const env = { VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
+    const env = { ...EX, VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
     expect((await runGate({ env, fetchImpl: fetchImpl("2.16.1"), budgetsJson, called })).code).toBe(0);
     expect(seen).toEqual(["/v1/ops/statements", "/v1/meta"]);
     expect(await runGate({ env, fetchImpl: fetchImpl("2.17.0"), budgetsJson, called })).toEqual({
@@ -247,9 +259,9 @@ describe("the map's API version ($api): a bump meets a regenerated map, or the g
     });
     expect((await runGate({ env, fetchImpl: fetchImpl(7), budgetsJson, called })).lines).toEqual(["✗ api plan gate: could not check — the meta answer has no apiVersion"]);
     const readJson = JSON.stringify(answer());
-    expect((await runGate({ env: { PLAN_GATE_API_VERSION: "v2.16.1" }, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(0);
-    expect((await runGate({ env: { PLAN_GATE_API_VERSION: "2.14.1" }, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(2);
-    expect((await runGate({ env: {}, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(2);
+    expect((await runGate({ env: { ...EX, PLAN_GATE_API_VERSION: "v2.16.1" }, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(0);
+    expect((await runGate({ env: { ...EX, PLAN_GATE_API_VERSION: "2.14.1" }, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(2);
+    expect((await runGate({ env: EX, fetchImpl: fetchImpl("x"), budgetsJson, called, readJson })).code).toBe(2);
     // a file with no $api asks no version
     seen.length = 0;
     expect((await runGate({ env, fetchImpl: fetchImpl("x"), budgetsJson: JSON.stringify(budgets), called })).code).toBe(0);
@@ -340,7 +352,7 @@ describe("AC5: the report", () => {
 
 describe("AC6: a red or unchecked gate is a non-zero exit", () => {
   const stub = (status: number, b: unknown): OpsFetch => () => Promise.resolve({ status, json: () => Promise.resolve(b) });
-  const env = { VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
+  const env = { ...EX, VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
   const budgetsJson = JSON.stringify({ $comment: "x", ...budgets });
   const unjudged = async (b: unknown, why: string, line: string) => {
     const v = await runGate({ env, fetchImpl: stub(200, b), budgetsJson, called });
@@ -424,7 +436,7 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
       seen = { url, auth: init.headers["authorization"] };
       return Promise.resolve({ status: 200, json: () => Promise.resolve(answer()) });
     };
-    await readOps("http://api.test", "k", DEFAULT_WINDOW_S, f);
+    await readOps("http://api.test", "k", 60, f);
     expect(seen).toEqual({ url: `http://api.test${example.request}`, auth: "Bearer k" });
     expect(READ_TIMEOUT_MS).toBe(30_000);
   });
@@ -446,7 +458,7 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
 });
 
 describe("PLAN_GATE_MIN_EXERCISED: a read with too little traffic is not green (review of 68f1a77, finding 1)", () => {
-  const env = { VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
+  const env = { ...EX, VIAFREI_API_URL: "http://api.test", VIAFREI_OPS_KEY: "k" };
   const stub = (b: unknown): OpsFetch => () => Promise.resolve({ status: 200, json: () => Promise.resolve(b) });
   const budgetsJson = JSON.stringify(budgets);
   const idle = { calls: 0, execMs: 0, plans: 0, planMs: 0 };
@@ -488,7 +500,7 @@ describe("PLAN_GATE_MIN_EXERCISED: a read with too little traffic is not green (
   });
   it("a file listing no statement at all has nothing to exercise", () => {
     const none: StatementBudgets = { "/v1/pressure": { statements: {}, noStatements: "answers from memory" } };
-    expect(judge(parseStatements(answer()), none, ["/v1/pressure"]).code).toBe(0);
+    expect(judge(parseStatements(answer()), none, ["/v1/pressure"], R1).code).toBe(0);
   });
 });
 
@@ -496,9 +508,9 @@ describe("PLAN_GATE_READ: a read the operators took on production", () => {
   const budgetsJson = JSON.stringify(budgets);
   const never: OpsFetch = () => Promise.reject(new Error("no live read with a file"));
   it("is judged under the same rules, with no URL, no key and no live read", async () => {
-    const green = await runGate({ env: {}, fetchImpl: never, budgetsJson, called, readJson: JSON.stringify(answer()) });
+    const green = await runGate({ env: EX, fetchImpl: never, budgetsJson, called, readJson: JSON.stringify(answer()) });
     expect(green.code).toBe(0);
-    const red = await runGate({ env: {}, fetchImpl: never, budgetsJson, called, readJson: JSON.stringify(answer({ api_lookup_eva: EVERY_CALL })) });
+    const red = await runGate({ env: EX, fetchImpl: never, budgetsJson, called, readJson: JSON.stringify(answer({ api_lookup_eva: EVERY_CALL })) });
     expect(red.code).toBe(1);
   });
   it("2 for a read that is not JSON, of another shape, or of a shorter window than the one asked", async () => {
@@ -544,4 +556,35 @@ describe("the ops answer is read strictly", () => {
       expect(() => parseStatements(b)).toThrow();
     });
   }
+});
+
+describe("the min-calls floor (owner 2026-12-21)", () => {
+  const never: OpsFetch = () => Promise.reject(new Error("no live read in these tests"));
+  const two = (calls: number, execMs: number) => answer({ api_lookup_eva: { calls, plans: 0, planMs: 0, execMs } });
+  it(`defaults: a ${String(DEFAULT_WINDOW_S)} s window, and ${String(DEFAULT_MIN_CALLS)} calls, the generator's own floor`, () => {
+    expect([DEFAULT_WINDOW_S, DEFAULT_MIN_CALLS, DEFAULT_RULES.minCalls, MIN_CALLS]).toEqual([300, 30, 30, 30]);
+  });
+  it("a statement over its budget under the floor is not judged and says so, with its calls; at the floor it is red", () => {
+    const under = judge(parseStatements(two(DEFAULT_MIN_CALLS - 1, 1e4)), budgets, called);
+    expect(under.code).toBe(0);
+    expect(under.lines.some((l) => /^ {2}api_lookup_eva +29 .* {2}not judged \(29 calls\)$/u.test(l))).toBe(true);
+    expect(under.lines.some((l) => l.includes("not judged on their exec ms per call, under the 30 calls PLAN_GATE_MIN_CALLS asks: api_lookup_eva"))).toBe(true);
+    expect(under.lines.at(-1)).toMatch(/under 30 calls \(exec not judged\)/u);
+    const at = judge(parseStatements(two(DEFAULT_MIN_CALLS, 1e4)), budgets, called);
+    expect(at.code).toBe(1);
+    expect(at.lines).toContain("✗ /v1/germany api_lookup_eva: exec 333.3 ms per call, over its budget of 1 ms");
+    expect(at.lines.some((l) => l.startsWith("  api_lookup_eva") && l.includes("not judged ("))).toBe(false);
+  });
+  it("under the floor, the other rules still judge: temp blocks are red", () => {
+    expect(judge(parseStatements(answer({ api_lookup_eva: { calls: 3, plans: 0, tempBlocksWritten: 4 } })), budgets, called).code).toBe(1);
+  });
+  it("PLAN_GATE_MIN_CALLS moves the floor, and the default window refuses a shorter read", async () => {
+    const budgetsJson = JSON.stringify(budgets);
+    const readJson = JSON.stringify(two(5, 1e3));
+    expect((await runGate({ env: { PLAN_GATE_WINDOW_S: "60" }, fetchImpl: never, budgetsJson, called, readJson })).code).toBe(0);
+    expect((await runGate({ env: { PLAN_GATE_WINDOW_S: "60", PLAN_GATE_MIN_CALLS: "5" }, fetchImpl: never, budgetsJson, called, readJson })).code).toBe(1);
+    expect((await runGate({ env: {}, fetchImpl: never, budgetsJson, called, readJson })).lines).toEqual([
+      "✗ api plan gate: could not check — the read holds a window of 60 s, shorter than the 300 s asked",
+    ]);
+  });
 });
