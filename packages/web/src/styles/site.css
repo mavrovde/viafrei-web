@@ -1379,6 +1379,9 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .sid-gate__btn:disabled { opacity: .6; cursor: progress; }
 .sid-gate__accept { font-size: var(--fs-0); }
 .sid-gate__out:empty { display: none; }
+/* owner 2026-12-22: the remembered acceptance's way back, under the figures — one quiet text button, never a prompt. */
+.sid-gate__kept { margin: 0; font-size: var(--fs-0); }
+.sid-gate__forget { min-height: var(--target); padding: 0; border: 0; background: none; color: var(--fg-muted); font: inherit; text-decoration: underline; cursor: pointer; }
 /* The lifts of the stations nearby, on the stations card (owner 2026-10-12). */
 .pcard__lifts { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .pcard__subhead { margin: 0; font-size: var(--fs-1); font-weight: var(--weight-strong); }

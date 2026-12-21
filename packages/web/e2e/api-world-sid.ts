@@ -6,7 +6,8 @@
  *    sites withheld (`termsRequired`, no occupancy), the terms' text in `meta.terms` (the recorded answer's, the API's
  *    own words), the SID's credit row;
  *  - the click's read (with `accept_terms`): the two sites alone, with their figures (`figures`), or with none
- *    (`none`: the API holds no reading for them); `fail` is answered with a 500 by the stand-in itself.
+ *    (`none`: the API holds no reading for them); `fail` is answered with a 500 by the stand-in itself;
+ *  - with the stand-in's `place`, the lorry parks around a place carry the same sites (`withSidAtPlace`).
  */
 import { SID_ACCEPT } from "../src/lib/sid.js";
 import { snapshotOf } from "../test/api-mock.js";
@@ -72,4 +73,18 @@ export function withSid(body: Envelope, q: URLSearchParams, mode: SidMode): Enve
   const attribution = [...(Array.isArray(body.meta?.["attribution"]) ? (body.meta["attribution"] as readonly unknown[]) : []), SID_CREDIT];
   const meta = { ...body.meta, attribution, ...(accepted ? {} : { terms: recordedTerms() }) };
   return { ...body, data: accepted ? sid : [...rows, ...sid], meta };
+}
+
+/**
+ * The same two sites around a place (owner 2026-12-22, the remembered acceptance on a second page type): the lorry
+ * parks' read at a point (`/v1/parking-options`, `kind=truck`: the cell's or the point's read, and the click's with
+ * `accept_terms`) and the lorry parks' card of the place's bundle (`/v1/place-cards`, never accepted: withheld).
+ */
+export function withSidAtPlace(body: Envelope, path: string, q: URLSearchParams, mode: SidMode): Envelope {
+  if (path === "/v1/parking-options" && q.get("kind") === "truck") return withSid(body, q, mode);
+  if (path !== "/v1/place-cards" || typeof body.data !== "object" || body.data === null) return body;
+  const cards = body.data as Record<string, unknown>;
+  const card = cards["lorryParks"] as { readonly status?: number; readonly answer?: Envelope } | undefined;
+  if (card?.status !== 200 || card.answer === undefined) return body;
+  return { ...body, data: { ...cards, lorryParks: { status: 200, answer: withSid(card.answer, new URLSearchParams(), mode) } } };
 }

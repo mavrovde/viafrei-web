@@ -1924,6 +1924,8 @@
     "terms": "podmínkami použití",
     "noScript": "Obsazenost se načte až po kliknutí, k čemuž je potřeba JavaScript.",
     "loading": "Načítá se obsazenost …",
+    "remember": "Váš prohlížeč si souhlas na tomto zařízení zapamatuje.",
+    "forget": "Zapomenout můj souhlas",
     "notice": "Obsazenost parkovišť pro nákladní vozidla: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Údaje mohou být nepřesné, neúplné nebo zastaralé; bez záruky. Platí podmínkami použití ViaFrei, oddíl 2: {url}"
   },
   "pager": {

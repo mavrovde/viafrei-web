@@ -1030,7 +1030,10 @@ pager__end
 lmap__sa-licence
 sid-gate__accept
 sid-gate__btn
+sid-gate__forget
+sid-gate__kept
 sid-gate__out
+sid-gate__q
 place-sug--exit
 # the blocks the site renders from viafrei-api since it left the digest (credits, departures, motorway, place, station, map and Land blocks), each a class the site's stylesheet styles or its scripts select.
 fold--long

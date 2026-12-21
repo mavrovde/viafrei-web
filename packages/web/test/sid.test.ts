@@ -1,6 +1,6 @@
 /**
  * #707 — the web third of the key test, on viafrei-api (row #32): the public route `/fragment/sid` passes a SID figure
- * on only for the visitor's click, and the click script stores nothing.
+ * on only for the visitor's click, and the click script stores only the acceptance itself (`test/sid-store.test.ts`).
  *
  *  - GET (and every other method) is a 405; a request without the click's token, or with a stale version, is a 403 and
  *    the API is NOT asked; a malformed request is a 400, not asked either;
@@ -9,8 +9,8 @@
  *    `private, no-store`, `noindex`; a failed or refused read is a 502, and the script then shows nothing;
  *  - #54: the note is the data steward's condition note verbatim, the source line the API's SID attribution (AC3); no figure is an
  *    empty block, no zero and no line saying so (AC6); a failed read leaves no error text in the card (AC4);
- *  - the lorry card of a place carries the gate (no figure) where the API withholds one; the script holds no storage
- *    call and asks only `/fragment/sid`.
+ *  - the lorry card of a place carries the gate (no figure) where the API withholds one; the script holds no cookie,
+ *    no session or indexed storage and no beacon, and asks only `/fragment/sid`.
  */
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
@@ -141,7 +141,7 @@ describe("#707: POST /fragment/sid", () => {
     // a stated full site is a figure (a state), not the empty block
     expect(all(sidFiguresHtml("de", [site("sid:1", "Voll", { free: 0, total: 40, state: "full" }, false)], ""), ".sid-figures li").length).toBe(1);
     // the copy holds no line for "no figure" or "failed" in any language
-    for (const lang of LANGS) expect(Object.keys(BLOCKS_COPY[lang].sid), lang).toEqual(["head", "button", "accept", "terms", "noScript", "loading", "notice"]);
+    for (const lang of LANGS) expect(Object.keys(BLOCKS_COPY[lang].sid), lang).toEqual(["head", "button", "accept", "terms", "noScript", "loading", "remember", "forget", "notice"]);
   });
 
   it("#54 AC1 (ruling): each figure carries its reading time; a row without one shows none", () => {
@@ -232,14 +232,14 @@ describe("#707: the gate on a motorway's parking card (today's digest gate under
 });
 
 describe("#707: the click script", () => {
-  it("is shipped minified, asks only /fragment/sid, stores nothing, waits at most two seconds", () => {
+  it("is shipped minified, asks only /fragment/sid, keeps no cookie and no other store, waits at most two seconds", () => {
     expect(INLINE_SCRIPTS.sid).toContain("/fragment/sid");
     expect(INLINE_SCRIPTS.sid).toContain("sid-figures");
     // #54 AC4: a failed read clears the output, no error line anywhere
     expect(SID_JS).not.toContain("data-sid-error");
     expect(INLINE_SCRIPTS.sid).not.toContain("data-sid-error");
     expect(sidGateHtml("de", AT, ["sid:1"])).not.toContain("data-sid-error");
-    expect(SID_JS).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|sendBeacon/);
+    expect(SID_JS).not.toMatch(/sessionStorage|indexedDB|document\.cookie|sendBeacon/);
     expect(SID_JS).toContain(`setTimeout(function () { ctl.abort(); }, ${String(SID_DEADLINE_MS)})`);
     expect(carriesSid('<div class="sid-gate" data-sid-ids="1">')).toBe(true);
     expect(carriesSid("<div>")).toBe(false);

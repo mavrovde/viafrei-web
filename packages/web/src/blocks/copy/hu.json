@@ -1866,6 +1866,8 @@
     "terms": "felhasználási feltételeket",
     "noScript": "A foglaltság csak a kattintás után töltődik be, ehhez JavaScript szükséges.",
     "loading": "Foglaltság betöltése …",
+    "remember": "A böngészője megjegyzi az elfogadást ezen az eszközön.",
+    "forget": "Elfogadásom elfelejtése",
     "notice": "Kamionparkolók foglaltsága: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Az adatok pontatlanok, hiányosak vagy elavultak lehetnek; szavatosság nélkül. A ViaFrei felhasználási feltételeket, 2. szakasz, érvényesek: {url}"
   },
   "pager": {

@@ -1866,6 +1866,8 @@
     "terms": "kullanım koşullarını",
     "noScript": "Doluluk yalnızca tıklamadan sonra yüklenir; bunun için JavaScript gerekir.",
     "loading": "Doluluk yükleniyor …",
+    "remember": "Tarayıcınız kabulünüzü bu cihazda hatırlar.",
+    "forget": "Kabulümü unut",
     "notice": "Tır park yerlerinin doluluğu: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Veriler hatalı, eksik veya güncel olmayabilir; garanti verilmez. ViaFrei'nin kullanım koşullarını, bölüm 2, geçerlidir: {url}"
   },
   "pager": {
