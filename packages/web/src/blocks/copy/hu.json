@@ -898,7 +898,30 @@
       "clear": "nincs figyelmeztetés viharos időjárásra"
     },
     "roads": {
-      "counts": "lezárások: {c} · dugók és balesetek: {j} · útépítések: {w} {d}",
+      "n": {
+        "closures": {
+          "one": "{n} lezárás",
+          "other": "{n} lezárás"
+        },
+        "jams": {
+          "one": "{n} dugó vagy baleset",
+          "other": "{n} dugó és baleset"
+        },
+        "roadworks": {
+          "one": "{n} útépítés",
+          "other": "{n} útépítés"
+        }
+      },
+      "zero": {
+        "closures": "lezárás",
+        "jams": "dugó és baleset",
+        "roadworks": "útépítés"
+      },
+      "pair": "{a}, {b}",
+      "some": "{ring} {counts}",
+      "none": "nincs {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "{ring} nincs lezárás, dugó, baleset vagy útépítés",
       "clear": "{d} körzetben nincs bejelentett lezárás vagy dugó",
       "kind": {
         "closure": "Lezárás",

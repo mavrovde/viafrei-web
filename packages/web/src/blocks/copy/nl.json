@@ -898,7 +898,30 @@
       "clear": "geen noodweerwaarschuwing"
     },
     "roads": {
-      "counts": "afsluitingen: {c} · files en ongevallen: {j} · wegwerkzaamheden: {w} {d}",
+      "n": {
+        "closures": {
+          "one": "{n} afsluiting",
+          "other": "{n} afsluitingen"
+        },
+        "jams": {
+          "one": "{n} file of ongeval",
+          "other": "{n} files en ongevallen"
+        },
+        "roadworks": {
+          "one": "{n} wegwerkzaamheid",
+          "other": "{n} wegwerkzaamheden"
+        }
+      },
+      "zero": {
+        "closures": "afsluitingen",
+        "jams": "files en ongevallen",
+        "roadworks": "wegwerkzaamheden"
+      },
+      "pair": "{a}, {b}",
+      "some": "{counts} {ring}",
+      "none": "geen {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "geen afsluitingen, files, ongevallen of wegwerkzaamheden {ring}",
       "clear": "geen afsluiting of file gemeld binnen {d}",
       "kind": {
         "closure": "Afsluiting",

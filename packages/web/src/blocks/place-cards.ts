@@ -1476,6 +1476,29 @@ function roadItems(lang: Lang, r: BlockRead, rows: readonly RoadRow[], page: str
   });
 }
 
+
+/** The roads card's three counted kinds, in the order the summary names them. */
+const ROAD_KINDS = ["closures", "jams", "roadworks"] as const;
+export type RoadCounts = Readonly<Record<(typeof ROAD_KINDS)[number], number>>;
+
+/**
+ * Owner 2026-12-21: the roads card's summary names the kinds it counted first, in their order (closures, jams and
+ * accidents, roadworks), each with its plural form, then the ring; the kinds it did not count follow in one "none"
+ * clause. Nothing counted is one sentence for the ring. "2 ремонта в радиусе 5,0 km; перекрытий, пробок и аварий нет".
+ */
+export function roadsSummary(lang: Lang, n: RoadCounts, d: string): string {
+  const c = BLOCKS_COPY[lang].place;
+  const ring = fill(c.ring, { d });
+  const some = ROAD_KINDS.filter((k) => n[k] > 0);
+  const none = ROAD_KINDS.filter((k) => n[k] === 0);
+  if (some.length === 0) return fill(c.roads.allNone, { ring });
+  const counts = some.map((k) => plural(lang, c.roads.n[k], n[k])).join(", ");
+  const said = fill(c.roads.some, { counts, ring });
+  if (none.length === 0) return said;
+  const names = none.map((k) => c.roads.zero[k]);
+  const kinds = names.length === 1 ? names[0]! : fill(c.roads.pair, { a: names[0]!, b: names[1]! });
+  return fill(c.roads.both, { some: said, none: fill(c.roads.none, { kinds }) });
+}
 /**
  * Roads: the messages around the point, each row the shared entry (the motorway pages' own), a message's own text as
  * prod web 0.11.7 printed it (`messageTextHtml`): on another language's page linked to its row on the German page of
@@ -1491,7 +1514,7 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
   const lorry = placeLorry(lang, r);
   if (rows.length === 0) return cardHtml(lang, "roads", c.title.roads, lead(fill(c.roads.clear, { d })) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry));
   const n = (k: (s: Situation) => boolean): number => rows.filter(k).length;
-  const counts = fill(c.roads.counts, { c: n((s) => s.kind === "closure"), j: n((s) => s.kind === "jam" || s.kind === "accident"), w: n((s) => s.kind === "roadworks"), d: fill(c.ring, { d }) });
+  const counts = roadsSummary(lang, { closures: n((s) => s.kind === "closure"), jams: n((s) => s.kind === "jam" || s.kind === "accident"), roadworks: n((s) => s.kind === "roadworks") }, d);
   const items = roadItems(lang, r, split.listed, page);
   const note = translatedNoteHtml(lang, split.listed.map((x) => x.s));
   return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));

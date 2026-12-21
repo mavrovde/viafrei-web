@@ -949,7 +949,36 @@
       "clear": "žiadne varovanie pred nebezpečným počasím"
     },
     "roads": {
-      "counts": "uzávierky: {c} · kolóny a nehody: {j} · práce na ceste: {w} {d}",
+      "n": {
+        "closures": {
+          "one": "{n} uzávierka",
+          "few": "{n} uzávierky",
+          "many": "{n} uzávierky",
+          "other": "{n} uzávierok"
+        },
+        "jams": {
+          "one": "{n} kolóna alebo nehoda",
+          "few": "{n} kolóny a nehody",
+          "many": "{n} kolóny a nehody",
+          "other": "{n} kolón a nehôd"
+        },
+        "roadworks": {
+          "one": "{n} práca na ceste",
+          "few": "{n} práce na ceste",
+          "many": "{n} práce na ceste",
+          "other": "{n} prác na ceste"
+        }
+      },
+      "zero": {
+        "closures": "uzávierky",
+        "jams": "kolóny a nehody",
+        "roadworks": "práce na ceste"
+      },
+      "pair": "{a}, {b}",
+      "some": "{counts} {ring}",
+      "none": "žiadne {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "{ring} žiadne uzávierky, kolóny, nehody ani práce na ceste",
       "clear": "do {d} nie je hlásená žiadna uzávierka ani kolóna",
       "kind": {
         "closure": "Uzávierka",

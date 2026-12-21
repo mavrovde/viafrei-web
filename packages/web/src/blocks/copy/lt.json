@@ -949,7 +949,36 @@
       "clear": "įspėjimų apie pavojingus orus nėra"
     },
     "roads": {
-      "counts": "{d}: uždarymų {c} · spūsčių ir eismo įvykių {j} · kelio darbų {w}",
+      "n": {
+        "closures": {
+          "one": "{n} uždarymas",
+          "few": "{n} uždarymai",
+          "many": "{n} uždarymo",
+          "other": "{n} uždarymų"
+        },
+        "jams": {
+          "one": "{n} spūstis ar eismo įvykis",
+          "few": "{n} spūstys ir eismo įvykiai",
+          "many": "{n} spūsties ir eismo įvykio",
+          "other": "{n} spūsčių ir eismo įvykių"
+        },
+        "roadworks": {
+          "one": "{n} kelio darbai",
+          "few": "{n} kelio darbai",
+          "many": "{n} kelio darbų",
+          "other": "{n} kelio darbų"
+        }
+      },
+      "zero": {
+        "closures": "uždarymų",
+        "jams": "spūsčių ir eismo įvykių",
+        "roadworks": "kelio darbų"
+      },
+      "pair": "{a}, {b}",
+      "some": "{ring}: {counts}",
+      "none": "{kinds} nėra",
+      "both": "{some}; {none}",
+      "allNone": "{ring} nėra uždarymų, spūsčių, eismo įvykių ir kelio darbų",
       "clear": "{d} spinduliu uždarymų ar spūsčių nepranešta",
       "kind": {
         "closure": "Uždarymas",

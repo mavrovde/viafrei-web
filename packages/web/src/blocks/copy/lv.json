@@ -926,7 +926,33 @@
       "clear": "brīdinājumu par bīstamiem laikapstākļiem nav"
     },
     "roads": {
-      "counts": "{d}: slēgšanas {c} · sastrēgumi un negadījumi {j} · ceļa darbi {w}",
+      "n": {
+        "closures": {
+          "one": "{n} slēgšana",
+          "zero": "{n} slēgšanu",
+          "other": "{n} slēgšanas"
+        },
+        "jams": {
+          "one": "{n} sastrēgums vai negadījums",
+          "zero": "{n} sastrēgumu un negadījumu",
+          "other": "{n} sastrēgumi un negadījumi"
+        },
+        "roadworks": {
+          "one": "{n} ceļa darbi",
+          "zero": "{n} ceļa darbu",
+          "other": "{n} ceļa darbi"
+        }
+      },
+      "zero": {
+        "closures": "slēgšanu",
+        "jams": "sastrēgumu un negadījumu",
+        "roadworks": "ceļa darbu"
+      },
+      "pair": "{a}, {b}",
+      "some": "{ring}: {counts}",
+      "none": "nav {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "{ring} nav slēgšanu, sastrēgumu, negadījumu un ceļa darbu",
       "clear": "{d} rādiusā nav ziņots ne par slēgtu posmu, ne sastrēgumu",
       "kind": {
         "closure": "Slēgšana",

@@ -899,7 +899,30 @@
       "clear": "nessuna allerta maltempo"
     },
     "roads": {
-      "counts": "chiusure: {c} · code e incidenti: {j} · lavori: {w} {d}",
+      "n": {
+        "closures": {
+          "one": "{n} chiusura",
+          "other": "{n} chiusure"
+        },
+        "jams": {
+          "one": "{n} coda o incidente",
+          "other": "{n} code e incidenti"
+        },
+        "roadworks": {
+          "one": "{n} cantiere",
+          "other": "{n} cantieri"
+        }
+      },
+      "zero": {
+        "closures": "chiusure",
+        "jams": "code né incidenti",
+        "roadworks": "cantieri"
+      },
+      "pair": "{a}, {b}",
+      "some": "{counts} {ring}",
+      "none": "nessuna segnalazione di {kinds}",
+      "both": "{some}; {none}",
+      "allNone": "nessuna chiusura, coda, incidente o cantiere {ring}",
       "clear": "nessuna chiusura né coda segnalata entro {d}",
       "kind": {
         "closure": "Chiusura",
