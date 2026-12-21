@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.17.5](https://github.com/mavrovde/viafrei-web/compare/v0.17.4...v0.17.5) (2026-12-21)
+
+
+### Fixed
+
+* **plan-gate:** map for API 2.18.0, punctuality snapshot successor, min-calls floor and 300 s window ([#63](https://github.com/mavrovde/viafrei-web/issues/63)) ([#278](https://github.com/mavrovde/viafrei-web/issues/278)) ([27e68c1](https://github.com/mavrovde/viafrei-web/commit/27e68c12777ed379259f7a18d61ce64af6915370))
+
 ## [0.17.4](https://github.com/mavrovde/viafrei-web/compare/v0.17.3...v0.17.4) (2026-12-21)
 
 
