@@ -1658,6 +1658,7 @@
     "weekNone": "In {land} beginnt in den nächsten 7 Tagen keine geplante Baustelle.",
     "stationsHead": "Bahnhöfe mit den meisten Ausfällen und Verspätungen",
     "stationsNone": "In {land} hat gerade kein Bahnhof Ausfälle oder Verspätungen in der nächsten Stunde.",
+    "stationsAll": "Alle Bahnhöfe in {land}",
     "akd": {
       "head": "Kurzfristig geplante Arbeitsstellen (Planung der Autobahn GmbH)",
       "planned": "geplant {span}",

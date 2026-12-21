@@ -573,6 +573,9 @@ describe("the exit page from the API", () => {
     const [before, after] = BLOCKS_COPY.en.mw.exitSeo.introQuiet.replace("{junction}", "AS Passau-Nord").replace("{road}", "A3").split("{stand}");
     expect((head.intro ?? "").startsWith(before ?? "?")).toBe(true);
     expect((head.intro ?? "").endsWith(after ?? "?")).toBe(true);
+    // GSC 2026-12-21: the quiet exit keeps its search title (#1175's station rule); the intro says it is quiet
+    expect(head.title).toBe("A3 AS Passau-Nord: jams, roadworks, closures now – ViaFrei");
+    expect(head.title).not.toContain(nowTitle("en", "A3 AS Passau-Nord", "nothing"));
   });
 
   it("is not found for an exit the junctions do not hold, and unavailable when they cannot be read", async () => {

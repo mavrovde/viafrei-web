@@ -360,7 +360,11 @@ describe("7. place and motorway snippets match what searchers type (#1020 round 
         expect(d.startsWith(road), `${lang} ${road}: ${d}`).toBe(true);
         expect(d.slice(road.length), `${lang} ${road}: ${d}`).not.toMatch(/\d/u);
       }
-    expect(motorwayDescriptionOf("de", { road: "A24", lands: [] })).toBe(pageDescription("de", { kind: "motorway", name: "A24" }));
+    // owner 2026-12-21: the German and English tails became a call to check live ("jetzt live prüfen, mit Quelle"); the
+    // pinned app's reference still ends in the old tail, the rest of the description is the same builder's
+    expect(motorwayDescriptionOf("de", { road: "A24", lands: [] }).replace(" – live aus offenen Daten, mit Quelle.", " – jetzt live prüfen, mit Quelle.")).toBe(
+      pageDescription("de", { kind: "motorway", name: "A24" }),
+    );
   });
   it("#1310 B2: the place description is evergreen — the place and its Land, 120–160, the same whatever is reported now", () => {
     for (const lang of LIVE_LANGS) {

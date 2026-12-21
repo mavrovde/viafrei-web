@@ -1738,6 +1738,7 @@
     "weekNone": "{land} per artimiausias 7 dienas neprasideda jokie planuoti darbai.",
     "stationsHead": "Stotys, kuriose daugiausia atšauktų ir vėluojančių reisų",
     "stationsNone": "Šiuo metu nė vienoje {land} stotyje per artimiausią valandą nėra atšauktų ar vėluojančių reisų.",
+    "stationsAll": "Visos stotys: {land}",
     "akd": {
       "head": "Trumpalaikiai suplanuoti kelio darbai (Autobahn GmbH planavimas)",
       "planned": "suplanuota {span}",

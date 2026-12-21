@@ -1658,6 +1658,7 @@
     "weekNone": "I {land} begynder intet planlagt vejarbejde inden for de næste 7 dage.",
     "stationsHead": "Stationer med flest aflysninger og forsinkelser",
     "stationsNone": "Ingen station i {land} har lige nu aflysninger eller forsinkelser i den næste time.",
+    "stationsAll": "Alle stationer i {land}",
     "akd": {
       "head": "Kortvarigt planlagte vejarbejder (Autobahn GmbH's planlægning)",
       "planned": "planlagt {span}",

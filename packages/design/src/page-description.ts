@@ -41,7 +41,7 @@ type Copy = Readonly<Record<DescribedKind, string>> & { readonly tail: string };
  */
 export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
   de: {
-    tail: " – live aus offenen Daten, mit Quelle.",
+    tail: " – jetzt live prüfen, mit Quelle.",
     place: "Baustellen, Sperrungen und Stau, Unwetterwarnungen, Bahnhöfe, Ladesäulen und Parkplätze in der Umgebung",
     station: "die nächsten Abfahrten mit Gleis, Aufzüge und Fahrtreppen, Bahnsteige, Ausstattung und Umgebung",
     motorway: "Stau, Sperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken entlang der Strecke",
@@ -50,7 +50,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     state: "Baustellen, Sperrungen und Stau, Pünktlichkeit von Bus und Bahn, Unwetterwarnungen und die Städte, mit Karte",
   },
   en: {
-    tail: " – live from open data, with sources.",
+    tail: " – check it live now, with sources.",
     place: "roadworks, closures and traffic jams, weather warnings, stations, charging points and parking nearby",
     station: "the next departures with platform, lifts and escalators, step-free access, facilities and surroundings",
     motorway: "jams, closures and roadworks in each direction, plus rest areas, charging and parking along the route",

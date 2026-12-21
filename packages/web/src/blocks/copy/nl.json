@@ -1658,6 +1658,7 @@
     "weekNone": "In {land} begint in de komende 7 dagen geen gepland werk.",
     "stationsHead": "Stations met de meeste uitvallen en vertragingen",
     "stationsNone": "Geen station in {land} heeft nu uitval of vertraging in het komende uur.",
+    "stationsAll": "Alle stations in {land}",
     "akd": {
       "head": "Op korte termijn geplande wegwerkzaamheden (planning van de Autobahn GmbH)",
       "planned": "gepland {span}",
