@@ -565,7 +565,7 @@ describe("the min-calls floor (owner 2026-12-21)", () => {
     expect([DEFAULT_WINDOW_S, DEFAULT_MIN_CALLS, DEFAULT_RULES.minCalls, MIN_CALLS]).toEqual([300, 30, 30, 30]);
   });
   it("a statement over its budget under the floor is not judged and says so, with its calls; at the floor it is red", () => {
-    const under = judge(parseStatements(two(DEFAULT_MIN_CALLS - 1, 1e4)), budgets, called);
+    const under = judge(parseStatements(two(DEFAULT_MIN_CALLS - 1, 29.5)), budgets, called);
     expect(under.code).toBe(0);
     expect(under.lines.some((l) => /^ {2}api_lookup_eva +29 .* {2}not judged \(29 calls\)$/u.test(l))).toBe(true);
     expect(under.lines.some((l) => l.includes("not judged on their exec ms per call, under the 30 calls PLAN_GATE_MIN_CALLS asks: api_lookup_eva"))).toBe(true);
@@ -575,12 +575,24 @@ describe("the min-calls floor (owner 2026-12-21)", () => {
     expect(at.lines).toContain("✗ /v1/germany api_lookup_eva: exec 333.3 ms per call, over its budget of 1 ms");
     expect(at.lines.some((l) => l.startsWith("  api_lookup_eva") && l.includes("not judged ("))).toBe(false);
   });
+  it("under the floor, a total over budget x floor is a proven red; at budget x floor it is not judged", () => {
+    const over = judge(parseStatements(two(5, 30.1)), budgets, called);
+    expect(over.code).toBe(1);
+    expect(over.lines).toContain("✗ /v1/germany api_lookup_eva: exec 30.1 ms in 5 calls, over its budget 1 ms × 30 calls");
+    expect(over.lines.some((l) => l.includes("PLAN_GATE_MIN_CALLS asks: api_lookup_eva"))).toBe(false);
+    const at = judge(parseStatements(two(5, 30)), budgets, called);
+    expect(at.code).toBe(0);
+    expect(at.lines.some((l) => l.includes("PLAN_GATE_MIN_CALLS asks: api_lookup_eva"))).toBe(true);
+    // the proof uses the configured floor, not the default: 20 ms in 5 calls is over 1 ms x 10, under 1 ms x 30
+    const ten = { ...rulesOf({}), minCalls: 10 };
+    expect(judge(parseStatements(two(5, 20)), budgets, called, ten).lines).toContain("✗ /v1/germany api_lookup_eva: exec 20.0 ms in 5 calls, over its budget 1 ms × 10 calls");
+  });
   it("under the floor, the other rules still judge: temp blocks are red", () => {
     expect(judge(parseStatements(answer({ api_lookup_eva: { calls: 3, plans: 0, tempBlocksWritten: 4 } })), budgets, called).code).toBe(1);
   });
   it("PLAN_GATE_MIN_CALLS moves the floor, and the default window refuses a shorter read", async () => {
     const budgetsJson = JSON.stringify(budgets);
-    const readJson = JSON.stringify(two(5, 1e3));
+    const readJson = JSON.stringify(two(5, 6));
     expect((await runGate({ env: { PLAN_GATE_WINDOW_S: "60" }, fetchImpl: never, budgetsJson, called, readJson })).code).toBe(0);
     expect((await runGate({ env: { PLAN_GATE_WINDOW_S: "60", PLAN_GATE_MIN_CALLS: "5" }, fetchImpl: never, budgetsJson, called, readJson })).code).toBe(1);
     expect((await runGate({ env: {}, fetchImpl: never, budgetsJson, called, readJson })).lines).toEqual([

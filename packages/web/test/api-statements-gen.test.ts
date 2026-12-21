@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BUDGETS_FILE } from "../scripts/api-plan-gate.js";
+import { BUDGETS_FILE, rulesOf } from "../scripts/api-plan-gate.js";
 import {
   FACTOR, FIXTURES, MAPPER_DIR, generate, FLOOR_MS, MIN_CALLS, NO_STATEMENTS, PLACE_CARDS, carryRead, collectInputs, deriveBudgets, placePageStatements, render, routesOf, trimRead,
   backgroundBudget, resolveSuccessors, withAcceptedScans, type AcceptedScansFixture, type Background, type Inputs, type Read, type Successors,
@@ -49,6 +49,15 @@ const budgetOf = (calls: number, execMs: number, p95Ms = 800): unknown => {
 };
 
 describe("the derivation", () => {
+  it("the floor is the gate's PLAN_GATE_MIN_CALLS: a lower one budgets from fewer calls, a bad one is refused", () => {
+    const one = (minCalls: number) =>
+      (deriveBudgets({ api: "v0.0.0", endpoints: { "/v1/x": { p95Ms: 800, statements: ["api_x"] } } }, read([["api_x", 10, 101]]), undefined, undefined, minCalls)["/v1/x"] as {
+        statements: Record<string, { execMsPerCall: number }>;
+      }).statements["api_x"]!.execMsPerCall;
+    expect([one(MIN_CALLS), one(10)]).toEqual([800, 31]);
+    expect(rulesOf({ PLAN_GATE_MIN_CALLS: "10" }).minCalls).toBe(10);
+    expect(() => rulesOf({ PLAN_GATE_MIN_CALLS: "0" })).toThrow("PLAN_GATE_MIN_CALLS must be a whole number of calls, at least 1, got 0");
+  });
   it(`at ${String(MIN_CALLS)} calls: ${String(FACTOR)} times the mean, rounded up; one call fewer: the class p95`, () => {
     expect(budgetOf(MIN_CALLS, 30 * 10.1)).toBe(31);
     expect(budgetOf(MIN_CALLS - 1, 29 * 10.1)).toBe(800);
@@ -421,6 +430,32 @@ describe("the run", () => {
     expect(names).toEqual([["api_fuel", "api_fuel_new"]]);
     expect(JSON.parse(written[join(FIXTURES, "successors.json")]!)).toEqual({ statements: { api_fuel_new: { replaces: ["api_fuel"], basis: "viafrei-api#1", budgets: { "/v1/fuel": 300 }, from: "v1.3.0" } } });
     expect(JSON.parse(written[BUDGETS_FILE]!)["/v1/fuel"]).toEqual({ statements: { api_fuel_new: { execMsPerCall: 300 } } });
+  });
+  it("the run reads PLAN_GATE_MIN_CALLS as the gate does: 20 calls budget a statement at 10, not at the default 30; a bad one stops it", () => {
+    const files: Record<string, string> = {
+      "/r.json": JSON.stringify({ data: { window: { seconds: 300, from: "2026-12-17T09:17:51Z", to: "2026-12-17T09:22:51Z" }, statements: [{ name: "api_fuel", queryId: "11", calls: 20, execMs: 200, plan: [] }] } }),
+      "internal/adapters/httpapi/server.go": serverGo,
+      "internal/adapters/httpapi/cards.go": cardsGo,
+      "internal/adapters/store/warm_statements.go": warmGo,
+      "test/perf/classes.tsv": classesTsv,
+      "test/perf/operations.tsv": operationsTsv,
+      [join(FIXTURES, "background.json")]: JSON.stringify({ measured: "m", statements: {} }),
+      [join(FIXTURES, "accepted-scans.json")]: JSON.stringify({ measured: "m", scans: [] }),
+    };
+    const budget = (env?: Record<string, string>): unknown => {
+      const written: Record<string, string> = {};
+      generate(["/api", "/r.json"], {
+        read: (p) => files[p.replace(/^\/api\//u, "")] ?? files[p] ?? (() => { throw Object.assign(new Error(`no ${p}`), { code: "ENOENT" }); })(),
+        write: (p, text) => { written[p] = text; },
+        exec: (cmd) => (cmd === "go" ? JSON.stringify({ registerFuel: ["api_fuel"], $prepared: ["api_fuel"] }) : "v1.2.3\n"),
+        tempFile: (n) => `/tmp/x/${n}`,
+        endpoints: () => ["/v1/fuel"],
+        ...(env === undefined ? {} : { env }),
+      });
+      return (JSON.parse(written[BUDGETS_FILE]!) as Record<string, { statements: Record<string, { execMsPerCall: number }> }>)["/v1/fuel"]!.statements["api_fuel"]!.execMsPerCall;
+    };
+    expect([budget(), budget({ PLAN_GATE_MIN_CALLS: "30" }), budget({ PLAN_GATE_MIN_CALLS: "10" })]).toEqual([50, 50, Math.max(FLOOR_MS, Math.ceil(FACTOR * 10))]);
+    expect(() => budget({ PLAN_GATE_MIN_CALLS: "x" })).toThrow("PLAN_GATE_MIN_CALLS must be a whole number of calls, at least 1, got x");
   });
   it("a mapper answer without $prepared is an error", () => {
     const io = {

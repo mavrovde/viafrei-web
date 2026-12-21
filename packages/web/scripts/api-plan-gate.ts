@@ -26,7 +26,9 @@
  *  3. exec ms per call at or below the statement's budget in `api-statements.json`, judged only on a statement with
  *     at least PLAN_GATE_MIN_CALLS calls in the window (default `DEFAULT_MIN_CALLS`, the same floor the generator
  *     budgets from: a mean of fewer calls is noise, not a measure; owner 2026-12-21). A statement under it is
- *     reported as "not judged (n calls)" in its line and counted in the verdict, never passed silently;
+ *     reported as "not judged (n calls)" in its line and counted in the verdict, never passed silently; and it is
+ *     red when its exec total alone is over budget x PLAN_GATE_MIN_CALLS (over budget at the floor even if every
+ *     missing call cost nothing);
  *  4. every endpoint the site calls is listed there with its statements. A contract path named in the site's
  *     code but missing from that file fails, and so does a listed statement the API does not report. An endpoint
  *     that reaches no statement (an answer from the API's memory) says so with a reason, `noStatements`.
@@ -445,7 +447,11 @@ function judgeStatement(path: string, name: string, budget: number | null, s: St
   }
   if (temp > 0) f.red.push(`✗ ${path} ${name}: ${String(temp)} temp blocks (${String(s.tempBlocksRead)} read, ${String(s.tempBlocksWritten)} written)`);
   if (few) {
-    f.few.add(name);
+    // Under the floor the mean is not judged, but a total over budget x floor is over budget whatever the
+    // missing calls cost (even 0 ms each): that is a proven red, never hidden as "not judged".
+    if (budget !== null && s.execMs > budget * rules.minCalls) {
+      f.red.push(`✗ ${path} ${name}: exec ${f1(s.execMs)} ms in ${String(s.calls)} calls, over its budget ${String(budget)} ms × ${String(rules.minCalls)} calls`);
+    } else f.few.add(name);
     return;
   }
   if (budget === null) f.unjudged.push(`? ${path} ${name}: no exec budget set in api-statements.json yet, exec ms per call not judged`);

@@ -36,10 +36,13 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BUDGETS_FILE, DEFAULT_MIN_CALLS, SRC_DIR, calledEndpoints } from "./api-plan-gate.js";
+import { BUDGETS_FILE, DEFAULT_MIN_CALLS, SRC_DIR, calledEndpoints, rulesOf } from "./api-plan-gate.js";
 
 /** A statement with at least this many calls in the read gets a budget from its own mean. */
-/** The fewest calls a budget is measured from: the plan gate's own floor (DEFAULT_MIN_CALLS), one setting for both. */
+/**
+ * The fewest calls a budget is measured from by default: the plan gate's own floor (DEFAULT_MIN_CALLS). A run reads
+ * PLAN_GATE_MIN_CALLS through the gate's own rulesOf, so the generator and the gate share one validated setting.
+ */
 export const MIN_CALLS = DEFAULT_MIN_CALLS;
 /** That budget: this many times its mean exec ms per call, */
 export const FACTOR = 3;
@@ -275,7 +278,13 @@ export function resolveSuccessors(successors: Successors, prior: Budgets, inputs
   return { statements: out };
 }
 
-export function deriveBudgets(inputs: Inputs, read: Read, background: Background = NO_BACKGROUND, successors: Successors = NO_SUCCESSORS): Budgets {
+export function deriveBudgets(
+  inputs: Inputs,
+  read: Read,
+  background: Background = NO_BACKGROUND,
+  successors: Successors = NO_SUCCESSORS,
+  minCalls: number = MIN_CALLS,
+): Budgets {
   const listed = new Set(Object.values(inputs.endpoints).flatMap((e) => e.statements));
   for (const n of Object.keys(background.statements)) if (!listed.has(n)) throw new Error(`background statement ${n}: no endpoint lists it`);
   checkPrepared(inputs, listed, background, successors);
@@ -300,10 +309,10 @@ export function deriveBudgets(inputs: Inputs, read: Read, background: Background
       `production read of ${String(w.seconds)} s (${w.from.slice(0, 19)}Z to ${w.to.slice(0, 19)}Z, ` +
       `${read.source ?? "viafrei-infra's scripts/api-ops-probe.sh"}): ` +
       (carried === 0 ? "" : `${String(carried)} statement(s) whose queryId is unchanged keep the figures of an earlier read (their from in read.json); `) +
-      `a statement with at least ${String(MIN_CALLS)} calls in it gets ${String(FACTOR)} times ` +
+      `a statement with at least ${String(minCalls)} calls in it gets ${String(FACTOR)} times ` +
       `its mean exec ms per call, at least ${String(FLOOR_MS)} ms; every budget is capped at the p95 of its operation's latency ` +
       "class in the API (test/perf/classes.tsv, operations.tsv: no statement may take longer than its whole answer's " +
-      `design target), and a statement with fewer than ${String(MIN_CALLS)} calls gets that p95. Judged against that same read, ` +
+      `design target), and a statement with fewer than ${String(minCalls)} calls gets that p95. Judged against that same read, ` +
       `the budgets can flag only design-target breaches (the cap); against a later read, a regression past ${String(FACTOR)} times. ` +
       (Object.keys(background.statements).length === 0
         ? ""
@@ -340,7 +349,7 @@ export function deriveBudgets(inputs: Inputs, read: Read, background: Background
         statements[n] = { execMsPerCall: backgroundBudget(bg) };
         continue;
       }
-      const measured = s.calls >= MIN_CALLS ? Math.max(FLOOR_MS, Math.ceil((FACTOR * s.execMs) / s.calls)) : e.p95Ms;
+      const measured = s.calls >= minCalls ? Math.max(FLOOR_MS, Math.ceil((FACTOR * s.execMs) / s.calls)) : e.p95Ms;
       statements[n] = { execMsPerCall: Math.min(measured, e.p95Ms) };
     }
     out[p] = { statements };
@@ -405,12 +414,15 @@ export type GenIo = {
   readonly exec: (cmd: string, args: readonly string[], cwd: string) => string;
   readonly tempFile: (name: string) => string;
   readonly endpoints: () => string[];
+  /** The environment PLAN_GATE_MIN_CALLS is read from (rulesOf, as the gate reads it); none: the defaults. */
+  readonly env?: Readonly<Record<string, string | undefined>>;
 };
 
 /** The whole run: map the API at `apiDir` against the read in `readFile`, write the fixtures and the budgets file. */
 export function generate(args: readonly string[], io: GenIo): { readonly code: number; readonly out: string } {
   const [apiDir, readFile] = args;
   if (apiDir === undefined || readFile === undefined) return { code: 64, out: "usage: api-statements-gen.ts <viafrei-api checkout> <read.json>" };
+  const { minCalls } = rulesOf(io.env ?? {});
   const fresh = trimRead(JSON.parse(io.read(readFile)) as unknown);
   const read = carryRead(priorRead(io), fresh);
   const successors = optionalFixture<Successors>(io, "successors.json");
@@ -448,7 +460,7 @@ export function generate(args: readonly string[], io: GenIo): { readonly code: n
     resolved = Object.keys(successors.statements).length === 0 ? successors : resolveSuccessors(successors, JSON.parse(io.read(BUDGETS_FILE)) as Budgets, inputs, read);
     io.write(join(FIXTURES, "successors.json"), render(resolved));
   }
-  io.write(BUDGETS_FILE, render(withAcceptedScans(deriveBudgets(inputs, read, background, resolved), inputs, accepted, read)));
+  io.write(BUDGETS_FILE, render(withAcceptedScans(deriveBudgets(inputs, read, background, resolved, minCalls), inputs, accepted, read)));
   const carried = read.statements.filter((s) => s.from !== undefined).length;
   return { code: 0, out: `api-statements.json: ${String(Object.keys(inputs.endpoints).length)} endpoint(s) from viafrei-api ${api}; ${String(carried)} statement(s) keep an earlier read's figures (queryId unchanged)` };
 }
