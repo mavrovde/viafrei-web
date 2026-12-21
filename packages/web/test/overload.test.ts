@@ -670,7 +670,7 @@ describe("#1205: a refused, late or failed fragment is a person's degraded 200, 
   /** Every page file's refusal goes through `unavailableAnswer`, and none answers a 503 of its own. */
   const PAGES = [
     "autobahn.astro", "autobahn/[road]/[...rest].astro", "charging/[slug].astro", "fuel/[slug].astro", "place/[slug].astro",
-    "road/[...rest].astro", "state/[slug].astro", "states.astro", "station.astro", "station/[slug].astro", "station/[slug]/stop/[stop].astro",
+    "road.astro", "road/[...rest].astro", "state/[slug].astro", "states.astro", "station.astro", "station/[slug].astro", "station/[slug]/stop/[stop].astro",
   ];
   const offences = (src: string): string[] => {
     const out: string[] = [];
@@ -680,11 +680,24 @@ describe("#1205: a refused, late or failed fragment is a person's degraded 200, 
     return out;
   };
 
-  it("one test per page kind: each of the eleven database pages answers its refusal through unavailableAnswer", () => {
+  // a page that can be refused: one with an answer of kind "unavailable", or one that reads the API at all (the road
+  // hub refuses on a catalogue read that did not answer, `rows === null`, and has no such kind)
+  const canRefuse = (src: string): boolean => src.includes('"unavailable"') || src.includes("siteApiCache(");
+  it("one test per page kind: each of the twelve database pages answers its refusal through unavailableAnswer", () => {
     const dir = join(REPO, "packages/web/src/pages/[lang]");
-    const found = walk(dir).filter((f) => f.endsWith(".astro") && readFileSync(f, "utf8").includes('"unavailable"')).map((f) => f.slice(dir.length + 1)).sort();
+    const found = walk(dir).filter((f) => f.endsWith(".astro") && canRefuse(readFileSync(f, "utf8"))).map((f) => f.slice(dir.length + 1)).sort();
     expect(found, "the page list is the set of pages that can be unavailable").toEqual([...PAGES].sort());
     for (const p of PAGES) expect(offences(read(`packages/web/src/pages/[lang]/${p}`)), p).toEqual([]);
+  });
+
+  it("mutant: the road hub answering its own 503, without lib/degraded.js, is still found and caught", () => {
+    const src = read("packages/web/src/pages/[lang]/road.astro");
+    const mutant = src
+      .replace("if (rows === null) return unavailableAnswer(lang, Astro.request);", "if (rows === null) return new Response(null, { status: 503 });")
+      .replace(/^import \{ unavailableAnswer \} from "[./]+lib\/degraded\.js";\n/mu, "");
+    expect(mutant).not.toContain("unavailableAnswer");
+    expect(canRefuse(mutant)).toBe(true);
+    expect(offences(mutant)).toEqual(["answers a 503 of its own", "does not import lib/degraded.js"]);
   });
 
   it("mutant: a page that answers its own 503 again is caught", () => {

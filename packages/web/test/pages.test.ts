@@ -16,7 +16,7 @@ import {
 describe("the page map (src/site/pages.ts)", () => {
   it("lists exactly the seven ids #376 names, the fuel page (owner 2026-10-06), the News page (#588), the motorway index (#715), the station catalogue (#1041), the examples page (#747), the terms of use (#707) and the index of the sixteen Länder (#1074), once each", () => {
     const ids = PAGES.map((p) => p.id).sort();
-    expect(ids).toEqual(["404", "business", "connect", "datenschutz", "developers", "examples", "fuel", "impressum", "motorways", "news", "start", "states", "stations", "terms"]);
+    expect(ids).toEqual(["404", "business", "connect", "datenschutz", "developers", "examples", "fuel", "impressum", "motorways", "news", "roads", "start", "states", "stations", "terms"]);
     expect([...PAGE_IDS].sort()).toEqual(ids);
   });
 
@@ -51,7 +51,7 @@ describe("the page map (src/site/pages.ts)", () => {
   it("has four pages in the header, in order 1..4, and the rest out of it", () => {
     const nav = PAGES.filter((p) => p.nav !== null).map((p) => p.nav).sort((a, b) => (a ?? 0) - (b ?? 0));
     expect(nav).toEqual([1, 2, 3, 4]);
-    expect(PAGES.filter((p) => p.nav === null).map((p) => p.id).sort()).toEqual(["404", "datenschutz", "examples", "fuel", "impressum", "motorways", "news", "states", "stations", "terms"]);
+    expect(PAGES.filter((p) => p.nav === null).map((p) => p.id).sort()).toEqual(["404", "datenschutz", "examples", "fuel", "impressum", "motorways", "news", "roads", "states", "stations", "terms"]);
     // the fuel page is reached from the home's fuel tile, never from the header
     expect(pathFor("fuel", "de")).toBe("/de/fuel");
     expect(pathFor("fuel", "tr")).toBe("/tr/fuel");

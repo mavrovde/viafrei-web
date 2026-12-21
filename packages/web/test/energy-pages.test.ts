@@ -70,13 +70,37 @@ describe("#1076 the page: resolved before anything renders", () => {
     expect(h.name).toBeNull();
     expect(h.html).not.toContain("data-title=");
   });
-  // #1167 S2: a fuel station's page carries no JSON-LD at all (the rendered page: test/energy-page-render-1167.test.ts);
-  // the graph is a charging site's alone
+  // the charging site's graph has no point; a fuel station's page (owner 2026-12-21, superseding #1167 S2 there) is a
+  // GasStation with name, address and point and no price (recorded in src/site/structured-data.ts; rendered: energy-page-render-1167)
   it("a charging site's graph is a Place with its name and address — no live figure, no point", () => {
-    const ev = (JSON.parse(energyJsonLd("charging", "en", "EnBW", "t", "d", `/en/charging/${SLUG}`, { street: "Hauptstraße 3", postcode: null, city: "Fulda" })) as { "@graph": Record<string, unknown>[] })["@graph"];
+    const ev = (JSON.parse(energyJsonLd("charging", "en", "EnBW", "t", "d", `/en/charging/${SLUG}`, { street: "Hauptstraße 3", postcode: null, city: "Fulda", lat: 50.5, lon: 9.7 })) as { "@graph": Record<string, unknown>[] })["@graph"];
     expect(ev.find((n) => n["@type"] === "Place" && n["name"] === "EnBW")).toMatchObject({ address: { streetAddress: "Hauptstraße 3", addressLocality: "Fulda", addressCountry: "DE" } });
     expect(ev.some((n) => n["@type"] === "GasStation")).toBe(false);
     expect(JSON.stringify(ev.slice(2))).not.toMatch(/price|offer|"geo"|latitude|longitude|€|EUR/i);
+  });
+  it("owner 2026-12-21: a fuel station's graph is a GasStation — name, address, point and the board in its trail; no price", () => {
+    const g = (JSON.parse(energyJsonLd("fuel", "de", "Zapfwerk", "t", "d", "/de/fuel/zapfwerk-fulda-abcdefghij", { street: "Tankgasse 1", postcode: "36037", city: "Fulda", lat: 50.55123, lon: 9.67543 }, "Tankpreise")) as { "@graph": Record<string, unknown>[] })["@graph"];
+    const st = g.find((n) => n["@type"] === "GasStation");
+    expect(st).toEqual({
+      "@type": "GasStation",
+      "@id": "https://viafrei.de/de/fuel/zapfwerk-fulda-abcdefghij#site",
+      name: "Zapfwerk",
+      address: { "@type": "PostalAddress", addressCountry: "DE", streetAddress: "Tankgasse 1", postalCode: "36037", addressLocality: "Fulda" },
+      geo: { "@type": "GeoCoordinates", latitude: 50.55123, longitude: 9.67543 },
+    });
+    const trail = g.find((n) => n["@type"] === "BreadcrumbList") as { itemListElement: { name: string }[] } | undefined;
+    expect(trail?.itemListElement.map((x) => x.name)).toEqual([expect.any(String), "Tankpreise", "Zapfwerk"]);
+    expect(JSON.stringify(g)).not.toMatch(/offer|"price|€|EUR/i);
+    // without a point, no geo
+    const bare = (JSON.parse(energyJsonLd("fuel", "de", "Zapfwerk", "t", "d", "/de/fuel/x", { street: null, postcode: null, city: null }, null)) as { "@graph": Record<string, unknown>[] })["@graph"];
+    expect(bare.find((n) => n["@type"] === "GasStation")).not.toHaveProperty("geo");
+  });
+  it("the fuel head reads the station's point, and only a coordinate", () => {
+    const frag = (lat: string, lon: string): string => `<section class="energypage energypage--fuel" id="energypage" data-kind="fuel" data-slug="s" data-name="N" data-lat="${lat}" data-lon="${lon}"><p>x</p></section>`;
+    expect(energyHeadOf(frag("50.55123", "9.67543"), "fuel", "s")).toMatchObject({ lat: 50.55123, lon: 9.67543 });
+    expect(energyHeadOf(frag("95", "9.6"), "fuel", "s")).toMatchObject({ lat: null, lon: 9.6 });
+    expect(energyHeadOf(frag("x", "1e3"), "fuel", "s")).toMatchObject({ lat: null, lon: null });
+    expect(energyHeadOf(frag("50.5", "9.6"), "fuel", "s").html).not.toContain("data-lat");
   });
 });
 

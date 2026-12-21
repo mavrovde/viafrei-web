@@ -1090,10 +1090,11 @@
     "motorwaysH1": "Les autoroutes d’Allemagne",
     "motorwaysLead": "Chaque autoroute avec ses signalements actuels. Choisissez-en une pour voir bouchons, fermetures, travaux et son tracé.",
     "stationsTitle": "Gares en Allemagne : quais, équipements – ViaFrei",
-    "stationsDescription": "Chaque gare de la Deutsche Bahn : quais avec hauteur et accès de plain-pied, équipements, service d'assistance et ce qui se trouve à moins de 300 m – données ouvertes.",
+    "stationsDescription": "Chaque gare de la Deutsche Bahn : quais avec hauteur et accès de plain-pied, équipements, service d'assistance et ce qui se trouve autour de la gare – données ouvertes.",
     "stationsH1": "Gares en Allemagne",
     "crumbStations": "Gares",
     "stationTitle": "{name} : départs, voies, ascenseurs, perturbations – ViaFrei",
+    "stopTitle": "{stop} ({station}) : départs maintenant – ViaFrei",
     "stationDescription": "{name} : les prochains départs en direct avec leur voie, les ascenseurs et escaliers mécaniques en service, les quais de plain-pied, les équipements et les alentours – données ouvertes, avec source et date.",
     "crumbHome": "Accueil",
     "crumbMotorways": "Autoroutes",
@@ -1238,9 +1239,20 @@
     "how": "Un lieu, une adresse ou un point de la liste devient votre lieu sur toutes les pages ; une autoroute, une gare ou une page s'ouvre. Entrée lance la recherche sur tout le site.",
     "makeMine": "En faire mon lieu"
   },
+  "roadPages": {
+    "title": "Routes fédérales et régionales : fermetures, travaux – ViaFrei",
+    "description": "Toutes les routes fédérales et régionales avec fermetures et travaux en vigueur ou terminés ces sept derniers jours, par Land – chacune avec sa page et sa carte.",
+    "h1": "Routes avec fermetures et travaux",
+    "lead": "Routes fédérales et régionales où quelque chose est en vigueur ou s’est terminé ces sept derniers jours.",
+    "federal": "Routes fédérales",
+    "crumb": "Routes",
+    "landLink": "Routes signalées en {land}",
+    "landNone": "Aucun signalement en ce moment sur les routes régionales de {land}.",
+    "all": "Toutes les routes"
+  },
   "statePages": {
     "title": "Länder allemands : autoroutes, villes et faits – ViaFrei",
-    "description": "Les 16 Länder allemands d'un coup d'œil : fermetures, bouchons et travaux sur les autoroutes en ce moment, superficie, capitale, Länder voisins et plus grandes villes.",
+    "description": "Tous les Länder allemands d'un coup d'œil : fermetures, bouchons et travaux sur les autoroutes en ce moment, superficie, capitale, Länder voisins et plus grandes villes.",
     "h1": "Les 16 Länder allemands",
     "crumb": "Länder allemands"
   },

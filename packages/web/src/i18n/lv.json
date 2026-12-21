@@ -1090,10 +1090,11 @@
     "motorwaysH1": "Vācijas autobāni",
     "motorwaysLead": "Katrs autobāns ar pašreizējiem ziņojumiem. Izvēlieties vienu – sastrēgumi, slēgti posmi, ceļa darbi un tā trase.",
     "stationsTitle": "Dzelzceļa stacijas Vācijā: peroni, aprīkojums – ViaFrei",
-    "stationsDescription": "Katra Deutsche Bahn stacija: peroni ar augstumu un piekļuvi bez pakāpieniem, aprīkojums, mobilitātes pakalpojums un kas atrodas 300 m rādiusā – no atvērtajiem datiem.",
+    "stationsDescription": "Katra Deutsche Bahn stacija: peroni ar augstumu un piekļuvi bez pakāpieniem, aprīkojums, mobilitātes pakalpojums un kas atrodas pie stacijas – no atvērtajiem datiem.",
     "stationsH1": "Dzelzceļa stacijas Vācijā",
     "crumbStations": "Stacijas",
     "stationTitle": "{name}: atiešana, peroni, lifti, traucējumi – ViaFrei",
+    "stopTitle": "{stop} ({station}): atiešanas tagad – ViaFrei",
     "stationDescription": "{name}: nākamās atiešanas tiešsaistē ar ceļu, kuri lifti un eskalatori tagad darbojas, peroni bez pakāpieniem, aprīkojums un apkārtne – no atvērtajiem datiem, ar avotu un datumu.",
     "crumbHome": "Sākums",
     "crumbMotorways": "Autobāni",
@@ -1238,9 +1239,20 @@
     "how": "Vieta, adrese vai punkts no saraksta kļūst par jūsu vietu visās lapās; automaģistrāle, stacija vai lapa atveras. Enter meklē visā vietnē.",
     "makeMine": "Padarīt šo par manu vietu"
   },
+  "roadPages": {
+    "title": "Federālie un zemju ceļi: slēgumi, remontdarbi – ViaFrei",
+    "description": "Visi federālie un zemju ceļi ar spēkā esošiem vai pēdējās septiņās dienās beigušies slēgumiem un remontdarbiem, pa zemēm – katrs ar savu lapu un karti.",
+    "h1": "Ceļi ar slēgumiem un remontdarbiem",
+    "lead": "Federālie un zemju ceļi, kur tagad kaut kas ir spēkā vai beidzās pēdējās septiņās dienās.",
+    "federal": "Federālie ceļi",
+    "crumb": "Ceļi",
+    "landLink": "Ceļi ar ziņojumiem: {land}",
+    "landNone": "Pašlaik nevienā zemes ceļā nav nekā ziņota: {land}.",
+    "all": "Visi ceļi"
+  },
   "statePages": {
     "title": "Vācijas federālās zemes: autoceļi tagad, pilsētas – ViaFrei",
-    "description": "Visas 16 Vācijas federālās zemes vienuviet: slēgšanas, sastrēgumi un ceļa darbi uz autobāņiem tagad, platība, galvaspilsēta, kaimiņzemes un lielākās pilsētas.",
+    "description": "Visas Vācijas federālās zemes vienuviet: slēgšanas, sastrēgumi un ceļa darbi uz autobāņiem tagad, platība, galvaspilsēta, kaimiņzemes un lielākās pilsētas.",
     "h1": "16 federālās zemes",
     "crumb": "Federālās zemes"
   },

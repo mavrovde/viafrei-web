@@ -7,12 +7,14 @@ import { LAND_KEYS, landNameOf } from "../src/land-names.js";
 import { PAGE_HEAD_LANGS } from "../src/page-head-copy.js";
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, PAGE_DESCRIPTION_COPY, pageDescription, type DescribedKind, type DescribedSubject } from "../src/page-description.js";
 
-const KINDS: readonly DescribedKind[] = ["place", "station", "motorway", "exit", "road", "state"];
+const KINDS: readonly DescribedKind[] = ["place", "station", "motorway", "exit", "road", "state", "stop"];
 
 /** Every shape a subject can take for one kind: with the longest Land name of the language, and without one. */
 function shapes(kind: DescribedKind, name: string, land: string): DescribedSubject[] {
   if (kind === "motorway") return [{ kind, name, lands: [land, land] }, { kind, name, lands: [land] }, { kind, name }];
   if (kind === "exit") return [{ kind, name, road: "A100", land }, { kind, name, road: "A1" }];
+  // a stop is named with its station: the longest station name of the shapes, and a short one
+  if (kind === "stop") return [{ kind, name, station: land }, { kind, name, station: "Ulm" }];
   return [{ kind, name, land }, { kind, name, land: null }];
 }
 

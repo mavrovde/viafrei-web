@@ -1090,10 +1090,11 @@
     "motorwaysH1": "Dálnice v Německu",
     "motorwaysLead": "Každá dálnice s aktuálními hlášeními. Vyberte jednu a uvidíte kolony, uzavírky, práce na silnici a její průběh.",
     "stationsTitle": "Nádraží v Německu: nástupiště, vybavení – ViaFrei",
-    "stationsDescription": "Každé nádraží Deutsche Bahn: nástupiště s výškou a bezbariérovým přístupem, vybavení, služba pro cestující s omezenou pohyblivostí a co je do 300 m – z otevřených dat.",
+    "stationsDescription": "Každé nádraží Deutsche Bahn: nástupiště s výškou a bezbariérovým přístupem, vybavení, služba pro cestující s omezenou pohyblivostí a co je hned u nádraží – z otevřených dat.",
     "stationsH1": "Nádraží v Německu",
     "crumbStations": "Nádraží",
     "stationTitle": "{name}: odjezdy, nástupiště, výtahy, výluky – ViaFrei",
+    "stopTitle": "{stop} ({station}): odjezdy teď – ViaFrei",
     "stationDescription": "{name}: nejbližší odjezdy živě s kolejí, které výtahy a eskalátory teď jezdí, bezbariérová nástupiště, vybavení a okolí – z otevřených dat, se zdrojem a datem.",
     "crumbHome": "Úvod",
     "crumbMotorways": "Dálnice",
@@ -1238,9 +1239,20 @@
     "how": "Místo, adresa nebo bod ze seznamu se stane vaším místem na všech stránkách; dálnice, stanice nebo stránka se otevře. Enter prohledá celý web.",
     "makeMine": "Nastavit jako mé místo"
   },
+  "roadPages": {
+    "title": "Spolkové a zemské silnice: uzavírky, práce – ViaFrei",
+    "description": "Všechny spolkové a zemské silnice s uzavírkami a pracemi platnými nebo ukončenými za posledních sedm dní, podle spolkových zemí – každá s vlastní stránkou a mapou.",
+    "h1": "Silnice s uzavírkami a pracemi",
+    "lead": "Spolkové a zemské silnice, na kterých teď něco platí nebo to skončilo za posledních sedm dní.",
+    "federal": "Spolkové silnice",
+    "crumb": "Silnice",
+    "landLink": "Silnice s hlášeními v {land}",
+    "landNone": "Na žádné zemské silnici v {land} teď není nic hlášeno.",
+    "all": "Všechny silnice"
+  },
   "statePages": {
     "title": "Spolkové země: dálnice teď, města a fakta – ViaFrei",
-    "description": "Všech 16 spolkových zemí Německa na jednom místě: uzavírky, kolony a práce na dálnicích právě teď, rozloha, hlavní město, sousední země a největší města.",
+    "description": "Všechny spolkové země Německa na jednom místě: uzavírky, kolony a práce na dálnicích právě teď, rozloha, hlavní město, sousední země a největší města.",
     "h1": "16 spolkových zemí",
     "crumb": "Spolkové země"
   },

@@ -1090,10 +1090,11 @@
     "motorwaysH1": "Snelwegen in Duitsland",
     "motorwaysLead": "Elke snelweg met zijn actuele meldingen. Kies er een voor file, afsluitingen, wegwerkzaamheden en het verloop.",
     "stationsTitle": "Treinstations in Duitsland: perrons, voorzieningen – ViaFrei",
-    "stationsDescription": "Elk station van Deutsche Bahn: perrons met hoogte en drempelvrije toegang, voorzieningen, reisassistentie en wat er binnen 300 m ligt – uit open data.",
+    "stationsDescription": "Elk station van Deutsche Bahn: perrons met hoogte en drempelvrije toegang, voorzieningen, reisassistentie en wat er rond het station ligt – uit open data.",
     "stationsH1": "Treinstations in Duitsland",
     "crumbStations": "Treinstations",
     "stationTitle": "{name}: vertrek, sporen, liften, storingen – ViaFrei",
+    "stopTitle": "{stop} ({station}): vertrekken nu – ViaFrei",
     "stationDescription": "{name}: de volgende vertrektijden live met spoor, welke liften en roltrappen nu werken, drempelvrije perrons, voorzieningen en omgeving – uit open data, met bron en datum.",
     "crumbHome": "Start",
     "crumbMotorways": "Snelwegen",
@@ -1238,9 +1239,20 @@
     "how": "Een plaats, een adres of een punt uit de lijst wordt uw plaats op elke pagina; een snelweg, een station of een pagina wordt geopend. Enter doorzoekt de hele site.",
     "makeMine": "Maak dit mijn plaats"
   },
+  "roadPages": {
+    "title": "Bondswegen en deelstaatwegen: afsluitingen, werk – ViaFrei",
+    "description": "Alle bonds- en deelstaatwegen met afsluitingen en wegwerkzaamheden die gelden of in de laatste zeven dagen eindigden, per deelstaat – elk met een eigen pagina en kaart.",
+    "h1": "Wegen met afsluitingen en werkzaamheden",
+    "lead": "Bonds- en deelstaatwegen waar nu iets geldt of dat in de laatste zeven dagen eindigde.",
+    "federal": "Bondswegen",
+    "crumb": "Wegen",
+    "landLink": "Wegen met meldingen in {land}",
+    "landNone": "Er is nu op geen enkele deelstaatweg in {land} iets gemeld.",
+    "all": "Alle wegen"
+  },
   "statePages": {
     "title": "Duitse deelstaten: snelwegen nu, steden, feiten – ViaFrei",
-    "description": "Alle 16 Duitse deelstaten in één oogopslag: afsluitingen, files en wegwerkzaamheden op de snelwegen nu, oppervlakte, hoofdstad, buurdeelstaten en grootste steden.",
+    "description": "Alle Duitse deelstaten in één oogopslag: afsluitingen, files en wegwerkzaamheden op de snelwegen nu, oppervlakte, hoofdstad, buurdeelstaten en grootste steden.",
     "h1": "De 16 Duitse deelstaten",
     "crumb": "Deelstaten"
   },

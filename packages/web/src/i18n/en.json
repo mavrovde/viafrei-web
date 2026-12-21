@@ -1090,10 +1090,11 @@
     "motorwaysH1": "Motorways in Germany",
     "motorwaysLead": "Every motorway with its current reports. Pick one for jams, closures, roadworks and its route.",
     "stationsTitle": "Train stations in Germany: platforms, facilities – ViaFrei",
-    "stationsDescription": "Every Deutsche Bahn station: platforms with height and step-free access, facilities, mobility service and what is within 300 m – from open data.",
+    "stationsDescription": "Every Deutsche Bahn station: platforms with height and step-free access, facilities, mobility service and what is right around it – from open data.",
     "stationsH1": "Train stations in Germany",
     "crumbStations": "Stations",
     "stationTitle": "{name}: departures, platforms, lifts, disruptions – ViaFrei",
+    "stopTitle": "{stop} ({station}): departures now – ViaFrei",
     "stationDescription": "{name}: the next departures live with their platform, which lifts and escalators work now, platforms with step-free access, facilities and surroundings – from open data, with source and date.",
     "crumbHome": "Home",
     "crumbMotorways": "Motorways",
@@ -1238,9 +1239,20 @@
     "how": "A place, an address or a point from the list becomes your place on every page; a motorway, a station or a page opens. Enter searches the whole site.",
     "makeMine": "Make this my place"
   },
+  "roadPages": {
+    "title": "Federal and state roads: closures, roadworks – ViaFrei",
+    "description": "Every federal and state road with closures or roadworks in force or ended in the last seven days, by Land – each with its own page and map.",
+    "h1": "Roads with closures and roadworks",
+    "lead": "Federal and state roads with something in force now or ended in the last seven days.",
+    "federal": "Federal roads",
+    "crumb": "Roads",
+    "landLink": "Roads with reports in {land}",
+    "landNone": "Nothing is reported on any state road in {land} right now.",
+    "all": "All roads"
+  },
   "statePages": {
     "title": "German states: motorways now, towns and facts – ViaFrei",
-    "description": "All 16 German states at a glance: closures, jams and roadworks on the motorways now, area, capital, neighbouring states and the largest towns.",
+    "description": "Every German state at a glance: closures, jams and roadworks on the motorways now, area, capital, neighbouring states and the largest towns.",
     "h1": "The 16 German states",
     "crumb": "States"
   },

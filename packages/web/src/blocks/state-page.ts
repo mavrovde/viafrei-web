@@ -25,7 +25,7 @@ import { standOf as answerStand, type Attribution } from "../home/germany-now.js
 import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { motorwayPath } from "../site/motorways.js";
-import type { Lang } from "../site/pages.js";
+import { pathFor, type Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { STATES, statePath } from "../site/states.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
@@ -316,7 +316,10 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
   const roads = roadsOf(reads.roads.data);
   const counts = roads === null ? null : landCountsOf(roads);
   const head = `<section class="statepage__card" id="state-traffic">${String(sectionHead({ id: "state-traffic-h", title: raw(esc(t.roads)), count: counts === null ? null : total(counts) }))}`;
-  const tail = `<p class="statepage__honest">${esc(t.federal)}</p><p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>${foot(lang, reads.roads, AUTOBAHN)}</section>`;
+  // GSC 2026-12-21: the road pages were reached through the sitemap alone; the Land's part of the road hub
+  // (`/road?land=<key>`, noindex, follow) is linked from its Land page whatever the read answered
+  const roadHub = `<p><a href="${esc(`/${lang}/road?land=${code}`)}">${fillHtml(t.roadsAll, { land: nameSpan(land) })}</a></p>`;
+  const tail = `<p class="statepage__honest">${esc(t.federal)}</p>${roadHub}<p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>${foot(lang, reads.roads, AUTOBAHN)}</section>`;
   if (roads === null || counts === null) return `${head}<p class="statepage__failed">${esc(t.sectionFailed)}</p>${tail}`;
   const stand = `<span class="statepage__stand">${esc(standOf(lang, reads.roads, now))}</span>`;
   const ct = countsText(lang, counts);
@@ -384,7 +387,10 @@ const roadOf = (x: Situation): string => {
 export function stationsBlock(lang: Lang, code: string, r: BlockRead | null): string {
   const t = BLOCKS_COPY[lang].state;
   const head = `<h3>${esc(t.stationsHead)}</h3>`;
-  if (r === null || !Array.isArray(r.data)) return `${head}<p class="statepage__failed">${esc(t.sectionFailed)}</p>`;
+  // GSC 2026-12-21: the station pages were reached through the sitemap alone ("URL is unknown"); the Land's whole
+  // station list (`/station?land=<key>`, noindex, follow) is linked from its Land page whatever the read answered
+  const all = `<p><a href="${esc(`${pathFor("stations", lang)}?land=${code}`)}">${fillHtml(t.stationsAll, { land: nameSpan(landName(lang, code)) })}</a></p>`;
+  if (r === null || !Array.isArray(r.data)) return `${head}<p class="statepage__failed">${esc(t.sectionFailed)}</p>${all}`;
   const inLand = r.data.filter((x): x is Record<string, unknown> => isObj(x) && (str(x["districtCode"]) ?? "").startsWith(code));
   const shown = inLand
     .flatMap((x) => stationTopRows([x]).map((row) => ({ row, families: Array.isArray(x["families"]) ? x["families"].flatMap((f) => (typeof f === "string" ? [f] : [])) : null })))
@@ -394,13 +400,13 @@ export function stationsBlock(lang: Lang, code: string, r: BlockRead | null): st
   // A row that names no families (an answer before the field) credits every family of the answer: never fewer. The
   // "none" answer is read from every family's figures, so it credits them all.
   const families = shown.some((x) => x.families === null) ? null : new Set(shown.flatMap((x) => x.families ?? []));
-  if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.stationsNone, { land: nameSpan(landName(lang, code)) })}</p>${foot(lang, r, null)}`;
+  if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.stationsNone, { land: nameSpan(landName(lang, code)) })}</p>${all}${foot(lang, r, null)}`;
   const li = rows.map((x) => {
     const name = `<span class="sttop__n" translate="no">${esc(x.name)}</span><span class="sttop__c">${stationChips(lang, x)}</span>`;
     const entry = x.slug !== null && isStationSlug(x.slug) ? `<a class="sttop" href="${esc(stationPath(lang, x.slug))}">${name}</a>` : `<span class="sttop">${name}</span>`;
     return `<li>${entry}</li>`;
   });
-  return `${head}<ol class="statepage__stations">${li.join("")}</ol>${foot(lang, r, families)}`;
+  return `${head}<ol class="statepage__stations">${li.join("")}</ol>${all}${foot(lang, r, families)}`;
 }
 
 const pct = (late: number, trips: number): number => (trips > 0 ? Math.round((late / trips) * 100) : 0);

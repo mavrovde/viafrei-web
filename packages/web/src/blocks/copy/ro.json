@@ -1702,6 +1702,8 @@
     "weekNone": "În {land} nu începe nicio lucrare planificată în următoarele 7 zile.",
     "stationsHead": "Gări cu cele mai multe anulări și întârzieri",
     "stationsNone": "Nicio gară din {land} nu are acum anulări sau întârzieri în ora următoare.",
+    "stationsAll": "Toate gările din {land}",
+    "roadsAll": "Drumuri cu anunțuri în {land}",
     "akd": {
       "head": "Lucrări planificate pe termen scurt (planificarea Autobahn GmbH)",
       "planned": "planificat {span}",

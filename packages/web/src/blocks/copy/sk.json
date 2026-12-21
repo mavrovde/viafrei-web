@@ -1738,6 +1738,8 @@
     "weekNone": "V {land} sa v nasledujúcich 7 dňoch nezačína žiadna plánovaná stavba.",
     "stationsHead": "Stanice s najviac zrušenými a meškajúcimi spojmi",
     "stationsNone": "Žiadna stanica v {land} teraz nemá zrušené ani meškajúce spoje v nasledujúcej hodine.",
+    "stationsAll": "Všetky stanice: {land}",
+    "roadsAll": "Cesty s hláseniami: {land}",
     "akd": {
       "head": "Krátkodobo plánované práce na ceste (plán Autobahn GmbH)",
       "planned": "plánované {span}",

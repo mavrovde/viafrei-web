@@ -180,7 +180,10 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
     ` data-robots="index, follow, noarchive"` +
     dataAttr("street", s.street) +
     dataAttr("postcode", s.postcode) +
-    dataAttr("city", s.city);
+    dataAttr("city", s.city) +
+    // owner 2026-12-21: the station's point for its GasStation graph (name, address and geo; never a price)
+    dataAttr("lat", s.lat === null ? null : s.lat.toFixed(5)) +
+    dataAttr("lon", s.lon === null ? null : s.lon.toFixed(5));
   // 0.11.7's first block: the address with its map search and "open around the clock", before the prices
   const own = addressOf(s);
   const first = [own === null ? null : `${noTranslate(own)} · ${mapSearchLink(lang, own)}`, s.wholeDay ? esc(e.wholeDay) : null].filter((x): x is string => x !== null);

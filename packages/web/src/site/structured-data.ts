@@ -27,6 +27,16 @@
  * construction (`faqPrompts`). `test/live-examples.test.ts` (6) and
  * `test/structured-data.test.ts` hold every page and language to that.
  *
+ * ONE EXCEPTION (owner ruling of 2026-12-21, superseding #1167 S2 for this
+ * page alone): a fuel station's own page `/{lang}/fuel/<slug>` carries a
+ * `GasStation` node — its name, postal address and point, read off its page —
+ * and NOTHING of its prices: no `offers`, no price, no fuel kind, no hours
+ * (`energyJsonLd`; `test/energy-page-render-1167.test.ts`). The board page keeps
+ * no graph at all (`NO_JSON_LD`). THIS PARAGRAPH IS THE RULING'S RECORD: the
+ * owner gave it to the lead on 2026-12-21 and it shipped with viafrei-web#281;
+ * #1167 S2 (data-steward ruling 2026-11-04) is recorded in the header of
+ * `test/energy-page-render-1167.test.ts`, and every exception to it cites here.
+ *
  * Every string comes from a source that is already true on prod: the copy
  * deck (the page's own title and description, `meta.ts`), the public
  * addresses (`endpoints.ts`) and the listings the developer page links. No
@@ -83,7 +93,10 @@ export const MCP_REGISTRY_ENTRY = "https://registry.modelcontextprotocol.io/v0.1
 /** Where else ViaFrei is, the same identity — every one a page that names this service (#1310 E1). */
 export const SAME_AS: readonly string[] = [...PUBLIC_REPOS, NPM_PACKAGE, MCP_REGISTRY_ENTRY, SMITHERY_LISTING, GLAMA_CANONICAL];
 
-/** The pages that carry no JSON-LD at all: the fuel board's page, which may hold nothing machine-readable. */
+/**
+ * The pages that carry no JSON-LD at all: the fuel board's page, which may hold nothing machine-readable. A fuel
+ * STATION's page renders as page "fuel" too but carries its own graph (owner 2026-12-21, `energyJsonLd`).
+ */
 export const NO_JSON_LD: readonly PageId[] = ["fuel"];
 /** The pages that describe the service itself, and so carry SoftwareApplication (#992: the business and developer pages too). */
 export const APP_PAGES: readonly PageId[] = ["start", "connect", "business", "developers"];
@@ -296,29 +309,38 @@ export const energyCrumbs = (kind: "fuel" | "charging", lang: Lang, name: string
 ];
 
 /** #1076: what a station page's graph says beyond its name — its address, read off the fragment's head. */
-export type EnergyJsonLdFacts = { readonly street: string | null; readonly postcode: string | null; readonly city: string | null };
+export type EnergyJsonLdFacts = {
+  readonly street: string | null;
+  readonly postcode: string | null;
+  readonly city: string | null;
+  /** The object's point; absent or null: no `geo`. */
+  readonly lat?: number | null;
+  readonly lon?: number | null;
+};
 
 /**
  * #1076: a charging site's graph — WebPage and BreadcrumbList, and the site as a `Place` (schema.org names no charging
  * station) with its name and postal address. No live figure: the graph is built from the name and the address alone,
  * never from the page's HTML.
  *
- * A FUEL STATION'S PAGE HAS NO GRAPH (#1167 S2, data-steward 2026-11-04): a station's name and address are MTS-K
- * Grunddaten, and a structured record of them is the "nothing … in JSON-LD" of Verdict 1 of 2026-10-05 — the board's
- * page carries none either (`NO_JSON_LD`). So `kind` is charging alone; a fuel graph is a type error.
+ * A FUEL STATION'S PAGE (owner ruling 2026-12-21, recorded in this file's header; superseding #1167 S2 here): the station as a
+ * `GasStation` — its name, postal address and point on its own page, and NOTHING ELSE: no price, no `offers`, no fuel
+ * kind, no opening hours. The fuel board's page keeps no graph at all (`NO_JSON_LD`, data-steward 2026-10-05). `board`
+ * is the fuel board's name, the trail's second step (`energyCrumbs`).
  */
-export function energyJsonLd(kind: "charging", lang: Lang, name: string, title: string, description: string, path: `/${string}`, facts: EnergyJsonLdFacts): string {
+export function energyJsonLd(kind: "charging" | "fuel", lang: Lang, name: string, title: string, description: string, path: `/${string}`, facts: EnergyJsonLdFacts, board: string | null = null): string {
   const id = `${SITE_ORIGIN}${path}#site`;
   const address: Record<string, string> = { "@type": "PostalAddress", addressCountry: "DE" };
   if (facts.street !== null) address["streetAddress"] = facts.street;
   if (facts.postcode !== null) address["postalCode"] = facts.postcode;
   if (facts.city !== null) address["addressLocality"] = facts.city;
+  const geo = kind === "fuel" && facts.lat != null && facts.lon != null ? { geo: { "@type": "GeoCoordinates", latitude: facts.lat, longitude: facts.lon } } : {};
   return jsonLdText({
     "@context": "https://schema.org",
     "@graph": [
       ...siteNodes(lang),
-      ...pageNodes(lang, { title, description }, path, energyCrumbs(kind, lang, name, path, null), id),
-      { "@type": "Place", "@id": id, name, address },
+      ...pageNodes(lang, { title, description }, path, energyCrumbs(kind, lang, name, path, kind === "fuel" ? board : null), id),
+      { "@type": kind === "fuel" ? "GasStation" : "Place", "@id": id, name, address, ...geo },
     ],
   });
 }
@@ -431,8 +453,15 @@ export function exitJsonLd(lang: Lang, road: string, head: PageMeta, exit: { rea
   });
 }
 
-/** #1027: a road page's trail — home → the road. No catalogue page of roads exists, so the road is the second step. */
-export const roadCrumbs = (lang: Lang, road: string, path: `/${string}`): readonly Crumb[] => [crumb(t(lang, "seo.crumbHome"), pathFor("start", lang)), crumb(road, path)];
+/** The road hub's trail (GSC 2026-12-21: road pages reached from the sitemap alone): home → the roads (`/<lang>/road`). */
+export const roadsCrumbs = (lang: Lang): readonly Crumb[] => [crumb(t(lang, "seo.crumbHome"), pathFor("start", lang)), crumb(t(lang, "roadPages.crumb"), `/${lang}/road`)];
+/** #1027: a road page's trail — home → the roads → the road (the hub since 2026-12-21). */
+export const roadCrumbs = (lang: Lang, road: string, path: `/${string}`): readonly Crumb[] => [...roadsCrumbs(lang), crumb(road, path)];
+
+/** The road hub's graph: WebPage and its BreadcrumbList — no road and no count (the list is the page's, live). */
+export function roadIndexJsonLd(lang: Lang, meta: PageMeta): string {
+  return jsonLdText({ "@context": "https://schema.org", "@graph": [...siteNodes(lang), ...pageNodes(lang, meta, `/${lang}/road`, roadsCrumbs(lang))] });
+}
 
 /** #1027: schema.org has no road type; Wikidata's "road", the #1077 shape the motorway's graph uses. */
 export const ROAD_ADDITIONAL_TYPE = "https://www.wikidata.org/wiki/Q34442";

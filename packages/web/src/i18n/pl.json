@@ -1090,10 +1090,11 @@
     "motorwaysH1": "Autostrady w Niemczech",
     "motorwaysLead": "Każda autostrada z bieżącymi komunikatami. Wybierz jedną, by zobaczyć korki, zamknięcia, roboty drogowe i jej przebieg.",
     "stationsTitle": "Dworce w Niemczech: perony, wyposażenie – ViaFrei",
-    "stationsDescription": "Każdy dworzec Deutsche Bahn: perony z wysokością i dostępem bez stopni, wyposażenie, pomoc w podróży i to, co jest w promieniu 300 m – z otwartych danych.",
+    "stationsDescription": "Każdy dworzec Deutsche Bahn: perony z wysokością i dostępem bez stopni, wyposażenie, pomoc w podróży i to, co jest wokół dworca – z otwartych danych.",
     "stationsH1": "Dworce kolejowe w Niemczech",
     "crumbStations": "Dworce",
     "stationTitle": "{name}: odjazdy, perony, windy, utrudnienia – ViaFrei",
+    "stopTitle": "{stop} ({station}): odjazdy teraz – ViaFrei",
     "stationDescription": "{name}: najbliższe odjazdy na żywo z torem, które windy i schody ruchome teraz działają, perony bez schodów, wyposażenie i okolica – z otwartych danych, ze źródłem i datą.",
     "crumbHome": "Strona główna",
     "crumbMotorways": "Autostrady",
@@ -1238,9 +1239,20 @@
     "how": "Miejsce, adres lub punkt z listy staje się Twoim miejscem na każdej stronie; autostrada, stacja lub strona otwiera się. Enter przeszukuje całą witrynę.",
     "makeMine": "Ustaw jako moje miejsce"
   },
+  "roadPages": {
+    "title": "Drogi federalne i krajowe: zamknięcia, roboty – ViaFrei",
+    "description": "Wszystkie drogi federalne i krajowe z zamknięciami i robotami obowiązującymi lub zakończonymi w ostatnich siedmiu dniach, według krajów – każda ze stroną i mapą.",
+    "h1": "Drogi z zamknięciami i robotami",
+    "lead": "Drogi federalne i krajów związkowych, na których teraz coś obowiązuje lub zakończyło się w ostatnich siedmiu dniach.",
+    "federal": "Drogi federalne",
+    "crumb": "Drogi",
+    "landLink": "Drogi z komunikatami: {land}",
+    "landNone": "Obecnie na żadnej drodze krajowej nic nie zgłoszono: {land}.",
+    "all": "Wszystkie drogi"
+  },
   "statePages": {
     "title": "Kraje związkowe: autostrady teraz, miasta, fakty – ViaFrei",
-    "description": "Wszystkie 16 krajów związkowych Niemiec: zamknięcia, korki i roboty drogowe na autostradach teraz, powierzchnia, stolica, kraje sąsiednie i największe miasta.",
+    "description": "Wszystkie kraje związkowe Niemiec: zamknięcia, korki i roboty drogowe na autostradach teraz, powierzchnia, stolica, kraje sąsiednie i największe miasta.",
     "h1": "16 krajów związkowych",
     "crumb": "Kraje związkowe"
   },

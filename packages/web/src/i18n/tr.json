@@ -1090,10 +1090,11 @@
     "motorwaysH1": "Almanya'daki otoyollar",
     "motorwaysLead": "Her otoyol güncel mesajlarıyla. Sıkışıklık, kapanmalar, çalışmalar ve güzergâh için birini seçin.",
     "stationsTitle": "Almanya'daki tren istasyonları: peronlar, olanaklar – ViaFrei",
-    "stationsDescription": "Her Deutsche Bahn istasyonu: yüksekliği ve basamaksız erişimiyle peronlar, olanaklar, hareket kısıtlılarına hizmet ve 300 m içinde neler olduğu – açık verilerden.",
+    "stationsDescription": "Her Deutsche Bahn istasyonu: yüksekliği ve basamaksız erişimiyle peronlar, olanaklar, hareket kısıtlılarına hizmet ve istasyonun çevresinde neler olduğu – açık verilerden.",
     "stationsH1": "Almanya'daki tren istasyonları",
     "crumbStations": "İstasyonlar",
     "stationTitle": "{name}: kalkışlar, peronlar, asansörler, aksaklıklar – ViaFrei",
+    "stopTitle": "{stop} ({station}): kalkışlar şimdi – ViaFrei",
     "stationDescription": "{name}: sonraki kalkışlar canlı ve hat numarasıyla, hangi asansör ve yürüyen merdivenlerin şu an çalıştığı, basamaksız peronlar, olanaklar ve çevre – açık verilerden, kaynak ve tarihle.",
     "crumbHome": "Ana sayfa",
     "crumbMotorways": "Otoyollar",
@@ -1238,9 +1239,20 @@
     "how": "Listeden bir yer, adres veya nokta tüm sayfalarda yeriniz olur; bir otoyol, istasyon veya sayfa açılır. Enter tüm sitede arar.",
     "makeMine": "Bunu yerim yap"
   },
+  "roadPages": {
+    "title": "Federal ve eyalet yolları: kapanmalar, yol çalışmaları – ViaFrei",
+    "description": "Yürürlükte olan ya da son yedi günde biten kapanma ve yol çalışmaları olan tüm federal ve eyalet yolları, eyalete göre – her biri kendi sayfası ve haritasıyla.",
+    "h1": "Kapanma ve yol çalışması olan yollar",
+    "lead": "Şu anda bir şeyin geçerli olduğu ya da son yedi günde bittiği federal ve eyalet yolları.",
+    "federal": "Federal yollar",
+    "crumb": "Yollar",
+    "landLink": "{land} içinde bildirim olan yollar",
+    "landNone": "Şu anda {land} içinde hiçbir eyalet yolunda bildirim yok.",
+    "all": "Tüm yollar"
+  },
   "statePages": {
     "title": "Almanya eyaletleri: otobanlar şimdi, şehirler – ViaFrei",
-    "description": "Almanya'nın 16 eyaleti bir bakışta: otobanlarda şu anki kapanışlar, trafik sıkışıklıkları ve yol çalışmaları, yüzölçümü, başkent, komşu eyaletler ve en büyük şehirler.",
+    "description": "Almanya'nın tüm eyaletleri bir bakışta: otobanlarda şu anki kapanışlar, trafik sıkışıklıkları ve yol çalışmaları, yüzölçümü, başkent, komşu eyaletler ve en büyük şehirler.",
     "h1": "Almanya'nın 16 eyaleti",
     "crumb": "Eyaletler"
   },

@@ -1090,10 +1090,11 @@
     "motorwaysH1": "Diaľnice v Nemecku",
     "motorwaysLead": "Každá diaľnica s aktuálnymi hláseniami. Vyberte si jednu pre kolóny, uzávierky, práce na ceste a jej priebeh.",
     "stationsTitle": "Stanice v Nemecku: nástupištia, vybavenie – ViaFrei",
-    "stationsDescription": "Každá stanica Deutsche Bahn: nástupištia s výškou a bezbariérovým prístupom, vybavenie, služba pre cestujúcich s obmedzenou pohyblivosťou a čo je do 300 m – z otvorených dát.",
+    "stationsDescription": "Každá stanica Deutsche Bahn: nástupištia s výškou a bezbariérovým prístupom, vybavenie, služba pre cestujúcich s obmedzenou pohyblivosťou a čo je hneď pri stanici – z otvorených dát.",
     "stationsH1": "Železničné stanice v Nemecku",
     "crumbStations": "Stanice",
     "stationTitle": "{name}: odchody, nástupištia, výťahy, výluky – ViaFrei",
+    "stopTitle": "{stop} ({station}): odchody teraz – ViaFrei",
     "stationDescription": "{name}: najbližšie odchody naživo s koľajou, ktoré výťahy a eskalátory teraz fungujú, bezbariérové nástupištia, vybavenie a okolie – z otvorených údajov, so zdrojom a dátumom.",
     "crumbHome": "Úvod",
     "crumbMotorways": "Diaľnice",
@@ -1238,9 +1239,20 @@
     "how": "Miesto, adresa alebo bod zo zoznamu sa stane vaším miestom na všetkých stránkach; diaľnica, stanica alebo stránka sa otvorí. Enter prehľadá celý web.",
     "makeMine": "Nastaviť ako moje miesto"
   },
+  "roadPages": {
+    "title": "Spolkové a krajinské cesty: uzávery, práce – ViaFrei",
+    "description": "Všetky spolkové a krajinské cesty s uzávermi a prácami platnými alebo ukončenými za posledných sedem dní, podľa spolkových krajín – každá s vlastnou stránkou a mapou.",
+    "h1": "Cesty s uzávermi a prácami",
+    "lead": "Spolkové a krajinské cesty, na ktorých teraz niečo platí alebo to skončilo za posledných sedem dní.",
+    "federal": "Spolkové cesty",
+    "crumb": "Cesty",
+    "landLink": "Cesty s hláseniami: {land}",
+    "landNone": "Na žiadnej krajinskej ceste teraz nie je nič hlásené: {land}.",
+    "all": "Všetky cesty"
+  },
   "statePages": {
     "title": "Spolkové krajiny: diaľnice teraz, mestá, fakty – ViaFrei",
-    "description": "Všetkých 16 spolkových krajín Nemecka na jednom mieste: uzávierky, kolóny a práce na diaľniciach práve teraz, rozloha, hlavné mesto, susedné krajiny a najväčšie mestá.",
+    "description": "Všetky spolkové krajiny Nemecka na jednom mieste: uzávierky, kolóny a práce na diaľniciach práve teraz, rozloha, hlavné mesto, susedné krajiny a najväčšie mestá.",
     "h1": "16 spolkových krajín",
     "crumb": "Spolkové krajiny"
   },

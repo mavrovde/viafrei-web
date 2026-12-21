@@ -1746,6 +1746,8 @@
     "weekNone": "W {land} w ciągu najbliższych 7 dni nie zaczynają się żadne planowane roboty.",
     "stationsHead": "Dworce z największą liczbą odwołań i opóźnień",
     "stationsNone": "Obecnie żaden dworzec w {land} nie ma odwołań ani opóźnień w najbliższej godzinie.",
+    "stationsAll": "Wszystkie dworce: {land}",
+    "roadsAll": "Drogi z komunikatami: {land}",
     "akd": {
       "head": "Roboty drogowe planowane krótkoterminowo (planowanie Autobahn GmbH)",
       "planned": "zaplanowane {span}",

@@ -1090,10 +1090,11 @@
     "motorwaysH1": "Autópályák Németországban",
     "motorwaysLead": "Minden autópálya az aktuális bejelentéseivel. Válasszon egyet a dugókhoz, lezárásokhoz, útépítésekhez és a nyomvonalához.",
     "stationsTitle": "Vasútállomások Németországban: peronok, felszereltség – ViaFrei",
-    "stationsDescription": "A Deutsche Bahn minden állomása: peronok magassággal és lépcsőmentes hozzáféréssel, felszereltség, utassegítő szolgálat és ami 300 m-en belül van – nyílt adatokból.",
+    "stationsDescription": "A Deutsche Bahn minden állomása: peronok magassággal és lépcsőmentes hozzáféréssel, felszereltség, utassegítő szolgálat és ami az állomás körül van – nyílt adatokból.",
     "stationsH1": "Vasútállomások Németországban",
     "crumbStations": "Állomások",
     "stationTitle": "{name}: indulások, vágányok, liftek, zavarok – ViaFrei",
+    "stopTitle": "{stop} ({station}): indulások most – ViaFrei",
     "stationDescription": "{name}: a következő indulások élőben vágánnyal, mely liftek és mozgólépcsők működnek most, lépcsőmentes peronok, felszereltség és környék – nyílt adatokból, forrással és dátummal.",
     "crumbHome": "Kezdőlap",
     "crumbMotorways": "Autópályák",
@@ -1238,9 +1239,20 @@
     "how": "A listából választott hely, cím vagy pont lesz a helye minden oldalon; egy autópálya, egy állomás vagy egy oldal megnyílik. Az Enter az egész webhelyen keres.",
     "makeMine": "Legyen ez a helyem"
   },
+  "roadPages": {
+    "title": "Szövetségi és tartományi utak: lezárások, útépítés – ViaFrei",
+    "description": "Minden szövetségi és tartományi út érvényes vagy az elmúlt hét napban véget ért lezárásokkal és útépítéssel, tartományonként – mindegyik saját oldallal és térképpel.",
+    "h1": "Utak lezárásokkal és útépítéssel",
+    "lead": "Szövetségi és tartományi utak, ahol most érvényes valami, vagy az elmúlt hét napban ért véget.",
+    "federal": "Szövetségi utak",
+    "crumb": "Utak",
+    "landLink": "Utak jelentésekkel: {land}",
+    "landNone": "Jelenleg egyetlen tartományi úton sincs jelentés: {land}.",
+    "all": "Minden út"
+  },
   "statePages": {
     "title": "Német tartományok: autópályák most, városok – ViaFrei",
-    "description": "Mind a 16 német szövetségi tartomány egy pillantásra: lezárások, dugók és útépítések az autópályákon most, terület, főváros, szomszédos tartományok és a legnagyobb városok.",
+    "description": "Az összes német szövetségi tartomány egy pillantásra: lezárások, dugók és útépítések az autópályákon most, terület, főváros, szomszédos tartományok és a legnagyobb városok.",
     "h1": "A 16 német tartomány",
     "crumb": "Tartományok"
   },

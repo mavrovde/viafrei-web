@@ -1090,10 +1090,11 @@
     "motorwaysH1": "Autostrăzi în Germania",
     "motorwaysLead": "Fiecare autostradă cu mesajele actuale. Alege una pentru blocaje, închideri, lucrări și traseul ei.",
     "stationsTitle": "Gări din Germania: peroane, dotări – ViaFrei",
-    "stationsDescription": "Fiecare gară Deutsche Bahn: peroane cu înălțime și acces fără trepte, dotări, serviciu de mobilitate și ce se află pe o rază de 300 m – din date deschise.",
+    "stationsDescription": "Fiecare gară Deutsche Bahn: peroane cu înălțime și acces fără trepte, dotări, serviciu de mobilitate și ce se află în jurul gării – din date deschise.",
     "stationsH1": "Gări din Germania",
     "crumbStations": "Gări",
     "stationTitle": "{name}: plecări, linii, lifturi, perturbări – ViaFrei",
+    "stopTitle": "{stop} ({station}): plecări acum – ViaFrei",
     "stationDescription": "{name}: următoarele plecări în timp real cu linia, ce lifturi și scări rulante funcționează acum, peroane fără trepte, dotări și împrejurimi – din date deschise, cu sursă și dată.",
     "crumbHome": "Acasă",
     "crumbMotorways": "Autostrăzi",
@@ -1238,9 +1239,20 @@
     "how": "Un loc, o adresă sau un punct din listă devine locul dvs. pe toate paginile; o autostradă, o gară sau o pagină se deschide. Enter caută în tot site-ul.",
     "makeMine": "Fă-l locul meu"
   },
+  "roadPages": {
+    "title": "Drumuri federale și de land: închideri, lucrări – ViaFrei",
+    "description": "Toate drumurile federale și de land cu închideri și lucrări în vigoare sau încheiate în ultimele șapte zile, pe landuri – fiecare cu pagina și harta sa.",
+    "h1": "Drumuri cu închideri și lucrări",
+    "lead": "Drumuri federale și de land pe care acum e ceva în vigoare sau s-a încheiat în ultimele șapte zile.",
+    "federal": "Drumuri federale",
+    "crumb": "Drumuri",
+    "landLink": "Drumuri cu anunțuri în {land}",
+    "landNone": "Acum nu este anunțat nimic pe niciun drum de land din {land}.",
+    "all": "Toate drumurile"
+  },
   "statePages": {
     "title": "Landurile germane: autostrăzi acum, orașe, date – ViaFrei",
-    "description": "Toate cele 16 landuri ale Germaniei: închideri, ambuteiaje și lucrări pe autostrăzi acum, suprafață, capitală, landuri vecine și cele mai mari orașe.",
+    "description": "Toate landurile ale Germaniei: închideri, ambuteiaje și lucrări pe autostrăzi acum, suprafață, capitală, landuri vecine și cele mai mari orașe.",
     "h1": "Cele 16 landuri",
     "crumb": "Landuri"
   },

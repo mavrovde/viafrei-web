@@ -1090,10 +1090,11 @@
     "motorwaysH1": "Autoestradas na Alemanha",
     "motorwaysLead": "Cada autoestrada com as suas ocorrências atuais. Escolha uma para ver filas, cortes, obras e o seu traçado.",
     "stationsTitle": "Estações de comboio na Alemanha: plataformas, serviços – ViaFrei",
-    "stationsDescription": "Cada estação da Deutsche Bahn: plataformas com altura e acesso sem degraus, serviços, assistência à mobilidade e o que existe num raio de 300 m – de dados abertos.",
+    "stationsDescription": "Cada estação da Deutsche Bahn: plataformas com altura e acesso sem degraus, serviços, assistência à mobilidade e o que existe junto à estação – de dados abertos.",
     "stationsH1": "Estações de comboio na Alemanha",
     "crumbStations": "Estações",
     "stationTitle": "{name}: partidas, linhas, elevadores, perturbações – ViaFrei",
+    "stopTitle": "{stop} ({station}): partidas agora – ViaFrei",
     "stationDescription": "{name}: as próximas partidas em direto com a linha, que elevadores e escadas rolantes funcionam agora, plataformas sem degraus, serviços e arredores – de dados abertos, com fonte e data.",
     "crumbHome": "Início",
     "crumbMotorways": "Autoestradas",
@@ -1238,9 +1239,20 @@
     "how": "Um lugar, um endereço ou um ponto da lista passa a ser o seu lugar em todas as páginas; uma autoestrada, uma estação ou uma página abre-se. Enter pesquisa todo o site.",
     "makeMine": "Tornar este o meu lugar"
   },
+  "roadPages": {
+    "title": "Estradas federais e estaduais: cortes, obras – ViaFrei",
+    "description": "Todas as estradas federais e estaduais com cortes e obras em vigor ou terminados nos últimos sete dias, por estado federado – cada uma com a sua página e mapa.",
+    "h1": "Estradas com cortes e obras",
+    "lead": "Estradas federais e estaduais com algo em vigor agora ou terminado nos últimos sete dias.",
+    "federal": "Estradas federais",
+    "crumb": "Estradas",
+    "landLink": "Estradas com avisos em {land}",
+    "landNone": "Neste momento não há avisos em nenhuma estrada estadual em {land}.",
+    "all": "Todas as estradas"
+  },
   "statePages": {
     "title": "Estados alemães: autoestradas agora, cidades – ViaFrei",
-    "description": "Os 16 estados federados da Alemanha num relance: cortes, filas e obras nas autoestradas agora, área, capital, estados vizinhos e as maiores cidades.",
+    "description": "Todos os estados federados da Alemanha num relance: cortes, filas e obras nas autoestradas agora, área, capital, estados vizinhos e as maiores cidades.",
     "h1": "Os 16 estados alemães",
     "crumb": "Estados alemães"
   },

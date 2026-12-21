@@ -25,13 +25,15 @@ import type { PageHeadLang } from "./page-head-copy.js";
 export const DESCRIPTION_MIN = 120;
 export const DESCRIPTION_MAX = 160;
 
-export type DescribedKind = "place" | "station" | "motorway" | "exit" | "road" | "state";
+export type DescribedKind = "place" | "station" | "motorway" | "exit" | "road" | "state" | "stop";
 
 /** What a page is about: its name, and the Land(s) it lies in, already in the page's language (null: not held). */
 export type DescribedSubject =
   | { readonly kind: "place" | "station" | "road" | "state"; readonly name: string; readonly land?: string | null }
   | { readonly kind: "motorway"; readonly name: string; readonly lands?: readonly string[] }
-  | { readonly kind: "exit"; readonly name: string; readonly road: string; readonly land?: string | null };
+  | { readonly kind: "exit"; readonly name: string; readonly road: string; readonly land?: string | null }
+  /** A stop around a station (each stop page with a unique head; it stays `noindex, follow` here — indexing stops is the sitemaps lane's change): named with its station, "Markt (Aachen Hbf)". */
+  | { readonly kind: "stop"; readonly name: string; readonly station: string };
 
 type Copy = Readonly<Record<DescribedKind, string>> & { readonly tail: string };
 
@@ -41,22 +43,24 @@ type Copy = Readonly<Record<DescribedKind, string>> & { readonly tail: string };
  */
 export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
   de: {
-    tail: " – live aus offenen Daten, mit Quelle.",
+    tail: " – jetzt live prüfen, mit Quelle.",
     place: "Baustellen, Sperrungen und Stau, Unwetterwarnungen, Bahnhöfe, Ladesäulen und Parkplätze in der Umgebung",
     station: "die nächsten Abfahrten mit Gleis, Aufzüge und Fahrtreppen, Bahnsteige, Ausstattung und Umgebung",
     motorway: "Stau, Sperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken entlang der Strecke",
     exit: "Sperrungen, Stau und Baustellen hier und in beiden Richtungen, dazu Tanken, Laden und Parken in der Nähe",
     road: "aktuelle und geplante Baustellen, Sperrungen und Umleitungen, mit Beginn und Ende, den betroffenen Orten und Karte",
     state: "Baustellen, Sperrungen und Stau, Pünktlichkeit von Bus und Bahn, Unwetterwarnungen und die Städte, mit Karte",
+    stop: "die Abfahrten der nächsten Stunde mit Linie und Ziel, Störungsmeldungen und der Fußweg zum Bahnhof",
   },
   en: {
-    tail: " – live from open data, with sources.",
+    tail: " – check it live now, with sources.",
     place: "roadworks, closures and traffic jams, weather warnings, stations, charging points and parking nearby",
     station: "the next departures with platform, lifts and escalators, step-free access, facilities and surroundings",
     motorway: "jams, closures and roadworks in each direction, plus rest areas, charging and parking along the route",
     exit: "closures, jams and roadworks here and in both directions, plus fuel, charging and parking nearby",
     road: "current and planned roadworks, closures and detours, with start and end, the places they affect and a map",
     state: "roadworks, closures and jams, bus and rail punctuality, weather warnings and its cities, with a map",
+    stop: "the departures of the next hour with line and destination, service alerts and the walk to the station",
   },
   bg: {
     tail: " – на живо от отворени данни, с източник.",
@@ -66,6 +70,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "затваряния, задръствания и ремонти тук и в двете посоки, плюс гориво, зареждане и паркиране наблизо",
     road: "текущи и планирани ремонти, затваряния и обходи, с начало и край, засегнатите населени места и карта",
     state: "ремонти, затваряния и задръствания, точност на автобуси и влакове, предупреждения за времето и градове",
+    stop: "заминаванията през следващия час с линия и посока, съобщения за смущения и пътя пеша до гарата",
   },
   cs: {
     tail: " – živě z otevřených dat, se zdrojem.",
@@ -75,6 +80,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "uzavírky, kolony a práce na silnici zde i v obou směrech, k tomu tankování, nabíjení a parkování poblíž",
     road: "aktuální a plánované práce na silnici, uzavírky a objížďky, se začátkem a koncem, dotčená místa a mapa",
     state: "práce na silnici, uzavírky a kolony, přesnost autobusů a vlaků, výstrahy před počasím a města, s mapou",
+    stop: "odjezdy v příští hodině s linkou a cílem, hlášení o mimořádnostech a cesta pěšky na nádraží",
   },
   da: {
     tail: " – live fra åbne data, med kilde.",
@@ -84,6 +90,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "spærringer, kø og vejarbejde her og i begge retninger samt tankning, opladning og parkering i nærheden",
     road: "aktuelle og planlagte vejarbejder, spærringer og omkørsler, med start og slut, de berørte steder og et kort",
     state: "vejarbejde, spærringer og kø, punktlighed for bus og tog, vejrvarsler og byerne i delstaten, med kort",
+    stop: "afgangene i den næste time med linje og destination, driftsmeddelelser og gåturen til stationen",
   },
   el: {
     tail: " – ζωντανά από ανοιχτά δεδομένα, με πηγή.",
@@ -93,6 +100,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "κλεισίματα, μποτιλιαρίσματα και έργα εδώ και στις δύο κατευθύνσεις, καύσιμα, φόρτιση και στάθμευση κοντά",
     road: "τρέχοντα και προγραμματισμένα έργα, κλεισίματα και παρακάμψεις, με αρχή και τέλος, οι περιοχές και χάρτης",
     state: "έργα, κλεισίματα και μποτιλιαρίσματα, ακρίβεια λεωφορείων και τρένων, προειδοποιήσεις καιρού και πόλεις",
+    stop: "οι αναχωρήσεις της επόμενης ώρας με γραμμή και προορισμό, ανακοινώσεις διαταραχών και η διαδρομή ως τον σταθμό",
   },
   es: {
     tail: " – en directo con datos abiertos y fuente.",
@@ -102,6 +110,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "cortes, atascos y obras aquí y en ambos sentidos, además de gasolineras, recarga y aparcamiento cerca",
     road: "obras, cortes y desvíos actuales y previstos, con su inicio y su fin, las localidades afectadas y un mapa",
     state: "obras, cortes y atascos, puntualidad de autobuses y trenes, avisos meteorológicos y sus ciudades, con mapa",
+    stop: "las salidas de la próxima hora con línea y destino, avisos de incidencias y el camino a pie hasta la estación",
   },
   fr: {
     tail: " – en direct, données ouvertes et sources.",
@@ -111,6 +120,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "fermetures, bouchons et travaux ici et dans les deux sens, plus carburant, recharge et parkings proches",
     road: "travaux, fermetures et déviations en cours et prévus, avec début et fin, les communes concernées et une carte",
     state: "travaux, fermetures et bouchons, ponctualité des bus et trains, alertes météo et ses villes, avec carte",
+    stop: "les départs de l’heure à venir avec ligne et destination, les perturbations et le trajet à pied jusqu’à la gare",
   },
   hr: {
     tail: " – uživo iz otvorenih podataka, s izvorom.",
@@ -120,6 +130,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "zatvaranja, gužve i radovi ovdje i u oba smjera, uz gorivo, punjenje i parkiranje u blizini",
     road: "aktualni i planirani radovi, zatvaranja i obilasci, s početkom i krajem, pogođena mjesta i karta",
     state: "radovi, zatvaranja i gužve, točnost autobusa i vlakova, upozorenja o vremenu i gradovi, s kartom",
+    stop: "polasci u sljedećih sat vremena s linijom i odredištem, obavijesti o smetnjama i put pješice do kolodvora",
   },
   hu: {
     tail: " – élőben, nyílt adatokból, forrással.",
@@ -129,6 +140,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "lezárások, torlódások és útépítések itt és mindkét irányban, tankolás, töltés és parkolás a közelben",
     road: "aktuális és tervezett útépítések, lezárások és terelések, kezdettel és véggel, az érintett helyek és térkép",
     state: "útépítések, lezárások és torlódások, buszok és vonatok pontossága, időjárási figyelmeztetések és városok",
+    stop: "a következő óra indulásai vonallal és célállomással, zavarjelentések és a gyalogos útvonal az állomásig",
   },
   it: {
     tail: " – in diretta da dati aperti, con fonte.",
@@ -138,6 +150,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "chiusure, code e lavori qui e in entrambe le direzioni, oltre a carburante, ricarica e parcheggi vicini",
     road: "lavori, chiusure e deviazioni in corso e previsti, con inizio e fine, le località interessate e una mappa",
     state: "lavori, chiusure e code, puntualità di bus e treni, allerte meteo e le sue città, con una mappa",
+    stop: "le partenze della prossima ora con linea e destinazione, avvisi di disservizio e il percorso a piedi fino alla stazione",
   },
   lt: {
     tail: " – tiesiogiai iš atvirų duomenų.",
@@ -147,6 +160,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "uždarymai, spūstys ir kelio darbai čia ir abiem kryptimis, kuras, įkrovimas ir stovėjimas netoliese",
     road: "esami ir planuojami kelio darbai, uždarymai ir apylankos, su pradžia ir pabaiga, paveiktos vietovės ir žemėlapis",
     state: "kelio darbai, uždarymai ir spūstys, autobusų ir traukinių punktualumas, orų įspėjimai ir miestai su žemėlapiu",
+    stop: "artimiausios valandos išvykimai su linija ir kryptimi, pranešimai apie sutrikimus ir kelias pėsčiomis iki stoties",
   },
   lv: {
     tail: " – tiešraidē no atvērtajiem datiem.",
@@ -156,6 +170,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "slēgšanas, sastrēgumi un ceļa darbi šeit un abos virzienos, degviela, uzlāde un stāvvietas tuvumā",
     road: "pašreizējie un plānotie ceļa darbi, slēgšanas un apvedceļi, ar sākumu un beigām, skartās vietas un karte",
     state: "ceļa darbi, slēgšanas un sastrēgumi, autobusu un vilcienu precizitāte, laikapstākļu brīdinājumi un pilsētas",
+    stop: "nākamās stundas atiešanas ar līniju un galamērķi, paziņojumi par traucējumiem un gājiens kājām līdz stacijai",
   },
   nl: {
     tail: " – live uit open data, met bron.",
@@ -165,6 +180,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "afsluitingen, files en werkzaamheden hier en in beide richtingen, plus tanken, laden en parkeren vlakbij",
     road: "huidige en geplande werkzaamheden, afsluitingen en omleidingen, met begin en einde, de plaatsen en een kaart",
     state: "werkzaamheden, afsluitingen en files, stiptheid van bus en trein, weerwaarschuwingen en de steden, met kaart",
+    stop: "de vertrekken van het komende uur met lijn en bestemming, storingsmeldingen en de looproute naar het station",
   },
   pl: {
     tail: " – na żywo z otwartych danych, ze źródłem.",
@@ -174,6 +190,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "zamknięcia, korki i roboty drogowe tutaj i w obu kierunkach, a także paliwo, ładowanie i parkingi obok",
     road: "bieżące i planowane roboty drogowe, zamknięcia i objazdy, z początkiem i końcem, miejscowości oraz mapa",
     state: "roboty drogowe, zamknięcia i korki, punktualność autobusów i pociągów, ostrzeżenia pogodowe i miasta",
+    stop: "odjazdy w najbliższej godzinie z linią i kierunkiem, komunikaty o utrudnieniach i dojście pieszo do dworca",
   },
   pt: {
     tail: " – em direto, de dados abertos, com fonte.",
@@ -183,6 +200,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "cortes, filas e obras aqui e nos dois sentidos, além de combustível, carregamento e estacionamento perto",
     road: "obras, cortes e desvios atuais e previstos, com início e fim, as localidades afetadas e um mapa",
     state: "obras, cortes e filas, pontualidade de autocarros e comboios, avisos meteorológicos e cidades, com mapa",
+    stop: "as partidas da próxima hora com linha e destino, avisos de perturbações e o caminho a pé até à estação",
   },
   ro: {
     tail: " – live din date deschise, cu sursă.",
@@ -192,6 +210,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "închideri, ambuteiaje și lucrări aici și în ambele sensuri, plus carburant, încărcare și parcare aproape",
     road: "lucrări, închideri și ocoliri actuale și planificate, cu început și sfârșit, localitățile afectate și o hartă",
     state: "lucrări, închideri și ambuteiaje, punctualitatea autobuzelor și trenurilor, avertizări meteo și orașe",
+    stop: "plecările din ora următoare cu linie și destinație, anunțuri despre perturbări și drumul pe jos până la gară",
   },
   ru: {
     tail: " – онлайн по открытым данным.",
@@ -201,6 +220,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "перекрытия, пробки и дорожные работы здесь и в обоих направлениях, а также АЗС, зарядка и парковки",
     road: "текущие и запланированные дорожные работы, перекрытия и объезды, с началом и концом, места и карта",
     state: "дорожные работы, перекрытия и пробки, пунктуальность автобусов и поездов, погодные предупреждения",
+    stop: "отправления ближайшего часа с линией и направлением, сообщения о сбоях и путь пешком до вокзала",
   },
   sk: {
     tail: " – naživo z otvorených dát, so zdrojom.",
@@ -210,6 +230,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "uzávierky, kolóny a práce na ceste tu aj v oboch smeroch, k tomu tankovanie, nabíjanie a parkovanie",
     road: "aktuálne a plánované práce na ceste, uzávierky a obchádzky, so začiatkom a koncom, dotknuté miesta a mapa",
     state: "práce na ceste, uzávierky a kolóny, presnosť autobusov a vlakov, výstrahy pred počasím a mestá, s mapou",
+    stop: "odchody v nasledujúcej hodine s linkou a cieľom, hlásenia o mimoriadnostiach a cesta pešo na stanicu",
   },
   sr: {
     tail: " – уживо из отворених података.",
@@ -219,6 +240,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "затварања, гужве и радови овде и у оба смера, уз гориво, пуњење и паркирање у близини",
     road: "актуелни и планирани радови, затварања и обилазнице, са почетком и крајем, погођена места и мапа",
     state: "радови, затварања и гужве, тачност аутобуса и возова, упозорења о времену и градови, са мапом",
+    stop: "поласци у наредних сат времена са линијом и одредиштем, обавештења о сметњама и пут пешице до станице",
   },
   tr: {
     tail: " – açık verilerden canlı, kaynaklı.",
@@ -228,6 +250,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "burada ve her iki yönde kapanmalar, trafik ve yol çalışmaları, yakınlarda yakıt, şarj ve otopark",
     road: "güncel ve planlanan yol çalışmaları, kapanmalar ve alternatif yollar, başlangıç ve bitişleri, yerler ve harita",
     state: "yol çalışmaları, kapanmalar ve trafik, otobüs ve tren dakikliği, hava uyarıları ve şehirler, haritayla",
+    stop: "önümüzdeki bir saatin kalkışları hat ve yön bilgisiyle, aksaklık duyuruları ve istasyona yürüyüş yolu",
   },
   uk: {
     tail: " – наживо з відкритих даних, з джерелом.",
@@ -237,6 +260,7 @@ export const PAGE_DESCRIPTION_COPY: Readonly<Record<PageHeadLang, Copy>> = {
     exit: "перекриття, затори й дорожні роботи тут і в обох напрямках, а також пальне, зарядка й паркування поруч",
     road: "поточні й заплановані дорожні роботи, перекриття та об’їзди, з початком і кінцем, населені пункти і карта",
     state: "дорожні роботи, перекриття й затори, пунктуальність автобусів і поїздів, попередження про погоду та міста",
+    stop: "відправлення найближчої години з лінією та напрямком, повідомлення про збої та шлях пішки до вокзалу",
   },
 };
 
@@ -249,6 +273,8 @@ function subjectsOf(s: DescribedSubject): { readonly withLand: string | null; re
     const lands = (s.lands ?? []).filter(held).map((x) => x.trim());
     return { withLand: lands.length === 0 ? null : `${name} (${lands.join(", ")})`, bare: name };
   }
+  // a stop's station is its "Land": the long forms name it, a name too long for it leaves it out
+  if (s.kind === "stop") return { withLand: held(s.station) && s.station.trim() !== name ? `${name} (${s.station.trim()})` : null, bare: name };
   if (s.kind === "exit") {
     const road = s.road.trim();
     return { withLand: held(s.land) ? `${name} (${road}, ${s.land.trim()})` : null, bare: `${name} (${road})` };

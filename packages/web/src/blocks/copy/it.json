@@ -1659,6 +1659,8 @@
     "weekNone": "In {land} non inizia nessun cantiere previsto nei prossimi 7 giorni.",
     "stationsHead": "Stazioni con più cancellazioni e ritardi",
     "stationsNone": "Al momento nessuna stazione in {land} ha cancellazioni o ritardi nella prossima ora.",
+    "stationsAll": "Tutte le stazioni in {land}",
+    "roadsAll": "Strade con segnalazioni in {land}",
     "akd": {
       "head": "Cantieri pianificati a breve termine (pianificazione della Autobahn GmbH)",
       "planned": "previsto {span}",
