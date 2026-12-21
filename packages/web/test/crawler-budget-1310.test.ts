@@ -64,6 +64,8 @@ describe("every database page resolves inside the request's budget (the routes, 
     // prod 2026-12-15: the road, Land and fuel pages read with a person's two seconds, so a verified crawler queued behind
     // a full limiter was refused at 1.8 s (`verified_refused`, the final round's /road/ and /state/ reds)
     "[lang]/road/[...rest].astro",
+    // the road hub (GSC 2026-12-21) reads the roads catalogue inside the same budget
+    "[lang]/road.astro",
     "[lang]/state/[slug].astro",
     "[lang]/fuel/[slug].astro",
   ])("%s", (p) => {
