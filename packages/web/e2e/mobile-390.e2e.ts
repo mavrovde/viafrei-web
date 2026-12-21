@@ -17,6 +17,7 @@ import { pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { PERSON_UA, cardsArrived } from "./cards-later.js";
 import { startShell } from "./server.js";
 
 const PORT = 9004;
@@ -46,12 +47,15 @@ afterAll(async () => {
 });
 
 async function open(path: string, o: { readonly js?: boolean; readonly keptGermany?: boolean } = {}): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {
-  const ctx = await browser.newContext({ viewport: PHONE, javaScriptEnabled: o.js ?? true });
+  // a person's browser (a headless agent declares automation, which the cards' fragment refuses, #1221)
+  const ctx = await browser.newContext({ viewport: PHONE, javaScriptEnabled: o.js ?? true, userAgent: PERSON_UA });
   await ctx.route(THIRD_PARTY, (r) => r.fulfill({ status: 204, body: "" }));
   const page = await ctx.newPage();
   // the device's kept "Ganz Deutschland" (the island's `remember`), as a visitor who chose it on the home has it
   if (o.keptGermany === true) await page.addInitScript(() => localStorage.setItem("viafrei.place", JSON.stringify({ at: null, label: "", how: "germany", m: new Date().toISOString().slice(0, 7) })));
   await page.goto(`http://127.0.0.1:${String(PORT)}${path}`, { waitUntil: "load" });
+  // the page a person ends with: an object page's around cards swapped into their frames
+  if (o.js !== false) await cardsArrived(page);
   return { ctx, page };
 }
 

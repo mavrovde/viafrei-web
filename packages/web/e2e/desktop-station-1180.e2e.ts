@@ -25,6 +25,7 @@ import type { NodeResult, Result } from "axe-core";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
+import { PERSON_UA, cardsArrived, cardsFragment } from "./cards-later.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";
 import { startShell } from "./server.js";
@@ -63,11 +64,13 @@ afterAll(async () => {
 });
 
 async function open(path: string, viewport: { readonly width: number; readonly height: number }, scheme: "light" | "dark" = "light"): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {
-  const ctx = await browser.newContext({ viewport, colorScheme: scheme });
+  const ctx = await browser.newContext({ viewport, colorScheme: scheme, userAgent: PERSON_UA });
   ctx.setDefaultTimeout(2_000);
   await ctx.route(THIRD_PARTY, (r) => r.fulfill({ status: 204, body: "" }));
   const page = await ctx.newPage();
   await page.goto(url(path));
+  // the page a person ends with: the area's cards swapped into their frames
+  await cardsArrived(page);
   return { ctx, page };
 }
 
@@ -253,7 +256,9 @@ describe("a station in eight desktop screens, 200 kB gzip (#1180 AC 5)", () => {
         for (const b of await page.locator(".desk__more").allTextContents()) expect(b, "a button names its count").not.toMatch(/\b0\b/u);
         const doc = await page.evaluate(() => document.documentElement.scrollHeight);
         const html = await (await fetch(url(STATION[lang]))).text();
-        const gz = gzipSync(Buffer.from(html, "utf8")).length;
+        // what a person loads: the document and the cards' fragment its script asks
+        const cards = await cardsFragment(url(""), html);
+        const gz = gzipSync(Buffer.from(html, "utf8")).length + (cards === null ? 0 : gzipSync(Buffer.from(cards, "utf8")).length);
         measured[`${lang} ${String(v.width)}`] = { native, folded, doc, screens: Math.round((doc / v.height) * 100) / 100, gzip: gz };
         expect(doc / v.height, "desktop screens, collapsed").toBeLessThanOrEqual(SCREENS_MAX);
         expect(gz, "gzip bytes").toBeLessThanOrEqual(GZIP_MAX);

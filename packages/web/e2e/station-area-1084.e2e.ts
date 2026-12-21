@@ -21,6 +21,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
 import { NOW } from "./fixture-world.js";
+import { FRAMES, PERSON_UA, VERIFIED_CRAWLER, cardsArrived } from "./cards-later.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 import { appReference } from "../test/app-reference.js";
@@ -75,12 +76,18 @@ afterAll(async () => {
   await api?.close();
 });
 
-async function open(o: { readonly width?: number; readonly js?: boolean; readonly base?: string; readonly path?: string; readonly clockAt?: Date } = {}): Promise<{ ctx: BrowserContext; page: Page }> {
-  const ctx = await browser.newContext({ viewport: { width: o.width ?? 390, height: 900 }, javaScriptEnabled: o.js ?? true });
+/**
+ * The station page as a browser gets it. Owner 2026-12-21: a person's document carries the area's frames and its script
+ * swaps the cards in (`cardsArrived`, waited for with script on); the document rendered with the cards in it is a
+ * verified crawler's (the edge's `search` class, `crawler`), which the tests without script read.
+ */
+async function open(o: { readonly width?: number; readonly js?: boolean; readonly crawler?: boolean; readonly base?: string; readonly path?: string; readonly clockAt?: Date } = {}): Promise<{ ctx: BrowserContext; page: Page }> {
+  const ctx = await browser.newContext({ viewport: { width: o.width ?? 390, height: 900 }, javaScriptEnabled: o.js ?? true, userAgent: PERSON_UA, ...(o.crawler === true ? { extraHTTPHeaders: VERIFIED_CRAWLER } : {}) });
   ctx.setDefaultTimeout(2000);
   const page = await ctx.newPage();
   if (o.clockAt !== undefined) await page.clock.install({ time: o.clockAt });
   await page.goto(`${o.base ?? BASE}${o.path ?? KOELN}`, { waitUntil: o.js === false ? "domcontentloaded" : "networkidle" });
+  if (o.js !== false) await cardsArrived(page);
   return { ctx, page };
 }
 
@@ -96,7 +103,7 @@ const shownArea = (page: Page): Promise<string[]> =>
 
 describe("#1084: the place cards of the station's position", () => {
   it("the area renders below the station: the stations card marks this station, the station's charging card (#1109), no own-lifts card", async () => {
-    const { ctx, page } = await open({ js: false });
+    const { ctx, page } = await open({ js: false, crawler: true });
     const ids = await shownArea(page);
     expect(ids).toContain("stations");
     expect(ids).toContain("parking");
@@ -111,7 +118,7 @@ describe("#1084: the place cards of the station's position", () => {
   });
 
   it("#1085: the station page shows the place Ampel and its map for the station's position, without script too", async () => {
-    const { ctx, page } = await open({ js: false });
+    const { ctx, page } = await open({ js: false, crawler: true });
     const amp = page.locator("#place-slot #place-ampel");
     expect(await amp.count()).toBe(1);
     expect(await amp.isVisible()).toBe(true);
@@ -161,15 +168,35 @@ describe("#1084: the place cards of the station's position", () => {
     await ctx.close();
   });
 
+  // owner 2026-12-21: a person's browser asks the cards after the page (`lib/place-cards-later.ts`): a dead or slow area
+  // is the frames' loading sentence while the fragment is asked again; then a slow one's cards, a dead one's error
+  // sentence; the station's own cards render either way
   for (const mode of ["dead", "slow"] as const) {
-    it(`a ${mode} area is that block's loading state, which says the error sentence without script; the station's own cards render`, async () => {
+    it(`a ${mode} area in a person's browser: the loading sentence, then the cards or the error sentence; the station's own cards render`, async () => {
       areaMode = mode;
       try {
-        const { ctx, page } = await open({ base: PROXIED, js: false });
-        // 2.4.6: a 5xx or a deadline is the loading state (the page's script would ask again); without script it says the error sentence
-        expect(await page.locator("section#place-cards.stpart--loading").count()).toBe(1);
-        expect((await page.locator("section#place-cards p.place__none:visible").textContent())?.trim()).toBe("Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.");
-        expect(await page.locator("#place-slot article.pcard").count()).toBe(0);
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, userAgent: PERSON_UA });
+        const page = await ctx.newPage();
+        await page.addInitScript(() => {
+          new MutationObserver((ms) => {
+            if (ms.some((m) => m.target instanceof HTMLElement && m.target.matches(".pcard__laterloading") && !m.target.hidden)) (window as unknown as { vfLoadingSeen?: boolean }).vfLoadingSeen = true;
+          }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+        });
+        await page.goto(`${PROXIED}${stationPath("de", "koeln-hbf")}`, { waitUntil: "load" });
+        await page.locator(FRAMES).evaluate((s) => s.scrollIntoView());
+        await page.waitForFunction(() => (window as unknown as { vfLoadingSeen?: boolean }).vfLoadingSeen === true, undefined, { timeout: 5_000 });
+        if (mode === "slow") {
+          // the slow read lands while the fragment is asked again: the cards stand in their place, as the page's
+          // loading state did before (2.4.6)
+          await page.waitForSelector("section#place-cards:not(.place--later) article.pcard", { timeout: 25_000 });
+          expect(await page.locator(FRAMES).count()).toBe(0);
+        } else {
+          // the waits spent (`RETRY_WAITS_MS`): the error sentence stands in the frames, no card's datum
+          await page.waitForSelector(`${FRAMES} #pcard-stations .pcard__laterjs:not([hidden])`, { timeout: 25_000 });
+          expect(await page.locator(`${FRAMES} .pcard__laterloading:not([hidden])`).count()).toBe(0);
+          expect((await page.locator(`${FRAMES} #pcard-stations .pcard__laterjs`).textContent())?.trim()).toBe("Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.");
+          expect(await page.locator(`${FRAMES} li`).count()).toBe(0);
+        }
         expect(await page.locator("#pcard-station-board").count()).toBe(1);
         expect(await page.locator("#pcard-station-lifts").count()).toBe(1);
         await ctx.close();
@@ -178,6 +205,19 @@ describe("#1084: the place cards of the station's position", () => {
       }
     });
   }
+
+  // a person without script keeps the frames: each card says the error sentence (the script that would ask the cards
+  // never runs), no card's datum; the station's own cards render
+  it("a person without script: the area's frames say the error sentence; the station's own cards render", async () => {
+    const { ctx, page } = await open({ base: PROXIED, js: false });
+    expect(await page.locator(FRAMES).count()).toBe(1);
+    expect((await page.locator(`${FRAMES} #pcard-stations .pcard__laterjs:visible`).textContent())?.trim()).toBe("Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.");
+    expect(await page.locator(`${FRAMES} .pcard__laterloading:visible`).count()).toBe(0);
+    expect(await page.locator(`${FRAMES} li`).count()).toBe(0);
+    expect(await page.locator("#pcard-station-board").count()).toBe(1);
+    expect(await page.locator("#pcard-station-lifts").count()).toBe(1);
+    await ctx.close();
+  });
 
   for (const width of [320, 375, 390] as const) {
     it(`${String(width)} px: nothing scrolls sideways`, async () => {
@@ -192,7 +232,7 @@ describe("#1084: the place cards of the station's position", () => {
 describe("owner 2026-10-27: every station-page block says how fresh its data is", () => {
   for (const lang of ["de", "en"] as const) {
     it(`${lang}: each live block and each area card read from a polled feed carries the sign with its data time`, async () => {
-      const { ctx, page } = await open({ js: false, path: stationPath(lang, "koeln-hbf") });
+      const { ctx, page } = await open({ js: false, crawler: true, path: stationPath(lang, "koeln-hbf") });
       const blocks = await page.$$eval("article.pcard", (cs) =>
         cs.map((c) => ({ id: c.id, sign: c.querySelector(".pcard__head .fresh") !== null, time: c.querySelector(".fresh time") !== null, ask: c.querySelector(".fresh")?.textContent ?? "" })),
       );

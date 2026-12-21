@@ -90,16 +90,27 @@ describe("#1188 AC 1: the object first, then the one around block", () => {
         await ctx.close();
       });
 
+  // owner 2026-12-21: a verified search engine (the edge's `search` class) gets the cards in the document, anyone else,
+  // a crawler that only names itself included, the cards' frames (`place--later`), which hold no datum at all
   it("a crawler's fuel, charging and exit pages: the block's fuel card is its frame — no price, no station named in it", async () => {
     for (const path of [energyPath("fuel", "de", AUTOHOF_FUEL_SLUG), energyPath("charging", "de", AUTOHOF_CHARGING_SLUG), await exitPath("de")]) {
-      const html = await (await fetch(`${BASE}${path}`, { headers: { "user-agent": BOT } })).text();
-      const block = html.slice(html.indexOf("data-vf-around"));
-      expect(block.length, path).toBeGreaterThan(100);
-      // no price anywhere in the block (the page's own prices are its person-gated slot, #1065)
-      expect(block, path).not.toMatch(/\d[,.]\d{2,3}\s*(?:<sup>\d<\/sup>)?\s*€/u);
-      const fuel = /<article[^>]*id="pcard-fuel"[\s\S]*?<\/article>/.exec(block)?.[0] ?? "";
-      expect(fuel, path).toContain("pcard__fuelslot");
-      expect(fuel, path).not.toMatch(/Tankerk|<li/u);
+      for (const verified of [true, false]) {
+        const headers: Record<string, string> = verified ? { "user-agent": BOT, "x-vf-agent-class": "search" } : { "user-agent": BOT };
+        const html = await (await fetch(`${BASE}${path}`, { headers })).text();
+        const at = `${path} ${verified ? "verified" : "unverified"}`;
+        const block = html.slice(html.indexOf("data-vf-around"));
+        expect(block.length, at).toBeGreaterThan(100);
+        expect(block.includes('class="place place--later"'), at).toBe(!verified);
+        // no price anywhere in the block (the page's own prices are its person-gated slot, #1065)
+        expect(block, at).not.toMatch(/\d[,.]\d{2,3}\s*(?:<sup>\d<\/sup>)?\s*€/u);
+        const fuel = /<article[^>]*id="pcard-fuel"[\s\S]*?<\/article>/.exec(block)?.[0] ?? "";
+        expect(fuel, at).toContain('id="pcard-fuel-t"');
+        // the verified crawler's card is the slot a person's script fills; the frame holds its title and the notes only
+        if (verified) expect(fuel, at).toContain("pcard__fuelslot");
+        // (its one link is the place chip's, to the place's own page: no station's)
+        else expect(fuel.replace(/<a class="pcard__at[^"]*"[^>]*>/gu, ""), at).not.toMatch(/pcard__fuelslot|data-station|<a /u);
+        expect(fuel, at).not.toMatch(/Tankerk|<li/u);
+      }
     }
   });
 });

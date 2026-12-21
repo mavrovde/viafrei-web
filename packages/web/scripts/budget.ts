@@ -344,13 +344,36 @@ export const EXIT_PAGE = { road: "A4", segment: exitSlug({ no: "8", name: "Köln
  */
 export const AROUND_BLOCK = /data-vf-around[\s\S]*?<section class="place" id="place-cards" aria-labelledby="place-title">[\s\S]*?<article class="pcard/;
 
+/** The frames an object page's document carries for a person (owner 2026-12-21, `lib/place-cards-later.ts`), and their address. */
+const CARDS_FRAMES = /<section class="place place--later"[^>]*\bdata-vf-cards="([^"]+)"[\s\S]*?<\/section>/u;
+/** How a person's page script asks the cards: same-origin, cors, empty destination, a browser's agent. */
+const PERSON_FETCH = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty", accept: "text/html" } as const;
+
+/**
+ * The page a person ends with: an object page's document carries its around cards' frames, and its script asks the
+ * cards (`/fragment/place-cards`) and swaps them in. Measured as that: the document with the cards in place of their
+ * frames, the fragment's gzip weighed beside the document's. A page without frames is its document. A fragment that
+ * does not answer the cards refuses the measure: a page weighed without its cards weighs less than production's.
+ */
+export async function personPage(base: string, doc: string): Promise<{ readonly html: string; readonly extraGzip: number }> {
+  const m = CARDS_FRAMES.exec(doc);
+  if (m === null) return { html: doc, extraGzip: 0 };
+  const res = await fetch(`${base}/fragment/place-cards?${m[1]!.replaceAll("&amp;", "&")}`, { headers: PERSON_FETCH });
+  const cards = await res.text();
+  if (res.status !== 200 || !cards.startsWith('<section class="place" id="place-cards"')) throw new Error(`the cards' fragment answered ${String(res.status)} without the cards`);
+  return { html: doc.replace(CARDS_FRAMES, () => cards), extraGzip: gzipSync(cards).length };
+}
+
 async function measure(base: string, page: PageId, path: string, cache: Map<string, number>, as: MeasureAs = {}): Promise<Measured> {
   const res = await fetch(base + path, { redirect: "manual", headers: as.ip === undefined ? {} : { "x-forwarded-for": as.ip } });
-  const html = await res.text();
-  const { css, js } = subresources(html);
+  const doc = await res.text();
+  const { css, js } = subresources(doc);
   const all = [...css, ...js];
   const thirdParty = all.filter((u) => /^(https?:)?\/\//.test(u));
-  let gz = gzipSync(html).length;
+  // the page a person ends with, the cards swapped in (their fragment weighed beside the document)
+  const person = await personPage(base, doc);
+  const html = person.html;
+  let gz = gzipSync(doc).length + person.extraGzip;
   for (const u of all.filter((x) => !thirdParty.includes(x))) {
     if (!cache.has(u)) cache.set(u, gzipSync(Buffer.from(await (await fetch(base + u)).arrayBuffer())).length);
     gz += cache.get(u)!;

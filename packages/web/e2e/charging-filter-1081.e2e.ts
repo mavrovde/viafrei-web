@@ -18,6 +18,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { PERSON_UA, VERIFIED_CRAWLER, cardsArrived } from "./cards-later.js";
 import { startShell } from "./server.js";
 
 /** #1176: on a phone a place's cards after the first (a station's area: every card) are folded; a person opens a card's fold first. */
@@ -154,8 +155,10 @@ describe("#1081 the charging filter in a browser", () => {
     });
   }
 
+  // owner 2026-12-21: without script the cards stand in the document a verified crawler gets (the edge's `search`
+  // class); a person's browser asks them after the page (`cards-later.ts`), the filter riding in their address
   it("the station page: the same bar on its charging card, and a filtered station page is noindex, follow, noarchive", async () => {
-    const ctx = await browser.newContext({ viewport: PHONE, javaScriptEnabled: false });
+    const ctx = await browser.newContext({ viewport: PHONE, javaScriptEnabled: false, extraHTTPHeaders: VERIFIED_CRAWLER });
     ctx.setDefaultTimeout(2_000);
     const page = await ctx.newPage();
     await page.goto(`${BASE}${STATION}`);
@@ -165,6 +168,20 @@ describe("#1081 the charging filter in a browser", () => {
     expect(await robots(page)).not.toContain("noindex");
     await form.locator('input[name="ev_kw"][value="fast"]').check();
     await Promise.all([page.waitForURL((u) => u.searchParams.get("ev_kw") === "fast", { timeout: 2_000 }), form.locator("button.evf__apply").click()]);
+    expect(await page.locator(`${card} input[name="ev_kw"][value="fast"]`).isChecked()).toBe(true);
+    expect(await names(page)).toEqual(FAST);
+    expect(await robots(page)).toBe("noindex, follow, noarchive");
+    await ctx.close();
+  });
+
+  it("the station page in a person's browser: the cards arrive with the filter of the address, the bar on the charging card", async () => {
+    const ctx = await browser.newContext({ viewport: PHONE, userAgent: PERSON_UA });
+    ctx.setDefaultTimeout(2_000);
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}${STATION}?ev_kw=fast`);
+    await cardsArrived(page);
+    await unfold(page);
+    expect(await page.locator(`${card} form.evf`).count()).toBe(1);
     expect(await page.locator(`${card} input[name="ev_kw"][value="fast"]`).isChecked()).toBe(true);
     expect(await names(page)).toEqual(FAST);
     expect(await robots(page)).toBe("noindex, follow, noarchive");
