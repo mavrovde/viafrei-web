@@ -9,6 +9,7 @@ import { roadCrumbs, roadIndexJsonLd, roadsCrumbs } from "../src/site/structured
 import { trafficCard } from "../src/blocks/state-page.js";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { first, text } from "@viafrei/design/testing";
 
 const IDS = ["b96", "he/l3047", "b2", "by/s2", "he/l249", "k123", "a1", "b10"];
 const hrefs = (html: string): string[] => [...html.matchAll(/href="([^"]+)"/gu)].map((m) => m[1] ?? "");
@@ -17,8 +18,11 @@ describe("the road hub", () => {
   it("lists the Bundesstraßen first by number, then each Land's roads under its name; no K or A road", () => {
     const html = roadIndexHtml("de", IDS, null);
     expect(hrefs(html)).toEqual(["/de/road/b2", "/de/road/b10", "/de/road/b96", "/de/road/he/l249", "/de/road/he/l3047", "/de/road/by/s2"]);
-    expect(html).toContain('<h2 id="land-06" translate="no">Hessen</h2>');
-    expect(html).toContain('<h2 id="land-09" translate="no">Bayern</h2>');
+    for (const [id, name] of [["land-06", "Hessen"], ["land-09", "Bayern"]] as const) {
+      const h = first(html, `h2#${id}`);
+      expect(h === null ? null : text(h), id).toBe(name);
+      expect(h?.attrs["translate"], id).toBe("no");
+    }
     expect(html).not.toContain("land-01");
   });
   it("?land= gives one Land's roads and the way back; a Land with none says so", () => {

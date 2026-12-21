@@ -12,9 +12,10 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { startApiMockServer } from "./api-mock-server.js";
 import { RELEASE_A } from "./api-mock.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
+import { first } from "@viafrei/design/testing";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const FILE = "/src/pages/[lang]/road/[...rest].astro";
+const FILE = "/src/pages/[lang]/road.astro";
 
 // an empty roads catalogue (nothing in force, nothing ended this week)
 const items: { slug: string; lastModified: string }[] = [];
@@ -42,7 +43,7 @@ afterAll(async () => {
 const render = async (lang: "de" | "en", query: string): Promise<string> => {
   const mod = (await vite!.ssrLoadModule(FILE)) as { default: Parameters<AstroContainer["renderToString"]>[0] };
   return container.renderToString(mod.default, {
-    params: { lang, rest: undefined as unknown as string },
+    params: { lang },
     request: new Request(`${SITE_ORIGIN}/${lang}/road${query}`, { headers: { "accept-language": lang, "user-agent": "Mozilla/5.0" } }),
     locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
   });
@@ -51,7 +52,7 @@ const render = async (lang: "de" | "en", query: string): Promise<string> => {
 describe("the road hub, an empty catalogue", () => {
   it("links no road and stays out of the index, its links followed", async () => {
     const html = await render("de", "");
-    expect(html).toContain("<title>");
+    expect(first(html, "title")).not.toBeNull();
     expect(html).toMatch(/<meta name="robots" content="noindex, follow"/u);
     expect(html).not.toMatch(/href="\/de\/road\/[^"]+"/u);
   });

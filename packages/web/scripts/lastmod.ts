@@ -73,8 +73,8 @@ export const ENTRY: Readonly<Record<Exclude<PageId, "404" | "news"> | "place" | 
   datenschutz: "src/pages/[lang]/datenschutz.astro",
   // #707: the terms of use (the text is `src/site/terms.ts`, reached through the layout's imports)
   terms: "src/pages/[lang]/terms.astro",
-  // the road hub (GSC 2026-12-21): the bare address of the road route
-  roads: "src/pages/[lang]/road/[...rest].astro",
+  // the road hub (GSC 2026-12-21)
+  roads: "src/pages/[lang]/road.astro",
   place: "src/pages/[lang]/place/[slug].astro",
   // #715: the motorway index (a page of the map) and a motorway page (dynamic, by its template like a place page)
   motorways: "src/pages/[lang]/autobahn.astro",

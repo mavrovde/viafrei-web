@@ -1,6 +1,6 @@
 /**
  * On the RENDERED page, in every live language, through Astro's container. #1167 S2 (data-steward ruling 2026-11-04)
- * kept every graph off a fuel station's page; the OWNER RULING OF 2026-12-21 supersedes it for this page: the station
+ * kept every graph off a fuel station's page; the OWNER RULING OF 2026-12-21 (recorded in src/site/structured-data.ts's header) supersedes it here: the station
  * as a `GasStation` — name, postal address and point on its own page — and NO price, NO `offers`. A charging site's
  * page keeps its graph (a `Place`); the fuel board's page keeps none (`NO_JSON_LD`).
  *

@@ -13,9 +13,10 @@ import { RELEASE_A } from "./api-mock.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { isRoadId } from "../src/site/roads.js";
 import { t } from "../src/i18n/index.js";
+import { first, text } from "@viafrei/design/testing";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const FILE = "/src/pages/[lang]/road/[...rest].astro";
+const FILE = "/src/pages/[lang]/road.astro";
 
 // the roads catalogue: a Bundesstraße, two Land roads (the mock's own example is a station catalogue)
 const items = ["b96", "he/l3047", "by/s2"].map((slug) => ({ slug, lastModified: "2026-12-20T10:00:00Z" }));
@@ -43,7 +44,7 @@ afterAll(async () => {
 const render = async (lang: "de" | "en", query: string): Promise<string> => {
   const mod = (await vite!.ssrLoadModule(FILE)) as { default: Parameters<AstroContainer["renderToString"]>[0] };
   return container.renderToString(mod.default, {
-    params: { lang, rest: undefined as unknown as string },
+    params: { lang },
     request: new Request(`${SITE_ORIGIN}/${lang}/road${query}`, { headers: { "accept-language": lang, "user-agent": "Mozilla/5.0" } }),
     locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
   });
@@ -53,9 +54,10 @@ describe("the road hub, rendered", () => {
   for (const lang of ["de", "en"] as const) {
     it(`${lang}: indexable, its own title, the trail home → roads, links only to road pages`, async () => {
       const html = await render(lang, "");
-      expect(html).toContain(`<title>${t(lang, "roadPages.title")}</title>`);
+      const title = first(html, "title");
+      expect(title === null ? null : text(title)).toBe(t(lang, "roadPages.title"));
       expect(html).not.toMatch(/<meta name="robots" content="[^"]*noindex/u);
-      expect(html).toContain(`<link rel="canonical" href="${SITE_ORIGIN}/${lang}/road"`);
+      expect(first(html, 'link[rel="canonical"]')?.attrs["href"]).toBe(`${SITE_ORIGIN}/${lang}/road`);
       expect(html).toContain('"@type":"BreadcrumbList"');
       const roads = [...html.matchAll(new RegExp(`href="/${lang}/road/([^"]+)"`, "gu"))].map((m) => m[1] ?? "");
       expect(roads).toEqual(["b96", "he/l3047", "by/s2"]);
@@ -64,7 +66,7 @@ describe("the road hub, rendered", () => {
     it(`${lang}: ?land= is a noindex, follow variant with the bare hub canonical`, async () => {
       const html = await render(lang, "?land=06");
       expect(html).toMatch(/<meta name="robots" content="noindex, follow"/u);
-      expect(html).toContain(`<link rel="canonical" href="${SITE_ORIGIN}/${lang}/road"`);
+      expect(first(html, 'link[rel="canonical"]')?.attrs["href"]).toBe(`${SITE_ORIGIN}/${lang}/road`);
       expect([...html.matchAll(new RegExp(`href="/${lang}/road/([^"]+)"`, "gu"))].map((m) => m[1])).toEqual(["he/l3047"]);
     });
   }

@@ -71,7 +71,7 @@ describe("#1076 the page: resolved before anything renders", () => {
     expect(h.html).not.toContain("data-title=");
   });
   // the charging site's graph has no point; a fuel station's page (owner 2026-12-21, superseding #1167 S2 there) is a
-  // GasStation with name, address and point and no price (the rendered page: test/energy-page-render-1167.test.ts)
+  // GasStation with name, address and point and no price (recorded in src/site/structured-data.ts; rendered: energy-page-render-1167)
   it("a charging site's graph is a Place with its name and address — no live figure, no point", () => {
     const ev = (JSON.parse(energyJsonLd("charging", "en", "EnBW", "t", "d", `/en/charging/${SLUG}`, { street: "Hauptstraße 3", postcode: null, city: "Fulda", lat: 50.5, lon: 9.7 })) as { "@graph": Record<string, unknown>[] })["@graph"];
     expect(ev.find((n) => n["@type"] === "Place" && n["name"] === "EnBW")).toMatchObject({ address: { streetAddress: "Hauptstraße 3", addressLocality: "Fulda", addressCountry: "DE" } });

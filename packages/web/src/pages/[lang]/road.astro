@@ -1,0 +1,24 @@
+---
+/**
+ * `/<lang>/road` — the road hub, page id `roads` (`layouts/RoadIndexPage.astro`; `?land=<key>` one Land's part), from
+ * the roads catalogue the road sitemap reads; 503 when it does not answer. One road's page is `road/[...rest].astro`.
+ */
+import RoadIndexPage from "../../layouts/RoadIndexPage.astro";
+import { isLang } from "../../i18n/index.js";
+import { readEnv } from "../../lib/env.js";
+import { unavailableAnswer } from "../../lib/degraded.js";
+import { siteApiCache } from "../../home/from-api.js";
+import { withinBudget } from "../../lib/page-budget.js";
+import { readCatalogue } from "../../lib/sitemap-api.js";
+import { roadIndexLand } from "../../lib/road-index.js";
+
+const lang = Astro.params["lang"] ?? "";
+if (!isLang(lang)) return Astro.rewrite("/404");
+const env = readEnv();
+const { timeoutMs } = withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
+const params = new URL(Astro.request.url).searchParams;
+const rows = await readCatalogue(siteApiCache(env.apiUrl), "roads", timeoutMs);
+if (rows === null) return unavailableAnswer(lang, Astro.request);
+---
+
+<RoadIndexPage lang={lang} ids={rows.map((r) => r.slug)} land={roadIndexLand(params)} variant={params.size > 0} />

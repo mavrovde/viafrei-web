@@ -32,7 +32,10 @@
  * `GasStation` node — its name, postal address and point, read off its page —
  * and NOTHING of its prices: no `offers`, no price, no fuel kind, no hours
  * (`energyJsonLd`; `test/energy-page-render-1167.test.ts`). The board page keeps
- * no graph at all (`NO_JSON_LD`).
+ * no graph at all (`NO_JSON_LD`). THIS PARAGRAPH IS THE RULING'S RECORD: the
+ * owner gave it to the lead on 2026-12-21 and it shipped with viafrei-web#281;
+ * #1167 S2 (data-steward ruling 2026-11-04) is recorded in the header of
+ * `test/energy-page-render-1167.test.ts`, and every exception to it cites here.
  *
  * Every string comes from a source that is already true on prod: the copy
  * deck (the page's own title and description, `meta.ts`), the public
@@ -320,7 +323,7 @@ export type EnergyJsonLdFacts = {
  * station) with its name and postal address. No live figure: the graph is built from the name and the address alone,
  * never from the page's HTML.
  *
- * A FUEL STATION'S PAGE (owner ruling 2026-12-21, superseding #1167 S2 for this page alone): the station as a
+ * A FUEL STATION'S PAGE (owner ruling 2026-12-21, recorded in this file's header; superseding #1167 S2 here): the station as a
  * `GasStation` — its name, postal address and point on its own page, and NOTHING ELSE: no price, no `offers`, no fuel
  * kind, no opening hours. The fuel board's page keeps no graph at all (`NO_JSON_LD`, data-steward 2026-10-05). `board`
  * is the fuel board's name, the trail's second step (`energyCrumbs`).
