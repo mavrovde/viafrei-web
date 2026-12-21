@@ -1094,6 +1094,7 @@
     "stationsH1": "Bahnhöfe in Deutschland",
     "crumbStations": "Bahnhöfe",
     "stationTitle": "{name}: Abfahrten, Gleise, Aufzüge, Störungen – ViaFrei",
+    "stopTitle": "{stop} ({station}): Abfahrten jetzt – ViaFrei",
     "stationDescription": "{name}: die nächsten Abfahrten live mit Gleis, welche Aufzüge und Fahrtreppen jetzt gehen, Bahnsteige mit Stufenfreiheit, Ausstattung und Umgebung – aus offenen Daten, mit Quelle und Stand.",
     "crumbHome": "Start",
     "crumbMotorways": "Autobahnen",

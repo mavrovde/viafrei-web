@@ -1094,6 +1094,7 @@
     "stationsH1": "Železničné stanice v Nemecku",
     "crumbStations": "Stanice",
     "stationTitle": "{name}: odchody, nástupištia, výťahy, výluky – ViaFrei",
+    "stopTitle": "{stop} ({station}): odchody teraz – ViaFrei",
     "stationDescription": "{name}: najbližšie odchody naživo s koľajou, ktoré výťahy a eskalátory teraz fungujú, bezbariérové nástupištia, vybavenie a okolie – z otvorených údajov, so zdrojom a dátumom.",
     "crumbHome": "Úvod",
     "crumbMotorways": "Diaľnice",

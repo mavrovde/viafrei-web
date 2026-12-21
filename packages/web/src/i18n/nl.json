@@ -1094,6 +1094,7 @@
     "stationsH1": "Treinstations in Duitsland",
     "crumbStations": "Treinstations",
     "stationTitle": "{name}: vertrek, sporen, liften, storingen – ViaFrei",
+    "stopTitle": "{stop} ({station}): vertrekken nu – ViaFrei",
     "stationDescription": "{name}: de volgende vertrektijden live met spoor, welke liften en roltrappen nu werken, drempelvrije perrons, voorzieningen en omgeving – uit open data, met bron en datum.",
     "crumbHome": "Start",
     "crumbMotorways": "Snelwegen",

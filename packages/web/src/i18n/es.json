@@ -1094,6 +1094,7 @@
     "stationsH1": "Estaciones de tren en Alemania",
     "crumbStations": "Estaciones",
     "stationTitle": "{name}: salidas, andenes, ascensores, incidencias – ViaFrei",
+    "stopTitle": "{stop} ({station}): salidas ahora – ViaFrei",
     "stationDescription": "{name}: las próximas salidas en directo con su vía, qué ascensores y escaleras mecánicas funcionan ahora, andenes sin escalones, servicios y alrededores – datos abiertos, con fuente y fecha.",
     "crumbHome": "Inicio",
     "crumbMotorways": "Autopistas",

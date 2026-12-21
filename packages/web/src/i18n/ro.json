@@ -1094,6 +1094,7 @@
     "stationsH1": "Gări din Germania",
     "crumbStations": "Gări",
     "stationTitle": "{name}: plecări, linii, lifturi, perturbări – ViaFrei",
+    "stopTitle": "{stop} ({station}): plecări acum – ViaFrei",
     "stationDescription": "{name}: următoarele plecări în timp real cu linia, ce lifturi și scări rulante funcționează acum, peroane fără trepte, dotări și împrejurimi – din date deschise, cu sursă și dată.",
     "crumbHome": "Acasă",
     "crumbMotorways": "Autostrăzi",

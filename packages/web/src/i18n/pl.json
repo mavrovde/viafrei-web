@@ -1094,6 +1094,7 @@
     "stationsH1": "Dworce kolejowe w Niemczech",
     "crumbStations": "Dworce",
     "stationTitle": "{name}: odjazdy, perony, windy, utrudnienia – ViaFrei",
+    "stopTitle": "{stop} ({station}): odjazdy teraz – ViaFrei",
     "stationDescription": "{name}: najbliższe odjazdy na żywo z torem, które windy i schody ruchome teraz działają, perony bez schodów, wyposażenie i okolica – z otwartych danych, ze źródłem i datą.",
     "crumbHome": "Strona główna",
     "crumbMotorways": "Autostrady",

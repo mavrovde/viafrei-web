@@ -1094,6 +1094,7 @@
     "stationsH1": "Dzelzceļa stacijas Vācijā",
     "crumbStations": "Stacijas",
     "stationTitle": "{name}: atiešana, peroni, lifti, traucējumi – ViaFrei",
+    "stopTitle": "{stop} ({station}): atiešanas tagad – ViaFrei",
     "stationDescription": "{name}: nākamās atiešanas tiešsaistē ar ceļu, kuri lifti un eskalatori tagad darbojas, peroni bez pakāpieniem, aprīkojums un apkārtne – no atvērtajiem datiem, ar avotu un datumu.",
     "crumbHome": "Sākums",
     "crumbMotorways": "Autobāni",

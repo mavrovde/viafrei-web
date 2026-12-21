@@ -1094,6 +1094,7 @@
     "stationsH1": "Train stations in Germany",
     "crumbStations": "Stations",
     "stationTitle": "{name}: departures, platforms, lifts, disruptions – ViaFrei",
+    "stopTitle": "{stop} ({station}): departures now – ViaFrei",
     "stationDescription": "{name}: the next departures live with their platform, which lifts and escalators work now, platforms with step-free access, facilities and surroundings – from open data, with source and date.",
     "crumbHome": "Home",
     "crumbMotorways": "Motorways",

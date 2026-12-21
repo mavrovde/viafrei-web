@@ -1094,6 +1094,7 @@
     "stationsH1": "Vasútállomások Németországban",
     "crumbStations": "Állomások",
     "stationTitle": "{name}: indulások, vágányok, liftek, zavarok – ViaFrei",
+    "stopTitle": "{stop} ({station}): indulások most – ViaFrei",
     "stationDescription": "{name}: a következő indulások élőben vágánnyal, mely liftek és mozgólépcsők működnek most, lépcsőmentes peronok, felszereltség és környék – nyílt adatokból, forrással és dátummal.",
     "crumbHome": "Kezdőlap",
     "crumbMotorways": "Autópályák",

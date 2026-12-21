@@ -1094,6 +1094,7 @@
     "stationsH1": "Nádraží v Německu",
     "crumbStations": "Nádraží",
     "stationTitle": "{name}: odjezdy, nástupiště, výtahy, výluky – ViaFrei",
+    "stopTitle": "{stop} ({station}): odjezdy teď – ViaFrei",
     "stationDescription": "{name}: nejbližší odjezdy živě s kolejí, které výtahy a eskalátory teď jezdí, bezbariérová nástupiště, vybavení a okolí – z otevřených dat, se zdrojem a datem.",
     "crumbHome": "Úvod",
     "crumbMotorways": "Dálnice",

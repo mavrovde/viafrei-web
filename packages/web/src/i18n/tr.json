@@ -1094,6 +1094,7 @@
     "stationsH1": "Almanya'daki tren istasyonları",
     "crumbStations": "İstasyonlar",
     "stationTitle": "{name}: kalkışlar, peronlar, asansörler, aksaklıklar – ViaFrei",
+    "stopTitle": "{stop} ({station}): kalkışlar şimdi – ViaFrei",
     "stationDescription": "{name}: sonraki kalkışlar canlı ve hat numarasıyla, hangi asansör ve yürüyen merdivenlerin şu an çalıştığı, basamaksız peronlar, olanaklar ve çevre – açık verilerden, kaynak ve tarihle.",
     "crumbHome": "Ana sayfa",
     "crumbMotorways": "Otoyollar",

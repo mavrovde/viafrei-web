@@ -1094,6 +1094,7 @@
     "stationsH1": "Stazioni ferroviarie in Germania",
     "crumbStations": "Stazioni",
     "stationTitle": "{name}: partenze, binari, ascensori, perturbazioni – ViaFrei",
+    "stopTitle": "{stop} ({station}): partenze ora – ViaFrei",
     "stationDescription": "{name}: le prossime partenze in tempo reale con il binario, quali ascensori e scale mobili funzionano ora, binari senza gradini, servizi e dintorni – da dati aperti, con fonte e data.",
     "crumbHome": "Pagina iniziale",
     "crumbMotorways": "Autostrade",

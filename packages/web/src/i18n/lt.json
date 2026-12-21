@@ -1094,6 +1094,7 @@
     "stationsH1": "Geležinkelio stotys Vokietijoje",
     "crumbStations": "Stotys",
     "stationTitle": "{name}: išvykimai, peronai, liftai, sutrikimai – ViaFrei",
+    "stopTitle": "{stop} ({station}): išvykimai dabar – ViaFrei",
     "stationDescription": "{name}: artimiausi išvykimai tiesiogiai su keliu, kurie liftai ir eskalatoriai dabar veikia, peronai be laiptų, įranga ir apylinkės – iš atvirųjų duomenų, su šaltiniu ir data.",
     "crumbHome": "Pradžia",
     "crumbMotorways": "Greitkeliai",

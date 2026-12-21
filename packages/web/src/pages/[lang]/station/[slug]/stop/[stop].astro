@@ -17,7 +17,7 @@ import { unavailableAnswer } from "../../../../../lib/degraded.js";
 import { siteApiCache } from "../../../../../home/from-api.js";
 import { resolveStationStop, stationStopPath } from "../../../../../lib/station-page.js";
 import { LIVE_LANGS, type Lang } from "../../../../../site/pages.js";
-import { fitDescription, fitTitle } from "../../../../../site/meta.js";
+import { stopMeta } from "../../../../../site/meta.js";
 import stationPageCss from "../../../../../styles/station-page.css?raw";
 
 const lang = Astro.params["lang"] ?? "";
@@ -33,18 +33,10 @@ const p = a.kind === "page" ? a : null;
 if (p !== null) Astro.response.headers.set("Cache-Control", "no-store");
 const key = Astro.params["stop"] ?? "";
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, stationStopPath(l, p?.slug ?? "", key)])) as Record<Lang, `/${string}`>;
-const lead = p === null ? "" : (/<p class="stpage__lead">([\s\S]*?)<\/p>/.exec(p.html)?.[1] ?? "");
-const leadText = lead
-  .replace(/<[^>]*>/g, "")
-  .replace(/&quot;/g, '"')
-  .replace(/&#39;/g, "'")
-  .replace(/&lt;/g, "<")
-  .replace(/&gt;/g, ">")
-  .replace(/&amp;/g, "&")
-  .trim();
 // #1182: the stop page opens like every page type (#1173): H1, then the fragment's first block when it carries one
 const lifted = liftPlaceFirst(p?.html ?? "");
-const title = p === null ? "" : fitTitle(`${p.stop} · ${p.station}`);
+// owner 2026-12-21: a unique, evergreen head per stop (`stopMeta`): the stop with its station and what the page offers
+const meta = p === null ? { title: "", description: "" } : stopMeta(p.stop, p.station, lang);
 const pageCss = stationPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
@@ -52,7 +44,7 @@ const pageCss = stationPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, 
   p === null ? (
     <GonePage lang={lang} />
   ) : (
-    <Base lang={lang} page="stations" robots="noindex, follow" dynamic={{ title, description: fitDescription(`${p.stop}: ${leadText}`), path: p.path, alternates }}>
+    <Base lang={lang} page="stations" robots="noindex, follow" dynamic={{ title: meta.title, description: meta.description, path: p.path, alternates }}>
       <style is:inline slot="head" set:html={pageCss}></style>
       <PageHead h1={p.stop} h1Translate={false} first={lifted.first} />
       <div class="wrap" set:html={lifted.html} />

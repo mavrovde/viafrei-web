@@ -1094,6 +1094,7 @@
     "stationsH1": "Estações de comboio na Alemanha",
     "crumbStations": "Estações",
     "stationTitle": "{name}: partidas, linhas, elevadores, perturbações – ViaFrei",
+    "stopTitle": "{stop} ({station}): partidas agora – ViaFrei",
     "stationDescription": "{name}: as próximas partidas em direto com a linha, que elevadores e escadas rolantes funcionam agora, plataformas sem degraus, serviços e arredores – de dados abertos, com fonte e data.",
     "crumbHome": "Início",
     "crumbMotorways": "Autoestradas",

@@ -1094,6 +1094,7 @@
     "stationsH1": "Togstationer i Tyskland",
     "crumbStations": "Stationer",
     "stationTitle": "{name}: afgange, spor, elevatorer, driftsforstyrrelser – ViaFrei",
+    "stopTitle": "{stop} ({station}): afgange nu – ViaFrei",
     "stationDescription": "{name}: de næste afgange live med spor, hvilke elevatorer og rulletrapper der kører nu, trinfri perroner, faciliteter og omgivelser – fra åbne data, med kilde og dato.",
     "crumbHome": "Forside",
     "crumbMotorways": "Motorveje",

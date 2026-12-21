@@ -11,7 +11,7 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { evergreenTitle, motorwayDescription } from "../src/blocks/motorway-page.js";
 import type { RoadJunction } from "../src/blocks/motorway-first.js";
 import { roadPageTitle } from "../src/blocks/road-page.js";
-import { fitDescription, fitTitle, motorwayMeta, placeMeta, stationMeta, type PageMeta } from "../src/site/meta.js";
+import { fitDescription, fitTitle, motorwayMeta, placeMeta, stationMeta, stopMeta, type PageMeta } from "../src/site/meta.js";
 
 const LANGS = ["de", "en"] as const;
 type L = (typeof LANGS)[number];
@@ -54,6 +54,8 @@ function heads(lang: L): Readonly<Record<string, readonly PageMeta[]>> {
       const land = landNameOf(lang, k) ?? k;
       return { title: fitTitle(`${BLOCKS_COPY[lang].state.title.replace("{land}", land)} – ViaFrei`), description: fitDescription(pageDescription(lang, { kind: "state", name: land })) };
     }),
+    // owner 2026-12-21: the stop pages are indexable — the stop with its station, the same stop name at two stations apart
+    stop: [["Markt", "Aachen Hbf"], ["Bushof", "Aachen Hbf"], ["Markt", "Köln Hbf"], ["Aachen Hbf", "Aachen Hbf"], ["Hauptbahnhof/Willy-Brandt-Platz", "Frankfurt (Main) Hbf"], ["Kurt-Schumacher-Platz", "Berlin Hauptbahnhof"]].map(([s, st]) => stopMeta(s ?? "", st ?? "", lang)),
   };
 }
 
@@ -88,6 +90,15 @@ describe("every page kind's head: unique within its kind, within the lengths a r
     const t = evergreenTitle("de", "A95", long, BLOCKS_COPY.de.mw);
     expect(t).toContain("Garmisch-Partenkirchen/Murnau/Oberammergau-Süd");
     expect(t).toBe(`A95 Garmisch-Partenkirchen/Murnau/Oberammergau-Süd: ${PAGE_HEAD_COPY.de.now.nothing}`);
+  });
+
+  it("a stop's head names it with its station, once when they are the same, and holds no walk distance", () => {
+    expect(stopMeta("Markt", "Aachen Hbf", "de")).toEqual({
+      title: "Markt (Aachen Hbf): Abfahrten jetzt – ViaFrei",
+      description: "Markt (Aachen Hbf): die Abfahrten der nächsten Stunde mit Linie und Ziel, Störungsmeldungen und der Fußweg zum Bahnhof – jetzt live prüfen, mit Quelle.",
+    });
+    expect(stopMeta("Aachen Hbf", "Aachen Hbf", "en").title).toBe("Aachen Hbf: departures now – ViaFrei");
+    for (const lang of LANGS) expect(stopMeta("Markt", "Aachen Hbf", lang).description).not.toMatch(/\d/u);
   });
 
   it("the German and English descriptions end in a call to check live, with the source", () => {

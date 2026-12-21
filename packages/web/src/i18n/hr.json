@@ -1094,6 +1094,7 @@
     "stationsH1": "Željezničke stanice u Njemačkoj",
     "crumbStations": "Stanice",
     "stationTitle": "{name}: polasci, peroni, dizala, smetnje – ViaFrei",
+    "stopTitle": "{stop} ({station}): polasci sada – ViaFrei",
     "stationDescription": "{name}: sljedeći polasci uživo s kolosijekom, koja dizala i pokretne stepenice sada rade, peroni bez stepenica, oprema i okolica – iz otvorenih podataka, s izvorom i datumom.",
     "crumbHome": "Početna",
     "crumbMotorways": "Autoceste",

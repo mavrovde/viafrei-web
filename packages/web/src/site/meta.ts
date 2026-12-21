@@ -174,6 +174,18 @@ export function stationMeta(name: string, lang: Lang, city: string | null = null
 }
 
 /**
+ * A stop's own title and description (owner 2026-12-21: the stop pages are indexable, each with a unique head): the
+ * stop named with its station — unique, as a stop is one of its station's walk — and what the page offers, evergreen
+ * (no walk distance, no count, no clock: #1310 B2). A stop named as its station is named once. A title too long loses
+ * the brand, then the words after the colon (`fitTitle`).
+ */
+export function stopMeta(stop: string, station: string, lang: Lang): PageMeta {
+  const same = stop.trim() === station.trim();
+  const full = t(lang, "seo.stopTitle", { stop, station });
+  return { title: fitTitle(same ? full.replace(` (${station})`, "") : full), description: pageDescription(lang, same ? { kind: "stop", name: stop, station: "" } : { kind: "stop", name: stop, station }) };
+}
+
+/**
  * #1044: a station named with its town when the name does not say it already — "Kleinhalt (Görlitz)", but "Köln Hbf"
  * and "Frankfurt (Main) Hbf" as they are (every word of the town is in the name). A name is unique with its town, so
  * every title built from the pair is unique across the station set.
