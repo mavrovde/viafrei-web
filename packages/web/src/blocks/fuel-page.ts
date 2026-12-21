@@ -33,7 +33,7 @@ import { isLang } from "../i18n/index.js";
 import { berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { areaLabelOf, CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN, LOCATION_PATH, nearItem, nearOf, nearSitesOf, whereaboutsOf, type NearSite, type Whereabouts } from "./charging-page.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "./place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, readObjectCardsBundle, type readPlaceCardsBundle } from "./place-cards.js";
 import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";
 import type { ObjectArea } from "../lib/object-area.js";
 import { addressText, distanceText, gemeindeOf, priceText, rulingLinesOf } from "./place-fuel.js";
@@ -263,7 +263,7 @@ type CardsBundle = Awaited<ReturnType<typeof readPlaceCardsBundle>>;
 /** Bundled (`cardsBundle`), the cards are one read for the point's Gemeinde, as the exit and station pages ask them; card by card, none here. */
 async function cardsBundleOf(api: { readonly cache: ApiCache; readonly cardsBundle?: boolean }, lang: Lang, at: string, place: { readonly slug: string; readonly label: string } | null, t: ReadTimeout): Promise<CardsBundle | undefined> {
   if (!(api.cardsBundle ?? PLACE_CARDS_BUNDLE)) return undefined;
-  return readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(place === null ? {} : { placeId: place.slug, town: place.label }) });
+  return readObjectCardsBundle(api.cache, lang, at, { ...t, ...(place === null ? {} : { placeId: place.slug, town: place.label }) });
 }
 
 /** The charging sites nearby: the charging card's rows — bundled, the cards' own answer; else the card's same read, one cached answer for both. */

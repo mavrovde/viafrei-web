@@ -20,7 +20,7 @@ import { fetchMotorwayIndexFromApi, indexQueryOf } from "../blocks/motorway-inde
 import { fetchMotorwayPageStreamed } from "../blocks/motorway-page.js";
 import { readBlock } from "../blocks/common.js";
 import { LOCATION_PATH } from "../blocks/charging-page.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, readObjectCardsBundle } from "../blocks/place-cards.js";
 import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pathFor } from "../site/pages.js";
@@ -120,7 +120,7 @@ function exitArea(lang: Lang, at: string, label: string, api: MotorwayApiPath, t
   if (cardsLater()) return cardsLaterArea({ lang, kind: "exit", at, label }, readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true }).then((x) => gemeindeOf(x?.data, { nearest: true })));
   if (!(api.cardsBundle ?? PLACE_CARDS_BUNDLE)) return placeCardsArea(api.cache, lang, at, label, t);
   const place = readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true }).then((x) => gemeindeOf(x?.data, { nearest: true }));
-  const reads = place.then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
+  const reads = place.then((g) => readObjectCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
   return reads.then((r) => placeCardsArea(api.cache, lang, at, label, { ...t, place, reads: r }));
 }
 

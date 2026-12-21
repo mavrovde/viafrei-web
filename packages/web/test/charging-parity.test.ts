@@ -12,7 +12,7 @@
  */
 import { readFileSync } from "node:fs";
 import { all, first, text } from "@viafrei/design/testing";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
 import { RELEASED_GET_OPERATIONS } from "../src/api/client.js";
 import { areaLabelOf, CHARGING_NEAR_PATH, CHARGING_SITE_PATH, LOCATION_PATH, readChargingPage, renderChargingPage, siteOf } from "../src/blocks/charging-page.js";
@@ -21,6 +21,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { metaOf } from "../src/home/germany-now.js";
 import { isOwnSite } from "../src/blocks/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
+import { slugCardsFromApi } from "../src/lib/place-api.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -290,6 +291,25 @@ describe("the around block's cards against today's", () => {
     if (a.kind !== "page" || a.area.kind !== "ok") throw new Error("no area");
     expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces").map((c) => c.url.pathname)).toEqual(["/v1/places/koeln/neighbours"]);
     expect(m.calls.filter((c) => c.operationId === "getDrivingRules").map((c) => Object.fromEntries(c.url.searchParams))).toEqual([{ topic: "lez", at: "50.93836,6.95513", city: "Köln", lang: "de" }]);
+  });
+
+  it("owner 2026-12-21 (option A, WEB_TOWN_CARDS 1): the town-level cards are the Gemeinde page's own bundle read; charging, parking and the bays at the site", async () => {
+    vi.stubEnv("WEB_TOWN_CARDS", "1");
+    try {
+      const { m, cache } = cacheOf();
+      const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+      if (a.kind !== "page" || a.area.kind !== "ok") throw new Error("no area");
+      const town = createApiMock();
+      await slugCardsFromApi("de", "koeln", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: town.fetch, env: {} }), cardsBundle: true });
+      const bundleOf = (calls: ApiMock["calls"]) => calls.filter((c) => c.operationId === "listPlaceCards").map((c) => Object.fromEntries(c.url.searchParams));
+      expect(bundleOf(m.calls)).toHaveLength(1);
+      expect(bundleOf(m.calls)).toEqual(bundleOf(town.calls));
+      expect(bundleOf(m.calls)[0]!["at"]).not.toBe("50.93836,6.95513");
+      const own = m.calls.filter((c) => ["listChargingOptions", "listParkingOptions", "listParkingBays"].includes(c.operationId));
+      expect(own.map((c) => c.url.searchParams.get("at"))).toEqual(["50.93836,6.95513", "50.93836,6.95513", "50.93836,6.95513"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("the bundled read asks the cards at the site's point with its Gemeinde's slug and name, and no neighbours or zone read of its own", async () => {

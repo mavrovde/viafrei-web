@@ -29,7 +29,7 @@ import { junctionNameHtml } from "./junction-name.js";
 import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { PLACE_CARDS_PATH, type PlaceCardKey } from "../api/place-cards.js";
 import { metaOf, standOf } from "../home/germany-now.js";
-import { SETTINGS } from "../lib/settings.js";
+import { readSetting, SETTINGS } from "../lib/settings.js";
 import { alwaysShownText, esc, foldSummaryHtml, foldWhole, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, SECTION_ROWS, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOf } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
@@ -58,7 +58,7 @@ import { creditsFor, nearChargerFamilies, nearSourceHtml, offerHtml, placeCharge
 import { ADAPTER_LICENCE } from "../home/tiles-render.js";
 import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../lib/parking-context.js";
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
-import { apiTextLangOf } from "../api/client.js";
+import { apiLangOf, apiTextLangOf } from "../api/client.js";
 import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import { readStationIndex } from "./station-index.js";
 import { sidGateHtml } from "../lib/sid.js";
@@ -454,6 +454,81 @@ export async function readPlaceCardsBundle(
     ...(o.placeId === undefined ? {} : { neighbours: card("neighbours") }),
     zone: card("rules"),
   };
+}
+
+/**
+ * Owner 2026-12-21 (option A): an object page (a charging site's, a fuel station's, a station's, a motorway exit's)
+ * asks its town-level cards (roads, weather, lorry parks and rest areas, points of interest, stops, speed cameras, the
+ * driving rules, the neighbouring towns) exactly as its Gemeinde's place page asks them: the bundle at the Gemeinde's
+ * own point (its overview's location), with its slug and name (`slugCardsFromApi`). Every object of one town then
+ * shares one answer of the API's cache and its in-flight de-duplication, where each object's own point was a key of
+ * its own before. The cards whose meaning is "near this object" (`OWN_POINT_CARDS`) are still read at the object's
+ * own point, one read each. `WEB_TOWN_CARDS` 0 is the rollback: the whole bundle at the object's point, as before.
+ */
+/** Read per request (`readSetting`), so the switch is the process environment's at that moment. */
+export const townCardsOn = (): boolean => readSetting("townCards", process.env) === 1;
+
+/** The cards an object page reads at its own point: a charging site's, a fuel station's, an exit's; a station's (its nearby and its stops too). */
+export const OWN_POINT_CARDS = {
+  object: ["charging", "parking", "bays"],
+  station: ["charging", "parking", "bays", "nearby", "stops"],
+} as const satisfies Readonly<Record<string, readonly ("charging" | "parking" | "bays" | "nearby" | "stops")[]>>;
+export type OwnPointCards = (typeof OWN_POINT_CARDS)[keyof typeof OWN_POINT_CARDS];
+
+/** A place overview's named point, "lat,lon" to five places (the place page's cards' `at`); null without a name or a location. */
+export function namedPointOf(data: unknown): { readonly name: string; readonly at: string } | null {
+  const place = isObj(data) ? data["place"] : null;
+  const loc = isObj(place) ? place["location"] : null;
+  const name = isObj(place) && typeof place["name"] === "string" ? place["name"].trim() : "";
+  if (!isObj(loc) || typeof loc["lat"] !== "number" || typeof loc["lon"] !== "number" || name === "") return null;
+  return { name, at: `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}` };
+}
+
+/** The Gemeinde's place page's card point by its slug: the same overview read the place page asks (`slugCardsFromApi`); null when it did not answer. */
+export async function townPointOf(cache: ApiCache, lang: Lang, slug: string, t: { readonly timeoutMs?: number } = {}): Promise<{ readonly name: string; readonly at: string } | null> {
+  const ov = await cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), first: true, ...t });
+  return ov.state === "fresh" || ov.state === "stale" ? namedPointOf(ov.envelope.data) : null;
+}
+
+/** The own-point cards' single reads at `at`, each as `readPlaceCards` asks it. */
+async function readOwnPointCards(cache: ApiCache, lang: Lang, at: string, keys: OwnPointCards, t: { readonly timeoutMs?: number }): Promise<Partial<PlaceCardReads>> {
+  const r = PLACE_RINGS_M;
+  const reads: Record<OwnPointCards[number], () => Promise<BlockRead | null>> = {
+    charging: () => readBlock(cache, lang, CHARGING_LIST_PATH, chargingCardQuery(at), t),
+    parking: () => readBlock(cache, lang, "/v1/parking-options", { at, radius_m: r.parking, limit: PLACE_LIMITS.parking }, t),
+    bays: () => readBays(cache, lang, at, t),
+    nearby: () => readBlock(cache, lang, "/v1/nearby", nearbyQuery(at), t),
+    stops: () => readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: r.stops, include: STOP_BOARD_INCLUDE }, t),
+  };
+  const got = await Promise.all(keys.map(async (k) => [k, await reads[k]()] as const));
+  return Object.fromEntries(got);
+}
+
+/**
+ * An object page's card reads (`townCardsOn`): the town-level cards from its Gemeinde's place-page bundle, its own
+ * cards (`own`) at its point. Without a Gemeinde or with the switch off, the whole bundle at the object's point, as
+ * before; when the Gemeinde's overview does not answer, the bundle at the object's point with its Gemeinde. One
+ * deadline: the bundle gets what is left of it after the overview.
+ */
+export async function readObjectCardsBundle(
+  cache: ApiCache,
+  lang: Lang,
+  at: string,
+  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly town?: string | null; readonly own?: OwnPointCards; readonly townCards?: boolean } = {},
+): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
+  if (!(o.townCards ?? townCardsOn()) || o.placeId === undefined) return readPlaceCardsBundle(cache, lang, at, o);
+  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  const endsAt = o.timeoutMs === undefined ? undefined : Date.now() + o.timeoutMs;
+  const ownReads = readOwnPointCards(cache, lang, at, o.own ?? OWN_POINT_CARDS.object, t);
+  const town = await townPointOf(cache, lang, o.placeId, t);
+  const left = endsAt === undefined ? {} : { timeoutMs: Math.max(1, endsAt - Date.now()) };
+  const bundle = town === null
+    ? readPlaceCardsBundle(cache, lang, at, { ...left, placeId: o.placeId, ...(o.town === undefined ? {} : { town: o.town }) })
+    : readPlaceCardsBundle(cache, lang, town.at, { ...left, placeId: o.placeId, town: town.name });
+  const [b, own] = await Promise.all([bundle, ownReads]);
+  const [lat, lon] = at.split(",").map(Number);
+  const point = lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? {} : { at: { lat, lon } };
+  return { ...b, ...point, ...own };
 }
 
 /**

@@ -33,7 +33,7 @@ import { readSetting, SETTINGS } from "./settings.js";
 import { withRefreshHooks } from "./card-hooks.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { gemeindeOfPoint } from "../blocks/place-fuel.js";
-import { PLACE_CARDS_BUNDLE, placeCardFramesHtml, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PointGemeinde } from "../blocks/place-cards.js";
+import { OWN_POINT_CARDS, PLACE_CARDS_BUNDLE, placeCardFramesHtml, placeCardsArea, readObjectCardsBundle, STATION_CARDS_OPEN, type PointGemeinde } from "../blocks/place-cards.js";
 
 /** The fragment's path on this origin. */
 export const PLACE_CARDS_LATER_PATH = "/fragment/place-cards";
@@ -99,7 +99,7 @@ export async function cardsLaterArea(a: CardsLaterAsk, place: Promise<PointGemei
 export async function cardsLaterRender(cache: ApiCache, a: CardsLaterAsk, o: { readonly timeoutMs: number; readonly cardsBundle?: boolean; readonly now?: () => Date }): Promise<ObjectArea> {
   const t = { timeoutMs: o.timeoutMs };
   const place = gemeindeOfPoint(cache, a.lang, a.at, { ...t, nearest: true });
-  const reads = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? await place.then((g) => readPlaceCardsBundle(cache, a.lang, a.at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) })) : undefined;
+  const reads = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? await place.then((g) => readObjectCardsBundle(cache, a.lang, a.at, { ...t, ...(a.kind === "station" ? { own: OWN_POINT_CARDS.station } : {}), ...(g === null ? {} : { placeId: g.slug, town: g.label }) })) : undefined;
   const own = a.own === undefined ? {} : a.kind === "charging" ? { ownCharging: { slug: a.own } } : a.kind === "station" ? { ownStation: a.own } : {};
   const station = a.kind === "station" ? { open: STATION_CARDS_OPEN, chargingFilter: chargingFilterOf(new URLSearchParams(a.ev ?? "")) } : {};
   const area = await placeCardsArea(cache, a.lang, a.at, a.label, { ...t, place, ...own, ...station, ...(reads === undefined ? {} : { reads }), ...(o.now === undefined ? {} : { now: o.now() }) });
