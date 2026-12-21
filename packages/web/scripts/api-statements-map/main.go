@@ -3,6 +3,7 @@
 // VTA, plus function values taken) and in the initialisers of every package variable those functions read.
 // A constant matches a name exactly, as a format string (%02d and the like), or as base + suffix when both are
 // constants of the same function. Over-approximates: a statement a branch never takes is still listed.
+// Prints, per root, its names, and as "$prepared" every given name the module states anywhere (the statements it prepares).
 // Usage: go run . <api dir> <names.json> <root>...
 package main
 
@@ -298,6 +299,23 @@ func main() {
 		sort.Strings(l)
 		out[r] = l
 	}
+	// $prepared: every given name the API's source states anywhere (any function of the module, any package
+	// variable's initialiser), reached from a route or not, by the same matching: the statements it prepares
+	prepared := map[string]bool{}
+	for f := range all {
+		if inModule(f) {
+			match(constsOf(f), prepared)
+		}
+	}
+	for _, io := range inits {
+		match(io.consts, prepared)
+	}
+	pl := []string{}
+	for n := range prepared {
+		pl = append(pl, n)
+	}
+	sort.Strings(pl)
+	out["$prepared"] = pl
 	b, _ := json.MarshalIndent(out, "", " ")
 	fmt.Println(string(b))
 }

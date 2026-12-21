@@ -22,6 +22,14 @@
  * committed read and the new one keeps the committed figures (and their `from`), so a regeneration at an API bump
  * still judges the unchanged statements against an earlier read, and only a new or changed statement is budgeted
  * from the read it is judged against. The accepted scans are bound by queryId the same way.
+ *
+ * A statement that replaces others in a release (`test/fixtures/api-statements/successors.json`: what it `replaces`
+ * and why, its `basis`) has no production read until that release runs. Under every endpoint that lists it, it
+ * carries the lowest committed budget of the statements it replaces under that endpoint, never more than any of
+ * them, written back to the fixture as its `budgets` with the map they came `from`. The first read that measures
+ * it replaces the carried budget, and the run drops the entry. The map records every statement the API prepares
+ * (`prepared`, the mapper's `$prepared`): a listed, background, accepted-scan or successor name the API does not
+ * prepare is refused, and so is a successor whose replaced statement the API still prepares.
  */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -55,7 +63,22 @@ export type Read = {
   readonly source?: string;
   readonly statements: readonly ReadStatement[];
 };
-export type Inputs = { readonly api: string; readonly endpoints: Readonly<Record<string, { readonly p95Ms: number; readonly statements: readonly string[] }>> };
+export type Inputs = {
+  readonly api: string;
+  readonly endpoints: Readonly<Record<string, { readonly p95Ms: number; readonly statements: readonly string[] }>>;
+  /** Every statement name the API prepares, of those the mapper was given (its `$prepared`); absent in maps made before it. */
+  readonly prepared?: readonly string[];
+};
+
+/** A statement that replaces others: what it `replaces`, why (`basis`), and, once resolved, its carried budget per endpoint and the map version they came `from`. */
+export type Successor = {
+  readonly replaces: readonly string[];
+  readonly basis: string;
+  readonly budgets?: Readonly<Record<string, number>>;
+  readonly from?: string;
+};
+export type Successors = { readonly statements: Readonly<Record<string, Successor>> };
+export const NO_SUCCESSORS: Successors = { statements: {} };
 type Budgets = Record<string, unknown>;
 
 /** The read as the derivation uses it: the window, its source if it names one and, per statement, its name, queryId, calls and exec ms. */
@@ -122,6 +145,8 @@ export function collectInputs(o: {
   readonly map: Readonly<Record<string, readonly string[]>>;
   readonly readNames: ReadonlySet<string>;
   readonly endpoints: readonly string[];
+  /** The mapper's `$prepared`: every given name the API's source states. */
+  readonly prepared?: ReadonlySet<string>;
 }): Inputs {
   const routes = routesOf(o.serverGo);
   const p95 = new Map(rows(o.classesTsv).map((r) => [r[0]!, Number(r[2])]));
@@ -148,7 +173,7 @@ export function collectInputs(o: {
     if (ms === undefined || !Number.isFinite(ms)) throw new Error(`no latency class p95 for ${route(p).id} (${p})`);
     endpoints[p] = { p95Ms: ms, statements: statementsOf(p) };
   }
-  return { api: o.api, endpoints };
+  return { api: o.api, endpoints, ...(o.prepared === undefined ? {} : { prepared: [...o.prepared].sort(byCodePoint) }) };
 }
 
 /** Step 2: the budgets file from the inputs and the read. */
@@ -192,10 +217,74 @@ function derivedBackgroundBudget(m: BackgroundFigures): number {
   return Math.max(FLOOR_MS, Math.ceil(FACTOR * m.meanMs), Math.ceil(m.p95Ms ?? 0));
 }
 
-export function deriveBudgets(inputs: Inputs, read: Read, background: Background = NO_BACKGROUND): Budgets {
+/**
+ * The names the map may hold: with `prepared`, every listed name (a background one is listed, or refused before)
+ * and every successor is one the API prepares, and no statement a successor replaces is; without it (a map made
+ * before it), no successor.
+ */
+function checkPrepared(inputs: Inputs, listed: ReadonlySet<string>, background: Background, successors: Successors): void {
+  const names = Object.keys(successors.statements);
+  if (inputs.prepared === undefined) {
+    if (names.length > 0) throw new Error(`successor ${names[0]!}: the map does not record the statements the API prepares (prepared): regenerate it`);
+    return;
+  }
+  const prepared = new Set(inputs.prepared);
+  for (const n of [...listed].sort(byCodePoint)) if (!prepared.has(n)) throw new Error(`${n}: listed, and the API does not prepare it`);
+  for (const [n, x] of Object.entries(successors.statements)) {
+    if (!prepared.has(n)) throw new Error(`successor ${n}: the API does not prepare it`);
+    for (const r of x.replaces) if (prepared.has(r)) throw new Error(`successor ${n}: the API still prepares ${r}, which it replaces`);
+  }
+}
+
+/** A successor's own fields: at least one statement it replaces, not itself, and its basis. */
+function checkSuccessor(n: string, x: Successor): void {
+  if (x.replaces.length === 0 || x.replaces.includes(n)) throw new Error(`successor ${n}: it must replace at least one other statement`);
+  if (x.basis.trim() === "") throw new Error(`successor ${n}: no basis`);
+}
+
+/**
+ * The successors with their carried budgets (the run's step, before the derivation): under each endpoint that lists
+ * one, the lowest budget the committed map (`prior`) gives a statement it replaces under that endpoint. A successor
+ * the read measures is dropped: the read budgets it. A successor under an endpoint where none of the statements it
+ * replaces had a budget, or naming a statement the committed map does not hold, is refused.
+ */
+export function resolveSuccessors(successors: Successors, prior: Budgets, inputs: Inputs, read: Read): Successors {
+  const measured = new Set(read.statements.map((s) => s.name));
+  const priorOf = (p: string): Record<string, { execMsPerCall?: unknown }> =>
+    (prior[p] as { statements?: Record<string, { execMsPerCall?: unknown }> } | undefined)?.statements ?? {};
+  const inPrior = new Set(
+    Object.keys(prior)
+      .filter((k) => !k.startsWith("$"))
+      .flatMap((p) => Object.keys(priorOf(p))),
+  );
+  const out: Record<string, Successor> = {};
+  for (const [n, x] of Object.entries(successors.statements).sort(([a], [b]) => byCodePoint(a, b))) {
+    checkSuccessor(n, x);
+    if (measured.has(n)) continue;
+    for (const r of x.replaces) if (!inPrior.has(r)) throw new Error(`successor ${n}: the committed map holds no ${r}`);
+    const budgets: Record<string, number> = {};
+    for (const [p, e] of Object.entries(inputs.endpoints)) {
+      if (!e.statements.includes(n)) continue;
+      const carried = x.replaces.map((r) => priorOf(p)[r]?.execMsPerCall).filter((v): v is number => typeof v === "number");
+      if (carried.length === 0) throw new Error(`${p} ${n}: none of ${x.replaces.join(", ")} has a budget under ${p} in the committed map`);
+      budgets[p] = Math.min(...carried);
+    }
+    out[n] = { replaces: [...x.replaces], basis: x.basis, budgets, from: typeof prior["$api"] === "string" ? prior["$api"] : "" };
+  }
+  return { statements: out };
+}
+
+export function deriveBudgets(inputs: Inputs, read: Read, background: Background = NO_BACKGROUND, successors: Successors = NO_SUCCESSORS): Budgets {
   const listed = new Set(Object.values(inputs.endpoints).flatMap((e) => e.statements));
   for (const n of Object.keys(background.statements)) if (!listed.has(n)) throw new Error(`background statement ${n}: no endpoint lists it`);
+  checkPrepared(inputs, listed, background, successors);
   const ops = new Map(read.statements.map((s) => [s.name, s]));
+  for (const [n, x] of Object.entries(successors.statements)) {
+    checkSuccessor(n, x);
+    if (ops.has(n)) throw new Error(`successor ${n}: the read measures it, so its carried budget is gone: run the generator`);
+    if (!listed.has(n)) throw new Error(`successor ${n}: no endpoint lists it`);
+  }
+  const successorCount = Object.keys(successors.statements).length;
   const w = read.window;
   const carried = read.statements.filter((s) => s.from !== undefined).length;
   const out: Budgets = {
@@ -220,6 +309,10 @@ export function deriveBudgets(inputs: Inputs, read: Read, background: Background
         : `The background class: the API's kept-read statements its keepers refresh off the request path (${String(Object.keys(background.statements).length)} named, ` +
           `measured ${background.measured} as plan + exec ms per call, judged against exec ms per call) get ${String(FACTOR)} times their measured mean, at least their measured p95 ` +
           `and ${String(FLOOR_MS)} ms, under every endpoint that lists them; no request class caps them. `) +
+      (successorCount === 0
+        ? ""
+        : `The successors: ${String(successorCount)} statement(s) that replace others and production has not measured yet carry, under each endpoint, ` +
+          "the lowest committed budget of the statements they replace there, never more (successors.json); the first read that measures one replaces it. ") +
       "Generated by scripts/api-statements-gen.ts (inputs, read, background and accepted scans in test/fixtures/api-statements/), never by hand.",
     $api: inputs.api,
   };
@@ -232,6 +325,13 @@ export function deriveBudgets(inputs: Inputs, read: Read, background: Background
     }
     const statements: Record<string, { execMsPerCall: number }> = {};
     for (const n of e.statements) {
+      const succ = successors.statements[n];
+      if (succ !== undefined) {
+        const b = succ.budgets?.[p];
+        if (b === undefined || !Number.isInteger(b) || b < 1) throw new Error(`${p} ${n}: a successor with no carried budget under ${p}: run the generator`);
+        statements[n] = { execMsPerCall: b };
+        continue;
+      }
       const s = ops.get(n);
       if (s === undefined) throw new Error(`${p} ${n}: not in the read`);
       const bg = background.statements[n];
@@ -274,7 +374,9 @@ export function withAcceptedScans(budgets: Budgets, inputs: Inputs, a: AcceptedS
   if (a.scans.length === 0) return budgets;
   const listed = new Set(Object.values(inputs.endpoints).flatMap((e) => e.statements));
   const ids = new Map(read.statements.map((s) => [s.name, s.queryId]));
+  const prepared = inputs.prepared === undefined ? null : new Set(inputs.prepared);
   for (const x of a.scans) {
+    if (prepared !== null && !prepared.has(x.statement)) throw new Error(`accepted scan ${x.statement} ${x.relation}: the API does not prepare ${x.statement}`);
     if (!listed.has(x.statement)) throw new Error(`accepted scan ${x.statement} ${x.relation}: no endpoint lists ${x.statement}`);
     const now = ids.get(x.statement) ?? null;
     if (now !== x.queryId) throw new Error(`accepted scan ${x.statement} ${x.relation}: measured on queryId ${x.queryId}, the read reports ${now ?? "none"}: measure it again`);
@@ -310,12 +412,19 @@ export function generate(args: readonly string[], io: GenIo): { readonly code: n
   if (apiDir === undefined || readFile === undefined) return { code: 64, out: "usage: api-statements-gen.ts <viafrei-api checkout> <read.json>" };
   const fresh = trimRead(JSON.parse(io.read(readFile)) as unknown);
   const read = carryRead(priorRead(io), fresh);
+  const successors = optionalFixture<Successors>(io, "successors.json");
   const src = (p: string): string => io.read(join(apiDir, p));
   const serverGo = src("internal/adapters/httpapi/server.go");
   const namesFile = io.tempFile("names.json");
-  io.write(namesFile, JSON.stringify(read.statements.map((s) => s.name)));
+  const readNames = read.statements.map((s) => s.name);
+  // a successor production has not measured is mapped by its name as well
+  const unmeasured = Object.keys(successors?.statements ?? {}).filter((n) => !readNames.includes(n));
+  io.write(namesFile, JSON.stringify([...readNames, ...unmeasured]));
   const roots = [...new Set([...routesOf(serverGo).values()].map((r) => r.register))];
-  const map = JSON.parse(io.exec("go", ["run", ".", apiDir, namesFile, ...roots], MAPPER_DIR)) as Record<string, string[]>;
+  const mapped = JSON.parse(io.exec("go", ["run", ".", apiDir, namesFile, ...roots], MAPPER_DIR)) as Record<string, unknown>;
+  const prepared = mapped["$prepared"];
+  if (!Array.isArray(prepared) || !prepared.every((x) => typeof x === "string")) throw new Error("the mapper gave no $prepared (the statement names the API prepares)");
+  const map = Object.fromEntries(Object.entries(mapped).filter(([k]) => k !== "$prepared")) as Record<string, string[]>;
   const api = io.exec("git", ["describe", "--tags"], apiDir).trim();
   const inputs = collectInputs({
     api,
@@ -325,16 +434,32 @@ export function generate(args: readonly string[], io: GenIo): { readonly code: n
     classesTsv: src("test/perf/classes.tsv"),
     operationsTsv: src("test/perf/operations.tsv"),
     map,
-    readNames: new Set(read.statements.map((s) => s.name)),
+    readNames: new Set([...readNames, ...unmeasured]),
     endpoints: io.endpoints(),
+    prepared: new Set(prepared),
   });
   io.write(join(FIXTURES, "inputs.json"), render(inputs));
   io.write(join(FIXTURES, "read.json"), render(read));
   const background = JSON.parse(io.read(join(FIXTURES, "background.json"))) as Background;
   const accepted = JSON.parse(io.read(join(FIXTURES, "accepted-scans.json"))) as AcceptedScansFixture;
-  io.write(BUDGETS_FILE, render(withAcceptedScans(deriveBudgets(inputs, read, background), inputs, accepted, read)));
+  let resolved = NO_SUCCESSORS;
+  if (successors !== null) {
+    resolved = Object.keys(successors.statements).length === 0 ? successors : resolveSuccessors(successors, JSON.parse(io.read(BUDGETS_FILE)) as Budgets, inputs, read);
+    io.write(join(FIXTURES, "successors.json"), render(resolved));
+  }
+  io.write(BUDGETS_FILE, render(withAcceptedScans(deriveBudgets(inputs, read, background, resolved), inputs, accepted, read)));
   const carried = read.statements.filter((s) => s.from !== undefined).length;
   return { code: 0, out: `api-statements.json: ${String(Object.keys(inputs.endpoints).length)} endpoint(s) from viafrei-api ${api}; ${String(carried)} statement(s) keep an earlier read's figures (queryId unchanged)` };
+}
+
+/** A fixture the run may go without: its parsed content, or null when it does not exist. */
+function optionalFixture<T>(io: GenIo, name: string): T | null {
+  try {
+    return JSON.parse(io.read(join(FIXTURES, name))) as T;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw e;
+  }
 }
 
 /** The committed read (test/fixtures/api-statements/read.json), or null when there is none yet. */
