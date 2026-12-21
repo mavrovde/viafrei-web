@@ -13,7 +13,7 @@ import { TITLE_FIT, fitTitle, motorwayMeta, pageMeta } from "../src/site/meta.js
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { motorwayExitPath, motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
-import { exitsLangXml, exitsSitemap, indexFiles, newestDay } from "../src/site/sitemaps.js";
+import { exitsLangXml, exitsSitemap, indexFiles, newestDay, stationsSitemap } from "../src/site/sitemaps.js";
 import { exitJsonLd, motorwayCrumbs, motorwayJsonLd, motorwaysCrumbs, placeCrumbs } from "../src/site/structured-data.js";
 
 type Graph = { readonly "@graph": Record<string, unknown>[] };
@@ -32,10 +32,10 @@ describe("the exit sitemaps (#1025)", () => {
       expect(exitsSitemap(lang)).toBe(`/sitemap-exits-${lang}.xml`);
     }
   });
-  it("an entry's lastmod: the newer of the template's day and the day its state last moved — never older than the template", () => {
+  it("an entry's lastmod: the day its state last moved; the template's day only for an exit with none (a cut never stamps every exit)", () => {
     const xml = exitsLangXml("de", exits, "2026-10-20");
     expect([...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1])).toEqual(["2099-01-01", "2026-10-20"]);
-    expect(exitsLangXml("de", [{ road: "A7", slug: "exit-1-x", day: "2026-01-01" }], "2026-10-20")).toContain("<lastmod>2026-10-20</lastmod>");
+    expect(exitsLangXml("de", [{ road: "A7", slug: "exit-1-x", day: "2026-01-01" }], "2026-12-21")).toContain("<lastmod>2026-01-01</lastmod>");
     expect(exitsLangXml("de", [])).toMatch(/<urlset[^>]*><\/urlset>\n$/);
   });
   it("the index names the de and en exit files (#49) with the register's newest day, or the template's when the register did not answer", () => {
@@ -44,6 +44,9 @@ describe("the exit sitemaps (#1025)", () => {
     for (const l of ["de", "en"] as const) {
       expect(files.find((f) => f.path === exitsSitemap(l))?.lastmod, l).toBe("2099-01-01");
       expect(indexFiles(null).find((f) => f.path === exitsSitemap(l))?.lastmod, l).toBe(lastmodOf("motorway", l));
+      // the register's newest day even when older than the template's: the template's day only when none was read
+      expect(indexFiles("2000-01-01").find((f) => f.path === exitsSitemap(l))?.lastmod, l).toBe("2000-01-01");
+      expect(indexFiles(null, "2000-01-02").find((f) => f.path === stationsSitemap(l))?.lastmod, l).toBe("2000-01-02");
     }
     expect(newestDay(["2026-10-01", null, "2026-10-03"])).toBe("2026-10-03");
   });

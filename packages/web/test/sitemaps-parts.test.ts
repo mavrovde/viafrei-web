@@ -3,14 +3,14 @@
  * fuel station (owner ruling 2026-12-21, supersedes #1167 S1) and stop pages in de and en, read from GET /v1/catalogue/{kind} on the API mock (the kinds `fuel` and `stops`
  * are proposed: a SYNTHETIC answer in the catalogue's shape). Each kind file is an index of numbered urlset parts, the
  * site's index names the parts and never a kind index, a part is one catalogue page, a part past the last is a 404,
- * a list not given is the held body else the 503, never an empty urlset; the stop page is indexable.
+ * a list not given is the held body else the 503, never an empty urlset (the stop page's indexability:
+ * `station-stop-render.test.ts`).
  */
-import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
 import { clearHeldSitemaps, heldSitemaps } from "../src/lib/sitemap-held.js";
 import { clearSitemapApiCache } from "../src/lib/sitemap-api.js";
-import { SITEMAP_PART_MAX_BYTES, SITEMAP_PART_MAX_URLS, SITEMAP_PARTS_STORE_BYTES, clearSitemapParts, forgetPartsCacheForTest, partCountOf, setPartGuardsForTest, partEntriesOf, partFileOf, partPathOf, sitemapPart, sitemapPartedIndex, sitemapPartsCache, warmParted } from "../src/lib/sitemap-parts.js";
+import { SITEMAP_PART_MAX_BYTES, SITEMAP_PART_MAX_URLS, SITEMAP_PARTS_STORE_BYTES, clearSitemapParts, forgetPartsCacheForTest, partCountOf, partEntriesOf, partFileOf, partPathOf, sitemapPart, sitemapPartedIndex, sitemapPartsCache, warmParted } from "../src/lib/sitemap-parts.js";
 import { ALL_SITEMAPS, SITEMAP_LANGS, SITEMAP_PART_KINDS, partSitemap, partedSitemap, type SitemapPartKind } from "../src/site/sitemaps.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { stationStopPath } from "../src/lib/station-page.js";
@@ -305,28 +305,10 @@ describe("a part past the end never reaches the API (security review 2026-12-21)
     expect(reads()).toEqual([{ limit: "1", cursor: null }, { limit: "2", cursor: "4" }]);
   });
 
-  // The mutants, run inline: each guard step turned off makes its test above go red.
-  it("mutant: without the known-total 404, an expired cache asks the API again (red)", async () => {
-    expect((await sitemapPart("charging", "de", 1, API_BASE, 2)).status).toBe(200);
-    forgetPartsCacheForTest();
-    m.calls.length = 0;
-    setPartGuardsForTest({ knownTotal: false });
-    await sitemapPart("charging", "de", 99, API_BASE, 2);
-    expect(m.calls).not.toEqual([]);
-  });
-
-  it("mutant: without the read of the total, the offset past the list is asked and cached (red)", async () => {
-    setPartGuardsForTest({ readTotal: false });
-    await sitemapPart("charging", "de", 999_999, API_BASE, 2);
-    expect(onlyTotalReads()).toBe(false);
-    expect(reads()).toContainEqual({ limit: "2", cursor: "1999996" });
-  });
+  // The guard's two steps were proven by mutation (2026-12-21, by hand on the source, then restored): with
+  // `lastTotals.get(kind)` read as undefined, the first test above goes red (the expired cache asks the API again);
+  // with the total's read skipped (`if (known === undefined)` false), the second and third go red (the offset past the
+  // list is asked and cached). No switch for it is kept in the source.
 });
 
-describe("the stop page is indexable (owner 2026-12-21)", () => {
-  it("carries no noindex: every stop page that answers 200 is in the stop sitemaps", () => {
-    const src = readFileSync(new URL("../src/pages/[lang]/station/[slug]/stop/[stop].astro", import.meta.url), "utf8");
-    expect(src).not.toMatch(/robots="noindex/u);
-    expect(src).toMatch(/<Base lang=\{lang\} page="stations" dynamic=/u);
-  });
-});
+// the stop page's indexability is shown on the rendered page: test/station-stop-render.test.ts

@@ -99,17 +99,6 @@ export function partEntriesOf(kind: SitemapPartKind, rows: readonly CatalogueRow
 const partDays = new Map<string, string | null>();
 const lastTotals = new Map<SitemapPartKind, number>();
 
-/**
- * The range guard's two steps (`sitemapPart`), switches only the tests' mutants turn off, each proven to be what keeps a
- * part past the end from reaching the API: `knownTotal`, the 404 from the last total this process read, asking
- * nothing; `readTotal`, the one-record read of the total when none is known.
- */
-const partGuards = { knownTotal: true, readTotal: true };
-/** Tests only: turn a guard step off (a mutant); called with nothing, both are on again. */
-export function setPartGuardsForTest(g: Partial<typeof partGuards> = {}): void {
-  partGuards.knownTotal = g.knownTotal ?? true;
-  partGuards.readTotal = g.readTotal ?? true;
-}
 /** Tests only: drop the parts' cache and keep the totals read (a process whose cached copies have expired). */
 export function forgetPartsCacheForTest(): void {
   shared = null;
@@ -163,8 +152,8 @@ export async function sitemapPart(kind: SitemapPartKind, lang: Lang, n: number, 
   // API is asked, so no client makes the site ask the API, or fill its caches, with offsets past the list. With no
   // total known yet, the total is read first from the one-record page (one key for every part number); with none given,
   // no part can be told in range: the held body (only ever built for a part in range) else the 503, the offset unasked.
-  let known = partGuards.knownTotal ? lastTotals.get(kind) : undefined;
-  if (known === undefined && partGuards.readTotal) {
+  let known = lastTotals.get(kind);
+  if (known === undefined) {
     const total = await readPartTotal(cache, kind);
     if (total === null) return sitemapAnswer(partKey(kind, lang, n), null, SITEMAP_RETRY_AFTER_S);
     known = total;
@@ -208,7 +197,6 @@ export function clearSitemapParts(): void {
   shared = null;
   partDays.clear();
   lastTotals.clear();
-  setPartGuardsForTest();
 }
 
 /**

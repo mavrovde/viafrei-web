@@ -80,11 +80,15 @@ describe("one station's page through the shell", () => {
 
 describe("the station sitemap", () => {
 
-  it("lists every page in its language, address and lastmod only (the alternates are in the page's head, 2.4.2), the newer of the template's day and the record's", () => {
-    const xml = stationsLangXml("en", [{ slug: "koeln-hbf", day: "2026-10-20" }, { slug: "bonn-hbf", day: "2020-01-01" }], "2026-10-01");
+  it("lists every page in its language, address and lastmod only (the alternates are in the page's head, 2.4.2): the record's day, the template's only for a record with none", () => {
+    // the template moved at a cut (2026-12-21) must not stamp a record older than it: every station read the cut's day
+    const xml = stationsLangXml("en", [{ slug: "koeln-hbf", day: "2026-10-20" }, { slug: "bonn-hbf", day: "2020-01-01" }, { slug: "aachen-hbf", day: null }], "2026-12-21");
     const urls = all(xml, "url").map((u) => [text(all(u, "loc")[0]!), text(all(u, "lastmod")[0]!)]);
-    expect(urls).toContainEqual(["https://viafrei.de/en/station/koeln-hbf", "2026-10-20"]);
-    expect(urls).toContainEqual(["https://viafrei.de/en/station/bonn-hbf", "2026-10-01"]);
+    expect(urls).toEqual([
+      ["https://viafrei.de/en/station/koeln-hbf", "2026-10-20"],
+      ["https://viafrei.de/en/station/bonn-hbf", "2020-01-01"],
+      ["https://viafrei.de/en/station/aachen-hbf", "2026-12-21"],
+    ]);
     expect(xml).not.toContain("hreflang");
     // 5 409 stations: about 0.6 MB a language, not the 12.3 MB the alternates made it (oom_kills 2026-10-26 16:51 UTC)
     const big = stationsLangXml("de", Array.from({ length: 5409 }, (_, i) => ({ slug: `bahnhof-nummer-${i}-hbf`, day: "2026-10-26" })), "2026-10-01");

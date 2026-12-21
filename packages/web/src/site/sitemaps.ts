@@ -125,19 +125,21 @@ export function motorwaysLangXml(lang: Lang, roads: readonly string[], day: stri
 
 /**
  * #1025: the indexable exit pages in one language, in the register's order (road order per motorway). An exit's
- * lastmod is the newer of the exit template's day and the day its live state last started moving — so it moves
- * when something new is reported there, and never says a day older than the page's own template.
+ * lastmod is the day its live state last started moving, so it moves when something new is reported there; the exit
+ * template's day only when the record gives none. Never the newer of the two: a template moved at a release cut
+ * would stamp every exit with the cut's day (2026-12-21: all 8,605 station entries read the 0.17.5 cut's day).
  */
 export function exitsLangXml(lang: Lang, exits: readonly { readonly road: string; readonly slug: string; readonly day: string | null }[], template: string | null = lastmodOf("motorway", lang)): string {
-  return urlset(exits.map((e) => plainEntry(lang, (l) => motorwayExitPath(l, e.road, e.slug), newestDay([template, e.day]))));
+  return urlset(exits.map((e) => plainEntry(lang, (l) => motorwayExitPath(l, e.road, e.slug), e.day ?? template)));
 }
 
 /**
- * #1041: the station pages in one language, in the digest's order (by slug). A page's lastmod is the newer of the
- * station template's day and the day its record last changed — a closure or a rename moves it, a live figure does not.
+ * #1041: the station pages in one language, in the digest's order (by slug). A page's lastmod is the day its record
+ * last changed (a closure or a rename moves it, a live figure does not); the station template's day only when the
+ * record gives none, never the newer of the two (a template moved at a cut would stamp every station that day).
  */
 export function stationsLangXml(lang: Lang, stations: readonly { readonly slug: string; readonly day: string | null }[], template: string | null = lastmodOf("stations", lang)): string {
-  return urlset(stations.map((st) => plainEntry(lang, (l) => stationPath(l, st.slug), newestDay([template, st.day]))));
+  return urlset(stations.map((st) => plainEntry(lang, (l) => stationPath(l, st.slug), st.day ?? template)));
 }
 
 /**
@@ -173,8 +175,8 @@ export function sitemapIndexXml(files: readonly { readonly path: `/${string}`; r
 
 /**
  * The files `/sitemap-index.xml` names, with their real lastmod. `exitsDay`: the newest day of the exit register
- * (#1025) when the index could read it; an exit file's lastmod is the newer of it and the exit template's day.
- * `stationsDay` (#1041): the newest day of the station list, the same way.
+ * (#1025) when the index could read it, else the exit template's day. `stationsDay` (#1041): the newest day of the
+ * station list, the same way.
  */
 export function indexFiles(exitsDay: string | null = null, stationsDay: string | null = null, roadsDay: string | null = null, statesDay: string | null = null): readonly { readonly path: `/${string}`; readonly lastmod: string | null }[] {
   const pagesDay = newestDay(PAGES.filter((p) => p.id !== "404").flatMap((p) => SITEMAP_LANGS.map((l) => lastmodOf(p.id, l))));
@@ -182,8 +184,8 @@ export function indexFiles(exitsDay: string | null = null, stationsDay: string |
     { path: PAGES_SITEMAP, lastmod: pagesDay },
     ...SITEMAP_LANGS.map((l) => ({ path: placesSitemap(l), lastmod: lastmodOf("place", l) })),
     ...SITEMAP_LANGS.map((l) => ({ path: motorwaysSitemap(l), lastmod: lastmodOf("motorway", l) })),
-    ...SITEMAP_LANGS.map((l) => ({ path: exitsSitemap(l), lastmod: newestDay([lastmodOf("motorway", l), exitsDay]) })),
-    ...SITEMAP_LANGS.map((l) => ({ path: stationsSitemap(l), lastmod: newestDay([lastmodOf("stations", l), stationsDay]) })),
+    ...SITEMAP_LANGS.map((l) => ({ path: exitsSitemap(l), lastmod: exitsDay ?? lastmodOf("motorway", l) })),
+    ...SITEMAP_LANGS.map((l) => ({ path: stationsSitemap(l), lastmod: stationsDay ?? lastmodOf("stations", l) })),
     // #1027: a road file's lastmod is the newest day of the road list (no template day: the page is the digest's)
     ...SITEMAP_LANGS.map((l) => ({ path: roadsSitemap(l), lastmod: roadsDay })),
     // #1074: a Land file's lastmod is the newest day of the Land list
