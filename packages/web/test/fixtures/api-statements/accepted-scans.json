@@ -1,6 +1,6 @@
 {
-  "$comment": "Sequential scans the plan gate accepts (viafrei-web#63): each is in the ops endpoint's estimated plan, but production's EXPLAIN (ANALYZE, BUFFERS) with real arguments shows it is one of four kinds: never-executed (never runs in steady state), one-row (an existence probe), whole-table (the filter removes little), or rare (a real full scan an index could avoid, accepted for its counted rarity, with basis and removedBy). Sent by the API lane on 2026-12-17 from read-only runs on production. Each entry is bound to the queryId of the statement it was measured on (production's, 2026-12-20): an API release that leaves the statement's text alone keeps it accepted, one that changes the text changes the queryId, and the gate judges the scan red until it is measured again. The seven entries kept were measured on v2.14.1, and their statements' text is byte-identical in v2.16.1. v2.16.1 rewrote api_catalogue_exits, api_map_towns, api_fuel_summary and api_fuel_board, and their generic plans on production (2026-12-20) no longer scan public.tmc_locations, public.place_slugs or public.fuel_price_latest, so their four entries were dropped. Not accepted, and so still red until viafrei-api#477 lands: api_national_energy on public.fuel_stations (13,226 rows, 125 ms, a linear = ANY over 69 families per row). control.family_status_sources (42 rows, no statistics) needs no entry: at 16 KiB it cannot hold the row limit, and the gate already judges it small.",
-  "measured": "2026-12-17 (EXPLAIN ANALYZE on v2.14.1); queryIds 2026-12-20 (v2.16.1)",
+  "$comment": "Sequential scans the plan gate accepts (viafrei-web#63): each is in the ops endpoint's estimated plan, but production's EXPLAIN (ANALYZE, BUFFERS) with real arguments shows it is one of four kinds: never-executed (never runs in steady state), one-row (an existence probe), whole-table (the filter removes little), or rare (a real full scan an index could avoid, accepted for its counted rarity, with basis and removedBy). Sent by the API lane on 2026-12-17 from read-only runs on production. Each entry is bound to the queryId of the statement it was measured on (production's, 2026-12-20): an API release that leaves the statement's text alone keeps it accepted, one that changes the text changes the queryId, and the gate judges the scan red until it is measured again. The seven entries kept were measured on v2.14.1, and their statements' text is byte-identical in v2.16.1. v2.16.1 rewrote api_catalogue_exits, api_map_towns, api_fuel_summary and api_fuel_board, and their generic plans on production (2026-12-20) no longer scan public.tmc_locations, public.place_slugs or public.fuel_price_latest, so their four entries were dropped. Not accepted, and so still red until viafrei-api#477 lands: api_national_energy on public.fuel_stations (13,226 rows, 125 ms, a linear = ANY over 69 families per row). control.family_status_sources (42 rows, no statistics) needs no entry: at 16 KiB it cannot hold the row limit, and the gate already judges it small. Added 2026-12-21: api_feeding_holdings on public.gbfs_stations, the same never-executed fallback as gbfs_vehicles, red only since the planner's estimate of the table passed the row limit (16,528 estimated, 8,280 real).",
+  "measured": "2026-12-17 (EXPLAIN ANALYZE on v2.14.1); queryIds 2026-12-20 (v2.16.1); gbfs_stations 2026-12-21 (v2.17.1 SQL)",
   "scans": [
     {
       "statement": "api_poi_match_bigrams",
@@ -25,6 +25,14 @@
       "kind": "never-executed",
       "why": "the stale-holdings fallback, never executed while the holdings are fresh",
       "evidence": "v2.14.1 (text unchanged): never executed with fresh holdings (3.0 ms in total); production mean 2 ms per call"
+    },
+    {
+      "statement": "api_feeding_holdings",
+      "relation": "public.gbfs_stations",
+      "queryId": "-8098444138672800719",
+      "kind": "never-executed",
+      "why": "the stale-holdings fallback, never executed while the holdings are fresh",
+      "evidence": "v2.17.1 SQL (text unchanged since v2.14.1) on production 2026-12-21, cut-off now - 1 h (db.feeding_stale_for): the gbfs_stations arm never executed, 70 rows in 2.8 ms; the holdings are recounted every 15 min (287 passes in 3 days, longest gap 21 min, none failed). The planner's 16,528 rows are a stale estimate of 8,280"
     },
     {
       "statement": "api_feeding_holdings",
