@@ -1066,7 +1066,7 @@ describe("api#111 K3: a page without the SID acceptance is unchanged by the API'
     expect(rowOf(withheldPage), lang).toBe(rowOf(plainPage));
     // the gate names the withheld site; a page without the site has neither
     expect(withheldPage).toContain('data-sid-ids="sid:4711"');
-    expect(plainPage).not.toContain('class="sid-gate"');
+    expect(all(plainPage, ".sid-gate")).toHaveLength(0);
     expect(rowOf(await htmlWith(null))).toBe("");
   });
 
