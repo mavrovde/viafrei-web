@@ -1,8 +1,8 @@
 {
   "window": {
-    "seconds": 69,
-    "from": "2026-12-20T15:58:42.868731783Z",
-    "to": "2026-12-20T15:59:52.865042982Z"
+    "seconds": 309,
+    "from": "2026-12-21T05:01:46.298752357Z",
+    "to": "2026-12-21T05:06:56.128764989Z"
   },
   "statements": [
     {
@@ -42,10 +42,10 @@
     },
     {
       "name": "api_affected_lifts",
-      "queryId": "8684730629943461209",
-      "calls": 28,
-      "execMs": 1906.3,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "6210578118777218761",
+      "calls": 4,
+      "execMs": 221.66731699999997,
+      "from": "2026-12-21T05:01:46.298752357Z"
     },
     {
       "name": "api_affected_places",
@@ -420,10 +420,10 @@
     },
     {
       "name": "api_fuel_summary",
-      "queryId": "-8234922418662346427",
-      "calls": 197,
-      "execMs": 237.7,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "7280839208672505201",
+      "calls": 27,
+      "execMs": 20.232161999999995,
+      "from": "2026-12-21T05:01:46.298752357Z"
     },
     {
       "name": "api_gemeinde_by_ags",
@@ -497,10 +497,10 @@
     },
     {
       "name": "api_lamp_warnings_state",
-      "queryId": "-1195227224591757403",
-      "calls": 471,
-      "execMs": 1539.1,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "-3140422673815410083",
+      "calls": 73,
+      "execMs": 677.7858850000003,
+      "from": "2026-12-21T05:01:46.298752357Z"
     },
     {
       "name": "api_land_extent",
@@ -728,17 +728,17 @@
     },
     {
       "name": "api_map_weather_districts",
-      "queryId": "-7314116221719204085",
-      "calls": 45,
-      "execMs": 247,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "2147092086754806819",
+      "calls": 8,
+      "execMs": 303.51329699999997,
+      "from": "2026-12-21T05:01:46.298752357Z"
     },
     {
       "name": "api_map_weather_next",
-      "queryId": "2190715034881254084",
-      "calls": 45,
-      "execMs": 130.5,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "7825062798395947149",
+      "calls": 8,
+      "execMs": 138.530404,
+      "from": "2026-12-21T05:01:46.298752357Z"
     },
     {
       "name": "api_motorway_car_parks",
@@ -987,17 +987,17 @@
     },
     {
       "name": "api_national_accessibility",
-      "queryId": "4432934073239149731",
-      "calls": 27,
-      "execMs": 10032.7,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "8753680368173041014",
+      "calls": 5,
+      "execMs": 935.8579400000001,
+      "from": "2026-12-21T05:01:46.298752357Z"
     },
     {
       "name": "api_national_energy",
-      "queryId": "6618080097174455986",
-      "calls": 28,
-      "execMs": 16544,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "3253176339224606493",
+      "calls": 4,
+      "execMs": 1676.7424380000004,
+      "from": "2026-12-21T05:01:46.298752357Z"
     },
     {
       "name": "api_national_parking",
@@ -1022,10 +1022,10 @@
     },
     {
       "name": "api_national_weather",
-      "queryId": "1145234946340663133",
-      "calls": 28,
-      "execMs": 185.4,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "5942351988812056890",
+      "calls": 4,
+      "execMs": 121.22824800000001,
+      "from": "2026-12-21T05:01:46.298752357Z"
     },
     {
       "name": "api_near_national_border",
