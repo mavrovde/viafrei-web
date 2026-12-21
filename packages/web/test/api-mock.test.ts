@@ -70,8 +70,10 @@ describe("the mock answers the contract and nothing else", () => {
     expect(await get(today, "/v1/road-conditions?at=50.9,6.9&lang=xx")).toBe(400);
     expect(await get(today, "/v1/pois/4711")).toBe(200);
     expect(await get(today, "/v1/fuel/national")).toBe(200);
-    // the contract holds every widening the proposals asked for: none is left to offer
-    expect(Object.keys(PROPOSED_CHANGES)).toEqual([]);
+    // the contract holds every widening the proposals asked for but the catalogue's two kinds (owner 2026-12-21: the
+    // parted sitemaps' stops; fuel kept for later), a path parameter the mock serves whatever its value
+    expect(Object.keys(PROPOSED_CHANGES)).toEqual(["listCatalogue.kind"]);
+    expect(PROPOSED_CHANGES["listCatalogue.kind"]?.values).toEqual(["stations", "places", "charging", "roads", "states", "exits", "fuel", "stops"]);
     for (const k of RELEASE_A) expect(PROPOSED_CHANGES[k] ?? OPS.find((o) => o.operationId === k)?.proposed, k).toBeTruthy();
   });
 

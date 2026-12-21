@@ -8,10 +8,11 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
-import { clearHeldSitemaps } from "../src/lib/sitemap-held.js";
+import { clearHeldSitemaps, heldSitemaps } from "../src/lib/sitemap-held.js";
 import { clearSitemapApiCache } from "../src/lib/sitemap-api.js";
-import { SITEMAP_PART_MAX_BYTES, SITEMAP_PART_MAX_URLS, SITEMAP_PARTS_STORE_BYTES, clearSitemapParts, partCountOf, partEntriesOf, partFileOf, partPathOf, sitemapPart, sitemapPartedIndex, sitemapPartsCache, warmParted } from "../src/lib/sitemap-parts.js";
+import { SITEMAP_PART_MAX_BYTES, SITEMAP_PART_MAX_URLS, SITEMAP_PARTS_STORE_BYTES, clearSitemapParts, forgetPartsCacheForTest, partCountOf, setPartGuardsForTest, partEntriesOf, partFileOf, partPathOf, sitemapPart, sitemapPartedIndex, sitemapPartsCache, warmParted } from "../src/lib/sitemap-parts.js";
 import { ALL_SITEMAPS, SITEMAP_LANGS, SITEMAP_PART_KINDS, partSitemap, partedSitemap, type SitemapPartKind } from "../src/site/sitemaps.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
 import { stationStopPath } from "../src/lib/station-page.js";
 import { SLUG_MAX } from "../src/site/slug.js";
 import { robotsBody } from "../src/pages/robots.txt.js";
@@ -234,6 +235,88 @@ describe("never an empty urlset", () => {
     respond = () => problem(503, "unavailable");
     clearSitemapParts();
     expect(await warmParted("fuel", "en", API_BASE, 2)).toEqual({ files: 1, held: 0 });
+  });
+});
+
+describe("de and en only (owner 2026-12-21)", () => {
+  const others = LIVE_LANGS.filter((l) => !SITEMAP_LANGS.includes(l));
+
+  it("every other live language: the kind index and its parts answer 404 before the API is asked", async () => {
+    expect(others.length).toBeGreaterThan(0);
+    for (const [name, route] of [["charging", chargingRoute], ["stops", stopsRoute]] as const)
+      for (const l of others) for (const f of [l, `${l}-1`, `${l}-2`]) expect(((await route(ctx(f))) as Response).status, `${name} ${f}`).toBe(404);
+    expect(m.calls).toEqual([]);
+  });
+
+  it("robots.txt and the site's index name no file of another language", async () => {
+    const robots = robotsBody({});
+    const index = await text(indexRoute(ctx("de")) as Promise<Response>);
+    expect(index.status).toBe(200);
+    for (const kind of ["charging", "stops"] as const) {
+      for (const l of SITEMAP_LANGS) {
+        expect(robots).toContain(`Sitemap: https://viafrei.de${partedSitemap(kind, l)}`);
+        expect(locs(index.text)).toContain(`https://viafrei.de${partSitemap(kind, l, 1)}`);
+      }
+      for (const l of others) {
+        expect(robots, `${kind} ${l}`).not.toMatch(new RegExp(`sitemap-${kind}-${l}[-.]`, "u"));
+        expect(index.text, `${kind} ${l}`).not.toMatch(new RegExp(`sitemap-${kind}-${l}[-.]`, "u"));
+      }
+    }
+  });
+});
+
+describe("a part past the end never reaches the API (security review 2026-12-21)", () => {
+  /** The catalogue reads the mock answered: each one's limit and cursor. */
+  const reads = (): { limit: string | null; cursor: string | null }[] =>
+    m.calls.map((c) => new URL(String(c.url))).map((u) => ({ limit: u.searchParams.get("limit"), cursor: u.searchParams.get("cursor") }));
+  const onlyTotalReads = (): boolean => reads().every((r) => r.limit === "1" && r.cursor === null);
+
+  it("with a total known: a 404 before any read, nothing cached, nothing held", async () => {
+    expect((await sitemapPart("charging", "de", 1, API_BASE, 2)).status).toBe(200);
+    const held = heldSitemaps().lists;
+    // the copies expired: what is left is the total this process read
+    forgetPartsCacheForTest();
+    m.calls.length = 0;
+    for (const n of [4, 99, 999_999]) expect((await chargingRoute(ctx(`de-${String(n)}`)) as Response).status, String(n)).toBe(404);
+    expect(m.calls).toEqual([]);
+    expect(sitemapPartsCache(API_BASE).stats().entries).toBe(0);
+    expect(heldSitemaps().lists).toBe(held);
+  });
+
+  it("with no total known: the one-record read of the total alone, then the 404; nothing else cached or held", async () => {
+    for (const n of [4, 99, 999_999]) expect((await sitemapPart("charging", "de", n, API_BASE, 2)).status, String(n)).toBe(404);
+    expect(reads()).toEqual([{ limit: "1", cursor: null }]);
+    expect(sitemapPartsCache(API_BASE).stats().entries).toBe(1);
+    expect(heldSitemaps().lists).toBe(0);
+  });
+
+  it("with no total given: the 503, the offset never asked", async () => {
+    respond = () => problem(503, "unavailable");
+    expect(await text(stopsRoute(ctx("en-999999")) as Promise<Response>)).toMatchObject({ status: 503, retry: "300" });
+    expect(onlyTotalReads()).toBe(true);
+    expect(heldSitemaps().lists).toBe(0);
+  });
+
+  it("an in-range part is still read and built after the guard", async () => {
+    expect((await sitemapPart("charging", "de", 3, API_BASE, 2)).status).toBe(200);
+    expect(reads()).toEqual([{ limit: "1", cursor: null }, { limit: "2", cursor: "4" }]);
+  });
+
+  // The mutants, run inline: each guard step turned off makes its test above go red.
+  it("mutant: without the known-total 404, an expired cache asks the API again (red)", async () => {
+    expect((await sitemapPart("charging", "de", 1, API_BASE, 2)).status).toBe(200);
+    forgetPartsCacheForTest();
+    m.calls.length = 0;
+    setPartGuardsForTest({ knownTotal: false });
+    await sitemapPart("charging", "de", 99, API_BASE, 2);
+    expect(m.calls).not.toEqual([]);
+  });
+
+  it("mutant: without the read of the total, the offset past the list is asked and cached (red)", async () => {
+    setPartGuardsForTest({ readTotal: false });
+    await sitemapPart("charging", "de", 999_999, API_BASE, 2);
+    expect(onlyTotalReads()).toBe(false);
+    expect(reads()).toContainEqual({ limit: "2", cursor: "1999996" });
   });
 });
 
