@@ -12,6 +12,7 @@ import { evergreenTitle, motorwayDescription } from "../src/blocks/motorway-page
 import type { RoadJunction } from "../src/blocks/motorway-first.js";
 import { roadPageTitle } from "../src/blocks/road-page.js";
 import { fitDescription, fitTitle, motorwayMeta, pageMeta, placeMeta, stationMeta, stopMeta, type PageMeta } from "../src/site/meta.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
 
 const LANGS = ["de", "en"] as const;
 type L = (typeof LANGS)[number];
@@ -83,6 +84,25 @@ describe("every page kind's head: unique within its kind, within the lengths a r
     }
     expect(evergreenTitle("de", "A1", exit("Heiligenhafen-Mitte", "SH", "1"), BLOCKS_COPY.de.mw)).toBe("A1 Heiligenhafen-Mitte: Stau, Baustelle, Sperrung aktuell");
     expect(evergreenTitle("de", "A7", null, BLOCKS_COPY.de.mw)).toBe("A7 Stau aktuell: Baustellen, Sperrung, Karte – ViaFrei");
+  });
+
+  it("a motorway whose page draws no map promises none in its title (#716): the site's motorway title, in every language", () => {
+    // the map's word in a language: the last of the search words of its title with the map ("…, Karte – ViaFrei")
+    const mapWordOf = (title: string): string => /,\s([^,]+)\s–\sViaFrei$/u.exec(title)?.[1] ?? "";
+    for (const lang of LIVE_LANGS) {
+      const mw = BLOCKS_COPY[lang].mw;
+      for (const kind of [null, "nothing"] as const) {
+        const none = evergreenTitle(lang, "A34", null, mw, kind, false);
+        expect(none, lang).toBe(motorwayMeta("A34", lang).title);
+        expect(mapWordOf(mw.seo.title), lang).not.toBe("");
+        expect(none.toLowerCase(), lang).not.toContain(mapWordOf(mw.seo.title).toLowerCase());
+        expect(none, lang).not.toMatch(/Karte|\bmap\b|карт|hart|harita/iu);
+        expect(none.length, lang).toBeLessThanOrEqual(60);
+        expect(none, lang).not.toContain(PAGE_HEAD_COPY[lang].now.nothing);
+      }
+      // the guard is not vacuous: the title of a road with its map names it
+      expect(evergreenTitle(lang, "A34", null, mw, null, true), lang).toContain(mapWordOf(mw.seo.title));
+    }
   });
 
   it("an exit whose name leaves no room for the search words: its quiet title only on a fresh 'nothing', else its name; never cut", () => {

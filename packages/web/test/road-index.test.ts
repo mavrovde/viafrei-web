@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { landKeyOfRoad, roadIndexHtml, roadIndexLand, roadIndexPath } from "../src/lib/road-index.js";
-import { roadCrumbs, roadIndexJsonLd, roadsCrumbs } from "../src/site/structured-data.js";
+import { roadCrumbs, roadIndexJsonLd, roadsCrumbs, structuredData } from "../src/site/structured-data.js";
+import { fitDescription, fitTitle, pageMeta } from "../src/site/meta.js";
 import { trafficCard } from "../src/blocks/state-page.js";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -61,6 +62,14 @@ describe("the road hub", () => {
     expect(roadCrumbs("de", "B 96", "/de/road/b96").map((c) => c.path)).toEqual(["/de", "/de/road", "/de/road/b96"]);
     const g = (JSON.parse(roadIndexJsonLd("en", { title: "T", description: "D" })) as { "@graph": Record<string, unknown>[] })["@graph"];
     expect(g.map((n) => n["@type"])).toEqual(["Organization", "WebSite", "WebPage", "BreadcrumbList"]);
+  });
+  it("the page map's graph of the hub (`structuredData`) is the graph its route renders, in every live language", () => {
+    for (const l of LIVE_LANGS) {
+      // the head the layout builds (`RoadIndexPage.astro`), which is the page map's
+      const meta = { title: fitTitle(t(l, "roadPages.title")), description: fitDescription(t(l, "roadPages.description")) };
+      expect(meta, l).toEqual({ title: pageMeta("roads", l).title, description: pageMeta("roads", l).description });
+      expect(JSON.parse(JSON.stringify(structuredData("roads", l, undefined))), l).toEqual(JSON.parse(roadIndexJsonLd(l, meta)));
+    }
   });
   it("a Land page's traffic card links the Land's part of the hub, whatever the read answered", () => {
     const html = trafficCard("de", "06", { roads: { data: null, meta: { attribution: [] }, heldMs: 0, stale: false } } as unknown as Parameters<typeof trafficCard>[2], new Date("2026-12-21T10:00:00Z"));

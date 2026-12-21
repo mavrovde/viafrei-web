@@ -196,6 +196,8 @@ export function structuredData(page: PageId, lang: Lang, version: string | undef
   if (page === "stations") graph.push(...pageNodes(lang, meta, pathFor(page, lang), stationsCrumbs(lang)));
   // #1074: the index of the Länder is the parent of every Land page.
   if (page === "states") graph.push(...pageNodes(lang, meta, pathFor(page, lang), statesCrumbs(lang)));
+  // the road hub (2026-12-21) is the parent of every road page: the WebPage and the trail its route renders (`roadIndexJsonLd`).
+  if (page === "roads") graph.push(...pageNodes(lang, meta, pathFor(page, lang), roadsCrumbs(lang)));
   if (FAQ_PAGES.includes(page)) {
     graph.push({
       "@type": "FAQPage",
