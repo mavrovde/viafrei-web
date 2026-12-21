@@ -21,6 +21,7 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { SID_ACCEPT, SID_STORE_KEY } from "../src/lib/sid.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import type { Lang } from "../src/site/pages.js";
+import { TERMS } from "../src/site/terms.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { SID_CREDIT, SID_SITES, type SidMode } from "./api-world-sid.js";
 import { startShell } from "./server.js";
@@ -81,7 +82,7 @@ async function load(ctx: BrowserContext, kind: Kind, lang: Lang): Promise<Opened
   }, KINDS[kind].gate);
   return { page, asked, dialogs };
 }
-type Card = { every: boolean; question: number; questionText: string; button: boolean; figures: number; figuresShown: boolean; forget: boolean; credit: string; note: number; termsLinks: number };
+type Card = { every: boolean; notice: boolean; noticeText: string; question: number; questionText: string; button: boolean; figures: number; figuresShown: boolean; forget: boolean; credit: string; note: number; termsLinks: number };
 /** What the gate shows a reader. */
 async function card(page: Page, kind: Kind): Promise<Card> {
   const g = page.locator(KINDS[kind].gate);
@@ -91,6 +92,9 @@ async function card(page: Page, kind: Kind): Promise<Card> {
   const ids = ((await g.getAttribute("data-sid-ids")) ?? "").split(",").filter((x) => x !== "");
   return {
     every: ids.length > 0 && n === ids.length,
+    // the licence notice with the figures: in the card, in view, no click needed
+    notice: n > 0 && (await g.locator(".sid-figures > p.sid-notice").isVisible()) && (await g.locator(".sid-figures > p.tile__licence").isVisible()),
+    noticeText: n === 0 ? "" : (await g.locator(".sid-figures > p.sid-notice").innerText()).trim(),
     question: await g.locator(".sid-gate__q").count(),
     // the rendered words beside the button (a hidden button has none)
     questionText: (await g.locator(".sid-gate__accept").innerText()).trim(),
@@ -130,6 +134,8 @@ describe("the acceptance is given once and remembered", () => {
     const t0 = Date.now();
     await page.locator(`${KINDS.motorway.gate} .sid-gate__btn`).click();
     const after = await figuresBy(page, "motorway");
+    expect(after.notice).toBe(true);
+    expect(after.noticeText).toContain("Sie haben den Nutzungsbedingungen (Abschnitt 2, Lkw-Stellplätze) zugestimmt.");
     expect(after).toMatchObject({ question: 0, button: false, figures: SID_SITES.length, figuresShown: true, forget: true, credit: SID_CREDIT.text, note: 1, termsLinks: 1 });
     expect(asked).toHaveLength(1);
     expect(asked[0]).toMatchObject({ road: "A7", accept: SID_ACCEPT });
@@ -166,6 +172,11 @@ describe("the acceptance is given once and remembered", () => {
         const { page, asked, dialogs } = await load(ctx, kind, lang);
         const c = await figuresBy(page, kind);
         const where = `${kind} ${lang}`;
+        // the licence notice beside the figures: the accepted terms (linked) and the terms' own purpose sentence
+        expect(c.notice, where).toBe(true);
+        expect(c.noticeText, where).toContain(TERMS[lang].items[0]![1]);
+        expect(c.noticeText, where).toContain(BLOCKS_COPY[lang].sid.accepted.split("{terms}")[0]!.trim());
+        expect(await page.locator(`${KINDS[kind].gate} .sid-figures > p.sid-notice a[href$='/terms#sid']`).isVisible(), where).toBe(true);
         expect(c, where).toMatchObject({ every: true, question: 0, button: false, figuresShown: true, forget: true, credit: SID_CREDIT.text, note: 1, termsLinks: 1 });
         // not a word of the question is left in the card
         expect(c.questionText, where).toBe("");

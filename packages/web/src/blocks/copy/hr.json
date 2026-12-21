@@ -1916,6 +1916,7 @@
     "loading": "Učitavanje popunjenosti …",
     "remember": "Vaš preglednik pamti prihvaćanje na ovom uređaju.",
     "forget": "Zaboravi moje prihvaćanje",
+    "accepted": "Prihvatili ste {terms} (odjeljak 2, parkiranje kamiona).",
     "notice": "Popunjenost parkirališta za kamione: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Podaci mogu biti netočni, nepotpuni ili zastarjeli; bez jamstva. Vrijede uvjete korištenja ViaFreija, odjeljak 2: {url}"
   },
   "pager": {

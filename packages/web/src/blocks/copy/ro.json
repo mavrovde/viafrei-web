@@ -1916,6 +1916,7 @@
     "loading": "Se încarcă gradul de ocupare …",
     "remember": "Browserul dvs. reține acceptarea pe acest dispozitiv.",
     "forget": "Uită acceptarea mea",
+    "accepted": "Ați acceptat {terms} (secțiunea 2, parcarea camioanelor).",
     "notice": "Gradul de ocupare al parcărilor pentru camioane: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Datele pot fi inexacte, incomplete sau depășite; fără garanție. Se aplică condițiile de utilizare ViaFrei, secțiunea 2: {url}"
   },
   "pager": {

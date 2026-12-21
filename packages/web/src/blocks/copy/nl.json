@@ -1868,6 +1868,7 @@
     "loading": "Bezetting laden …",
     "remember": "Uw browser onthoudt de aanvaarding op dit apparaat.",
     "forget": "Mijn aanvaarding vergeten",
+    "accepted": "U hebt de {terms} aanvaard (deel 2, vrachtwagenparkeren).",
     "notice": "Bezetting van vrachtwagenparkeerplaatsen: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. De gegevens kunnen onnauwkeurig, onvolledig of verouderd zijn; geen garantie. De gebruiksvoorwaarden van ViaFrei, deel 2, zijn van toepassing: {url}"
   },
   "pager": {

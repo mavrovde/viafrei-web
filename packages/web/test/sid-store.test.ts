@@ -17,8 +17,9 @@ import { Script, createContext } from "node:vm";
 import { all, first, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { SID_ACCEPT, SID_JS, SID_ROUTE, SID_STORE_JS, SID_STORE_KEY, sidGateHtml, sidRoadGateHtml, sidScript } from "../src/lib/sid.js";
+import { SID_ACCEPT, SID_JS, SID_ROUTE, SID_STORE_JS, SID_STORE_KEY, sidFiguresHtml, sidGateHtml, sidNoteHtml, sidPurposeHtml, sidRoadGateHtml, sidScript } from "../src/lib/sid.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { TERMS } from "../src/site/terms.js";
 
 type Store = { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void };
 type Mem = Store & { readonly map: Map<string, string> };
@@ -131,7 +132,8 @@ function gate(where: { at: string } | { road: string }, accept = SID_ACCEPT) {
 }
 type Gate = ReturnType<typeof gate>;
 
-const FIGURES = '<div class="sid-figures"><ul><li>17 frei</li></ul></div>';
+const FIGURES = '<div class="sid-figures"><ul><li>17 frei</li></ul><p class="pcard__note sid-notice">x</p></div>';
+const BARE = '<div class="sid-figures"><ul><li>17 frei</li></ul></div>';
 
 function page(o: { readonly gates: readonly Gate[]; readonly storage?: Store | null; readonly replies?: Reply[]; readonly prerendering?: boolean }) {
   const posted: Record<string, unknown>[] = [];
@@ -148,7 +150,8 @@ function page(o: { readonly gates: readonly Gate[]; readonly storage?: Store | n
         set innerHTML(v: string) {
           t.html = v;
           const cls = /^<div class="([^"]*)"/u.exec(v);
-          t.content.firstElementChild = cls === null ? null : { className: cls[1], html: v };
+          const has = (sel: string): object | null => (v.includes(sel === "li" ? "<li>" : sel === ".sid-notice" ? 'sid-notice"' : "\u0000") ? {} : null);
+          t.content.firstElementChild = cls === null ? null : { className: cls[1], html: v, querySelector: has };
         },
         content: t.content,
       };
@@ -425,6 +428,68 @@ describe("the gate's markup: the question apart, the way back hidden until the s
     const of = (k: "remember" | "forget") => LIVE_LANGS.map((l) => BLOCKS_COPY[l].sid[k]);
     expect(new Set(of("remember")).size).toBe(LIVE_LANGS.length);
     expect(new Set(of("forget")).size).toBe(LIVE_LANGS.length);
+  });
+});
+
+describe("no figure without the licence notice (owner 2026-12-22)", () => {
+  const row = { id: "sid:1", name: "Rastplatz Sidfeld", kind: "truck", occupancy: { state: "open", free: 17, total: 40 } };
+  const CREDIT = '<p class="credit">Quelle</p>';
+
+  it.each([...LIVE_LANGS])("%s: the figures' block carries the condition note, the accepted terms with their link and the terms' own purpose, before the source line", (lang) => {
+    const html = sidFiguresHtml(lang, [row], CREDIT);
+    expect(all(html, ".sid-figures li")).toHaveLength(1);
+    // the two sentences are the one source each: the ruling's note and the notice, whole
+    expect(html).toContain(sidNoteHtml(lang));
+    expect(html).toContain(sidPurposeHtml(lang));
+    const notice = all(html, ".sid-figures p.sid-notice");
+    expect(notice).toHaveLength(1);
+    const href = lang === "de" ? "/terms#sid" : `/${lang}/terms#sid`;
+    expect(text(first(notice[0]!, `a[href="${href}"]`)!)).toBe(BLOCKS_COPY[lang].sid.terms);
+    // the purpose is section 2 a) as the terms page publishes it, label and text, not a second wording
+    const [label, purpose] = TERMS[lang].items[0]!;
+    expect(label.trim()).not.toBe("");
+    expect(purpose.trim()).not.toBe("");
+    expect(text(first(notice[0]!, "strong")!)).toBe(label);
+    expect(text(notice[0]!)).toContain(purpose);
+    const [a, b] = BLOCKS_COPY[lang].sid.accepted.split("{terms}");
+    expect(text(notice[0]!)).toContain(a!.trim());
+    expect(text(notice[0]!)).toContain(b!.trim());
+    // inside the card's block, between the figures and their source line
+    expect(html.indexOf("sid-notice")).toBeGreaterThan(html.indexOf("</ul>"));
+    expect(html.indexOf("sid-notice")).toBeLessThan(html.indexOf(CREDIT));
+    expect(html.endsWith(`${CREDIT}</div>`)).toBe(true);
+  });
+
+  it("the German purpose is the terms' sentence on occupied space, free spaces and driving and rest times", () => {
+    const t = text(first(sidFiguresHtml("de", [row], ""), "p.sid-notice")!);
+    expect(t).toContain("Sie haben den Nutzungsbedingungen (Abschnitt 2, Lkw-Stellplätze) zugestimmt.");
+    expect(t).toContain("nur als Hilfsmittel, um belegten Parkraum zu erkennen");
+    expect(t).toContain("Lenk- und Ruhezeiten");
+  });
+
+  it("every language has its own accepted sentence, with the terms' slot", () => {
+    const xs = LIVE_LANGS.map((l) => BLOCKS_COPY[l].sid.accepted);
+    expect(new Set(xs).size).toBe(LIVE_LANGS.length);
+    for (const x of xs) expect(x.split("{terms}")).toHaveLength(2);
+  });
+
+  it("no figure, no notice (nothing is shown); and one function alone writes the figures' block", () => {
+    expect(sidFiguresHtml("de", [{ ...row, occupancy: null }], CREDIT)).toBe('<div class="sid-figures"></div>');
+    const src = readFileSync(new URL("../src/lib/sid.ts", import.meta.url), "utf8");
+    const writers = src.split("\n").filter((l) => l.includes('<div class="sid-figures">'));
+    expect(writers).toHaveLength(2);
+    expect(writers.filter((l) => l.includes("<ul")).every((l) => l.includes("${sidNoteHtml(lang)}") && l.includes("${sidPurposeHtml(lang)}"))).toBe(true);
+    expect(writers.filter((l) => l.includes("<ul"))).toHaveLength(1);
+  });
+
+  it("the script shows no block that lists a figure without the notice", async () => {
+    const g = gate({ road: "A7" });
+    const p = page({ gates: [g], storage: memory(), replies: [{ status: 200, body: BARE }] });
+    p.click(g.btn);
+    await p.settle();
+    expect(g.state.figures).toBeNull();
+    expect(g.state.text).toBe("");
+    expect(g.btn.hidden).toBe(false);
   });
 });
 

@@ -1868,6 +1868,7 @@
     "loading": "Loading occupancy …",
     "remember": "Your browser remembers the acceptance on this device.",
     "forget": "Forget my acceptance",
+    "accepted": "You have accepted the {terms} (section 2, truck parking).",
     "notice": "Truck-parking occupancy: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's terms of use, section 2, apply: {url}"
   },
   "pager": {

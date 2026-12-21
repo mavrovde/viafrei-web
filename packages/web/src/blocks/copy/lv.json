@@ -1916,6 +1916,7 @@
     "loading": "Ielādē noslodzi …",
     "remember": "Jūsu pārlūkprogramma šajā ierīcē atceras piekrišanu.",
     "forget": "Aizmirst manu piekrišanu",
+    "accepted": "Jūs esat piekritis {terms} (2. sadaļa, kravas automašīnu stāvēšana).",
     "notice": "Kravas automašīnu stāvvietu noslodze: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Dati var būt neprecīzi, nepilnīgi vai novecojuši; bez garantijas. Ir spēkā ViaFrei lietošanas noteikumiem, 2. sadaļa: {url}"
   },
   "pager": {

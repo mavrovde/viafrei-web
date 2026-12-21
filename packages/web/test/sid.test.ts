@@ -141,7 +141,7 @@ describe("#707: POST /fragment/sid", () => {
     // a stated full site is a figure (a state), not the empty block
     expect(all(sidFiguresHtml("de", [site("sid:1", "Voll", { free: 0, total: 40, state: "full" }, false)], ""), ".sid-figures li").length).toBe(1);
     // the copy holds no line for "no figure" or "failed" in any language
-    for (const lang of LANGS) expect(Object.keys(BLOCKS_COPY[lang].sid), lang).toEqual(["head", "button", "accept", "terms", "noScript", "loading", "remember", "forget", "notice"]);
+    for (const lang of LANGS) expect(Object.keys(BLOCKS_COPY[lang].sid), lang).toEqual(["head", "button", "accept", "terms", "noScript", "loading", "remember", "forget", "accepted", "notice"]);
   });
 
   it("#54 AC1 (ruling): each figure carries its reading time; a row without one shows none", () => {

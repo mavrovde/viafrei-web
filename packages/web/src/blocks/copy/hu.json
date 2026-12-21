@@ -1868,6 +1868,7 @@
     "loading": "Foglaltság betöltése …",
     "remember": "A böngészője megjegyzi az elfogadást ezen az eszközön.",
     "forget": "Elfogadásom elfelejtése",
+    "accepted": "Elfogadta a {terms} (2. szakasz, kamionparkolás).",
     "notice": "Kamionparkolók foglaltsága: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Az adatok pontatlanok, hiányosak vagy elavultak lehetnek; szavatosság nélkül. A ViaFrei felhasználási feltételeket, 2. szakasz, érvényesek: {url}"
   },
   "pager": {

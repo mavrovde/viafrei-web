@@ -1869,6 +1869,7 @@
     "loading": "Caricamento dell'occupazione …",
     "remember": "Il tuo browser ricorda l'accettazione su questo dispositivo.",
     "forget": "Dimentica la mia accettazione",
+    "accepted": "Hai accettato le {terms} (sezione 2, parcheggio camion).",
     "notice": "Occupazione dei parcheggi per camion: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. I dati possono essere imprecisi, incompleti o non aggiornati; nessuna garanzia. Si applicano le condizioni d'uso di ViaFrei, sezione 2: {url}"
   },
   "pager": {

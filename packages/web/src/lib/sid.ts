@@ -39,6 +39,7 @@ import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { parkingRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 import { cappedBody } from "./capped-body.js";
 import { SITE_ORIGIN } from "../site/endpoints.js";
+import { TERMS } from "../site/terms.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
@@ -151,6 +152,17 @@ export function sidNoteHtml(lang: Lang): string {
   return `${esc(a ?? "")}<a href="${esc(path)}">${esc(SITE_ORIGIN + path)}</a>${esc(b ?? "")}`;
 }
 
+/**
+ * The licence notice that stands with every figure (owner 2026-12-22: a returning visitor no longer sees the question,
+ * so the figures say under which terms they show): that the visitor accepted the terms' section 2, linked (the
+ * question's own link and words for the terms), and the purpose the terms give the figures, which is section 2 a)
+ * itself as the terms page publishes it (`TERMS[lang].items[0]`: its label and its text, no second wording).
+ */
+export function sidPurposeHtml(lang: Lang): string {
+  const [label, purpose] = TERMS[lang].items[0] ?? ["", ""];
+  return `<p class="pcard__note sid-notice">${withTerms(lang, BLOCKS_COPY[lang].sid.accepted)} <strong>${esc(label)}</strong> ${esc(purpose)}</p>`;
+}
+
 /** A row's reading time (the data steward's ruling on #54: the figures are a 5-minute snapshot, so their time shows). */
 function readingAt(lang: Lang, occ: unknown, now: Date): string {
   const at = isObj(occ) && typeof occ["observedAt"] === "string" ? new Date(occ["observedAt"]) : null;
@@ -159,13 +171,13 @@ function readingAt(lang: Lang, occ: unknown, now: Date): string {
 }
 
 /**
- * The fragment after the click: the asked sites' figures, each with its reading time, the ruling's condition note verbatim with the link to section 2, their
- * source lines. No figure: an empty block, nothing shown (no zero, no line saying so: #54 AC6).
+ * The fragment after the click: the asked sites' figures, each with its reading time, the ruling's condition note verbatim with the link to section 2, the
+ * licence notice (`sidPurposeHtml`: no figure is written without the two), their source lines. No figure: an empty block, nothing shown (no zero, no line saying so: #54 AC6).
  */
 export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string, now: Date = new Date()): string {
   const lines = rows.filter((x) => hasFigure(x["occupancy"])).map((x) => parkingRow(lang, "lorry", x).replace(/<\/li>$/u, `${readingAt(lang, x["occupancy"], now)}</li>`));
   if (lines.length === 0) return `<div class="sid-figures"></div>`;
-  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence">${sidNoteHtml(lang)}</p>${credits}</div>`;
+  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence">${sidNoteHtml(lang)}</p>${sidPurposeHtml(lang)}${credits}</div>`;
 }
 
 export type SidOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
@@ -257,6 +269,8 @@ function load(g, accept, auto) {
     t.innerHTML = html;
     var f = t.content.firstElementChild;
     if (!f || f.className !== "sid-figures") throw new Error("shape");
+    // no figure without its licence notice: a block that lists one and lacks the notice is not shown
+    if (f.querySelector("li") && !f.querySelector(".sid-notice")) throw new Error("notice");
     out.textContent = "";
     out.appendChild(f);
     b.hidden = true;

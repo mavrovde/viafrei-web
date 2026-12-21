@@ -1964,6 +1964,7 @@
     "loading": "Wczytywanie zajętości …",
     "remember": "Twoja przeglądarka zapamięta akceptację na tym urządzeniu.",
     "forget": "Zapomnij moją akceptację",
+    "accepted": "Zaakceptowano {terms} (sekcja 2, parkowanie ciężarówek).",
     "notice": "Zajętość parkingów dla ciężarówek: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Dane mogą być niedokładne, niepełne lub nieaktualne; bez gwarancji. Obowiązują warunki korzystania ViaFrei, sekcja 2: {url}"
   },
   "pager": {
