@@ -2086,6 +2086,25 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   );
 }
 
+/**
+ * The set's frame when its cards are read in the browser (`lib/place-cards-later.ts`): the heading and the page link a
+ * render of the cards carries, then each card of the order with its head (icon, title, the place and radius chip) and
+ * no data — the error sentence a page without script keeps, and the loading one the page's script shows while it asks
+ * the cards (`ask`, the fragment's address, on the section). Nothing is read for it; the neighbouring towns, a place's
+ * own card, are none of an object's area.
+ */
+export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label: string; readonly pageSlug?: string }): string {
+  const c = BLOCKS_COPY[lang].place;
+  const heading = esc(fill(c.headingNear, { place: "\u0000" })).replace("\u0000", () => nameHtml(o.label));
+  const share = o.pageSlug === undefined ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, o.pageSlug))}">${esc(c.pageLink)}</a></p>`;
+  const chipHref = o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
+  const later = `<p class="pcard__note pcard__laterjs">${esc(t(lang, "tile.errorNote"))}</p><p class="pcard__note pcard__laterloading" hidden>${esc(t(lang, "tile.loading"))}</p>`;
+  const body = PLACE_CARD_ORDER.filter((id) => id !== "neighbours")
+    .map((id) => withPlaceChip(lang, id, cardHtml(lang, id, c.title[id], later).replace(ASK_SLOT, ""), o.label, chipHref))
+    .join("");
+  return `<section class="place place--later" id="place-cards" aria-labelledby="place-title" data-vf-cards="${esc(ask)}"><h2 class="place__title" id="place-title">${heading}</h2>${share}<div class="place__cards">${body}</div></section>`;
+}
+
 /** A family the place map may draw a mark of (R1, R2, R5): never OpenStreetMap's or a register the ruling keeps off the map, never a share-alike database's. */
 function drawable(r: BlockRead, family: string | null): family is string {
   if (family === null || family === "" || /^osm|^tuc_|^lorry_(sevas|ivm)/u.test(family)) return false;

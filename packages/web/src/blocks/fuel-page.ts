@@ -34,6 +34,7 @@ import { berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from ".
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { areaLabelOf, CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN, LOCATION_PATH, nearItem, nearOf, nearSitesOf, whereaboutsOf, type NearSite, type Whereabouts } from "./charging-page.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "./place-cards.js";
+import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";
 import type { ObjectArea } from "../lib/object-area.js";
 import { addressText, distanceText, gemeindeOf, priceText, rulingLinesOf } from "./place-fuel.js";
 
@@ -244,10 +245,12 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
   const place = location === null ? null : gemeindeOf(location.data, { nearest: true });
   const label = areaLabelOf({ operator: r.station.brand, name: r.station.name, street: r.station.street }, town, raw);
-  const reads = await cardsBundleOf(api, lang, at, place, t);
+  // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): no bundle here
+  const later = cardsLater();
+  const reads = later ? undefined : await cardsBundleOf(api, lang, at, place, t);
   const nearRead = await nearReadOf(api.cache, lang, at, reads, t);
   const html = renderFuelPage(lang, raw, r.read, r.station, location, nearRead);
-  const area: ObjectArea = await placeCardsArea(api.cache, lang, at, label, { place, ...t, ...(reads === undefined ? {} : { reads }) });
+  const area: ObjectArea = later ? await cardsLaterArea({ lang, kind: "fuel", at, label }, place) : await placeCardsArea(api.cache, lang, at, label, { place, ...t, ...(reads === undefined ? {} : { reads }) });
   return { kind: "page", slug: raw, path: energyPath("fuel", lang, raw), head: energyHeadOf(html, "fuel", raw), area };
 }
 

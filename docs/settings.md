@@ -136,6 +136,9 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_PLACE_PAGE_CARDS_MS` | 1200 | 120–12000 | lib/place-page.ts `PLACE_PAGE_CARDS_MS` | How long a place page's first render waits for its cards before it renders them as loading (#1166). |
 | `WEB_PLACE_INDEX_RESERVE_MS` | 400 | 40–4000 | lib/place-page.ts `PLACE_INDEX_RESERVE_MS` | The part of the budget kept for the name index when the cards are late (the digest holds it in memory: no pool). |
 | `WEB_PLACE_CARDS_BUNDLE` | 1 | 0–1 | blocks/place-cards.ts `PLACE_CARDS_BUNDLE` (on at 1) | 1: the place, charging and station pages read their cards in one bundled read (`listPlaceCards`, viafrei-api 2.9.0 or later); 0: one read per card, as before (the rollback, no release needed, and the setting for an API older than 2.9.0). |
+| `WEB_PLACE_CARDS_LATER` | 1 | 0–1 | lib/place-cards-later.ts `cardsLater` (read per request) | 1: an object page's around cards (charging, fuel station, station, exit) are read in the browser from `/fragment/place-cards` for everyone but a verified search engine or AI assistant, whose document keeps them; 0: every document reads them, as before (the rollback, no release needed). |
+| `WEB_PLACE_CARDS_LATER_LABEL_MAX` | 200 | 20–2000 | lib/place-cards-later.ts `LABEL_MAX` | The most characters of the block heading's name `/fragment/place-cards` takes; a longer one is a 404. |
+| `WEB_PLACE_CARDS_LATER_EV_MAX` | 2000 | 200–8000 | lib/place-cards-later.ts `EV_MAX` | The most characters of a station page's charging filter `/fragment/place-cards` takes; a longer one is a 404. |
 | `WEB_CARDS_MIN_MS` | 250 | 25–2500 | lib/place-first.ts `CARDS_MIN_MS` | The least time the cards get, ms: a warm digest answers in well under 10. |
 | `WEB_PANEL_DEADLINE_MS` | 500 | 50–5000 | lib/fill.ts `PANEL_DEADLINE_MS` | A page panel's read deadline. |
 | `WEB_SEARCH_PAGE_TIMEOUT_MS` | 1500 | 150–15000 | lib/search-page.ts `SEARCH_PAGE_TIMEOUT_MS` | The search page's read deadline. |

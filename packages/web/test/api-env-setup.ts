@@ -7,6 +7,12 @@
 import { afterAll } from "vitest";
 import { startApiMockServer, type ApiMockServer } from "./api-mock-server.js";
 
+/**
+ * Owner 2026-12-21 (`lib/place-cards-later.ts`): the suite's page tests hold the document a verified crawler gets, the
+ * cards rendered in it, so the switch is off here unless a test names it (`test/place-cards-later.test.ts` turns it on).
+ */
+if (process.env["WEB_PLACE_CARDS_LATER"] === undefined) process.env["WEB_PLACE_CARDS_LATER"] = "0";
+
 let server: ApiMockServer | undefined;
 if (process.env["VIAFREI_API_URL"] === undefined) {
   server = await startApiMockServer();

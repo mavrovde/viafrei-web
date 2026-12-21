@@ -13,12 +13,14 @@ import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./stat
 import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads } from "../blocks/place-cards.js";
+import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationFactsOf, stationNameHtml, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml, type StationSections } from "../blocks/station-page.js";
 import { stationHeadOf } from "./station-head.js";
 import { boardFilterOf } from "../blocks/station-board-filter.js";
 import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
 import { linkedStationSlugs, OSM_STATION_MARKER, withLinkedOsmNotice } from "../blocks/osm-station-notice.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
+import { chargingFilterForward } from "./charging-filter.js";
 import { withRefreshHooks } from "./card-hooks.js";
 
 import { readBlock, type BlockRead } from "../blocks/common.js";
@@ -188,12 +190,14 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   const location = at === null ? Promise.resolve(null) : readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true });
   const placeOf = (x: BlockRead | null | undefined) => gemeindeOf(x?.data, { nearest: true });
   // bundled: the cards are one read, asked as soon as the point's Gemeinde is known; its nearby card is the station's own
-  const bundle = at === null || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : location.then(placeOf).then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
+  // owner 2026-12-21: anyone but a verified crawler gets the area cards in the browser (`lib/place-cards-later.ts`): no bundle here
+  const later = cardsLater();
+  const bundle = at === null || later || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : location.then(placeOf).then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
   const reading = readStationParts(api.cache, lang, a.slug, { ...t, at, eva: h.eva, filter, ev: chargingFilterOf(params), now, location, ...(bundle === undefined ? {} : { nearby: bundle.then((c) => c.nearby) }) });
   // the cards link the page of the station's Gemeinde from the one description of the point
   const place = bundle === undefined ? reading.then((x) => placeOf(x.location)) : location.then(placeOf);
   const areaOf = (point: string, reads?: PlaceCardReads): Promise<ObjectArea> => placeCardsArea(api.cache, lang, point, h.name, { ...t, place, open: STATION_CARDS_OPEN, ownStation: a.slug, chargingFilter: chargingFilterOf(params), ...(reads === undefined ? {} : { reads }), ...(api.now === undefined ? {} : { now: api.now() }) });
-  const area = stationArea(at, bundle, areaOf);
+  const area = at !== null && later ? cardsLaterArea({ lang, kind: "station", at, label: h.name, own: a.slug, ev: chargingFilterForward(params) }, place) : stationArea(at, bundle, areaOf);
   const cards = stationCards(lang, s, { page, meta, now, filter, params, api, slug: a.slug, reading, area });
   // its failure is the page body's to log and show (`streamedBlock`): marked handled here, so the time until the body
   // awaits it never makes it an unhandled rejection
