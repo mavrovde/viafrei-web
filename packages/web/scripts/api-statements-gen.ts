@@ -157,15 +157,38 @@ export function collectInputs(o: {
  * sent by the API lane): they run in the keepers' refresh, not on a request, so the request's latency class does not
  * bound them.
  */
+export type BackgroundFigures = {
+  readonly meanMs: number;
+  readonly p95Ms: number | null;
+  /** A budget set from the figures by hand, with its derivation in `budgetBasis`, where FACTOR times the mean would also pass the SQL a release replaced. */
+  readonly budgetMs?: number;
+  readonly budgetBasis?: string;
+};
 export type Background = {
   readonly measured: string;
-  readonly statements: Readonly<Record<string, { readonly meanMs: number; readonly p95Ms: number | null }>>;
+  readonly statements: Readonly<Record<string, BackgroundFigures>>;
 };
 export const NO_BACKGROUND: Background = { measured: "", statements: {} };
 
-/** A background statement's budget: FACTOR times its measured mean, at least its measured p95 and FLOOR_MS. */
-export function backgroundBudget(m: { readonly meanMs: number; readonly p95Ms: number | null }): number {
+/**
+ * A background statement's budget: its `budgetMs` when the fixture sets one (at least FLOOR_MS, at most the derived
+ * budget, so it can only tighten, with a `budgetBasis`),
+ * else FACTOR times its measured mean, at least its measured p95 and FLOOR_MS.
+ */
+export function backgroundBudget(m: BackgroundFigures): number {
   if (!(Number.isFinite(m.meanMs) && m.meanMs >= 0)) throw new Error(`a background mean must be a number of ms, got ${String(m.meanMs)}`);
+  if (m.budgetMs !== undefined) {
+    if (!(Number.isInteger(m.budgetMs) && m.budgetMs >= FLOOR_MS)) throw new Error(`a background budget must be a whole number of ms, at least ${String(FLOOR_MS)}, got ${String(m.budgetMs)}`);
+    if (m.budgetBasis === undefined || m.budgetBasis.trim() === "") throw new Error(`a background budget of ${String(m.budgetMs)} ms needs its budgetBasis`);
+    const derived = derivedBackgroundBudget(m);
+    if (m.budgetMs > derived) throw new Error(`a background budget may only tighten: ${String(m.budgetMs)} ms is above the derived ${String(derived)} ms`);
+    return m.budgetMs;
+  }
+  return derivedBackgroundBudget(m);
+}
+
+/** FACTOR times the measured mean, at least the measured p95 and FLOOR_MS. */
+function derivedBackgroundBudget(m: BackgroundFigures): number {
   return Math.max(FLOOR_MS, Math.ceil(FACTOR * m.meanMs), Math.ceil(m.p95Ms ?? 0));
 }
 

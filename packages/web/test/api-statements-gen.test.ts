@@ -96,6 +96,19 @@ describe("the background class (the API lane's kept-read statements, 2026-12-17)
     expect(backgroundBudget({ meanMs: 188, p95Ms: null })).toBe(564);
     expect(() => backgroundBudget({ meanMs: Number.NaN, p95Ms: 1 })).toThrow("a background mean must be a number of ms, got NaN");
     expect(() => backgroundBudget({ meanMs: -1, p95Ms: 1 })).toThrow("a background mean must be a number of ms, got -1");
+    expect(backgroundBudget({ meanMs: 41, p95Ms: 90, budgetMs: 60, budgetBasis: "derived" })).toBe(60);
+    expect(backgroundBudget({ meanMs: 41, p95Ms: 90, budgetMs: FLOOR_MS, budgetBasis: "derived" })).toBe(FLOOR_MS);
+    expect(() => backgroundBudget({ meanMs: 41, p95Ms: 90, budgetMs: FLOOR_MS - 1, budgetBasis: "derived" })).toThrow(
+      `a background budget must be a whole number of ms, at least ${String(FLOOR_MS)}, got ${String(FLOOR_MS - 1)}`,
+    );
+    expect(() => backgroundBudget({ meanMs: 41, p95Ms: 90, budgetMs: 60.5, budgetBasis: "derived" })).toThrow("got 60.5");
+    expect(() => backgroundBudget({ meanMs: 41, p95Ms: 90, budgetMs: 60 })).toThrow("a background budget of 60 ms needs its budgetBasis");
+    expect(() => backgroundBudget({ meanMs: 41, p95Ms: 90, budgetMs: 60, budgetBasis: " " })).toThrow("needs its budgetBasis");
+    expect(backgroundBudget({ meanMs: 41, p95Ms: 90, budgetMs: 123, budgetBasis: "derived" })).toBe(123);
+    expect(() => backgroundBudget({ meanMs: 41, p95Ms: 90, budgetMs: 124, budgetBasis: "derived" })).toThrow(
+      "a background budget may only tighten: 124 ms is above the derived 123 ms",
+    );
+    expect(() => backgroundBudget({ meanMs: 1, p95Ms: 200, budgetMs: 201, budgetBasis: "derived" })).toThrow("above the derived 200 ms");
   });
   it("a background name no endpoint lists (misspelt, renamed) is refused", () => {
     expect(() => derive({ ...bg, statements: { ...bg.statements, api_xx: { meanMs: 1, p95Ms: 1 } } })).toThrow("background statement api_xx: no endpoint lists it");
