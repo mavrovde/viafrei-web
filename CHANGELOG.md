@@ -2,6 +2,14 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.18.0](https://github.com/mavrovde/viafrei-web/compare/v0.17.5...v0.18.0) (2026-12-21)
+
+
+### Added
+
+* **cards:** object pages load their around cards in the browser; verified crawlers keep them in the document ([#283](https://github.com/mavrovde/viafrei-web/issues/283)) ([f033dbe](https://github.com/mavrovde/viafrei-web/commit/f033dbe930ad370666dfa641ad01c772d4c05371))
+* **seo:** attractive heads without digits, GasStation JSON-LD, discovery links and the road hub ([#281](https://github.com/mavrovde/viafrei-web/issues/281)) ([1a2a7bd](https://github.com/mavrovde/viafrei-web/commit/1a2a7bd9e94563d65efab0aee36589d593611ab1))
+
 ## [0.17.5](https://github.com/mavrovde/viafrei-web/compare/v0.17.4...v0.17.5) (2026-12-21)
 
 
