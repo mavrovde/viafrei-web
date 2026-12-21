@@ -93,7 +93,7 @@ describe("(a) a crawler, DNT and GPC are never located on the station index", ()
     const ip = await stationNearIp(headers({}), "de", { ...api(seen), geoipFile: undefined, geo });
     expect(ip.usedGeoIp).toBe(true);
     expect(ip.html).toContain(BLOCK);
-    expect(asked(seen).sort()).toEqual(["/v1/location?at=50.87500%2C6.17250&lang=de", "/v1/stations?at=50.87500%2C6.17250&radius_m=25000&limit=15&railway=true&lang=de"]);
+    expect(asked(seen).sort()).toEqual(["/v1/location?at=50.87500%2C6.17250&lang=de", "/v1/stations?at=50.87500%2C6.17250&radius_m=25000&limit=24&railway=true&lang=de"]);
   });
 });
 
@@ -128,7 +128,7 @@ describe("(b) the near list is private, never kept by a shared cache, and carrie
     expect((await stationNearRoute(post({ at: "pt:50.876543,6.170123", lang: "de" }), api(seen))).status).toBe(200);
     expect((await stationNearRoute(post({ at: "slug:aachen", lang: "en" }), api(seen))).status).toBe(200);
     const paths = asked(seen);
-    expect(paths.filter((p) => p.startsWith("/v1/stations?")).sort()).toEqual(["/v1/stations?at=50.87500%2C6.17250&radius_m=25000&limit=15&railway=true&lang=de", "/v1/stations?at=50.93333%2C6.95000&radius_m=25000&limit=15&railway=true&lang=en"]);
+    expect(paths.filter((p) => p.startsWith("/v1/stations?")).sort()).toEqual(["/v1/stations?at=50.87500%2C6.17250&radius_m=25000&limit=24&railway=true&lang=de", "/v1/stations?at=50.93333%2C6.95000&radius_m=25000&limit=24&railway=true&lang=en"]);
     expect(paths).toContain("/v1/places/aachen/overview?lang=en");
     expect(seen.join(" ")).not.toContain("876543");
   });
