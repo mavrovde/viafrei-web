@@ -11,6 +11,9 @@ import { withAgentClass } from "../src/lib/agent-class.js";
 import { areaError } from "../src/lib/object-area.js";
 import { cardsLater, cardsLaterArea, cardsLaterAskOf, cardsLaterQuery, PLACE_CARDS_LATER_PATH, placeCardsLaterRoute, placeCardsLaterScript, type CardsLaterAsk } from "../src/lib/place-cards-later.js";
 import { PLACE_CARD_ORDER } from "../src/blocks/place-cards.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { t } from "../src/i18n/index.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
 import { GET, ALL } from "../src/pages/fragment/place-cards.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
 
@@ -62,7 +65,14 @@ describe("the ask's address", () => {
 });
 
 describe("the frames", () => {
-  it("every card's head and chip, the place link, no data and no read; the error sentence without script, the loading one hidden", async () => {
+  it("the no-script sentence in every language: its own words, never the error sentence", () => {
+    for (const lang of LIVE_LANGS) {
+      const s = BLOCKS_COPY[lang].place.laterNoScript;
+      expect(s, lang).toMatch(/JavaScript/u);
+      expect(s, lang).not.toBe(t(lang, "tile.errorNote"));
+    }
+  });
+  it("every card's head and chip, the place link, no data and no read; the no-script sentence, the loading and error ones hidden", async () => {
     const area = await cardsLaterArea(ASK, { label: "Köln", slug: "koeln" });
     if (area.kind !== "ok") throw new Error(area.kind);
     const h = area.html;
@@ -71,8 +81,11 @@ describe("the frames", () => {
     for (const id of PLACE_CARD_ORDER.filter((x) => x !== "neighbours")) expect(h).toContain(`id="pcard-${id}"`);
     expect(h).not.toContain('id="pcard-neighbours"');
     expect(h).toContain('href="/de/place/koeln"');
-    expect(h).toContain("pcard__laterjs");
+    // without script the frames say that the cards need it, never that a source failed: nothing was asked yet
+    expect(h).toContain(`pcard__laterjs">${BLOCKS_COPY.de.place.laterNoScript}</p>`);
     expect(h).toContain('pcard__laterloading" hidden');
+    expect(h).toContain('pcard__latererror" hidden');
+    expect(h.match(/class="pcard__note pcard__laterjs"/gu)?.length).toBe(PLACE_CARD_ORDER.length - 1);
     // no data: no freshness sign, no credit line, no fuel slot asked before the cards
     expect(h).not.toMatch(/class="fresh |credit|pcard__fuelslot|pcard__ask/u);
   });

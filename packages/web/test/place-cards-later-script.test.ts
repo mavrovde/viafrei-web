@@ -18,6 +18,7 @@ function page(replies: Reply[], o: { readonly hiddenCard?: boolean } = {}) {
   const timers: (() => void)[] = [];
   const loading: El = { id: "", hidden: true };
   const nojs: El = { id: "", hidden: false };
+  const error: El = { id: "", hidden: true };
   const warnings: El = { id: "pcard-warnings", hidden: o.hiddenCard === true };
   // the cards the swapped-in section holds, by id
   const swapped = new Map<string, El>([["pcard-warnings", { id: "pcard-warnings", hidden: false }], ["pcard-roads", { id: "pcard-roads", hidden: false }]]);
@@ -27,7 +28,7 @@ function page(replies: Reply[], o: { readonly hiddenCard?: boolean } = {}) {
     isConnected: true,
     parentNode: parent,
     getAttribute: (k: string) => (k === "data-vf-cards" ? "lang=de&kind=fuel&at=50.94130%2C6.95810&label=X" : null),
-    querySelectorAll: (sel: string) => (sel === ".pcard__laterloading" ? [loading] : sel === ".pcard__laterjs" ? [nojs] : sel === "article.pcard[hidden]" ? [warnings].filter((e) => e.hidden) : []),
+    querySelectorAll: (sel: string) => (sel === ".pcard__laterloading" ? [loading] : sel === ".pcard__laterjs" ? [nojs] : sel === ".pcard__latererror" ? [error] : sel === "article.pcard[hidden]" ? [warnings].filter((e) => e.hidden) : []),
     set outerHTML(v: string) {
       html = v;
     },
@@ -63,7 +64,7 @@ function page(replies: Reply[], o: { readonly hiddenCard?: boolean } = {}) {
   const settle = async () => {
     for (let i = 0; i < 20; i++) await Promise.resolve();
   };
-  return { events, fetched, timers, loading, nojs, swapped, html: () => html, settle };
+  return { events, fetched, timers, loading, nojs, error, swapped, html: () => html, settle };
 }
 
 const ANSWER = '<section class="place" id="place-cards"><article class="pcard" id="pcard-warnings"></article></section>';
@@ -82,6 +83,8 @@ describe("the cards' script, run", () => {
   it("a 5xx is asked again after each wait, then the error sentence; nothing swapped, no event", async () => {
     const p = page([]);
     await p.settle();
+    // asking: the loading sentence alone
+    expect([p.loading.hidden, p.nojs.hidden, p.error.hidden]).toEqual([false, true, true]);
     for (let i = 0; i < RETRY_WAITS_MS.length; i++) {
       expect(p.timers).toHaveLength(i + 1);
       p.timers[i]!();
@@ -90,7 +93,7 @@ describe("the cards' script, run", () => {
     expect(p.fetched).toHaveLength(RETRY_WAITS_MS.length + 1);
     expect(p.html()).toBeNull();
     expect(p.events).toEqual([]);
-    expect([p.loading.hidden, p.nojs.hidden]).toEqual([true, false]);
+    expect([p.loading.hidden, p.nojs.hidden, p.error.hidden], "the error sentence alone, the no-script sentence gone").toEqual([true, true, false]);
   });
 
   it("a 4xx, or an answer of the wrong shape or with a script, is not asked again and leaves the error sentence", async () => {
@@ -101,7 +104,7 @@ describe("the cards' script, run", () => {
       expect(p.timers).toHaveLength(0);
       expect(p.html()).toBeNull();
       expect(p.events).toEqual([]);
-      expect([p.loading.hidden, p.nojs.hidden]).toEqual([true, false]);
+      expect([p.loading.hidden, p.nojs.hidden, p.error.hidden], "the error sentence alone, the no-script sentence gone").toEqual([true, true, false]);
     }
   });
 });

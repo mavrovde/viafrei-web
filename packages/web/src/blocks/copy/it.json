@@ -859,6 +859,7 @@
   "place": {
     "heading": "Per {place}",
     "headingNear": "Vicino a {place}",
+    "laterNoScript": "Per caricare queste schede serve JavaScript su questa pagina.",
     "pageLink": "Pagina di questo luogo",
     "ring": "entro {d}",
     "error": "Al momento non leggibile — qui preferiamo non mostrare nulla piuttosto che qualcosa di sbagliato.",

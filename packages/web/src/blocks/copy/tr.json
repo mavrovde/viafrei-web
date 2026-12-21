@@ -858,6 +858,7 @@
   "place": {
     "heading": "{place} için",
     "headingNear": "{place} yakınında",
+    "laterNoScript": "Bu kartları yüklemek için bu sayfada JavaScript gerekir.",
     "pageLink": "Bu yerin sayfası",
     "ring": "{d} yarıçapında",
     "error": "Şu anda okunamıyor — yanlış bir şey göstermek yerine hiçbir şey göstermiyoruz.",

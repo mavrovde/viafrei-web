@@ -859,6 +859,7 @@
   "place": {
     "heading": "Pour {place}",
     "headingNear": "Près de {place}",
+    "laterNoScript": "Le chargement de ces cartes nécessite JavaScript sur cette page.",
     "pageLink": "Page de ce lieu",
     "ring": "dans un rayon de {d}",
     "error": "Illisible pour le moment — nous n’affichons rien ici plutôt que quelque chose de faux.",

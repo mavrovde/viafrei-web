@@ -886,6 +886,7 @@
   "place": {
     "heading": "Vieta: {place}",
     "headingNear": "Netālu: {place}",
+    "laterNoScript": "Lai ielādētu šīs kartītes, šajā lapā vajadzīgs JavaScript.",
     "pageLink": "Šīs vietas lapa",
     "ring": "{d} rādiusā",
     "error": "Pašlaik nav nolasāms — labāk šeit nerādām neko, nekā kaut ko nepareizu.",

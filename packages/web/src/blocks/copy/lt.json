@@ -909,6 +909,7 @@
   "place": {
     "heading": "Vietovė: {place}",
     "headingNear": "Netoli: {place}",
+    "laterNoScript": "Šioms kortelėms įkelti šiame puslapyje reikia JavaScript.",
     "pageLink": "Šios vietos puslapis",
     "ring": "{d} spinduliu",
     "error": "Šiuo metu neįskaitoma — verčiau čia nerodome nieko, nei ką nors neteisingo.",

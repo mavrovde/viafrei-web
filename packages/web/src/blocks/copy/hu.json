@@ -858,6 +858,7 @@
   "place": {
     "heading": "Hely: {place}",
     "headingNear": "{place} közelében",
+    "laterNoScript": "A kártyák betöltéséhez JavaScript szükséges ezen az oldalon.",
     "pageLink": "A hely oldala",
     "ring": "{d} körzetben",
     "error": "Most nem olvasható — inkább nem mutatunk itt semmit, mint valami hibásat.",

@@ -893,6 +893,7 @@
   "place": {
     "heading": "Pro místo {place}",
     "headingNear": "Poblíž: {place}",
+    "laterNoScript": "Načtení těchto karet vyžaduje na této stránce JavaScript.",
     "pageLink": "Stránka tohoto místa",
     "ring": "v okruhu {d}",
     "error": "Teď nečitelné — raději tu neukážeme nic než něco chybného.",

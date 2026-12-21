@@ -2212,7 +2212,7 @@ export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label
   const heading = esc(fill(c.headingNear, { place: "\u0000" })).replace("\u0000", () => nameHtml(o.label));
   const share = o.pageSlug === undefined ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, o.pageSlug))}">${esc(c.pageLink)}</a></p>`;
   const chipHref = o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
-  const later = `<p class="pcard__note pcard__laterjs">${esc(t(lang, "tile.errorNote"))}</p><p class="pcard__note pcard__laterloading" hidden>${esc(t(lang, "tile.loading"))}</p>`;
+  const later = `<p class="pcard__note pcard__laterjs">${esc(c.laterNoScript)}</p><p class="pcard__note pcard__laterloading" hidden>${esc(t(lang, "tile.loading"))}</p><p class="pcard__note pcard__latererror" hidden>${esc(t(lang, "tile.errorNote"))}</p>`;
   const body = PLACE_CARD_ORDER.filter((id) => id !== "neighbours")
     // the town's cards (`TOWN_CARD_IDS`) wear the town's chip, as the cards that replace them will
     .map((id) => withPlaceChip(lang, id, cardHtml(lang, id, c.title[id], later).replace(ASK_SLOT, ""), o.town !== undefined && (TOWN_CARD_IDS as readonly PlaceCardId[]).includes(id) ? o.town : o.label, chipHref))

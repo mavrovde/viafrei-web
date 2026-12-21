@@ -909,6 +909,7 @@
   "place": {
     "heading": "Lokalita: {place}",
     "headingNear": "V blízkosti: {place}",
+    "laterNoScript": "Načítanie týchto kariet vyžaduje na tejto stránke JavaScript.",
     "pageLink": "Stránka pre toto miesto",
     "ring": "do {d}",
     "error": "Teraz sa nedá načítať – radšej tu neukážeme nič, ako niečo nesprávne.",

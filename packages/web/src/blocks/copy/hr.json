@@ -886,6 +886,7 @@
   "place": {
     "heading": "Za: {place}",
     "headingNear": "U blizini: {place}",
+    "laterNoScript": "Za učitavanje ovih kartica na ovoj stranici potreban je JavaScript.",
     "pageLink": "Stranica za ovo mjesto",
     "ring": "u krugu od {d}",
     "error": "Trenutačno nečitljivo — ovdje radije ne pokazujemo ništa nego nešto pogrešno.",
