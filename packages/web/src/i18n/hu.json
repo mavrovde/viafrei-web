@@ -1239,6 +1239,17 @@
     "how": "A listából választott hely, cím vagy pont lesz a helye minden oldalon; egy autópálya, egy állomás vagy egy oldal megnyílik. Az Enter az egész webhelyen keres.",
     "makeMine": "Legyen ez a helyem"
   },
+  "roadPages": {
+    "title": "Szövetségi és tartományi utak: lezárások, útépítés – ViaFrei",
+    "description": "Minden szövetségi és tartományi út érvényes vagy az elmúlt hét napban véget ért lezárásokkal és útépítéssel, tartományonként – mindegyik saját oldallal és térképpel.",
+    "h1": "Utak lezárásokkal és útépítéssel",
+    "lead": "Szövetségi és tartományi utak, ahol most érvényes valami, vagy az elmúlt hét napban ért véget.",
+    "federal": "Szövetségi utak",
+    "crumb": "Utak",
+    "landLink": "Utak jelentésekkel: {land}",
+    "landNone": "Jelenleg egyetlen tartományi úton sincs jelentés: {land}.",
+    "all": "Minden út"
+  },
   "statePages": {
     "title": "Német tartományok: autópályák most, városok – ViaFrei",
     "description": "Mind a 16 német szövetségi tartomány egy pillantásra: lezárások, dugók és útépítések az autópályákon most, terület, főváros, szomszédos tartományok és a legnagyobb városok.",

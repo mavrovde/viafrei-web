@@ -1239,6 +1239,17 @@
     "how": "Un lugar, una dirección o un punto de la lista pasa a ser su lugar en todas las páginas; una autopista, una estación o una página se abre. Intro busca en todo el sitio.",
     "makeMine": "Convertir en mi lugar"
   },
+  "roadPages": {
+    "title": "Carreteras federales y regionales: cortes, obras – ViaFrei",
+    "description": "Todas las carreteras federales y regionales con cortes y obras vigentes o terminadas en los últimos siete días, por estado federado – cada una con su página y mapa.",
+    "h1": "Carreteras con cortes y obras",
+    "lead": "Carreteras federales y regionales con algo vigente ahora o terminado en los últimos siete días.",
+    "federal": "Carreteras federales",
+    "crumb": "Carreteras",
+    "landLink": "Carreteras con avisos en {land}",
+    "landNone": "Ahora no hay ningún aviso en las carreteras regionales de {land}.",
+    "all": "Todas las carreteras"
+  },
   "statePages": {
     "title": "Estados federados: autopistas ahora, ciudades – ViaFrei",
     "description": "Los 16 estados federados de Alemania de un vistazo: cierres, atascos y obras en las autopistas ahora, superficie, capital, estados vecinos y ciudades más grandes.",

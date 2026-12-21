@@ -1703,6 +1703,7 @@
     "stationsHead": "Kolodvori s najviše otkazivanja i kašnjenja",
     "stationsNone": "Nijedan kolodvor u {land} trenutno nema otkazivanja ni kašnjenja u sljedećem satu.",
     "stationsAll": "Svi kolodvori u {land}",
+    "roadsAll": "Ceste s obavijestima u {land}",
     "akd": {
       "head": "Kratkoročno planirani radovi na cesti (planiranje Autobahn GmbH)",
       "planned": "planirano {span}",

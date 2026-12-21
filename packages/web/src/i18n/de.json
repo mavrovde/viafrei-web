@@ -1239,6 +1239,17 @@
     "how": "Ein Ort, eine Adresse oder ein Punkt aus der Liste wird Ihr Ort auf allen Seiten; eine Autobahn, ein Bahnhof oder eine Seite öffnet sich. Enter durchsucht die ganze Seite.",
     "makeMine": "Als meinen Ort merken"
   },
+  "roadPages": {
+    "title": "Bundes- und Landesstraßen: Sperrungen, Baustellen – ViaFrei",
+    "description": "Alle Bundes- und Landesstraßen mit Sperrungen und Baustellen in Kraft oder in den letzten sieben Tagen beendet, nach Land – jede mit eigener Seite und Karte.",
+    "h1": "Straßen mit Sperrungen und Baustellen",
+    "lead": "Bundes- und Landesstraßen, auf denen gerade etwas gilt oder in den letzten sieben Tagen endete.",
+    "federal": "Bundesstraßen",
+    "crumb": "Straßen",
+    "landLink": "Straßen mit Meldungen in {land}",
+    "landNone": "Gerade ist auf keiner Landesstraße in {land} etwas gemeldet.",
+    "all": "Alle Straßen"
+  },
   "statePages": {
     "title": "Bundesländer: Autobahnen jetzt, Städte und Fakten – ViaFrei",
     "description": "Alle 16 Bundesländer auf einen Blick: Vollsperrungen, Staus und Baustellen auf den Autobahnen jetzt, Fläche, Hauptstadt, Nachbarländer und größte Städte.",

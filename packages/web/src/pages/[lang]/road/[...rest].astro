@@ -1,12 +1,19 @@
 ---
-/** `/<lang>/road/<id>` — one Bundes- or Landesstraße's page (#1027): 301 for another spelling of its id, 404 for no road page, 503 when the digest (or, behind the API) does not answer. */
+/**
+ * `/<lang>/road` — the road hub (`layouts/RoadIndexPage.astro`; `?land=<key>` one Land's part), from the road catalogue
+ * the road sitemap reads; 503 when it does not answer. `/<lang>/road/<id>` — one Bundes- or Landesstraße's page
+ * (#1027): 301 for another spelling of its id, 404 for no road page, 503 when the API does not answer.
+ */
 import RoadPage from "../../../layouts/RoadPage.astro";
+import RoadIndexPage from "../../../layouts/RoadIndexPage.astro";
 import { isLang } from "../../../i18n/index.js";
 import { readEnv } from "../../../lib/env.js";
 import { unavailableAnswer } from "../../../lib/degraded.js";
 import { resolveRoadPageFromApi } from "../../../blocks/road-page.js";
 import { siteApiCache } from "../../../home/from-api.js";
 import { withinBudget } from "../../../lib/page-budget.js";
+import { readCatalogue } from "../../../lib/sitemap-api.js";
+import { roadIndexLand } from "../../../lib/road-index.js";
 
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
@@ -15,10 +22,13 @@ const rest = Astro.params["rest"] ?? "";
 // the page from viafrei-api's listRoadSituations, within the request's budget (#1166, #1310): a person's two seconds, a
 // verified crawler's own, so a crawler waits behind a full limiter instead of being refused at a person's deadline
 const { timeoutMs } = withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
-const a = await resolveRoadPageFromApi(lang, rest, siteApiCache(env.apiUrl), { timeoutMs });
-if (a.kind === "missing") return Astro.rewrite("/404");
-if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
-if (a.kind === "redirect") return Astro.redirect(a.to, 301);
+const params = new URL(Astro.request.url).searchParams;
+const rows = rest === "" ? await readCatalogue(siteApiCache(env.apiUrl), "roads", timeoutMs) : undefined;
+if (rows === null) return unavailableAnswer(lang, Astro.request);
+const a = rest === "" ? null : await resolveRoadPageFromApi(lang, rest, siteApiCache(env.apiUrl), { timeoutMs });
+if (a?.kind === "missing") return Astro.rewrite("/404");
+if (a?.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
+if (a?.kind === "redirect") return Astro.redirect(a.to, 301);
 ---
 
-<RoadPage lang={lang} id={a.id} head={a.head} />
+{a === null ? <RoadIndexPage lang={lang} ids={(rows ?? []).map((r) => r.slug)} land={roadIndexLand(params)} variant={params.size > 0} /> : <RoadPage lang={lang} id={a.id} head={a.head} />}

@@ -1659,6 +1659,7 @@
     "stationsHead": "A legtöbb kimaradással és késéssel érintett állomások",
     "stationsNone": "{land} területén most egyik állomáson sincs kimaradás vagy késés a következő órában.",
     "stationsAll": "Minden állomás itt: {land}",
+    "roadsAll": "Utak jelentésekkel: {land}",
     "akd": {
       "head": "Rövid távon tervezett útfelújítások (az Autobahn GmbH tervezése)",
       "planned": "tervezett: {span}",

@@ -1239,6 +1239,17 @@
     "how": "Vieta, adresas ar taškas iš sąrašo tampa jūsų vieta visuose puslapiuose; greitkelis, stotis ar puslapis atsidaro. Enter ieško visoje svetainėje.",
     "makeMine": "Padaryti tai mano vieta"
   },
+  "roadPages": {
+    "title": "Federaliniai ir žemių keliai: uždarymai, darbai – ViaFrei",
+    "description": "Visi federaliniai ir žemių keliai su galiojančiais ar per paskutines septynias dienas pasibaigusiais uždarymais ir darbais, pagal žemes – kiekvienas su puslapiu ir žemėlapiu.",
+    "h1": "Keliai su uždarymais ir darbais",
+    "lead": "Federaliniai ir žemių keliai, kuriuose dabar kas nors galioja arba baigėsi per paskutines septynias dienas.",
+    "federal": "Federaliniai keliai",
+    "crumb": "Keliai",
+    "landLink": "Keliai su pranešimais: {land}",
+    "landNone": "Šiuo metu nė viename žemės kelyje nieko nepranešta: {land}.",
+    "all": "Visi keliai"
+  },
   "statePages": {
     "title": "Vokietijos žemės: greitkeliai dabar, miestai – ViaFrei",
     "description": "Visos 16 Vokietijos federalinių žemių: uždarymai, spūstys ir kelio darbai greitkeliuose dabar, plotas, sostinė, kaimyninės žemės ir didžiausi miestai.",

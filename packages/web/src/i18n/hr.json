@@ -1239,6 +1239,17 @@
     "how": "Mjesto, adresa ili točka s popisa postaje vaše mjesto na svim stranicama; autocesta, kolodvor ili stranica se otvara. Enter pretražuje cijelu stranicu.",
     "makeMine": "Postavi kao moje mjesto"
   },
+  "roadPages": {
+    "title": "Savezne i zemaljske ceste: zatvaranja, radovi – ViaFrei",
+    "description": "Sve savezne i zemaljske ceste sa zatvaranjima i radovima na snazi ili završenima u posljednjih sedam dana, po saveznim zemljama – svaka sa svojom stranicom i kartom.",
+    "h1": "Ceste sa zatvaranjima i radovima",
+    "lead": "Savezne i zemaljske ceste na kojima sada nešto vrijedi ili je završilo u posljednjih sedam dana.",
+    "federal": "Savezne ceste",
+    "crumb": "Ceste",
+    "landLink": "Ceste s obavijestima u {land}",
+    "landNone": "Trenutačno nema obavijesti ni na jednoj zemaljskoj cesti u {land}.",
+    "all": "Sve ceste"
+  },
   "statePages": {
     "title": "Njemačke savezne zemlje: autoceste sada, gradovi – ViaFrei",
     "description": "Svih 16 njemačkih saveznih zemalja na jednom mjestu: zatvaranja, gužve i radovi na autocestama sada, površina, glavni grad, susjedne zemlje i najveći gradovi.",

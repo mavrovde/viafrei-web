@@ -1710,6 +1710,7 @@
     "stationsHead": "Nádraží s nejvíce zrušenými a zpožděnými spoji",
     "stationsNone": "Žádné nádraží v {land} teď nemá zrušené ani zpožděné spoje v příští hodině.",
     "stationsAll": "Všechna nádraží v {land}",
+    "roadsAll": "Silnice s hlášeními v {land}",
     "akd": {
       "head": "Krátkodobě plánované práce na silnici (plán Autobahn GmbH)",
       "planned": "plánováno {span}",

@@ -1239,6 +1239,17 @@
     "how": "Een plaats, een adres of een punt uit de lijst wordt uw plaats op elke pagina; een snelweg, een station of een pagina wordt geopend. Enter doorzoekt de hele site.",
     "makeMine": "Maak dit mijn plaats"
   },
+  "roadPages": {
+    "title": "Bondswegen en deelstaatwegen: afsluitingen, werk – ViaFrei",
+    "description": "Alle bonds- en deelstaatwegen met afsluitingen en wegwerkzaamheden die gelden of in de laatste zeven dagen eindigden, per deelstaat – elk met een eigen pagina en kaart.",
+    "h1": "Wegen met afsluitingen en werkzaamheden",
+    "lead": "Bonds- en deelstaatwegen waar nu iets geldt of dat in de laatste zeven dagen eindigde.",
+    "federal": "Bondswegen",
+    "crumb": "Wegen",
+    "landLink": "Wegen met meldingen in {land}",
+    "landNone": "Er is nu op geen enkele deelstaatweg in {land} iets gemeld.",
+    "all": "Alle wegen"
+  },
   "statePages": {
     "title": "Duitse deelstaten: snelwegen nu, steden, feiten – ViaFrei",
     "description": "Alle 16 Duitse deelstaten in één oogopslag: afsluitingen, files en wegwerkzaamheden op de snelwegen nu, oppervlakte, hoofdstad, buurdeelstaten en grootste steden.",

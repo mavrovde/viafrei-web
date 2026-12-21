@@ -1239,6 +1239,17 @@
     "how": "Listeden bir yer, adres veya nokta tüm sayfalarda yeriniz olur; bir otoyol, istasyon veya sayfa açılır. Enter tüm sitede arar.",
     "makeMine": "Bunu yerim yap"
   },
+  "roadPages": {
+    "title": "Federal ve eyalet yolları: kapanmalar, yol çalışmaları – ViaFrei",
+    "description": "Yürürlükte olan ya da son yedi günde biten kapanma ve yol çalışmaları olan tüm federal ve eyalet yolları, eyalete göre – her biri kendi sayfası ve haritasıyla.",
+    "h1": "Kapanma ve yol çalışması olan yollar",
+    "lead": "Şu anda bir şeyin geçerli olduğu ya da son yedi günde bittiği federal ve eyalet yolları.",
+    "federal": "Federal yollar",
+    "crumb": "Yollar",
+    "landLink": "{land} içinde bildirim olan yollar",
+    "landNone": "Şu anda {land} içinde hiçbir eyalet yolunda bildirim yok.",
+    "all": "Tüm yollar"
+  },
   "statePages": {
     "title": "Almanya eyaletleri: otobanlar şimdi, şehirler – ViaFrei",
     "description": "Almanya'nın 16 eyaleti bir bakışta: otobanlarda şu anki kapanışlar, trafik sıkışıklıkları ve yol çalışmaları, yüzölçümü, başkent, komşu eyaletler ve en büyük şehirler.",

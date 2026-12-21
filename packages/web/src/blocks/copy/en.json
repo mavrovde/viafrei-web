@@ -1659,6 +1659,7 @@
     "stationsHead": "Stations with the most cancellations and delays",
     "stationsNone": "No station in {land} has cancellations or delays in the next hour right now.",
     "stationsAll": "All stations in {land}",
+    "roadsAll": "Roads with reports in {land}",
     "akd": {
       "head": "Short-notice planned roadworks (Autobahn GmbH plan)",
       "planned": "planned {span}",

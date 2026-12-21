@@ -1239,6 +1239,17 @@
     "how": "Miejsce, adres lub punkt z listy staje się Twoim miejscem na każdej stronie; autostrada, stacja lub strona otwiera się. Enter przeszukuje całą witrynę.",
     "makeMine": "Ustaw jako moje miejsce"
   },
+  "roadPages": {
+    "title": "Drogi federalne i krajowe: zamknięcia, roboty – ViaFrei",
+    "description": "Wszystkie drogi federalne i krajowe z zamknięciami i robotami obowiązującymi lub zakończonymi w ostatnich siedmiu dniach, według krajów – każda ze stroną i mapą.",
+    "h1": "Drogi z zamknięciami i robotami",
+    "lead": "Drogi federalne i krajów związkowych, na których teraz coś obowiązuje lub zakończyło się w ostatnich siedmiu dniach.",
+    "federal": "Drogi federalne",
+    "crumb": "Drogi",
+    "landLink": "Drogi z komunikatami: {land}",
+    "landNone": "Obecnie na żadnej drodze krajowej nic nie zgłoszono: {land}.",
+    "all": "Wszystkie drogi"
+  },
   "statePages": {
     "title": "Kraje związkowe: autostrady teraz, miasta, fakty – ViaFrei",
     "description": "Wszystkie 16 krajów związkowych Niemiec: zamknięcia, korki i roboty drogowe na autostradach teraz, powierzchnia, stolica, kraje sąsiednie i największe miasta.",

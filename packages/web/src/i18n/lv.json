@@ -1239,6 +1239,17 @@
     "how": "Vieta, adrese vai punkts no saraksta kļūst par jūsu vietu visās lapās; automaģistrāle, stacija vai lapa atveras. Enter meklē visā vietnē.",
     "makeMine": "Padarīt šo par manu vietu"
   },
+  "roadPages": {
+    "title": "Federālie un zemju ceļi: slēgumi, remontdarbi – ViaFrei",
+    "description": "Visi federālie un zemju ceļi ar spēkā esošiem vai pēdējās septiņās dienās beigušies slēgumiem un remontdarbiem, pa zemēm – katrs ar savu lapu un karti.",
+    "h1": "Ceļi ar slēgumiem un remontdarbiem",
+    "lead": "Federālie un zemju ceļi, kur tagad kaut kas ir spēkā vai beidzās pēdējās septiņās dienās.",
+    "federal": "Federālie ceļi",
+    "crumb": "Ceļi",
+    "landLink": "Ceļi ar ziņojumiem: {land}",
+    "landNone": "Pašlaik nevienā zemes ceļā nav nekā ziņota: {land}.",
+    "all": "Visi ceļi"
+  },
   "statePages": {
     "title": "Vācijas federālās zemes: autoceļi tagad, pilsētas – ViaFrei",
     "description": "Visas 16 Vācijas federālās zemes vienuviet: slēgšanas, sastrēgumi un ceļa darbi uz autobāņiem tagad, platība, galvaspilsēta, kaimiņzemes un lielākās pilsētas.",

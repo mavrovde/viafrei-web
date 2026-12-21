@@ -1239,6 +1239,17 @@
     "how": "Místo, adresa nebo bod ze seznamu se stane vaším místem na všech stránkách; dálnice, stanice nebo stránka se otevře. Enter prohledá celý web.",
     "makeMine": "Nastavit jako mé místo"
   },
+  "roadPages": {
+    "title": "Spolkové a zemské silnice: uzavírky, práce – ViaFrei",
+    "description": "Všechny spolkové a zemské silnice s uzavírkami a pracemi platnými nebo ukončenými za posledních sedm dní, podle spolkových zemí – každá s vlastní stránkou a mapou.",
+    "h1": "Silnice s uzavírkami a pracemi",
+    "lead": "Spolkové a zemské silnice, na kterých teď něco platí nebo to skončilo za posledních sedm dní.",
+    "federal": "Spolkové silnice",
+    "crumb": "Silnice",
+    "landLink": "Silnice s hlášeními v {land}",
+    "landNone": "Na žádné zemské silnici v {land} teď není nic hlášeno.",
+    "all": "Všechny silnice"
+  },
   "statePages": {
     "title": "Spolkové země: dálnice teď, města a fakta – ViaFrei",
     "description": "Všech 16 spolkových zemí Německa na jednom místě: uzavírky, kolony a práce na dálnicích právě teď, rozloha, hlavní město, sousední země a největší města.",

@@ -1660,6 +1660,7 @@
     "stationsHead": "Gares avec le plus de suppressions et de retards",
     "stationsNone": "Aucune gare en {land} n'a de suppressions ou de retards dans l'heure qui vient.",
     "stationsAll": "Toutes les gares de {land}",
+    "roadsAll": "Routes signalées en {land}",
     "akd": {
       "head": "Chantiers planifiés à court terme (planification de l'Autobahn GmbH)",
       "planned": "prévu {span}",

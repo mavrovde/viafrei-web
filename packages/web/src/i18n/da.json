@@ -1239,6 +1239,17 @@
     "how": "Et sted, en adresse eller et punkt fra listen bliver dit sted på alle sider; en motorvej, en station eller en side åbnes. Enter søger på hele sitet.",
     "makeMine": "Gør dette til mit sted"
   },
+  "roadPages": {
+    "title": "Forbunds- og delstatsveje: spærringer, vejarbejde – ViaFrei",
+    "description": "Alle forbunds- og delstatsveje med spærringer og vejarbejde i kraft eller afsluttet inden for de sidste syv dage, efter delstat – hver med egen side og kort.",
+    "h1": "Veje med spærringer og vejarbejde",
+    "lead": "Forbunds- og delstatsveje, hvor noget gælder nu eller sluttede inden for de sidste syv dage.",
+    "federal": "Forbundsveje",
+    "crumb": "Veje",
+    "landLink": "Veje med meldinger i {land}",
+    "landNone": "Lige nu er der ikke meldt noget på delstatsvejene i {land}.",
+    "all": "Alle veje"
+  },
   "statePages": {
     "title": "Tyske delstater: motorveje nu, byer og fakta – ViaFrei",
     "description": "Alle 16 tyske delstater på ét sted: spærringer, køer og vejarbejde på motorvejene lige nu, areal, hovedstad, nabodelstater og de største byer.",

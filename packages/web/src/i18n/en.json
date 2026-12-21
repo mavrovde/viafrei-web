@@ -1239,6 +1239,17 @@
     "how": "A place, an address or a point from the list becomes your place on every page; a motorway, a station or a page opens. Enter searches the whole site.",
     "makeMine": "Make this my place"
   },
+  "roadPages": {
+    "title": "Federal and state roads: closures, roadworks – ViaFrei",
+    "description": "Every federal and state road with closures or roadworks in force or ended in the last seven days, by Land – each with its own page and map.",
+    "h1": "Roads with closures and roadworks",
+    "lead": "Federal and state roads with something in force now or ended in the last seven days.",
+    "federal": "Federal roads",
+    "crumb": "Roads",
+    "landLink": "Roads with reports in {land}",
+    "landNone": "Nothing is reported on any state road in {land} right now.",
+    "all": "All roads"
+  },
   "statePages": {
     "title": "German states: motorways now, towns and facts – ViaFrei",
     "description": "All 16 German states at a glance: closures, jams and roadworks on the motorways now, area, capital, neighbouring states and the largest towns.",

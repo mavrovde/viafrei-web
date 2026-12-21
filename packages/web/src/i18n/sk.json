@@ -1239,6 +1239,17 @@
     "how": "Miesto, adresa alebo bod zo zoznamu sa stane vaším miestom na všetkých stránkach; diaľnica, stanica alebo stránka sa otvorí. Enter prehľadá celý web.",
     "makeMine": "Nastaviť ako moje miesto"
   },
+  "roadPages": {
+    "title": "Spolkové a krajinské cesty: uzávery, práce – ViaFrei",
+    "description": "Všetky spolkové a krajinské cesty s uzávermi a prácami platnými alebo ukončenými za posledných sedem dní, podľa spolkových krajín – každá s vlastnou stránkou a mapou.",
+    "h1": "Cesty s uzávermi a prácami",
+    "lead": "Spolkové a krajinské cesty, na ktorých teraz niečo platí alebo to skončilo za posledných sedem dní.",
+    "federal": "Spolkové cesty",
+    "crumb": "Cesty",
+    "landLink": "Cesty s hláseniami: {land}",
+    "landNone": "Na žiadnej krajinskej ceste teraz nie je nič hlásené: {land}.",
+    "all": "Všetky cesty"
+  },
   "statePages": {
     "title": "Spolkové krajiny: diaľnice teraz, mestá, fakty – ViaFrei",
     "description": "Všetkých 16 spolkových krajín Nemecka na jednom mieste: uzávierky, kolóny a práce na diaľniciach práve teraz, rozloha, hlavné mesto, susedné krajiny a najväčšie mestá.",

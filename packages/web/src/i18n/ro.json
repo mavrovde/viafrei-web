@@ -1239,6 +1239,17 @@
     "how": "Un loc, o adresă sau un punct din listă devine locul dvs. pe toate paginile; o autostradă, o gară sau o pagină se deschide. Enter caută în tot site-ul.",
     "makeMine": "Fă-l locul meu"
   },
+  "roadPages": {
+    "title": "Drumuri federale și de land: închideri, lucrări – ViaFrei",
+    "description": "Toate drumurile federale și de land cu închideri și lucrări în vigoare sau încheiate în ultimele șapte zile, pe landuri – fiecare cu pagina și harta sa.",
+    "h1": "Drumuri cu închideri și lucrări",
+    "lead": "Drumuri federale și de land pe care acum e ceva în vigoare sau s-a încheiat în ultimele șapte zile.",
+    "federal": "Drumuri federale",
+    "crumb": "Drumuri",
+    "landLink": "Drumuri cu anunțuri în {land}",
+    "landNone": "Acum nu este anunțat nimic pe niciun drum de land din {land}.",
+    "all": "Toate drumurile"
+  },
   "statePages": {
     "title": "Landurile germane: autostrăzi acum, orașe, date – ViaFrei",
     "description": "Toate cele 16 landuri ale Germaniei: închideri, ambuteiaje și lucrări pe autostrăzi acum, suprafață, capitală, landuri vecine și cele mai mari orașe.",

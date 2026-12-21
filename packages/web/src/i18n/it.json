@@ -1239,6 +1239,17 @@
     "how": "Un luogo, un indirizzo o un punto dell'elenco diventa il tuo luogo su tutte le pagine; un'autostrada, una stazione o una pagina si apre. Invio cerca in tutto il sito.",
     "makeMine": "Rendi questo il mio luogo"
   },
+  "roadPages": {
+    "title": "Strade federali e regionali: chiusure, cantieri – ViaFrei",
+    "description": "Tutte le strade federali e regionali con chiusure e cantieri in vigore o terminati negli ultimi sette giorni, per Land – ciascuna con la sua pagina e la sua mappa.",
+    "h1": "Strade con chiusure e cantieri",
+    "lead": "Strade federali e regionali con qualcosa in vigore ora o terminato negli ultimi sette giorni.",
+    "federal": "Strade federali",
+    "crumb": "Strade",
+    "landLink": "Strade con segnalazioni in {land}",
+    "landNone": "Al momento non c’è nessuna segnalazione sulle strade regionali in {land}.",
+    "all": "Tutte le strade"
+  },
   "statePages": {
     "title": "Länder tedeschi: autostrade ora, città e dati – ViaFrei",
     "description": "Tutti i 16 Länder tedeschi in un colpo d'occhio: chiusure, code e cantieri sulle autostrade ora, superficie, capoluogo, Länder confinanti e città più grandi.",

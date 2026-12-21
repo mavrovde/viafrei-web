@@ -1703,6 +1703,7 @@
     "stationsHead": "Stacijas ar visvairāk atceltiem un kavētiem reisiem",
     "stationsNone": "Nevienā {land} stacijā šobrīd nākamajā stundā nav atceltu vai kavētu reisu.",
     "stationsAll": "Visas stacijas: {land}",
+    "roadsAll": "Ceļi ar ziņojumiem: {land}",
     "akd": {
       "head": "Īstermiņā plānoti ceļa darbi (Autobahn GmbH plānošana)",
       "planned": "plānots {span}",

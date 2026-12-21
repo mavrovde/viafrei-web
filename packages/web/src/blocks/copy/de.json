@@ -1659,6 +1659,7 @@
     "stationsHead": "Bahnhöfe mit den meisten Ausfällen und Verspätungen",
     "stationsNone": "In {land} hat gerade kein Bahnhof Ausfälle oder Verspätungen in der nächsten Stunde.",
     "stationsAll": "Alle Bahnhöfe in {land}",
+    "roadsAll": "Straßen mit Meldungen in {land}",
     "akd": {
       "head": "Kurzfristig geplante Arbeitsstellen (Planung der Autobahn GmbH)",
       "planned": "geplant {span}",

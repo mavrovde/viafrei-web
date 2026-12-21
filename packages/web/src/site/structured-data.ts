@@ -443,8 +443,15 @@ export function exitJsonLd(lang: Lang, road: string, head: PageMeta, exit: { rea
   });
 }
 
-/** #1027: a road page's trail — home → the road. No catalogue page of roads exists, so the road is the second step. */
-export const roadCrumbs = (lang: Lang, road: string, path: `/${string}`): readonly Crumb[] => [crumb(t(lang, "seo.crumbHome"), pathFor("start", lang)), crumb(road, path)];
+/** The road hub's trail (GSC 2026-12-21: road pages reached from the sitemap alone): home → the roads (`/<lang>/road`). */
+export const roadsCrumbs = (lang: Lang): readonly Crumb[] => [crumb(t(lang, "seo.crumbHome"), pathFor("start", lang)), crumb(t(lang, "roadPages.crumb"), `/${lang}/road`)];
+/** #1027: a road page's trail — home → the roads → the road (the hub since 2026-12-21). */
+export const roadCrumbs = (lang: Lang, road: string, path: `/${string}`): readonly Crumb[] => [...roadsCrumbs(lang), crumb(road, path)];
+
+/** The road hub's graph: WebPage and its BreadcrumbList — no road and no count (the list is the page's, live). */
+export function roadIndexJsonLd(lang: Lang, meta: PageMeta): string {
+  return jsonLdText({ "@context": "https://schema.org", "@graph": [...siteNodes(lang), ...pageNodes(lang, meta, `/${lang}/road`, roadsCrumbs(lang))] });
+}
 
 /** #1027: schema.org has no road type; Wikidata's "road", the #1077 shape the motorway's graph uses. */
 export const ROAD_ADDITIONAL_TYPE = "https://www.wikidata.org/wiki/Q34442";

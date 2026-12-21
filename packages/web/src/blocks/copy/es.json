@@ -1660,6 +1660,7 @@
     "stationsHead": "Estaciones con más cancelaciones y retrasos",
     "stationsNone": "Ahora ninguna estación de {land} tiene cancelaciones o retrasos en la próxima hora.",
     "stationsAll": "Todas las estaciones de {land}",
+    "roadsAll": "Carreteras con avisos en {land}",
     "akd": {
       "head": "Obras planificadas a corto plazo (planificación de la Autobahn GmbH)",
       "planned": "prevista {span}",

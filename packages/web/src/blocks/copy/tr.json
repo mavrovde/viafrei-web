@@ -1659,6 +1659,7 @@
     "stationsHead": "En çok iptal ve gecikme olan istasyonlar",
     "stationsNone": "Şu anda {land} içindeki hiçbir istasyonda önümüzdeki saatte iptal veya gecikme yok.",
     "stationsAll": "{land} içindeki tüm istasyonlar",
+    "roadsAll": "{land} içinde bildirim olan yollar",
     "akd": {
       "head": "Kısa vadeli planlanan yol çalışmaları (Autobahn GmbH planlaması)",
       "planned": "planlanan: {span}",

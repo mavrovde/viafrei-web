@@ -1659,6 +1659,7 @@
     "stationsHead": "Stationer med flest aflysninger og forsinkelser",
     "stationsNone": "Ingen station i {land} har lige nu aflysninger eller forsinkelser i den næste time.",
     "stationsAll": "Alle stationer i {land}",
+    "roadsAll": "Veje med meldinger i {land}",
     "akd": {
       "head": "Kortvarigt planlagte vejarbejder (Autobahn GmbH's planlægning)",
       "planned": "planlagt {span}",

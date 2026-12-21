@@ -316,7 +316,10 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
   const roads = roadsOf(reads.roads.data);
   const counts = roads === null ? null : landCountsOf(roads);
   const head = `<section class="statepage__card" id="state-traffic">${String(sectionHead({ id: "state-traffic-h", title: raw(esc(t.roads)), count: counts === null ? null : total(counts) }))}`;
-  const tail = `<p class="statepage__honest">${esc(t.federal)}</p><p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>${foot(lang, reads.roads, AUTOBAHN)}</section>`;
+  // GSC 2026-12-21: the road pages were reached through the sitemap alone; the Land's part of the road hub
+  // (`/road?land=<key>`, noindex, follow) is linked from its Land page whatever the read answered
+  const roadHub = `<p><a href="${esc(`/${lang}/road?land=${code}`)}">${fillHtml(t.roadsAll, { land: nameSpan(land) })}</a></p>`;
+  const tail = `<p class="statepage__honest">${esc(t.federal)}</p>${roadHub}<p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>${foot(lang, reads.roads, AUTOBAHN)}</section>`;
   if (roads === null || counts === null) return `${head}<p class="statepage__failed">${esc(t.sectionFailed)}</p>${tail}`;
   const stand = `<span class="statepage__stand">${esc(standOf(lang, reads.roads, now))}</span>`;
   const ct = countsText(lang, counts);
