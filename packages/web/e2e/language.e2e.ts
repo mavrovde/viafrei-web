@@ -20,7 +20,7 @@ import { motorwayPath } from "../src/site/motorways.js";
 import { stationPath } from "../src/site/stations.js";
 import { COLLECT_JS, LATIN_COMMON, LATIN_PHRASES, judge, type PageText } from "./language-purity.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { startShell } from "./server.js";
+import { startShell, VISITOR_PLACE_CARDS } from "./server.js";
 import { startMcpStub } from "../test/mcp-stub.js";
 import { readFileSync } from "node:fs";
 import { appReference, type AppAny } from "../test/app-reference.js";
@@ -74,7 +74,7 @@ let asks: Awaited<ReturnType<typeof startMcpStub>>;
 beforeAll(async () => {
   api = await startApiStandIn();
   asks = await startMcpStub();
-  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_MCP_URL: asks.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  shell = await startShell(PORT, { ...VISITOR_PLACE_CARDS, VIAFREI_API_URL: api.url, WEB_MCP_URL: asks.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 
@@ -132,6 +132,10 @@ describe("translated pages speak only their own language (#449)", () => {
       const page = await browser.newPage();
       try {
         await page.goto(`http://127.0.0.1:${PORT}${place}`, { waitUntil: "load" });
+        // a visitor's page (owner 2026-12-22): its cards are read by the page's script, so the page is judged once they
+        // are in, never as the placeholder alone
+        await page.locator("#place-cards #pcard-stations").waitFor({ state: "attached", timeout: 10_000 });
+        expect(await page.locator("[data-vf-fill='/fragment/place']").count(), `${place}: the cards replaced their placeholder`).toBe(0);
         // #693's two cards: the stations, and the nearby places — since #1117 one card per everyday need
         expect(await page.locator("#pcard-stations").count(), `${place}: the #693 stations card is on the page`).toBe(1);
         expect(await page.locator(POI_NEEDS.map((n) => `#pcard-${n}`).join(", ")).count(), `${place}: #1117's need cards are on the page`).toBeGreaterThanOrEqual(1);

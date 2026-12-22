@@ -11,7 +11,7 @@
  */
 import { all, first, text } from "@viafrei/design/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createApiCache, createApiLimiter, type ApiCache } from "../src/api/cache.js";
+import { apiBodiesOpen, createApiCache, createApiLimiter, type ApiCache } from "../src/api/cache.js";
 import type { ApiFetch, ApiResponse } from "../src/api/client.js";
 import { withAgentClass, type AgentClass } from "../src/lib/agent-class.js";
 import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
@@ -46,8 +46,54 @@ describe("a read's permit covers the API's call alone", () => {
     await tick(5);
     // the head is in, the body is not: the one permit is back, and a second read starts
     expect(limiter.stats()).toMatchObject({ inFlight: 0, queued: 0 });
+    expect(apiBodiesOpen()).toBe(1);
     body(JSON.stringify({ data: { ok: true } }));
     expect((await read).state).toBe("fresh");
+    expect(apiBodiesOpen()).toBe(0);
+  });
+
+  it("the rollback (WEB_API_PERMIT_AT_HEAD 0): the permit is held until the body is read, and the page line says for how long", async () => {
+    expect(SETTING_SPECS.apiPermitAtHead).toMatchObject({ env: "WEB_API_PERMIT_AT_HEAD", def: 1, min: 0, max: 1 });
+    const limiter = createApiLimiter(1);
+    let body: (text: string) => void = () => undefined;
+    const slow: ApiResponse = { status: 200, headers: JSON_HEAD, json: () => Promise.reject(new Error("unused")), text: () => new Promise<string>((r) => (body = r)) };
+    const cache = createApiCache({ baseUrl: BASE, fetchImpl: () => Promise.resolve(slow), env: { WEB_API_PERMIT_AT_HEAD: "0" }, limiter });
+    const { answer, timing } = await asPage(null, async () => {
+      const read = cache.get("/v1/weather-risk", { at: "1,1" }, {});
+      await tick(20);
+      // the head is in, the body is not: the permit is still this read's, and no body is counted as open
+      expect(limiter.stats()).toMatchObject({ inFlight: 1 });
+      expect(apiBodiesOpen()).toBe(0);
+      body(JSON.stringify({ data: { ok: true } }));
+      return read;
+    });
+    expect(answer.state).toBe("fresh");
+    expect(limiter.stats()).toMatchObject({ inFlight: 0 });
+    expect(timing.heldOverMaxMs).toBeGreaterThanOrEqual(15);
+  });
+
+  it("the bodies read outside a permit are bounded (WEB_API_BODIES_OPEN_MAX): one more keeps its permit until it is read", async () => {
+    expect(SETTING_SPECS.apiBodiesOpenMax).toMatchObject({ env: "WEB_API_BODIES_OPEN_MAX", def: 22, min: 2 });
+    const limiter = createApiLimiter(3);
+    const bodies: ((text: string) => void)[] = [];
+    const fetchImpl: ApiFetch = () => Promise.resolve({ status: 200, headers: JSON_HEAD, json: () => Promise.reject(new Error("unused")), text: () => new Promise<string>((r) => bodies.push(r)) });
+    const cache = createApiCache({ baseUrl: BASE, fetchImpl, env: { WEB_API_BODIES_OPEN_MAX: "2" }, limiter });
+    const reads = ["1,1", "2,2", "3,3"].map((at) => cache.get("/v1/weather-risk", { at }, {}));
+    await tick(5);
+    // three heads are in: two bodies are read with their permits returned, the third keeps its own
+    expect(apiBodiesOpen()).toBe(2);
+    expect(limiter.stats()).toMatchObject({ inFlight: 1 });
+    for (const b of bodies) b(JSON.stringify({ data: [] }));
+    expect((await Promise.all(reads)).map((r) => r.state)).toEqual(["fresh", "fresh", "fresh"]);
+    expect(apiBodiesOpen()).toBe(0);
+    expect(limiter.stats()).toMatchObject({ inFlight: 0 });
+  });
+
+  it("a body that fails to arrive is open no more", async () => {
+    const failing: ApiResponse = { status: 200, headers: JSON_HEAD, json: () => Promise.reject(new Error("unused")), text: () => Promise.reject(new Error("the connection dropped")) };
+    const cache = createApiCache({ baseUrl: BASE, fetchImpl: () => Promise.resolve(failing), env: {}, limiter: createApiLimiter(1) });
+    expect(await cache.get("/v1/weather-risk", { at: "1,1" }, {})).toEqual({ state: "error" });
+    expect(apiBodiesOpen()).toBe(0);
   });
 
   it("a refusal's problem body is read with the permit already free", async () => {

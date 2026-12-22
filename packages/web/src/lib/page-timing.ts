@@ -13,7 +13,8 @@
  *    duration of its own on an answer, so its own share of a call is not known here;
  *  - `bodyMs` / `bodyMaxMs`: from the answer's head to its body read whole (this process's read and decompression);
  *  - `heldOverMs` / `heldOverMaxMs`: how long a permit was still held after the answer's head was read. The permit
- *    covers the API's call alone (`api/cache.ts` `read`), so this is 0 unless that is broken;
+ *    covers the API's call alone (`api/cache.ts` `read`), so this is 0 unless the read kept its permit through its body:
+ *    the rollback (`WEB_API_PERMIT_AT_HEAD` 0), or a body one too many (`WEB_API_BODIES_OPEN_MAX`);
  *  - `calls`: the API calls made for the page; `joined`: the reads that waited on a call another read had started
  *    (theirs is that read's time, on its page's line, as a refusal is: `lib/api-problems.ts`);
  *  - `stages`: the longest run of reads each begun after an earlier one had ended, counted over the reads that waited

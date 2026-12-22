@@ -35,6 +35,12 @@ export const TEST_FRAGMENT_KEY = "7e57".repeat(16);
  * person's document, its filler in a real browser, a reader without script, a verified crawler's document.
  */
 const PLACE_CARDS_LATER = process.env["WEB_PLACE_PAGE_CARDS_LATER"] ?? "0";
+/**
+ * A visitor's place page, as production serves it (`WEB_PLACE_PAGE_CARDS_LATER` 1, the default): for the suites that
+ * judge what a person sees or loads, in a browser or weighed as one (the language suite, the visual suite, the budget
+ * and the Lighthouse runs). The suites that read the crawler's document or the rollback keep the shell's 0.
+ */
+export const VISITOR_PLACE_CARDS: Readonly<Record<string, string>> = { WEB_PLACE_PAGE_CARDS_LATER: "1" };
 
 export async function startShell(port: number, env: Readonly<Record<string, string>>): Promise<ChildProcess> {
   if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing — run \`npm run web:build\` first; this suite refuses to pass on nothing`);

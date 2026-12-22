@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, personPage, crossingsShape, firstPaintRequests, inspect, measuredRow, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, startStandIns, subresources, type Measured } from "../scripts/budget.js";
+import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, SHELL_SWITCHES, STATION_PAGE, crossingsOffProfile, personPage, crossingsShape, firstPaintRequests, inspect, measuredRow, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, startStandIns, subresources, type Measured } from "../scripts/budget.js";
 import { setMotorwayScale } from "../e2e/api-world-motorway.js";
 import { askAll, resetSiteExamples, SITE_EXAMPLES } from "../src/lib/site-examples.js";
+import { placeFill } from "../src/lib/fill.js";
 import { stubDeps } from "./mcp-stub.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { AUTOHOF_POINTS, autohofChargingPage, autohofFuelPage } from "../e2e/energy-autohof.js";
@@ -413,6 +414,28 @@ describe("owner 2026-12-21: an object page is weighed as a person ends with it",
       expect(await personPage("http://s", "<main></main>")).toEqual({ html: "<main></main>", extraGzip: 0 });
       vi.stubGlobal("fetch", () => Promise.resolve(new Response('<section class="place is-error" id="place-cards"></section>', { status: 200 })));
       await expect(personPage("http://s", frames)).rejects.toThrow(/without the cards/u);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("owner 2026-12-22: a visitor's place page is weighed with its cards, asked as its filler asks them", async () => {
+    // the budget's shell serves the page a visitor gets
+    expect(SHELL_SWITCHES["WEB_PLACE_PAGE_CARDS_LATER"]).toBe("1");
+    const body = { at: "slug:koeln", lang: "de", how: "page", ev: "kw=fast&plug=ccs2" };
+    const placeholder = `<main>${placeFill(null, body, "x", "de").replace(/<\/div>$/u, "<noscript><p>n</p></noscript></div>")}<footer></footer></main>`;
+    const asked: { url: string; method: string | undefined; body: unknown }[] = [];
+    vi.stubGlobal("fetch", (url: string, init: { method?: string; body?: string; headers: Record<string, string> }) => {
+      asked.push({ url, method: init.method, body: JSON.parse(init.body ?? "null") });
+      return Promise.resolve(new Response(cards, { status: 200 }));
+    });
+    try {
+      const p = await personPage("http://s", placeholder);
+      expect(asked).toEqual([{ url: "http://s/fragment/place", method: "POST", body }]);
+      expect(p.html).toBe(`<main>${cards}<footer></footer></main>`);
+      expect(p.extraGzip).toBeGreaterThan(0);
+      vi.stubGlobal("fetch", () => Promise.resolve(new Response(placeFill(null, body, "x", "de"), { status: 200 })));
+      await expect(personPage("http://s", placeholder)).rejects.toThrow(/without the cards/u);
     } finally {
       vi.unstubAllGlobals();
     }

@@ -45,7 +45,9 @@
  * - **A permit covers the API's call alone** (2026-12-22): it is held from the request sent to the answer's head
  *   (status and headers) read, and goes back before the body is read, decompressed, parsed, trimmed and measured, which
  *   is this process's work on its one event loop, not the API's. The page's line says what each part took
- *   (`lib/page-timing.ts`: the permit wait, the call, the body's read, and the permit held past the head, 0).
+ *   (`lib/page-timing.ts`: the permit wait, the call, the body's read, and the permit held past the head, 0). The
+ *   bodies read so are bounded across the process (`WEB_API_BODIES_OPEN_MAX`: one more keeps its permit until it is
+ *   read), and `WEB_API_PERMIT_AT_HEAD` 0 is the rollback: every permit held until its body is read.
  * - **A verified crawler's read** (the request's class `search`, `lib/agent-class.ts`) waits for its permit through what is
  *   left of ITS page budget (#1310: the caller's `timeoutMs`, `withinBudget`), not through the cache's `maxTimeoutMs`:
  *   behind a full limiter its page was otherwise a 503 with nothing held (`lib/degraded.ts`). The API call itself, once
@@ -400,6 +402,14 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
 }
 
 /** The calls in flight `env` sets (`API_MAX_IN_FLIGHT_ENV`, a setting), else the default; a value out of its range is refused. */
+/**
+ * The answers of this process whose bodies are being read with their permit already returned (`WEB_API_PERMIT_AT_HEAD`):
+ * counted across the caches, as the permits are, and never above `WEB_API_BODIES_OPEN_MAX`.
+ */
+let bodiesOpen = 0;
+/** The bodies being read outside a permit, now (tests, and the bound's own proof). */
+export const apiBodiesOpen = (): number => bodiesOpen;
+
 export function maxInFlightOf(env: Readonly<Record<string, string | undefined>>): number {
   return readSetting("apiMaxInFlight", env);
 }
@@ -723,6 +733,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   checkRule("the default", defaultRule);
   for (const [p, r] of Object.entries<CachePolicy | undefined>(o.rules ?? {})) if (r !== undefined && r !== "never") checkRule(p, r);
   const limiter = o.limiter ?? createApiLimiter(o.maxInFlight ?? API_MAX_IN_FLIGHT);
+  const permitAtHead = readSetting("apiPermitAtHead", env) === 1;
+  const bodiesOpenMax = readSetting("apiBodiesOpenMax", env);
   const trim = o.trim ?? ((_p: ApiGetPath, e: ApiEnvelope<unknown>) => e);
   const entries = new Map<string, Entry>();
   // the running reads by key (`Flight`)
@@ -927,6 +939,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     if (etag !== null) headers["if-none-match"] = etag;
     const deadline = readDeadline(Math.max(1, Math.ceil(Math.min(callMs, timeoutMs - (performance.now() - t0)))));
     let arrived = false;
+    // this read's body is one of the open ones (its permit returned at the head), and when the head was read
+    let open = false;
+    let headAt: number | undefined;
     const sentAt = performance.now();
     try {
       const res = await fetchImpl(url, { headers, signal: stop === undefined ? deadline.signal : AbortSignal.any([deadline.signal, stop]) });
@@ -936,10 +951,17 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // compresses every body of a kilobyte or more, so reading one is several turns of this process's one event loop
       // (socket, zlib, stream); on a loop busy rendering, each turn waited behind a render while the permit was held,
       // the API long done (prod 2026-12-22: all 22 permits held, 47 reads queued, the API at 6.8 permits' worth of work)
-      const headAt = performance.now();
+      // Bounded and reversible: at most `WEB_API_BODIES_OPEN_MAX` bodies are read so across the process, one more keeps
+      // its permit until it is read (the queue then holds the next call back, as before); `WEB_API_PERMIT_AT_HEAD` 0 keeps
+      // every permit so. A permit kept past the head is on the page's line (`heldOverMs`)
+      headAt = performance.now();
       mark.called(headAt - sentAt);
-      release();
-      mark.heldOver(performance.now() - headAt);
+      if (permitAtHead && bodiesOpen < bodiesOpenMax) {
+        bodiesOpen++;
+        open = true;
+        release();
+        mark.heldOver(performance.now() - headAt);
+      }
       if (res.status === 429 || res.status === 503) noteApiProblem(`${res.status} ${problemTypeOf(await res.json().catch(() => null))}`);
       if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified", cacheControl: res.headers.get("cache-control"), age: res.headers.get("age") };
       if (isDefinitive4xx(res.status)) return { kind: "gone", notFound: res.status === 404 || res.status === 410 };
@@ -965,6 +987,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return !stopped && (!arrived || deadline.signal.aborted) ? { kind: "fail", unanswered: true } : { kind: "fail" };
     } finally {
       deadline.clear();
+      if (open) bodiesOpen--;
+      else if (headAt !== undefined) mark.heldOver(performance.now() - headAt);
       release();
     }
   };
