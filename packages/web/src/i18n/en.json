@@ -1108,7 +1108,9 @@
     "businessTitle": "Live mobility data API for businesses",
     "businessDescription": "Traffic, transit, charging and parking across Germany as one live endpoint with its sources. Start a pilot or a data partnership.",
     "developersTitle": "MCP server for German mobility data",
-    "developersDescription": "Connect any MCP client in a minute: quickstart for each client, a real call with its answer, and every tool with its schema."
+    "developersDescription": "Connect any MCP client in a minute: quickstart for each client, a real call with its answer, and every tool with its schema.",
+    "newsTitle": "News and long road closures in Germany",
+    "examplesTitle": "Example questions: traffic, trains, charging"
   },
   "ask": {
     "live": "Live answer from ViaFrei",

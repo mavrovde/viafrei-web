@@ -1108,7 +1108,9 @@
     "businessTitle": "API živých dat o mobilitě pro firmy",
     "businessDescription": "Doprava, veřejná doprava, nabíjení a parkování v celém Německu jako jeden živý koncový bod se zdroji. Začněte pilotním projektem.",
     "developersTitle": "MCP server pro německá data o mobilitě",
-    "developersDescription": "Připojte libovolného klienta MCP za minutu: rychlý start pro každého klienta, skutečné volání s odpovědí a každý nástroj s jeho schématem."
+    "developersDescription": "Připojte libovolného klienta MCP za minutu: rychlý start pro každého klienta, skutečné volání s odpovědí a každý nástroj s jeho schématem.",
+    "newsTitle": "Novinky a dlouhé uzavírky silnic v Německu",
+    "examplesTitle": "Příklady otázek: doprava, vlaky, nabíjení"
   },
   "ask": {
     "live": "Živá odpověď od ViaFrei",

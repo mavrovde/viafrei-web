@@ -1108,7 +1108,9 @@
     "businessTitle": "Tiešraides mobilitātes datu API uzņēmumiem",
     "businessDescription": "Satiksme, sabiedriskais transports, uzlāde un stāvvietas visā Vācijā vienā tiešraides piekļuves punktā ar avotiem. Sāciet ar izmēģinājuma projektu.",
     "developersTitle": "MCP serveris Vācijas mobilitātes datiem",
-    "developersDescription": "Pievienojiet jebkuru MCP klientu minūtes laikā: ātrs sākums katram klientam, īsts izsaukums ar atbildi un katrs rīks ar savu shēmu."
+    "developersDescription": "Pievienojiet jebkuru MCP klientu minūtes laikā: ātrs sākums katram klientam, īsts izsaukums ar atbildi un katrs rīks ar savu shēmu.",
+    "newsTitle": "Jaunumi un ilgstoši ceļu slēgumi Vācijā",
+    "examplesTitle": "Jautājumu piemēri: satiksme, vilcieni, uzlāde"
   },
   "ask": {
     "live": "ViaFrei tiešsaistes atbilde",

@@ -204,7 +204,7 @@ export const META_KEYS: Readonly<Record<Exclude<PageId, "404" | "news"> | "place
   motorways: ["seo.motorwaysTitle", "seo.motorwaysDescription"],
   stations: ["seo.stationsTitle", "seo.stationsDescription"],
   states: ["statePages.title", "statePages.description"],
-  examples: ["examplesPage.title", "examplesPage.lead"],
+  examples: ["seo.examplesTitle", "examplesPage.lead"],
   // the dynamic pages' own title and description (`placeMeta`, `motorwayMeta` in meta.ts)
   place: ["place.pageTitle", "place.pageDescription"],
   motorway: ["seo.motorwayTitle", "seo.motorwayDescription"],

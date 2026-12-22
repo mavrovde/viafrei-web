@@ -915,6 +915,12 @@ export function motorwayDescription(lang: Lang, road: string, exit: Junction | n
   return describe(lang, { kind: "motorway", name: road, lands: landsOf(lang, junctions ?? []) });
 }
 
+/**
+ * An exit's name as a searcher types it, for the head's title (SEO audit 2026-12-22): the register's "AS " prefix is
+ * the language's word for an exit ("A5 Ausfahrt Walldorf", "A5 exit Walldorf"); an interchange (AK, AD) keeps its name.
+ */
+export const exitSearchName = (words: MotorwayWords, name: string): string => name.replace(/^AS\s+/u, `${words.exitSeo.exitWord} `);
+
 /** A title's limit: what a result shows whole (`NOW_TITLE_MAX`'s 60). */
 const TITLE_LIMIT = 60;
 
@@ -927,11 +933,11 @@ const TITLE_LIMIT = 60;
  */
 export function evergreenTitle(lang: Lang, road: string, exit: Junction | null, words: MotorwayWords, nowKind: NowKind | null = null, map = true): string {
   const roadTitle = map ? fill(words.seo.title, { road }) : siteText(lang, "seo.motorwayTitle", { road });
-  const full = exit === null ? roadTitle : fill(words.exitSeo.title, { road, exit: exit.name });
+  const full = exit === null ? roadTitle : fill(words.exitSeo.title, { road, exit: exitSearchName(words, exit.name) });
   if (full.length <= TITLE_LIMIT) return full;
   const bare = full.replace(/\s[–—]\sViaFrei$/u, "");
   if (bare.length <= TITLE_LIMIT) return bare;
-  const name = exit === null ? road : `${road} ${exit.name}`;
+  const name = exit === null ? road : `${road} ${exitSearchName(words, exit.name)}`;
   // "nothing reported" only on a fresh read that says so (review 2026-12-21); a stale or missing read claims nothing
   if (nowKind === "nothing") return nowTitle(lang, name, "nothing");
   const branded = `${name} – ViaFrei`;
@@ -1197,7 +1203,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // A quiet road or exit keeps its search phrase, as a quiet station does (#1175): "A1 Heiligenhafen-Mitte: nichts
   // gemeldet" answered no search; the lead under the H1 still says that nothing is reported.
   const drawsMap = lines !== null && (pathsOf(lines.data).get(road) ?? "") !== "";
-  const title = nowKind !== null && nowKind !== "nothing" ? nowTitle(lang, exit === null ? road : `${road} ${exit.name}`, nowKind) : evergreenTitle(lang, road, exit, words, nowKind, drawsMap);
+  const title = nowKind !== null && nowKind !== "nothing" ? nowTitle(lang, exit === null ? road : `${road} ${exitSearchName(words, exit.name)}`, nowKind) : evergreenTitle(lang, road, exit, words, nowKind, drawsMap);
   const description = motorwayDescription(lang, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
   const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;

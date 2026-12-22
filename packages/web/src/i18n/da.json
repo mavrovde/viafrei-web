@@ -1108,7 +1108,9 @@
     "businessTitle": "API med live mobilitetsdata til virksomheder",
     "businessDescription": "Trafik, kollektiv trafik, opladning og parkering i hele Tyskland som ét live endepunkt med kilder. Start et pilotprojekt eller et datapartnerskab.",
     "developersTitle": "MCP-server til tyske mobilitetsdata",
-    "developersDescription": "Forbind enhver MCP-klient på et minut: hurtig start for hver klient, et rigtigt kald med dets svar og hvert værktøj med dets skema."
+    "developersDescription": "Forbind enhver MCP-klient på et minut: hurtig start for hver klient, et rigtigt kald med dets svar og hvert værktøj med dets skema.",
+    "newsTitle": "Nyheder og lange vejspærringer i Tyskland",
+    "examplesTitle": "Eksempelspørgsmål: trafik, tog, opladning"
   },
   "ask": {
     "live": "Live-svar fra ViaFrei",

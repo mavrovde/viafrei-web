@@ -1108,7 +1108,9 @@
     "businessTitle": "API met live mobiliteitsdata voor bedrijven",
     "businessDescription": "Verkeer, openbaar vervoer, laden en parkeren in heel Duitsland als één live eindpunt met bronnen. Start een pilotproject of een datapartnerschap.",
     "developersTitle": "MCP-server voor Duitse mobiliteitsdata",
-    "developersDescription": "Verbind elke MCP-client in een minuut: snelstart per client, een echte aanroep met zijn antwoord en elk hulpmiddel met zijn schema."
+    "developersDescription": "Verbind elke MCP-client in een minuut: snelstart per client, een echte aanroep met zijn antwoord en elk hulpmiddel met zijn schema.",
+    "newsTitle": "Nieuws en lange wegafsluitingen in Duitsland",
+    "examplesTitle": "Voorbeeldvragen: verkeer, treinen, laden"
   },
   "ask": {
     "live": "Live antwoord van ViaFrei",

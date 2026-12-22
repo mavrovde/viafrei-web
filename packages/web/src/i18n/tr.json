@@ -1108,7 +1108,9 @@
     "businessTitle": "Şirketler için canlı hareketlilik verisi API'si",
     "businessDescription": "Almanya genelinde trafik, toplu taşıma, şarj ve otopark verisi, kaynaklarıyla tek bir canlı uç noktada. Bir pilot projeyle başlayın.",
     "developersTitle": "Alman hareketlilik verisi için MCP sunucusu",
-    "developersDescription": "Herhangi bir MCP istemcisini bir dakikada bağlayın: istemci başına hızlı başlangıç, yanıtıyla gerçek bir çağrı ve şemasıyla her araç."
+    "developersDescription": "Herhangi bir MCP istemcisini bir dakikada bağlayın: istemci başına hızlı başlangıç, yanıtıyla gerçek bir çağrı ve şemasıyla her araç.",
+    "newsTitle": "Haberler ve Almanya'da uzun yol kapanışları",
+    "examplesTitle": "Örnek sorular: trafik, trenler, şarj"
   },
   "ask": {
     "live": "ViaFrei'den canlı yanıt",

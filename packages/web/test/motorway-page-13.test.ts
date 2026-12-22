@@ -556,8 +556,8 @@ describe("the exit page from the API", () => {
     const head = motorwayHeadOf("A3", htmlOf(r), "de");
     expect(head.exit).toEqual({ name: "AS Passau-Nord", lat: 48.6, lon: 13.4 });
     expect(head.canonical).toBe("/de/autobahn/a3/exit-115-passau-nord");
-    // #1173: a fresh reading leads the exit's title with what is reported at the junction ("A3 AS Passau-Nord")
-    expect((["closure", "jam", "roadworks", "nothing"] as const).map((k) => nowTitle("de", "A3 AS Passau-Nord", k))).toContain(head.title);
+    // #1173: a fresh reading leads the exit's title with what is reported at the junction, the exit named as searched ("A3 Ausfahrt Passau-Nord", SEO audit 2026-12-22)
+    expect((["closure", "jam", "roadworks", "nothing"] as const).map((k) => nowTitle("de", "A3 Ausfahrt Passau-Nord", k))).toContain(head.title);
     // #1310 B2, prod 0.11.7's exit description: the evergreen builder with the junction, its motorway and its Land
     expect(head.description).toBe(pageDescription("de", { kind: "exit", name: "AS Passau-Nord", road: "A3", land: (BLOCKS_COPY.de.entries.lands as Readonly<Record<string, string>>)["09"] ?? null }));
     expect(head.intro).toMatch(/^Bei AS Passau-Nord auf der A3 jetzt gemeldet: /u);
@@ -574,8 +574,8 @@ describe("the exit page from the API", () => {
     expect((head.intro ?? "").startsWith(before ?? "?")).toBe(true);
     expect((head.intro ?? "").endsWith(after ?? "?")).toBe(true);
     // GSC 2026-12-21: the quiet exit keeps its search title (#1175's station rule); the intro says it is quiet
-    expect(head.title).toBe("A3 AS Passau-Nord: jams, roadworks, closures now – ViaFrei");
-    expect(head.title).not.toContain(nowTitle("en", "A3 AS Passau-Nord", "nothing"));
+    expect(head.title).toBe("A3 exit Passau-Nord: jams, roadworks, closures now – ViaFrei");
+    expect(head.title).not.toContain(nowTitle("en", "A3 exit Passau-Nord", "nothing"));
   });
 
   it("is not found for an exit the junctions do not hold, and unavailable when they cannot be read", async () => {

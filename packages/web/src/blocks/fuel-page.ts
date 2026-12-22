@@ -32,6 +32,7 @@ import { STATES, statePath } from "../site/states.js";
 import { isLang } from "../i18n/index.js";
 import { berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { energyDescription, energyTitle } from "./energy-head.js";
 import { areaLabelOf, CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN, LOCATION_PATH, nearItem, nearOf, nearSitesOf, whereaboutsOf, type NearSite, type Whereabouts } from "./charging-page.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readObjectCardsBundle, type readPlaceCardsBundle } from "./place-cards.js";
 import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";
@@ -162,9 +163,10 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
   const e = BLOCKS_COPY[lang].energy;
   const w = location === null ? { town: null, land: null, exit: null } : whereaboutsOf(location.data);
   const town = w.town?.name ?? s.city;
-  const address = addressOf(s) ?? s.name;
-  const title = town === null ? fill(e.fuelTitleNoTown, { name: s.name }) : fill(e.fuelTitle, { name: s.name, town });
-  const description = fill(e.fuelDescription, { name: s.name, address });
+  // the head is built to fit, without the noun twice, the street its distinguishing fact (`energy-head.ts`)
+  const subject = { who: s.name, own: null, street: s.street, postcode: s.postcode, town: s.city ?? town };
+  const title = energyTitle(lang, "fuel", { ...subject, town });
+  const description = energyDescription(lang, "fuel", subject);
   const { facts, used } = factsOf(lang, s, w);
   const slot =
     `<div class="energypage__prices" data-station="${esc(slug)}"><h2>${esc(e.prices)}</h2>` +

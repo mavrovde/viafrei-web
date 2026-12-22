@@ -46,10 +46,12 @@ export function rawPageMeta(page: PageId, lang: Lang): PageMeta {
       return { title: titled(lang, t(lang, "seo.developersTitle")), description: t(lang, "seo.developersDescription") };
     case "business":
       return { title: titled(lang, t(lang, "seo.businessTitle")), description: t(lang, "seo.businessDescription") };
+    // SEO audit 2026-12-22: the board's lead, its whole sentences that fit (it was cut with "…" where its first was short)
     case "fuel":
-      return { title: titled(lang, t(lang, "fuelPage.title")), description: t(lang, "fuelPage.lead") };
+      return { title: titled(lang, t(lang, "fuelPage.title")), description: sentencesWithin(t(lang, "fuelPage.lead"), SENTENCES_MAX) };
+    // SEO audit 2026-12-22: the news and examples titles say what a searcher looks for (their h1 stays)
     case "news":
-      return { title: titled(lang, t(lang, "newsPage.title")), description: t(lang, "newsPage.lead") };
+      return { title: titled(lang, t(lang, "seo.newsTitle")), description: t(lang, "newsPage.lead") };
     case "motorways":
       return { title: t(lang, "seo.motorwaysTitle"), description: t(lang, "seo.motorwaysDescription") };
     // #1041: the station catalogue, written for search like the motorway index's
@@ -62,7 +64,7 @@ export function rawPageMeta(page: PageId, lang: Lang): PageMeta {
     case "roads":
       return { title: t(lang, "roadPages.title"), description: t(lang, "roadPages.description") };
     case "examples":
-      return { title: titled(lang, t(lang, "examplesPage.title")), description: t(lang, "examplesPage.lead") };
+      return { title: titled(lang, t(lang, "seo.examplesTitle")), description: t(lang, "examplesPage.lead") };
     // #1020: each legal page has a description of its own (they shared the site's, so two results read the same).
     case "impressum":
       return { title: titled(lang, t(lang, "footer.imprint")), description: t(lang, "seo.imprintDescription") };
@@ -113,6 +115,24 @@ export function fitDescription(text: string, max: number = DESCRIPTION_MAX): str
     out = next;
   }
   return out.length >= DESCRIPTION_FIT_MIN ? out : cutAtWord(text, max);
+}
+
+/** What a result shows uncut on a phone: the bound a sentence-built description keeps (SEO audit 2026-12-22). */
+export const SENTENCES_MAX = 155;
+
+/**
+ * A text's whole sentences, in order, each one that still fits within `max` taken and one that does not skipped (the
+ * fuel board's lead: its second sentence is long, its third short); the first sentence alone when nothing else fits.
+ * Never cut mid-word, never "…".
+ */
+export function sentencesWithin(text: string, max: number): string {
+  const all = text.split(/(?<=[.!?])\s+/u);
+  let out = "";
+  for (const s of all) {
+    const next = out === "" ? s : `${out} ${s}`;
+    if (next.length <= max) out = next;
+  }
+  return out === "" ? (all[0] ?? text) : out;
 }
 
 /** The text cut at its last whole word within `max` characters, "…" included. */
@@ -210,7 +230,27 @@ export function stationLabel(name: string, city: string | null): string {
  * the place and its Land (`land`, in the page's language), never a count, a Stand or a street of the live read.
  */
 export function placeMeta(place: string, lang: Lang, now: { readonly kind: NowKind } | null = null, land: string | null = null): PageMeta {
-  return { title: now !== null ? nowTitle(lang, place, now.kind) : fitTitle(t(lang, "place.pageTitle", { place })), description: pageDescription(lang, { kind: "place", name: place, land }) };
+  return { title: now !== null ? nowTitle(lang, place, now.kind) : placeTitle(t(lang, "place.pageTitle", { place })), description: pageDescription(lang, { kind: "place", name: place, land }) };
+}
+
+/**
+ * The place title within `TITLE_FIT` (SEO audit 2026-12-22): the owner's order stays ("Köln: Sperrungen, Baustellen,
+ * Verkehr aktuell – ViaFrei", #1020 round 2), but a long name loses the MIDDLE items first, never the last one, the
+ * traffic words a searcher types ("Brandenburg an der Havel: Sperrungen, Verkehr aktuell"); `fitTitle` dropped the last
+ * item first, so every name over 12 characters lost "Verkehr aktuell". A name too long for even one item is `fitTitle`'s.
+ */
+export function placeTitle(full: string, max: number = TITLE_FIT): string {
+  if (full.length <= max) return full;
+  const bare = full.replace(BRAND_SUFFIX, "");
+  const m = /^(.*?\s?:\s)(.+)$/u.exec(bare);
+  const items = m === null ? [] : (m[2] ?? "").split(", ");
+  const head = m?.[1] ?? "";
+  for (let keep = items.length; keep >= 1; keep--) {
+    // the first `keep - 1` items and the last one
+    const t = `${head}${[...items.slice(0, keep - 1), items.at(-1) ?? ""].join(", ")}`;
+    if (items.length > 0 && t.length <= max) return t;
+  }
+  return fitTitle(full, max);
 }
 
 /**

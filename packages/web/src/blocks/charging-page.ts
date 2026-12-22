@@ -36,6 +36,7 @@ import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
 import { berlinWhen, berlinWhenDay, contextOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { energyDescription, energyTitle } from "./energy-head.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -474,8 +475,12 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
   const name = s.operator ?? s.name ?? (streetLine(s.street, null) ?? s.id);
   const town = w.town?.name ?? s.city;
   const address = addressOf(s.street, s.number, [s.postcode, s.city].filter((x) => x !== null).join(" ") || null);
-  const title = town === null ? fill(e.chargingTitleNoTown, { name }) : fill(e.chargingTitle, { name, town });
-  const description = fill(e.chargingDescription, { name, address: address ?? town ?? "" });
+  // the head is built to fit, the site's own name (else its street) its distinguishing fact (`energy-head.ts`)
+  // a bare row (no operator, name, street or town) keeps its id as its name, as the page names it
+  const bare = s.operator === null && s.name === null && s.street === null && town === null;
+  const subject = { who: bare ? name : s.operator, own: s.name, street: streetLine(s.street, s.number), postcode: s.postcode, town: s.city ?? town };
+  const title = energyTitle(lang, "charging", { ...subject, town });
+  const description = energyDescription(lang, "charging", subject);
   const t = tallyOf(s.points);
   const { facts, used } = chargingFacts(lang, s, w, address);
   // the sites nearby: only those whose own feed's line the answer carries (a row that cannot be credited is not shown)

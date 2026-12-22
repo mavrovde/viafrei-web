@@ -1108,7 +1108,9 @@
     "businessTitle": "API di dati di mobilità dal vivo per aziende",
     "businessDescription": "Traffico, trasporto pubblico, ricarica e parcheggi in tutta la Germania, in un punto di accesso dal vivo con le fonti. Iniziate con un progetto pilota.",
     "developersTitle": "Server MCP per i dati di mobilità tedeschi",
-    "developersDescription": "Collegate un client MCP in un minuto: avvio rapido per ogni client, una vera chiamata con la risposta e ogni strumento con il suo schema."
+    "developersDescription": "Collegate un client MCP in un minuto: avvio rapido per ogni client, una vera chiamata con la risposta e ogni strumento con il suo schema.",
+    "newsTitle": "Novità e lunghe chiusure stradali in Germania",
+    "examplesTitle": "Domande di esempio: traffico, treni, ricarica"
   },
   "ask": {
     "live": "Risposta in tempo reale di ViaFrei",

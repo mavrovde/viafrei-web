@@ -1108,7 +1108,9 @@
     "businessTitle": "Live-Mobilitätsdaten als API für Unternehmen",
     "businessDescription": "Verkehr, ÖPNV, Laden und Parken in ganz Deutschland als ein Live-Endpunkt mit Quellen. Starten Sie ein Pilotprojekt oder eine Datenpartnerschaft.",
     "developersTitle": "MCP-Server für deutsche Mobilitätsdaten",
-    "developersDescription": "Jeden MCP-Client in einer Minute verbinden: Schnellstart je Client, ein echter Aufruf mit Antwort und jedes Werkzeug mit seinem Schema."
+    "developersDescription": "Jeden MCP-Client in einer Minute verbinden: Schnellstart je Client, ein echter Aufruf mit Antwort und jedes Werkzeug mit seinem Schema.",
+    "newsTitle": "Neuigkeiten und lange Sperrungen in Deutschland",
+    "examplesTitle": "Beispielfragen: Stau, Bahn, Laden live per KI"
   },
   "ask": {
     "live": "Live-Antwort von ViaFrei",

@@ -1108,7 +1108,9 @@
     "businessTitle": "API de date de mobilitate în direct pentru firme",
     "businessDescription": "Trafic, transport public, încărcare și parcare în toată Germania, într-un singur punct de acces în direct cu surse. Începeți cu un proiect pilot.",
     "developersTitle": "Server MCP pentru datele de mobilitate din Germania",
-    "developersDescription": "Conectați orice client MCP într-un minut: pornire rapidă pentru fiecare client, un apel real cu răspunsul lui și fiecare instrument cu schema sa."
+    "developersDescription": "Conectați orice client MCP într-un minut: pornire rapidă pentru fiecare client, un apel real cu răspunsul lui și fiecare instrument cu schema sa.",
+    "newsTitle": "Noutăți și închideri lungi de drumuri în Germania",
+    "examplesTitle": "Întrebări exemplu: trafic, trenuri, încărcare"
   },
   "ask": {
     "live": "Răspuns live de la ViaFrei",

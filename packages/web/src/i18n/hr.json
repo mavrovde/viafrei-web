@@ -1108,7 +1108,9 @@
     "businessTitle": "API podataka o mobilnosti uživo za tvrtke",
     "businessDescription": "Promet, javni prijevoz, punjenje i parkiranje u cijeloj Njemačkoj kao jedna krajnja točka uživo s izvorima. Započnite pilot-projektom.",
     "developersTitle": "MCP poslužitelj za njemačke podatke o mobilnosti",
-    "developersDescription": "Povežite bilo koji MCP klijent u minuti: brzi početak za svaki klijent, pravi poziv s odgovorom i svaki alat s njegovom shemom."
+    "developersDescription": "Povežite bilo koji MCP klijent u minuti: brzi početak za svaki klijent, pravi poziv s odgovorom i svaki alat s njegovom shemom.",
+    "newsTitle": "Novosti i duga zatvaranja cesta u Njemačkoj",
+    "examplesTitle": "Primjeri pitanja: promet, vlakovi, punjenje"
   },
   "ask": {
     "live": "Odgovor ViaFrei uživo",

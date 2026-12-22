@@ -93,8 +93,9 @@ describe("a charging site's page from the API", () => {
   it("writes the main app's fragment: the head, the first block, every point, the facts, the sites around, the sources", async () => {
     const { html } = await page("de");
     const head = energyHeadOf(html, "charging", SLUG);
-    expect(head).toMatchObject({ h1: "Köln, Ludwigstr.", title: "TankE GmbH in Köln: Ladestation – ViaFrei", name: "TankE GmbH", street: "Ludwigstr. 6", postcode: "50667", city: "Köln" });
-    expect(head.description).toBe("Ladestation TankE GmbH, Ludwigstr. 6, 50667 Köln: jeder Ladepunkt mit Stecker und Leistung und, wo der Betreiber ihn veröffentlicht, sein Status.");
+    // SEO audit 2026-12-22: the site's own name tells it from the operator's other sites in the town
+    expect(head).toMatchObject({ h1: "Köln, Ludwigstr.", title: "TankE GmbH, [LIS-K] Ludwigstr. 6 in Köln: Ladestation – ViaFrei", name: "TankE GmbH", street: "Ludwigstr. 6", postcode: "50667", city: "Köln" });
+    expect(head.description).toBe("Ladestation TankE GmbH, [LIS-K] Ludwigstr. 6, 50667 Köln: jeder Ladepunkt mit Stecker und Leistung und, wo der Betreiber ihn veröffentlicht, sein Status.");
     // both points stale: the lamp does not know, the line says no status, never free
     expect(first(html, "#energy-status")).not.toBeNull();
     expect(tx(html, ".energypage__who")).toBe("TankE GmbH");

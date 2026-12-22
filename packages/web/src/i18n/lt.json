@@ -1108,7 +1108,9 @@
     "businessTitle": "Tiesioginių judumo duomenų API įmonėms",
     "businessDescription": "Eismas, viešasis transportas, įkrovimas ir stovėjimas visoje Vokietijoje viename tiesioginiame prieigos taške su šaltiniais. Pradėkite nuo bandomojo projekto.",
     "developersTitle": "MCP serveris Vokietijos judumo duomenims",
-    "developersDescription": "Prijunkite bet kurį MCP klientą per minutę: greita pradžia kiekvienam klientui, tikras iškvietimas su atsakymu ir kiekvienas įrankis su savo schema."
+    "developersDescription": "Prijunkite bet kurį MCP klientą per minutę: greita pradžia kiekvienam klientui, tikras iškvietimas su atsakymu ir kiekvienas įrankis su savo schema.",
+    "newsTitle": "Naujienos ir ilgi kelių uždarymai Vokietijoje",
+    "examplesTitle": "Klausimų pavyzdžiai: eismas, traukiniai, įkrovimas"
   },
   "ask": {
     "live": "Gyvas ViaFrei atsakymas",
