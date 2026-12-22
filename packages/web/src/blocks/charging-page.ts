@@ -440,6 +440,21 @@ function exitOf(j: Obj | null): Whereabouts["exit"] {
   const metres = num(j?.["distanceM"]);
   return road !== null && MOTORWAY_NUMBER.test(road) && name !== null && metres !== null ? { road, number: str(j?.["number"]), name, metres, family: str(j?.["sourceFamily"]) } : null;
 }
+/**
+ * The description of a page's point as the page's own answer carries it (`whereabouts` of `getChargingSite` and
+ * `getStationPage`, viafrei-api 2.12.0: `describeLocation`'s data for the same key and point, its sources credited in
+ * the page's own meta), as the read `describeLocation` would be: a page that has it asks its point once, not twice, and
+ * its card reads wait for one answer less. Null when the answer carries none (an older API, a key without the scope, or
+ * the API's own read of it failed), or licence notes it does not split by family: which of them the description's
+ * sources owe is then unknown, and a card crediting them would print every note of the page (`looseNotes`). The page
+ * then asks `describeLocation` itself, as before.
+ */
+export function whereaboutsReadOf(page: BlockRead): BlockRead | null {
+  const w = objOf(objOf(page.data)?.["whereabouts"]);
+  const { notes, notesByFamily } = page.meta;
+  const unsplit = notes.condition.length + notes.purpose.length > 0 && Object.keys(notesByFamily).length === 0;
+  return w === null || unsplit ? null : { ...page, data: w };
+}
 export function whereaboutsOf(data: unknown): Whereabouts {
   const d = objOf(data);
   return { town: townOf(objOf(d?.["gemeinde"])), land: landOf(objOf(d?.["state"])), exit: exitOf(objOf(d?.["junction"])) };
@@ -637,8 +652,10 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   if (site === null || s === null) return { kind: "failed" };
   if (s.slug !== null && s.slug !== slug) return { kind: "gone" };
   const at = s.lat === null || s.lon === null ? null : `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`;
-  // the page's own whereabouts (its town, its Gemeinde): started before any card read when calls queue
-  const whereabouts = (p: string): Promise<BlockRead | null> => cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at: p }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => blockOf(a));
+  // the page's own whereabouts (its town, its Gemeinde): the site's answer carries them; one without them is asked for
+  // them, started before any card read when calls queue
+  const told = whereaboutsReadOf(site);
+  const whereabouts = async (p: string): Promise<BlockRead | null> => told ?? cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at: p }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => blockOf(a));
   let cards: PlaceCardReads | undefined;
   let location: BlockRead | null = null;
   let near: BlockRead | null = null;
