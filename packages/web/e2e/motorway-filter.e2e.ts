@@ -24,6 +24,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { LONGEST } from "./page-list.js";
 import { startShell } from "./server.js";
 import { appReference } from "../test/app-reference.js";
 const { junctionSlugs, stretchSlug, towardsSlug } = await appReference(import.meta.url, "@viafrei/ingest");
@@ -492,7 +493,7 @@ describe("D13: where you are in every list, on the planted A4 between Düren and
 describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, CSS only (the planted A7: every other lorry park a shower and 'kein WC', every sixth odd one a charger and a WC; OpenStreetMap a WC and a café near every fourth asked site)", () => {
   /** Every parking row of the card's own list (the share-alike and OSM car-park blocks aside), each with whether it is shown and its text. */
   // #1061: a chip opens every fold of the card (the filter reads the whole list); the rows are read once all are in
-  const rows = async (page: Page): Promise<{ shown: boolean; text: string; cls: string[] }[]> => {
+  const rows = async (page: Page): Promise<{ shown: boolean; rest: boolean; text: string; cls: string[] }[]> => {
     // the script marks each fold it opens (data-all); with JavaScript off nothing is marked and nothing is waited for
     for (let i = 0; i < 100; i++) {
       const pending = await page.$$eval("#mwk-parking details.pager[data-all]", (ds) => ds.filter((d) => d.getAttribute("data-state") !== "done").length);
@@ -504,6 +505,7 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
         .filter((li) => li.closest(".pcard__osm") === null)
         .map((li) => ({
           shown: getComputedStyle(li).display !== "none",
+          rest: li.classList.contains("pcard__rest"),
           text: (li.textContent ?? "").replace(/\s+/g, " "),
           cls: [...li.querySelectorAll("[class]")].flatMap((e) => (e.getAttribute("class") ?? "").split(" ")),
         })),
@@ -524,12 +526,15 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
       await standing(page);
       await page.waitForSelector("#mwk-parking .amchips");
       const before = await rows(page);
-      expect(before.every((r) => r.shown)).toBe(true);
+      // the first page stands, the rows after it wait for the card's line; a chip judges them all
+      expect(before.filter((r) => r.shown)).toHaveLength(LONGEST.motorwayCard);
+      expect(before.map((r) => r.shown)).toEqual(before.map((r) => !r.rest));
       await page.check(chipOf("amchips", "shower"));
       const after = await rows(page);
       const kept = after.filter((r) => r.shown);
       expect(kept.length).toBeGreaterThan(0);
       expect(kept.length).toBeLessThan(after.length);
+      expect(kept.some((r) => r.rest), "a matching row past the first page is shown too").toBe(true);
       for (const r of kept) {
         expect(r.cls, r.text).toContain("am-shower");
         expect(r.text).toContain("Ausstattung laut Herausgeber:");

@@ -22,17 +22,42 @@ export const PHONE_ROWS = SETTINGS.foldCardRowsPhone;
 const withClass = (row: string, cls: string): string => row.replace(/^<(li|tr)\b([^>]*)>/u, (_m, tag: string, attrs: string) => (/ class="/u.test(attrs) ? `<${tag}${attrs.replace(' class="', () => ` class="${cls} `)}>` : `<${tag}${attrs} class="${cls}">`));
 /** A row as its writer wrote it, without the marks of a page (`pcard__rest`, `pcard__ph`). */
 export const unmarkedRow = (row: string): string => row.replace(/^(<(?:li|tr)\b[^>]*?) class="(?:pcard__rest|pcard__ph)(?: ([^"]*))?"/u, (_m, tag: string, own: string | undefined) => (own === undefined ? tag : `${tag} class="${own}"`));
+/** The words of a line that opens `hidden` rows: with the publishers their credit lines name, when they carry any (FS3). */
+export const lineHtml = (lang: Lang, label: string, hidden: string): string => (/class="credit[\s"]/u.test(hidden) ? foldSummaryHtml(lang, label, hidden) : label);
 /** The rows a phone keeps for the list's line (`.pcard__ph`): those of the first page after its first `phone`. 0 marks none. */
 const phoneMarked = (rows: readonly string[], phone: number): readonly string[] => (phone < 1 ? rows : rows.map((r, i) => (i < phone ? r : withClass(r, "pcard__ph"))));
-/** The line of a list that is one page on a desktop and longer than a phone's: shown on a phone alone. */
-export const phoneFold = (lang: Lang, n: number): string => `<details class="pcard__more pcard__more--ph"><summary class="pcard__moresum">${showAllText(lang, n)}</summary></details>`;
-/** A list's first page as a phone takes it: its rows marked, and the phone's own line (`fold`, right after the list) when no other line follows (`more`). */
-export function phonePage(lang: Lang, rows: readonly string[], more: boolean, phone: number = PHONE_ROWS): { readonly rows: string; readonly fold: string } {
-  return { rows: phoneMarked(rows, phone).join(""), fold: more || phone < 1 || rows.length <= phone ? "" : phoneFold(lang, rows.length) };
+/** Rows kept for a line, without the credit lines that never fold (FS8), which stand after the line (`lifted`). */
+function kept(rows: readonly string[]): { readonly rows: readonly string[]; readonly lifted: string } {
+  const parts = rows.map((r) => liftCredits(r, unruledCredit));
+  return { rows: parts.map((p) => p.rest), lifted: parts.map((p) => p.lifted).join("") };
 }
-/** One list, its rows after the first page kept for the line right after it (`rowsFold`), a phone's as `phonePage`. */
-export const markedRows = (rows: readonly string[], first: number = PAGE_ROWS, phone: number = PHONE_ROWS): string =>
-  phoneMarked(rows.slice(0, first), phone).join("") + rows.slice(first).map((r) => withClass(r, "pcard__rest")).join("");
+/** A list's first page as a phone takes it. */
+export type PhonePage = {
+  readonly rows: string;
+  /** The rows only a phone keeps, for the words of the line that opens them (`lineHtml`). */
+  readonly hidden: string;
+  /** To stand right after the list: the phone's own line when no other follows (`more`), with what never folds. */
+  readonly fold: string;
+  /** With another line after the list: what stands after that line. */
+  readonly lifted: string;
+};
+export function phonePage(lang: Lang, rows: readonly string[], more: boolean, phone: number = PHONE_ROWS): PhonePage {
+  const later = phone < 1 ? [] : rows.slice(phone);
+  if (later.length === 0) return { rows: rows.join(""), hidden: "", fold: "", lifted: "" };
+  const k = kept(later);
+  const hidden = later.join("");
+  // the line of a list that is one page on a desktop and longer than a phone's: shown on a phone alone
+  const line = `<details class="pcard__more pcard__more--ph"><summary class="pcard__moresum">${lineHtml(lang, showAllText(lang, rows.length), hidden)}</summary></details>`;
+  return { rows: phoneMarked([...rows.slice(0, phone), ...k.rows], phone).join(""), hidden, fold: more ? "" : line + k.lifted, lifted: more ? k.lifted : "" };
+}
+/** One list, its rows after the first page kept for the line right after it (`rowsFold`), a phone's as `phonePage`; `hidden` and `lifted` as there, for both. */
+export function markedRows(rows: readonly string[], first: number = PAGE_ROWS, phone: number = PHONE_ROWS): { readonly rows: string; readonly hidden: string; readonly lifted: string } {
+  const at = phone < 1 ? first : Math.min(phone, first);
+  const later = rows.slice(at);
+  const k = kept(later);
+  const all = [...rows.slice(0, at), ...k.rows];
+  return { rows: phoneMarked(all.slice(0, first), phone).join("") + all.slice(first).map((r) => withClass(r, "pcard__rest")).join(""), hidden: later.join(""), lifted: k.lifted };
+}
 /** "show all N": the one line every next page stands behind. */
 export const showAllText = (lang: Lang, n: number): string => esc(PAGE_HEAD_COPY[lang].showAll.replace("{n}", () => String(n)));
 
@@ -52,11 +77,12 @@ export function pagedRows(lang: Lang, rows: readonly string[], open: string, fir
   const rest = rows.slice(first).join("");
   const folded = liftCredits(rest, unruledCredit);
   const label = showAllText(lang, rows.length);
-  const summary = /class="credit[\s"]/u.test(rest) ? foldSummaryHtml(lang, label, rest) : label;
+  // on a phone the line opens the first page's later rows too: it names their publishers as well
+  const summary = lineHtml(lang, label, page.hidden + rest);
   const again = open.startsWith("<ol") ? open.replace("<ol", () => `<ol start="${String(first + 1)}"`) : open;
   const named = restId === undefined ? again : again.replace(/^<[ou]l/u, (t) => `${t} id="${esc(restId)}"`);
   const controls = restId === undefined ? "" : ` aria-controls="${esc(restId)}"`;
-  return `${open}${page.rows}${close}<details class="pcard__more pcard__rest"><summary class="pcard__moresum"${controls}>${summary}</summary><div class="pcard__morebody">${named}${folded.rest}${close}</div></details>${folded.lifted}`;
+  return `${open}${page.rows}${close}<details class="pcard__more pcard__rest"><summary class="pcard__moresum"${controls}>${summary}</summary><div class="pcard__morebody">${named}${folded.rest}${close}</div></details>${page.lifted}${folded.lifted}`;
 }
 
 /** The mark of a row after a list's first page, in a list that stays one list (`rowsFold`). */

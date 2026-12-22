@@ -34,6 +34,16 @@ describe("where the columns begin", () => {
     expect(wide.match(/pk2/gu)).toHaveLength(1);
     expect(packed([], () => false)).toBe("");
   });
+  it("a card wide in three columns alone: no third column's break before it, the two columns count it", () => {
+    const cards = Array.from({ length: 6 }, (_, i) => card(i === 5 ? 9 : 1, `c${String(i)}`));
+    // the last card is the tallest: without the word it would begin a column of its own
+    expect(packed(cards, () => false)).toMatch(/pk3"[^>]*><\/i><article class="pcard" id="c5"/u);
+    const html = packed(cards, (i, columns) => columns === 3 && i === 5);
+    expect(html).not.toMatch(/pk3"[^>]*><\/i><article class="pcard" id="c5"/u);
+    expect(html.match(/pk3/gu)).toHaveLength(2);
+    const without3 = (x: string): string => x.replace(/<i class="pk pk3"[^>]*><\/i>/gu, "");
+    expect(without3(html)).toBe(without3(packed(cards, () => false)));
+  });
 });
 
 describe("a card's height, from the text in view", () => {

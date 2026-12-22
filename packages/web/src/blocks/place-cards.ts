@@ -23,7 +23,7 @@
  * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
 import { packed } from "../lib/card-pack.js";
-import { hasRows, markedRows, PAGE_ROWS, pagedRows, phoneFold, PHONE_ROWS } from "../lib/card-rows.js";
+import { hasRows, PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { amenitiesHtml, amenityChipsHtml } from "./parking-amenities.js";
 import { foldRoadSites, siteSituation } from "../lib/road-sites.js";
 import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
@@ -623,22 +623,24 @@ export const speedNoticeHtml = (text: string): string => esc(text).replace("OLG 
  * whole. A Gemeinde's cards show `SECTION_ROWS` first; a point's cards, an object's area and every second list of a card
  * show the page of every other list, `PAGE_ROWS` (owner 2026-12-22: "next pages must be fold").
  *
- * The list carries where it splits and its name within the card (`REST_OPEN`, `REST_CLOSE`); `cardHtml`, which knows the language, writes the fold.
+ * The list carries its rows, its name within the card and its first page (`LIST`); `cardHtml`, which knows the language,
+ * writes it (`pagedRows`).
  */
-const REST_OPEN = /<!--pcard-rest:(\d+):([a-z_]+)-->/gu;
-const REST_CLOSE = "<!--/pcard-rest--></ul>";
-/** Where a list of one page takes a phone's own line (`WEB_FOLD_CARD_ROWS_PHONE`). */
-const PHONE_MARK = /<!--pcard-ph:(\d+)-->/gu;
-const list = (rows: readonly string[], name: string, first: number = PAGE_ROWS): string =>
-  rows.length <= first ? `<ul class="pcard__list">${markedRows(rows, first)}</ul>${PHONE_ROWS < 1 || rows.length <= PHONE_ROWS ? "" : `<!--pcard-ph:${String(rows.length)}-->`}` : `<ul class="pcard__list">${markedRows(rows.slice(0, first), first)}<!--pcard-rest:${String(rows.length)}:${name}-->${rows.slice(first).join("")}${REST_CLOSE}`;
+const ROW_END = "<!--/row-->";
+/** The innermost list not written yet: a row may hold a list of its own. */
+const LIST = /<!--pcard-list:([a-z_]+):(\d+)-->((?:(?!<!--pcard-list:)[\s\S])*?)<!--\/pcard-list-->/gu;
+const list = (rows: readonly string[], name: string, first: number = PAGE_ROWS): string => `<!--pcard-list:${name}:${String(first)}-->${rows.join(ROW_END)}<!--/pcard-list-->`;
 /** A card's own list: `fold` on a Gemeinde's cards. */
 const cardList = (rows: readonly string[], fold: boolean): string => list(rows, "rows", fold ? SECTION_ROWS : PAGE_ROWS);
-/** The card's lists split at their marks: the first rows, then "alle N anzeigen" over the rest (0.11.7's `pcard__rest`). */
-const rowsSplit = (lang: Lang, id: PlaceCardId, html: string): string =>
-  html
-    .replace(REST_OPEN, (_m, n: string, name: string) => `</ul><details class="pcard__more pcard__rest"><summary class="pcard__moresum" aria-controls="pcard-${id}-${name}-rest">${esc(fill(PAGE_HEAD_COPY[lang].showAll, { n }))}</summary><div class="pcard__morebody"><ul class="pcard__list" id="pcard-${id}-${name}-rest">`)
-    .replaceAll(REST_CLOSE, "</ul></div></details>")
-    .replace(PHONE_MARK, (_m, n: string) => phoneFold(lang, Number(n)));
+/** The card's lists written: the first rows, then "alle N anzeigen" over the rest (0.11.7's `pcard__rest`), its publishers named when its rows credit any. */
+function rowsSplit(lang: Lang, id: PlaceCardId, html: string): string {
+  let out = html;
+  for (let before = ""; before !== out; ) {
+    before = out;
+    out = out.replace(LIST, (_m, name: string, first: string, rows: string) => pagedRows(lang, rows === "" ? [] : rows.split(ROW_END), '<ul class="pcard__list">', Number(first), `pcard-${id}-${name}-rest`));
+  }
+  return out;
+}
 const ring = (lang: Lang, m: number): string => distanceText(lang, m);
 
 /** The card's error sentence: the API did not answer, or its answer does not hold. Nothing was shown, so no credit. */
@@ -808,7 +810,7 @@ const FIRST_LAMP: Readonly<Record<string, StatusLamp>> = { red: "red", yellow: "
 function rowsCountOf(html: string): number | null {
   if (html.includes('id="pcard-stations"')) return null;
   // the list's rows past its first ones stand behind its "alle N anzeigen" fold (`list`): they count too
-  const m = /<ul class="pcard__list">([\s\S]*?)<\/ul>(?:<details class="pcard__more pcard__rest"><summary class="pcard__moresum"[^>]*>[^<]*<\/summary><div class="pcard__morebody"><ul class="pcard__list"[^>]*>([\s\S]*?)<\/ul>)?/u.exec(html);
+  const m = /<ul class="pcard__list">([\s\S]*?)<\/ul>(?:<details class="pcard__more pcard__rest"><summary class="pcard__moresum"[^>]*>(?:(?!<\/summary>)[\s\S])*<\/summary><div class="pcard__morebody"><ul [^>]*class="pcard__list"[^>]*>([\s\S]*?)<\/ul>)?/u.exec(html);
   return m === null ? null : (`${m[1] ?? ""}${m[2] ?? ""}`.match(/<li\b/gu) ?? []).length;
 }
 
@@ -2241,9 +2243,10 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     const outside = html.startsWith(`<article class="pcard pcard--attention"`) || ampel.includes(`href="#pcard-${id}"`) || BADGE_CLASS.test(html) || (o.slug !== null && (rowsCountOf(html) ?? 0) > 0);
     return foldCard(lang, id, c.title[id], html, outside);
   }).filter((x) => x !== "");
-  // the stops with their departure boards take the full width, and so does the card before them (`site.css`, `.pcard__board`)
+  // the stops with their departure boards take the full width, and so does the card before them (`site.css`,
+  // `.pcard__board`); in three columns the speed cameras' card does too
   const board = (i: number): boolean => bodies[i]?.includes("pcard__board") ?? false;
-  const body = packed(bodies, (i) => board(i) || board(i + 1));
+  const body = packed(bodies, (i, columns) => board(i) || board(i + 1) || (columns === 3 && bodies[i]!.includes(' id="pcard-speed"')));
   return (
     `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, placeAmpelReason(lang, reads.roads, reads.weather, o.now), reads.roads, jumps, o.now, reads.at ?? null)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
     ampel +

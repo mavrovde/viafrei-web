@@ -10,6 +10,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FOLD_UNRULED_CREDITS } from "@viafrei/design";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { LONGEST, WHOLE_LISTS } from "../e2e/page-list.js";
+import { snapshotOf, withAddedFields } from "./api-mock.js";
+import type { BlockRead } from "../src/blocks/common.js";
 import { markedRows, pagedBody, pagedRows, PAGE_ROWS, phonePage } from "../src/lib/card-rows.js";
 
 const li = (n: number, inner = ""): string[] => Array.from({ length: n }, (_, i) => `<li>${String(i + 1)}${inner}</li>`);
@@ -76,7 +78,7 @@ describe("a list's next pages (`pagedRows`, `pagedBody`)", () => {
     const t = pagedBody("en", li(PAGE_ROWS + 4), "rest");
     expect(all(`<table>${t.body}</table>`, "tbody").map((b) => kids(b).length)).toEqual([PAGE_ROWS, 4]);
     expect(first(t.fold, "summary")!.attrs["aria-controls"]).toBe("rest");
-    expect(readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8")).toContain(":has(+ .pcard__more--rows:not([open])):not(:has(.pcard__rest:target, .pcard__rest :target)) .pcard__rest { display: none; }");
+    expect(readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8")).toContain(":has(+ .pcard__more--rows:not([open])):not(.is-shown, :has(.pcard__rest:target, .pcard__rest :target), .pcard:has(:is(.amchips, .nbchips) :checked) *) .pcard__rest { display: none; }");
     expect(pagedBody("en", li(PAGE_ROWS), "rest").fold).toBe("");
   });
 });
@@ -84,8 +86,8 @@ describe("a list's next pages (`pagedRows`, `pagedBody`)", () => {
 describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
   const phoneRows = (html: string): string[] => all(html, "li.pcard__ph").map((x) => text(x));
   it("not set (0): the desktop's, and not a byte more", () => {
-    expect(phonePage("de", li(4), false, 0)).toEqual({ rows: li(4).join(""), fold: "" });
-    expect(markedRows(li(4), 5, 0)).toBe(li(4).join(""));
+    expect(phonePage("de", li(4), false, 0)).toEqual({ rows: li(4).join(""), hidden: "", fold: "", lifted: "" });
+    expect(markedRows(li(4), 5, 0).rows).toBe(li(4).join(""));
     expect(pagedRows("de", li(4), "<ul>", 5, undefined, 0)).toBe(`<ul>${li(4).join("")}</ul>`);
   });
   it("a longer list: the rows between a phone's page and the desktop's are marked, and the list's one line opens both", () => {
@@ -100,8 +102,32 @@ describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
     expect(text(first(html, "details.pcard__more--ph summary")!)).toBe("alle 4 anzeigen");
     expect(pagedRows("de", li(1), "<ul>", 5, undefined, 1)).toBe("<ul><li>1</li></ul>");
   });
+  const credited = (n: number): string[] => Array.from({ length: n }, (_, i) => `<li>${String(i + 1)}<p class="credit" lang="de"><a href="https://example.org/">Daten: Amt ${String(i + 1)}</a></p></li>`);
+  const names = (html: string): string => text(first(html, "summary .fold__sources")!);
+  it("the line names the publisher of every row it opens on a phone, those of the first page too (FS1, FS3)", () => {
+    const long = names(pagedRows("de", credited(7), "<ul>", 5, undefined, 2));
+    for (const i of [3, 4, 5, 6, 7]) expect(long).toContain(`Amt ${String(i)}`);
+    expect(long).not.toContain("Amt 2");
+    const short = names(pagedRows("de", credited(3), "<ul>", 5, undefined, 1));
+    for (const i of [2, 3]) expect(short).toContain(`Amt ${String(i)}`);
+    // and without the setting the rows after the first page alone
+    expect(names(pagedRows("de", credited(7), "<ul>", 5, undefined, 0))).not.toContain("Amt 5");
+  });
+  it("a credit line of an unruled licence never folds on a phone either: it stands after the line (FS8)", () => {
+    const list = FOLD_UNRULED_CREDITS as RegExp[];
+    list.push(/Amt 2/u);
+    try {
+      for (const n of [3, 7]) {
+        const html = pagedRows("de", credited(n), "<ul>", 5, undefined, 1);
+        expect(html.endsWith("Daten: Amt 2</a></p>"), String(n)).toBe(true);
+        expect(all(html, "p.credit").filter((x) => text(x) === "Daten: Amt 2")).toHaveLength(1);
+      }
+    } finally {
+      list.pop();
+    }
+  });
   it("a row that has a class keeps it", () => {
-    expect(markedRows(['<li id="a" class="x">1</li>', '<li class="y">2</li>', "<li>3</li>"], 2, 1)).toBe('<li id="a" class="x">1</li><li class="pcard__ph y">2</li><li class="pcard__rest">3</li>');
+    expect(markedRows(['<li id="a" class="x">1</li>', '<li class="y">2</li>', "<li>3</li>"], 2, 1).rows).toBe('<li id="a" class="x">1</li><li class="pcard__ph y">2</li><li class="pcard__rest">3</li>');
   });
   it("only a phone hides them, on the screen, while the line is closed, no row the address names and no filter chip is set", () => {
     const css = readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8");
@@ -110,7 +136,7 @@ describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
     const rule = css.slice(css.lastIndexOf("@media", at), at);
     expect(rule).toMatch(/^@media screen and \(max-width: 600px\) \{/u);
     for (const part of [":has(+ .pcard__more:not([open]))", "> .pcard__ph:target", ":is(.amchips, .nbchips) :checked"]) expect(rule).toContain(part);
-    expect(css).toContain("\n.pcard__more--ph { display: none; }");
+    expect(css).toContain("\n.pcard__more--ph, .pcard__phonly { display: none; }");
   });
   describe("set for the process", () => {
     afterEach(() => {
@@ -130,6 +156,23 @@ describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
       const long = pageCard(card(30), paging);
       expect(phoneRows(long)).toEqual(["2", "3", "4", "5"]);
       expect(all(long, "details")).toHaveLength(1);
+      // the pager's line says the rows it opens at each width, and what it announces
+      const wide = first(long, "summary .pcard__wideonly")!;
+      const phone = first(long, "summary .pcard__phonly")!;
+      expect(text(wide)).toMatch(/^Nächste \d+ \(6–\d+ von 30\)$/u);
+      expect(text(phone)).toMatch(/^Nächste \d+ \(2–\d+ von 30\)$/u);
+      const d = first(long, "details")!.attrs;
+      expect(Number(/\d+/u.exec(d["data-loaded-ph"]!)![0]) - Number(/\d+/u.exec(d["data-loaded"]!)![0])).toBe(4);
+    });
+    it("the motorway list of the home follows it", async () => {
+      vi.stubEnv("WEB_FOLD_CARD_ROWS_PHONE", "1");
+      vi.resetModules();
+      const { renderMotorwayTop } = await import("../src/blocks/motorway-top.js");
+      const body = withAddedFields("listMotorways", snapshotOf("listMotorways")) as { data: Record<string, unknown>[]; meta: object };
+      body.data.forEach((r, i) => (r["counts"] = { closures: i < 3 ? 1 : 0, jams: 0, warnings: 0, roadworks: 0 }));
+      const html = renderMotorwayTop("de", { data: body.data, meta: { ...body.meta, notesByFamily: {} }, heldMs: 0, stale: false } as unknown as BlockRead).html;
+      expect(phoneRows(html)).toHaveLength(2);
+      expect(text(first(html, "details.pcard__more--ph summary")!)).toBe("alle 3 anzeigen");
     });
   });
 });

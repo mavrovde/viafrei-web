@@ -111,26 +111,21 @@ export function breaksOf(heights: readonly number[], columns: number): readonly 
 
 /**
  * The cards with the breaks of their columns between them. `wide`: a card that stands over all columns (the stylesheet's
- * `column-span`); the cards before and after it are columns of their own.
+ * `column-span`) where there are so many; the cards before and after it are columns of their own.
  */
-export function packed(cards: readonly string[], wide: (i: number) => boolean): string {
-  const out: string[] = [];
-  let run: string[] = [];
-  const flush = (): void => {
-    const heights = run.map(weightOf);
-    const two = new Set(breaksOf(heights, 2));
-    const three = new Set(breaksOf(heights, 3));
-    run.forEach((card, i) => out.push(two.has(i) ? '<i class="pk pk2" aria-hidden="true"></i>' : "", three.has(i) ? '<i class="pk pk3" aria-hidden="true"></i>' : "", card));
-    run = [];
-  };
-  cards.forEach((card, i) => {
-    if (!wide(i)) {
-      run.push(card);
-      return;
+export function packed(cards: readonly string[], wide: (i: number, columns: 2 | 3) => boolean): string {
+  const heights = cards.map(weightOf);
+  const begins = (columns: 2 | 3): ReadonlySet<number> => {
+    const at = new Set<number>();
+    let from = 0;
+    for (let i = 0; i <= cards.length; i++) {
+      if (i < cards.length && !wide(i, columns)) continue;
+      for (const b of breaksOf(heights.slice(from, i), columns)) at.add(from + b);
+      from = i + 1;
     }
-    flush();
-    out.push(card);
-  });
-  flush();
-  return out.join("");
+    return at;
+  };
+  const two = begins(2);
+  const three = begins(3);
+  return cards.map((card, i) => (two.has(i) ? '<i class="pk pk2" aria-hidden="true"></i>' : "") + (three.has(i) ? '<i class="pk pk3" aria-hidden="true"></i>' : "") + card).join("");
 }

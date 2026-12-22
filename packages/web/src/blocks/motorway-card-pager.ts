@@ -15,7 +15,7 @@
  */
 import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
-import { markedRows, PAGE_ROWS, phonePage, rowsFold, unmarkedRow } from "../lib/card-rows.js";
+import { lineHtml, markedRows, PAGE_ROWS, PHONE_ROWS, phonePage, rowsFold, showAllText, unmarkedRow } from "../lib/card-rows.js";
 import { SETTINGS } from "../lib/settings.js";
 import { MOTORWAY_FILTER_KINDS, type MotorwayFilterKind } from "../lib/motorway-filter.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
@@ -109,11 +109,18 @@ export function cardRowsOf(page: string, kind: MotorwayFilterKind): CardList | n
 export const cardMoreOf = (p: Pick<CardPaging, "lang" | "road" | "exit">, kind: MotorwayFilterKind, from: number, n: number): string =>
   `${MORE_ROUTE}?card=${kind}&lang=${p.lang}&road=${encodeURIComponent(p.road)}${p.exit === null ? "" : `&exit=${encodeURIComponent(p.exit)}`}&n=${String(n)}&from=${String(from)}`;
 
+/** "Next k (a–b of n)"; `ph`: the first row it opens on a phone, whose own first page is shorter, when that differs (only one of the two is laid out). */
+function nextWords(lang: Lang, from: number, to: number, total: number, ph: number | null): string {
+  const words = (a: number): string => esc(fill(BLOCKS_COPY[lang].pager.listNext, { k: to - a + 1, a, b: to, n: total }));
+  return ph === null ? words(from) : `<span class="pcard__wideonly">${words(from)}</span><span class="pcard__phonly">${words(ph)}</span>`;
+}
+
 /**
  * The fold after `shown` rows of `total` (the digest's `foldAfter`): the next step's summary and its no-script link; or,
  * when the list went past one page, its end line; or nothing for a list that fits one page.
+ * `inView`: the rows of them the page shows; `hidden`: the HTML of the others, whose publishers the line names; `phone`: the rows a phone shows (0: `inView`).
  */
-export function foldAfter(p: Pick<CardPaging, "lang" | "road" | "exit">, kind: MotorwayFilterKind, shown: number, total: number, size: number = MOTORWAY_CARD_PAGE_SIZE, inView: number = shown): string {
+export function foldAfter(p: Pick<CardPaging, "lang" | "road" | "exit">, kind: MotorwayFilterKind, shown: number, total: number, size: number = MOTORWAY_CARD_PAGE_SIZE, inView: number = shown, hidden = "", phone = 0): string {
   const c = BLOCKS_COPY[p.lang].pager;
   if (shown >= total) return total > size ? `<p class="pcard__note pager__end">${esc(fill(c.listEnd, { n: total }))}</p>` : "";
   const a = shown + 1;
@@ -123,10 +130,11 @@ export function foldAfter(p: Pick<CardPaging, "lang" | "road" | "exit">, kind: M
   const k = b - from + 1;
   // the page that holds row `a`, which the no-script link opens the card to
   const page = Math.floor(shown / size) + 1;
+  const ph = phone > 0 && phone < inView ? phone + 1 : null;
   const cls = from === a ? "pcard__more pager" : "pcard__more pcard__more--rows pager";
   return (
-    `<details class="${cls}" data-more="${esc(cardMoreOf(p, kind, a, total))}" data-loaded="${esc(fill(c.listLoaded, { k }))}" data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
-    `<summary class="pcard__moresum">${esc(fill(c.listNext, { k, a: from, b, n: total }))}</summary>` +
+    `<details class="${cls}" data-more="${esc(cardMoreOf(p, kind, a, total))}" data-loaded="${esc(fill(c.listLoaded, { k }))}"${ph === null ? "" : ` data-loaded-ph="${esc(fill(c.listLoaded, { k: b - ph + 1 }))}"`} data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
+    `<summary class="pcard__moresum">${lineHtml(p.lang, nextWords(p.lang, from, b, total, ph), hidden)}</summary>` +
     `<div class="pcard__morebody"><a href="?${kind}=${String(page)}" rel="nofollow">${esc(fill(c.listShow, { a, b }))}</a></div></details>`
   );
 }
@@ -176,11 +184,16 @@ export function pageCard(card: string, p: CardPaging, size: number = MOTORWAY_CA
   const id = `mwk-${kind}-rows`;
   // a cut card's line counts the rows it opens of the whole, not "all": the link under it reads the others
   const whole = Number(CARD_COUNT.exec(card)?.[1] ?? total);
-  const label = at < 0 && whole > total ? esc(fill(BLOCKS_COPY[p.lang].pager.listNext, { k: total - to, a: to + 1, b: total, n: whole })) : undefined;
-  const fold = shown < total ? foldAfter(p, kind, shown, total, step, to) : to - from < total ? rowsFold(p.lang, total, id, to - from, label) : phonePage(p.lang, rows, false).fold;
-  if (fold === "") return card;
-  const marked = at < 0 ? markedRows(rows, to) : markedRows(rows.slice(0, from), 0, 0) + rows.slice(from, to).join("") + markedRows(rows.slice(to), 0, 0);
-  return `${card.slice(0, list.start)}<ul class="${list.cls}" id="${id}">${marked}</ul>${fold}${card.slice(list.end)}`;
+  const label = at < 0 && whole > total ? nextWords(p.lang, to + 1, total, whole, PHONE_ROWS > 0 && PHONE_ROWS < to ? PHONE_ROWS + 1 : null) : showAllText(p.lang, total);
+  if (to - from === total) {
+    // one page on a desktop: at most a phone's own line
+    const page = phonePage(p.lang, rows, false);
+    return page.fold === "" ? card : `${card.slice(0, list.start)}<ul class="${list.cls}" id="${id}">${page.rows}</ul>${page.fold}${card.slice(list.end)}`;
+  }
+  const parts = at < 0 ? [markedRows(rows, to)] : [markedRows(rows.slice(0, from), 0, 0), { rows: rows.slice(from, to).join(""), hidden: "", lifted: "" }, markedRows(rows.slice(to), 0, 0)];
+  const all = (k: "rows" | "hidden" | "lifted"): string => parts.map((x) => x[k]).join("");
+  const fold = shown < total ? foldAfter(p, kind, shown, total, step, to, all("hidden"), at < 0 ? PHONE_ROWS : 0) : rowsFold(p.lang, total, id, to - from, lineHtml(p.lang, label, all("hidden")));
+  return `${card.slice(0, list.start)}<ul class="${list.cls}" id="${id}">${all("rows")}</ul>${fold}${all("lifted")}${card.slice(list.end)}`;
 }
 
 /** A step of the fold: rows `from`..`from + size - 1` of the list, then the next fold or the end line ("" past the end). */

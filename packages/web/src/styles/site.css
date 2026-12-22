@@ -1528,12 +1528,15 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 }
 /* #1091: a table's folded rows are a second tbody of the SAME table, shown while the toggle after the table is open */
 /* a link to a row past the first page (`#…`) shows the list whole */
-@media not print { :has(+ .pcard__more--rows:not([open])):not(:has(.pcard__rest:target, .pcard__rest :target)) .pcard__rest { display: none; } }
+/* nor while a chip of the card filters its rows (every row is judged, no script), nor once a map's mark has shown them (`is-shown`, `lib/desk.ts`) */
+@media not print { :has(+ .pcard__more--rows:not([open])):not(.is-shown, :has(.pcard__rest:target, .pcard__rest :target), .pcard:has(:is(.amchips, .nbchips) :checked) *) .pcard__rest { display: none; } }
 /* a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`): a card's rows after it (`.pcard__ph`) wait for the line right after the list;
    not while the address names one of them, nor while a chip of the card filters its rows */
-.pcard__more--ph { display: none; }
+.pcard__more--ph, .pcard__phonly { display: none; }
 @media screen and (max-width: 600px) {
   .pcard__more--ph { display: block; }
+  .pcard__phonly { display: inline; }
+  .pcard__wideonly { display: none; }
   :has(+ .pcard__more:not([open])):not(:has(> .pcard__ph:target, > .pcard__ph :target), .pcard:has(:is(.amchips, .nbchips) :checked) *) > .pcard__ph { display: none; }
 }
 /* #1061: one road event as a driver reads it (cards/shared/entry-html.ts), and the pager's end line */
@@ -2297,7 +2300,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   :is(.desk--station, html:not(.has-desk)) .place__cards > .pk3 { display: block; break-before: column; }
   :is(.desk--station, html:not(.has-desk)) .place__cards:has(> .pk3) > .pcard { break-inside: avoid; margin-block-end: var(--gap); }
   :is(.desk--station, html:not(.has-desk)) .place__cards:has(> .pk3) > :is(.pcard:has(.pcard__board), .pcard:has(+ .pcard .pcard__board)) { column-span: all; }
-  .desk--station .place__cards:has(> .pk3) > #pcard-speed { column-span: all; }
+  :is(.desk--station, html:not(.has-desk)) .place__cards:has(> .pk3) > #pcard-speed { column-span: all; }
 }
 /* #1180: the home's dashboard (`homeDesk`): three columns — the hero's head and the place on the left (about 40 %), the
    heat strip in the middle and the connect block sticky on the right in the first screen; "Deutschland jetzt" two by two

@@ -1098,6 +1098,8 @@ stmap--index
 stlive__cap-name
 stlive__stand
 pcard__more--ph
+pcard__phonly
+pcard__wideonly
 pcard__more--rows
 stlive__display
 stpage__keep

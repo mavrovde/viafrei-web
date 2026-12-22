@@ -24,6 +24,7 @@ class El {
   parentNode: El | null = null;
   listeners: Record<string, Fn[]> = {};
   hidden = false;
+  open = false;
   type = "";
   textContent = "";
   focused = false;
@@ -37,6 +38,7 @@ class El {
     Object.assign(this.attrs, attrs);
   }
   get parentElement(): El | null { return this.parentNode; }
+  get nextElementSibling(): El | null { const k = this.parentNode?.children ?? []; return k[k.indexOf(this) + 1] ?? null; }
   get id(): string { return this.attrs.id ?? ""; }
   set id(v: string) { this.attrs.id = v; }
   set className(v: string) { this.classes = new Set(v.split(/\s+/u).filter(Boolean)); }
@@ -89,6 +91,8 @@ function compound(e: El, s: string): boolean {
 }
 function one(e: El, s: string, scope?: El): boolean {
   if (s.startsWith(":scope > ")) return e.parentNode === scope && compound(e, s.slice(9));
+  const deep = /^(\S+) ([^>\s]+)$/u.exec(s);
+  if (deep) return compound(e, deep[2]!) && (e.parentNode?.closest(deep[1]!) ?? null) !== null;
   const parts = s.split(" > ");
   if (parts.length === 2) return compound(e, parts[1]!) && e.parentNode !== null && compound(e.parentNode, parts[0]!);
   return compound(e, s);
@@ -229,6 +233,39 @@ for (const [name, src] of [["source", DESK_JS], ["shipped", INLINE_SCRIPTS.desk]
       expect(heat.children.map((e) => e.id)).toEqual(["roads-w", "rail-w", "slot"]);
       p.doc.fire("vf:loaded");
       expect(heat.children.map((e) => e.id)).toEqual(["roads-w", "rail-w", "slot"]);
+    });
+    it("a click on a map's mark past the first page: a pager's kept rows are shown, its line stays closed, no step is loaded; a line that only shows rows is opened", () => {
+      const p = boot(src, true, true, { ...C, map: '[id="map"]' });
+      const map = new El(p.doc, "div", [], { id: "map" });
+      const svg = new El(p.doc, "svg");
+      map.append(svg);
+      p.root.append(map);
+      const card = (name: string, cls: string[]): { list: El; row: El; line: El; mark: El } => {
+        const list = new El(p.doc, "ul", [], { id: `${name}-rows` });
+        const row = new El(p.doc, "li", ["pcard__rest"], { id: `${name}-6` });
+        list.append(new El(p.doc, "li", [], { id: `${name}-1` }));
+        list.append(row);
+        const line = new El(p.doc, "details", ["pcard__more", "pcard__more--rows", ...cls]);
+        const box = new El(p.doc, "section");
+        box.append(list);
+        box.append(line);
+        p.root.append(box);
+        const mark = new El(p.doc, "a", [], { href: `#${name}-6` });
+        svg.append(mark);
+        return { list, row, line, mark };
+      };
+      const paged = card("parking", ["pager"]);
+      const plain = card("jams", []);
+      p.run();
+      const click = (target: El): void => (p.root.listeners.click ?? []).forEach((f) => f({ target }));
+      click(paged.mark);
+      expect(paged.row.classes.has("is-hit")).toBe(true);
+      expect(paged.list.classes.has("is-shown")).toBe(true);
+      expect(paged.line.open).toBe(false);
+      expect([paged.row, ...paged.list.children].some((e) => e.focused)).toBe(false);
+      click(plain.mark);
+      expect(plain.line.open).toBe(true);
+      expect(plain.list.classes.has("is-shown")).toBe(false);
     });
     it("a phone runs none of it: no --desk-top, no observer, no resize listener, nothing folded", () => {
       const p = boot(src, false);

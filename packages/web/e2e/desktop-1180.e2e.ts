@@ -242,6 +242,25 @@ describe("row ↔ marker (#1180 AC 3)", () => {
     await ctx.close();
   });
 
+  it("a mark of a row past the first page: the row stands in the window, the card's line stays closed and loads nothing, the focus moves to no other row", async () => {
+    const { ctx, page } = await open("/de/autobahn/a7", DESKS[0]);
+    const id = await page.evaluate(() => [...document.querySelectorAll(".motorway__map a.map-link")].map((a) => (a.getAttribute("href") ?? "").slice(1)).find((h) => document.getElementById(h)?.matches("ul:has(+ details.pager) > li.pcard__rest") === true) ?? null);
+    expect(id, "the fixture's A7 marks a row past the fifth of a card with steps").not.toBeNull();
+    expect(await page.locator(`#${id!}`).isVisible(), "it waits for the card's line").toBe(false);
+    const asked: string[] = [];
+    page.on("request", (r) => { if (r.url().includes("/fragment/more")) asked.push(r.url()); });
+    await page.locator(`.motorway__map a.map-link[href="#${id!}"]`).first().dispatchEvent("click");
+    await expect.poll(() => page.locator(`#${id!}`).evaluate((e) => e.classList.contains("is-hit") && e.checkVisibility()), { timeout: 1_500 }).toBe(true);
+    // another row's address: the list the reader opened keeps its rows
+    await page.evaluate(() => { location.hash = ""; });
+    const row = page.locator(`#${id!}`);
+    expect(await row.isVisible()).toBe(true);
+    expect(await row.evaluate((e) => (e.parentElement!.nextElementSibling as HTMLDetailsElement).open)).toBe(false);
+    expect(await page.evaluate(() => document.activeElement?.closest("li.pcard__rest")?.id ?? null)).toBeNull();
+    expect(asked).toEqual([]);
+    await ctx.close();
+  });
+
   it("the keyboard: focusing a row's link lights its marks; a mark activated by Enter goes to its row", async () => {
     const { ctx, page } = await open(THREE, DESKS[0]);
     // by the row's own kind, never a prefix: `#mw-c` is also the start of a charger's `#mw-ch0`

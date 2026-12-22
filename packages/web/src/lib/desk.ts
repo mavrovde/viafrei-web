@@ -377,7 +377,13 @@ export const DESK_JS = `function (C) {
     var f = row.closest("[data-desk]");
     if (f && f.getAttribute("data-desk") !== "open") open(f, false);
     for (var d = row.closest("details"); d; d = d.parentElement ? d.parentElement.closest("details") : null) d.open = true;
-    for (var e = row; e; e = e.parentElement) if (e.nextElementSibling && e.nextElementSibling.matches(".pcard__more--rows")) e.nextElementSibling.open = true;
+    // a list's kept rows: a line that only shows them is opened; a pager's would also load the next step and move the
+    // focus away from the row the reader chose, so its list shows them and the line stays closed
+    for (var e = row; e; e = e.parentElement) {
+      var line = e.nextElementSibling;
+      if (!line || !line.matches(".pcard__more--rows")) continue;
+      if (line.matches(".pager")) e.classList.add("is-shown"); else line.open = true;
+    }
     if (hit) hit.classList.remove("is-hit");
     hit = row;
     row.classList.add("is-hit");

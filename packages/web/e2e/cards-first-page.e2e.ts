@@ -187,8 +187,12 @@ describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
           const shown = (): Promise<number> => rows.evaluateAll((els) => els.filter((e) => e.checkVisibility()).length);
           expect(await rows.count()).toBeGreaterThan(5);
           expect(await shown()).toBe(first);
-          await page.locator("#mwk-roadworks-rows + details > summary").click();
+          const line = page.locator("#mwk-roadworks-rows + details > summary");
+          // the line says the rows it opens at this width, and the reader goes on at the first of them
+          expect(await line.innerText()).toContain(`(${String(first + 1)}–`);
+          await line.click();
           await expect.poll(shown).toBe(await rows.count());
+          if (js) await expect.poll(() => rows.nth(first).evaluate((e) => e === document.activeElement)).toBe(true);
         } finally {
           await ctx.close();
         }

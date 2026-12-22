@@ -315,10 +315,13 @@ function load(d) {
     if (d.getAttribute("data-all")) openAll(body);
     else {
       // the page's own rows this line kept are shown before the step's: the reader goes on at the first of them
-      var kept = d.previousElementSibling;
-      var first = (kept && kept.querySelector(":scope > .pcard__rest")) || body.querySelector("li, tr.pcard__dep");
+      // (a phone's own first page is shorter; rows a map's mark has shown already, \`is-shown\`, are not new)
+      var list = d.previousElementSibling;
+      var phone = d.getAttribute("data-loaded-ph") && window.matchMedia && matchMedia("(max-width: 600px)").matches;
+      var kept = list && !list.classList.contains("is-shown") ? list.querySelector(phone ? ":scope > .pcard__ph" : ":scope > .pcard__rest") : null;
+      var first = kept || body.querySelector("li, tr.pcard__dep");
       if (first) { first.setAttribute("tabindex", "-1"); first.focus(); }
-      say(d.getAttribute("data-loaded"));
+      say(d.getAttribute(phone ? "data-loaded-ph" : "data-loaded"));
     }
     try { document.dispatchEvent(new CustomEvent("vf:loaded")); } catch (e) {}
     var bad = d.nextElementSibling;
