@@ -31,7 +31,7 @@ import { STATES, statePath } from "../site/states.js";
 import { atOf, berlinWhen, contextOf, creditsOf, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stateHead } from "./heads.js";
-import { entryHtml, sourceNames, type Situation } from "./entry.js";
+import { entryHtml, headlinedOf, ownHeadline, publishedHeadline, sourceNames, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { timelineHtml } from "./motorway-page.js";
 import { LIVE_MAP_READ_MS, STATE_LIVE_MAP_ID, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
@@ -123,7 +123,7 @@ function foot(lang: Lang, r: BlockRead, families: ReadonlySet<string> | null): s
 const AUTOBAHN = new Set(["autobahn", "bkg_gvisys"]);
 
 /** One situation of the answer, read for the page. */
-type Sit = { readonly id: string; readonly kind: string; readonly road: string; readonly family: string; readonly headline: string | null; readonly subtitle: string | null; readonly lengthM: number | null; readonly delayMin: number | null; readonly since: Date | null; readonly lat: number | null; readonly lon: number | null };
+type Sit = { readonly id: string; readonly kind: string; readonly road: string; readonly family: string; readonly headline: string | null; /** ViaFrei's own word where the publisher gave no headline, by the page's language. */ readonly own: (lang: Lang) => string | null; readonly subtitle: string | null; readonly lengthM: number | null; readonly delayMin: number | null; readonly since: Date | null; readonly lat: number | null; readonly lon: number | null };
 
 function situationsOf(r: BlockRead | null): readonly Sit[] {
   if (r === null || !isObj(r.data)) return [];
@@ -132,9 +132,10 @@ function situationsOf(r: BlockRead | null): readonly Sit[] {
     const road = str(x["road"]);
     const kind = str(x["kind"]);
     if (road === null || kind === null) return [];
+    const said = headlinedOf(x, kind);
     const from = Date.parse(str(isObj(x["validity"]) ? x["validity"]["from"] : null) ?? "");
     const at = isObj(x["location"]) ? x["location"] : {};
-    return [{ id: str(x["id"]) ?? "", kind, road, family: str(x["sourceFamily"]) ?? "", headline: str(x["headline"]), subtitle: str(x["subtitle"]), lengthM: num(x["lengthM"]), delayMin: num(x["delayMin"]), since: Number.isNaN(from) ? null : new Date(from), lat: num(at["lat"]), lon: num(at["lon"]) }];
+    return [{ id: str(x["id"]) ?? "", kind, road, family: str(x["sourceFamily"]) ?? "", headline: str(publishedHeadline(said)), own: (lang) => ownHeadline(lang, said), subtitle: str(x["subtitle"]), lengthM: num(x["lengthM"]), delayMin: num(x["delayMin"]), since: Number.isNaN(from) ? null : new Date(from), lat: num(at["lat"]), lon: num(at["lon"]) }];
   });
 }
 
@@ -165,7 +166,9 @@ export function longBlock(lang: Lang, r: BlockRead | null, now: Date): string {
   if (rows.length === 0) return "";
   const t = BLOCKS_COPY[lang].state;
   const items = rows.map((c) => {
-    const words = lang === "de" && c.headline !== null ? ` · <span lang="de">${esc(c.headline)}</span>` : "";
+    // the publisher's title on the German page; without one ViaFrei's own word, else the page's word for a closure
+    const own = c.headline === null ? (c.own(lang) ?? (lang === "de" ? BLOCKS_COPY[lang].entries.kinds.closure : null)) : null;
+    const words = own !== null ? ` · ${esc(own)}` : lang === "de" && c.headline !== null ? ` · <span lang="de">${esc(c.headline)}</span>` : "";
     const map = mapLink(lang, c.lat, c.lon);
     const mapPart = map === "" ? "" : ` · ${map}`;
     return `<li>${link(motorwayPath(lang, c.road), c.road)}${words} · ${esc(fill(t.since, { t: berlinWhen(lang, c.since!, now) }))}${mapPart}</li>`;
@@ -213,7 +216,8 @@ const whenOf = (lang: Lang, r: BlockRead, now: Date): string => {
 };
 const standOf = (lang: Lang, r: BlockRead, now: Date): string => fill(BLOCKS_COPY[lang].state.stand, { t: whenOf(lang, r, now) });
 
-const topKey = (severity: string, s: Sit): string => `${severity}|${s.road}|${s.headline ?? ""}`;
+/** An item's key of the "since your last visit" marks: a report without its publisher's title is told by its id, never by a word many share. */
+const topKey = (severity: string, s: Sit): string => `${severity}|${s.road}|${s.headline ?? s.id}`;
 
 /** The top items of the roads: the Autobahn closures, the longest jams with their delay, the first roadworks. */
 function roadTopItems(lang: Lang, reads: StateReads, now: Date): TopItem[] {

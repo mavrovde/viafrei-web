@@ -21,7 +21,7 @@ import { exitSlug } from "../site/slug.js";
 import { typedJunction } from "./junction-name.js";
 import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { whatText, whereHtml, type Situation } from "./entry.js";
+import { whatLine, whereHtml, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { clipPolyline, contextSources, frameNum, pointBox, renderContext, safe, type MapContext, type Pt, type Rect, type ShieldLink } from "./map-context.js";
 import { distanceText } from "./place-fuel.js";
@@ -601,7 +601,7 @@ function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
     const w = whereHtml(lang, s);
     const delay = s.delayMin !== null && s.delayMin >= 1 ? ` · ${esc(fill(BLOCKS_COPY[lang].motorwayTop.delay, { m: s.delayMin }))}` : "";
     const m = s.location === null ? "" : mapLink(lang, s.location.lat, s.location.lon);
-    head = `<strong>${esc(whatText(lang, s))}</strong>${w === "" ? "" : ` · ${w}`}${delay}${m === "" ? "" : ` · ${m}`}`;
+    head = `<strong>${esc(whatLine(lang, s))}</strong>${w === "" ? "" : ` · ${w}`}${delay}${m === "" ? "" : ` · ${m}`}`;
   } else if (i.kind === "dwd") head = `<strong>${safe(c.kinds.dwd)}</strong>${lang === "de" ? own(i.name) : ""}${map()}`;
   else if (i.kind in c.kinds) head = `<strong>${safe((c.kinds as Readonly<Record<string, string>>)[i.kind] ?? "")}</strong>${own(i.kind === "parking" || i.kind === "service" ? facilityName(lang, i.name) : i.name)}${map()}`;
   else head = `<strong>${safe(i.kind === "message" ? BLOCKS_COPY[lang].entries.kinds.other : COPY[lang].map.junction)}</strong>${own(i.name)}${map()}`;

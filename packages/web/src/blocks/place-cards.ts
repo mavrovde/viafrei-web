@@ -43,7 +43,7 @@ import { atOf, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, fo
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
-import { entryHtml, messageAnchor, messageTextHtml, sourceNames, translatedNoteHtml, whatText, type Situation } from "./entry.js";
+import { entryHtml, messageAnchor, messageTextHtml, sourceNames, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingCardQuery, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
@@ -1532,10 +1532,12 @@ function roadItems(lang: Lang, r: BlockRead, rows: readonly RoadRow[], page: str
   return rows.map(({ s, anchor: id }) => {
     // a row of a headline alone (no description) says the headline as its message: quoted on the German page, on a
     // translated page the German-only line linked to it, never the German words themselves
-    const said = (s.description ?? "").trim() === "" ? { ...s, description: s.headline } : s;
+    // (a word of ViaFrei's own is no message of the publisher's: the what line says it)
+    const title = publishedHeadline(s);
+    const said = (s.description ?? "").trim() === "" ? { ...s, description: title } : s;
     const text = messageTextHtml(lang, said, page === null ? null : `${placePath("de", page)}#${id}`);
     // the German page quotes the description alone: the publisher's headline stands in the row's what line
-    const headline = lang === "de" && text !== null ? s.headline.trim() : "";
+    const headline = lang === "de" && text !== null ? title : "";
     const what = headline === "" || headline === (said.description ?? "").trim() ? {} : { what: `${whatText(lang, s)} · ${headline}` };
     const entry = { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), ...what, ...(text === null ? {} : { wordingHtml: text.line, tail: text.fold }) };
     return `<li id="${id}">${entryHtml(lang, entry, at)}</li>`;

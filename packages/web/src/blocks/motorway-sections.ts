@@ -27,7 +27,7 @@ import { pathFor, type Lang } from "../site/pages.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { directionHtml, whereHtml, type Situation } from "./entry.js";
+import { directionHtml, ownHeadline, publishedHeadline, whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
 import { alteredLineOf, pathsOf } from "./live-map.js";
 import { amenityLabel, FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
@@ -384,9 +384,10 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   ];
   const word: Readonly<Record<MarkKind, string>> = { closure: c.closure, roadworks: c.roadworks, jam: c.jam };
   // a report's mark is named by its stretch in the page's words (#449), never by the publisher's German title; the German
-  // page keeps the title
+  // page keeps the title; a report without its publisher's title is named by its stretch there too
   const markWhere = (s: PlacedReport["s"]): string => {
-    if (lang === "de") return ` · ${svgName(s.headline)}`;
+    const title = publishedHeadline(s);
+    if (lang === "de" && title !== "") return ` · ${svgName(title)}`;
     const ends = [s.position?.junctionFrom ?? null, s.position?.junctionTo ?? null].filter((n): n is string => n !== null && n.trim() !== "");
     return ends.length === 0 ? "" : ` · ${[...new Set(ends)].map((n) => svgJunction(lang, n)).join(" – ")}`;
   };
@@ -684,11 +685,12 @@ export function askExamples(lang: Lang, i: AskInput, now: Date): readonly QA[] {
   return out.slice(0, ASK_EXAMPLES);
 }
 
-/** Where a report is, as an example says it: its stretch, else its headline, else the kind's word. */
+/** Where a report is, as an example says it: its stretch, else its publisher's headline, else ViaFrei's own or the kind's word. */
 function exampleWhere(lang: Lang, s: Situation, kind: string): string {
   const w = whereHtml(lang, s);
   if (w !== "") return w;
-  return nameHtml(s.headline === "" ? kind : s.headline);
+  const title = publishedHeadline(s);
+  return title === "" ? esc(ownHeadline(lang, s) ?? kind) : nameHtml(title);
 }
 
 /** The jams and the closures, over a fresh read. */
