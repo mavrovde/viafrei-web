@@ -17,6 +17,7 @@ import { filterCardsOf } from "../src/lib/motorway-filter.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
 import { resolveMotorwayPage, resolveMotorwayPageStreamed, wholeListOf } from "../src/lib/motorway-page.js";
 import { CUT_CARD_CLASS } from "../src/blocks/motorway-card-pager.js";
+import { LCL_CREDIT } from "../src/site/lcl-credit.js";
 import { MOTORWAY_PAGER_PAGES_MAX, MOTORWAY_WHOLE_LIST_BUDGET_MS } from "../src/blocks/motorway-pager.js";
 import { exitEntriesOf } from "../src/lib/sitemap-api.js";
 import { exitsLangXml } from "../src/site/sitemaps.js";
@@ -202,6 +203,19 @@ describe("the head is stable (owner 2026-12-22 09:58): what is reported and whic
       }
     });
   }
+  it("the road's ends come from the BASt register, so the page credits it even when the junction list read failed", async () => {
+    const credit = LCL_CREDIT.text.replace(/&/gu, "&amp;");
+    // the junction list failed, and so did every read whose rows also come from the register (towns, crossings, parking, charging, cameras)
+    const down = (): MockReply => problem(503, "unavailable");
+    const FAILED: Record<string, () => MockReply> = Object.fromEntries(["listMotorways", "listMotorwayPlaces", "listMotorwayParking", "listMotorwayCarParks", "listMotorwayCharging", "listMotorwaySpeedCameras", "listMotorwayCrossings"].map((op) => [op, down]));
+    for (const lang of ["de", "en"] as const) {
+      const html = htmlOf((await page(lang, { offered: PROPOSED, respond: FAILED })).r);
+      expect(motorwayHeadOf("A3", html, lang).description, lang).toContain("(Elten – Suben)");
+      // the page's own sources (#mw-sources), not a card's: the head's ends are the page's statement
+      const foot = html.slice(html.indexOf('id="mw-sources"'));
+      expect(foot.slice(0, foot.indexOf("</footer>")), lang).toContain(credit);
+    }
+  });
   it("the road's and the exit's head as the specification writes them", () => {
     expect(motorwayPageHead("de", "A3", null, EXITS as never)).toEqual({ title: "A3 Stau aktuell: Sperrung, Baustellen – ViaFrei", description: "A3 (Elten – Suben): Stau, Vollsperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst." });
     expect(motorwayPageHead("de", "A3", EXITS[1] as never, EXITS as never).title).toBe("A3 Ausfahrt Passau-Nord: Sperrung, Stau, Baustelle aktuell");

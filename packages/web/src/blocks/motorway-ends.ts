@@ -14,8 +14,11 @@
  *      to name two ends a driver drives between, and it is left out;
  *   3. an end is the first point, from that end inward and within 6 points, that is a junction (LCL class P1.3) or a
  *      border crossing (P3.14) with a place name: not a link, road number, interchange or triangle, end of the road,
- *      airport, fair, port, street or bridge; a trailing compass or part word (Nord, Süd, Ost, West, Mitte, Zentrum,
- *      Autobahn) goes; none within 6 points: the road is left out;
+ *      airport, fair, port, street or bridge; a port is a word ending in "hafen" after a hyphen or a space (Bremen-
+ *      Neustädter Hafen, Frankfurt am Main-Westhafen), so a town that ends so (Heiligenhafen, Ludwigshafen) stays a
+ *      place, and a street ring is a word ending in "ring" after one (Offenbach-Taunusring), so Mehring stays; a
+ *      trailing compass or part word (Nord, Süd, Ost, West, Mitte, Zentrum, Autobahn) goes; none within 6 points: the
+ *      road is left out;
  *   4. two ends that name one place leave the road out;
  *   5. the ends stand in junction-number order, the lower first, as the page's junction list.
  *
@@ -57,7 +60,7 @@
  *   A952: both ends name Percha;
  */
 export const MOTORWAY_ENDS: Readonly<Record<string, readonly [string, string]>> = Object.freeze({
-  A1: ["Gremersdorf", "Saarbrücken-Von-der-Heydt"],
+  A1: ["Heiligenhafen", "Saarbrücken-Von-der-Heydt"],
   A2: ["Oberhausen-Königshardt", "Lehnin"],
   A3: ["Elten", "Suben"],
   A6: ["Saarbrücken", "Waidhaus"],

@@ -374,10 +374,15 @@ function holdsRows(v: unknown): boolean {
 }
 
 /** The register's line for the Länder the route names (BKG administrative units), as an answer's attribution. */
+/** A register line (generated/catalogue.json) as the page's sources list it, for a statement no read of this render carries. */
+function registerAttribution(id: string): Attribution {
+  const r = catalogue.credits.find((x) => x.id === id);
+  if (r === undefined) throw new Error(`the register holds no ${id} line`);
+  return { family: id, domain: "reference", publisher: r.text, text: r.text, licence: r.licence?.name ?? "", licenceUrl: r.licence?.url ?? "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: r.url };
+}
+
 export function landsAttribution(): Attribution {
-  const r = catalogue.credits.find((x) => x.id === "bkg_gvisys");
-  if (r === undefined) throw new Error("the register holds no bkg_gvisys line");
-  return { family: "bkg_gvisys", domain: "reference", publisher: r.text, text: r.text, licence: r.licence?.name ?? "", licenceUrl: r.licence?.url ?? "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: r.url };
+  return registerAttribution("bkg_gvisys");
 }
 
 export type UsedInput = {
@@ -388,6 +393,8 @@ export type UsedInput = {
   readonly route: boolean;
   /** The further reads whose cards the page shows; a stale one, or one without a row, states nothing. */
   readonly reads: readonly (BlockRead | null | undefined)[];
+  /** Whether the head names the road's two ends from the BASt register (`MOTORWAY_ENDS`): the register is credited even when the list read failed. */
+  readonly ends?: boolean;
 };
 
 /**
@@ -408,6 +415,7 @@ export function usedAttributions(i: UsedInput): readonly Attribution[] {
     add(i.list, (a) => a.family === "bast_lcl");
     out.push(landsAttribution());
   }
+  if (i.ends === true && !out.some((a) => a.family === "bast_lcl")) out.push(registerAttribution("bast_lcl"));
   for (const r of i.reads) {
     if (r === null || r === undefined || r.stale || !holdsRows(r.data)) continue;
     const named = familiesIn(r.data);

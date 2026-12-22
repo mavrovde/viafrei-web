@@ -54,6 +54,7 @@ export const BAN_DAYS = 7;
 export const MOTORWAY_SPEED_ROWS = SETTINGS.motorwaySpeedRows;
 import { junctionAnchor, junctionOfName, landAnchor, motorwayFirstHtml, motorwayIntroHtml, usedAttributions, type RoadJunction } from "./motorway-first.js";
 import { exitHead, motorwayHead, type HeadPair } from "./heads.js";
+import { MOTORWAY_ENDS } from "./motorway-ends.js";
 import { junctionLinkHtml, junctionNameHtml, sectionNameHtml, wholeJunction } from "./junction-name.js";
 import { motorwaySearchHtml } from "./motorway-search.js";
 import { pathsOf } from "./live-map.js";
@@ -1194,7 +1195,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // #1061: each card's first rows and its pager's fold; a render for a position (the around block's) keeps every row
   const cards = paging === null || you !== null ? allCards : allCards.map((x) => pageCard(x, paging));
   // the page's sources: only the publishers whose rows it shows (today's `#mw-sources`), never every family an answer lists
-  const used = usedAttributions({ cond, placed, list, route: js.length > 0, reads: [...(exit === null ? [timeline] : []), ...(ways === "" ? [] : [exitWays]), crossings, weather, roadWeather, places, parking, carParks, charging, speed] });
+  const used = usedAttributions({ cond, placed, list, route: js.length > 0, reads: [...(exit === null ? [timeline] : []), ...(ways === "" ? [] : [exitWays]), crossings, weather, roadWeather, places, parking, carParks, charging, speed], ends: exit === null && MOTORWAY_ENDS[road] !== undefined });
   const credits = sourcesFoot(lang, creditsOf(contextOf(lang, cond), used));
   const planned = d.roadStatus === null ? null : d.roadStatus.items.filter((x) => x.status === "planned");
   // the rows the cards render, by their anchors: the map links a mark only to one of them (a capped card's rest, and the
