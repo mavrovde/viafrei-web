@@ -3,6 +3,7 @@
  * reads `src/pages/[lang]` and fails on a page file this list does not name, so a new page type cannot be forgotten by the
  * suite that walks the list (`cards-first-page.e2e.ts`).
  */
+import { SETTINGS } from "../src/lib/settings.js";
 import { pathFor, type Lang } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { roadPath } from "../src/site/roads.js";
@@ -53,3 +54,44 @@ export const TEXT_PAGES = ["404.astro", "datenschutz.astro", "impressum.astro", 
 export const CARDS = "main :is(.pcard, .tile, .tile__panel, .mwk, .motorway-top, .station-top, .card)";
 /** A card's rows: its list items and table rows, less the ones that are no data: a credit line, a how-to step, the lamp's rule, a question. */
 export const ROWS = ":is(li, tbody tr):not(:is(.credits, .sources, .csteps, .cdiag__steps, .ampel__how, .askai) *)";
+
+/**
+ * The lists that stand whole however long they are, by a class or an id on the list or around it, each with its reason.
+ * Every other list shows one page and keeps the rest behind its next-page line (owner 2026-12-22: "next pages must be
+ * fold"); a new list longer than a page fails until it is paged or named here.
+ */
+export const WHOLE_LISTS: Readonly<Record<string, string>> = {
+  crumbs: "the way to the page",
+  jumps__row: "the page's jump links",
+  chips: "filter links",
+  "news-chips": "filter links",
+  motorway__legend: "a map's legend",
+  timeline__bars: "a chart's 24 hours",
+  railampel: "the lamp's one line per kind of transport",
+  ampel__why: "the lamp's reasons, one line per kind, each a link to its card",
+  "motorway-top__list": "the worst motorways, already a selection, the link to all beneath",
+  "station-top__list": "the most affected stations, already a selection, the link to all beneath",
+  "place-suggest__list": "a search field's suggestions",
+  motorway__strip: "the motorway's own route, each junction a link; the desktop caps it",
+  "motorway-index": "the index of the motorways",
+  stateindex__list: "the index of the sixteen Laender",
+  "stpage-list": "the index of the stations or roads",
+  statepage__maproads: "links to the Land's motorways under its map",
+  roadpage__places: "links to the road's towns",
+  "fuel-cities__list": "links to the towns' fuel cards",
+  "fuel-board__lands": "fuel prices never fold (FS5)",
+  "news-teaser__list": "the newest headlines, already a selection",
+  credits: "sources never fold away from data in view (FS1)",
+  steps: "a how-to",
+  "biz-how": "a how-to",
+  proof__catalogue: "text",
+  "biz-licences": "text",
+  catalogue: "text",
+  badges: "text",
+  "motorway-faq": "text",
+  limits: "text",
+  contract: "text",
+  code: "text",
+};
+/** A page of rows: a motorway card's own size inside one, every other list's elsewhere; a list with its own next-page line may show its own page. */
+export const LONGEST = { motorwayCard: SETTINGS.motorwayCardPageSize, list: SETTINGS.foldCardRows } as const;

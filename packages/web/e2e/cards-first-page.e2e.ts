@@ -7,6 +7,11 @@
  *   2  a card's next rows stand behind their own line, and opening it shows more rows: the pager, the "show all" fold and
  *      the desktop's "show all N" button.
  *
+ *   3  no list in view is longer than one page without that line, whatever block it stands in (`WHOLE_LISTS` names the
+ *      lists that are no data, each with its reason).
+ *   4  at 1280 px a card the desktop closes (one without rows) keeps its heading and a line that opens it: 0.20.0 showed
+ *      such a card's heading alone (0.20.1; the stylesheet's half is `test/desk-own-fold.test.ts`).
+ *
  * The page's height in screens is printed for each, so a cap is set from what the CI measured.
  */
 import type { ChildProcess } from "node:child_process";
@@ -14,7 +19,7 @@ import { chromium, type Browser, type BrowserContext, type Locator, type Page } 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
 import { PERSON_UA, cardsArrived } from "./cards-later.js";
-import { CARDS, PAGE_TYPES, ROWS } from "./page-list.js";
+import { CARDS, LONGEST, PAGE_TYPES, ROWS, WHOLE_LISTS } from "./page-list.js";
 import { startShell } from "./server.js";
 
 const PORT = 9041;
@@ -25,8 +30,8 @@ const VIEWS = [
   { width: 800, height: 1000 },
   { width: 1280, height: 800 },
 ] as const;
-/** The lines that open a card's next rows: a list's own fold, a pager's step, the national panel's fold on a phone. */
-const NEXT = 'details:is(.pcard__rest, .pager[data-more], .tile__fold):not([open]) > summary, [data-desk="capped"] + .desk__more';
+/** The lines that open a card's next rows: a list's own fold, a table's, a pager's step, the desktop's button. */
+const NEXT = 'details:is(.pcard__rest, .pcard__more--rows, .pager[data-more]):not([open]) > summary, [data-desk="capped"] + .desk__more';
 
 let browser: Browser;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
@@ -83,6 +88,25 @@ describe("a card with rows shows its first page without a click (owner 2026-12-2
           );
           expect(cards.length, "the fixture's cards with rows").toBeGreaterThanOrEqual(type.cards);
           expect(cards.filter((c) => !c.first).map((c) => c.card), "cards whose first row needs a click").toEqual([]);
+          const long = await page.evaluate(
+            ({ whole, longest }) => {
+              const out: string[] = [];
+              for (const l of document.querySelectorAll("main :is(ul, ol, tbody)")) {
+                const n = [...l.children].filter((r) => r.checkVisibility() && r.getBoundingClientRect().height > 0).length;
+                if (n <= (l.closest(".mwk") === null ? longest.list : longest.motorwayCard)) continue;
+                let named = false;
+                let next = false;
+                for (let e: Element | null = l, up = 0; e !== null && e.tagName !== "MAIN"; e = e.parentElement, up += 1) {
+                  if (e.id in whole || [...e.classList].some((c) => c in whole)) named = true;
+                  if (up <= 3 && e.nextElementSibling?.matches("details.pcard__more, .desk__more") === true) next = true;
+                }
+                if (!named && !next) out.push(`${l.closest("[id]")?.id ?? "?"} ${l.tagName}.${l.className}: ${String(n)}`);
+              }
+              return out;
+            },
+            { whole: WHOLE_LISTS, longest: LONGEST },
+          );
+          expect(long, "lists longer than one page with no next-page line").toEqual([]);
         } finally {
           await ctx.close();
         }
@@ -109,4 +133,32 @@ describe("a card's next rows open from their own line", () => {
           await ctx.close();
         }
       });
+});
+
+describe("a card the desktop closes keeps a way in (0.20.1)", () => {
+  const v = VIEWS[2];
+  for (const type of PAGE_TYPES)
+    it(`${type.id} at ${String(v.width)} px`, async () => {
+      const { ctx, page } = await open(await type.path(BASE, "de"), v);
+      try {
+        const closed = page.locator('.desk [data-desk="native"] > details.fold, .desk [data-desk="folded"]');
+        const n = await closed.count();
+        for (let i = 0; i < n; i += 1) {
+          const c = closed.nth(i);
+          if (!(await c.evaluate((e) => (e.parentElement ?? e).checkVisibility() && (e.matches("details") ? !(e as HTMLDetailsElement).open : true)))) continue;
+          const native = await c.evaluate((e) => e.matches("details"));
+          const line = native ? c.locator("> summary") : c.locator("> .desk__more");
+          const name = await c.evaluate((e) => e.closest("[id]")?.id ?? e.className);
+          expect(await line.isVisible(), `${name}: its line`).toBe(true);
+          await line.click();
+          const shown = await c.evaluate((e) => [...e.children].some((x) => !x.matches("summary, .desk__more, h2, h3, .pcard__head, .pcard__foot, .sources__line") && x.checkVisibility() && x.getBoundingClientRect().height > 0));
+          expect(shown, `${name}: its content after one click`).toBe(true);
+          // the folded section leaves the list of closed ones once it is open: start again from the first
+          if (!native) i = -1;
+          if (!native && (await closed.count()) === 0) break;
+        }
+      } finally {
+        await ctx.close();
+      }
+    });
 });
