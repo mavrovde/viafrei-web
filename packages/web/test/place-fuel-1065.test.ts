@@ -262,7 +262,8 @@ describe("C2: /fragment/place shows the fuel card's rows to a person's script on
   ];
   for (const [what, headers] of deferred) {
     // `lib/fragment-ask.ts`: only a browser with no fetch metadata is still a page here (the cards, no price); the rest is refused with no read
-    const page = what === "a POST with no Fetch-Metadata";
+    // and so is an approved assistant's script (`approvedAgentAsks`)
+    const page = what === "a POST with no Fetch-Metadata" || what === "a crawler UA with a same-origin Fetch-Metadata";
     it(`${what}: ${page ? "the cards with no price in them" : "refused, nothing read"}, no refresh asked, the headers on the answer`, async () => {
       const { res, d, m } = await placeCall(headers);
       expect(res.status).toBe(page ? 200 : 403);

@@ -529,7 +529,8 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(refresh).toMatch(/CRAWLER\.test\(ua\)/);
     // nor curl, a smoke test or the home's own automatic reload: only a person's navigation or a same-origin fetch
     expect(refresh).toContain('h.get("sec-fetch-mode") !== "navigate" || h.get("sec-fetch-dest") !== "document"');
-    expect(refresh).toContain('return h.get("sec-fetch-site") === "same-origin" && h.get("sec-fetch-dest") === "empty" && FETCH_MODES.has(h.get("sec-fetch-mode") ?? "");');
+    expect(refresh).toContain('h.get("sec-fetch-site") === "same-origin" && h.get("sec-fetch-dest") === "empty" && FETCH_MODES.has(h.get("sec-fetch-mode") ?? "");');
+    expect(refresh).toContain('if (kind === "fragment") return isScriptFetch(h);');
     expect(refresh).toContain("return !isAutoReload(req.url);");
   });
 

@@ -506,7 +506,7 @@ describe("8. review of #297: no read beside the record, promises the page keeps,
     expect(stateHead("fr", "BY", "Bavière").description).toMatch(/^Trafic Bavière/u);
     expect(stateHead("it", "BY", "Baviera").description).toMatch(/^Traffico Baviera/u);
     expect(stateHead("pt", "BY", "Baviera").description).toMatch(/^Trânsito Baviera/u);
-    expect(placeDescription("fr", "Köln")).toMatch(/^Köln : /u);
+    expect(placeDescription("fr", "Köln")).toMatch(/^Köln\u00a0: /u);
     expect(placeDescription("ru", "Köln")).toMatch(/^Köln: сообщения о перекрытиях/u);
     expect(placeDescription("uk", "Köln")).toMatch(/^Köln: повідомлені перекриття/u);
     expect(roadHead("pl", "L 380", "Baden-Württemberg", "BW").description).toContain("droga landowa");
