@@ -877,8 +877,8 @@
     },
     "chargingGap": {
       "head": "Schnellladen ab {kw} kW und Leistungsklassen",
-      "gap": "Längste Strecke ohne Ladestation ab {kw} kW: von {a} bis {b}, etwa {km} (schematisch).",
-      "gapNone": "Keine der Ladestationen hier erreicht {kw} kW.",
+      "gap": "Längste Strecke ohne eine der hier gelisteten Ladestationen ab {kw} kW (mit bekannter Leistung und Anschlussstelle): von {a} bis {b}, etwa {km} (schematisch).",
+      "gapNone": "Keine der hier gelisteten Ladestationen mit bekannter Leistung erreicht {kw} kW.",
       "classes": "Nach Leistung: {list}.",
       "slow": "unter 50 kW",
       "fast": "50 bis 149 kW",

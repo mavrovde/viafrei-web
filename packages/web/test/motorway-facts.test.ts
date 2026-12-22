@@ -262,16 +262,27 @@ describe("the longest stretch without a fast charger", () => {
 
   it("stands in the charging card with the sites by power class, from the sites and the junctions already read", async () => {
     expect(await block(SITES)).toEqual([
-      "Längste Strecke ohne Ladestation ab 150 kW: von AK Deggendorf bis AS Elten, etwa 690 km (schematisch).",
+      "Längste Strecke ohne eine der hier gelisteten Ladestationen ab 150 kW (mit bekannter Leistung und Anschlussstelle): von AK Deggendorf bis AS Elten, etwa 690 km (schematisch).",
       "Nach Leistung: unter 50 kW: 1 · 50 bis 149 kW: 1 · ab 150 kW: 2 · ohne Angabe: 1.",
       "Unsere Auswertung der Standorte oben (bis zur genannten Entfernung von einer Anschlussstelle oder Rastanlage) – ob einer frei ist, steht in der Liste.",
     ]);
   });
 
   it("says that no site is fast, and nothing at all without a site or on an exit's page", async () => {
-    expect((await block([SITES[2]!, SITES[3]!]))[0]).toBe("Keine der Ladestationen hier erreicht 150 kW.");
+    expect((await block([SITES[2]!, SITES[3]!]))[0]).toBe("Keine der hier gelisteten Ladestationen mit bekannter Leistung erreicht 150 kW.");
     expect(await block([])).toEqual([]);
     expect(await block(SITES, "exit-115-passau-nord")).toEqual([]);
+  });
+
+  it("beside a site of unknown power, or a fast one at no junction, speaks only of the sites whose power and junction are known", async () => {
+    const [slow, unknown, fastNowhere] = [SITES[3]!, SITES[4]!, site("f", 300, null)];
+    // a site of unknown power may be fast: "none" is said of the known ones alone, and of no site at all when none is known
+    expect((await block([slow, unknown]))[0]).toBe("Keine der hier gelisteten Ladestationen mit bekannter Leistung erreicht 150 kW.");
+    expect(longestGapOf(EXITS, [unknown])).toBeNull();
+    expect((await block([unknown]))[0]).toBe("Nach Leistung: ohne Angabe: 1.");
+    // a fast site at no junction: never "none", and no stretch when it is the only fast one
+    expect(longestGapOf(EXITS, [slow, fastNowhere])).toBeNull();
+    expect((await block([...SITES, fastNowhere]))[0]).toContain("(mit bekannter Leistung und Anschlussstelle)");
   });
 
   it("claims no stretch the answers cannot prove: a full answer, an unknown junction, a missing kilometre", () => {

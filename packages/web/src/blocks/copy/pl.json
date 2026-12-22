@@ -931,8 +931,8 @@
     },
     "chargingGap": {
       "head": "Szybkie ładowanie od {kw} kW i klasy mocy",
-      "gap": "Najdłuższy odcinek bez stacji ładowania o mocy od {kw} kW: od {a} do {b}, ok. {km} (schematycznie).",
-      "gapNone": "Żadna ze stacji ładowania tutaj nie osiąga {kw} kW.",
+      "gap": "Najdłuższy odcinek bez żadnej z wymienionych tu stacji ładowania o mocy od {kw} kW (o znanej mocy i znanym węźle): od {a} do {b}, ok. {km} (schematycznie).",
+      "gapNone": "Żadna z wymienionych tu stacji ładowania o znanej mocy nie osiąga {kw} kW.",
       "classes": "Według mocy: {list}.",
       "slow": "poniżej 50 kW",
       "fast": "50–149 kW",

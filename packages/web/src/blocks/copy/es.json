@@ -877,8 +877,8 @@
     },
     "chargingGap": {
       "head": "Recarga rápida desde {kw} kW y clases de potencia",
-      "gap": "Tramo más largo sin estación de recarga de {kw} kW o más: de {a} a {b}, unos {km} (esquemático).",
-      "gapNone": "Ninguna de las estaciones de recarga de aquí llega a {kw} kW.",
+      "gap": "Tramo más largo sin ninguna de las estaciones de recarga indicadas aquí de {kw} kW o más (con potencia y salida conocidas): de {a} a {b}, unos {km} (esquemático).",
+      "gapNone": "Ninguna de las estaciones de recarga indicadas aquí con potencia conocida llega a {kw} kW.",
       "classes": "Por potencia: {list}.",
       "slow": "menos de 50 kW",
       "fast": "de 50 a 149 kW",

@@ -877,8 +877,8 @@
     },
     "chargingGap": {
       "head": "Lynopladning fra {kw} kW og effektklasser",
-      "gap": "Længste strækning uden ladested på {kw} kW eller mere: fra {a} til {b}, ca. {km} (skematisk).",
-      "gapNone": "Ingen af ladestederne her når {kw} kW.",
+      "gap": "Længste strækning uden et af de ladesteder, der er anført her, på {kw} kW eller mere (med kendt effekt og tilslutningsanlæg): fra {a} til {b}, ca. {km} (skematisk).",
+      "gapNone": "Ingen af de ladesteder med kendt effekt, der er anført her, når {kw} kW.",
       "classes": "Efter effekt: {list}.",
       "slow": "under 50 kW",
       "fast": "50 til 149 kW",

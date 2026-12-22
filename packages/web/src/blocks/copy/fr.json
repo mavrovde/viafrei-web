@@ -877,8 +877,8 @@
     },
     "chargingGap": {
       "head": "Recharge rapide à partir de {kw} kW et classes de puissance",
-      "gap": "Plus long tronçon sans site de recharge de {kw} kW ou plus : de {a} à {b}, environ {km} (schématique).",
-      "gapNone": "Aucun des sites de recharge ici n’atteint {kw} kW.",
+      "gap": "Plus long tronçon sans aucun des sites de recharge listés ici de {kw} kW ou plus (puissance et sortie connues) : de {a} à {b}, environ {km} (schématique).",
+      "gapNone": "Aucun des sites de recharge listés ici dont la puissance est connue n’atteint {kw} kW.",
       "classes": "Par puissance : {list}.",
       "slow": "moins de 50 kW",
       "fast": "de 50 à 149 kW",

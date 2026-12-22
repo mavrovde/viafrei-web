@@ -926,8 +926,8 @@
     },
     "chargingGap": {
       "head": "Rýchle nabíjanie od {kw} kW a výkonové triedy",
-      "gap": "Najdlhší úsek bez nabíjacej stanice s výkonom {kw} kW a viac: v úseku {a} – {b}, asi {km} (schematicky).",
-      "gapNone": "Žiadna z tunajších nabíjacích staníc nedosahuje {kw} kW.",
+      "gap": "Najdlhší úsek bez niektorej z tu uvedených nabíjacích staníc s výkonom {kw} kW a viac (so známym výkonom a križovatkou): v úseku {a} – {b}, asi {km} (schematicky).",
+      "gapNone": "Žiadna z tu uvedených nabíjacích staníc so známym výkonom nedosahuje {kw} kW.",
       "classes": "Podľa výkonu: {list}.",
       "slow": "pod 50 kW",
       "fast": "50 až 149 kW",

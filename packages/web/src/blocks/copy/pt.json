@@ -877,8 +877,8 @@
     },
     "chargingGap": {
       "head": "Carregamento rápido a partir de {kw} kW e classes de potência",
-      "gap": "Troço mais longo sem posto de carregamento de {kw} kW ou mais: de {a} a {b}, cerca de {km} (esquemático).",
-      "gapNone": "Nenhum dos postos de carregamento aqui atinge {kw} kW.",
+      "gap": "Troço mais longo sem nenhum dos postos de carregamento aqui listados de {kw} kW ou mais (com potência e nó conhecidos): de {a} a {b}, cerca de {km} (esquemático).",
+      "gapNone": "Nenhum dos postos de carregamento aqui listados com potência conhecida atinge {kw} kW.",
       "classes": "Por potência: {list}.",
       "slow": "menos de 50 kW",
       "fast": "50 a 149 kW",

@@ -877,8 +877,8 @@
     },
     "chargingGap": {
       "head": "Gyorstöltés {kw} kW-tól és teljesítményosztályok",
-      "gap": "A leghosszabb szakasz legalább {kw} kW-os töltőhely nélkül: {a} – {b}, kb. {km} (sematikus).",
-      "gapNone": "Az itteni töltőhelyek egyike sem éri el a(z) {kw} kW-ot.",
+      "gap": "A leghosszabb szakasz az itt felsorolt, legalább {kw} kW-os töltőhelyek nélkül (ismert teljesítménnyel és csomóponttal): {a} – {b}, kb. {km} (sematikus).",
+      "gapNone": "Az itt felsorolt, ismert teljesítményű töltőhelyek egyike sem éri el a(z) {kw} kW-ot.",
       "classes": "Teljesítmény szerint: {list}.",
       "slow": "50 kW alatt",
       "fast": "50–149 kW",

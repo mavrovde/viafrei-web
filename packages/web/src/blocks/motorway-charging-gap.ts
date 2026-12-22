@@ -34,15 +34,19 @@ export type LongestGap = { readonly from: RoadJunction; readonly to: RoadJunctio
 
 /**
  * The longest way between two neighbours of: the road's two ends and the junctions a fast charger stands at. "none" when
- * no site is fast; null when the answers cannot say it (a full answer, a fast site at a junction the list does not hold,
- * no kilometre). A site at no junction closes no gap, as in 0.11.7.
+ * no site whose power is known is fast. Both are said of the sites listed alone, and of those whose power (and junction)
+ * is known: the API lists the sites nearest the road's points, not every one, and a site of unknown power, or one at no
+ * junction, may stand inside the stretch. Null when even that cannot be said: no site's power is known, no fast one stands
+ * at a junction, a full answer, a junction the list does not hold, no kilometre.
  */
 export function longestGapOf(js: readonly RoadJunction[], sites: readonly Obj[]): LongestGap | "none" | null {
   if (js.length < 2 || sites.length === 0 || sites.length >= CHARGING_SITES_MAX) return null;
-  const fast = sites.filter((x) => (kwOf(x) ?? 0) >= FAST_KW);
+  const known = sites.map((x) => ({ x, kw: kwOf(x) })).filter((s) => s.kw !== null);
+  if (known.length === 0) return null;
+  const fast = known.filter(({ kw }) => kw !== null && kw >= FAST_KW).map(({ x }) => x);
   if (fast.length === 0) return "none";
   const at = fast.flatMap((x) => (isObj(x["junction"]) ? [orderOf(js, x["junction"])] : []));
-  if (at.includes(null)) return null;
+  if (at.length === 0 || at.includes(null)) return null;
   const stops = [...new Set([0, ...at.filter((k) => k !== null), js.length - 1])].sort((a, b) => a - b).map((k) => js[k]!);
   let longest: LongestGap | null = null;
   for (const [i, to] of stops.entries()) {

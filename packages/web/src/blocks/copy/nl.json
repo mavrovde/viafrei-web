@@ -877,8 +877,8 @@
     },
     "chargingGap": {
       "head": "Snelladen vanaf {kw} kW en vermogensklassen",
-      "gap": "Langste traject zonder laadlocatie van {kw} kW of meer: van {a} tot {b}, ongeveer {km} (schematisch).",
-      "gapNone": "Geen van de laadlocaties hier haalt {kw} kW.",
+      "gap": "Langste traject zonder een van de hier vermelde laadlocaties van {kw} kW of meer (met bekend vermogen en bekende aansluiting): van {a} tot {b}, ongeveer {km} (schematisch).",
+      "gapNone": "Geen van de hier vermelde laadlocaties met bekend vermogen haalt {kw} kW.",
       "classes": "Naar vermogen: {list}.",
       "slow": "onder 50 kW",
       "fast": "50 tot 149 kW",

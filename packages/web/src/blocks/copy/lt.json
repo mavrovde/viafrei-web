@@ -926,8 +926,8 @@
     },
     "chargingGap": {
       "head": "Greitasis įkrovimas nuo {kw} kW ir galios klasės",
-      "gap": "Ilgiausia atkarpa be {kw} kW ar galingesnės įkrovimo vietos: nuo {a} iki {b}, apie {km} (schemiškai).",
-      "gapNone": "Nė viena čia esanti įkrovimo vieta nepasiekia {kw} kW.",
+      "gap": "Ilgiausia atkarpa be čia išvardytų {kw} kW ar galingesnių įkrovimo vietų (kurių galia ir sankryža žinomos): nuo {a} iki {b}, apie {km} (schemiškai).",
+      "gapNone": "Nė viena čia išvardyta įkrovimo vieta, kurios galia žinoma, nepasiekia {kw} kW.",
       "classes": "Pagal galią: {list}.",
       "slow": "iki 50 kW",
       "fast": "nuo 50 iki 149 kW",
