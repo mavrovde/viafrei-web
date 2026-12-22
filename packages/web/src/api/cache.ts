@@ -591,8 +591,12 @@ export type CachedReadOptions = {
   readonly tell?: TellDeadline;
 };
 
-/** How a read tells the API its deadline: the parameter with its bounds, and the time kept for the answer's way back. */
-export type TellDeadline = { readonly param: string; readonly minMs: number; readonly maxMs: number; readonly returnMs: number };
+/**
+ * How a read tells the API its deadline: the parameter with its bounds, and the time kept for the answer's way back.
+ * `cut`: whether an answer lacks a part for that deadline alone. Such an answer is its caller's only: it is not kept,
+ * and a reader with more time left that shared its call asks again (the key names no deadline).
+ */
+export type TellDeadline = { readonly param: string; readonly minMs: number; readonly maxMs: number; readonly returnMs: number; readonly cut: (envelope: ApiEnvelope<unknown>) => boolean };
 
 export type ApiCacheOptions = {
   readonly baseUrl: string;
@@ -653,6 +657,8 @@ export type ApiCache = {
   readonly pin: <P extends ApiGetPath>(path: P, params: ApiParams<P> | undefined, o: { readonly apiLang?: ApiLang }) => void;
   /** Whether a copy of this exact key is held and still inside its fresh time (the keeper's test for a `holdByAnswer` read). */
   readonly holds: <P extends ApiGetPath>(path: P, params: ApiParams<P> | undefined, o: { readonly apiLang?: ApiLang }) => boolean;
+  /** Drops the copy of this exact key: its reader found a 200 that does not hold what it must, so the next read asks again. */
+  readonly forget: <P extends ApiGetPath>(path: P, params: ApiParams<P> | undefined, o: { readonly apiLang?: ApiLang }) => void;
 };
 
 /** A part's last good answer and when it was read (`CacheRule.partsOf`). */
@@ -662,7 +668,7 @@ type Part = { readonly value: unknown; readonly at: number };
  * `endsAt`, when its whole deadline ends (a verified crawler's can be past a person's, `crawlerWaitMs`); `stop`, which
  * drops it; `waiting`, the callers that may still give it up; `kept`, whether a caller that never gives up waits on it.
  */
-type Flight = { readonly p: Promise<CachedAnswer<unknown>>; readonly ahead: boolean; readonly endsAt: number; readonly crawler: boolean; readonly stop: AbortController; waiting: number; kept: boolean };
+type Flight = { readonly p: Promise<CachedAnswer<unknown>>; readonly ahead: boolean; readonly endsAt: number; readonly crawler: boolean; readonly stop: AbortController; waiting: number; kept: boolean; /** its place among the running reads */ readonly slot: string };
 type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number; freshMs: number; readonly parts?: ReadonlyMap<string, Part>; pinned?: true; /** the path's template, for the minute line's held bytes by route */ path?: ApiGetPath };
 /**
  * What one caller of a shared path was answered with, counted by the path's template on the cache's minute line
@@ -1094,7 +1100,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
         // dropped: no caller is left on it, so the next caller of the key starts a read of its own, never joins this one
         if (!f.kept && f.waiting === 0) {
           f.stop.abort();
-          if (inflight.get(key) === f) inflight.delete(key);
+          if (inflight.get(f.slot) === f) inflight.delete(f.slot);
         }
         resolve(missOf(key, rule));
       };
@@ -1152,7 +1158,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // no-store is handed on, not kept, unless the answer has a part of its own (`honourCacheControl` above): then it
       // is kept for the rule's fresh time (`freshOf` reads no max-age from a no-store answer)
       const ownParts = rule.partsOf === undefined ? 0 : Object.keys(rule.partsOf(r.envelope)).length;
-      if (rule.honourCacheControl === true && cacheControlOf(r.cacheControl).noStore && ownParts === 0) {
+      // an answer cut to this caller's own deadline is nobody else's: what is held stays as it was (`TellDeadline.cut`)
+      if (tell?.cut(r.envelope) === true || (rule.honourCacheControl === true && cacheControlOf(r.cacheControl).noStore && ownParts === 0)) {
         count(path, "read");
         return { state: "fresh", envelope: r.envelope, ageMs: 0, ...partsNow(rule, after?.parts) };
       }
@@ -1230,7 +1237,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const key = cacheKey(url);
     // this caller's own give-up: its option's signal and, for a long wait, its client gone; never the shared read's
     const giveUp = anyOf(givenUpBy(timeoutMs, callMs), opt.signal);
-    const running = inflight.get(key);
+    // a read that tells its deadline runs beside the others of its key: its answer may be cut to that deadline
+    const slot = opt.tell === undefined ? key : `${key} ${opt.tell.param}`;
+    const running = inflight.get(slot);
     if (running !== undefined) {
       // a visitor never waits on an ahead refresh while the copy it refreshes is fresh: the copy answers
       const held = entries.get(key);
@@ -1251,6 +1260,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
         // its budget left past a permit's minimum it reads the key itself, once, within what is left
         const left = timeoutMs - (now() - t0);
         const missed = joined.state === "error" || joined.state === "stale";
+        // cut to the deadline of the call it shared, with time left for one of its own
+        if (rejoin && opt.tell !== undefined && joined.state === "fresh" && opt.tell.cut(joined.envelope) && left >= opt.tell.minMs + opt.tell.returnMs) return get<T, P>(path, params, { ...opt, timeoutMs: left }, false, mark);
         if (!rejoin || running.crawler || timeoutMs <= callMs || !missed || left <= LIMITER_MIN_START_MS) return joined;
         return get<T, P>(path, params, { ...opt, timeoutMs: left, ...(opt.waitMs === undefined ? {} : { waitMs: left }) }, false, mark);
       }
@@ -1270,11 +1281,11 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     // a dropped read (`waitOn`) left the map already; when it settles it must not remove the read that took its place
     const settled = { flight: undefined as Flight | undefined };
     const p = answer(key, url, path, policy, timeoutMs, callMs, opt.essential === true, opt.first === true || ahead, opt.permits ?? 1, opt.aheadMs, stop.signal, mark, opt.tell).finally(() => {
-      if (inflight.get(key) === settled.flight) inflight.delete(key);
+      if (inflight.get(slot) === settled.flight) inflight.delete(slot);
     });
-    const flight: Flight = { p, ahead, endsAt: now() + timeoutMs, crawler: timeoutMs > callMs, stop, waiting: 0, kept: false };
+    const flight: Flight = { p, ahead, endsAt: now() + timeoutMs, crawler: timeoutMs > callMs, stop, waiting: 0, kept: false, slot };
     settled.flight = flight;
-    inflight.set(key, flight);
+    inflight.set(slot, flight);
     return (await waitOn(flight, giveUp, key, policy)) as CachedAnswer<T>;
   };
   return {
@@ -1294,6 +1305,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     holds: (path, params, opt) => {
       const held = entries.get(cacheKey(apiUrlOf(o.baseUrl, path, params, opt.apiLang)));
       return held !== undefined && now() - held.storedAt <= held.freshMs;
+    },
+    forget: (path, params, opt) => {
+      drop(cacheKey(apiUrlOf(o.baseUrl, path, params, opt.apiLang)));
     },
   };
 }

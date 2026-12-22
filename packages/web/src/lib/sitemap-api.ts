@@ -170,6 +170,8 @@ export async function readExits(cache: ApiCache, timeoutMs: number = SITEMAP_API
     heldExits = entries;
     return { entries, held: false };
   }
+  // a 200 that gave no list is kept for the rule's fresh hours like any answer: dropped, so the next read asks the API
+  cache.forget(CATALOGUE_PATH, { kind: "exits", limit: CATALOGUE_PAGE_LIMIT }, {});
   return heldExits === null ? null : { entries: heldExits, held: true };
 }
 

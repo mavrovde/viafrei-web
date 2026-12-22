@@ -18,6 +18,8 @@ export const PLACE_CARDS_PATH = "/v1/place-cards" as const satisfies ApiGetPath;
  * is no part of the question, so no part of the cache's key.
  */
 export const PLACE_CARDS_DEADLINE = { param: "time_budget_ms", minMs: 200, maxMs: 2000 } as const;
+/** The API's problem of a card that was not ready in the time told (`deadline-exhausted`). */
+const CARD_CUT = /\/deadline-exhausted$/u;
 
 /** Each card of the bundle and the operation whose answer it carries (the contract's `PlaceCardsData`). */
 export const PLACE_CARD_PATHS = {
@@ -43,4 +45,10 @@ export function answeredCards(envelope: ApiEnvelope<unknown>): Readonly<Record<s
   if (!isObj(envelope.data)) return out;
   for (const [k, c] of Object.entries(envelope.data)) if (isObj(c) && c["status"] === 200 && isObj(c["answer"])) out[k] = c;
   return out;
+}
+
+/** Whether a card of the bundle is missing for the deadline alone: the answer is then one caller's, never kept for another. */
+export function cardsCut(envelope: ApiEnvelope<unknown>): boolean {
+  if (!isObj(envelope.data)) return false;
+  return Object.values(envelope.data).some((c) => isObj(c) && c["status"] !== 200 && isObj(c["answer"]) && typeof c["answer"]["type"] === "string" && CARD_CUT.test(c["answer"]["type"]));
 }

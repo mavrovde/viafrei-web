@@ -2066,10 +2066,13 @@ const noteOf = (html: string): string => (html === "" ? "" : `<p class="pcard__n
  * boundary answers for the point (inside, in a released area, outside within reach; a lifted zone's boundary is not
  * shown) or the curated list's entry for the point's Gemeinde says something. Its boundary sentence, its entry's
  * sentence, the review date, the question to an assistant and the answer's credits. A read that failed shows nothing,
- * as today's.
+ * as today's. Without the point's Gemeinde (its read was late or failed) its own entry was not asked, and a town whose
+ * zone data may not be passed on speaks through that entry alone: "outside the zone of <neighbour>" would then read as
+ * all clear, so only a point inside a published boundary is told.
  */
 function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, pageSlug: string | null, centre: boolean): string {
   if (r === null || !isObj(r.data)) return "";
+  if (town === null && !(isObj(r.data["zoneVerdict"]) && r.data["zoneVerdict"]["kind"] === "inside")) return "";
   const { boundary, sentence, entry } = zoneSentencesOf(lang, r.data, { town, pageSlug, centre });
   if (boundary === "" && sentence === "") return "";
   const z = BLOCKS_COPY[lang].place.zone;

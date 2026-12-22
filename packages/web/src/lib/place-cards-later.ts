@@ -38,7 +38,7 @@ import type { Lang } from "../site/pages.js";
 import { isEnergySlug } from "../site/energy.js";
 import { isStationSlug } from "../site/stations.js";
 import type { ApiCache, TellDeadline } from "../api/cache.js";
-import { PLACE_CARDS_DEADLINE } from "../api/place-cards.js";
+import { cardsCut, PLACE_CARDS_DEADLINE } from "../api/place-cards.js";
 import { withDeadline } from "./fill.js";
 import { AGENT_CLASS_HEADER, currentAgentClass } from "./agent-class.js";
 import { approvedAgentAsks, asksWithoutFetchMetadata, personAsks } from "./fuel-refresh.js";
@@ -154,7 +154,7 @@ const PLACE_WAIT_MS = SETTINGS.placeCardsLaterPlaceMs;
 /** The part of the bundled call kept for the answer's way back. */
 const ANSWER_RETURN_MS = SETTINGS.placeCardsLaterReturnMs;
 /** The bundled call tells the API what is left of this request, so it answers in time with the cards that are ready. */
-const TELL: TellDeadline = { ...PLACE_CARDS_DEADLINE, returnMs: ANSWER_RETURN_MS };
+const TELL: TellDeadline = { ...PLACE_CARDS_DEADLINE, returnMs: ANSWER_RETURN_MS, cut: cardsCut };
 /** No card answered. */
 const NO_READS: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
 

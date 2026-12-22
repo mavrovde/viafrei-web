@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Script } from "node:vm";
 import { createApiCache, createApiLimiter } from "../src/api/cache.js";
 import { API_MAX_TIMEOUT_MS, type ApiFetch } from "../src/api/client.js";
-import { PLACE_CARDS_DEADLINE, PLACE_CARDS_PATH } from "../src/api/place-cards.js";
+import { cardsCut, PLACE_CARDS_DEADLINE, PLACE_CARDS_PATH } from "../src/api/place-cards.js";
 import { SETTINGS } from "../src/lib/settings.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { asksWithoutFetchMetadata } from "../src/lib/fuel-refresh.js";
@@ -16,7 +16,7 @@ import { areaError } from "../src/lib/object-area.js";
 import { cardsLater, cardsLaterArea, cardsLaterAskOf, cardsLaterQuery, cardsLaterSigned, cardsLaterSignedQuery, PLACE_CARDS_LATER_PATH, placeCardsLaterRoute, placeCardsLaterScript, type CardsLaterAsk } from "../src/lib/place-cards-later.js";
 import { FRAGMENT_TOKEN_LIFETIME_S, FRAGMENT_TOKEN_SKEW_S, type FragmentKeys } from "../src/lib/fragment-token.js";
 import { setLogSink } from "../src/lib/log.js";
-import { PLACE_CARD_ORDER } from "../src/blocks/place-cards.js";
+import { PLACE_CARD_ORDER, readPlaceCardsBundle } from "../src/blocks/place-cards.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -265,10 +265,10 @@ describe("one deadline over the whole request", () => {
       if (u.pathname !== PLACE_CARDS_PATH) return res;
       const body = (await res.json()) as { data: Record<string, unknown> };
       const late = o.late ?? (() => false);
-      const cut = { status: 503, answer: { type: "https://api.test/problems/deadline", status: 503, title: "Deadline" } };
+      const cut = { status: 503, answer: { type: "https://api.test/problems/deadline-exhausted", status: 503, title: "Deadline" } };
       const data = Object.fromEntries(Object.entries(body.data).map(([k, v]) => [k, late(k) ? cut : v]));
       await after((Object.keys(body.data).some(late) ? deadline : 0) + WAY_BACK_MS, init.signal);
-      return new Response(JSON.stringify({ ...body, data }), { status: 200, headers: { "content-type": "application/json" } });
+      return new Response(JSON.stringify({ ...body, data }), { status: 200, headers: { "content-type": "application/json", "cache-control": Object.keys(body.data).some(late) ? "no-store" : "public, max-age=30" } });
     };
     return { fetch, told, asked };
   };
@@ -328,6 +328,50 @@ describe("one deadline over the whole request", () => {
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: api.fetch, env: {} });
     for (const timeoutMs of [2000, 1500]) expect((await placeCardsLaterRoute(new Request(url(signed(ASK)), { headers: PERSON }), cache, { timeoutMs, signing: SIGNING })).status).toBe(200);
     expect(api.told).toHaveLength(1);
+  });
+
+  it("a bundle cut to one caller's time is that caller's alone: the next one, and a crawler's document, ask the API again", async () => {
+    let late = true;
+    const api = slowApi({ late: (k) => late && charging(k) });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date", "performance"], now: new Date("2026-12-22T21:00:00Z") });
+    try {
+      const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: api.fetch, env: {} });
+      const read = async (timeoutMs: number): Promise<string> => {
+        const res = placeCardsLaterRoute(new Request(url(signed(ASK, Date.now())), { headers: PERSON }), cache, { timeoutMs, signing: SIGNING });
+        await vi.advanceTimersByTimeAsync(timeoutMs);
+        return (await res).text();
+      };
+      const bundles = (): number => api.asked.filter((x) => x.startsWith(PLACE_CARDS_PATH)).length;
+      expect(cardOf(await read(400), "charging")).toContain(ERROR);
+      late = false;
+      expect(cardOf(await read(API_MAX_TIMEOUT_MS), "charging")).not.toContain(ERROR);
+      expect(bundles()).toBe(2);
+      // the whole answer is kept, for a reader that tells no deadline too
+      const whole = await readPlaceCardsBundle(cache, "de", ASK.at);
+      expect(whole.charging).not.toBeNull();
+      expect(bundles()).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("two readers at once: one with more time left asks again when the call it shared was cut, a reader that tells none never shares it", async () => {
+    const api = slowApi({ late: charging });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date", "performance"], now: new Date("2026-12-22T21:00:00Z") });
+    try {
+      const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: api.fetch, env: {}, limiter: createApiLimiter(16) });
+      const tell = { ...PLACE_CARDS_DEADLINE, returnMs: 100, cut: cardsCut };
+      const short = readPlaceCardsBundle(cache, "de", ASK.at, { timeoutMs: 400, tell });
+      const long = readPlaceCardsBundle(cache, "de", ASK.at, { timeoutMs: 1800, tell });
+      const plain = readPlaceCardsBundle(cache, "de", ASK.at, { timeoutMs: 1800 });
+      await vi.advanceTimersByTimeAsync(5000);
+      await Promise.all([short, long, plain]);
+      expect(api.asked).toHaveLength(3);
+      expect(api.told).toHaveLength(2);
+      expect(api.told[1]).toBeGreaterThan(api.told[0]!);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("the permits out too long: no call is started that could not finish, and the empty 503 comes inside two seconds", async () => {
