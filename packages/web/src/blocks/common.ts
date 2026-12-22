@@ -7,7 +7,7 @@
 import { alwaysShownText, esc, foldWhole, PAGE_HEAD_COPY, shortSource, textOf } from "@viafrei/design";
 import type { ApiCache, CachedAnswer, CachedReadOptions } from "../api/cache.js";
 import type { ApiGetPath, ApiParams } from "../api/client.js";
-import { metaOf, type Attribution, type NowMeta } from "../home/germany-now.js";
+import { metaOf, standOf, type Attribution, type NowMeta } from "../home/germany-now.js";
 import { adapterLine, creditLine, looseNotes, type RenderContext } from "../home/tiles-render.js";
 import { dateTimeFormat, relativeTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
@@ -116,11 +116,50 @@ export function oldWarningsOf(r: BlockRead): { readonly at: Date | null } | null
   return { at: at === null || Number.isNaN(Date.parse(at)) ? null : new Date(at) };
 }
 
-/** The sentence a card with old DWD warnings says in place of "no warning": whether one applies is unknown, and the data's Stand. */
-export function oldWarningsText(lang: Lang, at: Date | null, now: Date): string {
+const STALE_OPEN = '<p class="pcard__note fresh fresh--stale">';
+/**
+ * The one line every card says old data with: "Stand 06:35, möglicherweise veraltet", after the source's name where the
+ * card mixes sources. `at` null: the source's data was never known current, so there is no time to say.
+ */
+export function staleNote(lang: Lang, at: Date | null, now: Date, source: string | null = null): string {
   const c = BLOCKS_COPY[lang];
-  return at === null ? c.state.weatherStale : `${c.state.weatherStale} (${fill(c.mw.page.stand, { t: berlinWhen(lang, at, now) })})`;
+  const name = source === null ? "" : `<span translate="no">${esc(source)}</span> · `;
+  const words = at === null ? `<span class="fresh__w">${esc(c.mw.panels.state.stale)}</span>` : `<time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.sources.old, { t: berlinWhen(lang, at, now) }))}</time>`;
+  return `${STALE_OPEN}${name}${words}</p>`;
 }
+
+/** The line of an answer that is the site's own copy kept past its life, because the API did not answer again; "" for a current one. */
+export function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
+  return r.stale ? staleNote(lang, new Date(standOf(r.meta)?.at ?? r.meta.generatedAt), now) : "";
+}
+
+/**
+ * The lines of the sources a card shows (`shown`) whose data the API calls old (`meta.freshness`, its own threshold per
+ * source): one per publisher, its oldest instant, named only where the card shows more than one publisher. The rows
+ * stay: a closure left out would be worse than one that may be over. "" when every source is current.
+ */
+export function staleSourcesHtml(lang: Lang, r: BlockRead, shown: readonly Attribution[]): string {
+  const old = new Map((r.meta.freshness ?? []).filter((f) => f.stale === true).map((f) => [f.family, f.dataAsOf]));
+  if (old.size === 0) return "";
+  const nameOf = (a: Attribution): string => shortSource(a.text) || a.text;
+  const byName = new Map<string, string | null>();
+  for (const a of shown) {
+    const at = old.get(a.family);
+    if (at === undefined) continue;
+    const name = nameOf(a);
+    const seen = byName.get(name);
+    if (seen === undefined || (at !== null && seen !== null && Date.parse(at) < Date.parse(seen))) byName.set(name, at);
+  }
+  const mixed = new Set(shown.map(nameOf)).size > 1;
+  return [...byName].map(([name, at]) => staleNote(lang, at === null || Number.isNaN(Date.parse(at)) ? null : new Date(at), atOf(r), mixed ? name : null)).join("");
+}
+
+/** The sources a motorway lamp is judged by: an old one gives no "green". */
+const LAMP_FAMILY = "autobahn";
+/** Whether an answer's lamps stand on old data: the site's copy is past its life, or the API calls the Autobahn GmbH's data stale. */
+export const oldLampsOf = (r: BlockRead): boolean => r.stale || r.meta.freshness?.find((f) => f.family === LAMP_FAMILY)?.stale === true;
+/** A lamp as a page may show it: green only on current data (null, "unknown", on old), a red or yellow one as it is. */
+export const lampOn = <L extends string>(r: BlockRead, lamp: L | null): L | null => (lamp === "green" && oldLampsOf(r) ? null : lamp);
 
 /** An Ampel's reason for old DWD warnings: the source, that it is old, and since when; never the word for a warning. */
 export function oldWarningsReason(lang: Lang, at: Date | null, now: Date): string {
@@ -202,7 +241,13 @@ export function foldLongCard(lang: Lang, body: string, title: string, limit: num
 export const showLabel = (lang: Lang, title: string): string => esc(PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => title));
 
 /** The main app's `sourcesFootHtml`: the credits as they are when nothing may be folded, else the line, the kept lines and the fold. */
-export function sourcesFoot(lang: Lang, credits: string, also = ""): string {
+export function sourcesFoot(lang: Lang, lines: string, also = ""): string {
+  // the old sources' lines stand first and in view, never among the credits behind the disclosure
+  const old = (lines.match(STALE_BLOCK) ?? []).join("");
+  return old + creditsFoot(lang, old === "" ? lines : lines.replace(STALE_BLOCK, ""), also);
+}
+const STALE_BLOCK = /<p class="pcard__note fresh fresh--stale">[\s\S]*?<\/p>/gu;
+function creditsFoot(lang: Lang, credits: string, also: string): string {
   const blocks = credits.match(BLOCK) ?? [];
   if (blocks.length === 0 || credits.replace(BLOCK, "").trim() !== "") return credits;
   const isCredit = (b: string): boolean => /^<p class="credit[ "]/u.test(b);

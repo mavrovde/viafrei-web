@@ -49,6 +49,7 @@
     "cta": "Svi kolodvori ({n})"
   },
   "sources": {
+    "old": "Stanje {t}, možda zastarjelo",
     "credits": "Podaci: {list}",
     "creditsMore": "Izvori i licencije"
   },

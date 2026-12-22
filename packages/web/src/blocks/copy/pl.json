@@ -53,6 +53,7 @@
     "cta": "Wszystkie dworce ({n})"
   },
   "sources": {
+    "old": "Stan {t}, może być nieaktualny",
     "credits": "Dane: {list}",
     "creditsMore": "Źródła i licencje"
   },

@@ -45,6 +45,7 @@
     "cta": "Tüm istasyonlar ({n})"
   },
   "sources": {
+    "old": "{t} itibarıyla, güncel olmayabilir",
     "credits": "Veriler: {list}",
     "creditsMore": "Kaynaklar ve lisanslar"
   },

@@ -45,6 +45,7 @@
     "cta": "Todas las estaciones ({n})"
   },
   "sources": {
+    "old": "Actualizado: {t}, puede no estar al día",
     "credits": "Datos: {list}",
     "creditsMore": "Fuentes y licencias"
   },

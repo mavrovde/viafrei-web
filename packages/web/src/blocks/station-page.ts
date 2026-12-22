@@ -20,7 +20,7 @@ import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import type { StationFacts } from "../lib/station.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, readBlock, showLabel, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, readBlock, showLabel, sourcesFoot, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stationLiveLoading } from "../lib/station-live.js";
 import { freshHtml } from "./motorway-card.js";
@@ -29,7 +29,7 @@ import { freshHtml } from "./motorway-card.js";
 const headSign = (lang: Lang, r: BlockRead, now: Date): string => (r.stale ? "" : freshHtml(lang, r, now));
 import { departuresOf, departuresTable, lineBadge, modeChipsHtml, TRAVEL_MODES, type Departure, type TravelMode } from "./departures.js";
 import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
-import { standOf as answerStand, type Attribution } from "../home/germany-now.js";
+import type { Attribution } from "../home/germany-now.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
 import { boardFold, instantOf, nextOf, STATION_BOARD_STEPS, windowMinutesOf, type BoardMoreAsk } from "./station-board-more.js";
@@ -307,19 +307,11 @@ function staticCard(id: StaticCardId, title: string, body: string, foot = "", la
   return `<section class="pcard stpage__card" id="station-${id}" aria-labelledby="station-${id}-h"><h2 class="pcard__title" id="station-${id}-h">${esc(title)}</h2>${inner}</section>`;
 }
 
-/** The stale line: the site's copy of the answer was kept past its life because the API did not answer again. */
-function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
-  if (!r.stale) return "";
-  const c = BLOCKS_COPY[lang].mw;
-  const at = new Date(answerStand(r.meta)?.at ?? r.meta.generatedAt);
-  return `<p class="pcard__note fresh fresh--stale"><span class="fresh__w">${esc(c.panels.state.stale)}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time></p>`;
-}
-
 /** The credit lines of the families a card shows a datum of; every family of the answer when it names none. */
 function footOf(lang: Lang, r: BlockRead, families: readonly unknown[] = []): string {
   const shown = new Set(families.filter((x): x is string => typeof x === "string"));
   const list = r.meta.attribution.filter((a) => shown.size === 0 || shown.has(a.family));
-  return sourcesFoot(lang, creditsOf(contextOf(lang, r), list));
+  return sourcesFoot(lang, staleSourcesHtml(lang, r, list) + creditsOf(contextOf(lang, r), list));
 }
 
 /** The minutes the board's window spans; the API's default hour when it names none. */
@@ -953,6 +945,15 @@ export function facilitiesHtml(lang: Lang, page: BlockRead, s: StationSections):
   return `<section class="pcard stpage__card" id="station-facilities" aria-labelledby="station-facilities-h"><h2 class="pcard__title" id="station-facilities-h">${esc(c.title)}</h2>${body}${foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`}</section>`;
 }
 
+/** The station's lamp on a page kept past its life: a green one is yellow for its limited sight, and no line stands green. */
+function oldAmpelOf(a: unknown): unknown {
+  if (!isObj(a)) return a;
+  const lines = arr(a["lines"]).filter((l) => !isObj(l) || l["lamp"] !== "green");
+  const reasons = arr(a["reasons"]);
+  const said = reasons.some((x) => isObj(x) && x["kind"] === "sight");
+  return { ...a, lamp: a["lamp"] === "green" ? "yellow" : a["lamp"], lines, reasons: said ? reasons : [...reasons, { kind: "sight" }] };
+}
+
 /** The first screen's figures from the reads (`stationFirstHtml` writes it): the lamp, the Stand, the lifts, the alerts, the departures. */
 export function firstHtml(lang: Lang, page: BlockRead, s: StationSections, lifts: BlockRead | null, now: Date, board: BlockRead | null, cards: { readonly board: string; readonly lifts: string; readonly alerts: string }): string {
   const asOf = Date.parse(str(s["rail_ampel"]?.["asOf"]) ?? "");
@@ -962,7 +963,7 @@ export function firstHtml(lang: Lang, page: BlockRead, s: StationSections, lifts
     lang,
     {
       slug: headerOf(s).slug,
-      ampel: s["rail_ampel"]?.["railAmpel"],
+      ampel: page.stale ? oldAmpelOf(s["rail_ampel"]?.["railAmpel"]) : s["rail_ampel"]?.["railAmpel"],
       stand,
       lifts: liftCountsOf(lifts),
       alerts: Array.isArray(alerts) ? alerts.length : null,

@@ -43,7 +43,8 @@ const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry:
 const cards = (lang: Lang, w: BlockRead, slug: string | null = "koeln"): string => renderPlaceCards(lang, { ...none, roads: greenRoads(), weather: w }, { label: "Köln", slug, now: NOW });
 const stand = (lang: Lang): string => fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, new Date(SINCE), NOW) });
 const oldReason = (lang: Lang): string => `${BLOCKS_COPY[lang].mw.cards.kind.weather}: ${BLOCKS_COPY[lang].mw.panels.state.stale} · ${stand(lang)}`;
-const oldText = (lang: Lang): string => `${BLOCKS_COPY[lang].state.weatherStale} (${stand(lang)})`;
+const oldText = (lang: Lang): string => BLOCKS_COPY[lang].state.weatherStale;
+const oldLine = (lang: Lang): string => fill(BLOCKS_COPY[lang].sources.old, { t: berlinWhen(lang, new Date(SINCE), NOW) });
 const reasons = (html: string, id: string): string[] => all(one(html, id), ".ampel__reason").map((x) => text(x));
 
 describe.each(LANGS)("old weather data, %s", (lang) => {
@@ -56,6 +57,7 @@ describe.each(LANGS)("old weather data, %s", (lang) => {
       expect(reasons(html, "#place-ampel")).toEqual([oldReason(lang)]);
       const card = one(html, "#pcard-warnings");
       expect(text(card)).toContain(oldText(lang));
+      expect(text(card)).toContain(oldLine(lang));
       expect(text(card)).not.toContain(c.place.warnings.clear);
       expect(one(card, ".fresh").attrs["class"]).toContain("fresh--stale");
       expect(first(html, ".place__clear")).toBeNull();
@@ -91,6 +93,7 @@ describe.each(LANGS)("old weather data, %s", (lang) => {
   it("the motorway's weather card: no 'none', no quiet row, the old sentence", () => {
     const w = (freshness: readonly Fresh[]): string => motorwayWeather(lang, { ...weather("amber", [], freshness), data: { road: "A3", warnings: [] } }, NOW);
     expect(text(w(OLD))).toContain(oldText(lang));
+    expect(text(w(OLD))).toContain(oldLine(lang));
     expect(text(w(OLD))).not.toContain(c.mw.weather.none);
     expect(one(w(OLD), ".fresh").attrs["class"]).toContain("fresh--stale");
     expect(layoutCardsHtml(lang, [w(OLD)], null, NOW)).toMatchObject({ grid: ["weather"], quiet: [] });
@@ -121,6 +124,7 @@ describe.each(LANGS)("old weather data, %s", (lang) => {
     const w = (events: readonly unknown[], freshness: readonly Fresh[], stale = false): string => stateWeather(lang, "05", read("listStateWeatherWarnings", { events }, freshness, stale), NOW);
     const row = { event: "FROST", level: 1, cells: 4, notices: 1, until: null };
     expect(text(one(w([], OLD), ".statepage__failed"))).toBe(oldText(lang));
+    expect(text(w([], OLD))).toContain(oldLine(lang));
     expect(first(w([], OLD), ".statepage__none")).toBeNull();
     expect(text(one(w([row], OLD), ".statepage__failed"))).toBe(oldText(lang));
     expect(all(w([row], OLD), ".statepage__warn")).toHaveLength(1);

@@ -45,6 +45,7 @@
     "cta": "Összes állomás ({n})"
   },
   "sources": {
+    "old": "Állapot: {t}, elavult lehet",
     "credits": "Adatok: {list}",
     "creditsMore": "Források és licencek"
   },

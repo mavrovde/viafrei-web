@@ -20,7 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { Attribution } from "../home/germany-now.js";
 import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
-import { atOf, berlinWhen, contextOf, shownOccupancy, sourcesFoot, speedRowsOn, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, shownOccupancy, sourcesFoot, speedRowsOn, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat, pluralRules } from "../lib/intl-formats.js";
@@ -86,7 +86,7 @@ export function creditLinesFor(lang: Lang, r: BlockRead, families: ReadonlySet<s
 /** The answer's credit lines for the families of the rows shown, each family once, under the sources disclosure. */
 export function creditsFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
   const lines = creditLinesFor(lang, r, families);
-  return lines === "" ? "" : sourcesFoot(lang, lines);
+  return lines === "" ? "" : sourcesFoot(lang, staleSourcesHtml(lang, r, r.meta.attribution.filter((a) => families.has(a.family))) + lines);
 }
 
 /** The ODbL offer under a block of OpenStreetMap rows (today's `odbl.offer`, the Impressum linked). */

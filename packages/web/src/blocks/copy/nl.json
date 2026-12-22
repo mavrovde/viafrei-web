@@ -45,6 +45,7 @@
     "cta": "Alle stations ({n})"
   },
   "sources": {
+    "old": "Stand {t}, mogelijk verouderd",
     "credits": "Gegevens: {list}",
     "creditsMore": "Bronnen en licenties"
   },

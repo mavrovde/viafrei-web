@@ -276,7 +276,7 @@ describe("the stops nearby: today's card", () => {
   });
 
   it("a kept answer the API did not renew says it is stale", () => {
-    expect(all(html({ stops: block("listStopBoards", STOPS, true) }), ".fresh--stale").map((x) => text(one(x, ".fresh__w")))).toEqual([BLOCKS_COPY.de.mw.panels.state.stale]);
+    expect(all(html({ stops: block("listStopBoards", STOPS, true) }), ".fresh--stale").map((x) => text(x))).toEqual([expect.stringMatching(/^Stand .+, möglicherweise veraltet$/u)]);
     expect(first(html(), ".fresh--stale")).toBeNull();
   });
 

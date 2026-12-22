@@ -49,6 +49,7 @@
     "cta": "Toate gările ({n})"
   },
   "sources": {
+    "old": "Date: {t}, pot fi depășite",
     "credits": "Date: {list}",
     "creditsMore": "Surse și licențe"
   },

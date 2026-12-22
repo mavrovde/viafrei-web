@@ -53,6 +53,7 @@
     "cta": "Všetky stanice ({n})"
   },
   "sources": {
+    "old": "Stav {t}, môže byť neaktuálny",
     "credits": "Údaje: {list}",
     "creditsMore": "Zdroje a licencie"
   },

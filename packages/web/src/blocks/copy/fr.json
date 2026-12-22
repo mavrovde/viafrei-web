@@ -45,6 +45,7 @@
     "cta": "Toutes les gares ({n})"
   },
   "sources": {
+    "old": "État : {t}, n’est peut-être plus à jour",
     "credits": "Données : {list}",
     "creditsMore": "Sources et licences"
   },

@@ -49,6 +49,7 @@
     "cta": "Všechna nádraží ({n})"
   },
   "sources": {
+    "old": "Stav {t}, může být neaktuální",
     "credits": "Data: {list}",
     "creditsMore": "Zdroje a licence"
   },

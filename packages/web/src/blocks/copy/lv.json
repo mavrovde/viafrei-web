@@ -49,6 +49,7 @@
     "cta": "Visas stacijas ({n})"
   },
   "sources": {
+    "old": "Dati uz: {t}, var būt novecojuši",
     "credits": "Dati: {list}",
     "creditsMore": "Avoti un licences"
   },

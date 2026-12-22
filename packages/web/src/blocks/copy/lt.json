@@ -53,6 +53,7 @@
     "cta": "Visos stotys ({n})"
   },
   "sources": {
+    "old": "Duomenys: {t}, gali būti pasenę",
     "credits": "Duomenys: {list}",
     "creditsMore": "Šaltiniai ir licencijos"
   },

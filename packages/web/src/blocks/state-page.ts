@@ -28,7 +28,7 @@ import { motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { STATES, statePath } from "../site/states.js";
-import { atOf, berlinWhen, contextOf, creditsOf, oldWarningsOf, oldWarningsText, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditsOf, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stateHead } from "./heads.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
@@ -117,7 +117,7 @@ const link = (href: string, text: string): string => `<a href="${esc(href)}" tra
 function foot(lang: Lang, r: BlockRead, families: ReadonlySet<string> | null): string {
   const list: Attribution[] = [];
   for (const a of r.meta.attribution) if ((families === null || families.has(a.family)) && !list.some((x) => x.text === a.text)) list.push(a);
-  return list.length === 0 ? "" : `<footer class="statepage__src">${sourcesFoot(lang, creditsOf(contextOf(lang, r), list))}</footer>`;
+  return list.length === 0 ? "" : `${staleSourcesHtml(lang, r, list)}<footer class="statepage__src">${sourcesFoot(lang, creditsOf(contextOf(lang, r), list))}</footer>`;
 }
 
 const AUTOBAHN = new Set(["autobahn", "bkg_gvisys"]);
@@ -484,9 +484,10 @@ export function weatherCard(lang: Lang, code: string, r: BlockRead | null, now: 
   const rows = warningsOf(r);
   if (r === null || rows === null) return `${head}<p class="statepage__failed">${esc(t.weatherFailed)}</p></section>`;
   const old = oldWarningsOf(r);
-  const oldLine = old === null ? "" : `<p class="statepage__failed">${esc(oldWarningsText(lang, old.at, now))}</p>`;
+  const oldLine = old === null ? "" : `<p class="statepage__failed">${esc(t.weatherStale)}</p>`;
   // a kept copy past its life lists nothing; warnings the API itself calls old stand under the sentence that says so
-  if (r.stale || (old !== null && rows.length === 0)) return `${head}${oldLine}</section>`;
+  if (r.stale) return `${head}${oldLine}${staleHtml(lang, r, now)}</section>`;
+  if (old !== null && rows.length === 0) return `${head}${oldLine}${foot(lang, r, null)}</section>`;
   if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.weatherNone, { land: nameSpan(landName(lang, code)) })}</p>${foot(lang, r, null)}</section>`;
   const items = [...rows]
     .sort((a, b) => b.level - a.level)
@@ -521,7 +522,7 @@ const townLink = (lang: Lang, c: Town): string => (c.slug !== null && isPlaceSlu
 /** The largest towns, each with its lamp and counts; no card when the answer holds none. */
 export function citiesCard(lang: Lang, r: BlockRead | null): string {
   if (r === null || !isObj(r.data)) return "";
-  const towns = townsOf(r.data["cities"]);
+  const towns = townsOf(r.data["cities"]).map((x) => ({ ...x, lamp: x.lamp === null ? null : (lampOn(r, x.lamp) ?? "unknown") }));
   if (towns.length === 0) return "";
   const t = BLOCKS_COPY[lang].state;
   const words = PAGE_HEAD_COPY[lang].lamp;

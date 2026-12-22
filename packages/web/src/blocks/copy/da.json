@@ -45,6 +45,7 @@
     "cta": "Alle stationer ({n})"
   },
   "sources": {
+    "old": "Pr. {t}, muligvis forældet",
     "credits": "Data: {list}",
     "creditsMore": "Kilder og licenser"
   },

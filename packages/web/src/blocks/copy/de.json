@@ -45,6 +45,7 @@
     "cta": "Alle Bahnhöfe ({n})"
   },
   "sources": {
+    "old": "Stand {t}, möglicherweise veraltet",
     "credits": "Daten: {list}",
     "creditsMore": "Quellen und Lizenzen"
   },

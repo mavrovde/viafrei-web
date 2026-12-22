@@ -39,7 +39,7 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, oldWarningsOf, oldWarningsReason, oldWarningsText, readBlock, showLabel, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
+import { atOf, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, oldWarningsOf, oldWarningsReason, readBlock, showLabel, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -652,14 +652,6 @@ function errorCard(lang: Lang, id: PlaceCardId, title: string, sentence = BLOCKS
   return cardHtml(lang, id, title, lead(sentence)).replace(ASK_SLOT, "");
 }
 
-/** The stale line: the site's copy of the answer was kept past its life because the API did not answer again. */
-function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
-  if (!r.stale) return "";
-  const c = BLOCKS_COPY[lang].mw;
-  const at = new Date(standOf(r.meta)?.at ?? r.meta.generatedAt);
-  return `<p class="pcard__note fresh fresh--stale"><span class="fresh__w">${esc(c.panels.state.stale)}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time></p>`;
-}
-
 /** The families no place card shows a datum of: fuel prices are the person-gated fragment's alone (`place-fuel.ts`). */
 const NEVER_CREDITED = new Set(["tankerkoenig"]);
 
@@ -681,7 +673,7 @@ function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], empt
   const aside = new Set(arr(r.meta.around?.["roadContext"]).map((x) => (isObj(x) ? x["sourceFamily"] : null)));
   const inBlock = lorry?.inBlock ?? new Set<string>();
   const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && a.family !== PR_FAMILY && !inBlock.has(a.family) && ((emptyCreditsAll && families.size === 0 && !aside.has(a.family)) || families.has(a.family)));
-  return creditsOf(contextOf(lang, r), list);
+  return staleSourcesHtml(lang, r, list) + creditsOf(contextOf(lang, r), list);
 }
 
 // ---------------------------------------------------------------- the Ampel
@@ -698,21 +690,24 @@ type AmpelPart = { readonly lamp: Lamp; readonly reasons: readonly AmpelReason[]
  * A reason names the card it links (`ampel__reason--in-<card>`), so the topic filter's note says when its card is
  * hidden (#1085 AC 1, by the stylesheet alone).
  */
-function roadsAmpel(lang: Lang, roads: BlockRead | null): AmpelPart {
+function roadsAmpel(lang: Lang, roads: BlockRead | null, now: Date): AmpelPart {
   const c = BLOCKS_COPY[lang].place;
   const mw = BLOCKS_COPY[lang].mw.ampel;
   const roadLamp = isObj(roads?.data) && isLamp(roads.data["lamp"]) ? roads.data["lamp"] : null;
-  if (roadLamp === null) return { lamp: "amber", reasons: [{ html: `<li class="ampel__reason ampel__reason--yellow">${esc(c.ampel.sightRoads)}</li>`, text: c.ampel.sightRoads }] };
+  if (roads === null || roadLamp === null) return { lamp: "amber", reasons: [{ html: `<li class="ampel__reason ampel__reason--yellow">${esc(c.ampel.sightRoads)}</li>`, text: c.ampel.sightRoads }] };
   const rs = arr(isObj(roads?.data) ? roads.data["lampReasons"] : null).filter((x): x is LampReason => isObj(x) && typeof x["reason"] === "string" && isLamp(x["lamp"]) && typeof x["count"] === "number" && x["count"] > 0);
+  // old reports are a reason of their own with their Stand, and never green
+  const old = oldLampsOf(roads) ? fill(mw.sight.autobahnStale, { t: berlinWhen(lang, new Date(standOf(roads.meta, "autobahn")?.at ?? roads.meta.generatedAt), now) }) : null;
+  const oldReason: readonly AmpelReason[] = old === null ? [] : [{ html: `<li class="ampel__reason ampel__reason--yellow ampel__reason--in-roads"><a href="#pcard-roads">${esc(old)}</a></li>`, text: old }];
   return {
-    lamp: roadLamp,
-    reasons: rs.map((x) => {
+    lamp: old === null ? roadLamp : worse("amber", roadLamp),
+    reasons: rs.filter((x) => old === null || x.reason !== "limited_sight").map((x): AmpelReason => {
       // a source out of sight is no warning, and its count is of sources, not of reports
       if (x.reason === "limited_sight") return { html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]} ampel__reason--in-roads"><a href="#pcard-roads"><strong>${esc(mw.sight.word)}</strong></a></li>`, text: mw.sight.word };
       const why = mw.why[WHY[x.reason] ?? "warning"];
       const n = fill(mw.grouped, { n: x.count });
       return { html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]} ampel__reason--in-roads"><a href="#pcard-roads"><strong>${esc(why)}</strong> · ${esc(n)}</a></li>`, text: `${why} · ${n}` };
-    }),
+    }).concat(oldReason),
   };
 }
 /**
@@ -745,7 +740,7 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
 }
 /** The words of the place Ampel's first reason (the order its list shows them), without markup; none when it has none. */
 export const placeAmpelReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): string | undefined =>
-  [...roadsAmpel(lang, roads).reasons, ...weatherAmpel(lang, weather, now).reasons][0]?.text;
+  [...roadsAmpel(lang, roads, now).reasons, ...weatherAmpel(lang, weather, now).reasons][0]?.text;
 const AMPEL_KIND: Readonly<Record<Lamp, string>> = { red: "attention", amber: "info", green: "clear" };
 
 /**
@@ -772,7 +767,7 @@ export function ampelSvg(lang: Lang, lamp: Lamp, p: string, line: string): strin
 export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | null, weather: BlockRead | null, now: Date, point: { readonly lat: number; readonly lon: number } | null = null, marks: readonly PlaceMapMark[] = []): string {
   const c = BLOCKS_COPY[lang].place;
   const mw = BLOCKS_COPY[lang].mw.ampel;
-  const r = roadsAmpel(lang, roads);
+  const r = roadsAmpel(lang, roads, now);
   const x = weatherAmpel(lang, weather, now);
   const reasons = [...r.reasons, ...x.reasons];
   const lamp = worse(worse("green", r.lamp), x.lamp);
@@ -944,8 +939,8 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
   });
   const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
   // the forecast's line is credited beside the warnings' when it is shown (its station catalogue carries the same words, said once)
-  const credited = road === "" ? rows : [...(rows.length === 0 ? [] : [{ sourceFamily: "dwd_warnings" }]), { sourceFamily: "dwd_road_forecast" }];
-  return cardHtml(lang, "warnings", c.title.warnings, (rows.length === 0 ? lead(old === null ? c.warnings.clear : oldWarningsText(lang, old.at, now)) : lead(count) + cardList(items, fold)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
+  const credited = road === "" ? rows : [...(rows.length === 0 && old === null ? [] : [{ sourceFamily: "dwd_warnings" }]), { sourceFamily: "dwd_road_forecast" }];
+  return cardHtml(lang, "warnings", c.title.warnings, (rows.length === 0 ? lead(old === null ? c.warnings.clear : BLOCKS_COPY[lang].state.weatherStale) : lead(count) + cardList(items, fold)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
 }
 
 const STOP_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
@@ -1599,7 +1594,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
     if (rowsOfMw === null) return "";
     const row = rowsOfMw.find((m) => m["road"] === road);
     const l = row !== undefined && isObj(row["motorway"]) ? row["motorway"]["lamp"] : null;
-    return ` · ${lampHtml(lang, isLamp(l) ? l : null)}`;
+    return ` · ${lampHtml(lang, lampOn(r, isLamp(l) ? l : null))}`;
   };
   const foot = (rows: readonly unknown[]): string => sourcesFoot(lang, footLines(lang, r, rows) + nearFoot);
   if (nearest.size === 0) return cardHtml(lang, "motorways", c.title.motorways, lead(fill(c.none, { d, list: c.title.motorways })) + nearHtml + staleHtml(lang, r, now), foot(r.data["junctions"]), urgent);
@@ -1815,7 +1810,7 @@ function neighboursCard(lang: Lang, r: BlockRead | null, now: Date, fold = false
     const clsName = pop !== null && pop >= 100_000 ? "mwcity__cls mwcity__cls--big" : "mwcity__cls";
     const cls = size === "" ? "" : ` <span class="${clsName}">${esc(size)}</span>`;
     const dist = num(t["distanceM"]);
-    const lamp = isLamp(t["lamp"]) ? t["lamp"] : null;
+    const lamp = lampOn(r, isLamp(t["lamp"]) ? t["lamp"] : null);
     const loc = isObj(t["location"]) ? t["location"] : {};
     return `<li>${town}${cls}${dist === null ? "" : ` · ${esc(distanceText(lang, dist))}`}${mapPart(lang, num(loc["lat"]), num(loc["lon"]))}${neighbourState(lang, roadsOf(t), lamp, pop)}</li>`;
   });
