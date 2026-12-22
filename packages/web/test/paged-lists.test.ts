@@ -14,15 +14,15 @@ import { pagedBody, pagedRows, PAGE_ROWS } from "../src/lib/card-rows.js";
 
 const li = (n: number, inner = ""): string[] => Array.from({ length: n }, (_, i) => `<li>${String(i + 1)}${inner}</li>`);
 const classes = (e: El): string[] => (e.attrs["class"] ?? "").split(/\s+/u);
-const kids = (e: El): El[] => e.children.filter((c): c is El => typeof c !== "string");
+const kids = (e: El): El[] => e.children.filter((c): c is El => "tag" in c);
 
-/** The lists of a page that show more than one page of rows with no next-page line; a list inside a closed fold is not in view. */
+/** The lists of a page that show more than one page of rows with no next-page line; a list inside a closed fold is not in view, but a phone's own fold (`.fold`) stands open from 601 px. */
 function longLists(html: string): string[] {
   const out: string[] = [];
   for (const l of [...all(html, "ul"), ...all(html, "ol"), ...all(html, "tbody")]) {
     const chain: El[] = [];
     for (let e: El | null = l; e !== null; e = e.parent) chain.push(e);
-    if (chain.some((e) => e.tag === "details" && !("open" in e.attrs)) || chain.some((e) => e.tag === "nav")) continue;
+    if (chain.some((e) => e.tag === "details" && !("open" in e.attrs) && !classes(e).includes("fold")) || chain.some((e) => e.tag === "nav")) continue;
     // a table's second body is shown by its line alone (`.pcard__more--rows`)
     if (l.tag === "tbody" && classes(l).includes("pcard__rest")) continue;
     const page = chain.some((e) => classes(e).includes("mwk")) ? LONGEST.motorwayCard : LONGEST.list;

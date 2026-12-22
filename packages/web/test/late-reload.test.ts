@@ -162,6 +162,14 @@ describe.each([
     expect(g.location.reload).toHaveBeenCalledTimes(1);
   });
 
+  it("a page scrolled before the script listened is not reloaded: no event told it, the page's place does", () => {
+    const f = fakeWindow();
+    run({ ...f.w, scrollY: 120 }, C);
+    vi.advanceTimersByTime(C.afterMs);
+    expect(f.location.reload).not.toHaveBeenCalled();
+    expect(said(f)).toEqual(AGAIN);
+  });
+
   it.each(["refused", "failed"])("cards that were %s: the script does nothing, ever: no reload, no mark, no timer, the block as the server wrote it", (why) => {
     const f = fakeWindow({ why });
     run(f.w, C);

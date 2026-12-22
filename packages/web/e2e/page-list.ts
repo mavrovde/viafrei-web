@@ -52,8 +52,8 @@ export const TEXT_PAGES = ["404.astro", "datenschutz.astro", "impressum.astro", 
 
 /** A card of any page type. */
 export const CARDS = "main :is(.pcard, .tile, .tile__panel, .mwk, .motorway-top, .station-top, .card)";
-/** A card's rows: its list items and table rows, less the ones that are no data: a credit line, a how-to step, the lamp's rule, a question. */
-export const ROWS = ":is(li, tbody tr):not(:is(.credits, .sources, .csteps, .cdiag__steps, .ampel__how, .askai) *)";
+/** A card's rows: its list items and table rows, less the ones that are no data: a credit line, a how-to step, the lamp's rule, a question, a search field's suggestion. */
+export const ROWS = ":is(li, tbody tr):not(:is(.credits, .sources, .stpage__sources, .csteps, .cdiag__steps, .ampel__how, .askai, .place-suggest) *)";
 
 /**
  * The lists that stand whole however long they are, by a class or an id on the list or around it, each with its reason.
@@ -78,6 +78,8 @@ export const WHOLE_LISTS: Readonly<Record<string, string>> = {
   "fuel-cities__list": "links to the towns' fuel cards",
   "fuel-board__lands": "fuel prices never fold (FS5)",
   credits: "sources never fold away from data in view (FS1)",
+  stpage__sources: "the register of a station page's sources",
+  toolgroups: "the index of the assistant's tools, names only",
   steps: "a how-to",
   "biz-how": "a how-to",
   proof__catalogue: "text",

@@ -102,7 +102,8 @@ export function lateReload(w: any, C: LateReloadConfig): void {
   for (const n of ["focusin", "scroll", "keydown", "pointerdown", "touchstart", "wheel"]) w.addEventListener(n, touch, { capture: true, passive: true });
   const engaged = (): boolean => {
     const a = d.activeElement;
-    return touched || (a !== null && a !== undefined && a !== d.body && a !== d.documentElement);
+    // a scroll made before this script listened left no event: the page not at its top says so
+    return touched || Number(w.scrollY) > 0 || (a !== null && a !== undefined && a !== d.body && a !== d.documentElement);
   };
   let waits = false;
   const go = (): void => {

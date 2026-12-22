@@ -131,8 +131,12 @@ describe("the folds that keep the home short (#1177 AC 2, owner 2026-11-05)", ()
     expect(groups.length).toBeGreaterThan(0);
     for (const g of groups) expect(g, g.id).toMatchObject({ first: true, open: 0, unnamed: 0, fuelFolded: 0 });
     expect(groups.some((g) => g.folds > 0)).toBe(true);
-    // every credit line of the band outside a fold is in view on a phone: a credit never folds away from data in view
-    const credits = page.locator("#now p.credit:not(:is(details.now__fold, details.pcard__rest) p.credit)");
+    // every credit line of the band outside a fold is in view on a phone: a credit never folds away from data in view. A
+    // card's foot (#1120) keeps its short line in view, naming the publisher of every line in its "Quellen und Lizenzen"
+    const credits = page.locator("#now p.credit:not(:is(details.now__fold, details.pcard__rest, details.sources) p.credit)");
+    const feet = page.locator("#now footer:has(> details.sources p.credit):not(details.now__fold *)");
+    expect(await feet.count()).toBeGreaterThan(0);
+    for (const foot of await feet.all()) expect(await foot.locator("> .sources__line").isVisible(), "the foot's short line of publishers").toBe(true);
     expect(await credits.count()).toBeGreaterThan(0);
     for (let i = 0; i < (await credits.count()); i++) expect(await credits.nth(i).isVisible(), `credit ${String(i)}`).toBe(true);
     const fold = page.locator("#now details.now__fold").first();

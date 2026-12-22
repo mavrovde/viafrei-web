@@ -748,7 +748,11 @@ describe("the shell", () => {
       const wp = await wide.newPage();
       await gotoSettled(wp, `http://127.0.0.1:${PORT}/de`);
       expect(await wp.$eval(".toolgroups", (e) => e.getBoundingClientRect().height)).toBeGreaterThan(100);
-      expect(await wp.$eval(".fold__summary", (e) => getComputedStyle(e).display)).toBe("none");
+      // from 601 px a fold stands open with no line of its own; from 1024 px the desk closes the ones without rows again (#1180)
+      const own = await wp.$$eval(".fold > .fold__summary", (es) => es.filter((e) => e.closest('[data-desk], .fold--on-sign, .lmap__homefold') === null).map((e) => getComputedStyle(e).display));
+      expect(own.filter((d) => d !== "none")).toEqual([]);
+      await wp.setViewportSize({ width: 800, height: 900 });
+      expect(await wp.$eval("#now .now__fold > .fold__summary", (e) => getComputedStyle(e).display)).toBe("none");
       await wide.close();
     } finally {
       shell.kill();

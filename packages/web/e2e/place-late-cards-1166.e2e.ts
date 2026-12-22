@@ -184,6 +184,7 @@ describe("#1166: a place page with late cards, from the built shell", () => {
       await page.setViewportSize({ width: 390, height: 300 });
       await page.goto(`${BASE}/de/place/koeln`, { waitUntil: "domcontentloaded" });
       await page.mouse.wheel(0, 200);
+      await page.waitForFunction(() => window.scrollY > 0);
       await page.locator("#place-late.is-error").waitFor({ state: "attached", timeout: 8_000 });
       await page.waitForTimeout(1_500);
       expect(documents()).toBe(1);

@@ -342,7 +342,8 @@ describe("#1094/#1175: a large station's lifts are all in the page, the faults f
       expect(await firstLift.getAttribute("class")).toContain("stlive__lift--inactive");
       expect(await firstLift.isVisible()).toBe(true);
       expect(await page.locator("#pcard-station-lifts details:not(.sources) li").count()).toBe(18);
-      expect(await page.locator("#pcard-station-platforms details:not(.sources)").count()).toBe(0);
+      // owner 2026-12-22: the platforms show their first page, the rest behind one line
+      expect(await page.locator("#pcard-station-platforms details:not(.sources)").count()).toBe(1);
       // #1147: the board is two panels, Abfahrt | Ankunft — each keeps its own rows fold
       expect(await page.locator("#pcard-station-board-dep details.pcard__more--rows").count()).toBe(1);
       expect(await page.locator("#pcard-station-board-arr details.pcard__more--rows").count()).toBe(1);

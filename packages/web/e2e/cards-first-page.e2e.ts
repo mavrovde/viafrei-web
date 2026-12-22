@@ -30,8 +30,11 @@ const VIEWS = [
   { width: 800, height: 1000 },
   { width: 1280, height: 800 },
 ] as const;
-/** The lines that open a card's next rows: a list's own fold, a table's, a pager's step, the desktop's button. */
-const NEXT = 'details:is(.pcard__rest, .pcard__more--rows, .pager[data-more]):not([open]) > summary, [data-desk="capped"] + .desk__more';
+/**
+ * The lines that open a card's next rows: a list's own fold, a table's, a pager's step, the desktop's button. Not a stop's
+ * own next departures (`data-deps`), which may be none: `place-departures-938.e2e.ts` holds those.
+ */
+const NEXT = 'details:is(.pcard__rest, .pcard__more--rows, .pager[data-more]:not([data-deps])):not([open]) > summary, [data-desk="capped"] + .desk__more';
 
 let browser: Browser;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
@@ -61,7 +64,8 @@ async function open(path: string, viewport: (typeof VIEWS)[number]): Promise<{ r
   // the desktop's own script has run where the page has one
   if (viewport.width >= 1024)
     await page.waitForFunction(() => {
-      const d = document.querySelector(".desk");
+      // the news page has the desk's columns and nothing to fold: no script of the desk
+      const d = document.querySelector(".desk:not(.desk--news)");
       return d === null || d.hasAttribute("data-desk-on");
     });
   return { ctx, page };

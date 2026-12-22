@@ -1184,7 +1184,8 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .motorway__mapsrc .credit, .motorway__layer .credit { margin: var(--s-1) 0 0; }
 .motorway__map:not(.motorway-overview) .motorway__mapsrc .credit, .motorway__layer .credit { margin-top: var(--s-2); }
 .motorway__subhead { margin: 0; font-weight: var(--weight-strong); }
-.motorway__strip li { padding-block: 2px; }
+/* a link to a junction lands its row a little below the window's top edge, as `.pcard [id]` does: flush, the row's top stood above it */
+.motorway__strip li { padding-block: 2px; scroll-margin-top: var(--s-4); }
 .motorway__here { font-size: var(--fs-0); color: var(--fg-muted); }
 .motorway__j--alert .motorway__here { color: var(--error); font-weight: var(--weight-strong); }
 /* #716 (2.1.16): planned closures, the rules block, the charging gap, interchanges, the full assistant block,
