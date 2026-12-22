@@ -111,12 +111,8 @@ const card = (html: string, id: string) => {
   if (e === null) throw new Error(`no card ${id}`);
   return e;
 };
-/** A card's own body: its fold's content on a card past the first (#1176, folded on a phone), else the card itself. */
-/** A card's body: inside its phone fold when it has one, and inside its desktop long-card fold (`WEB_FOLD_CARD_ROWS`) when that folds it whole. */
-const bodyOf = (e: ReturnType<typeof card>) => {
-  const b = first(e, "details.pcard__fold") ?? e;
-  return first(b, "details.fold--long") ?? b;
-};
+/** A card's own body: its fold's content on a card without rows past the first (#1176, folded on a phone), else the card itself. */
+const bodyOf = (e: ReturnType<typeof card>) => first(e, "details.pcard__fold") ?? e;
 const asks = (e: ReturnType<typeof card>): string[] => all(e, ".pcard__ask").map((p) => text(p));
 const blockOf = (body: Env, stale = false): BlockRead => ({ data: body.data, meta: { ...(body.meta as unknown as BlockRead["meta"]), notesByFamily: {} }, heldMs: 0, stale });
 

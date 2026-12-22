@@ -1,0 +1,112 @@
+/**
+ * Owner 2026-12-22: "the card should show first page of data anyway, next pages must be fold". On every page type
+ * (`page-list.ts`) and at a phone's, a tablet's and a desktop's width:
+ *
+ *   1  a card with rows shows its first row in view with no click: drawn, not only in the HTML; no fold around it, no
+ *      desktop script that closed the card (#1180).
+ *   2  a card's next rows stand behind their own line, and opening it shows more rows: the pager, the "show all" fold and
+ *      the desktop's "show all N" button.
+ *
+ * The page's height in screens is printed for each, so a cap is set from what the CI measured.
+ */
+import type { ChildProcess } from "node:child_process";
+import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { startApiStandIn } from "./api-stand-in.js";
+import { PERSON_UA, cardsArrived } from "./cards-later.js";
+import { CARDS, PAGE_TYPES, ROWS } from "./page-list.js";
+import { startShell } from "./server.js";
+
+const PORT = 9041;
+const BASE = `http://127.0.0.1:${String(PORT)}`;
+const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
+const VIEWS = [
+  { width: 390, height: 844 },
+  { width: 800, height: 1000 },
+  { width: 1280, height: 800 },
+] as const;
+/** The lines that open a card's next rows: a list's own fold, a pager's step, the national panel's fold on a phone. */
+const NEXT = 'details:is(.pcard__rest, .pager[data-more], .tile__fold):not([open]) > summary, [data-desk="capped"] + .desk__more';
+
+let browser: Browser;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
+let shell: ChildProcess;
+
+beforeAll(async () => {
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url });
+  browser = await chromium.launch();
+});
+const heights: Record<string, number> = {};
+afterAll(async () => {
+  console.log(`cards first page, screens: ${JSON.stringify(heights)}`);
+  await browser?.close();
+  shell?.kill();
+  await api?.close();
+});
+
+async function open(path: string, viewport: (typeof VIEWS)[number]): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {
+  const ctx = await browser.newContext({ viewport, userAgent: PERSON_UA });
+  ctx.setDefaultTimeout(2_000);
+  await ctx.route(THIRD_PARTY, (r) => r.fulfill({ status: 204, body: "" }));
+  const page = await ctx.newPage();
+  const res = await page.goto(BASE + path);
+  if (res?.status() !== 200) throw new Error(`${path} answered ${String(res?.status())}`);
+  await cardsArrived(page);
+  // the desktop's own script has run where the page has one
+  if (viewport.width >= 1024)
+    await page.waitForFunction(() => {
+      const d = document.querySelector(".desk");
+      return d === null || d.hasAttribute("data-desk-on");
+    });
+  return { ctx, page };
+}
+
+const shownRows = (card: Locator): Promise<number> => card.evaluate((c, rows) => [...c.querySelectorAll(rows)].filter((r) => r.checkVisibility() && r.getBoundingClientRect().height > 0).length, ROWS);
+
+describe("a card with rows shows its first page without a click (owner 2026-12-22)", () => {
+  for (const type of PAGE_TYPES)
+    for (const v of VIEWS)
+      it(`${type.id} at ${String(v.width)} px`, async () => {
+        const { ctx, page } = await open(await type.path(BASE, "de"), v);
+        try {
+          heights[`${type.id} ${String(v.width)}`] = Math.round((await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight)) * 100) / 100;
+          const cards = await page.locator(CARDS).evaluateAll(
+            (els, rows) =>
+              els.flatMap((c) => {
+                const all = [...c.querySelectorAll(rows)];
+                if (all.length === 0) return [];
+                const r = all[0]!.getBoundingClientRect();
+                return [{ card: c.id !== "" ? c.id : c.className, first: all[0]!.checkVisibility() && r.height > 0 && r.width > 0 }];
+              }),
+            ROWS,
+          );
+          expect(cards.length, "the fixture's cards with rows").toBeGreaterThanOrEqual(type.cards);
+          expect(cards.filter((c) => !c.first).map((c) => c.card), "cards whose first row needs a click").toEqual([]);
+        } finally {
+          await ctx.close();
+        }
+      });
+});
+
+describe("a card's next rows open from their own line", () => {
+  for (const type of PAGE_TYPES.filter((t) => ["home with a place", "place", "motorway", "station"].includes(t.id)))
+    for (const v of VIEWS)
+      it(`${type.id} at ${String(v.width)} px`, async () => {
+        const { ctx, page } = await open(await type.path(BASE, "de"), v);
+        try {
+          let opened = 0;
+          for (const card of await page.locator(CARDS).all()) {
+            const line = card.locator(NEXT).first();
+            if ((await line.count()) === 0 || !(await line.isVisible())) continue;
+            const before = await shownRows(card);
+            await line.click();
+            await expect.poll(() => shownRows(card), { timeout: 2_000, message: `${(await card.getAttribute("id")) ?? "a card"}: more rows once its line is opened` }).toBeGreaterThan(before);
+            opened += 1;
+          }
+          expect(opened, "the fixture has a card with a next page").toBeGreaterThan(0);
+        } finally {
+          await ctx.close();
+        }
+      });
+});

@@ -7,7 +7,7 @@
  */
 import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, DWD_WARNINGS_FAMILY, foldLongCredits, oldWarningsOf, showLabel, type BlockRead } from "./common.js";
+import { berlinWhen, DWD_WARNINGS_FAMILY, oldWarningsOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { t } from "../i18n/index.js";
 import { standOf } from "../home/germany-now.js";
@@ -53,7 +53,7 @@ export function cardHtml(lang: Lang, kind: string, title: string, n: number | nu
   const retry = o.retry === undefined ? "" : ` data-retry="${esc(o.retry.href)}" data-retry-waits="${o.retry.waitsMs.join(",")}"`;
   const attrs = `id="mwk-${kind}" aria-labelledby="mwk-${kind}-t"${o.nosnippet === true ? " data-nosnippet" : ""}${retry}`;
   const cls = [o.cls === undefined ? "pcard mwk" : `pcard mwk ${o.cls}`, ...(o.retry === undefined ? [] : ["mwk--retry"])].join(" ");
-  return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head">${kindIcon(kind)}<h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${foldLongCredits(lang, body + (o.foot ?? ""), showLabel(lang, title))}</section>`;
+  return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head">${kindIcon(kind)}<h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${body}${o.foot ?? ""}</section>`;
 }
 
 /** A card the browser asks again (`lib/motorway-retry.ts`): its fragment's address and the waits before each ask. */

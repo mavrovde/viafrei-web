@@ -11,7 +11,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/blocks/place-cards.js";
+import { LONG_LIST_ROWS, NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/blocks/place-cards.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
 import { parkingChargingCard } from "../src/blocks/station-page.js";
 import { t } from "../src/i18n/index.js";
@@ -385,33 +385,35 @@ describe("the place cards from the API", () => {
     // the jump chip counts the whole list, the rows behind the fold too (0.11.7's `countOf`)
     const chip = all(html, "a.jumps__chip").find((x) => x.attrs["href"] === "#pcard-roads");
     expect(text(one(chip ?? html, ".jumps__n"))).toBe(String(all(card(html, "roads"), ".pcard__list li").length));
-    // a point's cards (0.11.7: no pager links) stand whole
+    // a point's cards (0.11.7: no pager links) stand whole, but a long card's list: its first `LONG_LIST_ROWS` rows
     const point = renderPlaceCards("de", reads, { label: "Köln", slug: null, now: NOW, stations: HELD_STATIONS });
-    expect(all(point, "details.pcard__rest")).toEqual([]);
+    for (const id of PLACE_CARD_ORDER) {
+      const e = first(point, `#pcard-${id}`);
+      if (e === null || all(e, "details.pcard__rest").length === 0) continue;
+      expect(["roads", "warnings", "speed", "neighbours"]).toContain(id);
+      expect(all(e, "ul.pcard__list")[0]!.children.length, id).toBe(LONG_LIST_ROWS);
+    }
+    expect(all(card(point, "speed"), "details.pcard__rest").length).toBe(1);
     expect(all(card(point, "roads"), ".pcard__list li").length).toBe(all(card(html, "roads"), ".pcard__list li").length);
   });
 
-  it("keep a card the owner's whole fold closes (2026-12-11) unsplit inside it: never a fold inside a fold; split the rest", async () => {
-    const { html } = await cards("de");
-    let whole = 0;
-    for (const id of PLACE_CARD_ORDER) {
-      const e = first(html, `#pcard-${id}`);
-      if (e === null) continue;
-      const long = all(e, "details.fold--long");
-      if (long.length === 0) continue;
-      whole += 1;
-      expect(all(e, "details.pcard__rest"), id).toEqual([]);
-    }
-    // the recorded Köln's 20 speed sites are past FOLD_CARD_ROWS: folded whole, their list one, every row in it
-    const speed = card(html, "speed");
-    expect(all(speed, "details.fold--long").length).toBe(1);
-    expect(all(speed, "ul.pcard__list").length).toBe(1);
-    expect(all(speed, ".pcard__list li").length).toBeGreaterThan(3);
-    expect(whole).toBeGreaterThanOrEqual(1);
-    // the stops card is no long card: its rows split, and no whole fold holds them
-    const stops = card(html, "stations");
-    expect(all(stops, "details.fold--long")).toEqual([]);
-    expect(all(stops, "details.pcard__rest").length).toBe(1);
+  it("a card with rows shows its first ones at every width: no fold around them, on a place's cards and on a point's (owner 2026-12-22)", async () => {
+    const { html, reads } = await cards("de");
+    const point = renderPlaceCards("de", reads, { label: "Köln", slug: null, now: NOW, stations: HELD_STATIONS });
+    let withRows = 0;
+    for (const page of [html, point])
+      for (const e of all(page, "article.pcard")) {
+        const rows = [...all(e, "li"), ...all(e, "tr")];
+        if (rows.length === 0) continue;
+        withRows += 1;
+        expect(all(e, "details.pcard__fold"), e.attrs["id"]).toEqual([]);
+        const inFold = (r: (typeof rows)[number]): boolean => {
+          for (let p = r.parent; p !== null; p = p.parent) if (p.tag === "details") return true;
+          return false;
+        };
+        expect(rows.some((r) => !inFold(r)), e.attrs["id"]).toBe(true);
+      }
+    expect(withRows).toBeGreaterThan(15);
     // nothing of the split's marks is left in the page
     expect(html).not.toMatch(/pcard-rest/u);
   });

@@ -20,7 +20,7 @@ import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import type { StationFacts } from "../lib/station.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, readBlock, showLabel, sourcesFoot, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, mustShow, readBlock, sourcesFoot, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stationLiveLoading } from "../lib/station-live.js";
 import { freshHtml } from "./motorway-card.js";
@@ -155,7 +155,7 @@ export function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
     });
     return [`<h3 class="stpage__h3">${esc(k.kinds[kind])}</h3><ul class="stpage__list">${li.join("")}</ul>`];
   });
-  return staticCard("around", k.title, leadP(fill(k.lead, { m: STATION_AROUND_M })) + groups.join("") + staleHtml(lang, r, now), footOf(lang, r, items.map((x) => x.family)), lang);
+  return staticCard("around", k.title, leadP(fill(k.lead, { m: STATION_AROUND_M })) + groups.join("") + staleHtml(lang, r, now), footOf(lang, r, items.map((x) => x.family)));
 }
 
 /** The motorway junctions the connections card lists: the nearby read's, a numbered motorway's only, nearest first. */
@@ -205,7 +205,7 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
     feet.push(footOf(lang, stations, near.map((x) => x.family)));
   }
   if (parts.length === 0) return "";
-  return staticCard("connections", k.title, parts.join(""), [...new Set(feet)].join(""), lang);
+  return staticCard("connections", k.title, parts.join(""), [...new Set(feet)].join(""));
 }
 
 /** The page's answer by section id (`getStationPage`: header, rail_ampel, …, each present). */
@@ -291,7 +291,7 @@ type StationCardId = "board" | "lifts" | "platforms" | "alerts" | "nearby" | "ar
  */
 function card(lang: Lang, id: StationCardId, title: string, body: string, foot = "", attention = false, fresh = ""): string {
   const f = foot === "" ? "" : `<footer class="pcard__foot" id="pcard-station-${id}-sources">${foot}</footer>`;
-  return `<article class="pcard stpage__card stlive__card pcard--${attention ? "attention" : "ok"}" id="pcard-station-${id}" aria-labelledby="pcard-station-${id}-t"><header class="pcard__head"><h2 class="pcard__title" id="pcard-station-${id}-t">${esc(title)}</h2>${fresh}</header>${foldLongCredits(lang, body + f, showLabel(lang, title))}</article>`;
+  return `<article class="pcard stpage__card stlive__card pcard--${attention ? "attention" : "ok"}" id="pcard-station-${id}" aria-labelledby="pcard-station-${id}-t"><header class="pcard__head"><h2 class="pcard__title" id="pcard-station-${id}-t">${esc(title)}</h2>${fresh}</header>${body}${f}</article>`;
 }
 const leadP = (text: string): string => `<p class="stpage__lead">${esc(text)}</p>`;
 const noteP = (text: string): string => `<p class="stpage__note">${esc(text)}</p>`;
@@ -300,11 +300,9 @@ const noteP = (text: string): string => `<p class="stpage__note">${esc(text)}</p
 export const STATIC_CARDS = ["facilities", "around", "connections", "sources"] as const;
 type StaticCardId = (typeof STATIC_CARDS)[number];
 /** A static card (today's `card`: a section `station-<id>`, its heading `station-<id>-h`). */
-function staticCard(id: StaticCardId, title: string, body: string, foot = "", lang: Lang | null = null): string {
+function staticCard(id: StaticCardId, title: string, body: string, foot = ""): string {
   const f = foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`;
-  // the around and connections cards are long data cards (owner 2026-12-11): past `WEB_FOLD_CARD_ROWS` rows they fold whole
-  const inner = lang === null ? body + f : foldLongCard(lang, body + f, title);
-  return `<section class="pcard stpage__card" id="station-${id}" aria-labelledby="station-${id}-h"><h2 class="pcard__title" id="station-${id}-h">${esc(title)}</h2>${inner}</section>`;
+  return `<section class="pcard stpage__card" id="station-${id}" aria-labelledby="station-${id}-h"><h2 class="pcard__title" id="station-${id}-h">${esc(title)}</h2>${body}${f}</section>`;
 }
 
 /** The credit lines of the families a card shows a datum of; every family of the answer when it names none. */
@@ -852,11 +850,14 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
     return `<li class="stlive__lift stlive__lift--${state === "inactive" || state === "active" ? state : "unknown"}"><span class="stpage__sym" aria-hidden="true">${LIFT_SYM[kind] ?? "▪"}</span><strong>${esc(kinds[kind] ?? kinds["other"] ?? kind)}</strong> ${where === "" ? "" : `${esc(where)}: `}${word}${why === null || lang !== "de" || state !== "inactive" ? "" : ` · ${esc(fill(l.liftReason, { r: why }))}`}</li>`;
   };
   // #1094 (owner 2026-10-27: no limit on lifts): every unit stays in the page. #1175 (0.11.7's digest card): those out of
-  // service first and open, an unknown state open too (never counted as working); the working ones behind one fold
+  // service first and open, an unknown state open too (never counted as working); the working ones behind one fold. When every
+  // unit works, the first `STATION_AROUND_ROWS` stand in view (owner 2026-12-22: a card's first rows always do)
   const stateOf = (x: Record<string, unknown>): string => str(x["state"]) ?? "unknown";
   const list = (xs: readonly Record<string, unknown>[]): string => `<ul class="stpage__list stlive__lifts">${xs.map(item).join("")}</ul>`;
-  const working = rows.filter((x) => stateOf(x) === "active");
-  const open = [...rows.filter((x) => stateOf(x) === "inactive"), ...rows.filter((x) => stateOf(x) !== "active" && stateOf(x) !== "inactive")];
+  const active = rows.filter((x) => stateOf(x) === "active");
+  const others = [...rows.filter((x) => stateOf(x) === "inactive"), ...rows.filter((x) => stateOf(x) !== "active" && stateOf(x) !== "inactive")];
+  const open = others.length > 0 ? others : active.slice(0, STATION_AROUND_ROWS);
+  const working = others.length > 0 ? active : active.slice(STATION_AROUND_ROWS);
   const fold =
     working.length === 0
       ? ""

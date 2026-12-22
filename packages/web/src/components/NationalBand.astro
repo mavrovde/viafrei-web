@@ -13,6 +13,7 @@ import { PAGE_HEAD_COPY } from "@viafrei/design";
 import RoadLinks from "./RoadLinks.astro";
 import { HOME_LIVE_MAP_SLOT } from "../lib/live-map.js";
 import { nowFolded, nowPanelFolds } from "../lib/now-fold.js";
+import { hasRows } from "../lib/card-rows.js";
 import { catalogue, t } from "../i18n/index.js";
 import type { PageTiles, TileResult } from "../lib/tiles.js";
 import { pathFor, type Lang } from "../site/pages.js";
@@ -43,6 +44,8 @@ type NowGroup = { readonly key: "roads" | "rail" | "energy" | "parking"; readonl
  */
 const esc = (s: string): string => s.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 const folded = (html: string, label: string, cls: string): string => nowFolded(lang, html, esc(label), cls);
+/** A wide list: in view when it lists a row, else folded on a phone. */
+const wide = (html: string, label: string): string => (hasRows(html) ? html : folded(html, label, "now__fold"));
 const folds = (p: TileResult, i: number): boolean => nowPanelFolds(p, i);
 const words = catalogue(lang);
 const show = (title: string): string => PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => title);
@@ -85,11 +88,11 @@ const groups: readonly NowGroup[] = [
             )}
             {/* 2.1.16 (#716 C1): the motorways most affected now, from the motorway catalogue; a slow one is left out */}
             {g.key === "roads" && motorwayTop !== null && (
-              <div class="now__widefold" set:html={folded(`<div class="motorway-page now__wide">${motorwayTop}<div class="lmap-slot" id="${HOME_LIVE_MAP_SLOT}" hidden></div></div>`, show(PAGE_HEAD_COPY[lang].top), "now__fold")} />
+              <div class="now__widefold" set:html={wide(`<div class="motorway-page now__wide">${motorwayTop}<div class="lmap-slot" id="${HOME_LIVE_MAP_SLOT}" hidden></div></div>`, show(PAGE_HEAD_COPY[lang].top))} />
             )}
             {/* #1087: the stations most affected now, the station search and every station; a dead fragment is its error state */}
             {g.key === "rail" && stationTop !== null && (
-              <div class="now__widefold" set:html={folded(`<div class="now__wide">${stationTop}</div>`, show(t(lang, "now.stationTop.head")), "now__fold")} />
+              <div class="now__widefold" set:html={wide(`<div class="now__wide">${stationTop}</div>`, show(t(lang, "now.stationTop.head")))} />
             )}
           </section>
         ))

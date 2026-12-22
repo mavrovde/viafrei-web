@@ -13,7 +13,7 @@
  *    answer that does not split its notes has each of them printed on every credit line, never dropped;
  *  - every age is the part's `ageS` plus how long the site's cache has held the answer.
  */
-import { agePill, creditLine as creditFrame, esc, landNameOf, motorwayBadge, raw, tileFigure, tileHead, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
+import { agePill, creditLine as creditFrame, esc, landNameOf, motorwayBadge, PAGE_HEAD_COPY, raw, tileFigure, tileHead, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import { CLARITY_STOP_CLASS } from "../analytics/clarity.js";
@@ -720,6 +720,9 @@ function panel(cls: string, head: string, body: string, credits: string): string
 export const rankedLands = (lands: readonly NowArea[]): readonly NowArea[] =>
   lands.filter((l) => l.withheld === null && l.observed > 0).sort((x, y) => y.observed - x.observed || (x.code < y.code ? -1 : x.code > y.code ? 1 : 0));
 
+/** The Länder of the punctuality tile that stand in view on a phone. */
+const LANDS_FIRST = 5;
+
 function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rendered {
   const lang = c.lang;
   const title = tt(lang, "tile.punctuality.title");
@@ -777,12 +780,19 @@ function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rende
     silentLands.length === 0
       ? ""
       : `<li class="punctuality__land punctuality__land--none"><span class="punctuality__land-none">${s(tt(lang, "tile.punctuality.noData", { m: b.windowMinutes }))}: ${silentLands.map(name).join(", ")}</span></li>`;
+  // the Länder's first rows stand in view at every width, the others behind their own fold on a phone (owner 2026-12-22:
+  // the first page of a card's data is always in view); from 601 px the stylesheet shows the whole list, as before
+  const landRows = [...rankedHtml, ...withheld, ...(silent === "" ? [] : [silent])];
+  const landList = (rows: readonly string[]): string => `<ol class="punctuality__lands">${rows.join("")}</ol>`;
+  const restLands =
+    landRows.length <= LANDS_FIRST
+      ? ""
+      : `<details class="tile__fold"><summary class="tile__fold-summary">${s(PAGE_HEAD_COPY[lang].showAll.replace("{n}", () => String(landRows.length)))}</summary>${landList(landRows.slice(LANDS_FIRST))}</details>`;
   const lands = panel(
     "punctuality__lands-panel",
-    "",
-    `<details class="tile__fold"><summary class="tile__fold-summary"><h4 class="tile__title">${s(tt(lang, "tile.punctuality.landsSummary"))}</h4></summary>` +
-      `<div class="tile__body"><p class="tile__sub">${s(tt(lang, "tile.punctuality.landsRanked"))}</p><ol class="punctuality__lands">${rankedHtml.join("")}${withheld.join("")}${silent}</ol>` +
-      `<p class="tile__sub punctuality__lands-note">${s(tt(lang, "tile.punctuality.landsNote"))}</p></div></details>`,
+    `<h4 class="tile__title">${s(tt(lang, "tile.punctuality.landsSummary"))}</h4>`,
+    `<div class="tile__body"><p class="tile__sub">${s(tt(lang, "tile.punctuality.landsRanked"))}</p>${landList(landRows.slice(0, LANDS_FIRST))}${restLands}` +
+      `<p class="tile__sub punctuality__lands-note">${s(tt(lang, "tile.punctuality.landsNote"))}</p></div>`,
     delfi,
   );
   const html = `<section class="tile is-${state}" id="tile-punctuality" aria-labelledby="${titleId}"><div class="tile__panels">${headline}${cities}${lands}</div></section>`;

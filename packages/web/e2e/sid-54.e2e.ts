@@ -108,12 +108,14 @@ describe("#54 AC2: nothing is asked or shown before the acceptance", () => {
   });
 });
 
-describe("#54 AC2, AC5 at a desktop width: the folded card keeps its consent step in view", () => {
-  it("1200 px: the road desk folds the parking card, the button stays visible, pressed by keyboard it shows the figures with their reading time", async () => {
+describe("#54 AC2, AC5 at a desktop width: the card stands with its rows and its consent step in view", () => {
+  it("1200 px: the parking card stands open, the button visible, pressed by keyboard it shows the figures with their reading time", async () => {
     sid.mode = "figures";
     const { ctx, page, asked } = await open("de", 1200);
-    // the desk script folds the card from 1024 px; the step and what it brings stand outside the fold
-    await page.locator("#mwk-parking[data-desk='folded']").waitFor({ state: "attached" });
+    // a card with rows is not folded by the desk script (owner 2026-12-22)
+    await page.locator(".desk[data-desk-on]").waitFor({ state: "attached" });
+    expect(await page.locator("#mwk-parking").getAttribute("data-desk")).toBeNull();
+    expect(await page.locator("#mwk-parking li").first().isVisible()).toBe(true);
     await page.locator(BUTTON).waitFor({ state: "visible" });
     expect(asked).toEqual([]);
     await pressByKeyboard(page);

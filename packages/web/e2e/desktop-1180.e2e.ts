@@ -345,7 +345,9 @@ describe("eight desktop screens, 200 kB gzip (#1180 AC 5)", () => {
     for (const lang of ["de", "en"] as const) {
       it(`${lang} road at ${String(v.width)}×${String(v.height)}`, async () => {
         const { ctx, page } = await open(ROAD[lang], v);
-        expect(await page.locator("[data-desk='folded']").count(), "the collapse ran").toBeGreaterThan(5);
+        expect(await page.locator("[data-desk='folded']").count(), "the collapse ran on the texts").toBeGreaterThan(0);
+        // a card with rows is never folded whole (owner 2026-12-22)
+        expect(await page.locator("[data-desk='folded'].mwk:has(li, tr)").count(), "no card with rows folded").toBe(0);
         const doc = await page.evaluate(() => document.documentElement.scrollHeight);
         const html = await (await fetch(url(ROAD[lang]))).text();
         const gz = gzipSync(Buffer.from(html, "utf8")).length;

@@ -4,14 +4,13 @@
  * person must see in view, the rest in one native `<details>`. Every credit line comes from the answer's
  * `meta.attribution` (and its notes from `meta.notes`), printed as it arrives; none is written here.
  */
-import { alwaysShownText, esc, foldWhole, PAGE_HEAD_COPY, shortSource, textOf } from "@viafrei/design";
+import { alwaysShownText, esc, shortSource, textOf } from "@viafrei/design";
 import type { ApiCache, CachedAnswer, CachedReadOptions } from "../api/cache.js";
 import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, standOf, type Attribution, type NowMeta } from "../home/germany-now.js";
 import { adapterLine, creditLine, looseNotes, type RenderContext } from "../home/tiles-render.js";
 import { dateTimeFormat, relativeTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
-import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { apiLangFor } from "../api/client.js";
@@ -192,59 +191,6 @@ export const mustShow = (block: string): boolean => {
   const open = block.slice(0, block.indexOf(">") + 1);
   return /class="credit credit--/u.test(open) || block.includes("credit__note") || alwaysShownText(textOf(block));
 };
-
-/** The most credit lines a card shows open (`WEB_FOLD_CREDIT_LINES`, owner 2026-12-11 "Fold everything needed"). */
-export const FOLD_CREDIT_LINES = SETTINGS.foldCreditLines;
-
-/** How many credit lines a card's HTML holds: each `<p class="credit …">`, in view or in its "Quellen und Lizenzen". */
-export const creditLineCount = (html: string): number => (html.match(/<p class="credit[ "]/gu) ?? []).length;
-
-/** FS5: a Tankerkönig/MTS-K line (its `credit--fuel` frame, or the publisher named in a line of its own). */
-const FUEL_CREDIT = /credit--fuel|Tankerk(?:ö|oe|&ouml;)nig/iu;
-
-/**
- * Owner 2026-12-11 ("Fold everything needed"): a card whose credit block holds more than `limit` lines folds WHOLE — its
- * data and every credit line in one closed native `<details class="fold fold--long">` (FS1, rendered on the server, no
- * script, the text in the DOM, open in print), so no credit folds away from data in view (FS2, FS4). The summary is
- * `labelHtml` (already escaped; the card's lead or its "… anzeigen") with the FS3 line naming every publisher inside;
- * a line of a class the ruling did not read stays in view after the fold (FS8, `foldWhole`), and a notice is never split
- * (`liftCredits`). A card crediting Tankerkönig never folds (FS5). At or under the limit the card is returned unchanged.
- */
-export function foldLongCredits(lang: Lang, body: string, labelHtml: string, limit: number = FOLD_CREDIT_LINES): string {
-  if (creditLineCount(body) <= limit || FUEL_CREDIT.test(body)) return body;
-  return foldWhole(lang, body, labelHtml, "fold--long");
-}
-
-/** The most list rows a long data card shows open on a desktop (`WEB_FOLD_CARD_ROWS`, owner 2026-12-11 "Fold everything needed"). */
-export const FOLD_CARD_ROWS = SETTINGS.foldCardRows;
-
-/** How many list rows a card's HTML holds: each `<li>`, nested ones too (a row's own sub-list is still that row's length). */
-export const listRowCount = (html: string): number => (html.match(/<li[\s>]/gu) ?? []).length;
-
-/** A card body's own lead (`<p class="pcard__lead">` on a place, `<p class="stpage__lead">` on a station) at its start. */
-const LEAD = /^<p class="(pcard__lead|stpage__lead)">([\s\S]*?)<\/p>/u;
-
-/**
- * Owner 2026-12-11 ("Fold everything needed"): a long data card — one listing more than `limit` rows — folds WHOLE on a
- * desktop, as a card with too many credit lines does (`foldLongCredits`, the same `fold--long`): its rows and its credit
- * lines in one closed native `<details>` (FS1–FS3), its summary the card's lead, moved out of the body unchanged (else its
- * "<title> anzeigen", `fold--bare`), with the FS3 line naming every publisher inside. The lead is data in view, so the
- * lines the sources component keeps in view (`mustShow`: ALWAYS_SHOWN, `credit--…`, `credit__note`) stand right after
- * the fold (FS4), as a place card's phone fold keeps them beside its lamp (`foldCard`). Fuel never folds (FS5). The rows
- * are not split (the first ones open, the rest behind "alle n anzeigen"): measured, a split at any row count from 2 left
- * the rich world's place page 9.2 screens high at 1280 px, its road rows ~250 px each. At or under the limit the credit-
- * line rule alone applies.
- */
-export function foldLongCard(lang: Lang, body: string, title: string, limit: number = FOLD_CARD_ROWS): string {
-  if (listRowCount(body) <= limit || FUEL_CREDIT.test(body)) return foldLongCredits(lang, body, showLabel(lang, title));
-  const m = LEAD.exec(body);
-  if (m === null) return foldWhole(lang, body, showLabel(lang, title), "fold--long fold--rows fold--bare");
-  // the lead is data standing in view, in the summary: the lines kept in view beside data (FS4, `mustShow`) stand after the fold
-  return foldWhole(lang, body.slice(m[0].length), `<span class="${m[1] ?? ""}">${m[2] ?? ""}</span>`, "fold--long fold--rows", mustShow);
-}
-
-/** A card's "… anzeigen" summary label from its title (escaped). */
-export const showLabel = (lang: Lang, title: string): string => esc(PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => title));
 
 /** The main app's `sourcesFootHtml`: the credits as they are when nothing may be folded, else the line, the kept lines and the fold. */
 export function sourcesFoot(lang: Lang, lines: string, also = ""): string {

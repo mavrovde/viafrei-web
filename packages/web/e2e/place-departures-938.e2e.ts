@@ -53,7 +53,7 @@ const times = (page: Page): Promise<string[]> => page.locator(`${STOP} table.pca
 const STEP_MIN = 5;
 const STEP_MAX = 40;
 const ROWS = `${STOP} table.pcard__board tbody tr`;
-/** #1176: on a phone a place's cards after the first are folded; a person opens a card's fold (its summary) before its pager. */
+/** A card without rows is folded on a phone (#1176); a card with rows, the stops among them, is not (owner 2026-12-22). */
 async function unfold(page: Page): Promise<void> {
   const closed = page.locator("details.pcard__fold:not([open]) > summary");
   while ((await closed.count()) > 0) await closed.first().click();

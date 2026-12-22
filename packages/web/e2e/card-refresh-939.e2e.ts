@@ -143,7 +143,7 @@ describe("#938 B4: a pager step that fails", () => {
   it("keeps the departures shown, says so beside the fold, closes it, and the next press loads the step", async () => {
     const page = await browser.newPage({ viewport: PHONE });
     await page.goto(`${BASE}/de/place/koeln`);
-    // #1176: on a phone the cards after the first are folded; a person opens them first
+    // a card without rows is folded on a phone (#1176); a person opens it first
     const closed = page.locator("details.pcard__fold:not([open]) > summary");
     while ((await closed.count()) > 0) await closed.first().click();
     // Köln Hbf's departures fold under the stations card (the one pager a page carries)

@@ -14,7 +14,7 @@ import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import { MOTORWAY_REGISTER, compareMotorways, motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { atOf, berlinWhen, contextOf, creditsOf, foldLongCredits, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 
 /** How many motorways the home lists, on every screen (web#123 § 4, owner redesign 2026-12-06: was five on a phone and ten in
@@ -99,11 +99,6 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   });
   const lead = esc(fill(c.lead, { t: stand }));
   const list = `<ol class="motorway-top__list" aria-label="${esc(c.listLabel)}">${lis.join("")}</ol>`;
-  // owner 2026-12-11: a credit block longer than `WEB_FOLD_CREDIT_LINES` folds whole with the list (FS1–FS4), the heading
-  // standing and the lead the fold's summary (it carries the time only, no figure: FS4), the call to every motorway after
-  // it; at or under the limit the block stands as prod 0.11.7 showed it
-  const folded = foldLongCredits(lang, list + foot, `<span class="motorway-top__lead">${lead}</span>`);
-  if (folded !== list + foot) return { html: `${open}${folded}${all}</section>`, state: "ok" };
   return { html: `${open}<p class="motorway-top__lead">${lead}</p>${list}${all}${foot}</section>`, state: "ok" };
 }
 

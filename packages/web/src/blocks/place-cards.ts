@@ -39,7 +39,8 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, instant, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, oldWarningsOf, oldWarningsReason, readBlock, showLabel, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
+import { hasRows } from "../lib/card-rows.js";
+import { atOf, instant, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -589,17 +590,11 @@ function lampHtml(lang: Lang, lamp: Lamp | null): string {
 const ASK_SLOT = "<!--pcard-ask-->";
 
 /** The card's frame: its head (icon, title, and 0.11.7's "Achtung" pill on a card asking for attention), its body, its question lines' slot, the sources beside the rows. */
-/** The long data cards that fold whole past `WEB_FOLD_CARD_ROWS` rows on a desktop (owner 2026-12-11, `foldLongCard`). */
-const LONG_CARDS: ReadonlySet<PlaceCardId> = new Set(["roads", "warnings", "speed", "neighbours"]);
-
 /** `after`: a block of its own under the sources (0.11.7's `piece.after`, the shared bikes under the stops), inside the card's folds. */
 function cardHtml(lang: Lang, id: PlaceCardId, title: string, body: string, foot = "", attention = false, after = ""): string {
   const f = foot === "" ? "" : `<footer class="pcard__foot" id="pcard-${id}-sources">${foot}</footer>`;
   const content = `${body}${ASK_SLOT}${f}${after}`;
-  // the owner's whole-card fold first (2026-12-11): folded whole, the rows stand unsplit inside it; else split (#1176)
-  const whole = rowsWhole(content);
-  const folded = LONG_CARDS.has(id) ? foldLongCard(lang, whole, title) : foldLongCredits(lang, whole, showLabel(lang, title));
-  return `<article class="pcard pcard--${attention ? "attention" : "info"}" id="pcard-${id}" aria-labelledby="pcard-${id}-t"><header class="pcard__head"><h3 class="pcard__title" id="pcard-${id}-t"><span class="pcard__icon" aria-hidden="true">${ICON[id]}</span> ${esc(title)}</h3>${attention ? ` <span class="pcard__badge">${esc(BLOCKS_COPY[lang].place.badgeAttention)}</span>` : ""}</header>${folded === whole ? rowsSplit(lang, content) : folded}</article>`;
+  return `<article class="pcard pcard--${attention ? "attention" : "info"}" id="pcard-${id}" aria-labelledby="pcard-${id}-t"><header class="pcard__head"><h3 class="pcard__title" id="pcard-${id}-t"><span class="pcard__icon" aria-hidden="true">${ICON[id]}</span> ${esc(title)}</h3>${attention ? ` <span class="pcard__badge">${esc(BLOCKS_COPY[lang].place.badgeAttention)}</span>` : ""}</header>${rowsSplit(lang, content)}</article>`;
 }
 
 /** The cards an assistant can also watch for the reader (the digest's `words.watch`, `watch_situation`): their second line. */
@@ -628,18 +623,18 @@ const list = (rows: readonly string[]): string => `<ul class="pcard__list">${row
  * 0.11.7 paged a Gemeinde's own cards only: a point's cards and an object's area (a station, an exit, a fuel or charging
  * page) had no pager links, so their lists stood whole (`cardList`'s `fold`).
  *
- * The owner's whole-card fold (2026-12-11, `foldLongCard`, `foldLongCredits`) comes first: a card folded whole keeps its
- * rows unsplit inside that fold, so no fold stands inside another. The list therefore carries where it would split
- * (`REST_OPEN`, `REST_CLOSE`) and `cardHtml`, which knows whether the card folds whole, writes it split or whole.
+ * The list carries where it splits (`REST_OPEN`, `REST_CLOSE`); `cardHtml`, which knows the language, writes the fold.
  */
 const REST_OPEN = /<!--pcard-rest:(\d+)-->/gu;
 const REST_CLOSE = "<!--/pcard-rest--></ul>";
-const firstRowsList = (rows: readonly string[]): string =>
-  rows.length <= SECTION_ROWS ? list(rows) : `<ul class="pcard__list">${rows.slice(0, SECTION_ROWS).join("")}<!--pcard-rest:${String(rows.length)}-->${rows.slice(SECTION_ROWS).join("")}${REST_CLOSE}`;
+const firstRowsList = (rows: readonly string[], first: number = SECTION_ROWS): string =>
+  rows.length <= first ? list(rows) : `<ul class="pcard__list">${rows.slice(0, first).join("")}<!--pcard-rest:${String(rows.length)}-->${rows.slice(first).join("")}${REST_CLOSE}`;
 /** A card's own list (0.11.7's `piece.list`): folded after its first rows on a Gemeinde's cards, whole elsewhere. */
 const cardList = (rows: readonly string[], fold: boolean): string => (fold ? firstRowsList(rows) : list(rows));
-/** The card's lists as one each (their split points dropped): a card folded whole, or the count of its rows. */
-const rowsWhole = (html: string): string => html.replace(REST_OPEN, "").replaceAll(REST_CLOSE, "</ul>");
+/** The first page of a long card's list (the roads, the warnings, the speed limits) on an object's page. */
+export const LONG_LIST_ROWS = SETTINGS.foldCardRows;
+/** A long card's list: as `cardList` on a Gemeinde's cards, its first `LONG_LIST_ROWS` rows elsewhere. */
+const longList = (rows: readonly string[], fold: boolean): string => (fold ? firstRowsList(rows) : firstRowsList(rows, LONG_LIST_ROWS));
 /** The card's lists split at their marks: the first rows, then "alle N anzeigen" over the rest (0.11.7's `pcard__rest`). */
 const rowsSplit = (lang: Lang, html: string): string =>
   html
@@ -940,7 +935,7 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
   const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
   // the forecast's line is credited beside the warnings' when it is shown (its station catalogue carries the same words, said once)
   const credited = road === "" ? rows : [...(rows.length === 0 && old === null ? [] : [{ sourceFamily: "dwd_warnings" }]), { sourceFamily: "dwd_road_forecast" }];
-  return cardHtml(lang, "warnings", c.title.warnings, (rows.length === 0 ? lead(old === null ? c.warnings.clear : BLOCKS_COPY[lang].state.weatherStale) : lead(count) + cardList(items, fold)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
+  return cardHtml(lang, "warnings", c.title.warnings, (rows.length === 0 ? lead(old === null ? c.warnings.clear : BLOCKS_COPY[lang].state.weatherStale) : lead(count) + longList(items, fold)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
 }
 
 const STOP_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
@@ -1586,7 +1581,7 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
   const counts = roadsSummary(lang, { closures: n((s) => s.kind === "closure"), jams: n((s) => s.kind === "jam" || s.kind === "accident"), roadworks: n((s) => s.kind === "roadworks") }, d);
   const items = roadItems(lang, r, split.listed, page);
   const note = translatedNoteHtml(lang, split.listed.map((x) => x.s));
-  return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
+  return cardHtml(lang, "roads", c.title.roads, lead(counts) + longList(items, fold) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
 }
 
 /**
@@ -1856,7 +1851,7 @@ function neighboursCard(lang: Lang, r: BlockRead | null, now: Date, fold = false
   });
   // a state not read is said apart, never shown as "no motorway" (today's `neighboursPiece` and its `stateRead`)
   const notes = rows.every((t) => roadsOf(t) !== null) ? n.note : n.stateUnread;
-  return cardHtml(lang, "neighbours", c.title.neighbours, lead(fill(n.lead, { d })) + cardList(items, fold) + note(notes) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  return cardHtml(lang, "neighbours", c.title.neighbours, lead(fill(n.lead, { d })) + longList(items, fold) + note(notes) + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
 
 /** The planned speed enforcement: the official sites the city publishes and OpenStreetMap's, each with its kind and limit. */
@@ -1898,7 +1893,7 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date, fold = false): st
     ].filter((t) => t !== "");
     return `<li>${parts.join(" · ")}${locationMap(lang, x["location"])}</li>`;
   });
-  return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(items, fold) + staleHtml(lang, r, now), footOf(lang, withoutSpeedNotice(r), rows));
+  return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + longList(items, fold) + staleHtml(lang, r, now), footOf(lang, withoutSpeedNotice(r), rows));
 }
 
 /**
@@ -2093,7 +2088,7 @@ function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
 }
 
 /**
- * #1177/#1176 (owner 2026-11-05, decision 1), prod 0.11.7's `CARDS_OPEN`: on a phone a place's cards after the first stand
+ * #1177/#1176 (owner 2026-11-05, decision 1), prod 0.11.7's `CARDS_OPEN`: on a phone a place's cards WITHOUT ROWS after the first stand
  * as their head, a legal notice if they carry one (#1040), and one "show" line; the rest of the card is a `.fold` that the
  * wide stylesheet opens from 601 px up with no script, and the whole card stays in the HTML (a crawler reads every row).
  * On a station page ({@link STATION_CARDS_OPEN}) the station's own block stands first and open, so every card of its area folds.
@@ -2111,10 +2106,11 @@ const NOTICE = /<p class="[^"]*\bpcard__notice\b[^"]*"[^>]*>[\s\S]*?<\/p>/gu;
  * WITH its data in the same `<details>` (FS1); the summary names every publisher of those lines (FS3); when some of the
  * card's data stands outside the fold (its "attention" state, or the Ampel's link to it) the lines the sources component
  * keeps in view (`mustShow`) are lifted out under the fold (FS4); a line of a class the ruling did not read always is
- * (FS8). The fuel card, and any card carrying a Tankerkönig price line, never folds (FS5).
+ * (FS8). The fuel card, and any card carrying a Tankerkönig price line, never folds (FS5), and neither does a card with
+ * rows (owner 2026-12-22, `hasRows`): its first rows stand in view at every width, the rest behind the list's own fold.
  */
 export function foldCard(lang: Lang, id: PlaceCardId, title: string, html: string, outside: boolean): string {
-  if (id === "fuel" || html.includes("credit--fuel")) return html;
+  if (id === "fuel" || html.includes("credit--fuel") || hasRows(html)) return html;
   const head = html.indexOf("</header>");
   const end = html.lastIndexOf("</article>");
   if (!html.startsWith("<article") || head < 0 || end < head) return html;

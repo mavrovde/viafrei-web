@@ -93,15 +93,16 @@ describe("the length and the weight (#1176 AC 3, AC 4)", () => {
     }
     await ctx.close();
   });
-  it("on a phone the cards after the first are folded, head standing, and one tap opens a card", async () => {
+  it("on a phone a card with rows stands open (owner 2026-12-22); one without is folded, head standing, and one tap opens it", async () => {
     const { ctx, page } = await open(placePath("de", "koeln"));
     const cards = await page.locator("#place-cards .place__cards > .pcard").evaluateAll((els) =>
-      els.map((e) => ({ id: e.id, folds: e.querySelectorAll(":scope details.pcard__fold").length, open: e.querySelector("details.pcard__fold")?.hasAttribute("open") ?? false })),
+      els.map((e) => ({ id: e.id, rows: e.querySelector("li, tr") !== null, folds: e.querySelectorAll(":scope details.pcard__fold").length, open: e.querySelector("details.pcard__fold")?.hasAttribute("open") ?? false })),
     );
     expect(cards.length, "the fixture's place has several cards").toBeGreaterThan(2);
     expect(cards[0]!.folds, "the first card stands").toBe(0);
     // the fuel card never folds: its prices, sample and MTS-K note may not (#423)
-    for (const c of cards.slice(1)) expect(c, c.id).toMatchObject({ folds: c.id === "pcard-fuel" ? 0 : 1, open: false });
+    for (const c of cards.slice(1)) expect(c, c.id).toMatchObject({ folds: c.rows || c.id === "pcard-fuel" ? 0 : 1, open: false });
+    expect(cards.filter((c) => c.rows).length, "cards with rows").toBeGreaterThan(5);
     // FS-2026-11-06: a folded card's credit lines fold WITH its data (FS1); a card whose data stands outside its fold — its
     // badge, or its count in the jump links — keeps its ALWAYS_SHOWN and condition lines under the fold, in view (FS4)
     const judged = await page.locator("article.pcard").evaluateAll((els) =>

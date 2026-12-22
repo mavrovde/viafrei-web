@@ -232,8 +232,9 @@ describe("the business page in every language (#992)", () => {
       const c4 = caseOf(await pages.render(BUSINESS, "de", { api }), 4);
       expect(c4).toBeDefined();
       expect(all(c4, "details")).toHaveLength(0);
+      expect(all(c4, ".biz-case__now")).toHaveLength(0);
       const kept = caseOf(await pages.render(BUSINESS, "de", { api: await pages.apiWith(creditingAnswers({ station: [SAFE] })) }), 4);
-      expect(all(kept, "details"), "the control: a tile that passes keeps it").toHaveLength(1);
+      expect(all(kept, ".biz-case__now"), "the control: a tile that passes keeps it, its rows in view (owner 2026-12-22)").toHaveLength(1);
     });
 
     it("a tile the API did not answer is still the error state: it was not refused", async () => {

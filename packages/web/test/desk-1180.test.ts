@@ -17,24 +17,22 @@ const CSS = readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.
 describe("#1180: what a desktop folds", () => {
   it("a road folds no closure, jam, DWD warning or fuel card", () => {
     const fold = roadDesk("de").fold;
-    for (const id of ["mwk-closures", "mwk-jams", "mwk-weather", "mwk-fuel"]) expect(fold, id).toContain(`:not(#${id})`);
-    // the reference row's fuel card too
-    expect(fold).toMatch(/\.mwk-ref > \.mwk:not\(#mwk-fuel\)/u);
+    // the reference row's cards too
+    expect(fold).toContain(":is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr))");
   });
-  it("a place folds its cards by name, and never the roads, the DWD warnings or the fuel", () => {
-    const ids = [...placeDesk("de").fold.matchAll(/#pcard-([a-z]+)/gu)].map((m) => m[1]);
-    expect(ids.length).toBeGreaterThan(0);
-    for (const never of ["roads", "warnings", "fuel"]) expect(ids, never).not.toContain(never);
-    // every folded card is named by its id, never by a selector that could reach another card
-    for (const part of placeDesk("de").fold.split(", ")) expect(part).toMatch(/^\.place__cards > #pcard-[a-z]+$/u);
+  it("a place folds only the cards the server folded (no row in them, `foldCard`), and never the roads or the DWD warnings", () => {
+    expect(placeDesk("de").fold).toBe(".place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold)");
+  });
+  it("no card with a row is folded: every selector of a card asks for none, or for the fold the server gave a card without one", () => {
+    for (const f of [roadDesk, placeDesk, stationDesk, homeDesk])
+      for (const part of selectorList(f("de").fold).filter((x) => /pcard|mwk/u.test(x) || /^#station-(?!sources)/u.test(x)))
+        expect(part, f.name).toMatch(/:not\(:has\(li, tr\)\)$|:has\(> \.pcard__fold\)$/u);
   });
   it("the home folds the place's cards as a place page does, and never the roads, the DWD warnings or the fuel", () => {
     const fold = homeDesk("de").fold;
-    const ids = [...fold.matchAll(/#pcard-([a-z]+)/gu)].map((m) => m[1]);
-    expect(ids).toEqual([...placeDesk("de").fold.matchAll(/#pcard-([a-z]+)/gu)].map((m) => m[1]));
-    for (const never of ["roads", "warnings", "fuel"]) expect(ids, never).not.toContain(never);
+    expect(fold).toContain(placeDesk("de").fold);
     // Germany now's panels and the day's moments only where they carry their own fold, whose summary names the publishers (FS3)
-    for (const part of fold.split(", ").filter((p) => p.startsWith("#now") || p.startsWith("#day"))) expect(part, part).toMatch(/:has\(> details\.fold\)$/u);
+    for (const part of selectorList(fold).filter((p) => p.startsWith("#now") || p.startsWith("#day"))) expect(part, part).toMatch(/:has\(> details\.fold\)$/u);
     // the fuel tile is never named (FS5): it carries no fold of its own (`NationalBand`'s `folds`)
     expect(fold).not.toMatch(/fuel/u);
   });
@@ -132,9 +130,9 @@ describe("#1180: the dashboard's width from the first paint", () => {
     const one = deskFirstPaintCss([["x", { fold: "#a, .place__cards > #b", cap: [["ol.c", 2]], map: "#m", more: "", named: "" }]]);
     expect(one.startsWith("@media (min-width: 1024px) and (scripting: enabled) {\n")).toBe(true);
     // the folded section: its head, its sources line and the button's line; the rest not shown
-    expect(one).toContain(`  .desk--x:not([data-desk-on]) .place__cards > #b:not(:has(> details.fold)):not(:has(.mwk__you)) > :not(${DESK_FOLD_KEEPS}),\n  .desk--x:not([data-desk-on]) #a:not(:has(> details.fold)):not(:has(.mwk__you)) > :not(${DESK_FOLD_KEEPS}) { display: none; }`);
-    expect(CSS).toContain(`  .desk [data-desk="folded"]:not(:has(.mwk__you)) > :not(${DESK_FOLD_KEEPS}) { display: none; }`);
-    expect(one).toContain('#a:not(:has(> details.fold)):not(:has(.mwk__you))::after { content: ""; display: block; min-height: var(--target); }');
+    expect(one).toContain(`  .desk--x:not([data-desk-on]) .place__cards > #b:not(:has(> details.fold)) > :not(${DESK_FOLD_KEEPS}),\n  .desk--x:not([data-desk-on]) #a:not(:has(> details.fold)) > :not(${DESK_FOLD_KEEPS}) { display: none; }`);
+    expect(CSS).toContain(`  .desk [data-desk="folded"] > :not(${DESK_FOLD_KEEPS}) { display: none; }`);
+    expect(one).toContain('#a:not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }');
     expect(CSS).toContain(".desk__more { align-self: flex-start; min-height: var(--target);");
     // a card with its own fold: closed on it, its summary standing
     expect(one).toContain("#a:has(> details.fold) > .fold > .fold__summary { display: list-item; }");

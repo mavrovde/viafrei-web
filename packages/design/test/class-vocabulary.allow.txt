@@ -483,6 +483,7 @@ proof__cell
 proof__catalogue
 biz-case
 biz-case__live
+biz-case__now
 biz-how
 biz-how__box
 biz-how__flow
@@ -1037,7 +1038,6 @@ sid-gate__q
 sid-notice
 place-sug--exit
 # the blocks the site renders from viafrei-api since it left the digest (credits, departures, motorway, place, station, map and Land blocks), each a class the site's stylesheet styles or its scripts select.
-fold--long
 pcard__badge--own
 pcard__badgebg
 stlive__gleis

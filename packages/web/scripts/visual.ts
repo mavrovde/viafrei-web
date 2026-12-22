@@ -126,7 +126,7 @@ export function chargingFilterShotName(scheme: string): string {
  * for the load event, the fonts and two frames, so the page it takes is the laid-out one.
  */
 /**
- * #1176: a place's cards after the first are folded on a phone; a shot of a card shows the card a person sees once they
+ * #1176: a place's cards without rows are folded on a phone; a shot of a card shows the card a person sees once they
  * open it (as a person's click does, without one — the fold is open by CSS from 601 px up).
  */
 async function unfold(page: Page): Promise<void> {

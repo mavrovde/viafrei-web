@@ -447,15 +447,11 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 .tile:has(> .tile__panels):hover { transform: none; box-shadow: none; }
 .tile__panels { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: start; }
 .tile__panel { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s-5); }
-/* a panel's long list: folded under its heading on a phone, open from 601 px up, no script */
-.tile__fold > .tile__fold-summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--s-2); min-height: var(--target); }
-.tile__fold > .tile__fold-summary::-webkit-details-marker { display: none; }
-.tile__fold > .tile__fold-summary::after { content: "+"; margin-left: auto; font-weight: var(--weight-strong); color: var(--accent); }
-.tile__fold[open] > .tile__fold-summary::after { content: "−"; }
-.tile__fold > .tile__fold-summary .tile__title { margin: 0; }
+/* a panel's long list: its rows after the first stand behind one line on a phone, in view from 601 px up, no script */
+.tile__fold { margin-top: var(--s-3); }
+.tile__fold > .tile__fold-summary { cursor: pointer; display: flex; align-items: center; min-height: var(--target); color: var(--accent); font-weight: var(--weight-strong); }
 @media (min-width: 601px) {
-  .tile__fold > .tile__fold-summary { cursor: default; pointer-events: none; min-height: 0; margin-bottom: var(--s-3); }
-  .tile__fold > .tile__fold-summary::after { content: none; }
+  .tile__fold > .tile__fold-summary { display: none; }
   .tile__fold::details-content { content-visibility: visible; display: block; }
 }
 .punctuality__city-list, .punctuality__lands { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-3); }
@@ -556,30 +552,6 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
   .fold > .fold__summary { display: none; }
   .fold::details-content { content-visibility: visible; display: block; }
 }
-/* owner 2026-12-11 ("Fold everything needed", `WEB_FOLD_CREDIT_LINES`): a card whose credit block is too long folds whole,
-   data and credits in one fold (FS1–FS4), its summary the card's lead and every publisher (FS3). On a phone the card
-   already stands whole inside its own fold (the band's "… anzeigen", a place's card fold), so this one stands open there:
-   one level, no second click to a line that stays in view (FS2, FS6). From 601 px, where those open, it is closed. */
-.fold.fold--long > .fold__summary::before { content: none; }
-.fold.fold--long::details-content { content-visibility: visible; display: block; }
-@media screen and (min-width: 601px) {
-  .fold.fold--long > .fold__summary { display: list-item; }
-  .fold.fold--long > .fold__summary::before { content: "+ "; }
-  .fold.fold--long[open] > .fold__summary::before { content: "− "; }
-  .fold.fold--long:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
-}
-/* owner 2026-12-11 (`WEB_FOLD_CARD_ROWS`): a long data card with no lead of its own folds under its "… anzeigen"; on a
-   phone, where the fold stands open, that line would be a dead label above the rows, so it is not shown there */
-@media screen and (max-width: 600px) {
-  .fold.fold--bare > .fold__summary { display: none; }
-}
-/* one level (FS6): a card the desk already folds on its own fold (`data-desk="native"`, its summary the FS3 line) keeps
-   its long-card fold open inside, so opening the card is the one click to its rows and credit lines */
-@media screen and (min-width: 601px) {
-  .desk [data-desk="native"] .fold.fold--long > .fold__summary { display: none; }
-  .desk [data-desk="native"] .fold.fold--long::details-content { content-visibility: visible; display: block; height: auto; }
-}
-
 /* -------------------------------------------------------------- now --- */
 .reports { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
 .report { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-3); align-items: start; padding: var(--s-3) 0; border-top: 1px solid var(--line); }
@@ -1271,10 +1243,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .lmap__hint, .lmap__status { flex-basis: 100%; margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
 .lmap__status:empty { display: none; }
 .lmap__tip { position: absolute; z-index: 1; margin: 0; padding: 2px var(--s-2); max-inline-size: 18rem; pointer-events: none; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r-sm); font-size: var(--fs-0); box-shadow: 0 2px 6px rgb(15 27 43 / 0.15); }
-/* review S2 of aa0dd63ee: the home's live map in its own fold (`homeMapFold`), open at every width with no summary drawn,
-   so a phone that opened the roads fold and a tablet see the map as before; the desktop home closes it below */
-.lmap__homefold > .fold__summary { display: none; }
-.lmap__homefold::details-content { content-visibility: visible; display: block; }
+/* the home's live map in its own fold (`homeMapFold`): one line on a phone, open from 601 px (`.fold`); the desktop home closes it below */
 /* 2.1.17 (#716, owner: "visible and easy understandable, attractive"): the home's catalogue block — a card per motorway, the whole
    card one link, its counts as worded chips (the colour repeats the word, never replaces it), then the catalogue as the primary
    button. Every colour is an existing token pair of tokens.css: --error on --error-bg (the map's mw-closure), --stale on
@@ -2019,7 +1988,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 .proof__catalogue { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
 .proof__catalogue strong { font-size: var(--fs-3); }
 .biz-case { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
-.biz-case__live { margin-top: auto; }
+.biz-case__live, .biz-case__now { margin-top: auto; }
 .biz-case__live summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: var(--target); display: flex; align-items: center; }
 .biz-case__live[open] > summary { margin-bottom: var(--s-3); }
 .biz-how { list-style: none; padding: 0; display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); counter-reset: step; }
@@ -2326,88 +2295,58 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    real desktop's render delay of 1.9-3.4 s at p75 on the station, the place and the home (RUM, 2026-12-13..20).
    desk first paint: begin */
 @media (min-width: 1024px) and (scripting: enabled) {
-  .desk--home:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)):not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate),
-  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)):not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
-  .desk--home:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)):not(:has(.mwk__you))::after,
-  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)):not(:has(.mwk__you))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--home:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)) > .stpage__h3,
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
   .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > .stpage__h3 { display: none; }
-  .desk--home:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep),
   .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
-  .desk--home:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep),
   .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
-  .desk--home:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)).pcard,
   .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)).pcard { gap: var(--s-2); }
-  .desk--home:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):has(> details.fold) > .fold > .fold__summary,
+  .desk--home:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold) > .fold > .fold__summary,
   .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):has(> details.fold) > .fold > .fold__summary { display: list-item; }
-  .desk--home:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):has(> details.fold) > .fold:not([open])::details-content,
+  .desk--home:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold) > .fold:not([open])::details-content,
   .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
-  .desk--home:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):has(> details.fold).pcard:has(> .fold:not([open])),
+  .desk--home:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold).pcard:has(> .fold:not([open])),
   .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
-  .desk--home:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):has(> details.fold) .fold.fold--long > .fold__summary,
-  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):has(> details.fold) .fold.fold--long > .fold__summary { display: none; }
-  .desk--home:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):has(> details.fold) .fold.fold--long::details-content,
-  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):has(> details.fold) .fold.fold--long::details-content { content-visibility: visible; display: block; height: auto; }
   .desk--home:not([data-desk-on]) #place-ampel ol.ampel__why > :nth-child(n+3) { display: none; }
   .desk--home:not([data-desk-on]) #place-ampel ol.ampel__why:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
   .desk--home:not([data-desk-on]) #day .moments > :nth-child(n+3) { display: none; }
   .desk--home:not([data-desk-on]) #day .moments:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--road:not([data-desk-on]) :is(#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq):not(:has(> details.fold)):not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
-  .desk--road:not([data-desk-on]) :is(#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq):not(:has(> details.fold)):not(:has(.mwk__you))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--road:not([data-desk-on]) :is(#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__h3 { display: none; }
-  .desk--road:not([data-desk-on]) :is(#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
-  .desk--road:not([data-desk-on]) :is(#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
-  .desk--road:not([data-desk-on]) :is(#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq):not(:has(> details.fold)).pcard { gap: var(--s-2); }
-  .desk--road:not([data-desk-on]) :is(#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq):has(> details.fold) > .fold > .fold__summary { display: list-item; }
-  .desk--road:not([data-desk-on]) :is(#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
-  .desk--road:not([data-desk-on]) :is(#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
-  .desk--road:not([data-desk-on]) :is(#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq):has(> details.fold) .fold.fold--long > .fold__summary { display: none; }
-  .desk--road:not([data-desk-on]) :is(#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq):has(> details.fold) .fold.fold--long::details-content { content-visibility: visible; display: block; height: auto; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__h3 { display: none; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)).pcard { gap: var(--s-2); }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):has(> details.fold) > .fold > .fold__summary { display: list-item; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
   .desk--road:not([data-desk-on]) ol.motorway__junctions > :nth-child(n+5) { display: none; }
   .desk--road:not([data-desk-on]) ol.motorway__junctions:has(> :nth-child(5))::after { content: ""; display: block; min-height: var(--target); }
   .desk--road:not([data-desk-on]) ul.motorway__examples > :nth-child(n+2) { display: none; }
   .desk--road:not([data-desk-on]) ul.motorway__examples:has(> :nth-child(2))::after { content: ""; display: block; min-height: var(--target); }
   .desk--road:not([data-desk-on]) ol.ampel__why > :nth-child(n+3) { display: none; }
   .desk--road:not([data-desk-on]) ol.ampel__why:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--place:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)):not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
-  .desk--place:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)):not(:has(.mwk__you))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--place:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)) > .stpage__h3 { display: none; }
-  .desk--place:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
-  .desk--place:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
-  .desk--place:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):not(:has(> details.fold)).pcard { gap: var(--s-2); }
-  .desk--place:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):has(> details.fold) > .fold > .fold__summary { display: list-item; }
-  .desk--place:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
-  .desk--place:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
-  .desk--place:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):has(> details.fold) .fold.fold--long > .fold__summary { display: none; }
-  .desk--place:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-motorways, #pcard-parking, #pcard-lorry, #pcard-charging, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-speed):has(> details.fold) .fold.fold--long::details-content { content-visibility: visible; display: block; height: auto; }
+  .desk--place:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold) > .fold > .fold__summary { display: list-item; }
+  .desk--place:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold) > .fold:not([open])::details-content { content-visibility: hidden; }
+  .desk--place:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
   .desk--place:not([data-desk-on]) #place-ampel ol.ampel__why > :nth-child(n+3) { display: none; }
   .desk--place:not([data-desk-on]) #place-ampel ol.ampel__why:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--station:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-parking, #pcard-roads, #pcard-motorways, #pcard-lorry, #pcard-charging, #pcard-warnings, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-lifts, #pcard-speed):not(:has(> details.fold)):not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate),
-  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections, #station-sources):not(:has(> details.fold)):not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
-  .desk--station:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-parking, #pcard-roads, #pcard-motorways, #pcard-lorry, #pcard-charging, #pcard-warnings, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-lifts, #pcard-speed):not(:has(> details.fold)):not(:has(.mwk__you))::after,
-  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections, #station-sources):not(:has(> details.fold)):not(:has(.mwk__you))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--station:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-parking, #pcard-roads, #pcard-motorways, #pcard-lorry, #pcard-charging, #pcard-warnings, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-lifts, #pcard-speed):not(:has(> details.fold)) > .stpage__h3,
-  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections, #station-sources):not(:has(> details.fold)) > .stpage__h3 { display: none; }
-  .desk--station:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-parking, #pcard-roads, #pcard-motorways, #pcard-lorry, #pcard-charging, #pcard-warnings, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-lifts, #pcard-speed):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep),
-  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections, #station-sources):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
-  .desk--station:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-parking, #pcard-roads, #pcard-motorways, #pcard-lorry, #pcard-charging, #pcard-warnings, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-lifts, #pcard-speed):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep),
-  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections, #station-sources):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
-  .desk--station:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-parking, #pcard-roads, #pcard-motorways, #pcard-lorry, #pcard-charging, #pcard-warnings, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-lifts, #pcard-speed):not(:has(> details.fold)).pcard,
-  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections, #station-sources):not(:has(> details.fold)).pcard { gap: var(--s-2); }
-  .desk--station:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-parking, #pcard-roads, #pcard-motorways, #pcard-lorry, #pcard-charging, #pcard-warnings, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-lifts, #pcard-speed):has(> details.fold) > .fold > .fold__summary,
-  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections, #station-sources):has(> details.fold) > .fold > .fold__summary { display: list-item; }
-  .desk--station:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-parking, #pcard-roads, #pcard-motorways, #pcard-lorry, #pcard-charging, #pcard-warnings, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-lifts, #pcard-speed):has(> details.fold) > .fold:not([open])::details-content,
-  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections, #station-sources):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
-  .desk--station:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-parking, #pcard-roads, #pcard-motorways, #pcard-lorry, #pcard-charging, #pcard-warnings, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-lifts, #pcard-speed):has(> details.fold).pcard:has(> .fold:not([open])),
-  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections, #station-sources):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
-  .desk--station:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-parking, #pcard-roads, #pcard-motorways, #pcard-lorry, #pcard-charging, #pcard-warnings, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-lifts, #pcard-speed):has(> details.fold) .fold.fold--long > .fold__summary,
-  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections, #station-sources):has(> details.fold) .fold.fold--long > .fold__summary { display: none; }
-  .desk--station:not([data-desk-on]) .place__cards > :is(#pcard-stations, #pcard-parking, #pcard-roads, #pcard-motorways, #pcard-lorry, #pcard-charging, #pcard-warnings, #pcard-groceries, #pcard-health, #pcard-money, #pcard-food, #pcard-lodging, #pcard-garage, #pcard-police, #pcard-toilets, #pcard-neighbours, #pcard-lifts, #pcard-speed):has(> details.fold) .fold.fold--long::details-content,
-  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections, #station-sources):has(> details.fold) .fold.fold--long::details-content { content-visibility: visible; display: block; height: auto; }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > .stpage__h3 { display: none; }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)).pcard { gap: var(--s-2); }
+  .desk--station:not([data-desk-on]) .place__cards > .pcard:has(> .pcard__fold) > .fold > .fold__summary,
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):has(> details.fold) > .fold > .fold__summary { display: list-item; }
+  .desk--station:not([data-desk-on]) .place__cards > .pcard:has(> .pcard__fold) > .fold:not([open])::details-content,
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
+  .desk--station:not([data-desk-on]) .place__cards > .pcard:has(> .pcard__fold).pcard:has(> .fold:not([open])),
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
   .desk--station:not([data-desk-on]) #place-ampel ol.ampel__why > :nth-child(n+3) { display: none; }
   .desk--station:not([data-desk-on]) #place-ampel ol.ampel__why:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)):not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
-  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)):not(:has(.mwk__you))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
   .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > .stpage__h3 { display: none; }
   .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
   .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
@@ -2415,8 +2354,6 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):has(> details.fold) > .fold > .fold__summary { display: list-item; }
   .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
   .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
-  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):has(> details.fold) .fold.fold--long > .fold__summary { display: none; }
-  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):has(> details.fold) .fold.fold--long::details-content { content-visibility: visible; display: block; height: auto; }
   .desk--connect:not([data-desk-on]) #answers .cards > :nth-child(n+4) { display: none; }
   .desk--connect:not([data-desk-on]) #answers .cards:has(> :nth-child(4))::after { content: ""; display: block; min-height: var(--target); }
 }
@@ -2455,7 +2392,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--home .place__cards > .pcard { margin: 0; }
   /* the eight-screen budget (#1180 AC 5): the roads card never folds; its events stand two by two, as a road page's
      closures and jams do */
-  .desk--home .place__cards > #pcard-roads .pcard__fold > .pcard__list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-4); align-items: start; }
+  .desk--home .place__cards > #pcard-roads > .pcard__list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-4); align-items: start; }
   /* the place's map stands behind its line, as on a station page: the Ampel, its reasons and its line are the first screen */
   .desk--home #place-ampel > .ampel__mapfold > .fold__summary { display: list-item; }
   .desk--home #place-ampel > .ampel__mapfold:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
@@ -2574,11 +2511,9 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    attribute from 1024 px only, and takes it away below. Row ↔ marker: the lit mark takes the focus ring's stroke, the
    lit row the accent outline; both are existing tokens, so the contrast gate already holds them in both themes. */
 @media (min-width: 1024px) {
-  /* a list that says where you are (`.mwk__you`, the visitor's position on the road, D13) is about you: it never folds */
   /* #54: the SID consent step (`.sid-gate`, its figures arrive inside it) is an action the visitor takes on the page:
      a folded card keeps it in view, or at 1024 px and up the step stood hidden under "alle N anzeigen" */
-  .desk [data-desk="folded"]:not(:has(.mwk__you)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
-  .desk [data-desk="folded"]:has(.mwk__you) > .desk__more { display: none; }
+  .desk [data-desk="folded"] > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
   /* a station card's group heads (`.stpage__h3`) head rows that are folded: they fold with them */
   .desk [data-desk="folded"] > .stpage__h3 { display: none; }
   /* the station's register folded: the lines kept in view beside data (FS4, `mustShow`) stand, the others fold */

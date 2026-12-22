@@ -445,17 +445,15 @@ export function isHomeFigure(body: string): boolean {
   return body.startsWith('<figure class="motorway__map motorway-overview lmap" id="lmap-home"') && body.endsWith("</figure>") && !UNSAFE.test(body) && !/<script/i.test(body);
 }
 
-/** The class of the home map's own fold (`homeMapFold`), which the stylesheet opens everywhere but on the desktop home. */
+/** The class of the home map's own fold (`homeMapFold`), which the stylesheet opens on a tablet alone. */
 export const HOME_LIVE_MAP_FOLD = "lmap__homefold";
 
 /**
  * Review S2 of aa0dd63ee (#1180 AC 5): the home's figure folded whole behind its own line ("Karte anzeigen"), its credit
  * lines inside with it (FS-2026-11-06 FS1) and its summary naming their publishers (FS3), as the place's own map is
- * (`ampel__mapfold`). The stylesheet keeps this fold open, its summary not drawn, wherever the roads fold around it is
- * open — a phone that opened "Das Wichtigste jetzt anzeigen", a tablet — so those see the map as before; on the desktop
- * home, where the desk moves that roads fold into the open heat strip (`homeDesk`), the map stands behind its line,
- * because open there it made the middle column 0.3–1.3 screens taller than the place's column and the page more than
- * eight screens.
+ * (`ampel__mapfold`). A phone sees that line under the roads' rows, which stand in view (owner 2026-12-22); from 601 px the
+ * fold is open; on the desktop home the map stands behind its line again, because open there it made the middle column
+ * 0.3–1.3 screens taller than the place's column.
  */
 export function homeMapFold(lang: Lang, figure: string): string {
   const label = PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => PAGE_HEAD_COPY[lang].map).replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
