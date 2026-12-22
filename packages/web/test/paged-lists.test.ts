@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { FOLD_UNRULED_CREDITS } from "@viafrei/design";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { LONGEST, WHOLE_LISTS } from "../e2e/page-list.js";
 import { pagedBody, pagedRows, PAGE_ROWS } from "../src/lib/card-rows.js";
@@ -51,6 +52,25 @@ describe("a list's next pages (`pagedRows`, `pagedBody`)", () => {
     expect(first(pagedRows("de", li(PAGE_ROWS + 1), '<ol class="x">'), "details ol")!.attrs["start"]).toBe(String(PAGE_ROWS + 1));
     const credit = '<p class="credit" lang="de"><a href="https://example.org/">Daten: Beispielamt</a></p>';
     expect(first(pagedRows("de", li(PAGE_ROWS + 1, credit), "<ul>"), "summary .fold__sources")).not.toBeNull();
+  });
+  it("a credit line of an unruled licence never folds, not even with its row: it stands right after the fold (FS8)", () => {
+    const line = '<p class="credit" lang="de">Daten: Planted Unruled</p>';
+    const rows = li(PAGE_ROWS + 1, line);
+    expect(pagedRows("de", rows, "<ul>").endsWith("</details>"), "a ruled line folds with its row").toBe(true);
+    const list = FOLD_UNRULED_CREDITS as RegExp[];
+    list.push(/Planted Unruled/u);
+    try {
+      const html = pagedRows("de", rows, "<ul>");
+      expect(html.endsWith(`</details>${line}`)).toBe(true);
+      expect(all(first(html, "details")!, "p.credit")).toHaveLength(0);
+    } finally {
+      list.pop();
+    }
+  });
+  it("in print the later rows and the folded pages are laid out", () => {
+    const css = readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8");
+    expect(css).toMatch(/@media not print \{ :has\(\+ \.pcard__more--rows/u);
+    expect(css).toContain(".pcard__more:not(.pager)::details-content { content-visibility: visible; display: block; height: auto; }");
   });
   it("a table's later rows stand in a second body, shown by the line after the table without a script", () => {
     const t = pagedBody("en", li(PAGE_ROWS + 4), "rest");

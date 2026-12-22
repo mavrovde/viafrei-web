@@ -160,10 +160,11 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
 
   it("opened with the keyboard, every line that stays in view is visible at once — no second click", async () => {
     const { ctx, page } = await open();
-    const n = await page.locator(FOLDS).count();
+    const both = `${FOLDS}, ${LIST_FOLDS}`;
+    const n = await page.locator(both).count();
     let judged = 0;
     for (let i = 0; i < n; i++) {
-      const fold = page.locator(FOLDS).nth(i);
+      const fold = page.locator(both).nth(i);
       const lines = await fold.locator("p.credit").evaluateAll((ps) => ps.map((p) => p.outerHTML));
       const kept = lines.map((h, j) => ({ h, j })).filter(({ h }) => mustShow(h));
       if (kept.length === 0) continue;
@@ -183,15 +184,19 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
     // layers shown, so the lines are found and measured in one step, never a line the swap has just taken out)
     await page.waitForSelector("#lmap-home-slot figure.lmap", { state: "attached" });
     await page.emulateMedia({ media: "print" });
-    const closed = await page.locator(FOLDS).evaluateAll((ds) =>
+    const closed = await page.locator(`${FOLDS}, ${LIST_FOLDS}`).evaluateAll((ds) =>
       ds.flatMap((d) => Array.from(d.querySelectorAll(":scope > :not(summary)")).slice(0, 1)).filter((e) => e.getBoundingClientRect().height === 0).length,
     );
     expect(closed).toBe(0);
+    // the later rows of a list that stays one list (the news, the stations most affected) are printed too
+    const later = await page.locator("main :is(li, tbody).pcard__rest").evaluateAll((rs) => rs.map((r) => r.getBoundingClientRect().height));
+    expect(later.length, "the fixture's home has such a list").toBeGreaterThan(0);
+    expect(later.filter((h) => h === 0)).toEqual([]);
     const credits = await page.evaluate((sel) =>
       Array.from(document.querySelectorAll(sel))
         .filter((p) => p.closest("details.sources") === null)
         .map((p) => ({ laid: p.getBoundingClientRect().height > 0, map: p.closest("#lmap-home-slot") !== null, t: (p.textContent ?? "").trim().slice(0, 80) })),
-    `:is(${FOLDS}) p.credit`);
+    `:is(${FOLDS}, ${LIST_FOLDS}) p.credit`);
     expect(credits.length).toBeGreaterThan(0);
     expect(credits.some((c) => c.map), "the live map's credit lines are among them").toBe(true);
     expect(credits.filter((c) => !c.laid).map((c) => c.t)).toEqual([]);

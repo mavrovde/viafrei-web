@@ -4,7 +4,7 @@
  * card without rows (a sentence, a figure, a rule) may stand folded whole. Every place that folds a card asks this.
  */
 
-import { esc, foldSummaryHtml, PAGE_HEAD_COPY } from "@viafrei/design";
+import { esc, foldSummaryHtml, liftCredits, PAGE_HEAD_COPY, unruledCredit } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { SETTINGS } from "./settings.js";
 
@@ -23,6 +23,8 @@ export const showAllText = (lang: Lang, n: number): string => esc(PAGE_HEAD_COPY
  * A list with its next pages folded: the first `first` rows in view, every other row behind "show all N", a `<details>`
  * that opens with no script. `open` is the list's own opening tag. Rows that carry their credit line fold with it, and
  * the line that opens them names its publishers (FS1, FS3). A list of one page stands whole.
+ * A credit line of a licence the ruling did not read never folds, not even with its row (FS8, as `foldWhole`): it stands
+ * right after the fold.
  * `restId` names the later rows, on a card that is refreshed in place: the refresh knows an opened fold by it (`openFolds`,
  * `lib/card-refresh.ts`), else by its place among the card's folds.
  */
@@ -30,12 +32,13 @@ export function pagedRows(lang: Lang, rows: readonly string[], open: string, fir
   const close = open.startsWith("<ol") ? "</ol>" : "</ul>";
   if (rows.length <= first) return `${open}${rows.join("")}${close}`;
   const rest = rows.slice(first).join("");
+  const folded = liftCredits(rest, unruledCredit);
   const label = showAllText(lang, rows.length);
   const summary = /class="credit[\s"]/u.test(rest) ? foldSummaryHtml(lang, label, rest) : label;
   const again = open.startsWith("<ol") ? open.replace("<ol", () => `<ol start="${String(first + 1)}"`) : open;
   const named = restId === undefined ? again : again.replace(/^<[ou]l/u, (t) => `${t} id="${esc(restId)}"`);
   const controls = restId === undefined ? "" : ` aria-controls="${esc(restId)}"`;
-  return `${open}${rows.slice(0, first).join("")}${close}<details class="pcard__more pcard__rest"><summary class="pcard__moresum"${controls}>${summary}</summary><div class="pcard__morebody">${named}${rest}${close}</div></details>`;
+  return `${open}${rows.slice(0, first).join("")}${close}<details class="pcard__more pcard__rest"><summary class="pcard__moresum"${controls}>${summary}</summary><div class="pcard__morebody">${named}${folded.rest}${close}</div></details>${folded.lifted}`;
 }
 
 /** The mark of a row after a list's first page, in a list that stays one list (`rowsFold`). */
