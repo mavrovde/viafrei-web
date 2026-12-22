@@ -1866,6 +1866,9 @@
     "terms": "brugsbetingelserne",
     "noScript": "Belægningen indlæses først efter klikket, hvilket kræver JavaScript.",
     "loading": "Indlæser belægning …",
+    "remember": "Din browser husker accepten på denne enhed.",
+    "forget": "Glem min accept",
+    "accepted": "Du har accepteret {terms} (afsnit 2, lastbilparkering).",
     "notice": "Belægning på lastbilparkeringer: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Oplysningerne kan være unøjagtige, ufuldstændige eller forældede; ingen garanti. ViaFreis brugsbetingelserne, afsnit 2, gælder: {url}"
   },
   "pager": {

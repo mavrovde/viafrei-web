@@ -1954,6 +1954,9 @@
     "terms": "naudojimo sąlygomis",
     "noScript": "Užimtumas įkeliamas tik po spustelėjimo, tam reikia JavaScript.",
     "loading": "Įkeliamas užimtumas …",
+    "remember": "Jūsų naršyklė įsimena sutikimą šiame įrenginyje.",
+    "forget": "Pamiršti mano sutikimą",
+    "accepted": "Sutikote su {terms} (2 skirsnis, sunkvežimių stovėjimas).",
     "notice": "Sunkvežimių stovėjimo aikštelių užimtumas: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei naudojimo sąlygomis, 2 skirsnis: {url}"
   },
   "pager": {

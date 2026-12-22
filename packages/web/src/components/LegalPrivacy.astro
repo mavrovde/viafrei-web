@@ -886,6 +886,18 @@ const motorwayAround = motorwayAroundOn();
     Preise zu zeigen.
   </p>
 
+  <h3 id="lkw-zustimmung">Lkw-Stellplatzbelegung: Ihre gemerkte Zustimmung</h3>
+  <p>
+    Die Belegung der Lkw-Stellplätze (Toll Collect, SID) zeigt die Seite erst, wenn Sie mit „Belegung anzeigen“ dem Abschnitt 2 der Nutzungsbedingungen
+    zustimmen. Erst mit diesem Klick speichert Ihr Browser die Zustimmung im <code>localStorage</code> (Schlüssel <code>viafrei.sid.terms</code>): die
+    Kennung der Fassung, der Sie zugestimmt haben, und den Zeitpunkt. So fragt die Seite Sie beim nächsten Besuch nicht erneut und lädt die Belegung von
+    selbst. Der Eintrag ist kein Cookie und wird nicht von selbst übertragen; beim Laden der Belegung sendet die Seite nur die Kennung der Fassung an unseren
+    eigenen Server, wie beim Klick selbst, der Zeitpunkt verlässt Ihr Gerät nicht. Der Eintrag bleibt, bis Sie neben den Zahlen „Zustimmung vergessen“
+    wählen oder die Websitedaten dieser Seite in Ihrem Browser löschen; gilt Abschnitt 2 in einer neuen Fassung, zählt er nicht mehr, und die Seite fragt
+    erneut. Ohne diesen Klick wird nichts gespeichert, und ohne gespeicherte Zustimmung lädt die Seite keine Belegung von selbst.
+    <strong>Rechtsgrundlage:</strong> § 25 Abs. 2 Nr. 2 TDDDG (von Ihnen ausdrücklich gewünscht) und Art. 6 Abs. 1 lit. b DSGVO.
+  </p>
+
   <h3 id="gemerkt">Gemerkte Seiten, Ihre Strecke und die Offline-Ansicht</h3>
   <p>
     Erst wenn Sie auf einer Autobahn-, Orts-, Bahnhofs- oder Bundeslandseite die Schaltfläche „Merken“ drücken, speichert Ihr Browser unter dem
