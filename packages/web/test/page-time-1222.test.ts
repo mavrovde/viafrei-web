@@ -34,16 +34,26 @@ async function asPage<T>(cls: AgentClass | null, fn: () => Promise<T>): Promise<
   const answer = await withAgentClass(cls, () => inApiProblems(req, fn));
   return { answer, timing: pageTimingOf(req) };
 }
+/** A wait inside a stand-in answer: on the held clock of the describes below, it ends when the test moves the clock. */
 const tick = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+/** Moves the held clock on, running what falls due. */
+const pass = (ms: number): Promise<unknown> => vi.advanceTimersByTimeAsync(ms);
 
 describe("a read's permit covers the API's call alone", () => {
+  // a held clock (timers and `performance`): each figure below is the test's own, never the machine's speed
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   it("it is free once the answer's head is read, while the body is still being read", async () => {
     const limiter = createApiLimiter(1);
     let body: (text: string) => void = () => undefined;
     const slow: ApiResponse = { status: 200, headers: JSON_HEAD, json: () => Promise.reject(new Error("unused")), text: () => new Promise<string>((r) => (body = r)) };
     const cache = createApiCache({ baseUrl: BASE, fetchImpl: () => Promise.resolve(slow), env: {}, limiter });
     const read = cache.get("/v1/weather-risk", { at: "1,1" }, {});
-    await tick(5);
+    await pass(5);
     // the head is in, the body is not: the one permit is back, and a second read starts
     expect(limiter.stats()).toMatchObject({ inFlight: 0, queued: 0 });
     expect(apiBodiesOpen()).toBe(1);
@@ -60,7 +70,7 @@ describe("a read's permit covers the API's call alone", () => {
     const cache = createApiCache({ baseUrl: BASE, fetchImpl: () => Promise.resolve(slow), env: { WEB_API_PERMIT_AT_HEAD: "0" }, limiter });
     const { answer, timing } = await asPage(null, async () => {
       const read = cache.get("/v1/weather-risk", { at: "1,1" }, {});
-      await tick(20);
+      await pass(20);
       // the head is in, the body is not: the permit is still this read's, and no body is counted as open
       expect(limiter.stats()).toMatchObject({ inFlight: 1 });
       expect(apiBodiesOpen()).toBe(0);
@@ -69,7 +79,8 @@ describe("a read's permit covers the API's call alone", () => {
     });
     expect(answer.state).toBe("fresh");
     expect(limiter.stats()).toMatchObject({ inFlight: 0 });
-    expect(timing.heldOverMaxMs).toBeGreaterThanOrEqual(15);
+    // held from the head to the body's arrival, 20 ms on the held clock
+    expect(timing).toMatchObject({ heldOverMs: 20, heldOverMaxMs: 20 });
   });
 
   it("the bodies read outside a permit are bounded (WEB_API_BODIES_OPEN_MAX): one more keeps its permit until it is read", async () => {
@@ -79,7 +90,7 @@ describe("a read's permit covers the API's call alone", () => {
     const fetchImpl: ApiFetch = () => Promise.resolve({ status: 200, headers: JSON_HEAD, json: () => Promise.reject(new Error("unused")), text: () => new Promise<string>((r) => bodies.push(r)) });
     const cache = createApiCache({ baseUrl: BASE, fetchImpl, env: { WEB_API_BODIES_OPEN_MAX: "2" }, limiter });
     const reads = ["1,1", "2,2", "3,3"].map((at) => cache.get("/v1/weather-risk", { at }, {}));
-    await tick(5);
+    await pass(5);
     // three heads are in: two bodies are read with their permits returned, the third keeps its own
     expect(apiBodiesOpen()).toBe(2);
     expect(limiter.stats()).toMatchObject({ inFlight: 1 });
@@ -107,6 +118,13 @@ describe("a read's permit covers the API's call alone", () => {
 });
 
 describe("the page line's aggregates over its reads", () => {
+  // a held clock (timers and `performance`): each figure below is the test's own, never the machine's speed
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   it("a mark's waits, sums and longest; a fresh copy is no stage, reads begun together are one", () => {
     const req = newApiProblems();
     inApiProblems(req, () => {
@@ -143,31 +161,31 @@ describe("the page line's aggregates over its reads", () => {
       return { status: 200, headers: JSON_HEAD, json: () => Promise.reject(new Error("unused")), text: async () => (await tick(20), JSON.stringify({ data: [] })) };
     };
     const cache = createApiCache({ baseUrl: BASE, fetchImpl, env: {}, limiter });
-    const { timing } = await asPage(null, () => Promise.all([cache.get("/v1/weather-risk", { at: "1,1" }, {}), cache.get("/v1/weather-risk", { at: "2,2" }, {}), cache.get("/v1/weather-risk", { at: "1,1" }, {})]));
+    const page = asPage(null, () => Promise.all([cache.get("/v1/weather-risk", { at: "1,1" }, {}), cache.get("/v1/weather-risk", { at: "2,2" }, {}), cache.get("/v1/weather-risk", { at: "1,1" }, {})]));
+    await pass(200);
+    const { timing } = await page;
     expect(timing).toMatchObject({ reads: 3, calls: 2, joined: 1, stages: 1 });
-    // the second call waited for the first one's permit: about its 30 ms to the head, never the body's 20 ms as well
-    expect(timing.queueMaxMs).toBeGreaterThanOrEqual(25);
-    expect(timing.queueMaxMs).toBeLessThan(48);
-    // the first read took its permit at once: the page's summed wait is the second read's, to the rounding
-    expect(timing.queueMs).toBeGreaterThanOrEqual(timing.queueMaxMs);
-    expect(timing.queueMs).toBeLessThanOrEqual(timing.queueMaxMs + 3);
-    expect(timing.callMaxMs).toBeGreaterThanOrEqual(25);
-    expect(timing.callMs).toBeGreaterThanOrEqual(timing.callMaxMs + 25);
-    expect(timing.bodyMaxMs).toBeGreaterThanOrEqual(15);
-    expect(timing.heldOverMaxMs).toBeLessThanOrEqual(1);
+    // the second call waited for the first one's permit: its 30 ms to the head, never the body's 20 ms as well; the
+    // first read took its permit at once, so the page's summed wait is the second read's
+    expect(timing).toMatchObject({ queueMs: 30, queueMaxMs: 30 });
+    // two calls of 30 ms to the head, two bodies of 20 ms, and no permit held past a head
+    expect(timing).toMatchObject({ callMs: 60, callMaxMs: 30, bodyMs: 40, bodyMaxMs: 20, heldOverMs: 0, heldOverMaxMs: 0 });
   });
 
   it("a read that needs another's answer is a stage of its own; a refused wait is counted as a wait", async () => {
     const limiter = createApiLimiter(1);
     const fetchImpl: ApiFetch = async () => (await tick(40), { status: 200, headers: JSON_HEAD, json: () => Promise.resolve({ data: [] }) });
     const cache = createApiCache({ baseUrl: BASE, fetchImpl, env: {}, limiter });
-    const { timing } = await asPage(null, async () => {
+    const page = asPage(null, async () => {
       await cache.get("/v1/weather-risk", { at: "1,1" }, {});
       // two reads together after it, the second with a wait too short for the first one's call: refused, no call
       return Promise.all([cache.get("/v1/weather-risk", { at: "2,2" }, {}), cache.get("/v1/weather-risk", { at: "3,3" }, { timeoutMs: SETTING_SPECS.limiterMinStartMs.def + 10 })]);
     });
+    await pass(500);
+    const { timing } = await page;
     expect(timing).toMatchObject({ reads: 3, calls: 2, stages: 2 });
-    expect(timing.queueMs).toBeGreaterThanOrEqual(8);
+    // the refused read waited its 10 ms for a permit; the other one's came at once
+    expect(timing).toMatchObject({ queueMs: 10, queueMaxMs: 10 });
   });
 });
 
