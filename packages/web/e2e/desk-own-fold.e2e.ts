@@ -58,7 +58,7 @@ async function open(path: string): Promise<{ readonly ctx: BrowserContext; reado
   return { ctx, page };
 }
 
-interface Seen { readonly id: string; readonly summary: boolean; readonly rows: boolean; readonly isOpen: boolean }
+interface Seen { readonly id: string; readonly summary: boolean; readonly rows: boolean; readonly isOpen: boolean; readonly long: boolean }
 
 /** Every fold that is the DIRECT child of a card the desk marked native: what a visitor sees of it. */
 async function ownFolds(page: Page): Promise<Seen[]> {
@@ -70,32 +70,34 @@ async function ownFolds(page: Page): Promise<Seen[]> {
     return [...document.querySelectorAll('.desk [data-desk="native"] > details.fold')].map((d) => {
       const summary = d.querySelector(":scope > summary");
       const rows = [...d.querySelectorAll("li, tr, p, dd")].some((e) => !d.contains(e.closest("summary")) && shown(e));
-      return { id: d.parentElement?.id || d.parentElement?.className || "?", summary: summary !== null && shown(summary), rows, isOpen: (d as HTMLDetailsElement).open };
+      return { id: d.parentElement?.id || d.parentElement?.className || "?", summary: summary !== null && shown(summary), rows, isOpen: (d as HTMLDetailsElement).open, long: d.classList.contains("fold--long") };
     });
   });
 }
 
 async function exitPath(): Promise<string> {
   const html = await (await fetch(url(MOTORWAY))).text();
-  const m = /<a href="(\/de\/autobahn\/a4\/exit-[a-z0-9-]+)"/u.exec(html)?.[1];
-  if (m === undefined) throw new Error(`${MOTORWAY} links no exit: the fixture changed, and this suite refuses to pass on nothing`);
-  return m;
+  const seg = /href="(?:\/[a-z]{2}\/autobahn\/)?a4\/(exit-[a-z0-9-]+)"/u.exec(html)?.[1];
+  if (seg === undefined) throw new Error(`${MOTORWAY} links no exit: the fixture changed, and this suite refuses to pass on nothing`);
+  return `/de/autobahn/a4/${seg}`;
 }
 
-const PAGES: readonly (readonly [string, () => Promise<string>])[] = [
-  ["motorway", () => Promise.resolve(MOTORWAY)],
-  ["exit", exitPath],
-  ["station", () => Promise.resolve(stationPath("de", "koeln-hbf"))],
-  ["place", () => Promise.resolve(placePath("de", "koeln"))],
-  ["start page", () => Promise.resolve("/de")],
+/** [name, path, the page carries a native card whose own fold is fold--long (the case of the owner's report)] */
+const PAGES: readonly (readonly [string, () => Promise<string>, boolean])[] = [
+  ["motorway", () => Promise.resolve(MOTORWAY), true],
+  ["exit", exitPath, true],
+  ["station", () => Promise.resolve(stationPath("de", "koeln-hbf")), true],
+  ["place", () => Promise.resolve(placePath("de", "koeln")), false],
+  ["start page", () => Promise.resolve("/de"), true],
 ];
 
 describe("a card of the desk keeps its summary or its rows at 1280 px (0.20.1)", () => {
-  for (const [name, path] of PAGES) {
+  for (const [name, path, needsLong] of PAGES) {
     it(`${name}: every card with its own fold shows its summary or a row, and a click on a closed one opens it`, async () => {
       const { ctx, page } = await open(await path());
       const seen = await ownFolds(page);
       expect(seen.length, `${name}: the page has no native card at all, the suite would pass on nothing`).toBeGreaterThan(0);
+      if (needsLong) expect(seen.filter((x) => x.long).length, `${name}: no native card with its own fold--long, the case would pass on nothing`).toBeGreaterThan(0);
       const empty = seen.filter((s) => !s.summary && !s.rows);
       expect(empty, `${name}: cards showing only their heading`).toEqual([]);
       // a click on each closed card's summary opens it, and its rows then show

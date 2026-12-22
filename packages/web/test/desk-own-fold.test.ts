@@ -142,8 +142,10 @@ function specOf(cx: Complex): Spec {
 // ---------------------------------------------------------------- the stylesheet
 interface Rule { sel: Complex; spec: Spec; order: number; decls: Record<string, string>; target: "summary" | "content" }
 function mediaApplies(cond: string): boolean {
-  return cond.replace(/\band\b/gu, " ").split(/\s+/u).filter(Boolean).join(" ").split(/(?<=\))\s+/u).every((p) => {
-    p = p.trim();
+  // the media terms, whatever joins them: `screen and (min-width: 601px)` is two terms, a type and a feature
+  const terms = cond.match(/\([^)]*\)|[a-z][\w-]*/gu)?.filter((t) => t !== "and") ?? [];
+  if (terms.length === 0) throw new Error(`a media query the test cannot read: ${cond}`);
+  return terms.every((p) => {
     if (p === "screen" || p === "all") return true;
     let m = /^\(min-width:\s*(\d+)px\)$/u.exec(p); if (m) return VIEWPORT >= Number(m[1]);
     m = /^\(max-width:\s*(\d+)px\)$/u.exec(p); if (m) return VIEWPORT <= Number(m[1]);
@@ -156,6 +158,7 @@ function blockEnd(s: string, open: number): number {
   throw new Error("unbalanced css");
 }
 const rules: Rule[] = [];
+const src: string[] = []; // every selector read, as written
 let order = 0;
 function readSheet(s: string, applies: boolean): void {
   let i = 0;
@@ -177,6 +180,7 @@ function readSheet(s: string, applies: boolean): void {
       const last = cx.parts[cx.parts.length - 1]!;
       const content = last.pseudoEl === "details-content";
       if (last.pseudoEl !== null && !content) continue;
+      src.push(sel);
       rules.push({ sel: cx, spec: specOf(cx), order, decls, target: content ? "content" : "summary" });
     }
   }
@@ -230,6 +234,12 @@ describe("the desk's card keeps its own fold's summary or its rows (0.20.1)", ()
   it("reads the rules it judges (a stylesheet change that hides them from this test fails here)", () => {
     expect(rules.filter((r) => r.target === "summary").length).toBeGreaterThan(10);
     expect(rules.filter((r) => r.target === "content").length).toBeGreaterThan(10);
+    // the script-state pair and the base rules sit in `@media screen and (min-width: 601px)` blocks: they are read
+    for (const sel of [/data-desk="native"\] > \.fold \.fold\.fold--long > \.fold__summary/u, /^\.fold\.fold--long:not\(\[open\]\)::details-content$/u]) {
+      expect(src.some((t) => sel.test(t)), String(sel)).toBe(true);
+    }
+    expect(mediaApplies("screen and (min-width: 601px)")).toBe(true);
+    expect(mediaApplies("screen and (max-width: 600px)")).toBe(false);
   });
 
   for (const [where, card] of CARDS) {
