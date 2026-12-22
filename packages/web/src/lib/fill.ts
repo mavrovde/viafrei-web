@@ -110,6 +110,14 @@ export function placeFill(inner: string | null, body: PlaceFillBody, failText: s
   return `<div class="place-fill place-fill--loading is-loading" aria-busy="true" ${attrs}><p class="place-fill__note" data-vf-failtext="${esc(t(lang, "place.failed"))}">${esc(t(lang, "place.loadingCards"))}</p></div>`;
 }
 
+/**
+ * The loading frame without a fill address: a place page's late cards (`lib/late-reload.ts`), which the page's reload
+ * script reads by `id`; the filler never touches it. Printed here, where the loading state's class is printed.
+ */
+export function loadingFrame(id: string, failText: string, inner: string): string {
+  return `<div class="place-fill place-fill--loading is-loading" id="${esc(id)}" aria-busy="true" data-vf-failtext="${esc(failText)}">${inner}</div>`;
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return -- runs in a browser, tested against a fake one; `any` is the honest type of both */
 /**
  * The filler. Self-contained ON PURPOSE (serialised with `toString`, like the

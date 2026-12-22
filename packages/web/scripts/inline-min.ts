@@ -32,6 +32,7 @@ import { NEAR_JS } from "../src/lib/near-script.js";
 import { RECENT_KINDS_JS } from "../src/lib/recent-kinds.js";
 import { LIVE_MAP_JS, LIVE_MAP_LOADER_JS } from "../src/lib/live-map.js";
 import { autoReload } from "../src/lib/auto-reload.js";
+import { lateReload } from "../src/lib/late-reload.js";
 import { openConnectHow } from "../src/lib/connect-how.js";
 import type { InlineScriptName } from "../src/lib/inline-scripts.js";
 
@@ -59,6 +60,7 @@ export function inlineSources(): Readonly<Record<InlineScriptName, string>> {
     reload: `(${autoReload.toString()})`,
     connecthow: `(${openConnectHow.toString()})`,
     mwretry: `(function () {\n${CARD_RETRY_JS}\n})`,
+    late: `(${lateReload.toString()})`,
   };
 }
 

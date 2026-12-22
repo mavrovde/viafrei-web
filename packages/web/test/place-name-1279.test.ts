@@ -36,7 +36,8 @@ describe("#1279: a small town's page with late cards is the deferred 200, named 
   it("a small Gemeinde the catalogue lists (min_population=0) is the page with its cards loading, inside the cards' wait", async () => {
     const a = await within(resolvePlacePage("cs", "brackel", prod(api(true))), PLACE_PAGE_CARDS_MS + 50);
     expect(a).toMatchObject({ kind: "page", slug: "brackel", place: { label: "Brackel", slug: "brackel" } });
-    expect((a as Extract<PlacePageAnswer, { kind: "page" }>).place.html).toContain("data-vf-fill");
+    // owner 2026-12-22: the late block (the page loads itself again once), no placeholder for the filler
+    expect((a as Extract<PlacePageAnswer, { kind: "page" }>).place.html).toContain('id="place-late"');
   });
 
   it("guard: a place the catalogue does not name leaves the page as before — unavailable inside the budget", async () => {

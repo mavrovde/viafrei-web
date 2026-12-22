@@ -9,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApiCache, type ApiCache } from "../src/api/cache.js";
 import { placeRoute, suggestRoute } from "../src/lib/fragment-route.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
+import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
+import { pageTimingOf } from "../src/lib/page-timing.js";
 import { CRAWLER_PAGE_BUDGET_MS } from "../src/lib/page-budget.js";
 import { PLACE_PAGE_BUDGET_MS, PLACE_PAGE_CARDS_MS, cachedPlaceIndex, clearHeldPlaceIndex, resolvePlacePage, type PlacePageAnswer } from "../src/lib/place-page.js";
 import { CARDS_MIN_MS, placeFirstRender } from "../src/lib/place-first.js";
@@ -305,7 +307,7 @@ describe("a place page asked by its name alone (#739)", () => {
   });
 });
 
-describe("#1166: a place page answers inside two seconds — late cards are filled in the browser, never a 503 after 8 s", () => {
+describe("#1166: a place page answers inside two seconds — late cards are the page loading itself again once (owner 2026-12-22), never a 503 after 8 s", () => {
   /** The production deadline: what `readEnv()` hands the page (2 000 ms). */
   const prod = (b: Behaviour = {}) => api(b, DEFAULT_PLACE_TIMEOUT_MS);
   beforeEach(() => {
@@ -313,8 +315,10 @@ describe("#1166: a place page answers inside two seconds — late cards are fill
   });
   afterEach(() => vi.useRealTimers());
 
-  /** Whether the answer is a page whose cards are the loading placeholder the filler fetches. */
-  const loading = (a: PlacePageAnswer | null): boolean => a?.kind === "page" && first(a.place.html, "div.place-fill.place-fill--loading[data-vf-fill]") !== null;
+  /** Whether the answer is a page whose cards are the loading block: a person's late block, or a verified crawler's placeholder. */
+  const loading = (a: PlacePageAnswer | null): boolean => a?.kind === "page" && first(a.place.html, "div.place-fill.place-fill--loading") !== null;
+  /** The cards of a page that has them. */
+  const cardsOf = (a: PlacePageAnswer | null): number => (a?.kind === "page" ? all(a.place.html, "#place-cards article.pcard").length : 0);
   /** Resolve the page under fake time; `null` when it had not answered after `ms`. */
   const within = async (p: Promise<PlacePageAnswer>, ms: number): Promise<PlacePageAnswer | null> => {
     let out: PlacePageAnswer | null = null;
@@ -328,13 +332,18 @@ describe("#1166: a place page answers inside two seconds — late cards are fill
     expect(a).not.toBeNull();
     expect(a).toMatchObject({ kind: "page", slug: "koeln", place: { at: "slug:koeln", label: "Köln", point: false, slug: "koeln" } });
     const page = a as Extract<PlacePageAnswer, { kind: "page" }>;
-    // the placeholder the page's filler fetches whole: the cards of THIS place, as a person's page asks
-    expect(page.place.html).toContain('data-vf-fill="/fragment/place"');
-    expect(page.place.html).toContain("&quot;at&quot;:&quot;slug:koeln&quot;");
-    expect(page.place.html).toContain('data-vf-id="place-cards"');
-    expect(page.place.html).toContain("Die Karten für diesen Ort werden geladen");
-    // without JavaScript: a link asking for the page again, inside the placeholder's frame (the swap takes it away)
-    expect(page.place.html).toMatch(/<noscript><p class="place-fill__note"><a href="\/de\/place\/koeln">Seite neu laden, um die Karten zu sehen<\/a><\/p><\/noscript><\/div>$/);
+    // owner 2026-12-22: the late block the page's reload script reads (`lib/late-reload.ts`), never a placeholder the
+    // filler fills: filled cards were not the page (no departures steps, topic bar, refresh, first block, icons)
+    const late = first(page.place.html, "div#place-late.place-fill.place-fill--loading");
+    expect(late).not.toBeNull();
+    expect(all(page.place.html, "[data-vf-fill]")).toEqual([]);
+    const notes = all(late!, "p.place-fill__note");
+    expect(text(notes[0]!)).toBe("Die Karten für diesen Ort werden geladen …");
+    // the link to load the page again: hidden while the script waits for its one reload, and for a reader without script
+    expect(notes[1]!.attrs).toHaveProperty("hidden");
+    expect(first(notes[1]!, "a")?.attrs["href"]).toBe("/de/place/koeln");
+    expect(text(first(late!, "noscript p.place-fill__note a")!)).toBe("Seite neu laden, um die Karten zu sehen");
+    expect(late!.attrs["data-vf-failtext"]).toBe("Dieser Ort ließ sich gerade nicht laden.");
   });
 
   it("in every language the placeholder speaks the page's language and links the page's own address", async () => {
@@ -353,9 +362,41 @@ describe("#1166: a place page answers inside two seconds — late cards are fill
     expect(loading(a)).toBe(true);
   });
 
-  it("the charging filter of the address rides the fill, so the late cards are the filtered ones", async () => {
+  it("the late block asks nothing of its own: the reload is the address again, its charging filter with it", async () => {
     const a = await within(resolvePlacePage("de", "koeln", { ...prod({ cards: "hang" }), ev: "ev_op=swm&ev_free=1" }), PLACE_PAGE_CARDS_MS + 50);
-    expect((a as Extract<PlacePageAnswer, { kind: "page" }>).place.html).toContain("&quot;ev&quot;:&quot;ev_op=swm&amp;ev_free=1&quot;");
+    const html = (a as Extract<PlacePageAnswer, { kind: "page" }>).place.html;
+    expect(first(html, "#place-late")).not.toBeNull();
+    expect(all(html, "[data-vf-body]")).toEqual([]);
+  });
+
+  it("cards that take 1,300 ms (late at the 1,200 ms the page waited before 2026-12-22) are in the page: composed by the server, whole", async () => {
+    expect(PLACE_PAGE_CARDS_MS).toBeGreaterThanOrEqual(1_500);
+    const a = await within(resolvePlacePage("de", "koeln", prod({ cards: { ms: 1_300 } })), 1_400);
+    expect(a).toMatchObject({ kind: "page", slug: "koeln" });
+    expect(loading(a)).toBe(false);
+    expect(cardsOf(a)).toBeGreaterThan(0);
+  });
+
+  it("the longer wait holds no API permit longer: each permit is back at its answer's head, and no read waited for one", async () => {
+    const req = newApiProblems();
+    const a = await within(inApiProblems(req, () => resolvePlacePage("de", "koeln", prod({ cards: { ms: 1_300 } }))), 1_400);
+    expect(cardsOf(a)).toBeGreaterThan(0);
+    const timing = pageTimingOf(req);
+    // the page line's own figures (`lib/page-timing.ts`): a permit covers the API's call alone, whatever the page waits
+    expect(timing).toMatchObject({ heldOverMs: 0, heldOverMaxMs: 0, queueMs: 0, queueMaxMs: 0 });
+    expect(timing.callMaxMs).toBeGreaterThanOrEqual(1_300);
+    expect(timing.callMaxMs).toBeLessThan(PLACE_PAGE_CARDS_MS);
+  });
+
+  it("cards that answer after the page stopped waiting are kept: the page loaded again has them at once, with no second wait", async () => {
+    const o = prod({ cards: { ms: 1_800 } });
+    const late = await within(resolvePlacePage("de", "koeln", o), PLACE_PAGE_BUDGET_MS);
+    expect(loading(late)).toBe(true);
+    // the reload, after the reads' own two seconds have passed: answered from what they kept
+    const again = await within(resolvePlacePage("de", "koeln", o), 20);
+    expect(again).not.toBeNull();
+    expect(loading(again)).toBe(false);
+    expect(cardsOf(again)).toBeGreaterThan(0);
   });
 
   it("cards inside the deadline are the page as before: no placeholder, not deferred", async () => {
@@ -410,6 +451,16 @@ describe("#1166: a place page answers inside two seconds — late cards are fill
     expect(a).toMatchObject({ kind: "page", slug: "koeln", place: { label: "Köln" } });
     const p = await within(resolvePlacePage("de", "koeln", prod({ cards: { ms: 3_000 } })), PLACE_PAGE_BUDGET_MS + 10);
     expect(loading(p)).toBe(true);
+    expect(first((p as Extract<PlacePageAnswer, { kind: "page" }>).place.html, "#place-late")).not.toBeNull();
+  });
+
+  it("a verified crawler's late cards are the placeholder it had before: its path is as it was", async () => {
+    const a = await within(withAgentClass("search", () => resolvePlacePage("de", "koeln", prod({ cards: "hang" }))), CRAWLER_PAGE_BUDGET_MS + 10);
+    expect(loading(a)).toBe(true);
+    const html = (a as Extract<PlacePageAnswer, { kind: "page" }>).place.html;
+    expect(first(html, "#place-late")).toBeNull();
+    expect(first(html, "div.place-fill[data-vf-fill]")).not.toBeNull();
+    expect(first(html, "noscript p.place-fill__note a")?.attrs["href"]).toBe("/de/place/koeln");
   });
 
   it("#1310 A2: a verified crawler's cards that never arrive are still answered inside its eight seconds", async () => {

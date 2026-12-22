@@ -13,6 +13,7 @@ import { CARDS_MIN_MS, placeCardsPlaceholder, placeFirstRender, type FirstRender
 import { budgetLeft, pageBudgetMs } from "./page-budget.js";
 import type { AskingRequest } from "./fuel-refresh.js";
 import { esc } from "@viafrei/design";
+import { lateCardsHtml } from "./late-reload.js";
 import { t } from "../i18n/index.js";
 import type { ApiCache } from "../api/cache.js";
 import { readSetting, SETTINGS } from "./settings.js";
@@ -89,7 +90,8 @@ export async function resolvePlacePage(
   if (!isPlaceSlug(slug)) return byName(lang, slug, o.index, within());
   const at = `slug:${slug}`;
   // The slug never moves: its overview names the place (GET /v1/places/{slug}/overview, the API's 404 the 404 page).
-  // Its cards get the page's deadline and no longer: late (or failed) they are the placeholder the filler fetches.
+  // Its cards get the page's deadline and no longer: late (or failed) they are the late block, and the page loads
+  // itself again once (`lib/late-reload.ts`); a verified crawler's are the placeholder it had before.
   // Its fuel prices are asked by the page's own script (#564, #1065), as on every page with cards.
   const ask = askOf(o);
   // Too little left for the cards' least wait AND the name index: no cards read at all, the placeholder at once.
@@ -154,6 +156,10 @@ async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { 
  * card frames say (`laterNoScript`), since loading the page again would bring the same placeholder.
  */
 function placeholderPlace(lang: Lang, slug: string, name: string, placeholder: string, without: "reload" | "script"): PlaceFragment {
+  // Late cards (owner 2026-12-22): the page loads itself again, once, and the server composes it whole; the filler no
+  // longer fills a place page (`lib/late-reload.ts`). A verified crawler's answer stays as it was: it runs no script,
+  // and its placeholder is the one its own retry and answer were built around.
+  if (without === "reload" && currentAgentClass() !== "search") return { html: lateCardsHtml(lang, placePath(lang, slug)), at: `slug:${slug}`, label: name, point: false, slug };
   const note = without === "reload" ? `<a href="${placePath(lang, slug)}">${esc(t(lang, "place.reloadCards"))}</a>` : esc(BLOCKS_COPY[lang].place.laterNoScript);
   const noScript = `<noscript><p class="place-fill__note">${note}</p></noscript>`;
   const html = placeholder.endsWith("</div>") ? `${placeholder.slice(0, -"</div>".length)}${noScript}</div>` : `${placeholder}${noScript}`;
