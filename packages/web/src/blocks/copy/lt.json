@@ -885,6 +885,16 @@
       "free": "laisvas",
       "near": "eismas stovi ar lėtas netoli: {list}",
       "lanes": "iš jų {n} be dabartinės pjūvio vertės, skaičiuojama pagal lėčiausią eismo juostą"
+    },
+    "strategy": {
+      "head": "Autobahn GmbH apvažiavimo rekomendacijos (strateginis maršrutizavimas)",
+      "guidanceHead": "Autobahn GmbH eismo valdymas (strateginis maršrutizavimas)",
+      "until": "įjungta iki {t}",
+      "open": "įjungta",
+      "at": "ties {where}",
+      "via": "rekomenduojama per {via}",
+      "notOurs": "Autobahn GmbH rekomendacija, ne ViaFrei maršrutas.",
+      "stale": "Autobahn GmbH eismo valdymas (strateginis maršrutizavimas) nėra aktualus (būsena {t}), todėl čia nieko nenurodoma."
     }
   },
   "fuel": {

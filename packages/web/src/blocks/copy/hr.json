@@ -863,6 +863,16 @@
       "free": "slobodno",
       "near": "stoji ili usporeno kod: {list}",
       "lanes": "od toga {n} bez trenutačne vrijednosti presjeka, računato prema najsporijoj traci"
+    },
+    "strategy": {
+      "head": "Preporuke obilaska Autobahn GmbH (strateško usmjeravanje)",
+      "guidanceHead": "Vođenje prometa Autobahn GmbH (strateško usmjeravanje)",
+      "until": "uključeno do {t}",
+      "open": "uključeno",
+      "at": "kod {where}",
+      "via": "preporučeno preko {via}",
+      "notOurs": "Preporuka Autobahn GmbH, a ne ruta ViaFrei.",
+      "stale": "Vođenje prometa Autobahn GmbH (strateško usmjeravanje) nije ažurno (stanje {t}), pa se ovdje ništa ne navodi."
     }
   },
   "fuel": {

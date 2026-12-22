@@ -836,6 +836,16 @@
       "free": "szabadon haladó",
       "near": "álló vagy lassú forgalom ezek közelében: {list}",
       "lanes": "ebből {n} aktuális keresztmetszeti érték nélkül, a leglassabb sáv szerint számolva"
+    },
+    "strategy": {
+      "head": "Az Autobahn GmbH terelési ajánlásai (stratégiai útvonalirányítás)",
+      "guidanceHead": "Az Autobahn GmbH forgalomirányítása (stratégiai útvonalirányítás)",
+      "until": "bekapcsolva eddig: {t}",
+      "open": "bekapcsolva",
+      "at": "itt: {where}",
+      "via": "ajánlott útvonal: {via}",
+      "notOurs": "Az Autobahn GmbH ajánlása, nem a ViaFrei útvonala.",
+      "stale": "Az Autobahn GmbH forgalomirányítása (stratégiai útvonalirányítás) nem aktuális (állapot: {t}), ezért itt semmit sem adunk meg."
     }
   },
   "fuel": {

@@ -869,6 +869,16 @@
       "free": "plynule",
       "near": "stojí nebo jede pomalu poblíž: {list}",
       "lanes": "z toho {n} bez aktuální hodnoty profilu, počítáno podle nejpomalejšího pruhu"
+    },
+    "strategy": {
+      "head": "Doporučení objížděk Autobahn GmbH (strategické směrování)",
+      "guidanceHead": "Řízení dopravy Autobahn GmbH (strategické směrování)",
+      "until": "zapnuto do {t}",
+      "open": "zapnuto",
+      "at": "u {where}",
+      "via": "doporučeno přes {via}",
+      "notOurs": "Doporučení Autobahn GmbH, nikoli trasa ViaFrei.",
+      "stale": "Řízení dopravy Autobahn GmbH (strategické směrování) není aktuální (stav {t}), proto zde nic neuvádíme."
     }
   },
   "fuel": {

@@ -836,6 +836,16 @@
       "free": "scorrevole",
       "near": "traffico fermo o rallentato vicino a {list}",
       "lanes": "di cui {n} senza valore attuale della sezione, contati in base alla corsia più lenta"
+    },
+    "strategy": {
+      "head": "Raccomandazioni di deviazione della Autobahn GmbH (instradamento strategico)",
+      "guidanceHead": "Guida del traffico della Autobahn GmbH (instradamento strategico)",
+      "until": "attiva fino a {t}",
+      "open": "attiva",
+      "at": "presso {where}",
+      "via": "consigliato via {via}",
+      "notOurs": "Raccomandazione della Autobahn GmbH, non un percorso di ViaFrei.",
+      "stale": "La guida del traffico della Autobahn GmbH (instradamento strategico) non è aggiornata (stato {t}); per questo qui non viene indicato nulla."
     }
   },
   "fuel": {

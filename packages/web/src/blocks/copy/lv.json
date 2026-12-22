@@ -863,6 +863,16 @@
       "free": "brīva",
       "near": "satiksme stāv vai ir lēna pie: {list}",
       "lanes": "no tiem {n} bez aktuālas šķērsgriezuma vērtības, skaitīts pēc lēnākās joslas"
+    },
+    "strategy": {
+      "head": "Autobahn GmbH apbraucamo ceļu ieteikumi (stratēģiskā maršrutēšana)",
+      "guidanceHead": "Autobahn GmbH satiksmes vadība (stratēģiskā maršrutēšana)",
+      "until": "ieslēgts līdz {t}",
+      "open": "ieslēgts",
+      "at": "pie {where}",
+      "via": "ieteicams pa {via}",
+      "notOurs": "Autobahn GmbH ieteikums, nevis ViaFrei maršruts.",
+      "stale": "Autobahn GmbH satiksmes vadība (stratēģiskā maršrutēšana) nav aktuāla (stāvoklis {t}), tāpēc šeit nekas netiek norādīts."
     }
   },
   "fuel": {

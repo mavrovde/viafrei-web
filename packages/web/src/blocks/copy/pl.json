@@ -890,6 +890,16 @@
       "free": "płynnie",
       "near": "zastój lub wolna jazda w pobliżu: {list}",
       "lanes": "w tym {n} bez aktualnej wartości dla przekroju, liczone według najwolniejszego pasa"
+    },
+    "strategy": {
+      "head": "Zalecenia objazdów Autobahn GmbH (routing strategiczny)",
+      "guidanceHead": "Sterowanie ruchem Autobahn GmbH (routing strategiczny)",
+      "until": "włączone do {t}",
+      "open": "włączone",
+      "at": "przy {where}",
+      "via": "zalecany przez {via}",
+      "notOurs": "Zalecenie Autobahn GmbH, nie trasa ViaFrei.",
+      "stale": "Sterowanie ruchem Autobahn GmbH (routing strategiczny) nie jest aktualne (stan {t}), dlatego nic tu nie podajemy."
     }
   },
   "fuel": {

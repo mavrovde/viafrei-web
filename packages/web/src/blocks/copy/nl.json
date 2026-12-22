@@ -836,6 +836,16 @@
       "free": "vrij doorstromend",
       "near": "stilstand of langzaam rijdend bij {list}",
       "lanes": "waarvan {n} zonder actuele doorsnedewaarde, geteld naar de langzaamste rijstrook"
+    },
+    "strategy": {
+      "head": "Omleidingsadviezen van de Autobahn GmbH (strategische routering)",
+      "guidanceHead": "Verkeersgeleiding van de Autobahn GmbH (strategische routering)",
+      "until": "ingeschakeld tot {t}",
+      "open": "ingeschakeld",
+      "at": "bij {where}",
+      "via": "aanbevolen via {via}",
+      "notOurs": "Advies van de Autobahn GmbH, geen route van ViaFrei.",
+      "stale": "De verkeersgeleiding van de Autobahn GmbH (strategische routering) is niet actueel (stand {t}); daarom wordt hier niets genoemd."
     }
   },
   "fuel": {

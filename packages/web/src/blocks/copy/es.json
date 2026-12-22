@@ -836,6 +836,16 @@
       "free": "fluido",
       "near": "detenido o lento cerca de {list}",
       "lanes": "de ellos {n} sin valor actual de la sección, contados por su carril más lento"
+    },
+    "strategy": {
+      "head": "Recomendaciones de desvío de la Autobahn GmbH (enrutamiento estratégico)",
+      "guidanceHead": "Guiado del tráfico de la Autobahn GmbH (enrutamiento estratégico)",
+      "until": "activa hasta {t}",
+      "open": "activa",
+      "at": "en {where}",
+      "via": "recomendado por {via}",
+      "notOurs": "Recomendación de la Autobahn GmbH, no una ruta de ViaFrei.",
+      "stale": "El guiado del tráfico de la Autobahn GmbH (enrutamiento estratégico) no está actualizado (estado {t}), por lo que aquí no se indica nada."
     }
   },
   "fuel": {

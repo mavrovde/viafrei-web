@@ -6,10 +6,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
+import type { BlockRead } from "../src/blocks/common.js";
+import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
 import { measuredFamilies, measuredHtml, measuredOf } from "../src/blocks/motorway-measured.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Json = Record<string, unknown>;
 type Env = { data: Json & { situations: Json[]; motorway: Json & { events: Json[]; measured: Json | null }; roadStatus: Json }; meta: Json & { generatedAt: string; attribution: Json[] } };
@@ -78,5 +80,75 @@ describe("the measured traffic state", () => {
       expect(texts(html, "p")[0], lang).toMatch(/127[\s\S]*114/u);
       expect(html, lang).toContain('<span translate="no">Köln-Ost</span>');
     }
+  });
+});
+
+describe("the operator's switched strategies", () => {
+  const BAB = { family: "routing_bab", domain: "roads", publisher: "Strategisches Routing", text: "Strategisches Routing: Die Autobahn GmbH", licence: "Open Data", licenceUrl: "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: null };
+  const row = (x: Json = {}): Json => ({ road: "A3", sourceFamily: "routing_bab", id: "bab#1", kind: "detour", via: "A45", words: "Umleitung über die A45", title: null, titleEnglish: null, wordsEnglish: null, from: "Seligenstädter Dreieck", to: "Gambacher Kreuz", since: "2026-12-01T17:00:00Z", until: "2026-12-01T22:00:00Z", ...x });
+  const withRows = (rows: readonly Json[], notCurrent: readonly Json[] = []) => (e: Env): void => {
+    e.data.roadStatus["guidance"] = rows;
+    e.data.roadStatus["guidanceNotCurrent"] = notCurrent;
+    e.meta.attribution.push(BAB);
+  };
+  /** The detours card, in the grid or as a chip of the quiet line. */
+  const card = (html: string): string => /<(section|details)[^>]*id="mwk-detours"[\s\S]*?(?=<(?:section|details) class="(?:pcard mwk|mwk mwk-chip)|$)/u.exec(html)?.[0] ?? "";
+
+  it("stand in the detours card as the operator's own recommendation, credited there, with no read of their own", async () => {
+    const { html, asked } = await pageOf("de", withRows([row()]));
+    expect(texts(html, "#mwk-detours .motorway__detours li")).toEqual([
+      "geschaltet bis 23:00 · bei Seligenstädter Dreieck – Gambacher Kreuz · empfohlen über A45 · „Umleitung über die A45“. Empfehlung der Autobahn GmbH, keine Routenempfehlung von ViaFrei.",
+    ]);
+    const c = card(html);
+    expect(c).toContain("Umleitungsempfehlungen der Autobahn GmbH (strategisches Routing)");
+    expect(c).toContain("Strategisches Routing: Die Autobahn GmbH");
+    expect(c).toContain("Location Code List");
+    expect(asked).not.toContain("listMotorwayPlans");
+  });
+
+  it("carry the publisher's German on the German page alone, and its own English on the English one", async () => {
+    const guidance = row({ kind: "guidance", title: "Stau am Kreuz", words: "Bitte weiträumig ausweichen", titleEnglish: "Congestion ahead", until: null });
+    const en = card((await pageOf("en", withRows([guidance]))).html);
+    expect(en).toContain("Traffic guidance by the Autobahn GmbH");
+    expect(en).toContain("Congestion ahead");
+    expect(en).toContain("switched on</strong>");
+    expect(en).not.toContain("weiträumig");
+    expect(en).toContain("German page");
+    const fr = card((await pageOf("fr", withRows([guidance, row()]))).html);
+    for (const no of ["Stau am Kreuz", "Congestion ahead", "Umleitung über"]) expect(fr).not.toContain(no);
+    expect(fr).toContain("Gambacher Kreuz");
+  });
+
+  it("an ended strategy is not shown; a source not current is said with its last check", async () => {
+    expect(card((await pageOf("de", withRows([row({ until: "2026-12-01T18:00:00Z" })]))).html)).not.toContain("strategisches Routing");
+    const stale = card((await pageOf("de", withRows([], [{ sourceFamily: "routing_bab", lastChecked: "2026-12-01T10:00:00Z" }]))).html);
+    expect(stale).toContain("ist nicht aktuell (Stand 11:00)");
+    expect(stale).not.toContain("motorway__detours");
+  });
+
+  it("stand without the along read, never on an exit's page, and fold past the first page", async () => {
+    const respond = { listMotorwayAlong: () => problem(503, "unavailable") };
+    expect(texts((await pageOf("de", withRows([row()]), { respond })).html, "#mwk-detours .motorway__detours li")).toHaveLength(1);
+    expect((await pageOf("de", withRows([row()]), { segment: "exit-115-passau-nord" })).html).not.toContain("strategisches Routing");
+    const many = card((await pageOf("de", withRows(Array.from({ length: 30 }, (_, i) => row({ id: String(i) }))))).html);
+    expect(many.slice(many.indexOf("motorway__detours"))).toContain("pcard__rest");
+  });
+
+  it("stand in a place's motorway card, each naming its motorway, from the nearby read", () => {
+    const near = snapshotOf<{ data: Json; meta: { attribution: Json[] } }>("listNearby")!;
+    const notRead = [{ sourceFamily: "roadworks_akd", lastChecked: "2026-12-01T10:00:00Z" }];
+    const mw = (road: string, strategies: readonly Json[]): Json => ({ road, sourceFamily: "bast_lcl", junction: { code: 1, number: "1", name: "Probeort", location: { lat: 50, lon: 8 }, distanceM: 900 }, plans: { road, strategies, plans: [], morePlans: 0, sourcesNotRead: notRead } });
+    const of = (stale: boolean): string => {
+      const nearby = { data: { ...near.data, motorways: [mw("A3", [row()]), mw("A45", [])] }, meta: { ...near.meta, notesByFamily: {}, attribution: [...near.meta.attribution, BAB] }, heldMs: 0, stale } as unknown as BlockRead;
+      return renderPlaceCards("de", { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby, stops: null, speed: null, bays: null } as unknown as PlaceCardReads, { slug: null, label: "Probeort", now: NOW });
+    };
+    const html = of(false);
+    const li = texts(html, "#pcard-motorways .motorway__detours li");
+    expect(li).toHaveLength(1);
+    expect(li[0]).toMatch(/^A3 · geschaltet bis 23:00/u);
+    expect(html).toContain("Strategisches Routing: Die Autobahn GmbH");
+    // the plans' own source is no strategy source: its last check is not said as one
+    expect(html).not.toContain("strategisches Routing) ist nicht aktuell");
+    expect(of(true)).not.toContain("geschaltet bis");
   });
 });

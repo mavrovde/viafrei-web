@@ -836,6 +836,16 @@
       "free": "fluide",
       "near": "à l’arrêt ou ralenti près de {list}",
       "lanes": "dont {n} sans valeur actuelle de section, comptés selon leur voie la plus lente"
+    },
+    "strategy": {
+      "head": "Recommandations de déviation de l'Autobahn GmbH (routage stratégique)",
+      "guidanceHead": "Guidage du trafic de l'Autobahn GmbH (routage stratégique)",
+      "until": "activée jusqu'à {t}",
+      "open": "activée",
+      "at": "à {where}",
+      "via": "itinéraire recommandé par {via}",
+      "notOurs": "Recommandation de l'Autobahn GmbH, pas un itinéraire de ViaFrei.",
+      "stale": "Le guidage du trafic de l'Autobahn GmbH (routage stratégique) n'est pas à jour (état {t}) ; rien n'est donc indiqué ici."
     }
   },
   "fuel": {

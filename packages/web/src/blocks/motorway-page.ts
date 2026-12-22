@@ -40,7 +40,8 @@ import { MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditi
 import { CUT_CARD_CLASS, pageCard, wholeListLink, type CardPaging } from "./motorway-card-pager.js";
 import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, CARD_FIRST, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
-import { alongCards, exitWaysHtml } from "./motorway-along.js";
+import { alongCards, exitWaysHtml, type SwitchedBlock } from "./motorway-along.js";
+import { conditionStrategies, strategiesHtml, strategyCredits } from "./motorway-strategies.js";
 import { measuredFamilies, measuredHtml, measuredOf } from "./motorway-measured.js";
 import { distanceText } from "./place-fuel.js";
 import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
@@ -1115,6 +1116,13 @@ function listsHtml(lang: Lang, road: string, cards: readonly string[], checkedAt
   return `<h2 class="motorway__h2" id="mw-lists">${esc(fill(BLOCKS_COPY[lang].mw.page.listsHead, { road: "\u0000" })).replace("\u0000", () => nameHtml(road))}</h2>${laid.html}`;
 }
 
+/** The strategies the conditions state in force, as the detours card's block; null when there is nothing to say of them. */
+function switchedOf(lang: Lang, cond: BlockRead, now: Date): SwitchedBlock | null {
+  const s = conditionStrategies(cond.data, now);
+  const html = strategiesHtml(lang, s, now, false);
+  return html === "" ? null : { n: s.rows.length, html: html + strategyCredits(lang, cond, s), fresh: freshHtml(lang, cond, now) };
+}
+
 /** An interchange's one address (#1110 item 1): the point GET /v1/motorways/{road}/exits/{exitId} names first, and the interchange's name. */
 type InterchangeHead = { readonly name: string; readonly road: string; readonly number: string | null; readonly pointName: string };
 
@@ -1200,7 +1208,9 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const live = liveCards(lang, dRows, placed, cond, now, junctionHref, you ?? null);
   const js = junctions ?? [];
   const alongShown = cond.stale ? null : along;
-  const by = alongCards(lang, road, alongShown, new Map(js.map((j, k) => [j.id, k])), now);
+  // the operator's switched strategies are the whole road's: a stretch, a direction or a position cannot tell whether one is in it
+  const switched = cond.stale || you !== null || stretch !== null || (chosen !== null && chosen.dir !== null) ? null : switchedOf(lang, cond, now);
+  const by = alongCards(lang, road, alongShown, new Map(js.map((j, k) => [j.id, k])), now, switched);
   const ways = exit === null || cond.stale ? "" : exitWaysHtml(lang, exitWays);
   // a layer the address left out (`f=1` without it) leaves its cards out; the cards of no layer stay
   const shown = (k: keyof typeof LAYER_OF_CARD): boolean => layers === null || layers.has(LAYER_OF_CARD[k]);

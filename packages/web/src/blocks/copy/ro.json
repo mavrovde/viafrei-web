@@ -863,6 +863,16 @@
       "free": "fluent",
       "near": "blocat sau lent lângă {list}",
       "lanes": "dintre care {n} fără valoare actuală pe secțiune, numărate după banda cea mai lentă"
+    },
+    "strategy": {
+      "head": "Recomandări de ocolire ale Autobahn GmbH (rutare strategică)",
+      "guidanceHead": "Dirijarea traficului de către Autobahn GmbH (rutare strategică)",
+      "until": "activă până la {t}",
+      "open": "activă",
+      "at": "la {where}",
+      "via": "recomandat prin {via}",
+      "notOurs": "Recomandarea Autobahn GmbH, nu o rută a ViaFrei.",
+      "stale": "Dirijarea traficului de către Autobahn GmbH (rutare strategică) nu este actuală (stare {t}), așa că aici nu este indicat nimic."
     }
   },
   "fuel": {

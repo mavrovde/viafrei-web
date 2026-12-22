@@ -836,6 +836,16 @@
       "free": "akıcı",
       "near": "durma veya yavaş trafik: {list} yakınında",
       "lanes": "bunlardan {n} tanesi güncel kesit değeri olmadan, en yavaş şeride göre sayıldı"
+    },
+    "strategy": {
+      "head": "Autobahn GmbH'nin sapma önerileri (stratejik yönlendirme)",
+      "guidanceHead": "Autobahn GmbH'nin trafik yönlendirmesi (stratejik yönlendirme)",
+      "until": "etkin, bitiş: {t}",
+      "open": "etkin",
+      "at": "konum: {where}",
+      "via": "önerilen güzergâh: {via}",
+      "notOurs": "Autobahn GmbH'nin önerisidir, ViaFrei'nin bir rotası değildir.",
+      "stale": "Autobahn GmbH'nin trafik yönlendirmesi (stratejik yönlendirme) güncel değil (durum: {t}); bu nedenle burada hiçbir şey verilmiyor."
     }
   },
   "fuel": {

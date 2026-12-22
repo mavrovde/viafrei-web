@@ -239,6 +239,9 @@ export function bridgesCard(lang: Lang, r: BlockRead | null, now: Date): string 
 // Detours
 // ---------------------------------------------------------------------------
 
+/** The operator's switched strategies as the detours card holds them: how many, their list with its credits, their answer's freshness. */
+export type SwitchedBlock = { readonly n: number; readonly html: string; readonly fresh: string };
+
 /** One standing detour's end, linked to its junction's route row when the answer places it there. */
 function standingEnd(no: unknown, name: unknown, j: AlongJunction | null): string {
   const label = [str(no), str(name)].filter((x): x is string => x !== null).join(" ");
@@ -249,11 +252,12 @@ function standingEnd(no: unknown, name: unknown, j: AlongJunction | null): strin
 /**
  * The signed detours: the Land messages' detours (North Rhine-Westphalia's), the standing ones of Baden-Württemberg
  * (every one) and Hamburg's motorway detours nearby; the signage note before, the coverage
- * note after. The card stands whenever the part answers, as today's does.
+ * note after. The card stands whenever the part answers, as today's does. `switched`: the operator's strategies in force
+ * (`motorway-strategies.ts`), under the signed detours and counted with them; they stand also when the part does not answer.
  */
-export function detoursCard(lang: Lang, r: BlockRead | null, now: Date): string {
+export function detoursCard(lang: Lang, r: BlockRead | null, now: Date, switched: SwitchedBlock | null = null): string {
   const p = partOf(r, "detours");
-  if (r === null || p === null || withheld(p) || failed(p)) return "";
+  if (r === null || p === null || withheld(p) || failed(p)) return switched === null ? "" : cardHtml(lang, "detours", BLOCKS_COPY[lang].mw.cards.kind.detours, switched.n, switched.fresh, switched.html);
   const c = BLOCKS_COPY[lang].mw;
   const d = c.detours;
   const messages = partOf(r, "messages");
@@ -296,9 +300,9 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date): string 
     lang,
     "detours",
     c.cards.kind.detours,
-    n,
+    n + (switched?.n ?? 0),
     freshHtml(lang, r, now),
-    (n === 0 ? "" : `<p class="motorway__note">${esc(d.signage)}</p>`) + (rows.length === 0 ? "" : listHtml(rows)) + hh + `<p class="motorway__note">${esc(d.coverage)}</p>` + credits,
+    (n === 0 ? "" : `<p class="motorway__note">${esc(d.signage)}</p>`) + (rows.length === 0 ? "" : listHtml(rows)) + hh + `<p class="motorway__note">${esc(d.coverage)}</p>` + credits + (switched?.html ?? ""),
   );
 }
 
@@ -484,9 +488,9 @@ export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string 
 }
 
 /** Every card the along answer gives, in today's order: messages, bridges, detours, borders, then the lorry networks; the cameras stand with the layers. */
-export function alongCards(lang: Lang, road: string, r: BlockRead | null, order: ReadonlyMap<string, number>, now: Date): { readonly messages: readonly string[]; readonly lorry: string; readonly cameras: string } {
+export function alongCards(lang: Lang, road: string, r: BlockRead | null, order: ReadonlyMap<string, number>, now: Date, switched: SwitchedBlock | null = null): { readonly messages: readonly string[]; readonly lorry: string; readonly cameras: string } {
   return {
-    messages: [messagesCard(lang, road, r, now), bridgesCard(lang, r, now), detoursCard(lang, r, now), bordersCard(lang, r, now)],
+    messages: [messagesCard(lang, road, r, now), bridgesCard(lang, r, now), detoursCard(lang, r, now, switched), bordersCard(lang, r, now)],
     lorry: lorryCard(lang, r, order, now),
     cameras: camerasCard(lang, r, now),
   };

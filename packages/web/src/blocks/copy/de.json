@@ -836,6 +836,16 @@
       "free": "frei",
       "near": "Stillstand oder zähfließend bei {list}",
       "lanes": "davon {n} ohne aktuellen Querschnittswert, nach dem langsamsten Fahrstreifen gezählt"
+    },
+    "strategy": {
+      "head": "Umleitungsempfehlungen der Autobahn GmbH (strategisches Routing)",
+      "guidanceHead": "Verkehrslenkung der Autobahn GmbH (strategisches Routing)",
+      "until": "geschaltet bis {t}",
+      "open": "geschaltet",
+      "at": "bei {where}",
+      "via": "empfohlen über {via}",
+      "notOurs": "Empfehlung der Autobahn GmbH, keine Routenempfehlung von ViaFrei.",
+      "stale": "Die Verkehrslenkung der Autobahn GmbH (strategisches Routing) ist nicht aktuell (Stand {t}); eine Empfehlung wird hier deshalb nicht genannt."
     }
   },
   "fuel": {

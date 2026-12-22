@@ -836,6 +836,16 @@
       "free": "fri trafik",
       "near": "stillestående eller langsom trafik ved {list}",
       "lanes": "heraf {n} uden aktuel tværsnitsværdi, talt efter den langsomste vognbane"
+    },
+    "strategy": {
+      "head": "Omkørselsanbefalinger fra Autobahn GmbH (strategisk routing)",
+      "guidanceHead": "Trafikstyring fra Autobahn GmbH (strategisk routing)",
+      "until": "aktiveret til {t}",
+      "open": "aktiveret",
+      "at": "ved {where}",
+      "via": "anbefalet via {via}",
+      "notOurs": "Autobahn GmbH's anbefaling, ikke en rute fra ViaFrei.",
+      "stale": "Autobahn GmbH's trafikstyring (strategisk routing) er ikke aktuel (status {t}), så intet nævnes her."
     }
   },
   "fuel": {

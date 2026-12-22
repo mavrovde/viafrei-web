@@ -836,6 +836,16 @@
       "free": "free-flowing",
       "near": "standstill or slow near {list}",
       "lanes": "{n} of them without a current cross-section reading, counted by their slowest lane"
+    },
+    "strategy": {
+      "head": "Detour recommendations of the Autobahn GmbH (strategic routing)",
+      "guidanceHead": "Traffic guidance by the Autobahn GmbH (strategic routing)",
+      "until": "switched on until {t}",
+      "open": "switched on",
+      "at": "at {where}",
+      "via": "recommended via {via}",
+      "notOurs": "The Autobahn GmbH's recommendation, not a route of ViaFrei's.",
+      "stale": "The Autobahn GmbH's traffic guidance (strategic routing) is not current (as of {t}), so none is given here."
     }
   },
   "fuel": {

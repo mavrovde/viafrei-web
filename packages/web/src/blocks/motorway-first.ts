@@ -375,7 +375,7 @@ function holdsRows(v: unknown): boolean {
 
 /** The register's line for the Länder the route names (BKG administrative units), as an answer's attribution. */
 /** A register line (generated/catalogue.json) as the page's sources list it, for a statement no read of this render carries. */
-function registerAttribution(id: string): Attribution {
+export function registerAttribution(id: string): Attribution {
   const r = catalogue.credits.find((x) => x.id === id);
   if (r === undefined) throw new Error(`the register holds no ${id} line`);
   return { family: id, domain: "reference", publisher: r.text, text: r.text, licence: r.licence?.name ?? "", licenceUrl: r.licence?.url ?? "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: r.url };
