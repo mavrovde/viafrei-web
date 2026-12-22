@@ -1,6 +1,6 @@
 NOTICE for test/fixtures/api-snapshots/
 
-These files are answers of the ViaFrei API, recorded on 2026-12-01 (see RECORDED.json), with the rows RECORDED.json names made synthetic or cut.
+These files are answers of the ViaFrei API, recorded on 2026-12-01, and recorded again later: listSources on 2026-12-22 (see RECORDED.json), with the rows RECORDED.json names made synthetic or cut.
 These files are adaptations licensed CC BY-SA 4.0 (Adapter's License). They are not under the repository licence.
 OpenStreetMap data (the families osm and osm_*): © OpenStreetMap contributors, available under the Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright. Any rights in individual contents of the database are licensed under the Database Contents Licence. The OpenStreetMap rows in these files are extracted from that database and remain under the ODbL.
 
@@ -8,6 +8,8 @@ Sources, by source family (the union of the files' meta.attribution lines):
 aachen_baustellen: Baustellen: Stadt Aachen (2026), Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
 aachen_fussgaengerzonen: Zugang Fußgängerzonen: Stadt Aachen (2026), Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
 aachen_umweltzone: Umweltzone: Stadt Aachen (2026), Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+afir_ahbet_dyn: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: AH Beteiligungsgesellschaft mbH) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
+afir_ahbet_stat: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: AH Beteiligungsgesellschaft mbH) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
 afir_audi_dyn: Ladepunkt-Verfügbarkeit: Audi AG (Audi charging hub) via Mobilithek, CC0 1.0
 afir_audi_stat: Ladepunkte: Audi AG (Audi charging hub) via Mobilithek, CC0 1.0
 afir_chargecloud_dyn: Ladepunkt-Verfügbarkeit: chargecloud GmbH via Mobilithek, CC0 1.0
@@ -26,13 +28,18 @@ afir_elu_dyn: Ladepunkt-Verfügbarkeit: ELU Mobility via Mobilithek, Open Data (
 afir_elu_stat: Ladepunkte: ELU Mobility via Mobilithek, Open Data (freie Nutzung)
 afir_enbw_dyn: Ladepunkt-Verfügbarkeit: EnBW AG via Mobilithek, CC BY 4.0, bearbeitet
 afir_enbw_stat: Ladepunkte: EnBW AG via Mobilithek, CC BY 4.0, bearbeitet
+afir_enerando_chargepool_stat: Ladepunkte und Verfügbarkeit: ENERANDO Technologies GmbH (Chargepool) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
 afir_enerando_dyn: Ladepunkt-Verfügbarkeit: ENERANDO Technologies GmbH via Mobilithek, Open Data (freie Nutzung)
 afir_enio_dyn: Ladepunkt-Verfügbarkeit: ENIO GmbH via Mobilithek, CC0 1.0
 afir_enio_stat: Ladepunkte: ENIO GmbH via Mobilithek, CC0 1.0
 afir_eround_dyn: Ladepunkt-Verfügbarkeit: Hamburger Energienetze GmbH (eRound) via Mobilithek, CC0 1.0
 afir_eround_stat: Ladepunkte: Hamburger Energienetze GmbH (eRound) via Mobilithek, CC0 1.0
+afir_eulektro_dyn: Ladepunkte und Verfügbarkeit: Eulektro GmbH via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
+afir_eulektro_stat: Ladepunkte und Verfügbarkeit: Eulektro GmbH via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
 afir_evprice_dyn: Ladepunkt-Verfügbarkeit: EW Pricing GmbH (EV Price) via Mobilithek, CC0 1.0
 afir_evprice_stat: Ladepunkte: EW Pricing GmbH (EV Price) via Mobilithek, CC0 1.0
+afir_evry_dyn: Ladepunkte und Verfügbarkeit: Evry Operations GmbH via Mobilithek, Open Data (freie Nutzung)
+afir_evry_stat: Ladepunkte und Verfügbarkeit: Evry Operations GmbH via Mobilithek, Open Data (freie Nutzung)
 afir_ewe_dyn: Ladepunkt-Verfügbarkeit: EWE via Mobilithek, CC0 1.0
 afir_ewe_stat: Ladepunkte: EWE via Mobilithek, CC0 1.0
 afir_gls_dyn: Ladepunkt-Verfügbarkeit: GLS Mobility GmbH via Mobilithek, CC BY 4.0, bearbeitet
@@ -41,32 +48,62 @@ afir_gpjoule_dyn: Ladepunkt-Verfügbarkeit: GP JOULE Connect GmbH via Mobilithek
 afir_gpjoule_stat: Ladepunkte: GP JOULE Connect GmbH via Mobilithek, CC0 1.0
 afir_gridco_dyn: Ladepunkt-Verfügbarkeit: Grid & Co. GmbH via Mobilithek, Open Data (freie Nutzung)
 afir_gridco_stat: Ladepunkte: Grid & Co. GmbH via Mobilithek, Open Data (freie Nutzung)
+afir_heinrich_koch_dyn: Ladepunkte und Verfügbarkeit: Heinrich Koch Internationale Spedition GmbH & Co. KG via Mobilithek, CC0 1.0
+afir_heinrich_koch_stat: Ladepunkte und Verfügbarkeit: Heinrich Koch Internationale Spedition GmbH & Co. KG via Mobilithek, CC0 1.0
 afir_inergia_dyn: Ladepunkt-Verfügbarkeit: INERGIA GmbH via Mobilithek, CC0 1.0
 afir_inergia_stat: Ladepunkte: INERGIA GmbH via Mobilithek, CC0 1.0
+afir_innocept_stat: Ladepunkte und Verfügbarkeit: innocept mobility GmbH via Mobilithek, Open Data (freie Nutzung)
+afir_inselwerke_dyn: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: Inselwerke eG) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
+afir_inselwerke_stat: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: Inselwerke eG) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
 afir_ladebusiness_dyn: Ladepunkt-Verfügbarkeit: Smartlab Innovationsgesellschaft mbH (ladebusiness) via Mobilithek, CC0 1.0
 afir_ladebusiness_stat: Ladepunkte: Smartlab Innovationsgesellschaft mbH (ladebusiness) via Mobilithek, CC0 1.0
+afir_ladegmbh_dyn: Ladepunkte und Verfügbarkeit: LADE GmbH via Mobilithek, Open Data (freie Nutzung)
+afir_ladegmbh_stat: Ladepunkte und Verfügbarkeit: LADE GmbH via Mobilithek, Open Data (freie Nutzung)
 afir_ladenetz_dyn: Ladepunkt-Verfügbarkeit: Smartlab Innovationsgesellschaft mbH (ladenetz.de) via Mobilithek, CC0 1.0
 afir_ladenetz_stat: Ladepunkte: Smartlab Innovationsgesellschaft mbH (ladenetz.de) via Mobilithek, CC0 1.0
+afir_ladesonne_dyn: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: Ladesonne GmbH & Co. KG) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
+afir_ladesonne_stat: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: Ladesonne GmbH & Co. KG) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
 afir_lichtblick_dyn: Ladepunkt-Verfügbarkeit: LichtBlick eMobility GmbH via Mobilithek, CC0 1.0
 afir_lichtblick_stat: Ladepunkte: LichtBlick eMobility GmbH via Mobilithek, CC0 1.0
+afir_m8mit_dyn: Ladepunkte und Verfügbarkeit: msu solutions GmbH via Mobilithek, Open Data (freie Nutzung)
+afir_m8mit_stat: Ladepunkte und Verfügbarkeit: msu solutions GmbH via Mobilithek, Open Data (freie Nutzung)
+afir_midorion_dyn: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: Midorion) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
+afir_midorion_stat: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: Midorion) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
 afir_monta_dyn: Ladepunkt-Verfügbarkeit: Monta ApS via Mobilithek, CC0 1.0
 afir_monta_stat: Ladepunkte: Monta ApS via Mobilithek, Open Data (freie Nutzung)
+afir_parklade_dyn: Ladepunkte und Verfügbarkeit: ParkLade via Mobilithek, Open Data (freie Nutzung)
+afir_parklade_stat: Ladepunkte und Verfügbarkeit: ParkLade via Mobilithek, Open Data (freie Nutzung)
+afir_planungsbuero_jansen_stat: Ladepunkte und Verfügbarkeit: Planungsbüro Jansen GmbH via Mobilithek, Open Data (freie Nutzung)
+afir_privatperson_1_dyn: Ladepunkte und Verfügbarkeit: Privatperson via Mobilithek, CC0 1.0
+afir_privatperson_1_stat: Ladepunkte und Verfügbarkeit: Privatperson via Mobilithek, CC0 1.0
+afir_privatperson_2_stat: Ladepunkte und Verfügbarkeit: Privatperson via Mobilithek, CC0 1.0
+afir_privatperson_3_stat: Ladepunkte und Verfügbarkeit: Privatperson via Mobilithek, CC0 1.0
+afir_pump_dyn: Ladepunkte und Verfügbarkeit: 800 Volt Technologies GmbH via Mobilithek, Open Data (freie Nutzung)
 afir_pump_stat: Ladepunkte: 800 Volt Technologies GmbH (PUMP) via Mobilithek, CC0 1.0
 afir_qwello_dyn: Ladepunkt-Verfügbarkeit: Qwello Deutschland GmbH via Mobilithek, CC0 1.0
 afir_qwello_stat: Ladepunkte: Qwello Deutschland GmbH via Mobilithek, CC0 1.0
+afir_rmbet_dyn: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: R & M Beteiligungsgesellschaft mbH) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
+afir_rmbet_stat: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: R & M Beteiligungsgesellschaft mbH) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
 afir_road_dyn: Ladepunkt-Verfügbarkeit: Road B.V. (Road Public Network) via Mobilithek, Open Data (freie Nutzung)
 afir_road_stat: Ladepunkte: Road B.V. (Road Public Network) via Mobilithek, Open Data (freie Nutzung)
 afir_rudnick_stat: Ladepunkte: K.u.L. Rudnick Bau und Bauträger GmbH via Mobilithek, CC0 1.0
 afir_smatrics_dyn: Ladepunkt-Verfügbarkeit: SMATRICS GmbH & Co KG via Mobilithek, CC0 1.0
 afir_smatrics_stat: Ladepunkte: SMATRICS GmbH & Co KG via Mobilithek, CC0 1.0
+afir_sonnenstrom_dyn: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: Sonnenstrom-Saarpfalz-OHG) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
+afir_sonnenstrom_stat: Ladepunkte und Verfügbarkeit: Eulektro GmbH (Betreiber: Sonnenstrom-Saarpfalz-OHG) via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
+afir_stadtwerke_leipzig_dyn: Ladepunkte und Verfügbarkeit: Stadtwerke Leipzig GmbH via Mobilithek, CC0 1.0
+afir_stadtwerke_leipzig_stat: Ladepunkte und Verfügbarkeit: Stadtwerke Leipzig GmbH via Mobilithek, Open Data (freie Nutzung)
 afir_tcbackend_dyn: Ladepunkt-Verfügbarkeit: Taubert Consulting GmbH (TC-Backend) via Mobilithek, CC0 1.0
 afir_tcbackend_stat: Ladepunkte: Taubert Consulting GmbH (TC-Backend) via Mobilithek, CC0 1.0
 afir_tesla_dyn: Ladepunkt-Verfügbarkeit: Tesla Germany GmbH via Mobilithek, CC0 1.0
 afir_tesla_stat: Ladepunkte: Tesla Germany GmbH via Mobilithek, CC0 1.0
 afir_vaylens_dyn: Ladepunkt-Verfügbarkeit: vaylens GmbH via Mobilithek, CC0 1.0
 afir_vaylens_stat: Ladepunkte: vaylens GmbH via Mobilithek, CC0 1.0
+afir_virta_dyn: Ladepunkte und Verfügbarkeit: Virta International GmbH via Mobilithek, Open Data (freie Nutzung)
+afir_virta_stat: Ladepunkte und Verfügbarkeit: Virta International GmbH via Mobilithek, Open Data (freie Nutzung)
 afir_vw_dyn: Ladepunkt-Verfügbarkeit: Volkswagen Group Charging GmbH via Mobilithek, CC0 1.0
 afir_vw_stat: Ladepunkte: Volkswagen Group Charging GmbH via Mobilithek, CC0 1.0
+afir_widu_muehlenbau_stat: Ladepunkte und Verfügbarkeit: WIDU Mühlenbau via Mobilithek, Open Data (freie Nutzung)
 afir_wirelane_dyn: Ladepunkt-Verfügbarkeit: Wirelane GmbH via Mobilithek, CC0 1.0
 afir_wirelane_stat: Ladepunkte: Wirelane GmbH via Mobilithek, CC0 1.0
 ald_14d: Arbeitsstellen auf Autobahnen (14 Tage): Die Autobahn GmbH des Bundes | MIA via Mobilithek, eingeschränkte Nutzung, kostenfrei, bearbeitet

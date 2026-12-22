@@ -14,6 +14,15 @@ const FILES = readdirSync(DIR)
 type Json = unknown;
 const BODIES: [string, Json][] = FILES.map((f) => [f, JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Json]);
 
+/** The day of the recording, as RECORDED.json names it (the recorder writes both). */
+const FRAME = JSON.parse(readFileSync(new URL("RECORDED.json", DIR), "utf8")) as { recordedAt: string; operations?: Record<string, { recordedAt: string }> };
+const RECORDED_ON = FRAME.recordedAt.slice(0, 10);
+/** The answers recorded again later, each with its day (RECORDED.json operations), as the NOTICE says them. */
+const LATER = Object.entries(FRAME.operations ?? {})
+  .sort(([a], [b]) => (a < b ? -1 : 1))
+  .map(([id, f]) => `${id} on ${f.recordedAt.slice(0, 10)}`);
+const RECORDED_LATER = LATER.length === 0 ? "" : `, and recorded again later: ${LATER.join(", ")}`;
+
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 /** Every object of a body, with the key it sits under (an array's items take the array's key). */
@@ -50,7 +59,7 @@ const notice = (): string =>
   [
     "NOTICE for test/fixtures/api-snapshots/",
     "",
-    "These files are answers of the ViaFrei API, recorded on 2026-12-01 (see RECORDED.json), with the rows RECORDED.json names made synthetic or cut.",
+    `These files are answers of the ViaFrei API, recorded on ${RECORDED_ON}${RECORDED_LATER} (see RECORDED.json), with the rows RECORDED.json names made synthetic or cut.`,
     BY_SA,
     ODBL,
     "",
