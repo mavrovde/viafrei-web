@@ -47,6 +47,10 @@
  *   behind a full limiter its page was otherwise a 503 with nothing held (`lib/degraded.ts`). The API call itself, once
  *   started, still gets at most `maxTimeoutMs`, the API's own hard deadline (`crawlerWaitMs`). Everyone else's read is as
  *   before: its wait and its call within `min(timeoutMs, maxTimeoutMs)`.
+ *   A call of the crawler's page's OWN read (`first` or `essential`) that ends unanswered (that deadline passed, or the
+ *   connection failed) while no held copy can answer is asked again inside what is left of the budget, at most
+ *   `CRAWLER_READ_RETRIES` times, each ask one `crawler_read_again` line: one missed call no longer decides a page
+ *   that has six seconds left (prod 2026-12-22, ten exit pages refused to verified crawlers).
  *   The accepted trade-off (2026-12-13): a crawler's queued read holds its first-in-first-out place in its lane for up
  *   to its whole budget, and a person's read gets no priority over it. The site's mixed probe (verified crawlers and
  *   persons together, 80 in flight, 2 000 pages each) measured it: persons 0 503s before and after, degraded person
@@ -151,6 +155,11 @@ export const ESSENTIAL_RETRIES = SETTINGS.essentialRetries;
 export const ESSENTIAL_RETRY_PAUSE_MS = SETTINGS.essentialRetryPauseMs;
 /** The least time an essential read's next attempt is given: with less left of the caller's deadline, none is made. */
 export const ESSENTIAL_MIN_ATTEMPT_MS = SETTINGS.essentialMinAttemptMs;
+/**
+ * How often a verified crawler's own read that got no answer from the API is asked again inside its page budget
+ * (`WEB_CRAWLER_READ_RETRIES`; 0: never).
+ */
+export const CRAWLER_READ_RETRIES = SETTINGS.crawlerReadRetries;
 /** The most API calls in flight at once by default: the site key's share of the API's admission (its tier cap). */
 export const API_MAX_IN_FLIGHT = SETTING_SPECS.apiMaxInFlight.def;
 /** The variable that sets another number of calls in flight (a positive integer); unset is `API_MAX_IN_FLIGHT`. */
@@ -639,7 +648,7 @@ export type RouteOutcome = (typeof ROUTE_OUTCOMES)[number];
 type Read =
   | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null; readonly age: string | null }
   | { readonly kind: "not-modified"; readonly cacheControl: string | null; readonly age: string | null }
-  | { readonly kind: "fail"; readonly refused?: true; readonly retryAfterMs?: number; /** the site's own limiter refused it (no API call) */ readonly limiter?: true }
+  | { readonly kind: "fail"; readonly refused?: true; readonly retryAfterMs?: number; /** the site's own limiter refused it (no API call) */ readonly limiter?: true; /** the call was made and no answer came: its deadline passed, or the connection failed */ readonly unanswered?: true }
   | { readonly kind: "gone"; readonly notFound: boolean };
 
 /**
@@ -910,8 +919,10 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const headers = apiHeaders(env);
     if (etag !== null) headers["if-none-match"] = etag;
     const deadline = readDeadline(Math.max(1, Math.ceil(Math.min(callMs, timeoutMs - (performance.now() - t0)))));
+    let arrived = false;
     try {
       const res = await fetchImpl(url, { headers, signal: stop === undefined ? deadline.signal : AbortSignal.any([deadline.signal, stop]) });
+      arrived = true;
       if (res.status === 429 || res.status === 503) noteApiProblem(`${res.status} ${problemTypeOf(await res.json().catch(() => null))}`);
       if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified", cacheControl: res.headers.get("cache-control"), age: res.headers.get("age") };
       if (isDefinitive4xx(res.status)) return { kind: "gone", notFound: res.status === 404 || res.status === 410 };
@@ -933,11 +944,33 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // an answer kept whole is measured by its own bytes; only a trimmed one is written again to be measured
       return { kind: "ok", envelope: kept, etag: res.headers.get("etag"), bytes: kept === body && text !== undefined ? Buffer.byteLength(text) : Buffer.byteLength(JSON.stringify(kept)), cacheControl: res.headers.get("cache-control"), age: res.headers.get("age") };
     } catch {
-      return { kind: "fail" };
+      // no answer: the call's own deadline passed (before the answer, or while its body arrived) or the connection
+      // failed; a read every caller gave up (`stop`) and an answer that came but could not be read are not that
+      const stopped = stop !== undefined && (stop.aborted as boolean);
+      return !stopped && (!arrived || deadline.signal.aborted) ? { kind: "fail", unanswered: true } : { kind: "fail" };
     } finally {
       deadline.clear();
       release();
     }
+  };
+
+  // A verified crawler's read of its page's own (`own`: first or essential) that got no answer from the API, with its
+  // budget left (`timeoutMs` past the call's `callMs`, `crawlerWaitMs`): asked again (`ask`, given what is left), up
+  // to `CRAWLER_READ_RETRIES` times. Prod 2026-12-22: the one call of an exit page's own read ended at the cache's
+  // ceiling with about six of the crawler's eight seconds left, the page had no conditions and the crawler got a 503
+  // (`verified_refused`), while the API's own log shows such reads answered in under a second. Each ask is one line at warn
+  // (`crawler_read_again`, keyed by the API path's template), so the missed call stays counted when the page answers.
+  // An answer the API gave (a refusal among them) and a read the site's limiter refused are not asked again here.
+  const crawlerAgain = async (r0: Read, path: ApiGetPath, own: boolean, started: number, timeoutMs: number, callMs: number, stop: AbortSignal | undefined, ask: (leftMs: number) => Promise<Read>): Promise<Read> => {
+    let r = r0;
+    if (!own || timeoutMs <= callMs || currentAgentClass() !== "search") return r;
+    for (let n = 1; n <= CRAWLER_READ_RETRIES && r.kind === "fail" && r.unanswered === true && stop?.aborted !== true; n++) {
+      const left = timeoutMs - (now() - started);
+      if (left <= LIMITER_MIN_START_MS) break;
+      logLine(40, { kind: "crawler_read_again", key: path, ms: Math.round(now() - started), count: n }, "a verified crawler's own read got no answer from the API (its call's deadline passed, or the connection failed): asked again inside the crawler's budget");
+      r = await ask(left);
+    }
+    return r;
   };
 
   // `partsOf`: each part's last good answer after `envelope` (read at `at`): its own parts, else the ones held before
@@ -1021,6 +1054,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       await sleep(pause);
       r = await read(url, path, null, left - pause, "first", permits, callMs, stop);
     }
+    // a verified crawler's own read the API did not answer, with no copy to answer from: asked again inside its budget
+    if (missOf(key, rule).state === "error") r = await crawlerAgain(r, path, essential || first, started, timeoutMs, callMs, stop, (left) => read(url, path, held?.etag ?? null, left, "first", permits, callMs, stop));
     // the rule's fresh time, or the answer's own max-age when the rule honours it and it is shorter
     const freshOf = (cc: string | null): number => {
       const m = rule.honourCacheControl === true ? cacheControlOf(cc).maxAgeMs : undefined;
@@ -1109,7 +1144,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const consent = (params as Readonly<Record<string, unknown>> | undefined)?.[CONSENT_PARAM] !== undefined;
     if (opt.visitor === true || consent || policy === "never" || NEVER_CACHED.has(path)) {
       // a per-visitor read is never the background's: a visitor waits on it
-      const r = await read(url, path, null, timeoutMs, opt.essential === true || opt.first === true ? "first" : "card", opt.permits ?? 1, callMs, opt.signal, givenUpBy(timeoutMs, callMs));
+      const own = opt.essential === true || opt.first === true;
+      const gone = givenUpBy(timeoutMs, callMs);
+      const r = await crawlerAgain(await read(url, path, null, timeoutMs, own ? "first" : "card", opt.permits ?? 1, callMs, opt.signal, gone), path, own, t0, timeoutMs, callMs, opt.signal, (left) => read(url, path, null, left, "first", opt.permits ?? 1, callMs, opt.signal, gone));
       if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
       return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
     }
