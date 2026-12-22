@@ -436,12 +436,19 @@ export function privateFamilies(bodies: Bodies): Map<string, string> {
   return out;
 }
 
+/** Every spelling one recorded key is looked for in: whole and without its feed suffix, plain and URL-encoded. */
+function spellingsOf(key: string): string[] {
+  const plain = [key, key.replace(FEED_SUFFIX, "")].filter((k) => k !== "");
+  const encoded = plain.map((k) => encodeURIComponent(k));
+  return [...new Set([...plain, ...encoded, ...encoded.map((k) => k.replace(/%[0-9A-F]{2}/gu, (hex) => hex.toLowerCase()))])];
+}
 /**
- * The recorded keys of private persons' families that a text to be written still holds: none may. `keys` are read
- * from the raw answers at run time and are never written anywhere.
+ * The recorded keys of private persons' families that a text to be written still holds: none may, and neither may
+ * a key without its `_stat` / `_dyn` suffix (a link or a sentence names the family that way), plain or URL-encoded.
+ * `keys` are read from the raw answers at run time and are never written anywhere.
  */
 export function privateKeysLeft(texts: Readonly<Record<string, string>>, keys: Iterable<string>): string[] {
-  const all = [...keys];
+  const all = [...new Set([...keys].flatMap(spellingsOf))];
   return Object.entries(texts).filter(([, text]) => all.some((k) => text.includes(k))).map(([file]) => file);
 }
 const isPseudonymous = (x: unknown): x is Obj => isObj(x) && PSEUDONYM.test(familyOf(x) ?? "");
