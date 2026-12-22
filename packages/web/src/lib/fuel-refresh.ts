@@ -190,6 +190,25 @@ export function personAsks(req: AskingRequest, kind: "document" | "fragment"): b
   return !isAutoReload(req.url);
 }
 
+/** The fetch metadata headers a browser that knows them sends with every request. */
+const FETCH_METADATA = ["sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest", "sec-fetch-user"] as const;
+
+/**
+ * A request `personAsks(…, "fragment")` refuses ONLY because it carries no fetch metadata at all: a GET or POST from a
+ * browser's agent that is no crawler and no declared automation, no prefetch, and none of the `Sec-Fetch-*` headers.
+ * Safari before 16.4 and the in-app web views of those iOS versions send none, so the page's own script looks like
+ * this there. It proves nothing by itself (any plain HTTP client looks the same): a route may take it for a person's
+ * only beside a guard of its own that such a client cannot pass, as the place cards' signed query is
+ * (`lib/place-cards-later.ts`). A request with any of the headers present is judged by them, never here.
+ */
+export function asksWithoutFetchMetadata(req: AskingRequest): boolean {
+  const h = req.headers;
+  if (req.method !== "GET" && req.method !== "POST") return false;
+  const ua = h.get("user-agent") ?? "";
+  if (ua.trim() === "" || CRAWLER.test(ua) || isAutomationAgent(ua) || isPrefetch(h)) return false;
+  return FETCH_METADATA.every((n) => h.get(n) === null);
+}
+
 /** The island's fragment request: a person on this origin's page AND one of the known ways a place was obtained (never `held`). */
 export function fragmentAsks(req: AskingRequest, how: unknown): boolean {
   return isHow(how) && personAsks(req, "fragment");

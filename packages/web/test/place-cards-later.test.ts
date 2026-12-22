@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Script } from "node:vm";
 import { createApiCache } from "../src/api/cache.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
+import { asksWithoutFetchMetadata } from "../src/lib/fuel-refresh.js";
 import { areaError } from "../src/lib/object-area.js";
 import { cardsLater, cardsLaterArea, cardsLaterAskOf, cardsLaterQuery, cardsLaterSigned, cardsLaterSignedQuery, PLACE_CARDS_LATER_PATH, placeCardsLaterRoute, placeCardsLaterScript, type CardsLaterAsk } from "../src/lib/place-cards-later.js";
 import { FRAGMENT_TOKEN_LIFETIME_S, FRAGMENT_TOKEN_SKEW_S, type FragmentKeys } from "../src/lib/fragment-token.js";
@@ -161,6 +162,49 @@ describe("GET /fragment/place-cards", () => {
       if (method === "GET") expect(await res.text()).toBe(areaError("de"));
       expect(m.calls).toHaveLength(0);
     }
+  });
+
+  it("a browser that sends no Sec-Fetch-* header at all (Safari before 16.4): the cards with the page's signed query, the sentence without it", async () => {
+    const OLD_SAFARI = { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1" };
+    expect(asksWithoutFetchMetadata({ method: "GET", headers: new Headers(OLD_SAFARI) })).toBe(true);
+    const { m, cache } = apiOf();
+    const res = await placeCardsLaterRoute(new Request(url(signed(ASK)), { headers: OLD_SAFARI }), cache, ROUTE);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toMatch(/^<section class="place" id="place-cards"/u);
+    expect(m.calls.length).toBeGreaterThan(0);
+    // no signature, a changed one or an expired one: the sentence, no read, no 403 and no line (any plain client's shape)
+    const lines: string[] = [];
+    const restore = setLogSink((l) => void lines.push(l));
+    const expired = signed(ASK, Date.now() - (FRAGMENT_TOKEN_LIFETIME_S + FRAGMENT_TOKEN_SKEW_S + 60) * 1000);
+    for (const q of [cardsLaterQuery(ASK), signed(ASK).replace("50.94130", "50.94131"), expired]) {
+      const { m: m2, cache: c2 } = apiOf();
+      const r = await placeCardsLaterRoute(new Request(url(q), { headers: OLD_SAFARI }), c2, ROUTE);
+      expect([r.status, await r.text()], q).toEqual([200, areaError("de")]);
+      expect(m2.calls, q).toHaveLength(0);
+    }
+    // a header that is present but wrong still refuses, signed or not; so do automation, a crawler, a prefetch, a class, a HEAD
+    for (const [method, headers] of [
+      ["GET", { ...OLD_SAFARI, "sec-fetch-site": "cross-site" }],
+      ["GET", { ...OLD_SAFARI, "sec-fetch-mode": "navigate" }],
+      ["GET", { ...OLD_SAFARI, "sec-fetch-dest": "document" }],
+      ["GET", { ...OLD_SAFARI, "sec-fetch-user": "?1" }],
+      ["GET", { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/131.0 Safari/537.36" }],
+      ["GET", { "user-agent": "curl/8.7.1" }],
+      ["GET", { "user-agent": BOT["user-agent"] }],
+      ["GET", {}],
+      ["GET", { ...OLD_SAFARI, purpose: "prefetch" }],
+      ["GET", { ...OLD_SAFARI, "x-vf-agent-class": "crawler" }],
+      ["GET", { ...OLD_SAFARI, "x-vf-agent-class": "search" }],
+      ["HEAD", OLD_SAFARI],
+    ] as const) {
+      const { m: m3, cache: c3 } = apiOf();
+      const r = await placeCardsLaterRoute(new Request(url(signed(ASK)), { method, headers }), c3, ROUTE);
+      expect(r.status, JSON.stringify(headers)).toBe(200);
+      if (method === "GET") expect(await r.text(), JSON.stringify(headers)).toBe(areaError("de"));
+      expect(m3.calls, JSON.stringify(headers)).toHaveLength(0);
+    }
+    restore();
+    expect(lines).toEqual([]);
   });
 
   it("a malformed ask is a 404 and reads nothing; the route file answers GET and 405 otherwise", async () => {

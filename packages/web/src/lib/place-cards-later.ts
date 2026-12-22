@@ -11,7 +11,9 @@
  *  - its path is under `/fragment/`, disallowed in every robots.txt group;
  *  - every answer carries `Cache-Control: private, no-store` and the full `X-Robots-Tag` (`FUEL_FRAGMENT_HEADERS`);
  *  - the D4 gate (`personAsks(req, "fragment")`): a crawler, a declared automation agent, a HEAD, a prefetch or a
- *    prerender gets the error sentence (`areaError`) and the API is asked nothing;
+ *    prerender gets the error sentence (`areaError`) and the API is asked nothing; a browser that sends no
+ *    `Sec-Fetch-*` header at all (Safari before 16.4) passes it only with the signed query below
+ *    (`asksWithoutFetchMetadata`), a present but wrong header never;
  *  - one request for the whole set (the bundle, or the single reads where `WEB_PLACE_CARDS_BUNDLE` is 0), rendered by
  *    the same `placeCardsArea` the page used, so the cards look as they did.
  *
@@ -36,7 +38,7 @@ import { isEnergySlug } from "../site/energy.js";
 import { isStationSlug } from "../site/stations.js";
 import type { ApiCache } from "../api/cache.js";
 import { AGENT_CLASS_HEADER, currentAgentClass } from "./agent-class.js";
-import { personAsks } from "./fuel-refresh.js";
+import { asksWithoutFetchMetadata, personAsks } from "./fuel-refresh.js";
 import { fuelAnswer } from "./fuel-fragment.js";
 import { areaError, type ObjectArea } from "./object-area.js";
 import { RETRY_WAITS_MS } from "./fragment-retry.js";
@@ -165,11 +167,17 @@ export async function placeCardsLaterRoute(req: Request, cache: ApiCache, o: { r
   const a = cardsLaterAskOf(new URL(req.url));
   if (a === null) return fuelAnswer(404, "");
   // as the fuel fragment asks (`fuelStationApiRoute`): no agent class the edge or nginx named, and a person's view
-  const person = (req.headers.get(AGENT_CLASS_HEADER) ?? "").trim() === "" && personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
-  if (!person) return fuelAnswer(200, areaError(a.lang));
+  const asking = { method: req.method, headers: req.headers, url: req.url };
+  const unclassed = (req.headers.get(AGENT_CLASS_HEADER) ?? "").trim() === "";
+  const person = unclassed && personAsks(asking, "fragment");
+  const signed = cardsLaterSigned(new URL(req.url), o.signing);
+  // A browser that sends no `Sec-Fetch-*` header at all (Safari before 16.4, the web views of those iOS versions) is a
+  // person's view only WITH the query a page signed: the signature is what a client that never loaded the page cannot
+  // bring. Without it such a request keeps the sentence, as before (no 403, no line: it is any plain client's shape).
+  const unmarked = unclassed && !person && asksWithoutFetchMetadata(asking) && signed === "ok";
+  if (!person && !unmarked) return fuelAnswer(200, areaError(a.lang));
   // viafrei-web#287: only a query a page of this site signed is read; the line ends with the reason (a closed word,
   // `FRAGMENT_REFUSALS`) and never carries the query
-  const signed = cardsLaterSigned(new URL(req.url), o.signing);
   if (signed !== "ok") {
     logLine(40, { kind: "fragment_refused", key: PLACE_CARDS_LATER_PATH, status: 403 }, `a card query that no page signed was refused: ${signed}`);
     return fuelAnswer(403, "");
