@@ -1956,11 +1956,14 @@
       "title": "{road} gužve sada: zatvaranja, radovi",
       "named": "Autocesta {road}",
       "description": "{s}: gužve, zatvaranja i radovi u svakom smjeru{more}.",
-      "more": ", uz odmorišta, punjenje i parkiranje, gdje su zabilježeni"
+      "more": ", uz odmorišta, punjenje i parkiranje, gdje su zabilježeni",
+      "moreShort": ", uz odmorišta, gdje su zabilježena",
+      "note": " S vremenom i izvorom."
     },
     "place": {
       "description": "{place}: prijavljena zatvaranja cesta, radovi i gužve u mjestu i okolici{more}.",
-      "more": ", uz gorivo, punjenje, parkiranje i kolodvore u blizini"
+      "more": ", uz gorivo, punjenje, parkiranje i kolodvore u blizini",
+      "note": " S vremenom i izvorom."
     },
     "road": {
       "description": "{s}: je li i gdje ova {cls} zatvorena, s početkom i, ako je prijavljen, krajem, uz radove i pogođena mjesta.",

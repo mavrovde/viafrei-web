@@ -1805,8 +1805,8 @@
     "stand": "État {t}",
     "places": "Localités sur la {road}",
     "sources": "Sources",
-    "title": "{road} {place} : fermetures et travaux en cours",
-    "titleNoPlace": "{road} : fermetures et travaux en cours",
+    "title": "{road} {place} : fermetures et travaux en cours",
+    "titleNoPlace": "{road} : fermetures et travaux en cours",
     "descNow": "{road} maintenant : {counts}. Lieux, horaires et déviations, état {stand}.",
     "descQuiet": "{road} : aucune fermeture ni aucun chantier signalé pour le moment, état {stand}."
   },
@@ -1896,27 +1896,30 @@
       "interchange": "échangeur {name}",
       "triangle": "échangeur {name}",
       "titles": [
-        "{s} : fermetures, bouchons, travaux en direct",
-        "{s} : fermetures, travaux en direct",
-        "{s} : fermetures en direct"
+        "{s} : fermetures, bouchons, travaux en direct",
+        "{s} : fermetures, travaux en direct",
+        "{s} : fermetures en direct"
       ],
       "between": "entre {a} et {b}",
-      "beside": "voisin : {a}",
-      "description": "{s} : fermetures, bouchons et travaux dans chaque sens{more}.",
+      "beside": "voisin : {a}",
+      "description": "{s} : fermetures, bouchons et travaux dans chaque sens{more}.",
       "more": ", plus carburant, recharge et parkings à proximité, s’il y en a"
     },
     "autobahn": {
-      "title": "{road} bouchons en direct : fermetures, travaux",
+      "title": "{road} bouchons en direct : fermetures, travaux",
       "named": "Autoroute {road}",
-      "description": "{s} : bouchons, fermetures et travaux dans chaque sens{more}.",
-      "more": ", plus aires de repos, recharge et parkings, s’ils sont recensés"
+      "description": "{s} : bouchons, fermetures et travaux dans chaque sens{more}.",
+      "more": ", plus aires de repos, recharge et parkings, s’ils sont recensés",
+      "moreShort": ", plus aires de repos, si elles sont recensées",
+      "note": " Avec l’heure et la source."
     },
     "place": {
-      "description": "{place} : fermetures de routes, travaux et bouchons signalés en ville et aux alentours{more}.",
-      "more": ", plus carburant, recharge, parkings et gares à proximité"
+      "description": "{place} : fermetures de routes, travaux et bouchons signalés en ville et aux alentours{more}.",
+      "more": ", plus carburant, recharge, parkings et gares à proximité",
+      "note": " Avec l’heure et la source."
     },
     "road": {
-      "description": "{s} : si et où cette {cls} est fermée, avec le début et, s’il est signalé, la fin, plus les travaux et les communes concernées.",
+      "description": "{s} : si et où cette {cls} est fermée, avec le début et, s’il est signalé, la fin, plus les travaux et les communes concernées.",
       "B": "route fédérale",
       "L": "route régionale",
       "S": "route régionale"
@@ -1928,8 +1931,8 @@
       "descNoun": "Borne de recharge",
       "titleTown": "{named}, {town}, {spot}",
       "title": "{named}, {spot}",
-      "powerPlugs": "{charge} jusqu’à {kw}, prises : {plugs}.",
-      "powerPlugsMany": "{charge} jusqu’à {kw}, prises : {plugs}.",
+      "powerPlugs": "{charge} jusqu’à {kw}, prises : {plugs}.",
+      "powerPlugsMany": "{charge} jusqu’à {kw}, prises : {plugs}.",
       "power": "{charge} jusqu’à {kw}.",
       "plugs": "recharge avec prise {plugs}.",
       "plugsMany": "recharge avec prises {plugs}.",
@@ -1945,18 +1948,18 @@
     "station": {
       "named": "Gare {name}",
       "titles": [
-        "{s} : départs, voies, adresse",
-        "{s} : départs, voies",
-        "{s} : départs"
+        "{s} : départs, voies, adresse",
+        "{s} : départs, voies",
+        "{s} : départs"
       ],
       "offerLifts": "départs et arrivées avec voie, perturbations, équipements, alentours et ascenseurs éventuels",
       "offer": "départs et arrivées avec voie, perturbations, équipements et alentours"
     },
     "stop": {
       "titles": [
-        "{s} : départs, lignes, perturbations",
-        "{s} : départs, lignes",
-        "{s} : départs"
+        "{s} : départs, lignes, perturbations",
+        "{s} : départs, lignes",
+        "{s} : départs"
       ],
       "near": "Arrêt {stop} ({station})",
       "alone": "Arrêt {stop}",
@@ -1965,10 +1968,10 @@
     },
     "state": {
       "titles": [
-        "Trafic {land} : bouchons, fermetures, autoroutes",
-        "Trafic {land} : bouchons"
+        "Trafic {land} : bouchons, fermetures, autoroutes",
+        "Trafic {land} : bouchons"
       ],
-      "description": "Trafic {land}{cities} : bouchons, fermetures et travaux sur les autoroutes, alertes météo, perturbations des bus et des trains.",
+      "description": "Trafic {land}{cities} : bouchons, fermetures et travaux sur les autoroutes, alertes météo, perturbations des bus et des trains.",
       "cities": ", avec {list}",
       "and": " et "
     },

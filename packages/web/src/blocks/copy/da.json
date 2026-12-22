@@ -1908,11 +1908,14 @@
       "title": "{road} kø nu: spærringer, vejarbejde",
       "named": "Motorvej {road}",
       "description": "{s}: kø, spærringer og vejarbejde i hver retning{more}.",
-      "more": ", plus rastepladser, opladning og parkering, hvor de er registreret"
+      "more": ", plus rastepladser, opladning og parkering, hvor de er registreret",
+      "moreShort": ", plus rastepladser, hvor de er registreret",
+      "note": " Med tidspunkt og kilde."
     },
     "place": {
       "description": "Meldte vejspærringer, vejarbejde og kø i og omkring {place}{more}.",
-      "more": ", plus tankning, opladning, parkering og stationer i nærheden"
+      "more": ", plus tankning, opladning, parkering og stationer i nærheden",
+      "note": " Med tidspunkt og kilde."
     },
     "road": {
       "description": "{s}: om og hvor denne {cls} er spærret, med start og, hvis meldt, slut, plus vejarbejde og berørte steder.",

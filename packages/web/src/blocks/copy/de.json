@@ -1908,11 +1908,14 @@
       "title": "{road} Stau aktuell: Sperrung, Baustellen",
       "named": "{road}",
       "description": "{s}: Stau, Vollsperrungen und Baustellen je Richtung{more}.",
-      "more": ", dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst"
+      "more": ", dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst",
+      "moreShort": ", dazu Rastplätze, soweit erfasst",
+      "note": " Mit Uhrzeit und Quelle."
     },
     "place": {
       "description": "Gemeldete Straßensperrungen, Baustellen und Stau in und um {place}{more}.",
-      "more": ", dazu Tanken, Laden, Parken und Bahnhöfe in der Nähe"
+      "more": ", dazu Tanken, Laden, Parken und Bahnhöfe in der Nähe",
+      "note": " Mit Uhrzeit und Quelle."
     },
     "road": {
       "description": "{s}: ob und wo die {cls} gesperrt ist, mit Beginn und, falls gemeldet, Ende, dazu Baustellen und die betroffenen Orte.",

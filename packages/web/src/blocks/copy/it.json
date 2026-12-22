@@ -1909,11 +1909,14 @@
       "title": "{road} code ora: chiusure, lavori",
       "named": "Autostrada {road}",
       "description": "{s}: code, chiusure e lavori in ogni direzione{more}.",
-      "more": ", oltre ad aree di sosta, ricarica e parcheggi, se censiti"
+      "more": ", oltre ad aree di sosta, ricarica e parcheggi, se censiti",
+      "moreShort": ", oltre ad aree di sosta, se censite",
+      "note": " Con ora e fonte."
     },
     "place": {
       "description": "Chiusure stradali, lavori e code segnalati a {place} e dintorni{more}.",
-      "more": ", oltre a carburante, ricarica, parcheggi e stazioni vicini"
+      "more": ", oltre a carburante, ricarica, parcheggi e stazioni vicini",
+      "note": " Con ora e fonte."
     },
     "road": {
       "description": "{s}: se e dove questa {cls} è chiusa, con l’inizio e, se segnalata, la fine, oltre a lavori e località interessate.",

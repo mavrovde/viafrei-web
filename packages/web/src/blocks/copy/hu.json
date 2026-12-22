@@ -1908,11 +1908,14 @@
       "title": "{road} dugó most: lezárás, útépítés",
       "named": "{road} autópálya",
       "description": "{s}: dugók, lezárások és útépítések irányonként{more}.",
-      "more": ", valamint pihenők, töltés és parkolás, ahol nyilvántartjuk"
+      "more": ", valamint pihenők, töltés és parkolás, ahol nyilvántartjuk",
+      "moreShort": ", valamint pihenők, ahol nyilvántartjuk",
+      "note": " Időponttal és forrással."
     },
     "place": {
       "description": "{place}: bejelentett útlezárások, útépítések és dugók a településen és környékén{more}.",
-      "more": ", valamint tankolás, töltés, parkolás és állomások a közelben"
+      "more": ", valamint tankolás, töltés, parkolás és állomások a közelben",
+      "note": " Időponttal és forrással."
     },
     "road": {
       "description": "{s}: le van-e zárva ez a {cls}, és hol, a kezdettel és, ha bejelentették, a véggel, valamint útépítések és érintett helyek.",

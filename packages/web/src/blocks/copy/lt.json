@@ -1996,11 +1996,14 @@
       "title": "{road} spūstys dabar: uždarymai, darbai",
       "named": "Greitkelis {road}",
       "description": "{s}: spūstys, uždarymai ir kelio darbai kiekviena kryptimi{more}.",
-      "more": ", taip pat poilsio aikštelės, įkrovimas ir stovėjimas, kur jie žinomi"
+      "more": ", taip pat poilsio aikštelės, įkrovimas ir stovėjimas, kur jie žinomi",
+      "moreShort": ", taip pat poilsio aikštelės, kur jos žinomos",
+      "note": " Su laiku ir šaltiniu."
     },
     "place": {
       "description": "{place}: praneštų kelių uždarymų, kelio darbų ir spūsčių vietovėje ir apylinkėse apžvalga{more}.",
-      "more": ", taip pat degalai, įkrovimas, stovėjimas ir stotys netoliese"
+      "more": ", taip pat degalai, įkrovimas, stovėjimas ir stotys netoliese",
+      "note": " Su laiku ir šaltiniu."
     },
     "road": {
       "description": "{s}: ar ir kur šis kelias ({cls}) uždarytas, su pradžia ir, jei pranešta, pabaiga, taip pat kelio darbai ir paveiktos vietovės.",

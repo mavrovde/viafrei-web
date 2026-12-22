@@ -1909,11 +1909,14 @@
       "title": "{road} atascos ahora: cortes, obras",
       "named": "Autopista {road}",
       "description": "{s}: atascos, cortes y obras en cada sentido{more}.",
-      "more": ", además de áreas de descanso, recarga y aparcamiento, si constan"
+      "more": ", además de áreas de descanso, recarga y aparcamiento, si constan",
+      "moreShort": ", además de áreas de descanso, si constan",
+      "note": " Con hora y fuente."
     },
     "place": {
       "description": "Cortes de carreteras, obras y atascos notificados en {place} y alrededores{more}.",
-      "more": ", además de gasolineras, recarga, aparcamiento y estaciones cerca"
+      "more": ", además de gasolineras, recarga, aparcamiento y estaciones cerca",
+      "note": " Con hora y fuente."
     },
     "road": {
       "description": "{s}: si esta {cls} está cortada y dónde, con el inicio y, si se notifica, el fin, además de obras y localidades afectadas.",

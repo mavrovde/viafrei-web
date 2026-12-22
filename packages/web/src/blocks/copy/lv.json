@@ -1956,11 +1956,14 @@
       "title": "{road} sastrēgumi tagad: slēgumi, darbi",
       "named": "Automaģistrāle {road}",
       "description": "{s}: sastrēgumi, slēgumi un ceļa darbi katrā virzienā{more}.",
-      "more": ", kā arī atpūtas vietas, uzlāde un stāvvietas, ja tās ir zināmas"
+      "more": ", kā arī atpūtas vietas, uzlāde un stāvvietas, ja tās ir zināmas",
+      "moreShort": ", kā arī atpūtas vietas, ja tās ir zināmas",
+      "note": " Ar laiku un avotu."
     },
     "place": {
       "description": "{place}: ziņotie ceļu slēgumi, ceļa darbi un sastrēgumi apdzīvotajā vietā un apkārtnē{more}.",
-      "more": ", kā arī degviela, uzlāde, stāvvietas un stacijas tuvumā"
+      "more": ", kā arī degviela, uzlāde, stāvvietas un stacijas tuvumā",
+      "note": " Ar laiku un avotu."
     },
     "road": {
       "description": "{s}: vai un kur šis ceļš ({cls}) ir slēgts, ar sākumu un, ja ziņots, beigām, kā arī ceļa darbi un skartās vietas.",

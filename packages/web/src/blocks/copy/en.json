@@ -1908,11 +1908,14 @@
       "title": "{road} Germany: traffic jams, closures, roadworks",
       "named": "{road} motorway",
       "description": "{s}: traffic jams, closures and roadworks in each direction{more}.",
-      "more": ", plus rest areas, charging and parking where recorded"
+      "more": ", plus rest areas, charging and parking where recorded",
+      "moreShort": ", plus rest areas where recorded",
+      "note": " With time and source."
     },
     "place": {
       "description": "Reported road closures, roadworks and traffic jams in and around {place}{more}.",
-      "more": ", plus fuel, charging, parking and stations nearby"
+      "more": ", plus fuel, charging, parking and stations nearby",
+      "note": " With time and source."
     },
     "road": {
       "description": "{s}: whether and where this {cls} is closed, with the start and, if reported, the end, plus roadworks and places affected.",

@@ -45,7 +45,7 @@
     "cta": "Alle stations ({n})"
   },
   "sources": {
-    "old": "Stand {t}, mogelijk verouderd",
+    "old": "Bijgewerkt per {t}, mogelijk verouderd",
     "credits": "Gegevens: {list}",
     "creditsMore": "Bronnen en licenties"
   },
@@ -1908,11 +1908,14 @@
       "title": "{road} files nu: afsluitingen, werkzaamheden",
       "named": "Autobahn {road}",
       "description": "{s}: files, afsluitingen en werkzaamheden per richting{more}.",
-      "more": ", plus verzorgingsplaatsen, laden en parkeren, voor zover bekend"
+      "more": ", plus verzorgingsplaatsen, laden en parkeren, voor zover bekend",
+      "moreShort": ", plus verzorgingsplaatsen, voor zover bekend",
+      "note": " Met tijdstip en bron."
     },
     "place": {
       "description": "Gemelde wegafsluitingen, werkzaamheden en files in en rond {place}{more}.",
-      "more": ", plus tanken, laden, parkeren en stations in de buurt"
+      "more": ", plus tanken, laden, parkeren en stations in de buurt",
+      "note": " Met tijdstip en bron."
     },
     "road": {
       "description": "{s}: of en waar deze {cls} afgesloten is, met begin en, indien gemeld, einde, plus werkzaamheden en betrokken plaatsen.",

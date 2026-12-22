@@ -52,8 +52,17 @@ export function pickDescription(forms: readonly string[]): string {
   return forms.find(headDescriptionFits) ?? forms.find((d) => d.length <= HEAD_DESCRIPTION_MAX) ?? shortest(forms);
 }
 
-/** The colon after a description's subject: French sets a space before it, as the site's French copy does. */
-const colon = (lang: Lang): string => (lang === "fr" ? " : " : ": ");
+/** The length a search result fills (#1310 B2): a place's and a motorway's description reaches it wherever one of its forms does. */
+export const HEAD_DESCRIPTION_FULL = 120;
+
+/** The description of a group with parts to add: the first form that fills the result, else the longest within the bounds, else as `pickDescription`. */
+export function fullDescription(forms: readonly string[]): string {
+  const fit = forms.filter(headDescriptionFits);
+  return fit.find((d) => d.length >= HEAD_DESCRIPTION_FULL) ?? [...fit].sort((a, b) => b.length - a.length)[0] ?? pickDescription(forms);
+}
+
+/** The colon after a description's subject: French sets a no-break space before it, as the site's French copy does (#753). */
+const colon = (lang: Lang): string => (lang === "fr" ? "\u00a0: " : ": ");
 
 /** Items joined as a list: "a, b und c" (`and` the language's last joint; ", " where the language lists with commas). */
 function joinList(items: readonly string[], and: string): string {
@@ -128,7 +137,8 @@ export function exitHead(lang: Lang, road: string, exit: HeadJunction, junctions
  * of its ends (`MOTORWAY_ENDS`) alone (review of #297, owner's rule of stable heads): no read of the junction list or
  * the map, which can fail while the page still answers. The ends stand in the title where it keeps the brand within
  * the limit, else in the description's bracket ("A7 (Ellund – Füssen): …"); a road not in the table has none. The
- * services are said "where recorded", as a road without a course (the A34) has none placed.
+ * services are said "where recorded", as a road without a course (the A34) has none placed. Two long ends leave room for
+ * the rest areas alone (`moreShort`); a short text also says that the reports carry their time and source (`note`).
  */
 export function motorwayHead(lang: Lang, road: string): HeadPair {
   const w = BLOCKS_COPY[lang].heads.autobahn;
@@ -139,8 +149,7 @@ export function motorwayHead(lang: Lang, road: string): HeadPair {
   const title = inTitle ? branded : firstTitle([fill(w.title, { road })]);
   const named = fill(w.named, { road });
   const s = span === null || inTitle ? named : `${named} (${span})`;
-  const form = (more: boolean): string => fill(w.description, { s, more: more ? w.more : "" });
-  return { title, description: pickDescription([form(true), form(false)]) };
+  return { title, description: fullDescription([w.more, w.moreShort, ""].flatMap((more) => [fill(w.description, { s, more }), `${fill(w.description, { s, more })}${w.note}`])) };
 }
 
 // --- place, road ----------------------------------------------------------------------------------------------------
@@ -148,7 +157,7 @@ export function motorwayHead(lang: Lang, road: string): HeadPair {
 /** A place page's description: "Gemeldete Straßensperrungen, Baustellen und Stau in und um Köln, dazu …". */
 export function placeDescription(lang: Lang, place: string): string {
   const w = BLOCKS_COPY[lang].heads.place;
-  return pickDescription([fill(w.description, { place, more: w.more }), fill(w.description, { place, more: "" })]);
+  return fullDescription([w.more, ""].flatMap((more) => [fill(w.description, { place, more }), `${fill(w.description, { place, more })}${w.note}`]));
 }
 
 /** A road page's class word from its letter: B, L and S are the only ones the page accepts. */

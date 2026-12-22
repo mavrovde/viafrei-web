@@ -2004,11 +2004,14 @@
       "title": "{road} korki teraz: zamknięcia, roboty",
       "named": "Autostrada {road}",
       "description": "{s}: korki, zamknięcia i roboty drogowe w każdym kierunku{more}.",
-      "more": ", a także MOP-y, ładowanie i parkingi, o ile są znane"
+      "more": ", a także MOP-y, ładowanie i parkingi, o ile są znane",
+      "moreShort": ", a także MOP-y, o ile są znane",
+      "note": " Z godziną i źródłem."
     },
     "place": {
       "description": "{place}: zgłoszone zamknięcia dróg, roboty drogowe i korki w mieście i okolicy{more}.",
-      "more": ", a także paliwo, ładowanie, parkingi i dworce w pobliżu"
+      "more": ", a także paliwo, ładowanie, parkingi i dworce w pobliżu",
+      "note": " Z godziną i źródłem."
     },
     "road": {
       "description": "{s}: czy i gdzie ta {cls} jest zamknięta, z początkiem i, jeśli zgłoszono, końcem, a także roboty drogowe i miejscowości.",

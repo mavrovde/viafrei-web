@@ -1908,11 +1908,14 @@
       "title": "{road} trafik şimdi: kapanma, yol çalışması",
       "named": "{road} otoyolu",
       "description": "{s}: her yönde trafik sıkışıklığı, kapanmalar ve yol çalışmaları{more}.",
-      "more": ", ayrıca kayıtlıysa dinlenme tesisleri, şarj ve otopark"
+      "more": ", ayrıca kayıtlıysa dinlenme tesisleri, şarj ve otopark",
+      "moreShort": ", ayrıca kayıtlıysa dinlenme tesisleri",
+      "note": " Saati ve kaynağıyla."
     },
     "place": {
       "description": "{place}: şehirde ve çevresinde bildirilen yol kapanmaları, yol çalışmaları ve trafik{more}.",
-      "more": ", ayrıca yakında yakıt, şarj, otopark ve istasyonlar"
+      "more": ", ayrıca yakında yakıt, şarj, otopark ve istasyonlar",
+      "note": " Saati ve kaynağıyla."
     },
     "road": {
       "description": "{s}: bu {cls} kapalı mı ve nerede, başlangıcı ve bildirildiyse bitişiyle, ayrıca yol çalışmaları ve etkilenen yerler.",

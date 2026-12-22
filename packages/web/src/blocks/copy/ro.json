@@ -1956,11 +1956,14 @@
       "title": "{road} ambuteiaje acum: închideri, lucrări",
       "named": "Autostrada {road}",
       "description": "{s}: ambuteiaje, închideri și lucrări pe fiecare sens{more}.",
-      "more": ", plus zone de odihnă, încărcare și parcare, acolo unde sunt cunoscute"
+      "more": ", plus zone de odihnă, încărcare și parcare, acolo unde sunt cunoscute",
+      "moreShort": ", plus zone de odihnă, acolo unde sunt cunoscute",
+      "note": " Cu ora și sursa."
     },
     "place": {
       "description": "{place}: drumuri închise, lucrări și ambuteiaje raportate în oraș și în jur{more}.",
-      "more": ", plus carburant, încărcare, parcare și gări în apropiere"
+      "more": ", plus carburant, încărcare, parcare și gări în apropiere",
+      "note": " Cu ora și sursa."
     },
     "road": {
       "description": "{s}: dacă și unde este închis acest {cls}, cu începutul și, dacă e raportat, sfârșitul, plus lucrări și localitățile afectate.",

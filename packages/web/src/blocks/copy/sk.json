@@ -1996,11 +1996,14 @@
       "title": "{road} kolóny teraz: uzávierky, práce",
       "named": "Diaľnica {road}",
       "description": "{s}: kolóny, uzávierky a práce na ceste v každom smere{more}.",
-      "more": ", k tomu odpočívadlá, nabíjanie a parkovanie, ak sú evidované"
+      "more": ", k tomu odpočívadlá, nabíjanie a parkovanie, ak sú evidované",
+      "moreShort": ", k tomu odpočívadlá, ak sú evidované",
+      "note": " S časom a zdrojom údajov."
     },
     "place": {
       "description": "{place}: hlásené uzávierky ciest, práce na ceste a kolóny v meste a okolí{more}.",
-      "more": ", k tomu tankovanie, nabíjanie, parkovanie a stanice nablízku"
+      "more": ", k tomu tankovanie, nabíjanie, parkovanie a stanice nablízku",
+      "note": " S časom a zdrojom údajov."
     },
     "road": {
       "description": "{s}: či a kde je táto {cls} uzavretá, so začiatkom a, ak je hlásený, koncom, k tomu práce na ceste a dotknuté miesta.",

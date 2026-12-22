@@ -1966,11 +1966,14 @@
       "title": "{road} kolony nyní: uzavírky, práce",
       "named": "Dálnice {road}",
       "description": "{s}: kolony, uzavírky a práce na silnici v každém směru{more}.",
-      "more": ", k tomu odpočívky, nabíjení a parkování, pokud jsou evidovány"
+      "more": ", k tomu odpočívky, nabíjení a parkování, pokud jsou evidovány",
+      "moreShort": ", k tomu odpočívky, pokud jsou evidovány",
+      "note": " S časem a zdrojem údajů."
     },
     "place": {
       "description": "{place}: hlášené uzavírky silnic, práce na silnici a kolony ve městě a okolí{more}.",
-      "more": ", k tomu tankování, nabíjení, parkování a nádraží poblíž"
+      "more": ", k tomu tankování, nabíjení, parkování a nádraží poblíž",
+      "note": " S časem a zdrojem údajů."
     },
     "road": {
       "description": "{s}: zda a kde je tato {cls} uzavřena, se začátkem a, je-li hlášen, koncem, k tomu práce na silnici a dotčená místa.",

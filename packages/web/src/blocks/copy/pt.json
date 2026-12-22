@@ -1909,11 +1909,14 @@
       "title": "{road} filas agora: cortes, obras",
       "named": "Autoestrada {road}",
       "description": "{s}: filas, cortes e obras em cada sentido{more}.",
-      "more": ", além de áreas de serviço, carregamento e estacionamento, se registados"
+      "more": ", além de áreas de serviço, carregamento e estacionamento, se registados",
+      "moreShort": ", além de áreas de serviço, se registadas",
+      "note": " Com hora e fonte."
     },
     "place": {
       "description": "Cortes de estrada, obras e filas comunicados em {place} e arredores{more}.",
-      "more": ", além de combustível, carregamento, estacionamento e estações perto"
+      "more": ", além de combustível, carregamento, estacionamento e estações perto",
+      "note": " Com hora e fonte."
     },
     "road": {
       "description": "{s}: se e onde esta {cls} está cortada, com o início e, se comunicado, o fim, além de obras e localidades afetadas.",
