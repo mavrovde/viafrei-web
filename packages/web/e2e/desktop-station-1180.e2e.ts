@@ -10,7 +10,7 @@
  *         blocks stand left of the map.
  *   AC 3  a stop's mark and its row light each other, by the pointer and by the keyboard; a mark still opens its stop.
  *   AC 4  the map card sticks under the header and covers no card while the station's part scrolls past.
- *   AC 5  at most eight desktop screens tall collapsed, at most 200 000 B gzip; the board, the lifts, the alerts and the
+ *   AC 5  collapsed at most its measured height and 5 % (`page-heights.ts`; owner 2026-12-22, was eight screens), at most 200 000 B gzip; the board, the lifts, the alerts and the
  *         area's fuel never fold; a folded area card's summary names its publishers (FS3), and a folded station card
  *         keeps its sources in view.
  *   axe   zero serious or critical violations at 1440, light and dark.
@@ -27,6 +27,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
 import { PERSON_UA, cardsArrived, cardsFragment } from "./cards-later.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { heightCap } from "./page-heights.js";
 import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";
 import { startShell } from "./server.js";
 
@@ -39,7 +40,6 @@ const DESKS = [
 ] as const;
 const WIDTHS = [375, 768, 1024, 1280, 1440] as const;
 const H1_TOP_MAX = 160;
-const SCREENS_MAX = 8;
 const GZIP_MAX = 200_000;
 const STATION = { de: stationPath("de", "koeln-hbf"), en: stationPath("en", "koeln-hbf") } as const;
 const MAP = "#pcard-station-nearby";
@@ -52,7 +52,7 @@ let shell: ChildProcess;
 const url = (path: string): string => `http://127.0.0.1:${String(PORT)}${path}`;
 
 beforeAll(async () => {
-  // the eight-screen cap is measured on the card data web 0.11.7 measured it on (owner 2026-12-11, `api-world-equal.ts`)
+  // the height is measured on the card data web 0.11.7 measured it on (owner 2026-12-11, `api-world-equal.ts`)
   api = await startApiStandIn({ equalData: true });
   shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
@@ -171,8 +171,8 @@ describe("the station's map is sticky and covers nothing (#1180 AC 4)", () => {
   for (const v of DESKS) {
     it(`scrolled down the station at ${String(v.width)}×${String(v.height)}`, async () => {
       const { ctx, page } = await open(STATION.de, v);
-      // the station's part longer than the window: its folded cards opened
-      for (const b of await page.locator(".desk__more").all()) if (await b.isVisible()) await b.click();
+      // the station's part longer than the window: its folded cards and its lists' next pages opened
+      expect(await openEveryFold(page), "something was folded").toBeGreaterThan(0);
       const end = await page.evaluate(() => {
         const s = document.querySelector("#station-sources")!.getBoundingClientRect();
         return Math.round(s.bottom + window.scrollY);
@@ -218,6 +218,8 @@ describe("the side panel stays in its own area to the end of the page and shows 
           for (const opened of [false, true]) {
             if (opened) await openEveryFold(page);
             const w = await stickyWalk(page, panel);
+            // the walk ends one window above the document's end: the height at 1024 px is judged here
+            if (!opened) expect(w.steps[w.steps.length - 1]! + v.height, "the page's height, collapsed").toBeLessThanOrEqual(heightCap(`${lang} ${name}`, v.width));
             measured[`${lang} ${name} ${String(v.width)} ${opened ? "open" : "served"}`] = { steps: w.steps.length, end: w.steps[w.steps.length - 1], stuck: w.stuck.length, blocks: w.blocks, hits: w.hits.length, inner: w.inner.length, lines: w.lines, unseen: w.unseen.length };
             expect(w.blocks, "blocks compared").toBeGreaterThan(2);
             expect(w.steps.length, "the page is walked in more than two steps").toBeGreaterThan(2);
@@ -232,7 +234,7 @@ describe("the side panel stays in its own area to the end of the page and shows 
   }
 });
 
-describe("a station in eight desktop screens, 200 kB gzip (#1180 AC 5)", () => {
+describe("a station's measured height, 200 kB gzip (#1180 AC 5)", () => {
   const measured: Record<string, unknown> = {};
   afterAll(() => console.log(`desktop station 1180 AC5: ${JSON.stringify(measured)}`));
   for (const v of DESKS) {
@@ -260,7 +262,7 @@ describe("a station in eight desktop screens, 200 kB gzip (#1180 AC 5)", () => {
         const cards = await cardsFragment(url(""), html);
         const gz = gzipSync(Buffer.from(html, "utf8")).length + (cards === null ? 0 : gzipSync(Buffer.from(cards, "utf8")).length);
         measured[`${lang} ${String(v.width)}`] = { native, folded, doc, screens: Math.round((doc / v.height) * 100) / 100, gzip: gz };
-        expect(doc / v.height, "desktop screens, collapsed").toBeLessThanOrEqual(SCREENS_MAX);
+        expect(doc, "the page's height, collapsed").toBeLessThanOrEqual(heightCap(`${lang} station`, v.width));
         expect(gz, "gzip bytes").toBeLessThanOrEqual(GZIP_MAX);
         await ctx.close();
       });

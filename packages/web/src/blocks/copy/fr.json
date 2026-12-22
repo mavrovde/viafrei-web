@@ -45,6 +45,7 @@
     "cta": "Toutes les gares ({n})"
   },
   "sources": {
+    "old": "État : {t}, n’est peut-être plus à jour",
     "credits": "Données : {list}",
     "creditsMore": "Sources et licences"
   },
@@ -184,14 +185,11 @@
       "warning": "Alerte"
     },
     "seo": {
-      "title": "Bouchons {road} Allemagne : trafic, travaux, carte – ViaFrei",
-      "endsLands": "Bouchons {road} en Allemagne : trafic, fermetures et travaux en direct sur carte, fermetures prévues, aires de repos, bornes de recharge, interdiction PL.",
       "plain": "Bouchons {road} en Allemagne : trafic, fermetures et travaux en direct sur carte, fermetures prévues, aires de repos, bornes de recharge, interdiction PL.",
       "now": "Signalé en ce moment sur l’{road} : {counts} ({stand}).",
       "quiet": "Rien n’est signalé sur l’{road} en ce moment ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit} : bouchons, travaux, fermetures en direct – ViaFrei",
       "plain": "{road} {exit} : fermetures, bouchons et travaux à cet échangeur, en direct de l’exploitant des autoroutes.",
       "introNow": "{junction} ({road}) – signalé maintenant : {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – rien n’est signalé pour le moment ({stand}).",
@@ -297,6 +295,7 @@
         "away": "à {km}"
       },
       "sight": {
+        "word": "Visibilité limitée",
         "autobahnStale": "Visibilité limitée : les signalements de l’Autobahn GmbH ne sont peut-être plus à jour (état : {t})",
         "autobahnMissing": "Visibilité limitée : les signalements de l’Autobahn GmbH ne peuvent pas être lus pour le moment"
       }
@@ -988,7 +987,11 @@
       "near": {
         "osm": "À proximité selon OpenStreetMap (à vol d’oiseau) : {list}",
         "charger": "À proximité (à vol d’oiseau) : {list}"
-      }
+      },
+      "stFree": "places disponibles",
+      "stFilling": "se remplit",
+      "capStatic": "{n} places poids lourds (capacité fixe, pas une valeur en direct)",
+      "pctShare": "occupé à {p}"
     },
     "stations": {
       "here": "cette gare",
@@ -1717,9 +1720,6 @@
     "unavailable": "Les informations de trafic n’ont pas pu être lues pour le moment."
   },
   "energy": {
-    "chargingTitle": "{name} à {town} : borne de recharge",
-    "chargingTitleNoTown": "{name} : borne de recharge",
-    "chargingDescription": "Borne de recharge {name}, {address} : chaque point de charge avec sa prise et sa puissance et, là où l’opérateur le publie, son état.",
     "chargingLead": "La station de recharge avec chaque point de charge : prise, puissance et état, dans la mesure où l’opérateur le publie.",
     "address": "Adresse",
     "operator": "Opérateur",
@@ -1739,9 +1739,6 @@
     "staleOnly": "état de {t} — peut-être plus à jour",
     "type2": "Type 2",
     "stand": "état : {t}",
-    "fuelTitle": "{name} à {town} : station-service",
-    "fuelTitleNoTown": "{name} : station-service",
-    "fuelDescription": "Station-service {name}, {address} : adresse, derniers prix des carburants signalés avec leur heure, bornes de recharge et échangeur d’autoroute à proximité.",
     "fuelLead": "La station-service avec son adresse, ses derniers prix signalés et ce qui se trouve à proximité.",
     "prices": "Prix des carburants",
     "loading": "Chargement des prix …",
@@ -1808,8 +1805,8 @@
     "stand": "État {t}",
     "places": "Localités sur la {road}",
     "sources": "Sources",
-    "title": "{road} {place} : fermetures et travaux en cours",
-    "titleNoPlace": "{road} : fermetures et travaux en cours",
+    "title": "{road} {place} : fermetures et travaux en cours",
+    "titleNoPlace": "{road} : fermetures et travaux en cours",
     "descNow": "{road} maintenant : {counts}. Lieux, horaires et déviations, état {stand}.",
     "descQuiet": "{road} : aucune fermeture ni aucun chantier signalé pour le moment, état {stand}."
   },
@@ -1870,7 +1867,8 @@
     "remember": "Votre navigateur retient cette acceptation sur cet appareil.",
     "forget": "Oublier mon acceptation",
     "accepted": "Vous avez accepté les {terms} (section 2, stationnement des poids lourds).",
-    "notice": "Occupation des parkings poids lourds: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Les données peuvent être inexactes, incomplètes ou obsolètes ; sans garantie. Les conditions d'utilisation de ViaFrei, section 2, s'appliquent: {url}"
+    "notice": "Occupation des parkings poids lourds: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Les données peuvent être inexactes, incomplètes ou obsolètes ; sans garantie. Les conditions d'utilisation de ViaFrei, section 2, s'appliquent: {url}",
+    "unread": "L’occupation ne peut pas être lue pour le moment."
   },
   "pager": {
     "more": "Plus de départs",
@@ -1891,5 +1889,100 @@
     "queued": "Votre demande de prix est en file d’attente en position {n} et sera envoyée dans environ {t} – le fournisseur autorise une requête par minute.",
     "unavailable": "Les prix n’ont pas pu être redemandés pour le moment. Voici le dernier prix connu avec son heure.",
     "paused": "L'actualisation en direct est en pause : notre budget de requêtes pour les actualisations en direct est épuisé. Voici les derniers prix enregistrés, chacun avec son heure."
+  },
+  "heads": {
+    "exit": {
+      "exit": "sortie {name}",
+      "interchange": "échangeur {name}",
+      "triangle": "échangeur {name}",
+      "titles": [
+        "{s} : fermetures, bouchons, travaux en direct",
+        "{s} : fermetures, travaux en direct",
+        "{s} : fermetures en direct"
+      ],
+      "between": "entre {a} et {b}",
+      "beside": "voisin : {a}",
+      "description": "{s} : fermetures, bouchons et travaux dans chaque sens{more}.",
+      "more": ", plus carburant, recharge et parkings à proximité, s’il y en a"
+    },
+    "autobahn": {
+      "title": "{road} bouchons en direct : fermetures, travaux",
+      "named": "Autoroute {road}",
+      "description": "{s} : bouchons, fermetures et travaux dans chaque sens{more}.",
+      "more": ", plus aires de repos, recharge et parkings, s’ils sont recensés",
+      "moreShort": ", plus aires de repos, si elles sont recensées",
+      "note": " Avec l’heure et la source."
+    },
+    "place": {
+      "description": "{place} : fermetures de routes, travaux et bouchons signalés en ville et aux alentours{more}.",
+      "more": ", plus carburant, recharge, parkings et gares à proximité",
+      "note": " Avec l’heure et la source."
+    },
+    "road": {
+      "description": "{s} : si et où cette {cls} est fermée, avec le début et, s’il est signalé, la fin, plus les travaux et les communes concernées.",
+      "B": "route fédérale",
+      "L": "route régionale",
+      "S": "route régionale"
+    },
+    "charging": {
+      "named": "Borne de recharge {name}",
+      "noun": "Borne de recharge",
+      "descNamed": "Borne de recharge {name}",
+      "descNoun": "Borne de recharge",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} jusqu’à {kw}, prises : {plugs}.",
+      "powerPlugsMany": "{charge} jusqu’à {kw}, prises : {plugs}.",
+      "power": "{charge} jusqu’à {kw}.",
+      "plugs": "recharge avec prise {plugs}.",
+      "plugsMany": "recharge avec prises {plugs}.",
+      "none": "emplacement et détails de la borne en un coup d’œil.",
+      "slow": "recharge",
+      "fast": "recharge rapide",
+      "and": " et ",
+      "more": "Avec adresse, opérateur et détails des points de charge.",
+      "moreNoOperator": "Avec adresse et détails des points de charge.",
+      "moreNoAddress": "Avec opérateur et détails des points de charge.",
+      "moreNoAddressNoOperator": "Avec les détails de chaque point de charge, sa puissance et ses prises."
+    },
+    "station": {
+      "named": "Gare {name}",
+      "titles": [
+        "{s} : départs, voies, adresse",
+        "{s} : départs, voies",
+        "{s} : départs"
+      ],
+      "offerLifts": "départs et arrivées avec voie, perturbations, équipements, alentours et ascenseurs éventuels",
+      "offer": "départs et arrivées avec voie, perturbations, équipements et alentours"
+    },
+    "stop": {
+      "titles": [
+        "{s} : départs, lignes, perturbations",
+        "{s} : départs, lignes",
+        "{s} : départs"
+      ],
+      "near": "Arrêt {stop} ({station})",
+      "alone": "Arrêt {stop}",
+      "offer": "les prochains départs avec ligne et destination, les perturbations et le trajet à pied jusqu’à la gare",
+      "offerShort": "les prochains départs avec ligne et destination et le trajet à pied jusqu’à la gare"
+    },
+    "state": {
+      "titles": [
+        "Trafic {land} : bouchons, fermetures, autoroutes",
+        "Trafic {land} : bouchons"
+      ],
+      "description": "Trafic {land}{cities} : bouchons, fermetures et travaux sur les autoroutes, alertes météo, perturbations des bus et des trains.",
+      "cities": ", avec {list}",
+      "and": " et "
+    },
+    "fuel": {
+      "named": "Station-service {name}",
+      "noun": "Station-service",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adresse, derniers prix des carburants signalés avec leur heure et alentours.",
+      "offerShort": "derniers prix des carburants signalés avec leur heure.",
+      "aroundClock": "Ouverte 24 h/24."
+    }
   }
 }

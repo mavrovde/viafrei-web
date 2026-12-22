@@ -164,7 +164,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         const reload = homeReload(html);
         if (reload.noscript !== HOME_REFRESH_CONTENT || !reload.script) throw new Error(`${page}: the reload is gone (noscript refresh ${reload.noscript ?? "absent"}, script ${String(reload.script)}); the home reloads by ${HOME_REFRESH_CONTENT}`);
       }
-      // A run Lighthouse returns without every category is retried, at most twice per page — and said.
+      // A run Lighthouse returns without every category is retried, at most twice per page — and said. The usual cause is
+      // the tool's own NO_NAVSTART (a trace without the navigation's start), a fault of Lighthouse and not of a page: read
+      // 2026-12-22 over eight release runs it struck six, 1 to 5 attempts a run of at least 35, on changing pages.
+      // Three on one page leave 4 of 5 runs and "could not check": run that one job again, never lower RUNS.
       let attempts = 0;
       while (rs.length < RUNS && attempts < RUNS + 2) {
         attempts++;

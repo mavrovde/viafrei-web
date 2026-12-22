@@ -7,10 +7,12 @@
  * that is malformed or does not add up; robots.txt and the index name the same de and en files (the parted charging, fuel and stop files are `sitemaps-parts.test.ts`'s);
  * no fuel operation is asked and no Tankerkönig datum is written.
  */
+import { clearSiteApiCache } from "../src/home/from-api.js";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
-import { createApiCache } from "../src/api/cache.js";
+import { createApiCache, DEFAULT_RULE, SITE_CACHE_RULES } from "../src/api/cache.js";
+import { clearStationWarm, readStationIndex, warmStationIndex } from "../src/blocks/station-index.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearHeldExits, clearSitemapApiCache, exitEntriesOf, exitListed, warmExitCatalogue, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
 import { clearHeldSitemaps } from "../src/lib/sitemap-held.js";
 import { ALL_SITEMAPS, indexFiles, sitemapIndexXml } from "../src/site/sitemaps.js";
@@ -166,6 +168,7 @@ describe("every outcome of a list", () => {
     expect(sitemapApiCache("http://one.test")).toBe(sitemapApiCache("http://one.test"));
     expect(SITEMAP_API_TIMEOUT_MS).toBe(8_000);
     clearSitemapApiCache();
+    clearSiteApiCache();
   });
 });
 
@@ -177,6 +180,7 @@ describe("the sitemap routes", () => {
     m = createApiMock({ respond: { listCatalogue: (u) => respond(u) } });
     mocks.push(m);
     clearSitemapApiCache();
+    clearSiteApiCache();
     clearHeldSitemaps();
     clearHeldExits();
     vi.stubEnv("VIAFREI_API_URL", API_BASE);
@@ -186,6 +190,7 @@ describe("the sitemap routes", () => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     clearSitemapApiCache();
+    clearSiteApiCache();
     clearHeldSitemaps();
     clearHeldExits();
   });
@@ -231,6 +236,7 @@ describe("the sitemap routes", () => {
     const good = await body(stationsRoute(ctx("en")) as Promise<Response>);
     expect(good.status).toBe(200);
     clearSitemapApiCache();
+    clearSiteApiCache();
     respond = () => problem(503, "unavailable");
     const held = await body(stationsRoute(ctx("en")) as Promise<Response>);
     expect(held).toEqual({ status: 200, text: good.text, degraded: "1" });
@@ -250,6 +256,7 @@ describe("the sitemap routes", () => {
     expect(await exitListed(cache, "a1", "exit-1-hamburg-horn")).toBe(true);
     // the cache's copy gone (its day over, or a new list refused) and the catalogue failing
     clearSitemapApiCache();
+    clearSiteApiCache();
     respond = fail;
     const held = await body(exitsRoute(ctx("en")) as Promise<Response>);
     expect(held).toEqual({ status: 200, text: good.text, degraded: "1" });
@@ -263,9 +270,11 @@ describe("the sitemap routes", () => {
   it("a newer list a page read last is the one the exit file holds too, never the file's own older body", async () => {
     expect((await exitsRoute(ctx("en")) as Response).status).toBe(200);
     clearSitemapApiCache();
+    clearSiteApiCache();
     respond = catalogueReply({ ...ROWS, exits: [...ROWS.exits, { slug: "A3/exit-115-passau-nord", lastModified: null }] });
     expect(await exitListed(sitemapApiCache(API_BASE), "a3", "exit-115-passau-nord")).toBe(true);
     clearSitemapApiCache();
+    clearSiteApiCache();
     respond = () => problem(503, "unavailable");
     const held = await body(exitsRoute(ctx("en")) as Promise<Response>);
     expect(held.degraded).toBe("1");
@@ -288,6 +297,39 @@ describe("the sitemap routes", () => {
     // asked from every request of a process whose exit pages read the API (idempotent), the way the station list is
     const mw = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
     expect(mw).toMatch(/^  warmExitCatalogue\(env\.apiUrl\);$/mu);
+  });
+
+  it("cold start: the station catalogue is asked once from the first request, so a station page's short read finds it held", async () => {
+    clearStationWarm();
+    const cache = sitemapApiCache(API_BASE);
+    const reads = (): number => m.calls.filter((c) => c.url.pathname === "/v1/catalogue/stations").length;
+    warmStationIndex(cache, API_BASE);
+    warmStationIndex(cache, API_BASE);
+    await vi.waitFor(() => expect(reads()).toBeGreaterThan(0));
+    const asked = reads();
+    await vi.waitFor(async () => expect(await readStationIndex(cache, 1)).not.toBeNull());
+    expect(reads()).toBe(asked);
+    // the stations' sitemap and the index read the same address from the same cache: no second read of the list
+    expect(await readCatalogue(cache, "stations")).not.toBeNull();
+    expect(reads()).toBe(asked);
+    expect(readFileSync(new URL("../src/lib/sitemap-files.ts", import.meta.url), "utf8")).toContain('readCatalogue(siteApiCache(apiUrl), "stations")');
+    expect(readFileSync(new URL("../src/pages/sitemap-index.xml.ts", import.meta.url), "utf8")).toContain("readIndexDays(sitemapApiCache(env.apiUrl), siteApiCache(env.apiUrl))");
+    expect(SITE_CACHE_RULES["/v1/catalogue/{kind}"]).toEqual({ ...CATALOGUE_RULE, only: { kind: "stations" } });
+    const mw = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
+    expect(mw).toMatch(/^  warmStationIndex\(siteApiCache\(env\.apiUrl\), env\.apiUrl\);$/mu);
+  });
+
+  it("the site keeps the station catalogue for hours, the roads with a situation in force only for the default time", async () => {
+    let clock = 0;
+    const calls: string[] = [];
+    const site = createApiCache({ baseUrl: API_BASE, env: {}, rules: SITE_CACHE_RULES, now: () => clock, fetchImpl: (u, i) => (calls.push(new URL(String(u)).pathname), m.fetch(u, i)) });
+    const asks = (kind: string): number => calls.filter((p) => p === `/v1/catalogue/${kind}`).length;
+    for (const kind of ["stations", "roads"] as const) await readCatalogue(site, kind);
+    const before = [asks("stations"), asks("roads")];
+    clock = DEFAULT_RULE.freshMs + 1;
+    for (const kind of ["stations", "roads"] as const) await readCatalogue(site, kind);
+    await vi.waitFor(() => expect(asks("roads")).toBeGreaterThan(before[1]!));
+    expect(asks("stations")).toBe(before[0]);
   });
 
   it("another language answers 404 before the API is asked", async () => {

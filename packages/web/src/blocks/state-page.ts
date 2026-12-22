@@ -19,7 +19,8 @@
  * A read that fails says so in its card; nothing is guessed. No fuel figure is read or written (MF1): the fuel card is
  * a plain link to the fuel page.
  */
-import { esc, jumpLinks, landNameOf, pageDescription, PAGE_HEAD_COPY, raw, sectionHead, statusLamp, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import { pagedRows } from "../lib/card-rows.js";
+import { esc, jumpLinks, landNameOf, PAGE_HEAD_COPY, raw, sectionHead, statusLamp, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { standOf as answerStand, type Attribution } from "../home/germany-now.js";
 import { TAGS } from "../lib/dates.js";
@@ -28,9 +29,10 @@ import { motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { STATES, statePath } from "../site/states.js";
-import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditsOf, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { entryHtml, sourceNames, type Situation } from "./entry.js";
+import { stateHead } from "./heads.js";
+import { entryHtml, headlinedOf, ownHeadline, publishedHeadline, sourceNames, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { timelineHtml } from "./motorway-page.js";
 import { LIVE_MAP_READ_MS, STATE_LIVE_MAP_ID, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
@@ -116,13 +118,13 @@ const link = (href: string, text: string): string => `<a href="${esc(href)}" tra
 function foot(lang: Lang, r: BlockRead, families: ReadonlySet<string> | null): string {
   const list: Attribution[] = [];
   for (const a of r.meta.attribution) if ((families === null || families.has(a.family)) && !list.some((x) => x.text === a.text)) list.push(a);
-  return list.length === 0 ? "" : `<footer class="statepage__src">${sourcesFoot(lang, creditsOf(contextOf(lang, r), list))}</footer>`;
+  return list.length === 0 ? "" : `${staleSourcesHtml(lang, r, list)}<footer class="statepage__src">${sourcesFoot(lang, creditsOf(contextOf(lang, r), list))}</footer>`;
 }
 
 const AUTOBAHN = new Set(["autobahn", "bkg_gvisys"]);
 
 /** One situation of the answer, read for the page. */
-type Sit = { readonly id: string; readonly kind: string; readonly road: string; readonly family: string; readonly headline: string | null; readonly subtitle: string | null; readonly lengthM: number | null; readonly delayMin: number | null; readonly since: Date | null; readonly lat: number | null; readonly lon: number | null };
+type Sit = { readonly id: string; readonly kind: string; readonly road: string; readonly family: string; readonly headline: string | null; /** ViaFrei's own word where the publisher gave no headline, by the page's language. */ readonly own: (lang: Lang) => string | null; readonly subtitle: string | null; readonly lengthM: number | null; readonly delayMin: number | null; readonly since: Date | null; readonly lat: number | null; readonly lon: number | null };
 
 function situationsOf(r: BlockRead | null): readonly Sit[] {
   if (r === null || !isObj(r.data)) return [];
@@ -131,9 +133,10 @@ function situationsOf(r: BlockRead | null): readonly Sit[] {
     const road = str(x["road"]);
     const kind = str(x["kind"]);
     if (road === null || kind === null) return [];
+    const said = headlinedOf(x, kind);
     const from = Date.parse(str(isObj(x["validity"]) ? x["validity"]["from"] : null) ?? "");
     const at = isObj(x["location"]) ? x["location"] : {};
-    return [{ id: str(x["id"]) ?? "", kind, road, family: str(x["sourceFamily"]) ?? "", headline: str(x["headline"]), subtitle: str(x["subtitle"]), lengthM: num(x["lengthM"]), delayMin: num(x["delayMin"]), since: Number.isNaN(from) ? null : new Date(from), lat: num(at["lat"]), lon: num(at["lon"]) }];
+    return [{ id: str(x["id"]) ?? "", kind, road, family: str(x["sourceFamily"]) ?? "", headline: str(publishedHeadline(said)), own: (lang) => ownHeadline(lang, said), subtitle: str(x["subtitle"]), lengthM: num(x["lengthM"]), delayMin: num(x["delayMin"]), since: Number.isNaN(from) ? null : new Date(from), lat: num(at["lat"]), lon: num(at["lon"]) }];
   });
 }
 
@@ -164,7 +167,9 @@ export function longBlock(lang: Lang, r: BlockRead | null, now: Date): string {
   if (rows.length === 0) return "";
   const t = BLOCKS_COPY[lang].state;
   const items = rows.map((c) => {
-    const words = lang === "de" && c.headline !== null ? ` · <span lang="de">${esc(c.headline)}</span>` : "";
+    // the publisher's title on the German page; without one ViaFrei's own word, else the page's word for a closure
+    const own = c.headline === null ? (c.own(lang) ?? (lang === "de" ? BLOCKS_COPY[lang].entries.kinds.closure : null)) : null;
+    const words = own !== null ? ` · ${esc(own)}` : lang === "de" && c.headline !== null ? ` · <span lang="de">${esc(c.headline)}</span>` : "";
     const map = mapLink(lang, c.lat, c.lon);
     const mapPart = map === "" ? "" : ` · ${map}`;
     return `<li>${link(motorwayPath(lang, c.road), c.road)}${words} · ${esc(fill(t.since, { t: berlinWhen(lang, c.since!, now) }))}${mapPart}</li>`;
@@ -212,7 +217,12 @@ const whenOf = (lang: Lang, r: BlockRead, now: Date): string => {
 };
 const standOf = (lang: Lang, r: BlockRead, now: Date): string => fill(BLOCKS_COPY[lang].state.stand, { t: whenOf(lang, r, now) });
 
-const topKey = (severity: string, s: Sit): string => `${severity}|${s.road}|${s.headline ?? ""}`;
+/** An item's key of the "since your last visit" marks: a report without its publisher's title is told by its id and start, never by a word many share; null (no mark) when it has neither. */
+function topKey(severity: string, s: Sit): string | null {
+  const untitled = s.id === "" && s.since === null ? null : `${s.id}|${s.since?.toISOString() ?? ""}`;
+  const name = s.headline ?? untitled;
+  return name === null ? null : `${severity}|${s.road}|${name}`;
+}
 
 /** The top items of the roads: the Autobahn closures, the longest jams with their delay, the first roadworks. */
 function roadTopItems(lang: Lang, reads: StateReads, now: Date): TopItem[] {
@@ -255,7 +265,7 @@ export function stateFirstHtml(lang: Lang, code: string, reads: StateReads, now:
   const jumps: JumpLink[] = [
     { target: "state-traffic", label: raw(esc(t.roads)), count: counts === null ? null : total(counts) },
     { target: "state-rail", label: raw(esc(t.rail)), count: null },
-    { target: "state-weather", label: raw(esc(t.weather)), count: warns === null ? null : warns.length },
+    { target: "state-weather", label: raw(esc(t.weather)), count: warns === null || (warns.length === 0 && reads.weather !== null && oldWarningsOf(reads.weather) !== null) ? null : warns.length },
     { target: "state-cities", label: raw(esc(t.cities)), count: cities },
     { target: "state-facts", label: raw(esc(t.facts)), count: null },
   ];
@@ -339,8 +349,8 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
   if (reads.jams === null) jams = `<h3>${esc(t.longestJams)}</h3><p class="statepage__failed">${esc(t.sectionFailed)}</p>`;
   else if (jamRows.length > 0) jams = `<h3>${esc(t.longestJams)}</h3><ol class="statepage__jams">${jamRows.join("")}</ol>`;
   const listed = roads.filter((r) => total(r) > 0).sort((a, b) => b.closures - a.closures || b.jams - a.jams || total(b) - total(a) || a.road.localeCompare(b.road, "de", { numeric: true }));
-  const roadItems = listed.map((r) => `<li>${link(motorwayPath(lang, r.road), r.road)} · ${esc(countsText(lang, r))}</li>`).join("");
-  const list = listed.length === 0 ? "" : `<h3>${esc(t.motorways)}</h3><ul class="statepage__roads">${roadItems}</ul>`;
+  const roadItems = listed.map((r) => `<li>${link(motorwayPath(lang, r.road), r.road)} · ${esc(countsText(lang, r))}</li>`);
+  const list = listed.length === 0 ? "" : `<h3>${esc(t.motorways)}</h3>${pagedRows(lang, roadItems, '<ul class="statepage__roads">')}`;
   return `${head}${summary}${jams}${timelineBlock(lang, reads.timeline ?? null)}${list}${weekBlock(lang, code, reads.week ?? null, now)}${longBlock(lang, reads.long ?? null, now)}${tail}`;
 }
 
@@ -477,12 +487,16 @@ export function railCard(lang: Lang, code: string, reads: StateReads, now: Date)
 }
 
 /** The DWD warnings in force in the Land, highest level first; none, stale and failed each said as itself. */
-export function weatherCard(lang: Lang, code: string, r: BlockRead | null): string {
+export function weatherCard(lang: Lang, code: string, r: BlockRead | null, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const head = `<section class="statepage__card" id="state-weather"><h2>${esc(t.weather)}</h2>`;
   const rows = warningsOf(r);
   if (r === null || rows === null) return `${head}<p class="statepage__failed">${esc(t.weatherFailed)}</p></section>`;
-  if (r.stale) return `${head}<p class="statepage__failed">${esc(t.weatherStale)}</p></section>`;
+  const old = oldWarningsOf(r);
+  const oldLine = old === null ? "" : `<p class="statepage__failed">${esc(t.weatherStale)}</p>`;
+  // a kept copy past its life lists nothing; warnings the API itself calls old stand under the sentence that says so
+  if (r.stale) return `${head}${oldLine}${staleHtml(lang, r, now)}</section>`;
+  if (old !== null && rows.length === 0) return `${head}${oldLine}${foot(lang, r, null)}</section>`;
   if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.weatherNone, { land: nameSpan(landName(lang, code)) })}</p>${foot(lang, r, null)}</section>`;
   const items = [...rows]
     .sort((a, b) => b.level - a.level)
@@ -490,7 +504,7 @@ export function weatherCard(lang: Lang, code: string, r: BlockRead | null): stri
       const event = lang === "de" && x.event !== null ? `<span lang="de">${esc(x.event)}</span> · ` : "";
       return `<li class="statepage__warn statepage__warn--${String(Math.min(4, x.level))}">${event}${esc(fill(t.weatherRow, { level: x.level, n: x.cells }))}</li>`;
     });
-  return `${head}<ul class="statepage__warnings">${items.join("")}</ul>${foot(lang, r, null)}</section>`;
+  return `${head}${oldLine}${pagedRows(lang, items, '<ul class="statepage__warnings">')}${foot(lang, r, null)}</section>`;
 }
 
 /** Charging, parking and lorries: where they stand instead (no figure per Land). */
@@ -517,7 +531,7 @@ const townLink = (lang: Lang, c: Town): string => (c.slug !== null && isPlaceSlu
 /** The largest towns, each with its lamp and counts; no card when the answer holds none. */
 export function citiesCard(lang: Lang, r: BlockRead | null): string {
   if (r === null || !isObj(r.data)) return "";
-  const towns = townsOf(r.data["cities"]);
+  const towns = townsOf(r.data["cities"]).map((x) => ({ ...x, lamp: x.lamp === null ? null : (lampOn(r, x.lamp) ?? "unknown") }));
   if (towns.length === 0) return "";
   const t = BLOCKS_COPY[lang].state;
   const words = PAGE_HEAD_COPY[lang].lamp;
@@ -530,7 +544,7 @@ export function citiesCard(lang: Lang, r: BlockRead | null): string {
   };
   const families = new Set(lamped ? ["bkg_gvisys", "autobahn"] : ["bkg_gvisys"]);
   const method = lamped ? `<p class="statepage__method">${esc(t.citiesNote)}</p>` : "";
-  return `<section class="statepage__card" id="state-cities"><h2>${esc(t.cities)}</h2><ul class="statepage__cities">${towns.map(row).join("")}</ul>${method}${foot(lang, r, families)}</section>`;
+  return `<section class="statepage__card" id="state-cities"><h2>${esc(t.cities)}</h2>${pagedRows(lang, towns.map(row), '<ul class="statepage__cities">')}${method}${foot(lang, r, families)}</section>`;
 }
 
 const CITY_STATES: ReadonlySet<string> = new Set(["02", "04", "11"]);
@@ -576,9 +590,10 @@ export function renderStatePage(lang: Lang, slug: string, reads: StateReads, now
  */
 export function stateHeadAttrs(lang: Lang, slug: string, code: string, roads: BlockRead): string {
   const land = landName(lang, code);
-  const title = `${fill(BLOCKS_COPY[lang].state.title, { land })} – ViaFrei`;
+  // the search head (`heads.ts`, seo-heads-spec 2026-12-22): the Land, its capital and largest towns; the H1 stays the page's
+  const { title, description } = stateHead(lang, code, land);
   return (
-    ` data-title="${esc(title)}" data-description="${esc(pageDescription(lang, { kind: "state", name: land }))}" data-robots="index, follow"` +
+    ` data-title="${esc(title)}" data-description="${esc(description)}" data-robots="index, follow"` +
     ` data-land="${esc(slug)}" data-land-name="${esc(land)}" data-lastmod="${dayOf(roads)}"`
   );
 }
@@ -595,7 +610,7 @@ export function renderStateFragment(lang: Lang, slug: string, code: string, read
     stateMapCard(lang, code, reads) +
     trafficCard(lang, code, reads, now) +
     railCard(lang, code, reads, now) +
-    weatherCard(lang, code, reads.weather) +
+    weatherCard(lang, code, reads.weather, now) +
     elsewhereCard(lang) +
     fuelCard(lang) +
     citiesCard(lang, reads.facts) +

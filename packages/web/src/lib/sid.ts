@@ -34,9 +34,9 @@ import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { SETTINGS } from "./settings.js";
 import type { ApiCache } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, contextOf, creditsOf, readBlock } from "../blocks/common.js";
+import { berlinWhen, contextOf, creditsOf, readBlock, type BlockRead } from "../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
-import { parkingRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
+import { lorryReportRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 import { cappedBody } from "./capped-body.js";
 import { SITE_ORIGIN } from "../site/endpoints.js";
 import { TERMS } from "../site/terms.js";
@@ -106,7 +106,7 @@ function gateHtml(lang: Lang, where: Where, ids: readonly string[]): string {
     `<p class="pcard__note"><strong>${esc(c.head)}</strong></p>` +
     `<p class="sid-gate__accept"><button type="button" class="sid-gate__btn" hidden>${esc(c.button)}</button> <span class="sid-gate__q">${withTerms(lang, c.accept)} ${esc(c.remember)}</span></p>` +
     `<noscript><p class="pcard__note">${esc(c.noScript)}</p></noscript>` +
-    `<div class="sid-gate__out" aria-live="polite" data-sid-loading="${esc(c.loading)}"></div>` +
+    `<div class="sid-gate__out" aria-live="polite" data-sid-loading="${esc(c.loading)}" data-sid-unread="${esc(c.unread)}"></div>` +
     `<p class="sid-gate__kept" hidden><a href="${esc(sidTermsPath(lang))}">${esc(c.terms)}</a> · <button type="button" class="sid-gate__forget">${esc(c.forget)}</button></p>` +
     `</div>`
   );
@@ -138,8 +138,8 @@ async function fieldsOf(req: Request): Promise<Fields | null> {
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** A reading that says something: a free count or a state (an empty reading is no figure, never a zero). */
-const hasFigure = (o: unknown): boolean => isObj(o) && ((typeof o["free"] === "number" && Number.isFinite(o["free"])) || (typeof o["state"] === "string" && o["state"] !== ""));
+/** A reading that says something: a free count, a percentage or a state (an empty reading is no figure, never a zero). */
+const hasFigure = (o: unknown): boolean => isObj(o) && ((typeof o["free"] === "number" && Number.isFinite(o["free"])) || (typeof o["percent"] === "number" && Number.isFinite(o["percent"])) || (typeof o["state"] === "string" && o["state"] !== ""));
 
 /**
  * The condition note beside the figures, verbatim as the data steward's ruling on #54 words it (the source register's
@@ -174,10 +174,21 @@ function readingAt(lang: Lang, occ: unknown, now: Date): string {
  * The fragment after the click: the asked sites' figures, each with its reading time, the ruling's condition note verbatim with the link to section 2, the
  * licence notice (`sidPurposeHtml`: no figure is written without the two), their source lines. No figure: an empty block, nothing shown (no zero, no line saying so: #54 AC6).
  */
-export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string, now: Date = new Date()): string {
-  const lines = rows.filter((x) => hasFigure(x["occupancy"])).map((x) => parkingRow(lang, "lorry", x).replace(/<\/li>$/u, `${readingAt(lang, x["occupancy"], now)}</li>`));
+export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string, now: Date = new Date(), purpose: readonly string[] = []): string {
+  const lines = rows.filter((x) => hasFigure(x["occupancy"])).map((x) => lorryReportRow(lang, x).replace(/<\/li>$/u, `${readingAt(lang, x["occupancy"], now)}</li>`));
   if (lines.length === 0) return `<div class="sid-figures"></div>`;
-  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence">${sidNoteHtml(lang)}</p>${sidPurposeHtml(lang)}${credits}</div>`;
+  // viafrei-api #111 K5 B5: the provider's purpose note as the API delivers it (German on a German page, English on
+  // every other, so it is marked with its own language there); one the credit lines already carry is not said twice
+  const noteLang = lang === "de" ? "" : ` lang="en"`;
+  const notes = [...new Set(purpose)].filter((n) => n.trim() !== "" && !credits.includes(esc(n))).map((n) => `<p class="pcard__note"${noteLang}>${esc(n)}</p>`).join("");
+  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence">${sidNoteHtml(lang)}</p>${sidPurposeHtml(lang)}${notes}${credits}</div>`;
+}
+
+/** The purpose notes the answer states for the families of `rows` (`meta.notesByFamily`, verbatim); none from an API that states none. */
+function purposeNotesOf(r: BlockRead, rows: readonly Readonly<Record<string, unknown>>[]): string[] {
+  const also = (x: Readonly<Record<string, unknown>>): readonly unknown[] => (Array.isArray(x["alsoSourceFamilies"]) ? (x["alsoSourceFamilies"] as readonly unknown[]) : []);
+  const families = new Set(rows.flatMap((x): unknown[] => [x["sourceFamily"], ...also(x)]).filter((f): f is string => typeof f === "string"));
+  return [...families].flatMap((f) => r.meta.notesByFamily[f]?.purpose ?? []);
 }
 
 export type SidOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
@@ -202,7 +213,7 @@ export async function sidRoute(req: Request, o: SidOptions): Promise<Response> {
   const rows = r.data.filter(isObj).filter((x) => asked.has(String(x["id"])) && x["termsRequired"] !== true);
   const families = new Set(rows.map((x) => x["sourceFamily"]));
   const credits = creditsOf(contextOf(f.lang, r), r.meta.attribution.filter((a) => families.has(a.family)));
-  return new Response(sidFiguresHtml(f.lang, rows, credits), { status: 200, headers: { ...SID_HEADERS } });
+  return new Response(sidFiguresHtml(f.lang, rows, credits, new Date(), purposeNotesOf(r, rows)), { status: 200, headers: { ...SID_HEADERS } });
 }
 
 /**
@@ -280,9 +291,11 @@ function load(g, accept, auto) {
     var held = auto || keep(accept);
     if (held) { question(g, false); forgetShown(g, true); }
     if (!auto && held) scan();
-  }).catch(function () {
+  }).catch(function (e) {
     clearTimeout(timer);
-    out.textContent = "";
+    // api #111 K2, web #54 criterion 4: a read that failed or ran past its deadline says so in one quiet line of the card,
+    // no banner; a refused acceptance (403) says nothing
+    out.textContent = e && e.message === "403" ? "" : out.getAttribute("data-sid-unread") || "";
     b.disabled = false;
     b.hidden = false;
     g.removeAttribute("aria-busy");

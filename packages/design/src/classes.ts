@@ -25,8 +25,6 @@ export const C = {
   tileFoot: "tile__foot",
   tileSub: "tile__sub",
   tilePanels: "tile__panels",
-  tileFold: "tile__fold",
-  tileFoldSummary: "tile__fold-summary",
   factLine: "fact__line",
   factText: "fact__text",
   age: "age",

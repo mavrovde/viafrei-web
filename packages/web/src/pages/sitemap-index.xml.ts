@@ -8,6 +8,7 @@
  */
 import type { APIRoute } from "astro";
 import { readEnv } from "../lib/env.js";
+import { siteApiCache } from "../home/from-api.js";
 import { readIndexDays, sitemapApiCache } from "../lib/sitemap-api.js";
 import { allPartFiles } from "../lib/sitemap-parts.js";
 import { XML_HEADERS, indexFiles, sitemapIndexXml } from "../site/sitemaps.js";
@@ -15,6 +16,6 @@ import { XML_HEADERS, indexFiles, sitemapIndexXml } from "../site/sitemaps.js";
 export const GET: APIRoute = async () => {
   const env = readEnv();
   // viafrei-web#13: dates the files from the API's catalogue (the same cache as the files')
-  const [d, parts] = await Promise.all([readIndexDays(sitemapApiCache(env.apiUrl)), allPartFiles(env.apiUrl)]);
+  const [d, parts] = await Promise.all([readIndexDays(sitemapApiCache(env.apiUrl), siteApiCache(env.apiUrl)), allPartFiles(env.apiUrl)]);
   return new Response(sitemapIndexXml([...indexFiles(d.exits, d.stations, d.roads, d.states), ...parts]), { headers: XML_HEADERS });
 };

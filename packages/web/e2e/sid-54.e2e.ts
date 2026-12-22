@@ -6,7 +6,7 @@
  *  - AC2: before the click, no request for occupancy leaves the page (none to `/fragment/sid`, no read with
  *    `accept_terms`) and no figure is shown; without script the button stays hidden and nothing is asked;
  *  - AC3: after the click, the figures stand with the API's SID source line and the data steward's condition note;
- *  - AC4: a failed read leaves the card as it was, with no error text and no banner, and the button can be pressed again;
+ *  - AC4: a failed read leaves the card as it was, with one quiet line in the card (api #111 K2) and no banner, and the button can be pressed again;
  *  - AC5: at 375 px, by keyboard (the button in the tab order, pressed with Enter), in all 22 languages, no
  *    horizontal scroll before or after;
  *  - AC6: an accepted read with no reading shows nothing: no zero, no line saying so.
@@ -19,7 +19,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { SID_CREDIT, SID_SITES, type SidMode } from "./api-world-sid.js";
+import { SID_CREDIT, SID_PURPOSE, SID_SITES, type SidMode } from "./api-world-sid.js";
+import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
+import { percentText } from "../src/blocks/place-cards.js";
 import { startShell } from "./server.js";
 
 const PORT = 8869;
@@ -106,12 +108,14 @@ describe("#54 AC2: nothing is asked or shown before the acceptance", () => {
   });
 });
 
-describe("#54 AC2, AC5 at a desktop width: the folded card keeps its consent step in view", () => {
-  it("1200 px: the road desk folds the parking card, the button stays visible, pressed by keyboard it shows the figures with their reading time", async () => {
+describe("#54 AC2, AC5 at a desktop width: the card stands with its rows and its consent step in view", () => {
+  it("1200 px: the parking card stands open, the button visible, pressed by keyboard it shows the figures with their reading time", async () => {
     sid.mode = "figures";
     const { ctx, page, asked } = await open("de", 1200);
-    // the desk script folds the card from 1024 px; the step and what it brings stand outside the fold
-    await page.locator("#mwk-parking[data-desk='folded']").waitFor({ state: "attached" });
+    // a card with rows is not folded by the desk script (owner 2026-12-22)
+    await page.locator(".desk[data-desk-on]").waitFor({ state: "attached" });
+    expect(await page.locator("#mwk-parking").getAttribute("data-desk")).toBeNull();
+    expect(await page.locator("#mwk-parking li").first().isVisible()).toBe(true);
     await page.locator(BUTTON).waitFor({ state: "visible" });
     expect(asked).toEqual([]);
     await pressByKeyboard(page);
@@ -141,6 +145,17 @@ describe("#54 AC3, AC5: accepted by keyboard at 375 px, in every language", () =
       expect(s.figures, lang).toBe(SID_SITES.length);
       expect(s.hidden, `${lang}: the button goes once the figures stand`).toBe(true);
       for (const site of SID_SITES) expect(s.text, lang).toContain(site.name);
+      // api #111 A1: per site the published percentage in the language's own form, the status word and the static capacity, labelled
+      const p = BLOCKS_COPY[lang].place.parking;
+      for (const site of SID_SITES) {
+        expect(s.text, lang).toContain(fill(p.pctShare, { p: percentText(lang, site.percent) }));
+        expect(s.text, lang).toContain(site.state === "filling" ? p.stFilling : p.stFree);
+        expect(s.text, lang).toContain(fill(p.capStatic, { n: site.capacity }));
+        // no free-space figure: the free words are not written for any count
+        expect(s.text, lang).not.toContain(fill(p.free, { n: site.free }));
+      }
+      // the provider's purpose note as the API delivers it, once
+      expect(s.text.split(SID_PURPOSE).length - 1, lang).toBe(1);
       // the API's SID attribution line, whole, as its link to the provider's conditions
       expect(await page.locator(`${OUT} .sid-figures p.credit a`).first().textContent(), lang).toBe(SID_CREDIT.text);
       // the ruling's condition note: the source, section 2 and the terms' link written out (de and en byte for byte in the unit test)
@@ -158,8 +173,31 @@ describe("#54 AC3, AC5: accepted by keyboard at 375 px, in every language", () =
   });
 });
 
-describe("#54 AC4: a failed read shows the page without occupancy and without an error", () => {
-  it("the output empty, no banner, the button pressable again", async () => {
+describe("an API that still answers the earlier shape (a free count, no percent): the row as before", () => {
+  it("the figures as they were written, none of the new words", async () => {
+    sid.mode = "old";
+    try {
+      const { ctx, page } = await open("de", 375);
+      await pressByKeyboard(page);
+      const s = await settled(page);
+      const p = BLOCKS_COPY.de.place.parking;
+      expect(s.figures).toBe(SID_SITES.length);
+      for (const site of SID_SITES) {
+        expect(s.text).toContain(fill(p.free, { n: site.free }));
+        expect(s.text).not.toContain(fill(p.capStatic, { n: site.capacity }));
+      }
+      expect(s.text).not.toContain(p.stFilling);
+      expect(s.text).not.toContain(SID_PURPOSE);
+      await ctx.close();
+    } finally {
+      sid.mode = "figures";
+    }
+  });
+});
+
+
+describe("#54 AC4: a failed read shows the page without occupancy, with one quiet line in the card and no banner (api #111 K2)", () => {
+  it("the one line in the output, no banner, the button pressable again", async () => {
     sid.mode = "fail";
     try {
       const { ctx, page, asked } = await open("en", 375);
@@ -167,7 +205,7 @@ describe("#54 AC4: a failed read shows the page without occupancy and without an
       await pressByKeyboard(page);
       const s = await settled(page);
       expect(asked.length).toBe(1);
-      expect(s).toMatchObject({ text: "", figures: 0, busy: null, disabled: false, hidden: false });
+      expect(s).toMatchObject({ text: "The occupancy cannot be read at the moment.", figures: 0, busy: null, disabled: false, hidden: false });
       expect(await page.locator("[role=alert], .motorway__error").count()).toBe(alerts);
       expect(await noHorizontalScroll(page)).toBe(true);
       await ctx.close();

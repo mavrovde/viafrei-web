@@ -49,6 +49,7 @@
     "cta": "Všechna nádraží ({n})"
   },
   "sources": {
+    "old": "Stav {t}, může být neaktuální",
     "credits": "Data: {list}",
     "creditsMore": "Zdroje a licence"
   },
@@ -193,14 +194,11 @@
       "warning": "Varování"
     },
     "seo": {
-      "title": "Kolona {road} Německo: doprava, uzavírky, mapa – ViaFrei",
-      "endsLands": "Doprava {road} v Německu živě: kolony, uzavírky a práce na silnici na mapě, plánované uzavírky, odpočívadla, nabíječky a zákaz jízdy kamionů.",
       "plain": "Doprava {road} v Německu živě: kolony, uzavírky a práce na silnici na mapě, plánované uzavírky, odpočívadla, nabíječky a zákaz jízdy kamionů.",
       "now": "Teď hlášeno na {road}: {counts} ({stand}).",
       "quiet": "Na {road} teď není nic hlášeno ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: kolony, stavby, uzavírky teď – ViaFrei",
       "plain": "{road} {exit}: uzavírky, kolony a stavby u této křižovatky, živě od provozovatele dálnic.",
       "introNow": "{junction} ({road}) – teď hlášeno: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – momentálně nic nehlášeno ({stand}).",
@@ -308,6 +306,7 @@
         "away": "{km} odsud"
       },
       "sight": {
+        "word": "Omezený přehled",
         "autobahnStale": "Omezený přehled: hlášení Autobahn GmbH mohou být zastaralá (stav {t})",
         "autobahnMissing": "Omezený přehled: hlášení Autobahn GmbH teď nelze načíst"
       }
@@ -1029,7 +1028,11 @@
       "near": {
         "osm": "Poblíž podle OpenStreetMap (vzdušnou čarou): {list}",
         "charger": "Poblíž (vzdušnou čarou): {list}"
-      }
+      },
+      "stFree": "volná místa",
+      "stFilling": "plní se",
+      "capStatic": "{n} míst pro nákladní vozy (stálá kapacita, ne aktuální hodnota)",
+      "pctShare": "obsazeno na {p}"
     },
     "stations": {
       "here": "toto nádraží",
@@ -1773,9 +1776,6 @@
     "unavailable": "Dopravní hlášení se teď nepodařilo přečíst."
   },
   "energy": {
-    "chargingTitle": "{name} v {town}: nabíjecí stanice",
-    "chargingTitleNoTown": "{name}: nabíjecí stanice",
-    "chargingDescription": "Nabíjecí stanice {name}, {address}: každý nabíjecí bod s konektorem a výkonem a, kde jej provozovatel zveřejňuje, jeho stav.",
     "chargingLead": "Nabíjecí stanice s každým nabíjecím bodem: konektor, výkon a stav, pokud jej provozovatel zveřejňuje.",
     "address": "Adresa",
     "operator": "Provozovatel",
@@ -1795,9 +1795,6 @@
     "staleOnly": "stav z {t} — možná zastaralý",
     "type2": "Typ 2",
     "stand": "stav {t}",
-    "fuelTitle": "{name} v {town}: čerpací stanice",
-    "fuelTitleNoTown": "{name}: čerpací stanice",
-    "fuelDescription": "Čerpací stanice {name}, {address}: adresa, naposledy hlášené ceny pohonných hmot s časem, nabíjecí stanice a dálniční sjezd v okolí.",
     "fuelLead": "Čerpací stanice s adresou, naposledy hlášenými cenami a tím, co je v okolí.",
     "prices": "Ceny pohonných hmot",
     "loading": "Načítání cen …",
@@ -1927,7 +1924,8 @@
     "remember": "Váš prohlížeč si souhlas na tomto zařízení zapamatuje.",
     "forget": "Zapomenout můj souhlas",
     "accepted": "Souhlasili jste s {terms} (oddíl 2, parkování nákladních vozidel).",
-    "notice": "Obsazenost parkovišť pro nákladní vozidla: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Údaje mohou být nepřesné, neúplné nebo zastaralé; bez záruky. Platí podmínkami použití ViaFrei, oddíl 2: {url}"
+    "notice": "Obsazenost parkovišť pro nákladní vozidla: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Údaje mohou být nepřesné, neúplné nebo zastaralé; bez záruky. Platí podmínkami použití ViaFrei, oddíl 2: {url}",
+    "unread": "Obsazenost teď nelze načíst."
   },
   "pager": {
     "more": "Další odjezdy",
@@ -1948,5 +1946,100 @@
     "queued": "Váš dotaz na ceny čeká ve frontě na pozici {n} a bude odeslán asi za {t} – poskytovatel povoluje jeden dotaz za minutu.",
     "unavailable": "Ceny se teď nepodařilo znovu zjistit. Zde je poslední známý stav s časem.",
     "paused": "Živá aktualizace je pozastavena: náš rozpočet dotazů na živé aktualizace je vyčerpán. Zde jsou poslední uložené ceny, každá se svým časem."
+  },
+  "heads": {
+    "exit": {
+      "exit": "sjezd {name}",
+      "interchange": "křižovatka {name}",
+      "triangle": "křižovatka {name}",
+      "titles": [
+        "{s}: uzavírky, kolony, práce nyní",
+        "{s}: uzavírky, práce nyní",
+        "{s}: uzavírky nyní"
+      ],
+      "between": "úsek {a} – {b}",
+      "beside": "vedle: {a}",
+      "description": "{s}: uzavírky, kolony a práce na silnici v každém směru{more}.",
+      "more": ", k tomu tankování, nabíjení a parkování poblíž, pokud jsou"
+    },
+    "autobahn": {
+      "title": "{road} kolony nyní: uzavírky, práce",
+      "named": "Dálnice {road}",
+      "description": "{s}: kolony, uzavírky a práce na silnici v každém směru{more}.",
+      "more": ", k tomu odpočívky, nabíjení a parkování, pokud jsou evidovány",
+      "moreShort": ", k tomu odpočívky, pokud jsou evidovány",
+      "note": " S časem a zdrojem údajů."
+    },
+    "place": {
+      "description": "{place}: hlášené uzavírky silnic, práce na silnici a kolony ve městě a okolí{more}.",
+      "more": ", k tomu tankování, nabíjení, parkování a nádraží poblíž",
+      "note": " S časem a zdrojem údajů."
+    },
+    "road": {
+      "description": "{s}: zda a kde je tato {cls} uzavřena, se začátkem a, je-li hlášen, koncem, k tomu práce na silnici a dotčená místa.",
+      "B": "spolková silnice",
+      "L": "zemská silnice",
+      "S": "zemská silnice"
+    },
+    "charging": {
+      "named": "Nabíjecí stanice {name}",
+      "noun": "Nabíjecí stanice",
+      "descNamed": "Nabíjecí stanice {name}",
+      "descNoun": "Nabíjecí stanice",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} až {kw}, konektory: {plugs}.",
+      "powerPlugsMany": "{charge} až {kw}, konektory: {plugs}.",
+      "power": "{charge} až {kw}.",
+      "plugs": "nabíjení s konektorem {plugs}.",
+      "plugsMany": "nabíjení s konektory {plugs}.",
+      "none": "poloha a údaje nabíjecí stanice na jednom místě.",
+      "slow": "nabíjení",
+      "fast": "rychlé nabíjení",
+      "and": ", ",
+      "more": "S adresou, provozovatelem a údaji nabíjecích bodů.",
+      "moreNoOperator": "S adresou a údaji nabíjecích bodů.",
+      "moreNoAddress": "S provozovatelem a údaji nabíjecích bodů.",
+      "moreNoAddressNoOperator": "S údaji o každém nabíjecím bodu, jeho výkonu a konektorech."
+    },
+    "station": {
+      "named": "Nádraží {name}",
+      "titles": [
+        "{s}: odjezdy, koleje, adresa",
+        "{s}: odjezdy, koleje",
+        "{s}: odjezdy"
+      ],
+      "offerLifts": "odjezdy a příjezdy s kolejí, mimořádnosti, vybavení, okolí a výtahy, pokud jsou",
+      "offer": "odjezdy a příjezdy s kolejí, mimořádnosti, vybavení a okolí"
+    },
+    "stop": {
+      "titles": [
+        "{s}: odjezdy, linky, mimořádnosti",
+        "{s}: odjezdy, linky",
+        "{s}: odjezdy"
+      ],
+      "near": "Zastávka {stop} (poblíž: {station})",
+      "alone": "Zastávka {stop}",
+      "offer": "nejbližší odjezdy s linkou a cílem, hlášení o mimořádnostech a cesta pěšky na stanici",
+      "offerShort": "nejbližší odjezdy s linkou a cílem a cesta pěšky na stanici"
+    },
+    "state": {
+      "titles": [
+        "{land}: doprava nyní, kolony, uzavírky, dálnice",
+        "{land}: doprava, kolony, uzavírky"
+      ],
+      "description": "{land}{cities}, dopravní situace: kolony, uzavírky a práce na dálnicích, výstrahy před počasím, poruchy u autobusů a vlaků.",
+      "cities": " ({list})",
+      "and": ", "
+    },
+    "fuel": {
+      "named": "Čerpací stanice {name}",
+      "noun": "Čerpací stanice",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adresa, naposledy hlášené ceny pohonných hmot s časem a okolí.",
+      "offerShort": "naposledy hlášené ceny pohonných hmot s časem.",
+      "aroundClock": "Otevřeno nonstop."
+    }
   }
 }

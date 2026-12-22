@@ -44,7 +44,7 @@ function metres(a, b, c, d) {
 }
 function station(r, h) {
   var c = r.at.slice(3).split(",").map(Number), f = fold(r.label), m;
-  var re = /<a class="place-opt" href="\\/[a-z]{2}\\/station\\/([a-z0-9][a-z0-9-]{0,89})" data-at="pt:(-?[0-9.]+),(-?[0-9.]+)" data-kind="station"><span class="place-opt__name"[^>]*>([^<]{1,120})<\\/span>/g;
+  var re = /<a class="place-opt" href="\\/[a-z]{2}\\/station\\/([a-z0-9][a-z0-9-]{0,89})" data-at="pt:(-?[0-9.]+),(-?[0-9.]+)" data-kind="station"(?: data-g="[^"]+")?><span class="place-opt__name"[^>]*>([^<]{1,120})<\\/span>/g;
   while ((m = re.exec(h)) !== null) {
     var line = text(m[4]), name = line.split(", ")[0], n = fold(name), w = fold(line);
     if ((f === n || f === w || f.slice(-n.length - 1) === " " + n || f.slice(-w.length - 1) === " " + w) && metres(c[0], c[1], Number(m[2]), Number(m[3])) <= ${String(RECENT_STATION_M)}) return { k: "station", p: m[1], label: name };

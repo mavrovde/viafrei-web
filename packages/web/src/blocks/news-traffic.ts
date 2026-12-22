@@ -21,6 +21,7 @@
  * and the entry's own source lines from the answer's `meta.attribution`. No fuel operation is asked and no Tankerkönig
  * datum written.
  */
+import { pagedRows } from "../lib/card-rows.js";
 import { createHash } from "node:crypto";
 import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
@@ -31,6 +32,7 @@ import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { contextOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY } from "./copy.js";
+import { headlinedOf, ownHeadline, publishedHeadline, type Headlined } from "./entry.js";
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangFor } from "../api/client.js";
@@ -71,7 +73,10 @@ export type Closure = {
   /** `RoadSituation.eventKey`: the platform's own event key, the main app's permalink basis; null without one. */
   readonly key: string | null;
   readonly road: string | null;
+  /** The publisher's title; null when it gave none. */
   readonly headline: string | null;
+  /** The situation's headline as the API states it, for ViaFrei's own word (`ownHeadline`). */
+  readonly said: Headlined;
   readonly since: Date | null;
   readonly until: Date | null;
   readonly lat: number | null;
@@ -89,9 +94,10 @@ export function closuresOf(data: unknown): readonly Closure[] {
     const id = str(s["id"]);
     const family = str(s["sourceFamily"]);
     if (id === null || family === null || !NATIONAL_FAMILIES.has(family)) return [];
+    const said = headlinedOf(s, "closure");
     const v = isObj(s["validity"]) ? s["validity"] : {};
     const loc = isObj(s["location"]) ? s["location"] : {};
-    return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(s["headline"]), since: time(v["from"]), until: time(v["until"]), lat: num(loc["lat"]), lon: num(loc["lon"]), family }];
+    return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(publishedHeadline(said)), said, since: time(v["from"]), until: time(v["until"]), lat: num(loc["lat"]), lon: num(loc["lon"]), family }];
   });
 }
 
@@ -109,7 +115,8 @@ function metresBetween(a: { lat: number; lon: number }, b: { lat: number; lon: n
 function sameEvent(a: Closure, b: Closure): boolean {
   if (a.road === null || a.road !== b.road) return false;
   if (a.since === null || b.since === null || Math.abs(a.since.getTime() - b.since.getTime()) > SAME_EVENT_START_TOLERANCE_MS) return false;
-  if (normText(a.headline) === normText(b.headline)) return true;
+  // two closures without their publisher's words say nothing alike: only the place can tell them the same
+  if (normText(a.headline) !== "" && normText(a.headline) === normText(b.headline)) return true;
   if (a.family === b.family) return false;
   return a.lat !== null && a.lon !== null && b.lat !== null && b.lon !== null && metresBetween({ lat: a.lat, lon: a.lon }, { lat: b.lat, lon: b.lon }) <= SAME_EVENT_DISTANCE_M;
 }
@@ -213,7 +220,7 @@ export function renderNewsTraffic(lang: Lang, reads: NewsReads, now: Date): stri
   const items = announcementsOf(reads.pages.flatMap((p) => closuresOf(p.data)), now, (f) => byFamily.has(f));
   if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(c.none)}</p>`;
   const ctx = contextOf(lang, first);
-  return `<ul class="news-list news-traffic">${items.map((a) => entryHtml(lang, a, now, ctx, byFamily)).join("")}</ul>`;
+  return pagedRows(lang, items.map((a) => entryHtml(lang, a, now, ctx, byFamily)), '<ul class="news-list news-traffic">');
 }
 
 function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeof contextOf>, byFamily: ReadonlyMap<string, Attribution>): string {
@@ -222,14 +229,16 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
   const named = a.road;
   const ask = named === null ? c.askNoRoad : c.ask.replace("{road}", () => named);
   const words = whatOf(a.road, a.headline);
-  const what = lang === "de" && words !== null ? `<p class="news-entry__text">${esc(words)}</p>` : "";
+  const own = ownHeadline(lang, a.said);
+  const printed = lang === "de" && words !== null ? words : own;
+  const what = printed === null ? "" : `<p class="news-entry__text">${esc(printed)}</p>`;
   const germanOnly = lang !== "de" && words !== null && c.germanOnly !== "" ? `<p class="news-entry__note">${esc(c.germanOnly)}</p>` : "";
   const from = a.since;
   const since = from === null ? "" : ` · ${esc(c.since.replace("{t}", () => momentText(lang, from, now)))}`;
   // the entry's own lines: its publisher's, then each other publisher of its copies, once per licence (the main app's rule)
-  const own = byFamily.get(a.family);
-  const others = a.also.map((f) => byFamily.get(f)).filter((x): x is Attribution => x !== undefined && x.licence !== own?.licence);
-  const credits = [own, ...others].filter((x): x is Attribution => x !== undefined).map((x) => creditLine(ctx, x)).join("");
+  const publisher = byFamily.get(a.family);
+  const others = a.also.map((f) => byFamily.get(f)).filter((x): x is Attribution => x !== undefined && x.licence !== publisher?.licence);
+  const credits = [publisher, ...others].filter((x): x is Attribution => x !== undefined).map((x) => creditLine(ctx, x)).join("");
   return (
     `<li class="news-entry news-entry--traffic" id="${announcementId(a.key ?? a.id)}">` +
     `<p class="news-entry__meta"><span class="news-badge news-badge--traffic">${esc(c.badge)}</span> ` +

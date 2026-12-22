@@ -7,9 +7,10 @@
  */
 import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, foldLongCredits, showLabel, type BlockRead } from "./common.js";
+import { berlinWhen, DWD_WARNINGS_FAMILY, oldWarningsOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { t } from "../i18n/index.js";
+import { packed } from "../lib/card-pack.js";
 import { standOf } from "../home/germany-now.js";
 
 /** The freshness sign's shape by state (today's `FRESH_ICONS`): a symbol of the page's sprite (`iconSprite`). */
@@ -34,6 +35,16 @@ export function freshHtml(lang: Lang, r: BlockRead, now: Date, family?: string):
 }
 
 /**
+ * The freshness sign of a warnings card: that of the DWD's warnings when they are old (another weather source of the
+ * answer may be current), none when they are old and no instant is known (the card's sentence says it), else the answer's.
+ */
+export function warningsFreshHtml(lang: Lang, r: BlockRead, now: Date): string {
+  const old = oldWarningsOf(r);
+  if (old === null) return freshHtml(lang, r, now);
+  return old.at === null ? "" : freshHtml(lang, r, now, DWD_WARNINGS_FAMILY);
+}
+
+/**
  * One card in the contract `filterCardsOf` reads: header with the kind's icon (0.11.7's `cardHtml` head), the title, the
  * count and the freshness, then the body.
  */
@@ -43,7 +54,7 @@ export function cardHtml(lang: Lang, kind: string, title: string, n: number | nu
   const retry = o.retry === undefined ? "" : ` data-retry="${esc(o.retry.href)}" data-retry-waits="${o.retry.waitsMs.join(",")}"`;
   const attrs = `id="mwk-${kind}" aria-labelledby="mwk-${kind}-t"${o.nosnippet === true ? " data-nosnippet" : ""}${retry}`;
   const cls = [o.cls === undefined ? "pcard mwk" : `pcard mwk ${o.cls}`, ...(o.retry === undefined ? [] : ["mwk--retry"])].join(" ");
-  return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head">${kindIcon(kind)}<h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${foldLongCredits(lang, body + (o.foot ?? ""), showLabel(lang, title))}</section>`;
+  return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head">${kindIcon(kind)}<h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${body}${o.foot ?? ""}</section>`;
 }
 
 /** A card the browser asks again (`lib/motorway-retry.ts`): its fragment's address and the waits before each ask. */
@@ -157,7 +168,7 @@ export function layoutCardsHtml(lang: Lang, cards: readonly string[], checkedAt:
   const p = BLOCKS_COPY[lang].mw.panels;
   const checked = checkedAt === null ? "" : `<p class="mwk-quiet__checked"><time datetime="${esc(checkedAt.toISOString())}">${esc(fill(p.checked, { t: berlinWhen(lang, checkedAt, now) }))}</time></p>`;
   const html =
-    (grid.length === 0 ? "" : `<div class="place__cards mwk-grid" id="mw-cards">${grid.map((x) => x.html).join("")}</div>`) +
+    (grid.length === 0 ? "" : `<div class="place__cards mwk-grid" id="mw-cards">${packed(grid.map((x) => x.html), (i) => grid[i]!.kind === "closures" || grid[i]!.kind === "jams")}</div>`) +
     (ref.length === 0 ? "" : `<div class="mwk-ref" id="mw-ref"><p class="mwk-ref__t">${esc(p.refBlock)}</p>${ref.map((x) => x.html).join("")}</div>`) +
     (quiet.length === 0 ? "" : `<div class="mwk-quiet" id="mw-quiet"><p class="mwk-quiet__lead">${esc(p.quiet)}</p>${quiet.map(chipOf).join("")}${checked}</div>`);
   return { html, grid: grid.map((x) => x.kind), ref: ref.map((x) => x.kind), quiet: quiet.map((x) => x.kind) };

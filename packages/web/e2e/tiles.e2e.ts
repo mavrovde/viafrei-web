@@ -90,7 +90,7 @@ describe("tile embedding and isolation", () => {
         sourceFolds++;
         continue;
       }
-      expect(d.attrs["class"] ?? "", "a credit line folds only in a tile's fold").toMatch(/\bfold\b/u);
+      expect(d.attrs["class"] ?? "", "a credit line folds only in a tile's fold, or with its row in a list's next pages").toMatch(/\bfold\b|\bpcard__rest\b/u);
       expect(all(d, "summary .fold__sources").length, "its summary names the publishers").toBeGreaterThan(0);
     }
     const named = html.match(/<p class="sources__line">(?:(?!<\/p>)[\s\S])*?<span translate="no">[\s\S]*?<\/p>(?:<p class="credit[^"]*"[^>]*>[\s\S]*?<\/p>)*<details class="sources">/gu) ?? [];
@@ -515,7 +515,7 @@ describe("the shell", () => {
         for (const id of EMBEDDED_TILES) expect(await page.$(`#tile-${id}:not(.is-error)`), id).not.toBeNull();
         const credits = await page.$$eval(".tile .credit", (ps) =>
           ps.map((p) => {
-            const fold = p.closest("details.fold:not([open])");
+            const fold = p.closest("details:is(.fold, .pcard__rest):not([open])");
             if (fold === null) return p.getBoundingClientRect().height > 0 && p.closest("details:not([open])") === null;
             const line = fold.querySelector(":scope > summary .fold__sources");
             return line !== null && line.getBoundingClientRect().height > 0;
@@ -605,8 +605,8 @@ describe("the shell", () => {
         // 2.5.16 (owner 2026-11-06 "Raise limits", inside the 700 KB raw budget): 256 078 B (de) on Linux at 1a1f49f2b —
         // FS11's names line under each first block is the growth. The bound moves to 262 000 B.
         // 2.5.17 (#1180, the desktop dashboard): the desk script with the home's config (6 417 B inline: the minified
-        // `lib/desk.ts` and its fold/cap/move lists) and the heat strip's rows six to ten of each top list (`is-desk`,
-        // 1 616 B, hidden below 1024 px) — de measured 265 416 B on Linux (noble arm64) on these fragments. The bound
+        // `lib/desk.ts` and its fold/cap/move lists) and the heat strip's rows six to ten of each top list,
+        // 1 616 B) — de measured 265 416 B on Linux (noble arm64) on these fragments. The bound
         // moves to 268 000 B, inside the 700 KB raw budget; the gzip limit below is unchanged. Owner 2026-11-06 ("Raise to 268 KB"): the desk script stays inline, before first paint.
         console.log(`home raw html ${lang}: ${String(html.length)} B`);
         // owner 2026-11-08: home 268 654 B with the live-map loader (#1183)
@@ -748,7 +748,11 @@ describe("the shell", () => {
       const wp = await wide.newPage();
       await gotoSettled(wp, `http://127.0.0.1:${PORT}/de`);
       expect(await wp.$eval(".toolgroups", (e) => e.getBoundingClientRect().height)).toBeGreaterThan(100);
-      expect(await wp.$eval(".fold__summary", (e) => getComputedStyle(e).display)).toBe("none");
+      // from 601 px a fold stands open with no line of its own; from 1024 px the desk closes the ones without rows again (#1180)
+      const own = await wp.$$eval(".fold > .fold__summary", (es) => es.filter((e) => e.closest('[data-desk], .fold--on-sign, .lmap__homefold') === null).map((e) => getComputedStyle(e).display));
+      expect(own.filter((d) => d !== "none")).toEqual([]);
+      await wp.setViewportSize({ width: 800, height: 900 });
+      expect(await wp.$eval("#now .now__fold > .fold__summary", (e) => getComputedStyle(e).display)).toBe("none");
       await wide.close();
     } finally {
       shell.kill();

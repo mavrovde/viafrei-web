@@ -20,7 +20,7 @@ import { all } from "@viafrei/design/testing";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { FRAMES, VERIFIED_CRAWLER, cardsArrived } from "./cards-later.js";
+import { VERIFIED_CRAWLER, cardsArrived } from "./cards-later.js";
 import { startShell } from "./server.js";
 import { API, BEARER } from "../test/refresh-api.js";
 import { L10N_PACKS, appSource } from "../test/app-source.js";
@@ -115,14 +115,15 @@ describe("#1084 + #1065: the station page's HTML holds no fuel price either", ()
       });
     }
   }
-  it("an unverified crawler's browser (JavaScript on) on a station page: the cards' fragment answers its sentence, no price, nothing asked", async () => {
+  it("an approved crawler's browser the edge has not verified (JavaScript on) on a station page: the cards arrive, the fuel card says its sentence, no price, nothing asked", async () => {
     const ctx = await browser.newContext({ userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" });
     const page = await ctx.newPage();
     await page.goto(`${BASE}/en/station/koeln-hbf`, { waitUntil: "networkidle" });
-    await page.locator(FRAMES).evaluate((s) => s.scrollIntoView());
-    await page.waitForSelector("section#place-cards.is-error", { timeout: 5_000 });
-    expect(await page.locator(FRAMES).count()).toBe(0);
-    expect((await page.locator("section#place-cards.is-error .place__none").textContent())?.trim()).toBe("This source is not answering right now. We would rather show nothing than an old figure as a new one.");
+    // 0.20.1: a search engine never gets the 403 of the cards' fragment, proved by the edge or not; the prices stay a person's
+    await cardsArrived(page);
+    await page.locator("#pcard-fuel .pcard__fuelslot").scrollIntoViewIfNeeded();
+    await page.waitForSelector("#pcard-fuel .pcard__fuelout .place-fuel", { timeout: 2_000 });
+    expect(await page.locator("#pcard-fuel .pcard__fuelout").textContent()).toBe("The prices are shown only to a person viewing this page.");
     expect(await page.content()).not.toMatch(PRICE);
     await ctx.close();
     expect(mcp.refreshes).toEqual([]);

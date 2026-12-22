@@ -101,9 +101,12 @@ describe("#990: the home, one topic in one place", () => {
           const cells = Array.from(g.children).map((c) => c.getBoundingClientRect());
           const cols = getComputedStyle(g).gridTemplateColumns.split(" ").filter((x) => x !== "").length;
           const box = g.getBoundingClientRect();
-          // the columns the cells occupy: a column with no cell is the "empty space" of #990
-          const used = new Set(cells.map((c) => Math.round(c.left - box.left)));
-          return { cells: cells.map((c) => c.height), cols, used: used.size };
+          // the columns the cells occupy, a cell over two columns both: a column with no cell is the "empty space" of #990
+          const widths = getComputedStyle(g).gridTemplateColumns.split(" ").map(parseFloat).filter((x) => x > 0);
+          const gap = parseFloat(getComputedStyle(g).columnGap) || 0;
+          const middle = (i: number): number => box.left + widths.slice(0, i).reduce((sum, w) => sum + w + gap, 0) + widths[i]! / 2;
+          const used = widths.filter((_, i) => cells.some((c) => c.left < middle(i) && middle(i) < c.right));
+          return { cells: cells.map((c) => c.height), cols, used: used.length };
         }),
       );
       await page.close();

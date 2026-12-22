@@ -537,15 +537,22 @@ describe("the trimmed answers", () => {
       for (const re of [/\["sight"\]/u, /\.sight\b/u, /\.links\b/u, /\["links"\]/u, /meta(\?)?\.(terms|query)\b/u, /\["(terms|query)"\]/u, /roadForecast/u]) if (re.test(s)) hits.push(`${f} ${re.source}`);
     }
     // none an answer's: the contract's own query parameters (a type), the copy's words for sight (`mw.ampel.sight`,
-    // `c.sight`), the police coverage rows of the motorway page (`policeSight`, another operation's), and the place
+    // `c.sight`), the sight of a motorway's own conditions (another operation's, whole), the police coverage rows of the motorway page (`policeSight`, another operation's), and the place
     // card's look-ahead, sliced to its read
     expect(hits.sort()).toEqual([
       "api/client.ts \\[\"(terms|query)\"\\]",
       "blocks/motorway-along.ts \\[\"sight\"\\]",
+      "blocks/motorway-around.ts \\.sight\\b",
       "blocks/motorway-page.ts \\.sight\\b",
+      "blocks/place-cards.ts \\.sight\\b",
       "blocks/place-cards.ts roadForecast",
       "blocks/station-first.ts \\.sight\\b",
     ]);
+    // the two card files read the copy's words alone, never an answer's sight
+    for (const f of ["blocks/motorway-around.ts", "blocks/place-cards.ts"]) {
+      const owners = [...readFileSync(join(dir, f), "utf8").matchAll(/([\w.]+)\.sight\b/gu)].map((m) => m[1]);
+      expect(owners.filter((o) => o !== "c" && o !== "mw" && o !== "mw.ampel"), f).toEqual([]);
+    }
     expect(readFileSync(join(dir, "blocks/place-cards.ts"), "utf8")).toContain('arr(d["roadForecast"]).filter(isObj).slice(0, ROAD_FORECAST_READ)');
   });
 

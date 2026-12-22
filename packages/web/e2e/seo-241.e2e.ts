@@ -13,7 +13,7 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser } from "playwright";
 import { all } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { TITLE_MAX, DESCRIPTION_MAX, motorwayMeta } from "../src/site/meta.js";
+import { TITLE_MAX, DESCRIPTION_MAX } from "../src/site/meta.js";
 import { LCL_CREDIT } from "../src/site/lcl-credit.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { isSitemapLang, SITEMAP_LANGS } from "../src/site/sitemaps.js";
@@ -98,8 +98,8 @@ describe("an exit page's head (#1025), German and English", () => {
       expect(title.length, title).toBeLessThanOrEqual(TITLE_MAX);
       expect(description.length, description).toBeLessThanOrEqual(DESCRIPTION_MAX);
       expect(title).toMatch(/^A7 /);
-      // #1310 B2: the evergreen description leads with the junction, its road and Land, and carries nothing of the read
-      expect(description).toMatch(/^[^:(]+ \(A7, /);
+      // seo-heads-spec 2026-12-22: the evergreen description leads with the road and the exit, and carries nothing of the read
+      expect(description).toMatch(/^A7 [^:]+: /u);
       expect(description).not.toMatch(/Stand|\d{1,2}:\d{2}/);
       // the exit rule indexes it (a live item there): no index directive; `noarchive` exactly when its around block
       // carries the fuel card (#1188, the MTS-K terms), and nothing else
@@ -121,10 +121,11 @@ describe("an exit page's head (#1025), German and English", () => {
       const list = (ld["@graph"].find((n) => n["@type"] === "BreadcrumbList")!["itemListElement"] as { name: string; item: string }[]).map((x) => [x.item.slice(ORIGIN.length), x.name]);
       expect(list).toEqual(crumbs);
       const page = ld["@graph"].find((n) => n["@type"] === "WebPage")!;
-      // 2.4.1 review S3: the graph names the page by its title, and describes it by the motorway's own deck line — the
-      // live meta description (an Autobahn GmbH figure) never travels in the graph
-      expect([page["name"], page["description"]]).toEqual([title, motorwayMeta("A7", lang).description]);
-      expect(String(page["description"]).split("A7").join("")).not.toMatch(/\d/u);
+      // 2.4.1 review S3: the graph names and describes the page by its own head. The description is evergreen since
+      // #297 (master data alone), so no figure of the read travels in the graph: its only digits are the road's and those
+      // of the junctions' own names (the stand-in's junctions carry a number in theirs)
+      expect([page["name"], page["description"]]).toEqual([title, decode(description)]);
+      expect(String(page["description"]).split("A7").join("").replace(/Musterstadt-[\p{L}]+ \d+/gu, "")).not.toMatch(/\d/u);
       expect((page["isBasedOn"] as { creditText: string }).creditText).toContain("BASt");
       expect(page["isBasedOn"]).toMatchObject({ url: LCL_CREDIT.url, creator: { "@type": "Organization", name: LCL_CREDIT.creator.name } });
       const place = ld["@graph"].find((n) => n["@type"] === "Place")!;
@@ -139,7 +140,7 @@ describe("an exit page's head (#1025), German and English", () => {
   }
   it("an exit with nothing reported and no open facility is noindex, follow — still a page, still linked", async () => {
     const a61 = await get("/de/autobahn/a61");
-    const exits = linksOf("/de/autobahn/a61", /<ol class="motorway__junctions motorway__strip">[\s\S]*?<\/ol>/.exec(a61.body)?.[0] ?? "").filter((p) => /\/exit-/.test(p));
+    const exits = linksOf("/de/autobahn/a61", /<ol class="motorway__junctions motorway__strip"[^>]*>[\s\S]*?<\/ol>/.exec(a61.body)?.[0] ?? "").filter((p) => /\/exit-/.test(p));
     expect(exits.length).toBeGreaterThan(5);
     const bodies = await Promise.all(exits.slice(0, 12).map(async (p) => (await get(p)).body));
     // the exit rule's verdict, with `noarchive` added exactly where the fuel card stands (#1188): at least one exit is
@@ -241,7 +242,7 @@ describe("the crawl (#1026 § 5): from /de and /en, depth ≤ 3, no orphan", () 
       expect(unreached(required, reached)).toEqual([]);
       // every exit the A61's strip names was reached: the strip links each junction, so none is an orphan
       const a61 = await get(`/${lang}/autobahn/a61`);
-      const strip = linksOf(`/${lang}/autobahn/a61`, /<ol class="motorway__junctions motorway__strip">[\s\S]*?<\/ol>/.exec(a61.body)?.[0] ?? "").filter((p) => /\/exit-/.test(p));
+      const strip = linksOf(`/${lang}/autobahn/a61`, /<ol class="motorway__junctions motorway__strip"[^>]*>[\s\S]*?<\/ol>/.exec(a61.body)?.[0] ?? "").filter((p) => /\/exit-/.test(p));
       expect(strip.length).toBeGreaterThan(5);
       expect(unreached(strip, reached)).toEqual([]);
       // a planted orphan: a real exit address nothing links (a junction number no motorway of the fixture has) is NAMED

@@ -64,9 +64,8 @@ describe("#1032: the related motorways on the crossings card", () => {
       // the other page first, so its lamp is judged from a page this process holds (as a visit before would)
       await page.goto(`${BASE}${motorwayPath("de", "A2")}`, { waitUntil: "load" });
       await page.goto(`${BASE}${motorwayPath("de", "A7")}`, { waitUntil: "load" });
-      // the page opens at 1280 px, where the desktop dashboard (#1180) stands the crossings card as its head and one
-      // "alle N anzeigen" button: the visitor opens it before following a row, and so does the test
-      await page.click("#mwk-crossings > .desk__more");
+      // the page opens at 1280 px: a card with rows is never folded there (owner 2026-12-22), so its rows stand at once
+      expect(await page.locator("#mwk-crossings .mwrel__row").first().isVisible()).toBe(true);
       const rows = page.locator("#mwk-crossings .mwrel__row");
       const roads = await rows.locator("a.shield").allTextContents();
       expect(roads.length).toBeGreaterThan(0);

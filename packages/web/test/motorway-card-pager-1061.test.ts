@@ -14,6 +14,8 @@ import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
 const rows = (n: number): string[] => Array.from({ length: n }, (_, i) => `<li id="mw-pk${String(i)}">row ${String(i + 1)}<ul class="inner"><li>nested</li></ul></li>`);
 const card = (n: number, body = listMore("de", rows(n))): string => cardHtml("de", "parking", "Parken", n, "", `<p>lead</p>${body}<p class="foot">credits</p>`);
 const P: CardPaging = { lang: "de", road: "A7", exit: null, open: null };
+/** The rows kept for the list's line. */
+const kept = (html: string): string[] => [...html.matchAll(/<li id="mw-pk(\d+)" class="pcard__rest"/gu)].map((m) => m[1]!);
 const ids = (html: string): string[] => [...html.matchAll(/id="mw-pk(\d+)"/gu)].map((m) => m[1]!);
 
 describe("the motorway card pager (#1061)", () => {
@@ -29,22 +31,57 @@ describe("the motorway card pager (#1061)", () => {
     expect(cardListOf(cardHtml("de", "parking", "Parken", 0, "", "<p>none</p>"))).toBeNull();
   });
 
-  it("a card of more than 12 rows: the first 12, then the fold; the rest of the card kept; 12 or fewer as they were", () => {
+  it("a card of more than 12 rows holds the first 12, five of them in view, then the fold; the rest of the card kept", () => {
     const html = pageCard(card(30), P);
     expect(ids(html)).toEqual(Array.from({ length: 12 }, (_, i) => String(i)));
+    // owner 2026-12-22: five rows in view; the other seven stay in the HTML for every reader and open with the line
+    expect(kept(html)).toEqual(["5", "6", "7", "8", "9", "10", "11"]);
+    expect(first(html, "details.pcard__more--rows.pager")).not.toBeNull();
     expect(first(html, "details.pcard__more.pager")?.attrs["data-more"]).toBe("/fragment/more?card=parking&lang=de&road=A7&n=30&from=13");
-    expect(html).toContain("Nächste 12 (13–24 von 30)");
+    expect(html).toContain("Nächste 19 (6–24 von 30)");
     expect(els(html, 'a[href="?parking=2"]').map((e) => [e.attrs["rel"], text(e)])).toEqual([["nofollow", "Einträge 13–24 anzeigen"]]);
     expect(html).not.toContain("mwk__more");
     expect(els(html, "p").filter((e) => e.attrs["class"] === undefined).map(text)).toContain("lead");
     expect(els(html, "p.foot").map(text)).toEqual(["credits"]);
-    expect(pageCard(card(12), P)).toBe(card(12));
+  });
+
+  it("a card of 6 to 12 rows folds those after the fifth behind one line with no request; a shorter one stands as it was", () => {
+    const html = pageCard(card(12), P);
+    expect(ids(html)).toHaveLength(12);
+    expect(kept(html)).toEqual(["5", "6", "7", "8", "9", "10", "11"]);
+    expect(first(html, "details.pcard__more--rows summary")?.attrs["aria-controls"]).toBe("mwk-parking-rows");
+    expect(first(html, "ul#mwk-parking-rows")).not.toBeNull();
+    expect(text(first(html, "details.pcard__more--rows summary")!)).toBe("alle 12 anzeigen");
+    expect(html).not.toContain("data-more");
+    expect(pageCard(card(5), P)).toBe(card(5));
+    // read again, a paged card gives the same rows
+    expect(cardListOf(html)?.rows).toHaveLength(12);
+  });
+
+  it("a page with no steps (a stretch) and a card cut by the one read hold every row, those after the fifth behind a line with no request", () => {
+    const whole = pageCard(card(30), P, Infinity);
+    expect(ids(whole)).toHaveLength(30);
+    expect(kept(whole)).toHaveLength(25);
+    expect(whole).not.toContain("data-more");
+    expect(text(first(whole, "details.pcard__more--rows summary")!)).toBe("alle 30 anzeigen");
+    // the card's head counts 90, the read brought 30: the line says which it opens, never "all"
+    const cut = pageCard(card(30).replace('class="pcard mwk"', 'class="pcard mwk mwk--cut"').replace('value="30"', 'value="90"'), P);
+    expect(kept(cut)).toHaveLength(25);
+    expect(text(first(cut, "details.pcard__more--rows summary")!)).toBe("Nächste 25 (6–30 von 90)");
+  });
+
+  it("a list around the visitor's position keeps the row that says so in view, a page after it and as many rows before it", () => {
+    const you = [...rows(20).slice(0, 8), '<li class="mwk__you">hier</li>', ...rows(20).slice(8)];
+    const html = pageCard(card(20, `<ul class="pcard__list motorway__list mwk__road">${you.join("")}</ul>`), P, Infinity);
+    expect(kept(html)).toEqual(["0", "1", "2", "13", "14", "15", "16", "17", "18", "19"]);
+    expect(els(html, "li.mwk__you").map(text)).toEqual(["hier"]);
   });
 
   it("an exit page's fold names its exit; ?<card>=N opens that card's first N pages, the others stay paged", () => {
     expect(pageCard(card(30), { ...P, exit: "exit-1-a" })).toContain("&amp;exit=exit-1-a&amp;");
     const open = pageCard(card(30), { ...P, open: { kind: "parking", pages: 2 } });
     expect(ids(open).length).toBe(24);
+    expect(kept(open), "opened by its address: all in view").toEqual([]);
     expect(open).toContain("Nächste 6 (25–30 von 30)");
     expect(open).toContain('href="?parking=3"');
     expect(ids(pageCard(card(30), { ...P, open: { kind: "charging", pages: 2 } })).length).toBe(12);

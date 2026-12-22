@@ -44,6 +44,7 @@ import { placeAnswerFromApi } from "./place-api.js";
 import type { ApiCache } from "../api/cache.js";
 import { budgetLeft } from "./page-budget.js";
 import { SETTINGS } from "./settings.js";
+import { PLACE_FILL_SCOPE, signedAsk } from "./fragment-ask.js";
 
 export type FirstRenderOptions = {
   /** The site's API cache the cards and their live answers are read through. */
@@ -66,7 +67,7 @@ export type FirstRenderOptions = {
 export type FirstRender =
   | { readonly kind: "place"; readonly place: PlaceFragment; readonly fuel: FuelNote | null }
   /** The cards missed the deadline: `html` is the placeholder the filler fetches. */
-  | { readonly kind: "deferred"; readonly html: string; readonly fuel: FuelNote | null }
+  | { readonly kind: "deferred"; readonly html: string; readonly fuel: FuelNote | null; /** whether the cards' read was still running when the wait ended (late), not ended without cards (failed) */ readonly running: boolean }
   | { readonly kind: "missing" }
   /** #1070: the point is far from Germany: the page shows all of Germany. */
   | { readonly kind: "far" }
@@ -89,7 +90,8 @@ export function placeCardsPlaceholder(at: string, lang: Lang, o: CardsAsk): stri
   // person's (a reload, a script) leaves a placeholder that asks nothing either: `held`.
   // #1166: a place page's charging filter (`ev_*`) rides the fill too, so the cards that arrive late are the filtered ones.
   const body = { at, lang, how: asks ? o.how : HELD, ...(o.snap === true ? { snap: true as const } : {}), ...(typeof o.ev === "string" && o.ev !== "" ? { ev: o.ev } : {}) };
-  return placeFill(null, body, t(lang, "place.fuelUnavailable"), lang);
+  // the body is the server's own, so it carries the server's signature (`lib/fragment-ask.ts`)
+  return placeFill(null, { ...body, ...signedAsk(PLACE_FILL_SCOPE, [lang, at, o.snap === true ? "1" : "0"]) }, t(lang, "place.fuelUnavailable"), lang);
 }
 
 export async function placeFirstRender(
@@ -123,7 +125,7 @@ export async function placeFirstRender(
   // #1166: the floor is the cards' own; the page's budget (`endsAt`) caps it.
   const cardsMs = Math.min(Math.max(CARDS_MIN_MS, deadline - (Date.now() - t0)), budgetLeft(o.endsAt));
   const r = await withDeadline(read, cardsMs, "late" as const);
-  if (r === "late" || (r.kind === "failed" && o.deferFailed === true)) return { kind: "deferred", html: placeCardsPlaceholder(at, lang, o), fuel };
+  if (r === "late" || (r.kind === "failed" && o.deferFailed === true)) return { kind: "deferred", html: placeCardsPlaceholder(at, lang, o), fuel, running: r === "late" };
   if (r.kind !== "place") return r;
   return { kind: "place", place: r.place, fuel };
 }

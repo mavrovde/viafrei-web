@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Date de trafic în ChatGPT și Claude prin MCP – ViaFrei",
     "connectDescription": "O adresă, fără cheie: conectați ViaFrei în Claude, ChatGPT, Copilot, Cursor, Gemini CLI sau Le Chat și întrebați despre blocaje, trenuri și parcări.",
-    "motorwayTitle": "Autostrada {road}: trafic, ambuteiaje, lucrări – ViaFrei",
-    "motorwayDescription": "Trafic pe {road} în Germania: ambuteiaje, închideri și lucrări pe sensuri, în direct din date deschise, închideri planificate și regulile de pe autostradă.",
     "motorwaysTitle": "Ambuteiaje și lucrări pe autostrăzi acum – Germania – ViaFrei",
     "motorwaysDescription": "Toate autostrăzile Germaniei live: blocaje, închideri, lucrări, ocoliri, parcare și încărcare, după număr sau situație, cu hartă și o pagină pentru fiecare.",
     "motorwayH1": "Autostrada {road} acum",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Fiecare gară Deutsche Bahn: peroane cu înălțime și acces fără trepte, dotări, serviciu de mobilitate și ce se află în jurul gării – din date deschise.",
     "stationsH1": "Gări din Germania",
     "crumbStations": "Gări",
-    "stationTitle": "{name}: plecări, linii, lifturi, perturbări – ViaFrei",
-    "stopTitle": "{stop} ({station}): plecări acum – ViaFrei",
     "stationDescription": "{name}: următoarele plecări în timp real cu linia, ce lifturi și scări rulante funcționează acum, peroane fără trepte, dotări și împrejurimi – din date deschise, cu sursă și dată.",
     "crumbHome": "Acasă",
     "crumbMotorways": "Autostrăzi",
@@ -1108,7 +1104,11 @@
     "businessTitle": "API de date de mobilitate în direct pentru firme",
     "businessDescription": "Trafic, transport public, încărcare și parcare în toată Germania, într-un singur punct de acces în direct cu surse. Începeți cu un proiect pilot.",
     "developersTitle": "Server MCP pentru datele de mobilitate din Germania",
-    "developersDescription": "Conectați orice client MCP într-un minut: pornire rapidă pentru fiecare client, un apel real cu răspunsul lui și fiecare instrument cu schema sa."
+    "developersDescription": "Conectați orice client MCP într-un minut: pornire rapidă pentru fiecare client, un apel real cu răspunsul lui și fiecare instrument cu schema sa.",
+    "newsTitle": "Noutăți și închideri lungi de drumuri în Germania",
+    "examplesTitle": "Întrebări exemplu: trafic, trenuri, încărcare",
+    "fuelBoardTitle": "Benzinării în Germania: o selecție pe landuri",
+    "fuelBoardDescription": "Benzinării din Germania pe landuri, ordonate după Super E10: o selecție, nu neapărat cele mai ieftine. Fiecare preț are ora lui."
   },
   "ask": {
     "live": "Răspuns live de la ViaFrei",

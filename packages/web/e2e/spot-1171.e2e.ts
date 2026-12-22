@@ -137,15 +137,17 @@ describe("#1171 'use my location' at an object opens its page", () => {
     await close();
   });
 
-  it("C3: a browser naming itself a robot (headless Chromium's own user agent) on a station gets the cards — the API is never asked", async () => {
+  it("C3: a browser naming itself a robot (headless Chromium's own user agent) on a station: the lookup is never asked of the API, and the cards of its cell are refused", async () => {
     const from = api.spotBodies.length;
     const { page, close } = await at(STATION, "de", await headlessUa());
     // the lookup is asked and answered (204 from the gate) — and only then is the outcome judged, not before it lands
+    const placed = page.waitForResponse((r) => new URL(r.url()).pathname === "/fragment/place", { timeout: 10_000 });
     const [res] = await Promise.all([page.waitForResponse((r) => new URL(r.url()).pathname === "/fragment/spot", { timeout: 2000 }), page.click("#place-geo")]);
     expect(res.status()).toBe(204);
     await page.waitForLoadState("networkidle");
-    // the cell's cards, named by the Gemeinde it lies in: Köln Hbf's cell is in Köln
-    await page.waitForFunction(() => (document.getElementById("place-pill-label")?.textContent ?? "").includes("Köln"), undefined, { timeout: 2000 });
+    // a declared automation is no person's page: the cards of its cell are not read (`lib/fragment-ask.ts`), the pill names no place
+    expect((await placed).status()).toBe(403);
+    expect(await page.locator("#place-pill-label").textContent()).not.toContain("Köln");
     expect(new URL(page.url()).pathname).toBe("/de");
     expect(api.spotBodies.length).toBe(from);
     await close();

@@ -34,6 +34,11 @@ export function siteApiCache(apiUrl: string): ApiCache {
   return shared.cache;
 }
 
+/** Forget the site cache (tests: each starts from an empty process). */
+export function clearSiteApiCache(): void {
+  shared = null;
+}
+
 export type ApiTileOptions = {
   readonly cache: ApiCache;
   readonly timeoutMs: number;

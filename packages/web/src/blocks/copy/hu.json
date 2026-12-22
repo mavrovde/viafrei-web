@@ -45,6 +45,7 @@
     "cta": "Összes állomás ({n})"
   },
   "sources": {
+    "old": "Állapot: {t}, elavult lehet",
     "credits": "Adatok: {list}",
     "creditsMore": "Források és licencek"
   },
@@ -184,14 +185,11 @@
       "warning": "Figyelmeztetés"
     },
     "seo": {
-      "title": "Dugó {road} élőben: útlezárás, útfelújítás, térkép – ViaFrei",
-      "endsLands": "Forgalom {road} Németországban élőben: dugók, útlezárások és útfelújítások térképen, tervezett lezárások, pihenők, töltők és teherforgalmi tilalom.",
       "plain": "Forgalom {road} Németországban élőben: dugók, útlezárások és útfelújítások térképen, tervezett lezárások, pihenők, töltők és teherforgalmi tilalom.",
       "now": "Most bejelentve – {road}: {counts} ({stand}).",
       "quiet": "Most nincs bejelentés – {road} ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: dugó, útfelújítás, lezárás most – ViaFrei",
       "plain": "{road} {exit}: lezárások, dugók és útfelújítások ennél a csomópontnál, élőben az autópálya-üzemeltetőtől.",
       "introNow": "{junction} ({road}) – most bejelentve: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – jelenleg nincs bejelentés ({stand}).",
@@ -297,6 +295,7 @@
         "away": "{km} távolságra"
       },
       "sight": {
+        "word": "Korlátozott rálátás",
         "autobahnStale": "Korlátozott rálátás: az Autobahn GmbH bejelentései elavultak lehetnek (állapot: {t})",
         "autobahnMissing": "Korlátozott rálátás: az Autobahn GmbH bejelentései most nem olvashatók"
       }
@@ -987,7 +986,11 @@
       "near": {
         "osm": "A közelben az OpenStreetMap szerint (légvonalban): {list}",
         "charger": "A közelben (légvonalban): {list}"
-      }
+      },
+      "stFree": "van szabad hely",
+      "stFilling": "telik",
+      "capStatic": "{n} kamionhely (állandó kapacitás, nem élő adat)",
+      "pctShare": "{p} foglalt"
     },
     "stations": {
       "here": "ez az állomás",
@@ -1716,9 +1719,6 @@
     "unavailable": "A forgalmi bejelentéseket most nem sikerült beolvasni."
   },
   "energy": {
-    "chargingTitle": "{name}, {town}: töltőállomás",
-    "chargingTitleNoTown": "{name}: töltőállomás",
-    "chargingDescription": "{name} töltőállomás, {address}: minden töltőpont csatlakozóval és teljesítménnyel, és ahol az üzemeltető közzéteszi, az állapotával.",
     "chargingLead": "A töltőállomás minden töltőponttal: csatlakozó, teljesítmény és állapot, amennyiben az üzemeltető közzéteszi.",
     "address": "Cím",
     "operator": "Üzemeltető",
@@ -1738,9 +1738,6 @@
     "staleOnly": "állapot ideje: {t} — esetleg elavult",
     "type2": "2-es típus",
     "stand": "állapot: {t}",
-    "fuelTitle": "{name}, {town}: benzinkút",
-    "fuelTitleNoTown": "{name}: benzinkút",
-    "fuelDescription": "{name} benzinkút, {address}: cím, a legutóbb jelentett üzemanyagárak időponttal, töltőállomások és autópálya-csomópont a közelben.",
     "fuelLead": "A benzinkút a címével, a legutóbb jelentett árakkal és azzal, ami a közelben van.",
     "prices": "Üzemanyagárak",
     "loading": "Árak betöltése …",
@@ -1869,7 +1866,8 @@
     "remember": "A böngészője megjegyzi az elfogadást ezen az eszközön.",
     "forget": "Elfogadásom elfelejtése",
     "accepted": "Elfogadta a {terms} (2. szakasz, kamionparkolás).",
-    "notice": "Kamionparkolók foglaltsága: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Az adatok pontatlanok, hiányosak vagy elavultak lehetnek; szavatosság nélkül. A ViaFrei felhasználási feltételeket, 2. szakasz, érvényesek: {url}"
+    "notice": "Kamionparkolók foglaltsága: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Az adatok pontatlanok, hiányosak vagy elavultak lehetnek; szavatosság nélkül. A ViaFrei felhasználási feltételeket, 2. szakasz, érvényesek: {url}",
+    "unread": "A foglaltság jelenleg nem olvasható."
   },
   "pager": {
     "more": "További indulások",
@@ -1890,5 +1888,100 @@
     "queued": "Az árlekérése a sorban ezen a helyen áll: {n}, és kb. ennyi idő múlva megy el: {t} – a szolgáltató percenként egy lekérdezést enged.",
     "unavailable": "Az árakat most nem sikerült újra lekérdezni. Ez az utolsó ismert ár az idejével.",
     "paused": "Az élő frissítés szünetel: az élő frissítésekre szánt lekérdezési keretünk elfogyott. Itt a legutóbb tárolt árak láthatók, mindegyik a saját idejével."
+  },
+  "heads": {
+    "exit": {
+      "exit": "{name} kijárat",
+      "interchange": "{name} csomópont",
+      "triangle": "{name} csomópont",
+      "titles": [
+        "{s}: lezárás, dugó, útépítés most",
+        "{s}: lezárás, útépítés most",
+        "{s}: lezárás most"
+      ],
+      "between": "{a} és {b} között",
+      "beside": "szomszédos: {a}",
+      "description": "{s}: lezárások, dugók és útépítések irányonként{more}.",
+      "more": ", valamint a közeli tankolás, töltés és parkolás, ha van"
+    },
+    "autobahn": {
+      "title": "{road} dugó most: lezárás, útépítés",
+      "named": "{road} autópálya",
+      "description": "{s}: dugók, lezárások és útépítések irányonként{more}.",
+      "more": ", valamint pihenők, töltés és parkolás, ahol nyilvántartjuk",
+      "moreShort": ", valamint pihenők, ahol nyilvántartjuk",
+      "note": " Időponttal és forrással."
+    },
+    "place": {
+      "description": "{place}: bejelentett útlezárások, útépítések és dugók a településen és környékén{more}.",
+      "more": ", valamint tankolás, töltés, parkolás és állomások a közelben",
+      "note": " Időponttal és forrással."
+    },
+    "road": {
+      "description": "{s}: le van-e zárva ez a {cls}, és hol, a kezdettel és, ha bejelentették, a véggel, valamint útépítések és érintett helyek.",
+      "B": "szövetségi út",
+      "L": "tartományi út",
+      "S": "tartományi út"
+    },
+    "charging": {
+      "named": "{name} töltőállomás",
+      "noun": "Töltőállomás",
+      "descNamed": "{name} töltőállomás",
+      "descNoun": "Töltőállomás",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} legfeljebb {kw}, csatlakozók: {plugs}.",
+      "powerPlugsMany": "{charge} legfeljebb {kw}, csatlakozók: {plugs}.",
+      "power": "{charge} legfeljebb {kw}.",
+      "plugs": "töltés {plugs} csatlakozóval.",
+      "plugsMany": "töltés {plugs} csatlakozókkal.",
+      "none": "a töltőállomás helye és adatai egy pillantásra.",
+      "slow": "töltés",
+      "fast": "gyorstöltés",
+      "and": " és ",
+      "more": "Címmel, üzemeltetővel és a töltőpontok adataival.",
+      "moreNoOperator": "Címmel és a töltőpontok adataival.",
+      "moreNoAddress": "Üzemeltetővel és a töltőpontok adataival.",
+      "moreNoAddressNoOperator": "Minden töltőpont adataival, a teljesítményével és a csatlakozóival."
+    },
+    "station": {
+      "named": "{name} pályaudvar",
+      "titles": [
+        "{s}: indulások, vágányok, cím",
+        "{s}: indulások, vágányok",
+        "{s}: indulások"
+      ],
+      "offerLifts": "indulások és érkezések vágánnyal, zavarok, szolgáltatások, környék és esetleges liftek",
+      "offer": "indulások és érkezések vágánnyal, zavarok, szolgáltatások és környék"
+    },
+    "stop": {
+      "titles": [
+        "{s}: indulások, járatok, zavarok",
+        "{s}: indulások, járatok",
+        "{s}: indulások"
+      ],
+      "near": "{stop} megálló ({station} közelében)",
+      "alone": "{stop} megálló",
+      "offer": "a következő indulások járattal és céllal, zavarjelentések és a gyalogút az állomásig",
+      "offerShort": "a következő indulások járattal és céllal és a gyalogút az állomásig"
+    },
+    "state": {
+      "titles": [
+        "{land} forgalom most: dugók, lezárások, autópályák",
+        "{land} forgalom most: dugók, lezárások"
+      ],
+      "description": "{land}{cities} forgalmi helyzete: dugók, lezárások és útépítések az autópályákon, időjárási figyelmeztetések, buszok és vonatok zavarai.",
+      "cities": " ({list})",
+      "and": " és "
+    },
+    "fuel": {
+      "named": "{name} benzinkút",
+      "noun": "Benzinkút",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "cím, a legutóbb bejelentett üzemanyagárak időponttal és a környék.",
+      "offerShort": "a legutóbb bejelentett üzemanyagárak időponttal.",
+      "aroundClock": "Éjjel-nappal nyitva."
+    }
   }
 }

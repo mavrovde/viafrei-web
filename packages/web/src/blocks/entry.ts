@@ -30,7 +30,12 @@ export type Situation = {
   readonly validity: { readonly from: string; readonly until: string | null };
   readonly lanes: { readonly closed: number | null; readonly total: number | null } | null;
   readonly delayMin: number | null;
+  /** The publisher's title, or ViaFrei's own word for the kind (`headlineBy`); empty when the licence allows neither. */
   readonly headline: string;
+  /** Who worded the headline: `publisher`, `viafrei` (one fixed table of the API's) or null for an empty one. Absent from an API before it: the publisher. */
+  readonly headlineBy?: string | null;
+  /** ViaFrei's own headline in the page's language, where the API's table holds it. */
+  readonly headlineTranslation?: { readonly language: string; readonly text: string } | null;
   readonly description: string | null;
   readonly textLanguage: string;
   /**
@@ -203,13 +208,57 @@ export const whatText = (lang: Lang, s: Situation): string => {
   return kinds[s.kind] ?? BLOCKS_COPY[lang].entries.kinds.other;
 };
 
+/** What a headline's rules read of a situation. */
+export type Headlined = Pick<Situation, "headline" | "headlineBy" | "headlineTranslation"> & { readonly kind: string };
+
+/** The headline fields of an answer's row not yet checked: a missing or wrong one reads as absent. */
+export function headlinedOf(x: Readonly<Record<string, unknown>>, kind: string): Headlined {
+  const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+  const t = x["headlineTranslation"];
+  const tr = typeof t === "object" && t !== null ? (t as Readonly<Record<string, unknown>>) : null;
+  return { kind, headline: str(x["headline"]), headlineBy: typeof x["headlineBy"] === "string" ? x["headlineBy"] : null, headlineTranslation: tr === null ? null : { language: str(tr["language"]), text: str(tr["text"]) } };
+}
+
+/** The publisher's own headline: "" when the publisher gave none, whether the API's headline is empty or a word of ViaFrei's. */
+export const publishedHeadline = (s: Pick<Headlined, "headline" | "headlineBy">): string => (s.headlineBy === "viafrei" ? "" : s.headline.trim());
+
+/**
+ * ViaFrei's own headline in the page's language, where it says more than the page's word for the kind: null for a
+ * publisher's or an empty headline, for a language the API's table does not hold, and for a word that only says the
+ * kind again ("Baustelle" beside "Bauarbeiten") or nothing ("Verkehrsmeldung"). Judged by the German word, which every
+ * such answer carries.
+ */
+export function ownHeadline(lang: Lang, s: Headlined): string | null {
+  if (s.headlineBy !== "viafrei" || s.headline.trim() === "") return null;
+  const de = BLOCKS_COPY.de;
+  const same = (w: string | undefined): boolean => w !== undefined && w.toLowerCase() === s.headline.trim().toLowerCase();
+  const kinds: Readonly<Record<string, string | undefined>> = de.entries.kinds;
+  if (same(kinds["other"])) return null;
+  if (!neutralKind(s.kind) && (same(kinds[s.kind]) || same((de.mw.kind as Readonly<Record<string, string | undefined>>)[s.kind]))) return null;
+  if (lang === "de") return s.headline.trim();
+  const t = s.headlineTranslation;
+  return t !== null && t !== undefined && t.language === lang && t.text.trim() !== "" ? t.text.trim() : null;
+}
+/** Whether the page's word for a kind says no kind ("Verkehrsmeldung": a jam, a hazard, one the page does not know). */
+function neutralKind(kind: string): boolean {
+  const kinds: Readonly<Record<string, string | undefined>> = BLOCKS_COPY.de.entries.kinds;
+  return (kinds[kind] ?? kinds["other"]) === kinds["other"];
+}
+
+/** The what line: the kind in the page's words, with ViaFrei's own headline where it says more; alone where the kind's word says nothing. */
+export function whatLine(lang: Lang, s: Situation): string {
+  const own = ownHeadline(lang, s);
+  if (own === null) return whatText(lang, s);
+  return neutralKind(s.kind) ? own : `${whatText(lang, s)} · ${own}`;
+}
+
 /**
  * The publisher's wording, quoted once: its headline and text. A German text is never printed on a page in another
  * language (#449, one language per page; today's `messageTextHtml`, #1031): the line says the text is German only,
  * and "translation pending" while the API's translation is being made.
  */
 export function wordingHtml(lang: Lang, s: Situation): string {
-  const words = [s.headline, s.description ?? ""].map((x) => x.trim()).filter((x) => x !== "");
+  const words = [publishedHeadline(s), s.description ?? ""].map((x) => x.trim()).filter((x) => x !== "");
   const text = [...new Set(words)].join(" — ");
   if (text === "") return "";
   if (lang !== "de" && s.textLanguage === "de") {
@@ -335,7 +384,7 @@ export function entryHtml(lang: Lang, input: EntryInput, now: Date): string {
     line('<span class="entry__l entry__dir">', directionHtml(lang, s)) +
     line('<span class="entry__l entry__when">', esc(whenText(lang, s, now))) +
     line('<span class="entry__l entry__impact">', impactHtml(lang, s)) +
-    line('<span class="entry__l entry__what">', esc(input.what ?? whatText(lang, s))) +
+    line('<span class="entry__l entry__what">', esc(input.what ?? whatLine(lang, s))) +
     line('<span class="entry__l entry__src">', src) +
     line('<span class="entry__l">', delayText(lang, s)) +
     line('<span class="entry__l entry__wording">', input.wordingHidden === true ? "" : (input.wordingHtml ?? wordingHtml(lang, s))) +

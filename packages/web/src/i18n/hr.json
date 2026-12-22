@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Prometni podaci u ChatGPT-u i Claudeu preko MCP-a – ViaFrei",
     "connectDescription": "Jedna adresa, bez ključa: povežite ViaFrei u Claude, ChatGPT, Copilot, Cursor, Gemini CLI ili Le Chat i pitajte uživo o gužvama, vlakovima i parkingu.",
-    "motorwayTitle": "Gužva {road}: radovi na cesti, zatvaranja – ViaFrei",
-    "motorwayDescription": "Gužva {road} i promet u Njemačkoj: zatvaranja i radovi na cesti po smjeru, uživo iz otvorenih podataka, planirana zatvaranja i pravila.",
     "motorwaysTitle": "Gužve i radovi na autocestama sada – Njemačka – ViaFrei",
     "motorwaysDescription": "Sve njemačke autoceste uživo: gužve, zatvaranja, radovi, obilasci, parkiranje i punjenje, s kartom i stranicom za svaku autocestu.",
     "motorwayH1": "{road} sada",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Svaka stanica Deutsche Bahna: peroni s visinom i pristupom bez stuba, oprema, usluga pomoći pri kretanju i što se nalazi uz stanicu – iz otvorenih podataka.",
     "stationsH1": "Željezničke stanice u Njemačkoj",
     "crumbStations": "Stanice",
-    "stationTitle": "{name}: polasci, peroni, dizala, smetnje – ViaFrei",
-    "stopTitle": "{stop} ({station}): polasci sada – ViaFrei",
     "stationDescription": "{name}: sljedeći polasci uživo s kolosijekom, koja dizala i pokretne stepenice sada rade, peroni bez stepenica, oprema i okolica – iz otvorenih podataka, s izvorom i datumom.",
     "crumbHome": "Početna",
     "crumbMotorways": "Autoceste",
@@ -1108,7 +1104,11 @@
     "businessTitle": "API podataka o mobilnosti uživo za tvrtke",
     "businessDescription": "Promet, javni prijevoz, punjenje i parkiranje u cijeloj Njemačkoj kao jedna krajnja točka uživo s izvorima. Započnite pilot-projektom.",
     "developersTitle": "MCP poslužitelj za njemačke podatke o mobilnosti",
-    "developersDescription": "Povežite bilo koji MCP klijent u minuti: brzi početak za svaki klijent, pravi poziv s odgovorom i svaki alat s njegovom shemom."
+    "developersDescription": "Povežite bilo koji MCP klijent u minuti: brzi početak za svaki klijent, pravi poziv s odgovorom i svaki alat s njegovom shemom.",
+    "newsTitle": "Novosti i duga zatvaranja cesta u Njemačkoj",
+    "examplesTitle": "Primjeri pitanja: promet, vlakovi, punjenje",
+    "fuelBoardTitle": "Benzinske postaje u Njemačkoj: izbor po saveznim zemljama",
+    "fuelBoardDescription": "Benzinske postaje u Njemačkoj po saveznim zemljama, poredane po Super E10: izbor, ne nužno najjeftinije. Svaka cijena s vremenom."
   },
   "ask": {
     "live": "Odgovor ViaFrei uživo",

@@ -42,7 +42,7 @@ import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { HOME_LIVE_MAP_SLOT } from "./live-map.js";
 import { PAGE_HEAD_COPY } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
-import { PLACE_CARD_IDS } from "./topic-filter.js";
+import { WITHOUT_ROWS } from "./card-rows.js";
 
 /** Where the dashboard begins: the stylesheet's `@media (min-width: 1024px)`. */
 export const DESK_FROM_PX = 1024;
@@ -78,15 +78,14 @@ const ASK_INTO = (map: string): readonly [string, string] => ["#desk-ask", map];
 const STAR_INTO = (map: string): readonly [string, string] => ["p.star", map];
 
 /**
- * A road page's: every card but the closures, the jams, the DWD warnings and the fuel; the rules; the questions; the route's junctions,
- * the assistant's examples and the Ampel's reasons cut to their first rows. What stays in view of a folded section is
+ * A road page's: every card but the closures, the jams, the DWD warnings and the fuel; the rules; the questions; the
+ * assistant's examples and the Ampel's reasons cut to their first rows. What stays in view of a folded section is
  * the stylesheet's (`[data-desk="folded"] > :not(…)`: its head, its sources line, its button).
  */
 export function roadDesk(lang: Lang): DeskConfig {
   return {
-    fold: "#mw-cards > .mwk:not(#mwk-closures):not(#mwk-jams):not(#mwk-weather):not(#mwk-fuel), .mwk-ref > .mwk:not(#mwk-fuel), #mw-rules, .motorway-faq",
+    fold: `:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel)${WITHOUT_ROWS}, #mw-rules, .motorway-faq`,
     cap: [
-      ["ol.motorway__junctions", 4],
       ["ul.motorway__examples", 1],
       // the Ampel's reasons are a summary: every closure and jam they name stands open in its card right below
       ["ol.ampel__why", 2],
@@ -99,12 +98,11 @@ export function roadDesk(lang: Lang): DeskConfig {
 }
 
 /**
- * A place's cards a desktop folds: what the phone folds (#1176, `CARDS_OPEN`), less what must be seen beside the map —
- * the city's roads (their closures and jams, #1173), the DWD warnings and the fuel (FS-2026-11-06 FS5: fuel never folds).
- * The motorways and the departures fold as on a phone: a motorway event near the place stands on the map and among the
- * Ampel's reasons, and a mark activated opens the card that holds its row.
+ * A place's cards a desktop folds: those the server folded for the phone (`foldCard`: no row, #1176), less the roads and
+ * the warnings, whose sentence ("no warning in force") must be seen beside the map. A card with rows is never one (owner
+ * 2026-12-22: the first page of its data is always in view).
  */
-const PLACE_FOLDED = ["stations", "motorways", "parking", "lorry", "charging", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "speed"] as const;
+const PLACE_FOLDED = ".place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold)";
 
 /**
  * A place page's: the folded cards stand as their head and their own fold's summary (its FS3 sources line); the roads,
@@ -114,7 +112,7 @@ const PLACE_FOLDED = ["stations", "motorways", "parking", "lorry", "charging", "
  */
 export function placeDesk(lang: Lang): DeskConfig {
   return {
-    fold: PLACE_FOLDED.map((id) => `.place__cards > #pcard-${id}`).join(", "),
+    fold: PLACE_FOLDED,
     // the Ampel's reasons, as on a road: its first two, so its map stays inside the first window; each one is a link to
     // its row, and the map's marks open the card that holds it
     cap: [["#place-ampel ol.ampel__why", 2]],
@@ -138,7 +136,7 @@ export function stationDesk(lang: Lang): DeskConfig {
     // the station's static facts (its platforms, its facilities, the places around it, its connections) stand as their
     // head, their sources and one button; the register of its sources as its head, the lines kept in view beside data
     // (FS4, `stpage__keep`) and one button (owner 2026-12-11 "Fold everything needed")
-    fold: ["#pcard-station-platforms", "#station-facilities", "#station-around", "#station-connections", "#station-sources", ...PLACE_CARD_IDS.filter((id) => id !== "fuel").map((id) => `.place__cards > #pcard-${id}`)].join(", "),
+    fold: [`:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections)${WITHOUT_ROWS}`, "#station-sources", ".place__cards > .pcard:has(> .pcard__fold)"].join(", "),
     cap: [["#place-ampel ol.ampel__why", 2]],
     map: "#pcard-station-nearby",
     more: PAGE_HEAD_COPY[lang].showAll,
@@ -159,7 +157,7 @@ export function stationDesk(lang: Lang): DeskConfig {
 export function homeDesk(lang: Lang): DeskConfig {
   return {
     fold: [
-      ...PLACE_FOLDED.map((id) => `.place__cards > #pcard-${id}`),
+      PLACE_FOLDED,
       "#now .now__cell:has(> details.fold)",
       "#now .now__cell > section:has(> details.fold)",
       "#day .moment__lead:has(> details.fold)",
@@ -379,6 +377,13 @@ export const DESK_JS = `function (C) {
     var f = row.closest("[data-desk]");
     if (f && f.getAttribute("data-desk") !== "open") open(f, false);
     for (var d = row.closest("details"); d; d = d.parentElement ? d.parentElement.closest("details") : null) d.open = true;
+    // a list's kept rows: a line that only shows them is opened; a pager's would also load the next step and move the
+    // focus away from the row the reader chose, so its list shows them and the line stays closed
+    for (var e = row; e; e = e.parentElement) {
+      var line = e.nextElementSibling;
+      if (!line || !line.matches(".pcard__more--rows")) continue;
+      if (line.matches(".pager")) e.classList.add("is-shown"); else line.open = true;
+    }
     if (hit) hit.classList.remove("is-hit");
     hit = row;
     row.classList.add("is-hit");
@@ -449,8 +454,9 @@ export const DESK_JS = `function (C) {
   });
   window.addEventListener("hashchange", function () { if (mq.matches) fromHash(); });
   if (mq.addEventListener) mq.addEventListener("change", run);
-  // a swap of the page's main fragment (a road page) or of the place's cards (the island, the home) is collapsed again
-  ["vf:main", "vf:loaded", "vf:swapped"].forEach(function (n) { document.addEventListener(n, run); });
+  // a swap of the page's main fragment (a road page) or of the place's cards (the island, the home) is collapsed again,
+  // and so are a place page's cards that arrived late through the filler (\`vf:filled\`)
+  ["vf:main", "vf:loaded", "vf:swapped", "vf:filled"].forEach(function (n) { document.addEventListener(n, run); });
   try {
     run();
   } finally {
@@ -524,10 +530,12 @@ export function deskFirstPaintCss(pages: readonly (readonly [string, DeskConfig]
   for (const [scope, c] of pages) {
     const at = `.desk--${scope}`;
     const f = groups(c.fold).map((x) => `${at}:not([data-desk-on]) ${x}`);
-    const folded = f.map((x) => `${x}:not(:has(> details.fold))`);
-    const native = f.map((x) => `${x}:has(> details.fold)`);
-    rule(folded.map((x) => `${x}:not(:has(.mwk__you)) > :not(${DESK_FOLD_KEEPS})`), "display: none;");
-    rule(folded.map((x) => `${x}:not(:has(.mwk__you))::after`), 'content: ""; display: block; min-height: var(--target);');
+    // the place's cards are folded by their own fold alone (their selector asks for it), a section by either
+    const own = (x: string): boolean => x.endsWith(":has(> .pcard__fold)");
+    const folded = f.filter((x) => !own(x)).map((x) => `${x}:not(:has(> details.fold))`);
+    const native = f.map((x) => (own(x) ? x : `${x}:has(> details.fold)`));
+    rule(folded.map((x) => `${x} > :not(${DESK_FOLD_KEEPS})`), "display: none;");
+    rule(folded.map((x) => `${x}::after`), 'content: ""; display: block; min-height: var(--target);');
     rule(folded.map((x) => `${x} > .stpage__h3`), "display: none;");
     rule(folded.map((x) => `${x} > .stpage__sources:has(> .stpage__keep)`), "display: grid;");
     rule(folded.map((x) => `${x} > .stpage__sources > :not(.stpage__keep)`), "display: none;");
@@ -535,8 +543,6 @@ export function deskFirstPaintCss(pages: readonly (readonly [string, DeskConfig]
     rule(native.map((x) => `${x} > .fold > .fold__summary`), "display: list-item;");
     rule(native.map((x) => `${x} > .fold:not([open])::details-content`), "content-visibility: hidden;");
     rule(native.map((x) => `${x}.pcard:has(> .fold:not([open]))`), "gap: var(--s-1);");
-    rule(native.map((x) => `${x} > .fold .fold.fold--long > .fold__summary`), "display: none;");
-    rule(native.map((x) => `${x} > .fold .fold.fold--long::details-content`), "content-visibility: visible; display: block; height: auto;");
     for (const [list, keep] of c.cap) {
       const l = groups(list).map((x) => `${at}:not([data-desk-on]) ${x}`);
       rule(l.map((x) => `${x} > :nth-child(n+${String(keep + 1)})`), "display: none;");

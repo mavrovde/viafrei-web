@@ -4,6 +4,7 @@
  * anyway, logged once); and a verified crawler's read of a background list reads in the first lane (`storedLane`),
  * not behind every card read.
  */
+import { clearSiteApiCache } from "../src/home/from-api.js";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
@@ -43,6 +44,7 @@ afterEach(() => {
   clearHeldSitemaps();
   clearHeldExits();
   clearSitemapApiCache();
+  clearSiteApiCache();
 });
 
 /** The page modules' preload, stubbed: these cases are about the sitemaps (the preload's own cases are below). */
@@ -219,6 +221,7 @@ describe("the shared builder holds the body the warm-up built", () => {
       expect(sitemapFileKey("motorways", "de")).toBe("sitemap-motorways-de");
       up = false;
       clearSitemapApiCache();
+      clearSiteApiCache();
       const later = await sitemapFile("motorways", "de", "http://127.0.0.1:1");
       expect(later.status).toBe(200);
       expect(later.headers.get("x-vf-degraded")).toBe("1");

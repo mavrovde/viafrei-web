@@ -1,6 +1,6 @@
 /**
  * #1177: the home on a phone, 375×812, when it knows a place: the H1 with its sentence, the connect button, the place's
- * lamp and count, what comes first; connecting within eighteen screens (owner 2026-11-06, was fifteen); the page's length and weight; the sticky button
+ * lamp and count, what comes first; how far down connecting stands and the page's length (measured heights, `page-heights.ts`) and weight; the sticky button
  * never over the first screen, and counted. A home that knows no place keeps its open bar.
  *
  * Run in the pinned Linux image only.
@@ -10,6 +10,8 @@ import { gzipSync } from "node:zlib";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
+import { phoneCap, wholePage } from "./page-heights.js";
+import { LONGEST } from "./page-list.js";
 import { startShell } from "./server.js";
 
 const PORT = 8895;
@@ -85,9 +87,10 @@ describe("the first viewport of the home (#1177 AC 1, 375×812)", () => {
 });
 
 describe("the length, the order, the weight (#1177 AC 2, AC 3, AC 4)", () => {
-  it("connecting within 18 screens, the page within 25, the place block within 10, at most 200 KB gzip, cards at three rows", async () => {
+  it("connecting, the page and the place block at most their measured heights and 5 %, at most 200 KB gzip, cards at one page of rows", async () => {
     const path = `/de?at=${AT}`;
     const { ctx, page } = await open(path);
+    await wholePage(page);
     const m = await page.evaluate(() => {
       const top = (sel: string): number => {
         const e = document.querySelector(sel);
@@ -101,13 +104,12 @@ describe("the length, the order, the weight (#1177 AC 2, AC 3, AC 4)", () => {
     const html = await (await fetch(`${base}${path}`, { headers: { "user-agent": UA } })).text();
     const gz = gzipSync(html).length;
     console.log(`home budget 1177: ${JSON.stringify({ ...m, standing: undefined, raw: Buffer.byteLength(html), gz, screens: (m.page / PHONE.height).toFixed(1), placeScreens: (m.place / PHONE.height).toFixed(1), startScreens: (m.start / PHONE.height).toFixed(1) })}`);
-    // owner 2026-11-06 ("Raise limits"): connecting within 18 screens, was 15
-    expect(m.start).toBeLessThanOrEqual(18 * PHONE.height);
+    // the owner's first-page rule of 2026-12-22 outranks the caps of 18, 25 and 10 screens (2026-11-06)
+    expect(m.start, "connecting").toBeLessThanOrEqual(phoneCap("start"));
     expect(m.start, "connecting comes before the day").toBeLessThan(m.day);
-    // owner 2026-11-06 ("Raise limits"): the page within 25 screens, was 20
-    expect(m.page).toBeLessThanOrEqual(25 * PHONE.height);
-    expect(m.place).toBeLessThanOrEqual(10 * PHONE.height);
-    expect(Math.max(...m.standing, 0)).toBeLessThanOrEqual(3);
+    expect(m.page, "the page").toBeLessThanOrEqual(phoneCap("page"));
+    expect(m.place, "the place's block").toBeLessThanOrEqual(phoneCap("place"));
+    expect(Math.max(...m.standing, 0), "one page of rows").toBeLessThanOrEqual(LONGEST.list);
     expect(gz).toBeLessThanOrEqual(200_000);
     await ctx.close();
   });
@@ -124,15 +126,24 @@ describe("the folds that keep the home short (#1177 AC 2, owner 2026-11-05)", ()
         folds: g.querySelectorAll("details.now__fold").length,
         // FS-2026-11-06: a folded tile's credit lines fold WITH its data and its summary names the publishers (FS3); a fold
         // that holds a credit line without naming anyone, or the fuel tile in a fold (#423, FS5), is refused
-        unnamed: Array.from(g.querySelectorAll("details.now__fold")).filter((d) => d.querySelector("p.credit") !== null && d.querySelector(":scope > summary .fold__sources") === null).length,
+        unnamed: Array.from(g.querySelectorAll("details.now__fold, details.pcard__rest")).filter((d) => d.querySelector("p.credit") !== null && d.querySelector(":scope > summary .fold__sources") === null).length,
         fuelFolded: g.querySelectorAll("details #tile-fuel").length,
       })),
     );
     expect(groups.length).toBeGreaterThan(0);
     for (const g of groups) expect(g, g.id).toMatchObject({ first: true, open: 0, unnamed: 0, fuelFolded: 0 });
     expect(groups.some((g) => g.folds > 0)).toBe(true);
-    // every credit line of the band outside a fold is in view on a phone: a credit never folds away from data in view
-    const credits = page.locator("#now p.credit:not(details.now__fold p.credit)");
+    // every credit line of the band outside a fold is in view on a phone: a credit never folds away from data in view. A
+    // card's foot (#1120) keeps its short line in view, naming the publisher of every line in its "Quellen und Lizenzen".
+    // The live map stands behind a line of its own, its credits with it (FS1), and that line names them (FS3)
+    const credits = page.locator("#now p.credit:not(:is(details.now__fold, details.pcard__rest, details.sources, details.lmap__homefold) p.credit)");
+    const feet = page.locator("#now footer:has(> details.sources p.credit):not(details.now__fold *)");
+    expect(await feet.count()).toBeGreaterThan(0);
+    for (const foot of await feet.all()) expect(await foot.locator("> .sources__line").isVisible(), "the foot's short line of publishers").toBe(true);
+    const map = page.locator("#now details.lmap__homefold");
+    await map.waitFor();
+    expect(await map.locator("> summary .fold__sources").isVisible(), "the map's line names its publishers").toBe(true);
+    expect(await map.evaluate((d) => (d as HTMLDetailsElement).open), "the map is closed: its credits stand beside no data").toBe(false);
     expect(await credits.count()).toBeGreaterThan(0);
     for (let i = 0; i < (await credits.count()); i++) expect(await credits.nth(i).isVisible(), `credit ${String(i)}`).toBe(true);
     const fold = page.locator("#now details.now__fold").first();

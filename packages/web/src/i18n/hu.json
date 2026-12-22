@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Forgalmi adatok ChatGPT-ben és Claude-ban, MCP-vel – ViaFrei",
     "connectDescription": "Egy cím, kulcs nélkül: kösse be a ViaFreit a Claude, ChatGPT, Copilot, Cursor, Gemini CLI vagy Le Chat alá, és kérdezzen dugókról, vonatokról.",
-    "motorwayTitle": "Dugó {road} élőben: útlezárás, útfelújítás – ViaFrei",
-    "motorwayDescription": "Forgalom {road} Németországban élőben: dugók, útlezárások és útfelújítások irányonként, nyílt adatokból, tervezett lezárásokkal és szabályokkal.",
     "motorwaysTitle": "Dugó és útfelújítás az autópályán most – Németország – ViaFrei",
     "motorwaysDescription": "Minden német autópálya élőben: dugók, lezárások, útépítések, terelések, parkolás és töltés, térképpel és autópályánként egy oldallal.",
     "motorwayH1": "{road} autópálya most",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "A Deutsche Bahn minden állomása: peronok magassággal és lépcsőmentes hozzáféréssel, felszereltség, utassegítő szolgálat és ami az állomás körül van – nyílt adatokból.",
     "stationsH1": "Vasútállomások Németországban",
     "crumbStations": "Állomások",
-    "stationTitle": "{name}: indulások, vágányok, liftek, zavarok – ViaFrei",
-    "stopTitle": "{stop} ({station}): indulások most – ViaFrei",
     "stationDescription": "{name}: a következő indulások élőben vágánnyal, mely liftek és mozgólépcsők működnek most, lépcsőmentes peronok, felszereltség és környék – nyílt adatokból, forrással és dátummal.",
     "crumbHome": "Kezdőlap",
     "crumbMotorways": "Autópályák",
@@ -1108,7 +1104,11 @@
     "businessTitle": "Élő mobilitási adatok API-ja vállalatoknak",
     "businessDescription": "Forgalom, közösségi közlekedés, töltés és parkolás egész Németországban, egyetlen élő végponton, forrásokkal. Kezdje kísérleti projekttel.",
     "developersTitle": "MCP-szerver német mobilitási adatokhoz",
-    "developersDescription": "Csatlakoztasson bármely MCP-klienst egy perc alatt: gyorsindítás kliensenként, egy valódi hívás a válaszával és minden eszköz a sémájával."
+    "developersDescription": "Csatlakoztasson bármely MCP-klienst egy perc alatt: gyorsindítás kliensenként, egy valódi hívás a válaszával és minden eszköz a sémájával.",
+    "newsTitle": "Hírek és hosszú útlezárások Németországban",
+    "examplesTitle": "Példakérdések: forgalom, vonatok, töltés",
+    "fuelBoardTitle": "Benzinkutak Németországban: válogatás tartományonként",
+    "fuelBoardDescription": "Benzinkutak Németországban tartományonként, Super E10 szerint rendezve: válogatás, nem feltétlenül a legolcsóbbak. Minden ár időponttal."
   },
   "ask": {
     "live": "Élő válasz a ViaFreitől",

@@ -13,11 +13,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { phoneCap, wholePage } from "./page-heights.js";
 import { startShell } from "./server.js";
 
 const PORT = 8896;
 const PHONE = { width: 375, height: 812 } as const;
-const SCREENS_MAX = 15;
 const GZIP_MAX = 200_000;
 const ID = { IMPRESSUM_NAME: "Fold Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "fold@example.invalid" };
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
@@ -93,15 +93,16 @@ describe("the length and the weight (#1176 AC 3, AC 4)", () => {
     }
     await ctx.close();
   });
-  it("on a phone the cards after the first are folded, head standing, and one tap opens a card", async () => {
+  it("on a phone a card with rows stands open (owner 2026-12-22); one without is folded, head standing, and one tap opens it", async () => {
     const { ctx, page } = await open(placePath("de", "koeln"));
     const cards = await page.locator("#place-cards .place__cards > .pcard").evaluateAll((els) =>
-      els.map((e) => ({ id: e.id, folds: e.querySelectorAll(":scope details.pcard__fold").length, open: e.querySelector("details.pcard__fold")?.hasAttribute("open") ?? false })),
+      els.map((e) => ({ id: e.id, rows: e.querySelector("li, tr") !== null, folds: e.querySelectorAll(":scope details.pcard__fold").length, open: e.querySelector("details.pcard__fold")?.hasAttribute("open") ?? false })),
     );
     expect(cards.length, "the fixture's place has several cards").toBeGreaterThan(2);
     expect(cards[0]!.folds, "the first card stands").toBe(0);
     // the fuel card never folds: its prices, sample and MTS-K note may not (#423)
-    for (const c of cards.slice(1)) expect(c, c.id).toMatchObject({ folds: c.id === "pcard-fuel" ? 0 : 1, open: false });
+    for (const c of cards.slice(1)) expect(c, c.id).toMatchObject({ folds: c.rows || c.id === "pcard-fuel" ? 0 : 1, open: false });
+    expect(cards.filter((c) => c.rows).length, "cards with rows").toBeGreaterThan(5);
     // FS-2026-11-06: a folded card's credit lines fold WITH its data (FS1); a card whose data stands outside its fold — its
     // badge, or its count in the jump links — keeps its ALWAYS_SHOWN and condition lines under the fold, in view (FS4)
     const judged = await page.locator("article.pcard").evaluateAll((els) =>
@@ -145,13 +146,15 @@ describe("the length and the weight (#1176 AC 3, AC 4)", () => {
     }
     await ctx.close();
   });
-  it(`at most ${String(SCREENS_MAX)} screens and ${String(GZIP_MAX)} B gzip`, async () => {
+  it(`at most its measured height and 5 %, and ${String(GZIP_MAX)} B gzip`, async () => {
     const { ctx, page } = await open(placePath("de", "koeln"));
+    await wholePage(page);
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
     const html = await (await fetch(`${base}${placePath("de", "koeln")}`)).text();
     const gz = gzipSync(html).length;
     console.log(`place budget 1176: ${String(height)} px = ${(height / PHONE.height).toFixed(1)} screens, ${String(Buffer.byteLength(html))} B raw, ${String(gz)} B gzip`);
-    expect(height).toBeLessThanOrEqual(SCREENS_MAX * PHONE.height);
+    // a measured height (owner 2026-12-22), was 15 screens
+    expect(height).toBeLessThanOrEqual(phoneCap("placePage"));
     expect(gz).toBeLessThanOrEqual(GZIP_MAX);
     await ctx.close();
   });

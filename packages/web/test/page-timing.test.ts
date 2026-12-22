@@ -53,7 +53,7 @@ describe("the read wait of one request", () => {
     const c = clockAt();
     readBegins(c.now)();
     const req = newApiProblems();
-    expect(pageTimingOf(req, c.now)).toEqual({ readWaitMs: 0, reads: 0, calls: 0, joined: 0, stages: 0, queueMs: 0, queueMaxMs: 0, callMs: 0, callMaxMs: 0, bodyMs: 0, bodyMaxMs: 0, heldOverMs: 0, heldOverMaxMs: 0 });
+    expect(pageTimingOf(req, c.now)).toEqual({ readWaitMs: 0, reads: 0, calls: 0, joined: 0, stages: 0, queueMs: 0, queueMaxMs: 0, callMs: 0, callMaxMs: 0, bodyMs: 0, bodyMaxMs: 0, heldOverMs: 0, heldOverMaxMs: 0, locationAsks: 0 });
   });
 
   it("is off by default and its minimum is 0: today no line is written", () => {
@@ -72,7 +72,7 @@ describe("the middleware's page_timing line", () => {
     vi.resetModules();
   });
 
-  async function page(env: Readonly<Record<string, string>>, readMs: number): Promise<Record<string, unknown>[]> {
+  async function page(env: Readonly<Record<string, string>>, readMs: number, o: { readonly late?: "late" | "refused" | "failed"; readonly cacheControl?: string } = {}): Promise<Record<string, unknown>[]> {
     for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
     vi.resetModules();
     vi.stubGlobal("fetch", (url: string) => Promise.resolve(new Response(JSON.stringify(url.endsWith("/v1/pressure") ? { data: { state: "ok" } } : { data: [] }), { status: 200, headers: { "content-type": "application/json" } })));
@@ -92,10 +92,12 @@ describe("the middleware's page_timing line", () => {
         end.called(readMs);
         end.bodyRead(2);
         end.heldOver(0);
+        timing.noteLocationAsked();
         end();
+        if (o.late !== undefined) timing.notePageLate(o.late);
         return new Response("<!doctype html><html><head></head><body><h1>A3</h1></body></html>", { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
       };
-      const r = await onRequest({ request: new Request(url, { headers: { "user-agent": BROWSER } }), url, locals: {}, routePattern: "/[lang]/autobahn/[road]/[...rest]" }, next);
+      const r = await onRequest({ request: new Request(url, { headers: { "user-agent": BROWSER, ...(o.cacheControl === undefined ? {} : { "cache-control": o.cacheControl }) } }), url, locals: {}, routePattern: "/[lang]/autobahn/[road]/[...rest]" }, next);
       await r.text();
     } finally {
       restore();
@@ -113,7 +115,31 @@ describe("the middleware's page_timing line", () => {
     expect(Number(l["readWaitMs"])).toBeGreaterThanOrEqual(35);
     expect(Number(l["renderMs"])).toBe(Number(l["ms"]) - Number(l["readWaitMs"]));
     // where the wait went (2026-12-22), as aggregates on the page's one line: never a line per read
-    expect(l).toMatchObject({ stages: 1, calls: 1, joined: 0, queueMs: 7, queueMaxMs: 7, callMs: 40, callMaxMs: 40, bodyMs: 2, bodyMaxMs: 2, heldOverMs: 0, heldOverMaxMs: 0 });
+    expect(l).toMatchObject({ stages: 1, calls: 1, joined: 0, queueMs: 7, queueMaxMs: 7, callMs: 40, callMaxMs: 40, bodyMs: 2, bodyMaxMs: 2, heldOverMs: 0, heldOverMaxMs: 0, locationAsks: 1 });
+  });
+
+  it("a complete page that was no reload carries neither mark", async () => {
+    const [l] = await page({ WEB_PAGE_TIMING_LINE: "1" }, 1);
+    expect(l).not.toHaveProperty("late");
+    expect(l).not.toHaveProperty("reload");
+  });
+
+  it.each(["late", "refused", "failed"] as const)("a page that ended with the late block says why (%s): the share of complete pages can be counted", async (late) => {
+    const [l] = await page({ WEB_PAGE_TIMING_LINE: "1" }, 1, { late });
+    expect(l).toMatchObject({ late });
+    expect(l).not.toHaveProperty("reload");
+  });
+
+  it.each(["max-age=0", "no-cache", "no-store, max-age=0"])("a browser's reload (Cache-Control: %s) is marked, the late block's one reload among them", async (cacheControl) => {
+    const [l] = await page({ WEB_PAGE_TIMING_LINE: "1" }, 1, { cacheControl });
+    expect(l).toMatchObject({ reload: 1 });
+    expect(l).not.toHaveProperty("late");
+  });
+
+  it("a navigation's request (no Cache-Control, or another) is no reload", async () => {
+    const { isBrowserReload } = await import("../src/lib/page-timing.js");
+    expect([null, "", "max-age=60", "max-age=00", "only-if-cached"].map(isBrowserReload)).toEqual([false, false, false, false, false]);
+    expect(["max-age=0", "MAX-AGE=0", "no-cache", "max-age=0, no-transform"].map(isBrowserReload)).toEqual([true, true, true, true]);
   });
 
   it("off (the default), no line", async () => {

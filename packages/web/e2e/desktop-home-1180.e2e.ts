@@ -10,7 +10,7 @@
  *         The connect and news pages likewise: one DOM order, below 1024 px one block under the other in it, from
  *         1024 px each column in it with the address (connect) or the plans and closures (news) right of the left one.
  *   AC 4  the home's connect block sticks under the header and covers nothing of the columns beside it.
- *   AC 5  at most eight desktop screens tall collapsed, at most 200 000 B gzip: the home with and without a place, the
+ *   AC 5  collapsed at most its measured height and 5 % (`page-heights.ts`; owner 2026-12-22, was eight screens), at most 200 000 B gzip: the home with and without a place, the
  *         connect page, the news page; the city's roads, the DWD warnings and the fuel never fold, the fuel tile neither,
  *         and a folded panel's summary names its publishers (FS3).
  *         Measured once the home's live map (#1183, fetched by the browser) has landed: it stands behind its own line
@@ -33,6 +33,7 @@ import { motorwayPath } from "../src/site/motorways.js";
 import { HOME_REFRESH_CONTENT, pathFor } from "../src/site/pages.js";
 import { homeReload } from "../src/lib/auto-reload.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { heightCap } from "./page-heights.js";
 import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";
 import { startShell } from "./server.js";
 
@@ -45,6 +46,7 @@ const DESKS = [
 ] as const;
 const WIDTHS = [375, 768, 1024, 1280, 1440] as const;
 const H1_TOP_MAX = 160;
+/** The news page alone keeps the old cap; the others have measured heights (`page-heights.ts`). */
 const SCREENS_MAX = 8;
 const GZIP_MAX = 200_000;
 /** The fixture's Köln, by its Gemeindeschlüssel: the home with a place. */
@@ -57,7 +59,7 @@ let shell: ChildProcess;
 const url = (path: string): string => `http://127.0.0.1:${String(PORT)}${path}`;
 
 beforeAll(async () => {
-  // the eight-screen cap is measured on the card data web 0.11.7 measured it on (owner 2026-12-11, `api-world-equal.ts`)
+  // the height is measured on the card data web 0.11.7 measured it on (owner 2026-12-11, `api-world-equal.ts`)
   api = await startApiStandIn({ equalData: true });
   shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
@@ -279,6 +281,8 @@ describe("the side panel stays in its own area to the end of the page and shows 
           for (const opened of [false, true]) {
             if (opened) await openEveryFold(page);
             const w = await stickyWalk(page, panel);
+            // the walk ends one window above the document's end: the height at 1024 px is judged here
+            if (!opened) expect(w.steps[w.steps.length - 1]! + v.height, "the page's height, collapsed").toBeLessThanOrEqual(heightCap(`${lang} ${name}`, v.width));
             measured[`${lang} ${name} ${String(v.width)} ${opened ? "open" : "served"}`] = { steps: w.steps.length, end: w.steps[w.steps.length - 1], stuck: w.stuck.length, blocks: w.blocks, hits: w.hits.length, inner: w.inner.length, lines: w.lines, unseen: w.unseen.length };
             expect(w.blocks, "blocks compared").toBeGreaterThan(2);
             expect(w.steps.length, "the page is walked in more than two steps").toBeGreaterThan(2);
@@ -315,7 +319,7 @@ describe("the news page's right column scrolls with the page (#1196)", () => {
   }
 });
 
-describe("eight desktop screens, 200 kB gzip (#1180 AC 5)", () => {
+describe("the measured height, 200 kB gzip (#1180 AC 5)", () => {
   const measured: Record<string, unknown> = {};
   afterAll(() => console.log(`desktop home 1180 AC5: ${JSON.stringify(measured)}`));
   const pages = (lang: "de" | "en"): readonly (readonly [string, string])[] => [
@@ -351,7 +355,7 @@ describe("eight desktop screens, 200 kB gzip (#1180 AC 5)", () => {
           const html = await (await fetch(url(path))).text();
           const gz = gzipSync(Buffer.from(html, "utf8")).length;
           measured[`${lang} ${name} ${String(v.width)}`] = { doc, screens: Math.round((doc / v.height) * 100) / 100, gzip: gz };
-          expect(doc / v.height, "desktop screens, collapsed").toBeLessThanOrEqual(SCREENS_MAX);
+          expect(doc, "the page's height, collapsed").toBeLessThanOrEqual(name === "news" ? SCREENS_MAX * v.height : heightCap(`${lang} ${name}`, v.width));
           expect(gz, "gzip bytes").toBeLessThanOrEqual(GZIP_MAX);
           await ctx.close();
         });

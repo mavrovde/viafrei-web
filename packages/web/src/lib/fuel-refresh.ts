@@ -57,6 +57,7 @@
 import { CRAWLER } from "../location/server.js";
 import { HOME_REFRESH_URL } from "../site/pages.js";
 import { isAutomationAgent } from "../site/crawlers.js";
+import { claimsPriority } from "../overload/verified-class.js";
 import { logLine } from "./log.js";
 import { SETTINGS } from "./settings.js";
 
@@ -166,6 +167,10 @@ function isPrefetch(h: { get(n: string): string | null }): boolean {
 /** The modes a page script's `fetch` is sent in (#981 review B1); never `navigate`, `no-cors` or `websocket`. */
 const FETCH_MODES: ReadonlySet<string> = new Set(["cors", "same-origin"]);
 
+/** The shape of a script's fetch from this origin's page: same-origin, `Sec-Fetch-Dest: empty`, a cors or same-origin mode. */
+const isScriptFetch = (h: { get(n: string): string | null }): boolean =>
+  h.get("sec-fetch-site") === "same-origin" && h.get("sec-fetch-dest") === "empty" && FETCH_MODES.has(h.get("sec-fetch-mode") ?? "");
+
 export type AskingRequest = { readonly method: string; readonly headers: { get(n: string): string | null }; readonly url?: string };
 
 /**
@@ -185,7 +190,7 @@ export function personAsks(req: AskingRequest, kind: "document" | "fragment"): b
   if (isPrefetch(h)) return false;
   // #981 review B1: a fragment is a script's fetch from this origin's page — same-origin AND the shape of a fetch
   // (`Sec-Fetch-Dest: empty`, a cors or same-origin mode), so a walk replaying a navigation's headers asks nothing.
-  if (kind === "fragment") return h.get("sec-fetch-site") === "same-origin" && h.get("sec-fetch-dest") === "empty" && FETCH_MODES.has(h.get("sec-fetch-mode") ?? "");
+  if (kind === "fragment") return isScriptFetch(h);
   if (h.get("sec-fetch-mode") !== "navigate" || h.get("sec-fetch-dest") !== "document") return false;
   return !isAutoReload(req.url);
 }
@@ -207,6 +212,33 @@ export function asksWithoutFetchMetadata(req: AskingRequest): boolean {
   const ua = h.get("user-agent") ?? "";
   if (ua.trim() === "" || CRAWLER.test(ua) || isAutomationAgent(ua) || isPrefetch(h)) return false;
   return FETCH_METADATA.every((n) => h.get(n) === null);
+}
+
+/**
+ * A fragment request from a person's page of this site: the person gate (`personAsks`: a script's same-origin fetch,
+ * no crawler's or declared automation's agent, no prefetch or prerender), or the same from a browser that sends no
+ * fetch metadata at all (`asksWithoutFetchMetadata`). A present header of another value is neither. The gate of the
+ * fuel fragments, so a program passes no more easily here than there. It starts no provider request: the fuel
+ * refresh keeps `fragmentAsks`.
+ */
+export function asksFromPage(req: AskingRequest): boolean {
+  return personAsks(req, "fragment") || asksWithoutFetchMetadata(req);
+}
+
+/** What PageSpeed Insights and Lighthouse name themselves: Google and we measure the pages with them. */
+const LIGHTHOUSE = /chrome-lighthouse/i;
+
+/**
+ * The script of a page of this site in an approved agent's browser: a search engine's renderer, an AI assistant's, or
+ * PageSpeed Insights and Lighthouse, by the agent's own word. It opens the place cards alone, never the fuel fragments
+ * (`personAsks`, the data steward's rule) and no provider request. The word is not proved, and needs no proof here: the
+ * shape asked for is the one a person's script has, so a client gains nothing by naming a crawler. A request without
+ * that shape is judged by its verified class (`lib/fragment-ask.ts`).
+ */
+export function approvedAgentAsks(req: AskingRequest): boolean {
+  const ua = req.headers.get("user-agent") ?? "";
+  if (req.method !== "GET" && req.method !== "POST") return false;
+  return (LIGHTHOUSE.test(ua) || claimsPriority(null, ua)) && !isPrefetch(req.headers) && isScriptFetch(req.headers);
 }
 
 /** The island's fragment request: a person on this origin's page AND one of the known ways a place was obtained (never `held`). */

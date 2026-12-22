@@ -1,0 +1,24 @@
+/**
+ * The one-shot mark a late place page leaves in the tab's session store right before its one reload by script
+ * (`lib/late-reload.ts`): the address it reloads. The page that loads next reads it once and removes it
+ * (`takeLateReload`): a page reloaded so is the same visit of the same page, and sends no second page view
+ * (`analytics/consent-ui.ts`). Nothing about the reader is in it; it is gone with the tab at the latest.
+ *
+ * Its own small module: the page's bundled script reads it, and must not carry the server's settings with it.
+ */
+export const LATE_RELOAD_MARK = "vf.late.now";
+
+type Store = { getItem(key: string): string | null; removeItem(key: string): void };
+
+/** Whether the page at `address` (path and query) is the late block's reload; the mark is removed either way. */
+export function takeLateReload(store: () => Store, address: string): boolean {
+  try {
+    const s = store();
+    const marked = s.getItem(LATE_RELOAD_MARK);
+    if (marked === null) return false;
+    s.removeItem(LATE_RELOAD_MARK);
+    return marked === address;
+  } catch {
+    return false;
+  }
+}

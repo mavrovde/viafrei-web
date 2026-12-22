@@ -45,6 +45,7 @@
     "cta": "Alle stationer ({n})"
   },
   "sources": {
+    "old": "Pr. {t}, muligvis forældet",
     "credits": "Data: {list}",
     "creditsMore": "Kilder og licenser"
   },
@@ -184,14 +185,11 @@
       "warning": "Advarsel"
     },
     "seo": {
-      "title": "Kø og trafik {road}: vejarbejde, spærringer, kort – ViaFrei",
-      "endsLands": "Kø {road} i Tyskland: spærringer og vejarbejde live på kortet, planlagte spærringer, rastepladser, truckstop, ladestandere og kørselsforbud.",
       "plain": "Kø {road} i Tyskland: spærringer og vejarbejde live på kortet, planlagte spærringer, rastepladser, truckstop, ladestandere og kørselsforbud.",
       "now": "Meldt på {road} nu: {counts} ({stand}).",
       "quiet": "Intet meldt på {road} lige nu ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: kø, vejarbejde, spærringer nu – ViaFrei",
       "plain": "{road} {exit}: spærringer, kø og vejarbejde ved dette tilslutningsanlæg, live fra motorvejsoperatøren.",
       "introNow": "{junction} ({road}) – meldt nu: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – lige nu er intet meldt ({stand}).",
@@ -297,6 +295,7 @@
         "away": "{km} væk"
       },
       "sight": {
+        "word": "Begrænset sigt",
         "autobahnStale": "Begrænset sigt: meldingerne fra Autobahn GmbH er måske forældede (pr. {t})",
         "autobahnMissing": "Begrænset sigt: meldingerne fra Autobahn GmbH kan ikke læses lige nu"
       }
@@ -987,7 +986,11 @@
       "near": {
         "osm": "I nærheden ifølge OpenStreetMap (i luftlinje): {list}",
         "charger": "I nærheden (i luftlinje): {list}"
-      }
+      },
+      "stFree": "ledige pladser",
+      "stFilling": "fyldes op",
+      "capStatic": "{n} lastbilpladser (fast kapacitet, ikke en aktuel værdi)",
+      "pctShare": "{p} optaget"
     },
     "stations": {
       "here": "denne station",
@@ -1716,9 +1719,6 @@
     "unavailable": "Trafikmeldingerne kunne ikke læses lige nu."
   },
   "energy": {
-    "chargingTitle": "{name} i {town}: ladestation",
-    "chargingTitleNoTown": "{name}: ladestation",
-    "chargingDescription": "Ladestation {name}, {address}: hvert ladepunkt med stik og effekt og, hvor operatøren offentliggør den, dets status.",
     "chargingLead": "Ladestationen med hvert ladepunkt: stik, effekt og status, i det omfang operatøren offentliggør den.",
     "address": "Adresse",
     "operator": "Operatør",
@@ -1738,9 +1738,6 @@
     "staleOnly": "status fra {t} — måske forældet",
     "type2": "Type 2",
     "stand": "pr. {t}",
-    "fuelTitle": "{name} i {town}: tankstation",
-    "fuelTitleNoTown": "{name}: tankstation",
-    "fuelDescription": "Tankstation {name}, {address}: adresse, de senest meldte brændstofpriser med tidspunkt, ladestationer og motorvejsfrakørsel i nærheden.",
     "fuelLead": "Tankstationen med adresse, de senest meldte priser og det, der er i nærheden.",
     "prices": "Brændstofpriser",
     "loading": "Priserne indlæses …",
@@ -1869,7 +1866,8 @@
     "remember": "Din browser husker accepten på denne enhed.",
     "forget": "Glem min accept",
     "accepted": "Du har accepteret {terms} (afsnit 2, lastbilparkering).",
-    "notice": "Belægning på lastbilparkeringer: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Oplysningerne kan være unøjagtige, ufuldstændige eller forældede; ingen garanti. ViaFreis brugsbetingelserne, afsnit 2, gælder: {url}"
+    "notice": "Belægning på lastbilparkeringer: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Oplysningerne kan være unøjagtige, ufuldstændige eller forældede; ingen garanti. ViaFreis brugsbetingelserne, afsnit 2, gælder: {url}",
+    "unread": "Belægningen kan ikke læses i øjeblikket."
   },
   "pager": {
     "more": "Flere afgange",
@@ -1890,5 +1888,100 @@
     "queued": "Din prisforespørgsel står i kø som nummer {n} og sendes om ca. {t} – udbyderen tillader én forespørgsel i minuttet.",
     "unavailable": "Priserne kunne ikke hentes på ny lige nu. Her står den senest kendte pris med klokkeslæt.",
     "paused": "Live-opdatering er sat på pause: vores forespørgselsbudget til live-opdateringer er brugt op. Her er de senest gemte priser, hver med sit tidspunkt."
+  },
+  "heads": {
+    "exit": {
+      "exit": "afkørsel {name}",
+      "interchange": "motorvejskryds {name}",
+      "triangle": "motorvejskryds {name}",
+      "titles": [
+        "{s}: spærringer, kø, vejarbejde nu",
+        "{s}: spærringer, vejarbejde nu",
+        "{s}: spærringer nu"
+      ],
+      "between": "mellem {a} og {b}",
+      "beside": "ved siden af {a}",
+      "description": "{s}: spærringer, kø og vejarbejde i hver retning{more}.",
+      "more": ", plus eventuel tankning, opladning og parkering i nærheden"
+    },
+    "autobahn": {
+      "title": "{road} kø nu: spærringer, vejarbejde",
+      "named": "Motorvej {road}",
+      "description": "{s}: kø, spærringer og vejarbejde i hver retning{more}.",
+      "more": ", plus rastepladser, opladning og parkering, hvor de er registreret",
+      "moreShort": ", plus rastepladser, hvor de er registreret",
+      "note": " Med tidspunkt og kilde."
+    },
+    "place": {
+      "description": "Meldte vejspærringer, vejarbejde og kø i og omkring {place}{more}.",
+      "more": ", plus tankning, opladning, parkering og stationer i nærheden",
+      "note": " Med tidspunkt og kilde."
+    },
+    "road": {
+      "description": "{s}: om og hvor denne {cls} er spærret, med start og, hvis meldt, slut, plus vejarbejde og berørte steder.",
+      "B": "forbundsvej",
+      "L": "delstatsvej",
+      "S": "delstatsvej"
+    },
+    "charging": {
+      "named": "Ladestation {name}",
+      "noun": "Ladestation",
+      "descNamed": "Ladestation {name}",
+      "descNoun": "Ladestation",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} med op til {kw}, stik: {plugs}.",
+      "powerPlugsMany": "{charge} med op til {kw}, stik: {plugs}.",
+      "power": "{charge} med op til {kw}.",
+      "plugs": "opladning med stik {plugs}.",
+      "plugsMany": "opladning med stik {plugs}.",
+      "none": "placering og oplysninger om ladestationen på et øjeblik.",
+      "slow": "opladning",
+      "fast": "lynopladning",
+      "and": " og ",
+      "more": "Med adresse, operatør og data for ladepunkterne.",
+      "moreNoOperator": "Med adresse og data for ladepunkterne.",
+      "moreNoAddress": "Med operatør og data for ladepunkterne.",
+      "moreNoAddressNoOperator": "Med data for hvert ladepunkt, dets effekt og dets stik."
+    },
+    "station": {
+      "named": "{name} station",
+      "titles": [
+        "{s}: afgange, spor, adresse",
+        "{s}: afgange, spor",
+        "{s}: afgange"
+      ],
+      "offerLifts": "afgange og ankomster med spor, driftsforstyrrelser, faciliteter, omgivelser og eventuelle elevatorer",
+      "offer": "afgange og ankomster med spor, driftsforstyrrelser, faciliteter og omgivelser"
+    },
+    "stop": {
+      "titles": [
+        "{s}: afgange, linjer, forstyrrelser",
+        "{s}: afgange, linjer",
+        "{s}: afgange"
+      ],
+      "near": "Stoppested {stop} ved {station}",
+      "alone": "Stoppested {stop}",
+      "offer": "de næste afgange med linje og destination, driftsmeddelelser og gåturen til stationen",
+      "offerShort": "de næste afgange med linje og destination og gåturen til stationen"
+    },
+    "state": {
+      "titles": [
+        "Trafik {land} nu: kø, spærringer, motorveje",
+        "Trafik {land} nu: kø, spærringer"
+      ],
+      "description": "Trafik i {land}{cities}: kø, spærringer og vejarbejde på motorvejene, vejrvarsler, driftsforstyrrelser for bus og tog.",
+      "cities": " med {list}",
+      "and": " og "
+    },
+    "fuel": {
+      "named": "Tankstation {name}",
+      "noun": "Tankstation",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adresse, senest meldte brændstofpriser med tidspunkt og omgivelserne.",
+      "offerShort": "senest meldte brændstofpriser med tidspunkt.",
+      "aroundClock": "Åben døgnet rundt."
+    }
   }
 }

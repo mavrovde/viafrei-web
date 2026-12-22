@@ -49,6 +49,7 @@
     "cta": "Toate gările ({n})"
   },
   "sources": {
+    "old": "Date: {t}, pot fi depășite",
     "credits": "Date: {list}",
     "creditsMore": "Surse și licențe"
   },
@@ -193,14 +194,11 @@
       "warning": "Avertizare"
     },
     "seo": {
-      "title": "{road} Germania: trafic, ambuteiaje, lucrări, hartă – ViaFrei",
-      "endsLands": "Trafic pe {road} în Germania: ambuteiaje, închideri și lucrări în direct pe hartă, închideri planificate, parcări și stații de încărcare.",
       "plain": "Trafic pe {road} în Germania: ambuteiaje, închideri și lucrări în direct pe hartă, închideri planificate, parcări și stații de încărcare.",
       "now": "Raportat acum pe {road}: {counts} ({stand}).",
       "quiet": "Momentan nu este raportat nimic pe {road} ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: ambuteiaje, lucrări, închideri acum – ViaFrei",
       "plain": "{road} {exit}: închideri, ambuteiaje și lucrări la acest nod, în timp real de la operatorul autostrăzilor.",
       "introNow": "{junction} ({road}) – raportat acum: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – momentan nu se raportează nimic ({stand}).",
@@ -307,6 +305,7 @@
         "away": "la {km}"
       },
       "sight": {
+        "word": "Vizibilitate limitată",
         "autobahnStale": "Vizibilitate limitată: mesajele Autobahn GmbH pot fi depășite (la {t})",
         "autobahnMissing": "Vizibilitate limitată: mesajele Autobahn GmbH nu pot fi citite acum"
       }
@@ -1019,7 +1018,11 @@
       "near": {
         "osm": "În apropiere, potrivit OpenStreetMap (în linie dreaptă): {list}",
         "charger": "În apropiere (în linie dreaptă): {list}"
-      }
+      },
+      "stFree": "locuri libere",
+      "stFilling": "se umple",
+      "capStatic": "{n} locuri pentru camioane (capacitate fixă, nu o valoare în timp real)",
+      "pctShare": "ocupat {p}"
     },
     "stations": {
       "here": "această gară",
@@ -1763,9 +1766,6 @@
     "unavailable": "Mesajele de trafic nu au putut fi citite acum."
   },
   "energy": {
-    "chargingTitle": "{name} în {town}: stație de încărcare",
-    "chargingTitleNoTown": "{name}: stație de încărcare",
-    "chargingDescription": "Stația de încărcare {name}, {address}: fiecare punct de încărcare cu conector și putere și, unde operatorul îl publică, starea sa.",
     "chargingLead": "Stația de încărcare cu fiecare punct de încărcare: conector, putere și stare, în măsura în care operatorul o publică.",
     "address": "Adresă",
     "operator": "Operator",
@@ -1785,9 +1785,6 @@
     "staleOnly": "stare de la {t} — posibil depășită",
     "type2": "Tip 2",
     "stand": "la {t}",
-    "fuelTitle": "{name} în {town}: benzinărie",
-    "fuelTitleNoTown": "{name}: benzinărie",
-    "fuelDescription": "Benzinăria {name}, {address}: adresa, ultimele prețuri raportate la carburanți cu ora, stații de încărcare și ieșirea de pe autostradă din apropiere.",
     "fuelLead": "Benzinăria cu adresa, ultimele prețuri raportate și ce se află în apropiere.",
     "prices": "Prețuri carburanți",
     "loading": "Se încarcă prețurile …",
@@ -1917,7 +1914,8 @@
     "remember": "Browserul dvs. reține acceptarea pe acest dispozitiv.",
     "forget": "Uită acceptarea mea",
     "accepted": "Ați acceptat {terms} (secțiunea 2, parcarea camioanelor).",
-    "notice": "Gradul de ocupare al parcărilor pentru camioane: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Datele pot fi inexacte, incomplete sau depășite; fără garanție. Se aplică condițiile de utilizare ViaFrei, secțiunea 2: {url}"
+    "notice": "Gradul de ocupare al parcărilor pentru camioane: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Datele pot fi inexacte, incomplete sau depășite; fără garanție. Se aplică condițiile de utilizare ViaFrei, secțiunea 2: {url}",
+    "unread": "Gradul de ocupare nu poate fi citit în acest moment."
   },
   "pager": {
     "more": "Mai multe plecări",
@@ -1938,5 +1936,100 @@
     "queued": "Cererea dumneavoastră de prețuri așteaptă în coadă pe poziția {n} și va fi trimisă în aproximativ {t} – furnizorul permite o cerere pe minut.",
     "unavailable": "Prețurile nu au putut fi cerute din nou acum. Aici este ultimul preț cunoscut, cu ora lui.",
     "paused": "Actualizarea în timp real este întreruptă: bugetul nostru de cereri pentru actualizări în timp real este epuizat. Aici sunt ultimele prețuri salvate, fiecare cu ora lui."
+  },
+  "heads": {
+    "exit": {
+      "exit": "ieșirea {name}",
+      "interchange": "nodul {name}",
+      "triangle": "nodul {name}",
+      "titles": [
+        "{s}: închideri, ambuteiaje, lucrări acum",
+        "{s}: închideri, lucrări acum",
+        "{s}: închideri acum"
+      ],
+      "between": "între {a} și {b}",
+      "beside": "lângă {a}",
+      "description": "{s}: închideri, ambuteiaje și lucrări pe fiecare sens{more}.",
+      "more": ", plus carburant, încărcare și parcare în apropiere, dacă există"
+    },
+    "autobahn": {
+      "title": "{road} ambuteiaje acum: închideri, lucrări",
+      "named": "Autostrada {road}",
+      "description": "{s}: ambuteiaje, închideri și lucrări pe fiecare sens{more}.",
+      "more": ", plus zone de odihnă, încărcare și parcare, acolo unde sunt cunoscute",
+      "moreShort": ", plus zone de odihnă, acolo unde sunt cunoscute",
+      "note": " Cu ora și sursa."
+    },
+    "place": {
+      "description": "{place}: drumuri închise, lucrări și ambuteiaje raportate în oraș și în jur{more}.",
+      "more": ", plus carburant, încărcare, parcare și gări în apropiere",
+      "note": " Cu ora și sursa."
+    },
+    "road": {
+      "description": "{s}: dacă și unde este închis acest {cls}, cu începutul și, dacă e raportat, sfârșitul, plus lucrări și localitățile afectate.",
+      "B": "drum federal",
+      "L": "drum regional",
+      "S": "drum regional"
+    },
+    "charging": {
+      "named": "Stația de încărcare {name}",
+      "noun": "Stație de încărcare",
+      "descNamed": "Stația de încărcare {name}",
+      "descNoun": "Stație de încărcare",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} până la {kw}, conectori: {plugs}.",
+      "powerPlugsMany": "{charge} până la {kw}, conectori: {plugs}.",
+      "power": "{charge} până la {kw}.",
+      "plugs": "încărcare cu conector {plugs}.",
+      "plugsMany": "încărcare cu conectori {plugs}.",
+      "none": "adresa și datele stației de încărcare dintr-o privire.",
+      "slow": "încărcare",
+      "fast": "încărcare rapidă",
+      "and": ", ",
+      "more": "Cu adresă, operator și datele punctelor de încărcare.",
+      "moreNoOperator": "Cu adresă și datele punctelor de încărcare.",
+      "moreNoAddress": "Cu operator și datele punctelor de încărcare.",
+      "moreNoAddressNoOperator": "Cu datele fiecărui punct de încărcare, puterea și conectorii săi."
+    },
+    "station": {
+      "named": "Gara {name}",
+      "titles": [
+        "{s}: plecări, linii, adresă",
+        "{s}: plecări, linii",
+        "{s}: plecări"
+      ],
+      "offerLifts": "plecări și sosiri cu linia, perturbări, facilități, împrejurimi și lifturi, dacă există",
+      "offer": "plecări și sosiri cu linia, perturbări, facilități și împrejurimi"
+    },
+    "stop": {
+      "titles": [
+        "{s}: plecări, linii, perturbări",
+        "{s}: plecări, linii",
+        "{s}: plecări"
+      ],
+      "near": "Stația {stop} (lângă {station})",
+      "alone": "Stația {stop}",
+      "offer": "următoarele plecări cu linie și destinație, anunțuri despre perturbări și drumul pe jos până la gară",
+      "offerShort": "următoarele plecări cu linie și destinație și drumul pe jos până la gară"
+    },
+    "state": {
+      "titles": [
+        "{land}: trafic acum, ambuteiaje, închideri, autostrăzi",
+        "{land}: trafic, închideri"
+      ],
+      "description": "Trafic {land}{cities}: ambuteiaje, închideri și lucrări pe autostrăzi, avertizări meteo, perturbări la autobuze și trenuri.",
+      "cities": " ({list})",
+      "and": ", "
+    },
+    "fuel": {
+      "named": "Benzinăria {name}",
+      "noun": "Benzinărie",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adresa, ultimele prețuri raportate ale carburanților cu ora și împrejurimile.",
+      "offerShort": "ultimele prețuri raportate ale carburanților cu ora.",
+      "aroundClock": "Deschisă non-stop."
+    }
   }
 }

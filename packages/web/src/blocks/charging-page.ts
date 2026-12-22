@@ -19,6 +19,7 @@
  * The licence rules are the main app's (the data steward's ruling): a charging page names no fuel station and carries no
  * Tankerkönig datum; a point no feed reports a current state for is "keine Statusdaten", never free.
  */
+import { pagedBody } from "../lib/card-rows.js";
 import { esc, landNameOf, PAGE_HEAD_COPY, raw, statusLine, type StatusLamp } from "@viafrei/design";
 import { mapLink } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
@@ -36,9 +37,11 @@ import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
 import { berlinWhen, berlinWhenDay, contextOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { chargingHead as chargingSearchHead, type ChargingFacts } from "./heads.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
+import { noteLocationAsked } from "../lib/page-timing.js";
 import type { PlaceCardReads } from "./place-cards.js";
 
 export const CHARGING_SITE_PATH = "/v1/charging-options/{chargingId}" as const;
@@ -264,6 +267,20 @@ export const mapLinkOf = (lang: Lang, s: { readonly lat: number | null; readonly
 // --- the power class: the main app's `powerClassOf` (#1118, #1146), one rule for the card, the page and the tools
 /** At most this is AC (the band `ac`); a Type 2-only site up to `AC_TYPE2_MAX_KW` is AC too (a 43 kW AC charger). */
 export const AC_MAX_KW = 22.2;
+
+/**
+ * A site's static facts for its search head (owner 2026-12-22 09:35: power and plugs, never a status): the most any
+ * point gives whatever its state, as the page prints it (whole kW; one that rounds to 0 is none), fast above
+ * `AC_MAX_KW`, and the union of the plugs in the fixed order `CONNECTORS` — neither the points' order nor their states
+ * change it.
+ */
+export function chargingFactsOf(lang: Lang, points: readonly Pick<Point, "maxKw" | "plugs">[]): ChargingFacts {
+  const kws = points.map((p) => p.maxKw).filter((k): k is number => k !== null && Number.isFinite(k) && k > 0);
+  const max = kws.length === 0 ? null : Math.max(...kws);
+  const kw = max === null || Math.round(max) === 0 ? null : kwText(lang, max);
+  const plugs = CONNECTORS.filter((c) => points.some((p) => p.plugs.includes(c))).map((c) => CONNECTOR_NAME[c] ?? BLOCKS_COPY[lang].energy.type2);
+  return { kw, fast: kw !== null && max !== null && max > AC_MAX_KW, plugs, points: points.length > 0 };
+}
 export const AC_TYPE2_MAX_KW = 43.5;
 export type PowerClass = "ac" | "dc" | "hpc";
 /** The class's own name, the same in every language (`translate="no"` where it is printed). */
@@ -440,6 +457,26 @@ function exitOf(j: Obj | null): Whereabouts["exit"] {
   const metres = num(j?.["distanceM"]);
   return road !== null && MOTORWAY_NUMBER.test(road) && name !== null && metres !== null ? { road, number: str(j?.["number"]), name, metres, family: str(j?.["sourceFamily"]) } : null;
 }
+/**
+ * The description of a page's point as the page's own answer carries it (`whereabouts` of `getChargingSite` and
+ * `getStationPage`, viafrei-api 2.12.0: `describeLocation`'s data for the same key and point, its sources credited in
+ * the page's own meta), as the read `describeLocation` would be: a page that has it asks its point once, not twice, and
+ * its card reads wait for one answer less. Null when the answer carries none (an older API, a key without the scope, or
+ * the API's own read of it failed), or licence notes it does not split by family: which of them the description's
+ * sources owe is then unknown, and a card crediting them would print every note of the page (`looseNotes`). Null too
+ * when a source the description names has no credit in the page's meta: a card takes its credit there by family, so it
+ * would show the fact and drop the credit. The page then asks `describeLocation` itself, as before, and its line counts
+ * it (`noteLocationAsked`).
+ */
+export function whereaboutsReadOf(page: BlockRead): BlockRead | null {
+  const w = objOf(objOf(page.data)?.["whereabouts"]);
+  const { notes, notesByFamily } = page.meta;
+  const unsplit = notes.condition.length + notes.purpose.length > 0 && Object.keys(notesByFamily).length === 0;
+  if (w === null || unsplit) return null;
+  const credited = new Set(page.meta.attribution.map((a) => a.family));
+  const named = Object.values(w).flatMap((x) => str(objOf(x)?.["sourceFamily"]) ?? []);
+  return named.every((f) => credited.has(f)) ? { ...page, data: w } : null;
+}
 export function whereaboutsOf(data: unknown): Whereabouts {
   const d = objOf(data);
   return { town: townOf(objOf(d?.["gemeinde"])), land: landOf(objOf(d?.["state"])), exit: exitOf(objOf(d?.["junction"])) };
@@ -474,8 +511,9 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
   const name = s.operator ?? s.name ?? (streetLine(s.street, null) ?? s.id);
   const town = w.town?.name ?? s.city;
   const address = addressOf(s.street, s.number, [s.postcode, s.city].filter((x) => x !== null).join(" ") || null);
-  const title = town === null ? fill(e.chargingTitleNoTown, { name }) : fill(e.chargingTitle, { name, town });
-  const description = fill(e.chargingDescription, { name, address: address ?? town ?? "" });
+  // the search head (`heads.ts`): the site's own record and static facts only — its own town, never the whereabouts'
+  // (a read that can fail); a row naming no one is the page's noun, never its id
+  const { title, description } = chargingSearchHead(lang, { who: s.operator, own: s.name, street: streetLine(s.street, s.number), postcode: s.postcode, town: s.city }, chargingFactsOf(lang, s.points));
   const t = tallyOf(s.points);
   const { facts, used } = chargingFacts(lang, s, w, address);
   // the sites nearby: only those whose own feed's line the answer carries (a row that cannot be credited is not shown)
@@ -487,7 +525,7 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
       : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => nearItem(lang, n)).join("")}</ul>`;
   const credits = pageCredits(reads, near, nearFamilies, used);
   const ctx = contextOf(lang, reads.site);
-  const attrs = headAttrs({ h1: placeHeading(town, s.street), title: `${title} – ViaFrei`, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug });
+  const attrs = headAttrs({ h1: placeHeading(town, s.street), title, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug });
   const sources = [...new Map([...credits.values()].map((a) => [`${a.text}\u0000${a.licence}`, a] as const)).values()].map((a) => creditLine(ctx, a)).join("");
   return (
     `<section class="energypage energypage--charging" id="energypage"${attrs}>` +
@@ -528,9 +566,10 @@ function pointsTable(lang: Lang, s: Site, now: Date): string {
   });
   const more = s.points.length > ENERGY_POINTS_SHOWN ? `<p>+${String(s.points.length - ENERGY_POINTS_SHOWN)}</p>` : "";
   if (rows.length === 0) return "";
+  const table = pagedBody(lang, rows, "energy-points-rest");
   const noLive = s.points.some((p) => p.published) ? "" : `<p class="energypage__nolive">${esc(e.noLive)}</p>`;
   return (
-    `<h2>${esc(e.points)}</h2><div class="fuelst__wrap"><table class="evpts"><thead><tr><th scope="col">${esc(e.plug)}</th><th scope="col">${esc(e.power)}</th><th scope="col">${esc(e.state)}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>${more}` +
+    `<h2>${esc(e.points)}</h2><div class="fuelst__wrap"><table class="evpts"><thead><tr><th scope="col">${esc(e.plug)}</th><th scope="col">${esc(e.power)}</th><th scope="col">${esc(e.state)}</th></tr></thead>${table.body}</table></div>${table.fold}${more}` +
     noLive
   );
 }
@@ -637,8 +676,14 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   if (site === null || s === null) return { kind: "failed" };
   if (s.slug !== null && s.slug !== slug) return { kind: "gone" };
   const at = s.lat === null || s.lon === null ? null : `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`;
-  // the page's own whereabouts (its town, its Gemeinde): started before any card read when calls queue
-  const whereabouts = (p: string): Promise<BlockRead | null> => cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at: p }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => blockOf(a));
+  // the page's own whereabouts (its town, its Gemeinde): the site's answer carries them; one without them is asked for
+  // them, started before any card read when calls queue
+  const told = whereaboutsReadOf(site);
+  const whereabouts = async (p: string): Promise<BlockRead | null> => {
+    if (told !== null) return told;
+    noteLocationAsked();
+    return blockOf(await cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at: p }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }));
+  };
   let cards: PlaceCardReads | undefined;
   let location: BlockRead | null = null;
   let near: BlockRead | null = null;

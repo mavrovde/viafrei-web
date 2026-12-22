@@ -10,7 +10,7 @@
  *   AC 3  row ↔ marker with the mouse and the keyboard on the fixture's three-event road (the A4: one closure, two
  *         roadworks), and the pairing check is shown able to say NO: a mark relinked to its neighbour's row is caught.
  *   AC 4  the map sticks under the site's header and never covers the list, scrolled down a list longer than the window.
- *   AC 5  each page at most eight desktop screens tall collapsed, and at most 200 000 B gzip.
+ *   AC 5  each page collapsed at most its measured height and 5 % (`page-heights.ts`; owner 2026-12-22, was eight screens), and at most 200 000 B gzip.
  *   axe   zero serious or critical violations at 1440, light and dark.
  *
  * What this does NOT measure, so a pass says nothing about it: a browser without `:has()` or `display: contents` (the
@@ -26,6 +26,7 @@ import type { NodeResult, Result } from "axe-core";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
+import { heightCap } from "./page-heights.js";
 import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";
 import { startShell } from "./server.js";
 
@@ -51,7 +52,6 @@ const DESKS = [
 ] as const;
 const WIDTHS = [375, 768, 1024, 1280, 1440] as const;
 const H1_TOP_MAX = 160;
-const SCREENS_MAX = 8;
 const GZIP_MAX = 200_000;
 const ROAD = { de: "/de/autobahn/a7", en: "/en/motorway/a7" } as const;
 /** The fixture's road with three reported events, each a row and a mark: one closure (`mw-c`), two roadworks (`mw-r`). */
@@ -202,7 +202,7 @@ describe("row ↔ marker (#1180 AC 3)", () => {
     await ctx.close();
   });
 
-  it("the mouse: a row lights its marks, a mark lights its row, a click opens and marks the row", async () => {
+  it("the mouse: a row lights its marks, a mark lights its row, a click brings the row into view and marks it", async () => {
     const { ctx, page } = await open(THREE, DESKS[0]);
     const ids = await page.evaluate((evRe) => [...document.querySelectorAll(".motorway__map a.map-link")].map((a) => (a.getAttribute("href") ?? "").slice(1)).filter((h) => new RegExp(evRe, "u").test(h)), EVENT.source);
     expect(ids).toHaveLength(3);
@@ -230,20 +230,38 @@ describe("row ↔ marker (#1180 AC 3)", () => {
       await page.mouse.move(spots[id]!.x, spots[id]!.y);
       expect((await lit(page)).rows, `the mark of ${id} lights its row`).toEqual([id]);
     }
-    // a roadworks row sits in a folded card on a desktop: the click opens it and marks the row in view
-    const folded = reachable.find((i) => !i.startsWith("mw-c"))!;
-    expect(folded, "a roadworks mark the mouse reaches").toBeDefined();
-    expect(await page.locator(`#${folded}`).isVisible(), "folded before the click").toBe(false);
-    await page.mouse.click(spots[folded]!.x, spots[folded]!.y);
-    await expect.poll(() => page.locator(`#${folded}`).isVisible(), { timeout: 1_500 }).toBe(true);
-    expect(await page.locator(`#${folded}`).evaluate((e) => e.classList.contains("is-hit"))).toBe(true);
-    const r = await box(page, `#${folded}`);
+    // a card with rows is never folded (owner 2026-12-22): a roadworks row stands before the click, which marks it in view
+    const works = reachable.find((i) => !i.startsWith("mw-c"))!;
+    expect(works, "a roadworks mark the mouse reaches").toBeDefined();
+    expect(await page.locator(`#${works}`).isVisible(), "its row stands before the click").toBe(true);
+    await page.mouse.click(spots[works]!.x, spots[works]!.y);
+    await expect.poll(() => page.locator(`#${works}`).evaluate((e) => e.classList.contains("is-hit")), { timeout: 1_500 }).toBe(true);
+    const r = await box(page, `#${works}`);
     expect(r.y + r.height, "the row is in the window").toBeLessThanOrEqual(DESKS[0].height);
     expect(r.y).toBeGreaterThanOrEqual(0);
     await ctx.close();
   });
 
-  it("the keyboard: focusing a row's link lights its marks; a mark activated by Enter opens its row", async () => {
+  it("a mark of a row past the first page: the row stands in the window, the card's line stays closed and loads nothing, the focus moves to no other row", async () => {
+    const { ctx, page } = await open("/de/autobahn/a7", DESKS[0]);
+    const id = await page.evaluate(() => [...document.querySelectorAll(".motorway__map a.map-link")].map((a) => (a.getAttribute("href") ?? "").slice(1)).find((h) => document.getElementById(h)?.matches("ul:has(+ details.pager) > li.pcard__rest") === true) ?? null);
+    expect(id, "the fixture's A7 marks a row past the fifth of a card with steps").not.toBeNull();
+    expect(await page.locator(`#${id!}`).isVisible(), "it waits for the card's line").toBe(false);
+    const asked: string[] = [];
+    page.on("request", (r) => { if (r.url().includes("/fragment/more")) asked.push(r.url()); });
+    await page.locator(`.motorway__map a.map-link[href="#${id!}"]`).first().dispatchEvent("click");
+    await expect.poll(() => page.locator(`#${id!}`).evaluate((e) => e.classList.contains("is-hit") && e.checkVisibility()), { timeout: 1_500 }).toBe(true);
+    // another row's address: the list the reader opened keeps its rows
+    await page.evaluate(() => { location.hash = ""; });
+    const row = page.locator(`#${id!}`);
+    expect(await row.isVisible()).toBe(true);
+    expect(await row.evaluate((e) => (e.parentElement!.nextElementSibling as HTMLDetailsElement).open)).toBe(false);
+    expect(await page.evaluate(() => document.activeElement?.closest("li.pcard__rest")?.id ?? null)).toBeNull();
+    expect(asked).toEqual([]);
+    await ctx.close();
+  });
+
+  it("the keyboard: focusing a row's link lights its marks; a mark activated by Enter goes to its row", async () => {
     const { ctx, page } = await open(THREE, DESKS[0]);
     // by the row's own kind, never a prefix: `#mw-c` is also the start of a charger's `#mw-ch0`
     const kindOf = (re: string): Promise<string> =>
@@ -262,14 +280,18 @@ describe("row ↔ marker (#1180 AC 3)", () => {
     await ctx.close();
   });
 
-  it("a folded card opens by its button, which says what it holds", async () => {
+  it("a folded section opens by its button, which says what it holds; a card with rows has none and shows its rows", async () => {
     const { ctx, page } = await open(ROAD.de, DESKS[0]);
-    const b = page.locator('#mwk-parking .desk__more[aria-expanded="false"]');
-    expect(await b.textContent()).toMatch(/^alle \d+ anzeigen$/u);
-    expect(await page.locator("#mwk-parking > ul.pcard__list").isVisible()).toBe(false);
+    const b = page.locator('#mw-rules > .desk__more[aria-expanded="false"]');
+    expect(await b.textContent()).toMatch(/^(?:alle [1-9]\d*|\S.*) anzeigen$/u);
+    expect(await page.locator("#mw-rules > p").first().isVisible()).toBe(false);
     await b.click();
-    expect(await page.locator("#mwk-parking > ul.pcard__list").isVisible()).toBe(true);
-    expect(await page.locator('#mwk-parking .desk__more[aria-expanded="true"]').count()).toBe(1);
+    expect(await page.locator("#mw-rules > p").first().isVisible()).toBe(true);
+    expect(await page.locator('#mw-rules > .desk__more[aria-expanded="true"]').count()).toBe(1);
+    // owner 2026-12-22: a card with rows shows its first page at once, its next pages behind their own line
+    expect(await page.locator("#mwk-parking[data-desk], #mwk-parking > .desk__more").count()).toBe(0);
+    expect(await page.locator("#mwk-parking > ul.pcard__list > li").first().isVisible()).toBe(true);
+    expect(await page.locator("#mwk-parking details.pager > summary").first().isVisible()).toBe(true);
     // what must be seen is never folded: every closure and every jam, and the fuel card (FS-2026-11-06)
     for (const s of ["#mwk-closures", "#mwk-jams", "#mwk-fuel"]) expect(await page.locator(`${s}[data-desk]`).count(), s).toBe(0);
     await ctx.close();
@@ -280,8 +302,8 @@ describe("the map is sticky and covers nothing (#1180 AC 4)", () => {
   for (const v of DESKS) {
     it(`scrolled down the lists at ${String(v.width)}×${String(v.height)}`, async () => {
       const { ctx, page } = await open(ROAD.de, v);
-      // the list longer than the window: the closures card with every parking row opened
-      await page.locator("#mwk-parking .desk__more").click();
+      // the list longer than the window: every section and every list opened
+      expect(await openEveryFold(page), "something was folded").toBeGreaterThan(0);
       const doc = await page.evaluate(() => document.documentElement.scrollHeight);
       expect(doc, "the opened list is longer than the window").toBeGreaterThan(v.height * 3);
       for (const y of [v.height, Math.round(doc / 2), doc - v.height * 2]) {
@@ -324,6 +346,8 @@ describe("the side panel stays in its own area to the end of the page and shows 
           for (const opened of [false, true]) {
             if (opened) await openEveryFold(page);
             const w = await stickyWalk(page, panel);
+            // the walk ends one window above the document's end: the height at 1024 px is judged here
+            if (!opened) expect(w.steps[w.steps.length - 1]! + v.height, "the page's height, collapsed").toBeLessThanOrEqual(heightCap(`${lang} ${name}`, v.width));
             measured[`${lang} ${name} ${String(v.width)} ${opened ? "open" : "served"}`] = { steps: w.steps.length, end: w.steps[w.steps.length - 1], stuck: w.stuck.length, blocks: w.blocks, hits: w.hits.length, inner: w.inner.length, lines: w.lines, unseen: w.unseen.length };
             expect(w.blocks, "blocks compared").toBeGreaterThan(2);
             expect(w.steps.length, "the page is walked in more than two steps").toBeGreaterThan(2);
@@ -338,19 +362,21 @@ describe("the side panel stays in its own area to the end of the page and shows 
   }
 });
 
-describe("eight desktop screens, 200 kB gzip (#1180 AC 5)", () => {
+describe("the measured height, 200 kB gzip (#1180 AC 5)", () => {
   const measured: Record<string, unknown> = {};
   afterAll(() => console.log(`desktop 1180 AC5: ${JSON.stringify(measured)}`));
   for (const v of DESKS) {
     for (const lang of ["de", "en"] as const) {
       it(`${lang} road at ${String(v.width)}×${String(v.height)}`, async () => {
         const { ctx, page } = await open(ROAD[lang], v);
-        expect(await page.locator("[data-desk='folded']").count(), "the collapse ran").toBeGreaterThan(5);
+        expect(await page.locator("[data-desk='folded']").count(), "the collapse ran on the texts").toBeGreaterThan(0);
+        // a card with rows is never folded whole (owner 2026-12-22)
+        expect(await page.locator("[data-desk='folded'].mwk:has(li, tr)").count(), "no card with rows folded").toBe(0);
         const doc = await page.evaluate(() => document.documentElement.scrollHeight);
         const html = await (await fetch(url(ROAD[lang]))).text();
         const gz = gzipSync(Buffer.from(html, "utf8")).length;
         measured[`${lang} ${String(v.width)}`] = { doc, screens: Math.round((doc / v.height) * 100) / 100, gzip: gz };
-        expect(doc / v.height, "desktop screens, collapsed").toBeLessThanOrEqual(SCREENS_MAX);
+        expect(doc, "the page's height, collapsed").toBeLessThanOrEqual(heightCap(`${lang} road`, v.width));
         expect(gz, "gzip bytes").toBeLessThanOrEqual(GZIP_MAX);
         await ctx.close();
       });

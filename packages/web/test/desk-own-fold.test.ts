@@ -1,12 +1,11 @@
 /**
- * The desk's folded card keeps a way to its rows (0.20.1): a card whose OWN fold is `details.fold.fold--long` (a long data
- * card, `foldLongCredits` / `foldCardRows`) showed only its heading from 1024 px, because the rules that hide the summary
- * and open the content of a fold NESTED in the card's own fold (FS6) also met the card's own fold, and the closed-card
- * rule `content-visibility: hidden` won against the content rule by order: summary hidden AND content hidden, nothing to
- * click. Judged without a browser: `site.css` is read, every rule that sets a fold summary's `display` or a fold's
- * `::details-content` `content-visibility` is matched against small trees of each card shape at 1280 px, in the state
- * before the desk script has run and after it, and the cascade (specificity, then order) decides. The browser spec is
- * `e2e/desk-own-fold.e2e.ts`.
+ * The desk's folded card keeps a way to its content (0.20.1): in 0.20.0 the rules for a fold NESTED in a card's fold also
+ * met the card's own, so from 1024 px such a card showed its heading alone, its summary and its content both hidden. Those
+ * nested folds are gone (owner 2026-12-22: a card with rows is never folded); a card without rows still stands closed on
+ * its own fold, and this test keeps its line in view. Judged without a browser: `site.css` is read, every rule that sets a
+ * fold summary's `display` or a fold's `::details-content` `content-visibility` is matched against small trees of each
+ * card shape at 1280 px, before the desk script has run and after it, and the cascade (specificity, then order) decides.
+ * The render is `e2e/cards-first-page.e2e.ts`.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -30,7 +29,7 @@ function el(spec: string, ...kids: N[]): N {
 
 // ---------------------------------------------------------------- selectors
 type Spec = readonly [number, number, number];
-interface Compound { tag: string | null; cls: string[]; ids: string[]; attrs: [string, string | null][]; nots: Complex[][]; iss: Complex[][]; has: Complex[]; pseudoEl: string | null }
+interface Compound { tag: string | null; cls: string[]; ids: string[]; attrs: [string, string | null][]; nots: Complex[][]; iss: Complex[][]; has: { child: boolean; cx: Complex }[][]; pseudoEl: string | null }
 interface Complex { parts: Compound[]; combs: (" " | ">")[] }
 class Unsupported extends Error {}
 const DYNAMIC = new Set(["hover", "focus", "focus-visible", "focus-within", "active", "visited", "link", "checked", "disabled", "first-child", "last-child", "nth-child", "first-of-type", "last-of-type", "nth-of-type", "only-child", "empty", "root", "target", "dir", "lang"]);
@@ -79,7 +78,7 @@ function parseCompound(t: string): Compound {
         const [arg, next] = readBalanced(t, j); j = next;
         if (name === "not") c.nots.push(splitTop(arg, ",").map(parseComplex));
         else if (name === "is" || name === "where") c.iss.push(splitTop(arg, ",").map(parseComplex));
-        else if (name === "has") for (const a of splitTop(arg, ",")) { if (!a.startsWith(">")) throw new Unsupported(`:has(${a})`); c.has.push(parseComplex(a.slice(1))); }
+        else if (name === "has") c.has.push(splitTop(arg, ",").map((a) => ({ child: a.startsWith(">"), cx: parseComplex(a.replace(/^>/u, "")) })));
         else if (!DYNAMIC.has(name)) throw new Unsupported(`:${name}(`);
         else throw new Unsupported(`dynamic :${name}`);
       } else if (DYNAMIC.has(name)) throw new Unsupported(`dynamic :${name}`);
@@ -119,7 +118,8 @@ function matchCompound(n: N, c: Compound): boolean {
   if (!c.attrs.every(([a, v]) => a in n.attrs && (v === null || n.attrs[a] === v))) return false;
   if (c.nots.some((l) => l.some((x) => matchComplex(n, x)))) return false;
   if (!c.iss.every((l) => l.some((x) => matchComplex(n, x)))) return false;
-  return c.has.every((h) => n.kids.some((k) => matchComplex(k, h)));
+  const below = (x: N): N[] => x.kids.flatMap((k) => [k, ...below(k)]);
+  return c.has.every((l) => l.some((h) => (h.child ? n.kids : below(n)).some((k) => matchComplex(k, h.cx))));
 }
 function matchComplex(n: N, cx: Complex, at: number = cx.parts.length - 1): boolean {
   if (!matchCompound(n, cx.parts[at]!)) return false;
@@ -134,7 +134,7 @@ function specOf(cx: Complex): Spec {
   let s: Spec = [0, 0, 0];
   for (const c of cx.parts) {
     s = add(s, [c.ids.length, c.cls.length + c.attrs.length, (c.tag === null ? 0 : 1) + (c.pseudoEl === null ? 0 : 1)]);
-    for (const l of [...c.nots, ...c.iss, ...c.has.map((h) => [h])]) s = add(s, l.map(specOf).reduce((m, x) => (cmp(x, m) > 0 ? x : m), [0, 0, 0] as Spec));
+    for (const l of [...c.nots, ...c.iss, ...c.has.map((l) => l.map((h) => h.cx))]) s = add(s, l.map(specOf).reduce((m, x) => (cmp(x, m) > 0 ? x : m), [0, 0, 0] as Spec));
   }
   return s;
 }
@@ -221,7 +221,7 @@ const CARDS: readonly (readonly [Where, string])[] = [
 ];
 /** The desk's own mark on a card: the script sets `data-desk="native"` where the card carries its own fold. */
 const withMark = (spec: string, on: boolean): string => `${spec}${on ? "[data-desk=native]" : ""}`;
-const OWN_FOLDS = ["details.fold", "details.fold.fold--long", "details.fold.fold--long.fold--rows", "details.fold.fold--long.fold--rows.fold--bare"];
+const OWN_FOLDS = ["details.fold", "details.fold.pcard__fold", "details.fold.now__fold"];
 
 function ownFold(where: Where, card: string, foldSpec: string, open: boolean, on: boolean): { summary: N; fold: N } {
   const summary = el("summary.fold__summary"); const fold = el(`${foldSpec}${open ? "[open]" : ""}`, summary, el("div.fold__body"));
@@ -234,16 +234,17 @@ describe("the desk's card keeps its own fold's summary or its rows (0.20.1)", ()
   it("reads the rules it judges (a stylesheet change that hides them from this test fails here)", () => {
     expect(rules.filter((r) => r.target === "summary").length).toBeGreaterThan(10);
     expect(rules.filter((r) => r.target === "content").length).toBeGreaterThan(10);
-    // the script-state pair and the base rules sit in `@media screen and (min-width: 601px)` blocks: they are read
-    for (const sel of [/data-desk="native"\] > \.fold \.fold\.fold--long > \.fold__summary/u, /^\.fold\.fold--long:not\(\[open\]\)::details-content$/u]) {
-      expect(src.some((t) => sel.test(t)), String(sel)).toBe(true);
-    }
+    // the script's state and the base rules, which sit in `@media` blocks, are read
+    for (const sel of [/data-desk="native"\] > \.fold > \.fold__summary/u, /^\.fold::details-content$/u]) expect(src.some((t) => sel.test(t)), String(sel)).toBe(true);
+    // a long fold nested in a card is gone from the sheet, and with it the rules that hid a card's own line
+    expect(CSS).not.toMatch(/fold--long/u);
     expect(mediaApplies("screen and (min-width: 601px)")).toBe(true);
     expect(mediaApplies("screen and (max-width: 600px)")).toBe(false);
   });
 
   for (const [where, card] of CARDS) {
-    for (const foldSpec of OWN_FOLDS) {
+    // a place card stands closed on its `.pcard__fold` alone (`cardHtml`): the other folds are never its direct child
+    for (const foldSpec of card.startsWith("section#pcard-") ? ["details.fold.pcard__fold"] : OWN_FOLDS) {
       for (const on of [false, true]) {
         const label = `${where} ${card} with ${foldSpec}, ${on ? "after" : "before"} the script`;
         it(`${label}: closed, the summary is shown to open it; open, the rows are shown`, () => {
@@ -257,24 +258,11 @@ describe("the desk's card keeps its own fold's summary or its rows (0.20.1)", ()
         });
       }
     }
-    for (const on of [false, true]) {
-      it(`${where} ${card}, ${on ? "after" : "before"} the script: a long fold NESTED in the card's own fold stays open inside it, its summary hidden (FS6)`, () => {
-        const inner = el("summary.fold__summary"); const nested = el("details.fold.fold--long", inner, el("p"));
-        const ownSummary = el("summary.fold__summary"); const own = el("details.fold[open]", ownSummary, el("div.fold__body", nested));
-        HOSTS[where]((native) => el(withMark(card, native), own), on);
-        expect(summaryShown(inner)).toBe(false);
-        expect(contentShown(nested)).toBe(true);
-        expect(summaryShown(ownSummary)).toBe(true);
-      });
-    }
   }
 
-  it("the judge can fail: with the card's own fold hit by the nested-fold rules, it reports both hidden", () => {
-    // the 0.20.0 rule pair, put back on a copy of the rule list: the own fold of a native card loses both
-    const own = ownFold("road", "section#mwk-cities.mwk", "details.fold.fold--long", false, true);
-    const bad = parseComplex('.desk [data-desk="native"] .fold.fold--long > .fold__summary');
-    expect(matchComplex(own.summary, bad)).toBe(true);
-    const fixed = parseComplex('.desk [data-desk="native"] > .fold .fold.fold--long > .fold__summary');
-    expect(matchComplex(own.summary, fixed)).toBe(false);
+  it("the judge can fail: the 0.20.0 rule, put back, meets a card's own fold", () => {
+    const own = ownFold("road", "section#mw-rules", "details.fold.fold--long", false, true);
+    expect(matchComplex(own.summary, parseComplex('.desk [data-desk="native"] .fold.fold--long > .fold__summary'))).toBe(true);
+    expect(matchComplex(own.summary, parseComplex('.desk [data-desk="native"] > .fold .fold.fold--long > .fold__summary'))).toBe(false);
   });
 });

@@ -6,12 +6,13 @@
  * a failed read folds the same as an answered one (its tile keeps its `is-error` class inside the fold).
  */
 import { foldTile, foldWhole, type PageHeadLang } from "@viafrei/design";
+import { hasRows } from "./card-rows.js";
 
 /** A panel of the band: its tile id and its fragment. */
 export type NowPanel = { readonly id: string; readonly html: string };
 
-/** Whether the band's `i`-th panel of a group folds: every panel after the first, the fuel tile never. */
-export const nowPanelFolds = (p: NowPanel, i: number): boolean => i > 0 && p.id !== "fuel" && !p.html.includes("credit--fuel");
+/** Whether the band's `i`-th panel of a group folds: every panel after the first that lists no row (owner 2026-12-22, `hasRows`), the fuel tile never. */
+export const nowPanelFolds = (p: NowPanel, i: number): boolean => i > 0 && p.id !== "fuel" && !p.html.includes("credit--fuel") && !hasRows(p.html);
 
 /** A panel folded whole under `labelHtml` (already escaped): inside its own section, or the whole fragment when it is not one. */
 export const nowFolded = (lang: PageHeadLang, html: string, labelHtml: string, cls: string): string => foldTile(lang, html, labelHtml, cls) ?? foldWhole(lang, html, labelHtml, cls);

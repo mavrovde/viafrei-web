@@ -126,7 +126,7 @@ export function chargingFilterShotName(scheme: string): string {
  * for the load event, the fonts and two frames, so the page it takes is the laid-out one.
  */
 /**
- * #1176: a place's cards after the first are folded on a phone; a shot of a card shows the card a person sees once they
+ * #1176: a place's cards without rows are folded on a phone; a shot of a card shows the card a person sees once they
  * open it (as a person's click does, without one — the fold is open by CSS from 601 px up).
  */
 async function unfold(page: Page): Promise<void> {
@@ -534,9 +534,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       await settled(page);
       const target = map ? page.locator("#motorway-around svg.mwa__svg") : page.locator("#mwk-crossings");
       if (map) await page.waitForSelector("#motorway-around svg.mwa__svg .mwc-links a", { timeout: 2_000 });
-      // from 1024 px the dashboard (#1180) stands the crossings card as its head and one "alle N anzeigen" button: the
-      // shot is of the rows, so the card is opened first, as the visitor does (and as motorway-related-1032.e2e.ts does)
-      if (!map && width >= 1024) await page.click("#mwk-crossings > .desk__more", { timeout: 2_000 });
       await target.scrollIntoViewIfNeeded();
       const name = relatedShotName(what, width, scheme);
       const png = await shoot(name, () => target.screenshot({ animations: "disabled", mask: [page.locator("#mwk-crossings time:visible, #motorway-around time:visible")] }));

@@ -4,6 +4,8 @@
  * `listNeighbouringPlaces`'s and `StopBoard.slug`'s SYNTHETIC examples; every outcome of every card (ok, empty, stale, unavailable, error,
  * withheld), the place page's and the exit page's switches, no fuel datum anywhere, the 22 languages' words, one golden.
  */
+import { SECTION_ROWS } from "@viafrei/design";
+import { PAGE_ROWS } from "../src/lib/card-rows.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { expectFrames, expectTownCards } from "./object-cards-check.js";
@@ -192,8 +194,8 @@ describe("the place cards from the API", () => {
     const reads: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: blockOf(r, true), nearby: null, stops: null, speed: null };
     const html = renderPlaceCards("de", reads, { label: "Köln", slug: "koeln", now: NOW });
     const stale = all(card(html, "charging"), ".fresh--stale");
-    expect(stale.length).toBe(1);
-    expect(text(stale[0] ?? one(html, "p"))).toContain(BLOCKS_COPY.de.mw.panels.state.stale);
+    // the copy's own line, then the register the recorded answer itself calls old, by its name
+    expect(stale.map((x) => text(x))).toEqual([expect.stringMatching(/^Stand .+, möglicherweise veraltet$/u), expect.stringMatching(/^Bundesnetzagentur\.de · Stand .+, möglicherweise veraltet$/u)]);
     expect(all(card(html, "parking"), ".fresh--stale")).toEqual([]);
   });
 
@@ -374,9 +376,9 @@ describe("the place cards from the API", () => {
       if (e === null) continue;
       for (const rest of all(e, "details.pcard__rest")) {
         folded += 1;
-        // the open list right before the fold holds three rows; the summary counts the whole list
-        const inside = one(one(rest, ".pcard__morebody"), "ul.pcard__list").children.filter((n) => "tag" in n && n.tag === "li").length;
-        expect(text(one(rest, "summary.pcard__moresum")), id).toBe(`alle ${String(3 + inside)} anzeigen`);
+        // the open list right before the fold holds three rows (a card's second list one page); the summary counts the whole list
+        const inside = all(one(rest, ".pcard__morebody"), "li").filter((x) => x.parent?.parent?.attrs["class"] === "pcard__morebody").length;
+        expect([SECTION_ROWS + inside, PAGE_ROWS + inside].map((n) => `alle ${String(n)} anzeigen`), id).toContain(text(one(rest, "summary.pcard__moresum")));
       }
     }
     // the recorded Köln: the stops and the roads card's four messages split (the roads stay under the whole fold's rows)
@@ -385,33 +387,37 @@ describe("the place cards from the API", () => {
     // the jump chip counts the whole list, the rows behind the fold too (0.11.7's `countOf`)
     const chip = all(html, "a.jumps__chip").find((x) => x.attrs["href"] === "#pcard-roads");
     expect(text(one(chip ?? html, ".jumps__n"))).toBe(String(all(card(html, "roads"), ".pcard__list li").length));
-    // a point's cards (0.11.7: no pager links) stand whole
+    // a point's cards (0.11.7: no pager links) stand whole, but a list longer than a page: its first `PAGE_ROWS` rows
     const point = renderPlaceCards("de", reads, { label: "Köln", slug: null, now: NOW, stations: HELD_STATIONS });
-    expect(all(point, "details.pcard__rest")).toEqual([]);
+    // (owner 2026-12-22), the stops, the parking and the charging sites as well
+    let paged = 0;
+    for (const l of all(point, "ul.pcard__list")) {
+      if (l.parent?.attrs["class"] === "pcard__morebody") continue;
+      expect(l.children.length).toBeLessThanOrEqual(PAGE_ROWS);
+      if (l.children.length === PAGE_ROWS) paged += 1;
+    }
+    expect(paged).toBeGreaterThan(0);
+    expect(all(card(point, "speed"), "details.pcard__rest").length).toBe(1);
     expect(all(card(point, "roads"), ".pcard__list li").length).toBe(all(card(html, "roads"), ".pcard__list li").length);
   });
 
-  it("keep a card the owner's whole fold closes (2026-12-11) unsplit inside it: never a fold inside a fold; split the rest", async () => {
-    const { html } = await cards("de");
-    let whole = 0;
-    for (const id of PLACE_CARD_ORDER) {
-      const e = first(html, `#pcard-${id}`);
-      if (e === null) continue;
-      const long = all(e, "details.fold--long");
-      if (long.length === 0) continue;
-      whole += 1;
-      expect(all(e, "details.pcard__rest"), id).toEqual([]);
-    }
-    // the recorded Köln's 20 speed sites are past FOLD_CARD_ROWS: folded whole, their list one, every row in it
-    const speed = card(html, "speed");
-    expect(all(speed, "details.fold--long").length).toBe(1);
-    expect(all(speed, "ul.pcard__list").length).toBe(1);
-    expect(all(speed, ".pcard__list li").length).toBeGreaterThan(3);
-    expect(whole).toBeGreaterThanOrEqual(1);
-    // the stops card is no long card: its rows split, and no whole fold holds them
-    const stops = card(html, "stations");
-    expect(all(stops, "details.fold--long")).toEqual([]);
-    expect(all(stops, "details.pcard__rest").length).toBe(1);
+  it("a card with rows shows its first ones at every width: no fold around them, on a place's cards and on a point's (owner 2026-12-22)", async () => {
+    const { html, reads } = await cards("de");
+    const point = renderPlaceCards("de", reads, { label: "Köln", slug: null, now: NOW, stations: HELD_STATIONS });
+    let withRows = 0;
+    for (const page of [html, point])
+      for (const e of all(page, "article.pcard")) {
+        const rows = [...all(e, "li"), ...all(e, "tr")];
+        if (rows.length === 0) continue;
+        withRows += 1;
+        expect(all(e, "details.pcard__fold"), e.attrs["id"]).toEqual([]);
+        const inFold = (r: (typeof rows)[number]): boolean => {
+          for (let p = r.parent; p !== null; p = p.parent) if (p.tag === "details") return true;
+          return false;
+        };
+        expect(rows.some((r) => !inFold(r)), e.attrs["id"]).toBe(true);
+      }
+    expect(withRows).toBeGreaterThan(15);
     // nothing of the split's marks is left in the page
     expect(html).not.toMatch(/pcard-rest/u);
   });

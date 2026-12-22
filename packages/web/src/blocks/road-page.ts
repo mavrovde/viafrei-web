@@ -12,7 +12,8 @@
  * WHEN, WHERE (its Gemeinde's place page, or the map at its point, or that the publisher gave none) and WHO (its feed's
  * line, verbatim). The publisher's own words are printed on the German page only (#449).
  */
-import { esc, jumpLinks, landNameOf, PAGE_HEAD_COPY, pageDescription, raw, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import { pagedRows } from "../lib/card-rows.js";
+import { esc, jumpLinks, landNameOf, PAGE_HEAD_COPY, raw, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import type { Attribution } from "../home/germany-now.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -22,6 +23,7 @@ import { ROAD_LAND_SLUGS, roadAddress, roadPath } from "../site/roads.js";
 import { roadHeadOf, type RoadPageAnswer } from "../lib/road-page.js";
 import { berlinWhen, contextOf, creditsOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { roadHead, type HeadPair } from "./heads.js";
 import { mapLink } from "./map-app.js";
 import { apiLangOf } from "../api/client.js";
 import { metaOf } from "../home/germany-now.js";
@@ -213,12 +215,13 @@ const placeLink = (lang: Lang, p: RoadPlace): string => (p.slug === null ? name(
 /** The sixteen Länder's ISO codes by key, for a Land's road's title. */
 const isoOf = (land: string): string => (ROAD_LAND_SLUGS[Number(land) - 1] ?? "").toUpperCase();
 
-/** The title (#1027: "<Ref> <main place>: Sperrung, Baustelle aktuell – ViaFrei"). */
-export function roadPageTitle(lang: Lang, m: Pick<RoadPageModel, "road" | "land" | "mainPlace">): string {
-  const c = BLOCKS_COPY[lang].road;
-  const iso = m.land === null ? null : isoOf(m.land);
-  const t = m.mainPlace === null ? fill(c.titleNoPlace, { road: iso === null ? m.road : `${m.road} (${iso})` }) : fill(c.title, { road: m.road, place: iso === null ? m.mainPlace.name : `${m.mainPlace.name} (${iso})` });
-  return `${t} – ViaFrei`;
+/**
+ * The search head (seo-heads-spec 2026-12-22, owner 09:58: stable): "L 380 Baden-Württemberg: Sperrung, Baustelle
+ * aktuell – ViaFrei" — the road and its Land, never the main place of the current situations; a Bundesstraße the road
+ * alone (`roadHead`).
+ */
+export function roadPageHead(lang: Lang, m: Pick<RoadPageModel, "road" | "land">): HeadPair {
+  return roadHead(lang, m.road, m.land === null ? null : landNameOf(lang, m.land), m.land === null ? null : isoOf(m.land) || null);
 }
 
 /** The counts of what is in force, "word: number" each; empty when nothing is. */
@@ -326,8 +329,7 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
   const ctx = contextOf(lang, read);
   const lines = new Map<string, Attribution>(read.meta.attribution.map((a) => [a.family, a]));
   const credit = (families: readonly string[]): string => creditsOf(ctx, families.flatMap((f) => lines.get(f) ?? []));
-  const title = roadPageTitle(lang, m);
-  const description = pageDescription(lang, { kind: "road", name: m.road, land });
+  const { title, description } = roadPageHead(lang, m);
   const robots = m.indexable ? "index, follow" : "noindex, follow";
   const lead = land === null ? hole(fill(c.lead, { road: "\u0000" }), name(m.road)) : esc(fill(c.leadLand, { road: "\u0000", land: "\u0001" })).replace("\u0000", () => name(m.road)).replace("\u0001", () => name(land));
   const counts = roadPageCounts(lang, m.counts);
@@ -336,7 +338,7 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
   const groups = (["now", "soon", "ended"] as const)
     .map((g) => {
       const xs = m.items.filter((i) => i.group === g);
-      return xs.length === 0 ? "" : `<h2 class="roadpage__group" id="road-${g}">${esc(c[g])}</h2><ul class="roadpage__list">${xs.map((i) => itemHtml(lang, i, now, credit)).join("")}</ul>`;
+      return xs.length === 0 ? "" : `<h2 class="roadpage__group" id="road-${g}">${esc(c[g])}</h2>${pagedRows(lang, xs.map((i) => itemHtml(lang, i, now, credit)), '<ul class="roadpage__list">')}`;
     })
     .join("");
   const more = m.more ? `<p class="roadpage__more">${esc(fill(c.more, { n: "…" }))}</p>` : "";

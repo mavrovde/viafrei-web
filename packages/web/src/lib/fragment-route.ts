@@ -17,7 +17,9 @@ import { FUEL_PRIVATE_HEADERS } from "./fuel-fragment.js";
 import { farPlaceHtml } from "./place.js";
 import { placeAnswerFromApi } from "./place-api.js";
 import { chargingFilterForward } from "./charging-filter.js";
-import { isPickKey } from "../location/ladder.js";
+import { isPickKey, isPlaceKey } from "../location/ladder.js";
+import { askSigned, keyAskOf, PLACE_FILL_SCOPE, PLACE_FRAGMENT_PATH, PLACE_KEY_SCOPE, signedAsk } from "./fragment-ask.js";
+import { logLine } from "./log.js";
 import { placePointOfPickFromApi, type PickApiOptions } from "../blocks/place-pick.js";
 import { PLACE_ASKS_FILL_MS, PLACE_ASKS_SSR_MS } from "./place-asks.js";
 import { fetchStationSuggest } from "./suggest.js";
@@ -93,9 +95,20 @@ export async function placeRoute(req: Request, o: RefreshOptions & { readonly ti
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
   if (b === null || lang === null || typeof b["at"] !== "string") return empty(400, PLACE_FRAGMENT_HEADERS);
-  const at = b["at"];
+  const asked = b["at"];
   const how = b["how"];
   const snap = b["snap"] === true;
+  // "no such place" before anything else: a key of no known shape is read nowhere
+  if (!isPlaceKey(asked)) return empty(404, PLACE_FRAGMENT_HEADERS);
+  // What may be read, decided before any read (`lib/fragment-ask.ts`): a key the server issued, or from a page of this
+  // site a catalogue key or a point on the site's grid. The line names the route, never the key.
+  const ask = keyAskOf(req, asked, askSigned(PLACE_FILL_SCOPE, [lang, asked, snap ? "1" : "0"], b) || askSigned(PLACE_KEY_SCOPE, [asked], b));
+  if (ask.kind === "refused") {
+    logLine(40, { kind: "fragment_refused", key: PLACE_FRAGMENT_PATH, status: 403 }, "a place request that is neither signed nor a page's own was refused");
+    return empty(403, PLACE_FRAGMENT_HEADERS);
+  }
+  if (ask.kind === "far") return html(farPlaceHtml(lang), { "place-outside": "far", "place-label": encodeURIComponent(t(lang, "place.germany")) }, PLACE_FRAGMENT_HEADERS);
+  const at = ask.at;
   const person = fragmentAsks(req, how);
   // a person's request asks the fuel refresh first (#564), beside the cards' read, where the cards carry prices: a point
   // as it is, a pick at its point (`pickFuelHtml` reads the prices with its cards). A Gemeinde's cards carry a fuel
@@ -126,7 +139,9 @@ export async function placeRoute(req: Request, o: RefreshOptions & { readonly ti
   const fuel = fuelAsk === null ? null : await fuelAsk;
   // No lost requests (owner 2026-10-15): a pending card is wrapped again for as long as it is pending (#712 `fillOf`).
   const next = person ? fillOf(fuel, how, fillCounter(b["polls"], FUEL_FILL_POLLS_SEEN), fillCounter(b["head"], FUEL_FILL_HEAD_STEPS)) : null;
-  const body = next !== null ? placeFill(p.html, { at, lang, how: next.how, polls: next.polls, head: next.head, ...(snap ? { snap: true as const } : {}) }, fuelFailText(lang), lang, next.delayMs) : p.html;
+  // the wrapped body keeps a signature only where the request brought one: a point a device sent is never signed
+  const sign = ask.signed ? signedAsk(PLACE_FILL_SCOPE, [lang, at, snap ? "1" : "0"]) : {};
+  const body = next !== null ? placeFill(p.html, { at, lang, how: next.how, polls: next.polls, head: next.head, ...(snap ? { snap: true as const } : {}), ...sign }, fuelFailText(lang), lang, next.delayMs) : p.html;
   // #1143: the place page's slug beside its name, so the pill links to the place it names (a point has none)
   return html(body, { "place-key": p.at, "place-label": encodeURIComponent(p.label), ...(p.slug === undefined ? {} : { "place-slug": p.slug }), ...(p.outside === "border" ? { "place-outside": "border" } : {}) }, PLACE_FRAGMENT_HEADERS);
 }

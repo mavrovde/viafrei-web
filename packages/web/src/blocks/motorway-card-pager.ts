@@ -15,11 +15,12 @@
  */
 import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
+import { lineHtml, markedRows, PAGE_ROWS, PHONE_ROWS, phonePage, rowsFold, showAllText, unmarkedRow } from "../lib/card-rows.js";
 import { SETTINGS } from "../lib/settings.js";
 import { MOTORWAY_FILTER_KINDS, type MotorwayFilterKind } from "../lib/motorway-filter.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 
-/** Rows a card shows before its fold, and rows a step of the fold loads (`WEB_MOTORWAY_CARD_PAGE_SIZE`). */
+/** Rows a card holds in the page before its fold asks for more, and rows a step of the fold loads (`WEB_MOTORWAY_CARD_PAGE_SIZE`); in view are the first `PAGE_ROWS` of them. */
 export const MOTORWAY_CARD_PAGE_SIZE = SETTINGS.motorwayCardPageSize;
 /** The pager's route (`/fragment/more`, the one the stop's departures fold asks too). */
 const MORE_ROUTE = "/fragment/more";
@@ -45,7 +46,7 @@ export function cardOpenOf(params: URLSearchParams): CardPaging["open"] {
 /** The card's list: where it stands in the card (its first `<ul>` to the end of the fold that holds its rest), its class, its rows. */
 export type CardList = { readonly start: number; readonly end: number; readonly cls: string; readonly rows: readonly string[] };
 
-const LIST_OPEN = /<ul class="(pcard__list motorway__list[^"]*)">/u;
+const LIST_OPEN = /<ul class="(pcard__list motorway__list[^"]*)"(?: id="[^"]*")?>/u;
 const REST_OPEN = '<details class="pcard__more mwk__more">';
 
 /** The index just past the element of `tag` opening at `at`: its matching close, nested ones counted. */
@@ -92,7 +93,7 @@ export function cardListOf(card: string): CardList | null {
     }
     end = restEnd;
   }
-  return { start, end, cls: m[1]!, rows };
+  return { start, end, cls: m[1]!, rows: rows.map(unmarkedRow) };
 }
 
 const CARD_KIND = /^<section class="pcard mwk[^"]*" id="mwk-([a-z]+)"/u;
@@ -108,21 +109,32 @@ export function cardRowsOf(page: string, kind: MotorwayFilterKind): CardList | n
 export const cardMoreOf = (p: Pick<CardPaging, "lang" | "road" | "exit">, kind: MotorwayFilterKind, from: number, n: number): string =>
   `${MORE_ROUTE}?card=${kind}&lang=${p.lang}&road=${encodeURIComponent(p.road)}${p.exit === null ? "" : `&exit=${encodeURIComponent(p.exit)}`}&n=${String(n)}&from=${String(from)}`;
 
+/** "Next k (a–b of n)"; `ph`: the first row it opens on a phone, whose own first page is shorter, when that differs (only one of the two is laid out). */
+function nextWords(lang: Lang, from: number, to: number, total: number, ph: number | null): string {
+  const words = (a: number): string => esc(fill(BLOCKS_COPY[lang].pager.listNext, { k: to - a + 1, a, b: to, n: total }));
+  return ph === null ? words(from) : `<span class="pcard__wideonly">${words(from)}</span><span class="pcard__phonly">${words(ph)}</span>`;
+}
+
 /**
  * The fold after `shown` rows of `total` (the digest's `foldAfter`): the next step's summary and its no-script link; or,
  * when the list went past one page, its end line; or nothing for a list that fits one page.
+ * `inView`: the rows of them the page shows; `hidden`: the HTML of the others, whose publishers the line names; `phone`: the rows a phone shows (0: `inView`).
  */
-export function foldAfter(p: Pick<CardPaging, "lang" | "road" | "exit">, kind: MotorwayFilterKind, shown: number, total: number, size: number = MOTORWAY_CARD_PAGE_SIZE): string {
+export function foldAfter(p: Pick<CardPaging, "lang" | "road" | "exit">, kind: MotorwayFilterKind, shown: number, total: number, size: number = MOTORWAY_CARD_PAGE_SIZE, inView: number = shown, hidden = "", phone = 0): string {
   const c = BLOCKS_COPY[p.lang].pager;
   if (shown >= total) return total > size ? `<p class="pcard__note pager__end">${esc(fill(c.listEnd, { n: total }))}</p>` : "";
   const a = shown + 1;
   const b = Math.min(total, shown + size);
-  const k = b - a + 1;
+  // the rows of the page that stand kept for this line (`pageCard`) open with the step's
+  const from = Math.min(inView, shown) + 1;
+  const k = b - from + 1;
   // the page that holds row `a`, which the no-script link opens the card to
   const page = Math.floor(shown / size) + 1;
+  const ph = phone > 0 && phone < inView ? phone + 1 : null;
+  const cls = from === a ? "pcard__more pager" : "pcard__more pcard__more--rows pager";
   return (
-    `<details class="pcard__more pager" data-more="${esc(cardMoreOf(p, kind, a, total))}" data-loaded="${esc(fill(c.listLoaded, { k }))}" data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
-    `<summary class="pcard__moresum">${esc(fill(c.listNext, { k, a, b, n: total }))}</summary>` +
+    `<details class="${cls}" data-more="${esc(cardMoreOf(p, kind, a, total))}" data-loaded="${esc(fill(c.listLoaded, { k }))}"${ph === null ? "" : ` data-loaded-ph="${esc(fill(c.listLoaded, { k: b - ph + 1 }))}"`} data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
+    `<summary class="pcard__moresum">${lineHtml(p.lang, nextWords(p.lang, from, b, total, ph), hidden)}</summary>` +
     `<div class="pcard__morebody"><a href="?${kind}=${String(page)}" rel="nofollow">${esc(fill(c.listShow, { a, b }))}</a></div></details>`
   );
 }
@@ -142,17 +154,46 @@ export function wholeListLink(lang: Lang, kind: MotorwayFilterKind): string {
   return `<p class="pcard__note mwk__all"><a href="?${kind}=${String(WHOLE_LIST_PAGES)}" rel="nofollow">${esc(BLOCKS_COPY[lang].pager.listAll)}</a></p>`;
 }
 
-/** One card with its list paged: its first page (or the pages a `?<card>=N` opened) and the fold; a card with no longer list, or one cut by the one read (`CUT_CARD_CLASS`), as it was. */
+/** The card's whole count, from its head. */
+const CARD_COUNT = /<data class="mwk__n" value="(\d+)">/u;
+/** The row that says where the visitor stands (`motorway-you.ts`). */
+const YOU_ROW = /^<li class="mwk__you[^"]*"/u;
+
+/**
+ * One card with its list paged: its first page (or the pages a `?<card>=N` opened) and the fold. Of the first page the
+ * first `PAGE_ROWS` rows are in view and the others stand in the list, in the HTML for every reader, until the line is
+ * opened (`.pcard__rest`, no script; owner 2026-12-22). A card cut by the one read (`CUT_CARD_CLASS`), and every card of
+ * a page with no steps (`size` Infinity: a stretch, a position), holds all its rows and folds the same way with no
+ * request; a list around the visitor's position keeps in view the page after it and as many rows before it.
+ */
 export function pageCard(card: string, p: CardPaging, size: number = MOTORWAY_CARD_PAGE_SIZE): string {
-  if (CUT_CARD.test(card)) return card;
   const kind = CARD_KIND.exec(card)?.[1] as MotorwayFilterKind | undefined;
   if (kind === undefined || !(MOTORWAY_FILTER_KINDS as readonly string[]).includes(kind)) return card;
   const list = cardListOf(card);
-  if (list === null || list.rows.length <= size) return card;
+  if (list === null) return card;
+  const step = CUT_CARD.test(card) ? Infinity : size;
+  const total = list.rows.length;
   const pages = p.open?.kind === kind ? p.open.pages : 1;
-  const shown = Math.min(list.rows.length, size * pages);
-  const paged = `<ul class="${list.cls}">${list.rows.slice(0, shown).join("")}</ul>${foldAfter(p, kind, shown, list.rows.length, size)}`;
-  return card.slice(0, list.start) + paged + card.slice(list.end);
+  const shown = Math.min(total, step === Infinity ? total : step * pages);
+  const rows = list.rows.slice(0, shown);
+  // opened to its pages by the address: every row of them in view
+  if (p.open?.kind === kind) return `${card.slice(0, list.start)}<ul class="${list.cls}">${rows.join("")}</ul>${foldAfter(p, kind, shown, total, step)}${card.slice(list.end)}`;
+  const at = rows.findIndex((r) => YOU_ROW.test(r));
+  const from = Math.max(0, at - PAGE_ROWS);
+  const to = Math.min(shown, at < 0 ? PAGE_ROWS : at + 1 + PAGE_ROWS);
+  const id = `mwk-${kind}-rows`;
+  // a cut card's line counts the rows it opens of the whole, not "all": the link under it reads the others
+  const whole = Number(CARD_COUNT.exec(card)?.[1] ?? total);
+  const label = at < 0 && whole > total ? nextWords(p.lang, to + 1, total, whole, PHONE_ROWS > 0 && PHONE_ROWS < to ? PHONE_ROWS + 1 : null) : showAllText(p.lang, total);
+  if (to - from === total) {
+    // one page on a desktop: at most a phone's own line
+    const page = phonePage(p.lang, rows, false);
+    return page.fold === "" ? card : `${card.slice(0, list.start)}<ul class="${list.cls}" id="${id}">${page.rows}</ul>${page.fold}${card.slice(list.end)}`;
+  }
+  const parts = at < 0 ? [markedRows(rows, to)] : [markedRows(rows.slice(0, from), 0, 0), { rows: rows.slice(from, to).join(""), hidden: "", lifted: "" }, markedRows(rows.slice(to), 0, 0)];
+  const all = (k: "rows" | "hidden" | "lifted"): string => parts.map((x) => x[k]).join("");
+  const fold = shown < total ? foldAfter(p, kind, shown, total, step, to, all("hidden"), at < 0 ? PHONE_ROWS : 0) : rowsFold(p.lang, total, id, to - from, lineHtml(p.lang, label, all("hidden")));
+  return `${card.slice(0, list.start)}<ul class="${list.cls}" id="${id}">${all("rows")}</ul>${fold}${all("lifted")}${card.slice(list.end)}`;
 }
 
 /** A step of the fold: rows `from`..`from + size - 1` of the list, then the next fold or the end line ("" past the end). */

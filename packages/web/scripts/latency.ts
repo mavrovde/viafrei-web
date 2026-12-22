@@ -54,8 +54,10 @@ async function timed(url: string, init?: RequestInit): Promise<{ ms: number; sta
   return { ms: performance.now() - t0, status: r.status, body };
 }
 
-/** The place cards' background fill (`lib/fill.ts` `placeFill`): POST `/fragment/place` as the filler sends it. */
-const fillPost = (): RequestInit => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ at: FILL_AT, lang: "de", how: "fill" }) });
+/** What a browser puts on a page's own same-origin fetch: the route reads an unsigned key for nobody else (`lib/fragment-ask.ts`, #299). */
+const PAGE_SCRIPT = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" } as const;
+/** The place cards' background fill (`lib/fill.ts` `placeFill`): POST `/fragment/place` as a page's script sends it. */
+const fillPost = (): RequestInit => ({ method: "POST", headers: { ...PAGE_SCRIPT, "content-type": "application/json" }, body: JSON.stringify({ at: FILL_AT, lang: "de", how: "fill" }) });
 /** The answers the filler takes as the cards (its `place` shape). */
 const PLACE_SHAPE = /^<(?:section class="place" id="place-cards"|div class="place-fill[" ])/u;
 

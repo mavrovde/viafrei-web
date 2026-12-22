@@ -38,7 +38,10 @@ describe("the privacy notice on the place (#564)", () => {
 
   it("says the area travels in the body — and the island's three requests are POSTs with a JSON body (#1171: the object lookup the third)", () => {
     expect(sec).toContain("Das Gebiet steht im Inhalt der Anfrage und nicht in deren Adresse");
-    expect((island.match(/method: "POST"/g) ?? []).length).toBe(3);
+    // one function asks, always by POST with a JSON body; the three requests go through it and nothing else asks
+    expect(island).toContain('const post = (url: string, body: string): Promise<any> => w.fetch(url, { method: "POST", headers: { accept: "text/html", "content-type": "application/json" }, body, credentials: "omit" });');
+    expect((island.match(/\bfetch\(/g) ?? []).length).toBe(1);
+    expect((island.match(/\bpost\(/g) ?? []).length).toBe(3);
   });
 
   describe("#1171: the one lookup with the precise position, said as the code does it", () => {
@@ -50,7 +53,7 @@ describe("the privacy notice on the place (#564)", () => {
     it("the cards still get the ~500 m area alone", () => {
       expect(sec).toContain("auf ein Gebiet von etwa 500 Metern; um die passenden Karten zu laden, wird an unseren Server nur ein solches gerundetes Gebiet übertragen.");
       // the cards' requests carry the cell key, never a coordinate
-      expect(island).toMatch(/JSON\.stringify\(\{ at, lang: cfg\.lang, how:/);
+      expect(island).toMatch(/JSON\.stringify\(\{ at, g, lang: cfg\.lang, how:/);
     });
 
     it("only after the click, only for a fix of at most 150 m — the island's bound and the digest's", () => {
@@ -59,7 +62,7 @@ describe("the privacy notice on the place (#564)", () => {
       expect(island).toContain("if (!fromBar || acc > SPOT_ACC || cfg.spot === false) return cells();");
       expect(rule).toContain("export const SPOT_MAX_ACC = Math.max(");
       // in the body: the one fetch with the position is a POST whose body carries it
-      expect(island).toMatch(/w\.fetch\("\/fragment\/spot", \{ method: "POST", [^}]*\}, body: JSON\.stringify\(\{ lat, lon, acc, lang: cfg\.lang \}\)/);
+      expect(island).toMatch(/\bpost\("\/fragment\/spot", JSON\.stringify\(\{ lat, lon, acc, lang: cfg\.lang \}\)\)/);
       expect(spot).toContain('body: JSON.stringify({ lat, lon, acc, lang: apiLangOf(lang) })');
     });
 
@@ -526,7 +529,8 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(refresh).toMatch(/CRAWLER\.test\(ua\)/);
     // nor curl, a smoke test or the home's own automatic reload: only a person's navigation or a same-origin fetch
     expect(refresh).toContain('h.get("sec-fetch-mode") !== "navigate" || h.get("sec-fetch-dest") !== "document"');
-    expect(refresh).toContain('return h.get("sec-fetch-site") === "same-origin" && h.get("sec-fetch-dest") === "empty" && FETCH_MODES.has(h.get("sec-fetch-mode") ?? "");');
+    expect(refresh).toContain('h.get("sec-fetch-site") === "same-origin" && h.get("sec-fetch-dest") === "empty" && FETCH_MODES.has(h.get("sec-fetch-mode") ?? "");');
+    expect(refresh).toContain('if (kind === "fragment") return isScriptFetch(h);');
     expect(refresh).toContain("return !isAutoReload(req.url);");
   });
 

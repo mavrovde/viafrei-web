@@ -24,8 +24,9 @@ describe("#1184: a place page whose cards the API refused", () => {
     expect(a.kind).toBe("page");
     if (a.kind !== "page") return;
     expect(a.place.label).toBe("Köln");
-    // the placeholder the page's filler fetches, never the cards
-    expect(a.place.html).toContain("data-vf-fill");
+    // the late block (owner 2026-12-22: the page loads itself again once, `lib/late-reload.ts`), never the cards
+    expect(a.place.html).toContain('id="place-late"');
+    expect(a.place.html).not.toContain("data-vf-fill");
   });
 });
 

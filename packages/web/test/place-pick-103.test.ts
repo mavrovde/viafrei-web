@@ -61,7 +61,7 @@ const apiOf = (rows: unknown[] | null, more: Readonly<Record<string, (url: URL) 
   mocks.push(m);
   return { m, api: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 2000 } };
 };
-const post = (at: string): Request => new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ at, lang: "en" }) });
+const post = (at: string): Request => new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1" }, body: JSON.stringify({ at, lang: "en" }) });
 const route = async (at: string, rows: unknown[] | null, more: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
   const asked: string[] = [];
   const { m, api } = apiOf(rows, more);
@@ -192,7 +192,7 @@ describe("viafrei-web#103: a picked key from the API", () => {
     const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
     const fuelSnap = (): Body => snap("listFuelOptions");
     const asks = (at: string, headers: Record<string, string>, how?: string): Request =>
-      new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify({ at, lang: "en", ...(how === undefined ? {} : { how }) }) });
+      new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1", ...headers }, body: JSON.stringify({ at, lang: "en", ...(how === undefined ? {} : { how }) }) });
     /** The refresh door: `pending` keeps the card re-read, `refreshed` settles it; every ask recorded. */
     const door = (state: "pending" | "refreshed") => {
       const asked: string[] = [];

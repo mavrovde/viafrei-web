@@ -45,6 +45,7 @@
     "cta": "Tutte le stazioni ({n})"
   },
   "sources": {
+    "old": "Dati: {t}, forse non più aggiornati",
     "credits": "Dati: {list}",
     "creditsMore": "Fonti e licenze"
   },
@@ -184,14 +185,11 @@
       "warning": "Avviso"
     },
     "seo": {
-      "title": "Traffico {road} Germania: code, lavori, mappa – ViaFrei",
-      "endsLands": "Traffico {road} in Germania: code, chiusure e lavori in tempo reale sulla mappa, chiusure programmate, aree di servizio, colonnine e divieti per camion.",
       "plain": "Traffico {road} in Germania: code, chiusure e lavori in tempo reale sulla mappa, chiusure programmate, aree di servizio, colonnine e divieti per camion.",
       "now": "Segnalato adesso sulla {road}: {counts} ({stand}).",
       "quiet": "Al momento nulla di segnalato sulla {road} ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: code, cantieri, chiusure ora – ViaFrei",
       "plain": "{road} {exit}: chiusure, code e cantieri a questo svincolo, in diretta dal gestore delle autostrade.",
       "introNow": "{junction} ({road}) – segnalato ora: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – al momento nulla di segnalato ({stand}).",
@@ -297,6 +295,7 @@
         "away": "a {km}"
       },
       "sight": {
+        "word": "Visibilità limitata",
         "autobahnStale": "Visibilità limitata: le segnalazioni della Autobahn GmbH potrebbero non essere aggiornate (aggiornato alle {t})",
         "autobahnMissing": "Visibilità limitata: le segnalazioni della Autobahn GmbH al momento non sono leggibili"
       }
@@ -988,7 +987,11 @@
       "near": {
         "osm": "Nelle vicinanze secondo OpenStreetMap (in linea d’aria): {list}",
         "charger": "Nelle vicinanze (in linea d’aria): {list}"
-      }
+      },
+      "stFree": "posti disponibili",
+      "stFilling": "si sta riempiendo",
+      "capStatic": "{n} posti per camion (capacità fissa, non un dato in tempo reale)",
+      "pctShare": "occupato al {p}"
     },
     "stations": {
       "here": "questa stazione",
@@ -1717,9 +1720,6 @@
     "unavailable": "Al momento non è stato possibile leggere le segnalazioni sul traffico."
   },
   "energy": {
-    "chargingTitle": "{name} a {town}: stazione di ricarica",
-    "chargingTitleNoTown": "{name}: stazione di ricarica",
-    "chargingDescription": "Stazione di ricarica {name}, {address}: ogni punto di ricarica con presa e potenza e, dove l’operatore lo pubblica, il suo stato.",
     "chargingLead": "La stazione di ricarica con ogni punto di ricarica: presa, potenza e stato, per quanto l’operatore lo pubblica.",
     "address": "Indirizzo",
     "operator": "Gestore",
@@ -1739,9 +1739,6 @@
     "staleOnly": "stato delle {t} — forse non aggiornato",
     "type2": "Tipo 2",
     "stand": "aggiornato alle {t}",
-    "fuelTitle": "{name} a {town}: distributore",
-    "fuelTitleNoTown": "{name}: distributore",
-    "fuelDescription": "Distributore {name}, {address}: indirizzo, gli ultimi prezzi dei carburanti segnalati con l’ora, stazioni di ricarica e svincolo autostradale nelle vicinanze.",
     "fuelLead": "Il distributore con il suo indirizzo, gli ultimi prezzi segnalati e ciò che c’è nelle vicinanze.",
     "prices": "Prezzi dei carburanti",
     "loading": "Caricamento prezzi …",
@@ -1870,7 +1867,8 @@
     "remember": "Il tuo browser ricorda l'accettazione su questo dispositivo.",
     "forget": "Dimentica la mia accettazione",
     "accepted": "Hai accettato le {terms} (sezione 2, parcheggio camion).",
-    "notice": "Occupazione dei parcheggi per camion: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. I dati possono essere imprecisi, incompleti o non aggiornati; nessuna garanzia. Si applicano le condizioni d'uso di ViaFrei, sezione 2: {url}"
+    "notice": "Occupazione dei parcheggi per camion: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. I dati possono essere imprecisi, incompleti o non aggiornati; nessuna garanzia. Si applicano le condizioni d'uso di ViaFrei, sezione 2: {url}",
+    "unread": "L’occupazione non può essere letta in questo momento."
   },
   "pager": {
     "more": "Altre partenze",
@@ -1891,5 +1889,100 @@
     "queued": "La sua richiesta di prezzi è in coda in posizione {n} e sarà inviata tra circa {t} – il fornitore consente una richiesta al minuto.",
     "unavailable": "Al momento non è stato possibile richiedere di nuovo i prezzi. Qui c’è l’ultimo prezzo noto con il suo orario.",
     "paused": "L'aggiornamento in tempo reale è in pausa: il nostro budget di richieste per gli aggiornamenti in tempo reale è esaurito. Ecco gli ultimi prezzi salvati, ciascuno con il suo orario."
+  },
+  "heads": {
+    "exit": {
+      "exit": "uscita {name}",
+      "interchange": "svincolo {name}",
+      "triangle": "svincolo {name}",
+      "titles": [
+        "{s}: chiusure, code, lavori ora",
+        "{s}: chiusure, lavori ora",
+        "{s}: chiusure ora"
+      ],
+      "between": "tra {a} e {b}",
+      "beside": "vicino a {a}",
+      "description": "{s}: chiusure, code e lavori in ogni direzione{more}.",
+      "more": ", oltre a carburante, ricarica e parcheggi vicini, se presenti"
+    },
+    "autobahn": {
+      "title": "{road} code ora: chiusure, lavori",
+      "named": "Autostrada {road}",
+      "description": "{s}: code, chiusure e lavori in ogni direzione{more}.",
+      "more": ", oltre ad aree di sosta, ricarica e parcheggi, se censiti",
+      "moreShort": ", oltre ad aree di sosta, se censite",
+      "note": " Con ora e fonte."
+    },
+    "place": {
+      "description": "Chiusure stradali, lavori e code segnalati a {place} e dintorni{more}.",
+      "more": ", oltre a carburante, ricarica, parcheggi e stazioni vicini",
+      "note": " Con ora e fonte."
+    },
+    "road": {
+      "description": "{s}: se e dove questa {cls} è chiusa, con l’inizio e, se segnalata, la fine, oltre a lavori e località interessate.",
+      "B": "strada federale",
+      "L": "strada regionale",
+      "S": "strada regionale"
+    },
+    "charging": {
+      "named": "Stazione di ricarica {name}",
+      "noun": "Stazione di ricarica",
+      "descNamed": "Stazione di ricarica {name}",
+      "descNoun": "Stazione di ricarica",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} fino a {kw}, prese: {plugs}.",
+      "powerPlugsMany": "{charge} fino a {kw}, prese: {plugs}.",
+      "power": "{charge} fino a {kw}.",
+      "plugs": "ricarica con presa {plugs}.",
+      "plugsMany": "ricarica con prese {plugs}.",
+      "none": "posizione e dati della stazione di ricarica a colpo d’occhio.",
+      "slow": "ricarica",
+      "fast": "ricarica rapida",
+      "and": " e ",
+      "more": "Con indirizzo, operatore e dati dei punti di ricarica.",
+      "moreNoOperator": "Con indirizzo e dati dei punti di ricarica.",
+      "moreNoAddress": "Con operatore e dati dei punti di ricarica.",
+      "moreNoAddressNoOperator": "Con i dati di ogni punto di ricarica, la sua potenza e le sue prese."
+    },
+    "station": {
+      "named": "Stazione di {name}",
+      "titles": [
+        "{s}: partenze, binari, indirizzo",
+        "{s}: partenze, binari",
+        "{s}: partenze"
+      ],
+      "offerLifts": "partenze e arrivi con binario, disservizi, servizi, dintorni ed eventuali ascensori",
+      "offer": "partenze e arrivi con binario, disservizi, servizi e dintorni"
+    },
+    "stop": {
+      "titles": [
+        "{s}: partenze, linee, avvisi",
+        "{s}: partenze, linee",
+        "{s}: partenze"
+      ],
+      "near": "Fermata {stop} vicino a {station}",
+      "alone": "Fermata {stop}",
+      "offer": "le prossime partenze con linea e destinazione, avvisi di disservizio e il percorso a piedi fino alla stazione",
+      "offerShort": "le prossime partenze con linea e destinazione e il percorso a piedi fino alla stazione"
+    },
+    "state": {
+      "titles": [
+        "{land} traffico ora: code, chiusure, autostrade",
+        "{land} traffico: code, chiusure"
+      ],
+      "description": "Traffico {land}{cities}: code, chiusure e lavori sulle autostrade, allerte meteo, disservizi di bus e treni.",
+      "cities": ", con {list}",
+      "and": " e "
+    },
+    "fuel": {
+      "named": "Distributore {name}",
+      "noun": "Distributore",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "indirizzo, ultimi prezzi dei carburanti segnalati con l’ora e dintorni.",
+      "offerShort": "ultimi prezzi dei carburanti segnalati con l’ora.",
+      "aroundClock": "Aperto 24 ore su 24."
+    }
   }
 }

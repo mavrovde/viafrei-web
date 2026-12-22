@@ -18,6 +18,7 @@ import RoadLinks from "../components/RoadLinks.astro";
 import AskBox from "../components/AskBox.astro";
 import Start from "../components/Start.astro";
 import { fillScript } from "../lib/fill.js";
+import { lateReloadScript } from "../lib/late-reload.js";
 import { t } from "../i18n/index.js";
 import type { PlaceFragment } from "../lib/place.js";
 import type { PlaceHead } from "../lib/place-page.js";
@@ -27,7 +28,6 @@ import { LIVE_LANGS, type Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
 import { placeMeta } from "../site/meta.js";
 import { dropPlaceTitle, liftPlaceFirst } from "../lib/place-head.js";
-import { landNameOf } from "@viafrei/design";
 import PageHead from "../components/PageHead.astro";
 import { placeCrumbs, placeJsonLd } from "../site/structured-data.js";
 import Crumbs from "../components/Crumbs.astro";
@@ -57,8 +57,6 @@ const late = streamedBlock("place_cards", () => cards.then((whole) => {
   const lifted = liftPlaceFirst(whole.html);
   return { first: lifted.first, place: { ...whole, html: dropPlaceTitle(lifted.html, PLACE_H1_ID) } };
 }));
-// #1310 B2: the Land of a Gemeinde page (its key's first two digits), in the page's language, for the description
-const land = landNameOf(lang, head.at.replace(/^ags:/u, ""));
 // The lead around the town's name: the name is the gazetteer's German proper name, printed as such and marked
 // translate="no" (#449: a translated page may name a place, it may not say other words in German).
 const MARK = "\u0000";
@@ -71,7 +69,7 @@ Astro.locals.hasScript = true;
 const headerPlace = blockHeaderPlace(lang, { source: "page", place: { html: "", at: head.at, label, point: false, slug }, path: placePath(lang, slug) });
 // #1175 AC6 with the stream: the head leaves before the cards, so the title claims nothing they would decide — the plain
 // one, true whatever the cards say (the status stays in the first block under the H1)
-const meta = placeMeta(label, lang, null, land);
+const meta = placeMeta(label, lang);
 ---
 
 <Base
@@ -80,7 +78,7 @@ const meta = placeMeta(label, lang, null, land);
   desk={true}
   place={headerPlace}
   robots={opened || filtered ? "noindex, noarchive" : "noarchive"}
-  dynamic={{ ...meta, path: placePath(lang, slug), alternates, jsonLd: placeJsonLd(lang, label, placePath(lang, slug), land) }}
+  dynamic={{ ...meta, path: placePath(lang, slug), alternates, jsonLd: placeJsonLd(lang, label, placePath(lang, slug)) }}
   firstScreen="place"
 >
   <Crumbs lang={lang} crumbs={placeCrumbs(lang, label, placePath(lang, slug))} namesFrom={1} />
@@ -100,6 +98,8 @@ const meta = placeMeta(label, lang, null, land);
   <Start lang={lang} source="place" />
   {/* #564 render-then-fill: a panel that missed the first render's deadline is fetched in the background */}
   <script is:inline set:html={fillScript()} />
+  {/* owner 2026-12-22: cards that missed the page's wait: the page loads itself again once, never filled (`lib/late-reload.ts`) */}
+  <script is:inline set:html={lateReloadScript()} />
   {/* #1003: the endpoint chip's copy script, once for every chip on the page */}
   <EndpointCopy />
 </Base>

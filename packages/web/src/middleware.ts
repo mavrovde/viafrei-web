@@ -18,6 +18,8 @@ import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
 import { countVerifiedRefused, keepRendered, verifiedReplay } from "./lib/page-held.js";
 import { warmExitCatalogue } from "./lib/sitemap-api.js";
 import { warmPlaceIndex } from "./lib/place-page.js";
+import { warmStationIndex } from "./blocks/station-index.js";
+import { siteApiCache } from "./home/from-api.js";
 import { warmSitemaps } from "./lib/sitemap-warm.js";
 import { requestAgentClass } from "./overload/verified-class.js";
 import { REDIRECT_VARY, decideLanguage, languageResponse, mayRedirect } from "./i18n/lang-redirect.js";
@@ -26,7 +28,7 @@ import { overloadDeps } from "./overload/index.js";
 import { passKeyFrom } from "./overload/pass.js";
 import { stagingOf, withStagingRobots } from "./lib/staging.js";
 import { rewrittenStream } from "./lib/html-stream.js";
-import { pageTimingOf } from "./lib/page-timing.js";
+import { isBrowserReload, pageLateOf, pageTimingOf } from "./lib/page-timing.js";
 import { SETTINGS } from "./lib/settings.js";
 import { lateScriptsRewriter } from "./lib/late-scripts.js";
 
@@ -105,6 +107,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   warmExitCatalogue(env.apiUrl);
   // the place index a late place page names its place from, held from the first request too (`warmPlaceIndex`)
   warmPlaceIndex(env.apiUrl);
+  // the station catalogue the station and place pages read their links and notices from (`warmStationIndex`)
+  warmStationIndex(siteApiCache(env.apiUrl), env.apiUrl);
   // the sitemaps built before the process is ready (`warmSitemaps`; `/healthz` answers 503 until then)
   warmSitemaps(env.apiUrl);
   // #1205: a claimed crawler's class is checked against its address (`overload/verified-class.ts`): a verified one
@@ -222,7 +226,11 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
     const ms = Date.now() - t0;
     if (PAGE_TIMING_LINE === 1 && ms >= PAGE_TIMING_MIN_MS) {
       const t = pageTimingOf(seen);
-      logLine(30, { kind: "page_timing", key: routeTemplate(context.routePattern), status: final.status, ms, ...t, renderMs: Math.max(0, ms - t.readWaitMs) }, "a page's time: the wait on its API reads, where it went, and the rest");
+      // a place page that ended with the late block, and why; and a request that was a browser's reload (the late block's
+      // one reload is one): together they give the share of COMPLETE pages inside a time (`lib/late-reload.ts`)
+      const late = pageLateOf(seen);
+      const reload = isBrowserReload(context.request.headers.get("cache-control"));
+      logLine(30, { kind: "page_timing", key: routeTemplate(context.routePattern), status: final.status, ms, ...t, renderMs: Math.max(0, ms - t.readWaitMs), ...(late === undefined ? {} : { late }), ...(reload ? { reload: 1 } : {}) }, "a page's time: the wait on its API reads, where it went, and the rest");
     }
     if (final.status >= 500) logLine(50, { kind: "route_5xx", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page answered with a server error");
     // #1205: a person's page whose fragment was refused, late or failed is a degraded 200 (`lib/degraded.ts`), never a

@@ -82,7 +82,7 @@ describe("the place Ampel's reason in the first block: from the reads, escaped o
 
   it("the reason's words are the Ampel list's first reason, without markup", () => {
     const r = roads({ lamp: "red", situations: [], lampReasons: [{ reason: "road_closed", lamp: "red", count: 2 }] });
-    const text = placeAmpelReason("en", r, null);
+    const text = placeAmpelReason("en", r, null, new Date("2026-12-01T18:45:00Z"));
     expect(text).toBeDefined();
     const ampel = placeAmpelHtml("en", "Testort", r, null, now);
     const li = /<li class="ampel__reason[^"]*">([\s\S]*?)<\/li>/u.exec(ampel)?.[1] ?? "";

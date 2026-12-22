@@ -137,6 +137,29 @@ describe("the junction strip and the filter (M9, M30)", () => {
     expect(text(r.body)).toContain(LCL);
   });
 
+  for (const width of [390, 1280])
+    for (const js of [true, false])
+      it(`a link to a junction past the strip's first page brings it into view (${String(width)} px, JS ${js ? "on" : "off"})`, async () => {
+        const ctx = await browser.newContext({ viewport: { width, height: 900 }, javaScriptEnabled: js });
+        try {
+          const page = await ctx.newPage();
+          await page.goto(`${BASE}${motorwayPath("de", "A7")}`, { waitUntil: "load" });
+          const last = page.locator("ol.motorway__strip > li").last();
+          const id = (await last.getAttribute("id")) ?? "";
+          expect(id).not.toBe("");
+          expect(await last.isVisible(), "behind the strip's next-page line").toBe(false);
+          expect(await page.locator("ol.motorway__strip > li").first().isVisible()).toBe(true);
+          // the head's own link to the motorway's last junction
+          await page.locator(`main a[href="#${id}"]:visible`).first().click();
+          await expect.poll(() => last.isVisible(), { timeout: 2_000 }).toBe(true);
+          await expect
+            .poll(() => last.evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), { timeout: 2_000, message: "the junction is in the window" })
+            .toBe(true);
+        } finally {
+          await ctx.close();
+        }
+      });
+
   it("a stretch, a direction and the layers are a GET form to the bare page, answered with a 303 to the stretch's path; the stretch is noindex with its own canonical, never kept (#892)", async () => {
     const r = await get(motorwayPath("de", "A7"));
     expect(r.body).toMatch(/<form class="motorway__filter" method="get" action="\/de\/autobahn\/a7">/);

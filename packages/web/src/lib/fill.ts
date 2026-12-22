@@ -93,7 +93,7 @@ export function tilePlaceholder(id: string, title: string, lang: Lang, path: str
 /** The place fragment's fill request (POST /fragment/place): the key, the language, how, and whether to answer a point as its Gemeinde. */
 /** `polls` (#712): how many fills of this pending card came before (a count, never a cap); `head`: how many of the last were at the queue's head (the back-off). */
 /** `how` (#981 C1): `fill` for a re-read, `held` for none, or the island's own `how` (`page`, `ip`) — a first render's marker, the page's one ask. */
-export type PlaceFillBody = { readonly at: string; readonly lang: Lang; readonly how: How | "held"; readonly snap?: true; readonly polls?: number; readonly head?: number; readonly ev?: string };
+export type PlaceFillBody = { readonly at: string; readonly lang: Lang; readonly how: How | "held"; readonly snap?: true; readonly polls?: number; readonly head?: number; readonly ev?: string; readonly g?: string };
 
 /**
  * The place cards, wrapped to be filled: either the cards that DID arrive with
@@ -108,6 +108,14 @@ export function placeFill(inner: string | null, body: PlaceFillBody, failText: s
   const attrs = `data-vf-fill="/fragment/place" data-vf-body="${esc(JSON.stringify(body))}" data-vf-shape="place" data-vf-id="place-cards" data-vf-failsel=".pcard__fresh--pending" data-vf-failtext="${esc(failText)}"${delay}`;
   if (inner !== null) return `<div class="place-fill" ${attrs}>${inner}</div>`;
   return `<div class="place-fill place-fill--loading is-loading" aria-busy="true" ${attrs}><p class="place-fill__note" data-vf-failtext="${esc(t(lang, "place.failed"))}">${esc(t(lang, "place.loadingCards"))}</p></div>`;
+}
+
+/**
+ * The loading frame without a fill address: a place page's late cards (`lib/late-reload.ts`), which the page's reload
+ * script reads by `id`; the filler never touches it. Printed here, where the loading state's class is printed.
+ */
+export function loadingFrame(id: string, failText: string, inner: string): string {
+  return `<div class="place-fill place-fill--loading is-loading" id="${esc(id)}" aria-busy="true" data-vf-failtext="${esc(failText)}">${inner}</div>`;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return -- runs in a browser, tested against a fake one; `any` is the honest type of both */
@@ -244,5 +252,7 @@ export function fillScript(): string {
   // #1239: and the moment a tile stops making the visitor wait (`TILE_SHOW_BY_MS`)
   // and the fill's waits, the same settings the fill route answers with (`lib/fuel-refresh.ts`)
   const waitsMs = { minMs: SETTINGS.fuelFillMinMs, maxMs: SETTINGS.fuelFillMaxMs, retryMs: SETTINGS.fuelFillRetryMs };
-  return `(${panelFill.toString()})(window, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)}, ${String(TILE_SHOW_BY_MS)}, ${JSON.stringify(waitsMs)});`;
+  // A prerendering page asks nothing (its requests are refused as a prerender's, `lib/fragment-ask.ts`): the filler
+  // starts when the page is activated, so the person who then sees it gets the cards.
+  return `(w=>{const go=()=>(${panelFill.toString()})(w, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)}, ${String(TILE_SHOW_BY_MS)}, ${JSON.stringify(waitsMs)});w.document.prerendering?w.document.addEventListener("prerenderingchange",go,{once:true}):go()})(window);`;
 }

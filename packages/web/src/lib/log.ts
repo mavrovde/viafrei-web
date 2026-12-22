@@ -50,6 +50,12 @@ export type LogFields = {
   readonly bodyMaxMs?: number;
   readonly heldOverMs?: number;
   readonly heldOverMaxMs?: number;
+  /** A page's `page_timing` line: how often it asked its point's description because its own answer's could not be used. */
+  readonly locationAsks?: number;
+  /** A place page's `page_timing` line when it ended with the late block instead of its cards: why (`lib/late-reload.ts`). A line without it is a complete page. */
+  readonly late?: "late" | "refused" | "failed";
+  /** A `page_timing` line of a request that was a browser's reload (its `Cache-Control`): 1; the late block's one reload is such a request, as a reader's own is. */
+  readonly reload?: number;
   /** An API cache's minute line (`api_cache_routes`): each path template's answers by outcome and its held entries and bytes. */
   readonly routes?: Readonly<Record<string, Readonly<Record<string, number | undefined>>>>;
   /** The process's heap beside an API cache's line: in use and its limit, bytes. */
@@ -89,10 +95,12 @@ export function formatLogLine(level: LogLevel, fields: LogFields, message: strin
   if (typeof fields.renderMs === "number") out["renderMs"] = fields.renderMs;
   if (typeof fields.reads === "number") out["reads"] = fields.reads;
   // where a page's read wait went (`lib/page-timing.ts`): numbers alone, each under its own name
-  for (const k of ["calls", "joined", "stages", "queueMs", "queueMaxMs", "callMs", "callMaxMs", "bodyMs", "bodyMaxMs", "heldOverMs", "heldOverMaxMs"] as const) {
+  for (const k of ["calls", "joined", "stages", "queueMs", "queueMaxMs", "callMs", "callMaxMs", "bodyMs", "bodyMaxMs", "heldOverMs", "heldOverMaxMs", "locationAsks"] as const) {
     const v = fields[k];
     if (typeof v === "number") out[k] = v;
   }
+  if (fields.late === "late" || fields.late === "refused" || fields.late === "failed") out["late"] = fields.late;
+  if (fields.reload === 1) out["reload"] = 1;
   if (fields.reason !== undefined && (REFUSAL_REASONS as readonly string[]).includes(fields.reason)) out["reason"] = fields.reason;
   if (typeof fields.agent === "string" && AGENT_LABEL.test(fields.agent)) out["agent"] = fields.agent;
   if (fields.heap !== undefined) out["heap"] = { usedBytes: fields.heap.usedBytes, limitBytes: fields.heap.limitBytes };

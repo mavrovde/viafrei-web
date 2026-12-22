@@ -38,7 +38,7 @@ import { isEnergySlug } from "../site/energy.js";
 import { isStationSlug } from "../site/stations.js";
 import type { ApiCache } from "../api/cache.js";
 import { AGENT_CLASS_HEADER, currentAgentClass } from "./agent-class.js";
-import { asksWithoutFetchMetadata, personAsks } from "./fuel-refresh.js";
+import { approvedAgentAsks, asksWithoutFetchMetadata, personAsks } from "./fuel-refresh.js";
 import { fuelAnswer } from "./fuel-fragment.js";
 import { areaError, type ObjectArea } from "./object-area.js";
 import { RETRY_WAITS_MS } from "./fragment-retry.js";
@@ -175,7 +175,10 @@ export async function placeCardsLaterRoute(req: Request, cache: ApiCache, o: { r
   // person's view only WITH the query a page signed: the signature is what a client that never loaded the page cannot
   // bring. Without it such a request keeps the sentence, as before (no 403, no line: it is any plain client's shape).
   const unmarked = unclassed && !person && asksWithoutFetchMetadata(asking) && signed === "ok";
-  if (!person && !unmarked) return fuelAnswer(200, areaError(a.lang));
+  // a search engine's or an AI assistant's renderer that got the frames document (no layer proved it), and Lighthouse: the
+  // cards, with the query the page signed, as a person's script gets them; without it the sentence, as before (no 403)
+  const approved = !person && signed === "ok" && approvedAgentAsks(asking);
+  if (!person && !unmarked && !approved) return fuelAnswer(200, areaError(a.lang));
   // viafrei-web#287: only a query a page of this site signed is read; the line ends with the reason (a closed word,
   // `FRAGMENT_REFUSALS`) and never carries the query
   if (signed !== "ok") {

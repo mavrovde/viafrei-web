@@ -108,7 +108,8 @@ export async function readCatalogue(cache: ApiCache, kind: SitemapCatalogueKind,
   let total: number | null = null;
   for (let page = 0; page < CATALOGUE_MAX_PAGES; page++) {
     const params = { kind, limit: CATALOGUE_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }), ...(kind === "places" ? { min_population: PLACE_SITEMAP_MIN_POPULATION } : {}) };
-    const a = await cache.get<unknown, typeof CATALOGUE_PATH>(CATALOGUE_PATH, params, { timeoutMs });
+    // the stations are asked as the station pages ask them (`readHeldCatalogue`: German), so one held answer serves both
+    const a = await cache.get<unknown, typeof CATALOGUE_PATH>(CATALOGUE_PATH, params, { timeoutMs, ...(kind === "stations" ? { apiLang: "de" as const } : {}) });
     if (a.state !== "fresh" && a.state !== "stale") return null;
     const got = cataloguePageOf(a.envelope.data, kind);
     if (got === null || (total !== null && got.total !== total)) return null;
@@ -230,9 +231,9 @@ export async function readMotorwayRoads(cache: ApiCache, timeoutMs: number = SIT
 export const newestOf = (xs: readonly { readonly day: string | null }[] | null): string | null =>
   xs === null ? null : (xs.map((x) => x.day).filter((d): d is string => d !== null).sort(codeUnitOrder).at(-1) ?? null);
 
-/** The kinds the index reads to date its files (the place and motorway files keep their template's day). */
-export async function readIndexDays(cache: ApiCache): Promise<{ readonly exits: string | null; readonly stations: string | null; readonly roads: string | null; readonly states: string | null }> {
-  const [exits, stations, roads, states] = await Promise.all([readCatalogue(cache, "exits"), readCatalogue(cache, "stations"), readCatalogue(cache, "roads"), readCatalogue(cache, "states")]);
+/** The kinds the index reads to date its files (the place and motorway files keep their template's day); `site`: the cache the station pages hold the stations in. */
+export async function readIndexDays(cache: ApiCache, site: ApiCache = cache): Promise<{ readonly exits: string | null; readonly stations: string | null; readonly roads: string | null; readonly states: string | null }> {
+  const [exits, stations, roads, states] = await Promise.all([readCatalogue(cache, "exits"), readCatalogue(site, "stations"), readCatalogue(cache, "roads"), readCatalogue(cache, "states")]);
   return {
     exits: exits === null ? null : newestOf(exitEntriesOf(exits)),
     stations: stations === null ? null : newestOf(stationEntriesOf(stations)),

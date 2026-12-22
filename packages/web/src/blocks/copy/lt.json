@@ -53,6 +53,7 @@
     "cta": "Visos stotys ({n})"
   },
   "sources": {
+    "old": "Duomenys: {t}, gali būti pasenę",
     "credits": "Duomenys: {list}",
     "creditsMore": "Šaltiniai ir licencijos"
   },
@@ -202,14 +203,11 @@
       "warning": "Įspėjimas"
     },
     "seo": {
-      "title": "{road} spūstys Vokietijoje: kelio darbai, žemėlapis – ViaFrei",
-      "endsLands": "{road} eismas Vokietijoje: spūstys, uždarymai ir kelio darbai žemėlapyje gyvai, planuojami uždarymai, poilsio aikštelės, įkrovimas, sunkvežimių draudimas.",
       "plain": "{road} eismas Vokietijoje: spūstys, uždarymai ir kelio darbai žemėlapyje gyvai, planuojami uždarymai, poilsio aikštelės, įkrovimas, sunkvežimių draudimas.",
       "now": "Greitkelyje {road} dabar pranešta: {counts} ({stand}).",
       "quiet": "Greitkelyje {road} šiuo metu nieko nepranešta ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: spūstys, kelio darbai, uždarymai dabar – ViaFrei",
       "plain": "{road} {exit}: uždarymai, spūstys ir kelio darbai prie šios sankryžos, gyvai iš greitkelių operatoriaus.",
       "introNow": "{junction} ({road}) – dabar pranešta: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – šiuo metu nieko nepranešta ({stand}).",
@@ -317,6 +315,7 @@
         "away": "už {km}"
       },
       "sight": {
+        "word": "Ribotas matomumas",
         "autobahnStale": "Ribotas matomumas: Autobahn GmbH pranešimai gali būti pasenę (duomenys: {t})",
         "autobahnMissing": "Ribotas matomumas: Autobahn GmbH pranešimų šiuo metu nuskaityti negalima"
       }
@@ -1046,7 +1045,11 @@
       "near": {
         "osm": "Netoliese pagal OpenStreetMap (tiesiąja linija): {list}",
         "charger": "Netoliese (tiesiąja linija): {list}"
-      }
+      },
+      "stFree": "yra vietų",
+      "stFilling": "pildosi",
+      "capStatic": "{n} vietų sunkvežimiams (pastovus talpumas, ne esama reikšmė)",
+      "pctShare": "užimta {p}"
     },
     "stations": {
       "here": "ši stotis",
@@ -1802,9 +1805,6 @@
     "unavailable": "Eismo pranešimų ką tik nepavyko nuskaityti."
   },
   "energy": {
-    "chargingTitle": "{name}, {town}: įkrovimo stotelė",
-    "chargingTitleNoTown": "{name}: įkrovimo stotelė",
-    "chargingDescription": "Įkrovimo stotelė {name}, {address}: kiekvienas įkrovimo taškas su jungtimi ir galia ir, kur operatorius jį skelbia, jo būsena.",
     "chargingLead": "Įkrovimo stotelė su kiekvienu įkrovimo tašku: jungtis, galia ir būsena, kiek ją skelbia operatorius.",
     "address": "Adresas",
     "operator": "Operatorius",
@@ -1824,9 +1824,6 @@
     "staleOnly": "būsena iš {t} — gali būti pasenusi",
     "type2": "2 tipas",
     "stand": "duomenys: {t}",
-    "fuelTitle": "{name}, {town}: degalinė",
-    "fuelTitleNoTown": "{name}: degalinė",
-    "fuelDescription": "Degalinė {name}, {address}: adresas, paskutinės praneštos degalų kainos su laiku, įkrovimo stotelės ir greitkelio sankryža netoliese.",
     "fuelLead": "Degalinė su adresu, paskutinėmis praneštomis kainomis ir tuo, kas yra netoliese.",
     "prices": "Degalų kainos",
     "loading": "Kainos įkeliamos …",
@@ -1957,7 +1954,8 @@
     "remember": "Jūsų naršyklė įsimena sutikimą šiame įrenginyje.",
     "forget": "Pamiršti mano sutikimą",
     "accepted": "Sutikote su {terms} (2 skirsnis, sunkvežimių stovėjimas).",
-    "notice": "Sunkvežimių stovėjimo aikštelių užimtumas: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei naudojimo sąlygomis, 2 skirsnis: {url}"
+    "notice": "Sunkvežimių stovėjimo aikštelių užimtumas: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei naudojimo sąlygomis, 2 skirsnis: {url}",
+    "unread": "Užimtumo šiuo metu nepavyksta nuskaityti."
   },
   "pager": {
     "more": "Daugiau išvykimų",
@@ -1978,5 +1976,100 @@
     "queued": "Jūsų kainos užklausa eilėje {n} vietoje ir bus išsiųsta maždaug po {t} – tiekėjas leidžia vieną užklausą per minutę.",
     "unavailable": "Kainų ką tik nepavyko užklausti iš naujo. Tai paskutinė žinoma kaina su jos laiku.",
     "paused": "Tiesioginis atnaujinimas pristabdytas: mūsų užklausų biudžetas tiesioginiams atnaujinimams išnaudotas. Čia paskutinės išsaugotos kainos, kiekviena su savo laiku."
+  },
+  "heads": {
+    "exit": {
+      "exit": "nuvažiavimas {name}",
+      "interchange": "sankryža {name}",
+      "triangle": "sankryža {name}",
+      "titles": [
+        "{s}: uždarymai, spūstys, darbai dabar",
+        "{s}: uždarymai, darbai dabar",
+        "{s}: uždarymai dabar"
+      ],
+      "between": "atkarpa {a} – {b}",
+      "beside": "šalia: {a}",
+      "description": "{s}: uždarymai, spūstys ir kelio darbai kiekviena kryptimi{more}.",
+      "more": ", taip pat degalai, įkrovimas ir stovėjimas netoliese, jei yra"
+    },
+    "autobahn": {
+      "title": "{road} spūstys dabar: uždarymai, darbai",
+      "named": "Greitkelis {road}",
+      "description": "{s}: spūstys, uždarymai ir kelio darbai kiekviena kryptimi{more}.",
+      "more": ", taip pat poilsio aikštelės, įkrovimas ir stovėjimas, kur jie žinomi",
+      "moreShort": ", taip pat poilsio aikštelės, kur jos žinomos",
+      "note": " Su laiku ir šaltiniu."
+    },
+    "place": {
+      "description": "{place}: praneštų kelių uždarymų, kelio darbų ir spūsčių vietovėje ir apylinkėse apžvalga{more}.",
+      "more": ", taip pat degalai, įkrovimas, stovėjimas ir stotys netoliese",
+      "note": " Su laiku ir šaltiniu."
+    },
+    "road": {
+      "description": "{s}: ar ir kur šis kelias ({cls}) uždarytas, su pradžia ir, jei pranešta, pabaiga, taip pat kelio darbai ir paveiktos vietovės.",
+      "B": "federalinis kelias",
+      "L": "žemės kelias",
+      "S": "žemės kelias"
+    },
+    "charging": {
+      "named": "Įkrovimo stotelė {name}",
+      "noun": "Įkrovimo stotelė",
+      "descNamed": "Įkrovimo stotelė {name}",
+      "descNoun": "Įkrovimo stotelė",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} iki {kw}, jungtys: {plugs}.",
+      "powerPlugsMany": "{charge} iki {kw}, jungtys: {plugs}.",
+      "power": "{charge} iki {kw}.",
+      "plugs": "įkrovimas su jungtimi {plugs}.",
+      "plugsMany": "įkrovimas su jungtimis {plugs}.",
+      "none": "įkrovimo stotelės vieta ir duomenys vienoje vietoje.",
+      "slow": "įkrovimas",
+      "fast": "greitasis įkrovimas",
+      "and": ", ",
+      "more": "Su adresu, operatoriumi ir įkrovimo taškų duomenimis.",
+      "moreNoOperator": "Su adresu ir įkrovimo taškų duomenimis.",
+      "moreNoAddress": "Su operatoriumi ir įkrovimo taškų duomenimis.",
+      "moreNoAddressNoOperator": "Su kiekvieno įkrovimo taško duomenimis, jo galia ir jungtimis."
+    },
+    "station": {
+      "named": "Stotis {name}",
+      "titles": [
+        "{s}: išvykimai, keliai, adresas",
+        "{s}: išvykimai, keliai",
+        "{s}: išvykimai"
+      ],
+      "offerLifts": "išvykimai ir atvykimai su keliu, sutrikimai, patogumai, apylinkės ir liftai, jei yra",
+      "offer": "išvykimai ir atvykimai su keliu, sutrikimai, patogumai ir apylinkės"
+    },
+    "stop": {
+      "titles": [
+        "{s}: išvykimai, linijos, sutrikimai",
+        "{s}: išvykimai, linijos",
+        "{s}: išvykimai"
+      ],
+      "near": "Stotelė {stop} (šalia: {station})",
+      "alone": "Stotelė {stop}",
+      "offer": "artimiausi išvykimai su linija ir kryptimi, pranešimai apie sutrikimus ir kelias pėsčiomis iki stoties",
+      "offerShort": "artimiausi išvykimai su linija ir kryptimi bei kelias pėsčiomis iki stoties"
+    },
+    "state": {
+      "titles": [
+        "{land}: eismas dabar, spūstys, uždarymai, greitkeliai",
+        "{land}: eismas dabar, spūstys, uždarymai"
+      ],
+      "description": "{land}{cities}, eismo padėtis: spūstys, uždarymai ir kelio darbai greitkeliuose, orų įspėjimai, autobusų ir traukinių sutrikimai.",
+      "cities": " ({list})",
+      "and": ", "
+    },
+    "fuel": {
+      "named": "Degalinė {name}",
+      "noun": "Degalinė",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adresas, paskutinės praneštos degalų kainos su laiku ir apylinkės.",
+      "offerShort": "paskutinės praneštos degalų kainos su laiku.",
+      "aroundClock": "Atidaryta visą parą."
+    }
   }
 }

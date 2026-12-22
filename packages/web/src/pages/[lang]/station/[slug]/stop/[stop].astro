@@ -37,7 +37,7 @@ const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, stationStopPath(
 // #1182: the stop page opens like every page type (#1173): H1, then the fragment's first block when it carries one
 const lifted = liftPlaceFirst(p?.html ?? "");
 // 2026-12-21: a unique, evergreen head per stop (`stopMeta`); the page is indexable and listed in the stop sitemaps
-const meta = p === null ? { title: "", description: "" } : stopMeta(p.stop, p.station, lang);
+const meta = p === null ? { title: "", description: "" } : stopMeta(p.stop, p.station, lang, p.town);
 const pageCss = stationPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 

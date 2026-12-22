@@ -33,7 +33,9 @@ const PATH = "/de?at=ags:05315000";
 const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const ID = { IMPRESSUM_NAME: "Fold Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "fold@example.invalid" };
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
-const FOLDS = "details.pcard__fold, details.now__fold, details.ampel__mapfold";
+const FOLDS = "details.pcard__fold, details.now__fold, details.ampel__mapfold, details.lmap__homefold";
+/** A list's next pages, whose rows may carry their own credit lines (owner 2026-12-22). */
+const LIST_FOLDS = "details.pcard__rest:not(:is(.pcard__fold, .now__fold) *)";
 
 let browser: Browser;
 let shell: ChildProcess;
@@ -99,7 +101,7 @@ async function open(path: string = PATH): Promise<{ readonly ctx: BrowserContext
 describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", () => {
   it("each closed fold holding credit lines shows its FS3 line, ≥ 13 px, readable by assistive technology, naming publishers", async () => {
     const { ctx, page } = await open();
-    const folds = await page.locator(FOLDS).evaluateAll((ds) =>
+    const folds = await page.locator(`${FOLDS}, ${LIST_FOLDS}`).evaluateAll((ds) =>
       ds
         .filter((d) => d.querySelector("p.credit") !== null)
         .map((d) => {
@@ -158,10 +160,11 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
 
   it("opened with the keyboard, every line that stays in view is visible at once — no second click", async () => {
     const { ctx, page } = await open();
-    const n = await page.locator(FOLDS).count();
+    const both = `${FOLDS}, ${LIST_FOLDS}`;
+    const n = await page.locator(both).count();
     let judged = 0;
     for (let i = 0; i < n; i++) {
-      const fold = page.locator(FOLDS).nth(i);
+      const fold = page.locator(both).nth(i);
       const lines = await fold.locator("p.credit").evaluateAll((ps) => ps.map((p) => p.outerHTML));
       const kept = lines.map((h, j) => ({ h, j })).filter(({ h }) => mustShow(h));
       if (kept.length === 0) continue;
@@ -181,15 +184,19 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
     // layers shown, so the lines are found and measured in one step, never a line the swap has just taken out)
     await page.waitForSelector("#lmap-home-slot figure.lmap", { state: "attached" });
     await page.emulateMedia({ media: "print" });
-    const closed = await page.locator(FOLDS).evaluateAll((ds) =>
+    const closed = await page.locator(`${FOLDS}, ${LIST_FOLDS}`).evaluateAll((ds) =>
       ds.flatMap((d) => Array.from(d.querySelectorAll(":scope > :not(summary)")).slice(0, 1)).filter((e) => e.getBoundingClientRect().height === 0).length,
     );
     expect(closed).toBe(0);
+    // the later rows of a list that stays one list (the news, the stations most affected) are printed too
+    const later = await page.locator("main :is(li, tbody).pcard__rest").evaluateAll((rs) => rs.map((r) => r.getBoundingClientRect().height));
+    expect(later.length, "the fixture's home has such a list").toBeGreaterThan(0);
+    expect(later.filter((h) => h === 0)).toEqual([]);
     const credits = await page.evaluate((sel) =>
       Array.from(document.querySelectorAll(sel))
         .filter((p) => p.closest("details.sources") === null)
         .map((p) => ({ laid: p.getBoundingClientRect().height > 0, map: p.closest("#lmap-home-slot") !== null, t: (p.textContent ?? "").trim().slice(0, 80) })),
-    `:is(${FOLDS}) p.credit`);
+    `:is(${FOLDS}, ${LIST_FOLDS}) p.credit`);
     expect(credits.length).toBeGreaterThan(0);
     expect(credits.some((c) => c.map), "the live map's credit lines are among them").toBe(true);
     expect(credits.filter((c) => !c.laid).map((c) => c.t)).toEqual([]);
@@ -206,7 +213,7 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
     // Review S3: the map's lines are judged once the loader's fetch has landed — before it, the loop below ran zero times.
     await page.waitForSelector("#lmap-home-slot figure.lmap", { state: "attached" });
     const lines = await page.locator("p.credit").evaluateAll((ps) =>
-      ps.map((p) => ({ t: (p.textContent ?? "").replace(/\s+/gu, " ").trim(), map: p.closest("#lmap-home-slot") !== null, withFigure: (p.closest("#lmap-home-slot")?.querySelector("figure.lmap") ?? null) !== null, folded: p.closest("details.now__fold") !== null })),
+      ps.map((p) => ({ t: (p.textContent ?? "").replace(/\s+/gu, " ").trim(), map: p.closest("#lmap-home-slot") !== null, withFigure: (p.closest("#lmap-home-slot")?.querySelector("figure.lmap") ?? null) !== null, folded: p.closest("details.lmap__homefold") !== null })),
     );
     const shown = lines.filter((l) => !l.map).map((l) => l.t);
     expect(shown.length).toBeGreaterThan(10);
@@ -233,21 +240,17 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
   });
 });
 
-describe("review S2 of aa0dd63ee: the home's live map on a phone, as before", () => {
-  it("opening the roads fold shows the map at once — its own fold draws no line below 1024 px — and its summary names the map's publishers", async () => {
+describe("the home's live map on a phone", () => {
+  it("stands behind one line of its own that names its publishers, and one tap shows the map (the roads' rows above it are in view, owner 2026-12-22)", async () => {
     const { ctx, page } = await open();
     await page.waitForSelector("#lmap-home-slot figure.lmap", { state: "attached" });
-    const outer = page.locator("details.now__fold:has(#lmap-home-slot)");
-    await outer.locator("> summary").focus();
+    const fold = page.locator("#lmap-home-slot > details.lmap__homefold");
+    expect(await fold.locator("> summary").isVisible(), "its line").toBe(true);
+    expect(await fold.locator("> summary .fold__sources span[translate=no]").count(), "FS3: the line names its publishers").toBeGreaterThan(0);
+    expect(await fold.locator("figure.lmap").isVisible(), "closed").toBe(false);
+    await fold.locator("> summary").focus();
     await page.keyboard.press("Enter");
-    const m = await page.$eval("#lmap-home-slot > details.lmap__homefold", (d) => ({
-      summary: d.querySelector(":scope > summary")!.getBoundingClientRect().height,
-      map: d.querySelector("figure.lmap")!.checkVisibility(),
-      sources: d.querySelector(":scope > summary .fold__sources")?.querySelectorAll('span[translate="no"]').length ?? 0,
-    }));
-    expect(m.summary, "no second line on a phone").toBe(0);
-    expect(m.map, "the map stands open in the opened roads fold").toBe(true);
-    expect(m.sources, "FS3: the map fold's summary names its publishers").toBeGreaterThan(0);
+    expect(await fold.locator("figure.lmap").isVisible(), "the map").toBe(true);
     await ctx.close();
   });
 });

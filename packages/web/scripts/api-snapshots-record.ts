@@ -22,8 +22,8 @@
  * `test/fixtures/api-openapi.json`); `VIAFREI_API_URL` overrides it.
  * exit: 0 done · 1 the run stopped early (a 429 or 503, three failures in a row, not the API, or the cap) · 2 could not run · 64 usage
  */
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { API_KEY_ENV, apiHeaders } from "../src/api/client.js";
 import { RULES, applyRules, breachesOf, byCodeUnit, noticeOf, privateFamilies, privateKeysLeft, type RuleNote } from "./api-snapshots-rules.js";
@@ -315,10 +315,67 @@ function writeCorpus(dir: string, names: string | undefined): number {
   return 0;
 }
 
-/** `read`: the paced read into `dir`, which must lie outside the repository. */
-async function readInto(dir: string): Promise<number> {
-  if (dir.startsWith(fileURLToPath(new URL("../../../", import.meta.url)))) {
-    fail("the raw directory must be outside the repository");
+const isMissing = (e: unknown): boolean => e instanceof Error && (e as NodeJS.ErrnoException).code === "ENOENT";
+
+/**
+ * Where `path` really lies: the real path of its nearest existing ancestor (every symbolic link followed, and on a
+ * case-insensitive file system the stored spelling), with the part that does not exist yet appended. A link that
+ * points nowhere is refused: nothing says where a write through it would land.
+ */
+function realOf(path: string): string {
+  const rest: string[] = [];
+  let at = path;
+  for (;;) {
+    try {
+      return join(realpathSync.native(at), ...rest);
+    } catch (e) {
+      if (!isMissing(e)) throw e;
+    }
+    if (lstatSync(at, { throwIfNoEntry: false }) !== undefined) throw new Error("the raw directory goes through a link that points nowhere");
+    const up = dirname(at);
+    if (up === at) return join(at, ...rest);
+    rest.unshift(basename(at));
+    at = up;
+  }
+}
+
+/** True when the way from `root` to `target` is empty or does not leave `root`. */
+function within(root: string, target: string): boolean {
+  const way = relative(root, target);
+  return !isAbsolute(way) && way !== ".." && !way.startsWith(`..${sep}`);
+}
+
+/** True when `target` or a directory above it holds a `.git` entry: a checkout's directory or a worktree's file. */
+function inCheckout(target: string): boolean {
+  for (let at = target; ; at = dirname(at)) {
+    if (lstatSync(join(at, ".git"), { throwIfNoEntry: false }) !== undefined) return true;
+    if (dirname(at) === at) return false;
+  }
+}
+
+/**
+ * The raw directory to write into, resolved: the raw answers may hold what the rules exist to keep out of a public
+ * repository, so a directory inside it is refused however it is spelled: relative to `cwd`, through `..`, through
+ * a symbolic link, or in another letter case (the comparison is also made without case, which on a case-sensitive
+ * file system can only refuse too much). Another clone or worktree of this repository is as public as this one, so
+ * a directory inside any git checkout is refused as well. Every later write uses the path returned here, not the
+ * one typed.
+ */
+export function rawDirOf(dir: string, root: string, cwd: string = process.cwd()): string {
+  const target = realOf(resolve(cwd, dir));
+  const home = realOf(resolve(root));
+  if (within(home, target) || within(home.toLowerCase(), target.toLowerCase())) throw new Error("the raw directory must be outside the repository");
+  if (inCheckout(target)) throw new Error("the raw directory must be outside every git checkout");
+  return target;
+}
+
+/** `read`: the paced read into `typed`, which must lie outside the repository. */
+async function readInto(typed: string): Promise<number> {
+  let dir: string;
+  try {
+    dir = rawDirOf(typed, fileURLToPath(new URL("../../../", import.meta.url)));
+  } catch (e) {
+    fail(e instanceof Error ? e.message : String(e));
     return 2;
   }
   const baseUrl = process.env["VIAFREI_API_URL"] ?? (readJson(CONTRACT) as { servers?: { url?: string }[] }).servers?.[0]?.url;

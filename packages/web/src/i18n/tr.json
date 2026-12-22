@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Trafik verileri ChatGPT ve Claude'da, MCP ile – ViaFrei",
     "connectDescription": "Tek adres, anahtar yok: ViaFrei'yi Claude, ChatGPT, Copilot, Cursor, Gemini CLI veya Le Chat'e bağlayın; trafik, tren ve otoparkı canlı sorun.",
-    "motorwayTitle": "{road} otoyolu: trafik, kapanmalar, çalışmalar – ViaFrei",
-    "motorwayDescription": "{road} otoyolu, Almanya: yöne göre sıkışıklık, kapanmalar ve yol çalışmaları açık verilerden canlı, planlanan kapanmalar ve otoyol kuralları.",
     "motorwaysTitle": "Otoyol trafik ve yol çalışmaları şimdi – Almanya – ViaFrei",
     "motorwaysDescription": "Almanya'daki tüm otoyollar canlı: trafik, kapanışlar, yol çalışmaları, dolambaçlar, otopark ve şarj; harita ve her otoyol için bir sayfa.",
     "motorwayH1": "{road} otoyolu şimdi",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Her Deutsche Bahn istasyonu: yüksekliği ve basamaksız erişimiyle peronlar, olanaklar, hareket kısıtlılarına hizmet ve istasyonun çevresinde neler olduğu – açık verilerden.",
     "stationsH1": "Almanya'daki tren istasyonları",
     "crumbStations": "İstasyonlar",
-    "stationTitle": "{name}: kalkışlar, peronlar, asansörler, aksaklıklar – ViaFrei",
-    "stopTitle": "{stop} ({station}): kalkışlar şimdi – ViaFrei",
     "stationDescription": "{name}: sonraki kalkışlar canlı ve hat numarasıyla, hangi asansör ve yürüyen merdivenlerin şu an çalıştığı, basamaksız peronlar, olanaklar ve çevre – açık verilerden, kaynak ve tarihle.",
     "crumbHome": "Ana sayfa",
     "crumbMotorways": "Otoyollar",
@@ -1108,7 +1104,11 @@
     "businessTitle": "Şirketler için canlı hareketlilik verisi API'si",
     "businessDescription": "Almanya genelinde trafik, toplu taşıma, şarj ve otopark verisi, kaynaklarıyla tek bir canlı uç noktada. Bir pilot projeyle başlayın.",
     "developersTitle": "Alman hareketlilik verisi için MCP sunucusu",
-    "developersDescription": "Herhangi bir MCP istemcisini bir dakikada bağlayın: istemci başına hızlı başlangıç, yanıtıyla gerçek bir çağrı ve şemasıyla her araç."
+    "developersDescription": "Herhangi bir MCP istemcisini bir dakikada bağlayın: istemci başına hızlı başlangıç, yanıtıyla gerçek bir çağrı ve şemasıyla her araç.",
+    "newsTitle": "Haberler ve Almanya'da uzun yol kapanışları",
+    "examplesTitle": "Örnek sorular: trafik, trenler, şarj",
+    "fuelBoardTitle": "Almanya'da akaryakıt istasyonları: eyalete göre seçki",
+    "fuelBoardDescription": "Almanya'daki akaryakıt istasyonları eyalete göre, Super E10'a göre sıralı: bir seçki, en ucuzlar olmayabilir. Her fiyat saatiyle verilir."
   },
   "ask": {
     "live": "ViaFrei'den canlı yanıt",

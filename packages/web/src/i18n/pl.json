@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Dane o ruchu w ChatGPT i Claude przez MCP – ViaFrei",
     "connectDescription": "Jeden adres, bez klucza: podłącz ViaFrei w Claude, ChatGPT, Copilot, Cursor, Gemini CLI lub Le Chat i pytaj na żywo o korki, pociągi i parkingi.",
-    "motorwayTitle": "Korki {road} Niemcy: roboty drogowe, zamknięcia – ViaFrei",
-    "motorwayDescription": "Korki {road} w Niemczech na żywo: zamknięcia i roboty drogowe według kierunku, z otwartych danych, z planowanymi zamknięciami i przepisami.",
     "motorwaysTitle": "Korki i roboty na autostradach teraz – Niemcy – ViaFrei",
     "motorwaysDescription": "Wszystkie niemieckie autostrady na żywo: korki, zamknięcia, roboty, objazdy, parkingi i ładowanie, z mapą i stroną dla każdej autostrady.",
     "motorwayH1": "Autostrada {road} teraz",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Każdy dworzec Deutsche Bahn: perony z wysokością i dostępem bez stopni, wyposażenie, pomoc w podróży i to, co jest wokół dworca – z otwartych danych.",
     "stationsH1": "Dworce kolejowe w Niemczech",
     "crumbStations": "Dworce",
-    "stationTitle": "{name}: odjazdy, perony, windy, utrudnienia – ViaFrei",
-    "stopTitle": "{stop} ({station}): odjazdy teraz – ViaFrei",
     "stationDescription": "{name}: najbliższe odjazdy na żywo z torem, które windy i schody ruchome teraz działają, perony bez schodów, wyposażenie i okolica – z otwartych danych, ze źródłem i datą.",
     "crumbHome": "Strona główna",
     "crumbMotorways": "Autostrady",
@@ -1108,7 +1104,11 @@
     "businessTitle": "API danych o mobilności na żywo dla firm",
     "businessDescription": "Ruch, transport publiczny, ładowanie i parkowanie w całych Niemczech jako jeden punkt dostępu na żywo ze źródłami. Zacznij od projektu pilotażowego.",
     "developersTitle": "Serwer MCP dla niemieckich danych o mobilności",
-    "developersDescription": "Połącz dowolnego klienta MCP w minutę: szybki start dla każdego klienta, prawdziwe wywołanie z odpowiedzią i każde narzędzie z jego schematem."
+    "developersDescription": "Połącz dowolnego klienta MCP w minutę: szybki start dla każdego klienta, prawdziwe wywołanie z odpowiedzią i każde narzędzie z jego schematem.",
+    "newsTitle": "Nowości i długie zamknięcia dróg w Niemczech",
+    "examplesTitle": "Przykładowe pytania: ruch, pociągi, ładowanie",
+    "fuelBoardTitle": "Stacje paliw w Niemczech: wybór według landów",
+    "fuelBoardDescription": "Stacje paliw w Niemczech według landów, posortowane po Super E10: wybór, niekoniecznie najtańsze. Każda cena z godziną."
   },
   "ask": {
     "live": "Odpowiedź ViaFrei na żywo",

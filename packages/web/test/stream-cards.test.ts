@@ -21,7 +21,6 @@ import { resolveStationPageFromApi, resolveStationPageStreamed } from "../src/li
 import { resolveMotorwayPageStreamed, resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
-import { liftPlaceFirst, stationNowOf } from "../src/lib/place-head.js";
 import { stationMeta } from "../src/site/meta.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -225,11 +224,9 @@ describe("the head from the page's own reads is the whole page's", () => {
     expect(s.name).toBe(stationHeadOf(whole.html).name);
     expect(s.name).not.toBeNull();
     expect(s.facts).toEqual(whole.facts);
-    // #1175 AC6: the head that leaves before the cards never claims what main would not: its title is the plain one,
-    // and for the same data main's whole page (its status under a stated card's register line, `data-nosnippet`) has
-    // that same title
-    const plain = stationMeta(s.name ?? "", "de", s.facts.city ?? null, null, s.facts.land ?? null).title;
-    const mainTitle = stationMeta(s.name ?? "", "de", whole.facts?.city ?? null, stationNowOf(liftPlaceFirst(whole.html).first), whole.facts?.land ?? null).title;
+    // the head that leaves before the cards is the whole page's: evergreen (2026-12-22), from the station's master data
+    const plain = stationMeta(s.name ?? "", "de", s.facts).title;
+    const mainTitle = stationMeta(s.name ?? "", "de", whole.facts).title;
     expect(whole.html).toContain("data-nosnippet");
     expect(mainTitle).toBe(plain);
     // and the page sent has it, though its status line under the H1 reports the disruption
@@ -280,6 +277,43 @@ describe("the head from the page's own reads is the whole page's", () => {
       expect(own.first).not.toBeNull();
       const lead = first(`<div>${own.intro ?? ""}</div>`, "div");
       expect(lead === null ? "" : text(lead)).not.toBe("");
+    }, 30_000);
+  }
+});
+
+/** The text of a sent page's head tags, its entities read back. */
+const unescape = (s: string | undefined): string | null => (s === undefined ? null : s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
+/** The WebPage (or its kind) node of a page's JSON-LD: its name and description. */
+function graphPage(html: string): { name: unknown; description: unknown } | null {
+  for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gu)) {
+    const doc = JSON.parse(m[1] ?? "null") as Record<string, unknown> | null;
+    const nodes = (Array.isArray(doc?.["@graph"]) ? doc["@graph"] : [doc]) as Record<string, unknown>[];
+    const page = nodes.find((n) => n !== null && /WebPage$/u.test(String(n["@type"])));
+    if (page !== undefined) return { name: page["name"], description: page["description"] };
+  }
+  return null;
+}
+
+// owner 2026-12-22 09:58: the title and the description a page sends are its head's, and og:, twitter: and the JSON-LD
+// say the same — one head per page, whatever its reads answered
+describe("the sent page's title, description, og:, twitter: and JSON-LD agree", () => {
+  const CASES = [...PAGES, { name: "a motorway's exit", file: PAGES[3].file, params: { lang: "de", road: "a3", rest: "exit-115-passau-nord" }, path: "/de/autobahn/a3/exit-115-passau-nord", card: "" }] as const;
+  for (const p of CASES) {
+    it(p.name, async () => {
+      open();
+      const sent = await (await route(p.file, p.params, p.path)).text();
+      const head = /<head>([\s\S]*?)<\/head>/u.exec(sent)?.[1] ?? "";
+      const title = unescape(/<title>([^<]*)<\/title>/u.exec(head)?.[1]);
+      const meta = (attr: string, key: string): string | null => unescape(new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`, "u").exec(head)?.[1]);
+      const description = meta("name", "description");
+      expect(title, p.name).not.toBeNull();
+      expect(description, p.name).not.toBeNull();
+      expect([meta("property", "og:title"), meta("name", "twitter:title")], p.name).toEqual([title, title]);
+      expect([meta("property", "og:description"), meta("name", "twitter:description")], p.name).toEqual([description, description]);
+      const graph = graphPage(sent);
+      expect(graph, `${p.name}: a WebPage node`).not.toBeNull();
+      expect(graph, p.name).toEqual({ name: title, description });
+      if (p.path.includes("/exit-")) expect(title, "the exit page itself, not its road").toContain("Ausfahrt Passau-Nord");
     }, 30_000);
   }
 });

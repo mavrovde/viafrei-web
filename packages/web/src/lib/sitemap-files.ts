@@ -4,6 +4,7 @@
  * the list read through the sitemaps' own cache (`sitemap-api.ts`), the file written (`site/sitemaps.ts`), and the
  * answer kept as the last good body for its address, else the held one, else the 503 (`sitemap-held.ts`).
  */
+import { siteApiCache } from "../home/from-api.js";
 import type { Lang } from "../site/pages.js";
 import { placeSlugsOf, readCatalogue, readExits, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf } from "./sitemap-api.js";
 import { exitsLangXml, motorwaysLangXml, placesLangXml, roadsLangXml, stationsLangXml, statesLangXml } from "../site/sitemaps.js";
@@ -46,7 +47,8 @@ export async function sitemapFile(kind: SitemapFileKind, lang: Lang, apiUrl: str
       return sitemapAnswer(key, list === null ? null : exitsLangXml(lang, list.entries), EXITS_RETRY_AFTER_S, list !== null && list.held);
     }
     case "stations": {
-      const rows = await readCatalogue(cache, "stations");
+      // from the site's cache, where the station pages hold the same list (`warmStationIndex`): read once per process
+      const rows = await readCatalogue(siteApiCache(apiUrl), "stations");
       const list = rows === null ? null : stationEntriesOf(rows);
       return sitemapAnswer(key, list === null ? null : stationsLangXml(lang, list), SITEMAP_RETRY_AFTER_S);
     }

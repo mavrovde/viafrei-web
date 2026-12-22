@@ -12,6 +12,7 @@ import { MOTORWAY_REGISTER } from "../src/site/motorways.js";
 import { motorwaysLangXml } from "../src/site/sitemaps.js";
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX, fitTitle, motorwayMeta, pageMeta, placeMeta } from "../src/site/meta.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
+import { HEAD_DESCRIPTION_MAX, HEAD_DESCRIPTION_MIN } from "../src/blocks/heads.js";
 import { motorwayJsonLd, placeJsonLd, structuredData } from "../src/site/structured-data.js";
 
 describe("titles and descriptions (#715)", () => {
@@ -20,14 +21,16 @@ describe("titles and descriptions (#715)", () => {
     it(`${lang}: the connect, place, motorway and index titles lead with search terms, about 60/155`, () => {
       const metas = { connect: pageMeta("connect", lang), motorways: pageMeta("motorways", lang), place: placeMeta("Köln", lang), motorway: motorwayMeta("A7", lang) };
       for (const [id, m] of Object.entries(metas)) {
+        // the object pages' heads are seo-heads-spec 2026-12-22's (`blocks/heads.ts`): 70–155, whole sentences
+        const head = id === "place" || id === "motorway";
         expect(m.title.length, `${id}: ${m.title}`).toBeLessThanOrEqual(TITLE_MAX);
-        expect(m.description.length, `${id}: ${m.description}`).toBeGreaterThanOrEqual(DESCRIPTION_MIN);
-        expect(m.description.length, `${id}: ${m.description}`).toBeLessThanOrEqual(DESCRIPTION_MAX);
+        expect(m.description.length, `${id}: ${m.description}`).toBeGreaterThanOrEqual(head ? HEAD_DESCRIPTION_MIN : DESCRIPTION_MIN);
+        expect(m.description.length, `${id}: ${m.description}`).toBeLessThanOrEqual(head ? HEAD_DESCRIPTION_MAX : DESCRIPTION_MAX);
         expect(m.title.startsWith("ViaFrei"), id).toBe(false);
         expect(m.title).not.toMatch(/\{|\}/);
       }
       // the deck writes the brand last; #1020's fit drops it first from a title over 60 characters (`fitTitle`)
-      const raw = { connect: t(lang, "seo.connectTitle"), motorways: t(lang, "seo.motorwaysTitle"), place: t(lang, "place.pageTitle", { place: "Köln" }), motorway: t(lang, "seo.motorwayTitle", { road: "A7" }) };
+      const raw = { connect: t(lang, "seo.connectTitle"), motorways: t(lang, "seo.motorwaysTitle"), place: t(lang, "place.pageTitle", { place: "Köln" }) };
       for (const [id, r] of Object.entries(raw)) {
         expect(r.endsWith("ViaFrei"), id).toBe(true);
         expect(metas[id as keyof typeof metas].title, id).toBe(fitTitle(r));
@@ -41,8 +44,8 @@ describe("titles and descriptions (#715)", () => {
   it("the owner's example is the German place title verbatim", () => {
     // #1020 round 2 (the Search Console baseline: "straßensperrung friesoythe", "sperrung l249 nideggen"): the place, then the state words searchers type
     expect(placeMeta("Köln", "de").title).toBe("Köln: Sperrungen, Baustellen, Verkehr aktuell – ViaFrei");
-    // 2.1.17: the catalogue's motorway title is the fallback for a fragment carrying none (`test/motorway-head.test.ts`); the search phrase first
-    expect(motorwayMeta("A7", "de").title.startsWith("A7 Stau aktuell: Baustellen, Sperrungen")).toBe(true);
+    // the fallback for a fragment carrying none is the page's own evergreen head (seo-heads-spec 2026-12-22)
+    expect(motorwayMeta("A7", "de").title).toBe("A7 Stau aktuell: Sperrung, Baustellen – ViaFrei");
   });
 });
 

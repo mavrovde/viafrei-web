@@ -53,6 +53,7 @@
     "cta": "Všetky stanice ({n})"
   },
   "sources": {
+    "old": "Stav {t}, môže byť neaktuálny",
     "credits": "Údaje: {list}",
     "creditsMore": "Zdroje a licencie"
   },
@@ -202,14 +203,11 @@
       "warning": "Varovanie"
     },
     "seo": {
-      "title": "Kolóna {road} naživo: uzávierky, práce na ceste, mapa – ViaFrei",
-      "endsLands": "Doprava {road} v Nemecku naživo: kolóny, uzávierky a práce na ceste na mape, plánované uzávierky, odpočívadlá, nabíjačky a zákaz jazdy kamiónov.",
       "plain": "Doprava {road} v Nemecku naživo: kolóny, uzávierky a práce na ceste na mape, plánované uzávierky, odpočívadlá, nabíjačky a zákaz jazdy kamiónov.",
       "now": "Teraz hlásené na diaľnici {road}: {counts} ({stand}).",
       "quiet": "Na diaľnici {road} teraz nie je nič hlásené ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: kolóny, práce, uzávierky teraz – ViaFrei",
       "plain": "{road} {exit}: uzávierky, kolóny a práce na ceste pri tejto križovatke, naživo od prevádzkovateľa diaľnic.",
       "introNow": "{junction} ({road}) – teraz hlásené: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – momentálne nič nie je hlásené ({stand}).",
@@ -317,6 +315,7 @@
         "away": "vo vzdialenosti {km}"
       },
       "sight": {
+        "word": "Obmedzený výhľad",
         "autobahnStale": "Obmedzený výhľad: hlásenia Autobahn GmbH môžu byť zastarané (stav {t})",
         "autobahnMissing": "Obmedzený výhľad: hlásenia Autobahn GmbH sa teraz nedajú načítať"
       }
@@ -1046,7 +1045,11 @@
       "near": {
         "osm": "Neďaleko podľa OpenStreetMap (vzdušnou čiarou): {list}",
         "charger": "Neďaleko (vzdušnou čiarou): {list}"
-      }
+      },
+      "stFree": "voľné miesta",
+      "stFilling": "plní sa",
+      "capStatic": "{n} miest pre nákladné vozidlá (stála kapacita, nie aktuálna hodnota)",
+      "pctShare": "obsadené na {p}"
     },
     "stations": {
       "here": "táto stanica",
@@ -1802,9 +1805,6 @@
     "unavailable": "Dopravné hlásenia sa teraz nepodarilo načítať."
   },
   "energy": {
-    "chargingTitle": "{name} v {town}: nabíjacia stanica",
-    "chargingTitleNoTown": "{name}: nabíjacia stanica",
-    "chargingDescription": "Nabíjacia stanica {name}, {address}: každý nabíjací bod s konektorom a výkonom a, kde ho prevádzkovateľ zverejňuje, jeho stav.",
     "chargingLead": "Nabíjacia stanica s každým nabíjacím bodom: konektor, výkon a stav, pokiaľ ho prevádzkovateľ zverejňuje.",
     "address": "Adresa",
     "operator": "Prevádzkovateľ",
@@ -1824,9 +1824,6 @@
     "staleOnly": "stav z {t} – možno zastaraný",
     "type2": "Typ 2",
     "stand": "stav {t}",
-    "fuelTitle": "{name} v {town}: čerpacia stanica",
-    "fuelTitleNoTown": "{name}: čerpacia stanica",
-    "fuelDescription": "Čerpacia stanica {name}, {address}: adresa, naposledy hlásené ceny pohonných látok s časom, nabíjacie stanice a diaľničný zjazd v okolí.",
     "fuelLead": "Čerpacia stanica s adresou, naposledy hlásenými cenami a tým, čo je v okolí.",
     "prices": "Ceny pohonných látok",
     "loading": "Načítavajú sa ceny …",
@@ -1957,7 +1954,8 @@
     "remember": "Váš prehliadač si súhlas na tomto zariadení zapamätá.",
     "forget": "Zabudnúť môj súhlas",
     "accepted": "Súhlasili ste s {terms} (oddiel 2, parkovanie nákladných vozidiel).",
-    "notice": "Obsadenosť parkovísk pre nákladné vozidlá: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Údaje môžu byť nepresné, neúplné alebo zastarané; bez záruky. Platia podmienkami používania ViaFrei, oddiel 2: {url}"
+    "notice": "Obsadenosť parkovísk pre nákladné vozidlá: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Údaje môžu byť nepresné, neúplné alebo zastarané; bez záruky. Platia podmienkami používania ViaFrei, oddiel 2: {url}",
+    "unread": "Obsadenosť sa teraz nedá načítať."
   },
   "pager": {
     "more": "Ďalšie odchody",
@@ -1978,5 +1976,100 @@
     "queued": "Vaša požiadavka na ceny čaká v poradí na pozícii {n} a odošle sa asi o {t} – poskytovateľ povoľuje jednu požiadavku za minútu.",
     "unavailable": "Ceny sa teraz nepodarilo znova zistiť. Toto je posledný známy stav s časom.",
     "paused": "Živá aktualizácia je pozastavená: náš rozpočet dopytov na živé aktualizácie je vyčerpaný. Tu sú posledné uložené ceny, každá so svojím časom."
+  },
+  "heads": {
+    "exit": {
+      "exit": "výjazd {name}",
+      "interchange": "križovatka {name}",
+      "triangle": "križovatka {name}",
+      "titles": [
+        "{s}: uzávierky, kolóny, práce teraz",
+        "{s}: uzávierky, práce teraz",
+        "{s}: uzávierky teraz"
+      ],
+      "between": "úsek {a} – {b}",
+      "beside": "vedľa: {a}",
+      "description": "{s}: uzávierky, kolóny a práce na ceste v každom smere{more}.",
+      "more": ", k tomu tankovanie, nabíjanie a parkovanie nablízku, ak sú"
+    },
+    "autobahn": {
+      "title": "{road} kolóny teraz: uzávierky, práce",
+      "named": "Diaľnica {road}",
+      "description": "{s}: kolóny, uzávierky a práce na ceste v každom smere{more}.",
+      "more": ", k tomu odpočívadlá, nabíjanie a parkovanie, ak sú evidované",
+      "moreShort": ", k tomu odpočívadlá, ak sú evidované",
+      "note": " S časom a zdrojom údajov."
+    },
+    "place": {
+      "description": "{place}: hlásené uzávierky ciest, práce na ceste a kolóny v meste a okolí{more}.",
+      "more": ", k tomu tankovanie, nabíjanie, parkovanie a stanice nablízku",
+      "note": " S časom a zdrojom údajov."
+    },
+    "road": {
+      "description": "{s}: či a kde je táto {cls} uzavretá, so začiatkom a, ak je hlásený, koncom, k tomu práce na ceste a dotknuté miesta.",
+      "B": "spolková cesta",
+      "L": "krajinská cesta",
+      "S": "krajinská cesta"
+    },
+    "charging": {
+      "named": "Nabíjacia stanica {name}",
+      "noun": "Nabíjacia stanica",
+      "descNamed": "Nabíjacia stanica {name}",
+      "descNoun": "Nabíjacia stanica",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} až {kw}, konektory: {plugs}.",
+      "powerPlugsMany": "{charge} až {kw}, konektory: {plugs}.",
+      "power": "{charge} až {kw}.",
+      "plugs": "nabíjanie s konektorom {plugs}.",
+      "plugsMany": "nabíjanie s konektormi {plugs}.",
+      "none": "poloha a údaje nabíjacej stanice na jednom mieste.",
+      "slow": "nabíjanie",
+      "fast": "rýchle nabíjanie",
+      "and": ", ",
+      "more": "S adresou, prevádzkovateľom a údajmi nabíjacích bodov.",
+      "moreNoOperator": "S adresou a údajmi nabíjacích bodov.",
+      "moreNoAddress": "S prevádzkovateľom a údajmi nabíjacích bodov.",
+      "moreNoAddressNoOperator": "S údajmi o každom nabíjacom bode, jeho výkone a konektoroch."
+    },
+    "station": {
+      "named": "Stanica {name}",
+      "titles": [
+        "{s}: odchody, koľaje, adresa",
+        "{s}: odchody, koľaje",
+        "{s}: odchody"
+      ],
+      "offerLifts": "odchody a príchody s koľajou, mimoriadnosti, vybavenie, okolie a výťahy, ak sú",
+      "offer": "odchody a príchody s koľajou, mimoriadnosti, vybavenie a okolie"
+    },
+    "stop": {
+      "titles": [
+        "{s}: odchody, linky, mimoriadnosti",
+        "{s}: odchody, linky",
+        "{s}: odchody"
+      ],
+      "near": "Zastávka {stop} (blízko: {station})",
+      "alone": "Zastávka {stop}",
+      "offer": "najbližšie odchody s linkou a cieľom, hlásenia o mimoriadnostiach a cesta pešo na stanicu",
+      "offerShort": "najbližšie odchody s linkou a cieľom a cesta pešo na stanicu"
+    },
+    "state": {
+      "titles": [
+        "{land}: doprava teraz, kolóny, uzávierky, diaľnice",
+        "{land}: doprava, kolóny, uzávierky"
+      ],
+      "description": "{land}{cities}, dopravná situácia: kolóny, uzávierky a práce na diaľniciach, výstrahy pred počasím, poruchy autobusov a vlakov.",
+      "cities": " ({list})",
+      "and": ", "
+    },
+    "fuel": {
+      "named": "Čerpacia stanica {name}",
+      "noun": "Čerpacia stanica",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adresa, naposledy hlásené ceny pohonných látok s časom a okolie.",
+      "offerShort": "naposledy hlásené ceny pohonných látok s časom.",
+      "aroundClock": "Otvorené nonstop."
+    }
   }
 }

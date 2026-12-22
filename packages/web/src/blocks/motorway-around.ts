@@ -19,9 +19,9 @@ import { MOTORWAY_REGISTER, motorwayExitPath, motorwayPath } from "../site/motor
 import type { Lang } from "../site/pages.js";
 import { exitSlug } from "../site/slug.js";
 import { typedJunction } from "./junction-name.js";
-import { atOf, berlinWhen, contextOf, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { whatText, whereHtml, type Situation } from "./entry.js";
+import { whatLine, whereHtml, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { clipPolyline, contextSources, frameNum, pointBox, renderContext, safe, type MapContext, type Pt, type Rect, type ShieldLink } from "./map-context.js";
 import { distanceText } from "./place-fuel.js";
@@ -601,7 +601,7 @@ function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
     const w = whereHtml(lang, s);
     const delay = s.delayMin !== null && s.delayMin >= 1 ? ` · ${esc(fill(BLOCKS_COPY[lang].motorwayTop.delay, { m: s.delayMin }))}` : "";
     const m = s.location === null ? "" : mapLink(lang, s.location.lat, s.location.lon);
-    head = `<strong>${esc(whatText(lang, s))}</strong>${w === "" ? "" : ` · ${w}`}${delay}${m === "" ? "" : ` · ${m}`}`;
+    head = `<strong>${esc(whatLine(lang, s))}</strong>${w === "" ? "" : ` · ${w}`}${delay}${m === "" ? "" : ` · ${m}`}`;
   } else if (i.kind === "dwd") head = `<strong>${safe(c.kinds.dwd)}</strong>${lang === "de" ? own(i.name) : ""}${map()}`;
   else if (i.kind in c.kinds) head = `<strong>${safe((c.kinds as Readonly<Record<string, string>>)[i.kind] ?? "")}</strong>${own(i.kind === "parking" || i.kind === "service" ? facilityName(lang, i.name) : i.name)}${map()}`;
   else head = `<strong>${safe(i.kind === "message" ? BLOCKS_COPY[lang].entries.kinds.other : COPY[lang].map.junction)}</strong>${own(i.name)}${map()}`;
@@ -652,11 +652,13 @@ export function aroundAmpelHtml(lang: Lang, a: Around, dir: Sense | null, now: D
   const c = BLOCKS_COPY[lang].mw.ampel;
   const word = { red: "red", amber: "yellow", green: "green" } as const;
   const card = { red: "attention", amber: "info", green: "clear" } as const;
-  const why: Readonly<Record<string, string>> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", limited_sight: "warning", weather_warning: "warning" };
+  const why: Readonly<Record<string, string>> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", weather_warning: "warning" };
   const w = word[a.lamp.lamp];
   const rows = a.lamp.reasons
     .filter((x) => x.count > 0)
     .map((x) => {
+      // a source out of sight is no warning, and its count is of sources, not of reports
+      if (x.reason === "limited_sight") return { lamp: x.lamp, head: `<strong>${esc(c.sight.word)}</strong>`, html: `<strong>${esc(c.sight.word)}</strong>` };
       const what = `<strong>${esc(c.why[(why[x.reason] ?? "warning") as keyof typeof c.why])}</strong>`;
       const first = a.items.findIndex((i) => reasonOf(i) === x.reason);
       const text = `${what} · ${esc(fill(c.grouped, { n: x.count }))}`;
@@ -686,7 +688,7 @@ function creditsHtml(lang: Lang, read: BlockRead, ids: ReadonlySet<string>): str
   const ctx = contextOf(lang, read);
   const seen = new Set<string>();
   const lines = read.meta.attribution.filter((x: Attribution) => ids.has(x.family) && !seen.has(x.family) && (seen.add(x.family), true)).map((x) => creditLine(ctx, x));
-  return (ids.has("bkg_vg2500") ? VG2500_CREDIT_DE : "") + lines.join("");
+  return staleSourcesHtml(lang, read, read.meta.attribution.filter((x) => ids.has(x.family))) + (ids.has("bkg_vg2500") ? VG2500_CREDIT_DE : "") + lines.join("");
 }
 
 /** The block with no course to show: its head line and the plain note. */

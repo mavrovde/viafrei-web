@@ -15,12 +15,13 @@
  * so in its card; nothing is guessed. No fuel datum is read here: the place cards of the station's point
  * (`placeCardsArea`) keep the fuel card the person-gated fragment.
  */
+import { pagedBody, PAGE_ROWS, pagedRows, phonePage, PHONE_ROWS, lineHtml } from "../lib/card-rows.js";
 import { esc, LAND_KEYS, landNameOf, PAGE_HEAD_COPY } from "@viafrei/design";
 import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import type { StationFacts } from "../lib/station.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, readBlock, showLabel, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, mustShow, readBlock, sourcesFoot, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stationLiveLoading } from "../lib/station-live.js";
 import { freshHtml } from "./motorway-card.js";
@@ -29,7 +30,7 @@ import { freshHtml } from "./motorway-card.js";
 const headSign = (lang: Lang, r: BlockRead, now: Date): string => (r.stale ? "" : freshHtml(lang, r, now));
 import { departuresOf, departuresTable, lineBadge, modeChipsHtml, TRAVEL_MODES, type Departure, type TravelMode } from "./departures.js";
 import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
-import { standOf as answerStand, type Attribution } from "../home/germany-now.js";
+import type { Attribution } from "../home/germany-now.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
 import { boardFold, instantOf, nextOf, STATION_BOARD_STEPS, windowMinutesOf, type BoardMoreAsk } from "./station-board-more.js";
@@ -79,8 +80,9 @@ export const STATION_AROUND_ROWS = 3;
 export function aroundListHtml(lang: Lang, items: readonly string[]): string {
   const open = items.slice(0, STATION_AROUND_ROWS);
   const rest = items.slice(STATION_AROUND_ROWS);
-  const fold = rest.length === 0 ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: items.length }))}</summary><ul class="pcard__list">${rest.join("")}</ul></details>`;
-  return `<ul class="pcard__list">${open.join("")}</ul>${fold}`;
+  const page = phonePage(lang, open, rest.length > 0);
+  const fold = rest.length === 0 ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${lineHtml(lang, esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: items.length })), page.hidden)}</summary><ul class="pcard__list">${rest.join("")}</ul></details>`;
+  return `<ul class="pcard__list">${page.rows}</ul>${fold}${page.fold}${page.lifted}`;
 }
 /** The charging sites one read asks within that ring: the API's most, so the filter bar counts the whole circle. */
 export const STATION_CHARGING_CIRCLE = 100;
@@ -153,9 +155,9 @@ export function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
       const addr = x.street === null ? "" : ` · ${nameHtml(x.houseNo === null ? x.street : `${x.street} ${x.houseNo}`)}`;
       return `<li>${nameHtml(x.name)} <span class="pcard__sub">${esc(distanceText(lang, x.metres))}${addr}${mapPart(lang, x.lat, x.lon)}</span></li>`;
     });
-    return [`<h3 class="stpage__h3">${esc(k.kinds[kind])}</h3><ul class="stpage__list">${li.join("")}</ul>`];
+    return [`<h3 class="stpage__h3">${esc(k.kinds[kind])}</h3>${pagedRows(lang, li, STATIC_LIST)}`];
   });
-  return staticCard("around", k.title, leadP(fill(k.lead, { m: STATION_AROUND_M })) + groups.join("") + staleHtml(lang, r, now), footOf(lang, r, items.map((x) => x.family)), lang);
+  return staticCard("around", k.title, leadP(fill(k.lead, { m: STATION_AROUND_M })) + groups.join("") + staleHtml(lang, r, now), footOf(lang, r, items.map((x) => x.family)));
 }
 
 /** The motorway junctions the connections card lists: the nearby read's, a numbered motorway's only, nearest first. */
@@ -190,7 +192,7 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
       const no = x.no === null ? "" : ` (${esc(x.no)})`;
       return `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)} · ${esc(x.name)}${no}</a> <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}${locationMap(lang, x.location)}</span></li>`;
     });
-    parts.push(`<h3 class="stpage__h3">${esc(k.motorways)}</h3><ul class="stpage__list">${li.join("")}</ul>`);
+    parts.push(`<h3 class="stpage__h3">${esc(k.motorways)}</h3>${pagedRows(lang, li, STATIC_LIST)}`);
     feet.push(footOf(lang, nearby, junctions.map((x) => x.family)));
   }
   const near = stations === null ? [] : arr(stations.data).filter(isObj).flatMap((x) => {
@@ -201,11 +203,11 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
   }).filter((x, i, all) => all.findIndex((y) => y.slug === x.slug) === i).sort((a, b) => a.metres - b.metres).slice(0, STATION_NEIGHBOURS);
   if (stations !== null && near.length > 0) {
     const li = near.map((x) => `<li><a href="${esc(stationPath(lang, x.slug))}" translate="no">${esc(x.name)}</a> <span class="pcard__sub">${esc(distanceText(lang, x.metres))}${locationMap(lang, x.location)}</span></li>`);
-    parts.push(`<h3 class="stpage__h3">${esc(k.stations)}</h3><ul class="stpage__list">${li.join("")}</ul>`);
+    parts.push(`<h3 class="stpage__h3">${esc(k.stations)}</h3>${pagedRows(lang, li, STATIC_LIST)}`);
     feet.push(footOf(lang, stations, near.map((x) => x.family)));
   }
   if (parts.length === 0) return "";
-  return staticCard("connections", k.title, parts.join(""), [...new Set(feet)].join(""), lang);
+  return staticCard("connections", k.title, parts.join(""), [...new Set(feet)].join(""));
 }
 
 /** The page's answer by section id (`getStationPage`: header, rail_ampel, …, each present). */
@@ -291,7 +293,7 @@ type StationCardId = "board" | "lifts" | "platforms" | "alerts" | "nearby" | "ar
  */
 function card(lang: Lang, id: StationCardId, title: string, body: string, foot = "", attention = false, fresh = ""): string {
   const f = foot === "" ? "" : `<footer class="pcard__foot" id="pcard-station-${id}-sources">${foot}</footer>`;
-  return `<article class="pcard stpage__card stlive__card pcard--${attention ? "attention" : "ok"}" id="pcard-station-${id}" aria-labelledby="pcard-station-${id}-t"><header class="pcard__head"><h2 class="pcard__title" id="pcard-station-${id}-t">${esc(title)}</h2>${fresh}</header>${foldLongCredits(lang, body + f, showLabel(lang, title))}</article>`;
+  return `<article class="pcard stpage__card stlive__card pcard--${attention ? "attention" : "ok"}" id="pcard-station-${id}" aria-labelledby="pcard-station-${id}-t"><header class="pcard__head"><h2 class="pcard__title" id="pcard-station-${id}-t">${esc(title)}</h2>${fresh}</header>${body}${f}</article>`;
 }
 const leadP = (text: string): string => `<p class="stpage__lead">${esc(text)}</p>`;
 const noteP = (text: string): string => `<p class="stpage__note">${esc(text)}</p>`;
@@ -300,26 +302,16 @@ const noteP = (text: string): string => `<p class="stpage__note">${esc(text)}</p
 export const STATIC_CARDS = ["facilities", "around", "connections", "sources"] as const;
 type StaticCardId = (typeof STATIC_CARDS)[number];
 /** A static card (today's `card`: a section `station-<id>`, its heading `station-<id>-h`). */
-function staticCard(id: StaticCardId, title: string, body: string, foot = "", lang: Lang | null = null): string {
+function staticCard(id: StaticCardId, title: string, body: string, foot = ""): string {
   const f = foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`;
-  // the around and connections cards are long data cards (owner 2026-12-11): past `WEB_FOLD_CARD_ROWS` rows they fold whole
-  const inner = lang === null ? body + f : foldLongCard(lang, body + f, title);
-  return `<section class="pcard stpage__card" id="station-${id}" aria-labelledby="station-${id}-h"><h2 class="pcard__title" id="station-${id}-h">${esc(title)}</h2>${inner}</section>`;
-}
-
-/** The stale line: the site's copy of the answer was kept past its life because the API did not answer again. */
-function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
-  if (!r.stale) return "";
-  const c = BLOCKS_COPY[lang].mw;
-  const at = new Date(answerStand(r.meta)?.at ?? r.meta.generatedAt);
-  return `<p class="pcard__note fresh fresh--stale"><span class="fresh__w">${esc(c.panels.state.stale)}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time></p>`;
+  return `<section class="pcard stpage__card" id="station-${id}" aria-labelledby="station-${id}-h"><h2 class="pcard__title" id="station-${id}-h">${esc(title)}</h2>${body}${f}</section>`;
 }
 
 /** The credit lines of the families a card shows a datum of; every family of the answer when it names none. */
 function footOf(lang: Lang, r: BlockRead, families: readonly unknown[] = []): string {
   const shown = new Set(families.filter((x): x is string => typeof x === "string"));
   const list = r.meta.attribution.filter((a) => shown.size === 0 || shown.has(a.family));
-  return sourcesFoot(lang, creditsOf(contextOf(lang, r), list));
+  return sourcesFoot(lang, staleSourcesHtml(lang, r, list) + creditsOf(contextOf(lang, r), list));
 }
 
 /** The minutes the board's window spans; the API's default hour when it names none. */
@@ -574,7 +566,7 @@ function stopAlertsHtml(lang: Lang, x: NearbyStop, now: Date): string {
     const until = a.until === null ? "" : ` · ${esc(fill(p.alertUntil, { t: berlinWhen(lang, a.until, now) }))}`;
     return `<li><span class="stpage__sym" aria-hidden="true">⚠️</span>${head}${until}</li>`;
   };
-  return `<ul class="stpage__list stlive__alerts stlive__stopalerts" aria-label="${esc(BLOCKS_COPY[lang].station.nearby.alerts)}">${x.alerts.map(item).join("")}</ul>`;
+  return pagedRows(lang, x.alerts.map(item), `<ul class="stpage__list stlive__alerts stlive__stopalerts" aria-label="${esc(BLOCKS_COPY[lang].station.nearby.alerts)}">`);
 }
 /** A stop's view on the station's address; null without a slug or a family. */
 const stopHref = (lang: Lang, slug: string | null, x: NearbyStop): string | null => (slug === null || x.family === null ? null : stopViewPath(lang, slug, x.family));
@@ -689,13 +681,13 @@ function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date, point: 
     return u === null ? "" : ` <span class="pcard__sub stpage__stand">${esc(BLOCKS_COPY[lang].road.stand).replace("{t}", () => `<time datetime="${u.toISOString()}">${esc(berlinWhen(lang, u, now))}</time>`)}</span>`;
   };
   const item = (x: RoadRow): string => "<li>" + entryHtml(lang, { situation: x, sources: sourceNames(roads.meta.attribution, x.sourceFamily) }, at) + standOfRow(x) + "</li>";
-  const ring = (title: string, xs: readonly RoadRow[]): string => (xs.length === 0 ? "" : `<h4 class="stlive__ring">${esc(title)}</h4><ul class="pcard__list stlive__roadlist">${xs.map(item).join("")}</ul>`);
+  const ring = (name: string, title: string, xs: readonly RoadRow[]): string => (xs.length === 0 ? "" : `<h4 class="stlive__ring">${esc(title)}</h4>${pagedRows(lang, xs.map(item), '<ul class="pcard__list stlive__roadlist">', PAGE_ROWS, `station-roads-${name}-rest`)}`);
   const inner = rows.filter((x) => (num(x.distanceM) ?? Infinity) <= STATION_NEARBY.roadsInM);
   const outer = rows.filter((x) => !inner.includes(x));
   const html =
     `<section class="stlive__roads">${head}` +
-    ring(fill(k.roadsInner, { d: distanceText(lang, STATION_NEARBY.roadsInM) }), inner) +
-    ring(fill(k.roadsOuter, { a: distanceText(lang, STATION_NEARBY.roadsInM), b: distanceText(lang, STATION_NEARBY.roadsOutM) }), outer) +
+    ring("inner", fill(k.roadsInner, { d: distanceText(lang, STATION_NEARBY.roadsInM) }), inner) +
+    ring("outer", fill(k.roadsOuter, { a: distanceText(lang, STATION_NEARBY.roadsInM), b: distanceText(lang, STATION_NEARBY.roadsOutM) }), outer) +
     staleHtml(lang, roads, now) +
     `</section>`;
   // every family that carries a listed site is credited, its folded members' too
@@ -721,7 +713,7 @@ export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null
     alerted = list.some((x) => x.alerts.length > 0);
     // the publishers' own words are German: elsewhere the alerts name only the word, and the note says where the words are
     const german = lang !== "de" && alerted ? `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.alert.germanOnly)}</p>` : "";
-    stopsHtml = leadP(fill(k.lead, { d })) + `<div class="stlive__nearby">${map}<ol class="stlive__stops">${list.map((x) => nearbyStopHtml(lang, h.slug, x, now)).join("")}</ol></div>` + german + staleHtml(lang, stops, now);
+    stopsHtml = leadP(fill(k.lead, { d })) + `<div class="stlive__nearby">${map}${pagedRows(lang, list.map((x) => nearbyStopHtml(lang, h.slug, x, now)), '<ol class="stlive__stops">', PAGE_ROWS, "station-stops-rest")}</div>` + german + staleHtml(lang, stops, now);
     // an alert names no family of its own: shown, every source of the answer is credited
     feet.push(footOf(lang, stops, alerted ? [] : list.flatMap((x) => x.raw.slice(0, STATION_NEARBY.shown).flatMap((y) => [y["sourceFamily"], y["realtimeSource"]]))));
   }
@@ -860,18 +852,25 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
     return `<li class="stlive__lift stlive__lift--${state === "inactive" || state === "active" ? state : "unknown"}"><span class="stpage__sym" aria-hidden="true">${LIFT_SYM[kind] ?? "▪"}</span><strong>${esc(kinds[kind] ?? kinds["other"] ?? kind)}</strong> ${where === "" ? "" : `${esc(where)}: `}${word}${why === null || lang !== "de" || state !== "inactive" ? "" : ` · ${esc(fill(l.liftReason, { r: why }))}`}</li>`;
   };
   // #1094 (owner 2026-10-27: no limit on lifts): every unit stays in the page. #1175 (0.11.7's digest card): those out of
-  // service first and open, an unknown state open too (never counted as working); the working ones behind one fold
+  // service first and open, an unknown state open too (never counted as working); the working ones behind one fold. When every
+  // unit works, the first `STATION_AROUND_ROWS` stand in view (owner 2026-12-22: a card's first rows always do)
   const stateOf = (x: Record<string, unknown>): string => str(x["state"]) ?? "unknown";
   const list = (xs: readonly Record<string, unknown>[]): string => `<ul class="stpage__list stlive__lifts">${xs.map(item).join("")}</ul>`;
-  const working = rows.filter((x) => stateOf(x) === "active");
-  const open = [...rows.filter((x) => stateOf(x) === "inactive"), ...rows.filter((x) => stateOf(x) !== "active" && stateOf(x) !== "inactive")];
+  const active = rows.filter((x) => stateOf(x) === "active");
+  const broken = rows.filter((x) => stateOf(x) === "inactive");
+  const others = [...broken, ...rows.filter((x) => stateOf(x) !== "active" && stateOf(x) !== "inactive")];
+  const open = others.length > 0 ? others : active.slice(0, STATION_AROUND_ROWS);
+  const working = others.length > 0 ? active : active.slice(STATION_AROUND_ROWS);
   const fold =
     working.length === 0
       ? ""
       : `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: `${String(working.length)} ${l.platformLift.ok}` }))}</summary><div class="pcard__morebody">${list(working)}</div></details>`;
-  const body = leadP(fill(l.liftsLead, { n: total })) + (open.length === 0 ? "" : list(open)) + fold + staleHtml(lang, r, now);
+  const body = leadP(fill(l.liftsLead, { n: total })) + (open.length === 0 ? "" : pagedRows(lang, open.map(item), '<ul class="stpage__list stlive__lifts">', Math.max(PAGE_ROWS, broken.length), "station-lifts-rest", PHONE_ROWS < 1 ? 0 : Math.max(PHONE_ROWS, broken.length))) + fold + staleHtml(lang, r, now);
   return card(lang, "lifts", l.liftsTitle, body, footOf(lang, r, rows.map((x) => x["sourceFamily"])), out > 0, headSign(lang, r, now));
 }
+
+/** A static card's list. */
+const STATIC_LIST = '<ul class="stpage__list">';
 
 /** A page section's credit lines: the families it was read from. */
 function sectionFoot(lang: Lang, page: BlockRead, s: Readonly<Record<string, unknown>> | undefined): string {
@@ -909,7 +908,8 @@ export function platformsCard(lang: Lang, page: BlockRead, s: StationSections, n
     const facts = isObj(x["facts"]) && x["stated"] !== false ? x["facts"] : {};
     return `<tr><th scope="row">${esc(name)}</th><td>${esc(height)}</td>${FACTS.map((f) => fact(facts[f])).join("")}</tr>`;
   });
-  const body = leadP(fill(p.lead, { n: list.length })) + `<div class="stpage__scroll"><table class="stpage__table">${head}${rows.join("")}</table></div>`;
+  const table = pagedBody(lang, rows, "pcard-station-platforms-rest");
+  const body = leadP(fill(p.lead, { n: list.length })) + `<div class="stpage__scroll"><table class="stpage__table"><thead>${head}</thead>${table.body}</table></div>${table.fold}`;
   return card(lang, "platforms", p.title, body, sectionFoot(lang, page, sec), false, freshHtml(lang, page, now));
 }
 
@@ -930,7 +930,7 @@ export function alertsCard(lang: Lang, page: BlockRead, s: StationSections, now:
     const head = lang === "de" ? esc(str(a["header"]) ?? "") : esc(BLOCKS_COPY[lang].state.alert.alert);
     return `<li><strong>${head}</strong>${where.length === 0 ? "" : ` <span class="stpage__note">· ${esc(where.join(" · "))}</span>`}</li>`;
   });
-  return card(lang, "alerts", c.live.alertsTitle, `<ul class="stpage__list">${items.join("")}</ul>`, sectionFoot(lang, page, sec), true, freshHtml(lang, page, now));
+  return card(lang, "alerts", c.live.alertsTitle, pagedRows(lang, items, STATIC_LIST), sectionFoot(lang, page, sec), true, freshHtml(lang, page, now));
 }
 
 const FLAG_SYM: Readonly<Record<string, string>> = {
@@ -948,9 +948,18 @@ export function facilitiesHtml(lang: Lang, page: BlockRead, s: StationSections):
     ...(facts.stepless === null ? [] : [`<li><span class="stpage__sym" aria-hidden="true">♿</span>${esc(c.stepless[facts.stepless])}</li>`]),
     ...facts.amenities.filter((f) => f in flags).map((f) => `<li><span class="stpage__sym" aria-hidden="true">${FLAG_SYM[f] ?? "▪"}</span>${esc(flags[f] ?? f)}</li>`),
   ];
-  const body = items.length === 0 ? `<p class="stpage__lead">${esc(c.none)}</p>` : `<ul class="stpage__flags">${items.join("")}</ul>`;
+  const body = items.length === 0 ? `<p class="stpage__lead">${esc(c.none)}</p>` : pagedRows(lang, items, '<ul class="stpage__flags">');
   const foot = sectionFoot(lang, page, s["header"]);
   return `<section class="pcard stpage__card" id="station-facilities" aria-labelledby="station-facilities-h"><h2 class="pcard__title" id="station-facilities-h">${esc(c.title)}</h2>${body}${foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`}</section>`;
+}
+
+/** The station's lamp on a page kept past its life: a green one is yellow for its limited sight, and no line stands green. */
+function oldAmpelOf(a: unknown): unknown {
+  if (!isObj(a)) return a;
+  const lines = arr(a["lines"]).filter((l) => !isObj(l) || l["lamp"] !== "green");
+  const reasons = arr(a["reasons"]);
+  const said = reasons.some((x) => isObj(x) && x["kind"] === "sight");
+  return { ...a, lamp: a["lamp"] === "green" ? "yellow" : a["lamp"], lines, reasons: said ? reasons : [...reasons, { kind: "sight" }] };
 }
 
 /** The first screen's figures from the reads (`stationFirstHtml` writes it): the lamp, the Stand, the lifts, the alerts, the departures. */
@@ -962,7 +971,7 @@ export function firstHtml(lang: Lang, page: BlockRead, s: StationSections, lifts
     lang,
     {
       slug: headerOf(s).slug,
-      ampel: s["rail_ampel"]?.["railAmpel"],
+      ampel: page.stale ? oldAmpelOf(s["rail_ampel"]?.["railAmpel"]) : s["rail_ampel"]?.["railAmpel"],
       stand,
       lifts: liftCountsOf(lifts),
       alerts: Array.isArray(alerts) ? alerts.length : null,

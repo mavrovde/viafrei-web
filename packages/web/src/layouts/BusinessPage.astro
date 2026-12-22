@@ -15,6 +15,7 @@
  * host (falling back to the § 5 address); with neither, the page points at the Impressum instead of printing an
  * empty link. No form, no backend. The CTAs carry `data-vf-cta`, the one listener's `cta_business_click`.
  */
+import { hasRows } from "../lib/card-rows.js";
 import { questionHtml } from "../lib/question-names.js";
 import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";
@@ -139,7 +140,13 @@ const connect = pathFor("connect", lang);
                   {t(lang, `bizPage.u${String(c.n)}t` as MessageKey)}
                 </h3>
                 <p>{t(lang, `bizPage.u${String(c.n)}` as MessageKey)}</p>
-                {(tile !== null || entry !== undefined) && (
+                {/* owner 2026-12-22: a case whose tile lists rows shows it at once; an answer in words stands behind its line */}
+                {tile !== null && hasRows(tile.html) ? (
+                  <div class="biz-case__now" data-example>
+                    <Fragment set:html={tile.html} />
+                    {entry !== undefined && c.ask !== null && <LiveAsk lang={lang} key={c.ask} entry={entry} ctaHref={connect} now={now} source="business" />}
+                  </div>
+                ) : (tile !== null || entry !== undefined) && (
                   <details class="biz-case__live">
                     <summary>{t(lang, "bizPage.caseShow")}</summary>
                     <div data-example>

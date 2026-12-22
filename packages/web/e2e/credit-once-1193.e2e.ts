@@ -44,13 +44,13 @@ async function roadsTexts(page: Page): Promise<{ readonly text: string; readonly
   });
 }
 
-describe("#1193: SEVAS's lorry credit once on the road card, folded on a phone", () => {
+describe("#1193: SEVAS's lorry credit once on the road card, in view on a phone", () => {
   it("the register line under test is SEVAS's", () => {
     expect(SEVAS_LINE).toContain("NRW.Mobidrom GmbH (SEVAS)");
   });
 
   for (const path of ["/de/place/koeln", "/en/place/koeln"] as const) {
-    it(`${path}: the card holds the line once on a 390 px phone, folded and opened`, async () => {
+    it(`${path}: the card holds the line once on a 390 px phone, its publishers named in view`, async () => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 900 } });
       const page = await ctx.newPage();
       const r = await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
@@ -60,9 +60,8 @@ describe("#1193: SEVAS's lorry credit once on the road card, folded on a phone",
       const before = await roadsTexts(page);
       expect(times(before.text, SEVAS_LINE), path).toBe(1);
       expect(before.credits.filter((t) => t.includes(SEVAS_LINE)), path).toHaveLength(1);
-      // folded on a phone (the card's second place or later), and the fold's FS3 line names the publisher once
-      expect(before.folded, path).toBe(true);
-      expect(times(before.summary, "NRW.Mobidrom GmbH"), path).toBe(1);
+      // its rows are in view on a phone (owner 2026-12-22), and so its publishers' line (below), in no fold of the card
+      expect(before.folded, path).toBe(false);
       await page.$$eval("details.pcard__fold:not([open])", (ds) => ds.forEach((d) => d.setAttribute("open", "")));
       const after = await roadsTexts(page);
       expect(after.credits.filter((t) => t.includes(SEVAS_LINE)), path).toHaveLength(1);
@@ -73,6 +72,7 @@ describe("#1193: SEVAS's lorry credit once on the road card, folded on a phone",
       const short = await page.evaluate(() => (document.querySelector("#pcard-roads-sources .sources__line")?.textContent ?? "").replace(/\s+/gu, " "));
       expect(short, path).not.toBe("");
       expect(times(short, "NRW.Mobidrom GmbH"), path).toBe(1);
+      expect(await page.locator("#pcard-roads-sources .sources__line").isVisible(), path).toBe(true);
       await ctx.close();
     });
   }

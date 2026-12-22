@@ -10,6 +10,7 @@
  * Whether the real-time departures are live is read off the answer's stand (its freshest delivering feed, `meta.freshness`), not off its rows, as the main
  * app reads its newest real-time check: a quiet hour with live feeds counts nothing and is still live.
  */
+import { restRow, rowsFold } from "../lib/card-rows.js";
 import { esc } from "@viafrei/design";
 import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import { numberFormat } from "../lib/intl-formats.js";
@@ -23,7 +24,6 @@ import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type Bl
 import { standOf as answerStand } from "../home/germany-now.js";
 import type { BlockHtml } from "./motorway-top.js";
 
-export const STATION_TOP_MAX = 5;
 export const STATION_TOP_DESK = 10;
 export const AFFECTED_PATH = "/v1/affected-stations" as const;
 export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
@@ -75,7 +75,7 @@ function leadOf(c: (typeof BLOCKS_COPY)[Lang]["stationTop"], liftsOnly: boolean,
 function stationTopItem(lang: Lang, x: StationTopRow, i: number): string {
   const inner = `<span class="sttop__n" translate="no">${esc(x.name)}</span><span class="sttop__c">${stationChips(lang, x)}</span>`;
   const card = x.slug === null ? `<span class="sttop">${inner}</span>` : `<a class="sttop" href="${esc(stationPath(lang, x.slug))}">${inner}</a>`;
-  return `<li${i < STATION_TOP_MAX ? "" : ' class="is-desk"'}>${card}</li>`;
+  return `<li${restRow(i)}>${card}</li>`;
 }
 
 /** The block from the stations' read (null: no answer and nothing kept) and the catalogue's count (null: unknown). */
@@ -101,7 +101,7 @@ export function renderStationTop(lang: Lang, r: BlockRead | null, total: number 
   const lead = leadOf(c, liftsOnly, stand);
   const lis = rows.slice(0, STATION_TOP_DESK).map((x, i) => stationTopItem(lang, x, i));
   return {
-    html: `${open}<p class="station-top__lead">${esc(lead)}</p><ol class="station-top__list" aria-label="${esc(liftsOnly ? c.listLabelLifts : c.listLabel)}">${lis.join("")}</ol>${search}${all}${foot}</section>`,
+    html: `${open}<p class="station-top__lead">${esc(lead)}</p><ol class="station-top__list" id="station-top-list" aria-label="${esc(liftsOnly ? c.listLabelLifts : c.listLabel)}">${lis.join("")}</ol>${rowsFold(lang, lis.length, "station-top-list")}${search}${all}${foot}</section>`,
     state: r.stale ? "stale" : "ok",
   };
 }

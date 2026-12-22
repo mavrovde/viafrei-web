@@ -28,9 +28,9 @@ describe("#990: the home's composition", () => {
     expect(home).not.toMatch(/<RoadLinks|motorway-page"/);
     const band = read("components", "NationalBand.astro");
     expect(band).toContain("<RoadLinks lang={lang} />");
-    // the panel stands in the band, folded whole with its credit lines (FS-2026-11-06)
-    // #1183 part 5: with the home's live map slot inside the same fold, so the map folds with the panel on a phone
-    expect(band).toMatch(/set:html=\{folded\(`<div class="motorway-page now__wide">\$\{motorwayTop\}<div class="lmap-slot" id="\$\{HOME_LIVE_MAP_SLOT\}" hidden><\/div><\/div>`/u);
+    // the panel stands in the band, in view when it lists a row (owner 2026-12-22), else folded whole with its credit lines
+    // (FS-2026-11-06); #1183 part 5: the home's live map slot under it, in the map's own fold on a phone
+    expect(band).toMatch(/set:html=\{wide\(`<div class="motorway-page now__wide">\$\{motorwayTop\}<div class="lmap-slot" id="\$\{HOME_LIVE_MAP_SLOT\}" hidden><\/div><\/div>`/u);
     const day = read("components", "Day.astro");
     expect(day).not.toMatch(/tiles\[|moment__tile|tiles: PageTiles/);
   });

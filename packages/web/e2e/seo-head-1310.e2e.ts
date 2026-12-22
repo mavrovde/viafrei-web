@@ -23,12 +23,12 @@ const ID = { IMPRESSUM_NAME: "Head Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRE
 const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const PHONE = { width: 375, height: 812 } as const;
 
-/** Two pages per type, each with the subject's own name whose digits are allowed in its description. */
+/** Two pages per type, each with the subject's own name whose digits are allowed in its description (a station: and its address). */
 const PAGES = [
   { kind: "place", path: "/de/place/koeln", own: "Köln" },
   { kind: "place", path: "/de/place/berlin", own: "Berlin" },
-  { kind: "station", path: "/de/station/koeln-hbf", own: "Köln Hbf" },
-  { kind: "station", path: "/de/station/aachen-hbf", own: "Aachen Hbf" },
+  { kind: "station", path: "/de/station/koeln-hbf", own: "Köln Hbf", address: "Trankgasse 11, 50667 Köln" },
+  { kind: "station", path: "/de/station/aachen-hbf", own: "Aachen Hbf", address: "Bahnhofplatz 2a, 52064 Aachen" },
   { kind: "autobahn", path: "/de/autobahn/a7", own: "A7" },
   { kind: "autobahn", path: "/de/autobahn/a1", own: "A1" },
   { kind: "road", path: "/de/road/b51", own: "B 51" },
@@ -75,7 +75,10 @@ describe("the head of every page type (#1310 B2)", () => {
       expect(description.length, `${p.path}: "${description}"`).toBeLessThanOrEqual(160);
       expect(description, "the subject is named").toContain(p.own.split(" ")[0]!);
       expect(description, "no clock time").not.toMatch(/\d{1,2}[:.]\d{2}/u);
-      expect(description.replaceAll(p.own, ""), "no digit but the subject's own: no count of live items").not.toMatch(/\d/u);
+      // a station's own address is a static fact (owner 2026-12-22): that exact text, once, and no other digit
+      const address = "address" in p ? p.address : "";
+      if (address !== "") expect(description.split(address), "the station's address, once").toHaveLength(2);
+      expect(description.replace(address, "").replaceAll(p.own, ""), "no digit but the subject's own: no count of live items").not.toMatch(/\d/u);
       expect(description, "no guarantee line").not.toMatch(/Gewähr|garant/iu);
       if (og !== null) expect(og, "the shared description is the page's").toBe(description);
       expect(title.length, `${p.path} title`).toBeGreaterThan(0);

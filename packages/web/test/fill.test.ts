@@ -145,7 +145,7 @@ describe("the filler, as shipped (src/lib/fill.ts → the page's inline script)"
 
   it("#712: its bounds are the fill rule's own settings, rendered into the call (it runs alone in the page, so it cannot import them)", () => {
     const s = fillScript();
-    expect(s.endsWith(`, ${JSON.stringify({ minMs: FUEL_FILL_MIN_MS, maxMs: FUEL_FILL_MAX_MS, retryMs: FUEL_FILL_RETRY_MS })});`)).toBe(true);
+    expect(s).toContain(`, ${JSON.stringify({ minMs: FUEL_FILL_MIN_MS, maxMs: FUEL_FILL_MAX_MS, retryMs: FUEL_FILL_RETRY_MS })});w.document.prerendering?`);
     expect(s).not.toMatch(/(?:MIN_DELAY_MS|MAX_DELAY_MS|RETRY_MS)\s*=\s*\d/u);
   });
 

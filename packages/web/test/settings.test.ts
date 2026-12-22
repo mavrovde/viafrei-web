@@ -88,8 +88,8 @@ describe("each setting", () => {
 
 // the settings whose default 0 is today's behaviour (off): their bound is named, as no tenfold of 0 is one. The stale
 // shelf at most 128 MiB (a third of a 384 MiB old space), the timing line a switch, its minimum at most a minute, the
-// late hold's gate (LCP 3) every late-sheet page type's bit
-const OFF_BY_DEFAULT_MAX: Partial<Record<SettingKey, number>> = { apiCacheStaleShelfBytes: 134_217_728, pageTimingLine: 1, townCards: 1, placePageCardsLater: 1, pageTimingMinMs: 60_000, lateHoldGatePages: 63 };
+// late hold's gate (LCP 3) every late-sheet page type's bit, a phone's own first page (0: the desktop's) a motorway card's page
+const OFF_BY_DEFAULT_MAX: Partial<Record<SettingKey, number>> = { apiCacheStaleShelfBytes: 134_217_728, pageTimingLine: 1, townCards: 1, placePageCardsLater: 1, pageTimingMinMs: 60_000, lateHoldGatePages: 63, foldCardRowsPhone: 12 };
 
 describe("the ranges are plausible", () => {
   it("about a tenth to ten times each default (a fraction at most 1), or the bound named for it", () => {
@@ -217,6 +217,13 @@ describe("the cross-checks", () => {
     // the held sitemaps' floor (1.25 MiB) is above the entry's default, so the entry is raised past the store
     expect(() => readSettings({ ...env("sitemapHeldMaxBytes", "1310720"), ...env("sitemapHeldEntryMaxBytes", "2000000") })).toThrow(/WEB_SITEMAP_HELD_ENTRY_MAX_BYTES must be at most/u);
     expect(() => readSettings(env("placePageCardsMs", "1700"))).toThrow(/must fit in WEB_PLACE_PAGE_BUDGET_MS/u);
+    // a late place page's one reload goes after the page's reads have ended: the budget less the cards' wait (500 ms)
+    expect(() => readSettings(env("placeLateReloadMs", "499"))).toThrow(/WEB_PLACE_LATE_RELOAD_MS must be at least the larger of WEB_PLACE_PAGE_BUDGET_MS and WEB_PAGE_BUDGET_MS less WEB_PLACE_PAGE_CARDS_MS \(500\)/u);
+    // the page's budget is the larger of the two: a raised WEB_PAGE_BUDGET_MS counts
+    expect(() => readSettings(env("pageBudgetMs", "2200"))).toThrow(/WEB_PLACE_LATE_RELOAD_MS must be at least .* \(700\)/u);
+    expect(readSettings({ ...env("pageBudgetMs", "2200"), ...env("placeLateReloadMs", "700") }).placeLateReloadMs).toBe(700);
+    expect(readSettings(env("placeLateReloadMs", "500")).placeLateReloadMs).toBe(500);
+    expect(() => readSettings(env("placePageCardsMs", "1300"))).toThrow(/WEB_PLACE_LATE_RELOAD_MS must be at least/u);
     expect(() => readSettings(env("fuelFillMaxMs", "30000"))).toThrow(/must be at most WEB_FUEL_FILL_MAX_MS/u);
   });
 });

@@ -13,6 +13,7 @@
  *    answer that does not split its notes has each of them printed on every credit line, never dropped;
  *  - every age is the part's `ageS` plus how long the site's cache has held the answer.
  */
+import { pagedRows } from "../lib/card-rows.js";
 import { agePill, creditLine as creditFrame, esc, landNameOf, motorwayBadge, raw, tileFigure, tileHead, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
@@ -554,7 +555,7 @@ function placesTile(c: RenderContext, id: keyof typeof PLACES, part: NowTiles["c
     figure: { value: intl(c.lang, count(lead)), unit: `${tt(c.lang, lead.units === null ? k.sites : k.unit)} · ${leadWords}` },
     body: "",
     credits: shown.map((e) => attr(e.sourceFamily)),
-    creditHtml: `<ul class="srcrows">${shown.map(rowHtml).join("")}</ul>` + more,
+    creditHtml: pagedRows(c.lang, shown.map(rowHtml), '<ul class="srcrows">') + more,
   });
 }
 
@@ -777,12 +778,12 @@ function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rende
     silentLands.length === 0
       ? ""
       : `<li class="punctuality__land punctuality__land--none"><span class="punctuality__land-none">${s(tt(lang, "tile.punctuality.noData", { m: b.windowMinutes }))}: ${silentLands.map(name).join(", ")}</span></li>`;
+  const landRows = [...rankedHtml, ...withheld, ...(silent === "" ? [] : [silent])];
   const lands = panel(
     "punctuality__lands-panel",
-    "",
-    `<details class="tile__fold"><summary class="tile__fold-summary"><h4 class="tile__title">${s(tt(lang, "tile.punctuality.landsSummary"))}</h4></summary>` +
-      `<div class="tile__body"><p class="tile__sub">${s(tt(lang, "tile.punctuality.landsRanked"))}</p><ol class="punctuality__lands">${rankedHtml.join("")}${withheld.join("")}${silent}</ol>` +
-      `<p class="tile__sub punctuality__lands-note">${s(tt(lang, "tile.punctuality.landsNote"))}</p></div></details>`,
+    `<h4 class="tile__title">${s(tt(lang, "tile.punctuality.landsSummary"))}</h4>`,
+    `<div class="tile__body"><p class="tile__sub">${s(tt(lang, "tile.punctuality.landsRanked"))}</p>${pagedRows(lang, landRows, '<ol class="punctuality__lands">')}` +
+      `<p class="tile__sub punctuality__lands-note">${s(tt(lang, "tile.punctuality.landsNote"))}</p></div>`,
     delfi,
   );
   const html = `<section class="tile is-${state}" id="tile-punctuality" aria-labelledby="${titleId}"><div class="tile__panels">${headline}${cities}${lands}</div></section>`;
@@ -857,11 +858,12 @@ function jamsTile(c: RenderContext, part: NowTiles["jams"]): Rendered {
   if (total === 0) return section("jams", c, { title, outcome: "empty", state: "empty", seen: f.seen, body: `<p class="tile__sub jams__none">${s(tt(lang, "jams.none"))}</p>` + rule, credits: f.credits });
   const order = b.cities.map((x, i) => ({ ...x, i })).sort((x, y) => y.count - x.count || x.i - y.i);
   const cities =
-    `<h4 class="tile__title jams__heading">${s(tt(lang, "jams.perCity"))}</h4><ul class="jams__cities">` +
-    order
-      .map((x) => `<li class="jams__city${x.count === 0 ? " jams__city--none" : ""}"><span class="jams__city-name" translate="no"><a href="${s(cityPath(lang, x.key))}">${s(cityName(lang, x.key))}</a></span> <span class="jams__city-n num">${s(intl(lang, x.count))}</span></li>`)
-      .join("") +
-    `</ul>`;
+    `<h4 class="tile__title jams__heading">${s(tt(lang, "jams.perCity"))}</h4>` +
+    pagedRows(
+      lang,
+      order      .map((x) => `<li class="jams__city${x.count === 0 ? " jams__city--none" : ""}"><span class="jams__city-name" translate="no"><a href="${s(cityPath(lang, x.key))}">${s(cityName(lang, x.key))}</a></span> <span class="jams__city-n num">${s(intl(lang, x.count))}</span></li>`),
+      '<ul class="jams__cities">',
+    );
   const rows: { readonly html: string; readonly omitted: boolean }[] = [];
   for (const j of b.longest) {
     if (rows.length >= CITY_JAM_ROWS) break;

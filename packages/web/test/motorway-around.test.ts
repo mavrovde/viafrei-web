@@ -49,7 +49,7 @@ function api(around: (url: URL) => MockReply = () => ok(AROUND()), more: Paramet
   return { m, o: { api: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 1_000 } };
 }
 const aroundCalls = (m: ApiMock): URL[] => m.calls.filter((c) => c.operationId === "getMotorwayAround").map((c) => c.url);
-const post = (body: unknown): Request => new Request("http://shell/fragment/motorway-around", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const post = (body: unknown): Request => new Request("http://shell/fragment/motorway-around", { method: "POST", headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1" }, body: JSON.stringify(body) });
 
 describe("the radius constants are the digest's", () => {
   // cross-repo(old-app): asserts TypeScript source text (a type, a `readonly`/`as const` declaration) that the released app image ships compiled, so it cannot be decided here (viafrei-web#2, docs/moved-from-viafrei.md)

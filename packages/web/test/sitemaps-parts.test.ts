@@ -6,6 +6,7 @@
  * a list not given is the held body else the 503, never an empty urlset (the stop page's indexability:
  * `station-stop-render.test.ts`).
  */
+import { clearSiteApiCache } from "../src/home/from-api.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
 import { clearHeldSitemaps, heldSitemaps } from "../src/lib/sitemap-held.js";
@@ -61,6 +62,7 @@ beforeEach(() => {
   m = createApiMock({ respond: { listCatalogue: (u) => respond(u) } });
   clearSitemapParts();
   clearSitemapApiCache();
+  clearSiteApiCache();
   clearHeldSitemaps();
   vi.stubEnv("VIAFREI_API_URL", API_BASE);
   vi.stubGlobal("fetch", (u: string, init: { headers: Record<string, string>; signal: AbortSignal }) => m.fetch(u, init));
@@ -71,6 +73,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   clearSitemapParts();
   clearSitemapApiCache();
+  clearSiteApiCache();
   clearHeldSitemaps();
 });
 const ctx = (file: string): APIContext => ({ params: { file } }) as unknown as APIContext;
@@ -184,6 +187,7 @@ describe("parts and kind indexes from the catalogue", () => {
     respond = catalogueReply(ROWS);
     expect((await text(indexRoute(ctx("de")) as Promise<Response>)).text).toContain("sitemap-stops-en-1.xml");
     clearSitemapApiCache();
+    clearSiteApiCache();
     respond = () => problem(503, "unavailable");
     expect((await text(indexRoute(ctx("de")) as Promise<Response>)).text).toContain("sitemap-stops-en-1.xml");
   });

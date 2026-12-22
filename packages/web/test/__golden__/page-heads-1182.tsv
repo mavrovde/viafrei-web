@@ -1,25 +1,25 @@
-state	de	Bayern: Autobahnen jetzt, Städte und Fakten – ViaFrei	Bayern: Baustellen, Sperrungen und Stau, Pünktlichkeit von Bus und Bahn, Unwetterwarnungen und die Städte, mit Karte – jetzt live prüfen, mit Quelle.
-state	en	Bavaria: motorways now, towns and facts – ViaFrei	Bavaria: roadworks, closures and jams, bus and rail punctuality, weather warnings and its cities, with a map – check it live now, with sources.
-state	ru	Бавария: автобаны сейчас, города и факты – ViaFrei	Бавария: дорожные работы, перекрытия и пробки, пунктуальность автобусов и поездов, погодные предупреждения – онлайн по открытым данным.
-state	bg	Бавария: магистрали сега, градове и факти – ViaFrei	Бавария: ремонти, затваряния и задръствания, точност на автобуси и влакове, предупреждения за времето и градове – на живо от отворени данни, с източник.
-state	uk	Баварія: автобани зараз, міста й факти – ViaFrei	Баварія: дорожні роботи, перекриття й затори, пунктуальність автобусів і поїздів, попередження про погоду та міста – наживо з відкритих даних, з джерелом.
-state	ro	Bavaria: autostrăzi acum, orașe și date – ViaFrei	Bavaria: lucrări, închideri și ambuteiaje, punctualitatea autobuzelor și trenurilor, avertizări meteo și orașe – live din date deschise, cu sursă.
-state	tr	Bavyera: otoyollar şimdi, şehirler ve bilgiler – ViaFrei	Bavyera: yol çalışmaları, kapanmalar ve trafik, otobüs ve tren dakikliği, hava uyarıları ve şehirler, haritayla – açık verilerden canlı, kaynaklı.
-state	fr	Bavière : autoroutes en ce moment, villes et faits – ViaFrei	Bavière : travaux, fermetures et bouchons, ponctualité des bus et trains, alertes météo et ses villes, avec carte – en direct, données ouvertes et sources.
-state	es	Baviera: autopistas ahora, ciudades y datos – ViaFrei	Baviera: obras, cortes y atascos, puntualidad de autobuses y trenes, avisos meteorológicos y sus ciudades, con mapa – en directo con datos abiertos y fuente.
-state	nl	Beieren: snelwegen nu, steden en feiten – ViaFrei	Beieren: werkzaamheden, afsluitingen en files, stiptheid van bus en trein, weerwaarschuwingen en de steden, met kaart – live uit open data, met bron.
-state	pl	Bawaria: autostrady teraz, miasta i fakty – ViaFrei	Bawaria: roboty drogowe, zamknięcia i korki, punktualność autobusów i pociągów, ostrzeżenia pogodowe i miasta – na żywo z otwartych danych, ze źródłem.
-state	it	Baviera: autostrade ora, città e dati – ViaFrei	Baviera: lavori, chiusure e code, puntualità di bus e treni, allerte meteo e le sue città, con una mappa – in diretta da dati aperti, con fonte.
-state	lt	Bavarija: greitkeliai dabar, miestai ir faktai – ViaFrei	Bavarija: kelio darbai, uždarymai ir spūstys, autobusų ir traukinių punktualumas, orų įspėjimai ir miestai su žemėlapiu – tiesiogiai iš atvirų duomenų.
-state	cs	Bavorsko: dálnice teď, města a fakta – ViaFrei	Bavorsko: práce na silnici, uzavírky a kolony, přesnost autobusů a vlaků, výstrahy před počasím a města, s mapou – živě z otevřených dat, se zdrojem.
-state	hu	Bajorország: autópályák most, városok és tények – ViaFrei	Bajorország: útépítések, lezárások és torlódások, buszok és vonatok pontossága, időjárási figyelmeztetések és városok – élőben, nyílt adatokból, forrással.
-state	sk	Bavorsko: diaľnice teraz, mestá a fakty – ViaFrei	Bavorsko: práce na ceste, uzávierky a kolóny, presnosť autobusov a vlakov, výstrahy pred počasím a mestá, s mapou – naživo z otvorených dát, so zdrojom.
-state	da	Bayern: motorveje nu, byer og fakta – ViaFrei	Bayern: vejarbejde, spærringer og kø, punktlighed for bus og tog, vejrvarsler og byerne i delstaten, med kort – live fra åbne data, med kilde.
-state	pt	Baviera: autoestradas agora, cidades e factos – ViaFrei	Baviera: obras, cortes e filas, pontualidade de autocarros e comboios, avisos meteorológicos e cidades, com mapa – em direto, de dados abertos, com fonte.
-state	hr	Bavarska: autoceste sada, gradovi i činjenice – ViaFrei	Bavarska: radovi, zatvaranja i gužve, točnost autobusa i vlakova, upozorenja o vremenu i gradovi, s kartom – uživo iz otvorenih podataka, s izvorom.
-state	sr	Баварска: аутопутеви сада, градови и чињенице – ViaFrei	Баварска: радови, затварања и гужве, тачност аутобуса и возова, упозорења о времену и градови, са мапом – уживо из отворених података.
-state	el	Βαυαρία: αυτοκινητόδρομοι τώρα, πόλεις και στοιχεία	Βαυαρία: έργα, κλεισίματα και μποτιλιαρίσματα, ακρίβεια λεωφορείων και τρένων, προειδοποιήσεις καιρού και πόλεις – ζωντανά από ανοιχτά δεδομένα, με πηγή.
-state	lv	Bavārija: automaģistrāles tagad, pilsētas un fakti – ViaFrei	Bavārija: ceļa darbi, slēgšanas un sastrēgumi, autobusu un vilcienu precizitāte, laikapstākļu brīdinājumi un pilsētas – tiešraidē no atvērtajiem datiem.
+state	de	Verkehr Bayern aktuell: Stau, Sperrungen, Autobahnen	Verkehrslage Bayern mit München, Nürnberg und Augsburg: Stau, Sperrungen und Baustellen auf den Autobahnen, Unwetterwarnungen, Störungen bei Bus und Bahn.
+state	en	Bavaria traffic now: jams, closures, motorways – ViaFrei	Traffic in Bavaria, with München, Nürnberg and Augsburg: jams, closures and roadworks on the motorways, weather warnings, bus and rail disruptions.
+state	ru	Бавария: пробки и перекрытия сейчас, автобаны – ViaFrei	Бавария (München, Nürnberg, Augsburg), дорожная обстановка: пробки, перекрытия и ремонт на автобанах, погодные предупреждения, сбои автобусов и поездов.
+state	bg	Бавария: задръствания и затваряния сега, магистрали	Бавария (München, Nürnberg), пътна обстановка: задръствания, затваряния и ремонти по магистралите, метеопредупреждения, смущения при автобуси и влакове.
+state	uk	Баварія: затори й перекриття зараз, автобани – ViaFrei	Баварія (München, Nürnberg, Augsburg), ситуація на дорогах: затори, перекриття й ремонт на автобанах, попередження про погоду, збої автобусів і поїздів.
+state	ro	Bavaria: trafic acum, ambuteiaje, închideri, autostrăzi	Trafic Bavaria (München, Nürnberg, Augsburg): ambuteiaje, închideri și lucrări pe autostrăzi, avertizări meteo, perturbări la autobuze și trenuri.
+state	tr	Bavyera trafik şimdi: sıkışıklık, kapanma, otoyollar	Bavyera (München, Nürnberg, Augsburg) trafik durumu: otoyollarda sıkışıklık, kapanmalar ve yol çalışmaları, hava uyarıları, otobüs ve tren aksaklıkları.
+state	fr	Trafic Bavière : bouchons, fermetures, autoroutes – ViaFrei	Trafic Bavière, avec München et Nürnberg : bouchons, fermetures et travaux sur les autoroutes, alertes météo, perturbations des bus et des trains.
+state	es	Baviera tráfico ahora: atascos, cortes, autopistas – ViaFrei	Tráfico en Baviera, con München, Nürnberg y Augsburg: atascos, cortes y obras en las autopistas, avisos meteorológicos, incidencias de autobuses y trenes.
+state	nl	Verkeer Beieren nu: files, afsluitingen, snelwegen – ViaFrei	Verkeer in Beieren, met München en Nürnberg: files, afsluitingen en werkzaamheden op de snelwegen, weerwaarschuwingen, storingen bij bus en trein.
+state	pl	Bawaria: ruch teraz, korki, zamknięcia, autostrady – ViaFrei	Bawaria (München, Nürnberg), sytuacja na drogach: korki, zamknięcia i roboty na autostradach, ostrzeżenia pogodowe, utrudnienia w autobusach i pociągach.
+state	it	Baviera traffico ora: code, chiusure, autostrade – ViaFrei	Traffico Baviera, con München, Nürnberg e Augsburg: code, chiusure e lavori sulle autostrade, allerte meteo, disservizi di bus e treni.
+state	lt	Bavarija: eismas dabar, spūstys, uždarymai, greitkeliai	Bavarija (München, Nürnberg, Augsburg), eismo padėtis: spūstys, uždarymai ir kelio darbai greitkeliuose, orų įspėjimai, autobusų ir traukinių sutrikimai.
+state	cs	Bavorsko: doprava nyní, kolony, uzavírky, dálnice – ViaFrei	Bavorsko (München, Nürnberg, Augsburg), dopravní situace: kolony, uzavírky a práce na dálnicích, výstrahy před počasím, poruchy u autobusů a vlaků.
+state	hu	Bajorország forgalom most: dugók, lezárások, autópályák	Bajorország (München és Nürnberg) forgalmi helyzete: dugók, lezárások és útépítések az autópályákon, időjárási figyelmeztetések, buszok és vonatok zavarai.
+state	sk	Bavorsko: doprava teraz, kolóny, uzávierky, diaľnice	Bavorsko (München, Nürnberg, Augsburg), dopravná situácia: kolóny, uzávierky a práce na diaľniciach, výstrahy pred počasím, poruchy autobusov a vlakov.
+state	da	Trafik Bayern nu: kø, spærringer, motorveje – ViaFrei	Trafik i Bayern med München, Nürnberg og Augsburg: kø, spærringer og vejarbejde på motorvejene, vejrvarsler, driftsforstyrrelser for bus og tog.
+state	pt	Baviera trânsito agora: filas, cortes, autoestradas	Trânsito Baviera, com München, Nürnberg e Augsburg: filas, cortes e obras nas autoestradas, avisos meteorológicos, perturbações em autocarros e comboios.
+state	hr	Bavarska: promet sada, gužve, zatvaranja, autoceste	Bavarska (München, Nürnberg, Augsburg), stanje u prometu: gužve, zatvaranja i radovi na autocestama, upozorenja o vremenu, smetnje autobusa i vlakova.
+state	sr	Баварска: саобраћај сада, гужве, затварања, аутопутеви	Баварска (München, Nürnberg, Augsburg), стање у саобраћају: гужве, затварања и радови на аутопутевима, упозорења о времену, сметње аутобуса и возова.
+state	el	Βαυαρία: κίνηση τώρα, μποτιλιαρίσματα, κλεισίματα – ViaFrei	Βαυαρία (München, Nürnberg): μποτιλιαρίσματα, κλεισίματα και έργα στους αυτοκινητόδρομους, προειδοποιήσεις καιρού, διαταραχές σε λεωφορεία και τρένα.
+state	lv	Bavārija: satiksme tagad, sastrēgumi, slēgumi, maģistrāles	Bavārija (München, Nürnberg), satiksme: sastrēgumi, slēgumi un ceļa darbi automaģistrālēs, laikapstākļu brīdinājumi, autobusu un vilcienu traucējumi.
 states	de	Bundesländer: Autobahnen jetzt, Städte und Fakten – ViaFrei	Alle Bundesländer auf einen Blick: Vollsperrungen, Staus und Baustellen auf den Autobahnen jetzt, Fläche, Hauptstadt, Nachbarländer und größte Städte.
 states	en	German states: motorways now, towns and facts – ViaFrei	Every German state at a glance: closures, jams and roadworks on the motorways now, area, capital, neighbouring states and the largest towns.
 states	ru	Федеральные земли: автобаны сейчас, города, факты – ViaFrei	Все федеральные земли Германии: перекрытия, пробки и дорожные работы на автобанах сейчас, площадь, столица, соседние земли и крупнейшие города.
@@ -42,50 +42,50 @@ states	hr	Njemačke savezne zemlje: autoceste sada, gradovi – ViaFrei	Sve njem
 states	sr	Немачке покрајине: аутопутеви сада, градови – ViaFrei	Све немачке савезне покрајине на једном месту: затварања, гужве и радови на аутопутевима сада, површина, главни град, суседне покрајине и највећи градови.
 states	el	Ομόσπονδα κρατίδια: αυτοκινητόδρομοι, πόλεις – ViaFrei	Όλα τα ομόσπονδα κρατίδια της Γερμανίας: κλεισίματα, μποτιλιαρίσματα και έργα στους αυτοκινητόδρομους τώρα, έκταση, πρωτεύουσα, γειτονικά κρατίδια και…
 states	lv	Vācijas federālās zemes: autoceļi tagad, pilsētas – ViaFrei	Visas Vācijas federālās zemes vienuviet: slēgšanas, sastrēgumi un ceļa darbi uz autobāņiem tagad, platība, galvaspilsēta, kaimiņzemes un lielākās pilsētas.
-road	de	B 51 Dortmund: Sperrung, Baustelle aktuell – ViaFrei	B 51: aktuelle und geplante Baustellen, Sperrungen und Umleitungen, mit Beginn und Ende, den betroffenen Orten und Karte – jetzt live prüfen, mit Quelle.
-road	en	B 51 Dortmund: closures and roadworks now – ViaFrei	B 51: current and planned roadworks, closures and detours, with start and end, the places they affect and a map – check it live now, with sources.
-road	ru	B 51 Dortmund: перекрытия и дорожные работы сейчас – ViaFrei	B 51: текущие и запланированные дорожные работы, перекрытия и объезды, с началом и концом, места и карта – онлайн по открытым данным.
-road	bg	B 51 Dortmund: затваряния и ремонти в момента – ViaFrei	B 51: текущи и планирани ремонти, затваряния и обходи, с начало и край, засегнатите населени места и карта – на живо от отворени данни, с източник.
-road	uk	B 51 Dortmund: перекриття та дорожні роботи зараз – ViaFrei	B 51: поточні й заплановані дорожні роботи, перекриття та об’їзди, з початком і кінцем, населені пункти і карта – наживо з відкритих даних, з джерелом.
-road	ro	B 51 Dortmund: închideri și lucrări acum – ViaFrei	B 51: lucrări, închideri și ocoliri actuale și planificate, cu început și sfârșit, localitățile afectate și o hartă – live din date deschise, cu sursă.
-road	tr	B 51 Dortmund: güncel kapanmalar ve yol çalışmaları	B 51: güncel ve planlanan yol çalışmaları, kapanmalar ve alternatif yollar, başlangıç ve bitişleri, yerler ve harita – açık verilerden canlı, kaynaklı.
-road	fr	B 51 Dortmund : fermetures et travaux en cours – ViaFrei	B 51 : travaux, fermetures et déviations en cours et prévus, avec début et fin, les communes concernées et une carte – en direct, données ouvertes et sources.
-road	es	B 51 Dortmund: cortes y obras ahora – ViaFrei	B 51: obras, cortes y desvíos actuales y previstos, con su inicio y su fin, las localidades afectadas y un mapa – en directo con datos abiertos y fuente.
-road	nl	B 51 Dortmund: afsluitingen en wegwerkzaamheden nu – ViaFrei	B 51: huidige en geplande werkzaamheden, afsluitingen en omleidingen, met begin en einde, de plaatsen en een kaart – live uit open data, met bron.
-road	pl	B 51 Dortmund: aktualne zamknięcia i roboty drogowe	B 51: bieżące i planowane roboty drogowe, zamknięcia i objazdy, z początkiem i końcem, miejscowości oraz mapa – na żywo z otwartych danych, ze źródłem.
-road	it	B 51 Dortmund: chiusure e cantieri attuali – ViaFrei	B 51: lavori, chiusure e deviazioni in corso e previsti, con inizio e fine, le località interessate e una mappa – in diretta da dati aperti, con fonte.
-road	lt	B 51 Dortmund: dabartiniai uždarymai ir kelio darbai	B 51: esami ir planuojami kelio darbai, uždarymai ir apylankos, su pradžia ir pabaiga, paveiktos vietovės ir žemėlapis – tiesiogiai iš atvirų duomenų.
-road	cs	B 51 Dortmund: aktuální uzavírky a stavby – ViaFrei	B 51: aktuální a plánované práce na silnici, uzavírky a objížďky, se začátkem a koncem, dotčená místa a mapa – živě z otevřených dat, se zdrojem.
-road	hu	B 51 Dortmund: aktuális lezárások és útépítések – ViaFrei	B 51: aktuális és tervezett útépítések, lezárások és terelések, kezdettel és véggel, az érintett helyek és térkép – élőben, nyílt adatokból, forrással.
-road	sk	B 51 Dortmund: aktuálne uzávierky a stavby – ViaFrei	B 51: aktuálne a plánované práce na ceste, uzávierky a obchádzky, so začiatkom a koncom, dotknuté miesta a mapa – naživo z otvorených dát, so zdrojom.
-road	da	B 51 Dortmund: aktuelle spærringer og vejarbejde – ViaFrei	B 51: aktuelle og planlagte vejarbejder, spærringer og omkørsler, med start og slut, de berørte steder og et kort – live fra åbne data, med kilde.
-road	pt	B 51 Dortmund: cortes e obras agora – ViaFrei	B 51: obras, cortes e desvios atuais e previstos, com início e fim, as localidades afetadas e um mapa – em direto, de dados abertos, com fonte.
-road	hr	B 51 Dortmund: trenutačne zatvorbe i radovi – ViaFrei	B 51: aktualni i planirani radovi, zatvaranja i obilasci, s početkom i krajem, pogođena mjesta i karta – uživo iz otvorenih podataka, s izvorom.
-road	sr	B 51 Dortmund: тренутна затварања и радови – ViaFrei	B 51: актуелни и планирани радови, затварања и обилазнице, са почетком и крајем, погођена места и мапа – уживо из отворених података.
-road	el	B 51 Dortmund: τρέχοντα κλεισίματα και έργα – ViaFrei	B 51: τρέχοντα και προγραμματισμένα έργα, κλεισίματα και παρακάμψεις, με αρχή και τέλος, οι περιοχές και χάρτης – ζωντανά από ανοιχτά δεδομένα, με πηγή.
-road	lv	B 51 Dortmund: aktuālās slēgšanas un ceļa darbi – ViaFrei	B 51: pašreizējie un plānotie ceļa darbi, slēgšanas un apvedceļi, ar sākumu un beigām, skartās vietas un karte – tiešraidē no atvērtajiem datiem.
-exit	de	A7 Musterstadt-Mitte 30: Stau aktuell – ViaFrei	Musterstadt-Mitte 30 (A7): Sperrungen, Stau und Baustellen hier und in beiden Richtungen, dazu Tanken, Laden und Parken in der Nähe.
-exit	en	A7 Musterstadt-Mitte 30: traffic jam now – ViaFrei	Musterstadt-Mitte 30 (A7): closures, jams and roadworks here and in both directions, plus fuel, charging and parking nearby – check it live now, with sources.
-exit	ru	A7 Musterstadt-Mitte 30: пробка сейчас – ViaFrei	Musterstadt-Mitte 30 (A7): перекрытия, пробки и дорожные работы здесь и в обоих направлениях, а также АЗС, зарядка и парковки – онлайн по открытым данным.
-exit	bg	A7 Musterstadt-Mitte 30: задръстване сега – ViaFrei	Musterstadt-Mitte 30 (A7): затваряния, задръствания и ремонти тук и в двете посоки, плюс гориво, зареждане и паркиране наблизо.
-exit	uk	A7 Musterstadt-Mitte 30: затор зараз – ViaFrei	Musterstadt-Mitte 30 (A7): перекриття, затори й дорожні роботи тут і в обох напрямках, а також пальне, зарядка й паркування поруч.
-exit	ro	A7 Musterstadt-Mitte 30: ambuteiaj acum – ViaFrei	Musterstadt-Mitte 30 (A7): închideri, ambuteiaje și lucrări aici și în ambele sensuri, plus carburant, încărcare și parcare aproape.
-exit	tr	A7 Musterstadt-Mitte 30: şu an sıkışık – ViaFrei	Musterstadt-Mitte 30 (A7): burada ve her iki yönde kapanmalar, trafik ve yol çalışmaları, yakınlarda yakıt, şarj ve otopark – açık verilerden canlı, kaynaklı.
-exit	fr	A7 Musterstadt-Mitte 30: bouchon en cours – ViaFrei	Musterstadt-Mitte 30 (A7) : fermetures, bouchons et travaux ici et dans les deux sens, plus carburant, recharge et parkings proches.
-exit	es	A7 Musterstadt-Mitte 30: atasco ahora – ViaFrei	Musterstadt-Mitte 30 (A7): cortes, atascos y obras aquí y en ambos sentidos, además de gasolineras, recarga y aparcamiento cerca.
-exit	nl	A7 Musterstadt-Mitte 30: file nu – ViaFrei	Musterstadt-Mitte 30 (A7): afsluitingen, files en werkzaamheden hier en in beide richtingen, plus tanken, laden en parkeren vlakbij.
-exit	pl	A7 Musterstadt-Mitte 30: korek teraz – ViaFrei	Musterstadt-Mitte 30 (A7): zamknięcia, korki i roboty drogowe tutaj i w obu kierunkach, a także paliwo, ładowanie i parkingi obok.
-exit	it	A7 Musterstadt-Mitte 30: coda adesso – ViaFrei	Musterstadt-Mitte 30 (A7): chiusure, code e lavori qui e in entrambe le direzioni, oltre a carburante, ricarica e parcheggi vicini.
-exit	lt	A7 Musterstadt-Mitte 30: spūstis dabar – ViaFrei	Musterstadt-Mitte 30 (A7): uždarymai, spūstys ir kelio darbai čia ir abiem kryptimis, kuras, įkrovimas ir stovėjimas netoliese – tiesiogiai iš atvirų duomenų.
-exit	cs	A7 Musterstadt-Mitte 30: kolona teď – ViaFrei	Musterstadt-Mitte 30 (A7): uzavírky, kolony a práce na silnici zde i v obou směrech, k tomu tankování, nabíjení a parkování poblíž.
-exit	hu	A7 Musterstadt-Mitte 30: torlódás most – ViaFrei	Musterstadt-Mitte 30 (A7): lezárások, torlódások és útépítések itt és mindkét irányban, tankolás, töltés és parkolás a közelben.
-exit	sk	A7 Musterstadt-Mitte 30: kolóna teraz – ViaFrei	Musterstadt-Mitte 30 (A7): uzávierky, kolóny a práce na ceste tu aj v oboch smeroch, k tomu tankovanie, nabíjanie a parkovanie.
-exit	da	A7 Musterstadt-Mitte 30: kø lige nu – ViaFrei	Musterstadt-Mitte 30 (A7): spærringer, kø og vejarbejde her og i begge retninger samt tankning, opladning og parkering i nærheden.
-exit	pt	A7 Musterstadt-Mitte 30: fila agora – ViaFrei	Musterstadt-Mitte 30 (A7): cortes, filas e obras aqui e nos dois sentidos, além de combustível, carregamento e estacionamento perto.
-exit	hr	A7 Musterstadt-Mitte 30: gužva sada – ViaFrei	Musterstadt-Mitte 30 (A7): zatvaranja, gužve i radovi ovdje i u oba smjera, uz gorivo, punjenje i parkiranje u blizini – uživo iz otvorenih podataka, s izvorom.
-exit	sr	A7 Musterstadt-Mitte 30: гужва сада – ViaFrei	Musterstadt-Mitte 30 (A7): затварања, гужве и радови овде и у оба смера, уз гориво, пуњење и паркирање у близини – уживо из отворених података.
-exit	el	A7 Musterstadt-Mitte 30: μποτιλιάρισμα τώρα – ViaFrei	Musterstadt-Mitte 30 (A7): κλεισίματα, μποτιλιαρίσματα και έργα εδώ και στις δύο κατευθύνσεις, καύσιμα, φόρτιση και στάθμευση κοντά.
-exit	lv	A7 Musterstadt-Mitte 30: sastrēgums tagad – ViaFrei	Musterstadt-Mitte 30 (A7): slēgšanas, sastrēgumi un ceļa darbi šeit un abos virzienos, degviela, uzlāde un stāvvietas tuvumā – tiešraidē no atvērtajiem datiem.
+road	de	B 51: Sperrung, Baustelle aktuell – ViaFrei	B 51: ob und wo die Bundesstraße gesperrt ist, mit Beginn und, falls gemeldet, Ende, dazu Baustellen und die betroffenen Orte.
+road	en	B 51: closures and roadworks now – ViaFrei	B 51: whether and where this federal road is closed, with the start and, if reported, the end, plus roadworks and places affected.
+road	ru	B 51: перекрытия и дорожные работы сейчас – ViaFrei	B 51: перекрыта ли федеральная трасса и где, с началом и, если сообщено, концом, а также дорожные работы и затронутые места.
+road	bg	B 51: затваряния и ремонти в момента – ViaFrei	B 51: дали и къде е затворен пътят (федерален път), с начало и, ако е съобщен, край, плюс ремонти и засегнати места.
+road	uk	B 51: перекриття та дорожні роботи зараз – ViaFrei	B 51: чи перекрита федеральна траса і де, з початком і, якщо повідомлено, кінцем, а також дорожні роботи й населені пункти.
+road	ro	B 51: închideri și lucrări acum – ViaFrei	B 51: dacă și unde este închis acest drum federal, cu începutul și, dacă e raportat, sfârșitul, plus lucrări și localitățile afectate.
+road	tr	B 51: güncel kapanmalar ve yol çalışmaları – ViaFrei	B 51: bu federal yol kapalı mı ve nerede, başlangıcı ve bildirildiyse bitişiyle, ayrıca yol çalışmaları ve etkilenen yerler.
+road	fr	B 51 : fermetures et travaux en cours – ViaFrei	B 51 : si et où cette route fédérale est fermée, avec le début et, s’il est signalé, la fin, plus les travaux et les communes concernées.
+road	es	B 51: cortes y obras ahora – ViaFrei	B 51: si esta carretera federal está cortada y dónde, con el inicio y, si se notifica, el fin, además de obras y localidades afectadas.
+road	nl	B 51: afsluitingen en wegwerkzaamheden nu – ViaFrei	B 51: of en waar deze federale weg afgesloten is, met begin en, indien gemeld, einde, plus werkzaamheden en betrokken plaatsen.
+road	pl	B 51: aktualne zamknięcia i roboty drogowe – ViaFrei	B 51: czy i gdzie ta droga federalna jest zamknięta, z początkiem i, jeśli zgłoszono, końcem, a także roboty drogowe i miejscowości.
+road	it	B 51: chiusure e cantieri attuali – ViaFrei	B 51: se e dove questa strada federale è chiusa, con l’inizio e, se segnalata, la fine, oltre a lavori e località interessate.
+road	lt	B 51: dabartiniai uždarymai ir kelio darbai – ViaFrei	B 51: ar ir kur šis kelias (federalinis kelias) uždarytas, su pradžia ir, jei pranešta, pabaiga, taip pat kelio darbai ir paveiktos vietovės.
+road	cs	B 51: aktuální uzavírky a stavby – ViaFrei	B 51: zda a kde je tato spolková silnice uzavřena, se začátkem a, je-li hlášen, koncem, k tomu práce na silnici a dotčená místa.
+road	hu	B 51: aktuális lezárások és útépítések – ViaFrei	B 51: le van-e zárva ez a szövetségi út, és hol, a kezdettel és, ha bejelentették, a véggel, valamint útépítések és érintett helyek.
+road	sk	B 51: aktuálne uzávierky a stavby – ViaFrei	B 51: či a kde je táto spolková cesta uzavretá, so začiatkom a, ak je hlásený, koncom, k tomu práce na ceste a dotknuté miesta.
+road	da	B 51: aktuelle spærringer og vejarbejde – ViaFrei	B 51: om og hvor denne forbundsvej er spærret, med start og, hvis meldt, slut, plus vejarbejde og berørte steder.
+road	pt	B 51: cortes e obras agora – ViaFrei	B 51: se e onde esta estrada federal está cortada, com o início e, se comunicado, o fim, além de obras e localidades afetadas.
+road	hr	B 51: trenutačne zatvorbe i radovi – ViaFrei	B 51: je li i gdje ova savezna cesta zatvorena, s početkom i, ako je prijavljen, krajem, uz radove i pogođena mjesta.
+road	sr	B 51: тренутна затварања и радови – ViaFrei	B 51: да ли је и где ова савезна цеста затворена, са почетком и, ако је пријављен, крајем, уз радове и погођена места.
+road	el	B 51: τρέχοντα κλεισίματα και έργα – ViaFrei	B 51: αν και πού είναι κλειστός ο δρόμος (ομοσπονδιακή οδός), με αρχή και, αν αναφέρεται, τέλος, καθώς και έργα και περιοχές.
+road	lv	B 51: aktuālās slēgšanas un ceļa darbi – ViaFrei	B 51: vai un kur šis ceļš (federālais ceļš) ir slēgts, ar sākumu un, ja ziņots, beigām, kā arī ceļa darbi un skartās vietas.
+exit	de	A7 Ausfahrt Musterstadt-Mitte 30: Sperrung aktuell	A7 Ausfahrt Musterstadt-Mitte 30, zwischen Musterstadt-Ost 28 und Musterstadt-Süd 32: Sperrungen, Stau und Baustellen je Richtung.
+exit	en	A7 exit Musterstadt-Mitte 30: closures, jams, roadworks now	A7 exit Musterstadt-Mitte 30, between Musterstadt-Ost 28 and Musterstadt-Süd 32: closures, jams and roadworks in each direction.
+exit	ru	A7 съезд Musterstadt-Mitte 30: перекрытия, ремонт сейчас	A7 съезд Musterstadt-Mitte 30, участок Musterstadt-Ost 28 – Musterstadt-Süd 32: перекрытия, пробки и дорожные работы по направлениям.
+exit	bg	A7 изход Musterstadt-Mitte 30: затваряния, ремонти сега	A7 изход Musterstadt-Mitte 30, участък Musterstadt-Ost 28 – Musterstadt-Süd 32: затваряния, задръствания и ремонти по посоки.
+exit	uk	A7 з’їзд Musterstadt-Mitte 30: перекриття, ремонт зараз	A7 з’їзд Musterstadt-Mitte 30, ділянка Musterstadt-Ost 28 – Musterstadt-Süd 32: перекриття, затори й дорожні роботи за напрямками.
+exit	ro	A7 ieșirea Musterstadt-Mitte 30: închideri, lucrări acum	A7 ieșirea Musterstadt-Mitte 30, între Musterstadt-Ost 28 și Musterstadt-Süd 32: închideri, ambuteiaje și lucrări pe fiecare sens.
+exit	tr	A7 Musterstadt-Mitte 30 çıkışı: kapanma, yol çalışması şimdi	A7 Musterstadt-Mitte 30 çıkışı, Musterstadt-Ost 28 ile Musterstadt-Süd 32 arasında: her yönde kapanmalar, trafik ve yol çalışmaları.
+exit	fr	A7 sortie Musterstadt-Mitte 30 : fermetures en direct	A7 sortie Musterstadt-Mitte 30, entre Musterstadt-Ost 28 et Musterstadt-Süd 32 : fermetures, bouchons et travaux dans chaque sens.
+exit	es	A7 salida Musterstadt-Mitte 30: cortes, atascos, obras ahora	A7 salida Musterstadt-Mitte 30, entre Musterstadt-Ost 28 y Musterstadt-Süd 32: cortes, atascos y obras en cada sentido.
+exit	nl	A7 afrit Musterstadt-Mitte 30: afsluitingen, files, werk nu	A7 afrit Musterstadt-Mitte 30, tussen Musterstadt-Ost 28 en Musterstadt-Süd 32: afsluitingen, files en werkzaamheden per richting.
+exit	pl	A7 zjazd Musterstadt-Mitte 30: zamknięcia, roboty teraz	A7 zjazd Musterstadt-Mitte 30, odcinek Musterstadt-Ost 28 – Musterstadt-Süd 32: zamknięcia, korki i roboty drogowe w każdym kierunku.
+exit	it	A7 uscita Musterstadt-Mitte 30: chiusure, code, lavori ora	A7 uscita Musterstadt-Mitte 30, tra Musterstadt-Ost 28 e Musterstadt-Süd 32: chiusure, code e lavori in ogni direzione.
+exit	lt	A7 nuvažiavimas Musterstadt-Mitte 30: uždarymai dabar	A7 nuvažiavimas Musterstadt-Mitte 30, atkarpa Musterstadt-Ost 28 – Musterstadt-Süd 32: uždarymai, spūstys ir kelio darbai kiekviena kryptimi.
+exit	cs	A7 sjezd Musterstadt-Mitte 30: uzavírky, kolony, práce nyní	A7 sjezd Musterstadt-Mitte 30, úsek Musterstadt-Ost 28 – Musterstadt-Süd 32: uzavírky, kolony a práce na silnici v každém směru.
+exit	hu	A7 Musterstadt-Mitte 30 kijárat: lezárás, útépítés most	A7 Musterstadt-Mitte 30 kijárat, Musterstadt-Ost 28 és Musterstadt-Süd 32 között: lezárások, dugók és útépítések irányonként.
+exit	sk	A7 výjazd Musterstadt-Mitte 30: uzávierky, práce teraz	A7 výjazd Musterstadt-Mitte 30, úsek Musterstadt-Ost 28 – Musterstadt-Süd 32: uzávierky, kolóny a práce na ceste v každom smere.
+exit	da	A7 afkørsel Musterstadt-Mitte 30: spærringer, vejarbejde nu	A7 afkørsel Musterstadt-Mitte 30, mellem Musterstadt-Ost 28 og Musterstadt-Süd 32: spærringer, kø og vejarbejde i hver retning.
+exit	pt	A7 saída Musterstadt-Mitte 30: cortes, filas, obras agora	A7 saída Musterstadt-Mitte 30, entre Musterstadt-Ost 28 e Musterstadt-Süd 32: cortes, filas e obras em cada sentido.
+exit	hr	A7 izlaz Musterstadt-Mitte 30: zatvaranja, radovi sada	A7 izlaz Musterstadt-Mitte 30, dionica Musterstadt-Ost 28 – Musterstadt-Süd 32: zatvaranja, gužve i radovi u svakom smjeru.
+exit	sr	A7 излаз Musterstadt-Mitte 30: затварања, гужве, радови сада	A7 излаз Musterstadt-Mitte 30, деоница Musterstadt-Ost 28 – Musterstadt-Süd 32: затварања, гужве и радови у сваком смеру.
+exit	el	A7 έξοδος Musterstadt-Mitte 30: κλεισίματα, έργα τώρα	A7 έξοδος Musterstadt-Mitte 30, τμήμα Musterstadt-Ost 28 – Musterstadt-Süd 32: κλεισίματα, μποτιλιαρίσματα και έργα ανά κατεύθυνση.
+exit	lv	A7 nobrauktuve Musterstadt-Mitte 30: slēgumi, darbi tagad	A7 nobrauktuve Musterstadt-Mitte 30, posms Musterstadt-Ost 28 – Musterstadt-Süd 32: slēgumi, sastrēgumi un ceļa darbi katrā virzienā.
 motorways	de	Autobahn Stau, Baustellen & Sperrungen aktuell – Deutschland	Alle Autobahnen live: Stau, Sperrungen, Baustellen, Umleitungen, Parken und Laden, nach Nummer oder Lage sortiert, mit Karte und einer Seite je Autobahn.
 motorways	en	Autobahn traffic jams & roadworks now – Germany – ViaFrei	Every German motorway live: jams, closures, roadworks, detours, parking and charging, sorted by number or by the worst now, with a map and a page each.
 motorways	ru	Пробки и ремонт на автобанах сейчас – Германия – ViaFrei	Все автобаны Германии онлайн: пробки, перекрытия, ремонты, объезды, парковки и зарядка, по номеру или по ситуации, с картой и страницей на автобан.
@@ -130,50 +130,50 @@ stations	hr	Željezničke stanice u Njemačkoj: peroni, oprema – ViaFrei	Svaka
 stations	sr	Железничке станице у Немачкој: перони, опрема – ViaFrei	Свака станица Deutsche Bahn-а: перони са висином и приступом без степеника, опрема, услуга помоћи при кретању и шта се налази око станице – из отворених…
 stations	el	Σιδηροδρομικοί σταθμοί στη Γερμανία: αποβάθρες, παροχές	Κάθε σταθμός της Deutsche Bahn: αποβάθρες με ύψος και πρόσβαση χωρίς σκαλιά, παροχές, υπηρεσία κινητικότητας και τι υπάρχει γύρω από τον σταθμό – από ανοικτά…
 stations	lv	Dzelzceļa stacijas Vācijā: peroni, aprīkojums – ViaFrei	Katra Deutsche Bahn stacija: peroni ar augstumu un piekļuvi bez pakāpieniem, aprīkojums, mobilitātes pakalpojums un kas atrodas pie stacijas – no atvērtajiem…
-stop	de	Dom/Hbf (Köln Hbf): Abfahrten jetzt – ViaFrei	Dom/Hbf (Köln Hbf): die Abfahrten der nächsten Stunde mit Linie und Ziel, Störungsmeldungen und der Fußweg zum Bahnhof – jetzt live prüfen, mit Quelle.
-stop	en	Dom/Hbf (Köln Hbf): departures now – ViaFrei	Dom/Hbf (Köln Hbf): the departures of the next hour with line and destination, service alerts and the walk to the station – check it live now, with sources.
-stop	ru	Dom/Hbf (Köln Hbf): отправления сейчас – ViaFrei	Dom/Hbf (Köln Hbf): отправления ближайшего часа с линией и направлением, сообщения о сбоях и путь пешком до вокзала – онлайн по открытым данным.
-stop	bg	Dom/Hbf (Köln Hbf): заминавания сега – ViaFrei	Dom/Hbf (Köln Hbf): заминаванията през следващия час с линия и посока, съобщения за смущения и пътя пеша до гарата – на живо от отворени данни, с източник.
-stop	uk	Dom/Hbf (Köln Hbf): відправлення зараз – ViaFrei	Dom/Hbf (Köln Hbf): відправлення найближчої години з лінією та напрямком, повідомлення про збої та шлях пішки до вокзалу – наживо з відкритих даних, з джерелом.
-stop	ro	Dom/Hbf (Köln Hbf): plecări acum – ViaFrei	Dom/Hbf (Köln Hbf): plecările din ora următoare cu linie și destinație, anunțuri despre perturbări și drumul pe jos până la gară.
-stop	tr	Dom/Hbf (Köln Hbf): kalkışlar şimdi – ViaFrei	Dom/Hbf (Köln Hbf): önümüzdeki bir saatin kalkışları hat ve yön bilgisiyle, aksaklık duyuruları ve istasyona yürüyüş yolu – açık verilerden canlı, kaynaklı.
-stop	fr	Dom/Hbf (Köln Hbf) : départs maintenant – ViaFrei	Dom/Hbf (Köln Hbf) : les départs de l’heure à venir avec ligne et destination, les perturbations et le trajet à pied jusqu’à la gare.
-stop	es	Dom/Hbf (Köln Hbf): salidas ahora – ViaFrei	Dom/Hbf (Köln Hbf): las salidas de la próxima hora con línea y destino, avisos de incidencias y el camino a pie hasta la estación.
-stop	nl	Dom/Hbf (Köln Hbf): vertrekken nu – ViaFrei	Dom/Hbf (Köln Hbf): de vertrekken van het komende uur met lijn en bestemming, storingsmeldingen en de looproute naar het station – live uit open data, met bron.
-stop	pl	Dom/Hbf (Köln Hbf): odjazdy teraz – ViaFrei	Dom/Hbf (Köln Hbf): odjazdy w najbliższej godzinie z linią i kierunkiem, komunikaty o utrudnieniach i dojście pieszo do dworca.
-stop	it	Dom/Hbf (Köln Hbf): partenze ora – ViaFrei	Dom/Hbf (Köln Hbf): le partenze della prossima ora con linea e destinazione, avvisi di disservizio e il percorso a piedi fino alla stazione.
-stop	lt	Dom/Hbf (Köln Hbf): išvykimai dabar – ViaFrei	Dom/Hbf (Köln Hbf): artimiausios valandos išvykimai su linija ir kryptimi, pranešimai apie sutrikimus ir kelias pėsčiomis iki stoties.
-stop	cs	Dom/Hbf (Köln Hbf): odjezdy teď – ViaFrei	Dom/Hbf (Köln Hbf): odjezdy v příští hodině s linkou a cílem, hlášení o mimořádnostech a cesta pěšky na nádraží – živě z otevřených dat, se zdrojem.
-stop	hu	Dom/Hbf (Köln Hbf): indulások most – ViaFrei	Dom/Hbf (Köln Hbf): a következő óra indulásai vonallal és célállomással, zavarjelentések és a gyalogos útvonal az állomásig.
-stop	sk	Dom/Hbf (Köln Hbf): odchody teraz – ViaFrei	Dom/Hbf (Köln Hbf): odchody v nasledujúcej hodine s linkou a cieľom, hlásenia o mimoriadnostiach a cesta pešo na stanicu – naživo z otvorených dát, so zdrojom.
-stop	da	Dom/Hbf (Köln Hbf): afgange nu – ViaFrei	Dom/Hbf (Köln Hbf): afgangene i den næste time med linje og destination, driftsmeddelelser og gåturen til stationen – live fra åbne data, med kilde.
-stop	pt	Dom/Hbf (Köln Hbf): partidas agora – ViaFrei	Dom/Hbf (Köln Hbf): as partidas da próxima hora com linha e destino, avisos de perturbações e o caminho a pé até à estação.
-stop	hr	Dom/Hbf (Köln Hbf): polasci sada – ViaFrei	Dom/Hbf (Köln Hbf): polasci u sljedećih sat vremena s linijom i odredištem, obavijesti o smetnjama i put pješice do kolodvora.
-stop	sr	Dom/Hbf (Köln Hbf): поласци сада – ViaFrei	Dom/Hbf (Köln Hbf): поласци у наредних сат времена са линијом и одредиштем, обавештења о сметњама и пут пешице до станице – уживо из отворених података.
-stop	el	Dom/Hbf (Köln Hbf): αναχωρήσεις τώρα – ViaFrei	Dom/Hbf (Köln Hbf): οι αναχωρήσεις της επόμενης ώρας με γραμμή και προορισμό, ανακοινώσεις διαταραχών και η διαδρομή ως τον σταθμό.
-stop	lv	Dom/Hbf (Köln Hbf): atiešanas tagad – ViaFrei	Dom/Hbf (Köln Hbf): nākamās stundas atiešanas ar līniju un galamērķi, paziņojumi par traucējumiem un gājiens kājām līdz stacijai.
-fuel	de	Tankstellen je Bundesland – eine Auswahl mit Preisen	Je Bundesland bis zu drei Tankstellen, das günstigste Super E10 zuerst.
-fuel	en	Filling stations by state – a selection with prices	Up to three filling stations per state, cheapest Super E10 first. Chosen from the stations we observe – so not necessarily the cheapest in the state.
-fuel	ru	АЗС по федеральным землям — выборка с ценами — ViaFrei	До трёх АЗС в каждой федеральной земле, сначала самый дешёвый бензин E10.
-fuel	bg	Бензиностанции по провинции – подбор с цени — ViaFrei	До три бензиностанции във всяка провинция, първо най-евтиният бензин E10.
-fuel	uk	АЗС за федеральними землями — добірка з цінами — ViaFrei	До трьох АЗС у кожній федеральній землі, спершу найдешевший бензин E10. Їх обрано з АЗС, за якими ми спостерігаємо, — тож це не обов’язково найдешевші в землі.
-fuel	ro	Benzinării pe landuri – o selecție cu prețuri — ViaFrei	Până la trei benzinării în fiecare land, întâi cea mai ieftină benzină E10.
-fuel	tr	Eyaletlere göre akaryakıt istasyonları – fiyatlı bir seçki	Her eyalette en fazla üç istasyon, en ucuz Süper E10 önce. Gözlediğimiz istasyonlar arasından seçilmiştir – yani eyaletin en ucuzları olmayabilir.
-fuel	fr	Stations-service par Land – une sélection avec les prix	Jusqu’à trois stations-service par Land, la moins chère en Super E10 en premier.
-fuel	es	Gasolineras por estado federado: una selección con precios	Hasta tres gasolineras por estado federado, primero la más barata en Super E10.
-fuel	nl	Tankstations per deelstaat – een selectie met prijzen	Per deelstaat tot drie tankstations, de goedkoopste Euro 95 E10 eerst.
-fuel	pl	Stacje paliw według krajów związkowych – wybór z cenami	Do trzech stacji paliw w każdym kraju związkowym, najpierw najtańsza benzyna Super E10.
-fuel	it	Distributori per Land – una selezione con i prezzi — ViaFrei	Fino a tre distributori per Land, prima la Super E10 più economica. Scelti tra i distributori che osserviamo – quindi non necessariamente i più economici del…
-fuel	lt	Degalinės pagal žemes – atranka su kainomis — ViaFrei	Iki trijų degalinių kiekvienoje žemėje, pirmiausia pigiausias Super E10. Atrinkta iš mūsų stebimų degalinių – todėl nebūtinai pigiausios žemėje.
-fuel	cs	Čerpací stanice podle spolkových zemí – výběr s cenami	Až tři čerpací stanice v každé spolkové zemi, nejlevnější Super E10 nahoře. Vybrány ze stanic, které sledujeme – tedy ne nutně nejlevnější v dané zemi.
-fuel	hu	Benzinkutak tartományonként – válogatás árakkal — ViaFrei	Tartományonként legfeljebb három benzinkút, elöl a legolcsóbb Super E10.
-fuel	sk	Čerpacie stanice podľa spolkových krajín – výber s cenami	Až tri čerpacie stanice v každej spolkovej krajine, najlacnejší Super E10 prvý. Vybrané zo staníc, ktoré sledujeme – teda nie nutne najlacnejšie v krajine.
-fuel	da	Tankstationer pr. delstat – et udvalg med priser — ViaFrei	Op til tre tankstationer pr. delstat, den billigste blyfri 95 E10 først.
-fuel	pt	Postos de combustível por estado federado	Até três postos de combustível por estado federado, primeiro a gasolina Super E10 mais barata.
-fuel	hr	Benzinske postaje po saveznim zemljama – izbor s cijenama	Do tri benzinske postaje po saveznoj zemlji, najjeftiniji Super E10 prvi. Odabrane među postajama koje pratimo – dakle ne nužno najjeftinije u saveznoj zemlji.
-fuel	sr	Бензинске пумпе по савезним државама – избор са ценама	До три бензинске пумпе по савезној држави, најјефтинији Супер E10 први. Изабране међу пумпама које пратимо – дакле не обавезно најјефтиније у савезној држави.
-fuel	el	Πρατήρια καυσίμων ανά κρατίδιο – μια επιλογή με τιμές	Έως τρία πρατήρια ανά κρατίδιο, πρώτα η φθηνότερη αμόλυβδη E10. Επιλέγονται από τα πρατήρια που παρατηρούμε – άρα όχι απαραίτητα τα φθηνότερα στο κρατίδιο.
-fuel	lv	Degvielas uzpildes stacijas pa federālajām zemēm	Līdz trim stacijām katrā federālajā zemē, vispirms lētākais Super E10. Izvēlētas no mūsu novērotajām stacijām – tāpēc ne obligāti lētākās zemē.
+stop	de	Dom/Hbf (Köln Hbf): Abfahrten, Linien, Störungen – ViaFrei	Haltestelle Dom/Hbf nahe Köln Hbf: die nächsten Abfahrten mit Linie und Ziel, Störungsmeldungen und der Fußweg zur Station.
+stop	en	Dom/Hbf (Köln Hbf): departures, lines, alerts – ViaFrei	Dom/Hbf stop near Köln Hbf: the next departures with line and destination, service alerts and the walk to the station.
+stop	ru	Dom/Hbf (Köln Hbf): отправления, линии, сбои – ViaFrei	Остановка Dom/Hbf (рядом: Köln Hbf): ближайшие отправления с линией и направлением, сообщения о сбоях и путь пешком до станции.
+stop	bg	Dom/Hbf (Köln Hbf): заминавания, линии, смущения – ViaFrei	Спирка Dom/Hbf (до Köln Hbf): следващите заминавания с линия и посока, съобщения за смущения и пътят пеша до гарата.
+stop	uk	Dom/Hbf (Köln Hbf): відправлення, лінії, збої – ViaFrei	Зупинка Dom/Hbf (поруч: Köln Hbf): найближчі відправлення з лінією та напрямком, повідомлення про збої та шлях пішки до станції.
+stop	ro	Dom/Hbf (Köln Hbf): plecări, linii, perturbări – ViaFrei	Stația Dom/Hbf (lângă Köln Hbf): următoarele plecări cu linie și destinație, anunțuri despre perturbări și drumul pe jos până la gară.
+stop	tr	Dom/Hbf (Köln Hbf): kalkışlar, hatlar, aksaklıklar – ViaFrei	Dom/Hbf durağı (Köln Hbf yakını): hat ve yön bilgisiyle sonraki kalkışlar, aksaklık duyuruları ve istasyona yürüyüş yolu.
+stop	fr	Dom/Hbf (Köln Hbf) : départs, lignes, perturbations	Arrêt Dom/Hbf (Köln Hbf) : les prochains départs avec ligne et destination, les perturbations et le trajet à pied jusqu’à la gare.
+stop	es	Dom/Hbf (Köln Hbf): salidas, líneas, avisos – ViaFrei	Parada Dom/Hbf cerca de Köln Hbf: las próximas salidas con línea y destino, avisos de incidencias y el camino a pie hasta la estación.
+stop	nl	Dom/Hbf (Köln Hbf): vertrektijden, lijnen, storingen	Halte Dom/Hbf bij Köln Hbf: de volgende vertrekken met lijn en bestemming, storingsmeldingen en de looproute naar het station.
+stop	pl	Dom/Hbf (Köln Hbf): odjazdy, linie, utrudnienia – ViaFrei	Przystanek Dom/Hbf (obok: Köln Hbf): najbliższe odjazdy z linią i kierunkiem, komunikaty o utrudnieniach i dojście pieszo do stacji.
+stop	it	Dom/Hbf (Köln Hbf): partenze, linee, avvisi – ViaFrei	Fermata Dom/Hbf vicino a Köln Hbf: le prossime partenze con linea e destinazione, avvisi di disservizio e il percorso a piedi fino alla stazione.
+stop	lt	Dom/Hbf (Köln Hbf): išvykimai, linijos, sutrikimai – ViaFrei	Stotelė Dom/Hbf (šalia: Köln Hbf): artimiausi išvykimai su linija ir kryptimi, pranešimai apie sutrikimus ir kelias pėsčiomis iki stoties.
+stop	cs	Dom/Hbf (Köln Hbf): odjezdy, linky, mimořádnosti – ViaFrei	Zastávka Dom/Hbf (poblíž: Köln Hbf): nejbližší odjezdy s linkou a cílem, hlášení o mimořádnostech a cesta pěšky na stanici.
+stop	hu	Dom/Hbf (Köln Hbf): indulások, járatok, zavarok – ViaFrei	Dom/Hbf megálló (Köln Hbf közelében): a következő indulások járattal és céllal, zavarjelentések és a gyalogút az állomásig.
+stop	sk	Dom/Hbf (Köln Hbf): odchody, linky, mimoriadnosti – ViaFrei	Zastávka Dom/Hbf (blízko: Köln Hbf): najbližšie odchody s linkou a cieľom, hlásenia o mimoriadnostiach a cesta pešo na stanicu.
+stop	da	Dom/Hbf (Köln Hbf): afgange, linjer, forstyrrelser – ViaFrei	Stoppested Dom/Hbf ved Köln Hbf: de næste afgange med linje og destination, driftsmeddelelser og gåturen til stationen.
+stop	pt	Dom/Hbf (Köln Hbf): partidas, linhas, avisos – ViaFrei	Paragem Dom/Hbf perto de Köln Hbf: as próximas partidas com linha e destino, avisos de perturbações e o caminho a pé até à estação.
+stop	hr	Dom/Hbf (Köln Hbf): polasci, linije, smetnje – ViaFrei	Stajalište Dom/Hbf (blizu: Köln Hbf): sljedeći polasci s linijom i odredištem, obavijesti o smetnjama i put pješice do kolodvora.
+stop	sr	Dom/Hbf (Köln Hbf): поласци, линије, сметње – ViaFrei	Стајалиште Dom/Hbf (близу: Köln Hbf): следећи поласци са линијом и одредиштем, обавештења о сметњама и пут пешице до станице.
+stop	el	Dom/Hbf (Köln Hbf): αναχωρήσεις, γραμμές, διαταραχές	Στάση Dom/Hbf (κοντά: Köln Hbf): οι επόμενες αναχωρήσεις με γραμμή και προορισμό, ανακοινώσεις διαταραχών και η διαδρομή με τα πόδια ως τον σταθμό.
+stop	lv	Dom/Hbf (Köln Hbf): atiešana, līnijas, traucējumi – ViaFrei	Pietura Dom/Hbf (blakus: Köln Hbf): nākamie atiešanas laiki ar līniju un galamērķi, paziņojumi par traucējumiem un ceļš kājām līdz stacijai.
+fuel	de	Tankstellen in Deutschland: Auswahl je Bundesland – ViaFrei	Tankstellen in Deutschland nach Bundesland, sortiert nach Super E10: eine Auswahl, nicht unbedingt die günstigsten. Jeder Preis mit Uhrzeit.
+fuel	en	Filling stations in Germany: a selection by state – ViaFrei	Filling stations in Germany by federal state, sorted by Super E10: a selection, not necessarily the cheapest. Every price comes with its time.
+fuel	ru	АЗС в Германии: подборка по федеральным землям – ViaFrei	АЗС Германии по федеральным землям, по цене Super E10: подборка, не обязательно самые дешёвые. Каждая цена указана со временем.
+fuel	bg	Бензиностанции в Германия: подбор по провинции – ViaFrei	Бензиностанции в Германия по провинции, подредени по Super E10: подбор, не непременно най-евтините. Всяка цена е с час.
+fuel	uk	АЗС у Німеччині: добірка за федеральними землями – ViaFrei	АЗС Німеччини за федеральними землями, за ціною Super E10: добірка, не обов’язково найдешевші. Кожна ціна вказана з часом.
+fuel	ro	Benzinării în Germania: o selecție pe landuri – ViaFrei	Benzinării din Germania pe landuri, ordonate după Super E10: o selecție, nu neapărat cele mai ieftine. Fiecare preț are ora lui.
+fuel	tr	Almanya'da akaryakıt istasyonları: eyalete göre seçki	Almanya'daki akaryakıt istasyonları eyalete göre, Super E10'a göre sıralı: bir seçki, en ucuzlar olmayabilir. Her fiyat saatiyle verilir.
+fuel	fr	Stations-service en Allemagne : une sélection par Land	Stations-service en Allemagne par Land, triées par Super E10 : une sélection, pas forcément les moins chères. Chaque prix avec son heure.
+fuel	es	Gasolineras en Alemania: una selección por estado – ViaFrei	Gasolineras en Alemania por estado federado, ordenadas por Super E10: una selección, no necesariamente las más baratas. Cada precio con su hora.
+fuel	nl	Tankstations in Duitsland: een selectie per deelstaat	Tankstations in Duitsland per deelstaat, gesorteerd op Super E10: een selectie, niet per se de goedkoopste. Elke prijs met tijd.
+fuel	pl	Stacje paliw w Niemczech: wybór według landów – ViaFrei	Stacje paliw w Niemczech według landów, posortowane po Super E10: wybór, niekoniecznie najtańsze. Każda cena z godziną.
+fuel	it	Distributori in Germania: una selezione per Land – ViaFrei	Distributori in Germania per Land, ordinati per Super E10: una selezione, non per forza i più economici. Ogni prezzo con la sua ora.
+fuel	lt	Degalinės Vokietijoje: atranka pagal federalines žemes	Degalinės Vokietijoje pagal federalines žemes, surikiuotos pagal Super E10: atranka, nebūtinai pigiausios. Kiekviena kaina su laiku.
+fuel	cs	Čerpací stanice v Německu: výběr podle spolkových zemí	Čerpací stanice v Německu podle spolkových zemí, řazené podle Super E10: výběr, ne nutně nejlevnější. Každá cena s časem.
+fuel	hu	Benzinkutak Németországban: válogatás tartományonként	Benzinkutak Németországban tartományonként, Super E10 szerint rendezve: válogatás, nem feltétlenül a legolcsóbbak. Minden ár időponttal.
+fuel	sk	Čerpacie stanice v Nemecku: výber podľa spolkových krajín	Čerpacie stanice v Nemecku podľa spolkových krajín, zoradené podľa Super E10: výber, nie nutne najlacnejšie. Každá cena s časom.
+fuel	da	Tankstationer i Tyskland: et udvalg pr. delstat – ViaFrei	Tankstationer i Tyskland pr. delstat, sorteret efter Super E10: et udvalg, ikke nødvendigvis de billigste. Hver pris med tidspunkt.
+fuel	pt	Postos de combustível na Alemanha: seleção por estado	Postos de combustível na Alemanha por estado federado, ordenados por Super E10: uma seleção, não necessariamente os mais baratos. Cada preço com a hora.
+fuel	hr	Benzinske postaje u Njemačkoj: izbor po saveznim zemljama	Benzinske postaje u Njemačkoj po saveznim zemljama, poredane po Super E10: izbor, ne nužno najjeftinije. Svaka cijena s vremenom.
+fuel	sr	Бензинске пумпе у Немачкој: избор по савезним државама	Бензинске пумпе у Немачкој по савезним државама, поређане по Super E10: избор, не нужно најјефтиније. Свака цена са временом.
+fuel	el	Πρατήρια καυσίμων στη Γερμανία: επιλογή ανά κρατίδιο	Πρατήρια καυσίμων στη Γερμανία ανά κρατίδιο, ταξινομημένα κατά Super E10: μια επιλογή, όχι κατ’ ανάγκη τα φθηνότερα. Κάθε τιμή με την ώρα της.
+fuel	lv	Degvielas stacijas Vācijā: izlase pa federālajām zemēm	Degvielas stacijas Vācijā pa federālajām zemēm, sakārtotas pēc Super E10: izlase, ne obligāti lētākās. Katra cena ar laiku.
 business	de	Live-Mobilitätsdaten als API für Unternehmen — ViaFrei	Verkehr, ÖPNV, Laden und Parken in ganz Deutschland als ein Live-Endpunkt mit Quellen. Starten Sie ein Pilotprojekt oder eine Datenpartnerschaft.
 business	en	Live mobility data API for businesses — ViaFrei	Traffic, transit, charging and parking across Germany as one live endpoint with its sources. Start a pilot or a data partnership.
 business	ru	API данных о мобильности в реальном времени для компаний	Движение, общественный транспорт, зарядка и парковка по всей Германии — одна точка доступа в реальном времени с источниками. Начните с пилотного проекта.
@@ -218,28 +218,28 @@ developers	hr	MCP poslužitelj za njemačke podatke o mobilnosti — ViaFrei	Pov
 developers	sr	MCP сервер за немачке податке о мобилности — ViaFrei	Повежите било који MCP клијент за минут: брзи почетак за сваки клијент, прави позив са одговором и сваки алат са његовом шемом.
 developers	el	Διακομιστής MCP για δεδομένα κινητικότητας της Γερμανίας	Συνδέστε οποιοδήποτε πρόγραμμα MCP σε ένα λεπτό: γρήγορη εκκίνηση ανά πρόγραμμα, μια πραγματική κλήση με απάντηση και κάθε εργαλείο με το σχήμα του.
 developers	lv	MCP serveris Vācijas mobilitātes datiem — ViaFrei	Pievienojiet jebkuru MCP klientu minūtes laikā: ātrs sākums katram klientam, īsts izsaukums ar atbildi un katrs rīks ar savu shēmu.
-examples	de	Alle Beispielfragen — ViaFrei	Jede Frage, die ViaFrei auf dieser Website als Beispiel zeigt – mit dem Werkzeug, das sie beantwortet, und der Antwort, nach Bereichen geordnet.
-examples	en	All example questions — ViaFrei	Every question ViaFrei shows as an example on this site – with the tool that answers it and its answer, grouped by domain.
-examples	ru	Все примеры вопросов — ViaFrei	Каждый вопрос, который ViaFrei показывает на этом сайте как пример, – с инструментом, который на него отвечает, и с ответом, по разделам.
-examples	bg	Всички примерни въпроси — ViaFrei	Всеки въпрос, който ViaFrei показва на този сайт като пример – с инструмента, който отговаря, и с отговора, подредени по области.
-examples	uk	Усі приклади запитань — ViaFrei	Кожне запитання, яке ViaFrei показує на цьому сайті як приклад, – з інструментом, що на нього відповідає, і з відповіддю, за розділами.
-examples	ro	Toate întrebările exemplu — ViaFrei	Fiecare întrebare pe care ViaFrei o arată ca exemplu pe acest site – cu instrumentul care îi răspunde și cu răspunsul, pe domenii.
-examples	tr	Tüm örnek sorular — ViaFrei	ViaFrei'nin bu sitede örnek olarak gösterdiği her soru – onu yanıtlayan araç ve yanıtıyla birlikte, alanlara göre.
-examples	fr	Toutes les questions d’exemple — ViaFrei	Chaque question que ViaFrei montre en exemple sur ce site – avec l’outil qui y répond et sa réponse, classées par domaine.
-examples	es	Todas las preguntas de ejemplo — ViaFrei	Cada pregunta que ViaFrei muestra como ejemplo en este sitio, con la herramienta que la responde y su respuesta, agrupadas por ámbito.
-examples	nl	Alle voorbeeldvragen — ViaFrei	Elke vraag die ViaFrei op deze website als voorbeeld toont – met de tool die hem beantwoordt en het antwoord, geordend per onderwerp.
-examples	pl	Wszystkie przykładowe pytania — ViaFrei	Każde pytanie, które ViaFrei pokazuje jako przykład na tej stronie – z narzędziem, które na nie odpowiada, i z odpowiedzią, według dziedzin.
-examples	it	Tutte le domande di esempio — ViaFrei	Ogni domanda che ViaFrei mostra come esempio su questo sito – con lo strumento che risponde e la sua risposta, raggruppate per tema.
-examples	lt	Visi pavyzdiniai klausimai — ViaFrei	Kiekvienas klausimas, kurį ViaFrei šioje svetainėje rodo kaip pavyzdį – su įrankiu, kuris į jį atsako, ir jo atsakymu, sugrupuota pagal sritis.
-examples	cs	Všechny ukázkové otázky — ViaFrei	Každá otázka, kterou ViaFrei na tomto webu ukazuje jako příklad – s nástrojem, který na ni odpovídá, a s odpovědí, seřazeno podle oblastí.
-examples	hu	Minden példakérdés — ViaFrei	Minden kérdés, amelyet a ViaFrei példaként mutat ezen az oldalon – azzal az eszközzel, amely megválaszolja, és a válaszával, témák szerint csoportosítva.
-examples	sk	Všetky vzorové otázky — ViaFrei	Každá otázka, ktorú ViaFrei na tomto webe ukazuje ako príklad – s nástrojom, ktorý na ňu odpovedá, a s odpoveďou, zoradené podľa oblastí.
-examples	da	Alle eksempelspørgsmål — ViaFrei	Hvert spørgsmål, ViaFrei viser som eksempel på dette websted – med det værktøj, der besvarer det, og svaret, ordnet efter emne.
-examples	pt	Todas as perguntas de exemplo — ViaFrei	Todas as perguntas que o ViaFrei mostra como exemplo neste site – com a ferramenta que responde e a sua resposta, agrupadas por tema.
-examples	hr	Svi primjeri pitanja — ViaFrei	Svako pitanje koje ViaFrei na ovoj stranici prikazuje kao primjer – s alatom koji na njega odgovara i s odgovorom, po područjima.
-examples	sr	Сви примери питања — ViaFrei	Свако питање које ViaFrei на овом сајту приказује као пример – са алатом који на њега одговара и са одговором, по областима.
-examples	el	Όλες οι ενδεικτικές ερωτήσεις — ViaFrei	Κάθε ερώτηση που δείχνει το ViaFrei ως παράδειγμα σε αυτόν τον ιστότοπο – με το εργαλείο που την απαντά και την απάντησή του, ανά θέμα.
-examples	lv	Visi parauga jautājumi — ViaFrei	Katrs jautājums, ko ViaFrei šajā vietnē rāda kā piemēru – ar rīku, kas uz to atbild, un tā atbildi, sagrupēts pa jomām.
+examples	de	Beispielfragen: Stau, Bahn, Laden live per KI — ViaFrei	Jede Frage, die ViaFrei auf dieser Website als Beispiel zeigt – mit dem Werkzeug, das sie beantwortet, und der Antwort, nach Bereichen geordnet.
+examples	en	Example questions: traffic, trains, charging — ViaFrei	Every question ViaFrei shows as an example on this site – with the tool that answers it and its answer, grouped by domain.
+examples	ru	Примеры вопросов: пробки, поезда, зарядка — ViaFrei	Каждый вопрос, который ViaFrei показывает на этом сайте как пример, – с инструментом, который на него отвечает, и с ответом, по разделам.
+examples	bg	Примерни въпроси: трафик, влакове, зареждане — ViaFrei	Всеки въпрос, който ViaFrei показва на този сайт като пример – с инструмента, който отговаря, и с отговора, подредени по области.
+examples	uk	Приклади запитань: рух, потяги, заряджання — ViaFrei	Кожне запитання, яке ViaFrei показує на цьому сайті як приклад, – з інструментом, що на нього відповідає, і з відповіддю, за розділами.
+examples	ro	Întrebări exemplu: trafic, trenuri, încărcare — ViaFrei	Fiecare întrebare pe care ViaFrei o arată ca exemplu pe acest site – cu instrumentul care îi răspunde și cu răspunsul, pe domenii.
+examples	tr	Örnek sorular: trafik, trenler, şarj — ViaFrei	ViaFrei'nin bu sitede örnek olarak gösterdiği her soru – onu yanıtlayan araç ve yanıtıyla birlikte, alanlara göre.
+examples	fr	Exemples de questions : trafic, trains, recharge — ViaFrei	Chaque question que ViaFrei montre en exemple sur ce site – avec l’outil qui y répond et sa réponse, classées par domaine.
+examples	es	Preguntas de ejemplo: tráfico, trenes, recarga — ViaFrei	Cada pregunta que ViaFrei muestra como ejemplo en este sitio, con la herramienta que la responde y su respuesta, agrupadas por ámbito.
+examples	nl	Voorbeeldvragen: verkeer, treinen, laden — ViaFrei	Elke vraag die ViaFrei op deze website als voorbeeld toont – met de tool die hem beantwoordt en het antwoord, geordend per onderwerp.
+examples	pl	Przykładowe pytania: ruch, pociągi, ładowanie — ViaFrei	Każde pytanie, które ViaFrei pokazuje jako przykład na tej stronie – z narzędziem, które na nie odpowiada, i z odpowiedzią, według dziedzin.
+examples	it	Domande di esempio: traffico, treni, ricarica — ViaFrei	Ogni domanda che ViaFrei mostra come esempio su questo sito – con lo strumento che risponde e la sua risposta, raggruppate per tema.
+examples	lt	Klausimų pavyzdžiai: eismas, traukiniai, įkrovimas — ViaFrei	Kiekvienas klausimas, kurį ViaFrei šioje svetainėje rodo kaip pavyzdį – su įrankiu, kuris į jį atsako, ir jo atsakymu, sugrupuota pagal sritis.
+examples	cs	Příklady otázek: doprava, vlaky, nabíjení — ViaFrei	Každá otázka, kterou ViaFrei na tomto webu ukazuje jako příklad – s nástrojem, který na ni odpovídá, a s odpovědí, seřazeno podle oblastí.
+examples	hu	Példakérdések: forgalom, vonatok, töltés — ViaFrei	Minden kérdés, amelyet a ViaFrei példaként mutat ezen az oldalon – azzal az eszközzel, amely megválaszolja, és a válaszával, témák szerint csoportosítva.
+examples	sk	Príklady otázok: doprava, vlaky, nabíjanie — ViaFrei	Každá otázka, ktorú ViaFrei na tomto webe ukazuje ako príklad – s nástrojom, ktorý na ňu odpovedá, a s odpoveďou, zoradené podľa oblastí.
+examples	da	Eksempelspørgsmål: trafik, tog, opladning — ViaFrei	Hvert spørgsmål, ViaFrei viser som eksempel på dette websted – med det værktøj, der besvarer det, og svaret, ordnet efter emne.
+examples	pt	Perguntas de exemplo: trânsito, comboios, carregamento	Todas as perguntas que o ViaFrei mostra como exemplo neste site – com a ferramenta que responde e a sua resposta, agrupadas por tema.
+examples	hr	Primjeri pitanja: promet, vlakovi, punjenje — ViaFrei	Svako pitanje koje ViaFrei na ovoj stranici prikazuje kao primjer – s alatom koji na njega odgovara i s odgovorom, po područjima.
+examples	sr	Примери питања: саобраћај, возови, пуњење — ViaFrei	Свако питање које ViaFrei на овом сајту приказује као пример – са алатом који на њега одговара и са одговором, по областима.
+examples	el	Παραδείγματα ερωτήσεων: κίνηση, τρένα, φόρτιση — ViaFrei	Κάθε ερώτηση που δείχνει το ViaFrei ως παράδειγμα σε αυτόν τον ιστότοπο – με το εργαλείο που την απαντά και την απάντησή του, ανά θέμα.
+examples	lv	Jautājumu piemēri: satiksme, vilcieni, uzlāde — ViaFrei	Katrs jautājums, ko ViaFrei šajā vietnē rāda kā piemēru – ar rīku, kas uz to atbild, un tā atbildi, sagrupēts pa jomām.
 impressum	de	Impressum — ViaFrei	Impressum von viafrei.de: wer ViaFrei betreibt, die Echtzeit-Mobilitätsplattform für KI-Assistenten, und wie Sie den Betreiber erreichen.
 impressum	en	Imprint — ViaFrei	Legal notice of viafrei.de: who runs ViaFrei, the real-time mobility platform for AI assistants, and how to reach the operator.
 impressum	ru	Выходные данные — ViaFrei	Выходные данные viafrei.de: кто управляет ViaFrei, платформой мобильности в реальном времени для ИИ-ассистентов, и как связаться с оператором.

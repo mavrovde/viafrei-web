@@ -245,10 +245,26 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   /** The labels and the server's reading, read once (the island budget: a property path is never shortened). */
   const LB = cfg.labels;
   const SV = cfg.server;
+  // The signature the server put beside a suggestion's own point: sent with it, so the point is read as it is and not at its cell.
+  const SG: any = {};
   const $ = (id: string): any => d.getElementById(id);
   // #1224: folded (the island budget) — a click listener on an element that may be absent, a link's href or "", the path
   const click = (el: any, f: (e: any) => void): void => el?.addEventListener("click", f);
   const hrefOf = (a: any): string => String(a?.getAttribute("href") ?? "");
+  // One line each for what the island does often (its budget, `ISLAND_MAX_CHARS`): a text set on an element that may be
+  // absent, a label's one hole filled, an ask of this origin (its body text, never the URL), an answer's encoded name.
+  const txt = (el: any, s: string): void => {
+    if (el !== null) el.textContent = s;
+  };
+  const fillIn = (t: string, k: string, v: string): string => t.replace(`{${k}}`, () => v);
+  const post = (url: string, body: string): Promise<any> => w.fetch(url, { method: "POST", headers: { accept: "text/html", "content-type": "application/json" }, body, credentials: "omit" });
+  const nameIn = (res: any, h: string): string => {
+    try {
+      return decodeURIComponent(res.headers.get(h) ?? "");
+    } catch {
+      return "";
+    }
+  };
   const pathNow = (): string => String(w.location?.pathname ?? "");
   // An event for the page's other scripts; without CustomEvent nothing is told and the page stays as it is.
   const fire = (name: string, detail?: unknown): void => {
@@ -468,14 +484,12 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     if (label === null || at !== undefined) pill.setAttribute("href", pillHref(label, at ?? null, slug));
     const R = AR;
     // On the home the place radio keeps naming the place it goes back to; the motorway pill says "Ganz Deutschland".
-    if (pillLabel !== null) pillLabel.textContent = label === null ? (R ? R.road : back?.label || LB.choose) : R ? (label === "" ? R.road : `${R.road} · ${label}`) : label;
-    if (pillHow !== null) pillHow.textContent = label === null ? LB.choose : how === "browser" && rough ? LB.rough : (said(how) ?? "");
+    txt(pillLabel, label === null ? (R ? R.road : back?.label || LB.choose) : R ? (label === "" ? R.road : `${R.road} · ${label}`) : label);
+    txt(pillHow, label === null ? LB.choose : how === "browser" && rough ? LB.rough : (said(how) ?? ""));
     // #1088: the headline (`lib/place-head.ts`) follows: which radio is on, the source line, "aktualisiert für".
     fire("vf:place", { label, how, outside });
   };
-  const say = (text: string): void => {
-    if (live !== null) live.textContent = text;
-  };
+  const say = (text: string): void => txt(live, text);
   // #890 (owner 2026-10-21): the radius is the visitor's OWN position's only — a browser fix, or the area a click on
   // "use my location" kept. An IP guess, a chosen town and "all of Germany" show no radius control and no zoom (hidden,
   // so out of the tab order and the accessibility tree); then `?r=` does not apply and leaves the address.
@@ -499,7 +513,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   // The visible line for a click's failed or coarse fix (header); stores nothing.
   const geoMsg = $("place-geo-msg");
   const geoNote = (text: string | null): void => {
-    if (geoMsg !== null) geoMsg.textContent = text ?? "";
+    txt(geoMsg, text ?? "");
     toggle(geoMsg, text !== null);
   };
 
@@ -529,9 +543,9 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   };
   const unhold = (): void => {
     if (!pending) return;
-    if (pillLabel !== null) pillLabel.textContent = held.label;
+    txt(pillLabel, held.label);
     pillRaw = held.raw;
-    if (pillHow !== null) pillHow.textContent = held.how;
+    txt(pillHow, held.how);
     pill.setAttribute("href", held.href);
     reveal();
     fire("vf:place", { label: shown === null ? null : held.raw, how: source, outside });
@@ -542,7 +556,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     slot.setAttribute("data-pending", "");
     slot.setAttribute("aria-busy", "true");
     if (early !== null) setPill(early.label, "saved", early.at);
-    else if (pillHow !== null) pillHow.textContent = "…";
+    else txt(pillHow, "…");
   }
   // Same place: a fix within KEEP_M of an area key's point (a drift across a cell edge is not a move).
   const KEEP_M = 400;
@@ -587,12 +601,13 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     try {
       // POST: the area key travels in the BODY, never in the access-logged URL (header, "Notes").
       const A = AR;
-      const body = JSON.stringify({ at, lang: cfg.lang, how: quiet ? "held" : how, ...(ev === "" ? {} : { ev }), ...(A ? { road: A.road, r, s: A.s, ...(A.l ? { l: A.l } : {}), ...(p ? {} : { main: false }) } : {}) });
+      const g = SG[at];
+      const body = JSON.stringify({ at, g, lang: cfg.lang, how: quiet ? "held" : how, ...(ev === "" ? {} : { ev }), ...(A ? { road: A.road, r, s: A.s, ...(A.l ? { l: A.l } : {}), ...(p ? {} : { main: false }) } : {}) });
       // #1224: a digest that did not answer (a 5xx, no answer at all) is asked again (`lib/fragment-retry.ts`) while the
       // slot keeps its loading state; only once the waits are spent is it said as failed. A newer ask stops the asking.
       const res: any = await askAgain(
         w,
-        () => w.fetch(A ? "/fragment/motorway-around" : "/fragment/place", { method: "POST", headers: { accept: "text/html", "content-type": "application/json" }, body, credentials: "omit" }),
+        () => post(A ? "/fragment/motorway-around" : "/fragment/place", body),
         (_r: unknown, u: boolean) => mine === asked && u,
         waits,
         false,
@@ -621,14 +636,9 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
         say(LB.germany);
         return done(true);
       }
-      let label = "";
+      const label = nameIn(res, "place-label");
       const slug = res.headers.get("place-slug");
       lastSlug = slug;
-      try {
-        label = decodeURIComponent(res.headers.get("place-label") ?? "");
-      } catch {
-        label = "";
-      }
       // Nothing is swapped under the person's focus by an ask they did not make; the next radius change swaps both.
       if (A && auto && focusInMain()) return done(true);
       slot.innerHTML = html;
@@ -672,7 +682,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
       if (!key) pillRaw = "";
       else {
         setPill(label, how, shown, slug);
-        say(LB.loaded.replace("{place}", () => pillRaw));
+        say(fillIn(LB.loaded, "place", pillRaw));
       }
       return done(true);
     } catch {
@@ -707,15 +717,10 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   const spot = (lat: number, lon: number, acc: number): Promise<{ h: string; l: string } | null> =>
     new Promise((ok) => {
       w.setTimeout(() => ok(null), SPOT_MS);
-      w.fetch("/fragment/spot", { method: "POST", headers: { accept: "text/html", "content-type": "application/json" }, body: JSON.stringify({ lat, lon, acc, lang: cfg.lang }), credentials: "omit" }).then(
+      post("/fragment/spot", JSON.stringify({ lat, lon, acc, lang: cfg.lang })).then(
         (res: any) => {
           const h = String(res.headers.get("spot-href") ?? "");
-          let l = "";
-          try {
-            l = decodeURIComponent(res.headers.get("spot-label") ?? "");
-          } catch {
-            l = "";
-          }
+          const l = nameIn(res, "spot-label");
           ok(res.status === 200 && /^\/[a-z]{2}\/(?:station|fuel|charging|autobahn)\/[a-z0-9][a-z0-9-]*$/.test(h) ? { h, l } : null);
         },
         () => ok(null),
@@ -847,12 +852,12 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
         if (!fromBar) return;
         const why = code === 1 ? LB.geoDenied : code === 3 ? LB.geoTimeout : LB.geoUnavailable;
         const place = pillLabel?.textContent || LB.germany;
-        geoNote(LB.geoNo.replace("{why}", () => why).replace("{place}", () => place));
+        geoNote(fillIn(fillIn(LB.geoNo, "why", why), "place", place));
       });
     };
     if (fromBar) {
       geoNote(null);
-      if (pillHow !== null) pillHow.textContent = LB.locating;
+      txt(pillHow, LB.locating);
       pill.setAttribute("aria-busy", "true");
       // A prompt nobody answers never calls back (its timeout starts after the answer): no fix in time.
       w.setTimeout(() => failed(3), cfg.giveUpMs);
@@ -997,8 +1002,11 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   // The filler filled the place cards: the pill names the place now.
   d.addEventListener("vf:filled", (e: any) => {
     const det = e?.detail;
-    if (det === null || det === undefined || det.id !== "place-cards" || typeof det.label !== "string" || det.label === "") return;
+    if (det?.id !== "place-cards" || typeof det.label !== "string" || det.label === "") return;
     if (isKey(det.key)) shown = det.key;
+    // #1187: on a place's own page the pill is the visitor's place (or none), never the page's: the page's late cards
+    // arriving (prod 2026-12-22: three place pages in four) are the page's own place and rename nothing
+    if (onPage) return;
     if (pending) {
       // The held server cards were filled: the pill they come back with names them.
       held.label = det.label;
@@ -1015,7 +1023,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     shown = at;
     source = how;
     setPill(label, how, at);
-    say(LB.loaded.replace("{place}", () => label));
+    say(fillIn(LB.loaded, "place", label));
   };
   // #1153: "make this my place" — a place page's own place, offered while another one (or none) is remembered.
   const mineBtn = $("place-mine");
@@ -1143,7 +1151,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     const rs = (Array.isArray(kept) ? kept : []).filter((r: any) => r !== null && isKey(r.at) && typeof r.label === "string").slice(0, 5);
     if (list !== null) {
       list.innerHTML = rs.length === 0 ? popular.html : "";
-      if (chipsL !== null) chipsL.textContent = rs.length === 0 ? popular.label : LB.recent;
+      txt(chipsL, rs.length === 0 ? popular.label : LB.recent);
       for (const r of rs) {
         const li = d.createElement("li");
         // #1112, #1158: every chip is an ordinary link to its target (`tgt`): it works without JavaScript; with it, the
@@ -1163,7 +1171,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
         x.className = "chip__x";
         x.setAttribute("type", "button");
         x.setAttribute("value", r.at);
-        x.setAttribute("aria-label", LB.drop.replace("{place}", () => r.label));
+        x.setAttribute("aria-label", fillIn(LB.drop, "place", r.label));
         x.textContent = "×";
         li.appendChild(x);
         list.appendChild(li);
@@ -1223,6 +1231,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
       if (a === null || a === undefined) return;
       const at = keyOfLink(a);
       if (at === null) return;
+      SG[at] = a.getAttribute("data-g") || undefined;
       e.preventDefault();
       const name = String((a.querySelector(".place-opt__name") ?? a).textContent ?? "");
       const href = hrefOf(a);
@@ -1247,8 +1256,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
       const res = $("place-hresults");
       if (res !== null && typeof res.contains === "function" && res.contains(a)) {
         res.innerHTML = "";
-        const st = $("place-hstatus");
-        if (st !== null) st.textContent = "";
+        txt($("place-hstatus"), "");
       }
       // a suggestion's or this page's chip: the key alone decides (pageOf) where a place page goes
       choose(at, name, a.getAttribute("data-at") == null ? href || null : null, k);
@@ -1314,22 +1322,21 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
         if (String(inp.value ?? "").trim().length < 2 && out !== null) {
           asked = "";
           out.innerHTML = "";
-          if (hstatus !== null) hstatus.textContent = "";
+          txt(hstatus, "");
           return;
         }
         timer = w.setTimeout(() => {
           const q = String(inp.value ?? "").trim();
           if (q.length < 2 || q.length > 80 || q === asked || out === null) return;
           asked = q;
-          void w
-            .fetch("/fragment/suggest", { method: "POST", headers: { accept: "text/html", "content-type": "application/json" }, body: JSON.stringify({ q, lang: cfg.lang }), credentials: "omit" })
+          void post("/fragment/suggest", JSON.stringify({ q, lang: cfg.lang }))
             .then((res: any) => (res.status === 200 ? res.text() : ""))
             .then((html: string) => {
               if (q !== asked) return;
               const ok = /^<div class="place-suggest[ "]/.test(html);
               out.innerHTML = ok ? html : "";
               const n = typeof out.querySelectorAll === "function" ? out.querySelectorAll("a.place-opt").length : 0;
-              if (hstatus !== null) hstatus.textContent = ok ? LB.found.replace("{n}", () => String(n)) : "";
+              txt(hstatus, ok ? fillIn(LB.found, "n", String(n)) : "");
               fire("vf:suggested", { n });
             })
             .catch(() => undefined);
@@ -1350,6 +1357,11 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
 export const ISLAND_HOLD_MS = SETTINGS.islandHoldMs;
 /** The longest wait for the permission query before the island settles (`WEB_ISLAND_SETTLE_MS`), rendered into every island's config. */
 export const ISLAND_SETTLE_MS = SETTINGS.islandSettleMs;
+
+/** The island's budget in characters (owner 2026-10-12): the script with a page's configuration stays under it in every language. */
+export const ISLAND_MAX_CHARS = 20_000;
+/** The room every language keeps under the budget, so one more text or fix does not break it. */
+export const ISLAND_SPARE_CHARS = 300;
 
 /** The script text the page carries: the island and its configuration, nothing else. */
 /** The island's run configuration: the page's own values and the settings', as the page's script receives them. */
@@ -1428,6 +1440,7 @@ export function islandLoader(cfg: IslandConfig): string {
     `const load=()=>new Promise((ok,no)=>{const s=d.createElement("script");s.src=${JSON.stringify(src)};if(n)s.nonce=n;s.onload=ok;s.onerror=()=>no(new Error("island file failed: "+s.src));d.head.appendChild(s)});` +
     `const go=()=>{w.vfIslandP=w.vfIslandP||load().catch(load);` +
     `w.vfIslandP.then(()=>w.vfIsland(w,c,w.vfRetry,${JSON.stringify(RETRY_WAITS_MS)}),e=>setTimeout(()=>{throw e},0))};` +
-    `if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`
+    // a prerendering page asks nothing: the island runs when the page is activated (its requests would be refused as a prerender's)
+    `if(d.prerendering)d.addEventListener("prerenderingchange",go,{once:true});else if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`
   );
 }

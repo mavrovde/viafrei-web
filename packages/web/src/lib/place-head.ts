@@ -50,7 +50,6 @@ export function dropPlaceTitle(html: string, labelledBy: string): string {
 }
 
 const PLACE_FIRST = /<div class="pagefirst" id="page-first">([\s\S]*?)<\/div><!--\/page-first-->/u;
-const TEXT_OF = (s: string): string => s.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ").replace(/\s([,.·])/gu, (_, x: string) => (x === "·" ? " ·" : x)).trim();
 
 /** #1176: the fragment's status block, lifted under the page's H1; the fragment without it. Unchanged when it holds none. */
 export function liftPlaceFirst(html: string): { readonly html: string; readonly first: string | null } {
@@ -58,34 +57,3 @@ export function liftPlaceFirst(html: string): { readonly html: string; readonly 
   return m === null ? { html, first: null } : { html: html.replace(m[0], ""), first: m[1] ?? "" };
 }
 
-/**
- * #1176: what the block says now, for the title and the description: read off the block itself, so the head can never
- * say something the page does not. Null when the place's read failed: such a page claims nothing about now.
- */
-export function placeNowOf(first: string | null): { readonly kind: "closure" | "jam" | "disruption" | "roadworks" | "nothing"; readonly status: string; readonly item: string | null } | null {
-  // FS11d (data-steward FS-2026-11-06): a block whose statement rests on an ALWAYS_SHOWN source's data holds it in a
-  // `data-nosnippet` box (`guardNow`), and nothing of it reaches the title or the description, which carry no credit
-  if (first === null || /statusline--unknown/u.test(first) || first.includes("data-nosnippet")) return null;
-  const status = /<p [^>]*statusline[\s\S]*?<\/p>/u.exec(first)?.[0];
-  if (status === undefined) return null;
-  const row = /topitems__row--([a-z]+)">([\s\S]*?)<\/li>/u.exec(first);
-  const kind = row?.[1];
-  // no road row and not green: a warning or a failed read leads the block, and the title does not call that quiet
-  if (row === null && !/statusline--green/u.test(status)) return null;
-  return {
-    kind: kind === "closure" || kind === "jam" || kind === "disruption" || kind === "roadworks" ? kind : "nothing",
-    status: TEXT_OF(status),
-    item: row?.[2] === undefined ? null : TEXT_OF(row[2]),
-  };
-}
-
-/**
- * #1175: a station's rows are its departures, none of them news, so only its lamp says what the title and the description
- * may claim. A station whose reads failed claims nothing.
- */
-export function stationNowOf(first: string | null): { readonly kind: "disruption" | "nothing"; readonly status: string } | null {
-  if (first === null || /statusline--unknown/u.test(first) || first.includes("data-nosnippet")) return null;
-  const status = /<p [^>]*statusline[\s\S]*?<\/p>/u.exec(first)?.[0];
-  if (status === undefined) return null;
-  return { kind: /statusline--green/u.test(status) ? "nothing" : "disruption", status: TEXT_OF(status) };
-}

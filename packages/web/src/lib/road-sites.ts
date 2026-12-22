@@ -5,7 +5,7 @@
  * never folded either (a generic word is no evidence). The site's row is its most severe member (a closure with works
  * is a closure), "in both directions" when its members' directions differ. Pure; the rows come nearest first.
  */
-import type { Situation } from "../blocks/entry.js";
+import { publishedHeadline, type Situation } from "../blocks/entry.js";
 import { codeUnitOrder } from "./text-scan.js";
 
 /** How far apart two items of one site may lie on a road (a long works site's two directions, its ramps). */
@@ -33,14 +33,15 @@ function siteWords(text: string | null): string {
 
 /**
  * The key of the site a situation is part of; null when it is no works, closure or restriction, or its words name no
- * stretch: then it is never folded. On a road the words are the publisher's headline, on a street its description
+ * stretch: then it is never folded. On a road the words are the publisher's headline, or its description where the
+ * publisher gave no headline (a word of ViaFrei's own names no stretch); on a street its description
  * (the place text); a street message with no description is never folded (its headline alone, "Bauarbeiten", is a
  * generic word, no evidence).
  */
 export function roadSiteKey(s: Situation): string | null {
   if (!FOLDED_KINDS.has(s.kind)) return null;
   const road = (s.road ?? "").trim();
-  const words = siteWords(road === "" ? s.description : s.headline);
+  const words = siteWords(road === "" || publishedHeadline(s) === "" ? s.description : s.headline);
   return words === "" ? null : `works|${road}|${words}`;
 }
 

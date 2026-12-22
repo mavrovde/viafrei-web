@@ -8,6 +8,7 @@ import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { creditHtml } from "../src/lib/answer-html.js";
 import register from "../src/generated/register.json" with { type: "json" };
 import { RETRIEVAL_YEAR, datedCredit, shownCredits } from "../src/site/attribution-year.js";
+import { foldSourcesFor } from "../src/lib/fold-credits.js";
 import { appReference } from "./app-reference.js";
 const { RETRIEVAL_YEAR: INGEST_TOKEN, datedAttribution } = await appReference(import.meta.url, "@viafrei/ingest");
 
@@ -41,6 +42,12 @@ describe("the year of retrieval on the site (#804)", () => {
       expect(creditHtml(c!, "en", false, new Date("2026-12-31T23:00:00Z")), id).toMatch(/ 2027 — GeoNutzV/u);
       expect(creditHtml(c!, "en", false, new Date("2026-12-31T23:00:00Z")), id).not.toContain(RETRIEVAL_YEAR);
     }
+  });
+
+  it("a fold's line of publishers says the year too, never the token, for every line of the register", () => {
+    const html = foldSourcesFor("de", catalogue.credits.map((c) => c.id), new Date("2026-12-31T23:00:00Z"));
+    expect(html).not.toContain(RETRIEVAL_YEAR);
+    expect(html).toContain("© Die Autobahn GmbH des Bundes 2027");
   });
 
   it("2.2.6: the sources block finds a dated line on the tiles and prints it dated — never the token, never dropped", () => {

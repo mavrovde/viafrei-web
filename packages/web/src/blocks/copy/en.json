@@ -45,6 +45,7 @@
     "cta": "All stations ({n})"
   },
   "sources": {
+    "old": "As of {t}, may be out of date",
     "credits": "Data: {list}",
     "creditsMore": "Sources and licences"
   },
@@ -184,14 +185,11 @@
       "warning": "Warning"
     },
     "seo": {
-      "title": "{road} Germany: traffic jams, roadworks, map – ViaFrei",
-      "endsLands": "{road} traffic in Germany: live jams, closures and roadworks on a map, planned closures, rest areas, truck stops, EV chargers and the lorry ban.",
       "plain": "{road} traffic in Germany: live jams, closures and roadworks on a map, planned closures, rest areas, truck stops, EV chargers and the lorry ban.",
       "now": "Reported on the {road} now: {counts} ({stand}).",
       "quiet": "Nothing is reported on the {road} right now ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: jams, roadworks, closures now – ViaFrei",
       "plain": "{road} {exit}: closures, jams and roadworks at this junction, live from the motorway operator.",
       "introNow": "At {junction} on the {road}, reported now: {counts} ({stand}).",
       "introQuiet": "At {junction} on the {road}, nothing is reported at the moment ({stand}).",
@@ -297,6 +295,7 @@
         "away": "{km} away"
       },
       "sight": {
+        "word": "Limited sight",
         "autobahnStale": "Limited sight: the Autobahn GmbH reports may be out of date (as of {t})",
         "autobahnMissing": "Limited sight: the Autobahn GmbH reports cannot be read right now"
       }
@@ -987,7 +986,11 @@
       "near": {
         "osm": "Nearby per OpenStreetMap (straight line): {list}",
         "charger": "Nearby (straight line): {list}"
-      }
+      },
+      "stFree": "spaces available",
+      "stFilling": "filling up",
+      "capStatic": "{n} lorry spaces (fixed capacity, not a live figure)",
+      "pctShare": "{p} occupied"
     },
     "stations": {
       "here": "this station",
@@ -1716,9 +1719,6 @@
     "unavailable": "The traffic reports could not be read just now."
   },
   "energy": {
-    "chargingTitle": "{name} in {town}: charging station",
-    "chargingTitleNoTown": "{name}: charging station",
-    "chargingDescription": "Charging station {name}, {address}: every charge point with its plug and power and, where the operator publishes it, its status.",
     "chargingLead": "The charging station with every charge point: plug, power and status, as far as the operator publishes it.",
     "address": "Address",
     "operator": "Operator",
@@ -1738,9 +1738,6 @@
     "staleOnly": "status from {t} — possibly out of date",
     "type2": "Type 2",
     "stand": "as of {t}",
-    "fuelTitle": "{name} in {town}: fuel station",
-    "fuelTitleNoTown": "{name}: fuel station",
-    "fuelDescription": "Fuel station {name}, {address}: address, the last reported fuel prices with their time, charging stations and the motorway junction nearby.",
     "fuelLead": "The fuel station with its address, its last reported prices and what is nearby.",
     "prices": "Fuel prices",
     "loading": "Loading prices …",
@@ -1869,7 +1866,8 @@
     "remember": "Your browser remembers the acceptance on this device.",
     "forget": "Forget my acceptance",
     "accepted": "You have accepted the {terms} (section 2, truck parking).",
-    "notice": "Truck-parking occupancy: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's terms of use, section 2, apply: {url}"
+    "notice": "Truck-parking occupancy: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's terms of use, section 2, apply: {url}",
+    "unread": "The occupancy cannot be read at the moment."
   },
   "pager": {
     "more": "More departures",
@@ -1890,5 +1888,100 @@
     "queued": "Your price request is queued at position {n} and will be sent in about {t} – the provider allows one request a minute.",
     "unavailable": "The prices could not be asked for again just now. This is the last known price with its time.",
     "paused": "Live refresh is paused: our request budget for live refreshes is spent. These are the last stored prices, each with its time."
+  },
+  "heads": {
+    "exit": {
+      "exit": "exit {name}",
+      "interchange": "{name} interchange",
+      "triangle": "{name} interchange",
+      "titles": [
+        "{s}: closures, jams, roadworks now",
+        "{s}: closures, roadworks now",
+        "{s}: closures now"
+      ],
+      "between": "between {a} and {b}",
+      "beside": "next to {a}",
+      "description": "{s}: closures, jams and roadworks in each direction{more}.",
+      "more": ", plus any fuel, charging and parking nearby"
+    },
+    "autobahn": {
+      "title": "{road} Germany: traffic jams, closures, roadworks",
+      "named": "{road} motorway",
+      "description": "{s}: traffic jams, closures and roadworks in each direction{more}.",
+      "more": ", plus rest areas, charging and parking where recorded",
+      "moreShort": ", plus rest areas where recorded",
+      "note": " With time and source."
+    },
+    "place": {
+      "description": "Reported road closures, roadworks and traffic jams in and around {place}{more}.",
+      "more": ", plus fuel, charging, parking and stations nearby",
+      "note": " With time and source."
+    },
+    "road": {
+      "description": "{s}: whether and where this {cls} is closed, with the start and, if reported, the end, plus roadworks and places affected.",
+      "B": "federal road",
+      "L": "state road",
+      "S": "state road"
+    },
+    "charging": {
+      "named": "{name} charging station",
+      "noun": "Charging station",
+      "descNamed": "{name} charging station",
+      "descNoun": "Charging station",
+      "titleTown": "{named} {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} at up to {kw}, {plugs} plug.",
+      "powerPlugsMany": "{charge} at up to {kw}, {plugs} plugs.",
+      "power": "{charge} at up to {kw}.",
+      "plugs": "{plugs} plug.",
+      "plugsMany": "{plugs} plugs.",
+      "none": "location and details of this charging station at a glance.",
+      "slow": "charging",
+      "fast": "fast charging",
+      "and": " and ",
+      "more": "With address, operator and details of the charge points.",
+      "moreNoOperator": "With address and details of the charge points.",
+      "moreNoAddress": "With operator and details of the charge points.",
+      "moreNoAddressNoOperator": "With the details of each charge point, its power and its plugs."
+    },
+    "station": {
+      "named": "{name} station",
+      "titles": [
+        "{s}: departures, platforms, address",
+        "{s}: departures, platforms",
+        "{s}: departures"
+      ],
+      "offerLifts": "departures and arrivals with platform, disruptions, facilities, surroundings and any lifts",
+      "offer": "departures and arrivals with platform, disruptions, facilities and surroundings"
+    },
+    "stop": {
+      "titles": [
+        "{s}: departures, lines, alerts",
+        "{s}: departures, lines",
+        "{s}: departures"
+      ],
+      "near": "{stop} stop near {station}",
+      "alone": "{stop} stop",
+      "offer": "the next departures with line and destination, service alerts and the walk to the station",
+      "offerShort": "the next departures with line and destination and the walk to the station"
+    },
+    "state": {
+      "titles": [
+        "{land} traffic now: jams, closures, motorways",
+        "{land} traffic now: jams, closures"
+      ],
+      "description": "Traffic in {land}{cities}: jams, closures and roadworks on the motorways, weather warnings, bus and rail disruptions.",
+      "cities": ", with {list}",
+      "and": " and "
+    },
+    "fuel": {
+      "named": "{name} fuel station",
+      "noun": "Fuel station",
+      "titleTown": "{named} {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "address, last reported fuel prices with their time and what is nearby.",
+      "offerShort": "last reported fuel prices with their time.",
+      "aroundClock": "Open around the clock."
+    }
   }
 }

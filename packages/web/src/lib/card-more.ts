@@ -314,9 +314,14 @@ function load(d) {
     d.setAttribute("data-state", "done");
     if (d.getAttribute("data-all")) openAll(body);
     else {
-      var first = body.querySelector("li, tr.pcard__dep");
+      // the page's own rows this line kept are shown before the step's: the reader goes on at the first of them
+      // (a phone's own first page is shorter; rows a map's mark has shown already, \`is-shown\`, are not new)
+      var list = d.previousElementSibling;
+      var phone = d.getAttribute("data-loaded-ph") && window.matchMedia && matchMedia("(max-width: 600px)").matches;
+      var kept = list && !list.classList.contains("is-shown") ? list.querySelector(phone ? ":scope > .pcard__ph" : ":scope > .pcard__rest") : null;
+      var first = kept || body.querySelector("li, tr.pcard__dep");
       if (first) { first.setAttribute("tabindex", "-1"); first.focus(); }
-      say(d.getAttribute("data-loaded"));
+      say(d.getAttribute(phone ? "data-loaded-ph" : "data-loaded"));
     }
     try { document.dispatchEvent(new CustomEvent("vf:loaded")); } catch (e) {}
     var bad = d.nextElementSibling;
@@ -340,7 +345,7 @@ function load(d) {
   });
 }
 function openAll(root) {
-  Array.prototype.forEach.call(root.querySelectorAll("details.pager"), function (d) { d.setAttribute("data-all", "1"); if (!d.open) d.open = true; });
+  Array.prototype.forEach.call(root.querySelectorAll("details.pager, details.pcard__more--rows"), function (d) { d.setAttribute("data-all", "1"); if (!d.open) d.open = true; });
 }
 document.addEventListener("change", function (e) {
   var t = e.target;
@@ -362,7 +367,7 @@ export function cardPagerScript(): string {
 }
 
 /** Whether a fragment carries a pager fold of a card's list (a stop's departures fold, #938 E1, is not one). */
-export const carriesPager = (html: string): boolean => /class="pcard__more pager"(?! data-deps)/u.test(html);
+export const carriesPager = (html: string): boolean => /class="pcard__more(?: pcard__more--rows)? pager"(?! data-deps)/u.test(html);
 
 /**
  * #938 E1: whether a fragment carries the "more" fold under a stop's departures. The pager script loads it, but only a
