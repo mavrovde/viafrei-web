@@ -169,8 +169,9 @@
     {
       "name": "api_catalogue_stations",
       "queryId": "6273439437714430214",
-      "calls": 1,
-      "execMs": 125.920397
+      "calls": 115,
+      "execMs": 12625,
+      "from": "2026-12-20T08:53:20Z"
     },
     {
       "name": "api_catalogue_stop_stations",
@@ -1128,8 +1129,9 @@
     {
       "name": "api_parking_corridor",
       "queryId": "-1910969654111473925",
-      "calls": 0,
-      "execMs": 0
+      "calls": 957,
+      "execMs": 151570.5,
+      "from": "2026-12-20T08:53:20Z"
     },
     {
       "name": "api_parking_corridor_sites",
@@ -1450,8 +1452,9 @@
     {
       "name": "api_poi_match_bigrams",
       "queryId": "-7805412929268401979",
-      "calls": 6,
-      "execMs": 121.47330600000001
+      "calls": 31,
+      "execMs": 710.2,
+      "from": "2026-12-20T08:53:20Z"
     },
     {
       "name": "api_point_in_germany",

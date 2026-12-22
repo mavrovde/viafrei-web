@@ -1,0 +1,8 @@
+{
+  "statements": {
+    "api_charging_near": {
+      "maxMs": 25,
+      "basis": "viafrei-api 2.20.0's budget, kept: 2.21.0's text measured 19.8 ms per call over 5,110 calls (2026-12-22), and three times that would let a doubling pass"
+    }
+  }
+}

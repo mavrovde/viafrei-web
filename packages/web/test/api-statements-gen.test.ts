@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BUDGETS_FILE, rulesOf } from "../scripts/api-plan-gate.js";
 import {
-  FACTOR, FIXTURES, MAPPER_DIR, generate, FLOOR_MS, MIN_CALLS, NO_STATEMENTS, PLACE_CARDS, carryRead, collectInputs, deriveBudgets, placePageStatements, render, routesOf, trimRead,
+  FACTOR, FIXTURES, MAPPER_DIR, generate, FLOOR_MS, MIN_CALLS, NO_STATEMENTS, PLACE_CARDS, carryRead, collectInputs, deriveBudgets, withCaps, type Caps, placePageStatements, render, routesOf, trimRead,
   backgroundBudget, resolveSuccessors, withAcceptedScans, type AcceptedScansFixture, type Background, type Inputs, type Read, type Successors,
 } from "../scripts/api-statements-gen.js";
 
@@ -20,7 +20,7 @@ describe("the committed budgets", () => {
     const inputs = fixture<Inputs>("inputs.json");
     const r = fixture<Read>("read.json");
     const succ = fixture<Successors>("successors.json");
-    expect(render(withAcceptedScans(deriveBudgets(inputs, r, fixture<Background>("background.json"), succ), inputs, fixture<AcceptedScansFixture>("accepted-scans.json"), r))).toBe(
+    expect(render(withAcceptedScans(withCaps(deriveBudgets(inputs, r, fixture<Background>("background.json"), succ), fixture<Caps>("caps.json")), inputs, fixture<AcceptedScansFixture>("accepted-scans.json"), r))).toBe(
       readFileSync(BUDGETS_FILE, "utf8"),
     );
   });
@@ -76,7 +76,7 @@ describe("the derivation", () => {
   it("the comment names the read's own source, and the statements carried from an earlier read", () => {
     const r = { ...read([["api_x", 1, 1]]), source: "a psql read" };
     const c = deriveBudgets({ api: "v9.9.9", endpoints: {} }, { ...r, statements: [{ ...r.statements[0]!, from: "2026-12-01T00:00:00Z" }] }).$comment as string;
-    expect(c).toContain("(2026-12-17T09:17:51Z to 2026-12-17T09:22:51Z, a psql read): 1 statement(s) whose queryId is unchanged keep the figures of an earlier read (their from in read.json); a statement");
+    expect(c).toContain("(2026-12-17T09:17:51Z to 2026-12-17T09:22:51Z, a psql read): 1 statement(s) whose queryId is unchanged, or whose new text ran too seldom to be measured, keep the figures of an earlier read (their from in read.json); a statement");
   });
   it("writes the map's API version as $api", () => {
     expect(deriveBudgets({ api: "v9.9.9", endpoints: {} }, read([])).$api).toBe("v9.9.9");
@@ -274,7 +274,7 @@ describe("carryRead: figures follow the statement's text, not the API version", 
   ] };
   const next: Read = { ...read([]), statements: [
     { name: "api_same", queryId: "1", calls: 9, execMs: 900 },
-    { name: "api_changed", queryId: "3", calls: 9, execMs: 900 },
+    { name: "api_changed", queryId: "3", calls: 90, execMs: 900 },
     { name: "api_unknown", queryId: null, calls: 9, execMs: 900 },
     { name: "api_older", queryId: "4", calls: 9, execMs: 900 },
     { name: "api_new", queryId: "5", calls: 9, execMs: 900 },
@@ -282,7 +282,7 @@ describe("carryRead: figures follow the statement's text, not the API version", 
   it("an unchanged queryId keeps the prior figures and their from; a changed, unknown or new one takes the new read's", () => {
     expect(carryRead(prior, next)).toEqual({ ...next, statements: [
       { name: "api_same", queryId: "1", calls: 100, execMs: 50, from: "2026-12-01T00:00:00Z" },
-      { name: "api_changed", queryId: "3", calls: 9, execMs: 900 },
+      { name: "api_changed", queryId: "3", calls: 90, execMs: 900 },
       { name: "api_unknown", queryId: null, calls: 9, execMs: 900 },
       { name: "api_older", queryId: "4", calls: 7, execMs: 7, from: "2026-11-01T00:00:00Z" },
       { name: "api_new", queryId: "5", calls: 9, execMs: 900 },
@@ -290,6 +290,26 @@ describe("carryRead: figures follow the statement's text, not the API version", 
   });
   it("no prior read: the new one as it is", () => {
     expect(carryRead(null, next)).toBe(next);
+  });
+
+  it("a changed text the new read holds too few calls of keeps its measured figures: no budget is loosened unmeasured", () => {
+    const at = (from: string) => ({ seconds: 300, from, to: from });
+    const prior: Read = { window: at("2026-12-20T00:00:00Z"), statements: [{ name: "api_few", queryId: "1", calls: 31, execMs: 710 }, { name: "api_many", queryId: "2", calls: 31, execMs: 710 }, { name: "api_never", queryId: "3", calls: 2, execMs: 9 }] };
+    const next: Read = { window: at("2026-12-22T00:00:00Z"), statements: [{ name: "api_few", queryId: "11", calls: 29, execMs: 9000 }, { name: "api_many", queryId: "12", calls: 30, execMs: 9000 }, { name: "api_never", queryId: "13", calls: 1, execMs: 5 }] };
+    expect(carryRead(prior, next, 30).statements).toEqual([
+      { name: "api_few", queryId: "11", calls: 31, execMs: 710, from: "2026-12-20T00:00:00Z" },
+      next.statements[1],
+      next.statements[2],
+    ]);
+  });
+
+  it("a cap holds a budget under every endpoint, loosens none, and refuses a name no endpoint lists", () => {
+    const b = { "/v1/a": { statements: { api_x: { execMsPerCall: 60 }, api_y: { execMsPerCall: 60 } } }, "/v1/b": { statements: { api_x: { execMsPerCall: 9 } } } };
+    const capped = withCaps(b, { statements: { api_x: { maxMs: 25, basis: "b" } } });
+    expect(capped["/v1/a"]).toEqual({ statements: { api_x: { execMsPerCall: 25 }, api_y: { execMsPerCall: 60 } } });
+    expect(capped["/v1/b"]).toEqual(b["/v1/b"]);
+    expect(withCaps(b, null)).toBe(b);
+    expect(() => withCaps(b, { statements: { api_z: { maxMs: 25, basis: "b" } } })).toThrow(/cap api_z: no endpoint lists it/u);
   });
 });
 
@@ -383,7 +403,7 @@ describe("the run", () => {
       tempFile: (n) => `/tmp/x/${n}`,
       endpoints: () => ["/v1/fuel"],
     });
-    expect(r).toEqual({ code: 0, out: "api-statements.json: 1 endpoint(s) from viafrei-api v1.2.3; 0 statement(s) keep an earlier read's figures (queryId unchanged)" });
+    expect(r).toEqual({ code: 0, out: "api-statements.json: 1 endpoint(s) from viafrei-api v1.2.3; 0 statement(s) keep an earlier read's figures" });
     expect(calls).toEqual([
       ["go", ["run", ".", "/api", "/tmp/x/names.json", "registerFuel", "registerWeather", "registerPlaceCards", "registerPressure"], MAPPER_DIR],
       ["git", ["describe", "--tags"], "/api"],
@@ -405,7 +425,7 @@ describe("the run", () => {
       tempFile: (n) => `/tmp/x/${n}`,
       endpoints: () => ["/v1/fuel"],
     });
-    expect(again.out).toBe("api-statements.json: 1 endpoint(s) from viafrei-api v1.3.0; 1 statement(s) keep an earlier read's figures (queryId unchanged)");
+    expect(again.out).toBe("api-statements.json: 1 endpoint(s) from viafrei-api v1.3.0; 1 statement(s) keep an earlier read's figures");
     expect(JSON.parse(written[join(FIXTURES, "read.json")]!).statements).toEqual([{ name: "api_fuel", queryId: "11", calls: 40, execMs: 400, from: "2026-12-17T09:17:51Z" }]);
     expect(JSON.parse(written[BUDGETS_FILE]!)["/v1/fuel"]).toEqual({ statements: { api_fuel: { execMsPerCall: 300 } } });
     expect(JSON.parse(written[BUDGETS_FILE]!).$api).toBe("v1.3.0");

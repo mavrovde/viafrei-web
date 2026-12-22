@@ -8,7 +8,7 @@
       "queryId": "-7805412929268401979",
       "kind": "never-executed",
       "why": "a guarded branch, never executed",
-      "evidence": "v2.21.0 (the row rule's own-key test in a coalesce, nothing else in the text), generic plan: never executed for the name-only, name+place, near and two-letter shapes"
+      "evidence": "v2.21.0 (the row rule's own-key test in a coalesce, nothing else in the text), generic plan, 2026-12-22: the scan is never executed (0 buffers, 0 ms) in any shape; in total name-only 'apotheke' 11,091 buffers, 504 ms; name+place 'apotheke' in Potsdam 176 buffers, 19.6 ms; 'apotheke' within 2 km of a point 594 buffers, 100 ms; two letters 'dm' 6,415 buffers, 163 ms"
     },
     {
       "statement": "api_feeding_holdings",
@@ -72,7 +72,7 @@
       "queryId": "-777539929422937048",
       "kind": "rare",
       "why": "a rare full scan: the name-match branch normalises every line name (47 of 37,270 rows kept)",
-      "evidence": "v2.14.1 (text unchanged), generic plan, args 'S1' and the transit families: the exists branch reads 1 row, 1 buffer; the name-match branch keeps 47 of 37,270 rows (37,223 removed), 388 buffers, 47.7 ms in total, mostly regexp_replace per row; pg_stat_statements since 2026-11-14: 18 calls, mean 45 ms. Re-measured on v2.21.0 (the row rule's own-key test in a coalesce, nothing else in the text), same args: the same plan and the same pages read as the v2.14.1 text run beside it, the times the same",
+      "evidence": "v2.14.1 (text unchanged), generic plan, args 'S1' and the transit families: the exists branch reads 1 row, 1 buffer; the name-match branch keeps 47 of 37,270 rows (37,223 removed), 388 buffers, 47.7 ms in total, mostly regexp_replace per row; pg_stat_statements since 2026-11-14: 18 calls, mean 45 ms. Re-measured on v2.21.0, 2026-12-22 (the row rule's own-key test in a coalesce, nothing else in the text), same args: the name-match branch keeps 50 of 37,804 rows, 398 buffers in total, five runs 46 to 89 ms (median 65); the text before it, run in turn with it, 398 buffers, 44 to 114 ms (median 53)",
       "basis": "18 calls from 2026-11-14 to 2026-12-17 (pg_stat_statements; about 0.5 a day), 0 calls in 26 probe windows",
       "removedBy": "an expression index on the normalised line name (offered for viafrei-database#187); accepted as rare until then (coordinator, 2026-12-17)"
     }
