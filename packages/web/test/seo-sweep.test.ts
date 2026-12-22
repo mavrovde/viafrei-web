@@ -210,9 +210,9 @@ describe("3. the sitemaps list exactly the pages that answer 200 (#1020)", () =>
   it("robots.txt names every sitemap and keeps the fuel pages — no longer the place pages (#1065) — off the corpus crawlers", () => {
     const txt = robotsTxt();
     // every sitemap the site serves, spelt out here rather than read from ALL_SITEMAPS, so a file dropped from that list is red
-    // #49: de and en only; since the owner's order of 2026-12-21 the charging kind indexes too (each an
+    // #49: de and en only; since the owner's order of 2026-12-21 the charging and stop kind indexes too (each an
     // index of its numbered parts, which robots.txt does not name)
-    const served = ["/sitemap-index.xml", "/sitemap.xml", "/sitemap-places.xml", ...(["de", "en"] as const).flatMap((l) => [`/sitemap-places-${l}.xml`, `/sitemap-motorways-${l}.xml`, `/sitemap-exits-${l}.xml`, `/sitemap-stations-${l}.xml`, `/sitemap-roads-${l}.xml`, `/sitemap-states-${l}.xml`, `/sitemap-charging-${l}.xml`, `/sitemap-fuel-${l}.xml`])];
+    const served = ["/sitemap-index.xml", "/sitemap.xml", "/sitemap-places.xml", ...(["de", "en"] as const).flatMap((l) => [`/sitemap-places-${l}.xml`, `/sitemap-motorways-${l}.xml`, `/sitemap-exits-${l}.xml`, `/sitemap-stations-${l}.xml`, `/sitemap-roads-${l}.xml`, `/sitemap-states-${l}.xml`, `/sitemap-charging-${l}.xml`, `/sitemap-fuel-${l}.xml`, `/sitemap-stops-${l}.xml`])];
     for (const s of served) expect(txt).toContain(`Sitemap: ${SITE_ORIGIN}${s}\n`);
     // owner ruling 2026-12-21 (supersedes #1167 S1): the fuel kind index in de and en and in no other language; the fuel
     // pages themselves stay off the corpus crawlers below

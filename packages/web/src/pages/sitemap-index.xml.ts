@@ -3,7 +3,7 @@
  * #1025 the exit files' lastmod is the newest day of the exit register, read with the sitemaps' deadline; a register
  * that does not answer leaves them the exit template's day; the station files' (#1041) likewise from the station list.
  * Since #49 it names the indexable languages' files only (de, en: `SITEMAP_LANGS` in `site/sitemaps.ts`). Since the owner's
- * order of 2026-12-21 it names every PART of the charging and fuel files directly (`lib/sitemap-parts.ts`), never
+ * order of 2026-12-21 it names every PART of the charging, fuel and stop files directly (`lib/sitemap-parts.ts`), never
  * their kind indexes: an index may not nest another. A kind whose total this process never read is left out until it is.
  */
 import type { APIRoute } from "astro";
