@@ -12,6 +12,8 @@ import { withAgentClass } from "../src/lib/agent-class.js";
 import { placeCardsPlaceholder } from "../src/lib/place-first.js";
 import { itemHtml } from "../src/blocks/site-search.js";
 import { cellKey } from "../src/location/ladder.js";
+import { islandLoader } from "../src/location/island.js";
+import { fillScript } from "../src/lib/fill.js";
 import { setLogSink } from "../src/lib/log.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
@@ -34,6 +36,10 @@ const NOT_A_PAGE: Readonly<Record<string, Record<string, string>>> = {
   "a navigation's headers": { "user-agent": BROWSER, "sec-fetch-site": "same-origin", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" },
   "one header only, of a wrong value": { "user-agent": BROWSER, "sec-fetch-site": "none" },
   "a prefetch without fetch metadata": { ...OLD, "sec-purpose": "prefetch" },
+  "a prefetch": { ...SCRIPT, "sec-purpose": "prefetch" },
+  "a prerendering page": { ...SCRIPT, "sec-purpose": "prefetch;prerender" },
+  "a declared automation with a script's headers": { ...SCRIPT, "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0 Safari/537.36" },
+  "a crawler's agent with a script's headers": { ...SCRIPT, "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" },
   "a crawler's agent without headers": { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" },
   "a declared automation without headers": { "user-agent": "Mozilla/5.0 HeadlessChrome/131.0" },
 };
@@ -76,8 +82,6 @@ describe("a request from a page of this site, by its shape", () => {
     expect(asksFromPage(asking(SCRIPT))).toBe(true);
     expect(asksFromPage(asking({ ...SCRIPT, "sec-fetch-mode": "same-origin" }))).toBe(true);
     expect(asksFromPage(asking(OLD))).toBe(true);
-    // a headless browser's page and a rendering crawler's send the headers: their pages keep filling, as before
-    expect(asksFromPage(asking({ ...SCRIPT, "user-agent": "Mozilla/5.0 HeadlessChrome/131.0" }))).toBe(true);
     for (const [name, h] of Object.entries(NOT_A_PAGE)) expect(asksFromPage(asking(h)), name).toBe(false);
     expect(asksFromPage({ ...asking(SCRIPT), method: "PUT" })).toBe(false);
   });
@@ -245,5 +249,39 @@ describe("POST /fragment/motorway-around reads only what it may", () => {
     expect((await around({}, { at, ...signedAsk(PLACE_KEY_SCOPE, [at]) })).status).toBe(200);
     expect((await around({}, { at, ...signedAsk(PLACE_KEY_SCOPE, [at]) })).asked).toContain("51.31001");
     expect(await around({}, { at, ...signedAsk(PLACE_FILL_SCOPE, ["de", at, "0"]) })).toMatchObject({ status: 403, reads: 0 });
+  });
+});
+
+describe("a prerendering page asks nothing until it is activated", () => {
+  type Doc = { prerendering: boolean; hidden: boolean; added: string[]; fire: Record<string, () => void>; addEventListener(n: string, f: () => void): void; currentScript: null; createElement(): Record<string, unknown>; head: { appendChild(): void } };
+  const doc = (prerendering: boolean): Doc => {
+    const d: Doc = { prerendering, hidden: true, added: [], fire: {}, addEventListener: (n, f) => void (d.fire[n] = f), currentScript: null, createElement: () => ({}), head: { appendChild: () => void d.added.push("script") } };
+    return d;
+  };
+
+  it("the filler starts on `prerenderingchange`, not before", () => {
+    const d = doc(true);
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped script is the point
+    new Function("window", fillScript())({ document: d });
+    expect(Object.keys(d.fire)).toEqual(["prerenderingchange"]);
+  });
+
+  it("the island's file is asked for on `prerenderingchange`, not before; a page that is not prerendering asks at once", () => {
+    const cfg = { lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never, cell: { lat: 0, lon: 0 } } as const;
+    const run = (d: Doc): { vfIslandP?: Promise<unknown> } => {
+      const w: { vfIslandP?: Promise<unknown>; vfIsland: () => void } = { vfIsland: () => undefined };
+      // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped script is the point
+      new Function("window", "document", "setTimeout", islandLoader(cfg))(w, d, (f: () => void) => f());
+      w.vfIslandP?.catch(() => undefined);
+      return w;
+    };
+    const pre = doc(true);
+    run(pre);
+    expect([Object.keys(pre.fire), pre.added]).toEqual([["prerenderingchange"], []]);
+    pre.fire["prerenderingchange"]?.();
+    expect(pre.added).toEqual(["script"]);
+    const shown = doc(false);
+    run(shown);
+    expect([Object.keys(shown.fire), shown.added]).toEqual([[], ["script"]]);
   });
 });

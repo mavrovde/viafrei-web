@@ -244,5 +244,7 @@ export function fillScript(): string {
   // #1239: and the moment a tile stops making the visitor wait (`TILE_SHOW_BY_MS`)
   // and the fill's waits, the same settings the fill route answers with (`lib/fuel-refresh.ts`)
   const waitsMs = { minMs: SETTINGS.fuelFillMinMs, maxMs: SETTINGS.fuelFillMaxMs, retryMs: SETTINGS.fuelFillRetryMs };
-  return `(${panelFill.toString()})(window, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)}, ${String(TILE_SHOW_BY_MS)}, ${JSON.stringify(waitsMs)});`;
+  // A prerendering page asks nothing (its requests are refused as a prerender's, `lib/fragment-ask.ts`): the filler
+  // starts when the page is activated, so the person who then sees it gets the cards.
+  return `(w=>{const go=()=>(${panelFill.toString()})(w, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)}, ${String(TILE_SHOW_BY_MS)}, ${JSON.stringify(waitsMs)});w.document.prerendering?w.document.addEventListener("prerenderingchange",go,{once:true}):go()})(window);`;
 }

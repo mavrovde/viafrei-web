@@ -210,19 +210,14 @@ export function asksWithoutFetchMetadata(req: AskingRequest): boolean {
 }
 
 /**
- * A fragment request from a page of this site, by its shape alone: a script's same-origin fetch (`Sec-Fetch-Site:
- * same-origin`, `Sec-Fetch-Dest: empty`, a cors or same-origin mode), or a browser's request with no fetch metadata
- * at all (`asksWithoutFetchMetadata`). A present header of another value is neither.
- * Unlike `personAsks` it does not read the agent of a request that carries the headers: the routes that use it
- * (`lib/fragment-ask.ts`) answered every client before, a rendering crawler's and a headless browser's page included,
- * and their guard is the limit on what may be asked, not who asks. It starts no provider request: the fuel refresh
- * keeps `fragmentAsks`.
+ * A fragment request from a person's page of this site: the person gate (`personAsks`: a script's same-origin fetch,
+ * no crawler's or declared automation's agent, no prefetch or prerender), or the same from a browser that sends no
+ * fetch metadata at all (`asksWithoutFetchMetadata`). A present header of another value is neither. The gate of the
+ * fuel fragments, so a program passes no more easily here than there. It starts no provider request: the fuel
+ * refresh keeps `fragmentAsks`.
  */
 export function asksFromPage(req: AskingRequest): boolean {
-  const h = req.headers;
-  if (req.method !== "GET" && req.method !== "POST") return false;
-  if (h.get("sec-fetch-site") === "same-origin" && h.get("sec-fetch-dest") === "empty" && FETCH_MODES.has(h.get("sec-fetch-mode") ?? "")) return true;
-  return asksWithoutFetchMetadata(req);
+  return personAsks(req, "fragment") || asksWithoutFetchMetadata(req);
 }
 
 /** The island's fragment request: a person on this origin's page AND one of the known ways a place was obtained (never `held`). */

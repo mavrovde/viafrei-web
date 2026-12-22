@@ -1432,6 +1432,7 @@ export function islandLoader(cfg: IslandConfig): string {
     `const load=()=>new Promise((ok,no)=>{const s=d.createElement("script");s.src=${JSON.stringify(src)};if(n)s.nonce=n;s.onload=ok;s.onerror=()=>no(new Error("island file failed: "+s.src));d.head.appendChild(s)});` +
     `const go=()=>{w.vfIslandP=w.vfIslandP||load().catch(load);` +
     `w.vfIslandP.then(()=>w.vfIsland(w,c,w.vfRetry,${JSON.stringify(RETRY_WAITS_MS)}),e=>setTimeout(()=>{throw e},0))};` +
-    `if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`
+    // a prerendering page asks nothing: the island runs when the page is activated (its requests would be refused as a prerender's)
+    `if(d.prerendering)d.addEventListener("prerenderingchange",go,{once:true});else if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`
   );
 }
