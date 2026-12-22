@@ -70,9 +70,9 @@ describe("each setting", () => {
       expect(s.doc.length, k).toBeGreaterThan(10);
     }
     expect(readSettings({})).toEqual(SETTING_DEFAULTS);
-    // the suite's setup turns WEB_PLACE_CARDS_LATER, WEB_PLACE_PAGE_CARDS_LATER and WEB_TOWN_CARDS off (`api-env-setup.ts`): the settings a test process sets, read per request
-    expect({ ...SETTINGS, placeCardsLater: SETTING_DEFAULTS.placeCardsLater, placePageCardsLater: SETTING_DEFAULTS.placePageCardsLater, townCards: SETTING_DEFAULTS.townCards }).toEqual(SETTING_DEFAULTS);
-    expect([process.env["WEB_PLACE_CARDS_LATER"], process.env["WEB_PLACE_PAGE_CARDS_LATER"], process.env["WEB_TOWN_CARDS"]]).toEqual(["0", "0", "0"]);
+    // the suite's setup turns WEB_PLACE_CARDS_LATER and WEB_TOWN_CARDS off (`api-env-setup.ts`): the settings a test process sets, read per request
+    expect({ ...SETTINGS, placeCardsLater: SETTING_DEFAULTS.placeCardsLater, townCards: SETTING_DEFAULTS.townCards }).toEqual(SETTING_DEFAULTS);
+    expect([process.env["WEB_PLACE_CARDS_LATER"], process.env["WEB_TOWN_CARDS"]]).toEqual(["0", "0"]);
   });
 
   it.each(KEYS)("%s: an override is read, and a value out of range or not a number is refused naming its variable", (k) => {
@@ -89,7 +89,7 @@ describe("each setting", () => {
 // the settings whose default 0 is today's behaviour (off): their bound is named, as no tenfold of 0 is one. The stale
 // shelf at most 128 MiB (a third of a 384 MiB old space), the timing line a switch, its minimum at most a minute, the
 // late hold's gate (LCP 3) every late-sheet page type's bit
-const OFF_BY_DEFAULT_MAX: Partial<Record<SettingKey, number>> = { apiCacheStaleShelfBytes: 134_217_728, pageTimingLine: 1, townCards: 1, pageTimingMinMs: 60_000, lateHoldGatePages: 63 };
+const OFF_BY_DEFAULT_MAX: Partial<Record<SettingKey, number>> = { apiCacheStaleShelfBytes: 134_217_728, pageTimingLine: 1, townCards: 1, placePageCardsLater: 1, pageTimingMinMs: 60_000, lateHoldGatePages: 63 };
 
 describe("the ranges are plausible", () => {
   it("about a tenth to ten times each default (a fraction at most 1), or the bound named for it", () => {

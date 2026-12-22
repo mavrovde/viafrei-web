@@ -48,14 +48,20 @@ export const PLACE_PAGE_CARDS_MS = SETTINGS.placePageCardsMs;
 const PLACE_INDEX_RESERVE_MS = SETTINGS.placeIndexReserveMs;
 
 /**
- * Owner 2026-12-22: a place page's cards are read in the BROWSER for everyone but a verified search engine or AI
+ * Behind a switch that is OFF by default (`WEB_PLACE_PAGE_CARDS_LATER` 0: every document waits for its cards, as before).
+ * With it on (owner 2026-12-22), a place page's cards are read in the BROWSER for everyone but a verified search engine or AI
  * assistant, as an object page's are since 2026-12-21 (`lib/place-cards-later.ts` `cardsLater`: the same decision, the
  * request's class `search` keeps the cards in its document). The document then waits for the place's own read alone
  * (its overview: the name, the head) and carries the cards' placeholder, which the page's filler fetches whole from
  * `/fragment/place`, the road a place page's late cards have taken since #1166 (`placeFill`). Before, every place page
  * waited `PLACE_PAGE_CARDS_MS` for its cards and three in four answered the placeholder anyway (prod 2026-12-22: 76 %
- * of place pages ended at 1,250 to 1,750 ms). `WEB_PLACE_PAGE_CARDS_LATER` 0 is the rollback. Read per request
- * (`readSetting`), so the switch is the process environment's at that moment.
+ * of place pages ended at 1,250 to 1,750 ms). Read per request (`readSetting`), so the switch is the process
+ * environment's at that moment.
+ *
+ * Why it is off (the browser round of 2026-12-22): the filler was built for the rare late render, and the page it
+ * leaves is not the whole page: the first block the layout lifts under the H1 (the lamp, the sentence, the jump
+ * links) stays inside the filled section, the desktop fold does not run on the filled cards, the visitor's own place
+ * pill is renamed to the page's town (`vf:filled`), and a reader without script gets no cards and no Ampel.
  *
  * Only a page whose overview named the place takes this road (`resolvePlacePageStreamed`). An overview that is late,
  * failed or a 404 is `resolvePlacePage`'s to answer, as before: the 404 page, the name lookup, or the late placeholder.

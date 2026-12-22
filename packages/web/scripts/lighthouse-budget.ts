@@ -33,7 +33,7 @@ import lighthouse from "lighthouse";
 import { chromium } from "playwright";
 import { startGzipFront } from "../e2e/gzip-front.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
-import { startShell, VISITOR_PLACE_CARDS } from "../e2e/server.js";
+import { startShell } from "../e2e/server.js";
 import { median, RUNS } from "./lighthouse.js";
 
 /** The issue's pages; `EXIT` is resolved from the A7 page's first junction link at run time. */
@@ -283,7 +283,7 @@ async function main(argv: readonly string[]): Promise<number> {
   const shellPort = 18_969;
   const plantPort = 18_968;
   const api = await startApiStandIn();
-  const shell = await startShell(shellPort, { ...VISITOR_PLACE_CARDS, VIAFREI_API_URL: api.url });
+  const shell = await startShell(shellPort, { VIAFREI_API_URL: api.url });
   const planted = plant === null ? null : await startPlantFront(plantPort, shellPort, plant);
   const front = await startGzipFront(port, planted === null ? shellPort : plantPort);
   // --disable-dev-shm-usage: a container's /dev/shm is 64 MB, and Chrome without it dies before its DevTools port answers

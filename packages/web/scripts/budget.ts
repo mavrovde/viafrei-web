@@ -82,7 +82,7 @@ import { startApiStandIn, type ApiStandIn } from "../e2e/api-stand-in.js";
 import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub, type McpStub } from "../test/mcp-stub.js";
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG, AUTOHOF_POINTS } from "../e2e/energy-autohof.js";
 import { energyPath } from "../src/site/energy.js";
-import { startShell, VISITOR_PLACE_CARDS } from "../e2e/server.js";
+import { startShell } from "../e2e/server.js";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -156,7 +156,7 @@ export function motorwayPlan<L extends string>(langs: readonly L[]): readonly { 
  * too — without `VF_MOTORWAY_AROUND` the motorway page carries no "around you" block, and the gate weighed a page
  * production does not serve. `test/budget.test.ts` holds this equal to the compose file.
  */
-export const SHELL_SWITCHES: Readonly<Record<string, string>> = { VF_MOTORWAY_AROUND: "1", ...VISITOR_PLACE_CARDS };
+export const SHELL_SWITCHES: Readonly<Record<string, string>> = { VF_MOTORWAY_AROUND: "1" };
 
 /** #1064: each motorway card's entry count, read off its header (`<data class="mwk__n" value=N>`); a card with no count is absent. */
 export function motorwayCards(html: string): Readonly<Record<string, number>> {
@@ -349,24 +349,6 @@ const CARDS_FRAMES = /<section class="place place--later"[^>]*\bdata-vf-cards="(
 /** How a person's page script asks the cards: same-origin, cors, empty destination, a browser's agent. */
 const PERSON_FETCH = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty", accept: "text/html" } as const;
 
-/** A place page's cards as their placeholder (`lib/fill.ts` `placeFill`, `lib/place-page.ts`), and the body its filler posts. */
-const PLACE_PLACEHOLDER = /<div class="place-fill place-fill--loading is-loading"[^>]*\bdata-vf-fill="\/fragment\/place" data-vf-body="([^"]+)"[^>]*>[\s\S]*?<\/div>/u;
-const unesc = (s: string): string => s.replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
-
-/**
- * A visitor's place page (owner 2026-12-22, `WEB_PLACE_PAGE_CARDS_LATER`): its document carries the cards' placeholder,
- * and the page's filler posts the placeholder's body to `/fragment/place` and puts the answer in its place. Weighed as
- * that, as an object page is below. An answer without the cards refuses the measure.
- */
-async function placeFilled(base: string, doc: string): Promise<{ readonly html: string; readonly extraGzip: number } | null> {
-  const m = PLACE_PLACEHOLDER.exec(doc);
-  if (m === null) return null;
-  const res = await fetch(`${base}/fragment/place`, { method: "POST", headers: { ...PERSON_FETCH, "content-type": "application/json" }, body: unesc(m[1]!) });
-  const cards = await res.text();
-  if (res.status !== 200 || !/^<(?:section class="place" id="place-cards"|div class="place-fill" )/u.test(cards) || !cards.includes('<article class="pcard')) throw new Error(`the place's fragment answered ${String(res.status)} without the cards`);
-  return { html: doc.replace(PLACE_PLACEHOLDER, () => cards), extraGzip: gzipSync(cards).length };
-}
-
 /**
  * The page a person ends with: an object page's document carries its around cards' frames, and its script asks the
  * cards (`/fragment/place-cards`) and swaps them in. Measured as that: the document with the cards in place of their
@@ -375,7 +357,7 @@ async function placeFilled(base: string, doc: string): Promise<{ readonly html: 
  */
 export async function personPage(base: string, doc: string): Promise<{ readonly html: string; readonly extraGzip: number }> {
   const m = CARDS_FRAMES.exec(doc);
-  if (m === null) return (await placeFilled(base, doc)) ?? { html: doc, extraGzip: 0 };
+  if (m === null) return { html: doc, extraGzip: 0 };
   const res = await fetch(`${base}/fragment/place-cards?${m[1]!.replaceAll("&amp;", "&")}`, { headers: PERSON_FETCH });
   const cards = await res.text();
   if (res.status !== 200 || !cards.startsWith('<section class="place" id="place-cards"')) throw new Error(`the cards' fragment answered ${String(res.status)} without the cards`);

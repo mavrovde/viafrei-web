@@ -190,7 +190,7 @@ describe("the page line's aggregates over its reads", () => {
 });
 
 let mocks: ApiMock[] = [];
-// production's switches (the suite's own setup turns both off: `api-env-setup.ts`)
+// the object pages' production switch (the suite's own setup turns it off: `api-env-setup.ts`), and the place page's switch on
 beforeEach(() => {
   vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
   // an object page leaves its cards to the browser only while it can sign their query (`cardsLater`)
@@ -262,8 +262,9 @@ describe("a place page's cards are read in the browser for everyone but a verifi
     expect(timing.stages).toBe(2);
   });
 
-  it("switched off (WEB_PLACE_PAGE_CARDS_LATER 0, the rollback), a person's document reads its cards as before", async () => {
-    expect(SETTING_SPECS.placePageCardsLater).toMatchObject({ env: "WEB_PLACE_PAGE_CARDS_LATER", def: 1, min: 0, max: 1 });
+  it("switched off (WEB_PLACE_PAGE_CARDS_LATER 0, the default), a person's document reads its cards as before", async () => {
+    // off by default: the filled page is not the whole page yet (`lib/place-page.ts`)
+    expect(SETTING_SPECS.placePageCardsLater).toMatchObject({ env: "WEB_PLACE_PAGE_CARDS_LATER", def: 0, min: 0, max: 1 });
     expect(withAgentClass(null, placeCardsInBrowser)).toBe(true);
     expect(withAgentClass("search", placeCardsInBrowser)).toBe(false);
     vi.stubEnv("WEB_PLACE_PAGE_CARDS_LATER", "0");

@@ -1,7 +1,6 @@
 /**
  * Owner 2026-12-22 (a full page within one second) against the REAL built shell and the API stand-in, with the
- * production switch on (`WEB_PLACE_PAGE_CARDS_LATER` 1; the suites' shells hold the verified crawler's document, 0:
- * `e2e/server.ts`): a place page's document asks the API for the place's own read alone and carries the cards'
+ * switch ON (`WEB_PLACE_PAGE_CARDS_LATER` 1; off by default, `lib/place-page.ts` says why): a place page's document asks the API for the place's own read alone and carries the cards'
  * placeholder for everyone but a verified search engine or AI assistant (`lib/place-page.ts` `placeCardsInBrowser`);
  * a person's browser gets the cards from the page's filler (`/fragment/place`), a reader without script the sentence
  * an object page's card frames say; a verified crawler's document carries the cards whole, as before.

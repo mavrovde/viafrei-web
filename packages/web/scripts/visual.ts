@@ -34,7 +34,7 @@ import { PNG } from "pngjs";
 import { chromium, type BrowserContext, type Page } from "playwright";
 import { NOW as FIXTURE_NOW } from "../e2e/fixture-world.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
-import { startShell, VISITOR_PLACE_CARDS } from "../e2e/server.js";
+import { startShell } from "../e2e/server.js";
 import { connectExamples } from "../src/site/live-examples.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { PAGES, pathFor, type Lang } from "../src/site/pages.js";
@@ -396,10 +396,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   // calendar never changes a shot.
   const frozen = FROZEN_AT.toISOString();
   step("the shells start (18990, 18991, 18992)");
-  const shell = await startShell(18990, { VF_FROZEN_NOW: frozen, ...VISITOR_PLACE_CARDS, VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  const shell = await startShell(18990, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   // #1032: the around block's shell (its map needs the flag and a position)
-  const around = await startShell(18991, { VF_FROZEN_NOW: frozen, ...VISITOR_PLACE_CARDS, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
-  const equal = await startShell(18992, { VF_FROZEN_NOW: frozen, ...VISITOR_PLACE_CARDS, VIAFREI_API_URL: equalApi.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  const around = await startShell(18991, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  const equal = await startShell(18992, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: equalApi.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   stoppers.push(() => equal.kill(), () => around.kill(), () => shell.kill());
   step("Chromium launches");
   const server = await browserServer();
@@ -549,8 +549,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
       mark("the navigation"); await page.goto(`http://127.0.0.1:18992${b.path}`, { waitUntil: "networkidle" });
-      // a visitor's place page reads its cards by its script (owner 2026-12-22): the shot waits for the card itself
-      await page.locator(b.card).waitFor({ state: "attached", timeout: 10_000 });
       await settled(page);
       await unfold(page);
       const target = page.locator(b.card);
@@ -566,7 +564,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const ctx = await browser.newContext({ viewport: { width: CHARGING_FILTER_SHOT.width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
       mark("the navigation"); await page.goto(`http://127.0.0.1:18990${CHARGING_FILTER_SHOT.path}`, { waitUntil: "networkidle" });
-      await page.locator(CHARGING_FILTER_SHOT.card).waitFor({ state: "attached", timeout: 10_000 });
       await settled(page);
       await unfold(page);
       const target = page.locator(CHARGING_FILTER_SHOT.card);
