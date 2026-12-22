@@ -32,7 +32,7 @@ export type DescribedSubject =
   | { readonly kind: "place" | "station" | "road" | "state"; readonly name: string; readonly land?: string | null }
   | { readonly kind: "motorway"; readonly name: string; readonly lands?: readonly string[] }
   | { readonly kind: "exit"; readonly name: string; readonly road: string; readonly land?: string | null }
-  /** A stop around a station (each stop page with a unique head; it stays `noindex, follow` here — indexing stops is the sitemaps lane's change): named with its station, "Markt (Aachen Hbf)". */
+  /** A stop around a station (each stop page with a unique head; indexable and listed in the stop sitemaps since the owner's order of 2026-12-22): named with its station, "Markt (Aachen Hbf)". */
   | { readonly kind: "stop"; readonly name: string; readonly station: string };
 
 type Copy = Readonly<Record<DescribedKind, string>> & { readonly tail: string };

@@ -55,7 +55,7 @@ function heads(lang: L): Readonly<Record<string, readonly PageMeta[]>> {
       const land = landNameOf(lang, k) ?? k;
       return { title: fitTitle(`${BLOCKS_COPY[lang].state.title.replace("{land}", land)} – ViaFrei`), description: fitDescription(pageDescription(lang, { kind: "state", name: land })) };
     }),
-    // a unique head per stop (the page stays noindex, follow here; the sitemaps lane indexes stops) — the stop with its station, the same stop name at two stations apart
+    // a unique head per stop (the page is indexable and listed in the stop sitemaps since the owner's order of 2026-12-22) — the stop with its station, the same stop name at two stations apart
     stop: [["Markt", "Aachen Hbf"], ["Bushof", "Aachen Hbf"], ["Markt", "Köln Hbf"], ["Aachen Hbf", "Aachen Hbf"], ["Hauptbahnhof/Willy-Brandt-Platz", "Frankfurt (Main) Hbf"], ["Kurt-Schumacher-Platz", "Berlin Hauptbahnhof"]].map(([s, st]) => stopMeta(s ?? "", st ?? "", lang)),
   };
 }
