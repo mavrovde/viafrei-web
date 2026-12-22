@@ -68,7 +68,9 @@ describe("the frames", () => {
   it("the no-script sentence in every language: its own words, never the error sentence", () => {
     for (const lang of LIVE_LANGS) {
       const s = BLOCKS_COPY[lang].place.laterNoScript;
-      expect(s, lang).toMatch(/JavaScript/u);
+      // the languages written in Cyrillic or Greek never print the Latin word (the language-purity rule, #449): they say
+      // "scripts" as the fuel card's no-script sentence does (`tile.fuel.noScript`)
+      expect(s, lang).toMatch(["ru", "uk", "bg", "sr", "el"].includes(lang) ? /скрипт|σενάρι/u : /JavaScript/u);
       expect(s, lang).not.toBe(t(lang, "tile.errorNote"));
     }
   });
