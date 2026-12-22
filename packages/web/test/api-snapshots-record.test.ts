@@ -1,0 +1,272 @@
+/**
+ * The recorder of the recorded API answers (`scripts/api-snapshots-record.ts`) and the ruling it applies as code
+ * (`scripts/api-snapshots-rules.ts`). No network: the read step takes a stubbed fetch, and every value of the read
+ * below is INVENTED for this test (none is a recorded row).
+ */
+import { readFileSync, readdirSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { API_KEY_ENV } from "../src/api/client.js";
+import { CORPUS_DIR, RECORDER_VERSION, REQUESTS, corpusOf, mergeOf, optionsOf, readAll, stable, type FetchLike, type ReadDeps, type ReadResult, type Request } from "../scripts/api-snapshots-record.js";
+import { DELAYS, OSM_MAX_FEATURES, RULES, applyRules, breachesOf, osmFeatures } from "../scripts/api-snapshots-rules.js";
+
+const KEY = "invented-key-for-this-test";
+const OPTS = { maxRequests: 60, paceMs: 1500, timeoutMs: 10_000 };
+type Call = { url: string; method: string; headers: Readonly<Record<string, string>> };
+
+/** A stubbed API: `answers` by path (a status, or a body answered 200); everything else answers `{ data: {} }`. */
+function stub(answers: Readonly<Record<string, number | object>> = {}): { deps: ReadDeps; calls: Call[]; sleeps: number[] } {
+  const calls: Call[] = [];
+  const sleeps: number[] = [];
+  const fetchImpl: FetchLike = (url, init) => {
+    calls.push({ url, method: init.method, headers: init.headers });
+    const a = answers[new URL(url).pathname + new URL(url).search] ?? { data: {} };
+    return Promise.resolve(typeof a === "number" ? { status: a, json: () => Promise.reject(new Error("no body")) } : { status: 200, json: () => Promise.resolve(a) });
+  };
+  let tick = 0;
+  const deps: ReadDeps = { baseUrl: "http://api.test", env: { [API_KEY_ENV]: KEY }, fetchImpl, sleep: (ms) => (sleeps.push(ms), Promise.resolve()), now: () => new Date(Date.UTC(2030, 0, 1, 0, 0, tick++)) };
+  return { deps, calls, sleeps };
+}
+
+describe("the recorder's settings", () => {
+  it("default to a run well under 200 requests, 1.5 s apart, 10 s each", () => {
+    expect(optionsOf({})).toEqual(OPTS);
+    expect(Object.keys(REQUESTS).length).toBeLessThanOrEqual(OPTS.maxRequests);
+  });
+
+  it("are validated: a pace under one second, a cap over 200 and a word are each refused with the variable named", () => {
+    expect(() => optionsOf({ API_SNAPSHOTS_PACE_MS: "999" })).toThrow(/API_SNAPSHOTS_PACE_MS/u);
+    expect(() => optionsOf({ API_SNAPSHOTS_MAX_REQUESTS: "201" })).toThrow(/API_SNAPSHOTS_MAX_REQUESTS/u);
+    expect(() => optionsOf({ API_SNAPSHOTS_TIMEOUT_MS: "soon" })).toThrow(/API_SNAPSHOTS_TIMEOUT_MS/u);
+    expect(optionsOf({ API_SNAPSHOTS_PACE_MS: "3000", API_SNAPSHOTS_MAX_REQUESTS: "5" })).toMatchObject({ paceMs: 3000, maxRequests: 5 });
+  });
+});
+
+describe("the read step", () => {
+  it("asks every request once, GET only, in order, paced, with the key in the header and nowhere in the result", async () => {
+    const { deps, calls, sleeps } = stub({
+      "/v1/fuel-options?at=50.9413,6.9583": { data: [{ id: "invented-fuel-id" }] },
+      "/v1/motorways/A3/conditions": { data: { situations: [{ id: "other:x", sourceFamily: "other" }, { id: "autobahn:invented-road-id", sourceFamily: "autobahn" }] } },
+    });
+    const read = await readAll(OPTS, deps);
+    expect(calls.map((c) => c.method)).toEqual(calls.map(() => "GET"));
+    expect(calls.length).toBe(Object.keys(REQUESTS).length);
+    expect(new Set(calls.map((c) => c.url)).size).toBe(calls.length);
+    expect(sleeps).toEqual(calls.slice(1).map(() => OPTS.paceMs));
+    expect(calls.every((c) => c.headers["authorization"] === `Bearer ${KEY}`)).toBe(true);
+    expect(JSON.stringify(read)).not.toContain(KEY);
+    expect(read.requests["getFuelStation"]).toEqual({ request: "/v1/fuel-options/invented-fuel-id", status: 200 });
+    expect(read.requests["getRoadSituation"]).toEqual({ request: "/v1/road-situations/autobahn:invented-road-id", status: 200 });
+    expect(Object.keys(read.requests)).toEqual(Object.keys(REQUESTS));
+    expect(read.stopped).toBeUndefined();
+  });
+
+  it("asks nothing for a request whose list answer names no row", async () => {
+    const { deps, calls } = stub();
+    const read = await readAll(OPTS, deps);
+    expect(Object.keys(read.skipped)).toEqual(["getFuelStation", "getRoadSituation"]);
+    expect(calls.length).toBe(Object.keys(REQUESTS).length - 2);
+  });
+
+  const three: Readonly<Record<string, Request>> = { a: "/a", b: "/b", c: "/c", d: "/d", e: "/e" };
+  it.each([429, 503])("stops at once at a %i and asks nothing again", async (status) => {
+    const { deps, calls } = stub({ "/b": status });
+    const read = await readAll(OPTS, { ...deps, requests: three });
+    expect(calls.map((c) => new URL(c.url).pathname)).toEqual(["/a", "/b"]);
+    expect(read.stopped).toContain(String(status));
+  });
+
+  it("stops after three requests in a row without a 200, and goes on after fewer", async () => {
+    const two = stub({ "/a": 404, "/b": 500 });
+    expect((await readAll(OPTS, { ...two.deps, requests: three })).stopped).toBeUndefined();
+    expect(two.calls.length).toBe(5);
+    const row = stub({ "/a": 403, "/b": 403, "/c": 403 });
+    const read = await readAll(OPTS, { ...row.deps, requests: three });
+    expect(row.calls.length).toBe(3);
+    expect(read.stopped).toContain("3 requests in a row");
+  });
+
+  it("stops at an answer that is not the API's envelope, and at the cap", async () => {
+    const page = stub({ "/a": { html: "a sign-in page" } });
+    expect((await readAll(OPTS, { ...page.deps, requests: three })).stopped).toContain("not the API");
+    expect(page.calls.length).toBe(1);
+    const capped = stub();
+    const read = await readAll({ ...OPTS, maxRequests: 2 }, { ...capped.deps, requests: three });
+    expect(capped.calls.length).toBe(2);
+    expect(read.stopped).toContain("cap of 2");
+  });
+
+  it("keeps a request that got no answer as status 0, and refuses to run without the key", async () => {
+    const { deps } = stub();
+    const failing: FetchLike = () => Promise.reject(new Error("no route"));
+    expect((await readAll(OPTS, { ...deps, fetchImpl: failing, requests: { a: "/a" } })).requests["a"]).toEqual({ request: "/a", status: 0 });
+    await expect(readAll(OPTS, { ...deps, env: {} })).rejects.toThrow(API_KEY_ENV);
+  });
+
+  it("only ever reads: the script names no other method", () => {
+    const src = readFileSync(new URL("../scripts/api-snapshots-record.ts", import.meta.url), "utf8");
+    expect(src.match(/method: "[A-Z]+"/gu)).toEqual(['method: "GET"', 'method: "GET"']);
+  });
+});
+
+/** An invented read with a row for every rule to work on. */
+const situation = { id: "autobahn:erfunden-1--x.y", sourceFamily: "autobahn", road: "A3", kind: "closure", severity: "road_closed", headline: "A3 Erfundene Sperrung", description: "Zwischen Hierdorf und Dortheim", subtitle: "Hierdorf -> Dortheim", directionText: "Dortheim", eventKey: "autobahn:autobahn#erfunden-1--x.y", town: { id: "1", name: "Ortname", slug: "ortname" }, position: { fromKm: 1.5, junctionFrom: "Kreuz Erfunden" }, location: { lat: 50.5, lon: 7.5 }, validity: { from: "2030-01-01T00:00:00Z" } };
+const amenity = (i: number) => ({ kind: "cafe", name: `Erfundenes Café ${i}`, distanceM: i, location: { lat: 50 + i / 1000, lon: 7 }, osmDataAsOf: "2030-01-01" });
+const fuel = { id: "aaaa1111-2222-4333-8444-555566667777", name: "Erfundene Station", brand: "Erfunden", slug: "erfunden-hierdorf", address: { street: "Erfundene Straße", number: "9", postcode: "12345", place: "Hierdorf" }, location: { lat: 50.123456, lon: 7.654321 }, prices: [{ fuel: "diesel", priceEur: 1.679 }, { fuel: "e5", priceEur: 1.789 }], sourceFamily: "tankerkoenig" };
+const RAW: Readonly<Record<string, unknown>> = {
+  getMeta: { data: { apiVersion: "9.9.9", contractVersion: "0.9" }, meta: {} },
+  listFuelOptions: { data: [fuel], meta: { attribution: [{ family: "tankerkoenig", text: "Erfundene Zeile", licence: "CC BY 4.0" }] } },
+  getFuelStation: { data: fuel, links: { self: `https://api.test/v1/fuel-options/${fuel.id}` }, meta: {} },
+  getNationalSummary: { data: { fuel: [{ fuel: "diesel", stations: 3, cheapestEur: 1.619, medianEur: 1.689, sourceFamily: "tankerkoenig" }], punctuality: [{ code: "de" }, { code: "05315" }, { code: "09" }, { code: "09162" }] }, meta: {} },
+  getMotorwayConditions: { data: { situations: [situation, { id: "frei:1", sourceFamily: "frei", headline: "Bleibt wie gelesen" }], motorway: { events: [{ id: "erfunden-1--x.y", kind: "closure", title: "A3 | Hierdorf - Dortheim", siteIds: ["erfunden-1--x.y"], jam: { endText: "1 km hinter Dortheim" }, lat: 50.5 }], plannedNow: [{ family: "roadworks_akd", id: "erfunden-9#1", kind: "maintenanceWorks", name: "A3 von Hierdorf nach Dortheim" }] } }, meta: {} },
+  getRoadSituation: { data: situation, links: { self: "https://api.test/v1/road-situations/autobahn:erfunden-1--x.y" }, meta: {} },
+  listStationDepartures: { data: { departures: [{ plannedAt: "2030-01-01T10:00:00Z", expectedAt: "2030-01-01T10:04:00Z", delayMin: 4, cancelled: true }, { plannedAt: "2030-01-01T10:05:00Z", expectedAt: "2030-01-01T10:05:00Z", delayMin: null, cancelled: false }, { plannedAt: "2030-01-01T10:10:00Z", expectedAt: "2030-01-01T10:19:00Z", delayMin: 9, cancelled: false }] }, meta: {} },
+  listParkingOptions: { data: [{ id: "p:1", sourceFamily: "park_erfunden", nearbyAmenities: [amenity(1), amenity(2), amenity(3)] }], meta: { around: { osmCarParks: Array.from({ length: 120 }, (_, i) => amenity(i + 10)) } } },
+  listMotorwayParking: { data: [{ id: "p:2", sourceFamily: "truckpark_static", occupancy: { free: 3, total: 10 } }, { id: "p:3", sourceFamily: "park_bosch_static", occupancy: { free: 1, total: 2 } }] },
+};
+const READ: ReadResult = {
+  startedAt: "2030-01-01T00:00:00.123Z",
+  endedAt: "2030-01-01T00:01:00.000Z",
+  requests: { ...Object.fromEntries(Object.keys(RAW).map((id) => [id, { request: `/v1/${id}`, status: 200 }])), getFuelStation: { request: `/v1/fuel-options/${fuel.id}`, status: 200 }, getRoadSituation: { request: "/v1/road-situations/autobahn:erfunden-1--x.y", status: 200 }, listPois: { request: "/v1/pois", status: 404 } },
+  skipped: {},
+  bodies: RAW,
+};
+
+describe("the ruling as code", () => {
+  it("leaves no breach, and every rule that changes an answer is needed: without it, its own check finds one", () => {
+    expect(breachesOf(RAW)).not.toEqual([]);
+    expect(breachesOf(applyRules(RAW, {}).bodies)).toEqual([]);
+    const changing = RULES.filter((r) => r.id !== "no-contact-data-no-credential");
+    expect(changing.length).toBe(6);
+    for (const rule of changing) {
+      const without = applyRules(RAW, {}, rule.id).bodies;
+      expect(rule.breaches(without), `${rule.id} is needed`).not.toEqual([]);
+      expect(RULES.filter((r) => r !== rule).flatMap((r) => r.breaches(without)), `only ${rule.id}'s check fails without it`).toEqual([]);
+      expect(rule.reason.length).toBeGreaterThan(60);
+    }
+  });
+
+  it("writes every Tankerkönig row over, the same station the same in every file, and the request with it", () => {
+    const { bodies, requests } = applyRules(RAW, { getFuelStation: `/v1/fuel-options/${fuel.id}` });
+    const row = (bodies["listFuelOptions"] as { data: Record<string, unknown>[] }).data[0];
+    expect(row).toEqual({ id: "00000000-0000-4000-8000-000000000001", name: "Beispiel-Tankstelle 1", brand: "Beispiel", slug: "beispiel-tankstelle-1", address: { street: "Beispielweg", number: "1", postcode: "50000", place: "Beispielstadt" }, location: { lat: 51.111, lon: 7.111 }, prices: [{ fuel: "diesel", priceEur: 1.71 }, { fuel: "e5", priceEur: 1.81 }], sourceFamily: "tankerkoenig" });
+    expect((bodies["getFuelStation"] as { data: unknown }).data).toEqual(row);
+    expect((bodies["getFuelStation"] as { links: { self: string } }).links.self).toBe("https://api.test/v1/fuel-options/00000000-0000-4000-8000-000000000001");
+    expect(requests["getFuelStation"]).toBe("/v1/fuel-options/00000000-0000-4000-8000-000000000001");
+    expect((bodies["getNationalSummary"] as { data: { fuel: unknown[] } }).data.fuel).toEqual([{ fuel: "diesel", stations: 3, cheapestEur: 1.71, medianEur: 1.75, sourceFamily: "tankerkoenig" }]);
+    expect(JSON.stringify(bodies)).not.toMatch(/Erfundene Station|aaaa1111|1\.679|1\.619/u);
+    expect((bodies["listFuelOptions"] as { meta: { attribution: unknown[] } }).meta.attribution).toEqual((RAW["listFuelOptions"] as { meta: { attribution: unknown[] } }).meta.attribution);
+  });
+
+  it("writes a restricted road row's words and ids over, and lets its kind, road, point, times and town stand", () => {
+    const { bodies, requests } = applyRules(RAW, { getRoadSituation: "/v1/road-situations/autobahn:erfunden-1--x.y" });
+    const m = (bodies["getMotorwayConditions"] as { data: { situations: Record<string, unknown>[]; motorway: { events: Record<string, unknown>[]; plannedNow: Record<string, unknown>[] } } }).data;
+    expect(m.situations[0]).toEqual({ ...situation, id: "autobahn:beispiel-001", headline: "A3 Beispielmeldung 1", description: "Synthetischer Beispieltext 1.", subtitle: "Beispielstadt -> Musterstadt", directionText: "Beispiel 1", eventKey: "autobahn:autobahn#beispiel-001", position: { fromKm: 1.5, junctionFrom: "Beispiel 1" } });
+    expect(m.situations[1]).toEqual({ id: "frei:1", sourceFamily: "frei", headline: "Bleibt wie gelesen" });
+    expect(m.motorway.events[0]).toEqual({ id: "beispiel-001", kind: "closure", title: "Beispielbaustelle 1", siteIds: ["beispiel-001"], jam: { endText: "Beispiel 1" }, lat: 50.5 });
+    expect(m.motorway.plannedNow[0]).toEqual({ family: "roadworks_akd", id: "beispiel-002", kind: "maintenanceWorks", name: "Beispielbaustelle 2" });
+    expect((bodies["getRoadSituation"] as { data: unknown }).data).toEqual(m.situations[0]);
+    expect(requests["getRoadSituation"]).toBe("/v1/road-situations/autobahn:beispiel-001");
+    expect(JSON.stringify(bodies)).not.toMatch(/Hierdorf|Dortheim|erfunden-1|erfunden-9|Kreuz Erfunden/u);
+  });
+
+  it("gives a board's forecasts the fixed delays, no expected time without one, and the last rows the cancellations", () => {
+    const d = (applyRules(RAW, {}).bodies["listStationDepartures"] as { data: { departures: Record<string, unknown>[] } }).data.departures;
+    expect(d.map((x) => [x["delayMin"], x["expectedAt"], x["cancelled"]])).toEqual([
+      [DELAYS[0], "2030-01-01T10:00:00Z", false],
+      [null, null, false],
+      [DELAYS[1], "2030-01-01T10:16:00Z", true],
+    ]);
+  });
+
+  it("cuts the punctuality to the national row and the ten cities, the OpenStreetMap lists under 100 features, and a lorry occupancy figure", () => {
+    const { bodies, notes } = applyRules(RAW, {});
+    expect((bodies["getNationalSummary"] as { data: { punctuality: unknown[] } }).data.punctuality).toEqual([{ code: "de" }, { code: "05315" }]);
+    expect(osmFeatures(RAW["listParkingOptions"])).toBe(123);
+    expect(osmFeatures(bodies["listParkingOptions"])).toBe(6);
+    expect(Object.values(bodies).reduce<number>((a, b) => a + osmFeatures(b), 0)).toBeLessThanOrEqual(OSM_MAX_FEATURES);
+    expect((bodies["listMotorwayParking"] as { data: { occupancy: unknown }[] }).data.map((r) => r.occupancy)).toEqual([null, { free: 1, total: 2 }]);
+    expect(notes.map((n) => n.rule)).toEqual(expect.arrayContaining(RULES.filter((r) => r.id !== "no-contact-data-no-credential").map((r) => r.id)));
+  });
+
+  it("refuses an e-mail address, an IP address and a credential (invented values)", () => {
+    const refuse = RULES.find((r) => r.id === "no-contact-data-no-credential");
+    expect(refuse?.breaches({ a: { data: { note: "frag jemand@example.org" } }, b: { data: { host: "192.0.2.7" } }, c: { data: { h: "Bearer abc" } }, d: { data: { version: "2.19.0", extent: "50.1,7.2,50.3,7.4" } } })).toEqual(["a: an e-mail address", "b: an IP address", "c: a credential"]);
+  });
+
+  it("does not change the read it was given", () => {
+    const before = JSON.stringify(RAW);
+    applyRules(RAW, {});
+    expect(JSON.stringify(RAW)).toBe(before);
+  });
+});
+
+describe("the write step", () => {
+  it("writes the same bytes for the same read: keys sorted, one line, the frame beside", () => {
+    const a = corpusOf(READ);
+    expect(corpusOf(READ).files).toEqual(a.files);
+    expect(stable({ b: 1, a: { d: [{ z: 1, y: 2 }], c: null } })).toBe('{"a":{"c":null,"d":[{"y":2,"z":1}]},"b":1}\n');
+    expect(Object.keys(a.files).sort()).toEqual([...Object.keys(RAW).map((id) => `${id}.json`), "NOTICE", "RECORDED.json"].sort());
+    expect(a.recorded).toMatchObject({ recordedAt: "2030-01-01T00:00:00Z", recorderVersion: RECORDER_VERSION, apiVersion: "9.9.9", contractVersion: "0.9" });
+    expect((a.recorded["notRecorded"] as Record<string, string>)["listPois"]).toContain("404");
+    expect(Object.keys(a.recorded["rules"] as object)).toEqual(RULES.map((r) => r.id));
+    expect(a.files["NOTICE"]).toContain("recorded on 2030-01-01");
+    expect(a.files["NOTICE"]).toContain("tankerkoenig: Erfundene Zeile");
+  });
+
+  it("refuses to write a corpus the rules leave a breach in", () => {
+    const leaky: ReadResult = { ...READ, bodies: { ...RAW, getWatch: { data: { note: "frag jemand@example.org" } } }, requests: { ...READ.requests, getWatch: { request: "/v1/watch", status: 200 } } };
+    expect(() => corpusOf(leaky)).toThrow(/breach/u);
+  });
+});
+
+describe("a write of named operations only", () => {
+  const current = { recorded: { comment: "the frame stays", recordedAt: "2029-06-01T00:00:00Z", apiVersion: "1.0.0", requests: { getWatch: "/v1/watch", listFuelOptions: "/old" }, notRecorded: { getFuelStation: "was not recorded" } }, bodies: { getWatch: { data: {}, meta: { attribution: [{ family: "frei", text: "Freie Zeile" }] } }, listFuelOptions: { data: [] } } };
+
+  it("replaces those answers alone, names each with its instant, API version and rules, and makes the NOTICE from all", () => {
+    const corpus = corpusOf(READ);
+    const m = mergeOf(current, corpus, ["listFuelOptions", "getFuelStation"]);
+    expect(Object.keys(m.files).sort()).toEqual(["NOTICE", "RECORDED.json", "getFuelStation.json", "listFuelOptions.json"]);
+    expect(m.files["listFuelOptions.json"]).toBe(corpus.files["listFuelOptions.json"]);
+    expect(m.recorded).toMatchObject({ comment: "the frame stays", recordedAt: "2029-06-01T00:00:00Z", apiVersion: "1.0.0", notRecorded: {} });
+    expect(m.recorded["requests"]).toEqual({ getFuelStation: "/v1/fuel-options/00000000-0000-4000-8000-000000000001", getWatch: "/v1/watch", listFuelOptions: "/v1/listFuelOptions" });
+    expect((m.recorded["operations"] as Record<string, unknown>)["listFuelOptions"]).toEqual({ recordedAt: "2030-01-01T00:00:00Z", recorderVersion: RECORDER_VERSION, apiVersion: "9.9.9", contractVersion: "0.9", applied: ["fuel-rows-synthetic: 1 row(s) and 0 price figure(s) synthetic"] });
+    expect(m.files["NOTICE"]).toContain("recorded on 2029-06-01");
+    expect(m.files["NOTICE"]).toContain("frei: Freie Zeile");
+    expect(m.files["NOTICE"]).toContain("tankerkoenig: Erfundene Zeile");
+    expect(mergeOf(current, corpus, ["listFuelOptions", "getFuelStation"]).files).toEqual(m.files);
+  });
+
+  it("refuses an operation the read did not answer", () => {
+    expect(() => mergeOf(current, corpusOf(READ), ["listPois"])).toThrow(/listPois/u);
+  });
+});
+
+describe("the committed corpus", () => {
+  const files = readdirSync(CORPUS_DIR).filter((f) => f.endsWith(".json") && f !== "RECORDED.json");
+  const text = (f: string): string => readFileSync(`${CORPUS_DIR}${f}`, "utf8");
+  const bodies: Record<string, unknown> = Object.fromEntries(files.map((f) => [f.slice(0, -5), JSON.parse(text(f)) as unknown]));
+  const recorded = JSON.parse(text("RECORDED.json")) as { recorderVersion?: number; requests: Record<string, string>; rules: Record<string, string>; operations?: Record<string, { recordedAt: string; recorderVersion: number; apiVersion: string }> };
+  /** The answers the recorder wrote: all of them after a whole write, else the ones `operations` names. */
+  const written = recorded.recorderVersion === undefined ? Object.keys(recorded.operations ?? {}) : Object.keys(bodies);
+
+  it("names every answer, and every rule as the code has it", () => {
+    expect(Object.keys(recorded.requests).sort()).toEqual(Object.keys(bodies).sort());
+    expect(recorded.rules).toEqual(Object.fromEntries(RULES.map((r) => [r.id, r.reason])));
+  });
+
+  it("holds the recorder's answers in the recorder's format, each with its instant and API version", () => {
+    expect(written.length).toBeGreaterThan(0);
+    for (const id of written) {
+      expect(text(`${id}.json`), id).toBe(stable(bodies[id]));
+      const frame = recorded.operations?.[id];
+      if (frame === undefined) continue;
+      expect(frame.recorderVersion, id).toBe(RECORDER_VERSION);
+      expect(frame.apiVersion, id).toMatch(/^\d+\.\d+\.\d+$/u);
+      expect((bodies[id] as { meta: { generatedAt: string } }).meta.generatedAt.slice(0, 10), id).toBe(frame.recordedAt.slice(0, 10));
+    }
+  });
+
+  it("breaks no rule in the recorder's answers: no recorded fuel row, restricted road text, live departure, lorry occupancy, contact datum or credential", () => {
+    expect(breachesOf(Object.fromEntries(written.map((id) => [id, bodies[id]])))).toEqual([]);
+  });
+});

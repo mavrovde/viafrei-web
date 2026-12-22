@@ -48,6 +48,7 @@ npm test
 | a colour | edit `packages/design/tokens.css` and its `@contrast` pairs; run `npm run gates` |
 | the fallback or preview page | run `bash scripts/check_static_pages.sh` |
 | how a page looks | compare the screenshots in the container: `bash scripts/visual-container.sh` (and `--update` to re-record an intended change) |
+| a recorded API answer (`packages/web/test/fixtures/api-snapshots/`) | never by hand: `npx tsx packages/web/scripts/api-snapshots-record.ts read <dir outside the repository>` (needs `VIAFREI_API_KEY`; GET only, paced, capped), then `write <dir>` for the whole corpus or `write <dir> <operationId,…>` for named answers; the ruling on recorded rows is `scripts/api-snapshots-rules.ts` |
 | an inline script | `npm run web:inline` regenerates its minified copy (`packages/web/src/generated/inline-scripts.json`); `npm test` fails while it is stale |
 
 The page dates of the sitemaps (`packages/web/src/generated/lastmod.json`) are regenerated only at
