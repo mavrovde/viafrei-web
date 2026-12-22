@@ -45,7 +45,7 @@ describe("titles and descriptions (#715)", () => {
     // #1020 round 2 (the Search Console baseline: "straßensperrung friesoythe", "sperrung l249 nideggen"): the place, then the state words searchers type
     expect(placeMeta("Köln", "de").title).toBe("Köln: Sperrungen, Baustellen, Verkehr aktuell – ViaFrei");
     // the fallback for a fragment carrying none is the page's own evergreen head (seo-heads-spec 2026-12-22)
-    expect(motorwayMeta("A7", "de").title).toBe("A7 Stau aktuell: Sperrung, Baustellen, Karte – ViaFrei");
+    expect(motorwayMeta("A7", "de").title).toBe("A7 Stau aktuell: Sperrung, Baustellen – ViaFrei");
   });
 });
 

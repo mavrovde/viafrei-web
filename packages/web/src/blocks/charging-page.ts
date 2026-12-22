@@ -277,7 +277,7 @@ export function chargingFactsOf(lang: Lang, points: readonly Pick<Point, "maxKw"
   const max = kws.length === 0 ? null : Math.max(...kws);
   const kw = max === null || Math.round(max) === 0 ? null : kwText(lang, max);
   const plugs = CONNECTORS.filter((c) => points.some((p) => p.plugs.includes(c))).map((c) => CONNECTOR_NAME[c] ?? BLOCKS_COPY[lang].energy.type2);
-  return { kw, fast: kw !== null && max !== null && max > AC_MAX_KW, plugs };
+  return { kw, fast: kw !== null && max !== null && max > AC_MAX_KW, plugs, points: points.length > 0 };
 }
 export const AC_TYPE2_MAX_KW = 43.5;
 export type PowerClass = "ac" | "dc" | "hpc";
@@ -489,10 +489,9 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
   const name = s.operator ?? s.name ?? (streetLine(s.street, null) ?? s.id);
   const town = w.town?.name ?? s.city;
   const address = addressOf(s.street, s.number, [s.postcode, s.city].filter((x) => x !== null).join(" ") || null);
-  // the search head (`heads.ts`): master data and the site's static facts only, the address's own town first; a bare
-  // row (no operator, name, street or town) keeps its id as its name, as the page names it
-  const bare = s.operator === null && s.name === null && s.street === null && town === null;
-  const { title, description } = chargingSearchHead(lang, { who: bare ? name : s.operator, own: s.name, street: streetLine(s.street, s.number), postcode: s.postcode, town: s.city ?? town }, chargingFactsOf(lang, s.points));
+  // the search head (`heads.ts`): the site's own record and static facts only — its own town, never the whereabouts'
+  // (a read that can fail); a row naming no one is the page's noun, never its id
+  const { title, description } = chargingSearchHead(lang, { who: s.operator, own: s.name, street: streetLine(s.street, s.number), postcode: s.postcode, town: s.city }, chargingFactsOf(lang, s.points));
   const t = tallyOf(s.points);
   const { facts, used } = chargingFacts(lang, s, w, address);
   // the sites nearby: only those whose own feed's line the answer carries (a row that cannot be credited is not shown)

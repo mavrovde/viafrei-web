@@ -1941,16 +1941,15 @@
         "{s}: slēgumi tagad"
       ],
       "between": "posms {a} – {b}",
-      "beside": "kaimiņu mezgls {a}",
+      "beside": "blakus: {a}",
       "description": "{s}: slēgumi, sastrēgumi un ceļa darbi katrā virzienā{more}.",
-      "more": ", kā arī degviela, uzlāde un stāvvietas tuvumā"
+      "more": ", kā arī degviela, uzlāde un stāvvietas tuvumā, ja tādas ir"
     },
     "autobahn": {
-      "title": "{road} sastrēgumi tagad: slēgumi, darbi, karte",
-      "titleNoMap": "{road} sastrēgumi tagad: slēgumi, darbi",
+      "title": "{road} sastrēgumi tagad: slēgumi, darbi",
       "named": "Automaģistrāle {road}",
       "description": "{s}: sastrēgumi, slēgumi un ceļa darbi katrā virzienā{more}.",
-      "more": ", kā arī atpūtas vietas, uzlāde un stāvvietas"
+      "more": ", kā arī atpūtas vietas, uzlāde un stāvvietas, ja tās ir zināmas"
     },
     "place": {
       "description": "{place}: ziņotie ceļu slēgumi, ceļa darbi un sastrēgumi apdzīvotajā vietā un apkārtnē{more}.",
@@ -1972,14 +1971,16 @@
       "powerPlugs": "{charge} līdz {kw}, savienotāji: {plugs}.",
       "powerPlugsMany": "{charge} līdz {kw}, savienotāji: {plugs}.",
       "power": "{charge} līdz {kw}.",
-      "plugs": "Savienotāji: {plugs}.",
-      "plugsMany": "Savienotāji: {plugs}.",
+      "plugs": "uzlāde ar savienotāju {plugs}.",
+      "plugsMany": "uzlāde ar savienotājiem {plugs}.",
       "none": "uzlādes stacijas atrašanās vieta un dati vienuviet.",
       "slow": "uzlāde",
       "fast": "ātrā uzlāde",
       "and": ", ",
       "more": "Ar adresi, operatoru un uzlādes punktu datiem.",
-      "moreNoOperator": "Ar adresi un uzlādes punktu datiem."
+      "moreNoOperator": "Ar adresi un uzlādes punktu datiem.",
+      "moreNoAddress": "Ar operatoru un uzlādes punktu datiem.",
+      "moreNoAddressNoOperator": "Ar katra uzlādes punkta datiem, tā jaudu un savienotājiem."
     },
     "station": {
       "named": "Stacija {name}",
@@ -2007,7 +2008,7 @@
         "{land}: satiksme tagad, sastrēgumi, slēgumi, maģistrāles",
         "{land}: satiksme, sastrēgumi, slēgumi"
       ],
-      "description": "{land}{cities}, satiksme: sastrēgumi, slēgumi un ceļa darbi automaģistrālēs, laikapstākļu brīdinājumi, autobusu un vilcienu precizitāte.",
+      "description": "{land}{cities}, satiksme: sastrēgumi, slēgumi un ceļa darbi automaģistrālēs, laikapstākļu brīdinājumi, autobusu un vilcienu traucējumi.",
       "cities": " ({list})",
       "and": ", "
     },

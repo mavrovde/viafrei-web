@@ -1896,14 +1896,13 @@
       "between": "tra {a} e {b}",
       "beside": "vicino a {a}",
       "description": "{s}: chiusure, code e lavori in ogni direzione{more}.",
-      "more": ", oltre a carburante, ricarica e parcheggi vicini"
+      "more": ", oltre a carburante, ricarica e parcheggi vicini, se presenti"
     },
     "autobahn": {
-      "title": "{road} code ora: chiusure, lavori, mappa",
-      "titleNoMap": "{road} code ora: chiusure, lavori",
+      "title": "{road} code ora: chiusure, lavori",
       "named": "Autostrada {road}",
       "description": "{s}: code, chiusure e lavori in ogni direzione{more}.",
-      "more": ", oltre ad aree di sosta, ricarica e parcheggi"
+      "more": ", oltre ad aree di sosta, ricarica e parcheggi, se censiti"
     },
     "place": {
       "description": "Chiusure stradali, lavori e code segnalati a {place} e dintorni{more}.",
@@ -1925,14 +1924,16 @@
       "powerPlugs": "{charge} fino a {kw}, prese: {plugs}.",
       "powerPlugsMany": "{charge} fino a {kw}, prese: {plugs}.",
       "power": "{charge} fino a {kw}.",
-      "plugs": "Prese: {plugs}.",
-      "plugsMany": "Prese: {plugs}.",
+      "plugs": "ricarica con presa {plugs}.",
+      "plugsMany": "ricarica con prese {plugs}.",
       "none": "posizione e dati della stazione di ricarica a colpo d’occhio.",
       "slow": "ricarica",
       "fast": "ricarica rapida",
       "and": " e ",
       "more": "Con indirizzo, operatore e dati dei punti di ricarica.",
-      "moreNoOperator": "Con indirizzo e dati dei punti di ricarica."
+      "moreNoOperator": "Con indirizzo e dati dei punti di ricarica.",
+      "moreNoAddress": "Con operatore e dati dei punti di ricarica.",
+      "moreNoAddressNoOperator": "Con i dati di ogni punto di ricarica, la sua potenza e le sue prese."
     },
     "station": {
       "named": "Stazione di {name}",
@@ -1960,7 +1961,7 @@
         "{land} traffico ora: code, chiusure, autostrade",
         "{land} traffico: code, chiusure"
       ],
-      "description": "Traffico in {land}{cities}: code, chiusure e lavori sulle autostrade, allerte meteo, puntualità di bus e treni.",
+      "description": "Traffico {land}{cities}: code, chiusure e lavori sulle autostrade, allerte meteo, disservizi di bus e treni.",
       "cities": ", con {list}",
       "and": " e "
     },

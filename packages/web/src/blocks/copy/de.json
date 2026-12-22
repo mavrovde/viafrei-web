@@ -1895,14 +1895,13 @@
       "between": "zwischen {a} und {b}",
       "beside": "neben {a}",
       "description": "{s}: Sperrungen, Stau und Baustellen je Richtung{more}.",
-      "more": ", dazu Tanken, Laden und Parken in der Nähe"
+      "more": ", dazu Tanken, Laden und Parken in der Nähe, soweit vorhanden"
     },
     "autobahn": {
-      "title": "{road} Stau aktuell: Sperrung, Baustellen, Karte",
-      "titleNoMap": "{road} Stau aktuell: Sperrung, Baustellen",
+      "title": "{road} Stau aktuell: Sperrung, Baustellen",
       "named": "{road}",
       "description": "{s}: Stau, Vollsperrungen und Baustellen je Richtung{more}.",
-      "more": ", dazu Rastplätze, Laden und Parken an der Strecke"
+      "more": ", dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst"
     },
     "place": {
       "description": "Gemeldete Straßensperrungen, Baustellen und Stau in und um {place}{more}.",
@@ -1931,7 +1930,9 @@
       "fast": "Schnellladen",
       "and": " und ",
       "more": "Mit Adresse, Betreiber und den Daten der Ladepunkte.",
-      "moreNoOperator": "Mit Adresse und den Daten der Ladepunkte."
+      "moreNoOperator": "Mit Adresse und den Daten der Ladepunkte.",
+      "moreNoAddress": "Mit Betreiber und den Daten der Ladepunkte.",
+      "moreNoAddressNoOperator": "Mit den Daten jedes Ladepunkts, seiner Leistung und seinen Steckern."
     },
     "station": {
       "named": "Bahnhof {name}",
@@ -1959,7 +1960,7 @@
         "Verkehr {land} aktuell: Stau, Sperrungen, Autobahnen",
         "Verkehr {land} aktuell: Stau, Sperrungen"
       ],
-      "description": "Verkehrslage {land}{cities}: Stau, Sperrungen und Baustellen auf den Autobahnen, Unwetterwarnungen, Pünktlichkeit von Bus und Bahn.",
+      "description": "Verkehrslage {land}{cities}: Stau, Sperrungen und Baustellen auf den Autobahnen, Unwetterwarnungen, Störungen bei Bus und Bahn.",
       "cities": " mit {list}",
       "and": " und "
     },

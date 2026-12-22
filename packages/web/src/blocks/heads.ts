@@ -1,7 +1,8 @@
 /**
  * THE search heads of the object pages (owner 2026-12-22: "the search engine must have stable description"; titles
  * stable too, owner 09:58): a title and a meta description per page group, built from master data only, so the same
- * page gives the same head on every read, whatever is reported now and whether a live read answered. The specification
+ * page gives the same head on every read, whatever is reported now and whether any read beside the page's own record
+ * answered (no town from the whereabouts, no motorway ends from the junction list, no map word from the map). The specification
  * is `seo-heads-spec-2026-12-22` (exit, place, motorway, road, charging, station, stop, Land, fuel station, fuel board).
  *
  * The rules, for every group:
@@ -68,8 +69,11 @@ const commas = (...parts: readonly (string | null)[]): string => parts.filter(he
 export type HeadJunction = { readonly id?: string; readonly name: string; readonly kind?: string | null; readonly order?: number | null };
 
 const KIND_TYPE: Readonly<Record<string, "AS" | "AK" | "AD">> = { junction: "AS", exit: "AS", interchange: "AK", triangle: "AD" };
-/** A name that already says its type ("Kirchheimer Dreieck", "Wiesbadener Kreuz"): no type word is added. */
-const SAYS_TYPE = /kreuz|dreieck|kreisel/iu;
+/**
+ * A name that already says its type ("Kirchheimer Dreieck", "Wiesbadener Kreuz", "Autobahnkreuz Köln-Süd"): no type word
+ * is added. The type word must end a word: "Bad Kreuznach", "Kreuztal" and "Kreuzfeld" are town names, not types.
+ */
+const SAYS_TYPE = /(?:kreuz|dreieck|kreisel)(?![\p{L}])/iu;
 
 /**
  * A junction in the page's words: the type from its kind (not from the name's prefix), "AS"/"AK"/"AD" never shown.
@@ -118,22 +122,18 @@ export function exitHead(lang: Lang, road: string, exit: HeadJunction, junctions
 }
 
 /**
- * A motorway page's head: "A7 Stau aktuell: Sperrung, Baustellen, Karte". `map`: false only when the map read
- * answered and holds no course for the road (the A34) — a failed map read keeps the word, so the title does not change
- * with it. The ends are the junction list's first and last, as the page's route line prints them; no junction held: the
- * Länder in the bracket, else no bracket.
+ * A motorway page's head: "A7 Stau aktuell: Sperrung, Baustellen" and "A7: Stau, Vollsperrungen und Baustellen je
+ * Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst." From the road's name alone (review of
+ * #297, owner's rule of stable heads): the ends came from the junction list and the map word from the map, two reads
+ * that can fail while the page still answers, so neither is in the head; the services are said "where recorded", as a
+ * road without a course (the A34) has none placed.
  */
-export function motorwayHead(lang: Lang, road: string, junctions: readonly HeadJunction[] | null, lands: readonly string[], map: boolean): HeadPair {
+export function motorwayHead(lang: Lang, road: string): HeadPair {
   const w = BLOCKS_COPY[lang].heads.autobahn;
-  const title = firstTitle([fill(map ? w.title : w.titleNoMap, { road })]);
-  const first = junctions?.[0];
-  const last = junctions?.at(-1);
-  const a = first === undefined ? null : junctionWords(lang, first, false);
-  const b = last === undefined ? null : junctionWords(lang, last, false);
-  const bracket = a !== null && b !== null && junctions !== null && junctions.length > 1 ? `${a} – ${b}` : lands.length > 0 ? lands.join(", ") : null;
+  const title = firstTitle([fill(w.title, { road })]);
   const named = fill(w.named, { road });
-  const form = (withBracket: boolean, more: boolean): string => fill(w.description, { s: withBracket && bracket !== null ? `${named} (${bracket})` : named, more: more ? w.more : "" });
-  return { title, description: pickDescription([form(true, true), form(true, false), form(false, true), form(false, false)]) };
+  const form = (more: boolean): string => fill(w.description, { s: named, more: more ? w.more : "" });
+  return { title, description: pickDescription([form(true), form(false)]) };
 }
 
 // --- place, road ----------------------------------------------------------------------------------------------------
@@ -246,9 +246,9 @@ const DATA_NOUNS: Readonly<Record<EnergyHeadKind, RegExp>> = {
   charging: /lade[\s-]?(?:station|park|säule|saeule|punkt|hub)|charging[\s-]?(?:station|park|hub|point)/iu,
 };
 /** The data's German station nouns a non-German page replaces by its own ("ARAL Tankstelle" → "ARAL fuel station"). */
-const GERMAN_NOUN: Readonly<Record<EnergyHeadKind, RegExp>> = {
-  fuel: /\s*\b(?:Tankstelle|Tankstation)\b\s*/giu,
-  charging: /\s*\b(?:Ladestation|Ladesäule|Ladepunkt)\b\s*/giu,
+const GERMAN_NOUN: Readonly<Record<EnergyHeadKind, string>> = {
+  fuel: "Tankstelle|Tankstation",
+  charging: "Ladestation|Ladesäule|Ladepunkt",
 };
 
 /** Whether `name` already carries the kind's noun for a reader of `lang`: the page language's own noun, and on a German page also the data's German nouns. */
@@ -267,11 +267,17 @@ export function ownNameOf(own: string | null, who: string | null, street: string
   return o;
 }
 
-/** A name as the page's language says it: a German noun in it goes on a non-German page, so the language's noun stands once. */
+/**
+ * A name as the page's language says it: a German noun at its start or end goes on a non-German page, with its hyphen
+ * ("Raiffeisen-Tankstelle" → "Raiffeisen"), so the language's noun stands once; a noun inside the name ("Freie
+ * Tankstelle Süd") is part of it and stays.
+ */
 function nameFor(lang: Lang, kind: EnergyHeadKind, name: string | null): string | null {
   if (!held(name)) return null;
-  if (lang === "de") return name.trim();
-  const bare = name.replace(GERMAN_NOUN[kind], " ").replace(/\s+/gu, " ").trim();
+  const whole = name.replace(/\s+/gu, " ").trim();
+  if (lang === "de") return whole;
+  const noun = GERMAN_NOUN[kind];
+  const bare = whole.replace(new RegExp(`[\\s-]*\\b(?:${noun})$`, "iu"), "").replace(new RegExp(`^(?:${noun})\\b[\\s-]*`, "iu"), "").trim();
   return bare === "" ? null : bare;
 }
 
@@ -285,7 +291,7 @@ function namedAs(lang: Lang, kind: EnergyHeadKind, name: string | null, template
 const holdsTown = (who: string | null, town: string | null): boolean => who !== null && held(town) && norm(who).includes(norm(town));
 
 /** The static facts of a charging site the head states: the most any point gives (whole kW, as the page prints it, null when none or 0) and the plugs' labels in the fixed order. */
-export type ChargingFacts = { readonly kw: string | null; readonly fast: boolean; readonly plugs: readonly string[] };
+export type ChargingFacts = { readonly kw: string | null; readonly fast: boolean; readonly plugs: readonly string[]; /** Whether the site lists any point (its page then shows the points' table). */ readonly points: boolean };
 
 /** The subject of a charging or fuel head, as the page shows it (the address's own town first). */
 export type EnergySubject = {
@@ -299,16 +305,16 @@ export type EnergySubject = {
 };
 
 /** The title's forms: the operator, the town, the own name or street; the brand, then the town, then the operator go. */
-function energyTitles(named: (who: string | null) => string, who: string | null, spots: readonly string[], town: string | null, w: { readonly titleTown: string; readonly title: string }, spotKey: "spot" | "street"): string[] {
+function energyTitles(named: (who: string | null, spot: string | null) => string, who: string | null, spots: readonly string[], town: string | null, w: { readonly titleTown: string; readonly title: string }, spotKey: "spot" | "street"): string[] {
   const t = holdsTown(who, town) ? null : town;
-  const bare = [commas(named(who), t), named(who), commas(named(null), t), named(null)];
+  const bare = [commas(named(who, null), t), named(who, null), commas(named(null, null), t), named(null, null)];
   if (spots.length === 0) return bare;
   // a spot too long for any form (an own name of 45 characters and no street) gives way to the town, never cut
   return [
     ...spots.flatMap((spot) => [
-      ...(t === null ? [] : [fill(w.titleTown, { named: named(who), town: t, [spotKey]: spot })]),
-      fill(w.title, { named: named(who), [spotKey]: spot }),
-      fill(w.title, { named: named(null), [spotKey]: spot }),
+      ...(t === null ? [] : [fill(w.titleTown, { named: named(who, spot), town: t, [spotKey]: spot })]),
+      fill(w.title, { named: named(who, spot), [spotKey]: spot }),
+      fill(w.title, { named: named(null, spot), [spotKey]: spot }),
     ]),
     ...bare,
   ];
@@ -326,10 +332,11 @@ export function chargingHead(lang: Lang, subject: EnergySubject, facts: Charging
   // an own name that carries the street ("[LIS-K] Ludwigstr. 6") is not followed by the street again
   const street = own !== null && subject.street !== null && norm(own).includes(norm(subject.street)) ? null : subject.street;
   const spots = [own, street].filter(held);
-  // an own name carrying the noun ("Ladestation Rathaus") says it: the operator is not given it again
+  // an own name carrying the noun ("Ladestation Rathaus") says it where it is printed: the operator is not given it
+  // again there; a form that leaves the own name out keeps the noun
   const ownSays = own !== null && carriesStationNoun(lang, "charging", own);
-  const say = (n: string | null, template: string, noun: string): string => (ownSays && n !== null ? n : namedAs(lang, "charging", n, template, noun));
-  const title = firstTitle(energyTitles((n) => say(n, w.named, w.noun), who, spots, subject.town, w, "spot"));
+  const say = (n: string | null, printsOwn: boolean, template: string, noun: string): string => (ownSays && printsOwn && n !== null ? n : namedAs(lang, "charging", n, template, noun));
+  const title = firstTitle(energyTitles((n, spot) => say(n, spot !== null && spot === own, w.named, w.noun), who, spots, subject.town, w, "spot"));
   const many = facts.plugs.length > 1;
   const plugs = joinList(facts.plugs, w.and);
   const charge = facts.fast ? w.fast : w.slow;
@@ -341,10 +348,11 @@ export function chargingHead(lang: Lang, subject: EnergySubject, facts: Charging
         : plugs !== ""
           ? fill(many ? w.plugsMany : w.plugs, { plugs })
           : w.none;
-  const more = who === null ? w.moreNoOperator : w.more;
+  // promise only what the page shows: the address when the record holds a street, the points' data when it lists any
+  const more = !facts.points ? null : held(subject.street) ? (who === null ? w.moreNoOperator : w.more) : who === null ? w.moreNoAddressNoOperator : w.moreNoAddress;
   const place = (pc: boolean, town: boolean): string | null => [pc ? subject.postcode : null, town ? subject.town : null].filter(held).join(" ") || null;
   const form = (o: { readonly more: boolean; readonly pc: boolean; readonly town: boolean; readonly op: boolean; readonly own: boolean }): string =>
-    `${commas(say(o.op ? who : null, w.descNamed, w.descNoun), o.own ? own : null, street, place(o.pc, o.town))}${colon(lang)}${fact}${o.more ? ` ${more}` : ""}`;
+    `${commas(say(o.op ? who : null, o.own, w.descNamed, w.descNoun), o.own ? own : null, street, place(o.pc, o.town))}${colon(lang)}${fact}${o.more && more !== null ? ` ${more}` : ""}`;
   const description = pickDescription([
     form({ more: true, pc: true, town: true, op: true, own: true }),
     form({ more: false, pc: true, town: true, op: true, own: true }),
@@ -367,7 +375,7 @@ export function fuelHead(lang: Lang, subject: EnergySubject, aroundTheClock: boo
   const w = BLOCKS_COPY[lang].heads.fuel;
   const who = nameFor(lang, "fuel", subject.who);
   const named = (n: string | null): string => namedAs(lang, "fuel", n, w.named, w.noun);
-  const title = firstTitle(energyTitles(named, who, [subject.street].filter(held), subject.town, w, "street"));
+  const title = firstTitle(energyTitles((n) => named(n), who, [subject.street].filter(held), subject.town, w, "street"));
   const place = (pc: boolean): string | null => [pc ? subject.postcode : null, subject.town].filter(held).join(" ") || null;
   const form = (offer: string, clock: boolean, pc: boolean, addr: "all" | "street" | "none"): string =>
     `${commas(named(who), addr === "none" ? null : subject.street, addr === "all" ? place(pc) : null)}${colon(lang)}${offer}${clock && aroundTheClock ? ` ${w.aroundClock}` : ""}`;

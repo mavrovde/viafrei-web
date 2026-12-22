@@ -139,7 +139,7 @@ describe("the Land page from the API", () => {
     expect(a.head).toMatchObject({
       name: "Nordrhein-Westfalen",
       title: "Verkehr Nordrhein-Westfalen aktuell: Stau, Sperrungen",
-      description: "Verkehrslage Nordrhein-Westfalen mit Düsseldorf: Stau, Sperrungen und Baustellen auf den Autobahnen, Unwetterwarnungen, Pünktlichkeit von Bus und Bahn.",
+      description: "Verkehrslage Nordrhein-Westfalen mit Düsseldorf: Stau, Sperrungen und Baustellen auf den Autobahnen, Unwetterwarnungen, Störungen bei Bus und Bahn.",
       lastmod: "2026-12-01",
     });
     const f = first3(html);

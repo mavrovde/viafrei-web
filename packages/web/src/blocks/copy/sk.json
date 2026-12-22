@@ -1981,16 +1981,15 @@
         "{s}: uzávierky teraz"
       ],
       "between": "úsek {a} – {b}",
-      "beside": "susedná križovatka {a}",
+      "beside": "vedľa: {a}",
       "description": "{s}: uzávierky, kolóny a práce na ceste v každom smere{more}.",
-      "more": ", k tomu tankovanie, nabíjanie a parkovanie nablízku"
+      "more": ", k tomu tankovanie, nabíjanie a parkovanie nablízku, ak sú"
     },
     "autobahn": {
-      "title": "{road} kolóny teraz: uzávierky, práce, mapa",
-      "titleNoMap": "{road} kolóny teraz: uzávierky, práce",
+      "title": "{road} kolóny teraz: uzávierky, práce",
       "named": "Diaľnica {road}",
       "description": "{s}: kolóny, uzávierky a práce na ceste v každom smere{more}.",
-      "more": ", k tomu odpočívadlá, nabíjanie a parkovanie"
+      "more": ", k tomu odpočívadlá, nabíjanie a parkovanie, ak sú evidované"
     },
     "place": {
       "description": "{place}: hlásené uzávierky ciest, práce na ceste a kolóny v meste a okolí{more}.",
@@ -2012,14 +2011,16 @@
       "powerPlugs": "{charge} až {kw}, konektory: {plugs}.",
       "powerPlugsMany": "{charge} až {kw}, konektory: {plugs}.",
       "power": "{charge} až {kw}.",
-      "plugs": "Konektory: {plugs}.",
-      "plugsMany": "Konektory: {plugs}.",
+      "plugs": "nabíjanie s konektorom {plugs}.",
+      "plugsMany": "nabíjanie s konektormi {plugs}.",
       "none": "poloha a údaje nabíjacej stanice na jednom mieste.",
       "slow": "nabíjanie",
       "fast": "rýchle nabíjanie",
       "and": ", ",
       "more": "S adresou, prevádzkovateľom a údajmi nabíjacích bodov.",
-      "moreNoOperator": "S adresou a údajmi nabíjacích bodov."
+      "moreNoOperator": "S adresou a údajmi nabíjacích bodov.",
+      "moreNoAddress": "S prevádzkovateľom a údajmi nabíjacích bodov.",
+      "moreNoAddressNoOperator": "S údajmi o každom nabíjacom bode, jeho výkone a konektoroch."
     },
     "station": {
       "named": "Stanica {name}",
@@ -2047,7 +2048,7 @@
         "{land}: doprava teraz, kolóny, uzávierky, diaľnice",
         "{land}: doprava, kolóny, uzávierky"
       ],
-      "description": "{land}{cities}, dopravná situácia: kolóny, uzávierky a práce na diaľniciach, výstrahy pred počasím, presnosť autobusov a vlakov.",
+      "description": "{land}{cities}, dopravná situácia: kolóny, uzávierky a práce na diaľniciach, výstrahy pred počasím, poruchy autobusov a vlakov.",
       "cities": " ({list})",
       "and": ", "
     },

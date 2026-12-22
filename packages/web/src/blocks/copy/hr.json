@@ -1941,16 +1941,15 @@
         "{s}: zatvaranja sada"
       ],
       "between": "dionica {a} – {b}",
-      "beside": "susjedni čvor {a}",
+      "beside": "susjed: {a}",
       "description": "{s}: zatvaranja, gužve i radovi u svakom smjeru{more}.",
-      "more": ", uz gorivo, punjenje i parkiranje u blizini"
+      "more": ", uz gorivo, punjenje i parkiranje u blizini, ako postoje"
     },
     "autobahn": {
-      "title": "{road} gužve sada: zatvaranja, radovi, karta",
-      "titleNoMap": "{road} gužve sada: zatvaranja, radovi",
+      "title": "{road} gužve sada: zatvaranja, radovi",
       "named": "Autocesta {road}",
       "description": "{s}: gužve, zatvaranja i radovi u svakom smjeru{more}.",
-      "more": ", uz odmorišta, punjenje i parkiranje"
+      "more": ", uz odmorišta, punjenje i parkiranje, gdje su zabilježeni"
     },
     "place": {
       "description": "{place}: prijavljena zatvaranja cesta, radovi i gužve u mjestu i okolici{more}.",
@@ -1972,14 +1971,16 @@
       "powerPlugs": "{charge} do {kw}, utičnice: {plugs}.",
       "powerPlugsMany": "{charge} do {kw}, utičnice: {plugs}.",
       "power": "{charge} do {kw}.",
-      "plugs": "Utičnice: {plugs}.",
-      "plugsMany": "Utičnice: {plugs}.",
+      "plugs": "punjenje s utičnicom {plugs}.",
+      "plugsMany": "punjenje s utičnicama {plugs}.",
       "none": "lokacija i podaci punionice na jednom mjestu.",
       "slow": "punjenje",
       "fast": "brzo punjenje",
       "and": ", ",
       "more": "S adresom, operatorom i podacima o točkama punjenja.",
-      "moreNoOperator": "S adresom i podacima o točkama punjenja."
+      "moreNoOperator": "S adresom i podacima o točkama punjenja.",
+      "moreNoAddress": "S operatorom i podacima o točkama punjenja.",
+      "moreNoAddressNoOperator": "S podacima o svakoj točki punjenja, njezinoj snazi i utičnicama."
     },
     "station": {
       "named": "Kolodvor {name}",
@@ -2007,7 +2008,7 @@
         "{land}: promet sada, gužve, zatvaranja, autoceste",
         "{land}: promet sada, gužve, zatvaranja"
       ],
-      "description": "{land}{cities}, stanje u prometu: gužve, zatvaranja i radovi na autocestama, upozorenja o vremenu, točnost autobusa i vlakova.",
+      "description": "{land}{cities}, stanje u prometu: gužve, zatvaranja i radovi na autocestama, upozorenja o vremenu, smetnje autobusa i vlakova.",
       "cities": " ({list})",
       "and": ", "
     },

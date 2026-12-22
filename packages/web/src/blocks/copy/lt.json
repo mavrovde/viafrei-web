@@ -1981,16 +1981,15 @@
         "{s}: uždarymai dabar"
       ],
       "between": "atkarpa {a} – {b}",
-      "beside": "kaimyninė sankryža {a}",
+      "beside": "šalia: {a}",
       "description": "{s}: uždarymai, spūstys ir kelio darbai kiekviena kryptimi{more}.",
-      "more": ", taip pat degalai, įkrovimas ir stovėjimas netoliese"
+      "more": ", taip pat degalai, įkrovimas ir stovėjimas netoliese, jei yra"
     },
     "autobahn": {
-      "title": "{road} spūstys dabar: uždarymai, darbai, žemėlapis",
-      "titleNoMap": "{road} spūstys dabar: uždarymai, darbai",
+      "title": "{road} spūstys dabar: uždarymai, darbai",
       "named": "Greitkelis {road}",
       "description": "{s}: spūstys, uždarymai ir kelio darbai kiekviena kryptimi{more}.",
-      "more": ", taip pat poilsio aikštelės, įkrovimas ir stovėjimas"
+      "more": ", taip pat poilsio aikštelės, įkrovimas ir stovėjimas, kur jie žinomi"
     },
     "place": {
       "description": "{place}: praneštų kelių uždarymų, kelio darbų ir spūsčių vietovėje ir apylinkėse apžvalga{more}.",
@@ -2012,14 +2011,16 @@
       "powerPlugs": "{charge} iki {kw}, jungtys: {plugs}.",
       "powerPlugsMany": "{charge} iki {kw}, jungtys: {plugs}.",
       "power": "{charge} iki {kw}.",
-      "plugs": "Jungtys: {plugs}.",
-      "plugsMany": "Jungtys: {plugs}.",
+      "plugs": "įkrovimas su jungtimi {plugs}.",
+      "plugsMany": "įkrovimas su jungtimis {plugs}.",
       "none": "įkrovimo stotelės vieta ir duomenys vienoje vietoje.",
       "slow": "įkrovimas",
       "fast": "greitasis įkrovimas",
       "and": ", ",
       "more": "Su adresu, operatoriumi ir įkrovimo taškų duomenimis.",
-      "moreNoOperator": "Su adresu ir įkrovimo taškų duomenimis."
+      "moreNoOperator": "Su adresu ir įkrovimo taškų duomenimis.",
+      "moreNoAddress": "Su operatoriumi ir įkrovimo taškų duomenimis.",
+      "moreNoAddressNoOperator": "Su kiekvieno įkrovimo taško duomenimis, jo galia ir jungtimis."
     },
     "station": {
       "named": "Stotis {name}",
@@ -2047,7 +2048,7 @@
         "{land}: eismas dabar, spūstys, uždarymai, greitkeliai",
         "{land}: eismas dabar, spūstys, uždarymai"
       ],
-      "description": "{land}{cities}, eismo padėtis: spūstys, uždarymai ir kelio darbai greitkeliuose, orų įspėjimai, autobusų ir traukinių punktualumas.",
+      "description": "{land}{cities}, eismo padėtis: spūstys, uždarymai ir kelio darbai greitkeliuose, orų įspėjimai, autobusų ir traukinių sutrikimai.",
       "cities": " ({list})",
       "and": ", "
     },

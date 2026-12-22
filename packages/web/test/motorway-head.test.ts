@@ -101,7 +101,7 @@ describe("the whole register through the shell's reader (#716, 2.1.17)", () => {
   });
   it("the shell's own title (the fallback) is the fragment's evergreen title, so a failed read changes no title (seo-heads-spec 2026-12-22), in every language", () => {
     for (const lang of LIVE_LANGS) {
-      const own = motorwayPageHead(lang, "A7", null, null, null);
+      const own = motorwayPageHead(lang, "A7", null, null);
       expect(motorwayMeta("A7", lang).title, lang).toBe(own.title);
       expect(motorwayMeta("A7", lang).description, lang).toBe(own.description);
       // the fallback lead promises no course either: it is the lead of a page that may hold none

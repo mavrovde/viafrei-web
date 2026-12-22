@@ -883,16 +883,15 @@ function exitOfSegment(junctions: readonly Junction[] | null, segment: string | 
 /**
  * The page's search head (owner 2026-12-22: titles and descriptions stable; `heads.ts`): the motorway's or the exit's
  * evergreen title and description, from the register alone — never what is reported now, so a closure, a jam, a quiet
- * road and a failed live read give the same head. `lines`: the map's read; the title's map word goes only when that
- * read answered and holds no course for the road (the A34).
+ * road and a failed live read give the same head. A road's head is its name alone (no ends from the junction list, no
+ * map word from the map: reads that can fail while the page answers); an exit page exists only with the register read.
  */
-export function motorwayPageHead(lang: Lang, road: string, exit: Junction | null, junctions: readonly Junction[] | null, lines: BlockRead | null): HeadPair {
+export function motorwayPageHead(lang: Lang, road: string, exit: Junction | null, junctions: readonly Junction[] | null): HeadPair {
   if (exit !== null) {
     const land = exit.state === null ? null : ((BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>)[exit.state] ?? exit.state);
     return exitHead(lang, road, exit, junctions, land);
   }
-  const map = lines === null || (pathsOf(lines.data).get(road) ?? "") !== "";
-  return motorwayHead(lang, road, junctions, landsOf(lang, junctions ?? []), map);
+  return motorwayHead(lang, road);
 }
 
 /** The page's lead: plain for an old answer, else what is on the road now or that it is quiet, with the stand. */
@@ -1149,7 +1148,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // an exit page's cards and map list the junction's own rows; its head and Ampel keep the road's read
   const dRows = exit === null || junctions === null ? d : stretchConditionsOf(d, junctions, exit.id);
   // the search head is evergreen (owner 2026-12-22 09:58): what is reported now stays on the page, never in the head
-  const { title, description } = motorwayPageHead(lang, road, exit, junctions, lines);
+  const { title, description } = motorwayPageHead(lang, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
   const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;
   const placed = placedOf(dRows);

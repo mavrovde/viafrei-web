@@ -274,8 +274,9 @@ describe("a site answer that does not hold, and a status from yesterday", () => 
     // no point, so neither the whereabouts nor the sites around are asked
     expect(m.calls.map((c) => c.operationId)).toEqual(["getChargingSite"]);
     const bare = energyHeadOf(html, "charging", SLUG);
-    // the id is too long for a title: the noun stands alone, never an id cut short
-    expect(bare?.title).toBe(BLOCKS_COPY.en.heads.charging.noun);
+    // a row naming no one: the noun with the brand, never its id (review of #297)
+    expect(bare?.title).toBe(`${BLOCKS_COPY.en.heads.charging.noun} – ViaFrei`);
+    expect(`${bare?.title ?? ""} ${bare?.description ?? ""}`).not.toContain(id);
     expect(id.length).toBeGreaterThan(40);
     // no plug and no power held: the description promises neither
     expect(bare?.description).toContain(BLOCKS_COPY.en.heads.charging.none);

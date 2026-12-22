@@ -1943,14 +1943,13 @@
       "between": "între {a} și {b}",
       "beside": "lângă {a}",
       "description": "{s}: închideri, ambuteiaje și lucrări pe fiecare sens{more}.",
-      "more": ", plus carburant, încărcare și parcare în apropiere"
+      "more": ", plus carburant, încărcare și parcare în apropiere, dacă există"
     },
     "autobahn": {
-      "title": "{road} ambuteiaje acum: închideri, lucrări, hartă",
-      "titleNoMap": "{road} ambuteiaje acum: închideri, lucrări",
+      "title": "{road} ambuteiaje acum: închideri, lucrări",
       "named": "Autostrada {road}",
       "description": "{s}: ambuteiaje, închideri și lucrări pe fiecare sens{more}.",
-      "more": ", plus zone de odihnă, încărcare și parcare"
+      "more": ", plus zone de odihnă, încărcare și parcare, acolo unde sunt cunoscute"
     },
     "place": {
       "description": "{place}: drumuri închise, lucrări și ambuteiaje raportate în oraș și în jur{more}.",
@@ -1972,14 +1971,16 @@
       "powerPlugs": "{charge} până la {kw}, conectori: {plugs}.",
       "powerPlugsMany": "{charge} până la {kw}, conectori: {plugs}.",
       "power": "{charge} până la {kw}.",
-      "plugs": "Conectori: {plugs}.",
-      "plugsMany": "Conectori: {plugs}.",
+      "plugs": "încărcare cu conector {plugs}.",
+      "plugsMany": "încărcare cu conectori {plugs}.",
       "none": "adresa și datele stației de încărcare dintr-o privire.",
       "slow": "încărcare",
       "fast": "încărcare rapidă",
       "and": ", ",
       "more": "Cu adresă, operator și datele punctelor de încărcare.",
-      "moreNoOperator": "Cu adresă și datele punctelor de încărcare."
+      "moreNoOperator": "Cu adresă și datele punctelor de încărcare.",
+      "moreNoAddress": "Cu operator și datele punctelor de încărcare.",
+      "moreNoAddressNoOperator": "Cu datele fiecărui punct de încărcare, puterea și conectorii săi."
     },
     "station": {
       "named": "Gara {name}",
@@ -2007,7 +2008,7 @@
         "{land}: trafic acum, ambuteiaje, închideri, autostrăzi",
         "{land}: trafic, închideri"
       ],
-      "description": "Trafic {land}{cities}: ambuteiaje, închideri și lucrări pe autostrăzi, avertizări meteo, punctualitatea autobuzelor și trenurilor.",
+      "description": "Trafic {land}{cities}: ambuteiaje, închideri și lucrări pe autostrăzi, avertizări meteo, perturbări la autobuze și trenuri.",
       "cities": " ({list})",
       "and": ", "
     },

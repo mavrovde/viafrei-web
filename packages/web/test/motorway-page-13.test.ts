@@ -194,7 +194,7 @@ describe("the head is stable (owner 2026-12-22 09:58): what is reported and whic
   for (const [what, segment] of [["the road", undefined], ["an exit", "exit-115-passau-nord"]] as const) {
     it(`${what}: the same head in every state, in de and en`, async () => {
       for (const lang of ["de", "en"] as const) {
-        const own = motorwayPageHead(lang, "A3", segment === undefined ? null : (EXITS[1] as never), EXITS as never, null);
+        const own = motorwayPageHead(lang, "A3", segment === undefined ? null : (EXITS[1] as never), EXITS as never);
         for (const [state, o] of Object.entries(STATES)) {
           const head = motorwayHeadOf("A3", htmlOf((await page(lang, o, segment)).r), lang);
           expect({ title: head.title, description: head.description }, `${lang} ${state}`).toEqual(own);
@@ -203,10 +203,10 @@ describe("the head is stable (owner 2026-12-22 09:58): what is reported and whic
     });
   }
   it("the road's and the exit's head as the specification writes them", () => {
-    expect(motorwayPageHead("de", "A3", null, EXITS as never, null)).toEqual({ title: "A3 Stau aktuell: Sperrung, Baustellen, Karte – ViaFrei", description: "A3 (Pocking – Elten): Stau, Vollsperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken an der Strecke." });
-    expect(motorwayPageHead("de", "A3", EXITS[1] as never, EXITS as never, null).title).toBe("A3 Ausfahrt Passau-Nord: Sperrung, Stau, Baustelle aktuell");
-    expect(motorwayPageHead("de", "A3", EXITS[1] as never, EXITS as never, null).description).toMatch(/^A3 Ausfahrt Passau-Nord( \(Bayern\))?, zwischen Pocking und Kreuz Deggendorf: Sperrungen, Stau und Baustellen je Richtung/u);
-    expect(motorwayPageHead("en", "A3", EXITS[1] as never, EXITS as never, null).title).toBe("A3 exit Passau-Nord: closures, jams, roadworks now – ViaFrei");
+    expect(motorwayPageHead("de", "A3", null, EXITS as never)).toEqual({ title: "A3 Stau aktuell: Sperrung, Baustellen – ViaFrei", description: "A3: Stau, Vollsperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst." });
+    expect(motorwayPageHead("de", "A3", EXITS[1] as never, EXITS as never).title).toBe("A3 Ausfahrt Passau-Nord: Sperrung, Stau, Baustelle aktuell");
+    expect(motorwayPageHead("de", "A3", EXITS[1] as never, EXITS as never).description).toMatch(/^A3 Ausfahrt Passau-Nord( \(Bayern\))?, zwischen Pocking und Kreuz Deggendorf: Sperrungen, Stau und Baustellen je Richtung/u);
+    expect(motorwayPageHead("en", "A3", EXITS[1] as never, EXITS as never).title).toBe("A3 exit Passau-Nord: closures, jams, roadworks now – ViaFrei");
   });
 });
 
@@ -216,9 +216,9 @@ describe("the motorway page from the API", () => {
     const html = htmlOf(r);
     expect(r.kind === "page" && r.state).toBe("ok");
     const head = motorwayHeadOf("A3", html, "de");
-    // the evergreen head (seo-heads-spec 2026-12-22), though the recorded A3 reports closures; the recorded map read
-    // answered without the A3's course, so the title promises no map (#716)
-    expect([head.title, head.description]).toEqual(["A3 Stau aktuell: Sperrung, Baustellen – ViaFrei", "A3 (Pocking – Elten): Stau, Vollsperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken an der Strecke."]);
+    // the evergreen head (seo-heads-spec 2026-12-22), though the recorded A3 reports closures: the road's name alone, no
+    // map word (#716) and no ends from the junction list (review of #297: reads that can fail)
+    expect([head.title, head.description]).toEqual(["A3 Stau aktuell: Sperrung, Baustellen – ViaFrei", "A3: Stau, Vollsperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst."]);
     expect(head.description).not.toContain("AS Pocking");
     expect(head.robots).toBe("index, follow");
     expect(head.first).toContain("Sperrungen");
@@ -569,7 +569,7 @@ describe("the exit page from the API", () => {
     expect(head.canonical).toBe("/de/autobahn/a3/exit-115-passau-nord");
     // the exit named as searched, its evergreen head (seo-heads-spec 2026-12-22): its Land and its neighbours in road order
     expect(head.title).toBe("A3 Ausfahrt Passau-Nord: Sperrung, Stau, Baustelle aktuell");
-    expect(head.description).toBe(motorwayPageHead("de", "A3", EXITS[1] as never, EXITS as never, null).description);
+    expect(head.description).toBe(motorwayPageHead("de", "A3", EXITS[1] as never, EXITS as never).description);
     expect(head.intro).toMatch(/^Bei AS Passau-Nord auf der A3 jetzt gemeldet: /u);
     expect(liftAmpel(head.html).ampel).toContain(fill(BLOCKS_COPY.de.mw.ampel.scope.choice, { road: "A3" }));
     expect(head.html).not.toContain('id="mw-tl"');

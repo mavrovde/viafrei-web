@@ -1895,14 +1895,13 @@
       "between": "mellem {a} og {b}",
       "beside": "ved siden af {a}",
       "description": "{s}: spærringer, kø og vejarbejde i hver retning{more}.",
-      "more": ", plus tankning, opladning og parkering i nærheden"
+      "more": ", plus eventuel tankning, opladning og parkering i nærheden"
     },
     "autobahn": {
-      "title": "{road} kø nu: spærringer, vejarbejde, kort",
-      "titleNoMap": "{road} kø nu: spærringer, vejarbejde",
+      "title": "{road} kø nu: spærringer, vejarbejde",
       "named": "Motorvej {road}",
       "description": "{s}: kø, spærringer og vejarbejde i hver retning{more}.",
-      "more": ", plus rastepladser, opladning og parkering"
+      "more": ", plus rastepladser, opladning og parkering, hvor de er registreret"
     },
     "place": {
       "description": "Meldte vejspærringer, vejarbejde og kø i og omkring {place}{more}.",
@@ -1924,14 +1923,16 @@
       "powerPlugs": "{charge} med op til {kw}, stik: {plugs}.",
       "powerPlugsMany": "{charge} med op til {kw}, stik: {plugs}.",
       "power": "{charge} med op til {kw}.",
-      "plugs": "Stik: {plugs}.",
-      "plugsMany": "Stik: {plugs}.",
+      "plugs": "opladning med stik {plugs}.",
+      "plugsMany": "opladning med stik {plugs}.",
       "none": "placering og oplysninger om ladestationen på et øjeblik.",
       "slow": "opladning",
       "fast": "lynopladning",
       "and": " og ",
       "more": "Med adresse, operatør og data for ladepunkterne.",
-      "moreNoOperator": "Med adresse og data for ladepunkterne."
+      "moreNoOperator": "Med adresse og data for ladepunkterne.",
+      "moreNoAddress": "Med operatør og data for ladepunkterne.",
+      "moreNoAddressNoOperator": "Med data for hvert ladepunkt, dets effekt og dets stik."
     },
     "station": {
       "named": "{name} station",
@@ -1959,7 +1960,7 @@
         "Trafik {land} nu: kø, spærringer, motorveje",
         "Trafik {land} nu: kø, spærringer"
       ],
-      "description": "Trafik i {land}{cities}: kø, spærringer og vejarbejde på motorvejene, vejrvarsler, punktlighed for bus og tog.",
+      "description": "Trafik i {land}{cities}: kø, spærringer og vejarbejde på motorvejene, vejrvarsler, driftsforstyrrelser for bus og tog.",
       "cities": " med {list}",
       "and": " og "
     },

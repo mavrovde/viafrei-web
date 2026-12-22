@@ -1951,16 +1951,15 @@
         "{s}: uzavírky nyní"
       ],
       "between": "úsek {a} – {b}",
-      "beside": "sousední křižovatka {a}",
+      "beside": "vedle: {a}",
       "description": "{s}: uzavírky, kolony a práce na silnici v každém směru{more}.",
-      "more": ", k tomu tankování, nabíjení a parkování poblíž"
+      "more": ", k tomu tankování, nabíjení a parkování poblíž, pokud jsou"
     },
     "autobahn": {
-      "title": "{road} kolony nyní: uzavírky, práce, mapa",
-      "titleNoMap": "{road} kolony nyní: uzavírky, práce",
+      "title": "{road} kolony nyní: uzavírky, práce",
       "named": "Dálnice {road}",
       "description": "{s}: kolony, uzavírky a práce na silnici v každém směru{more}.",
-      "more": ", k tomu odpočívky, nabíjení a parkování"
+      "more": ", k tomu odpočívky, nabíjení a parkování, pokud jsou evidovány"
     },
     "place": {
       "description": "{place}: hlášené uzavírky silnic, práce na silnici a kolony ve městě a okolí{more}.",
@@ -1982,14 +1981,16 @@
       "powerPlugs": "{charge} až {kw}, konektory: {plugs}.",
       "powerPlugsMany": "{charge} až {kw}, konektory: {plugs}.",
       "power": "{charge} až {kw}.",
-      "plugs": "Konektory: {plugs}.",
-      "plugsMany": "Konektory: {plugs}.",
+      "plugs": "nabíjení s konektorem {plugs}.",
+      "plugsMany": "nabíjení s konektory {plugs}.",
       "none": "poloha a údaje nabíjecí stanice na jednom místě.",
       "slow": "nabíjení",
       "fast": "rychlé nabíjení",
       "and": ", ",
       "more": "S adresou, provozovatelem a údaji nabíjecích bodů.",
-      "moreNoOperator": "S adresou a údaji nabíjecích bodů."
+      "moreNoOperator": "S adresou a údaji nabíjecích bodů.",
+      "moreNoAddress": "S provozovatelem a údaji nabíjecích bodů.",
+      "moreNoAddressNoOperator": "S údaji o každém nabíjecím bodu, jeho výkonu a konektorech."
     },
     "station": {
       "named": "Nádraží {name}",
@@ -2017,7 +2018,7 @@
         "{land}: doprava nyní, kolony, uzavírky, dálnice",
         "{land}: doprava, kolony, uzavírky"
       ],
-      "description": "{land}{cities}, dopravní situace: kolony, uzavírky a práce na dálnicích, výstrahy před počasím, přesnost autobusů a vlaků.",
+      "description": "{land}{cities}, dopravní situace: kolony, uzavírky a práce na dálnicích, výstrahy před počasím, poruchy u autobusů a vlaků.",
       "cities": " ({list})",
       "and": ", "
     },

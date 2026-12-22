@@ -11,14 +11,16 @@
  *   4. a long place name keeps the title's traffic words;
  *   5. an exit's title says the searcher's word in the language's order;
  *   6. the news and examples titles say what the page holds;
- *   7. the Land pages' town table agrees with the page's own capital and largest towns, and with the Länder's Kreise.
+ *   7. the Land pages' town table agrees with the page's own capital and largest towns, and with the Länder's Kreise;
+ *   8. the review of #297: no head reads beside the record, the closing sentences promise what the page keeps, and the
+ *      languages' forms (hyphens, junction words, prepositions before a name, plug clauses).
  */
 import { describe, expect, it } from "vitest";
 import { metaOf } from "../src/home/germany-now.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { chargingFactsOf, renderChargingPage, siteOf, streetLine } from "../src/blocks/charging-page.js";
-import { carriesStationNoun, chargingHead, fuelHead, HEAD_DESCRIPTION_MAX, HEAD_DESCRIPTION_MIN, HEAD_TITLE_MAX, STATE_CITIES, type ChargingFacts, type EnergySubject } from "../src/blocks/heads.js";
+import { carriesStationNoun, chargingHead, exitHead, fuelHead, HEAD_DESCRIPTION_MAX, HEAD_DESCRIPTION_MIN, HEAD_TITLE_MAX, junctionWords, placeDescription, roadHead, STATE_CITIES, stateHead, type ChargingFacts, type EnergySubject } from "../src/blocks/heads.js";
 import { fuelStationOf, renderFuelPage } from "../src/blocks/fuel-page.js";
 import { motorwayPageHead } from "../src/blocks/motorway-page.js";
 import type { RoadJunction } from "../src/blocks/motorway-first.js";
@@ -81,6 +83,7 @@ const AUDIT_CHARGING: readonly EnergySubject[] = [
   { who: "Compleo Charging Solutions GmbH", own: null, street: "Oberste-Wilms-Str. 15", postcode: "44309", town: "Dortmund" },
   { who: null, own: "[LIS-K] Ludwigstr. 6", street: "Ludwigstr. 6", postcode: "50667", town: "Köln" },
   { who: "Servipark Deutschland GmbH", own: "Contipark Tiefgarage Köln Heumarkt Wallbox 1", street: "Pipinstraße 1", postcode: "50667", town: "Köln" },
+  { who: "Servipark Deutschland GmbH", own: "Ladestation Contipark Tiefgarage Köln Heumarkt Ebene 2", street: "Pipinstraße 1", postcode: "50667", town: "Köln" },
   { who: "Stadtwerke Musterstadt Netz und Service GmbH", own: null, street: "Hauptstraße 12", postcode: "12345", town: "Musterstadt" },
 ];
 const AUDIT_FUEL: readonly EnergySubject[] = [
@@ -94,11 +97,11 @@ const AUDIT_FUEL: readonly EnergySubject[] = [
 const FACTS = (lang: Lang): readonly ChargingFacts[] => {
   const e = BLOCKS_COPY[lang].energy;
   return [
-    { kw: null, fast: false, plugs: [] },
-    { kw: "22 kW", fast: false, plugs: [] },
-    { kw: null, fast: false, plugs: [e.type2] },
-    { kw: "22 kW", fast: false, plugs: [e.type2] },
-    { kw: "300 kW", fast: true, plugs: ["CCS2", "CHAdeMO", e.type2] },
+    { kw: null, fast: false, plugs: [], points: true },
+    { kw: "22 kW", fast: false, plugs: [], points: true },
+    { kw: null, fast: false, plugs: [e.type2], points: true },
+    { kw: "22 kW", fast: false, plugs: [e.type2], points: true },
+    { kw: "300 kW", fast: true, plugs: ["CCS2", "CHAdeMO", e.type2], points: true },
   ];
 };
 
@@ -165,20 +168,20 @@ describe("1. a charging site's and a fuel station's head fits, whole sentences, 
   it("German and English as the specification writes them; missing facts leave their words out", () => {
     const avu = { who: "AVU", own: null, street: "Bahnhofstraße 12", postcode: "45525", town: "Hattingen" };
     const type2 = (lang: Lang): string => BLOCKS_COPY[lang].energy.type2;
-    expect(chargingHead("de", avu, { kw: "22 kW", fast: false, plugs: [type2("de")] })).toEqual({
+    expect(chargingHead("de", avu, { kw: "22 kW", fast: false, plugs: [type2("de")], points: true })).toEqual({
       title: "AVU Ladestation Hattingen, Bahnhofstraße 12 – ViaFrei",
       description: "AVU Ladesäule, Bahnhofstraße 12, 45525 Hattingen: Laden mit bis zu 22 kW, Stecker Typ 2. Mit Adresse, Betreiber und den Daten der Ladepunkte.",
     });
-    expect(chargingHead("en", avu, { kw: "22 kW", fast: false, plugs: [type2("en")] })).toEqual({
+    expect(chargingHead("en", avu, { kw: "22 kW", fast: false, plugs: [type2("en")], points: true })).toEqual({
       title: "AVU charging station Hattingen, Bahnhofstraße 12 – ViaFrei",
       description: "AVU charging station, Bahnhofstraße 12, 45525 Hattingen: charging at up to 22 kW, Type 2 plug. With address, operator and details of the charge points.",
     });
     // no kW: the plugs alone; no plugs: the power alone; neither: the place and the details
-    expect(chargingHead("de", avu, { kw: null, fast: false, plugs: [type2("de")] }).description).toContain(": Stecker Typ 2. Mit Adresse");
-    expect(chargingHead("de", avu, { kw: "22 kW", fast: false, plugs: [] }).description).toContain(": Laden mit bis zu 22 kW. Mit Adresse");
-    expect(chargingHead("de", avu, { kw: null, fast: false, plugs: [] }).description).toContain(": Standort und Angaben zur Ladestation auf einen Blick.");
+    expect(chargingHead("de", avu, { kw: null, fast: false, plugs: [type2("de")], points: true }).description).toContain(": Stecker Typ 2. Mit Adresse");
+    expect(chargingHead("de", avu, { kw: "22 kW", fast: false, plugs: [], points: true }).description).toContain(": Laden mit bis zu 22 kW. Mit Adresse");
+    expect(chargingHead("de", avu, { kw: null, fast: false, plugs: [], points: true }).description).toContain(": Standort und Angaben zur Ladestation auf einen Blick.");
     // the town is left out of the title when the operator's name holds it
-    expect(chargingHead("de", { who: "Stadtwerke Bochum", own: null, street: "Ostring 28", postcode: "44787", town: "Bochum" }, { kw: "150 kW", fast: true, plugs: ["CCS2", type2("de")] }).title).toBe("Stadtwerke Bochum Ladestation, Ostring 28 – ViaFrei");
+    expect(chargingHead("de", { who: "Stadtwerke Bochum", own: null, street: "Ostring 28", postcode: "44787", town: "Bochum" }, { kw: "150 kW", fast: true, plugs: ["CCS2", type2("de")], points: true }).title).toBe("Stadtwerke Bochum Ladestation, Ostring 28 – ViaFrei");
     const aral = AUDIT_FUEL[0] as EnergySubject;
     expect(fuelHead("de", aral, true)).toEqual({
       title: "ARAL Tankstelle Walldorf, Heidelberger Str. 2 – ViaFrei",
@@ -338,21 +341,21 @@ describe("4. a long place name keeps the title's traffic words, within 60", () =
 describe("5. an exit's title says the searcher's word, in the language's order, never the register's 'AS'", () => {
   const j = (name: string, kind = "junction"): RoadJunction => ({ id: "1", number: "40", name, kind, state: "08", lat: 49.3, lon: 8.6 });
   it("A5 Ausfahrt Walldorf / A5 exit Walldorf; hu and tr after the name, lt and cs before", () => {
-    expect(motorwayPageHead("de", "A5", j("AS Walldorf"), null, null).title).toBe("A5 Ausfahrt Walldorf: Sperrung, Stau, Baustelle aktuell");
-    expect(motorwayPageHead("en", "A5", j("AS Walldorf"), null, null).title).toBe("A5 exit Walldorf: closures, jams, roadworks now – ViaFrei");
-    expect(motorwayPageHead("hu", "A5", j("AS Walldorf"), null, null).title).toMatch(/^A5 Walldorf kijárat/u);
-    expect(motorwayPageHead("tr", "A5", j("AS Walldorf"), null, null).title).toMatch(/^A5 Walldorf çıkışı/u);
-    expect(motorwayPageHead("lt", "A5", j("AS Walldorf"), null, null).title).toMatch(/^A5 nuvažiavimas Walldorf/u);
-    expect(motorwayPageHead("cs", "A5", j("AS Walldorf"), null, null).title).toMatch(/^A5 sjezd Walldorf/u);
+    expect(motorwayPageHead("de", "A5", j("AS Walldorf"), null).title).toBe("A5 Ausfahrt Walldorf: Sperrung, Stau, Baustelle aktuell");
+    expect(motorwayPageHead("en", "A5", j("AS Walldorf"), null).title).toBe("A5 exit Walldorf: closures, jams, roadworks now – ViaFrei");
+    expect(motorwayPageHead("hu", "A5", j("AS Walldorf"), null).title).toMatch(/^A5 Walldorf kijárat/u);
+    expect(motorwayPageHead("tr", "A5", j("AS Walldorf"), null).title).toMatch(/^A5 Walldorf çıkışı/u);
+    expect(motorwayPageHead("lt", "A5", j("AS Walldorf"), null).title).toMatch(/^A5 nuvažiavimas Walldorf/u);
+    expect(motorwayPageHead("cs", "A5", j("AS Walldorf"), null).title).toMatch(/^A5 sjezd Walldorf/u);
     // the type word from the junction's kind; none when the name already says it
-    expect(motorwayPageHead("de", "A5", j("AK Walldorf", "interchange"), null, null).title).toMatch(/^A5 Kreuz Walldorf: /u);
-    expect(motorwayPageHead("de", "A3", j("Wiesbadener Kreuz", "interchange"), null, null).title).toMatch(/^A3 Wiesbadener Kreuz: /u);
+    expect(motorwayPageHead("de", "A5", j("AK Walldorf", "interchange"), null).title).toMatch(/^A5 Kreuz Walldorf: /u);
+    expect(motorwayPageHead("de", "A3", j("Wiesbadener Kreuz", "interchange"), null).title).toMatch(/^A3 Wiesbadener Kreuz: /u);
   });
   for (const lang of LANGS) {
     it(lang, () => {
       const exitWord = BLOCKS_COPY[lang].heads.exit.exit;
       for (const name of ["AS Walldorf", "AS Passau-Nord", "AS Hamburg-Bahrenfeld"]) {
-        const title = motorwayPageHead(lang, "A5", j(name), null, null).title;
+        const title = motorwayPageHead(lang, "A5", j(name), null).title;
         expect(title, title).not.toMatch(/\bAS\b/u);
         expect(title, title).toContain(exitWord.replace("{name}", name.slice(3)));
         expect(title.length, title).toBeLessThanOrEqual(60);
@@ -412,5 +415,110 @@ describe("7. the Land pages' town table (spec 'state')", () => {
       const kreise = VG2500_KREISE.kreise.filter(([ags]) => ags.startsWith(code)).map(([, name]) => name);
       for (const town of towns) expect(kreise.some((k) => k.includes(inKreis[town] ?? town)), `${code} ${town}`).toBe(true);
     }
+  });
+});
+
+describe("8. review of #297: no read beside the record, promises the page keeps, the languages' forms", () => {
+  it("1. a charging site's and a fuel station's head take only the record's own town: a whereabouts read or none gives the same head", () => {
+    const where = block("describeLocation");
+    const site = block("getChargingSite");
+    const a = (site.data as Record<string, unknown>)["address"];
+    const noCity = { ...site, data: { ...(site.data as object), address: { ...(typeof a === "object" && a !== null ? a : {}), city: null } } };
+    const station = block("getFuelStation");
+    const fs = fuelStationOf(station.data);
+    if (fs === null) throw new Error("no recorded station");
+    const fsNoCity = { ...fs, city: null };
+    for (const lang of LANGS) {
+      for (const s of [site, noCity]) {
+        const head = (location: BlockRead | null) => {
+          const h = energyHeadOf(renderChargingPage(lang, { site: s, slug: "x-qwertzuiop", location, near: null }, NOW) ?? "", "charging", "x-qwertzuiop");
+          return { title: h.title, description: h.description };
+        };
+        expect(head(where), lang).toEqual(head(null));
+      }
+      for (const f of [fs, fsNoCity]) {
+        const head = (location: BlockRead | null) => {
+          const h = energyHeadOf(renderFuelPage(lang, "x-qwertzuiop", station, f, location), "fuel", "x-qwertzuiop");
+          return { title: h.title, description: h.description };
+        };
+        expect(head(where), lang).toEqual(head(null));
+      }
+    }
+  });
+
+  it("7. the closing sentence promises the address only with a street and the points' data only when points are listed", () => {
+    const facts = { kw: "22 kW", fast: false, plugs: ["Typ 2"], points: true };
+    const noStreet = { who: "AVU", own: null, street: null, postcode: null, town: "Hattingen" };
+    for (const lang of LANGS) {
+      const w = BLOCKS_COPY[lang].heads.charging;
+      expect(chargingHead(lang, noStreet, facts).description, lang).toContain(w.moreNoAddress);
+      expect(chargingHead(lang, { ...noStreet, who: null }, facts).description, lang).toContain(w.moreNoAddressNoOperator);
+      const none = chargingHead(lang, { ...noStreet, street: "Bahnhofstraße 12" }, { ...facts, points: false }).description;
+      for (const m of [w.more, w.moreNoOperator, w.moreNoAddress, w.moreNoAddressNoOperator]) expect(none, lang).not.toContain(m);
+    }
+    expect(chargingHead("de", noStreet, facts).description).not.toMatch(/Adresse/u);
+  });
+
+  it("8/11. a town named Kreuz… is no interchange: the exit and the interchange keep their own words", () => {
+    expect(junctionWords("de", { name: "AS Bad Kreuznach", kind: "junction" }, true)).toBe("Ausfahrt Bad Kreuznach");
+    expect(junctionWords("de", { name: "AK Kreuztal", kind: "interchange" }, false)).toBe("Kreuz Kreuztal");
+    expect(junctionWords("de", { name: "Wiesbadener Kreuz", kind: "interchange" }, false)).toBe("Wiesbadener Kreuz");
+    expect(junctionWords("de", { name: "AD Kirchheimer Dreieck", kind: "triangle" }, false)).toBe("Kirchheimer Dreieck");
+  });
+
+  it("9. a German noun at a name's end or start goes with its hyphen; one inside the name stays", () => {
+    const at = { own: null, street: "Hauptstr. 1", postcode: "69190", town: "Walldorf" };
+    for (const lang of LANGS.filter((l) => l !== "de")) {
+      const r = fuelHead(lang, { ...at, who: "Raiffeisen-Tankstelle" }, false);
+      for (const text of [r.title, r.description]) {
+        expect(text, text).not.toMatch(/- |-,|Tankstelle/u);
+        expect(text, text).toContain("Raiffeisen");
+      }
+      const free = fuelHead(lang, { ...at, who: "Freie Tankstelle Süd" }, false);
+      expect(free.description, lang).toContain("Freie Tankstelle Süd");
+    }
+    expect(fuelHead("en", { ...at, who: "Raiffeisen-Tankstelle" }, false).description).toMatch(/^Raiffeisen fuel station, /u);
+  });
+
+  it("10. an exit at a road's end next to an interchange says the junction's word once, in every language", () => {
+    const exit = { id: "1", name: "AS Walldorf", kind: "junction", order: 1 };
+    const ic = { id: "2", name: "AK Wiesloch", kind: "interchange", order: 2 };
+    for (const lang of LANGS) {
+      const d = exitHead(lang, "A5", exit, [exit, ic], null).description;
+      const word = BLOCKS_COPY[lang].heads.exit.interchange.replace("{name}", "").trim().toLocaleLowerCase(lang);
+      expect(d.toLocaleLowerCase(lang).split(word).length - 1, d).toBe(1);
+      expect(d, d).toContain("Wiesloch");
+    }
+  });
+
+  it("12. an own name carrying the noun leaves it out only where the own name is printed", () => {
+    const servipark = { who: "Servipark Deutschland GmbH", own: "Ladestation Contipark Tiefgarage Köln Heumarkt Ebene 2", street: "Pipinstraße 1", postcode: "50667", town: "Köln" };
+    for (const lang of LANGS) {
+      const head = chargingHead(lang, servipark, { kw: "11 kW", fast: false, plugs: [BLOCKS_COPY[lang].energy.type2], points: true });
+      expect(carriesStationNoun(lang, "charging", head.title), `${lang} ${head.title}`).toBe(true);
+      expect(carriesStationNoun(lang, "charging", head.description), `${lang} ${head.description}`).toBe(true);
+    }
+  });
+
+  it("5, 13-15, 17, 18. the Land's bus and rail disruptions; no preposition before an inserted name; the ru, uk, pl forms", () => {
+    expect(stateHead("en", "NW", "North Rhine-Westphalia").description).toContain("bus and rail disruptions");
+    for (const lang of LANGS) expect(stateHead(lang, "BY", "Bayern").description, lang).not.toMatch(/Pünktlichkeit|punctuality/u);
+    expect(stateHead("fr", "BY", "Bavière").description).toMatch(/^Trafic Bavière/u);
+    expect(stateHead("it", "BY", "Baviera").description).toMatch(/^Traffico Baviera/u);
+    expect(stateHead("pt", "BY", "Baviera").description).toMatch(/^Trânsito Baviera/u);
+    expect(placeDescription("fr", "Köln")).toMatch(/^Köln : /u);
+    expect(placeDescription("ru", "Köln")).toMatch(/^Köln: сообщения о перекрытиях/u);
+    expect(placeDescription("uk", "Köln")).toMatch(/^Köln: повідомлені перекриття/u);
+    expect(roadHead("pl", "L 380", "Baden-Württemberg", "BW").description).toContain("droga landowa");
+    expect(BLOCKS_COPY.fr.heads.station.named).toBe("Gare {name}");
+  });
+
+  it("16. the plugs alone are a lower-case clause after the colon, never a second label", () => {
+    const avu = { who: "AVU", own: null, street: "Bahnhofstraße 12", postcode: "45525", town: "Hattingen" };
+    for (const lang of LANGS) {
+      const d = chargingHead(lang, avu, { kw: null, fast: false, plugs: ["CCS2"], points: true }).description;
+      expect(d, d).not.toMatch(/: \p{Lu}[^:]*: /u);
+    }
+    expect(chargingHead("nl", avu, { kw: null, fast: false, plugs: ["CCS2"], points: true }).description).toContain(": laden met stekker CCS2.");
   });
 });

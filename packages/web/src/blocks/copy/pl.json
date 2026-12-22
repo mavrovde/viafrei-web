@@ -1989,16 +1989,15 @@
         "{s}: zamknięcia teraz"
       ],
       "between": "odcinek {a} – {b}",
-      "beside": "sąsiedni węzeł {a}",
+      "beside": "obok: {a}",
       "description": "{s}: zamknięcia, korki i roboty drogowe w każdym kierunku{more}.",
-      "more": ", a także paliwo, ładowanie i parkingi w pobliżu"
+      "more": ", a także paliwo, ładowanie i parkingi w pobliżu, jeśli są"
     },
     "autobahn": {
-      "title": "{road} korki teraz: zamknięcia, roboty, mapa",
-      "titleNoMap": "{road} korki teraz: zamknięcia, roboty",
+      "title": "{road} korki teraz: zamknięcia, roboty",
       "named": "Autostrada {road}",
       "description": "{s}: korki, zamknięcia i roboty drogowe w każdym kierunku{more}.",
-      "more": ", a także MOP-y, ładowanie i parkingi"
+      "more": ", a także MOP-y, ładowanie i parkingi, o ile są znane"
     },
     "place": {
       "description": "{place}: zgłoszone zamknięcia dróg, roboty drogowe i korki w mieście i okolicy{more}.",
@@ -2007,8 +2006,8 @@
     "road": {
       "description": "{s}: czy i gdzie ta {cls} jest zamknięta, z początkiem i, jeśli zgłoszono, końcem, a także roboty drogowe i miejscowości.",
       "B": "droga federalna",
-      "L": "droga krajowa landu",
-      "S": "droga krajowa landu"
+      "L": "droga landowa",
+      "S": "droga landowa"
     },
     "charging": {
       "named": "Stacja ładowania {name}",
@@ -2020,14 +2019,16 @@
       "powerPlugs": "{charge} do {kw}, złącza: {plugs}.",
       "powerPlugsMany": "{charge} do {kw}, złącza: {plugs}.",
       "power": "{charge} do {kw}.",
-      "plugs": "Złącza: {plugs}.",
-      "plugsMany": "Złącza: {plugs}.",
+      "plugs": "ładowanie ze złączem {plugs}.",
+      "plugsMany": "ładowanie ze złączami {plugs}.",
       "none": "lokalizacja i dane stacji ładowania w jednym miejscu.",
       "slow": "ładowanie",
       "fast": "szybkie ładowanie",
       "and": ", ",
       "more": "Z adresem, operatorem i danymi punktów ładowania.",
-      "moreNoOperator": "Z adresem i danymi punktów ładowania."
+      "moreNoOperator": "Z adresem i danymi punktów ładowania.",
+      "moreNoAddress": "Z operatorem i danymi punktów ładowania.",
+      "moreNoAddressNoOperator": "Z danymi każdego punktu ładowania, jego mocą i złączami."
     },
     "station": {
       "named": "Dworzec {name}",
@@ -2055,7 +2056,7 @@
         "{land}: ruch teraz, korki, zamknięcia, autostrady",
         "{land}: ruch teraz, korki, zamknięcia"
       ],
-      "description": "{land}{cities}, sytuacja na drogach: korki, zamknięcia i roboty na autostradach, ostrzeżenia pogodowe, punktualność autobusów i pociągów.",
+      "description": "{land}{cities}, sytuacja na drogach: korki, zamknięcia i roboty na autostradach, ostrzeżenia pogodowe, utrudnienia w autobusach i pociągach.",
       "cities": " ({list})",
       "and": ", "
     },

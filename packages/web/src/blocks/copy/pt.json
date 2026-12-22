@@ -1896,14 +1896,13 @@
       "between": "entre {a} e {b}",
       "beside": "junto a {a}",
       "description": "{s}: cortes, filas e obras em cada sentido{more}.",
-      "more": ", além de combustível, carregamento e estacionamento perto"
+      "more": ", além de combustível, carregamento e estacionamento perto, se houver"
     },
     "autobahn": {
-      "title": "{road} filas agora: cortes, obras, mapa",
-      "titleNoMap": "{road} filas agora: cortes, obras",
+      "title": "{road} filas agora: cortes, obras",
       "named": "Autoestrada {road}",
       "description": "{s}: filas, cortes e obras em cada sentido{more}.",
-      "more": ", além de áreas de serviço, carregamento e estacionamento"
+      "more": ", além de áreas de serviço, carregamento e estacionamento, se registados"
     },
     "place": {
       "description": "Cortes de estrada, obras e filas comunicados em {place} e arredores{more}.",
@@ -1925,14 +1924,16 @@
       "powerPlugs": "{charge} até {kw}, fichas: {plugs}.",
       "powerPlugsMany": "{charge} até {kw}, fichas: {plugs}.",
       "power": "{charge} até {kw}.",
-      "plugs": "Fichas: {plugs}.",
-      "plugsMany": "Fichas: {plugs}.",
+      "plugs": "carregamento com ficha {plugs}.",
+      "plugsMany": "carregamento com fichas {plugs}.",
       "none": "localização e dados do posto de carregamento num relance.",
       "slow": "carregamento",
       "fast": "carregamento rápido",
       "and": " e ",
       "more": "Com morada, operador e dados dos pontos de carregamento.",
-      "moreNoOperator": "Com morada e dados dos pontos de carregamento."
+      "moreNoOperator": "Com morada e dados dos pontos de carregamento.",
+      "moreNoAddress": "Com operador e dados dos pontos de carregamento.",
+      "moreNoAddressNoOperator": "Com os dados de cada ponto de carregamento, a potência e as fichas."
     },
     "station": {
       "named": "Estação de {name}",
@@ -1960,7 +1961,7 @@
         "{land} trânsito agora: filas, cortes, autoestradas",
         "{land} trânsito: filas, cortes"
       ],
-      "description": "Trânsito em {land}{cities}: filas, cortes e obras nas autoestradas, avisos meteorológicos, pontualidade de autocarros e comboios.",
+      "description": "Trânsito {land}{cities}: filas, cortes e obras nas autoestradas, avisos meteorológicos, perturbações em autocarros e comboios.",
       "cities": ", com {list}",
       "and": " e "
     },

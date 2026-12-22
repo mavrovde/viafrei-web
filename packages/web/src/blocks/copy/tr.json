@@ -1893,16 +1893,15 @@
         "{s}: kapanma şimdi"
       ],
       "between": "{a} ile {b} arasında",
-      "beside": "komşu kavşak: {a}",
+      "beside": "komşu: {a}",
       "description": "{s}: her yönde kapanmalar, trafik ve yol çalışmaları{more}.",
-      "more": ", ayrıca yakında yakıt, şarj ve otopark"
+      "more": ", ayrıca varsa yakında yakıt, şarj ve otopark"
     },
     "autobahn": {
-      "title": "{road} trafik şimdi: kapanma, yol çalışması, harita",
-      "titleNoMap": "{road} trafik şimdi: kapanma, yol çalışması",
+      "title": "{road} trafik şimdi: kapanma, yol çalışması",
       "named": "{road} otoyolu",
       "description": "{s}: her yönde trafik sıkışıklığı, kapanmalar ve yol çalışmaları{more}.",
-      "more": ", ayrıca dinlenme tesisleri, şarj ve otopark"
+      "more": ", ayrıca kayıtlıysa dinlenme tesisleri, şarj ve otopark"
     },
     "place": {
       "description": "{place}: şehirde ve çevresinde bildirilen yol kapanmaları, yol çalışmaları ve trafik{more}.",
@@ -1924,14 +1923,16 @@
       "powerPlugs": "{kw} değerine kadar {charge}, soketler: {plugs}.",
       "powerPlugsMany": "{kw} değerine kadar {charge}, soketler: {plugs}.",
       "power": "{kw} değerine kadar {charge}.",
-      "plugs": "Soketler: {plugs}.",
-      "plugsMany": "Soketler: {plugs}.",
+      "plugs": "{plugs} soketle şarj.",
+      "plugsMany": "{plugs} soketlerle şarj.",
       "none": "şarj istasyonunun konumu ve bilgileri tek bakışta.",
       "slow": "şarj",
       "fast": "hızlı şarj",
       "and": ", ",
       "more": "Adres, işletmeci ve şarj noktalarının bilgileriyle.",
-      "moreNoOperator": "Adres ve şarj noktalarının bilgileriyle."
+      "moreNoOperator": "Adres ve şarj noktalarının bilgileriyle.",
+      "moreNoAddress": "İşletmeci ve şarj noktalarının bilgileriyle.",
+      "moreNoAddressNoOperator": "Her şarj noktasının bilgileri, gücü ve soketleriyle."
     },
     "station": {
       "named": "{name} istasyonu",
@@ -1959,7 +1960,7 @@
         "{land} trafik şimdi: sıkışıklık, kapanma, otoyollar",
         "{land} trafik şimdi: sıkışıklık, kapanma"
       ],
-      "description": "{land}{cities} trafik durumu: otoyollarda sıkışıklık, kapanmalar ve yol çalışmaları, hava uyarıları, otobüs ve tren dakikliği.",
+      "description": "{land}{cities} trafik durumu: otoyollarda sıkışıklık, kapanmalar ve yol çalışmaları, hava uyarıları, otobüs ve tren aksaklıkları.",
       "cities": " ({list})",
       "and": ", "
     },

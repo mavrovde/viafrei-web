@@ -1894,19 +1894,18 @@
         "{s} : fermetures en direct"
       ],
       "between": "entre {a} et {b}",
-      "beside": "à côté de {a}",
+      "beside": "voisin : {a}",
       "description": "{s} : fermetures, bouchons et travaux dans chaque sens{more}.",
-      "more": ", plus carburant, recharge et parkings à proximité"
+      "more": ", plus carburant, recharge et parkings à proximité, s’il y en a"
     },
     "autobahn": {
-      "title": "{road} bouchons en direct : fermetures, travaux, carte",
-      "titleNoMap": "{road} bouchons en direct : fermetures, travaux",
+      "title": "{road} bouchons en direct : fermetures, travaux",
       "named": "Autoroute {road}",
       "description": "{s} : bouchons, fermetures et travaux dans chaque sens{more}.",
-      "more": ", plus aires de repos, recharge et parkings"
+      "more": ", plus aires de repos, recharge et parkings, s’ils sont recensés"
     },
     "place": {
-      "description": "Fermetures de routes, travaux et bouchons signalés dans et autour de {place}{more}.",
+      "description": "{place} : fermetures de routes, travaux et bouchons signalés en ville et aux alentours{more}.",
       "more": ", plus carburant, recharge, parkings et gares à proximité"
     },
     "road": {
@@ -1925,17 +1924,19 @@
       "powerPlugs": "{charge} jusqu’à {kw}, prises : {plugs}.",
       "powerPlugsMany": "{charge} jusqu’à {kw}, prises : {plugs}.",
       "power": "{charge} jusqu’à {kw}.",
-      "plugs": "Prises : {plugs}.",
-      "plugsMany": "Prises : {plugs}.",
+      "plugs": "recharge avec prise {plugs}.",
+      "plugsMany": "recharge avec prises {plugs}.",
       "none": "emplacement et détails de la borne en un coup d’œil.",
       "slow": "recharge",
       "fast": "recharge rapide",
       "and": " et ",
       "more": "Avec adresse, opérateur et détails des points de charge.",
-      "moreNoOperator": "Avec adresse et détails des points de charge."
+      "moreNoOperator": "Avec adresse et détails des points de charge.",
+      "moreNoAddress": "Avec opérateur et détails des points de charge.",
+      "moreNoAddressNoOperator": "Avec les détails de chaque point de charge, sa puissance et ses prises."
     },
     "station": {
-      "named": "Gare de {name}",
+      "named": "Gare {name}",
       "titles": [
         "{s} : départs, voies, adresse",
         "{s} : départs, voies",
@@ -1950,7 +1951,7 @@
         "{s} : départs, lignes",
         "{s} : départs"
       ],
-      "near": "Arrêt {stop} près de {station}",
+      "near": "Arrêt {stop} ({station})",
       "alone": "Arrêt {stop}",
       "offer": "les prochains départs avec ligne et destination, les perturbations et le trajet à pied jusqu’à la gare",
       "offerShort": "les prochains départs avec ligne et destination et le trajet à pied jusqu’à la gare"
@@ -1960,7 +1961,7 @@
         "Trafic {land} : bouchons, fermetures, autoroutes",
         "Trafic {land} : bouchons"
       ],
-      "description": "Trafic en {land}{cities} : bouchons, fermetures et travaux sur les autoroutes, alertes météo, ponctualité des bus et des trains.",
+      "description": "Trafic {land}{cities} : bouchons, fermetures et travaux sur les autoroutes, alertes météo, perturbations des bus et des trains.",
       "cities": ", avec {list}",
       "and": " et "
     },

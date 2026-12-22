@@ -1893,16 +1893,15 @@
         "{s}: lezárás most"
       ],
       "between": "{a} és {b} között",
-      "beside": "szomszédos csomópont: {a}",
+      "beside": "szomszédos: {a}",
       "description": "{s}: lezárások, dugók és útépítések irányonként{more}.",
-      "more": ", valamint tankolás, töltés és parkolás a közelben"
+      "more": ", valamint a közeli tankolás, töltés és parkolás, ha van"
     },
     "autobahn": {
-      "title": "{road} dugó most: lezárás, útépítés, térkép",
-      "titleNoMap": "{road} dugó most: lezárás, útépítés",
+      "title": "{road} dugó most: lezárás, útépítés",
       "named": "{road} autópálya",
       "description": "{s}: dugók, lezárások és útépítések irányonként{more}.",
-      "more": ", valamint pihenők, töltés és parkolás"
+      "more": ", valamint pihenők, töltés és parkolás, ahol nyilvántartjuk"
     },
     "place": {
       "description": "{place}: bejelentett útlezárások, útépítések és dugók a településen és környékén{more}.",
@@ -1924,14 +1923,16 @@
       "powerPlugs": "{charge} legfeljebb {kw}, csatlakozók: {plugs}.",
       "powerPlugsMany": "{charge} legfeljebb {kw}, csatlakozók: {plugs}.",
       "power": "{charge} legfeljebb {kw}.",
-      "plugs": "Csatlakozók: {plugs}.",
-      "plugsMany": "Csatlakozók: {plugs}.",
+      "plugs": "töltés {plugs} csatlakozóval.",
+      "plugsMany": "töltés {plugs} csatlakozókkal.",
       "none": "a töltőállomás helye és adatai egy pillantásra.",
       "slow": "töltés",
       "fast": "gyorstöltés",
       "and": " és ",
       "more": "Címmel, üzemeltetővel és a töltőpontok adataival.",
-      "moreNoOperator": "Címmel és a töltőpontok adataival."
+      "moreNoOperator": "Címmel és a töltőpontok adataival.",
+      "moreNoAddress": "Üzemeltetővel és a töltőpontok adataival.",
+      "moreNoAddressNoOperator": "Minden töltőpont adataival, a teljesítményével és a csatlakozóival."
     },
     "station": {
       "named": "{name} pályaudvar",
@@ -1959,7 +1960,7 @@
         "{land} forgalom most: dugók, lezárások, autópályák",
         "{land} forgalom most: dugók, lezárások"
       ],
-      "description": "{land}{cities} forgalmi helyzete: dugók, lezárások és útépítések az autópályákon, időjárási figyelmeztetések, buszok és vonatok pontossága.",
+      "description": "{land}{cities} forgalmi helyzete: dugók, lezárások és útépítések az autópályákon, időjárási figyelmeztetések, buszok és vonatok zavarai.",
       "cities": " ({list})",
       "and": " és "
     },

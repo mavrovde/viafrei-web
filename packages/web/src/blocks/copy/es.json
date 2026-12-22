@@ -1896,14 +1896,13 @@
       "between": "entre {a} y {b}",
       "beside": "junto a {a}",
       "description": "{s}: cortes, atascos y obras en cada sentido{more}.",
-      "more": ", además de gasolineras, recarga y aparcamiento cerca"
+      "more": ", además de gasolineras, recarga y aparcamiento cerca, si los hay"
     },
     "autobahn": {
-      "title": "{road} atascos ahora: cortes, obras, mapa",
-      "titleNoMap": "{road} atascos ahora: cortes, obras",
+      "title": "{road} atascos ahora: cortes, obras",
       "named": "Autopista {road}",
       "description": "{s}: atascos, cortes y obras en cada sentido{more}.",
-      "more": ", además de áreas de descanso, recarga y aparcamiento"
+      "more": ", además de áreas de descanso, recarga y aparcamiento, si constan"
     },
     "place": {
       "description": "Cortes de carreteras, obras y atascos notificados en {place} y alrededores{more}.",
@@ -1925,14 +1924,16 @@
       "powerPlugs": "{charge} hasta {kw}, conectores: {plugs}.",
       "powerPlugsMany": "{charge} hasta {kw}, conectores: {plugs}.",
       "power": "{charge} hasta {kw}.",
-      "plugs": "Conectores: {plugs}.",
-      "plugsMany": "Conectores: {plugs}.",
+      "plugs": "carga con conector {plugs}.",
+      "plugsMany": "carga con conectores {plugs}.",
       "none": "ubicación y datos de la estación de carga de un vistazo.",
       "slow": "carga",
       "fast": "carga rápida",
       "and": " y ",
       "more": "Con dirección, operador y datos de los puntos de carga.",
-      "moreNoOperator": "Con dirección y datos de los puntos de carga."
+      "moreNoOperator": "Con dirección y datos de los puntos de carga.",
+      "moreNoAddress": "Con operador y datos de los puntos de carga.",
+      "moreNoAddressNoOperator": "Con los datos de cada punto de carga, su potencia y sus conectores."
     },
     "station": {
       "named": "Estación de {name}",
@@ -1960,7 +1961,7 @@
         "{land} tráfico ahora: atascos, cortes, autopistas",
         "{land} tráfico ahora: atascos"
       ],
-      "description": "Tráfico en {land}{cities}: atascos, cortes y obras en las autopistas, avisos meteorológicos, puntualidad de autobuses y trenes.",
+      "description": "Tráfico en {land}{cities}: atascos, cortes y obras en las autopistas, avisos meteorológicos, incidencias de autobuses y trenes.",
       "cities": ", con {list}",
       "and": " y "
     },

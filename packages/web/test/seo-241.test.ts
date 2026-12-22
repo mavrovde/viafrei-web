@@ -114,7 +114,7 @@ describe("the breadcrumbs: one list per page type, for the trail and the JSON-LD
   });
   it("an exit page's graph: its own WebPage, four crumbs, the junction as a Place with its point — and the LCL's credit inside it (M27)", () => {
     const path = motorwayExitPath("de", "A24", "exit-1-hamburg-horn");
-    const meta = motorwayPageHead("de", "A24", HORN, null, null);
+    const meta = motorwayPageHead("de", "A24", HORN, null);
     const g = (JSON.parse(exitJsonLd("de", "A24", meta, { name: "Hamburg-Horn", path, lat: 53.56, lon: 10.08 })) as Graph)["@graph"];
     const page = g.find((n) => n["@type"] === "WebPage")!;
     // the page's own head, evergreen since seo-heads-spec 2026-12-22: the graph and the <head> say the same
@@ -145,7 +145,7 @@ describe("the breadcrumbs: one list per page type, for the trail and the JSON-LD
       const path = motorwayExitPath(lang, "A24", "exit-1-hamburg-horn");
       // the exit's head is built from the register alone (`motorwayPageHead`): what the old digest's live description
       // said on a live day ("3 Sperrungen, keine Baustelle, 2 Staus (Stand 11:57)") has no way into it, nor into the graph
-      const head = motorwayPageHead(lang, "A24", HORN, null, null);
+      const head = motorwayPageHead(lang, "A24", HORN, null);
       const json = exitJsonLd(lang, "A24", head, { name: "Hamburg-Horn", path, lat: 53.56, lon: 10.08 });
       const page = (JSON.parse(json) as Graph)["@graph"].find((n) => n["@type"] === "WebPage")!;
       const d = String(page["description"]);

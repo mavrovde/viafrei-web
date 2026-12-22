@@ -178,11 +178,11 @@ export function pitchWithin(pitch: string, max: number): string {
 
 /**
  * A motorway page's own title and description (seo-heads-spec 2026-12-22): the fallback of a fragment that carries no
- * head — the page's own evergreen head (`motorwayHead`) without the register's ends, so the title is the same whether
+ * head — the page's own evergreen head (`motorwayHead`, from the road's name alone), so the title is the same whether
  * the fragment answered or not.
  */
 export function motorwayMeta(road: string, lang: Lang): PageMeta {
-  return motorwayHead(lang, road, null, [], true);
+  return motorwayHead(lang, road);
 }
 
 /** A station's address as its master data gives it. */

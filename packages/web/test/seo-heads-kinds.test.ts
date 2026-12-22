@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { landNameOf, pageDescription, PAGE_HEAD_COPY } from "@viafrei/design";
-import type { BlockRead } from "../src/blocks/common.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { HEAD_DESCRIPTION_MAX, HEAD_DESCRIPTION_MIN, stateHead } from "../src/blocks/heads.js";
 import { motorwayPageHead } from "../src/blocks/motorway-page.js";
 import type { RoadJunction } from "../src/blocks/motorway-first.js";
@@ -53,19 +53,15 @@ function heads(lang: L): Readonly<Record<string, readonly PageMeta[]>> {
   return {
     place: PLACES.map((n) => placeMeta(n, lang)),
     station: STATIONS.map(([n, c]) => stationMeta(n, lang, { street: null, zip: null, city: c })),
-    motorway: ROADS.map((r) => fit(motorwayPageHead(lang, r, null, null, null))),
+    motorway: ROADS.map((r) => fit(motorwayPageHead(lang, r, null, null))),
     motorwayFallback: ROADS.map((r) => motorwayMeta(r, lang)),
-    exit: EXITS.map(([r, j]) => fit(motorwayPageHead(lang, r, j, [j], null))),
+    exit: EXITS.map(([r, j]) => fit(motorwayPageHead(lang, r, j, [j]))),
     road: ROAD_PAGES.map((m) => fit(roadPageHead(lang, m))),
     state: ["01", "02", "05", "09", "11", "16"].map((k) => fit(stateHead(lang, k, landNameOf(lang, k) ?? k))),
     // a unique head per stop (the stop pages are indexable since the owner's order of 2026-12-22): the same stop name at two stations apart
     stop: STOPS.map(([s, st, town]) => stopMeta(s, st, lang, town)),
   };
 }
-
-/** A map read: the roads with a course (a MultiLineString each). */
-const lines = (roads: readonly string[]): BlockRead =>
-  ({ data: { type: "FeatureCollection", features: roads.map((road) => ({ type: "Feature", properties: { road }, geometry: { type: "MultiLineString", coordinates: [[[8, 50], [9, 51]]] } })) }, meta: {}, heldMs: 0, stale: false }) as unknown as BlockRead;
 
 describe("every page kind's head: unique within its kind, within the lengths a result shows", () => {
   for (const lang of LANGS) {
@@ -85,22 +81,26 @@ describe("every page kind's head: unique within its kind, within the lengths a r
   it("a motorway or exit title is its search phrase, never a status", () => {
     for (const lang of LANGS) {
       const quiet = PAGE_HEAD_COPY[lang].now.nothing;
-      expect(motorwayPageHead(lang, "A1", exit("Heiligenhafen-Mitte", "01", "1"), null, null).title).not.toContain(quiet);
-      expect(motorwayPageHead(lang, "A9", null, null, null).title).not.toContain(quiet);
+      expect(motorwayPageHead(lang, "A1", exit("Heiligenhafen-Mitte", "01", "1"), null).title).not.toContain(quiet);
+      expect(motorwayPageHead(lang, "A9", null, null).title).not.toContain(quiet);
     }
-    expect(motorwayPageHead("de", "A1", exit("Heiligenhafen-Mitte", "01", "1"), null, null).title).toBe("A1 Ausfahrt Heiligenhafen-Mitte: Sperrung, Baustelle aktuell");
-    expect(motorwayPageHead("de", "A7", null, null, null).title).toBe("A7 Stau aktuell: Sperrung, Baustellen, Karte – ViaFrei");
+    expect(motorwayPageHead("de", "A1", exit("Heiligenhafen-Mitte", "01", "1"), null).title).toBe("A1 Ausfahrt Heiligenhafen-Mitte: Sperrung, Baustelle aktuell");
+    expect(motorwayPageHead("de", "A7", null, null).title).toBe("A7 Stau aktuell: Sperrung, Baustellen – ViaFrei");
   });
 
-  it("a motorway whose map read answered without its course promises no map (#716), in every language; a failed map read keeps the word", () => {
+  // review of #297: the map word came from the map read and the ends from the junction list, reads that fail while the
+  // page answers; a road's head is its name alone, so the A34 (no course) and the A7 (a course) read alike
+  it("a motorway's head promises no map and names no ends, the same with or without the junction list (#716, the A34), in every language", () => {
     for (const lang of LIVE_LANGS) {
-      const failed = motorwayPageHead(lang, "A34", null, null, null).title;
-      const drawn = motorwayPageHead(lang, "A34", null, null, lines(["A34"])).title;
-      const none = motorwayPageHead(lang, "A34", null, null, lines(["A7"])).title;
-      expect(drawn, lang).toBe(failed);
-      expect(none, lang).not.toBe(drawn);
-      expect(none, lang).not.toMatch(/Karte|\bmap\b|карт|hart|harita/iu);
-      expect(none.length, lang).toBeLessThanOrEqual(60);
+      const bare = motorwayPageHead(lang, "A34", null, null);
+      expect(motorwayPageHead(lang, "A34", null, []), lang).toEqual(bare);
+      expect(motorwayPageHead(lang, "A34", null, [{ id: "1", name: "AS Bad Kreuznach", kind: "junction", order: 1 }, { id: "2", name: "AK Kreuztal", kind: "interchange", order: 2 }] as never), lang).toEqual(bare);
+      expect(bare.title, lang).not.toMatch(/Karte|\bmap\b|карт|hart|harita|carte|mappa|mapa|kaart|kort|térkép|χάρτ|žemėl|kart/iu);
+      expect(bare.title.length, lang).toBeLessThanOrEqual(60);
+      expect(bare.description, lang).not.toMatch(/\(/u);
+      // the services said "where recorded": a road without a course has none placed
+      expect(bare.description, lang).toContain(BLOCKS_COPY[lang].heads.autobahn.more);
+      expect(motorwayMeta("A34", lang), lang).toEqual(bare);
     }
   });
 

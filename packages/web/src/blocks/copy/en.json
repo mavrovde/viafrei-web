@@ -1895,14 +1895,13 @@
       "between": "between {a} and {b}",
       "beside": "next to {a}",
       "description": "{s}: closures, jams and roadworks in each direction{more}.",
-      "more": ", plus fuel, charging and parking nearby"
+      "more": ", plus any fuel, charging and parking nearby"
     },
     "autobahn": {
-      "title": "{road} Germany: traffic jams, closures, roadworks, map",
-      "titleNoMap": "{road} Germany: traffic jams, closures, roadworks",
+      "title": "{road} Germany: traffic jams, closures, roadworks",
       "named": "{road} motorway",
       "description": "{s}: traffic jams, closures and roadworks in each direction{more}.",
-      "more": ", plus rest areas, charging and parking"
+      "more": ", plus rest areas, charging and parking where recorded"
     },
     "place": {
       "description": "Reported road closures, roadworks and traffic jams in and around {place}{more}.",
@@ -1931,7 +1930,9 @@
       "fast": "fast charging",
       "and": " and ",
       "more": "With address, operator and details of the charge points.",
-      "moreNoOperator": "With address and details of the charge points."
+      "moreNoOperator": "With address and details of the charge points.",
+      "moreNoAddress": "With operator and details of the charge points.",
+      "moreNoAddressNoOperator": "With the details of each charge point, its power and its plugs."
     },
     "station": {
       "named": "{name} station",
@@ -1959,7 +1960,7 @@
         "{land} traffic now: jams, closures, motorways",
         "{land} traffic now: jams, closures"
       ],
-      "description": "Traffic in {land}{cities}: jams, closures and roadworks on the motorways, weather warnings, bus and rail punctuality.",
+      "description": "Traffic in {land}{cities}: jams, closures and roadworks on the motorways, weather warnings, bus and rail disruptions.",
       "cities": ", with {list}",
       "and": " and "
     },

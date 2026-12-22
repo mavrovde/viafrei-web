@@ -1895,14 +1895,13 @@
       "between": "tussen {a} en {b}",
       "beside": "naast {a}",
       "description": "{s}: afsluitingen, files en werkzaamheden per richting{more}.",
-      "more": ", plus tanken, laden en parkeren vlakbij"
+      "more": ", plus tanken, laden en parkeren vlakbij, indien aanwezig"
     },
     "autobahn": {
-      "title": "{road} files nu: afsluitingen, werkzaamheden, kaart",
-      "titleNoMap": "{road} files nu: afsluitingen, werkzaamheden",
+      "title": "{road} files nu: afsluitingen, werkzaamheden",
       "named": "Autobahn {road}",
       "description": "{s}: files, afsluitingen en werkzaamheden per richting{more}.",
-      "more": ", plus verzorgingsplaatsen, laden en parkeren"
+      "more": ", plus verzorgingsplaatsen, laden en parkeren, voor zover bekend"
     },
     "place": {
       "description": "Gemelde wegafsluitingen, werkzaamheden en files in en rond {place}{more}.",
@@ -1924,14 +1923,16 @@
       "powerPlugs": "{charge} tot {kw}, stekkers: {plugs}.",
       "powerPlugsMany": "{charge} tot {kw}, stekkers: {plugs}.",
       "power": "{charge} tot {kw}.",
-      "plugs": "Stekkers: {plugs}.",
-      "plugsMany": "Stekkers: {plugs}.",
+      "plugs": "laden met stekker {plugs}.",
+      "plugsMany": "laden met stekkers {plugs}.",
       "none": "locatie en gegevens van het laadstation in één oogopslag.",
       "slow": "laden",
       "fast": "snelladen",
       "and": " en ",
       "more": "Met adres, exploitant en gegevens van de laadpunten.",
-      "moreNoOperator": "Met adres en gegevens van de laadpunten."
+      "moreNoOperator": "Met adres en gegevens van de laadpunten.",
+      "moreNoAddress": "Met exploitant en gegevens van de laadpunten.",
+      "moreNoAddressNoOperator": "Met de gegevens van elk laadpunt, het vermogen en de stekkers."
     },
     "station": {
       "named": "Station {name}",
@@ -1959,7 +1960,7 @@
         "Verkeer {land} nu: files, afsluitingen, snelwegen",
         "Verkeer {land} nu: files, afsluitingen"
       ],
-      "description": "Verkeer in {land}{cities}: files, afsluitingen en werkzaamheden op de snelwegen, weerwaarschuwingen, stiptheid van bus en trein.",
+      "description": "Verkeer in {land}{cities}: files, afsluitingen en werkzaamheden op de snelwegen, weerwaarschuwingen, storingen bij bus en trein.",
       "cities": ", met {list}",
       "and": " en "
     },

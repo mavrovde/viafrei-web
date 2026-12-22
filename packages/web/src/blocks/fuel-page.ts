@@ -162,9 +162,9 @@ const dataAttr = (name: string, v: string | null): string => (v === null ? "" : 
 export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: FuelPageStation, location: BlockRead | null, nearRead: BlockRead | null = null): string {
   const e = BLOCKS_COPY[lang].energy;
   const w = location === null ? { town: null, land: null, exit: null } : whereaboutsOf(location.data);
-  const town = w.town?.name ?? s.city;
-  // the search head (`heads.ts`): the name, the street and the address's own town; around the clock from the record only
-  const { title, description } = fuelHead(lang, { who: s.name, own: null, street: s.street, postcode: s.postcode, town: s.city ?? town }, s.wholeDay);
+  // the search head (`heads.ts`): the name, the street and the record's own town (never the whereabouts', a read that
+  // can fail); around the clock from the record only
+  const { title, description } = fuelHead(lang, { who: s.name, own: null, street: s.street, postcode: s.postcode, town: s.city }, s.wholeDay);
   const { facts, used } = factsOf(lang, s, w);
   const slot =
     `<div class="energypage__prices" data-station="${esc(slug)}"><h2>${esc(e.prices)}</h2>` +
