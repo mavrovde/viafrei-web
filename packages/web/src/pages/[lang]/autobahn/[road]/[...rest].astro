@@ -11,7 +11,7 @@ import { readEnv } from "../../../../lib/env.js";
 import { siteApiCache } from "../../../../home/from-api.js";
 import { sitemapApiCache } from "../../../../lib/sitemap-api.js";
 import { unavailableAnswer } from "../../../../lib/degraded.js";
-import { resolveMotorwayPageStreamed } from "../../../../lib/motorway-page.js";
+import { exitUndecidedFor, resolveMotorwayPageStreamed } from "../../../../lib/motorway-page.js";
 import { withinBudget } from "../../../../lib/page-budget.js";
 
 const lang = Astro.params["lang"] ?? "";
@@ -21,13 +21,15 @@ if (!isLang(lang)) return Astro.rewrite("/404");
 if (Astro.url.pathname.endsWith("/")) return Astro.redirect(`${Astro.url.pathname.replace(/\/+$/, "")}${Astro.url.search}`, 301);
 const env = readEnv();
 // viafrei-web#13: the road page, its exit pages and every choice on it from the API; an exit page's robots read the exit
-// catalogue from the sitemaps' cache, the list the exit file serves (`exitListed`). #1166: the request's two-second
+// catalogue from the sitemaps' cache, the list the exit file serves (`exitVerdict`). #1166: the request's two-second
 // budget, shared with a legacy lookup before it, bounds the reads
 const { timeoutMs } = withinBudget({ timeoutMs: env.placeTimeoutMs }, Astro.locals.budgetEndsAt);
 // the status and the head from the road's own reads; its cards are read beside them and written after the lead
 const a = await resolveMotorwayPageStreamed(lang, Astro.params["road"] ?? "", Astro.params["rest"], Astro.url.searchParams, { cache: siteApiCache(env.apiUrl), catalogue: sitemapApiCache(env.apiUrl), timeoutMs, ...(Astro.locals.budgetEndsAt === undefined ? {} : { endsAt: Astro.locals.budgetEndsAt }) });
 if (a.kind === "redirect") return Astro.redirect(a.to, a.status ?? 301);
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
+// an exit page nobody can call listed or not yet: no page for a crawler to index or drop, the same 503
+if (exitUndecidedFor(a, Astro.request.headers)) return unavailableAnswer(lang, Astro.request);
 ---
 
 <MotorwayPage lang={lang} road={a.road} head={a.head} variant={a.variant} path={a.path} late={a.late} />

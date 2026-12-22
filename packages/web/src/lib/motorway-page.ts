@@ -32,7 +32,8 @@ import { MOTORWAY_FILTER_KINDS } from "./motorway-filter.js";
 import { EXIT_SEGMENT, MOTORWAY_LAYERS, motorwayIndexChoice, motorwaySearchText, motorwayViewQuery } from "./motorway.js";
 import { segmentsAsk } from "./motorway-choice.js";
 import type { ObjectArea } from "./object-area.js";
-import { exitListed } from "./sitemap-api.js";
+import { exitVerdict } from "./sitemap-api.js";
+import { notAPerson } from "./degraded.js";
 
 
 export type MotorwayPageAnswer =
@@ -59,7 +60,15 @@ export type MotorwayLate = { readonly html: string; readonly area?: ObjectArea }
  */
 export type MotorwayStreamAnswer =
   | Exclude<MotorwayPageAnswer, { kind: "page" }>
-  | { readonly kind: "page"; readonly road: string; readonly head: string; readonly variant: boolean; readonly path: `/${string}`; readonly late: Promise<MotorwayLate> };
+  | { readonly kind: "page"; readonly road: string; readonly head: string; readonly variant: boolean; readonly path: `/${string}`; readonly late: Promise<MotorwayLate>; /** An exit page whose exit list nobody has read yet (`exitVerdict`: unknown). */ readonly undecided?: true };
+
+/**
+ * Whether this answer is an exit page nobody can call listed or not yet, asked by a client that is no person: the route
+ * answers it as a page whose own read failed (`unavailableAnswer`: the 503 with `Retry-After`, "come back, keep what
+ * you indexed", or the copy a verified crawler was last served). A person gets the page, with no robots mark. An
+ * address with a query is a variant, noindex whatever the list says, so it waits for no verdict.
+ */
+export const exitUndecidedFor = (a: MotorwayStreamAnswer, headers: Headers): boolean => a.kind === "page" && a.undecided === true && !a.variant && notAPerson(headers);
 
 /** Its failure is the page body's to log and show (`streamedBlock`): marked handled until the body awaits it. */
 function handled<T>(p: Promise<T>): Promise<T> {
@@ -96,8 +105,9 @@ export function motorwayAddress(lang: Lang, raw: string): { readonly kind: "cano
  * `api`: the API path (viafrei-web#13). The bare road page and an exit page render from it, and (#15) a stretch, a
  * direction, a layer choice, a search, the type and charging filters and a card's pager (`apiChoicePage`). An exit the
  * API's junctions do not hold is a 301 to the road's page.
- * `catalogue`: the sitemaps' cache (`sitemapApiCache`), from which an exit page reads whether the API's exit catalogue
- * lists it (`exitListed`): its robots are `index` exactly then, so the page and the exit file answer from one list.
+ * `catalogue`: the sitemaps' cache (`sitemapApiCache`), from which an exit page reads what the API's exit catalogue
+ * says of it (`exitVerdict`): its robots are `index` exactly when it is listed, so the page and the exit file answer
+ * from one list.
  */
 export type MotorwayApiPath = {
   readonly cache: ApiCache;
@@ -144,7 +154,8 @@ export function wholeListOf(open: CardPaging["open"], find: string | null): numb
 /** The bare road page or an exit page from the API, with the exit's place cards read at its junction's point. */
 async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath, find: string | null = null, open: CardPaging["open"] = null): Promise<MotorwayStreamAnswer> {
   const timeout = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  // an exit page's robots: index exactly when the API's exit catalogue lists it (the exit file's list), read beside the page
+  // an exit page's robots: what the API's exit catalogue says of it (the exit file's list), read beside the page
+  const verdict = exit === null ? undefined : exitVerdict(api.catalogue, road, exit, api.timeoutMs);
   // the cards' pager (#1061): their first rows, a `?<card>=N` card opened to its first N pages; that page and a search
   // read the whole list, the bare page one read (`wholeListOf`)
   // the exit's place cards from the API too, read at its junction's point as soon as the junction list names it, beside
@@ -153,7 +164,7 @@ async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, ap
   const onExit = (e: { readonly name: string; readonly lat: number; readonly lon: number }): void => {
     areaP = exitArea(lang, `${e.lat.toFixed(5)},${e.lon.toFixed(5)}`, `${road} ${e.name}`, api, timeout);
   };
-  const r = await fetchMotorwayPageStreamed(lang, road, api.cache, { ...timeout, ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }), ...(exit === null ? {} : { onExit }), paging: { open }, pages: wholeListOf(open, find), ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
+  const r = await fetchMotorwayPageStreamed(lang, road, api.cache, { ...timeout, ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }), ...(exit === null ? {} : { onExit }), paging: { open }, pages: wholeListOf(open, find), ...(find === null || find === "" ? {} : { find }), ...(exit === null || verdict === undefined ? {} : { segment: exit, verdict }) });
   if (r.kind === "unavailable") return { kind: "unavailable" };
   // an exit the road does not hold is the road's page; a road the register does not hold is the index
   if (r.kind === "not-found") return { kind: "redirect", to: exit === null ? pathFor("motorways", lang) : motorwayPath(lang, road) };
@@ -162,7 +173,7 @@ async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, ap
   const late = handled(Promise.all([r.page, area]).then(([p, a]): MotorwayLate => ({ html: p.html, ...(a === undefined ? {} : { area: a }) })));
   const path = exit === null ? motorwayPath(lang, road) : motorwayExitPath(lang, road, exit);
   // a search is a variant: an ordinary, shareable page, never indexed, whatever its text (a bare or junk `?find=` too)
-  return { kind: "page", road, head: r.head.html, variant: find !== null, path, late };
+  return { kind: "page", road, head: r.head.html, variant: find !== null, path, late, ...((await verdict) === "unknown" ? { undecided: true as const } : {}) };
 }
 
 /**

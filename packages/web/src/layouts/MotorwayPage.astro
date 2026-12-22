@@ -74,14 +74,15 @@ const bare = motorwayPath(lang, road);
 const path = ownPath ?? bare;
 const tail = path.slice(bare.length);
 // #1025: an exit page is the bare `exit-<no>-<name>` segment with no query; its robots are the digest's exit rule
-// (indexable only over live content), `noindex` when the fragment carries no verdict. Every other variant stays noindex.
+// (indexable only over live content), `noindex` when the fragment carries no verdict; `unknown` (no
+// exit list read yet) writes no mark, and only a person's page gets here with it (`exitUndecidedFor`). Every other variant stays noindex.
 const exitPage = EXIT_SEGMENT.test(tail.replace(/^\//, "")) && [...Astro.url.searchParams.keys()].length === 0 && head.exit !== null;
 // #1188: the junction's block (its place cards, which carry the fuel card whenever its read answers) keeps the page out
 // of every archive, as on a station page — decided before the cards are read, so every junction page with the block
 // (the block's own topic choice is a query, so the junction is read off the segment, not off `exitPage`)
 const exitAround = EXIT_SEGMENT.test(tail.replace(/^\//, "")) && head.exit !== null;
 const archive = exitAround;
-const indexable = exitPage ? head.robots === "index, follow" : !variant;
+const indexable = exitPage ? head.robots === "index, follow" || head.robots === "unknown" : !variant;
 const robots = indexable ? (archive ? "noarchive" : undefined) : archive ? "noindex, follow, noarchive" : "noindex, follow";
 const exitRef = exitPage && head.exit !== null ? { name: head.exit.name, path, lat: head.exit.lat, lon: head.exit.lon } : null;
 const crumbs = motorwayCrumbs(lang, road, exitRef ?? undefined);
