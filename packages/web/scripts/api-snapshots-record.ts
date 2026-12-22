@@ -26,7 +26,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { API_KEY_ENV, apiHeaders } from "../src/api/client.js";
-import { RULES, applyRules, breachesOf, byCodeUnit, noticeOf, type RuleNote } from "./api-snapshots-rules.js";
+import { RULES, applyRules, breachesOf, byCodeUnit, noticeOf, privateFamilies, privateKeysLeft, type RuleNote } from "./api-snapshots-rules.js";
 
 /** The recorder's own version: a change of the requests, the rules or the format raises it. */
 export const RECORDER_VERSION = 1;
@@ -215,7 +215,14 @@ export function stable(v: unknown): string {
 const text = (v: unknown): string => (typeof v === "string" ? v : "");
 const sortedKeys = <T>(o: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.keys(o).sort(byCodeUnit).map((k) => [k, o[k] as T]));
 
-export type Corpus = { readonly files: Readonly<Record<string, string>>; readonly recorded: Readonly<Record<string, unknown>>; readonly notes: readonly RuleNote[] };
+/** `privateKeys`: the recorded keys of private persons' families in the read, kept in memory for the last check before a write, never written. */
+export type Corpus = { readonly files: Readonly<Record<string, string>>; readonly recorded: Readonly<Record<string, unknown>>; readonly notes: readonly RuleNote[]; readonly privateKeys: readonly string[] };
+
+/** The last check before a write: no file may hold a private person's recorded family key, in a row or anywhere else. */
+function refusePrivateKeys(files: Readonly<Record<string, string>>, keys: readonly string[]): void {
+  const left = privateKeysLeft(files, keys);
+  if (left.length > 0) throw new Error(`a private person's recorded family key is left in ${left.join(", ")}: nothing is written`);
+}
 
 /**
  * Step 2. The corpus of a read: each 200 answer under the ruling's rules, `RECORDED.json` and `NOTICE`. It refuses to
@@ -244,7 +251,9 @@ export function corpusOf(read: ReadResult): Corpus {
   for (const [id, body] of Object.entries(bodies)) files[`${id}.json`] = stable(body);
   files["RECORDED.json"] = `${JSON.stringify(recorded, null, 2)}\n`;
   files["NOTICE"] = noticeOf(bodies, recorded.recordedAt.slice(0, 10));
-  return { files, recorded, notes };
+  const privateKeys = [...privateFamilies(read.bodies).keys()];
+  refusePrivateKeys(files, privateKeys);
+  return { files, recorded, notes, privateKeys };
 }
 
 /** The frame of one operation recorded later than the corpus around it (`RECORDED.json` `operations`). */
@@ -278,6 +287,7 @@ export function mergeOf(current: { readonly recorded: Readonly<Record<string, un
   files["RECORDED.json"] = `${JSON.stringify(recorded, null, 2)}\n`;
   const later = Object.fromEntries(Object.entries(operations).map(([id, f]) => [id, text((f as { recordedAt?: unknown }).recordedAt).slice(0, 10)]));
   files["NOTICE"] = noticeOf(bodies, text(current.recorded["recordedAt"]).slice(0, 10), later);
+  refusePrivateKeys(files, corpus.privateKeys);
   return { files, recorded };
 }
 

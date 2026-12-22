@@ -8,6 +8,8 @@
  *
  * Pure: no clock, no network, no randomness. The same read gives the same corpus.
  */
+import { createHash } from "node:crypto";
+
 /** Strings by code unit: the same order on every machine, whatever its locale. */
 export const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 type Obj = Record<string, unknown>;
@@ -400,17 +402,47 @@ const FEED_SUFFIX = /_(?:stat|dyn)$/u;
 export const PSEUDONYM = /^afir_privatperson_\d+(?:_stat|_dyn)?$/u;
 const isPrivateRow = (o: Obj): boolean => typeof o["publisher"] === "string" && PRIVATE_PERSON.test(o["publisher"]) && familyOf(o) !== undefined;
 
+/** JSON with sorted keys: the same value is the same text. */
+const canonical = (v: unknown): string => {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
+  if (!isObj(v)) return JSON.stringify(v ?? null);
+  return `{${Object.keys(v).sort(byCodeUnit).map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(",")}}`;
+};
+const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
+
 /**
  * The pseudonymous key of every family whose publisher is a private person: `afir_privatperson_N` with the feed's own
- * `_stat` or `_dyn`, N by the sorted recorded keys (a person's two feeds share their N).
+ * `_stat` or `_dyn` (a person's two feeds share their N). N does not follow the recorded keys' alphabet, which would
+ * say something of the names: the persons are ordered by a hash of what their rows hold besides the key, and two
+ * persons whose rows are alike by a hash of the key, which is never written.
  */
 export function privateFamilies(bodies: Bodies): Map<string, string> {
+  const content = new Map<string, string[]>();
   const keys = new Set<string>();
-  for (const body of Object.values(bodies)) for (const { o } of objects(body)) if (isPrivateRow(o)) keys.add(familyOf(o) ?? "");
-  const bases = [...new Set([...keys].map((k) => k.replace(FEED_SUFFIX, "")))].sort(byCodeUnit);
+  for (const body of Object.values(bodies))
+    for (const { o } of objects(body)) {
+      if (!isPrivateRow(o)) continue;
+      const key = familyOf(o) ?? "";
+      keys.add(key);
+      const base = key.replace(FEED_SUFFIX, "");
+      const rest = Object.fromEntries(Object.entries(o).filter(([k]) => k !== "family" && k !== "sourceFamily"));
+      content.set(base, [...(content.get(base) ?? []), `${FEED_SUFFIX.exec(key)?.[0] ?? ""}${canonical(rest)}`]);
+    }
+  const rank = (base: string): string => `${sha256((content.get(base) ?? []).sort(byCodeUnit).join("\n"))}${sha256(base)}`;
+  const ranks = new Map([...content.keys()].map((base) => [base, rank(base)]));
+  const bases = [...ranks.keys()].sort((x, y) => byCodeUnit(ranks.get(x) ?? "", ranks.get(y) ?? ""));
   const out = new Map<string, string>();
   for (const k of [...keys].sort(byCodeUnit)) out.set(k, `afir_privatperson_${bases.indexOf(k.replace(FEED_SUFFIX, "")) + 1}${FEED_SUFFIX.exec(k)?.[0] ?? ""}`);
   return out;
+}
+
+/**
+ * The recorded keys of private persons' families that a text to be written still holds: none may. `keys` are read
+ * from the raw answers at run time and are never written anywhere.
+ */
+export function privateKeysLeft(texts: Readonly<Record<string, string>>, keys: Iterable<string>): string[] {
+  const all = [...keys];
+  return Object.entries(texts).filter(([, text]) => all.some((k) => text.includes(k))).map(([file]) => file);
 }
 const isPseudonymous = (x: unknown): x is Obj => isObj(x) && PSEUDONYM.test(familyOf(x) ?? "");
 /**

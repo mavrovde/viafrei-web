@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { API_KEY_ENV } from "../src/api/client.js";
 import { CORPUS_DIR, RECORDER_VERSION, REQUESTS, corpusOf, mergeOf, optionsOf, readAll, stable, type FetchLike, type ReadDeps, type ReadResult, type Request } from "../scripts/api-snapshots-record.js";
-import { DELAYS, OSM_MAX_FEATURES, PSEUDONYM, RULES, applyRules, breachesOf, noticeOf, osmFeatures, privateFamilies } from "../scripts/api-snapshots-rules.js";
+import { DELAYS, OSM_MAX_FEATURES, PSEUDONYM, RULES, applyRules, breachesOf, noticeOf, osmFeatures, privateFamilies, privateKeysLeft } from "../scripts/api-snapshots-rules.js";
 
 const KEY = "invented-key-for-this-test";
 const OPTS = { maxRequests: 60, paceMs: 1500, timeoutMs: 10_000 };
@@ -193,18 +193,46 @@ describe("the ruling as code", () => {
   });
 
   it("gives a private person's family a pseudonymous key wherever it occurs, found by the publisher and placed by the new key", () => {
+    const pairs = privateFamilies(RAW);
+    const [einsDyn, einsStat, zwei] = [pairs.get("afir_eins_erfunden_dyn") ?? "", pairs.get("afir_eins_erfunden_stat") ?? "", pairs.get("afir_zwei_erfundene_stat") ?? ""];
+    expect([...pairs.keys()]).toEqual(["afir_eins_erfunden_dyn", "afir_eins_erfunden_stat", "afir_zwei_erfundene_stat"]);
+    expect([einsDyn, einsStat, zwei].every((k) => PSEUDONYM.test(k))).toBe(true);
+    expect(einsDyn.replace(/_dyn$/u, "")).toBe(einsStat.replace(/_stat$/u, ""));
+    expect([einsStat, zwei].sort()).toEqual(["afir_privatperson_1_stat", "afir_privatperson_2_stat"]);
     const { bodies, requests } = applyRules(RAW, { getFuelStation: "/v1/charging-options/afir_zwei_erfundene_stat:1" });
     const reg = bodies["listSources"] as { data: { family: string }[]; meta: { attribution: { family: string }[]; freshness: { family: string }[]; notesByFamily: Record<string, unknown> } };
-    const order = ["afir_aaa_stat", "afir_mmm_stat", "afir_privatperson_1_dyn", "afir_privatperson_1_stat", "afir_privatperson_2_stat", "afir_zzz_stat"];
+    const order = ["afir_aaa_stat", "afir_mmm_stat", ...[einsDyn, einsStat, zwei].sort(), "afir_zzz_stat"];
     expect(reg.data.map((r) => r.family)).toEqual(order);
     expect(reg.meta.attribution.map((r) => r.family)).toEqual(order);
     expect(reg.meta.freshness.map((r) => r.family)).toEqual(order);
-    expect(reg.meta.notesByFamily).toEqual({ afir_privatperson_2_stat: ["eine Notiz"] });
-    expect(requests["getFuelStation"]).toBe("/v1/charging-options/afir_privatperson_2_stat:1");
+    expect(reg.meta.notesByFamily).toEqual({ [zwei]: ["eine Notiz"] });
+    expect(requests["getFuelStation"]).toBe(`/v1/charging-options/${zwei}:1`);
     expect(JSON.stringify(bodies)).not.toMatch(/eins_erfunden|zwei_erfundene/u);
-    expect([...privateFamilies(RAW)]).toEqual([["afir_eins_erfunden_dyn", "afir_privatperson_1_dyn"], ["afir_eins_erfunden_stat", "afir_privatperson_1_stat"], ["afir_zwei_erfundene_stat", "afir_privatperson_2_stat"]]);
     expect(noticeOf(bodies, "2030-01-01")).not.toMatch(/erfunden/u);
-    expect(noticeOf(bodies, "2030-01-01")).toContain("afir_privatperson_1_dyn: Ladepunkte: Privatperson via Mobilithek, CC0 1.0");
+    expect(noticeOf(bodies, "2030-01-01")).toContain(`${einsDyn}: Ladepunkte: Privatperson via Mobilithek, CC0 1.0`);
+  });
+
+  it("numbers the persons by what their rows hold, not by the alphabet of their keys: the same rows under other keys keep their numbers", () => {
+    const row = (family: string, staleAfterS: number) => ({ family, publisher: "AFIR Ladepunkte (statisch): Privatperson", staleAfterS });
+    const numbers = (names: readonly string[]): string[] => {
+      const pairs = privateFamilies({ listSources: { data: names.map((n, i) => row(`afir_${n}_stat`, (i + 1) * 100)) } });
+      return names.map((n) => pairs.get(`afir_${n}_stat`) ?? "");
+    };
+    const forward = numbers(["anna_erfunden", "berta_erfunden", "carla_erfunden", "dora_erfunden", "emma_erfunden"]);
+    expect(numbers(["zoe_erfunden", "yara_erfunden", "xenia_erfunden", "wanda_erfunden", "vera_erfunden"])).toEqual(forward);
+    expect([...forward].sort()).toEqual([1, 2, 3, 4, 5].map((n) => `afir_privatperson_${n}_stat`));
+    expect(forward).not.toEqual([...forward].sort());
+  });
+
+  it("refuses to write while a private person's recorded key is left anywhere: a file, the NOTICE or the frame (an invented key)", () => {
+    expect(privateKeysLeft({ "a.json": '{"note":"siehe afir_eins_erfunden_stat"}', NOTICE: "nichts", "RECORDED.json": "afir_zwei_erfundene_stat" }, ["afir_eins_erfunden_stat", "afir_zwei_erfundene_stat"])).toEqual(["a.json", "RECORDED.json"]);
+    expect(corpusOf(READ).privateKeys).toEqual(["afir_eins_erfunden_dyn", "afir_eins_erfunden_stat", "afir_zwei_erfundene_stat"]);
+    const leaky: ReadResult = { ...READ, skipped: { getRoadSituation: "the answer of afir_zwei_erfundene_stat names no row" } };
+    expect(() => corpusOf(leaky)).toThrow(/private person's recorded family key is left in RECORDED\.json/u);
+    const corpus = corpusOf(READ);
+    const current = { recorded: { recordedAt: "2029-06-01T00:00:00Z", requests: {}, notRecorded: { getWatch: "asked by afir_eins_erfunden_dyn" } }, bodies: {} };
+    expect(() => mergeOf(current, corpus, ["listSources"])).toThrow(/left in RECORDED\.json/u);
+    expect(mergeOf({ ...current, recorded: { ...current.recorded, notRecorded: {} } }, corpus, ["listSources"]).files["RECORDED.json"]).not.toMatch(/erfunden/u);
   });
 
   it("refuses a private person's family that keeps another key (the check reads the publisher, no list of names)", () => {
