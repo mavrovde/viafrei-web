@@ -158,15 +158,17 @@ export type ExitList = { readonly entries: readonly ExitRegisterEntry[]; readonl
 
 /**
  * The exit list the exit file and the exit pages' robots BOTH read (viafrei-web#13 review): the catalogue's, else
- * (a failure past the cache's day, a 4xx, a malformed or short list) the last list this process read whole, held for
+ * (a failure past the cache's day, a 4xx, a malformed or short list, a list with no exit in it: the motorways have
+ * exits, so an empty one is an answer gone wrong and would take every exit page out of an index) the last list this process read whole, held for
  * the life of the process as the exit file's last body is (`sitemap-held.ts`); null when the process never read one.
  * One list for both, so a page is never noindex while the file still lists it, nor the reverse.
  */
 export async function readExits(cache: ApiCache, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<ExitList | null> {
   const rows = await readCatalogue(cache, "exits", timeoutMs);
-  if (rows !== null) {
-    heldExits = exitEntriesOf(rows);
-    return { entries: heldExits, held: false };
+  const entries = rows === null ? [] : exitEntriesOf(rows);
+  if (entries.length > 0) {
+    heldExits = entries;
+    return { entries, held: false };
   }
   return heldExits === null ? null : { entries: heldExits, held: true };
 }
