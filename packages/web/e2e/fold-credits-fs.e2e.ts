@@ -34,6 +34,8 @@ const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
 const ID = { IMPRESSUM_NAME: "Fold Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "fold@example.invalid" };
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
 const FOLDS = "details.pcard__fold, details.now__fold, details.ampel__mapfold, details.lmap__homefold";
+/** A list's next pages, whose rows may carry their own credit lines (owner 2026-12-22). */
+const LIST_FOLDS = "details.pcard__rest:not(:is(.pcard__fold, .now__fold) *)";
 
 let browser: Browser;
 let shell: ChildProcess;
@@ -99,7 +101,7 @@ async function open(path: string = PATH): Promise<{ readonly ctx: BrowserContext
 describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", () => {
   it("each closed fold holding credit lines shows its FS3 line, ≥ 13 px, readable by assistive technology, naming publishers", async () => {
     const { ctx, page } = await open();
-    const folds = await page.locator(FOLDS).evaluateAll((ds) =>
+    const folds = await page.locator(`${FOLDS}, ${LIST_FOLDS}`).evaluateAll((ds) =>
       ds
         .filter((d) => d.querySelector("p.credit") !== null)
         .map((d) => {

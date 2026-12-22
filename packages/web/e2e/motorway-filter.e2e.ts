@@ -510,17 +510,18 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
     );
   };
   const chipOf = (group: "amchips" | "nbchips", value: string): string => `#mwk-parking .${group} input[value="${value}"]`;
-  /** From 1024 px the desktop dashboard (#1180) stands the parking card as its head and one "alle N anzeigen" button;
-   *  the visitor opens it before filtering, and so does the test. Without JavaScript nothing is folded. */
-  const opened = async (page: Page, js = true): Promise<void> => {
-    if (js) await page.click("#mwk-parking > .desk__more");
+  /** The parking card has rows, so the desktop never folds it (owner 2026-12-22): the visitor filters at once, with and
+   *  without JavaScript. */
+  const standing = async (page: Page): Promise<void> => {
+    expect(await page.locator("#mwk-parking[data-desk], #mwk-parking > .desk__more").count(), "the card is not folded").toBe(0);
+    expect(await page.locator("#mwk-parking li[id^=mw-pk]").first().isVisible(), "its first row stands").toBe(true);
   };
   const shownBlocks = (page: Page, sel: string): Promise<boolean[]> => page.$$eval(sel, (bs) => bs.map((b) => getComputedStyle(b).display !== "none"));
 
   for (const js of [true, false])
     it(`'Dusche' keeps only the rows whose own publisher states a shower, each with its publisher line; the credits stay (JS ${js ? "on" : "off"})`, async () => {
       const { ctx, page } = await open(motorwayPath("de", "A7"), { js });
-      await opened(page, js);
+      await standing(page);
       await page.waitForSelector("#mwk-parking .amchips");
       const before = await rows(page);
       expect(before.every((r) => r.shown)).toBe(true);
@@ -541,7 +542,7 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
 
   it("none qualifying ('Dusche' and 'Laden'): no row, and the sentence 'k von n … unbekannt, nicht ausgeschlossen' with the credits of every counted site", async () => {
     const { ctx, page } = await open(motorwayPath("de", "A7"));
-    await opened(page);
+    await standing(page);
     await page.waitForSelector("#mwk-parking .amchips");
     await page.check(chipOf("amchips", "shower"));
     await page.check(chipOf("amchips", "charging"));
@@ -557,7 +558,7 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
 
   it("C6: 'Laden' keeps only rows whose publisher states charging — a site near a charging station (the charging card) is not kept by it", async () => {
     const { ctx, page } = await open(motorwayPath("de", "A7"));
-    await opened(page);
+    await standing(page);
     await page.waitForSelector("#mwk-parking .amchips");
     await page.check(chipOf("amchips", "charging"));
     const all = await rows(page);
@@ -578,7 +579,7 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
 
   it("D7: under its own heading, OpenStreetMap 'WC' keeps only rows naming an OSM WC — name, distance, Luftlinie; the share-alike and OSM car-park blocks hidden; the OSM line and the offer shown; no count, no fuel", async () => {
     const { ctx, page } = await open(motorwayPath("de", "A7"));
-    await opened(page);
+    await standing(page);
     await page.waitForSelector("#mwk-parking .nbchips");
     expect(await page.textContent("#mwk-parking .nbchips legend")).toBe("In der Nähe laut OpenStreetMap:");
     const group = (await page.textContent("#mwk-parking .nbchips")) ?? "";
@@ -612,7 +613,7 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
 
   it("D7 (N1): a publisher chip and an OpenStreetMap chip together keep only rows matching both, each with both labels; the publisher's 'k von n' does not move", async () => {
     const { ctx, page } = await open(motorwayPath("de", "A7"));
-    await opened(page);
+    await standing(page);
     await page.waitForSelector("#mwk-parking .nbchips");
     const said = await page.textContent("#mwk-parking .amchips p");
     await page.check(chipOf("amchips", "shower"));
@@ -631,7 +632,7 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
 
   it("D7 (N4): an empty filtered view still shows the OpenStreetMap line, the § 4.6 offer and 'unbekannt, nicht ausgeschlossen'", async () => {
     const { ctx, page } = await open(motorwayPath("de", "A7"));
-    await opened(page);
+    await standing(page);
     await page.waitForSelector("#mwk-parking .nbchips");
     for (const v of await page.$$eval("#mwk-parking .nbchips input", (bs) => bs.map((b) => (b as HTMLInputElement).value))) await page.check(chipOf("nbchips", v));
     await page.check(chipOf("amchips", "charging"));

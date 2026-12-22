@@ -90,7 +90,7 @@ describe("tile embedding and isolation", () => {
         sourceFolds++;
         continue;
       }
-      expect(d.attrs["class"] ?? "", "a credit line folds only in a tile's fold").toMatch(/\bfold\b/u);
+      expect(d.attrs["class"] ?? "", "a credit line folds only in a tile's fold, or with its row in a list's next pages").toMatch(/\bfold\b|\bpcard__rest\b/u);
       expect(all(d, "summary .fold__sources").length, "its summary names the publishers").toBeGreaterThan(0);
     }
     const named = html.match(/<p class="sources__line">(?:(?!<\/p>)[\s\S])*?<span translate="no">[\s\S]*?<\/p>(?:<p class="credit[^"]*"[^>]*>[\s\S]*?<\/p>)*<details class="sources">/gu) ?? [];
@@ -515,7 +515,7 @@ describe("the shell", () => {
         for (const id of EMBEDDED_TILES) expect(await page.$(`#tile-${id}:not(.is-error)`), id).not.toBeNull();
         const credits = await page.$$eval(".tile .credit", (ps) =>
           ps.map((p) => {
-            const fold = p.closest("details.fold:not([open])");
+            const fold = p.closest("details:is(.fold, .pcard__rest):not([open])");
             if (fold === null) return p.getBoundingClientRect().height > 0 && p.closest("details:not([open])") === null;
             const line = fold.querySelector(":scope > summary .fold__sources");
             return line !== null && line.getBoundingClientRect().height > 0;

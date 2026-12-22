@@ -36,7 +36,7 @@ export type StickyWalk = {
   readonly lines: number;
 };
 
-/** Open every fold the desktop closed (its "alle N anzeigen" buttons, a card's own fold): the longest the page can be. */
+/** Open every fold the desktop closed (its "alle N anzeigen" buttons, a card's own fold) and every list's next pages: the longest the page can be. */
 export async function openEveryFold(page: Page): Promise<number> {
   return page.evaluate(() => {
     let n = 0;
@@ -44,7 +44,8 @@ export async function openEveryFold(page: Page): Promise<number> {
       b.click();
       n++;
     }
-    for (const d of document.querySelectorAll<HTMLDetailsElement>(".desk details.fold:not([open])")) {
+    // a card's own fold, and a list's next pages (a pager's step asks the server and is left)
+    for (const d of document.querySelectorAll<HTMLDetailsElement>(".desk details:is(.fold, .pcard__more:not(.pager)):not([open])")) {
       d.open = true;
       n++;
     }

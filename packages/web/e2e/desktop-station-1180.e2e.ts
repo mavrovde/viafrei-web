@@ -171,8 +171,8 @@ describe("the station's map is sticky and covers nothing (#1180 AC 4)", () => {
   for (const v of DESKS) {
     it(`scrolled down the station at ${String(v.width)}×${String(v.height)}`, async () => {
       const { ctx, page } = await open(STATION.de, v);
-      // the station's part longer than the window: its folded cards opened
-      for (const b of await page.locator(".desk__more").all()) if (await b.isVisible()) await b.click();
+      // the station's part longer than the window: its folded cards and its lists' next pages opened
+      expect(await openEveryFold(page), "something was folded").toBeGreaterThan(0);
       const end = await page.evaluate(() => {
         const s = document.querySelector("#station-sources")!.getBoundingClientRect();
         return Math.round(s.bottom + window.scrollY);

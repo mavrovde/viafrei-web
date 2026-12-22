@@ -124,7 +124,7 @@ describe("the folds that keep the home short (#1177 AC 2, owner 2026-11-05)", ()
         folds: g.querySelectorAll("details.now__fold").length,
         // FS-2026-11-06: a folded tile's credit lines fold WITH its data and its summary names the publishers (FS3); a fold
         // that holds a credit line without naming anyone, or the fuel tile in a fold (#423, FS5), is refused
-        unnamed: Array.from(g.querySelectorAll("details.now__fold")).filter((d) => d.querySelector("p.credit") !== null && d.querySelector(":scope > summary .fold__sources") === null).length,
+        unnamed: Array.from(g.querySelectorAll("details.now__fold, details.pcard__rest")).filter((d) => d.querySelector("p.credit") !== null && d.querySelector(":scope > summary .fold__sources") === null).length,
         fuelFolded: g.querySelectorAll("details #tile-fuel").length,
       })),
     );
@@ -132,7 +132,7 @@ describe("the folds that keep the home short (#1177 AC 2, owner 2026-11-05)", ()
     for (const g of groups) expect(g, g.id).toMatchObject({ first: true, open: 0, unnamed: 0, fuelFolded: 0 });
     expect(groups.some((g) => g.folds > 0)).toBe(true);
     // every credit line of the band outside a fold is in view on a phone: a credit never folds away from data in view
-    const credits = page.locator("#now p.credit:not(details.now__fold p.credit)");
+    const credits = page.locator("#now p.credit:not(:is(details.now__fold, details.pcard__rest) p.credit)");
     expect(await credits.count()).toBeGreaterThan(0);
     for (let i = 0; i < (await credits.count()); i++) expect(await credits.nth(i).isVisible(), `credit ${String(i)}`).toBe(true);
     const fold = page.locator("#now details.now__fold").first();

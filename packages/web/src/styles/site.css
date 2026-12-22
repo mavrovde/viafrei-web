@@ -1514,6 +1514,9 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .pcard__more > .pcard__moresum { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--s-2); min-height: var(--target); color: var(--accent); font-size: var(--fs-1); font-weight: var(--weight-strong); }
 .pcard__more > .pcard__moresum::-webkit-details-marker { display: none; }
 .pcard__more > .pcard__moresum::before { content: ""; width: 0.45em; height: 0.45em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform var(--t-fast) var(--ease); flex: none; }
+/* a next page whose rows carry credit lines names their publishers under the line (FS3) */
+.pcard__moresum:has(> .fold__sources) { flex-wrap: wrap; }
+.pcard__moresum > .fold__sources { flex-basis: 100%; margin-top: 0; }
 .pcard__more[open] > .pcard__moresum::before { transform: rotate(45deg); }
 .pcard__morebody { padding-bottom: var(--s-2); }
 /* #1091: a table's folded rows are a second tbody of the SAME table, shown while the toggle after the table is open */
