@@ -910,7 +910,7 @@
     },
     "chargingGap": {
       "head": "Rychlé nabíjení od {kw} kW a výkonové třídy",
-      "gap": "Nejdelší úsek bez některého ze zde uvedených nabíjecích míst s výkonem od {kw} kW (se známým výkonem a křižovatkou): od {a} do {b}, asi {km} (schematicky).",
+      "gap": "Nejdelší úsek bez jediného ze zde uvedených nabíjecích míst s výkonem od {kw} kW (se známým výkonem a křižovatkou): od {a} do {b}, asi {km} (schematicky).",
       "gapNone": "Žádné ze zde uvedených nabíjecích míst se známým výkonem nedosahuje {kw} kW.",
       "classes": "Podle výkonu: {list}.",
       "slow": "pod 50 kW",

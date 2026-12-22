@@ -845,7 +845,7 @@
       "at": "ved {where}",
       "via": "anbefalet via {via}",
       "notOurs": "Autobahn GmbH's anbefaling, ikke en rute fra ViaFrei.",
-      "stale": "Ikke aktuel: {source}, status {t}. Anbefalinger fra denne kilde nævnes ikke her.",
+      "stale": "Ikke aktuel: {source}, pr. {t}. Anbefalinger fra denne kilde nævnes ikke her.",
       "ni": {
         "head": "Omkørselsanbefalinger fra Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategisk routing)",
         "guidanceHead": "Trafikstyring fra Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategisk routing)",
@@ -877,7 +877,7 @@
     },
     "chargingGap": {
       "head": "Lynopladning fra {kw} kW og effektklasser",
-      "gap": "Længste strækning uden et af de ladesteder, der er anført her, på {kw} kW eller mere (med kendt effekt og tilslutningsanlæg): fra {a} til {b}, ca. {km} (skematisk).",
+      "gap": "Længste strækning uden nogen af de ladesteder, der er anført her, på {kw} kW eller mere (med kendt effekt og tilslutningsanlæg): fra {a} til {b}, ca. {km} (skematisk).",
       "gapNone": "Ingen af de ladesteder med kendt effekt, der er anført her, når {kw} kW.",
       "classes": "Efter effekt: {list}.",
       "slow": "under 50 kW",

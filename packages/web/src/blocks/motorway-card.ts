@@ -7,7 +7,7 @@
  */
 import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, DWD_WARNINGS_FAMILY, oldWarningsOf, type BlockRead } from "./common.js";
+import { berlinWhen, DWD_WARNINGS_FAMILY, instant, oldWarningsOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { t } from "../i18n/index.js";
 import { packed } from "../lib/card-pack.js";
@@ -25,10 +25,22 @@ export const freshIcon = (state: keyof typeof FRESH_ICON): string => `<svg class
  * when given and the answer carries it (the motorway panels: the Autobahn GmbH tick).
  */
 export function freshHtml(lang: Lang, r: BlockRead, now: Date, family?: string): string {
-  const c = BLOCKS_COPY[lang].mw;
   const stand = standOf(r.meta, family);
-  const at = new Date(stand?.at ?? r.meta.generatedAt);
-  const state = r.stale || stand?.stale === true ? "stale" : "live";
+  return signHtml(lang, new Date(stand?.at ?? r.meta.generatedAt), r.stale || stand?.stale === true ? "stale" : "live", now);
+}
+
+/**
+ * The sign of one source alone: its own data instant, else when it was last checked, and "" when the answer carries
+ * neither. Never another source's time (`freshHtml` falls back to it), which would be read as this one's.
+ */
+export function sourceFreshHtml(lang: Lang, r: BlockRead, now: Date, family: string): string {
+  const own = r.meta.freshness?.find((f) => f.family === family);
+  const at = instant(own?.dataAsOf) ?? instant(own?.lastCheckedAt);
+  return at === null ? "" : signHtml(lang, at, r.stale || own?.stale === true ? "stale" : "live", now);
+}
+
+function signHtml(lang: Lang, at: Date, state: "stale" | "live", now: Date): string {
+  const c = BLOCKS_COPY[lang].mw;
   // #986 (lost in the API move, rebuilt from the read's own time): the sign's shape from the page's sprite, and the empty
   // `.fresh__age` the page's script fills with the relative age ("vor 3 Min.") and keeps current
   return `<span class="fresh fresh--${state}">${freshIcon(state)}<span class="fresh__w">${esc(c.panels.state[state])}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time><span class="fresh__age"></span></span>`;

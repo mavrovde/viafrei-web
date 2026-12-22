@@ -904,7 +904,7 @@
     },
     "chargingGap": {
       "head": "Brzo punjenje od {kw} kW i razredi snage",
-      "gap": "Najdulja dionica bez neke od ovdje navedenih punionica od {kw} kW ili više (s poznatom snagom i čvorom): {a} – {b}, oko {km} (shematski).",
+      "gap": "Najdulja dionica bez ijedne od ovdje navedenih punionica od {kw} kW ili više (s poznatom snagom i čvorom): {a} – {b}, oko {km} (shematski).",
       "gapNone": "Nijedna od ovdje navedenih punionica s poznatom snagom ne doseže {kw} kW.",
       "classes": "Po snazi: {list}.",
       "slow": "ispod 50 kW",

@@ -845,7 +845,7 @@
       "at": "presso {where}",
       "via": "consigliato via {via}",
       "notOurs": "Raccomandazione della Autobahn GmbH, non un percorso di ViaFrei.",
-      "stale": "Non aggiornato: {source}, stato {t}. Le raccomandazioni di questa fonte non vengono indicate qui.",
+      "stale": "Non aggiornato: {source}, ultimo aggiornamento: {t}. Le raccomandazioni di questa fonte non vengono indicate qui.",
       "ni": {
         "head": "Raccomandazioni di deviazione della Niedersächsische Landesbehörde für Straßenbau und Verkehr (instradamento strategico)",
         "guidanceHead": "Guida del traffico della Niedersächsische Landesbehörde für Straßenbau und Verkehr (instradamento strategico)",

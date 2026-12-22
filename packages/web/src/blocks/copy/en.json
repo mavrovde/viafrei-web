@@ -877,7 +877,7 @@
     },
     "chargingGap": {
       "head": "Fast charging from {kw} kW and power classes",
-      "gap": "Longest stretch without one of the charging sites listed here of {kw} kW or more (with known power and junction): from {a} to {b}, about {km} (schematic).",
+      "gap": "Longest stretch without any of the charging sites of {kw} kW or more listed here (with known power and junction): from {a} to {b}, about {km} (schematic).",
       "gapNone": "None of the charging sites listed here with known power reaches {kw} kW.",
       "classes": "By power: {list}.",
       "slow": "under 50 kW",

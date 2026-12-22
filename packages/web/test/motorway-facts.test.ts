@@ -208,8 +208,9 @@ describe("the operator's switched strategies", () => {
     const near = snapshotOf<{ data: Json; meta: { attribution: Json[] } }>("listNearby")!;
     const notRead = [{ sourceFamily: "roadworks_akd", lastChecked: "2026-12-01T10:00:00Z" }];
     const mw = (road: string, strategies: readonly Json[]): Json => ({ road, sourceFamily: "bast_lcl", junction: { code: 1, number: "1", name: "Probeort", location: { lat: 50, lon: 8 }, distanceM: 900 }, plans: { road, strategies, plans: [], morePlans: 0, sourcesNotRead: notRead } });
-    const of = (stale: boolean): string => {
-      const nearby = { data: { ...near.data, motorways: [mw("A3", [row()]), mw("A45", [])] }, meta: { ...near.meta, notesByFamily: {}, attribution: [...near.meta.attribution, BAB] }, heldMs: 0, stale } as unknown as BlockRead;
+    const own = { family: "routing_bab", dataAsOf: "2026-12-01T17:22:00Z", stale: false };
+    const of = (stale: boolean, freshness: readonly Json[] = [own]): string => {
+      const nearby = { data: { ...near.data, motorways: [mw("A3", [row()]), mw("A45", [])] }, meta: { ...near.meta, freshness: [{ family: "bast_lcl", dataAsOf: "2026-12-01T18:01:00Z", stale: false }, ...freshness], notesByFamily: {}, attribution: [...near.meta.attribution, BAB] }, heldMs: 0, stale } as unknown as BlockRead;
       return renderPlaceCards("de", { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby, stops: null, speed: null, bays: null } as unknown as PlaceCardReads, { slug: null, label: "Probeort", now: NOW });
     };
     const html = of(false);
@@ -219,7 +220,14 @@ describe("the operator's switched strategies", () => {
     expect(html).toContain("Strategisches Routing: Die Autobahn GmbH");
     // the plans' own source is no strategy source: its last check is not said as one
     expect(html).not.toContain("Nicht aktuell: ");
-    expect(html.slice(html.indexOf("Umleitungsempfehlungen"), html.indexOf("motorway__detours"))).toContain("fresh__t");
+    const head = (h: string): string => h.slice(h.indexOf("Umleitungsempfehlungen"), h.indexOf("motorway__detours"));
+    expect(head(html)).toContain("18:22");
+    // its last check stands for a data time the answer does not know; with neither, no time, never another source's
+    expect(head(of(false, [{ ...own, dataAsOf: null, lastCheckedAt: "2026-12-01T17:31:00Z" }]))).toContain("18:31");
+    for (const none of [[], [{ ...own, dataAsOf: null, lastCheckedAt: null }]]) {
+      expect(head(of(false, none))).toContain("Umleitungsempfehlungen");
+      expect(head(of(false, none))).not.toContain("fresh");
+    }
     expect(of(true)).not.toContain("geschaltet bis");
   });
 });

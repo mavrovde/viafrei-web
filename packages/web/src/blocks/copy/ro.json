@@ -872,7 +872,7 @@
       "at": "la {where}",
       "via": "recomandat prin {via}",
       "notOurs": "Recomandarea Autobahn GmbH, nu o rută a ViaFrei.",
-      "stale": "Nu este actual: {source}, stare {t}. Recomandările din această sursă nu sunt indicate aici.",
+      "stale": "Nu este actual: {source}, situația la {t}. Recomandările din această sursă nu sunt indicate aici.",
       "ni": {
         "head": "Recomandări de ocolire ale Niedersächsische Landesbehörde für Straßenbau und Verkehr (rutare strategică)",
         "guidanceHead": "Dirijarea traficului de către Niedersächsische Landesbehörde für Straßenbau und Verkehr (rutare strategică)",

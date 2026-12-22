@@ -18,7 +18,7 @@ import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { registerAttribution } from "./motorway-first.js";
-import { freshHtml } from "./motorway-card.js";
+import { sourceFreshHtml } from "./motorway-card.js";
 import { creditsFor } from "./motorway-layers.js";
 
 /** The publishers' names, as they name themselves on every page. */
@@ -129,7 +129,8 @@ function strategyLi(lang: Lang, s: Strategy, now: Date, withRoad: boolean, quote
 }
 
 /**
- * The strategies, one group per source: the head naming its publisher and the source's own time, the list with its later
+ * The strategies, one group per source: the head naming its publisher and the source's own time (none when the
+ * answer does not say it), the list with its later
  * pages folded, then one note per source that is not current, by its name. "" when nothing is in force and every source is
  * current. `r`: the answer that carries them.
  */
@@ -141,8 +142,9 @@ export function strategiesHtml(lang: Lang, x: Strategies, r: BlockRead, now: Dat
     const by = wordsBy(lang, family);
     const said = rows.map((s) => ({ s, w: wordsOf(lang, s) }));
     const lis = said.map(({ s, w }) => strategyLi(lang, s, now, withRoad, w.quotes));
+    const time = sourceFreshHtml(lang, r, now, family);
     // called a detour only when the publisher calls every one listed a detour
-    const head = `<p class="motorway__note"><strong>${esc(rows.every((s) => s.detour) ? by.head : by.guidanceHead)}</strong> ${freshHtml(lang, r, now, family)}</p>`;
+    const head = `<p class="motorway__note"><strong>${esc(rows.every((s) => s.detour) ? by.head : by.guidanceHead)}</strong>${time === "" ? "" : ` ${time}`}</p>`;
     const german = said.some(({ w }) => w.omitted) ? `<p class="motorway__note">${esc(BLOCKS_COPY[lang].mw.messages.wordingGerman)}</p>` : "";
     return [`${head}${pagedRows(lang, lis, '<ul class="pcard__list motorway__detours">')}${german}`];
   });
