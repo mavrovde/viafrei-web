@@ -89,18 +89,18 @@ describe("the warm-up gate", () => {
     // every API-read language file, one after the other, each language of a kind after its first
     expect(g.calls).toEqual(SITEMAP_FILE_KINDS.flatMap((k) => SITEMAP_LANGS.map((l) => `${k}-${l}`)));
     const done = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number; key?: string }).find((l) => l.kind === "sitemap_warm");
-    // then each served parted kind (charging, fuel since the owner ruling 2026-12-21) in de and en: its index and every part, two files each here
-    expect(PARTED.slice(-4)).toEqual(SITEMAP_PART_KINDS.flatMap((k) => SITEMAP_LANGS.map((l) => `${k}-${l}`)));
-    expect(done).toMatchObject({ level: 30, count: 12 + 2 * 4, key: "sitemaps" });
+    // then each served parted kind (charging, fuel since the owner ruling 2026-12-21, stops) in de and en: its index and every part, two files each here
+    expect(PARTED.slice(-6)).toEqual(SITEMAP_PART_KINDS.flatMap((k) => SITEMAP_LANGS.map((l) => `${k}-${l}`)));
+    expect(done).toMatchObject({ level: 30, count: 12 + 2 * 6, key: "sitemaps" });
   });
 
   it("a parted build that throws is logged with its kind index, and counted as a file not built", async () => {
     // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the parted build's non-Error branch is a case under test
-    warmSitemaps(API, { preload: NO_PRELOAD, build: () => Promise.resolve(new Response("", { status: 200 })), buildParted: (kind, lang) => (kind === "charging" && lang === "en" ? Promise.reject(new Error("boom")) : kind === "fuel" ? Promise.reject("not an error") : NO_PARTED(kind, lang)) });
+    warmSitemaps(API, { preload: NO_PRELOAD, build: () => Promise.resolve(new Response("", { status: 200 })), buildParted: (kind, lang) => (kind === "charging" && lang === "en" ? Promise.reject(new Error("boom")) : kind === "stops" ? Promise.reject("not an error") : NO_PARTED(kind, lang)) });
     await vi.waitFor(() => expect(warmReady()).toBe(true));
     const parsed = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number; key?: string; msg?: string });
-    expect(parsed.filter((l) => l.kind === "sitemap_warm_failed").map((l) => l.key)).toEqual(["sitemap-charging-en", "sitemap-fuel-de", "sitemap-fuel-en"]);
-    expect(parsed.find((l) => l.kind === "sitemap_warm")).toMatchObject({ level: 40, count: 12 + 2 * 1 }); // charging de built
+    expect(parsed.filter((l) => l.kind === "sitemap_warm_failed").map((l) => l.key)).toEqual(["sitemap-charging-en", "sitemap-stops-de", "sitemap-stops-en"]);
+    expect(parsed.find((l) => l.kind === "sitemap_warm")).toMatchObject({ level: 40, count: 12 + 2 * 3 }); // charging de, fuel de and en built
   });
 
   it("starts once per API origin", async () => {

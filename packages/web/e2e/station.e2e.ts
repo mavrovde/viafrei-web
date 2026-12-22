@@ -15,7 +15,7 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { DEFAULT_LANG, LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
-import { isSitemapLang, stationsSitemap } from "../src/site/sitemaps.js";
+import { SITEMAP_LANGS, isSitemapLang, partSitemap, partedSitemap, stationsSitemap } from "../src/site/sitemaps.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
@@ -153,4 +153,49 @@ describe("the station sitemaps (#1041)", () => {
     }
     expect((await get("/sitemap-index.xml")).body).toContain(`https://viafrei.de${stationsSitemap("de")}`);
   });
+});
+
+describe("the stop sitemaps (owner 2026-12-22: every stop page indexable and listed, de and en)", () => {
+  const STOPS = ["de-05315-12001", "de-05315-11111"] as const;
+  const stopPath = (lang: (typeof LIVE_LANGS)[number], key: string): string => `${stationPath(lang, "koeln-hbf")}/stop/${key}`;
+
+  it("the de and en kind files index their parts, a part lists the stop pages (address and lastmod alone); robots.txt and the index name them; another language answers 404", async () => {
+    const robots = (await get("/robots.txt")).body;
+    for (const lang of LIVE_LANGS) {
+      const kind = await get(partedSitemap("stops", lang));
+      const part = await get(partSitemap("stops", lang, 1));
+      if (!isSitemapLang(lang)) {
+        expect([kind.status, part.status], lang).toEqual([404, 404]);
+        expect(robots, lang).not.toContain(`/sitemap-stops-${lang}`);
+        continue;
+      }
+      expect(kind.status, lang).toBe(200);
+      expect(all(kind.body, "sitemap loc").map((e) => nodeText(e)), lang).toEqual([`https://viafrei.de${partSitemap("stops", lang, 1)}`]);
+      expect(part.status, lang).toBe(200);
+      expect(all(part.body, "url loc").map((e) => nodeText(e)), lang).toEqual(STOPS.map((k) => `https://viafrei.de${stopPath(lang, k)}`));
+      // page addresses and lastmod only: no alternates (they are in the page's head), no other element
+      expect(part.body, lang).not.toMatch(/xhtml:link|<changefreq|<priority/u);
+      expect(all(part.body, "url lastmod").map((e) => nodeText(e))[0], lang).toBe("2026-11-30");
+      expect(robots, lang).toContain(`Sitemap: https://viafrei.de${partedSitemap("stops", lang)}\n`);
+      // a part past the last one is a 404
+      expect((await get(partSitemap("stops", lang, 2))).status, lang).toBe(404);
+    }
+    // the kind's total is read by now: /sitemap-index.xml names the parts themselves, never the kind index, in de and en alone
+    const named = all((await get("/sitemap-index.xml")).body, "sitemap loc").map((e) => nodeText(e));
+    expect(named.filter((u) => u.includes("/sitemap-stops-"))).toEqual(SITEMAP_LANGS.map((lang) => `https://viafrei.de${partSitemap("stops", lang, 1)}`));
+  });
+
+  for (const lang of LIVE_LANGS) {
+    it(`${stopPath(lang, STOPS[0])}: 200, no robots meta, its own canonical, the same stop in every language and x-default`, async () => {
+      for (const key of STOPS) {
+        const r = await get(stopPath(lang, key));
+        expect(r.status, key).toBe(200);
+        expect(all(r.body, 'meta[name="robots"]'), key).toHaveLength(0);
+        expect(r.headers.get("x-robots-tag"), key).toBeNull();
+        expect(all(r.body, 'link[rel="canonical"]').map((e) => e.attrs.href), key).toEqual([`https://viafrei.de${stopPath(lang, key)}`]);
+        for (const l of LIVE_LANGS) expect(all(r.body, `link[rel="alternate"][hreflang="${l}"]`).map((e) => e.attrs.href), `${key} ${l}`).toEqual([`https://viafrei.de${stopPath(l, key)}`]);
+        expect(all(r.body, 'link[rel="alternate"][hreflang="x-default"]').map((e) => e.attrs.href), key).toEqual([`https://viafrei.de${stopPath(DEFAULT_LANG, key)}`]);
+      }
+    });
+  }
 });

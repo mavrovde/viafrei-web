@@ -71,13 +71,16 @@ const EXIT_ENTRIES = [...MOTORWAY_REGISTER]
   .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
   .flatMap((road) => catalogueJunctions(road).map((j) => entry(`${road.toLowerCase()}/${exitSlug(j)}`)));
 
-/** The charging and fuel pages the parted sitemaps list (viafrei-api 2.19.0's kinds `charging`, `fuel`): the page slugs only. */
+/** The charging, fuel and stop pages the parted sitemaps list (viafrei-api 2.19.0's kinds `charging`, `fuel`, `stops`): the page slugs only. */
 const CHARGING_ENTRIES = [entry(AUTOHOF_CHARGING_SLUG, { lastModified: "2026-12-01T00:00:00.000Z" }), entry("rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", { lastModified: "2026-12-02T00:00:00.000Z" })];
 const FUEL_ENTRIES = [entry(AUTOHOF_FUEL_SLUG, { lastModified: "2026-12-01T17:20:00.000Z" })];
+/** Two stops of Köln Hbf's walk the station world serves (`api-world-station.ts`): each listed page answers 200. */
+const STOP_ENTRIES = [entry("koeln-hbf/de-05315-12001", { lastModified: "2026-11-30T23:30:00.000Z" }), entry("koeln-hbf/de-05315-11111")];
 
 const CATALOGUES: Readonly<Record<string, readonly ReturnType<typeof entry>[]>> = {
   charging: CHARGING_ENTRIES,
   fuel: FUEL_ENTRIES,
+  stops: STOP_ENTRIES,
   stations: STATION_ENTRIES,
   places: PLACE_ENTRIES,
   roads: ROAD_ENTRIES,
@@ -91,7 +94,7 @@ function catalogue(kind: string, q: URLSearchParams): WorldAnswer | undefined {
   if (all === undefined) return undefined;
   const limit = Number(q.get("limit") ?? "50000");
   // the parted sitemaps' kinds are read a page at a time, from the offset cursor, as the API serves them (`total` stays the whole list's)
-  if (kind === "charging" || kind === "fuel") {
+  if (kind === "charging" || kind === "fuel" || kind === "stops") {
     const at = Number(q.get("cursor") ?? "0");
     const items = all.slice(at, at + limit);
     const more = at + items.length < all.length;

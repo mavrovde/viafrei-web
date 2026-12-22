@@ -62,7 +62,7 @@ export function warmSitemaps(apiUrl: string, deps: WarmDeps = {}): void {
         }
       }
     }
-    // the parted kinds (charging, fuel): each index, then every part its total gives
+    // the parted kinds (charging, fuel, stops): each index, then every part its total gives
     for (const kind of SITEMAP_PART_KINDS) {
       for (const lang of SITEMAP_LANGS) {
         try {
