@@ -1237,7 +1237,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     ...(shown("roadWeather") ? [roadWeatherCard(lang, roadWeather, now)] : []),
     ...coursed([
       ...(shown("parking") ? [parkingCard(lang, road, parking, carParks, js, now, you, retryOf("parking"))] : []),
-      ...(shown("charging") ? [chargingCard(lang, charging, now, you, you === null ? (reads.chargingBar ?? { filter: NO_CHARGING_FILTER, circle: null }) : undefined, retryOf("charging"))] : []),
+      ...(shown("charging") ? [chargingCard(lang, charging, now, you, you === null ? (reads.chargingBar ?? { filter: NO_CHARGING_FILTER, circle: null }) : undefined, retryOf("charging"), exit === null && stretch === null ? js : null)] : []),
       ...(shown("cameras") ? [by.cameras] : []),
       fuelCard(lang),
       citiesCard(lang, road, places, now),

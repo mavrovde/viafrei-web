@@ -869,6 +869,17 @@
         "sabato",
         "domenica"
       ]
+    },
+    "chargingGap": {
+      "head": "Ricarica rapida da {kw} kW e classi di potenza",
+      "gap": "Tratto più lungo senza una stazione di ricarica da {kw} kW in su: da {a} a {b}, circa {km} (schematico).",
+      "gapNone": "Nessuna delle stazioni di ricarica qui raggiunge {kw} kW.",
+      "classes": "Per potenza: {list}.",
+      "slow": "sotto i 50 kW",
+      "fast": "da 50 a 149 kW",
+      "hpc": "da 150 kW in su",
+      "unknown": "non indicata",
+      "derived": "Il nostro conteggio delle ubicazioni qui sopra (entro la distanza indicata da uno svincolo o da un’area di servizio) – se una è libera, lo dice l’elenco."
     }
   },
   "fuel": {

@@ -918,6 +918,17 @@
         "sobota",
         "nedeľa"
       ]
+    },
+    "chargingGap": {
+      "head": "Rýchle nabíjanie od {kw} kW a výkonové triedy",
+      "gap": "Najdlhší úsek bez nabíjacej stanice s výkonom {kw} kW a viac: v úseku {a} – {b}, asi {km} (schematicky).",
+      "gapNone": "Žiadna z tunajších nabíjacích staníc nedosahuje {kw} kW.",
+      "classes": "Podľa výkonu: {list}.",
+      "slow": "pod 50 kW",
+      "fast": "50 až 149 kW",
+      "hpc": "od 150 kW",
+      "unknown": "neuvedené",
+      "derived": "Náš súčet lokalít vyššie (do uvedenej vzdialenosti od križovatky alebo odpočívadla) – či je niektorá voľná, uvádza zoznam."
     }
   },
   "fuel": {

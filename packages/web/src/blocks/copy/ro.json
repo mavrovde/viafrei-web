@@ -896,6 +896,17 @@
         "sâmbătă",
         "duminică"
       ]
+    },
+    "chargingGap": {
+      "head": "Încărcare rapidă de la {kw} kW și clase de putere",
+      "gap": "Cea mai lungă porțiune fără stație de încărcare de cel puțin {kw} kW: de la {a} la {b}, aproximativ {km} (schematic).",
+      "gapNone": "Niciuna dintre stațiile de încărcare de aici nu atinge {kw} kW.",
+      "classes": "După putere: {list}.",
+      "slow": "sub 50 kW",
+      "fast": "între 50 și 149 kW",
+      "hpc": "de la 150 kW",
+      "unknown": "fără date",
+      "derived": "Numărătoarea noastră a locațiilor de mai sus (până la distanța indicată de la un nod sau o zonă de servicii) – dacă una e liberă, scrie în listă."
     }
   },
   "fuel": {

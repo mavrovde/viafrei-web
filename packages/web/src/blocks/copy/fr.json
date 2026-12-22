@@ -869,6 +869,17 @@
         "samedi",
         "dimanche"
       ]
+    },
+    "chargingGap": {
+      "head": "Recharge rapide à partir de {kw} kW et classes de puissance",
+      "gap": "Plus long tronçon sans site de recharge de {kw} kW ou plus : de {a} à {b}, environ {km} (schématique).",
+      "gapNone": "Aucun des sites de recharge ici n’atteint {kw} kW.",
+      "classes": "Par puissance : {list}.",
+      "slow": "moins de 50 kW",
+      "fast": "de 50 à 149 kW",
+      "hpc": "150 kW et plus",
+      "unknown": "non indiqué",
+      "derived": "Notre décompte des sites ci-dessus (dans la distance indiquée depuis une sortie ou une aire de service) – la liste indique si l’un d’eux est libre."
     }
   },
   "fuel": {

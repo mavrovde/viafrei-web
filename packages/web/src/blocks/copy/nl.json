@@ -869,6 +869,17 @@
         "zaterdag",
         "zondag"
       ]
+    },
+    "chargingGap": {
+      "head": "Snelladen vanaf {kw} kW en vermogensklassen",
+      "gap": "Langste traject zonder laadlocatie van {kw} kW of meer: van {a} tot {b}, ongeveer {km} (schematisch).",
+      "gapNone": "Geen van de laadlocaties hier haalt {kw} kW.",
+      "classes": "Naar vermogen: {list}.",
+      "slow": "onder 50 kW",
+      "fast": "50 tot 149 kW",
+      "hpc": "150 kW en meer",
+      "unknown": "niet opgegeven",
+      "derived": "Onze telling van de locaties hierboven (binnen de genoemde afstand van een aansluiting of verzorgingsplaats) – of er een vrij is, staat in de lijst."
     }
   },
   "fuel": {

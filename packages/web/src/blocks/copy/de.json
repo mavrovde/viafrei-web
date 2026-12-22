@@ -869,6 +869,17 @@
         "Samstag",
         "Sonntag"
       ]
+    },
+    "chargingGap": {
+      "head": "Schnellladen ab {kw} kW und Leistungsklassen",
+      "gap": "Längste Strecke ohne Ladestation ab {kw} kW: von {a} bis {b}, etwa {km} (schematisch).",
+      "gapNone": "Keine der Ladestationen hier erreicht {kw} kW.",
+      "classes": "Nach Leistung: {list}.",
+      "slow": "unter 50 kW",
+      "fast": "50 bis 149 kW",
+      "hpc": "ab 150 kW",
+      "unknown": "ohne Angabe",
+      "derived": "Unsere Auswertung der Standorte oben (bis zur genannten Entfernung von einer Anschlussstelle oder Rastanlage) – ob einer frei ist, steht in der Liste."
     }
   },
   "fuel": {

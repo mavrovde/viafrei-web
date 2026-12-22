@@ -902,6 +902,17 @@
         "sobota",
         "neděle"
       ]
+    },
+    "chargingGap": {
+      "head": "Rychlé nabíjení od {kw} kW a výkonové třídy",
+      "gap": "Nejdelší úsek bez nabíjecího místa s výkonem od {kw} kW: od {a} do {b}, asi {km} (schematicky).",
+      "gapNone": "Žádné z nabíjecích míst tady nedosahuje {kw} kW.",
+      "classes": "Podle výkonu: {list}.",
+      "slow": "pod 50 kW",
+      "fast": "50–149 kW",
+      "hpc": "od 150 kW",
+      "unknown": "neuvedeno",
+      "derived": "Náš součet výše uvedených míst (do uvedené vzdálenosti od křižovatky nebo odpočívadla) – zda je některé volné, říká seznam."
     }
   },
   "fuel": {

@@ -923,6 +923,17 @@
         "sobota",
         "niedziela"
       ]
+    },
+    "chargingGap": {
+      "head": "Szybkie ładowanie od {kw} kW i klasy mocy",
+      "gap": "Najdłuższy odcinek bez stacji ładowania o mocy od {kw} kW: od {a} do {b}, ok. {km} (schematycznie).",
+      "gapNone": "Żadna ze stacji ładowania tutaj nie osiąga {kw} kW.",
+      "classes": "Według mocy: {list}.",
+      "slow": "poniżej 50 kW",
+      "fast": "50–149 kW",
+      "hpc": "od 150 kW",
+      "unknown": "bez informacji",
+      "derived": "Nasze zestawienie powyższych lokalizacji (do podanej odległości od węzła lub MOP-u) – czy któraś jest wolna, podaje lista."
     }
   },
   "fuel": {

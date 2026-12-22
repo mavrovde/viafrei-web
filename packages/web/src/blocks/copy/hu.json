@@ -869,6 +869,17 @@
         "szombat",
         "vasárnap"
       ]
+    },
+    "chargingGap": {
+      "head": "Gyorstöltés {kw} kW-tól és teljesítményosztályok",
+      "gap": "A leghosszabb szakasz legalább {kw} kW-os töltőhely nélkül: {a} – {b}, kb. {km} (sematikus).",
+      "gapNone": "Az itteni töltőhelyek egyike sem éri el a(z) {kw} kW-ot.",
+      "classes": "Teljesítmény szerint: {list}.",
+      "slow": "50 kW alatt",
+      "fast": "50–149 kW",
+      "hpc": "150 kW és felette",
+      "unknown": "nincs megadva",
+      "derived": "A fenti helyszínek saját számlálásunk szerint (egy csomóponttól vagy pihenőhelytől a megadott távolságon belül) – hogy szabad-e egy, azt a lista mondja meg."
     }
   },
   "fuel": {

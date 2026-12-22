@@ -869,6 +869,17 @@
         "Cumartesi",
         "Pazar"
       ]
+    },
+    "chargingGap": {
+      "head": "{kw} kW üzeri hızlı şarj ve güç sınıfları",
+      "gap": "En az {kw} kW şarj istasyonu olmayan en uzun kesim: {a} ile {b} arası, yaklaşık {km} (şematik).",
+      "gapNone": "Buradaki şarj istasyonlarının hiçbiri {kw} kW'a ulaşmıyor.",
+      "classes": "Güce göre: {list}.",
+      "slow": "50 kW altı",
+      "fast": "50–149 kW",
+      "hpc": "150 kW ve üzeri",
+      "unknown": "belirtilmemiş",
+      "derived": "Yukarıdaki noktalar üzerinden bizim sayımımız (bir kavşağa veya dinlenme tesisine belirtilen mesafeye kadar) – birinin boş olup olmadığı listede yazar."
     }
   },
   "fuel": {

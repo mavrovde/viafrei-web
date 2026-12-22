@@ -918,6 +918,17 @@
         "šeštadienis",
         "sekmadienis"
       ]
+    },
+    "chargingGap": {
+      "head": "Greitasis įkrovimas nuo {kw} kW ir galios klasės",
+      "gap": "Ilgiausia atkarpa be {kw} kW ar galingesnės įkrovimo vietos: nuo {a} iki {b}, apie {km} (schemiškai).",
+      "gapNone": "Nė viena čia esanti įkrovimo vieta nepasiekia {kw} kW.",
+      "classes": "Pagal galią: {list}.",
+      "slow": "iki 50 kW",
+      "fast": "nuo 50 iki 149 kW",
+      "hpc": "150 kW ir daugiau",
+      "unknown": "nenurodyta",
+      "derived": "Mūsų suskaičiuotos aukščiau esančios vietos (nurodytu atstumu nuo sankryžos ar poilsio aikštelės) – ar kuri nors laisva, nurodo sąrašas."
     }
   },
   "fuel": {

@@ -7,8 +7,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
+import { NO_CHARGING_FILTER, type ChargingFilter } from "../src/blocks/charging-filter-bar.js";
+import { chargingCard } from "../src/blocks/motorway-layers.js";
 import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
+import { CHARGING_SITES_MAX, chargingGapHtml, longestGapOf } from "../src/blocks/motorway-charging-gap.js";
 import { jamHtml } from "../src/blocks/motorway-jam.js";
 import { measuredFamilies, measuredHtml, measuredOf } from "../src/blocks/motorway-measured.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -180,5 +183,53 @@ describe("a jam's trend and history", () => {
     expect(line({ usual: { verdict: "usual", weeks: 5, jamWeeks: 4, weekday: 7, hour: 23 } })).toMatch(/Sonntag[\s\S]*23[\s\S]*00/u);
     expect(jamHtml("de", { trend: { direction: "sideways", metric: "length", earlier: 1, earlierAt: "2026-12-01T18:25:00Z" }, usual: { verdict: "usual", weekday: 9 }, howLong: null }, at)).toBe("");
     for (const lang of LIVE_LANGS) expect(line({ usual: { verdict: "unusual", weeks: 5, jamWeeks: 0, weekday: 2, hour: 19 } }, lang), lang).toMatch(/19[\s\S]*20/u);
+  });
+});
+
+describe("the longest stretch without a fast charger", () => {
+  const at = (k: number): Json => ({ id: EXITS[k]!.id, number: EXITS[k]!.number, name: EXITS[k]!.name, lat: EXITS[k]!.lat, lon: EXITS[k]!.lon });
+  const site = (id: string, maxPowerKw: number | null, k: number | null): Json => ({ siteId: id, sourceFamily: "bnetza", alsoFamilies: [], name: id, operator: "Op", points: 2, maxPowerKw, plugs: ["ccs2"], status: null, address: {}, location: { lat: 50, lon: 8 }, junction: k === null ? null : at(k) });
+  const SITES = [site("a", 300, 1), site("b", 150, 2), site("c", 149, 3), site("d", 22, 3), site("e", null, null)];
+  const respond = (sites: readonly Json[]) => ({ listMotorwayCharging: () => ok({ data: { road: "A3", sites }, meta: { ...recorded().meta, attribution: [] } }) });
+  const block = async (sites: readonly Json[], segment?: string): Promise<readonly string[]> => texts((await pageOf("de", undefined, { respond: respond(sites), ...(segment === undefined ? {} : { segment }) })).html, "#mwk-charging .motorway__chgap p");
+
+  it("stands in the charging card with the sites by power class, from the sites and the junctions already read", async () => {
+    expect(await block(SITES)).toEqual([
+      "Längste Strecke ohne Ladestation ab 150 kW: von AK Deggendorf bis AS Elten, etwa 690 km (schematisch).",
+      "Nach Leistung: unter 50 kW: 1 · 50 bis 149 kW: 1 · ab 150 kW: 2 · ohne Angabe: 1.",
+      "Unsere Auswertung der Standorte oben (bis zur genannten Entfernung von einer Anschlussstelle oder Rastanlage) – ob einer frei ist, steht in der Liste.",
+    ]);
+  });
+
+  it("says that no site is fast, and nothing at all without a site or on an exit's page", async () => {
+    expect((await block([SITES[2]!, SITES[3]!]))[0]).toBe("Keine der Ladestationen hier erreicht 150 kW.");
+    expect(await block([])).toEqual([]);
+    expect(await block(SITES, "exit-115-passau-nord")).toEqual([]);
+  });
+
+  it("claims no stretch the answers cannot prove: a full answer, an unknown junction, a missing kilometre", () => {
+    expect(longestGapOf(EXITS, SITES)).toMatchObject({ km: 690 });
+    expect(longestGapOf(EXITS, Array.from({ length: CHARGING_SITES_MAX }, () => SITES[0]!))).toBeNull();
+    expect(longestGapOf(EXITS, [{ ...SITES[0]!, junction: { id: "lcl:9", number: "9", name: "Unbekannt" } }])).toBeNull();
+    expect(longestGapOf(EXITS.map((x, k) => (k === 2 ? { ...x, km: null } : x)), SITES)).toBeNull();
+    expect(longestGapOf(EXITS.slice(0, 1), SITES)).toBeNull();
+    // the junction is matched by its number and name when its id differs
+    expect(longestGapOf(EXITS, [{ ...SITES[0]!, junction: { ...at(1), id: "x" } }])).toMatchObject({ from: { number: "115" }, km: 740 });
+  });
+
+  it("is said in every language with its two junctions", () => {
+    for (const lang of LIVE_LANGS) {
+      const said = texts(chargingGapHtml(lang, EXITS, SITES), "p")[0];
+      expect(said, lang).toContain("Deggendorf");
+      expect(said, lang).toContain("Elten");
+      expect(said, lang).toContain("690");
+    }
+  });
+
+  it("is left out while the charging filter narrows the sites", () => {
+    const r = { data: { road: "A3", sites: SITES }, meta: { ...recorded().meta, attribution: [], notesByFamily: {} }, heldMs: 0, stale: false } as unknown as BlockRead;
+    const card = (filter: ChargingFilter): string => chargingCard("de", r, NOW, null, { filter, circle: null }, undefined, EXITS);
+    expect(card(NO_CHARGING_FILTER)).toContain("motorway__chgap");
+    expect(card({ ...NO_CHARGING_FILTER, freeNow: true })).not.toContain("motorway__chgap");
   });
 });

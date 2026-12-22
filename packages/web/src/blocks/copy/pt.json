@@ -869,6 +869,17 @@
         "sábado",
         "domingo"
       ]
+    },
+    "chargingGap": {
+      "head": "Carregamento rápido a partir de {kw} kW e classes de potência",
+      "gap": "Troço mais longo sem posto de carregamento de {kw} kW ou mais: de {a} a {b}, cerca de {km} (esquemático).",
+      "gapNone": "Nenhum dos postos de carregamento aqui atinge {kw} kW.",
+      "classes": "Por potência: {list}.",
+      "slow": "menos de 50 kW",
+      "fast": "50 a 149 kW",
+      "hpc": "150 kW ou mais",
+      "unknown": "não indicada",
+      "derived": "A nossa contagem dos locais acima (até à distância indicada de um nó ou de uma área de serviço) – se algum está livre, di-lo a lista."
     }
   },
   "fuel": {

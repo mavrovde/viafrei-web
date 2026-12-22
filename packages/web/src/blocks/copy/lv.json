@@ -896,6 +896,17 @@
         "sestdiena",
         "svētdiena"
       ]
+    },
+    "chargingGap": {
+      "head": "Ātrā uzlāde no {kw} kW un jaudas klases",
+      "gap": "Garākais posms bez uzlādes vietas ar {kw} kW vai vairāk: no {a} līdz {b}, aptuveni {km} (shematiski).",
+      "gapNone": "Neviena no šeit esošajām uzlādes vietām nesasniedz {kw} kW.",
+      "classes": "Pēc jaudas: {list}.",
+      "slow": "zem 50 kW",
+      "fast": "no 50 līdz 149 kW",
+      "hpc": "150 kW un vairāk",
+      "unknown": "nav norādīts",
+      "derived": "Mūsu saskaitītās augstāk esošās vietas (nosauktajā attālumā no mezgla vai atpūtas vietas) – vai kāda ir brīva, rāda saraksts."
     }
   },
   "fuel": {
