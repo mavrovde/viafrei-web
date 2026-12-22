@@ -1,5 +1,5 @@
 {
-  "api": "v2.18.0",
+  "api": "v2.19.0",
   "endpoints": {
     "/v1/addresses": {
       "p95Ms": 120,
@@ -41,10 +41,12 @@
       "statements": [
         "api_catalogue_charging",
         "api_catalogue_exits",
+        "api_catalogue_fuel",
         "api_catalogue_places",
         "api_catalogue_roads",
         "api_catalogue_states_tick",
         "api_catalogue_stations",
+        "api_catalogue_stop_stations",
         "api_feeding_holdings",
         "api_plan_drifted",
         "api_poi_match_bigrams",
@@ -2216,10 +2218,12 @@
     "api_bound_value_log",
     "api_catalogue_charging",
     "api_catalogue_exits",
+    "api_catalogue_fuel",
     "api_catalogue_places",
     "api_catalogue_roads",
     "api_catalogue_states_tick",
     "api_catalogue_stations",
+    "api_catalogue_stop_stations",
     "api_charging_at_town_point",
     "api_charging_bays",
     "api_charging_corridor",

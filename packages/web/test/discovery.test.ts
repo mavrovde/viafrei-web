@@ -184,9 +184,9 @@ describe("robots.txt (#531)", () => {
       for (const ua of uas) for (const l of SEARCH_LINES) expect(group(ua).filter((x) => x === l), `${ua} ${l}`).toHaveLength(1);
       expect(txt.split("\n").filter((l) => SEARCH_LINES.includes(l))).toHaveLength(46 * 2);
     });
-    it("(4) unchanged but for #1025's exit files, #1041's station files, #1027's road files, #1074's Land files and #1076's charging index (#1167 S1: no fuel index), then #49 (de and en only, no charging index): 15 sitemaps, Crawl-delay on the SEO crawlers and meta-webindexer only (#1205 review S2: no longer meta-externalagent), `*` and the search/user agents carry the fragment line alone", () => {
-      expect(txt.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(15);
-      expect(ALL_SITEMAPS).toHaveLength(15);
+    it("(4) unchanged but for #1025's exit files, #1041's station files, #1027's road files, #1074's Land files and #1076's charging index (#1167 S1: no fuel index), then #49 (de and en only, no charging index), then the owner's order of 2026-12-21 (the charging index in de and en), then the owner ruling 2026-12-21 (supersedes #1167 S1: the fuel indexes in de and en): 21 sitemaps, Crawl-delay on the SEO crawlers and meta-webindexer only (#1205 review S2: no longer meta-externalagent), `*` and the search/user agents carry the fragment line alone", () => {
+      expect(txt.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(19);
+      expect(ALL_SITEMAPS).toHaveLength(19);
       const delayed = uas.filter((ua) => group(ua).includes("Crawl-delay: 10"));
       expect(delayed.sort()).toEqual(["AhrefsBot", "BLEXBot", "DataForSeoBot", "DotBot", "MJ12bot", "SemrushBot", "SerpstatBot", "barkrowler", "meta-webindexer", "rogerbot"].sort());
       for (const ua of ["*", ...SEARCH_AGENTS]) expect(group(ua), ua).toEqual([`User-agent: ${ua}`, "Allow: /", ...FRAGMENT_LINES, ...SEARCH_LINES]);

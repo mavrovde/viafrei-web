@@ -14,10 +14,10 @@
  * search engine's crawl for discovery. The pages answer 200 and stay linked from their place, station and motorway
  * pages; the sitemap addresses answer 404.
  *
- * NO FUEL SITEMAP (#1167, data-steward 2026-11-04 S1): a list of every fuel station's page is the "public list of all
- * stations we hold" the MTS-K terms and the 2026-10-05 ruling forbid, and each slug spells the station's brand, town
- * and street. So no sitemap, index entry, robots line or `llms*.txt` line names a `/<lang>/fuel/<slug>` URL, and
- * `/sitemap-fuel*.xml` answers 404.
+ * THE FUEL SITEMAPS (owner ruling 2026-12-21, supersedes #1167 S1, which kept every fuel station page out of every
+ * list): `/sitemap-fuel-<lang>.xml` and its parts name each fuel station page's address and lastmod, in de and en
+ * only, never a price or other station data (`site/sitemaps.ts`). `llms*.txt` still names no `/<lang>/fuel/<slug>`
+ * URL, and the corpus crawlers stay off `/<lang>/fuel` in robots.txt.
  */
 import type { Lang } from "./pages.js";
 import { ROUTE_WORDS, hasInternalId, isSlug } from "./slug.js";

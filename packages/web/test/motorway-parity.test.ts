@@ -118,7 +118,7 @@ const carParksA7 = (): unknown => {
 };
 const chargingA7 = (): unknown => {
   const e = exampleOf<{ data: Record<string, unknown>; meta: Record<string, unknown> }>("listMotorwayCharging");
-  const site = (o: Record<string, unknown>): Record<string, unknown> => ({ operator: null, address: { street: null, number: null, postcode: null, city: null }, distanceM: 200, points: 4, status: null, sourceEnded: false, lastPublishedAt: null, sourceFamily: "afir_alpha", alsoFamilies: [], ...o });
+  const site = (o: Record<string, unknown>): Record<string, unknown> => ({ operator: null, address: { street: null, number: null, postcode: null, city: null }, distanceM: 200, points: 4, status: null, sourceEnded: false, lastPublishedAt: null, sourceFamily: "charge_alpha", alsoFamilies: [], ...o });
   return {
     ...e,
     data: {

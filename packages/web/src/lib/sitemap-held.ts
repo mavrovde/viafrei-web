@@ -7,7 +7,8 @@
  *
  * #1205 review S8: bounded in BYTES, gzip-compressed, by the same store as the held pages (`held-store.ts`). Measured
  * by the review: the place sitemaps of all 22 languages are ~23 MB of XML; urlsets of slugs compress at level 1 to
- * roughly a tenth, so `SITEMAP_HELD_MAX_BYTES` (4 MiB) holds every list with room, and when it does not, the least
+ * roughly a tenth, so `SITEMAP_HELD_MAX_BYTES` (12 MiB since the charging and fuel parts of 2026-12-21, some
+ * twenty parts of up to 20,000 addresses, a few hundred KiB each compressed) holds every list with room, and when it does not, the least
  * recently built list goes first. One list is at most `SITEMAP_HELD_ENTRY_MAX_BYTES` compressed (a list over it is
  * served and not kept). `SITEMAP_HELD_MAX` still bounds the count.
  */

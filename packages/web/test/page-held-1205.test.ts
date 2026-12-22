@@ -237,8 +237,8 @@ describe("#1205 review S3/S8: the bounds", () => {
   });
 
   it("sitemaps (S8): a planted 2 MB list is held compressed and served back whole; the bound holds in bytes, oldest first", async () => {
-    expect(SITEMAP_HELD_MAX_BYTES).toBe(4 * 1024 * 1024);
-    // a urlset of ~2 MB whose random slugs compress about 6:1 (~330 KB): sixteen of them are over the 4 MiB bound
+    expect(SITEMAP_HELD_MAX_BYTES).toBe(12 * 1024 * 1024);
+    // a urlset of ~2 MB whose random slugs compress about 6:1 (~330 KB): forty-eight of them are over the 12 MiB bound
     const urls = (seed: number): string => {
       let s = "<urlset>";
       while (s.length < 2_000_000) s += `<url><loc>https://viafrei.de/de/place/${randomBytes(9).toString("hex")}-${String(seed)}</loc></url>`;
@@ -254,12 +254,12 @@ describe("#1205 review S3/S8: the bounds", () => {
     const back = sitemapAnswer("sitemap-places-de-0", null);
     expect(back.headers.get(DEGRADED_HEADER)).toBe("1");
     expect(await back.text()).toBe(big);
-    for (let i = 1; i < 16; i++) sitemapAnswer(`sitemap-places-de-${String(i)}`, urls(i));
+    for (let i = 1; i < 48; i++) sitemapAnswer(`sitemap-places-de-${String(i)}`, urls(i));
     const many = heldSitemaps();
     expect(many.bytes).toBeLessThanOrEqual(SITEMAP_HELD_MAX_BYTES);
-    expect(many.lists).toBeLessThan(16);
+    expect(many.lists).toBeLessThan(48);
     expect(sitemapAnswer("sitemap-places-de-0", null).status, "the oldest went first").toBe(503);
-    expect(sitemapAnswer("sitemap-places-de-15", null).status).toBe(200);
+    expect(sitemapAnswer("sitemap-places-de-47", null).status).toBe(200);
   });
 });
 

@@ -114,5 +114,10 @@
       "x-final": false
     }
   },
-  "x-proposed-changes": {}
+  "x-proposed-changes": {
+    "listCatalogue.kind": {
+      "values": ["stations", "places", "charging", "roads", "states", "exits", "fuel", "stops"],
+      "description": "The kind of record: stations, places (Gemeinden), charging (charging sites), roads (federal and Land roads), states (the sixteen Länder), exits (motorway junctions, a1/exit-145-holz), fuel (filling stations), stops (the stops around a station page, koeln-hbf/de-05315-11201)."
+    }
+  }
 }

@@ -127,7 +127,10 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_PAGE_HELD_MAX_BYTES` | 8388608 | 1048576–83886080 | lib/page-held.ts `PAGE_HELD_MAX_BYTES` | Held crawler pages, gzip, in all. |
 | `WEB_PAGE_HELD_ENTRY_MAX_BYTES` | 1048576 | 131072–10485760 | lib/page-held.ts `PAGE_HELD_ENTRY_MAX_BYTES` | One held crawler page, gzip, at most. |
 | `WEB_SITEMAP_HELD_MAX` | 2000 | 200–20000 | lib/sitemap-held.ts `SITEMAP_HELD_MAX` | Bound of the held bodies: every sitemap address of every language and part, with room to spare. |
-| `WEB_SITEMAP_HELD_MAX_BYTES` | 4194304 | 524288–41943040 | lib/sitemap-held.ts `SITEMAP_HELD_MAX_BYTES` | Held sitemap bodies, gzip, in all. |
+| `WEB_SITEMAP_HELD_MAX_BYTES` | 12582912 | 1310720–41943040 | lib/sitemap-held.ts `SITEMAP_HELD_MAX_BYTES` | Held sitemap bodies, gzip, in all. |
+| `WEB_SITEMAP_PART_MAX_URLS` | 20000 | 2000–50000 | lib/sitemap-parts.ts `SITEMAP_PART_MAX_URLS` | The most addresses one part file of the charging and fuel sitemaps lists (the protocol's 50,000 at most); one part is one catalogue page read, so it also bounds that read's heap. |
+| `WEB_SITEMAP_PART_MAX_BYTES` | 52428800 | 5242880–52428800 | lib/sitemap-parts.ts `SITEMAP_PART_MAX_BYTES` | The most bytes one part file may have uncompressed (the protocol's 50 MB at most); a part over it is no file (the held body, else the 503). |
+| `WEB_SITEMAP_PARTS_STORE_BYTES` | 4194304 | 524288–41943040 | lib/sitemap-parts.ts `SITEMAP_PARTS_STORE_BYTES` | The heap the part files' own catalogue cache may hold; a page larger than it is served and not kept, and it never evicts the other sitemaps' lists. |
 | `WEB_SITEMAP_HELD_ENTRY_MAX_BYTES` | 1048576 | 131072–10485760 | lib/sitemap-held.ts `SITEMAP_HELD_ENTRY_MAX_BYTES` | One held sitemap body, gzip, at most. |
 | `WEB_SITEMAP_WARM_READY_MS` | 30000 | 3000–120000 | lib/sitemap-warm.ts `SITEMAP_WARM_READY_MS` | The longest a fresh process answers `/healthz` 503 while it builds the de and en sitemap files from the API's lists (the boot warm-up); past it the process is ready anyway and logs `sitemap_warm_timeout`. |
 | `WEB_PAGE_BUDGET_MS` | 2000 | 200–20000 | lib/page-budget.ts `PAGE_BUDGET_MS` | A person's page budget. |

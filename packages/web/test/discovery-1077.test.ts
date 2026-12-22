@@ -225,7 +225,7 @@ const NOT_A_FAMILY: Readonly<Record<string, string>> = {
   "search.astro": "#1111: a page of results for whatever was typed — noindex, and disallowed in every robots.txt group",
   "news.xml.ts": "the News page's Atom feed, linked from the News family's page — a feed, not a page",
   // #1076: one page per station, found through their sitemaps and the links of the town, motorway and station pages
-  "fuel/[slug].astro": "#1076: one fuel station's page — consumer information off the corpus crawlers, so not offered to AI tools here; in no sitemap (#1167 S1)",
+  "fuel/[slug].astro": "#1076: one fuel station's page — consumer information off the corpus crawlers, so not offered to AI tools here; in the de/en fuel sitemaps by address alone (owner ruling 2026-12-21, supersedes #1167 S1)",
   "charging/[slug].astro": "#1076: one charging site's page — ~100 000 of them with no address stable enough to be an example; in no sitemap since #49 A, found through the links of the town, motorway and station pages",
   "station/[slug]/stop/[stop].astro": "#1043 (c): one stop around a station — a view of the station page's \"Haltestellen in der Nähe\" card, noindex and in no sitemap; the station page is the one to find",
 };
@@ -295,12 +295,15 @@ describe("#1077 drift: a page or a page family added to the site is named in llm
 describe("#1077 drift: a language or a sitemap added is in robots.txt", () => {
   it("the sitemap route files, each per-language one in de and en (#49), are exactly ALL_SITEMAPS", () => {
     const files = readdirSync(PAGES_DIR).filter((f) => /^sitemap.*\.xml\.ts$/u.test(f));
-    // #49 A: no part file is left (the charging parts are retired; there is no fuel sitemap, #1167 S1)
+    // #49 A: no `[part]` file is left; since the owner's order of 2026-12-21 a parted kind is one `[file]` route serving its
+    // index in de and en (its numbered parts are named by that index, not by robots.txt); the fuel one since the owner ruling
+    // 2026-12-21 (supersedes #1167 S1)
     expect(files.filter((f) => f.includes("[part]"))).toEqual([]);
+    expect(files.filter((f) => f.includes("fuel"))).toEqual(["sitemap-fuel-[file].xml.ts"]);
     const routes = files.map((f) => `/${f.replace(/\.ts$/u, "")}`);
     expect(routes.length).toBeGreaterThanOrEqual(5);
     // #49: a per-language route serves de and en alone (`SITEMAP_LANGS`); every other language answers 404
-    const expanded = routes.flatMap((r) => (r.includes("[lang]") ? SITEMAP_LANGS.map((l) => r.replace("[lang]", l)) : [r]));
+    const expanded = routes.flatMap((r) => (r.includes("[lang]") ? SITEMAP_LANGS.map((l) => r.replace("[lang]", l)) : r.includes("[file]") ? SITEMAP_LANGS.map((l) => r.replace("[file]", l)) : [r]));
     expect([...expanded].sort()).toEqual([...ALL_SITEMAPS].sort());
   });
   it("robots.txt names every sitemap, once each, and no other — after the last group, as a record of the whole file", () => {

@@ -214,7 +214,8 @@ describe("the cross-checks", () => {
     expect(() => readSettings({ ...env("apiDefaultFreshMs", "300000"), ...env("apiDefaultMaxStaleMs", "200000") })).toThrow(/WEB_API_DEFAULT_FRESH_MS .* must be at most WEB_API_DEFAULT_MAX_STALE_MS/u);
     expect(() => readSettings(env("catalogueMaxStaleMs", "9000000"))).toThrow(/WEB_CATALOGUE_FRESH_MS .* must be at most WEB_CATALOGUE_MAX_STALE_MS/u);
     expect(() => readSettings(env("pageHeldEntryMaxBytes", String(SETTING_DEFAULTS.pageHeldMaxBytes + 1)))).toThrow(/WEB_PAGE_HELD_ENTRY_MAX_BYTES must be at most/u);
-    expect(() => readSettings(env("sitemapHeldMaxBytes", "600000"))).toThrow(/WEB_SITEMAP_HELD_ENTRY_MAX_BYTES must be at most/u);
+    // the held sitemaps' floor (1.25 MiB) is above the entry's default, so the entry is raised past the store
+    expect(() => readSettings({ ...env("sitemapHeldMaxBytes", "1310720"), ...env("sitemapHeldEntryMaxBytes", "2000000") })).toThrow(/WEB_SITEMAP_HELD_ENTRY_MAX_BYTES must be at most/u);
     expect(() => readSettings(env("placePageCardsMs", "1700"))).toThrow(/must fit in WEB_PLACE_PAGE_BUDGET_MS/u);
     expect(() => readSettings(env("fuelFillMaxMs", "30000"))).toThrow(/must be at most WEB_FUEL_FILL_MAX_MS/u);
   });
