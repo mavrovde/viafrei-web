@@ -18,6 +18,7 @@
  * directions (`getMotorwayExit`). A read that fails says so in its card where today's does; nothing is guessed. No fuel datum is read here: the fuel card stays the person-gated
  * fragment the layout loads (`motorway-fuel.ts`).
  */
+import { pagedRows } from "../lib/card-rows.js";
 import { SETTINGS } from "../lib/settings.js";
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
@@ -37,7 +38,7 @@ import { cardHtml, freshHtml, layoutCardsHtml, listHtml, warningsFreshHtml, type
 import { CARD_RETRY_WAITS_MS, motorwayRetryHref, type CardRetryKind } from "../lib/motorway-retry-href.js";
 import { MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditionsPages, wholeListEndsAt, type ChargingAsk } from "./motorway-pager.js";
 import { CUT_CARD_CLASS, pageCard, wholeListLink, type CardPaging } from "./motorway-card-pager.js";
-import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
+import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, CARD_FIRST, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
@@ -457,7 +458,7 @@ function relatedHtml(lang: Lang, road: string, rel: readonly Related[], junction
     const map = e.location === null ? "" : mapPart(lang, e.location.lat, e.location.lon);
     return `<li class="mwrel__row mwrel--${e.kind}" id="mwrel-${esc(e.road.toLowerCase().replace(/[^a-z0-9]/gu, ""))}"><span class="mwc__other">${badge} ${lamp}</span> – ${text}${map}</li>`;
   });
-  return `<h4 class="mwrel__h">${esc(c.relatedRows)}</h4><ul class="pcard__list motorway__list mwrel__list">${lis.join("")}</ul>`;
+  return `<h4 class="mwrel__h">${esc(c.relatedRows)}</h4>${pagedRows(lang, lis, '<ul class="pcard__list motorway__list mwrel__list">', CARD_FIRST)}`;
 }
 
 /** The interchanges and the motorways met there, each with that road's lamp; then the related motorways (`meta.related`). */
@@ -485,7 +486,7 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
     const where = map === "" ? ` · <span class="motorway__nocoord">${esc(AROUND_NO_COORDS[lang])}</span>` : map;
     return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${junctionNameHtml(lang, wholeJunction(x.junction))}${km} → ${others}${inRoute}${where}</li>`;
   });
-  return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length + related.length, freshHtml(lang, r, now), head + `<ul class="pcard__list motorway__list mwc__list">${items.join("")}</ul>` + rel, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>` });
+  return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length + related.length, freshHtml(lang, r, now), head + pagedRows(lang, items, '<ul class="pcard__list motorway__list mwc__list">', CARD_FIRST) + rel, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>` });
 }
 
 const textOrNull = (v: unknown): string | null => (typeof v === "string" ? v : null);

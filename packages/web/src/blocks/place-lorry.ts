@@ -5,6 +5,7 @@
  * database's credit lines inside its own block (K7.1, K5.2); the priority network's roads; the long-lorry network with
  * the ordinance named as what binds. Nothing when the answer carries no lorry part (an API before Release B).
  */
+import { pagedRows } from "../lib/card-rows.js";
 import { esc } from "@viafrei/design";
 import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
@@ -115,12 +116,12 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
     const listed = arr(g["restrictions"]);
     if (listed.some((x) => x["kind"] === "hgv_ban" && x["sign"] == null && x["value"] == null)) banNote = true;
     const head = strs(g["odblDatabases"]).length > 0 ? `${nameHtml(who)}, ${esc(l.odblHeld)}` : nameHtml(who);
-    const items = listed.map((x) => itemHtml(lang, x)).join("");
+    const items = listed.map((x) => itemHtml(lang, x));
     // #943 (K5.5): the entries in range it does not list, and how many of them name no street
     const more = total - listed.length;
     const closing = more <= 0 ? "" : listed.length === 0 ? fill(l.unnamedOnly, { n: n(more) }) : unnamed <= 0 ? fill(l.more, { n: n(more) }) : `${fill(l.more, { n: n(more) })}, ${fill(l.moreUnnamed, { m: n(unnamed) })}`;
     const tail = `${closing === "" ? "" : `${esc(closing)}. `}${esc(l.notAllClear)}`;
-    return [{ html: `<li class="pcard__lorry-db">${fillHtml(l.block, { km, who: head })}${items === "" ? "" : `<ul class="pcard__list">${items}</ul>`}<p class="pcard__note">${tail}</p>${credits}`, dbs: strs(g["odblDatabases"]), lines }];
+    return [{ html: `<li class="pcard__lorry-db">${fillHtml(l.block, { km, who: head })}${items.length === 0 ? "" : pagedRows(lang, items, '<ul class="pcard__list">')}<p class="pcard__note">${tail}</p>${credits}`, dbs: strs(g["odblDatabases"]), lines }];
   });
   // #1063 (F2/F3): the § 4.6 offer once on the card — inside its block when it is the card's only ODbL database
   const dbs = [...new Set(blocks.flatMap((b) => b.dbs))];
@@ -159,7 +160,7 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   const offers = inBlockOffer ? "" : lorryOfferHtml(lang, dbs);
   for (const f of inBlock) foot.delete(f);
   return {
-    html: `<div class="pcard__lorry"><p class="pcard__subhead">${esc(l.head)}</p><ul class="pcard__list">${items.join("")}</ul>${note}${offers}</div>`,
+    html: `<div class="pcard__lorry"><p class="pcard__subhead">${esc(l.head)}</p>${pagedRows(lang, items, '<ul class="pcard__list">')}${note}${offers}</div>`,
     inBlock,
     inBlockCredits: blocks.map((b) => b.lines).join(""),
     foot: [...foot],

@@ -12,6 +12,7 @@
  * WHEN, WHERE (its Gemeinde's place page, or the map at its point, or that the publisher gave none) and WHO (its feed's
  * line, verbatim). The publisher's own words are printed on the German page only (#449).
  */
+import { pagedRows } from "../lib/card-rows.js";
 import { esc, jumpLinks, landNameOf, PAGE_HEAD_COPY, raw, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import type { Attribution } from "../home/germany-now.js";
@@ -337,7 +338,7 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
   const groups = (["now", "soon", "ended"] as const)
     .map((g) => {
       const xs = m.items.filter((i) => i.group === g);
-      return xs.length === 0 ? "" : `<h2 class="roadpage__group" id="road-${g}">${esc(c[g])}</h2><ul class="roadpage__list">${xs.map((i) => itemHtml(lang, i, now, credit)).join("")}</ul>`;
+      return xs.length === 0 ? "" : `<h2 class="roadpage__group" id="road-${g}">${esc(c[g])}</h2>${pagedRows(lang, xs.map((i) => itemHtml(lang, i, now, credit)), '<ul class="roadpage__list">')}`;
     })
     .join("");
   const more = m.more ? `<p class="roadpage__more">${esc(fill(c.more, { n: "…" }))}</p>` : "";

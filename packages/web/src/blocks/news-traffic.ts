@@ -21,6 +21,7 @@
  * and the entry's own source lines from the answer's `meta.attribution`. No fuel operation is asked and no Tankerkönig
  * datum written.
  */
+import { pagedRows } from "../lib/card-rows.js";
 import { createHash } from "node:crypto";
 import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
@@ -219,7 +220,7 @@ export function renderNewsTraffic(lang: Lang, reads: NewsReads, now: Date): stri
   const items = announcementsOf(reads.pages.flatMap((p) => closuresOf(p.data)), now, (f) => byFamily.has(f));
   if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(c.none)}</p>`;
   const ctx = contextOf(lang, first);
-  return `<ul class="news-list news-traffic">${items.map((a) => entryHtml(lang, a, now, ctx, byFamily)).join("")}</ul>`;
+  return pagedRows(lang, items.map((a) => entryHtml(lang, a, now, ctx, byFamily)), '<ul class="news-list news-traffic">');
 }
 
 function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeof contextOf>, byFamily: ReadonlyMap<string, Attribution>): string {

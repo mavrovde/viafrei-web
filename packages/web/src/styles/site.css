@@ -447,13 +447,6 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 .tile:has(> .tile__panels):hover { transform: none; box-shadow: none; }
 .tile__panels { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: start; }
 .tile__panel { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s-5); }
-/* a panel's long list: its rows after the first stand behind one line on a phone, in view from 601 px up, no script */
-.tile__fold { margin-top: var(--s-3); }
-.tile__fold > .tile__fold-summary { cursor: pointer; display: flex; align-items: center; min-height: var(--target); color: var(--accent); font-weight: var(--weight-strong); }
-@media (min-width: 601px) {
-  .tile__fold > .tile__fold-summary { display: none; }
-  .tile__fold::details-content { content-visibility: visible; display: block; }
-}
 .punctuality__city-list, .punctuality__lands { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-3); }
 .punctuality__city, .punctuality__land { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s-2); align-items: baseline; }
 .punctuality__city-name, .punctuality__land-name { font-weight: var(--weight-strong); }

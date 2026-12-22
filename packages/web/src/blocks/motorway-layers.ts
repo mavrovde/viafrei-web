@@ -15,6 +15,8 @@
  *
  * Each row carries its anchor (`mw-pk<i>`, `mw-ch<i>`), the map's marks link to it. Pure; every value is escaped here.
  */
+import { SETTINGS } from "../lib/settings.js";
+import { pagedRows } from "../lib/card-rows.js";
 import { esc, mapPoint, osmMapLink, raw } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
@@ -45,13 +47,13 @@ const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const pointOf = (v: unknown): { readonly lat: number; readonly lon: number } | null => (isObj(v) && num(v["lat"]) !== null && num(v["lon"]) !== null ? { lat: v["lat"] as number, lon: v["lon"] as number } : null);
 
 /** The most rows a list shows before the rest folds behind "Show all N" (today's `CARD_FIRST`, the card page size). */
-export const CARD_FIRST = 12;
+export const CARD_FIRST = SETTINGS.motorwayCardPageSize;
 
 /** Today's `listWithMore`: the first rows, the rest behind a `<details>` that opens with no script. */
 export function listMore(lang: Lang, lis: readonly string[], first = CARD_FIRST, cls: string | null = null): string {
   // `cls`: a card's second list (OpenStreetMap's rows) in a list of its own class, which the card pager never reads as the card's
   const ul = (rows: readonly string[]): string => (cls === null ? listHtml(rows) : `<ul class="${cls}">${rows.join("")}</ul>`);
-  if (lis.length <= first + 1) return ul(lis);
+  if (lis.length <= first) return ul(lis);
   return `${ul(lis.slice(0, first))}<details class="pcard__more mwk__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: lis.length }))}</summary><div class="pcard__morebody">${ul(lis.slice(first))}</div></details>`;
 }
 
@@ -397,7 +399,7 @@ function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: "trucklounge" | "nrw_
       ? `<p class="tile__licence">${fill(esc(sa.offer), { ...names, link })}</p>`
       : `<p class="tile__licence" lang="${lang}">${fill(esc(c.place.sa.adapter), names)} <a href="${esc(ADAPTER_LICENCE.url)}" rel="license noopener noreferrer">${esc(ADAPTER_LICENCE.name)}</a></p>`;
   const families = new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
-  return `<div class="pcard__osm pcard__sa pcard__sa--${db}"><p class="pcard__note"><strong>${fill(esc(head), names)}</strong></p><ul class="pcard__list">${items.join("")}</ul>${creditsFor(lang, r, families)}${licence}</div>`;
+  return `<div class="pcard__osm pcard__sa pcard__sa--${db}"><p class="pcard__note"><strong>${fill(esc(head), names)}</strong></p>${pagedRows(lang, items, '<ul class="pcard__list">', CARD_FIRST)}${creditsFor(lang, r, families)}${licence}</div>`;
 }
 
 /** The families the API credits OpenStreetMap's nearby objects under. */

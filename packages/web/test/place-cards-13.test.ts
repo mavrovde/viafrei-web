@@ -4,6 +4,8 @@
  * `listNeighbouringPlaces`'s and `StopBoard.slug`'s SYNTHETIC examples; every outcome of every card (ok, empty, stale, unavailable, error,
  * withheld), the place page's and the exit page's switches, no fuel datum anywhere, the 22 languages' words, one golden.
  */
+import { SECTION_ROWS } from "@viafrei/design";
+import { PAGE_ROWS } from "../src/lib/card-rows.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { expectFrames, expectTownCards } from "./object-cards-check.js";
@@ -11,7 +13,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { LONG_LIST_ROWS, NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/blocks/place-cards.js";
+import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/blocks/place-cards.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
 import { parkingChargingCard } from "../src/blocks/station-page.js";
 import { t } from "../src/i18n/index.js";
@@ -374,9 +376,9 @@ describe("the place cards from the API", () => {
       if (e === null) continue;
       for (const rest of all(e, "details.pcard__rest")) {
         folded += 1;
-        // the open list right before the fold holds three rows; the summary counts the whole list
-        const inside = one(one(rest, ".pcard__morebody"), "ul.pcard__list").children.filter((n) => "tag" in n && n.tag === "li").length;
-        expect(text(one(rest, "summary.pcard__moresum")), id).toBe(`alle ${String(3 + inside)} anzeigen`);
+        // the open list right before the fold holds three rows (a card's second list one page); the summary counts the whole list
+        const inside = all(one(rest, ".pcard__morebody"), "li").filter((x) => x.parent?.parent?.attrs["class"] === "pcard__morebody").length;
+        expect([SECTION_ROWS + inside, PAGE_ROWS + inside].map((n) => `alle ${String(n)} anzeigen`), id).toContain(text(one(rest, "summary.pcard__moresum")));
       }
     }
     // the recorded Köln: the stops and the roads card's four messages split (the roads stay under the whole fold's rows)
@@ -385,14 +387,16 @@ describe("the place cards from the API", () => {
     // the jump chip counts the whole list, the rows behind the fold too (0.11.7's `countOf`)
     const chip = all(html, "a.jumps__chip").find((x) => x.attrs["href"] === "#pcard-roads");
     expect(text(one(chip ?? html, ".jumps__n"))).toBe(String(all(card(html, "roads"), ".pcard__list li").length));
-    // a point's cards (0.11.7: no pager links) stand whole, but a long card's list: its first `LONG_LIST_ROWS` rows
+    // a point's cards (0.11.7: no pager links) stand whole, but a list longer than a page: its first `PAGE_ROWS` rows
     const point = renderPlaceCards("de", reads, { label: "Köln", slug: null, now: NOW, stations: HELD_STATIONS });
-    for (const id of PLACE_CARD_ORDER) {
-      const e = first(point, `#pcard-${id}`);
-      if (e === null || all(e, "details.pcard__rest").length === 0) continue;
-      expect(["roads", "warnings", "speed", "neighbours"]).toContain(id);
-      expect(all(e, "ul.pcard__list")[0]!.children.length, id).toBe(LONG_LIST_ROWS);
+    // (owner 2026-12-22), the stops, the parking and the charging sites as well
+    let paged = 0;
+    for (const l of all(point, "ul.pcard__list")) {
+      if (l.parent?.attrs["class"] === "pcard__morebody") continue;
+      expect(l.children.length).toBeLessThanOrEqual(PAGE_ROWS);
+      if (l.children.length === PAGE_ROWS) paged += 1;
     }
+    expect(paged).toBeGreaterThan(0);
     expect(all(card(point, "speed"), "details.pcard__rest").length).toBe(1);
     expect(all(card(point, "roads"), ".pcard__list li").length).toBe(all(card(html, "roads"), ".pcard__list li").length);
   });

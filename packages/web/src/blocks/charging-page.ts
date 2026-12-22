@@ -19,6 +19,7 @@
  * The licence rules are the main app's (the data steward's ruling): a charging page names no fuel station and carries no
  * Tankerkönig datum; a point no feed reports a current state for is "keine Statusdaten", never free.
  */
+import { pagedBody } from "../lib/card-rows.js";
 import { esc, landNameOf, PAGE_HEAD_COPY, raw, statusLine, type StatusLamp } from "@viafrei/design";
 import { mapLink } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
@@ -565,9 +566,10 @@ function pointsTable(lang: Lang, s: Site, now: Date): string {
   });
   const more = s.points.length > ENERGY_POINTS_SHOWN ? `<p>+${String(s.points.length - ENERGY_POINTS_SHOWN)}</p>` : "";
   if (rows.length === 0) return "";
+  const table = pagedBody(lang, rows, "energy-points-rest");
   const noLive = s.points.some((p) => p.published) ? "" : `<p class="energypage__nolive">${esc(e.noLive)}</p>`;
   return (
-    `<h2>${esc(e.points)}</h2><div class="fuelst__wrap"><table class="evpts"><thead><tr><th scope="col">${esc(e.plug)}</th><th scope="col">${esc(e.power)}</th><th scope="col">${esc(e.state)}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>${more}` +
+    `<h2>${esc(e.points)}</h2><div class="fuelst__wrap"><table class="evpts"><thead><tr><th scope="col">${esc(e.plug)}</th><th scope="col">${esc(e.power)}</th><th scope="col">${esc(e.state)}</th></tr></thead>${table.body}</table></div>${table.fold}${more}` +
     noLive
   );
 }

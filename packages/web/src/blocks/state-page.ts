@@ -19,6 +19,7 @@
  * A read that fails says so in its card; nothing is guessed. No fuel figure is read or written (MF1): the fuel card is
  * a plain link to the fuel page.
  */
+import { pagedRows } from "../lib/card-rows.js";
 import { esc, jumpLinks, landNameOf, PAGE_HEAD_COPY, raw, sectionHead, statusLamp, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { standOf as answerStand, type Attribution } from "../home/germany-now.js";
@@ -348,8 +349,8 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
   if (reads.jams === null) jams = `<h3>${esc(t.longestJams)}</h3><p class="statepage__failed">${esc(t.sectionFailed)}</p>`;
   else if (jamRows.length > 0) jams = `<h3>${esc(t.longestJams)}</h3><ol class="statepage__jams">${jamRows.join("")}</ol>`;
   const listed = roads.filter((r) => total(r) > 0).sort((a, b) => b.closures - a.closures || b.jams - a.jams || total(b) - total(a) || a.road.localeCompare(b.road, "de", { numeric: true }));
-  const roadItems = listed.map((r) => `<li>${link(motorwayPath(lang, r.road), r.road)} · ${esc(countsText(lang, r))}</li>`).join("");
-  const list = listed.length === 0 ? "" : `<h3>${esc(t.motorways)}</h3><ul class="statepage__roads">${roadItems}</ul>`;
+  const roadItems = listed.map((r) => `<li>${link(motorwayPath(lang, r.road), r.road)} · ${esc(countsText(lang, r))}</li>`);
+  const list = listed.length === 0 ? "" : `<h3>${esc(t.motorways)}</h3>${pagedRows(lang, roadItems, '<ul class="statepage__roads">')}`;
   return `${head}${summary}${jams}${timelineBlock(lang, reads.timeline ?? null)}${list}${weekBlock(lang, code, reads.week ?? null, now)}${longBlock(lang, reads.long ?? null, now)}${tail}`;
 }
 
@@ -503,7 +504,7 @@ export function weatherCard(lang: Lang, code: string, r: BlockRead | null, now: 
       const event = lang === "de" && x.event !== null ? `<span lang="de">${esc(x.event)}</span> · ` : "";
       return `<li class="statepage__warn statepage__warn--${String(Math.min(4, x.level))}">${event}${esc(fill(t.weatherRow, { level: x.level, n: x.cells }))}</li>`;
     });
-  return `${head}${oldLine}<ul class="statepage__warnings">${items.join("")}</ul>${foot(lang, r, null)}</section>`;
+  return `${head}${oldLine}${pagedRows(lang, items, '<ul class="statepage__warnings">')}${foot(lang, r, null)}</section>`;
 }
 
 /** Charging, parking and lorries: where they stand instead (no figure per Land). */
@@ -543,7 +544,7 @@ export function citiesCard(lang: Lang, r: BlockRead | null): string {
   };
   const families = new Set(lamped ? ["bkg_gvisys", "autobahn"] : ["bkg_gvisys"]);
   const method = lamped ? `<p class="statepage__method">${esc(t.citiesNote)}</p>` : "";
-  return `<section class="statepage__card" id="state-cities"><h2>${esc(t.cities)}</h2><ul class="statepage__cities">${towns.map(row).join("")}</ul>${method}${foot(lang, r, families)}</section>`;
+  return `<section class="statepage__card" id="state-cities"><h2>${esc(t.cities)}</h2>${pagedRows(lang, towns.map(row), '<ul class="statepage__cities">')}${method}${foot(lang, r, families)}</section>`;
 }
 
 const CITY_STATES: ReadonlySet<string> = new Set(["02", "04", "11"]);

@@ -22,6 +22,7 @@
  * (`pcard__ask`, the digest's `card()` words), the cards an assistant can also watch a second line, then the "only with
  * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
+import { hasRows, PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { amenitiesHtml, amenityChipsHtml } from "./parking-amenities.js";
 import { foldRoadSites, siteSituation } from "../lib/road-sites.js";
 import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
@@ -39,7 +40,6 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { hasRows } from "../lib/card-rows.js";
 import { atOf, instant, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
@@ -616,25 +616,20 @@ const lead = (text: string): string => `<p class="pcard__lead">${esc(text)}</p>`
 const note = (text: string): string => `<p class="pcard__note">${esc(text)}</p>`;
 /** The speed-camera notice: the court it cites (OLG Karlsruhe) is a proper name, untranslated. */
 export const speedNoticeHtml = (text: string): string => esc(text).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"));
-const list = (rows: readonly string[]): string => `<ul class="pcard__list">${rows.join("")}</ul>`;
 /**
  * #1176, as 0.11.7's card pager wrote a place card's list (`pagedListHtml` with `first: SECTION_ROWS`): its first rows
- * stand open, the rest behind one fold in the HTML, "alle N anzeigen" counting the whole list. A list that fits stands whole.
- * 0.11.7 paged a Gemeinde's own cards only: a point's cards and an object's area (a station, an exit, a fuel or charging
- * page) had no pager links, so their lists stood whole (`cardList`'s `fold`).
+ * stand open, the rest behind one fold in the HTML, "alle N anzeigen" counting the whole list. A list that fits stands
+ * whole. A Gemeinde's cards show `SECTION_ROWS` first; a point's cards, an object's area and every second list of a card
+ * show the page of every other list, `PAGE_ROWS` (owner 2026-12-22: "next pages must be fold").
  *
  * The list carries where it splits (`REST_OPEN`, `REST_CLOSE`); `cardHtml`, which knows the language, writes the fold.
  */
 const REST_OPEN = /<!--pcard-rest:(\d+)-->/gu;
 const REST_CLOSE = "<!--/pcard-rest--></ul>";
-const firstRowsList = (rows: readonly string[], first: number = SECTION_ROWS): string =>
-  rows.length <= first ? list(rows) : `<ul class="pcard__list">${rows.slice(0, first).join("")}<!--pcard-rest:${String(rows.length)}-->${rows.slice(first).join("")}${REST_CLOSE}`;
-/** A card's own list (0.11.7's `piece.list`): folded after its first rows on a Gemeinde's cards, whole elsewhere. */
-const cardList = (rows: readonly string[], fold: boolean): string => (fold ? firstRowsList(rows) : list(rows));
-/** The first page of a long card's list (the roads, the warnings, the speed limits) on an object's page. */
-export const LONG_LIST_ROWS = SETTINGS.foldCardRows;
-/** A long card's list: as `cardList` on a Gemeinde's cards, its first `LONG_LIST_ROWS` rows elsewhere. */
-const longList = (rows: readonly string[], fold: boolean): string => (fold ? firstRowsList(rows) : firstRowsList(rows, LONG_LIST_ROWS));
+const list = (rows: readonly string[], first: number = PAGE_ROWS): string =>
+  rows.length <= first ? `<ul class="pcard__list">${rows.join("")}</ul>` : `<ul class="pcard__list">${rows.slice(0, first).join("")}<!--pcard-rest:${String(rows.length)}-->${rows.slice(first).join("")}${REST_CLOSE}`;
+/** A card's own list: `fold` on a Gemeinde's cards. */
+const cardList = (rows: readonly string[], fold: boolean): string => list(rows, fold ? SECTION_ROWS : PAGE_ROWS);
 /** The card's lists split at their marks: the first rows, then "alle N anzeigen" over the rest (0.11.7's `pcard__rest`). */
 const rowsSplit = (lang: Lang, html: string): string =>
   html
@@ -808,7 +803,7 @@ const FIRST_LAMP: Readonly<Record<string, StatusLamp>> = { red: "red", yellow: "
  */
 function rowsCountOf(html: string): number | null {
   if (html.includes('id="pcard-stations"')) return null;
-  // the list's rows past its first ones stand behind its "alle N anzeigen" fold (`firstRowsList`): they count too
+  // the list's rows past its first ones stand behind its "alle N anzeigen" fold (`list`): they count too
   const m = /<ul class="pcard__list">([\s\S]*?)<\/ul>(?:<details class="pcard__more pcard__rest"><summary class="pcard__moresum">[^<]*<\/summary><div class="pcard__morebody"><ul class="pcard__list">([\s\S]*?)<\/ul>)?/u.exec(html);
   return m === null ? null : (`${m[1] ?? ""}${m[2] ?? ""}`.match(/<li\b/gu) ?? []).length;
 }
@@ -909,7 +904,7 @@ function roadForecastHtml(lang: Lang, d: Readonly<Record<string, unknown>>, now:
   });
   const notes = [slippery ? c.slipNote : `${none.charAt(0).toUpperCase()}${none.slice(1)}.`, c.point].map((n) => note(n)).join("");
   const stale = now.getTime() - runAt.getTime() > 4 * HOUR_MS ? `${esc(c.stale)} ` : "";
-  return `<div><p class="pcard__subhead">${stale}${esc(fill(c.head, { t: berlinWhen(lang, runAt, now) }))}</p><p class="pcard__note">${esc(fill(c.hoursHead, { station: "\u0000" })).replace("\u0000", () => junctionNameHtml(lang, str(nearest.s["name"]) ?? ""))}</p><ul class="pcard__deps">${rows.join("")}</ul>${slippery ? list(lines) : ""}${notes}</div>`;
+  return `<div><p class="pcard__subhead">${stale}${esc(fill(c.head, { t: berlinWhen(lang, runAt, now) }))}</p><p class="pcard__note">${esc(fill(c.hoursHead, { station: "\u0000" })).replace("\u0000", () => junctionNameHtml(lang, str(nearest.s["name"]) ?? ""))}</p>${pagedRows(lang, rows, '<ul class="pcard__deps">')}${slippery ? list(lines) : ""}${notes}</div>`;
 }
 
 /** The DWD warnings in force at the point; none is the card's clear line, never an all-clear without the answer. */
@@ -935,7 +930,7 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
   const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
   // the forecast's line is credited beside the warnings' when it is shown (its station catalogue carries the same words, said once)
   const credited = road === "" ? rows : [...(rows.length === 0 && old === null ? [] : [{ sourceFamily: "dwd_warnings" }]), { sourceFamily: "dwd_road_forecast" }];
-  return cardHtml(lang, "warnings", c.title.warnings, (rows.length === 0 ? lead(old === null ? c.warnings.clear : BLOCKS_COPY[lang].state.weatherStale) : lead(count) + longList(items, fold)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
+  return cardHtml(lang, "warnings", c.title.warnings, (rows.length === 0 ? lead(old === null ? c.warnings.clear : BLOCKS_COPY[lang].state.weatherStale) : lead(count) + cardList(items, fold)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
 }
 
 const STOP_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
@@ -1581,7 +1576,7 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
   const counts = roadsSummary(lang, { closures: n((s) => s.kind === "closure"), jams: n((s) => s.kind === "jam" || s.kind === "accident"), roadworks: n((s) => s.kind === "roadworks") }, d);
   const items = roadItems(lang, r, split.listed, page);
   const note = translatedNoteHtml(lang, split.listed.map((x) => x.s));
-  return cardHtml(lang, "roads", c.title.roads, lead(counts) + longList(items, fold) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
+  return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
 }
 
 /**
@@ -1851,7 +1846,7 @@ function neighboursCard(lang: Lang, r: BlockRead | null, now: Date, fold = false
   });
   // a state not read is said apart, never shown as "no motorway" (today's `neighboursPiece` and its `stateRead`)
   const notes = rows.every((t) => roadsOf(t) !== null) ? n.note : n.stateUnread;
-  return cardHtml(lang, "neighbours", c.title.neighbours, lead(fill(n.lead, { d })) + longList(items, fold) + note(notes) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  return cardHtml(lang, "neighbours", c.title.neighbours, lead(fill(n.lead, { d })) + cardList(items, fold) + note(notes) + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
 
 /** The planned speed enforcement: the official sites the city publishes and OpenStreetMap's, each with its kind and limit. */
@@ -1893,7 +1888,7 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date, fold = false): st
     ].filter((t) => t !== "");
     return `<li>${parts.join(" · ")}${locationMap(lang, x["location"])}</li>`;
   });
-  return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + longList(items, fold) + staleHtml(lang, r, now), footOf(lang, withoutSpeedNotice(r), rows));
+  return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(items, fold) + staleHtml(lang, r, now), footOf(lang, withoutSpeedNotice(r), rows));
 }
 
 /**
