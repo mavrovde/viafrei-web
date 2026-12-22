@@ -1018,7 +1018,10 @@
       "near": {
         "osm": "U blizini prema OpenStreetMapu (zračnom linijom): {list}",
         "charger": "U blizini (zračnom linijom): {list}"
-      }
+      },
+      "stFree": "ima mjesta",
+      "stFilling": "puni se",
+      "capStatic": "{n} mjesta za kamione (stalni kapacitet, nije trenutačna vrijednost)"
     },
     "stations": {
       "here": "ovaj kolodvor",
@@ -1910,7 +1913,8 @@
     "remember": "Vaš preglednik pamti prihvaćanje na ovom uređaju.",
     "forget": "Zaboravi moje prihvaćanje",
     "accepted": "Prihvatili ste {terms} (odjeljak 2, parkiranje kamiona).",
-    "notice": "Popunjenost parkirališta za kamione: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Podaci mogu biti netočni, nepotpuni ili zastarjeli; bez jamstva. Vrijede uvjete korištenja ViaFreija, odjeljak 2: {url}"
+    "notice": "Popunjenost parkirališta za kamione: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Podaci mogu biti netočni, nepotpuni ili zastarjeli; bez jamstva. Vrijede uvjete korištenja ViaFreija, odjeljak 2: {url}",
+    "unread": "Popunjenost se trenutačno ne može očitati."
   },
   "pager": {
     "more": "Više polazaka",

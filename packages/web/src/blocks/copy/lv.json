@@ -1018,7 +1018,10 @@
       "near": {
         "osm": "Tuvumā pēc OpenStreetMap datiem (taisnā līnijā): {list}",
         "charger": "Tuvumā (taisnā līnijā): {list}"
-      }
+      },
+      "stFree": "ir brīvas vietas",
+      "stFilling": "piepildās",
+      "capStatic": "{n} vietas kravas automašīnām (pastāvīga ietilpība, nav aktuāla vērtība)"
     },
     "stations": {
       "here": "šī stacija",
@@ -1910,7 +1913,8 @@
     "remember": "Jūsu pārlūkprogramma šajā ierīcē atceras piekrišanu.",
     "forget": "Aizmirst manu piekrišanu",
     "accepted": "Jūs esat piekritis {terms} (2. sadaļa, kravas automašīnu stāvēšana).",
-    "notice": "Kravas automašīnu stāvvietu noslodze: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Dati var būt neprecīzi, nepilnīgi vai novecojuši; bez garantijas. Ir spēkā ViaFrei lietošanas noteikumiem, 2. sadaļa: {url}"
+    "notice": "Kravas automašīnu stāvvietu noslodze: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Dati var būt neprecīzi, nepilnīgi vai novecojuši; bez garantijas. Ir spēkā ViaFrei lietošanas noteikumiem, 2. sadaļa: {url}",
+    "unread": "Noslogojumu pašlaik nevar nolasīt."
   },
   "pager": {
     "more": "Vairāk atiešanas laiku",

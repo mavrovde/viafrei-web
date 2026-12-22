@@ -1133,6 +1133,42 @@ function parkingState(p: ParkingCopy, occ: Readonly<Record<string, unknown>> | n
   if (free === null) return "";
   return [fill(p.free, { n: free }), total === null || total === 0 ? "" : fill(p.pct, { p: Math.round(((total - free) / total) * 100) })].filter((t) => t !== "").join(", ");
 }
+/**
+ * Whether a reading is one of the contract that states the percentage (viafrei-api #111 A1 as amended 2026-12-22):
+ * its `percent` is there, a number or null. An API that does not send the field yet is written as before.
+ */
+export const statesPercent = (occ: Readonly<Record<string, unknown>> | null): occ is Readonly<Record<string, unknown>> => occ !== null && Object.hasOwn(occ, "percent");
+
+/**
+ * A lorry park's report as its source publishes it (A1): the status in a word and the percentage. No free-space
+ * figure: the source publishes none and none is derived. A status it does not name and a percentage it does not
+ * state say nothing, never a zero.
+ */
+function reportWords(p: ParkingCopy, occ: Readonly<Record<string, unknown>>): string {
+  const word = { free: p.stFree, filling: p.stFilling, full: p.full, closed: p.closed }[str(occ["state"]) ?? ""] ?? "";
+  const pct = num(occ["percent"]);
+  return [word, pct === null || pct < 0 ? "" : fill(p.pct, { p: pct })].filter((t) => t !== "").join(", ");
+}
+
+/**
+ * A lorry park's row after the terms were accepted (`lib/sid.ts`, the one writer of a Toll Collect figure): its kind,
+ * name, the STATIC capacity of the site (`capacityTruck`, labelled as a fixed figure, never a live count), the report's
+ * status and percentage, the distance. A reading of the earlier contract is written by `parkingRow`, as before.
+ */
+export function lorryReportRow(lang: Lang, x: Readonly<Record<string, unknown>>): string {
+  const occ = shownOccupancy(x);
+  // a reading of the earlier contract, and one whose source does publish a free count, are written as before
+  if (!statesPercent(occ) || num(occ["free"]) !== null) return parkingRow(lang, "lorry", x);
+  const p = BLOCKS_COPY[lang].place.parking;
+  const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
+  const name = str(x["name"]);
+  const dist = num(x["distanceM"]);
+  const cap = num(x["capacityTruck"]);
+  const state = reportWords(p, occ);
+  const parts = [esc(kind), name === null ? "" : nameHtml(name), cap === null || cap <= 0 ? "" : esc(fill(p.capStatic, { n: cap })), state === "" ? "" : `<span class="pcard__state">${esc(state)}</span>`, dist === null ? "" : esc(distanceText(lang, dist))].filter((t) => t !== "");
+  return `<li>${parts.join(" · ")}${locationMap(lang, x["location"])}</li>`;
+}
+
 /** One site's row: its kind, name, spaces, occupancy and distance (the station page's parking half writes the same). */
 export function parkingRow(lang: Lang, id: "parking" | "lorry", x: Readonly<Record<string, unknown>>): string {
   const p = BLOCKS_COPY[lang].place.parking;

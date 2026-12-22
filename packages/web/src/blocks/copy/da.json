@@ -986,7 +986,10 @@
       "near": {
         "osm": "I nærheden ifølge OpenStreetMap (i luftlinje): {list}",
         "charger": "I nærheden (i luftlinje): {list}"
-      }
+      },
+      "stFree": "ledige pladser",
+      "stFilling": "fyldes op",
+      "capStatic": "{n} lastbilpladser (fast kapacitet, ikke en aktuel værdi)"
     },
     "stations": {
       "here": "denne station",
@@ -1862,7 +1865,8 @@
     "remember": "Din browser husker accepten på denne enhed.",
     "forget": "Glem min accept",
     "accepted": "Du har accepteret {terms} (afsnit 2, lastbilparkering).",
-    "notice": "Belægning på lastbilparkeringer: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Oplysningerne kan være unøjagtige, ufuldstændige eller forældede; ingen garanti. ViaFreis brugsbetingelserne, afsnit 2, gælder: {url}"
+    "notice": "Belægning på lastbilparkeringer: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Oplysningerne kan være unøjagtige, ufuldstændige eller forældede; ingen garanti. ViaFreis brugsbetingelserne, afsnit 2, gælder: {url}",
+    "unread": "Belægningen kan ikke læses i øjeblikket."
   },
   "pager": {
     "more": "Flere afgange",

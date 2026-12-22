@@ -986,7 +986,10 @@
       "near": {
         "osm": "In de buurt volgens OpenStreetMap (hemelsbreed): {list}",
         "charger": "In de buurt (hemelsbreed): {list}"
-      }
+      },
+      "stFree": "plaatsen vrij",
+      "stFilling": "loopt vol",
+      "capStatic": "{n} vrachtwagenplaatsen (vaste capaciteit, geen actuele waarde)"
     },
     "stations": {
       "here": "dit station",
@@ -1862,7 +1865,8 @@
     "remember": "Uw browser onthoudt de aanvaarding op dit apparaat.",
     "forget": "Mijn aanvaarding vergeten",
     "accepted": "U hebt de {terms} aanvaard (deel 2, vrachtwagenparkeren).",
-    "notice": "Bezetting van vrachtwagenparkeerplaatsen: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. De gegevens kunnen onnauwkeurig, onvolledig of verouderd zijn; geen garantie. De gebruiksvoorwaarden van ViaFrei, deel 2, zijn van toepassing: {url}"
+    "notice": "Bezetting van vrachtwagenparkeerplaatsen: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. De gegevens kunnen onnauwkeurig, onvolledig of verouderd zijn; geen garantie. De gebruiksvoorwaarden van ViaFrei, deel 2, zijn van toepassing: {url}",
+    "unread": "De bezetting kan op dit moment niet worden gelezen."
   },
   "pager": {
     "more": "Meer vertrektijden",

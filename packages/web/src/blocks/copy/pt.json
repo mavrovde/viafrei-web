@@ -987,7 +987,10 @@
       "near": {
         "osm": "Nas proximidades, segundo o OpenStreetMap (em linha reta): {list}",
         "charger": "Nas proximidades (em linha reta): {list}"
-      }
+      },
+      "stFree": "há lugares",
+      "stFilling": "a encher",
+      "capStatic": "{n} lugares para camiões (capacidade fixa, não é um valor em tempo real)"
     },
     "stations": {
       "here": "esta estação",
@@ -1863,7 +1866,8 @@
     "remember": "O seu navegador memoriza a aceitação neste dispositivo.",
     "forget": "Esquecer a minha aceitação",
     "accepted": "Aceitou as {terms} (secção 2, estacionamento de camiões).",
-    "notice": "Ocupação de estacionamentos para camiões: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Os dados podem ser imprecisos, incompletos ou desatualizados; sem garantia. Aplicam-se as condições de utilização da ViaFrei, secção 2: {url}"
+    "notice": "Ocupação de estacionamentos para camiões: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Os dados podem ser imprecisos, incompletos ou desatualizados; sem garantia. Aplicam-se as condições de utilização da ViaFrei, secção 2: {url}",
+    "unread": "A ocupação não pode ser lida neste momento."
   },
   "pager": {
     "more": "Mais partidas",

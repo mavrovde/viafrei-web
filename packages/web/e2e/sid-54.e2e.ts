@@ -6,7 +6,7 @@
  *  - AC2: before the click, no request for occupancy leaves the page (none to `/fragment/sid`, no read with
  *    `accept_terms`) and no figure is shown; without script the button stays hidden and nothing is asked;
  *  - AC3: after the click, the figures stand with the API's SID source line and the data steward's condition note;
- *  - AC4: a failed read leaves the card as it was, with no error text and no banner, and the button can be pressed again;
+ *  - AC4: a failed read leaves the card as it was, with one quiet line in the card (api #111 K2) and no banner, and the button can be pressed again;
  *  - AC5: at 375 px, by keyboard (the button in the tab order, pressed with Enter), in all 22 languages, no
  *    horizontal scroll before or after;
  *  - AC6: an accepted read with no reading shows nothing: no zero, no line saying so.
@@ -158,8 +158,8 @@ describe("#54 AC3, AC5: accepted by keyboard at 375 px, in every language", () =
   });
 });
 
-describe("#54 AC4: a failed read shows the page without occupancy and without an error", () => {
-  it("the output empty, no banner, the button pressable again", async () => {
+describe("#54 AC4: a failed read shows the page without occupancy, with one quiet line in the card and no banner (api #111 K2)", () => {
+  it("the one line in the output, no banner, the button pressable again", async () => {
     sid.mode = "fail";
     try {
       const { ctx, page, asked } = await open("en", 375);
@@ -167,7 +167,7 @@ describe("#54 AC4: a failed read shows the page without occupancy and without an
       await pressByKeyboard(page);
       const s = await settled(page);
       expect(asked.length).toBe(1);
-      expect(s).toMatchObject({ text: "", figures: 0, busy: null, disabled: false, hidden: false });
+      expect(s).toMatchObject({ text: "The occupancy cannot be read at the moment.", figures: 0, busy: null, disabled: false, hidden: false });
       expect(await page.locator("[role=alert], .motorway__error").count()).toBe(alerts);
       expect(await noHorizontalScroll(page)).toBe(true);
       await ctx.close();
