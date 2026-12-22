@@ -48,6 +48,7 @@ import { CLARITY_GRANTED, clarityStarted, startClarity, withdrawClarity, type Cl
 import { PRIVACY_SETTINGS_ANCHOR, formatDay, isConsentSheet, readStored, standing, stateOf, writeStored, type Decision } from "./consent-store.js";
 import { event, isLocationSource, type TrackedEvent } from "./events.js";
 import { expireClarityCookies, expireGaCookies } from "./ga-cookies.js";
+import { takeLateReload } from "../lib/late-mark.js";
 import { CODE_COPY_EVENT, cardMoreEvent, cardRefreshEvent, cleanLocation, clickEvent, copyEvent, devCopyEvent, factsOf, isAutomaticReload, isLang, pageView } from "./listener.js";
 import { ENDPOINT_COPY_EVENT } from "../lib/endpoint-copy.js";
 import { LATE_SHEET_EVENT } from "../lib/late-sheet.js";
@@ -262,7 +263,12 @@ export function mountBar(win: Win, host: Element, c: ConsentConfig & { mode: "ba
     gtag("config", tag, { send_page_view: false, page_location: cleanLocation(window.location.href), page_referrer: cleanLocation(document.referrer) });
     // The home's automatic 20-minute reload (`?r=auto`) is no visit, so it sends no page_view (2.4.3). gtag still
     // loads, so a click on that render is counted like any other.
-    if (!isAutomaticReload(window.location.href)) send(pageView(window.location.pathname, lang));
+    // Nor is a late place page's one reload by script (`lib/late-reload.ts`): the same visit of the same page, already
+    // counted when it first loaded. Its mark is read once and removed (`lib/late-mark.ts`).
+    const lateReload = takeLateReload(() => window.sessionStorage, window.location.pathname + window.location.search);
+    if (!lateReload) {
+      if (!isAutomaticReload(window.location.href)) send(pageView(window.location.pathname, lang));
+    }
     listen();
     // #717: after consent only — this is the one call site (test/clarity-717.test.ts pins it).
     if (clarity !== undefined) startClarity(clarity, Clarity, window);

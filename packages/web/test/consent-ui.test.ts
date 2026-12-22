@@ -4,6 +4,7 @@
  * Clarity after consent only, the page view at once), the settings dialog that loads nothing, and the footer link.
  * The rendered pages and real browsers: `e2e/consent-1185.e2e.ts`, `e2e/clarity-717.e2e.ts`, `e2e/csp.e2e.ts`.
  */
+import { LATE_RELOAD_MARK } from "../src/lib/late-mark.js";
 import { describe, expect, it, vi } from "vitest";
 import type { ClarityApi } from "../src/analytics/clarity.js";
 import { CONSENT_KEY } from "../src/analytics/consent-store.js";
@@ -156,7 +157,7 @@ function page(o: { lang?: string; href?: string; hash?: string; stored?: string;
   }
   const win = {
     document: doc,
-    location: { href, pathname: url.pathname, hostname: url.hostname, hash: o.hash ?? url.hash },
+    location: { href, pathname: url.pathname, search: url.search, hostname: url.hostname, hash: o.hash ?? url.hash },
     Date: FakeDate,
     Element: El,
     addEventListener: () => undefined, // Clarity's click guard (`startClarity`), tested in clarity-717
@@ -471,6 +472,25 @@ describe("mountBar: the one listener after consent", () => {
     r.doc.documentElement.setAttribute("data-vf-location", "browser");
     mountBar(r.win, host(r) as never, BAR(), clarityApi());
     expect(events(r)).toEqual([]);
+  });
+
+  it("a late place page's one reload by script is no second page view: its mark is read once; the reader's own reload after it is a view", () => {
+    const kept: Record<string, string> = { [LATE_RELOAD_MARK]: "/de/place/koeln" };
+    const session = { getItem: (k: string) => kept[k] ?? null, removeItem: (k: string) => void delete kept[k] };
+    const p = page({ stored: "granted|2026-12-01", href: "https://viafrei.de/de/place/koeln" });
+    Object.assign(p.win as object, { sessionStorage: session });
+    mountBar(p.win, host(p) as never, BAR(), clarityApi());
+    expect(events(p)).toEqual([]);
+    expect(kept).toEqual({});
+    const again = page({ stored: "granted|2026-12-01", href: "https://viafrei.de/de/place/koeln" });
+    Object.assign(again.win as object, { sessionStorage: session });
+    mountBar(again.win, host(again) as never, BAR(), clarityApi());
+    expect(events(again)).toEqual(["page_view"]);
+    // the mark of another address is not this page's reload
+    const other = page({ stored: "granted|2026-12-01", href: "https://viafrei.de/de/place/bonn" });
+    Object.assign(other.win as object, { sessionStorage: { getItem: () => "/de/place/koeln", removeItem: () => undefined } });
+    mountBar(other.win, host(other) as never, BAR(), clarityApi());
+    expect(events(other)).toEqual(["page_view"]);
   });
 
   it("before consent nothing is sent", () => {

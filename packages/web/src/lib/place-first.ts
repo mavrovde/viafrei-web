@@ -66,7 +66,7 @@ export type FirstRenderOptions = {
 export type FirstRender =
   | { readonly kind: "place"; readonly place: PlaceFragment; readonly fuel: FuelNote | null }
   /** The cards missed the deadline: `html` is the placeholder the filler fetches. */
-  | { readonly kind: "deferred"; readonly html: string; readonly fuel: FuelNote | null }
+  | { readonly kind: "deferred"; readonly html: string; readonly fuel: FuelNote | null; /** whether the cards' read was still running when the wait ended (late), not ended without cards (failed) */ readonly running: boolean }
   | { readonly kind: "missing" }
   /** #1070: the point is far from Germany: the page shows all of Germany. */
   | { readonly kind: "far" }
@@ -123,7 +123,7 @@ export async function placeFirstRender(
   // #1166: the floor is the cards' own; the page's budget (`endsAt`) caps it.
   const cardsMs = Math.min(Math.max(CARDS_MIN_MS, deadline - (Date.now() - t0)), budgetLeft(o.endsAt));
   const r = await withDeadline(read, cardsMs, "late" as const);
-  if (r === "late" || (r.kind === "failed" && o.deferFailed === true)) return { kind: "deferred", html: placeCardsPlaceholder(at, lang, o), fuel };
+  if (r === "late" || (r.kind === "failed" && o.deferFailed === true)) return { kind: "deferred", html: placeCardsPlaceholder(at, lang, o), fuel, running: r === "late" };
   if (r.kind !== "place") return r;
   return { kind: "place", place: r.place, fuel };
 }

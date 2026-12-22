@@ -11,7 +11,7 @@
 import type { ChildProcess } from "node:child_process";
 import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { chromium, type Browser } from "playwright";
+import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { first, text } from "@viafrei/design/testing";
 import { startShell } from "./server.js";
@@ -30,6 +30,8 @@ let shell: ChildProcess;
 let front: Server;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 const held: ServerResponse[] = [];
+/** What the front does with the cards: holds them past the ceiling, or refuses them at once (a 503 with Retry-After). */
+let cards: "hold" | "refuse" = "hold";
 let browser: Browser;
 
 beforeAll(async () => {
@@ -37,6 +39,10 @@ beforeAll(async () => {
   front = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "stub:/");
     // the saturated person pool: the cards never come within the ceiling; nor does the slug "stauhausen"'s own place (its overview names its point)
+    if (url.pathname === "/v1/place-cards" && cards === "refuse") {
+      res.writeHead(503, { "content-type": "application/problem+json", "retry-after": "5" }).end(JSON.stringify({ type: "about:blank", title: "Service Unavailable", status: 503 }));
+      return;
+    }
     if (url.pathname === "/v1/place-cards" || url.pathname === "/v1/places/stauhausen/overview") {
       held.push(res);
       return;
@@ -80,6 +86,9 @@ describe("#1166: a place page with late cards, from the built shell", () => {
     expect(late).not.toBeNull();
     expect(first(r.body, "div.place-fill[data-vf-fill]")).toBeNull();
     expect(text(first(late!, "p.place-fill__note")!)).toBe("Die Karten für diesen Ort werden geladen …");
+    // a status, so what the script writes into it is announced; cards still on their way carry no cause
+    expect(first(late!, "p.place-fill__note")?.attrs["role"]).toBe("status");
+    expect(late!.attrs).not.toHaveProperty("data-vf-late");
     // without JavaScript, a link asking for the page again, inside the block
     const reload = first(r.body, "div.place-fill noscript p.place-fill__note a");
     expect(reload?.attrs["href"]).toBe("/de/place/koeln");
@@ -115,6 +124,8 @@ describe("#1166: a place page with late cards, from the built shell", () => {
       // the cards for good), which says they could not be loaded and shows the link
       await page.locator("#place-late.is-error").waitFor({ state: "attached", timeout: 8_000 });
       expect(documents).toBe(2);
+      // the one-shot mark the reloaded page's statistics read: the reload is no second page view (no consent here, so it is unread)
+      expect(await page.evaluate(() => window.sessionStorage.getItem("vf.late.now"))).toBe("/de/place/koeln");
       expect(await page.locator("#place-late p.place-fill__note").first().textContent()).toBe("Dieser Ort ließ sich gerade nicht laden.");
       const link = page.locator("#place-late > p.place-fill__note a");
       expect(await link.isVisible()).toBe(true);
@@ -125,6 +136,69 @@ describe("#1166: a place page with late cards, from the built shell", () => {
       expect(errors).toEqual([]);
     } finally {
       await ctx.close();
+    }
+  });
+
+  /** A page in its own context (its own session store), counting the document loads of its main frame. */
+  const visit = async (act: (page: Page, documents: () => number) => Promise<void>): Promise<void> => {
+    browser ??= await chromium.launch();
+    const ctx = await browser.newContext({ locale: "de-DE" });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    let documents = 0;
+    page.on("request", (q) => {
+      if (q.isNavigationRequest() && q.frame() === page.mainFrame()) documents++;
+    });
+    try {
+      await act(page, () => documents);
+      expect(errors).toEqual([]);
+    } finally {
+      await ctx.close();
+    }
+  };
+
+  it("in a browser: a reader who has moved focus into the page is not reloaded under their hands; the link instead", async () => {
+    await visit(async (page, documents) => {
+      await page.goto(`${BASE}/de/place/koeln`, { waitUntil: "domcontentloaded" });
+      await page.keyboard.press("Tab");
+      await page.locator("#place-late.is-error").waitFor({ state: "attached", timeout: 8_000 });
+      await page.waitForTimeout(1_500);
+      expect(documents()).toBe(1);
+      expect(await page.locator("#place-late > p.place-fill__note a").isVisible()).toBe(true);
+      expect(await page.evaluate(() => window.sessionStorage.getItem("vf.late.now"))).toBeNull();
+    });
+  });
+
+  it("in a browser: a reader who has scrolled is not reloaded either", async () => {
+    await visit(async (page, documents) => {
+      await page.setViewportSize({ width: 390, height: 300 });
+      await page.goto(`${BASE}/de/place/koeln`, { waitUntil: "domcontentloaded" });
+      await page.mouse.wheel(0, 200);
+      await page.locator("#place-late.is-error").waitFor({ state: "attached", timeout: 8_000 });
+      await page.waitForTimeout(1_500);
+      expect(documents()).toBe(1);
+    });
+  });
+
+  it("in a browser: cards the API refused are never asked again by a reload: the message and the link at once, one document", async () => {
+    cards = "refuse";
+    try {
+      const r = await get("/de/place/koeln");
+      expect(r.status).toBe(200);
+      const late = first(r.body, "div#place-late.place-fill.is-error");
+      expect(late?.attrs["data-vf-late"]).toBe("refused");
+      expect(first(r.body, "#place-late noscript")).toBeNull();
+      await visit(async (page, documents) => {
+        await page.goto(`${BASE}/de/place/koeln`, { waitUntil: "load" });
+        expect(await page.locator("#place-late p.place-fill__note").first().textContent()).toBe("Dieser Ort ließ sich gerade nicht laden.");
+        expect(await page.locator("#place-late > p.place-fill__note a").isVisible()).toBe(true);
+        await page.waitForTimeout(2_000);
+        expect(documents()).toBe(1);
+        expect(await page.evaluate(() => Object.keys(window.sessionStorage).filter((k) => k.startsWith("vf.late")))).toEqual([]);
+      });
+    } finally {
+      cards = "hold";
     }
   });
 

@@ -10,7 +10,7 @@ import { createApiCache, type ApiCache } from "../src/api/cache.js";
 import { placeRoute, suggestRoute } from "../src/lib/fragment-route.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
-import { pageTimingOf } from "../src/lib/page-timing.js";
+import { pageLateOf, pageTimingOf } from "../src/lib/page-timing.js";
 import { CRAWLER_PAGE_BUDGET_MS } from "../src/lib/page-budget.js";
 import { PLACE_PAGE_BUDGET_MS, PLACE_PAGE_CARDS_MS, cachedPlaceIndex, clearHeldPlaceIndex, resolvePlacePage, type PlacePageAnswer } from "../src/lib/place-page.js";
 import { CARDS_MIN_MS, placeFirstRender } from "../src/lib/place-first.js";
@@ -360,6 +360,52 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
     const a = await within(resolvePlacePage("de", "koeln", prod({ cards: 500 })), 20);
     expect(a).toMatchObject({ kind: "page", place: { label: "Köln" } });
     expect(loading(a)).toBe(true);
+  });
+
+  /** A person's page inside a request's scope, as the middleware runs it: the answer and what its line will say. */
+  const asRequest = async (b: Behaviour, ms: number, cls?: "search") => {
+    const req = newApiProblems();
+    const run = () => resolvePlacePage("de", "koeln", prod(b));
+    const a = await within(inApiProblems(req, () => (cls === undefined ? run() : withAgentClass(cls, run))), ms);
+    const html = a?.kind === "page" ? a.place.html : "";
+    return { late: first(html, "#place-late"), why: pageLateOf(req), html };
+  };
+
+  it("only cards still on their way are worth the page's one reload: the block the script reloads, marked late on the page's line", async () => {
+    const r = await asRequest({ cards: "hang" }, PLACE_PAGE_CARDS_MS + 50);
+    expect(r.late).not.toBeNull();
+    // no cause on the block: the script reads that as cards that may be there next time
+    expect(r.late!.attrs).not.toHaveProperty("data-vf-late");
+    expect(r.late!.attrs["aria-busy"]).toBe("true");
+    expect(r.why).toBe("late");
+  });
+
+  it.each([429, 503])("cards the API refused (%i) are not asked again by a reload: the message and the link at once, marked refused", async (status) => {
+    const r = await asRequest({ cards: status }, 20);
+    expect(r.late?.attrs["data-vf-late"]).toBe("refused");
+    expect(r.late?.attrs["class"]).toBe("place-fill place-fill--loading is-error");
+    const notes = all(r.late!, "p.place-fill__note");
+    expect(text(notes[0]!)).toBe("Dieser Ort ließ sich gerade nicht laden.");
+    expect(notes[1]!.attrs).not.toHaveProperty("hidden");
+    expect(first(notes[1]!, "a")?.attrs["href"]).toBe("/de/place/koeln");
+    expect(r.why).toBe("refused");
+  });
+
+  it("cards whose read failed (a 500) are not asked again by a reload either: the same message and link, marked failed", async () => {
+    const r = await asRequest({ cards: 500 }, 20);
+    expect(r.late?.attrs["data-vf-late"]).toBe("failed");
+    expect(all(r.late!, "[hidden], noscript")).toEqual([]);
+    expect(r.why).toBe("failed");
+  });
+
+  it("a page with its cards has no mark on its line; a verified crawler's late placeholder has", async () => {
+    const whole = await asRequest({}, 20);
+    expect(whole.late).toBeNull();
+    expect(whole.why).toBeUndefined();
+    const crawler = await asRequest({ cards: "hang" }, CRAWLER_PAGE_BUDGET_MS + 10, "search");
+    expect(crawler.late).toBeNull();
+    expect(first(crawler.html, "div.place-fill[data-vf-fill]")).not.toBeNull();
+    expect(crawler.why).toBe("late");
   });
 
   it("the late block asks nothing of its own: the reload is the address again, its charging filter with it", async () => {

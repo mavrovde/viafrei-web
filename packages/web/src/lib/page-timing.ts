@@ -55,6 +55,22 @@ const add = (s: Sum, ms: number): void => {
   if (v > s.max) s.max = v;
 };
 
+/** A page that ended with a place's late block, by request: why (`lib/late-reload.ts`). */
+const lates = new WeakMap<object, "late" | "refused" | "failed">();
+/** The current request's page ended with the late block: its cards' reads were still running, were refused, or had failed. */
+export function notePageLate(reason: "late" | "refused" | "failed"): void {
+  const req = apiRequestNow();
+  if (req !== undefined) lates.set(req, reason);
+}
+/** Why the request's page ended with the late block; undefined for a page with its cards (a complete page). */
+export const pageLateOf = (req: object): "late" | "refused" | "failed" | undefined => lates.get(req);
+
+/**
+ * Whether a request is a browser's reload of the page: a reload, the late block's by script or a reader's own, carries
+ * `Cache-Control: max-age=0` (a forced one `no-cache`); a navigation carries neither.
+ */
+export const isBrowserReload = (cacheControl: string | null): boolean => cacheControl !== null && /(?:^|,)\s*(?:max-age=0|no-cache)\s*(?:,|$)/iu.test(cacheControl);
+
 /** Marks one API read of the current request begun; the returned mark, called, marks it ended (once). */
 export function readBegins(clock: () => number = () => performance.now()): ReadMark {
   const req = apiRequestNow();

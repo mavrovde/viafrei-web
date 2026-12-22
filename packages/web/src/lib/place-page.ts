@@ -14,6 +14,8 @@ import { budgetLeft, pageBudgetMs } from "./page-budget.js";
 import type { AskingRequest } from "./fuel-refresh.js";
 import { esc } from "@viafrei/design";
 import { lateCardsHtml } from "./late-reload.js";
+import { LIMITER_PROBLEM, apiProblemsNow } from "./api-problems.js";
+import { notePageLate } from "./page-timing.js";
 import { t } from "../i18n/index.js";
 import type { ApiCache } from "../api/cache.js";
 import { readSetting, SETTINGS } from "./settings.js";
@@ -69,6 +71,12 @@ const PLACE_INDEX_RESERVE_MS = SETTINGS.placeIndexReserveMs;
  */
 export const placeCardsInBrowser = (): boolean => readSetting("placePageCardsLater", process.env) === 1 && currentAgentClass() !== "search";
 
+/** Whether a read of this request was refused: by the API (a 429 or a 503) or by the site's own limiter (no permit). */
+function cardsRefused(): boolean {
+  const seen = apiProblemsNow();
+  return seen !== undefined && Object.keys(seen).some((k) => k === LIMITER_PROBLEM || k.startsWith("429 ") || k.startsWith("503 "));
+}
+
 /** What a place page's cards are asked with, by its document and by its placeholder's fill. */
 const askOf = (o: { readonly request?: AskingRequest; readonly ev?: string }) => ({ how: "page" as const, request: o.request ?? { method: "HEAD", headers: { get: () => null } }, ...(o.ev === undefined ? {} : { ev: o.ev }) });
 
@@ -95,10 +103,10 @@ export async function resolvePlacePage(
   // Its fuel prices are asked by the page's own script (#564, #1065), as on every page with cards.
   const ask = askOf(o);
   // Too little left for the cards' least wait AND the name index: no cards read at all, the placeholder at once.
-  if (left() < CARDS_MIN_MS + PLACE_INDEX_RESERVE_MS) return deferredPage(lang, slug, placeCardsPlaceholder(at, lang, ask), o, nameWait());
+  if (left() < CARDS_MIN_MS + PLACE_INDEX_RESERVE_MS) return deferredPage(lang, slug, placeCardsPlaceholder(at, lang, ask), o, nameWait(), false);
   const cardsMs = Math.min(o.deadlineMs ?? PLACE_PAGE_CARDS_MS, left() - PLACE_INDEX_RESERVE_MS);
   const r = await placeFirstRender(at, lang, { ...o, timeoutMs: within(), ...ask, deadlineMs: cardsMs, endsAt, deferFailed: true });
-  if (r.kind === "deferred") return deferredPage(lang, slug, r.html, o, nameWait());
+  if (r.kind === "deferred") return deferredPage(lang, slug, r.html, o, nameWait(), r.running);
   // Only the API's own 404 is a 404 (#1224): anything else that is no place is not known to be none.
   if (r.kind === "missing") return byName(lang, slug, o.index, within());
   if (r.kind !== "place") return { kind: "unavailable" };
@@ -140,13 +148,13 @@ export async function resolvePlacePageStreamed(
   return { kind: "streamed", head, cards };
 }
 
-async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { readonly api: ApiCache; readonly index: ApiCache }, waitMs: number): Promise<PlacePageAnswer> {
+async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { readonly api: ApiCache; readonly index: ApiCache }, waitMs: number, running: boolean): Promise<PlacePageAnswer> {
   // #1279: the place's name, so a small town's late cards are its page with the placeholder, never a 503: its overview's
   // (the cards' own first read, joined in the cache — no second request) or the place index's (held from the process's
   // first request, `warmPlaceIndex`). A cold process never waits for the whole index: both get the reserve alone.
   const name = await firstName([overviewName(o.api, lang, slug, waitMs), cachedPlaceIndex(o.index, waitMs).then((ix) => ix?.find((e) => e.slug === slug)?.name)]);
   if (name === null) return { kind: "unavailable" };
-  return { kind: "page", place: placeholderPlace(lang, slug, name, placeholder, "reload"), slug };
+  return { kind: "page", place: placeholderPlace(lang, slug, name, placeholder, "reload", running), slug };
 }
 
 /**
@@ -155,11 +163,20 @@ async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { 
  * have them then); `script`, cards read in the browser alone (`placeCardsInBrowser`), the sentence an object page's
  * card frames say (`laterNoScript`), since loading the page again would bring the same placeholder.
  */
-function placeholderPlace(lang: Lang, slug: string, name: string, placeholder: string, without: "reload" | "script"): PlaceFragment {
+function placeholderPlace(lang: Lang, slug: string, name: string, placeholder: string, without: "reload" | "script", running = false): PlaceFragment {
   // Late cards (owner 2026-12-22): the page loads itself again, once, and the server composes it whole; the filler no
   // longer fills a place page (`lib/late-reload.ts`). A verified crawler's answer stays as it was: it runs no script,
   // and its placeholder is the one its own retry and answer were built around.
-  if (without === "reload" && currentAgentClass() !== "search") return { html: lateCardsHtml(lang, placePath(lang, slug)), at: `slug:${slug}`, label: name, point: false, slug };
+  // why the page has no cards, for its line (`page_timing`): a verified crawler's too
+  const reason = without !== "reload" ? null : cardsRefused() ? "refused" : running ? "late" : "failed";
+  if (reason !== null) notePageLate(reason);
+  if (reason !== null && currentAgentClass() !== "search") {
+    // only cards whose read was still running when the page stopped waiting are worth the page's one reload (its
+    // answer is kept); cards that were refused, that failed, or that were never asked (no budget left for them) are not
+    // asked again by it. A refusal on any read of the page counts: no reload into an API that is refusing. The page's
+    // line says which it was
+    return { html: lateCardsHtml(lang, placePath(lang, slug), reason), at: `slug:${slug}`, label: name, point: false, slug };
+  }
   const note = without === "reload" ? `<a href="${placePath(lang, slug)}">${esc(t(lang, "place.reloadCards"))}</a>` : esc(BLOCKS_COPY[lang].place.laterNoScript);
   const noScript = `<noscript><p class="place-fill__note">${note}</p></noscript>`;
   const html = placeholder.endsWith("</div>") ? `${placeholder.slice(0, -"</div>".length)}${noScript}</div>` : `${placeholder}${noScript}`;
