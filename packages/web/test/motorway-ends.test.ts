@@ -27,7 +27,7 @@ const ROADS = [...new Set(POINTS.map((p) => p.road))];
 const GAP_KM = 30;
 const STUB_SHARE = 0.1;
 const STEPS = 6;
-const NOT_PLACE = /^(?:Anschluss|Ausbauende|Ende|Übergang)\b|\b[AB] ?\d|Bundesgrenze|Grenzwald|Flughafen|Messe|Hafen|Autobahnende|\b(?:Kreuz|Dreieck)\b|(?:straße|str\.|damm|allee|weg|ring|platz|promenade|chaussee|ufer|brücke|kreis)$/iu;
+const NOT_PLACE = /^(?:Anschluss|Ausbauende|Ende|Übergang)\b|\b[AB] ?\d|Bundesgrenze|Grenzwald|Flughafen|\bMesse(?:gelände|damm)?\b|[- ]\p{L}*hafen\b|Autobahnende|\b(?:Kreuz|Dreieck)\b|[- ]\p{L}*ring$|(?:straße|\p{L}str\.|damm|allee|weg|platz|promenade|chaussee|ufer|brücke|kreis)$/iu;
 const SUFFIX = /(?:[- ](?:Nord|Süd|Ost|West|Mitte|Zentrum|Nordost|Nordwest|Südost|Südwest|Autobahn))+$/u;
 
 function km(a: Point, b: Point): number {
@@ -127,6 +127,12 @@ describe("the motorway ends table is derived from the recorded LCL points by its
     expect(derive("A8")).toEqual({ out: "parts" });
     expect(derive("A10")).toEqual({ out: "ring" });
     expect(derive("A100")).toEqual({ out: "no place" });
+  });
+  it("the A1 ends at Heiligenhafen: a town whose name ends in hafen or ring is a place, a port or street ring after a hyphen or space is not", () => {
+    expect(MOTORWAY_ENDS["A1"]).toEqual(["Heiligenhafen", "Saarbrücken-Von-der-Heydt"]);
+    const at = (name: string): string | null => placeOf({ road: "A0", lcd: "0", cls: "1.3", no: "", name, neg: "", pos: "", lat: 0, lon: 0 });
+    for (const town of ["Heiligenhafen-Ost", "Ludwigshafen-Nord", "Bremerhaven-Mitte", "Cuxhaven", "Wilhelmshaven", "Friedrichshafen", "Mehring", "Steinau a.d.Str.", "Messel"]) expect(at(town), town).not.toBeNull();
+    for (const port of ["Dortmund-Hafen", "Bremen-Neustädter Hafen", "Frankfurt am Main-Westhafen", "Rostock-Überseehafen", "Düsseldorf-Flughafen", "Leipzig-Messegelände", "Düsseldorf-Messe/Arena", "Offenbach-Taunusring", "München-Frankfurter Ring", "Seestraße"]) expect(at(port), port).toBeNull();
   });
   it("a table that disagrees is caught (the check is no tautology)", () => {
     expect({ ...MOTORWAY_ENDS, A7: ["Flensburg", "Füssen"] }).not.toEqual(DERIVED);
