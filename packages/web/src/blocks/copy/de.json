@@ -1918,8 +1918,8 @@
     "charging": {
       "named": "{name} Ladestation",
       "noun": "Ladestation",
-      "descNamed": "{name} Ladesäule",
-      "descNoun": "Ladesäule",
+      "descNamed": "{name} Ladestation",
+      "descNoun": "Ladestation",
       "titleTown": "{named} {town}, {spot}",
       "title": "{named}, {spot}",
       "powerPlugs": "{charge} mit bis zu {kw}, Stecker {plugs}.",

@@ -19,6 +19,7 @@
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { typedJunction } from "./junction-name.js";
+import { MOTORWAY_ENDS } from "./motorway-ends.js";
 
 export const HEAD_TITLE_MAX = 60;
 export const HEAD_DESCRIPTION_MIN = 70;
@@ -123,16 +124,22 @@ export function exitHead(lang: Lang, road: string, exit: HeadJunction, junctions
 
 /**
  * A motorway page's head: "A7 Stau aktuell: Sperrung, Baustellen" and "A7: Stau, Vollsperrungen und Baustellen je
- * Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst." From the road's name alone (review of
- * #297, owner's rule of stable heads): the ends came from the junction list and the map word from the map, two reads
- * that can fail while the page still answers, so neither is in the head; the services are said "where recorded", as a
- * road without a course (the A34) has none placed.
+ * Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst." From the road's name and the fixed table
+ * of its ends (`MOTORWAY_ENDS`) alone (review of #297, owner's rule of stable heads): no read of the junction list or
+ * the map, which can fail while the page still answers. The ends stand in the title where it keeps the brand within
+ * the limit, else in the description's bracket ("A7 (Ellund – Füssen): …"); a road not in the table has none. The
+ * services are said "where recorded", as a road without a course (the A34) has none placed.
  */
 export function motorwayHead(lang: Lang, road: string): HeadPair {
   const w = BLOCKS_COPY[lang].heads.autobahn;
-  const title = firstTitle([fill(w.title, { road })]);
+  const ends = MOTORWAY_ENDS[road];
+  const span = ends === undefined ? null : `${ends[0]} – ${ends[1]}`;
+  const branded = span === null ? null : `${fill(w.title, { road: `${road} (${span})` })}${HEAD_BRAND}`;
+  const inTitle = branded !== null && branded.length <= HEAD_TITLE_MAX;
+  const title = inTitle ? branded : firstTitle([fill(w.title, { road })]);
   const named = fill(w.named, { road });
-  const form = (more: boolean): string => fill(w.description, { s: named, more: more ? w.more : "" });
+  const s = span === null || inTitle ? named : `${named} (${span})`;
+  const form = (more: boolean): string => fill(w.description, { s, more: more ? w.more : "" });
   return { title, description: pickDescription([form(true), form(false)]) };
 }
 
@@ -321,7 +328,7 @@ function energyTitles(named: (who: string | null, spot: string | null) => string
 }
 
 /**
- * A charging site's head (spec "charging"): "AVU Ladestation Hattingen, Bahnhofstraße 12" and "AVU Ladesäule,
+ * A charging site's head (spec "charging"): "AVU Ladestation Hattingen, Bahnhofstraße 12" and "AVU Ladestation,
  * Bahnhofstraße 12, 45525 Hattingen: Laden mit bis zu 22 kW, Stecker Typ 2. Mit Adresse, Betreiber und den Daten der
  * Ladepunkte." Dropped in turn: the last sentence, the postcode, the town, the operator; power and plugs last.
  */

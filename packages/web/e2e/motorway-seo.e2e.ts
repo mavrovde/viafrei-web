@@ -90,7 +90,8 @@ describe("the head and the intro of four motorway pages (#716, 2.1.17)", () => {
     // seo-heads-spec 2026-12-22 and the review of #297: the road's name alone, no map word, no ends or Länder (reads
     // that can fail), never today's counts or the Stand; the services "where recorded"
     expect(h.title).toBe("A7 Stau aktuell: Sperrung, Baustellen – ViaFrei");
-    expect(h.description).toBe("A7: Stau, Vollsperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst.");
+    // the ends from the fixed table (`MOTORWAY_ENDS`, BASt LCL), never from the junction list read
+    expect(h.description).toBe("A7 (Ellund – Füssen): Stau, Vollsperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst.");
     // #1173: the read stands in the status block; the paragraph is the course in one sentence
     expect(h.intro!).toMatch(/^Die A7 führt von A[SDK] Musterstadt-Nord 1 bis A[SDK] Musterstadt-\S+ \d+, schematisch etwa [\d.]+ km lang, durch Schleswig-Holstein, mit \d+ Anschlussstellen, Kreuzen und Dreiecken \(davon \d+ Kreuze und Dreiecke\); ihr Verlauf ist zwischen A[SDK] \S+ \d+ und A[SDK] \S+ \d+ unterbrochen\.$/);
     expect(h.intro!).not.toMatch(/gemeldet|Stand /);
@@ -98,12 +99,13 @@ describe("the head and the intro of four motorway pages (#716, 2.1.17)", () => {
   it("the A7 in English and Russian: no German place in the description, the Land in the page's language", async () => {
     const en = await head("en", "A7");
     expect(en.title).toBe("A7 Germany: traffic jams, closures, roadworks – ViaFrei");
-    expect(en.description).toMatch(/^A7 motorway: /u);
+    expect(en.description).toMatch(/^A7 motorway \(Ellund – Füssen\): /u);
     expect(en.description).not.toMatch(/Musterstadt/);
     expect(en.intro!).toMatch(/^The A7 runs from Musterstadt-Nord 1 (junction|interchange) to /);
     const ru = await head("ru", "A7");
-    expect(ru.description).toMatch(/^Автобан A7: /u);
-    expect(ru.description).not.toMatch(/[A-Za-z]{4,}(?<!ViaFrei)/);
+    expect(ru.description).toMatch(/^Автобан A7 \(Ellund – Füssen\): /u);
+    // no German word but the table's ends (German names: no exonym in the site's rule)
+    expect(ru.description.replace("Ellund – Füssen", "")).not.toMatch(/[A-Za-z]{4,}(?<!ViaFrei)/);
     expect(ru.intro!).toMatch(/^Маршрут автобана A7: /);
   });
   it("the A61 names its break; its description is the evergreen one; the A34 promises no map and has no route sentence", async () => {
