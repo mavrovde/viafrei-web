@@ -594,7 +594,7 @@ const ASK_SLOT = "<!--pcard-ask-->";
 function cardHtml(lang: Lang, id: PlaceCardId, title: string, body: string, foot = "", attention = false, after = ""): string {
   const f = foot === "" ? "" : `<footer class="pcard__foot" id="pcard-${id}-sources">${foot}</footer>`;
   const content = `${body}${ASK_SLOT}${f}${after}`;
-  return `<article class="pcard pcard--${attention ? "attention" : "info"}" id="pcard-${id}" aria-labelledby="pcard-${id}-t"><header class="pcard__head"><h3 class="pcard__title" id="pcard-${id}-t"><span class="pcard__icon" aria-hidden="true">${ICON[id]}</span> ${esc(title)}</h3>${attention ? ` <span class="pcard__badge">${esc(BLOCKS_COPY[lang].place.badgeAttention)}</span>` : ""}</header>${rowsSplit(lang, content)}</article>`;
+  return `<article class="pcard pcard--${attention ? "attention" : "info"}" id="pcard-${id}" aria-labelledby="pcard-${id}-t"><header class="pcard__head"><h3 class="pcard__title" id="pcard-${id}-t"><span class="pcard__icon" aria-hidden="true">${ICON[id]}</span> ${esc(title)}</h3>${attention ? ` <span class="pcard__badge">${esc(BLOCKS_COPY[lang].place.badgeAttention)}</span>` : ""}</header>${rowsSplit(lang, id, content)}</article>`;
 }
 
 /** The cards an assistant can also watch for the reader (the digest's `words.watch`, `watch_situation`): their second line. */
@@ -622,18 +622,18 @@ export const speedNoticeHtml = (text: string): string => esc(text).replace("OLG 
  * whole. A Gemeinde's cards show `SECTION_ROWS` first; a point's cards, an object's area and every second list of a card
  * show the page of every other list, `PAGE_ROWS` (owner 2026-12-22: "next pages must be fold").
  *
- * The list carries where it splits (`REST_OPEN`, `REST_CLOSE`); `cardHtml`, which knows the language, writes the fold.
+ * The list carries where it splits and its name within the card (`REST_OPEN`, `REST_CLOSE`); `cardHtml`, which knows the language, writes the fold.
  */
-const REST_OPEN = /<!--pcard-rest:(\d+)-->/gu;
+const REST_OPEN = /<!--pcard-rest:(\d+):([a-z_]+)-->/gu;
 const REST_CLOSE = "<!--/pcard-rest--></ul>";
-const list = (rows: readonly string[], first: number = PAGE_ROWS): string =>
-  rows.length <= first ? `<ul class="pcard__list">${rows.join("")}</ul>` : `<ul class="pcard__list">${rows.slice(0, first).join("")}<!--pcard-rest:${String(rows.length)}-->${rows.slice(first).join("")}${REST_CLOSE}`;
+const list = (rows: readonly string[], name: string, first: number = PAGE_ROWS): string =>
+  rows.length <= first ? `<ul class="pcard__list">${rows.join("")}</ul>` : `<ul class="pcard__list">${rows.slice(0, first).join("")}<!--pcard-rest:${String(rows.length)}:${name}-->${rows.slice(first).join("")}${REST_CLOSE}`;
 /** A card's own list: `fold` on a Gemeinde's cards. */
-const cardList = (rows: readonly string[], fold: boolean): string => list(rows, fold ? SECTION_ROWS : PAGE_ROWS);
+const cardList = (rows: readonly string[], fold: boolean): string => list(rows, "rows", fold ? SECTION_ROWS : PAGE_ROWS);
 /** The card's lists split at their marks: the first rows, then "alle N anzeigen" over the rest (0.11.7's `pcard__rest`). */
-const rowsSplit = (lang: Lang, html: string): string =>
+const rowsSplit = (lang: Lang, id: PlaceCardId, html: string): string =>
   html
-    .replace(REST_OPEN, (_m, n: string) => `</ul><details class="pcard__more pcard__rest"><summary class="pcard__moresum">${esc(fill(PAGE_HEAD_COPY[lang].showAll, { n }))}</summary><div class="pcard__morebody"><ul class="pcard__list">`)
+    .replace(REST_OPEN, (_m, n: string, name: string) => `</ul><details class="pcard__more pcard__rest"><summary class="pcard__moresum" aria-controls="pcard-${id}-${name}-rest">${esc(fill(PAGE_HEAD_COPY[lang].showAll, { n }))}</summary><div class="pcard__morebody"><ul class="pcard__list" id="pcard-${id}-${name}-rest">`)
     .replaceAll(REST_CLOSE, "</ul></div></details>");
 const ring = (lang: Lang, m: number): string => distanceText(lang, m);
 
@@ -804,7 +804,7 @@ const FIRST_LAMP: Readonly<Record<string, StatusLamp>> = { red: "red", yellow: "
 function rowsCountOf(html: string): number | null {
   if (html.includes('id="pcard-stations"')) return null;
   // the list's rows past its first ones stand behind its "alle N anzeigen" fold (`list`): they count too
-  const m = /<ul class="pcard__list">([\s\S]*?)<\/ul>(?:<details class="pcard__more pcard__rest"><summary class="pcard__moresum">[^<]*<\/summary><div class="pcard__morebody"><ul class="pcard__list">([\s\S]*?)<\/ul>)?/u.exec(html);
+  const m = /<ul class="pcard__list">([\s\S]*?)<\/ul>(?:<details class="pcard__more pcard__rest"><summary class="pcard__moresum"[^>]*>[^<]*<\/summary><div class="pcard__morebody"><ul class="pcard__list"[^>]*>([\s\S]*?)<\/ul>)?/u.exec(html);
   return m === null ? null : (`${m[1] ?? ""}${m[2] ?? ""}`.match(/<li\b/gu) ?? []).length;
 }
 
@@ -904,7 +904,7 @@ function roadForecastHtml(lang: Lang, d: Readonly<Record<string, unknown>>, now:
   });
   const notes = [slippery ? c.slipNote : `${none.charAt(0).toUpperCase()}${none.slice(1)}.`, c.point].map((n) => note(n)).join("");
   const stale = now.getTime() - runAt.getTime() > 4 * HOUR_MS ? `${esc(c.stale)} ` : "";
-  return `<div><p class="pcard__subhead">${stale}${esc(fill(c.head, { t: berlinWhen(lang, runAt, now) }))}</p><p class="pcard__note">${esc(fill(c.hoursHead, { station: "\u0000" })).replace("\u0000", () => junctionNameHtml(lang, str(nearest.s["name"]) ?? ""))}</p>${pagedRows(lang, rows, '<ul class="pcard__deps">')}${slippery ? list(lines) : ""}${notes}</div>`;
+  return `<div><p class="pcard__subhead">${stale}${esc(fill(c.head, { t: berlinWhen(lang, runAt, now) }))}</p><p class="pcard__note">${esc(fill(c.hoursHead, { station: "\u0000" })).replace("\u0000", () => junctionNameHtml(lang, str(nearest.s["name"]) ?? ""))}</p>${pagedRows(lang, rows, '<ul class="pcard__deps">', PAGE_ROWS, "pcard-warnings-hours-rest")}${slippery ? list(lines, "slippery") : ""}${notes}</div>`;
 }
 
 /** The DWD warnings in force at the point; none is the card's clear line, never an all-clear without the answer. */
@@ -1271,7 +1271,7 @@ function osmParkingHtml(lang: Lang, carParks: { readonly rows: readonly Readonly
   const rows = kept.slice(0, OSM_PARKING_SHOWN);
   if (rows.length === 0) return "";
   const items = rows.map((o) => `<li>${nameHtml(o.name ?? "")} · ${esc(distanceText(lang, o.m) + compassOf(lang, from, o.q))}${mapPart(lang, o.q?.lat, o.q?.lon)}</li>`);
-  return `<div class="pcard__osm">${note(BLOCKS_COPY[lang].mw.parking.osm)}${list(items)}${creditsFor(lang, carParks.from, new Set(["osm"]))}${offerHtml(lang)}</div>`;
+  return `<div class="pcard__osm">${note(BLOCKS_COPY[lang].mw.parking.osm)}${list(items, "osm")}${creditsFor(lang, carParks.from, new Set(["osm"]))}${offerHtml(lang)}</div>`;
 }
 
 type Named = { readonly name: string | null; readonly q: Point | null; readonly m: number };
@@ -1315,7 +1315,7 @@ function prBlock(lang: Lang, r: BlockRead, prRows: readonly Readonly<Record<stri
   // the dataset's and the licence's own names, printed as names
   const names = { db: nameHtml("P+R NRW"), lic: nameHtml("CC BY-SA") };
   const adapter = `<p class="tile__licence" lang="${lang}">${fill(esc(c.sa.adapter), names)} <a href="${esc(ADAPTER_LICENCE.url)}" rel="license noopener noreferrer">${esc(ADAPTER_LICENCE.name)}</a></p>`;
-  return { html: `<div class="pcard__osm"><p class="pcard__note"><strong>${fill(esc(c.prHead), names)}</strong></p>${list(rows.map((x) => prRow(lang, x)))}${creditsFor(lang, r, new Set([PR_FAMILY]))}${adapter}</div>`, rows };
+  return { html: `<div class="pcard__osm"><p class="pcard__note"><strong>${fill(esc(c.prHead), names)}</strong></p>${list(rows.map((x) => prRow(lang, x)), "ride")}${creditsFor(lang, r, new Set([PR_FAMILY]))}${adapter}</div>`, rows };
 }
 
 /**
@@ -1380,7 +1380,7 @@ function parkingContextHtml(lang: Lang, r: BlockRead): string {
       k === "coach_parking"
         ? `${cap(c.coach.onSite)}.`
         : `${total === null ? "" : `${cap(pluralWith(lang, sp.inRadius, total, { n: fmt(total), m: fmt(STREET_BAYS_RADIUS_M) }))}. `}${cap(sp.noOccupancy)}. ${cap(sp.onSite)}.`;
-    return `<div><p class="pcard__subhead">${esc(c.head[k])}</p>${list(rows)}<p class="tile__note">${esc(note)}</p></div>`;
+    return `<div><p class="pcard__subhead">${esc(c.head[k])}</p>${list(rows, k)}<p class="tile__note">${esc(note)}</p></div>`;
   });
   const families = new Set(items.map((i) => str(i["sourceFamily"])).filter((f): f is string => f !== null));
   return blocks.join("") + creditsFor(lang, r, families);
@@ -1430,7 +1430,7 @@ function baysHtml(lang: Lang, r: BlockRead | null, now: Date): string {
   ].join(" ");
   const families = new Set(bays.map((b) => str(b["sourceFamily"])).filter((f): f is string => f !== null));
   return (
-    `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(n("staticSites") === 0 ? w.head : w.headStatic)}</strong></p>${list(items)}` +
+    `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(n("staticSites") === 0 ? w.head : w.headStatic)}</strong></p>${list(items, "bays")}` +
     `<p class="pcard__note">${esc(`${line} ${n("sensors") === 0 ? w.permitOnly : w.permit}`.trim())}</p>${creditsFor(lang, r, families)}</div>`
   );
 }
@@ -1589,7 +1589,7 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
 function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockRead | null = null, page: string | null = null, fold = false): string {
   const c = BLOCKS_COPY[lang].place;
   const near = roads === null ? [] : (roadRowsOf(roads)?.motorways ?? []);
-  const nearBlock = roads === null || near.length === 0 ? "" : `<div class="pcard__near"><p class="pcard__subhead">${esc(c.motorways.near)}</p>${list(roadItems(lang, roads, near, page))}</div>`;
+  const nearBlock = roads === null || near.length === 0 ? "" : `<div class="pcard__near"><p class="pcard__subhead">${esc(c.motorways.near)}</p>${list(roadItems(lang, roads, near, page), "near")}</div>`;
   const nearNote = translatedNoteHtml(lang, near.map((x) => x.s));
   const nearHtml = nearBlock + (nearBlock === "" || nearNote === null ? "" : `<p class="pcard__note">${nearNote}</p>`);
   const nearFoot = roads === null || near.length === 0 ? "" : footLines(lang, roads, near.map((x) => x.s), false);

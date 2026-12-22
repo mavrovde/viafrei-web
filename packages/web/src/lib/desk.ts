@@ -78,15 +78,14 @@ const ASK_INTO = (map: string): readonly [string, string] => ["#desk-ask", map];
 const STAR_INTO = (map: string): readonly [string, string] => ["p.star", map];
 
 /**
- * A road page's: every card but the closures, the jams, the DWD warnings and the fuel; the rules; the questions; the route's junctions,
- * the assistant's examples and the Ampel's reasons cut to their first rows. What stays in view of a folded section is
+ * A road page's: every card but the closures, the jams, the DWD warnings and the fuel; the rules; the questions; the
+ * assistant's examples and the Ampel's reasons cut to their first rows. What stays in view of a folded section is
  * the stylesheet's (`[data-desk="folded"] > :not(…)`: its head, its sources line, its button).
  */
 export function roadDesk(lang: Lang): DeskConfig {
   return {
     fold: `:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel)${WITHOUT_ROWS}, #mw-rules, .motorway-faq`,
     cap: [
-      ["ol.motorway__junctions", 4],
       ["ul.motorway__examples", 1],
       // the Ampel's reasons are a summary: every closure and jam they name stands open in its card right below
       ["ol.ampel__why", 2],
@@ -378,6 +377,7 @@ export const DESK_JS = `function (C) {
     var f = row.closest("[data-desk]");
     if (f && f.getAttribute("data-desk") !== "open") open(f, false);
     for (var d = row.closest("details"); d; d = d.parentElement ? d.parentElement.closest("details") : null) d.open = true;
+    for (var e = row; e; e = e.parentElement) if (e.nextElementSibling && e.nextElementSibling.matches(".pcard__more--rows")) e.nextElementSibling.open = true;
     if (hit) hit.classList.remove("is-hit");
     hit = row;
     row.classList.add("is-hit");

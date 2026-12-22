@@ -11,7 +11,7 @@ import { clearSiteApiCache } from "../src/home/from-api.js";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
-import { createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
+import { createApiCache, DEFAULT_RULE, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { clearStationWarm, readStationIndex, warmStationIndex } from "../src/blocks/station-index.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearHeldExits, clearSitemapApiCache, exitEntriesOf, exitListed, warmExitCatalogue, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
 import { clearHeldSitemaps } from "../src/lib/sitemap-held.js";
@@ -314,9 +314,22 @@ describe("the sitemap routes", () => {
     expect(reads()).toBe(asked);
     expect(readFileSync(new URL("../src/lib/sitemap-files.ts", import.meta.url), "utf8")).toContain('readCatalogue(siteApiCache(apiUrl), "stations")');
     expect(readFileSync(new URL("../src/pages/sitemap-index.xml.ts", import.meta.url), "utf8")).toContain("readIndexDays(sitemapApiCache(env.apiUrl), siteApiCache(env.apiUrl))");
-    expect(SITE_CACHE_RULES["/v1/catalogue/{kind}"]).toEqual(CATALOGUE_RULE);
+    expect(SITE_CACHE_RULES["/v1/catalogue/{kind}"]).toEqual({ ...CATALOGUE_RULE, only: { kind: "stations" } });
     const mw = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
     expect(mw).toMatch(/^  warmStationIndex\(siteApiCache\(env\.apiUrl\), env\.apiUrl\);$/mu);
+  });
+
+  it("the site keeps the station catalogue for hours, the roads with a situation in force only for the default time", async () => {
+    let clock = 0;
+    const calls: string[] = [];
+    const site = createApiCache({ baseUrl: API_BASE, env: {}, rules: SITE_CACHE_RULES, now: () => clock, fetchImpl: (u, i) => (calls.push(new URL(String(u)).pathname), m.fetch(u, i)) });
+    const asks = (kind: string): number => calls.filter((p) => p === `/v1/catalogue/${kind}`).length;
+    for (const kind of ["stations", "roads"] as const) await readCatalogue(site, kind);
+    const before = [asks("stations"), asks("roads")];
+    clock = DEFAULT_RULE.freshMs + 1;
+    for (const kind of ["stations", "roads"] as const) await readCatalogue(site, kind);
+    await vi.waitFor(() => expect(asks("roads")).toBeGreaterThan(before[1]!));
+    expect(asks("stations")).toBe(before[0]);
   });
 
   it("another language answers 404 before the API is asked", async () => {

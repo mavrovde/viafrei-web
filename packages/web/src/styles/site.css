@@ -1517,7 +1517,8 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .pcard__more[open] > .pcard__moresum::before { transform: rotate(45deg); }
 .pcard__morebody { padding-bottom: var(--s-2); }
 /* #1091: a table's folded rows are a second tbody of the SAME table, shown while the toggle after the table is open */
-:has(+ .pcard__more--rows:not([open])) .pcard__rest { display: none; }
+/* a link to a row past the first page (`#…`) shows the list whole */
+:has(+ .pcard__more--rows:not([open])):not(:has(.pcard__rest:target, .pcard__rest :target)) .pcard__rest { display: none; }
 /* #1061: one road event as a driver reads it (cards/shared/entry-html.ts), and the pager's end line */
 .entry__l { display: block; }
 .entry__src, .entry__wording, .entry__placed, .entry__unknown { color: var(--fg-muted); font-size: var(--fs-0); }
@@ -2313,8 +2314,6 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):has(> details.fold) > .fold > .fold__summary { display: list-item; }
   .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
   .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
-  .desk--road:not([data-desk-on]) ol.motorway__junctions > :nth-child(n+5) { display: none; }
-  .desk--road:not([data-desk-on]) ol.motorway__junctions:has(> :nth-child(5))::after { content: ""; display: block; min-height: var(--target); }
   .desk--road:not([data-desk-on]) ul.motorway__examples > :nth-child(n+2) { display: none; }
   .desk--road:not([data-desk-on]) ul.motorway__examples:has(> :nth-child(2))::after { content: ""; display: block; min-height: var(--target); }
   .desk--road:not([data-desk-on]) ol.ampel__why > :nth-child(n+3) { display: none; }
@@ -2495,7 +2494,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--connect .asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); align-items: start; }
 }
 /* #1180: the top items after the phone's three (`TOP_ITEMS_DESK` in `@viafrei/design`) stand on a desktop only. */
-@media (max-width: 1023.98px) { .topitems__extra, .pagefirst__lines--desk, .station-top__list > li.is-desk { display: none; } }
+@media (max-width: 1023.98px) { .topitems__extra, .pagefirst__lines--desk { display: none; } }
 /* #1180: below 1024 px the columns are `display: contents`, but a selector still sees them: `.block + .block` no longer
    reaches the connect block across its column, so its rule is said here (the phone's line above "Loslegen", as before) */
 @media (max-width: 1023.98px) { .desk--home > .desk__col--now:has(> .block:last-child) + .desk__col--ask > .desk__stick > .block:first-child { border-top: 1px solid var(--line); } }

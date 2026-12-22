@@ -5,7 +5,7 @@
  * beside the list it sources. Written from the stops card's `sharing` part (`listStopBoards` with `include=sharing`,
  * the owner's option A of 2026-12-14: the bundle's stops card carries it), the shape `listSharingOptions` answers.
  */
-import { pagedRows } from "../lib/card-rows.js";
+import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { esc } from "@viafrei/design";
 import { berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
@@ -68,7 +68,7 @@ export function sharingHtml(lang: Lang, r: BlockRead, now: Date): string {
   return (
     `<div class="pcard__sharing">` +
     `<p class="pcard__note"><strong>${esc(radius === null ? w.leadNear : fill(w.lead, { d: distanceText(lang, radius) }))}</strong></p>` +
-    (items.length === 0 ? "" : pagedRows(lang, items, '<ul class="pcard__list">')) +
+    (items.length === 0 ? "" : pagedRows(lang, items, '<ul class="pcard__list">', PAGE_ROWS, "pcard-sharing-rest")) +
     notes.map((n) => `<p class="pcard__note">${esc(n)}</p>`).join("") +
     creditLinesFor(lang, r, families) +
     `</div>`

@@ -140,7 +140,7 @@ describe("an exit page's head (#1025), German and English", () => {
   }
   it("an exit with nothing reported and no open facility is noindex, follow — still a page, still linked", async () => {
     const a61 = await get("/de/autobahn/a61");
-    const exits = linksOf("/de/autobahn/a61", /<ol class="motorway__junctions motorway__strip">[\s\S]*?<\/ol>/.exec(a61.body)?.[0] ?? "").filter((p) => /\/exit-/.test(p));
+    const exits = linksOf("/de/autobahn/a61", /<ol class="motorway__junctions motorway__strip"[^>]*>[\s\S]*?<\/ol>/.exec(a61.body)?.[0] ?? "").filter((p) => /\/exit-/.test(p));
     expect(exits.length).toBeGreaterThan(5);
     const bodies = await Promise.all(exits.slice(0, 12).map(async (p) => (await get(p)).body));
     // the exit rule's verdict, with `noarchive` added exactly where the fuel card stands (#1188): at least one exit is
@@ -242,7 +242,7 @@ describe("the crawl (#1026 § 5): from /de and /en, depth ≤ 3, no orphan", () 
       expect(unreached(required, reached)).toEqual([]);
       // every exit the A61's strip names was reached: the strip links each junction, so none is an orphan
       const a61 = await get(`/${lang}/autobahn/a61`);
-      const strip = linksOf(`/${lang}/autobahn/a61`, /<ol class="motorway__junctions motorway__strip">[\s\S]*?<\/ol>/.exec(a61.body)?.[0] ?? "").filter((p) => /\/exit-/.test(p));
+      const strip = linksOf(`/${lang}/autobahn/a61`, /<ol class="motorway__junctions motorway__strip"[^>]*>[\s\S]*?<\/ol>/.exec(a61.body)?.[0] ?? "").filter((p) => /\/exit-/.test(p));
       expect(strip.length).toBeGreaterThan(5);
       expect(unreached(strip, reached)).toEqual([]);
       // a planted orphan: a real exit address nothing links (a junction number no motorway of the fixture has) is NAMED

@@ -93,6 +93,8 @@ import { NO_MARK, readBegins, type ReadMark } from "../lib/page-timing.js";
 export type CacheRule = {
   readonly freshMs: number;
   readonly maxStaleMs: number;
+  /** The rule is for the reads whose parameters it names alone (one kind of a path); every other read of the path keeps the default. */
+  readonly only?: Readonly<Record<string, string>>;
   /**
    * The answer's own Cache-Control is honoured (the bundled card read's, whose max-age is the shortest of its cards',
    * a short one while a card failed): a copy is fresh for its max-age when that is shorter than `freshMs`, and a
@@ -451,9 +453,10 @@ export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> 
   "/v1/location": { freshMs: SETTINGS.locationFreshMs, maxStaleMs: SETTINGS.locationMaxStaleMs },
   // the stations near a station page's point (`listStations`): register data, no live field, so kept like the point's description
   "/v1/stations": { freshMs: SETTINGS.stationsNearFreshMs, maxStaleMs: SETTINGS.stationsNearMaxStaleMs },
-  // the catalogues (every station with its notices, the roads): register data, held as long as the sitemaps hold theirs, so
+  // the station catalogue alone: register data, held as long as the sitemaps hold theirs, so
   // the station pages, the place cards and the stations' sitemap answer from one read (`warmStationIndex`)
-  "/v1/catalogue/{kind}": { freshMs: SETTINGS.catalogueFreshMs, maxStaleMs: SETTINGS.catalogueMaxStaleMs },
+  // (the road catalogue lists the roads with a situation in force, a live list: the default times)
+  "/v1/catalogue/{kind}": { freshMs: SETTINGS.catalogueFreshMs, maxStaleMs: SETTINGS.catalogueMaxStaleMs, only: { kind: "stations" } },
   "/v1/speed-cameras": { freshMs: SETTINGS.speedCamerasFreshMs, maxStaleMs: SETTINGS.speedCamerasMaxStaleMs },
   // the live blocks the place, station and motorway pages read most, each with its own fresh time from its data's
   // measured change rate (`SETTINGS.parkingFreshMs` and the rest, docs/settings.md), and a stale time of its own
@@ -816,6 +819,12 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     if (e.pinned === true) pinnedBytes -= e.bytes;
   };
   const ruleOf = (path: ApiGetPath | undefined): CachePolicy | undefined => (path === undefined ? undefined : (ANSWER_HELD[path] ?? o.rules?.[path]));
+  // a read's rule: its path's, unless that one is for other parameters
+  const policyOf = (path: ApiGetPath, params: unknown): CachePolicy => {
+    const r = ruleOf(path);
+    if (r === undefined || (r !== "never" && r.only !== undefined && Object.entries(r.only).some(([k, v]) => (params as Readonly<Record<string, unknown>> | undefined)?.[k] !== v))) return defaultRule;
+    return r;
+  };
   // the stale time of a shelved copy, its route's rule's; undefined: its route keeps no copy (no `keepStale` rule)
   const shelfStaleMs = (e: Entry): number | undefined => {
     const r = ruleOf(e.path);
@@ -1188,7 +1197,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     // the API call's own deadline; a verified crawler's read may wait longer for its permit (`crawlerWaitMs`)
     const callMs = Math.min(opt.timeoutMs ?? maxTimeoutMs, maxTimeoutMs);
     const timeoutMs = crawlerWaitMs(opt.timeoutMs, callMs, opt.waitMs);
-    const policy = ANSWER_HELD[path] ?? o.rules?.[path] ?? defaultRule;
+    const policy = policyOf(path, params);
     const consent = (params as Readonly<Record<string, unknown>> | undefined)?.[CONSENT_PARAM] !== undefined;
     if (opt.visitor === true || consent || policy === "never" || NEVER_CACHED.has(path)) {
       // a per-visitor read is never the background's: a visitor waits on it

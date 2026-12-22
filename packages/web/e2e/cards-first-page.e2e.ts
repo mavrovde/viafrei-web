@@ -15,7 +15,7 @@
  * The page's height in screens is printed for each, so a cap is set from what the CI measured.
  */
 import type { ChildProcess } from "node:child_process";
-import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type ElementHandle, type Locator, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
 import { PERSON_UA, cardsArrived } from "./cards-later.js";
@@ -141,21 +141,15 @@ describe("a card the desktop closes keeps a way in (0.20.1)", () => {
     it(`${type.id} at ${String(v.width)} px`, async () => {
       const { ctx, page } = await open(await type.path(BASE, "de"), v);
       try {
-        const closed = page.locator('.desk [data-desk="native"] > details.fold, .desk [data-desk="folded"]');
-        const n = await closed.count();
-        for (let i = 0; i < n; i += 1) {
-          const c = closed.nth(i);
+        // each closed section held by its own handle: the list of closed ones shrinks as they open
+        for (const c of (await page.locator('.desk [data-desk="native"] > details.fold, .desk [data-desk="folded"]').elementHandles()) as ElementHandle<HTMLElement>[]) {
           if (!(await c.evaluate((e) => (e.parentElement ?? e).checkVisibility() && (e.matches("details") ? !(e as HTMLDetailsElement).open : true)))) continue;
-          const native = await c.evaluate((e) => e.matches("details"));
-          const line = native ? c.locator("> summary") : c.locator("> .desk__more");
+          const line = await c.$(":scope > summary, :scope > .desk__more");
           const name = await c.evaluate((e) => e.closest("[id]")?.id ?? e.className);
-          expect(await line.isVisible(), `${name}: its line`).toBe(true);
-          await line.click();
+          expect(line !== null && (await line.isVisible()), `${name}: its line`).toBe(true);
+          await line!.click();
           const shown = await c.evaluate((e) => [...e.children].some((x) => !x.matches("summary, .desk__more, h2, h3, .pcard__head, .pcard__foot, .sources__line") && x.checkVisibility() && x.getBoundingClientRect().height > 0));
           expect(shown, `${name}: its content after one click`).toBe(true);
-          // the folded section leaves the list of closed ones once it is open: start again from the first
-          if (!native) i = -1;
-          if (!native && (await closed.count()) === 0) break;
         }
       } finally {
         await ctx.close();

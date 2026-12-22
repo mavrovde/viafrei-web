@@ -18,7 +18,7 @@
  * directions (`getMotorwayExit`). A read that fails says so in its card where today's does; nothing is guessed. No fuel datum is read here: the fuel card stays the person-gated
  * fragment the layout loads (`motorway-fuel.ts`).
  */
-import { pagedRows } from "../lib/card-rows.js";
+import { pagedRows, restRow, rowsFold } from "../lib/card-rows.js";
 import { SETTINGS } from "../lib/settings.js";
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
@@ -624,7 +624,7 @@ export function routeHtml(lang: Lang, road: string, junctions: readonly Junction
   const landsLine = lands.length === 0 ? "" : `<p>${esc(fill(c.lands, { list: lands.join(", ") }))} <span class="motorway__note">(${esc(c.landsNote)})</span></p>`;
   const names = BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>;
   const marked = new Set<string>();
-  const rows = (keep === null ? junctions : junctions.filter((j) => keep.has(j.id))).map((j) => {
+  const rows = (keep === null ? junctions : junctions.filter((j) => keep.has(j.id))).map((j, i) => {
     const no = j.number === null ? "" : `<span class="motorway__no">${esc(j.number)}</span> `;
     const label = `${no}${junctionNameHtml(lang, wholeJunction(j))}`;
     // today's landmark: the first junction of each Land says "from here <Land>", the Land's anchor for the intro and the search
@@ -633,12 +633,12 @@ export function routeHtml(lang: Lang, road: string, junctions: readonly Junction
     const mark = land === null ? "" : `<span class="motorway__landmark" id="${landAnchor(land)}">${esc(fill(c.landFrom, { land: names[land]! }))}</span> `;
     // on the motorway's own page each link is relative (`a7/exit-…`, as 0.11.7's strip): the road's path is the base
     const href = relative ? `${road.toLowerCase()}/${junctionSlug(j)}` : motorwayExitPath(lang, road, junctionSlug(j));
-    return `<li id="${esc(junctionAnchor(j))}">${mark}<a href="${esc(href)}">${label}</a>${mapPart(lang, j.lat, j.lon)}</li>`;
+    return `<li id="${esc(junctionAnchor(j))}"${restRow(i)}>${mark}<a href="${esc(href)}">${label}</a>${mapPart(lang, j.lat, j.lon)}</li>`;
   });
   // today's `lengthHtml`: the road's schematic length, from the kilometre viafrei-api 2.7.1 states for its last junction
   const km = roadLengthKm(junctions);
   const length = km === null ? "" : `<p class="motorway__note">${esc(fill(c.length, { km: distanceText(lang, km * 1000) }))}</p>`;
-  return `${h}<p>${ends} · ${esc(plural(lang, c.n.junctions, junctions.length))}</p>${length}${landsLine}<h3 class="motorway__h" id="mw-junctions">${esc(c.junctions)}</h3><ol class="motorway__junctions motorway__strip">${rows.join("")}</ol>`;
+  return `${h}<p>${ends} · ${esc(plural(lang, c.n.junctions, junctions.length))}</p>${length}${landsLine}<h3 class="motorway__h" id="mw-junctions">${esc(c.junctions)}</h3><ol class="motorway__junctions motorway__strip" id="mw-junctions-list">${rows.join("")}</ol>${rowsFold(lang, rows.length, "mw-junctions-list")}`;
 }
 
 /** The ids of the chosen stretch's junctions (the address's choice), or null for the whole road. */

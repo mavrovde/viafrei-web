@@ -680,13 +680,13 @@ function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date, point: 
     return u === null ? "" : ` <span class="pcard__sub stpage__stand">${esc(BLOCKS_COPY[lang].road.stand).replace("{t}", () => `<time datetime="${u.toISOString()}">${esc(berlinWhen(lang, u, now))}</time>`)}</span>`;
   };
   const item = (x: RoadRow): string => "<li>" + entryHtml(lang, { situation: x, sources: sourceNames(roads.meta.attribution, x.sourceFamily) }, at) + standOfRow(x) + "</li>";
-  const ring = (title: string, xs: readonly RoadRow[]): string => (xs.length === 0 ? "" : `<h4 class="stlive__ring">${esc(title)}</h4>${pagedRows(lang, xs.map(item), '<ul class="pcard__list stlive__roadlist">')}`);
+  const ring = (name: string, title: string, xs: readonly RoadRow[]): string => (xs.length === 0 ? "" : `<h4 class="stlive__ring">${esc(title)}</h4>${pagedRows(lang, xs.map(item), '<ul class="pcard__list stlive__roadlist">', PAGE_ROWS, `station-roads-${name}-rest`)}`);
   const inner = rows.filter((x) => (num(x.distanceM) ?? Infinity) <= STATION_NEARBY.roadsInM);
   const outer = rows.filter((x) => !inner.includes(x));
   const html =
     `<section class="stlive__roads">${head}` +
-    ring(fill(k.roadsInner, { d: distanceText(lang, STATION_NEARBY.roadsInM) }), inner) +
-    ring(fill(k.roadsOuter, { a: distanceText(lang, STATION_NEARBY.roadsInM), b: distanceText(lang, STATION_NEARBY.roadsOutM) }), outer) +
+    ring("inner", fill(k.roadsInner, { d: distanceText(lang, STATION_NEARBY.roadsInM) }), inner) +
+    ring("outer", fill(k.roadsOuter, { a: distanceText(lang, STATION_NEARBY.roadsInM), b: distanceText(lang, STATION_NEARBY.roadsOutM) }), outer) +
     staleHtml(lang, roads, now) +
     `</section>`;
   // every family that carries a listed site is credited, its folded members' too
@@ -712,7 +712,7 @@ export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null
     alerted = list.some((x) => x.alerts.length > 0);
     // the publishers' own words are German: elsewhere the alerts name only the word, and the note says where the words are
     const german = lang !== "de" && alerted ? `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.alert.germanOnly)}</p>` : "";
-    stopsHtml = leadP(fill(k.lead, { d })) + `<div class="stlive__nearby">${map}${pagedRows(lang, list.map((x) => nearbyStopHtml(lang, h.slug, x, now)), '<ol class="stlive__stops">')}</div>` + german + staleHtml(lang, stops, now);
+    stopsHtml = leadP(fill(k.lead, { d })) + `<div class="stlive__nearby">${map}${pagedRows(lang, list.map((x) => nearbyStopHtml(lang, h.slug, x, now)), '<ol class="stlive__stops">', PAGE_ROWS, "station-stops-rest")}</div>` + german + staleHtml(lang, stops, now);
     // an alert names no family of its own: shown, every source of the answer is credited
     feet.push(footOf(lang, stops, alerted ? [] : list.flatMap((x) => x.raw.slice(0, STATION_NEARBY.shown).flatMap((y) => [y["sourceFamily"], y["realtimeSource"]]))));
   }
@@ -864,7 +864,7 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
     working.length === 0
       ? ""
       : `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: `${String(working.length)} ${l.platformLift.ok}` }))}</summary><div class="pcard__morebody">${list(working)}</div></details>`;
-  const body = leadP(fill(l.liftsLead, { n: total })) + (open.length === 0 ? "" : pagedRows(lang, open.map(item), '<ul class="stpage__list stlive__lifts">', Math.max(PAGE_ROWS, broken.length))) + fold + staleHtml(lang, r, now);
+  const body = leadP(fill(l.liftsLead, { n: total })) + (open.length === 0 ? "" : pagedRows(lang, open.map(item), '<ul class="stpage__list stlive__lifts">', Math.max(PAGE_ROWS, broken.length), "station-lifts-rest")) + fold + staleHtml(lang, r, now);
   return card(lang, "lifts", l.liftsTitle, body, footOf(lang, r, rows.map((x) => x["sourceFamily"])), out > 0, headSign(lang, r, now));
 }
 

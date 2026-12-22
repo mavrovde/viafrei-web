@@ -9,6 +9,7 @@
  * language (#449) the strip is left out rather than filled with another one.
  */
 import { t } from "../i18n/index.js";
+import { PAGE_ROWS, rowsFold } from "../lib/card-rows.js";
 import { calendarDay } from "../lib/dates.js";
 import { homeNewsFor } from "../news/entries.js";
 import { pathFor, type Lang } from "../site/pages.js";
@@ -26,15 +27,16 @@ const page = pathFor("news", lang);
     <section class="block news-teaser" id="news" aria-labelledby="news-h">
       <div class="wrap">
         <h2 id="news-h">{t(lang, "newsPage.teaserHeading")}</h2>
-        <ul class="news-teaser__list">
-          {newest.map((e) => (
-            <li>
+        <ul class="news-teaser__list" id="news-teaser-list">
+          {newest.map((e, i) => (
+            <li class={i < PAGE_ROWS ? undefined : "pcard__rest"}>
               <span class={`news-badge news-badge--${e.kind}`}>{t(lang, e.kind === "new" ? "newsPage.badgeNew" : "newsPage.badgePlan")}</span>{" "}
               <time datetime={e.date}>{calendarDay(e.date, lang)}</time>{" "}
               <a href={`${page}#${e.id}`}>{e.t.title}</a>
             </li>
           ))}
         </ul>
+        <Fragment set:html={rowsFold(lang, newest.length, "news-teaser-list")} />
         <p class="news-teaser__all"><a href={page}>{t(lang, "newsPage.teaserAll")}</a></p>
       </div>
     </section>

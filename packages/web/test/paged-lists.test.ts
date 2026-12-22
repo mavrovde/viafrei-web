@@ -56,7 +56,7 @@ describe("a list's next pages (`pagedRows`, `pagedBody`)", () => {
     const t = pagedBody("en", li(PAGE_ROWS + 4), "rest");
     expect(all(`<table>${t.body}</table>`, "tbody").map((b) => kids(b).length)).toEqual([PAGE_ROWS, 4]);
     expect(first(t.fold, "summary")!.attrs["aria-controls"]).toBe("rest");
-    expect(readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8")).toContain(":has(+ .pcard__more--rows:not([open])) .pcard__rest { display: none; }");
+    expect(readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8")).toContain(":has(+ .pcard__more--rows:not([open])):not(:has(.pcard__rest:target, .pcard__rest :target)) .pcard__rest { display: none; }");
     expect(pagedBody("en", li(PAGE_ROWS), "rest").fold).toBe("");
   });
 });

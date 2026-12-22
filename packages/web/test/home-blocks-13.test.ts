@@ -4,6 +4,7 @@
  * marked SYNTHETIC examples (`api-proposed.json`, `x-proposed-fields` … `x-example`) and the proposed
  * GET /v1/catalogue/{kind}'s example; every outcome, the credits from `meta.attribution`, and the 22 languages' words.
  */
+import { PAGE_ROWS } from "../src/lib/card-rows.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { first } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
@@ -53,7 +54,7 @@ const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
 };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
-const rowsOf = (html: string, cls: string): string[] => [...html.matchAll(new RegExp(`<li(?: class="is-desk")?><(?:a|span) class="${cls}"[^>]*>`, "gu"))].map((m) => m[0]);
+const rowsOf = (html: string, cls: string): string[] => [...html.matchAll(new RegExp(`<li(?: class="pcard__rest")?><(?:a|span) class="${cls}"[^>]*>`, "gu"))].map((m) => m[0]);
 
 describe("the motorway block", () => {
   it("lists the motorways with a closure or a jam, worst first, from the recorded answer with the proposed counts", async () => {
@@ -81,7 +82,7 @@ describe("the motorway block", () => {
     data.forEach((r, i) => (r["counts"] = { closures: i < 12 ? 1 : 0, jams: 0, warnings: 0, roadworks: 0 }));
     const r = renderMotorwayTop("en", blockOf(body));
     expect(rowsOf(r.html, "mwcard")).toHaveLength(5);
-    expect(r.html).not.toContain("is-desk");
+    expect(r.html).not.toContain("pcard__rest");
     expect(first(r.html, "p.motorway-top__cta a")!.attrs["href"]).toBe(pathFor("motorways", "en"));
   });
 
@@ -157,7 +158,8 @@ describe("the station block", () => {
     expect(b.html).toContain('<span class="sttop"><span class="sttop__n" translate="no">Wuppertal Zoolog. Garten Bf</span>');
     expect(b.html).toContain("Alle Bahnhöfe (8.488) →");
     expect(rowsOf(b.html, "sttop")).toHaveLength(10);
-    expect(b.html.match(/class="is-desk"/gu)).toHaveLength(5);
+    expect(b.html.match(/class="pcard__rest"/gu)).toHaveLength(10 - PAGE_ROWS);
+    expect(b.html).toContain('aria-controls="station-top-list">alle 10 anzeigen</summary>');
     const snap = snapshotOf<{ meta: { attribution: { text: string }[] } }>("listAffectedStations");
     for (const a of snap?.meta.attribution ?? []) expect(b.html).toContain(a.text.slice(0, 20));
     expect(b.html).toContain('id="station-top-q"');

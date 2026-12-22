@@ -23,16 +23,30 @@ export const showAllText = (lang: Lang, n: number): string => esc(PAGE_HEAD_COPY
  * A list with its next pages folded: the first `first` rows in view, every other row behind "show all N", a `<details>`
  * that opens with no script. `open` is the list's own opening tag. Rows that carry their credit line fold with it, and
  * the line that opens them names its publishers (FS1, FS3). A list of one page stands whole.
+ * `restId` names the later rows, on a card that is refreshed in place: the refresh knows an opened fold by it (`openFolds`,
+ * `lib/card-refresh.ts`), else by its place among the card's folds.
  */
-export function pagedRows(lang: Lang, rows: readonly string[], open: string, first: number = PAGE_ROWS): string {
+export function pagedRows(lang: Lang, rows: readonly string[], open: string, first: number = PAGE_ROWS, restId?: string): string {
   const close = open.startsWith("<ol") ? "</ol>" : "</ul>";
   if (rows.length <= first) return `${open}${rows.join("")}${close}`;
   const rest = rows.slice(first).join("");
   const label = showAllText(lang, rows.length);
   const summary = /class="credit[\s"]/u.test(rest) ? foldSummaryHtml(lang, label, rest) : label;
   const again = open.startsWith("<ol") ? open.replace("<ol", () => `<ol start="${String(first + 1)}"`) : open;
-  return `${open}${rows.slice(0, first).join("")}${close}<details class="pcard__more pcard__rest"><summary class="pcard__moresum">${summary}</summary><div class="pcard__morebody">${again}${rest}${close}</div></details>`;
+  const named = restId === undefined ? again : again.replace(/^<[ou]l/u, (t) => `${t} id="${esc(restId)}"`);
+  const controls = restId === undefined ? "" : ` aria-controls="${esc(restId)}"`;
+  return `${open}${rows.slice(0, first).join("")}${close}<details class="pcard__more pcard__rest"><summary class="pcard__moresum"${controls}>${summary}</summary><div class="pcard__morebody">${named}${rest}${close}</div></details>`;
 }
+
+/** The mark of a row after a list's first page, in a list that stays one list (`rowsFold`). */
+export const restRow = (i: number, first: number = PAGE_ROWS): string => (i < first ? "" : ' class="pcard__rest"');
+/**
+ * The line that shows a list's later rows (`restRow`) or a table's second body: right after the list or the table's box, so
+ * the list stays one list, with its columns and numbers; the stylesheet's `.pcard__more--rows` rule shows them, no script,
+ * and also while the address names a row of the list (`#…`). "" for a list of one page.
+ */
+export const rowsFold = (lang: Lang, n: number, id: string, first: number = PAGE_ROWS): string =>
+  n <= first ? "" : `<details class="pcard__more pcard__more--rows"><summary class="pcard__moresum" aria-controls="${esc(id)}">${showAllText(lang, n)}</summary></details>`;
 
 /**
  * A table's body with its next pages folded: the rows after the first page stand in a second body of the same table, so
@@ -43,6 +57,6 @@ export function pagedBody(lang: Lang, rows: readonly string[], id: string, first
   if (rows.length <= first) return { body: `<tbody>${rows.join("")}</tbody>`, fold: "" };
   return {
     body: `<tbody>${rows.slice(0, first).join("")}</tbody><tbody class="pcard__rest" id="${esc(id)}">${rows.slice(first).join("")}</tbody>`,
-    fold: `<details class="pcard__more pcard__more--rows"><summary class="pcard__moresum" aria-controls="${esc(id)}">${showAllText(lang, rows.length)}</summary></details>`,
+    fold: rowsFold(lang, rows.length, id, first),
   };
 }

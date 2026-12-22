@@ -522,7 +522,6 @@ motorway-top__cta
 motorway__foot
 motorway__none
 mwcard__r
-is-desk
 mwcard
 mwcard__c
 motorway-top__lead
