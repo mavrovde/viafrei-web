@@ -15,6 +15,7 @@
  * Before it starts, the environment is read once (`readEnv`, every setting of `lib/settings.ts` and its
  * cross-checks): a value it refuses stops the process with exit code 1 and the message, and nothing listens. The
  * pages read it per request too; without this a bad value would boot and every request would answer 500.
+ * The same start refuses a server that would sign no card query (`lib/fragment-token.ts` `requireFragmentKeys`).
  */
 import { AUTOSTART_DISABLED_BY_CALLER } from "./no-autostart.js";
 import { options, startServer as startAdapterServer } from "@astrojs/node/server.js";
@@ -34,8 +35,10 @@ export function startServer(timeouts?: IdleTimeouts): ReturnType<typeof startAda
  */
 export async function bootChecked(env: Readonly<Record<string, string | undefined>>, exit: (code: number) => void = (c) => process.exit(c)): Promise<IdleTimeouts | null> {
   try {
-    const [{ readEnv }, { readSettings }] = await Promise.all([import("../lib/env.js"), import("../lib/settings.js")]);
+    const [{ readEnv }, { readSettings }, { requireFragmentKeys }] = await Promise.all([import("../lib/env.js"), import("../lib/settings.js"), import("../lib/fragment-token.js")]);
     readEnv(env);
+    // viafrei-web#287: no key to sign the card queries with while the pages leave their cards to the browser
+    requireFragmentKeys(env);
     const s = readSettings(env);
     return { keepAliveTimeoutMs: s.keepAliveTimeoutMs, headersTimeoutMs: s.headersTimeoutMs };
   } catch (e) {

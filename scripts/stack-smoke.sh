@@ -21,6 +21,12 @@ if [ -z "${VF_STACK_DB_PASSWORD:-}" ]; then
   [ "${#VF_STACK_DB_PASSWORD}" -eq 48 ] || { echo "✗ stack smoke: could not make a password from /dev/urandom" >&2; exit 2; }
 fi
 export VF_STACK_DB_PASSWORD
+# and one throwaway key for the shell's card queries (WEB_FRAGMENT_KEY), for the same two readers
+if [ -z "${VF_STACK_FRAGMENT_KEY:-}" ]; then
+  VF_STACK_FRAGMENT_KEY="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+  [ "${#VF_STACK_FRAGMENT_KEY}" -eq 64 ] || { echo "✗ stack smoke: could not make a key from /dev/urandom" >&2; exit 2; }
+fi
+export VF_STACK_FRAGMENT_KEY
 bash "$HERE/stack.sh" up || exit 2
 # the compose file refuses to read without the pins and the password, so this side exports them the way stack.sh does
 VF_API_IMAGE="$(bash "$HERE/pins.sh" ref api)" && VF_DATABASE_IMAGE="$(bash "$HERE/pins.sh" ref database)" || exit 2

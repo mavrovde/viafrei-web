@@ -61,6 +61,8 @@ services:
       HOST: 0.0.0.0
       PORT: "8792"
       VIAFREI_API_URL: http://api:8080
+      # The key the pages sign their card queries with (64 hex characters); the shell refuses to start without one.
+      WEB_FRAGMENT_KEY: ${VF_STACK_FRAGMENT_KEY:?run through scripts/stack.sh, which makes a throwaway key}
       WEB_TILE_TIMEOUT_MS: ${WEB_TILE_TIMEOUT_MS:-2000}
       WEB_PLACE_TIMEOUT_MS: ${WEB_PLACE_TIMEOUT_MS:-2000}
       GOOGLE_TAG: ${GOOGLE_TAG:-}

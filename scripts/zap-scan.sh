@@ -27,6 +27,7 @@ trap cleanup EXIT
 docker network create "$NET" >/dev/null
 docker run -d --name vfweb-zap-app --network "$NET" --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
   -e VIAFREI_API_URL=http://127.0.0.1:9 \
+  -e WEB_FRAGMENT_KEY="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')" \
   -e IMPRESSUM_NAME="ZAP Scan" -e IMPRESSUM_STREET="Scanstraße 1" -e IMPRESSUM_CITY="10115 Berlin" \
   -e IMPRESSUM_EMAIL="zap@example.invalid" -e CONTACT_EMAIL="zap@example.invalid" \
   "$IMAGE" >/dev/null

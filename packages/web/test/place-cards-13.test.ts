@@ -717,6 +717,8 @@ describe("owner 2026-12-21: the exit page's cards", () => {
 
   it("WEB_PLACE_CARDS_LATER 1: anyone but a verified crawler gets the frames, and the page asks no card read", async () => {
     vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
+    // the key the frames' query is signed with (viafrei-web#287): without one the document reads its cards
+    vi.stubEnv("WEB_FRAGMENT_KEY", "7e57".repeat(16));
     try {
       const { m, page } = exitOf();
       const r = await page();

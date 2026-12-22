@@ -35,7 +35,9 @@ npm test
 
 - **While editing pages:** `npm run web:dev` starts Astro's development server. It reads the API at
   `VIAFREI_API_URL` (default `http://127.0.0.1:8080`); without one answering, the live blocks show
-  their unavailable state and the rest of each page renders.
+  their unavailable state and the rest of each page renders. Without `WEB_FRAGMENT_KEY` (64 hex characters,
+  `docs/settings.md`) the development server renders an object page's around cards in the document; the built
+  server does not start without it.
 
 ## Changing things
 

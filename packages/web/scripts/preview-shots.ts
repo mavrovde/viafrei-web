@@ -16,6 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
+import { TEST_FRAGMENT_KEY } from "../e2e/server.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pkg = join(here, "..");
@@ -39,7 +40,7 @@ async function waitFor(url: string, ms: number): Promise<void> {
 // The cards read viafrei-api's contract mock over HTTP (e2e/api-stand-in.ts): fixture figures.
 const stub = await startApiStandIn();
 const server = spawn(process.execPath, [join(pkg, "dist", "server", "entry.mjs")], {
-  env: { ...process.env, HOST: "127.0.0.1", PORT: String(PORT), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", VIAFREI_API_URL: stub.url },
+  env: { ...process.env, HOST: "127.0.0.1", PORT: String(PORT), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", VIAFREI_API_URL: stub.url, WEB_FRAGMENT_KEY: TEST_FRAGMENT_KEY },
   stdio: "inherit",
 });
 try {
