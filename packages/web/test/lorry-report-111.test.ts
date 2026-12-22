@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { lorryReportRow, parkingRow, percentText, statesPercent } from "../src/blocks/place-cards.js";
+import { numberFormat } from "../src/lib/intl-formats.js";
 import { createApiCache } from "../src/api/cache.js";
 import { SID_ACCEPT, SID_ROUTE, sidFiguresHtml, sidGateHtml, sidRoute } from "../src/lib/sid.js";
 import { SID_CREDIT, SID_FAMILY } from "../e2e/api-world-sid.js";
@@ -77,6 +78,10 @@ describe("after the acceptance: the percentage, the status, the age, the static 
     expect(row).toContain(p.stFilling);
     expect(row).toContain(fill(p.capStatic, { n: 120 }));
     expect(html).toMatch(/<time datetime="2026-12-22T10:55:00\.000Z">[^<]+<\/time>/u);
+    // a capacity in the thousands is grouped as the language groups it ("1.200" in German)
+    const many = textOf(lorryReportRow(lang, site(report("filling", 85), { capacityTruck: 12_000 })));
+    expect(many).toContain(fill(p.capStatic, { n: numberFormat(lang).format(12_000) }));
+    expect(many).not.toContain("12000");
     // nothing derived: 120 spaces at 85 % would be 18 free, and the free words are not used at all
     for (const n of [18, 102, 120, 0]) expect(row, `${lang} ${String(n)}`).not.toContain(fill(p.free, { n }));
     expect(row).not.toContain(fill(p.truck, { n: 120 }) + " ·");

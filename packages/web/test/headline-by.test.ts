@@ -139,14 +139,18 @@ describe("the Land page", () => {
   });
 
   it("two closures of a road without a title keep their own marks in the first block", () => {
-    const keys = (a: Partial<Situation>): (string | undefined)[] => {
-      const r = readOf([sit({ id: "a", ...a }), sit({ id: "b", ...a })]);
+    const keys = (a: Partial<Situation>, b: Partial<Situation> = a): (string | undefined)[] => {
+      const r = readOf([sit({ id: "a", ...a }), sit({ id: "b", ...b })]);
       const roads = [{ road: "A3", closures: 2, jams: 0, warnings: 0, roadworks: 0 }];
       const reads = { roads: { ...r, data: { ...(r.data as object), roads } }, jams: null, weather: null, facts: null } as unknown as StateReads;
       return all(stateFirstHtml("de", "05", reads, NOW), "[data-vf-key]").map((x) => x.attrs["data-vf-key"]);
     };
     expect(new Set(keys({})).size).toBe(2);
     expect(new Set(keys({ headline: "Umleitung", headlineBy: "viafrei" })).size).toBe(2);
+    // an answer without ids: the start tells them apart; with neither there is no mark
+    const from = (t: string): Partial<Situation> => ({ id: "", validity: { from: t, until: null } });
+    expect(keys(from("2026-12-10T00:00:00Z"), from("2026-12-11T00:00:00Z"))).toEqual(["closure|A3||2026-12-10T00:00:00.000Z", "closure|A3||2026-12-11T00:00:00.000Z"]);
+    expect(keys(from(""))).toEqual([]);
     expect(keys({ headline: "A3 | a - b" })).toEqual(["closure|A3|A3 | a - b", "closure|A3|A3 | a - b"]);
   });
 });

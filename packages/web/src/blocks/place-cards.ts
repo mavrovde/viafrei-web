@@ -39,7 +39,7 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, oldWarningsOf, oldWarningsReason, readBlock, showLabel, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
+import { atOf, instant, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, oldWarningsOf, oldWarningsReason, readBlock, showLabel, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -732,7 +732,8 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
   if (reasons.length === 0 && wxLamp !== "green") {
     // the warnings are current and none is listed: another weather source keeps the lamp from green (the road forecast)
     const f = weather.meta.freshness?.find((x) => x.stale === true);
-    const stand = f === undefined || f.dataAsOf === null ? "" : ` · ${fill(mw.page.stand, { t: berlinWhen(lang, new Date(f.dataAsOf), now) })}`;
+    const at = instant(f?.dataAsOf);
+    const stand = at === null ? "" : ` · ${fill(mw.page.stand, { t: berlinWhen(lang, at, now) })}`;
     const source = f?.family.startsWith("dwd_road") === true ? mw.cards.kind.roadweather : mw.cards.kind.weather;
     reasons.push(yellow(f === undefined ? `${source}: ${mw.ampel.sight.word}` : `${source}: ${mw.panels.state.stale}${stand}`, false));
   }
@@ -873,9 +874,8 @@ function hoursOf(s: Readonly<Record<string, unknown>>, now: Date): ForecastHour[
   return arr(s["hours"])
     .filter(isObj)
     .flatMap((h) => {
-      const at = str(h["validAt"]);
-      const run = str(h["runAt"]);
-      return at === null || Date.parse(at) < from ? [] : [{ at: new Date(at), runAt: run === null ? null : new Date(run), rc: num(h["roadCondition"]), ts: num(h["surfaceTempC"]), air: num(h["airTempC"]) }];
+      const at = instant(h["validAt"]);
+      return at === null || at.getTime() < from ? [] : [{ at, runAt: instant(h["runAt"]), rc: num(h["roadCondition"]), ts: num(h["surfaceTempC"]), air: num(h["airTempC"]) }];
     })
     .sort((a, b) => a.at.getTime() - b.at.getTime());
 }
@@ -931,8 +931,8 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
     const level = num(w["level"]);
     const word = level !== null && String(level) in c.warnings.level ? c.warnings.level[String(level) as keyof typeof c.warnings.level] : "";
     const v = isObj(w["validity"]) ? w["validity"] : {};
-    const until = str(v["until"]);
-    const when = until === null ? c.warnings.open : fill(c.warnings.until, { t: berlinWhen(lang, new Date(until), now) });
+    const until = instant(v["until"]);
+    const when = until === null ? c.warnings.open : fill(c.warnings.until, { t: berlinWhen(lang, until, now) });
     // one language per page: the DWD's headline is German and stands on the German page only
     const headline = lang === "de" ? str(w["headline"]) : null;
     return `<li>${headline === null ? "" : `<strong>${nameHtml(headline)}</strong> · `}${esc(word)} · ${esc(when)}</li>`;
@@ -1167,7 +1167,7 @@ export function lorryReportRow(lang: Lang, x: Readonly<Record<string, unknown>>)
   const dist = num(x["distanceM"]);
   const cap = num(x["capacityTruck"]);
   const state = reportWords(lang, p, occ);
-  const parts = [esc(kind), name === null ? "" : nameHtml(name), cap === null || cap <= 0 ? "" : esc(fill(p.capStatic, { n: cap })), state === "" ? "" : `<span class="pcard__state">${esc(state)}</span>`, dist === null ? "" : esc(distanceText(lang, dist))].filter((t) => t !== "");
+  const parts = [esc(kind), name === null ? "" : nameHtml(name), cap === null || cap <= 0 ? "" : esc(fill(p.capStatic, { n: numberFormat(lang).format(cap) })), state === "" ? "" : `<span class="pcard__state">${esc(state)}</span>`, dist === null ? "" : esc(distanceText(lang, dist))].filter((t) => t !== "");
   return `<li>${parts.join(" · ")}${locationMap(lang, x["location"])}</li>`;
 }
 
@@ -1419,8 +1419,8 @@ function baysHtml(lang: Lang, r: BlockRead | null, now: Date): string {
   const n = (k: string): number => num(counts[k]) ?? 0;
   const items = bays.map((b) => {
     const address = bayAddress(b);
-    const at = str(b["messageAt"]);
-    const t = at === null ? null : berlinWhen(lang, new Date(at), now);
+    const at = instant(b["messageAt"]);
+    const t = at === null ? null : berlinWhen(lang, at, now);
     const reserved = str(b["reservedWhen"]);
     // a sensor-less site says its count and times, never free and never "no reading"
     const state =
@@ -2018,10 +2018,10 @@ function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zone
   else verdict = fill(z.zoneReleased, { where, zone: str(rowOf(v["transfer"])?.["name"]) ?? "" });
   const plaque = plaqueHere && isObj(v["plaque"]) && v["plaque"]["from"] === "national_fact" ? ` ${z.zoneGreenFact}` : "";
   const dataDate = str(v["dataDate"]);
-  const readAt = str(v["boundaryReadAt"]);
+  const readAt = instant(v["boundaryReadAt"]);
   let date = "";
   if (dataDate !== null) date = ` ${fill(z.zoneDate, { d: zoneDay(lang, dataDate) })}`;
-  else if (readAt !== null) date = ` ${fill(z.zoneRead, { d: zoneDay(lang, berlinDayOf(new Date(readAt))) })}`;
+  else if (readAt !== null) date = ` ${fill(z.zoneRead, { d: zoneDay(lang, berlinDayOf(readAt)) })}`;
   return esc(verdict + plaque + date);
 }
 

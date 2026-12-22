@@ -30,7 +30,7 @@ import { CELL_DEG, cellKey, isPlaceKey, serverRung } from "../src/location/ladde
 import { clientIp } from "../src/location/client-ip.js";
 import { placeApi } from "./place-api-fake.js";
 import { homePlace } from "../src/location/server.js";
-import { islandRunConfig, islandScript, placeIsland, type IslandConfig, type IslandRunConfig } from "../src/location/island.js";
+import { ISLAND_MAX_CHARS, ISLAND_SPARE_CHARS, islandRunConfig, islandScript, placeIsland, type IslandConfig, type IslandRunConfig } from "../src/location/island.js";
 import { askAgain } from "../src/lib/fragment-retry.js";
 import { minifyInline } from "../scripts/inline-min.js";
 import { islandLabels } from "../src/location/labels.js";
@@ -570,6 +570,14 @@ const run = async (f: Fake, c: IslandConfig): Promise<void> => {
   await flush();
 };
 
+/** Every language's room under the island's budget, printed whole: which language is next to run out is the first question. */
+const spareIsKept = (spare: Readonly<Record<string, number>>): void => {
+  const by = Object.entries(spare).sort((a, b) => a[1] - b[1]);
+  console.info(`island budget, characters to spare: ${by.map(([l, n]) => `${l} ${String(n)}`).join(", ")}`);
+  expect(by).toHaveLength(LIVE_LANGS.length);
+  expect(by.filter(([, n]) => n < ISLAND_SPARE_CHARS)).toEqual([]);
+};
+
 describe("the island, as shipped (src/location/island.ts → the page's inline script)", () => {
   it("is one self-contained expression with no import and no helper the bundler would rename", () => {
     const s = islandScript(cfg({ source: "none", at: null, label: null }));
@@ -583,11 +591,13 @@ describe("the island, as shipped (src/location/island.ts → the page's inline s
     expect(printed.length).toBeLessThan(placeIsland.toString().length * 0.8);
   });
 
-  it("stays inside the island budget (owner 2026-10-12: 20000 characters) with the REAL labels of every language", () => {
+  it("stays inside the island budget (owner 2026-10-12: 20000 characters) with the REAL labels of every language, with room to spare", () => {
+    const spare: Record<string, number> = {};
     for (const lang of LIVE_LANGS) {
       const s = islandScript({ lang, server: { source: "ip", at: "ags:05334002", label: "Alsdorf" }, labels: islandLabels(lang), cell: { lat: 0, lon: 0 } });
-      expect(s.length, `the island budget, ${lang}`).toBeLessThan(20_000);
+      spare[lang] = ISLAND_MAX_CHARS - s.length;
     }
+    spareIsKept(spare);
   });
 
   it("a home load in 'prompt' state never makes the browser ask: no position read, nothing sent, nothing written (v2.0.10, owner 2026-10-13)", async () => {
@@ -1186,9 +1196,10 @@ describe("privacy by construction (#564 § 6)", () => {
   });
   it("the island calls this origin only — four relative routes (#890: the motorway page's around block; #1171: the object lookup), no other fetch", () => {
     const s = readFileSync(join(LOC, "island.ts"), "utf8");
-    expect([...s.matchAll(/\.fetch\(\s*(?:A \? "([^"]+)" : )?"([^"]+)"/g)].flatMap((m) => [m[1], m[2]]).filter((x) => x !== undefined).sort()).toEqual(["/fragment/motorway-around", "/fragment/place", "/fragment/spot", "/fragment/suggest"]);
-    expect(s).not.toMatch(/\.fetch\(\s*[^"A\s]/);
-    expect(s).not.toMatch(/\.fetch\(\s*`/);
+    // one ask, a POST without credentials, its address the caller's; and every caller names a route of this origin
+    expect([...s.matchAll(/\bfetch\b[^\n]*/g)].map((m) => m[0]).filter((x) => /\bfetch\(/.test(x))).toEqual(['fetch(url, { method: "POST", headers: { accept: "text/html", "content-type": "application/json" }, body, credentials: "omit" });']);
+    expect([...s.matchAll(/\bpost\(\s*(?:A \? "([^"]+)" : )?"([^"]+)"/g)].flatMap((m) => [m[1], m[2]]).filter((x) => x !== undefined).sort()).toEqual(["/fragment/motorway-around", "/fragment/place", "/fragment/spot", "/fragment/suggest"]);
+    expect(s).not.toMatch(/\bpost\(\s*[^"A\s]/);
   });
   it("review 2.3.8 (dbip_city_lite): the island never hides the DB-IP credit — it stays wherever the lookup ran", () => {
     expect(islandScript(cfg({ source: "ip", at: "ags:05315000", label: "Köln" }))).not.toContain("placebar__credit");
@@ -1918,11 +1929,13 @@ describe("the island on a motorway page (#890: the same ladder, asking for 'arou
     expect(f.pos.at(-1)).toBe(true);
   });
 
-  it("stays inside the island budget with the around configuration", () => {
+  it("stays inside the island budget with the around configuration, with room to spare", () => {
+    const spare: Record<string, number> = {};
     for (const lang of LIVE_LANGS) {
       const s = islandScript({ lang, server: { source: "ip", at: "pt:51.31,9.4875", label: "A7 · Kassel" }, labels: islandLabels(lang), cell: { lat: 0, lon: 0 }, around: { road: "A7", r: 25 } });
-      expect(s.length, `the island budget, ${lang}`).toBeLessThan(20_000);
+      spare[lang] = ISLAND_MAX_CHARS - s.length;
     }
+    spareIsKept(spare);
   });
 });
 
@@ -2904,7 +2917,7 @@ describe("#1171 'use my location' at a station, a fuel station, a charging site 
     expect(others(f)).not.toContain(String(LON));
     expect([...f.replaced, ...f.assigned].join(" ")).not.toContain(String(LAT));
     const src = readFileSync(join(LOC, "island.ts"), "utf8");
-    expect(src).toMatch(/w\.fetch\("\/fragment\/spot", \{ method: "POST", [^}]*\}, body: JSON\.stringify\(\{ lat, lon, acc, lang: cfg\.lang \}\)/);
+    expect(src).toMatch(/\bpost\("\/fragment\/spot", JSON\.stringify\(\{ lat, lon, acc, lang: cfg\.lang \}\)\)/);
   });
 
   it("no match (204): the cell's cards, as before, and nothing opens (AC 2)", async () => {

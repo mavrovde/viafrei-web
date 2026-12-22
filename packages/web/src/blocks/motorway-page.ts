@@ -26,7 +26,7 @@ import type { Lang } from "../site/pages.js";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
-import { atOf, berlinWhen, contextOf, creditsOf, DWD_WARNINGS_FAMILY, oldWarningsOf, oldWarningsReason, lampOn, readBlock, sourcesFoot, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, instant, berlinWhen, contextOf, creditsOf, DWD_WARNINGS_FAMILY, oldWarningsOf, oldWarningsReason, lampOn, readBlock, sourcesFoot, staleSourcesHtml, type BlockRead } from "./common.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { NO_CHARGING_FILTER, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
@@ -178,8 +178,7 @@ function weatherSightOf(lang: Lang, d: Conditions, now: Date): string | null {
   if (!isObj(w)) return null;
   const c = BLOCKS_COPY[lang].mw;
   if (w["state"] !== "stale") return `${c.cards.kind.weather}: ${c.ampel.sight.word}`;
-  const at = arr(d.sourceStamps).filter(isObj).find((s) => s["family"] === DWD_WARNINGS_FAMILY)?.["lastCheckedAt"];
-  return oldWarningsReason(lang, typeof at === "string" ? new Date(at) : null, now);
+  return oldWarningsReason(lang, instant(arr(d.sourceStamps).filter(isObj).find((s) => s["family"] === DWD_WARNINGS_FAMILY)?.["lastCheckedAt"]), now);
 }
 
 /** The Ampel: the road's lamp, its reasons grouped by code (the API counts them), the scope line. */
@@ -377,7 +376,8 @@ function plannedRow(lang: Lang, x: RoadStatusItem, i: number, now: Date): string
   if (s.position?.junctionFrom != null) return `<li id="mw-p${String(i)}">${entryHtml(lang, { situation: s, sources: [], wordingHidden: true }, now)}</li>`;
   const parts = [plannedWhat(lang, x)];
   if ((x.subtitle ?? "") !== "") parts.push(nameHtml(x.subtitle ?? ""));
-  if (x.from !== null) parts.push(esc(fill(BLOCKS_COPY[lang].mw.planned.from, { t: berlinWhen(lang, new Date(x.from), now) })));
+  const from = instant(x.from);
+  if (from !== null) parts.push(esc(fill(BLOCKS_COPY[lang].mw.planned.from, { t: berlinWhen(lang, from, now) })));
   return `<li id="mw-p${String(i)}">${parts.join(" · ")}${mapPart(lang, x.lat, x.lon)}</li>`;
 }
 
@@ -526,7 +526,8 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
       : `<ul class="pcard__list motorway__list motorway__warnings">${rows
           .map((w, i) => {
             const level = c.warnLevel[w.level] ?? "";
-            const until = w.until === null ? "" : ` · —${esc(berlinWhen(lang, new Date(w.until), now))}`;
+            const end = instant(w.until);
+            const until = end === null ? "" : ` · —${esc(berlinWhen(lang, end, now))}`;
             const stretch = w.stretch === null ? "" : ` · ${esc(fill(c.weather.stretch, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => junctionNameHtml(lang, w.stretch!.from.name)).replace("\u0000b", () => junctionNameHtml(lang, w.stretch!.to.name))}`;
             const more = w.description === null ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(c.warnDetails)}</summary><div class="pcard__morebody"><p class="pcard__official" lang="de">${esc(w.description)}</p></div></details>`;
             return `<li id="mw-w${String(i)}"><span class="pcard__official" lang="de">${esc(w.headline)}</span>${level === "" ? "" : ` · <strong>${esc(level)}</strong>`}${until}${stretch}${more}</li>`;
@@ -548,20 +549,21 @@ export function roadWeatherCard(lang: Lang, r: BlockRead | null, now: Date): str
   // each station with its next hour; a station without one is left out
   const rows = (arr(d["stations"]).filter(isObj) as unknown as readonly RoadWeather[]).flatMap((s) => {
     const h = arr(s.hours)[0] as RoadWeather["hours"][number] | undefined;
-    return h === undefined ? [] : [{ s, h }];
+    const next = instant(h?.validAt);
+    return h === undefined || next === null ? [] : [{ s, h, next }];
   });
   if (rows.length === 0) return "";
   const num = (v: number): string => numberFormat(lang, { maximumFractionDigits: 1 }).format(v).replace(/^-/, "−");
-  const run = textOrNull(d["runAt"]) ?? rows[0]?.h.runAt;
+  const run = instant(textOrNull(d["runAt"]) ?? rows[0]?.h.runAt);
   const stale = d["stale"] === true ? `${esc(c.stale)} ` : "";
-  const note = run === undefined ? "" : `<p class="motorway__note">${stale}${esc(fill(c.head, { t: berlinWhen(lang, new Date(run), now) }))}</p>`;
-  const items = rows.map(({ s, h }, i) => {
+  const note = run === null ? "" : `<p class="motorway__note">${stale}${esc(fill(c.head, { t: berlinWhen(lang, run, now) }))}</p>`;
+  const items = rows.map(({ s, h, next }, i) => {
     const cls = h.roadCondition === null ? c.clsNone : (c.cls[h.roadCondition] ?? c.clsNone);
     const temp = h.surfaceTempC === null ? c.tempNone : fill(c.temp, { v: num(h.surfaceTempC) });
     const air = h.airTempC === null ? "" : ` · ${esc(fill(c.air, { v: num(h.airTempC) }))}`;
     const seg = s.segmentType === 2 ? c.segment.bridge : c.segment.road;
     const at = s.junction === null ? "" : `, ${esc(BLOCKS_COPY[lang].mw.parking.at.replace("{junction}", "\u0000"))}`.replace("\u0000", () => junctionNameHtml(lang, s.junction!.name));
-    return `<li id="mw-rw${String(i)}">${junctionNameHtml(lang, s.name)} (${esc(seg)}${at}) · ${esc(fill(c.next, { t: berlinWhen(lang, new Date(h.validAt), now), cls, temp }))}${air}${isObj(s.location) && typeof s.location.lat === "number" && typeof s.location.lon === "number" ? mapPart(lang, s.location.lat, s.location.lon) : ""}</li>`;
+    return `<li id="mw-rw${String(i)}">${junctionNameHtml(lang, s.name)} (${esc(seg)}${at}) · ${esc(fill(c.next, { t: berlinWhen(lang, next, now), cls, temp }))}${air}${isObj(s.location) && typeof s.location.lat === "number" && typeof s.location.lon === "number" ? mapPart(lang, s.location.lat, s.location.lon) : ""}</li>`;
   });
   return cardHtml(lang, "roadweather", BLOCKS_COPY[lang].mw.cards.kind.roadweather, rows.length, freshHtml(lang, r, now), note + listHtml(items) + staleOf(lang, r), { foot: `<p class="motorway__note">${esc(c.slipNote)} ${esc(c.point)}</p>` });
 }

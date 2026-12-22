@@ -73,6 +73,22 @@ describe("the line", () => {
     expect(staleHtml("de", answer([A], [old("source_a")]), NOW)).toBe("");
   });
 
+  it("a time that is no date is left out, and never fails the card", () => {
+    const word = BLOCKS_COPY.de.mw.panels.state.stale;
+    expect(lines(staleSourcesHtml("de", answer([A], [old("source_a", "soon")]), [A]))).toEqual([word]);
+    const r = answer([A], [], true);
+    expect(lines(staleHtml("de", { ...r, meta: { ...r.meta, asOf: null, generatedAt: "soon" } } as BlockRead, NOW))).toEqual([word]);
+  });
+
+  it("a copy kept across midnight says the date, not a clock time that reads as today's", () => {
+    // generated yesterday at 23:50 in Berlin, kept for nine hours: "06:35" of that day is yesterday's
+    const kept = { ...answer([A], [old("source_a", "2026-12-21T05:35:00Z")], true), heldMs: 9 * 3_600_000 };
+    const r: BlockRead = { ...kept, meta: { ...kept.meta, generatedAt: "2026-12-21T22:50:00Z" } };
+    expect(lines(staleSourcesHtml("de", r, [A]))).toEqual([lineAt("de", "2026-12-21T05:35:00Z")]);
+    expect(lineAt("de", "2026-12-21T05:35:00Z")).toContain("21. Dez.");
+    expect(lines(staleSourcesHtml("de", { ...r, heldMs: 0 }, [A]))[0]).not.toContain("21. Dez.");
+  });
+
   it("stands in view before the credits, never behind the sources' disclosure", () => {
     const r = answer([A, B], [old("source_b"), live("source_a")]);
     const foot = creditsFor("de", r, new Set(["source_a", "source_b"]));

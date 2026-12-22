@@ -83,6 +83,12 @@ export function shownOccupancy(x: Readonly<Record<string, unknown>>): Record<str
   return x["termsRequired"] === true || typeof o !== "object" || o === null || Array.isArray(o) ? null : (o as Record<string, unknown>);
 }
 
+/** An instant of an answer; null when it is absent or no date, so a malformed one is left out and never fails the page (a formatter throws on it). */
+export function instant(v: unknown): Date | null {
+  const ms = typeof v === "string" ? Date.parse(v) : Number.NaN;
+  return Number.isNaN(ms) ? null : new Date(ms);
+}
+
 /** The main app's `berlinWhen`: the Berlin clock time today, else the short date with it (and the year when another). */
 export function berlinWhen(lang: Lang, d: Date, now: Date): string {
   const day = berlinDayOf;
@@ -112,8 +118,7 @@ export const DWD_WARNINGS_FAMILY = "dwd_warnings";
 export function oldWarningsOf(r: BlockRead): { readonly at: Date | null } | null {
   const f = r.meta.freshness?.find((x) => x.family === DWD_WARNINGS_FAMILY);
   if (f?.stale !== true && !r.stale) return null;
-  const at = f === undefined ? r.meta.generatedAt : f.dataAsOf;
-  return { at: at === null || Number.isNaN(Date.parse(at)) ? null : new Date(at) };
+  return { at: instant(f === undefined ? r.meta.generatedAt : f.dataAsOf) };
 }
 
 const STALE_OPEN = '<p class="pcard__note fresh fresh--stale">';
@@ -130,28 +135,29 @@ export function staleNote(lang: Lang, at: Date | null, now: Date, source: string
 
 /** The line of an answer that is the site's own copy kept past its life, because the API did not answer again; "" for a current one. */
 export function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
-  return r.stale ? staleNote(lang, new Date(standOf(r.meta)?.at ?? r.meta.generatedAt), now) : "";
+  return r.stale ? staleNote(lang, instant(standOf(r.meta)?.at ?? r.meta.generatedAt), now) : "";
 }
 
 /**
  * The lines of the sources a card shows (`shown`) whose data the API calls old (`meta.freshness`, its own threshold per
  * source): one per publisher, its oldest instant, named only where the card shows more than one publisher. The rows
- * stay: a closure left out would be worse than one that may be over. "" when every source is current.
+ * stay: a closure left out would be worse than one that may be over. "" when every source is current. Its "today" is
+ * the page's (`atOf`: the answer's time and how long it was kept), so a copy kept across midnight says the date.
  */
 export function staleSourcesHtml(lang: Lang, r: BlockRead, shown: readonly Attribution[]): string {
-  const old = new Map((r.meta.freshness ?? []).filter((f) => f.stale === true).map((f) => [f.family, f.dataAsOf]));
+  const old = new Map((r.meta.freshness ?? []).filter((f) => f.stale === true).map((f) => [f.family, instant(f.dataAsOf)]));
   if (old.size === 0) return "";
   const nameOf = (a: Attribution): string => shortSource(a.text) || a.text;
-  const byName = new Map<string, string | null>();
+  const byName = new Map<string, Date | null>();
   for (const a of shown) {
     const at = old.get(a.family);
     if (at === undefined) continue;
     const name = nameOf(a);
     const seen = byName.get(name);
-    if (seen === undefined || (at !== null && seen !== null && Date.parse(at) < Date.parse(seen))) byName.set(name, at);
+    if (seen === undefined || (at !== null && seen !== null && at.getTime() < seen.getTime())) byName.set(name, at);
   }
   const mixed = new Set(shown.map(nameOf)).size > 1;
-  return [...byName].map(([name, at]) => staleNote(lang, at === null || Number.isNaN(Date.parse(at)) ? null : new Date(at), atOf(r), mixed ? name : null)).join("");
+  return [...byName].map(([name, at]) => staleNote(lang, at, atOf(r), mixed ? name : null)).join("");
 }
 
 /** The sources a motorway lamp is judged by: an old one gives no "green". */

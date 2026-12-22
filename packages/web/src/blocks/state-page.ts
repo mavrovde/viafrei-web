@@ -216,8 +216,12 @@ const whenOf = (lang: Lang, r: BlockRead, now: Date): string => {
 };
 const standOf = (lang: Lang, r: BlockRead, now: Date): string => fill(BLOCKS_COPY[lang].state.stand, { t: whenOf(lang, r, now) });
 
-/** An item's key of the "since your last visit" marks: a report without its publisher's title is told by its id, never by a word many share. */
-const topKey = (severity: string, s: Sit): string => `${severity}|${s.road}|${s.headline ?? s.id}`;
+/** An item's key of the "since your last visit" marks: a report without its publisher's title is told by its id and start, never by a word many share; null (no mark) when it has neither. */
+function topKey(severity: string, s: Sit): string | null {
+  const untitled = s.id === "" && s.since === null ? null : `${s.id}|${s.since?.toISOString() ?? ""}`;
+  const name = s.headline ?? untitled;
+  return name === null ? null : `${severity}|${s.road}|${name}`;
+}
 
 /** The top items of the roads: the Autobahn closures, the longest jams with their delay, the first roadworks. */
 function roadTopItems(lang: Lang, reads: StateReads, now: Date): TopItem[] {

@@ -142,6 +142,22 @@ describe("old weather data with no known instant", () => {
     expect(text(one(html, "#pcard-warnings"))).toContain(BLOCKS_COPY.de.state.weatherStale);
     expect(first(one(html, "#pcard-warnings"), ".fresh--live")).toBeNull();
   });
+  it("a time that is no date is left out of the reason, the card and the forecast: the page renders", () => {
+    const c = BLOCKS_COPY.de;
+    const bad = "2026-13-45T99:00:00Z";
+    // the road forecast's reason under current warnings
+    const forecast = cards("de", weather("amber", [], [fresh("dwd_warnings", false), fresh("dwd_road_forecast", true, bad)]));
+    expect(reasons(forecast, "#place-ampel")).toEqual([`${c.mw.cards.kind.roadweather}: ${c.mw.panels.state.stale}`]);
+    expect(reasons(cards("de", weather("amber", [], [fresh("dwd_warnings", true, bad)])), "#place-ampel")).toEqual([`${c.mw.cards.kind.weather}: ${c.mw.panels.state.stale}`]);
+    // the motorway's last check
+    const d = { lamp: "amber", lampReasons: [{ reason: "limited_sight", lamp: "amber", count: 1 }], situations: [], roadWide: null, roadStatus: null, sight: [{ group: "weather", state: "stale" }], sourceStamps: [{ family: "dwd_warnings", lastCheckedAt: bad }] };
+    const ampel = ampelHtml("de", "A3", d as unknown as Parameters<typeof ampelHtml>[2], read("getMotorwayConditions", {}, []), NOW);
+    expect(reasons(ampel, "#motorway-ampel")).toEqual([`${c.mw.cards.kind.weather}: ${c.mw.panels.state.stale}`]);
+    // a warning's own end
+    const endless = { ...WARNING, validity: { from: SINCE, until: bad } };
+    expect(text(one(cards("de", weather("amber", [endless], CURRENT)), "#pcard-warnings"))).toContain(c.place.warnings.open);
+    expect(text(motorwayWeather("de", read("getMotorwayConditions", { warnings: [{ warning: endless, stretch: null }] }, CURRENT), NOW))).toContain("FROST");
+  });
   it("the assistant's example says no 'none in force' of old warnings", () => {
     expect(weatherAsk(w)).toBeNull();
     expect(weatherAsk(weather("green", [], CURRENT))?.projection.variant).toBe("none");
