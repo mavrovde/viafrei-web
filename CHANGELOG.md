@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.19.1](https://github.com/mavrovde/viafrei-web/compare/v0.19.0...v0.19.1) (2026-12-22)
+
+
+### Fixed
+
+* **release:** the cards-later note says scripts in the five non-Latin languages; Datenschutz baselines carry the lorry-terms section ([#288](https://github.com/mavrovde/viafrei-web/issues/288)) ([fe91399](https://github.com/mavrovde/viafrei-web/commit/fe9139999be3a2cf207500e5cda0b7d831f90adb))
+
 ## [0.19.0](https://github.com/mavrovde/viafrei-web/compare/v0.18.0...v0.19.0) (2026-12-22)
 
 
