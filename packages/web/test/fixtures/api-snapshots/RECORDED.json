@@ -71,5 +71,26 @@
     "listStopBoards": "/v1/stop-boards?at=50.9413,6.9583",
     "listTransitDisruptions": "/v1/transit-disruptions?area=05315",
     "resolvePlace": "/v1/places/resolve?q=K%C3%B6ln"
+  },
+  "operations": {
+    "listSources": {
+      "recordedAt": "2026-12-22T07:22:31Z",
+      "recorderVersion": 1,
+      "apiVersion": "2.19.0",
+      "contractVersion": "0.3",
+      "applied": [
+        "private-person-family-pseudonymous: 4 private person family key(s) pseudonymous"
+      ]
+    }
+  },
+  "rules": {
+    "fuel-rows-synthetic": "Owner 2026-12-02: no recorded fuel datum in any repository (Tankerkönig, CC BY 4.0, prices are the provider's mass data). Every Tankerkönig row is written over: an invented id, name, brand, address and slug, a round point, made-up prices in whole cents; a Tankerkönig figure without a row (a cheapest or median price) is made up the same way. The frame, the field shapes, the times and the OpenStreetMap fuel rows stand.",
+    "restricted-road-text-synthetic": "Ruling 2026-12-02: the Autobahn GmbH open API (family autobahn, and the motorway's live events) and the classes ald_14d, roadworks_akd and routing_bab may not be republished as recorded. Every word of such a row is written over (headlines, descriptions, subtitles, titles, names, places, junctions, direction words) and its ids become beispiel-NNN, the same id in every file; the counts, kinds, severities, roads, points, times and a DATEX code stand, and so does the gazetteer town of the row's point.",
+    "departures-live-synthetic": "Ruling 2026-12-02: a departure's live state (DB Timetables, the GTFS-RT and SIRI feeds) is not kept as recorded. Every row with a forecast gets its delay from the fixed pattern 0, 6, 2, 1, 7, 3 minutes and its expected time from the planned time plus that delay; a row without a forecast has no expected time; as many rows are cancelled as were recorded, the last of the board. The timetable fields stand.",
+    "punctuality-national-and-ten-cities": "Ruling 2026-12-02: of the area punctuality (derived from the regional GTFS-RT feeds) the corpus keeps the national row and at most ten cities; the Länder and every other area are cut.",
+    "osm-under-100-features": "Ruling 2026-12-02: the corpus holds fewer than 100 OpenStreetMap features in all, so it stays an insubstantial extract under the ODbL (the NOTICE still credits OpenStreetMap). Cut: the amenities near a car park to the first 1 of each, the OpenStreetMap car parks around a point to the first 5.",
+    "no-lorry-parking-occupancy": "The Toll Collect SID terms (and the owner's decision 11 of 2026-12-01): lorry-parking occupancy is shown only after a person accepts the terms, and is never recorded. The recorder asks without accepting; should an answer carry such a figure all the same, it is removed. The Bosch parking families' own occupancy stands.",
+    "no-contact-data-no-credential": "A public repository: no e-mail address, no IP address and no credential in a recorded file. The API's answers carry none today; an answer that does is refused, not edited.",
+    "private-person-family-pseudonymous": "Steward rule P1 and the owner's rule for public repositories: a private person's name never appears on a public surface. A family whose publisher the register gives as a private person carries that person's name in its key; the key is written over with a pseudonymous one (afir_privatperson_N, with the feed's _stat or _dyn) wherever it occurs: a row, a credit or freshness line, an id, an object key, a request. The family is found by its publisher value, never by a list of names."
   }
 }
