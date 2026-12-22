@@ -2,7 +2,22 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.19.0](https://github.com/mavrovde/viafrei-web/compare/v0.18.0...v0.19.0) (2026-12-22)
+
+
+### Added
+
+* **sitemaps:** charging and fuel page sitemaps, de and en; stop pages keep their indexing and get no sitemap yet ([#280](https://github.com/mavrovde/viafrei-web/issues/280)) ([1f236ef](https://github.com/mavrovde/viafrei-web/commit/1f236efdc3d88ac711af7ae066832184c6d55713))
+* the lorry-parking terms are asked once, remembered in the browser, with the licence notice beside every figure ([#285](https://github.com/mavrovde/viafrei-web/issues/285)) ([5a2c0d5](https://github.com/mavrovde/viafrei-web/commit/5a2c0d5d93ffb42844c47207648c5a2e76294c68))
+
+
+### Fixed
+
+* the browser suite and budget measure the page a person ends with; the frames say they need JavaScript ([#284](https://github.com/mavrovde/viafrei-web/issues/284)) ([edd9e39](https://github.com/mavrovde/viafrei-web/commit/edd9e39d150e9d1805ff48ff070e743bf2f642bb))
+
 ## [0.18.0](https://github.com/mavrovde/viafrei-web/compare/v0.17.5...v0.18.0) (2026-12-21)
+
+Never published: its release run failed in the browser suite, so no image carries this tag. 0.19.0 is the first image with these changes.
 
 
 ### Added
