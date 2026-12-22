@@ -15,8 +15,7 @@
  *
  * Each row carries its anchor (`mw-pk<i>`, `mw-ch<i>`), the map's marks link to it. Pure; every value is escaped here.
  */
-import { SETTINGS } from "../lib/settings.js";
-import { pagedRows } from "../lib/card-rows.js";
+import { PAGE_ROWS, pagedRows, phonePage } from "../lib/card-rows.js";
 import { esc, mapPoint, osmMapLink, raw } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
@@ -46,15 +45,17 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const pointOf = (v: unknown): { readonly lat: number; readonly lon: number } | null => (isObj(v) && num(v["lat"]) !== null && num(v["lon"]) !== null ? { lat: v["lat"] as number, lon: v["lon"] as number } : null);
 
-/** The most rows a list shows before the rest folds behind "Show all N" (today's `CARD_FIRST`, the card page size). */
-export const CARD_FIRST = SETTINGS.motorwayCardPageSize;
+/** The most rows a list shows before the rest folds behind "Show all N": every list's first page (`WEB_FOLD_CARD_ROWS`). */
+export const CARD_FIRST = PAGE_ROWS;
 
 /** Today's `listWithMore`: the first rows, the rest behind a `<details>` that opens with no script. */
 export function listMore(lang: Lang, lis: readonly string[], first = CARD_FIRST, cls: string | null = null): string {
   // `cls`: a card's second list (OpenStreetMap's rows) in a list of its own class, which the card pager never reads as the card's
   const ul = (rows: readonly string[]): string => (cls === null ? listHtml(rows) : `<ul class="${cls}">${rows.join("")}</ul>`);
-  if (lis.length <= first) return ul(lis);
-  return `${ul(lis.slice(0, first))}<details class="pcard__more mwk__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: lis.length }))}</summary><div class="pcard__morebody">${ul(lis.slice(first))}</div></details>`;
+  // a card's own list gets a phone's page from the pager (`pageCard`), which reads its rows again
+  const page = cls === null ? { rows: lis.slice(0, first).join(""), fold: "" } : phonePage(lang, lis.slice(0, first), lis.length > first);
+  if (lis.length <= first) return ul([page.rows]) + page.fold;
+  return `${ul([page.rows])}<details class="pcard__more mwk__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: lis.length }))}</summary><div class="pcard__morebody">${ul(lis.slice(first))}</div></details>`;
 }
 
 /** The junction nearest a point (a parking row names none): the road's own junction list, flat-earth distance. */

@@ -22,7 +22,8 @@
  * (`pcard__ask`, the digest's `card()` words), the cards an assistant can also watch a second line, then the "only with
  * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
-import { hasRows, PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
+import { packed } from "../lib/card-pack.js";
+import { hasRows, markedRows, PAGE_ROWS, pagedRows, phoneFold, PHONE_ROWS } from "../lib/card-rows.js";
 import { amenitiesHtml, amenityChipsHtml } from "./parking-amenities.js";
 import { foldRoadSites, siteSituation } from "../lib/road-sites.js";
 import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
@@ -626,15 +627,18 @@ export const speedNoticeHtml = (text: string): string => esc(text).replace("OLG 
  */
 const REST_OPEN = /<!--pcard-rest:(\d+):([a-z_]+)-->/gu;
 const REST_CLOSE = "<!--/pcard-rest--></ul>";
+/** Where a list of one page takes a phone's own line (`WEB_FOLD_CARD_ROWS_PHONE`). */
+const PHONE_MARK = /<!--pcard-ph:(\d+)-->/gu;
 const list = (rows: readonly string[], name: string, first: number = PAGE_ROWS): string =>
-  rows.length <= first ? `<ul class="pcard__list">${rows.join("")}</ul>` : `<ul class="pcard__list">${rows.slice(0, first).join("")}<!--pcard-rest:${String(rows.length)}:${name}-->${rows.slice(first).join("")}${REST_CLOSE}`;
+  rows.length <= first ? `<ul class="pcard__list">${markedRows(rows, first)}</ul>${PHONE_ROWS < 1 || rows.length <= PHONE_ROWS ? "" : `<!--pcard-ph:${String(rows.length)}-->`}` : `<ul class="pcard__list">${markedRows(rows.slice(0, first), first)}<!--pcard-rest:${String(rows.length)}:${name}-->${rows.slice(first).join("")}${REST_CLOSE}`;
 /** A card's own list: `fold` on a Gemeinde's cards. */
 const cardList = (rows: readonly string[], fold: boolean): string => list(rows, "rows", fold ? SECTION_ROWS : PAGE_ROWS);
 /** The card's lists split at their marks: the first rows, then "alle N anzeigen" over the rest (0.11.7's `pcard__rest`). */
 const rowsSplit = (lang: Lang, id: PlaceCardId, html: string): string =>
   html
     .replace(REST_OPEN, (_m, n: string, name: string) => `</ul><details class="pcard__more pcard__rest"><summary class="pcard__moresum" aria-controls="pcard-${id}-${name}-rest">${esc(fill(PAGE_HEAD_COPY[lang].showAll, { n }))}</summary><div class="pcard__morebody"><ul class="pcard__list" id="pcard-${id}-${name}-rest">`)
-    .replaceAll(REST_CLOSE, "</ul></div></details>");
+    .replaceAll(REST_CLOSE, "</ul></div></details>")
+    .replace(PHONE_MARK, (_m, n: string) => phoneFold(lang, Number(n)));
 const ring = (lang: Lang, m: number): string => distanceText(lang, m);
 
 /** The card's error sentence: the API did not answer, or its answer does not hold. Nothing was shown, so no credit. */
@@ -2226,7 +2230,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const open = o.open ?? CARDS_OPEN;
   let shown = 0;
   const jumps: { id: PlaceCardId; title: string; html: string }[] = [];
-  const body = PLACE_CARD_ORDER.map((id) => {
+  const bodies = PLACE_CARD_ORDER.map((id) => {
     const html = withFresh(townOwns(id) && reads.townRead !== undefined ? withPlaceChip(lang, id, cards[id](), reads.townRead.label, placePath(lang, reads.townRead.slug)) : withPlaceChip(lang, id, cards[id](), o.label, chipHref), cardFreshHtml(lang, id, reads, o.now)).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label));
     if (!html.startsWith("<article")) return html;
     jumps.push({ id, title: c.title[id], html });
@@ -2236,7 +2240,10 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     // badge (a line's, a stop's), or its count stands in the first block's jump links (FS4)
     const outside = html.startsWith(`<article class="pcard pcard--attention"`) || ampel.includes(`href="#pcard-${id}"`) || BADGE_CLASS.test(html) || (o.slug !== null && (rowsCountOf(html) ?? 0) > 0);
     return foldCard(lang, id, c.title[id], html, outside);
-  }).join("");
+  }).filter((x) => x !== "");
+  // the stops with their departure boards take the full width, and so does the card before them (`site.css`, `.pcard__board`)
+  const board = (i: number): boolean => bodies[i]?.includes("pcard__board") ?? false;
+  const body = packed(bodies, (i) => board(i) || board(i + 1));
   return (
     `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, placeAmpelReason(lang, reads.roads, reads.weather, o.now), reads.roads, jumps, o.now, reads.at ?? null)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
     ampel +

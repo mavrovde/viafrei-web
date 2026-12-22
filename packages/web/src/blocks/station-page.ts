@@ -15,7 +15,7 @@
  * so in its card; nothing is guessed. No fuel datum is read here: the place cards of the station's point
  * (`placeCardsArea`) keep the fuel card the person-gated fragment.
  */
-import { pagedBody, PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
+import { pagedBody, PAGE_ROWS, pagedRows, phonePage, PHONE_ROWS } from "../lib/card-rows.js";
 import { esc, LAND_KEYS, landNameOf, PAGE_HEAD_COPY } from "@viafrei/design";
 import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
@@ -81,7 +81,8 @@ export function aroundListHtml(lang: Lang, items: readonly string[]): string {
   const open = items.slice(0, STATION_AROUND_ROWS);
   const rest = items.slice(STATION_AROUND_ROWS);
   const fold = rest.length === 0 ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: items.length }))}</summary><ul class="pcard__list">${rest.join("")}</ul></details>`;
-  return `<ul class="pcard__list">${open.join("")}</ul>${fold}`;
+  const page = phonePage(lang, open, rest.length > 0);
+  return `<ul class="pcard__list">${page.rows}</ul>${fold}${page.fold}`;
 }
 /** The charging sites one read asks within that ring: the API's most, so the filter bar counts the whole circle. */
 export const STATION_CHARGING_CIRCLE = 100;
@@ -864,7 +865,7 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
     working.length === 0
       ? ""
       : `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: `${String(working.length)} ${l.platformLift.ok}` }))}</summary><div class="pcard__morebody">${list(working)}</div></details>`;
-  const body = leadP(fill(l.liftsLead, { n: total })) + (open.length === 0 ? "" : pagedRows(lang, open.map(item), '<ul class="stpage__list stlive__lifts">', Math.max(PAGE_ROWS, broken.length), "station-lifts-rest")) + fold + staleHtml(lang, r, now);
+  const body = leadP(fill(l.liftsLead, { n: total })) + (open.length === 0 ? "" : pagedRows(lang, open.map(item), '<ul class="stpage__list stlive__lifts">', Math.max(PAGE_ROWS, broken.length), "station-lifts-rest", PHONE_ROWS < 1 ? 0 : Math.max(PHONE_ROWS, broken.length))) + fold + staleHtml(lang, r, now);
   return card(lang, "lifts", l.liftsTitle, body, footOf(lang, r, rows.map((x) => x["sourceFamily"])), out > 0, headSign(lang, r, now));
 }
 

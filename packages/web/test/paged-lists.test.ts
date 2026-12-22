@@ -6,11 +6,11 @@
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { FOLD_UNRULED_CREDITS } from "@viafrei/design";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { LONGEST, WHOLE_LISTS } from "../e2e/page-list.js";
-import { pagedBody, pagedRows, PAGE_ROWS } from "../src/lib/card-rows.js";
+import { markedRows, pagedBody, pagedRows, PAGE_ROWS, phonePage } from "../src/lib/card-rows.js";
 
 const li = (n: number, inner = ""): string[] => Array.from({ length: n }, (_, i) => `<li>${String(i + 1)}${inner}</li>`);
 const classes = (e: El): string[] => (e.attrs["class"] ?? "").split(/\s+/u);
@@ -78,6 +78,59 @@ describe("a list's next pages (`pagedRows`, `pagedBody`)", () => {
     expect(first(t.fold, "summary")!.attrs["aria-controls"]).toBe("rest");
     expect(readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8")).toContain(":has(+ .pcard__more--rows:not([open])):not(:has(.pcard__rest:target, .pcard__rest :target)) .pcard__rest { display: none; }");
     expect(pagedBody("en", li(PAGE_ROWS), "rest").fold).toBe("");
+  });
+});
+
+describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
+  const phoneRows = (html: string): string[] => all(html, "li.pcard__ph").map((x) => text(x));
+  it("not set (0): the desktop's, and not a byte more", () => {
+    expect(phonePage("de", li(4), false, 0)).toEqual({ rows: li(4).join(""), fold: "" });
+    expect(markedRows(li(4), 5, 0)).toBe(li(4).join(""));
+    expect(pagedRows("de", li(4), "<ul>", 5, undefined, 0)).toBe(`<ul>${li(4).join("")}</ul>`);
+  });
+  it("a longer list: the rows between a phone's page and the desktop's are marked, and the list's one line opens both", () => {
+    const html = pagedRows("de", li(8), "<ul>", 5, undefined, 2);
+    expect(phoneRows(html)).toEqual(["3", "4", "5"]);
+    expect(all(html, "details")).toHaveLength(1);
+    expect(text(first(html, "summary")!)).toBe("alle 8 anzeigen");
+  });
+  it("a list of one page on a desktop: a line of its own, for a phone alone", () => {
+    const html = pagedRows("de", li(4), "<ul>", 5, undefined, 1);
+    expect(phoneRows(html)).toEqual(["2", "3", "4"]);
+    expect(text(first(html, "details.pcard__more--ph summary")!)).toBe("alle 4 anzeigen");
+    expect(pagedRows("de", li(1), "<ul>", 5, undefined, 1)).toBe("<ul><li>1</li></ul>");
+  });
+  it("a row that has a class keeps it", () => {
+    expect(markedRows(['<li id="a" class="x">1</li>', '<li class="y">2</li>', "<li>3</li>"], 2, 1)).toBe('<li id="a" class="x">1</li><li class="pcard__ph y">2</li><li class="pcard__rest">3</li>');
+  });
+  it("only a phone hides them, on the screen, while the line is closed, no row the address names and no filter chip is set", () => {
+    const css = readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8");
+    const at = css.indexOf("> .pcard__ph { display: none; }");
+    expect(at).toBeGreaterThan(-1);
+    const rule = css.slice(css.lastIndexOf("@media", at), at);
+    expect(rule).toMatch(/^@media screen and \(max-width: 600px\) \{/u);
+    for (const part of [":has(+ .pcard__more:not([open]))", "> .pcard__ph:target", ":is(.amchips, .nbchips) :checked"]) expect(rule).toContain(part);
+    expect(css).toContain("\n.pcard__more--ph { display: none; }");
+  });
+  describe("set for the process", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    });
+    it("a motorway's card and a place's list take it from the setting", async () => {
+      vi.stubEnv("WEB_FOLD_CARD_ROWS_PHONE", "1");
+      vi.resetModules();
+      const { pageCard } = await import("../src/blocks/motorway-card-pager.js");
+      const { PHONE_ROWS } = await import("../src/lib/card-rows.js");
+      expect(PHONE_ROWS).toBe(1);
+      const card = (n: number): string => `<section class="pcard mwk" id="mwk-parking"><ul class="pcard__list motorway__list">${li(n).join("")}</ul></section>`;
+      const paging = { lang: "de", road: "A7", exit: null, open: null } as const;
+      expect(phoneRows(pageCard(card(3), paging))).toEqual(["2", "3"]);
+      expect(all(pageCard(card(3), paging), "details.pcard__more--ph")).toHaveLength(1);
+      const long = pageCard(card(30), paging);
+      expect(phoneRows(long)).toEqual(["2", "3", "4", "5"]);
+      expect(all(long, "details")).toHaveLength(1);
+    });
   });
 });
 

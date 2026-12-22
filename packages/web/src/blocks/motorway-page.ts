@@ -1222,8 +1222,9 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
       speedCard(lang, speed, now),
     ]),
   ];
-  // #1061: each card's first rows and its pager's fold; a render for a position (the around block's) keeps every row
-  const cards = paging === null || you !== null ? allCards : allCards.map((x) => pageCard(x, paging));
+  // #1061: each card's first rows and its pager's fold; a page with no steps (a stretch, a position: the around block's)
+  // holds every row and folds those after the first page in place
+  const cards = allCards.map((x) => (paging === null || you !== null ? pageCard(x, { lang, road, exit: null, open: null }, Infinity) : pageCard(x, paging)));
   // the page's sources: only the publishers whose rows it shows (today's `#mw-sources`), never every family an answer lists
   const used = usedAttributions({ cond, placed, list, route: js.length > 0, reads: [...(exit === null ? [timeline] : []), ...(ways === "" ? [] : [exitWays]), crossings, weather, roadWeather, places, parking, carParks, charging, speed], ends: exit === null && MOTORWAY_ENDS[road] !== undefined });
   const credits = sourcesFoot(lang, creditsOf(contextOf(lang, cond), used));

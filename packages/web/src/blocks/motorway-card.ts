@@ -10,6 +10,7 @@ import type { Lang } from "../site/pages.js";
 import { berlinWhen, DWD_WARNINGS_FAMILY, oldWarningsOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { t } from "../i18n/index.js";
+import { packed } from "../lib/card-pack.js";
 import { standOf } from "../home/germany-now.js";
 
 /** The freshness sign's shape by state (today's `FRESH_ICONS`): a symbol of the page's sprite (`iconSprite`). */
@@ -167,7 +168,7 @@ export function layoutCardsHtml(lang: Lang, cards: readonly string[], checkedAt:
   const p = BLOCKS_COPY[lang].mw.panels;
   const checked = checkedAt === null ? "" : `<p class="mwk-quiet__checked"><time datetime="${esc(checkedAt.toISOString())}">${esc(fill(p.checked, { t: berlinWhen(lang, checkedAt, now) }))}</time></p>`;
   const html =
-    (grid.length === 0 ? "" : `<div class="place__cards mwk-grid" id="mw-cards">${grid.map((x) => x.html).join("")}</div>`) +
+    (grid.length === 0 ? "" : `<div class="place__cards mwk-grid" id="mw-cards">${packed(grid.map((x) => x.html), (i) => grid[i]!.kind === "closures" || grid[i]!.kind === "jams")}</div>`) +
     (ref.length === 0 ? "" : `<div class="mwk-ref" id="mw-ref"><p class="mwk-ref__t">${esc(p.refBlock)}</p>${ref.map((x) => x.html).join("")}</div>`) +
     (quiet.length === 0 ? "" : `<div class="mwk-quiet" id="mw-quiet"><p class="mwk-quiet__lead">${esc(p.quiet)}</p>${quiet.map(chipOf).join("")}${checked}</div>`);
   return { html, grid: grid.map((x) => x.kind), ref: ref.map((x) => x.kind), quiet: quiet.map((x) => x.kind) };

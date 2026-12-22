@@ -280,6 +280,9 @@ pcard__more
 pcard__note
 pcard__title
 pill
+pk
+pk2
+pk3
 place
 place--later
 place-chips
@@ -1094,6 +1097,7 @@ stmap-label
 stmap--index
 stlive__cap-name
 stlive__stand
+pcard__more--ph
 pcard__more--rows
 stlive__display
 stpage__keep

@@ -1085,7 +1085,7 @@ describe("api#111 K3: a page without the SID acceptance is unchanged by the API'
     const body = (x: Record<string, unknown>) => ({ ...base, data: [...rows, x] });
     const htmlWith = async (b: { data: unknown } | null) => htmlOf((await page(lang, { offered: PROPOSED, ...(b === null ? {} : { respond: { listMotorwayParking: () => ok(b) } }) })).r);
     // the card writes a site's row as mw-pk<its index in the answer>: the added site is the last one
-    const rowOf = (html: string): string => html.match(new RegExp(`<li id="mw-pk${String(rows.length)}">(?:(?!</li>).)*</li>`, "su"))?.[0] ?? "";
+    const rowOf = (html: string): string => html.match(new RegExp(`<li id="mw-pk${String(rows.length)}"[^>]*>(?:(?!</li>).)*</li>`, "su"))?.[0] ?? "";
     // the API's answer without accept_terms: the site's reading is withheld, whatever the store held
     const withheldPage = await htmlWith(withheld(body({ ...sid, occupancy: reading, termsRequired: false })));
     const plainPage = await htmlWith(body({ ...sid, occupancy: null, termsRequired: false }));

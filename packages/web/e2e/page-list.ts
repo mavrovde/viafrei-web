@@ -91,5 +91,5 @@ export const WHOLE_LISTS: Readonly<Record<string, string>> = {
   contract: "text",
   code: "text",
 };
-/** A page of rows: a motorway card's own size inside one, every other list's elsewhere; a list with its own next-page line may show its own page. */
-export const LONGEST = { motorwayCard: SETTINGS.motorwayCardPageSize, list: SETTINGS.foldCardRows } as const;
+/** A page of rows: the same in a motorway's card and in every other list; a list with its own next-page line may show its own page. */
+export const LONGEST = { motorwayCard: SETTINGS.foldCardRows, list: SETTINGS.foldCardRows } as const;

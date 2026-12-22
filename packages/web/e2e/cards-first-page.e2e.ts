@@ -117,6 +117,9 @@ describe("a card with rows shows its first page without a click (owner 2026-12-2
       });
 });
 
+/** Each card's left edge: the column it stands in. */
+const lefts = (page: Page): Promise<string[]> => page.locator(".place__cards > .pcard").evaluateAll((els) => els.map((e) => `${e.id} ${String(Math.round(e.getBoundingClientRect().left))}`));
+
 describe("a card's next rows open from their own line", () => {
   for (const type of PAGE_TYPES.filter((t) => ["home with a place", "place", "motorway", "station"].includes(t.id)))
     for (const v of VIEWS)
@@ -128,8 +131,11 @@ describe("a card's next rows open from their own line", () => {
             const line = card.locator(NEXT).first();
             if ((await line.count()) === 0 || !(await line.isVisible())) continue;
             const before = await shownRows(card);
+            const columns = await lefts(page);
             await line.click();
             await expect.poll(() => shownRows(card), { timeout: 2_000, message: `${(await card.getAttribute("id")) ?? "a card"}: more rows once its line is opened` }).toBeGreaterThan(before);
+            // the cards packed into columns (`lib/card-pack.ts`): none changes its column when one of them grows
+            expect(await lefts(page)).toEqual(columns);
             opened += 1;
           }
           expect(opened, "the fixture has a card with a next page").toBeGreaterThan(0);
@@ -159,4 +165,32 @@ describe("a card the desktop closes keeps a way in (0.20.1)", () => {
         await ctx.close();
       }
     });
+});
+
+describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
+  const ONE = 9042;
+  let one: ChildProcess;
+  beforeAll(async () => {
+    one = await startShell(ONE, { VIAFREI_API_URL: api.url, WEB_FOLD_CARD_ROWS_PHONE: "1" });
+  });
+  afterAll(() => one?.kill());
+  for (const js of [true, false])
+    for (const [width, first] of [[390, 1], [800, 5]] as const)
+      it(`${String(width)} px, JavaScript ${js ? "on" : "off"}: ${String(first)} of a motorway card's rows, the others with one press`, async () => {
+        const ctx = await browser.newContext({ viewport: { width, height: 900 }, userAgent: PERSON_UA, javaScriptEnabled: js });
+        ctx.setDefaultTimeout(2_000);
+        try {
+          await ctx.route(THIRD_PARTY, (r) => r.fulfill({ status: 204, body: "" }));
+          const page = await ctx.newPage();
+          await page.goto(`http://127.0.0.1:${String(ONE)}/de/autobahn/a7`);
+          const rows = page.locator("#mwk-roadworks-rows > li");
+          const shown = (): Promise<number> => rows.evaluateAll((els) => els.filter((e) => e.checkVisibility()).length);
+          expect(await rows.count()).toBeGreaterThan(5);
+          expect(await shown()).toBe(first);
+          await page.locator("#mwk-roadworks-rows + details > summary").click();
+          await expect.poll(shown).toBe(await rows.count());
+        } finally {
+          await ctx.close();
+        }
+      });
 });
