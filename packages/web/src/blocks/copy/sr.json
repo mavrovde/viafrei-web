@@ -126,7 +126,13 @@
     "fullText": "Цео текст",
     "autoTranslation": "Аутоматски превод",
     "originalGerman": "Оригинал (на немачком)",
-    "translatedNote": "Аутоматски превео ViaFrei; меродаван је немачки оригинал."
+    "translatedNote": "Аутоматски превео ViaFrei; меродаван је немачки оригинал.",
+    "works": {
+      "client": "Наручилац: {names}",
+      "contractor": "Извођач: {names}",
+      "responsible": "Одговорна страна: {names}",
+      "requester": "Подносилац захтева: {names}"
+    }
   },
   "mw": {
     "page": {

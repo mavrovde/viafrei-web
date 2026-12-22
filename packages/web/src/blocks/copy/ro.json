@@ -126,7 +126,13 @@
     "fullText": "Textul complet",
     "autoTranslation": "Traducere automată",
     "originalGerman": "Original (germană)",
-    "translatedNote": "Tradus automat de ViaFrei; originalul german este cel valabil."
+    "translatedNote": "Tradus automat de ViaFrei; originalul german este cel valabil.",
+    "works": {
+      "client": "Beneficiar: {names}",
+      "contractor": "Executant: {names}",
+      "responsible": "Responsabil: {names}",
+      "requester": "Solicitant: {names}"
+    }
   },
   "mw": {
     "page": {

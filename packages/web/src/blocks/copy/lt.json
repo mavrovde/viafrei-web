@@ -130,7 +130,13 @@
     "fullText": "Visas tekstas",
     "autoTranslation": "Automatinis vertimas",
     "originalGerman": "Originalas (vokiečių k.)",
-    "translatedNote": "Automatiškai išvertė ViaFrei; galioja originalas vokiečių kalba."
+    "translatedNote": "Automatiškai išvertė ViaFrei; galioja originalas vokiečių kalba.",
+    "works": {
+      "client": "Užsakovas: {names}",
+      "contractor": "Vykdo: {names}",
+      "responsible": "Atsako: {names}",
+      "requester": "Prašytojas: {names}"
+    }
   },
   "mw": {
     "page": {

@@ -130,7 +130,13 @@
     "fullText": "Pełny tekst",
     "autoTranslation": "Tłumaczenie automatyczne",
     "originalGerman": "Oryginał (po niemiecku)",
-    "translatedNote": "Przetłumaczone automatycznie przez ViaFrei; wiążący jest niemiecki oryginał."
+    "translatedNote": "Przetłumaczone automatycznie przez ViaFrei; wiążący jest niemiecki oryginał.",
+    "works": {
+      "client": "Zleceniodawca: {names}",
+      "contractor": "Wykonawca: {names}",
+      "responsible": "Odpowiada: {names}",
+      "requester": "Wnioskodawca: {names}"
+    }
   },
   "mw": {
     "page": {

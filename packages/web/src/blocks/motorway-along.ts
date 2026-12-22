@@ -225,11 +225,13 @@ export function bridgesCard(lang: Lang, r: BlockRead | null, now: Date): string 
   const b = c.bridges;
   const items = arr(p["items"]);
   const rows = items.map((x, k) => {
-    const name = strOr(x["name"], "");
+    // a bridge its publisher names nothing for (API 2.22, `nameBy`): the page's own word, never marked as a name
+    const own = BLOCKS_COPY[lang].mw.roadWeather.segment.bridge;
+    const named = x["nameBy"] === "viafrei" ? esc(own.charAt(0).toLocaleUpperCase(TAGS[lang]) + own.slice(1)) : nameHtml(strOr(x["name"], ""));
     const state = `<strong>${esc(x["state"] === "closed" ? b.closed : b.restricted)}</strong>`;
     const text = str(x["text"]);
     const words = lang === "de" && text !== null ? ` · ${fillHtml(b.state, { state: `<q lang="de">${esc(text)}</q>` })}` : "";
-    return `<li id="mw-b${String(k)}">${nameHtml(name)} · ${state}${words}${mapOf(lang, x["location"])}</li>`;
+    return `<li id="mw-b${String(k)}">${named} · ${state}${words}${mapOf(lang, x["location"])}</li>`;
   });
   const note = `<p class="motorway__note">${esc(b.coverage)}</p>`;
   return cardHtml(lang, "bridges", c.cards.kind.bridges, rows.length, freshHtml(lang, r, now), (rows.length === 0 ? "" : listHtml(rows)) + note + (rows.length === 0 ? "" : creditsFor(lang, r, familiesOf(items))));

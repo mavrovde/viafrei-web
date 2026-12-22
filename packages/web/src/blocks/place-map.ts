@@ -19,7 +19,7 @@ import { VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { whatText, type Situation } from "./entry.js";
+import { familiesOfSituation, whatText, type Situation } from "./entry.js";
 import { contextSources, frameNum, renderContext } from "./map-context.js";
 import { creditLinesFor } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
@@ -50,6 +50,8 @@ export type PlaceMapMark = {
   readonly word: string;
   /** The family the mark's position came from, and the read whose lines credit it. */
   readonly family: string;
+  /** The further families that state the same row (`alsoFrom`). */
+  readonly also?: readonly string[];
   readonly read: BlockRead;
 };
 
@@ -68,7 +70,7 @@ export function roadMark(lang: Lang, s: Situation, anchor: string, card: "roads"
   if (s.location === null) return null;
   const road = (s.road ?? "").trim();
   const word = whatText(lang, s);
-  return { kind: "road", card, state: rowLamp(s), at: s.location, anchor, titleHtml: `${esc(word)}${road === "" ? "" : ` ${svgNameHtml(road)}`}`, word, family: s.sourceFamily, read };
+  return { kind: "road", card, state: rowLamp(s), at: s.location, anchor, titleHtml: `${esc(word)}${road === "" ? "" : ` ${svgNameHtml(road)}`}`, word, family: s.sourceFamily, also: familiesOfSituation(s).slice(1), read };
 }
 
 /** The order a mark is drawn and capped in (R8): a red road row, a yellow one, then every other mark. */
@@ -140,7 +142,7 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
   // plain lines in the caption, as prod 0.11.7's place map (`mapCredit`): the map already sits in its own fold, so a
   // sources disclosure inside it would be a second fold a person must find
   const byRead = new Map<BlockRead, Set<string>>();
-  for (const { m } of marks) byRead.set(m.read, (byRead.get(m.read) ?? new Set<string>()).add(m.family));
+  for (const { m } of marks) for (const f of [m.family, ...(m.also ?? [])]) byRead.set(m.read, (byRead.get(m.read) ?? new Set<string>()).add(f));
   const credits = (contextSources(ctx.drawn).includes("bkg_vg2500") ? VG2500_CREDIT_DE : "") + [...byRead].map(([r, f]) => creditLinesFor(lang, r, f)).join("");
   return `<figure class="pam">${svg}<figcaption class="pam__cap"><span class="motorway__note">${esc(c.caption)}</span>${stand === null ? "" : `<span class="motorway__note">${esc(stand)}</span>`}${credits}</figcaption></figure>`;
 }

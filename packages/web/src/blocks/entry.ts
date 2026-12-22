@@ -74,6 +74,12 @@ export type Situation = {
   readonly state?: string | null;
   /** The nearest town, with its slug for the place page. */
   readonly town?: { readonly name: string; readonly slug: string | null } | null;
+  /** API 2.22: the other families that state this same situation, listed once; the row names each beside `sourceFamily`. */
+  readonly alsoFrom?: readonly string[];
+  /** API 2.22: a city roadwork's place in its publisher's own words (German, the house number as published). */
+  readonly place?: string;
+  /** API 2.22: whom a city roadwork is done for or by; public bodies and companies alone (the API's reviewed list). Both enumerations are open. */
+  readonly works?: readonly { readonly role: string; readonly name: string; readonly kind: string }[];
 };
 
 /** viafrei-api's `MessageTranslation`: a publisher's text in the page's language, `machine` when the engine made it. */
@@ -110,6 +116,30 @@ function fillHtml(template: string, slots: Readonly<Record<string, string>>): st
   return out;
 }
 
+/**
+ * A city roadwork's place as published: German on every page and marked so, never translated; "" when the row has none,
+ * and on the German page when the description quoted below says it already: as its whole, or as its start ("place · text").
+ */
+function placeHtml(lang: Lang, s: Situation): string {
+  const place = typeof s.place === "string" ? noteText(s.place) : "";
+  const said = noteText(s.description ?? "");
+  return place === "" || (lang === "de" && (said === place || said.startsWith(`${place} · `))) ? "" : `<span lang="de" translate="no">${esc(place)}</span>`;
+}
+
+/** The order the parties of a roadwork are named in; a role the API added since has no word here and is not said. */
+const WORKS_ROLES = ["client", "contractor", "responsible", "requester"] as const;
+/** The kinds of party that may be named: a person never is, nor a kind the API added since. */
+const WORKS_KINDS: ReadonlySet<string> = new Set(["public", "company"]);
+/** Whom a city roadwork is done for or by, one part per role, the names as published. */
+function worksHtml(lang: Lang, s: Situation): string {
+  const c = BLOCKS_COPY[lang].entries.works;
+  const all: NonNullable<Situation["works"]> = Array.isArray(s.works) ? s.works : [];
+  return WORKS_ROLES.flatMap((role) => {
+    const names = [...new Set(all.filter((w) => w.role === role && WORKS_KINDS.has(w.kind) && typeof w.name === "string").map((w) => w.name.trim()))].filter((n) => n !== "");
+    return names.length === 0 ? [] : [fillHtml(c[role], { names: names.map(name).join(", ") })];
+  }).join(" · ");
+}
+
 /** Line 1: where. */
 export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["junctionHref"] = undefined): string {
   const c = BLOCKS_COPY[lang].entries;
@@ -139,7 +169,7 @@ export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["ju
           : "";
   const town = s.town === null || s.town === undefined ? "" : fillHtml(c.where.near, { town: s.town.slug === null ? name(s.town.name) : `<a href="/${lang}/${ROUTE_WORDS.place}/${esc(s.town.slug)}">${name(s.town.name)}</a>` });
   const land = s.state === null || s.state === undefined ? "" : esc((c.lands as Readonly<Record<string, string>>)[s.state] ?? "");
-  return [head, town, land].filter((x) => x !== "").join(" · ");
+  return [head, placeHtml(lang, s), town, land].filter((x) => x !== "").join(" · ");
 }
 
 /** Line 2: which direction; the destination is the publisher's place name, marked as a name. */
@@ -387,6 +417,7 @@ export function entryHtml(lang: Lang, input: EntryInput, now: Date): string {
     line('<span class="entry__l entry__what">', esc(input.what ?? whatLine(lang, s))) +
     line('<span class="entry__l entry__src">', src) +
     line('<span class="entry__l">', delayText(lang, s)) +
+    line('<span class="entry__l">', worksHtml(lang, s)) +
     line('<span class="entry__l entry__wording">', input.wordingHidden === true ? "" : (input.wordingHtml ?? wordingHtml(lang, s))) +
     (input.tail ?? "") +
     `</div>`
@@ -397,6 +428,14 @@ export function entryHtml(lang: Lang, input: EntryInput, now: Date): string {
 export function footnoteHtml(lang: Lang, n: number): string {
   return n <= 0 ? "" : `<p class="pcard__note entry__footnote">${esc(fill(BLOCKS_COPY[lang].entries.footnote, { n }))}</p>`;
 }
+
+/** Every family that states a situation: its own, then those the API listed it once with (`alsoFrom`). */
+export const familiesOfSituation = (s: Pick<Situation, "sourceFamily" | "alsoFrom">): readonly string[] =>
+  [...new Set([s.sourceFamily, ...(Array.isArray(s.alsoFrom) ? s.alsoFrom.filter((f): f is string => typeof f === "string") : [])])];
+
+/** The names of every source that states a situation, each once (`EntryInput.sources`). */
+export const sourcesOfSituation = (attribution: Parameters<typeof sourceNames>[0], s: Pick<Situation, "sourceFamily" | "alsoFrom">): readonly string[] =>
+  [...new Set(familiesOfSituation(s).flatMap((f) => sourceNames(attribution, f)))];
 
 /** The publisher names of a family's credit lines: each attribution's title, before its ": " (the main app's `sourceTitle`). */
 export function sourceNames(attribution: readonly { readonly family: string; readonly text: string }[], family: string): string[] {

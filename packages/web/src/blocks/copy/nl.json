@@ -122,7 +122,13 @@
     "fullText": "Volledige tekst",
     "autoTranslation": "Automatische vertaling",
     "originalGerman": "Origineel (Duits)",
-    "translatedNote": "Automatisch vertaald door ViaFrei; het Duitse origineel is bindend."
+    "translatedNote": "Automatisch vertaald door ViaFrei; het Duitse origineel is bindend.",
+    "works": {
+      "client": "Opdrachtgever: {names}",
+      "contractor": "Uitvoering: {names}",
+      "responsible": "Verantwoordelijk: {names}",
+      "requester": "Op verzoek van: {names}"
+    }
   },
   "mw": {
     "page": {

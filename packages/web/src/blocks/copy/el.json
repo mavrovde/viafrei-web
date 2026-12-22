@@ -122,7 +122,13 @@
     "fullText": "Πλήρες κείμενο",
     "autoTranslation": "Αυτόματη μετάφραση",
     "originalGerman": "Πρωτότυπο (στα γερμανικά)",
-    "translatedNote": "Αυτόματη μετάφραση από το ViaFrei· δεσμευτικό είναι το γερμανικό πρωτότυπο."
+    "translatedNote": "Αυτόματη μετάφραση από το ViaFrei· δεσμευτικό είναι το γερμανικό πρωτότυπο.",
+    "works": {
+      "client": "Κύριος του έργου: {names}",
+      "contractor": "Εκτέλεση: {names}",
+      "responsible": "Υπεύθυνος: {names}",
+      "requester": "Κατόπιν αιτήματος: {names}"
+    }
   },
   "mw": {
     "page": {

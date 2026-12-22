@@ -130,7 +130,13 @@
     "fullText": "Повний текст",
     "autoTranslation": "Автоматичний переклад",
     "originalGerman": "Оригінал (німецькою)",
-    "translatedNote": "Автоматичний переклад ViaFrei; чинним є німецький оригінал."
+    "translatedNote": "Автоматичний переклад ViaFrei; чинним є німецький оригінал.",
+    "works": {
+      "client": "Замовник: {names}",
+      "contractor": "Виконавець: {names}",
+      "responsible": "Відповідальна сторона: {names}",
+      "requester": "Заявник: {names}"
+    }
   },
   "mw": {
     "page": {

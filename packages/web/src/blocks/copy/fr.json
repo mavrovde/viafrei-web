@@ -122,7 +122,13 @@
     "fullText": "Texte intégral",
     "autoTranslation": "Traduction automatique",
     "originalGerman": "Original (allemand)",
-    "translatedNote": "Traduit automatiquement par ViaFrei ; seul l’original allemand fait foi."
+    "translatedNote": "Traduit automatiquement par ViaFrei ; seul l’original allemand fait foi.",
+    "works": {
+      "client": "Maître d’ouvrage : {names}",
+      "contractor": "Exécution : {names}",
+      "responsible": "Responsable : {names}",
+      "requester": "À la demande de : {names}"
+    }
   },
   "mw": {
     "page": {

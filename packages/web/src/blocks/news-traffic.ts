@@ -82,6 +82,8 @@ export type Closure = {
   readonly lat: number | null;
   readonly lon: number | null;
   readonly family: string;
+  /** The further families that state the same closure (`alsoFrom`). */
+  readonly from?: readonly string[];
 };
 /** One entry: the closure kept, and the families of the copies folded into it. */
 export type Announcement = Closure & { readonly until: Date; readonly also: readonly string[] };
@@ -97,7 +99,7 @@ export function closuresOf(data: unknown): readonly Closure[] {
     const said = headlinedOf(s, "closure");
     const v = isObj(s["validity"]) ? s["validity"] : {};
     const loc = isObj(s["location"]) ? s["location"] : {};
-    return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(publishedHeadline(said)), said, since: time(v["from"]), until: time(v["until"]), lat: num(loc["lat"]), lon: num(loc["lon"]), family }];
+    return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(publishedHeadline(said)), said, since: time(v["from"]), until: time(v["until"]), lat: num(loc["lat"]), lon: num(loc["lon"]), family, ...(Array.isArray(s["alsoFrom"]) ? { from: s["alsoFrom"].filter((f): f is string => typeof f === "string" && f !== family) } : {}) }];
   });
 }
 
@@ -133,15 +135,16 @@ export function announcementsOf(closures: readonly Closure[], now: Date, credite
   for (const c of long) {
     const i = kept.findIndex((k) => sameEvent(k, c));
     if (i < 0) {
-      kept.push({ ...c, also: [] });
+      kept.push({ ...c, also: [...(c.from ?? [])].sort(codeUnitOrder) });
       continue;
     }
     const k = kept[i]!;
     const winner = precedenceOf(c.family) < precedenceOf(k.family) ? { ...c } : { ...k };
     const loser = winner.id === c.id ? k : c;
-    const also = new Set([...k.also, loser.family]);
+    const also = new Set([...k.also, ...(c.from ?? []), loser.family]);
     also.delete(winner.family);
-    kept[i] = { ...winner, also: [...also].sort(codeUnitOrder) };
+    const from = [...new Set([...(k.from ?? []), ...(c.from ?? [])])].filter((f) => f !== winner.family);
+    kept[i] = { ...winner, also: [...also].sort(codeUnitOrder), ...(from.length === 0 ? {} : { from }) };
   }
   const span = (a: Announcement): number => a.until.getTime() - (a.since?.getTime() ?? t);
   // an entry whose publisher's line the answer does not carry is not shown: nothing may stand without its source
@@ -235,9 +238,10 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
   const germanOnly = lang !== "de" && words !== null && c.germanOnly !== "" ? `<p class="news-entry__note">${esc(c.germanOnly)}</p>` : "";
   const from = a.since;
   const since = from === null ? "" : ` · ${esc(c.since.replace("{t}", () => momentText(lang, from, now)))}`;
-  // the entry's own lines: its publisher's, then each other publisher of its copies, once per licence (the main app's rule)
+  // the entry's own lines: its publisher's, then each other publisher of its copies, once per licence (the main app's rule);
+  // a family the API lists the closure with (`alsoFrom`) is always named
   const publisher = byFamily.get(a.family);
-  const others = a.also.map((f) => byFamily.get(f)).filter((x): x is Attribution => x !== undefined && x.licence !== publisher?.licence);
+  const others = a.also.map((f) => byFamily.get(f)).filter((x): x is Attribution => x !== undefined && (x.licence !== publisher?.licence || a.from?.includes(x.family) === true));
   const credits = [publisher, ...others].filter((x): x is Attribution => x !== undefined).map((x) => creditLine(ctx, x)).join("");
   return (
     `<li class="news-entry news-entry--traffic" id="${announcementId(a.key ?? a.id)}">` +

@@ -21,7 +21,7 @@ import { exitSlug } from "../site/slug.js";
 import { typedJunction } from "./junction-name.js";
 import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { whatLine, whereHtml, type Situation } from "./entry.js";
+import { familiesOfSituation, whatLine, whereHtml, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { clipPolyline, contextSources, frameNum, pointBox, renderContext, safe, type MapContext, type Pt, type Rect, type ShieldLink } from "./map-context.js";
 import { distanceText } from "./place-fuel.js";
@@ -222,7 +222,7 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
         }
       : null;
     const side = x["side"] === "pos" || x["side"] === "neg" ? x["side"] : null;
-    return [{ kind: kind as AroundItemKind, id: str(x["id"]), along: num(x["along"]), name: str(x["name"]), metres, side, j: jOf(x["exitId"]), ...loc, situation: isObj(x["situation"]) ? (x["situation"] as unknown as Situation) : null, jam }];
+    return [{ kind: kind as AroundItemKind, id: str(x["id"]), along: num(x["along"]), /* a word of ViaFrei's own (API 2.22) only says the kind again, which the page says itself */ name: x["nameBy"] === "viafrei" ? null : str(x["name"]), metres, side, j: jOf(x["exitId"]), ...loc, situation: isObj(x["situation"]) ? (x["situation"] as unknown as Situation) : null, jam }];
   });
   const counts = new Map<string, number>();
   // by the filter's kinds, as the count line's `<data>` names them (the API's `closure` is the filter's `closures`)
@@ -734,7 +734,7 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
   const twin = twinJ === null ? "" : `<p class="mwa__twin">${fillHtml(c.twin, { km: distanceText(lang, metresBetween(twinJ.lat, twinJ.lon, a.at.lat, a.at.lon)), dir: c.compass[COMPASS({ lat: twinJ.lat, lon: twinJ.lon }, a.at)] ?? "" }, { junction: junctionHtml(lang, twinJ) })}</p>`;
   const drawnMap = aroundMapSvg(lang, a, v);
   const credits = new Set<string>(drawnMap.sources);
-  for (const i of a.items) credits.add(i.situation?.sourceFamily ?? (i.kind === "service" ? "bast_lcl" : "autobahn"));
+  for (const i of a.items) for (const f of i.situation === null ? [i.kind === "service" ? "bast_lcl" : "autobahn"] : familiesOfSituation(i.situation)) credits.add(f);
   const map = `<figure class="mwa__map">${drawnMap.svg}<figcaption>${drawnMap.legend}${youLegendHtml(lang, v.how, a.picked)}${twin}<div class="motorway__mapsrc">${creditsHtml(lang, read, credits)}</div></figcaption></figure>`;
   const listed = a.items.slice(0, AROUND_LIST_MAX);
   const order = a.items.some((i) => i.jam !== null) ? `<p class="motorway__note mwa__order">${safe(a.trip === null ? c.order : c.orderDir)}</p>` : "";

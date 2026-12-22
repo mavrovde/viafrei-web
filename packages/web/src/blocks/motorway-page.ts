@@ -31,7 +31,7 @@ import { atOf, instant, berlinWhen, contextOf, creditsOf, DWD_WARNINGS_FAMILY, o
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { NO_CHARGING_FILTER, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { directionHtml, entryHtml, footnoteHtml, sourceNames, whereHtml, type Situation } from "./entry.js";
+import { directionHtml, entryHtml, familiesOfSituation, footnoteHtml, sourcesOfSituation, whereHtml, type Situation } from "./entry.js";
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml, warningsFreshHtml, type CardRetry } from "./motorway-card.js";
@@ -97,7 +97,7 @@ type Conditions = {
   readonly roadStatus: { readonly windowEnd: string | null; readonly items: readonly RoadStatusItem[] } | null;
 };
 type SourceStamp = { readonly family: string; readonly lastCheckedAt: string | null; readonly possiblyStale: boolean };
-type TimelineHour = { readonly hour: number; readonly observed: boolean; readonly reached: boolean; readonly jams: number; readonly items: readonly { readonly headline: string; readonly subtitle: string | null }[] };
+type TimelineHour = { readonly hour: number; readonly observed: boolean; readonly reached: boolean; readonly jams: number; readonly items: readonly { readonly headline: string; /** API 2.22: `viafrei` for our own word of a jam, never the operator's. */ readonly headlineBy?: string; readonly subtitle: string | null }[] };
 type Crossing = { readonly junction: Junction; readonly km: number | null; readonly roads: readonly { readonly road: string; readonly junction?: Junction | null; readonly lamp: Lamp | null }[] };
 type Warning = { readonly headline: string; readonly description: string | null; readonly level: number; readonly until: string | null; readonly stretch: { readonly from: { readonly name: string }; readonly to: { readonly name: string } } | null };
 type RoadWeather = { readonly name: string; readonly location?: { readonly lat?: unknown; readonly lon?: unknown } | null; readonly segmentType: number | null; readonly junction: { readonly name: string } | null; readonly hours: readonly { readonly validAt: string; readonly runAt: string; readonly surfaceTempC: number | null; readonly airTempC: number | null; readonly roadCondition: number | null }[] };
@@ -243,7 +243,8 @@ function timelineHour(lang: Lang, c: (typeof BLOCKS_COPY)[Lang]["mw"]["timeline"
   const rows = h.items
     .slice(0, 6)
     // a translated page names the jam's stretch in its own words (#449): the publisher's title is "A7 | AS X - AS Y"
-    .map((j) => `<li>${lang === "de" ? nameHtml(j.headline) : sectionNameHtml(lang, j.headline.slice(j.headline.indexOf("|") + 1).trim())}${(j.subtitle ?? "").trim() === "" ? "" : ` <span translate="no">(${esc((j.subtitle ?? "").trim())})</span>`}</li>`)
+    // a word of ViaFrei's own is the page's word for a jam, never a name of the publisher's
+    .map((j) => `<li>${j.headlineBy === "viafrei" ? esc(BLOCKS_COPY[lang].mw.kind.jam) : lang === "de" ? nameHtml(j.headline) : sectionNameHtml(lang, j.headline.slice(j.headline.indexOf("|") + 1).trim())}${(j.subtitle ?? "").trim() === "" ? "" : ` <span translate="no">(${esc((j.subtitle ?? "").trim())})</span>`}</li>`)
     .join("");
   return {
     bar: `<li class="timeline__bar timeline__bar--l${String(level)}"><a href="#${id}-${label}" aria-label="${esc(`${span}: ${count}`)}">${label}</a></li>`,
@@ -353,11 +354,11 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
     }
     const items = rows.map(({ s, anchor }) => {
       if (s.location === null) unplaced += 1;
-      return `<li id="${anchor}">${entryHtml(lang, { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), junctionHref, tail: kind === "jams" ? jamHtml(lang, jams.get(s.id), at) : "" }, at)}</li>`;
+      return `<li id="${anchor}">${entryHtml(lang, { situation: s, sources: sourcesOfSituation(r.meta.attribution, s), junctionHref, tail: kind === "jams" ? jamHtml(lang, jams.get(s.id), at) : "" }, at)}</li>`;
     });
     // D13: on a page rendered for a position every list stands in the travel order around it, the divider between
     const list = you === null ? listHtml(items) : youListHtml(lang, you, items.map((li, k) => ({ li, d: eventAlong(you, rows[k]!.s.id, rows[k]!.s.location) })));
-    out.push(cardHtml(lang, kind, c.cards.kind[kind], rows.length, fresh, list + all + staleOf(lang, r, new Set(rows.map(({ s }) => s.sourceFamily))), cut));
+    out.push(cardHtml(lang, kind, c.cards.kind[kind], rows.length, fresh, list + all + staleOf(lang, r, new Set(rows.flatMap(({ s }) => familiesOfSituation(s)))), cut));
   }
   return { cards: out, foot: footnoteHtml(lang, unplaced) };
 }

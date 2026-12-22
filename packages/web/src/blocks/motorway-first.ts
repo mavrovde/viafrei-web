@@ -19,7 +19,7 @@ import { motorwayExitPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { atOf, berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import type { Situation } from "./entry.js";
+import { familiesOfSituation, type Situation } from "./entry.js";
 import { distanceText } from "./place-fuel.js";
 import { metresBetween } from "./site-search.js";
 import type { PlacedReport } from "./motorway-sections.js";
@@ -352,7 +352,7 @@ export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
 // The page's sources
 // ---------------------------------------------------------------------------
 
-/** The families a read's rows name (`sourceFamily`, `alsoFamilies`, `family`), anywhere in its data. */
+/** The families a read's rows name (`sourceFamily`, `alsoFamilies`, `alsoFrom`, `family`), anywhere in its data. */
 export function familiesIn(v: unknown, out: Set<string> = new Set()): Set<string> {
   if (Array.isArray(v)) for (const x of v) familiesIn(x, out);
   else if (typeof v === "object" && v !== null) for (const [k, x] of Object.entries(v)) familiesOfEntry(k, x, out);
@@ -362,7 +362,7 @@ export function familiesIn(v: unknown, out: Set<string> = new Set()): Set<string
 /** One key of an object: the family it names, the families it lists, or, for any other key, the families inside it. */
 function familiesOfEntry(k: string, x: unknown, out: Set<string>): void {
   if ((k === "sourceFamily" || k === "family") && typeof x === "string") out.add(x);
-  else if (k === "alsoFamilies" && Array.isArray(x)) {
+  else if ((k === "alsoFamilies" || k === "alsoFrom") && Array.isArray(x)) {
     for (const f of x) if (typeof f === "string") out.add(f);
   } else familiesIn(x, out);
 }
@@ -410,7 +410,7 @@ export function usedAttributions(i: UsedInput): readonly Attribution[] {
     for (const a of r.meta.attribution) if (keep(a)) out.push(a);
   };
   if (!i.cond.stale) {
-    const shown = new Set(i.placed.map((x) => x.s.sourceFamily));
+    const shown = new Set(i.placed.flatMap((x) => familiesOfSituation(x.s)));
     add(i.cond, (a) => a.family === "autobahn" || shown.has(a.family));
   }
   if (i.route && i.list !== null) {

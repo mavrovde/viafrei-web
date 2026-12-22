@@ -122,7 +122,13 @@
     "fullText": "Ganzer Text",
     "autoTranslation": "Automatische Übersetzung",
     "originalGerman": "Original (Deutsch)",
-    "translatedNote": "Automatisch übersetzt von ViaFrei; verbindlich ist das deutsche Original."
+    "translatedNote": "Automatisch übersetzt von ViaFrei; verbindlich ist das deutsche Original.",
+    "works": {
+      "client": "Auftraggeber: {names}",
+      "contractor": "Ausführung: {names}",
+      "responsible": "Verantwortlich: {names}",
+      "requester": "Auf Antrag von: {names}"
+    }
   },
   "mw": {
     "page": {

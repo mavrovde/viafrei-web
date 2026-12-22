@@ -47,7 +47,7 @@ import { atOf, instant, shownOccupancy, berlinDayOf, berlinWhen, contextOf, cred
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
-import { entryHtml, messageAnchor, messageTextHtml, sourceNames, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
+import { entryHtml, familiesOfSituation, messageAnchor, messageTextHtml, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingCardQuery, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
@@ -665,7 +665,7 @@ function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCr
 
 /** The credit lines of a card's foot (`footOf`): the families of the rows shown, or every family of an answer with none. */
 function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
-  const families = new Set(rows.map((x) => (isObj(x) ? str(x["sourceFamily"]) : null)).filter((x): x is string => x !== null));
+  const families = new Set(rows.flatMap((x) => (isObj(x) ? [x["sourceFamily"], ...arr(x["alsoFrom"])] : [])).filter((x): x is string => typeof x === "string" && x !== ""));
   for (const f of lorry?.foot ?? []) families.add(f);
   // P+R NRW is credited in its own block (`prBlock`), never in the card foot; so are the city's coach places and bays;
   // and a lorry block's ODbL lines, which stand inside their block (#1193: each register line once per card)
@@ -850,7 +850,7 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
     const until = s.validity.until === null ? null : new Date(s.validity.until);
     return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? esc(whatText(lang, s)) : where}</a>`), when: whenOf(lang, card, from, until, now) };
   });
-  const texts = rows.length > 0 || (read && lamp === "green") ? (roads?.meta.attribution ?? []).filter((a) => rows.length === 0 || rows.some((s) => s.sourceFamily === a.family)).map((a) => a.text) : [];
+  const texts = rows.length > 0 || (read && lamp === "green") ? (roads?.meta.attribution ?? []).filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family))).map((a) => a.text) : [];
   const lines = texts.filter(alwaysShownText);
   const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: rowsCountOf(x.html) }));
   const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand: stand === null ? null : raw(stand), id: "place-status" })) + String(topItems(items, raw(esc(h.top)))) + pageLinesHtml(lines);
@@ -1540,7 +1540,7 @@ function roadItems(lang: Lang, r: BlockRead, rows: readonly RoadRow[], page: str
     // the German page quotes the description alone: the publisher's headline stands in the row's what line
     const headline = lang === "de" && text !== null ? title : "";
     const what = headline === "" || headline === (said.description ?? "").trim() ? {} : { what: `${whatText(lang, s)} · ${headline}` };
-    const entry = { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), ...what, ...(text === null ? {} : { wordingHtml: text.line, tail: text.fold }) };
+    const entry = { situation: s, sources: sourcesOfSituation(r.meta.attribution, s), ...what, ...(text === null ? {} : { wordingHtml: text.line, tail: text.fold }) };
     return `<li id="${id}">${entryHtml(lang, entry, at)}</li>`;
   });
 }
