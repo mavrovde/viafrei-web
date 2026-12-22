@@ -155,6 +155,26 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
       expect(again()).toEqual([]);
     });
 
+    it("never under load: with every permit held and a read queued, nothing is asked again; with the limiter free again it is", async () => {
+      const calls = { n: 0, aborted: 0 };
+      const limiter = createApiLimiter(1);
+      const cache = cacheOf(missesFirst(1, calls), { limiter });
+      const read = withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "2,1" }, { timeoutMs: CRAWLER_MS, first: true }));
+      // the crawler's call holds the one permit; two other reads queue behind it (people's cards)
+      await new Promise((r) => setTimeout(r, 10));
+      const waiting = [limiter.acquire("card", CRAWLER_MS), limiter.acquire("card", CRAWLER_MS)];
+      expect(limiter.stats()).toMatchObject({ inFlight: 1, queued: 2 });
+      // its call ends unanswered: the permit goes to the queue, one read still waits, so the crawler's read is not asked again
+      expect(await read).toEqual({ state: "error" });
+      expect(calls).toEqual({ n: 1, aborted: 1 });
+      expect(again()).toEqual([]);
+      for (const w of waiting) (await w)?.();
+      // the same miss on an idle limiter is asked again
+      const idle = { n: 0, aborted: 0 };
+      expect((await withAgentClass("search", () => cacheOf(missesFirst(1, idle), { limiter }).get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: CRAWLER_MS, first: true }))).state).toBe("fresh");
+      expect(idle.n).toBe(2);
+    });
+
     it("a connection that failed (no answer at all) is asked again; an answer the API gave, a 503 among them, is not", async () => {
       const calls = { n: 0, aborted: 0 };
       const reset: ApiFetch = (u, init) => (calls.n++ === 0 ? Promise.reject(new Error("ECONNRESET")) : slowApi(1, { n: 0, aborted: 0 })(u, init));

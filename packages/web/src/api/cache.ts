@@ -961,12 +961,18 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   // (`verified_refused`), while the API's own log shows such reads answered in under a second. Each ask is one line at warn
   // (`crawler_read_again`, keyed by the API path's template), so the missed call stays counted when the page answers.
   // An answer the API gave (a refusal among them) and a read the site's limiter refused are not asked again here.
+  // A GUARD, not the cure: why the site saw no answer in two seconds is being measured (the per-read queue and call
+  // times of the page's timing line); revisit this once that is known.
   const crawlerAgain = async (r0: Read, path: ApiGetPath, own: boolean, started: number, timeoutMs: number, callMs: number, stop: AbortSignal | undefined, ask: (leftMs: number) => Promise<Read>): Promise<Read> => {
     let r = r0;
     if (!own || timeoutMs <= callMs || currentAgentClass() !== "search") return r;
     for (let n = 1; n <= CRAWLER_READ_RETRIES && r.kind === "fail" && r.unanswered === true && stop?.aborted !== true; n++) {
       const left = timeoutMs - (now() - started);
       if (left <= LIMITER_MIN_START_MS) break;
+      // never under load: with every permit held and a read queued, another call would go ahead of people's reads
+      // (the first lane) while the API is slow for everyone; the read then stays failed, as before this guard
+      const st = limiter.stats();
+      if (st.inFlight >= st.max && st.queued > 0) break;
       logLine(40, { kind: "crawler_read_again", key: path, ms: Math.round(now() - started), count: n }, "a verified crawler's own read got no answer from the API (its call's deadline passed, or the connection failed): asked again inside the crawler's budget");
       r = await ask(left);
     }
