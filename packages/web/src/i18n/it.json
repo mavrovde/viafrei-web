@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Dati sul traffico in ChatGPT e Claude via MCP – ViaFrei",
     "connectDescription": "Un indirizzo, nessuna chiave: collega ViaFrei in Claude, ChatGPT, Copilot, Cursor, Gemini CLI o Le Chat e chiedi in diretta di code, treni e parcheggi.",
-    "motorwayTitle": "Traffico {road} Germania: code, lavori, chiusure – ViaFrei",
-    "motorwayDescription": "Traffico {road} in Germania: code, incidenti, chiusure e lavori in tempo reale per direzione, da dati aperti, con le chiusure programmate e le regole.",
     "motorwaysTitle": "Code e cantieri in autostrada ora – Germania – ViaFrei",
     "motorwaysDescription": "Tutte le autostrade tedesche in diretta: code, chiusure, cantieri, deviazioni, parcheggi e ricarica, con una mappa e una pagina per autostrada.",
     "motorwayH1": "Autostrada {road} adesso",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Ogni stazione della Deutsche Bahn: marciapiedi con altezza e accesso senza gradini, servizi, assistenza alla mobilità e cosa c'è intorno alla stazione – da dati aperti.",
     "stationsH1": "Stazioni ferroviarie in Germania",
     "crumbStations": "Stazioni",
-    "stationTitle": "{name}: partenze, binari, ascensori, perturbazioni – ViaFrei",
-    "stopTitle": "{stop} ({station}): partenze ora – ViaFrei",
     "stationDescription": "{name}: le prossime partenze in tempo reale con il binario, quali ascensori e scale mobili funzionano ora, binari senza gradini, servizi e dintorni – da dati aperti, con fonte e data.",
     "crumbHome": "Pagina iniziale",
     "crumbMotorways": "Autostrade",
@@ -1110,7 +1106,9 @@
     "developersTitle": "Server MCP per i dati di mobilità tedeschi",
     "developersDescription": "Collegate un client MCP in un minuto: avvio rapido per ogni client, una vera chiamata con la risposta e ogni strumento con il suo schema.",
     "newsTitle": "Novità e lunghe chiusure stradali in Germania",
-    "examplesTitle": "Domande di esempio: traffico, treni, ricarica"
+    "examplesTitle": "Domande di esempio: traffico, treni, ricarica",
+    "fuelBoardTitle": "Distributori in Germania: una selezione per Land",
+    "fuelBoardDescription": "Distributori in Germania per Land, ordinati per Super E10: una selezione, non per forza i più economici. Ogni prezzo con la sua ora."
   },
   "ask": {
     "live": "Risposta in tempo reale di ViaFrei",

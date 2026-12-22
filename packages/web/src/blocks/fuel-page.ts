@@ -32,7 +32,7 @@ import { STATES, statePath } from "../site/states.js";
 import { isLang } from "../i18n/index.js";
 import { berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { energyDescription, energyTitle } from "./energy-head.js";
+import { fuelHead } from "./heads.js";
 import { areaLabelOf, CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN, LOCATION_PATH, nearItem, nearOf, nearSitesOf, whereaboutsOf, type NearSite, type Whereabouts } from "./charging-page.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readObjectCardsBundle, type readPlaceCardsBundle } from "./place-cards.js";
 import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";
@@ -163,10 +163,8 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
   const e = BLOCKS_COPY[lang].energy;
   const w = location === null ? { town: null, land: null, exit: null } : whereaboutsOf(location.data);
   const town = w.town?.name ?? s.city;
-  // the head is built to fit, without the noun twice, the street its distinguishing fact (`energy-head.ts`)
-  const subject = { who: s.name, own: null, street: s.street, postcode: s.postcode, town: s.city ?? town };
-  const title = energyTitle(lang, "fuel", { ...subject, town });
-  const description = energyDescription(lang, "fuel", subject);
+  // the search head (`heads.ts`): the name, the street and the address's own town; around the clock from the record only
+  const { title, description } = fuelHead(lang, { who: s.name, own: null, street: s.street, postcode: s.postcode, town: s.city ?? town }, s.wholeDay);
   const { facts, used } = factsOf(lang, s, w);
   const slot =
     `<div class="energypage__prices" data-station="${esc(slug)}"><h2>${esc(e.prices)}</h2>` +

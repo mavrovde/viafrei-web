@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Dados de trânsito no ChatGPT e no Claude via MCP – ViaFrei",
     "connectDescription": "Um endereço, sem chave: ligue o ViaFrei no Claude, ChatGPT, Copilot, Cursor, Gemini CLI ou Le Chat e pergunte em direto por filas, comboios e parques.",
-    "motorwayTitle": "Trânsito {road} Alemanha: filas, obras, cortes – ViaFrei",
-    "motorwayDescription": "Trânsito na {road} na Alemanha: filas, acidentes, cortes e obras em direto por sentido, de dados abertos, com cortes programados e as regras.",
     "motorwaysTitle": "Filas e obras nas autoestradas agora – Alemanha – ViaFrei",
     "motorwaysDescription": "Todas as autoestradas alemãs em direto: filas, cortes, obras, desvios, estacionamento e carregamento, com mapa e uma página por autoestrada.",
     "motorwayH1": "Autoestrada {road} agora",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Cada estação da Deutsche Bahn: plataformas com altura e acesso sem degraus, serviços, assistência à mobilidade e o que existe junto à estação – de dados abertos.",
     "stationsH1": "Estações de comboio na Alemanha",
     "crumbStations": "Estações",
-    "stationTitle": "{name}: partidas, linhas, elevadores, perturbações – ViaFrei",
-    "stopTitle": "{stop} ({station}): partidas agora – ViaFrei",
     "stationDescription": "{name}: as próximas partidas em direto com a linha, que elevadores e escadas rolantes funcionam agora, plataformas sem degraus, serviços e arredores – de dados abertos, com fonte e data.",
     "crumbHome": "Início",
     "crumbMotorways": "Autoestradas",
@@ -1110,7 +1106,9 @@
     "developersTitle": "Servidor MCP para dados de mobilidade da Alemanha",
     "developersDescription": "Ligue qualquer cliente MCP num minuto: arranque rápido por cliente, uma chamada real com a resposta e cada ferramenta com o seu esquema.",
     "newsTitle": "Novidades e cortes de estrada longos na Alemanha",
-    "examplesTitle": "Perguntas de exemplo: trânsito, comboios, carregamento"
+    "examplesTitle": "Perguntas de exemplo: trânsito, comboios, carregamento",
+    "fuelBoardTitle": "Postos de combustível na Alemanha: seleção por estado",
+    "fuelBoardDescription": "Postos de combustível na Alemanha por estado federado, ordenados por Super E10: uma seleção, não necessariamente os mais baratos. Cada preço com a hora."
   },
   "ask": {
     "live": "Resposta em direto do ViaFrei",

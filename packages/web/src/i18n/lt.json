@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Eismo duomenys ChatGPT ir Claude per MCP – ViaFrei",
     "connectDescription": "Vienas adresas, be rakto: prijunkite ViaFrei prie Claude, ChatGPT, Copilot, Cursor, Gemini CLI ar Le Chat ir klauskite apie spūstis, traukinius.",
-    "motorwayTitle": "{road} spūstys Vokietijoje: kelio darbai, uždarymai – ViaFrei",
-    "motorwayDescription": "{road} eismas Vokietijoje: spūstys, uždarymai ir kelio darbai gyvai pagal kryptį, iš atvirųjų duomenų, su planuojamais uždarymais ir greitkelių taisyklėmis.",
     "motorwaysTitle": "Spūstys ir kelio darbai greitkeliuose dabar – Vokietija – ViaFrei",
     "motorwaysDescription": "Visi Vokietijos greitkeliai gyvai: spūstys, uždarymai, kelio darbai, apvažiavimai, parkavimas ir įkrovimas, su žemėlapiu ir puslapiu kiekvienam.",
     "motorwayH1": "Greitkelis {road} dabar",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Kiekviena Deutsche Bahn stotis: peronai su aukščiu ir prieiga be laiptelių, įranga, judumo paslauga ir kas yra prie stoties – iš atvirųjų duomenų.",
     "stationsH1": "Geležinkelio stotys Vokietijoje",
     "crumbStations": "Stotys",
-    "stationTitle": "{name}: išvykimai, peronai, liftai, sutrikimai – ViaFrei",
-    "stopTitle": "{stop} ({station}): išvykimai dabar – ViaFrei",
     "stationDescription": "{name}: artimiausi išvykimai tiesiogiai su keliu, kurie liftai ir eskalatoriai dabar veikia, peronai be laiptų, įranga ir apylinkės – iš atvirųjų duomenų, su šaltiniu ir data.",
     "crumbHome": "Pradžia",
     "crumbMotorways": "Greitkeliai",
@@ -1110,7 +1106,9 @@
     "developersTitle": "MCP serveris Vokietijos judumo duomenims",
     "developersDescription": "Prijunkite bet kurį MCP klientą per minutę: greita pradžia kiekvienam klientui, tikras iškvietimas su atsakymu ir kiekvienas įrankis su savo schema.",
     "newsTitle": "Naujienos ir ilgi kelių uždarymai Vokietijoje",
-    "examplesTitle": "Klausimų pavyzdžiai: eismas, traukiniai, įkrovimas"
+    "examplesTitle": "Klausimų pavyzdžiai: eismas, traukiniai, įkrovimas",
+    "fuelBoardTitle": "Degalinės Vokietijoje: atranka pagal federalines žemes",
+    "fuelBoardDescription": "Degalinės Vokietijoje pagal federalines žemes, surikiuotos pagal Super E10: atranka, nebūtinai pigiausios. Kiekviena kaina su laiku."
   },
   "ask": {
     "live": "Gyvas ViaFrei atsakymas",

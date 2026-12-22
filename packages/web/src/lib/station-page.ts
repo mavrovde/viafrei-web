@@ -229,7 +229,7 @@ export type StationStopAnswer =
   /** An old stop address of a known station (`OLD_STOP_KEY`) naming no stop of its walk: 410, no redirect, no link. */
   | { readonly kind: "gone" }
   | { readonly kind: "redirect"; readonly to: `/${string}` }
-  | { readonly kind: "page"; readonly slug: string; readonly html: string; readonly path: `/${string}`; readonly back: `/${string}`; readonly stop: string; readonly station: string };
+  | { readonly kind: "page"; readonly slug: string; readonly html: string; readonly path: `/${string}`; readonly back: `/${string}`; readonly stop: string; readonly station: string; readonly town: string | null };
 
 /**
  * The stop address the 0.11 site linked: a DELFI quay-level id folded, five parts (`de-08317-33014-1-1`: country,
@@ -273,7 +273,7 @@ export async function resolveStationStop(lang: Lang, raw: string, key: string, a
   const st = board !== null && isRecord(board.data) && isRecord(board.data["station"]) ? board.data["station"]["stopCode"] : null;
   const view = stopViewHtml(lang, { slug: a.slug, name: h.name, family: typeof st === "string" ? st : null }, stops, key, api.now?.() ?? new Date());
   if (view === null) return { kind: OLD_STOP_KEY.test(key) ? "gone" : "missing" };
-  return { kind: "page", slug: a.slug, html: view.html, path: stationStopPath(lang, a.slug, key), back: `${stationPath(lang, a.slug)}#pcard-station-nearby`, stop: view.stop, station: h.name };
+  return { kind: "page", slug: a.slug, html: view.html, path: stationStopPath(lang, a.slug, key), back: `${stationPath(lang, a.slug)}#pcard-station-nearby`, stop: view.stop, station: h.name, town: h.city };
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

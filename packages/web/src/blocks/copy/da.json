@@ -184,15 +184,11 @@
       "warning": "Advarsel"
     },
     "seo": {
-      "title": "Kø og trafik {road}: vejarbejde, spærringer, kort – ViaFrei",
-      "endsLands": "Kø {road} i Tyskland: spærringer og vejarbejde live på kortet, planlagte spærringer, rastepladser, truckstop, ladestandere og kørselsforbud.",
       "plain": "Kø {road} i Tyskland: spærringer og vejarbejde live på kortet, planlagte spærringer, rastepladser, truckstop, ladestandere og kørselsforbud.",
       "now": "Meldt på {road} nu: {counts} ({stand}).",
       "quiet": "Intet meldt på {road} lige nu ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: kø, vejarbejde, spærringer nu – ViaFrei",
-      "exitNamed": "afkørsel {name}",
       "plain": "{road} {exit}: spærringer, kø og vejarbejde ved dette tilslutningsanlæg, live fra motorvejsoperatøren.",
       "introNow": "{junction} ({road}) – meldt nu: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – lige nu er intet meldt ({stand}).",
@@ -1717,11 +1713,6 @@
     "unavailable": "Trafikmeldingerne kunne ikke læses lige nu."
   },
   "energy": {
-    "chargingTitle": "{name} i {town}: ladestation",
-    "chargingTitleNoTown": "{name}: ladestation",
-    "chargingNamed": "Ladestation {name}",
-    "chargingDescription": "{name}, {address}: hvert ladepunkt med stik og effekt og, hvor operatøren offentliggør den, dets status.",
-    "chargingDescriptionShort": "{name}, {address}: hvert ladepunkt med stik, effekt og, hvis den offentliggøres, status.",
     "chargingLead": "Ladestationen med hvert ladepunkt: stik, effekt og status, i det omfang operatøren offentliggør den.",
     "address": "Adresse",
     "operator": "Operatør",
@@ -1741,11 +1732,6 @@
     "staleOnly": "status fra {t} — måske forældet",
     "type2": "Type 2",
     "stand": "pr. {t}",
-    "fuelTitle": "{name} i {town}: tankstation",
-    "fuelTitleNoTown": "{name}: tankstation",
-    "fuelNamed": "Tankstation {name}",
-    "fuelDescription": "{name}, {address}: adresse, de senest meldte brændstofpriser med tidspunkt, ladestationer og motorvejsfrakørsel i nærheden.",
-    "fuelDescriptionShort": "{name}, {address}: brændstofpriser med tidspunkt, opladning og motorvejsfrakørsel i nærheden.",
     "fuelLead": "Tankstationen med adresse, de senest meldte priser og det, der er i nærheden.",
     "prices": "Brændstofpriser",
     "loading": "Priserne indlæses …",
@@ -1895,5 +1881,96 @@
     "queued": "Din prisforespørgsel står i kø som nummer {n} og sendes om ca. {t} – udbyderen tillader én forespørgsel i minuttet.",
     "unavailable": "Priserne kunne ikke hentes på ny lige nu. Her står den senest kendte pris med klokkeslæt.",
     "paused": "Live-opdatering er sat på pause: vores forespørgselsbudget til live-opdateringer er brugt op. Her er de senest gemte priser, hver med sit tidspunkt."
+  },
+  "heads": {
+    "exit": {
+      "exit": "afkørsel {name}",
+      "interchange": "motorvejskryds {name}",
+      "triangle": "motorvejskryds {name}",
+      "titles": [
+        "{s}: spærringer, kø, vejarbejde nu",
+        "{s}: spærringer, vejarbejde nu",
+        "{s}: spærringer nu"
+      ],
+      "between": "mellem {a} og {b}",
+      "beside": "ved siden af {a}",
+      "description": "{s}: spærringer, kø og vejarbejde i hver retning{more}.",
+      "more": ", plus tankning, opladning og parkering i nærheden"
+    },
+    "autobahn": {
+      "title": "{road} kø nu: spærringer, vejarbejde, kort",
+      "titleNoMap": "{road} kø nu: spærringer, vejarbejde",
+      "named": "Motorvej {road}",
+      "description": "{s}: kø, spærringer og vejarbejde i hver retning{more}.",
+      "more": ", plus rastepladser, opladning og parkering"
+    },
+    "place": {
+      "description": "Meldte vejspærringer, vejarbejde og kø i og omkring {place}{more}.",
+      "more": ", plus tankning, opladning, parkering og stationer i nærheden"
+    },
+    "road": {
+      "description": "{s}: om og hvor denne {cls} er spærret, med start og, hvis meldt, slut, plus vejarbejde og berørte steder.",
+      "B": "forbundsvej",
+      "L": "delstatsvej",
+      "S": "delstatsvej"
+    },
+    "charging": {
+      "named": "Ladestation {name}",
+      "noun": "Ladestation",
+      "descNamed": "Ladestation {name}",
+      "descNoun": "Ladestation",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} med op til {kw}, stik: {plugs}.",
+      "powerPlugsMany": "{charge} med op til {kw}, stik: {plugs}.",
+      "power": "{charge} med op til {kw}.",
+      "plugs": "Stik: {plugs}.",
+      "plugsMany": "Stik: {plugs}.",
+      "none": "placering og oplysninger om ladestationen på et øjeblik.",
+      "slow": "opladning",
+      "fast": "lynopladning",
+      "and": " og ",
+      "more": "Med adresse, operatør og data for ladepunkterne.",
+      "moreNoOperator": "Med adresse og data for ladepunkterne."
+    },
+    "station": {
+      "named": "{name} station",
+      "titles": [
+        "{s}: afgange, spor, adresse",
+        "{s}: afgange, spor",
+        "{s}: afgange"
+      ],
+      "offerLifts": "afgange og ankomster med spor, driftsforstyrrelser, faciliteter, omgivelser og eventuelle elevatorer",
+      "offer": "afgange og ankomster med spor, driftsforstyrrelser, faciliteter og omgivelser"
+    },
+    "stop": {
+      "titles": [
+        "{s}: afgange, linjer, forstyrrelser",
+        "{s}: afgange, linjer",
+        "{s}: afgange"
+      ],
+      "near": "Stoppested {stop} ved {station}",
+      "alone": "Stoppested {stop}",
+      "offer": "de næste afgange med linje og destination, driftsmeddelelser og gåturen til stationen",
+      "offerShort": "de næste afgange med linje og destination og gåturen til stationen"
+    },
+    "state": {
+      "titles": [
+        "Trafik {land} nu: kø, spærringer, motorveje",
+        "Trafik {land} nu: kø, spærringer"
+      ],
+      "description": "Trafik i {land}{cities}: kø, spærringer og vejarbejde på motorvejene, vejrvarsler, punktlighed for bus og tog.",
+      "cities": " med {list}",
+      "and": " og "
+    },
+    "fuel": {
+      "named": "Tankstation {name}",
+      "noun": "Tankstation",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adresse, senest meldte brændstofpriser med tidspunkt og omgivelserne.",
+      "offerShort": "senest meldte brændstofpriser med tidspunkt.",
+      "aroundClock": "Åben døgnet rundt."
+    }
   }
 }

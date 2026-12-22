@@ -184,15 +184,11 @@
       "warning": "Alerte"
     },
     "seo": {
-      "title": "Bouchons {road} Allemagne : trafic, travaux, carte – ViaFrei",
-      "endsLands": "Bouchons {road} en Allemagne : trafic, fermetures et travaux en direct sur carte, fermetures prévues, aires de repos, bornes de recharge, interdiction PL.",
       "plain": "Bouchons {road} en Allemagne : trafic, fermetures et travaux en direct sur carte, fermetures prévues, aires de repos, bornes de recharge, interdiction PL.",
       "now": "Signalé en ce moment sur l’{road} : {counts} ({stand}).",
       "quiet": "Rien n’est signalé sur l’{road} en ce moment ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit} : bouchons, travaux, fermetures en direct – ViaFrei",
-      "exitNamed": "sortie {name}",
       "plain": "{road} {exit} : fermetures, bouchons et travaux à cet échangeur, en direct de l’exploitant des autoroutes.",
       "introNow": "{junction} ({road}) – signalé maintenant : {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – rien n’est signalé pour le moment ({stand}).",
@@ -1718,11 +1714,6 @@
     "unavailable": "Les informations de trafic n’ont pas pu être lues pour le moment."
   },
   "energy": {
-    "chargingTitle": "{name} à {town} : borne de recharge",
-    "chargingTitleNoTown": "{name} : borne de recharge",
-    "chargingNamed": "Borne de recharge {name}",
-    "chargingDescription": "{name}, {address} : chaque point de charge avec sa prise et sa puissance et, là où l’opérateur le publie, son état.",
-    "chargingDescriptionShort": "{name}, {address} : chaque point de charge avec sa prise, sa puissance et, s’il est publié, son état.",
     "chargingLead": "La station de recharge avec chaque point de charge : prise, puissance et état, dans la mesure où l’opérateur le publie.",
     "address": "Adresse",
     "operator": "Opérateur",
@@ -1742,11 +1733,6 @@
     "staleOnly": "état de {t} — peut-être plus à jour",
     "type2": "Type 2",
     "stand": "état : {t}",
-    "fuelTitle": "{name} à {town} : station-service",
-    "fuelTitleNoTown": "{name} : station-service",
-    "fuelNamed": "Station-service {name}",
-    "fuelDescription": "{name}, {address} : adresse, derniers prix des carburants signalés avec leur heure, bornes de recharge et échangeur d’autoroute à proximité.",
-    "fuelDescriptionShort": "{name}, {address} : prix des carburants avec leur heure, recharge et échangeur d’autoroute à proximité.",
     "fuelLead": "La station-service avec son adresse, ses derniers prix signalés et ce qui se trouve à proximité.",
     "prices": "Prix des carburants",
     "loading": "Chargement des prix …",
@@ -1896,5 +1882,96 @@
     "queued": "Votre demande de prix est en file d’attente en position {n} et sera envoyée dans environ {t} – le fournisseur autorise une requête par minute.",
     "unavailable": "Les prix n’ont pas pu être redemandés pour le moment. Voici le dernier prix connu avec son heure.",
     "paused": "L'actualisation en direct est en pause : notre budget de requêtes pour les actualisations en direct est épuisé. Voici les derniers prix enregistrés, chacun avec son heure."
+  },
+  "heads": {
+    "exit": {
+      "exit": "sortie {name}",
+      "interchange": "échangeur {name}",
+      "triangle": "échangeur {name}",
+      "titles": [
+        "{s} : fermetures, bouchons, travaux en direct",
+        "{s} : fermetures, travaux en direct",
+        "{s} : fermetures en direct"
+      ],
+      "between": "entre {a} et {b}",
+      "beside": "à côté de {a}",
+      "description": "{s} : fermetures, bouchons et travaux dans chaque sens{more}.",
+      "more": ", plus carburant, recharge et parkings à proximité"
+    },
+    "autobahn": {
+      "title": "{road} bouchons en direct : fermetures, travaux, carte",
+      "titleNoMap": "{road} bouchons en direct : fermetures, travaux",
+      "named": "Autoroute {road}",
+      "description": "{s} : bouchons, fermetures et travaux dans chaque sens{more}.",
+      "more": ", plus aires de repos, recharge et parkings"
+    },
+    "place": {
+      "description": "Fermetures de routes, travaux et bouchons signalés dans et autour de {place}{more}.",
+      "more": ", plus carburant, recharge, parkings et gares à proximité"
+    },
+    "road": {
+      "description": "{s} : si et où cette {cls} est fermée, avec le début et, s’il est signalé, la fin, plus les travaux et les communes concernées.",
+      "B": "route fédérale",
+      "L": "route régionale",
+      "S": "route régionale"
+    },
+    "charging": {
+      "named": "Borne de recharge {name}",
+      "noun": "Borne de recharge",
+      "descNamed": "Borne de recharge {name}",
+      "descNoun": "Borne de recharge",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} jusqu’à {kw}, prises : {plugs}.",
+      "powerPlugsMany": "{charge} jusqu’à {kw}, prises : {plugs}.",
+      "power": "{charge} jusqu’à {kw}.",
+      "plugs": "Prises : {plugs}.",
+      "plugsMany": "Prises : {plugs}.",
+      "none": "emplacement et détails de la borne en un coup d’œil.",
+      "slow": "recharge",
+      "fast": "recharge rapide",
+      "and": " et ",
+      "more": "Avec adresse, opérateur et détails des points de charge.",
+      "moreNoOperator": "Avec adresse et détails des points de charge."
+    },
+    "station": {
+      "named": "Gare de {name}",
+      "titles": [
+        "{s} : départs, voies, adresse",
+        "{s} : départs, voies",
+        "{s} : départs"
+      ],
+      "offerLifts": "départs et arrivées avec voie, perturbations, équipements, alentours et ascenseurs éventuels",
+      "offer": "départs et arrivées avec voie, perturbations, équipements et alentours"
+    },
+    "stop": {
+      "titles": [
+        "{s} : départs, lignes, perturbations",
+        "{s} : départs, lignes",
+        "{s} : départs"
+      ],
+      "near": "Arrêt {stop} près de {station}",
+      "alone": "Arrêt {stop}",
+      "offer": "les prochains départs avec ligne et destination, les perturbations et le trajet à pied jusqu’à la gare",
+      "offerShort": "les prochains départs avec ligne et destination et le trajet à pied jusqu’à la gare"
+    },
+    "state": {
+      "titles": [
+        "Trafic {land} : bouchons, fermetures, autoroutes",
+        "Trafic {land} : bouchons"
+      ],
+      "description": "Trafic en {land}{cities} : bouchons, fermetures et travaux sur les autoroutes, alertes météo, ponctualité des bus et des trains.",
+      "cities": ", avec {list}",
+      "and": " et "
+    },
+    "fuel": {
+      "named": "Station-service {name}",
+      "noun": "Station-service",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adresse, derniers prix des carburants signalés avec leur heure et alentours.",
+      "offerShort": "derniers prix des carburants signalés avec leur heure.",
+      "aroundClock": "Ouverte 24 h/24."
+    }
   }
 }

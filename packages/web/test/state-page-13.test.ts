@@ -109,12 +109,39 @@ const render = (lang: Lang, o: Partial<StateReads> = {}): string => {
 const first3 = (html: string) => liftPlaceFirst(html).first ?? "";
 
 describe("the Land page from the API", () => {
+  it("the head is stable (owner 2026-12-22 09:58): nothing reported, a jam only and failed reads give the identical title and description", async () => {
+    /** The recorded roads answer with its situations kept by `keep`, the counts emptied with them when none is kept. */
+    const roads = (keep: (s: Record<string, unknown>) => boolean) => (u: URL): MockReply => {
+      const r = roadsFor(FIELDS)(u) as { status: number; body: { data: Record<string, unknown> } };
+      const data = r.body.data;
+      const situations = (Array.isArray(data["situations"]) ? data["situations"] : []) as Record<string, unknown>[];
+      const kept = situations.filter(keep);
+      return { ...r, body: { ...r.body, data: { ...data, situations: kept, ...(kept.length === 0 ? { counts: [] } : {}) } } };
+    };
+    const fail = () => problem(503, "unavailable");
+    const states: Readonly<Record<string, Respond>> = {
+      recorded: {},
+      nothing: { listStateRoadConditions: roads(() => false) },
+      jam: { listStateRoadConditions: roads((x) => x["kind"] === "jam") },
+      failed: { getNationalSummary: fail, listStateServiceAlerts: fail, listStateWeatherWarnings: fail, getStateFacts: fail, getStateTimeline: fail, listStateRoadConditions: (u) => (u.searchParams.get("kinds") === "jam" ? fail() : roadsFor(FIELDS)(u)) },
+    };
+    for (const lang of ["de", "en"] as const) {
+      const heads = await Promise.all(Object.entries(states).map(async ([k, respond]) => [k, (({ title, description }) => ({ title, description }))((await page(lang, respond)).a.head)] as const));
+      for (const [k, h] of heads) expect(h, `${lang} ${k}`).toEqual(heads[0]?.[1]);
+    }
+  });
+
   it("writes the head and the first block in the main app's contract, from the Land's motorways", async () => {
     const { a, m, html } = await page("de");
     expect(a.slug).toBe(NRW);
     expect(a.path).toBe("/de/state/nordrhein-westfalen");
-    expect(a.head).toMatchObject({ name: "Nordrhein-Westfalen", title: "Nordrhein-Westfalen: Autobahnen jetzt, Städte und Fakten – ViaFrei", lastmod: "2026-12-01" });
-    expect(a.head.description).toMatch(/Nordrhein-Westfalen/u);
+    // the search head (seo-heads-spec 2026-12-22): the Land, its capital and largest towns; the H1 stays the page's line
+    expect(a.head).toMatchObject({
+      name: "Nordrhein-Westfalen",
+      title: "Verkehr Nordrhein-Westfalen aktuell: Stau, Sperrungen",
+      description: "Verkehrslage Nordrhein-Westfalen mit Düsseldorf: Stau, Sperrungen und Baustellen auf den Autobahnen, Unwetterwarnungen, Pünktlichkeit von Bus und Bahn.",
+      lastmod: "2026-12-01",
+    });
     const f = first3(html);
     // the proposed roads' sum (SYNTHETIC: the live page's totals), the recorded lamp and Stand
     expect(text(one(f, ".statusline__text"))).toBe("Autobahnen in Nordrhein-Westfalen: Vollsperrungen: 71, Staus: 3, Warnungen: 1, Baustellen: 531 · Stand 19:43");

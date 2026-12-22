@@ -193,15 +193,11 @@
       "warning": "Varování"
     },
     "seo": {
-      "title": "Kolona {road} Německo: doprava, uzavírky, mapa – ViaFrei",
-      "endsLands": "Doprava {road} v Německu živě: kolony, uzavírky a práce na silnici na mapě, plánované uzavírky, odpočívadla, nabíječky a zákaz jízdy kamionů.",
       "plain": "Doprava {road} v Německu živě: kolony, uzavírky a práce na silnici na mapě, plánované uzavírky, odpočívadla, nabíječky a zákaz jízdy kamionů.",
       "now": "Teď hlášeno na {road}: {counts} ({stand}).",
       "quiet": "Na {road} teď není nic hlášeno ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: kolony, stavby, uzavírky teď – ViaFrei",
-      "exitNamed": "sjezd {name}",
       "plain": "{road} {exit}: uzavírky, kolony a stavby u této křižovatky, živě od provozovatele dálnic.",
       "introNow": "{junction} ({road}) – teď hlášeno: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – momentálně nic nehlášeno ({stand}).",
@@ -1774,11 +1770,6 @@
     "unavailable": "Dopravní hlášení se teď nepodařilo přečíst."
   },
   "energy": {
-    "chargingTitle": "{name} v {town}: nabíjecí stanice",
-    "chargingTitleNoTown": "{name}: nabíjecí stanice",
-    "chargingNamed": "Nabíjecí stanice {name}",
-    "chargingDescription": "{name}, {address}: každý nabíjecí bod s konektorem a výkonem a, kde jej provozovatel zveřejňuje, jeho stav.",
-    "chargingDescriptionShort": "{name}, {address}: každý nabíjecí bod s konektorem, výkonem a, je-li zveřejněn, stavem.",
     "chargingLead": "Nabíjecí stanice s každým nabíjecím bodem: konektor, výkon a stav, pokud jej provozovatel zveřejňuje.",
     "address": "Adresa",
     "operator": "Provozovatel",
@@ -1798,11 +1789,6 @@
     "staleOnly": "stav z {t} — možná zastaralý",
     "type2": "Typ 2",
     "stand": "stav {t}",
-    "fuelTitle": "{name} v {town}: čerpací stanice",
-    "fuelTitleNoTown": "{name}: čerpací stanice",
-    "fuelNamed": "Čerpací stanice {name}",
-    "fuelDescription": "{name}, {address}: adresa, naposledy hlášené ceny pohonných hmot s časem, nabíjecí stanice a dálniční sjezd v okolí.",
-    "fuelDescriptionShort": "{name}, {address}: ceny pohonných hmot s časem, nabíjení a dálniční sjezd v okolí.",
     "fuelLead": "Čerpací stanice s adresou, naposledy hlášenými cenami a tím, co je v okolí.",
     "prices": "Ceny pohonných hmot",
     "loading": "Načítání cen …",
@@ -1953,5 +1939,96 @@
     "queued": "Váš dotaz na ceny čeká ve frontě na pozici {n} a bude odeslán asi za {t} – poskytovatel povoluje jeden dotaz za minutu.",
     "unavailable": "Ceny se teď nepodařilo znovu zjistit. Zde je poslední známý stav s časem.",
     "paused": "Živá aktualizace je pozastavena: náš rozpočet dotazů na živé aktualizace je vyčerpán. Zde jsou poslední uložené ceny, každá se svým časem."
+  },
+  "heads": {
+    "exit": {
+      "exit": "sjezd {name}",
+      "interchange": "křižovatka {name}",
+      "triangle": "křižovatka {name}",
+      "titles": [
+        "{s}: uzavírky, kolony, práce nyní",
+        "{s}: uzavírky, práce nyní",
+        "{s}: uzavírky nyní"
+      ],
+      "between": "úsek {a} – {b}",
+      "beside": "sousední křižovatka {a}",
+      "description": "{s}: uzavírky, kolony a práce na silnici v každém směru{more}.",
+      "more": ", k tomu tankování, nabíjení a parkování poblíž"
+    },
+    "autobahn": {
+      "title": "{road} kolony nyní: uzavírky, práce, mapa",
+      "titleNoMap": "{road} kolony nyní: uzavírky, práce",
+      "named": "Dálnice {road}",
+      "description": "{s}: kolony, uzavírky a práce na silnici v každém směru{more}.",
+      "more": ", k tomu odpočívky, nabíjení a parkování"
+    },
+    "place": {
+      "description": "{place}: hlášené uzavírky silnic, práce na silnici a kolony ve městě a okolí{more}.",
+      "more": ", k tomu tankování, nabíjení, parkování a nádraží poblíž"
+    },
+    "road": {
+      "description": "{s}: zda a kde je tato {cls} uzavřena, se začátkem a, je-li hlášen, koncem, k tomu práce na silnici a dotčená místa.",
+      "B": "spolková silnice",
+      "L": "zemská silnice",
+      "S": "zemská silnice"
+    },
+    "charging": {
+      "named": "Nabíjecí stanice {name}",
+      "noun": "Nabíjecí stanice",
+      "descNamed": "Nabíjecí stanice {name}",
+      "descNoun": "Nabíjecí stanice",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} až {kw}, konektory: {plugs}.",
+      "powerPlugsMany": "{charge} až {kw}, konektory: {plugs}.",
+      "power": "{charge} až {kw}.",
+      "plugs": "Konektory: {plugs}.",
+      "plugsMany": "Konektory: {plugs}.",
+      "none": "poloha a údaje nabíjecí stanice na jednom místě.",
+      "slow": "nabíjení",
+      "fast": "rychlé nabíjení",
+      "and": ", ",
+      "more": "S adresou, provozovatelem a údaji nabíjecích bodů.",
+      "moreNoOperator": "S adresou a údaji nabíjecích bodů."
+    },
+    "station": {
+      "named": "Nádraží {name}",
+      "titles": [
+        "{s}: odjezdy, koleje, adresa",
+        "{s}: odjezdy, koleje",
+        "{s}: odjezdy"
+      ],
+      "offerLifts": "odjezdy a příjezdy s kolejí, mimořádnosti, vybavení, okolí a výtahy, pokud jsou",
+      "offer": "odjezdy a příjezdy s kolejí, mimořádnosti, vybavení a okolí"
+    },
+    "stop": {
+      "titles": [
+        "{s}: odjezdy, linky, mimořádnosti",
+        "{s}: odjezdy, linky",
+        "{s}: odjezdy"
+      ],
+      "near": "Zastávka {stop} (poblíž: {station})",
+      "alone": "Zastávka {stop}",
+      "offer": "nejbližší odjezdy s linkou a cílem, hlášení o mimořádnostech a cesta pěšky na stanici",
+      "offerShort": "nejbližší odjezdy s linkou a cílem a cesta pěšky na stanici"
+    },
+    "state": {
+      "titles": [
+        "{land}: doprava nyní, kolony, uzavírky, dálnice",
+        "{land}: doprava, kolony, uzavírky"
+      ],
+      "description": "{land}{cities}, dopravní situace: kolony, uzavírky a práce na dálnicích, výstrahy před počasím, přesnost autobusů a vlaků.",
+      "cities": " ({list})",
+      "and": ", "
+    },
+    "fuel": {
+      "named": "Čerpací stanice {name}",
+      "noun": "Čerpací stanice",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adresa, naposledy hlášené ceny pohonných hmot s časem a okolí.",
+      "offerShort": "naposledy hlášené ceny pohonných hmot s časem.",
+      "aroundClock": "Otevřeno nonstop."
+    }
   }
 }

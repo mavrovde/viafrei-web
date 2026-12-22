@@ -54,7 +54,7 @@ const path = stationPath(lang, slug);
 // disruption depends on the cards too (a stated card's register line puts the status under `data-nosnippet`, and then
 // main keeps this same title), so the one title true either way is the plain one. The status line is the first block's,
 // under the H1 (`LateFirst`).
-const meta = stationMeta(name, lang, facts.city ?? null, null, facts.land ?? null);
+const meta = stationMeta(name, lang, facts);
 // #1095: the H1 names the station AND its town (the title's label: "Kleinhalt (Görlitz)", "Köln Hbf" as it is), and a
 // visible lead says what the page shows for it, with its Land — the description's sentence, so what a search result
 // promises is the first thing the page says. The names are proper names (`translate="no"`); the rest is the page's language.

@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Trafikdata i ChatGPT og Claude via MCP – ViaFrei",
     "connectDescription": "Én adresse, ingen nøgle: forbind ViaFrei i Claude, ChatGPT, Copilot, Cursor, Gemini CLI eller Le Chat, og spørg live om kø, tog og parkering.",
-    "motorwayTitle": "Kø og trafik {road}: vejarbejde, spærringer – ViaFrei",
-    "motorwayDescription": "Kø {road} i Tyskland: spærringer og vejarbejde pr. retning, live fra åbne data, med planlagte totalspærringer og reglerne på hver motorvej.",
     "motorwaysTitle": "Kø og vejarbejde på motorvejen nu – Tyskland – ViaFrei",
     "motorwaysDescription": "Alle tyske motorveje live: kø, spærringer, vejarbejde, omkørsler, parkering og opladning, med et kort og en side for hver motorvej.",
     "motorwayH1": "{road} nu",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Hver Deutsche Bahn-station: perroner med højde og trinfri adgang, faciliteter, mobilitetsservice og hvad der ligger lige ved stationen – fra åbne data.",
     "stationsH1": "Togstationer i Tyskland",
     "crumbStations": "Stationer",
-    "stationTitle": "{name}: afgange, spor, elevatorer, driftsforstyrrelser – ViaFrei",
-    "stopTitle": "{stop} ({station}): afgange nu – ViaFrei",
     "stationDescription": "{name}: de næste afgange live med spor, hvilke elevatorer og rulletrapper der kører nu, trinfri perroner, faciliteter og omgivelser – fra åbne data, med kilde og dato.",
     "crumbHome": "Forside",
     "crumbMotorways": "Motorveje",
@@ -1110,7 +1106,9 @@
     "developersTitle": "MCP-server til tyske mobilitetsdata",
     "developersDescription": "Forbind enhver MCP-klient på et minut: hurtig start for hver klient, et rigtigt kald med dets svar og hvert værktøj med dets skema.",
     "newsTitle": "Nyheder og lange vejspærringer i Tyskland",
-    "examplesTitle": "Eksempelspørgsmål: trafik, tog, opladning"
+    "examplesTitle": "Eksempelspørgsmål: trafik, tog, opladning",
+    "fuelBoardTitle": "Tankstationer i Tyskland: et udvalg pr. delstat",
+    "fuelBoardDescription": "Tankstationer i Tyskland pr. delstat, sorteret efter Super E10: et udvalg, ikke nødvendigvis de billigste. Hver pris med tidspunkt."
   },
   "ask": {
     "live": "Live-svar fra ViaFrei",

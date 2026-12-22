@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Dopravné dáta v ChatGPT a Claude cez MCP – ViaFrei",
     "connectDescription": "Jedna adresa, žiadny kľúč: pripojte ViaFrei v Claude, ChatGPT, Copilot, Cursor, Gemini CLI alebo Le Chat a pýtajte sa naživo na kolóny a vlaky.",
-    "motorwayTitle": "Kolóna {road} naživo: uzávierky, práce na ceste – ViaFrei",
-    "motorwayDescription": "Doprava {road} v Nemecku naživo: kolóny, uzávierky a práce na ceste podľa smeru, z otvorených dát, s plánovanými uzávierkami a pravidlami.",
     "motorwaysTitle": "Kolóny a práce na diaľniciach teraz – Nemecko – ViaFrei",
     "motorwaysDescription": "Všetky nemecké diaľnice naživo: kolóny, uzávierky, práce na ceste, obchádzky, parkovanie a nabíjanie, s mapou a stránkou pre každú diaľnicu.",
     "motorwayH1": "Diaľnica {road} teraz",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Každá stanica Deutsche Bahn: nástupištia s výškou a bezbariérovým prístupom, vybavenie, služba pre cestujúcich s obmedzenou pohyblivosťou a čo je hneď pri stanici – z otvorených dát.",
     "stationsH1": "Železničné stanice v Nemecku",
     "crumbStations": "Stanice",
-    "stationTitle": "{name}: odchody, nástupištia, výťahy, výluky – ViaFrei",
-    "stopTitle": "{stop} ({station}): odchody teraz – ViaFrei",
     "stationDescription": "{name}: najbližšie odchody naživo s koľajou, ktoré výťahy a eskalátory teraz fungujú, bezbariérové nástupištia, vybavenie a okolie – z otvorených údajov, so zdrojom a dátumom.",
     "crumbHome": "Úvod",
     "crumbMotorways": "Diaľnice",
@@ -1110,7 +1106,9 @@
     "developersTitle": "MCP server pre nemecké údaje o mobilite",
     "developersDescription": "Pripojte ľubovoľného klienta MCP za minútu: rýchly štart pre každého klienta, skutočné volanie s odpoveďou a každý nástroj s jeho schémou.",
     "newsTitle": "Novinky a dlhé uzávierky ciest v Nemecku",
-    "examplesTitle": "Príklady otázok: doprava, vlaky, nabíjanie"
+    "examplesTitle": "Príklady otázok: doprava, vlaky, nabíjanie",
+    "fuelBoardTitle": "Čerpacie stanice v Nemecku: výber podľa spolkových krajín",
+    "fuelBoardDescription": "Čerpacie stanice v Nemecku podľa spolkových krajín, zoradené podľa Super E10: výber, nie nutne najlacnejšie. Každá cena s časom."
   },
   "ask": {
     "live": "Živá odpoveď od ViaFrei",

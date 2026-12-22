@@ -9,12 +9,17 @@ import { t } from "../src/i18n/index.js";
 import { motorwayHeadOf, motorwayIndexHeadOf } from "../src/lib/motorway-head.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { LCL_CREDIT } from "../src/site/lcl-credit.js";
-import { TITLE_FIT, fitTitle, motorwayMeta, pageMeta } from "../src/site/meta.js";
+import { TITLE_FIT, fitTitle, pageMeta } from "../src/site/meta.js";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { motorwayExitPath, motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
 import { exitsLangXml, exitsSitemap, indexFiles, newestDay, stationsSitemap } from "../src/site/sitemaps.js";
 import { exitJsonLd, motorwayCrumbs, motorwayJsonLd, motorwaysCrumbs, placeCrumbs } from "../src/site/structured-data.js";
+import { motorwayPageHead } from "../src/blocks/motorway-page.js";
+import type { RoadJunction } from "../src/blocks/motorway-first.js";
+
+/** The exit the graph cases name (a junction of the register's shape). */
+const HORN: RoadJunction = { id: "lcl:1", number: "1", name: "AS Hamburg-Horn", kind: "junction", state: "02", lat: 53.56, lon: 10.08 };
 
 type Graph = { readonly "@graph": Record<string, unknown>[] };
 const locs = (xml: string): string[] => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
@@ -109,10 +114,11 @@ describe("the breadcrumbs: one list per page type, for the trail and the JSON-LD
   });
   it("an exit page's graph: its own WebPage, four crumbs, the junction as a Place with its point — and the LCL's credit inside it (M27)", () => {
     const path = motorwayExitPath("de", "A24", "exit-1-hamburg-horn");
-    const meta = { title: "A24 Hamburg-Horn: Stau, Baustelle, Sperrung aktuell", description: "A24 Hamburg-Horn jetzt: 1 Sperrung." };
+    const meta = motorwayPageHead("de", "A24", HORN, null, null);
     const g = (JSON.parse(exitJsonLd("de", "A24", meta, { name: "Hamburg-Horn", path, lat: 53.56, lon: 10.08 })) as Graph)["@graph"];
     const page = g.find((n) => n["@type"] === "WebPage")!;
-    expect([page["name"], page["description"], page["url"]]).toEqual([meta.title, motorwayMeta("A24", "de").description, `https://viafrei.de${path}`]);
+    // the page's own head, evergreen since seo-heads-spec 2026-12-22: the graph and the <head> say the same
+    expect([page["name"], page["description"], page["url"]]).toEqual([meta.title, meta.description, `https://viafrei.de${path}`]);
     // S3: the dataset's source and its creator travel with the credit, all from the register's bast_lcl entry
     expect(page["isBasedOn"]).toEqual({
       "@type": "CreativeWork",
@@ -137,12 +143,13 @@ describe("the breadcrumbs: one list per page type, for the trail and the JSON-LD
     const COUNT_WORDS = /\b(?:kein|keine|keinen|eins?|eine[nm]?|zwei|drei|vier|fünf|no|none|one|two|three|four|five)\b/iu;
     for (const lang of LIVE_LANGS) {
       const path = motorwayExitPath(lang, "A24", "exit-1-hamburg-horn");
-      // what the digest's exit description says on a live day: counts, a zero in words, a Stand
-      const live = { title: "A24 Hamburg-Horn", description: "A24 Hamburg-Horn jetzt: 3 Sperrungen, keine Baustelle, 2 Staus (Stand 11:57). now: one closure, no jam." };
-      const json = exitJsonLd(lang, "A24", live, { name: "Hamburg-Horn", path, lat: 53.56, lon: 10.08 });
+      // the exit's head is built from the register alone (`motorwayPageHead`): what the old digest's live description
+      // said on a live day ("3 Sperrungen, keine Baustelle, 2 Staus (Stand 11:57)") has no way into it, nor into the graph
+      const head = motorwayPageHead(lang, "A24", HORN, null, null);
+      const json = exitJsonLd(lang, "A24", head, { name: "Hamburg-Horn", path, lat: 53.56, lon: 10.08 });
       const page = (JSON.parse(json) as Graph)["@graph"].find((n) => n["@type"] === "WebPage")!;
       const d = String(page["description"]);
-      expect(d, lang).toBe(motorwayMeta("A24", lang).description);
+      expect(d, lang).toBe(head.description);
       expect(d.split("A24").join(""), lang).not.toMatch(/\d/u);
       if (lang === "de" || lang === "en") expect(d, lang).not.toMatch(COUNT_WORDS);
       expect(json, lang).not.toContain("Sperrungen, keine");

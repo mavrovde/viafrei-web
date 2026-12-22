@@ -184,15 +184,11 @@
       "warning": "Aviso"
     },
     "seo": {
-      "title": "Atasco {road} Alemania: tráfico, obras, mapa – ViaFrei",
-      "endsLands": "Atascos {road} en Alemania: tráfico, cierres y obras en directo en el mapa, cierres previstos, áreas de descanso, cargadores y prohibición para camiones.",
       "plain": "Atascos {road} en Alemania: tráfico, cierres y obras en directo en el mapa, cierres previstos, áreas de descanso, cargadores y prohibición para camiones.",
       "now": "Notificado ahora en la {road}: {counts} ({stand}).",
       "quiet": "No se notifica nada en la {road} en este momento ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: atascos, obras y cortes ahora – ViaFrei",
-      "exitNamed": "salida {name}",
       "plain": "{road} {exit}: cortes, atascos y obras en este enlace, en directo del operador de autopistas.",
       "introNow": "{junction} ({road}) – informado ahora: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – ahora no se informa de nada ({stand}).",
@@ -1718,11 +1714,6 @@
     "unavailable": "Los avisos de tráfico no se han podido leer en este momento."
   },
   "energy": {
-    "chargingTitle": "{name} en {town}: estación de carga",
-    "chargingTitleNoTown": "{name}: estación de carga",
-    "chargingNamed": "Estación de carga {name}",
-    "chargingDescription": "{name}, {address}: cada punto de carga con su conector y potencia y, donde el operador lo publica, su estado.",
-    "chargingDescriptionShort": "{name}, {address}: cada punto de carga con conector, potencia y, si se publica, estado.",
     "chargingLead": "La estación de carga con cada punto de carga: conector, potencia y estado, en la medida en que el operador lo publica.",
     "address": "Dirección",
     "operator": "Operador",
@@ -1742,11 +1733,6 @@
     "staleOnly": "estado de {t}: quizá desactualizado",
     "type2": "Tipo 2",
     "stand": "actualizado: {t}",
-    "fuelTitle": "{name} en {town}: gasolinera",
-    "fuelTitleNoTown": "{name}: gasolinera",
-    "fuelNamed": "Gasolinera {name}",
-    "fuelDescription": "{name}, {address}: dirección, últimos precios de combustible notificados con su hora, puntos de carga y enlace de autopista cercanos.",
-    "fuelDescriptionShort": "{name}, {address}: precios del combustible con su hora, recarga y enlace de autopista cercanos.",
     "fuelLead": "La gasolinera con su dirección, sus últimos precios notificados y lo que hay cerca.",
     "prices": "Precios del combustible",
     "loading": "Cargando precios …",
@@ -1896,5 +1882,96 @@
     "queued": "Su consulta de precios está en la cola en la posición {n} y se enviará en unos {t}: el proveedor permite una consulta por minuto.",
     "unavailable": "Los precios no se han podido volver a consultar en este momento. Este es el último precio conocido, con su hora.",
     "paused": "La actualización en directo está en pausa: nuestro presupuesto de consultas para actualizaciones en directo está agotado. Aquí están los últimos precios guardados, cada uno con su hora."
+  },
+  "heads": {
+    "exit": {
+      "exit": "salida {name}",
+      "interchange": "enlace {name}",
+      "triangle": "enlace {name}",
+      "titles": [
+        "{s}: cortes, atascos, obras ahora",
+        "{s}: cortes, obras ahora",
+        "{s}: cortes ahora"
+      ],
+      "between": "entre {a} y {b}",
+      "beside": "junto a {a}",
+      "description": "{s}: cortes, atascos y obras en cada sentido{more}.",
+      "more": ", además de gasolineras, recarga y aparcamiento cerca"
+    },
+    "autobahn": {
+      "title": "{road} atascos ahora: cortes, obras, mapa",
+      "titleNoMap": "{road} atascos ahora: cortes, obras",
+      "named": "Autopista {road}",
+      "description": "{s}: atascos, cortes y obras en cada sentido{more}.",
+      "more": ", además de áreas de descanso, recarga y aparcamiento"
+    },
+    "place": {
+      "description": "Cortes de carreteras, obras y atascos notificados en {place} y alrededores{more}.",
+      "more": ", además de gasolineras, recarga, aparcamiento y estaciones cerca"
+    },
+    "road": {
+      "description": "{s}: si esta {cls} está cortada y dónde, con el inicio y, si se notifica, el fin, además de obras y localidades afectadas.",
+      "B": "carretera federal",
+      "L": "carretera regional",
+      "S": "carretera regional"
+    },
+    "charging": {
+      "named": "Estación de carga {name}",
+      "noun": "Estación de carga",
+      "descNamed": "Estación de carga {name}",
+      "descNoun": "Estación de carga",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} hasta {kw}, conectores: {plugs}.",
+      "powerPlugsMany": "{charge} hasta {kw}, conectores: {plugs}.",
+      "power": "{charge} hasta {kw}.",
+      "plugs": "Conectores: {plugs}.",
+      "plugsMany": "Conectores: {plugs}.",
+      "none": "ubicación y datos de la estación de carga de un vistazo.",
+      "slow": "carga",
+      "fast": "carga rápida",
+      "and": " y ",
+      "more": "Con dirección, operador y datos de los puntos de carga.",
+      "moreNoOperator": "Con dirección y datos de los puntos de carga."
+    },
+    "station": {
+      "named": "Estación de {name}",
+      "titles": [
+        "{s}: salidas, vías, dirección",
+        "{s}: salidas, vías",
+        "{s}: salidas"
+      ],
+      "offerLifts": "salidas y llegadas con vía, incidencias, servicios, alrededores y ascensores, si los hay",
+      "offer": "salidas y llegadas con vía, incidencias, servicios y alrededores"
+    },
+    "stop": {
+      "titles": [
+        "{s}: salidas, líneas, avisos",
+        "{s}: salidas, líneas",
+        "{s}: salidas"
+      ],
+      "near": "Parada {stop} cerca de {station}",
+      "alone": "Parada {stop}",
+      "offer": "las próximas salidas con línea y destino, avisos de incidencias y el camino a pie hasta la estación",
+      "offerShort": "las próximas salidas con línea y destino y el camino a pie hasta la estación"
+    },
+    "state": {
+      "titles": [
+        "{land} tráfico ahora: atascos, cortes, autopistas",
+        "{land} tráfico ahora: atascos"
+      ],
+      "description": "Tráfico en {land}{cities}: atascos, cortes y obras en las autopistas, avisos meteorológicos, puntualidad de autobuses y trenes.",
+      "cities": ", con {list}",
+      "and": " y "
+    },
+    "fuel": {
+      "named": "Gasolinera {name}",
+      "noun": "Gasolinera",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "dirección, últimos precios de combustible notificados con su hora y alrededores.",
+      "offerShort": "últimos precios de combustible notificados con su hora.",
+      "aroundClock": "Abierta las 24 horas."
+    }
   }
 }

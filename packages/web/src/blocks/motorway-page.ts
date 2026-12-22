@@ -19,10 +19,9 @@
  * fragment the layout loads (`motorway-fuel.ts`).
  */
 import { SETTINGS } from "../lib/settings.js";
-import { esc, nowTitle, pageDescription as describe, type NowKind } from "@viafrei/design";
+import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { numberFormat } from "../lib/intl-formats.js";
-import { t as siteText } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
@@ -54,6 +53,7 @@ export const BAN_DAYS = 7;
 /** Locations of each speed block a page asks (`WEB_MOTORWAY_SPEED_ROWS`, the API's most). */
 export const MOTORWAY_SPEED_ROWS = SETTINGS.motorwaySpeedRows;
 import { junctionAnchor, junctionOfName, landAnchor, motorwayFirstHtml, motorwayIntroHtml, usedAttributions, type RoadJunction } from "./motorway-first.js";
+import { exitHead, motorwayHead, type HeadPair } from "./heads.js";
 import { junctionLinkHtml, junctionNameHtml, sectionNameHtml, wholeJunction } from "./junction-name.js";
 import { motorwaySearchHtml } from "./motorway-search.js";
 import { pathsOf } from "./live-map.js";
@@ -148,27 +148,6 @@ function roadReadOf(cond: BlockRead, d: Conditions): { readonly cond: BlockRead;
   // the Stand is that read alone: it stands as the answer's only freshness entry, so no other family's instant is shown
   const freshness = [{ family: MOTORWAY_STAND_FAMILY, dataAsOf: at, stale: stamp.possiblyStale }];
   return { cond: { ...cond, meta: { ...cond.meta, generatedAt: at, asOf: at, freshness }, heldMs: 0, stale: cond.stale || stamp.possiblyStale }, unread: false };
-}
-
-/**
- * What is happening on the road now, the title's lead (#1173; the digest's `roadNowKind`, which prod 0.11.7's road page
- * carries): the most severe kind the road-wide counts report, `nothing` on a quiet road, null without a fresh reading
- * (a stale or unread road keeps its evergreen title).
- */
-export function roadNowKind(d: Conditions, stale: boolean): NowKind | null {
-  if (stale) return null;
-  const n = countsOf(d);
-  return n.closures > 0 ? "closure" : n.jams > 0 ? "jam" : n.warnings > 0 ? "disruption" : n.roadworks > 0 ? "roadworks" : "nothing";
-}
-
-/**
- * What is reported AT an exit now, its title's lead (#1173; the digest's `exitNowTitle`, which prod 0.11.7's exit pages
- * carry): a closure, a jam, roadworks or `nothing` at the junction, never a warning; null without a fresh reading.
- */
-export function exitNowKind(d: Conditions, stale: boolean): NowKind | null {
-  if (stale) return null;
-  const n = countsOf(d);
-  return n.closures > 0 ? "closure" : n.jams > 0 ? "jam" : n.roadworks > 0 ? "roadworks" : "nothing";
 }
 
 /** The road-wide counts; none without the road's reading. */
@@ -902,50 +881,18 @@ function exitOfSegment(junctions: readonly Junction[] | null, segment: string | 
 }
 
 /**
- * The page's meta description (#1310 B2, as prod 0.11.7's digest writes it in `motorwayDescriptionOf` and
- * `exitDescriptionOf`): the object pages' one evergreen builder (`pageDescription`, `@viafrei/design`) — what the page
- * offers for the motorway and the Länder it crosses in road order, or for the exit, its motorway and its Land; never a
- * junction's name in the road's description, nor the live counts or the Stand.
+ * The page's search head (owner 2026-12-22: titles and descriptions stable; `heads.ts`): the motorway's or the exit's
+ * evergreen title and description, from the register alone — never what is reported now, so a closure, a jam, a quiet
+ * road and a failed live read give the same head. `lines`: the map's read; the title's map word goes only when that
+ * read answered and holds no course for the road (the A34).
  */
-export function motorwayDescription(lang: Lang, road: string, exit: Junction | null, junctions: readonly Junction[] | null): string {
+export function motorwayPageHead(lang: Lang, road: string, exit: Junction | null, junctions: readonly Junction[] | null, lines: BlockRead | null): HeadPair {
   if (exit !== null) {
     const land = exit.state === null ? null : ((BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>)[exit.state] ?? exit.state);
-    return describe(lang, { kind: "exit", name: exit.name, road, land });
+    return exitHead(lang, road, exit, junctions, land);
   }
-  return describe(lang, { kind: "motorway", name: road, lands: landsOf(lang, junctions ?? []) });
-}
-
-/**
- * An exit's name as a searcher types it, for the head's title (SEO audit 2026-12-22): the register's "AS " prefix is
- * the language's word for an exit, in the language's order (`exitNamed`: "Ausfahrt {name}", "{name} kijárat",
- * "{name} çıkışı"); an interchange (AK, AD) keeps its name.
- */
-export const exitSearchName = (words: MotorwayWords, name: string): string => {
-  const m = /^AS\s+(.+)$/u.exec(name);
-  return m === null ? name : fill(words.exitSeo.exitNamed, { name: m[1] ?? "" });
-};
-
-/** A title's limit: what a result shows whole (`NOW_TITLE_MAX`'s 60). */
-const TITLE_LIMIT = 60;
-
-/**
- * The road's or the exit's search title ("A7 Stau aktuell: Baustellen, Sperrung, Karte – ViaFrei"), within
- * `TITLE_LIMIT`: the brand goes first; an exit whose name leaves no room for the search words is its quiet `nowTitle`,
- * which never cuts a name. `map`: whether the road's page draws its map (`roadMapHtml`): a road with no course among
- * the map's lines (the A34) promises none (#716) — its title is the site's own motorway title, which names no map
- * (`seo.motorwayTitle`, `motorwayMeta`).
- */
-export function evergreenTitle(lang: Lang, road: string, exit: Junction | null, words: MotorwayWords, nowKind: NowKind | null = null, map = true): string {
-  const roadTitle = map ? fill(words.seo.title, { road }) : siteText(lang, "seo.motorwayTitle", { road });
-  const full = exit === null ? roadTitle : fill(words.exitSeo.title, { road, exit: exitSearchName(words, exit.name) });
-  if (full.length <= TITLE_LIMIT) return full;
-  const bare = full.replace(/\s[–—]\sViaFrei$/u, "");
-  if (bare.length <= TITLE_LIMIT) return bare;
-  const name = exit === null ? road : `${road} ${exitSearchName(words, exit.name)}`;
-  // "nothing reported" only on a fresh read that says so (review 2026-12-21); a stale or missing read claims nothing
-  if (nowKind === "nothing") return nowTitle(lang, name, "nothing");
-  const branded = `${name} – ViaFrei`;
-  return branded.length <= TITLE_LIMIT ? branded : name;
+  const map = lines === null || (pathsOf(lines.data).get(road) ?? "") !== "";
+  return motorwayHead(lang, road, junctions, landsOf(lang, junctions ?? []), map);
 }
 
 /** The page's lead: plain for an old answer, else what is on the road now or that it is quiet, with the stand. */
@@ -1201,15 +1148,8 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
   // an exit page's cards and map list the junction's own rows; its head and Ampel keep the road's read
   const dRows = exit === null || junctions === null ? d : stretchConditionsOf(d, junctions, exit.id);
-  // the title's lead at an exit is what is reported AT it (0.11.7's `exitNowTitle`): the junction's own rows, never the road's
-  const nowKind = exit === null ? roadNowKind(d, cond.stale) : exitNowKind(dRows, cond.stale);
-  // the title leads with what is reported now (the road's, or at the exit "A3 AS Passau-Nord"), else the evergreen one.
-  // A quiet road or exit keeps its search phrase, as a quiet station does (#1175): "A1 Heiligenhafen-Mitte: nichts
-  // gemeldet" answered no search; the lead under the H1 still says that nothing is reported.
-  const drawsMap = lines !== null && (pathsOf(lines.data).get(road) ?? "") !== "";
-  const nowName = exit === null ? road : `${road} ${exitSearchName(words, exit.name)}`;
-  const title = nowKind !== null && nowKind !== "nothing" ? nowTitle(lang, nowName, nowKind) : evergreenTitle(lang, road, exit, words, nowKind, drawsMap);
-  const description = motorwayDescription(lang, road, exit, junctions);
+  // the search head is evergreen (owner 2026-12-22 09:58): what is reported now stays on the page, never in the head
+  const { title, description } = motorwayPageHead(lang, road, exit, junctions, lines);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
   const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;
   const placed = placedOf(dRows);

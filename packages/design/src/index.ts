@@ -8,7 +8,7 @@
  * helpers are `@viafrei/design/testing`, never imported here.
  */
 export { bySeverity, jumpItem, jumpLinks, sectionHead, statusLamp, statusLine, topItems, SECTION_ROWS, SEVERITY_ORDER, STATUS_LAMPS, TOP_ITEMS_DESK, TOP_ITEMS_MAX, type JumpLink, type Severity, type StatusLamp, type StatusLineInput, type TopItem } from "./page-head.js";
-export { nowTitle, NOW_TITLE_MAX, PAGE_HEAD_COPY, PAGE_HEAD_LANGS, type NowKind, type PageHeadCopy, type PageHeadLang } from "./page-head-copy.js";
+export { PAGE_HEAD_COPY, PAGE_HEAD_LANGS, type PageHeadCopy, type PageHeadLang } from "./page-head-copy.js";
 export { RENDERED_STATES, TILE_STATES, stateClass, type RenderedState, type TileState } from "./tile.js";
 export { C, HOOK, type ClassName, type HookName } from "./classes.js";
 export { agePill, creditLine, esc, raw, tileFigure, tileHead, tileNote, tileShell, type Attrs, type Html, type NotHtml, type TileShell } from "./html.js";

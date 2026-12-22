@@ -19,7 +19,7 @@
  * A read that fails says so in its card; nothing is guessed. No fuel figure is read or written (MF1): the fuel card is
  * a plain link to the fuel page.
  */
-import { esc, jumpLinks, landNameOf, pageDescription, PAGE_HEAD_COPY, raw, sectionHead, statusLamp, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import { esc, jumpLinks, landNameOf, PAGE_HEAD_COPY, raw, sectionHead, statusLamp, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { standOf as answerStand, type Attribution } from "../home/germany-now.js";
 import { TAGS } from "../lib/dates.js";
@@ -30,6 +30,7 @@ import { isPlaceSlug, placePath } from "../site/places.js";
 import { STATES, statePath } from "../site/states.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { stateHead } from "./heads.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { timelineHtml } from "./motorway-page.js";
@@ -576,9 +577,10 @@ export function renderStatePage(lang: Lang, slug: string, reads: StateReads, now
  */
 export function stateHeadAttrs(lang: Lang, slug: string, code: string, roads: BlockRead): string {
   const land = landName(lang, code);
-  const title = `${fill(BLOCKS_COPY[lang].state.title, { land })} – ViaFrei`;
+  // the search head (`heads.ts`, seo-heads-spec 2026-12-22): the Land, its capital and largest towns; the H1 stays the page's
+  const { title, description } = stateHead(lang, code, land);
   return (
-    ` data-title="${esc(title)}" data-description="${esc(pageDescription(lang, { kind: "state", name: land }))}" data-robots="index, follow"` +
+    ` data-title="${esc(title)}" data-description="${esc(description)}" data-robots="index, follow"` +
     ` data-land="${esc(slug)}" data-land-name="${esc(land)}" data-lastmod="${dayOf(roads)}"`
   );
 }

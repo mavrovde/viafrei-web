@@ -184,15 +184,11 @@
       "warning": "Aviso"
     },
     "seo": {
-      "title": "Trânsito {road} Alemanha: filas, obras, mapa – ViaFrei",
-      "endsLands": "Trânsito na {road} na Alemanha: filas, cortes e obras em direto no mapa, cortes programados, áreas de serviço, carregadores e proibição de pesados.",
       "plain": "Trânsito na {road} na Alemanha: filas, cortes e obras em direto no mapa, cortes programados, áreas de serviço, carregadores e proibição de pesados.",
       "now": "Comunicado agora na {road}: {counts} ({stand}).",
       "quiet": "Nada comunicado na {road} neste momento ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: filas, obras, cortes agora – ViaFrei",
-      "exitNamed": "saída {name}",
       "plain": "{road} {exit}: cortes, filas e obras neste nó, em direto do operador das autoestradas.",
       "introNow": "{junction} ({road}) – comunicado agora: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – neste momento nada comunicado ({stand}).",
@@ -1718,11 +1714,6 @@
     "unavailable": "Não foi possível ler as ocorrências de trânsito neste momento."
   },
   "energy": {
-    "chargingTitle": "{name} em {town}: posto de carregamento",
-    "chargingTitleNoTown": "{name}: posto de carregamento",
-    "chargingNamed": "Posto de carregamento {name}",
-    "chargingDescription": "{name}, {address}: cada ponto de carregamento com ficha e potência e, onde o operador o publica, o seu estado.",
-    "chargingDescriptionShort": "{name}, {address}: cada ponto de carregamento com ficha, potência e, se publicado, estado.",
     "chargingLead": "O posto de carregamento com cada ponto de carregamento: ficha, potência e estado, na medida em que o operador o publica.",
     "address": "Morada",
     "operator": "Operador",
@@ -1742,11 +1733,6 @@
     "staleOnly": "estado das {t} — possivelmente desatualizado",
     "type2": "Tipo 2",
     "stand": "dados das {t}",
-    "fuelTitle": "{name} em {town}: posto de combustível",
-    "fuelTitleNoTown": "{name}: posto de combustível",
-    "fuelNamed": "Posto de combustível {name}",
-    "fuelDescription": "{name}, {address}: morada, os últimos preços de combustível comunicados com a hora, postos de carregamento e nó de autoestrada nas proximidades.",
-    "fuelDescriptionShort": "{name}, {address}: preços dos combustíveis com a hora, carregamento e nó de autoestrada próximos.",
     "fuelLead": "O posto de combustível com a morada, os últimos preços comunicados e o que há nas proximidades.",
     "prices": "Preços dos combustíveis",
     "loading": "A carregar preços …",
@@ -1896,5 +1882,96 @@
     "queued": "O seu pedido de preços está na fila, na posição {n}, e será enviado dentro de cerca de {t} – o fornecedor permite um pedido por minuto.",
     "unavailable": "Não foi possível voltar a consultar os preços neste momento. Aqui está o último preço conhecido, com a hora.",
     "paused": "A atualização em direto está em pausa: o nosso orçamento de pedidos para atualizações em direto esgotou-se. Aqui estão os últimos preços guardados, cada um com a sua hora."
+  },
+  "heads": {
+    "exit": {
+      "exit": "saída {name}",
+      "interchange": "nó {name}",
+      "triangle": "nó {name}",
+      "titles": [
+        "{s}: cortes, filas, obras agora",
+        "{s}: cortes, obras agora",
+        "{s}: cortes agora"
+      ],
+      "between": "entre {a} e {b}",
+      "beside": "junto a {a}",
+      "description": "{s}: cortes, filas e obras em cada sentido{more}.",
+      "more": ", além de combustível, carregamento e estacionamento perto"
+    },
+    "autobahn": {
+      "title": "{road} filas agora: cortes, obras, mapa",
+      "titleNoMap": "{road} filas agora: cortes, obras",
+      "named": "Autoestrada {road}",
+      "description": "{s}: filas, cortes e obras em cada sentido{more}.",
+      "more": ", além de áreas de serviço, carregamento e estacionamento"
+    },
+    "place": {
+      "description": "Cortes de estrada, obras e filas comunicados em {place} e arredores{more}.",
+      "more": ", além de combustível, carregamento, estacionamento e estações perto"
+    },
+    "road": {
+      "description": "{s}: se e onde esta {cls} está cortada, com o início e, se comunicado, o fim, além de obras e localidades afetadas.",
+      "B": "estrada federal",
+      "L": "estrada regional",
+      "S": "estrada regional"
+    },
+    "charging": {
+      "named": "Posto de carregamento {name}",
+      "noun": "Posto de carregamento",
+      "descNamed": "Posto de carregamento {name}",
+      "descNoun": "Posto de carregamento",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} até {kw}, fichas: {plugs}.",
+      "powerPlugsMany": "{charge} até {kw}, fichas: {plugs}.",
+      "power": "{charge} até {kw}.",
+      "plugs": "Fichas: {plugs}.",
+      "plugsMany": "Fichas: {plugs}.",
+      "none": "localização e dados do posto de carregamento num relance.",
+      "slow": "carregamento",
+      "fast": "carregamento rápido",
+      "and": " e ",
+      "more": "Com morada, operador e dados dos pontos de carregamento.",
+      "moreNoOperator": "Com morada e dados dos pontos de carregamento."
+    },
+    "station": {
+      "named": "Estação de {name}",
+      "titles": [
+        "{s}: partidas, linhas, morada",
+        "{s}: partidas, linhas",
+        "{s}: partidas"
+      ],
+      "offerLifts": "partidas e chegadas com linha, perturbações, serviços, arredores e elevadores, se houver",
+      "offer": "partidas e chegadas com linha, perturbações, serviços e arredores"
+    },
+    "stop": {
+      "titles": [
+        "{s}: partidas, linhas, avisos",
+        "{s}: partidas, linhas",
+        "{s}: partidas"
+      ],
+      "near": "Paragem {stop} perto de {station}",
+      "alone": "Paragem {stop}",
+      "offer": "as próximas partidas com linha e destino, avisos de perturbações e o caminho a pé até à estação",
+      "offerShort": "as próximas partidas com linha e destino e o caminho a pé até à estação"
+    },
+    "state": {
+      "titles": [
+        "{land} trânsito agora: filas, cortes, autoestradas",
+        "{land} trânsito: filas, cortes"
+      ],
+      "description": "Trânsito em {land}{cities}: filas, cortes e obras nas autoestradas, avisos meteorológicos, pontualidade de autocarros e comboios.",
+      "cities": ", com {list}",
+      "and": " e "
+    },
+    "fuel": {
+      "named": "Posto de combustível {name}",
+      "noun": "Posto de combustível",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "morada, últimos preços de combustível comunicados com a hora e arredores.",
+      "offerShort": "últimos preços de combustível comunicados com a hora.",
+      "aroundClock": "Aberto 24 horas."
+    }
   }
 }

@@ -184,15 +184,11 @@
       "warning": "Waarschuwing"
     },
     "seo": {
-      "title": "File {road}: wegwerkzaamheden, afsluitingen, kaart – ViaFrei",
-      "endsLands": "File {road} in Duitsland: afsluitingen en wegwerkzaamheden live op de kaart, geplande afsluitingen, parkeerplaatsen, truckstops, laadpalen.",
       "plain": "File {road} in Duitsland: afsluitingen en wegwerkzaamheden live op de kaart, geplande afsluitingen, parkeerplaatsen, truckstops, laadpalen.",
       "now": "Nu gemeld op de {road}: {counts} ({stand}).",
       "quiet": "Op de {road} is op dit moment niets gemeld ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: files, werkzaamheden, afsluitingen nu – ViaFrei",
-      "exitNamed": "afrit {name}",
       "plain": "{road} {exit}: afsluitingen, files en werkzaamheden bij deze aansluiting, live van de Autobahn-beheerder.",
       "introNow": "{junction} ({road}) – nu gemeld: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – op dit moment niets gemeld ({stand}).",
@@ -1717,11 +1713,6 @@
     "unavailable": "De verkeersmeldingen konden nu niet worden gelezen."
   },
   "energy": {
-    "chargingTitle": "{name} in {town}: laadstation",
-    "chargingTitleNoTown": "{name}: laadstation",
-    "chargingNamed": "Laadstation {name}",
-    "chargingDescription": "{name}, {address}: elk laadpunt met stekker en vermogen en, waar de exploitant die publiceert, de status.",
-    "chargingDescriptionShort": "{name}, {address}: elk laadpunt met stekker, vermogen en, waar gepubliceerd, status.",
     "chargingLead": "Het laadstation met elk laadpunt: stekker, vermogen en status, voor zover de exploitant die publiceert.",
     "address": "Adres",
     "operator": "Exploitant",
@@ -1741,11 +1732,6 @@
     "staleOnly": "status van {t} — mogelijk verouderd",
     "type2": "Type 2",
     "stand": "stand {t}",
-    "fuelTitle": "{name} in {town}: tankstation",
-    "fuelTitleNoTown": "{name}: tankstation",
-    "fuelNamed": "Tankstation {name}",
-    "fuelDescription": "{name}, {address}: adres, de laatst gemelde brandstofprijzen met tijd, laadstations en de snelwegaansluiting in de buurt.",
-    "fuelDescriptionShort": "{name}, {address}: brandstofprijzen met tijd, laden en de snelwegaansluiting in de buurt.",
     "fuelLead": "Het tankstation met adres, de laatst gemelde prijzen en wat er in de buurt is.",
     "prices": "Brandstofprijzen",
     "loading": "Prijzen worden geladen …",
@@ -1895,5 +1881,96 @@
     "queued": "Je prijsaanvraag staat in de wachtrij op positie {n} en wordt over ongeveer {t} verstuurd – de aanbieder staat één aanvraag per minuut toe.",
     "unavailable": "De prijzen konden nu niet opnieuw worden opgevraagd. Hier staat de laatst bekende stand met tijdstip.",
     "paused": "Live bijwerken is gepauzeerd: ons verzoekbudget voor live-updates is op. Dit zijn de laatst opgeslagen prijzen, elk met hun tijd."
+  },
+  "heads": {
+    "exit": {
+      "exit": "afrit {name}",
+      "interchange": "knooppunt {name}",
+      "triangle": "knooppunt {name}",
+      "titles": [
+        "{s}: afsluitingen, files, werk nu",
+        "{s}: afsluitingen, werk nu",
+        "{s}: afsluitingen nu"
+      ],
+      "between": "tussen {a} en {b}",
+      "beside": "naast {a}",
+      "description": "{s}: afsluitingen, files en werkzaamheden per richting{more}.",
+      "more": ", plus tanken, laden en parkeren vlakbij"
+    },
+    "autobahn": {
+      "title": "{road} files nu: afsluitingen, werkzaamheden, kaart",
+      "titleNoMap": "{road} files nu: afsluitingen, werkzaamheden",
+      "named": "Autobahn {road}",
+      "description": "{s}: files, afsluitingen en werkzaamheden per richting{more}.",
+      "more": ", plus verzorgingsplaatsen, laden en parkeren"
+    },
+    "place": {
+      "description": "Gemelde wegafsluitingen, werkzaamheden en files in en rond {place}{more}.",
+      "more": ", plus tanken, laden, parkeren en stations in de buurt"
+    },
+    "road": {
+      "description": "{s}: of en waar deze {cls} afgesloten is, met begin en, indien gemeld, einde, plus werkzaamheden en betrokken plaatsen.",
+      "B": "federale weg",
+      "L": "provinciale weg",
+      "S": "provinciale weg"
+    },
+    "charging": {
+      "named": "Laadstation {name}",
+      "noun": "Laadstation",
+      "descNamed": "Laadstation {name}",
+      "descNoun": "Laadstation",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} tot {kw}, stekkers: {plugs}.",
+      "powerPlugsMany": "{charge} tot {kw}, stekkers: {plugs}.",
+      "power": "{charge} tot {kw}.",
+      "plugs": "Stekkers: {plugs}.",
+      "plugsMany": "Stekkers: {plugs}.",
+      "none": "locatie en gegevens van het laadstation in één oogopslag.",
+      "slow": "laden",
+      "fast": "snelladen",
+      "and": " en ",
+      "more": "Met adres, exploitant en gegevens van de laadpunten.",
+      "moreNoOperator": "Met adres en gegevens van de laadpunten."
+    },
+    "station": {
+      "named": "Station {name}",
+      "titles": [
+        "{s}: vertrektijden, sporen, adres",
+        "{s}: vertrektijden, sporen",
+        "{s}: vertrektijden"
+      ],
+      "offerLifts": "vertrek en aankomst met spoor, storingen, voorzieningen, omgeving en eventuele liften",
+      "offer": "vertrek en aankomst met spoor, storingen, voorzieningen en omgeving"
+    },
+    "stop": {
+      "titles": [
+        "{s}: vertrektijden, lijnen, storingen",
+        "{s}: vertrektijden, lijnen",
+        "{s}: vertrektijden"
+      ],
+      "near": "Halte {stop} bij {station}",
+      "alone": "Halte {stop}",
+      "offer": "de volgende vertrekken met lijn en bestemming, storingsmeldingen en de looproute naar het station",
+      "offerShort": "de volgende vertrekken met lijn en bestemming en de looproute naar het station"
+    },
+    "state": {
+      "titles": [
+        "Verkeer {land} nu: files, afsluitingen, snelwegen",
+        "Verkeer {land} nu: files, afsluitingen"
+      ],
+      "description": "Verkeer in {land}{cities}: files, afsluitingen en werkzaamheden op de snelwegen, weerwaarschuwingen, stiptheid van bus en trein.",
+      "cities": ", met {list}",
+      "and": " en "
+    },
+    "fuel": {
+      "named": "Tankstation {name}",
+      "noun": "Tankstation",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adres, laatst gemelde brandstofprijzen met tijd en de omgeving.",
+      "offerShort": "laatst gemelde brandstofprijzen met tijd.",
+      "aroundClock": "Dag en nacht open."
+    }
   }
 }

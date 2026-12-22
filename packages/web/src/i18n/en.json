@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Traffic data in ChatGPT and Claude via MCP – ViaFrei",
     "connectDescription": "One address, no key: connect ViaFrei in Claude, ChatGPT, Copilot, Cursor, Gemini CLI or Le Chat and ask live about jams, trains and parking in Germany.",
-    "motorwayTitle": "{road} Germany: traffic jams, roadworks – ViaFrei",
-    "motorwayDescription": "{road} traffic in Germany: live jams, closures and roadworks by direction, from open data, with planned closures and the rules on every motorway.",
     "motorwaysTitle": "Autobahn traffic jams & roadworks now – Germany – ViaFrei",
     "motorwaysDescription": "Every German motorway live: jams, closures, roadworks, detours, parking and charging, sorted by number or by the worst now, with a map and a page each.",
     "motorwayH1": "{road} motorway now",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Every Deutsche Bahn station: platforms with height and step-free access, facilities, mobility service and what is right around it – from open data.",
     "stationsH1": "Train stations in Germany",
     "crumbStations": "Stations",
-    "stationTitle": "{name}: departures, platforms, lifts, disruptions – ViaFrei",
-    "stopTitle": "{stop} ({station}): departures now – ViaFrei",
     "stationDescription": "{name}: the next departures live with their platform, which lifts and escalators work now, platforms with step-free access, facilities and surroundings – from open data, with source and date.",
     "crumbHome": "Home",
     "crumbMotorways": "Motorways",
@@ -1110,7 +1106,9 @@
     "developersTitle": "MCP server for German mobility data",
     "developersDescription": "Connect any MCP client in a minute: quickstart for each client, a real call with its answer, and every tool with its schema.",
     "newsTitle": "News and long road closures in Germany",
-    "examplesTitle": "Example questions: traffic, trains, charging"
+    "examplesTitle": "Example questions: traffic, trains, charging",
+    "fuelBoardTitle": "Filling stations in Germany: a selection by state",
+    "fuelBoardDescription": "Filling stations in Germany by federal state, sorted by Super E10: a selection, not necessarily the cheapest. Every price comes with its time."
   },
   "ask": {
     "live": "Live answer from ViaFrei",

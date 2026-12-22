@@ -11,15 +11,15 @@ import { webPinned } from "./lang-pins.js";
 const COURSE = webPinned((p) => p.course);
 import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { pageDescription } from "@viafrei/design";
 import { t } from "../src/i18n/index.js";
 import { HEAD_TITLE_LIMIT, motorwayHeadOf, unescapeAttr } from "../src/lib/motorway-head.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX, motorwayMeta } from "../src/site/meta.js";
 import { MOTORWAY_REGISTER } from "../src/site/motorways.js";
+import { motorwayPageHead } from "../src/blocks/motorway-page.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { appReference, type AppAny } from "./app-reference.js";
-const { MOTORWAY_SEO_COPY, motorwayDescriptionOf, motorwayHeadAttrs, motorwayTitleOf } = await appReference(import.meta.url, "@viafrei/digest");
+const { motorwayDescriptionOf, motorwayHeadAttrs, motorwayTitleOf } = await appReference(import.meta.url, "@viafrei/digest");
 type MotorwayFacts = AppAny;
 
 const fragment = (attrs: string, intro = '<p class="lead motorway__intro">Die <span translate="no">A7</span> führt von <span translate="no">AS Füssen</span> bis <span translate="no">AS Flensburg/Harrislee</span>.</p>'): string =>
@@ -99,13 +99,14 @@ describe("the whole register through the shell's reader (#716, 2.1.17)", () => {
         }
     expect(n).toBe(MOTORWAY_REGISTER.length * LIVE_LANGS.length * 3);
   });
-  it("the shell's own title (the fallback) is the digest's no-course wording, its description the evergreen builder's (#1310 B2), in every language", () => {
+  it("the shell's own title (the fallback) is the fragment's evergreen title, so a failed read changes no title (seo-heads-spec 2026-12-22), in every language", () => {
     for (const lang of LIVE_LANGS) {
-      const c = MOTORWAY_SEO_COPY[lang];
-      expect(motorwayMeta("A7", lang), lang).toEqual({ title: c.titleNoCourse.replace("{road}", "A7"), description: pageDescription(lang, { kind: "motorway", name: "A7" }) });
+      const own = motorwayPageHead(lang, "A7", null, null, null);
+      expect(motorwayMeta("A7", lang).title, lang).toBe(own.title);
+      expect(motorwayMeta("A7", lang).description, lang).toBe(own.description);
       // the fallback lead promises no course either: it is the lead of a page that may hold none
-      const own = (COURSE as Readonly<Record<string, string>>)[lang];
-      expect(t(lang, "seo.motorwayLead", { road: "A7" }).toLowerCase(), lang).not.toMatch(own === undefined ? /Verlauf|route|маршрут|traseu|güzergâh/iu : new RegExp(own.toLowerCase(), "u"));
+      const course = (COURSE as Readonly<Record<string, string>>)[lang];
+      expect(t(lang, "seo.motorwayLead", { road: "A7" }).toLowerCase(), lang).not.toMatch(course === undefined ? /Verlauf|route|маршрут|traseu|güzergâh/iu : new RegExp(course.toLowerCase(), "u"));
     }
   });
 });
