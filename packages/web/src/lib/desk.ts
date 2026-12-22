@@ -449,8 +449,9 @@ export const DESK_JS = `function (C) {
   });
   window.addEventListener("hashchange", function () { if (mq.matches) fromHash(); });
   if (mq.addEventListener) mq.addEventListener("change", run);
-  // a swap of the page's main fragment (a road page) or of the place's cards (the island, the home) is collapsed again
-  ["vf:main", "vf:loaded", "vf:swapped"].forEach(function (n) { document.addEventListener(n, run); });
+  // a swap of the page's main fragment (a road page) or of the place's cards (the island, the home) is collapsed again,
+  // and so are a place page's cards that arrived late through the filler (\`vf:filled\`)
+  ["vf:main", "vf:loaded", "vf:swapped", "vf:filled"].forEach(function (n) { document.addEventListener(n, run); });
   try {
     run();
   } finally {

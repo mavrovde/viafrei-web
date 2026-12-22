@@ -202,6 +202,15 @@ for (const [name, src] of [["source", DESK_JS], ["shipped", INLINE_SCRIPTS.desk]
       expect(bare.querySelector(".desk__more")!.textContent).toBe("alle anzeigen");
       expect(b.querySelector(".desk__more")!.textContent).toBe("alle 1 anzeigen");
     });
+    it("a place page's late cards (the filler's vf:filled) are collapsed as the first render's are", () => {
+      const p = boot(src, true);
+      p.run();
+      const late = section(p.doc);
+      p.root.append(late);
+      expect(late.hasAttribute("data-desk")).toBe(false);
+      p.doc.fire("vf:filled");
+      expect(late.getAttribute("data-desk")).toBe("folded");
+    });
     it("a block nested in one moved before it goes to the end of the target, once (the home map's slot after the rail list)", () => {
       const cfg: DeskConfig = { ...C, fold: "", move: [['[id="roads"] > .wide', '[id="heat"]'], ['[id="rail"] > .wide', '[id="heat"]'], ['[id="slot"]', '[id="heat"]']] };
       const p = boot(src, true, true, cfg);

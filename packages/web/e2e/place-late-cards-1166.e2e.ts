@@ -1,7 +1,8 @@
 /**
  * #1166 against the REAL built shell, at the production deadline (`WEB_PLACE_TIMEOUT_MS` unset: 2 000 ms): a place
  * page whose cards the API does not give in time answers 200 inside two seconds, titled by the place index and
- * addressed by its slug, with the cards as the placeholder the page's filler fetches — the filler on the page under
+ * addressed by its slug, with the cards as the late block — since 2026-12-22 the page loads itself again ONCE by its
+ * script (`lib/late-reload.ts`: the server composes the whole page; the filler no longer fills a place page), under
  * this request's nonce, the page never kept, and without JavaScript a link asking for the page again. An unknown slug
  * stays the 404; a slug whose key does not arrive is, since #1205, a person's degraded 200 and a crawler's 503 with
  * Retry-After, both inside the ceiling. The API is a front on loopback over the API stand-in (`api-stand-in.ts`)
@@ -10,6 +11,7 @@
 import type { ChildProcess } from "node:child_process";
 import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { first, text } from "@viafrei/design/testing";
 import { startShell } from "./server.js";
@@ -28,12 +30,19 @@ let shell: ChildProcess;
 let front: Server;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 const held: ServerResponse[] = [];
+/** What the front does with the cards: holds them past the ceiling, or refuses them at once (a 503 with Retry-After). */
+let cards: "hold" | "refuse" = "hold";
+let browser: Browser;
 
 beforeAll(async () => {
   api = await startApiStandIn();
   front = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "stub:/");
     // the saturated person pool: the cards never come within the ceiling; nor does the slug "stauhausen"'s own place (its overview names its point)
+    if (url.pathname === "/v1/place-cards" && cards === "refuse") {
+      res.writeHead(503, { "content-type": "application/problem+json", "retry-after": "5" }).end(JSON.stringify({ type: "about:blank", title: "Service Unavailable", status: 503 }));
+      return;
+    }
     if (url.pathname === "/v1/place-cards" || url.pathname === "/v1/places/stauhausen/overview") {
       held.push(res);
       return;
@@ -49,6 +58,7 @@ beforeAll(async () => {
   shell = await startShell(PORT, { VIAFREI_API_URL: url, WEB_TILE_TIMEOUT_MS: "", WEB_PLACE_TIMEOUT_MS: "" });
 });
 afterAll(async () => {
+  await browser?.close();
   shell?.kill();
   for (const r of held) r.destroy();
   await new Promise<void>((r) => (front ? front.close(() => r()) : r()));
@@ -71,9 +81,15 @@ describe("#1166: a place page with late cards, from the built shell", () => {
     expect(r.body).toMatch(/<h1 id="place-name" translate="no">Köln<\/h1>/);
     expect(r.body).toMatch(/<title>[^<]*Köln[^<]*<\/title>/);
     expect(first(r.body, 'link[rel="canonical"]')?.attrs["href"]).toBe("https://viafrei.de/de/place/koeln");
-    expect(r.body).toContain('data-vf-fill="/fragment/place"');
-    expect(r.body).toContain("Die Karten für diesen Ort werden geladen");
-    // without JavaScript, a link asking for the page again, inside the placeholder's frame
+    // the late block, which the page's reload script reads; no placeholder for the filler any more
+    const late = first(r.body, "div#place-late.place-fill.place-fill--loading");
+    expect(late).not.toBeNull();
+    expect(first(r.body, "div.place-fill[data-vf-fill]")).toBeNull();
+    expect(text(first(late!, "p.place-fill__note")!)).toBe("Die Karten für diesen Ort werden geladen …");
+    // a status, so what the script writes into it is announced; cards still on their way carry no cause
+    expect(first(late!, "p.place-fill__note")?.attrs["role"]).toBe("status");
+    expect(late!.attrs).not.toHaveProperty("data-vf-late");
+    // without JavaScript, a link asking for the page again, inside the block
     const reload = first(r.body, "div.place-fill noscript p.place-fill__note a");
     expect(reload?.attrs["href"]).toBe("/de/place/koeln");
     expect(text(reload!)).toBe("Seite neu laden, um die Karten zu sehen");
@@ -81,15 +97,109 @@ describe("#1166: a place page with late cards, from the built shell", () => {
     expect(r.headers.get("cache-control")).toBe("no-store");
   });
 
-  it("carries the filler, and every script under this request's nonce", async () => {
+  it("carries the reload script, and every script under this request's nonce", async () => {
     const r = await get("/de/place/koeln");
     const nonce = /'nonce-([A-Za-z0-9_+/=-]{16,})'/.exec(r.headers.get("content-security-policy") ?? "")?.[1] ?? "";
     expect(nonce.length).toBeGreaterThanOrEqual(16);
     const scripts = [...r.body.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter((m) => !/type="application\/ld\+json"/.test(m[1] ?? ""));
     expect(scripts.length).toBeGreaterThanOrEqual(1);
     for (const s of scripts) expect(s[1]).toContain(`nonce="${nonce}"`);
-    // the filler is the script that reads the placeholders' fill address
-    expect(scripts.some((s) => (s[2] ?? "").includes("data-vf-fill"))).toBe(true);
+    // the reload script is the one that marks its reload under the page's address
+    expect(scripts.some((s) => (s[2] ?? "").includes("vf.late:"))).toBe(true);
+  });
+
+  it("in a browser: the page loads itself again once; late again, it says so and shows the link, and never reloads a third time", async () => {
+    browser ??= await chromium.launch();
+    const ctx = await browser.newContext({ locale: "de-DE" });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    let documents = 0;
+    page.on("request", (q) => {
+      if (q.isNavigationRequest() && q.frame() === page.mainFrame()) documents++;
+    });
+    try {
+      await page.goto(`${BASE}/de/place/koeln`, { waitUntil: "load" });
+      // the first page says the cards are loading; its one reload brings the same late page here (the stand-in holds
+      // the cards for good), which says they could not be loaded and shows the link
+      await page.locator("#place-late.is-error").waitFor({ state: "attached", timeout: 8_000 });
+      expect(documents).toBe(2);
+      // the one-shot mark the reloaded page's statistics read: the reload is no second page view (no consent here, so it is unread)
+      expect(await page.evaluate(() => window.sessionStorage.getItem("vf.late.now"))).toBe("/de/place/koeln");
+      expect(await page.locator("#place-late p.place-fill__note").first().textContent()).toBe("Dieser Ort ließ sich gerade nicht laden.");
+      const link = page.locator("#place-late > p.place-fill__note a");
+      expect(await link.isVisible()).toBe(true);
+      expect(await link.getAttribute("href")).toBe("/de/place/koeln");
+      // nothing reloads it again
+      await page.waitForTimeout(1_500);
+      expect(documents).toBe(2);
+      expect(errors).toEqual([]);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  /** A page in its own context (its own session store), counting the document loads of its main frame. */
+  const visit = async (act: (page: Page, documents: () => number) => Promise<void>): Promise<void> => {
+    browser ??= await chromium.launch();
+    const ctx = await browser.newContext({ locale: "de-DE" });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    let documents = 0;
+    page.on("request", (q) => {
+      if (q.isNavigationRequest() && q.frame() === page.mainFrame()) documents++;
+    });
+    try {
+      await act(page, () => documents);
+      expect(errors).toEqual([]);
+    } finally {
+      await ctx.close();
+    }
+  };
+
+  it("in a browser: a reader who has moved focus into the page is not reloaded under their hands; the link instead", async () => {
+    await visit(async (page, documents) => {
+      await page.goto(`${BASE}/de/place/koeln`, { waitUntil: "domcontentloaded" });
+      await page.keyboard.press("Tab");
+      await page.locator("#place-late.is-error").waitFor({ state: "attached", timeout: 8_000 });
+      await page.waitForTimeout(1_500);
+      expect(documents()).toBe(1);
+      expect(await page.locator("#place-late > p.place-fill__note a").isVisible()).toBe(true);
+      expect(await page.evaluate(() => window.sessionStorage.getItem("vf.late.now"))).toBeNull();
+    });
+  });
+
+  it("in a browser: a reader who has scrolled is not reloaded either", async () => {
+    await visit(async (page, documents) => {
+      await page.setViewportSize({ width: 390, height: 300 });
+      await page.goto(`${BASE}/de/place/koeln`, { waitUntil: "domcontentloaded" });
+      await page.mouse.wheel(0, 200);
+      await page.locator("#place-late.is-error").waitFor({ state: "attached", timeout: 8_000 });
+      await page.waitForTimeout(1_500);
+      expect(documents()).toBe(1);
+    });
+  });
+
+  it("in a browser: cards the API refused are never asked again by a reload: the message and the link at once, one document", async () => {
+    cards = "refuse";
+    try {
+      const r = await get("/de/place/koeln");
+      expect(r.status).toBe(200);
+      const late = first(r.body, "div#place-late.place-fill.is-error");
+      expect(late?.attrs["data-vf-late"]).toBe("refused");
+      expect(first(r.body, "#place-late noscript")).toBeNull();
+      await visit(async (page, documents) => {
+        await page.goto(`${BASE}/de/place/koeln`, { waitUntil: "load" });
+        expect(await page.locator("#place-late p.place-fill__note").first().textContent()).toBe("Dieser Ort ließ sich gerade nicht laden.");
+        expect(await page.locator("#place-late > p.place-fill__note a").isVisible()).toBe(true);
+        await page.waitForTimeout(2_000);
+        expect(documents()).toBe(1);
+        expect(await page.evaluate(() => Object.keys(window.sessionStorage).filter((k) => k.startsWith("vf.late")))).toEqual([]);
+      });
+    } finally {
+      cards = "hold";
+    }
   });
 
   // #1205 (lib/degraded.ts): a key that does not arrive is a person's degraded 200 — noindex, no-store, reloading

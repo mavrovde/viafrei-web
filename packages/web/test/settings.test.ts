@@ -217,6 +217,13 @@ describe("the cross-checks", () => {
     // the held sitemaps' floor (1.25 MiB) is above the entry's default, so the entry is raised past the store
     expect(() => readSettings({ ...env("sitemapHeldMaxBytes", "1310720"), ...env("sitemapHeldEntryMaxBytes", "2000000") })).toThrow(/WEB_SITEMAP_HELD_ENTRY_MAX_BYTES must be at most/u);
     expect(() => readSettings(env("placePageCardsMs", "1700"))).toThrow(/must fit in WEB_PLACE_PAGE_BUDGET_MS/u);
+    // a late place page's one reload goes after the page's reads have ended: the budget less the cards' wait (500 ms)
+    expect(() => readSettings(env("placeLateReloadMs", "499"))).toThrow(/WEB_PLACE_LATE_RELOAD_MS must be at least the larger of WEB_PLACE_PAGE_BUDGET_MS and WEB_PAGE_BUDGET_MS less WEB_PLACE_PAGE_CARDS_MS \(500\)/u);
+    // the page's budget is the larger of the two: a raised WEB_PAGE_BUDGET_MS counts
+    expect(() => readSettings(env("pageBudgetMs", "2200"))).toThrow(/WEB_PLACE_LATE_RELOAD_MS must be at least .* \(700\)/u);
+    expect(readSettings({ ...env("pageBudgetMs", "2200"), ...env("placeLateReloadMs", "700") }).placeLateReloadMs).toBe(700);
+    expect(readSettings(env("placeLateReloadMs", "500")).placeLateReloadMs).toBe(500);
+    expect(() => readSettings(env("placePageCardsMs", "1300"))).toThrow(/WEB_PLACE_LATE_RELOAD_MS must be at least/u);
     expect(() => readSettings(env("fuelFillMaxMs", "30000"))).toThrow(/must be at most WEB_FUEL_FILL_MAX_MS/u);
   });
 });
