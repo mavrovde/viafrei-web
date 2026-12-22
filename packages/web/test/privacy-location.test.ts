@@ -38,7 +38,10 @@ describe("the privacy notice on the place (#564)", () => {
 
   it("says the area travels in the body — and the island's three requests are POSTs with a JSON body (#1171: the object lookup the third)", () => {
     expect(sec).toContain("Das Gebiet steht im Inhalt der Anfrage und nicht in deren Adresse");
-    expect((island.match(/method: "POST"/g) ?? []).length).toBe(3);
+    // one function asks, always by POST with a JSON body; the three requests go through it and nothing else asks
+    expect(island).toContain('const post = (url: string, body: string): Promise<any> => w.fetch(url, { method: "POST", headers: { accept: "text/html", "content-type": "application/json" }, body, credentials: "omit" });');
+    expect((island.match(/\bfetch\(/g) ?? []).length).toBe(1);
+    expect((island.match(/\bpost\(/g) ?? []).length).toBe(3);
   });
 
   describe("#1171: the one lookup with the precise position, said as the code does it", () => {
@@ -59,7 +62,7 @@ describe("the privacy notice on the place (#564)", () => {
       expect(island).toContain("if (!fromBar || acc > SPOT_ACC || cfg.spot === false) return cells();");
       expect(rule).toContain("export const SPOT_MAX_ACC = Math.max(");
       // in the body: the one fetch with the position is a POST whose body carries it
-      expect(island).toMatch(/w\.fetch\("\/fragment\/spot", \{ method: "POST", [^}]*\}, body: JSON\.stringify\(\{ lat, lon, acc, lang: cfg\.lang \}\)/);
+      expect(island).toMatch(/\bpost\("\/fragment\/spot", JSON\.stringify\(\{ lat, lon, acc, lang: cfg\.lang \}\)\)/);
       expect(spot).toContain('body: JSON.stringify({ lat, lon, acc, lang: apiLangOf(lang) })');
     });
 
