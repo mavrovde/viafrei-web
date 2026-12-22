@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
 import { createApiCache, DEFAULT_RULE, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { clearStationWarm, readStationIndex, warmStationIndex } from "../src/blocks/station-index.js";
-import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearHeldExits, clearSitemapApiCache, exitEntriesOf, exitListed, warmExitCatalogue, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
+import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, EXITS_WARM_PAUSE_MS, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearHeldExits, clearSitemapApiCache, exitEntriesOf, exitVerdict, warmExitCatalogue, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
 import { clearHeldSitemaps } from "../src/lib/sitemap-held.js";
 import { ALL_SITEMAPS, indexFiles, sitemapIndexXml } from "../src/site/sitemaps.js";
 import { STATES } from "../src/site/states.js";
@@ -253,7 +253,7 @@ describe("the sitemap routes", () => {
     const good = await body(exitsRoute(ctx("en")) as Promise<Response>);
     expect(good.status).toBe(200);
     expect(locs(good.text)).toContain("https://viafrei.de/en/autobahn/a1/exit-1-hamburg-horn");
-    expect(await exitListed(cache, "a1", "exit-1-hamburg-horn")).toBe(true);
+    expect(await exitVerdict(cache, "a1", "exit-1-hamburg-horn")).toBe("listed");
     // the cache's copy gone (its day over, or a new list refused) and the catalogue failing
     clearSitemapApiCache();
     clearSiteApiCache();
@@ -261,9 +261,9 @@ describe("the sitemap routes", () => {
     const held = await body(exitsRoute(ctx("en")) as Promise<Response>);
     expect(held).toEqual({ status: 200, text: good.text, degraded: "1" });
     const after = sitemapApiCache(API_BASE);
-    expect(await exitListed(after, "a1", "exit-1-hamburg-horn")).toBe(true);
-    expect(await exitListed(after, "a7", "exit-nesselwang")).toBe(true);
-    expect(await exitListed(after, "a1", "exit-9-not-listed")).toBe(false);
+    expect(await exitVerdict(after, "a1", "exit-1-hamburg-horn")).toBe("listed");
+    expect(await exitVerdict(after, "a7", "exit-nesselwang")).toBe("listed");
+    expect(await exitVerdict(after, "a1", "exit-9-not-listed")).toBe("unlisted");
     expect(locs(held.text).some((u) => u.endsWith("/exit-9-not-listed"))).toBe(false);
   });
 
@@ -272,31 +272,80 @@ describe("the sitemap routes", () => {
     clearSitemapApiCache();
     clearSiteApiCache();
     respond = catalogueReply({ ...ROWS, exits: [...ROWS.exits, { slug: "A3/exit-115-passau-nord", lastModified: null }] });
-    expect(await exitListed(sitemapApiCache(API_BASE), "a3", "exit-115-passau-nord")).toBe(true);
+    expect(await exitVerdict(sitemapApiCache(API_BASE), "a3", "exit-115-passau-nord")).toBe("listed");
     clearSitemapApiCache();
     clearSiteApiCache();
     respond = () => problem(503, "unavailable");
     const held = await body(exitsRoute(ctx("en")) as Promise<Response>);
     expect(held.degraded).toBe("1");
     expect(locs(held.text)).toContain("https://viafrei.de/en/autobahn/a3/exit-115-passau-nord");
-    expect(await exitListed(sitemapApiCache(API_BASE), "a3", "exit-115-passau-nord")).toBe(true);
+    expect(await exitVerdict(sitemapApiCache(API_BASE), "a3", "exit-115-passau-nord")).toBe("listed");
   });
 
-  it("no list ever read: the page is noindex and the exit file the 503, the same answer", async () => {
+  it("no list ever read: the page has no verdict and the exit file is the 503, the same answer", async () => {
     respond = () => problem(404, "not-found");
-    expect(await exitListed(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe(false);
+    expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe("unknown");
     expect((await exitsRoute(ctx("en")) as Response).status).toBe(503);
+  });
+
+  it.each([
+    ["empty", []],
+    ["holding no exit in the register's shape", [{ slug: "nonsense", lastModified: null }, { slug: "A1/not-an-exit/x", lastModified: null }]],
+  ] as const)("a catalogue %s is no list: unknown and the 503 in a fresh process, the list held before it in another", async (_, exits) => {
+    respond = catalogueReply({ ...ROWS, exits });
+    expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe("unknown");
+    expect((await exitsRoute(ctx("en")) as Response).status).toBe(503);
+    clearSitemapApiCache();
+    respond = catalogueReply(ROWS);
+    expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe("listed");
+    clearSitemapApiCache();
+    respond = catalogueReply({ ...ROWS, exits });
+    expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe("listed");
+    expect((await body(exitsRoute(ctx("en")) as Promise<Response>)).degraded).toBe("1");
   });
 
   it("cold start: the exit catalogue is asked once from the first request, so the first exit page under its short deadline reads it", async () => {
     warmExitCatalogue(API_BASE);
     warmExitCatalogue(API_BASE);
     await vi.waitFor(() => expect(m.calls.filter((c) => c.url.pathname === "/v1/catalogue/exits")).toHaveLength(1));
-    await vi.waitFor(async () => expect(await exitListed(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn", 1)).toBe(true));
+    await vi.waitFor(async () => expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn", 1)).toBe("listed"));
     expect(m.calls.filter((c) => c.url.pathname === "/v1/catalogue/exits")).toHaveLength(1);
     // asked from every request of a process whose exit pages read the API (idempotent), the way the station list is
     const mw = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
     expect(mw).toMatch(/^  warmExitCatalogue\(env\.apiUrl\);$/mu);
+  });
+
+  it("cold start with the API failing: the exit list is asked again after each pause until it is held, then never again", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const reads = (): number => m.calls.filter((c) => c.url.pathname === "/v1/catalogue/exits").length;
+      const turns = async (): Promise<void> => {
+        for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r));
+      };
+      // a page's own read is not the warm-up's: the verdict is asked with no time to read
+      const verdict = () => exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn", 1);
+      respond = () => problem(503, "unavailable");
+      warmExitCatalogue(API_BASE);
+      await turns();
+      expect(reads()).toBe(1);
+      expect(await verdict()).toBe("unknown");
+      vi.advanceTimersByTime(EXITS_WARM_PAUSE_MS - 1);
+      await turns();
+      expect(reads()).toBe(1);
+      vi.advanceTimersByTime(1);
+      await turns();
+      expect(reads()).toBe(2);
+      respond = catalogueReply(ROWS);
+      vi.advanceTimersByTime(EXITS_WARM_PAUSE_MS);
+      await turns();
+      expect(reads()).toBe(3);
+      expect(await verdict()).toBe("listed");
+      vi.advanceTimersByTime(EXITS_WARM_PAUSE_MS * 10);
+      await turns();
+      expect(reads()).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("cold start: the station catalogue is asked once from the first request, so a station page's short read finds it held", async () => {

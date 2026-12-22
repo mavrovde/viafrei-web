@@ -60,6 +60,7 @@ import { junctionLinkHtml, junctionNameHtml, sectionNameHtml, wholeJunction } fr
 import { motorwaySearchHtml } from "./motorway-search.js";
 import { pathsOf } from "./live-map.js";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
+import type { ExitVerdict } from "../lib/sitemap-api.js";
 
 /** The around block's words the road page shares (the no-course note). */
 const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, { readonly noCourse: string; readonly stale: string }>>;
@@ -690,9 +691,9 @@ function landsOf(lang: Lang, junctions: readonly Junction[]): string[] {
 
 /**
  * The motorway page (or, with `segment`, the exit page) from the API, in the fragment contract. `unavailable` when the
- * conditions cannot be read; `not-found` when `segment` names no exit of the road's junctions. `indexed`: whether the
- * API's exit catalogue lists the exit (`exitListed`, read beside the page's reads), the one rule an exit page's robots
- * follow (index exactly then; absent: noindex).
+ * conditions cannot be read; `not-found` when `segment` names no exit of the road's junctions. `verdict`: what the
+ * API's exit catalogue says of the exit (`exitVerdict`, read beside the page's reads), the one rule an exit page's
+ * robots follow (`EXIT_ROBOTS`; absent: unlisted).
  */
 /**
  * The page's reads, all at once: the conditions, the junctions, today's hours, the crossings, the weather, the road
@@ -713,7 +714,7 @@ export type MotorwayPageOptions = {
   /** The request's deadline (epoch ms, `locals.budgetEndsAt`): the conditions' later pages get what is left of it. */
   readonly endsAt?: number;
   readonly segment?: string;
-  readonly indexed?: boolean | Promise<boolean>;
+  readonly verdict?: ExitVerdict | Promise<ExitVerdict>;
   readonly find?: string;
   readonly choice?: ChoiceAsk;
   readonly layers?: ReadonlySet<string> | null;
@@ -872,7 +873,7 @@ export async function fetchMotorwayPageStreamed(
     cardsP.catch(() => undefined);
     return answer;
   };
-  const [chosen, indexed, cond, list, exitWays, lines, crossings] = await Promise.all([chosenP, o.indexed ?? false, condP, listP, exitP, linesP, crossingsP]).catch((err: unknown) => {
+  const [chosen, verdict, cond, list, exitWays, lines, crossings] = await Promise.all([chosenP, o.verdict ?? "unlisted", condP, listP, exitP, linesP, crossingsP]).catch((err: unknown) => {
     // an own read that threw leaves no page either: the cards are given up, the error is the caller's
     giveUp(null);
     throw err;
@@ -881,7 +882,7 @@ export async function fetchMotorwayPageStreamed(
   // never the degraded page an unread source gets
   if (list !== null && junctionsOf(list, road) === null && cond === null) return giveUp({ kind: "not-found" });
   const render = (r: Omit<MotorwayReads, "cond" | "list" | "exitWays" | "lines" | "chargingBar"> & { readonly chargingCircle: BlockRead | null }): MotorwayApiAnswer => {
-    const page = renderMotorwayPage(lang, road, { ...r, cond, list, exitWays, lines, chargingBar: { filter: chargingFilter, circle: r.chargingCircle } }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null, o.paging === undefined ? null : { lang, road, exit: o.segment ?? null, open: o.paging.open });
+    const page = renderMotorwayPage(lang, road, { ...r, cond, list, exitWays, lines, chargingBar: { filter: chargingFilter, circle: r.chargingCircle } }, o.segment, nowOf(), verdict, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null, o.paging === undefined ? null : { lang, road, exit: o.segment ?? null, open: o.paging.open });
     return page.kind === "page" && chosen !== null ? { ...page, choicePath: chosen.path } : page;
   };
   // the head: the page written from its own reads alone, every card's read unanswered — its root's title, description,
@@ -1140,10 +1141,16 @@ function pageState(cond: BlockRead, d: Conditions): BlockState {
 }
 
 /**
- * The page from its reads (`segment`: an exit page's path segment). The road's page is `index, follow`; an exit page is
- * `index, follow` exactly when `indexed` (the API's exit catalogue lists it, as the exit sitemap does), else
- * `noindex, follow`, so no exit page is noindex while the sitemap lists it, nor indexable while it does not.
+ * The page from its reads (`segment`: an exit page's path segment). The road's page is `index, follow`; an exit page's
+ * robots are its verdict's (`EXIT_ROBOTS`).
  */
+/**
+ * An exit page's robots: `index, follow` when the API's exit catalogue lists it, as the exit sitemap does, `noindex,
+ * follow` when it does not, so no exit page is noindex while the sitemap lists it, nor indexable while it does not.
+ * `unknown` when no list was read (the exit sitemap is a 503 then): no verdict, and the page writes no mark.
+ */
+const EXIT_ROBOTS: Readonly<Record<ExitVerdict, string>> = { listed: "index, follow", unlisted: "noindex, follow", unknown: "unknown" };
+
 /** The digest's layers (`LAYER_IDS`) and the cards each one holds. */
 const LAYER_OF_CARD = { live: "events", crossings: "events", messages: "events", lorry: "events", weather: "weather", roadWeather: "weather", parking: "parking", charging: "charging", cameras: "cameras" } as const;
 
@@ -1157,7 +1164,7 @@ export function unlinkAbsentJunctions(html: string): string {
   return html.replace(/<a(?: class="mw-in")? href="#(mw-j-[^"]+)">(.*?)<\/a>/gsu, (all, id: string, inner: string) => (ids.has(id) ? all : inner));
 }
 
-export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null, chosen: MotorwayChoice | null = null, radius: FormRadius | null = null, you: PageYou | null = null, paging: CardPaging | null = null): MotorwayApiAnswer {
+export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, verdict: ExitVerdict = "unlisted", find = "", layers: ReadonlySet<string> | null = null, chosen: MotorwayChoice | null = null, radius: FormRadius | null = null, you: PageYou | null = null, paging: CardPaging | null = null): MotorwayApiAnswer {
   const { cond: cond0, list, timeline, weather, roadWeather, places, along = null, exitWays = null, lines = null, speed = null } = reads;
   // a render for a radius: the parking and charging reads hold only the rows the around answer counts (#901)
   const youReads = youReadsOf(you, reads.parking ?? null, reads.carParks ?? null, reads.charging ?? null);
@@ -1181,7 +1188,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // the search head is evergreen (owner 2026-12-22 09:58): what is reported now stays on the page, never in the head
   const { title, description } = motorwayPageHead(lang, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
-  const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;
+  const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null ? "index, follow" : EXIT_ROBOTS[verdict]}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;
   const placed = placedOf(dRows);
   const junctionHref: JunctionHref = (name, no) => {
     const j = junctionOfName(junctions, name, no);

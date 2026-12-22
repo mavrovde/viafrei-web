@@ -21,7 +21,8 @@
  * Budgets carry across versions: a statement whose queryId (PostgreSQL's fingerprint of its text) is the same in the
  * committed read and the new one keeps the committed figures (and their `from`), so a regeneration at an API bump
  * still judges the unchanged statements against an earlier read, and only a new or changed statement is budgeted
- * from the read it is judged against. The accepted scans are bound by queryId the same way.
+ * from the read it is judged against; a changed one the new read holds too few calls of keeps its figures too. A
+ * budget held by decision is a cap (`test/fixtures/api-statements/caps.json`, with its `basis`): never more than that. The accepted scans are bound by queryId the same way.
  *
  * A statement that replaces others in a release (`test/fixtures/api-statements/successors.json`: what it `replaces`
  * and why, its `basis`) has no production read until that release runs. Under every endpoint that lists it, it
@@ -98,16 +99,19 @@ export function trimRead(answer: unknown): Read {
 
 /**
  * The new read with each statement whose queryId is unchanged since the prior read (the same name and the same
- * queryId, neither null) carrying the prior figures and their `from`; every other statement takes the new read's.
+ * queryId, neither null) carrying the prior figures and their `from`. So does a statement whose text changed while the
+ * new read holds fewer than `minCalls` calls of it and the prior one enough: a budget is loosened by a measurement,
+ * never by the lack of one. Every other statement takes the new read's.
  */
-export function carryRead(prior: Read | null, next: Read): Read {
+export function carryRead(prior: Read | null, next: Read, minCalls: number = MIN_CALLS): Read {
   if (prior === null) return next;
   const old = new Map(prior.statements.map((s) => [s.name, s]));
   return {
     ...next,
     statements: next.statements.map((s) => {
       const o = old.get(s.name);
-      if (o === undefined || o.queryId === null || o.queryId !== s.queryId) return s;
+      if (o === undefined || o.queryId === null || s.queryId === null) return s;
+      if (o.queryId !== s.queryId && !(s.calls < minCalls && o.calls >= minCalls)) return s;
       return { name: s.name, queryId: s.queryId, calls: o.calls, execMs: o.execMs, from: o.from ?? prior.window.from };
     }),
   };
@@ -308,7 +312,7 @@ export function deriveBudgets(
       "statement a branch never takes is still listed, and the gate judges it when it runs. The budgets, from one " +
       `production read of ${String(w.seconds)} s (${w.from.slice(0, 19)}Z to ${w.to.slice(0, 19)}Z, ` +
       `${read.source ?? "viafrei-infra's scripts/api-ops-probe.sh"}): ` +
-      (carried === 0 ? "" : `${String(carried)} statement(s) whose queryId is unchanged keep the figures of an earlier read (their from in read.json); `) +
+      (carried === 0 ? "" : `${String(carried)} statement(s) whose queryId is unchanged, or whose new text ran too seldom to be measured, keep the figures of an earlier read (their from in read.json); `) +
       `a statement with at least ${String(minCalls)} calls in it gets ${String(FACTOR)} times ` +
       `its mean exec ms per call, at least ${String(FLOOR_MS)} ms; every budget is capped at the p95 of its operation's latency ` +
       "class in the API (test/perf/classes.tsv, operations.tsv: no statement may take longer than its whole answer's " +
@@ -354,6 +358,31 @@ export function deriveBudgets(
     }
     out[p] = { statements };
   }
+  return out;
+}
+
+/** Budgets held by decision (test/fixtures/api-statements/caps.json): the most ms per call, and why. */
+export type Caps = { readonly statements: Readonly<Record<string, { readonly maxMs: number; readonly basis: string }>> };
+
+/** The budgets with every capped statement at its cap at most, under each endpoint. A cap no endpoint lists is refused. */
+export function withCaps(budgets: Budgets, caps: Caps | null): Budgets {
+  const names = Object.keys(caps?.statements ?? {});
+  if (caps === null || names.length === 0) return budgets;
+  const out: Budgets = { ...budgets };
+  const seen = new Set<string>();
+  for (const [p, e] of Object.entries(budgets)) {
+    if (typeof e !== "object" || e === null || !("statements" in e)) continue;
+    const statements = { ...(e.statements as Readonly<Record<string, { readonly execMsPerCall: number }>>) };
+    for (const n of names) {
+      const b = statements[n];
+      if (b === undefined) continue;
+      seen.add(n);
+      statements[n] = { ...b, execMsPerCall: Math.min(b.execMsPerCall, caps.statements[n]!.maxMs) };
+    }
+    out[p] = { ...e, statements };
+  }
+  for (const n of names) if (!seen.has(n)) throw new Error(`cap ${n}: no endpoint lists it`);
+  out["$comment"] = `${typeof budgets["$comment"] === "string" ? budgets["$comment"] : ""} Held by decision at a cap (caps.json): ${names.join(", ")}.`;
   return out;
 }
 
@@ -424,7 +453,7 @@ export function generate(args: readonly string[], io: GenIo): { readonly code: n
   if (apiDir === undefined || readFile === undefined) return { code: 64, out: "usage: api-statements-gen.ts <viafrei-api checkout> <read.json>" };
   const { minCalls } = rulesOf(io.env ?? {});
   const fresh = trimRead(JSON.parse(io.read(readFile)) as unknown);
-  const read = carryRead(priorRead(io), fresh);
+  const read = carryRead(priorRead(io), fresh, minCalls);
   const successors = optionalFixture<Successors>(io, "successors.json");
   const src = (p: string): string => io.read(join(apiDir, p));
   const serverGo = src("internal/adapters/httpapi/server.go");
@@ -460,9 +489,9 @@ export function generate(args: readonly string[], io: GenIo): { readonly code: n
     resolved = Object.keys(successors.statements).length === 0 ? successors : resolveSuccessors(successors, JSON.parse(io.read(BUDGETS_FILE)) as Budgets, inputs, read);
     io.write(join(FIXTURES, "successors.json"), render(resolved));
   }
-  io.write(BUDGETS_FILE, render(withAcceptedScans(deriveBudgets(inputs, read, background, resolved, minCalls), inputs, accepted, read)));
+  io.write(BUDGETS_FILE, render(withAcceptedScans(withCaps(deriveBudgets(inputs, read, background, resolved, minCalls), optionalFixture<Caps>(io, "caps.json")), inputs, accepted, read)));
   const carried = read.statements.filter((s) => s.from !== undefined).length;
-  return { code: 0, out: `api-statements.json: ${String(Object.keys(inputs.endpoints).length)} endpoint(s) from viafrei-api ${api}; ${String(carried)} statement(s) keep an earlier read's figures (queryId unchanged)` };
+  return { code: 0, out: `api-statements.json: ${String(Object.keys(inputs.endpoints).length)} endpoint(s) from viafrei-api ${api}; ${String(carried)} statement(s) keep an earlier read's figures` };
 }
 
 /** A fixture the run may go without: its parsed content, or null when it does not exist. */

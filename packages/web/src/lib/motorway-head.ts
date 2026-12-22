@@ -33,10 +33,11 @@ export type MotorwayHead = {
    */
   readonly note: string | null;
   /**
-   * #1025: an exit page's robots, as the digest's exit rule decided it (`index, follow` or `noindex, follow`), or null
+   * #1025: an exit page's robots, as the digest's exit rule decided it (`index, follow` or `noindex, follow`), `unknown`
+   * while no exit list was read (`exitVerdict`), or null
    * when the fragment carries none (any page that is not an exit page). Anything else is not the digest's and is null.
    */
-  readonly robots: "index, follow" | "noindex, follow" | null;
+  readonly robots: "index, follow" | "noindex, follow" | "unknown" | null;
   /** #1025: the junction an exit page is about — its name and its LCL point (null when the fragment names none). */
   readonly exit: { readonly name: string; readonly lat: number | null; readonly lon: number | null } | null;
   /**
@@ -103,7 +104,7 @@ export function motorwayHeadOf(road: string, fragment: string, lang: string | nu
   const title = plausible(attr(attrs, "data-title"), road, HEAD_TITLE_LIMIT, name);
   const description = plausible(attr(attrs, "data-description"), road, HEAD_DESCRIPTION_LIMIT);
   const r = attr(attrs, "data-robots");
-  const robots = r === "index, follow" || r === "noindex, follow" ? r : null;
+  const robots = r === "index, follow" || r === "noindex, follow" || r === "unknown" ? r : null;
   const exit = name === null ? null : { name, lat: coord(attr(attrs, "data-exit-lat"), 47, 56), lon: coord(attr(attrs, "data-exit-lon"), 5, 16) };
   const c = attr(attrs, "data-canonical");
   const cm = c === null ? null : EXIT_PATH.exec(c);

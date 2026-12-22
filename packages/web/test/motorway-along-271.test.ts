@@ -292,7 +292,7 @@ describe("the page asks the along and exit reads once each, within today's budge
     ] as const) {
       const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
       const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
-      const r = await fetchMotorwayPageFromApi("de", "A3", cache, segment === undefined ? {} : { segment, indexed: true }, () => NOW);
+      const r = await fetchMotorwayPageFromApi("de", "A3", cache, segment === undefined ? {} : { segment, verdict: "listed" }, () => NOW);
       expect(m.calls.filter((c) => c.operationId === "listMotorwayAlong"), String(segment)).toHaveLength(1);
       expect(m.calls.filter((c) => c.operationId === "getMotorwayExit").map((c) => decodeURIComponent(c.url.pathname)), String(segment)).toEqual(exits === 1 ? ["/v1/motorways/A3/exits/58:1:1001"] : []);
       // 11 before 2.7.1 (the towns were not asked), 14 then: the towns, the along read and the lorry ban outlook; a road

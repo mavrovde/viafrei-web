@@ -124,6 +124,7 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_CATALOGUE_MAX_STALE_MS` | 86400000 | 8640000–864000000 | lib/sitemap-api.ts `CATALOGUE_RULE` | The sitemaps' catalogues: the last good list kept this long. |
 | `WEB_CATALOGUE_PAGE_LIMIT` | 50000 | 5000–500000 | lib/sitemap-api.ts `CATALOGUE_PAGE_LIMIT` | The most the API gives in one page, and the most pages followed (a cursor that never ends is no list). |
 | `WEB_CATALOGUE_MAX_PAGES` | 20 | 2–200 | lib/sitemap-api.ts `CATALOGUE_MAX_PAGES` | The most catalogue pages one list reads. |
+| `WEB_EXITS_WARM_PAUSE_MS` | 5000 | 500–50000 | lib/sitemap-api.ts `EXITS_WARM_PAUSE_MS` | The pause between two tries of the exit list's read while a fresh process holds none; an exit page's robots are unknown until it does. |
 | `WEB_SITEMAP_PLACES_INDEX_TIMEOUT_MS` | 8000 | 800–80000 | pages/sitemap-places.xml.ts `INDEX_TIMEOUT_MS` | The digest's index can take longer than one tile: it lists every town. |
 | `WEB_PAGE_HELD_MAX_BYTES` | 8388608 | 1048576–83886080 | lib/page-held.ts `PAGE_HELD_MAX_BYTES` | Held crawler pages, gzip, in all. |
 | `WEB_PAGE_HELD_ENTRY_MAX_BYTES` | 1048576 | 131072–10485760 | lib/page-held.ts `PAGE_HELD_ENTRY_MAX_BYTES` | One held crawler page, gzip, at most. |

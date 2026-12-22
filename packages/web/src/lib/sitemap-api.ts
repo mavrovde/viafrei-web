@@ -150,54 +150,76 @@ export function exitEntriesOf(rows: readonly CatalogueRow[]): readonly ExitRegis
 let heldExits: readonly ExitRegisterEntry[] | null = null;
 /** The API origin whose exit catalogue `warmExitCatalogue` has asked. */
 let warmed: string | null = null;
+/** The warm-up's next try. */
+let warmTimer: NodeJS.Timeout | undefined;
 
 /** The exit list, `held` when the catalogue gave none now and this is the last one this process read whole. */
 export type ExitList = { readonly entries: readonly ExitRegisterEntry[]; readonly held: boolean };
 
 /**
  * The exit list the exit file and the exit pages' robots BOTH read (viafrei-web#13 review): the catalogue's, else
- * (a failure past the cache's day, a 4xx, a malformed or short list) the last list this process read whole, held for
+ * (a failure past the cache's day, a 4xx, a malformed or short list, a list with no exit in it: the motorways have
+ * exits, so an empty one is an answer gone wrong and would take every exit page out of an index) the last list this process read whole, held for
  * the life of the process as the exit file's last body is (`sitemap-held.ts`); null when the process never read one.
  * One list for both, so a page is never noindex while the file still lists it, nor the reverse.
  */
 export async function readExits(cache: ApiCache, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<ExitList | null> {
   const rows = await readCatalogue(cache, "exits", timeoutMs);
-  if (rows !== null) {
-    heldExits = exitEntriesOf(rows);
-    return { entries: heldExits, held: false };
+  const entries = rows === null ? [] : exitEntriesOf(rows);
+  if (entries.length > 0) {
+    heldExits = entries;
+    return { entries, held: false };
   }
   return heldExits === null ? null : { entries: heldExits, held: true };
 }
 
 /**
- * Whether the exit list (`readExits`) lists `<road>/<segment>`: the exit page's robots
- * (viafrei-web#13), from the list the exit file reads. False when no list answers within `timeoutMs` and the process
- * holds none: never indexable without the list. The page is `no-store`; the exit file is sent with `max-age=3600`
- * (`XML_HEADERS`), so a copy of the file a reader kept can trail the page's list by at most that hour.
+ * What the exit list says of an exit page: it lists it, it does not, or nobody can say yet. "unknown" is never "not
+ * listed": a page dropped from an index because this process has not read the list is a page lost for nothing.
  */
-export async function exitListed(cache: ApiCache, road: string, segment: string, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<boolean> {
-  const list = await readExits(cache, timeoutMs);
-  if (list === null) return false;
-  const upper = road.toUpperCase();
-  return list.entries.some((e) => e.road === upper && e.slug === segment);
-}
+export type ExitVerdict = "listed" | "unlisted" | "unknown";
 
 /**
- * Asks the exit catalogue once per process, from its first request (the readiness probe's, before any visitor), the
- * way `keepStationNames` holds the station list: an exit page reads the list under the page's short deadline, which a
- * cold read of the whole catalogue misses, so without this a fresh replica's first exit pages were noindex while its
- * exit file, read with the 8 s deadline, listed them. Idempotent; a failed read leaves the pages to the next one.
+ * What the exit list (`readExits`) says of `<road>/<segment>`: the exit page's robots (viafrei-web#13), from the list
+ * the exit file reads. "unknown" when no list answers within `timeoutMs` and the process holds none: the exit file is
+ * a 503 then, and so is the page for a client that is no person (`exitUndecidedFor`). The page is `no-store`; the
+ * exit file is sent with `max-age=3600` (`XML_HEADERS`), so a copy of the file a reader kept can trail the page's
+ * list by at most that hour.
+ */
+export async function exitVerdict(cache: ApiCache, road: string, segment: string, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<ExitVerdict> {
+  const list = await readExits(cache, timeoutMs);
+  if (list === null) return "unknown";
+  const upper = road.toUpperCase();
+  return list.entries.some((e) => e.road === upper && e.slug === segment) ? "listed" : "unlisted";
+}
+
+/** The pause between two tries of the exit list's warm-up, while the process holds none. */
+export const EXITS_WARM_PAUSE_MS = SETTINGS.exitsWarmPauseMs;
+
+/**
+ * Asks the exit catalogue from the process's first request (the readiness probe's, before any visitor), with the
+ * list's own deadline: an exit page reads the list under the page's short deadline, which a cold read of the whole
+ * catalogue misses. A read that gives no list is asked again after `EXITS_WARM_PAUSE_MS`, one at a time, until the
+ * process holds one (this read's, a page's or the exit file's); then it ends. Idempotent per API origin.
  */
 export function warmExitCatalogue(apiUrl: string): void {
   if (warmed === apiUrl) return;
   warmed = apiUrl;
-  void readExits(sitemapApiCache(apiUrl));
+  clearTimeout(warmTimer);
+  const ask = async (): Promise<void> => {
+    if (heldExits === null) await readExits(sitemapApiCache(apiUrl)).catch(() => null);
+    if (heldExits !== null || warmed !== apiUrl) return;
+    warmTimer = setTimeout(() => void ask(), EXITS_WARM_PAUSE_MS);
+    warmTimer.unref();
+  };
+  void ask();
 }
 
 /** Forget the held exit list and the warm-up (tests: each starts from an empty process). */
 export function clearHeldExits(): void {
   heldExits = null;
   warmed = null;
+  clearTimeout(warmTimer);
 }
 
 /** The station file's entries; null when a record is no station page or none is listed (the digest's list: one bad line, no list). */

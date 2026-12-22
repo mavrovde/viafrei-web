@@ -19,7 +19,7 @@ import { resolveMotorwayPage, resolveMotorwayPageStreamed, wholeListOf } from ".
 import { CUT_CARD_CLASS } from "../src/blocks/motorway-card-pager.js";
 import { LCL_CREDIT } from "../src/site/lcl-credit.js";
 import { MOTORWAY_PAGER_PAGES_MAX, MOTORWAY_WHOLE_LIST_BUDGET_MS } from "../src/blocks/motorway-pager.js";
-import { exitEntriesOf } from "../src/lib/sitemap-api.js";
+import { clearHeldExits, exitEntriesOf } from "../src/lib/sitemap-api.js";
 import { exitsLangXml } from "../src/site/sitemaps.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, problem, RELEASED, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
@@ -155,10 +155,10 @@ const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
   mocks.push(m);
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
 };
-/** An exit page as the exit catalogue lists it (`indexed`); `exit-robots-13.test.ts` holds the one it does not. */
+/** An exit page as the exit catalogue lists it (`verdict`); `exit-robots-13.test.ts` holds the one it does not. */
 const page = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, segment?: string) => {
   const { m, cache } = cacheOf(o);
-  const r = await fetchMotorwayPageFromApi(lang, "A3", cache, { ...(segment === undefined ? {} : { segment, indexed: true }) }, () => NOW);
+  const r = await fetchMotorwayPageFromApi(lang, "A3", cache, { ...(segment === undefined ? {} : { segment, verdict: "listed" }) }, () => NOW);
   return { m, r };
 };
 const htmlOf = (r: Awaited<ReturnType<typeof fetchMotorwayPageFromApi>>): string => {
@@ -647,8 +647,9 @@ describe("the exit page's robots from the API's exit catalogue", () => {
     expect(await robotsOf("exit-115-passau-nord", catalogue(["A3/exit-118-pocking", "A1/exit-115-passau-nord"]))).toBe("noindex, follow");
   });
 
-  it("no catalogue (the API failing, nothing kept) is noindex: never indexable without the list", async () => {
-    expect(await robotsOf("exit-115-passau-nord", () => problem(503, "unavailable"))).toBe("noindex, follow");
+  it("no catalogue (the API failing, nothing kept) is no verdict: never noindex for a list nobody read", async () => {
+    clearHeldExits();
+    expect(await robotsOf("exit-115-passau-nord", () => problem(503, "unavailable"))).toBe("unknown");
   });
 
   it("every exit of the road: indexable exactly when the exit sitemap lists its page, both directions", async () => {

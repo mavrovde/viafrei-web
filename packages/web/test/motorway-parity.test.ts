@@ -211,7 +211,7 @@ describe("the API path's road page has today's sections, in today's order", () =
 
   it("an exit page has today's sections but the road's questions, as today's exit page", async () => {
     const { cache } = cacheOf();
-    const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { segment: "exit-21-probeort-20", indexed: true }, () => NOW));
+    const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { segment: "exit-21-probeort-20", verdict: "listed" }, () => NOW));
     // today's exit page: the exit's two directions (#exit-ways) stand in the first block, before the Ampel
     expect(outlineOf(html).map((h) => h.id)).toEqual(["exit-ways-h", "ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "motorway-ask-t"]);
   });
@@ -273,13 +273,15 @@ describe("conditions without the road's Autobahn GmbH reading (roadWide and moto
     }
   });
 
-  it("a verified crawler gets the page, never the 503: the address resolves to a page, and only an unavailable answer is the 503", async () => {
+  it("a verified crawler gets the page, never the 503: the address resolves to a page, and only an unavailable answer or an exit without a verdict is the 503", async () => {
     const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(unread()) } });
     const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, new URLSearchParams(), { cache, catalogue: cache });
     expect(a.kind).toBe("page");
     const route = readFileSync(new URL("../src/pages/[lang]/autobahn/[road]/[...rest].astro", import.meta.url), "utf8");
-    expect(route.match(/unavailableAnswer\(/gu)).toHaveLength(1);
+    expect(route.match(/unavailableAnswer\(/gu)).toHaveLength(2);
     expect(route).toContain('if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);');
+    // the other one is an exit page whose exit list nobody has read (`exit-robots-route.test.ts`)
+    expect(route).toContain("if (exitUndecidedFor(a, Astro.request.headers)) return unavailableAnswer(lang, Astro.request);");
   });
 });
 

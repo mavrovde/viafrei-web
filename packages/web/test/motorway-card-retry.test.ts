@@ -145,7 +145,7 @@ describe("the road page", () => {
 
   it("an exit page's card names its exit; a layer choice or a card opened by its pager is never asked again", async () => {
     const both = ["listMotorwayParking", "listMotorwayCharging"];
-    const exit = await roadPage(both, { segment: "exit-115-passau-nord", indexed: true });
+    const exit = await roadPage(both, { segment: "exit-115-passau-nord", verdict: "listed" });
     expect(cardSectionOf(exit, "mwk-parking")).toContain(`data-retry="/fragment/motorway-card?lang=de&amp;road=A3&amp;card=parking&amp;exit=exit-115-passau-nord"`);
     // the pager's first rows (no card opened) keep it
     expect(carriesCardRetry(await roadPage(both, { paging: { open: null } }))).toBe(true);

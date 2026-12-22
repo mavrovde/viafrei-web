@@ -130,7 +130,7 @@ describe("the fuel page's words (data-steward ruling 2026-10-06)", () => {
     // #1025: an exit page (a bare `exit-…` segment, no query) takes the digest's exit rule — `index` only over live content.
     const mw = readFileSync(join(src, "layouts", "MotorwayPage.astro"), "utf8");
     // #1188: an exit page's junction block carrying the fuel frame (or still loading) adds noarchive, as a station page's
-    expect(mw).toContain('const indexable = exitPage ? head.robots === "index, follow" : !variant;');
+    expect(mw).toContain('const indexable = exitPage ? head.robots === "index, follow" || head.robots === "unknown" : !variant;');
     expect(mw).toContain('const robots = indexable ? (archive ? "noarchive" : undefined) : archive ? "noindex, follow, noarchive" : "noindex, follow";');
     // decided before the cards are read: every junction page with the block (its place cards carry the fuel card whenever its read answers)
     expect(mw).toContain("const exitAround = EXIT_SEGMENT.test(tail.replace(/^\\//, \"\")) && head.exit !== null;");
