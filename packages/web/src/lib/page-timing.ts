@@ -19,12 +19,15 @@
  *    (theirs is that read's time, on its page's line, as a refusal is: `lib/api-problems.ts`);
  *  - `stages`: the longest run of reads each begun after an earlier one had ended, counted over the reads that waited
  *    (a held fresh copy is no stage): 1 when the page's reads all start together, 3 for a read, then one that needs its
- *    answer, then one that needs that one's.
+ *    answer, then one that needs that one's;
+ *  - `locationAsks`: how often a station's or a charging site's page asked `describeLocation` for its point because its own
+ *    answer's `whereabouts` could not be used (`blocks/charging-page.ts` `whereaboutsReadOf`), a held copy's answer
+ *    included: 0 on such a page is the read saved, and always 0 on every other page.
  */
 import { apiRequestNow } from "./api-problems.js";
 
 type Sum = { sum: number; max: number };
-type Timing = { pending: number; since: number; waitMs: number; reads: number; calls: number; joined: number; stages: number; endedStage: number; readonly queue: Sum; readonly call: Sum; readonly body: Sum; readonly heldOver: Sum };
+type Timing = { pending: number; since: number; waitMs: number; reads: number; calls: number; joined: number; stages: number; endedStage: number; locationAsks: number; readonly queue: Sum; readonly call: Sum; readonly body: Sum; readonly heldOver: Sum };
 
 const timings = new WeakMap<object, Timing>();
 
@@ -55,16 +58,27 @@ const add = (s: Sum, ms: number): void => {
   if (v > s.max) s.max = v;
 };
 
+/** The request's timing, begun at its first mark. */
+function timingOf(req: object): Timing {
+  let t = timings.get(req);
+  if (t === undefined) {
+    t = { pending: 0, since: 0, waitMs: 0, reads: 0, calls: 0, joined: 0, stages: 0, endedStage: 0, locationAsks: 0, queue: { sum: 0, max: 0 }, call: { sum: 0, max: 0 }, body: { sum: 0, max: 0 }, heldOver: { sum: 0, max: 0 } };
+    timings.set(req, t);
+  }
+  return t;
+}
+
+/** Counts one `locationAsks` against the current request; nothing outside one. */
+export function noteLocationAsked(): void {
+  const req = apiRequestNow();
+  if (req !== undefined) timingOf(req).locationAsks++;
+}
+
 /** Marks one API read of the current request begun; the returned mark, called, marks it ended (once). */
 export function readBegins(clock: () => number = () => performance.now()): ReadMark {
   const req = apiRequestNow();
   if (req === undefined) return NO_MARK;
-  let t = timings.get(req);
-  if (t === undefined) {
-    t = { pending: 0, since: 0, waitMs: 0, reads: 0, calls: 0, joined: 0, stages: 0, endedStage: 0, queue: { sum: 0, max: 0 }, call: { sum: 0, max: 0 }, body: { sum: 0, max: 0 }, heldOver: { sum: 0, max: 0 } };
-    timings.set(req, t);
-  }
-  const own = t;
+  const own = timingOf(req);
   if (own.pending === 0) own.since = clock();
   own.pending++;
   own.reads++;
@@ -110,12 +124,13 @@ export type PageTiming = {
   readonly bodyMaxMs: number;
   readonly heldOverMs: number;
   readonly heldOverMaxMs: number;
+  readonly locationAsks: number;
 };
 
 /** The read wait (ms, a read still open counted up to now), the reads and where their wait went, of one request's scope object. */
 export function pageTimingOf(req: object, clock: () => number = () => performance.now()): PageTiming {
   const t = timings.get(req);
-  if (t === undefined) return { readWaitMs: 0, reads: 0, calls: 0, joined: 0, stages: 0, queueMs: 0, queueMaxMs: 0, callMs: 0, callMaxMs: 0, bodyMs: 0, bodyMaxMs: 0, heldOverMs: 0, heldOverMaxMs: 0 };
+  if (t === undefined) return { readWaitMs: 0, reads: 0, calls: 0, joined: 0, stages: 0, queueMs: 0, queueMaxMs: 0, callMs: 0, callMaxMs: 0, bodyMs: 0, bodyMaxMs: 0, heldOverMs: 0, heldOverMaxMs: 0, locationAsks: 0 };
   const open = t.pending > 0 ? clock() - t.since : 0;
   const r = Math.round;
   return {
@@ -132,5 +147,6 @@ export function pageTimingOf(req: object, clock: () => number = () => performanc
     bodyMaxMs: r(t.body.max),
     heldOverMs: r(t.heldOver.sum),
     heldOverMaxMs: r(t.heldOver.max),
+    locationAsks: t.locationAsks,
   };
 }
