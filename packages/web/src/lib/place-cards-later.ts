@@ -29,14 +29,17 @@
  *
  * Answers: 200 with the cards (or the sentence for a request that is not a person's view); 404 for a malformed query;
  * 403, empty, for a person's query no page signed (one log line, `fragment_refused`, with the reason and never the
- * query); 503, empty, when no card answered (the script asks again after `RETRY_WAITS_MS`, then says the error
+ * query); the request ends inside its one deadline (`cardsLaterRender`), a card not ready in it as its own error line
+ * among the others in the 200; 503, empty, when no card answered (logged as every page's 5xx is, `route_5xx`; the script asks again after `RETRY_WAITS_MS`, then says the error
  * sentence).
  */
 import { isLang } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { isEnergySlug } from "../site/energy.js";
 import { isStationSlug } from "../site/stations.js";
-import type { ApiCache } from "../api/cache.js";
+import type { ApiCache, TellDeadline } from "../api/cache.js";
+import { PLACE_CARDS_DEADLINE } from "../api/place-cards.js";
+import { withDeadline } from "./fill.js";
 import { AGENT_CLASS_HEADER, currentAgentClass } from "./agent-class.js";
 import { approvedAgentAsks, asksWithoutFetchMetadata, personAsks } from "./fuel-refresh.js";
 import { fuelAnswer } from "./fuel-fragment.js";
@@ -49,7 +52,7 @@ import { readSetting, SETTINGS } from "./settings.js";
 import { withRefreshHooks } from "./card-hooks.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { gemeindeOfPoint } from "../blocks/place-fuel.js";
-import { PLACE_CARDS_BUNDLE, townCardsOn, placeCardFramesHtml, placeCardsArea, readObjectCardsBundle, STATION_CARDS_OPEN, type PointGemeinde } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, townCardsOn, placeCardFramesHtml, placeCardsArea, readObjectCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads, type PointGemeinde } from "../blocks/place-cards.js";
 
 /** The fragment's path on this origin. */
 export const PLACE_CARDS_LATER_PATH = "/fragment/place-cards";
@@ -146,14 +149,27 @@ export async function cardsLaterArea(a: CardsLaterAsk, place: Promise<PointGemei
   return { kind: "ok", html: placeCardFramesHtml(a.lang, cardsLaterSignedQuery(a, signing), { label: a.label, ...(g === null ? {} : { pageSlug: g.slug, ...(townCardsOn() ? { town: g.label } : {}) }) }) };
 }
 
+/** How long the point's Gemeinde may keep the cards waiting. */
+const PLACE_WAIT_MS = SETTINGS.placeCardsLaterPlaceMs;
+/** The part of the bundled call kept for the answer's way back. */
+const ANSWER_RETURN_MS = SETTINGS.placeCardsLaterReturnMs;
+/** The bundled call tells the API what is left of this request, so it answers in time with the cards that are ready. */
+const TELL: TellDeadline = { ...PLACE_CARDS_DEADLINE, returnMs: ANSWER_RETURN_MS };
+/** No card answered. */
+const NO_READS: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
+
 /** The area of `a` as its page renders it for a verified crawler: the point's Gemeinde, the bundle (or the single reads), the page's own options. */
 export async function cardsLaterRender(cache: ApiCache, a: CardsLaterAsk, o: { readonly timeoutMs: number; readonly cardsBundle?: boolean; readonly now?: () => Date }): Promise<ObjectArea> {
-  const t = { timeoutMs: o.timeoutMs };
-  const place = gemeindeOfPoint(cache, a.lang, a.at, { ...t, nearest: true });
-  const reads = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? await place.then((g) => readObjectCardsBundle(cache, a.lang, a.at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) })) : undefined;
+  // one deadline over all of it: the point's Gemeinde, the wait for the permits, the call, the stops' links
+  const endsAt = Date.now() + o.timeoutMs;
+  const left = (): number => Math.max(1, endsAt - Date.now());
+  const place = withDeadline(gemeindeOfPoint(cache, a.lang, a.at, { timeoutMs: o.timeoutMs, nearest: true }), Math.min(PLACE_WAIT_MS, o.timeoutMs), null);
+  const bundled = (g: PointGemeinde | null): Promise<PlaceCardReads> => readObjectCardsBundle(cache, a.lang, a.at, { timeoutMs: left(), tell: TELL, ...(g === null ? {} : { placeId: g.slug, town: g.label }) });
+  // a bundle another request runs (joined) may end after this deadline: this one is then no card, asked again
+  const reads = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? place.then((g) => withDeadline(bundled(g), left(), NO_READS)) : undefined;
   const own = a.own === undefined ? {} : a.kind === "charging" ? { ownCharging: { slug: a.own } } : a.kind === "station" ? { ownStation: a.own } : {};
   const station = a.kind === "station" ? { open: STATION_CARDS_OPEN, chargingFilter: chargingFilterOf(new URLSearchParams(a.ev ?? "")) } : {};
-  const area = await placeCardsArea(cache, a.lang, a.at, a.label, { ...t, place, ...own, ...station, ...(reads === undefined ? {} : { reads }), ...(o.now === undefined ? {} : { now: o.now() }) });
+  const area = await placeCardsArea(cache, a.lang, a.at, a.label, { timeoutMs: o.timeoutMs, endsAt, place, ...own, ...station, ...(reads === undefined ? {} : { reads }), ...(o.now === undefined ? {} : { now: o.now() }) });
   // a station's area refreshes card by card in place, as on its page (`lib/station-page.ts`)
   return area.kind === "ok" && a.kind === "station" && a.own !== undefined ? { kind: "ok", html: withRefreshHooks(a.lang, area.html, { station: a.own, area: true }) } : area;
 }

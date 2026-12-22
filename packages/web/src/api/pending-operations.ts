@@ -18,9 +18,11 @@ export const PENDING_GET_OPERATIONS = {} as const;
  * client may send them. Today's API refuses an undeclared parameter with 400, which a page reads as its error state.
  * `test/api-mock.test.ts` holds each added name to the proposals and fails once the released document declares it.
  */
-export const PENDING_GET_PARAMETERS = {} as const;
+export const PENDING_GET_PARAMETERS = {
+  "/v1/place-cards": { operationId: "listPlaceCards", path: [], query: ["at", "place", "city", "lang", "time_budget_ms"] },
+} as const;
 /** The proposed names of `PENDING_GET_PARAMETERS`, by operation id. */
-export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = {};
+export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = { listPlaceCards: ["time_budget_ms"] };
 
 /**
  * Released operations whose path parameter the site proposes should also take a record's stable key

@@ -77,7 +77,8 @@ describe("the mock answers the contract and nothing else", () => {
     expect(PROPOSED_CHANGES["listCatalogue.kind"]?.description).toBe(
       "The kind of record: stations, places (Gemeinden), charging (charging sites), roads (federal and Land roads), states (the sixteen Länder), exits (motorway junctions, a1/exit-145-holz), fuel (filling stations), stops (the stops around a station page, koeln-hbf/de-05315-11201).",
     );
-    for (const k of RELEASE_A) expect(PROPOSED_CHANGES[k] ?? OPS.find((o) => o.operationId === k)?.proposed, k).toBeTruthy();
+    const params = (PROPOSED as unknown as { "x-proposed-parameters": Readonly<Record<string, unknown>> })["x-proposed-parameters"];
+    for (const k of RELEASE_A) expect(PROPOSED_CHANGES[k] ?? params[k] ?? OPS.find((o) => o.operationId === k)?.proposed, k).toBeTruthy();
   });
 
   it("matches a literal segment before a parameter", async () => {

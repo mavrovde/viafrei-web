@@ -12,6 +12,13 @@ import type { ApiEnvelope, ApiGetPath } from "./client.js";
 /** The bundled card read's path. */
 export const PLACE_CARDS_PATH = "/v1/place-cards" as const satisfies ApiGetPath;
 
+/**
+ * The parameter that tells the API how long the caller waits for the bundle, ms: at that time it answers with the cards
+ * that are ready, each other one as its own failure inside the 200. `minMs` and `maxMs`: the parameter's own bounds. It
+ * is no part of the question, so no part of the cache's key.
+ */
+export const PLACE_CARDS_DEADLINE = { param: "time_budget_ms", minMs: 200, maxMs: 2000 } as const;
+
 /** Each card of the bundle and the operation whose answer it carries (the contract's `PlaceCardsData`). */
 export const PLACE_CARD_PATHS = {
   roads: "/v1/road-conditions",

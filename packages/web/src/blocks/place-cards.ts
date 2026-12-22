@@ -36,7 +36,8 @@ import { readSetting, SETTINGS } from "../lib/settings.js";
 import { alwaysShownText, esc, foldSummaryHtml, foldWhole, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, SECTION_ROWS, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOf } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
-import type { ApiCache } from "../api/cache.js";
+import type { ApiCache, TellDeadline } from "../api/cache.js";
+import { withDeadline } from "../lib/fill.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
@@ -415,17 +416,18 @@ export function withBundleNotes(meta: Readonly<Record<string, unknown>>, bundle:
   return Object.keys(add).length === 0 ? meta : { ...meta, notesByFamily: { ...own, ...add } };
 }
 
+/** `tell`: the call tells the API its deadline, so the cards that are ready arrive inside it (`CachedReadOptions.tell`). */
 export async function readPlaceCardsBundle(
   cache: ApiCache,
   lang: Lang,
   at: string,
-  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly town?: string | null } = {},
+  o: { readonly timeoutMs?: number; readonly tell?: TellDeadline; readonly placeId?: string; readonly town?: string | null } = {},
 ): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
   const city = cityOf(o.town);
   const answer = await cache.get<unknown, typeof PLACE_CARDS_PATH>(
     PLACE_CARDS_PATH,
     { at, ...(o.placeId === undefined ? {} : { place: o.placeId }), ...(city === null ? {} : { city }) },
-    { apiLang: apiTextLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) },
+    { apiLang: apiTextLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.tell === undefined ? {} : { tell: o.tell }) },
   );
   const read = answer.state === "fresh" || answer.state === "stale";
   // the bundle's `meta.notesByFamily`: each credited family's licence notes, beside that family's credit line
@@ -527,7 +529,7 @@ export async function readObjectCardsBundle(
   cache: ApiCache,
   lang: Lang,
   at: string,
-  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly town?: string | null; readonly townCards?: boolean } = {},
+  o: { readonly timeoutMs?: number; readonly tell?: TellDeadline; readonly placeId?: string; readonly town?: string | null; readonly townCards?: boolean } = {},
 ): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
   if (!(o.townCards ?? townCardsOn()) || o.placeId === undefined) return readPlaceCardsBundle(cache, lang, at, o);
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
@@ -536,7 +538,7 @@ export async function readObjectCardsBundle(
   const left = endsAt === undefined ? {} : { timeoutMs: Math.max(1, endsAt - Date.now()) };
   // the town's point unknown: today's bundle at the object's point
   if (town === null) return readPlaceCardsBundle(cache, lang, at, { ...o, ...left });
-  const [b, p] = await Promise.all([readPlaceCardsBundle(cache, lang, town.at, { ...left, placeId: o.placeId, town: town.name }), readPointCards(cache, lang, at, o.town ?? null, left)]);
+  const [b, p] = await Promise.all([readPlaceCardsBundle(cache, lang, town.at, { ...left, ...(o.tell === undefined ? {} : { tell: o.tell }), placeId: o.placeId, town: town.name }), readPointCards(cache, lang, at, o.town ?? null, left)]);
   const townAt = pointOf(town.at).at;
   return {
     ...pointOf(at),
@@ -2440,7 +2442,7 @@ export async function placeCardsArea(
     /** #1084: a station's own page (its slug), marked in the stations card. */
     readonly ownStation?: string;
     /** The cards already read by the caller (the charging page's bundled read, `readPlaceCardsBundle`): nothing is read here. */
-    readonly reads?: PlaceCardReads;
+    readonly reads?: PlaceCardReads | Promise<PlaceCardReads>;
     /** How many cards stand open before the rest fold (`PlaceCardsOptions.open`). */
     readonly open?: number;
     /** #1070: the position lay outside Germany; its nearest German town (`PlaceCardsOptions.outside`). */
@@ -2478,7 +2480,7 @@ export async function placeCardsArea(
     const [cardReads, [neighbours, zone, punct]] = await Promise.all([o.cardReads ?? readPlaceCards(cache, lang, at, left()), aroundPoint]);
     return { ...cardReads, ...(neighbours === undefined ? {} : { neighbours }), zone, ...(punct ?? {}) };
   };
-  const evReads = o.chargingFilter === undefined ? Promise.resolve(null) : placeChargingReads(cache, lang, at, o.chargingFilter, t);
+  const evReads = o.chargingFilter === undefined ? Promise.resolve(null) : placeChargingReads(cache, lang, at, o.chargingFilter, left());
   const [reads, fuel, g, ev] = await Promise.all([
     o.reads ?? singleReads(),
     o.fuel,
@@ -2487,7 +2489,9 @@ export async function placeCardsArea(
   ]);
   // no card answered inside the deadline (a 5xx, a refusal, the deadline): the loading state, asked again by the page
   if (blockReads(reads).every((x) => x === null || x === undefined)) return { kind: "loading", html: areaLoading(lang) };
-  const stations = await stationLinksOf(cache, reads.stops, left().timeoutMs);
+  // a read another page runs (joined) may end after this deadline: the stops are then named, not linked
+  const links = stationLinksOf(cache, reads.stops, left().timeoutMs);
+  const stations = await (o.endsAt === undefined ? links : withDeadline(links, Math.max(1, o.endsAt - Date.now()), null));
   return {
     kind: "ok",
     html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(o.chargingFilter === undefined ? {} : { chargingFilter: placeChargingFilter(o.chargingFilter, reads.charging, ev) }), ...(o.open === undefined ? {} : { open: o.open }), ...(o.outside === undefined ? {} : { outside: o.outside }), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }), ...(o.ownStation === undefined ? {} : { ownStation: o.ownStation }) }),

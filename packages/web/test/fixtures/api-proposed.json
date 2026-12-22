@@ -85,7 +85,17 @@
     }
   },
   "x-proposed-operations": {},
-  "x-proposed-parameters": {},
+  "x-proposed-parameters": {
+    "listPlaceCards.time_budget_ms": {
+      "in": "query",
+      "required": false,
+      "schema": { "type": "integer", "minimum": 200, "maximum": 2000 },
+      "description": "The time the caller waits for the answer, ms: the API answers inside it with the cards that are ready, each other one as its own failure in the 200.",
+      "x-consumers": ["web"],
+      "x-breaksConsumers": false,
+      "x-final": true
+    }
+  },
   "x-api-fixes": {
     "getChargingSite.retiredSlug": {
       "description": "A charging site's retired slug, asked without its key, answers 404 (reported by the API lane 2026-12-02) until a viafrei-database grant lets the API read the slug history. Until then, once getChargingSite takes a slug, a retired slug gives the site's 404 page on the API path. The fix is the grant and the API answering the current slug (data.slug), which the site already follows with a 301.",

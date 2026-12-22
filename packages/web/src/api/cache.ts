@@ -583,7 +583,16 @@ export type CachedReadOptions = {
    * `maxTimeoutMs`. Waiting holds no permit, and the lanes' order and shares stay as they are.
    */
   readonly waitMs?: number;
+  /**
+   * The call tells the API how long it has (`TellDeadline`): for an answer the API composes of parts, where a part not
+   * ready in time is that part's failure in a 200. Without it the API's clock starts later than this read's (which began
+   * with the wait for its permit), so the read is given up just before the answer and every ready part is thrown away.
+   */
+  readonly tell?: TellDeadline;
 };
+
+/** How a read tells the API its deadline: the parameter with its bounds, and the time kept for the answer's way back. */
+export type TellDeadline = { readonly param: string; readonly minMs: number; readonly maxMs: number; readonly returnMs: number };
 
 export type ApiCacheOptions = {
   readonly baseUrl: string;
@@ -717,6 +726,13 @@ export function crawlerWaitMs(timeoutMs: number | undefined, callMs: number, wai
  */
 function givenUpBy(timeoutMs: number, callMs: number): AbortSignal | undefined {
   return currentAgentClass() === "search" || timeoutMs > callMs ? currentRequestSignal() : undefined;
+}
+
+/** `url` with the time the API has for it: what is left of the call less the way back, inside the parameter's bounds. */
+function withTold(url: string, tell: TellDeadline, leftMs: number): string {
+  const u = new URL(url);
+  u.searchParams.set(tell.param, String(Math.min(tell.maxMs, Math.max(tell.minMs, Math.floor(leftMs - tell.returnMs)))));
+  return u.toString();
 }
 
 /** Either signal, or both as one; none when neither is given. */
@@ -917,9 +933,11 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   // `gone`: the one caller's client is gone (`givenUpBy`): queued, the read leaves the queue. Only an unshared read (a
   // visitor's, a never-cached path) passes it: a shared read is one caller's no more, so its callers give it up through
   // `waitOn`, and it stops only when none is left waiting (`stop`)
-  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number, callMs: number = timeoutMs, stop?: AbortSignal, gone?: AbortSignal, mark: ReadMark = NO_MARK): Promise<Read> => {
+  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number, callMs: number = timeoutMs, stop?: AbortSignal, gone?: AbortSignal, mark: ReadMark = NO_MARK, tell?: TellDeadline): Promise<Read> => {
     const t0 = performance.now();
-    const waitMs = timeoutMs - LIMITER_MIN_START_MS;
+    // a call that could not finish is not started: less left than the least the API takes and the way back
+    const least = tell === undefined ? LIMITER_LATE_START_MS : tell.minMs + tell.returnMs;
+    const waitMs = timeoutMs - (tell === undefined ? LIMITER_MIN_START_MS : least);
     const waitSignal = anyOf(gone, stop);
     // the page's line (`page_timing`): this read waits, and for how long on a permit
     mark.waits();
@@ -942,21 +960,23 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     };
     if (release === null) return refuse();
     // a grant delayed past the wait by a stalled loop may leave too little to answer: not started
-    if (timeoutMs - (performance.now() - t0) <= LIMITER_LATE_START_MS) {
+    if (timeoutMs - (performance.now() - t0) <= (tell === undefined ? least : least - 1)) {
       release();
       return refuse();
     }
     apiCalls++;
     const headers = apiHeaders(env);
     if (etag !== null) headers["if-none-match"] = etag;
-    const deadline = readDeadline(Math.max(1, Math.ceil(Math.min(callMs, timeoutMs - (performance.now() - t0)))));
+    const leftMs = Math.min(callMs, timeoutMs - (performance.now() - t0));
+    const deadline = readDeadline(Math.max(1, Math.ceil(leftMs)));
+    const asked = tell === undefined ? url : withTold(url, tell, leftMs);
     let arrived = false;
     // this read's body is one of the open ones (its permit returned at the head), and when the head was read
     let open = false;
     let headAt: number | undefined;
     const sentAt = performance.now();
     try {
-      const res = await fetchImpl(url, { headers, signal: stop === undefined ? deadline.signal : AbortSignal.any([deadline.signal, stop]) });
+      const res = await fetchImpl(asked, { headers, signal: stop === undefined ? deadline.signal : AbortSignal.any([deadline.signal, stop]) });
       arrived = true;
       // the permit covers the API's call and nothing of this process's own: it goes back the moment the answer's head
       // (status and headers) is read, before the body is read, decompressed, parsed, trimmed and measured. The API
@@ -1088,7 +1108,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     }
   };
 
-  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, callMs: number, essential: boolean, first: boolean, permits: number, aheadMs?: number, stop?: AbortSignal, mark: ReadMark = NO_MARK): Promise<CachedAnswer<unknown>> => {
+  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, callMs: number, essential: boolean, first: boolean, permits: number, aheadMs?: number, stop?: AbortSignal, mark: ReadMark = NO_MARK, tell?: TellDeadline): Promise<CachedAnswer<unknown>> => {
     const ahead = aheadMs !== undefined;
     const held = heldOf(key);
     // a fresh copy answers; an ahead refresh asks only when the copy has `aheadMs` or less of its fresh time left
@@ -1098,7 +1118,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt, ...partsNow(rule, held.parts) };
     }
     const started = now();
-    let r = await read(url, path, held?.etag ?? null, timeoutMs, storedLane(essential, first, o.background === true), permits, callMs, stop, undefined, mark);
+    let r = await read(url, path, held?.etag ?? null, timeoutMs, storedLane(essential, first, o.background === true), permits, callMs, stop, undefined, mark, tell);
     // an essential read the API's admission refused, with no copy to answer from: asked again after a pause (at least
     // the refusal's Retry-After), every attempt within the one deadline of the caller (`timeoutMs` in all); no attempt
     // when what is left of it is less than the pause and `ESSENTIAL_MIN_ATTEMPT_MS`, and none when the Retry-After alone
@@ -1203,7 +1223,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // a per-visitor read is never the background's: a visitor waits on it
       const own = opt.essential === true || opt.first === true;
       const gone = givenUpBy(timeoutMs, callMs);
-      const r = await crawlerAgain(await read(url, path, null, timeoutMs, own ? "first" : "card", opt.permits ?? 1, callMs, opt.signal, gone, mark), path, own, t0, timeoutMs, callMs, opt.signal, (left) => read(url, path, null, left, "first", opt.permits ?? 1, callMs, opt.signal, gone, mark));
+      const r = await crawlerAgain(await read(url, path, null, timeoutMs, own ? "first" : "card", opt.permits ?? 1, callMs, opt.signal, gone, mark, opt.tell), path, own, t0, timeoutMs, callMs, opt.signal, (left) => read(url, path, null, left, "first", opt.permits ?? 1, callMs, opt.signal, gone, mark));
       if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
       return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
     }
@@ -1249,7 +1269,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const stop = new AbortController();
     // a dropped read (`waitOn`) left the map already; when it settles it must not remove the read that took its place
     const settled = { flight: undefined as Flight | undefined };
-    const p = answer(key, url, path, policy, timeoutMs, callMs, opt.essential === true, opt.first === true || ahead, opt.permits ?? 1, opt.aheadMs, stop.signal, mark).finally(() => {
+    const p = answer(key, url, path, policy, timeoutMs, callMs, opt.essential === true, opt.first === true || ahead, opt.permits ?? 1, opt.aheadMs, stop.signal, mark, opt.tell).finally(() => {
       if (inflight.get(key) === settled.flight) inflight.delete(key);
     });
     const flight: Flight = { p, ahead, endsAt: now() + timeoutMs, crawler: timeoutMs > callMs, stop, waiting: 0, kept: false };
