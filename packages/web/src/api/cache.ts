@@ -451,6 +451,9 @@ export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> 
   "/v1/location": { freshMs: SETTINGS.locationFreshMs, maxStaleMs: SETTINGS.locationMaxStaleMs },
   // the stations near a station page's point (`listStations`): register data, no live field, so kept like the point's description
   "/v1/stations": { freshMs: SETTINGS.stationsNearFreshMs, maxStaleMs: SETTINGS.stationsNearMaxStaleMs },
+  // the catalogues (every station with its notices, the roads): register data, held as long as the sitemaps hold theirs, so
+  // the station pages, the place cards and the stations' sitemap answer from one read (`warmStationIndex`)
+  "/v1/catalogue/{kind}": { freshMs: SETTINGS.catalogueFreshMs, maxStaleMs: SETTINGS.catalogueMaxStaleMs },
   "/v1/speed-cameras": { freshMs: SETTINGS.speedCamerasFreshMs, maxStaleMs: SETTINGS.speedCamerasMaxStaleMs },
   // the live blocks the place, station and motorway pages read most, each with its own fresh time from its data's
   // measured change rate (`SETTINGS.parkingFreshMs` and the rest, docs/settings.md), and a stale time of its own
