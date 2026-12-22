@@ -2,6 +2,36 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.20.0](https://github.com/mavrovde/viafrei-web/compare/v0.19.1...v0.20.0) (2026-12-22)
+
+
+### Added
+
+* **sitemaps:** every stop page is indexable and listed in the stop sitemaps, de and en ([#290](https://github.com/mavrovde/viafrei-web/issues/290)) ([a0d9a02](https://github.com/mavrovde/viafrei-web/commit/a0d9a02001b033e1200e4085d4fd0d29d46013d3))
+
+
+### Fixed
+
+* **crawler:** a verified crawler's own read that the API did not answer is asked again inside its budget ([#294](https://github.com/mavrovde/viafrei-web/issues/294)) ([582bb3d](https://github.com/mavrovde/viafrei-web/commit/582bb3dc8cd8f02a357a02d79fce4dc90c677a2c))
+* **fragment:** the place-cards fragment answers only for a query the page signed ([#287](https://github.com/mavrovde/viafrei-web/issues/287)) ([#292](https://github.com/mavrovde/viafrei-web/issues/292)) ([4345a81](https://github.com/mavrovde/viafrei-web/commit/4345a8115ae960ad942139e47081179abfb8a654))
+
+
+### Changed
+
+* **pages:** a permit covers the API call alone, a person's place page reads its cards in the browser, and the page line says where the wait went ([#295](https://github.com/mavrovde/viafrei-web/issues/295)) ([98b0472](https://github.com/mavrovde/viafrei-web/commit/98b04729af38e9b2882c2f1747c40939a88b9255))
+
+
+### Settings
+
+New settings of this release, each with its default and the value that rolls the behaviour back (`docs/settings.md` has the full text):
+
+* `WEB_FRAGMENT_KEY` (required): the key the pages sign their card queries with, 64 hex characters (`openssl rand -hex 32`), the same in every replica. It has no default and no built-in value: while `WEB_PLACE_CARDS_LATER` is 1 (the default) a server without it does not start; with `WEB_PLACE_CARDS_LATER` 0 it starts, the cards are not read in the browser and the fragment refuses every query. Companions: `WEB_FRAGMENT_PREVIOUS_KEY` (optional, the key before a rotation, accepted beside the current one), `WEB_FRAGMENT_TOKEN_LIFETIME_S` (default 21600) and `WEB_FRAGMENT_TOKEN_SKEW_S` (default 60).
+* `WEB_CRAWLER_READ_RETRIES`: default 2; 0 is the rollback (a verified crawler's missed read is not asked again).
+* `WEB_API_PERMIT_AT_HEAD`: default 1; 0 is the rollback (the permit is held until the answer's body is read).
+* `WEB_API_BODIES_OPEN_MAX`: default 22 (range 2 to 220); with `WEB_API_PERMIT_AT_HEAD` 0 it is not read.
+* `WEB_PLACE_PAGE_CARDS_LATER`: default 0 (off); keep 0 in production, the browser-filled place page is not complete yet.
+* `WEB_PAGE_TIMING_LINE`: default 0; 1 writes one `page_timing` line per page.
+
 ## [0.19.1](https://github.com/mavrovde/viafrei-web/compare/v0.19.0...v0.19.1) (2026-12-22)
 
 0.18.0 and 0.19.0 were tagged but never published: each release run failed in its browser jobs, so no image carries either tag and production still runs 0.17.5. 0.19.1 is the first image since 0.17.5, and it ships everything listed under 0.18.0 and 0.19.0 below together with its own fix:
