@@ -4,12 +4,23 @@ History note: on 2026-12-02 this repository's history was rewritten to remove th
 
 ## [0.19.1](https://github.com/mavrovde/viafrei-web/compare/v0.19.0...v0.19.1) (2026-12-22)
 
+0.18.0 and 0.19.0 were tagged but never published: each release run failed in its browser jobs, so no image carries either tag and production still runs 0.17.5. 0.19.1 is the first image since 0.17.5, and it ships everything listed under 0.18.0 and 0.19.0 below together with its own fix:
+
+* place and object pages render their around cards in the browser; verified crawlers keep them in the document ([#283](https://github.com/mavrovde/viafrei-web/issues/283))
+* the lorry-parking terms are asked once and remembered in the browser, with the licence notice beside every figure ([#285](https://github.com/mavrovde/viafrei-web/issues/285))
+* charging and fuel page sitemaps, de and en; stop pages keep their indexing and get no sitemap yet ([#280](https://github.com/mavrovde/viafrei-web/issues/280))
+* the API pin is viafrei-api 2.19.0 ([#280](https://github.com/mavrovde/viafrei-web/issues/280))
+* the frames that fill in the browser say, without scripts, that they need JavaScript ([#284](https://github.com/mavrovde/viafrei-web/issues/284))
+* attractive heads without digits, GasStation JSON-LD, discovery links and the road hub ([#281](https://github.com/mavrovde/viafrei-web/issues/281))
+
 
 ### Fixed
 
 * **release:** the cards-later note says scripts in the five non-Latin languages; Datenschutz baselines carry the lorry-terms section ([#288](https://github.com/mavrovde/viafrei-web/issues/288)) ([fe91399](https://github.com/mavrovde/viafrei-web/commit/fe9139999be3a2cf207500e5cda0b7d831f90adb))
 
 ## [0.19.0](https://github.com/mavrovde/viafrei-web/compare/v0.18.0...v0.19.0) (2026-12-22)
+
+Never published: its release run failed in the browser suite and the visual comparison, so no image carries this tag. 0.19.1 is the first image with these changes.
 
 
 ### Added
@@ -24,7 +35,7 @@ History note: on 2026-12-02 this repository's history was rewritten to remove th
 
 ## [0.18.0](https://github.com/mavrovde/viafrei-web/compare/v0.17.5...v0.18.0) (2026-12-21)
 
-Never published: its release run failed in the browser suite, so no image carries this tag. 0.19.0 is the first image with these changes.
+Never published: its release run failed in the browser suite, so no image carries this tag. 0.19.1 is the first image with these changes.
 
 
 ### Added
