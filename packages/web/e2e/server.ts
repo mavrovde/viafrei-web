@@ -28,16 +28,23 @@ const WARM_READY_MS = "3000";
  */
 export const TEST_FRAGMENT_KEY = "7e57".repeat(16);
 
+/**
+ * The environment EVERY test or script shell starts with, in one place: a suite that spawns the built entry itself
+ * (`csp.e2e.ts`, `preview-shots.ts`) takes it from here, so the next setting the server requires at start is added
+ * once and no copy of this list can forget it (the CSP suite's own server had no `WEB_FRAGMENT_KEY` and all of its
+ * 24 tests skipped on the 0.20.0 branch run). `env` overrides the defaults.
+ */
+export function shellEnv(port: number, env: Readonly<Record<string, string>>): NodeJS.ProcessEnv {
+  return { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", WEB_MCP_URL: NO_MCP, WEB_SITEMAP_WARM_READY_MS: WARM_READY_MS, WEB_FRAGMENT_KEY: TEST_FRAGMENT_KEY, ...env };
+}
+
 export async function startShell(port: number, env: Readonly<Record<string, string>>): Promise<ChildProcess> {
   if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing — run \`npm run web:build\` first; this suite refuses to pass on nothing`);
   // A server already on the port answers /healthz for us while our own child dies of EADDRINUSE: on
   // 2026-10-16 an orphaned shell from an earlier run, built before the stylesheet's hash changed, served the
   // Lighthouse gate pages with no CSS and the gate reported a11y 91 about a build it never loaded. Refuse.
   if (await answers(port)) throw new Error(`port ${port} is already in use by another process — stop it first; this suite will not judge a server it did not start`);
-  const child = spawn(process.execPath, [ENTRY], {
-    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", WEB_MCP_URL: NO_MCP, WEB_SITEMAP_WARM_READY_MS: WARM_READY_MS, WEB_FRAGMENT_KEY: TEST_FRAGMENT_KEY, ...env },
-    stdio: "ignore",
-  });
+  const child = spawn(process.execPath, [ENTRY], { env: shellEnv(port, env), stdio: "ignore" });
   const until = Date.now() + 10_000;
   while (Date.now() < until) {
     try {

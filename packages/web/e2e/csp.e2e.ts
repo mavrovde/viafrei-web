@@ -29,6 +29,7 @@ import { GTAG_ORIGIN, contentSecurityPolicy } from "../src/security/csp.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { LIMITS } from "../scripts/budget.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { shellEnv } from "./server.js";
 
 const PKG = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ENTRY = process.env["WEB_E2E_ENTRY"] ?? join(PKG, "dist", "server", "entry.mjs"); // the override of server.ts
@@ -41,10 +42,7 @@ let browser: Browser;
 let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 
 async function boot(port: number, tag: string): Promise<void> {
-  const child = spawn("node", [ENTRY], {
-    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: tag, CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", VIAFREI_API_URL: stub.url },
-    stdio: "ignore",
-  });
+  const child = spawn("node", [ENTRY], { env: shellEnv(port, { GOOGLE_TAG: tag, VIAFREI_API_URL: stub.url }), stdio: "ignore" });
   servers.push(child);
   const until = Date.now() + 10_000;
   while (Date.now() < until) {
