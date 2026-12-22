@@ -1029,7 +1029,10 @@
       "near": {
         "osm": "Poblíž podle OpenStreetMap (vzdušnou čarou): {list}",
         "charger": "Poblíž (vzdušnou čarou): {list}"
-      }
+      },
+      "stFree": "volná místa",
+      "stFilling": "plní se",
+      "capStatic": "{n} míst pro nákladní vozy (stálá kapacita, ne aktuální hodnota)"
     },
     "stations": {
       "here": "toto nádraží",
@@ -1927,7 +1930,8 @@
     "remember": "Váš prohlížeč si souhlas na tomto zařízení zapamatuje.",
     "forget": "Zapomenout můj souhlas",
     "accepted": "Souhlasili jste s {terms} (oddíl 2, parkování nákladních vozidel).",
-    "notice": "Obsazenost parkovišť pro nákladní vozidla: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Údaje mohou být nepřesné, neúplné nebo zastaralé; bez záruky. Platí podmínkami použití ViaFrei, oddíl 2: {url}"
+    "notice": "Obsazenost parkovišť pro nákladní vozidla: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Údaje mohou být nepřesné, neúplné nebo zastaralé; bez záruky. Platí podmínkami použití ViaFrei, oddíl 2: {url}",
+    "unread": "Obsazenost teď nelze načíst."
   },
   "pager": {
     "more": "Další odjezdy",

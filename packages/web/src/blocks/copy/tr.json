@@ -987,7 +987,10 @@
       "near": {
         "osm": "OpenStreetMap'e göre yakında (kuş uçuşu): {list}",
         "charger": "Yakında (kuş uçuşu): {list}"
-      }
+      },
+      "stFree": "yer var",
+      "stFilling": "doluyor",
+      "capStatic": "{n} kamyon yeri (sabit kapasite, canlı değer değil)"
     },
     "stations": {
       "here": "bu istasyon",
@@ -1869,7 +1872,8 @@
     "remember": "Tarayıcınız kabulünüzü bu cihazda hatırlar.",
     "forget": "Kabulümü unut",
     "accepted": "{terms} kabul ettiniz (bölüm 2, tır parkı).",
-    "notice": "Tır park yerlerinin doluluğu: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Veriler hatalı, eksik veya güncel olmayabilir; garanti verilmez. ViaFrei'nin kullanım koşullarını, bölüm 2, geçerlidir: {url}"
+    "notice": "Tır park yerlerinin doluluğu: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Veriler hatalı, eksik veya güncel olmayabilir; garanti verilmez. ViaFrei'nin kullanım koşullarını, bölüm 2, geçerlidir: {url}",
+    "unread": "Doluluk şu anda okunamıyor."
   },
   "pager": {
     "more": "Daha fazla kalkış",

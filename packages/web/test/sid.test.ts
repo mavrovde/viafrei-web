@@ -6,9 +6,9 @@
  *    the API is NOT asked; a malformed request is a 400, not asked either;
  *  - with the token, `/v1/parking-options` is read once at the card's point with `accept_terms` (the token as the API's
  *    `meta.terms` names it), and the asked sites' figures, the terms' note and their source lines are answered,
- *    `private, no-store`, `noindex`; a failed or refused read is a 502, and the script then shows nothing;
+ *    `private, no-store`, `noindex`; a failed or refused read is a 502, and the script then says the one quiet line;
  *  - #54: the note is the data steward's condition note verbatim, the source line the API's SID attribution (AC3); no figure is an
- *    empty block, no zero and no line saying so (AC6); a failed read leaves no error text in the card (AC4);
+ *    empty block, no zero and no line saying so (AC6); a failed read leaves one quiet line in the card and no banner (AC4, api #111 K2);
  *  - the lorry card of a place carries the gate (no figure) where the API withholds one; the script holds no cookie,
  *    no session or indexed storage and no beacon, and asks only `/fragment/sid`.
  */
@@ -141,7 +141,7 @@ describe("#707: POST /fragment/sid", () => {
     // a stated full site is a figure (a state), not the empty block
     expect(all(sidFiguresHtml("de", [site("sid:1", "Voll", { free: 0, total: 40, state: "full" }, false)], ""), ".sid-figures li").length).toBe(1);
     // the copy holds no line for "no figure" or "failed" in any language
-    for (const lang of LANGS) expect(Object.keys(BLOCKS_COPY[lang].sid), lang).toEqual(["head", "button", "accept", "terms", "noScript", "loading", "remember", "forget", "accepted", "notice"]);
+    for (const lang of LANGS) expect(Object.keys(BLOCKS_COPY[lang].sid), lang).toEqual(["head", "button", "accept", "terms", "noScript", "loading", "remember", "forget", "accepted", "notice", "unread"]);
   });
 
   it("#54 AC1 (ruling): each figure carries its reading time; a row without one shows none", () => {
@@ -201,7 +201,7 @@ describe("#707: POST /fragment/sid", () => {
     expect(links.map((a) => a.attrs["href"])).toEqual(["https://company.toll-collect.de/static/media/dokumente/sid/agb-sid.pdf", "https://company.toll-collect.de/static/media/dokumente/sid/agb-sid.pdf"]);
   });
 
-  it("a refused or failed read: 502, and the script shows no error text (#54 AC4)", async () => {
+  it("a refused or failed read of the API: 502, which the script answers with the card's one quiet line (api #111 K2; no banner, #54 AC4)", async () => {
     for (const s of [403, 503]) {
       const { o } = api(() => problem(s, "x"));
       expect((await sidRoute(post({ at: AT, ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o)).status, String(s)).toBe(502);
@@ -235,10 +235,13 @@ describe("#707: the click script", () => {
   it("is shipped minified, asks only /fragment/sid, keeps no cookie and no other store, waits at most two seconds", () => {
     expect(INLINE_SCRIPTS.sid).toContain("/fragment/sid");
     expect(INLINE_SCRIPTS.sid).toContain("sid-figures");
-    // #54 AC4: a failed read clears the output, no error line anywhere
-    expect(SID_JS).not.toContain("data-sid-error");
-    expect(INLINE_SCRIPTS.sid).not.toContain("data-sid-error");
-    expect(sidGateHtml("de", AT, ["sid:1"])).not.toContain("data-sid-error");
+    // api #111 K2 with #54 AC4: a read that failed after the acceptance is said in ONE quiet line of the card, the
+    // gate's own words (22 languages), put in the output the loading line uses; no alert, no banner, no error class
+    expect(SID_JS).toContain(`out.getAttribute("data-sid-unread")`);
+    expect(INLINE_SCRIPTS.sid).toContain("data-sid-unread");
+    for (const lang of LANGS) expect(sidGateHtml(lang, AT, ["sid:1"]), lang).toContain(` data-sid-unread="${BLOCKS_COPY[lang].sid.unread}"`);
+    expect(sidGateHtml("de", AT, ["sid:1"])).not.toMatch(/role="alert"|data-sid-error|class="[^"]*error/u);
+    expect(SID_JS).not.toMatch(/role|alert\(|data-sid-error/u);
     expect(SID_JS).not.toMatch(/sessionStorage|indexedDB|document\.cookie|sendBeacon/);
     expect(SID_JS).toContain(`setTimeout(function () { ctl.abort(); }, ${String(SID_DEADLINE_MS)})`);
     expect(carriesSid('<div class="sid-gate" data-sid-ids="1">')).toBe(true);

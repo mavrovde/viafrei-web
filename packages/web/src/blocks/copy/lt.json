@@ -1046,7 +1046,10 @@
       "near": {
         "osm": "Netoliese pagal OpenStreetMap (tiesiąja linija): {list}",
         "charger": "Netoliese (tiesiąja linija): {list}"
-      }
+      },
+      "stFree": "yra vietų",
+      "stFilling": "pildosi",
+      "capStatic": "{n} vietų sunkvežimiams (pastovus talpumas, ne esama reikšmė)"
     },
     "stations": {
       "here": "ši stotis",
@@ -1957,7 +1960,8 @@
     "remember": "Jūsų naršyklė įsimena sutikimą šiame įrenginyje.",
     "forget": "Pamiršti mano sutikimą",
     "accepted": "Sutikote su {terms} (2 skirsnis, sunkvežimių stovėjimas).",
-    "notice": "Sunkvežimių stovėjimo aikštelių užimtumas: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei naudojimo sąlygomis, 2 skirsnis: {url}"
+    "notice": "Sunkvežimių stovėjimo aikštelių užimtumas: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei naudojimo sąlygomis, 2 skirsnis: {url}",
+    "unread": "Užimtumo šiuo metu nepavyksta nuskaityti."
   },
   "pager": {
     "more": "Daugiau išvykimų",

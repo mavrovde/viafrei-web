@@ -987,7 +987,10 @@
       "near": {
         "osm": "In der Nähe laut OpenStreetMap (Luftlinie): {list}",
         "charger": "In der Nähe (Luftlinie): {list}"
-      }
+      },
+      "stFree": "frei",
+      "stFilling": "füllt sich",
+      "capStatic": "{n} Lkw-Plätze (feste Kapazität, kein Live-Wert)"
     },
     "stations": {
       "here": "dieser Bahnhof",
@@ -1869,7 +1872,8 @@
     "remember": "Ihr Browser merkt sich die Zustimmung auf diesem Gerät.",
     "forget": "Zustimmung vergessen",
     "accepted": "Sie haben den {terms} (Abschnitt 2, Lkw-Stellplätze) zugestimmt.",
-    "notice": "Lkw-Stellplatzbelegung: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Die Angaben können ungenau, unvollständig oder veraltet sein; keine Gewähr. Es gelten die Nutzungsbedingungen, Abschnitt 2: {url}"
+    "notice": "Lkw-Stellplatzbelegung: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Die Angaben können ungenau, unvollständig oder veraltet sein; keine Gewähr. Es gelten die Nutzungsbedingungen, Abschnitt 2: {url}",
+    "unread": "Die Belegung kann im Moment nicht gelesen werden."
   },
   "pager": {
     "more": "Weitere Abfahrten",

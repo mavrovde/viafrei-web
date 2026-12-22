@@ -1019,7 +1019,10 @@
       "near": {
         "osm": "În apropiere, potrivit OpenStreetMap (în linie dreaptă): {list}",
         "charger": "În apropiere (în linie dreaptă): {list}"
-      }
+      },
+      "stFree": "locuri libere",
+      "stFilling": "se umple",
+      "capStatic": "{n} locuri pentru camioane (capacitate fixă, nu o valoare în timp real)"
     },
     "stations": {
       "here": "această gară",
@@ -1917,7 +1920,8 @@
     "remember": "Browserul dvs. reține acceptarea pe acest dispozitiv.",
     "forget": "Uită acceptarea mea",
     "accepted": "Ați acceptat {terms} (secțiunea 2, parcarea camioanelor).",
-    "notice": "Gradul de ocupare al parcărilor pentru camioane: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Datele pot fi inexacte, incomplete sau depășite; fără garanție. Se aplică condițiile de utilizare ViaFrei, secțiunea 2: {url}"
+    "notice": "Gradul de ocupare al parcărilor pentru camioane: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Datele pot fi inexacte, incomplete sau depășite; fără garanție. Se aplică condițiile de utilizare ViaFrei, secțiunea 2: {url}",
+    "unread": "Gradul de ocupare nu poate fi citit în acest moment."
   },
   "pager": {
     "more": "Mai multe plecări",

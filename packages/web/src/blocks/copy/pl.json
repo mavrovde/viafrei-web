@@ -1051,7 +1051,10 @@
       "near": {
         "osm": "W pobliżu według OpenStreetMap (w linii prostej): {list}",
         "charger": "W pobliżu (w linii prostej): {list}"
-      }
+      },
+      "stFree": "są miejsca",
+      "stFilling": "zapełnia się",
+      "capStatic": "{n} miejsc dla ciężarówek (stała pojemność, nie wartość bieżąca)"
     },
     "stations": {
       "here": "ten dworzec",
@@ -1965,7 +1968,8 @@
     "remember": "Twoja przeglądarka zapamięta akceptację na tym urządzeniu.",
     "forget": "Zapomnij moją akceptację",
     "accepted": "Zaakceptowano {terms} (sekcja 2, parkowanie ciężarówek).",
-    "notice": "Zajętość parkingów dla ciężarówek: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Dane mogą być niedokładne, niepełne lub nieaktualne; bez gwarancji. Obowiązują warunki korzystania ViaFrei, sekcja 2: {url}"
+    "notice": "Zajętość parkingów dla ciężarówek: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Dane mogą być niedokładne, niepełne lub nieaktualne; bez gwarancji. Obowiązują warunki korzystania ViaFrei, sekcja 2: {url}",
+    "unread": "Zajętości nie można teraz odczytać."
   },
   "pager": {
     "more": "Więcej odjazdów",

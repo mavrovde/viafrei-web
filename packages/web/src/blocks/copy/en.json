@@ -987,7 +987,10 @@
       "near": {
         "osm": "Nearby per OpenStreetMap (straight line): {list}",
         "charger": "Nearby (straight line): {list}"
-      }
+      },
+      "stFree": "spaces available",
+      "stFilling": "filling up",
+      "capStatic": "{n} lorry spaces (fixed capacity, not a live figure)"
     },
     "stations": {
       "here": "this station",
@@ -1869,7 +1872,8 @@
     "remember": "Your browser remembers the acceptance on this device.",
     "forget": "Forget my acceptance",
     "accepted": "You have accepted the {terms} (section 2, truck parking).",
-    "notice": "Truck-parking occupancy: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's terms of use, section 2, apply: {url}"
+    "notice": "Truck-parking occupancy: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's terms of use, section 2, apply: {url}",
+    "unread": "The occupancy cannot be read at the moment."
   },
   "pager": {
     "more": "More departures",

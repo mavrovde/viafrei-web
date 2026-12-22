@@ -98,7 +98,10 @@ describe("the storage: one entry, the accepted version and the time", () => {
   });
 });
 
+/** `status` 0: no answer at all (the deadline passed and the request was given up, or the network failed). */
 type Reply = { readonly status: number; readonly body?: string };
+/** The quiet line of a read that failed after the acceptance (api #111 K2, web #54 criterion 4), as the gate carries it. */
+const UNREAD = BLOCKS_COPY.de.sid.unread;
 type Listener = (e: Record<string, unknown>) => void;
 
 /** One gate of the minimal page: what the script reads and writes of it. */
@@ -111,7 +114,7 @@ function gate(where: { at: string } | { road: string }, accept = SID_ACCEPT) {
   const p = { appendChild: () => void (state.question = true) };
   const q = { parentNode: { removeChild: () => void (state.question = false) } };
   const out = {
-    getAttribute: (k: string) => (k === "data-sid-loading" ? "Belegung wird geladen …" : null),
+    getAttribute: (k: string) => (k === "data-sid-loading" ? "Belegung wird geladen …" : k === "data-sid-unread" ? UNREAD : null),
     get textContent() {
       return state.text;
     },
@@ -163,6 +166,7 @@ function page(o: { readonly gates: readonly Gate[]; readonly storage?: Store | n
     urls.push(u);
     posted.push(JSON.parse(init.body) as Record<string, unknown>);
     const r = replies.shift() ?? { status: 200, body: FIGURES };
+    if (r.status === 0) return Promise.reject(new Error("aborted"));
     return Promise.resolve({ status: r.status, text: () => Promise.resolve(r.body ?? "") });
   };
   const ctx = createContext({ document, window, fetch, JSON, Date, Error, String, Array, setTimeout: () => 0, clearTimeout: () => undefined });
@@ -344,13 +348,13 @@ describe("the click script, run", () => {
     expect(g.state.figures).toBe(FIGURES);
   });
 
-  it("a remembered acceptance whose read fails: no error text, the button to try again without the question; the click sends the stored token", async () => {
+  it("a remembered acceptance whose read fails: one quiet line (none for a refusal), the button to try again without the question; the click sends the stored token", async () => {
     for (const reply of [{ status: 502 }, { status: 403 }, { status: 200, body: "<p>x</p>" }]) {
       const g = gate({ road: "A7" });
       const p = page({ gates: [g], storage: memory({ [SID_STORE_KEY]: entry(SID_ACCEPT) }), replies: [reply] });
       await p.settle();
       expect(g.state.figures).toBeNull();
-      expect(g.state.text).toBe("");
+      expect(g.state.text).toBe(reply.status === 403 ? "" : UNREAD);
       expect(g.btn.hidden).toBe(false);
       expect(g.btn.disabled).toBe(false);
       expect(g.state.question).toBe(false);
@@ -391,6 +395,37 @@ describe("the click script, run", () => {
     expect(g.state.question).toBe(true);
     expect(g.kept.hidden).toBe(true);
     expect(g.btn.disabled).toBe(false);
+  });
+
+  // api #111 K2 and web #54 criterion 4 together: the card says in one quiet line that the occupancy cannot be read, no banner
+  it("failed, timed out, refused, closed: the line stands only after a read that failed or got no answer", async () => {
+    for (const [what, reply, line] of [["failed", { status: 502 }, UNREAD], ["timed out", { status: 0 }, UNREAD], ["refused", { status: 403 }, ""]] as const) {
+      for (const kept of [false, true]) {
+        const g = gate({ at: "50.940000,6.957500" });
+        const p = page({ gates: [g], storage: memory(kept ? { [SID_STORE_KEY]: entry(SID_ACCEPT) } : {}), replies: [reply] });
+        if (!kept) p.click(g.btn);
+        await p.settle();
+        expect(g.state.text, `${what} ${String(kept)}`).toBe(line);
+        expect(g.state.figures).toBeNull();
+        // everything else as it was: the button to try again, no busy mark
+        expect([g.btn.hidden, g.btn.disabled, g.attrs.has("aria-busy")]).toEqual([false, false, false]);
+        // the next read that answers takes the line away
+        p.click(g.btn);
+        await p.settle();
+        expect([g.state.figures, g.state.text]).toEqual([FIGURES, ""]);
+      }
+    }
+    // closed: a gate nobody clicked says nothing, and "forget" after a failed read takes the line away with the acceptance
+    const idle = gate({ road: "A7" });
+    await page({ gates: [idle], storage: memory() }).settle();
+    expect(idle.state.text).toBe("");
+    const g = gate({ road: "A7" });
+    const p = page({ gates: [g], storage: memory({ [SID_STORE_KEY]: entry(SID_ACCEPT) }), replies: [{ status: 502 }] });
+    await p.settle();
+    expect(g.state.text).toBe(UNREAD);
+    p.click(g.forget);
+    await p.settle();
+    expect([g.state.text, g.state.question]).toEqual(["", true]);
   });
 
   it("the script's only storage is the one localStorage key; no cookie, no other store, no beacon; only /fragment/sid is asked", () => {
@@ -488,7 +523,7 @@ describe("no figure without the licence notice (owner 2026-12-22)", () => {
     p.click(g.btn);
     await p.settle();
     expect(g.state.figures).toBeNull();
-    expect(g.state.text).toBe("");
+    expect(g.state.text).toBe(UNREAD);
     expect(g.btn.hidden).toBe(false);
   });
 });

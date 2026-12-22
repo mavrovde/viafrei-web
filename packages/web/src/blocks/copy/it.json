@@ -988,7 +988,10 @@
       "near": {
         "osm": "Nelle vicinanze secondo OpenStreetMap (in linea d’aria): {list}",
         "charger": "Nelle vicinanze (in linea d’aria): {list}"
-      }
+      },
+      "stFree": "posti disponibili",
+      "stFilling": "si sta riempiendo",
+      "capStatic": "{n} posti per camion (capacità fissa, non un dato in tempo reale)"
     },
     "stations": {
       "here": "questa stazione",
@@ -1870,7 +1873,8 @@
     "remember": "Il tuo browser ricorda l'accettazione su questo dispositivo.",
     "forget": "Dimentica la mia accettazione",
     "accepted": "Hai accettato le {terms} (sezione 2, parcheggio camion).",
-    "notice": "Occupazione dei parcheggi per camion: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. I dati possono essere imprecisi, incompleti o non aggiornati; nessuna garanzia. Si applicano le condizioni d'uso di ViaFrei, sezione 2: {url}"
+    "notice": "Occupazione dei parcheggi per camion: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. I dati possono essere imprecisi, incompleti o non aggiornati; nessuna garanzia. Si applicano le condizioni d'uso di ViaFrei, sezione 2: {url}",
+    "unread": "L’occupazione non può essere letta in questo momento."
   },
   "pager": {
     "more": "Altre partenze",
