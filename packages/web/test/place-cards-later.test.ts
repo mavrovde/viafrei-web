@@ -21,7 +21,8 @@ import { GET, ALL } from "../src/pages/fragment/place-cards.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
 
 const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
-const BOT = { ...PERSON, "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" };
+/** A crawler that is no search engine and no assistant (those: `approved-agents-fragments.test.ts`). */
+const BOT = { ...PERSON, "user-agent": "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)" };
 const ASK: CardsLaterAsk = { lang: "de", kind: "charging", at: "50.94130,6.95810", label: "TankE GmbH, Ludwigstr. 6, Köln", own: "tanke-koeln-ludwigstr-6-qwertzuiop" };
 const url = (q: string) => `http://site.test${PLACE_CARDS_LATER_PATH}?${q}`;
 // viafrei-web#287: the keys a test signs and checks with, named in each call; the process's environment holds none

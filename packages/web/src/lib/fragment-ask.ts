@@ -8,8 +8,8 @@
  *
  *  - a key the SERVER issued (a page's placeholder, `lib/fill.ts`; a suggestion's own point, `blocks/site-search.ts`)
  *    carries an expiry and a signature (`lib/fragment-token.ts`): read as asked, whoever sends it;
- *  - anything else must be a request from a page of this site by its shape (`asksFromPage`, or a verified crawler's
- *    class), and then only two kinds of key are read:
+ *  - anything else must be a request from a page of this site by its shape (`asksFromPage`; `approvedAgentAsks`: a
+ *    search engine's or an AI assistant's renderer, Lighthouse; or a verified crawler's class), and then only two kinds of key are read:
  *      - a catalogue key (`ags:`, `slug:`, `plz:`, `dst:`, `poi:`): it names a place the site has a public page or
  *        card for, and returns what that page shows; a remembered place keeps working for any length of time;
  *      - a point (`pt:`) inside the box around Germany, read at its cell of the site's grid (`cellKey`, the cell a
@@ -26,7 +26,7 @@
  */
 import { currentAgentClass } from "./agent-class.js";
 import { fragmentKeys, fragmentExpiry, signFragment, verifyFragment, type FragmentKeys } from "./fragment-token.js";
-import { asksFromPage, type AskingRequest } from "./fuel-refresh.js";
+import { approvedAgentAsks, asksFromPage, type AskingRequest } from "./fuel-refresh.js";
 import { cellKey } from "../location/ladder.js";
 
 /** The scope of a body a page's placeholder carries for `POST /fragment/place`: its language, key and snap. */
@@ -84,7 +84,7 @@ export type KeyAsk =
  */
 export function keyAskOf(req: AskingRequest, at: string, signed: boolean): KeyAsk {
   if (signed) return { kind: "read", at, signed: true };
-  if (currentAgentClass() !== "search" && !asksFromPage(req)) return { kind: "refused" };
+  if (currentAgentClass() !== "search" && !asksFromPage(req) && !approvedAgentAsks(req)) return { kind: "refused" };
   const m = POINT.exec(at);
   if (m === null) return { kind: "read", at, signed: false };
   const lat = Number(m[1]);

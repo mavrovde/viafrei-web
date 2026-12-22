@@ -39,7 +39,7 @@ const NOT_A_PAGE: Readonly<Record<string, Record<string, string>>> = {
   "a prefetch": { ...SCRIPT, "sec-purpose": "prefetch" },
   "a prerendering page": { ...SCRIPT, "sec-purpose": "prefetch;prerender" },
   "a declared automation with a script's headers": { ...SCRIPT, "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0 Safari/537.36" },
-  "a crawler's agent with a script's headers": { ...SCRIPT, "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" },
+  "an unlisted crawler's agent with a script's headers": { ...SCRIPT, "user-agent": "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)" },
   "a crawler's agent without headers": { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" },
   "a declared automation without headers": { "user-agent": "Mozilla/5.0 HeadlessChrome/131.0" },
 };
