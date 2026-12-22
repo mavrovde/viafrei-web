@@ -19,6 +19,7 @@ import { chromium, type Browser, type BrowserContext, type ElementHandle, type L
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
 import { PERSON_UA, cardsArrived } from "./cards-later.js";
+import { wholePage } from "./page-heights.js";
 import { CARDS, LONGEST, PAGE_TYPES, ROWS, WHOLE_LISTS } from "./page-list.js";
 import { startShell } from "./server.js";
 
@@ -61,6 +62,7 @@ async function open(path: string, viewport: (typeof VIEWS)[number]): Promise<{ r
   const res = await page.goto(BASE + path);
   if (res?.status() !== 200) throw new Error(`${path} answered ${String(res?.status())}`);
   await cardsArrived(page);
+  await wholePage(page);
   // the desktop's own script has run where the page has one
   if (viewport.width >= 1024)
     await page.waitForFunction(() => {

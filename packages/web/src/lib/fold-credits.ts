@@ -11,6 +11,7 @@
  */
 import catalogue from "../generated/catalogue.json" with { type: "json" };
 import { alwaysShownText, foldSourcesFromTexts, unruledText } from "@viafrei/design";
+import { datedCredit } from "../site/attribution-year.js";
 import type { Lang } from "../site/pages.js";
 
 const FUEL = new Set(["tankerkoenig", "tankerkoenig_hist"]);
@@ -21,13 +22,13 @@ export function mayFold(ids: readonly string[]): boolean {
   return ids.every((id) => !FUEL.has(id) && !unruledText(TEXT.get(id) ?? ""));
 }
 
-/** FS3: the summary's "Quellen: …" line for the examples credited to these ids, each publisher once, whole. */
-export function foldSourcesFor(lang: Lang, ids: readonly string[]): string {
+/** FS3: the summary's "Quellen: …" line for the examples credited to these ids, each publisher once, whole, with the year its line carries (`datedCredit`). */
+export function foldSourcesFor(lang: Lang, ids: readonly string[], now: Date = new Date()): string {
   return foldSourcesFromTexts(
     lang,
     [...new Set(ids)].flatMap((id) => {
       const t = TEXT.get(id);
-      return t === undefined ? [] : [t];
+      return t === undefined ? [] : [datedCredit(t, now)];
     }),
   );
 }

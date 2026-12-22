@@ -21,6 +21,7 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
+import { wholePage } from "./page-heights.js";
 import { startShell } from "./server.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
 import { roadPath } from "../src/site/roads.js";
@@ -158,6 +159,7 @@ describe("#1182: every page type in the #1173 order, within its budgets", () => 
               const a = (await page.locator(k.action).first().boundingBox())!;
               expect(a.y + a.height, "the one action on the first screen").toBeLessThanOrEqual(v.height);
             }
+            await wholePage(page);
             const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
             console.log(`1182 ${k.id} ${lang} ${v.name}: ${screens.toFixed(1)} screens`);
             expect(screens).toBeLessThanOrEqual(k.id === "examples" ? SCREENS_MAX_EXAMPLES : SCREENS_MAX);

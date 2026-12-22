@@ -13,11 +13,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { phoneCap, wholePage } from "./page-heights.js";
 import { startShell } from "./server.js";
 
 const PORT = 8896;
 const PHONE = { width: 375, height: 812 } as const;
-const SCREENS_MAX = 15;
 const GZIP_MAX = 200_000;
 const ID = { IMPRESSUM_NAME: "Fold Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "fold@example.invalid" };
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
@@ -146,13 +146,15 @@ describe("the length and the weight (#1176 AC 3, AC 4)", () => {
     }
     await ctx.close();
   });
-  it(`at most ${String(SCREENS_MAX)} screens and ${String(GZIP_MAX)} B gzip`, async () => {
+  it(`at most its measured height and 5 %, and ${String(GZIP_MAX)} B gzip`, async () => {
     const { ctx, page } = await open(placePath("de", "koeln"));
+    await wholePage(page);
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
     const html = await (await fetch(`${base}${placePath("de", "koeln")}`)).text();
     const gz = gzipSync(html).length;
     console.log(`place budget 1176: ${String(height)} px = ${(height / PHONE.height).toFixed(1)} screens, ${String(Buffer.byteLength(html))} B raw, ${String(gz)} B gzip`);
-    expect(height).toBeLessThanOrEqual(SCREENS_MAX * PHONE.height);
+    // a measured height (owner 2026-12-22), was 15 screens
+    expect(height).toBeLessThanOrEqual(phoneCap("placePage"));
     expect(gz).toBeLessThanOrEqual(GZIP_MAX);
     await ctx.close();
   });

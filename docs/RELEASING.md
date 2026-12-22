@@ -136,6 +136,12 @@ Everything is verified locally before the single push, and nothing is pushed to 
 | Scorecard | `workflow_dispatch` only | |
 | Snyk | `schedule` weekly on `main`, `workflow_dispatch` on `main`, `workflow_call` from Release | Snyk over the dependencies, SARIF to code scanning |
 
+Lighthouse sometimes returns a run without a performance score (`NO_NAVSTART`: its trace lacks the start of
+the navigation). That is a fault of the tool, on changing pages. Of eight release runs read on 2026-12-22, six
+had it, 1 to 5 times among at least 35 audits, and one of them failed for it. `scripts/lighthouse.ts` repeats an
+incomplete audit, twice a page at the most; a third on one page ends the `Web judged` job with "could not check".
+Then run that one job again. The number of audits a page is not lowered.
+
 One workflow has a `schedule`: Snyk, weekly on `main` (Mondays 05:17 UTC). It runs again in
 every release before the image is published, and never on a pull request or a push. CI and Security cancel a pull request's older run
 (`cancel-in-progress`). Dependabot opens its pull requests monthly.

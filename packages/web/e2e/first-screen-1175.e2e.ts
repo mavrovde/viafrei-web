@@ -11,7 +11,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { phoneCap } from "./page-heights.js";
+import { phoneCap, wholePage } from "./page-heights.js";
 import { startShell } from "./server.js";
 
 const PORT = 8897;
@@ -79,6 +79,7 @@ describe("the first viewport of a station (#1175 AC 1, 375×812)", () => {
   it("at most its measured height and 5 %, 200 000 B gzip, the page does not scroll sideways", async () => {
     const path = stationPath("de", "koeln-hbf");
     const { ctx, page } = await open(path);
+    await wholePage(page);
     const m = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, width: document.documentElement.scrollWidth }));
     const html = await (await fetch(`${base}${path}`, { headers: { "user-agent": UA } })).text();
     const gz = gzipSync(html).length;

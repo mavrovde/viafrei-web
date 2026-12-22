@@ -547,11 +547,13 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 }
 /* -------------------------------------------------------------- now --- */
 .reports { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
-.report { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-3); align-items: start; padding: var(--s-3) 0; border-top: 1px solid var(--line); }
+/* the text keeps at least about 18 characters a line: where the time does not fit beside it, the time takes a line of its own */
+.report { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-2); align-items: start; padding: var(--s-3) 0; border-top: 1px solid var(--line); }
+.report > div { flex: 1 1 9.5rem; min-width: 0; }
 .report:first-child { border-top: 0; padding-top: 0; }
 .report__kind { margin: 0; font-weight: var(--weight-strong); font-size: var(--fs-1); }
 .report__where { margin: 0; color: var(--fg-muted); font-size: var(--fs-1); }
-.report__time { margin: 0; color: var(--fg-muted); font-size: var(--fs-0); white-space: nowrap; }
+.report__time { margin: 0 0 0 auto; color: var(--fg-muted); font-size: var(--fs-0); white-space: nowrap; }
 .report--closure .report__kind { color: var(--error); }
 .report--jam .report__kind { color: var(--stale); }
 .report--roadworks .report__kind { color: var(--fg); }
@@ -797,7 +799,7 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
   .hero__lead { font-size: var(--fs-1); margin-bottom: var(--s-4); }
   .ask__tool { display: none; }
   .tile__sub, .tile__note { font-size: var(--fs-0); }
-  .report { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-1) var(--s-2); padding: var(--s-2) 0; }
+  .report { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-1) var(--s-2); padding: var(--s-2) 0; }
   /* the time rides on the kind's row, the place spans under both (CI's Linux fonts measured 6 207 px at 390, #381) */
   .report > div { display: contents; }
   .report__kind { grid-column: 2; grid-row: 1; }
@@ -808,6 +810,7 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
   .srcrow { display: block; }
   .srcrow > * { display: inline; }
   .srcrow > .credit::before { content: " — "; color: var(--fg-muted); }
+  .srcrow > .credit + :not(.credit)::before { content: " · "; color: var(--fg-muted); }
   .srcrows { gap: var(--s-1); }
   .sign__panel { padding: var(--s-4); }
   .block { padding-block: var(--s-4); }
@@ -1517,7 +1520,8 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .pcard__more > .pcard__moresum::-webkit-details-marker { display: none; }
 .pcard__more > .pcard__moresum::before { content: ""; width: 0.45em; height: 0.45em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform var(--t-fast) var(--ease); flex: none; }
 /* a next page whose rows carry credit lines names their publishers under the line (FS3) */
-.pcard__moresum:has(> .fold__sources) { flex-wrap: wrap; }
+/* what does not fit beside the label takes a line of its own ("Ausstattung · Aufzüge: 1 außer Betrieb" on a phone) */
+.pcard__moresum:is(:has(> .fold__sources), :has(> strong)) { flex-wrap: wrap; }
 .pcard__moresum > .fold__sources { flex-basis: 100%; margin-top: 0; }
 .pcard__more[open] > .pcard__moresum::before { transform: rotate(45deg); }
 .pcard__morebody { padding-bottom: var(--s-2); }
@@ -1996,12 +2000,16 @@ p.try__response.is-error { padding: var(--s-3) var(--s-4); background: var(--err
   .biz-steps__step:nth-child(3) { animation-delay: 0.3s; }
   @keyframes biz-step-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
-.proof { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin: 0 0 var(--s-4); }
+.proof { display: grid; align-items: start; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin: 0 0 var(--s-4); }
 .proof__cell { min-width: 0; margin: 0; padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
 p.proof__cell.is-error { background: var(--error-bg); color: var(--error); border-color: transparent; }
 .proof__catalogue { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
 .proof__catalogue strong { font-size: var(--fs-3); }
+/* a card is as tall as its own content, never as its neighbour; a case with a tile of several panels takes the row, its
+   panels side by side */
+.cards:has(> .biz-case) { align-items: start; }
 .biz-case { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.biz-case:has(.tile__panels) { grid-column: 1 / -1; }
 .biz-case__live, .biz-case__now { margin-top: auto; }
 .biz-case__live summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: var(--target); display: flex; align-items: center; }
 .biz-case__live[open] > summary { margin-bottom: var(--s-3); }
@@ -2499,6 +2507,9 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk__heat :is(.motorway-top__lead, .station-top__lead) { font-size: var(--fs-meta); margin-bottom: var(--s-2); }
   .desk--home #start .band { padding: var(--s-4); }
   .desk--home #start .steps { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+  /* the narrow right column: a step's words get the room a phone's have */
+  .desk--home #start .steps li { padding: var(--s-2) var(--s-2) var(--s-2) 2.6rem; font-size: var(--fs-1); }
+  .desk--home #start .steps li::before { left: var(--s-2); top: var(--s-2); }
   /* the narrow right column: a button's label and an address wrap inside it rather than poke out (ru at 1024 px,
      Linux fonts at 1280: header-1089, tiles.e2e) */
   .desk--home #start .btn { white-space: normal; max-width: 100%; text-align: center; padding-inline: var(--s-4); }
@@ -2523,6 +2534,8 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--home .hero--rest .sign__arrow { width: 52px; height: 52px; }
   .desk--home .hero--rest .sign__arrow::before { width: 30px; height: 11px; margin-top: -5.5px; }
   .desk--home .hero--rest .sign__arrow::after { margin-top: -17px; border-top-width: 17px; border-bottom-width: 17px; border-left-width: 24px; }
+  /* at 1024 px that half is 14 characters wide beside the arrow: the arrow stands under the words there */
+  @media (max-width: 1279px) { .desk--home .hero--rest .sign__panel { grid-template-columns: minmax(0, 1fr); } }
   .desk #desk-ask { width: auto; margin-inline: 0; }
   #desk-ask { display: grid; gap: var(--s-2); margin-top: var(--s-3); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
   .askbox__h { font-size: var(--fs-2); margin: 0; }

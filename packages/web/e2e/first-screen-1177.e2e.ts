@@ -10,7 +10,7 @@ import { gzipSync } from "node:zlib";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
-import { phoneCap } from "./page-heights.js";
+import { phoneCap, wholePage } from "./page-heights.js";
 import { LONGEST } from "./page-list.js";
 import { startShell } from "./server.js";
 
@@ -90,6 +90,7 @@ describe("the length, the order, the weight (#1177 AC 2, AC 3, AC 4)", () => {
   it("connecting, the page and the place block at most their measured heights and 5 %, at most 200 KB gzip, cards at one page of rows", async () => {
     const path = `/de?at=${AT}`;
     const { ctx, page } = await open(path);
+    await wholePage(page);
     const m = await page.evaluate(() => {
       const top = (sel: string): number => {
         const e = document.querySelector(sel);
