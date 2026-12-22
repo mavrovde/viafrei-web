@@ -1,5 +1,5 @@
 {
-  "api": "v2.19.0",
+  "api": "v2.20.0",
   "endpoints": {
     "/v1/addresses": {
       "p95Ms": 120,

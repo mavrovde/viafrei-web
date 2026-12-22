@@ -4,38 +4,51 @@ History note: on 2026-12-02 this repository's history was rewritten to remove th
 
 ## [0.21.0](https://github.com/mavrovde/viafrei-web/compare/v0.20.1...v0.21.0) (2026-12-22)
 
+Every card with data now shows its first page of rows at once, on a phone and on a desktop. Only the pages after it stand behind one line, and that line opens without JavaScript.
+
 
 ### Added
 
-* **lorry:** an accepted lorry park shows the published percentage, its status, its age and the fixed capacity ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **seo:** stable search titles and descriptions for every page group, in all 22 languages ([#297](https://github.com/mavrovde/viafrei-web/issues/297)) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **settings:** WEB_FOLD_CARD_ROWS_PHONE sets how many rows a card shows on a phone (default: as on a desktop) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **web:** a card with rows shows its first page at every width, only its next pages are folded ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **web:** every list longer than one page keeps its next pages behind one line that opens without JavaScript ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **web:** the cards of road, place and station pages are packed into even columns on a desktop ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **cards:** a card with rows shows its first page at every width, only its next pages are folded; lifts and escalators out of service and fuel prices are never folded away ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **lists:** every list longer than one page keeps the rest behind one line that opens without JavaScript ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **desktop:** the cards of motorway, place and station pages stand in even columns ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **lorry parking:** an accepted lorry park shows the published percentage, its status, its age and the fixed capacity ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **search results:** stable titles and descriptions for every group of pages, in all 22 languages ([#297](https://github.com/mavrovde/viafrei-web/pull/297)) ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **settings:** `WEB_FOLD_CARD_ROWS_PHONE` sets how many rows a card shows on a phone ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
 
 
 ### Fixed
 
-* **cards:** a card says when a source it shows is old, and no lamp is green on old data ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **fragments:** search engines, AI assistants and Lighthouse are never refused the place cards ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **motorway:** a card shows five rows, its filter judges every row without a script, and a map mark shows its row in place ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **place:** a place page is composed whole on the server; late cards load the page again once ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **roads:** a road message without its publisher's title shows a word for its kind and is never taken for another ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **seo:** motorway and place descriptions fill a search result; French uses its no-break space before a colon ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **sources:** a folded line of publishers prints the year of its credit line, never the raw placeholder ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **station:** the station catalogue is read once per process, for the pages and the sitemap alike ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **test:** the API answer recorder refuses a raw directory inside any git checkout, however it is spelled ([#300](https://github.com/mavrovde/viafrei-web/issues/300)) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **weather:** old warning data says it is old and since when, never "warning, 0" and never green ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **web:** a long time no longer squeezes a report's text on the home, and a business card is as tall as its content ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **web:** a malformed date in an API answer never fails a page ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **web:** the place and around fragments read only a signed key, a catalogue key or a grid cell ([#299](https://github.com/mavrovde/viafrei-web/issues/299)) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **place:** a place page is composed whole on the server; when its cards are late it loads once more by itself, and never in a loop ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **old data:** a card says when a source it shows is old and since when; old warnings never read "warning, 0", and no traffic light is green on old data ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **motorway:** a card shows five rows, its filter judges every row without JavaScript, and a click on a map mark shows its row in place ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **roads:** a road message without its publisher's title shows a word for its kind and is never taken for another message ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **home and business page:** a long time no longer squeezes a report into a column of a few letters, and a card is as tall as its own content ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **sources:** a folded line of publishers prints the year of its credit line instead of a raw placeholder, and a source line and the text after it no longer run together on a phone ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **pages:** a malformed date in an API answer never fails a page ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **fragments:** search engines, AI assistants and Lighthouse are never refused the place cards; a request must carry a key the page signed, a catalogue key or a grid cell ([#299](https://github.com/mavrovde/viafrei-web/pull/299)) ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **search results:** motorway and place descriptions fill the space a search result gives; French uses its no-break space before a colon ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **tests:** the API answer recorder refuses a raw directory inside any git checkout, however it is spelled ([#300](https://github.com/mavrovde/viafrei-web/pull/300)) ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
 
 
 ### Changed
 
-* **charging:** the page takes its point's description from the site's own answer, one stage of reads fewer ([#301](https://github.com/mavrovde/viafrei-web/issues/301)) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
-* **station:** the page takes its point's description from its own answer, one stage of reads fewer ([#301](https://github.com/mavrovde/viafrei-web/issues/301)) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **stations and charging sites:** the page takes its point's description from its own answer, one stage of reads fewer ([#301](https://github.com/mavrovde/viafrei-web/pull/301)) ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **stations:** the station catalogue is read once per process, for the pages and the sitemap alike ([#302](https://github.com/mavrovde/viafrei-web/pull/302))
+* **plan gate:** the map of the API's statements follows viafrei-api 2.20.0
+
+
+### Settings
+
+New, changed and removed settings of this release (`docs/settings.md` has the full text):
+
+* `WEB_FOLD_CARD_ROWS_PHONE` (new): default 0 (as many rows as on a desktop), range 0 to 12.
+* `WEB_PLACE_LATE_RELOAD_MS` (new): default 600, range 60 to 6000. When a place page still waits for its cards, it loads again this long after. The server refuses to start when it is under the larger of `WEB_PLACE_PAGE_BUDGET_MS` and `WEB_PAGE_BUDGET_MS` less `WEB_PLACE_PAGE_CARDS_MS`.
+* `WEB_PLACE_LATE_RELOAD_FLOOR_MS` (new): default 60000, range 6000 to 600000. Within this time the same page does not load again by itself.
+* `WEB_PLACE_PAGE_CARDS_MS` (new default): 1500, was 1200. To go back to 1200, set `WEB_PLACE_LATE_RELOAD_MS` to at least 800 with it.
+* `WEB_FOLD_CARD_ROWS` (new meaning): the first page of every list, at every width. Default 5 as before.
+* `WEB_MOTORWAY_CARD_PAGE_SIZE` (new meaning): the rows a motorway card holds in the page; in view are the first `WEB_FOLD_CARD_ROWS`. Default 12 as before.
+* `WEB_FOLD_CREDIT_LINES` (removed): it is no longer read.
 
 ## [0.20.1](https://github.com/mavrovde/viafrei-web/compare/v0.20.0...v0.20.1) (2026-12-22)
 
