@@ -11,10 +11,12 @@
  *  - a crawler's queued read whose client is gone (the request's signal) leaves the queue at once.
  * No network: the fetch is a stub. The ceiling is lowered (`maxTimeoutMs`) so the waits stay short.
  */
-import { describe, expect, it } from "vitest";
-import { createApiCache, createApiLimiter, crawlerWaitMs, LIMITER_MIN_START_MS, SITE_CACHE_RULES, type ApiCacheOptions } from "../src/api/cache.js";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { CRAWLER_READ_RETRIES, createApiCache, createApiLimiter, crawlerWaitMs, LIMITER_MIN_START_MS, SITE_CACHE_RULES, type ApiCacheOptions } from "../src/api/cache.js";
 import type { ApiFetch, ApiResponse } from "../src/api/client.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
+import { setLogSink } from "../src/lib/log.js";
+import { SETTINGS } from "../src/lib/settings.js";
 import { API_BASE } from "./api-mock.js";
 
 /** The cache's ceiling in these tests: above `LIMITER_MIN_START_MS`, so a person's read may wait a little. */
@@ -83,13 +85,132 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
   });
 
   it("the crawler's API call itself still ends at the ceiling, however much of its budget is left", async () => {
+    // a card's read (neither first nor essential) is one call: it ends at the ceiling and is not asked again
     const calls = { n: 0, aborted: 0 };
     const cache = cacheOf(slowApi(CRAWLER_MS * 2, calls));
     const t0 = Date.now();
-    expect(await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: CRAWLER_MS, essential: true }))).toEqual({ state: "error" });
+    expect(await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: CRAWLER_MS }))).toEqual({ state: "error" });
     expect(Date.now() - t0).toBeGreaterThanOrEqual(CEILING - 20);
     expect(Date.now() - t0).toBeLessThan(CEILING + 150);
     expect(calls).toEqual({ n: 1, aborted: 1 });
+  });
+
+  describe("prod 2026-12-22: a verified crawler's own read whose call got no answer is asked again inside its budget (CRAWLER_READ_RETRIES)", () => {
+    /** The first `misses` calls never answer (each ends at its deadline); every later one answers at once. */
+    const missesFirst = (misses: number, calls: { n: number; aborted: number }): ApiFetch => (u, init) => (calls.n < misses ? slowApi(CRAWLER_MS * 2, calls)(u, init) : slowApi(1, calls)(u, init));
+    const lines: Record<string, unknown>[] = [];
+    let restore: (() => void) | undefined;
+    beforeEach(() => {
+      lines.length = 0;
+      restore = setLogSink((l) => void lines.push(JSON.parse(l) as Record<string, unknown>));
+    });
+    afterEach(() => restore?.());
+    const again = (): Record<string, unknown>[] => lines.filter((l) => l["kind"] === "crawler_read_again");
+
+    it("the page's own read (first, essential): one call ending at the ceiling is not the read's end; the next answers, and the missed call is one warn line", async () => {
+      expect(CRAWLER_READ_RETRIES).toBe(SETTINGS.crawlerReadRetries);
+      expect(CRAWLER_READ_RETRIES).toBeGreaterThan(0);
+      for (const own of [{ first: true }, { essential: true }] as const) {
+        lines.length = 0;
+        const calls = { n: 0, aborted: 0 };
+        const cache = cacheOf(missesFirst(1, calls));
+        const t0 = Date.now();
+        const r = await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,2" }, { timeoutMs: CRAWLER_MS, ...own }));
+        expect(r.state, JSON.stringify(own)).toBe("fresh");
+        // the first call still ended at the ceiling, and the whole read inside the crawler's deadline
+        expect(Date.now() - t0).toBeGreaterThanOrEqual(CEILING - 20);
+        expect(Date.now() - t0).toBeLessThan(CRAWLER_MS);
+        expect(calls).toEqual({ n: 2, aborted: 1 });
+        // not hidden: one line at warn, keyed by the API path's template, never its query
+        expect(again().map((l) => [l["level"], l["key"], l["count"]])).toEqual([[40, "/v1/weather-risk", 1]]);
+      }
+    });
+
+    it("a never-cached own read (a visitor's) is asked again the same way", async () => {
+      const calls = { n: 0, aborted: 0 };
+      const cache = cacheOf(missesFirst(1, calls));
+      const r = await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,3" }, { timeoutMs: CRAWLER_MS, first: true, visitor: true }));
+      expect(r.state).toBe("fresh");
+      expect(calls).toEqual({ n: 2, aborted: 1 });
+      expect(again()).toHaveLength(1);
+    });
+
+    it("an API that never answers: the setting's asks and no more, the read fails inside the crawler's deadline", async () => {
+      const calls = { n: 0, aborted: 0 };
+      const cache = cacheOf(slowApi(CRAWLER_MS * 2, calls));
+      const t0 = Date.now();
+      expect(await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,4" }, { timeoutMs: CRAWLER_MS, first: true }))).toEqual({ state: "error" });
+      expect(Date.now() - t0).toBeLessThan(CRAWLER_MS + 150);
+      expect(calls).toEqual({ n: 1 + CRAWLER_READ_RETRIES, aborted: 1 + CRAWLER_READ_RETRIES });
+      expect(again().map((l) => l["count"])).toEqual(Array.from({ length: CRAWLER_READ_RETRIES }, (_, i) => i + 1));
+    });
+
+    it("the budget spent by the missed call: with less than a read's least start left, nothing more is asked", async () => {
+      const calls = { n: 0, aborted: 0 };
+      const cache = cacheOf(slowApi(CRAWLER_MS * 2, calls));
+      // past the ceiling (so the crawler's longer wait applies), with less than the limiter's least start after one call
+      const budget = CEILING + LIMITER_MIN_START_MS / 2;
+      expect(await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,9" }, { timeoutMs: budget, first: true }))).toEqual({ state: "error" });
+      expect(calls).toEqual({ n: 1, aborted: 1 });
+      expect(again()).toEqual([]);
+    });
+
+    it("never under load: with every permit held and a read queued, nothing is asked again; with the limiter free again it is", async () => {
+      const calls = { n: 0, aborted: 0 };
+      const limiter = createApiLimiter(1);
+      const cache = cacheOf(missesFirst(1, calls), { limiter });
+      const read = withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "2,1" }, { timeoutMs: CRAWLER_MS, first: true }));
+      // the crawler's call holds the one permit; two other reads queue behind it (people's cards)
+      await new Promise((r) => setTimeout(r, 10));
+      const waiting = [limiter.acquire("card", CRAWLER_MS), limiter.acquire("card", CRAWLER_MS)];
+      expect(limiter.stats()).toMatchObject({ inFlight: 1, queued: 2 });
+      // its call ends unanswered: the permit goes to the queue, one read still waits, so the crawler's read is not asked again
+      expect(await read).toEqual({ state: "error" });
+      expect(calls).toEqual({ n: 1, aborted: 1 });
+      expect(again()).toEqual([]);
+      for (const w of waiting) (await w)?.();
+      // the same miss on an idle limiter is asked again
+      const idle = { n: 0, aborted: 0 };
+      expect((await withAgentClass("search", () => cacheOf(missesFirst(1, idle), { limiter }).get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: CRAWLER_MS, first: true }))).state).toBe("fresh");
+      expect(idle.n).toBe(2);
+    });
+
+    it("a connection that failed (no answer at all) is asked again; an answer the API gave, a 503 among them, is not", async () => {
+      const calls = { n: 0, aborted: 0 };
+      const reset: ApiFetch = (u, init) => (calls.n++ === 0 ? Promise.reject(new Error("ECONNRESET")) : slowApi(1, { n: 0, aborted: 0 })(u, init));
+      expect((await withAgentClass("search", () => cacheOf(reset).get("/v1/weather-risk", { at: "1,5" }, { timeoutMs: CRAWLER_MS, first: true }))).state).toBe("fresh");
+      expect(calls.n).toBe(2);
+      let asked = 0;
+      const refusing: ApiFetch = () => (asked++, Promise.resolve({ status: 503, headers: { get: () => null }, json: () => Promise.resolve({ type: "https://api.viafrei.de/problems/unavailable" }) }));
+      lines.length = 0;
+      expect(await withAgentClass("search", () => cacheOf(refusing).get("/v1/weather-risk", { at: "1,6" }, { timeoutMs: CRAWLER_MS, first: true }))).toEqual({ state: "error" });
+      expect(asked).toBe(1);
+      expect(again()).toEqual([]);
+    });
+
+    it("nobody else's read is asked twice: a person's, an unverified crawler's and an SEO tool's own read end at their one call", async () => {
+      for (const cls of [null, "crawler", "seo"] as const) {
+        const calls = { n: 0, aborted: 0 };
+        const cache = cacheOf(missesFirst(1, calls));
+        expect(await withAgentClass(cls, () => cache.get("/v1/weather-risk", { at: "1,7" }, { timeoutMs: CRAWLER_MS, first: true, essential: true })), String(cls)).toEqual({ state: "error" });
+        expect(calls, String(cls)).toEqual({ n: 1, aborted: 1 });
+      }
+      expect(again()).toEqual([]);
+    });
+
+    it("a held copy that can still answer does: the crawler gets it and the API is not asked a second time", async () => {
+      const calls = { n: 0, aborted: 0 };
+      let t = 1_000_000;
+      // the first read answers and is held; past its fresh time the next call never answers
+      const api: ApiFetch = (u, init) => (calls.n === 0 ? slowApi(1, calls)(u, init) : slowApi(CRAWLER_MS * 2, calls)(u, init));
+      const cache = cacheOf(api, { now: () => t, rules: { "/v1/weather-risk": { freshMs: 1_000, maxStaleMs: 60_000 } } });
+      const ask = () => withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,8" }, { timeoutMs: CRAWLER_MS, first: true }));
+      expect((await ask()).state).toBe("fresh");
+      t += 5_000;
+      expect((await ask()).state).toBe("stale");
+      expect(calls).toEqual({ n: 2, aborted: 1 });
+      expect(again()).toEqual([]);
+    });
   });
 
   it("a person's read is unchanged: with a free permit its call ends at min(timeoutMs, ceiling)", async () => {
