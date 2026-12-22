@@ -486,6 +486,18 @@ describe("mountBar: the one listener after consent", () => {
     Object.assign(again.win as object, { sessionStorage: session });
     mountBar(again.win, host(again) as never, BAR(), clarityApi());
     expect(events(again)).toEqual(["page_view"]);
+    // no consent yet: the mark is read and removed at mount all the same, and agreeing on the reloaded page sends the
+    // view (the page before the reload sent none)
+    const fresh: Record<string, string> = { [LATE_RELOAD_MARK]: "/de/place/koeln" };
+    const q = page({ href: "https://viafrei.de/de/place/koeln" });
+    Object.assign(q.win as object, { sessionStorage: { getItem: (k: string) => fresh[k] ?? null, removeItem: (k: string) => void delete fresh[k] } });
+    const hq = host(q);
+    mountBar(q.win, hq as never, BAR(), clarityApi());
+    q.paint();
+    expect(fresh).toEqual({});
+    expect(events(q)).toEqual([]);
+    click(button(hq, "granted"));
+    expect(events(q)).toEqual(["page_view", "consent_accept"]);
     // the mark of another address is not this page's reload
     const other = page({ stored: "granted|2026-12-01", href: "https://viafrei.de/de/place/bonn" });
     Object.assign(other.win as object, { sessionStorage: { getItem: () => "/de/place/koeln", removeItem: () => undefined } });

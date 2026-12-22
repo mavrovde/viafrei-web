@@ -241,7 +241,12 @@ export function mountBar(win: Win, host: Element, c: ConsentConfig & { mode: "ba
     else document.addEventListener("vf:location", (ev) => locate((ev as CustomEvent<{ source?: unknown } | null>).detail?.source), { once: true });
   }
 
-  function load(): void {
+  // A late place page's one reload by script (`lib/late-reload.ts`) is the same visit of the same page. Its mark is
+  // read and removed once, here, whatever the consent (`lib/late-mark.ts`): it never outlives the page it was left for.
+  const lateReload = takeLateReload(() => window.sessionStorage, window.location.pathname + window.location.search);
+
+  /** `atMount`: consent was given before this page, so the page before the reload has sent its view already. */
+  function load(atMount = false): void {
     if (window.vfAnalytics === true) return;
     window.vfAnalytics = true;
     gtag("consent", "update", { analytics_storage: "granted" });
@@ -263,10 +268,9 @@ export function mountBar(win: Win, host: Element, c: ConsentConfig & { mode: "ba
     gtag("config", tag, { send_page_view: false, page_location: cleanLocation(window.location.href), page_referrer: cleanLocation(document.referrer) });
     // The home's automatic 20-minute reload (`?r=auto`) is no visit, so it sends no page_view (2.4.3). gtag still
     // loads, so a click on that render is counted like any other.
-    // Nor is a late place page's one reload by script (`lib/late-reload.ts`): the same visit of the same page, already
-    // counted when it first loaded. Its mark is read once and removed (`lib/late-mark.ts`).
-    const lateReload = takeLateReload(() => window.sessionStorage, window.location.pathname + window.location.search);
-    if (!lateReload) {
+    // Nor is the late block's reload, when consent was there before it: the first load sent the view. A reader who
+    // agrees on the reloaded page has sent none yet, so the click always sends it.
+    if (!(atMount && lateReload)) {
       if (!isAutomaticReload(window.location.href)) send(pageView(window.location.pathname, lang));
     }
     listen();
@@ -304,7 +308,7 @@ export function mountBar(win: Win, host: Element, c: ConsentConfig & { mode: "ba
   });
   const was = standing(readStored(storage(win)), win.Date.now());
   if (was?.decision === "granted") {
-    load();
+    load(true);
     return;
   }
   if (was?.decision === "denied") return;
