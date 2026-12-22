@@ -535,8 +535,8 @@ export function deskFirstPaintCss(pages: readonly (readonly [string, DeskConfig]
     rule(native.map((x) => `${x} > .fold > .fold__summary`), "display: list-item;");
     rule(native.map((x) => `${x} > .fold:not([open])::details-content`), "content-visibility: hidden;");
     rule(native.map((x) => `${x}.pcard:has(> .fold:not([open]))`), "gap: var(--s-1);");
-    rule(native.map((x) => `${x} .fold.fold--long > .fold__summary`), "display: none;");
-    rule(native.map((x) => `${x} .fold.fold--long::details-content`), "content-visibility: visible; display: block; height: auto;");
+    rule(native.map((x) => `${x} > .fold .fold.fold--long > .fold__summary`), "display: none;");
+    rule(native.map((x) => `${x} > .fold .fold.fold--long::details-content`), "content-visibility: visible; display: block; height: auto;");
     for (const [list, keep] of c.cap) {
       const l = groups(list).map((x) => `${at}:not([data-desk-on]) ${x}`);
       rule(l.map((x) => `${x} > :nth-child(n+${String(keep + 1)})`), "display: none;");
