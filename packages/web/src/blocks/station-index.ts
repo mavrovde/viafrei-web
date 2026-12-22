@@ -133,3 +133,23 @@ export function renderStationIndex(lang: Lang, r: BlockRead, query: IndexQuery):
 
 /** The catalogue read, every page, within the caller's time (else the held search's); null when it was not given whole (then there is no page). */
 export const readStationIndex = (cache: ApiCache, timeoutMs?: number): Promise<BlockRead | null> => readHeldCatalogue(cache, "stations", timeoutMs === undefined ? {} : { timeoutMs });
+
+/** The API origin whose station catalogue `warmStationIndex` has asked. */
+let stationsWarmed: string | null = null;
+
+/**
+ * Asks the station catalogue once per process, from its first request (as `warmPlaceIndex` the places), with the held
+ * reads' own deadline: a page reads it under its short one, which a cold read of every station misses. Without this a
+ * fresh process answered its first station pages that link a neighbour without their cards (`StationNoticeUnread`, prod
+ * 2026-12-22, 40 s after a start), and its first place pages waited for it. A failed read leaves it to the next page.
+ */
+export function warmStationIndex(cache: ApiCache, apiUrl: string): void {
+  if (stationsWarmed === apiUrl) return;
+  stationsWarmed = apiUrl;
+  void readStationIndex(cache);
+}
+
+/** Forget the warm-up (tests: each starts from an empty process). */
+export function clearStationWarm(): void {
+  stationsWarmed = null;
+}

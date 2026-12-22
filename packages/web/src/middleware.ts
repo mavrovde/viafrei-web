@@ -18,6 +18,8 @@ import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
 import { countVerifiedRefused, keepRendered, verifiedReplay } from "./lib/page-held.js";
 import { warmExitCatalogue } from "./lib/sitemap-api.js";
 import { warmPlaceIndex } from "./lib/place-page.js";
+import { warmStationIndex } from "./blocks/station-index.js";
+import { siteApiCache } from "./home/from-api.js";
 import { warmSitemaps } from "./lib/sitemap-warm.js";
 import { requestAgentClass } from "./overload/verified-class.js";
 import { REDIRECT_VARY, decideLanguage, languageResponse, mayRedirect } from "./i18n/lang-redirect.js";
@@ -105,6 +107,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   warmExitCatalogue(env.apiUrl);
   // the place index a late place page names its place from, held from the first request too (`warmPlaceIndex`)
   warmPlaceIndex(env.apiUrl);
+  // the station catalogue the station and place pages read their links and notices from (`warmStationIndex`)
+  warmStationIndex(siteApiCache(env.apiUrl), env.apiUrl);
   // the sitemaps built before the process is ready (`warmSitemaps`; `/healthz` answers 503 until then)
   warmSitemaps(env.apiUrl);
   // #1205: a claimed crawler's class is checked against its address (`overload/verified-class.ts`): a verified one

@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
 import { createApiCache } from "../src/api/cache.js";
+import { clearStationWarm, readStationIndex, warmStationIndex } from "../src/blocks/station-index.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearHeldExits, clearSitemapApiCache, exitEntriesOf, exitListed, warmExitCatalogue, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
 import { clearHeldSitemaps } from "../src/lib/sitemap-held.js";
 import { ALL_SITEMAPS, indexFiles, sitemapIndexXml } from "../src/site/sitemaps.js";
@@ -288,6 +289,20 @@ describe("the sitemap routes", () => {
     // asked from every request of a process whose exit pages read the API (idempotent), the way the station list is
     const mw = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
     expect(mw).toMatch(/^  warmExitCatalogue\(env\.apiUrl\);$/mu);
+  });
+
+  it("cold start: the station catalogue is asked once from the first request, so a station page's short read finds it held", async () => {
+    clearStationWarm();
+    const cache = sitemapApiCache(API_BASE);
+    const reads = (): number => m.calls.filter((c) => c.url.pathname === "/v1/catalogue/stations").length;
+    warmStationIndex(cache, API_BASE);
+    warmStationIndex(cache, API_BASE);
+    await vi.waitFor(() => expect(reads()).toBeGreaterThan(0));
+    const asked = reads();
+    await vi.waitFor(async () => expect(await readStationIndex(cache, 1)).not.toBeNull());
+    expect(reads()).toBe(asked);
+    const mw = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
+    expect(mw).toMatch(/^  warmStationIndex\(siteApiCache\(env\.apiUrl\), env\.apiUrl\);$/mu);
   });
 
   it("another language answers 404 before the API is asked", async () => {
