@@ -1867,6 +1867,9 @@
     "terms": "conditions d'utilisation",
     "noScript": "L'occupation n'est chargée qu'après le clic, ce qui nécessite JavaScript.",
     "loading": "Chargement de l'occupation …",
+    "remember": "Votre navigateur retient cette acceptation sur cet appareil.",
+    "forget": "Oublier mon acceptation",
+    "accepted": "Vous avez accepté les {terms} (section 2, stationnement des poids lourds).",
     "notice": "Occupation des parkings poids lourds: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Les données peuvent être inexactes, incomplètes ou obsolètes ; sans garantie. Les conditions d'utilisation de ViaFrei, section 2, s'appliquent: {url}"
   },
   "pager": {

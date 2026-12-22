@@ -19,9 +19,14 @@
  *    refuses with a 403 before the API is asked. A read with `accept_terms` is the visitor's own: the API cache never
  *    keeps it (`CONSENT_PARAM`).
  *
- * Nothing is stored (no cookie, no storage: the click reveals the figures for this page view) and nothing about the
- * request is logged by this process. The token is versioned with section 2 of the terms (viafrei-api's meta `terms`
- * `accept`; `test/sid.test.ts` holds the two equal).
+ * The acceptance is remembered in the visitor's own browser (owner 2026-12-22, in place of the per-view rule of
+ * 2026-11-16): the click writes ONE `localStorage` entry (`SID_STORE_KEY`: the accepted token and the time; never a
+ * cookie, never sent by itself), and on a later view of any page with a gate the script, finding the entry for the
+ * gate's own token, takes the question out of the card and asks for the figures by itself, with the stored token.
+ * Another token (a later version of section 2), no entry or a storage that refuses asks as before; "forget my
+ * acceptance" beside the figures clears the entry and brings the question back. The server's check is unchanged: no
+ * figure without the token in the request. Nothing about the request is logged by this process. The token is
+ * versioned with section 2 of the terms (viafrei-api's meta `terms` `accept`; `test/sid.test.ts` holds the two equal).
  */
 import { esc } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
@@ -34,11 +39,17 @@ import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { parkingRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 import { cappedBody } from "./capped-body.js";
 import { SITE_ORIGIN } from "../site/endpoints.js";
+import { TERMS } from "../site/terms.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
 /** The click's token: section 2 of the terms, version 1 (the `accept` of each of viafrei-api's meta `terms`). */
 export const SID_ACCEPT = "sid-terms-1";
+/**
+ * The one `localStorage` entry the click script writes, and only on the visitor's click: `{ accept, at }`, the token
+ * accepted and when (ISO, UTC). It is read back as the token alone, and only a token equal to the gate's own counts.
+ */
+export const SID_STORE_KEY = "viafrei.sid.terms";
 /** The visitor waits at most this long (owner 2026-10-26, the two-second ceiling). */
 export const SID_DEADLINE_MS = SETTINGS.sidDeadlineMs;
 /** At most this many sites behind one gate (the digest's `SID_MAX_IDS`). */
@@ -93,9 +104,10 @@ function gateHtml(lang: Lang, where: Where, ids: readonly string[]): string {
   return (
     `<div class="sid-gate" ${attr} data-sid-ids="${esc(list.join(","))}" data-sid-lang="${esc(lang)}" data-sid-accept="${esc(SID_ACCEPT)}">` +
     `<p class="pcard__note"><strong>${esc(c.head)}</strong></p>` +
-    `<p class="sid-gate__accept"><button type="button" class="sid-gate__btn" hidden>${esc(c.button)}</button> ${withTerms(lang, c.accept)}</p>` +
+    `<p class="sid-gate__accept"><button type="button" class="sid-gate__btn" hidden>${esc(c.button)}</button> <span class="sid-gate__q">${withTerms(lang, c.accept)} ${esc(c.remember)}</span></p>` +
     `<noscript><p class="pcard__note">${esc(c.noScript)}</p></noscript>` +
     `<div class="sid-gate__out" aria-live="polite" data-sid-loading="${esc(c.loading)}"></div>` +
+    `<p class="sid-gate__kept" hidden><a href="${esc(sidTermsPath(lang))}">${esc(c.terms)}</a> · <button type="button" class="sid-gate__forget">${esc(c.forget)}</button></p>` +
     `</div>`
   );
 }
@@ -140,6 +152,17 @@ export function sidNoteHtml(lang: Lang): string {
   return `${esc(a ?? "")}<a href="${esc(path)}">${esc(SITE_ORIGIN + path)}</a>${esc(b ?? "")}`;
 }
 
+/**
+ * The licence notice that stands with every figure (owner 2026-12-22: a returning visitor no longer sees the question,
+ * so the figures say under which terms they show): that the visitor accepted the terms' section 2, linked (the
+ * question's own link and words for the terms), and the purpose the terms give the figures, which is section 2 a)
+ * itself as the terms page publishes it (`TERMS[lang].items[0]`: its label and its text, no second wording).
+ */
+export function sidPurposeHtml(lang: Lang): string {
+  const [label, purpose] = TERMS[lang].items[0] ?? ["", ""];
+  return `<p class="pcard__note sid-notice">${withTerms(lang, BLOCKS_COPY[lang].sid.accepted)} <strong>${esc(label)}</strong> ${esc(purpose)}</p>`;
+}
+
 /** A row's reading time (the data steward's ruling on #54: the figures are a 5-minute snapshot, so their time shows). */
 function readingAt(lang: Lang, occ: unknown, now: Date): string {
   const at = isObj(occ) && typeof occ["observedAt"] === "string" ? new Date(occ["observedAt"]) : null;
@@ -148,13 +171,13 @@ function readingAt(lang: Lang, occ: unknown, now: Date): string {
 }
 
 /**
- * The fragment after the click: the asked sites' figures, each with its reading time, the ruling's condition note verbatim with the link to section 2, their
- * source lines. No figure: an empty block, nothing shown (no zero, no line saying so: #54 AC6).
+ * The fragment after the click: the asked sites' figures, each with its reading time, the ruling's condition note verbatim with the link to section 2, the
+ * licence notice (`sidPurposeHtml`: no figure is written without the two), their source lines. No figure: an empty block, nothing shown (no zero, no line saying so: #54 AC6).
  */
 export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string, now: Date = new Date()): string {
   const lines = rows.filter((x) => hasFigure(x["occupancy"])).map((x) => parkingRow(lang, "lorry", x).replace(/<\/li>$/u, `${readingAt(lang, x["occupancy"], now)}</li>`));
   if (lines.length === 0) return `<div class="sid-figures"></div>`;
-  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence">${sidNoteHtml(lang)}</p>${credits}</div>`;
+  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence">${sidNoteHtml(lang)}</p>${sidPurposeHtml(lang)}${credits}</div>`;
 }
 
 export type SidOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
@@ -183,24 +206,60 @@ export async function sidRoute(req: Request, o: SidOptions): Promise<Response> {
 }
 
 /**
- * The click script. Shows every gate's button (also in cards swapped in later: the island, the motorway filter and
- * the pager announce `vf:loaded`), and on a click fetches the figures into the gate's output. Stores nothing.
+ * The script's storage, apart so that it is tested alone (`test/sid-store.test.ts`): `kept()` is the stored token or
+ * null (no entry, another shape, a storage that throws), `keep(accept)` writes the entry and says whether it stands,
+ * `drop()` removes it. Every call is guarded: a browser that refuses storage leaves the card asking on every view.
  */
-export const SID_JS = `function scan() {
-  Array.prototype.forEach.call(document.querySelectorAll(".sid-gate .sid-gate__btn[hidden]"), function (b) { b.hidden = false; });
+export const SID_STORE_JS = `var KEY = ${JSON.stringify(SID_STORE_KEY)};
+function kept() {
+  try {
+    var v = JSON.parse(window.localStorage.getItem(KEY) || "null");
+    return v && typeof v.accept === "string" && v.accept !== "" ? v.accept : null;
+  } catch (e) { return null; }
 }
-document.addEventListener("click", function (e) {
-  var b = e.target && e.target.closest ? e.target.closest(".sid-gate__btn") : null;
-  var g = b ? b.closest(".sid-gate") : null;
-  if (!g || g.getAttribute("aria-busy") === "true") return;
-  var out = g.querySelector(".sid-gate__out");
-  if (!out) return;
+function keep(accept) {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify({ accept: accept, at: new Date().toISOString() }));
+    return kept() === accept;
+  } catch (e) { return false; }
+}
+function drop() {
+  try { window.localStorage.removeItem(KEY); } catch (e) { /* storage blocked: nothing was kept */ }
+}`;
+
+/**
+ * The click script. Shows every gate's button (also in cards swapped in later: the island, the motorway filter and
+ * the pager announce `vf:loaded`), and on a click fetches the figures into the gate's output and remembers the
+ * acceptance (`SID_STORE_JS`). A gate whose token is the remembered one is never asked: its question is taken out of
+ * the card and the figures are fetched with the stored token, once per gate and view, as soon as the gate is on a
+ * page a person sees (a prerendered page waits for its activation). A failed read of that kind leaves the button,
+ * to try again, without the question, and under it the terms' link and "forget" (the gate's `.sid-gate__kept`, which
+ * also stands under the figures). "Forget" drops the entry and puts every gate of the page back.
+ */
+export const SID_JS = `${SID_STORE_JS}
+function gates() { return Array.prototype.slice.call(document.querySelectorAll(".sid-gate")); }
+function part(g, sel) { return g.querySelector(sel); }
+// the question (the acceptance sentence) out of the card, or back in beside the button
+function question(g, show) {
+  var p = part(g, ".sid-gate__accept");
+  var q = part(g, ".sid-gate__q");
+  if (!show && q) { g.sidQ = q; q.parentNode.removeChild(q); }
+  if (show && !q && g.sidQ && p) { p.appendChild(g.sidQ); g.sidQ = null; }
+}
+function forgetShown(g, show) {
+  var k = part(g, ".sid-gate__kept");
+  if (k) k.hidden = !show;
+}
+function load(g, accept, auto) {
+  var b = part(g, ".sid-gate__btn");
+  var out = part(g, ".sid-gate__out");
+  if (!b || !out || g.getAttribute("aria-busy") === "true") return;
   g.setAttribute("aria-busy", "true");
   b.disabled = true;
   out.textContent = out.getAttribute("data-sid-loading") || "";
   var ctl = typeof AbortController === "function" ? new AbortController() : null;
   var timer = ctl ? setTimeout(function () { ctl.abort(); }, ${String(SID_DEADLINE_MS)}) : 0;
-  var body = JSON.stringify({ at: g.getAttribute("data-sid-at"), road: g.getAttribute("data-sid-road"), ids: g.getAttribute("data-sid-ids"), lang: g.getAttribute("data-sid-lang"), accept: g.getAttribute("data-sid-accept") });
+  var body = JSON.stringify({ at: g.getAttribute("data-sid-at"), road: g.getAttribute("data-sid-road"), ids: g.getAttribute("data-sid-ids"), lang: g.getAttribute("data-sid-lang"), accept: accept });
   fetch("${SID_ROUTE}", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body, signal: ctl ? ctl.signal : undefined }).then(function (r) {
     if (r.status !== 200) throw new Error(String(r.status));
     return r.text();
@@ -210,21 +269,75 @@ document.addEventListener("click", function (e) {
     t.innerHTML = html;
     var f = t.content.firstElementChild;
     if (!f || f.className !== "sid-figures") throw new Error("shape");
+    // no figure without its licence notice: a block that lists one and lacks the notice is not shown
+    if (f.querySelector("li") && !f.querySelector(".sid-notice")) throw new Error("notice");
     out.textContent = "";
     out.appendChild(f);
     b.hidden = true;
+    g.setAttribute("data-sid-shown", "");
     g.removeAttribute("aria-busy");
+    // the click is the acceptance: remembered now, and the page's other gates follow it
+    var held = auto || keep(accept);
+    if (held) { question(g, false); forgetShown(g, true); }
+    if (!auto && held) scan();
   }).catch(function () {
     clearTimeout(timer);
     out.textContent = "";
     b.disabled = false;
+    b.hidden = false;
     g.removeAttribute("aria-busy");
+    // a remembered acceptance whose read failed: the terms' link and the way back stand beside the button
+    if (auto) forgetShown(g, true);
   });
+}
+function reset(g) {
+  var b = part(g, ".sid-gate__btn");
+  var out = part(g, ".sid-gate__out");
+  if (out) out.textContent = "";
+  if (b) { b.hidden = false; b.disabled = false; }
+  g.removeAttribute("data-sid-shown");
+  g.removeAttribute("data-sid-auto");
+  forgetShown(g, false);
+  question(g, true);
+}
+function scan() {
+  var have = document.prerendering ? null : kept();
+  gates().forEach(function (g) {
+    var b = part(g, ".sid-gate__btn");
+    if (!b || g.hasAttribute("data-sid-shown") || g.getAttribute("aria-busy") === "true") return;
+    if (have !== null && have === g.getAttribute("data-sid-accept")) {
+      question(g, false);
+      if (g.hasAttribute("data-sid-auto")) { b.hidden = false; return; }
+      g.setAttribute("data-sid-auto", "");
+      load(g, have, true);
+      return;
+    }
+    question(g, true);
+    b.hidden = false;
+  });
+}
+document.addEventListener("click", function (e) {
+  var x = e.target && e.target.closest ? e.target : null;
+  var b = x ? x.closest(".sid-gate__btn") : null;
+  var w = x ? x.closest(".sid-gate__forget") : null;
+  if (w) { drop(); gates().forEach(reset); return; }
+  var g = b ? b.closest(".sid-gate") : null;
+  if (!g) return;
+  var own = g.getAttribute("data-sid-accept");
+  load(g, own, kept() === own);
 });
 document.addEventListener("vf:loaded", scan);
-scan();
 // 2.4.6: and on the cards a station page puts in place of its loading block
-document.addEventListener("vf:swapped", scan);`;
+document.addEventListener("vf:swapped", scan);
+// a page the browser prepared ahead asks nothing until a person opens it
+document.addEventListener("prerenderingchange", scan);
+// another tab of this site accepted or forgot: this one follows
+window.addEventListener("storage", function (e) {
+  if (e.key !== null && e.key !== KEY) return;
+  if (kept() === null) gates().forEach(function (g) { if (g.hasAttribute("data-sid-shown") || g.hasAttribute("data-sid-auto")) reset(g); });
+  scan();
+});
+scan();`;
 
 /** The click script for a page that can carry a gate. */
 export function sidScript(): string {

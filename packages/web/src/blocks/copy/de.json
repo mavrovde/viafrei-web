@@ -1866,6 +1866,9 @@
     "terms": "Nutzungsbedingungen",
     "noScript": "Die Belegung wird erst nach dem Klick geladen; dafür ist JavaScript nötig.",
     "loading": "Belegung wird geladen …",
+    "remember": "Ihr Browser merkt sich die Zustimmung auf diesem Gerät.",
+    "forget": "Zustimmung vergessen",
+    "accepted": "Sie haben den {terms} (Abschnitt 2, Lkw-Stellplätze) zugestimmt.",
     "notice": "Lkw-Stellplatzbelegung: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Die Angaben können ungenau, unvollständig oder veraltet sein; keine Gewähr. Es gelten die Nutzungsbedingungen, Abschnitt 2: {url}"
   },
   "pager": {
