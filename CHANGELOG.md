@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.20.1](https://github.com/mavrovde/viafrei-web/compare/v0.20.0...v0.20.1) (2026-12-22)
+
+
+### Fixed
+
+* **desk:** a card's own long fold keeps its summary from 1024 px ([#303](https://github.com/mavrovde/viafrei-web/issues/303)) ([ad2d45d](https://github.com/mavrovde/viafrei-web/commit/ad2d45daa820f77e1e27ebdb221457cb47b7852e))
+
 ## [0.20.0](https://github.com/mavrovde/viafrei-web/compare/v0.19.1...v0.20.0) (2026-12-22)
 
 
