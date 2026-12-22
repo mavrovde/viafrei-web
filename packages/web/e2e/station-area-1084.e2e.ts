@@ -20,7 +20,9 @@ import type { AddressInfo } from "node:net";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
+import { t } from "../src/i18n/index.js";
 import { NOW } from "./fixture-world.js";
+import { FRAMES, PERSON_UA, VERIFIED_CRAWLER, cardsArrived } from "./cards-later.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 import { appReference } from "../test/app-reference.js";
@@ -30,10 +32,14 @@ const PORT = 8937;
 const PROXY_PORT = 8938;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 const PROXIED = `http://127.0.0.1:${String(PROXY_PORT)}`;
+/** The proxied shell with the cards' frames switched off: the cards read with the page, as before 2026-12-21. */
+const FRAMES_OFF_PORT = 8939;
+const FRAMES_OFF = `http://127.0.0.1:${String(FRAMES_OFF_PORT)}`;
 const KOELN = stationPath("de", "koeln-hbf");
 let browser: Browser;
 let shell: ChildProcess;
 let proxiedShell: ChildProcess;
+let framesOffShell: ChildProcess;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let proxy: Server;
 /** How the proxy answers the station area: as the API does, a 503, or later than the shell waits. */
@@ -64,23 +70,31 @@ beforeAll(async () => {
   const proxyUrl = `http://127.0.0.1:${String((proxy.address() as AddressInfo).port)}`;
   shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   proxiedShell = await startShell(PROXY_PORT, { VIAFREI_API_URL: proxyUrl, WEB_TILE_TIMEOUT_MS: "500" });
+  framesOffShell = await startShell(FRAMES_OFF_PORT, { VIAFREI_API_URL: proxyUrl, WEB_TILE_TIMEOUT_MS: "500", WEB_PLACE_CARDS_LATER: "0" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
   proxiedShell?.kill();
+  framesOffShell?.kill();
   proxy?.closeAllConnections();
   await new Promise<void>((r) => (proxy ? proxy.close(() => r()) : r()));
   await api?.close();
 });
 
-async function open(o: { readonly width?: number; readonly js?: boolean; readonly base?: string; readonly path?: string; readonly clockAt?: Date } = {}): Promise<{ ctx: BrowserContext; page: Page }> {
-  const ctx = await browser.newContext({ viewport: { width: o.width ?? 390, height: 900 }, javaScriptEnabled: o.js ?? true });
+/**
+ * The station page as a browser gets it. Owner 2026-12-21: a person's document carries the area's frames and its script
+ * swaps the cards in (`cardsArrived`, waited for with script on); the document rendered with the cards in it is a
+ * verified crawler's (the edge's `search` class, `crawler`), which the tests without script read.
+ */
+async function open(o: { readonly width?: number; readonly js?: boolean; readonly crawler?: boolean; readonly base?: string; readonly path?: string; readonly clockAt?: Date } = {}): Promise<{ ctx: BrowserContext; page: Page }> {
+  const ctx = await browser.newContext({ viewport: { width: o.width ?? 390, height: 900 }, javaScriptEnabled: o.js ?? true, userAgent: PERSON_UA, ...(o.crawler === true ? { extraHTTPHeaders: VERIFIED_CRAWLER } : {}) });
   ctx.setDefaultTimeout(2000);
   const page = await ctx.newPage();
   if (o.clockAt !== undefined) await page.clock.install({ time: o.clockAt });
   await page.goto(`${o.base ?? BASE}${o.path ?? KOELN}`, { waitUntil: o.js === false ? "domcontentloaded" : "networkidle" });
+  if (o.js !== false) await cardsArrived(page);
   return { ctx, page };
 }
 
@@ -96,7 +110,7 @@ const shownArea = (page: Page): Promise<string[]> =>
 
 describe("#1084: the place cards of the station's position", () => {
   it("the area renders below the station: the stations card marks this station, the station's charging card (#1109), no own-lifts card", async () => {
-    const { ctx, page } = await open({ js: false });
+    const { ctx, page } = await open({ js: false, crawler: true });
     const ids = await shownArea(page);
     expect(ids).toContain("stations");
     expect(ids).toContain("parking");
@@ -111,7 +125,7 @@ describe("#1084: the place cards of the station's position", () => {
   });
 
   it("#1085: the station page shows the place Ampel and its map for the station's position, without script too", async () => {
-    const { ctx, page } = await open({ js: false });
+    const { ctx, page } = await open({ js: false, crawler: true });
     const amp = page.locator("#place-slot #place-ampel");
     expect(await amp.count()).toBe(1);
     expect(await amp.isVisible()).toBe(true);
@@ -161,15 +175,36 @@ describe("#1084: the place cards of the station's position", () => {
     await ctx.close();
   });
 
+  // owner 2026-12-21: a person's browser asks the cards after the page (`lib/place-cards-later.ts`): a dead or slow area
+  // is the frames' loading sentence while the fragment is asked again; then a slow one's cards, a dead one's error
+  // sentence; the station's own cards render either way
   for (const mode of ["dead", "slow"] as const) {
-    it(`a ${mode} area is that block's loading state, which says the error sentence without script; the station's own cards render`, async () => {
+    it(`a ${mode} area in a person's browser: the loading sentence, then the cards or the error sentence; the station's own cards render`, async () => {
       areaMode = mode;
       try {
-        const { ctx, page } = await open({ base: PROXIED, js: false });
-        // 2.4.6: a 5xx or a deadline is the loading state (the page's script would ask again); without script it says the error sentence
-        expect(await page.locator("section#place-cards.stpart--loading").count()).toBe(1);
-        expect((await page.locator("section#place-cards p.place__none:visible").textContent())?.trim()).toBe("Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.");
-        expect(await page.locator("#place-slot article.pcard").count()).toBe(0);
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, userAgent: PERSON_UA });
+        const page = await ctx.newPage();
+        await page.addInitScript(() => {
+          new MutationObserver((ms) => {
+            if (ms.some((m) => m.target instanceof HTMLElement && m.target.matches(".pcard__laterloading") && !m.target.hidden)) (window as unknown as { vfLoadingSeen?: boolean }).vfLoadingSeen = true;
+          }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+        });
+        await page.goto(`${PROXIED}${stationPath("de", "koeln-hbf")}`, { waitUntil: "load" });
+        await page.locator(FRAMES).evaluate((s) => s.scrollIntoView());
+        await page.waitForFunction(() => (window as unknown as { vfLoadingSeen?: boolean }).vfLoadingSeen === true, undefined, { timeout: 5_000 });
+        if (mode === "slow") {
+          // the slow read lands while the fragment is asked again: the cards stand in their place, as the page's
+          // loading state did before (2.4.6)
+          await page.waitForSelector("section#place-cards:not(.place--later) article.pcard", { timeout: 25_000 });
+          expect(await page.locator(FRAMES).count()).toBe(0);
+        } else {
+          // the waits spent (`RETRY_WAITS_MS`): the error sentence stands in the frames, no card's datum
+          await page.waitForSelector(`${FRAMES} #pcard-stations .pcard__latererror:not([hidden])`, { timeout: 25_000 });
+          expect(await page.locator(`${FRAMES} .pcard__laterjs:not([hidden])`).count()).toBe(0);
+          expect(await page.locator(`${FRAMES} .pcard__laterloading:not([hidden])`).count()).toBe(0);
+          expect((await page.locator(`${FRAMES} #pcard-stations .pcard__latererror`).textContent())?.trim()).toBe("Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.");
+          expect(await page.locator(`${FRAMES} li`).count()).toBe(0);
+        }
         expect(await page.locator("#pcard-station-board").count()).toBe(1);
         expect(await page.locator("#pcard-station-lifts").count()).toBe(1);
         await ctx.close();
@@ -178,6 +213,74 @@ describe("#1084: the place cards of the station's position", () => {
       }
     });
   }
+
+  // a person without script keeps the frames: each card says that it needs JavaScript (nothing was asked, so no source
+  // failed), no card's datum; the station's own cards render
+  it("a person without script: the area's frames say that the cards need JavaScript, never the error sentence; the station's own cards render", async () => {
+    const { ctx, page } = await open({ base: PROXIED, js: false });
+    expect(await page.locator(FRAMES).count()).toBe(1);
+    expect((await page.locator(`${FRAMES} #pcard-stations .pcard__laterjs:visible`).textContent())?.trim()).toBe("Das Laden dieser Karten braucht JavaScript auf dieser Seite.");
+    expect(await page.locator(`${FRAMES} .pcard__latererror:visible`).count()).toBe(0);
+    expect(await page.locator(`${FRAMES} .pcard__laterloading:visible`).count()).toBe(0);
+    expect(await page.locator(`${FRAMES} li`).count()).toBe(0);
+    expect(await page.locator("#pcard-station-board").count()).toBe(1);
+    expect(await page.locator("#pcard-station-lifts").count()).toBe(1);
+    await ctx.close();
+  });
+
+  // the area's server-rendered loading state (2.4.6) stands where the cards are read with the page: with the cards'
+  // frames switched off (`WEB_PLACE_CARDS_LATER` 0), a 5xx or a deadline is that block's
+  // loading state, which says the error sentence without script
+  for (const mode of ["dead", "slow"] as const) {
+    it(`frames off: a ${mode} area is that block's loading state, which says the error sentence without script; the station's own cards render`, async () => {
+      areaMode = mode;
+      try {
+        const { ctx, page } = await open({ base: FRAMES_OFF, js: false });
+        expect(await page.locator(FRAMES).count()).toBe(0);
+        expect(await page.locator("section#place-cards.stpart--loading").count()).toBe(1);
+        expect((await page.locator("section#place-cards p.place__none:visible").textContent())?.trim()).toBe("Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.");
+        expect(await page.locator("section#place-cards article.pcard").count()).toBe(0);
+        expect(await page.locator("#pcard-station-board").count()).toBe(1);
+        expect(await page.locator("#pcard-station-lifts").count()).toBe(1);
+        await ctx.close();
+      } finally {
+        areaMode = "pass";
+      }
+    });
+  }
+
+  // a verified crawler's document reads the area with the page (`cardsLater` is off for the `search` class), so a dead
+  // area is that block's loading state there, as in 2.4.6; a slow one is waited for on a crawler's budget (#1310) and
+  // stands as cards. Each case on a language whose area the proxied shell has not read yet: the shell keeps the API's
+  // answers per language, and a kept area answers in place of a dead one
+  it("a verified crawler's document: a dead area is that block's loading state, which says the error sentence without script; the station's own cards render", async () => {
+    areaMode = "dead";
+    try {
+      const { ctx, page } = await open({ base: PROXIED, js: false, crawler: true, path: stationPath("en", "koeln-hbf") });
+      expect(await page.locator(FRAMES).count()).toBe(0);
+      expect(await page.locator("section#place-cards.stpart--loading").count()).toBe(1);
+      expect((await page.locator("section#place-cards p.place__none:visible").textContent())?.trim()).toBe(t("en", "tile.errorNote"));
+      expect(await page.locator("section#place-cards article.pcard").count()).toBe(0);
+      expect(await page.locator("#pcard-station-board").count()).toBe(1);
+      expect(await page.locator("#pcard-station-lifts").count()).toBe(1);
+      await ctx.close();
+    } finally {
+      areaMode = "pass";
+    }
+  });
+  it("a verified crawler's document: a slow area is waited for, the cards in the document", async () => {
+    areaMode = "slow";
+    try {
+      const { ctx, page } = await open({ base: PROXIED, js: false, crawler: true, path: stationPath("fr", "koeln-hbf") });
+      expect(await page.locator(FRAMES).count()).toBe(0);
+      expect(await page.locator("section#place-cards.stpart--loading").count()).toBe(0);
+      expect(await page.locator("section#place-cards article.pcard").count()).toBeGreaterThan(0);
+      expect(await page.locator("#pcard-station-board").count()).toBe(1);
+      await ctx.close();
+    } finally {
+      areaMode = "pass";
+    }
+  });
 
   for (const width of [320, 375, 390] as const) {
     it(`${String(width)} px: nothing scrolls sideways`, async () => {
@@ -192,7 +295,7 @@ describe("#1084: the place cards of the station's position", () => {
 describe("owner 2026-10-27: every station-page block says how fresh its data is", () => {
   for (const lang of ["de", "en"] as const) {
     it(`${lang}: each live block and each area card read from a polled feed carries the sign with its data time`, async () => {
-      const { ctx, page } = await open({ js: false, path: stationPath(lang, "koeln-hbf") });
+      const { ctx, page } = await open({ js: false, crawler: true, path: stationPath(lang, "koeln-hbf") });
       const blocks = await page.$$eval("article.pcard", (cs) =>
         cs.map((c) => ({ id: c.id, sign: c.querySelector(".pcard__head .fresh") !== null, time: c.querySelector(".fresh time") !== null, ask: c.querySelector(".fresh")?.textContent ?? "" })),
       );

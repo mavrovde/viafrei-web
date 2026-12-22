@@ -858,6 +858,7 @@
   "place": {
     "heading": "Voor {place}",
     "headingNear": "In de buurt van {place}",
+    "laterNoScript": "Voor het laden van deze kaarten is JavaScript op deze pagina nodig.",
     "pageLink": "Pagina voor deze plaats",
     "ring": "binnen {d}",
     "error": "Nu niet leesbaar — we tonen hier liever niets dan iets verkeerds.",

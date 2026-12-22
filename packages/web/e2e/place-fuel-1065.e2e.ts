@@ -20,6 +20,7 @@ import { all } from "@viafrei/design/testing";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { FRAMES, VERIFIED_CRAWLER, cardsArrived } from "./cards-later.js";
 import { startShell } from "./server.js";
 import { API, BEARER } from "../test/refresh-api.js";
 import { L10N_PACKS, appSource } from "../test/app-source.js";
@@ -100,17 +101,34 @@ describe("#1084 + #1065: the station page's HTML holds no fuel price either", ()
   for (const lang of ["de", "en"] as const) {
     for (const [who, h] of [["a person's navigation", NAV], ["GPTBot", { "user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)" }], ["ClaudeBot", { "user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0)" }]] as const) {
       it(`/${lang}/station/koeln-hbf, ${who}: the fuel card's frame, no price, no station row, no MTS-K line`, async () => {
-        const res = await fetch(`${BASE}/${lang}/station/koeln-hbf`, { headers: h });
-        expect(res.status).toBe(200);
-        const html = await res.text();
-        expect(all(fuelCard(html), ".pcard__fuelslot").length, "the fuel card is framed").toBe(1);
-        expect(html).not.toMatch(PRICE);
-        expect(html).not.toMatch(FUEL_DATA);
+        // owner 2026-12-21: anyone the edge has not verified gets the area's frames (no datum, no slot: the cards come
+        // later from the person-gated fragment); a verified search engine gets the cards, the fuel card its slot
+        for (const verified of [false, true]) {
+          const res = await fetch(`${BASE}/${lang}/station/koeln-hbf`, { headers: verified ? { ...h, ...VERIFIED_CRAWLER } : h });
+          expect(res.status).toBe(200);
+          const html = await res.text();
+          expect(html.includes('class="place place--later"'), `frames (${String(verified)})`).toBe(!verified);
+          expect(all(fuelCard(html), ".pcard__fuelslot").length, "the fuel card is framed").toBe(verified ? 1 : 0);
+          expect(html).not.toMatch(PRICE);
+          expect(html).not.toMatch(FUEL_DATA);
+        }
       });
     }
   }
-  it("a crawler's browser (JavaScript on) on a station page: the sentence, no price, nothing asked", async () => {
+  it("an unverified crawler's browser (JavaScript on) on a station page: the cards' fragment answers its sentence, no price, nothing asked", async () => {
     const ctx = await browser.newContext({ userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" });
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/en/station/koeln-hbf`, { waitUntil: "networkidle" });
+    await page.locator(FRAMES).evaluate((s) => s.scrollIntoView());
+    await page.waitForSelector("section#place-cards.is-error", { timeout: 5_000 });
+    expect(await page.locator(FRAMES).count()).toBe(0);
+    expect((await page.locator("section#place-cards.is-error .place__none").textContent())?.trim()).toBe("This source is not answering right now. We would rather show nothing than an old figure as a new one.");
+    expect(await page.content()).not.toMatch(PRICE);
+    await ctx.close();
+    expect(mcp.refreshes).toEqual([]);
+  });
+  it("a verified crawler's browser (JavaScript on) on a station page: the sentence, no price, nothing asked", async () => {
+    const ctx = await browser.newContext({ userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", extraHTTPHeaders: VERIFIED_CRAWLER });
     const page = await ctx.newPage();
     await page.goto(`${BASE}/en/station/koeln-hbf`, { waitUntil: "networkidle" });
     // the slot, not the card: the grid stretches a station's fuel card to its row (beside the long transport card), so
@@ -126,6 +144,7 @@ describe("#1084 + #1065: the station page's HTML holds no fuel price either", ()
     const ctx = await browser.newContext({ userAgent: CHROME });
     const page = await ctx.newPage();
     await page.goto(`${BASE}/de/station/koeln-hbf`, { waitUntil: "networkidle" });
+    await cardsArrived(page);
     // the slot, not the card: the grid stretches a station's fuel card to its row (beside the long transport card), so
     // centring the CARD leaves its slot above the window; a person scrolling down passes the slot.
     await page.locator("#pcard-fuel .pcard__fuelslot").scrollIntoViewIfNeeded();

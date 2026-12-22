@@ -16,6 +16,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { FRAMES, PERSON_UA } from "./cards-later.js";
 import { startShell } from "./server.js";
 
 const PORT = 8946;
@@ -210,18 +211,28 @@ describe("2.4.6 P0 (a): a part past the page's deadline loads in place", () => {
     await ctx.close();
   });
 
+  // owner 2026-12-21: a person's document carries the cards' frames, whose script asks the cards once in view; a read held
+  // past the deadline keeps the frames' loading sentence up (the fragment's 503 is asked again) until the cards stand
   it("the place cards held past the deadline: their loading block, then the cards in place", async () => {
     holdArea = 1;
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: PERSON_UA });
     ctx.setDefaultTimeout(2000);
     const page = await ctx.newPage();
+    // the loading sentence, seen whenever the frames' script shows it (the held read may answer between two looks)
+    await page.addInitScript(() => {
+      new MutationObserver((ms) => {
+        if (ms.some((m) => m.target instanceof HTMLElement && m.target.matches(".pcard__laterloading") && !m.target.hidden)) (window as unknown as { vfLoadingSeen?: boolean }).vfLoadingSeen = true;
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    });
     // the English page: the shell keeps the API's answers per language, and the German cards were read (and kept) by
     // the test before, so only a page whose cards are not held yet asks the held read
     const res = await page.goto(`${SLOW}${stationPath("en", "koeln-hbf")}`, { waitUntil: "domcontentloaded" });
     expect(res?.status()).toBe(200);
-    expect(await page.locator("section#place-cards.stpart--loading").count()).toBe(1);
-    await page.waitForSelector("section#place-cards article.pcard", WAIT);
-    expect(await page.locator("section#place-cards.stpart--loading").count()).toBe(0);
+    expect(await page.locator(FRAMES).count()).toBe(1);
+    await page.locator(FRAMES).evaluate((s) => s.scrollIntoView());
+    await page.waitForSelector("section#place-cards:not(.place--later) article.pcard", { timeout: 20_000 });
+    expect(await page.evaluate(() => (window as unknown as { vfLoadingSeen?: boolean }).vfLoadingSeen), "the loading sentence stood while the cards were held").toBe(true);
+    expect(await page.locator(FRAMES).count()).toBe(0);
     await ctx.close();
   });
 });

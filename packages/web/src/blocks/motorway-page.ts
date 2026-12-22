@@ -22,6 +22,7 @@ import { SETTINGS } from "../lib/settings.js";
 import { esc, nowTitle, pageDescription as describe, type NowKind } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { numberFormat } from "../lib/intl-formats.js";
+import { t as siteText } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
@@ -920,10 +921,13 @@ const TITLE_LIMIT = 60;
 /**
  * The road's or the exit's search title ("A7 Stau aktuell: Baustellen, Sperrung, Karte – ViaFrei"), within
  * `TITLE_LIMIT`: the brand goes first; an exit whose name leaves no room for the search words is its quiet `nowTitle`,
- * which never cuts a name.
+ * which never cuts a name. `map`: whether the road's page draws its map (`roadMapHtml`): a road with no course among
+ * the map's lines (the A34) promises none (#716) — its title is the site's own motorway title, which names no map
+ * (`seo.motorwayTitle`, `motorwayMeta`).
  */
-export function evergreenTitle(lang: Lang, road: string, exit: Junction | null, words: MotorwayWords, nowKind: NowKind | null = null): string {
-  const full = exit === null ? fill(words.seo.title, { road }) : fill(words.exitSeo.title, { road, exit: exit.name });
+export function evergreenTitle(lang: Lang, road: string, exit: Junction | null, words: MotorwayWords, nowKind: NowKind | null = null, map = true): string {
+  const roadTitle = map ? fill(words.seo.title, { road }) : siteText(lang, "seo.motorwayTitle", { road });
+  const full = exit === null ? roadTitle : fill(words.exitSeo.title, { road, exit: exit.name });
   if (full.length <= TITLE_LIMIT) return full;
   const bare = full.replace(/\s[–—]\sViaFrei$/u, "");
   if (bare.length <= TITLE_LIMIT) return bare;
@@ -1192,7 +1196,8 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // the title leads with what is reported now (the road's, or at the exit "A3 AS Passau-Nord"), else the evergreen one.
   // A quiet road or exit keeps its search phrase, as a quiet station does (#1175): "A1 Heiligenhafen-Mitte: nichts
   // gemeldet" answered no search; the lead under the H1 still says that nothing is reported.
-  const title = nowKind !== null && nowKind !== "nothing" ? nowTitle(lang, exit === null ? road : `${road} ${exit.name}`, nowKind) : evergreenTitle(lang, road, exit, words, nowKind);
+  const drawsMap = lines !== null && (pathsOf(lines.data).get(road) ?? "") !== "";
+  const title = nowKind !== null && nowKind !== "nothing" ? nowTitle(lang, exit === null ? road : `${road} ${exit.name}`, nowKind) : evergreenTitle(lang, road, exit, words, nowKind, drawsMap);
   const description = motorwayDescription(lang, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
   const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;

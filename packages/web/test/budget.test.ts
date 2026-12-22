@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, crossingsShape, firstPaintRequests, inspect, measuredRow, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, startStandIns, subresources, type Measured } from "../scripts/budget.js";
+import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, personPage, crossingsShape, firstPaintRequests, inspect, measuredRow, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, startStandIns, subresources, type Measured } from "../scripts/budget.js";
 import { setMotorwayScale } from "../e2e/api-world-motorway.js";
 import { askAll, resetSiteExamples, SITE_EXAMPLES } from "../src/lib/site-examples.js";
 import { stubDeps } from "./mcp-stub.js";
@@ -388,6 +388,33 @@ describe("#744, #1064: the run's stand-ins", () => {
       await expect(fetch(s.mcp.url, { method: "POST" })).rejects.toThrow();
     } finally {
       if (!closed) await s.close();
+    }
+  });
+});
+
+describe("owner 2026-12-21: an object page is weighed as a person ends with it", () => {
+  const frames = '<main data-vf-around><section class="place place--later" id="place-cards" aria-labelledby="place-title" data-vf-cards="lang=de&amp;kind=fuel&amp;at=50.1,6.1&amp;label=X"><h2>x</h2></section></main>';
+  const cards = '<section class="place" id="place-cards" aria-labelledby="place-title"><article class="pcard" id="pcard-roads"></article></section>';
+  it("asks the cards as a person's script does, swaps them in, weighs their fragment beside the document", async () => {
+    const asked: { url: string; headers: Record<string, string> }[] = [];
+    vi.stubGlobal("fetch", (url: string, init: { headers: Record<string, string> }) => {
+      asked.push({ url, headers: init.headers });
+      return Promise.resolve(new Response(cards, { status: 200 }));
+    });
+    try {
+      const p = await personPage("http://s", frames);
+      expect(asked.map((a) => a.url)).toEqual(["http://s/fragment/place-cards?lang=de&kind=fuel&at=50.1,6.1&label=X"]);
+      expect(asked[0]!.headers["sec-fetch-dest"]).toBe("empty");
+      expect(asked[0]!.headers["user-agent"]).not.toMatch(/Headless/u);
+      expect(p.html).toBe(`<main data-vf-around>${cards}</main>`);
+      expect(AROUND_BLOCK.test(p.html)).toBe(true);
+      expect(p.extraGzip).toBeGreaterThan(0);
+      // a page without frames is its document; a fragment without the cards refuses the measure
+      expect(await personPage("http://s", "<main></main>")).toEqual({ html: "<main></main>", extraGzip: 0 });
+      vi.stubGlobal("fetch", () => Promise.resolve(new Response('<section class="place is-error" id="place-cards"></section>', { status: 200 })));
+      await expect(personPage("http://s", frames)).rejects.toThrow(/without the cards/u);
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

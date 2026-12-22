@@ -136,7 +136,7 @@ export function placeCardsLaterScript(): string {
   return (
     `(()=>{const W=${JSON.stringify(RETRY_WAITS_MS)},P=${scriptLiteral(PLACE_CARDS_LATER_PATH)},S=new RegExp(${scriptLiteral(ANSWER_SHAPE)});` +
     `const shown=()=>${visible}?Promise.resolve():new Promise(r=>{const v=()=>{if(${visible}){document.removeEventListener("visibilitychange",v);document.removeEventListener("prerenderingchange",v);r()}};document.addEventListener("visibilitychange",v);document.addEventListener("prerenderingchange",v)});` +
-    `const say=(s,l)=>{for(const p of s.querySelectorAll(".pcard__laterloading"))p.hidden=!l;for(const p of s.querySelectorAll(".pcard__laterjs"))p.hidden=l};` +
+    `const say=(s,l)=>{for(const p of s.querySelectorAll(".pcard__laterjs"))p.hidden=true;for(const p of s.querySelectorAll(".pcard__laterloading"))p.hidden=!l;for(const p of s.querySelectorAll(".pcard__latererror"))p.hidden=l};` +
     `const ask=async(s,q,i)=>{let r=null;try{r=await fetch(P+"?"+q,{credentials:"same-origin",headers:{accept:"text/html"}})}catch(x){r=null}if(!s.isConnected)return;` +
     `if(r&&r.status===200){const t=await r.text();if(!S.test(t)||/<script|javascript:/i.test(t)){say(s,false);return}if(!s.isConnected)return;const h=[...s.querySelectorAll("article.pcard[hidden]")].map(e=>e.id),p=s.parentNode;s.outerHTML=t;const n=p?p.querySelector("#place-cards"):null;if(n)for(const id of h){const e=n.querySelector("#"+id);if(e)e.hidden=true}try{document.dispatchEvent(new CustomEvent("vf:swapped"));document.dispatchEvent(new CustomEvent("vf:loaded"))}catch(x){}return}` +
     `if((r&&r.status<500)||i>=W.length){say(s,false);return}setTimeout(()=>{ask(s,q,i+1)},W[i])};` +

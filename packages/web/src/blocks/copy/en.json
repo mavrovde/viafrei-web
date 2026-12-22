@@ -858,6 +858,7 @@
   "place": {
     "heading": "For {place}",
     "headingNear": "Near {place}",
+    "laterNoScript": "Loading these cards needs JavaScript on this page.",
     "pageLink": "Page for this place",
     "ring": "within {d}",
     "error": "Cannot be read right now — we show nothing here rather than something wrong.",

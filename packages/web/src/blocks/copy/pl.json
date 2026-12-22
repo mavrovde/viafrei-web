@@ -914,6 +914,7 @@
   "place": {
     "heading": "Dla miejsca {place}",
     "headingNear": "W pobliżu: {place}",
+    "laterNoScript": "Wczytanie tych kart wymaga JavaScriptu na tej stronie.",
     "pageLink": "Strona tego miejsca",
     "ring": "w promieniu {d}",
     "error": "Chwilowo nieczytelne — wolimy nie pokazać tu nic niż coś błędnego.",

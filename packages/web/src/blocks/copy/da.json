@@ -858,6 +858,7 @@
   "place": {
     "heading": "For {place}",
     "headingNear": "I nærheden af {place}",
+    "laterNoScript": "Indlæsning af disse kort kræver JavaScript på denne side.",
     "pageLink": "Side for dette sted",
     "ring": "inden for {d}",
     "error": "Kan ikke læses lige nu — vi viser hellere ingenting her end noget forkert.",

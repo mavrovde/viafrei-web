@@ -886,6 +886,7 @@
   "place": {
     "heading": "Pentru {place}",
     "headingNear": "Lângă {place}",
+    "laterNoScript": "Încărcarea acestor carduri are nevoie de JavaScript pe această pagină.",
     "pageLink": "Pagina acestui loc",
     "ring": "pe o rază de {d}",
     "error": "Nu poate fi citit acum — nu arătăm nimic, în loc de ceva greșit.",

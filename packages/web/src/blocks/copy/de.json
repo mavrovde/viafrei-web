@@ -858,6 +858,7 @@
   "place": {
     "heading": "Für {place}",
     "headingNear": "In der Nähe von {place}",
+    "laterNoScript": "Das Laden dieser Karten braucht JavaScript auf dieser Seite.",
     "pageLink": "Seite für diesen Ort",
     "ring": "im Umkreis von {d}",
     "error": "Gerade nicht lesbar — wir zeigen hier nichts, statt etwas Falsches.",

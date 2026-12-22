@@ -859,6 +859,7 @@
   "place": {
     "heading": "Para {place}",
     "headingNear": "Cerca de {place}",
+    "laterNoScript": "Cargar estas tarjetas requiere JavaScript en esta página.",
     "pageLink": "Página de este lugar",
     "ring": "en un radio de {d}",
     "error": "No se puede leer en este momento: preferimos no mostrar nada aquí antes que algo incorrecto.",
