@@ -14,5 +14,5 @@
 #             Repeatable. viafrei-app 2.6.65 is the image prod serves the site from until
 #             this repository's image replaces it; each later release adds the one before it.
 database ghcr.io/mavrovde/viafrei-database:0.9.4@sha256:09ee714035477cb0620b1861cb4ac60d7dba33a8427e18281f2dc55e9685f533
-api ghcr.io/mavrovde/viafrei-api:0.3.2@sha256:2501a51df78e0f071588eb8c73732f1bb5aee1fb80ff0e66ab408f99f3e109ac
+api ghcr.io/mavrovde/viafrei-api:2.19.0@sha256:436262575d79d5e5211eb088cbadbd1cbc3f163e60dda306e1ebb8c373d9a6c8
 carry ghcr.io/mavrovde/viafrei-app:2.6.65@sha256:3eee22bc58aabd71958225f62b966e917e4d2523727985e6feea0223c1da71b4

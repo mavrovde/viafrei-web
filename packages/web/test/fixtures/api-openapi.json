@@ -3061,7 +3061,7 @@
         "additionalProperties": false,
         "properties": {
           "domain": {
-            "description": "The domain the family answers for.",
+            "description": "The domain the family answers for. Empty when the register gives the family none.",
             "type": "string"
           },
           "family": {
@@ -3073,7 +3073,7 @@
             "type": "string"
           },
           "licenceUrl": {
-            "description": "The licence's canonical URL.",
+            "description": "The licence's canonical URL; empty when the register links none (the licence is still named).",
             "format": "uri",
             "type": "string"
           },
@@ -3113,7 +3113,7 @@
             ]
           },
           "text": {
-            "description": "The attribution notice clients displaying the data must show, as stated: the year of retrieval it names is the answer's Europe/Berlin year.",
+            "description": "The attribution notice clients displaying the data must show, as stated: the year of retrieval it names is the answer's Europe/Berlin year. Empty when the register holds none: a client then shows the publisher and the licence.",
             "type": "string"
           }
         },
@@ -3500,7 +3500,7 @@
         "additionalProperties": false,
         "properties": {
           "items": {
-            "description": "Places by population, the largest first; the Länder by their official key; exits by motorway number, then in road order (the junction number; a junction without one last); stations and roads by slug; charging sites in the charging site list's key order.",
+            "description": "Places by population, the largest first; the Länder by their official key; exits by motorway number, then in road order (the junction number; a junction without one last); stations and roads by slug; charging sites in the charging site list's key order; filling stations and stops by slug.",
             "items": {
               "$ref": "#/components/schemas/CatalogueEntry"
             },
@@ -3513,7 +3513,9 @@
               "charging",
               "roads",
               "states",
-              "exits"
+              "exits",
+              "fuel",
+              "stops"
             ],
             "type": "string"
           },
@@ -3565,7 +3567,7 @@
             ]
           },
           "lastModified": {
-            "description": "When the record's data last changed; null when unknown. A charging site's is the day (midnight UTC) its data last changed.",
+            "description": "When the record's data last changed; null when unknown. A charging site's is the day (midnight UTC) its data last changed; a stop's is its station record's.",
             "format": "date-time",
             "type": [
               "string",
@@ -3600,7 +3602,7 @@
             "type": "array"
           },
           "slug": {
-            "description": "The record's slug (for a Land's road: \u003cland\u003e/\u003croad\u003e, nw/l249; for a junction: \u003cmotorway\u003e/\u003cjunction\u003e).",
+            "description": "The record's slug (for a Land's road: \u003cland\u003e/\u003croad\u003e, nw/l249; for a junction: \u003cmotorway\u003e/\u003cjunction\u003e; for a stop: \u003cstation\u003e/\u003cstop key\u003e).",
             "type": "string"
           },
           "sourceFamily": {
@@ -6962,7 +6964,7 @@
         "additionalProperties": false,
         "properties": {
           "grades": {
-            "description": "The grades diesel, e10 and e5, in that order, each only when its current prices were read from at least the configured least sample of stations (fuel.national_min_stations); a grade below it is left out, never estimated. Empty when none qualifies.",
+            "description": "The grades diesel, e10 and e5, in that order, each only when its prices inside the national window were read from at least the configured least sample of stations (fuel.national_min_stations); a grade below it is left out, never estimated. Empty when none qualifies.",
             "items": {
               "$ref": "#/components/schemas/FuelNationalGrade"
             },
@@ -6970,7 +6972,7 @@
             "type": "array"
           },
           "windowSeconds": {
-            "description": "The cache window the figures are taken over: only a price this young enters them.",
+            "description": "The window the figures are taken over, in seconds (fuel.national_window, 6 hours by default): only a price this young enters them. It is the national figure's own and may be longer than the cache window in which every other answer states a price current.",
             "format": "int64",
             "type": "integer"
           }
@@ -7009,7 +7011,7 @@
             "description": "The station of the cheapest price."
           },
           "cheapestEur": {
-            "description": "The cheapest current price, in euros per litre, as published (the newer observation, then the station's name, breaking a tie).",
+            "description": "The cheapest price inside the national window, in euros per litre, as published (the newer observation, then the station's name, breaking a tie).",
             "examples": [
               "1.659"
             ],
@@ -7028,7 +7030,7 @@
             "type": "string"
           },
           "medianEur": {
-            "description": "The median of the grade's current prices, in euros per litre, rounded half-up to the tenth of a cent.",
+            "description": "The median of the grade's prices inside the national window, in euros per litre, rounded half-up to the tenth of a cent.",
             "examples": [
               "1.739"
             ],
@@ -7045,7 +7047,7 @@
             "type": "string"
           },
           "stations": {
-            "description": "How many stations the figures were taken over: each station's latest positive price, the station not reported closed, inside the cache window.",
+            "description": "How many stations the figures were taken over: each station's latest positive price, the station not reported closed, inside the national window (fuel.national_window): one price per station.",
             "examples": [
               120
             ],
@@ -9905,18 +9907,29 @@
             "description": "The language of text (BCP 47), the language asked.",
             "type": "string"
           },
+          "leftOut": {
+            "description": "Whether the message holds words outside the safety glossary that the language's page leaves out until the translation is done: they stay the publisher's German, which the page names once. false when done.",
+            "type": "boolean"
+          },
           "machine": {
             "description": "Whether text holds a machine translation: true for done when a sentence of it came from the machine translator, false when the curated phrase table translated every sentence; false unless done. Names, roads and places stay as published in either; show a machine translation marked as such, with the German original at hand.",
             "type": "boolean"
           },
           "state": {
-            "description": "done: text is the translation; pending: it is being made, show the German original meanwhile; none: no translator serves this instance, show the German original.",
+            "description": "done: text is the translation; pending: it is being made, show the German original meanwhile; none: no translator serves this instance, or the message holds a sentence no translation could carry (more names and values than its placeholders can number), show the German original.",
             "enum": [
               "done",
               "pending",
               "none"
             ],
             "type": "string"
+          },
+          "terms": {
+            "description": "The safety glossary's words of the message (a closure, a jam, an accident, a danger, ice, fog, a wrong-way driver) in the language asked, each once, in the order they occur: pinned terms, never machine-translated, so a page shows them at once in every state.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "text": {
             "description": "The translation, sentence by sentence, names and places as published, dates and numbers in the language's style; null unless done.",
@@ -9930,6 +9943,8 @@
           "state",
           "language",
           "text",
+          "terms",
+          "leftOut",
           "machine"
         ],
         "type": "object"
@@ -19173,7 +19188,7 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "Per check: pass or fail. Present when not ready, or when a detail that leaves the instance ready fails (bound_values_unlogged: the database session may log bound values, so locateSpot is switched off).",
+            "description": "Per check: pass or fail (punctuality_snapshot: pass, stale or unreadable). Present when not ready, or when a detail that leaves the instance ready fails (bound_values_unlogged: the database session may log bound values, so locateSpot is switched off; punctuality_snapshot: stale when the newest snapshot of the areas' punctuality is older than db.punctuality_snapshot_max_age or missing, unreadable when its age could not be read; either way no area answers punctuality figures).",
             "type": "object"
           },
           "status": {
@@ -21847,7 +21862,7 @@
         "additionalProperties": false,
         "properties": {
           "attribution": {
-            "description": "The attribution text: show it with any data of the source.",
+            "description": "The attribution text: show it with any data of the source. Empty when the register holds none: a client then shows the publisher and the licence.",
             "type": "string"
           },
           "dataAsOf": {
@@ -21859,6 +21874,7 @@
             ]
           },
           "domain": {
+            "description": "The domain the family answers for. Empty when the register gives the family none.",
             "type": "string"
           },
           "family": {
@@ -21868,6 +21884,7 @@
             "type": "string"
           },
           "licenceUrl": {
+            "description": "The licence's canonical URL; empty when the register links none (the licence is still named).",
             "format": "uri",
             "type": "string"
           },
@@ -26448,23 +26465,25 @@
     },
     "/v1/catalogue/{kind}": {
       "get": {
-        "description": "Every reference record of a kind by its slug, with how many there are and when each one's data last changed: what a client lists, links or counts. stations: the station register's open stations that have a slug; places: the Gemeinden of at least min_population people (default 10,000) that have a slug, the largest up to the service's cap (3,000 by default), each with its municipality key; min_population=0 lists every Gemeinde that has a page, uncapped; charging: the charging sites of the charging site list, a site once; roads: the federal and Land roads with a situation in force, or one ended in the last seven days; states: the sixteen Länder; exits: the named junctions of the location-code list, read live, that have a parking facility (a rest area, lorry park, park and ride or car park of a permitted family whose licence is not share-alike; never a bicycle or sharing site), or a current closure or roadworks site: one placed at the junction in the road operator's closing reading of today or yesterday (Europe/Berlin), begun (never a jam, never a site announced for later); a motorway crossing or fork of several motorways is one junction, at its lowest-numbered motorway; its lastModified is the newest stated start of those sites. Items come in the order data.items states. Needs the scope site, and each kind its own scope: stations transit, places places, charging energy, roads, states and exits roads (an exit's facilities count with the scope parking too).",
+        "description": "Every reference record of a kind by its slug, with how many there are and when each one's data last changed: what a client lists, links or counts. stations: the station register's open stations that have a slug; places: the Gemeinden of at least min_population people (default 10,000) that have a slug, the largest up to the service's cap (3,000 by default), each with its municipality key; min_population=0 lists every Gemeinde that has a page, uncapped; charging: the charging sites of the charging site list, a site once; roads: the federal and Land roads with a situation in force, or one ended in the last seven days; states: the sixteen Länder; exits: the named junctions of the location-code list, read live, that have a parking facility (a rest area, lorry park, park and ride or car park of a permitted family whose licence is not share-alike; never a bicycle or sharing site), or a current closure or roadworks site: one placed at the junction in the road operator's closing reading of today or yesterday (Europe/Berlin), begun (never a jam, never a site announced for later); a motorway crossing or fork of several motorways is one junction, at its lowest-numbered motorway; its lastModified is the newest stated start of those sites; fuel: the open filling stations that have a page slug; stops: the stop pages under the station pages, each station's stop families of the bus, tram and U-Bahn within 400 m (eight a mode, the station's own left out, at most eight), as its page lists them, whose key the site answers. Items come in the order data.items states. Needs the scope site, and each kind its own scope: stations and stops transit, places places, charging and fuel energy, roads, states and exits roads (an exit's facilities count with the scope parking too).",
         "operationId": "listCatalogue",
         "parameters": [
           {
-            "description": "The kind of record: stations, places (Gemeinden), charging (charging sites), roads (federal and Land roads), states (the sixteen Länder), exits (motorway junctions, a1/exit-145-holz).",
+            "description": "The kind of record: stations, places (Gemeinden), charging (charging sites), roads (federal and Land roads), states (the sixteen Länder), exits (motorway junctions, a1/exit-145-holz), fuel (filling stations), stops (the stops around a station page, koeln-hbf/de-05315-11201).",
             "in": "path",
             "name": "kind",
             "required": true,
             "schema": {
-              "description": "The kind of record: stations, places (Gemeinden), charging (charging sites), roads (federal and Land roads), states (the sixteen Länder), exits (motorway junctions, a1/exit-145-holz).",
+              "description": "The kind of record: stations, places (Gemeinden), charging (charging sites), roads (federal and Land roads), states (the sixteen Länder), exits (motorway junctions, a1/exit-145-holz), fuel (filling stations), stops (the stops around a station page, koeln-hbf/de-05315-11201).",
               "enum": [
                 "stations",
                 "places",
                 "charging",
                 "roads",
                 "states",
-                "exits"
+                "exits",
+                "fuel",
+                "stops"
               ],
               "examples": [
                 "stations"
@@ -26995,7 +27014,7 @@
                     "value": {
                       "data": [
                         {
-                          "id": "afir_alpha:cs-01-0001",
+                          "id": "charge_alpha:cs-01-0001",
                           "name": "Kansilkamp Laden",
                           "operator": "Löckbrau Strom",
                           "operatorKey": "löckbrau",
@@ -27060,7 +27079,7 @@
                               }
                             }
                           ],
-                          "sourceFamily": "afir_alpha",
+                          "sourceFamily": "charge_alpha",
                           "slug": null,
                           "address": {
                             "street": null,
@@ -27078,7 +27097,7 @@
                           }
                         },
                         {
-                          "id": "afir_alpha:cs-01-0002",
+                          "id": "charge_alpha:cs-01-0002",
                           "name": "Kansilkamp Laden",
                           "operator": "Raungul Strom",
                           "operatorKey": "raungul",
@@ -27156,7 +27175,7 @@
                               }
                             }
                           ],
-                          "sourceFamily": "afir_alpha",
+                          "sourceFamily": "charge_alpha",
                           "slug": null,
                           "address": {
                             "street": null,
@@ -27181,7 +27200,7 @@
                         "asOf": "2026-03-29T23:55:00Z",
                         "freshness": [
                           {
-                            "family": "afir_alpha",
+                            "family": "charge_alpha",
                             "dataAsOf": "2026-03-29T23:55:00Z",
                             "ageS": 300,
                             "staleAfterS": 1800,
@@ -27191,7 +27210,7 @@
                         ],
                         "attribution": [
                           {
-                            "family": "afir_alpha",
+                            "family": "charge_alpha",
                             "domain": "energy",
                             "publisher": "Kleber Datenwerk",
                             "text": "Synthetic data from family alpha, licence CC BY 4.0.",
@@ -27199,8 +27218,8 @@
                             "licenceUrl": "https://licences.example/cc-by-4-0",
                             "shareAlike": false,
                             "shareAlikeOffer": null,
-                            "termsUrl": "https://alpha.example/terms/afir_alpha",
-                            "sourceUrl": "https://alpha.example/terms/afir_alpha"
+                            "termsUrl": "https://alpha.example/terms/charge_alpha",
+                            "sourceUrl": "https://alpha.example/terms/charge_alpha"
                           }
                         ],
                         "notes": {
@@ -27440,7 +27459,7 @@
             "schema": {
               "description": "A charging site's id, as listChargingOptions answers it, or its page's slug (ChargingSite.slug: operator, town and street, with a key where two pages would share them). A slug answers the site its place's page stands for, with that page's slug: another slug for it (a renamed operator or street, read by the key it ends with, or another record of its place) answers the site with its current slug. A slug no site carries is not found.",
               "examples": [
-                "afir_alpha:cs-01-0002"
+                "charge_alpha:cs-01-0002"
               ],
               "maxLength": 200,
               "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$",
@@ -27470,7 +27489,7 @@
                     "summary": "One charging site with its points",
                     "value": {
                       "data": {
-                        "id": "afir_alpha:cs-01-0002",
+                        "id": "charge_alpha:cs-01-0002",
                         "name": "Kansilkamp Laden",
                         "operator": "Raungul Strom",
                         "operatorKey": "raungul",
@@ -27548,7 +27567,7 @@
                             }
                           }
                         ],
-                        "sourceFamily": "afir_alpha",
+                        "sourceFamily": "charge_alpha",
                         "slug": null,
                         "address": {
                           "street": null,
@@ -27574,7 +27593,7 @@
                         "asOf": "2026-03-29T23:55:00Z",
                         "freshness": [
                           {
-                            "family": "afir_alpha",
+                            "family": "charge_alpha",
                             "dataAsOf": "2026-03-29T23:55:00Z",
                             "ageS": 300,
                             "staleAfterS": 1800,
@@ -27584,7 +27603,7 @@
                         ],
                         "attribution": [
                           {
-                            "family": "afir_alpha",
+                            "family": "charge_alpha",
                             "domain": "energy",
                             "publisher": "Kleber Datenwerk",
                             "text": "Synthetic data from family alpha, licence CC BY 4.0.",
@@ -27592,8 +27611,8 @@
                             "licenceUrl": "https://licences.example/cc-by-4-0",
                             "shareAlike": false,
                             "shareAlikeOffer": null,
-                            "termsUrl": "https://alpha.example/terms/afir_alpha",
-                            "sourceUrl": "https://alpha.example/terms/afir_alpha"
+                            "termsUrl": "https://alpha.example/terms/charge_alpha",
+                            "sourceUrl": "https://alpha.example/terms/charge_alpha"
                           }
                         ],
                         "notes": {
@@ -27604,7 +27623,7 @@
                         "warnings": []
                       },
                       "links": {
-                        "self": "https://api.viafrei.de/v1/charging-options/afir_alpha:cs-01-0002"
+                        "self": "https://api.viafrei.de/v1/charging-options/charge_alpha:cs-01-0002"
                       }
                     }
                   }
@@ -27792,10 +27811,10 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -sS \"https://api.viafrei.de/v1/charging-options/afir_alpha:cs-01-0002\" \\\n  -H \"Authorization: Bearer $VIAFREI_API_KEY\""
+            "source": "curl -sS \"https://api.viafrei.de/v1/charging-options/charge_alpha:cs-01-0002\" \\\n  -H \"Authorization: Bearer $VIAFREI_API_KEY\""
           }
         ],
-        "x-example-request": "/v1/charging-options/afir_alpha:cs-01-0002",
+        "x-example-request": "/v1/charging-options/charge_alpha:cs-01-0002",
         "x-mcp-counterpart": "charging station search",
         "x-required-scope": "energy"
       }
@@ -30053,7 +30072,7 @@
     },
     "/v1/fuel/national": {
       "get": {
-        "description": "The site's national fuel figure, as its home page's fuel tile shows it: per grade (diesel, e10, e5) the median of the current prices rounded half-up to the tenth of a cent, the cheapest current price as published with its station's published words, how many stations the figures were taken over and their observation window. A grade read from fewer stations than the configured least sample is left out. Never an id, a position, a series or a figure per Land. Takes no parameter and no body. Only the site's own key may read it: every other key is refused source-not-permitted. Never cached by anyone: private, no-store.",
+        "description": "The site's national fuel figure, as its home page's fuel tile shows it: per grade (diesel, e10, e5) the median of the prices observed inside the national window (each station's newest price; windowSeconds names the window) rounded half-up to the tenth of a cent, the cheapest of them as published with its station's published words, how many stations the figures were taken over and their observation window. A grade read from fewer stations than the configured least sample is left out. Never an id, a position, a series or a figure per Land. Takes no parameter and no body. Only the site's own key may read it: every other key is refused source-not-permitted. Never cached by anyone: private, no-store.",
         "operationId": "getFuelNational",
         "responses": {
           "200": {
@@ -30065,7 +30084,7 @@
                     "value": {
                       "data": {
                         "grades": [],
-                        "windowSeconds": 1800
+                        "windowSeconds": 21600
                       },
                       "meta": {
                         "requestId": "example-request-0001",
@@ -30396,7 +30415,7 @@
                           {
                             "sites": 15,
                             "chargePoints": 37,
-                            "sourceFamily": "afir_alpha",
+                            "sourceFamily": "charge_alpha",
                             "register": false
                           }
                         ],
@@ -30489,7 +30508,7 @@
                         "asOf": "2026-03-29T23:52:30Z",
                         "freshness": [
                           {
-                            "family": "afir_alpha",
+                            "family": "charge_alpha",
                             "dataAsOf": "2026-03-29T23:55:00Z",
                             "ageS": 300,
                             "staleAfterS": 1800,
@@ -30539,7 +30558,7 @@
                         ],
                         "attribution": [
                           {
-                            "family": "afir_alpha",
+                            "family": "charge_alpha",
                             "domain": "energy",
                             "publisher": "Kleber Datenwerk",
                             "text": "Synthetic data from family alpha, licence CC BY 4.0.",
@@ -30547,8 +30566,8 @@
                             "licenceUrl": "https://licences.example/cc-by-4-0",
                             "shareAlike": false,
                             "shareAlikeOffer": null,
-                            "termsUrl": "https://alpha.example/terms/afir_alpha",
-                            "sourceUrl": "https://alpha.example/terms/afir_alpha"
+                            "termsUrl": "https://alpha.example/terms/charge_alpha",
+                            "sourceUrl": "https://alpha.example/terms/charge_alpha"
                           },
                           {
                             "family": "dwd_alpha",
@@ -31628,7 +31647,7 @@
                             ],
                             "opening": null,
                             "providerUpdatedAt": null,
-                            "sourceFamily": "afir_alpha"
+                            "sourceFamily": "charge_alpha"
                           },
                           {
                             "name": "H2 Kansilkamp",
@@ -31647,7 +31666,7 @@
                             ],
                             "opening": null,
                             "providerUpdatedAt": null,
-                            "sourceFamily": "afir_alpha"
+                            "sourceFamily": "charge_alpha"
                           }
                         ],
                         "nearest": null
@@ -31659,7 +31678,7 @@
                         "asOf": "2026-03-29T23:55:00Z",
                         "freshness": [
                           {
-                            "family": "afir_alpha",
+                            "family": "charge_alpha",
                             "dataAsOf": "2026-03-29T23:55:00Z",
                             "ageS": 300,
                             "staleAfterS": 1800,
@@ -31669,7 +31688,7 @@
                         ],
                         "attribution": [
                           {
-                            "family": "afir_alpha",
+                            "family": "charge_alpha",
                             "domain": "energy",
                             "publisher": "Kleber Datenwerk",
                             "text": "Synthetic data from family alpha, licence CC BY 4.0.",
@@ -31677,8 +31696,8 @@
                             "licenceUrl": "https://licences.example/cc-by-4-0",
                             "shareAlike": false,
                             "shareAlikeOffer": null,
-                            "termsUrl": "https://alpha.example/terms/afir_alpha",
-                            "sourceUrl": "https://alpha.example/terms/afir_alpha"
+                            "termsUrl": "https://alpha.example/terms/charge_alpha",
+                            "sourceUrl": "https://alpha.example/terms/charge_alpha"
                           }
                         ],
                         "notes": {
@@ -31937,7 +31956,7 @@
                         "expiresAt": "2026-06-28T00:00:00Z",
                         "sources": [
                           {
-                            "family": "afir_alpha",
+                            "family": "charge_alpha",
                             "domain": "energy",
                             "publisher": "Kleber Datenwerk",
                             "text": "Synthetic data from family alpha, licence CC BY 4.0.",
@@ -31945,7 +31964,7 @@
                             "licenceUrl": "https://licences.example/cc-by-4-0",
                             "shareAlike": false,
                             "shareAlikeOffer": null,
-                            "termsUrl": "https://alpha.example/terms/afir_alpha",
+                            "termsUrl": "https://alpha.example/terms/charge_alpha",
                             "sourceUrl": null
                           },
                           {
@@ -38632,7 +38651,7 @@
                             "status": null,
                             "sourceEnded": false,
                             "lastPublishedAt": null,
-                            "sourceFamily": "afir_alpha",
+                            "sourceFamily": "charge_alpha",
                             "alsoFamilies": [],
                             "junction": {
                               "id": "58:1:1001",
@@ -38653,35 +38672,23 @@
                         "asOf": "2026-03-29T23:55:00Z",
                         "freshness": [
                           {
-                            "family": "afir_alpha",
-                            "dataAsOf": "2026-03-29T23:55:00Z",
-                            "ageS": 300,
-                            "staleAfterS": 1800,
-                            "stale": false,
-                            "lastCheckedAt": "2026-03-29T23:55:00Z"
-                          },
-                          {
                             "family": "bast_lcl",
                             "dataAsOf": null,
                             "ageS": null,
                             "staleAfterS": 9007199254740991,
                             "stale": false,
                             "lastCheckedAt": null
+                          },
+                          {
+                            "family": "charge_alpha",
+                            "dataAsOf": "2026-03-29T23:55:00Z",
+                            "ageS": 300,
+                            "staleAfterS": 1800,
+                            "stale": false,
+                            "lastCheckedAt": "2026-03-29T23:55:00Z"
                           }
                         ],
                         "attribution": [
-                          {
-                            "family": "afir_alpha",
-                            "domain": "energy",
-                            "publisher": "Kleber Datenwerk",
-                            "text": "Synthetic data from family alpha, licence CC BY 4.0.",
-                            "licence": "CC BY 4.0",
-                            "licenceUrl": "https://licences.example/cc-by-4-0",
-                            "shareAlike": false,
-                            "shareAlikeOffer": null,
-                            "termsUrl": "https://alpha.example/terms/afir_alpha",
-                            "sourceUrl": "https://alpha.example/terms/afir_alpha"
-                          },
                           {
                             "family": "bast_lcl",
                             "domain": "roads",
@@ -38693,6 +38700,18 @@
                             "shareAlikeOffer": null,
                             "termsUrl": "https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/LCL/location-code-list.html",
                             "sourceUrl": "https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/LCL/location-code-list.html"
+                          },
+                          {
+                            "family": "charge_alpha",
+                            "domain": "energy",
+                            "publisher": "Kleber Datenwerk",
+                            "text": "Synthetic data from family alpha, licence CC BY 4.0.",
+                            "licence": "CC BY 4.0",
+                            "licenceUrl": "https://licences.example/cc-by-4-0",
+                            "shareAlike": false,
+                            "shareAlikeOffer": null,
+                            "termsUrl": "https://alpha.example/terms/charge_alpha",
+                            "sourceUrl": "https://alpha.example/terms/charge_alpha"
                           }
                         ],
                         "notes": {
@@ -41184,6 +41203,12 @@
               },
               "Vary": {
                 "$ref": "#/components/headers/Vary"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -41236,6 +41261,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -41254,6 +41285,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -41278,6 +41315,12 @@
                 "schema": {
                   "type": "integer"
                 }
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -41301,6 +41344,12 @@
                 "schema": {
                   "type": "integer"
                 }
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -41319,6 +41368,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -45147,6 +45202,12 @@
               },
               "Vary": {
                 "$ref": "#/components/headers/Vary"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -45199,6 +45260,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -45217,6 +45284,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -45241,6 +45314,12 @@
                 "schema": {
                   "type": "integer"
                 }
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -45264,6 +45343,12 @@
                 "schema": {
                   "type": "integer"
                 }
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -45282,6 +45367,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -46338,6 +46429,12 @@
               },
               "Vary": {
                 "$ref": "#/components/headers/Vary"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -46390,6 +46487,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -46408,6 +46511,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -46432,6 +46541,12 @@
                 "schema": {
                   "type": "integer"
                 }
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -46455,6 +46570,12 @@
                 "schema": {
                   "type": "integer"
                 }
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -46473,6 +46594,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -49824,6 +49951,12 @@
               },
               "Vary": {
                 "$ref": "#/components/headers/Vary"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -49876,6 +50009,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -49894,6 +50033,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -49918,6 +50063,12 @@
                 "schema": {
                   "type": "integer"
                 }
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -49941,6 +50092,12 @@
                 "schema": {
                   "type": "integer"
                 }
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -49959,6 +50116,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -50193,6 +50356,12 @@
               },
               "Vary": {
                 "$ref": "#/components/headers/Vary"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -50245,6 +50414,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -50263,6 +50438,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -50287,6 +50468,12 @@
                 "schema": {
                   "type": "integer"
                 }
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -50310,6 +50497,12 @@
                 "schema": {
                   "type": "integer"
                 }
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -50328,6 +50521,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "X-Robots-Tag": {
+                "description": "Sent noindex on every answer the operation gives a request that passes accept_terms. Such an answer is for the end user who accepted the terms alone: it is sent Cache-Control no-store, with no ETag and no Last-Modified, and is never stored, replayed or answered 304.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -59194,7 +59393,7 @@
     },
     "/v1/transit-disruptions": {
       "get": {
-        "description": "The service alerts in force in the area (a Land or a Kreis) or for the line, and the area's punctuality: the trips late at least once. Needs the scope transit.",
+        "description": "The service alerts in force in the area (a Land or a Kreis) or for the line, and the area's punctuality: the trips late at least once. The punctuality is read in a snapshot of its own, just after the alerts' (the two are not one read), and waits at a small gate of its own: when that gate is full the request is refused 429 overloaded. Needs the scope transit.",
         "operationId": "listTransitDisruptions",
         "parameters": [
           {
