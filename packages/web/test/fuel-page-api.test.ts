@@ -223,7 +223,8 @@ describe("owner 2026-12-21: the fuel station page's cards", () => {
       const a = await resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle: true });
       if (a.kind !== "page" || a.area.kind !== "ok") throw new Error(a.kind);
       expectFrames(m.calls, a.area.html);
-      expect(m.calls.map((c) => c.operationId)).toEqual(["getFuelStation", "describeLocation", "listChargingOptions"]);
+      // the sites nearby are asked beside the whereabouts (2026-12-22: one stage, not after them)
+      expect(m.calls.map((c) => c.operationId)).toEqual(["getFuelStation", "listChargingOptions", "describeLocation"]);
     } finally {
       vi.unstubAllEnvs();
     }

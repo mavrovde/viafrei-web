@@ -239,16 +239,23 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
     return { kind: "page", slug: raw, path: energyPath("fuel", lang, raw), head: energyHeadOf(html, "fuel", raw), area: { kind: "none" } };
   }
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
+  // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): no bundle here
+  const later = cardsLater();
+  // the sites nearby need the station's point alone: without the bundle (a person's page, or the single reads) they are
+  // read beside the whereabouts, one stage, not after it (2026-12-22: the page's reads ran station, whereabouts, nearby)
+  const nearBeside = later || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? nearReadOf(api.cache, lang, at, undefined, t) : undefined;
+  // awaited below; a rejection before then is that await's
+  nearBeside?.catch(() => undefined);
   const location = blockOf(await api.cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang: apiLangOf(lang), ...t }));
   // #1188: the around block — the place cards of the station's point, headed by its brand (else name), street and town,
   // as the charging page heads its own; the point's Gemeinde is the whereabouts already read, never asked twice
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
   const place = location === null ? null : gemeindeOf(location.data, { nearest: true });
   const label = areaLabelOf({ operator: r.station.brand, name: r.station.name, street: r.station.street }, town, raw);
-  // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): no bundle here
-  const later = cardsLater();
+  // the bundle takes two values of the whereabouts (the Gemeinde's slug: its neighbouring towns card; its name: the road
+  // card's place and the zone's entry), so it is read after them
   const reads = later ? undefined : await cardsBundleOf(api, lang, at, place, t);
-  const nearRead = await nearReadOf(api.cache, lang, at, reads, t);
+  const nearRead = nearBeside === undefined ? await nearReadOf(api.cache, lang, at, reads, t) : await nearBeside;
   const html = renderFuelPage(lang, raw, r.read, r.station, location, nearRead);
   const area: ObjectArea = later ? await cardsLaterArea({ lang, kind: "fuel", at, label }, place) : await placeCardsArea(api.cache, lang, at, label, { place, ...t, ...(reads === undefined ? {} : { reads }) });
   return { kind: "page", slug: raw, path: energyPath("fuel", lang, raw), head: energyHeadOf(html, "fuel", raw), area };

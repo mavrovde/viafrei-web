@@ -15,7 +15,9 @@ import type { AskingRequest } from "./fuel-refresh.js";
 import { esc } from "@viafrei/design";
 import { t } from "../i18n/index.js";
 import type { ApiCache } from "../api/cache.js";
-import { SETTINGS } from "./settings.js";
+import { readSetting, SETTINGS } from "./settings.js";
+import { currentAgentClass } from "./agent-class.js";
+import { BLOCKS_COPY } from "../blocks/copy.js";
 
 // the held place index lives beside its read (`place-catalogue.ts`), so the cards' own reads can take a key from it
 export { cachedPlaceIndex, clearHeldPlaceIndex, warmPlaceIndex } from "./place-catalogue.js";
@@ -45,6 +47,30 @@ export const PLACE_PAGE_CARDS_MS = SETTINGS.placePageCardsMs;
 /** The part of the budget kept for the name index when the cards are late (the digest holds it in memory: no pool). */
 const PLACE_INDEX_RESERVE_MS = SETTINGS.placeIndexReserveMs;
 
+/**
+ * Behind a switch that is OFF by default (`WEB_PLACE_PAGE_CARDS_LATER` 0: every document waits for its cards, as before).
+ * With it on (owner 2026-12-22), a place page's cards are read in the BROWSER for everyone but a verified search engine or AI
+ * assistant, as an object page's are since 2026-12-21 (`lib/place-cards-later.ts` `cardsLater`: the same decision, the
+ * request's class `search` keeps the cards in its document). The document then waits for the place's own read alone
+ * (its overview: the name, the head) and carries the cards' placeholder, which the page's filler fetches whole from
+ * `/fragment/place`, the road a place page's late cards have taken since #1166 (`placeFill`). Before, every place page
+ * waited `PLACE_PAGE_CARDS_MS` for its cards and three in four answered the placeholder anyway (prod 2026-12-22: 76 %
+ * of place pages ended at 1,250 to 1,750 ms). Read per request (`readSetting`), so the switch is the process
+ * environment's at that moment.
+ *
+ * Why it is off (the browser round of 2026-12-22): the filler was built for the rare late render, and the page it
+ * leaves is not the whole page: the first block the layout lifts under the H1 (the lamp, the sentence, the jump
+ * links) stays inside the filled section, the desktop fold does not run on the filled cards, the visitor's own place
+ * pill is renamed to the page's town (`vf:filled`), and a reader without script gets no cards and no Ampel.
+ *
+ * Only a page whose overview named the place takes this road (`resolvePlacePageStreamed`). An overview that is late,
+ * failed or a 404 is `resolvePlacePage`'s to answer, as before: the 404 page, the name lookup, or the late placeholder.
+ */
+export const placeCardsInBrowser = (): boolean => readSetting("placePageCardsLater", process.env) === 1 && currentAgentClass() !== "search";
+
+/** What a place page's cards are asked with, by its document and by its placeholder's fill. */
+const askOf = (o: { readonly request?: AskingRequest; readonly ev?: string }) => ({ how: "page" as const, request: o.request ?? { method: "HEAD", headers: { get: () => null } }, ...(o.ev === undefined ? {} : { ev: o.ev }) });
+
 export async function resolvePlacePage(
   lang: Lang,
   slug: string,
@@ -65,7 +91,7 @@ export async function resolvePlacePage(
   // The slug never moves: its overview names the place (GET /v1/places/{slug}/overview, the API's 404 the 404 page).
   // Its cards get the page's deadline and no longer: late (or failed) they are the placeholder the filler fetches.
   // Its fuel prices are asked by the page's own script (#564, #1065), as on every page with cards.
-  const ask = { how: "page" as const, request: o.request ?? { method: "HEAD", headers: { get: () => null } }, ...(o.ev === undefined ? {} : { ev: o.ev }) };
+  const ask = askOf(o);
   // Too little left for the cards' least wait AND the name index: no cards read at all, the placeholder at once.
   if (left() < CARDS_MIN_MS + PLACE_INDEX_RESERVE_MS) return deferredPage(lang, slug, placeCardsPlaceholder(at, lang, ask), o, nameWait());
   const cardsMs = Math.min(o.deadlineMs ?? PLACE_PAGE_CARDS_MS, left() - PLACE_INDEX_RESERVE_MS);
@@ -100,13 +126,16 @@ export async function resolvePlacePageStreamed(
   const ownMs = Math.max(1, Math.min(o.timeoutMs, budgetLeft(endsAt) - CARDS_MIN_MS - PLACE_INDEX_RESERVE_MS));
   const label = await overviewName(o.api, lang, slug, ownMs, true);
   if (label === null) return resolvePlacePage(lang, slug, o);
+  const head: PlaceHead = { label, slug, at: `slug:${slug}` };
+  // a person's page: no card is read for the document; its placeholder asks them (`placeCardsInBrowser`)
+  if (placeCardsInBrowser()) return { kind: "streamed", head, cards: Promise.resolve(placeholderPlace(lang, slug, label, placeCardsPlaceholder(head.at, lang, askOf(o)), "script")) };
   const cards = resolvePlacePage(lang, slug, o).then((a) => {
     if (a.kind !== "page") throw new Error(`the place's cards answered ${a.kind} after its overview named it`);
     return a.place;
   });
   // its failure is the page body's to log and show (`streamedBlock`): marked handled until the body awaits it
   cards.catch(() => undefined);
-  return { kind: "streamed", head: { label, slug, at: `slug:${slug}` }, cards };
+  return { kind: "streamed", head, cards };
 }
 
 async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { readonly api: ApiCache; readonly index: ApiCache }, waitMs: number): Promise<PlacePageAnswer> {
@@ -115,11 +144,20 @@ async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { 
   // first request, `warmPlaceIndex`). A cold process never waits for the whole index: both get the reserve alone.
   const name = await firstName([overviewName(o.api, lang, slug, waitMs), cachedPlaceIndex(o.index, waitMs).then((ix) => ix?.find((e) => e.slug === slug)?.name)]);
   if (name === null) return { kind: "unavailable" };
-  const path = placePath(lang, slug);
-  // Inside the placeholder's frame, so the filler's swap takes it away with the frame.
-  const retry = `<noscript><p class="place-fill__note"><a href="${path}">${esc(t(lang, "place.reloadCards"))}</a></p></noscript>`;
-  const html = placeholder.endsWith("</div>") ? `${placeholder.slice(0, -"</div>".length)}${retry}</div>` : `${placeholder}${retry}`;
-  return { kind: "page", place: { html, at: `slug:${slug}`, label: name, point: false, slug }, slug };
+  return { kind: "page", place: placeholderPlace(lang, slug, name, placeholder, "reload"), slug };
+}
+
+/**
+ * A place's cards as their placeholder. What a reader without script is told stands inside the placeholder's frame, so
+ * the filler's swap takes it away with the frame: `reload`, cards that were late, a link to load the page again (it may
+ * have them then); `script`, cards read in the browser alone (`placeCardsInBrowser`), the sentence an object page's
+ * card frames say (`laterNoScript`), since loading the page again would bring the same placeholder.
+ */
+function placeholderPlace(lang: Lang, slug: string, name: string, placeholder: string, without: "reload" | "script"): PlaceFragment {
+  const note = without === "reload" ? `<a href="${placePath(lang, slug)}">${esc(t(lang, "place.reloadCards"))}</a>` : esc(BLOCKS_COPY[lang].place.laterNoScript);
+  const noScript = `<noscript><p class="place-fill__note">${note}</p></noscript>`;
+  const html = placeholder.endsWith("</div>") ? `${placeholder.slice(0, -"</div>".length)}${noScript}</div>` : `${placeholder}${noScript}`;
+  return { html, at: `slug:${slug}`, label: name, point: false, slug };
 }
 
 /** The place's name from its overview (`GET /v1/places/{slug}/overview`, the cards' own lookup); null when not in time. */
