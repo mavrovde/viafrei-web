@@ -2,6 +2,24 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.20.0](https://github.com/mavrovde/viafrei-web/compare/v0.19.1...v0.20.0) (2026-12-22)
+
+
+### Added
+
+* **sitemaps:** every stop page is indexable and listed in the stop sitemaps, de and en ([#290](https://github.com/mavrovde/viafrei-web/issues/290)) ([a0d9a02](https://github.com/mavrovde/viafrei-web/commit/a0d9a02001b033e1200e4085d4fd0d29d46013d3))
+
+
+### Fixed
+
+* **crawler:** a verified crawler's own read that the API did not answer is asked again inside its budget ([#294](https://github.com/mavrovde/viafrei-web/issues/294)) ([582bb3d](https://github.com/mavrovde/viafrei-web/commit/582bb3dc8cd8f02a357a02d79fce4dc90c677a2c))
+* **fragment:** the place-cards fragment answers only for a query the page signed ([#287](https://github.com/mavrovde/viafrei-web/issues/287)) ([#292](https://github.com/mavrovde/viafrei-web/issues/292)) ([4345a81](https://github.com/mavrovde/viafrei-web/commit/4345a8115ae960ad942139e47081179abfb8a654))
+
+
+### Changed
+
+* **pages:** a permit covers the API call alone, a person's place page reads its cards in the browser, and the page line says where the wait went ([#295](https://github.com/mavrovde/viafrei-web/issues/295)) ([98b0472](https://github.com/mavrovde/viafrei-web/commit/98b04729af38e9b2882c2f1747c40939a88b9255))
+
 ## [0.19.1](https://github.com/mavrovde/viafrei-web/compare/v0.19.0...v0.19.1) (2026-12-22)
 
 0.18.0 and 0.19.0 were tagged but never published: each release run failed in its browser jobs, so no image carries either tag and production still runs 0.17.5. 0.19.1 is the first image since 0.17.5, and it ships everything listed under 0.18.0 and 0.19.0 below together with its own fix:
