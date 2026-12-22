@@ -10,6 +10,7 @@
 # The pins have ONE home: the references are read through scripts/pins.sh and exported as
 # VF_API_IMAGE / VF_DATABASE_IMAGE, which the compose file refuses to run without; so is VF_STACK_DB_PASSWORD.
 # VF_STACK_DB_PASSWORD: the throwaway database's password; unset, a random one is made.
+# VF_STACK_FRAGMENT_KEY: the key the shell signs its card queries with; unset, a random one is made.
 # STACK_DOCKER overrides the docker binary (the self-test's stub).
 # exit: 0 ok · 1 compose failed · 2 could not run · 64 usage
 set -uo pipefail
@@ -28,6 +29,13 @@ if [ -z "${VF_STACK_DB_PASSWORD:-}" ]; then
   [ "${#VF_STACK_DB_PASSWORD}" -eq 48 ] || { echo "✗ stack: could not make a password from /dev/urandom" >&2; exit 2; }
 fi
 export VF_STACK_DB_PASSWORD
+# The key the stack's shell signs its card queries with (WEB_FRAGMENT_KEY, 64 hex characters): random for each stack
+# unless the caller exported one, never a literal in the compose file. The shell refuses to start without one.
+if [ -z "${VF_STACK_FRAGMENT_KEY:-}" ]; then
+  VF_STACK_FRAGMENT_KEY="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+  [ "${#VF_STACK_FRAGMENT_KEY}" -eq 64 ] || { echo "✗ stack: could not make a key from /dev/urandom" >&2; exit 2; }
+fi
+export VF_STACK_FRAGMENT_KEY
 compose() { "$DOCKER" compose -f "$ROOT/docker-compose.yml" --project-directory "$ROOT" "$@"; }
 case "$1" in
   up) compose up -d --build --wait || { echo "✗ stack: compose up failed (bash scripts/stack.sh status)" >&2; exit 1; }

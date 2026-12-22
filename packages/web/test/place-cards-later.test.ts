@@ -9,7 +9,9 @@ import { Script } from "node:vm";
 import { createApiCache } from "../src/api/cache.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { areaError } from "../src/lib/object-area.js";
-import { cardsLater, cardsLaterArea, cardsLaterAskOf, cardsLaterQuery, PLACE_CARDS_LATER_PATH, placeCardsLaterRoute, placeCardsLaterScript, type CardsLaterAsk } from "../src/lib/place-cards-later.js";
+import { cardsLater, cardsLaterArea, cardsLaterAskOf, cardsLaterQuery, cardsLaterSigned, cardsLaterSignedQuery, PLACE_CARDS_LATER_PATH, placeCardsLaterRoute, placeCardsLaterScript, type CardsLaterAsk } from "../src/lib/place-cards-later.js";
+import { FRAGMENT_TOKEN_LIFETIME_S, FRAGMENT_TOKEN_SKEW_S, type FragmentKeys } from "../src/lib/fragment-token.js";
+import { setLogSink } from "../src/lib/log.js";
 import { PLACE_CARD_ORDER } from "../src/blocks/place-cards.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { t } from "../src/i18n/index.js";
@@ -21,6 +23,12 @@ const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.
 const BOT = { ...PERSON, "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" };
 const ASK: CardsLaterAsk = { lang: "de", kind: "charging", at: "50.94130,6.95810", label: "TankE GmbH, Ludwigstr. 6, Köln", own: "tanke-koeln-ludwigstr-6-qwertzuiop" };
 const url = (q: string) => `http://site.test${PLACE_CARDS_LATER_PATH}?${q}`;
+// viafrei-web#287: the keys a test signs and checks with, named in each call; the process's environment holds none
+const KEY_HEX = "0f".repeat(32);
+const KEYS: FragmentKeys = { current: Buffer.from(KEY_HEX, "hex") };
+const SIGNING = { keys: KEYS };
+const signed = (a: CardsLaterAsk, nowMs?: number) => cardsLaterSignedQuery(a, { keys: KEYS, ...(nowMs === undefined ? {} : { nowMs }) });
+const ROUTE = { timeoutMs: 5000, signing: SIGNING };
 const apiOf = () => {
   const m = createApiMock();
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
@@ -33,6 +41,7 @@ afterEach(() => {
 describe("who gets the cards in the document", () => {
   it("a verified search engine or AI assistant (the search lane) keeps them; anyone else, unverified claims included, gets the frames", () => {
     vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
+    vi.stubEnv("WEB_FRAGMENT_KEY", KEY_HEX);
     expect(withAgentClass("search", () => cardsLater())).toBe(false);
     expect(withAgentClass(null, () => cardsLater())).toBe(true);
     expect(withAgentClass("crawler", () => cardsLater())).toBe(true);
@@ -40,6 +49,12 @@ describe("who gets the cards in the document", () => {
     // the rollback: every document reads its cards, as before
     vi.stubEnv("WEB_PLACE_CARDS_LATER", "0");
     expect(withAgentClass(null, () => cardsLater())).toBe(false);
+  });
+  it("without a signing key no document leaves its cards to the browser: no frame could be answered", () => {
+    vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
+    vi.stubEnv("WEB_FRAGMENT_KEY", "");
+    expect(withAgentClass(null, () => cardsLater())).toBe(false);
+    expect(() => cardsLaterSignedQuery(ASK)).toThrow(/no key/u);
   });
 });
 
@@ -75,11 +90,16 @@ describe("the frames", () => {
     }
   });
   it("every card's head and chip, the place link, no data and no read; the no-script sentence, the loading and error ones hidden", async () => {
-    const area = await cardsLaterArea(ASK, { label: "Köln", slug: "koeln" });
+    const nowMs = Date.UTC(2026, 11, 22, 9, 0, 0);
+    const area = await cardsLaterArea(ASK, { label: "Köln", slug: "koeln" }, { keys: KEYS, nowMs });
     if (area.kind !== "ok") throw new Error(area.kind);
     const h = area.html;
     expect(h.startsWith('<section class="place place--later" id="place-cards"')).toBe(true);
-    expect(h).toContain(`data-vf-cards="${cardsLaterQuery(ASK).replaceAll("&", "&amp;")}"`);
+    // the frames' query is the ask, an expiry a lifetime ahead and the signature (viafrei-web#287)
+    expect(h).toContain(`data-vf-cards="${signed(ASK, nowMs).replaceAll("&", "&amp;")}"`);
+    expect(signed(ASK, nowMs)).toMatch(new RegExp(`^${cardsLaterQuery(ASK).replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}&x=${String(nowMs / 1000 + FRAGMENT_TOKEN_LIFETIME_S)}&s=[A-Za-z0-9_-]{43}$`, "u"));
+    // every character of it is one the page's script takes
+    expect(signed(ASK, nowMs)).toMatch(/^[A-Za-z0-9=&_.%+*-]+$/u);
     for (const id of PLACE_CARD_ORDER.filter((x) => x !== "neighbours")) expect(h).toContain(`id="pcard-${id}"`);
     expect(h).not.toContain('id="pcard-neighbours"');
     expect(h).toContain('href="/de/place/koeln"');
@@ -107,7 +127,7 @@ describe("the frames", () => {
 describe("GET /fragment/place-cards", () => {
   it("a person's view: the cards in one bundled read, private, no-store, never indexed", async () => {
     const { m, cache } = apiOf();
-    const res = await placeCardsLaterRoute(new Request(url(cardsLaterQuery(ASK)), { headers: PERSON }), cache, { timeoutMs: 5000 });
+    const res = await placeCardsLaterRoute(new Request(url(signed(ASK)), { headers: PERSON }), cache, ROUTE);
     expect(res.headers.get("cache-control")).toBe("private, no-store");
     expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive, nosnippet");
     expect(res.status).toBe(200);
@@ -128,7 +148,13 @@ describe("GET /fragment/place-cards", () => {
       ["GET", { ...PERSON, "x-vf-agent-class": "search" }],
     ] as const) {
       const { m, cache } = apiOf();
-      const res = await placeCardsLaterRoute(new Request(url(cardsLaterQuery(ASK)), { method, headers }), cache, { timeoutMs: 5000 });
+      // signed or not: what is no person's view gets the sentence, as before the signature (viafrei-web#287)
+      for (const q of [signed(ASK), cardsLaterQuery(ASK)]) {
+        const res = await placeCardsLaterRoute(new Request(url(q), { method, headers }), cache, ROUTE);
+        expect(res.status).toBe(200);
+        if (method === "GET") expect(await res.text()).toBe(areaError("de"));
+      }
+      const res = await placeCardsLaterRoute(new Request(url(signed(ASK)), { method, headers }), cache, ROUTE);
       expect(res.status).toBe(200);
       expect(res.headers.get("cache-control")).toBe("private, no-store");
       expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive, nosnippet");
@@ -139,7 +165,7 @@ describe("GET /fragment/place-cards", () => {
 
   it("a malformed ask is a 404 and reads nothing; the route file answers GET and 405 otherwise", async () => {
     const { m, cache } = apiOf();
-    expect((await placeCardsLaterRoute(new Request(url("lang=de&kind=fuel"), { headers: PERSON }), cache, { timeoutMs: 5000 })).status).toBe(404);
+    expect((await placeCardsLaterRoute(new Request(url("lang=de&kind=fuel"), { headers: PERSON }), cache, ROUTE)).status).toBe(404);
     expect(m.calls).toHaveLength(0);
     vi.stubEnv("VIAFREI_API_URL", API_BASE);
     vi.stubGlobal("fetch", () => Promise.resolve(new Response(null, { status: 503 })));
@@ -152,8 +178,159 @@ describe("GET /fragment/place-cards", () => {
 
   it("no card answered: a 503, empty, which the page's script asks again", async () => {
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: () => Promise.resolve(new Response(null, { status: 503 })), env: {} });
-    const res = await placeCardsLaterRoute(new Request(url(cardsLaterQuery({ lang: "de", kind: "fuel", at: ASK.at, label: ASK.label })), { headers: PERSON }), cache, { timeoutMs: 500 });
+    const res = await placeCardsLaterRoute(new Request(url(signed({ lang: "de", kind: "fuel", at: ASK.at, label: ASK.label })), { headers: PERSON }), cache, { timeoutMs: 500, signing: SIGNING });
     expect(res.status).toBe(503);
     expect(await res.text()).toBe("");
+  });
+});
+
+describe("viafrei-web#287: the fragment answers only for a query a page issued", () => {
+  const lines: string[] = [];
+  let restore: (() => void) | undefined;
+  afterEach(() => {
+    restore?.();
+    restore = undefined;
+    lines.length = 0;
+  });
+  const refused = async (q: string, signing: { readonly keys?: FragmentKeys | undefined; readonly nowMs?: number } = SIGNING) => {
+    restore?.();
+    restore = setLogSink((l) => lines.push(l));
+    lines.length = 0;
+    const { m, cache } = apiOf();
+    const res = await placeCardsLaterRoute(new Request(url(q), { headers: PERSON }), cache, { timeoutMs: 5000, signing });
+    return { res, reads: m.calls.length, lines: [...lines] };
+  };
+  const changed = (q: string, k: string, v: string | null) => {
+    const p = new URLSearchParams(q);
+    if (v === null) p.delete(k);
+    else p.set(k, v);
+    return p.toString();
+  };
+  const STATION: CardsLaterAsk = { lang: "en", kind: "station", at: "50.9430,6.9589", label: "Köln Hbf", own: "koeln-hbf", ev: "ev_plug=ccs" };
+
+  it("a changed point, label, language, kind, own object or charging filter is a 403, private, no-store, and reads nothing", async () => {
+    const q = signed(STATION);
+    expect(cardsLaterSigned(new URL(url(q)), SIGNING)).toBe("ok");
+    for (const [k, v] of [
+      ["at", "52.5200,13.4050"],
+      ["at", "50.94300,6.95890"],
+      ["label", "Berlin Hbf"],
+      ["label", "Köln Hbf "],
+      ["lang", "de"],
+      ["own", "berlin-hbf"],
+      ["own", null],
+      ["ev", "ev_plug=type2"],
+      ["ev", null],
+    ] as const) {
+      const r = await refused(changed(q, k, v));
+      expect(r.res.status, `${k} ${String(v)}`).toBe(403);
+      expect(await r.res.text()).toBe("");
+      expect(r.res.headers.get("cache-control")).toBe("private, no-store");
+      expect(r.res.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive, nosnippet");
+      expect(r.reads, `${k} ${String(v)}`).toBe(0);
+    }
+    // another kind of page at the same point and label
+    const fuel = signed({ lang: "de", kind: "fuel", at: ASK.at, label: ASK.label });
+    const exit = await refused(changed(fuel, "kind", "exit"));
+    expect([exit.res.status, exit.reads]).toEqual([403, 0]);
+  });
+
+  it("a free point no page signed is refused: unsigned, half signed, a made-up or a borrowed signature", async () => {
+    const free: CardsLaterAsk = { lang: "de", kind: "fuel", at: "48.13710,11.57540", label: "X" };
+    const other = new URLSearchParams(signed(ASK));
+    for (const q of [
+      cardsLaterQuery(free),
+      `${cardsLaterQuery(free)}&x=${other.get("x")!}`,
+      `${cardsLaterQuery(free)}&s=${other.get("s")!}`,
+      `${cardsLaterQuery(free)}&x=${other.get("x")!}&s=${"A".repeat(43)}`,
+      `${cardsLaterQuery(free)}&x=${other.get("x")!}&s=${other.get("s")!}`,
+      `${cardsLaterQuery(free)}&x=99999999999999&s=${other.get("s")!}`,
+      `${cardsLaterQuery(free)}&x=${other.get("x")!}&s=short`,
+    ]) {
+      const r = await refused(q);
+      expect(r.res.status, q).toBe(403);
+      expect(r.reads, q).toBe(0);
+    }
+  });
+
+  it("the expiry: accepted for the lifetime and the clock skew, refused after; a later expiry needs its own signature", async () => {
+    const t0 = Date.UTC(2026, 11, 22, 9, 0, 0);
+    const q = signed(ASK, t0);
+    const at = (s: number) => cardsLaterSigned(new URL(url(q)), { keys: KEYS, nowMs: t0 + s * 1000 });
+    expect(at(0)).toBe("ok");
+    expect(at(FRAGMENT_TOKEN_LIFETIME_S)).toBe("ok");
+    expect(at(FRAGMENT_TOKEN_LIFETIME_S + FRAGMENT_TOKEN_SKEW_S)).toBe("ok");
+    expect(at(FRAGMENT_TOKEN_LIFETIME_S + FRAGMENT_TOKEN_SKEW_S + 1)).toBe("expired");
+    // a page rendered by a replica whose clock runs ahead, within the skew
+    expect(at(-FRAGMENT_TOKEN_SKEW_S)).toBe("ok");
+    expect(at(-FRAGMENT_TOKEN_SKEW_S - 1)).toBe("expired");
+    const late = await refused(q, { keys: KEYS, nowMs: t0 + (FRAGMENT_TOKEN_LIFETIME_S + FRAGMENT_TOKEN_SKEW_S + 1) * 1000 });
+    expect([late.res.status, late.reads]).toEqual([403, 0]);
+    const moved = await refused(changed(q, "x", String(t0 / 1000 + 10 * FRAGMENT_TOKEN_LIFETIME_S)), { keys: KEYS, nowMs: t0 });
+    expect([moved.res.status, moved.reads]).toEqual([403, 0]);
+  });
+
+  it("another key refuses; after a rotation the previous key's pages are answered, and new pages sign with the current key", async () => {
+    const next: FragmentKeys = { current: Buffer.from("a1".repeat(32), "hex") };
+    const q = signed(ASK);
+    expect((await refused(q, { keys: next })).res.status).toBe(403);
+    const rotated: FragmentKeys = { current: next.current, previous: KEYS.current };
+    const { m, cache } = apiOf();
+    const old = await placeCardsLaterRoute(new Request(url(q), { headers: PERSON }), cache, { timeoutMs: 5000, signing: { keys: rotated } });
+    expect(old.status).toBe(200);
+    expect(m.calls.filter((c) => c.operationId === "listPlaceCards")).toHaveLength(1);
+    const fresh = cardsLaterSignedQuery(ASK, { keys: rotated });
+    expect(cardsLaterSigned(new URL(url(fresh)), { keys: next })).toBe("ok");
+    expect(cardsLaterSigned(new URL(url(fresh)), SIGNING)).toBe("signature");
+  });
+
+  it("no key: every query is refused and nothing is read, a signed one too", async () => {
+    for (const q of [signed(ASK), cardsLaterQuery(ASK)]) {
+      const r = await refused(q, { keys: undefined });
+      expect([r.res.status, r.reads]).toEqual([403, 0]);
+    }
+    // the process's own environment holds no key in this suite: the route file refuses a person's signed query
+    vi.stubEnv("WEB_FRAGMENT_KEY", "");
+    vi.stubEnv("VIAFREI_API_URL", API_BASE);
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", (u: unknown) => {
+      asked.push(String(u));
+      return Promise.resolve(new Response(null, { status: 503 }));
+    });
+    const r = await (GET as unknown as (c: unknown) => Promise<Response>)({ request: new Request(url(signed(ASK)), { headers: PERSON }) });
+    expect(r.status).toBe(403);
+    expect(asked).toEqual([]);
+    // and with the key in the environment the same query is read
+    vi.stubEnv("WEB_FRAGMENT_KEY", KEY_HEX);
+    const ok = await (GET as unknown as (c: unknown) => Promise<Response>)({ request: new Request(url(signed(ASK)), { headers: PERSON }) });
+    expect(ok.status).toBe(503);
+    expect(asked.length).toBeGreaterThan(0);
+  });
+
+  it("a refusal writes one line with its reason, and neither the query, the signature nor a key", async () => {
+    const q = signed(ASK);
+    const sig = new URLSearchParams(q).get("s")!;
+    for (const [query, signing, reason] of [
+      [changed(q, "at", "52.5200,13.4050"), SIGNING, "signature"],
+      [cardsLaterQuery(ASK), SIGNING, "unsigned"],
+      [changed(q, "s", "short"), SIGNING, "malformed"],
+      [q, { keys: KEYS, nowMs: Date.now() + (FRAGMENT_TOKEN_LIFETIME_S + FRAGMENT_TOKEN_SKEW_S + 5) * 1000 }, "expired"],
+      [q, { keys: undefined }, "no_key"],
+    ] as const) {
+      const r = await refused(query, signing);
+      expect(r.res.status).toBe(403);
+      expect(r.lines, reason).toHaveLength(1);
+      const line = JSON.parse(r.lines[0]!) as { level: number; kind: string; key: string; status: number; msg: string };
+      expect([line.level, line.kind, line.key, line.status]).toEqual([40, "fragment_refused", PLACE_CARDS_LATER_PATH, 403]);
+      expect(line.msg.endsWith(`: ${reason}`), line.msg).toBe(true);
+      for (const secret of [sig, KEY_HEX, "52.5200", "label=", ASK.label]) expect(r.lines[0]!).not.toContain(secret);
+    }
+    // an answered query writes none
+    restore?.();
+    restore = setLogSink((l) => lines.push(l));
+    lines.length = 0;
+    const { cache } = apiOf();
+    expect((await placeCardsLaterRoute(new Request(url(q), { headers: PERSON }), cache, ROUTE)).status).toBe(200);
+    expect(lines).toEqual([]);
   });
 });

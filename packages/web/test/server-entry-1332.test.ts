@@ -140,4 +140,46 @@ describe("#1332: the shell's server entry", () => {
       err.mockRestore();
     }
   });
+
+  it("viafrei-web#287: with the cards left to the browser and no key to sign their queries, or a key of the wrong shape, nothing listens; with a key it starts", async () => {
+    const before = { ...process.env };
+    const exit = vi.spyOn(process, "exit").mockImplementation((() => undefined) as never);
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const key = "0f".repeat(32);
+    try {
+      for (const [bad, said] of [
+        [{ WEB_PLACE_CARDS_LATER: "1", WEB_FRAGMENT_KEY: "" }, /^viafrei-web: refusing to start: WEB_FRAGMENT_KEY must be set /u],
+        [{ WEB_PLACE_CARDS_LATER: "1", WEB_FRAGMENT_KEY: "nope" }, /^viafrei-web: refusing to start: WEB_FRAGMENT_KEY must be exactly 64 hex characters$/u],
+        [{ WEB_PLACE_CARDS_LATER: "0", WEB_FRAGMENT_KEY: key, WEB_FRAGMENT_PREVIOUS_KEY: key.slice(2) }, /^viafrei-web: refusing to start: WEB_FRAGMENT_PREVIOUS_KEY must be exactly 64 hex characters$/u],
+      ] as const) {
+        vi.resetModules();
+        adapter.mode = "standalone";
+        delete process.env["ASTRO_NODE_AUTOSTART"];
+        delete process.env["WEB_FRAGMENT_PREVIOUS_KEY"];
+        Object.assign(process.env, bad);
+        await import("../src/server/entry.js");
+        expect(adapter.started, JSON.stringify(Object.keys(bad))).toHaveLength(0);
+        expect(exit).toHaveBeenLastCalledWith(1);
+        expect(String(err.mock.lastCall?.[0])).toMatch(said);
+        // the message names the variable, never a value
+        expect(String(err.mock.lastCall?.[0])).not.toContain(key.slice(2));
+      }
+      for (const good of [{ WEB_PLACE_CARDS_LATER: "1", WEB_FRAGMENT_KEY: key }, { WEB_PLACE_CARDS_LATER: "0", WEB_FRAGMENT_KEY: "" }]) {
+        vi.resetModules();
+        exit.mockClear();
+        adapter.started.length = 0;
+        delete process.env["ASTRO_NODE_AUTOSTART"];
+        delete process.env["WEB_FRAGMENT_PREVIOUS_KEY"];
+        Object.assign(process.env, good);
+        await import("../src/server/entry.js");
+        expect(exit).not.toHaveBeenCalled();
+        expect(adapter.started).toHaveLength(1);
+      }
+    } finally {
+      for (const k of Object.keys(process.env)) if (!(k in before)) delete process.env[k];
+      Object.assign(process.env, before);
+      exit.mockRestore();
+      err.mockRestore();
+    }
+  });
 });

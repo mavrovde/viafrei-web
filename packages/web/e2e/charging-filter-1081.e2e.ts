@@ -18,7 +18,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { PERSON_UA, VERIFIED_CRAWLER, cardsArrived } from "./cards-later.js";
+import { PERSON_FETCH, PERSON_UA, VERIFIED_CRAWLER, cardsArrived } from "./cards-later.js";
 import { startShell } from "./server.js";
 
 /** #1176: on a phone a place's cards after the first (a station's area: every card) are folded; a person opens a card's fold first. */
@@ -185,6 +185,58 @@ describe("#1081 the charging filter in a browser", () => {
     expect(await page.locator(`${card} input[name="ev_kw"][value="fast"]`).isChecked()).toBe(true);
     expect(await names(page)).toEqual(FAST);
     expect(await robots(page)).toBe("noindex, follow, noarchive");
+    await ctx.close();
+  });
+
+  it("viafrei-web#287: the fragment answers only the query the page signed; a tab whose signature is refused reads its own page once and gets its cards, with no reload", async () => {
+    // the query of the page's frames, as a person's script sends it, is answered; any change of it, or none of its signature, is a 403
+    const html = await (await fetch(`${BASE}${STATION}?ev_kw=fast`)).text();
+    const ask = (/<section class="place place--later"[^>]*\bdata-vf-cards="([^"]+)"/u.exec(html)?.[1] ?? "").replaceAll("&amp;", "&");
+    expect(ask).toMatch(/&x=\d+&s=[A-Za-z0-9_-]{43}$/u);
+    const asked = (q: string) => fetch(`${BASE}/fragment/place-cards?${q}`, { headers: PERSON_FETCH });
+    expect((await asked(ask)).status).toBe(200);
+    const q = new URLSearchParams(ask);
+    for (const [k, v] of [["at", "52.52000,13.40500"], ["label", "Berlin Hbf"], ["lang", "en"], ["ev", "ev_kw=ultra"], ["x", String(Number(q.get("x")) + 60)], ["s", null], ["x", null]] as const) {
+      const p = new URLSearchParams(ask);
+      if (v === null) p.delete(k);
+      else p.set(k, v);
+      const res = await asked(p.toString());
+      expect(res.status, `${k} ${String(v)}`).toBe(403);
+      expect(res.headers.get("cache-control"), k).toBe("private, no-store");
+      expect(await res.text(), k).toBe("");
+    }
+
+    const ctx = await browser.newContext({ viewport: PHONE, userAgent: PERSON_UA });
+    ctx.setDefaultTimeout(2_000);
+    const page = await ctx.newPage();
+    // the tab's first ask is sent with another expiry than the signed one, as a tab left open past the lifetime sends
+    const fragments: number[] = [];
+    let documents = 0;
+    let navigations = 0;
+    page.on("framenavigated", (f) => {
+      if (f === page.mainFrame()) navigations++;
+    });
+    page.on("request", (r) => {
+      if (r.resourceType() !== "document" && new URL(r.url()).pathname === STATION) documents++;
+    });
+    page.on("response", (r) => {
+      if (new URL(r.url()).pathname === "/fragment/place-cards") fragments.push(r.status());
+    });
+    let first = true;
+    await page.route("**/fragment/place-cards?**", (route) => {
+      if (!first) return route.continue();
+      first = false;
+      const u = new URL(route.request().url());
+      u.searchParams.set("x", String(Number(u.searchParams.get("x")) - 1));
+      return route.continue({ url: u.toString() });
+    });
+    await page.goto(`${BASE}${STATION}?ev_kw=fast`);
+    await cardsArrived(page);
+    await unfold(page);
+    expect(fragments).toEqual([403, 200]);
+    expect(documents, "the page's own address, read once by its script").toBe(1);
+    expect(navigations, "no reload").toBe(1);
+    expect(await names(page)).toEqual(FAST);
     await ctx.close();
   });
 });

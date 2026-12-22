@@ -1,5 +1,6 @@
 import { clarityConfigOf } from "../analytics/clarity.js";
 import { stagingOf } from "./staging.js";
+import { fragmentKeysFrom } from "./fragment-token.js";
 import { API_MAX_IN_FLIGHT } from "../api/cache.js";
 import { readSettings, SETTING_SPECS, SETTINGS } from "./settings.js";
 
@@ -91,6 +92,9 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   // the old app's 2.6.60: the site key is checked here and kept nowhere (`api/client.ts` reads it per call); a message names its length only
   const apiKey = (env["VIAFREI_API_KEY"] ?? "").trim();
   if (apiKey !== "" && !/^[\x21-\x7e]{16,512}$/u.test(apiKey)) throw new Error(`VIAFREI_API_KEY must be 16 to 512 visible ASCII characters (got ${String(apiKey.length)})`);
+  // viafrei-web#287: the keys that sign a page's fragment queries are checked here by their shape and kept nowhere
+  // (`lib/fragment-token.ts` reads them per call); a message names the variable only
+  fragmentKeysFrom(env);
   const apiMaxInFlight = settings.apiMaxInFlight;
   return {
     tileTimeoutMs, placeTimeoutMs, googleTag: tag === "" ? undefined : tag, geoipFile: geo === "" ? undefined : geo,

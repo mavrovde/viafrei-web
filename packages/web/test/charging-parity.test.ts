@@ -315,6 +315,8 @@ describe("the around block's cards against today's", () => {
 
   it("owner 2026-12-21 (WEB_PLACE_CARDS_LATER 1): anyone but a verified crawler gets the frames and the page asks no card read", async () => {
     vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
+    // the key the frames' query is signed with (viafrei-web#287): without one the document reads its cards
+    vi.stubEnv("WEB_FRAGMENT_KEY", "7e57".repeat(16));
     try {
       const { m, cache } = cacheOf();
       const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });

@@ -143,6 +143,8 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_PLACE_CARDS_LATER_LABEL_MAX` | 200 | 20–2000 | lib/place-cards-later.ts `LABEL_MAX` | The most characters of the block heading's name `/fragment/place-cards` takes; a longer one is a 404. |
 | `WEB_PLACE_CARDS_LATER_EV_MAX` | 2000 | 200–8000 | lib/place-cards-later.ts `EV_MAX` | The most characters of a station page's charging filter `/fragment/place-cards` takes; a longer one is a 404. |
 | `WEB_PLACE_CARDS_LATER_AT_DECIMALS` | 5 | 3–6 | lib/place-cards-later.ts `AT_DECIMALS` | The most decimal places of the point `/fragment/place-cards` reads at: the pages send five (`toFixed(5)`); a longer coordinate is rounded to this, so a crafted query cannot make a card read of its own. |
+| `WEB_FRAGMENT_TOKEN_LIFETIME_S` | 21600 | 2160–216000 | lib/fragment-token.ts `FRAGMENT_TOKEN_LIFETIME_S` | How long after a page's render the signature on its fragment query (`/fragment/place-cards`) is accepted, seconds: six hours. The pages are `no-store`, so a signature is as old as the open tab; an older one is refused with a 403 and the page's script reads the page's own address once for a new one. |
+| `WEB_FRAGMENT_TOKEN_SKEW_S` | 60 | 6–600 | lib/fragment-token.ts `FRAGMENT_TOKEN_SKEW_S` | How far past its expiry a fragment query's signature is still accepted, seconds: the difference two replicas' clocks may have. |
 | `WEB_TOWN_CARDS` | 0 | 0–1 | blocks/place-cards.ts `townCardsOn` (read per request) | A measured-trial switch, off by default: a crawled object page makes 9 card requests with it on, 1 without. 1: an object page (charging site, fuel station, station, exit) asks the cards that are its town's by nature (weather warnings, lorry parks and rest areas, speed cameras, neighbouring towns) as its Gemeinde's place page asks them (the bundle at the Gemeinde's point, shared by every object of the town; they show the town's chip and link), and every card about its point (roads, parking and bays, charging, nearby, stops, the low-emission zone) at its own point; 0: the whole bundle at the object's point, as before (the rollback, no release needed). |
 | `WEB_CARDS_MIN_MS` | 250 | 25–2500 | lib/place-first.ts `CARDS_MIN_MS` | The least time the cards get, ms: a warm digest answers in well under 10. |
 | `WEB_PANEL_DEADLINE_MS` | 500 | 50–5000 | lib/fill.ts `PANEL_DEADLINE_MS` | A page panel's read deadline. |
@@ -301,6 +303,18 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_CHALLENGE_MAX_BODY_BYTES` | 512 | 64–4096 | overload/challenge.ts `CHALLENGE_MAX_BODY_BYTES` | The largest body /_vf/pass reads (a solved challenge); a longer one is a 413. |
 | `WEB_AGES_REPAINT_MS` | 30000 | 3000–300000 | lib/motorway-filter.ts `AGES_REPAINT_MS` (its scripts' config) | How often a page repaints its freshness signs' relative ages ("vor 3 Min.") in the browser. |
 | `WEB_PAGER_RELOAD_MS` | 1200 | 120–12000 | lib/card-more.ts `PAGER_RELOAD_MS` (its script's config) | How long a fold whose card changed under it (a 409) says so before the page reloads. |
+
+## The signing keys (not in the table: they are no numbers)
+
+`WEB_FRAGMENT_KEY` signs the query a page puts in its card frames, and `/fragment/place-cards` answers only for a
+query so signed (`packages/web/src/lib/fragment-token.ts`). Exactly 64 hex characters (32 random bytes, for example
+`openssl rand -hex 32`), the same value in every replica, never logged. A value of another shape stops the start,
+naming the variable; so does no value while `WEB_PLACE_CARDS_LATER` is 1 (the default). With that switch at 0 the
+server starts without a key, every document reads its own cards and the fragment refuses every query.
+
+To rotate: set `WEB_FRAGMENT_PREVIOUS_KEY` to the key in use and `WEB_FRAGMENT_KEY` to a new one, in one change. The
+pages sign with the new key, the fragment accepts both, so the pages rendered before the change keep working; remove
+the previous key once `WEB_FRAGMENT_TOKEN_LIFETIME_S` has passed. A previous key without a current one stops the start.
 
 ## Fixed design values (not settings)
 

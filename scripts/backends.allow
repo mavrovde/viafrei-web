@@ -67,6 +67,8 @@ setting  env:IMPRESSUM_VAT_ID
 setting  env:IMPRESSUM_AUTHORITY
 setting  env:CONTACT_EMAIL
 setting  env:WEB_PASS_KEY
+setting  env:WEB_FRAGMENT_KEY
+setting  env:WEB_FRAGMENT_PREVIOUS_KEY
 setting  env:HOME
 setting  env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD
 setting  env:NODE_OPTIONS scope=packages/web/src/lib/heap-budget.ts

@@ -12,7 +12,7 @@ import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 type El = { id: string; hidden: boolean };
 type Reply = { readonly status: number; readonly body?: string };
 
-function page(replies: Reply[], o: { readonly hiddenCard?: boolean } = {}) {
+function page(replies: Reply[], o: { readonly hiddenCard?: boolean; readonly documents?: Reply[] } = {}) {
   const events: string[] = [];
   const fetched: string[] = [];
   const timers: (() => void)[] = [];
@@ -46,11 +46,13 @@ function page(replies: Reply[], o: { readonly hiddenCard?: boolean } = {}) {
   };
   const fetch = (u: string) => {
     fetched.push(u);
-    const r = replies.shift() ?? { status: 503 };
+    // the page's own address (viafrei-web#287: the script reads it for a new query after a 403), else the fragment
+    const r = (u === OWN ? (o.documents ?? []).shift() : replies.shift()) ?? { status: 503 };
     return Promise.resolve({ status: r.status, text: () => Promise.resolve(r.body ?? "") });
   };
   const ctx = createContext({
     document,
+    location: { pathname: "/de/charging/x", search: "?ev_plug=ccs", href: "https://site.test/de/charging/x?ev_plug=ccs#place-cards" },
     fetch,
     CustomEvent: class {
       constructor(readonly type: string) {}
@@ -67,6 +69,12 @@ function page(replies: Reply[], o: { readonly hiddenCard?: boolean } = {}) {
   return { events, fetched, timers, loading, nojs, error, swapped, html: () => html, settle };
 }
 
+/** The page's own address as the script reads it: path and query, no fragment. */
+const OWN = "/de/charging/x?ev_plug=ccs";
+const STALE = "lang=de&kind=fuel&at=50.94130%2C6.95810&label=X";
+const FRESH = `${STALE}&x=1798000000&s=${"A".repeat(43)}`;
+/** A document of the page with frames asking `q`, as `placeCardFramesHtml` writes them. */
+const documentOf = (q: string) => `<!doctype html><main><section class="place place--later" id="place-cards" aria-labelledby="place-title" data-vf-cards="${q.replaceAll("&", "&amp;")}"><h2>x</h2></section></main>`;
 const ANSWER = '<section class="place" id="place-cards"><article class="pcard" id="pcard-warnings"></article></section>';
 
 describe("the cards' script, run", () => {
@@ -106,5 +114,44 @@ describe("the cards' script, run", () => {
       expect(p.events).toEqual([]);
       expect([p.loading.hidden, p.nojs.hidden, p.error.hidden], "the error sentence alone, the no-script sentence gone").toEqual([true, true, false]);
     }
+  });
+
+  it("viafrei-web#287, a 403 (the query's signature has expired): the page's own address is read ONCE for a new query, the cards are asked with it and swapped; nothing reloads", async () => {
+    const p = page([{ status: 403 }, { status: 200, body: ANSWER }], { documents: [{ status: 200, body: documentOf(FRESH) }] });
+    await p.settle();
+    expect(p.fetched).toEqual([`${PLACE_CARDS_LATER_PATH}?${STALE}`, OWN, `${PLACE_CARDS_LATER_PATH}?${FRESH}`]);
+    expect(p.timers).toHaveLength(0);
+    expect(p.html()).toBe(ANSWER);
+    expect(p.events).toEqual(["vf:swapped", "vf:loaded"]);
+  });
+
+  it("viafrei-web#287, no loop: a second 403, the same query again, a page without frames, a query of another shape or a page that does not answer leaves the error sentence", async () => {
+    for (const [name, replies, documents, asked] of [
+      ["a second 403", [{ status: 403 }, { status: 403 }], [{ status: 200, body: documentOf(FRESH) }, { status: 200, body: documentOf(`${FRESH}B`) }], 3],
+      ["the same query", [{ status: 403 }], [{ status: 200, body: documentOf(STALE) }], 2],
+      ["no frames (a verified crawler's document, an interim page)", [{ status: 403 }], [{ status: 200, body: "<!doctype html><main></main>" }], 2],
+      ["another shape", [{ status: 403 }], [{ status: 200, body: documentOf(`${FRESH}&q=<x>`) }], 2],
+      ["a 503 page", [{ status: 403 }], [{ status: 503 }], 2],
+    ] as const) {
+      const p = page(replies.map((r) => ({ ...r })), { documents: documents.map((d) => ({ ...d })) });
+      await p.settle();
+      expect(p.fetched, name).toHaveLength(asked);
+      expect(p.fetched.filter((u) => u === OWN), name).toHaveLength(1);
+      expect(p.timers, name).toHaveLength(0);
+      expect(p.html(), name).toBeNull();
+      expect(p.events, name).toEqual([]);
+      expect([p.loading.hidden, p.nojs.hidden, p.error.hidden], name).toEqual([true, true, false]);
+    }
+  });
+
+  it("viafrei-web#287: a 5xx after the new query is asked again with the new query, and a 403 then is final", async () => {
+    const p = page([{ status: 403 }, { status: 503 }, { status: 403 }], { documents: [{ status: 200, body: documentOf(FRESH) }] });
+    await p.settle();
+    expect(p.timers).toHaveLength(1);
+    p.timers[0]!();
+    await p.settle();
+    expect(p.fetched).toEqual([`${PLACE_CARDS_LATER_PATH}?${STALE}`, OWN, `${PLACE_CARDS_LATER_PATH}?${FRESH}`, `${PLACE_CARDS_LATER_PATH}?${FRESH}`]);
+    expect(p.html()).toBeNull();
+    expect([p.loading.hidden, p.nojs.hidden, p.error.hidden]).toEqual([true, true, false]);
   });
 });

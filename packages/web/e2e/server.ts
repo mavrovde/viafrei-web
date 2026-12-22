@@ -21,6 +21,12 @@ const NO_MCP = "http://127.0.0.1:9/mcp";
  * inside the wait; a suite may still pass its own value.
  */
 const WARM_READY_MS = "3000";
+/**
+ * The key a test's shell signs its card queries with (`WEB_FRAGMENT_KEY`, `lib/fragment-token.ts`, viafrei-web#287):
+ * a fixed test value, named here so every suite's shell starts (the server refuses to start without one while the
+ * cards are left to the browser) and a test can sign or check a query itself. A suite may pass its own.
+ */
+export const TEST_FRAGMENT_KEY = "7e57".repeat(16);
 
 export async function startShell(port: number, env: Readonly<Record<string, string>>): Promise<ChildProcess> {
   if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing — run \`npm run web:build\` first; this suite refuses to pass on nothing`);
@@ -29,7 +35,7 @@ export async function startShell(port: number, env: Readonly<Record<string, stri
   // Lighthouse gate pages with no CSS and the gate reported a11y 91 about a build it never loaded. Refuse.
   if (await answers(port)) throw new Error(`port ${port} is already in use by another process — stop it first; this suite will not judge a server it did not start`);
   const child = spawn(process.execPath, [ENTRY], {
-    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", WEB_MCP_URL: NO_MCP, WEB_SITEMAP_WARM_READY_MS: WARM_READY_MS, ...env },
+    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", WEB_MCP_URL: NO_MCP, WEB_SITEMAP_WARM_READY_MS: WARM_READY_MS, WEB_FRAGMENT_KEY: TEST_FRAGMENT_KEY, ...env },
     stdio: "ignore",
   });
   const until = Date.now() + 10_000;
