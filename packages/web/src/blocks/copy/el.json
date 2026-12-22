@@ -845,7 +845,12 @@
       "at": "στο {where}",
       "via": "συνιστάται μέσω {via}",
       "notOurs": "Σύσταση της Autobahn GmbH, όχι διαδρομή της ViaFrei.",
-      "stale": "Η καθοδήγηση κυκλοφορίας της Autobahn GmbH (στρατηγική δρομολόγηση) δεν είναι επίκαιρη (κατάσταση {t}), γι' αυτό δεν αναφέρεται τίποτα εδώ."
+      "stale": "Μη επίκαιρη πηγή: {source}, κατάσταση {t}. Οι συστάσεις αυτής της πηγής δεν αναφέρονται εδώ.",
+      "ni": {
+        "head": "Συστάσεις παράκαμψης της Niedersächsische Landesbehörde für Straßenbau und Verkehr (στρατηγική δρομολόγηση)",
+        "guidanceHead": "Καθοδήγηση κυκλοφορίας της Niedersächsische Landesbehörde für Straßenbau und Verkehr (στρατηγική δρομολόγηση)",
+        "notOurs": "Σύσταση της Niedersächsische Landesbehörde für Straßenbau und Verkehr, όχι διαδρομή της ViaFrei."
+      }
     },
     "jam": {
       "growing": "μεγαλώνει (πριν από {m} min: {was})",

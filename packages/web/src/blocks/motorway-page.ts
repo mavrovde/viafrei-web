@@ -1121,8 +1121,8 @@ function listsHtml(lang: Lang, road: string, cards: readonly string[], checkedAt
 /** The strategies the conditions state in force, as the detours card's block; null when there is nothing to say of them. */
 function switchedOf(lang: Lang, cond: BlockRead, now: Date): SwitchedBlock | null {
   const s = conditionStrategies(cond.data, now);
-  const html = strategiesHtml(lang, s, now, false);
-  return html === "" ? null : { n: s.rows.length, html: html + strategyCredits(lang, cond, s), fresh: freshHtml(lang, cond, now) };
+  const html = strategiesHtml(lang, s, cond, now, false);
+  return html === "" ? null : { n: s.rows.length, html: html + strategyCredits(lang, cond, s) };
 }
 
 /** An interchange's one address (#1110 item 1): the point GET /v1/motorways/{road}/exits/{exitId} names first, and the interchange's name. */

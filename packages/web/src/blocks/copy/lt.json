@@ -894,7 +894,12 @@
       "at": "ties {where}",
       "via": "rekomenduojama per {via}",
       "notOurs": "Autobahn GmbH rekomendacija, ne ViaFrei maršrutas.",
-      "stale": "Autobahn GmbH eismo valdymas (strateginis maršrutizavimas) nėra aktualus (būsena {t}), todėl čia nieko nenurodoma."
+      "stale": "Neaktualu: {source}, būsena {t}. Šio šaltinio rekomendacijos čia nenurodomos.",
+      "ni": {
+        "head": "Niedersächsische Landesbehörde für Straßenbau und Verkehr apvažiavimo rekomendacijos (strateginis maršrutizavimas)",
+        "guidanceHead": "Niedersächsische Landesbehörde für Straßenbau und Verkehr eismo valdymas (strateginis maršrutizavimas)",
+        "notOurs": "Niedersächsische Landesbehörde für Straßenbau und Verkehr rekomendacija, ne ViaFrei maršrutas."
+      }
     },
     "jam": {
       "growing": "ilgėja (prieš {m} min.: {was})",

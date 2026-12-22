@@ -899,7 +899,12 @@
       "at": "przy {where}",
       "via": "zalecany przez {via}",
       "notOurs": "Zalecenie Autobahn GmbH, nie trasa ViaFrei.",
-      "stale": "Sterowanie ruchem Autobahn GmbH (routing strategiczny) nie jest aktualne (stan {t}), dlatego nic tu nie podajemy."
+      "stale": "Nieaktualne: {source}, stan {t}. Zaleceń z tego źródła tu nie podajemy.",
+      "ni": {
+        "head": "Zalecenia objazdów Niedersächsische Landesbehörde für Straßenbau und Verkehr (routing strategiczny)",
+        "guidanceHead": "Sterowanie ruchem Niedersächsische Landesbehörde für Straßenbau und Verkehr (routing strategiczny)",
+        "notOurs": "Zalecenie Niedersächsische Landesbehörde für Straßenbau und Verkehr, nie trasa ViaFrei."
+      }
     },
     "jam": {
       "growing": "rośnie ({was} {m} min temu)",

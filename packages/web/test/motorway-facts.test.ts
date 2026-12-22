@@ -13,6 +13,7 @@ import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
 import { CHARGING_SITES_MAX, chargingGapHtml, longestGapOf } from "../src/blocks/motorway-charging-gap.js";
 import { jamHtml } from "../src/blocks/motorway-jam.js";
+import { strategiesHtml, strategiesOf } from "../src/blocks/motorway-strategies.js";
 import { measuredFamilies, measuredHtml, measuredOf } from "../src/blocks/motorway-measured.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
@@ -44,7 +45,7 @@ async function pageOf(lang: Lang, edit: (e: Env) => void = () => undefined, o: {
   edit(e);
   const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(e), ...o.respond } });
   mocks.push(m);
-  const r = await fetchMotorwayPageFromApi(lang, "A3", createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), o.segment === undefined ? {} : { segment: o.segment, indexed: true }, () => NOW);
+  const r = await fetchMotorwayPageFromApi(lang, "A3", createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), o.segment === undefined ? {} : { segment: o.segment, verdict: "listed" }, () => NOW);
   if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
   return { html: r.html, asked: m.calls.map((c) => c.operationId) };
 }
@@ -126,8 +127,73 @@ describe("the operator's switched strategies", () => {
   it("an ended strategy is not shown; a source not current is said with its last check", async () => {
     expect(card((await pageOf("de", withRows([row({ until: "2026-12-01T18:00:00Z" })]))).html)).not.toContain("strategisches Routing");
     const stale = card((await pageOf("de", withRows([], [{ sourceFamily: "routing_bab", lastChecked: "2026-12-01T10:00:00Z" }]))).html);
-    expect(stale).toContain("ist nicht aktuell (Stand 11:00)");
+    expect(stale).toContain('Nicht aktuell: <span translate="no">Strategisches Routing (Autobahn GmbH)</span>, Stand 11:00.');
     expect(stale).not.toContain("motorway__detours");
+  });
+
+  it("each of the three sources stands under its own publisher, in the head, the line and the note; an unknown one shows nothing", async () => {
+    const AUTHORITY = "Niedersächsischen Landesbehörde für Straßenbau und Verkehr";
+    const cases = [
+      ["routing_bab", "der Autobahn GmbH", "Strategisches Routing (Autobahn GmbH)"],
+      ["routing_bayern", "der Autobahn GmbH", "Strategisches Routing Bayern (Autobahn GmbH)"],
+      ["routing_dvl_ni", `der ${AUTHORITY}`, "Verkehrsstrategien Niedersachsen (Niedersächsische Landesbehörde für Straßenbau und Verkehr)"],
+    ] as const;
+    for (const [family, by, name] of cases) {
+      const c = card((await pageOf("de", (e) => {
+        withRows([row({ sourceFamily: family })])(e);
+        e.meta.attribution.push({ ...BAB, family, text: `Nennung ${family}` });
+      })).html);
+      expect(c, family).toContain(`Umleitungsempfehlungen ${by} (`);
+      expect(c, family).toContain(`Empfehlung ${by}, keine`);
+      if (family !== "routing_bab") expect(c, family).toContain(`Nennung ${family}`);
+      if (family === "routing_dvl_ni") expect(c.slice(c.indexOf("Umleitungsempfehlungen"))).not.toContain("Autobahn GmbH");
+      const guided = card((await pageOf("de", withRows([row({ sourceFamily: family, kind: "guidance" })]))).html);
+      expect(guided, family).toContain(`Verkehrslenkung ${by} (`);
+      expect(card((await pageOf("de", withRows([], [{ sourceFamily: family, lastChecked: "2026-12-01T10:00:00Z" }]))).html), family).toContain(`>${name}<`);
+    }
+    for (const family of ["routing_neu", "bw_bedarfsumleitungen"]) {
+      const none = (await pageOf("de", withRows([row({ sourceFamily: family })], [{ sourceFamily: family, lastChecked: "2026-12-01T10:00:00Z" }]))).html;
+      expect(none, family).not.toContain("motorway__detours");
+      expect(card(none), family).not.toContain("Nicht aktuell");
+    }
+  });
+
+  it("names the authority, never the Autobahn GmbH, for its strategies in every language", () => {
+    const r = { data: {}, meta: { ...recorded().meta, attribution: [], notesByFamily: {} }, heldMs: 0, stale: false } as unknown as BlockRead;
+    for (const lang of LIVE_LANGS) {
+      for (const kind of ["detour", "guidance"]) {
+        const html = strategiesHtml(lang, strategiesOf([row({ sourceFamily: "routing_dvl_ni", kind })], [], NOW), r, NOW, false);
+        expect(html.match(/Landesbehörde für Straßenbau und Verkehr/gu), lang).toHaveLength(2);
+        expect(html, lang).not.toContain("Autobahn GmbH");
+      }
+      const old = strategiesHtml(lang, strategiesOf([], [{ sourceFamily: "routing_dvl_ni", lastChecked: "2026-12-01T10:00:00Z" }], NOW), r, NOW, false);
+      expect(old, lang).toContain("Verkehrsstrategien Niedersachsen (Niedersächsische Landesbehörde für Straßenbau und Verkehr)");
+      expect(old, lang).toMatch(/11[.:]00/u);
+    }
+  });
+
+  it("one old source beside a current one: the old one is named, its own rows left out, the current one's stand", async () => {
+    const old = [{ sourceFamily: "routing_bayern", lastChecked: "2026-12-01T10:00:00Z" }];
+    const { html } = await pageOf("de", withRows([row(), row({ sourceFamily: "routing_bayern", id: "by#1", via: "A92" })], old));
+    const li = texts(html, "#mwk-detours .motorway__detours li");
+    expect(li).toHaveLength(1);
+    expect(li[0]).toContain("A45");
+    const c = card(html);
+    expect(c).toContain('Nicht aktuell: <span translate="no">Strategisches Routing Bayern (Autobahn GmbH)</span>, Stand 11:00. Empfehlungen dieser Quelle werden hier nicht genannt.');
+    expect(c.match(/Nicht aktuell:/gu)).toHaveLength(1);
+  });
+
+  it("carry their own source's time, with the along read and without it", async () => {
+    const fresh = (e: Env): void => {
+      withRows([row()])(e);
+      (e.meta["freshness"] as Json[]).push({ family: "routing_bab", dataAsOf: "2026-12-01T17:22:00Z", ageS: 1, staleAfterS: 9000, stale: false, lastCheckedAt: "2026-12-01T17:22:00Z" });
+    };
+    for (const respond of [{}, { listMotorwayAlong: () => problem(503, "unavailable") }]) {
+      const c = card((await pageOf("de", fresh, { respond })).html);
+      const head = c.slice(c.indexOf("Umleitungsempfehlungen"), c.indexOf("motorway__detours"));
+      expect(head).toContain("fresh__t");
+      expect(head).toContain("18:22");
+    }
   });
 
   it("stand without the along read, never on an exit's page, and fold past the first page", async () => {
@@ -152,7 +218,8 @@ describe("the operator's switched strategies", () => {
     expect(li[0]).toMatch(/^A3 · geschaltet bis 23:00/u);
     expect(html).toContain("Strategisches Routing: Die Autobahn GmbH");
     // the plans' own source is no strategy source: its last check is not said as one
-    expect(html).not.toContain("strategisches Routing) ist nicht aktuell");
+    expect(html).not.toContain("Nicht aktuell: ");
+    expect(html.slice(html.indexOf("Umleitungsempfehlungen"), html.indexOf("motorway__detours"))).toContain("fresh__t");
     expect(of(true)).not.toContain("geschaltet bis");
   });
 });

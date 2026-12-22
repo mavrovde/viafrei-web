@@ -845,7 +845,12 @@
       "at": "itt: {where}",
       "via": "ajánlott útvonal: {via}",
       "notOurs": "Az Autobahn GmbH ajánlása, nem a ViaFrei útvonala.",
-      "stale": "Az Autobahn GmbH forgalomirányítása (stratégiai útvonalirányítás) nem aktuális (állapot: {t}), ezért itt semmit sem adunk meg."
+      "stale": "Nem aktuális: {source}, állapot: {t}. E forrás ajánlásait itt nem adjuk meg.",
+      "ni": {
+        "head": "A Niedersächsische Landesbehörde für Straßenbau und Verkehr terelési ajánlásai (stratégiai útvonalirányítás)",
+        "guidanceHead": "A Niedersächsische Landesbehörde für Straßenbau und Verkehr forgalomirányítása (stratégiai útvonalirányítás)",
+        "notOurs": "A Niedersächsische Landesbehörde für Straßenbau und Verkehr ajánlása, nem a ViaFrei útvonala."
+      }
     },
     "jam": {
       "growing": "növekszik ({m} perce: {was})",

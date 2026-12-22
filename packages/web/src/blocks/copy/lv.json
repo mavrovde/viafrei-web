@@ -872,7 +872,12 @@
       "at": "pie {where}",
       "via": "ieteicams pa {via}",
       "notOurs": "Autobahn GmbH ieteikums, nevis ViaFrei maršruts.",
-      "stale": "Autobahn GmbH satiksmes vadība (stratēģiskā maršrutēšana) nav aktuāla (stāvoklis {t}), tāpēc šeit nekas netiek norādīts."
+      "stale": "Nav aktuāls: {source}, stāvoklis {t}. Šī avota ieteikumi šeit netiek norādīti.",
+      "ni": {
+        "head": "Niedersächsische Landesbehörde für Straßenbau und Verkehr apbraucamo ceļu ieteikumi (stratēģiskā maršrutēšana)",
+        "guidanceHead": "Niedersächsische Landesbehörde für Straßenbau und Verkehr satiksmes vadība (stratēģiskā maršrutēšana)",
+        "notOurs": "Niedersächsische Landesbehörde für Straßenbau und Verkehr ieteikums, nevis ViaFrei maršruts."
+      }
     },
     "jam": {
       "growing": "pieaug (pirms {m} min: {was})",

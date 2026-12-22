@@ -845,7 +845,12 @@
       "at": "при {where}",
       "via": "препоръчано през {via}",
       "notOurs": "Препоръка на Autobahn GmbH, а не маршрут на ViaFrei.",
-      "stale": "Управлението на движението от Autobahn GmbH (стратегическо маршрутизиране) не е актуално (към {t}), затова тук не се посочва нищо."
+      "stale": "Не е актуално: {source}, към {t}. Препоръките от този източник не се посочват тук.",
+      "ni": {
+        "head": "Препоръки за обходни маршрути на Niedersächsische Landesbehörde für Straßenbau und Verkehr (стратегическо маршрутизиране)",
+        "guidanceHead": "Управление на движението от Niedersächsische Landesbehörde für Straßenbau und Verkehr (стратегическо маршрутизиране)",
+        "notOurs": "Препоръка на Niedersächsische Landesbehörde für Straßenbau und Verkehr, а не маршрут на ViaFrei."
+      }
     },
     "jam": {
       "growing": "нараства (преди {m} мин: {was})",

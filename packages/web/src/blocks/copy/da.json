@@ -845,7 +845,12 @@
       "at": "ved {where}",
       "via": "anbefalet via {via}",
       "notOurs": "Autobahn GmbH's anbefaling, ikke en rute fra ViaFrei.",
-      "stale": "Autobahn GmbH's trafikstyring (strategisk routing) er ikke aktuel (status {t}), så intet nævnes her."
+      "stale": "Ikke aktuel: {source}, status {t}. Anbefalinger fra denne kilde nævnes ikke her.",
+      "ni": {
+        "head": "Omkørselsanbefalinger fra Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategisk routing)",
+        "guidanceHead": "Trafikstyring fra Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategisk routing)",
+        "notOurs": "Anbefaling fra Niedersächsische Landesbehörde für Straßenbau und Verkehr, ikke en rute fra ViaFrei."
+      }
     },
     "jam": {
       "growing": "vokser (for {m} min. siden: {was})",

@@ -845,7 +845,12 @@
       "at": "bij {where}",
       "via": "aanbevolen via {via}",
       "notOurs": "Advies van de Autobahn GmbH, geen route van ViaFrei.",
-      "stale": "De verkeersgeleiding van de Autobahn GmbH (strategische routering) is niet actueel (stand {t}); daarom wordt hier niets genoemd."
+      "stale": "Niet actueel: {source}, stand {t}. Adviezen van deze bron worden hier niet genoemd.",
+      "ni": {
+        "head": "Omleidingsadviezen van de Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategische routering)",
+        "guidanceHead": "Verkeersgeleiding van de Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategische routering)",
+        "notOurs": "Advies van de Niedersächsische Landesbehörde für Straßenbau und Verkehr, geen route van ViaFrei."
+      }
     },
     "jam": {
       "growing": "groeit ({m} min geleden: {was})",

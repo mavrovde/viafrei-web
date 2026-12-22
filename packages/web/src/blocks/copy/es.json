@@ -845,7 +845,12 @@
       "at": "en {where}",
       "via": "recomendado por {via}",
       "notOurs": "Recomendación de la Autobahn GmbH, no una ruta de ViaFrei.",
-      "stale": "El guiado del tráfico de la Autobahn GmbH (enrutamiento estratégico) no está actualizado (estado {t}), por lo que aquí no se indica nada."
+      "stale": "No actualizado: {source}, estado {t}. Las recomendaciones de esta fuente no se indican aquí.",
+      "ni": {
+        "head": "Recomendaciones de desvío de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (enrutamiento estratégico)",
+        "guidanceHead": "Guiado del tráfico de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (enrutamiento estratégico)",
+        "notOurs": "Recomendación de la Niedersächsische Landesbehörde für Straßenbau und Verkehr, no una ruta de ViaFrei."
+      }
     },
     "jam": {
       "growing": "creciendo (hace {m} min: {was})",

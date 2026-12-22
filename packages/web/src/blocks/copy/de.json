@@ -845,7 +845,12 @@
       "at": "bei {where}",
       "via": "empfohlen über {via}",
       "notOurs": "Empfehlung der Autobahn GmbH, keine Routenempfehlung von ViaFrei.",
-      "stale": "Die Verkehrslenkung der Autobahn GmbH (strategisches Routing) ist nicht aktuell (Stand {t}); eine Empfehlung wird hier deshalb nicht genannt."
+      "stale": "Nicht aktuell: {source}, Stand {t}. Empfehlungen dieser Quelle werden hier nicht genannt.",
+      "ni": {
+        "head": "Umleitungsempfehlungen der Niedersächsischen Landesbehörde für Straßenbau und Verkehr (strategisches Routing)",
+        "guidanceHead": "Verkehrslenkung der Niedersächsischen Landesbehörde für Straßenbau und Verkehr (strategisches Routing)",
+        "notOurs": "Empfehlung der Niedersächsischen Landesbehörde für Straßenbau und Verkehr, keine Routenempfehlung von ViaFrei."
+      }
     },
     "jam": {
       "growing": "wächst (vor {m} Min.: {was})",

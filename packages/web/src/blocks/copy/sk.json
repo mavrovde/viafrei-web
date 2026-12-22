@@ -894,7 +894,12 @@
       "at": "pri {where}",
       "via": "odporúčané cez {via}",
       "notOurs": "Odporúčanie Autobahn GmbH, nie trasa ViaFrei.",
-      "stale": "Riadenie dopravy Autobahn GmbH (strategické smerovanie) nie je aktuálne (stav {t}), preto tu nič neuvádzame."
+      "stale": "Nie je aktuálne: {source}, stav {t}. Odporúčania z tohto zdroja tu neuvádzame.",
+      "ni": {
+        "head": "Odporúčania obchádzok Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategické smerovanie)",
+        "guidanceHead": "Riadenie dopravy Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategické smerovanie)",
+        "notOurs": "Odporúčanie Niedersächsische Landesbehörde für Straßenbau und Verkehr, nie trasa ViaFrei."
+      }
     },
     "jam": {
       "growing": "rastie (pred {m} min: {was})",

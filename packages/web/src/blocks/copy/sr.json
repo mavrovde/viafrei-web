@@ -872,7 +872,12 @@
       "at": "код {where}",
       "via": "препоручено преко {via}",
       "notOurs": "Препорука Autobahn GmbH, а не рута ViaFrei.",
-      "stale": "Управљање саобраћајем Autobahn GmbH (стратешко усмеравање) није ажурно (стање {t}), па се овде ништа не наводи."
+      "stale": "Није ажурно: {source}, стање {t}. Препоруке из овог извора се овде не наводе.",
+      "ni": {
+        "head": "Препоруке обиласка Niedersächsische Landesbehörde für Straßenbau und Verkehr (стратешко усмеравање)",
+        "guidanceHead": "Управљање саобраћајем Niedersächsische Landesbehörde für Straßenbau und Verkehr (стратешко усмеравање)",
+        "notOurs": "Препорука Niedersächsische Landesbehörde für Straßenbau und Verkehr, а не рута ViaFrei."
+      }
     },
     "jam": {
       "growing": "расте (пре {m} min: {was})",

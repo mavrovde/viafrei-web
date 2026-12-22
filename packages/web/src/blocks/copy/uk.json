@@ -899,7 +899,12 @@
       "at": "біля {where}",
       "via": "рекомендовано через {via}",
       "notOurs": "Рекомендація Autobahn GmbH, а не маршрут ViaFrei.",
-      "stale": "Керування рухом від Autobahn GmbH (стратегічна маршрутизація) не актуальне (станом на {t}), тому тут нічого не наведено."
+      "stale": "Не актуально: {source}, станом на {t}. Рекомендації цього джерела тут не наведено.",
+      "ni": {
+        "head": "Рекомендації об'їзду від Niedersächsische Landesbehörde für Straßenbau und Verkehr (стратегічна маршрутизація)",
+        "guidanceHead": "Керування рухом від Niedersächsische Landesbehörde für Straßenbau und Verkehr (стратегічна маршрутизація)",
+        "notOurs": "Рекомендація Niedersächsische Landesbehörde für Straßenbau und Verkehr, а не маршрут ViaFrei."
+      }
     },
     "jam": {
       "growing": "зростає ({m} хв тому: {was})",

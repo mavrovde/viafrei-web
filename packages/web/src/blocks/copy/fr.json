@@ -845,7 +845,12 @@
       "at": "à {where}",
       "via": "itinéraire recommandé par {via}",
       "notOurs": "Recommandation de l'Autobahn GmbH, pas un itinéraire de ViaFrei.",
-      "stale": "Le guidage du trafic de l'Autobahn GmbH (routage stratégique) n'est pas à jour (état {t}) ; rien n'est donc indiqué ici."
+      "stale": "Pas à jour : {source}, état {t}. Les recommandations de cette source ne sont pas indiquées ici.",
+      "ni": {
+        "head": "Recommandations de déviation de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (routage stratégique)",
+        "guidanceHead": "Guidage du trafic de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (routage stratégique)",
+        "notOurs": "Recommandation de la Niedersächsische Landesbehörde für Straßenbau und Verkehr, pas un itinéraire de ViaFrei."
+      }
     },
     "jam": {
       "growing": "s’allonge ({was} il y a {m} min)",

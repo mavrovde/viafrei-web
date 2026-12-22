@@ -239,8 +239,8 @@ export function bridgesCard(lang: Lang, r: BlockRead | null, now: Date): string 
 // Detours
 // ---------------------------------------------------------------------------
 
-/** The operator's switched strategies as the detours card holds them: how many, their list with its credits, their answer's freshness. */
-export type SwitchedBlock = { readonly n: number; readonly html: string; readonly fresh: string };
+/** The operator's switched strategies as the detours card holds them: how many, and their lists, each with its source's own time and credit. */
+export type SwitchedBlock = { readonly n: number; readonly html: string };
 
 /** One standing detour's end, linked to its junction's route row when the answer places it there. */
 function standingEnd(no: unknown, name: unknown, j: AlongJunction | null): string {
@@ -257,7 +257,7 @@ function standingEnd(no: unknown, name: unknown, j: AlongJunction | null): strin
  */
 export function detoursCard(lang: Lang, r: BlockRead | null, now: Date, switched: SwitchedBlock | null = null): string {
   const p = partOf(r, "detours");
-  if (r === null || p === null || withheld(p) || failed(p)) return switched === null ? "" : cardHtml(lang, "detours", BLOCKS_COPY[lang].mw.cards.kind.detours, switched.n, switched.fresh, switched.html);
+  if (r === null || p === null || withheld(p) || failed(p)) return switched === null ? "" : cardHtml(lang, "detours", BLOCKS_COPY[lang].mw.cards.kind.detours, switched.n, "", switched.html);
   const c = BLOCKS_COPY[lang].mw;
   const d = c.detours;
   const messages = partOf(r, "messages");

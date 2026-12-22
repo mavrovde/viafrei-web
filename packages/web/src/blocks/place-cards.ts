@@ -1636,7 +1636,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   // the operator's switched strategies on the motorways listed (`motorways[].plans`), each line naming its motorway; an
   // old answer states none as in force
   const switched = r.stale ? NO_STRATEGIES : nearbyStrategies(rowsOfMw, now);
-  const strategies = strategiesHtml(lang, switched, now, true);
+  const strategies = strategiesHtml(lang, switched, r, now, true);
   const strategyBlock = strategies === "" ? "" : `<div class="pcard__near">${strategies}</div>`;
   const strategyRows = [...strategyFamilies(switched)].map((sourceFamily) => ({ sourceFamily }));
   const foot = (rows: readonly unknown[]): string => sourcesFoot(lang, footLines(lang, r, [...rows, ...strategyRows]) + nearFoot);

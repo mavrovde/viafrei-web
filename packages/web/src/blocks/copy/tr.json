@@ -845,7 +845,12 @@
       "at": "konum: {where}",
       "via": "önerilen güzergâh: {via}",
       "notOurs": "Autobahn GmbH'nin önerisidir, ViaFrei'nin bir rotası değildir.",
-      "stale": "Autobahn GmbH'nin trafik yönlendirmesi (stratejik yönlendirme) güncel değil (durum: {t}); bu nedenle burada hiçbir şey verilmiyor."
+      "stale": "Güncel değil: {source}, durum: {t}. Bu kaynağın önerileri burada verilmiyor.",
+      "ni": {
+        "head": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in sapma önerileri (stratejik yönlendirme)",
+        "guidanceHead": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in trafik yönlendirmesi (stratejik yönlendirme)",
+        "notOurs": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in önerisidir, ViaFrei'nin bir rotası değildir."
+      }
     },
     "jam": {
       "growing": "büyüyor ({m} dk önce: {was})",

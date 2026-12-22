@@ -872,7 +872,12 @@
       "at": "kod {where}",
       "via": "preporučeno preko {via}",
       "notOurs": "Preporuka Autobahn GmbH, a ne ruta ViaFrei.",
-      "stale": "Vođenje prometa Autobahn GmbH (strateško usmjeravanje) nije ažurno (stanje {t}), pa se ovdje ništa ne navodi."
+      "stale": "Nije ažurno: {source}, stanje {t}. Preporuke iz ovog izvora ovdje se ne navode.",
+      "ni": {
+        "head": "Preporuke obilaska Niedersächsische Landesbehörde für Straßenbau und Verkehr (strateško usmjeravanje)",
+        "guidanceHead": "Vođenje prometa Niedersächsische Landesbehörde für Straßenbau und Verkehr (strateško usmjeravanje)",
+        "notOurs": "Preporuka Niedersächsische Landesbehörde für Straßenbau und Verkehr, a ne ruta ViaFrei."
+      }
     },
     "jam": {
       "growing": "raste (prije {m} min: {was})",
