@@ -184,14 +184,11 @@
       "warning": "Uyarı"
     },
     "seo": {
-      "title": "{road} Almanya: trafik, yol çalışması, harita – ViaFrei",
-      "endsLands": "{road} otoyolu, Almanya: canlı sıkışıklık, kapanmalar ve yol çalışmaları haritada, planlanan kapanmalar, otoparklar, şarj istasyonları.",
       "plain": "{road} otoyolu, Almanya: canlı sıkışıklık, kapanmalar ve yol çalışmaları haritada, planlanan kapanmalar, otoparklar, şarj istasyonları.",
       "now": "{road} otoyolunda şu anda bildirilen: {counts} ({stand}).",
       "quiet": "{road} otoyolunda şu anda bildirilen bir şey yok ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: trafik, yol çalışması, kapanma şimdi – ViaFrei",
       "plain": "{road} {exit}: bu kavşaktaki kapanmalar, sıkışıklıklar ve yol çalışmaları, otoyol işletmecisinden canlı.",
       "introNow": "{junction} ({road}) – şu an bildirilen: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – şu an bildirilen bir şey yok ({stand}).",
@@ -1717,9 +1714,6 @@
     "unavailable": "Trafik bildirimleri şu anda okunamadı."
   },
   "energy": {
-    "chargingTitle": "{name}, {town}: şarj istasyonu",
-    "chargingTitleNoTown": "{name}: şarj istasyonu",
-    "chargingDescription": "Şarj istasyonu {name}, {address}: her şarj noktası fişi ve gücüyle ve, işletmecinin yayımladığı yerde, durumuyla.",
     "chargingLead": "Her şarj noktasıyla şarj istasyonu: fiş, güç ve işletmecinin yayımladığı ölçüde durum.",
     "address": "Adres",
     "operator": "İşletmeci",
@@ -1739,9 +1733,6 @@
     "staleOnly": "{t} tarihli durum — güncel olmayabilir",
     "type2": "Tip 2",
     "stand": "{t} itibarıyla",
-    "fuelTitle": "{name}, {town}: akaryakıt istasyonu",
-    "fuelTitleNoTown": "{name}: akaryakıt istasyonu",
-    "fuelDescription": "Akaryakıt istasyonu {name}, {address}: adres, saatiyle son bildirilen akaryakıt fiyatları, yakındaki şarj istasyonları ve otoyol kavşağı.",
     "fuelLead": "Adresi, son bildirilen fiyatları ve yakınındakilerle akaryakıt istasyonu.",
     "prices": "Akaryakıt fiyatları",
     "loading": "Fiyatlar yükleniyor …",
@@ -1891,5 +1882,97 @@
     "queued": "Fiyat isteğiniz kuyrukta {n}. sırada ve yaklaşık {t} içinde gönderilecek – sağlayıcı dakikada bir isteğe izin veriyor.",
     "unavailable": "Fiyatlar şu anda yeniden sorulamadı. Burada saatiyle birlikte bilinen son fiyat var.",
     "paused": "Canlı güncelleme duraklatıldı: canlı güncellemeler için sorgu bütçemiz tükendi. Burada son kaydedilen fiyatlar, her biri kendi saatiyle yer alıyor."
+  },
+  "heads": {
+    "exit": {
+      "exit": "{name} çıkışı",
+      "interchange": "{name} kavşağı",
+      "triangle": "{name} kavşağı",
+      "titles": [
+        "{s}: kapanma, trafik, yol çalışması şimdi",
+        "{s}: kapanma, yol çalışması şimdi",
+        "{s}: kapanma şimdi"
+      ],
+      "between": "{a} ile {b} arasında",
+      "beside": "komşu: {a}",
+      "description": "{s}: her yönde kapanmalar, trafik ve yol çalışmaları{more}.",
+      "more": ", ayrıca varsa yakında yakıt, şarj ve otopark"
+    },
+    "autobahn": {
+      "title": "{road} trafik şimdi: kapanma, yol çalışması",
+      "named": "{road} otoyolu",
+      "description": "{s}: her yönde trafik sıkışıklığı, kapanmalar ve yol çalışmaları{more}.",
+      "more": ", ayrıca kayıtlıysa dinlenme tesisleri, şarj ve otopark"
+    },
+    "place": {
+      "description": "{place}: şehirde ve çevresinde bildirilen yol kapanmaları, yol çalışmaları ve trafik{more}.",
+      "more": ", ayrıca yakında yakıt, şarj, otopark ve istasyonlar"
+    },
+    "road": {
+      "description": "{s}: bu {cls} kapalı mı ve nerede, başlangıcı ve bildirildiyse bitişiyle, ayrıca yol çalışmaları ve etkilenen yerler.",
+      "B": "federal yol",
+      "L": "eyalet yolu",
+      "S": "eyalet yolu"
+    },
+    "charging": {
+      "named": "{name} şarj istasyonu",
+      "noun": "Şarj istasyonu",
+      "descNamed": "{name} şarj istasyonu",
+      "descNoun": "Şarj istasyonu",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{kw} değerine kadar {charge}, soketler: {plugs}.",
+      "powerPlugsMany": "{kw} değerine kadar {charge}, soketler: {plugs}.",
+      "power": "{kw} değerine kadar {charge}.",
+      "plugs": "{plugs} soketle şarj.",
+      "plugsMany": "{plugs} soketlerle şarj.",
+      "none": "şarj istasyonunun konumu ve bilgileri tek bakışta.",
+      "slow": "şarj",
+      "fast": "hızlı şarj",
+      "and": ", ",
+      "more": "Adres, işletmeci ve şarj noktalarının bilgileriyle.",
+      "moreNoOperator": "Adres ve şarj noktalarının bilgileriyle.",
+      "moreNoAddress": "İşletmeci ve şarj noktalarının bilgileriyle.",
+      "moreNoAddressNoOperator": "Her şarj noktasının bilgileri, gücü ve soketleriyle."
+    },
+    "station": {
+      "named": "{name} istasyonu",
+      "titles": [
+        "{s}: kalkışlar, peronlar, adres",
+        "{s}: kalkışlar, peronlar",
+        "{s}: kalkışlar"
+      ],
+      "offerLifts": "peronlu kalkış ve varışlar, aksaklıklar, olanaklar, çevre ve varsa asansörler",
+      "offer": "peronlu kalkış ve varışlar, aksaklıklar, olanaklar ve çevre"
+    },
+    "stop": {
+      "titles": [
+        "{s}: kalkışlar, hatlar, aksaklıklar",
+        "{s}: kalkışlar, hatlar",
+        "{s}: kalkışlar"
+      ],
+      "near": "{stop} durağı ({station} yakını)",
+      "alone": "{stop} durağı",
+      "offer": "hat ve yön bilgisiyle sonraki kalkışlar, aksaklık duyuruları ve istasyona yürüyüş yolu",
+      "offerShort": "hat ve yön bilgisiyle sonraki kalkışlar ve istasyona yürüyüş yolu"
+    },
+    "state": {
+      "titles": [
+        "{land} trafik şimdi: sıkışıklık, kapanma, otoyollar",
+        "{land} trafik şimdi: sıkışıklık, kapanma"
+      ],
+      "description": "{land}{cities} trafik durumu: otoyollarda sıkışıklık, kapanmalar ve yol çalışmaları, hava uyarıları, otobüs ve tren aksaklıkları.",
+      "cities": " ({list})",
+      "and": ", "
+    },
+    "fuel": {
+      "named": "{name} akaryakıt istasyonu",
+      "noun": "Akaryakıt istasyonu",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adres, saatiyle en son bildirilen akaryakıt fiyatları ve çevre.",
+      "offerShort": "saatiyle en son bildirilen akaryakıt fiyatları.",
+      "aroundClock": "24 saat açık."
+    }
   }
 }

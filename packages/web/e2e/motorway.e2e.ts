@@ -10,7 +10,6 @@ import { withPickMarker } from "../src/i18n/lang-redirect.js";
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { nowTitle, type NowKind } from "@viafrei/design";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { MCP_ENDPOINT } from "../src/site/endpoints.js";
 import { motorwayPath } from "../src/site/motorways.js";
@@ -54,11 +53,8 @@ describe("a motorway page (#715)", () => {
       expect(h1.length).toBe(1);
       expect(h1[0]).toContain("A7");
       // the <title> is the same words fitted (#1020 drops the brand first, then trailing items): a prefix of the h1
-      // … unless something is reported: then #1173's now-title, `A7: Sperrung heute – ViaFrei` (the h1 keeps the search phrase)
-      const decoded = title.replace(/&#39;/g, "'");
-      const kinds: readonly NowKind[] = ["closure", "jam", "disruption", "roadworks"];
-      const now = kinds.some((k) => nowTitle(lang, "A7", k) === decoded);
-      expect(now || h1[0]!.startsWith(title.replace(/\s[—–]\sViaFrei$/u, "").replace(/…$/u, "")), `${h1[0]!} | ${title}`).toBe(true);
+      // the title is evergreen whatever is reported (owner 2026-12-22): the road's search phrase, never a now-title
+      expect(title.replace(/&#39;/g, "'").startsWith("A7 "), `${h1[0]!} | ${title}`).toBe(true);
       const info = r.body.indexOf('class="motorway__counts"');
       const route = r.body.indexOf('class="motorway__junctions');
       const ask = r.body.indexOf('class="motorway__ask"');

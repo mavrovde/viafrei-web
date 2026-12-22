@@ -93,8 +93,10 @@ describe("a charging site's page from the API", () => {
   it("writes the main app's fragment: the head, the first block, every point, the facts, the sites around, the sources", async () => {
     const { html } = await page("de");
     const head = energyHeadOf(html, "charging", SLUG);
-    expect(head).toMatchObject({ h1: "Köln, Ludwigstr.", title: "TankE GmbH in Köln: Ladestation – ViaFrei", name: "TankE GmbH", street: "Ludwigstr. 6", postcode: "50667", city: "Köln" });
-    expect(head.description).toBe("Ladestation TankE GmbH, Ludwigstr. 6, 50667 Köln: jeder Ladepunkt mit Stecker und Leistung und, wo der Betreiber ihn veröffentlicht, sein Status.");
+    // SEO audit 2026-12-22: the site's own name tells it from the operator's other sites in the town
+    expect(head).toMatchObject({ h1: "Köln, Ludwigstr.", title: "TankE GmbH Ladestation Köln, [LIS-K] Ludwigstr. 6 – ViaFrei", name: "TankE GmbH", street: "Ludwigstr. 6", postcode: "50667", city: "Köln" });
+    // seo-heads-spec 2026-12-22: the operator, the own name, the address, then the static facts (the most any point gives, the plugs)
+    expect(head.description).toBe("TankE GmbH Ladesäule, [LIS-K] Ludwigstr. 6, 50667 Köln: Laden mit bis zu 22 kW, Stecker Typ 2. Mit Adresse, Betreiber und den Daten der Ladepunkte.");
     // both points stale: the lamp does not know, the line says no status, never free
     expect(first(html, "#energy-status")).not.toBeNull();
     expect(tx(html, ".energypage__who")).toBe("TankE GmbH");
@@ -271,7 +273,13 @@ describe("a site answer that does not hold, and a status from yesterday", () => 
     const { m, html } = await page("en", { getChargingSite: () => ok(s) });
     // no point, so neither the whereabouts nor the sites around are asked
     expect(m.calls.map((c) => c.operationId)).toEqual(["getChargingSite"]);
-    expect(energyHeadOf(html, "charging", SLUG)?.title).toBe(`${BLOCKS_COPY.en.energy.chargingTitleNoTown.replace("{name}", id)} – ViaFrei`);
+    const bare = energyHeadOf(html, "charging", SLUG);
+    // a row naming no one: the noun with the brand, never its id (review of #297)
+    expect(bare?.title).toBe(`${BLOCKS_COPY.en.heads.charging.noun} – ViaFrei`);
+    expect(`${bare?.title ?? ""} ${bare?.description ?? ""}`).not.toContain(id);
+    expect(id.length).toBeGreaterThan(40);
+    // no plug and no power held: the description promises neither
+    expect(bare?.description).toContain(BLOCKS_COPY.en.heads.charging.none);
     expect(first(html, ".energypage__who")).toBeNull();
     const rows = all(html, ".evpts tbody tr");
     expect(rows).toHaveLength(ENERGY_POINTS_SHOWN);

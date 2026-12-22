@@ -13,7 +13,7 @@ import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { aroundItemsOf, BOARD_SHOWN, renderStationPage, STATION_LIMITS, type StationReads } from "../src/blocks/station-page.js";
-import { liftPlaceFirst, stationNowOf } from "../src/lib/place-head.js";
+import { liftPlaceFirst } from "../src/lib/place-head.js";
 import { stationDepartures } from "../e2e/api-world-station.js";
 import { SETTING_SPECS } from "../src/lib/settings.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
@@ -132,7 +132,6 @@ describe("the station page from the API", () => {
     expect(one(lifted.first ?? "", ".statusline").attrs["class"]).toBe("statusline statusline--red");
     // the lifts card keeps the operator's condition note in view, so the block carries it and claims nothing to a snippet (today's `guardNow`)
     expect(text(one(lifted.first ?? "", ".pagefirst__lines"))).toMatch(/Kölner Verkehrs-Betriebe AG/u);
-    expect(stationNowOf(lifted.first)).toBeNull();
     // the recorded answer lists no platform and no alert: those chips count 0 and stand out of the row, as today's
     expect(all(lifted.first ?? "", ".jumps__chip").map((x) => x.attrs["href"])).toEqual(["#pcard-station-board", "#pcard-station-lifts"]);
     expect(text(one(a.html, ".stpage__kicker"))).toBe("Bahnhof · Bahnhofskategorie 1");

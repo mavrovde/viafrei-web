@@ -24,12 +24,10 @@ const holes = (x: string): string[] => [...x.matchAll(/\{(\w+)\}/gu)].map((m) =>
 const stringsOf = (v: unknown): string[] => (typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(stringsOf) : isPlural(v) ? Object.values(v) : []);
 
 /**
- * Placeholder exceptions, by key and language. `mw.seo.endsLands` is the motorway page's description naming its
- * two ends and the Länder it crosses: the main app's catalogue carries that sentence in German only; every other
- * language carries its plain description there (`{road}` alone), carried unchanged, and the extra values the page
- * fills are ignored by `fill`.
+ * Placeholder exceptions, by key and language: none since the heads specification of 2026-12-22 retired the German-only
+ * `mw.seo.endsLands` (every language's motorway head is `heads.autobahn`, with the same holes).
  */
-const HOLES_DIFFER: Readonly<Record<string, readonly Lang[]>> = { "mw.seo.endsLands": ["de"] };
+const HOLES_DIFFER: Readonly<Record<string, readonly Lang[]>> = {};
 /**
  * Empty-value exceptions. `state.alert.germanOnly` and `news.germanOnly` say "the publisher's own words are on the
  * German page"; on the German page that sentence has nothing to say, so German's is empty and the pages
@@ -99,8 +97,6 @@ describe("the blocks copy", () => {
     for (const [k, langs] of Object.entries(EMPTY_OK)) {
       for (const lang of LIVE_LANGS) expect(String(leaves(BLOCKS_COPY[lang]).get(k)) === "", `${lang} ${k}`).toBe(langs.includes(lang));
     }
-    // German's ends-and-Länder sentence names what the page fills
-    expect(holes(BLOCKS_COPY.de.mw.seo.endsLands)).toEqual(["a", "b", "lands", "road"]);
   });
 
   it.each([...LIVE_LANGS])("%s: every counted word has exactly the plural forms its language selects for a whole number", (lang: Lang) => {

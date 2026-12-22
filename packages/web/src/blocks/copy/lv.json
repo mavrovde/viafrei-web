@@ -193,14 +193,11 @@
       "warning": "Brīdinājums"
     },
     "seo": {
-      "title": "{road} sastrēgumi Vācijā: ceļa darbi, karte – ViaFrei",
-      "endsLands": "{road} satiksme Vācijā: sastrēgumi, slēgti posmi un ceļa darbi kartē tiešsaistē, plānotās slēgšanas, atpūtas vietas, uzlāde un kravas auto aizliegums.",
       "plain": "{road} satiksme Vācijā: sastrēgumi, slēgti posmi un ceļa darbi kartē tiešsaistē, plānotās slēgšanas, atpūtas vietas, uzlāde un kravas auto aizliegums.",
       "now": "Uz {road} tagad ziņots: {counts} ({stand}).",
       "quiet": "Uz {road} pašlaik nekas nav ziņots ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: sastrēgumi, ceļa darbi, slēgšana tagad – ViaFrei",
       "plain": "{road} {exit}: slēgšana, sastrēgumi un ceļa darbi pie šī mezgla, tiešsaistē no autobāņu operatora.",
       "introNow": "{junction} ({road}) – tagad ziņots: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – pašlaik nekas nav ziņots ({stand}).",
@@ -1764,9 +1761,6 @@
     "unavailable": "Satiksmes ziņojumus tikko neizdevās nolasīt."
   },
   "energy": {
-    "chargingTitle": "{name}, {town}: uzlādes stacija",
-    "chargingTitleNoTown": "{name}: uzlādes stacija",
-    "chargingDescription": "Uzlādes stacija {name}, {address}: katrs uzlādes punkts ar savienotāju un jaudu un, kur operators to publicē, tā statuss.",
     "chargingLead": "Uzlādes stacija ar katru uzlādes punktu: savienotājs, jauda un statuss, ciktāl operators to publicē.",
     "address": "Adrese",
     "operator": "Operators",
@@ -1786,9 +1780,6 @@
     "staleOnly": "statuss no {t} — var būt novecojis",
     "type2": "2. tips",
     "stand": "dati uz: {t}",
-    "fuelTitle": "{name}, {town}: degvielas uzpildes stacija",
-    "fuelTitleNoTown": "{name}: degvielas uzpildes stacija",
-    "fuelDescription": "Degvielas uzpildes stacija {name}, {address}: adrese, pēdējās paziņotās degvielas cenas ar laiku, uzlādes stacijas un automaģistrāles mezgls tuvumā.",
     "fuelLead": "Degvielas uzpildes stacija ar adresi, pēdējām paziņotajām cenām un to, kas ir tuvumā.",
     "prices": "Degvielas cenas",
     "loading": "Ielādē cenas …",
@@ -1939,5 +1930,97 @@
     "queued": "Jūsu cenu pieprasījums ir rindā {n}. vietā un tiks nosūtīts aptuveni pēc {t} – piegādātājs atļauj vienu pieprasījumu minūtē.",
     "unavailable": "Cenas tikko neizdevās pieprasīt no jauna. Šī ir pēdējā zināmā cena ar tās laiku.",
     "paused": "Tiešraides atjaunināšana ir apturēta: mūsu pieprasījumu budžets tiešraides atjauninājumiem ir iztērēts. Šeit ir pēdējās saglabātās cenas, katra ar savu laiku."
+  },
+  "heads": {
+    "exit": {
+      "exit": "nobrauktuve {name}",
+      "interchange": "mezgls {name}",
+      "triangle": "mezgls {name}",
+      "titles": [
+        "{s}: slēgumi, sastrēgumi, darbi tagad",
+        "{s}: slēgumi, darbi tagad",
+        "{s}: slēgumi tagad"
+      ],
+      "between": "posms {a} – {b}",
+      "beside": "blakus: {a}",
+      "description": "{s}: slēgumi, sastrēgumi un ceļa darbi katrā virzienā{more}.",
+      "more": ", kā arī degviela, uzlāde un stāvvietas tuvumā, ja tādas ir"
+    },
+    "autobahn": {
+      "title": "{road} sastrēgumi tagad: slēgumi, darbi",
+      "named": "Automaģistrāle {road}",
+      "description": "{s}: sastrēgumi, slēgumi un ceļa darbi katrā virzienā{more}.",
+      "more": ", kā arī atpūtas vietas, uzlāde un stāvvietas, ja tās ir zināmas"
+    },
+    "place": {
+      "description": "{place}: ziņotie ceļu slēgumi, ceļa darbi un sastrēgumi apdzīvotajā vietā un apkārtnē{more}.",
+      "more": ", kā arī degviela, uzlāde, stāvvietas un stacijas tuvumā"
+    },
+    "road": {
+      "description": "{s}: vai un kur šis ceļš ({cls}) ir slēgts, ar sākumu un, ja ziņots, beigām, kā arī ceļa darbi un skartās vietas.",
+      "B": "federālais ceļš",
+      "L": "zemes ceļš",
+      "S": "zemes ceļš"
+    },
+    "charging": {
+      "named": "Uzlādes stacija {name}",
+      "noun": "Uzlādes stacija",
+      "descNamed": "Uzlādes stacija {name}",
+      "descNoun": "Uzlādes stacija",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} līdz {kw}, savienotāji: {plugs}.",
+      "powerPlugsMany": "{charge} līdz {kw}, savienotāji: {plugs}.",
+      "power": "{charge} līdz {kw}.",
+      "plugs": "uzlāde ar savienotāju {plugs}.",
+      "plugsMany": "uzlāde ar savienotājiem {plugs}.",
+      "none": "uzlādes stacijas atrašanās vieta un dati vienuviet.",
+      "slow": "uzlāde",
+      "fast": "ātrā uzlāde",
+      "and": ", ",
+      "more": "Ar adresi, operatoru un uzlādes punktu datiem.",
+      "moreNoOperator": "Ar adresi un uzlādes punktu datiem.",
+      "moreNoAddress": "Ar operatoru un uzlādes punktu datiem.",
+      "moreNoAddressNoOperator": "Ar katra uzlādes punkta datiem, tā jaudu un savienotājiem."
+    },
+    "station": {
+      "named": "Stacija {name}",
+      "titles": [
+        "{s}: atiešana, sliežu ceļi, adrese",
+        "{s}: atiešana, sliežu ceļi",
+        "{s}: atiešana"
+      ],
+      "offerLifts": "atiešana un pienākšana ar sliežu ceļu, traucējumi, ērtības, apkārtne un lifti, ja ir",
+      "offer": "atiešana un pienākšana ar sliežu ceļu, traucējumi, ērtības un apkārtne"
+    },
+    "stop": {
+      "titles": [
+        "{s}: atiešana, līnijas, traucējumi",
+        "{s}: atiešana, līnijas",
+        "{s}: atiešana"
+      ],
+      "near": "Pietura {stop} (blakus: {station})",
+      "alone": "Pietura {stop}",
+      "offer": "nākamie atiešanas laiki ar līniju un galamērķi, paziņojumi par traucējumiem un ceļš kājām līdz stacijai",
+      "offerShort": "nākamie atiešanas laiki ar līniju un galamērķi un ceļš kājām līdz stacijai"
+    },
+    "state": {
+      "titles": [
+        "{land}: satiksme tagad, sastrēgumi, slēgumi, maģistrāles",
+        "{land}: satiksme, sastrēgumi, slēgumi"
+      ],
+      "description": "{land}{cities}, satiksme: sastrēgumi, slēgumi un ceļa darbi automaģistrālēs, laikapstākļu brīdinājumi, autobusu un vilcienu traucējumi.",
+      "cities": " ({list})",
+      "and": ", "
+    },
+    "fuel": {
+      "named": "Degvielas uzpildes stacija {name}",
+      "noun": "Degvielas uzpildes stacija",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adrese, pēdējās ziņotās degvielas cenas ar laiku un apkārtne.",
+      "offerShort": "pēdējās ziņotās degvielas cenas ar laiku.",
+      "aroundClock": "Atvērta visu diennakti."
+    }
   }
 }

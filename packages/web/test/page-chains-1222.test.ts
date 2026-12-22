@@ -18,6 +18,7 @@ import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { pageTimingOf } from "../src/lib/page-timing.js";
 import { resolveStationPageStreamed } from "../src/lib/station-page.js";
+import { stationMeta } from "../src/site/meta.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, snapshotOf, SPEC, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -186,6 +187,22 @@ describe.each(PAGES)("%s takes its point's description from its own answer", (_n
       expect(told.page).toMatchObject({ kind: "page" });
       expect(told.page).toEqual(asked.page);
       expect(told.ops).not.toContain("describeLocation");
+    });
+
+    it("the search head names the town of the page's own record, never the whereabouts' one", async () => {
+      const elsewhere = described();
+      elsewhere.data["gemeinde"] = { ...(elsewhere.data["gemeinde"] as object), name: "Anderswo" };
+      const headOf = (page: unknown): string => {
+        const x = page as { readonly name?: string; readonly facts?: Parameters<typeof stationMeta>[2]; readonly head?: { readonly title: string; readonly description: string } };
+        if (x.head !== undefined) return JSON.stringify({ title: x.head.title, description: x.head.description });
+        return JSON.stringify(stationMeta(x.name ?? "", "de", x.facts));
+      };
+      const own = headOf((await rendered(run, { told: true, cls })).page);
+      const other = await rendered(run, { told: true, cls, point: elsewhere });
+      expect(JSON.stringify(other.page)).toContain("Anderswo");
+      expect(own).toMatch(/title/u);
+      expect(headOf(other.page)).toBe(own);
+      expect(own).not.toContain("Anderswo");
     });
 
     it("licence notes not split by source: the location is asked, so no card prints a note its source does not owe", async () => {

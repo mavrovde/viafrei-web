@@ -202,14 +202,11 @@
       "warning": "Ostrzeżenie"
     },
     "seo": {
-      "title": "Korki {road} Niemcy: roboty drogowe, zamknięcia, mapa – ViaFrei",
-      "endsLands": "Korki {road} w Niemczech na żywo: zamknięcia i roboty drogowe na mapie, planowane zamknięcia, MOP-y, parkingi dla ciężarówek i zakaz ruchu ciężarówek.",
       "plain": "Korki {road} w Niemczech na żywo: zamknięcia i roboty drogowe na mapie, planowane zamknięcia, MOP-y, parkingi dla ciężarówek i zakaz ruchu ciężarówek.",
       "now": "Teraz zgłoszone na {road}: {counts} ({stand}).",
       "quiet": "Na {road} nic teraz nie zgłoszono ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: korki, roboty, zamknięcia teraz – ViaFrei",
       "plain": "{road} {exit}: zamknięcia, korki i roboty drogowe przy tym węźle, na żywo od operatora autostrad.",
       "introNow": "{junction} ({road}) – teraz zgłoszono: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – obecnie brak zgłoszeń ({stand}).",
@@ -1811,9 +1808,6 @@
     "unavailable": "Nie udało się teraz odczytać komunikatów drogowych."
   },
   "energy": {
-    "chargingTitle": "{name} w {town}: stacja ładowania",
-    "chargingTitleNoTown": "{name}: stacja ładowania",
-    "chargingDescription": "Stacja ładowania {name}, {address}: każdy punkt ładowania z wtyczką i mocą oraz, tam gdzie operator go publikuje, jego status.",
     "chargingLead": "Stacja ładowania z każdym punktem ładowania: wtyczka, moc i status, o ile operator go publikuje.",
     "address": "Adres",
     "operator": "Operator",
@@ -1833,9 +1827,6 @@
     "staleOnly": "stan z {t} — może nieaktualny",
     "type2": "Typ 2",
     "stand": "stan {t}",
-    "fuelTitle": "{name} w {town}: stacja paliw",
-    "fuelTitleNoTown": "{name}: stacja paliw",
-    "fuelDescription": "Stacja paliw {name}, {address}: adres, ostatnio zgłoszone ceny paliw z godziną, stacje ładowania i węzeł autostradowy w pobliżu.",
     "fuelLead": "Stacja paliw z adresem, ostatnio zgłoszonymi cenami i tym, co jest w pobliżu.",
     "prices": "Ceny paliw",
     "loading": "Ładowanie cen …",
@@ -1987,5 +1978,97 @@
     "queued": "Twoje zapytanie o ceny czeka w kolejce na pozycji {n} i zostanie wysłane za ok. {t} – dostawca pozwala na jedno zapytanie na minutę.",
     "unavailable": "Nie udało się teraz ponownie pobrać cen. Oto ostatni znany stan z godziną.",
     "paused": "Aktualizacja na żywo jest wstrzymana: nasz budżet zapytań na aktualizacje na żywo został wyczerpany. Oto ostatnio zapisane ceny, każda ze swoim czasem."
+  },
+  "heads": {
+    "exit": {
+      "exit": "zjazd {name}",
+      "interchange": "węzeł {name}",
+      "triangle": "węzeł {name}",
+      "titles": [
+        "{s}: zamknięcia, korki, roboty teraz",
+        "{s}: zamknięcia, roboty teraz",
+        "{s}: zamknięcia teraz"
+      ],
+      "between": "odcinek {a} – {b}",
+      "beside": "obok: {a}",
+      "description": "{s}: zamknięcia, korki i roboty drogowe w każdym kierunku{more}.",
+      "more": ", a także paliwo, ładowanie i parkingi w pobliżu, jeśli są"
+    },
+    "autobahn": {
+      "title": "{road} korki teraz: zamknięcia, roboty",
+      "named": "Autostrada {road}",
+      "description": "{s}: korki, zamknięcia i roboty drogowe w każdym kierunku{more}.",
+      "more": ", a także MOP-y, ładowanie i parkingi, o ile są znane"
+    },
+    "place": {
+      "description": "{place}: zgłoszone zamknięcia dróg, roboty drogowe i korki w mieście i okolicy{more}.",
+      "more": ", a także paliwo, ładowanie, parkingi i dworce w pobliżu"
+    },
+    "road": {
+      "description": "{s}: czy i gdzie ta {cls} jest zamknięta, z początkiem i, jeśli zgłoszono, końcem, a także roboty drogowe i miejscowości.",
+      "B": "droga federalna",
+      "L": "droga landowa",
+      "S": "droga landowa"
+    },
+    "charging": {
+      "named": "Stacja ładowania {name}",
+      "noun": "Stacja ładowania",
+      "descNamed": "Stacja ładowania {name}",
+      "descNoun": "Stacja ładowania",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} do {kw}, złącza: {plugs}.",
+      "powerPlugsMany": "{charge} do {kw}, złącza: {plugs}.",
+      "power": "{charge} do {kw}.",
+      "plugs": "ładowanie ze złączem {plugs}.",
+      "plugsMany": "ładowanie ze złączami {plugs}.",
+      "none": "lokalizacja i dane stacji ładowania w jednym miejscu.",
+      "slow": "ładowanie",
+      "fast": "szybkie ładowanie",
+      "and": ", ",
+      "more": "Z adresem, operatorem i danymi punktów ładowania.",
+      "moreNoOperator": "Z adresem i danymi punktów ładowania.",
+      "moreNoAddress": "Z operatorem i danymi punktów ładowania.",
+      "moreNoAddressNoOperator": "Z danymi każdego punktu ładowania, jego mocą i złączami."
+    },
+    "station": {
+      "named": "Dworzec {name}",
+      "titles": [
+        "{s}: odjazdy, tory, adres",
+        "{s}: odjazdy, tory",
+        "{s}: odjazdy"
+      ],
+      "offerLifts": "odjazdy i przyjazdy z torem, utrudnienia, udogodnienia, okolica i windy, jeśli są",
+      "offer": "odjazdy i przyjazdy z torem, utrudnienia, udogodnienia i okolica"
+    },
+    "stop": {
+      "titles": [
+        "{s}: odjazdy, linie, utrudnienia",
+        "{s}: odjazdy, linie",
+        "{s}: odjazdy"
+      ],
+      "near": "Przystanek {stop} (obok: {station})",
+      "alone": "Przystanek {stop}",
+      "offer": "najbliższe odjazdy z linią i kierunkiem, komunikaty o utrudnieniach i dojście pieszo do stacji",
+      "offerShort": "najbliższe odjazdy z linią i kierunkiem oraz dojście pieszo do stacji"
+    },
+    "state": {
+      "titles": [
+        "{land}: ruch teraz, korki, zamknięcia, autostrady",
+        "{land}: ruch teraz, korki, zamknięcia"
+      ],
+      "description": "{land}{cities}, sytuacja na drogach: korki, zamknięcia i roboty na autostradach, ostrzeżenia pogodowe, utrudnienia w autobusach i pociągach.",
+      "cities": " ({list})",
+      "and": ", "
+    },
+    "fuel": {
+      "named": "Stacja paliw {name}",
+      "noun": "Stacja paliw",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adres, ostatnio zgłoszone ceny paliw z godziną i okolica.",
+      "offerShort": "ostatnio zgłoszone ceny paliw z godziną.",
+      "aroundClock": "Czynna całą dobę."
+    }
   }
 }

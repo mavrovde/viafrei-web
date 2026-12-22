@@ -70,7 +70,7 @@ describe("one station's page through the shell", () => {
     const head = stationHeadOf(PAGE_HTML);
     expect(head.name).toBe("Köln Hbf & Dom");
     expect(head.html).not.toContain("stpage__name");
-    expect(stationMeta("Köln Hbf", "en").title).toContain("Köln Hbf");
+    expect(stationMeta("Köln Hbf", "en", null).title).toContain("Köln Hbf");
     const ld = JSON.parse(stationJsonLd("en", "Köln Hbf", "/en/station/koeln-hbf")) as { "@graph": { "@type": string; name?: string }[] };
     expect(ld["@graph"].find((n) => n["@type"] === "TrainStation")?.name).toBe("Köln Hbf");
     expect(JSON.stringify(ld)).not.toMatch(/latitude|longitude|geo/);

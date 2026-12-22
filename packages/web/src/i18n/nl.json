@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Verkeersdata in ChatGPT en Claude via MCP – ViaFrei",
     "connectDescription": "Eén adres, geen sleutel: koppel ViaFrei in Claude, ChatGPT, Copilot, Cursor, Gemini CLI of Le Chat en vraag live naar files, treinen en parkeren.",
-    "motorwayTitle": "File {road}: wegwerkzaamheden, afsluitingen – ViaFrei",
-    "motorwayDescription": "File {road} in Duitsland: afsluitingen en wegwerkzaamheden per richting, live uit open data, met geplande afsluitingen en de regels op de snelweg.",
     "motorwaysTitle": "Files en wegwerkzaamheden Autobahn nu – Duitsland – ViaFrei",
     "motorwaysDescription": "Alle Duitse snelwegen live: files, afsluitingen, werkzaamheden, omleidingen, parkeren en laden, met een kaart en een pagina per snelweg.",
     "motorwayH1": "{road} nu",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Elk station van Deutsche Bahn: perrons met hoogte en drempelvrije toegang, voorzieningen, reisassistentie en wat er rond het station ligt – uit open data.",
     "stationsH1": "Treinstations in Duitsland",
     "crumbStations": "Treinstations",
-    "stationTitle": "{name}: vertrek, sporen, liften, storingen – ViaFrei",
-    "stopTitle": "{stop} ({station}): vertrekken nu – ViaFrei",
     "stationDescription": "{name}: de volgende vertrektijden live met spoor, welke liften en roltrappen nu werken, drempelvrije perrons, voorzieningen en omgeving – uit open data, met bron en datum.",
     "crumbHome": "Start",
     "crumbMotorways": "Snelwegen",
@@ -1108,7 +1104,11 @@
     "businessTitle": "API met live mobiliteitsdata voor bedrijven",
     "businessDescription": "Verkeer, openbaar vervoer, laden en parkeren in heel Duitsland als één live eindpunt met bronnen. Start een pilotproject of een datapartnerschap.",
     "developersTitle": "MCP-server voor Duitse mobiliteitsdata",
-    "developersDescription": "Verbind elke MCP-client in een minuut: snelstart per client, een echte aanroep met zijn antwoord en elk hulpmiddel met zijn schema."
+    "developersDescription": "Verbind elke MCP-client in een minuut: snelstart per client, een echte aanroep met zijn antwoord en elk hulpmiddel met zijn schema.",
+    "newsTitle": "Nieuws en lange wegafsluitingen in Duitsland",
+    "examplesTitle": "Voorbeeldvragen: verkeer, treinen, laden",
+    "fuelBoardTitle": "Tankstations in Duitsland: een selectie per deelstaat",
+    "fuelBoardDescription": "Tankstations in Duitsland per deelstaat, gesorteerd op Super E10: een selectie, niet per se de goedkoopste. Elke prijs met tijd."
   },
   "ask": {
     "live": "Live antwoord van ViaFrei",

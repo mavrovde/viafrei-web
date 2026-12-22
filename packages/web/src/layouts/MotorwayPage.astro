@@ -91,10 +91,10 @@ const nextAbout: AskAbout = exitRef !== null ? { kind: "exit", road, exit: exitR
 // #1110 item 1: an interchange page under any of its motorways names ONE address — the digest's `data-canonical`, the
 // same Kreuz under the motorway first in the register's order; its canonical, alternates and graph are that address's.
 const canonical = exitRef !== null && head.canonical !== null ? head.canonical : path;
-// 2.4.1 review S3: the exit graph reads the title of the meta only — its description is the motorway's deck line, never the live one.
+// the graph's title and description are the page's own, evergreen head (seo-heads-spec 2026-12-22)
 // The graph describes the canonical page, its crumbs under its own motorway.
 const canonicalRoad = canonical === path ? road : (canonicalMotorway(canonical.split("/")[3] ?? "") ?? road);
-const jsonLd = exitRef !== null ? exitJsonLd(lang, canonicalRoad, meta, { ...exitRef, path: canonical }) : motorwayJsonLd(lang, road, path);
+const jsonLd = exitRef !== null ? exitJsonLd(lang, canonicalRoad, meta, { ...exitRef, path: canonical }) : motorwayJsonLd(lang, road, path, meta);
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, canonical !== path ? (canonical.replace(/^\/[a-z]{2}\//, `/${l}/`) as `/${string}`) : `${motorwayPath(l, road)}${tail}`])) as Record<Lang, `/${string}`>;
 Astro.response.headers.set("Cache-Control", "no-store");
 // #890: "around you" — while the switch is on (G5, `motorwayAroundOn`): the IP rung's approximate cell is answered in

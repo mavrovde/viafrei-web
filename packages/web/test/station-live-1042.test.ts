@@ -177,10 +177,10 @@ describe("#1044 the station's facts, its graph and its title", () => {
       ["Bahnhof Nord", "Halle (Saale)"],
     ] as const;
     for (const l of LIVE_LANGS) {
-      const titles = set.map(([n, c]) => stationMeta(n, l, c).title);
+      const titles = set.map(([n, c]) => stationMeta(n, l, { street: null, zip: null, city: c }).title);
       expect(new Set(titles).size, l).toBe(titles.length);
       for (const [n] of set) expect(titles.some((x) => x.includes(n)), `${l} ${n}`).toBe(true);
     }
-    expect(stationMeta("Bahnhof Nord", "de", "Erfurt").title).toContain("Bahnhof Nord (Erfurt)");
+    expect(stationMeta("Bahnhof Nord", "de", { street: null, zip: null, city: "Erfurt" }).title).toContain("Bahnhof Nord (Erfurt)");
   });
 });

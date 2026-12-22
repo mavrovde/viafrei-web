@@ -249,13 +249,13 @@ const siteNodes = (lang: Lang): Record<string, unknown>[] => structuredData("con
  * and that it is in Germany. NO FUEL DATA and no figure of any card: the graph
  * is built from the name and the deck alone, never from the cards' HTML.
  */
-export function placeJsonLd(lang: Lang, name: string, path: `/${string}`, land: string | null = null): string {
+export function placeJsonLd(lang: Lang, name: string, path: `/${string}`): string {
   const placeId = `${SITE_ORIGIN}${path}#place`;
   return jsonLdText({
     "@context": "https://schema.org",
     "@graph": [
       ...siteNodes(lang),
-      ...pageNodes(lang, placeMeta(name, lang, null, land), path, placeCrumbs(lang, name, path), placeId),
+      ...pageNodes(lang, placeMeta(name, lang), path, placeCrumbs(lang, name, path), placeId),
       { "@type": "Place", "@id": placeId, name, address: { "@type": "PostalAddress", addressCountry: "DE" } },
     ],
   });
@@ -403,7 +403,7 @@ export function stationJsonLd(lang: Lang, name: string, path: `/${string}`, fact
     "@context": "https://schema.org",
     "@graph": [
       ...siteNodes(lang),
-      ...pageNodes(lang, stationMeta(name, lang, facts?.city ?? null, null, facts?.land ?? null), path, stationCrumbs(lang, name, path, facts), stationId).map((n) =>
+      ...pageNodes(lang, stationMeta(name, lang, facts), path, stationCrumbs(lang, name, path, facts), stationId).map((n) =>
         n["@type"] === "WebPage" && facts?.stand != null ? { ...n, dateModified: facts.stand.toISOString() } : n,
       ),
       { "@type": "TrainStation", "@id": stationId, name, address, ...geo, ...town, ...(amenities.length === 0 ? {} : { amenityFeature: amenities }), isAccessibleForFree: true, publicAccess: true, ...stada },
@@ -418,13 +418,13 @@ export function stationJsonLd(lang: Lang, name: string, path: `/${string}`, fact
 export const MOTORWAY_ADDITIONAL_TYPE = "https://www.wikidata.org/wiki/Q46622";
 
 /** A motorway page's graph (#715): WebPage and BreadcrumbList, home → the motorways → this one, and (#1077) the road itself. No figure. */
-export function motorwayJsonLd(lang: Lang, road: string, path: `/${string}`): string {
+export function motorwayJsonLd(lang: Lang, road: string, path: `/${string}`, meta: PageMeta = motorwayMeta(road, lang)): string {
   const roadId = `${SITE_ORIGIN}${motorwayPath(lang, road)}#road`;
   return jsonLdText({
     "@context": "https://schema.org",
     "@graph": [
       ...siteNodes(lang),
-      ...pageNodes(lang, motorwayMeta(road, lang), path, [...motorwayCrumbs(lang, road).slice(0, 2), crumb(road, path)], roadId),
+      ...pageNodes(lang, meta, path, [...motorwayCrumbs(lang, road).slice(0, 2), crumb(road, path)], roadId),
       { "@type": "Thing", "@id": roadId, additionalType: MOTORWAY_ADDITIONAL_TYPE, name: road, alternateName: `Bundesautobahn ${road.slice(1)}`, url: `${SITE_ORIGIN}${motorwayPath(lang, road)}` },
     ],
   });
@@ -437,15 +437,13 @@ export function motorwayJsonLd(lang: Lang, road: string, path: `/${string}`): st
  * register's line as `creditText`, the licence, the dataset's source `url` and its `creator` (steward M27 kept LCL
  * data out of JSON-LD in 2.1.15 because the credit could not travel with it; here it travels inside the graph).
  *
- * NO LIVE FIGURE (2.4.1 review S3): the WebPage's description is the motorway's own deck line
- * (`motorwayMeta`), never the page's live meta description ("A24 Hamburg-Horn jetzt: 1 Sperrung.") — that is an
- * Autobahn GmbH figure, and the graph carries only the LCL's credit. Of the page's meta only the title is read here.
+ * NO LIVE FIGURE (2.4.1 review S3): the page's head is evergreen since seo-heads-spec 2026-12-22 (the exit, its
+ * neighbours and its Land from the register, never a count), so the graph's title and description are the page's own.
  */
 export function exitJsonLd(lang: Lang, road: string, head: PageMeta, exit: { readonly name: string; readonly path: `/${string}`; readonly lat: number | null; readonly lon: number | null }): string {
   const url = `${SITE_ORIGIN}${exit.path}`;
   const placeId = `${url}#place`;
-  const meta: PageMeta = { title: head.title, description: motorwayMeta(road, lang).description };
-  const nodes = pageNodes(lang, meta, exit.path, motorwayCrumbs(lang, road, exit), placeId);
+  const nodes = pageNodes(lang, head, exit.path, motorwayCrumbs(lang, road, exit), placeId);
   const lcl = sourceCredit("TMC Location Code List (LCL)", LCL_CREDIT);
   const page = { ...nodes[0], isBasedOn: lcl };
   const geo = exit.lat !== null && exit.lon !== null ? { geo: { "@type": "GeoCoordinates", latitude: exit.lat, longitude: exit.lon } } : {};

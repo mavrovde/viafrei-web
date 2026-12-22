@@ -368,21 +368,20 @@ describe("7. place and motorway snippets match what searchers type (#1020 round 
       pageDescription("de", { kind: "motorway", name: "A24" }),
     );
   });
-  it("#1310 B2: the place description is evergreen — the place and its Land, 120–160, the same whatever is reported now", () => {
+  it("the place description is evergreen (seo-heads-spec 2026-12-22): what is reported in and around the place, 70–155, no Land, no figure", () => {
     for (const lang of LIVE_LANGS) {
-      const m = placeMeta("Nideggen", lang, null, "Nordrhein-Westfalen");
+      const m = placeMeta("Nideggen", lang);
       expect(m.title.startsWith("Nideggen"), `${lang}: ${m.title}`).toBe(true);
       expect(m.title.length, lang).toBeLessThanOrEqual(60);
-      expect(m.description.startsWith("Nideggen"), `${lang}: ${m.description}`).toBe(true);
-      expect(m.description.length, lang).toBeLessThanOrEqual(160);
-      expect(m.description.length, lang).toBeGreaterThanOrEqual(120);
-      expect(m.description, lang).not.toMatch(/\d/u);
-      for (const kind of ["closure", "jam", "roadworks", "nothing"] as const) expect(placeMeta("Nideggen", lang, { kind }, "Nordrhein-Westfalen").description, `${lang} ${kind}`).toBe(m.description);
+      expect(m.description, `${lang}: ${m.description}`).toContain("Nideggen");
+      expect(m.description.length, lang).toBeLessThanOrEqual(155);
+      expect(m.description.length, lang).toBeGreaterThanOrEqual(70);
+      expect(m.description, lang).not.toMatch(/\d|Nordrhein/u);
     }
     expect(placeMeta("Köln", "de").title).toBe("Köln: Sperrungen, Baustellen, Verkehr aktuell – ViaFrei");
     // a longer name: the brand is dropped first, the state words stay (fitTitle)
     expect(placeMeta("Friesoythe", "de").title).toBe("Friesoythe: Sperrungen, Baustellen, Verkehr aktuell");
-    expect(placeMeta("Villingen-Schwenningen", "de", null, "Baden-Württemberg").description.startsWith("Villingen-Schwenningen (Baden-Württemberg): ")).toBe(true);
+    expect(placeMeta("Villingen-Schwenningen", "de").description).toContain("in und um Villingen-Schwenningen, dazu ");
   });
   it("the roads are read off the cards' shields, in order, each once, and only road numbers", () => {
     const html = '<a class="shield" href="/de/autobahn/a9" translate="no">A9</a> x <span class="shield shield--b">B96</span> <a class="shield" href="/de/autobahn/a9">A9</a> <span class="shield">L249</span> <span class="shield">Ampel</span> <span class="notshield">A1</span>';

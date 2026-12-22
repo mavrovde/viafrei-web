@@ -60,12 +60,14 @@ describe("#1095 the title and the description", () => {
       const titles = new Set<string>();
       const descriptions = new Set<string>();
       for (const [name, city] of SAME_NAME) {
-        const m = stationMeta(name, lang, city);
+        const m = stationMeta(name, lang, { street: null, zip: null, city });
         const label = stationLabel(name, city);
         expect(m.title.length, `${lang} ${label}: ${m.title}`).toBeLessThanOrEqual(TITLE_FIT);
         expect(m.description.length, `${lang} ${label}`).toBeLessThanOrEqual(DESCRIPTION_MAX);
-        expect(m.title.startsWith(label) || m.title.startsWith(name), `${lang}: ${m.title}`).toBe(true);
-        expect(m.description).toContain(label);
+        // seo-heads-spec 2026-12-22: the title names the station with its town, the description the station and the town of its address
+        expect(m.title, lang).toContain(label);
+        expect(m.description).toContain(name);
+        expect(m.description).toContain(city);
         titles.add(m.title);
         descriptions.add(m.description);
       }
@@ -75,16 +77,13 @@ describe("#1095 the title and the description", () => {
     }
   });
 
-  it("the German title says what is searched for a station: Abfahrten, Gleise, Aufzüge, Störungen — once each", () => {
-    const m = stationMeta("Köln Hbf", "de", "Köln");
-    expect(m.title).toBe("Köln Hbf: Abfahrten, Gleise, Aufzüge, Störungen – ViaFrei");
-    expect(stationMeta("Kleinhalt", "de", "Görlitz").title).toBe("Kleinhalt (Görlitz): Abfahrten, Gleise, Aufzüge, Störungen"); // over 60 with the brand: the brand goes first
-    expect(stationMeta("Köln Hbf", "en", "Köln").title).toBe("Köln Hbf: departures, platforms, lifts, disruptions");
-    for (const lang of LIVE_LANGS) {
-      const words = t(lang, "seo.stationTitle", { name: "X" }).replace(/^X\s?:\s*/u, "").replace(/\s–\sViaFrei$/u, "").split(/,\s*/u);
-      expect(words, lang).toHaveLength(4);
-      expect(new Set(words).size, lang).toBe(4);
-    }
+  it("the title says what is searched for a station (seo-heads-spec 2026-12-22): Abfahrten, Gleise, Adresse; the station word only where the name lacks it", () => {
+    const koeln = { street: "Trankgasse 11", zip: "50667", city: "Köln" };
+    expect(stationMeta("Köln Hbf", "de", koeln).title).toBe("Köln Hbf: Abfahrten, Gleise, Adresse – ViaFrei");
+    expect(stationMeta("Kleinhalt", "de", { street: "Bahnhofstr. 1", zip: "02826", city: "Görlitz" }).title).toBe("Bahnhof Kleinhalt (Görlitz): Abfahrten, Gleise, Adresse");
+    expect(stationMeta("Köln Hbf", "en", koeln).title).toBe("Köln Hbf: departures, platforms, address – ViaFrei");
+    // no street, no address promised
+    expect(stationMeta("Köln Hbf", "de", { ...koeln, street: null }).title).toBe("Köln Hbf: Abfahrten, Gleise – ViaFrei");
   });
 });
 

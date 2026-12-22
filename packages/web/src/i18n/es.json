@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Datos de tráfico en ChatGPT y Claude vía MCP – ViaFrei",
     "connectDescription": "Una dirección, sin clave: conecte ViaFrei en Claude, ChatGPT, Copilot, Cursor, Gemini CLI o Le Chat y pregunte en directo por atascos, trenes y parking.",
-    "motorwayTitle": "Atasco {road} Alemania: tráfico, obras – ViaFrei",
-    "motorwayDescription": "Atascos {road} en Alemania: tráfico, cierres y obras en directo por sentido, con datos abiertos, cierres previstos y las normas de cada autopista.",
     "motorwaysTitle": "Atascos y obras en autopistas ahora – Alemania – ViaFrei",
     "motorwaysDescription": "Todas las autopistas alemanas en directo: atascos, cierres, obras, desvíos, aparcamiento y recarga, con un mapa y una página por autopista.",
     "motorwayH1": "La autopista {road} ahora",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Cada estación de Deutsche Bahn: andenes con altura y acceso sin escalones, servicios, asistencia a la movilidad y lo que hay junto a la estación – de datos abiertos.",
     "stationsH1": "Estaciones de tren en Alemania",
     "crumbStations": "Estaciones",
-    "stationTitle": "{name}: salidas, andenes, ascensores, incidencias – ViaFrei",
-    "stopTitle": "{stop} ({station}): salidas ahora – ViaFrei",
     "stationDescription": "{name}: las próximas salidas en directo con su vía, qué ascensores y escaleras mecánicas funcionan ahora, andenes sin escalones, servicios y alrededores – datos abiertos, con fuente y fecha.",
     "crumbHome": "Inicio",
     "crumbMotorways": "Autopistas",
@@ -1108,7 +1104,11 @@
     "businessTitle": "API de datos de movilidad en directo para empresas",
     "businessDescription": "Tráfico, transporte público, recarga y aparcamiento en toda Alemania, en un punto de acceso en directo con sus fuentes. Empiece con un piloto.",
     "developersTitle": "Servidor MCP para datos de movilidad de Alemania",
-    "developersDescription": "Conecte cualquier cliente MCP en un minuto: inicio rápido por cliente, una llamada real con su respuesta y cada herramienta con su esquema."
+    "developersDescription": "Conecte cualquier cliente MCP en un minuto: inicio rápido por cliente, una llamada real con su respuesta y cada herramienta con su esquema.",
+    "newsTitle": "Novedades y cortes de carretera largos en Alemania",
+    "examplesTitle": "Preguntas de ejemplo: tráfico, trenes, recarga",
+    "fuelBoardTitle": "Gasolineras en Alemania: una selección por estado",
+    "fuelBoardDescription": "Gasolineras en Alemania por estado federado, ordenadas por Super E10: una selección, no necesariamente las más baratas. Cada precio con su hora."
   },
   "ask": {
     "live": "Respuesta en directo de ViaFrei",

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { raw } from "../src/html.js";
 import { all, text } from "../src/testing/index.js";
-import { nowTitle, NOW_TITLE_MAX, PAGE_HEAD_COPY, PAGE_HEAD_LANGS } from "../src/page-head-copy.js";
+import { PAGE_HEAD_COPY, PAGE_HEAD_LANGS } from "../src/page-head-copy.js";
 import { bySeverity, jumpLinks, sectionHead, SEVERITY_ORDER, statusLine, TOP_ITEMS_DESK, TOP_ITEMS_MAX, topItems, type TopItem } from "../src/page-head.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -76,11 +76,6 @@ describe("the shared words, all languages", () => {
       for (const v of [c.nothing, c.stale, c.error, c.top, c.jumps, c.map, c.showCounted, c.showAll, c.since, c.until, ...Object.values(c.lamp), ...Object.values(c.what), ...Object.values(c.now)]) expect(v.trim(), lang).not.toBe("");
       if (lang !== "de") for (const k of ["nothing", "stale", "error"] as const) expect(c[k], `${lang} ${k}`).not.toBe(PAGE_HEAD_COPY.de[k]);
     }
-  });
-  it("the title holds the limit for the longest name a page has (the description is evergreen since #1310 B2)", () => {
-    const longest = "Autobahnkreuz Oberhausen-Lirich-Nord";
-    for (const lang of PAGE_HEAD_LANGS)
-      for (const kind of ["closure", "jam", "disruption", "roadworks", "nothing"] as const) expect(nowTitle(lang, longest, kind).length, `${lang} ${kind}`).toBeLessThanOrEqual(NOW_TITLE_MAX);
   });
 });
 

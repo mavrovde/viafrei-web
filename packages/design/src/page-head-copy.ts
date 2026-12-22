@@ -60,19 +60,3 @@ export const PAGE_HEAD_COPY: Readonly<Record<PageHeadLang, PageHeadCopy>> = {
   uk: { lamp: { red: "Червоний", amber: "Жовтий", green: "Зелений", unknown: "Невідомо" }, nothing: "Наразі повідомлень немає", stale: "Дані застаріли, поточна ситуація невідома", error: "Ситуація наразі невідома", top: "Найважливіше зараз", jumps: "На цій сторінці", what: { closure: "Перекриття", jam: "Затор", disruption: "Збій", roadworks: "Дорожні роботи", info: "Сповіщення" }, now: { closure: "перекриття сьогодні", jam: "затор зараз", disruption: "збій зараз", roadworks: "дорожні роботи зараз", nothing: "повідомлень немає" }, map: "Мапа", showCounted: "показати: {x}", showAll: "показати всі {n}", since: "з {t}", until: "до {t}", sources: "Джерела: {list}" },
 };
 
-/** A title's limit: what the snippet shows whole. */
-export const NOW_TITLE_MAX = 60;
-
-/** What is happening now: the kind a title leads with, or none reported. */
-export type NowKind = "closure" | "jam" | "disruption" | "roadworks" | "nothing";
-
-const BRAND = " – ViaFrei";
-
-/**
- * `<Name>: <what now> – ViaFrei`, the one title rule of a live page. A title that would run over the limit loses the brand
- * first and is never cut inside the words that say what is happening.
- */
-export function nowTitle(lang: PageHeadLang, name: string, kind: NowKind): string {
-  const body = `${name}: ${PAGE_HEAD_COPY[lang].now[kind]}`;
-  return body.length + BRAND.length <= NOW_TITLE_MAX ? `${body}${BRAND}` : body;
-}

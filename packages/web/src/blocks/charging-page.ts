@@ -36,6 +36,7 @@ import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
 import { berlinWhen, berlinWhenDay, contextOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { chargingHead as chargingSearchHead, type ChargingFacts } from "./heads.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -265,6 +266,20 @@ export const mapLinkOf = (lang: Lang, s: { readonly lat: number | null; readonly
 // --- the power class: the main app's `powerClassOf` (#1118, #1146), one rule for the card, the page and the tools
 /** At most this is AC (the band `ac`); a Type 2-only site up to `AC_TYPE2_MAX_KW` is AC too (a 43 kW AC charger). */
 export const AC_MAX_KW = 22.2;
+
+/**
+ * A site's static facts for its search head (owner 2026-12-22 09:35: power and plugs, never a status): the most any
+ * point gives whatever its state, as the page prints it (whole kW; one that rounds to 0 is none), fast above
+ * `AC_MAX_KW`, and the union of the plugs in the fixed order `CONNECTORS` — neither the points' order nor their states
+ * change it.
+ */
+export function chargingFactsOf(lang: Lang, points: readonly Pick<Point, "maxKw" | "plugs">[]): ChargingFacts {
+  const kws = points.map((p) => p.maxKw).filter((k): k is number => k !== null && Number.isFinite(k) && k > 0);
+  const max = kws.length === 0 ? null : Math.max(...kws);
+  const kw = max === null || Math.round(max) === 0 ? null : kwText(lang, max);
+  const plugs = CONNECTORS.filter((c) => points.some((p) => p.plugs.includes(c))).map((c) => CONNECTOR_NAME[c] ?? BLOCKS_COPY[lang].energy.type2);
+  return { kw, fast: kw !== null && max !== null && max > AC_MAX_KW, plugs, points: points.length > 0 };
+}
 export const AC_TYPE2_MAX_KW = 43.5;
 export type PowerClass = "ac" | "dc" | "hpc";
 /** The class's own name, the same in every language (`translate="no"` where it is printed). */
@@ -495,8 +510,9 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
   const name = s.operator ?? s.name ?? (streetLine(s.street, null) ?? s.id);
   const town = w.town?.name ?? s.city;
   const address = addressOf(s.street, s.number, [s.postcode, s.city].filter((x) => x !== null).join(" ") || null);
-  const title = town === null ? fill(e.chargingTitleNoTown, { name }) : fill(e.chargingTitle, { name, town });
-  const description = fill(e.chargingDescription, { name, address: address ?? town ?? "" });
+  // the search head (`heads.ts`): the site's own record and static facts only — its own town, never the whereabouts'
+  // (a read that can fail); a row naming no one is the page's noun, never its id
+  const { title, description } = chargingSearchHead(lang, { who: s.operator, own: s.name, street: streetLine(s.street, s.number), postcode: s.postcode, town: s.city }, chargingFactsOf(lang, s.points));
   const t = tallyOf(s.points);
   const { facts, used } = chargingFacts(lang, s, w, address);
   // the sites nearby: only those whose own feed's line the answer carries (a row that cannot be credited is not shown)
@@ -508,7 +524,7 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
       : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => nearItem(lang, n)).join("")}</ul>`;
   const credits = pageCredits(reads, near, nearFamilies, used);
   const ctx = contextOf(lang, reads.site);
-  const attrs = headAttrs({ h1: placeHeading(town, s.street), title: `${title} – ViaFrei`, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug });
+  const attrs = headAttrs({ h1: placeHeading(town, s.street), title, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug });
   const sources = [...new Map([...credits.values()].map((a) => [`${a.text}\u0000${a.licence}`, a] as const)).values()].map((a) => creditLine(ctx, a)).join("");
   return (
     `<section class="energypage energypage--charging" id="energypage"${attrs}>` +

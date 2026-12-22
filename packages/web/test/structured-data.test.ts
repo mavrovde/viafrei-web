@@ -114,7 +114,7 @@ describe("#1310 E1: the Organization is site-wide — every dynamic page's graph
       expect(org).toMatchObject({ name: "ViaFrei", url: SITE_ORIGIN, logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/favicon.svg` }, sameAs: SAME_AS });
       const head = { title: "A7 Probe", description: "Probe" };
       const graphs: Record<string, string> = {
-        place: placeJsonLd(lang, "Hamburg", "/de/ort/hamburg", "Hamburg"),
+        place: placeJsonLd(lang, "Hamburg", "/de/ort/hamburg"),
         state: stateJsonLd(lang, "Bayern", "DE-BY", "Bayern", "Probe", "/de/land/bayern"),
         charging: energyJsonLd("charging", lang, "Probe", "Probe", "Probe", "/de/laden/probe", { street: null, postcode: null, city: null }),
         station: stationJsonLd(lang, "Aachen Hbf", "/de/bahnhof/aachen-hbf"),

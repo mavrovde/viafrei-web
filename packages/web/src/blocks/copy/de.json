@@ -184,14 +184,11 @@
       "warning": "Warnung"
     },
     "seo": {
-      "title": "{road} Stau aktuell: Baustellen, Sperrung, Karte – ViaFrei",
-      "endsLands": "{road} von {a} bis {b} durch {lands}: Stau, Sperrungen und Baustellen live, mit Karte, Rastplätzen, Ladesäulen, Lkw-Fahrverbot.",
       "plain": "{road} Stau aktuell: Sperrungen und Baustellen live auf der Karte, geplante Vollsperrungen, Rastplätze, Autohöfe, Ladesäulen, Lkw-Fahrverbot.",
       "now": "Jetzt auf der {road} gemeldet: {counts} ({stand}).",
       "quiet": "Auf der {road} ist derzeit nichts gemeldet ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: Stau, Baustelle, Sperrung aktuell – ViaFrei",
       "plain": "{road} {exit}: Sperrungen, Staus und Baustellen an dieser Anschlussstelle, live von der Autobahn GmbH.",
       "introNow": "Bei {junction} auf der {road} jetzt gemeldet: {counts} ({stand}).",
       "introQuiet": "Bei {junction} auf der {road} ist derzeit nichts gemeldet ({stand}).",
@@ -1717,9 +1714,6 @@
     "unavailable": "Die Verkehrsmeldungen konnten gerade nicht gelesen werden."
   },
   "energy": {
-    "chargingTitle": "{name} in {town}: Ladestation",
-    "chargingTitleNoTown": "{name}: Ladestation",
-    "chargingDescription": "Ladestation {name}, {address}: jeder Ladepunkt mit Stecker und Leistung und, wo der Betreiber ihn veröffentlicht, sein Status.",
     "chargingLead": "Die Ladestation mit jedem Ladepunkt: Stecker, Leistung und Status, soweit der Betreiber ihn veröffentlicht.",
     "address": "Adresse",
     "operator": "Betreiber",
@@ -1739,9 +1733,6 @@
     "staleOnly": "Status von {t} — möglicherweise veraltet",
     "type2": "Typ 2",
     "stand": "Stand {t}",
-    "fuelTitle": "{name} in {town}: Tankstelle",
-    "fuelTitleNoTown": "{name}: Tankstelle",
-    "fuelDescription": "Tankstelle {name}, {address}: Adresse, die zuletzt gemeldeten Kraftstoffpreise mit Uhrzeit, Ladestationen und Autobahnanschluss in der Nähe.",
     "fuelLead": "Die Tankstelle mit Adresse, ihren zuletzt gemeldeten Preisen und dem, was in der Nähe ist.",
     "prices": "Kraftstoffpreise",
     "loading": "Preise werden geladen …",
@@ -1891,5 +1882,97 @@
     "queued": "Ihre Preisabfrage wartet in der Warteschlange an Position {n} und wird in etwa {t} gestellt – der Anbieter erlaubt eine Abfrage pro Minute.",
     "unavailable": "Die Preise konnten gerade nicht neu abgefragt werden. Hier steht der zuletzt bekannte Stand mit Uhrzeit.",
     "paused": "Die Live-Aktualisierung ist pausiert: Unser Abfragebudget für Live-Aktualisierungen ist aufgebraucht. Hier stehen die zuletzt gespeicherten Preise, jeweils mit ihrer Uhrzeit."
+  },
+  "heads": {
+    "exit": {
+      "exit": "Ausfahrt {name}",
+      "interchange": "Kreuz {name}",
+      "triangle": "Dreieck {name}",
+      "titles": [
+        "{s}: Sperrung, Stau, Baustelle aktuell",
+        "{s}: Sperrung, Baustelle aktuell",
+        "{s}: Sperrung aktuell"
+      ],
+      "between": "zwischen {a} und {b}",
+      "beside": "neben {a}",
+      "description": "{s}: Sperrungen, Stau und Baustellen je Richtung{more}.",
+      "more": ", dazu Tanken, Laden und Parken in der Nähe, soweit vorhanden"
+    },
+    "autobahn": {
+      "title": "{road} Stau aktuell: Sperrung, Baustellen",
+      "named": "{road}",
+      "description": "{s}: Stau, Vollsperrungen und Baustellen je Richtung{more}.",
+      "more": ", dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst"
+    },
+    "place": {
+      "description": "Gemeldete Straßensperrungen, Baustellen und Stau in und um {place}{more}.",
+      "more": ", dazu Tanken, Laden, Parken und Bahnhöfe in der Nähe"
+    },
+    "road": {
+      "description": "{s}: ob und wo die {cls} gesperrt ist, mit Beginn und, falls gemeldet, Ende, dazu Baustellen und die betroffenen Orte.",
+      "B": "Bundesstraße",
+      "L": "Landesstraße",
+      "S": "Staatsstraße"
+    },
+    "charging": {
+      "named": "{name} Ladestation",
+      "noun": "Ladestation",
+      "descNamed": "{name} Ladesäule",
+      "descNoun": "Ladesäule",
+      "titleTown": "{named} {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} mit bis zu {kw}, Stecker {plugs}.",
+      "powerPlugsMany": "{charge} mit bis zu {kw}, Stecker {plugs}.",
+      "power": "{charge} mit bis zu {kw}.",
+      "plugs": "Stecker {plugs}.",
+      "plugsMany": "Stecker {plugs}.",
+      "none": "Standort und Angaben zur Ladestation auf einen Blick.",
+      "slow": "Laden",
+      "fast": "Schnellladen",
+      "and": " und ",
+      "more": "Mit Adresse, Betreiber und den Daten der Ladepunkte.",
+      "moreNoOperator": "Mit Adresse und den Daten der Ladepunkte.",
+      "moreNoAddress": "Mit Betreiber und den Daten der Ladepunkte.",
+      "moreNoAddressNoOperator": "Mit den Daten jedes Ladepunkts, seiner Leistung und seinen Steckern."
+    },
+    "station": {
+      "named": "Bahnhof {name}",
+      "titles": [
+        "{s}: Abfahrten, Gleise, Adresse",
+        "{s}: Abfahrten, Gleise",
+        "{s}: Abfahrten"
+      ],
+      "offerLifts": "Abfahrten und Ankünfte mit Gleis, Störungen, Ausstattung, Umgebung und, falls vorhanden, Aufzüge",
+      "offer": "Abfahrten und Ankünfte mit Gleis, Störungen, Ausstattung und Umgebung"
+    },
+    "stop": {
+      "titles": [
+        "{s}: Abfahrten, Linien, Störungen",
+        "{s}: Abfahrten, Linien",
+        "{s}: Abfahrten"
+      ],
+      "near": "Haltestelle {stop} nahe {station}",
+      "alone": "Haltestelle {stop}",
+      "offer": "die nächsten Abfahrten mit Linie und Ziel, Störungsmeldungen und der Fußweg zur Station",
+      "offerShort": "die nächsten Abfahrten mit Linie und Ziel und der Fußweg zur Station"
+    },
+    "state": {
+      "titles": [
+        "Verkehr {land} aktuell: Stau, Sperrungen, Autobahnen",
+        "Verkehr {land} aktuell: Stau, Sperrungen"
+      ],
+      "description": "Verkehrslage {land}{cities}: Stau, Sperrungen und Baustellen auf den Autobahnen, Unwetterwarnungen, Störungen bei Bus und Bahn.",
+      "cities": " mit {list}",
+      "and": " und "
+    },
+    "fuel": {
+      "named": "{name} Tankstelle",
+      "noun": "Tankstelle",
+      "titleTown": "{named} {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "Adresse, zuletzt gemeldete Spritpreise mit Uhrzeit und die Umgebung.",
+      "offerShort": "Zuletzt gemeldete Spritpreise mit Uhrzeit.",
+      "aroundClock": "Rund um die Uhr geöffnet."
+    }
   }
 }

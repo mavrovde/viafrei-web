@@ -536,7 +536,7 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
       expect(loading(a), lang).toBe(true);
       const page = a as Extract<PlacePageAnswer, { kind: "page" }>;
       // what PlacePage.astro puts in the head (pinned below as its source): the plain title, written before the cards
-      const meta = placeMeta(page.place.label, lang, null);
+      const meta = placeMeta(page.place.label, lang);
       expect(meta.description, lang).toBe(placeMeta("Köln", lang).description);
       expect(meta.description, lang).toContain("Köln");
       expect(meta.description.length, lang).toBeGreaterThanOrEqual(60);
@@ -545,7 +545,7 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
     }
     const layout = readFileSync(new URL("../src/layouts/PlacePage.astro", import.meta.url), "utf8");
     // the head's meta IS that one: nothing after it in the same object overrides its title or description
-    expect(layout).toContain("const meta = placeMeta(label, lang, null, land);");
+    expect(layout).toContain("const meta = placeMeta(label, lang);");
     expect(layout).toMatch(/dynamic=\{\{ \.\.\.meta, path: placePath\(lang, slug\), alternates, jsonLd: [^}]*\}\}/);
   });
 

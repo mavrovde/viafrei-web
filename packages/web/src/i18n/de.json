@@ -1081,8 +1081,6 @@
   "seo": {
     "connectTitle": "Verkehrsdaten in ChatGPT und Claude: MCP verbinden – ViaFrei",
     "connectDescription": "Eine Adresse, kein Schlüssel: ViaFrei in Claude, ChatGPT, Copilot, Cursor, Gemini CLI oder Le Chat verbinden und live nach Stau, Bahn und Parken fragen.",
-    "motorwayTitle": "{road} Stau aktuell: Baustellen, Sperrungen – ViaFrei",
-    "motorwayDescription": "{road} Stau aktuell: Sperrungen und Baustellen je Richtung, live aus offenen Daten, dazu geplante Vollsperrungen und die Regeln auf jeder Autobahn.",
     "motorwaysTitle": "Autobahn Stau, Baustellen & Sperrungen aktuell – Deutschland – ViaFrei",
     "motorwaysDescription": "Alle Autobahnen live: Stau, Sperrungen, Baustellen, Umleitungen, Parken und Laden, nach Nummer oder Lage sortiert, mit Karte und einer Seite je Autobahn.",
     "motorwayH1": "{road} aktuell",
@@ -1093,8 +1091,6 @@
     "stationsDescription": "Jeder Bahnhof der Deutschen Bahn: Bahnsteige mit Höhe und Stufenfreiheit, Ausstattung, Mobilitätsservice und was direkt am Bahnhof liegt – aus offenen Daten.",
     "stationsH1": "Bahnhöfe in Deutschland",
     "crumbStations": "Bahnhöfe",
-    "stationTitle": "{name}: Abfahrten, Gleise, Aufzüge, Störungen – ViaFrei",
-    "stopTitle": "{stop} ({station}): Abfahrten jetzt – ViaFrei",
     "stationDescription": "{name}: die nächsten Abfahrten live mit Gleis, welche Aufzüge und Fahrtreppen jetzt gehen, Bahnsteige mit Stufenfreiheit, Ausstattung und Umgebung – aus offenen Daten, mit Quelle und Stand.",
     "crumbHome": "Start",
     "crumbMotorways": "Autobahnen",
@@ -1108,7 +1104,11 @@
     "businessTitle": "Live-Mobilitätsdaten als API für Unternehmen",
     "businessDescription": "Verkehr, ÖPNV, Laden und Parken in ganz Deutschland als ein Live-Endpunkt mit Quellen. Starten Sie ein Pilotprojekt oder eine Datenpartnerschaft.",
     "developersTitle": "MCP-Server für deutsche Mobilitätsdaten",
-    "developersDescription": "Jeden MCP-Client in einer Minute verbinden: Schnellstart je Client, ein echter Aufruf mit Antwort und jedes Werkzeug mit seinem Schema."
+    "developersDescription": "Jeden MCP-Client in einer Minute verbinden: Schnellstart je Client, ein echter Aufruf mit Antwort und jedes Werkzeug mit seinem Schema.",
+    "newsTitle": "Neuigkeiten und lange Sperrungen in Deutschland",
+    "examplesTitle": "Beispielfragen: Stau, Bahn, Laden live per KI",
+    "fuelBoardTitle": "Tankstellen in Deutschland: Auswahl je Bundesland",
+    "fuelBoardDescription": "Tankstellen in Deutschland nach Bundesland, sortiert nach Super E10: eine Auswahl, nicht unbedingt die günstigsten. Jeder Preis mit Uhrzeit."
   },
   "ask": {
     "live": "Live-Antwort von ViaFrei",

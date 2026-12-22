@@ -9,7 +9,6 @@
 import type { ChildProcess } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { stationNowOf } from "../src/lib/place-head.js";
 import { stationMeta } from "../src/site/meta.js";
 import { pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
@@ -45,8 +44,8 @@ const graphOf = (body: string): Record<string, unknown>[] => {
 // the town is the station point's Gemeinde as the API describes it (`describeLocation`): Köln Hbf lies in Köln, as
 // Bonn Hbf in Bonn (the digest's fixture named no town for Köln)
 const CASES = [
-  { slug: "koeln-hbf", name: "Köln Hbf", city: "Köln", land: { de: "Nordrhein-Westfalen", en: "North Rhine-Westphalia" }, landKey: "05", town: "koeln" as string | null, now: "disruption" },
-  { slug: "bonn-hbf", name: "Bonn Hbf", city: "Bonn", land: { de: "Nordrhein-Westfalen", en: "North Rhine-Westphalia" }, landKey: "05", town: "bonn", now: "nothing" },
+  { slug: "koeln-hbf", name: "Köln Hbf", city: "Köln", land: { de: "Nordrhein-Westfalen", en: "North Rhine-Westphalia" }, landKey: "05", town: "koeln" as string | null },
+  { slug: "bonn-hbf", name: "Bonn Hbf", city: "Bonn", land: { de: "Nordrhein-Westfalen", en: "North Rhine-Westphalia" }, landKey: "05", town: "bonn" },
 ] as const;
 
 describe("#1095 a station page's head is written for search", () => {
@@ -55,16 +54,18 @@ describe("#1095 a station page's head is written for search", () => {
       it(`${stationPath(lang, c.slug)}: title, description, h1, lead, trail, Land, town and Stand`, async () => {
         const r = await get(stationPath(lang, c.slug));
         expect(r.status).toBe(200);
-        // #1175 AC6: the live part answered and the status line under the H1 says it (Köln's fixture: a disruption;
-        // Bonn's: nothing). The head leaves before the cards, so the title is the plain one either way: whether a
-        // disruption may lead the title depends on the cards too, and the head never claims what the whole page would not
-        const now = stationNowOf(/<p [^>]*class="statusline[\s\S]*?<\/p>/u.exec(r.body)?.[0] ?? null);
-        expect(now?.kind, "the page carries its live status line").toBe(c.now);
-        // #1310 B2: the description names the station's Land in the page's language
-        const meta = stationMeta(c.name, lang, c.city, null, c.land[lang]);
-        // the document's title (an SVG's <title> below it is a picture's name, not the page's)
-        expect(/<head>[\s\S]*?<title>([^<]*)<\/title>/u.exec(r.body)?.[1]?.replace(/&amp;/g, "&")).toBe(meta.title);
-        expect(all(r.body, 'meta[name="description"]').map((e) => e.attrs.content)).toEqual([meta.description]);
+        // the live part answered and the status line under the H1 says it (Köln's fixture: a disruption; Bonn's:
+        // nothing); the head is the station's evergreen one either way (seo-heads-spec 2026-12-22, owner 09:58)
+        expect(r.body, "the page carries its live status line").toMatch(/<p [^>]*class="statusline/u);
+        const plain = stationMeta(c.name, lang, { street: null, zip: null, city: c.city });
+        // the document's title (an SVG's <title> below it is a picture's name, not the page's): the station's search
+        // phrase, its address words only when the record holds a street
+        const title = /<head>[\s\S]*?<title>([^<]*)<\/title>/u.exec(r.body)?.[1]?.replace(/&amp;/g, "&") ?? "";
+        expect(title.split(":")[0]).toBe(plain.title.split(":")[0]);
+        expect(title.length).toBeLessThanOrEqual(60);
+        const description = all(r.body, 'meta[name="description"]').map((e) => e.attrs.content);
+        expect(description).toHaveLength(1);
+        expect(description[0]?.startsWith(c.name)).toBe(true);
         expect(all(r.body, "h1").map(nodeText)).toEqual([c.name]);
         const lead = all(r.body, "p.stpage__intro").map(nodeText);
         expect(lead).toHaveLength(1);

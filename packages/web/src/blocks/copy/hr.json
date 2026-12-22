@@ -193,14 +193,11 @@
       "warning": "Upozorenje"
     },
     "seo": {
-      "title": "Gužva {road}: radovi na cesti, zatvaranja, karta – ViaFrei",
-      "endsLands": "Gužva {road} i promet uživo u Njemačkoj: zatvaranja i radovi na cesti na karti, planirana zatvaranja, odmorišta, punionice, zabrana za kamione.",
       "plain": "Gužva {road} i promet uživo u Njemačkoj: zatvaranja i radovi na cesti na karti, planirana zatvaranja, odmorišta, punionice, zabrana za kamione.",
       "now": "Sada prijavljeno na autocesti {road}: {counts} ({stand}).",
       "quiet": "Na autocesti {road} trenutačno ništa nije prijavljeno ({stand})."
     },
     "exitSeo": {
-      "title": "{road} {exit}: gužve, radovi, zatvaranja sada – ViaFrei",
       "plain": "{road} {exit}: zatvaranja, gužve i radovi na ovom čvoru, uživo od upravitelja autocesta.",
       "introNow": "{junction} ({road}) – sada prijavljeno: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – trenutačno ništa nije prijavljeno ({stand}).",
@@ -1764,9 +1761,6 @@
     "unavailable": "Prometne obavijesti trenutačno se nisu mogle pročitati."
   },
   "energy": {
-    "chargingTitle": "{name} u {town}: punionica",
-    "chargingTitleNoTown": "{name}: punionica",
-    "chargingDescription": "Punionica {name}, {address}: svako mjesto punjenja s utikačem i snagom te, gdje ga operator objavljuje, njegovo stanje.",
     "chargingLead": "Punionica sa svakim mjestom punjenja: utikač, snaga i stanje, koliko ga operator objavljuje.",
     "address": "Adresa",
     "operator": "Operator",
@@ -1786,9 +1780,6 @@
     "staleOnly": "stanje od {t} — možda zastarjelo",
     "type2": "Tip 2",
     "stand": "stanje {t}",
-    "fuelTitle": "{name} u {town}: benzinska postaja",
-    "fuelTitleNoTown": "{name}: benzinska postaja",
-    "fuelDescription": "Benzinska postaja {name}, {address}: adresa, posljednje prijavljene cijene goriva s vremenom, punionice i čvor autoceste u blizini.",
     "fuelLead": "Benzinska postaja s adresom, posljednjim prijavljenim cijenama i onim što je u blizini.",
     "prices": "Cijene goriva",
     "loading": "Učitavanje cijena …",
@@ -1939,5 +1930,97 @@
     "queued": "Vaš zahtjev za cijenama čeka u redu na mjestu {n} i bit će poslan za otprilike {t} – pružatelj dopušta jedan zahtjev u minuti.",
     "unavailable": "Cijene se trenutačno nisu mogle ponovno zatražiti. Ovo je posljednja poznata cijena s vremenom.",
     "paused": "Ažuriranje uživo je pauzirano: naš proračun upita za ažuriranja uživo je potrošen. Ovdje su posljednje spremljene cijene, svaka sa svojim vremenom."
+  },
+  "heads": {
+    "exit": {
+      "exit": "izlaz {name}",
+      "interchange": "čvor {name}",
+      "triangle": "čvor {name}",
+      "titles": [
+        "{s}: zatvaranja, gužve, radovi sada",
+        "{s}: zatvaranja, radovi sada",
+        "{s}: zatvaranja sada"
+      ],
+      "between": "dionica {a} – {b}",
+      "beside": "susjed: {a}",
+      "description": "{s}: zatvaranja, gužve i radovi u svakom smjeru{more}.",
+      "more": ", uz gorivo, punjenje i parkiranje u blizini, ako postoje"
+    },
+    "autobahn": {
+      "title": "{road} gužve sada: zatvaranja, radovi",
+      "named": "Autocesta {road}",
+      "description": "{s}: gužve, zatvaranja i radovi u svakom smjeru{more}.",
+      "more": ", uz odmorišta, punjenje i parkiranje, gdje su zabilježeni"
+    },
+    "place": {
+      "description": "{place}: prijavljena zatvaranja cesta, radovi i gužve u mjestu i okolici{more}.",
+      "more": ", uz gorivo, punjenje, parkiranje i kolodvore u blizini"
+    },
+    "road": {
+      "description": "{s}: je li i gdje ova {cls} zatvorena, s početkom i, ako je prijavljen, krajem, uz radove i pogođena mjesta.",
+      "B": "savezna cesta",
+      "L": "pokrajinska cesta",
+      "S": "pokrajinska cesta"
+    },
+    "charging": {
+      "named": "Punionica {name}",
+      "noun": "Punionica",
+      "descNamed": "Punionica {name}",
+      "descNoun": "Punionica",
+      "titleTown": "{named}, {town}, {spot}",
+      "title": "{named}, {spot}",
+      "powerPlugs": "{charge} do {kw}, utičnice: {plugs}.",
+      "powerPlugsMany": "{charge} do {kw}, utičnice: {plugs}.",
+      "power": "{charge} do {kw}.",
+      "plugs": "punjenje s utičnicom {plugs}.",
+      "plugsMany": "punjenje s utičnicama {plugs}.",
+      "none": "lokacija i podaci punionice na jednom mjestu.",
+      "slow": "punjenje",
+      "fast": "brzo punjenje",
+      "and": ", ",
+      "more": "S adresom, operatorom i podacima o točkama punjenja.",
+      "moreNoOperator": "S adresom i podacima o točkama punjenja.",
+      "moreNoAddress": "S operatorom i podacima o točkama punjenja.",
+      "moreNoAddressNoOperator": "S podacima o svakoj točki punjenja, njezinoj snazi i utičnicama."
+    },
+    "station": {
+      "named": "Kolodvor {name}",
+      "titles": [
+        "{s}: polasci, kolosijeci, adresa",
+        "{s}: polasci, kolosijeci",
+        "{s}: polasci"
+      ],
+      "offerLifts": "polasci i dolasci s kolosijekom, smetnje, oprema, okolica i dizala, ako postoje",
+      "offer": "polasci i dolasci s kolosijekom, smetnje, oprema i okolica"
+    },
+    "stop": {
+      "titles": [
+        "{s}: polasci, linije, smetnje",
+        "{s}: polasci, linije",
+        "{s}: polasci"
+      ],
+      "near": "Stajalište {stop} (blizu: {station})",
+      "alone": "Stajalište {stop}",
+      "offer": "sljedeći polasci s linijom i odredištem, obavijesti o smetnjama i put pješice do kolodvora",
+      "offerShort": "sljedeći polasci s linijom i odredištem i put pješice do kolodvora"
+    },
+    "state": {
+      "titles": [
+        "{land}: promet sada, gužve, zatvaranja, autoceste",
+        "{land}: promet sada, gužve, zatvaranja"
+      ],
+      "description": "{land}{cities}, stanje u prometu: gužve, zatvaranja i radovi na autocestama, upozorenja o vremenu, smetnje autobusa i vlakova.",
+      "cities": " ({list})",
+      "and": ", "
+    },
+    "fuel": {
+      "named": "Benzinska postaja {name}",
+      "noun": "Benzinska postaja",
+      "titleTown": "{named}, {town}, {street}",
+      "title": "{named}, {street}",
+      "offer": "adresa, zadnje prijavljene cijene goriva s vremenom i okolica.",
+      "offerShort": "zadnje prijavljene cijene goriva s vremenom.",
+      "aroundClock": "Otvoreno 0–24."
+    }
   }
 }

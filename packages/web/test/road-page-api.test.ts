@@ -73,7 +73,8 @@ describe("the road page from listRoadSituations", () => {
     if (a.kind !== "page") return;
     expect(a.path).toBe("/de/road/b51");
     expect(a.head.road).toBe("B 51");
-    expect(a.head.title).toBe("B 51 Münster: Sperrung, Baustelle aktuell – ViaFrei");
+    // the evergreen head (seo-heads-spec 2026-12-22, owner 09:58): no Land for a Bundesstraße, no place from the items
+    expect(a.head.title).toBe("B 51: Sperrung, Baustelle aktuell – ViaFrei");
     expect(a.head.robots).toBe("index, follow");
     expect(a.head.place).toEqual({ name: "Münster", path: "/de/place/muenster" });
     expect(a.head.lastmod).toBe("2026-11-28");
@@ -87,6 +88,27 @@ describe("the road page from listRoadSituations", () => {
     // a translated page never prints the publisher's German words
     const en = await resolveRoadPageFromApi("en", "b51", cache, { now: () => NOW });
     expect(en.kind === "page" && en.head.html.includes("Fahrbahnerneuerung")).toBe(false);
+  });
+
+  it("the head is stable (owner 2026-12-22 09:58): nothing reported, roadworks only, an accident only or a closure give the identical title and description", async () => {
+    const ex = exampleOf("listRoadSituations") as Ex;
+    const items = (pick: (i: Record<string, unknown>) => Record<string, unknown> | null) => (): MockReply => ({ status: 200, body: { ...ex, data: { ...ex.data, items: ex.data.items.flatMap((i) => pick(i) ?? []) } } });
+    const variants: readonly (((url: URL) => MockReply) | undefined)[] = [
+      undefined,
+      items(() => null),
+      items((i) => (i["kind"] === "roadworks" ? i : null)),
+      items((i) => (i["kind"] === "accident" ? i : null)),
+      items((i) => ({ ...i, closes: true, group: "now" })),
+    ];
+    for (const lang of ["de", "en"] as const) {
+      const heads: { title: string | null; description: string | null }[] = [];
+      for (const respond of variants) {
+        const a = await resolveRoadPageFromApi(lang, "b51", api(respond === undefined ? {} : { respond }).cache, { now: () => NOW });
+        if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+        heads.push({ title: a.head.title, description: a.head.description });
+      }
+      for (const h of heads) expect(h, lang).toEqual(heads[0]);
+    }
   });
 
   it("another spelling is a 301, no road the 404 page, a failure 503", async () => {

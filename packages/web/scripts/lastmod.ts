@@ -196,7 +196,7 @@ export const META_KEYS: Readonly<Record<Exclude<PageId, "404" | "news"> | "place
   connect: ["seo.connectTitle", "seo.connectDescription"],
   developers: ["seo.developersTitle", "seo.developersDescription"],
   business: ["seo.businessTitle", "seo.businessDescription"],
-  fuel: ["fuelPage.title", "fuelPage.lead"],
+  fuel: ["seo.fuelBoardTitle", "seo.fuelBoardDescription", "meta.siteName"],
   impressum: ["footer.imprint", "seo.imprintDescription"],
   datenschutz: ["footer.privacy", "seo.privacyDescription"],
   terms: ["footer.terms", "seo.termsDescription"],
@@ -204,10 +204,11 @@ export const META_KEYS: Readonly<Record<Exclude<PageId, "404" | "news"> | "place
   motorways: ["seo.motorwaysTitle", "seo.motorwaysDescription"],
   stations: ["seo.stationsTitle", "seo.stationsDescription"],
   states: ["statePages.title", "statePages.description"],
-  examples: ["examplesPage.title", "examplesPage.lead"],
-  // the dynamic pages' own title and description (`placeMeta`, `motorwayMeta` in meta.ts)
-  place: ["place.pageTitle", "place.pageDescription"],
-  motorway: ["seo.motorwayTitle", "seo.motorwayDescription"],
+  examples: ["seo.examplesTitle", "examplesPage.lead"],
+  // the dynamic pages' own title (`placeMeta` in meta.ts); their descriptions and the motorway's head are the blocks
+  // copy's `heads` (`blocks/heads.ts`), hashed with the page's files
+  place: ["place.pageTitle"],
+  motorway: [],
 };
 
 function flatten(tree: unknown, prefix: string, out: Record<string, string>): Record<string, string> {
