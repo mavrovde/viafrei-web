@@ -54,18 +54,18 @@ const texts = (html: string, sel: string): readonly string[] => all(html, sel).m
 describe("the measured traffic state", () => {
   it("stands under the live counts with its sites, levels, places and its own time, credited, with no read of its own", async () => {
     const { html, asked } = await pageOf("de");
-    expect(texts(html, ".motorway__measured")).toEqual([
+    expect(texts(html, "#mw-measured")).toEqual([
       "Verkehrslage an 127 Messstellen (NRW, Stand 19:37): 4 Stillstand, 2 zähfließend, 7 dicht, 114 frei; Stillstand oder zähfließend bei Bonn/Siegburg, Köln-Dellbrück, Köln-Ost; davon 10 ohne aktuellen Querschnittswert, nach dem langsamsten Fahrstreifen gezählt.",
     ]);
-    expect(html.indexOf("motorway__counts")).toBeLessThan(html.indexOf("motorway__measured"));
-    expect(html.indexOf("motorway__measured")).toBeLessThan(html.indexOf('id="mw-lists"'));
+    expect(html.indexOf("motorway__counts")).toBeLessThan(html.indexOf("mw-measured"));
+    expect(html.indexOf("mw-measured")).toBeLessThan(html.indexOf('id="mw-lists"'));
     expect(text(first(html, "#mw-sources")!)).toContain("Verkehrslage Nordrhein-Westfalen");
     expect(asked.filter((x) => x === "getMotorwayConditions")).toHaveLength(1);
   });
 
   it("says nothing, and credits nothing, on a road nobody measured", async () => {
     const { html } = await pageOf("de", (e) => void (e.data.motorway.measured = null));
-    expect(html).not.toContain("motorway__measured");
+    expect(html).not.toContain("mw-measured");
     expect(text(first(html, "#mw-sources")!)).not.toContain("Verkehrslage Nordrhein-Westfalen");
   });
 
@@ -83,7 +83,7 @@ describe("the measured traffic state", () => {
     for (const lang of LIVE_LANGS) {
       const html = measuredHtml(lang, measuredOf(recorded().data), NOW);
       expect(texts(html, "p")[0], lang).toMatch(/127[\s\S]*114/u);
-      expect(html, lang).toContain('<span translate="no">Köln-Ost</span>');
+      expect(all(html, "span").filter((x) => x.attrs["translate"] === "no").map(text), lang).toContain("Köln-Ost");
     }
   });
 });
@@ -96,12 +96,14 @@ describe("the operator's switched strategies", () => {
     e.data.roadStatus["guidanceNotCurrent"] = notCurrent;
     e.meta.attribution.push(BAB);
   };
+  /** The rows of the switched strategies in a card: each ends by saying it is no route of ours. */
+  const switched = (html: string, sel: string): readonly string[] => texts(html, `${sel} li`).filter((t) => t.endsWith("keine Routenempfehlung von ViaFrei."));
   /** The detours card, in the grid or as a chip of the quiet line. */
   const card = (html: string): string => /<(section|details)[^>]*id="mwk-detours"[\s\S]*?(?=<(?:section|details) class="(?:pcard mwk|mwk mwk-chip)|$)/u.exec(html)?.[0] ?? "";
 
   it("stand in the detours card as the operator's own recommendation, credited there, with no read of their own", async () => {
     const { html, asked } = await pageOf("de", withRows([row()]));
-    expect(texts(html, "#mwk-detours .motorway__detours li")).toEqual([
+    expect(switched(html, "#mwk-detours")).toEqual([
       "geschaltet bis 23:00 · bei Seligenstädter Dreieck – Gambacher Kreuz · empfohlen über A45 · „Umleitung über die A45“. Empfehlung der Autobahn GmbH, keine Routenempfehlung von ViaFrei.",
     ]);
     const c = card(html);
@@ -128,7 +130,7 @@ describe("the operator's switched strategies", () => {
     expect(card((await pageOf("de", withRows([row({ until: "2026-12-01T18:00:00Z" })]))).html)).not.toContain("strategisches Routing");
     const stale = card((await pageOf("de", withRows([], [{ sourceFamily: "routing_bab", lastChecked: "2026-12-01T10:00:00Z" }]))).html);
     expect(stale).toContain('Nicht aktuell: <span translate="no">Strategisches Routing (Autobahn GmbH)</span>, Stand 11:00.');
-    expect(stale).not.toContain("motorway__detours");
+    expect(stale).not.toContain("geschaltet");
   });
 
   it("each of the three sources stands under its own publisher, in the head, the line and the note; an unknown one shows nothing", async () => {
@@ -153,7 +155,7 @@ describe("the operator's switched strategies", () => {
     }
     for (const family of ["routing_neu", "bw_bedarfsumleitungen"]) {
       const none = (await pageOf("de", withRows([row({ sourceFamily: family })], [{ sourceFamily: family, lastChecked: "2026-12-01T10:00:00Z" }]))).html;
-      expect(none, family).not.toContain("motorway__detours");
+      expect(none, family).not.toContain("geschaltet");
       expect(card(none), family).not.toContain("Nicht aktuell");
     }
   });
@@ -175,7 +177,7 @@ describe("the operator's switched strategies", () => {
   it("one old source beside a current one: the old one is named, its own rows left out, the current one's stand", async () => {
     const old = [{ sourceFamily: "routing_bayern", lastChecked: "2026-12-01T10:00:00Z" }];
     const { html } = await pageOf("de", withRows([row(), row({ sourceFamily: "routing_bayern", id: "by#1", via: "A92" })], old));
-    const li = texts(html, "#mwk-detours .motorway__detours li");
+    const li = switched(html, "#mwk-detours");
     expect(li).toHaveLength(1);
     expect(li[0]).toContain("A45");
     const c = card(html);
@@ -190,7 +192,7 @@ describe("the operator's switched strategies", () => {
     };
     for (const respond of [{}, { listMotorwayAlong: () => problem(503, "unavailable") }]) {
       const c = card((await pageOf("de", fresh, { respond })).html);
-      const head = c.slice(c.indexOf("Umleitungsempfehlungen"), c.indexOf("motorway__detours"));
+      const head = c.slice(c.indexOf("Umleitungsempfehlungen"), c.indexOf("geschaltet"));
       expect(head).toContain("fresh__t");
       expect(head).toContain("18:22");
     }
@@ -198,10 +200,10 @@ describe("the operator's switched strategies", () => {
 
   it("stand without the along read, never on an exit's page, and fold past the first page", async () => {
     const respond = { listMotorwayAlong: () => problem(503, "unavailable") };
-    expect(texts((await pageOf("de", withRows([row()]), { respond })).html, "#mwk-detours .motorway__detours li")).toHaveLength(1);
+    expect(switched((await pageOf("de", withRows([row()]), { respond })).html, "#mwk-detours")).toHaveLength(1);
     expect((await pageOf("de", withRows([row()]), { segment: "exit-115-passau-nord" })).html).not.toContain("strategisches Routing");
     const many = card((await pageOf("de", withRows(Array.from({ length: 30 }, (_, i) => row({ id: String(i) }))))).html);
-    expect(many.slice(many.indexOf("motorway__detours"))).toContain("pcard__rest");
+    expect(many.slice(many.indexOf("geschaltet"))).toContain("pcard__rest");
   });
 
   it("stand in a place's motorway card, each naming its motorway, from the nearby read", () => {
@@ -214,13 +216,13 @@ describe("the operator's switched strategies", () => {
       return renderPlaceCards("de", { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby, stops: null, speed: null, bays: null } as unknown as PlaceCardReads, { slug: null, label: "Probeort", now: NOW });
     };
     const html = of(false);
-    const li = texts(html, "#pcard-motorways .motorway__detours li");
+    const li = switched(html, "#pcard-motorways");
     expect(li).toHaveLength(1);
     expect(li[0]).toMatch(/^A3 · geschaltet bis 23:00/u);
     expect(html).toContain("Strategisches Routing: Die Autobahn GmbH");
     // the plans' own source is no strategy source: its last check is not said as one
     expect(html).not.toContain("Nicht aktuell: ");
-    const head = (h: string): string => h.slice(h.indexOf("Umleitungsempfehlungen"), h.indexOf("motorway__detours"));
+    const head = (h: string): string => h.slice(h.indexOf("Umleitungsempfehlungen"), h.indexOf("geschaltet"));
     expect(head(html)).toContain("18:22");
     // its last check stands for a data time the answer does not know; with neither, no time, never another source's
     expect(head(of(false, [{ ...own, dataAsOf: null, lastCheckedAt: "2026-12-01T17:31:00Z" }]))).toContain("18:31");
@@ -235,19 +237,19 @@ describe("the operator's switched strategies", () => {
 describe("a jam's trend and history", () => {
   it("stand on the operator's jam rows of the page, joined by the site id, and on no other publisher's", async () => {
     const { html } = await pageOf("de");
-    const lines = texts(html, "#mwk-jams .motorway__jam");
+    const lines = texts(html, "#mwk-jams .pcard__sub");
     expect(lines).toHaveLength(5);
     expect(lines[0]).toBe("wächst (vor 29 Min.: ca. 1,7 km) · für Dienstag 19–20 Uhr ungewöhnlich (Stau in 0 von 5 Wochen)");
     expect(lines[2]).toBe("für Dienstag 19–20 Uhr ungewöhnlich (Stau in 0 von 5 Wochen) · Staus an dieser Stelle lösten sich werktags meist innerhalb von 1–3 Std. auf (13 Fälle in 8 Wochen)");
     expect(all(html, "#mwk-jams li").length).toBeGreaterThan(lines.length);
-    expect(texts(html, ".motorway__jam")).toHaveLength(5);
+    expect(texts(html, ".entry .pcard__sub")).toHaveLength(5);
   });
 
   it("says nothing of a jam whose detail the answer does not carry", async () => {
     const { html } = await pageOf("de", (e) => {
       for (const x of e.data.motorway.events) x["jam"] = null;
     });
-    expect(html).not.toContain("motorway__jam\"");
+    expect(texts(html, ".entry .pcard__sub")).toEqual([]);
   });
 
   it("reads each part on its own: a delay in minutes, one length of hours, the weekend; a malformed part is left out", () => {

@@ -50,5 +50,5 @@ export function measuredHtml(lang: Lang, m: Measured | null, now: Date): string 
   const names = m.near.map((n) => `<span translate="no">${esc(n)}</span>`).join(", ");
   const near = m.near.length === 0 ? "" : `; ${esc(fill(c.near, { list: "\u0000" })).replace("\u0000", () => names)}`;
   const lanes = m.laneSites === 0 ? "" : `; ${esc(fill(c.lanes, { n: m.laneSites }))}`;
-  return `<p class="motorway__measured">${esc(lead)}: ${esc(levels)}${near}${lanes}.</p>`;
+  return `<p class="motorway__note" id="mw-measured">${esc(lead)}: ${esc(levels)}${near}${lanes}.</p>`;
 }

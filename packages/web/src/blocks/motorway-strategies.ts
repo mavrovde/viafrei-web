@@ -146,7 +146,7 @@ export function strategiesHtml(lang: Lang, x: Strategies, r: BlockRead, now: Dat
     // called a detour only when the publisher calls every one listed a detour
     const head = `<p class="motorway__note"><strong>${esc(rows.every((s) => s.detour) ? by.head : by.guidanceHead)}</strong>${time === "" ? "" : ` ${time}`}</p>`;
     const german = said.some(({ w }) => w.omitted) ? `<p class="motorway__note">${esc(BLOCKS_COPY[lang].mw.messages.wordingGerman)}</p>` : "";
-    return [`${head}${pagedRows(lang, lis, '<ul class="pcard__list motorway__detours">')}${german}`];
+    return [`${head}${pagedRows(lang, lis, '<ul class="pcard__list">')}${german}`];
   });
   const old = x.old.map(({ family, checked }) => {
     const { source, publisher } = STRATEGY_SOURCES[family];

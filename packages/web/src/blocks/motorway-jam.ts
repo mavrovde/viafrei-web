@@ -67,5 +67,5 @@ function howLongText(lang: Lang, h: unknown): string | null {
 export function jamHtml(lang: Lang, jam: Readonly<Obj> | undefined, at: Date): string {
   if (jam === undefined) return "";
   const parts = [trendText(lang, jam["trend"], at), usualText(lang, jam["usual"]), howLongText(lang, jam["howLong"])].filter((x) => x !== null);
-  return parts.length === 0 ? "" : `<span class="motorway__jam">${esc(parts.join(" · "))}</span>`;
+  return parts.length === 0 ? "" : `<span class="pcard__sub">${esc(parts.join(" · "))}</span>`;
 }

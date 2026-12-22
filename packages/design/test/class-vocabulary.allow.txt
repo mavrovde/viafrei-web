@@ -1126,3 +1126,5 @@ pam-marks
 stlive__side-word
 mwk__all
 late-error
+# the longest stretch without a fast charger, in the charging card (src/blocks/motorway-charging-gap.ts): the main app's own class, styled by the site's stylesheet as a column of a head and its lines; no shared class stacks them so.
+motorway__chgap
