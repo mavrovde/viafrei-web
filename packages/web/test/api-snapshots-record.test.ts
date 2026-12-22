@@ -3,10 +3,12 @@
  * (`scripts/api-snapshots-rules.ts`). No network: the read step takes a stubbed fetch, and every value of the read
  * below is INVENTED for this test (none is a recorded row).
  */
-import { readFileSync, readdirSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, readdirSync, realpathSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
 import { API_KEY_ENV } from "../src/api/client.js";
-import { CORPUS_DIR, RECORDER_VERSION, REQUESTS, corpusOf, mergeOf, optionsOf, readAll, stable, type FetchLike, type ReadDeps, type ReadResult, type Request } from "../scripts/api-snapshots-record.js";
+import { CORPUS_DIR, RECORDER_VERSION, REQUESTS, corpusOf, mergeOf, optionsOf, rawDirOf, readAll, stable, type FetchLike, type ReadDeps, type ReadResult, type Request } from "../scripts/api-snapshots-record.js";
 import { DELAYS, OSM_MAX_FEATURES, PSEUDONYM, RULES, applyRules, breachesOf, noticeOf, osmFeatures, privateFamilies, privateKeysLeft } from "../scripts/api-snapshots-rules.js";
 
 const KEY = "invented-key-for-this-test";
@@ -224,6 +226,21 @@ describe("the ruling as code", () => {
     expect(forward).not.toEqual([...forward].sort());
   });
 
+  it("finds a private person's key without its feed suffix too, plain and URL-encoded (invented keys)", () => {
+    const keys = ["afir_eins_erfunden_stat", "afir_größe erfunden_dyn"];
+    const texts = {
+      "whole.json": "afir_eins_erfunden_stat",
+      "bare.json": '{"url":"https://example.org/quelle/afir_eins_erfunden?seite=2"}',
+      "encoded.json": "quelle=afir_gr%C3%B6%C3%9Fe%20erfunden_dyn",
+      "encoded-bare.json": "quelle=afir_gr%C3%B6%C3%9Fe%20erfunden&seite=2",
+      "encoded-lower.json": "quelle=afir_gr%c3%b6%c3%9fe%20erfunden",
+      "clean.json": "afir_privatperson_1_stat, afir_eins, erfunden",
+    };
+    expect(privateKeysLeft(texts, keys)).toEqual(["whole.json", "bare.json", "encoded.json", "encoded-bare.json", "encoded-lower.json"]);
+    const leaky: ReadResult = { ...READ, skipped: { getRoadSituation: "the page of afir_zwei_erfundene names no row" } };
+    expect(() => corpusOf(leaky)).toThrow(/private person's recorded family key is left in RECORDED\.json/u);
+  });
+
   it("refuses to write while a private person's recorded key is left anywhere: a file, the NOTICE or the frame (an invented key)", () => {
     expect(privateKeysLeft({ "a.json": '{"note":"siehe afir_eins_erfunden_stat"}', NOTICE: "nichts", "RECORDED.json": "afir_zwei_erfundene_stat" }, ["afir_eins_erfunden_stat", "afir_zwei_erfundene_stat"])).toEqual(["a.json", "RECORDED.json"]);
     expect(corpusOf(READ).privateKeys).toEqual(["afir_eins_erfunden_dyn", "afir_eins_erfunden_stat", "afir_zwei_erfundene_stat"]);
@@ -336,5 +353,77 @@ describe("the committed corpus", () => {
 
   it("breaks no rule in the recorder's answers: no recorded fuel row, restricted road text, live departure, lorry occupancy, contact datum or credential", () => {
     expect(breachesOf(Object.fromEntries(written.map((id) => [id, bodies[id]])))).toEqual([]);
+  });
+});
+
+describe("the raw directory lies outside the repository, however it is spelled", () => {
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "vf-rawdir-")));
+  const repo = join(base, "repo");
+  const sibling = join(base, "repo-daten");
+  const outside = join(base, "ausserhalb");
+  for (const d of [join(repo, "packages"), sibling, outside]) mkdirSync(d, { recursive: true });
+  symlinkSync(join(repo, "packages"), join(outside, "hinein"));
+  symlinkSync(repo, join(base, "wurzel"));
+  symlinkSync(join(base, "gibt-es-nicht"), join(outside, "leer"));
+  afterAll(() => rmSync(base, { recursive: true, force: true }));
+  const refused = /must be outside the repository/u;
+
+  it("refuses a relative path that lands inside", () => {
+    expect(() => rawDirOf("roh", repo, repo)).toThrow(refused);
+    expect(() => rawDirOf("./packages/../roh", repo, repo)).toThrow(refused);
+    expect(() => rawDirOf("repo/roh", repo, base)).toThrow(refused);
+  });
+
+  it("refuses a path that comes back in through ..", () => {
+    expect(() => rawDirOf(join(outside, "..", "repo", "roh"), repo)).toThrow(refused);
+    expect(() => rawDirOf("../repo/roh", repo, sibling)).toThrow(refused);
+    expect(() => rawDirOf(`${sibling}/../repo`, repo)).toThrow(refused);
+  });
+
+  it("refuses a symbolic link into the repository, and a root that is itself named through a link", () => {
+    expect(() => rawDirOf(join(outside, "hinein"), repo)).toThrow(refused);
+    expect(() => rawDirOf(join(outside, "hinein", "noch", "nicht", "da"), repo)).toThrow(refused);
+    expect(() => rawDirOf(join(base, "wurzel", "roh"), repo)).toThrow(refused);
+    expect(() => rawDirOf(join(repo, "roh"), join(base, "wurzel"))).toThrow(refused);
+    expect(() => rawDirOf(join(outside, "leer", "roh"), repo)).toThrow(/link that points nowhere/u);
+  });
+
+  it("refuses the root itself, in any spelling of it", () => {
+    expect(() => rawDirOf(repo, repo)).toThrow(refused);
+    expect(() => rawDirOf(`${repo}/`, repo)).toThrow(refused);
+    expect(() => rawDirOf(".", repo, repo)).toThrow(refused);
+    expect(() => rawDirOf(join(base, "REPO", "roh"), repo)).toThrow(refused);
+  });
+
+  it("allows a sibling whose name starts with the root's name, and answers with the resolved path", () => {
+    expect(rawDirOf(sibling, repo)).toBe(sibling);
+    expect(rawDirOf("../repo-daten", repo, repo)).toBe(sibling);
+    expect(rawDirOf(join(repo, "..", "repo-daten", "roh"), repo)).toBe(join(sibling, "roh"));
+    expect(rawDirOf(base, repo)).toBe(base);
+  });
+
+  it("refuses a directory inside any git checkout: a clone's .git directory, a worktree's .git file; a plain directory is allowed", () => {
+    const clone = join(base, "klon");
+    const worktree = join(base, "arbeitsbaum");
+    const plain = join(base, "schlicht");
+    for (const d of [join(clone, ".git"), join(clone, "tief", "tiefer"), worktree, plain]) mkdirSync(d, { recursive: true });
+    writeFileSync(join(worktree, ".git"), "gitdir: /nirgends\n");
+    symlinkSync(join(clone, "tief"), join(plain, "hinein"));
+    const checkout = /must be outside every git checkout/u;
+    expect(() => rawDirOf(clone, repo)).toThrow(checkout);
+    expect(() => rawDirOf(join(clone, "tief", "tiefer"), repo)).toThrow(checkout);
+    expect(() => rawDirOf(join(clone, "neu", "roh"), repo)).toThrow(checkout);
+    expect(() => rawDirOf(worktree, repo)).toThrow(checkout);
+    expect(() => rawDirOf(join(worktree, "neu", "roh"), repo)).toThrow(checkout);
+    expect(() => rawDirOf(join(plain, "hinein", "roh"), repo)).toThrow(checkout);
+    expect(rawDirOf(plain, repo)).toBe(plain);
+    expect(rawDirOf(join(plain, "neu", "roh"), repo)).toBe(join(plain, "neu", "roh"));
+  });
+
+  it("judges a directory that does not exist yet by its nearest existing ancestor", () => {
+    expect(rawDirOf(join(outside, "neu", "tiefer"), repo)).toBe(join(outside, "neu", "tiefer"));
+    expect(rawDirOf("neu/tiefer", repo, outside)).toBe(join(outside, "neu", "tiefer"));
+    expect(() => rawDirOf(join(repo, "neu", "tiefer"), repo)).toThrow(refused);
+    expect(() => rawDirOf(join(repo, "packages", "..neu"), repo)).toThrow(refused);
   });
 });
