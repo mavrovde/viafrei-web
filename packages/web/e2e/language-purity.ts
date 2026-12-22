@@ -54,7 +54,7 @@ export type Finding = { readonly where: string; readonly text: string; readonly 
 const LOW_QUOTE_LANGS = new Set(["de", "bg", "ro", "pl", "cs", "sk", "hu", "lt", "lv", "hr", "sr", "da"]);
 
 /** Languages written in another script than Latin — Cyrillic, and Greek since #753: a Latin word there is a finding unless it is on `LATIN_OK`. */
-const CYRILLIC_LANGS = new Set(["ru", "uk", "bg", "sr", "el"]);
+export const CYRILLIC_LANGS = new Set(["ru", "uk", "bg", "sr", "el"]);
 
 /** The page's `lang` attribute where it is not the route code (#764 pt-PT, #766 sr-Cyrl; `locales.ts` `htmlLang`). */
 export const HTML_LANG: Readonly<Record<string, string>> = { pt: "pt-PT", sr: "sr-Cyrl" };
