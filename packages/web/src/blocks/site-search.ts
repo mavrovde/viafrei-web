@@ -46,6 +46,7 @@ import type { BlockRead } from "./common.js";
 import { heapShareBytes } from "../lib/heap-budget.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangOf } from "../api/client.js";
+import { PLACE_KEY_SCOPE, signedAsk } from "../lib/fragment-ask.js";
 
 /** The searched kinds, in the order a tie is broken by (`lib/site-search.ts` `SEARCHED_KINDS`). */
 export const API_SEARCH_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
@@ -460,8 +461,11 @@ export function addressHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit
 export function itemHtml(h: SearchHit): string {
   const where = h.where.filter((x) => x.trim() !== "");
   const alt = h.alt === undefined ? "" : ` <a class="ss-alt" href="${esc(h.alt)}"></a>`;
+  // a hit's own point is the server's, so it carries the server's signature: the island asks it as it is (`lib/fragment-ask.ts`)
+  const g = h.at?.startsWith("pt:") === true ? signedAsk(PLACE_KEY_SCOPE, [h.at]) : {};
+  const sig = g.g === undefined ? "" : ` data-g="${g.g}"`;
   return (
-    `<li class="place-sug place-sug--${h.kind}"><a class="place-opt" href="${esc(h.href)}"${h.at === undefined ? "" : ` data-at="${esc(h.at)}" data-kind="${h.kind}"`}>` +
+    `<li class="place-sug place-sug--${h.kind}"><a class="place-opt" href="${esc(h.href)}"${h.at === undefined ? "" : ` data-at="${esc(h.at)}" data-kind="${h.kind}"${sig}`}>` +
     `<span class="place-opt__name" translate="no">${esc(h.name)}</span>` +
     (where.length === 0 ? "" : ` <span class="place-opt__where">· <span translate="no">${where.map((x) => esc(x)).join(", ")}</span></span>`) +
     `</a>${alt}</li>`

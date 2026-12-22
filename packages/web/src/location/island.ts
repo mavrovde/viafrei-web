@@ -245,6 +245,8 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
   /** The labels and the server's reading, read once (the island budget: a property path is never shortened). */
   const LB = cfg.labels;
   const SV = cfg.server;
+  // The signature the server put beside a suggestion's own point: sent with it, so the point is read as it is and not at its cell.
+  const SG: any = {};
   const $ = (id: string): any => d.getElementById(id);
   // #1224: folded (the island budget) — a click listener on an element that may be absent, a link's href or "", the path
   const click = (el: any, f: (e: any) => void): void => el?.addEventListener("click", f);
@@ -587,7 +589,8 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     try {
       // POST: the area key travels in the BODY, never in the access-logged URL (header, "Notes").
       const A = AR;
-      const body = JSON.stringify({ at, lang: cfg.lang, how: quiet ? "held" : how, ...(ev === "" ? {} : { ev }), ...(A ? { road: A.road, r, s: A.s, ...(A.l ? { l: A.l } : {}), ...(p ? {} : { main: false }) } : {}) });
+      const g = SG[at];
+      const body = JSON.stringify({ at, g, lang: cfg.lang, how: quiet ? "held" : how, ...(ev === "" ? {} : { ev }), ...(A ? { road: A.road, r, s: A.s, ...(A.l ? { l: A.l } : {}), ...(p ? {} : { main: false }) } : {}) });
       // #1224: a digest that did not answer (a 5xx, no answer at all) is asked again (`lib/fragment-retry.ts`) while the
       // slot keeps its loading state; only once the waits are spent is it said as failed. A newer ask stops the asking.
       const res: any = await askAgain(
@@ -1223,6 +1226,7 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
       if (a === null || a === undefined) return;
       const at = keyOfLink(a);
       if (at === null) return;
+      SG[at] = a.getAttribute("data-g") || undefined;
       e.preventDefault();
       const name = String((a.querySelector(".place-opt__name") ?? a).textContent ?? "");
       const href = hrefOf(a);
@@ -1428,6 +1432,7 @@ export function islandLoader(cfg: IslandConfig): string {
     `const load=()=>new Promise((ok,no)=>{const s=d.createElement("script");s.src=${JSON.stringify(src)};if(n)s.nonce=n;s.onload=ok;s.onerror=()=>no(new Error("island file failed: "+s.src));d.head.appendChild(s)});` +
     `const go=()=>{w.vfIslandP=w.vfIslandP||load().catch(load);` +
     `w.vfIslandP.then(()=>w.vfIsland(w,c,w.vfRetry,${JSON.stringify(RETRY_WAITS_MS)}),e=>setTimeout(()=>{throw e},0))};` +
-    `if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`
+    // a prerendering page asks nothing: the island runs when the page is activated (its requests would be refused as a prerender's)
+    `if(d.prerendering)d.addEventListener("prerenderingchange",go,{once:true});else if(d.hidden)setTimeout(go,0);else requestAnimationFrame(()=>setTimeout(go,0))})();`
   );
 }

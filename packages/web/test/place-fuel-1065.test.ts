@@ -254,16 +254,19 @@ describe("C2: /fragment/place shows the fuel card's rows to a person's script on
   const deferred: readonly (readonly [string, Record<string, string>])[] = [
     ["a crawler UA with a same-origin Fetch-Metadata", { ...PERSON, "user-agent": "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)" }],
     ["a corpus crawler token in a browser UA", { ...PERSON, "user-agent": `${PERSON["user-agent"]} meta-externalagent/1.1` }],
-    ["a cross-site POST", { ...PERSON, "sec-fetch-site": "cross-site" }],
+    // a cross-site POST is no page of this site: refused with no read (`fragment-ask.test.ts`)
     ["a POST with no Fetch-Metadata", { "user-agent": PERSON["user-agent"] }],
     ["a prefetch", { ...PERSON, "sec-purpose": "prefetch" }],
     ["a prerender", { ...PERSON, "sec-purpose": "prefetch;prerender" }],
     ["an empty UA", { ...PERSON, "user-agent": "" }],
   ];
   for (const [what, headers] of deferred) {
-    it(`${what}: the cards with no price in them, no refresh asked, the headers on the 200`, async () => {
+    // `lib/fragment-ask.ts`: only a browser with no fetch metadata is still a page here (the cards, no price); the rest is refused with no read
+    const page = what === "a POST with no Fetch-Metadata";
+    it(`${what}: ${page ? "the cards with no price in them" : "refused, nothing read"}, no refresh asked, the headers on the answer`, async () => {
       const { res, d, m } = await placeCall(headers);
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(page ? 200 : 403);
+      if (!page) expect(d.mock.calls).toEqual([]);
       expectPlaceHeaders(res);
       expect(m.asked).toEqual([]);
       expect(d.mock.calls.map((c) => c.operationId)).not.toContain("listFuelOptions");

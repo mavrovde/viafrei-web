@@ -36,6 +36,8 @@ import { budgetLeft } from "./page-budget.js";
 import { motorwayHeadOf } from "./motorway-head.js";
 import { filterCardsOf } from "./motorway-filter.js";
 import { SETTINGS } from "./settings.js";
+import { AROUND_FRAGMENT_PATH, askSigned, keyAskOf, PLACE_KEY_SCOPE } from "./fragment-ask.js";
+import { logLine } from "./log.js";
 
 /** The radius chips (km) and the default, pinned by test/motorway-around.test.ts. */
 export const AROUND_CHIPS_KM = [5, 10, 25, 50, 100] as const;
@@ -187,7 +189,15 @@ export async function motorwayAroundRoute(req: Request, o: AroundReadOptions, on
   if (b === null || typeof b["lang"] !== "string" || !isLang(b["lang"]) || typeof b["at"] !== "string" || typeof b["road"] !== "string") return empty(400);
   const road = canonicalMotorway(b["road"]);
   if (road === null || motorwaySlug(road) !== b["road"].toLowerCase()) return empty(400);
-  let at = b["at"];
+  // What may be read, decided before any read (`lib/fragment-ask.ts`); the line names the route, never the key.
+  if (!isPlaceKey(b["at"])) return empty(404);
+  const ask = keyAskOf(req, b["at"], askSigned(PLACE_KEY_SCOPE, [b["at"]], b));
+  if (ask.kind === "refused") {
+    logLine(40, { kind: "fragment_refused", key: AROUND_FRAGMENT_PATH, status: 403 }, "an around request that is neither signed nor a page's own was refused");
+    return empty(403);
+  }
+  if (ask.kind === "far") return empty(404);
+  let at = ask.at;
   // the answer is the asked key's: a place picked by its page (`slug:`) stays that pick, so the island keeps its name (#1198)
   const asked = at;
   if (at.startsWith("slug:")) {

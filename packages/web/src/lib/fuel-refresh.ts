@@ -209,6 +209,17 @@ export function asksWithoutFetchMetadata(req: AskingRequest): boolean {
   return FETCH_METADATA.every((n) => h.get(n) === null);
 }
 
+/**
+ * A fragment request from a person's page of this site: the person gate (`personAsks`: a script's same-origin fetch,
+ * no crawler's or declared automation's agent, no prefetch or prerender), or the same from a browser that sends no
+ * fetch metadata at all (`asksWithoutFetchMetadata`). A present header of another value is neither. The gate of the
+ * fuel fragments, so a program passes no more easily here than there. It starts no provider request: the fuel
+ * refresh keeps `fragmentAsks`.
+ */
+export function asksFromPage(req: AskingRequest): boolean {
+  return personAsks(req, "fragment") || asksWithoutFetchMetadata(req);
+}
+
 /** The island's fragment request: a person on this origin's page AND one of the known ways a place was obtained (never `held`). */
 export function fragmentAsks(req: AskingRequest, how: unknown): boolean {
   return isHow(how) && personAsks(req, "fragment");

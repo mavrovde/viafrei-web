@@ -84,7 +84,7 @@ const api = (b: Behaviour = {}, timeoutMs = 500) => {
   const { cache } = mockApi(b);
   return { api: cache, index: cache, timeoutMs };
 };
-const post = (body: unknown, type = "application/json"): Request => new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": type }, body: typeof body === "string" ? body : JSON.stringify(body) });
+const post = (body: unknown, type = "application/json"): Request => new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": type, "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1" }, body: typeof body === "string" ? body : JSON.stringify(body) });
 const NO_REFRESH = { timeoutMs: 500 };
 const route = (req: Request, b: Behaviour = {}) => {
   const m = mockApi(b);

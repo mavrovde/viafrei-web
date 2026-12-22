@@ -135,13 +135,13 @@ describe("a place page's document render never asks Tankerkönig (#981 C1)", () 
 
   it("review B1: the marker's POST replayed with a NAVIGATION's forged headers (same-origin, navigate/document) asks nothing; a fetch's shape asks once", async () => {
     // a point: its cards carry the prices, so a person's request asks the refresh (a Gemeinde's fuel slot asks its own, #1065)
-    const body = JSON.stringify({ at: "pt:52.52,13.405", lang: "de", how: "page" });
+    const body = JSON.stringify({ at: "pt:52.52,13.4025", lang: "de", how: "page" });
     const nav = { "user-agent": CHROME, "sec-fetch-site": "same-origin", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document", "sec-fetch-user": "?1" };
     expect((await rawPost("/fragment/place", nav, body)).status).toBeLessThan(500);
     expect((await rawPost("/fragment/place", { "user-agent": CHROME, "sec-fetch-site": "same-origin" }, body)).status).toBeLessThan(500);
     expect(mcp.refreshes).toEqual([]);
     // the control: the same POST in the shape a page script sends it
     expect((await rawPost("/fragment/place", { "user-agent": CHROME, "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" }, body)).status).toBe(200);
-    expect(mcp.refreshes).toEqual([JSON.stringify({ source: "fuel-prices-de", subject: { at: "pt:52.52,13.405" } })]);
+    expect(mcp.refreshes).toEqual([JSON.stringify({ source: "fuel-prices-de", subject: { at: "pt:52.52,13.4025" } })]);
   });
 });

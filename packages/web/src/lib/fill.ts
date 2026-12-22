@@ -93,7 +93,7 @@ export function tilePlaceholder(id: string, title: string, lang: Lang, path: str
 /** The place fragment's fill request (POST /fragment/place): the key, the language, how, and whether to answer a point as its Gemeinde. */
 /** `polls` (#712): how many fills of this pending card came before (a count, never a cap); `head`: how many of the last were at the queue's head (the back-off). */
 /** `how` (#981 C1): `fill` for a re-read, `held` for none, or the island's own `how` (`page`, `ip`) — a first render's marker, the page's one ask. */
-export type PlaceFillBody = { readonly at: string; readonly lang: Lang; readonly how: How | "held"; readonly snap?: true; readonly polls?: number; readonly head?: number; readonly ev?: string };
+export type PlaceFillBody = { readonly at: string; readonly lang: Lang; readonly how: How | "held"; readonly snap?: true; readonly polls?: number; readonly head?: number; readonly ev?: string; readonly g?: string };
 
 /**
  * The place cards, wrapped to be filled: either the cards that DID arrive with
@@ -244,5 +244,7 @@ export function fillScript(): string {
   // #1239: and the moment a tile stops making the visitor wait (`TILE_SHOW_BY_MS`)
   // and the fill's waits, the same settings the fill route answers with (`lib/fuel-refresh.ts`)
   const waitsMs = { minMs: SETTINGS.fuelFillMinMs, maxMs: SETTINGS.fuelFillMaxMs, retryMs: SETTINGS.fuelFillRetryMs };
-  return `(${panelFill.toString()})(window, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)}, ${String(TILE_SHOW_BY_MS)}, ${JSON.stringify(waitsMs)});`;
+  // A prerendering page asks nothing (its requests are refused as a prerender's, `lib/fragment-ask.ts`): the filler
+  // starts when the page is activated, so the person who then sees it gets the cards.
+  return `(w=>{const go=()=>(${panelFill.toString()})(w, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)}, ${String(TILE_SHOW_BY_MS)}, ${JSON.stringify(waitsMs)});w.document.prerendering?w.document.addEventListener("prerenderingchange",go,{once:true}):go()})(window);`;
 }

@@ -50,7 +50,7 @@ describe("the privacy notice on the place (#564)", () => {
     it("the cards still get the ~500 m area alone", () => {
       expect(sec).toContain("auf ein Gebiet von etwa 500 Metern; um die passenden Karten zu laden, wird an unseren Server nur ein solches gerundetes Gebiet übertragen.");
       // the cards' requests carry the cell key, never a coordinate
-      expect(island).toMatch(/JSON\.stringify\(\{ at, lang: cfg\.lang, how:/);
+      expect(island).toMatch(/JSON\.stringify\(\{ at, g, lang: cfg\.lang, how:/);
     });
 
     it("only after the click, only for a fix of at most 150 m — the island's bound and the digest's", () => {

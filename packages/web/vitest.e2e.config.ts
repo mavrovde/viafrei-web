@@ -13,7 +13,7 @@ export default defineConfig({
   test: {
     include: ["packages/web/e2e/**/*.e2e.ts"],
     environment: "node",
-    setupFiles: ["./test/offline-setup.ts"],
+    setupFiles: ["./test/offline-setup.ts", "./packages/web/e2e/person-agent-setup.ts"],
     testTimeout: 60_000,
     hookTimeout: 60_000,
     fileParallelism: false,
