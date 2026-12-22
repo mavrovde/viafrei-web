@@ -24,7 +24,7 @@ import { chargingFilterForward } from "./charging-filter.js";
 import { withRefreshHooks } from "./card-hooks.js";
 
 import { readBlock, type BlockRead } from "../blocks/common.js";
-import { LOCATION_PATH } from "../blocks/charging-page.js";
+import { LOCATION_PATH, whereaboutsReadOf } from "../blocks/charging-page.js";
 import { metaOf } from "../home/germany-now.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
@@ -98,9 +98,10 @@ export type StationApiPath = {
  *   - the register's slug of the answer is another one (a renamed station) → 301 to its page;
  *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and the
  *     reads at its point (`blocks/station-page.ts`), the place cards of its point (`placeCardsArea`). The point is
- *     described once, as the page's own read (`first`); bundled (`cardsBundle`), the place cards are one read
+ *     described once, by the page's own answer (`whereaboutsReadOf`), or by a read of the page's own (`first`) when that
+ *     carries no description; bundled (`cardsBundle`), the place cards are one read
  *     (`readPlaceCardsBundle`) asked for the point's Gemeinde as soon as that is known, and its `listNearby` card is
- *     the station's own around read, so a page asks the API 12 times, not 23 (the cards' 11 single reads and the
+ *     the station's own around read, so a page asks the API 11 times, not 23 (the cards' 11 single reads and the
  *     station's own `listNearby` become one read).
  * A part that failed says so in its card; the page itself stands with the station's own answer.
  */
@@ -187,7 +188,9 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   const now = api.now?.() ?? new Date();
   const at = p === null ? null : `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
   // the point described once, the page's own read: the connections card's town, and the Gemeinde the cards are read for
-  const location = at === null ? Promise.resolve(null) : readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true });
+  // (the page's answer carries it, so nothing is asked and the cards wait for no second answer; without it, one read)
+  const told = whereaboutsReadOf(page);
+  const location = at === null ? Promise.resolve(null) : told !== null ? Promise.resolve(told) : readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true });
   const placeOf = (x: BlockRead | null | undefined) => gemeindeOf(x?.data, { nearest: true });
   // bundled: the cards are one read, asked as soon as the point's Gemeinde is known; its nearby card is the station's own
   // owner 2026-12-21: anyone but a verified crawler gets the area cards in the browser (`lib/place-cards-later.ts`): no bundle here

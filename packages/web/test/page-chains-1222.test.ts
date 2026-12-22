@@ -1,8 +1,8 @@
 /**
  * Owner 2026-12-22: a full page within 1 s. A page's time without a queue is its longest chain of dependent reads, so
  * this file holds that chain per page type, each red on a revert:
- *  - a charging site's page takes the description of its point from its own answer (`whereabouts`,
- *    viafrei-api 2.12.0) and never asks `/v1/location` for it: the cards wait for one answer, not for two;
+ *  - a station's and a charging site's page take the description of their point from their own answer (`whereabouts`,
+ *    viafrei-api 2.12.0) and never ask `/v1/location` for it: the cards wait for one answer, not for two;
  *  - the page is the same, byte for byte, as the one that asked, in every class and language compared here;
  *  - an answer without `whereabouts` (the API leaves it out when its own read failed), or one whose licence notes are
  *    not split by source, asks once, as before; a point in no Gemeinde is the page without a town, and asks nothing;
@@ -16,12 +16,14 @@ import { withAgentClass, type AgentClass } from "../src/lib/agent-class.js";
 import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { pageTimingOf } from "../src/lib/page-timing.js";
+import { resolveStationPageStreamed } from "../src/lib/station-page.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, snapshotOf, SPEC, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: Record<string, unknown>; meta: Record<string, unknown> };
 const NOW = new Date("2026-12-10T10:00:00Z");
 const SITE = "tanke-koeln-ludwigstr-6-qwertzuiop";
+const STATION = "koeln-hbf";
 
 /** The recorded description of the point, its Gemeinde with the slug of its place page (SYNTHETIC), as production answers it. */
 const described = (): Env => {
@@ -101,9 +103,14 @@ async function rendered(run: Render, o: { readonly told: boolean; readonly cls: 
   return { page, ops: m.calls.map((c) => c.operationId), stages: pageTimingOf(req).stages, took, peak };
 }
 
+const station: Render = async (cache, lang) => {
+  const a = await resolveStationPageStreamed(lang, STATION, { cache, now: () => NOW });
+  return a.kind === "page" ? { ...a, cards: await a.cards } : a;
+};
 const charging: Render = (cache, lang) => resolveChargingPageFromApi(lang, SITE, { cache, now: () => NOW });
 
 const PAGES = [
+  ["a station's page", station],
   ["a charging site's page", charging],
 ] as const;
 const CLASSES = [
@@ -183,7 +190,10 @@ describe("the contract's description of a page's point", () => {
 describe("the permits a page holds at once", () => {
   it("a person's page holds one fewer, a verified crawler's as many as before", async () => {
     const peaks = async (run: Render, cls: AgentClass | null) => ({ asked: (await rendered(run, { told: false, cls })).peak, told: (await rendered(run, { told: true, cls })).peak });
-    expect({ chargingPerson: await peaks(charging, null), chargingCrawler: await peaks(charging, "search") }).toEqual({
+    expect({ stationPerson: await peaks(station, null), stationCrawler: await peaks(station, "search"), chargingPerson: await peaks(charging, null), chargingCrawler: await peaks(charging, "search") }).toEqual({
+      stationPerson: { asked: 10, told: 9 },
+      // eight reads and the bundle's 4 permits (the default of WEB_PLACE_CARDS_BUNDLE_PERMITS)
+      stationCrawler: { asked: 12, told: 12 },
       chargingPerson: { asked: 2, told: 1 },
       chargingCrawler: { asked: 4, told: 4 },
     });
