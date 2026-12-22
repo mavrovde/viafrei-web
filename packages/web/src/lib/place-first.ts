@@ -44,6 +44,7 @@ import { placeAnswerFromApi } from "./place-api.js";
 import type { ApiCache } from "../api/cache.js";
 import { budgetLeft } from "./page-budget.js";
 import { SETTINGS } from "./settings.js";
+import { PLACE_FILL_SCOPE, signedAsk } from "./fragment-ask.js";
 
 export type FirstRenderOptions = {
   /** The site's API cache the cards and their live answers are read through. */
@@ -89,7 +90,8 @@ export function placeCardsPlaceholder(at: string, lang: Lang, o: CardsAsk): stri
   // person's (a reload, a script) leaves a placeholder that asks nothing either: `held`.
   // #1166: a place page's charging filter (`ev_*`) rides the fill too, so the cards that arrive late are the filtered ones.
   const body = { at, lang, how: asks ? o.how : HELD, ...(o.snap === true ? { snap: true as const } : {}), ...(typeof o.ev === "string" && o.ev !== "" ? { ev: o.ev } : {}) };
-  return placeFill(null, body, t(lang, "place.fuelUnavailable"), lang);
+  // the body is the server's own, so it carries the server's signature (`lib/fragment-ask.ts`)
+  return placeFill(null, { ...body, ...signedAsk(PLACE_FILL_SCOPE, [lang, at, o.snap === true ? "1" : "0"]) }, t(lang, "place.fuelUnavailable"), lang);
 }
 
 export async function placeFirstRender(

@@ -57,7 +57,7 @@ function slowApi(b: Behaviour): { readonly events: string[]; readonly ats: strin
   return { events, ats, api: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl, env: {}, ...(b.maxInFlight === undefined ? {} : { maxInFlight: b.maxInFlight }) }), timeoutMs: b.timeoutMs ?? 2_000 } };
 }
 
-const fill = (api: Api, at = "pt:50.94,6.9575"): Promise<Response> =>
+const fill = (api: Api, at = "pt:50.94,6.96"): Promise<Response> =>
   placeRoute(new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json", ...SCRIPT }, body: JSON.stringify({ at, lang: "de", how: "fill" }) }), { timeoutMs: api.timeoutMs, refreshFetch: () => Promise.reject(new Error("no refresh here")) }, api);
 
 const GEMEINDE_CARDS = ["/v1/places/koeln/neighbours", "/v1/driving-rules"];
@@ -70,8 +70,8 @@ describe("the place fill reads a point's cards beside its description", () => {
     expect(r.status).toBe(200);
     expect(await r.text()).toContain('id="place-cards"');
     const at = (e: string): number => events.indexOf(e);
-    expect(at("start /v1/location?at=50.94000,6.95750")).toBe(0);
-    const described = at("end /v1/location?at=50.94000,6.95750");
+    expect(at("start /v1/location?at=50.94000,6.96000")).toBe(0);
+    const described = at("end /v1/location?at=50.94000,6.96000");
     expect(described).toBeGreaterThan(0);
     for (const card of ["/v1/road-conditions", "/v1/weather-risk"]) {
       expect(at(`start ${card}`), card).toBeGreaterThan(0);
@@ -96,15 +96,15 @@ describe("the place fill reads a point's cards beside its description", () => {
 
   it("the description starts on the page's own lane, before another fill's queued card reads", async () => {
     const { events, ats, api } = slowApi({ maxInFlight: 2, delayMs: () => 100 });
-    const a = fill(api, "pt:50.94,6.9575");
-    const b = fill(api, "pt:48.137,11.575");
+    const a = fill(api, "pt:50.94,6.96");
+    const b = fill(api, "pt:48.135,11.5725");
     expect((await a).status).toBe(200);
     expect((await b).status).toBe(200);
-    const bDescribed = events.indexOf("start /v1/location?at=48.13700,11.57500");
+    const bDescribed = events.indexOf("start /v1/location?at=48.13500,11.57250");
     expect(bDescribed).toBeGreaterThan(0);
     // the first fill's last point card (`readPlaceCards` asks the disabled bays last), queued before the second fill's
     // description was asked, starts after it
-    const aLastCard = events.findIndex((e, i) => e === "start /v1/parking-bays" && ats[i] === "50.94000,6.95750");
+    const aLastCard = events.findIndex((e, i) => e === "start /v1/parking-bays" && ats[i] === "50.94000,6.96000");
     expect(aLastCard).toBeGreaterThan(bDescribed);
   });
 });
@@ -132,7 +132,7 @@ describe("a failed description gives the early card reads up", () => {
 
 describe("a read given up by one caller runs on for another (single-flight)", () => {
   const PATH = "/v1/weather-risk" as const;
-  const at = { at: "50.94000,6.95750" };
+  const at = { at: "50.94000,6.96000" };
 
   it("the caller that gave up is answered at once; the one that joined gets the answer, and the call is not aborted", async () => {
     const { events, api } = slowApi({ delayMs: () => 100 });
@@ -190,9 +190,9 @@ describe("a read given up is not counted as the limiter's refusal", () => {
     const { events, api } = slowApi({ maxInFlight: 1, delayMs: (p) => (p === "/v1/location" ? "hang" : 10) });
     const hold = new AbortController();
     await withApiProblems(async () => {
-      const described = api.cache.get("/v1/location", { at: "50.94000,6.95750" }, { apiLang: "de", timeoutMs: 2_000, signal: hold.signal });
+      const described = api.cache.get("/v1/location", { at: "50.94000,6.96000" }, { apiLang: "de", timeoutMs: 2_000, signal: hold.signal });
       const gaveUp = new AbortController();
-      const card = api.cache.get(PATH, { at: "50.94000,6.95750" }, { apiLang: "de", timeoutMs: 2_000, signal: gaveUp.signal });
+      const card = api.cache.get(PATH, { at: "50.94000,6.96000" }, { apiLang: "de", timeoutMs: 2_000, signal: gaveUp.signal });
       await sleep(20);
       gaveUp.abort();
       expect((await card).state).toBe("error");
@@ -208,7 +208,7 @@ describe("a read given up is not counted as the limiter's refusal", () => {
     const { events, api } = slowApi({ maxInFlight: 1, delayMs: () => "hang" });
     await withApiProblems(async () => {
       const gaveUp = new AbortController();
-      const card = api.cache.get(PATH, { at: "50.94000,6.95750" }, { apiLang: "de", timeoutMs: 2_000, signal: gaveUp.signal });
+      const card = api.cache.get(PATH, { at: "50.94000,6.96000" }, { apiLang: "de", timeoutMs: 2_000, signal: gaveUp.signal });
       await sleep(20);
       gaveUp.abort();
       expect((await card).state).toBe("error");

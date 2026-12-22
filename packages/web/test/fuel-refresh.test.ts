@@ -218,7 +218,7 @@ describe("POST /fragment/place with `how`", () => {
     const m = mcp("refreshed");
     expect((await placeRoute(post({ at: "ags:05334002", lang: "de", how: HELD }), route(m), places().api)).status).toBe(200);
     const curl = new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json", "user-agent": "curl/8.7.1" }, body: JSON.stringify({ at: "ags:05334002", lang: "de", how: "manual" }) });
-    expect((await placeRoute(curl, route(m), places().api)).status).toBe(200);
+    expect((await placeRoute(curl, route(m), places().api)).status).toBe(403);
     expect(m.asked).toEqual([]);
   });
 
@@ -436,7 +436,7 @@ describe("the first render (home IP rung, place page): bounded, then filled — 
       await placeFirstRender("slug:alsdorf", "de", { ...o(queue), how: "page", request: req("GET", { ...NAV, "user-agent": ua }) });
     }
     const cross = new Request("http://shell/fragment/place", { method: "POST", headers: { ...FETCH, "sec-fetch-site": "cross-site", "content-type": "application/json" }, body: JSON.stringify({ at: "pt:50.875,6.1725", lang: "de", how: "manual" }) });
-    expect((await placeRoute(cross, route(queue), places().api)).status).toBe(200);
+    expect((await placeRoute(cross, route(queue), places().api)).status).toBe(403);
     expect(queue.asked).toEqual([]);
     // since #981 C1 a person's page load asks nothing either; the control, so the assertion above is not vacuous:
     // the same person's fragment request (what that page's filler sends) does reach it

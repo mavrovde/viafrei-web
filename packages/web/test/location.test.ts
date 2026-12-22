@@ -2023,6 +2023,20 @@ describe("2.4.6: a remembered place is never a dead in-page anchor, and its clic
     expect(lastAt(f)).toBe(pick);
     expect(f.assigned).toEqual([]);
   });
+  // `lib/fragment-ask.ts`: the signature the server put beside a suggestion's point is sent with that point, and with no other
+  it("a suggestion's signed point is asked with its signature; a link without one, and another key after it, with none", async () => {
+    const body = (f: Fake): Record<string, unknown> => JSON.parse(f.posts.filter((p) => p.url === "/fragment/place").at(-1)?.body ?? "{}") as Record<string, unknown>;
+    const f = fakeWindow({ permission: "denied", withSheet: true });
+    await run(f, none);
+    await click(f, "place-bar", opt({ href: "/de", "data-at": "pt:50.77503,6.08251", "data-g": "1800000000.sig" }, "Aachen Hbf"));
+    expect(body(f)).toMatchObject({ at: "pt:50.77503,6.08251", g: "1800000000.sig" });
+    await click(f, "place-bar", opt({ href: "/de", "data-at": pick }, "Aachen"));
+    expect(body(f)).toMatchObject({ at: pick });
+    expect("g" in body(f)).toBe(false);
+    // the same point from a link that carries none (a remembered chip): the earlier signature is not kept for it
+    await click(f, "place-bar", opt({ href: "/de", "data-at": "pt:50.77503,6.08251" }, "Aachen Hbf"));
+    expect("g" in body(f)).toBe(false);
+  });
   it("the Gemeinde's real link (`/de?at=ags:…`) is intercepted and loads its key; a point in a URL is never read", async () => {
     const f = fakeWindow({ permission: "denied", withSheet: true });
     await run(f, none);

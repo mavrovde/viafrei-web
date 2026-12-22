@@ -254,7 +254,7 @@ describe("C2: /fragment/place shows the fuel card's rows to a person's script on
   const deferred: readonly (readonly [string, Record<string, string>])[] = [
     ["a crawler UA with a same-origin Fetch-Metadata", { ...PERSON, "user-agent": "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)" }],
     ["a corpus crawler token in a browser UA", { ...PERSON, "user-agent": `${PERSON["user-agent"]} meta-externalagent/1.1` }],
-    ["a cross-site POST", { ...PERSON, "sec-fetch-site": "cross-site" }],
+    // a cross-site POST is no page of this site: refused with no read (`fragment-ask.test.ts`)
     ["a POST with no Fetch-Metadata", { "user-agent": PERSON["user-agent"] }],
     ["a prefetch", { ...PERSON, "sec-purpose": "prefetch" }],
     ["a prerender", { ...PERSON, "sec-purpose": "prefetch;prerender" }],
