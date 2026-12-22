@@ -4,8 +4,9 @@
  *  - a station's and a charging site's page take the description of their point from their own answer (`whereabouts`,
  *    viafrei-api 2.12.0) and never ask `/v1/location` for it: the cards wait for one answer, not for two;
  *  - the page is the same, byte for byte, as the one that asked, in every class and language compared here;
- *  - an answer without `whereabouts` (the API leaves it out when its own read failed), or one whose licence notes are
- *    not split by source, asks once, as before; a point in no Gemeinde is the page without a town, and asks nothing;
+ *  - an answer without `whereabouts` (the API leaves it out when its own read failed), one whose licence notes are not
+ *    split by source, or one that credits not every source the description names, asks once, as before, and the page's
+ *    line counts it (`locationAsks`); a point in no Gemeinde is the page without a town, and asks nothing;
  *  - starting the bundle earlier holds no more permits at once than before.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -67,7 +68,7 @@ afterEach(() => {
 
 /** Every API answer takes this long on the held clock, so the stages of a page are the time it takes. */
 const ANSWER_MS = 100;
-type Page = { readonly page: unknown; readonly ops: readonly string[]; readonly stages: number; readonly took: number; readonly peak: number };
+type Page = { readonly page: unknown; readonly ops: readonly string[]; readonly stages: number; readonly locationAsks: number; readonly took: number; readonly peak: number };
 type Render = (cache: ApiCache, lang: Lang) => Promise<unknown>;
 
 async function rendered(run: Render, o: { readonly told: boolean; readonly cls: AgentClass | null; readonly lang?: Lang; readonly point?: Env; readonly patch?: (page: Env) => void }): Promise<Page> {
@@ -100,7 +101,7 @@ async function rendered(run: Render, o: { readonly told: boolean; readonly cls: 
   const p = withAgentClass(o.cls, () => inApiProblems(req, () => run(cache, o.lang ?? "de"))).finally(() => (took = performance.now() - from));
   await vi.advanceTimersByTimeAsync(ANSWER_MS * 6);
   const page = await p;
-  return { page, ops: m.calls.map((c) => c.operationId), stages: pageTimingOf(req).stages, took, peak };
+  return { page, ops: m.calls.map((c) => c.operationId), stages: pageTimingOf(req).stages, locationAsks: pageTimingOf(req).locationAsks, took, peak };
 }
 
 const station: Render = async (cache, lang) => {
@@ -126,6 +127,7 @@ describe.each(PAGES)("%s takes its point's description from its own answer", (_n
       expect(got.ops).not.toContain("describeLocation");
       expect(got.stages).toBe(2);
       expect(got.took).toBe(2 * ANSWER_MS);
+      expect(got.locationAsks).toBe(0);
     });
 
     it.each(LIVE_LANGS)("is the page that asked for it, unchanged (%s)", async (lang) => {
@@ -144,6 +146,33 @@ describe.each(PAGES)("%s takes its point's description from its own answer", (_n
       expect(got.ops.filter((x) => x === "describeLocation")).toHaveLength(1);
       // the crawler's bundle waits for it: a third stage
       expect(got.stages).toBe(cls === "search" ? 3 : 2);
+      expect(got.locationAsks).toBe(1);
+    });
+
+    it.each(["gemeinde", "state", "junction"] as const)("the source of its %s without a credit in the page's meta: the location is asked, so no credit is dropped", async (fact) => {
+      // a source of this fact alone, credited by the location's answer and not by the page's
+      const FAMILY = "made_up_register";
+      const point = described();
+      point.data[fact] = { ...(point.data[fact] as object), sourceFamily: FAMILY };
+      const credits = point.meta["attribution"] as readonly Record<string, unknown>[];
+      point.meta["attribution"] = [...credits, { ...credits[0], family: FAMILY, text: "A made-up register" }];
+      const uncredited = await rendered(run, {
+        told: true,
+        cls,
+        point,
+        patch: (s) => {
+          s.meta["attribution"] = (s.meta["attribution"] as readonly { readonly family: string }[]).filter((a) => a.family !== FAMILY);
+        },
+      });
+      expect(uncredited.page).toMatchObject({ kind: "page" });
+      expect(uncredited.ops.filter((x) => x === "describeLocation")).toHaveLength(1);
+      expect(uncredited.locationAsks).toBe(1);
+      // the Gemeinde is named on both pages, so its credit stands
+      if (fact === "gemeinde") expect(JSON.stringify(uncredited.page)).toContain("A made-up register");
+      // credited there, nothing is asked
+      const credited = await rendered(run, { told: true, cls, point });
+      expect(credited.ops).not.toContain("describeLocation");
+      expect(credited.locationAsks).toBe(0);
     });
 
     it("a point in no Gemeinde: the page without a town, the same as when it asked, and nothing more is asked", async () => {

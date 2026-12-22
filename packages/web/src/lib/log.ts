@@ -50,6 +50,8 @@ export type LogFields = {
   readonly bodyMaxMs?: number;
   readonly heldOverMs?: number;
   readonly heldOverMaxMs?: number;
+  /** A page's `page_timing` line: how often it asked its point's description because its own answer's could not be used. */
+  readonly locationAsks?: number;
   /** An API cache's minute line (`api_cache_routes`): each path template's answers by outcome and its held entries and bytes. */
   readonly routes?: Readonly<Record<string, Readonly<Record<string, number | undefined>>>>;
   /** The process's heap beside an API cache's line: in use and its limit, bytes. */
@@ -89,7 +91,7 @@ export function formatLogLine(level: LogLevel, fields: LogFields, message: strin
   if (typeof fields.renderMs === "number") out["renderMs"] = fields.renderMs;
   if (typeof fields.reads === "number") out["reads"] = fields.reads;
   // where a page's read wait went (`lib/page-timing.ts`): numbers alone, each under its own name
-  for (const k of ["calls", "joined", "stages", "queueMs", "queueMaxMs", "callMs", "callMaxMs", "bodyMs", "bodyMaxMs", "heldOverMs", "heldOverMaxMs"] as const) {
+  for (const k of ["calls", "joined", "stages", "queueMs", "queueMaxMs", "callMs", "callMaxMs", "bodyMs", "bodyMaxMs", "heldOverMs", "heldOverMaxMs", "locationAsks"] as const) {
     const v = fields[k];
     if (typeof v === "number") out[k] = v;
   }

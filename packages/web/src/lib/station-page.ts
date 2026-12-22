@@ -27,6 +27,7 @@ import { readBlock, type BlockRead } from "../blocks/common.js";
 import { LOCATION_PATH, whereaboutsReadOf } from "../blocks/charging-page.js";
 import { metaOf } from "../home/germany-now.js";
 import { keyNotFound } from "../api/pending-operations.js";
+import { noteLocationAsked } from "./page-timing.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { apiLangOf } from "../api/client.js";
 
@@ -190,6 +191,7 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   // the point described once, the page's own read: the connections card's town, and the Gemeinde the cards are read for
   // (the page's answer carries it, so nothing is asked and the cards wait for no second answer; without it, one read)
   const told = whereaboutsReadOf(page);
+  if (at !== null && told === null) noteLocationAsked();
   const location = at === null ? Promise.resolve(null) : told !== null ? Promise.resolve(told) : readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true });
   const placeOf = (x: BlockRead | null | undefined) => gemeindeOf(x?.data, { nearest: true });
   // bundled: the cards are one read, asked as soon as the point's Gemeinde is known; its nearby card is the station's own

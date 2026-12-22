@@ -39,6 +39,7 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
+import { noteLocationAsked } from "../lib/page-timing.js";
 import type { PlaceCardReads } from "./place-cards.js";
 
 export const CHARGING_SITE_PATH = "/v1/charging-options/{chargingId}" as const;
@@ -446,14 +447,19 @@ function exitOf(j: Obj | null): Whereabouts["exit"] {
  * the page's own meta), as the read `describeLocation` would be: a page that has it asks its point once, not twice, and
  * its card reads wait for one answer less. Null when the answer carries none (an older API, a key without the scope, or
  * the API's own read of it failed), or licence notes it does not split by family: which of them the description's
- * sources owe is then unknown, and a card crediting them would print every note of the page (`looseNotes`). The page
- * then asks `describeLocation` itself, as before.
+ * sources owe is then unknown, and a card crediting them would print every note of the page (`looseNotes`). Null too
+ * when a source the description names has no credit in the page's meta: a card takes its credit there by family, so it
+ * would show the fact and drop the credit. The page then asks `describeLocation` itself, as before, and its line counts
+ * it (`noteLocationAsked`).
  */
 export function whereaboutsReadOf(page: BlockRead): BlockRead | null {
   const w = objOf(objOf(page.data)?.["whereabouts"]);
   const { notes, notesByFamily } = page.meta;
   const unsplit = notes.condition.length + notes.purpose.length > 0 && Object.keys(notesByFamily).length === 0;
-  return w === null || unsplit ? null : { ...page, data: w };
+  if (w === null || unsplit) return null;
+  const credited = new Set(page.meta.attribution.map((a) => a.family));
+  const named = Object.values(w).flatMap((x) => str(objOf(x)?.["sourceFamily"]) ?? []);
+  return named.every((f) => credited.has(f)) ? { ...page, data: w } : null;
 }
 export function whereaboutsOf(data: unknown): Whereabouts {
   const d = objOf(data);
@@ -655,7 +661,11 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   // the page's own whereabouts (its town, its Gemeinde): the site's answer carries them; one without them is asked for
   // them, started before any card read when calls queue
   const told = whereaboutsReadOf(site);
-  const whereabouts = async (p: string): Promise<BlockRead | null> => told ?? cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at: p }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => blockOf(a));
+  const whereabouts = async (p: string): Promise<BlockRead | null> => {
+    if (told !== null) return told;
+    noteLocationAsked();
+    return blockOf(await cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at: p }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }));
+  };
   let cards: PlaceCardReads | undefined;
   let location: BlockRead | null = null;
   let near: BlockRead | null = null;
