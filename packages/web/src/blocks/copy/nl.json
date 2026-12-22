@@ -192,7 +192,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: files, werkzaamheden, afsluitingen nu – ViaFrei",
-      "exitWord": "afrit",
+      "exitNamed": "afrit {name}",
       "plain": "{road} {exit}: afsluitingen, files en werkzaamheden bij deze aansluiting, live van de Autobahn-beheerder.",
       "introNow": "{junction} ({road}) – nu gemeld: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – op dit moment niets gemeld ({stand}).",
@@ -1721,7 +1721,7 @@
     "chargingTitleNoTown": "{name}: laadstation",
     "chargingNamed": "Laadstation {name}",
     "chargingDescription": "{name}, {address}: elk laadpunt met stekker en vermogen en, waar de exploitant die publiceert, de status.",
-    "chargingDescriptionShort": "{name}, {address}: elk laadpunt met stekker, vermogen en status.",
+    "chargingDescriptionShort": "{name}, {address}: elk laadpunt met stekker, vermogen en, waar gepubliceerd, status.",
     "chargingLead": "Het laadstation met elk laadpunt: stekker, vermogen en status, voor zover de exploitant die publiceert.",
     "address": "Adres",
     "operator": "Exploitant",

@@ -201,7 +201,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: ambuteiaje, lucrări, închideri acum – ViaFrei",
-      "exitWord": "ieșirea",
+      "exitNamed": "ieșirea {name}",
       "plain": "{road} {exit}: închideri, ambuteiaje și lucrări la acest nod, în timp real de la operatorul autostrăzilor.",
       "introNow": "{junction} ({road}) – raportat acum: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – momentan nu se raportează nimic ({stand}).",
@@ -1768,7 +1768,7 @@
     "chargingTitleNoTown": "{name}: stație de încărcare",
     "chargingNamed": "Stația de încărcare {name}",
     "chargingDescription": "{name}, {address}: fiecare punct de încărcare cu conector și putere și, unde operatorul îl publică, starea sa.",
-    "chargingDescriptionShort": "{name}, {address}: fiecare punct de încărcare cu conector, putere și stare.",
+    "chargingDescriptionShort": "{name}, {address}: fiecare punct de încărcare cu conector, putere și, dacă e publicată, stare.",
     "chargingLead": "Stația de încărcare cu fiecare punct de încărcare: conector, putere și stare, în măsura în care operatorul o publică.",
     "address": "Adresă",
     "operator": "Operator",

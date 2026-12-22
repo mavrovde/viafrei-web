@@ -192,7 +192,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: dugó, útfelújítás, lezárás most – ViaFrei",
-      "exitWord": "kijárat",
+      "exitNamed": "{name} kijárat",
       "plain": "{road} {exit}: lezárások, dugók és útfelújítások ennél a csomópontnál, élőben az autópálya-üzemeltetőtől.",
       "introNow": "{junction} ({road}) – most bejelentve: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – jelenleg nincs bejelentés ({stand}).",
@@ -1721,7 +1721,7 @@
     "chargingTitleNoTown": "{name}: töltőállomás",
     "chargingNamed": "{name} töltőállomás",
     "chargingDescription": "{name}, {address}: minden töltőpont csatlakozóval és teljesítménnyel, és ahol az üzemeltető közzéteszi, az állapotával.",
-    "chargingDescriptionShort": "{name}, {address}: minden töltőpont csatlakozóval, teljesítménnyel és állapottal.",
+    "chargingDescriptionShort": "{name}, {address}: minden töltőpont csatlakozóval, teljesítménnyel és, ha közzéteszik, állapottal.",
     "chargingLead": "A töltőállomás minden töltőponttal: csatlakozó, teljesítmény és állapot, amennyiben az üzemeltető közzéteszi.",
     "address": "Cím",
     "operator": "Üzemeltető",

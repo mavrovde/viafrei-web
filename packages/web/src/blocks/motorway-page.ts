@@ -917,9 +917,13 @@ export function motorwayDescription(lang: Lang, road: string, exit: Junction | n
 
 /**
  * An exit's name as a searcher types it, for the head's title (SEO audit 2026-12-22): the register's "AS " prefix is
- * the language's word for an exit ("A5 Ausfahrt Walldorf", "A5 exit Walldorf"); an interchange (AK, AD) keeps its name.
+ * the language's word for an exit, in the language's order (`exitNamed`: "Ausfahrt {name}", "{name} kijárat",
+ * "{name} çıkışı"); an interchange (AK, AD) keeps its name.
  */
-export const exitSearchName = (words: MotorwayWords, name: string): string => name.replace(/^AS\s+/u, `${words.exitSeo.exitWord} `);
+export const exitSearchName = (words: MotorwayWords, name: string): string => {
+  const m = /^AS\s+(.+)$/u.exec(name);
+  return m === null ? name : fill(words.exitSeo.exitNamed, { name: m[1] ?? "" });
+};
 
 /** A title's limit: what a result shows whole (`NOW_TITLE_MAX`'s 60). */
 const TITLE_LIMIT = 60;
@@ -1203,7 +1207,8 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // A quiet road or exit keeps its search phrase, as a quiet station does (#1175): "A1 Heiligenhafen-Mitte: nichts
   // gemeldet" answered no search; the lead under the H1 still says that nothing is reported.
   const drawsMap = lines !== null && (pathsOf(lines.data).get(road) ?? "") !== "";
-  const title = nowKind !== null && nowKind !== "nothing" ? nowTitle(lang, exit === null ? road : `${road} ${exitSearchName(words, exit.name)}`, nowKind) : evergreenTitle(lang, road, exit, words, nowKind, drawsMap);
+  const nowName = exit === null ? road : `${road} ${exitSearchName(words, exit.name)}`;
+  const title = nowKind !== null && nowKind !== "nothing" ? nowTitle(lang, nowName, nowKind) : evergreenTitle(lang, road, exit, words, nowKind, drawsMap);
   const description = motorwayDescription(lang, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
   const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;

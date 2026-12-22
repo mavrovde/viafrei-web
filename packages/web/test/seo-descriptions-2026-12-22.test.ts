@@ -15,7 +15,7 @@ import { metaOf } from "../src/home/germany-now.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { renderChargingPage, siteOf, streetLine } from "../src/blocks/charging-page.js";
-import { ENERGY_DESCRIPTION_MAX, ENERGY_DESCRIPTION_MIN, ENERGY_TITLE_MAX, energyDescription, energyTitle, type EnergySubject } from "../src/blocks/energy-head.js";
+import { carriesStationNoun, ENERGY_DESCRIPTION_MAX, ENERGY_DESCRIPTION_MIN, ENERGY_TITLE_MAX, energyDescription, energyTitle, type EnergySubject } from "../src/blocks/energy-head.js";
 import { fuelStationOf, renderFuelPage } from "../src/blocks/fuel-page.js";
 import { evergreenTitle } from "../src/blocks/motorway-page.js";
 import type { RoadJunction } from "../src/blocks/motorway-first.js";
@@ -71,13 +71,24 @@ const AUDIT_CHARGING: readonly EnergySubject[] = [
   { who: "IONITY GmbH", own: "IONITY Niedernhausen", street: "Frankfurter Str. 1", postcode: "65527", town: "Niedernhausen" },
   { who: "EnBW mobility+ AG und Co.KG", own: "Autohof Brandenburg an der Havel", street: "Wilhelmsdorfer Landstraße 27", postcode: "14776", town: "Brandenburg an der Havel" },
   { who: "Daimler Truck AG", own: null, street: "Sunderweg 21", postcode: "44147", town: "Dortmund" },
+  // review of #297: an own name stating a static fact, a noun in the own name, generic words, no operator, a long own name
+  { who: "Stadtwerke Jena Netze GmbH", own: "Jena Wallboxnetzwerk AC 22kW", street: "Rudolstädter Str. 39", postcode: "07745", town: "Jena" },
+  { who: "Stadtwerke Musterstadt", own: "Ladestation Rathaus", street: "Hauptstr. 1", postcode: "69190", town: "Walldorf" },
+  { who: "TankE GmbH", own: "S-Bahn Station Ehrenfeld", street: "Vogelsanger Str. 1", postcode: "50823", town: "Köln" },
+  { who: "Compleo Charging Solutions GmbH", own: null, street: "Oberste-Wilms-Str. 15", postcode: "44309", town: "Dortmund" },
+  { who: null, own: "[LIS-K] Ludwigstr. 6", street: "Ludwigstr. 6", postcode: "50667", town: "Köln" },
+  { who: "Servipark Deutschland GmbH", own: "Contipark Tiefgarage Köln Heumarkt Wallbox 1", street: "Pipinstraße 1", postcode: "50667", town: "Köln" },
+  { who: "Stadtwerke Musterstadt Netz und Service GmbH", own: null, street: "Hauptstraße 12", postcode: "12345", town: "Musterstadt" },
 ];
 const AUDIT_FUEL: readonly EnergySubject[] = [
   { who: "ARAL Tankstelle", own: null, street: "Heidelberger Str. 2", postcode: "69190", town: "Walldorf" },
   { who: "Raiffeisen Waren-Zentrale Rhein-Main Tankstelle", own: null, street: "Frankfurter Landstraße 120", postcode: "61352", town: "Bad Homburg vor der Höhe" },
   { who: "Shell Automaten Tankstation", own: null, street: null, postcode: null, town: null },
   { who: "TotalEnergies", own: null, street: "Neustädter Straße 46", postcode: "01877", town: "Schmölln-Putzkau" },
+  { who: "Auto-Service Meier", own: null, street: "Hauptstr. 1", postcode: "69190", town: "Walldorf" },
 ];
+const AVU_DE = "Ladestation AVU Aktiengesellschaft für Versorgungs-Unternehmen, An der Drehbank 18: jeder Ladepunkt mit Stecker, Leistung und, falls gemeldet, Status.";
+const RAIFFEISEN_DE = "Frankfurter Landstraße 120: Tankstelle";
 
 describe("1. a charging site's and a fuel station's description fits, a whole sentence, in every language", () => {
   const cases = [
@@ -101,6 +112,15 @@ describe("1. a charging site's and a fuel station's description fits, a whole se
         const title = energyTitle(lang, kind, s);
         expect(title.length, title).toBeLessThanOrEqual(ENERGY_TITLE_MAX);
         expect(fitTitle(`${title} – ViaFrei`), title).not.toMatch(/…$/u);
+        // every title carries the page language's station noun, or a name that carries it in that language
+        expect(carriesStationNoun(lang, kind, title), `${lang} ${title}`).toBe(true);
+        // a word is said once: no noun, own name or street twice
+        for (const part of [s.own, s.street].filter((x): x is string => x !== null)) {
+          expect(title.split(part).length - 1, title).toBeLessThanOrEqual(1);
+          expect(d.split(part).length - 1, d).toBeLessThanOrEqual(1);
+        }
+        const noun = BLOCKS_COPY[lang].energy[kind === "fuel" ? "fuelNamed" : "chargingNamed"].replace("{name}", "").trim().toLocaleLowerCase(lang);
+        expect(d.toLocaleLowerCase(lang).split(noun).length - 1, d).toBeLessThanOrEqual(1);
       }
     });
   }
@@ -124,13 +144,21 @@ describe("1. a charging site's and a fuel station's description fits, a whole se
   it("German and English read as before where they fit, and drop the long offer before the place", () => {
     const aral = AUDIT_FUEL[0] as EnergySubject;
     expect(energyDescription("de", "fuel", aral)).toBe("ARAL Tankstelle, Heidelberger Str. 2, 69190 Walldorf: Spritpreise mit Uhrzeit, Laden und Autobahnanschluss in der Nähe.");
-    expect(energyDescription("en", "fuel", aral)).toBe("ARAL Tankstelle, Heidelberger Str. 2, 69190 Walldorf: fuel prices with their time, charging and the motorway junction nearby.");
+    expect(energyDescription("en", "fuel", aral)).toBe("Fuel station ARAL Tankstelle, Heidelberger Str. 2, 69190 Walldorf: fuel prices with their time, charging and the motorway junction nearby.");
+    expect(energyTitle("ru", "fuel", aral)).toBe("ARAL Tankstelle, Heidelberger Str. 2 в Walldorf: АЗС");
     // a short subject keeps the long offer
     expect(energyDescription("de", "fuel", { who: "Esso", own: null, street: "Hauptstr. 1", postcode: null, town: "Bonn" })).toBe("Tankstelle Esso, Hauptstr. 1, Bonn: Adresse, die zuletzt gemeldeten Kraftstoffpreise mit Uhrzeit, Ladestationen und Autobahnanschluss in der Nähe.");
     // a row naming no one: its town stands in, never an internal id
     expect(energyTitle("de", "charging", { who: null, own: null, street: null, postcode: null, town: "Köln" })).toBe("Köln: Ladestation");
     const avu = AUDIT_CHARGING[0] as EnergySubject;
-    expect(energyDescription("de", "charging", avu)).toBe("Ladestation AVU Aktiengesellschaft für Versorgungs-Unternehmen, An der Drehbank 18, 58285 Gevelsberg: jeder Ladepunkt mit Stecker, Leistung und Status.");
+    expect(energyDescription("de", "charging", avu)).toBe(AVU_DE);
+    // review of #297: a form that drops the name carrying the noun keeps the noun
+    expect(energyTitle("de", "fuel", AUDIT_FUEL[1] as EnergySubject)).toBe(RAIFFEISEN_DE);
+    // the noun once, when the own name carries it
+    expect(energyDescription("de", "charging", AUDIT_CHARGING[5] as EnergySubject)).toMatch(/^Stadtwerke Musterstadt, Ladestation Rathaus, /u);
+    // generic words are no station noun
+    expect(energyTitle("de", "fuel", AUDIT_FUEL[4] as EnergySubject)).toMatch(/: Tankstelle$/u);
+    expect(energyTitle("de", "charging", AUDIT_CHARGING[7] as EnergySubject)).toMatch(/: Ladestation$/u);
   });
 });
 
@@ -152,10 +180,11 @@ describe("2. a name that carries the station noun is not given it again", () => 
     it(lang, () => {
       const noun = BLOCKS_COPY[lang].energy.fuelNamed.replace("{name}", "").trim();
       for (const text of [energyDescription(lang, "fuel", aral), energyTitle(lang, "fuel", aral)]) {
-        expect(text, text).not.toContain(`${noun} ARAL`);
-        expect(text, text).not.toContain(`ARAL Tankstelle ${noun}`);
-        expect(text.match(/Tankstelle/gu)?.length ?? 0, text).toBe(1);
-        if (lang !== "de") expect(text, text).not.toContain(noun);
+        expect(text.match(/Tankstelle/gu)?.length ?? 0, text).toBeLessThanOrEqual(1);
+        expect(text.toLocaleLowerCase(lang).split(noun.toLocaleLowerCase(lang)).length - 1, text).toBeLessThanOrEqual(1);
+        if (lang === "de") expect(text, text).not.toMatch(/Tankstelle ARAL|ARAL Tankstelle in /u);
+        // a German name does not stand for the noun in another language: the Russian title keeps its "АЗС" (review of #297)
+        else expect(carriesStationNoun(lang, "fuel", text.replaceAll("Tankstelle", "")), text).toBe(true);
       }
     });
   }
@@ -244,7 +273,7 @@ describe("5. an exit's title says the searcher's word, not the register's 'AS'",
       for (const name of ["AS Walldorf", "AS Passau-Nord", "AS Hamburg-Bahrenfeld"]) {
         const title = fitTitle(evergreenTitle(lang, "A5", j(name), mw));
         expect(title, title).not.toMatch(/\bAS\b/u);
-        expect(title, title).toContain(`${mw.exitSeo.exitWord} ${name.slice(3)}`);
+        expect(title, title).toContain(mw.exitSeo.exitNamed.replace("{name}", name.slice(3)));
         expect(title.length, title).toBeLessThanOrEqual(60);
       }
       // an interchange keeps its own name
@@ -270,4 +299,53 @@ describe("6. the news and examples titles say what the page holds", () => {
       }
     });
   }
+});
+
+describe("review of #297", () => {
+  /** Each language's condition on the status in the short charging offer: most operators publish none. */
+  const CONDITION: Readonly<Record<Lang, string>> = {
+    bg: "ако е публикувано", cs: "je-li zveřejněn", da: "hvis den offentliggøres", de: "falls gemeldet", el: "όπου δημοσιεύεται", en: "if published",
+    es: "si se publica", fr: "s’il est publié", hr: "ako je objavljeno", hu: "ha közzéteszik", it: "se pubblicato", lt: "jei skelbiama",
+    lv: "ja publicēts", nl: "waar gepubliceerd", pl: "jeśli dostępny", pt: "se publicado", ro: "dacă e publicată", ru: "если есть",
+    sk: "ak je zverejnený", sr: "ако је објављено", tr: "yayımlanıyorsa", uk: "якщо є",
+  };
+  for (const lang of LANGS) {
+    it(`${lang}: no charging description promises a status for every point`, () => {
+      const e = BLOCKS_COPY[lang].energy;
+      expect(e.chargingDescriptionShort, lang).toContain(CONDITION[lang]);
+      for (const s of [...chargingSubjects(), ...AUDIT_CHARGING]) {
+        const d = energyDescription(lang, "charging", s);
+        const offer = [e.chargingDescription, e.chargingDescriptionShort].map((x) => x.slice(x.lastIndexOf(":") + 1).trim());
+        expect(offer.some((o) => d.endsWith(o)), d).toBe(true);
+      }
+    });
+  }
+  it("hu and tr put the exit word after the name; lt and cs say nuvažiavimas and sjezd", () => {
+    const j: RoadJunction = { id: "1", number: "40", name: "AS Walldorf", kind: "exit", state: "BW", lat: 49.3, lon: 8.6 };
+    expect(evergreenTitle("hu", "A5", j, BLOCKS_COPY.hu.mw)).toMatch(/^A5 Walldorf kijárat/u);
+    expect(evergreenTitle("tr", "A5", j, BLOCKS_COPY.tr.mw)).toMatch(/^A5 Walldorf çıkışı/u);
+    expect(evergreenTitle("lt", "A5", j, BLOCKS_COPY.lt.mw)).toMatch(/^A5 nuvažiavimas Walldorf/u);
+    expect(evergreenTitle("cs", "A5", j, BLOCKS_COPY.cs.mw)).toMatch(/^A5 sjezd Walldorf/u);
+  });
+  it("the French news title names Germany", () => {
+    expect(pageMeta("news", "fr").title).toContain("en Allemagne");
+  });
+  it("a long own name gives way to the street: two Servipark sites in Köln keep their own titles in every language", () => {
+    const a = AUDIT_CHARGING[9] as EnergySubject;
+    const b = { ...a, own: "Contipark Tiefgarage Köln Heumarkt Wallbox 2", street: "Gürzenichstraße 2" };
+    for (const lang of LANGS) expect(energyTitle(lang, "charging", a), lang).not.toBe(energyTitle(lang, "charging", b));
+  });
+  it("an own name stating a static fact is said once and stays the same on every read", () => {
+    const jena = AUDIT_CHARGING[4] as EnergySubject;
+    for (const lang of LANGS) {
+      for (const text of [energyTitle(lang, "charging", jena), energyDescription(lang, "charging", jena)]) {
+        expect(text.match(/22\s*kW/gu)?.length ?? 0, text).toBeLessThanOrEqual(1);
+      }
+      expect(energyDescription(lang, "charging", jena)).toBe(energyDescription(lang, "charging", { ...jena }));
+    }
+  });
+  it("no operator: the own name carrying the street does not print the street again", () => {
+    const bare = AUDIT_CHARGING[8] as EnergySubject;
+    expect(energyTitle("de", "charging", bare)).toBe("[LIS-K] Ludwigstr. 6 in Köln: Ladestation");
+  });
 });

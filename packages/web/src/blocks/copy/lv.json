@@ -201,7 +201,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: sastrēgumi, ceļa darbi, slēgšana tagad – ViaFrei",
-      "exitWord": "nobrauktuve",
+      "exitNamed": "nobrauktuve {name}",
       "plain": "{road} {exit}: slēgšana, sastrēgumi un ceļa darbi pie šī mezgla, tiešsaistē no autobāņu operatora.",
       "introNow": "{junction} ({road}) – tagad ziņots: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – pašlaik nekas nav ziņots ({stand}).",
@@ -1768,7 +1768,7 @@
     "chargingTitleNoTown": "{name}: uzlādes stacija",
     "chargingNamed": "Uzlādes stacija {name}",
     "chargingDescription": "{name}, {address}: katrs uzlādes punkts ar savienotāju un jaudu un, kur operators to publicē, tā statuss.",
-    "chargingDescriptionShort": "{name}, {address}: katrs uzlādes punkts ar savienotāju, jaudu un statusu.",
+    "chargingDescriptionShort": "{name}, {address}: katrs uzlādes punkts ar savienotāju, jaudu un, ja publicēts, statusu.",
     "chargingLead": "Uzlādes stacija ar katru uzlādes punktu: savienotājs, jauda un statuss, ciktāl operators to publicē.",
     "address": "Adrese",
     "operator": "Operators",

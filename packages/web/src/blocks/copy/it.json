@@ -192,7 +192,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: code, cantieri, chiusure ora – ViaFrei",
-      "exitWord": "uscita",
+      "exitNamed": "uscita {name}",
       "plain": "{road} {exit}: chiusure, code e cantieri a questo svincolo, in diretta dal gestore delle autostrade.",
       "introNow": "{junction} ({road}) – segnalato ora: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – al momento nulla di segnalato ({stand}).",
@@ -1722,7 +1722,7 @@
     "chargingTitleNoTown": "{name}: stazione di ricarica",
     "chargingNamed": "Stazione di ricarica {name}",
     "chargingDescription": "{name}, {address}: ogni punto di ricarica con presa e potenza e, dove l’operatore lo pubblica, il suo stato.",
-    "chargingDescriptionShort": "{name}, {address}: ogni punto di ricarica con presa, potenza e stato.",
+    "chargingDescriptionShort": "{name}, {address}: ogni punto di ricarica con presa, potenza e, se pubblicato, stato.",
     "chargingLead": "La stazione di ricarica con ogni punto di ricarica: presa, potenza e stato, per quanto l’operatore lo pubblica.",
     "address": "Indirizzo",
     "operator": "Gestore",

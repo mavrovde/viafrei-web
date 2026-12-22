@@ -210,7 +210,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: spūstys, kelio darbai, uždarymai dabar – ViaFrei",
-      "exitWord": "nuovažiavimas",
+      "exitNamed": "nuvažiavimas {name}",
       "plain": "{road} {exit}: uždarymai, spūstys ir kelio darbai prie šios sankryžos, gyvai iš greitkelių operatoriaus.",
       "introNow": "{junction} ({road}) – dabar pranešta: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – šiuo metu nieko nepranešta ({stand}).",
@@ -1807,7 +1807,7 @@
     "chargingTitleNoTown": "{name}: įkrovimo stotelė",
     "chargingNamed": "Įkrovimo stotelė {name}",
     "chargingDescription": "{name}, {address}: kiekvienas įkrovimo taškas su jungtimi ir galia ir, kur operatorius jį skelbia, jo būsena.",
-    "chargingDescriptionShort": "{name}, {address}: kiekvienas įkrovimo taškas su jungtimi, galia ir būsena.",
+    "chargingDescriptionShort": "{name}, {address}: kiekvienas įkrovimo taškas su jungtimi, galia ir, jei skelbiama, būsena.",
     "chargingLead": "Įkrovimo stotelė su kiekvienu įkrovimo tašku: jungtis, galia ir būsena, kiek ją skelbia operatorius.",
     "address": "Adresas",
     "operator": "Operatorius",

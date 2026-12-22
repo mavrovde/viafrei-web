@@ -201,7 +201,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: gužve, radovi, zatvaranja sada – ViaFrei",
-      "exitWord": "izlaz",
+      "exitNamed": "izlaz {name}",
       "plain": "{road} {exit}: zatvaranja, gužve i radovi na ovom čvoru, uživo od upravitelja autocesta.",
       "introNow": "{junction} ({road}) – sada prijavljeno: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – trenutačno ništa nije prijavljeno ({stand}).",
@@ -1768,7 +1768,7 @@
     "chargingTitleNoTown": "{name}: punionica",
     "chargingNamed": "Punionica {name}",
     "chargingDescription": "{name}, {address}: svako mjesto punjenja s utikačem i snagom te, gdje ga operator objavljuje, njegovo stanje.",
-    "chargingDescriptionShort": "{name}, {address}: svako mjesto punjenja s utikačem, snagom i stanjem.",
+    "chargingDescriptionShort": "{name}, {address}: svako mjesto punjenja s utikačem, snagom i, ako je objavljeno, stanjem.",
     "chargingLead": "Punionica sa svakim mjestom punjenja: utikač, snaga i stanje, koliko ga operator objavljuje.",
     "address": "Adresa",
     "operator": "Operator",

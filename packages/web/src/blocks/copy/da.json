@@ -192,7 +192,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: kø, vejarbejde, spærringer nu – ViaFrei",
-      "exitWord": "afkørsel",
+      "exitNamed": "afkørsel {name}",
       "plain": "{road} {exit}: spærringer, kø og vejarbejde ved dette tilslutningsanlæg, live fra motorvejsoperatøren.",
       "introNow": "{junction} ({road}) – meldt nu: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – lige nu er intet meldt ({stand}).",
@@ -1721,7 +1721,7 @@
     "chargingTitleNoTown": "{name}: ladestation",
     "chargingNamed": "Ladestation {name}",
     "chargingDescription": "{name}, {address}: hvert ladepunkt med stik og effekt og, hvor operatøren offentliggør den, dets status.",
-    "chargingDescriptionShort": "{name}, {address}: hvert ladepunkt med stik, effekt og status.",
+    "chargingDescriptionShort": "{name}, {address}: hvert ladepunkt med stik, effekt og, hvis den offentliggøres, status.",
     "chargingLead": "Ladestationen med hvert ladepunkt: stik, effekt og status, i det omfang operatøren offentliggør den.",
     "address": "Adresse",
     "operator": "Operatør",

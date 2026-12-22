@@ -210,7 +210,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: пробки, ремонт, перекрытия сейчас – ViaFrei",
-      "exitWord": "съезд",
+      "exitNamed": "съезд {name}",
       "plain": "{road} {exit}: перекрытия, пробки и ремонт у этой развязки, онлайн по данным оператора автобанов.",
       "introNow": "{junction} ({road}) – сейчас сообщается: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – сейчас ничего не сообщается ({stand}).",
@@ -1815,7 +1815,7 @@
     "chargingTitleNoTown": "{name}: зарядная станция",
     "chargingNamed": "Зарядная станция {name}",
     "chargingDescription": "{name}, {address}: каждая точка зарядки с разъёмом и мощностью и, если оператор его публикует, её статус.",
-    "chargingDescriptionShort": "{name}, {address}: каждая точка зарядки с разъёмом, мощностью и статусом.",
+    "chargingDescriptionShort": "{name}, {address}: каждая точка зарядки с разъёмом, мощностью и, если есть, статусом.",
     "chargingLead": "Зарядная станция с каждой точкой зарядки: разъём, мощность и статус, насколько его публикует оператор.",
     "address": "Адрес",
     "operator": "Оператор",

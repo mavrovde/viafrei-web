@@ -210,7 +210,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: kolóny, práce, uzávierky teraz – ViaFrei",
-      "exitWord": "výjazd",
+      "exitNamed": "výjazd {name}",
       "plain": "{road} {exit}: uzávierky, kolóny a práce na ceste pri tejto križovatke, naživo od prevádzkovateľa diaľnic.",
       "introNow": "{junction} ({road}) – teraz hlásené: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – momentálne nič nie je hlásené ({stand}).",
@@ -1807,7 +1807,7 @@
     "chargingTitleNoTown": "{name}: nabíjacia stanica",
     "chargingNamed": "Nabíjacia stanica {name}",
     "chargingDescription": "{name}, {address}: každý nabíjací bod s konektorom a výkonom a, kde ho prevádzkovateľ zverejňuje, jeho stav.",
-    "chargingDescriptionShort": "{name}, {address}: každý nabíjací bod s konektorom, výkonom a stavom.",
+    "chargingDescriptionShort": "{name}, {address}: každý nabíjací bod s konektorom, výkonom a, ak je zverejnený, stavom.",
     "chargingLead": "Nabíjacia stanica s každým nabíjacím bodom: konektor, výkon a stav, pokiaľ ho prevádzkovateľ zverejňuje.",
     "address": "Adresa",
     "operator": "Prevádzkovateľ",

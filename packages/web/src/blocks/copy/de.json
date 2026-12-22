@@ -192,7 +192,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: Stau, Baustelle, Sperrung aktuell – ViaFrei",
-      "exitWord": "Ausfahrt",
+      "exitNamed": "Ausfahrt {name}",
       "plain": "{road} {exit}: Sperrungen, Staus und Baustellen an dieser Anschlussstelle, live von der Autobahn GmbH.",
       "introNow": "Bei {junction} auf der {road} jetzt gemeldet: {counts} ({stand}).",
       "introQuiet": "Bei {junction} auf der {road} ist derzeit nichts gemeldet ({stand}).",
@@ -1721,7 +1721,7 @@
     "chargingTitleNoTown": "{name}: Ladestation",
     "chargingNamed": "Ladestation {name}",
     "chargingDescription": "{name}, {address}: jeder Ladepunkt mit Stecker und Leistung und, wo der Betreiber ihn veröffentlicht, sein Status.",
-    "chargingDescriptionShort": "{name}, {address}: jeder Ladepunkt mit Stecker, Leistung und Status.",
+    "chargingDescriptionShort": "{name}, {address}: jeder Ladepunkt mit Stecker, Leistung und, falls gemeldet, Status.",
     "chargingLead": "Die Ladestation mit jedem Ladepunkt: Stecker, Leistung und Status, soweit der Betreiber ihn veröffentlicht.",
     "address": "Adresse",
     "operator": "Betreiber",

@@ -201,7 +201,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: гужве, радови, затварања сада – ViaFrei",
-      "exitWord": "излаз",
+      "exitNamed": "излаз {name}",
       "plain": "{road} {exit}: затварања, гужве и радови на овој петљи, уживо од оператера аутопутева.",
       "introNow": "{junction} ({road}) – сада пријављено: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – тренутно ништа није пријављено ({stand}).",
@@ -1768,7 +1768,7 @@
     "chargingTitleNoTown": "{name}: пуњач",
     "chargingNamed": "Пуњач {name}",
     "chargingDescription": "{name}, {address}: свако место пуњења са утикачем и снагом и, где га оператер објављује, његово стање.",
-    "chargingDescriptionShort": "{name}, {address}: свако место пуњења са утикачем, снагом и стањем.",
+    "chargingDescriptionShort": "{name}, {address}: свако место пуњења са утикачем, снагом и, ако је објављено, стањем.",
     "chargingLead": "Пуњач са сваким местом пуњења: утикач, снага и стање, колико га оператер објављује.",
     "address": "Адреса",
     "operator": "Оператер",

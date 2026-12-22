@@ -192,7 +192,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: atascos, obras y cortes ahora – ViaFrei",
-      "exitWord": "salida",
+      "exitNamed": "salida {name}",
       "plain": "{road} {exit}: cortes, atascos y obras en este enlace, en directo del operador de autopistas.",
       "introNow": "{junction} ({road}) – informado ahora: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – ahora no se informa de nada ({stand}).",
@@ -1722,7 +1722,7 @@
     "chargingTitleNoTown": "{name}: estación de carga",
     "chargingNamed": "Estación de carga {name}",
     "chargingDescription": "{name}, {address}: cada punto de carga con su conector y potencia y, donde el operador lo publica, su estado.",
-    "chargingDescriptionShort": "{name}, {address}: cada punto de carga con conector, potencia y estado.",
+    "chargingDescriptionShort": "{name}, {address}: cada punto de carga con conector, potencia y, si se publica, estado.",
     "chargingLead": "La estación de carga con cada punto de carga: conector, potencia y estado, en la medida en que el operador lo publica.",
     "address": "Dirección",
     "operator": "Operador",

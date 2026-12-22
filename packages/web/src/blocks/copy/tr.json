@@ -192,7 +192,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: trafik, yol çalışması, kapanma şimdi – ViaFrei",
-      "exitWord": "çıkış",
+      "exitNamed": "{name} çıkışı",
       "plain": "{road} {exit}: bu kavşaktaki kapanmalar, sıkışıklıklar ve yol çalışmaları, otoyol işletmecisinden canlı.",
       "introNow": "{junction} ({road}) – şu an bildirilen: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – şu an bildirilen bir şey yok ({stand}).",
@@ -1721,7 +1721,7 @@
     "chargingTitleNoTown": "{name}: şarj istasyonu",
     "chargingNamed": "Şarj istasyonu {name}",
     "chargingDescription": "{name}, {address}: her şarj noktası fişi ve gücüyle ve, işletmecinin yayımladığı yerde, durumuyla.",
-    "chargingDescriptionShort": "{name}, {address}: her şarj noktası fişi, gücü ve durumuyla.",
+    "chargingDescriptionShort": "{name}, {address}: her şarj noktası fişi, gücü ve yayımlanıyorsa durumuyla.",
     "chargingLead": "Her şarj noktasıyla şarj istasyonu: fiş, güç ve işletmecinin yayımladığı ölçüde durum.",
     "address": "Adres",
     "operator": "İşletmeci",

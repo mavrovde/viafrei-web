@@ -192,7 +192,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: filas, obras, cortes agora – ViaFrei",
-      "exitWord": "saída",
+      "exitNamed": "saída {name}",
       "plain": "{road} {exit}: cortes, filas e obras neste nó, em direto do operador das autoestradas.",
       "introNow": "{junction} ({road}) – comunicado agora: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – neste momento nada comunicado ({stand}).",
@@ -1722,7 +1722,7 @@
     "chargingTitleNoTown": "{name}: posto de carregamento",
     "chargingNamed": "Posto de carregamento {name}",
     "chargingDescription": "{name}, {address}: cada ponto de carregamento com ficha e potência e, onde o operador o publica, o seu estado.",
-    "chargingDescriptionShort": "{name}, {address}: cada ponto de carregamento com ficha, potência e estado.",
+    "chargingDescriptionShort": "{name}, {address}: cada ponto de carregamento com ficha, potência e, se publicado, estado.",
     "chargingLead": "O posto de carregamento com cada ponto de carregamento: ficha, potência e estado, na medida em que o operador o publica.",
     "address": "Morada",
     "operator": "Operador",

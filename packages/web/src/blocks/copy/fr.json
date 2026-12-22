@@ -192,7 +192,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit} : bouchons, travaux, fermetures en direct – ViaFrei",
-      "exitWord": "sortie",
+      "exitNamed": "sortie {name}",
       "plain": "{road} {exit} : fermetures, bouchons et travaux à cet échangeur, en direct de l’exploitant des autoroutes.",
       "introNow": "{junction} ({road}) – signalé maintenant : {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – rien n’est signalé pour le moment ({stand}).",
@@ -1722,7 +1722,7 @@
     "chargingTitleNoTown": "{name} : borne de recharge",
     "chargingNamed": "Borne de recharge {name}",
     "chargingDescription": "{name}, {address} : chaque point de charge avec sa prise et sa puissance et, là où l’opérateur le publie, son état.",
-    "chargingDescriptionShort": "{name}, {address} : chaque point de charge avec sa prise, sa puissance et son état.",
+    "chargingDescriptionShort": "{name}, {address} : chaque point de charge avec sa prise, sa puissance et, s’il est publié, son état.",
     "chargingLead": "La station de recharge avec chaque point de charge : prise, puissance et état, dans la mesure où l’opérateur le publie.",
     "address": "Adresse",
     "operator": "Opérateur",

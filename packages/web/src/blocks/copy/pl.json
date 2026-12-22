@@ -210,7 +210,7 @@
     },
     "exitSeo": {
       "title": "{road} {exit}: korki, roboty, zamknięcia teraz – ViaFrei",
-      "exitWord": "zjazd",
+      "exitNamed": "zjazd {name}",
       "plain": "{road} {exit}: zamknięcia, korki i roboty drogowe przy tym węźle, na żywo od operatora autostrad.",
       "introNow": "{junction} ({road}) – teraz zgłoszono: {counts} ({stand}).",
       "introQuiet": "{junction} ({road}) – obecnie brak zgłoszeń ({stand}).",
@@ -1815,7 +1815,7 @@
     "chargingTitleNoTown": "{name}: stacja ładowania",
     "chargingNamed": "Stacja ładowania {name}",
     "chargingDescription": "{name}, {address}: każdy punkt ładowania z wtyczką i mocą oraz, tam gdzie operator go publikuje, jego status.",
-    "chargingDescriptionShort": "{name}, {address}: każdy punkt ładowania z wtyczką, mocą i statusem.",
+    "chargingDescriptionShort": "{name}, {address}: każdy punkt ładowania z wtyczką, mocą i, jeśli dostępny, statusem.",
     "chargingLead": "Stacja ładowania z każdym punktem ładowania: wtyczka, moc i status, o ile operator go publikuje.",
     "address": "Adres",
     "operator": "Operator",
