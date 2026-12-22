@@ -45,7 +45,7 @@ export function weightOf(html: string): number {
     run = 0;
     size = BODY;
   };
-  for (const m of html.matchAll(/<(\/?)([a-z][a-z0-9]*)([^>]*)>|([^<]+)/gu)) {
+  for (const m of html.matchAll(/<(\/?)([a-z][a-z0-9]*)((?:[^a-z0-9<>][^<>]*)?)>|([^<]+)/gu)) {
     const [, close, tag, attrs = "", words] = m;
     if (skip !== null) {
       if (tag === skip.tag && !attrs.endsWith("/")) skip.depth += close === "/" ? -1 : 1;
@@ -102,7 +102,7 @@ export function breaksOf(heights: readonly number[], columns: number): readonly 
     const begins = [0, ...at];
     const runs = begins.map((b, i) => ({ b, e: begins[i + 1] ?? heights.length })).filter((x) => x.e - x.b > 1);
     const sum = (x: { b: number; e: number }): number => heights.slice(x.b, x.e).reduce((a, c) => a + c, 0);
-    const tallest = runs.reduce((a, c) => (sum(c) > sum(a) ? c : a));
+    const tallest = runs.reduce((a, c) => (sum(c) > sum(a) ? c : a), runs[0]!);
     at.push(tallest.e - 1);
     at.sort((a, c) => a - c);
   }
