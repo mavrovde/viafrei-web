@@ -16,10 +16,9 @@
  *     `/sitemap-stations-<lang>.xml` (every DB station's page) and, since #1027,
  *     `/sitemap-roads-<lang>.xml` (the indexable Bundes- and Landesstraße pages) and, since #1074,
  *     `/sitemap-states-<lang>.xml` (the sixteen Land pages, with their alternates).
- *   - THE PARTED FILES (owner 2026-12-21, which supersedes #49 A's retirement of the charging sitemaps and the
- *     11-15 "only stops with departures" rule): every charging site page and every stop page
- *     around a station (`/<lang>/station/<slug>/stop/<key>`, indexable since the same order) that answers 200, in de
- *     and en. Each kind is ALWAYS a sitemap index of its own, `/sitemap-<kind>-<lang>.xml`, naming numbered urlset
+ *   - THE PARTED FILES (owner 2026-12-21, which supersedes #49 A's retirement of the charging sitemaps): every
+ *     charging site page, in de and en. Stop pages are in no sitemap: the owner's rule of 2026-11-15 (#1310 option a)
+ *     stands, only a stop with a scheduled departure may be listed, and a stop with none is `noindex, follow`. Each kind is ALWAYS a sitemap index of its own, `/sitemap-<kind>-<lang>.xml`, naming numbered urlset
  *     parts `/sitemap-<kind>-<lang>-<n>.xml` (n from 1), each one catalogue page of at most `SITEMAP_PART_MAX_URLS`
  *     addresses and `SITEMAP_PART_MAX_BYTES` bytes (`lib/sitemap-parts.ts`): a stable shape whatever the count, so a
  *     declared address never turns from a urlset into an index. robots.txt names the kind indexes; `/sitemap-index.xml`
@@ -73,13 +72,13 @@ export const roadsSitemap = (lang: Lang): `/${string}` => `/sitemap-roads-${lang
 export const statesSitemap = (lang: Lang): `/${string}` => `/sitemap-states-${lang}.xml`;
 
 /** A kind whose files would be parted: an index of numbered urlset parts (owner 2026-12-21). */
-export type SitemapPartKind = "charging" | "fuel" | "stops";
+export type SitemapPartKind = "charging" | "fuel";
 /**
  * The parted kinds the site serves, in de and en. `fuel` since the owner ruling 2026-12-21 (supersedes #1167 S1, which
  * held the fuel station pages out of every list): its files name the pages' addresses and lastmod alone, and
  * `test/no-fuel-list-1167.test.ts` guards that no price or other station data enters them.
  */
-export const SITEMAP_PART_KINDS: readonly SitemapPartKind[] = ["charging", "fuel", "stops"];
+export const SITEMAP_PART_KINDS: readonly SitemapPartKind[] = ["charging", "fuel"];
 /** A parted kind's index in one language (`/sitemap-<kind>-<lang>.xml`), which robots.txt names. */
 export const partedSitemap = (kind: SitemapPartKind, lang: Lang): `/${string}` => `/sitemap-${kind}-${lang}.xml`;
 /** Part `n` (from 1) of a parted kind in one language (`/sitemap-<kind>-<lang>-<n>.xml`): a urlset. */

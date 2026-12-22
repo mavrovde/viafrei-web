@@ -177,7 +177,7 @@ export function stationMeta(name: string, lang: Lang, city: string | null = null
 }
 
 /**
- * A stop's own title and description (a unique head per stop; the stop pages are indexable and listed in the stop sitemaps since the owner's order of 2026-12-21): the
+ * A stop's own title and description (a unique head per stop, ready for the sitemaps lane, which makes the stop pages indexable; here they stay `noindex, follow`): the
  * stop named with its station — unique, as a stop is one of its station's walk — and what the page offers, evergreen
  * (no walk distance, no count, no clock: #1310 B2). A stop named as its station is named once. A title too long loses
  * the brand, then the words after the colon (`fitTitle`).

@@ -4,7 +4,7 @@
  * index, and the recorded GET /v1/motorways for the motorway file. For the same input rows the API's path writes the
  * same files, byte for byte, as the digest's lists do. Every outcome: a list (several pages too), an empty one, a stale
  * one (the API failing, the site's cache holding it), one the API does not give (the held body, else the 503), one
- * that is malformed or does not add up; robots.txt and the index name the same de and en files (the parted charging, fuel and stop files are `sitemaps-parts.test.ts`'s);
+ * that is malformed or does not add up; robots.txt and the index name the same de and en files (the parted charging and fuel files are `sitemaps-parts.test.ts`'s);
  * no fuel operation is asked and no Tankerkönig datum is written.
  */
 import { readFileSync } from "node:fs";
@@ -217,7 +217,7 @@ describe("the sitemap routes", () => {
   it("robots.txt is the same with the switch on: the de and en files, the parted kinds by their kind index alone", () => {
     const on = robotsBody({ VIAFREI_API_URL: API_BASE });
     expect(on).toBe(robotsBody({}));
-    expect(on.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(21); // the fuel indexes since the owner ruling 2026-12-21 (supersedes #1167 S1)
+    expect(on.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(19); // the fuel indexes since the owner ruling 2026-12-21 (supersedes #1167 S1)
     expect(on).not.toMatch(/Sitemap: .*(?:energy|-\d+\.xml$)/mu);
   });
 

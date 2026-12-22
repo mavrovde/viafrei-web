@@ -1,8 +1,8 @@
 /**
- * The stop page is indexable (owner 2026-12-21: every stop page that answers 200 is listed in the stop sitemaps), shown
- * on the RENDERED page in the sitemap languages, through Astro's container over the API mock (`api-mock-server.ts`:
- * loopback, no database, no network): a stop of Köln Hbf's walk renders with its head and carries no robots meta, so
- * nothing tells a crawler not to index it, and its canonical is its own address.
+ * The stop page stays `noindex, follow` (the owner's rule of 2026-11-15, #1310 option a: only a stop with a scheduled
+ * departure may be listed in a sitemap, and there is no stops sitemap), shown on the RENDERED page in the sitemap
+ * languages, through Astro's container over the API mock (`api-mock-server.ts`: loopback, no database, no network): a
+ * stop of Köln Hbf's walk renders with its head, tells a crawler not to index it, and its canonical is its own address.
  */
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -48,13 +48,12 @@ const render = async (lang: string, slug: string, stop: string): Promise<string>
 
 const canonical = (html: string): string | undefined => /<link rel="canonical" href="([^"]*)"/u.exec(html)?.[1];
 
-describe("the stop page is indexable (owner 2026-12-21)", () => {
+describe("the stop page stays noindex, follow (owner 2026-11-15)", () => {
   for (const lang of SITEMAP_LANGS) {
-    it(`${lang}: rendered with its head, no robots meta, its own canonical`, async () => {
+    it(`${lang}: rendered with its head, noindex+follow, its own canonical`, async () => {
       const html = await render(lang, "koeln-hbf", "de-05315-11212");
       expect(html, "rendered").toMatch(/class="stpage__lead"/u);
-      expect(html).not.toMatch(/<meta name="robots"/u);
-      expect(html).not.toMatch(/noindex/u);
+      expect(html).toMatch(/<meta name="robots" content="noindex, follow"/u);
       expect(canonical(html)).toBe(`${SITE_ORIGIN}/${lang}/station/koeln-hbf/stop/de-05315-11212`);
     });
   }

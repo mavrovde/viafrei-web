@@ -114,10 +114,9 @@ describe("the fuel page's words (data-steward ruling 2026-10-06)", () => {
     const astro = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? astro(join(dir, e.name)) : e.name.endsWith(".astro") ? [join(dir, e.name)] : []));
     const users = astro(src).filter((f) => /<Base\b[^>]*\brobots=/.test(readFileSync(f, "utf8")));
-    expect(users.map((f) => f.slice(src.length + 1)).sort()).toEqual(["layouts/ConnectPage.astro", "layouts/FuelPage.astro", "layouts/Home.astro", "layouts/MotorwayPage.astro", "layouts/MotorwaysPage.astro", "layouts/PlacePage.astro", "layouts/RoadIndexPage.astro", "layouts/RoadPage.astro", "layouts/SearchPage.astro", "layouts/StationPage.astro", "layouts/StationsPage.astro"]);
-    // #1043 (c): a stop around a station passes no robots: indexable since the owner's order of 2026-12-21 (it was
-    // `noindex, follow`), and it carries no Tankerkönig datum, so no noarchive
-    expect(readFileSync(join(src, "pages", "[lang]", "station", "[slug]", "stop", "[stop].astro"), "utf8")).not.toContain("robots=");
+    expect(users.map((f) => f.slice(src.length + 1)).sort()).toEqual(["layouts/ConnectPage.astro", "layouts/FuelPage.astro", "layouts/Home.astro", "layouts/MotorwayPage.astro", "layouts/MotorwaysPage.astro", "layouts/PlacePage.astro", "layouts/RoadIndexPage.astro", "layouts/RoadPage.astro", "layouts/SearchPage.astro", "layouts/StationPage.astro", "layouts/StationsPage.astro", "pages/[lang]/station/[slug]/stop/[stop].astro"]);
+    // #1043 (c): a stop around a station is a view of the station page, `noindex, follow` (no Tankerkönig datum, so no noarchive)
+    expect(readFileSync(join(src, "pages", "[lang]", "station", "[slug]", "stop", "[stop].astro"), "utf8")).toContain('robots="noindex, follow"');
     // GSC 2026-12-21: the road hub's Land part (`?land=`, any query) is a variant, `noindex, follow` (no Tankerkönig datum, so no noarchive)
     expect(readFileSync(join(src, "layouts", "RoadIndexPage.astro"), "utf8")).toContain('robots={variant || empty ? "noindex, follow" : undefined}');
     // #1111: the site search's result page is never indexed (it holds no Tankerkönig datum, so no noarchive)

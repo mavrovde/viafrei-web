@@ -1,7 +1,9 @@
 /**
  * The parted sitemaps (owner 2026-12-21): every charging site page, every fuel station page (owner ruling 2026-12-21,
- * supersedes #1167 S1) and every stop page around a station that answers 200, in de and en, from viafrei-api's
- * GET /v1/catalogue/{kind} (kinds `charging`, `fuel`, `stops`). The shape is `site/sitemaps.ts`'s rule: `/sitemap-<kind>-<lang>.xml` is always an index of the numbered
+ * supersedes #1167 S1) in de and en, from viafrei-api's
+ * GET /v1/catalogue/{kind} (kinds `charging`, `fuel`). Stop pages are NOT listed: the owner's rule of 2026-11-15
+ * (#1310 option a) stands, a sitemap lists only stops with a scheduled departure and a stop with none is `noindex,
+ * follow`, and the catalogue has no departure filter yet. The shape is `site/sitemaps.ts`'s rule: `/sitemap-<kind>-<lang>.xml` is always an index of the numbered
  * urlset parts `/sitemap-<kind>-<lang>-<n>.xml`, and `/sitemap-index.xml` names the parts, never the kind index.
  *
  * - **One part, one read**: part n is the catalogue page of `SITEMAP_PART_MAX_URLS` records at the catalogue's cursor
@@ -16,7 +18,7 @@
  *   says, or a part over `SITEMAP_PART_MAX_BYTES` is no file: the last body this process built for that address, else
  *   the 503 with Retry-After (`sitemap-held.ts`). A part past the last one the total gives is a 404.
  * - **Skipped, not refused**: a record whose slug no page of its kind takes (a charging or fuel slug `isEnergySlug`
- *   refuses; a stop that is not `<station slug>/<stop key>` as the stop page reads its address) is left out and the
+ *   refuses) is left out and the
  *   rest of the part stands, as the exit file skips a malformed exit (`exitEntriesOf`): one odd record never takes
  *   thousands of pages out of a sitemap.
  * - **The days**: a record's lastmod is the UTC day of its `lastModified` (a charging site's is already a day); a
@@ -26,8 +28,6 @@
 import { createApiCache, siteApiLimiter, type ApiCache } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
-import { isStationSlug, stationPath } from "../site/stations.js";
-import { STOP_KEY } from "../blocks/station-page.js";
 import { isLang } from "../i18n/index.js";
 import { readEnv } from "./env.js";
 import { SITEMAP_LANGS, SITEMAP_PART_KINDS, isSitemapLang, partLangXml, partSitemap, sitemapIndexXml, newestDay, type SitemapPartKind } from "../site/sitemaps.js";
@@ -74,16 +74,8 @@ export async function readPartPage(cache: ApiCache, kind: SitemapPartKind, offse
 /** How many parts `total` records make at `size` a part. */
 export const partCountOf = (total: number, size: number = SITEMAP_PART_MAX_URLS): number => Math.ceil(total / size);
 
-/** A stop page's address (`/<lang>/station/<slug>/stop/<key>`), as `stationStopPath` writes it. */
-const stopPath = (lang: Lang, slug: string, key: string): `/${string}` => `${stationPath(lang, slug)}/stop/${key}`;
-
 /** The page address of one record of `kind` in each language, or null when no page of the kind takes its slug. */
 export function partPathOf(kind: SitemapPartKind, slug: string): ((l: Lang) => string) | null {
-  if (kind === "stops") {
-    const [station, key, ...rest] = slug.split("/");
-    if (station === undefined || key === undefined || rest.length > 0 || !isStationSlug(station) || !STOP_KEY.test(key)) return null;
-    return (l) => stopPath(l, station, key);
-  }
   return isEnergySlug(slug) ? (l) => energyPath(kind, l, slug) : null;
 }
 

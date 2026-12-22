@@ -69,7 +69,7 @@ describe("owner ruling 2026-12-21 (supersedes #1167 S1): the fuel station pages 
   const files = readdirSync(PAGES_DIR).filter((f) => /^sitemap.*\.xml\.ts$/u.test(f));
 
   it("reads the sitemap route files (a sweep of nothing would agree with anything); one is the fuel route, declared in de and en", () => {
-    expect(files.length).toBeGreaterThanOrEqual(12); // eleven with the charging and stop files, twelve with the fuel file (owner ruling 2026-12-21)
+    expect(files.length).toBeGreaterThanOrEqual(11); // ten before the parted files, eleven with the charging and fuel files (owner order and ruling 2026-12-21)
     expect(files.filter((f) => f.includes("fuel"))).toEqual(["sitemap-fuel-[file].xml.ts"]);
     expect(ALL_SITEMAPS.filter((p) => p.includes("fuel"))).toEqual(SITEMAP_LANGS.map((l) => `/sitemap-fuel-${l}.xml`));
   });

@@ -4,7 +4,7 @@
  * GET /v1/catalogue/{kind} (places, exits, stations, roads, states) and the released GET /v1/motorways.
  *
  * - **What is listed**: the de and en files robots.txt names, nothing else (viafrei-web#49): the place, motorway, exit, station,
- *   road and Land files and the index. The charging, fuel and stop files (owner 2026-12-21) read their kinds one part
+ *   road and Land files and the index. The charging and fuel files (owner 2026-12-21) read their kinds one part
  *   at a time through their own cache (`sitemap-parts.ts`), never through this one.
  * - **The days**: an exit's is the Europe/Berlin day its live state last moved (the digest's exit register), a
  *   station's, road's and Land's the UTC day its record last changed (the digest's lists); the place and motorway
@@ -35,7 +35,7 @@ import { EXIT_SEGMENT, type ExitRegisterEntry } from "./motorway.js";
 import { codeUnitOrder } from "./text-scan.js";
 import { SETTINGS } from "./settings.js";
 
-/** The catalogue's kinds read whole through this cache; the parted kinds (charging, fuel, stops) are `sitemap-parts.ts`'s. */
+/** The catalogue's kinds read whole through this cache; the parted kinds (charging, fuel) are `sitemap-parts.ts`'s. */
 export type SitemapCatalogueKind = "places" | "exits" | "stations" | "roads" | "states";
 export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
 export const MOTORWAYS_PATH = "/v1/motorways" as const;
