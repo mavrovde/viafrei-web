@@ -279,7 +279,8 @@ describe("the recorded production answers", () => {
       for (const k of url.searchParams.keys()) expect(op.query, `${id} ${k}`).toContain(k);
       const body = snapshotOf<{ data?: unknown; meta?: { generatedAt?: string } }>(id);
       expect(body?.data, id).toBeDefined();
-      expect(body?.meta?.generatedAt?.slice(0, 10), id).toBe(RECORDED.recordedAt.slice(0, 10));
+      // an operation recorded later than the corpus around it carries its own instant (RECORDED.json operations)
+      expect(body?.meta?.generatedAt?.slice(0, 10), id).toBe((RECORDED.operations?.[id]?.recordedAt ?? RECORDED.recordedAt).slice(0, 10));
     }
   });
 

@@ -44,7 +44,7 @@ export const SPEC: Doc = {
 };
 
 /** The recordings' frame: when, from which API version, and the request each answer was recorded for. */
-export type Recorded = { readonly recordedAt: string; readonly apiVersion: string; readonly contractVersion: string; readonly requests: Readonly<Record<string, string>>; readonly notRecorded: Readonly<Record<string, string>> };
+export type Recorded = { readonly recordedAt: string; readonly apiVersion: string; readonly contractVersion: string; readonly requests: Readonly<Record<string, string>>; readonly notRecorded: Readonly<Record<string, string>>; /** The operations recorded later than the frame, each with its own instant and API version (scripts/api-snapshots-record.ts). */ readonly operations?: Readonly<Record<string, { readonly recordedAt: string; readonly apiVersion: string; readonly recorderVersion: number }>> };
 export const RECORDED: Recorded = JSON.parse(readFileSync(new URL("./fixtures/api-snapshots/RECORDED.json", import.meta.url), "utf8")) as Recorded;
 const snapshots = new Map<string, unknown>();
 /** The recorded production answer of an operation, deep-copied; undefined when none was recorded. */
