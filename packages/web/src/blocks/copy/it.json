@@ -826,6 +826,16 @@
       },
       "mapAhead": "Tratto davanti a lei",
       "mapBehind": "Tratto dietro di lei"
+    },
+    "measured": {
+      "lead": "Situazione del traffico nei punti di misurazione: {n} (NRW, aggiornato alle {t})",
+      "leadOne": "Situazione del traffico in 1 punto di misurazione (NRW, aggiornato alle {t})",
+      "standstill": "traffico fermo",
+      "slow": "rallentato",
+      "heavy": "intenso",
+      "free": "scorrevole",
+      "near": "traffico fermo o rallentato vicino a {list}",
+      "lanes": "di cui {n} senza valore attuale della sezione, contati in base alla corsia più lenta"
     }
   },
   "fuel": {

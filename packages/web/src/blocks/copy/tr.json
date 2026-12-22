@@ -826,6 +826,16 @@
       },
       "mapAhead": "Önünüzdeki kesim",
       "mapBehind": "Arkanızdaki kesim"
+    },
+    "measured": {
+      "lead": "{n} ölçüm noktasında trafik durumu (Kuzey Ren-Vestfalya, {t} itibarıyla)",
+      "leadOne": "1 ölçüm noktasında trafik durumu (Kuzey Ren-Vestfalya, {t} itibarıyla)",
+      "standstill": "durma",
+      "slow": "yavaş",
+      "heavy": "yoğun",
+      "free": "akıcı",
+      "near": "durma veya yavaş trafik: {list} yakınında",
+      "lanes": "bunlardan {n} tanesi güncel kesit değeri olmadan, en yavaş şeride göre sayıldı"
     }
   },
   "fuel": {

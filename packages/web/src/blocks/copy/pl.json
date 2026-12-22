@@ -880,6 +880,16 @@
       },
       "mapAhead": "Odcinek przed Tobą",
       "mapBehind": "Odcinek za Tobą"
+    },
+    "measured": {
+      "lead": "Stan ruchu w punktach pomiarowych: {n} (NRW, stan {t})",
+      "leadOne": "Stan ruchu w 1 punkcie pomiarowym (NRW, stan {t})",
+      "standstill": "zastój",
+      "slow": "wolno",
+      "heavy": "duży ruch",
+      "free": "płynnie",
+      "near": "zastój lub wolna jazda w pobliżu: {list}",
+      "lanes": "w tym {n} bez aktualnej wartości dla przekroju, liczone według najwolniejszego pasa"
     }
   },
   "fuel": {

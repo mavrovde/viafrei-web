@@ -853,6 +853,16 @@
       },
       "mapAhead": "Dionica ispred vas",
       "mapBehind": "Dionica iza vas"
+    },
+    "measured": {
+      "lead": "Stanje prometa na mjernim mjestima: {n} (NRW, stanje {t})",
+      "leadOne": "Stanje prometa na 1 mjernom mjestu (NRW, stanje {t})",
+      "standstill": "stoji",
+      "slow": "usporeno",
+      "heavy": "gusto",
+      "free": "slobodno",
+      "near": "stoji ili usporeno kod: {list}",
+      "lanes": "od toga {n} bez trenutačne vrijednosti presjeka, računato prema najsporijoj traci"
     }
   },
   "fuel": {

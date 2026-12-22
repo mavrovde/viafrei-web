@@ -41,6 +41,7 @@ import { CUT_CARD_CLASS, pageCard, wholeListLink, type CardPaging } from "./moto
 import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, CARD_FIRST, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
+import { measuredFamilies, measuredHtml, measuredOf } from "./motorway-measured.js";
 import { distanceText } from "./place-fuel.js";
 import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
 import { OVERVIEW_MIN_POPULATION } from "./map-context.js";
@@ -1091,6 +1092,8 @@ function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
     head +
     (quiet ? "" : liveHeadLine(lang, d, cond, now)) +
     (quiet ? `<p class="motorway__quiet">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
+    // the measured state of the whole road, under the counts (0.11.7's place for it), a quiet road's too
+    measuredHtml(lang, measuredOf(cond.data), now) +
     (exit === null ? timelineHtml(lang, timeline?.data) : "")
   );
 }
@@ -1233,7 +1236,8 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // holds every row and folds those after the first page in place
   const cards = allCards.map((x) => (paging === null || you !== null ? pageCard(x, { lang, road, exit: null, open: null }, Infinity) : pageCard(x, paging)));
   // the page's sources: only the publishers whose rows it shows (today's `#mw-sources`), never every family an answer lists
-  const used = usedAttributions({ cond, placed, list, route: js.length > 0, reads: [...(exit === null ? [timeline] : []), ...(ways === "" ? [] : [exitWays]), crossings, weather, roadWeather, places, parking, carParks, charging, speed], ends: exit === null && MOTORWAY_ENDS[road] !== undefined });
+  const measured = measuredOf(cond.data);
+  const used = usedAttributions({ cond, placed, stated: measuredFamilies(measured), list, route: js.length > 0, reads: [...(exit === null ? [timeline] : []), ...(ways === "" ? [] : [exitWays]), crossings, weather, roadWeather, places, parking, carParks, charging, speed], ends: (exit === null && MOTORWAY_ENDS[road] !== undefined) || (!cond.stale && measured !== null && measured.near.length > 0) });
   const credits = sourcesFoot(lang, creditsOf(contextOf(lang, cond), used));
   const planned = d.roadStatus === null ? null : d.roadStatus.items.filter((x) => x.status === "planned");
   // the rows the cards render, by their anchors: the map links a mark only to one of them (a capped card's rest, and the

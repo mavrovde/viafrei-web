@@ -853,6 +853,16 @@
       },
       "mapAhead": "Porțiunea din fața dvs.",
       "mapBehind": "Porțiunea din spatele dvs."
+    },
+    "measured": {
+      "lead": "Starea traficului la {n} puncte de măsurare (Renania de Nord-Westfalia, la {t})",
+      "leadOne": "Starea traficului la 1 punct de măsurare (Renania de Nord-Westfalia, la {t})",
+      "standstill": "blocat",
+      "slow": "lent",
+      "heavy": "aglomerat",
+      "free": "fluent",
+      "near": "blocat sau lent lângă {list}",
+      "lanes": "dintre care {n} fără valoare actuală pe secțiune, numărate după banda cea mai lentă"
     }
   },
   "fuel": {

@@ -826,6 +826,16 @@
       },
       "mapAhead": "Stretch ahead of you",
       "mapBehind": "Stretch behind you"
+    },
+    "measured": {
+      "lead": "Traffic state at {n} measuring sites (NRW, as of {t})",
+      "leadOne": "Traffic state at 1 measuring site (NRW, as of {t})",
+      "standstill": "standstill",
+      "slow": "slow",
+      "heavy": "heavy",
+      "free": "free-flowing",
+      "near": "standstill or slow near {list}",
+      "lanes": "{n} of them without a current cross-section reading, counted by their slowest lane"
     }
   },
   "fuel": {

@@ -826,6 +826,16 @@
       },
       "mapAhead": "Strækning foran dig",
       "mapBehind": "Strækning bag dig"
+    },
+    "measured": {
+      "lead": "Trafiksituation ved {n} målesteder (NRW, pr. {t})",
+      "leadOne": "Trafiksituation ved 1 målested (NRW, pr. {t})",
+      "standstill": "stillestående",
+      "slow": "langsom",
+      "heavy": "tæt",
+      "free": "fri trafik",
+      "near": "stillestående eller langsom trafik ved {list}",
+      "lanes": "heraf {n} uden aktuel tværsnitsværdi, talt efter den langsomste vognbane"
     }
   },
   "fuel": {

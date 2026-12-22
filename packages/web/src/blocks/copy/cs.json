@@ -859,6 +859,16 @@
       },
       "mapAhead": "Úsek před vámi",
       "mapBehind": "Úsek za vámi"
+    },
+    "measured": {
+      "lead": "Stav provozu na měřicích místech: {n} (NRW, stav {t})",
+      "leadOne": "Stav provozu na 1 měřicím místě (NRW, stav {t})",
+      "standstill": "stojí",
+      "slow": "pomalu",
+      "heavy": "hustý provoz",
+      "free": "plynule",
+      "near": "stojí nebo jede pomalu poblíž: {list}",
+      "lanes": "z toho {n} bez aktuální hodnoty profilu, počítáno podle nejpomalejšího pruhu"
     }
   },
   "fuel": {

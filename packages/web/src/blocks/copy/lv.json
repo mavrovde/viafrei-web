@@ -853,6 +853,16 @@
       },
       "mapAhead": "Posms priekšā",
       "mapBehind": "Posms aiz jums"
+    },
+    "measured": {
+      "lead": "Satiksmes stāvoklis mērīšanas vietās: {n} (NRW, dati uz: {t})",
+      "leadOne": "Satiksmes stāvoklis 1 mērīšanas vietā (NRW, dati uz: {t})",
+      "standstill": "satiksme stāv",
+      "slow": "lēna",
+      "heavy": "intensīva",
+      "free": "brīva",
+      "near": "satiksme stāv vai ir lēna pie: {list}",
+      "lanes": "no tiem {n} bez aktuālas šķērsgriezuma vērtības, skaitīts pēc lēnākās joslas"
     }
   },
   "fuel": {

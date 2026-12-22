@@ -826,6 +826,16 @@
       },
       "mapAhead": "Tronçon devant vous",
       "mapBehind": "Tronçon derrière vous"
+    },
+    "measured": {
+      "lead": "État du trafic — points de mesure : {n} (NRW, état : {t})",
+      "leadOne": "État du trafic à 1 point de mesure (NRW, état : {t})",
+      "standstill": "à l’arrêt",
+      "slow": "ralenti",
+      "heavy": "dense",
+      "free": "fluide",
+      "near": "à l’arrêt ou ralenti près de {list}",
+      "lanes": "dont {n} sans valeur actuelle de section, comptés selon leur voie la plus lente"
     }
   },
   "fuel": {

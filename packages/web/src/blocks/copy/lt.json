@@ -875,6 +875,16 @@
       },
       "mapAhead": "Atkarpa priekyje",
       "mapBehind": "Atkarpa už jūsų"
+    },
+    "measured": {
+      "lead": "Eismo būklė matavimo vietose: {n} (NRW, duomenys: {t})",
+      "leadOne": "Eismo būklė 1 matavimo vietoje (NRW, duomenys: {t})",
+      "standstill": "eismas stovi",
+      "slow": "lėtas",
+      "heavy": "intensyvus",
+      "free": "laisvas",
+      "near": "eismas stovi ar lėtas netoli: {list}",
+      "lanes": "iš jų {n} be dabartinės pjūvio vertės, skaičiuojama pagal lėčiausią eismo juostą"
     }
   },
   "fuel": {

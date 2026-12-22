@@ -826,6 +826,16 @@
       },
       "mapAhead": "Troço à sua frente",
       "mapBehind": "Troço atrás de si"
+    },
+    "measured": {
+      "lead": "Estado do trânsito nos pontos de medição: {n} (NRW, dados das {t})",
+      "leadOne": "Estado do trânsito em 1 ponto de medição (NRW, dados das {t})",
+      "standstill": "parado",
+      "slow": "lento",
+      "heavy": "intenso",
+      "free": "fluido",
+      "near": "parado ou lento perto de {list}",
+      "lanes": "dos quais {n} sem valor atual da secção, contados pela faixa mais lenta"
     }
   },
   "fuel": {

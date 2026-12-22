@@ -826,6 +826,16 @@
       },
       "mapAhead": "Strecke vor Ihnen",
       "mapBehind": "Strecke hinter Ihnen"
+    },
+    "measured": {
+      "lead": "Verkehrslage an {n} Messstellen (NRW, Stand {t})",
+      "leadOne": "Verkehrslage an 1 Messstelle (NRW, Stand {t})",
+      "standstill": "Stillstand",
+      "slow": "zähfließend",
+      "heavy": "dicht",
+      "free": "frei",
+      "near": "Stillstand oder zähfließend bei {list}",
+      "lanes": "davon {n} ohne aktuellen Querschnittswert, nach dem langsamsten Fahrstreifen gezählt"
     }
   },
   "fuel": {

@@ -826,6 +826,16 @@
       },
       "mapAhead": "Szakasz Ön előtt",
       "mapBehind": "Szakasz Ön mögött"
+    },
+    "measured": {
+      "lead": "Forgalmi állapot mérőhelyeken: {n} (NRW, állapot: {t})",
+      "leadOne": "Forgalmi állapot 1 mérőhelyen (NRW, állapot: {t})",
+      "standstill": "álló forgalom",
+      "slow": "lassú",
+      "heavy": "sűrű",
+      "free": "szabadon haladó",
+      "near": "álló vagy lassú forgalom ezek közelében: {list}",
+      "lanes": "ebből {n} aktuális keresztmetszeti érték nélkül, a leglassabb sáv szerint számolva"
     }
   },
   "fuel": {

@@ -826,6 +826,16 @@
       },
       "mapAhead": "Traject voor je",
       "mapBehind": "Traject achter je"
+    },
+    "measured": {
+      "lead": "Verkeerssituatie op {n} meetpunten (NRW, stand {t})",
+      "leadOne": "Verkeerssituatie op 1 meetpunt (NRW, stand {t})",
+      "standstill": "stilstand",
+      "slow": "langzaam rijdend",
+      "heavy": "druk",
+      "free": "vrij doorstromend",
+      "near": "stilstand of langzaam rijdend bij {list}",
+      "lanes": "waarvan {n} zonder actuele doorsnedewaarde, geteld naar de langzaamste rijstrook"
     }
   },
   "fuel": {

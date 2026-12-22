@@ -875,6 +875,16 @@
       },
       "mapAhead": "Úsek pred vami",
       "mapBehind": "Úsek za vami"
+    },
+    "measured": {
+      "lead": "Dopravná situácia na meracích miestach: {n} (NRW, stav {t})",
+      "leadOne": "Dopravná situácia na 1 meracom mieste (NRW, stav {t})",
+      "standstill": "státie",
+      "slow": "pomalá jazda",
+      "heavy": "hustá premávka",
+      "free": "plynulá premávka",
+      "near": "státie alebo pomalá jazda pri: {list}",
+      "lanes": "z toho {n} bez aktuálnej hodnoty profilu, počítané podľa najpomalšieho pruhu"
     }
   },
   "fuel": {
