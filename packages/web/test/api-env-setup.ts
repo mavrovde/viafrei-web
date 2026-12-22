@@ -12,6 +12,8 @@ import { startApiMockServer, type ApiMockServer } from "./api-mock-server.js";
  * cards rendered in it, so the switch is off here unless a test names it (`test/place-cards-later.test.ts` turns it on).
  */
 if (process.env["WEB_PLACE_CARDS_LATER"] === undefined) process.env["WEB_PLACE_CARDS_LATER"] = "0";
+// owner 2026-12-22 (`lib/place-page.ts` `placeCardsInBrowser`): the same for a place page's own cards; `test/page-time-1222.test.ts` turns it on
+if (process.env["WEB_PLACE_PAGE_CARDS_LATER"] === undefined) process.env["WEB_PLACE_PAGE_CARDS_LATER"] = "0";
 // owner 2026-12-21 (option A): the page tests hold the bundle at the object's point; `test/town-cards.test.ts` and the pages' town-card tests turn the town rule on
 if (process.env["WEB_TOWN_CARDS"] === undefined) process.env["WEB_TOWN_CARDS"] = "0";
 

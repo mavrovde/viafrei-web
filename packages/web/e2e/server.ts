@@ -27,6 +27,14 @@ const WARM_READY_MS = "3000";
  * cards are left to the browser) and a test can sign or check a query itself. A suite may pass its own.
  */
 export const TEST_FRAGMENT_KEY = "7e57".repeat(16);
+/**
+ * Owner 2026-12-22 (`lib/place-page.ts` `placeCardsInBrowser`): the suites that read a place page hold the document a
+ * verified crawler gets, its cards rendered in it, as the unit suite's page tests do for an object page
+ * (`test/api-env-setup.ts`), so the switch is off here unless a suite names it, or the run's own environment does (a
+ * whole run with the switch on: `WEB_PLACE_PAGE_CARDS_LATER=1`). `place-cards-browser-1222.e2e.ts` turns it on: a
+ * person's document, its filler in a real browser, a reader without script, a verified crawler's document.
+ */
+const PLACE_CARDS_LATER = process.env["WEB_PLACE_PAGE_CARDS_LATER"] ?? "0";
 
 export async function startShell(port: number, env: Readonly<Record<string, string>>): Promise<ChildProcess> {
   if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing — run \`npm run web:build\` first; this suite refuses to pass on nothing`);
@@ -35,7 +43,7 @@ export async function startShell(port: number, env: Readonly<Record<string, stri
   // Lighthouse gate pages with no CSS and the gate reported a11y 91 about a build it never loaded. Refuse.
   if (await answers(port)) throw new Error(`port ${port} is already in use by another process — stop it first; this suite will not judge a server it did not start`);
   const child = spawn(process.execPath, [ENTRY], {
-    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", WEB_MCP_URL: NO_MCP, WEB_SITEMAP_WARM_READY_MS: WARM_READY_MS, WEB_FRAGMENT_KEY: TEST_FRAGMENT_KEY, ...env },
+    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", WEB_MCP_URL: NO_MCP, WEB_SITEMAP_WARM_READY_MS: WARM_READY_MS, WEB_FRAGMENT_KEY: TEST_FRAGMENT_KEY, WEB_PLACE_PAGE_CARDS_LATER: PLACE_CARDS_LATER, ...env },
     stdio: "ignore",
   });
   const until = Date.now() + 10_000;

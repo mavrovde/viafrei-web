@@ -70,9 +70,9 @@ describe("each setting", () => {
       expect(s.doc.length, k).toBeGreaterThan(10);
     }
     expect(readSettings({})).toEqual(SETTING_DEFAULTS);
-    // the suite's setup turns WEB_PLACE_CARDS_LATER and WEB_TOWN_CARDS off (`api-env-setup.ts`): the settings a test process sets, read per request
-    expect({ ...SETTINGS, placeCardsLater: SETTING_DEFAULTS.placeCardsLater, townCards: SETTING_DEFAULTS.townCards }).toEqual(SETTING_DEFAULTS);
-    expect([process.env["WEB_PLACE_CARDS_LATER"], process.env["WEB_TOWN_CARDS"]]).toEqual(["0", "0"]);
+    // the suite's setup turns WEB_PLACE_CARDS_LATER, WEB_PLACE_PAGE_CARDS_LATER and WEB_TOWN_CARDS off (`api-env-setup.ts`): the settings a test process sets, read per request
+    expect({ ...SETTINGS, placeCardsLater: SETTING_DEFAULTS.placeCardsLater, placePageCardsLater: SETTING_DEFAULTS.placePageCardsLater, townCards: SETTING_DEFAULTS.townCards }).toEqual(SETTING_DEFAULTS);
+    expect([process.env["WEB_PLACE_CARDS_LATER"], process.env["WEB_PLACE_PAGE_CARDS_LATER"], process.env["WEB_TOWN_CARDS"]]).toEqual(["0", "0", "0"]);
   });
 
   it.each(KEYS)("%s: an override is read, and a value out of range or not a number is refused naming its variable", (k) => {

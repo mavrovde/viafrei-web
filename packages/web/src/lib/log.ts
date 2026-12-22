@@ -37,6 +37,19 @@ export type LogFields = {
   readonly renderMs?: number;
   /** A page's `page_timing` line: the API reads it asked for (fresh copies included). */
   readonly reads?: number;
+  /** A page's `page_timing` line (`lib/page-timing.ts`): its API calls, the reads that joined a running call, its stages of dependent reads. */
+  readonly calls?: number;
+  readonly joined?: number;
+  readonly stages?: number;
+  /** A page's `page_timing` line: the wait for a permit, the call up to the answer's head, the body's read and the permit held past the head, each summed over the page's reads and its longest, ms. */
+  readonly queueMs?: number;
+  readonly queueMaxMs?: number;
+  readonly callMs?: number;
+  readonly callMaxMs?: number;
+  readonly bodyMs?: number;
+  readonly bodyMaxMs?: number;
+  readonly heldOverMs?: number;
+  readonly heldOverMaxMs?: number;
   /** An API cache's minute line (`api_cache_routes`): each path template's answers by outcome and its held entries and bytes. */
   readonly routes?: Readonly<Record<string, Readonly<Record<string, number | undefined>>>>;
   /** The process's heap beside an API cache's line: in use and its limit, bytes. */
@@ -75,6 +88,11 @@ export function formatLogLine(level: LogLevel, fields: LogFields, message: strin
   if (typeof fields.readWaitMs === "number") out["readWaitMs"] = fields.readWaitMs;
   if (typeof fields.renderMs === "number") out["renderMs"] = fields.renderMs;
   if (typeof fields.reads === "number") out["reads"] = fields.reads;
+  // where a page's read wait went (`lib/page-timing.ts`): numbers alone, each under its own name
+  for (const k of ["calls", "joined", "stages", "queueMs", "queueMaxMs", "callMs", "callMaxMs", "bodyMs", "bodyMaxMs", "heldOverMs", "heldOverMaxMs"] as const) {
+    const v = fields[k];
+    if (typeof v === "number") out[k] = v;
+  }
   if (fields.reason !== undefined && (REFUSAL_REASONS as readonly string[]).includes(fields.reason)) out["reason"] = fields.reason;
   if (typeof fields.agent === "string" && AGENT_LABEL.test(fields.agent)) out["agent"] = fields.agent;
   if (fields.heap !== undefined) out["heap"] = { usedBytes: fields.heap.usedBytes, limitBytes: fields.heap.limitBytes };
