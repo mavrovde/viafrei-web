@@ -2,6 +2,41 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.21.0](https://github.com/mavrovde/viafrei-web/compare/v0.20.1...v0.21.0) (2026-12-22)
+
+
+### Added
+
+* **lorry:** an accepted lorry park shows the published percentage, its status, its age and the fixed capacity ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **seo:** stable search titles and descriptions for every page group, in all 22 languages ([#297](https://github.com/mavrovde/viafrei-web/issues/297)) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **settings:** WEB_FOLD_CARD_ROWS_PHONE sets how many rows a card shows on a phone (default: as on a desktop) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **web:** a card with rows shows its first page at every width, only its next pages are folded ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **web:** every list longer than one page keeps its next pages behind one line that opens without JavaScript ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **web:** the cards of road, place and station pages are packed into even columns on a desktop ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+
+
+### Fixed
+
+* **cards:** a card says when a source it shows is old, and no lamp is green on old data ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **fragments:** search engines, AI assistants and Lighthouse are never refused the place cards ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **motorway:** a card shows five rows, its filter judges every row without a script, and a map mark shows its row in place ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **place:** a place page is composed whole on the server; late cards load the page again once ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **roads:** a road message without its publisher's title shows a word for its kind and is never taken for another ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **seo:** motorway and place descriptions fill a search result; French uses its no-break space before a colon ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **sources:** a folded line of publishers prints the year of its credit line, never the raw placeholder ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **station:** the station catalogue is read once per process, for the pages and the sitemap alike ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **test:** the API answer recorder refuses a raw directory inside any git checkout, however it is spelled ([#300](https://github.com/mavrovde/viafrei-web/issues/300)) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **weather:** old warning data says it is old and since when, never "warning, 0" and never green ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **web:** a long time no longer squeezes a report's text on the home, and a business card is as tall as its content ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **web:** a malformed date in an API answer never fails a page ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **web:** the place and around fragments read only a signed key, a catalogue key or a grid cell ([#299](https://github.com/mavrovde/viafrei-web/issues/299)) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+
+
+### Changed
+
+* **charging:** the page takes its point's description from the site's own answer, one stage of reads fewer ([#301](https://github.com/mavrovde/viafrei-web/issues/301)) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+* **station:** the page takes its point's description from its own answer, one stage of reads fewer ([#301](https://github.com/mavrovde/viafrei-web/issues/301)) ([22352d3](https://github.com/mavrovde/viafrei-web/commit/22352d35428d98266d0ec0697af24542c7cb14e3))
+
 ## [0.20.1](https://github.com/mavrovde/viafrei-web/compare/v0.20.0...v0.20.1) (2026-12-22)
 
 
