@@ -13,7 +13,7 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser } from "playwright";
 import { all } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { TITLE_MAX, DESCRIPTION_MAX, motorwayMeta } from "../src/site/meta.js";
+import { TITLE_MAX, DESCRIPTION_MAX } from "../src/site/meta.js";
 import { LCL_CREDIT } from "../src/site/lcl-credit.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { isSitemapLang, SITEMAP_LANGS } from "../src/site/sitemaps.js";
@@ -121,10 +121,11 @@ describe("an exit page's head (#1025), German and English", () => {
       const list = (ld["@graph"].find((n) => n["@type"] === "BreadcrumbList")!["itemListElement"] as { name: string; item: string }[]).map((x) => [x.item.slice(ORIGIN.length), x.name]);
       expect(list).toEqual(crumbs);
       const page = ld["@graph"].find((n) => n["@type"] === "WebPage")!;
-      // 2.4.1 review S3: the graph names the page by its title, and describes it by the motorway's own deck line — the
-      // live meta description (an Autobahn GmbH figure) never travels in the graph
-      expect([page["name"], page["description"]]).toEqual([title, motorwayMeta("A7", lang).description]);
-      expect(String(page["description"]).split("A7").join("")).not.toMatch(/\d/u);
+      // 2.4.1 review S3: the graph names and describes the page by its own head. The description is evergreen since
+      // #297 (master data alone), so no figure of the read travels in the graph: its only digits are the road's and those
+      // of the junctions' own names (the stand-in's junctions carry a number in theirs)
+      expect([page["name"], page["description"]]).toEqual([title, decode(description)]);
+      expect(String(page["description"]).split("A7").join("").replace(/Musterstadt-[\p{L}]+ \d+/gu, "")).not.toMatch(/\d/u);
       expect((page["isBasedOn"] as { creditText: string }).creditText).toContain("BASt");
       expect(page["isBasedOn"]).toMatchObject({ url: LCL_CREDIT.url, creator: { "@type": "Organization", name: LCL_CREDIT.creator.name } });
       const place = ld["@graph"].find((n) => n["@type"] === "Place")!;

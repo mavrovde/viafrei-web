@@ -132,6 +132,8 @@ export const NAMES: Readonly<Record<string, readonly string[]>> = {
  * is split into words, so none of their single words has to be allowed alone.
  */
 export const LATIN_PHRASES: readonly string[] = [
+  // #297: the fuel board's search description names the petrol grade as it is printed on the pump
+  "Super E10",
   // 2.5.4 (#1040): the speed-camera entry cites the statute by its own German citation, as a court or the press does
   "Abs. 1c StVO",
   // #1042: the station page names DB's waiting room by its product name, as the operator signs it

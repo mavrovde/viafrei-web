@@ -253,7 +253,7 @@ describe("who never accepted this version gets no figure", () => {
     await ctx.close();
   });
 
-  it("a failed read of a remembered acceptance: no error text, the button to try again with the terms' link and forget, still no question", async () => {
+  it("a failed read of a remembered acceptance: one quiet line in the card (api #111 K2), the button to try again with the terms' link and forget, still no question", async () => {
     sid.mode = "fail";
     try {
       const ctx = await person([entry(SID_ACCEPT)]);
@@ -262,7 +262,7 @@ describe("who never accepted this version gets no figure", () => {
       // the terms' link and "forget" stand under the button while the read fails
       expect(await card(page, "motorway")).toMatchObject({ question: 0, button: true, figures: 0, forget: true });
       expect(await page.locator(`${KINDS.motorway.gate} .sid-gate__kept a[href="/en/terms#sid"]`).isVisible()).toBe(true);
-      expect(await page.locator(`${KINDS.motorway.gate} .sid-gate__out`).textContent()).toBe("");
+      expect(await page.locator(`${KINDS.motorway.gate} .sid-gate__out`).textContent()).toBe(BLOCKS_COPY.en.sid.unread);
       expect(asked).toHaveLength(1);
       sid.mode = "figures";
       await page.locator(`${KINDS.motorway.gate} .sid-gate__btn`).click();

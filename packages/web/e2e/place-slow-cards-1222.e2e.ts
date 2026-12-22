@@ -77,7 +77,7 @@ describe("a place page whose card bundle takes 1,300 ms is the whole page, in it
       expect(first(slow.body, "div.place-fill[data-vf-fill]")).toBeNull();
       expect(all(slow.body, "#place-cards article.pcard").length).toBeGreaterThan(3);
       // the first block stands under the H1, lifted out of the cards
-      expect(first(slow.body, ".place-page__head > #page-first")).not.toBeNull();
+      expect(first(slow.body, "#page-first")?.parent?.attrs["class"]).toContain("place-page__head");
       expect(first(slow.body, "#place-cards #page-first")).toBeNull();
       // and the page is made of what the fast one is made of: the floor first, so two empty pages are not "equal"
       const ids = idsOf(fast.body);

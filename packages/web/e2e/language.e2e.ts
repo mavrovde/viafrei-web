@@ -17,6 +17,7 @@ import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { LIVE_LANGS, pathFor, type PageId } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { motorwayPath } from "../src/site/motorways.js";
+import { MOTORWAY_ENDS } from "../src/blocks/motorway-ends.js";
 import { stationPath } from "../src/site/stations.js";
 import { COLLECT_JS, LATIN_COMMON, LATIN_PHRASES, judge, type PageText } from "./language-purity.js";
 import { startApiStandIn } from "./api-stand-in.js";
@@ -119,6 +120,18 @@ describe("translated pages speak only their own language (#449)", () => {
       try {
         await page.goto(`http://127.0.0.1:${PORT}${a7}`, { waitUntil: "load" });
         expect(await page.locator("#motorway .motorway__ask").count(), a7).toBe(1);
+        // the road's two ends (`MOTORWAY_ENDS`) are German proper names, which a <title> and a meta description cannot
+        // mark: exactly that pair is taken out of the two, the rest of both is judged
+        const ends = (MOTORWAY_ENDS["A7"] ?? []).join(" – ");
+        expect(ends).not.toBe("");
+        const without = await page.evaluate((pair) => {
+          const meta = document.querySelector('meta[name="description"]');
+          const both = [document.title, meta?.getAttribute("content") ?? ""];
+          document.title = document.title.replace(pair, "");
+          meta?.setAttribute("content", (both[1] ?? "").replace(pair, ""));
+          return both.filter((x) => x.includes(pair)).length;
+        }, ends);
+        expect(without, `${a7}: the ends stand in the title or in the description, once`).toBe(1);
         const text: PageText = await page.evaluate(COLLECT_JS);
         expect(text.texts.length, a7).toBeGreaterThan(20);
         const findings = judge(lang, text, VERBATIM, USED, PUBLISHERS);

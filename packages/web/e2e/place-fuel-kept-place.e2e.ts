@@ -7,8 +7,7 @@
  *    sequence and no place page: before the fix the home carried no fuel script, so the card kept its no-script sentence
  *    and nothing was asked;
  *  - the place page whose cards are streamed after its head (the late cards);
- *  - the place page whose cards missed the first render's deadline: the filler's placeholder, filled in the browser
- *    (the degraded first render, `vf:filled`).
+ *  - the place page whose cards missed the page's wait: it loads itself again once and is whole (`lib/late-reload.ts`).
  * On each, once the card is in view, the no-script sentence is gone, the prices were asked once and are in the card.
  */
 import type { ChildProcess } from "node:child_process";
@@ -34,8 +33,8 @@ const shells: ChildProcess[] = [];
 
 beforeAll(async () => {
   const api = await startApiStandIn({ refreshAuth: BEARER });
-  // every API answer 700 ms late: the place page's cards miss the first render's deadline and come as the placeholder
-  const slow = await startApiStandIn({ refreshAuth: BEARER, delayMs: 700 });
+  // every API answer 500 ms late (the owner's limit for one): the place's reads, one after the other, miss the page's wait
+  const slow = await startApiStandIn({ refreshAuth: BEARER, delayMs: 500 });
   apis.push(api, slow);
   shells.push(await startShell(PORT, { VIAFREI_API_URL: api.url, VIAFREI_API_KEY: API.key, WEB_TILE_TIMEOUT_MS: "2000" }));
   shells.push(await startShell(SLOW_PORT, { VIAFREI_API_URL: slow.url, VIAFREI_API_KEY: API.key, WEB_TILE_TIMEOUT_MS: "2000" }));
@@ -48,7 +47,7 @@ afterAll(async () => {
 });
 
 /** Open `url` on the tablet; `kept`: a place the island remembers. */
-async function open(url: string, kept: boolean): Promise<{ readonly page: Page; readonly asked: string[]; readonly close: () => Promise<void> }> {
+async function open(url: string, kept: boolean): Promise<{ readonly page: Page; readonly asked: string[]; readonly documents: string[]; readonly close: () => Promise<void> }> {
   const ctx = await browser.newContext({ userAgent: UA, viewport: TABLET, hasTouch: true, isMobile: true, deviceScaleFactor: 2, extraHTTPHeaders: { "Sec-GPC": "1" } });
   await ctx.route(THIRD_PARTY, (r) => r.fulfill({ status: 204, body: "" }));
   if (kept) await ctx.addInitScript((k) => localStorage.setItem("viafrei.place", JSON.stringify(k)), KEPT);
@@ -57,8 +56,15 @@ async function open(url: string, kept: boolean): Promise<{ readonly page: Page; 
   page.on("request", (q) => {
     if (q.url().includes(PLACE_FUEL_PATH)) asked.push(new URL(q.url()).search);
   });
+  const documents: string[] = [];
+  await ctx.route(url, async (r) => {
+    if (r.request().resourceType() !== "document") return r.fallback();
+    const answer = await r.fetch();
+    documents.push(await answer.text());
+    return r.fulfill({ response: answer });
+  });
   await page.goto(url, { waitUntil: "load" });
-  return { page, asked, close: () => ctx.close() };
+  return { page, asked, documents, close: () => ctx.close() };
 }
 
 /** The fuel card once its cards are in and it is in view: its no-script line hidden, its prices in, asked once. */
@@ -88,11 +94,12 @@ describe("the place fuel card asks its prices whatever put the cards in (800 x 1
     await close();
   });
 
-  it("the place page whose cards missed the deadline: the placeholder, filled in the browser", async () => {
-    const { page, asked, close } = await open(`http://127.0.0.1:${String(SLOW_PORT)}/ru/place/koeln`, false);
+  it("the place page whose cards missed the page's wait: it loads itself again once, whole", async () => {
+    const { page, asked, documents, close } = await open(`http://127.0.0.1:${String(SLOW_PORT)}/ru/place/koeln`, false);
     await pricesShown(page, asked);
-    // the cards came by the filler: no placeholder is left
-    expect(await page.locator("[data-vf-fill]").count()).toBe(0);
+    // the first answer had the late block, the second the cards: two documents, no placeholder left
+    expect(documents.map((b) => b.includes('id="place-late"'))).toEqual([true, false]);
+    expect(await page.locator("#place-late, [data-vf-fill]").count()).toBe(0);
     await close();
   });
 });

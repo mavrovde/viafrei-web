@@ -13,9 +13,10 @@ import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { first, text } from "@viafrei/design/testing";
+import { all, first, text } from "@viafrei/design/testing";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { LATE_SCRIPTS_ROUTE } from "../src/lib/late-scripts.js";
 
 const PORT = 8966;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
@@ -30,6 +31,8 @@ let shell: ChildProcess;
 let front: Server;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 const held: ServerResponse[] = [];
+/** The place whose own read (its overview) the API refuses: no other case reads it, so the shell holds no answer of it. */
+const REFUSED = "muenchen";
 /** What the front does with the cards: holds them past the ceiling, or refuses them at once (a 503 with Retry-After). */
 let cards: "hold" | "refuse" = "hold";
 let browser: Browser;
@@ -39,7 +42,7 @@ beforeAll(async () => {
   front = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "stub:/");
     // the saturated person pool: the cards never come within the ceiling; nor does the slug "stauhausen"'s own place (its overview names its point)
-    if (url.pathname === "/v1/place-cards" && cards === "refuse") {
+    if ((url.pathname === "/v1/place-cards" && cards === "refuse") || url.pathname === `/v1/places/${REFUSED}/overview`) {
       res.writeHead(503, { "content-type": "application/problem+json", "retry-after": "5" }).end(JSON.stringify({ type: "about:blank", title: "Service Unavailable", status: 503 }));
       return;
     }
@@ -104,8 +107,14 @@ describe("#1166: a place page with late cards, from the built shell", () => {
     const scripts = [...r.body.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter((m) => !/type="application\/ld\+json"/.test(m[1] ?? ""));
     expect(scripts.length).toBeGreaterThanOrEqual(1);
     for (const s of scripts) expect(s[1]).toContain(`nonce="${nonce}"`);
-    // the reload script is the one that marks its reload under the page's address
-    expect(scripts.some((s) => (s[2] ?? "").includes("vf.late:"))).toBe(true);
+    // the reload script is called in the page and defined in the late scripts' file (`lib/late-scripts.ts`): the one
+    // that marks its reload under the page's address
+    expect(scripts.filter((s) => (s[2] ?? "").includes("f.late(window")).length).toBe(1);
+    const address = /\/fragment\/late\.js\?v=[\w-]+/u.exec(r.body)?.[0] ?? "";
+    expect(address).toContain(LATE_SCRIPTS_ROUTE);
+    const file = await fetch(`${BASE}${address}`);
+    expect(file.status).toBe(200);
+    expect(await file.text()).toContain("vf.late:");
   });
 
   it("in a browser: the page loads itself again once; late again, it says so and shows the link, and never reloads a third time", async () => {
@@ -181,22 +190,34 @@ describe("#1166: a place page with late cards, from the built shell", () => {
     });
   });
 
-  it("in a browser: cards the API refused are never asked again by a reload: the message and the link at once, one document", async () => {
-    cards = "refuse";
-    try {
-      const r = await get("/de/place/koeln");
+  it("in a browser: a place the API refused is never asked again by a reload: the message and the link at once, one document", async () => {
+    const path = `/de/place/${REFUSED}`;
+    {
+      const r = await get(path);
       expect(r.status).toBe(200);
       const late = first(r.body, "div#place-late.place-fill.is-error");
       expect(late?.attrs["data-vf-late"]).toBe("refused");
       expect(first(r.body, "#place-late noscript")).toBeNull();
       await visit(async (page, documents) => {
-        await page.goto(`${BASE}/de/place/koeln`, { waitUntil: "load" });
+        await page.goto(`${BASE}${path}`, { waitUntil: "load" });
         expect(await page.locator("#place-late p.place-fill__note").first().textContent()).toBe("Dieser Ort ließ sich gerade nicht laden.");
         expect(await page.locator("#place-late > p.place-fill__note a").isVisible()).toBe(true);
         await page.waitForTimeout(2_000);
         expect(documents()).toBe(1);
         expect(await page.evaluate(() => Object.keys(window.sessionStorage).filter((k) => k.startsWith("vf.late")))).toEqual([]);
       });
+    }
+  });
+
+  it("a refused bundle is the whole page, each card saying so with its own way to ask again: no late block, no reload", async () => {
+    cards = "refuse";
+    try {
+      const r = await get("/de/place/koeln");
+      expect(r.status).toBe(200);
+      expect(first(r.body, "#place-late")).toBeNull();
+      const parking = first(r.body, "#pcard-parking");
+      expect(text(parking!)).toContain("Gerade nicht lesbar");
+      expect(all(r.body, "#place-cards article.pcard").length).toBeGreaterThan(3);
     } finally {
       cards = "hold";
     }

@@ -70,8 +70,10 @@ afterAll(async () => {
 type Seen = { clarity: string[]; csp: string[] };
 
 /** A clean profile whose every third-party request is recorded and answered locally. */
+const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 async function profile(): Promise<{ ctx: BrowserContext; seen: Seen }> {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  // a person's browser: the place fragment answers a declared automation ("HeadlessChrome") with 403 (`lib/fragment-ask.ts`, #299)
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: UA });
   const seen: Seen = { clarity: [], csp: [] };
   await ctx.route(THIRD, (route) => {
     const url = route.request().url();
