@@ -846,6 +846,29 @@
       "via": "recommended via {via}",
       "notOurs": "The Autobahn GmbH's recommendation, not a route of ViaFrei's.",
       "stale": "The Autobahn GmbH's traffic guidance (strategic routing) is not current (as of {t}), so none is given here."
+    },
+    "jam": {
+      "growing": "growing ({was} {m} min ago)",
+      "stable": "steady ({was} {m} min ago)",
+      "shrinking": "easing ({was} {m} min ago)",
+      "about": "about {km}",
+      "usual": "usual for {day} {from}–{to} (jammed in {jw} of {w} weeks)",
+      "unusual": "unusual for {day} {from}–{to} (jammed in {jw} of {w} weeks)",
+      "howLong": "jams here usually cleared within {from}–{to} h {kind} ({n} cases in {w} weeks)",
+      "howLongOne": "jams here usually cleared within {h} h {kind} ({n} cases in {w} weeks)",
+      "howLongKinds": [
+        "on weekdays",
+        "at weekends"
+      ],
+      "weekdays": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ]
     }
   },
   "fuel": {

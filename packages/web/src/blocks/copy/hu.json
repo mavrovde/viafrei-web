@@ -846,6 +846,29 @@
       "via": "ajánlott útvonal: {via}",
       "notOurs": "Az Autobahn GmbH ajánlása, nem a ViaFrei útvonala.",
       "stale": "Az Autobahn GmbH forgalomirányítása (stratégiai útvonalirányítás) nem aktuális (állapot: {t}), ezért itt semmit sem adunk meg."
+    },
+    "jam": {
+      "growing": "növekszik ({m} perce: {was})",
+      "stable": "változatlan ({m} perce: {was})",
+      "shrinking": "enyhül ({m} perce: {was})",
+      "about": "kb. {km}",
+      "usual": "szokásos ekkor: {day} {from}–{to} (dugó volt {jw} / {w} héten)",
+      "unusual": "szokatlan ekkor: {day} {from}–{to} (dugó volt {jw} / {w} héten)",
+      "howLong": "az itteni dugók {kind} általában {from}–{to} órán belül feloszlottak ({n} eset, {w} hét)",
+      "howLongOne": "az itteni dugók {kind} általában {h} órán belül feloszlottak ({n} eset, {w} hét)",
+      "howLongKinds": [
+        "hétköznap",
+        "hétvégén"
+      ],
+      "weekdays": [
+        "hétfő",
+        "kedd",
+        "szerda",
+        "csütörtök",
+        "péntek",
+        "szombat",
+        "vasárnap"
+      ]
     }
   },
   "fuel": {

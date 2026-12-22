@@ -879,6 +879,29 @@
       "via": "doporučeno přes {via}",
       "notOurs": "Doporučení Autobahn GmbH, nikoli trasa ViaFrei.",
       "stale": "Řízení dopravy Autobahn GmbH (strategické směrování) není aktuální (stav {t}), proto zde nic neuvádíme."
+    },
+    "jam": {
+      "growing": "roste (před {m} min: {was})",
+      "stable": "beze změny (před {m} min: {was})",
+      "shrinking": "slábne (před {m} min: {was})",
+      "about": "asi {km}",
+      "usual": "obvyklá pro den {day} {from}–{to} (kolona v týdnech: {jw} z {w})",
+      "unusual": "neobvyklá pro den {day} {from}–{to} (kolona v týdnech: {jw} z {w})",
+      "howLong": "kolony zde {kind} obvykle zmizely do {from}–{to} h (případy: {n}, týdny: {w})",
+      "howLongOne": "kolony zde {kind} obvykle zmizely do {h} h (případy: {n}, týdny: {w})",
+      "howLongKinds": [
+        "v pracovní dny",
+        "o víkendu"
+      ],
+      "weekdays": [
+        "pondělí",
+        "úterý",
+        "středa",
+        "čtvrtek",
+        "pátek",
+        "sobota",
+        "neděle"
+      ]
     }
   },
   "fuel": {

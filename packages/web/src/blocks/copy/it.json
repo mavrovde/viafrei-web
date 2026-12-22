@@ -846,6 +846,29 @@
       "via": "consigliato via {via}",
       "notOurs": "Raccomandazione della Autobahn GmbH, non un percorso di ViaFrei.",
       "stale": "La guida del traffico della Autobahn GmbH (instradamento strategico) non è aggiornata (stato {t}); per questo qui non viene indicato nulla."
+    },
+    "jam": {
+      "growing": "in aumento ({m} min fa: {was})",
+      "stable": "stazionaria ({m} min fa: {was})",
+      "shrinking": "in diminuzione ({m} min fa: {was})",
+      "about": "circa {km}",
+      "usual": "consueta di {day} tra le {from} e le {to} (coda in {jw} settimane su {w})",
+      "unusual": "insolita di {day} tra le {from} e le {to} (coda in {jw} settimane su {w})",
+      "howLong": "qui le code si sono di solito risolte {kind} entro {from}–{to} h ({n} casi in {w} settimane)",
+      "howLongOne": "qui le code si sono di solito risolte {kind} entro {h} h ({n} casi in {w} settimane)",
+      "howLongKinds": [
+        "nei giorni feriali",
+        "nel fine settimana"
+      ],
+      "weekdays": [
+        "lunedì",
+        "martedì",
+        "mercoledì",
+        "giovedì",
+        "venerdì",
+        "sabato",
+        "domenica"
+      ]
     }
   },
   "fuel": {

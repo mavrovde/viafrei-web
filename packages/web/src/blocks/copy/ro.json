@@ -873,6 +873,29 @@
       "via": "recomandat prin {via}",
       "notOurs": "Recomandarea Autobahn GmbH, nu o rută a ViaFrei.",
       "stale": "Dirijarea traficului de către Autobahn GmbH (rutare strategică) nu este actuală (stare {t}), așa că aici nu este indicat nimic."
+    },
+    "jam": {
+      "growing": "în creștere (acum {m} min: {was})",
+      "stable": "neschimbat (acum {m} min: {was})",
+      "shrinking": "în scădere (acum {m} min: {was})",
+      "about": "circa {km}",
+      "usual": "obișnuit pentru: {day}, {from}–{to} (ambuteiaj în {jw} din {w} săptămâni)",
+      "unusual": "neobișnuit pentru: {day}, {from}–{to} (ambuteiaj în {jw} din {w} săptămâni)",
+      "howLong": "ambuteiajele de aici s-au rezolvat de obicei {kind} în {from}–{to} h (cazuri: {n}, săptămâni: {w})",
+      "howLongOne": "ambuteiajele de aici s-au rezolvat de obicei {kind} în {h} h (cazuri: {n}, săptămâni: {w})",
+      "howLongKinds": [
+        "în zilele lucrătoare",
+        "în weekend"
+      ],
+      "weekdays": [
+        "luni",
+        "marți",
+        "miercuri",
+        "joi",
+        "vineri",
+        "sâmbătă",
+        "duminică"
+      ]
     }
   },
   "fuel": {

@@ -846,6 +846,29 @@
       "via": "anbefalet via {via}",
       "notOurs": "Autobahn GmbH's anbefaling, ikke en rute fra ViaFrei.",
       "stale": "Autobahn GmbH's trafikstyring (strategisk routing) er ikke aktuel (status {t}), så intet nævnes her."
+    },
+    "jam": {
+      "growing": "vokser (for {m} min. siden: {was})",
+      "stable": "uændret (for {m} min. siden: {was})",
+      "shrinking": "aftager (for {m} min. siden: {was})",
+      "about": "ca. {km}",
+      "usual": "normalt for {day} kl. {from}–{to} (kø i {jw} af {w} uger)",
+      "unusual": "usædvanligt for {day} kl. {from}–{to} (kø i {jw} af {w} uger)",
+      "howLong": "køer her opløstes {kind} som regel inden for {from}–{to} timer ({n} tilfælde på {w} uger)",
+      "howLongOne": "køer her opløstes {kind} som regel inden for {h} timer ({n} tilfælde på {w} uger)",
+      "howLongKinds": [
+        "på hverdage",
+        "i weekenden"
+      ],
+      "weekdays": [
+        "mandag",
+        "tirsdag",
+        "onsdag",
+        "torsdag",
+        "fredag",
+        "lørdag",
+        "søndag"
+      ]
     }
   },
   "fuel": {

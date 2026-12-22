@@ -895,6 +895,29 @@
       "via": "odporúčané cez {via}",
       "notOurs": "Odporúčanie Autobahn GmbH, nie trasa ViaFrei.",
       "stale": "Riadenie dopravy Autobahn GmbH (strategické smerovanie) nie je aktuálne (stav {t}), preto tu nič neuvádzame."
+    },
+    "jam": {
+      "growing": "rastie (pred {m} min: {was})",
+      "stable": "nezmenená (pred {m} min: {was})",
+      "shrinking": "zmenšuje sa (pred {m} min: {was})",
+      "about": "asi {km}",
+      "usual": "obvyklé pre deň {day} {from} – {to} (kolóna v {jw} z {w} týždňov)",
+      "unusual": "neobvyklé pre deň {day} {from} – {to} (kolóna v {jw} z {w} týždňov)",
+      "howLong": "kolóny sa tu {kind} zvyčajne rozpustili do {from}–{to} h (prípady: {n}, týždne: {w})",
+      "howLongOne": "kolóny sa tu {kind} zvyčajne rozpustili do {h} h (prípady: {n}, týždne: {w})",
+      "howLongKinds": [
+        "v pracovné dni",
+        "cez víkend"
+      ],
+      "weekdays": [
+        "pondelok",
+        "utorok",
+        "streda",
+        "štvrtok",
+        "piatok",
+        "sobota",
+        "nedeľa"
+      ]
     }
   },
   "fuel": {

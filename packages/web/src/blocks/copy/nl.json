@@ -846,6 +846,29 @@
       "via": "aanbevolen via {via}",
       "notOurs": "Advies van de Autobahn GmbH, geen route van ViaFrei.",
       "stale": "De verkeersgeleiding van de Autobahn GmbH (strategische routering) is niet actueel (stand {t}); daarom wordt hier niets genoemd."
+    },
+    "jam": {
+      "growing": "groeit ({m} min geleden: {was})",
+      "stable": "onveranderd ({m} min geleden: {was})",
+      "shrinking": "neemt af ({m} min geleden: {was})",
+      "about": "ongeveer {km}",
+      "usual": "gebruikelijk voor {day} {from}–{to} uur (file in {jw} van {w} weken)",
+      "unusual": "ongebruikelijk voor {day} {from}–{to} uur (file in {jw} van {w} weken)",
+      "howLong": "files hier losten {kind} meestal binnen {from}–{to} uur op ({n} gevallen in {w} weken)",
+      "howLongOne": "files hier losten {kind} meestal binnen {h} uur op ({n} gevallen in {w} weken)",
+      "howLongKinds": [
+        "op werkdagen",
+        "in het weekend"
+      ],
+      "weekdays": [
+        "maandag",
+        "dinsdag",
+        "woensdag",
+        "donderdag",
+        "vrijdag",
+        "zaterdag",
+        "zondag"
+      ]
     }
   },
   "fuel": {

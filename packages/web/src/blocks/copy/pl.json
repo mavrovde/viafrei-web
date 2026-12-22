@@ -900,6 +900,29 @@
       "via": "zalecany przez {via}",
       "notOurs": "Zalecenie Autobahn GmbH, nie trasa ViaFrei.",
       "stale": "Sterowanie ruchem Autobahn GmbH (routing strategiczny) nie jest aktualne (stan {t}), dlatego nic tu nie podajemy."
+    },
+    "jam": {
+      "growing": "rośnie ({was} {m} min temu)",
+      "stable": "bez zmian ({was} {m} min temu)",
+      "shrinking": "maleje ({was} {m} min temu)",
+      "about": "ok. {km}",
+      "usual": "typowy dla dnia {day} {from}–{to} (korek w tygodniach: {jw} z {w})",
+      "unusual": "nietypowy dla dnia {day} {from}–{to} (korek w tygodniach: {jw} z {w})",
+      "howLong": "korki w tym miejscu {kind} zwykle ustępowały w ciągu {from}–{to} godz. (przypadki: {n}, tygodnie: {w})",
+      "howLongOne": "korki w tym miejscu {kind} zwykle ustępowały w ciągu {h} godz. (przypadki: {n}, tygodnie: {w})",
+      "howLongKinds": [
+        "w dni robocze",
+        "w weekendy"
+      ],
+      "weekdays": [
+        "poniedziałek",
+        "wtorek",
+        "środa",
+        "czwartek",
+        "piątek",
+        "sobota",
+        "niedziela"
+      ]
     }
   },
   "fuel": {

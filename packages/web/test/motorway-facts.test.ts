@@ -9,6 +9,7 @@ import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
+import { jamHtml } from "../src/blocks/motorway-jam.js";
 import { measuredFamilies, measuredHtml, measuredOf } from "../src/blocks/motorway-measured.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
@@ -150,5 +151,34 @@ describe("the operator's switched strategies", () => {
     // the plans' own source is no strategy source: its last check is not said as one
     expect(html).not.toContain("strategisches Routing) ist nicht aktuell");
     expect(of(true)).not.toContain("geschaltet bis");
+  });
+});
+
+describe("a jam's trend and history", () => {
+  it("stand on the operator's jam rows of the page, joined by the site id, and on no other publisher's", async () => {
+    const { html } = await pageOf("de");
+    const lines = texts(html, "#mwk-jams .motorway__jam");
+    expect(lines).toHaveLength(5);
+    expect(lines[0]).toBe("wächst (vor 29 Min.: ca. 1,7 km) · für Dienstag 19–20 Uhr ungewöhnlich (Stau in 0 von 5 Wochen)");
+    expect(lines[2]).toBe("für Dienstag 19–20 Uhr ungewöhnlich (Stau in 0 von 5 Wochen) · Staus an dieser Stelle lösten sich werktags meist innerhalb von 1–3 Std. auf (13 Fälle in 8 Wochen)");
+    expect(all(html, "#mwk-jams li").length).toBeGreaterThan(lines.length);
+    expect(texts(html, ".motorway__jam")).toHaveLength(5);
+  });
+
+  it("says nothing of a jam whose detail the answer does not carry", async () => {
+    const { html } = await pageOf("de", (e) => {
+      for (const x of e.data.motorway.events) x["jam"] = null;
+    });
+    expect(html).not.toContain("motorway__jam\"");
+  });
+
+  it("reads each part on its own: a delay in minutes, one length of hours, the weekend; a malformed part is left out", () => {
+    const at = new Date("2026-12-01T18:45:00Z");
+    const line = (jam: Json, lang: Lang = "de"): string | undefined => texts(jamHtml(lang, jam, at), "span")[0];
+    expect(line({ trend: { direction: "shrinking", metric: "delay", earlier: 600, earlierAt: "2026-12-01T18:25:00Z" } })).toMatch(/\+10 min/u);
+    expect(line({ howLong: { cases: 9, fromHours: 2, toHours: 2, dayKind: "weekend", weeks: 8 } })).toMatch(/2[\s\S]*9[\s\S]*8/u);
+    expect(line({ usual: { verdict: "usual", weeks: 5, jamWeeks: 4, weekday: 7, hour: 23 } })).toMatch(/Sonntag[\s\S]*23[\s\S]*00/u);
+    expect(jamHtml("de", { trend: { direction: "sideways", metric: "length", earlier: 1, earlierAt: "2026-12-01T18:25:00Z" }, usual: { verdict: "usual", weekday: 9 }, howLong: null }, at)).toBe("");
+    for (const lang of LIVE_LANGS) expect(line({ usual: { verdict: "unusual", weeks: 5, jamWeeks: 0, weekday: 2, hour: 19 } }, lang), lang).toMatch(/19[\s\S]*20/u);
   });
 });

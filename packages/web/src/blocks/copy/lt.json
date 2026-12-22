@@ -895,6 +895,29 @@
       "via": "rekomenduojama per {via}",
       "notOurs": "Autobahn GmbH rekomendacija, ne ViaFrei maršrutas.",
       "stale": "Autobahn GmbH eismo valdymas (strateginis maršrutizavimas) nėra aktualus (būsena {t}), todėl čia nieko nenurodoma."
+    },
+    "jam": {
+      "growing": "ilgėja (prieš {m} min.: {was})",
+      "stable": "nesikeičia (prieš {m} min.: {was})",
+      "shrinking": "trumpėja (prieš {m} min.: {was})",
+      "about": "apie {km}",
+      "usual": "įprasta: {day} {from}–{to} (spūstis {jw} iš {w} sav.)",
+      "unusual": "neįprasta: {day} {from}–{to} (spūstis {jw} iš {w} sav.)",
+      "howLong": "spūstys čia {kind} paprastai išsisklaidydavo per {from}–{to} val. (atvejai: {n}, savaitės: {w})",
+      "howLongOne": "spūstys čia {kind} paprastai išsisklaidydavo per {h} val. (atvejai: {n}, savaitės: {w})",
+      "howLongKinds": [
+        "darbo dienomis",
+        "savaitgaliais"
+      ],
+      "weekdays": [
+        "pirmadienis",
+        "antradienis",
+        "trečiadienis",
+        "ketvirtadienis",
+        "penktadienis",
+        "šeštadienis",
+        "sekmadienis"
+      ]
     }
   },
   "fuel": {

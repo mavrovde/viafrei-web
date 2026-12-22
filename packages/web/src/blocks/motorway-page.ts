@@ -42,6 +42,7 @@ import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, CARD_
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
 import { alongCards, exitWaysHtml, type SwitchedBlock } from "./motorway-along.js";
 import { conditionStrategies, strategiesHtml, strategyCredits } from "./motorway-strategies.js";
+import { jamHtml, jamsOf } from "./motorway-jam.js";
 import { measuredFamilies, measuredHtml, measuredOf } from "./motorway-measured.js";
 import { distanceText } from "./place-fuel.js";
 import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
@@ -332,6 +333,7 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
   const c = BLOCKS_COPY[lang].mw;
   const fresh = freshHtml(lang, r, now, MOTORWAY_STAND_FAMILY);
   const at = atOf(r);
+  const jams = jamsOf(r.data);
   const out: string[] = [];
   let unplaced = 0;
   for (const kind of CARD_ORDER) {
@@ -351,7 +353,7 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
     }
     const items = rows.map(({ s, anchor }) => {
       if (s.location === null) unplaced += 1;
-      return `<li id="${anchor}">${entryHtml(lang, { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), junctionHref }, at)}</li>`;
+      return `<li id="${anchor}">${entryHtml(lang, { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), junctionHref, tail: kind === "jams" ? jamHtml(lang, jams.get(s.id), at) : "" }, at)}</li>`;
     });
     // D13: on a page rendered for a position every list stands in the travel order around it, the divider between
     const list = you === null ? listHtml(items) : youListHtml(lang, you, items.map((li, k) => ({ li, d: eventAlong(you, rows[k]!.s.id, rows[k]!.s.location) })));

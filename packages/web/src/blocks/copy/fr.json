@@ -846,6 +846,29 @@
       "via": "itinéraire recommandé par {via}",
       "notOurs": "Recommandation de l'Autobahn GmbH, pas un itinéraire de ViaFrei.",
       "stale": "Le guidage du trafic de l'Autobahn GmbH (routage stratégique) n'est pas à jour (état {t}) ; rien n'est donc indiqué ici."
+    },
+    "jam": {
+      "growing": "s’allonge ({was} il y a {m} min)",
+      "stable": "stable ({was} il y a {m} min)",
+      "shrinking": "se résorbe ({was} il y a {m} min)",
+      "about": "environ {km}",
+      "usual": "habituel le {day} de {from} à {to} (bouchon {jw} semaines sur {w})",
+      "unusual": "inhabituel le {day} de {from} à {to} (bouchon {jw} semaines sur {w})",
+      "howLong": "ici, les bouchons se sont généralement résorbés {kind} en {from} à {to} h ({n} cas en {w} semaines)",
+      "howLongOne": "ici, les bouchons se sont généralement résorbés {kind} en {h} h ({n} cas en {w} semaines)",
+      "howLongKinds": [
+        "en semaine",
+        "le week-end"
+      ],
+      "weekdays": [
+        "lundi",
+        "mardi",
+        "mercredi",
+        "jeudi",
+        "vendredi",
+        "samedi",
+        "dimanche"
+      ]
     }
   },
   "fuel": {

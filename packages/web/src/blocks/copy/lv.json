@@ -873,6 +873,29 @@
       "via": "ieteicams pa {via}",
       "notOurs": "Autobahn GmbH ieteikums, nevis ViaFrei maršruts.",
       "stale": "Autobahn GmbH satiksmes vadība (stratēģiskā maršrutēšana) nav aktuāla (stāvoklis {t}), tāpēc šeit nekas netiek norādīts."
+    },
+    "jam": {
+      "growing": "pieaug (pirms {m} min: {was})",
+      "stable": "nemainās (pirms {m} min: {was})",
+      "shrinking": "samazinās (pirms {m} min: {was})",
+      "about": "aptuveni {km}",
+      "usual": "parasti: {day} {from}–{to} (sastrēgums {jw} no {w} ned.)",
+      "unusual": "neparasti: {day} {from}–{to} (sastrēgums {jw} no {w} ned.)",
+      "howLong": "sastrēgumi šeit {kind} parasti izklīda {from}–{to} h laikā (gadījumi: {n}, nedēļas: {w})",
+      "howLongOne": "sastrēgumi šeit {kind} parasti izklīda {h} h laikā (gadījumi: {n}, nedēļas: {w})",
+      "howLongKinds": [
+        "darba dienās",
+        "brīvdienās"
+      ],
+      "weekdays": [
+        "pirmdiena",
+        "otrdiena",
+        "trešdiena",
+        "ceturtdiena",
+        "piektdiena",
+        "sestdiena",
+        "svētdiena"
+      ]
     }
   },
   "fuel": {

@@ -846,6 +846,29 @@
       "via": "recomendado por {via}",
       "notOurs": "Recomendação da Autobahn GmbH, não um percurso da ViaFrei.",
       "stale": "A orientação do tráfego da Autobahn GmbH (encaminhamento estratégico) não está atualizada (estado {t}), por isso nada é indicado aqui."
+    },
+    "jam": {
+      "growing": "a aumentar (há {m} min: {was})",
+      "stable": "estável (há {m} min: {was})",
+      "shrinking": "a diminuir (há {m} min: {was})",
+      "about": "cerca de {km}",
+      "usual": "{day}, {from}–{to}: habitual (fila em {jw} de {w} semanas)",
+      "unusual": "{day}, {from}–{to}: invulgar (fila em {jw} de {w} semanas)",
+      "howLong": "aqui os engarrafamentos dissiparam-se normalmente {kind} em {from}–{to} h ({n} casos em {w} semanas)",
+      "howLongOne": "aqui os engarrafamentos dissiparam-se normalmente {kind} em {h} h ({n} casos em {w} semanas)",
+      "howLongKinds": [
+        "nos dias úteis",
+        "ao fim de semana"
+      ],
+      "weekdays": [
+        "segunda-feira",
+        "terça-feira",
+        "quarta-feira",
+        "quinta-feira",
+        "sexta-feira",
+        "sábado",
+        "domingo"
+      ]
     }
   },
   "fuel": {

@@ -846,6 +846,29 @@
       "via": "empfohlen über {via}",
       "notOurs": "Empfehlung der Autobahn GmbH, keine Routenempfehlung von ViaFrei.",
       "stale": "Die Verkehrslenkung der Autobahn GmbH (strategisches Routing) ist nicht aktuell (Stand {t}); eine Empfehlung wird hier deshalb nicht genannt."
+    },
+    "jam": {
+      "growing": "wächst (vor {m} Min.: {was})",
+      "stable": "unverändert (vor {m} Min.: {was})",
+      "shrinking": "geht zurück (vor {m} Min.: {was})",
+      "about": "ca. {km}",
+      "usual": "für {day} {from}–{to} Uhr üblich (Stau in {jw} von {w} Wochen)",
+      "unusual": "für {day} {from}–{to} Uhr ungewöhnlich (Stau in {jw} von {w} Wochen)",
+      "howLong": "Staus an dieser Stelle lösten sich {kind} meist innerhalb von {from}–{to} Std. auf ({n} Fälle in {w} Wochen)",
+      "howLongOne": "Staus an dieser Stelle lösten sich {kind} meist innerhalb von {h} Std. auf ({n} Fälle in {w} Wochen)",
+      "howLongKinds": [
+        "werktags",
+        "am Wochenende"
+      ],
+      "weekdays": [
+        "Montag",
+        "Dienstag",
+        "Mittwoch",
+        "Donnerstag",
+        "Freitag",
+        "Samstag",
+        "Sonntag"
+      ]
     }
   },
   "fuel": {

@@ -846,6 +846,29 @@
       "via": "önerilen güzergâh: {via}",
       "notOurs": "Autobahn GmbH'nin önerisidir, ViaFrei'nin bir rotası değildir.",
       "stale": "Autobahn GmbH'nin trafik yönlendirmesi (stratejik yönlendirme) güncel değil (durum: {t}); bu nedenle burada hiçbir şey verilmiyor."
+    },
+    "jam": {
+      "growing": "büyüyor ({m} dk önce: {was})",
+      "stable": "değişmedi ({m} dk önce: {was})",
+      "shrinking": "azalıyor ({m} dk önce: {was})",
+      "about": "yaklaşık {km}",
+      "usual": "{day} {from}–{to} için olağan ({w} haftanın {jw} haftasında sıkışıklık)",
+      "unusual": "{day} {from}–{to} için olağandışı ({w} haftanın {jw} haftasında sıkışıklık)",
+      "howLong": "buradaki sıkışıklıklar {kind} genellikle {from}–{to} saat içinde açıldı ({n} vaka, {w} hafta)",
+      "howLongOne": "buradaki sıkışıklıklar {kind} genellikle {h} saat içinde açıldı ({n} vaka, {w} hafta)",
+      "howLongKinds": [
+        "hafta içi",
+        "hafta sonu"
+      ],
+      "weekdays": [
+        "Pazartesi",
+        "Salı",
+        "Çarşamba",
+        "Perşembe",
+        "Cuma",
+        "Cumartesi",
+        "Pazar"
+      ]
     }
   },
   "fuel": {
