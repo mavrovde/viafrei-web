@@ -345,16 +345,27 @@ function within(root: string, target: string): boolean {
   return !isAbsolute(way) && way !== ".." && !way.startsWith(`..${sep}`);
 }
 
+/** True when `target` or a directory above it holds a `.git` entry: a checkout's directory or a worktree's file. */
+function inCheckout(target: string): boolean {
+  for (let at = target; ; at = dirname(at)) {
+    if (lstatSync(join(at, ".git"), { throwIfNoEntry: false }) !== undefined) return true;
+    if (dirname(at) === at) return false;
+  }
+}
+
 /**
  * The raw directory to write into, resolved: the raw answers may hold what the rules exist to keep out of a public
  * repository, so a directory inside it is refused however it is spelled: relative to `cwd`, through `..`, through
  * a symbolic link, or in another letter case (the comparison is also made without case, which on a case-sensitive
- * file system can only refuse too much). Every later write uses the path returned here, not the one typed.
+ * file system can only refuse too much). Another clone or worktree of this repository is as public as this one, so
+ * a directory inside any git checkout is refused as well. Every later write uses the path returned here, not the
+ * one typed.
  */
 export function rawDirOf(dir: string, root: string, cwd: string = process.cwd()): string {
   const target = realOf(resolve(cwd, dir));
   const home = realOf(resolve(root));
   if (within(home, target) || within(home.toLowerCase(), target.toLowerCase())) throw new Error("the raw directory must be outside the repository");
+  if (inCheckout(target)) throw new Error("the raw directory must be outside every git checkout");
   return target;
 }
 

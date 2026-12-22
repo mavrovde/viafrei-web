@@ -3,7 +3,7 @@
  * (`scripts/api-snapshots-rules.ts`). No network: the read step takes a stubbed fetch, and every value of the read
  * below is INVENTED for this test (none is a recorded row).
  */
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, readdirSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -400,6 +400,24 @@ describe("the raw directory lies outside the repository, however it is spelled",
     expect(rawDirOf("../repo-daten", repo, repo)).toBe(sibling);
     expect(rawDirOf(join(repo, "..", "repo-daten", "roh"), repo)).toBe(join(sibling, "roh"));
     expect(rawDirOf(base, repo)).toBe(base);
+  });
+
+  it("refuses a directory inside any git checkout: a clone's .git directory, a worktree's .git file; a plain directory is allowed", () => {
+    const clone = join(base, "klon");
+    const worktree = join(base, "arbeitsbaum");
+    const plain = join(base, "schlicht");
+    for (const d of [join(clone, ".git"), join(clone, "tief", "tiefer"), worktree, plain]) mkdirSync(d, { recursive: true });
+    writeFileSync(join(worktree, ".git"), "gitdir: /nirgends\n");
+    symlinkSync(join(clone, "tief"), join(plain, "hinein"));
+    const checkout = /must be outside every git checkout/u;
+    expect(() => rawDirOf(clone, repo)).toThrow(checkout);
+    expect(() => rawDirOf(join(clone, "tief", "tiefer"), repo)).toThrow(checkout);
+    expect(() => rawDirOf(join(clone, "neu", "roh"), repo)).toThrow(checkout);
+    expect(() => rawDirOf(worktree, repo)).toThrow(checkout);
+    expect(() => rawDirOf(join(worktree, "neu", "roh"), repo)).toThrow(checkout);
+    expect(() => rawDirOf(join(plain, "hinein", "roh"), repo)).toThrow(checkout);
+    expect(rawDirOf(plain, repo)).toBe(plain);
+    expect(rawDirOf(join(plain, "neu", "roh"), repo)).toBe(join(plain, "neu", "roh"));
   });
 
   it("judges a directory that does not exist yet by its nearest existing ancestor", () => {
