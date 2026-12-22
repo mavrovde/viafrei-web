@@ -19,7 +19,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { SID_CREDIT, SID_SITES, type SidMode } from "./api-world-sid.js";
+import { SID_CREDIT, SID_PURPOSE, SID_SITES, type SidMode } from "./api-world-sid.js";
+import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
+import { percentText } from "../src/blocks/place-cards.js";
 import { startShell } from "./server.js";
 
 const PORT = 8869;
@@ -141,6 +143,17 @@ describe("#54 AC3, AC5: accepted by keyboard at 375 px, in every language", () =
       expect(s.figures, lang).toBe(SID_SITES.length);
       expect(s.hidden, `${lang}: the button goes once the figures stand`).toBe(true);
       for (const site of SID_SITES) expect(s.text, lang).toContain(site.name);
+      // api #111 A1: per site the published percentage in the language's own form, the status word and the static capacity, labelled
+      const p = BLOCKS_COPY[lang].place.parking;
+      for (const site of SID_SITES) {
+        expect(s.text, lang).toContain(fill(p.pctShare, { p: percentText(lang, site.percent) }));
+        expect(s.text, lang).toContain(site.state === "filling" ? p.stFilling : p.stFree);
+        expect(s.text, lang).toContain(fill(p.capStatic, { n: site.capacity }));
+        // no free-space figure: the free words are not written for any count
+        expect(s.text, lang).not.toContain(fill(p.free, { n: site.free }));
+      }
+      // the provider's purpose note as the API delivers it, once
+      expect(s.text.split(SID_PURPOSE).length - 1, lang).toBe(1);
       // the API's SID attribution line, whole, as its link to the provider's conditions
       expect(await page.locator(`${OUT} .sid-figures p.credit a`).first().textContent(), lang).toBe(SID_CREDIT.text);
       // the ruling's condition note: the source, section 2 and the terms' link written out (de and en byte for byte in the unit test)
@@ -157,6 +170,29 @@ describe("#54 AC3, AC5: accepted by keyboard at 375 px, in every language", () =
     }
   });
 });
+
+describe("an API that still answers the earlier shape (a free count, no percent): the row as before", () => {
+  it("the figures as they were written, none of the new words", async () => {
+    sid.mode = "old";
+    try {
+      const { ctx, page } = await open("de", 375);
+      await pressByKeyboard(page);
+      const s = await settled(page);
+      const p = BLOCKS_COPY.de.place.parking;
+      expect(s.figures).toBe(SID_SITES.length);
+      for (const site of SID_SITES) {
+        expect(s.text).toContain(fill(p.free, { n: site.free }));
+        expect(s.text).not.toContain(fill(p.capStatic, { n: site.capacity }));
+      }
+      expect(s.text).not.toContain(p.stFilling);
+      expect(s.text).not.toContain(SID_PURPOSE);
+      await ctx.close();
+    } finally {
+      sid.mode = "figures";
+    }
+  });
+});
+
 
 describe("#54 AC4: a failed read shows the page without occupancy, with one quiet line in the card and no banner (api #111 K2)", () => {
   it("the one line in the output, no banner, the button pressable again", async () => {

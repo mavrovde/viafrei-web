@@ -1032,7 +1032,8 @@
       },
       "stFree": "volná místa",
       "stFilling": "plní se",
-      "capStatic": "{n} míst pro nákladní vozy (stálá kapacita, ne aktuální hodnota)"
+      "capStatic": "{n} míst pro nákladní vozy (stálá kapacita, ne aktuální hodnota)",
+      "pctShare": "obsazeno na {p}"
     },
     "stations": {
       "here": "toto nádraží",

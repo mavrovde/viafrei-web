@@ -1054,7 +1054,8 @@
       },
       "stFree": "są miejsca",
       "stFilling": "zapełnia się",
-      "capStatic": "{n} miejsc dla ciężarówek (stała pojemność, nie wartość bieżąca)"
+      "capStatic": "{n} miejsc dla ciężarówek (stała pojemność, nie wartość bieżąca)",
+      "pctShare": "zajęte w {p}"
     },
     "stations": {
       "here": "ten dworzec",

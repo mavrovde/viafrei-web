@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { lorryReportRow, parkingRow, statesPercent } from "../src/blocks/place-cards.js";
+import { lorryReportRow, parkingRow, percentText, statesPercent } from "../src/blocks/place-cards.js";
 import { createApiCache } from "../src/api/cache.js";
 import { SID_ACCEPT, SID_ROUTE, sidFiguresHtml, sidGateHtml, sidRoute } from "../src/lib/sid.js";
 import { SID_CREDIT, SID_FAMILY } from "../e2e/api-world-sid.js";
@@ -32,6 +32,10 @@ const report = (state: string, percent: number | null): Row => ({ free: null, to
 const site = (occupancy: Row | null, extra: Row = {}): Row => ({ id: "sid:4711", name: "Rastplatz Sidfeld", kind: "truck", sourceFamily: SID_FAMILY, termsRequired: false, capacityTruck: 120, distanceM: 900, occupancy, ...extra });
 const textOf = (html: string): string => html.replace(/<[^>]+>/gu, "");
 const words = (lang: (typeof LANGS)[number]) => BLOCKS_COPY[lang].place.parking;
+/** The percentage as the row says it: the language's sentence around the language's own percent form. */
+const pctSaid = (lang: (typeof LANGS)[number], n: number): string => fill(words(lang).pctShare, { p: percentText(lang, n) });
+/** The spaces a percent form may use (no-break, narrow no-break) as plain ones, to state a form in a test. */
+const plain = (s: string): string => s.replace(/[\u00a0\u202f]/gu, " ");
 
 describe("the contract of the report (viafrei-api, merged)", () => {
   const occ = CONTRACT.schema.occupancy;
@@ -69,7 +73,7 @@ describe("after the acceptance: the percentage, the status, the age, the static 
     const p = words(lang);
     const html = sidFiguresHtml(lang, [site(report("filling", 85))], "", NOW);
     const row = textOf(/<li>[^]*<\/li>/u.exec(html)?.[0] ?? "");
-    expect(row).toContain(fill(p.pct, { p: 85 }));
+    expect(row).toContain(pctSaid(lang, 85));
     expect(row).toContain(p.stFilling);
     expect(row).toContain(fill(p.capStatic, { n: 120 }));
     expect(html).toMatch(/<time datetime="2026-12-22T10:55:00\.000Z">[^<]+<\/time>/u);
@@ -97,30 +101,30 @@ describe("after the acceptance: the percentage, the status, the age, the static 
   it.each([...LANGS])("%s: each status with its percentage as published (0 and above 100 too)", (lang) => {
     const p = words(lang);
     const state = (o: Row): string => /<span class="pcard__state">([^<]*)<\/span>/u.exec(lorryReportRow(lang, site(o)))?.[1] ?? "";
-    expect(state(report("free", 0))).toBe(`${p.stFree}, ${fill(p.pct, { p: 0 })}`);
-    expect(state(report("filling", 60))).toBe(`${p.stFilling}, ${fill(p.pct, { p: 60 })}`);
-    expect(state(report("full", 105))).toBe(`${p.full}, ${fill(p.pct, { p: 105 })}`);
+    expect(state(report("free", 0))).toBe(`${p.stFree}, ${pctSaid(lang, 0)}`);
+    expect(state(report("filling", 60))).toBe(`${p.stFilling}, ${pctSaid(lang, 60)}`);
+    expect(state(report("full", 105))).toBe(`${p.full}, ${pctSaid(lang, 105)}`);
     expect(state(report("closed", null))).toBe(p.closed);
-    expect(state(report("unknown", 40))).toBe(fill(p.pct, { p: 40 }));
+    expect(state(report("unknown", 40))).toBe(pctSaid(lang, 40));
   });
 
   it.each([...LANGS])("%s: a missing percentage or capacity says nothing about it, never 0", (lang) => {
     const p = words(lang);
     const noPct = textOf(lorryReportRow(lang, site(report("free", null))));
     expect(noPct).toContain(p.stFree);
-    expect(noPct).not.toContain(fill(p.pct, { p: 0 }));
+    expect(noPct).not.toContain(pctSaid(lang, 0));
     expect(noPct).not.toMatch(/%/u);
     for (const capacityTruck of [null, 0, undefined, "120"]) {
       const noCap = lorryReportRow(lang, site(report("filling", 85), { capacityTruck }));
       expect(textOf(noCap), String(capacityTruck)).not.toContain(fill(p.capStatic, { n: 120 }));
       expect(textOf(noCap)).not.toContain(fill(p.capStatic, { n: 0 }));
-      expect(textOf(noCap)).toContain(fill(p.pct, { p: 85 }));
+      expect(textOf(noCap)).toContain(pctSaid(lang, 85));
     }
     // neither, and a status the row does not word: the name and the age alone
     const bare = sidFiguresHtml(lang, [site(report("unknown", null), { capacityTruck: null })], "", NOW);
     expect(bare).not.toContain("pcard__state");
     expect(textOf(bare)).not.toContain(fill(p.capStatic, { n: 120 }));
-    expect(bare).toContain("<time ");
+    expect(bare).toMatch(/<time datetime="[^"]+">/u);
   });
 });
 
@@ -146,7 +150,7 @@ describe("before the acceptance: nothing of it", () => {
     const withheld = site(report("filling", 85), { termsRequired: true });
     for (const html of [parkingRow(lang, "lorry", withheld), lorryReportRow(lang, withheld), sidGateHtml(lang, "50.940000,6.957500", ["sid:4711"])]) {
       const t = textOf(html);
-      expect(t).not.toContain(fill(p.pct, { p: 85 }));
+      expect(t).not.toContain(pctSaid(lang, 85));
       expect(t).not.toContain(p.stFilling);
       expect(t).not.toContain(fill(p.capStatic, { n: 120 }));
       expect(html).not.toContain("pcard__state");
@@ -181,7 +185,7 @@ describe("POST /fragment/sid: the report and the provider's purpose note as the 
     const { status, body } = await ask(lang, true);
     expect(status).toBe(200);
     const p = words(lang);
-    expect(textOf(body)).toContain(fill(p.pct, { p: 85 }));
+    expect(textOf(body)).toContain(pctSaid(lang, 85));
     expect(textOf(body)).toContain(fill(p.capStatic, { n: 120 }));
     const note = PURPOSE[lang === "de" ? "de" : "en"];
     expect(body.split(note).length - 1).toBe(1);
@@ -206,5 +210,50 @@ describe("POST /fragment/sid: the report and the provider's purpose note as the 
     expect(sidFiguresHtml("de", [site(report("filling", 85))], `<p class="credit">${PURPOSE.de}</p>`, NOW, [PURPOSE.de]).split(PURPOSE.de).length - 1).toBe(1);
     // no figure, no note
     expect(sidFiguresHtml("de", [site(null)], "", NOW, [PURPOSE.de])).toBe('<div class="sid-figures"></div>');
+  });
+});
+
+describe("the percentage in the page language's own number and percent form", () => {
+  const said = (lang: (typeof LANGS)[number], percent: number): string => plain(/<span class="pcard__state">([^<]*)<\/span>/u.exec(lorryReportRow(lang, site(report("unknown", percent))))?.[1] ?? "");
+
+  it("de, en, fr, tr: the sign where the language puts it, with the language's own space", () => {
+    expect(said("de", 85)).toBe("zu 85 % belegt");
+    expect(said("en", 85)).toBe("85% occupied");
+    expect(said("fr", 85)).toBe("occupé à 85 %");
+    expect(said("tr", 85)).toBe("%85 dolu");
+    // the space before the sign is the language's no-break one, never a breaking space
+    expect(lorryReportRow("de", site(report("unknown", 85)))).toContain("85 %");
+  });
+
+  it("a decimal value keeps its decimal, with the language's own mark", () => {
+    expect(said("de", 12.5)).toBe("zu 12,5 % belegt");
+    expect(said("en", 12.5)).toBe("12.5% occupied");
+    expect(said("fr", 12.5)).toBe("occupé à 12,5 %");
+    expect(said("tr", 12.5)).toBe("%12,5 dolu");
+    expect(said("de", 100)).toBe("zu 100 % belegt");
+  });
+
+  it.each([...LANGS])("%s: the sentence carries the figure once and no sign of its own (the form brings it)", (lang) => {
+    const p = words(lang);
+    expect(p.pctShare).toContain("{p}");
+    expect(p.pctShare).not.toContain("%");
+    expect(said(lang, 85).split("%").length - 1).toBe(1);
+    expect(said(lang, 85)).toMatch(/85/u);
+  });
+});
+
+describe("each new string is written in the script of its catalogue", () => {
+  const CYRILLIC = new Set(["ru", "bg", "uk", "sr"]);
+  const scriptOf = (lang: string): RegExp => (CYRILLIC.has(lang) ? /\p{Script=Cyrillic}/u : lang === "el" ? /\p{Script=Greek}/u : /\p{Script=Latin}/u);
+  it.each([...LANGS])("%s: every letter of the status words, the capacity label, the percentage sentence and the quiet line", (lang) => {
+    const p = words(lang);
+    const own = scriptOf(lang);
+    for (const [key, s] of Object.entries({ stFree: p.stFree, stFilling: p.stFilling, capStatic: p.capStatic, pctShare: p.pctShare, unread: BLOCKS_COPY[lang].sid.unread })) {
+      const letters = [...s.replace(/\{[a-z]+\}/gu, "")].filter((c) => /\p{L}/u.test(c));
+      expect(letters.length, key).toBeGreaterThan(0);
+      expect(letters.filter((c) => !own.test(c)).join(""), `${lang} ${key}: ${s}`).toBe("");
+    }
+    // and the catalogue itself is of that script: the words these stand beside
+    expect([...p.full].filter((c) => /\p{L}/u.test(c)).every((c) => own.test(c)), lang).toBe(true);
   });
 });

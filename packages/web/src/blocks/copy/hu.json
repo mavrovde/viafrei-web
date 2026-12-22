@@ -990,7 +990,8 @@
       },
       "stFree": "van szabad hely",
       "stFilling": "telik",
-      "capStatic": "{n} kamionhely (állandó kapacitás, nem élő adat)"
+      "capStatic": "{n} kamionhely (állandó kapacitás, nem élő adat)",
+      "pctShare": "{p} foglalt"
     },
     "stations": {
       "here": "ez az állomás",

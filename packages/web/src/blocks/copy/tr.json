@@ -990,7 +990,8 @@
       },
       "stFree": "yer var",
       "stFilling": "doluyor",
-      "capStatic": "{n} kamyon yeri (sabit kapasite, canlı değer değil)"
+      "capStatic": "{n} kamyon yeri (sabit kapasite, canlı değer değil)",
+      "pctShare": "{p} dolu"
     },
     "stations": {
       "here": "bu istasyon",

@@ -991,7 +991,8 @@
       },
       "stFree": "posti disponibili",
       "stFilling": "si sta riempiendo",
-      "capStatic": "{n} posti per camion (capacità fissa, non un dato in tempo reale)"
+      "capStatic": "{n} posti per camion (capacità fissa, non un dato in tempo reale)",
+      "pctShare": "occupato al {p}"
     },
     "stations": {
       "here": "questa stazione",

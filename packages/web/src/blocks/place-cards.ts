@@ -1129,10 +1129,12 @@ export const statesPercent = (occ: Readonly<Record<string, unknown>> | null): oc
  * figure: the source publishes none and none is derived. A status it does not name and a percentage it does not
  * state say nothing, never a zero.
  */
-function reportWords(p: ParkingCopy, occ: Readonly<Record<string, unknown>>): string {
+/** A published percentage in the page language's own number and percent form ("85 %", "85%", "%85"; a decimal with its own mark). */
+export const percentText = (lang: Lang, pct: number): string => numberFormat(TAGS[lang], { style: "percent", maximumFractionDigits: 1 }).format(pct / 100);
+function reportWords(lang: Lang, p: ParkingCopy, occ: Readonly<Record<string, unknown>>): string {
   const word = { free: p.stFree, filling: p.stFilling, full: p.full, closed: p.closed }[str(occ["state"]) ?? ""] ?? "";
   const pct = num(occ["percent"]);
-  return [word, pct === null || pct < 0 ? "" : fill(p.pct, { p: pct })].filter((t) => t !== "").join(", ");
+  return [word, pct === null || pct < 0 ? "" : fill(p.pctShare, { p: percentText(lang, pct) })].filter((t) => t !== "").join(", ");
 }
 
 /**
@@ -1149,7 +1151,7 @@ export function lorryReportRow(lang: Lang, x: Readonly<Record<string, unknown>>)
   const name = str(x["name"]);
   const dist = num(x["distanceM"]);
   const cap = num(x["capacityTruck"]);
-  const state = reportWords(p, occ);
+  const state = reportWords(lang, p, occ);
   const parts = [esc(kind), name === null ? "" : nameHtml(name), cap === null || cap <= 0 ? "" : esc(fill(p.capStatic, { n: cap })), state === "" ? "" : `<span class="pcard__state">${esc(state)}</span>`, dist === null ? "" : esc(distanceText(lang, dist))].filter((t) => t !== "");
   return `<li>${parts.join(" · ")}${locationMap(lang, x["location"])}</li>`;
 }

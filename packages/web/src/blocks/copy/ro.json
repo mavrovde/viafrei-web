@@ -1022,7 +1022,8 @@
       },
       "stFree": "locuri libere",
       "stFilling": "se umple",
-      "capStatic": "{n} locuri pentru camioane (capacitate fixă, nu o valoare în timp real)"
+      "capStatic": "{n} locuri pentru camioane (capacitate fixă, nu o valoare în timp real)",
+      "pctShare": "ocupat {p}"
     },
     "stations": {
       "here": "această gară",

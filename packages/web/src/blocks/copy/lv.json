@@ -1022,7 +1022,8 @@
       },
       "stFree": "ir brīvas vietas",
       "stFilling": "piepildās",
-      "capStatic": "{n} vietas kravas automašīnām (pastāvīga ietilpība, nav aktuāla vērtība)"
+      "capStatic": "{n} vietas kravas automašīnām (pastāvīga ietilpība, nav aktuāla vērtība)",
+      "pctShare": "aizņemts {p}"
     },
     "stations": {
       "here": "šī stacija",

@@ -991,7 +991,8 @@
       },
       "stFree": "places disponibles",
       "stFilling": "se remplit",
-      "capStatic": "{n} places poids lourds (capacité fixe, pas une valeur en direct)"
+      "capStatic": "{n} places poids lourds (capacité fixe, pas une valeur en direct)",
+      "pctShare": "occupé à {p}"
     },
     "stations": {
       "here": "cette gare",
