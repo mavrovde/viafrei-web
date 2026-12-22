@@ -203,7 +203,7 @@ describe("the head is stable (owner 2026-12-22 09:58): what is reported and whic
     });
   }
   it("the road's and the exit's head as the specification writes them", () => {
-    expect(motorwayPageHead("de", "A3", null, EXITS as never)).toEqual({ title: "A3 Stau aktuell: Sperrung, Baustellen – ViaFrei", description: "A3: Stau, Vollsperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst." });
+    expect(motorwayPageHead("de", "A3", null, EXITS as never)).toEqual({ title: "A3 Stau aktuell: Sperrung, Baustellen – ViaFrei", description: "A3 (Elten – Suben): Stau, Vollsperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst." });
     expect(motorwayPageHead("de", "A3", EXITS[1] as never, EXITS as never).title).toBe("A3 Ausfahrt Passau-Nord: Sperrung, Stau, Baustelle aktuell");
     expect(motorwayPageHead("de", "A3", EXITS[1] as never, EXITS as never).description).toMatch(/^A3 Ausfahrt Passau-Nord( \(Bayern\))?, zwischen Pocking und Kreuz Deggendorf: Sperrungen, Stau und Baustellen je Richtung/u);
     expect(motorwayPageHead("en", "A3", EXITS[1] as never, EXITS as never).title).toBe("A3 exit Passau-Nord: closures, jams, roadworks now – ViaFrei");
@@ -218,7 +218,7 @@ describe("the motorway page from the API", () => {
     const head = motorwayHeadOf("A3", html, "de");
     // the evergreen head (seo-heads-spec 2026-12-22), though the recorded A3 reports closures: the road's name alone, no
     // map word (#716) and no ends from the junction list (review of #297: reads that can fail)
-    expect([head.title, head.description]).toEqual(["A3 Stau aktuell: Sperrung, Baustellen – ViaFrei", "A3: Stau, Vollsperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst."]);
+    expect([head.title, head.description]).toEqual(["A3 Stau aktuell: Sperrung, Baustellen – ViaFrei", "A3 (Elten – Suben): Stau, Vollsperrungen und Baustellen je Richtung, dazu Rastplätze, Laden und Parken an der Strecke, soweit erfasst."]);
     expect(head.description).not.toContain("AS Pocking");
     expect(head.robots).toBe("index, follow");
     expect(head.first).toContain("Sperrungen");

@@ -96,7 +96,7 @@ describe("a charging site's page from the API", () => {
     // SEO audit 2026-12-22: the site's own name tells it from the operator's other sites in the town
     expect(head).toMatchObject({ h1: "Köln, Ludwigstr.", title: "TankE GmbH Ladestation Köln, [LIS-K] Ludwigstr. 6 – ViaFrei", name: "TankE GmbH", street: "Ludwigstr. 6", postcode: "50667", city: "Köln" });
     // seo-heads-spec 2026-12-22: the operator, the own name, the address, then the static facts (the most any point gives, the plugs)
-    expect(head.description).toBe("TankE GmbH Ladesäule, [LIS-K] Ludwigstr. 6, 50667 Köln: Laden mit bis zu 22 kW, Stecker Typ 2. Mit Adresse, Betreiber und den Daten der Ladepunkte.");
+    expect(head.description).toBe("TankE GmbH Ladestation, [LIS-K] Ludwigstr. 6, 50667 Köln: Laden mit bis zu 22 kW, Stecker Typ 2. Mit Adresse, Betreiber und den Daten der Ladepunkte.");
     // both points stale: the lamp does not know, the line says no status, never free
     expect(first(html, "#energy-status")).not.toBeNull();
     expect(tx(html, ".energypage__who")).toBe("TankE GmbH");

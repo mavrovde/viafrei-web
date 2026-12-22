@@ -170,7 +170,7 @@ describe("1. a charging site's and a fuel station's head fits, whole sentences, 
     const type2 = (lang: Lang): string => BLOCKS_COPY[lang].energy.type2;
     expect(chargingHead("de", avu, { kw: "22 kW", fast: false, plugs: [type2("de")], points: true })).toEqual({
       title: "AVU Ladestation Hattingen, Bahnhofstraße 12 – ViaFrei",
-      description: "AVU Ladesäule, Bahnhofstraße 12, 45525 Hattingen: Laden mit bis zu 22 kW, Stecker Typ 2. Mit Adresse, Betreiber und den Daten der Ladepunkte.",
+      description: "AVU Ladestation, Bahnhofstraße 12, 45525 Hattingen: Laden mit bis zu 22 kW, Stecker Typ 2. Mit Adresse, Betreiber und den Daten der Ladepunkte.",
     });
     expect(chargingHead("en", avu, { kw: "22 kW", fast: false, plugs: [type2("en")], points: true })).toEqual({
       title: "AVU charging station Hattingen, Bahnhofstraße 12 – ViaFrei",
