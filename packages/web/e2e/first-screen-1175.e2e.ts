@@ -11,6 +11,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { phoneCap } from "./page-heights.js";
 import { startShell } from "./server.js";
 
 const PORT = 8897;
@@ -75,7 +76,7 @@ describe("the first viewport of a station (#1175 AC 1, 375×812)", () => {
     for (const href of hrefs) expect(await page.locator(href).count(), href).toBe(1);
     await ctx.close();
   });
-  it("at most 20 screens and 200 000 B gzip, the page does not scroll sideways", async () => {
+  it("at most its measured height and 5 %, 200 000 B gzip, the page does not scroll sideways", async () => {
     const path = stationPath("de", "koeln-hbf");
     const { ctx, page } = await open(path);
     const m = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, width: document.documentElement.scrollWidth }));
@@ -83,7 +84,8 @@ describe("the first viewport of a station (#1175 AC 1, 375×812)", () => {
     const gz = gzipSync(html).length;
     console.log(`station budget 1175: ${JSON.stringify({ ...m, raw: Buffer.byteLength(html), gz, screens: (m.height / PHONE.height).toFixed(1) })}`);
     expect(m.width).toBeLessThanOrEqual(PHONE.width);
-    expect(m.height).toBeLessThanOrEqual(20 * PHONE.height);
+    // a measured height (owner 2026-12-22), was 20 screens
+    expect(m.height).toBeLessThanOrEqual(phoneCap("station"));
     expect(gz).toBeLessThanOrEqual(200_000);
     await ctx.close();
   });

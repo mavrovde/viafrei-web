@@ -10,7 +10,7 @@
  *   AC 3  row ↔ marker with the mouse and the keyboard on the fixture's three-event road (the A4: one closure, two
  *         roadworks), and the pairing check is shown able to say NO: a mark relinked to its neighbour's row is caught.
  *   AC 4  the map sticks under the site's header and never covers the list, scrolled down a list longer than the window.
- *   AC 5  each page at most eight desktop screens tall collapsed, and at most 200 000 B gzip.
+ *   AC 5  each page collapsed at most its measured height and 5 % (`page-heights.ts`; owner 2026-12-22, was eight screens), and at most 200 000 B gzip.
  *   axe   zero serious or critical violations at 1440, light and dark.
  *
  * What this does NOT measure, so a pass says nothing about it: a browser without `:has()` or `display: contents` (the
@@ -26,6 +26,7 @@ import type { NodeResult, Result } from "axe-core";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
+import { heightCap } from "./page-heights.js";
 import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";
 import { startShell } from "./server.js";
 
@@ -51,7 +52,6 @@ const DESKS = [
 ] as const;
 const WIDTHS = [375, 768, 1024, 1280, 1440] as const;
 const H1_TOP_MAX = 160;
-const SCREENS_MAX = 8;
 const GZIP_MAX = 200_000;
 const ROAD = { de: "/de/autobahn/a7", en: "/en/motorway/a7" } as const;
 /** The fixture's road with three reported events, each a row and a mark: one closure (`mw-c`), two roadworks (`mw-r`). */
@@ -346,6 +346,8 @@ describe("the side panel stays in its own area to the end of the page and shows 
           for (const opened of [false, true]) {
             if (opened) await openEveryFold(page);
             const w = await stickyWalk(page, panel);
+            // the walk ends one window above the document's end: the height at 1024 px is judged here
+            if (!opened) expect(w.steps[w.steps.length - 1]! + v.height, "the page's height, collapsed").toBeLessThanOrEqual(heightCap(`${lang} ${name}`, v.width));
             measured[`${lang} ${name} ${String(v.width)} ${opened ? "open" : "served"}`] = { steps: w.steps.length, end: w.steps[w.steps.length - 1], stuck: w.stuck.length, blocks: w.blocks, hits: w.hits.length, inner: w.inner.length, lines: w.lines, unseen: w.unseen.length };
             expect(w.blocks, "blocks compared").toBeGreaterThan(2);
             expect(w.steps.length, "the page is walked in more than two steps").toBeGreaterThan(2);
@@ -360,7 +362,7 @@ describe("the side panel stays in its own area to the end of the page and shows 
   }
 });
 
-describe("eight desktop screens, 200 kB gzip (#1180 AC 5)", () => {
+describe("the measured height, 200 kB gzip (#1180 AC 5)", () => {
   const measured: Record<string, unknown> = {};
   afterAll(() => console.log(`desktop 1180 AC5: ${JSON.stringify(measured)}`));
   for (const v of DESKS) {
@@ -374,7 +376,7 @@ describe("eight desktop screens, 200 kB gzip (#1180 AC 5)", () => {
         const html = await (await fetch(url(ROAD[lang]))).text();
         const gz = gzipSync(Buffer.from(html, "utf8")).length;
         measured[`${lang} ${String(v.width)}`] = { doc, screens: Math.round((doc / v.height) * 100) / 100, gzip: gz };
-        expect(doc / v.height, "desktop screens, collapsed").toBeLessThanOrEqual(SCREENS_MAX);
+        expect(doc, "the page's height, collapsed").toBeLessThanOrEqual(heightCap(`${lang} road`, v.width));
         expect(gz, "gzip bytes").toBeLessThanOrEqual(GZIP_MAX);
         await ctx.close();
       });
