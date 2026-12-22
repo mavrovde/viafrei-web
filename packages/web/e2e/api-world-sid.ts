@@ -12,7 +12,8 @@
 import { SID_ACCEPT } from "../src/lib/sid.js";
 import { snapshotOf } from "../test/api-mock.js";
 
-export type SidMode = "figures" | "none" | "fail";
+/** `figures`: the report as viafrei-api states it since #111 A1 (percentage, status, no free count); `old`: as it stated it before (a free count, no `percent`). */
+export type SidMode = "figures" | "old" | "none" | "fail";
 
 /** A motorway's parking read, the only read the SID world changes. */
 export const SID_READ = /^\/v1\/motorways\/A\d+\/parking-options$/u;
@@ -20,8 +21,8 @@ export const SID_READ = /^\/v1\/motorways\/A\d+\/parking-options$/u;
 export const SID_FAMILY = "truckpark_sid_dyn";
 /** The two SID sites, their names and the figures the click shows (`figures`). */
 export const SID_SITES = [
-  { id: "sid:4711", name: "Rastplatz Sidfeld", free: 17, total: 40 },
-  { id: "sid:4712", name: "Rastplatz Nordheide", free: 3, total: 25 },
+  { id: "sid:4711", name: "Rastplatz Sidfeld", free: 17, total: 40, percent: 85, state: "filling", capacity: 40 },
+  { id: "sid:4712", name: "Rastplatz Nordheide", free: 3, total: 25, percent: 12.5, state: "free", capacity: 25 },
 ] as const;
 /**
  * viafrei-api's attribution row for the family, as its `api_sources` read builds it from the database (read-only on the
@@ -40,6 +41,9 @@ export const SID_CREDIT = {
   termsUrl: "https://mobilithek.info/offers/961256297668182016",
   sourceUrl: "https://company.toll-collect.de/static/media/dokumente/sid/agb-sid.pdf",
 } as const;
+
+/** A purpose note as the API states it for the family beside a figure (a test text, not the provider's wording). */
+export const SID_PURPOSE = "Test note: an aid for recognising occupied space only, no prediction of free spaces.";
 
 type Envelope = { data?: unknown; meta?: Record<string, unknown> };
 
@@ -64,14 +68,16 @@ export function withSid(body: Envelope, q: URLSearchParams, mode: SidMode): Enve
     kind: "truck_parking",
     sourceFamily: SID_FAMILY,
     termsRequired: !accepted,
-    occupancy: accepted && mode === "figures" ? { free: s.free, total: s.total, state: "free", observedAt: now } : null,
+    occupancy: !accepted || mode === "none" || mode === "fail" ? null : mode === "old" ? { free: s.free, total: s.total, state: "free", observedAt: now } : { free: null, total: null, percent: s.percent, state: s.state, observedAt: now },
     amenities: { present: [], absent: [] },
     nearbyAmenities: [],
     alsoSourceFamilies: [],
-    capacityTruck: s.total,
+    capacityTruck: s.capacity,
   }));
   const attribution = [...(Array.isArray(body.meta?.["attribution"]) ? (body.meta["attribution"] as readonly unknown[]) : []), SID_CREDIT];
-  const meta = { ...body.meta, attribution, ...(accepted ? {} : { terms: recordedTerms() }) };
+  // the family's notes ride the accepted answer only (viafrei-api #111 K5 B5): a figure is given beside them
+  const notesByFamily = { ...(body.meta?.["notesByFamily"] as Record<string, unknown> | undefined), ...(accepted && mode === "figures" ? { [SID_FAMILY]: { condition: [], purpose: [SID_PURPOSE] } } : {}) };
+  const meta = { ...body.meta, attribution, notesByFamily, ...(accepted ? {} : { terms: recordedTerms() }) };
   return { ...body, data: accepted ? sid : [...rows, ...sid], meta };
 }
 

@@ -1048,7 +1048,8 @@
       },
       "stFree": "yra vietų",
       "stFilling": "pildosi",
-      "capStatic": "{n} vietų sunkvežimiams (pastovus talpumas, ne esama reikšmė)"
+      "capStatic": "{n} vietų sunkvežimiams (pastovus talpumas, ne esama reikšmė)",
+      "pctShare": "užimta {p}"
     },
     "stations": {
       "here": "ši stotis",

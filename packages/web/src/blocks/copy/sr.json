@@ -1019,9 +1019,10 @@
         "osm": "У близини према OpenStreetMap-у (ваздушном линијом): {list}",
         "charger": "У близини (ваздушном линијом): {list}"
       },
-      "stFree": "ima mesta",
-      "stFilling": "puni se",
-      "capStatic": "{n} mesta za kamione (stalni kapacitet, nije trenutna vrednost)"
+      "stFree": "има места",
+      "stFilling": "пуни се",
+      "capStatic": "места за камионе: {n} (стални капацитет, није тренутна вредност)",
+      "pctShare": "попуњено {p}"
     },
     "stations": {
       "here": "ова станица",
@@ -1914,7 +1915,7 @@
     "forget": "Заборави моје прихватање",
     "accepted": "Прихватили сте {terms} (одељак 2, паркирање камиона).",
     "notice": "Попуњеност паркиралишта за камионе: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Подаци могу бити нетачни, непотпуни или застарели; без гаранције. Важе услове коришћења ViaFrei, одељак 2: {url}",
-    "unread": "Popunjenost trenutno ne može da se očita."
+    "unread": "Попуњеност тренутно не може да се очита."
   },
   "pager": {
     "more": "Још полазака",

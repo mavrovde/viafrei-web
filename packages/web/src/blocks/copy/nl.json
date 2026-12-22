@@ -989,7 +989,8 @@
       },
       "stFree": "plaatsen vrij",
       "stFilling": "loopt vol",
-      "capStatic": "{n} vrachtwagenplaatsen (vaste capaciteit, geen actuele waarde)"
+      "capStatic": "{n} vrachtwagenplaatsen (vaste capaciteit, geen actuele waarde)",
+      "pctShare": "{p} bezet"
     },
     "stations": {
       "here": "dit station",

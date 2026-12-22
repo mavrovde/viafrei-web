@@ -1048,7 +1048,8 @@
       },
       "stFree": "voľné miesta",
       "stFilling": "plní sa",
-      "capStatic": "{n} miest pre nákladné vozidlá (stála kapacita, nie aktuálna hodnota)"
+      "capStatic": "{n} miest pre nákladné vozidlá (stála kapacita, nie aktuálna hodnota)",
+      "pctShare": "obsadené na {p}"
     },
     "stations": {
       "here": "táto stanica",

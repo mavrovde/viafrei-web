@@ -989,7 +989,8 @@
       },
       "stFree": "frei",
       "stFilling": "füllt sich",
-      "capStatic": "{n} Lkw-Plätze (feste Kapazität, kein Live-Wert)"
+      "capStatic": "{n} Lkw-Plätze (feste Kapazität, kein Live-Wert)",
+      "pctShare": "zu {p} belegt"
     },
     "stations": {
       "here": "dieser Bahnhof",

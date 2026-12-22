@@ -989,7 +989,8 @@
       },
       "stFree": "ledige pladser",
       "stFilling": "fyldes op",
-      "capStatic": "{n} lastbilpladser (fast kapacitet, ikke en aktuel værdi)"
+      "capStatic": "{n} lastbilpladser (fast kapacitet, ikke en aktuel værdi)",
+      "pctShare": "{p} optaget"
     },
     "stations": {
       "here": "denne station",

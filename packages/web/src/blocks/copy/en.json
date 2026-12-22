@@ -989,7 +989,8 @@
       },
       "stFree": "spaces available",
       "stFilling": "filling up",
-      "capStatic": "{n} lorry spaces (fixed capacity, not a live figure)"
+      "capStatic": "{n} lorry spaces (fixed capacity, not a live figure)",
+      "pctShare": "{p} occupied"
     },
     "stations": {
       "here": "this station",

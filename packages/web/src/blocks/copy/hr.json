@@ -1021,7 +1021,8 @@
       },
       "stFree": "ima mjesta",
       "stFilling": "puni se",
-      "capStatic": "{n} mjesta za kamione (stalni kapacitet, nije trenutačna vrijednost)"
+      "capStatic": "{n} mjesta za kamione (stalni kapacitet, nije trenutačna vrijednost)",
+      "pctShare": "popunjeno {p}"
     },
     "stations": {
       "here": "ovaj kolodvor",
