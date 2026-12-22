@@ -222,7 +222,7 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
     const ms = Date.now() - t0;
     if (PAGE_TIMING_LINE === 1 && ms >= PAGE_TIMING_MIN_MS) {
       const t = pageTimingOf(seen);
-      logLine(30, { kind: "page_timing", key: routeTemplate(context.routePattern), status: final.status, ms, readWaitMs: t.readWaitMs, renderMs: Math.max(0, ms - t.readWaitMs), reads: t.reads }, "a page's time: the wait on its API reads and the rest");
+      logLine(30, { kind: "page_timing", key: routeTemplate(context.routePattern), status: final.status, ms, ...t, renderMs: Math.max(0, ms - t.readWaitMs) }, "a page's time: the wait on its API reads, where it went, and the rest");
     }
     if (final.status >= 500) logLine(50, { kind: "route_5xx", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page answered with a server error");
     // #1205: a person's page whose fragment was refused, late or failed is a degraded 200 (`lib/degraded.ts`), never a

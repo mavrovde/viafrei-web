@@ -42,6 +42,12 @@
  *   read, and a card read before a `background` cache's (the sitemaps' and the search's held lists; a verified crawler's read of one is its page's own, `storedLane`), which hold at most
  *   `BACKGROUND_MAX_IN_FLIGHT` permits at once. A read, queued or not, that cannot start with `LIMITER_MIN_START_MS` of its deadline left fails at once, as any failed
  *   read does: its stale copy, else its card's error; the page still answers. A held fresh copy never queues.
+ * - **A permit covers the API's call alone** (2026-12-22): it is held from the request sent to the answer's head
+ *   (status and headers) read, and goes back before the body is read, decompressed, parsed, trimmed and measured, which
+ *   is this process's work on its one event loop, not the API's. The page's line says what each part took
+ *   (`lib/page-timing.ts`: the permit wait, the call, the body's read, and the permit held past the head, 0). The
+ *   bodies read so are bounded across the process (`WEB_API_BODIES_OPEN_MAX`: one more keeps its permit until it is
+ *   read), and `WEB_API_PERMIT_AT_HEAD` 0 is the rollback: every permit held until its body is read.
  * - **A verified crawler's read** (the request's class `search`, `lib/agent-class.ts`) waits for its permit through what is
  *   left of ITS page budget (#1310: the caller's `timeoutMs`, `withinBudget`), not through the cache's `maxTimeoutMs`:
  *   behind a full limiter its page was otherwise a 503 with nothing held (`lib/degraded.ts`). The API call itself, once
@@ -81,7 +87,7 @@ import { currentAgentClass, currentRequestSignal, type AgentClass } from "../lib
 import { apiRequestNow, LIMITER_COLD, LIMITER_PROBLEM, LIMITER_STALE, noteApiMost, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 import { answeredCards } from "./place-cards.js";
-import { readBegins } from "../lib/page-timing.js";
+import { NO_MARK, readBegins, type ReadMark } from "../lib/page-timing.js";
 
 /** How long a copy is served without asking (`freshMs`), and how old the last good copy may be when the API fails. */
 export type CacheRule = {
@@ -396,6 +402,14 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
 }
 
 /** The calls in flight `env` sets (`API_MAX_IN_FLIGHT_ENV`, a setting), else the default; a value out of its range is refused. */
+/**
+ * The answers of this process whose bodies are being read with their permit already returned (`WEB_API_PERMIT_AT_HEAD`):
+ * counted across the caches, as the permits are, and never above `WEB_API_BODIES_OPEN_MAX`.
+ */
+let bodiesOpen = 0;
+/** The bodies being read outside a permit, now (tests, and the bound's own proof). */
+export const apiBodiesOpen = (): number => bodiesOpen;
+
 export function maxInFlightOf(env: Readonly<Record<string, string | undefined>>): number {
   return readSetting("apiMaxInFlight", env);
 }
@@ -719,6 +733,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   checkRule("the default", defaultRule);
   for (const [p, r] of Object.entries<CachePolicy | undefined>(o.rules ?? {})) if (r !== undefined && r !== "never") checkRule(p, r);
   const limiter = o.limiter ?? createApiLimiter(o.maxInFlight ?? API_MAX_IN_FLIGHT);
+  const permitAtHead = readSetting("apiPermitAtHead", env) === 1;
+  const bodiesOpenMax = readSetting("apiBodiesOpenMax", env);
   const trim = o.trim ?? ((_p: ApiGetPath, e: ApiEnvelope<unknown>) => e);
   const entries = new Map<string, Entry>();
   // the running reads by key (`Flight`)
@@ -889,11 +905,14 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   // `gone`: the one caller's client is gone (`givenUpBy`): queued, the read leaves the queue. Only an unshared read (a
   // visitor's, a never-cached path) passes it: a shared read is one caller's no more, so its callers give it up through
   // `waitOn`, and it stops only when none is left waiting (`stop`)
-  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number, callMs: number = timeoutMs, stop?: AbortSignal, gone?: AbortSignal): Promise<Read> => {
+  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number, callMs: number = timeoutMs, stop?: AbortSignal, gone?: AbortSignal, mark: ReadMark = NO_MARK): Promise<Read> => {
     const t0 = performance.now();
     const waitMs = timeoutMs - LIMITER_MIN_START_MS;
     const waitSignal = anyOf(gone, stop);
+    // the page's line (`page_timing`): this read waits, and for how long on a permit
+    mark.waits();
     const release = await limiter.acquire(lane, waitMs, permits, waitSignal);
+    mark.queued(performance.now() - t0);
     if (stop?.aborted === true) {
       release?.();
       return { kind: "fail" };
@@ -920,9 +939,29 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     if (etag !== null) headers["if-none-match"] = etag;
     const deadline = readDeadline(Math.max(1, Math.ceil(Math.min(callMs, timeoutMs - (performance.now() - t0)))));
     let arrived = false;
+    // this read's body is one of the open ones (its permit returned at the head), and when the head was read
+    let open = false;
+    let headAt: number | undefined;
+    const sentAt = performance.now();
     try {
       const res = await fetchImpl(url, { headers, signal: stop === undefined ? deadline.signal : AbortSignal.any([deadline.signal, stop]) });
       arrived = true;
+      // the permit covers the API's call and nothing of this process's own: it goes back the moment the answer's head
+      // (status and headers) is read, before the body is read, decompressed, parsed, trimmed and measured. The API
+      // compresses every body of a kilobyte or more, so reading one is several turns of this process's one event loop
+      // (socket, zlib, stream); on a loop busy rendering, each turn waited behind a render while the permit was held,
+      // the API long done (prod 2026-12-22: all 22 permits held, 47 reads queued, the API at 6.8 permits' worth of work)
+      // Bounded and reversible: at most `WEB_API_BODIES_OPEN_MAX` bodies are read so across the process, one more keeps
+      // its permit until it is read (the queue then holds the next call back, as before); `WEB_API_PERMIT_AT_HEAD` 0 keeps
+      // every permit so. A permit kept past the head is on the page's line (`heldOverMs`)
+      headAt = performance.now();
+      mark.called(headAt - sentAt);
+      if (permitAtHead && bodiesOpen < bodiesOpenMax) {
+        bodiesOpen++;
+        open = true;
+        release();
+        mark.heldOver(performance.now() - headAt);
+      }
       if (res.status === 429 || res.status === 503) noteApiProblem(`${res.status} ${problemTypeOf(await res.json().catch(() => null))}`);
       if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified", cacheControl: res.headers.get("cache-control"), age: res.headers.get("age") };
       if (isDefinitive4xx(res.status)) return { kind: "gone", notFound: res.status === 404 || res.status === 410 };
@@ -932,12 +971,10 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       }
       if (res.status < 200 || res.status > 299) return { kind: "fail" };
       if (!(res.headers.get("content-type") ?? "").includes("json")) return { kind: "fail" };
-      // the permit holds the API's call, not this process's work on its answer: released once the body's bytes are in,
-      // before they are parsed, trimmed and measured (prod 2026-12-16 on 0.12.14: about 100 ms of each permit was this
-      // process's own parse, trim and byte count on a busy loop, some 4.7 of the 16 permits at the peak)
+      // read whole before it is parsed (0.12.15: an answer kept whole is measured by its own bytes)
       const text = res.text === undefined ? undefined : await res.text();
       const raw: unknown = text === undefined ? await res.json() : undefined;
-      release();
+      mark.bodyRead(performance.now() - headAt);
       const body: unknown = text === undefined ? raw : JSON.parse(text);
       if (body === null || typeof body !== "object" || !("data" in body)) return { kind: "fail" };
       const kept = trim(path, body);
@@ -950,6 +987,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return !stopped && (!arrived || deadline.signal.aborted) ? { kind: "fail", unanswered: true } : { kind: "fail" };
     } finally {
       deadline.clear();
+      if (open) bodiesOpen--;
+      else if (headAt !== undefined) mark.heldOver(performance.now() - headAt);
       release();
     }
   };
@@ -1037,7 +1076,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     }
   };
 
-  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, callMs: number, essential: boolean, first: boolean, permits: number, aheadMs?: number, stop?: AbortSignal): Promise<CachedAnswer<unknown>> => {
+  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, callMs: number, essential: boolean, first: boolean, permits: number, aheadMs?: number, stop?: AbortSignal, mark: ReadMark = NO_MARK): Promise<CachedAnswer<unknown>> => {
     const ahead = aheadMs !== undefined;
     const held = heldOf(key);
     // a fresh copy answers; an ahead refresh asks only when the copy has `aheadMs` or less of its fresh time left
@@ -1047,7 +1086,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt, ...partsNow(rule, held.parts) };
     }
     const started = now();
-    let r = await read(url, path, held?.etag ?? null, timeoutMs, storedLane(essential, first, o.background === true), permits, callMs, stop);
+    let r = await read(url, path, held?.etag ?? null, timeoutMs, storedLane(essential, first, o.background === true), permits, callMs, stop, undefined, mark);
     // an essential read the API's admission refused, with no copy to answer from: asked again after a pause (at least
     // the refusal's Retry-After), every attempt within the one deadline of the caller (`timeoutMs` in all); no attempt
     // when what is left of it is less than the pause and `ESSENTIAL_MIN_ATTEMPT_MS`, and none when the Retry-After alone
@@ -1058,10 +1097,10 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const pause = Math.max(ESSENTIAL_RETRY_PAUSE_MS * n, r.retryAfterMs ?? 0);
       if (left < pause + ESSENTIAL_MIN_ATTEMPT_MS) break;
       await sleep(pause);
-      r = await read(url, path, null, left - pause, "first", permits, callMs, stop);
+      r = await read(url, path, null, left - pause, "first", permits, callMs, stop, undefined, mark);
     }
     // a verified crawler's own read the API did not answer, with no copy to answer from: asked again inside its budget
-    if (missOf(key, rule).state === "error") r = await crawlerAgain(r, path, essential || first, started, timeoutMs, callMs, stop, (left) => read(url, path, held?.etag ?? null, left, "first", permits, callMs, stop));
+    if (missOf(key, rule).state === "error") r = await crawlerAgain(r, path, essential || first, started, timeoutMs, callMs, stop, (left) => read(url, path, held?.etag ?? null, left, "first", permits, callMs, stop, undefined, mark));
     // the rule's fresh time, or the answer's own max-age when the rule honours it and it is shorter
     const freshOf = (cc: string | null): number => {
       const m = rule.honourCacheControl === true ? cacheControlOf(cc).maxAgeMs : undefined;
@@ -1140,7 +1179,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   };
 
   // `rejoin`: a verified crawler that joined a shorter read (a person's) which missed may start its own read, once
-  const get = async <T, P extends ApiGetPath = ApiGetPath>(path: P, params: ApiParams<P> | undefined, opt: CachedReadOptions, rejoin: boolean): Promise<CachedAnswer<T>> => {
+  const get = async <T, P extends ApiGetPath = ApiGetPath>(path: P, params: ApiParams<P> | undefined, opt: CachedReadOptions, rejoin: boolean, mark: ReadMark): Promise<CachedAnswer<T>> => {
     const t0 = now();
     const url = apiUrlOf(o.baseUrl, path, params, opt.apiLang);
     // the API call's own deadline; a verified crawler's read may wait longer for its permit (`crawlerWaitMs`)
@@ -1152,7 +1191,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // a per-visitor read is never the background's: a visitor waits on it
       const own = opt.essential === true || opt.first === true;
       const gone = givenUpBy(timeoutMs, callMs);
-      const r = await crawlerAgain(await read(url, path, null, timeoutMs, own ? "first" : "card", opt.permits ?? 1, callMs, opt.signal, gone), path, own, t0, timeoutMs, callMs, opt.signal, (left) => read(url, path, null, left, "first", opt.permits ?? 1, callMs, opt.signal, gone));
+      const r = await crawlerAgain(await read(url, path, null, timeoutMs, own ? "first" : "card", opt.permits ?? 1, callMs, opt.signal, gone, mark), path, own, t0, timeoutMs, callMs, opt.signal, (left) => read(url, path, null, left, "first", opt.permits ?? 1, callMs, opt.signal, gone, mark));
       if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
       return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
     }
@@ -1173,6 +1212,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // within the rule's stale time, else an error; any other running read is joined as before
       const ownMs = Math.ceil(timeoutMs);
       count(path, "joined");
+      mark.waits(true);
       if (!running.crawler || now() + ownMs >= running.endsAt) {
         const joined = (await waitOn(running, giveUp, key, policy)) as CachedAnswer<T>;
         // a verified crawler that joined a shorter read (a person's) does not take that read's miss as its own: with
@@ -1180,7 +1220,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
         const left = timeoutMs - (now() - t0);
         const missed = joined.state === "error" || joined.state === "stale";
         if (!rejoin || running.crawler || timeoutMs <= callMs || !missed || left <= LIMITER_MIN_START_MS) return joined;
-        return get<T, P>(path, params, { ...opt, timeoutMs: left, ...(opt.waitMs === undefined ? {} : { waitMs: left }) }, false);
+        return get<T, P>(path, params, { ...opt, timeoutMs: left, ...(opt.waitMs === undefined ? {} : { waitMs: left }) }, false, mark);
       }
       let timer: ReturnType<typeof setTimeout> | undefined;
       const own = new Promise<CachedAnswer<unknown>>((resolve) => {
@@ -1197,7 +1237,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const stop = new AbortController();
     // a dropped read (`waitOn`) left the map already; when it settles it must not remove the read that took its place
     const settled = { flight: undefined as Flight | undefined };
-    const p = answer(key, url, path, policy, timeoutMs, callMs, opt.essential === true, opt.first === true || ahead, opt.permits ?? 1, opt.aheadMs, stop.signal).finally(() => {
+    const p = answer(key, url, path, policy, timeoutMs, callMs, opt.essential === true, opt.first === true || ahead, opt.permits ?? 1, opt.aheadMs, stop.signal, mark).finally(() => {
       if (inflight.get(key) === settled.flight) inflight.delete(key);
     });
     const flight: Flight = { p, ahead, endsAt: now() + timeoutMs, crawler: timeoutMs > callMs, stop, waiting: 0, kept: false };
@@ -1210,7 +1250,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // the page's read wait (`page_timing`): the time any read of the request was pending
       const ended = readBegins();
       try {
-        return await get<T, P>(path, params, opt, true);
+        return await get<T, P>(path, params, opt, true, ended);
       } finally {
         ended();
       }
