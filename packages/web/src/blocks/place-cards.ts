@@ -39,9 +39,9 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, readBlock, showLabel, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
+import { atOf, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, oldWarningsOf, oldWarningsReason, oldWarningsText, readBlock, showLabel, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
-import { freshHtml } from "./motorway-card.js";
+import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { entryHtml, messageAnchor, messageTextHtml, sourceNames, translatedNoteHtml, whatText, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
@@ -688,7 +688,7 @@ function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], empt
 
 type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count: number };
 /** The Ampel's reason codes in the motorway pages' words; a code with none reads as a warning, never dropped. */
-const WHY: Readonly<Record<string, "closure" | "ramp" | "jam" | "roadworks" | "warning">> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", limited_sight: "warning", weather_warning: "warning" };
+const WHY: Readonly<Record<string, "closure" | "ramp" | "jam" | "roadworks" | "warning">> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", weather_warning: "warning" };
 
 /** A reason of the Ampel: its list item, and its words without markup (the first block's sentence, escaped where written). */
 type AmpelReason = { readonly html: string; readonly text: string };
@@ -707,26 +707,45 @@ function roadsAmpel(lang: Lang, roads: BlockRead | null): AmpelPart {
   return {
     lamp: roadLamp,
     reasons: rs.map((x) => {
+      // a source out of sight is no warning, and its count is of sources, not of reports
+      if (x.reason === "limited_sight") return { html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]} ampel__reason--in-roads"><a href="#pcard-roads"><strong>${esc(mw.sight.word)}</strong></a></li>`, text: mw.sight.word };
       const why = mw.why[WHY[x.reason] ?? "warning"];
       const n = fill(mw.grouped, { n: x.count });
       return { html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]} ampel__reason--in-roads"><a href="#pcard-roads"><strong>${esc(why)}</strong> · ${esc(n)}</a></li>`, text: `${why} · ${n}` };
     }),
   };
 }
-/** The DWD's part of the Ampel: its lamp with the warnings' count, nothing when green, a yellow reason when the read failed. */
-function weatherAmpel(lang: Lang, weather: BlockRead | null): AmpelPart {
+/**
+ * The DWD's part of the Ampel: its lamp with the warnings' count, nothing when green, a yellow reason when the read
+ * failed. Old warnings are a reason of their own with their Stand and keep the lamp from green; an amber lamp with no
+ * warning listed names the weather source that is old, never "warning, 0".
+ */
+function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPart {
   const c = BLOCKS_COPY[lang].place;
-  const mw = BLOCKS_COPY[lang].mw.ampel;
+  const mw = BLOCKS_COPY[lang].mw;
+  const yellow = (text: string, linked: boolean): AmpelReason => ({ html: `<li class="ampel__reason ampel__reason--yellow${linked ? " ampel__reason--in-warnings" : ""}">${linked ? `<a href="#pcard-warnings">${esc(text)}</a>` : esc(text)}</li>`, text });
   const wxLamp = isObj(weather?.data) && isLamp(weather.data["lamp"]) ? weather.data["lamp"] : null;
-  if (wxLamp === null) return { lamp: "amber", reasons: [{ html: `<li class="ampel__reason ampel__reason--yellow">${esc(`${c.title.warnings}: ${c.error}`)}</li>`, text: `${c.title.warnings}: ${c.error}` }] };
-  if (wxLamp === "green") return { lamp: "green", reasons: [] };
-  const n = arr(isObj(weather?.data) ? weather.data["warnings"] : null).length;
-  const count = n === 1 ? c.warnings.countOne : fill(c.warnings.count, { n });
-  return { lamp: wxLamp, reasons: [{ html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]} ampel__reason--in-warnings"><a href="#pcard-warnings"><strong>${esc(mw.why.warning)}</strong> · ${esc(count)}</a></li>`, text: `${mw.why.warning} · ${count}` }] };
+  if (weather === null || wxLamp === null) return { lamp: "amber", reasons: [yellow(`${c.title.warnings}: ${c.error}`, false)] };
+  const old = oldWarningsOf(weather);
+  const n = arr(isObj(weather.data) ? weather.data["warnings"] : null).length;
+  const reasons: AmpelReason[] = [];
+  if (n > 0 && wxLamp !== "green") {
+    const count = n === 1 ? c.warnings.countOne : fill(c.warnings.count, { n });
+    reasons.push({ html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]} ampel__reason--in-warnings"><a href="#pcard-warnings"><strong>${esc(mw.ampel.why.warning)}</strong> · ${esc(count)}</a></li>`, text: `${mw.ampel.why.warning} · ${count}` });
+  }
+  if (old !== null) reasons.push(yellow(oldWarningsReason(lang, old.at, now), true));
+  if (reasons.length === 0 && wxLamp !== "green") {
+    // the warnings are current and none is listed: another weather source keeps the lamp from green (the road forecast)
+    const f = weather.meta.freshness?.find((x) => x.stale === true);
+    const stand = f === undefined || f.dataAsOf === null ? "" : ` · ${fill(mw.page.stand, { t: berlinWhen(lang, new Date(f.dataAsOf), now) })}`;
+    const source = f?.family.startsWith("dwd_road") === true ? mw.cards.kind.roadweather : mw.cards.kind.weather;
+    reasons.push(yellow(f === undefined ? `${source}: ${mw.ampel.sight.word}` : `${source}: ${mw.panels.state.stale}${stand}`, false));
+  }
+  return { lamp: old !== null ? worse("amber", wxLamp) : wxLamp, reasons };
 }
 /** The words of the place Ampel's first reason (the order its list shows them), without markup; none when it has none. */
-export const placeAmpelReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null): string | undefined =>
-  [...roadsAmpel(lang, roads).reasons, ...weatherAmpel(lang, weather).reasons][0]?.text;
+export const placeAmpelReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): string | undefined =>
+  [...roadsAmpel(lang, roads).reasons, ...weatherAmpel(lang, weather, now).reasons][0]?.text;
 const AMPEL_KIND: Readonly<Record<Lamp, string>> = { red: "attention", amber: "info", green: "clear" };
 
 /**
@@ -754,7 +773,7 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const c = BLOCKS_COPY[lang].place;
   const mw = BLOCKS_COPY[lang].mw.ampel;
   const r = roadsAmpel(lang, roads);
-  const x = weatherAmpel(lang, weather);
+  const x = weatherAmpel(lang, weather, now);
   const reasons = [...r.reasons, ...x.reasons];
   const lamp = worse(worse("green", r.lamp), x.lamp);
   const w = LAMP_WORD[lamp];
@@ -911,7 +930,8 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
   // today's page: the road forecast stands in the card on every day, a warning in force or none
   const road = roadForecastHtml(lang, r.data, now);
   // none in force and no forecast: no card; the set's quiet block at its end says so (`quietHtml`)
-  if (rows.length === 0 && road === "") return "";
+  const old = oldWarningsOf(r);
+  if (rows.length === 0 && road === "" && old === null) return "";
   const items = rows.map((w) => {
     const level = num(w["level"]);
     const word = level !== null && String(level) in c.warnings.level ? c.warnings.level[String(level) as keyof typeof c.warnings.level] : "";
@@ -925,7 +945,7 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
   const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
   // the forecast's line is credited beside the warnings' when it is shown (its station catalogue carries the same words, said once)
   const credited = road === "" ? rows : [...(rows.length === 0 ? [] : [{ sourceFamily: "dwd_warnings" }]), { sourceFamily: "dwd_road_forecast" }];
-  return cardHtml(lang, "warnings", c.title.warnings, (rows.length === 0 ? lead(c.warnings.clear) : lead(count) + cardList(items, fold)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
+  return cardHtml(lang, "warnings", c.title.warnings, (rows.length === 0 ? lead(old === null ? c.warnings.clear : oldWarningsText(lang, old.at, now)) : lead(count) + cardList(items, fold)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
 }
 
 const STOP_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
@@ -2026,8 +2046,9 @@ function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, pageSlug
 }
 
 function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
-  // a card is shown or quiet, never both: with the road forecast the warnings card stands and says the all-clear itself
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"]) || r.data["warnings"].length > 0 || roadForecastHtml(lang, r.data, now) !== "") return "";
+  // a card is shown or quiet, never both: with the road forecast the warnings card stands and says the all-clear itself;
+  // with old warnings nothing is clear, and that card says so
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"]) || r.data["warnings"].length > 0 || oldWarningsOf(r) !== null || roadForecastHtml(lang, r.data, now) !== "") return "";
   const c = BLOCKS_COPY[lang].place;
   return (
     `<div class="place__clear"><p class="place__clearlead"><span aria-hidden="true">✓</span> <strong>${esc(c.clearLead)}</strong></p>` +
@@ -2191,7 +2212,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     return foldCard(lang, id, c.title[id], html, outside);
   }).join("");
   return (
-    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, placeAmpelReason(lang, reads.roads, reads.weather), reads.roads, jumps, o.now, reads.at ?? null)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
+    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, placeAmpelReason(lang, reads.roads, reads.weather, o.now), reads.roads, jumps, o.now, reads.at ?? null)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
     ampel +
     (body === "" ? "" : `<div class="place__cards">${body}</div>`) +
     placeZoneHtml(lang, reads, o, page) +
@@ -2318,7 +2339,7 @@ function cardFreshHtml(lang: Lang, id: PlaceCardId, reads: PlaceCardReads, now: 
   };
   const r = read[id];
   // a kept answer past its life says so in the card's body (`staleHtml`), once
-  return r === null || r === undefined || r.stale ? "" : freshHtml(lang, r, now);
+  return r === null || r === undefined || r.stale ? "" : id === "warnings" ? warningsFreshHtml(lang, r, now) : freshHtml(lang, r, now);
 }
 
 /** A card with its sign at the end of its head, after the chip; "" stays "". */

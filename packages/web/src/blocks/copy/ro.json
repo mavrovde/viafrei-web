@@ -307,6 +307,7 @@
         "away": "la {km}"
       },
       "sight": {
+        "word": "Vizibilitate limitată",
         "autobahnStale": "Vizibilitate limitată: mesajele Autobahn GmbH pot fi depășite (la {t})",
         "autobahnMissing": "Vizibilitate limitată: mesajele Autobahn GmbH nu pot fi citite acum"
       }

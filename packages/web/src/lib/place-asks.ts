@@ -24,7 +24,7 @@
  * (`readPlaceAsks`) and said by the same sentences, credited through the register as the MCP's are.
  */
 import type { ApiCache } from "../api/cache.js";
-import { atOf, readBlock, type BlockRead } from "../blocks/common.js";
+import { atOf, oldWarningsOf, readBlock, type BlockRead } from "../blocks/common.js";
 import { standOf } from "../home/germany-now.js";
 import { placeParam, type PlaceCardReads } from "../blocks/place-cards.js";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
@@ -124,6 +124,8 @@ export function weatherAsk(r: BlockRead | null): AskEntry | null {
   const warnings = rowsOf(r.data["warnings"]);
   // the sentence is our summary of the DWD's warnings: the road-weather families are no source of it (data-steward C1)
   const families = r.meta.attribution.map((a) => a.family).filter((f) => registerIdOf(f) !== "dwd_road");
+  // old warnings and none listed: no "none in force" is said of them
+  if (warnings.length === 0 && oldWarningsOf(r) !== null) return null;
   if (warnings.length === 0) return entryOf("weather", "check_weather_warnings", r, { variant: "none", values: { hours: WEATHER_LOOKAHEAD_H }, names: {} }, families, true);
   const level = Math.max(...warnings.map((w) => num(w["level"]) ?? 0));
   const event = name(warnings.find((w) => num(w["level"]) === level)?.["event"]);

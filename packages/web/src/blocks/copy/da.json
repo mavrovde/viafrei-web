@@ -297,6 +297,7 @@
         "away": "{km} væk"
       },
       "sight": {
+        "word": "Begrænset sigt",
         "autobahnStale": "Begrænset sigt: meldingerne fra Autobahn GmbH er måske forældede (pr. {t})",
         "autobahnMissing": "Begrænset sigt: meldingerne fra Autobahn GmbH kan ikke læses lige nu"
       }

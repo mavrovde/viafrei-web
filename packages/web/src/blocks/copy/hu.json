@@ -297,6 +297,7 @@
         "away": "{km} távolságra"
       },
       "sight": {
+        "word": "Korlátozott rálátás",
         "autobahnStale": "Korlátozott rálátás: az Autobahn GmbH bejelentései elavultak lehetnek (állapot: {t})",
         "autobahnMissing": "Korlátozott rálátás: az Autobahn GmbH bejelentései most nem olvashatók"
       }

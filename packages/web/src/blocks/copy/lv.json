@@ -307,6 +307,7 @@
         "away": "{km} attālumā"
       },
       "sight": {
+        "word": "Ierobežota redzamība",
         "autobahnStale": "Ierobežota redzamība: Autobahn GmbH ziņojumi var būt novecojuši (dati uz: {t})",
         "autobahnMissing": "Ierobežota redzamība: Autobahn GmbH ziņojumus pašlaik nevar nolasīt"
       }

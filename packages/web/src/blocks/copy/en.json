@@ -297,6 +297,7 @@
         "away": "{km} away"
       },
       "sight": {
+        "word": "Limited sight",
         "autobahnStale": "Limited sight: the Autobahn GmbH reports may be out of date (as of {t})",
         "autobahnMissing": "Limited sight: the Autobahn GmbH reports cannot be read right now"
       }

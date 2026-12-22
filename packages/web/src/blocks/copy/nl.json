@@ -297,6 +297,7 @@
         "away": "op {km}"
       },
       "sight": {
+        "word": "Beperkt zicht",
         "autobahnStale": "Beperkt zicht: de meldingen van Autobahn GmbH zijn mogelijk verouderd (stand {t})",
         "autobahnMissing": "Beperkt zicht: de meldingen van Autobahn GmbH zijn nu niet leesbaar"
       }

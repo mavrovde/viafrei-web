@@ -27,14 +27,14 @@ import type { Lang } from "../site/pages.js";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
-import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditsOf, DWD_WARNINGS_FAMILY, oldWarningsOf, oldWarningsReason, oldWarningsText, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { NO_CHARGING_FILTER, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { directionHtml, entryHtml, footnoteHtml, sourceNames, whereHtml, type Situation } from "./entry.js";
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
-import { cardHtml, freshHtml, layoutCardsHtml, listHtml, type CardRetry } from "./motorway-card.js";
+import { cardHtml, freshHtml, layoutCardsHtml, listHtml, warningsFreshHtml, type CardRetry } from "./motorway-card.js";
 import { CARD_RETRY_WAITS_MS, motorwayRetryHref, type CardRetryKind } from "../lib/motorway-retry-href.js";
 import { MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditionsPages, wholeListEndsAt, type ChargingAsk } from "./motorway-pager.js";
 import { CUT_CARD_CLASS, pageCard, wholeListLink, type CardPaging } from "./motorway-card-pager.js";
@@ -84,6 +84,8 @@ type Conditions = {
   /** The Stand of each attributed source family (viafrei-api's `sourceStamps`); the Autobahn GmbH's dates a quiet road. */
   readonly sourceStamps?: readonly SourceStamp[];
   readonly lampReasons: readonly LampReason[];
+  /** The sources the lamp read, by group, each fresh or not (viafrei-api's `sight`); any not fresh is the `limited_sight` reason. */
+  readonly sight?: readonly { readonly group: string; readonly state: string }[];
   readonly situations: readonly (Situation & { readonly kind: string })[];
   readonly roadWide: { readonly jams: number; readonly warnings: number; readonly closures: number; readonly roadworks: number } | null;
   readonly roadStatus: { readonly windowEnd: string | null; readonly items: readonly RoadStatusItem[] } | null;
@@ -116,7 +118,7 @@ const LAMP_WORD = { red: "red", amber: "yellow", green: "green" } as const;
 const LAMP_CARD = { red: "attention", amber: "info", green: "clear" } as const;
 
 /** The Ampel's reason codes in the main app's words (`why`); a code with none reads as a warning, never dropped. */
-const WHY: Readonly<Record<string, string>> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", limited_sight: "warning", weather_warning: "warning" };
+const WHY: Readonly<Record<string, string>> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", weather_warning: "warning" };
 /** Where a reason's rows are on the page. */
 const WHY_CARD: Readonly<Record<string, string>> = { road_closed: "#mwk-closures", ramp_closed: "#mwk-closures", jam: "#mwk-jams", narrowing: "#mwk-roadworks", weather_warning: "#mwk-weather" };
 
@@ -190,6 +192,16 @@ function sightTextOf(lang: Lang, sight: AutobahnSight | null, now: Date): string
   return sight.state === "stale" ? fill(c.autobahnStale, { t: berlinWhen(lang, sight.at, now) }) : c.autobahnMissing;
 }
 
+/** The DWD warnings' part of the road's limited sight: old (with the last good check) or missing; null when current or not said. */
+function weatherSightOf(lang: Lang, d: Conditions, now: Date): string | null {
+  const w = arr(d.sight).find((x) => isObj(x) && x["group"] === "weather" && x["state"] !== "fresh");
+  if (!isObj(w)) return null;
+  const c = BLOCKS_COPY[lang].mw;
+  if (w["state"] !== "stale") return `${c.cards.kind.weather}: ${c.ampel.sight.word}`;
+  const at = arr(d.sourceStamps).filter(isObj).find((s) => s["family"] === DWD_WARNINGS_FAMILY)?.["lastCheckedAt"];
+  return oldWarningsReason(lang, typeof at === "string" ? new Date(at) : null, now);
+}
+
 /** The Ampel: the road's lamp, its reasons grouped by code (the API counts them), the scope line. */
 export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead, now: Date, scope: "road" | "choice" = "road", sight: AutobahnSight | null = null): string {
   const c = BLOCKS_COPY[lang].mw.ampel;
@@ -198,13 +210,22 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
   const w = LAMP_WORD[lamp];
   const sightText = sightTextOf(lang, sight, now);
   type Row = { readonly lamp: Lamp; readonly html: string; readonly head: string };
+  const weatherSight = weatherSightOf(lang, d, now);
+  // the weather's own sight reason stands for the group it names; the plain word for the other sources, if any
+  const onlyWeather = weatherSight !== null && arr(d.sight).every((x) => !isObj(x) || x["state"] === "fresh" || x["group"] === "weather");
   const rows: Row[] = d.lampReasons
     .filter((x) => x.count > 0)
-    .map((x) => {
+    .flatMap((x): Row[] => {
+      if (x.reason === "limited_sight") {
+        // a source out of sight is no warning, and its count is of sources, not of reports
+        const word = `<strong>${esc(c.sight.word)}</strong>`;
+        const weather: Row[] = weatherSight === null ? [] : [{ lamp: x.lamp, head: esc(weatherSight), html: `<a href="#mwk-weather">${esc(weatherSight)}</a>` }];
+        return onlyWeather ? weather : [...weather, { lamp: x.lamp, head: word, html: word }];
+      }
       const what = `<strong>${esc(c.why[(WHY[x.reason] ?? "warning") as keyof typeof c.why])}</strong>`;
       const word = `${what} · ${esc(fill(c.grouped, { n: x.count }))}`;
       const to = WHY_CARD[x.reason];
-      return { lamp: x.lamp, head: what, html: to === undefined ? word : `<a href="${to}">${word}</a>` };
+      return [{ lamp: x.lamp, head: what, html: to === undefined ? word : `<a href="${to}">${word}</a>` }];
     });
   // the sight reason stands after the red reasons and before the yellow ones (today's order by lamp)
   if (sightText !== null) rows.splice(rows.filter((x) => x.lamp === "red").length, 0, { lamp: "amber", head: esc(sightText), html: esc(sightText) });
@@ -512,7 +533,10 @@ export function warningsOf(data: unknown): readonly Warning[] | null {
 export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const c = BLOCKS_COPY[lang].mw;
   const rows = r === null ? null : warningsOf(r.data);
-  if (r === null || rows === null) return cardHtml(lang, "weather", c.cards.kind.weather, null, r === null ? "" : freshHtml(lang, r, now), `<p class="motorway__error">${esc(c.weather.error)}</p>`);
+  if (r === null || rows === null) return cardHtml(lang, "weather", c.cards.kind.weather, null, r === null ? "" : warningsFreshHtml(lang, r, now), `<p class="motorway__error">${esc(c.weather.error)}</p>`);
+  // old warnings and none listed: no "none", and no count, so the card is never laid among the quiet ones
+  const old = oldWarningsOf(r);
+  if (rows.length === 0 && old !== null) return cardHtml(lang, "weather", c.cards.kind.weather, null, warningsFreshHtml(lang, r, now), `<p class="pcard__note">${esc(oldWarningsText(lang, old.at, now))}</p>`);
   const body =
     rows.length === 0
       ? `<p class="pcard__note">${esc(c.weather.none)}</p>`
@@ -525,7 +549,7 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
             return `<li id="mw-w${String(i)}"><span class="pcard__official" lang="de">${esc(w.headline)}</span>${level === "" ? "" : ` · <strong>${esc(level)}</strong>`}${until}${stretch}${more}</li>`;
           })
           .join("")}</ul>`;
-  return cardHtml(lang, "weather", c.cards.kind.weather, rows.length, freshHtml(lang, r, now), body);
+  return cardHtml(lang, "weather", c.cards.kind.weather, rows.length, warningsFreshHtml(lang, r, now), body);
 }
 
 /**

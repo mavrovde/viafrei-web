@@ -307,6 +307,7 @@
         "away": "udaljeno {km}"
       },
       "sight": {
+        "word": "Ograničen pregled",
         "autobahnStale": "Ograničen pregled: obavijesti Autobahn GmbH možda su zastarjele (stanje {t})",
         "autobahnMissing": "Ograničen pregled: obavijesti Autobahn GmbH trenutačno nisu čitljive"
       }

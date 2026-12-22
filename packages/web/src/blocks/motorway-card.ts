@@ -7,7 +7,7 @@
  */
 import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, foldLongCredits, showLabel, type BlockRead } from "./common.js";
+import { berlinWhen, DWD_WARNINGS_FAMILY, foldLongCredits, oldWarningsOf, showLabel, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { t } from "../i18n/index.js";
 import { standOf } from "../home/germany-now.js";
@@ -31,6 +31,16 @@ export function freshHtml(lang: Lang, r: BlockRead, now: Date, family?: string):
   // #986 (lost in the API move, rebuilt from the read's own time): the sign's shape from the page's sprite, and the empty
   // `.fresh__age` the page's script fills with the relative age ("vor 3 Min.") and keeps current
   return `<span class="fresh fresh--${state}">${freshIcon(state)}<span class="fresh__w">${esc(c.panels.state[state])}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time><span class="fresh__age"></span></span>`;
+}
+
+/**
+ * The freshness sign of a warnings card: that of the DWD's warnings when they are old (another weather source of the
+ * answer may be current), none when they are old and no instant is known (the card's sentence says it), else the answer's.
+ */
+export function warningsFreshHtml(lang: Lang, r: BlockRead, now: Date): string {
+  const old = oldWarningsOf(r);
+  if (old === null) return freshHtml(lang, r, now);
+  return old.at === null ? "" : freshHtml(lang, r, now, DWD_WARNINGS_FAMILY);
 }
 
 /**

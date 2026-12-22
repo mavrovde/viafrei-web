@@ -297,6 +297,7 @@
         "away": "a {km}"
       },
       "sight": {
+        "word": "Visibilidade limitada",
         "autobahnStale": "Visibilidade limitada: as ocorrências da Autobahn GmbH podem estar desatualizadas (dados das {t})",
         "autobahnMissing": "Visibilidade limitada: as ocorrências da Autobahn GmbH não estão legíveis neste momento"
       }

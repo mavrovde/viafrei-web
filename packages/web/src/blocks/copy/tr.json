@@ -297,6 +297,7 @@
         "away": "{km} uzakta"
       },
       "sight": {
+        "word": "Görüş kısıtlı",
         "autobahnStale": "Görüş kısıtlı: Autobahn GmbH bildirimleri güncel olmayabilir ({t} itibarıyla)",
         "autobahnMissing": "Görüş kısıtlı: Autobahn GmbH bildirimleri şu anda okunamıyor"
       }

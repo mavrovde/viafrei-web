@@ -28,7 +28,7 @@ import { motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { STATES, statePath } from "../site/states.js";
-import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditsOf, oldWarningsOf, oldWarningsText, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
@@ -255,7 +255,7 @@ export function stateFirstHtml(lang: Lang, code: string, reads: StateReads, now:
   const jumps: JumpLink[] = [
     { target: "state-traffic", label: raw(esc(t.roads)), count: counts === null ? null : total(counts) },
     { target: "state-rail", label: raw(esc(t.rail)), count: null },
-    { target: "state-weather", label: raw(esc(t.weather)), count: warns === null ? null : warns.length },
+    { target: "state-weather", label: raw(esc(t.weather)), count: warns === null || (warns.length === 0 && reads.weather !== null && oldWarningsOf(reads.weather) !== null) ? null : warns.length },
     { target: "state-cities", label: raw(esc(t.cities)), count: cities },
     { target: "state-facts", label: raw(esc(t.facts)), count: null },
   ];
@@ -477,12 +477,15 @@ export function railCard(lang: Lang, code: string, reads: StateReads, now: Date)
 }
 
 /** The DWD warnings in force in the Land, highest level first; none, stale and failed each said as itself. */
-export function weatherCard(lang: Lang, code: string, r: BlockRead | null): string {
+export function weatherCard(lang: Lang, code: string, r: BlockRead | null, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const head = `<section class="statepage__card" id="state-weather"><h2>${esc(t.weather)}</h2>`;
   const rows = warningsOf(r);
   if (r === null || rows === null) return `${head}<p class="statepage__failed">${esc(t.weatherFailed)}</p></section>`;
-  if (r.stale) return `${head}<p class="statepage__failed">${esc(t.weatherStale)}</p></section>`;
+  const old = oldWarningsOf(r);
+  const oldLine = old === null ? "" : `<p class="statepage__failed">${esc(oldWarningsText(lang, old.at, now))}</p>`;
+  // a kept copy past its life lists nothing; warnings the API itself calls old stand under the sentence that says so
+  if (r.stale || (old !== null && rows.length === 0)) return `${head}${oldLine}</section>`;
   if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.weatherNone, { land: nameSpan(landName(lang, code)) })}</p>${foot(lang, r, null)}</section>`;
   const items = [...rows]
     .sort((a, b) => b.level - a.level)
@@ -490,7 +493,7 @@ export function weatherCard(lang: Lang, code: string, r: BlockRead | null): stri
       const event = lang === "de" && x.event !== null ? `<span lang="de">${esc(x.event)}</span> · ` : "";
       return `<li class="statepage__warn statepage__warn--${String(Math.min(4, x.level))}">${event}${esc(fill(t.weatherRow, { level: x.level, n: x.cells }))}</li>`;
     });
-  return `${head}<ul class="statepage__warnings">${items.join("")}</ul>${foot(lang, r, null)}</section>`;
+  return `${head}${oldLine}<ul class="statepage__warnings">${items.join("")}</ul>${foot(lang, r, null)}</section>`;
 }
 
 /** Charging, parking and lorries: where they stand instead (no figure per Land). */
@@ -595,7 +598,7 @@ export function renderStateFragment(lang: Lang, slug: string, code: string, read
     stateMapCard(lang, code, reads) +
     trafficCard(lang, code, reads, now) +
     railCard(lang, code, reads, now) +
-    weatherCard(lang, code, reads.weather) +
+    weatherCard(lang, code, reads.weather, now) +
     elsewhereCard(lang) +
     fuelCard(lang) +
     citiesCard(lang, reads.facts) +

@@ -317,6 +317,7 @@
         "away": "vo vzdialenosti {km}"
       },
       "sight": {
+        "word": "Obmedzený výhľad",
         "autobahnStale": "Obmedzený výhľad: hlásenia Autobahn GmbH môžu byť zastarané (stav {t})",
         "autobahnMissing": "Obmedzený výhľad: hlásenia Autobahn GmbH sa teraz nedajú načítať"
       }

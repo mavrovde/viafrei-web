@@ -316,7 +316,7 @@ describe("the Land page from the API", () => {
     expect(one(first3(html), ".statusline").attrs["class"]).toBe("statusline statusline--unknown");
     expect(text(one(first3(html), ".statusline__text"))).toBe(`${PAGE_HEAD_COPY.de.stale} · Stand 19:43`);
     expect(all(first3(html), ".topitems__row")).toEqual([]);
-    expect(text(one(card(html, "weather"), ".statepage__failed"))).toBe(BLOCKS_COPY.de.state.weatherStale);
+    expect(text(one(card(html, "weather"), ".statepage__failed"))).toMatch(new RegExp(`^${BLOCKS_COPY.de.state.weatherStale} \\(Stand .+\\)$`, "u"));
     // the counts are still the counts the answer gave, with their Stand
     expect(text(one(card(html, "traffic"), ".statepage__counts"))).toMatch(/^Vollsperrungen: 71/u);
   });

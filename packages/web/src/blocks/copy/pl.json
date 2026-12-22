@@ -317,6 +317,7 @@
         "away": "{km} stąd"
       },
       "sight": {
+        "word": "Ograniczona widoczność",
         "autobahnStale": "Ograniczona widoczność: komunikaty Autobahn GmbH mogą być nieaktualne (stan {t})",
         "autobahnMissing": "Ograniczona widoczność: komunikaty Autobahn GmbH są chwilowo nieczytelne"
       }

@@ -652,11 +652,13 @@ export function aroundAmpelHtml(lang: Lang, a: Around, dir: Sense | null, now: D
   const c = BLOCKS_COPY[lang].mw.ampel;
   const word = { red: "red", amber: "yellow", green: "green" } as const;
   const card = { red: "attention", amber: "info", green: "clear" } as const;
-  const why: Readonly<Record<string, string>> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", limited_sight: "warning", weather_warning: "warning" };
+  const why: Readonly<Record<string, string>> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", weather_warning: "warning" };
   const w = word[a.lamp.lamp];
   const rows = a.lamp.reasons
     .filter((x) => x.count > 0)
     .map((x) => {
+      // a source out of sight is no warning, and its count is of sources, not of reports
+      if (x.reason === "limited_sight") return { lamp: x.lamp, head: `<strong>${esc(c.sight.word)}</strong>`, html: `<strong>${esc(c.sight.word)}</strong>` };
       const what = `<strong>${esc(c.why[(why[x.reason] ?? "warning") as keyof typeof c.why])}</strong>`;
       const first = a.items.findIndex((i) => reasonOf(i) === x.reason);
       const text = `${what} · ${esc(fill(c.grouped, { n: x.count }))}`;

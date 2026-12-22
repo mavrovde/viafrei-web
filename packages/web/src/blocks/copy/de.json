@@ -297,6 +297,7 @@
         "away": "{km} entfernt"
       },
       "sight": {
+        "word": "Sicht eingeschränkt",
         "autobahnStale": "Sicht eingeschränkt: Meldungen der Autobahn GmbH möglicherweise veraltet (Stand {t})",
         "autobahnMissing": "Sicht eingeschränkt: Meldungen der Autobahn GmbH derzeit nicht lesbar"
       }

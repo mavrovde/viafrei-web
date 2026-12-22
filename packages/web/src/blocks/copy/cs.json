@@ -308,6 +308,7 @@
         "away": "{km} odsud"
       },
       "sight": {
+        "word": "Omezený přehled",
         "autobahnStale": "Omezený přehled: hlášení Autobahn GmbH mohou být zastaralá (stav {t})",
         "autobahnMissing": "Omezený přehled: hlášení Autobahn GmbH teď nelze načíst"
       }

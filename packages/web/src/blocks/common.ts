@@ -101,6 +101,33 @@ export function berlinWhenDay(lang: Lang, d: Date, now: Date): string {
   return `${word}, ${dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(d)}`;
 }
 
+/** The source family of the DWD's official warnings: what "no warning" rests on. */
+export const DWD_WARNINGS_FAMILY = "dwd_warnings";
+
+/**
+ * Whether an answer's DWD warnings are old, and since when (null when no instant is known): the API calls the family
+ * stale in its freshness, or the answer is the site's own copy kept past its life. Null for current warnings. An answer
+ * with old warnings and none listed is no "no warning": nobody knows whether one applies.
+ */
+export function oldWarningsOf(r: BlockRead): { readonly at: Date | null } | null {
+  const f = r.meta.freshness?.find((x) => x.family === DWD_WARNINGS_FAMILY);
+  if (f?.stale !== true && !r.stale) return null;
+  const at = f === undefined ? r.meta.generatedAt : f.dataAsOf;
+  return { at: at === null || Number.isNaN(Date.parse(at)) ? null : new Date(at) };
+}
+
+/** The sentence a card with old DWD warnings says in place of "no warning": whether one applies is unknown, and the data's Stand. */
+export function oldWarningsText(lang: Lang, at: Date | null, now: Date): string {
+  const c = BLOCKS_COPY[lang];
+  return at === null ? c.state.weatherStale : `${c.state.weatherStale} (${fill(c.mw.page.stand, { t: berlinWhen(lang, at, now) })})`;
+}
+
+/** An Ampel's reason for old DWD warnings: the source, that it is old, and since when; never the word for a warning. */
+export function oldWarningsReason(lang: Lang, at: Date | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].mw;
+  return `${c.cards.kind.weather}: ${c.panels.state.stale}${at === null ? "" : ` · ${fill(c.page.stand, { t: berlinWhen(lang, at, now) })}`}`;
+}
+
 /** The context the home's credit lines are written in (`tiles-render.ts`), for a block's answer. */
 export const contextOf = (lang: Lang, r: BlockRead): RenderContext => ({ lang, meta: r.meta, heldS: Math.floor(r.heldMs / 1000) });
 

@@ -297,6 +297,7 @@
         "away": "a {km}"
       },
       "sight": {
+        "word": "Visibilità limitata",
         "autobahnStale": "Visibilità limitata: le segnalazioni della Autobahn GmbH potrebbero non essere aggiornate (aggiornato alle {t})",
         "autobahnMissing": "Visibilità limitata: le segnalazioni della Autobahn GmbH al momento non sono leggibili"
       }

@@ -317,6 +317,7 @@
         "away": "už {km}"
       },
       "sight": {
+        "word": "Ribotas matomumas",
         "autobahnStale": "Ribotas matomumas: Autobahn GmbH pranešimai gali būti pasenę (duomenys: {t})",
         "autobahnMissing": "Ribotas matomumas: Autobahn GmbH pranešimų šiuo metu nuskaityti negalima"
       }
