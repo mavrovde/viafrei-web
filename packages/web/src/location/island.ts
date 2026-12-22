@@ -999,6 +999,9 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
     const det = e?.detail;
     if (det === null || det === undefined || det.id !== "place-cards" || typeof det.label !== "string" || det.label === "") return;
     if (isKey(det.key)) shown = det.key;
+    // #1187: on a place's own page the pill is the visitor's place (or none), never the page's: the page's late cards
+    // arriving (prod 2026-12-22: three place pages in four) are the page's own place and rename nothing
+    if (onPage) return;
     if (pending) {
       // The held server cards were filled: the pill they come back with names them.
       held.label = det.label;

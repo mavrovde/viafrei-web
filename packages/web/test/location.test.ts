@@ -763,6 +763,14 @@ describe("the island, as shipped (src/location/island.ts → the page's inline s
     // #1153: the header's line says a place is stored (Nürnberg) — shown while one is, on every page
     expect(f.els["place-kept"]?.attrs["hidden"]).toBeUndefined();
   });
+  it("#1187 with late cards (prod 2026-12-22): the page's own cards arriving through the filler never rename the visitor's pill", async () => {
+    const f = fakeWindow({ permission: "prompt", stored: { "viafrei.place": { at: "ags:09564000", label: "Nürnberg", how: "manual" } } });
+    await run(f, cfg({ source: "page", at: "ags:05315000", label: "Köln" }));
+    expect(f.els["place-pill-label"]?.textContent).toBe("Nürnberg");
+    for (const l of f.docListeners["vf:filled"] ?? []) l({ detail: { id: "place-cards", label: "Köln", key: "ags:05315000", slug: "koeln" } });
+    expect(f.els["place-pill-label"]?.textContent).toBe("Nürnberg");
+    expect(f.writes).toEqual([]);
+  });
   it("#1153: with nothing stored, a place page shows no 'remembered' line", async () => {
     const f = fakeWindow({ permission: "prompt" });
     await run(f, cfg({ source: "page", at: "ags:05315000", label: "Köln" }));
