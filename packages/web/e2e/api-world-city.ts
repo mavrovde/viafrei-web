@@ -7,6 +7,9 @@
  *
  * The examples lie at one point and one instant: their points move with the town's, their instants with the read, by
  * whole quarter hours (a count's interval stays one, and two reads within a quarter hour are the same answer).
+ * The page's clock is the newest answer it reads, and the world's other cards were recorded on one day: the examples are
+ * answered no earlier than those, or a gate whose own clock stands before that day (the visual gate's) would be shown
+ * departures that have left.
  * `mode` "fail": the three cards could not be read (their 503 inside the bundle's 200).
  */
 import EXAMPLES from "../test/fixtures/api-city-examples.json" with { type: "json" };
@@ -18,6 +21,18 @@ type Envelope = { data?: unknown; meta?: Obj };
 type Card = { readonly status: number; readonly answer: unknown };
 
 export const CITY_SLUG = CITY_TOWN.slug;
+/** What the town's page shows of the four: each block's head and how many rows its example holds, and a forecast on each park-and-ride row. */
+export const CITY_BLOCKS = [
+  { card: "roads", id: "pcard-city-traffic", rows: 2 },
+  { card: "roads", id: "pcard-city-counts", rows: 1 },
+  { card: "roads", id: "pcard-context-detour", rows: 1 },
+  { card: "roads", id: "pcard-context-winter_service", rows: 2 },
+  { card: "roads", id: "pcard-context-cameras", rows: 1 },
+  { card: "stations", id: "pcard-coaches", rows: 3 },
+] as const;
+export const CITY_FORECAST = "#pcard-parking li [data-forecast]";
+/** The rows of a block, by the head its list is named by. */
+export const cityRows = (b: { readonly card: string; readonly id: string }): string => `#pcard-${b.card} ul[aria-labelledby="${b.id}"] > li`;
 const QUARTER_MS = 900_000;
 const DAY_MS = 86_400_000;
 /** The point the examples were asked at. */
@@ -86,11 +101,21 @@ function withForecast(card: unknown, now: number): unknown {
 
 const FAILED: Card = { status: 503, answer: { type: "about:blank", title: "unavailable", status: 503 } };
 
+/** The page's clock over this bundle: the newest of its answers, or `clock` where that is later. */
+function pageClock(cards: Obj, clock: number): number {
+  const made = Object.values(cards).flatMap((c) => {
+    const meta = isObj(c) && isObj(c["answer"]) ? (c["answer"] as Envelope).meta : undefined;
+    const at = Date.parse(String(meta?.["generatedAt"]));
+    return Number.isFinite(at) ? [at] : [];
+  });
+  return Math.max(clock, ...made);
+}
+
 /** The bundle as it is, or the town's with its surroundings blocks. */
-export function withCityCards(body: Envelope, path: string, q: URLSearchParams, mode: CityMode): Envelope {
+export function withCityCards(body: Envelope, path: string, q: URLSearchParams, mode: CityMode, clock: number = Date.now()): Envelope {
   if (path !== "/v1/place-cards" || q.get("place") !== CITY_SLUG || !isObj(body.data)) return body;
   if (mode === "fail") return { ...body, data: { ...body.data, cityTraffic: FAILED, roadContext: FAILED, coaches: FAILED } };
-  const now = Date.now();
+  const now = pageClock(body.data, clock);
   return {
     ...body,
     data: { ...body.data, parking: withForecast(body.data["parking"], now), cityTraffic: exampleAt(EXAMPLES.listCityTraffic, now), roadContext: exampleAt(EXAMPLES.listRoadContext, now), coaches: exampleAt(EXAMPLES.listCoachDepartures, now) },

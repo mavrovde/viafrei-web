@@ -1535,8 +1535,17 @@
       },
       "counts": {
         "head": "Uzskaitītā satiksme tuvumā",
-        "total": "mehāniskie transportlīdzekļi: {n}",
-        "heavy": "no tiem smagie transportlīdzekļi: {n}",
+        "total": {
+          "zero": "{n} transportlīdzekļu",
+          "one": "{n} transportlīdzeklis",
+          "other": "{n} transportlīdzekļi"
+        },
+        "during": "{v} {i} laikā",
+        "heavy": {
+          "zero": "no tiem smagie: {n}",
+          "one": "no tiem smagie: {n}",
+          "other": "no tiem smagie: {n}"
+        },
         "noTotal": "nav kopsummas (ne visi virzieni uzskaitīti)",
         "noCount": "nav pašreizējas uzskaites",
         "byDirection": "pa virzieniem",
@@ -1551,7 +1560,7 @@
         "noValue": "šai stundai vērtības nav",
         "little": "pārāk maz salīdzināmu dienu parastajai vērtībai",
         "old": "pēdējā parastā vērtība ir pārāk veca salīdzināšanai",
-        "share": "{p} no parastās vērtības",
+        "share": "{p} no parastās vērtības ({u})",
         "median": "Parastā vērtība ir mediāna tajā pašā laikā iepriekšējās tāda paša veida dienās.",
         "compass": {
           "north": "ziemeļi",
@@ -1575,6 +1584,53 @@
           "motorway_detour": "Norādītie automaģistrāļu apbraucamie ceļi tuvumā (zīmes 460/455)",
           "signal_installation": "Luksoforu iekārtas tuvumā",
           "traffic_signal": "Luksofori tuvumā"
+        },
+        "near": {
+          "border_crossing": {
+            "zero": "{n} robežšķērsošanas vietu {d} rādiusā",
+            "one": "{n} robežšķērsošanas vieta {d} rādiusā",
+            "other": "{n} robežšķērsošanas vietas {d} rādiusā"
+          },
+          "winter_service": {
+            "zero": "{n} ielu ar ziemas uzturēšanu {d} rādiusā",
+            "one": "{n} iela ar ziemas uzturēšanu {d} rādiusā",
+            "other": "{n} ielas ar ziemas uzturēšanu {d} rādiusā"
+          },
+          "pedestrian_zone_access": {
+            "zero": "{n} iebrauktuvju gājēju zonā {d} rādiusā",
+            "one": "{n} iebrauktuve gājēju zonā {d} rādiusā",
+            "other": "{n} iebrauktuves gājēju zonā {d} rādiusā"
+          },
+          "detour": {
+            "zero": "{n} apbraucamo maršrutu {d} rādiusā",
+            "one": "{n} apbraucamais maršruts {d} rādiusā",
+            "other": "{n} apbraucamie maršruti {d} rādiusā"
+          },
+          "loading_zone": {
+            "zero": "{n} iekraušanas un piegādes vietu {d} rādiusā",
+            "one": "{n} iekraušanas un piegādes vieta {d} rādiusā",
+            "other": "{n} iekraušanas un piegādes vietas {d} rādiusā"
+          },
+          "motorway_detour": {
+            "zero": "{n} norādītu automaģistrāļu apbraucamo ceļu {d} rādiusā (zīmes 460/455)",
+            "one": "{n} norādīts automaģistrāles apbraucamais ceļš {d} rādiusā (zīmes 460/455)",
+            "other": "{n} norādīti automaģistrāļu apbraucamie ceļi {d} rādiusā (zīmes 460/455)"
+          },
+          "signal_installation": {
+            "zero": "{n} luksoforu iekārtu {d} rādiusā",
+            "one": "{n} luksoforu iekārta {d} rādiusā",
+            "other": "{n} luksoforu iekārtas {d} rādiusā"
+          },
+          "traffic_signal": {
+            "zero": "{n} luksoforu {d} rādiusā",
+            "one": "{n} luksofors {d} rādiusā",
+            "other": "{n} luksofori {d} rādiusā"
+          },
+          "cameras": {
+            "zero": "{n} satiksmes kameru {d} rādiusā",
+            "one": "{n} satiksmes kamera {d} rādiusā",
+            "other": "{n} satiksmes kameras {d} rādiusā"
+          }
         },
         "cameras": "Satiksmes kameras tuvumā",
         "ferry": "prāmis",

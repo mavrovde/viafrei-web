@@ -1535,8 +1535,17 @@
       },
       "counts": {
         "head": "Izbrojen promet u blizini",
-        "total": "motornih vozila: {n}",
-        "heavy": "od toga teških vozila: {n}",
+        "total": {
+          "one": "{n} vozilo",
+          "few": "{n} vozila",
+          "other": "{n} vozila"
+        },
+        "during": "{v} u {i}",
+        "heavy": {
+          "one": "od toga teških: {n}",
+          "few": "od toga teških: {n}",
+          "other": "od toga teških: {n}"
+        },
         "noTotal": "nema ukupnog zbroja (nije izbrojen svaki smjer)",
         "noCount": "nema trenutačnog brojanja",
         "byDirection": "po smjeru",
@@ -1551,7 +1560,7 @@
         "noValue": "nema vrijednosti za ovaj sat",
         "little": "premalo usporedivih dana za uobičajenu vrijednost",
         "old": "posljednja uobičajena vrijednost prestara je za usporedbu",
-        "share": "{p} uobičajene vrijednosti",
+        "share": "{p} uobičajene vrijednosti ({u})",
         "median": "Uobičajena vrijednost je medijan u isto vrijeme prijašnjih dana iste vrste.",
         "compass": {
           "north": "sjever",
@@ -1575,6 +1584,53 @@
           "motorway_detour": "Obilaznice za promet s autoceste u blizini (znakovi 460/455)",
           "signal_installation": "Semaforske instalacije u blizini",
           "traffic_signal": "Semafori u blizini"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} granični prijelaz u krugu od {d}",
+            "few": "{n} granična prijelaza u krugu od {d}",
+            "other": "{n} graničnih prijelaza u krugu od {d}"
+          },
+          "winter_service": {
+            "one": "{n} ulica sa zimskom službom u krugu od {d}",
+            "few": "{n} ulice sa zimskom službom u krugu od {d}",
+            "other": "{n} ulica sa zimskom službom u krugu od {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} ulaz u pješačku zonu u krugu od {d}",
+            "few": "{n} ulaza u pješačku zonu u krugu od {d}",
+            "other": "{n} ulaza u pješačku zonu u krugu od {d}"
+          },
+          "detour": {
+            "one": "{n} obilaznica u krugu od {d}",
+            "few": "{n} obilaznice u krugu od {d}",
+            "other": "{n} obilaznica u krugu od {d}"
+          },
+          "loading_zone": {
+            "one": "{n} zona za utovar i dostavu u krugu od {d}",
+            "few": "{n} zone za utovar i dostavu u krugu od {d}",
+            "other": "{n} zona za utovar i dostavu u krugu od {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} obilaznica za promet s autoceste u krugu od {d} (znakovi 460/455)",
+            "few": "{n} obilaznice za promet s autoceste u krugu od {d} (znakovi 460/455)",
+            "other": "{n} obilaznica za promet s autoceste u krugu od {d} (znakovi 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} semaforska instalacija u krugu od {d}",
+            "few": "{n} semaforske instalacije u krugu od {d}",
+            "other": "{n} semaforskih instalacija u krugu od {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} semafor u krugu od {d}",
+            "few": "{n} semafora u krugu od {d}",
+            "other": "{n} semafora u krugu od {d}"
+          },
+          "cameras": {
+            "one": "{n} prometna kamera u krugu od {d}",
+            "few": "{n} prometne kamere u krugu od {d}",
+            "other": "{n} prometnih kamera u krugu od {d}"
+          }
         },
         "cameras": "Prometne kamere u blizini",
         "ferry": "trajekt",

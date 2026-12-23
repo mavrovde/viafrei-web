@@ -3,7 +3,8 @@
  * the one place the API stand-in answers them for (`api-world-city.ts`):
  *  1  every block's first page of rows is in view with no click, no fold around it, at a phone's and a desktop's width,
  *     and the page does not scroll sideways;
- *  2  a read that failed shows its own error line in its card, in view, beside the card's own rows.
+ *  2  the same on the visual gate's clock, which stands before the day the world was recorded: its pictures show all four;
+ *  3  a read that failed shows its own error line in its card, in view, beside the card's own rows.
  * The failed read is asked first and in English: the shell keeps a language's bundle apart, so neither answers for the other.
  */
 import type { ChildProcess } from "node:child_process";
@@ -13,23 +14,15 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import type { Lang } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { CITY_SLUG, type CityMode } from "./api-world-city.js";
+import { CITY_BLOCKS, CITY_FORECAST, CITY_SLUG, cityRows, type CityMode } from "./api-world-city.js";
 import { PERSON_UA } from "./cards-later.js";
+import { FROZEN_AT } from "../scripts/visual.js";
 import { startShell } from "./server.js";
 
 const PORT = 9046;
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
-/** Each block's head and how many rows its example holds. */
-const BLOCKS = [
-  { card: "roads", id: "pcard-city-traffic", rows: 2 },
-  { card: "roads", id: "pcard-city-counts", rows: 1 },
-  { card: "roads", id: "pcard-context-detour", rows: 1 },
-  { card: "roads", id: "pcard-context-winter_service", rows: 2 },
-  { card: "roads", id: "pcard-context-cameras", rows: 1 },
-  { card: "stations", id: "pcard-coaches", rows: 3 },
-] as const;
 
-const city: { mode: CityMode } = { mode: "fail" };
+const city: { mode: CityMode; clock?: number } = { mode: "fail" };
 let browser: Browser;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
@@ -57,9 +50,13 @@ async function open(lang: Lang, width: number): Promise<Page> {
   return page;
 }
 
-/** How many of a block's rows are drawn, by the head its list is named by. */
-const drawn = (page: Page, card: string, id: string): Promise<number> =>
-  page.locator(`#pcard-${card} ul[aria-labelledby="${id}"] > li`).evaluateAll((rows) => rows.filter((r) => r.checkVisibility() && r.getBoundingClientRect().height > 0).length);
+/** How many of the elements are drawn. */
+const drawn = (page: Page, selector: string): Promise<number> => page.locator(selector).evaluateAll((all) => all.filter((e) => e.checkVisibility() && e.getBoundingClientRect().height > 0).length);
+/** All four are in view: each block's rows, a forecast on a parking row. */
+async function allFour(page: Page): Promise<void> {
+  for (const b of CITY_BLOCKS) expect(await drawn(page, cityRows(b)), b.id).toBe(b.rows);
+  expect(await drawn(page, CITY_FORECAST), "the forecast").toBeGreaterThan(0);
+}
 
 describe("the surroundings blocks of a place", () => {
   it("a read that failed: its error line in view in its card, beside the card's own rows", async () => {
@@ -76,14 +73,21 @@ describe("the surroundings blocks of a place", () => {
   it.each([390, 1280])("%i px: each block's first page of rows in view with no click, and the forecast after the measured value", async (width) => {
     city.mode = "answer";
     const page = await open("de", width);
-    for (const b of BLOCKS) expect(await drawn(page, b.card, b.id), b.id).toBe(b.rows);
-    const line = page.locator("#pcard-parking li .pcard__sub", { hasText: "Prognose des Herausgebers" });
-    expect(await line.count()).toBeGreaterThan(0);
-    expect(await line.first().isVisible()).toBe(true);
+    await allFour(page);
     const row = await page.locator("#pcard-parking li", { hasText: "Prognose des Herausgebers" }).first().innerText();
     expect(row.search(/\b12\b/u)).toBeGreaterThanOrEqual(0);
     expect(row.search(/\b12\b/u)).toBeLessThan(row.indexOf("Prognose"));
+    // the blocks stand with the card's rows, before its question lines and its sources
+    for (const card of ["roads", "stations"]) expect(await page.locator(`#pcard-${card} .pcard__ask, #pcard-${card} .pcard__foot`).evaluateAll((after, head) => after.every((e) => (document.getElementById(head)?.compareDocumentPosition(e) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING), card === "roads" ? "pcard-city-traffic" : "pcard-coaches")).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    await page.context().close();
+  }, 30_000);
+
+  it("all four on the visual gate's clock", async () => {
+    city.mode = "answer";
+    city.clock = FROZEN_AT.getTime();
+    const page = await open("ru", 390);
+    await allFour(page);
     await page.context().close();
   }, 30_000);
 });

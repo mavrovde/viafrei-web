@@ -1488,8 +1488,15 @@
       },
       "counts": {
         "head": "Gezählter Verkehr in der Nähe",
-        "total": "{n} Kfz",
-        "heavy": "davon {n} Schwerverkehr",
+        "total": {
+          "one": "{n} Fahrzeug",
+          "other": "{n} Fahrzeuge"
+        },
+        "during": "{v} in {i}",
+        "heavy": {
+          "one": "davon {n} schweres",
+          "other": "davon {n} schwere"
+        },
         "noTotal": "keine Summe des Querschnitts (nicht jede Richtung gezählt)",
         "noCount": "keine aktuelle Zählung",
         "byDirection": "je Richtung",
@@ -1504,7 +1511,7 @@
         "noValue": "kein Wert für diese Stunde",
         "little": "zu wenige Vergleichstage für einen üblichen Wert",
         "old": "der letzte übliche Wert ist zu alt für einen Vergleich",
-        "share": "{p} des Üblichen",
+        "share": "{p} des Üblichen ({u})",
         "median": "Üblich ist der Median derselben Uhrzeit an früheren Tagen gleicher Art.",
         "compass": {
           "north": "Nord",
@@ -1528,6 +1535,44 @@
           "motorway_detour": "Bedarfsumleitungen für den Autobahnverkehr in der Nähe (Zeichen 460/455)",
           "signal_installation": "Ampelanlagen in der Nähe",
           "traffic_signal": "Ampeln in der Nähe"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} Grenzübergang im Umkreis von {d}",
+            "other": "{n} Grenzübergänge im Umkreis von {d}"
+          },
+          "winter_service": {
+            "one": "{n} Straße mit Winterdienst im Umkreis von {d}",
+            "other": "{n} Straßen mit Winterdienst im Umkreis von {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} Zufahrt zur Fußgängerzone im Umkreis von {d}",
+            "other": "{n} Zufahrten zur Fußgängerzone im Umkreis von {d}"
+          },
+          "detour": {
+            "one": "{n} Umleitungsstrecke im Umkreis von {d}",
+            "other": "{n} Umleitungsstrecken im Umkreis von {d}"
+          },
+          "loading_zone": {
+            "one": "{n} Lade- und Lieferzone im Umkreis von {d}",
+            "other": "{n} Lade- und Lieferzonen im Umkreis von {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} Bedarfsumleitung für den Autobahnverkehr im Umkreis von {d} (Zeichen 460/455)",
+            "other": "{n} Bedarfsumleitungen für den Autobahnverkehr im Umkreis von {d} (Zeichen 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} Ampelanlage im Umkreis von {d}",
+            "other": "{n} Ampelanlagen im Umkreis von {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} Ampel im Umkreis von {d}",
+            "other": "{n} Ampeln im Umkreis von {d}"
+          },
+          "cameras": {
+            "one": "{n} Verkehrskamera im Umkreis von {d}",
+            "other": "{n} Verkehrskameras im Umkreis von {d}"
+          }
         },
         "cameras": "Verkehrskameras in der Nähe",
         "ferry": "Fähre",

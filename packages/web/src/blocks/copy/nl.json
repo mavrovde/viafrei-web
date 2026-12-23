@@ -1488,8 +1488,15 @@
       },
       "counts": {
         "head": "Geteld verkeer in de buurt",
-        "total": "{n} motorvoertuigen",
-        "heavy": "waarvan {n} zwaar verkeer",
+        "total": {
+          "one": "{n} voertuig",
+          "other": "{n} voertuigen"
+        },
+        "during": "{v} in {i}",
+        "heavy": {
+          "one": "waarvan {n} zwaar",
+          "other": "waarvan {n} zware"
+        },
         "noTotal": "geen totaal (niet elke richting geteld)",
         "noCount": "geen actuele telling",
         "byDirection": "per richting",
@@ -1504,7 +1511,7 @@
         "noValue": "geen waarde voor dit uur",
         "little": "te weinig vergelijkbare dagen voor een gebruikelijke waarde",
         "old": "de laatste gebruikelijke waarde is te oud om te vergelijken",
-        "share": "{p} van het gebruikelijke",
+        "share": "{p} van het gebruikelijke ({u})",
         "median": "Gebruikelijk is de mediaan op hetzelfde tijdstip op eerdere dagen van dezelfde soort.",
         "compass": {
           "north": "noord",
@@ -1528,6 +1535,44 @@
           "motorway_detour": "Bewegwijzerde omleidingen voor snelwegverkeer in de buurt (borden 460/455)",
           "signal_installation": "Verkeersregelinstallaties in de buurt",
           "traffic_signal": "Verkeerslichten in de buurt"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} grensovergang binnen {d}",
+            "other": "{n} grensovergangen binnen {d}"
+          },
+          "winter_service": {
+            "one": "{n} straat met gladheidsbestrijding binnen {d}",
+            "other": "{n} straten met gladheidsbestrijding binnen {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} toegang tot het voetgangersgebied binnen {d}",
+            "other": "{n} toegangen tot het voetgangersgebied binnen {d}"
+          },
+          "detour": {
+            "one": "{n} omleidingsroute binnen {d}",
+            "other": "{n} omleidingsroutes binnen {d}"
+          },
+          "loading_zone": {
+            "one": "{n} laad- en loszone binnen {d}",
+            "other": "{n} laad- en loszones binnen {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} bewegwijzerde omleiding voor snelwegverkeer binnen {d} (borden 460/455)",
+            "other": "{n} bewegwijzerde omleidingen voor snelwegverkeer binnen {d} (borden 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} verkeersregelinstallatie binnen {d}",
+            "other": "{n} verkeersregelinstallaties binnen {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} verkeerslicht binnen {d}",
+            "other": "{n} verkeerslichten binnen {d}"
+          },
+          "cameras": {
+            "one": "{n} verkeerscamera binnen {d}",
+            "other": "{n} verkeerscamera’s binnen {d}"
+          }
         },
         "cameras": "Verkeerscamera’s in de buurt",
         "ferry": "veerboot",

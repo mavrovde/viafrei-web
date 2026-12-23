@@ -8,7 +8,7 @@
  */
 import { esc } from "@viafrei/design";
 import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
-import { dateTimeFormat } from "../lib/intl-formats.js";
+import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { calendarDay, TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, staleHtml, type BlockRead } from "./common.js";
@@ -37,6 +37,17 @@ export function whereHtml(lang: Lang, x: Obj): string {
   const at = isObj(x["location"]) ? x["location"] : {};
   const far = m === null ? "" : ` · ${esc(distanceText(lang, m))}`;
   return `${far}${mapPart(lang, num(at["lat"]), num(at["lon"]))}`;
+}
+
+/** A text with its first letter in upper case, as the start of a line or a sentence. */
+export const capital = (lang: Lang, t: string): string => `${t.charAt(0).toLocaleUpperCase(TAGS[lang])}${t.slice(1)}`;
+/** A line of a row under its first; "" for one that says nothing. */
+export const lineHtml = (lang: Lang, text: string): string => (text === "" ? "" : ` <span class="pcard__sub">${esc(capital(lang, text))}</span>`);
+
+/** The circle a block was read in, a whole number without a needless ",0": "1,5 km", "1 km", "500 m". */
+export function radiusText(lang: Lang, metres: number): string {
+  const [n, unit] = metres < 1000 ? [metres, "m"] : [metres / 1000, "km"];
+  return `${numberFormat(TAGS[lang], { maximumFractionDigits: 1 }).format(n)} ${unit}`;
 }
 
 /** The Berlin clock of an instant. */

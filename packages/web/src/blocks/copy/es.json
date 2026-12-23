@@ -1489,8 +1489,15 @@
       },
       "counts": {
         "head": "Tráfico contado cerca",
-        "total": "vehículos de motor: {n}",
-        "heavy": "de ellos, vehículos pesados: {n}",
+        "total": {
+          "one": "{n} vehículo",
+          "other": "{n} vehículos"
+        },
+        "during": "{v} en {i}",
+        "heavy": {
+          "one": "de ellos, pesados: {n}",
+          "other": "de ellos, pesados: {n}"
+        },
         "noTotal": "sin total (no se cuentan todos los sentidos)",
         "noCount": "sin aforo actual",
         "byDirection": "por sentido",
@@ -1505,7 +1512,7 @@
         "noValue": "sin valor para esta hora",
         "little": "muy pocos días comparables para un valor habitual",
         "old": "el último valor habitual es demasiado antiguo para comparar",
-        "share": "{p} de lo habitual",
+        "share": "{p} de lo habitual ({u})",
         "median": "Lo habitual es la mediana a la misma hora en días anteriores del mismo tipo.",
         "compass": {
           "north": "norte",
@@ -1529,6 +1536,44 @@
           "motorway_detour": "Desvíos de autopista señalizados cercanos (señales 460/455)",
           "signal_installation": "Instalaciones semafóricas cercanas",
           "traffic_signal": "Semáforos cercanos"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} paso fronterizo en un radio de {d}",
+            "other": "{n} pasos fronterizos en un radio de {d}"
+          },
+          "winter_service": {
+            "one": "{n} calle con vialidad invernal en un radio de {d}",
+            "other": "{n} calles con vialidad invernal en un radio de {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} acceso a la zona peatonal en un radio de {d}",
+            "other": "{n} accesos a la zona peatonal en un radio de {d}"
+          },
+          "detour": {
+            "one": "{n} ruta de desvío en un radio de {d}",
+            "other": "{n} rutas de desvío en un radio de {d}"
+          },
+          "loading_zone": {
+            "one": "{n} zona de carga y descarga en un radio de {d}",
+            "other": "{n} zonas de carga y descarga en un radio de {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} desvío de autopista señalizado en un radio de {d} (señales 460/455)",
+            "other": "{n} desvíos de autopista señalizados en un radio de {d} (señales 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} instalación semafórica en un radio de {d}",
+            "other": "{n} instalaciones semafóricas en un radio de {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} semáforo en un radio de {d}",
+            "other": "{n} semáforos en un radio de {d}"
+          },
+          "cameras": {
+            "one": "{n} cámara de tráfico en un radio de {d}",
+            "other": "{n} cámaras de tráfico en un radio de {d}"
+          }
         },
         "cameras": "Cámaras de tráfico cercanas",
         "ferry": "ferri",

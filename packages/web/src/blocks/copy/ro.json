@@ -1535,8 +1535,17 @@
       },
       "counts": {
         "head": "Trafic numărat în apropiere",
-        "total": "autovehicule: {n}",
-        "heavy": "dintre care {n} vehicule grele",
+        "total": {
+          "one": "{n} vehicul",
+          "few": "{n} vehicule",
+          "other": "{n} de vehicule"
+        },
+        "during": "{v} în {i}",
+        "heavy": {
+          "one": "dintre care {n} greu",
+          "few": "dintre care {n} grele",
+          "other": "dintre care {n} grele"
+        },
         "noTotal": "niciun total (nu toate sensurile numărate)",
         "noCount": "nicio numărare actuală",
         "byDirection": "pe sensuri",
@@ -1551,7 +1560,7 @@
         "noValue": "nicio valoare pentru această oră",
         "little": "prea puține zile comparabile pentru o valoare obișnuită",
         "old": "ultima valoare obișnuită este prea veche pentru comparație",
-        "share": "{p} din valoarea obișnuită",
+        "share": "{p} din valoarea obișnuită ({u})",
         "median": "Valoarea obișnuită este mediana la aceeași oră în zile anterioare de același fel.",
         "compass": {
           "north": "nord",
@@ -1575,6 +1584,53 @@
           "motorway_detour": "Rute ocolitoare semnalizate pentru autostradă în apropiere (indicatoarele 460/455)",
           "signal_installation": "Instalații semaforizate în apropiere",
           "traffic_signal": "Semafoare în apropiere"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} punct de trecere a frontierei pe o rază de {d}",
+            "few": "{n} puncte de trecere a frontierei pe o rază de {d}",
+            "other": "{n} de puncte de trecere a frontierei pe o rază de {d}"
+          },
+          "winter_service": {
+            "one": "{n} stradă cu deszăpezire de iarnă pe o rază de {d}",
+            "few": "{n} străzi cu deszăpezire de iarnă pe o rază de {d}",
+            "other": "{n} de străzi cu deszăpezire de iarnă pe o rază de {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} intrare în zona pietonală pe o rază de {d}",
+            "few": "{n} intrări în zona pietonală pe o rază de {d}",
+            "other": "{n} de intrări în zona pietonală pe o rază de {d}"
+          },
+          "detour": {
+            "one": "{n} rută ocolitoare pe o rază de {d}",
+            "few": "{n} rute ocolitoare pe o rază de {d}",
+            "other": "{n} de rute ocolitoare pe o rază de {d}"
+          },
+          "loading_zone": {
+            "one": "{n} zonă de încărcare și livrare pe o rază de {d}",
+            "few": "{n} zone de încărcare și livrare pe o rază de {d}",
+            "other": "{n} de zone de încărcare și livrare pe o rază de {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} rută ocolitoare semnalizată pentru autostradă pe o rază de {d} (indicatoarele 460/455)",
+            "few": "{n} rute ocolitoare semnalizate pentru autostradă pe o rază de {d} (indicatoarele 460/455)",
+            "other": "{n} de rute ocolitoare semnalizate pentru autostradă pe o rază de {d} (indicatoarele 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} instalație semaforizată pe o rază de {d}",
+            "few": "{n} instalații semaforizate pe o rază de {d}",
+            "other": "{n} de instalații semaforizate pe o rază de {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} semafor pe o rază de {d}",
+            "few": "{n} semafoare pe o rază de {d}",
+            "other": "{n} de semafoare pe o rază de {d}"
+          },
+          "cameras": {
+            "one": "{n} cameră de trafic pe o rază de {d}",
+            "few": "{n} camere de trafic pe o rază de {d}",
+            "other": "{n} de camere de trafic pe o rază de {d}"
+          }
         },
         "cameras": "Camere de trafic în apropiere",
         "ferry": "feribot",

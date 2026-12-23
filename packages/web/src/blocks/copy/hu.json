@@ -1488,8 +1488,15 @@
       },
       "counts": {
         "head": "Számlált forgalom a közelben",
-        "total": "{n} gépjármű",
-        "heavy": "ebből {n} nehézgépjármű",
+        "total": {
+          "one": "{n} jármű",
+          "other": "{n} jármű"
+        },
+        "during": "{v} {i} alatt",
+        "heavy": {
+          "one": "ebből {n} nehézgépjármű",
+          "other": "ebből {n} nehézgépjármű"
+        },
         "noTotal": "nincs összesítés (nem minden irányt számoltak)",
         "noCount": "nincs aktuális számlálás",
         "byDirection": "irányonként",
@@ -1504,7 +1511,7 @@
         "noValue": "erre az órára nincs érték",
         "little": "túl kevés összehasonlítható nap a szokásos értékhez",
         "old": "az utolsó szokásos érték túl régi az összehasonlításhoz",
-        "share": "a szokásos érték {p}-a",
+        "share": "a szokásos érték {p}-a ({u})",
         "median": "A szokásos érték az azonos időpont mediánja a korábbi, azonos típusú napokon.",
         "compass": {
           "north": "észak",
@@ -1528,6 +1535,44 @@
           "motorway_detour": "Kitáblázott autópálya-terelőutak a közelben (460/455 tábla)",
           "signal_installation": "Jelzőlámpás berendezések a közelben",
           "traffic_signal": "Jelzőlámpák a közelben"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} határátkelő {d} körzetben",
+            "other": "{n} határátkelő {d} körzetben"
+          },
+          "winter_service": {
+            "one": "{n} utca téli üzemeltetéssel {d} körzetben",
+            "other": "{n} utca téli üzemeltetéssel {d} körzetben"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} sétálóutca-bejárat {d} körzetben",
+            "other": "{n} sétálóutca-bejárat {d} körzetben"
+          },
+          "detour": {
+            "one": "{n} terelőútvonal {d} körzetben",
+            "other": "{n} terelőútvonal {d} körzetben"
+          },
+          "loading_zone": {
+            "one": "{n} rakodó- és áruszállítási hely {d} körzetben",
+            "other": "{n} rakodó- és áruszállítási hely {d} körzetben"
+          },
+          "motorway_detour": {
+            "one": "{n} kitáblázott autópálya-terelőút {d} körzetben (460/455 tábla)",
+            "other": "{n} kitáblázott autópálya-terelőút {d} körzetben (460/455 tábla)"
+          },
+          "signal_installation": {
+            "one": "{n} jelzőlámpás berendezés {d} körzetben",
+            "other": "{n} jelzőlámpás berendezés {d} körzetben"
+          },
+          "traffic_signal": {
+            "one": "{n} jelzőlámpa {d} körzetben",
+            "other": "{n} jelzőlámpa {d} körzetben"
+          },
+          "cameras": {
+            "one": "{n} forgalmi kamera {d} körzetben",
+            "other": "{n} forgalmi kamera {d} körzetben"
+          }
         },
         "cameras": "Forgalmi kamerák a közelben",
         "ferry": "komp",

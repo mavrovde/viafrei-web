@@ -1574,8 +1574,17 @@
       },
       "counts": {
         "head": "Suskaičiuotas eismas netoliese",
-        "total": "motorinių transporto priemonių: {n}",
-        "heavy": "iš jų sunkiųjų transporto priemonių: {n}",
+        "total": {
+          "one": "{n} transporto priemonė",
+          "few": "{n} transporto priemonės",
+          "other": "{n} transporto priemonių"
+        },
+        "during": "{v} per {i}",
+        "heavy": {
+          "one": "iš jų sunkiųjų: {n}",
+          "few": "iš jų sunkiųjų: {n}",
+          "other": "iš jų sunkiųjų: {n}"
+        },
         "noTotal": "bendros sumos nėra (ne visos kryptys suskaičiuotos)",
         "noCount": "dabartinio skaičiavimo nėra",
         "byDirection": "pagal kryptį",
@@ -1590,7 +1599,7 @@
         "noValue": "šiai valandai vertės nėra",
         "little": "per mažai palyginamų dienų įprastai reikšmei",
         "old": "paskutinė įprasta reikšmė per sena palyginti",
-        "share": "{p} įprastos reikšmės",
+        "share": "{p} įprastos reikšmės ({u})",
         "median": "Įprasta reikšmė – to paties laiko mediana ankstesnėmis tos pačios rūšies dienomis.",
         "compass": {
           "north": "šiaurė",
@@ -1614,6 +1623,53 @@
           "motorway_detour": "Pažymėti automagistralių apvažiavimai netoliese (ženklai 460/455)",
           "signal_installation": "Šviesoforų įrenginiai netoliese",
           "traffic_signal": "Šviesoforai netoliese"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} pasienio perėja {d} spinduliu",
+            "few": "{n} pasienio perėjos {d} spinduliu",
+            "other": "{n} pasienio perėjų {d} spinduliu"
+          },
+          "winter_service": {
+            "one": "{n} gatvė su žiemos priežiūra {d} spinduliu",
+            "few": "{n} gatvės su žiemos priežiūra {d} spinduliu",
+            "other": "{n} gatvių su žiemos priežiūra {d} spinduliu"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} įvažiavimas į pėsčiųjų zoną {d} spinduliu",
+            "few": "{n} įvažiavimai į pėsčiųjų zoną {d} spinduliu",
+            "other": "{n} įvažiavimų į pėsčiųjų zoną {d} spinduliu"
+          },
+          "detour": {
+            "one": "{n} apvažiavimo maršrutas {d} spinduliu",
+            "few": "{n} apvažiavimo maršrutai {d} spinduliu",
+            "other": "{n} apvažiavimo maršrutų {d} spinduliu"
+          },
+          "loading_zone": {
+            "one": "{n} pakrovimo ir pristatymo vieta {d} spinduliu",
+            "few": "{n} pakrovimo ir pristatymo vietos {d} spinduliu",
+            "other": "{n} pakrovimo ir pristatymo vietų {d} spinduliu"
+          },
+          "motorway_detour": {
+            "one": "{n} pažymėtas automagistralės apvažiavimas {d} spinduliu (ženklai 460/455)",
+            "few": "{n} pažymėti automagistralių apvažiavimai {d} spinduliu (ženklai 460/455)",
+            "other": "{n} pažymėtų automagistralių apvažiavimų {d} spinduliu (ženklai 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} šviesoforų įrenginys {d} spinduliu",
+            "few": "{n} šviesoforų įrenginiai {d} spinduliu",
+            "other": "{n} šviesoforų įrenginių {d} spinduliu"
+          },
+          "traffic_signal": {
+            "one": "{n} šviesoforas {d} spinduliu",
+            "few": "{n} šviesoforai {d} spinduliu",
+            "other": "{n} šviesoforų {d} spinduliu"
+          },
+          "cameras": {
+            "one": "{n} eismo kamera {d} spinduliu",
+            "few": "{n} eismo kameros {d} spinduliu",
+            "other": "{n} eismo kamerų {d} spinduliu"
+          }
         },
         "cameras": "Eismo kameros netoliese",
         "ferry": "keltas",

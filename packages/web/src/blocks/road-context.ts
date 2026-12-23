@@ -12,14 +12,14 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, type BlockRead } from "./common.js";
-import { ageHtml, blockHtml, credits, dayOf, failedBlock, headHtml, isObj, nameHtml, noteHtml, num, objs, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
-import { BLOCKS_COPY, fill } from "./copy.js";
+import { ageHtml, blockHtml, capital, credits, dayOf, failedBlock, headHtml, isObj, nameHtml, noteHtml, num, objs, radiusText, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
+import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { distanceText } from "./place-fuel.js";
 
 const wordsOf = (lang: Lang) => BLOCKS_COPY[lang].place.city.context;
 type Kind = keyof (typeof BLOCKS_COPY)["de"]["place"]["city"]["context"]["head"];
 const figure = (lang: Lang, n: number): string => numberFormat(TAGS[lang], { maximumFractionDigits: 1 }).format(n);
-const sentence = (lang: Lang, t: string): string => `${t.charAt(0).toLocaleUpperCase(TAGS[lang])}${t.slice(1)}.`;
+const sentence = (lang: Lang, t: string): string => `${capital(lang, t)}.`;
 
 /** A detour's facts: for whom, how much longer, its limits, its days. */
 function detourFacts(lang: Lang, x: Obj, facts: Obj): readonly string[] {
@@ -102,8 +102,12 @@ function itemRow(lang: Lang, kind: Kind, x: Obj, now: Date): string {
   return `<li>${title}${said}${whereHtml(lang, x)}</li>`;
 }
 
-/** A list's count and the radius it was counted in, after its head. */
-const inRadius = (lang: Lang, total: number | null, radiusM: number | null): string => (total === null || radiusM === null ? "" : ` (${distanceText(lang, radiusM)}: ${figure(lang, total)})`);
+/** A list's head: how many there are and the circle they were counted in, in words; `bare` for an answer that does not state both. */
+function headText(lang: Lang, near: Plural, bare: string, counted: Obj): string {
+  const total = num(counted["total"]);
+  const radiusM = num(counted["radiusM"]);
+  return total === null || radiusM === null ? bare : pluralWith(lang, near, total, { n: figure(lang, total), d: radiusText(lang, radiusM) });
+}
 
 /** What binds, or what the list is not, under a kind's rows. */
 function kindNotes(lang: Lang, kind: Kind, k: Obj): readonly string[] {
@@ -133,8 +137,7 @@ function kindHtml(lang: Lang, r: BlockRead, k: Obj, now: Date): string {
   if (title === null || rows.length === 0) return "";
   const own = kind as Kind;
   const id = `pcard-context-${own}`;
-  const count = inRadius(lang, num(k["total"]), num(k["radiusM"]));
-  const body = headHtml(id, `${title}${count}`) + rowsHtml(lang, rows.map((x) => itemRow(lang, own, x, now)), id) + kindNotes(lang, own, k).map(noteHtml).join("") + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  const body = headHtml(id, headText(lang, wordsOf(lang).near[own], title, k)) + rowsHtml(lang, rows.map((x) => itemRow(lang, own, x, now)), id) + kindNotes(lang, own, k).map(noteHtml).join("") + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 
@@ -144,11 +147,11 @@ function camerasHtml(lang: Lang, r: BlockRead, cameras: Obj, now: Date): string 
   if (rows.length === 0) return "";
   const id = "pcard-context-cameras";
   const items = rows.map((x) => `<li>${nameHtml(str(x["label"]) ?? str(x["id"]) ?? "")}${whereHtml(lang, x)}</li>`);
-  const body = headHtml(id, `${wordsOf(lang).cameras}${inRadius(lang, num(cameras["total"]), num(cameras["radiusM"]))}`) + rowsHtml(lang, items, id) + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  const body = headHtml(id, headText(lang, wordsOf(lang).near.cameras, wordsOf(lang).cameras, cameras)) + rowsHtml(lang, items, id) + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 
-/** The blocks under the roads card's sources, a kind each; "" while the API does not offer them, and where nothing is near. */
+/** The blocks after the roads card's own rows, a kind each; "" while the API does not offer them, and where nothing is near. */
 export function roadContextHtml(lang: Lang, r: BlockRead | null | undefined, now: Date): string {
   if (r === undefined) return "";
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["kinds"])) return failedBlock(lang, "pcard-context", wordsOf(lang).title);

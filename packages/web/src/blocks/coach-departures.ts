@@ -11,10 +11,9 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, type BlockRead } from "./common.js";
-import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, isObj, joined, nameHtml, num, objs, rowsHtml, str, whereHtml, type Obj } from "./context-block.js";
+import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, isObj, joined, nameHtml, num, objs, radiusText, rowsHtml, str, whereHtml, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { sourceFreshHtml } from "./motorway-card.js";
-import { distanceText } from "./place-fuel.js";
 import { t } from "../i18n/index.js";
 
 const ID = "pcard-coaches";
@@ -78,7 +77,7 @@ function offersHtml(lang: Lang, r: BlockRead, families: ReadonlySet<string>): st
 }
 
 /**
- * The block under the public transport card's sources; "" while the API does not offer it, and where none leaves.
+ * The block after the public transport card's own rows; "" while the API does not offer it, and where none leaves.
  * `boards`: the departures the card's own stops list.
  */
 export function coachesHtml(lang: Lang, r: BlockRead | null | undefined, boards: readonly Obj[], now: Date): string {
@@ -92,6 +91,6 @@ export function coachesHtml(lang: Lang, r: BlockRead | null | undefined, boards:
   const predicted = rows.map(({ x }) => x["predictedAt"]).filter((t) => instant(t) !== null);
   // the predictions' own time, else the timetable's
   const age = predicted.length > 0 ? ageHtml(lang, predicted, now) : [...families].map((f) => sourceFreshHtml(lang, r, now, f)).filter((x) => x !== "").map((x) => `<p class="pcard__note">${x}</p>`).join("");
-  const body = headHtml(ID, fill(w.lead, { d: distanceText(lang, radiusM) })) + rowsHtml(lang, rows.map(({ x, planned }) => departureRow(lang, x, planned, now)), ID) + age;
+  const body = headHtml(ID, fill(w.lead, { d: radiusText(lang, radiusM) })) + rowsHtml(lang, rows.map(({ x, planned }) => departureRow(lang, x, planned, now)), ID) + age;
   return blockHtml(lang, r, now, body, families, offersHtml(lang, r, families));
 }

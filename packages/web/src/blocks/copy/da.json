@@ -1488,8 +1488,15 @@
       },
       "counts": {
         "head": "Talt trafik i nærheden",
-        "total": "{n} motorkøretøjer",
-        "heavy": "heraf tung trafik: {n}",
+        "total": {
+          "one": "{n} køretøj",
+          "other": "{n} køretøjer"
+        },
+        "during": "{v} på {i}",
+        "heavy": {
+          "one": "heraf tunge: {n}",
+          "other": "heraf tunge: {n}"
+        },
         "noTotal": "ingen samlet sum (ikke alle retninger talt)",
         "noCount": "ingen aktuel tælling",
         "byDirection": "pr. retning",
@@ -1504,7 +1511,7 @@
         "noValue": "ingen værdi for denne time",
         "little": "for få sammenlignelige dage til en normal værdi",
         "old": "den seneste normale værdi er for gammel at sammenligne med",
-        "share": "{p} af det normale",
+        "share": "{p} af det normale ({u})",
         "median": "Normalt er medianen på samme tidspunkt på tidligere dage af samme slags.",
         "compass": {
           "north": "nord",
@@ -1528,6 +1535,44 @@
           "motorway_detour": "Skiltede omkørsler for motorvejstrafik i nærheden (tavle 460/455)",
           "signal_installation": "Signalanlæg i nærheden",
           "traffic_signal": "Trafiklys i nærheden"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} grænseovergang inden for {d}",
+            "other": "{n} grænseovergange inden for {d}"
+          },
+          "winter_service": {
+            "one": "{n} vej med vintertjeneste inden for {d}",
+            "other": "{n} veje med vintertjeneste inden for {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} indkørsel til gågaden inden for {d}",
+            "other": "{n} indkørsler til gågaden inden for {d}"
+          },
+          "detour": {
+            "one": "{n} omkørselsrute inden for {d}",
+            "other": "{n} omkørselsruter inden for {d}"
+          },
+          "loading_zone": {
+            "one": "{n} læsse- og leveringszone inden for {d}",
+            "other": "{n} læsse- og leveringszoner inden for {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} skiltet omkørsel for motorvejstrafik inden for {d} (tavle 460/455)",
+            "other": "{n} skiltede omkørsler for motorvejstrafik inden for {d} (tavle 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} signalanlæg inden for {d}",
+            "other": "{n} signalanlæg inden for {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} trafiklys inden for {d}",
+            "other": "{n} trafiklys inden for {d}"
+          },
+          "cameras": {
+            "one": "{n} trafikkamera inden for {d}",
+            "other": "{n} trafikkameraer inden for {d}"
+          }
         },
         "cameras": "Trafikkameraer i nærheden",
         "ferry": "færge",

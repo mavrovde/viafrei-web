@@ -14,7 +14,7 @@ import { createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";
 import { NEW_PLACE_CARDS } from "../src/api/place-cards.js";
 import { trimSiteAnswer } from "../src/api/trim.js";
-import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { BLOCKS_COPY, pluralWith } from "../src/blocks/copy.js";
 import { readPlaceCardsBundle, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { PAGE_ROWS } from "../src/lib/card-rows.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -157,9 +157,10 @@ describe("the city's measured traffic (#306), Hamburg", () => {
   it("the counts: the newest beside the usual; too little history says so and compares nothing", async () => {
     const html = await pageOf({ cityTraffic: ok(hamburgTraffic()) });
     const [one, two] = all(blockOf(html, "pcard-city-counts"), ".pcard__list li").map((e) => text(e).replace(/\s+/gu, " "));
-    expect(one).toContain("Zählstelle Musterbrücke · 64 Kfz, davon 5 Schwerverkehr · 09:30–09:45 · üblicherweise 90 (Werktag, 09:30–09:45): 71 % des Üblichen");
-    expect(one).toContain("je Richtung: Nord nach Süd 29 (üblicherweise 45), stadteinwärts 35");
-    expect(two).toContain("Zählstelle Beispielallee · 12 Kfz · 09:30–09:45 · zu wenige Vergleichstage für einen üblichen Wert");
+    expect(one).toContain("64 Fahrzeuge in 15 Minuten, davon 5 schwere (09:30–09:45) 71 % des Üblichen (90)");
+    expect(one).toMatch(/^Zählstelle Musterbrücke · /u);
+    expect(one).toContain("Je Richtung: Nord nach Süd 29 (üblicherweise 45), stadteinwärts 35");
+    expect(two).toContain("12 Fahrzeuge in 15 Minuten (09:30–09:45) Zu wenige Vergleichstage für einen üblichen Wert");
     expect(two).not.toMatch(/%|üblicherweise/u);
     const b = said(html, "pcard-city-counts");
     expect(b).toContain("weitere Querschnitte im Umkreis: 5");
@@ -177,8 +178,8 @@ describe("the city's measured traffic (#306), Hamburg", () => {
     const c = (a.data["counts"] as Record<string, unknown>[])[0]!;
     Object.assign(c, { vehicles: null, heavyVehicles: null, countedFrom: null, countedTo: null, directions: [], percentOfUsual: null, usual: { ...(c["usual"] as object), basis: "monthly_profile", month: "2026-06", firstDay: null, lastDay: null } });
     const row = text(all(blockOf(await pageOf({ cityTraffic: ok(a) }), "pcard-city-counts"), ".pcard__list li")[0]!);
-    expect(row).toContain("keine aktuelle Zählung");
-    expect(row).toContain("(Werktag, 09:30–09:45, 06/2026)");
+    expect(row).toContain("Keine aktuelle Zählung");
+    expect(row).toContain("Üblicherweise 90 (Werktag, 09:30–09:45, 06/2026)");
     expect(row).not.toContain("%");
   });
   it("a source the answer does not credit is left out", async () => {
@@ -197,7 +198,7 @@ describe("a publisher's German word on another page", () => {
     expect(segments[0]).toContain("main road · slow traffic");
     expect(segments[4]).toMatch(/^slow traffic/u);
     const counted = text(all(blockOf(html, "pcard-city-counts"), ".pcard__list li")[0]!);
-    expect(counted).toContain("by direction: → south 29 (usually 45)");
+    expect(counted).toContain("By direction: → south 29 (usually 45)");
     expect(counted).not.toMatch(/ 35 |stadteinwärts|Nord/u);
   });
   it("every code of the contract has its word in every language", () => {
@@ -221,7 +222,7 @@ describe("the API's recorded examples", () => {
     const html = render("de", reads, at);
     expect(wellFormed(html)).toEqual([]);
     expect(said(html, "pcard-city-traffic")).toContain("Hauptverkehrsstraße · dichter Verkehr");
-    expect(said(html, "pcard-city-counts")).toContain("üblicherweise 95 (Werktag, 01:30–01:45): 67 % des Üblichen");
+    expect(said(html, "pcard-city-counts")).toContain("67 % des Üblichen (95)");
     expect(said(html, "pcard-context-detour")).toContain("B 5, Ortsdurchfahrt");
     expect(said(html, "pcard-context-winter_service")).toContain("Brückenweg (Priorität 2)");
     expect(said(html, "pcard-context-cameras")).toContain("Hauptstraße / Brückenweg");
@@ -240,7 +241,7 @@ describe("the road context (#307)", () => {
     expect(winter).toContain("Hauptstraße (Priorität 1)");
     expect(winter).toContain("Brückenweg (Priorität 2)");
     // the streets by name, each once
-    expect(winter).toContain("Winterdienst in der Nähe (500 m: 5)");
+    expect(winter).toContain("5 Straßen mit Winterdienst im Umkreis von 500 m");
     expect(winter).toContain("Stand 06:00");
     const detour = said(html, "pcard-context-detour");
     expect(detour).toContain("Ortsdurchfahrt Musterdorf (für Pkw und Lkw; 9,1 km länger; etwa 9 min mehr; Durchfahrtshöhe 3,8 m; 1. Dezember 2026 – 31. Januar 2027)");
@@ -269,7 +270,7 @@ describe("the road context (#307)", () => {
     expect(said(html, "pcard-context-traffic_signal")).toContain("Musterstraße / Beispielallee (mit akustischem Signal)");
     expect(said(html, "pcard-context-signal_installation")).toContain("3 an Kreuzungen, 2 an Fußgängerüberwegen.");
     const cameras = said(html, "pcard-context-cameras");
-    expect(cameras).toContain("Verkehrskameras in der Nähe (2,0 km: 9)");
+    expect(cameras).toContain("9 Verkehrskameras im Umkreis von 2 km");
     expect(cameras).toContain("Kamera Musterplatz 1");
     expect(cameras).toContain("Quelle city_cameras");
     expect(cameras).toContain("Stand 07:00");
@@ -298,13 +299,11 @@ describe("the coaches and private trains (#308)", () => {
     expect(rows[3]).toContain("Privater Fernzug XY10");
     expect(rows[3]).toContain("pünktlich");
     const b = said(html, "pcard-coaches");
-    expect(b).toContain("Fernbusse und private Fernzüge im Umkreis von 5,0 km");
+    expect(b).toContain("Fernbusse und private Fernzüge im Umkreis von 5 km");
     expect(b).toContain("Stand 09:58");
     expect(b).toContain("Quelle coach_times");
     expect(b).toContain("unter der ODbL 1.0");
     expect(blockOf(html, "pcard-coaches")).toContain('href="https://example.org/offer"');
-    // a block of its own after the stops' list and sources
-    expect(html.indexOf('id="pcard-stations-sources"')).toBeLessThan(html.indexOf('id="pcard-coaches"'));
     expect(first(html, "#pcard-stations #pcard-coaches")).not.toBeNull();
   });
   it("the timetable alone: its own time is the age", async () => {
@@ -374,14 +373,50 @@ describe("the park-and-ride forecast (#309)", () => {
   });
 });
 
+describe("where a block stands", () => {
+  const order = (html: string, ids: readonly string[]): void => {
+    const at = ids.map((x) => html.indexOf(x));
+    expect(at.every((x) => x >= 0), String(at)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  };
+  it("after the card's own rows, before its question lines and its sources", async () => {
+    const html = await pageOf({ cityTraffic: ok(hamburgTraffic()), roadContext: ok(hamburgContext()), coaches: ok(coaches()) });
+    const card = (id: string): string => html.slice(html.indexOf(` id="pcard-${id}"`)).split("</article>")[0]!;
+    order(card("roads"), ["pcard__lead", "pcard__list", ' id="pcard-city-traffic"', ' id="pcard-city-counts"', ' id="pcard-context-loading_zone"', ' id="pcard-context-cameras"', "pcard__ask", ' id="pcard-roads-sources"']);
+    order(card("stations"), ["pcard__lead", "pcard__stop", ' id="pcard-coaches"', "pcard__ask", ' id="pcard-stations-sources"']);
+  });
+});
+
+describe("a list's head in words", () => {
+  it.each([
+    ["de", 1, "1 Straße mit Winterdienst im Umkreis von 1,5 km"],
+    ["de", 2, "2 Straßen mit Winterdienst im Umkreis von 1,5 km"],
+    ["ru", 3, "3 улицы с зимней уборкой в радиусе 1,5 km"],
+    ["ru", 5, "5 улиц с зимней уборкой в радиусе 1,5 km"],
+    ["pl", 22, "22 ulice z zimowym utrzymaniem w promieniu 1,5 km"],
+    ["ro", 20, "20 de străzi cu deszăpezire de iarnă pe o rază de 1,5 km"],
+    ["lv", 10, "10 ielu ar ziemas uzturēšanu 1,5 km rādiusā"],
+  ] as const)("%s, %i", async (lang, total, head) => {
+    const a = karlsruheContext();
+    const winter = (a.data["kinds"] as Record<string, unknown>[]).find((k) => k["kind"] === "winter_service")!;
+    Object.assign(winter, { total, radiusM: 1500 });
+    expect(words(await pageOf({ roadContext: ok(a) }, lang), "#pcard-context-winter_service")).toBe(head);
+  });
+  it("one vehicle, one of them heavy", async () => {
+    const a = hamburgTraffic();
+    Object.assign((a.data["counts"] as Record<string, unknown>[])[0]!, { vehicles: 1, heavyVehicles: 1 });
+    expect(said(await pageOf({ cityTraffic: ok(a) }), "pcard-city-counts")).toContain("1 Fahrzeug in 15 Minuten, davon 1 schweres (09:30–09:45)");
+  });
+});
+
 describe("every block in every language", () => {
   it.each(LIVE_LANGS)("%s: well formed, the first page open, heads in the page's words, no hole left", async (lang) => {
     const cards = { cityTraffic: ok(hamburgTraffic()), roadContext: ok(hamburgContext()), coaches: ok(coaches()) };
     const html = await pageOf(cards, lang);
     expect(wellFormed(html)).toEqual([]);
     const w = BLOCKS_COPY[lang].place.city;
-    expect(said(html, "pcard-city-counts")).toContain(w.counts.little);
-    expect(said(html, "pcard-context-traffic_signal")).toContain(w.context.head.traffic_signal);
+    expect(said(html, "pcard-city-counts").toLocaleLowerCase(lang)).toContain(w.counts.little.toLocaleLowerCase(lang));
+    expect(said(html, "pcard-context-traffic_signal")).toContain(pluralWith(lang, w.context.near.traffic_signal, 4, { n: 4, d: "500 m" }));
     expect(said(html, "pcard-coaches")).toContain(w.coaches.train);
     for (const id of ["pcard-city-traffic", "pcard-city-counts", "pcard-context-loading_zone", "pcard-context-traffic_signal", "pcard-context-signal_installation", "pcard-context-cameras", "pcard-coaches"]) {
       const b = said(html, id);

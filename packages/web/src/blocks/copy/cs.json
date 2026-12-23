@@ -1545,8 +1545,17 @@
       },
       "counts": {
         "head": "Sčítaný provoz poblíž",
-        "total": "vozidla: {n}",
-        "heavy": "z toho těžká vozidla: {n}",
+        "total": {
+          "one": "{n} vozidlo",
+          "few": "{n} vozidla",
+          "other": "{n} vozidel"
+        },
+        "during": "{v} za {i}",
+        "heavy": {
+          "one": "z toho těžká: {n}",
+          "few": "z toho těžká: {n}",
+          "other": "z toho těžká: {n}"
+        },
         "noTotal": "bez celkového součtu (ne každý směr sčítán)",
         "noCount": "žádné aktuální sčítání",
         "byDirection": "podle směru",
@@ -1561,7 +1570,7 @@
         "noValue": "pro tuto hodinu žádná hodnota",
         "little": "příliš málo srovnatelných dní pro obvyklou hodnotu",
         "old": "poslední obvyklá hodnota je pro srovnání příliš stará",
-        "share": "{p} obvyklé hodnoty",
+        "share": "{p} obvyklé hodnoty ({u})",
         "median": "Obvyklá hodnota je medián ve stejnou dobu v dřívějších dnech stejného druhu.",
         "compass": {
           "north": "sever",
@@ -1585,6 +1594,53 @@
           "motorway_detour": "Značené dálniční objížďky poblíž (značky 460/455)",
           "signal_installation": "Světelná signalizace poblíž",
           "traffic_signal": "Semafory poblíž"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} hraniční přechod v okruhu {d}",
+            "few": "{n} hraniční přechody v okruhu {d}",
+            "other": "{n} hraničních přechodů v okruhu {d}"
+          },
+          "winter_service": {
+            "one": "{n} ulice se zimní údržbou v okruhu {d}",
+            "few": "{n} ulice se zimní údržbou v okruhu {d}",
+            "other": "{n} ulic se zimní údržbou v okruhu {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} vjezd do pěší zóny v okruhu {d}",
+            "few": "{n} vjezdy do pěší zóny v okruhu {d}",
+            "other": "{n} vjezdů do pěší zóny v okruhu {d}"
+          },
+          "detour": {
+            "one": "{n} trasa objížďky v okruhu {d}",
+            "few": "{n} trasy objížďky v okruhu {d}",
+            "other": "{n} tras objížďky v okruhu {d}"
+          },
+          "loading_zone": {
+            "one": "{n} místo pro nakládku a zásobování v okruhu {d}",
+            "few": "{n} místa pro nakládku a zásobování v okruhu {d}",
+            "other": "{n} míst pro nakládku a zásobování v okruhu {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} značená dálniční objížďka v okruhu {d} (značky 460/455)",
+            "few": "{n} značené dálniční objížďky v okruhu {d} (značky 460/455)",
+            "other": "{n} značených dálničních objížděk v okruhu {d} (značky 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} světelné signalizační zařízení v okruhu {d}",
+            "few": "{n} světelná signalizační zařízení v okruhu {d}",
+            "other": "{n} světelných signalizačních zařízení v okruhu {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} semafor v okruhu {d}",
+            "few": "{n} semafory v okruhu {d}",
+            "other": "{n} semaforů v okruhu {d}"
+          },
+          "cameras": {
+            "one": "{n} dopravní kamera v okruhu {d}",
+            "few": "{n} dopravní kamery v okruhu {d}",
+            "other": "{n} dopravních kamer v okruhu {d}"
+          }
         },
         "cameras": "Dopravní kamery poblíž",
         "ferry": "trajekt",

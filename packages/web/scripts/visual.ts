@@ -33,7 +33,7 @@ import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 import { chromium, type BrowserContext, type Page } from "playwright";
 import { NOW as FIXTURE_NOW } from "../e2e/fixture-world.js";
-import { CITY_SLUG } from "../e2e/api-world-city.js";
+import { CITY_BLOCKS, CITY_FORECAST, CITY_SLUG, cityRows } from "../e2e/api-world-city.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { startShell } from "../e2e/server.js";
 import { connectExamples } from "../src/site/live-examples.js";
@@ -591,7 +591,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const page = await frozenPage(ctx);
       mark("the navigation"); await page.goto(`http://127.0.0.1:18990${placePath(lang, CITY_SHOT.slug)}`, { waitUntil: "networkidle" });
       await settled(page);
-      await page.locator("#pcard-roads #pcard-city-traffic").waitFor({ timeout: 2_000 });
+      // a picture without one of the four is no picture of them
+      for (const what of [...CITY_BLOCKS.map(cityRows), CITY_FORECAST]) if ((await page.locator(what).count()) === 0) throw new Error(`the city cards' page does not hold ${what}`);
       const target = page.locator("#place-cards .place__cards");
       await target.evaluate((cards, keep) => {
         for (const c of cards.querySelectorAll<HTMLElement>("article.pcard")) if (!keep.includes(c.id)) c.style.display = "none";

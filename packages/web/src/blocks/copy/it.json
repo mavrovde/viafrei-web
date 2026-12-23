@@ -1489,8 +1489,15 @@
       },
       "counts": {
         "head": "Traffico conteggiato nelle vicinanze",
-        "total": "veicoli a motore: {n}",
-        "heavy": "di cui veicoli pesanti: {n}",
+        "total": {
+          "one": "{n} veicolo",
+          "other": "{n} veicoli"
+        },
+        "during": "{v} in {i}",
+        "heavy": {
+          "one": "di cui pesanti: {n}",
+          "other": "di cui pesanti: {n}"
+        },
         "noTotal": "nessun totale (non tutte le direzioni conteggiate)",
         "noCount": "nessun conteggio attuale",
         "byDirection": "per direzione",
@@ -1505,7 +1512,7 @@
         "noValue": "nessun valore per quest’ora",
         "little": "troppo pochi giorni confrontabili per un valore abituale",
         "old": "l’ultimo valore abituale è troppo vecchio per un confronto",
-        "share": "{p} del valore abituale",
+        "share": "{p} del valore abituale ({u})",
         "median": "Il valore abituale è la mediana alla stessa ora in giorni precedenti dello stesso tipo.",
         "compass": {
           "north": "nord",
@@ -1529,6 +1536,44 @@
           "motorway_detour": "Deviazioni segnalate per il traffico autostradale nelle vicinanze (segnali 460/455)",
           "signal_installation": "Impianti semaforici nelle vicinanze",
           "traffic_signal": "Semafori nelle vicinanze"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} valico di frontiera entro {d}",
+            "other": "{n} valichi di frontiera entro {d}"
+          },
+          "winter_service": {
+            "one": "{n} strada con servizio invernale entro {d}",
+            "other": "{n} strade con servizio invernale entro {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} accesso alla zona pedonale entro {d}",
+            "other": "{n} accessi alla zona pedonale entro {d}"
+          },
+          "detour": {
+            "one": "{n} percorso di deviazione entro {d}",
+            "other": "{n} percorsi di deviazione entro {d}"
+          },
+          "loading_zone": {
+            "one": "{n} zona di carico e scarico entro {d}",
+            "other": "{n} zone di carico e scarico entro {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} deviazione segnalata per il traffico autostradale entro {d} (segnali 460/455)",
+            "other": "{n} deviazioni segnalate per il traffico autostradale entro {d} (segnali 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} impianto semaforico entro {d}",
+            "other": "{n} impianti semaforici entro {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} semaforo entro {d}",
+            "other": "{n} semafori entro {d}"
+          },
+          "cameras": {
+            "one": "{n} telecamera del traffico entro {d}",
+            "other": "{n} telecamere del traffico entro {d}"
+          }
         },
         "cameras": "Telecamere del traffico nelle vicinanze",
         "ferry": "traghetto",

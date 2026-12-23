@@ -1582,8 +1582,19 @@
       },
       "counts": {
         "head": "Policzony ruch w pobliżu",
-        "total": "pojazdy: {n}",
-        "heavy": "w tym pojazdy ciężkie: {n}",
+        "total": {
+          "one": "{n} pojazd",
+          "few": "{n} pojazdy",
+          "many": "{n} pojazdów",
+          "other": "{n} pojazdu"
+        },
+        "during": "{v} w {i}",
+        "heavy": {
+          "one": "w tym ciężkie: {n}",
+          "few": "w tym ciężkie: {n}",
+          "many": "w tym ciężkie: {n}",
+          "other": "w tym ciężkie: {n}"
+        },
         "noTotal": "brak sumy (nie każdy kierunek policzony)",
         "noCount": "brak bieżącego pomiaru",
         "byDirection": "według kierunku",
@@ -1598,7 +1609,7 @@
         "noValue": "brak wartości dla tej godziny",
         "little": "za mało porównywalnych dni, by podać zwykłą wartość",
         "old": "ostatnia zwykła wartość jest zbyt stara do porównania",
-        "share": "{p} zwykłej wartości",
+        "share": "{p} zwykłej wartości ({u})",
         "median": "Zwykła wartość to mediana o tej samej porze we wcześniejszych dniach tego samego rodzaju.",
         "compass": {
           "north": "północ",
@@ -1622,6 +1633,62 @@
           "motorway_detour": "Oznakowane objazdy autostradowe w pobliżu (znaki 460/455)",
           "signal_installation": "Sygnalizacja świetlna w pobliżu",
           "traffic_signal": "Sygnalizatory w pobliżu"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} przejście graniczne w promieniu {d}",
+            "few": "{n} przejścia graniczne w promieniu {d}",
+            "many": "{n} przejść granicznych w promieniu {d}",
+            "other": "{n} przejścia granicznego w promieniu {d}"
+          },
+          "winter_service": {
+            "one": "{n} ulica z zimowym utrzymaniem w promieniu {d}",
+            "few": "{n} ulice z zimowym utrzymaniem w promieniu {d}",
+            "many": "{n} ulic z zimowym utrzymaniem w promieniu {d}",
+            "other": "{n} ulicy z zimowym utrzymaniem w promieniu {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} wjazd do strefy pieszej w promieniu {d}",
+            "few": "{n} wjazdy do strefy pieszej w promieniu {d}",
+            "many": "{n} wjazdów do strefy pieszej w promieniu {d}",
+            "other": "{n} wjazdu do strefy pieszej w promieniu {d}"
+          },
+          "detour": {
+            "one": "{n} trasa objazdu w promieniu {d}",
+            "few": "{n} trasy objazdu w promieniu {d}",
+            "many": "{n} tras objazdu w promieniu {d}",
+            "other": "{n} trasy objazdu w promieniu {d}"
+          },
+          "loading_zone": {
+            "one": "{n} miejsce załadunku i dostaw w promieniu {d}",
+            "few": "{n} miejsca załadunku i dostaw w promieniu {d}",
+            "many": "{n} miejsc załadunku i dostaw w promieniu {d}",
+            "other": "{n} miejsca załadunku i dostaw w promieniu {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} oznakowany objazd autostradowy w promieniu {d} (znaki 460/455)",
+            "few": "{n} oznakowane objazdy autostradowe w promieniu {d} (znaki 460/455)",
+            "many": "{n} oznakowanych objazdów autostradowych w promieniu {d} (znaki 460/455)",
+            "other": "{n} oznakowanego objazdu autostradowego w promieniu {d} (znaki 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} sygnalizacja świetlna w promieniu {d}",
+            "few": "{n} sygnalizacje świetlne w promieniu {d}",
+            "many": "{n} sygnalizacji świetlnych w promieniu {d}",
+            "other": "{n} sygnalizacji świetlnej w promieniu {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} sygnalizator w promieniu {d}",
+            "few": "{n} sygnalizatory w promieniu {d}",
+            "many": "{n} sygnalizatorów w promieniu {d}",
+            "other": "{n} sygnalizatora w promieniu {d}"
+          },
+          "cameras": {
+            "one": "{n} kamera drogowa w promieniu {d}",
+            "few": "{n} kamery drogowe w promieniu {d}",
+            "many": "{n} kamer drogowych w promieniu {d}",
+            "other": "{n} kamery drogowej w promieniu {d}"
+          }
         },
         "cameras": "Kamery drogowe w pobliżu",
         "ferry": "prom",

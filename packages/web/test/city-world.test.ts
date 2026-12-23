@@ -7,7 +7,8 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { first, text } from "@viafrei/design/testing";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
-import { CITY_SLUG, forecastAt, withCityCards } from "../e2e/api-world-city.js";
+import { CITY_BLOCKS, CITY_SLUG, forecastAt, withCityCards, type CityMode } from "../e2e/api-world-city.js";
+import { FROZEN_AT } from "../scripts/visual.js";
 import { createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { NEW_PLACE_CARDS } from "../src/api/place-cards.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
@@ -17,9 +18,10 @@ const contract = JSON.parse(readFileSync(new URL("./fixtures/api-city-schemas.js
 const SCHEMA = { cityTraffic: "CityTrafficEnvelope", roadContext: "RoadContextEnvelope", coaches: "CoachesEnvelope" } as const;
 type Bundle = { data: Record<string, { status: number; answer: { data: Record<string, unknown>[] } }>; meta: Record<string, unknown> };
 
+const city: { mode: CityMode; clock?: number } = { mode: "answer" };
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 beforeAll(async () => {
-  api = await startApiStandIn();
+  api = await startApiStandIn({ city });
 });
 afterAll(async () => {
   await api.close();
@@ -59,12 +61,18 @@ describe("the world's town with the surroundings blocks", () => {
     }
     expect((forecastAt(Date.parse("2026-10-03T21:30:00Z"))["bands"] as unknown[])[0]).toEqual({ class: "yellow", fromTime: "23:00", toTime: "00:00" });
   });
-  it.each(["de", "ru"] as const)("its page carries every block (%s)", async (lang) => {
+  it.each([["de", "the real clock", undefined], ["ru", "the real clock", undefined], ["de", "the visual gate's clock", FROZEN_AT.getTime()], ["ru", "the visual gate's clock", FROZEN_AT.getTime()]] as const)("its page carries every block (%s, %s)", async (lang, _clock, at) => {
+    if (at === undefined) delete city.clock;
+    else city.clock = at;
     const cache = createApiCache({ baseUrl: api.url, fetchImpl: fetch, env: {}, rules: SITE_CACHE_RULES });
     const page = await resolvePlacePageFromApi(lang, CITY_SLUG, { cache, now: () => new Date(), cardsBundle: true });
     if (page?.kind !== "page") throw new Error(`no page: ${String(page?.kind)}`);
     const html = page.place.html;
-    for (const [card, id] of [["roads", "pcard-city-traffic"], ["roads", "pcard-city-counts"], ["roads", "pcard-context-detour"], ["roads", "pcard-context-winter_service"], ["roads", "pcard-context-cameras"], ["stations", "pcard-coaches"]] as const) expect(first(html, `#pcard-${card} #${id}`), id).not.toBeNull();
+    for (const b of CITY_BLOCKS) {
+      expect(first(html, `#pcard-${b.card} #${b.id}`), b.id).not.toBeNull();
+      expect(html.split(`aria-labelledby="${b.id}"`)[1]?.split("</ul>")[0]?.split("<li>").length, b.id).toBe(b.rows + 1);
+    }
+    expect(first(html, "#pcard-parking [data-forecast]")).not.toBeNull();
     if (lang === "de") expect(text(first(html, "#pcard-parking")!)).toMatch(/12.*Prognose des Herausgebers/su);
     expect(html).not.toContain("NaN");
   });

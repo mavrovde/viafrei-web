@@ -1489,8 +1489,15 @@
       },
       "counts": {
         "head": "Trafic compté à proximité",
-        "total": "véhicules à moteur : {n}",
-        "heavy": "dont poids lourds : {n}",
+        "total": {
+          "one": "{n} véhicule",
+          "other": "{n} véhicules"
+        },
+        "during": "{v} en {i}",
+        "heavy": {
+          "one": "dont poids lourds : {n}",
+          "other": "dont poids lourds : {n}"
+        },
         "noTotal": "pas de total (tous les sens ne sont pas comptés)",
         "noCount": "pas de comptage actuel",
         "byDirection": "par sens",
@@ -1505,7 +1512,7 @@
         "noValue": "pas de valeur pour cette heure",
         "little": "trop peu de jours comparables pour une valeur habituelle",
         "old": "la dernière valeur habituelle est trop ancienne pour comparer",
-        "share": "{p} de la valeur habituelle",
+        "share": "{p} de la valeur habituelle ({u})",
         "median": "La valeur habituelle est la médiane à la même heure lors de jours précédents du même type.",
         "compass": {
           "north": "nord",
@@ -1529,6 +1536,44 @@
           "motorway_detour": "Déviations autoroutières signalées à proximité (panneaux 460/455)",
           "signal_installation": "Installations de feux à proximité",
           "traffic_signal": "Feux de circulation à proximité"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} passage de frontière dans un rayon de {d}",
+            "other": "{n} passages de frontière dans un rayon de {d}"
+          },
+          "winter_service": {
+            "one": "{n} rue avec service hivernal dans un rayon de {d}",
+            "other": "{n} rues avec service hivernal dans un rayon de {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} accès à la zone piétonne dans un rayon de {d}",
+            "other": "{n} accès à la zone piétonne dans un rayon de {d}"
+          },
+          "detour": {
+            "one": "{n} itinéraire de déviation dans un rayon de {d}",
+            "other": "{n} itinéraires de déviation dans un rayon de {d}"
+          },
+          "loading_zone": {
+            "one": "{n} aire de livraison dans un rayon de {d}",
+            "other": "{n} aires de livraison dans un rayon de {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} déviation autoroutière signalée dans un rayon de {d} (panneaux 460/455)",
+            "other": "{n} déviations autoroutières signalées dans un rayon de {d} (panneaux 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} installation de feux dans un rayon de {d}",
+            "other": "{n} installations de feux dans un rayon de {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} feu de circulation dans un rayon de {d}",
+            "other": "{n} feux de circulation dans un rayon de {d}"
+          },
+          "cameras": {
+            "one": "{n} caméra de circulation dans un rayon de {d}",
+            "other": "{n} caméras de circulation dans un rayon de {d}"
+          }
         },
         "cameras": "Caméras de circulation à proximité",
         "ferry": "bac",

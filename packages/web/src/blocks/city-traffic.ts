@@ -12,8 +12,8 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, type BlockRead } from "./common.js";
-import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, isObj, joined, nameHtml, noteHtml, num, objs, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
-import { BLOCKS_COPY, fill } from "./copy.js";
+import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, isObj, joined, lineHtml, nameHtml, noteHtml, num, objs, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
+import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 
 /** The catalogue's word of each state, for a publisher's word it does not hold ("unknown" has its own). */
 const LEVEL_WORD: Readonly<Record<string, string>> = { free: "fließender Verkehr", heavy: "dichter Verkehr", congested: "zäher Verkehr", standstill: "gestauter Verkehr" };
@@ -107,7 +107,7 @@ function usualWhen(lang: Lang, u: Obj): string {
   return said.length === 0 ? "" : ` (${said.join(", ")})`;
 }
 
-/** The usual count of the hour, and the count now as a share of it; else why there is none; "" when the answer says neither. */
+/** The count now as a share of the usual one of its hour, or the usual one alone where nothing is compared; else why there is none; "" when the answer says neither. */
 function usualText(lang: Lang, x: Obj): string {
   const w = wordsOf(lang).counts;
   const u = isObj(x["usual"]) ? x["usual"] : null;
@@ -115,40 +115,45 @@ function usualText(lang: Lang, x: Obj): string {
   const n = num(u["vehicles"]);
   if (n === null) return "";
   const share = num(x["vehicles"]) === null ? null : num(x["percentOfUsual"]);
-  const compared = share === null ? "" : `: ${fill(w.share, { p: numberFormat(TAGS[lang], { style: "percent" }).format(share / 100) })}`;
-  return `${w.usually} ${figure(lang, n)}${usualWhen(lang, u)}${compared}`;
+  if (share === null) return `${w.usually} ${figure(lang, n)}${usualWhen(lang, u)}`;
+  // the hour is the count's own, said beside it; a monthly profile's month is its age
+  const usual = [figure(lang, n), monthText(str(u["month"]))].filter((p) => p !== "").join(", ");
+  return fill(w.share, { p: numberFormat(TAGS[lang], { style: "percent" }).format(share / 100), u: usual });
 }
 
-/** What was counted: the whole cross-section, the heavy vehicles among them; or that not every direction, or nothing, is counted now. */
-function countedText(lang: Lang, x: Obj): string {
+/** How long was counted: "15 Minuten". */
+const minutesText = (lang: Lang, at: Interval): string =>
+  numberFormat(TAGS[lang], { style: "unit", unit: "minute", unitDisplay: "long" }).format(Math.round((at.to.getTime() - at.from.getTime()) / 60_000));
+
+/** What was counted and when (the interval is the count's age): the whole cross-section, the heavy vehicles among them; or that not every direction, or nothing, is counted now. */
+function countedText(lang: Lang, x: Obj, now: Date): string {
   const w = wordsOf(lang).counts;
   const n = num(x["vehicles"]);
-  if (n === null) return objs(x["directions"]).some((d) => num(d["vehicles"]) !== null) ? w.noTotal : w.noCount;
+  const at = intervalOf(x);
+  const when = at === null ? "" : ` (${berlinWhen(lang, at.from, now)}–${clockOf(lang, at.to)})`;
+  if (n === null) return `${objs(x["directions"]).some((d) => num(d["vehicles"]) !== null) ? w.noTotal : w.noCount}${when}`;
   const heavy = num(x["heavyVehicles"]);
-  return [fill(w.total, { n: figure(lang, n) }), ...(heavy === null ? [] : [fill(w.heavy, { n: figure(lang, heavy) })])].join(", ");
+  const vehicles = pluralWith(lang, w.total, n, { n: figure(lang, n) });
+  const during = at === null ? vehicles : fill(w.during, { v: vehicles, i: minutesText(lang, at) });
+  const ofThem = heavy === null ? "" : `, ${pluralWith(lang, w.heavy, heavy, { n: figure(lang, heavy) })}`;
+  return `${during}${ofThem}${when}`;
 }
 
+type Interval = { readonly from: Date; readonly to: Date };
 /** The interval a site was counted in; null when nothing is counted now. */
-function intervalOf(x: Obj): { readonly from: Date; readonly to: Date } | null {
+function intervalOf(x: Obj): Interval | null {
   const from = instant(x["countedFrom"]);
   const to = instant(x["countedTo"]);
   return from === null || to === null ? null : { from, to };
 }
 
+/** A site, a line each: where it is, what was counted, how that compares with the usual, the directions. */
 function countRow(lang: Lang, x: Obj, now: Date): string {
-  const at = intervalOf(x);
   const name = str(x["name"]);
   const street = str(x["street"]);
-  const parts = [
-    name === null ? "" : nameHtml(name),
-    street === null || name?.includes(street) === true ? "" : nameHtml(street),
-    esc(countedText(lang, x)),
-    // the interval counted is the count's age
-    at === null ? "" : esc(`${berlinWhen(lang, at.from, now)}–${clockOf(lang, at.to)}`),
-    esc(usualText(lang, x)),
-    esc(directionsText(lang, x)),
-  ];
-  return `<li>${joined(parts)}${whereHtml(lang, x)}</li>`;
+  const place = [name === null ? "" : nameHtml(name), street === null || name?.includes(street) === true ? "" : nameHtml(street)];
+  const lines = [countedText(lang, x, now), usualText(lang, x), directionsText(lang, x)];
+  return `<li>${joined(place)}${whereHtml(lang, x)}${lines.map((t) => lineHtml(lang, t)).join("")}</li>`;
 }
 
 /** The counting sites: their counts beside the usual ones, never added up (one vehicle passes several). */
@@ -168,7 +173,7 @@ function countsHtml(lang: Lang, rows: readonly Obj[], total: number, now: Date):
 
 const familiesOf = (x: Obj): readonly unknown[] => (Array.isArray(x["sourceFamilies"]) ? x["sourceFamilies"] : []);
 
-/** The blocks under the roads card's sources; "" while the API does not offer them, and for a place no source measures or counts. */
+/** The blocks after the roads card's own rows; "" while the API does not offer them, and for a place no source measures or counts. */
 export function cityTrafficHtml(lang: Lang, r: BlockRead | null | undefined, now: Date): string {
   if (r === undefined) return "";
   const radiusM = r !== null && isObj(r.data) ? num(r.data["radiusM"]) : null;

@@ -1488,8 +1488,15 @@
       },
       "counts": {
         "head": "Counted traffic nearby",
-        "total": "{n} motor vehicles",
-        "heavy": "of which {n} heavy vehicles",
+        "total": {
+          "one": "{n} vehicle",
+          "other": "{n} vehicles"
+        },
+        "during": "{v} in {i}",
+        "heavy": {
+          "one": "{n} of them heavy",
+          "other": "{n} of them heavy"
+        },
         "noTotal": "no total (not every direction counted)",
         "noCount": "no current count",
         "byDirection": "by direction",
@@ -1504,7 +1511,7 @@
         "noValue": "no value for this hour",
         "little": "too few comparable days for a usual count",
         "old": "the last usual count is too old to compare",
-        "share": "{p} of the usual",
+        "share": "{p} of the usual ({u})",
         "median": "Usual is the median at the same time on earlier days of the same kind.",
         "compass": {
           "north": "north",
@@ -1528,6 +1535,44 @@
           "motorway_detour": "Signed motorway detours nearby (signs 460/455)",
           "signal_installation": "Traffic light systems nearby",
           "traffic_signal": "Traffic lights nearby"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} border crossing within {d}",
+            "other": "{n} border crossings within {d}"
+          },
+          "winter_service": {
+            "one": "{n} street with winter service within {d}",
+            "other": "{n} streets with winter service within {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} pedestrian-zone entrance within {d}",
+            "other": "{n} pedestrian-zone entrances within {d}"
+          },
+          "detour": {
+            "one": "{n} detour route within {d}",
+            "other": "{n} detour routes within {d}"
+          },
+          "loading_zone": {
+            "one": "{n} loading and delivery bay within {d}",
+            "other": "{n} loading and delivery bays within {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} signed motorway detour within {d} (signs 460/455)",
+            "other": "{n} signed motorway detours within {d} (signs 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} traffic light system within {d}",
+            "other": "{n} traffic light systems within {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} traffic light within {d}",
+            "other": "{n} traffic lights within {d}"
+          },
+          "cameras": {
+            "one": "{n} traffic camera within {d}",
+            "other": "{n} traffic cameras within {d}"
+          }
         },
         "cameras": "Traffic cameras nearby",
         "ferry": "ferry",

@@ -63,7 +63,7 @@ function forecastOf(lang: Lang, r: BlockRead, x: Obj, now: Date): { readonly tex
 /** The line under a row's own words; "" for a row without a forecast. */
 export function forecastHtml(lang: Lang, r: BlockRead, x: Obj, now: Date): string {
   const f = forecastOf(lang, r, x, now);
-  return f === null ? "" : ` <span class="pcard__sub">${esc(f.text)}</span>`;
+  return f === null ? "" : ` <span class="pcard__sub" data-forecast>${esc(f.text)}</span>`;
 }
 
 /** The sources of the forecasts these rows show, as rows of a card's credits. */
