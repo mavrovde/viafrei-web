@@ -500,6 +500,8 @@ export function chargingSiteOf(v: Record<string, unknown>): Site | null {
     family,
     bay: null,
     ended: v["sourceEnded"] === true ? { lastBodyAt: last === null ? null : new Date(last) } : null,
+    // `listMotorwayCharging` does not state it
+    published: null,
   };
 }
 

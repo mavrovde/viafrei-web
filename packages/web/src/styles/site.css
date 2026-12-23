@@ -1436,7 +1436,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .evst__kw { font-size: var(--fs-3); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; color: var(--fg); }
 .evst__class, .evst__plug { display: inline-block; padding: 0 var(--s-1); border: 1px solid var(--line); border-radius: var(--r-sm); font-size: var(--fs-0); color: var(--fg); }
 .evst__class { font-weight: var(--weight-strong); }
-.evst__pts, .evst__extra { color: var(--fg-muted); font-size: var(--fs-0); }
+.evst__pts, .evst__extra, .evst__data { color: var(--fg-muted); font-size: var(--fs-0); }
 .evst__dots { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 .evst__dot { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; border: 1.5px solid var(--fg); box-sizing: border-box; }
 .evst__dot--free { background: var(--fg); }

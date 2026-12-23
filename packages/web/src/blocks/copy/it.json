@@ -1023,6 +1023,7 @@
       "staleTail": "con stato delle {t} (forse non aggiornato): {n}",
       "at": "aggiornato alle {t}",
       "register": "secondo il registro delle colonnine",
+      "siteData": "Dati della stazione pubblicati: {t}",
       "chargerFree": "stallo libero secondo il sensore ({t})",
       "chargerOccupied": "stallo occupato secondo il sensore ({t})",
       "chargerNone": "sensore dello stallo: nessuna rilevazione attuale",

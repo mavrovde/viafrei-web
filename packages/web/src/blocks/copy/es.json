@@ -1023,6 +1023,7 @@
       "staleTail": "con estado de {t} (quizá desactualizado): {n}",
       "at": "actualizado: {t}",
       "register": "según el registro de puntos de recarga",
+      "siteData": "Datos de la estación publicados: {t}",
       "chargerFree": "plaza libre según el sensor ({t})",
       "chargerOccupied": "plaza ocupada según el sensor ({t})",
       "chargerNone": "sensor de la plaza: sin lectura actual",

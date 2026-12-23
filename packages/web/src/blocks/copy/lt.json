@@ -1081,6 +1081,7 @@
       "staleTail": "su būsena iš {t} (gali būti pasenusi): {n}",
       "at": "duomenys: {t}",
       "register": "pagal įkrovimo taškų registrą",
+      "siteData": "Stotelės duomenys paskelbti: {t}",
       "chargerFree": "vieta laisva pagal jutiklį ({t})",
       "chargerOccupied": "vieta užimta pagal jutiklį ({t})",
       "chargerNone": "vietos jutiklis: dabartinio rodmens nėra",

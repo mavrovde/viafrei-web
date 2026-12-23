@@ -1054,6 +1054,7 @@
       "staleTail": "{n} cu stare de la {t} (posibil depășită)",
       "at": "la {t}",
       "register": "conform registrului punctelor de încărcare",
+      "siteData": "Datele stației publicate: {t}",
       "chargerFree": "loc liber conform senzorului ({t})",
       "chargerOccupied": "loc ocupat conform senzorului ({t})",
       "chargerNone": "senzor de loc: nicio citire actuală",

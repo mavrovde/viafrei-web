@@ -1064,6 +1064,7 @@
       "staleTail": "se stavem z {t} (možná zastaralým): {n}",
       "at": "stav {t}",
       "register": "podle registru nabíjecích stanic",
+      "siteData": "Údaje o stanici zveřejněny: {t}",
       "chargerFree": "místo podle senzoru volné ({t})",
       "chargerOccupied": "místo podle senzoru obsazené ({t})",
       "chargerNone": "senzor místa: žádné aktuální hlášení",

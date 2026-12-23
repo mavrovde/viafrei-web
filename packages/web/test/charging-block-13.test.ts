@@ -105,6 +105,46 @@ describe("the bay beside the charger and an ended source", () => {
   });
 });
 
+describe("when the site's data was published (`ChargingSite.sourceVersion`)", () => {
+  const block = (lang: Lang, sourceVersion: unknown, extra: Record<string, unknown> = {}): string => chargingBlockHtml(lang, site([{ state: "available" }], { sourceVersion, ...extra }), NOW, "");
+  const line = (lang: Lang, v: unknown): string => tx(block(lang, v), ".evst__data");
+
+  it("says it on a line of its own, a time as the Berlin moment and a date alone as that day, apart from the status time", () => {
+    expect(line("de", "2026-12-22T13:00:43+00:00")).toBe("Standortdaten veröffentlicht am 22. Dezember 2026 um 14:00");
+    expect(line("en", "2026-12-22T13:00:43+00:00")).toBe("Site data published on 22 December 2026 at 14:00");
+    expect(line("de", "2026-12-08")).toBe("Standortdaten veröffentlicht am 8. Dezember 2026");
+    expect(line("en", "2026-12-08")).toBe("Site data published on 8 December 2026");
+    // the live status keeps its own time
+    expect(tx(block("de", "2026-12-22T13:00:43+00:00"), ".evst__live")).toBe(tx(block("de", null), ".evst__live"));
+  });
+
+  it("a time late in the UTC day is the next Berlin day, in summer time too; nine decimals are read", () => {
+    expect(line("de", "2026-12-21T23:01:09.8406739Z")).toContain("22. Dezember 2026 um 00:01");
+    expect(line("de", "2026-07-01T22:30:00Z")).toContain("2. Juli 2026 um 00:30");
+    expect(line("de", "2026-12-22T01:00:00.004406329Z")).toContain("22. Dezember 2026 um 02:00");
+  });
+
+  it.each([null, undefined, "", " ", 20261222, "v7", "2026-13-01", "2026-02-30", "2026-02-30T10:00:00Z", "2026-12-22T13:00:43", "2026-12-22T99:00:00Z", "2026-12-22 13:00", "<b>2026</b>"])("no line and no raw value for %j", (v) => {
+    expect(block("de", v)).toBe(block("de", null));
+    expect(first(block("de", v), ".evst__data")).toBeNull();
+  });
+
+  it("a register row's date stands with the register marker, not on a line of its own", () => {
+    const html = block("de", "2026-12-08", { sourceFamily: REGISTER_FAMILY });
+    expect(first(html, ".evst__data")).toBeNull();
+    expect(tx(html, ".evst__extra")).toBe("laut Ladesäulenregister (8. Dezember 2026)");
+    expect(tx(block("de", "v7", { sourceFamily: REGISTER_FAMILY }), ".evst__extra")).toBe("laut Ladesäulenregister");
+  });
+
+  it.each([...LANGS])("%s says it in its own words", (lang: Lang) => {
+    const said = line(lang, "2026-12-22T13:00:43+00:00");
+    expect(said).toMatch(/2026/u);
+    expect(said).toMatch(/14[:.]00/u);
+    expect(said).not.toMatch(/[{}]|T13/u);
+    if (lang !== "en") expect(BLOCKS_COPY[lang].place.charging.siteData).not.toBe(BLOCKS_COPY.en.place.charging.siteData);
+  });
+});
+
 describe("the charging block's counts beyond the usual", () => {
   it("at most CHARGING_DOTS_MAX dots, then +n; a site with no point has no power line, a site with no power names its points only", () => {
     const many = chargingBlockHtml("en", site(Array.from({ length: CHARGING_DOTS_MAX + 2 }, () => ({ state: "available", kw: 22 }))), NOW, "");
