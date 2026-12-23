@@ -1577,17 +1577,17 @@
           "motorway": "autostrada",
           "main_road": "główna ulica",
           "connecting_road": "ulica łącząca",
-          "residents_road": "ulica dla mieszkańców"
+          "residents_road": "ulica lokalna"
         }
       },
       "counts": {
         "head": "Policzony ruch w pobliżu",
         "total": "pojazdy: {n}",
         "heavy": "w tym pojazdy ciężkie: {n}",
-        "noTotal": "brak sumy przekroju (nie każdy kierunek policzony)",
+        "noTotal": "brak sumy (nie każdy kierunek policzony)",
         "noCount": "brak bieżącego pomiaru",
         "byDirection": "według kierunku",
-        "more": "kolejne przekroje w zasięgu: {n}",
+        "more": "kolejne punkty pomiaru w zasięgu: {n}",
         "caveat": "Pomiar to liczba pojazdów na kwadrans, a nie informacja o korku czy płynnym ruchu.",
         "usually": "zwykle",
         "days": {
@@ -1615,7 +1615,7 @@
         "title": "Więcej o drogach w pobliżu",
         "head": {
           "border_crossing": "Przejścia graniczne w pobliżu",
-          "winter_service": "Odśnieżane zimą (zimowe utrzymanie) w pobliżu",
+          "winter_service": "Zimowe utrzymanie dróg w pobliżu",
           "pedestrian_zone_access": "Wjazdy do strefy pieszej w pobliżu",
           "detour": "Trasy objazdów w pobliżu",
           "loading_zone": "Miejsca załadunku i dostaw w pobliżu",
@@ -1626,7 +1626,7 @@
         "cameras": "Kamery drogowe w pobliżu",
         "ferry": "prom",
         "acoustic": "z sygnałem dźwiękowym",
-        "planned": "To zaplanowana trasa, a nie informacja o zamknięciu: zamknięte drogi są w komunikatach tej karty.",
+        "planned": "To zaplanowana trasa, a nie informacja o zamknięciu.",
         "standby": "Oznakowana tylko na wypadek zamknięcia autostrady.",
         "winter": {
           "priority_1": "priorytet 1",
@@ -1646,7 +1646,6 @@
           "min": "ok. {min} min dłużej",
           "weight": "najwyżej {t} t",
           "height": "prześwit {m} m",
-          "width": "pozostała szerokość {m} m",
           "until": "do {date}"
         },
         "motorwayDetour": "kontekst oznakowania, nie zalecana trasa",
@@ -1694,7 +1693,7 @@
         "offer": "Te odjazdy pochodzą z osobnej, pochodnej bazy danych na licencji {lic}. Pełną kopię do odczytu maszynowego (CSV) wysyłamy bezpłatnie na życzenie – kontakt: {link}."
       },
       "forecast": {
-        "line": "Prognoza wydawcy danych na {band}: {cls} – to nie pomiar, wydanie: {stand}",
+        "line": "Prognoza wydawcy danych na {band}: {cls} – to nie pomiar, wersja z {stand}",
         "cls": {
           "green": "zwykle wolne",
           "yellow": "zwykle częściowo zajęte",

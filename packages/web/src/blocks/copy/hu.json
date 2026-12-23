@@ -1490,10 +1490,10 @@
         "head": "Számlált forgalom a közelben",
         "total": "{n} gépjármű",
         "heavy": "ebből {n} nehézgépjármű",
-        "noTotal": "nincs keresztmetszeti összeg (nem minden irányt számoltak)",
+        "noTotal": "nincs összesítés (nem minden irányt számoltak)",
         "noCount": "nincs aktuális számlálás",
         "byDirection": "irányonként",
-        "more": "további keresztmetszetek elérhető távolságban: {n}",
+        "more": "további számlálóhelyek a közelben: {n}",
         "caveat": "A számlálás negyedóránkénti forgalomnagyság, nem állítás dugóról vagy szabad forgalomról.",
         "usually": "általában",
         "days": {
@@ -1521,7 +1521,7 @@
         "title": "További adatok a közeli utakról",
         "head": {
           "border_crossing": "Határátkelők a közelben",
-          "winter_service": "Télen takarított utak (téli üzemeltetés) a közelben",
+          "winter_service": "Téli útüzemeltetés a közelben",
           "pedestrian_zone_access": "Sétálóutca-bejáratok a közelben",
           "detour": "Terelőútvonalak a közelben",
           "loading_zone": "Rakodó- és áruszállítási helyek a közelben",
@@ -1532,7 +1532,7 @@
         "cameras": "Forgalmi kamerák a közelben",
         "ferry": "komp",
         "acoustic": "hangjelzéssel",
-        "planned": "Tervezett útvonal, nem lezárásról szóló hír: a lezárt utak a kártya jelentései között vannak.",
+        "planned": "Tervezett útvonal, nem lezárásról szóló hír.",
         "standby": "Csak az autópálya lezárása esetére kitáblázva.",
         "winter": {
           "priority_1": "1. prioritás",
@@ -1552,7 +1552,6 @@
           "min": "kb. {min} perccel több",
           "weight": "legfeljebb {t} t",
           "height": "szabad magasság {m} m",
-          "width": "megmaradó szélesség {m} m",
           "until": "eddig: {date}"
         },
         "motorwayDetour": "táblázási összefüggés, nem útvonalajánlás",

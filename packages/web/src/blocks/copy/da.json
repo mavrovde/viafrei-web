@@ -1490,10 +1490,10 @@
         "head": "Talt trafik i nærheden",
         "total": "{n} motorkøretøjer",
         "heavy": "heraf tung trafik: {n}",
-        "noTotal": "ingen sum for tværsnittet (ikke alle retninger talt)",
+        "noTotal": "ingen samlet sum (ikke alle retninger talt)",
         "noCount": "ingen aktuel tælling",
         "byDirection": "pr. retning",
-        "more": "flere tværsnit inden for rækkevidde: {n}",
+        "more": "flere tællesteder i nærheden: {n}",
         "caveat": "En tælling er en mængde pr. kvarter, intet udsagn om kø eller fri trafik.",
         "usually": "normalt",
         "days": {
@@ -1521,7 +1521,7 @@
         "title": "Mere om vejene i nærheden",
         "head": {
           "border_crossing": "Grænseovergange i nærheden",
-          "winter_service": "Ryddet om vinteren (vintertjeneste) i nærheden",
+          "winter_service": "Vintertjeneste i nærheden",
           "pedestrian_zone_access": "Indkørsler til gågaden i nærheden",
           "detour": "Omkørselsruter i nærheden",
           "loading_zone": "Læsse- og leveringszoner i nærheden",
@@ -1532,7 +1532,7 @@
         "cameras": "Trafikkameraer i nærheden",
         "ferry": "færge",
         "acoustic": "med lydsignal",
-        "planned": "En planlagt rute, ikke en melding om en spærring: spærrede veje står i kortets meldinger.",
+        "planned": "En planlagt rute, ikke en melding om en spærring.",
         "standby": "Kun skiltet til det tilfælde, at motorvejen er spærret.",
         "winter": {
           "priority_1": "prioritet 1",
@@ -1552,7 +1552,6 @@
           "min": "ca. {min} min. mere",
           "weight": "højst {t} t",
           "height": "frihøjde {m} m",
-          "width": "restbredde {m} m",
           "until": "indtil {date}"
         },
         "motorwayDetour": "henvisning til skiltningen, ingen ruteanbefaling",
@@ -1600,7 +1599,7 @@
         "offer": "Disse afgange kommer fra en særskilt afledt database under {lic}. En fuldstændig maskinlæsbar kopi (CSV) sender vi gratis på anmodning – kontakt: {link}."
       },
       "forecast": {
-        "line": "Udgiverens prognose for {band}: {cls} – ikke en måling, udgave: {stand}",
+        "line": "Udgiverens prognose for {band}: {cls} – ikke en måling, udgave fra {stand}",
         "cls": {
           "green": "som regel ledigt",
           "yellow": "som regel delvist optaget",

@@ -1483,17 +1483,17 @@
           "motorway": "otoyol",
           "main_road": "ana cadde",
           "connecting_road": "bağlantı yolu",
-          "residents_road": "sakinlere ait sokak"
+          "residents_road": "yerel sokak"
         }
       },
       "counts": {
         "head": "Yakında sayılan trafik",
         "total": "{n} motorlu taşıt",
         "heavy": "bunların {n} tanesi ağır vasıta",
-        "noTotal": "kesit toplamı yok (her yön sayılmadı)",
+        "noTotal": "toplam yok (her yön sayılmadı)",
         "noCount": "güncel sayım yok",
         "byDirection": "yönlere göre",
-        "more": "yarıçaptaki diğer kesitler: {n}",
+        "more": "yarıçaptaki diğer sayım noktaları: {n}",
         "caveat": "Bir sayım, çeyrek saatlik bir hacimdir; trafik sıkışıklığı ya da akıcı trafik hakkında bir ifade değildir.",
         "usually": "genellikle",
         "days": {
@@ -1521,7 +1521,7 @@
         "title": "Yakındaki yollar hakkında daha fazlası",
         "head": {
           "border_crossing": "Yakındaki sınır kapıları",
-          "winter_service": "Yakında kışın temizlenen yollar",
+          "winter_service": "Yakındaki kış yol bakımı",
           "pedestrian_zone_access": "Yakındaki yaya bölgesi girişleri",
           "detour": "Yakındaki alternatif güzergâhlar",
           "loading_zone": "Yakındaki yükleme ve teslimat alanları",
@@ -1532,7 +1532,7 @@
         "cameras": "Yakındaki trafik kameraları",
         "ferry": "feribot",
         "acoustic": "sesli sinyalli",
-        "planned": "Planlanmış bir güzergâhtır, bir yolun kapalı olduğu anlamına gelmez: kapalı yollar bu karttaki bildirimlerdedir.",
+        "planned": "Planlanmış bir güzergâhtır, bir yolun kapalı olduğu anlamına gelmez.",
         "standby": "Yalnızca otoyolun kapanması durumu için işaretlenmiştir.",
         "winter": {
           "priority_1": "öncelik 1",
@@ -1552,7 +1552,6 @@
           "min": "yaklaşık {min} dk daha fazla",
           "weight": "en fazla {t} t",
           "height": "geçiş yüksekliği {m} m",
-          "width": "kalan genişlik {m} m",
           "until": "{date} tarihine kadar"
         },
         "motorwayDetour": "işaretlemeye ilişkin bilgi, güzergâh önerisi değildir",
@@ -1590,9 +1589,9 @@
         }
       },
       "coaches": {
-        "title": "Yakındaki şehirlerarası otobüsler ve özel trenler",
-        "lead": "{d} çevresinde şehirlerarası otobüsler ve özel trenler",
-        "train": "Özel tren",
+        "title": "Yakındaki şehirlerarası otobüsler ve özel işletmeci trenleri",
+        "lead": "{d} çevresinde şehirlerarası otobüsler ve özel işletmeci trenleri",
+        "train": "Özel işletmeci treni",
         "coach": "Şehirlerarası otobüs",
         "to": "{x} yönüne",
         "from": "{s} durağından",

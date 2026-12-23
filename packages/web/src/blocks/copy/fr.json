@@ -1491,10 +1491,10 @@
         "head": "Trafic compté à proximité",
         "total": "véhicules à moteur : {n}",
         "heavy": "dont poids lourds : {n}",
-        "noTotal": "pas de total pour la section (tous les sens ne sont pas comptés)",
+        "noTotal": "pas de total (tous les sens ne sont pas comptés)",
         "noCount": "pas de comptage actuel",
         "byDirection": "par sens",
-        "more": "autres sections à portée : {n}",
+        "more": "autres points de comptage à proximité : {n}",
         "caveat": "Un comptage est un volume par quart d’heure, pas une indication sur les bouchons ou la fluidité.",
         "usually": "en général",
         "days": {
@@ -1522,7 +1522,7 @@
         "title": "En savoir plus sur les routes à proximité",
         "head": {
           "border_crossing": "Passages de frontière à proximité",
-          "winter_service": "Déneigé en hiver (service hivernal) à proximité",
+          "winter_service": "Service hivernal à proximité",
           "pedestrian_zone_access": "Accès aux zones piétonnes à proximité",
           "detour": "Itinéraires de déviation à proximité",
           "loading_zone": "Aires de livraison à proximité",
@@ -1533,7 +1533,7 @@
         "cameras": "Caméras de circulation à proximité",
         "ferry": "bac",
         "acoustic": "avec signal sonore",
-        "planned": "Un itinéraire prévu, pas l’annonce d’une fermeture : les routes fermées figurent dans les messages de cette carte.",
+        "planned": "Un itinéraire prévu, pas l’annonce d’une fermeture.",
         "standby": "Fléché uniquement en cas de fermeture de l’autoroute.",
         "winter": {
           "priority_1": "priorité 1",
@@ -1553,7 +1553,6 @@
           "min": "environ {min} min de plus",
           "weight": "{t} t au plus",
           "height": "hauteur libre {m} m",
-          "width": "largeur disponible {m} m",
           "until": "jusqu’au {date}"
         },
         "motorwayDetour": "indication de la signalisation, pas une recommandation d’itinéraire",
@@ -1591,9 +1590,9 @@
         }
       },
       "coaches": {
-        "title": "Cars longue distance et trains privés à proximité",
-        "lead": "Cars longue distance et trains privés dans un rayon de {d}",
-        "train": "Train privé",
+        "title": "Cars longue distance et trains d’opérateurs privés à proximité",
+        "lead": "Cars longue distance et trains d’opérateurs privés dans un rayon de {d}",
+        "train": "Train d’opérateur privé",
         "coach": "Car longue distance",
         "to": "vers {x}",
         "from": "depuis {s}",
@@ -1601,7 +1600,7 @@
         "offer": "Ces départs proviennent d’une base de données dérivée distincte sous {lic}. Nous envoyons gratuitement sur demande une copie complète lisible par machine (CSV) – contact : {link}."
       },
       "forecast": {
-        "line": "Prévision de l’éditeur des données pour {band} : {cls} – pas une mesure, édition : {stand}",
+        "line": "Prévision de l’éditeur des données pour {band} : {cls} – pas une mesure, édition du {stand}",
         "cls": {
           "green": "généralement libre",
           "yellow": "généralement en partie occupé",

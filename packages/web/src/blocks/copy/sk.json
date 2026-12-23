@@ -1569,17 +1569,17 @@
           "motorway": "diaľnica",
           "main_road": "hlavná ulica",
           "connecting_road": "spojovacia ulica",
-          "residents_road": "ulica pre obyvateľov"
+          "residents_road": "miestna ulica"
         }
       },
       "counts": {
         "head": "Spočítaná premávka v okolí",
         "total": "motorové vozidlá: {n}",
         "heavy": "z toho ťažké vozidlá: {n}",
-        "noTotal": "bez súčtu profilu (nie každý smer je spočítaný)",
+        "noTotal": "bez celkového súčtu (nie každý smer je spočítaný)",
         "noCount": "žiadne aktuálne sčítanie",
         "byDirection": "podľa smeru",
-        "more": "ďalšie profily v okolí: {n}",
+        "more": "ďalšie sčítacie miesta v okolí: {n}",
         "caveat": "Sčítanie je množstvo za štvrťhodinu, nie výpoveď o kolóne či plynulej jazde.",
         "usually": "obvykle",
         "days": {
@@ -1607,7 +1607,7 @@
         "title": "Ďalšie údaje o cestách v okolí",
         "head": {
           "border_crossing": "Hraničné priechody v okolí",
-          "winter_service": "V zime udržiavané (zimná údržba) v okolí",
+          "winter_service": "Zimná údržba v okolí",
           "pedestrian_zone_access": "Vjazdy do pešej zóny v okolí",
           "detour": "Obchádzkové trasy v okolí",
           "loading_zone": "Zóny na nakládku a zásobovanie v okolí",
@@ -1618,7 +1618,7 @@
         "cameras": "Dopravné kamery v okolí",
         "ferry": "prievoz",
         "acoustic": "so zvukovým signálom",
-        "planned": "Plánovaná trasa, nie správa o uzávere: uzavreté cesty sú v hláseniach tejto karty.",
+        "planned": "Plánovaná trasa, nie správa o uzávere.",
         "standby": "Značená len pre prípad uzavretia diaľnice.",
         "winter": {
           "priority_1": "priorita 1",
@@ -1638,7 +1638,6 @@
           "min": "asi o {min} min dlhšie",
           "weight": "najviac {t} t",
           "height": "podjazdná výška {m} m",
-          "width": "zostávajúca šírka {m} m",
           "until": "do {date}"
         },
         "motorwayDetour": "informácia o značení, nie odporúčanie trasy",
@@ -1686,7 +1685,7 @@
         "offer": "Tieto odchody pochádzajú zo samostatnej odvodenej databázy pod licenciou {lic}. Úplnú strojovo čitateľnú kópiu (CSV) na požiadanie zadarmo pošleme – kontakt: {link}."
       },
       "forecast": {
-        "line": "Predpoveď vydavateľa údajov na {band}: {cls} – nie meranie, vydanie: {stand}",
+        "line": "Predpoveď vydavateľa údajov na {band}: {cls} – nie meranie, vydanie z {stand}",
         "cls": {
           "green": "obvykle voľné",
           "yellow": "obvykle čiastočne obsadené",

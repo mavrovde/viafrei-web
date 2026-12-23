@@ -1530,17 +1530,17 @@
           "motorway": "autocesta",
           "main_road": "glavna prometnica",
           "connecting_road": "spojna cesta",
-          "residents_road": "ulica za stanare"
+          "residents_road": "lokalna ulica"
         }
       },
       "counts": {
         "head": "Izbrojen promet u blizini",
         "total": "motornih vozila: {n}",
         "heavy": "od toga teških vozila: {n}",
-        "noTotal": "nema zbroja presjeka (nije izbrojen svaki smjer)",
+        "noTotal": "nema ukupnog zbroja (nije izbrojen svaki smjer)",
         "noCount": "nema trenutačnog brojanja",
         "byDirection": "po smjeru",
-        "more": "daljnji presjeci u dosegu: {n}",
+        "more": "druga brojačka mjesta u krugu: {n}",
         "caveat": "Brojanje je količina po četvrt sata, a ne tvrdnja o zastoju ili slobodnom prometu.",
         "usually": "obično",
         "days": {
@@ -1568,7 +1568,7 @@
         "title": "Više o cestama u blizini",
         "head": {
           "border_crossing": "Granični prijelazi u blizini",
-          "winter_service": "Zimi se čisti (zimska služba) u blizini",
+          "winter_service": "Zimska služba u blizini",
           "pedestrian_zone_access": "Ulazi u pješačku zonu u blizini",
           "detour": "Obilaznice u blizini",
           "loading_zone": "Zone za utovar i dostavu u blizini",
@@ -1579,7 +1579,7 @@
         "cameras": "Prometne kamere u blizini",
         "ferry": "trajekt",
         "acoustic": "sa zvučnim signalom",
-        "planned": "Planirana ruta, a ne obavijest o zatvaranju: zatvorene ceste navedene su u obavijestima ove kartice.",
+        "planned": "Planirana ruta, a ne obavijest o zatvaranju.",
         "standby": "Označena samo za slučaj zatvaranja autoceste.",
         "winter": {
           "priority_1": "prioritet 1",
@@ -1599,7 +1599,6 @@
           "min": "oko {min} min više",
           "weight": "najviše {t} t",
           "height": "slobodna visina {m} m",
-          "width": "preostala širina {m} m",
           "until": "do {date}"
         },
         "motorwayDetour": "uputa na signalizaciju, a ne preporuka rute",
@@ -1647,7 +1646,7 @@
         "offer": "Ovi polasci potječu iz zasebne izvedene baze podataka pod licencijom {lic}. Potpunu strojno čitljivu kopiju (CSV) na zahtjev šaljemo besplatno – kontakt: {link}."
       },
       "forecast": {
-        "line": "Prognoza izdavača podataka za {band}: {cls} – nije mjerenje, izdanje: {stand}",
+        "line": "Prognoza izdavača podataka za {band}: {cls} – nije mjerenje, izdanje od {stand}",
         "cls": {
           "green": "obično slobodno",
           "yellow": "obično djelomično zauzeto",

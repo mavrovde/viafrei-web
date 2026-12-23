@@ -1521,7 +1521,7 @@
         "title": "Weitere Angaben zu den Straßen in der Nähe",
         "head": {
           "border_crossing": "Grenzübergänge in der Nähe",
-          "winter_service": "Im Winter geräumt (Winterdienst) in der Nähe",
+          "winter_service": "Winterdienst in der Nähe",
           "pedestrian_zone_access": "Zufahrten zur Fußgängerzone in der Nähe",
           "detour": "Umleitungsstrecken in der Nähe",
           "loading_zone": "Lade- und Lieferzonen in der Nähe",
@@ -1532,7 +1532,7 @@
         "cameras": "Verkehrskameras in der Nähe",
         "ferry": "Fähre",
         "acoustic": "mit akustischem Signal",
-        "planned": "Eine geplante Strecke, keine Aussage über eine Sperrung: gesperrte Straßen stehen in den Meldungen dieser Karte.",
+        "planned": "Eine geplante Strecke, keine Aussage über eine Sperrung.",
         "standby": "Nur für den Fall einer Autobahnsperrung ausgeschildert.",
         "winter": {
           "priority_1": "Priorität 1",
@@ -1552,7 +1552,6 @@
           "min": "etwa {min} min mehr",
           "weight": "höchstens {t} t",
           "height": "Durchfahrtshöhe {m} m",
-          "width": "Restbreite {m} m",
           "until": "bis {date}"
         },
         "motorwayDetour": "Hinweis auf die Beschilderung, keine Routenempfehlung",

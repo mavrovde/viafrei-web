@@ -240,7 +240,7 @@ describe("the road context (#307)", () => {
     expect(winter).toContain("Hauptstraße (Priorität 1)");
     expect(winter).toContain("Brückenweg (Priorität 2)");
     // the streets by name, each once
-    expect(winter).toContain("Im Winter geräumt (Winterdienst) in der Nähe (500 m: 5)");
+    expect(winter).toContain("Winterdienst in der Nähe (500 m: 5)");
     expect(winter).toContain("Stand 06:00");
     const detour = said(html, "pcard-context-detour");
     expect(detour).toContain("Ortsdurchfahrt Musterdorf (für Pkw und Lkw; 9,1 km länger; etwa 9 min mehr; Durchfahrtshöhe 3,8 m; 1. Dezember 2026 – 31. Januar 2027)");
@@ -250,6 +250,16 @@ describe("the road context (#307)", () => {
     expect(standby).toContain(BLOCKS_COPY.de.place.city.context.standby);
     expect(`${detour} ${standby}`).not.toMatch(/umgeleitet|in Kraft|aktiv|gilt jetzt/iu);
     expect(first(html, "#pcard-roads #pcard-context-detour")).not.toBeNull();
+  });
+  it.each(LIVE_LANGS)("%s: under a roads card whose own read failed, the detour block speaks of itself alone", (lang) => {
+    const reads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null, roadContext: blockRead(karlsruheContext()) } as unknown as PlaceCardReads;
+    const html = render(lang, reads);
+    const c = BLOCKS_COPY[lang].place;
+    expect(words(html, "#pcard-roads .pcard__lead")).toBe(c.error);
+    const note = c.city.context.planned;
+    expect(said(html, "pcard-context-detour")).toContain(note);
+    // one statement about the route: nothing about what else the card shows
+    expect(note).toMatch(/^[^:.]+\.$/u);
   });
   it("Hamburg: loading bays, traffic lights, installations and cameras", async () => {
     const html = await pageOf({ roadContext: ok(hamburgContext()) });

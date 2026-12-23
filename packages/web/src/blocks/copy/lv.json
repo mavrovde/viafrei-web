@@ -1530,17 +1530,17 @@
           "motorway": "automaģistrāle",
           "main_road": "galvenā iela",
           "connecting_road": "savienojošā iela",
-          "residents_road": "iedzīvotāju iela"
+          "residents_road": "vietēja iela"
         }
       },
       "counts": {
         "head": "Uzskaitītā satiksme tuvumā",
         "total": "mehāniskie transportlīdzekļi: {n}",
         "heavy": "no tiem smagie transportlīdzekļi: {n}",
-        "noTotal": "nav šķērsgriezuma kopsummas (ne visi virzieni uzskaitīti)",
+        "noTotal": "nav kopsummas (ne visi virzieni uzskaitīti)",
         "noCount": "nav pašreizējas uzskaites",
         "byDirection": "pa virzieniem",
-        "more": "citi sasniedzami šķērsgriezumi: {n}",
+        "more": "citas uzskaites vietas tuvumā: {n}",
         "caveat": "Uzskaite ir apjoms ceturtdaļstundā, nevis apgalvojums par sastrēgumu vai brīvu satiksmi.",
         "usually": "parasti",
         "days": {
@@ -1568,18 +1568,18 @@
         "title": "Vairāk par ceļiem tuvumā",
         "head": {
           "border_crossing": "Robežšķērsošanas vietas tuvumā",
-          "winter_service": "Ziemā tīrīts (ziemas uzturēšana) tuvumā",
+          "winter_service": "Ceļu ziemas uzturēšana tuvumā",
           "pedestrian_zone_access": "Iebrauktuves gājēju zonās tuvumā",
           "detour": "Apbraucamie maršruti tuvumā",
           "loading_zone": "Iekraušanas un piegādes vietas tuvumā",
-          "motorway_detour": "Norādītie autobānu apbraucamie ceļi tuvumā (zīmes 460/455)",
-          "signal_installation": "Luksofori tuvumā",
-          "traffic_signal": "Luksoforu signāli tuvumā"
+          "motorway_detour": "Norādītie automaģistrāļu apbraucamie ceļi tuvumā (zīmes 460/455)",
+          "signal_installation": "Luksoforu iekārtas tuvumā",
+          "traffic_signal": "Luksofori tuvumā"
         },
         "cameras": "Satiksmes kameras tuvumā",
         "ferry": "prāmis",
         "acoustic": "ar skaņas signālu",
-        "planned": "Plānots maršruts, nevis ziņa par slēgšanu: slēgtie ceļi ir šīs kartītes ziņojumos.",
+        "planned": "Plānots maršruts, nevis ziņa par slēgšanu.",
         "standby": "Apzīmēts tikai gadījumam, ja automaģistrāle ir slēgta.",
         "winter": {
           "priority_1": "1. prioritāte",
@@ -1599,7 +1599,6 @@
           "min": "aptuveni par {min} min ilgāk",
           "weight": "ne vairāk kā {t} t",
           "height": "brīvais augstums {m} m",
-          "width": "atlikušais platums {m} m",
           "until": "līdz {date}"
         },
         "motorwayDetour": "zīmju konteksts, nevis maršruta ieteikums",

@@ -1484,17 +1484,17 @@
           "motorway": "autoestrada",
           "main_road": "via principal",
           "connecting_road": "via de ligação",
-          "residents_road": "rua de moradores"
+          "residents_road": "rua local"
         }
       },
       "counts": {
         "head": "Trânsito contado nas proximidades",
         "total": "veículos a motor: {n}",
         "heavy": "dos quais pesados: {n}",
-        "noTotal": "sem total da secção (nem todos os sentidos contados)",
+        "noTotal": "sem total (nem todos os sentidos contados)",
         "noCount": "sem contagem atual",
         "byDirection": "por sentido",
-        "more": "mais secções no raio: {n}",
+        "more": "mais pontos de contagem no raio: {n}",
         "caveat": "Uma contagem é um volume por quarto de hora, não uma indicação sobre filas ou trânsito fluido.",
         "usually": "habitualmente",
         "days": {
@@ -1522,18 +1522,18 @@
         "title": "Mais sobre as estradas nas proximidades",
         "head": {
           "border_crossing": "Passagens de fronteira nas proximidades",
-          "winter_service": "Limpo no inverno (serviço de inverno) nas proximidades",
+          "winter_service": "Manutenção de inverno das estradas nas proximidades",
           "pedestrian_zone_access": "Acessos à zona pedonal nas proximidades",
           "detour": "Percursos de desvio nas proximidades",
           "loading_zone": "Zonas de cargas e descargas nas proximidades",
           "motorway_detour": "Desvios sinalizados para o trânsito de autoestrada nas proximidades (sinais 460/455)",
-          "signal_installation": "Semáforos nas proximidades",
-          "traffic_signal": "Sinais luminosos nas proximidades"
+          "signal_installation": "Instalações semafóricas nas proximidades",
+          "traffic_signal": "Semáforos nas proximidades"
         },
         "cameras": "Câmaras de trânsito nas proximidades",
         "ferry": "ferry",
         "acoustic": "com sinal sonoro",
-        "planned": "Um percurso planeado, não o aviso de um corte: as estradas cortadas estão nos avisos deste cartão.",
+        "planned": "Um percurso planeado, não o aviso de um corte.",
         "standby": "Sinalizado apenas para o caso de a autoestrada estar cortada.",
         "winter": {
           "priority_1": "prioridade 1",
@@ -1553,7 +1553,6 @@
           "min": "cerca de {min} min a mais",
           "weight": "no máximo {t} t",
           "height": "altura livre {m} m",
-          "width": "largura disponível {m} m",
           "until": "até {date}"
         },
         "motorwayDetour": "indicação sobre a sinalização, não uma recomendação de percurso",
@@ -1591,9 +1590,9 @@
         }
       },
       "coaches": {
-        "title": "Autocarros de longo curso e comboios privados nas proximidades",
-        "lead": "Autocarros de longo curso e comboios privados num raio de {d}",
-        "train": "Comboio privado",
+        "title": "Autocarros de longo curso e comboios de operadores privados nas proximidades",
+        "lead": "Autocarros de longo curso e comboios de operadores privados num raio de {d}",
+        "train": "Comboio de operador privado",
         "coach": "Autocarro de longo curso",
         "to": "para {x}",
         "from": "de {s}",
@@ -1601,7 +1600,7 @@
         "offer": "Estas partidas provêm de uma base de dados derivada separada, sob {lic}. Enviamos gratuitamente, a pedido, uma cópia completa legível por máquina (CSV) – contacto: {link}."
       },
       "forecast": {
-        "line": "Previsão do editor dos dados para {band}: {cls} – não é uma medição, edição: {stand}",
+        "line": "Previsão do editor dos dados para {band}: {cls} – não é uma medição, edição de {stand}",
         "cls": {
           "green": "habitualmente livre",
           "yellow": "habitualmente parcialmente ocupado",

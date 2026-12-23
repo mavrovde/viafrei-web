@@ -1484,17 +1484,17 @@
           "motorway": "autopista",
           "main_road": "vía principal",
           "connecting_road": "vía de enlace",
-          "residents_road": "calle de residentes"
+          "residents_road": "calle local"
         }
       },
       "counts": {
         "head": "Tráfico contado cerca",
         "total": "vehículos de motor: {n}",
         "heavy": "de ellos, vehículos pesados: {n}",
-        "noTotal": "sin total de la sección (no se cuentan todos los sentidos)",
+        "noTotal": "sin total (no se cuentan todos los sentidos)",
         "noCount": "sin aforo actual",
         "byDirection": "por sentido",
-        "more": "otras secciones al alcance: {n}",
+        "more": "otros puntos de aforo en el radio: {n}",
         "caveat": "Un aforo es un volumen por cuarto de hora, no una indicación sobre atascos o fluidez.",
         "usually": "normalmente",
         "days": {
@@ -1522,7 +1522,7 @@
         "title": "Más sobre las carreteras cercanas",
         "head": {
           "border_crossing": "Pasos fronterizos cercanos",
-          "winter_service": "Con vialidad invernal cerca",
+          "winter_service": "Vialidad invernal cerca",
           "pedestrian_zone_access": "Accesos a zonas peatonales cercanos",
           "detour": "Rutas de desvío cercanas",
           "loading_zone": "Zonas de carga y descarga cercanas",
@@ -1533,7 +1533,7 @@
         "cameras": "Cámaras de tráfico cercanas",
         "ferry": "ferri",
         "acoustic": "con señal acústica",
-        "planned": "Una ruta planificada, no un aviso de corte: las carreteras cortadas figuran en los avisos de esta tarjeta.",
+        "planned": "Una ruta planificada, no un aviso de corte.",
         "standby": "Señalizada solo para el caso de que la autopista esté cortada.",
         "winter": {
           "priority_1": "prioridad 1",
@@ -1553,7 +1553,6 @@
           "min": "unos {min} min más",
           "weight": "como máximo {t} t",
           "height": "gálibo {m} m",
-          "width": "anchura libre {m} m",
           "until": "hasta el {date}"
         },
         "motorwayDetour": "referencia de la señalización, no una recomendación de ruta",
@@ -1591,9 +1590,9 @@
         }
       },
       "coaches": {
-        "title": "Autobuses de largo recorrido y trenes privados cercanos",
-        "lead": "Autobuses de largo recorrido y trenes privados en un radio de {d}",
-        "train": "Tren privado",
+        "title": "Autobuses de largo recorrido y trenes de operadores privados cercanos",
+        "lead": "Autobuses de largo recorrido y trenes de operadores privados en un radio de {d}",
+        "train": "Tren de operador privado",
         "coach": "Autobús de largo recorrido",
         "to": "a {x}",
         "from": "desde {s}",
@@ -1601,7 +1600,7 @@
         "offer": "Estas salidas proceden de una base de datos derivada aparte, bajo {lic}. Enviamos gratis, a petición, una copia completa legible por máquina (CSV); contacto: {link}."
       },
       "forecast": {
-        "line": "Previsión del editor de los datos para {band}: {cls}; no es una medición, edición: {stand}",
+        "line": "Previsión del editor de los datos para {band}: {cls}; no es una medición, edición del {stand}",
         "cls": {
           "green": "normalmente libre",
           "yellow": "normalmente ocupado en parte",

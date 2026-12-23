@@ -1484,17 +1484,17 @@
           "motorway": "autostrada",
           "main_road": "strada principale",
           "connecting_road": "strada di collegamento",
-          "residents_road": "strada per residenti"
+          "residents_road": "strada locale"
         }
       },
       "counts": {
         "head": "Traffico conteggiato nelle vicinanze",
         "total": "veicoli a motore: {n}",
         "heavy": "di cui veicoli pesanti: {n}",
-        "noTotal": "nessun totale della sezione (non tutte le direzioni conteggiate)",
+        "noTotal": "nessun totale (non tutte le direzioni conteggiate)",
         "noCount": "nessun conteggio attuale",
         "byDirection": "per direzione",
-        "more": "altre sezioni nel raggio: {n}",
+        "more": "altri punti di conteggio nel raggio: {n}",
         "caveat": "Un conteggio è un volume per quarto d’ora, non un’indicazione su code o traffico scorrevole.",
         "usually": "di solito",
         "days": {
@@ -1522,7 +1522,7 @@
         "title": "Altro sulle strade nelle vicinanze",
         "head": {
           "border_crossing": "Valichi di frontiera nelle vicinanze",
-          "winter_service": "Sgomberato d’inverno (servizio invernale) nelle vicinanze",
+          "winter_service": "Servizio invernale sulle strade nelle vicinanze",
           "pedestrian_zone_access": "Accessi alla zona pedonale nelle vicinanze",
           "detour": "Percorsi di deviazione nelle vicinanze",
           "loading_zone": "Zone di carico e scarico nelle vicinanze",
@@ -1533,7 +1533,7 @@
         "cameras": "Telecamere del traffico nelle vicinanze",
         "ferry": "traghetto",
         "acoustic": "con segnale acustico",
-        "planned": "Un percorso previsto, non l’avviso di una chiusura: le strade chiuse sono nelle segnalazioni di questa scheda.",
+        "planned": "Un percorso previsto, non l’avviso di una chiusura.",
         "standby": "Segnalato solo per il caso di chiusura dell’autostrada.",
         "winter": {
           "priority_1": "priorità 1",
@@ -1553,7 +1553,6 @@
           "min": "circa {min} min in più",
           "weight": "al massimo {t} t",
           "height": "altezza libera {m} m",
-          "width": "larghezza residua {m} m",
           "until": "fino al {date}"
         },
         "motorwayDetour": "indicazione sulla segnaletica, non una raccomandazione di percorso",
@@ -1591,9 +1590,9 @@
         }
       },
       "coaches": {
-        "title": "Autobus a lunga percorrenza e treni privati nelle vicinanze",
-        "lead": "Autobus a lunga percorrenza e treni privati nel raggio di {d}",
-        "train": "Treno privato",
+        "title": "Autobus a lunga percorrenza e treni di operatori privati nelle vicinanze",
+        "lead": "Autobus a lunga percorrenza e treni di operatori privati nel raggio di {d}",
+        "train": "Treno di operatore privato",
         "coach": "Autobus a lunga percorrenza",
         "to": "per {x}",
         "from": "da {s}",
@@ -1601,7 +1600,7 @@
         "offer": "Queste partenze provengono da una banca dati derivata separata, sotto {lic}. Su richiesta inviamo gratuitamente una copia completa leggibile da macchina (CSV) – contatti: {link}."
       },
       "forecast": {
-        "line": "Previsione dell’editore dei dati per {band}: {cls} – non una misurazione, edizione: {stand}",
+        "line": "Previsione dell’editore dei dati per {band}: {cls} – non una misurazione, edizione del {stand}",
         "cls": {
           "green": "di solito libero",
           "yellow": "di solito in parte occupato",

@@ -1569,17 +1569,17 @@
           "motorway": "automagistralė",
           "main_road": "pagrindinė gatvė",
           "connecting_road": "jungiamoji gatvė",
-          "residents_road": "gyventojų gatvė"
+          "residents_road": "vietinė gatvė"
         }
       },
       "counts": {
         "head": "Suskaičiuotas eismas netoliese",
         "total": "motorinių transporto priemonių: {n}",
         "heavy": "iš jų sunkiųjų transporto priemonių: {n}",
-        "noTotal": "pjūvio sumos nėra (ne visos kryptys suskaičiuotos)",
+        "noTotal": "bendros sumos nėra (ne visos kryptys suskaičiuotos)",
         "noCount": "dabartinio skaičiavimo nėra",
         "byDirection": "pagal kryptį",
-        "more": "kiti pasiekiami pjūviai: {n}",
+        "more": "kiti skaičiavimo punktai netoliese: {n}",
         "caveat": "Skaičiavimas yra srautas per ketvirtį valandos, o ne teiginys apie spūstį ar laisvą eismą.",
         "usually": "paprastai",
         "days": {
@@ -1607,18 +1607,18 @@
         "title": "Daugiau apie kelius netoliese",
         "head": {
           "border_crossing": "Pasienio perėjos netoliese",
-          "winter_service": "Žiemą valoma (žiemos priežiūra) netoliese",
+          "winter_service": "Kelių žiemos priežiūra netoliese",
           "pedestrian_zone_access": "Įvažiavimai į pėsčiųjų zonas netoliese",
           "detour": "Apvažiavimo maršrutai netoliese",
           "loading_zone": "Pakrovimo ir pristatymo vietos netoliese",
-          "motorway_detour": "Pažymėti greitkelių apvažiavimai netoliese (ženklai 460/455)",
-          "signal_installation": "Šviesoforai netoliese",
-          "traffic_signal": "Šviesoforų signalai netoliese"
+          "motorway_detour": "Pažymėti automagistralių apvažiavimai netoliese (ženklai 460/455)",
+          "signal_installation": "Šviesoforų įrenginiai netoliese",
+          "traffic_signal": "Šviesoforai netoliese"
         },
         "cameras": "Eismo kameros netoliese",
         "ferry": "keltas",
         "acoustic": "su garso signalu",
-        "planned": "Tai suplanuotas maršrutas, o ne pranešimas apie uždarymą: uždaryti keliai nurodyti šios kortelės pranešimuose.",
+        "planned": "Tai suplanuotas maršrutas, o ne pranešimas apie uždarymą.",
         "standby": "Pažymėtas tik tam atvejui, jei automagistralė uždaryta.",
         "winter": {
           "priority_1": "1 prioritetas",
@@ -1638,7 +1638,6 @@
           "min": "apie {min} min. ilgiau",
           "weight": "ne daugiau kaip {t} t",
           "height": "pravažiavimo aukštis {m} m",
-          "width": "likęs plotis {m} m",
           "until": "iki {date}"
         },
         "motorwayDetour": "ženklinimo kontekstas, o ne maršruto rekomendacija",

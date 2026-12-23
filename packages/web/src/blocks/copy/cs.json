@@ -1540,17 +1540,17 @@
           "motorway": "dálnice",
           "main_road": "hlavní ulice",
           "connecting_road": "spojovací ulice",
-          "residents_road": "ulice pro rezidenty"
+          "residents_road": "místní ulice"
         }
       },
       "counts": {
         "head": "Sčítaný provoz poblíž",
         "total": "vozidla: {n}",
         "heavy": "z toho těžká vozidla: {n}",
-        "noTotal": "žádný součet profilu (ne každý směr sčítán)",
+        "noTotal": "bez celkového součtu (ne každý směr sčítán)",
         "noCount": "žádné aktuální sčítání",
         "byDirection": "podle směru",
-        "more": "další profily v dosahu: {n}",
+        "more": "další sčítací místa v dosahu: {n}",
         "caveat": "Sčítání je počet vozidel za čtvrthodinu, ne údaj o koloně nebo plynulém provozu.",
         "usually": "obvykle",
         "days": {
@@ -1578,7 +1578,7 @@
         "title": "Další údaje o silnicích poblíž",
         "head": {
           "border_crossing": "Hraniční přechody poblíž",
-          "winter_service": "V zimě udržováno (zimní údržba) poblíž",
+          "winter_service": "Zimní údržba poblíž",
           "pedestrian_zone_access": "Vjezdy do pěší zóny poblíž",
           "detour": "Trasy objížděk poblíž",
           "loading_zone": "Místa pro nakládku a zásobování poblíž",
@@ -1589,7 +1589,7 @@
         "cameras": "Dopravní kamery poblíž",
         "ferry": "trajekt",
         "acoustic": "se zvukovým signálem",
-        "planned": "Plánovaná trasa, ne zpráva o uzavírce: uzavřené silnice jsou v hlášeních této karty.",
+        "planned": "Plánovaná trasa, ne zpráva o uzavírce.",
         "standby": "Značená jen pro případ uzavření dálnice.",
         "winter": {
           "priority_1": "priorita 1",
@@ -1609,7 +1609,6 @@
           "min": "asi o {min} min déle",
           "weight": "nejvýše {t} t",
           "height": "podjezdná výška {m} m",
-          "width": "zbývající šířka {m} m",
           "until": "do {date}"
         },
         "motorwayDetour": "kontext značení, ne doporučená trasa",
@@ -1657,7 +1656,7 @@
         "offer": "Tyto odjezdy pocházejí ze samostatné odvozené databáze pod licencí {lic}. Úplnou strojově čitelnou kopii (CSV) na požádání zdarma pošleme – kontakt: {link}."
       },
       "forecast": {
-        "line": "Předpověď vydavatele dat pro {band}: {cls} – nejde o měření, vydání: {stand}",
+        "line": "Předpověď vydavatele dat pro {band}: {cls} – nejde o měření, vydání z {stand}",
         "cls": {
           "green": "obvykle volno",
           "yellow": "obvykle částečně obsazeno",

@@ -1490,10 +1490,10 @@
         "head": "Geteld verkeer in de buurt",
         "total": "{n} motorvoertuigen",
         "heavy": "waarvan {n} zwaar verkeer",
-        "noTotal": "geen totaal voor de doorsnede (niet elke richting geteld)",
+        "noTotal": "geen totaal (niet elke richting geteld)",
         "noCount": "geen actuele telling",
         "byDirection": "per richting",
-        "more": "meer doorsneden binnen bereik: {n}",
+        "more": "meer telpunten in de buurt: {n}",
         "caveat": "Een telling is een hoeveelheid per kwartier, geen uitspraak over file of vrije doorstroming.",
         "usually": "doorgaans",
         "days": {
@@ -1521,18 +1521,18 @@
         "title": "Meer over de wegen in de buurt",
         "head": {
           "border_crossing": "Grensovergangen in de buurt",
-          "winter_service": "In de winter geruimd (gladheidsbestrijding) in de buurt",
+          "winter_service": "Gladheidsbestrijding in de buurt",
           "pedestrian_zone_access": "Toegangen tot het voetgangersgebied in de buurt",
           "detour": "Omleidingsroutes in de buurt",
           "loading_zone": "Laad- en loszones in de buurt",
           "motorway_detour": "Bewegwijzerde omleidingen voor snelwegverkeer in de buurt (borden 460/455)",
-          "signal_installation": "Verkeerslichtinstallaties in de buurt",
+          "signal_installation": "Verkeersregelinstallaties in de buurt",
           "traffic_signal": "Verkeerslichten in de buurt"
         },
         "cameras": "Verkeerscamera’s in de buurt",
         "ferry": "veerboot",
         "acoustic": "met geluidssignaal",
-        "planned": "Een geplande route, geen melding van een afsluiting: afgesloten wegen staan in de meldingen op deze kaart.",
+        "planned": "Een geplande route, geen melding van een afsluiting.",
         "standby": "Alleen bewegwijzerd voor het geval dat de snelweg is afgesloten.",
         "winter": {
           "priority_1": "prioriteit 1",
@@ -1552,7 +1552,6 @@
           "min": "ongeveer {min} min langer",
           "weight": "hoogstens {t} t",
           "height": "doorrijhoogte {m} m",
-          "width": "resterende breedte {m} m",
           "until": "tot {date}"
         },
         "motorwayDetour": "aanwijzing over de bewegwijzering, geen routeadvies",
@@ -1600,7 +1599,7 @@
         "offer": "Deze vertrektijden komen uit een aparte afgeleide databank onder {lic}. Een volledige machineleesbare kopie (CSV) sturen we op verzoek gratis – contact: {link}."
       },
       "forecast": {
-        "line": "Verwachting van de uitgever voor {band}: {cls} – geen meting, uitgave: {stand}",
+        "line": "Verwachting van de uitgever voor {band}: {cls} – geen meting, uitgave van {stand}",
         "cls": {
           "green": "meestal vrij",
           "yellow": "meestal deels bezet",

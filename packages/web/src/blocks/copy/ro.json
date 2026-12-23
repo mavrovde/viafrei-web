@@ -1530,17 +1530,17 @@
           "motorway": "autostradă",
           "main_road": "stradă principală",
           "connecting_road": "stradă de legătură",
-          "residents_road": "stradă pentru riverani"
+          "residents_road": "stradă locală"
         }
       },
       "counts": {
         "head": "Trafic numărat în apropiere",
         "total": "autovehicule: {n}",
         "heavy": "dintre care {n} vehicule grele",
-        "noTotal": "niciun total al secțiunii (nu toate sensurile numărate)",
+        "noTotal": "niciun total (nu toate sensurile numărate)",
         "noCount": "nicio numărare actuală",
         "byDirection": "pe sensuri",
-        "more": "alte secțiuni în rază: {n}",
+        "more": "alte puncte de numărare în rază: {n}",
         "caveat": "O numărare este un volum pe sfert de oră, nu o afirmație despre ambuteiaj sau trafic fluid.",
         "usually": "de obicei",
         "days": {
@@ -1579,7 +1579,7 @@
         "cameras": "Camere de trafic în apropiere",
         "ferry": "feribot",
         "acoustic": "cu semnal acustic",
-        "planned": "Un traseu planificat, nu o informație că un drum este închis: drumurile închise sunt în mesajele acestui card.",
+        "planned": "Un traseu planificat, nu o informație că un drum este închis.",
         "standby": "Semnalizat doar pentru cazul în care autostrada este închisă.",
         "winter": {
           "priority_1": "prioritate 1",
@@ -1599,7 +1599,6 @@
           "min": "cu aproximativ {min} min mai mult",
           "weight": "cel mult {t} t",
           "height": "înălțime de trecere {m} m",
-          "width": "lățime rămasă {m} m",
           "until": "până la {date}"
         },
         "motorwayDetour": "indicație privind semnalizarea, nu o recomandare de traseu",
@@ -1637,9 +1636,9 @@
         }
       },
       "coaches": {
-        "title": "Autocare și trenuri private în apropiere",
-        "lead": "Autocare și trenuri private pe o rază de {d}",
-        "train": "Tren privat",
+        "title": "Autocare și trenuri ale operatorilor privați în apropiere",
+        "lead": "Autocare și trenuri ale operatorilor privați pe o rază de {d}",
+        "train": "Tren al unui operator privat",
         "coach": "Autocar",
         "to": "spre {x}",
         "from": "din {s}",
@@ -1647,7 +1646,7 @@
         "offer": "Aceste plecări provin dintr-o bază de date derivată separată, sub {lic}. La cerere trimitem gratuit o copie completă, care poate fi citită automat (CSV) – contact: {link}."
       },
       "forecast": {
-        "line": "Prognoza publicatorului datelor pentru {band}: {cls} – nu este o măsurătoare, ediție: {stand}",
+        "line": "Prognoza publicatorului datelor pentru {band}: {cls} – nu este o măsurătoare, ediția din {stand}",
         "cls": {
           "green": "de obicei liber",
           "yellow": "de obicei parțial ocupat",
