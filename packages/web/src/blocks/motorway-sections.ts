@@ -30,7 +30,7 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { directionHtml, familiesOfSituation, ownHeadline, publishedHeadline, whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
 import { alteredLineOf, pathsOf } from "./live-map.js";
-import { amenityLabel, FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
+import { amenityLabel, creditLinesFor, FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
 import { aheadBehind, youMapLegendHtml, youMapSvg, type PageYou } from "./motorway-you.js";
 import { roadGaps } from "./motorway-first.js";
@@ -649,10 +649,17 @@ export const ASK_EXAMPLES = 3;
 /** The days the planned closures' question names (today's page's `PLANNED_DAYS`). */
 export const PLANNED_DAYS = 7;
 
-type QA = { readonly q: string; readonly a: string; readonly source: string | null };
+/** `foot`: the credits of an answer from many sources as a card's foot shows them, in place of the source line. */
+type QA = { readonly q: string; readonly a: string; readonly source: string | null; readonly foot?: string };
 
-/** The texts of the answer's attributions of `families`, each once, or null when the answer carries none. */
-const sourcesOf = (r: BlockRead, families: ReadonlySet<string>): string | null => [...new Set(r.meta.attribution.filter((a) => families.has(a.family)).map((a) => a.text))].join(" · ") || null;
+/** The most sources an example names whole in its source line. */
+const SOURCES_IN_LINE = 2;
+/** What an example owes the answer's `families`: their texts, each once, in its source line; past `SOURCES_IN_LINE` the publishers' names in view and the lines behind the cards' fold. */
+function sourcesOf(lang: Lang, r: BlockRead, families: ReadonlySet<string>): Pick<QA, "source" | "foot"> {
+  const texts = [...new Set(r.meta.attribution.filter((a) => families.has(a.family)).map((a) => a.text))];
+  if (texts.length > SOURCES_IN_LINE) return { source: null, foot: sourcesFoot(lang, creditLinesFor(lang, r, families)) };
+  return { source: texts.length === 0 ? null : texts.join(" · ") };
+}
 /** The text of the answer's attribution of `family`, or null when the answer carries none. */
 const sourceOf = (r: BlockRead | null, family: string): string | null => r?.meta.attribution.find((a) => a.family === family)?.text ?? null;
 
@@ -777,12 +784,12 @@ function siteExamples(lang: Lang, i: AskInput, now: Date): QA[] {
   const truck = i.truck ?? null;
   if (truck !== null && i.parking !== undefined && i.parking !== null) {
     const name = nameHtml(truck.name ?? BLOCKS_COPY[lang].place.parking.kind.truck);
-    out.push({ q: fillHtml(c.qTruck, { road }), a: fillHtml(c.aTruck, { name, where: at(truck.junction) }, { n: truck.free, t: berlinWhen(lang, truck.at, now) }), source: sourcesOf(i.parking, truck.families) });
+    out.push({ q: fillHtml(c.qTruck, { road }), a: fillHtml(c.aTruck, { name, where: at(truck.junction) }, { n: truck.free, t: berlinWhen(lang, truck.at, now) }), ...sourcesOf(lang, i.parking, truck.families) });
   }
   const fast = i.fast ?? null;
   if (fast !== null && i.charging !== undefined && i.charging !== null) {
     const vars = { n: plural(lang, c.sites, fast.n), kw: FAST_KW, max: fast.maxKw, t: berlinWhen(lang, atOf(i.charging), now) };
-    out.push({ q: fillHtml(c.qCharge, { road }), a: fillHtml(c.aCharge, { name: nameHtml(fast.label), where: at(fast.junction) }, vars), source: sourcesOf(i.charging, fast.families) });
+    out.push({ q: fillHtml(c.qCharge, { road }), a: fillHtml(c.aCharge, { name: nameHtml(fast.label), where: at(fast.junction) }, vars), ...sourcesOf(lang, i.charging, fast.families) });
   }
   return out;
 }
@@ -800,12 +807,13 @@ function routeExample(lang: Lang, i: AskInput): QA[] {
   return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: junctionNameHtml(lang, wholeJunction(a)), b: junctionNameHtml(lang, wholeJunction(b)) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }) + along, source: sourceOf(i.list, "bast_lcl") }];
 }
 
-/** One example: the question, the answer, its source line, and the connect note. */
+/** One example: the question, the answer, its source line (or the foot of its many sources), and the connect note. */
 function exampleHtml(lang: Lang, x: QA, note: string): string {
   const c = BLOCKS_COPY[lang].mw.ask;
   const by = '<span lang="de">' + esc(x.source ?? "") + "</span>";
   const src = x.source === null ? "" : `<p class="motorway__src">${fillHtml(c.source, { s: by })}</p>`;
-  return `<li><q class="pcard__q">${x.q}</q><p class="motorway__answer">${x.a}</p>${src}${note}</li>`;
+  const foot = x.foot === undefined ? "" : `<div class="motorway__src">${x.foot}</div>`;
+  return `<li><q class="pcard__q">${x.q}</q><p class="motorway__answer">${x.a}</p>${src}${foot}${note}</li>`;
 }
 
 /** The block, after the information: the invitation, the connect button, the endpoint chip and the examples. */
