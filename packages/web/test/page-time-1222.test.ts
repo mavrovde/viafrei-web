@@ -134,7 +134,9 @@ describe("the page line's aggregates over its reads", () => {
       b.waits();
       a.queued(30);
       b.queued(70);
+      a.calling();
       a.called(100);
+      b.calling();
       b.called(40);
       a.bodyRead(8);
       a.heldOver(0);
@@ -147,6 +149,7 @@ describe("the page line's aggregates over its reads", () => {
       c();
       const d = readBegins();
       d.waits();
+      d.calling();
       d.called(20);
       d();
     });

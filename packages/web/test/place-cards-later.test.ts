@@ -387,6 +387,73 @@ describe("one deadline over the whole request", () => {
   });
 });
 
+/**
+ * Prod 2026-12-23: the fragment's bundle queued behind every card read of the crawled pages and ended without a card.
+ * Its reads are its own now, for a bounded number of requests at once (`WEB_PLACE_CARDS_LATER_FIRST_MAX`).
+ */
+describe("the fragment's reads among the pages' reads", () => {
+  const MAX = 12;
+  /** A site with every permit out and `queued` card reads of other pages waiting; one permit comes back every 100 ms, a started card holds its own 600 ms. */
+  const busy = async (queued: number) => {
+    const limiter = createApiLimiter(MAX);
+    const lanes: string[] = [];
+    const cache = createApiCache({
+      baseUrl: API_BASE, fetchImpl: createApiMock({ offered: ["listPlaceCards.time_budget_ms"] }).fetch, env: {},
+      limiter: { ...limiter, acquire: (lane, ...rest) => { lanes.push(lane); return limiter.acquire(lane, ...rest); } },
+    });
+    for (let i = 0; i < MAX; i++) {
+      const release = await limiter.acquire("card", 1000);
+      setTimeout(() => release?.(), 100 * (i + 1));
+    }
+    let started = 0;
+    const others = Array.from({ length: queued }, async () => {
+      const release = await limiter.acquire("card", 8000);
+      if (release === null) return;
+      started++;
+      setTimeout(release, 600);
+    });
+    const ask = (at = ASK.at): Promise<number> =>
+      placeCardsLaterRoute(new Request(url(signed({ ...ASK, at }, Date.now())), { headers: PERSON }), cache, { timeoutMs: API_MAX_TIMEOUT_MS, signing: SIGNING }).then((r) => r.status);
+    return { ask, lanes, others, started: () => started };
+  };
+  const onHeldTimers = async (f: () => Promise<void>): Promise<void> => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date", "performance"], now: new Date("2026-12-23T05:00:00Z") });
+    try {
+      await f();
+    } finally {
+      vi.useRealTimers();
+    }
+  };
+
+  it("thirty card reads of other pages queued before it: the cards come inside two seconds, and every other read still starts", async () => {
+    await onHeldTimers(async () => {
+      const site = await busy(30);
+      const status = site.ask();
+      await vi.advanceTimersByTimeAsync(API_MAX_TIMEOUT_MS);
+      expect(await status).toBe(200);
+      await vi.advanceTimersByTimeAsync(8000);
+      await Promise.all(site.others);
+      expect(site.started()).toBe(30);
+    });
+  });
+
+  it("bounded: a request more than the setting allows at once asks as a page's card does, and the place is free again after an answer", async () => {
+    await onHeldTimers(async () => {
+      const site = await busy(0);
+      const n = SETTINGS.placeCardsLaterFirstMax;
+      const asks = Array.from({ length: n + 2 }, (_, i) => site.ask(`50.94${String(130 + i)},6.95810`));
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(await Promise.all(asks)).toEqual(asks.map(() => 200));
+      const count = (lane: string): number => site.lanes.filter((l) => l === lane).length;
+      expect([count("first"), count("card")]).toEqual([2 * n, 4]);
+      const next = site.ask("50.95130,6.95810");
+      await vi.advanceTimersByTimeAsync(API_MAX_TIMEOUT_MS);
+      expect(await next).toBe(200);
+      expect(count("first")).toBe(2 * n + 2);
+    });
+  });
+});
+
 describe("viafrei-web#287: the fragment answers only for a query a page issued", () => {
   const lines: string[] = [];
   let restore: (() => void) | undefined;
