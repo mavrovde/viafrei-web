@@ -8,7 +8,7 @@
  * count without the interval it was counted in.
  */
 import { esc } from "@viafrei/design";
-import { listFormat, numberFormat } from "../lib/intl-formats.js";
+import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, type BlockRead } from "./common.js";
@@ -23,7 +23,6 @@ const ID = { traffic: "pcard-city-traffic", counts: "pcard-city-counts" } as con
 
 const wordsOf = (lang: Lang) => BLOCKS_COPY[lang].place.city;
 const figure = (lang: Lang, n: number): string => numberFormat(TAGS[lang]).format(n);
-const listed = (lang: Lang, parts: readonly string[]): string => listFormat(TAGS[lang], { style: "narrow", type: "unit" }).format(parts);
 
 /** A state in the page's words: the publisher's word where the catalogue holds it, else the level's; null for a level not known. */
 function levelText(lang: Lang, x: Obj): string | null {
@@ -126,7 +125,7 @@ function countedText(lang: Lang, x: Obj): string {
   const n = num(x["vehicles"]);
   if (n === null) return objs(x["directions"]).some((d) => num(d["vehicles"]) !== null) ? w.noTotal : w.noCount;
   const heavy = num(x["heavyVehicles"]);
-  return listed(lang, [fill(w.total, { n: figure(lang, n) }), ...(heavy === null ? [] : [fill(w.heavy, { n: figure(lang, heavy) })])]);
+  return [fill(w.total, { n: figure(lang, n) }), ...(heavy === null ? [] : [fill(w.heavy, { n: figure(lang, heavy) })])].join(", ");
 }
 
 /** The interval a site was counted in; null when nothing is counted now. */

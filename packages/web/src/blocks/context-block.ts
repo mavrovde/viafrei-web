@@ -61,6 +61,16 @@ export const headHtml = (id: string, text: string): string => `<p class="pcard__
 /** The block of a read that failed: its head and the card's own error sentence, and no claim about the place. */
 export const failedBlock = (lang: Lang, id: string, head: string): string => `<div>${headHtml(id, head)}${noteHtml(BLOCKS_COPY[lang].place.error)}</div>`;
 
+/** The families whose credit line the block prints: two families of one publisher with one line (a site list and its counts) are credited once. */
+function creditedOnce(r: BlockRead, families: ReadonlySet<string>): ReadonlySet<string> {
+  const lines = new Map<string, string>();
+  for (const a of r.meta.attribution) {
+    const line = JSON.stringify([a.text, a.sourceUrl, a.licenceUrl]);
+    if (families.has(a.family) && !lines.has(line)) lines.set(line, a.family);
+  }
+  return new Set(lines.values());
+}
+
 /** A block with its stale line and the credits of the families it shows; "" for a block with nothing to show. */
 export const blockHtml = (lang: Lang, r: BlockRead, now: Date, body: string, families: ReadonlySet<string>, after = ""): string =>
-  body === "" ? "" : `<div>${body}${staleHtml(lang, r, now)}${creditsFor(lang, r, families)}${after}</div>`;
+  body === "" ? "" : `<div>${body}${staleHtml(lang, r, now)}${creditsFor(lang, r, creditedOnce(r, families))}${after}</div>`;

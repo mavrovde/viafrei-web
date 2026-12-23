@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
-import { BOARD_SHOTS, BOARD_SHOT_COUNT, CHARGING_FILTER_SHOT, chargingFilterShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, STEADY_TRIES, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName, steadyShot, Unsettled, VISUAL_STALL_MS, progressWatch } from "../scripts/visual.js";
+import { BOARD_SHOTS, BOARD_SHOT_COUNT, CHARGING_FILTER_SHOT, chargingFilterShotName, CITY_SHOT, CITY_SHOT_COUNT, cityShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, STEADY_TRIES, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName, steadyShot, Unsettled, VISUAL_STALL_MS, progressWatch } from "../scripts/visual.js";
 
 /** A w×h PNG filled with one colour, with `dots` single pixels flipped to black. */
 function png(w: number, h: number, dots = 0): Buffer {
@@ -59,6 +59,11 @@ describe("the visual gate's comparison (#381 item 6) — planted differences", (
     expect(CHARGING_FILTER_SHOT).toEqual({ path: "/de/place/koeln?ev_kw=fast", card: "#pcard-charging", width: 375 });
     expect(chargingFilterShotName("light")).toBe("charging-filter-place-de-375-light.png");
     expect(chargingFilterShotName("dark")).toBe("charging-filter-place-de-375-dark.png");
+  });
+  it("names the surroundings blocks' shots apart (viafrei-web#306 to #309): Bonn's cards, German and Russian, phone and desktop", () => {
+    expect(CITY_SHOT).toEqual({ slug: "bonn", langs: ["de", "ru"], widths: [375, 1280], cards: ["parking", "roads", "stations"] });
+    expect(CITY_SHOT_COUNT).toBe(4);
+    expect(cityShotName("ru", 1280, "dark")).toBe("city-cards-bonn-ru-1280-dark.png");
   });
 });
 

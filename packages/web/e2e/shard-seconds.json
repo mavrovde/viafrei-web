@@ -12,6 +12,7 @@
   "packages/web/e2e/cards-first-page.e2e.ts": 110,
   "packages/web/e2e/charging-filter-1081.e2e.ts": 3,
   "packages/web/e2e/charging-submit-244.e2e.ts": 2,
+  "packages/web/e2e/city-cards.e2e.ts": 8,
   "packages/web/e2e/clarity-717.e2e.ts": 26,
   "packages/web/e2e/connect-1090.e2e.ts": 7,
   "packages/web/e2e/connect-note.e2e.ts": 50,

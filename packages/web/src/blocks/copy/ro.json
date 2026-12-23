@@ -1535,7 +1535,7 @@
       },
       "counts": {
         "head": "Trafic numărat în apropiere",
-        "total": "{n} autovehicule",
+        "total": "autovehicule: {n}",
         "heavy": "dintre care {n} vehicule grele",
         "noTotal": "niciun total al secțiunii (nu toate sensurile numărate)",
         "noCount": "nicio numărare actuală",

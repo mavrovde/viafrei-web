@@ -82,6 +82,8 @@ const KITZINGEN: Gemeinde = { name: "Kitzingen", slug: "kitzingen", code: "09675
 /** Köln's neighbours the recorded answers link by slug (listNeighbouringPlaces' Leverkusen, Hürth and Frechen), at their points. */
 /** Bonn, whose Hbf the station suites open: the API describes a point by its Gemeinde, a catalogue place or not. */
 const BONN: Gemeinde = { name: "Bonn", slug: "bonn", code: "05314000", at: { lat: 50.737, lon: 7.098 } };
+/** The one town whose place page carries the surroundings blocks (`api-world-city.ts`). */
+export const CITY_TOWN: Gemeinde = BONN;
 export const KOELN_NEIGHBOURS: readonly Gemeinde[] = [
   { name: "Leverkusen", slug: "leverkusen", code: "05316000", at: { lat: 51.03245, lon: 6.98432 } },
   { name: "Hürth", slug: "huerth", code: "05362028", at: { lat: 50.86948, lon: 6.864 } },

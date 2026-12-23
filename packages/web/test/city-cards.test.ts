@@ -166,6 +166,12 @@ describe("the city's measured traffic (#306), Hamburg", () => {
     expect(b).toContain("Quelle city_sites");
     expect(b).toContain("Quelle city_counts");
   });
+  it("two sources of one publisher with one credit line are credited once", async () => {
+    const a = hamburgTraffic();
+    a.meta["attribution"] = (a.meta["attribution"] as Record<string, unknown>[]).map((x) => (x["family"] === "city_counts" ? { ...x, text: "Quelle city_sites", sourceUrl: "https://example.org/city_sites" } : x));
+    expect(all(blockOf(await pageOf({ cityTraffic: ok(a) }), "pcard-city-counts"), ".credit")).toHaveLength(1);
+    expect(all(blockOf(await pageOf({ cityTraffic: ok(hamburgTraffic()) }), "pcard-city-counts"), ".credit")).toHaveLength(2);
+  });
   it("a site not counted now shows its profile with the month it is from, and no share", async () => {
     const a = hamburgTraffic();
     const c = (a.data["counts"] as Record<string, unknown>[])[0]!;
