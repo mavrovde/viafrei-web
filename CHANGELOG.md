@@ -2,6 +2,19 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.22.0](https://github.com/mavrovde/viafrei-web/compare/v0.21.0...v0.22.0) (2026-12-23)
+
+
+### Added
+
+* **motorway:** four facts of the motorway page are back ([#312](https://github.com/mavrovde/viafrei-web/issues/312)) ([cc29d6c](https://github.com/mavrovde/viafrei-web/commit/cc29d6c5362013d145dcc6480f6dbaf3fb9bce65))
+* **roads:** both sources of a shared work, place and parties of city works, one deadline over the cards ([#313](https://github.com/mavrovde/viafrei-web/issues/313)) ([821f16b](https://github.com/mavrovde/viafrei-web/commit/821f16bdb994ceb99021ee910892bdd1148ee3bf))
+
+
+### Fixed
+
+* an exit page is never noindex only because its list is not loaded; the plan gate knows API 2.21.0 ([#310](https://github.com/mavrovde/viafrei-web/issues/310)) ([c45dfc2](https://github.com/mavrovde/viafrei-web/commit/c45dfc2902e2e6a6e52a18826c5cf36abe485d74))
+
 ## [0.21.0](https://github.com/mavrovde/viafrei-web/compare/v0.20.1...v0.21.0) (2026-12-22)
 
 Every card with data now shows its first page of rows at once, on a phone and on a desktop. Only the pages after it stand behind one line, and that line opens without JavaScript.
