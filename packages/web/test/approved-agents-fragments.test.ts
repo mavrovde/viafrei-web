@@ -64,14 +64,14 @@ describe("an approved agent never gets the 403 of the fragments", () => {
   });
 
   it.each(all)("$name: a road's surroundings, unsigned", async ({ headers }) => {
-    const m = createApiMock({ offered: ["listPlaceCards.time_budget_ms"], fields: "all" });
+    const m = createApiMock({ fields: "all" });
     const api = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
     const res = await as(headers, () => motorwayAroundRoute(post("/fragment/motorway-around", headers, { lang: "de", road: "a7", how: "browser", r: 10, at: "pt:51.31,9.4875" }), { api, timeoutMs: 2_000 }, true));
     expect(res.status).toBe(200);
   });
 
   it.each(all)("$name: a list's next rows answer by the address alone, never 403", async ({ headers }) => {
-    const m = createApiMock({ offered: ["listPlaceCards.time_budget_ms"], fields: "all" });
+    const m = createApiMock({ fields: "all" });
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
     const res = await as(headers, () => cardMoreRoute(new Request("http://shell/fragment/more?card=closures&lang=de&road=a7&n=40&from=12", { headers }), { cache, timeoutMs: 200 }));
     expect(res.status).not.toBe(403);
@@ -84,7 +84,7 @@ describe("an approved agent never gets the 403 of the fragments", () => {
       const proved = "x-vf-verified-bot" in headers;
       expect(as(headers, () => cardsLater()), name).toBe(!proved);
       if (proved) continue;
-      const m = createApiMock({ offered: ["listPlaceCards.time_budget_ms"], fields: "all" });
+      const m = createApiMock({ fields: "all" });
       const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
       const q = cardsLaterSignedQuery({ lang: "de", kind: "charging", at: "50.94130,6.95830", label: "Köln" });
       const res = await as(headers, () => placeCardsLaterRoute(new Request(`http://shell${PLACE_CARDS_LATER_PATH}?${q}`, { headers }), cache, { timeoutMs: 2_000 }));

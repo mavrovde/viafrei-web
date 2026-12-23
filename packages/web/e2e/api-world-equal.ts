@@ -97,7 +97,7 @@ function situation(r: RoadRow, at: Point, now: Date): Record<string, unknown> {
   return {
     id: `fx:${r.key}`, kind: r.kind, severity: SEVERITY[r.kind], road: r.road, roadType: r.road === null ? "other" : "motorway",
     direction: "unknown", directionText: null, location: { lat: r.lat, lon: r.lon }, validity: { from: iso(from), fromLocal: berlin(from), until: iso(until), untilLocal: berlin(until) },
-    lanes: null, delayMin: null, lengthM: null, headline: r.headline, description: null, textLanguage: "de", subtitle: r.subtitle, blocked: false, closureScope: null,
+    lanes: null, delayMin: null, lengthM: null, headline: r.headline, headlineBy: "publisher", description: null, textLanguage: "de", subtitle: r.subtitle, blocked: false, closureScope: null,
     updatedAt: iso(seen), updatedAtLocal: berlin(seen), position: null, distanceM: metres(at, r), sourceFamily: r.family,
   };
 }

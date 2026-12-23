@@ -13,6 +13,7 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { API_GET_OPERATIONS, PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS, RELEASED_GET_OPERATIONS, apiUrlOf, type ApiGetPath } from "../src/api/client.js";
+import { PLACE_CARDS_DEADLINE, PLACE_CARDS_PATH } from "../src/api/place-cards.js";
 import { PENDING_KEY_PARAMETERS, PROPOSED_QUERY, keyNotFound } from "../src/api/pending-operations.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { API_BASE, OPS, PROPOSED_CHANGES, RELEASE_A, PROPOSED, RECORDED, RELEASED, UNRECORDED, createApiMock, exampleOf, opById, PROPOSED_FIELDS, rowsOf, snapshotOf, withAddedFields } from "./api-mock.js";
@@ -70,13 +71,20 @@ describe("the mock answers the contract and nothing else", () => {
     expect(await get(today, "/v1/road-conditions?at=50.9,6.9&lang=xx")).toBe(400);
     expect(await get(today, "/v1/pois/4711")).toBe(200);
     expect(await get(today, "/v1/fuel/national")).toBe(200);
-    // the contract holds every widening the proposals asked for but the catalogue's two kinds (owner 2026-12-21: the
-    // parted fuel and stops sitemaps), a path parameter the mock serves whatever its value; their text is the API's own
-    expect(Object.keys(PROPOSED_CHANGES)).toEqual(["listCatalogue.kind"]);
-    expect(PROPOSED_CHANGES["listCatalogue.kind"]?.values).toEqual(["stations", "places", "charging", "roads", "states", "exits", "fuel", "stops"]);
-    expect(PROPOSED_CHANGES["listCatalogue.kind"]?.description).toBe(
-      "The kind of record: stations, places (Gemeinden), charging (charging sites), roads (federal and Land roads), states (the sixteen Länder), exits (motorway junctions, a1/exit-145-holz), fuel (filling stations), stops (the stops around a station page, koeln-hbf/de-05315-11201).",
-    );
+    // the contract holds every widening and every parameter the proposals asked for: the catalogue's kinds, with the
+    // parted fuel and stops sitemaps' two, and the time the cards' caller waits (viafrei-api 2.22.0)
+    expect(Object.keys(PROPOSED_CHANGES)).toEqual([]);
+    expect(PROPOSED_QUERY).toEqual({});
+    const declared = (path: string, name: string) => {
+      const op = RELEASED.paths[path]?.["get"] as { readonly parameters?: readonly { readonly name?: string; readonly schema?: Readonly<Record<string, unknown>> }[] } | undefined;
+      return op?.parameters?.find((p) => p.name === name)?.schema;
+    };
+    expect(declared("/v1/catalogue/{kind}", "kind")?.["enum"]).toEqual(["stations", "places", "charging", "roads", "states", "exits", "fuel", "stops"]);
+    const budget = declared(PLACE_CARDS_PATH, PLACE_CARDS_DEADLINE.param);
+    expect(budget).toMatchObject({ type: "integer", minimum: 100, maximum: PLACE_CARDS_DEADLINE.maxMs });
+    // the document's floor is the lowest an API may be set to; its text names the default run time's, which the site keeps to
+    expect(String(budget?.["description"])).toContain(`(${String(PLACE_CARDS_DEADLINE.minMs)} by default)`);
+    expect(await get(today, "/v1/place-cards?at=50.9,6.9&time_budget_ms=1200")).toBe(200);
     const params = (PROPOSED as unknown as { "x-proposed-parameters": Readonly<Record<string, unknown>> })["x-proposed-parameters"];
     for (const k of RELEASE_A) expect(PROPOSED_CHANGES[k] ?? params[k] ?? OPS.find((o) => o.operationId === k)?.proposed, k).toBeTruthy();
   });

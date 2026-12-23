@@ -533,7 +533,7 @@ const situationOf = (r: EventRow | ListingRow, from: string, from_: "listing" | 
   return {
     id: `autobahn:${r.ext_id}`, kind: jam ? "jam" : r.kind, severity: r.kind === "closure" ? "road_closed" : jam ? "major" : "lane_closed", road: r.road, roadType: "motorway",
     direction: "unknown", directionText: null, location: { lat: r.lat, lon: r.lon }, validity: { from, fromLocal: berlin(from), until: null, untilLocal: null }, lanes: null,
-    delayMin: "delay_s" in r && r.delay_s !== null ? Math.round(r.delay_s / 60) : null, lengthM: null, headline: r.title, description: "", textLanguage: "de", subtitle: trim(r.subtitle),
+    delayMin: "delay_s" in r && r.delay_s !== null ? Math.round(r.delay_s / 60) : null, lengthM: null, headline: r.title, headlineBy: r.title === "" ? null : "publisher", description: "", textLanguage: "de", subtitle: trim(r.subtitle),
     blocked: r.kind === "closure", closureScope: r.kind === "closure" ? "carriageway" : null, updatedAt: updated, updatedAtLocal: berlin(updated), position: positionOf(r.road, r),
     sourceFamily: "autobahn", autobahnList, eventKey: `autobahn:${r.ext_id}`, jamEnd: null, town: null, state: null,
   };
@@ -643,7 +643,7 @@ export function motorwayParking(road: string): readonly unknown[] {
   const saN = PRODUCTION_SCALE && heavy(road) ? Math.max(2, (MOTORWAY_PROFILE_CARDS["parking"] ?? 0) - PARKING_CARD_CAPS.listed - PARKING_CARD_CAPS.osm) : 2;
   const shareAlike = Array.from({ length: saN }, (_, k) =>
     k % 2 === 0
-      ? sa(`p:${String(8001 + k)}`, k === 0 ? "Truckpark Beispielfeld" : `Truckpark Beispielfeld ${String(k)}`, "truck_parking", "park_trucklounge_static", { free: 14 - (k % 9), total: 120, state: "free", observedAt: ago(6) }, 110)
+      ? sa(`p:${String(8001 + k)}`, k === 0 ? "Truckpark Beispielfeld" : `Truckpark Beispielfeld ${String(k)}`, "truck_parking", "park_trucklounge_static", { free: 14 - (k % 9), total: 120, percent: null, state: "free", observedAt: ago(6) }, 110)
       : sa(`p:${String(8001 + k)}`, k === 1 ? "P+R Bahnhof Musterstadt" : `P+R Bahnhof Musterstadt ${String(k)}`, "park_and_ride", "park_nrw_pr", null, null),
   );
   return [...Array.from({ length: n }, (_, i) => {
@@ -659,7 +659,7 @@ export function motorwayParking(road: string): readonly unknown[] {
     return {
       id: `p:${String(9000 + i)}`, name, operator: null, kind: car ? (i % 2 === 0 ? "garage" : "park_and_ride") : "truck_parking",
       location: { lat: p.lat + 0.004, lon: p.lon + 0.003 }, distanceM: 300 + (i % 900),
-      occupancy: live ? { free: 4 + (i % 9), total: 40, state: "free", observedAt: ago(4) } : null,
+      occupancy: live ? { free: 4 + (i % 9), total: 40, percent: null, state: "free", observedAt: ago(4) } : null,
       termsRequired: false, sourceFamily: family,
       amenities: { present: shower ? ["shower"] : full ? ["toilet", "restaurant", "fuel"] : wc ? ["charging", "toilet"] : [], absent: shower ? ["toilet"] : [] },
       // #901 D7: OpenStreetMap names a WC and a café near every fourth site (each a site stating "kein WC"), nearest first;

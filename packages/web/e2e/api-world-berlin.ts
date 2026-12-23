@@ -28,6 +28,7 @@ const situation = (o: { id: string; kind: string; severity: string; road: string
   delayMin: null,
   lengthM: null,
   headline: o.headline,
+  headlineBy: "publisher",
   description: o.description,
   textLanguage: "de",
   subtitle: null,

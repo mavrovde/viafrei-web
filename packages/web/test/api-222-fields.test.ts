@@ -1,5 +1,5 @@
 /**
- * The optional fields viafrei-api adds after 2.21.0: a shared work's second source (`alsoFrom`), ViaFrei's own word in
+ * The optional fields viafrei-api adds in 2.22.0: a shared work's second source (`alsoFrom`), ViaFrei's own word in
  * place of a publisher's (`nameBy` on a bridge, `headlineBy` on a timeline jam), and a city roadwork's place and parties
  * (`place`, `works`). SYNTHETIC values on the recorded answers. An answer without them is the goldens' business: every
  * page stays as it was.

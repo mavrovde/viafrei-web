@@ -13,8 +13,9 @@ import type { ApiEnvelope, ApiGetPath } from "./client.js";
 export const PLACE_CARDS_PATH = "/v1/place-cards" as const satisfies ApiGetPath;
 
 /**
- * The parameter that tells the API how long the caller waits for the bundle, ms: at that time it answers with the cards
- * that are ready, each other one as its own failure inside the 200. `minMs` and `maxMs`: the parameter's own bounds. It
+ * The parameter that tells the API how long the caller waits for the bundle, ms (viafrei-api 2.22.0): at that time it answers with the cards
+ * that are ready, each other one as its own failure inside the 200. `minMs` and `maxMs`: the bounds
+ * the API answers inside by its default settings (its document admits 100, its run time refuses under 200 with a 400). It
  * is no part of the question, so no part of the cache's key.
  */
 export const PLACE_CARDS_DEADLINE = { param: "time_budget_ms", minMs: 200, maxMs: 2000 } as const;

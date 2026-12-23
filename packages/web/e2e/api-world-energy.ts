@@ -102,7 +102,7 @@ function chargingSite(x: PlantedSite, lang: string, keep: (p: PlantedPoint) => b
   return {
     id: `${x.family}:${x.id}`, name: x.name, operator: x.operator, operatorKey: x.operatorKey, location: { lat: x.lat, lon: x.lon }, distanceM: x.distanceM, access: "public",
     summary: { chargePoints: pts.length, availableNow: reported.length === 0 ? null : reported.filter((p) => p.state === "available").length, maxPowerKw: kws.length === 0 ? null : Math.max(...kws) },
-    chargePoints, sourceFamily: x.family, slug: x.slug ?? null, address: { street: x.street, number: x.number, postcode: null, city: x.city }, sourceEnded: null, bay: null, terms,
+    chargePoints, sourceFamily: x.family, slug: x.slug ?? null, address: { street: x.street, number: x.number, postcode: null, city: x.city }, sourceVersion: null, sourceEnded: null, bay: null, terms,
   };
 }
 
