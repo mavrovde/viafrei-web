@@ -826,6 +826,65 @@
       },
       "mapAhead": "Strækning foran dig",
       "mapBehind": "Strækning bag dig"
+    },
+    "measured": {
+      "lead": "Trafiksituation ved {n} målesteder (NRW, pr. {t})",
+      "leadOne": "Trafiksituation ved 1 målested (NRW, pr. {t})",
+      "standstill": "stillestående",
+      "slow": "langsom",
+      "heavy": "tæt",
+      "free": "fri trafik",
+      "near": "stillestående eller langsom trafik ved {list}",
+      "lanes": "heraf {n} uden aktuel tværsnitsværdi, talt efter den langsomste vognbane"
+    },
+    "strategy": {
+      "head": "Omkørselsanbefalinger fra Autobahn GmbH (strategisk routing)",
+      "guidanceHead": "Trafikstyring fra Autobahn GmbH (strategisk routing)",
+      "until": "aktiveret til {t}",
+      "open": "aktiveret",
+      "at": "ved {where}",
+      "via": "anbefalet via {via}",
+      "notOurs": "Autobahn GmbH's anbefaling, ikke en rute fra ViaFrei.",
+      "stale": "Ikke aktuel: {source}, pr. {t}. Anbefalinger fra denne kilde nævnes ikke her.",
+      "ni": {
+        "head": "Omkørselsanbefalinger fra Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategisk routing)",
+        "guidanceHead": "Trafikstyring fra Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategisk routing)",
+        "notOurs": "Anbefaling fra Niedersächsische Landesbehörde für Straßenbau und Verkehr, ikke en rute fra ViaFrei."
+      }
+    },
+    "jam": {
+      "growing": "vokser (for {m} min. siden: {was})",
+      "stable": "uændret (for {m} min. siden: {was})",
+      "shrinking": "aftager (for {m} min. siden: {was})",
+      "about": "ca. {km}",
+      "usual": "normalt for {day} kl. {from}–{to} (kø i {jw} af {w} uger)",
+      "unusual": "usædvanligt for {day} kl. {from}–{to} (kø i {jw} af {w} uger)",
+      "howLong": "køer her opløstes {kind} som regel inden for {from}–{to} timer ({n} tilfælde på {w} uger)",
+      "howLongOne": "køer her opløstes {kind} som regel inden for {h} timer ({n} tilfælde på {w} uger)",
+      "howLongKinds": [
+        "på hverdage",
+        "i weekenden"
+      ],
+      "weekdays": [
+        "mandag",
+        "tirsdag",
+        "onsdag",
+        "torsdag",
+        "fredag",
+        "lørdag",
+        "søndag"
+      ]
+    },
+    "chargingGap": {
+      "head": "Lynopladning fra {kw} kW og effektklasser",
+      "gap": "Længste strækning uden nogen af de ladesteder, der er anført her, på {kw} kW eller mere (med kendt effekt og tilslutningsanlæg): fra {a} til {b}, ca. {km} (skematisk).",
+      "gapNone": "Ingen af de ladesteder med kendt effekt, der er anført her, når {kw} kW.",
+      "classes": "Efter effekt: {list}.",
+      "slow": "under 50 kW",
+      "fast": "50 til 149 kW",
+      "hpc": "150 kW og derover",
+      "unknown": "ikke angivet",
+      "derived": "Vores optælling af stederne ovenfor (inden for den nævnte afstand fra et tilslutningsanlæg eller en rasteplads) – om et er ledigt, står i listen."
     }
   },
   "fuel": {

@@ -826,6 +826,65 @@
       },
       "mapAhead": "Traject voor je",
       "mapBehind": "Traject achter je"
+    },
+    "measured": {
+      "lead": "Verkeerssituatie op {n} meetpunten (NRW, stand {t})",
+      "leadOne": "Verkeerssituatie op 1 meetpunt (NRW, stand {t})",
+      "standstill": "stilstand",
+      "slow": "langzaam rijdend",
+      "heavy": "druk",
+      "free": "vrij doorstromend",
+      "near": "stilstand of langzaam rijdend bij {list}",
+      "lanes": "waarvan {n} zonder actuele doorsnedewaarde, geteld naar de langzaamste rijstrook"
+    },
+    "strategy": {
+      "head": "Omleidingsadviezen van de Autobahn GmbH (strategische routering)",
+      "guidanceHead": "Verkeersgeleiding van de Autobahn GmbH (strategische routering)",
+      "until": "ingeschakeld tot {t}",
+      "open": "ingeschakeld",
+      "at": "bij {where}",
+      "via": "aanbevolen via {via}",
+      "notOurs": "Advies van de Autobahn GmbH, geen route van ViaFrei.",
+      "stale": "Niet actueel: {source}, stand {t}. Adviezen van deze bron worden hier niet genoemd.",
+      "ni": {
+        "head": "Omleidingsadviezen van de Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategische routering)",
+        "guidanceHead": "Verkeersgeleiding van de Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategische routering)",
+        "notOurs": "Advies van de Niedersächsische Landesbehörde für Straßenbau und Verkehr, geen route van ViaFrei."
+      }
+    },
+    "jam": {
+      "growing": "groeit ({m} min geleden: {was})",
+      "stable": "onveranderd ({m} min geleden: {was})",
+      "shrinking": "neemt af ({m} min geleden: {was})",
+      "about": "ongeveer {km}",
+      "usual": "gebruikelijk voor {day} {from}–{to} uur (file in {jw} van {w} weken)",
+      "unusual": "ongebruikelijk voor {day} {from}–{to} uur (file in {jw} van {w} weken)",
+      "howLong": "files hier losten {kind} meestal binnen {from}–{to} uur op ({n} gevallen in {w} weken)",
+      "howLongOne": "files hier losten {kind} meestal binnen {h} uur op ({n} gevallen in {w} weken)",
+      "howLongKinds": [
+        "op werkdagen",
+        "in het weekend"
+      ],
+      "weekdays": [
+        "maandag",
+        "dinsdag",
+        "woensdag",
+        "donderdag",
+        "vrijdag",
+        "zaterdag",
+        "zondag"
+      ]
+    },
+    "chargingGap": {
+      "head": "Snelladen vanaf {kw} kW en vermogensklassen",
+      "gap": "Langste traject zonder een van de hier vermelde laadlocaties van {kw} kW of meer (met bekend vermogen en bekende aansluiting): van {a} tot {b}, ongeveer {km} (schematisch).",
+      "gapNone": "Geen van de hier vermelde laadlocaties met bekend vermogen haalt {kw} kW.",
+      "classes": "Naar vermogen: {list}.",
+      "slow": "onder 50 kW",
+      "fast": "50 tot 149 kW",
+      "hpc": "150 kW en meer",
+      "unknown": "niet opgegeven",
+      "derived": "Onze telling van de locaties hierboven (binnen de genoemde afstand van een aansluiting of verzorgingsplaats) – of er een vrij is, staat in de lijst."
     }
   },
   "fuel": {

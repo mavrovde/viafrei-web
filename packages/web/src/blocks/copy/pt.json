@@ -826,6 +826,65 @@
       },
       "mapAhead": "Troço à sua frente",
       "mapBehind": "Troço atrás de si"
+    },
+    "measured": {
+      "lead": "Estado do trânsito nos pontos de medição: {n} (NRW, dados das {t})",
+      "leadOne": "Estado do trânsito em 1 ponto de medição (NRW, dados das {t})",
+      "standstill": "parado",
+      "slow": "lento",
+      "heavy": "intenso",
+      "free": "fluido",
+      "near": "parado ou lento perto de {list}",
+      "lanes": "dos quais {n} sem valor atual da secção, contados pela faixa mais lenta"
+    },
+    "strategy": {
+      "head": "Recomendações de desvio da Autobahn GmbH (encaminhamento estratégico)",
+      "guidanceHead": "Orientação do tráfego da Autobahn GmbH (encaminhamento estratégico)",
+      "until": "ativa até {t}",
+      "open": "ativa",
+      "at": "em {where}",
+      "via": "recomendado por {via}",
+      "notOurs": "Recomendação da Autobahn GmbH, não um percurso da ViaFrei.",
+      "stale": "Não atualizado: {source}, dados das {t}. As recomendações desta fonte não são indicadas aqui.",
+      "ni": {
+        "head": "Recomendações de desvio da Niedersächsische Landesbehörde für Straßenbau und Verkehr (encaminhamento estratégico)",
+        "guidanceHead": "Orientação do tráfego da Niedersächsische Landesbehörde für Straßenbau und Verkehr (encaminhamento estratégico)",
+        "notOurs": "Recomendação da Niedersächsische Landesbehörde für Straßenbau und Verkehr, não um percurso da ViaFrei."
+      }
+    },
+    "jam": {
+      "growing": "a aumentar (há {m} min: {was})",
+      "stable": "estável (há {m} min: {was})",
+      "shrinking": "a diminuir (há {m} min: {was})",
+      "about": "cerca de {km}",
+      "usual": "{day}, {from}–{to}: habitual (fila em {jw} de {w} semanas)",
+      "unusual": "{day}, {from}–{to}: invulgar (fila em {jw} de {w} semanas)",
+      "howLong": "aqui os engarrafamentos dissiparam-se normalmente {kind} em {from}–{to} h ({n} casos em {w} semanas)",
+      "howLongOne": "aqui os engarrafamentos dissiparam-se normalmente {kind} em {h} h ({n} casos em {w} semanas)",
+      "howLongKinds": [
+        "nos dias úteis",
+        "ao fim de semana"
+      ],
+      "weekdays": [
+        "segunda-feira",
+        "terça-feira",
+        "quarta-feira",
+        "quinta-feira",
+        "sexta-feira",
+        "sábado",
+        "domingo"
+      ]
+    },
+    "chargingGap": {
+      "head": "Carregamento rápido a partir de {kw} kW e classes de potência",
+      "gap": "Troço mais longo sem nenhum dos postos de carregamento aqui listados de {kw} kW ou mais (com potência e nó conhecidos): de {a} a {b}, cerca de {km} (esquemático).",
+      "gapNone": "Nenhum dos postos de carregamento aqui listados com potência conhecida atinge {kw} kW.",
+      "classes": "Por potência: {list}.",
+      "slow": "menos de 50 kW",
+      "fast": "50 a 149 kW",
+      "hpc": "150 kW ou mais",
+      "unknown": "não indicada",
+      "derived": "A nossa contagem dos locais acima (até à distância indicada de um nó ou de uma área de serviço) – se algum está livre, di-lo a lista."
     }
   },
   "fuel": {

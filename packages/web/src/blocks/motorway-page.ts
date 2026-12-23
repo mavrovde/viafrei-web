@@ -40,7 +40,10 @@ import { MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditi
 import { CUT_CARD_CLASS, pageCard, wholeListLink, type CardPaging } from "./motorway-card-pager.js";
 import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, CARD_FIRST, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
-import { alongCards, exitWaysHtml } from "./motorway-along.js";
+import { alongCards, exitWaysHtml, type SwitchedBlock } from "./motorway-along.js";
+import { conditionStrategies, strategiesHtml, strategyCredits } from "./motorway-strategies.js";
+import { jamHtml, jamsOf } from "./motorway-jam.js";
+import { measuredFamilies, measuredHtml, measuredOf } from "./motorway-measured.js";
 import { distanceText } from "./place-fuel.js";
 import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
 import { OVERVIEW_MIN_POPULATION } from "./map-context.js";
@@ -330,6 +333,7 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
   const c = BLOCKS_COPY[lang].mw;
   const fresh = freshHtml(lang, r, now, MOTORWAY_STAND_FAMILY);
   const at = atOf(r);
+  const jams = jamsOf(r.data);
   const out: string[] = [];
   let unplaced = 0;
   for (const kind of CARD_ORDER) {
@@ -349,7 +353,7 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
     }
     const items = rows.map(({ s, anchor }) => {
       if (s.location === null) unplaced += 1;
-      return `<li id="${anchor}">${entryHtml(lang, { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), junctionHref }, at)}</li>`;
+      return `<li id="${anchor}">${entryHtml(lang, { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), junctionHref, tail: kind === "jams" ? jamHtml(lang, jams.get(s.id), at) : "" }, at)}</li>`;
     });
     // D13: on a page rendered for a position every list stands in the travel order around it, the divider between
     const list = you === null ? listHtml(items) : youListHtml(lang, you, items.map((li, k) => ({ li, d: eventAlong(you, rows[k]!.s.id, rows[k]!.s.location) })));
@@ -1091,6 +1095,8 @@ function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
     head +
     (quiet ? "" : liveHeadLine(lang, d, cond, now)) +
     (quiet ? `<p class="motorway__quiet">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
+    // the measured state of the whole road, under the counts (0.11.7's place for it), a quiet road's too
+    measuredHtml(lang, measuredOf(cond.data), now) +
     (exit === null ? timelineHtml(lang, timeline?.data) : "")
   );
 }
@@ -1110,6 +1116,13 @@ function listsHtml(lang: Lang, road: string, cards: readonly string[], checkedAt
   const laid = layoutCardsHtml(lang, cards, checkedAt, now);
   if (laid.html === "") return "";
   return `<h2 class="motorway__h2" id="mw-lists">${esc(fill(BLOCKS_COPY[lang].mw.page.listsHead, { road: "\u0000" })).replace("\u0000", () => nameHtml(road))}</h2>${laid.html}`;
+}
+
+/** The strategies the conditions state in force, as the detours card's block; null when there is nothing to say of them. */
+function switchedOf(lang: Lang, cond: BlockRead, now: Date): SwitchedBlock | null {
+  const s = conditionStrategies(cond.data, now);
+  const html = strategiesHtml(lang, s, cond, now, false);
+  return html === "" ? null : { n: s.rows.length, html: html + strategyCredits(lang, cond, s) };
 }
 
 /** An interchange's one address (#1110 item 1): the point GET /v1/motorways/{road}/exits/{exitId} names first, and the interchange's name. */
@@ -1197,7 +1210,9 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const live = liveCards(lang, dRows, placed, cond, now, junctionHref, you ?? null);
   const js = junctions ?? [];
   const alongShown = cond.stale ? null : along;
-  const by = alongCards(lang, road, alongShown, new Map(js.map((j, k) => [j.id, k])), now);
+  // the operator's switched strategies are the whole road's: a stretch, a direction or a position cannot tell whether one is in it
+  const switched = cond.stale || you !== null || stretch !== null || (chosen !== null && chosen.dir !== null) ? null : switchedOf(lang, cond, now);
+  const by = alongCards(lang, road, alongShown, new Map(js.map((j, k) => [j.id, k])), now, switched);
   const ways = exit === null || cond.stale ? "" : exitWaysHtml(lang, exitWays);
   // a layer the address left out (`f=1` without it) leaves its cards out; the cards of no layer stay
   const shown = (k: keyof typeof LAYER_OF_CARD): boolean => layers === null || layers.has(LAYER_OF_CARD[k]);
@@ -1222,7 +1237,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     ...(shown("roadWeather") ? [roadWeatherCard(lang, roadWeather, now)] : []),
     ...coursed([
       ...(shown("parking") ? [parkingCard(lang, road, parking, carParks, js, now, you, retryOf("parking"))] : []),
-      ...(shown("charging") ? [chargingCard(lang, charging, now, you, you === null ? (reads.chargingBar ?? { filter: NO_CHARGING_FILTER, circle: null }) : undefined, retryOf("charging"))] : []),
+      ...(shown("charging") ? [chargingCard(lang, charging, now, you, you === null ? (reads.chargingBar ?? { filter: NO_CHARGING_FILTER, circle: null }) : undefined, retryOf("charging"), exit === null && stretch === null ? js : null)] : []),
       ...(shown("cameras") ? [by.cameras] : []),
       fuelCard(lang),
       citiesCard(lang, road, places, now),
@@ -1233,7 +1248,8 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // holds every row and folds those after the first page in place
   const cards = allCards.map((x) => (paging === null || you !== null ? pageCard(x, { lang, road, exit: null, open: null }, Infinity) : pageCard(x, paging)));
   // the page's sources: only the publishers whose rows it shows (today's `#mw-sources`), never every family an answer lists
-  const used = usedAttributions({ cond, placed, list, route: js.length > 0, reads: [...(exit === null ? [timeline] : []), ...(ways === "" ? [] : [exitWays]), crossings, weather, roadWeather, places, parking, carParks, charging, speed], ends: exit === null && MOTORWAY_ENDS[road] !== undefined });
+  const measured = measuredOf(cond.data);
+  const used = usedAttributions({ cond, placed, stated: measuredFamilies(measured), list, route: js.length > 0, reads: [...(exit === null ? [timeline] : []), ...(ways === "" ? [] : [exitWays]), crossings, weather, roadWeather, places, parking, carParks, charging, speed], ends: (exit === null && MOTORWAY_ENDS[road] !== undefined) || (!cond.stale && measured !== null && measured.near.length > 0) });
   const credits = sourcesFoot(lang, creditsOf(contextOf(lang, cond), used));
   const planned = d.roadStatus === null ? null : d.roadStatus.items.filter((x) => x.status === "planned");
   // the rows the cards render, by their anchors: the map links a mark only to one of them (a capped card's rest, and the

@@ -826,6 +826,65 @@
       },
       "mapAhead": "Önünüzdeki kesim",
       "mapBehind": "Arkanızdaki kesim"
+    },
+    "measured": {
+      "lead": "{n} ölçüm noktasında trafik durumu (Kuzey Ren-Vestfalya, {t} itibarıyla)",
+      "leadOne": "1 ölçüm noktasında trafik durumu (Kuzey Ren-Vestfalya, {t} itibarıyla)",
+      "standstill": "durma",
+      "slow": "yavaş",
+      "heavy": "yoğun",
+      "free": "akıcı",
+      "near": "durma veya yavaş trafik: {list} yakınında",
+      "lanes": "bunlardan {n} tanesi güncel kesit değeri olmadan, en yavaş şeride göre sayıldı"
+    },
+    "strategy": {
+      "head": "Autobahn GmbH'nin sapma önerileri (stratejik yönlendirme)",
+      "guidanceHead": "Autobahn GmbH'nin trafik yönlendirmesi (stratejik yönlendirme)",
+      "until": "etkin, bitiş: {t}",
+      "open": "etkin",
+      "at": "konum: {where}",
+      "via": "önerilen güzergâh: {via}",
+      "notOurs": "Autobahn GmbH'nin önerisidir, ViaFrei'nin bir rotası değildir.",
+      "stale": "Güncel değil: {source}, {t} itibarıyla. Bu kaynağın önerileri burada verilmiyor.",
+      "ni": {
+        "head": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in sapma önerileri (stratejik yönlendirme)",
+        "guidanceHead": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in trafik yönlendirmesi (stratejik yönlendirme)",
+        "notOurs": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in önerisidir, ViaFrei'nin bir rotası değildir."
+      }
+    },
+    "jam": {
+      "growing": "büyüyor ({m} dk önce: {was})",
+      "stable": "değişmedi ({m} dk önce: {was})",
+      "shrinking": "azalıyor ({m} dk önce: {was})",
+      "about": "yaklaşık {km}",
+      "usual": "{day} {from}–{to} için olağan ({w} haftanın {jw} haftasında sıkışıklık)",
+      "unusual": "{day} {from}–{to} için olağandışı ({w} haftanın {jw} haftasında sıkışıklık)",
+      "howLong": "buradaki sıkışıklıklar {kind} genellikle {from}–{to} saat içinde açıldı ({n} vaka, {w} hafta)",
+      "howLongOne": "buradaki sıkışıklıklar {kind} genellikle {h} saat içinde açıldı ({n} vaka, {w} hafta)",
+      "howLongKinds": [
+        "hafta içi",
+        "hafta sonu"
+      ],
+      "weekdays": [
+        "Pazartesi",
+        "Salı",
+        "Çarşamba",
+        "Perşembe",
+        "Cuma",
+        "Cumartesi",
+        "Pazar"
+      ]
+    },
+    "chargingGap": {
+      "head": "{kw} kW üzeri hızlı şarj ve güç sınıfları",
+      "gap": "Burada listelenen, en az {kw} kW gücündeki şarj istasyonlarından (gücü ve kavşağı bilinen) hiçbirinin bulunmadığı en uzun kesim: {a} ile {b} arası, yaklaşık {km} (şematik).",
+      "gapNone": "Burada listelenen ve gücü bilinen şarj istasyonlarının hiçbiri {kw} kW'a ulaşmıyor.",
+      "classes": "Güce göre: {list}.",
+      "slow": "50 kW altı",
+      "fast": "50–149 kW",
+      "hpc": "150 kW ve üzeri",
+      "unknown": "belirtilmemiş",
+      "derived": "Yukarıdaki noktalar üzerinden bizim sayımımız (bir kavşağa veya dinlenme tesisine belirtilen mesafeye kadar) – birinin boş olup olmadığı listede yazar."
     }
   },
   "fuel": {

@@ -880,6 +880,65 @@
       },
       "mapAhead": "Odcinek przed Tobą",
       "mapBehind": "Odcinek za Tobą"
+    },
+    "measured": {
+      "lead": "Stan ruchu w punktach pomiarowych: {n} (NRW, stan {t})",
+      "leadOne": "Stan ruchu w 1 punkcie pomiarowym (NRW, stan {t})",
+      "standstill": "zastój",
+      "slow": "wolno",
+      "heavy": "duży ruch",
+      "free": "płynnie",
+      "near": "zastój lub wolna jazda w pobliżu: {list}",
+      "lanes": "w tym {n} bez aktualnej wartości dla przekroju, liczone według najwolniejszego pasa"
+    },
+    "strategy": {
+      "head": "Zalecenia objazdów Autobahn GmbH (routing strategiczny)",
+      "guidanceHead": "Sterowanie ruchem Autobahn GmbH (routing strategiczny)",
+      "until": "włączone do {t}",
+      "open": "włączone",
+      "at": "przy {where}",
+      "via": "zalecany przez {via}",
+      "notOurs": "Zalecenie Autobahn GmbH, nie trasa ViaFrei.",
+      "stale": "Nieaktualne: {source}, stan {t}. Zaleceń z tego źródła tu nie podajemy.",
+      "ni": {
+        "head": "Zalecenia objazdów Niedersächsische Landesbehörde für Straßenbau und Verkehr (routing strategiczny)",
+        "guidanceHead": "Sterowanie ruchem Niedersächsische Landesbehörde für Straßenbau und Verkehr (routing strategiczny)",
+        "notOurs": "Zalecenie Niedersächsische Landesbehörde für Straßenbau und Verkehr, nie trasa ViaFrei."
+      }
+    },
+    "jam": {
+      "growing": "rośnie ({was} {m} min temu)",
+      "stable": "bez zmian ({was} {m} min temu)",
+      "shrinking": "maleje ({was} {m} min temu)",
+      "about": "ok. {km}",
+      "usual": "typowy dla dnia {day} {from}–{to} (korek w tygodniach: {jw} z {w})",
+      "unusual": "nietypowy dla dnia {day} {from}–{to} (korek w tygodniach: {jw} z {w})",
+      "howLong": "korki w tym miejscu {kind} zwykle ustępowały w ciągu {from}–{to} godz. (przypadki: {n}, tygodnie: {w})",
+      "howLongOne": "korki w tym miejscu {kind} zwykle ustępowały w ciągu {h} godz. (przypadki: {n}, tygodnie: {w})",
+      "howLongKinds": [
+        "w dni robocze",
+        "w weekendy"
+      ],
+      "weekdays": [
+        "poniedziałek",
+        "wtorek",
+        "środa",
+        "czwartek",
+        "piątek",
+        "sobota",
+        "niedziela"
+      ]
+    },
+    "chargingGap": {
+      "head": "Szybkie ładowanie od {kw} kW i klasy mocy",
+      "gap": "Najdłuższy odcinek bez żadnej z wymienionych tu stacji ładowania o mocy od {kw} kW (o znanej mocy i znanym węźle): od {a} do {b}, ok. {km} (schematycznie).",
+      "gapNone": "Żadna z wymienionych tu stacji ładowania o znanej mocy nie osiąga {kw} kW.",
+      "classes": "Według mocy: {list}.",
+      "slow": "poniżej 50 kW",
+      "fast": "50–149 kW",
+      "hpc": "od 150 kW",
+      "unknown": "bez informacji",
+      "derived": "Nasze zestawienie powyższych lokalizacji (do podanej odległości od węzła lub MOP-u) – czy któraś jest wolna, podaje lista."
     }
   },
   "fuel": {

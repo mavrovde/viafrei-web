@@ -22,6 +22,7 @@
  * (`pcard__ask`, the digest's `card()` words), the cards an assistant can also watch a second line, then the "only with
  * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
+import { nearbyStrategies, NO_STRATEGIES, strategiesHtml, strategyFamilies } from "./motorway-strategies.js";
 import { packed } from "../lib/card-pack.js";
 import { hasRows, PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { amenitiesHtml, amenityChipsHtml } from "./parking-amenities.js";
@@ -1632,7 +1633,13 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
     const l = row !== undefined && isObj(row["motorway"]) ? row["motorway"]["lamp"] : null;
     return ` · ${lampHtml(lang, lampOn(r, isLamp(l) ? l : null))}`;
   };
-  const foot = (rows: readonly unknown[]): string => sourcesFoot(lang, footLines(lang, r, rows) + nearFoot);
+  // the operator's switched strategies on the motorways listed (`motorways[].plans`), each line naming its motorway; an
+  // old answer states none as in force
+  const switched = r.stale ? NO_STRATEGIES : nearbyStrategies(rowsOfMw, now);
+  const strategies = strategiesHtml(lang, switched, r, now, true);
+  const strategyBlock = strategies === "" ? "" : `<div class="pcard__near">${strategies}</div>`;
+  const strategyRows = [...strategyFamilies(switched)].map((sourceFamily) => ({ sourceFamily }));
+  const foot = (rows: readonly unknown[]): string => sourcesFoot(lang, footLines(lang, r, [...rows, ...strategyRows]) + nearFoot);
   if (nearest.size === 0) return cardHtml(lang, "motorways", c.title.motorways, lead(fill(c.none, { d, list: c.title.motorways })) + nearHtml + staleHtml(lang, r, now), foot(r.data["junctions"]), urgent);
   const items = [...nearest.entries()]
     .sort((a, b) => a[1].distanceM - b[1].distanceM)
@@ -1644,7 +1651,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   const first = [...nearest.entries()].sort((a, b) => a[1].distanceM - b[1].distanceM)[0]?.[0];
   const index = `<a href="${esc(pathFor("motorways", lang))}">${esc(c.motorways.indexLink)}</a>`;
   const links = `<p class="pcard__links">${first === undefined ? "" : `<a href="${esc(motorwayPath(lang, first))}">${esc(fill(c.motorways.pageLink, { road: first }))}</a> · `}${index}</p>`;
-  return cardHtml(lang, "motorways", c.title.motorways, lead(fill(c.motorways.lead, { d })) + cardList(items, fold) + nearHtml + staleHtml(lang, r, now) + links, foot(r.data["junctions"]), urgent);
+  return cardHtml(lang, "motorways", c.title.motorways, lead(fill(c.motorways.lead, { d })) + cardList(items, fold) + nearHtml + strategyBlock + staleHtml(lang, r, now) + links, foot(r.data["junctions"]), urgent);
 }
 
 /**

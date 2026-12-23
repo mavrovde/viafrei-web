@@ -33,6 +33,8 @@ import { sidRoadGateHtml } from "../lib/sid.js";
 import { keptOf, youListHtml, type PageYou } from "./motorway-you.js";
 import { junctionNameHtml } from "./junction-name.js";
 import { facilityName } from "./motorway-around.js";
+import { chargingGapHtml } from "./motorway-charging-gap.js";
+import type { RoadJunction } from "./motorway-first.js";
 import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingViewOf, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
@@ -536,7 +538,8 @@ function barRowOf(x: Readonly<Record<string, unknown>>): Readonly<Record<string,
   return { operator: x["operator"] ?? null, chargePoints };
 }
 
-export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: PageYou | null = null, bar?: MotorwayChargingBar, retry?: CardRetry): string {
+/** `road`: the whole road's junctions, for the longest stretch without a fast charger; null on a stretch's, an exit's or a position's page. */
+export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: PageYou | null = null, bar?: MotorwayChargingBar, retry?: CardRetry, road: readonly RoadJunction[] | null = null): string {
   const c = BLOCKS_COPY[lang].mw;
   const title = c.cards.kind.charging;
   if (r === null) return cardHtml(lang, "charging", title, null, "", cardErrorHtml(lang, c.charging.error, retry), retry === undefined ? {} : { retry });
@@ -562,9 +565,11 @@ export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: Pa
   });
   const unknown = shown.some(({ s }) => s.ended === null && s.points.some((p) => p.state === "unknown")) ? `<p class="motorway__note">${esc(BLOCKS_COPY[lang].place.charging.unknownNote)}</p>` : "";
   const families = new Set(shown.flatMap(({ s, x }) => [s.family, ...arr(x["alsoFamilies"]).filter((f): f is string => typeof f === "string")]));
+  // over every site of the road alone: a filtered list says neither the longest stretch nor "none"
+  const gap = road === null || you !== null || (bar !== undefined && isChargingFiltered(bar.filter)) ? "" : chargingGapHtml(lang, road, shown.map(({ x }) => x));
   const alongOf = you === null ? null : new Map(keptOf(you, "charging", shown.map(({ x }) => x).map(rowRef("siteId"))).map((k) => [k.i, k.d] as const));
   const list = you === null || alongOf === null ? listMore(lang, rows) : youListHtml(lang, you, rows.map((li, k) => ({ li, d: alongOf.get(k) ?? null })));
-  return cardHtml(lang, "charging", title, rows.length, freshHtml(lang, r, now), lead + list, { foot: unknown + creditsFor(lang, r, families) });
+  return cardHtml(lang, "charging", title, rows.length, freshHtml(lang, r, now), lead + list + gap, { foot: unknown + creditsFor(lang, r, families) });
 }
 
 /** Today's fast charger: at least this power, kW (its `FAST_KW`). */

@@ -826,6 +826,65 @@
       },
       "mapAhead": "Stretch ahead of you",
       "mapBehind": "Stretch behind you"
+    },
+    "measured": {
+      "lead": "Traffic state at {n} measuring sites (NRW, as of {t})",
+      "leadOne": "Traffic state at 1 measuring site (NRW, as of {t})",
+      "standstill": "standstill",
+      "slow": "slow",
+      "heavy": "heavy",
+      "free": "free-flowing",
+      "near": "standstill or slow near {list}",
+      "lanes": "{n} of them without a current cross-section reading, counted by their slowest lane"
+    },
+    "strategy": {
+      "head": "Detour recommendations of the Autobahn GmbH (strategic routing)",
+      "guidanceHead": "Traffic guidance by the Autobahn GmbH (strategic routing)",
+      "until": "switched on until {t}",
+      "open": "switched on",
+      "at": "at {where}",
+      "via": "recommended via {via}",
+      "notOurs": "The Autobahn GmbH's recommendation, not a route of ViaFrei's.",
+      "stale": "Not current: {source}, as of {t}. Recommendations from this source are not given here.",
+      "ni": {
+        "head": "Detour recommendations of the Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategic routing)",
+        "guidanceHead": "Traffic guidance by the Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategic routing)",
+        "notOurs": "Recommendation of the Niedersächsische Landesbehörde für Straßenbau und Verkehr, not a route of ViaFrei's."
+      }
+    },
+    "jam": {
+      "growing": "growing ({was} {m} min ago)",
+      "stable": "steady ({was} {m} min ago)",
+      "shrinking": "easing ({was} {m} min ago)",
+      "about": "about {km}",
+      "usual": "usual for {day} {from}–{to} (jammed in {jw} of {w} weeks)",
+      "unusual": "unusual for {day} {from}–{to} (jammed in {jw} of {w} weeks)",
+      "howLong": "jams here usually cleared within {from}–{to} h {kind} ({n} cases in {w} weeks)",
+      "howLongOne": "jams here usually cleared within {h} h {kind} ({n} cases in {w} weeks)",
+      "howLongKinds": [
+        "on weekdays",
+        "at weekends"
+      ],
+      "weekdays": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ]
+    },
+    "chargingGap": {
+      "head": "Fast charging from {kw} kW and power classes",
+      "gap": "Longest stretch without any of the charging sites of {kw} kW or more listed here (with known power and junction): from {a} to {b}, about {km} (schematic).",
+      "gapNone": "None of the charging sites listed here with known power reaches {kw} kW.",
+      "classes": "By power: {list}.",
+      "slow": "under 50 kW",
+      "fast": "50 to 149 kW",
+      "hpc": "150 kW and up",
+      "unknown": "not stated",
+      "derived": "Our count of the sites above (within the distance named from a junction or service area) – whether one is free, the list says."
     }
   },
   "fuel": {

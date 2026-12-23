@@ -875,6 +875,65 @@
       },
       "mapAhead": "Atkarpa priekyje",
       "mapBehind": "Atkarpa už jūsų"
+    },
+    "measured": {
+      "lead": "Eismo būklė matavimo vietose: {n} (NRW, duomenys: {t})",
+      "leadOne": "Eismo būklė 1 matavimo vietoje (NRW, duomenys: {t})",
+      "standstill": "eismas stovi",
+      "slow": "lėtas",
+      "heavy": "intensyvus",
+      "free": "laisvas",
+      "near": "eismas stovi ar lėtas netoli: {list}",
+      "lanes": "iš jų {n} be dabartinės pjūvio vertės, skaičiuojama pagal lėčiausią eismo juostą"
+    },
+    "strategy": {
+      "head": "Autobahn GmbH apvažiavimo rekomendacijos (strateginis maršrutizavimas)",
+      "guidanceHead": "Autobahn GmbH eismo valdymas (strateginis maršrutizavimas)",
+      "until": "įjungta iki {t}",
+      "open": "įjungta",
+      "at": "ties {where}",
+      "via": "rekomenduojama per {via}",
+      "notOurs": "Autobahn GmbH rekomendacija, ne ViaFrei maršrutas.",
+      "stale": "Neaktualu: {source}, duomenys: {t}. Šio šaltinio rekomendacijos čia nenurodomos.",
+      "ni": {
+        "head": "Niedersächsische Landesbehörde für Straßenbau und Verkehr apvažiavimo rekomendacijos (strateginis maršrutizavimas)",
+        "guidanceHead": "Niedersächsische Landesbehörde für Straßenbau und Verkehr eismo valdymas (strateginis maršrutizavimas)",
+        "notOurs": "Niedersächsische Landesbehörde für Straßenbau und Verkehr rekomendacija, ne ViaFrei maršrutas."
+      }
+    },
+    "jam": {
+      "growing": "ilgėja (prieš {m} min.: {was})",
+      "stable": "nesikeičia (prieš {m} min.: {was})",
+      "shrinking": "trumpėja (prieš {m} min.: {was})",
+      "about": "apie {km}",
+      "usual": "įprasta: {day} {from}–{to} (spūstis {jw} iš {w} sav.)",
+      "unusual": "neįprasta: {day} {from}–{to} (spūstis {jw} iš {w} sav.)",
+      "howLong": "spūstys čia {kind} paprastai išsisklaidydavo per {from}–{to} val. (atvejai: {n}, savaitės: {w})",
+      "howLongOne": "spūstys čia {kind} paprastai išsisklaidydavo per {h} val. (atvejai: {n}, savaitės: {w})",
+      "howLongKinds": [
+        "darbo dienomis",
+        "savaitgaliais"
+      ],
+      "weekdays": [
+        "pirmadienis",
+        "antradienis",
+        "trečiadienis",
+        "ketvirtadienis",
+        "penktadienis",
+        "šeštadienis",
+        "sekmadienis"
+      ]
+    },
+    "chargingGap": {
+      "head": "Greitasis įkrovimas nuo {kw} kW ir galios klasės",
+      "gap": "Ilgiausia atkarpa be čia išvardytų {kw} kW ar galingesnių įkrovimo vietų (kurių galia ir sankryža žinomos): nuo {a} iki {b}, apie {km} (schemiškai).",
+      "gapNone": "Nė viena čia išvardyta įkrovimo vieta, kurios galia žinoma, nepasiekia {kw} kW.",
+      "classes": "Pagal galią: {list}.",
+      "slow": "iki 50 kW",
+      "fast": "nuo 50 iki 149 kW",
+      "hpc": "150 kW ir daugiau",
+      "unknown": "nenurodyta",
+      "derived": "Mūsų suskaičiuotos aukščiau esančios vietos (nurodytu atstumu nuo sankryžos ar poilsio aikštelės) – ar kuri nors laisva, nurodo sąrašas."
     }
   },
   "fuel": {

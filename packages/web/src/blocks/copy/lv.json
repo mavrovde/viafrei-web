@@ -853,6 +853,65 @@
       },
       "mapAhead": "Posms priekšā",
       "mapBehind": "Posms aiz jums"
+    },
+    "measured": {
+      "lead": "Satiksmes stāvoklis mērīšanas vietās: {n} (NRW, dati uz: {t})",
+      "leadOne": "Satiksmes stāvoklis 1 mērīšanas vietā (NRW, dati uz: {t})",
+      "standstill": "satiksme stāv",
+      "slow": "lēna",
+      "heavy": "intensīva",
+      "free": "brīva",
+      "near": "satiksme stāv vai ir lēna pie: {list}",
+      "lanes": "no tiem {n} bez aktuālas šķērsgriezuma vērtības, skaitīts pēc lēnākās joslas"
+    },
+    "strategy": {
+      "head": "Autobahn GmbH apbraucamo ceļu ieteikumi (stratēģiskā maršrutēšana)",
+      "guidanceHead": "Autobahn GmbH satiksmes vadība (stratēģiskā maršrutēšana)",
+      "until": "ieslēgts līdz {t}",
+      "open": "ieslēgts",
+      "at": "pie {where}",
+      "via": "ieteicams pa {via}",
+      "notOurs": "Autobahn GmbH ieteikums, nevis ViaFrei maršruts.",
+      "stale": "Nav aktuāls: {source}, dati uz: {t}. Šī avota ieteikumi šeit netiek norādīti.",
+      "ni": {
+        "head": "Niedersächsische Landesbehörde für Straßenbau und Verkehr apbraucamo ceļu ieteikumi (stratēģiskā maršrutēšana)",
+        "guidanceHead": "Niedersächsische Landesbehörde für Straßenbau und Verkehr satiksmes vadība (stratēģiskā maršrutēšana)",
+        "notOurs": "Niedersächsische Landesbehörde für Straßenbau und Verkehr ieteikums, nevis ViaFrei maršruts."
+      }
+    },
+    "jam": {
+      "growing": "pieaug (pirms {m} min: {was})",
+      "stable": "nemainās (pirms {m} min: {was})",
+      "shrinking": "samazinās (pirms {m} min: {was})",
+      "about": "aptuveni {km}",
+      "usual": "parasti: {day} {from}–{to} (sastrēgums {jw} no {w} ned.)",
+      "unusual": "neparasti: {day} {from}–{to} (sastrēgums {jw} no {w} ned.)",
+      "howLong": "sastrēgumi šeit {kind} parasti izklīda {from}–{to} h laikā (gadījumi: {n}, nedēļas: {w})",
+      "howLongOne": "sastrēgumi šeit {kind} parasti izklīda {h} h laikā (gadījumi: {n}, nedēļas: {w})",
+      "howLongKinds": [
+        "darba dienās",
+        "brīvdienās"
+      ],
+      "weekdays": [
+        "pirmdiena",
+        "otrdiena",
+        "trešdiena",
+        "ceturtdiena",
+        "piektdiena",
+        "sestdiena",
+        "svētdiena"
+      ]
+    },
+    "chargingGap": {
+      "head": "Ātrā uzlāde no {kw} kW un jaudas klases",
+      "gap": "Garākais posms bez nevienas no šeit uzskaitītajām uzlādes vietām ar {kw} kW vai vairāk (ar zināmu jaudu un mezglu): no {a} līdz {b}, aptuveni {km} (shematiski).",
+      "gapNone": "Neviena no šeit uzskaitītajām uzlādes vietām ar zināmu jaudu nesasniedz {kw} kW.",
+      "classes": "Pēc jaudas: {list}.",
+      "slow": "zem 50 kW",
+      "fast": "no 50 līdz 149 kW",
+      "hpc": "150 kW un vairāk",
+      "unknown": "nav norādīts",
+      "derived": "Mūsu saskaitītās augstāk esošās vietas (nosauktajā attālumā no mezgla vai atpūtas vietas) – vai kāda ir brīva, rāda saraksts."
     }
   },
   "fuel": {

@@ -826,6 +826,65 @@
       },
       "mapAhead": "Tramo por delante",
       "mapBehind": "Tramo por detrás"
+    },
+    "measured": {
+      "lead": "Estado del tráfico: puntos de medición: {n} (NRW, actualizado: {t})",
+      "leadOne": "Estado del tráfico en 1 punto de medición (NRW, actualizado: {t})",
+      "standstill": "detenido",
+      "slow": "lento",
+      "heavy": "denso",
+      "free": "fluido",
+      "near": "detenido o lento cerca de {list}",
+      "lanes": "de ellos {n} sin valor actual de la sección, contados por su carril más lento"
+    },
+    "strategy": {
+      "head": "Recomendaciones de desvío de la Autobahn GmbH (enrutamiento estratégico)",
+      "guidanceHead": "Guiado del tráfico de la Autobahn GmbH (enrutamiento estratégico)",
+      "until": "activa hasta {t}",
+      "open": "activa",
+      "at": "en {where}",
+      "via": "recomendado por {via}",
+      "notOurs": "Recomendación de la Autobahn GmbH, no una ruta de ViaFrei.",
+      "stale": "No actualizado: {source}, última actualización: {t}. Las recomendaciones de esta fuente no se indican aquí.",
+      "ni": {
+        "head": "Recomendaciones de desvío de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (enrutamiento estratégico)",
+        "guidanceHead": "Guiado del tráfico de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (enrutamiento estratégico)",
+        "notOurs": "Recomendación de la Niedersächsische Landesbehörde für Straßenbau und Verkehr, no una ruta de ViaFrei."
+      }
+    },
+    "jam": {
+      "growing": "creciendo (hace {m} min: {was})",
+      "stable": "estable (hace {m} min: {was})",
+      "shrinking": "disminuyendo (hace {m} min: {was})",
+      "about": "unos {km}",
+      "usual": "habitual los {day} de {from} a {to} (atasco en {jw} de {w} semanas)",
+      "unusual": "inusual los {day} de {from} a {to} (atasco en {jw} de {w} semanas)",
+      "howLong": "aquí los atascos se disolvieron normalmente {kind} en {from}–{to} h ({n} casos en {w} semanas)",
+      "howLongOne": "aquí los atascos se disolvieron normalmente {kind} en {h} h ({n} casos en {w} semanas)",
+      "howLongKinds": [
+        "entre semana",
+        "el fin de semana"
+      ],
+      "weekdays": [
+        "lunes",
+        "martes",
+        "miércoles",
+        "jueves",
+        "viernes",
+        "sábados",
+        "domingos"
+      ]
+    },
+    "chargingGap": {
+      "head": "Recarga rápida desde {kw} kW y clases de potencia",
+      "gap": "Tramo más largo sin ninguna de las estaciones de recarga indicadas aquí de {kw} kW o más (con potencia y salida conocidas): de {a} a {b}, unos {km} (esquemático).",
+      "gapNone": "Ninguna de las estaciones de recarga indicadas aquí con potencia conocida llega a {kw} kW.",
+      "classes": "Por potencia: {list}.",
+      "slow": "menos de 50 kW",
+      "fast": "de 50 a 149 kW",
+      "hpc": "150 kW o más",
+      "unknown": "sin indicar",
+      "derived": "Nuestro recuento de las estaciones de arriba (dentro de la distancia indicada desde una salida o un área de servicio); si alguna está libre, lo dice la lista."
     }
   },
   "fuel": {

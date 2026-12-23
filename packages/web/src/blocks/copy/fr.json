@@ -826,6 +826,65 @@
       },
       "mapAhead": "Tronçon devant vous",
       "mapBehind": "Tronçon derrière vous"
+    },
+    "measured": {
+      "lead": "État du trafic — points de mesure : {n} (NRW, état : {t})",
+      "leadOne": "État du trafic à 1 point de mesure (NRW, état : {t})",
+      "standstill": "à l’arrêt",
+      "slow": "ralenti",
+      "heavy": "dense",
+      "free": "fluide",
+      "near": "à l’arrêt ou ralenti près de {list}",
+      "lanes": "dont {n} sans valeur actuelle de section, comptés selon leur voie la plus lente"
+    },
+    "strategy": {
+      "head": "Recommandations de déviation de l'Autobahn GmbH (routage stratégique)",
+      "guidanceHead": "Guidage du trafic de l'Autobahn GmbH (routage stratégique)",
+      "until": "activée jusqu'à {t}",
+      "open": "activée",
+      "at": "à {where}",
+      "via": "itinéraire recommandé par {via}",
+      "notOurs": "Recommandation de l'Autobahn GmbH, pas un itinéraire de ViaFrei.",
+      "stale": "Pas à jour : {source}, état {t}. Les recommandations de cette source ne sont pas indiquées ici.",
+      "ni": {
+        "head": "Recommandations de déviation de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (routage stratégique)",
+        "guidanceHead": "Guidage du trafic de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (routage stratégique)",
+        "notOurs": "Recommandation de la Niedersächsische Landesbehörde für Straßenbau und Verkehr, pas un itinéraire de ViaFrei."
+      }
+    },
+    "jam": {
+      "growing": "s’allonge ({was} il y a {m} min)",
+      "stable": "stable ({was} il y a {m} min)",
+      "shrinking": "se résorbe ({was} il y a {m} min)",
+      "about": "environ {km}",
+      "usual": "habituel le {day} de {from} à {to} (bouchon {jw} semaines sur {w})",
+      "unusual": "inhabituel le {day} de {from} à {to} (bouchon {jw} semaines sur {w})",
+      "howLong": "ici, les bouchons se sont généralement résorbés {kind} en {from} à {to} h ({n} cas en {w} semaines)",
+      "howLongOne": "ici, les bouchons se sont généralement résorbés {kind} en {h} h ({n} cas en {w} semaines)",
+      "howLongKinds": [
+        "en semaine",
+        "le week-end"
+      ],
+      "weekdays": [
+        "lundi",
+        "mardi",
+        "mercredi",
+        "jeudi",
+        "vendredi",
+        "samedi",
+        "dimanche"
+      ]
+    },
+    "chargingGap": {
+      "head": "Recharge rapide à partir de {kw} kW et classes de puissance",
+      "gap": "Plus long tronçon sans aucun des sites de recharge listés ici de {kw} kW ou plus (puissance et sortie connues) : de {a} à {b}, environ {km} (schématique).",
+      "gapNone": "Aucun des sites de recharge listés ici dont la puissance est connue n’atteint {kw} kW.",
+      "classes": "Par puissance : {list}.",
+      "slow": "moins de 50 kW",
+      "fast": "de 50 à 149 kW",
+      "hpc": "150 kW et plus",
+      "unknown": "non indiqué",
+      "derived": "Notre décompte des sites ci-dessus (dans la distance indiquée depuis une sortie ou une aire de service) – la liste indique si l’un d’eux est libre."
     }
   },
   "fuel": {

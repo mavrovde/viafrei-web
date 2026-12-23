@@ -853,6 +853,65 @@
       },
       "mapAhead": "Dionica ispred vas",
       "mapBehind": "Dionica iza vas"
+    },
+    "measured": {
+      "lead": "Stanje prometa na mjernim mjestima: {n} (NRW, stanje {t})",
+      "leadOne": "Stanje prometa na 1 mjernom mjestu (NRW, stanje {t})",
+      "standstill": "stoji",
+      "slow": "usporeno",
+      "heavy": "gusto",
+      "free": "slobodno",
+      "near": "stoji ili usporeno kod: {list}",
+      "lanes": "od toga {n} bez trenutačne vrijednosti presjeka, računato prema najsporijoj traci"
+    },
+    "strategy": {
+      "head": "Preporuke obilaska Autobahn GmbH (strateško usmjeravanje)",
+      "guidanceHead": "Vođenje prometa Autobahn GmbH (strateško usmjeravanje)",
+      "until": "uključeno do {t}",
+      "open": "uključeno",
+      "at": "kod {where}",
+      "via": "preporučeno preko {via}",
+      "notOurs": "Preporuka Autobahn GmbH, a ne ruta ViaFrei.",
+      "stale": "Nije ažurno: {source}, stanje {t}. Preporuke iz ovog izvora ovdje se ne navode.",
+      "ni": {
+        "head": "Preporuke obilaska Niedersächsische Landesbehörde für Straßenbau und Verkehr (strateško usmjeravanje)",
+        "guidanceHead": "Vođenje prometa Niedersächsische Landesbehörde für Straßenbau und Verkehr (strateško usmjeravanje)",
+        "notOurs": "Preporuka Niedersächsische Landesbehörde für Straßenbau und Verkehr, a ne ruta ViaFrei."
+      }
+    },
+    "jam": {
+      "growing": "raste (prije {m} min: {was})",
+      "stable": "nepromijenjen (prije {m} min: {was})",
+      "shrinking": "smanjuje se (prije {m} min: {was})",
+      "about": "oko {km}",
+      "usual": "uobičajeno za: {day}, {from}–{to} (zastoj u tjednima: {jw} od {w})",
+      "unusual": "neuobičajeno za: {day}, {from}–{to} (zastoj u tjednima: {jw} od {w})",
+      "howLong": "gužve su se ovdje {kind} obično razišle unutar {from}–{to} h (slučajevi: {n}, tjedni: {w})",
+      "howLongOne": "gužve su se ovdje {kind} obično razišle unutar {h} h (slučajevi: {n}, tjedni: {w})",
+      "howLongKinds": [
+        "radnim danima",
+        "vikendom"
+      ],
+      "weekdays": [
+        "ponedjeljak",
+        "utorak",
+        "srijeda",
+        "četvrtak",
+        "petak",
+        "subota",
+        "nedjelja"
+      ]
+    },
+    "chargingGap": {
+      "head": "Brzo punjenje od {kw} kW i razredi snage",
+      "gap": "Najdulja dionica bez ijedne od ovdje navedenih punionica od {kw} kW ili više (s poznatom snagom i čvorom): {a} – {b}, oko {km} (shematski).",
+      "gapNone": "Nijedna od ovdje navedenih punionica s poznatom snagom ne doseže {kw} kW.",
+      "classes": "Po snazi: {list}.",
+      "slow": "ispod 50 kW",
+      "fast": "od 50 do 149 kW",
+      "hpc": "od 150 kW naviše",
+      "unknown": "nije navedeno",
+      "derived": "Naš izračun gornjih lokacija (do navedene udaljenosti od čvora ili odmorišta) – je li neka slobodna, piše na popisu."
     }
   },
   "fuel": {

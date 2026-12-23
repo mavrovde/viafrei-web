@@ -853,6 +853,65 @@
       },
       "mapAhead": "Porțiunea din fața dvs.",
       "mapBehind": "Porțiunea din spatele dvs."
+    },
+    "measured": {
+      "lead": "Starea traficului la {n} puncte de măsurare (Renania de Nord-Westfalia, la {t})",
+      "leadOne": "Starea traficului la 1 punct de măsurare (Renania de Nord-Westfalia, la {t})",
+      "standstill": "blocat",
+      "slow": "lent",
+      "heavy": "aglomerat",
+      "free": "fluent",
+      "near": "blocat sau lent lângă {list}",
+      "lanes": "dintre care {n} fără valoare actuală pe secțiune, numărate după banda cea mai lentă"
+    },
+    "strategy": {
+      "head": "Recomandări de ocolire ale Autobahn GmbH (rutare strategică)",
+      "guidanceHead": "Dirijarea traficului de către Autobahn GmbH (rutare strategică)",
+      "until": "activă până la {t}",
+      "open": "activă",
+      "at": "la {where}",
+      "via": "recomandat prin {via}",
+      "notOurs": "Recomandarea Autobahn GmbH, nu o rută a ViaFrei.",
+      "stale": "Nu este actual: {source}, situația la {t}. Recomandările din această sursă nu sunt indicate aici.",
+      "ni": {
+        "head": "Recomandări de ocolire ale Niedersächsische Landesbehörde für Straßenbau und Verkehr (rutare strategică)",
+        "guidanceHead": "Dirijarea traficului de către Niedersächsische Landesbehörde für Straßenbau und Verkehr (rutare strategică)",
+        "notOurs": "Recomandarea Niedersächsische Landesbehörde für Straßenbau und Verkehr, nu o rută a ViaFrei."
+      }
+    },
+    "jam": {
+      "growing": "în creștere (acum {m} min: {was})",
+      "stable": "neschimbat (acum {m} min: {was})",
+      "shrinking": "în scădere (acum {m} min: {was})",
+      "about": "circa {km}",
+      "usual": "obișnuit pentru: {day}, {from}–{to} (ambuteiaj în {jw} din {w} săptămâni)",
+      "unusual": "neobișnuit pentru: {day}, {from}–{to} (ambuteiaj în {jw} din {w} săptămâni)",
+      "howLong": "ambuteiajele de aici s-au rezolvat de obicei {kind} în {from}–{to} h (cazuri: {n}, săptămâni: {w})",
+      "howLongOne": "ambuteiajele de aici s-au rezolvat de obicei {kind} în {h} h (cazuri: {n}, săptămâni: {w})",
+      "howLongKinds": [
+        "în zilele lucrătoare",
+        "în weekend"
+      ],
+      "weekdays": [
+        "luni",
+        "marți",
+        "miercuri",
+        "joi",
+        "vineri",
+        "sâmbătă",
+        "duminică"
+      ]
+    },
+    "chargingGap": {
+      "head": "Încărcare rapidă de la {kw} kW și clase de putere",
+      "gap": "Cea mai lungă porțiune fără vreuna dintre stațiile de încărcare enumerate aici de cel puțin {kw} kW (cu putere și nod cunoscute): de la {a} la {b}, aproximativ {km} (schematic).",
+      "gapNone": "Niciuna dintre stațiile de încărcare enumerate aici cu putere cunoscută nu atinge {kw} kW.",
+      "classes": "După putere: {list}.",
+      "slow": "sub 50 kW",
+      "fast": "între 50 și 149 kW",
+      "hpc": "de la 150 kW",
+      "unknown": "fără date",
+      "derived": "Numărătoarea noastră a locațiilor de mai sus (până la distanța indicată de la un nod sau o zonă de servicii) – dacă una e liberă, scrie în listă."
     }
   },
   "fuel": {

@@ -375,7 +375,7 @@ function holdsRows(v: unknown): boolean {
 
 /** The register's line for the Länder the route names (BKG administrative units), as an answer's attribution. */
 /** A register line (generated/catalogue.json) as the page's sources list it, for a statement no read of this render carries. */
-function registerAttribution(id: string): Attribution {
+export function registerAttribution(id: string): Attribution {
   const r = catalogue.credits.find((x) => x.id === id);
   if (r === undefined) throw new Error(`the register holds no ${id} line`);
   return { family: id, domain: "reference", publisher: r.text, text: r.text, licence: r.licence?.name ?? "", licenceUrl: r.licence?.url ?? "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: r.url };
@@ -388,12 +388,14 @@ export function landsAttribution(): Attribution {
 export type UsedInput = {
   readonly cond: BlockRead;
   readonly placed: readonly PlacedReport[];
+  /** Families of the conditions the page states beyond the reports listed (the measured state, `measuredFamilies`). */
+  readonly stated?: readonly string[];
   readonly list: BlockRead | null;
   /** Whether the route names the junctions (the BASt register) and their Länder (the BKG's). */
   readonly route: boolean;
   /** The further reads whose cards the page shows; a stale one, or one without a row, states nothing. */
   readonly reads: readonly (BlockRead | null | undefined)[];
-  /** Whether the head names the road's two ends from the BASt register (`MOTORWAY_ENDS`): the register is credited even when the list read failed. */
+  /** Whether the page names places of the BASt register beside the route (the head's two ends, `MOTORWAY_ENDS`; the measured state's): the register is credited even when the list read failed. */
   readonly ends?: boolean;
 };
 
@@ -416,6 +418,7 @@ export function usedAttributions(i: UsedInput): readonly Attribution[] {
     out.push(landsAttribution());
   }
   if (i.ends === true && !out.some((a) => a.family === "bast_lcl")) out.push(registerAttribution("bast_lcl"));
+  if (!i.cond.stale) add(i.cond, (a) => i.stated?.includes(a.family) === true);
   for (const r of i.reads) {
     if (r === null || r === undefined || r.stale || !holdsRows(r.data)) continue;
     const named = familiesIn(r.data);

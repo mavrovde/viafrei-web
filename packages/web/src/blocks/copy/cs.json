@@ -859,6 +859,65 @@
       },
       "mapAhead": "Úsek před vámi",
       "mapBehind": "Úsek za vámi"
+    },
+    "measured": {
+      "lead": "Stav provozu na měřicích místech: {n} (NRW, stav {t})",
+      "leadOne": "Stav provozu na 1 měřicím místě (NRW, stav {t})",
+      "standstill": "stojí",
+      "slow": "pomalu",
+      "heavy": "hustý provoz",
+      "free": "plynule",
+      "near": "stojí nebo jede pomalu poblíž: {list}",
+      "lanes": "z toho {n} bez aktuální hodnoty profilu, počítáno podle nejpomalejšího pruhu"
+    },
+    "strategy": {
+      "head": "Doporučení objížděk Autobahn GmbH (strategické směrování)",
+      "guidanceHead": "Řízení dopravy Autobahn GmbH (strategické směrování)",
+      "until": "zapnuto do {t}",
+      "open": "zapnuto",
+      "at": "u {where}",
+      "via": "doporučeno přes {via}",
+      "notOurs": "Doporučení Autobahn GmbH, nikoli trasa ViaFrei.",
+      "stale": "Není aktuální: {source}, stav {t}. Doporučení z tohoto zdroje zde neuvádíme.",
+      "ni": {
+        "head": "Doporučení objížděk Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategické směrování)",
+        "guidanceHead": "Řízení dopravy Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategické směrování)",
+        "notOurs": "Doporučení Niedersächsische Landesbehörde für Straßenbau und Verkehr, nikoli trasa ViaFrei."
+      }
+    },
+    "jam": {
+      "growing": "roste (před {m} min: {was})",
+      "stable": "beze změny (před {m} min: {was})",
+      "shrinking": "slábne (před {m} min: {was})",
+      "about": "asi {km}",
+      "usual": "obvyklá pro den {day} {from}–{to} (kolona v týdnech: {jw} z {w})",
+      "unusual": "neobvyklá pro den {day} {from}–{to} (kolona v týdnech: {jw} z {w})",
+      "howLong": "kolony zde {kind} obvykle zmizely do {from}–{to} h (případy: {n}, týdny: {w})",
+      "howLongOne": "kolony zde {kind} obvykle zmizely do {h} h (případy: {n}, týdny: {w})",
+      "howLongKinds": [
+        "v pracovní dny",
+        "o víkendu"
+      ],
+      "weekdays": [
+        "pondělí",
+        "úterý",
+        "středa",
+        "čtvrtek",
+        "pátek",
+        "sobota",
+        "neděle"
+      ]
+    },
+    "chargingGap": {
+      "head": "Rychlé nabíjení od {kw} kW a výkonové třídy",
+      "gap": "Nejdelší úsek bez jediného ze zde uvedených nabíjecích míst s výkonem od {kw} kW (se známým výkonem a křižovatkou): od {a} do {b}, asi {km} (schematicky).",
+      "gapNone": "Žádné ze zde uvedených nabíjecích míst se známým výkonem nedosahuje {kw} kW.",
+      "classes": "Podle výkonu: {list}.",
+      "slow": "pod 50 kW",
+      "fast": "50–149 kW",
+      "hpc": "od 150 kW",
+      "unknown": "neuvedeno",
+      "derived": "Náš součet výše uvedených míst (do uvedené vzdálenosti od křižovatky nebo odpočívadla) – zda je některé volné, říká seznam."
     }
   },
   "fuel": {
