@@ -36,7 +36,8 @@ import { readSetting, SETTINGS } from "../lib/settings.js";
 import { alwaysShownText, esc, foldSummaryHtml, foldWhole, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, SECTION_ROWS, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOf } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
-import type { ApiCache } from "../api/cache.js";
+import type { ApiCache, TellDeadline } from "../api/cache.js";
+import { withDeadline } from "../lib/fill.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
@@ -46,7 +47,7 @@ import { atOf, instant, shownOccupancy, berlinDayOf, berlinWhen, contextOf, cred
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
-import { entryHtml, messageAnchor, messageTextHtml, sourceNames, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
+import { entryHtml, familiesOfSituation, messageAnchor, messageTextHtml, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingCardQuery, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
@@ -415,17 +416,18 @@ export function withBundleNotes(meta: Readonly<Record<string, unknown>>, bundle:
   return Object.keys(add).length === 0 ? meta : { ...meta, notesByFamily: { ...own, ...add } };
 }
 
+/** `tell`: the call tells the API its deadline, so the cards that are ready arrive inside it (`CachedReadOptions.tell`). */
 export async function readPlaceCardsBundle(
   cache: ApiCache,
   lang: Lang,
   at: string,
-  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly town?: string | null } = {},
+  o: { readonly timeoutMs?: number; readonly tell?: TellDeadline; readonly placeId?: string; readonly town?: string | null } = {},
 ): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
   const city = cityOf(o.town);
   const answer = await cache.get<unknown, typeof PLACE_CARDS_PATH>(
     PLACE_CARDS_PATH,
     { at, ...(o.placeId === undefined ? {} : { place: o.placeId }), ...(city === null ? {} : { city }) },
-    { apiLang: apiTextLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) },
+    { apiLang: apiTextLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.tell === undefined ? {} : { tell: o.tell }) },
   );
   const read = answer.state === "fresh" || answer.state === "stale";
   // the bundle's `meta.notesByFamily`: each credited family's licence notes, beside that family's credit line
@@ -527,7 +529,7 @@ export async function readObjectCardsBundle(
   cache: ApiCache,
   lang: Lang,
   at: string,
-  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly town?: string | null; readonly townCards?: boolean } = {},
+  o: { readonly timeoutMs?: number; readonly tell?: TellDeadline; readonly placeId?: string; readonly town?: string | null; readonly townCards?: boolean } = {},
 ): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
   if (!(o.townCards ?? townCardsOn()) || o.placeId === undefined) return readPlaceCardsBundle(cache, lang, at, o);
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
@@ -536,7 +538,7 @@ export async function readObjectCardsBundle(
   const left = endsAt === undefined ? {} : { timeoutMs: Math.max(1, endsAt - Date.now()) };
   // the town's point unknown: today's bundle at the object's point
   if (town === null) return readPlaceCardsBundle(cache, lang, at, { ...o, ...left });
-  const [b, p] = await Promise.all([readPlaceCardsBundle(cache, lang, town.at, { ...left, placeId: o.placeId, town: town.name }), readPointCards(cache, lang, at, o.town ?? null, left)]);
+  const [b, p] = await Promise.all([readPlaceCardsBundle(cache, lang, town.at, { ...left, ...(o.tell === undefined ? {} : { tell: o.tell }), placeId: o.placeId, town: town.name }), readPointCards(cache, lang, at, o.town ?? null, left)]);
   const townAt = pointOf(town.at).at;
   return {
     ...pointOf(at),
@@ -663,7 +665,7 @@ function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCr
 
 /** The credit lines of a card's foot (`footOf`): the families of the rows shown, or every family of an answer with none. */
 function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
-  const families = new Set(rows.map((x) => (isObj(x) ? str(x["sourceFamily"]) : null)).filter((x): x is string => x !== null));
+  const families = new Set(rows.flatMap((x) => (isObj(x) ? [x["sourceFamily"], ...arr(x["alsoFrom"])] : [])).filter((x): x is string => typeof x === "string" && x !== ""));
   for (const f of lorry?.foot ?? []) families.add(f);
   // P+R NRW is credited in its own block (`prBlock`), never in the card foot; so are the city's coach places and bays;
   // and a lorry block's ODbL lines, which stand inside their block (#1193: each register line once per card)
@@ -848,7 +850,7 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
     const until = s.validity.until === null ? null : new Date(s.validity.until);
     return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? esc(whatText(lang, s)) : where}</a>`), when: whenOf(lang, card, from, until, now) };
   });
-  const texts = rows.length > 0 || (read && lamp === "green") ? (roads?.meta.attribution ?? []).filter((a) => rows.length === 0 || rows.some((s) => s.sourceFamily === a.family)).map((a) => a.text) : [];
+  const texts = rows.length > 0 || (read && lamp === "green") ? (roads?.meta.attribution ?? []).filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family))).map((a) => a.text) : [];
   const lines = texts.filter(alwaysShownText);
   const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: rowsCountOf(x.html) }));
   const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand: stand === null ? null : raw(stand), id: "place-status" })) + String(topItems(items, raw(esc(h.top)))) + pageLinesHtml(lines);
@@ -1538,7 +1540,7 @@ function roadItems(lang: Lang, r: BlockRead, rows: readonly RoadRow[], page: str
     // the German page quotes the description alone: the publisher's headline stands in the row's what line
     const headline = lang === "de" && text !== null ? title : "";
     const what = headline === "" || headline === (said.description ?? "").trim() ? {} : { what: `${whatText(lang, s)} · ${headline}` };
-    const entry = { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), ...what, ...(text === null ? {} : { wordingHtml: text.line, tail: text.fold }) };
+    const entry = { situation: s, sources: sourcesOfSituation(r.meta.attribution, s), ...what, ...(text === null ? {} : { wordingHtml: text.line, tail: text.fold }) };
     return `<li id="${id}">${entryHtml(lang, entry, at)}</li>`;
   });
 }
@@ -2064,10 +2066,13 @@ const noteOf = (html: string): string => (html === "" ? "" : `<p class="pcard__n
  * boundary answers for the point (inside, in a released area, outside within reach; a lifted zone's boundary is not
  * shown) or the curated list's entry for the point's Gemeinde says something. Its boundary sentence, its entry's
  * sentence, the review date, the question to an assistant and the answer's credits. A read that failed shows nothing,
- * as today's.
+ * as today's. Without the point's Gemeinde (its read was late or failed) its own entry was not asked, and a town whose
+ * zone data may not be passed on speaks through that entry alone: "outside the zone of <neighbour>" would then read as
+ * all clear, so only a point inside a published boundary is told.
  */
 function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, pageSlug: string | null, centre: boolean): string {
   if (r === null || !isObj(r.data)) return "";
+  if (town === null && !(isObj(r.data["zoneVerdict"]) && r.data["zoneVerdict"]["kind"] === "inside")) return "";
   const { boundary, sentence, entry } = zoneSentencesOf(lang, r.data, { town, pageSlug, centre });
   if (boundary === "" && sentence === "") return "";
   const z = BLOCKS_COPY[lang].place.zone;
@@ -2440,7 +2445,7 @@ export async function placeCardsArea(
     /** #1084: a station's own page (its slug), marked in the stations card. */
     readonly ownStation?: string;
     /** The cards already read by the caller (the charging page's bundled read, `readPlaceCardsBundle`): nothing is read here. */
-    readonly reads?: PlaceCardReads;
+    readonly reads?: PlaceCardReads | Promise<PlaceCardReads>;
     /** How many cards stand open before the rest fold (`PlaceCardsOptions.open`). */
     readonly open?: number;
     /** #1070: the position lay outside Germany; its nearest German town (`PlaceCardsOptions.outside`). */
@@ -2478,7 +2483,7 @@ export async function placeCardsArea(
     const [cardReads, [neighbours, zone, punct]] = await Promise.all([o.cardReads ?? readPlaceCards(cache, lang, at, left()), aroundPoint]);
     return { ...cardReads, ...(neighbours === undefined ? {} : { neighbours }), zone, ...(punct ?? {}) };
   };
-  const evReads = o.chargingFilter === undefined ? Promise.resolve(null) : placeChargingReads(cache, lang, at, o.chargingFilter, t);
+  const evReads = o.chargingFilter === undefined ? Promise.resolve(null) : placeChargingReads(cache, lang, at, o.chargingFilter, left());
   const [reads, fuel, g, ev] = await Promise.all([
     o.reads ?? singleReads(),
     o.fuel,
@@ -2487,7 +2492,9 @@ export async function placeCardsArea(
   ]);
   // no card answered inside the deadline (a 5xx, a refusal, the deadline): the loading state, asked again by the page
   if (blockReads(reads).every((x) => x === null || x === undefined)) return { kind: "loading", html: areaLoading(lang) };
-  const stations = await stationLinksOf(cache, reads.stops, left().timeoutMs);
+  // a read another page runs (joined) may end after this deadline: the stops are then named, not linked
+  const links = stationLinksOf(cache, reads.stops, left().timeoutMs);
+  const stations = await (o.endsAt === undefined ? links : withDeadline(links, Math.max(1, o.endsAt - Date.now()), null));
   return {
     kind: "ok",
     html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(o.chargingFilter === undefined ? {} : { chargingFilter: placeChargingFilter(o.chargingFilter, reads.charging, ev) }), ...(o.open === undefined ? {} : { open: o.open }), ...(o.outside === undefined ? {} : { outside: o.outside }), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }), ...(o.ownStation === undefined ? {} : { ownStation: o.ownStation }) }),

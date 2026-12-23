@@ -122,7 +122,13 @@
     "fullText": "Teljes szöveg",
     "autoTranslation": "Gépi fordítás",
     "originalGerman": "Eredeti (német)",
-    "translatedNote": "A ViaFrei automatikus fordítása; a német eredeti a mérvadó."
+    "translatedNote": "A ViaFrei automatikus fordítása; a német eredeti a mérvadó.",
+    "works": {
+      "client": "Megrendelő: {names}",
+      "contractor": "Kivitelező: {names}",
+      "responsible": "Felelős: {names}",
+      "requester": "Kérelmező: {names}"
+    }
   },
   "mw": {
     "page": {

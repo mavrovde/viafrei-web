@@ -291,11 +291,11 @@ describe("the sitemap routes", () => {
   it.each([
     ["empty", []],
     ["holding no exit in the register's shape", [{ slug: "nonsense", lastModified: null }, { slug: "A1/not-an-exit/x", lastModified: null }]],
-  ] as const)("a catalogue %s is no list: unknown and the 503 in a fresh process, the list held before it in another", async (_, exits) => {
+  ] as const)("a catalogue %s is no list: unknown and the 503 in a fresh process, asked again, and the list held before it stands", async (_, exits) => {
     respond = catalogueReply({ ...ROWS, exits });
     expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe("unknown");
     expect((await exitsRoute(ctx("en")) as Response).status).toBe(503);
-    clearSitemapApiCache();
+    // a 200, but no copy of it is kept: the next read asks the API and finds the list
     respond = catalogueReply(ROWS);
     expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe("listed");
     clearSitemapApiCache();

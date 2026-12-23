@@ -253,6 +253,15 @@ describe("the stops nearby: today's card", () => {
     turnsRed(check, card, card.replace(/<p class="stlive__all">[\s\S]*?<\/p>/u, ""));
   });
 
+  it("a work two publishers state names both in its row and in the card's credits (alsoFrom)", () => {
+    const r = block("listRoadConditions", { situations: [{ ...road("r1", 100), alsoFrom: ["land_works"] }] });
+    const credit = { ...r.meta.attribution[0]!, family: "land_works", text: "Landesbetrieb Muster", publisher: "Landesbetrieb Muster" };
+    const roads = { ...r, meta: { ...r.meta, attribution: [...r.meta.attribution, credit] } };
+    const card = html({ roads });
+    expect(text(one(card, ".stlive__roads .entry__src"))).toContain("Landesbetrieb Muster");
+    expect(card.split("Landesbetrieb Muster").length).toBeGreaterThan(2);
+  });
+
   it("the traffic around the station in today's two rings, the message beyond the outer one left out, the card marked for attention", () => {
     const card = html();
     const check = (h: string): void => {

@@ -225,11 +225,13 @@ export function bridgesCard(lang: Lang, r: BlockRead | null, now: Date): string 
   const b = c.bridges;
   const items = arr(p["items"]);
   const rows = items.map((x, k) => {
-    const name = strOr(x["name"], "");
+    // a bridge its publisher names nothing for (API 2.22, `nameBy`): the page's own word, never marked as a name
+    const own = BLOCKS_COPY[lang].mw.roadWeather.segment.bridge;
+    const named = x["nameBy"] === "viafrei" ? esc(own.charAt(0).toLocaleUpperCase(TAGS[lang]) + own.slice(1)) : nameHtml(strOr(x["name"], ""));
     const state = `<strong>${esc(x["state"] === "closed" ? b.closed : b.restricted)}</strong>`;
     const text = str(x["text"]);
     const words = lang === "de" && text !== null ? ` · ${fillHtml(b.state, { state: `<q lang="de">${esc(text)}</q>` })}` : "";
-    return `<li id="mw-b${String(k)}">${nameHtml(name)} · ${state}${words}${mapOf(lang, x["location"])}</li>`;
+    return `<li id="mw-b${String(k)}">${named} · ${state}${words}${mapOf(lang, x["location"])}</li>`;
   });
   const note = `<p class="motorway__note">${esc(b.coverage)}</p>`;
   return cardHtml(lang, "bridges", c.cards.kind.bridges, rows.length, freshHtml(lang, r, now), (rows.length === 0 ? "" : listHtml(rows)) + note + (rows.length === 0 ? "" : creditsFor(lang, r, familiesOf(items))));
@@ -249,6 +251,40 @@ function standingEnd(no: unknown, name: unknown, j: AlongJunction | null): strin
   return j === null ? nameHtml(label) : `<a class="mw-in" href="#${esc(junctionAnchor(j))}">${nameHtml(label)}</a>`;
 }
 
+/** A detour the Land messages sign: its way, for whom, and the message's own words on the German page. */
+function signedDetourHtml(lang: Lang, x: Record<string, unknown>): string {
+  const d = BLOCKS_COPY[lang].mw.detours;
+  const via = str(x["via"]);
+  const said = [str(x["title"]), str(x["place"])].filter((s): s is string => s !== null).join(" — ");
+  const viaHtml = via === null ? "" : ` · ${fillHtml(d.via, { via: nameHtml(via) })}`;
+  const vehicles = x["vehiclesOnly"] === true ? ` · ${esc(d.vehicles)}` : "";
+  const words = lang === "de" && said !== "" ? ` · <q lang="de">${esc(said)}</q>` : "";
+  return `<li><strong>${esc(d.signed)}</strong>${viaHtml}${vehicles}${words}${mapOf(lang, x["location"])}</li>`;
+}
+
+/** A standing detour (Baden-Württemberg's): its U number, the junctions it lies between and its direction. */
+function standingDetourHtml(lang: Lang, x: Record<string, unknown>): string {
+  const d = BLOCKS_COPY[lang].mw.detours;
+  const a = standingEnd(x["fromNumber"], x["from"], junctionOf(x["fromJunction"]));
+  const b = standingEnd(x["toNumber"], x["to"], junctionOf(x["toJunction"]));
+  const between = a !== "" && b !== "" ? ` · ${fillHtml(d.between, { a, b })}` : "";
+  const dir = str(x["direction"]);
+  const dirHtml = dir === null ? "" : ` · ${nameHtml(dir)}`;
+  return `<li><strong>${fillHtml(d.bw, { u: nameHtml(strOr(x["uNumber"], "")) })}</strong>${between}${dirHtml}</li>`;
+}
+
+/** Hamburg's motorway detours nearby under their own head; "" for none. */
+function nearDetoursHtml(lang: Lang, near: readonly Record<string, unknown>[]): string {
+  if (near.length === 0) return "";
+  const d = BLOCKS_COPY[lang].mw.detours;
+  const rows = near.map((x) => {
+    const street = str(x["detail"]);
+    const nearest = street === null ? "" : `${fillHtml(d.nearest, { street: nameHtml(street) })}; `;
+    return `<li>${nameHtml(strOr(x["name"], ""))} (${nearest}${esc(distanceText(lang, numOr(x["distanceM"], 0)))})${mapOf(lang, x["location"])}</li>`;
+  });
+  return `<div><p class="pcard__subhead">${esc(d.hhHead)}</p><ul class="pcard__list">${rows.join("")}</ul></div>`;
+}
+
 /**
  * The signed detours: the Land messages' detours (North Rhine-Westphalia's), the standing ones of Baden-Württemberg
  * (every one) and Hamburg's motorway detours nearby; the signage note before, the coverage
@@ -265,35 +301,7 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date, switched
   // every standing detour is listed (prod 2026-12-15: the card stopped at 8 and only counted the rest)
   const standing = arr(p["standing"]);
   const near = arr(p["items"]);
-  const rows: string[] = [];
-  for (const x of signed) {
-    const via = str(x["via"]);
-    const said = [str(x["title"]), str(x["place"])].filter((s): s is string => s !== null).join(" — ");
-    rows.push(
-      `<li><strong>${esc(d.signed)}</strong>` +
-        (via === null ? "" : ` · ${fillHtml(d.via, { via: nameHtml(via) })}`) +
-        (x["vehiclesOnly"] === true ? ` · ${esc(d.vehicles)}` : "") +
-        (lang === "de" && said !== "" ? ` · <q lang="de">${esc(said)}</q>` : "") +
-        `${mapOf(lang, x["location"])}</li>`,
-    );
-  }
-  for (const x of standing) {
-    const a = standingEnd(x["fromNumber"], x["from"], junctionOf(x["fromJunction"]));
-    const b = standingEnd(x["toNumber"], x["to"], junctionOf(x["toJunction"]));
-    const between = a !== "" && b !== "" ? ` · ${fillHtml(d.between, { a, b })}` : "";
-    const dir = str(x["direction"]);
-    rows.push(`<li><strong>${fillHtml(d.bw, { u: nameHtml(strOr(x["uNumber"], "")) })}</strong>${between}${dir === null ? "" : ` · ${nameHtml(dir)}`}</li>`);
-  }
-  const hh =
-    near.length === 0
-      ? ""
-      : `<div><p class="pcard__subhead">${esc(d.hhHead)}</p><ul class="pcard__list">${near
-          .map((x) => {
-            const street = str(x["detail"]);
-            const nearest = street === null ? "" : `${fillHtml(d.nearest, { street: nameHtml(street) })}; `;
-            return `<li>${nameHtml(strOr(x["name"], ""))} (${nearest}${esc(distanceText(lang, numOr(x["distanceM"], 0)))})${mapOf(lang, x["location"])}</li>`;
-          })
-          .join("")}</ul></div>`;
+  const rows = [...signed.map((x) => signedDetourHtml(lang, x)), ...standing.map((x) => standingDetourHtml(lang, x))];
   const n = rows.length + near.length;
   const credits = n === 0 ? "" : creditsFor(lang, r, familiesOf([...signed, ...standing, ...near]));
   return cardHtml(
@@ -302,7 +310,7 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date, switched
     c.cards.kind.detours,
     n + (switched?.n ?? 0),
     freshHtml(lang, r, now),
-    (n === 0 ? "" : `<p class="motorway__note">${esc(d.signage)}</p>`) + (rows.length === 0 ? "" : listHtml(rows)) + hh + `<p class="motorway__note">${esc(d.coverage)}</p>` + credits + (switched?.html ?? ""),
+    (n === 0 ? "" : `<p class="motorway__note">${esc(d.signage)}</p>`) + (rows.length === 0 ? "" : listHtml(rows)) + nearDetoursHtml(lang, near) + `<p class="motorway__note">${esc(d.coverage)}</p>` + credits + (switched?.html ?? ""),
   );
 }
 

@@ -27,7 +27,7 @@ import { pathFor, type Lang } from "../site/pages.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { directionHtml, ownHeadline, publishedHeadline, whereHtml, type Situation } from "./entry.js";
+import { directionHtml, familiesOfSituation, ownHeadline, publishedHeadline, whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
 import { alteredLineOf, pathsOf } from "./live-map.js";
 import { amenityLabel, FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
@@ -430,7 +430,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const notDrawn = reports.filter((r) => MARK_OF[r.card] !== null && r.s.location === null).length;
   // the sources of what is drawn: the base map, the lines' own line (the BASt LCL), the reports' publishers, and each
   // drawn layer's own publishers
-  const drawnFamilies = new Set(marks.map((m) => m.r.s.sourceFamily));
+  const drawnFamilies = new Set(marks.flatMap((m) => familiesOfSituation(m.r.s)));
   const layerCredits = (r: BlockRead | null | undefined, ms: readonly PointMark[], all = false): string[] => (r === undefined || r === null || ms.length === 0 ? [] : creditsOf(lang, r, (a) => all || ms.some((m) => m.family === a.family)));
   const credits = [
     ...creditsOf(lang, lines, () => true),

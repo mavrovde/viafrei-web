@@ -320,7 +320,7 @@ describe("the place page's zone entry from 2.7.1's ZoneCity texts", () => {
     return blockOf({ ...e, data: { ...e.data, topic: "lez", zones: [], zoneVerdict: { kind: "unknown", zone: null, transfer: null, exemptRoad: null, distanceM: null, plaque: null, liftedOn: null, dataDate: null, boundaryReadAt: null }, zoneCity } });
   };
   const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
-  const zoneOf = (lang: Lang, zone: BlockRead): string => /<aside class="place__rules"[\s\S]*?<\/aside>/u.exec(renderPlaceCards(lang, { ...none, zone }, { label: "Köln", slug: null, now: NOW, pageSlug: "koeln" }))?.[0] ?? "";
+  const zoneOf = (lang: Lang, zone: BlockRead): string => /<aside class="place__rules"[\s\S]*?<\/aside>/u.exec(renderPlaceCards(lang, { ...none, zone }, { label: "Köln", slug: null, now: NOW, town: "Köln", pageSlug: "koeln" }))?.[0] ?? "";
   const notes = (h: string): string[] => all(h, "p.pcard__note").map((p) => text(p));
   const CITY = { name: "Köln", zone: "Umweltzone Köln: das Stadtgebiet innerhalb der Ringe.", plakette: "green", covered: true, excluded: false, excludedText: null, liftedOn: null, reviewedOn: "2026-10-22", source: "Umweltbundesamt, Liste der Umweltzonen", sourceUrl: "https://example.test", unconfirmed: null, unconfirmedNote: null };
 

@@ -126,7 +126,13 @@
     "fullText": "Cijeli tekst",
     "autoTranslation": "Automatski prijevod",
     "originalGerman": "Izvornik (na njemačkom)",
-    "translatedNote": "Automatski prijevod ViaFreija; mjerodavan je njemački izvornik."
+    "translatedNote": "Automatski prijevod ViaFreija; mjerodavan je njemački izvornik.",
+    "works": {
+      "client": "Naručitelj: {names}",
+      "contractor": "Izvođač: {names}",
+      "responsible": "Odgovorna strana: {names}",
+      "requester": "Podnositelj zahtjeva: {names}"
+    }
   },
   "mw": {
     "page": {

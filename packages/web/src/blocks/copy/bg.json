@@ -122,7 +122,13 @@
     "fullText": "Целият текст",
     "autoTranslation": "Автоматичен превод",
     "originalGerman": "Оригинал (на немски)",
-    "translatedNote": "Автоматичен превод от ViaFrei; валиден е немският оригинал."
+    "translatedNote": "Автоматичен превод от ViaFrei; валиден е немският оригинал.",
+    "works": {
+      "client": "Възложител: {names}",
+      "contractor": "Изпълнител: {names}",
+      "responsible": "Отговаря: {names}",
+      "requester": "По искане на: {names}"
+    }
   },
   "mw": {
     "page": {

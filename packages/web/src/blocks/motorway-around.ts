@@ -21,7 +21,7 @@ import { exitSlug } from "../site/slug.js";
 import { typedJunction } from "./junction-name.js";
 import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { whatLine, whereHtml, type Situation } from "./entry.js";
+import { familiesOfSituation, whatLine, whereHtml, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { clipPolyline, contextSources, frameNum, pointBox, renderContext, safe, type MapContext, type Pt, type Rect, type ShieldLink } from "./map-context.js";
 import { distanceText } from "./place-fuel.js";
@@ -147,6 +147,27 @@ const KINDS: ReadonlySet<string> = new Set(["closure", "roadworks", "jam", "warn
 /** The API's kind names where the block's own differ: a road-weather station is `roadWeather` there, `weather` here. */
 const KIND_OF_API: Readonly<Record<string, AroundItemKind>> = { roadWeather: "weather" };
 const LAMP3: Readonly<Record<string, Lamp3>> = { red: "red", amber: "yellow", green: "green" };
+const JAM_PLACES: ReadonlySet<unknown> = new Set(["in", "behind", "other", "ahead"]);
+
+/** The weather a jam lies in, by its source (the DWD's warning or the road's station); null for any other. */
+function jamWeatherOf(w: unknown): AroundJam["weather"] {
+  if (!isObj(w) || (w["source"] !== "dwd" && w["source"] !== "road")) return null;
+  return { hazard: HAZARDS.has(str(w["hazard"]) ?? "") ? (w["hazard"] as Hazard) : null, source: w["source"] };
+}
+
+/** An item's jam as the answer states it, its junctions by `jOf`; null for an item without one. */
+function aroundJamOf(v: unknown, jOf: (exitId: unknown) => number | null): AroundJam | null {
+  if (!isObj(v)) return null;
+  return {
+    where: JAM_PLACES.has(v["where"]) ? (v["where"] as AroundJam["where"]) : null,
+    lastExit: jOf(v["lastExit"]),
+    lastRest: str(v["lastRest"]),
+    toEndM: num(v["toEndM"]),
+    toEndMin: num(v["toEndMin"]),
+    weather: jamWeatherOf(v["weather"]),
+    dark: v["dark"] === true,
+  };
+}
 
 /** The road's junctions of `listMotorways road=…` (its `exits`), in road order; [] when the answer holds none. */
 export function aroundJunctionsOf(list: unknown, road: string): AroundJunction[] {
@@ -208,21 +229,10 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
     const loc = ll(x["location"]);
     const metres = num(x["distanceM"]);
     if (!KINDS.has(kind) || loc === null || metres === null) return [];
-    const jv = x["jam"];
-    const w = isObj(jv) ? jv["weather"] : null;
-    const jam: AroundJam | null = isObj(jv)
-      ? {
-          where: jv["where"] === "in" || jv["where"] === "behind" || jv["where"] === "other" || jv["where"] === "ahead" ? jv["where"] : null,
-          lastExit: jOf(jv["lastExit"]),
-          lastRest: str(jv["lastRest"]),
-          toEndM: num(jv["toEndM"]),
-          toEndMin: num(jv["toEndMin"]),
-          weather: isObj(w) && (w["source"] === "dwd" || w["source"] === "road") ? { hazard: HAZARDS.has(str(w["hazard"]) ?? "") ? (w["hazard"] as Hazard) : null, source: w["source"] } : null,
-          dark: jv["dark"] === true,
-        }
-      : null;
+    // a word of ViaFrei's own (API 2.22) only says the kind again, which the page says itself
+    const name = x["nameBy"] === "viafrei" ? null : str(x["name"]);
     const side = x["side"] === "pos" || x["side"] === "neg" ? x["side"] : null;
-    return [{ kind: kind as AroundItemKind, id: str(x["id"]), along: num(x["along"]), name: str(x["name"]), metres, side, j: jOf(x["exitId"]), ...loc, situation: isObj(x["situation"]) ? (x["situation"] as unknown as Situation) : null, jam }];
+    return [{ kind: kind as AroundItemKind, id: str(x["id"]), along: num(x["along"]), name, metres, side, j: jOf(x["exitId"]), ...loc, situation: isObj(x["situation"]) ? (x["situation"] as unknown as Situation) : null, jam: aroundJamOf(x["jam"], jOf) }];
   });
   const counts = new Map<string, number>();
   // by the filter's kinds, as the count line's `<data>` names them (the API's `closure` is the filter's `closures`)
@@ -734,7 +744,7 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
   const twin = twinJ === null ? "" : `<p class="mwa__twin">${fillHtml(c.twin, { km: distanceText(lang, metresBetween(twinJ.lat, twinJ.lon, a.at.lat, a.at.lon)), dir: c.compass[COMPASS({ lat: twinJ.lat, lon: twinJ.lon }, a.at)] ?? "" }, { junction: junctionHtml(lang, twinJ) })}</p>`;
   const drawnMap = aroundMapSvg(lang, a, v);
   const credits = new Set<string>(drawnMap.sources);
-  for (const i of a.items) credits.add(i.situation?.sourceFamily ?? (i.kind === "service" ? "bast_lcl" : "autobahn"));
+  for (const i of a.items) for (const f of i.situation === null ? [i.kind === "service" ? "bast_lcl" : "autobahn"] : familiesOfSituation(i.situation)) credits.add(f);
   const map = `<figure class="mwa__map">${drawnMap.svg}<figcaption>${drawnMap.legend}${youLegendHtml(lang, v.how, a.picked)}${twin}<div class="motorway__mapsrc">${creditsHtml(lang, read, credits)}</div></figcaption></figure>`;
   const listed = a.items.slice(0, AROUND_LIST_MAX);
   const order = a.items.some((i) => i.jam !== null) ? `<p class="motorway__note mwa__order">${safe(a.trip === null ? c.order : c.orderDir)}</p>` : "";

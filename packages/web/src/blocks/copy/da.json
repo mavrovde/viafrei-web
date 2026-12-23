@@ -122,7 +122,13 @@
     "fullText": "Hele teksten",
     "autoTranslation": "Automatisk oversættelse",
     "originalGerman": "Original (tysk)",
-    "translatedNote": "Automatisk oversat af ViaFrei; den tyske original er gældende."
+    "translatedNote": "Automatisk oversat af ViaFrei; den tyske original er gældende.",
+    "works": {
+      "client": "Bygherre: {names}",
+      "contractor": "Udføres af: {names}",
+      "responsible": "Ansvarlig: {names}",
+      "requester": "Efter anmodning fra: {names}"
+    }
   },
   "mw": {
     "page": {

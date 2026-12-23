@@ -126,7 +126,13 @@
     "fullText": "Celý text",
     "autoTranslation": "Automatický překlad",
     "originalGerman": "Originál (německy)",
-    "translatedNote": "Automaticky přeloženo službou ViaFrei; závazný je německý originál."
+    "translatedNote": "Automaticky přeloženo službou ViaFrei; závazný je německý originál.",
+    "works": {
+      "client": "Objednatel: {names}",
+      "contractor": "Provádí: {names}",
+      "responsible": "Odpovídá: {names}",
+      "requester": "Žadatel: {names}"
+    }
   },
   "mw": {
     "page": {

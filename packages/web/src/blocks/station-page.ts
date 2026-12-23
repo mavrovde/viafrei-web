@@ -37,7 +37,7 @@ import { boardFold, instantOf, nextOf, STATION_BOARD_STEPS, windowMinutesOf, typ
 import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
 import { LOCATION_PATH, whereaboutsOf } from "./charging-page.js";
 import { chargingItems, listedRoadSituations, nearbyQuery, parkingRow } from "./place-cards.js";
-import { entryHtml, sourceNames, type Situation } from "./entry.js";
+import { entryHtml, familiesOfSituation, sourcesOfSituation, type Situation } from "./entry.js";
 import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
 import { distanceText } from "./place-fuel.js";
 import { motorwayPath, MOTORWAY_NUMBER } from "../site/motorways.js";
@@ -680,7 +680,7 @@ function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date, point: 
     const u = standOf((x as unknown as Record<string, unknown>)["updatedAt"]);
     return u === null ? "" : ` <span class="pcard__sub stpage__stand">${esc(BLOCKS_COPY[lang].road.stand).replace("{t}", () => `<time datetime="${u.toISOString()}">${esc(berlinWhen(lang, u, now))}</time>`)}</span>`;
   };
-  const item = (x: RoadRow): string => "<li>" + entryHtml(lang, { situation: x, sources: sourceNames(roads.meta.attribution, x.sourceFamily) }, at) + standOfRow(x) + "</li>";
+  const item = (x: RoadRow): string => "<li>" + entryHtml(lang, { situation: x, sources: sourcesOfSituation(roads.meta.attribution, x) }, at) + standOfRow(x) + "</li>";
   const ring = (name: string, title: string, xs: readonly RoadRow[]): string => (xs.length === 0 ? "" : `<h4 class="stlive__ring">${esc(title)}</h4>${pagedRows(lang, xs.map(item), '<ul class="pcard__list stlive__roadlist">', PAGE_ROWS, `station-roads-${name}-rest`)}`);
   const inner = rows.filter((x) => (num(x.distanceM) ?? Infinity) <= STATION_NEARBY.roadsInM);
   const outer = rows.filter((x) => !inner.includes(x));
@@ -691,7 +691,7 @@ function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date, point: 
     staleHtml(lang, roads, now) +
     `</section>`;
   // every family that carries a listed site is credited, its folded members' too
-  return { html, foot: footOf(lang, roads, (within ?? rows).map((x) => x.sourceFamily)), count: rows.length };
+  return { html, foot: footOf(lang, roads, (within ?? rows).flatMap(familiesOfSituation)), count: rows.length };
 }
 
 /**

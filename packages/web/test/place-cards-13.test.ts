@@ -632,10 +632,20 @@ describe("a point's low-emission zone block, today's rules", () => {
     return blockOf({ ...e, data: { ...e.data, topic: "lez", ...data } });
   };
   const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
-  const zoneOf = (lang: Lang, zone: BlockRead | null, o: { town?: string; pageSlug?: string } = {}): string =>
-    /<aside class="place__rules"[\s\S]*?<\/aside>/u.exec(renderPlaceCards(lang, { ...none, zone }, { label: "TankE GmbH, Ludwigstr., Köln", slug: null, now: NOW, ...o }))?.[0] ?? "";
+  const zoneOf = (lang: Lang, zone: BlockRead | null, { town = "Köln", ...o }: { town?: string | null; pageSlug?: string } = {}): string =>
+    /<aside class="place__rules"[\s\S]*?<\/aside>/u.exec(renderPlaceCards(lang, { ...none, zone }, { label: "TankE GmbH, Ludwigstr., Köln", slug: null, now: NOW, ...(town === null ? {} : { town }), ...o }))?.[0] ?? "";
   const notes = (h: string): string[] => all(h, "p.pcard__note").map((p) => text(p));
   const z = BLOCKS_COPY.de.place.zone;
+
+  it("without the point's Gemeinde its own entry was not asked: outside a neighbour's zone is not told, inside a zone is", () => {
+    const outside = { zones: [{ ...ROW, inside: false, distanceM: 1250 }], zoneVerdict: { ...VERDICT, kind: "outside", distanceM: 1250 } };
+    const noTown = (data: Record<string, unknown>): string => zoneOf("de", zoneRead(data), { town: null });
+    expect(noTown(outside)).toBe("");
+    // with the Gemeinde the town's own entry (its data not to be passed on) stands beside the neighbour's boundary
+    const entry = { name: "Musterstadt", zone: null, plakette: null, covered: false, excluded: true };
+    expect(notes(zoneOf("de", zoneRead({ ...outside, zoneCity: entry }), { town: "Musterstadt" })).slice(0, 2)).toEqual([fill(z.zoneOut, { where: z.wherePoint, zone: "Umweltzone Köln", d: "1,3 km" }), fill(z.excluded, { name: "Musterstadt" })]);
+    expect(notes(noTown({ zones: [ROW], zoneVerdict: VERDICT }))[0]).toBe(fill(z.zoneIn, { where: z.wherePoint, zone: "Umweltzone Köln" }));
+  });
 
   it("inside a zone no entry speaks for: the zone named by its city, the national plaque fact, the boundary's read day; no entry sentence", () => {
     const h = zoneOf("de", zoneRead({ zones: [ROW], zoneVerdict: { ...VERDICT, plaque: { from: "national_fact", entry: null, plakette: "green", covered: null }, boundaryReadAt: "2026-11-17T23:26:40Z" } }));

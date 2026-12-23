@@ -126,7 +126,13 @@
     "fullText": "Viss teksts",
     "autoTranslation": "Automātisks tulkojums",
     "originalGerman": "Oriģināls (vāciski)",
-    "translatedNote": "Automātiski tulkojis ViaFrei; saistošs ir oriģināls vācu valodā."
+    "translatedNote": "Automātiski tulkojis ViaFrei; saistošs ir oriģināls vācu valodā.",
+    "works": {
+      "client": "Pasūtītājs: {names}",
+      "contractor": "Izpildītājs: {names}",
+      "responsible": "Atbildīgais: {names}",
+      "requester": "Pieprasītājs: {names}"
+    }
   },
   "mw": {
     "page": {

@@ -51,7 +51,7 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
     expect(API_GET_OPERATIONS[API_PRESSURE_PATH].operationId).toBe("getPressure");
   });
 
-  // The pin moved to viafrei-api 2.19.0 (the sitemaps' release); the client is generated from that release's own
+  // The pin is viafrei-api 2.22.0 (the cards' deadline, the works' second source, place and parties); the client is generated from that release's own
   // openapi.json, so the deploy pin and the contract are one version again.
   it("is generated from the viafrei-api release images.pin pins", () => {
     const pin = /^api ghcr\.io\/mavrovde\/viafrei-api:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{64}$/mu.exec(readFileSync(fileURLToPath(new URL("../../../images.pin", import.meta.url)), "utf8"));

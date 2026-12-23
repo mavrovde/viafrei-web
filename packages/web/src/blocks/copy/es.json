@@ -122,7 +122,13 @@
     "fullText": "Texto completo",
     "autoTranslation": "Traducción automática",
     "originalGerman": "Original (alemán)",
-    "translatedNote": "Traducido automáticamente por ViaFrei; el original alemán es el vinculante."
+    "translatedNote": "Traducido automáticamente por ViaFrei; el original alemán es el vinculante.",
+    "works": {
+      "client": "Promotor: {names}",
+      "contractor": "Ejecución: {names}",
+      "responsible": "Responsable: {names}",
+      "requester": "A petición de: {names}"
+    }
   },
   "mw": {
     "page": {

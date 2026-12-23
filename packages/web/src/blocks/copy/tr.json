@@ -122,7 +122,13 @@
     "fullText": "Metnin tamamı",
     "autoTranslation": "Otomatik çeviri",
     "originalGerman": "Orijinal (Almanca)",
-    "translatedNote": "ViaFrei tarafından otomatik çevrilmiştir; bağlayıcı olan Almanca orijinaldir."
+    "translatedNote": "ViaFrei tarafından otomatik çevrilmiştir; bağlayıcı olan Almanca orijinaldir.",
+    "works": {
+      "client": "İşveren: {names}",
+      "contractor": "Yüklenici: {names}",
+      "responsible": "Sorumlu: {names}",
+      "requester": "Talep eden: {names}"
+    }
   },
   "mw": {
     "page": {

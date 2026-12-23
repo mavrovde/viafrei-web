@@ -17,6 +17,7 @@ export const PENDING_GET_OPERATIONS = {} as const;
  * entry is the released operation's own entry (`src/generated/api-operations.ts`) with the proposed names added, so the
  * client may send them. Today's API refuses an undeclared parameter with 400, which a page reads as its error state.
  * `test/api-mock.test.ts` holds each added name to the proposals and fails once the released document declares it.
+ * None is pending: the last one, `listPlaceCards.time_budget_ms`, is in the contract since viafrei-api 2.22.0.
  */
 export const PENDING_GET_PARAMETERS = {} as const;
 /** The proposed names of `PENDING_GET_PARAMETERS`, by operation id. */
