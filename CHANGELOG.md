@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.24.0](https://github.com/mavrovde/viafrei-web/compare/v0.23.0...v0.24.0) (2026-12-23)
+
+
+### Added
+
+* **place:** city traffic, detours, winter roads, cameras, coaches, speed checks by street and the parking forecast; every shown source is credited ([#319](https://github.com/mavrovde/viafrei-web/issues/319)) ([6c12f42](https://github.com/mavrovde/viafrei-web/commit/6c12f42439d3bfc5d5c848fa33b248ea56300e5c))
+
 ## [0.23.0](https://github.com/mavrovde/viafrei-web/compare/v0.22.1...v0.23.0) (2026-12-23)
 
 
