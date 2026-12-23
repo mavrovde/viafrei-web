@@ -782,7 +782,7 @@ function siteExamples(lang: Lang, i: AskInput, now: Date): QA[] {
   const fast = i.fast ?? null;
   if (fast !== null && i.charging !== undefined && i.charging !== null) {
     const vars = { n: plural(lang, c.sites, fast.n), kw: FAST_KW, max: fast.maxKw, t: berlinWhen(lang, atOf(i.charging), now) };
-    out.push({ q: fillHtml(c.qCharge, { road }), a: fillHtml(c.aCharge, { name: nameHtml(fast.label), where: at(fast.junction) }, vars), source: sourceOf(i.charging, fast.family) });
+    out.push({ q: fillHtml(c.qCharge, { road }), a: fillHtml(c.aCharge, { name: nameHtml(fast.label), where: at(fast.junction) }, vars), source: sourcesOf(i.charging, fast.families) });
   }
   return out;
 }

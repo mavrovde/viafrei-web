@@ -581,8 +581,8 @@ export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: Pa
 /** Today's fast charger: at least this power, kW (its `FAST_KW`). */
 export const FAST_KW = 150;
 
-/** The fast chargers today's assistant example names: how many, and the most powerful one (first in road order on a tie). */
-export function fastChargingOf(r: BlockRead | null): { readonly n: number; readonly label: string; readonly junction: LayerJunction | null; readonly maxKw: number; readonly family: string } | null {
+/** The fast chargers today's assistant example names: how many, the most powerful one (first in road order on a tie), and the sources of every site counted. */
+export function fastChargingOf(r: BlockRead | null): { readonly n: number; readonly label: string; readonly junction: LayerJunction | null; readonly maxKw: number; readonly families: ReadonlySet<string> } | null {
   if (r === null || !isObj(r.data)) return null;
   const fast = arr(r.data["sites"])
     .filter(isObj)
@@ -591,7 +591,7 @@ export function fastChargingOf(r: BlockRead | null): { readonly n: number; reado
   if (first === undefined) return null;
   const address = isObj(first["address"]) ? [str(first["address"]["street"]), str(first["address"]["city"])].filter((t) => t !== null).join(", ") : "";
   const label = str(first["name"]) ?? str(first["operator"]) ?? address;
-  return { n: fast.length, label, junction: isObj(first["junction"]) ? (first["junction"] as unknown as LayerJunction) : null, maxKw: num(first["maxPowerKw"]) ?? 0, family: str(first["sourceFamily"]) ?? "" };
+  return { n: fast.length, label, junction: isObj(first["junction"]) ? (first["junction"] as unknown as LayerJunction) : null, maxKw: num(first["maxPowerKw"]) ?? 0, families: new Set(fast.flatMap((x) => str(x["sourceFamily"]) ?? [])) };
 }
 
 // ---------------------------------------------------------------------------

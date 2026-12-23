@@ -7,7 +7,7 @@
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { creditedFamilies, familiesOfRow, withRows, type BlockRead } from "../src/blocks/common.js";
-import { creditLinesFor, parkingCard, truckSpaceOf } from "../src/blocks/motorway-layers.js";
+import { creditLinesFor, fastChargingOf, parkingCard, truckSpaceOf } from "../src/blocks/motorway-layers.js";
 import { askExamples } from "../src/blocks/motorway-sections.js";
 import { familiesIn } from "../src/blocks/motorway-first.js";
 import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
@@ -144,6 +144,14 @@ describe("the motorway page's example answer", () => {
     const cond = { ...parking, data: {}, stale: true };
     const qa = askExamples("de", { road: "A1", cond, list: null, counts: { closures: 0, jams: 0, roadworks: 0 } as never, reports: [], planned: null, junctions: null, truck: truckSpaceOf(parking, []), parking }, NOW);
     expect(qa.map((x) => x.source)).toContain("Zeile p1 · Zeile o1");
+  });
+
+  it("credits the source of every fast charger it counts, none of a slower site", () => {
+    const from = charging([], ["s1", "s2", "s3"].map((f) => credit(f, "energy")));
+    const site = (sourceFamily: string, maxPowerKw: number) => ({ siteId: sourceFamily, name: `Ladepark ${sourceFamily}`, sourceFamily, maxPowerKw });
+    const read = { ...from, data: { sites: [site("s1", 150), site("s2", 300), site("s3", 22)] } };
+    const qa = askExamples("de", { road: "A1", cond: { ...from, data: {}, stale: true }, list: null, counts: { closures: 0, jams: 0, roadworks: 0 } as never, reports: [], planned: null, junctions: null, fast: fastChargingOf(read), charging: read }, NOW);
+    expect(qa.map((x) => x.source)).toContain("Zeile s1 · Zeile s2");
   });
 });
 
