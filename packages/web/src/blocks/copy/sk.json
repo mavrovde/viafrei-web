@@ -1334,6 +1334,7 @@
       },
       "hgv": "Nákladné",
       "unnamed": "miesto bez ulice",
+      "moreTown": "Ďalšie položky úradného zoznamu, tu neuvedené: {n}",
       "notice": "Upozornenie k používaniu (§ 23 Abs. 1c StVO): kto vedie vozidlo, nesmie počas jazdy obsluhovať ani používať žiadne technické zariadenie ani funkciu aplikácie, ktorá zobrazuje alebo ruší dopravné kontroly. To platí aj pre smartfón spolujazdca, ak z neho vodič profituje (OLG Karlsruhe). Priestupok stojí 75 € a jeden bod vo Flensburgu. Tieto údaje slúžia iba na plánovanie pred jazdou alebo počas zastávky. Miesta pochádzajú z úradných a otvorených zdrojov a môžu byť neúplné alebo zastarané; mobilné kontroly sú možné kedykoľvek a kdekoľvek. Vždy dodržiavajte platnú najvyššiu povolenú rýchlosť. Nejde o právne poradenstvo."
     },
     "zone": {

@@ -1256,6 +1256,7 @@
       },
       "hgv": "Camiones",
       "unnamed": "lugar sin calle",
+      "moreTown": "Otras entradas de la lista oficial que no se muestran aquí: {n}",
       "notice": "Aviso de uso (§ 23 Abs. 1c StVO): quien conduce un vehículo no puede, durante la conducción, manejar ni utilizar ningún dispositivo técnico ni función de una aplicación que muestre o perturbe los controles de tráfico. Esto también se aplica al smartphone de un acompañante si el conductor se beneficia de él (OLG Karlsruhe). Las infracciones cuestan 75 € y un punto en Flensburg. Esta información está destinada únicamente a la planificación antes de iniciar el viaje o durante una parada. Las ubicaciones proceden de fuentes oficiales y abiertas y pueden estar incompletas o desactualizadas; los controles móviles son posibles en cualquier momento y lugar. Respete siempre el límite de velocidad vigente. No constituye asesoramiento jurídico."
     },
     "zone": {

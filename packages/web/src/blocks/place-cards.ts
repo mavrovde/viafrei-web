@@ -75,6 +75,7 @@ import { roadContextHtml } from "./road-context.js";
 import { coachesHtml } from "./coach-departures.js";
 import { forecastFamilies, forecastHtml } from "./parking-forecast.js";
 import { stopAlertsHtml } from "./place-alerts.js";
+import { checkDays, readTownSpeed, townSpeedRows, withTownRead } from "./speed-town.js";
 import { t } from "../i18n/index.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
@@ -140,6 +141,8 @@ export type PlaceCardReads = {
   /** The nearest stops with their next departures (`listStopBoards`): the public transport card. */
   readonly stops: BlockRead | null;
   readonly speed: BlockRead | null;
+  /** The town's official list by its municipality key (`readTownSpeed`): undefined when not asked (no key), null when it failed. */
+  readonly speedTown?: BlockRead | null;
   /** The disabled-badge bays around the point (`listParkingBays`, kind disabled): the parking card's block of them. */
   readonly bays?: BlockRead | null;
   readonly neighbours?: BlockRead | null;
@@ -211,6 +214,12 @@ export function cellCentreOf(at: Point, deg: number): Point {
   return { lat: centre(at.lat), lon: centre(at.lon) };
 }
 const atText = (p: Point): string => `${String(p.lat)},${String(p.lon)}`;
+
+/** {@link speedCellOf} of a "lat,lon" text; the text itself when it is no point. */
+export function speedCellAt(at: string): string {
+  const [lat, lon] = at.split(",").map(Number);
+  return lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? at : speedCellOf({ lat, lon });
+}
 
 /** The centre of the speed cell `at` lies in, "lat,lon". */
 export function speedCellOf(at: Point): string {
@@ -587,6 +596,7 @@ export function mergedRows(a: BlockRead | null, b: BlockRead | null): BlockRead 
   return { ...head, data: [...rows].sort((x, y) => dist(x) - dist(y)), meta: { ...head.meta, attribution }, stale: reads.some((x) => x.stale) };
 }
 
+type Row = Readonly<Record<string, unknown>>;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
@@ -937,6 +947,16 @@ function roadForecastHtml(lang: Lang, d: Readonly<Record<string, unknown>>, now:
   return `<div><p class="pcard__subhead">${stale}${esc(fill(c.head, { t: berlinWhen(lang, runAt, now) }))}</p><p class="pcard__note">${esc(fill(c.hoursHead, { station: "\u0000" })).replace("\u0000", () => junctionNameHtml(lang, str(nearest.s["name"]) ?? ""))}</p>${pagedRows(lang, rows, '<ul class="pcard__deps">', PAGE_ROWS, "pcard-warnings-hours-rest")}${slippery ? list(lines, "slippery") : ""}${notes}</div>`;
 }
 
+/**
+ * A warning's headline in the page's language: the DWD's German one on the German page, its own English one on the
+ * English page (only as the DWD issued it, `unaltered`), with the row its source is credited by; null elsewhere.
+ */
+function warningHeadline(lang: Lang, w: Row): { readonly text: string; readonly from: readonly Row[] } | null {
+  const en = lang === "en" && isObj(w["english"]) && w["english"]["unaltered"] === true ? w["english"] : null;
+  const text = lang === "de" ? str(w["headline"]) : en === null ? null : str(en["headline"]);
+  return text === null ? null : { text, from: en === null ? [] : [en] };
+}
+
 /** The DWD warnings in force at the point; none is the card's clear line, never an all-clear without the answer. */
 function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false): string {
   const c = BLOCKS_COPY[lang].place;
@@ -953,13 +973,13 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
     const v = isObj(w["validity"]) ? w["validity"] : {};
     const until = instant(v["until"]);
     const when = until === null ? c.warnings.open : fill(c.warnings.until, { t: berlinWhen(lang, until, now) });
-    // one language per page: the DWD's headline is German and stands on the German page only
-    const headline = lang === "de" ? str(w["headline"]) : null;
+    const headline = warningHeadline(lang, w)?.text ?? null;
     return `<li>${headline === null ? "" : `<strong>${nameHtml(headline)}</strong> · `}${esc(word)} · ${esc(when)}</li>`;
   });
   const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
   // the forecast's line is credited beside the warnings' when it is shown (its station catalogue carries the same words, said once)
-  const credited = road === "" ? rows : [...(rows.length === 0 && old === null ? [] : [{ sourceFamily: "dwd_warnings" }]), { sourceFamily: "dwd_road_forecast" }];
+  const german = road === "" ? rows : [...(rows.length === 0 && old === null ? [] : [{ sourceFamily: "dwd_warnings" }]), { sourceFamily: "dwd_road_forecast" }];
+  const credited = [...german, ...rows.flatMap((w) => warningHeadline(lang, w)?.from ?? [])];
   return cardHtml(lang, "warnings", c.title.warnings, (rows.length === 0 ? lead(old === null ? c.warnings.clear : BLOCKS_COPY[lang].state.weatherStale) : lead(count) + cardList(items, fold)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
 }
 
@@ -1904,30 +1924,63 @@ function withoutSpeedNotice(r: BlockRead): BlockRead {
   return { ...r, meta: { ...m, notes: { ...m.notes, condition: keep(m.notes.condition), purpose: keep(m.notes.purpose) }, notesByFamily: byFamily } };
 }
 
-function speedCard(lang: Lang, r: BlockRead | null, now: Date, fold = false): string {
-  const c = BLOCKS_COPY[lang].place;
-  const s = c.speed;
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"]) || !Array.isArray(r.data["osm"])) return errorCard(lang, "speed", c.title.speed);
-  const rows = [...speedRowsOn(arr(r.data["official"]), now), ...arr(r.data["osm"])].filter(isObj).slice(0, PLACE_LIMITS.speed);
-  // no site in the ring: no card, as prod 0.11.7's digest judged it (its speed judge `speedCardOf`, line 91 at the
-  // digest release web 0.11.7 pinned: no official and no OpenStreetMap row is null, the card not written)
-  if (rows.length === 0) return "";
-  const items = rows.map((x) => {
+/** The rows the card reads at the point itself, the ended checks left out: the official ones, then OpenStreetMap's. */
+function ringSpeedRows(r: BlockRead | null, now: Date): { readonly official: readonly Row[]; readonly osm: readonly Row[] } | null {
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"]) || !Array.isArray(r.data["osm"])) return null;
+  const official = speedRowsOn(arr(r.data["official"]), now).filter(isObj).slice(0, PLACE_LIMITS.speed);
+  return { official, osm: arr(r.data["osm"]).filter(isObj).slice(0, PLACE_LIMITS.speed - official.length) };
+}
+
+/** Whether the speed card lists rows by street alone: its chip then names no radius, since such a row has no distance. */
+const listsStreets = (reads: PlaceCardReads, now: Date): boolean => {
+  const ring = ringSpeedRows(reads.speed, now);
+  return ring !== null && townSpeedRows(reads.speedTown, ring.official, now).rows.length > 0;
+};
+
+/** One line per place, check and limit: a street announced on several days is listed once, with its days. */
+function speedItems(lang: Lang, rows: readonly Row[], now: Date): string[] {
+  const s = BLOCKS_COPY[lang].place.speed;
+  const lines = new Map<string, { readonly head: string; readonly tail: string; readonly days: Set<string> }>();
+  for (const x of rows) {
     const kind = str(x["kind"]);
     const enforces = str(x["enforces"]);
     const where = str(x["locationLabel"]) ?? str(x["street"]);
     const limit = num(x["limitKmh"]);
     const lorry = num(x["lorryLimitKmh"]);
-    const parts = [
+    const head = [
       kind !== null && kind in s.kinds ? `<strong>${esc(s.kinds[kind as keyof typeof s.kinds])}</strong>` : "",
       where === null ? esc(s.unnamed) : nameHtml(where),
+    ].filter((t) => t !== "").join(" · ");
+    const facts = [
       enforces !== null && enforces in s.enforces ? esc(s.enforces[enforces as keyof typeof s.enforces]) : "",
       limit === null ? "" : esc(`${String(limit)} km/h`),
       lorry === null ? "" : esc(`${s.hgv} ${String(lorry)} km/h`),
     ].filter((t) => t !== "");
-    return `<li>${parts.join(" · ")}${locationMap(lang, x["location"])}</li>`;
-  });
-  return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(items, fold) + staleHtml(lang, r, now), footOf(lang, withoutSpeedNotice(r), rows));
+    const tail = facts.map((t) => ` · ${t}`).join("") + locationMap(lang, x["location"]);
+    const days = checkDays(lang, x, now);
+    // only announced checks are joined: two cameras in one street are two cameras
+    const key = days === null ? `id ${String(lines.size)}` : `${head} ${tail}`;
+    const line = lines.get(key) ?? { head, tail, days: new Set<string>() };
+    if (days !== null) line.days.add(days);
+    lines.set(key, line);
+  }
+  return [...lines.values()].map((l) => `<li>${l.head}${l.days.size === 0 ? "" : ` · ${esc([...l.days].join("; "))}`}${l.tail}</li>`);
+}
+
+/** `town`: the town's official list by its key, whose rows by street stand after the located official ones. */
+function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | undefined, now: Date, fold = false): string {
+  const c = BLOCKS_COPY[lang].place;
+  const s = c.speed;
+  const ring = ringSpeedRows(r, now);
+  if (r === null || ring === null) return errorCard(lang, "speed", c.title.speed);
+  const streets = townSpeedRows(town, ring.official, now);
+  const rows = [...ring.official, ...streets.rows, ...ring.osm];
+  // no site in the ring and none by street: no card, as prod 0.11.7's digest judged it (its speed judge `speedCardOf`,
+  // line 91 at the digest release web 0.11.7 pinned: no official and no OpenStreetMap row is null, the card not written)
+  if (rows.length === 0) return "";
+  const read = streets.rows.length === 0 ? r : withTownRead(r, town);
+  const more = streets.more === 0 ? "" : note(fill(s.moreTown, { n: streets.more }));
+  return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(speedItems(lang, rows, now), fold) + more + staleHtml(lang, read, now), footOf(lang, withoutSpeedNotice(read), rows));
 }
 
 /**
@@ -2262,14 +2315,14 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     police: () => needCard(lang, "police", reads.nearby, o.now, fold),
     toilets: () => needCard(lang, "toilets", reads.nearby, o.now, fold),
     neighbours: () => (reads.neighbours === undefined ? "" : neighboursCard(lang, reads.neighbours, o.now, fold)),
-    speed: () => speedCard(lang, reads.speed, o.now, fold),
+    speed: () => speedCard(lang, reads.speed, reads.speedTown, o.now, fold),
   };
   const ampel = placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now, reads.at ?? null, placeMapMarks(lang, reads, o));
   const open = o.open ?? CARDS_OPEN;
   let shown = 0;
   const jumps: { id: PlaceCardId; title: string; html: string }[] = [];
   const bodies = PLACE_CARD_ORDER.map((id) => {
-    const html = withFresh(townOwns(id) && reads.townRead !== undefined ? withPlaceChip(lang, id, cards[id](), reads.townRead.label, placePath(lang, reads.townRead.slug)) : withPlaceChip(lang, id, cards[id](), o.label, chipHref), cardFreshHtml(lang, id, reads, o.now)).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label));
+    const html = withFresh(townOwns(id) && reads.townRead !== undefined ? withPlaceChip(lang, id, cards[id](), reads.townRead.label, placePath(lang, reads.townRead.slug)) : withPlaceChip(lang, id, cards[id](), o.label, chipHref, id !== "speed" || !listsStreets(reads, o.now)), cardFreshHtml(lang, id, reads, o.now)).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label));
     if (!html.startsWith("<article")) return html;
     jumps.push({ id, title: c.title[id], html });
     shown += 1;
@@ -2384,9 +2437,10 @@ const CHIP_RING_M: Partial<Record<PlaceCardId, number>> = { roads: PLACE_RINGS_M
  * #1088 AC 3 (the main app's `placeChip`): the chip in a card's head, the place the card was computed for and, where the
  * card answers from a ring, its radius ("Köln · 5 km"), so a card seen alone still says what it is for. It links the
  * place headline on a place's cards, the Gemeinde's page on a point's, and is plain text with no page to name.
+ * `ringed` false: the card holds rows of no known distance, so no radius is named.
  */
-export function placeChipHtml(lang: Lang, id: PlaceCardId, at: string, href: string | null): string {
-  const ring = CHIP_RING_M[id];
+export function placeChipHtml(lang: Lang, id: PlaceCardId, at: string, href: string | null, ringed = true): string {
+  const ring = ringed ? CHIP_RING_M[id] : undefined;
   const inner = `<span class="pcard__atname" translate="no">${esc(at)}</span>${ring === undefined ? "" : ` · ${esc(distanceText(lang, ring))}`}`;
   return href === null ? `<span class="pcard__at">${inner}</span>` : `<a class="pcard__at" href="${esc(href)}">${inner}</a>`;
 }
@@ -2422,10 +2476,10 @@ function withFresh(html: string, fresh: string): string {
 }
 
 /** A card with its chip at the end of its head; "" stays "". */
-function withPlaceChip(lang: Lang, id: PlaceCardId, html: string, at: string, href: string | null): string {
+function withPlaceChip(lang: Lang, id: PlaceCardId, html: string, at: string, href: string | null, ringed = true): string {
   const end = html.indexOf("</header>");
   if (!html.startsWith("<article") || end < 0) return html;
-  return html.slice(0, end) + placeChipHtml(lang, id, at, href) + html.slice(end);
+  return html.slice(0, end) + placeChipHtml(lang, id, at, href, ringed) + html.slice(end);
 }
 
 /**
@@ -2484,7 +2538,8 @@ export async function placeCardsArea(
     /** The point's own card reads (`readPlaceCards` at `at`), already asked by the caller beside its earlier reads. */
     readonly cardReads?: Promise<PlaceCardReads>;
     /**
-     * A place page's cards (a point's `pt:` page): the stations card's region lead is read too, by the Gemeinde's key,
+     * A place page's cards (a point's `pt:` page): the stations card's region lead and the town's speed checks by
+     * street (`readTownSpeed`) are read too, by the Gemeinde's key,
      * as on the place page by its slug. An object page's area (a station's, a charging site's, an exit's) reads none.
      */
     readonly regionLead?: boolean;
@@ -2502,10 +2557,10 @@ export async function placeCardsArea(
     const aroundPoint = place.then((g) => {
       const l = left();
       // a place page's stations card's region lead (its Kreis and its Land) beside them, within the same deadline
-      return Promise.all([g === null ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: g.slug }, l), readBlock(cache, lang, ZONE_PATH, zoneQuery(at, g?.label ?? null), l), o.regionLead === true ? readPlacePunctuality(cache, lang, g?.ags, l) : Promise.resolve(undefined)]);
+      return Promise.all([g === null ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: g.slug }, l), readBlock(cache, lang, ZONE_PATH, zoneQuery(at, g?.label ?? null), l), o.regionLead === true ? readPlacePunctuality(cache, lang, g?.ags, l) : Promise.resolve(undefined), o.regionLead === true ? readTownSpeed(cache, lang, speedCellAt(at), g?.ags, l) : Promise.resolve(undefined)]);
     });
-    const [cardReads, [neighbours, zone, punct]] = await Promise.all([o.cardReads ?? readPlaceCards(cache, lang, at, left()), aroundPoint]);
-    return { ...cardReads, ...(neighbours === undefined ? {} : { neighbours }), zone, ...(punct ?? {}) };
+    const [cardReads, [neighbours, zone, punct, speedTown]] = await Promise.all([o.cardReads ?? readPlaceCards(cache, lang, at, left()), aroundPoint]);
+    return { ...cardReads, ...(neighbours === undefined ? {} : { neighbours }), zone, ...(punct ?? {}), ...(speedTown === undefined ? {} : { speedTown }) };
   };
   const evReads = o.chargingFilter === undefined ? Promise.resolve(null) : placeChargingReads(cache, lang, at, o.chargingFilter, left());
   const [reads, fuel, g, ev] = await Promise.all([

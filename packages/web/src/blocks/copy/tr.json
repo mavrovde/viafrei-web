@@ -1255,6 +1255,7 @@
       },
       "hgv": "Kamyon",
       "unnamed": "sokak adı olmayan yer",
+      "moreTown": "Resmî listenin burada gösterilmeyen diğer kayıtları: {n}",
       "notice": "Kullanım notu (§ 23 Abs. 1c StVO): araç kullanan kişi, sürüş sırasında trafik denetimlerini gösteren veya engelleyen hiçbir teknik cihazı ya da uygulama işlevini çalıştıramaz veya kullanamaz. Bu, sürücü yararlandığı takdirde bir yolcunun akıllı telefonu için de geçerlidir (OLG Karlsruhe). İhlaller 75 € para cezasına ve Flensburg'da bir puana yol açar. Bu bilgiler yalnızca yola çıkmadan önce veya mola sırasında planlama içindir. Konumlar resmi ve açık kaynaklardan gelir ve eksik veya güncel olmayabilir; mobil denetimler her zaman ve her yerde mümkündür. Her zaman geçerli hız sınırına uyun. Hukuki danışmanlık değildir."
     },
     "zone": {
