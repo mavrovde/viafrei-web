@@ -1,7 +1,7 @@
 /**
  * The credit under a warning of the DWD (data-steward's ruling of 2026-12-23): where the site's own words stand for it — a
  * level or hazard translated or reworded, a count, a merge, the highest level — the register's summary line and never
- * the source note; the DWD's own German text on the motorway card keeps the source note. German in every language.
+ * the source note, on the German pages too. The line is German in every language.
  */
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -41,10 +41,13 @@ const WARNING = { headline: "Amtliche WARNUNG vor FROST", event: "FROST", level:
 describe.each(LIVE_LANGS)("our words for a warning, %s", (lang) => {
   it("place page: with a warning in force and with none, the summary line, the source note nowhere", () => {
     for (const warnings of [[WARNING], [WARNING, { ...WARNING, level: 3 }], []]) {
-      const html = renderPlaceCards(lang, { ...none, weather: read("getWeatherRisk", { warnings, roadForecast: [] }) }, { label: "Köln", slug: "koeln", now: NOW });
+      const html = renderPlaceCards(lang, { ...none, weather: read("getWeatherRisk", { lamp: warnings.length === 0 ? "green" : "amber", warnings, roadForecast: [] }) }, { label: "Köln", slug: "koeln", now: NOW });
       expect(html, String(warnings.length)).toContain(SUMMARY);
       expect(html).not.toMatch(SOURCE);
-      expect(html.split(SUMMARY)).toHaveLength(2);
+      // once in the card (or the quiet block), and once beside the Ampel's reason that counts them
+      expect(html.split(SUMMARY)).toHaveLength(warnings.length === 0 ? 2 : 3);
+      expect(first(html, "#place-ampel .ampel__text")).not.toBeNull();
+      expect(text(first(html, "#place-ampel .ampel__text")!).includes(SUMMARY)).toBe(warnings.length > 0);
     }
   });
   it("Land page: the levels counted by area, and none in force", () => {
@@ -75,19 +78,14 @@ describe("the motorway page and its block around a position", () => {
     vi.useRealTimers();
     await api.close();
   });
-  it.each(["de", "en", "tr"] as const)("the sources of the page, %s: the DWD's own German keeps its source note, a translated level does not", async (lang) => {
+  it.each(["de", "en", "tr"] as const)("the sources of the page, %s: the summary line, in German too", async (lang) => {
     const cache = createApiCache({ baseUrl: api.url, fetchImpl: fetch, env: {}, rules: SITE_CACHE_RULES });
     const a = await resolveMotorwayPage(lang, "a7", undefined, new URLSearchParams(), { cache, catalogue: cache, cardsBundle: true });
     const html = a.kind === "page" ? a.html : "";
     expect(all(first(html, "#mwk-weather")!, "li[id]").length).toBeGreaterThan(0);
     const foot = text(first(html, "#mw-sources")!);
-    if (lang === "de") {
-      expect(foot).toMatch(SOURCE);
-      expect(foot).not.toContain(SUMMARY);
-    } else {
-      expect(foot).toContain(SUMMARY);
-      expect(foot).not.toMatch(SOURCE);
-    }
+    expect(foot).toContain(SUMMARY);
+    expect(html).not.toMatch(SOURCE);
   });
   it.each(["de", "tr"] as const)("a warning around a position is credited to the DWD, by the summary line, %s", async (lang) => {
     const answer = exampleOf<{ data: { items: Record<string, unknown>[] }; meta: { attribution: Record<string, unknown>[] } }>("getMotorwayAround", "a3");
@@ -98,7 +96,6 @@ describe("the motorway page and its block around a position", () => {
     const req = new Request("http://shell/fragment/motorway-around", { method: "POST", headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1" }, body: JSON.stringify({ at: "pt:51.31,9.4875", road: "A7", r: 10, how: "browser", lang }) });
     const html = await (await motorwayAroundRoute(req, { api: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 1_000 }, true)).text();
     expect(html).toContain("mwa__list");
-    // the block's own credits; the page's foot below it keeps the German card's source note
     const own = text(first(html, ".mwa__map .motorway__mapsrc")!);
     expect(own).toContain(SUMMARY);
     expect(own).not.toMatch(SOURCE);
@@ -106,11 +103,10 @@ describe("the motorway page and its block around a position", () => {
 });
 
 describe("every other line", () => {
-  it("any answer that credits the warnings, by the one line renderer: both families one line; the German card's own words keep the note", () => {
+  it("any answer that credits the warnings, by the one line renderer: both families one line", () => {
     const r = read("listStateWeatherWarnings");
     const ctx = contextOf("de", r);
     expect(creditsOf(ctx).split(SUMMARY)).toHaveLength(2);
-    expect(creditsOf({ ...ctx, verbatimWarnings: true })).toMatch(SOURCE);
     expect(creditTextOf({ family: "autobahn", text: "Verkehrsdaten" })).toBe("Verkehrsdaten");
     // the road weather is no warning: its line stays the answer's
     expect(creditTextOf({ family: "dwd_road_forecast", text: "x" })).toBe("x");

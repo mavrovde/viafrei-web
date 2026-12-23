@@ -47,8 +47,6 @@ export type RenderContext = {
   readonly meta: GermanyNow["meta"];
   /** How long the site's cache has held the answer, in seconds; every age grows by it. */
   readonly heldS: number;
-  /** What stands above the credits is the DWD's warnings in its own words (the German motorway card): its source note stays. */
-  readonly verbatimWarnings?: boolean;
 };
 
 // ---------------------------------------------------------------------------
@@ -232,7 +230,7 @@ const licenceLink = (lang: Lang, url: string | null): string =>
 
 /** One credit line: the attribution text linked to its source, the licence text, and the family's notes. */
 export function creditLine(c: RenderContext, a: Attribution): string {
-  const text = c.verbatimWarnings === true ? a.text : creditTextOf(a);
+  const text = creditTextOf(a);
   const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(text)}</a>` : s(text);
   const licence = https(a.licenceUrl) ? ` · <a class="credit__licence" href="${s(a.licenceUrl)}" rel="license noopener noreferrer" lang="${c.lang}">${s(tt(c.lang, "tile.licenceText"))}</a>` : "";
   const notes = notesOf(c, a.family);

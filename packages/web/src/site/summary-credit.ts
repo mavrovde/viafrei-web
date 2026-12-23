@@ -1,8 +1,8 @@
 /**
  * The credit under OUR words for a source's values (data-steward C1 and the ruling of 2026-12-23 on the DWD's warnings):
  * the register's `altered` line, never the source note, wherever a warning's level or hazard is translated, reworded,
- * counted, merged or reduced to the highest. Every place that shows a warning says one of these; the one exception is the
- * German motorway card, which prints the DWD's own headline, text, level and time (`RenderContext.verbatimWarnings`).
+ * counted, merged or reduced to the highest. Every place of the site that shows a warning says one of these, in German
+ * too: the motorway card quotes the DWD's text, but names its level in our words, counts the warnings and adds the stretch.
  * The line is German in every language, as every credit line is.
  */
 import catalogue from "../generated/catalogue.json" with { type: "json" };

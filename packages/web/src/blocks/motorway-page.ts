@@ -221,7 +221,7 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
       : `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${rows[0]?.head ?? ""}`;
   const reason = (x: Row): string => `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}">${x.html}</li>`;
   const why = rows.length === 0 ? "" : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${rows.map(reason).join("")}</ol>`;
-  // a reason that counts the DWD's warnings is our summary of them: its line stands with it, whatever the weather card prints
+  // a reason that counts the DWD's warnings is our summary of them: its line stands with it
   const warned = d.lampReasons.some((x) => x.reason === "weather_warning" && x.count > 0) ? r.meta.attribution.filter((a) => isWarningsFamily(a.family)) : [];
   const source = [...new Set(warned.map((a) => creditLine(contextOf(lang, r), a)))].join("");
   return `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header><div class="ampel__body">${ampelSvgHtml(lang, w, "ampel", why === "" ? "ampel-line" : "ampel-why")}<div class="ampel__text"><p class="ampel__line" id="ampel-line">${line}</p><p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}${source}</div></div>${ampelHowHtml(lang)}</section>`;
@@ -1355,8 +1355,7 @@ function pageCreditsHtml(p: PageParts, ways: string): string {
   ];
   const ends = (exit === null && MOTORWAY_ENDS[p.road] !== undefined) || (!cond.stale && measured !== null && measured.near.length > 0);
   const used = usedAttributions({ cond, placed: p.placed, stated: measuredFamilies(measured), list: reads.list, route: (p.junctions ?? []).length > 0, reads: shown, ends });
-  // the German card prints the DWD's own words under its source note; on every other page its level is our translation
-  return sourcesFoot(p.lang, creditsOf({ ...contextOf(p.lang, cond), verbatimWarnings: p.lang === "de" }, used));
+  return sourcesFoot(p.lang, creditsOf(contextOf(p.lang, cond), used));
 }
 
 /**
