@@ -1257,6 +1257,9 @@
       "hgv": "Pesados",
       "unnamed": "local sem rua",
       "moreTown": "Outras entradas da lista oficial, não mostradas aqui: {n}",
+      "direction": "direção {d}",
+      "stale": "dados de {year}, com mais de um ano",
+      "yearly": "segundo a estatística anual de {year}",
       "notice": "Nota de utilização (§ 23 Abs. 1c StVO): quem conduz um veículo não pode, durante a condução, operar nem utilizar qualquer dispositivo técnico ou função de aplicação que indique ou perturbe controlos de trânsito. Isto aplica-se também ao smartphone de um passageiro, se o condutor dele beneficiar (OLG Karlsruhe). As infrações custam 75 € e um ponto em Flensburg. Estas informações destinam-se apenas ao planeamento antes de iniciar a viagem ou durante uma paragem. As localizações provêm de fontes oficiais e abertas e podem estar incompletas ou desatualizadas; controlos móveis são possíveis a qualquer momento e em qualquer lugar. Respeite sempre o limite de velocidade em vigor. Não constitui aconselhamento jurídico."
     },
     "zone": {

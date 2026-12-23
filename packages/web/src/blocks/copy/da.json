@@ -1256,6 +1256,9 @@
       "hgv": "Lastbiler",
       "unnamed": "sted uden gade",
       "moreTown": "Øvrige poster på den officielle liste, ikke vist her: {n}",
+      "direction": "retning {d}",
+      "stale": "data fra {year}, over et år gamle",
+      "yearly": "ifølge årsstatistikken for {year}",
       "notice": "Bemærkning om brug (§ 23 Abs. 1c StVO): den, der fører et køretøj, må under kørslen ikke betjene eller bruge noget teknisk apparat eller nogen app-funktion, der viser eller forstyrrer færdselskontrol. Det gælder også en passagers smartphone, hvis føreren har gavn af den (OLG Karlsruhe). Overtrædelser koster 75 € og ét point i Flensburg. Disse oplysninger er kun beregnet til planlægning før afgang eller under et ophold. Placeringerne stammer fra officielle og åbne kilder og kan være ufuldstændige eller forældede; mobile kontroller er mulige når som helst og overalt. Overhold altid den gældende hastighedsgrænse. Ikke juridisk rådgivning."
     },
     "zone": {

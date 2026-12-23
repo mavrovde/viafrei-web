@@ -1,11 +1,13 @@
 /**
- * The speed checks a town announces by street alone: its official list names a street and gives no point. The API
- * answers such rows only when it is asked with the municipality's key (`listSpeedCameras` `ags`), so a place page asks
- * them beside the card's own read and the speed card lists both. A row by street carries no distance and no map link.
+ * The rows of a municipality's official speed-check list that name a street and give no point: measuring sites (where
+ * mobile checks take place), fixed cameras a yearly statistic names, and checks announced for a day. The API answers
+ * them only when it is asked with the municipality's key (`listSpeedCameras` `ags`), so a place page asks them beside
+ * the card's own read and the speed card lists both. A row by street carries no distance and no map link.
  */
 import type { ApiCache } from "../api/cache.js";
 import { TAGS } from "../lib/dates.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
+import { withDeadline } from "../lib/fill.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { berlinDayOf, readBlock, speedRowsOn, type BlockRead } from "./common.js";
@@ -15,16 +17,21 @@ const isObj = (v: unknown): v is Row => typeof v === "object" && v !== null && !
 
 /** The rows a place page asks of its town's list (`WEB_PLACE_SPEED_TOWN_ROWS`, the API's most). */
 export const PLACE_SPEED_TOWN_ROWS = SETTINGS.placeSpeedTownRows;
+/** How long the cards wait for that read (`WEB_PLACE_SPEED_TOWN_WAIT_MS`), so a slow one never costs the page its other cards. */
+export const PLACE_SPEED_TOWN_WAIT_MS = SETTINGS.placeSpeedTownWaitMs;
 /** The smallest circle the operation takes: only the rows with no point are used, so the located ones are kept few. */
 const TOWN_RADIUS_M = 1_000;
 
-/** The rows of the municipality `ags` (eight digits) near `at`; undefined without such a key: not asked. */
+/**
+ * The list of the municipality `ags` (eight digits), `at` a point in it; undefined without such a key: not asked. Null when
+ * it failed or is not in after `PLACE_SPEED_TOWN_WAIT_MS`: the read then runs on to its own deadline, for the cache.
+ */
 export async function readTownSpeed(cache: ApiCache, lang: Lang, at: string, ags: string | null | undefined, o: { readonly timeoutMs?: number; readonly signal?: AbortSignal } = {}): Promise<BlockRead | null | undefined> {
   if (typeof ags !== "string" || !/^\d{8}$/u.test(ags)) return undefined;
-  return readBlock(cache, lang, "/v1/speed-cameras", { at, radius_m: TOWN_RADIUS_M, limit: PLACE_SPEED_TOWN_ROWS, ags }, o);
+  return withDeadline(readBlock(cache, lang, "/v1/speed-cameras", { at, radius_m: TOWN_RADIUS_M, limit: PLACE_SPEED_TOWN_ROWS, ags }, o), PLACE_SPEED_TOWN_WAIT_MS, null);
 }
 
-/** The town's rows by street valid on `now`'s day or announced ahead, none `ring` (the card's own rows) holds; and how many the answer left out. */
+/** The list's rows by street, an announced check only while it is not over on `now`'s day, none `ring` (the card's own rows) holds; and how many the answer left out. */
 export function townSpeedRows(r: BlockRead | null | undefined, ring: readonly Row[], now: Date): { readonly rows: readonly Row[]; readonly more: number } {
   const listed = r !== null && r !== undefined && isObj(r.data) && Array.isArray(r.data["official"]) ? (r.data["official"] as readonly unknown[]) : [];
   const held = new Set(ring.map((x) => x["id"]));
@@ -56,4 +63,29 @@ export function checkDays(lang: Lang, x: Row, now: Date): string | null {
   const year = berlinDayOf(now).slice(0, 4);
   const text = (d: string): string => dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", weekday: "short", day: "numeric", month: "short", ...(d.startsWith(year) ? {} : { year: "numeric" }) }).format(new Date(`${d}T12:00:00Z`));
   return first === last ? text(first) : `${text(first)} – ${text(last)}`;
+}
+
+/**
+ * The year a row's list is of when it is over twelve months old (the API's `staleYear`, else told from `dataAsOf`), and
+ * whether that list is a whole year's statistic: the platform dates one by the year's last day. Null for a current row.
+ */
+export function oldListOf(x: Row, now: Date): { readonly year: string; readonly yearly: boolean } | null {
+  const asOf = dayOf(x["dataAsOf"]);
+  const today = berlinDayOf(now);
+  const yearAgo = `${String(Number(today.slice(0, 4)) - 1)}${today.slice(4)}`;
+  const year = typeof x["staleYear"] === "number" ? String(x["staleYear"]) : asOf !== null && asOf < yearAgo ? asOf.slice(0, 4) : null;
+  return year === null ? null : { year, yearly: asOf === `${year}-12-31` };
+}
+
+/** The direction a row is checked in, without the list's own word for it ("in Fahrtrichtung Deutz" is "Deutz"); null for none and for OpenStreetMap's bare degrees. */
+export function checkedDirection(x: Row): string | null {
+  const d = typeof x["direction"] === "string" ? x["direction"].trim().replace(/^(?:in )?(?:Fahrtrichtung|Fahrtr\.|FR\.)\s*/iu, "") : "";
+  return d === "" || /^[\d.,;\s°-]+$/u.test(d) ? null : d;
+}
+
+/** Where a row is: its street and the published place text beside it (a district, a stretch), each once; null for neither. */
+export function checkPlace(x: Row): string | null {
+  const [street, label] = [x["street"], x["locationLabel"]].map((v) => (typeof v === "string" ? v.trim() : ""));
+  if (street === undefined || street === "") return label === undefined || label === "" ? null : label;
+  return label === undefined || label === "" ? street : label.includes(street) ? label : `${street}, ${label}`;
 }

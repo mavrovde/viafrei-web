@@ -1308,6 +1308,9 @@
       "hgv": "Nákladní",
       "unnamed": "místo bez ulice",
       "moreTown": "Další položky úředního seznamu, zde neuvedené: {n}",
+      "direction": "směr {d}",
+      "stale": "údaje z roku {year}, starší než rok",
+      "yearly": "podle roční statistiky za rok {year}",
       "notice": "Upozornění k použití (§ 23 Abs. 1c StVO): kdo řídí vozidlo, nesmí během jízdy obsluhovat ani používat žádné technické zařízení ani funkci aplikace, která zobrazuje nebo ruší dopravní kontroly. To platí i pro chytrý telefon spolujezdce, pokud z něj řidič těží (OLG Karlsruhe). Přestupek stojí 75 € a jeden bod ve Flensburgu. Tyto údaje slouží pouze k plánování před jízdou nebo během zastávky. Místa pocházejí z úředních a otevřených zdrojů a mohou být neúplná nebo zastaralá; mobilní kontroly jsou možné kdykoli a kdekoli. Vždy dodržujte platnou nejvyšší povolenou rychlost. Nejde o právní poradenství."
     },
     "zone": {

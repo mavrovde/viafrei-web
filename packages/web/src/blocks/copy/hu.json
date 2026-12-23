@@ -1256,6 +1256,9 @@
       "hgv": "Tehergépjármű",
       "unnamed": "utca nélküli hely",
       "moreTown": "A hivatalos lista további, itt nem szereplő bejegyzései: {n}",
+      "direction": "irány {d}",
+      "stale": "{year}. évi adat, egy évnél régebbi",
+      "yearly": "a {year}. évi statisztika szerint",
       "notice": "Használati tudnivaló (§ 23 Abs. 1c StVO): aki járművet vezet, vezetés közben nem működtethet és nem használhat olyan technikai eszközt vagy alkalmazásfunkciót, amely a közlekedési ellenőrzéseket jelzi vagy zavarja. Ez az utas okostelefonjára is vonatkozik, ha abból a vezető hasznot húz (OLG Karlsruhe). A szabálysértés 75 €-ba és egy flensburgi pontba kerül. Ezek az adatok kizárólag az indulás előtti vagy megállás közbeni tervezésre szolgálnak. A helyszínek hivatalos és nyílt forrásokból származnak, hiányosak vagy elavultak lehetnek; mobil ellenőrzés bármikor és bárhol lehetséges. Mindig tartsa be az érvényes sebességkorlátozást. Nem minősül jogi tanácsadásnak."
     },
     "zone": {

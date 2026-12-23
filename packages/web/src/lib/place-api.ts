@@ -94,7 +94,8 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   const filter = chargingFilterOf(new URLSearchParams(o.ev ?? ""));
   // the region lead's two reads start with the cards' and share their deadline; a failed one leaves the lead out or says so
   const punctRead = typeof key === "string" ? readPlacePunctuality(o.cache, lang, key.slice("ags:".length), left) : Promise.resolve(undefined);
-  // the checks the town announces by street alone, which the API gives by its key only: one read more, held an hour
+  // the municipality's speed-check list by street, which the API gives by its key only: one read more, held an hour, and
+  // waited for a short time of its own (`PLACE_SPEED_TOWN_WAIT_MS`)
   const speedTownRead = typeof key === "string" ? readTownSpeed(o.cache, lang, speedCellAt(at), key.slice("ags:".length), left) : Promise.resolve(undefined);
   const [cardReads, zone, ev, punct, speedTown] = await Promise.all([cards, zoneRead, placeChargingReads(o.cache, lang, at, filter, left), punctRead, speedTownRead]);
   const chargingFilter = placeChargingFilter(filter, cardReads.charging, ev);

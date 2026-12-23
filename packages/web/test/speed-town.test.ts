@@ -1,17 +1,23 @@
 /**
- * A town's speed checks announced by street alone (no point): listed in the place page's speed card with their days,
- * without a distance or a map link, each once and each source credited; and the DWD's own English headline of a
+ * The rows of a municipality's speed-check list that name a street and give no point (measuring sites, a yearly
+ * statistic's cameras, announced checks): listed in the place page's speed card as what they are, without a distance or
+ * a map link, each once and each source credited, and never waited for longer than their own short time; and the DWD's own English headline of a
  * warning on the English page. Rows, families and credits are SYNTHETIC on the recorded answers' shape.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
-import { checkDays, readTownSpeed, townSpeedRows, withTownRead } from "../src/blocks/speed-town.js";
+import { placeCardsArea, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { checkDays, checkedDirection, checkPlace, oldListOf, PLACE_SPEED_TOWN_WAIT_MS, readTownSpeed, townSpeedRows, withTownRead } from "../src/blocks/speed-town.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, snapshotOf } from "./api-mock.js";
+import { slugCardsFromApi } from "../src/lib/place-api.js";
+import { cachedPlaceIndex, clearHeldPlaceIndex } from "../src/lib/place-catalogue.js";
+import { PLACE_PAGE_CARDS_MS } from "../src/lib/place-page.js";
+import { readSettings } from "../src/lib/settings.js";
+import { API_BASE, createApiMock, RELEASE_A, snapshotOf } from "./api-mock.js";
+import { catalogueOf } from "./place-api-fake.js";
 
 type Row = Record<string, unknown>;
 type Env = { data: Record<string, unknown>; meta: BlockRead["meta"] };
@@ -43,7 +49,7 @@ const town = [
   street("se:4", "Beispielallee", "2026-12-24", { limitKmh: 30 }),
 ];
 
-describe("speed checks a town announces by street", () => {
+describe("the rows by street of a municipality's speed-check list", () => {
   it("asks the API by the municipality's eight-digit key, and nothing without one", async () => {
     const m = createApiMock();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
@@ -99,10 +105,47 @@ describe("speed checks a town announces by street", () => {
     expect(all(html, ".pcard__note").map(text)).toContain(fill(BLOCKS_COPY[lang].place.speed.moreTown, { n: 11 }));
   });
 
-  it("two cameras in one street stay two lines", () => {
-    const fixed = ["f1", "f2"].map((id) => street(id, "Ring", "2026-12-24", { kind: "fixed", firstDay: null, lastDay: null }));
-    const html = card(page({ speed: read([], []), speedTown: read(fixed, [], {}, [TOWN_A]) }), "speed");
-    expect(lines(html).filter((l) => l.includes("Ring"))).toHaveLength(2);
+  const site = (id: string, name: string, o: Row = {}): Row => street(id, name, "", { kind: "measuring_site", firstDay: null, lastDay: null, direction: null, dataAsOf: "2026-09-30", ...o });
+  const linesOf = (rows: Row[], lang: Lang = "de"): string[] => lines(card(page({ speed: read([], []), speedTown: read(rows, [], {}, [TOWN_A]) }, lang), "speed")).filter((l) => l.includes("Musterring"));
+
+  it("measuring sites: the direction is printed, two directions are two lines, rows that read the same are one", () => {
+    const rows = [
+      site("a1", "Musterring", { direction: "in Fahrtrichtung Beispielheim" }),
+      site("a2", "Musterring", { direction: "Nebenort" }),
+      site("a3", "Musterring", { direction: "Nebenort" }),
+      site("a4", "Musterring"),
+      site("a5", "Musterring"),
+    ];
+    const got = linesOf(rows);
+    expect(got).toHaveLength(3);
+    expect(got.every((l) => l.startsWith(BLOCKS_COPY.de.place.speed.kinds.measuring_site))).toBe(true);
+    expect(got[0]).toContain("Musterring · Richtung Beispielheim");
+    expect(got[1]).toContain("Musterring · Richtung Nebenort");
+    expect(got[2]).not.toContain("Richtung");
+    expect(got.join(" ")).not.toContain(BLOCKS_COPY.de.place.speed.kinds.mobile_announced);
+  });
+
+  it("names the street and the district beside it, and prints no bare degrees as a direction", () => {
+    expect(linesOf([site("b1", "Musterring 80-86", { locationLabel: "Altdorf" })])[0]).toContain("Musterring 80-86, Altdorf");
+    expect(checkPlace({ street: "Musterring", locationLabel: "Musterring, Höhe 5" })).toBe("Musterring, Höhe 5");
+    expect(checkPlace({ street: null, locationLabel: "Musterbrücke" })).toBe("Musterbrücke");
+    expect(checkPlace({ street: null, locationLabel: null })).toBeNull();
+    expect(checkedDirection({ direction: "250" })).toBeNull();
+    expect(checkedDirection({ direction: "in FR. Altdorf" })).toBe("Altdorf");
+  });
+
+  it.each(LIVE_LANGS)("%s: a camera of an old yearly statistic says its year, one of another old list that its data is old, a current one neither", (lang) => {
+    const w = BLOCKS_COPY[lang].place.speed;
+    const fixed = (id: string, o: Row): Row => site(id, "Musterring", { kind: "fixed", ...o });
+    expect(linesOf([fixed("y", { dataAsOf: "2023-12-31", staleYear: 2023 })], lang)[0]).toContain(fill(w.yearly, { year: "2023" }));
+    expect(linesOf([fixed("o", { dataAsOf: "2024-02-21", staleYear: 2024 })], lang)[0]).toContain(fill(w.stale, { year: "2024" }));
+    expect(linesOf([fixed("n", { dataAsOf: "2026-11-01", staleYear: null })], lang)[0]).not.toMatch(/20\d\d/u);
+  });
+
+  it("an answer held past a list's twelve months still tells its age from the list's own day", () => {
+    expect(oldListOf({ dataAsOf: "2025-12-22", staleYear: null }, NOW)).toEqual({ year: "2025", yearly: false });
+    expect(oldListOf({ dataAsOf: "2025-12-24", staleYear: null }, NOW)).toBeNull();
+    expect(oldListOf({ dataAsOf: null, staleYear: null }, NOW)).toBeNull();
   });
 
   it("a span names both its days, another year is written out, and a kept town answer makes the card say so", () => {
@@ -111,6 +154,52 @@ describe("speed checks a town announces by street", () => {
     const merged = withTownRead(read([], []), read([town[1]!], [], { stale: true }, [TOWN_A]));
     expect(merged.stale).toBe(true);
     expect(merged.meta.attribution.map((a) => a.family)).toEqual([...s.meta.attribution.map((a) => a.family), "town_a"]);
+  });
+});
+
+describe("the municipality's list hangs, everything else answers", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    clearHeldPlaceIndex();
+  });
+  const AGS = "05315000";
+  /** The API whose one read by key never answers. */
+  const hanging = () => {
+    const m = createApiMock({ offered: RELEASE_A, fields: "all", respond: { listCatalogue: catalogueOf([["koeln", "Köln", AGS]]) } });
+    let asked = 0;
+    const fetchImpl: typeof m.fetch = (url, init) => {
+      if (!String(url).includes(`ags=${AGS}`)) return m.fetch(url, init);
+      asked += 1;
+      return new Promise<never>((_, reject) => (init as { signal?: AbortSignal }).signal?.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" }))));
+    };
+    return { cache: createApiCache({ baseUrl: API_BASE, fetchImpl, env: {} }), asked: () => asked };
+  };
+
+  it.each([true, false])("the place page (one bundle: %s) has its cards after this read's own wait, well inside the page's", async (cardsBundle) => {
+    const { cache, asked } = hanging();
+    await cachedPlaceIndex(cache);
+    vi.useFakeTimers();
+    let html = "";
+    void slugCardsFromApi("de", "koeln", { cache, index: cache, timeoutMs: 2_000, cardsBundle }).then((a) => (html = a.kind === "place" ? a.place.html : a.kind));
+    await vi.advanceTimersByTimeAsync(PLACE_SPEED_TOWN_WAIT_MS + 50);
+    expect(asked()).toBe(1);
+    expect(html).toContain('id="pcard-speed"');
+    expect(PLACE_SPEED_TOWN_WAIT_MS * 2).toBeLessThanOrEqual(PLACE_PAGE_CARDS_MS);
+  });
+
+  it("the cards of a point likewise", async () => {
+    const { cache, asked } = hanging();
+    vi.useFakeTimers();
+    let html = "";
+    void placeCardsArea(cache, "de", "50.93836,6.95513", "Köln", { timeoutMs: 2_000, place: { label: "Köln", slug: "koeln", ags: AGS }, regionLead: true }).then((a) => (html = a.kind === "ok" ? a.html : a.kind));
+    await vi.advanceTimersByTimeAsync(PLACE_SPEED_TOWN_WAIT_MS + 50);
+    expect(asked()).toBe(1);
+    expect(html).toContain('id="pcard-speed"');
+  });
+
+  it("a wait over half of the page's own for its cards is refused at start", () => {
+    expect(() => readSettings({ WEB_PLACE_SPEED_TOWN_WAIT_MS: "751" })).toThrow(/WEB_PLACE_SPEED_TOWN_WAIT_MS \(751\) must be at most half of WEB_PLACE_PAGE_CARDS_MS \(1500\)/u);
+    expect(readSettings({ WEB_PLACE_SPEED_TOWN_WAIT_MS: "750" }).placeSpeedTownWaitMs).toBe(750);
   });
 });
 

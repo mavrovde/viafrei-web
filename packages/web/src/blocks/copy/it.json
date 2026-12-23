@@ -1257,6 +1257,9 @@
       "hgv": "Mezzi pesanti",
       "unnamed": "luogo senza via",
       "moreTown": "Altre voci dell'elenco ufficiale, non riportate qui: {n}",
+      "direction": "direzione {d}",
+      "stale": "dati del {year}, più vecchi di un anno",
+      "yearly": "secondo la statistica annuale del {year}",
       "notice": "Avviso sull'uso (§ 23 Abs. 1c StVO): chi guida un veicolo non può, durante la guida, azionare né utilizzare alcun dispositivo tecnico o funzione di un'app che segnali o disturbi i controlli del traffico. Ciò vale anche per lo smartphone di un passeggero, se il conducente ne trae vantaggio (OLG Karlsruhe). Le violazioni costano 75 € e un punto a Flensburg. Queste informazioni servono solo per pianificare prima della partenza o durante una sosta. Le posizioni provengono da fonti ufficiali e aperte e possono essere incomplete o non aggiornate; i controlli mobili sono possibili in qualsiasi momento e ovunque. Rispetta sempre il limite di velocità in vigore. Non costituisce consulenza legale."
     },
     "zone": {

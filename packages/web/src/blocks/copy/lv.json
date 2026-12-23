@@ -1298,6 +1298,9 @@
       "hgv": "Kravas auto",
       "unnamed": "vieta bez ielas",
       "moreTown": "Citi oficiālā saraksta ieraksti, kas šeit nav parādīti: {n}",
+      "direction": "virziens {d}",
+      "stale": "{year}. gada dati, vecāki par gadu",
+      "yearly": "saskaņā ar {year}. gada statistiku",
       "notice": "Piezīme par lietošanu (§ 23 Abs. 1c StVO): transportlīdzekļa vadītājs braukšanas laikā nedrīkst darbināt vai izmantot tehnisku ierīci vai lietotnes funkciju, kas parāda satiksmes kontroles pasākumus vai traucē tos. Tas attiecas arī uz pasažiera viedtālruni, ja vadītājs no tā gūst labumu (OLG Karlsruhe). Pārkāpums maksā 75 € un vienu soda punktu Flensburgā. Šī informācija paredzēta tikai plānošanai pirms brauciena vai apstāšanās laikā. Vietas iegūtas no oficiāliem un atvērtiem avotiem, un tās var būt nepilnīgas vai novecojušas; mobilās pārbaudes iespējamas jebkurā laikā un vietā. Vienmēr ievērojiet noteikto ātruma ierobežojumu. Tā nav juridiska konsultācija."
     },
     "zone": {

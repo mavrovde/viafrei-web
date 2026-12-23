@@ -1298,6 +1298,9 @@
       "hgv": "Camioane",
       "unnamed": "loc fără stradă",
       "moreTown": "Alte înregistrări din lista oficială, neafișate aici: {n}",
+      "direction": "direcția {d}",
+      "stale": "date din {year}, mai vechi de un an",
+      "yearly": "conform statisticii anuale pe {year}",
       "notice": "Notă privind utilizarea (§ 23 Abs. 1c StVO): cine conduce un vehicul nu are voie, în timpul mersului, să opereze sau să folosească vreun dispozitiv tehnic sau vreo funcție a unei aplicații care indică sau perturbă controalele de trafic. Acest lucru se aplică și smartphone-ului unui pasager, dacă șoferul beneficiază de el (OLG Karlsruhe). Încălcările costă 75 € și un punct la Flensburg. Aceste informații sunt destinate doar planificării înainte de plecare sau în timpul unei opriri. Locațiile provin din surse oficiale și deschise și pot fi incomplete sau depășite; controalele mobile sunt posibile oricând și oriunde. Respectați întotdeauna limita de viteză în vigoare. Nu constituie consultanță juridică."
     },
     "zone": {

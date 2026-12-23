@@ -75,7 +75,7 @@ import { roadContextHtml } from "./road-context.js";
 import { coachesHtml } from "./coach-departures.js";
 import { forecastFamilies, forecastHtml } from "./parking-forecast.js";
 import { stopAlertsHtml } from "./place-alerts.js";
-import { checkDays, readTownSpeed, townSpeedRows, withTownRead } from "./speed-town.js";
+import { checkDays, checkedDirection, checkPlace, oldListOf, readTownSpeed, townSpeedRows, withTownRead } from "./speed-town.js";
 import { t } from "../i18n/index.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
@@ -1937,29 +1937,36 @@ const listsStreets = (reads: PlaceCardReads, now: Date): boolean => {
   return ring !== null && townSpeedRows(reads.speedTown, ring.official, now).rows.length > 0;
 };
 
-/** One line per place, check and limit: a street announced on several days is listed once, with its days. */
+/**
+ * One line per located site, and per street, direction, check and limit for the rows with no point: those that would read
+ * the same are one line, an announced check's days joined on it. A row of a list over a year old says which year's it is, so it never reads as a current camera.
+ */
 function speedItems(lang: Lang, rows: readonly Row[], now: Date): string[] {
   const s = BLOCKS_COPY[lang].place.speed;
   const lines = new Map<string, { readonly head: string; readonly tail: string; readonly days: Set<string> }>();
   for (const x of rows) {
     const kind = str(x["kind"]);
     const enforces = str(x["enforces"]);
-    const where = str(x["locationLabel"]) ?? str(x["street"]);
+    const where = checkPlace(x);
+    const direction = checkedDirection(x);
     const limit = num(x["limitKmh"]);
     const lorry = num(x["lorryLimitKmh"]);
+    const old = oldListOf(x, now);
     const head = [
       kind !== null && kind in s.kinds ? `<strong>${esc(s.kinds[kind as keyof typeof s.kinds])}</strong>` : "",
       where === null ? esc(s.unnamed) : nameHtml(where),
+      direction === null ? "" : esc(fill(s.direction, { d: "\u0000" })).replace("\u0000", () => nameHtml(direction)),
     ].filter((t) => t !== "").join(" · ");
     const facts = [
       enforces !== null && enforces in s.enforces ? esc(s.enforces[enforces as keyof typeof s.enforces]) : "",
       limit === null ? "" : esc(`${String(limit)} km/h`),
       lorry === null ? "" : esc(`${s.hgv} ${String(lorry)} km/h`),
+      old === null ? "" : esc(fill(old.yearly ? s.yearly : s.stale, { year: old.year })),
     ].filter((t) => t !== "");
     const tail = facts.map((t) => ` · ${t}`).join("") + locationMap(lang, x["location"]);
     const days = checkDays(lang, x, now);
-    // only announced checks are joined: two cameras in one street are two cameras
-    const key = days === null ? `id ${String(lines.size)}` : `${head} ${tail}`;
+    // a located site is a site of its own; rows by street that read the same tell the reader one thing
+    const key = isObj(x["location"]) ? `site ${String(lines.size)}` : `${head}\u0000${tail}`;
     const line = lines.get(key) ?? { head, tail, days: new Set<string>() };
     if (days !== null) line.days.add(days);
     lines.set(key, line);
@@ -2538,8 +2545,8 @@ export async function placeCardsArea(
     /** The point's own card reads (`readPlaceCards` at `at`), already asked by the caller beside its earlier reads. */
     readonly cardReads?: Promise<PlaceCardReads>;
     /**
-     * A place page's cards (a point's `pt:` page): the stations card's region lead and the town's speed checks by
-     * street (`readTownSpeed`) are read too, by the Gemeinde's key,
+     * A place page's cards (a point's `pt:` page): the stations card's region lead and the rows by street of the
+     * municipality's speed-check list (`readTownSpeed`) are read too, by the Gemeinde's key,
      * as on the place page by its slug. An object page's area (a station's, a charging site's, an exit's) reads none.
      */
     readonly regionLead?: boolean;

@@ -1335,6 +1335,9 @@
       "hgv": "Sunkvežimiai",
       "unnamed": "vieta be gatvės",
       "moreTown": "Kiti oficialaus sąrašo įrašai, čia nerodomi: {n}",
+      "direction": "kryptis {d}",
+      "stale": "{year} m. duomenys, senesni nei metai",
+      "yearly": "pagal {year} m. metinę statistiką",
       "notice": "Pastaba dėl naudojimo (§ 23 Abs. 1c StVO): transporto priemonę vairuojantis asmuo važiuodamas negali valdyti ar naudoti jokio techninio prietaiso ar programėlės funkcijos, kuri rodo eismo kontrolės priemones arba joms trukdo. Tai taikoma ir keleivio išmaniajam telefonui, jei vairuotojas iš jo gauna naudos (OLG Karlsruhe). Pažeidimas kainuoja 75 € ir vieną baudos tašką Flensburge. Ši informacija skirta tik planuoti prieš kelionę arba sustojus. Vietos paimtos iš oficialių ir atvirų šaltinių ir gali būti neišsamios ar pasenusios; mobilūs patikrinimai galimi bet kada ir bet kur. Visada laikykitės galiojančio greičio apribojimo. Tai nėra teisinė konsultacija."
     },
     "zone": {

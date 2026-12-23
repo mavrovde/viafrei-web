@@ -1256,6 +1256,9 @@
       "hgv": "Lkw",
       "unnamed": "Ort ohne Straßenangabe",
       "moreTown": "Weitere Einträge der amtlichen Liste, hier nicht aufgeführt: {n}",
+      "direction": "Richtung {d}",
+      "stale": "Datenstand {year}, älter als ein Jahr",
+      "yearly": "laut Jahresstatistik {year}",
       "notice": "Hinweis zur Nutzung (§ 23 Abs. 1c StVO): Wer ein Fahrzeug führt, darf während der Fahrt kein technisches Gerät und keine App-Funktion betreiben oder nutzen, die Verkehrsüberwachungsmaßnahmen anzeigt oder stört. Das gilt auch für das Smartphone eines Beifahrers, wenn der Fahrer davon profitiert (OLG Karlsruhe). Verstöße kosten 75 € und einen Punkt in Flensburg. Diese Angaben sind nur zur Planung vor Fahrtantritt oder während eines Halts bestimmt. Die Standorte stammen aus amtlichen und offenen Quellen und können unvollständig oder veraltet sein; mobile Kontrollen sind jederzeit und überall möglich. Halten Sie sich immer an die geltende Höchstgeschwindigkeit. Keine Rechtsberatung."
     },
     "zone": {

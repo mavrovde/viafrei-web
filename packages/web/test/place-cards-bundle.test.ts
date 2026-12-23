@@ -202,7 +202,7 @@ describe("the read count of a cold page", () => {
     await view();
     // the Kreis (Köln's 05315) and the Land (05): limit 1 each; the station catalogue as on every place page
     expect(counts(m)).toEqual({ getPlaceOverview: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS, listTransitDisruptions: 2, listSpeedCameras: 1 });
-    // the checks its town announces by street alone: the API gives them by the municipality's key only
+    // the rows by street of its municipality's speed-check list: the API gives them by the municipality's key only
     expect(m.calls.filter((c) => c.operationId === "listSpeedCameras").map((c) => `${c.url.searchParams.get("ags") ?? ""}:${c.url.searchParams.get("radius_m") ?? ""}:${c.url.searchParams.get("limit") ?? ""}`)).toEqual(["05315000:1000:200"]);
     expect(m.calls.filter((c) => c.operationId === "listTransitDisruptions").map((c) => `${c.url.searchParams.get("area") ?? ""}:${c.url.searchParams.get("limit") ?? ""}`).sort()).toEqual(["05315:1", "05:1"]);
     const before = counts(m);
