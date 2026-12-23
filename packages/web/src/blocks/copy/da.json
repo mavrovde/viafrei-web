@@ -1461,7 +1461,153 @@
       "noneListed": "ingen begrænsning for lastbiler registreret inden for {km} km ({who}) — det er ingen frigivelse, skiltningen på stedet gælder",
       "direction": "retning {dir}"
     },
-    "badgeAttention": "Bemærk"
+    "badgeAttention": "Bemærk",
+    "city": {
+      "traffic": {
+        "title": "Trafiksituation i nærheden",
+        "head": "Målt trafiksituation inden for {km} km",
+        "asOf": "pr. {t}",
+        "segments": "strækninger",
+        "unknown": "ikke målt",
+        "noFree": "Kilden oplyser ikke frit flydende strækninger — en strækning uden opslag flyder eller er ikke målt.",
+        "classes": {
+          "fließender Verkehr": "flydende trafik",
+          "dichter Verkehr": "tæt trafik",
+          "zäher Verkehr": "langsom trafik",
+          "gestauter Verkehr": "stillestående trafik",
+          "normales Verkehrsaufkommen": "normal trafikmængde",
+          "erhöhte Verkehrsbelastung": "øget trafikbelastning",
+          "Staugefahr": "risiko for kø"
+        },
+        "streetClass": {
+          "motorway": "motorvej",
+          "main_road": "hovedgade",
+          "connecting_road": "forbindelsesvej",
+          "residents_road": "beboelsesvej"
+        }
+      },
+      "counts": {
+        "head": "Talt trafik i nærheden",
+        "total": "{n} motorkøretøjer",
+        "heavy": "heraf tung trafik: {n}",
+        "noTotal": "ingen sum for tværsnittet (ikke alle retninger talt)",
+        "noCount": "ingen aktuel tælling",
+        "byDirection": "pr. retning",
+        "more": "flere tværsnit inden for rækkevidde: {n}",
+        "caveat": "En tælling er en mængde pr. kvarter, intet udsagn om kø eller fri trafik.",
+        "usually": "normalt",
+        "days": {
+          "workday": "hverdag",
+          "saturday": "lørdag",
+          "sunday_holiday": "søn- eller helligdag"
+        },
+        "noValue": "ingen værdi for denne time",
+        "little": "for få sammenlignelige dage til en normal værdi",
+        "old": "den seneste normale værdi er for gammel at sammenligne med",
+        "share": "{p} af det normale",
+        "median": "Normalt er medianen på samme tidspunkt på tidligere dage af samme slags.",
+        "compass": {
+          "north": "nord",
+          "south": "syd",
+          "east": "øst",
+          "west": "vest",
+          "northeast": "nordøst",
+          "northwest": "nordvest",
+          "southeast": "sydøst",
+          "southwest": "sydvest"
+        }
+      },
+      "context": {
+        "title": "Mere om vejene i nærheden",
+        "head": {
+          "border_crossing": "Grænseovergange i nærheden",
+          "winter_service": "Ryddet om vinteren (vintertjeneste) i nærheden",
+          "pedestrian_zone_access": "Indkørsler til gågaden i nærheden",
+          "detour": "Omkørselsruter i nærheden",
+          "loading_zone": "Læsse- og leveringszoner i nærheden",
+          "motorway_detour": "Skiltede omkørsler for motorvejstrafik i nærheden (tavle 460/455)",
+          "signal_installation": "Signalanlæg i nærheden",
+          "traffic_signal": "Trafiklys i nærheden"
+        },
+        "cameras": "Trafikkameraer i nærheden",
+        "ferry": "færge",
+        "acoustic": "med lydsignal",
+        "planned": "En planlagt rute, ikke en melding om en spærring: spærrede veje står i kortets meldinger.",
+        "standby": "Kun skiltet til det tilfælde, at motorvejen er spærret.",
+        "winter": {
+          "priority_1": "prioritet 1",
+          "priority_2": "prioritet 2",
+          "priority_3": "prioritet 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "for biler og lastbiler",
+            "lorries": "for lastbiler",
+            "cars": "for biler",
+            "cycles": "for cyklister",
+            "all_traffic": "for cyklister, biler og lastbiler",
+            "other": "trafikart ikke angivet"
+          },
+          "km": "{km} længere",
+          "min": "ca. {min} min. mere",
+          "weight": "højst {t} t",
+          "height": "frihøjde {m} m",
+          "width": "restbredde {m} m",
+          "until": "indtil {date}"
+        },
+        "motorwayDetour": "henvisning til skiltningen, ingen ruteanbefaling",
+        "split": "i kryds: {j}, ved fodgængerfelter: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "læsning og levering",
+            "load_deliver_work": "læsning, levering og håndværkerkøretøjer",
+            "alternating": "skiftevis læsning og levering og håndværkerkøretøjer",
+            "other": "anvendelse ikke angivet"
+          },
+          "sensorUnpublished": "udstyret med en belægningssensor, hvis måling byen ikke offentliggør — om zonen er ledig, vides ikke",
+          "sensorRead": "sensoren meldte {state} ({at})",
+          "state": {
+            "free": "ledig",
+            "occupied": "optaget"
+          },
+          "onSite": "skiltningen på stedet gælder"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "tavle 242 gågade",
+            "no_motor_vehicles": "tavle 260 forbud for motorkøretøjer",
+            "no_entry": "tavle 267 indkørsel forbudt",
+            "no_cycling": "tavle 254 forbud for cyklister",
+            "sign_not_listed": "ingen tavle angivet"
+          },
+          "loading": "varelevering {days} {windows}",
+          "days": {
+            "workdays": "man.–lør.",
+            "daily": "dagligt"
+          },
+          "and": " og ",
+          "onSite": "skiltningen på stedet gælder"
+        }
+      },
+      "coaches": {
+        "title": "Fjernbusser og private tog i nærheden",
+        "lead": "Fjernbusser og private tog inden for {d}",
+        "train": "Privat tog",
+        "coach": "Fjernbus",
+        "to": "mod {x}",
+        "from": "fra {s}",
+        "delayed": "+{n} min, forventet {t}",
+        "offer": "Disse afgange kommer fra en særskilt afledt database under {lic}. En fuldstændig maskinlæsbar kopi (CSV) sender vi gratis på anmodning – kontakt: {link}."
+      },
+      "forecast": {
+        "line": "Udgiverens prognose for {band}: {cls} – ikke en måling, udgave: {stand}",
+        "cls": {
+          "green": "som regel ledigt",
+          "yellow": "som regel delvist optaget",
+          "red": "som regel fuldt"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Tid",

@@ -1462,7 +1462,153 @@
       "noneListed": "aucune restriction poids lourds répertoriée dans un rayon de {km} km ({who}) — ce n’est pas un feu vert, la signalisation sur place fait foi",
       "direction": "direction {dir}"
     },
-    "badgeAttention": "Attention"
+    "badgeAttention": "Attention",
+    "city": {
+      "traffic": {
+        "title": "État du trafic à proximité",
+        "head": "État du trafic mesuré dans un rayon de {km} km",
+        "asOf": "état : {t}",
+        "segments": "tronçons",
+        "unknown": "non mesuré",
+        "noFree": "La source ne liste pas les tronçons où le trafic est fluide — un tronçon qu’elle ne liste pas est fluide ou non mesuré.",
+        "classes": {
+          "fließender Verkehr": "trafic fluide",
+          "dichter Verkehr": "trafic dense",
+          "zäher Verkehr": "trafic ralenti",
+          "gestauter Verkehr": "trafic bloqué",
+          "normales Verkehrsaufkommen": "volume de trafic normal",
+          "erhöhte Verkehrsbelastung": "trafic chargé",
+          "Staugefahr": "risque de bouchon"
+        },
+        "streetClass": {
+          "motorway": "autoroute",
+          "main_road": "axe principal",
+          "connecting_road": "voie de liaison",
+          "residents_road": "voie de desserte"
+        }
+      },
+      "counts": {
+        "head": "Trafic compté à proximité",
+        "total": "véhicules à moteur : {n}",
+        "heavy": "dont poids lourds : {n}",
+        "noTotal": "pas de total pour la section (tous les sens ne sont pas comptés)",
+        "noCount": "pas de comptage actuel",
+        "byDirection": "par sens",
+        "more": "autres sections à portée : {n}",
+        "caveat": "Un comptage est un volume par quart d’heure, pas une indication sur les bouchons ou la fluidité.",
+        "usually": "en général",
+        "days": {
+          "workday": "jour ouvrable",
+          "saturday": "samedi",
+          "sunday_holiday": "dimanche ou jour férié"
+        },
+        "noValue": "pas de valeur pour cette heure",
+        "little": "trop peu de jours comparables pour une valeur habituelle",
+        "old": "la dernière valeur habituelle est trop ancienne pour comparer",
+        "share": "{p} de la valeur habituelle",
+        "median": "La valeur habituelle est la médiane à la même heure lors de jours précédents du même type.",
+        "compass": {
+          "north": "nord",
+          "south": "sud",
+          "east": "est",
+          "west": "ouest",
+          "northeast": "nord-est",
+          "northwest": "nord-ouest",
+          "southeast": "sud-est",
+          "southwest": "sud-ouest"
+        }
+      },
+      "context": {
+        "title": "En savoir plus sur les routes à proximité",
+        "head": {
+          "border_crossing": "Passages de frontière à proximité",
+          "winter_service": "Déneigé en hiver (service hivernal) à proximité",
+          "pedestrian_zone_access": "Accès aux zones piétonnes à proximité",
+          "detour": "Itinéraires de déviation à proximité",
+          "loading_zone": "Aires de livraison à proximité",
+          "motorway_detour": "Déviations autoroutières signalées à proximité (panneaux 460/455)",
+          "signal_installation": "Installations de feux à proximité",
+          "traffic_signal": "Feux de circulation à proximité"
+        },
+        "cameras": "Caméras de circulation à proximité",
+        "ferry": "bac",
+        "acoustic": "avec signal sonore",
+        "planned": "Un itinéraire prévu, pas l’annonce d’une fermeture : les routes fermées figurent dans les messages de cette carte.",
+        "standby": "Fléché uniquement en cas de fermeture de l’autoroute.",
+        "winter": {
+          "priority_1": "priorité 1",
+          "priority_2": "priorité 2",
+          "priority_3": "priorité 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "pour les voitures et les poids lourds",
+            "lorries": "pour les poids lourds",
+            "cars": "pour les voitures",
+            "cycles": "pour les vélos",
+            "all_traffic": "pour les vélos, les voitures et les poids lourds",
+            "other": "type de circulation non indiqué"
+          },
+          "km": "{km} de plus",
+          "min": "environ {min} min de plus",
+          "weight": "{t} t au plus",
+          "height": "hauteur libre {m} m",
+          "width": "largeur disponible {m} m",
+          "until": "jusqu’au {date}"
+        },
+        "motorwayDetour": "indication de la signalisation, pas une recommandation d’itinéraire",
+        "split": "aux carrefours : {j}, aux passages piétons : {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "chargement et livraisons",
+            "load_deliver_work": "chargement, livraisons et véhicules d’artisans",
+            "alternating": "chargement et livraisons, et véhicules d’artisans, en alternance",
+            "other": "usage non indiqué"
+          },
+          "sensorUnpublished": "équipé d’un capteur d’occupation dont la ville ne publie pas les relevés — on ne sait pas si l’aire est libre",
+          "sensorRead": "le capteur a signalé : {state} ({at})",
+          "state": {
+            "free": "libre",
+            "occupied": "occupé"
+          },
+          "onSite": "la signalisation sur place fait foi"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "panneau 242 zone piétonne",
+            "no_motor_vehicles": "panneau 260 interdit aux véhicules à moteur",
+            "no_entry": "panneau 267 sens interdit",
+            "no_cycling": "panneau 254 interdit aux cycles",
+            "sign_not_listed": "aucun panneau répertorié"
+          },
+          "loading": "livraisons {days} {windows}",
+          "days": {
+            "workdays": "lun.–sam.",
+            "daily": "tous les jours"
+          },
+          "and": " et ",
+          "onSite": "la signalisation sur place fait foi"
+        }
+      },
+      "coaches": {
+        "title": "Cars longue distance et trains privés à proximité",
+        "lead": "Cars longue distance et trains privés dans un rayon de {d}",
+        "train": "Train privé",
+        "coach": "Car longue distance",
+        "to": "vers {x}",
+        "from": "depuis {s}",
+        "delayed": "+{n} min, prévu à {t}",
+        "offer": "Ces départs proviennent d’une base de données dérivée distincte sous {lic}. Nous envoyons gratuitement sur demande une copie complète lisible par machine (CSV) – contact : {link}."
+      },
+      "forecast": {
+        "line": "Prévision de l’éditeur des données pour {band} : {cls} – pas une mesure, édition : {stand}",
+        "cls": {
+          "green": "généralement libre",
+          "yellow": "généralement en partie occupé",
+          "red": "généralement complet"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Heure",

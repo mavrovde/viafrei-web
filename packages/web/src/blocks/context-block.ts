@@ -1,0 +1,66 @@
+/**
+ * What the blocks of a place's surroundings share (`city-traffic.ts`, `road-context.ts`, `coach-departures.ts`): the
+ * readers of an answer's values, and the block itself. A block stands inside a card, under that card's own sources, with
+ * its own head, credit and age, and it fails alone: a read that failed is its head with the card's error sentence.
+ *
+ * The three states of its read (`PlaceCardReads`): undefined, the API does not offer the operation (or the key may not
+ * read it), so the block is absent and silent; null, the read failed; else the answer.
+ */
+import { esc } from "@viafrei/design";
+import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
+import { dateTimeFormat } from "../lib/intl-formats.js";
+import { calendarDay, TAGS } from "../lib/dates.js";
+import type { Lang } from "../site/pages.js";
+import { berlinWhen, instant, staleHtml, type BlockRead } from "./common.js";
+import { BLOCKS_COPY, fill } from "./copy.js";
+import { mapPart } from "./map-app.js";
+import { creditsFor } from "./motorway-layers.js";
+import { distanceText } from "./place-fuel.js";
+
+export type Obj = Readonly<Record<string, unknown>>;
+export const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
+export const objs = (v: unknown): readonly Obj[] => (Array.isArray(v) ? v.filter(isObj) : []);
+export const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+export const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+export const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
+/** A catalogue's own word for a code of an answer: a code never reaches a name of `Object.prototype`. */
+export const wordOf = (words: object, code: string | null): string | null => (code !== null && Object.hasOwn(words, code) ? str((words as Obj)[code]) : null);
+/** Whether the answer credits the family: a row without its source's line is not shown. */
+export const credits = (r: BlockRead, family: unknown): family is string => r.meta.attribution.some((a) => a.family === family);
+/** The parts of a row that say something, in order. */
+export const joined = (parts: readonly string[]): string => parts.filter((p) => p !== "").join(" · ");
+export const noteHtml = (text: string): string => `<p class="pcard__note">${esc(text)}</p>`;
+
+/** How far a row is and where it lies on the map. */
+export function whereHtml(lang: Lang, x: Obj): string {
+  const m = num(x["distanceM"]);
+  const at = isObj(x["location"]) ? x["location"] : {};
+  const far = m === null ? "" : ` · ${esc(distanceText(lang, m))}`;
+  return `${far}${mapPart(lang, num(at["lat"]), num(at["lon"]))}`;
+}
+
+/** The Berlin clock of an instant. */
+export const clockOf = (lang: Lang, d: Date): string => dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(d);
+/** A day an answer states (`YYYY-MM-DD`) in the page's words; null when it states none. */
+export const dayOf = (lang: Lang, v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(v) && instant(v) !== null ? calendarDay(v, lang) : null);
+
+/** The age of what a block shows: "as of" its oldest instant, so no row is older than the line says; "" when none is stated. */
+export function ageHtml(lang: Lang, instants: readonly unknown[], now: Date): string {
+  const at = instants.flatMap((v) => instant(v)?.getTime() ?? []);
+  return at.length === 0 ? "" : noteHtml(fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: berlinWhen(lang, new Date(Math.min(...at)), now) }));
+}
+
+/**
+ * A block's rows, the first page in view and only later pages folded. The list is named by its block's head, which also
+ * keeps its rows out of the card's own count in the jump links (that one counts the card's rows alone).
+ */
+export const rowsHtml = (lang: Lang, rows: readonly string[], id: string): string =>
+  rows.length === 0 ? "" : pagedRows(lang, rows, `<ul class="pcard__list" aria-labelledby="${esc(id)}">`, PAGE_ROWS, `${id}-rest`);
+export const headHtml = (id: string, text: string): string => `<p class="pcard__subhead" id="${esc(id)}">${esc(text)}</p>`;
+
+/** The block of a read that failed: its head and the card's own error sentence, and no claim about the place. */
+export const failedBlock = (lang: Lang, id: string, head: string): string => `<div>${headHtml(id, head)}${noteHtml(BLOCKS_COPY[lang].place.error)}</div>`;
+
+/** A block with its stale line and the credits of the families it shows; "" for a block with nothing to show. */
+export const blockHtml = (lang: Lang, r: BlockRead, now: Date, body: string, families: ReadonlySet<string>, after = ""): string =>
+  body === "" ? "" : `<div>${body}${staleHtml(lang, r, now)}${creditsFor(lang, r, families)}${after}</div>`;

@@ -1461,7 +1461,153 @@
       "noneListed": "{km} km içinde kamyon kısıtlaması kayıtlı değil ({who}) — bu bir izin değildir, yerindeki işaretler geçerlidir",
       "direction": "{dir} yönü"
     },
-    "badgeAttention": "Dikkat"
+    "badgeAttention": "Dikkat",
+    "city": {
+      "traffic": {
+        "title": "Yakındaki trafik durumu",
+        "head": "{km} km içinde ölçülen trafik durumu",
+        "asOf": "{t} itibarıyla",
+        "segments": "kesimler",
+        "unknown": "ölçülmedi",
+        "noFree": "Kaynak serbest akan kesimleri ayrıca yayımlamaz — kaydı olmayan bir kesim serbest akıyordur ya da ölçülmemiştir.",
+        "classes": {
+          "fließender Verkehr": "akıcı trafik",
+          "dichter Verkehr": "yoğun trafik",
+          "zäher Verkehr": "yavaş trafik",
+          "gestauter Verkehr": "sıkışık trafik",
+          "normales Verkehrsaufkommen": "normal trafik yoğunluğu",
+          "erhöhte Verkehrsbelastung": "artan trafik yükü",
+          "Staugefahr": "sıkışma riski"
+        },
+        "streetClass": {
+          "motorway": "otoyol",
+          "main_road": "ana cadde",
+          "connecting_road": "bağlantı yolu",
+          "residents_road": "sakinlere ait sokak"
+        }
+      },
+      "counts": {
+        "head": "Yakında sayılan trafik",
+        "total": "{n} motorlu taşıt",
+        "heavy": "bunların {n} tanesi ağır vasıta",
+        "noTotal": "kesit toplamı yok (her yön sayılmadı)",
+        "noCount": "güncel sayım yok",
+        "byDirection": "yönlere göre",
+        "more": "yarıçaptaki diğer kesitler: {n}",
+        "caveat": "Bir sayım, çeyrek saatlik bir hacimdir; trafik sıkışıklığı ya da akıcı trafik hakkında bir ifade değildir.",
+        "usually": "genellikle",
+        "days": {
+          "workday": "iş günü",
+          "saturday": "cumartesi",
+          "sunday_holiday": "pazar veya resmî tatil"
+        },
+        "noValue": "bu saat için değer yok",
+        "little": "olağan değer için karşılaştırılabilir gün sayısı çok az",
+        "old": "son olağan değer karşılaştırma için çok eski",
+        "share": "olağan değere oranı {p}",
+        "median": "Olağan değer, aynı türden önceki günlerde aynı saatin medyanıdır.",
+        "compass": {
+          "north": "kuzey",
+          "south": "güney",
+          "east": "doğu",
+          "west": "batı",
+          "northeast": "kuzeydoğu",
+          "northwest": "kuzeybatı",
+          "southeast": "güneydoğu",
+          "southwest": "güneybatı"
+        }
+      },
+      "context": {
+        "title": "Yakındaki yollar hakkında daha fazlası",
+        "head": {
+          "border_crossing": "Yakındaki sınır kapıları",
+          "winter_service": "Yakında kışın temizlenen yollar",
+          "pedestrian_zone_access": "Yakındaki yaya bölgesi girişleri",
+          "detour": "Yakındaki alternatif güzergâhlar",
+          "loading_zone": "Yakındaki yükleme ve teslimat alanları",
+          "motorway_detour": "Yakındaki işaretli otoyol alternatif güzergâhları (460/455 levhaları)",
+          "signal_installation": "Yakındaki trafik ışığı tesisleri",
+          "traffic_signal": "Yakındaki trafik ışıkları"
+        },
+        "cameras": "Yakındaki trafik kameraları",
+        "ferry": "feribot",
+        "acoustic": "sesli sinyalli",
+        "planned": "Planlanmış bir güzergâhtır, bir yolun kapalı olduğu anlamına gelmez: kapalı yollar bu karttaki bildirimlerdedir.",
+        "standby": "Yalnızca otoyolun kapanması durumu için işaretlenmiştir.",
+        "winter": {
+          "priority_1": "öncelik 1",
+          "priority_2": "öncelik 2",
+          "priority_3": "öncelik 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "otomobil ve kamyonlar için",
+            "lorries": "kamyonlar için",
+            "cars": "otomobiller için",
+            "cycles": "bisikletliler için",
+            "all_traffic": "bisikletli, otomobil ve kamyonlar için",
+            "other": "trafik türü belirtilmemiş"
+          },
+          "km": "{km} daha uzun",
+          "min": "yaklaşık {min} dk daha fazla",
+          "weight": "en fazla {t} t",
+          "height": "geçiş yüksekliği {m} m",
+          "width": "kalan genişlik {m} m",
+          "until": "{date} tarihine kadar"
+        },
+        "motorwayDetour": "işaretlemeye ilişkin bilgi, güzergâh önerisi değildir",
+        "split": "{j} kavşaklarda, {c} yaya geçitlerinde",
+        "loading": {
+          "use": {
+            "load_deliver": "yükleme ve teslimat",
+            "load_deliver_work": "yükleme, teslimat ve zanaatkâr araçları",
+            "alternating": "yükleme ve teslimat ile zanaatkâr araçları, dönüşümlü",
+            "other": "kullanım belirtilmemiş"
+          },
+          "sensorUnpublished": "doluluk sensörü var, ancak şehir ölçümünü yayımlamıyor — alanın boş olup olmadığı bilinmiyor",
+          "sensorRead": "sensör bildirdi: {state} ({at})",
+          "state": {
+            "free": "boş",
+            "occupied": "dolu"
+          },
+          "onSite": "yerindeki tabelalar geçerlidir"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "242 numaralı levha (yaya bölgesi)",
+            "no_motor_vehicles": "260 numaralı levha (motorlu taşıt giremez)",
+            "no_entry": "267 numaralı levha (giriş yasak)",
+            "no_cycling": "254 numaralı levha (bisiklet giremez)",
+            "sign_not_listed": "levha belirtilmemiş"
+          },
+          "loading": "teslimat {days} {windows}",
+          "days": {
+            "workdays": "Pzt–Cmt",
+            "daily": "her gün"
+          },
+          "and": " ve ",
+          "onSite": "yerindeki trafik levhaları geçerlidir"
+        }
+      },
+      "coaches": {
+        "title": "Yakındaki şehirlerarası otobüsler ve özel trenler",
+        "lead": "{d} çevresinde şehirlerarası otobüsler ve özel trenler",
+        "train": "Özel tren",
+        "coach": "Şehirlerarası otobüs",
+        "to": "{x} yönüne",
+        "from": "{s} durağından",
+        "delayed": "+{n} dk, beklenen {t}",
+        "offer": "Bu kalkışlar, {lic} altındaki ayrı bir türetilmiş veritabanından gelir. Makinece okunabilir tam kopyayı (CSV) istek üzerine ücretsiz göndeririz – iletişim: {link}."
+      },
+      "forecast": {
+        "line": "Veri yayımcısının {band} için tahmini: {cls} – ölçüm değildir, sürüm: {stand}",
+        "cls": {
+          "green": "genellikle boş",
+          "yellow": "genellikle kısmen dolu",
+          "red": "genellikle dolu"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Saat",

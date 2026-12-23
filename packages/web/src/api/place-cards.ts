@@ -39,6 +39,14 @@ export const PLACE_CARD_PATHS = {
 } as const satisfies Readonly<Record<string, ApiGetPath>>;
 export type PlaceCardKey = keyof typeof PLACE_CARD_PATHS;
 
+/**
+ * The cards of the bundle whose operations the site's copy of the contract does not hold yet: the city's measured
+ * traffic (`listCityTraffic`), the road context (`listRoadContext`) and the coaches (`listCoachDepartures`). The site
+ * reads them from the bundle alone; a bundle without one is an API that does not offer it (`newCardOf`).
+ */
+export const NEW_PLACE_CARDS = ["cityTraffic", "roadContext", "coaches"] as const;
+export type NewPlaceCardKey = (typeof NEW_PLACE_CARDS)[number];
+
 const isObj = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
 /** The cards of a bundle that answered (status 200, an envelope), by name: what the site cache keeps as each card's last good answer. */
 export function answeredCards(envelope: ApiEnvelope<unknown>): Readonly<Record<string, unknown>> {
@@ -46,6 +54,15 @@ export function answeredCards(envelope: ApiEnvelope<unknown>): Readonly<Record<s
   if (!isObj(envelope.data)) return out;
   for (const [k, c] of Object.entries(envelope.data)) if (isObj(c) && c["status"] === 200 && isObj(c["answer"])) out[k] = c;
   return out;
+}
+
+/**
+ * Whether the bundle offers one of the `NEW_PLACE_CARDS`: not when it does not name it, nor when the card answers that the
+ * operation is switched off (404) or not the key's to read (401, 403). Such a card is absent, not failed.
+ */
+export function offersCard(data: unknown, k: NewPlaceCardKey): boolean {
+  const c = isObj(data) ? data[k] : undefined;
+  return isObj(c) && ![401, 403, 404].includes(Number(c["status"]));
 }
 
 /** Whether a card of the bundle is missing for the deadline alone: the answer is then one caller's, never kept for another. */

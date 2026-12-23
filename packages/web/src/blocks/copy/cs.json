@@ -1518,7 +1518,153 @@
       "noneListed": "v okruhu {km} km není evidováno žádné omezení pro kamiony ({who}) — to není povolení, platí značení na místě",
       "direction": "směr {dir}"
     },
-    "badgeAttention": "Pozor"
+    "badgeAttention": "Pozor",
+    "city": {
+      "traffic": {
+        "title": "Stav dopravy poblíž",
+        "head": "Měřený stav dopravy v okruhu {km} km",
+        "asOf": "stav {t}",
+        "segments": "úseky",
+        "unknown": "bez měření",
+        "noFree": "Zdroj nezveřejňuje plynulé úseky jednotlivě — úsek bez záznamu je plynulý nebo neměřený.",
+        "classes": {
+          "fließender Verkehr": "plynulý provoz",
+          "dichter Verkehr": "hustý provoz",
+          "zäher Verkehr": "pomalý provoz",
+          "gestauter Verkehr": "kolona",
+          "normales Verkehrsaufkommen": "běžná intenzita provozu",
+          "erhöhte Verkehrsbelastung": "zvýšená intenzita provozu",
+          "Staugefahr": "nebezpečí kolony"
+        },
+        "streetClass": {
+          "motorway": "dálnice",
+          "main_road": "hlavní ulice",
+          "connecting_road": "spojovací ulice",
+          "residents_road": "ulice pro rezidenty"
+        }
+      },
+      "counts": {
+        "head": "Sčítaný provoz poblíž",
+        "total": "vozidla: {n}",
+        "heavy": "z toho těžká vozidla: {n}",
+        "noTotal": "žádný součet profilu (ne každý směr sčítán)",
+        "noCount": "žádné aktuální sčítání",
+        "byDirection": "podle směru",
+        "more": "další profily v dosahu: {n}",
+        "caveat": "Sčítání je počet vozidel za čtvrthodinu, ne údaj o koloně nebo plynulém provozu.",
+        "usually": "obvykle",
+        "days": {
+          "workday": "pracovní den",
+          "saturday": "sobota",
+          "sunday_holiday": "neděle nebo svátek"
+        },
+        "noValue": "pro tuto hodinu žádná hodnota",
+        "little": "příliš málo srovnatelných dní pro obvyklou hodnotu",
+        "old": "poslední obvyklá hodnota je pro srovnání příliš stará",
+        "share": "{p} obvyklé hodnoty",
+        "median": "Obvyklá hodnota je medián ve stejnou dobu v dřívějších dnech stejného druhu.",
+        "compass": {
+          "north": "sever",
+          "south": "jih",
+          "east": "východ",
+          "west": "západ",
+          "northeast": "severovýchod",
+          "northwest": "severozápad",
+          "southeast": "jihovýchod",
+          "southwest": "jihozápad"
+        }
+      },
+      "context": {
+        "title": "Další údaje o silnicích poblíž",
+        "head": {
+          "border_crossing": "Hraniční přechody poblíž",
+          "winter_service": "V zimě udržováno (zimní údržba) poblíž",
+          "pedestrian_zone_access": "Vjezdy do pěší zóny poblíž",
+          "detour": "Trasy objížděk poblíž",
+          "loading_zone": "Místa pro nakládku a zásobování poblíž",
+          "motorway_detour": "Značené dálniční objížďky poblíž (značky 460/455)",
+          "signal_installation": "Světelná signalizace poblíž",
+          "traffic_signal": "Semafory poblíž"
+        },
+        "cameras": "Dopravní kamery poblíž",
+        "ferry": "trajekt",
+        "acoustic": "se zvukovým signálem",
+        "planned": "Plánovaná trasa, ne zpráva o uzavírce: uzavřené silnice jsou v hlášeních této karty.",
+        "standby": "Značená jen pro případ uzavření dálnice.",
+        "winter": {
+          "priority_1": "priorita 1",
+          "priority_2": "priorita 2",
+          "priority_3": "priorita 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "pro osobní a nákladní vozidla",
+            "lorries": "pro nákladní vozidla",
+            "cars": "pro osobní auta",
+            "cycles": "pro cyklisty",
+            "all_traffic": "pro cyklisty, osobní a nákladní vozidla",
+            "other": "druh provozu neuveden"
+          },
+          "km": "delší o {km}",
+          "min": "asi o {min} min déle",
+          "weight": "nejvýše {t} t",
+          "height": "podjezdná výška {m} m",
+          "width": "zbývající šířka {m} m",
+          "until": "do {date}"
+        },
+        "motorwayDetour": "kontext značení, ne doporučená trasa",
+        "split": "na křižovatkách: {j}, na přechodech pro chodce: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "nakládka a zásobování",
+            "load_deliver_work": "nakládka, zásobování a vozidla řemeslníků",
+            "alternating": "střídavě nakládka a zásobování a vozidla řemeslníků",
+            "other": "účel neuveden"
+          },
+          "sensorUnpublished": "vybaveno čidlem obsazenosti, jehož údaje město nezveřejňuje — není známo, zda je místo volné",
+          "sensorRead": "čidlo hlásilo: {state} ({at})",
+          "state": {
+            "free": "volno",
+            "occupied": "obsazeno"
+          },
+          "onSite": "platí značky na místě"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "značka 242 pěší zóna",
+            "no_motor_vehicles": "značka 260 zákaz vjezdu motorových vozidel",
+            "no_entry": "značka 267 zákaz vjezdu",
+            "no_cycling": "značka 254 zákaz vjezdu jízdních kol",
+            "sign_not_listed": "značka neuvedena"
+          },
+          "loading": "zásobování {days} {windows}",
+          "days": {
+            "workdays": "po–so",
+            "daily": "denně"
+          },
+          "and": " a ",
+          "onSite": "platí značky na místě"
+        }
+      },
+      "coaches": {
+        "title": "Dálkové autobusy a soukromé vlaky poblíž",
+        "lead": "Dálkové autobusy a soukromé vlaky v okruhu {d}",
+        "train": "Soukromý vlak",
+        "coach": "Dálkový autobus",
+        "to": "do {x}",
+        "from": "z {s}",
+        "delayed": "+{n} min, očekáván v {t}",
+        "offer": "Tyto odjezdy pocházejí ze samostatné odvozené databáze pod licencí {lic}. Úplnou strojově čitelnou kopii (CSV) na požádání zdarma pošleme – kontakt: {link}."
+      },
+      "forecast": {
+        "line": "Předpověď vydavatele dat pro {band}: {cls} – nejde o měření, vydání: {stand}",
+        "cls": {
+          "green": "obvykle volno",
+          "yellow": "obvykle částečně obsazeno",
+          "red": "obvykle plno"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Čas",

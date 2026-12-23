@@ -1508,7 +1508,153 @@
       "noneListed": "nicio restricție pentru camioane înregistrată pe o rază de {km} km ({who}) — aceasta nu este o autorizare, se aplică indicatoarele de pe teren",
       "direction": "direcția {dir}"
     },
-    "badgeAttention": "Atenție"
+    "badgeAttention": "Atenție",
+    "city": {
+      "traffic": {
+        "title": "Starea traficului în apropiere",
+        "head": "Starea traficului măsurată pe o rază de {km} km",
+        "asOf": "la {t}",
+        "segments": "segmente",
+        "unknown": "nemăsurat",
+        "noFree": "Sursa nu publică segmentele cu circulație liberă — un segment fără înregistrare este liber sau nemăsurat.",
+        "classes": {
+          "fließender Verkehr": "trafic fluent",
+          "dichter Verkehr": "trafic aglomerat",
+          "zäher Verkehr": "trafic lent",
+          "gestauter Verkehr": "trafic blocat",
+          "normales Verkehrsaufkommen": "trafic normal",
+          "erhöhte Verkehrsbelastung": "trafic crescut",
+          "Staugefahr": "risc de ambuteiaj"
+        },
+        "streetClass": {
+          "motorway": "autostradă",
+          "main_road": "stradă principală",
+          "connecting_road": "stradă de legătură",
+          "residents_road": "stradă pentru riverani"
+        }
+      },
+      "counts": {
+        "head": "Trafic numărat în apropiere",
+        "total": "{n} autovehicule",
+        "heavy": "dintre care {n} vehicule grele",
+        "noTotal": "niciun total al secțiunii (nu toate sensurile numărate)",
+        "noCount": "nicio numărare actuală",
+        "byDirection": "pe sensuri",
+        "more": "alte secțiuni în rază: {n}",
+        "caveat": "O numărare este un volum pe sfert de oră, nu o afirmație despre ambuteiaj sau trafic fluid.",
+        "usually": "de obicei",
+        "days": {
+          "workday": "zi lucrătoare",
+          "saturday": "sâmbătă",
+          "sunday_holiday": "duminică sau sărbătoare legală"
+        },
+        "noValue": "nicio valoare pentru această oră",
+        "little": "prea puține zile comparabile pentru o valoare obișnuită",
+        "old": "ultima valoare obișnuită este prea veche pentru comparație",
+        "share": "{p} din valoarea obișnuită",
+        "median": "Valoarea obișnuită este mediana la aceeași oră în zile anterioare de același fel.",
+        "compass": {
+          "north": "nord",
+          "south": "sud",
+          "east": "est",
+          "west": "vest",
+          "northeast": "nord-est",
+          "northwest": "nord-vest",
+          "southeast": "sud-est",
+          "southwest": "sud-vest"
+        }
+      },
+      "context": {
+        "title": "Mai multe despre drumurile din apropiere",
+        "head": {
+          "border_crossing": "Puncte de trecere a frontierei în apropiere",
+          "winter_service": "Deszăpezire de iarnă în apropiere",
+          "pedestrian_zone_access": "Intrări în zona pietonală în apropiere",
+          "detour": "Rute ocolitoare în apropiere",
+          "loading_zone": "Zone de încărcare și livrare în apropiere",
+          "motorway_detour": "Rute ocolitoare semnalizate pentru autostradă în apropiere (indicatoarele 460/455)",
+          "signal_installation": "Instalații semaforizate în apropiere",
+          "traffic_signal": "Semafoare în apropiere"
+        },
+        "cameras": "Camere de trafic în apropiere",
+        "ferry": "feribot",
+        "acoustic": "cu semnal acustic",
+        "planned": "Un traseu planificat, nu o informație că un drum este închis: drumurile închise sunt în mesajele acestui card.",
+        "standby": "Semnalizat doar pentru cazul în care autostrada este închisă.",
+        "winter": {
+          "priority_1": "prioritate 1",
+          "priority_2": "prioritate 2",
+          "priority_3": "prioritate 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "pentru autoturisme și camioane",
+            "lorries": "pentru camioane",
+            "cars": "pentru autoturisme",
+            "cycles": "pentru bicicliști",
+            "all_traffic": "pentru bicicliști, autoturisme și camioane",
+            "other": "tipul de trafic nu este precizat"
+          },
+          "km": "cu {km} mai lungă",
+          "min": "cu aproximativ {min} min mai mult",
+          "weight": "cel mult {t} t",
+          "height": "înălțime de trecere {m} m",
+          "width": "lățime rămasă {m} m",
+          "until": "până la {date}"
+        },
+        "motorwayDetour": "indicație privind semnalizarea, nu o recomandare de traseu",
+        "split": "{j} la intersecții, {c} la treceri de pietoni",
+        "loading": {
+          "use": {
+            "load_deliver": "încărcare și livrare",
+            "load_deliver_work": "încărcare, livrare și vehicule ale meseriașilor",
+            "alternating": "încărcare și livrare, precum și vehicule ale meseriașilor, alternativ",
+            "other": "utilizarea nu este precizată"
+          },
+          "sensorUnpublished": "cu senzor de ocupare, ale cărui valori orașul nu le publică — nu se știe dacă zona este liberă",
+          "sensorRead": "senzorul a raportat: {state} ({at})",
+          "state": {
+            "free": "liber",
+            "occupied": "ocupat"
+          },
+          "onSite": "se aplică indicatoarele de la fața locului"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "indicatorul 242 „Zonă pietonală”",
+            "no_motor_vehicles": "indicatorul 260 „Accesul interzis autovehiculelor”",
+            "no_entry": "indicatorul 267 „Accesul interzis”",
+            "no_cycling": "indicatorul 254 „Accesul interzis bicicletelor”",
+            "sign_not_listed": "niciun indicator menționat"
+          },
+          "loading": "livrări {days} {windows}",
+          "days": {
+            "workdays": "lun.–sâm.",
+            "daily": "zilnic"
+          },
+          "and": " și ",
+          "onSite": "se aplică indicatoarele de la fața locului"
+        }
+      },
+      "coaches": {
+        "title": "Autocare și trenuri private în apropiere",
+        "lead": "Autocare și trenuri private pe o rază de {d}",
+        "train": "Tren privat",
+        "coach": "Autocar",
+        "to": "spre {x}",
+        "from": "din {s}",
+        "delayed": "+{n} min, așteptat la {t}",
+        "offer": "Aceste plecări provin dintr-o bază de date derivată separată, sub {lic}. La cerere trimitem gratuit o copie completă, care poate fi citită automat (CSV) – contact: {link}."
+      },
+      "forecast": {
+        "line": "Prognoza publicatorului datelor pentru {band}: {cls} – nu este o măsurătoare, ediție: {stand}",
+        "cls": {
+          "green": "de obicei liber",
+          "yellow": "de obicei parțial ocupat",
+          "red": "de obicei plin"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Ora",

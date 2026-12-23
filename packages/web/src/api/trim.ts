@@ -11,10 +11,11 @@
  * - `/v1/weather-risk`: `data.roadForecast` to its first `ROAD_FORECAST_READ` stations, the ones the place card's
  *   slippery look-ahead reads (it reads no further);
  * - `/v1/place-cards`: each card that answered (status 200) as its own operation's answer is trimmed (`PLACE_CARD_PATHS`),
- *   a failed card's problem as it came.
+ *   a failed card's problem as it came; a card whose operation the contract's copy does not hold yet
+ *   (`NEW_PLACE_CARDS`) less what every answer is trimmed of.
  */
 import type { ApiEnvelope, ApiGetPath } from "./client.js";
-import { PLACE_CARD_PATHS, PLACE_CARDS_PATH, type PlaceCardKey } from "./place-cards.js";
+import { NEW_PLACE_CARDS, PLACE_CARD_PATHS, PLACE_CARDS_PATH, type PlaceCardKey } from "./place-cards.js";
 
 /** How many stations the slippery look-ahead reads (today's `ROAD_FORECAST_READ`): the place card's, and all that is kept. */
 export const ROAD_FORECAST_READ = 2;
@@ -33,22 +34,27 @@ const without = (o: Readonly<Record<string, unknown>>, keys: readonly string[]):
   return out;
 };
 
+/** What every answer is trimmed of: its links, and the parts of its meta no renderer reads. */
+const bare = (e: ApiEnvelope<unknown>, data: unknown = e.data): ApiEnvelope<unknown> => ({ data, ...(e.meta === undefined ? {} : { meta: without(e.meta, UNREAD_META) }) });
+
+/** One card of the bundle, its answer trimmed; a failed one, or one the site does not know, as it came. */
+function trimCard(k: string, c: unknown): unknown {
+  const answer = isObj(c) && c["status"] === 200 && isObj(c["answer"]) ? (c["answer"] as unknown as ApiEnvelope<unknown>) : null;
+  if (!isObj(c) || answer === null) return c;
+  if (Object.hasOwn(PLACE_CARD_PATHS, k)) return { ...c, answer: trimSiteAnswer(PLACE_CARD_PATHS[k as PlaceCardKey], answer) };
+  return (NEW_PLACE_CARDS as readonly string[]).includes(k) ? { ...c, answer: bare(answer) } : c;
+}
+
 /** The site cache's trim: `e` less what no renderer reads (a new envelope; `e` is not changed). */
 export function trimSiteAnswer(path: ApiGetPath, e: ApiEnvelope<unknown>): ApiEnvelope<unknown> {
   let data: unknown = e.data;
   const unread = UNREAD_DATA[path];
   if (unread !== undefined && isObj(data)) data = without(data, unread);
   if (path === PLACE_CARDS_PATH && isObj(data)) {
-    const cards: Record<string, unknown> = {};
-    for (const [k, c] of Object.entries(data)) {
-      const own = Object.hasOwn(PLACE_CARD_PATHS, k) ? PLACE_CARD_PATHS[k as PlaceCardKey] : undefined;
-      const answer = isObj(c) ? c["answer"] : undefined;
-      cards[k] = own !== undefined && isObj(c) && c["status"] === 200 && isObj(answer) ? { ...c, answer: trimSiteAnswer(own, answer as ApiEnvelope<unknown>) } : c;
-    }
-    data = cards;
+    data = Object.fromEntries(Object.entries(data).map(([k, c]) => [k, trimCard(k, c)]));
   }
   if (path === "/v1/weather-risk" && isObj(data) && Array.isArray(data["roadForecast"])) {
     data = { ...data, roadForecast: data["roadForecast"].filter(isObj).slice(0, ROAD_FORECAST_READ) };
   }
-  return { data, ...(e.meta === undefined ? {} : { meta: without(e.meta, UNREAD_META) }) };
+  return bare(e, data);
 }

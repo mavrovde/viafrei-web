@@ -1461,7 +1461,153 @@
       "noneListed": "no lorry restriction listed within {km} km ({who}) — this is not an all-clear, the signs on site apply",
       "direction": "direction {dir}"
     },
-    "badgeAttention": "Attention"
+    "badgeAttention": "Attention",
+    "city": {
+      "traffic": {
+        "title": "Traffic state nearby",
+        "head": "Measured traffic state within {km} km",
+        "asOf": "as of {t}",
+        "segments": "segments",
+        "unknown": "not measured",
+        "noFree": "The source does not list free-flowing segments — a segment it does not list is flowing or not measured.",
+        "classes": {
+          "fließender Verkehr": "flowing traffic",
+          "dichter Verkehr": "dense traffic",
+          "zäher Verkehr": "slow traffic",
+          "gestauter Verkehr": "jammed traffic",
+          "normales Verkehrsaufkommen": "normal traffic volume",
+          "erhöhte Verkehrsbelastung": "increased traffic load",
+          "Staugefahr": "risk of congestion"
+        },
+        "streetClass": {
+          "motorway": "motorway",
+          "main_road": "main road",
+          "connecting_road": "connecting road",
+          "residents_road": "residents’ road"
+        }
+      },
+      "counts": {
+        "head": "Counted traffic nearby",
+        "total": "{n} motor vehicles",
+        "heavy": "of which {n} heavy vehicles",
+        "noTotal": "no cross-section total (not every direction counted)",
+        "noCount": "no current count",
+        "byDirection": "by direction",
+        "more": "further cross-sections in reach: {n}",
+        "caveat": "A count is a volume per quarter hour, not a statement about congestion or free flow.",
+        "usually": "usually",
+        "days": {
+          "workday": "working day",
+          "saturday": "Saturday",
+          "sunday_holiday": "Sunday or public holiday"
+        },
+        "noValue": "no value for this hour",
+        "little": "too few comparable days for a usual count",
+        "old": "the last usual count is too old to compare",
+        "share": "{p} of the usual",
+        "median": "Usual is the median at the same time on earlier days of the same kind.",
+        "compass": {
+          "north": "north",
+          "south": "south",
+          "east": "east",
+          "west": "west",
+          "northeast": "northeast",
+          "northwest": "northwest",
+          "southeast": "southeast",
+          "southwest": "southwest"
+        }
+      },
+      "context": {
+        "title": "More about the roads nearby",
+        "head": {
+          "border_crossing": "Border crossings nearby",
+          "winter_service": "Cleared in winter (winter service) nearby",
+          "pedestrian_zone_access": "Pedestrian-zone entrances nearby",
+          "detour": "Detour routes nearby",
+          "loading_zone": "Loading and delivery bays nearby",
+          "motorway_detour": "Signed motorway detours nearby (signs 460/455)",
+          "signal_installation": "Signal installations nearby",
+          "traffic_signal": "Traffic lights nearby"
+        },
+        "cameras": "Traffic cameras nearby",
+        "ferry": "ferry",
+        "acoustic": "with an acoustic signal",
+        "planned": "A planned route, not a statement that a road is closed: closed roads are in this card's reports.",
+        "standby": "Signed only for the case that the motorway is closed.",
+        "winter": {
+          "priority_1": "priority 1",
+          "priority_2": "priority 2",
+          "priority_3": "priority 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "for cars and lorries",
+            "lorries": "for lorries",
+            "cars": "for cars",
+            "cycles": "for cycling",
+            "all_traffic": "for cycling, cars and lorries",
+            "other": "traffic not stated"
+          },
+          "km": "{km} longer",
+          "min": "about {min} min more",
+          "weight": "at most {t} t",
+          "height": "headroom {m} m",
+          "width": "width left {m} m",
+          "until": "until {date}"
+        },
+        "motorwayDetour": "signage context, not a route recommendation",
+        "split": "{j} at junctions, {c} at pedestrian crossings",
+        "loading": {
+          "use": {
+            "load_deliver": "loading and deliveries",
+            "load_deliver_work": "loading, deliveries and trades' vehicles",
+            "alternating": "loading and deliveries, and trades' vehicles, in turn",
+            "other": "use not stated"
+          },
+          "sensorUnpublished": "fitted with an occupancy sensor whose reading the city does not publish — whether the bay is free is not known",
+          "sensorRead": "sensor reported {state} ({at})",
+          "state": {
+            "free": "free",
+            "occupied": "occupied"
+          },
+          "onSite": "the signs on site apply"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "sign 242 pedestrian zone",
+            "no_motor_vehicles": "sign 260 no motor vehicles",
+            "no_entry": "sign 267 no entry",
+            "no_cycling": "sign 254 no cycling",
+            "sign_not_listed": "no sign listed"
+          },
+          "loading": "deliveries {days} {windows}",
+          "days": {
+            "workdays": "Mon–Sat",
+            "daily": "daily"
+          },
+          "and": " and ",
+          "onSite": "the signs on site apply"
+        }
+      },
+      "coaches": {
+        "title": "Long-distance coaches and private trains nearby",
+        "lead": "Long-distance coaches and private trains within {d}",
+        "train": "Private train",
+        "coach": "Coach",
+        "to": "to {x}",
+        "from": "from {s}",
+        "delayed": "+{n} min, expected {t}",
+        "offer": "These departures come from a separate derived database under {lic}. We send a complete machine-readable copy (CSV) free of charge on request – contact details in the {link}."
+      },
+      "forecast": {
+        "line": "Publisher’s forecast for {band}: {cls} – not a measurement, edition of {stand}",
+        "cls": {
+          "green": "usually free",
+          "yellow": "usually partly occupied",
+          "red": "usually full"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Time",

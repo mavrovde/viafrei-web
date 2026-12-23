@@ -1462,7 +1462,153 @@
       "noneListed": "ninguna restricción para camiones en un radio de {km} km ({who}): esto no equivale a vía libre; prevalece la señalización en el lugar",
       "direction": "sentido {dir}"
     },
-    "badgeAttention": "Atención"
+    "badgeAttention": "Atención",
+    "city": {
+      "traffic": {
+        "title": "Estado del tráfico cercano",
+        "head": "Estado del tráfico medido en un radio de {km} km",
+        "asOf": "actualizado: {t}",
+        "segments": "tramos",
+        "unknown": "sin medir",
+        "noFree": "La fuente no enumera los tramos con tráfico fluido: un tramo que no enumera es fluido o no está medido.",
+        "classes": {
+          "fließender Verkehr": "tráfico fluido",
+          "dichter Verkehr": "tráfico denso",
+          "zäher Verkehr": "tráfico lento",
+          "gestauter Verkehr": "tráfico atascado",
+          "normales Verkehrsaufkommen": "volumen de tráfico normal",
+          "erhöhte Verkehrsbelastung": "carga de tráfico elevada",
+          "Staugefahr": "riesgo de atasco"
+        },
+        "streetClass": {
+          "motorway": "autopista",
+          "main_road": "vía principal",
+          "connecting_road": "vía de enlace",
+          "residents_road": "calle de residentes"
+        }
+      },
+      "counts": {
+        "head": "Tráfico contado cerca",
+        "total": "vehículos de motor: {n}",
+        "heavy": "de ellos, vehículos pesados: {n}",
+        "noTotal": "sin total de la sección (no se cuentan todos los sentidos)",
+        "noCount": "sin aforo actual",
+        "byDirection": "por sentido",
+        "more": "otras secciones al alcance: {n}",
+        "caveat": "Un aforo es un volumen por cuarto de hora, no una indicación sobre atascos o fluidez.",
+        "usually": "normalmente",
+        "days": {
+          "workday": "día laborable",
+          "saturday": "sábado",
+          "sunday_holiday": "domingo o festivo"
+        },
+        "noValue": "sin valor para esta hora",
+        "little": "muy pocos días comparables para un valor habitual",
+        "old": "el último valor habitual es demasiado antiguo para comparar",
+        "share": "{p} de lo habitual",
+        "median": "Lo habitual es la mediana a la misma hora en días anteriores del mismo tipo.",
+        "compass": {
+          "north": "norte",
+          "south": "sur",
+          "east": "este",
+          "west": "oeste",
+          "northeast": "noreste",
+          "northwest": "noroeste",
+          "southeast": "sureste",
+          "southwest": "suroeste"
+        }
+      },
+      "context": {
+        "title": "Más sobre las carreteras cercanas",
+        "head": {
+          "border_crossing": "Pasos fronterizos cercanos",
+          "winter_service": "Con vialidad invernal cerca",
+          "pedestrian_zone_access": "Accesos a zonas peatonales cercanos",
+          "detour": "Rutas de desvío cercanas",
+          "loading_zone": "Zonas de carga y descarga cercanas",
+          "motorway_detour": "Desvíos de autopista señalizados cercanos (señales 460/455)",
+          "signal_installation": "Instalaciones semafóricas cercanas",
+          "traffic_signal": "Semáforos cercanos"
+        },
+        "cameras": "Cámaras de tráfico cercanas",
+        "ferry": "ferri",
+        "acoustic": "con señal acústica",
+        "planned": "Una ruta planificada, no un aviso de corte: las carreteras cortadas figuran en los avisos de esta tarjeta.",
+        "standby": "Señalizada solo para el caso de que la autopista esté cortada.",
+        "winter": {
+          "priority_1": "prioridad 1",
+          "priority_2": "prioridad 2",
+          "priority_3": "prioridad 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "para turismos y camiones",
+            "lorries": "para camiones",
+            "cars": "para turismos",
+            "cycles": "para bicicletas",
+            "all_traffic": "para bicicletas, turismos y camiones",
+            "other": "tráfico sin indicar"
+          },
+          "km": "{km} más",
+          "min": "unos {min} min más",
+          "weight": "como máximo {t} t",
+          "height": "gálibo {m} m",
+          "width": "anchura libre {m} m",
+          "until": "hasta el {date}"
+        },
+        "motorwayDetour": "referencia de la señalización, no una recomendación de ruta",
+        "split": "en cruces: {j}, en pasos de peatones: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "carga y reparto",
+            "load_deliver_work": "carga, reparto y vehículos de oficios",
+            "alternating": "carga y reparto, y vehículos de oficios, alternativamente",
+            "other": "uso sin indicar"
+          },
+          "sensorUnpublished": "con un sensor de ocupación cuya lectura la ciudad no publica: no se sabe si la zona está libre",
+          "sensorRead": "el sensor notificó: {state} ({at})",
+          "state": {
+            "free": "libre",
+            "occupied": "ocupado"
+          },
+          "onSite": "prevalece la señalización en el lugar"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "señal 242 zona peatonal",
+            "no_motor_vehicles": "señal 260 prohibido el paso de vehículos de motor",
+            "no_entry": "señal 267 prohibido el paso",
+            "no_cycling": "señal 254 prohibido el paso de bicicletas",
+            "sign_not_listed": "ninguna señal indicada"
+          },
+          "loading": "reparto {days} {windows}",
+          "days": {
+            "workdays": "lun.–sáb.",
+            "daily": "a diario"
+          },
+          "and": " y ",
+          "onSite": "prevalece la señalización en el lugar"
+        }
+      },
+      "coaches": {
+        "title": "Autobuses de largo recorrido y trenes privados cercanos",
+        "lead": "Autobuses de largo recorrido y trenes privados en un radio de {d}",
+        "train": "Tren privado",
+        "coach": "Autobús de largo recorrido",
+        "to": "a {x}",
+        "from": "desde {s}",
+        "delayed": "+{n} min, previsto a las {t}",
+        "offer": "Estas salidas proceden de una base de datos derivada aparte, bajo {lic}. Enviamos gratis, a petición, una copia completa legible por máquina (CSV); contacto: {link}."
+      },
+      "forecast": {
+        "line": "Previsión del editor de los datos para {band}: {cls}; no es una medición, edición: {stand}",
+        "cls": {
+          "green": "normalmente libre",
+          "yellow": "normalmente ocupado en parte",
+          "red": "normalmente completo"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Hora",

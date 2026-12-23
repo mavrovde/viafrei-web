@@ -1547,7 +1547,153 @@
       "noneListed": "{km} km spinduliu ({who}) sunkvežimių ribojimų nenurodyta — tai nereiškia, kad jų nėra, galioja ženklai vietoje",
       "direction": "kryptis {dir}"
     },
-    "badgeAttention": "Dėmesio"
+    "badgeAttention": "Dėmesio",
+    "city": {
+      "traffic": {
+        "title": "Eismo būklė netoliese",
+        "head": "Išmatuota eismo būklė {km} km spinduliu",
+        "asOf": "duomenys: {t}",
+        "segments": "atkarpos",
+        "unknown": "nematuota",
+        "noFree": "Šaltinis neišvardija laisvo eismo atkarpų — atkarpa, kurios jis neišvardija, yra laisva arba nematuota.",
+        "classes": {
+          "fließender Verkehr": "laisvas eismas",
+          "dichter Verkehr": "tankus eismas",
+          "zäher Verkehr": "lėtas eismas",
+          "gestauter Verkehr": "eismas stovi",
+          "normales Verkehrsaufkommen": "įprastas eismo intensyvumas",
+          "erhöhte Verkehrsbelastung": "padidėjęs eismo krūvis",
+          "Staugefahr": "spūsties pavojus"
+        },
+        "streetClass": {
+          "motorway": "automagistralė",
+          "main_road": "pagrindinė gatvė",
+          "connecting_road": "jungiamoji gatvė",
+          "residents_road": "gyventojų gatvė"
+        }
+      },
+      "counts": {
+        "head": "Suskaičiuotas eismas netoliese",
+        "total": "motorinių transporto priemonių: {n}",
+        "heavy": "iš jų sunkiųjų transporto priemonių: {n}",
+        "noTotal": "pjūvio sumos nėra (ne visos kryptys suskaičiuotos)",
+        "noCount": "dabartinio skaičiavimo nėra",
+        "byDirection": "pagal kryptį",
+        "more": "kiti pasiekiami pjūviai: {n}",
+        "caveat": "Skaičiavimas yra srautas per ketvirtį valandos, o ne teiginys apie spūstį ar laisvą eismą.",
+        "usually": "paprastai",
+        "days": {
+          "workday": "darbo diena",
+          "saturday": "šeštadienis",
+          "sunday_holiday": "sekmadienis ar šventinė diena"
+        },
+        "noValue": "šiai valandai vertės nėra",
+        "little": "per mažai palyginamų dienų įprastai reikšmei",
+        "old": "paskutinė įprasta reikšmė per sena palyginti",
+        "share": "{p} įprastos reikšmės",
+        "median": "Įprasta reikšmė – to paties laiko mediana ankstesnėmis tos pačios rūšies dienomis.",
+        "compass": {
+          "north": "šiaurė",
+          "south": "pietūs",
+          "east": "rytai",
+          "west": "vakarai",
+          "northeast": "šiaurės rytai",
+          "northwest": "šiaurės vakarai",
+          "southeast": "pietryčiai",
+          "southwest": "pietvakariai"
+        }
+      },
+      "context": {
+        "title": "Daugiau apie kelius netoliese",
+        "head": {
+          "border_crossing": "Pasienio perėjos netoliese",
+          "winter_service": "Žiemą valoma (žiemos priežiūra) netoliese",
+          "pedestrian_zone_access": "Įvažiavimai į pėsčiųjų zonas netoliese",
+          "detour": "Apvažiavimo maršrutai netoliese",
+          "loading_zone": "Pakrovimo ir pristatymo vietos netoliese",
+          "motorway_detour": "Pažymėti greitkelių apvažiavimai netoliese (ženklai 460/455)",
+          "signal_installation": "Šviesoforai netoliese",
+          "traffic_signal": "Šviesoforų signalai netoliese"
+        },
+        "cameras": "Eismo kameros netoliese",
+        "ferry": "keltas",
+        "acoustic": "su garso signalu",
+        "planned": "Tai suplanuotas maršrutas, o ne pranešimas apie uždarymą: uždaryti keliai nurodyti šios kortelės pranešimuose.",
+        "standby": "Pažymėtas tik tam atvejui, jei automagistralė uždaryta.",
+        "winter": {
+          "priority_1": "1 prioritetas",
+          "priority_2": "2 prioritetas",
+          "priority_3": "3 prioritetas"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "lengviesiems automobiliams ir sunkvežimiams",
+            "lorries": "sunkvežimiams",
+            "cars": "lengviesiems automobiliams",
+            "cycles": "dviratininkams",
+            "all_traffic": "dviratininkams, lengviesiems automobiliams ir sunkvežimiams",
+            "other": "eismas nenurodytas"
+          },
+          "km": "ilgesnis {km}",
+          "min": "apie {min} min. ilgiau",
+          "weight": "ne daugiau kaip {t} t",
+          "height": "pravažiavimo aukštis {m} m",
+          "width": "likęs plotis {m} m",
+          "until": "iki {date}"
+        },
+        "motorwayDetour": "ženklinimo kontekstas, o ne maršruto rekomendacija",
+        "split": "sankryžose: {j}, pėsčiųjų perėjose: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "pakrovimas ir pristatymas",
+            "load_deliver_work": "pakrovimas, pristatymas ir amatininkų transporto priemonės",
+            "alternating": "pakrovimas ir pristatymas bei amatininkų transporto priemonės pakaitomis",
+            "other": "paskirtis nenurodyta"
+          },
+          "sensorUnpublished": "įrengtas užimtumo jutiklis, kurio rodmenų miestas neskelbia — ar vieta laisva, nežinoma",
+          "sensorRead": "jutiklis pranešė: {state} ({at})",
+          "state": {
+            "free": "laisva",
+            "occupied": "užimta"
+          },
+          "onSite": "galioja ženklai vietoje"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "ženklas 242 pėsčiųjų zona",
+            "no_motor_vehicles": "ženklas 260 motorinėms transporto priemonėms draudžiama",
+            "no_entry": "ženklas 267 įvažiuoti draudžiama",
+            "no_cycling": "ženklas 254 dviračiams draudžiama",
+            "sign_not_listed": "ženklas nenurodytas"
+          },
+          "loading": "pristatymas {days} {windows}",
+          "days": {
+            "workdays": "Pr–Š",
+            "daily": "kasdien"
+          },
+          "and": " ir ",
+          "onSite": "galioja ženklai vietoje"
+        }
+      },
+      "coaches": {
+        "title": "Tarpmiestiniai autobusai ir privatūs traukiniai netoliese",
+        "lead": "Tarpmiestiniai autobusai ir privatūs traukiniai {d} spinduliu",
+        "train": "Privatus traukinys",
+        "coach": "Tarpmiestinis autobusas",
+        "to": "į {x}",
+        "from": "iš {s}",
+        "delayed": "+{n} min., numatoma {t}",
+        "offer": "Šie išvykimai paimti iš atskiros išvestinės duomenų bazės pagal {lic}. Visą kompiuterio skaitomą kopiją (CSV) nemokamai atsiunčiame paprašius – kontaktai: {link}."
+      },
+      "forecast": {
+        "line": "Duomenų skelbėjo prognozė {band}: {cls} – ne matavimas, leidimas: {stand}",
+        "cls": {
+          "green": "paprastai laisva",
+          "yellow": "paprastai iš dalies užimta",
+          "red": "paprastai pilna"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Laikas",

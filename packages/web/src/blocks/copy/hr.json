@@ -1508,7 +1508,153 @@
       "noneListed": "u krugu od {km} km nije navedeno ograničenje za kamione ({who}) — to nije odobrenje, vrijedi signalizacija na licu mjesta",
       "direction": "smjer {dir}"
     },
-    "badgeAttention": "Pozor"
+    "badgeAttention": "Pozor",
+    "city": {
+      "traffic": {
+        "title": "Stanje prometa u blizini",
+        "head": "Izmjereno stanje prometa u krugu od {km} km",
+        "asOf": "stanje {t}",
+        "segments": "dionice",
+        "unknown": "nije izmjereno",
+        "noFree": "Izvor ne navodi dionice na kojima promet slobodno teče — dionica koje nema na popisu ili teče ili nije izmjerena.",
+        "classes": {
+          "fließender Verkehr": "promet teče",
+          "dichter Verkehr": "gust promet",
+          "zäher Verkehr": "usporen promet",
+          "gestauter Verkehr": "zagušen promet",
+          "normales Verkehrsaufkommen": "uobičajen obujam prometa",
+          "erhöhte Verkehrsbelastung": "povećano prometno opterećenje",
+          "Staugefahr": "opasnost od zastoja"
+        },
+        "streetClass": {
+          "motorway": "autocesta",
+          "main_road": "glavna prometnica",
+          "connecting_road": "spojna cesta",
+          "residents_road": "ulica za stanare"
+        }
+      },
+      "counts": {
+        "head": "Izbrojen promet u blizini",
+        "total": "motornih vozila: {n}",
+        "heavy": "od toga teških vozila: {n}",
+        "noTotal": "nema zbroja presjeka (nije izbrojen svaki smjer)",
+        "noCount": "nema trenutačnog brojanja",
+        "byDirection": "po smjeru",
+        "more": "daljnji presjeci u dosegu: {n}",
+        "caveat": "Brojanje je količina po četvrt sata, a ne tvrdnja o zastoju ili slobodnom prometu.",
+        "usually": "obično",
+        "days": {
+          "workday": "radni dan",
+          "saturday": "subota",
+          "sunday_holiday": "nedjelja ili blagdan"
+        },
+        "noValue": "nema vrijednosti za ovaj sat",
+        "little": "premalo usporedivih dana za uobičajenu vrijednost",
+        "old": "posljednja uobičajena vrijednost prestara je za usporedbu",
+        "share": "{p} uobičajene vrijednosti",
+        "median": "Uobičajena vrijednost je medijan u isto vrijeme prijašnjih dana iste vrste.",
+        "compass": {
+          "north": "sjever",
+          "south": "jug",
+          "east": "istok",
+          "west": "zapad",
+          "northeast": "sjeveroistok",
+          "northwest": "sjeverozapad",
+          "southeast": "jugoistok",
+          "southwest": "jugozapad"
+        }
+      },
+      "context": {
+        "title": "Više o cestama u blizini",
+        "head": {
+          "border_crossing": "Granični prijelazi u blizini",
+          "winter_service": "Zimi se čisti (zimska služba) u blizini",
+          "pedestrian_zone_access": "Ulazi u pješačku zonu u blizini",
+          "detour": "Obilaznice u blizini",
+          "loading_zone": "Zone za utovar i dostavu u blizini",
+          "motorway_detour": "Obilaznice za promet s autoceste u blizini (znakovi 460/455)",
+          "signal_installation": "Semaforske instalacije u blizini",
+          "traffic_signal": "Semafori u blizini"
+        },
+        "cameras": "Prometne kamere u blizini",
+        "ferry": "trajekt",
+        "acoustic": "sa zvučnim signalom",
+        "planned": "Planirana ruta, a ne obavijest o zatvaranju: zatvorene ceste navedene su u obavijestima ove kartice.",
+        "standby": "Označena samo za slučaj zatvaranja autoceste.",
+        "winter": {
+          "priority_1": "prioritet 1",
+          "priority_2": "prioritet 2",
+          "priority_3": "prioritet 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "za osobne automobile i kamione",
+            "lorries": "za kamione",
+            "cars": "za osobne automobile",
+            "cycles": "za bicikliste",
+            "all_traffic": "za bicikliste, osobne automobile i kamione",
+            "other": "vrsta prometa nije navedena"
+          },
+          "km": "dulje za {km}",
+          "min": "oko {min} min više",
+          "weight": "najviše {t} t",
+          "height": "slobodna visina {m} m",
+          "width": "preostala širina {m} m",
+          "until": "do {date}"
+        },
+        "motorwayDetour": "uputa na signalizaciju, a ne preporuka rute",
+        "split": "na raskrižjima: {j}, na pješačkim prijelazima: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "utovar i dostava",
+            "load_deliver_work": "utovar, dostava i obrtnička vozila",
+            "alternating": "naizmjence utovar i dostava te obrtnička vozila",
+            "other": "namjena nije navedena"
+          },
+          "sensorUnpublished": "sa senzorom zauzetosti čija očitanja grad ne objavljuje – nije poznato je li zona slobodna",
+          "sensorRead": "senzor je javio: {state} ({at})",
+          "state": {
+            "free": "slobodno",
+            "occupied": "zauzeto"
+          },
+          "onSite": "vrijedi signalizacija na licu mjesta"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "znak 242 pješačka zona",
+            "no_motor_vehicles": "znak 260 zabrana prometa motornim vozilima",
+            "no_entry": "znak 267 zabrana ulaska",
+            "no_cycling": "znak 254 zabrana prometa biciklima",
+            "sign_not_listed": "znak nije naveden"
+          },
+          "loading": "dostava {days} {windows}",
+          "days": {
+            "workdays": "pon–sub",
+            "daily": "svaki dan"
+          },
+          "and": " i ",
+          "onSite": "vrijedi signalizacija na licu mjesta"
+        }
+      },
+      "coaches": {
+        "title": "Međugradski autobusi i privatni vlakovi u blizini",
+        "lead": "Međugradski autobusi i privatni vlakovi u krugu od {d}",
+        "train": "Privatni vlak",
+        "coach": "Međugradski autobus",
+        "to": "za {x}",
+        "from": "s {s}",
+        "delayed": "+{n} min, očekuje se u {t}",
+        "offer": "Ovi polasci potječu iz zasebne izvedene baze podataka pod licencijom {lic}. Potpunu strojno čitljivu kopiju (CSV) na zahtjev šaljemo besplatno – kontakt: {link}."
+      },
+      "forecast": {
+        "line": "Prognoza izdavača podataka za {band}: {cls} – nije mjerenje, izdanje: {stand}",
+        "cls": {
+          "green": "obično slobodno",
+          "yellow": "obično djelomično zauzeto",
+          "red": "obično puno"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Vrijeme",

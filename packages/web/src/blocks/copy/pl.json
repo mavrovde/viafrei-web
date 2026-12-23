@@ -1555,7 +1555,153 @@
       "noneListed": "w promieniu {km} km brak zarejestrowanego ograniczenia dla ciężarówek ({who}) — to nie jest zgoda na przejazd, obowiązują znaki na miejscu",
       "direction": "kierunek {dir}"
     },
-    "badgeAttention": "Uwaga"
+    "badgeAttention": "Uwaga",
+    "city": {
+      "traffic": {
+        "title": "Stan ruchu w pobliżu",
+        "head": "Zmierzony stan ruchu w promieniu {km} km",
+        "asOf": "stan {t}",
+        "segments": "odcinki",
+        "unknown": "bez pomiaru",
+        "noFree": "Źródło nie publikuje osobno odcinków z płynnym ruchem — odcinek bez wpisu jest przejezdny albo niezmierzony.",
+        "classes": {
+          "fließender Verkehr": "płynny ruch",
+          "dichter Verkehr": "gęsty ruch",
+          "zäher Verkehr": "powolny ruch",
+          "gestauter Verkehr": "korek",
+          "normales Verkehrsaufkommen": "normalne natężenie ruchu",
+          "erhöhte Verkehrsbelastung": "zwiększone natężenie ruchu",
+          "Staugefahr": "ryzyko korka"
+        },
+        "streetClass": {
+          "motorway": "autostrada",
+          "main_road": "główna ulica",
+          "connecting_road": "ulica łącząca",
+          "residents_road": "ulica dla mieszkańców"
+        }
+      },
+      "counts": {
+        "head": "Policzony ruch w pobliżu",
+        "total": "pojazdy: {n}",
+        "heavy": "w tym pojazdy ciężkie: {n}",
+        "noTotal": "brak sumy przekroju (nie każdy kierunek policzony)",
+        "noCount": "brak bieżącego pomiaru",
+        "byDirection": "według kierunku",
+        "more": "kolejne przekroje w zasięgu: {n}",
+        "caveat": "Pomiar to liczba pojazdów na kwadrans, a nie informacja o korku czy płynnym ruchu.",
+        "usually": "zwykle",
+        "days": {
+          "workday": "dzień roboczy",
+          "saturday": "sobota",
+          "sunday_holiday": "niedziela lub święto"
+        },
+        "noValue": "brak wartości dla tej godziny",
+        "little": "za mało porównywalnych dni, by podać zwykłą wartość",
+        "old": "ostatnia zwykła wartość jest zbyt stara do porównania",
+        "share": "{p} zwykłej wartości",
+        "median": "Zwykła wartość to mediana o tej samej porze we wcześniejszych dniach tego samego rodzaju.",
+        "compass": {
+          "north": "północ",
+          "south": "południe",
+          "east": "wschód",
+          "west": "zachód",
+          "northeast": "północny wschód",
+          "northwest": "północny zachód",
+          "southeast": "południowy wschód",
+          "southwest": "południowy zachód"
+        }
+      },
+      "context": {
+        "title": "Więcej o drogach w pobliżu",
+        "head": {
+          "border_crossing": "Przejścia graniczne w pobliżu",
+          "winter_service": "Odśnieżane zimą (zimowe utrzymanie) w pobliżu",
+          "pedestrian_zone_access": "Wjazdy do strefy pieszej w pobliżu",
+          "detour": "Trasy objazdów w pobliżu",
+          "loading_zone": "Miejsca załadunku i dostaw w pobliżu",
+          "motorway_detour": "Oznakowane objazdy autostradowe w pobliżu (znaki 460/455)",
+          "signal_installation": "Sygnalizacja świetlna w pobliżu",
+          "traffic_signal": "Sygnalizatory w pobliżu"
+        },
+        "cameras": "Kamery drogowe w pobliżu",
+        "ferry": "prom",
+        "acoustic": "z sygnałem dźwiękowym",
+        "planned": "To zaplanowana trasa, a nie informacja o zamknięciu: zamknięte drogi są w komunikatach tej karty.",
+        "standby": "Oznakowana tylko na wypadek zamknięcia autostrady.",
+        "winter": {
+          "priority_1": "priorytet 1",
+          "priority_2": "priorytet 2",
+          "priority_3": "priorytet 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "dla samochodów osobowych i ciężarówek",
+            "lorries": "dla ciężarówek",
+            "cars": "dla samochodów osobowych",
+            "cycles": "dla rowerów",
+            "all_traffic": "dla rowerów, samochodów osobowych i ciężarówek",
+            "other": "rodzaj ruchu niepodany"
+          },
+          "km": "dłuższy o {km}",
+          "min": "ok. {min} min dłużej",
+          "weight": "najwyżej {t} t",
+          "height": "prześwit {m} m",
+          "width": "pozostała szerokość {m} m",
+          "until": "do {date}"
+        },
+        "motorwayDetour": "kontekst oznakowania, nie zalecana trasa",
+        "split": "na skrzyżowaniach: {j}, na przejściach dla pieszych: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "załadunek i dostawy",
+            "load_deliver_work": "załadunek, dostawy i pojazdy rzemieślników",
+            "alternating": "na zmianę załadunek i dostawy oraz pojazdy rzemieślników",
+            "other": "przeznaczenie niepodane"
+          },
+          "sensorUnpublished": "wyposażone w czujnik zajętości, którego odczytu miasto nie publikuje — nie wiadomo, czy miejsce jest wolne",
+          "sensorRead": "czujnik zgłosił: {state} ({at})",
+          "state": {
+            "free": "wolne",
+            "occupied": "zajęte"
+          },
+          "onSite": "obowiązują znaki na miejscu"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "znak 242 strefa piesza",
+            "no_motor_vehicles": "znak 260 zakaz ruchu pojazdów silnikowych",
+            "no_entry": "znak 267 zakaz wjazdu",
+            "no_cycling": "znak 254 zakaz ruchu rowerów",
+            "sign_not_listed": "znak niepodany"
+          },
+          "loading": "dostawy {days} {windows}",
+          "days": {
+            "workdays": "pon.–sob.",
+            "daily": "codziennie"
+          },
+          "and": " i ",
+          "onSite": "obowiązują znaki na miejscu"
+        }
+      },
+      "coaches": {
+        "title": "Autobusy dalekobieżne i pociągi prywatne w pobliżu",
+        "lead": "Autobusy dalekobieżne i pociągi prywatne w promieniu {d}",
+        "train": "Pociąg prywatny",
+        "coach": "Autobus dalekobieżny",
+        "to": "do {x}",
+        "from": "z {s}",
+        "delayed": "+{n} min, oczekiwany o {t}",
+        "offer": "Te odjazdy pochodzą z osobnej, pochodnej bazy danych na licencji {lic}. Pełną kopię do odczytu maszynowego (CSV) wysyłamy bezpłatnie na życzenie – kontakt: {link}."
+      },
+      "forecast": {
+        "line": "Prognoza wydawcy danych na {band}: {cls} – to nie pomiar, wydanie: {stand}",
+        "cls": {
+          "green": "zwykle wolne",
+          "yellow": "zwykle częściowo zajęte",
+          "red": "zwykle pełne"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Godzina",
