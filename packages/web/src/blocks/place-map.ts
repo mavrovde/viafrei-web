@@ -70,7 +70,8 @@ export function roadMark(lang: Lang, s: Situation, anchor: string, card: "roads"
   if (s.location === null) return null;
   const road = (s.road ?? "").trim();
   const word = whatText(lang, s);
-  return { kind: "road", card, state: rowLamp(s), at: s.location, anchor, titleHtml: `${esc(word)}${road === "" ? "" : ` ${svgNameHtml(road)}`}`, word, family: s.sourceFamily, also: familiesOfSituation(s).slice(1), read };
+  const roadHtml = road === "" ? "" : ` ${svgNameHtml(road)}`;
+  return { kind: "road", card, state: rowLamp(s), at: s.location, anchor, titleHtml: esc(word) + roadHtml, word, family: s.sourceFamily, also: familiesOfSituation(s).slice(1), read };
 }
 
 /** The order a mark is drawn and capped in (R8): a red road row, a yellow one, then every other mark. */
