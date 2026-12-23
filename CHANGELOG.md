@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.22.1](https://github.com/mavrovde/viafrei-web/compare/v0.22.0...v0.22.1) (2026-12-23)
+
+
+### Fixed
+
+* **place-cards:** the cards' fragment asks its reads with the pages' own, bounded ([#315](https://github.com/mavrovde/viafrei-web/issues/315)) ([2120f69](https://github.com/mavrovde/viafrei-web/commit/2120f69ca0c930f34daadcb45ad57aa95bc9cb32))
+
 ## [0.22.0](https://github.com/mavrovde/viafrei-web/compare/v0.21.0...v0.22.0) (2026-12-23)
 
 
