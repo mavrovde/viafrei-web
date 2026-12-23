@@ -95,7 +95,9 @@ export const OSM_PARKING_SHOWN = 5;
 /** An OpenStreetMap car park this near a listed site is that site (the main app's `OSM_TWIN_M`). */
 export { OSM_TWIN_M } from "../lib/parking-names.js";
 /** The share-alike P+R NRW database (CC BY-SA): its rows stand in a block of their own, never counted or compared with the main list's. */
-export const PR_FAMILY = "mobilithek_park_nrw_pr";
+export const PR_FAMILY = "park_nrw_pr";
+/** The API's id of the database, and the register's (`mobilithek_` before it), which an answer may name too. */
+const PR_FAMILIES: ReadonlySet<unknown> = new Set([PR_FAMILY, `mobilithek_${PR_FAMILY}`]);
 /** The disabled-badge bays' radius and rows (today's `BAY_CARD_RADIUS_M`, `BAY_CARD_ROWS`). */
 export const BAY_RADIUS_M = 1_000;
 export const BAY_ROWS = 3;
@@ -703,7 +705,7 @@ function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], empt
   // and a lorry block's ODbL lines, which stand inside their block (#1193: each register line once per card)
   const aside = new Set(arr(r.meta.around?.["roadContext"]).map((x) => (isObj(x) ? x["sourceFamily"] : null)));
   const inBlock = lorry?.inBlock ?? new Set<string>();
-  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && a.family !== PR_FAMILY && !inBlock.has(a.family) && ((emptyCreditsAll && families.size === 0 && !aside.has(a.family)) || families.has(a.family)));
+  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && !PR_FAMILIES.has(a.family) && !inBlock.has(a.family) && ((emptyCreditsAll && families.size === 0 && !aside.has(a.family)) || families.has(a.family)));
   return staleSourcesHtml(lang, r, list) + creditsOf(contextOf(lang, r), list);
 }
 
@@ -1236,7 +1238,7 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   if (r === null || !Array.isArray(r.data)) return errorCard(lang, id, title);
   const { carParks, all, shown } = parkingRowsOf(id, r, nearby);
   const rows = shown?.rows ?? [];
-  const pr = prBlock(lang, r, now, all.filter((x) => x["sourceFamily"] === PR_FAMILY), rows, shown?.ringM ?? null);
+  const pr = prBlock(lang, r, now, all.filter((x) => PR_FAMILIES.has(x["sourceFamily"])), rows, shown?.ringM ?? null);
   // OpenStreetMap's car parks in a block of their own (the city card only)
   const osm = carParks === null ? "" : osmParkingHtml(lang, carParks, [...rows, ...pr.rows], from);
   // the disabled-badge bays, a block of their own (the city card only)
@@ -1272,7 +1274,7 @@ function parkingRowsOf(id: "parking" | "lorry", r: BlockRead, nearby: BlockRead 
   const carParks = id === "parking" ? osmCarParksOf(r, nearby) : null;
   const osmHere = carParks !== null && carParks.rows.some((o) => (num(o["distanceM"]) ?? Infinity) <= PLACE_RINGS[0]);
   const all = rowsOf.filter((x) => !osmHere || (num(x["distanceM"]) ?? Infinity) <= PLACE_RINGS[0]);
-  const shown = withinRing(all.filter((x) => x["sourceFamily"] !== PR_FAMILY), PLACE_SHOWN);
+  const shown = withinRing(all.filter((x) => !PR_FAMILIES.has(x["sourceFamily"])), PLACE_SHOWN);
   return { carParks, all, shown };
 }
 
@@ -1368,7 +1370,7 @@ function prBlock(lang: Lang, r: BlockRead, now: Date, prRows: readonly Readonly<
   // the dataset's and the licence's own names, printed as names
   const names = { db: nameHtml("P+R NRW"), lic: nameHtml("CC BY-SA") };
   const adapter = `<p class="tile__licence" lang="${lang}">${fill(esc(c.sa.adapter), names)} <a href="${esc(ADAPTER_LICENCE.url)}" rel="license noopener noreferrer">${esc(ADAPTER_LICENCE.name)}</a></p>`;
-  return { html: `<div class="pcard__osm"><p class="pcard__note"><strong>${fill(esc(c.prHead), names)}</strong></p>${list(rows.map((x) => prRow(lang, x).replace(/<\/li>$/u, () => `${forecastHtml(lang, r, x, now)}</li>`)), "ride")}${creditsFor(lang, r, new Set([PR_FAMILY, ...forecastFamilies(lang, r, rows, now).map((x) => x.sourceFamily)]))}${adapter}</div>`, rows };
+  return { html: `<div class="pcard__osm"><p class="pcard__note"><strong>${fill(esc(c.prHead), names)}</strong></p>${list(rows.map((x) => prRow(lang, x).replace(/<\/li>$/u, () => `${forecastHtml(lang, r, x, now)}</li>`)), "ride")}${creditsFor(lang, r, new Set([...rows.flatMap((x) => str(x["sourceFamily"]) ?? []), ...forecastFamilies(lang, r, rows, now).map((x) => x.sourceFamily)]))}${adapter}</div>`, rows };
 }
 
 /**
