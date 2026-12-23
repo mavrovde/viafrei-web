@@ -1086,6 +1086,7 @@
       "staleTail": "ze stanem z {t} (może nieaktualnym): {n}",
       "at": "stan {t}",
       "register": "według rejestru punktów ładowania",
+      "siteData": "Dane stacji opublikowano: {t}",
       "chargerFree": "miejsce wolne według czujnika ({t})",
       "chargerOccupied": "miejsce zajęte według czujnika ({t})",
       "chargerNone": "czujnik miejsca: brak bieżącego odczytu",

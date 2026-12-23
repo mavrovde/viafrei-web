@@ -1023,6 +1023,7 @@
       "staleTail": "avec un état de {t} (peut-être plus à jour) : {n}",
       "at": "état : {t}",
       "register": "d’après le registre des points de recharge",
+      "siteData": "Données du site publiées : {t}",
       "chargerFree": "place libre selon le capteur ({t})",
       "chargerOccupied": "place occupée selon le capteur ({t})",
       "chargerNone": "capteur de la place : pas de relevé actuel",

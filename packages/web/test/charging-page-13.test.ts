@@ -90,6 +90,19 @@ describe("a charging site's page from the API", () => {
     ]);
   });
 
+  it("says when the site's data was published, once, and nothing else of the page changes, its head neither", async () => {
+    const dated = siteAnswer();
+    dated.data["sourceVersion"] = "2026-12-22T13:00:43+00:00";
+    const undated = siteAnswer();
+    undated.data["sourceVersion"] = null;
+    const [a, b] = [await page("de", { getChargingSite: () => ok(dated) }), await page("de", { getChargingSite: () => ok(undated) })];
+    const line = '<div class="evst__data">Standortdaten veröffentlicht am 22. Dezember 2026 um 14:00</div>';
+    expect(a.html.split(line)).toHaveLength(2);
+    expect(a.html.replace(line, "")).toBe(b.html);
+    const [x, y] = [energyHeadOf(a.html, "charging", SLUG), energyHeadOf(b.html, "charging", SLUG)];
+    expect([x.h1, x.title, x.description]).toEqual([y.h1, y.title, y.description]);
+  });
+
   it("writes the main app's fragment: the head, the first block, every point, the facts, the sites around, the sources", async () => {
     const { html } = await page("de");
     const head = energyHeadOf(html, "charging", SLUG);

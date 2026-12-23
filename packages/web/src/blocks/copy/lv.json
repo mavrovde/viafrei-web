@@ -1054,6 +1054,7 @@
       "staleTail": "ar statusu no {t} (var būt novecojis): {n}",
       "at": "dati uz: {t}",
       "register": "pēc uzlādes punktu reģistra",
+      "siteData": "Stacijas dati publicēti: {t}",
       "chargerFree": "vieta brīva pēc sensora ({t})",
       "chargerOccupied": "vieta aizņemta pēc sensora ({t})",
       "chargerNone": "vietas sensors: nav pašreizēja rādījuma",

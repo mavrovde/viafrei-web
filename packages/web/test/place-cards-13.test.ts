@@ -237,6 +237,14 @@ describe("the place cards from the API", () => {
     expect(all(html, ".pcard__note").map(text)).not.toContain(BLOCKS_COPY.de.place.parking.noLive);
   });
 
+  it("charging: a row says when its data was published; a row without that has no line", () => {
+    const r = snap("listChargingOptions");
+    const rows = (r.data as Record<string, unknown>[]).slice(0, 2).map((x, i) => ({ ...x, sourceFamily: "afir_beispiel", sourceVersion: i === 0 ? "2026-11-30T13:00:43Z" : null }));
+    const reads: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: blockOf({ ...r, data: rows }), nearby: null, stops: null, speed: null };
+    const html = card(renderPlaceCards("en", reads, { label: "Köln", slug: "koeln", now: NOW }), "charging");
+    expect(all(html, ".evst__data").map((x) => text(x))).toEqual(["Site data published on 30 November 2026 at 14:00"]);
+  });
+
   it("charging: a site key's rows link by their slug; a row whose slug is null stands without a link", () => {
     const r = snap("listChargingOptions");
     const rows = (r.data as Record<string, unknown>[]).slice(0, 2).map((x, i) => ({ ...x, slug: i === 0 ? "beispiel-koeln-beispielweg-1-abcdefghij" : null }));

@@ -27,7 +27,7 @@ import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
 import { creditLine, momentText } from "../home/tiles-render.js";
-import { TAGS } from "../lib/dates.js";
+import { publicationText, TAGS } from "../lib/dates.js";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { energyPath } from "../site/energy.js";
 import { motorwayExitPath, MOTORWAY_NUMBER } from "../site/motorways.js";
@@ -178,6 +178,8 @@ export type Site = {
   readonly bay: BayTally | null;
   /** `ChargingSite.sourceEnded`: the publisher ended the row's source; its last publication, when known. */
   readonly ended: { readonly lastBodyAt: Date | null } | null;
+  /** `ChargingSite.sourceVersion`: when the site's own data (not its live status) was published, as its source states it. */
+  readonly published: string | null;
 };
 /** The bay sensors beside a charger (the main app's `BayTally`): a bay with no current reading is unknown, never free. */
 export type BayTally = { readonly sensors: number; readonly free: number; readonly occupied: number; readonly unknown: number; readonly asOf: Date | null };
@@ -227,7 +229,7 @@ export function siteOf(data: unknown): Site | null {
     const types = arr(p["connectors"]).flatMap((c) => (isObj(c) && typeof c["type"] === "string" ? [c["type"]] : []));
     return { state: stateOf(av?.["state"]), at: at === null || Number.isNaN(Date.parse(at)) ? null : new Date(at), maxKw: num(p["maxPowerKw"]), plugs: connectorsOf(types), published: av !== null };
   });
-  return { id, slug: str(data["slug"]), name: str(data["name"]), operator: str(data["operator"]), lat: num(loc["lat"]), lon: num(loc["lon"]), street: str(a["street"]), number: str(a["number"]), postcode: str(a["postcode"]), city: str(a["city"]), points, family, bay: bayOf(data["bay"]), ended: endedOf(data["sourceEnded"]) };
+  return { id, slug: str(data["slug"]), name: str(data["name"]), operator: str(data["operator"]), lat: num(loc["lat"]), lon: num(loc["lon"]), street: str(a["street"]), number: str(a["number"]), postcode: str(a["postcode"]), city: str(a["city"]), points, family, bay: bayOf(data["bay"]), ended: endedOf(data["sourceEnded"]), published: str(data["sourceVersion"]) };
 }
 
 export function tallyOf(points: readonly Point[]): Tally {
@@ -373,13 +375,27 @@ function dotsHtml(t: Tally): string {
  *  2. the highest power with its class chip, the points, a chip per plug the source publishes;
  *  3. the live state: the dots and the availability words where a feed states any point's (a register row states
  *     none, and says nothing here), or an ended source's line in their place;
- *  4. only when present: the bay beside the charger and the register marker.
+ *  4. only when present: the bay beside the charger and the register marker with the register's own date;
+ *  5. only when the source states it: when the site's data was published, on a line of its own, apart from the live
+ *     status and its time (`Site.published`). It names no publisher (a collected feed's is not the operator): the
+ *     credit line does. A register row's date stands with its marker.
  */
 export function chargingBlockHtml(lang: Lang, s: Site, now: Date, where: string, page: string | null = null): string {
-  const k = BLOCKS_COPY[lang].place.charging;
-  const extra = [...(s.bay === null ? [] : [chargerBayHtml(lang, s.bay, now)]), ...(s.family === REGISTER_FAMILY ? [esc(k.register)] : [])];
+  const extra = [...(s.bay === null ? [] : [chargerBayHtml(lang, s.bay, now)]), ...(s.family === REGISTER_FAMILY ? [registerHtml(lang, s)] : [])];
   const extraLine = extra.length === 0 ? "" : `<div class="evst__extra">${extra.join(" · ")}</div>`;
-  return `${chargingHead(s, where, page)}${chargingPowerLine(lang, s)}${chargingLive(lang, s, now)}${extraLine}`;
+  return `${chargingHead(s, where, page)}${chargingPowerLine(lang, s)}${chargingLive(lang, s, now)}${extraLine}${siteDataLine(lang, s)}`;
+}
+
+/** The register marker, with the day of the register the row was read from, when stated. */
+function registerHtml(lang: Lang, s: Site): string {
+  const day = s.published === null ? null : publicationText(s.published, lang);
+  return esc(BLOCKS_COPY[lang].place.charging.register) + (day === null ? "" : ` (${esc(day)})`);
+}
+
+/** When the site's data was published; "" when the source states none or none that can be read. */
+function siteDataLine(lang: Lang, s: Site): string {
+  const t = s.published === null || s.family === REGISTER_FAMILY ? null : publicationText(s.published, lang);
+  return t === null ? "" : `<div class="evst__data">${esc(fill(BLOCKS_COPY[lang].place.charging.siteData, { t }))}</div>`;
 }
 
 /** A charging block's first line: the operator's badge, the site's own name, the address and `where`. */

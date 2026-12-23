@@ -46,7 +46,7 @@ export function autohofFuel(id: string): Record<string, unknown> | undefined {
 
 /** A charge point of a planted site: its power, its last report (`state` `ageMin` minutes old) and its plug, as the fixture had them. */
 type PlantedPoint = { readonly kw: number | null; readonly state?: "available" | "occupied" | "out_of_order"; readonly ageMin?: number; readonly plug?: "ccs2" | "type2" };
-type PlantedSite = { readonly family: string; readonly id: string; readonly name: string; readonly operator: string | null; readonly operatorKey: string | null; readonly street: string; readonly number: string; readonly city: string; readonly lat: number; readonly lon: number; readonly distanceM: number; readonly slug?: string; readonly points: readonly PlantedPoint[] };
+type PlantedSite = { readonly family: string; readonly id: string; readonly name: string; readonly operator: string | null; readonly operatorKey: string | null; readonly street: string; readonly number: string; readonly city: string; readonly lat: number; readonly lon: number; readonly distanceM: number; readonly slug?: string; /** `ChargingSite.sourceVersion`; none: null. */ readonly sourceVersion?: string; readonly points: readonly PlantedPoint[] };
 const times = (n: number, pt: PlantedPoint): readonly PlantedPoint[] => Array.from({ length: n }, () => pt);
 
 /**
@@ -59,7 +59,7 @@ const times = (n: number, pt: PlantedPoint): readonly PlantedPoint[] => Array.fr
  * (`chargingPageKeyedSlug`); the site key reads every slug (`ChargingSite.slug`: filled for a key with the scope site).
  */
 const PLANTED_CHARGING: readonly PlantedSite[] = [
-  { family: "afir_chargecloud_stat", id: "c1", slug: "rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", name: "Ladepark Köln-Deutz", operator: "RheinEnergie", operatorKey: "rheinenergie", street: "Deutz-Mülheimer Str.", number: "30", city: "Köln", lat: 50.9401, lon: 6.9752, distanceM: 900,
+  { family: "afir_chargecloud_stat", id: "c1", slug: "rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", name: "Ladepark Köln-Deutz", operator: "RheinEnergie", operatorKey: "rheinenergie", street: "Deutz-Mülheimer Str.", number: "30", city: "Köln", lat: 50.9401, lon: 6.9752, distanceM: 900, sourceVersion: "2026-10-02T12:00:43+00:00",
     points: [...times(4, { kw: 150, state: "available", ageMin: 3 }), { kw: 150, state: "occupied", ageMin: 3 }, { kw: 50 }] },
   { family: "bnetza_lsr", id: "c2", slug: "tanke-cologne-caecilienstr-yzbmbnvyvh", name: "Parkhaus Cäcilienstraße", operator: "TankE", operatorKey: "tanke", street: "Cäcilienstr.", number: "32", city: "Cologne", lat: 50.9335, lon: 6.9443, distanceM: 1700, points: times(4, { kw: 22 }) },
   { family: "afir_enbw_stat", id: "c3", slug: "enbw-koeln-venloer-str-ljxyldybyn", name: "Ladesäule Ehrenfeld", operator: "EnBW", operatorKey: "enbw", street: "Venloer Str.", number: "421", city: "Köln", lat: 50.9494, lon: 6.9157, distanceM: 3600,
@@ -102,7 +102,7 @@ function chargingSite(x: PlantedSite, lang: string, keep: (p: PlantedPoint) => b
   return {
     id: `${x.family}:${x.id}`, name: x.name, operator: x.operator, operatorKey: x.operatorKey, location: { lat: x.lat, lon: x.lon }, distanceM: x.distanceM, access: "public",
     summary: { chargePoints: pts.length, availableNow: reported.length === 0 ? null : reported.filter((p) => p.state === "available").length, maxPowerKw: kws.length === 0 ? null : Math.max(...kws) },
-    chargePoints, sourceFamily: x.family, slug: x.slug ?? null, address: { street: x.street, number: x.number, postcode: null, city: x.city }, sourceVersion: null, sourceEnded: null, bay: null, terms,
+    chargePoints, sourceFamily: x.family, slug: x.slug ?? null, address: { street: x.street, number: x.number, postcode: null, city: x.city }, sourceVersion: x.sourceVersion ?? null, sourceEnded: null, bay: null, terms,
   };
 }
 
@@ -139,7 +139,7 @@ export const ENERGY_REQUESTS: readonly { readonly template: string; readonly url
   ...["name", "operator", "location", "slug", "address", "summary", "chargePoints"].map((only) => ({ template: "/v1/charging-options/{chargingId}", url: `/v1/charging-options/${AUTOHOF_CHARGING_SLUG}`, only })),
   ...["name", "brand", "location", "slug", "address"].map((only) => ({ template: "/v1/fuel-options/{fuelId}", url: `/v1/fuel-options/${AUTOHOF_FUEL_SLUG}`, only })),
   // #1190: a planted Köln site's page, its fields over the mock's recorded site
-  ...["id", "name", "operator", "location", "slug", "address", "summary", "chargePoints", "sourceFamily"].map((only) => ({ template: "/v1/charging-options/{chargingId}", url: "/v1/charging-options/rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", only })),
+  ...["id", "name", "operator", "location", "slug", "address", "summary", "chargePoints", "sourceFamily", "sourceVersion"].map((only) => ({ template: "/v1/charging-options/{chargingId}", url: "/v1/charging-options/rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", only })),
 ];
 
 /** Every planted charging request the world answers, for the contract test: the card's read, the circle's and filtered ones. */

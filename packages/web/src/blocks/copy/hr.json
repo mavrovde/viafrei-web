@@ -1054,6 +1054,7 @@
       "staleTail": "sa stanjem od {t} (možda zastarjelo): {n}",
       "at": "stanje {t}",
       "register": "prema registru punionica",
+      "siteData": "Podaci o punionici objavljeni: {t}",
       "chargerFree": "mjesto slobodno prema senzoru ({t})",
       "chargerOccupied": "mjesto zauzeto prema senzoru ({t})",
       "chargerNone": "senzor mjesta: nema trenutačnog očitanja",

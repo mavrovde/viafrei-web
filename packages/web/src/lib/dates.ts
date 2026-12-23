@@ -35,6 +35,20 @@ export function berlinDateTime(at: Date, lang: Lang): string {
   }).format(at);
 }
 
+/**
+ * A publication as its source states it, in the page's language: a date alone as that day, a time with its zone as the
+ * Berlin moment; null for anything else (no such day, a time without a zone), so a caller never prints the raw value.
+ */
+export function publicationText(value: string, lang: Lang): string | null {
+  const [day = "", time] = value.split("T");
+  const midnight = /^\d{4}-\d{2}-\d{2}$/u.test(day) ? new Date(`${day}T00:00:00Z`) : null;
+  // a day past its month's end would roll over into the next month
+  if (midnight === null || Number.isNaN(midnight.getTime()) || midnight.toISOString().slice(0, 10) !== day) return null;
+  if (time === undefined) return calendarDay(day, lang);
+  const at = /(?:Z|[+-]\d{2}:\d{2})$/u.test(time) ? new Date(value) : null;
+  return at === null || Number.isNaN(at.getTime()) ? null : berlinDateTime(at, lang);
+}
+
 /** A calendar day (`YYYY-MM-DD`, a release date) in the page's language — no time, so no zone question. */
 export function calendarDay(day: string, lang: Lang): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error(`calendarDay: '${day}' is not YYYY-MM-DD`);

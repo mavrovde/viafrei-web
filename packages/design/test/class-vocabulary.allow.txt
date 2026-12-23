@@ -764,6 +764,7 @@ energypage--charging
 evpt
 evpts
 evst__class
+evst__data
 evst__dot
 evst__dots
 evst__extra

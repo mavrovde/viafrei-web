@@ -44,6 +44,8 @@ describe("the world's Köln charging pages", () => {
       expect(plantedCharging(x["slug"] as string, "de")?.["name"]).toBe(x["name"]);
     }
     expect(new Set(rows.map((x) => x["slug"])).size).toBe(rows.length);
+    // one site states when its data was published, the others do not: the browser runs show both
+    expect(rows.filter((x) => x["sourceVersion"] !== null).map((x) => x["name"])).toEqual(["Ladepark Köln-Deutz"]);
     expect(plantedCharging("no-such-page", "de")).toBeUndefined();
   });
 });

@@ -1022,6 +1022,7 @@
       "staleTail": "{n} mit Status von {t} (möglicherweise veraltet)",
       "at": "Stand {t}",
       "register": "laut Ladesäulenregister",
+      "siteData": "Standortdaten veröffentlicht am {t}",
       "chargerFree": "Stellplatz laut Sensor frei ({t})",
       "chargerOccupied": "Stellplatz laut Sensor belegt ({t})",
       "chargerNone": "Stellplatz-Sensor: keine aktuelle Meldung",
