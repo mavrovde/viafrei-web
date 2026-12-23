@@ -121,9 +121,8 @@ function usualText(lang: Lang, x: Obj): string {
   return fill(w.share, { p: numberFormat(TAGS[lang], { style: "percent" }).format(share / 100), u: usual });
 }
 
-/** How long was counted: "15 Minuten". */
-const minutesText = (lang: Lang, at: Interval): string =>
-  numberFormat(TAGS[lang], { style: "unit", unit: "minute", unitDisplay: "long" }).format(Math.round((at.to.getTime() - at.from.getTime()) / 60_000));
+/** How many whole minutes were counted; 0 without an interval, or for a shorter one. */
+const minutesOf = (at: Interval | null): number => (at === null ? 0 : Math.round((at.to.getTime() - at.from.getTime()) / 60_000));
 
 /** What was counted and when (the interval is the count's age): the whole cross-section, the heavy vehicles among them; or that not every direction, or nothing, is counted now. */
 function countedText(lang: Lang, x: Obj, now: Date): string {
@@ -134,7 +133,8 @@ function countedText(lang: Lang, x: Obj, now: Date): string {
   if (n === null) return `${objs(x["directions"]).some((d) => num(d["vehicles"]) !== null) ? w.noTotal : w.noCount}${when}`;
   const heavy = num(x["heavyVehicles"]);
   const vehicles = pluralWith(lang, w.total, n, { n: figure(lang, n) });
-  const during = at === null ? vehicles : fill(w.during, { v: vehicles, i: minutesText(lang, at) });
+  const minutes = minutesOf(at);
+  const during = minutes < 1 ? vehicles : pluralWith(lang, w.during, minutes, { v: vehicles, n: figure(lang, minutes) });
   const ofThem = heavy === null ? "" : `, ${pluralWith(lang, w.heavy, heavy, { n: figure(lang, heavy) })}`;
   return `${during}${ofThem}${when}`;
 }

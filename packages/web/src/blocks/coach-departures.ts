@@ -73,7 +73,7 @@ function offersHtml(lang: Lang, r: BlockRead, families: ReadonlySet<string>): st
     const text = esc(fill(BLOCKS_COPY[lang].place.city.coaches.offer, { lic: a.licence, link: "\u0000" })).replace("\u0000", () => link);
     return [`<p class="tile__licence">${text}</p>`];
   });
-  return [...new Set(lines)].join("");
+  return lines.length === 0 ? "" : `<div class="pcard__nearsrc">${[...new Set(lines)].join("")}</div>`;
 }
 
 /**

@@ -303,6 +303,8 @@ describe("the coaches and private trains (#308)", () => {
     expect(b).toContain("Stand 09:58");
     expect(b).toContain("Quelle coach_times");
     expect(b).toContain("unter der ODbL 1.0");
+    // as small as the same notice on the parking card
+    expect(words(html, "#pcard-stations .pcard__nearsrc .tile__licence")).toContain("unter der ODbL 1.0");
     expect(blockOf(html, "pcard-coaches")).toContain('href="https://example.org/offer"');
     expect(first(html, "#pcard-stations #pcard-coaches")).not.toBeNull();
   });
@@ -401,6 +403,15 @@ describe("a list's head in words", () => {
     const winter = (a.data["kinds"] as Record<string, unknown>[]).find((k) => k["kind"] === "winter_service")!;
     Object.assign(winter, { total, radiusM: 1500 });
     expect(words(await pageOf({ roadContext: ok(a) }, lang), "#pcard-context-winter_service")).toBe(head);
+  });
+  it.each([
+    ["de", 1, "in 1 Minute,"], ["ru", 1, "за 1 минуту,"], ["ru", 5, "за 5 минут,"], ["ru", 21, "за 21 минуту,"], ["uk", 1, "за 1 хвилину,"], ["uk", 3, "за 3 хвилини,"], ["pl", 1, "w 1 minutę,"], ["pl", 60, "w 60 minut,"],
+    ["cs", 1, "za 1 minutu,"], ["sk", 1, "za 1 minútu,"], ["lt", 5, "per 5 minutes,"], ["lv", 1, "1 minūtes laikā,"], ["hr", 1, "u 1 minuti,"], ["ro", 60, "în 60 de minute,"],
+  ] as const)("the time counted: %s, %i", async (lang, minutes, during) => {
+    const a = hamburgTraffic();
+    const c = (a.data["counts"] as Record<string, unknown>[])[0]!;
+    c["countedTo"] = new Date(Date.parse(String(c["countedFrom"])) + minutes * 60_000).toISOString();
+    expect(said(await pageOf({ cityTraffic: ok(a) }, lang), "pcard-city-counts")).toContain(during);
   });
   it("one vehicle, one of them heavy", async () => {
     const a = hamburgTraffic();

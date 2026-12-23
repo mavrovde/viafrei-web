@@ -1492,7 +1492,10 @@
           "one": "{n} jármű",
           "other": "{n} jármű"
         },
-        "during": "{v} {i} alatt",
+        "during": {
+          "one": "{v} {n} perc alatt",
+          "other": "{v} {n} perc alatt"
+        },
         "heavy": {
           "one": "ebből {n} nehézgépjármű",
           "other": "ebből {n} nehézgépjármű"

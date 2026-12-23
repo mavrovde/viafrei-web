@@ -1540,7 +1540,11 @@
           "few": "{n} vozila",
           "other": "{n} vozila"
         },
-        "during": "{v} u {i}",
+        "during": {
+          "one": "{v} u {n} minuti",
+          "few": "{v} u {n} minute",
+          "other": "{v} u {n} minuta"
+        },
         "heavy": {
           "one": "od toga teških: {n}",
           "few": "od toga teških: {n}",

@@ -1579,7 +1579,11 @@
           "few": "{n} transporto priemonės",
           "other": "{n} transporto priemonių"
         },
-        "during": "{v} per {i}",
+        "during": {
+          "one": "{v} per {n} minutę",
+          "few": "{v} per {n} minutes",
+          "other": "{v} per {n} minučių"
+        },
         "heavy": {
           "one": "iš jų sunkiųjų: {n}",
           "few": "iš jų sunkiųjų: {n}",

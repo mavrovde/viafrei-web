@@ -1492,7 +1492,10 @@
           "one": "{n} vehicle",
           "other": "{n} vehicles"
         },
-        "during": "{v} in {i}",
+        "during": {
+          "one": "{v} in {n} minute",
+          "other": "{v} in {n} minutes"
+        },
         "heavy": {
           "one": "{n} of them heavy",
           "other": "{n} of them heavy"

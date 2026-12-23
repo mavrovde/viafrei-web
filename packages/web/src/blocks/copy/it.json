@@ -1493,7 +1493,10 @@
           "one": "{n} veicolo",
           "other": "{n} veicoli"
         },
-        "during": "{v} in {i}",
+        "during": {
+          "one": "{v} in {n} minuto",
+          "other": "{v} in {n} minuti"
+        },
         "heavy": {
           "one": "di cui pesanti: {n}",
           "other": "di cui pesanti: {n}"

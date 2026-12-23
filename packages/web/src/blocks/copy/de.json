@@ -1492,7 +1492,10 @@
           "one": "{n} Fahrzeug",
           "other": "{n} Fahrzeuge"
         },
-        "during": "{v} in {i}",
+        "during": {
+          "one": "{v} in {n} Minute",
+          "other": "{v} in {n} Minuten"
+        },
         "heavy": {
           "one": "davon {n} schweres",
           "other": "davon {n} schwere"

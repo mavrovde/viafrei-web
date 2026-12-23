@@ -1492,7 +1492,10 @@
           "one": "{n} køretøj",
           "other": "{n} køretøjer"
         },
-        "during": "{v} på {i}",
+        "during": {
+          "one": "{v} på {n} minut",
+          "other": "{v} på {n} minutter"
+        },
         "heavy": {
           "one": "heraf tunge: {n}",
           "other": "heraf tunge: {n}"

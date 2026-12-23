@@ -1492,7 +1492,10 @@
           "one": "{n} taşıt",
           "other": "{n} taşıt"
         },
-        "during": "{i} içinde {v}",
+        "during": {
+          "one": "{n} dakika içinde {v}",
+          "other": "{n} dakika içinde {v}"
+        },
         "heavy": {
           "one": "bunların {n} tanesi ağır vasıta",
           "other": "bunların {n} tanesi ağır vasıta"

@@ -1540,7 +1540,11 @@
           "one": "{n} transportlīdzeklis",
           "other": "{n} transportlīdzekļi"
         },
-        "during": "{v} {i} laikā",
+        "during": {
+          "zero": "{v} {n} minūšu laikā",
+          "one": "{v} {n} minūtes laikā",
+          "other": "{v} {n} minūšu laikā"
+        },
         "heavy": {
           "zero": "no tiem smagie: {n}",
           "one": "no tiem smagie: {n}",

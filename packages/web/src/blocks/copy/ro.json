@@ -1540,7 +1540,11 @@
           "few": "{n} vehicule",
           "other": "{n} de vehicule"
         },
-        "during": "{v} în {i}",
+        "during": {
+          "one": "{v} în {n} minut",
+          "few": "{v} în {n} minute",
+          "other": "{v} în {n} de minute"
+        },
         "heavy": {
           "one": "dintre care {n} greu",
           "few": "dintre care {n} grele",

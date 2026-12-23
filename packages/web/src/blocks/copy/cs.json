@@ -1550,7 +1550,11 @@
           "few": "{n} vozidla",
           "other": "{n} vozidel"
         },
-        "during": "{v} za {i}",
+        "during": {
+          "one": "{v} za {n} minutu",
+          "few": "{v} za {n} minuty",
+          "other": "{v} za {n} minut"
+        },
         "heavy": {
           "one": "z toho těžká: {n}",
           "few": "z toho těžká: {n}",

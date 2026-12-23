@@ -1588,7 +1588,12 @@
           "many": "{n} pojazdów",
           "other": "{n} pojazdu"
         },
-        "during": "{v} w {i}",
+        "during": {
+          "one": "{v} w {n} minutę",
+          "few": "{v} w {n} minuty",
+          "many": "{v} w {n} minut",
+          "other": "{v} w {n} minuty"
+        },
         "heavy": {
           "one": "w tym ciężkie: {n}",
           "few": "w tym ciężkie: {n}",

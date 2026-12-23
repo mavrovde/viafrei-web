@@ -1492,7 +1492,10 @@
           "one": "{n} voertuig",
           "other": "{n} voertuigen"
         },
-        "during": "{v} in {i}",
+        "during": {
+          "one": "{v} in {n} minuut",
+          "other": "{v} in {n} minuten"
+        },
         "heavy": {
           "one": "waarvan {n} zwaar",
           "other": "waarvan {n} zware"
