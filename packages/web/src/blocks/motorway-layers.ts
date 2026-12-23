@@ -21,7 +21,7 @@ import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { Attribution } from "../home/germany-now.js";
 import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
-import { atOf, berlinWhen, contextOf, shownOccupancy, sourcesFoot, speedRowsOn, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditedFamilies, shownOccupancy, sourcesFoot, speedRowsOn, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat, pluralRules } from "../lib/intl-formats.js";
@@ -82,10 +82,10 @@ function atJunctionHtml(lang: Lang, j: LayerJunction | null): string {
   return j === null ? esc(c.along) : esc(fill(c.at, { junction: "\u0000" })).replace("\u0000", () => junctionNameHtml(lang, j.name));
 }
 
-/** The answer's credit lines for the families of the rows shown, each family once, as plain lines (no disclosure). */
+/** The answer's credit lines for the families of the rows shown, each line once (two feeds of one publisher may share one), as plain lines (no disclosure). */
 export function creditLinesFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
   const ctx = contextOf(lang, r);
-  return r.meta.attribution.filter((a, i, all) => families.has(a.family) && all.findIndex((b) => b.family === a.family) === i).map((a: Attribution) => creditLine(ctx, a)).join("");
+  return [...new Set(r.meta.attribution.filter((a, i, all) => families.has(a.family) && all.findIndex((b) => b.family === a.family) === i).map((a: Attribution) => creditLine(ctx, a)))].join("");
 }
 
 /** The answer's credit lines for the families of the rows shown, each family once, under the sources disclosure. */
@@ -346,7 +346,7 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
   const rows = ordered.map((x) => parkingRow(lang, x, rowsAll.indexOf(x), js, now));
   const alongOf = you === null ? null : new Map(keptOf(you, "parking", ordered.map(rowRef("id"))).map((k) => [k.i, k.d] as const));
   const autohof = ordered.some((x) => groupOf(str(x["kind"]), str(x["name"])) === 0) ? `<p class="motorway__note">${esc(c.parking.autohofNote)}</p>` : "";
-  const credits = ordered.length === 0 ? "" : creditsFor(lang, parking, new Set(ordered.map((x) => str(x["sourceFamily"]) ?? "")));
+  const credits = ordered.length === 0 ? "" : creditsFor(lang, parking, creditedFamilies(parking, ordered));
   const gate = sidRoadGateHtml(lang, road, ordered.filter((x) => x["termsRequired"] === true).flatMap((x) => str(x["id"]) ?? []));
   // D7 (O3, O4): the OpenStreetMap line and the § 4.6 offer when a listed site names something OpenStreetMap maps near it
   const nearCredit = ordered.some((x) => nearOf(x["nearbyAmenities"]).length > 0) ? creditsFor(lang, parking, OSM_FAMILIES) : "";
@@ -401,7 +401,8 @@ function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: "trucklounge" | "nrw_
     db === "trucklounge"
       ? `<p class="tile__licence">${fill(esc(sa.offer), { ...names, link })}</p>`
       : `<p class="tile__licence" lang="${lang}">${fill(esc(c.place.sa.adapter), names)} <a href="${esc(ADAPTER_LICENCE.url)}" rel="license noopener noreferrer">${esc(ADAPTER_LICENCE.name)}</a></p>`;
-  const families = new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
+  // Trucklounge's readings are a feed of their own, with its own ODbL line; P+R NRW's rows never carry a reading
+  const families = db === "trucklounge" ? creditedFamilies(r, rows) : new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
   return `<div class="pcard__osm pcard__sa pcard__sa--${db}"><p class="pcard__note"><strong>${fill(esc(head), names)}</strong></p>${pagedRows(lang, items, '<ul class="pcard__list">', CARD_FIRST)}${creditsFor(lang, r, families)}${licence}</div>`;
 }
 
@@ -453,16 +454,19 @@ export function stretchReadsOf(
 }
 
 /** The free lorry space today's assistant example names: a lorry park or rest area with the most free spaces, fresh. */
-export function truckSpaceOf(parking: BlockRead | null, js: readonly LayerJunction[]): { readonly name: string | null; readonly junction: LayerJunction | null; readonly free: number; readonly at: Date; readonly family: string } | null {
+export function truckSpaceOf(parking: BlockRead | null, js: readonly LayerJunction[]): { readonly name: string | null; readonly junction: LayerJunction | null; readonly free: number; readonly at: Date; readonly families: ReadonlySet<string> } | null {
   if (parking === null || parking.stale || !Array.isArray(parking.data)) return null;
   const rows = parking.data.filter(isObj).flatMap((x) => {
     const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
     const free = occ === null ? null : num(occ["free"]);
     const at = occ === null ? null : str(occ["observedAt"]);
     if (groupOf(str(x["kind"]), str(x["name"])) === 2 || free === null || free <= 0 || at === null || occ?.["state"] === "closed" || x["termsRequired"] === true) return [];
-    return [{ name: str(x["name"]), junction: nearestJunction(js, pointOf(x["location"])), free, at: new Date(at), family: str(x["sourceFamily"]) ?? "" }];
+    return [{ name: str(x["name"]), junction: nearestJunction(js, pointOf(x["location"])), free, at: new Date(at), x }];
   });
-  return [...rows].sort((a, b) => b.free - a.free)[0] ?? null;
+  const best = [...rows].sort((a, b) => b.free - a.free)[0];
+  if (best === undefined) return null;
+  const { x, ...space } = best;
+  return { ...space, families: creditedFamilies(parking, [x]) };
 }
 
 // ---------------------------------------------------------------------------
@@ -577,8 +581,8 @@ export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: Pa
 /** Today's fast charger: at least this power, kW (its `FAST_KW`). */
 export const FAST_KW = 150;
 
-/** The fast chargers today's assistant example names: how many, and the most powerful one (first in road order on a tie). */
-export function fastChargingOf(r: BlockRead | null): { readonly n: number; readonly label: string; readonly junction: LayerJunction | null; readonly maxKw: number; readonly family: string } | null {
+/** The fast chargers today's assistant example names: how many, the most powerful one (first in road order on a tie), and the sources of every site counted. */
+export function fastChargingOf(r: BlockRead | null): { readonly n: number; readonly label: string; readonly junction: LayerJunction | null; readonly maxKw: number; readonly families: ReadonlySet<string> } | null {
   if (r === null || !isObj(r.data)) return null;
   const fast = arr(r.data["sites"])
     .filter(isObj)
@@ -587,7 +591,7 @@ export function fastChargingOf(r: BlockRead | null): { readonly n: number; reado
   if (first === undefined) return null;
   const address = isObj(first["address"]) ? [str(first["address"]["street"]), str(first["address"]["city"])].filter((t) => t !== null).join(", ") : "";
   const label = str(first["name"]) ?? str(first["operator"]) ?? address;
-  return { n: fast.length, label, junction: isObj(first["junction"]) ? (first["junction"] as unknown as LayerJunction) : null, maxKw: num(first["maxPowerKw"]) ?? 0, family: str(first["sourceFamily"]) ?? "" };
+  return { n: fast.length, label, junction: isObj(first["junction"]) ? (first["junction"] as unknown as LayerJunction) : null, maxKw: num(first["maxPowerKw"]) ?? 0, families: new Set(fast.flatMap((x) => str(x["sourceFamily"]) ?? [])) };
 }
 
 // ---------------------------------------------------------------------------

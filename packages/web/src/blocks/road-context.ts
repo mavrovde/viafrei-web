@@ -1,0 +1,160 @@
+/**
+ * What the cities publish about the roads near a place, in its roads card (viafrei-web#307, `listRoadContext`): one list
+ * per kind that has entries (detour routes, signed motorway detours, winter service, loading bays, entrances of
+ * pedestrian zones, traffic lights, border crossings) and the public traffic cameras. The one place that reads this answer.
+ *
+ * A kind is shown only as what it is. A detour is a plan: a route published for works with its dates, or one signed for
+ * the case of a closure; neither says that a road is closed, and the block says so. A loading bay is never "free" without
+ * a published reading. A kind the answer does not name is not mentioned, and one this page does not know is left out.
+ */
+import { esc } from "@viafrei/design";
+import { numberFormat } from "../lib/intl-formats.js";
+import { TAGS } from "../lib/dates.js";
+import type { Lang } from "../site/pages.js";
+import { berlinWhen, instant, type BlockRead } from "./common.js";
+import { ageHtml, blockHtml, capital, credits, dayOf, failedBlock, headHtml, isObj, nameHtml, noteHtml, num, objs, radiusText, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
+import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
+import { distanceText } from "./place-fuel.js";
+
+const wordsOf = (lang: Lang) => BLOCKS_COPY[lang].place.city.context;
+type Kind = keyof (typeof BLOCKS_COPY)["de"]["place"]["city"]["context"]["head"];
+const figure = (lang: Lang, n: number): string => numberFormat(TAGS[lang], { maximumFractionDigits: 1 }).format(n);
+const sentence = (lang: Lang, t: string): string => `${capital(lang, t)}.`;
+
+/** A detour's facts: for whom, how much longer, its limits, its days. */
+function detourFacts(lang: Lang, x: Obj, facts: Obj): readonly string[] {
+  const d = wordsOf(lang).detour;
+  const positive = (k: string): number | null => ((num(facts[k]) ?? 0) > 0 ? num(facts[k]) : null);
+  const km = positive("extra_km");
+  const said = ([["min", "extra_min", "min"], ["weight", "max_weight_t", "t"], ["height", "max_height_m", "m"]] as const).flatMap(([word, fact, hole]) => {
+    const n = positive(fact);
+    return n === null ? [] : [fill(d[word], { [hole]: figure(lang, n) })];
+  });
+  const from = dayOf(lang, x["validFrom"]);
+  const to = dayOf(lang, x["validTo"]);
+  const until = to === null ? [] : [fill(d.until, { date: to })];
+  return [wordOf(d.for, str(x["variant"])) ?? d.for.other, ...(km === null ? [] : [fill(d.km, { km: distanceText(lang, km * 1000) })]), ...said, ...(from !== null && to !== null ? [`${from} – ${to}`] : until)];
+}
+
+/** A pedestrian zone's entrance: its sign, the hours of deliveries, the publisher's own words on the German page. */
+function entranceFacts(lang: Lang, x: Obj, facts: Obj): readonly string[] {
+  const e = wordsOf(lang).entrance;
+  const windows = (str(facts["loading_windows"]) ?? "").split(",").filter((w) => w !== "").map((w) => w.trim().replace("-", "–"));
+  const days = wordOf(e.days, str(facts["loading_days"])) ?? "";
+  const loading = windows.length === 0 ? [] : [fill(e.loading, { days, windows: windows.join(e.and) }).replace(/\s+/gu, " ").trim()];
+  const said = str(x["detail"]);
+  return [wordOf(e.sign, str(x["variant"])) ?? e.sign.sign_not_listed, ...loading, ...(lang === "de" && said !== null ? [`laut Herausgeber: „${said}“`] : [])];
+}
+
+/** A loading bay: its use in the page's words, its rule on the German page, what its sensor said and when. */
+function loadingFacts(lang: Lang, x: Obj, facts: Obj, now: Date): readonly string[] {
+  const l = wordsOf(lang).loading;
+  const rule = str(x["detail"]);
+  const state = wordOf(l.state, str(facts["sensor_state"]));
+  const at = instant(facts["sensor_read_at"]);
+  const read = state === null || at === null ? null : fill(l.sensorRead, { state, at: berlinWhen(lang, at, now) });
+  const sensor = facts["sensor"] === true ? [l.sensorUnpublished] : [];
+  return [...(lang === "de" && rule !== null ? [`Regel laut Herausgeber: „${rule}“`] : []), ...(read === null ? sensor : [read])];
+}
+
+/** The words after an entry's name, by its kind; none for a kind whose name says it all. */
+function factsOf(lang: Lang, kind: Kind, x: Obj, now: Date): readonly string[] {
+  const w = wordsOf(lang);
+  const facts = isObj(x["facts"]) ? x["facts"] : {};
+  const variant = str(x["variant"]);
+  const some = (t: string | null): readonly string[] => (t === null ? [] : [t]);
+  switch (kind) {
+    case "detour": return detourFacts(lang, x, facts);
+    case "pedestrian_zone_access": return entranceFacts(lang, x, facts);
+    case "loading_zone": return loadingFacts(lang, x, facts, now);
+    case "winter_service": return some(wordOf(w.winter, variant));
+    case "traffic_signal": return variant === "acoustic" ? [w.acoustic] : [];
+    case "border_crossing": return variant === "ferry" ? [w.ferry] : [];
+    default: return [];
+  }
+}
+
+/** How an entry is called: a loading bay by its use, a border crossing with both its sides, else the publisher's name. */
+function titleHtml(lang: Lang, kind: Kind, x: Obj): string {
+  const name = str(x["name"]);
+  const ref = str(x["ref"]);
+  if (kind === "loading_zone") {
+    const use = wordsOf(lang).loading.use;
+    return esc(wordOf(use, str(x["variant"])) ?? use.other);
+  }
+  // a road or route number the name does not already carry
+  const numbered = (kind === "border_crossing" || kind === "motorway_detour") && ref !== null && name?.includes(ref) !== true ? ref : null;
+  const own = [numbered, name ?? (numbered === null ? ref : null)].filter((t) => t !== null).join(" ");
+  if (kind !== "border_crossing") return own === "" ? "" : nameHtml(own);
+  const facts = isObj(x["facts"]) ? x["facts"] : {};
+  const far = str(facts["far_side"]);
+  const country = str(facts["country"]);
+  const land = country === null ? "" : ` (${country})`;
+  const side = far === null ? "" : ` – ${far}${land}`;
+  return nameHtml(`${own}${side}`);
+}
+
+function itemRow(lang: Lang, kind: Kind, x: Obj, now: Date): string {
+  const title = titleHtml(lang, kind, x);
+  const facts = factsOf(lang, kind, x, now).join("; ");
+  if (title === "") return `<li>${esc(facts === "" ? wordsOf(lang).head[kind] : facts)}${whereHtml(lang, x)}</li>`;
+  const said = facts === "" ? "" : ` (${esc(facts)})`;
+  return `<li>${title}${said}${whereHtml(lang, x)}</li>`;
+}
+
+/** A list's head: how many there are and the circle they were counted in, in words; `bare` for an answer that does not state both. */
+function headText(lang: Lang, near: Plural, bare: string, counted: Obj): string {
+  const total = num(counted["total"]);
+  const radiusM = num(counted["radiusM"]);
+  return total === null || radiusM === null ? bare : pluralWith(lang, near, total, { n: figure(lang, total), d: radiusText(lang, radiusM) });
+}
+
+/** What binds, or what the list is not, under a kind's rows. */
+function kindNotes(lang: Lang, kind: Kind, k: Obj): readonly string[] {
+  const w = wordsOf(lang);
+  const variants = isObj(k["variants"]) ? k["variants"] : {};
+  switch (kind) {
+    case "detour": return [w.planned];
+    case "motorway_detour": return [w.standby, sentence(lang, w.motorwayDetour)];
+    case "loading_zone": return [sentence(lang, w.loading.onSite)];
+    case "pedestrian_zone_access": return [sentence(lang, w.entrance.onSite)];
+    case "signal_installation": {
+      const j = num(variants["junction"]);
+      const c = num(variants["pedestrian_crossing"]);
+      return j === null || c === null ? [] : [sentence(lang, fill(w.split, { j: figure(lang, j), c: figure(lang, c) }))];
+    }
+    default: return [];
+  }
+}
+
+const familiesOf = (rows: readonly Obj[]): ReadonlySet<string> => new Set(rows.map((x) => String(x["sourceFamily"])));
+
+function kindHtml(lang: Lang, r: BlockRead, k: Obj, now: Date): string {
+  const head = wordsOf(lang).head;
+  const kind = str(k["kind"]);
+  const title = wordOf(head, kind);
+  const rows = objs(k["items"]).filter((x) => credits(r, x["sourceFamily"]));
+  if (title === null || rows.length === 0) return "";
+  const own = kind as Kind;
+  const id = `pcard-context-${own}`;
+  const body = headHtml(id, headText(lang, wordsOf(lang).near[own], title, k)) + rowsHtml(lang, rows.map((x) => itemRow(lang, own, x, now)), id) + kindNotes(lang, own, k).map(noteHtml).join("") + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  return blockHtml(lang, r, now, body, familiesOf(rows));
+}
+
+/** Where a public camera stands; the answer carries no picture, so none is promised. */
+function camerasHtml(lang: Lang, r: BlockRead, cameras: Obj, now: Date): string {
+  const rows = objs(cameras["items"]).filter((x) => credits(r, x["sourceFamily"]));
+  if (rows.length === 0) return "";
+  const id = "pcard-context-cameras";
+  const items = rows.map((x) => `<li>${nameHtml(str(x["label"]) ?? str(x["id"]) ?? "")}${whereHtml(lang, x)}</li>`);
+  const body = headHtml(id, headText(lang, wordsOf(lang).near.cameras, wordsOf(lang).cameras, cameras)) + rowsHtml(lang, items, id) + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  return blockHtml(lang, r, now, body, familiesOf(rows));
+}
+
+/** The blocks after the roads card's own rows, a kind each; "" while the API does not offer them, and where nothing is near. */
+export function roadContextHtml(lang: Lang, r: BlockRead | null | undefined, now: Date): string {
+  if (r === undefined) return "";
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["kinds"])) return failedBlock(lang, "pcard-context", wordsOf(lang).title);
+  const cameras = isObj(r.data["cameras"]) ? r.data["cameras"] : {};
+  return objs(r.data["kinds"]).map((k) => kindHtml(lang, r, k, now)).join("") + camerasHtml(lang, r, cameras, now);
+}

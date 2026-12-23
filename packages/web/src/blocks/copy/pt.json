@@ -1256,6 +1256,10 @@
       },
       "hgv": "Pesados",
       "unnamed": "local sem rua",
+      "moreTown": "Outras entradas da lista oficial, não mostradas aqui: {n}",
+      "direction": "direção {d}",
+      "stale": "dados de {year}, com mais de um ano",
+      "yearly": "segundo a estatística anual de {year}",
       "notice": "Nota de utilização (§ 23 Abs. 1c StVO): quem conduz um veículo não pode, durante a condução, operar nem utilizar qualquer dispositivo técnico ou função de aplicação que indique ou perturbe controlos de trânsito. Isto aplica-se também ao smartphone de um passageiro, se o condutor dele beneficiar (OLG Karlsruhe). As infrações custam 75 € e um ponto em Flensburg. Estas informações destinam-se apenas ao planeamento antes de iniciar a viagem ou durante uma paragem. As localizações provêm de fontes oficiais e abertas e podem estar incompletas ou desatualizadas; controlos móveis são possíveis a qualquer momento e em qualquer lugar. Respeite sempre o limite de velocidade em vigor. Não constitui aconselhamento jurídico."
     },
     "zone": {
@@ -1462,7 +1466,200 @@
       "noneListed": "nenhuma restrição a pesados registada num raio de {km} km ({who}) — isto não é uma autorização, aplica-se a sinalização no local",
       "direction": "sentido {dir}"
     },
-    "badgeAttention": "Atenção"
+    "badgeAttention": "Atenção",
+    "city": {
+      "traffic": {
+        "title": "Estado do trânsito nas proximidades",
+        "head": "Estado do trânsito medido num raio de {km} km",
+        "asOf": "dados das {t}",
+        "segments": "troços",
+        "unknown": "sem medição",
+        "noFree": "A fonte não lista os troços com trânsito fluido — um troço não listado está fluido ou não foi medido.",
+        "classes": {
+          "fließender Verkehr": "trânsito fluido",
+          "dichter Verkehr": "trânsito intenso",
+          "zäher Verkehr": "trânsito lento",
+          "gestauter Verkehr": "trânsito em fila",
+          "normales Verkehrsaufkommen": "volume de trânsito normal",
+          "erhöhte Verkehrsbelastung": "volume de trânsito elevado",
+          "Staugefahr": "risco de filas"
+        },
+        "streetClass": {
+          "motorway": "autoestrada",
+          "main_road": "via principal",
+          "connecting_road": "via de ligação",
+          "residents_road": "rua local"
+        }
+      },
+      "counts": {
+        "head": "Trânsito contado nas proximidades",
+        "total": {
+          "one": "{n} veículo",
+          "other": "{n} veículos"
+        },
+        "during": {
+          "one": "{v} em {n} minuto",
+          "other": "{v} em {n} minutos"
+        },
+        "heavy": {
+          "one": "dos quais pesados: {n}",
+          "other": "dos quais pesados: {n}"
+        },
+        "noTotal": "sem total (nem todos os sentidos contados)",
+        "noCount": "sem contagem atual",
+        "byDirection": "por sentido",
+        "more": "mais pontos de contagem no raio: {n}",
+        "caveat": "Uma contagem é um volume por quarto de hora, não uma indicação sobre filas ou trânsito fluido.",
+        "usually": "habitualmente",
+        "days": {
+          "workday": "dia útil",
+          "saturday": "sábado",
+          "sunday_holiday": "domingo ou feriado"
+        },
+        "noValue": "sem valor para esta hora",
+        "little": "poucos dias comparáveis para um valor habitual",
+        "old": "o último valor habitual é demasiado antigo para comparar",
+        "share": "{p} do habitual ({u})",
+        "median": "O habitual é a mediana à mesma hora em dias anteriores do mesmo tipo.",
+        "compass": {
+          "north": "norte",
+          "south": "sul",
+          "east": "este",
+          "west": "oeste",
+          "northeast": "nordeste",
+          "northwest": "noroeste",
+          "southeast": "sudeste",
+          "southwest": "sudoeste"
+        }
+      },
+      "context": {
+        "title": "Mais sobre as estradas nas proximidades",
+        "head": {
+          "border_crossing": "Passagens de fronteira nas proximidades",
+          "winter_service": "Manutenção de inverno das estradas nas proximidades",
+          "pedestrian_zone_access": "Acessos à zona pedonal nas proximidades",
+          "detour": "Percursos de desvio nas proximidades",
+          "loading_zone": "Zonas de cargas e descargas nas proximidades",
+          "motorway_detour": "Desvios sinalizados para o trânsito de autoestrada nas proximidades (sinais 460/455)",
+          "signal_installation": "Instalações semafóricas nas proximidades",
+          "traffic_signal": "Semáforos nas proximidades"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} passagem de fronteira num raio de {d}",
+            "other": "{n} passagens de fronteira num raio de {d}"
+          },
+          "winter_service": {
+            "one": "{n} rua com manutenção de inverno num raio de {d}",
+            "other": "{n} ruas com manutenção de inverno num raio de {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} acesso à zona pedonal num raio de {d}",
+            "other": "{n} acessos à zona pedonal num raio de {d}"
+          },
+          "detour": {
+            "one": "{n} percurso de desvio num raio de {d}",
+            "other": "{n} percursos de desvio num raio de {d}"
+          },
+          "loading_zone": {
+            "one": "{n} zona de cargas e descargas num raio de {d}",
+            "other": "{n} zonas de cargas e descargas num raio de {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} desvio sinalizado para o trânsito de autoestrada num raio de {d} (sinais 460/455)",
+            "other": "{n} desvios sinalizados para o trânsito de autoestrada num raio de {d} (sinais 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} instalação semafórica num raio de {d}",
+            "other": "{n} instalações semafóricas num raio de {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} semáforo num raio de {d}",
+            "other": "{n} semáforos num raio de {d}"
+          },
+          "cameras": {
+            "one": "{n} câmara de trânsito num raio de {d}",
+            "other": "{n} câmaras de trânsito num raio de {d}"
+          }
+        },
+        "cameras": "Câmaras de trânsito nas proximidades",
+        "ferry": "ferry",
+        "acoustic": "com sinal sonoro",
+        "planned": "Um percurso planeado, não o aviso de um corte.",
+        "standby": "Sinalizado apenas para o caso de a autoestrada estar cortada.",
+        "winter": {
+          "priority_1": "prioridade 1",
+          "priority_2": "prioridade 2",
+          "priority_3": "prioridade 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "para ligeiros e pesados",
+            "lorries": "para pesados",
+            "cars": "para ligeiros",
+            "cycles": "para bicicletas",
+            "all_traffic": "para bicicletas, ligeiros e pesados",
+            "other": "tipo de trânsito não indicado"
+          },
+          "km": "{km} mais longo",
+          "min": "cerca de {min} min a mais",
+          "weight": "no máximo {t} t",
+          "height": "altura livre {m} m",
+          "until": "até {date}"
+        },
+        "motorwayDetour": "indicação sobre a sinalização, não uma recomendação de percurso",
+        "split": "em cruzamentos: {j}, em passadeiras: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "cargas e entregas",
+            "load_deliver_work": "cargas, entregas e veículos de artífices",
+            "alternating": "cargas e entregas, e veículos de artífices, alternadamente",
+            "other": "utilização não indicada"
+          },
+          "sensorUnpublished": "com um sensor de ocupação cuja leitura a cidade não publica — não se sabe se a zona está livre",
+          "sensorRead": "o sensor comunicou: {state} ({at})",
+          "state": {
+            "free": "livre",
+            "occupied": "ocupado"
+          },
+          "onSite": "aplica-se a sinalização no local"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "sinal 242 zona pedonal",
+            "no_motor_vehicles": "sinal 260 trânsito proibido a veículos a motor",
+            "no_entry": "sinal 267 sentido proibido",
+            "no_cycling": "sinal 254 trânsito proibido a bicicletas",
+            "sign_not_listed": "nenhum sinal listado"
+          },
+          "loading": "entregas {days} {windows}",
+          "days": {
+            "workdays": "seg–sáb",
+            "daily": "todos os dias"
+          },
+          "and": " e ",
+          "onSite": "aplica-se a sinalização no local"
+        }
+      },
+      "coaches": {
+        "title": "Autocarros de longo curso e comboios de operadores privados nas proximidades",
+        "lead": "Autocarros de longo curso e comboios de operadores privados num raio de {d}",
+        "train": "Comboio de operador privado",
+        "coach": "Autocarro de longo curso",
+        "to": "para {x}",
+        "from": "de {s}",
+        "delayed": "+{n} min, previsto às {t}",
+        "offer": "Estas partidas provêm de uma base de dados derivada separada, sob {lic}. Enviamos gratuitamente, a pedido, uma cópia completa legível por máquina (CSV) – contacto: {link}."
+      },
+      "forecast": {
+        "line": "Previsão do editor dos dados para {band}: {cls} – não é uma medição, edição de {stand}",
+        "cls": {
+          "green": "habitualmente livre",
+          "yellow": "habitualmente parcialmente ocupado",
+          "red": "habitualmente cheio"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Hora",

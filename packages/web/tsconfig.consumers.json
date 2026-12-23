@@ -6,7 +6,7 @@
   // (tsconfig.json) keeps the full strict set.
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "rootDir": ".", "outDir": "build/consumers", "verbatimModuleSyntax": true, "types": ["node", "astro/client"], "noImplicitAny": false },
-  "include": ["src/**/*.ts", "src/pages/.well-known/**/*.ts", "src/**/*.json", "test/**/*.ts", "test/fixtures/api-snapshots/*.json", "e2e/**/*.ts", "scripts/**/*.ts"],
+  "include": ["src/**/*.ts", "src/pages/.well-known/**/*.ts", "src/**/*.json", "test/**/*.ts", "test/fixtures/api-snapshots/*.json", "test/fixtures/api-city-examples.json", "e2e/**/*.ts", "scripts/**/*.ts"],
   "exclude": ["dist", "build", "node_modules"],
   "references": [{ "path": "../design" }]
 }

@@ -1334,6 +1334,10 @@
       },
       "hgv": "Sunkvežimiai",
       "unnamed": "vieta be gatvės",
+      "moreTown": "Kiti oficialaus sąrašo įrašai, čia nerodomi: {n}",
+      "direction": "kryptis {d}",
+      "stale": "{year} m. duomenys, senesni nei metai",
+      "yearly": "pagal {year} m. metinę statistiką",
       "notice": "Pastaba dėl naudojimo (§ 23 Abs. 1c StVO): transporto priemonę vairuojantis asmuo važiuodamas negali valdyti ar naudoti jokio techninio prietaiso ar programėlės funkcijos, kuri rodo eismo kontrolės priemones arba joms trukdo. Tai taikoma ir keleivio išmaniajam telefonui, jei vairuotojas iš jo gauna naudos (OLG Karlsruhe). Pažeidimas kainuoja 75 € ir vieną baudos tašką Flensburge. Ši informacija skirta tik planuoti prieš kelionę arba sustojus. Vietos paimtos iš oficialių ir atvirų šaltinių ir gali būti neišsamios ar pasenusios; mobilūs patikrinimai galimi bet kada ir bet kur. Visada laikykitės galiojančio greičio apribojimo. Tai nėra teisinė konsultacija."
     },
     "zone": {
@@ -1547,7 +1551,212 @@
       "noneListed": "{km} km spinduliu ({who}) sunkvežimių ribojimų nenurodyta — tai nereiškia, kad jų nėra, galioja ženklai vietoje",
       "direction": "kryptis {dir}"
     },
-    "badgeAttention": "Dėmesio"
+    "badgeAttention": "Dėmesio",
+    "city": {
+      "traffic": {
+        "title": "Eismo būklė netoliese",
+        "head": "Išmatuota eismo būklė {km} km spinduliu",
+        "asOf": "duomenys: {t}",
+        "segments": "atkarpos",
+        "unknown": "nematuota",
+        "noFree": "Šaltinis neišvardija laisvo eismo atkarpų — atkarpa, kurios jis neišvardija, yra laisva arba nematuota.",
+        "classes": {
+          "fließender Verkehr": "laisvas eismas",
+          "dichter Verkehr": "tankus eismas",
+          "zäher Verkehr": "lėtas eismas",
+          "gestauter Verkehr": "eismas stovi",
+          "normales Verkehrsaufkommen": "įprastas eismo intensyvumas",
+          "erhöhte Verkehrsbelastung": "padidėjęs eismo krūvis",
+          "Staugefahr": "spūsties pavojus"
+        },
+        "streetClass": {
+          "motorway": "automagistralė",
+          "main_road": "pagrindinė gatvė",
+          "connecting_road": "jungiamoji gatvė",
+          "residents_road": "vietinė gatvė"
+        }
+      },
+      "counts": {
+        "head": "Suskaičiuotas eismas netoliese",
+        "total": {
+          "one": "{n} transporto priemonė",
+          "few": "{n} transporto priemonės",
+          "other": "{n} transporto priemonių"
+        },
+        "during": {
+          "one": "{v} per {n} minutę",
+          "few": "{v} per {n} minutes",
+          "other": "{v} per {n} minučių"
+        },
+        "heavy": {
+          "one": "iš jų sunkiųjų: {n}",
+          "few": "iš jų sunkiųjų: {n}",
+          "other": "iš jų sunkiųjų: {n}"
+        },
+        "noTotal": "bendros sumos nėra (ne visos kryptys suskaičiuotos)",
+        "noCount": "dabartinio skaičiavimo nėra",
+        "byDirection": "pagal kryptį",
+        "more": "kiti skaičiavimo punktai netoliese: {n}",
+        "caveat": "Skaičiavimas yra srautas per ketvirtį valandos, o ne teiginys apie spūstį ar laisvą eismą.",
+        "usually": "paprastai",
+        "days": {
+          "workday": "darbo diena",
+          "saturday": "šeštadienis",
+          "sunday_holiday": "sekmadienis ar šventinė diena"
+        },
+        "noValue": "šiai valandai vertės nėra",
+        "little": "per mažai palyginamų dienų įprastai reikšmei",
+        "old": "paskutinė įprasta reikšmė per sena palyginti",
+        "share": "{p} įprastos reikšmės ({u})",
+        "median": "Įprasta reikšmė – to paties laiko mediana ankstesnėmis tos pačios rūšies dienomis.",
+        "compass": {
+          "north": "šiaurė",
+          "south": "pietūs",
+          "east": "rytai",
+          "west": "vakarai",
+          "northeast": "šiaurės rytai",
+          "northwest": "šiaurės vakarai",
+          "southeast": "pietryčiai",
+          "southwest": "pietvakariai"
+        }
+      },
+      "context": {
+        "title": "Daugiau apie kelius netoliese",
+        "head": {
+          "border_crossing": "Pasienio perėjos netoliese",
+          "winter_service": "Kelių žiemos priežiūra netoliese",
+          "pedestrian_zone_access": "Įvažiavimai į pėsčiųjų zonas netoliese",
+          "detour": "Apvažiavimo maršrutai netoliese",
+          "loading_zone": "Pakrovimo ir pristatymo vietos netoliese",
+          "motorway_detour": "Pažymėti automagistralių apvažiavimai netoliese (ženklai 460/455)",
+          "signal_installation": "Šviesoforų įrenginiai netoliese",
+          "traffic_signal": "Šviesoforai netoliese"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} pasienio perėja {d} spinduliu",
+            "few": "{n} pasienio perėjos {d} spinduliu",
+            "other": "{n} pasienio perėjų {d} spinduliu"
+          },
+          "winter_service": {
+            "one": "{n} gatvė su žiemos priežiūra {d} spinduliu",
+            "few": "{n} gatvės su žiemos priežiūra {d} spinduliu",
+            "other": "{n} gatvių su žiemos priežiūra {d} spinduliu"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} įvažiavimas į pėsčiųjų zoną {d} spinduliu",
+            "few": "{n} įvažiavimai į pėsčiųjų zoną {d} spinduliu",
+            "other": "{n} įvažiavimų į pėsčiųjų zoną {d} spinduliu"
+          },
+          "detour": {
+            "one": "{n} apvažiavimo maršrutas {d} spinduliu",
+            "few": "{n} apvažiavimo maršrutai {d} spinduliu",
+            "other": "{n} apvažiavimo maršrutų {d} spinduliu"
+          },
+          "loading_zone": {
+            "one": "{n} pakrovimo ir pristatymo vieta {d} spinduliu",
+            "few": "{n} pakrovimo ir pristatymo vietos {d} spinduliu",
+            "other": "{n} pakrovimo ir pristatymo vietų {d} spinduliu"
+          },
+          "motorway_detour": {
+            "one": "{n} pažymėtas automagistralės apvažiavimas {d} spinduliu (ženklai 460/455)",
+            "few": "{n} pažymėti automagistralių apvažiavimai {d} spinduliu (ženklai 460/455)",
+            "other": "{n} pažymėtų automagistralių apvažiavimų {d} spinduliu (ženklai 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} šviesoforų įrenginys {d} spinduliu",
+            "few": "{n} šviesoforų įrenginiai {d} spinduliu",
+            "other": "{n} šviesoforų įrenginių {d} spinduliu"
+          },
+          "traffic_signal": {
+            "one": "{n} šviesoforas {d} spinduliu",
+            "few": "{n} šviesoforai {d} spinduliu",
+            "other": "{n} šviesoforų {d} spinduliu"
+          },
+          "cameras": {
+            "one": "{n} eismo kamera {d} spinduliu",
+            "few": "{n} eismo kameros {d} spinduliu",
+            "other": "{n} eismo kamerų {d} spinduliu"
+          }
+        },
+        "cameras": "Eismo kameros netoliese",
+        "ferry": "keltas",
+        "acoustic": "su garso signalu",
+        "planned": "Tai suplanuotas maršrutas, o ne pranešimas apie uždarymą.",
+        "standby": "Pažymėtas tik tam atvejui, jei automagistralė uždaryta.",
+        "winter": {
+          "priority_1": "1 prioritetas",
+          "priority_2": "2 prioritetas",
+          "priority_3": "3 prioritetas"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "lengviesiems automobiliams ir sunkvežimiams",
+            "lorries": "sunkvežimiams",
+            "cars": "lengviesiems automobiliams",
+            "cycles": "dviratininkams",
+            "all_traffic": "dviratininkams, lengviesiems automobiliams ir sunkvežimiams",
+            "other": "eismas nenurodytas"
+          },
+          "km": "ilgesnis {km}",
+          "min": "apie {min} min. ilgiau",
+          "weight": "ne daugiau kaip {t} t",
+          "height": "pravažiavimo aukštis {m} m",
+          "until": "iki {date}"
+        },
+        "motorwayDetour": "ženklinimo kontekstas, o ne maršruto rekomendacija",
+        "split": "sankryžose: {j}, pėsčiųjų perėjose: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "pakrovimas ir pristatymas",
+            "load_deliver_work": "pakrovimas, pristatymas ir amatininkų transporto priemonės",
+            "alternating": "pakrovimas ir pristatymas bei amatininkų transporto priemonės pakaitomis",
+            "other": "paskirtis nenurodyta"
+          },
+          "sensorUnpublished": "įrengtas užimtumo jutiklis, kurio rodmenų miestas neskelbia — ar vieta laisva, nežinoma",
+          "sensorRead": "jutiklis pranešė: {state} ({at})",
+          "state": {
+            "free": "laisva",
+            "occupied": "užimta"
+          },
+          "onSite": "galioja ženklai vietoje"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "ženklas 242 pėsčiųjų zona",
+            "no_motor_vehicles": "ženklas 260 motorinėms transporto priemonėms draudžiama",
+            "no_entry": "ženklas 267 įvažiuoti draudžiama",
+            "no_cycling": "ženklas 254 dviračiams draudžiama",
+            "sign_not_listed": "ženklas nenurodytas"
+          },
+          "loading": "pristatymas {days} {windows}",
+          "days": {
+            "workdays": "Pr–Š",
+            "daily": "kasdien"
+          },
+          "and": " ir ",
+          "onSite": "galioja ženklai vietoje"
+        }
+      },
+      "coaches": {
+        "title": "Tarpmiestiniai autobusai ir privatūs traukiniai netoliese",
+        "lead": "Tarpmiestiniai autobusai ir privatūs traukiniai {d} spinduliu",
+        "train": "Privatus traukinys",
+        "coach": "Tarpmiestinis autobusas",
+        "to": "į {x}",
+        "from": "iš {s}",
+        "delayed": "+{n} min., numatoma {t}",
+        "offer": "Šie išvykimai paimti iš atskiros išvestinės duomenų bazės pagal {lic}. Visą kompiuterio skaitomą kopiją (CSV) nemokamai atsiunčiame paprašius – kontaktai: {link}."
+      },
+      "forecast": {
+        "line": "Duomenų skelbėjo prognozė {band}: {cls} – ne matavimas, leidimas: {stand}",
+        "cls": {
+          "green": "paprastai laisva",
+          "yellow": "paprastai iš dalies užimta",
+          "red": "paprastai pilna"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Laikas",

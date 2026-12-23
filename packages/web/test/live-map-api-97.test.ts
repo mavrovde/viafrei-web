@@ -7,6 +7,7 @@
  * features replaced by a few hand-made ones (A1 through North Rhine-Westphalia, A9 through Bavaria), so a test can
  * say which road is in which frame.
  */
+import { alteredLineOf } from "../src/site/summary-credit.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
@@ -15,7 +16,6 @@ import { VG2500, VG2500_CREDIT_DE } from "../src/generated/vg2500.js";
 import { VG2500_KREISE } from "../src/generated/vg2500-kreise.js";
 import {
   LAYER_KEYS,
-  alteredLineOf,
   RAIL_INFRAGO_CREDIT_DE,
   STATE_LIVE_MAP_ID,
   drawnAs,

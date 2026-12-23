@@ -13,7 +13,8 @@
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import { readPlacePunctuality } from "../blocks/place-punctuality.js";
-import { namedPointOf, PLACE_CARDS_BUNDLE, placeCardsArea, placeChargingFilter, placeChargingReads, type PlaceOutside, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
+import { readTownSpeed } from "../blocks/speed-town.js";
+import { namedPointOf, PLACE_CARDS_BUNDLE, placeCardsArea, placeChargingFilter, placeChargingReads, type PlaceOutside, placeCardsNow, readPlaceCards, speedCellAt, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { contextOf, creditsOf, readBlock } from "../blocks/common.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
@@ -93,9 +94,12 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   const filter = chargingFilterOf(new URLSearchParams(o.ev ?? ""));
   // the region lead's two reads start with the cards' and share their deadline; a failed one leaves the lead out or says so
   const punctRead = typeof key === "string" ? readPlacePunctuality(o.cache, lang, key.slice("ags:".length), left) : Promise.resolve(undefined);
-  const [cardReads, zone, ev, punct] = await Promise.all([cards, zoneRead, placeChargingReads(o.cache, lang, at, filter, left), punctRead]);
+  // the municipality's speed-check list by street, which the API gives by its key only: one read more, held an hour, and
+  // waited for a short time of its own (`PLACE_SPEED_TOWN_WAIT_MS`)
+  const speedTownRead = typeof key === "string" ? readTownSpeed(o.cache, lang, speedCellAt(at), key.slice("ags:".length), left) : Promise.resolve(undefined);
+  const [cardReads, zone, ev, punct, speedTown] = await Promise.all([cards, zoneRead, placeChargingReads(o.cache, lang, at, filter, left), punctRead, speedTownRead]);
   const chargingFilter = placeChargingFilter(filter, cardReads.charging, ev);
-  const reads = { ...cardReads, zone, ...(punct ?? {}) };
+  const reads = { ...cardReads, zone, ...(punct ?? {}), ...(speedTown === undefined ? {} : { speedTown }) };
   const stations = await stationLinksOf(o.cache, reads.stops, Math.max(1, endsAt - Date.now()));
   const now = o.now?.() ?? new Date();
   const asks = answers === null ? EMPTY_ASKS : await withDeadline(answers, o.asksMs ?? PLACE_ASKS_SSR_MS, EMPTY_ASKS);

@@ -372,8 +372,9 @@ describe("parking and charging: today's card", () => {
     // SYNTHETIC: only the rows past the open three carry the occupancy family
     const r = block("listParkingOptions", rows.map((x, i) => (i < STATION_AROUND_ROWS ? x : { ...x, sourceFamily: "park_koeln_dyn" })));
     const foot = (h: string): string => text(one(all(h, "section.stlive__around")[0] ?? h, ".pcard__foot"));
+    // a row without a count states nothing of the occupancy family
     expect(foot(html({ parking: r }))).toContain("Parkhaus-Belegung: Stadt Köln via Mobilithek");
-    expect(foot(html({ parking: block("listParkingOptions", rows.slice(0, STATION_AROUND_ROWS)) }))).not.toContain("Parkhaus-Belegung");
+    expect(foot(html({ parking: block("listParkingOptions", rows.slice(0, STATION_AROUND_ROWS).map((x) => ({ ...x, occupancy: null }))) }))).not.toContain("Parkhaus-Belegung");
   });
 
   it("a half with nothing within 500 m says so; a half not read says the place card's error, never 'none'; both empty, no card", () => {

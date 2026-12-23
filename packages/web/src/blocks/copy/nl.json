@@ -1255,6 +1255,10 @@
       },
       "hgv": "Vrachtwagens",
       "unnamed": "plaats zonder straat",
+      "moreTown": "Overige vermeldingen van de officiële lijst, hier niet getoond: {n}",
+      "direction": "richting {d}",
+      "stale": "gegevens uit {year}, ouder dan een jaar",
+      "yearly": "volgens de jaarstatistiek van {year}",
       "notice": "Gebruiksinstructie (§ 23 Abs. 1c StVO): wie een voertuig bestuurt, mag tijdens het rijden geen technisch apparaat en geen app-functie bedienen of gebruiken die verkeerscontroles weergeeft of verstoort. Dit geldt ook voor de smartphone van een passagier als de bestuurder daarvan profiteert (OLG Karlsruhe). Overtredingen kosten 75 € en één punt in Flensburg. Deze gegevens zijn uitsluitend bedoeld voor planning vóór vertrek of tijdens een stop. De locaties komen uit officiële en open bronnen en kunnen onvolledig of verouderd zijn; mobiele controles zijn altijd en overal mogelijk. Houd u altijd aan de geldende maximumsnelheid. Geen juridisch advies."
     },
     "zone": {
@@ -1461,7 +1465,200 @@
       "noneListed": "binnen {km} km geen beperking voor vrachtwagens vermeld ({who}) — dit is geen vrijgave, de bebording ter plaatse geldt",
       "direction": "richting {dir}"
     },
-    "badgeAttention": "Let op"
+    "badgeAttention": "Let op",
+    "city": {
+      "traffic": {
+        "title": "Verkeerssituatie in de buurt",
+        "head": "Gemeten verkeerssituatie binnen {km} km",
+        "asOf": "stand {t}",
+        "segments": "trajecten",
+        "unknown": "niet gemeten",
+        "noFree": "De bron vermeldt geen vrij doorstromende trajecten — een traject zonder vermelding stroomt door of is niet gemeten.",
+        "classes": {
+          "fließender Verkehr": "doorstromend verkeer",
+          "dichter Verkehr": "druk verkeer",
+          "zäher Verkehr": "langzaam rijdend verkeer",
+          "gestauter Verkehr": "stilstaand verkeer",
+          "normales Verkehrsaufkommen": "normale verkeersdrukte",
+          "erhöhte Verkehrsbelastung": "verhoogde verkeersdrukte",
+          "Staugefahr": "kans op file"
+        },
+        "streetClass": {
+          "motorway": "snelweg",
+          "main_road": "hoofdverkeersweg",
+          "connecting_road": "verbindingsweg",
+          "residents_road": "woonstraat"
+        }
+      },
+      "counts": {
+        "head": "Geteld verkeer in de buurt",
+        "total": {
+          "one": "{n} voertuig",
+          "other": "{n} voertuigen"
+        },
+        "during": {
+          "one": "{v} in {n} minuut",
+          "other": "{v} in {n} minuten"
+        },
+        "heavy": {
+          "one": "waarvan {n} zwaar",
+          "other": "waarvan {n} zware"
+        },
+        "noTotal": "geen totaal (niet elke richting geteld)",
+        "noCount": "geen actuele telling",
+        "byDirection": "per richting",
+        "more": "meer telpunten in de buurt: {n}",
+        "caveat": "Een telling is een hoeveelheid per kwartier, geen uitspraak over file of vrije doorstroming.",
+        "usually": "doorgaans",
+        "days": {
+          "workday": "werkdag",
+          "saturday": "zaterdag",
+          "sunday_holiday": "zondag of feestdag"
+        },
+        "noValue": "geen waarde voor dit uur",
+        "little": "te weinig vergelijkbare dagen voor een gebruikelijke waarde",
+        "old": "de laatste gebruikelijke waarde is te oud om te vergelijken",
+        "share": "{p} van het gebruikelijke ({u})",
+        "median": "Gebruikelijk is de mediaan op hetzelfde tijdstip op eerdere dagen van dezelfde soort.",
+        "compass": {
+          "north": "noord",
+          "south": "zuid",
+          "east": "oost",
+          "west": "west",
+          "northeast": "noordoost",
+          "northwest": "noordwest",
+          "southeast": "zuidoost",
+          "southwest": "zuidwest"
+        }
+      },
+      "context": {
+        "title": "Meer over de wegen in de buurt",
+        "head": {
+          "border_crossing": "Grensovergangen in de buurt",
+          "winter_service": "Gladheidsbestrijding in de buurt",
+          "pedestrian_zone_access": "Toegangen tot het voetgangersgebied in de buurt",
+          "detour": "Omleidingsroutes in de buurt",
+          "loading_zone": "Laad- en loszones in de buurt",
+          "motorway_detour": "Bewegwijzerde omleidingen voor snelwegverkeer in de buurt (borden 460/455)",
+          "signal_installation": "Verkeersregelinstallaties in de buurt",
+          "traffic_signal": "Verkeerslichten in de buurt"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} grensovergang binnen {d}",
+            "other": "{n} grensovergangen binnen {d}"
+          },
+          "winter_service": {
+            "one": "{n} straat met gladheidsbestrijding binnen {d}",
+            "other": "{n} straten met gladheidsbestrijding binnen {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} toegang tot het voetgangersgebied binnen {d}",
+            "other": "{n} toegangen tot het voetgangersgebied binnen {d}"
+          },
+          "detour": {
+            "one": "{n} omleidingsroute binnen {d}",
+            "other": "{n} omleidingsroutes binnen {d}"
+          },
+          "loading_zone": {
+            "one": "{n} laad- en loszone binnen {d}",
+            "other": "{n} laad- en loszones binnen {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} bewegwijzerde omleiding voor snelwegverkeer binnen {d} (borden 460/455)",
+            "other": "{n} bewegwijzerde omleidingen voor snelwegverkeer binnen {d} (borden 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} verkeersregelinstallatie binnen {d}",
+            "other": "{n} verkeersregelinstallaties binnen {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} verkeerslicht binnen {d}",
+            "other": "{n} verkeerslichten binnen {d}"
+          },
+          "cameras": {
+            "one": "{n} verkeerscamera binnen {d}",
+            "other": "{n} verkeerscamera’s binnen {d}"
+          }
+        },
+        "cameras": "Verkeerscamera’s in de buurt",
+        "ferry": "veerboot",
+        "acoustic": "met geluidssignaal",
+        "planned": "Een geplande route, geen melding van een afsluiting.",
+        "standby": "Alleen bewegwijzerd voor het geval dat de snelweg is afgesloten.",
+        "winter": {
+          "priority_1": "prioriteit 1",
+          "priority_2": "prioriteit 2",
+          "priority_3": "prioriteit 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "voor auto’s en vrachtwagens",
+            "lorries": "voor vrachtwagens",
+            "cars": "voor auto’s",
+            "cycles": "voor fietsers",
+            "all_traffic": "voor fietsers, auto’s en vrachtwagens",
+            "other": "verkeerssoort niet opgegeven"
+          },
+          "km": "{km} langer",
+          "min": "ongeveer {min} min langer",
+          "weight": "hoogstens {t} t",
+          "height": "doorrijhoogte {m} m",
+          "until": "tot {date}"
+        },
+        "motorwayDetour": "aanwijzing over de bewegwijzering, geen routeadvies",
+        "split": "op kruispunten: {j}, bij oversteekplaatsen: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "laden en lossen",
+            "load_deliver_work": "laden, lossen en vakmensen",
+            "alternating": "afwisselend laden en lossen, en vakmensen",
+            "other": "gebruik niet opgegeven"
+          },
+          "sensorUnpublished": "uitgerust met een bezettingssensor waarvan de stad de meting niet publiceert — of de zone vrij is, is niet bekend",
+          "sensorRead": "sensor meldde {state} ({at})",
+          "state": {
+            "free": "vrij",
+            "occupied": "bezet"
+          },
+          "onSite": "de bebording ter plaatse geldt"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "bord 242 voetgangersgebied",
+            "no_motor_vehicles": "bord 260 verbod voor motorvoertuigen",
+            "no_entry": "bord 267 inrijden verboden",
+            "no_cycling": "bord 254 verbod voor fietsers",
+            "sign_not_listed": "geen bord vermeld"
+          },
+          "loading": "bevoorrading {days} {windows}",
+          "days": {
+            "workdays": "ma–za",
+            "daily": "dagelijks"
+          },
+          "and": " en ",
+          "onSite": "de bebording ter plaatse geldt"
+        }
+      },
+      "coaches": {
+        "title": "Langeafstandsbussen en particuliere treinen in de buurt",
+        "lead": "Langeafstandsbussen en particuliere treinen binnen {d}",
+        "train": "Particuliere trein",
+        "coach": "Langeafstandsbus",
+        "to": "naar {x}",
+        "from": "vanaf {s}",
+        "delayed": "+{n} min, verwacht om {t}",
+        "offer": "Deze vertrektijden komen uit een aparte afgeleide databank onder {lic}. Een volledige machineleesbare kopie (CSV) sturen we op verzoek gratis – contact: {link}."
+      },
+      "forecast": {
+        "line": "Verwachting van de uitgever voor {band}: {cls} – geen meting, uitgave van {stand}",
+        "cls": {
+          "green": "meestal vrij",
+          "yellow": "meestal deels bezet",
+          "red": "meestal vol"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Tijd",

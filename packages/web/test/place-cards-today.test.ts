@@ -85,7 +85,7 @@ describe("the weather card: today's DWD road-surface forecast on every day", () 
     const lines = all(rwOf(card), "ul.pcard__list li").map(text);
     expect(lines).toEqual(["Nah (Brücke, 900 m) · bis 2. Dez., 19:45 keine Glätte-Klasse prognostiziert", `Fern (freie Strecke) · Glätte-Klasse prognostiziert ab 22:00: ${rw.clsNone}, Fahrbahn −0,4 °C`]);
     expect(card).toContain(rw.slipNote);
-    expect(card).toContain("Quelle: Deutscher Wetterdienst</");
+    expect(card).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst</");
   });
 
   it("no forecast to show: no hour to come, a run older than a day, or none read — the card stands only for a warning", () => {
@@ -181,6 +181,17 @@ describe("P+R NRW's share-alike rows: a block of their own, never counted or com
     expect(block).toContain("P+R NRW: NRW.Mobidrom via Mobilithek");
     // the card's own credits never name the share-alike database
     expect(card.replace(block, "")).not.toContain("P+R NRW: NRW.Mobidrom");
+  });
+
+  it.each(["park_nrw_pr", "mobilithek_park_nrw_pr"])("the API's id and the register's (%s): the block stands with its rows and the source's recorded credit line, once", (family) => {
+    const line = (snapshotOf<Env>("listSources")!.meta.attribution).find((a) => a.family === "park_nrw_pr")!;
+    const r = read("listParkingOptions", [row("P+R Deutz", 700, family), row("Parkhaus Messe", 300, "park_nrw_parken"), row("P+R Mülheim", 1200, family)], { attribution: [...meta.attribution, { ...line, family }] });
+    const card = cardIn(pageOf({ parking: r }), "parking");
+    const block = blockOf(card);
+    expect(all(block, "li").map((li) => text(li).split(" · ")[1])).toEqual(["P+R Deutz", "P+R Mülheim"]);
+    expect(text(all(card, "ul.pcard__list")[0]!)).not.toContain("P+R");
+    expect(block).toContain("P+R NRW: NRW.Mobidrom via Mobilithek, Datensatz „Gebündelte Daten Park+Ride NRW“, CC BY-SA, bearbeitet");
+    expect(card.split("NRW.Mobidrom via Mobilithek, Datensatz „Geb")).toHaveLength(2);
   });
 
   it("no operator's row: the nearest P+R row's ring; none inside any ring: no block", () => {

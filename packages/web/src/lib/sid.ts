@@ -34,7 +34,7 @@ import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { SETTINGS } from "./settings.js";
 import type { ApiCache } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, contextOf, creditsOf, readBlock, type BlockRead } from "../blocks/common.js";
+import { berlinWhen, contextOf, creditsOf, familiesOfRow, readBlock, type BlockRead } from "../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { lorryReportRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 import { cappedBody } from "./capped-body.js";
@@ -186,9 +186,7 @@ export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string
 
 /** The purpose notes the answer states for the families of `rows` (`meta.notesByFamily`, verbatim); none from an API that states none. */
 function purposeNotesOf(r: BlockRead, rows: readonly Readonly<Record<string, unknown>>[]): string[] {
-  const also = (x: Readonly<Record<string, unknown>>): readonly unknown[] => (Array.isArray(x["alsoSourceFamilies"]) ? (x["alsoSourceFamilies"] as readonly unknown[]) : []);
-  const families = new Set(rows.flatMap((x): unknown[] => [x["sourceFamily"], ...also(x)]).filter((f): f is string => typeof f === "string"));
-  return [...families].flatMap((f) => r.meta.notesByFamily[f]?.purpose ?? []);
+  return [...new Set(rows.flatMap(familiesOfRow))].flatMap((f) => r.meta.notesByFamily[f]?.purpose ?? []);
 }
 
 export type SidOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
@@ -211,7 +209,8 @@ export async function sidRoute(req: Request, o: SidOptions): Promise<Response> {
   if (r === null || !Array.isArray(r.data)) return refuse(502);
   const asked = new Set(f.ids);
   const rows = r.data.filter(isObj).filter((x) => asked.has(String(x["id"])) && x["termsRequired"] !== true);
-  const families = new Set(rows.map((x) => x["sourceFamily"]));
+  // the sources the rows name, none guessed: the figures' one line (#54 AC3), and the list's a site itself comes from
+  const families = new Set(rows.flatMap(familiesOfRow));
   const credits = creditsOf(contextOf(f.lang, r), r.meta.attribution.filter((a) => families.has(a.family)));
   return new Response(sidFiguresHtml(f.lang, rows, credits, new Date(), purposeNotesOf(r, rows)), { status: 200, headers: { ...SID_HEADERS } });
 }

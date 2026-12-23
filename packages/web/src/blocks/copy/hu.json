@@ -1255,6 +1255,10 @@
       },
       "hgv": "Tehergépjármű",
       "unnamed": "utca nélküli hely",
+      "moreTown": "A hivatalos lista további, itt nem szereplő bejegyzései: {n}",
+      "direction": "irány {d}",
+      "stale": "{year}. évi adat, egy évnél régebbi",
+      "yearly": "a {year}. évi statisztika szerint",
       "notice": "Használati tudnivaló (§ 23 Abs. 1c StVO): aki járművet vezet, vezetés közben nem működtethet és nem használhat olyan technikai eszközt vagy alkalmazásfunkciót, amely a közlekedési ellenőrzéseket jelzi vagy zavarja. Ez az utas okostelefonjára is vonatkozik, ha abból a vezető hasznot húz (OLG Karlsruhe). A szabálysértés 75 €-ba és egy flensburgi pontba kerül. Ezek az adatok kizárólag az indulás előtti vagy megállás közbeni tervezésre szolgálnak. A helyszínek hivatalos és nyílt forrásokból származnak, hiányosak vagy elavultak lehetnek; mobil ellenőrzés bármikor és bárhol lehetséges. Mindig tartsa be az érvényes sebességkorlátozást. Nem minősül jogi tanácsadásnak."
     },
     "zone": {
@@ -1461,7 +1465,200 @@
       "noneListed": "{km} km-en belül nincs nyilvántartott tehergépjármű-korlátozás ({who}) — ez nem jelent veszélyelhárítást, a helyszíni táblák érvényesek",
       "direction": "irány: {dir}"
     },
-    "badgeAttention": "Figyelem"
+    "badgeAttention": "Figyelem",
+    "city": {
+      "traffic": {
+        "title": "Forgalmi állapot a közelben",
+        "head": "Mért forgalmi állapot {km} km-en belül",
+        "asOf": "állapot: {t}",
+        "segments": "szakaszok",
+        "unknown": "nem mért",
+        "noFree": "A forrás nem sorolja fel a szabadon folyó szakaszokat — egy fel nem sorolt szakasz folyamatos vagy nem mért.",
+        "classes": {
+          "fließender Verkehr": "folyamatos forgalom",
+          "dichter Verkehr": "sűrű forgalom",
+          "zäher Verkehr": "lassú forgalom",
+          "gestauter Verkehr": "torlódó forgalom",
+          "normales Verkehrsaufkommen": "szokásos forgalom",
+          "erhöhte Verkehrsbelastung": "megnövekedett forgalmi terhelés",
+          "Staugefahr": "dugóveszély"
+        },
+        "streetClass": {
+          "motorway": "autópálya",
+          "main_road": "főútvonal",
+          "connecting_road": "összekötő út",
+          "residents_road": "lakóutca"
+        }
+      },
+      "counts": {
+        "head": "Számlált forgalom a közelben",
+        "total": {
+          "one": "{n} jármű",
+          "other": "{n} jármű"
+        },
+        "during": {
+          "one": "{v} {n} perc alatt",
+          "other": "{v} {n} perc alatt"
+        },
+        "heavy": {
+          "one": "ebből {n} nehézgépjármű",
+          "other": "ebből {n} nehézgépjármű"
+        },
+        "noTotal": "nincs összesítés (nem minden irányt számoltak)",
+        "noCount": "nincs aktuális számlálás",
+        "byDirection": "irányonként",
+        "more": "további számlálóhelyek a közelben: {n}",
+        "caveat": "A számlálás negyedóránkénti forgalomnagyság, nem állítás dugóról vagy szabad forgalomról.",
+        "usually": "általában",
+        "days": {
+          "workday": "munkanap",
+          "saturday": "szombat",
+          "sunday_holiday": "vasárnap vagy ünnepnap"
+        },
+        "noValue": "erre az órára nincs érték",
+        "little": "túl kevés összehasonlítható nap a szokásos értékhez",
+        "old": "az utolsó szokásos érték túl régi az összehasonlításhoz",
+        "share": "a szokásos érték {p}-a ({u})",
+        "median": "A szokásos érték az azonos időpont mediánja a korábbi, azonos típusú napokon.",
+        "compass": {
+          "north": "észak",
+          "south": "dél",
+          "east": "kelet",
+          "west": "nyugat",
+          "northeast": "északkelet",
+          "northwest": "északnyugat",
+          "southeast": "délkelet",
+          "southwest": "délnyugat"
+        }
+      },
+      "context": {
+        "title": "További adatok a közeli utakról",
+        "head": {
+          "border_crossing": "Határátkelők a közelben",
+          "winter_service": "Téli útüzemeltetés a közelben",
+          "pedestrian_zone_access": "Sétálóutca-bejáratok a közelben",
+          "detour": "Terelőútvonalak a közelben",
+          "loading_zone": "Rakodó- és áruszállítási helyek a közelben",
+          "motorway_detour": "Kitáblázott autópálya-terelőutak a közelben (460/455 tábla)",
+          "signal_installation": "Jelzőlámpás berendezések a közelben",
+          "traffic_signal": "Jelzőlámpák a közelben"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} határátkelő {d} körzetben",
+            "other": "{n} határátkelő {d} körzetben"
+          },
+          "winter_service": {
+            "one": "{n} utca téli üzemeltetéssel {d} körzetben",
+            "other": "{n} utca téli üzemeltetéssel {d} körzetben"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} sétálóutca-bejárat {d} körzetben",
+            "other": "{n} sétálóutca-bejárat {d} körzetben"
+          },
+          "detour": {
+            "one": "{n} terelőútvonal {d} körzetben",
+            "other": "{n} terelőútvonal {d} körzetben"
+          },
+          "loading_zone": {
+            "one": "{n} rakodó- és áruszállítási hely {d} körzetben",
+            "other": "{n} rakodó- és áruszállítási hely {d} körzetben"
+          },
+          "motorway_detour": {
+            "one": "{n} kitáblázott autópálya-terelőút {d} körzetben (460/455 tábla)",
+            "other": "{n} kitáblázott autópálya-terelőút {d} körzetben (460/455 tábla)"
+          },
+          "signal_installation": {
+            "one": "{n} jelzőlámpás berendezés {d} körzetben",
+            "other": "{n} jelzőlámpás berendezés {d} körzetben"
+          },
+          "traffic_signal": {
+            "one": "{n} jelzőlámpa {d} körzetben",
+            "other": "{n} jelzőlámpa {d} körzetben"
+          },
+          "cameras": {
+            "one": "{n} forgalmi kamera {d} körzetben",
+            "other": "{n} forgalmi kamera {d} körzetben"
+          }
+        },
+        "cameras": "Forgalmi kamerák a közelben",
+        "ferry": "komp",
+        "acoustic": "hangjelzéssel",
+        "planned": "Tervezett útvonal, nem lezárásról szóló hír.",
+        "standby": "Csak az autópálya lezárása esetére kitáblázva.",
+        "winter": {
+          "priority_1": "1. prioritás",
+          "priority_2": "2. prioritás",
+          "priority_3": "3. prioritás"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "személyautóknak és tehergépjárműveknek",
+            "lorries": "tehergépjárműveknek",
+            "cars": "személyautóknak",
+            "cycles": "kerékpárosoknak",
+            "all_traffic": "kerékpárosoknak, személyautóknak és tehergépjárműveknek",
+            "other": "forgalom nincs megadva"
+          },
+          "km": "{km}-rel hosszabb",
+          "min": "kb. {min} perccel több",
+          "weight": "legfeljebb {t} t",
+          "height": "szabad magasság {m} m",
+          "until": "eddig: {date}"
+        },
+        "motorwayDetour": "táblázási összefüggés, nem útvonalajánlás",
+        "split": "csomópontokban: {j}, gyalogátkelőknél: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "rakodás és áruszállítás",
+            "load_deliver_work": "rakodás, áruszállítás és szakipari járművek",
+            "alternating": "felváltva rakodás és áruszállítás, valamint szakipari járművek",
+            "other": "használat nincs megadva"
+          },
+          "sensorUnpublished": "foglaltságérzékelővel felszerelve, amelynek adatát a város nem teszi közzé — nem ismert, szabad-e a hely",
+          "sensorRead": "az érzékelő jelentése: {state} ({at})",
+          "state": {
+            "free": "szabad",
+            "occupied": "foglalt"
+          },
+          "onSite": "a helyszíni táblák érvényesek"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "242. tábla: gyalogos övezet",
+            "no_motor_vehicles": "260. tábla: gépjárművel behajtani tilos",
+            "no_entry": "267. tábla: behajtani tilos",
+            "no_cycling": "254. tábla: kerékpárral behajtani tilos",
+            "sign_not_listed": "tábla nincs megadva"
+          },
+          "loading": "áruszállítás: {days} {windows}",
+          "days": {
+            "workdays": "H–Szo",
+            "daily": "naponta"
+          },
+          "and": " és ",
+          "onSite": "a helyszíni táblák érvényesek"
+        }
+      },
+      "coaches": {
+        "title": "Távolsági buszok és magánvonatok a közelben",
+        "lead": "Távolsági buszok és magánvonatok {d} körzetben",
+        "train": "Magánvonat",
+        "coach": "Távolsági busz",
+        "to": "{x} felé",
+        "from": "{s} megállóból",
+        "delayed": "+{n} perc, várható {t}",
+        "offer": "Ezek az indulások egy külön, származtatott adatbázisból valók, {lic} alatt. A teljes, géppel olvasható másolatot (CSV) kérésre ingyen elküldjük – elérhetőség: {link}."
+      },
+      "forecast": {
+        "line": "Az adatközlő előrejelzése, {band}: {cls} – nem mérés, kiadás: {stand}",
+        "cls": {
+          "green": "általában szabad",
+          "yellow": "általában részben foglalt",
+          "red": "általában tele"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Idő",

@@ -1334,6 +1334,10 @@
       },
       "hgv": "Nákladné",
       "unnamed": "miesto bez ulice",
+      "moreTown": "Ďalšie položky úradného zoznamu, tu neuvedené: {n}",
+      "direction": "smer {d}",
+      "stale": "údaje z roku {year}, staršie ako rok",
+      "yearly": "podľa ročnej štatistiky za rok {year}",
       "notice": "Upozornenie k používaniu (§ 23 Abs. 1c StVO): kto vedie vozidlo, nesmie počas jazdy obsluhovať ani používať žiadne technické zariadenie ani funkciu aplikácie, ktorá zobrazuje alebo ruší dopravné kontroly. To platí aj pre smartfón spolujazdca, ak z neho vodič profituje (OLG Karlsruhe). Priestupok stojí 75 € a jeden bod vo Flensburgu. Tieto údaje slúžia iba na plánovanie pred jazdou alebo počas zastávky. Miesta pochádzajú z úradných a otvorených zdrojov a môžu byť neúplné alebo zastarané; mobilné kontroly sú možné kedykoľvek a kdekoľvek. Vždy dodržiavajte platnú najvyššiu povolenú rýchlosť. Nejde o právne poradenstvo."
     },
     "zone": {
@@ -1547,7 +1551,212 @@
       "noneListed": "do {km} km nie je uvedené žiadne obmedzenie pre kamióny ({who}) – to nie je uvoľnenie, platí značenie na mieste",
       "direction": "smer {dir}"
     },
-    "badgeAttention": "Pozor"
+    "badgeAttention": "Pozor",
+    "city": {
+      "traffic": {
+        "title": "Dopravná situácia v okolí",
+        "head": "Meraná dopravná situácia do {km} km",
+        "asOf": "stav {t}",
+        "segments": "úseky",
+        "unknown": "bez merania",
+        "noFree": "Zdroj neuvádza plynulé úseky – úsek, ktorý neuvádza, je plynulý alebo nemeraný.",
+        "classes": {
+          "fließender Verkehr": "plynulá premávka",
+          "dichter Verkehr": "hustá premávka",
+          "zäher Verkehr": "spomalená premávka",
+          "gestauter Verkehr": "premávka v kolóne",
+          "normales Verkehrsaufkommen": "bežná hustota premávky",
+          "erhöhte Verkehrsbelastung": "zvýšené dopravné zaťaženie",
+          "Staugefahr": "riziko kolóny"
+        },
+        "streetClass": {
+          "motorway": "diaľnica",
+          "main_road": "hlavná ulica",
+          "connecting_road": "spojovacia ulica",
+          "residents_road": "miestna ulica"
+        }
+      },
+      "counts": {
+        "head": "Spočítaná premávka v okolí",
+        "total": {
+          "one": "{n} vozidlo",
+          "few": "{n} vozidlá",
+          "other": "{n} vozidiel"
+        },
+        "during": {
+          "one": "{v} za {n} minútu",
+          "few": "{v} za {n} minúty",
+          "other": "{v} za {n} minút"
+        },
+        "heavy": {
+          "one": "z toho ťažké: {n}",
+          "few": "z toho ťažké: {n}",
+          "other": "z toho ťažké: {n}"
+        },
+        "noTotal": "bez celkového súčtu (nie každý smer je spočítaný)",
+        "noCount": "žiadne aktuálne sčítanie",
+        "byDirection": "podľa smeru",
+        "more": "ďalšie sčítacie miesta v okolí: {n}",
+        "caveat": "Sčítanie je množstvo za štvrťhodinu, nie výpoveď o kolóne či plynulej jazde.",
+        "usually": "obvykle",
+        "days": {
+          "workday": "pracovný deň",
+          "saturday": "sobota",
+          "sunday_holiday": "nedeľa alebo sviatok"
+        },
+        "noValue": "pre túto hodinu žiadna hodnota",
+        "little": "príliš málo porovnateľných dní na obvyklú hodnotu",
+        "old": "posledná obvyklá hodnota je na porovnanie príliš stará",
+        "share": "{p} obvyklej hodnoty ({u})",
+        "median": "Obvyklá hodnota je medián v rovnakom čase v skorších dňoch rovnakého druhu.",
+        "compass": {
+          "north": "sever",
+          "south": "juh",
+          "east": "východ",
+          "west": "západ",
+          "northeast": "severovýchod",
+          "northwest": "severozápad",
+          "southeast": "juhovýchod",
+          "southwest": "juhozápad"
+        }
+      },
+      "context": {
+        "title": "Ďalšie údaje o cestách v okolí",
+        "head": {
+          "border_crossing": "Hraničné priechody v okolí",
+          "winter_service": "Zimná údržba v okolí",
+          "pedestrian_zone_access": "Vjazdy do pešej zóny v okolí",
+          "detour": "Obchádzkové trasy v okolí",
+          "loading_zone": "Zóny na nakládku a zásobovanie v okolí",
+          "motorway_detour": "Značené diaľničné obchádzky v okolí (značky 460/455)",
+          "signal_installation": "Svetelné signalizačné zariadenia v okolí",
+          "traffic_signal": "Semafory v okolí"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} hraničný priechod v okruhu {d}",
+            "few": "{n} hraničné priechody v okruhu {d}",
+            "other": "{n} hraničných priechodov v okruhu {d}"
+          },
+          "winter_service": {
+            "one": "{n} ulica so zimnou údržbou v okruhu {d}",
+            "few": "{n} ulice so zimnou údržbou v okruhu {d}",
+            "other": "{n} ulíc so zimnou údržbou v okruhu {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} vjazd do pešej zóny v okruhu {d}",
+            "few": "{n} vjazdy do pešej zóny v okruhu {d}",
+            "other": "{n} vjazdov do pešej zóny v okruhu {d}"
+          },
+          "detour": {
+            "one": "{n} obchádzková trasa v okruhu {d}",
+            "few": "{n} obchádzkové trasy v okruhu {d}",
+            "other": "{n} obchádzkových trás v okruhu {d}"
+          },
+          "loading_zone": {
+            "one": "{n} zóna na nakládku a zásobovanie v okruhu {d}",
+            "few": "{n} zóny na nakládku a zásobovanie v okruhu {d}",
+            "other": "{n} zón na nakládku a zásobovanie v okruhu {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} značená diaľničná obchádzka v okruhu {d} (značky 460/455)",
+            "few": "{n} značené diaľničné obchádzky v okruhu {d} (značky 460/455)",
+            "other": "{n} značených diaľničných obchádzok v okruhu {d} (značky 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} svetelné signalizačné zariadenie v okruhu {d}",
+            "few": "{n} svetelné signalizačné zariadenia v okruhu {d}",
+            "other": "{n} svetelných signalizačných zariadení v okruhu {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} semafor v okruhu {d}",
+            "few": "{n} semafory v okruhu {d}",
+            "other": "{n} semaforov v okruhu {d}"
+          },
+          "cameras": {
+            "one": "{n} dopravná kamera v okruhu {d}",
+            "few": "{n} dopravné kamery v okruhu {d}",
+            "other": "{n} dopravných kamier v okruhu {d}"
+          }
+        },
+        "cameras": "Dopravné kamery v okolí",
+        "ferry": "prievoz",
+        "acoustic": "so zvukovým signálom",
+        "planned": "Plánovaná trasa, nie správa o uzávere.",
+        "standby": "Značená len pre prípad uzavretia diaľnice.",
+        "winter": {
+          "priority_1": "priorita 1",
+          "priority_2": "priorita 2",
+          "priority_3": "priorita 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "pre osobné a nákladné autá",
+            "lorries": "pre nákladné autá",
+            "cars": "pre osobné autá",
+            "cycles": "pre cyklistov",
+            "all_traffic": "pre cyklistov, osobné a nákladné autá",
+            "other": "druh dopravy neuvedený"
+          },
+          "km": "o {km} dlhšia",
+          "min": "asi o {min} min dlhšie",
+          "weight": "najviac {t} t",
+          "height": "podjazdná výška {m} m",
+          "until": "do {date}"
+        },
+        "motorwayDetour": "informácia o značení, nie odporúčanie trasy",
+        "split": "na križovatkách: {j}, na priechodoch pre chodcov: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "nakládka a zásobovanie",
+            "load_deliver_work": "nakládka, zásobovanie a vozidlá remeselníkov",
+            "alternating": "striedavo nakládka a zásobovanie a vozidlá remeselníkov",
+            "other": "použitie neuvedené"
+          },
+          "sensorUnpublished": "vybavené senzorom obsadenosti, ktorého údaj mesto nezverejňuje – či je zóna voľná, nie je známe",
+          "sensorRead": "senzor hlásil {state} ({at})",
+          "state": {
+            "free": "voľné",
+            "occupied": "obsadené"
+          },
+          "onSite": "platí značenie na mieste"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "značka 242 pešia zóna",
+            "no_motor_vehicles": "značka 260 zákaz vjazdu motorových vozidiel",
+            "no_entry": "značka 267 zákaz vjazdu",
+            "no_cycling": "značka 254 zákaz vjazdu bicyklov",
+            "sign_not_listed": "značka neuvedená"
+          },
+          "loading": "zásobovanie {days} {windows}",
+          "days": {
+            "workdays": "po – so",
+            "daily": "denne"
+          },
+          "and": " a ",
+          "onSite": "platí značenie na mieste"
+        }
+      },
+      "coaches": {
+        "title": "Diaľkové autobusy a súkromné vlaky v okolí",
+        "lead": "Diaľkové autobusy a súkromné vlaky v okruhu {d}",
+        "train": "Súkromný vlak",
+        "coach": "Diaľkový autobus",
+        "to": "do {x}",
+        "from": "z {s}",
+        "delayed": "+{n} min, očakávaný o {t}",
+        "offer": "Tieto odchody pochádzajú zo samostatnej odvodenej databázy pod licenciou {lic}. Úplnú strojovo čitateľnú kópiu (CSV) na požiadanie zadarmo pošleme – kontakt: {link}."
+      },
+      "forecast": {
+        "line": "Predpoveď vydavateľa údajov na {band}: {cls} – nie meranie, vydanie z {stand}",
+        "cls": {
+          "green": "obvykle voľné",
+          "yellow": "obvykle čiastočne obsadené",
+          "red": "obvykle plné"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Čas",

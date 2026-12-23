@@ -1255,6 +1255,10 @@
       },
       "hgv": "HGV",
       "unnamed": "place without a street",
+      "moreTown": "Further entries of the official list, not shown here: {n}",
+      "direction": "direction {d}",
+      "stale": "data from {year}, over a year old",
+      "yearly": "according to the yearly statistics for {year}",
       "notice": "Note on use (§ 23 Abs. 1c StVO): a person driving a vehicle may not, while driving, operate or use any technical device or app function that shows or disrupts traffic enforcement. This also applies to a passenger's smartphone if the driver benefits from it (OLG Karlsruhe). A violation costs €75 and one point in Flensburg. This information is meant only for planning before setting off or during a stop. The locations come from official and open sources and may be incomplete or out of date; mobile checks are possible at any time and anywhere. Always keep to the speed limit in force. Not legal advice."
     },
     "zone": {
@@ -1461,7 +1465,200 @@
       "noneListed": "no lorry restriction listed within {km} km ({who}) — this is not an all-clear, the signs on site apply",
       "direction": "direction {dir}"
     },
-    "badgeAttention": "Attention"
+    "badgeAttention": "Attention",
+    "city": {
+      "traffic": {
+        "title": "Traffic state nearby",
+        "head": "Measured traffic state within {km} km",
+        "asOf": "as of {t}",
+        "segments": "segments",
+        "unknown": "not measured",
+        "noFree": "The source does not list free-flowing segments — a segment it does not list is flowing or not measured.",
+        "classes": {
+          "fließender Verkehr": "flowing traffic",
+          "dichter Verkehr": "dense traffic",
+          "zäher Verkehr": "slow traffic",
+          "gestauter Verkehr": "jammed traffic",
+          "normales Verkehrsaufkommen": "normal traffic volume",
+          "erhöhte Verkehrsbelastung": "increased traffic load",
+          "Staugefahr": "risk of congestion"
+        },
+        "streetClass": {
+          "motorway": "motorway",
+          "main_road": "main road",
+          "connecting_road": "connecting road",
+          "residents_road": "residential street"
+        }
+      },
+      "counts": {
+        "head": "Counted traffic nearby",
+        "total": {
+          "one": "{n} vehicle",
+          "other": "{n} vehicles"
+        },
+        "during": {
+          "one": "{v} in {n} minute",
+          "other": "{v} in {n} minutes"
+        },
+        "heavy": {
+          "one": "{n} of them heavy",
+          "other": "{n} of them heavy"
+        },
+        "noTotal": "no total (not every direction counted)",
+        "noCount": "no current count",
+        "byDirection": "by direction",
+        "more": "more counting sites within reach: {n}",
+        "caveat": "A count is a volume per quarter hour, not a statement about congestion or free flow.",
+        "usually": "usually",
+        "days": {
+          "workday": "working day",
+          "saturday": "Saturday",
+          "sunday_holiday": "Sunday or public holiday"
+        },
+        "noValue": "no value for this hour",
+        "little": "too few comparable days for a usual count",
+        "old": "the last usual count is too old to compare",
+        "share": "{p} of the usual ({u})",
+        "median": "Usual is the median at the same time on earlier days of the same kind.",
+        "compass": {
+          "north": "north",
+          "south": "south",
+          "east": "east",
+          "west": "west",
+          "northeast": "northeast",
+          "northwest": "northwest",
+          "southeast": "southeast",
+          "southwest": "southwest"
+        }
+      },
+      "context": {
+        "title": "More about the roads nearby",
+        "head": {
+          "border_crossing": "Border crossings nearby",
+          "winter_service": "Winter road service nearby",
+          "pedestrian_zone_access": "Pedestrian-zone entrances nearby",
+          "detour": "Detour routes nearby",
+          "loading_zone": "Loading and delivery bays nearby",
+          "motorway_detour": "Signed motorway detours nearby (signs 460/455)",
+          "signal_installation": "Traffic light systems nearby",
+          "traffic_signal": "Traffic lights nearby"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} border crossing within {d}",
+            "other": "{n} border crossings within {d}"
+          },
+          "winter_service": {
+            "one": "{n} street with winter service within {d}",
+            "other": "{n} streets with winter service within {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} pedestrian-zone entrance within {d}",
+            "other": "{n} pedestrian-zone entrances within {d}"
+          },
+          "detour": {
+            "one": "{n} detour route within {d}",
+            "other": "{n} detour routes within {d}"
+          },
+          "loading_zone": {
+            "one": "{n} loading and delivery bay within {d}",
+            "other": "{n} loading and delivery bays within {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} signed motorway detour within {d} (signs 460/455)",
+            "other": "{n} signed motorway detours within {d} (signs 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} traffic light system within {d}",
+            "other": "{n} traffic light systems within {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} traffic light within {d}",
+            "other": "{n} traffic lights within {d}"
+          },
+          "cameras": {
+            "one": "{n} traffic camera within {d}",
+            "other": "{n} traffic cameras within {d}"
+          }
+        },
+        "cameras": "Traffic cameras nearby",
+        "ferry": "ferry",
+        "acoustic": "with an acoustic signal",
+        "planned": "A planned route, not a statement that a road is closed.",
+        "standby": "Signed only for the case that the motorway is closed.",
+        "winter": {
+          "priority_1": "priority 1",
+          "priority_2": "priority 2",
+          "priority_3": "priority 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "for cars and lorries",
+            "lorries": "for lorries",
+            "cars": "for cars",
+            "cycles": "for cycling",
+            "all_traffic": "for cycling, cars and lorries",
+            "other": "traffic not stated"
+          },
+          "km": "{km} longer",
+          "min": "about {min} min more",
+          "weight": "at most {t} t",
+          "height": "headroom {m} m",
+          "until": "until {date}"
+        },
+        "motorwayDetour": "signage context, not a route recommendation",
+        "split": "{j} at junctions, {c} at pedestrian crossings",
+        "loading": {
+          "use": {
+            "load_deliver": "loading and deliveries",
+            "load_deliver_work": "loading, deliveries and trades' vehicles",
+            "alternating": "loading and deliveries, and trades' vehicles, in turn",
+            "other": "use not stated"
+          },
+          "sensorUnpublished": "fitted with an occupancy sensor whose reading the city does not publish — whether the bay is free is not known",
+          "sensorRead": "sensor reported {state} ({at})",
+          "state": {
+            "free": "free",
+            "occupied": "occupied"
+          },
+          "onSite": "the signs on site apply"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "sign 242 pedestrian zone",
+            "no_motor_vehicles": "sign 260 no motor vehicles",
+            "no_entry": "sign 267 no entry",
+            "no_cycling": "sign 254 no cycling",
+            "sign_not_listed": "no sign listed"
+          },
+          "loading": "deliveries {days} {windows}",
+          "days": {
+            "workdays": "Mon–Sat",
+            "daily": "daily"
+          },
+          "and": " and ",
+          "onSite": "the signs on site apply"
+        }
+      },
+      "coaches": {
+        "title": "Long-distance coaches and privately run trains nearby",
+        "lead": "Long-distance coaches and privately run trains within {d}",
+        "train": "Privately run train",
+        "coach": "Coach",
+        "to": "to {x}",
+        "from": "from {s}",
+        "delayed": "+{n} min, expected {t}",
+        "offer": "These departures come from a separate derived database under {lic}. We send a complete machine-readable copy (CSV) free of charge on request – contact details in the {link}."
+      },
+      "forecast": {
+        "line": "Publisher’s forecast for {band}: {cls} – not a measurement, edition of {stand}",
+        "cls": {
+          "green": "usually free",
+          "yellow": "usually partly occupied",
+          "red": "usually full"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Time",

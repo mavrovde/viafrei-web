@@ -1255,6 +1255,10 @@
       },
       "hgv": "Lastbiler",
       "unnamed": "sted uden gade",
+      "moreTown": "Øvrige poster på den officielle liste, ikke vist her: {n}",
+      "direction": "retning {d}",
+      "stale": "data fra {year}, over et år gamle",
+      "yearly": "ifølge årsstatistikken for {year}",
       "notice": "Bemærkning om brug (§ 23 Abs. 1c StVO): den, der fører et køretøj, må under kørslen ikke betjene eller bruge noget teknisk apparat eller nogen app-funktion, der viser eller forstyrrer færdselskontrol. Det gælder også en passagers smartphone, hvis føreren har gavn af den (OLG Karlsruhe). Overtrædelser koster 75 € og ét point i Flensburg. Disse oplysninger er kun beregnet til planlægning før afgang eller under et ophold. Placeringerne stammer fra officielle og åbne kilder og kan være ufuldstændige eller forældede; mobile kontroller er mulige når som helst og overalt. Overhold altid den gældende hastighedsgrænse. Ikke juridisk rådgivning."
     },
     "zone": {
@@ -1461,7 +1465,200 @@
       "noneListed": "ingen begrænsning for lastbiler registreret inden for {km} km ({who}) — det er ingen frigivelse, skiltningen på stedet gælder",
       "direction": "retning {dir}"
     },
-    "badgeAttention": "Bemærk"
+    "badgeAttention": "Bemærk",
+    "city": {
+      "traffic": {
+        "title": "Trafiksituation i nærheden",
+        "head": "Målt trafiksituation inden for {km} km",
+        "asOf": "pr. {t}",
+        "segments": "strækninger",
+        "unknown": "ikke målt",
+        "noFree": "Kilden oplyser ikke frit flydende strækninger — en strækning uden opslag flyder eller er ikke målt.",
+        "classes": {
+          "fließender Verkehr": "flydende trafik",
+          "dichter Verkehr": "tæt trafik",
+          "zäher Verkehr": "langsom trafik",
+          "gestauter Verkehr": "stillestående trafik",
+          "normales Verkehrsaufkommen": "normal trafikmængde",
+          "erhöhte Verkehrsbelastung": "øget trafikbelastning",
+          "Staugefahr": "risiko for kø"
+        },
+        "streetClass": {
+          "motorway": "motorvej",
+          "main_road": "hovedgade",
+          "connecting_road": "forbindelsesvej",
+          "residents_road": "beboelsesvej"
+        }
+      },
+      "counts": {
+        "head": "Talt trafik i nærheden",
+        "total": {
+          "one": "{n} køretøj",
+          "other": "{n} køretøjer"
+        },
+        "during": {
+          "one": "{v} på {n} minut",
+          "other": "{v} på {n} minutter"
+        },
+        "heavy": {
+          "one": "heraf tunge: {n}",
+          "other": "heraf tunge: {n}"
+        },
+        "noTotal": "ingen samlet sum (ikke alle retninger talt)",
+        "noCount": "ingen aktuel tælling",
+        "byDirection": "pr. retning",
+        "more": "flere tællesteder i nærheden: {n}",
+        "caveat": "En tælling er en mængde pr. kvarter, intet udsagn om kø eller fri trafik.",
+        "usually": "normalt",
+        "days": {
+          "workday": "hverdag",
+          "saturday": "lørdag",
+          "sunday_holiday": "søn- eller helligdag"
+        },
+        "noValue": "ingen værdi for denne time",
+        "little": "for få sammenlignelige dage til en normal værdi",
+        "old": "den seneste normale værdi er for gammel at sammenligne med",
+        "share": "{p} af det normale ({u})",
+        "median": "Normalt er medianen på samme tidspunkt på tidligere dage af samme slags.",
+        "compass": {
+          "north": "nord",
+          "south": "syd",
+          "east": "øst",
+          "west": "vest",
+          "northeast": "nordøst",
+          "northwest": "nordvest",
+          "southeast": "sydøst",
+          "southwest": "sydvest"
+        }
+      },
+      "context": {
+        "title": "Mere om vejene i nærheden",
+        "head": {
+          "border_crossing": "Grænseovergange i nærheden",
+          "winter_service": "Vintertjeneste i nærheden",
+          "pedestrian_zone_access": "Indkørsler til gågaden i nærheden",
+          "detour": "Omkørselsruter i nærheden",
+          "loading_zone": "Læsse- og leveringszoner i nærheden",
+          "motorway_detour": "Skiltede omkørsler for motorvejstrafik i nærheden (tavle 460/455)",
+          "signal_installation": "Signalanlæg i nærheden",
+          "traffic_signal": "Trafiklys i nærheden"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} grænseovergang inden for {d}",
+            "other": "{n} grænseovergange inden for {d}"
+          },
+          "winter_service": {
+            "one": "{n} vej med vintertjeneste inden for {d}",
+            "other": "{n} veje med vintertjeneste inden for {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} indkørsel til gågaden inden for {d}",
+            "other": "{n} indkørsler til gågaden inden for {d}"
+          },
+          "detour": {
+            "one": "{n} omkørselsrute inden for {d}",
+            "other": "{n} omkørselsruter inden for {d}"
+          },
+          "loading_zone": {
+            "one": "{n} læsse- og leveringszone inden for {d}",
+            "other": "{n} læsse- og leveringszoner inden for {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} skiltet omkørsel for motorvejstrafik inden for {d} (tavle 460/455)",
+            "other": "{n} skiltede omkørsler for motorvejstrafik inden for {d} (tavle 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} signalanlæg inden for {d}",
+            "other": "{n} signalanlæg inden for {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} trafiklys inden for {d}",
+            "other": "{n} trafiklys inden for {d}"
+          },
+          "cameras": {
+            "one": "{n} trafikkamera inden for {d}",
+            "other": "{n} trafikkameraer inden for {d}"
+          }
+        },
+        "cameras": "Trafikkameraer i nærheden",
+        "ferry": "færge",
+        "acoustic": "med lydsignal",
+        "planned": "En planlagt rute, ikke en melding om en spærring.",
+        "standby": "Kun skiltet til det tilfælde, at motorvejen er spærret.",
+        "winter": {
+          "priority_1": "prioritet 1",
+          "priority_2": "prioritet 2",
+          "priority_3": "prioritet 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "for biler og lastbiler",
+            "lorries": "for lastbiler",
+            "cars": "for biler",
+            "cycles": "for cyklister",
+            "all_traffic": "for cyklister, biler og lastbiler",
+            "other": "trafikart ikke angivet"
+          },
+          "km": "{km} længere",
+          "min": "ca. {min} min. mere",
+          "weight": "højst {t} t",
+          "height": "frihøjde {m} m",
+          "until": "indtil {date}"
+        },
+        "motorwayDetour": "henvisning til skiltningen, ingen ruteanbefaling",
+        "split": "i kryds: {j}, ved fodgængerfelter: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "læsning og levering",
+            "load_deliver_work": "læsning, levering og håndværkerkøretøjer",
+            "alternating": "skiftevis læsning og levering og håndværkerkøretøjer",
+            "other": "anvendelse ikke angivet"
+          },
+          "sensorUnpublished": "udstyret med en belægningssensor, hvis måling byen ikke offentliggør — om zonen er ledig, vides ikke",
+          "sensorRead": "sensoren meldte {state} ({at})",
+          "state": {
+            "free": "ledig",
+            "occupied": "optaget"
+          },
+          "onSite": "skiltningen på stedet gælder"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "tavle 242 gågade",
+            "no_motor_vehicles": "tavle 260 forbud for motorkøretøjer",
+            "no_entry": "tavle 267 indkørsel forbudt",
+            "no_cycling": "tavle 254 forbud for cyklister",
+            "sign_not_listed": "ingen tavle angivet"
+          },
+          "loading": "varelevering {days} {windows}",
+          "days": {
+            "workdays": "man.–lør.",
+            "daily": "dagligt"
+          },
+          "and": " og ",
+          "onSite": "skiltningen på stedet gælder"
+        }
+      },
+      "coaches": {
+        "title": "Fjernbusser og private tog i nærheden",
+        "lead": "Fjernbusser og private tog inden for {d}",
+        "train": "Privat tog",
+        "coach": "Fjernbus",
+        "to": "mod {x}",
+        "from": "fra {s}",
+        "delayed": "+{n} min, forventet {t}",
+        "offer": "Disse afgange kommer fra en særskilt afledt database under {lic}. En fuldstændig maskinlæsbar kopi (CSV) sender vi gratis på anmodning – kontakt: {link}."
+      },
+      "forecast": {
+        "line": "Udgiverens prognose for {band}: {cls} – ikke en måling, udgave fra {stand}",
+        "cls": {
+          "green": "som regel ledigt",
+          "yellow": "som regel delvist optaget",
+          "red": "som regel fuldt"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Tid",

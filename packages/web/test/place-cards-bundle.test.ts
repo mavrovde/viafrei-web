@@ -201,12 +201,15 @@ describe("the read count of a cold page", () => {
     const view = () => resolvePlacePageFromApi("de", "koeln", { cache, index, now: () => NOW, cardsBundle: true });
     await view();
     // the Kreis (Köln's 05315) and the Land (05): limit 1 each; the station catalogue as on every place page
-    expect(counts(m)).toEqual({ getPlaceOverview: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS, listTransitDisruptions: 2 });
+    expect(counts(m)).toEqual({ getPlaceOverview: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS, listTransitDisruptions: 2, listSpeedCameras: 1 });
+    // the rows by street of its municipality's speed-check list: the API gives them by the municipality's key only
+    expect(m.calls.filter((c) => c.operationId === "listSpeedCameras").map((c) => `${c.url.searchParams.get("ags") ?? ""}:${c.url.searchParams.get("radius_m") ?? ""}:${c.url.searchParams.get("limit") ?? ""}`)).toEqual(["05315000:1000:200"]);
     expect(m.calls.filter((c) => c.operationId === "listTransitDisruptions").map((c) => `${c.url.searchParams.get("area") ?? ""}:${c.url.searchParams.get("limit") ?? ""}`).sort()).toEqual(["05315:1", "05:1"]);
     const before = counts(m);
     await view();
     const after = counts(m);
     expect(after["listTransitDisruptions"]).toBe(before["listTransitDisruptions"]);
+    expect(after["listSpeedCameras"]).toBe(before["listSpeedCameras"]);
     expect(after["listCatalogue"]).toBe(before["listCatalogue"]);
     // the held index's background refresh is answered by its cache: the index's API saw its one read
     expect(counts(im)).toEqual({ listCatalogue: 1 });
@@ -222,6 +225,7 @@ describe("the read count of a cold page", () => {
     const a = await resolvePlacePageFromApi("de", "koeln", { cache, index, now: () => NOW, cardsBundle: true });
     expect(a?.kind).toBe("page");
     expect(counts(m)["listTransitDisruptions"]).toBeUndefined();
+    expect(counts(m)["listSpeedCameras"]).toBeUndefined();
     // the page started the index's first read in the background, for the views after it
     await cachedPlaceIndex(index);
     expect(counts(im)).toEqual({ listCatalogue: 1 });

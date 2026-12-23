@@ -1297,6 +1297,10 @@
       },
       "hgv": "Kravas auto",
       "unnamed": "vieta bez ielas",
+      "moreTown": "Citi oficiālā saraksta ieraksti, kas šeit nav parādīti: {n}",
+      "direction": "virziens {d}",
+      "stale": "{year}. gada dati, vecāki par gadu",
+      "yearly": "saskaņā ar {year}. gada statistiku",
       "notice": "Piezīme par lietošanu (§ 23 Abs. 1c StVO): transportlīdzekļa vadītājs braukšanas laikā nedrīkst darbināt vai izmantot tehnisku ierīci vai lietotnes funkciju, kas parāda satiksmes kontroles pasākumus vai traucē tos. Tas attiecas arī uz pasažiera viedtālruni, ja vadītājs no tā gūst labumu (OLG Karlsruhe). Pārkāpums maksā 75 € un vienu soda punktu Flensburgā. Šī informācija paredzēta tikai plānošanai pirms brauciena vai apstāšanās laikā. Vietas iegūtas no oficiāliem un atvērtiem avotiem, un tās var būt nepilnīgas vai novecojušas; mobilās pārbaudes iespējamas jebkurā laikā un vietā. Vienmēr ievērojiet noteikto ātruma ierobežojumu. Tā nav juridiska konsultācija."
     },
     "zone": {
@@ -1508,7 +1512,212 @@
       "noneListed": "{km} km rādiusā ({who}) nav norādīts neviens kravas automašīnu ierobežojums — tas nenozīmē, ka to nav, spēkā ir zīmes uz vietas",
       "direction": "virziens {dir}"
     },
-    "badgeAttention": "Uzmanību"
+    "badgeAttention": "Uzmanību",
+    "city": {
+      "traffic": {
+        "title": "Satiksmes stāvoklis tuvumā",
+        "head": "Izmērītais satiksmes stāvoklis {km} km rādiusā",
+        "asOf": "dati uz: {t}",
+        "segments": "posmi",
+        "unknown": "nav mērīts",
+        "noFree": "Avots neuzskaita brīvas satiksmes posmus — posms, ko tas neuzskaita, ir brīvs vai nav mērīts.",
+        "classes": {
+          "fließender Verkehr": "brīva satiksme",
+          "dichter Verkehr": "blīva satiksme",
+          "zäher Verkehr": "lēna satiksme",
+          "gestauter Verkehr": "satiksme stāv",
+          "normales Verkehrsaufkommen": "parasta satiksmes intensitāte",
+          "erhöhte Verkehrsbelastung": "paaugstināta satiksmes slodze",
+          "Staugefahr": "sastrēguma risks"
+        },
+        "streetClass": {
+          "motorway": "automaģistrāle",
+          "main_road": "galvenā iela",
+          "connecting_road": "savienojošā iela",
+          "residents_road": "vietēja iela"
+        }
+      },
+      "counts": {
+        "head": "Uzskaitītā satiksme tuvumā",
+        "total": {
+          "zero": "{n} transportlīdzekļu",
+          "one": "{n} transportlīdzeklis",
+          "other": "{n} transportlīdzekļi"
+        },
+        "during": {
+          "zero": "{v} {n} minūšu laikā",
+          "one": "{v} {n} minūtes laikā",
+          "other": "{v} {n} minūšu laikā"
+        },
+        "heavy": {
+          "zero": "no tiem smagie: {n}",
+          "one": "no tiem smagie: {n}",
+          "other": "no tiem smagie: {n}"
+        },
+        "noTotal": "nav kopsummas (ne visi virzieni uzskaitīti)",
+        "noCount": "nav pašreizējas uzskaites",
+        "byDirection": "pa virzieniem",
+        "more": "citas uzskaites vietas tuvumā: {n}",
+        "caveat": "Uzskaite ir apjoms ceturtdaļstundā, nevis apgalvojums par sastrēgumu vai brīvu satiksmi.",
+        "usually": "parasti",
+        "days": {
+          "workday": "darba diena",
+          "saturday": "sestdiena",
+          "sunday_holiday": "svētdiena vai svētku diena"
+        },
+        "noValue": "šai stundai vērtības nav",
+        "little": "pārāk maz salīdzināmu dienu parastajai vērtībai",
+        "old": "pēdējā parastā vērtība ir pārāk veca salīdzināšanai",
+        "share": "{p} no parastās vērtības ({u})",
+        "median": "Parastā vērtība ir mediāna tajā pašā laikā iepriekšējās tāda paša veida dienās.",
+        "compass": {
+          "north": "ziemeļi",
+          "south": "dienvidi",
+          "east": "austrumi",
+          "west": "rietumi",
+          "northeast": "ziemeļaustrumi",
+          "northwest": "ziemeļrietumi",
+          "southeast": "dienvidaustrumi",
+          "southwest": "dienvidrietumi"
+        }
+      },
+      "context": {
+        "title": "Vairāk par ceļiem tuvumā",
+        "head": {
+          "border_crossing": "Robežšķērsošanas vietas tuvumā",
+          "winter_service": "Ceļu ziemas uzturēšana tuvumā",
+          "pedestrian_zone_access": "Iebrauktuves gājēju zonās tuvumā",
+          "detour": "Apbraucamie maršruti tuvumā",
+          "loading_zone": "Iekraušanas un piegādes vietas tuvumā",
+          "motorway_detour": "Norādītie automaģistrāļu apbraucamie ceļi tuvumā (zīmes 460/455)",
+          "signal_installation": "Luksoforu iekārtas tuvumā",
+          "traffic_signal": "Luksofori tuvumā"
+        },
+        "near": {
+          "border_crossing": {
+            "zero": "{n} robežšķērsošanas vietu {d} rādiusā",
+            "one": "{n} robežšķērsošanas vieta {d} rādiusā",
+            "other": "{n} robežšķērsošanas vietas {d} rādiusā"
+          },
+          "winter_service": {
+            "zero": "{n} ielu ar ziemas uzturēšanu {d} rādiusā",
+            "one": "{n} iela ar ziemas uzturēšanu {d} rādiusā",
+            "other": "{n} ielas ar ziemas uzturēšanu {d} rādiusā"
+          },
+          "pedestrian_zone_access": {
+            "zero": "{n} iebrauktuvju gājēju zonā {d} rādiusā",
+            "one": "{n} iebrauktuve gājēju zonā {d} rādiusā",
+            "other": "{n} iebrauktuves gājēju zonā {d} rādiusā"
+          },
+          "detour": {
+            "zero": "{n} apbraucamo maršrutu {d} rādiusā",
+            "one": "{n} apbraucamais maršruts {d} rādiusā",
+            "other": "{n} apbraucamie maršruti {d} rādiusā"
+          },
+          "loading_zone": {
+            "zero": "{n} iekraušanas un piegādes vietu {d} rādiusā",
+            "one": "{n} iekraušanas un piegādes vieta {d} rādiusā",
+            "other": "{n} iekraušanas un piegādes vietas {d} rādiusā"
+          },
+          "motorway_detour": {
+            "zero": "{n} norādītu automaģistrāļu apbraucamo ceļu {d} rādiusā (zīmes 460/455)",
+            "one": "{n} norādīts automaģistrāles apbraucamais ceļš {d} rādiusā (zīmes 460/455)",
+            "other": "{n} norādīti automaģistrāļu apbraucamie ceļi {d} rādiusā (zīmes 460/455)"
+          },
+          "signal_installation": {
+            "zero": "{n} luksoforu iekārtu {d} rādiusā",
+            "one": "{n} luksoforu iekārta {d} rādiusā",
+            "other": "{n} luksoforu iekārtas {d} rādiusā"
+          },
+          "traffic_signal": {
+            "zero": "{n} luksoforu {d} rādiusā",
+            "one": "{n} luksofors {d} rādiusā",
+            "other": "{n} luksofori {d} rādiusā"
+          },
+          "cameras": {
+            "zero": "{n} satiksmes kameru {d} rādiusā",
+            "one": "{n} satiksmes kamera {d} rādiusā",
+            "other": "{n} satiksmes kameras {d} rādiusā"
+          }
+        },
+        "cameras": "Satiksmes kameras tuvumā",
+        "ferry": "prāmis",
+        "acoustic": "ar skaņas signālu",
+        "planned": "Plānots maršruts, nevis ziņa par slēgšanu.",
+        "standby": "Apzīmēts tikai gadījumam, ja automaģistrāle ir slēgta.",
+        "winter": {
+          "priority_1": "1. prioritāte",
+          "priority_2": "2. prioritāte",
+          "priority_3": "3. prioritāte"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "vieglajiem auto un kravas automašīnām",
+            "lorries": "kravas automašīnām",
+            "cars": "vieglajiem auto",
+            "cycles": "velosipēdistiem",
+            "all_traffic": "velosipēdistiem, vieglajiem auto un kravas automašīnām",
+            "other": "satiksme nav norādīta"
+          },
+          "km": "par {km} garāks",
+          "min": "aptuveni par {min} min ilgāk",
+          "weight": "ne vairāk kā {t} t",
+          "height": "brīvais augstums {m} m",
+          "until": "līdz {date}"
+        },
+        "motorwayDetour": "zīmju konteksts, nevis maršruta ieteikums",
+        "split": "krustojumos: {j}, gājēju pārejās: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "iekraušana un piegādes",
+            "load_deliver_work": "iekraušana, piegādes un amatnieku transportlīdzekļi",
+            "alternating": "iekraušana un piegādes, kā arī amatnieku transportlīdzekļi pārmaiņus",
+            "other": "izmantojums nav norādīts"
+          },
+          "sensorUnpublished": "aprīkots ar noslogojuma sensoru, kura rādījumu pilsēta nepublicē — vai vieta ir brīva, nav zināms",
+          "sensorRead": "sensors ziņoja: {state} ({at})",
+          "state": {
+            "free": "brīva",
+            "occupied": "aizņemta"
+          },
+          "onSite": "spēkā ir zīmes uz vietas"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "zīme 242 gājēju zona",
+            "no_motor_vehicles": "zīme 260 mehāniskajiem transportlīdzekļiem aizliegts",
+            "no_entry": "zīme 267 iebraukt aizliegts",
+            "no_cycling": "zīme 254 velosipēdiem aizliegts",
+            "sign_not_listed": "zīme nav norādīta"
+          },
+          "loading": "piegādes {days} {windows}",
+          "days": {
+            "workdays": "P–S",
+            "daily": "katru dienu"
+          },
+          "and": " un ",
+          "onSite": "spēkā ir zīmes uz vietas"
+        }
+      },
+      "coaches": {
+        "title": "Tālsatiksmes autobusi un privātie vilcieni tuvumā",
+        "lead": "Tālsatiksmes autobusi un privātie vilcieni {d} rādiusā",
+        "train": "Privātais vilciens",
+        "coach": "Tālsatiksmes autobuss",
+        "to": "uz {x}",
+        "from": "no {s}",
+        "delayed": "+{n} min, gaidāms {t}",
+        "offer": "Šie atiešanas laiki nāk no atsevišķas atvasinātas datubāzes ar {lic}. Pilnu mašīnlasāmu kopiju (CSV) pēc pieprasījuma nosūtām bez maksas – kontakti: {link}."
+      },
+      "forecast": {
+        "line": "Datu izdevēja prognoze {band}: {cls} – nav mērījums, izdevums: {stand}",
+        "cls": {
+          "green": "parasti brīvs",
+          "yellow": "parasti daļēji aizņemts",
+          "red": "parasti pilns"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Laiks",

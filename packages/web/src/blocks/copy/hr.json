@@ -1297,6 +1297,10 @@
       },
       "hgv": "Teretna vozila",
       "unnamed": "mjesto bez ulice",
+      "moreTown": "Ostali unosi službenog popisa, ovdje nisu prikazani: {n}",
+      "direction": "smjer {d}",
+      "stale": "podaci iz {year}., stariji od godinu dana",
+      "yearly": "prema godišnjoj statistici za {year}.",
       "notice": "Napomena o korištenju (§ 23 Abs. 1c StVO): tko upravlja vozilom, ne smije tijekom vožnje rukovati niti koristiti tehnički uređaj ili funkciju aplikacije koja prikazuje ili ometa nadzor prometa. To vrijedi i za pametni telefon suputnika ako vozač od njega ima koristi (OLG Karlsruhe). Prekršaji koštaju 75 € i jedan bod u Flensburgu. Ovi su podaci namijenjeni samo planiranju prije polaska ili tijekom zaustavljanja. Lokacije potječu iz službenih i otvorenih izvora i mogu biti nepotpune ili zastarjele; mobilne kontrole moguće su bilo kada i bilo gdje. Uvijek se pridržavajte važećeg ograničenja brzine. Nije pravni savjet."
     },
     "zone": {
@@ -1508,7 +1512,212 @@
       "noneListed": "u krugu od {km} km nije navedeno ograničenje za kamione ({who}) — to nije odobrenje, vrijedi signalizacija na licu mjesta",
       "direction": "smjer {dir}"
     },
-    "badgeAttention": "Pozor"
+    "badgeAttention": "Pozor",
+    "city": {
+      "traffic": {
+        "title": "Stanje prometa u blizini",
+        "head": "Izmjereno stanje prometa u krugu od {km} km",
+        "asOf": "stanje {t}",
+        "segments": "dionice",
+        "unknown": "nije izmjereno",
+        "noFree": "Izvor ne navodi dionice na kojima promet slobodno teče — dionica koje nema na popisu ili teče ili nije izmjerena.",
+        "classes": {
+          "fließender Verkehr": "promet teče",
+          "dichter Verkehr": "gust promet",
+          "zäher Verkehr": "usporen promet",
+          "gestauter Verkehr": "zagušen promet",
+          "normales Verkehrsaufkommen": "uobičajen obujam prometa",
+          "erhöhte Verkehrsbelastung": "povećano prometno opterećenje",
+          "Staugefahr": "opasnost od zastoja"
+        },
+        "streetClass": {
+          "motorway": "autocesta",
+          "main_road": "glavna prometnica",
+          "connecting_road": "spojna cesta",
+          "residents_road": "lokalna ulica"
+        }
+      },
+      "counts": {
+        "head": "Izbrojen promet u blizini",
+        "total": {
+          "one": "{n} vozilo",
+          "few": "{n} vozila",
+          "other": "{n} vozila"
+        },
+        "during": {
+          "one": "{v} u {n} minuti",
+          "few": "{v} u {n} minute",
+          "other": "{v} u {n} minuta"
+        },
+        "heavy": {
+          "one": "od toga teških: {n}",
+          "few": "od toga teških: {n}",
+          "other": "od toga teških: {n}"
+        },
+        "noTotal": "nema ukupnog zbroja (nije izbrojen svaki smjer)",
+        "noCount": "nema trenutačnog brojanja",
+        "byDirection": "po smjeru",
+        "more": "druga brojačka mjesta u krugu: {n}",
+        "caveat": "Brojanje je količina po četvrt sata, a ne tvrdnja o zastoju ili slobodnom prometu.",
+        "usually": "obično",
+        "days": {
+          "workday": "radni dan",
+          "saturday": "subota",
+          "sunday_holiday": "nedjelja ili blagdan"
+        },
+        "noValue": "nema vrijednosti za ovaj sat",
+        "little": "premalo usporedivih dana za uobičajenu vrijednost",
+        "old": "posljednja uobičajena vrijednost prestara je za usporedbu",
+        "share": "{p} uobičajene vrijednosti ({u})",
+        "median": "Uobičajena vrijednost je medijan u isto vrijeme prijašnjih dana iste vrste.",
+        "compass": {
+          "north": "sjever",
+          "south": "jug",
+          "east": "istok",
+          "west": "zapad",
+          "northeast": "sjeveroistok",
+          "northwest": "sjeverozapad",
+          "southeast": "jugoistok",
+          "southwest": "jugozapad"
+        }
+      },
+      "context": {
+        "title": "Više o cestama u blizini",
+        "head": {
+          "border_crossing": "Granični prijelazi u blizini",
+          "winter_service": "Zimska služba u blizini",
+          "pedestrian_zone_access": "Ulazi u pješačku zonu u blizini",
+          "detour": "Obilaznice u blizini",
+          "loading_zone": "Zone za utovar i dostavu u blizini",
+          "motorway_detour": "Obilaznice za promet s autoceste u blizini (znakovi 460/455)",
+          "signal_installation": "Semaforske instalacije u blizini",
+          "traffic_signal": "Semafori u blizini"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} granični prijelaz u krugu od {d}",
+            "few": "{n} granična prijelaza u krugu od {d}",
+            "other": "{n} graničnih prijelaza u krugu od {d}"
+          },
+          "winter_service": {
+            "one": "{n} ulica sa zimskom službom u krugu od {d}",
+            "few": "{n} ulice sa zimskom službom u krugu od {d}",
+            "other": "{n} ulica sa zimskom službom u krugu od {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} ulaz u pješačku zonu u krugu od {d}",
+            "few": "{n} ulaza u pješačku zonu u krugu od {d}",
+            "other": "{n} ulaza u pješačku zonu u krugu od {d}"
+          },
+          "detour": {
+            "one": "{n} obilaznica u krugu od {d}",
+            "few": "{n} obilaznice u krugu od {d}",
+            "other": "{n} obilaznica u krugu od {d}"
+          },
+          "loading_zone": {
+            "one": "{n} zona za utovar i dostavu u krugu od {d}",
+            "few": "{n} zone za utovar i dostavu u krugu od {d}",
+            "other": "{n} zona za utovar i dostavu u krugu od {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} obilaznica za promet s autoceste u krugu od {d} (znakovi 460/455)",
+            "few": "{n} obilaznice za promet s autoceste u krugu od {d} (znakovi 460/455)",
+            "other": "{n} obilaznica za promet s autoceste u krugu od {d} (znakovi 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} semaforska instalacija u krugu od {d}",
+            "few": "{n} semaforske instalacije u krugu od {d}",
+            "other": "{n} semaforskih instalacija u krugu od {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} semafor u krugu od {d}",
+            "few": "{n} semafora u krugu od {d}",
+            "other": "{n} semafora u krugu od {d}"
+          },
+          "cameras": {
+            "one": "{n} prometna kamera u krugu od {d}",
+            "few": "{n} prometne kamere u krugu od {d}",
+            "other": "{n} prometnih kamera u krugu od {d}"
+          }
+        },
+        "cameras": "Prometne kamere u blizini",
+        "ferry": "trajekt",
+        "acoustic": "sa zvučnim signalom",
+        "planned": "Planirana ruta, a ne obavijest o zatvaranju.",
+        "standby": "Označena samo za slučaj zatvaranja autoceste.",
+        "winter": {
+          "priority_1": "prioritet 1",
+          "priority_2": "prioritet 2",
+          "priority_3": "prioritet 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "za osobne automobile i kamione",
+            "lorries": "za kamione",
+            "cars": "za osobne automobile",
+            "cycles": "za bicikliste",
+            "all_traffic": "za bicikliste, osobne automobile i kamione",
+            "other": "vrsta prometa nije navedena"
+          },
+          "km": "dulje za {km}",
+          "min": "oko {min} min više",
+          "weight": "najviše {t} t",
+          "height": "slobodna visina {m} m",
+          "until": "do {date}"
+        },
+        "motorwayDetour": "uputa na signalizaciju, a ne preporuka rute",
+        "split": "na raskrižjima: {j}, na pješačkim prijelazima: {c}",
+        "loading": {
+          "use": {
+            "load_deliver": "utovar i dostava",
+            "load_deliver_work": "utovar, dostava i obrtnička vozila",
+            "alternating": "naizmjence utovar i dostava te obrtnička vozila",
+            "other": "namjena nije navedena"
+          },
+          "sensorUnpublished": "sa senzorom zauzetosti čija očitanja grad ne objavljuje – nije poznato je li zona slobodna",
+          "sensorRead": "senzor je javio: {state} ({at})",
+          "state": {
+            "free": "slobodno",
+            "occupied": "zauzeto"
+          },
+          "onSite": "vrijedi signalizacija na licu mjesta"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "znak 242 pješačka zona",
+            "no_motor_vehicles": "znak 260 zabrana prometa motornim vozilima",
+            "no_entry": "znak 267 zabrana ulaska",
+            "no_cycling": "znak 254 zabrana prometa biciklima",
+            "sign_not_listed": "znak nije naveden"
+          },
+          "loading": "dostava {days} {windows}",
+          "days": {
+            "workdays": "pon–sub",
+            "daily": "svaki dan"
+          },
+          "and": " i ",
+          "onSite": "vrijedi signalizacija na licu mjesta"
+        }
+      },
+      "coaches": {
+        "title": "Međugradski autobusi i privatni vlakovi u blizini",
+        "lead": "Međugradski autobusi i privatni vlakovi u krugu od {d}",
+        "train": "Privatni vlak",
+        "coach": "Međugradski autobus",
+        "to": "za {x}",
+        "from": "s {s}",
+        "delayed": "+{n} min, očekuje se u {t}",
+        "offer": "Ovi polasci potječu iz zasebne izvedene baze podataka pod licencijom {lic}. Potpunu strojno čitljivu kopiju (CSV) na zahtjev šaljemo besplatno – kontakt: {link}."
+      },
+      "forecast": {
+        "line": "Prognoza izdavača podataka za {band}: {cls} – nije mjerenje, izdanje od {stand}",
+        "cls": {
+          "green": "obično slobodno",
+          "yellow": "obično djelomično zauzeto",
+          "red": "obično puno"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Vrijeme",

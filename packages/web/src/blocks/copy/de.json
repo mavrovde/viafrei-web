@@ -1255,6 +1255,10 @@
       },
       "hgv": "Lkw",
       "unnamed": "Ort ohne Straßenangabe",
+      "moreTown": "Weitere Einträge der amtlichen Liste, hier nicht aufgeführt: {n}",
+      "direction": "Richtung {d}",
+      "stale": "Datenstand {year}, älter als ein Jahr",
+      "yearly": "laut Jahresstatistik {year}",
       "notice": "Hinweis zur Nutzung (§ 23 Abs. 1c StVO): Wer ein Fahrzeug führt, darf während der Fahrt kein technisches Gerät und keine App-Funktion betreiben oder nutzen, die Verkehrsüberwachungsmaßnahmen anzeigt oder stört. Das gilt auch für das Smartphone eines Beifahrers, wenn der Fahrer davon profitiert (OLG Karlsruhe). Verstöße kosten 75 € und einen Punkt in Flensburg. Diese Angaben sind nur zur Planung vor Fahrtantritt oder während eines Halts bestimmt. Die Standorte stammen aus amtlichen und offenen Quellen und können unvollständig oder veraltet sein; mobile Kontrollen sind jederzeit und überall möglich. Halten Sie sich immer an die geltende Höchstgeschwindigkeit. Keine Rechtsberatung."
     },
     "zone": {
@@ -1461,7 +1465,200 @@
       "noneListed": "im Umkreis von {km} km keine Lkw-Beschränkung verzeichnet ({who}) — das ist keine Freigabe, es gilt die Beschilderung vor Ort",
       "direction": "Richtung {dir}"
     },
-    "badgeAttention": "Achtung"
+    "badgeAttention": "Achtung",
+    "city": {
+      "traffic": {
+        "title": "Verkehrslage in der Nähe",
+        "head": "Gemessene Verkehrslage im Umkreis von {km} km",
+        "asOf": "Stand {t}",
+        "segments": "Abschnitte",
+        "unknown": "ohne Messung",
+        "noFree": "Frei fließende Abschnitte veröffentlicht die Quelle nicht einzeln — ein Abschnitt ohne Eintrag fließt oder ist nicht gemessen.",
+        "classes": {
+          "fließender Verkehr": "fließender Verkehr",
+          "dichter Verkehr": "dichter Verkehr",
+          "zäher Verkehr": "zäher Verkehr",
+          "gestauter Verkehr": "gestauter Verkehr",
+          "normales Verkehrsaufkommen": "normales Verkehrsaufkommen",
+          "erhöhte Verkehrsbelastung": "erhöhte Verkehrsbelastung",
+          "Staugefahr": "Staugefahr"
+        },
+        "streetClass": {
+          "motorway": "Autobahn",
+          "main_road": "Hauptverkehrsstraße",
+          "connecting_road": "Verbindungsstraße",
+          "residents_road": "Anliegerstraße"
+        }
+      },
+      "counts": {
+        "head": "Gezählter Verkehr in der Nähe",
+        "total": {
+          "one": "{n} Fahrzeug",
+          "other": "{n} Fahrzeuge"
+        },
+        "during": {
+          "one": "{v} in {n} Minute",
+          "other": "{v} in {n} Minuten"
+        },
+        "heavy": {
+          "one": "davon {n} schweres",
+          "other": "davon {n} schwere"
+        },
+        "noTotal": "keine Summe des Querschnitts (nicht jede Richtung gezählt)",
+        "noCount": "keine aktuelle Zählung",
+        "byDirection": "je Richtung",
+        "more": "weitere Querschnitte im Umkreis: {n}",
+        "caveat": "Eine Zählung ist eine Menge je Viertelstunde, keine Aussage über Stau oder freie Fahrt.",
+        "usually": "üblicherweise",
+        "days": {
+          "workday": "Werktag",
+          "saturday": "Samstag",
+          "sunday_holiday": "Sonn- oder Feiertag"
+        },
+        "noValue": "kein Wert für diese Stunde",
+        "little": "zu wenige Vergleichstage für einen üblichen Wert",
+        "old": "der letzte übliche Wert ist zu alt für einen Vergleich",
+        "share": "{p} des Üblichen ({u})",
+        "median": "Üblich ist der Median derselben Uhrzeit an früheren Tagen gleicher Art.",
+        "compass": {
+          "north": "Nord",
+          "south": "Süd",
+          "east": "Ost",
+          "west": "West",
+          "northeast": "Nordost",
+          "northwest": "Nordwest",
+          "southeast": "Südost",
+          "southwest": "Südwest"
+        }
+      },
+      "context": {
+        "title": "Weitere Angaben zu den Straßen in der Nähe",
+        "head": {
+          "border_crossing": "Grenzübergänge in der Nähe",
+          "winter_service": "Winterdienst in der Nähe",
+          "pedestrian_zone_access": "Zufahrten zur Fußgängerzone in der Nähe",
+          "detour": "Umleitungsstrecken in der Nähe",
+          "loading_zone": "Lade- und Lieferzonen in der Nähe",
+          "motorway_detour": "Bedarfsumleitungen für den Autobahnverkehr in der Nähe (Zeichen 460/455)",
+          "signal_installation": "Ampelanlagen in der Nähe",
+          "traffic_signal": "Ampeln in der Nähe"
+        },
+        "near": {
+          "border_crossing": {
+            "one": "{n} Grenzübergang im Umkreis von {d}",
+            "other": "{n} Grenzübergänge im Umkreis von {d}"
+          },
+          "winter_service": {
+            "one": "{n} Straße mit Winterdienst im Umkreis von {d}",
+            "other": "{n} Straßen mit Winterdienst im Umkreis von {d}"
+          },
+          "pedestrian_zone_access": {
+            "one": "{n} Zufahrt zur Fußgängerzone im Umkreis von {d}",
+            "other": "{n} Zufahrten zur Fußgängerzone im Umkreis von {d}"
+          },
+          "detour": {
+            "one": "{n} Umleitungsstrecke im Umkreis von {d}",
+            "other": "{n} Umleitungsstrecken im Umkreis von {d}"
+          },
+          "loading_zone": {
+            "one": "{n} Lade- und Lieferzone im Umkreis von {d}",
+            "other": "{n} Lade- und Lieferzonen im Umkreis von {d}"
+          },
+          "motorway_detour": {
+            "one": "{n} Bedarfsumleitung für den Autobahnverkehr im Umkreis von {d} (Zeichen 460/455)",
+            "other": "{n} Bedarfsumleitungen für den Autobahnverkehr im Umkreis von {d} (Zeichen 460/455)"
+          },
+          "signal_installation": {
+            "one": "{n} Ampelanlage im Umkreis von {d}",
+            "other": "{n} Ampelanlagen im Umkreis von {d}"
+          },
+          "traffic_signal": {
+            "one": "{n} Ampel im Umkreis von {d}",
+            "other": "{n} Ampeln im Umkreis von {d}"
+          },
+          "cameras": {
+            "one": "{n} Verkehrskamera im Umkreis von {d}",
+            "other": "{n} Verkehrskameras im Umkreis von {d}"
+          }
+        },
+        "cameras": "Verkehrskameras in der Nähe",
+        "ferry": "Fähre",
+        "acoustic": "mit akustischem Signal",
+        "planned": "Eine geplante Strecke, keine Aussage über eine Sperrung.",
+        "standby": "Nur für den Fall einer Autobahnsperrung ausgeschildert.",
+        "winter": {
+          "priority_1": "Priorität 1",
+          "priority_2": "Priorität 2",
+          "priority_3": "Priorität 3"
+        },
+        "detour": {
+          "for": {
+            "motor_vehicles": "für Pkw und Lkw",
+            "lorries": "für Lkw",
+            "cars": "für Pkw",
+            "cycles": "für den Radverkehr",
+            "all_traffic": "für Rad-, Pkw- und Lkw-Verkehr",
+            "other": "Verkehrsart nicht angegeben"
+          },
+          "km": "{km} länger",
+          "min": "etwa {min} min mehr",
+          "weight": "höchstens {t} t",
+          "height": "Durchfahrtshöhe {m} m",
+          "until": "bis {date}"
+        },
+        "motorwayDetour": "Hinweis auf die Beschilderung, keine Routenempfehlung",
+        "split": "{j} an Kreuzungen, {c} an Fußgängerüberwegen",
+        "loading": {
+          "use": {
+            "load_deliver": "Laden und Liefern",
+            "load_deliver_work": "Laden, Liefern und Leisten (auch Handwerk)",
+            "alternating": "Laden und Liefern bzw. Laden, Liefern und Leisten im Wechsel",
+            "other": "Nutzung nicht angegeben"
+          },
+          "sensorUnpublished": "mit Belegungssensor, dessen Messwert die Stadt nicht veröffentlicht — ob die Zone frei ist, ist nicht bekannt",
+          "sensorRead": "Sensor meldete {state} ({at})",
+          "state": {
+            "free": "frei",
+            "occupied": "belegt"
+          },
+          "onSite": "es gilt die Beschilderung vor Ort"
+        },
+        "entrance": {
+          "sign": {
+            "pedestrian_zone": "Zeichen 242 Fußgängerzone",
+            "no_motor_vehicles": "Zeichen 260 Verbot für Kraftfahrzeuge",
+            "no_entry": "Zeichen 267 Einfahrt verboten",
+            "no_cycling": "Zeichen 254 Verbot für Radverkehr",
+            "sign_not_listed": "kein Zeichen gelistet"
+          },
+          "loading": "Lieferverkehr {days} {windows}",
+          "days": {
+            "workdays": "werktags",
+            "daily": "täglich"
+          },
+          "and": " und ",
+          "onSite": "es gilt die Beschilderung vor Ort"
+        }
+      },
+      "coaches": {
+        "title": "Fernbusse und private Fernzüge in der Nähe",
+        "lead": "Fernbusse und private Fernzüge im Umkreis von {d}",
+        "train": "Privater Fernzug",
+        "coach": "Fernbus",
+        "to": "nach {x}",
+        "from": "ab {s}",
+        "delayed": "+{n} min, erwartet {t}",
+        "offer": "Diese Abfahrten stammen aus einer eigenen abgeleiteten Datenbank unter der {lic}. Eine vollständige, maschinenlesbare Kopie (CSV) senden wir auf Anfrage kostenlos – Kontakt im {link}."
+      },
+      "forecast": {
+        "line": "Prognose des Herausgebers für {band}: {cls} – keine Messung, Ausgabe vom {stand}",
+        "cls": {
+          "green": "meist frei",
+          "yellow": "meist teilweise belegt",
+          "red": "meist voll"
+        }
+      }
+    }
   },
   "board": {
     "colTime": "Zeit",

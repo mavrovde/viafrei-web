@@ -33,10 +33,12 @@ import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 import { chromium, type BrowserContext, type Page } from "playwright";
 import { NOW as FIXTURE_NOW } from "../e2e/fixture-world.js";
+import { CITY_BLOCKS, CITY_FORECAST, CITY_SLUG, cityRows } from "../e2e/api-world-city.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { startShell } from "../e2e/server.js";
 import { connectExamples } from "../src/site/live-examples.js";
 import { motorwayPath } from "../src/site/motorways.js";
+import { placePath } from "../src/site/places.js";
 import { PAGES, pathFor, type Lang } from "../src/site/pages.js";
 
 /** A person's browser: Playwright's default UA says HeadlessChrome, which the site treats as automation (crawlers.ts) and serves the crawler variant — the fuel board withheld. The shots are of what a person sees. */
@@ -119,6 +121,18 @@ export const CHARGING_FILTER_SHOT = { path: "/de/place/koeln?ev_kw=fast", card: 
 export function chargingFilterShotName(scheme: string): string {
   return `charging-filter-place-de-${String(CHARGING_FILTER_SHOT.width)}-${scheme}.png`;
 }
+
+/**
+ * viafrei-web#306, #307, #308, #309: the surroundings blocks of a place's cards, on the one place the stand-in answers
+ * them for (`e2e/api-world-city.ts`): its roads, public transport and parking cards in one shot, the other cards taken
+ * out of the flow, in German and Russian, at a phone and a desktop width. The stops' boards are masked with the clocks:
+ * they count from the stand-in's own clock.
+ */
+export const CITY_SHOT = { slug: CITY_SLUG, langs: ["de", "ru"], widths: [375, 1280], cards: ["parking", "roads", "stations"] } as const;
+export function cityShotName(lang: string, width: number, scheme: string): string {
+  return `city-cards-${CITY_SHOT.slug}-${lang}-${String(width)}-${scheme}.png`;
+}
+export const CITY_SHOT_COUNT = CITY_SHOT.langs.length * CITY_SHOT.widths.length;
 
 /**
  * 2.4.3: `networkidle` alone fired while the home was still being parsed — one render of `de-1280-light` came out
@@ -571,6 +585,25 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       shots++;
       if (png !== null) judgeShot(name, png);
     }
+    for (const lang of CITY_SHOT.langs) for (const width of CITY_SHOT.widths) for (const scheme of SCHEMES) {
+      step(`city cards ${lang} ${String(width)} ${scheme}`);
+      const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
+      const page = await frozenPage(ctx);
+      mark("the navigation"); await page.goto(`http://127.0.0.1:18990${placePath(lang, CITY_SHOT.slug)}`, { waitUntil: "networkidle" });
+      await settled(page);
+      // a picture without one of the four is no picture of them
+      for (const what of [...CITY_BLOCKS.map(cityRows), CITY_FORECAST]) if ((await page.locator(what).count()) === 0) throw new Error(`the city cards' page does not hold ${what}`);
+      const target = page.locator("#place-cards .place__cards");
+      await target.evaluate((cards, keep) => {
+        for (const c of cards.querySelectorAll<HTMLElement>("article.pcard")) if (!keep.includes(c.id)) c.style.display = "none";
+      }, CITY_SHOT.cards.map((c) => `pcard-${c}`));
+      await target.scrollIntoViewIfNeeded();
+      const name = cityShotName(lang, width, scheme);
+      const png = await shoot(name, () => target.screenshot({ animations: "disabled", mask: [...BOARD_MASKS, "table.pcard__board:visible"].map((m) => target.locator(m)) }));
+      mark("the context closes"); await ctx.close();
+      shots++;
+      if (png !== null) judgeShot(name, png);
+    }
   } catch (e) {
     code = 2;
     lines.push(`✗ visual: could not check — ${(e as Error).message}`);
@@ -585,7 +618,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     await api.close();
   }
   for (const l of lines) console.log(l);
-  if (shots !== ((PAGES.length * WIDTHS.length + MENUS.length * MENU_WIDTHS.length) * LANGS.length + QUIET_WIDTHS.length + RELATED_SHOTS.length * RELATED_WIDTHS.length + BOARD_SHOT_COUNT + 1) * SCHEMES.length) { code = 2; console.log(`✗ visual: could not check — ${shots} screenshots taken`); }
+  if (shots !== ((PAGES.length * WIDTHS.length + MENUS.length * MENU_WIDTHS.length) * LANGS.length + QUIET_WIDTHS.length + RELATED_SHOTS.length * RELATED_WIDTHS.length + BOARD_SHOT_COUNT + 1 + CITY_SHOT_COUNT) * SCHEMES.length) { code = 2; console.log(`✗ visual: could not check — ${shots} screenshots taken`); }
   if (update) console.log(`✓ visual: ${shots} baseline(s) written to ${outDir}`);
   else if (code === 0) console.log(`✓ visual: ${shots} screenshot(s) within ${MAX_DIFF_RATIO * 100} % of their Linux baselines`);
   process.exit(code);
