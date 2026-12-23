@@ -50,6 +50,22 @@ describe.each(LIVE_LANGS)("our words for a warning, %s", (lang) => {
       expect(text(first(html, "#place-ampel .ampel__text")!).includes(SUMMARY)).toBe(warnings.length > 0);
     }
   });
+  it("place page's first block: credited where its sentence is the warnings' count, never where they could not be read", () => {
+    const roads = read("listRoadConditions", { lamp: "green", lampReasons: [], situations: [] });
+    const amber = read("getWeatherRisk", { lamp: "amber", warnings: [WARNING], roadForecast: [] });
+    const page = (reads: Partial<PlaceCardReads>): string => renderPlaceCards(lang, { ...none, ...reads }, { label: "Köln", slug: "koeln", now: NOW });
+    const block = (html: string): string => text(first(html, "#page-first")!);
+    const html = page({ roads, weather: amber });
+    expect(block(html).split(SUMMARY)).toHaveLength(2);
+    expect(text(first(html, "#page-first .pagefirst__sources")!)).toContain("Deutscher Wetterdienst");
+    const link = all(first(html, "#page-first .pagefirst__sources")!, "a").map((a) => a.attrs["href"]);
+    expect(link).toEqual(["#pcard-warnings-sources"]);
+    expect(html).toContain('id="pcard-warnings-sources"');
+    // the weather could not be read; the roads could not be read, so the sentence is the error; a road reason comes first
+    const jam = read("listRoadConditions", { lamp: "amber", lampReasons: [{ reason: "jam", lamp: "amber", count: 1 }], situations: [] });
+    for (const reads of [{ roads, weather: null }, { roads: null, weather: amber }, { roads: jam, weather: amber }]) expect(block(page(reads))).not.toContain(SUMMARY);
+    expect(block(page({ roads, weather: null }))).not.toContain("Wetterdienst");
+  });
   it("Land page: the levels counted by area, and none in force", () => {
     for (const r of [read("listStateWeatherWarnings"), read("listStateWeatherWarnings", { warnings: [], cells: [] })]) {
       const html = stateWeather(lang, "05", r, NOW);

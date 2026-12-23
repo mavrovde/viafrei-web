@@ -715,8 +715,11 @@ type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count
 /** The Ampel's reason codes in the motorway pages' words; a code with none reads as a warning, never dropped. */
 const WHY: Readonly<Record<string, "closure" | "ramp" | "jam" | "roadworks" | "warning">> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", weather_warning: "warning" };
 
-/** A reason of the Ampel: its list item, and its words without markup (the first block's sentence, escaped where written). */
-type AmpelReason = { readonly html: string; readonly text: string };
+/**
+ * A reason of the Ampel: its list item, and its words without markup (the first block's sentence, escaped where written);
+ * `credits`: the register lines its words rest on, when they state another card's data than the roads'.
+ */
+type AmpelReason = { readonly html: string; readonly text: string; readonly credits?: readonly string[] };
 /** `source`: the credit lines a part owes beside its reasons. */
 type AmpelPart = { readonly lamp: Lamp; readonly reasons: readonly AmpelReason[]; readonly source?: string };
 /**
@@ -758,9 +761,10 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
   const old = oldWarningsOf(weather);
   const n = arr(isObj(weather.data) ? weather.data["warnings"] : null).length;
   const reasons: AmpelReason[] = [];
+  const warned = weather.meta.attribution.filter((a) => isWarningsFamily(a.family));
   if (n > 0 && wxLamp !== "green") {
     const count = n === 1 ? c.warnings.countOne : fill(c.warnings.count, { n });
-    reasons.push({ html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]} ampel__reason--in-warnings"><a href="#pcard-warnings"><strong>${esc(mw.ampel.why.warning)}</strong> · ${esc(count)}</a></li>`, text: `${mw.ampel.why.warning} · ${count}` });
+    reasons.push({ html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]} ampel__reason--in-warnings"><a href="#pcard-warnings"><strong>${esc(mw.ampel.why.warning)}</strong> · ${esc(count)}</a></li>`, text: `${mw.ampel.why.warning} · ${count}`, credits: [...new Set(warned.map(creditTextOf))] });
   }
   if (old !== null) reasons.push(yellow(oldWarningsReason(lang, old.at, now), true));
   if (reasons.length === 0 && wxLamp !== "green") {
@@ -772,12 +776,14 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
     reasons.push(yellow(f === undefined ? `${source}: ${mw.ampel.sight.word}` : `${source}: ${mw.panels.state.stale}${stand}`, false));
   }
   // the count is our summary of the DWD's warnings: its line stands with the reason, as on the motorway's Ampel
-  const source = n > 0 && wxLamp !== "green" ? [...new Set(weather.meta.attribution.filter((a) => isWarningsFamily(a.family)).map((a) => creditLine(contextOf(lang, weather), a)))].join("") : "";
+  const source = n > 0 && wxLamp !== "green" ? [...new Set(warned.map((a) => creditLine(contextOf(lang, weather), a)))].join("") : "";
   return { lamp: old !== null ? worse("amber", wxLamp) : wxLamp, reasons, source };
 }
-/** The words of the place Ampel's first reason (the order its list shows them), without markup; none when it has none. */
-export const placeAmpelReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): string | undefined =>
-  [...roadsAmpel(lang, roads, now).reasons, ...weatherAmpel(lang, weather, now).reasons][0]?.text;
+/** The place Ampel's first reason (the order its list shows them); none when it has none. */
+const firstReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): AmpelReason | undefined =>
+  [...roadsAmpel(lang, roads, now).reasons, ...weatherAmpel(lang, weather, now).reasons][0];
+/** The words of the place Ampel's first reason, without markup. */
+export const placeAmpelReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): string | undefined => firstReason(lang, roads, weather, now)?.text;
 const AMPEL_KIND: Readonly<Record<Lamp, string>> = { red: "attention", amber: "info", green: "clear" };
 
 /**
@@ -860,8 +866,9 @@ function rowsCountOf(html: string): number | null {
  * rows counted (or the Ampel's reason when no row is), the first rows, the sources they come from and the jump chips to
  * the cards shown. Built from the reads the cards already hold; a block resting on an `ALWAYS_SHOWN` source keeps its
  * register line beside it and stands in a `data-nosnippet` box (FS11d), so the head reads no "now" from it.
+ * `credits`: the register lines of the warnings card that `reason` rests on, shown when it is the sentence.
  */
-export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undefined, roads: BlockRead | null, cards: readonly { readonly id: PlaceCardId; readonly title: string; readonly html: string }[], now: Date, at: Point | null = null): string {
+export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undefined, roads: BlockRead | null, cards: readonly { readonly id: PlaceCardId; readonly title: string; readonly html: string }[], now: Date, at: Point | null = null, credits: readonly string[] = []): string {
   const h = PAGE_HEAD_COPY[lang];
   const w = BLOCKS_COPY[lang].counts;
   const read = roads !== null && isObj(roads.data) && Array.isArray(roads.data["situations"]);
@@ -871,7 +878,8 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
   const n = (k: keyof typeof FIRST_SEVERITY): number => rows.filter((s) => cardOf(s) === k).length;
   const counted = [plural(lang, w.closures, n("closures")), plural(lang, w.jams, n("jams")), plural(lang, w.warnings, n("warnings")), plural(lang, w.roadworks, n("roadworks"))].filter((_, i) => [n("closures"), n("jams"), n("warnings"), n("roadworks")][i]! > 0);
   // no road row and not green: the Ampel's first reason is the sentence ("nothing reported" would contradict the lamp)
-  const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : lamp !== "green" && reason !== undefined ? esc(reason) : esc(h.nothing);
+  const byReason = read && counted.length === 0 && lamp !== "green" && reason !== undefined;
+  const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : byReason ? esc(reason) : esc(h.nothing);
   const stand = read ? esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(roads), now) })) : null;
   // each item links to its row where a card lists it (the roads card's listed rows, the motorways card's Autobahn rows),
   // else to the card that holds it: an anchor no listed row carries is never linked
@@ -888,10 +896,11 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
     return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? esc(whatText(lang, s)) : where}</a>`), when: whenOf(lang, card, from, until, now) };
   });
   const texts = rows.length > 0 || (read && lamp === "green") ? (roads?.meta.attribution ?? []).filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family))).map(creditTextOf) : [];
-  const lines = texts.filter(alwaysShownText);
+  const warned = byReason ? credits : [];
+  const lines = [...texts, ...warned].filter(alwaysShownText);
   const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: rowsCountOf(x.html) }));
   const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand: stand === null ? null : raw(stand), id: "place-status" })) + String(topItems(items, raw(esc(h.top)))) + pageLinesHtml(lines);
-  return PAGE_FIRST_OPEN + (lines.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + pageSourcesHtml(lang, sourcesOfTexts(texts, "#pcard-roads-sources")) + String(jumpLinks(links, raw(esc(h.jumps)))) + PAGE_FIRST_CLOSE;
+  return PAGE_FIRST_OPEN + (lines.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + pageSourcesHtml(lang, [...sourcesOfTexts(texts, "#pcard-roads-sources"), ...sourcesOfTexts(warned, "#pcard-warnings-sources")]) + String(jumpLinks(links, raw(esc(h.jumps)))) + PAGE_FIRST_CLOSE;
 }
 
 // ---------------------------------------------------------------- the cards
@@ -2332,6 +2341,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   };
   const ampel = placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now, reads.at ?? null, placeMapMarks(lang, reads, o));
   const open = o.open ?? CARDS_OPEN;
+  const reason = firstReason(lang, reads.roads, reads.weather, o.now);
   let shown = 0;
   const jumps: { id: PlaceCardId; title: string; html: string }[] = [];
   const bodies = PLACE_CARD_ORDER.map((id) => {
@@ -2350,7 +2360,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const board = (i: number): boolean => bodies[i]?.includes("pcard__board") ?? false;
   const body = packed(bodies, (i, columns) => board(i) || board(i + 1) || (columns === 3 && bodies[i]!.includes(' id="pcard-speed"')));
   return (
-    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, placeAmpelReason(lang, reads.roads, reads.weather, o.now), reads.roads, jumps, o.now, reads.at ?? null)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
+    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reason?.text, reads.roads, jumps, o.now, reads.at ?? null, reason?.credits)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
     ampel +
     (body === "" ? "" : `<div class="place__cards">${body}</div>`) +
     placeZoneHtml(lang, reads, o, page) +
