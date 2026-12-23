@@ -10,6 +10,7 @@
  * A proper name (a park, a station, a stop, a street address) is split out of
  * the deck's sentence and rendered `translate="no"` (#449).
  */
+import { underOurWords } from "../site/summary-credit.js";
 import CreditList from "./CreditList.astro";
 import RoadSign from "./RoadSign.astro";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
@@ -45,7 +46,7 @@ const withNames = (key: Parameters<typeof t>[1]): readonly Part[] => {
     .filter((p) => p.text !== "");
 };
 type Credit = (typeof catalogue.credits)[number];
-const credits = e.credits.map((id) => catalogue.credits.find((c) => c.id === id)).filter((c): c is Credit => c !== undefined);
+const credits = e.credits.map((id) => catalogue.credits.find((c) => c.id === id)).filter((c): c is Credit => c !== undefined).map(underOurWords);
 const question = withNames(e.question);
 // owner 2026-12-02: a fuel card answers LIVE — no recorded figure, its answer (time, sentence, credit, note) from the API
 const live = e.domain === "fuel" && isExampleFuelKey(e.key) ? e.key : null;

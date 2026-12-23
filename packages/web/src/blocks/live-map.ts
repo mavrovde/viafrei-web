@@ -14,9 +14,9 @@
  * `meta.attribution`, printed as it arrives, and only under the toggles that draw its element (M32/R3).
  * Pure but the reads; every value is escaped here.
  */
+import { alteredLineOf } from "../site/summary-credit.js";
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
 import { RAIL_INFRAGO } from "../generated/rail-infrago.js";
 import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import { VG2500_KREISE } from "../generated/vg2500-kreise.js";
@@ -226,16 +226,6 @@ export const roadPathId = (road: string, id: string): string => `${id}-${road.re
 
 /** The live map's reads: the lines (the figure stands or falls with them) and the states (null: lines coloured by nothing). */
 export type LiveMapReads = { readonly lines: BlockRead; readonly states: BlockRead | null };
-
-/** The register's lines for a summary of a source's values (`altered`, the DWD's "Datenbasis: …, zusammengefasst"), by register id. */
-const ALTERED: readonly (readonly [string, string])[] = catalogue.credits
-  .flatMap((c) => (c.altered === null ? [] : [[c.id, c.altered] as const]))
-  .sort((a, b) => b[0].length - a[0].length);
-
-/** The `altered` line of the register entry a family belongs to (`dwd_warnings` → `dwd`, `dwd_road_forecast` → `dwd_road`), or null. */
-export function alteredLineOf(family: string): string | null {
-  return ALTERED.find(([id]) => family === id || family.startsWith(`${id}_`))?.[1] ?? null;
-}
 
 /**
  * The attributions of `r`, each once, as credit lines; `skip` names families printed elsewhere. `summarised`: what is

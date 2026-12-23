@@ -85,7 +85,7 @@ describe("the weather card: today's DWD road-surface forecast on every day", () 
     const lines = all(rwOf(card), "ul.pcard__list li").map(text);
     expect(lines).toEqual(["Nah (Brücke, 900 m) · bis 2. Dez., 19:45 keine Glätte-Klasse prognostiziert", `Fern (freie Strecke) · Glätte-Klasse prognostiziert ab 22:00: ${rw.clsNone}, Fahrbahn −0,4 °C`]);
     expect(card).toContain(rw.slipNote);
-    expect(card).toContain("Quelle: Deutscher Wetterdienst</");
+    expect(card).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst</");
   });
 
   it("no forecast to show: no hour to come, a run older than a day, or none read — the card stands only for a warning", () => {

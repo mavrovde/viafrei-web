@@ -29,7 +29,8 @@ import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead }
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { directionHtml, familiesOfSituation, ownHeadline, publishedHeadline, whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
-import { alteredLineOf, pathsOf } from "./live-map.js";
+import { pathsOf } from "./live-map.js";
+import { alteredLineOf, creditTextOf } from "../site/summary-credit.js";
 import { amenityLabel, creditLinesFor, FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
 import { aheadBehind, youMapLegendHtml, youMapSvg, type PageYou } from "./motorway-you.js";
@@ -656,7 +657,7 @@ type QA = { readonly q: string; readonly a: string; readonly source: string | nu
 const SOURCES_IN_LINE = 2;
 /** What an example owes the answer's `families`: their texts, each once, in its source line; past `SOURCES_IN_LINE` the publishers' names in view and the lines behind the cards' fold. */
 function sourcesOf(lang: Lang, r: BlockRead, families: ReadonlySet<string>): Pick<QA, "source" | "foot"> {
-  const texts = [...new Set(r.meta.attribution.filter((a) => families.has(a.family)).map((a) => a.text))];
+  const texts = [...new Set(r.meta.attribution.filter((a) => families.has(a.family)).map(creditTextOf))];
   if (texts.length > SOURCES_IN_LINE) return { source: null, foot: sourcesFoot(lang, creditLinesFor(lang, r, families)) };
   return { source: texts.length === 0 ? null : texts.join(" · ") };
 }

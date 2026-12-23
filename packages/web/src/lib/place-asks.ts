@@ -23,6 +23,7 @@
  * the same five answers are read from the API's released operations at the place's point
  * (`readPlaceAsks`) and said by the same sentences, credited through the register as the MCP's are.
  */
+import { creditTextOf } from "../site/summary-credit.js";
 import type { ApiCache } from "../api/cache.js";
 import { atOf, creditedFamilies, oldWarningsOf, readBlock, type BlockRead } from "../blocks/common.js";
 import { standOf } from "../home/germany-now.js";
@@ -107,7 +108,7 @@ function entryOf(key: AskKey, tool: string, r: BlockRead, body: Body, families: 
   const ids = [...new Set(used.map((f) => registerIdOf(f) ?? f))];
   if (ids.length === 0 || ids.some((id) => id === "tankerkoenig" || id === "tankerkoenig_hist")) return null;
   if (summarised && !used.every((f) => registerIdOf(f) !== null)) return null;
-  const attribution = r.meta.attribution.filter((a) => used.includes(a.family)).map((a) => a.text).join(" · ");
+  const attribution = r.meta.attribution.filter((a) => used.includes(a.family)).map(creditTextOf).filter((x, i, all) => all.indexOf(x) === i).join(" · ");
   if (attribution === "") return null;
   const notes = r.meta.notes.condition.filter((n) => n.trim() !== "");
   return {

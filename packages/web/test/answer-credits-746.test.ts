@@ -9,6 +9,7 @@
  * #1120's sources rule (`splitCredits`, `CreditList.astro`): the lines a person must see stay whole, the rest sit in one
  * `<details class="sources">` whose summary names every publisher inside it (FS3).
  */
+import { alteredLineOf } from "../src/site/summary-credit.js";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createServer, type ViteDevServer } from "vite";
@@ -45,7 +46,8 @@ const byId = (ids: readonly string[]): Credit[] => ids.map((id) => catalogue.cre
 const line = (id: string): string => byId([id])[0]!.text;
 const lis = (html: string) => all(html, "ul.qa-answer__credits li");
 const listed = (html: string): string => text(first(html, "ul.qa-answer__credits")!);
-const head = (id: string): string => line(id).slice(0, 25);
+// a recorded answer is our sentence: a source with a line for a summary is credited by it (`underOurWords`)
+const head = (id: string): string => (alteredLineOf(id) ?? line(id)).slice(0, 25);
 const jam = MOMENTS.find((m) => m.key === "jam")!;
 const a3 = jam.answers[2]!;
 

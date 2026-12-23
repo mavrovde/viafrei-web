@@ -13,6 +13,7 @@
  *    answer that does not split its notes has each of them printed on every credit line, never dropped;
  *  - every age is the part's `ageS` plus how long the site's cache has held the answer.
  */
+import { creditTextOf } from "../site/summary-credit.js";
 import { pagedRows } from "../lib/card-rows.js";
 import { agePill, creditLine as creditFrame, esc, landNameOf, motorwayBadge, raw, tileFigure, tileHead, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
@@ -46,6 +47,8 @@ export type RenderContext = {
   readonly meta: GermanyNow["meta"];
   /** How long the site's cache has held the answer, in seconds; every age grows by it. */
   readonly heldS: number;
+  /** What stands above the credits is the DWD's warnings in its own words (the German motorway card): its source note stays. */
+  readonly verbatimWarnings?: boolean;
 };
 
 // ---------------------------------------------------------------------------
@@ -229,7 +232,8 @@ const licenceLink = (lang: Lang, url: string | null): string =>
 
 /** One credit line: the attribution text linked to its source, the licence text, and the family's notes. */
 export function creditLine(c: RenderContext, a: Attribution): string {
-  const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(a.text)}</a>` : s(a.text);
+  const text = c.verbatimWarnings === true ? a.text : creditTextOf(a);
+  const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(text)}</a>` : s(text);
   const licence = https(a.licenceUrl) ? ` · <a class="credit__licence" href="${s(a.licenceUrl)}" rel="license noopener noreferrer" lang="${c.lang}">${s(tt(c.lang, "tile.licenceText"))}</a>` : "";
   const notes = notesOf(c, a.family);
   const after = licence + notes.map((n) => ` ${noteHtml(c, n)}`).join("");
@@ -253,7 +257,8 @@ function attributionsOf(c: RenderContext, families: readonly string[]): readonly
   return out;
 }
 
-const creditsHtml = (c: RenderContext, list: readonly Attribution[]): string => list.map((a) => creditLine(c, a) + adapterLine(c, a)).join("");
+// one line once: the DWD's German and English warnings are one summary line
+const creditsHtml = (c: RenderContext, list: readonly Attribution[]): string => [...new Set(list.map((a) => creditLine(c, a) + adapterLine(c, a)))].join("");
 
 /**
  * One rendered tile, with the families its credit lines name, and for each the page the source register names for it

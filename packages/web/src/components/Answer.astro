@@ -18,6 +18,7 @@
  * example is answered live (`FuelLive.astro`), and a recorded Tankerkönig
  * answer is refused outright rather than printed without its MTS-K note.
  */
+import { underOurWords } from "../site/summary-credit.js";
 import CreditList from "./CreditList.astro";
 import { shortSource, type ConnectSource } from "@viafrei/design";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
@@ -57,7 +58,7 @@ const parts: readonly Part[] = t(lang, msg, { ...answer.values, ...holes })
   .map((s, i) => (i % 2 === 0 ? { text: s, name: false } : { text: answer.names[keys[Number(s)] ?? ""] ?? "", name: true }))
   .filter((p) => p.text !== "");
 type Credit = (typeof catalogue.credits)[number];
-const credits = answer.credits.map((id) => catalogue.credits.find((c) => c.id === id)).filter((c): c is Credit => c !== undefined);
+const credits = answer.credits.map((id) => catalogue.credits.find((c) => c.id === id)).filter((c): c is Credit => c !== undefined).map(underOurWords);
 // data-steward on 2.6.19: a line that must stay whole (a condition, or an ALWAYS_SHOWN provider, Tankerkönig among them,
 // FS5) stands beside every answer it credits, never only above it
 const named = (c: Credit): boolean => above.includes(c.id) && !staysWhole(c);

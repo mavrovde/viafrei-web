@@ -220,7 +220,8 @@ describe("a warning's headline in the page's language", () => {
     const en = warnings("en", english);
     expect(en).toContain(english.headline);
     expect(en).not.toContain("FROST");
-    expect(en).toContain(EN.text);
+    // the card counts the warnings: the summary line stands for both texts, once (steward 2026-12-23, `dwd-credit.test.ts`)
+    expect(en.split("Datenbasis: Deutscher Wetterdienst, zusammengefasst")).toHaveLength(2);
     const de = warnings("de", english);
     expect(de).toContain("Amtliche WARNUNG vor FROST");
     expect(de).not.toContain(english.headline);

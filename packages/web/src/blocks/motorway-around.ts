@@ -9,6 +9,7 @@
  * the radius as a stretch, the Ampel's lamp and reasons, the map's frame and line, and the frame's context (towns,
  * other motorways, streets, small-radius borders), each already cut to the frame. Pure; every value is escaped here.
  */
+import { isWarningsFamily } from "../site/summary-credit.js";
 import { esc } from "@viafrei/design";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 import { VG2500_CREDIT_DE } from "../generated/vg2500.js";
@@ -697,7 +698,7 @@ function reasonOf(i: AroundItem): string | null {
 function creditsHtml(lang: Lang, read: BlockRead, ids: ReadonlySet<string>): string {
   const ctx = contextOf(lang, read);
   const seen = new Set<string>();
-  const lines = read.meta.attribution.filter((x: Attribution) => ids.has(x.family) && !seen.has(x.family) && (seen.add(x.family), true)).map((x) => creditLine(ctx, x));
+  const lines = read.meta.attribution.filter((x: Attribution) => ids.has(x.family) && !seen.has(x.family) && (seen.add(x.family), true)).map((x) => creditLine(ctx, x)).filter((x, i, all) => all.indexOf(x) === i);
   return staleSourcesHtml(lang, read, read.meta.attribution.filter((x) => ids.has(x.family))) + (ids.has("bkg_vg2500") ? VG2500_CREDIT_DE : "") + lines.join("");
 }
 
@@ -744,7 +745,11 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
   const twin = twinJ === null ? "" : `<p class="mwa__twin">${fillHtml(c.twin, { km: distanceText(lang, metresBetween(twinJ.lat, twinJ.lon, a.at.lat, a.at.lon)), dir: c.compass[COMPASS({ lat: twinJ.lat, lon: twinJ.lon }, a.at)] ?? "" }, { junction: junctionHtml(lang, twinJ) })}</p>`;
   const drawnMap = aroundMapSvg(lang, a, v);
   const credits = new Set<string>(drawnMap.sources);
-  for (const i of a.items) for (const f of i.situation === null ? [i.kind === "service" ? "bast_lcl" : "autobahn"] : familiesOfSituation(i.situation)) credits.add(f);
+  // the block names a warning by its kind, counts it in its lamp and says which jam lies in one: our summary in every language
+  const warned = read.meta.attribution.map((x) => x.family).filter(isWarningsFamily);
+  const jamWarned = a.items.some((i) => i.jam?.weather?.source === "dwd");
+  for (const i of a.items) for (const f of i.kind === "dwd" ? warned : i.situation === null ? [i.kind === "service" ? "bast_lcl" : "autobahn"] : familiesOfSituation(i.situation)) credits.add(f);
+  if (jamWarned) for (const f of warned) credits.add(f);
   const map = `<figure class="mwa__map">${drawnMap.svg}<figcaption>${drawnMap.legend}${youLegendHtml(lang, v.how, a.picked)}${twin}<div class="motorway__mapsrc">${creditsHtml(lang, read, credits)}</div></figcaption></figure>`;
   const listed = a.items.slice(0, AROUND_LIST_MAX);
   const order = a.items.some((i) => i.jam !== null) ? `<p class="motorway__note mwa__order">${safe(a.trip === null ? c.order : c.orderDir)}</p>` : "";
