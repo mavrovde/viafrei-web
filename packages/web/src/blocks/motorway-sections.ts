@@ -651,6 +651,8 @@ export const PLANNED_DAYS = 7;
 
 type QA = { readonly q: string; readonly a: string; readonly source: string | null };
 
+/** The texts of the answer's attributions of `families`, each once, or null when the answer carries none. */
+const sourcesOf = (r: BlockRead, families: ReadonlySet<string>): string | null => [...new Set(r.meta.attribution.filter((a) => families.has(a.family)).map((a) => a.text))].join(" · ") || null;
 /** The text of the answer's attribution of `family`, or null when the answer carries none. */
 const sourceOf = (r: BlockRead | null, family: string): string | null => r?.meta.attribution.find((a) => a.family === family)?.text ?? null;
 
@@ -775,7 +777,7 @@ function siteExamples(lang: Lang, i: AskInput, now: Date): QA[] {
   const truck = i.truck ?? null;
   if (truck !== null && i.parking !== undefined && i.parking !== null) {
     const name = nameHtml(truck.name ?? BLOCKS_COPY[lang].place.parking.kind.truck);
-    out.push({ q: fillHtml(c.qTruck, { road }), a: fillHtml(c.aTruck, { name, where: at(truck.junction) }, { n: truck.free, t: berlinWhen(lang, truck.at, now) }), source: sourceOf(i.parking, truck.family) });
+    out.push({ q: fillHtml(c.qTruck, { road }), a: fillHtml(c.aTruck, { name, where: at(truck.junction) }, { n: truck.free, t: berlinWhen(lang, truck.at, now) }), source: sourcesOf(i.parking, truck.families) });
   }
   const fast = i.fast ?? null;
   if (fast !== null && i.charging !== undefined && i.charging !== null) {

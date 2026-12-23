@@ -24,7 +24,7 @@
  * (`readPlaceAsks`) and said by the same sentences, credited through the register as the MCP's are.
  */
 import type { ApiCache } from "../api/cache.js";
-import { atOf, oldWarningsOf, readBlock, type BlockRead } from "../blocks/common.js";
+import { atOf, creditedFamilies, oldWarningsOf, readBlock, type BlockRead } from "../blocks/common.js";
 import { standOf } from "../home/germany-now.js";
 import { placeParam, type PlaceCardReads } from "../blocks/place-cards.js";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
@@ -190,15 +190,16 @@ export function chargingAsk(r: BlockRead | null): AskEntry | null {
   const summary = isObj(pick["summary"]) ? pick["summary"] : null;
   const kw = num(summary?.["maxPowerKw"]);
   const m = num(pick["distanceM"]);
-  const family = name(pick["sourceFamily"]);
-  if (address === null || kw === null || m === null || family === null) return null;
+  if (address === null || kw === null || m === null || name(pick["sourceFamily"]) === null) return null;
+  // the site's own source and that of the status the sentence states
+  const families = [...creditedFamilies(r, [pick])];
   const operator = name(pick["operator"]);
   const names: Record<string, string> = { address, ...(operator === null ? {} : { operator }) };
   const st = live === undefined ? null : liveStatus(live);
   const free = num(st?.["free"]);
   const total = num(st?.["total"]);
-  if (free !== null && total !== null) return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "liveNoOp" : "live", values: { kw, km: km(m), free, total }, names }, [family]);
-  return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "noStatusNoOp" : "noStatus", values: { kw, km: km(m) }, names }, [family]);
+  if (free !== null && total !== null) return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "liveNoOp" : "live", values: { kw, km: km(m), free, total }, names }, families);
+  return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "noStatusNoOp" : "noStatus", values: { kw, km: km(m) }, names }, families);
 }
 
 /** The API's kinds of a car park (the parking card's `car_park`), against lorry parks and rest areas. */
@@ -222,9 +223,8 @@ export function parkingAsk(free: BlockRead | null, around: BlockRead | null): As
   const spaces = num(occ?.["free"]);
   const total = num(occ?.["total"]);
   const m = num(p["distanceM"]);
-  const family = name(p["sourceFamily"]);
-  if (n === null || spaces === null || total === null || m === null || family === null) return null;
-  return entryOf("parking", "find_parking", free, { variant: "free", values: { free: spaces, total, km: km(m) }, names: { name: n } }, [family]);
+  if (n === null || spaces === null || total === null || m === null || name(p["sourceFamily"]) === null) return null;
+  return entryOf("parking", "find_parking", free, { variant: "free", values: { free: spaces, total, km: km(m) }, names: { name: n } }, [...creditedFamilies(free, [p])]);
 }
 
 /**

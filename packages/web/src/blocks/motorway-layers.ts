@@ -401,7 +401,8 @@ function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: "trucklounge" | "nrw_
     db === "trucklounge"
       ? `<p class="tile__licence">${fill(esc(sa.offer), { ...names, link })}</p>`
       : `<p class="tile__licence" lang="${lang}">${fill(esc(c.place.sa.adapter), names)} <a href="${esc(ADAPTER_LICENCE.url)}" rel="license noopener noreferrer">${esc(ADAPTER_LICENCE.name)}</a></p>`;
-  const families = new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
+  // Trucklounge's readings are a feed of their own, with its own ODbL line; P+R NRW's rows never carry a reading
+  const families = db === "trucklounge" ? creditedFamilies(r, rows) : new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
   return `<div class="pcard__osm pcard__sa pcard__sa--${db}"><p class="pcard__note"><strong>${fill(esc(head), names)}</strong></p>${pagedRows(lang, items, '<ul class="pcard__list">', CARD_FIRST)}${creditsFor(lang, r, families)}${licence}</div>`;
 }
 
@@ -453,16 +454,19 @@ export function stretchReadsOf(
 }
 
 /** The free lorry space today's assistant example names: a lorry park or rest area with the most free spaces, fresh. */
-export function truckSpaceOf(parking: BlockRead | null, js: readonly LayerJunction[]): { readonly name: string | null; readonly junction: LayerJunction | null; readonly free: number; readonly at: Date; readonly family: string } | null {
+export function truckSpaceOf(parking: BlockRead | null, js: readonly LayerJunction[]): { readonly name: string | null; readonly junction: LayerJunction | null; readonly free: number; readonly at: Date; readonly families: ReadonlySet<string> } | null {
   if (parking === null || parking.stale || !Array.isArray(parking.data)) return null;
   const rows = parking.data.filter(isObj).flatMap((x) => {
     const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
     const free = occ === null ? null : num(occ["free"]);
     const at = occ === null ? null : str(occ["observedAt"]);
     if (groupOf(str(x["kind"]), str(x["name"])) === 2 || free === null || free <= 0 || at === null || occ?.["state"] === "closed" || x["termsRequired"] === true) return [];
-    return [{ name: str(x["name"]), junction: nearestJunction(js, pointOf(x["location"])), free, at: new Date(at), family: str(x["sourceFamily"]) ?? "" }];
+    return [{ name: str(x["name"]), junction: nearestJunction(js, pointOf(x["location"])), free, at: new Date(at), x }];
   });
-  return [...rows].sort((a, b) => b.free - a.free)[0] ?? null;
+  const best = [...rows].sort((a, b) => b.free - a.free)[0];
+  if (best === undefined) return null;
+  const { x, ...space } = best;
+  return { ...space, families: creditedFamilies(parking, [x]) };
 }
 
 // ---------------------------------------------------------------------------

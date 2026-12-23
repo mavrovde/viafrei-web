@@ -209,7 +209,7 @@ export async function sidRoute(req: Request, o: SidOptions): Promise<Response> {
   if (r === null || !Array.isArray(r.data)) return refuse(502);
   const asked = new Set(f.ids);
   const rows = r.data.filter(isObj).filter((x) => asked.has(String(x["id"])) && x["termsRequired"] !== true);
-  // the sources the rows name, none guessed: the ruling asks for the one line of the figures (#54 AC3)
+  // the sources the rows name, none guessed: the figures' one line (#54 AC3), and the list's a site itself comes from
   const families = new Set(rows.flatMap(familiesOfRow));
   const credits = creditsOf(contextOf(f.lang, r), r.meta.attribution.filter((a) => families.has(a.family)));
   return new Response(sidFiguresHtml(f.lang, rows, credits, new Date(), purposeNotesOf(r, rows)), { status: 200, headers: { ...SID_HEADERS } });

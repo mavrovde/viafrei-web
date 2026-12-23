@@ -4,14 +4,16 @@
  * stood on a place card without the credit of the feed that reports it. The answers are the recorded ones with
  * synthetic families put on their rows.
  */
-import { all, first, text } from "@viafrei/design/testing";
+import { all, first, text, type El } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { creditedFamilies, familiesOfRow, withRows, type BlockRead } from "../src/blocks/common.js";
-import { creditLinesFor } from "../src/blocks/motorway-layers.js";
+import { creditLinesFor, parkingCard, truckSpaceOf } from "../src/blocks/motorway-layers.js";
+import { askExamples } from "../src/blocks/motorway-sections.js";
 import { familiesIn } from "../src/blocks/motorway-first.js";
 import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { parkingChargingCard } from "../src/blocks/station-page.js";
 import { metaOf } from "../src/home/germany-now.js";
+import { chargingAsk, parkingAsk } from "../src/lib/place-asks.js";
 import { snapshotOf } from "./api-mock.js";
 
 type Env = { data: Record<string, unknown>[]; meta: Record<string, unknown> & { generatedAt: string } };
@@ -30,8 +32,8 @@ const readOf = (e: Env, data: readonly Record<string, unknown>[], attribution: r
   return { data, meta, heldMs: 0, stale: false };
 };
 const NONE: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
-const card = (id: "charging" | "parking", r: BlockRead): string => first(renderPlaceCards("de", { ...NONE, [id]: r }, { label: "Köln", slug: "koeln", now: NOW }), `#pcard-${id}`) ?? "";
-const lines = (html: string): string[] => all(html, "p.credit").map((x) => text(x).split(" · ")[0]!.trim());
+const card = (id: "charging" | "parking" | "lorry", r: BlockRead): El | string => first(renderPlaceCards("de", { ...NONE, [id]: r }, { label: "Köln", slug: "koeln", now: NOW }), `#pcard-${id}`) ?? "";
+const lines = (html: El | string): string[] => all(html, "p.credit").map((x) => text(x).split(" · ")[0]!.trim());
 
 const without = (x: Record<string, unknown>, ...keys: readonly string[]): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !keys.includes(k)));
 
@@ -96,6 +98,52 @@ describe("the parking cards", () => {
     const r = parks([{ sourceFamily: "p1", alsoSourceFamilies: ["twin"], occupancy: count("o1") }, { sourceFamily: "p2", alsoSourceFamilies: [], occupancy: null }], [...four, credit("twin", "parking")]);
     expect(lines(card("parking", r))).toEqual(["Zeile p1", "Zeile o1", "Zeile p2", "Zeile twin"]);
     expect(lines(parkingChargingCard("de", r, null, NOW))).toEqual(["Zeile p1", "Zeile o1", "Zeile p2", "Zeile twin"]);
+  });
+});
+
+describe("the live answer beside a card's question", () => {
+  it("credits the source of the free charge points it states", () => {
+    const r = charging([{ sourceFamily: "s1", alsoFamilies: ["d1"], address: { street: "Musterweg", number: "1", postcode: "50667", city: "Köln" }, summary: { maxPowerKw: 150 }, place: { status: { free: 2, occupied: 1, total: 3, stale: false } } }], [credit("s1", "energy"), credit("d1", "energy"), credit("other", "energy")]);
+    const p = chargingAsk(r)?.projection;
+    expect(p?.values).toMatchObject({ free: 2, total: 3 });
+    expect(p?.sources).toEqual(["s1", "d1"]);
+    expect(p?.attribution).toBe("Zeile s1 · Zeile d1");
+  });
+
+  it("credits the source of the free spaces it states", () => {
+    const p = parkingAsk(parks([{ sourceFamily: "p1", alsoSourceFamilies: [], occupancy: count("o1") }], [credit("p1", "parking"), credit("o1", "parking"), credit("other", "parking")]), null)?.projection;
+    expect(p?.values).toMatchObject({ free: 5, total: 50 });
+    expect(p?.sources).toEqual(["p1", "o1"]);
+    expect(p?.attribution).toBe("Zeile p1 · Zeile o1");
+  });
+});
+
+describe("Trucklounge's readings, a feed with an ODbL line of its own", () => {
+  const LINES = [credit("park_trucklounge_static", "parking", "Lkw-Parken", true), credit("park_trucklounge_dyn", "parking", "Lkw-Parken (Belegung)", true), credit("other", "parking")];
+  const site = (occupancy: unknown) => ({ sourceFamily: "park_trucklounge_static", alsoSourceFamilies: [], kind: "truck_parking", name: "Truckpark Beispielfeld", capacityTruck: 60, occupancy });
+  const BOTH = ["Lkw-Parken", "Lkw-Parken (Belegung)"];
+
+  it("is credited by name in its block of the motorway page and in the place page's lorry card, whether or not the row names it", () => {
+    for (const occupancy of [count("park_trucklounge_dyn"), count()]) {
+      const r = parks([site(occupancy)], LINES);
+      expect(lines(first(parkingCard("de", "A1", r, null, [], NOW), ".pcard__sa--trucklounge") ?? "")).toEqual(BOTH);
+      expect(lines(card("lorry", r))).toEqual(BOTH);
+    }
+  });
+
+  it("is not credited where no reading is shown", () => {
+    const r = parks([site(null)], LINES);
+    expect(lines(first(parkingCard("de", "A1", r, null, [], NOW), ".pcard__sa--trucklounge") ?? "")).toEqual(["Lkw-Parken"]);
+    expect(lines(card("lorry", r))).toEqual(["Lkw-Parken"]);
+  });
+});
+
+describe("the motorway page's example answer", () => {
+  it("credits the source of the free lorry spaces it states", () => {
+    const parking = parks([{ sourceFamily: "p1", alsoSourceFamilies: [], kind: "truck_parking", occupancy: count("o1") }], [credit("p1", "parking"), credit("o1", "parking"), credit("other", "parking")]);
+    const cond = { ...parking, data: {}, stale: true };
+    const qa = askExamples("de", { road: "A1", cond, list: null, counts: { closures: 0, jams: 0, roadworks: 0 } as never, reports: [], planned: null, junctions: null, truck: truckSpaceOf(parking, []), parking }, NOW);
+    expect(qa.map((x) => x.source)).toContain("Zeile p1 · Zeile o1");
   });
 });
 

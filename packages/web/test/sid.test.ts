@@ -112,6 +112,20 @@ describe("#707: POST /fragment/sid", () => {
     expect(m.calls.length).toBe(2);
   });
 
+  it("a site from another list: that list's line beside the figures' one line, whose words stay the register's", async () => {
+    const list = { ...SID_CREDIT, family: "autobahn_list", text: "Zeile der Rastplatzliste", publisher: "P" };
+    const { o } = api((url) => {
+      const a = answer(url) as { status: number; body: { data: Row[]; meta: { attribution: Row[] } } };
+      const data = a.body.data.map((x) => ({ ...x, sourceFamily: "autobahn_list", occupancy: x["occupancy"] === null ? null : { ...(x["occupancy"] as Row), sourceFamily: SID_FAMILY } }));
+      return { status: 200, body: { data, meta: { ...a.body.meta, attribution: [...a.body.meta.attribution, list] } } };
+    });
+    const body = await (await sidRoute(post({ at: AT, ids: "sid:4711,sid:4712", lang: "de", accept: SID_ACCEPT }), o)).text();
+    const said = all(body, "p.credit").map((e) => text(e));
+    expect(said).toHaveLength(2);
+    expect(said.filter((x) => x.startsWith(String(SID_CREDIT.text)))).toHaveLength(1);
+    expect(said.filter((x) => x.startsWith("Zeile der Rastplatzliste"))).toHaveLength(1);
+  });
+
   it("a motorway's gate (road, no point): one read of listMotorwayParking with accept_terms, the asked sites' figures", async () => {
     const { m, o } = api();
     // the click script sends both attributes, the absent one as null

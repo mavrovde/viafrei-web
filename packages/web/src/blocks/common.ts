@@ -42,20 +42,28 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 type Row = Readonly<Record<string, unknown>>;
 const listOf = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 
+/** The lists whose readings are always one feed of their own, with its own line in the register: a reading of such a row owes it by name. */
+const READINGS_OF: ReadonlyMap<unknown, string> = new Map([["park_trucklounge_static", "park_trucklounge_dyn"]]);
+/** The source of a row's occupancy report: the one it names, else its list's own feed of readings (a reading has a time). */
+function reportFamily(x: Row): unknown {
+  const o = x["occupancy"];
+  return isObj(o) ? (o["sourceFamily"] ?? (typeof o["observedAt"] === "string" ? READINGS_OF.get(x["sourceFamily"]) : null)) : null;
+}
+
 /**
  * Every source a row says it states: its own (`sourceFamily`), those of its status, its bays and its copies
  * (`alsoFamilies`, `alsoFrom`, `alsoSourceFamilies`) and that of its occupancy report (a city's static list and its live
  * counts are two sources). Each once.
  */
 export function familiesOfRow(x: Row): readonly string[] {
-  const report = isObj(x["occupancy"]) ? x["occupancy"]["sourceFamily"] : null;
+  const report = reportFamily(x);
   return [...new Set([x["sourceFamily"], ...listOf(x["alsoFamilies"]), ...listOf(x["alsoFrom"]), ...listOf(x["alsoSourceFamilies"]), report])].filter((f): f is string => typeof f === "string" && f !== "");
 }
 
 /** The domains whose sources may state a row's live part without the row naming them (an API before `alsoFamilies` and `occupancy.sourceFamily`); null: none. */
 function unnamedLive(x: Row): readonly string[] | null {
   if (Array.isArray(x["chargePoints"]) && !Array.isArray(x["alsoFamilies"])) return isObj(x["bay"]) || x["chargePoints"].some((p) => isObj(p) && isObj(p["availability"])) ? ["energy", "parking"] : null;
-  return isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string" ? ["parking"] : null;
+  return isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string" && !READINGS_OF.has(x["sourceFamily"]) ? ["parking"] : null;
 }
 
 /**
