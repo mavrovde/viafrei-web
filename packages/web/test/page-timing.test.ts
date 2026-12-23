@@ -49,6 +49,21 @@ describe("the read wait of one request", () => {
     expect(pageTimingOf(req, c.now)).toMatchObject({ readWaitMs: 50, reads: 1 });
   });
 
+  it("counts a call without an answer: still open, up to now; ended without one, its whole time, once", () => {
+    const c = clockAt();
+    const req = newApiProblems();
+    inApiProblems(req, () => {
+      const read = readBegins(c.now);
+      read.calling();
+      c.set(500);
+      expect(pageTimingOf(req, c.now)).toMatchObject({ calls: 1, callMs: 500, callMaxMs: 500 });
+      expect(pageTimingOf(req, c.now)).toMatchObject({ calls: 1, callMs: 500, callMaxMs: 500 });
+      read.called(1500);
+      c.set(1600);
+      expect(pageTimingOf(req, c.now)).toMatchObject({ calls: 1, callMs: 1500, callMaxMs: 1500 });
+    });
+  });
+
   it("a read outside any request counts for no page; a request with no read waited 0", () => {
     const c = clockAt();
     readBegins(c.now)();
@@ -88,6 +103,7 @@ describe("the middleware's page_timing line", () => {
         const end = timing.readBegins();
         end.waits();
         end.queued(7);
+        end.calling();
         await new Promise((r) => setTimeout(r, readMs));
         end.called(readMs);
         end.bodyRead(2);

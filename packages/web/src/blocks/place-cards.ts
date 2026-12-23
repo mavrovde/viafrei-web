@@ -416,18 +416,21 @@ export function withBundleNotes(meta: Readonly<Record<string, unknown>>, bundle:
   return Object.keys(add).length === 0 ? meta : { ...meta, notesByFamily: { ...own, ...add } };
 }
 
-/** `tell`: the call tells the API its deadline, so the cards that are ready arrive inside it (`CachedReadOptions.tell`). */
+/**
+ * `tell`: the call tells the API its deadline, so the cards that are ready arrive inside it (`CachedReadOptions.tell`).
+ * `first`: the bundle is the answer's own read, so it starts with the pages' own reads (`CachedReadOptions.first`).
+ */
 export async function readPlaceCardsBundle(
   cache: ApiCache,
   lang: Lang,
   at: string,
-  o: { readonly timeoutMs?: number; readonly tell?: TellDeadline; readonly placeId?: string; readonly town?: string | null } = {},
+  o: { readonly timeoutMs?: number; readonly tell?: TellDeadline; readonly first?: boolean; readonly placeId?: string; readonly town?: string | null } = {},
 ): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
   const city = cityOf(o.town);
   const answer = await cache.get<unknown, typeof PLACE_CARDS_PATH>(
     PLACE_CARDS_PATH,
     { at, ...(o.placeId === undefined ? {} : { place: o.placeId }), ...(city === null ? {} : { city }) },
-    { apiLang: apiTextLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.tell === undefined ? {} : { tell: o.tell }) },
+    { apiLang: apiTextLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.tell === undefined ? {} : { tell: o.tell }), ...(o.first === true ? { first: true } : {}) },
   );
   const read = answer.state === "fresh" || answer.state === "stale";
   // the bundle's `meta.notesByFamily`: each credited family's licence notes, beside that family's credit line
@@ -529,7 +532,7 @@ export async function readObjectCardsBundle(
   cache: ApiCache,
   lang: Lang,
   at: string,
-  o: { readonly timeoutMs?: number; readonly tell?: TellDeadline; readonly placeId?: string; readonly town?: string | null; readonly townCards?: boolean } = {},
+  o: { readonly timeoutMs?: number; readonly tell?: TellDeadline; readonly first?: boolean; readonly placeId?: string; readonly town?: string | null; readonly townCards?: boolean } = {},
 ): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
   if (!(o.townCards ?? townCardsOn()) || o.placeId === undefined) return readPlaceCardsBundle(cache, lang, at, o);
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
@@ -538,7 +541,7 @@ export async function readObjectCardsBundle(
   const left = endsAt === undefined ? {} : { timeoutMs: Math.max(1, endsAt - Date.now()) };
   // the town's point unknown: today's bundle at the object's point
   if (town === null) return readPlaceCardsBundle(cache, lang, at, { ...o, ...left });
-  const [b, p] = await Promise.all([readPlaceCardsBundle(cache, lang, town.at, { ...left, ...(o.tell === undefined ? {} : { tell: o.tell }), placeId: o.placeId, town: town.name }), readPointCards(cache, lang, at, o.town ?? null, left)]);
+  const [b, p] = await Promise.all([readPlaceCardsBundle(cache, lang, town.at, { ...left, ...(o.tell === undefined ? {} : { tell: o.tell }), ...(o.first === true ? { first: true } : {}), placeId: o.placeId, town: town.name }), readPointCards(cache, lang, at, o.town ?? null, left)]);
   const townAt = pointOf(town.at).at;
   return {
     ...pointOf(at),

@@ -155,16 +155,40 @@ const PLACE_WAIT_MS = SETTINGS.placeCardsLaterPlaceMs;
 const ANSWER_RETURN_MS = SETTINGS.placeCardsLaterReturnMs;
 /** The bundled call tells the API what is left of this request, so it answers in time with the cards that are ready. */
 const TELL: TellDeadline = { ...PLACE_CARDS_DEADLINE, returnMs: ANSWER_RETURN_MS, cut: cardsCut };
+/** How many of these requests at once ask their reads with the pages' own (`WEB_PLACE_CARDS_LATER_FIRST_MAX`). */
+const FIRST_MAX = SETTINGS.placeCardsLaterFirstMax;
+/** Those asking so now, in this process. */
+let asksFirst = 0;
 /** No card answered. */
 const NO_READS: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
 
-/** The area of `a` as its page renders it for a verified crawler: the point's Gemeinde, the bundle (or the single reads), the page's own options. */
-export async function cardsLaterRender(cache: ApiCache, a: CardsLaterAsk, o: { readonly timeoutMs: number; readonly cardsBundle?: boolean; readonly now?: () => Date }): Promise<ObjectArea> {
+type RenderOptions = { readonly timeoutMs: number; readonly cardsBundle?: boolean; readonly now?: () => Date };
+
+/**
+ * The area of `a` as its page renders it for a verified crawler: the point's Gemeinde, the bundle (or the single reads),
+ * the page's own options. The cards are this request's whole answer, so its two reads (the point's Gemeinde and the
+ * bundle) are its own: they start with the pages' own reads, in their order of arrival, and not behind every page's
+ * cards. Prod 2026-12-23, 05:41 to 06:05: the bundle waited 929 ms at p95 for its permits among the cards of crawled
+ * pages, a page's own read 72 ms, and 10 of 201 requests ended at their two seconds without a card.
+ * Bounded: at most `WEB_PLACE_CARDS_LATER_FIRST_MAX` requests at once start so, each one more asks as a page's card does,
+ * so a burst of them never stands before the crawled pages.
+ */
+export async function cardsLaterRender(cache: ApiCache, a: CardsLaterAsk, o: RenderOptions): Promise<ObjectArea> {
+  if (asksFirst >= FIRST_MAX) return renderCards(cache, a, o, {});
+  asksFirst++;
+  try {
+    return await renderCards(cache, a, o, { first: true });
+  } finally {
+    asksFirst--;
+  }
+}
+
+async function renderCards(cache: ApiCache, a: CardsLaterAsk, o: RenderOptions, lane: { readonly first?: true }): Promise<ObjectArea> {
   // one deadline over all of it: the point's Gemeinde, the wait for the permits, the call, the stops' links
   const endsAt = Date.now() + o.timeoutMs;
   const left = (): number => Math.max(1, endsAt - Date.now());
-  const place = withDeadline(gemeindeOfPoint(cache, a.lang, a.at, { timeoutMs: o.timeoutMs, nearest: true }), Math.min(PLACE_WAIT_MS, o.timeoutMs), null);
-  const bundled = (g: PointGemeinde | null): Promise<PlaceCardReads> => readObjectCardsBundle(cache, a.lang, a.at, { timeoutMs: left(), tell: TELL, ...(g === null ? {} : { placeId: g.slug, town: g.label }) });
+  const place = withDeadline(gemeindeOfPoint(cache, a.lang, a.at, { timeoutMs: o.timeoutMs, nearest: true, ...lane }), Math.min(PLACE_WAIT_MS, o.timeoutMs), null);
+  const bundled = (g: PointGemeinde | null): Promise<PlaceCardReads> => readObjectCardsBundle(cache, a.lang, a.at, { timeoutMs: left(), tell: TELL, ...lane, ...(g === null ? {} : { placeId: g.slug, town: g.label }) });
   // a bundle another request runs (joined) may end after this deadline: this one is then no card, asked again
   const reads = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? place.then((g) => withDeadline(bundled(g), left(), NO_READS)) : undefined;
   const own = a.own === undefined ? {} : a.kind === "charging" ? { ownCharging: { slug: a.own } } : a.kind === "station" ? { ownStation: a.own } : {};

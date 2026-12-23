@@ -15,6 +15,8 @@
  *  - `heldOverMs` / `heldOverMaxMs`: how long a permit was still held after the answer's head was read. The permit
  *    covers the API's call alone (`api/cache.ts` `read`), so this is 0 unless the read kept its permit through its body:
  *    the rollback (`WEB_API_PERMIT_AT_HEAD` 0), or a body one too many (`WEB_API_BODIES_OPEN_MAX`);
+ *    A call that got no answer counts too, up to its end or, still open when the line is written, up to then: a page that
+ *    spent its time on calls the API never answered says so (prod 2026-12-23: two such pages said 0 calls, 0 ms);
  *  - `calls`: the API calls made for the page; `joined`: the reads that waited on a call another read had started
  *    (theirs is that read's time, on its page's line, as a refusal is: `lib/api-problems.ts`);
  *  - `stages`: the longest run of reads each begun after an earlier one had ended, counted over the reads that waited
@@ -27,7 +29,7 @@
 import { apiRequestNow } from "./api-problems.js";
 
 type Sum = { sum: number; max: number };
-type Timing = { pending: number; since: number; waitMs: number; reads: number; calls: number; joined: number; stages: number; endedStage: number; locationAsks: number; readonly queue: Sum; readonly call: Sum; readonly body: Sum; readonly heldOver: Sum };
+type Timing = { /** The API calls without an answer yet, each with when it was sent. */ readonly openCalls: Set<{ readonly since: number }>; pending: number; since: number; waitMs: number; reads: number; calls: number; joined: number; stages: number; endedStage: number; locationAsks: number; readonly queue: Sum; readonly call: Sum; readonly body: Sum; readonly heldOver: Sum };
 
 const timings = new WeakMap<object, Timing>();
 
@@ -40,7 +42,9 @@ export type ReadMark = (() => void) & {
   readonly waits: (joined?: boolean) => void;
   /** How long it waited for a permit, ms (a refused wait too). */
   readonly queued: (ms: number) => void;
-  /** An API call of it: from the request sent to the answer's head read, ms. */
+  /** An API call of it is sent: it counts from here, answered or not. */
+  readonly calling: () => void;
+  /** That call ended: from the request sent to the answer's head read, or to its end without one, ms. */
   readonly called: (ms: number) => void;
   /** From the answer's head to its body read whole, ms. */
   readonly bodyRead: (ms: number) => void;
@@ -50,7 +54,7 @@ export type ReadMark = (() => void) & {
 
 const nothing = (): void => undefined;
 /** The mark of a read outside any request: it counts for no page. */
-export const NO_MARK: ReadMark = Object.assign((): void => undefined, { waits: nothing, queued: nothing, called: nothing, bodyRead: nothing, heldOver: nothing });
+export const NO_MARK: ReadMark = Object.assign((): void => undefined, { waits: nothing, queued: nothing, calling: nothing, called: nothing, bodyRead: nothing, heldOver: nothing });
 
 const add = (s: Sum, ms: number): void => {
   const v = Number.isFinite(ms) && ms > 0 ? ms : 0;
@@ -62,7 +66,7 @@ const add = (s: Sum, ms: number): void => {
 function timingOf(req: object): Timing {
   let t = timings.get(req);
   if (t === undefined) {
-    t = { pending: 0, since: 0, waitMs: 0, reads: 0, calls: 0, joined: 0, stages: 0, endedStage: 0, locationAsks: 0, queue: { sum: 0, max: 0 }, call: { sum: 0, max: 0 }, body: { sum: 0, max: 0 }, heldOver: { sum: 0, max: 0 } };
+    t = { openCalls: new Set(), pending: 0, since: 0, waitMs: 0, reads: 0, calls: 0, joined: 0, stages: 0, endedStage: 0, locationAsks: 0, queue: { sum: 0, max: 0 }, call: { sum: 0, max: 0 }, body: { sum: 0, max: 0 }, heldOver: { sum: 0, max: 0 } };
     timings.set(req, t);
   }
   return t;
@@ -101,6 +105,7 @@ export function readBegins(clock: () => number = () => performance.now()): ReadM
   let ended = false;
   // the read's stage once it waits: one past the deepest stage of the page's reads that had ended by then
   let stage = 0;
+  let call: { readonly since: number } | undefined;
   const end = (): void => {
     if (ended) return;
     ended = true;
@@ -116,8 +121,13 @@ export function readBegins(clock: () => number = () => performance.now()): ReadM
       if (joined === true) own.joined++;
     },
     queued: (ms: number): void => add(own.queue, ms),
-    called: (ms: number): void => {
+    calling: (): void => {
       own.calls++;
+      call = { since: clock() };
+      own.openCalls.add(call);
+    },
+    called: (ms: number): void => {
+      if (call !== undefined) own.openCalls.delete(call);
       add(own.call, ms);
     },
     bodyRead: (ms: number): void => add(own.body, ms),
@@ -148,6 +158,8 @@ export function pageTimingOf(req: object, clock: () => number = () => performanc
   const t = timings.get(req);
   if (t === undefined) return { readWaitMs: 0, reads: 0, calls: 0, joined: 0, stages: 0, queueMs: 0, queueMaxMs: 0, callMs: 0, callMaxMs: 0, bodyMs: 0, bodyMaxMs: 0, heldOverMs: 0, heldOverMaxMs: 0, locationAsks: 0 };
   const open = t.pending > 0 ? clock() - t.since : 0;
+  const call = { ...t.call };
+  for (const c of t.openCalls) add(call, clock() - c.since);
   const r = Math.round;
   return {
     readWaitMs: r(t.waitMs + open),
@@ -157,8 +169,8 @@ export function pageTimingOf(req: object, clock: () => number = () => performanc
     stages: t.stages,
     queueMs: r(t.queue.sum),
     queueMaxMs: r(t.queue.max),
-    callMs: r(t.call.sum),
-    callMaxMs: r(t.call.max),
+    callMs: r(call.sum),
+    callMaxMs: r(call.max),
     bodyMs: r(t.body.sum),
     bodyMaxMs: r(t.body.max),
     heldOverMs: r(t.heldOver.sum),

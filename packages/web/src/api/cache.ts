@@ -1043,6 +1043,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     let open = false;
     let headAt: number | undefined;
     const sentAt = performance.now();
+    mark.calling();
     try {
       const res = await fetchImpl(asked, { headers, signal: stop === undefined ? deadline.signal : AbortSignal.any([deadline.signal, stop]) });
       // the permit covers the API's call and nothing of this process's own: it goes back the moment the answer's head
@@ -1069,6 +1070,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return !stopped && (headAt === undefined || deadline.signal.aborted) ? { kind: "fail", unanswered: true } : { kind: "fail" };
     } finally {
       deadline.clear();
+      if (headAt === undefined) mark.called(performance.now() - sentAt);
       if (open) bodiesOpen--;
       else if (headAt !== undefined) mark.heldOver(performance.now() - headAt);
       release();

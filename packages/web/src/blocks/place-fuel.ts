@@ -415,10 +415,10 @@ export async function fuelHereFromApi(
  * null outside Germany, for a slug that is no place page, or when the read did not answer. A page's own point is kept
  * (`SITE_CACHE_RULES["/v1/location"]`, api/cache.ts). `visitor`: the point is a visitor's own cell (the fuel index's IP
  * cell), marked as the visitor's read and never kept. `nearest`: also the Gemeinde that is only the nearest one
- * (`inside` false), see `gemeindeOf`.
+ * (`inside` false), see `gemeindeOf`. `first`: the read starts with the pages' own reads (`CachedReadOptions.first`).
  */
-export async function gemeindeOfPoint(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly visitor?: boolean; readonly nearest?: boolean } = {}): Promise<{ readonly label: string; readonly slug: string } | null> {
-  const answer = await cache.get<unknown>("/v1/location", { at }, { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.visitor === true ? { visitor: true } : {}) });
+export async function gemeindeOfPoint(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly visitor?: boolean; readonly nearest?: boolean; readonly first?: boolean } = {}): Promise<{ readonly label: string; readonly slug: string } | null> {
+  const answer = await cache.get<unknown>("/v1/location", { at }, { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.visitor === true ? { visitor: true } : {}), ...(o.first === true ? { first: true } : {}) });
   return answer.state !== "fresh" && answer.state !== "stale" ? null : gemeindeOf(answer.envelope.data, o.nearest === true ? { nearest: true } : {});
 }
 
