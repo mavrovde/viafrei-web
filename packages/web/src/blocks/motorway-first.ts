@@ -352,7 +352,7 @@ export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
 // The page's sources
 // ---------------------------------------------------------------------------
 
-/** The families a read's rows name (`sourceFamily`, `alsoFamilies`, `alsoFrom`, `family`), anywhere in its data. */
+/** The families a read's rows name (`sourceFamily`, `forecastFamily`, `family`, `alsoFamilies`, `alsoFrom`, `alsoSourceFamilies`), anywhere in its data. */
 export function familiesIn(v: unknown, out: Set<string> = new Set()): Set<string> {
   if (Array.isArray(v)) for (const x of v) familiesIn(x, out);
   else if (typeof v === "object" && v !== null) for (const [k, x] of Object.entries(v)) familiesOfEntry(k, x, out);
@@ -361,8 +361,8 @@ export function familiesIn(v: unknown, out: Set<string> = new Set()): Set<string
 
 /** One key of an object: the family it names, the families it lists, or, for any other key, the families inside it. */
 function familiesOfEntry(k: string, x: unknown, out: Set<string>): void {
-  if ((k === "sourceFamily" || k === "family") && typeof x === "string") out.add(x);
-  else if ((k === "alsoFamilies" || k === "alsoFrom") && Array.isArray(x)) {
+  if ((k === "sourceFamily" || k === "forecastFamily" || k === "family") && typeof x === "string") out.add(x);
+  else if ((k === "alsoFamilies" || k === "alsoFrom" || k === "alsoSourceFamilies") && Array.isArray(x)) {
     for (const f of x) if (typeof f === "string") out.add(f);
   } else familiesIn(x, out);
 }

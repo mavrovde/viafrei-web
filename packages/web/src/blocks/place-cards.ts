@@ -43,7 +43,7 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, instant, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
+import { atOf, instant, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditedFamilies, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -676,7 +676,7 @@ function errorCard(lang: Lang, id: PlaceCardId, title: string, sentence = BLOCKS
 const NEVER_CREDITED = new Set(["tankerkoenig"]);
 
 /**
- * The answer's credit lines beside a card's rows: the families of the rows shown (`sourceFamily`), or, for a card that
+ * The answer's credit lines beside a card's rows: every source the rows shown state (`creditedFamilies`), or, for a card that
  * shows none, every family the answer names. One answer can feed several cards (`listNearby`: stations, junctions,
  * needs), so a card credits its own rows' sources, never another card's.
  */
@@ -686,7 +686,7 @@ function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCr
 
 /** The credit lines of a card's foot (`footOf`): the families of the rows shown, or every family of an answer with none. */
 function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
-  const families = new Set(rows.flatMap((x) => (isObj(x) ? [x["sourceFamily"], ...arr(x["alsoFrom"])] : [])).filter((x): x is string => typeof x === "string" && x !== ""));
+  const families = new Set(creditedFamilies(r, rows));
   for (const f of lorry?.foot ?? []) families.add(f);
   // P+R NRW is credited in its own block (`prBlock`), never in the card foot; so are the city's coach places and bays;
   // and a lorry block's ODbL lines, which stand inside their block (#1193: each register line once per card)

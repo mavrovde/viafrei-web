@@ -21,7 +21,7 @@ import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { Attribution } from "../home/germany-now.js";
 import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
-import { atOf, berlinWhen, contextOf, shownOccupancy, sourcesFoot, speedRowsOn, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditedFamilies, shownOccupancy, sourcesFoot, speedRowsOn, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat, pluralRules } from "../lib/intl-formats.js";
@@ -82,10 +82,10 @@ function atJunctionHtml(lang: Lang, j: LayerJunction | null): string {
   return j === null ? esc(c.along) : esc(fill(c.at, { junction: "\u0000" })).replace("\u0000", () => junctionNameHtml(lang, j.name));
 }
 
-/** The answer's credit lines for the families of the rows shown, each family once, as plain lines (no disclosure). */
+/** The answer's credit lines for the families of the rows shown, each line once (two feeds of one publisher may share one), as plain lines (no disclosure). */
 export function creditLinesFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
   const ctx = contextOf(lang, r);
-  return r.meta.attribution.filter((a, i, all) => families.has(a.family) && all.findIndex((b) => b.family === a.family) === i).map((a: Attribution) => creditLine(ctx, a)).join("");
+  return [...new Set(r.meta.attribution.filter((a, i, all) => families.has(a.family) && all.findIndex((b) => b.family === a.family) === i).map((a: Attribution) => creditLine(ctx, a)))].join("");
 }
 
 /** The answer's credit lines for the families of the rows shown, each family once, under the sources disclosure. */
@@ -346,7 +346,7 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
   const rows = ordered.map((x) => parkingRow(lang, x, rowsAll.indexOf(x), js, now));
   const alongOf = you === null ? null : new Map(keptOf(you, "parking", ordered.map(rowRef("id"))).map((k) => [k.i, k.d] as const));
   const autohof = ordered.some((x) => groupOf(str(x["kind"]), str(x["name"])) === 0) ? `<p class="motorway__note">${esc(c.parking.autohofNote)}</p>` : "";
-  const credits = ordered.length === 0 ? "" : creditsFor(lang, parking, new Set(ordered.map((x) => str(x["sourceFamily"]) ?? "")));
+  const credits = ordered.length === 0 ? "" : creditsFor(lang, parking, creditedFamilies(parking, ordered));
   const gate = sidRoadGateHtml(lang, road, ordered.filter((x) => x["termsRequired"] === true).flatMap((x) => str(x["id"]) ?? []));
   // D7 (O3, O4): the OpenStreetMap line and the § 4.6 offer when a listed site names something OpenStreetMap maps near it
   const nearCredit = ordered.some((x) => nearOf(x["nearbyAmenities"]).length > 0) ? creditsFor(lang, parking, OSM_FAMILIES) : "";

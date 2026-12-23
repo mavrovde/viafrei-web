@@ -21,7 +21,7 @@ import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import type { StationFacts } from "../lib/station.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, mustShow, readBlock, sourcesFoot, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditedFamilies, creditsOf, mustShow, readBlock, sourcesFoot, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stationLiveLoading } from "../lib/station-live.js";
 import { freshHtml } from "./motorway-card.js";
@@ -751,14 +751,15 @@ export function parkingChargingCard(lang: Lang, parking: BlockRead | null, charg
   return card(lang, "around", k.title, leadP(fill(k.lead, { d })) + parkingHtml + chargingHtml, "", false, signOf === null ? "" : headSign(lang, signOf, now));
 }
 
-type HalfBody = { readonly html: string; readonly shown: readonly Row[] };
+/** A half's body: its rows, and the read they came from when it is not the half's own (the API's filtered read). */
+type HalfBody = { readonly html: string; readonly shown: readonly Row[]; readonly from?: BlockRead };
 /** One half under its head: the place card's error when not read, its "none within" sentence, or its rows and their credits. */
 function aroundHalf(lang: Lang, now: Date, h: { readonly title: string; readonly none: string; readonly r: BlockRead | null; readonly rows: readonly Row[] | null }, body: (rows: readonly Row[]) => HalfBody): string {
   const head = `<section class="stlive__around"><h3 class="stlive__subhead">${esc(h.title)}</h3>`;
   if (h.r === null || h.rows === null) return head + noteP(BLOCKS_COPY[lang].place.error) + `</section>`;
   if (h.rows.length === 0) return head + noteP(h.none) + staleHtml(lang, h.r, now) + `</section>`;
   const b = body(h.rows);
-  const foot = b.shown.length === 0 ? "" : `<footer class="pcard__foot">${footOf(lang, h.r, b.shown.map((y) => y["sourceFamily"]))}</footer>`;
+  const foot = b.shown.length === 0 ? "" : `<footer class="pcard__foot">${footOf(lang, b.from ?? h.r, [...creditedFamilies(b.from ?? h.r, b.shown)])}</footer>`;
   return head + b.html + staleHtml(lang, h.r, now) + foot + `</section>`;
 }
 
@@ -782,7 +783,7 @@ function chargingHalfHtml(lang: Lang, rows: readonly Row[], r: BlockRead | null,
   const shown = v.shown;
   const x = chargingItems(lang, shown, now);
   const note = x.unknown ? `<p class="pcard__note">${esc(c.charging.unknownNote)}</p>` : "";
-  return { html: intro + aroundListHtml(lang, x.items) + note, shown };
+  return { html: intro + aroundListHtml(lang, x.items) + note, shown, ...(narrowed === null || filtered === null ? {} : { from: filtered }) };
 }
 
 /**

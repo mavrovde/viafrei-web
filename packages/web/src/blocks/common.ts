@@ -39,15 +39,48 @@ export type BlockRead = { readonly data: unknown; readonly meta: NowMeta; readon
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+type Row = Readonly<Record<string, unknown>>;
+const listOf = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
+
+/**
+ * Every source a row says it states: its own (`sourceFamily`), those of its status, its bays and its copies
+ * (`alsoFamilies`, `alsoFrom`, `alsoSourceFamilies`) and that of its occupancy report (a city's static list and its live
+ * counts are two sources). Each once.
+ */
+export function familiesOfRow(x: Row): readonly string[] {
+  const report = isObj(x["occupancy"]) ? x["occupancy"]["sourceFamily"] : null;
+  return [...new Set([x["sourceFamily"], ...listOf(x["alsoFamilies"]), ...listOf(x["alsoFrom"]), ...listOf(x["alsoSourceFamilies"]), report])].filter((f): f is string => typeof f === "string" && f !== "");
+}
+
+/** The domains whose sources may state a row's live part without the row naming them (an API before `alsoFamilies` and `occupancy.sourceFamily`); null: none. */
+function unnamedLive(x: Row): readonly string[] | null {
+  if (Array.isArray(x["chargePoints"]) && !Array.isArray(x["alsoFamilies"])) return isObj(x["bay"]) || x["chargePoints"].some((p) => isObj(p) && isObj(p["availability"])) ? ["energy", "parking"] : null;
+  return isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string" ? ["parking"] : null;
+}
+
+/**
+ * The sources `rows`, some or all of the rows of `r`, state: a card that shows them owes the credit of each. Where a
+ * row states a live part whose source it does not name, the answer's lines of that domain that no row of it names are
+ * owed too: one line too many rather than a source without its credit.
+ */
+export function creditedFamilies(r: BlockRead, rows: readonly unknown[]): ReadonlySet<string> {
+  const shown = rows.filter(isObj);
+  const out = new Set(shown.flatMap(familiesOfRow));
+  const domains = new Set(shown.flatMap((x) => unnamedLive(x) ?? []));
+  if (domains.size === 0) return out;
+  const named = new Set(listOf(r.data).filter(isObj).flatMap(familiesOfRow));
+  for (const a of r.meta.attribution) if (domains.has(a.domain) && !a.shareAlike && !named.has(a.family)) out.add(a.family);
+  return out;
+}
+
 /**
  * `r` with `kept`, some of its rows, as its data, and the credits a read giving only those rows carries: the lines of
  * the kept rows' families, and every line that credits no row of the answer (the API's own credits of an answer).
  */
 export function withRows(r: BlockRead, kept: readonly Readonly<Record<string, unknown>>[]): BlockRead {
   const all = Array.isArray(r.data) ? r.data.filter(isObj) : [];
-  const family = (x: Readonly<Record<string, unknown>>): unknown => x["sourceFamily"];
-  const rowFamilies = new Set(all.map(family));
-  const keptFamilies = new Set(kept.map(family));
+  const rowFamilies = new Set(all.flatMap(familiesOfRow));
+  const keptFamilies = new Set(kept.flatMap(familiesOfRow));
   const attribution = r.meta.attribution.filter((a) => keptFamilies.has(a.family) || !rowFamilies.has(a.family));
   return { ...r, data: kept, meta: { ...r.meta, attribution } };
 }
