@@ -283,6 +283,29 @@ describe("the road context (#307)", () => {
     expect(cameras).toContain("Quelle city_cameras");
     expect(cameras).toContain("Stand 07:00");
   });
+  it("a loading bay: its street and the publisher's rule on every page, two bays of one street both, the API's translation after the original", async () => {
+    const a = hamburgContext();
+    const k = (a.data["kinds"] as { kind: string; items: Record<string, unknown>[] }[]).find((x) => x.kind === "loading_zone")!;
+    const bay = { ...k.items[0]!, name: "Hafenweg", facts: null };
+    const done = { state: "done", language: "ro", text: "zile lucrătoare 8-14", terms: [], leftOut: false, machine: true };
+    k.items = [{ ...bay, detail: "werktags 8-14 h" }, { ...bay, id: "i9", detail: "Sa <8-12 h>" }];
+    const rows = async (lang: Lang): Promise<string[]> => all(blockOf(await pageOf({ roadContext: ok(a) }, lang), "pcard-context-loading_zone"), ".pcard__list li").map(text);
+    const de = await rows("de");
+    expect(de).toHaveLength(2);
+    expect(de[0]).toContain("Hafenweg · Laden und Liefern (Regel laut Herausgeber: „werktags 8-14 h“)");
+    expect(de[1]).toContain("Hafenweg · Laden und Liefern (Regel laut Herausgeber: „Sa <8-12 h>“)");
+    expect((await rows("en"))[0]).toContain("Hafenweg · loading and deliveries (the publisher's wording, in German: werktags 8-14 h)");
+    const en = blockOf(await pageOf({ roadContext: ok(a) }, "en"), "pcard-context-loading_zone");
+    const quotes = (html: string): (string | undefined)[][] => all(html, "q").map((q) => [q.attrs["lang"], text(q)]);
+    expect(quotes(en)).toEqual([["de", "werktags 8-14 h"], ["de", "Sa <8-12 h>"]]);
+    expect(en).not.toContain("Opus-MT");
+    k.items[0]!["detailTranslation"] = done;
+    const ro = blockOf(await pageOf({ roadContext: ok(a) }, "ro"), "pcard-context-loading_zone");
+    expect(quotes(ro)).toEqual([["de", "werktags 8-14 h"], ["ro", "zile lucrătoare 8-14"], ["de", "Sa <8-12 h>"]]);
+    expect(ro).toContain("Opus-MT");
+    // a translation into another language than the page's is none
+    expect(await pageOf({ roadContext: ok(a) }, "en")).not.toContain("zile lucr");
+  });
   it("Frankfurt: pedestrian zone entrances and a border crossing; a kind not known stands under the block's own title while the API names none", async () => {
     const a = frankfurtContext();
     const kinds = a.data["kinds"] as Record<string, unknown>[];
@@ -291,8 +314,12 @@ describe("the road context (#307)", () => {
     expect(said(html, "pcard-context-pedestrian_zone_access")).toContain("Kapellenstraße (Zeichen 242 Fußgängerzone; Lieferverkehr werktags 06:00–12:00 und 18:30–21:00; laut Herausgeber: „Ladezeiten werktags 6-12“)");
     expect(said(html, "pcard-context-border_crossing")).toContain("B 10 Musterstadt – Exempleville (FR)");
     expect(said(html, "pcard-context-constructor")).toContain(BLOCKS_COPY.de.place.city.context.title);
-    // the German words of the publisher stand on the German page alone
-    expect(await pageOf({ roadContext: ok(frankfurtContext()) }, "en")).not.toContain("Ladezeiten");
+    // the publisher's German words stand on every page, marked German
+    for (const lang of ["en", "tr"] as const) {
+      const b = blockOf(await pageOf({ roadContext: ok(frankfurtContext()) }, lang), "pcard-context-pedestrian_zone_access");
+      expect(all(b, "q").map((q) => [q.attrs["lang"], text(q)]), lang).toEqual([["de", "Ladezeiten werktags 6-12"]]);
+      expect(b, lang).toContain(BLOCKS_COPY[lang].entries.inGerman);
+    }
   });
 });
 

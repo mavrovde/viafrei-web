@@ -1450,6 +1450,7 @@
           "buses": "autobuses"
         },
         "unreadable": "horario ilegible",
+        "partial": "una línea puede referirse solo a una parte de las plazas de su calle y otras pueden tener normas más estrictas; las plazas donde rige en primer lugar una prohibición o restricción de parada, o cuya norma está sin determinar, no figuran en la lista",
         "noOccupancy": "la ciudad no publica la ocupación: no se sabe si hay una plaza libre",
         "onSite": "prevalece la señalización en el lugar"
       }

@@ -1449,6 +1449,7 @@
           "buses": "buses"
         },
         "unreadable": "times not readable",
+        "partial": "a line may cover only some bays of its street, others may have stricter rules; bays where stopping is banned or restricted first, or whose rule is unresolved, are not listed",
         "noOccupancy": "the city publishes no occupancy — whether a bay is free is not known",
         "onSite": "the signs on site apply"
       }

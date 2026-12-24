@@ -1449,6 +1449,7 @@
           "buses": "otobüsler"
         },
         "unreadable": "saatler okunamıyor",
+        "partial": "bir satır, sokağındaki park yerlerinin yalnızca bir kısmı için geçerli olabilir, diğerlerinde daha katı kurallar olabilir; öncelikle durma yasağının geçerli olduğu veya kuralı belirsiz olan yerler listelenmez",
         "noOccupancy": "şehir doluluk yayımlamıyor — bir yerin boş olup olmadığı bilinmiyor",
         "onSite": "yerindeki levhalar geçerlidir"
       }

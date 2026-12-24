@@ -597,6 +597,7 @@
     "genericSteps": "Elke client die Streamable HTTP spreekt, maakt verbinding met het adres hierboven – zonder extra kopregels, zonder sleutel.",
     "stdio": "Clients met alleen stdio",
     "stdioSteps": "De brug uit het openbare npm-pakket start een lokale stdio-server die doorstuurt naar het adres hierboven:",
+    "stdioLatest": "@latest haalt altijd de nieuwste versie op; zonder die toevoeging blijft npx een oude opgeslagen kopie starten.",
     "notCoveredHeading": "Wat ViaFrei niet beantwoordt",
     "notCoveredLead": "Zodat je niet zoekt naar wat er niet is:",
     "notCovered": {

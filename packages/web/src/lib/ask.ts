@@ -22,6 +22,8 @@ import { SETTINGS } from "./settings.js";
 export const ASK_KEYS = ["roads", "lorryPark", "hydrogen", "weatherLand", "transit", "charging", "chargingNear", "parking", "roadsNear", "weather", "nearby", "poi"] as const;
 export type AskKey = (typeof ASK_KEYS)[number];
 
+/** A legal note of an answer, or what a source says of its data, and the language it is written in; null when the answer does not say. */
+export type AskNote = { readonly text: string; readonly lang: string | null };
 export type AskProjection = {
   readonly variant: string;
   readonly values: Readonly<Record<string, number>>;
@@ -30,7 +32,7 @@ export type AskProjection = {
   readonly attribution: string;
   /** The register ids of the sources that answered; each is credited by its short catalogue line. */
   readonly sources: readonly string[];
-  readonly notes?: readonly string[];
+  readonly notes?: readonly AskNote[];
   /** The sentence summarises the sources' values: each is credited by its `altered` line (#744, data-steward C1). */
   readonly summarised?: true;
 };
@@ -43,6 +45,11 @@ const obj = (v: unknown): Record<string, unknown> | null => (typeof v === "objec
 const isIso = (v: unknown): v is string => typeof v === "string" && v.length <= 40 && !Number.isNaN(Date.parse(v));
 /** A name the data gives (a road, a station, an operator): short text, no markup-ish control characters. */
 const isName = (v: unknown): v is string => typeof v === "string" && v.trim() !== "" && v.length <= 200 && !/[\u0000-\u001f<>]/u.test(v);
+
+const isNote = (v: unknown): v is AskNote => {
+  const n = obj(v);
+  return typeof n?.["text"] === "string" && n["text"].trim() !== "" && n["text"].length <= 2_000 && (n["lang"] === null || (typeof n["lang"] === "string" && /^[a-z]{2}$/u.test(n["lang"])));
+};
 
 /** One entry, exactly as the MCP side serves it, or null. */
 export function parseAsk(x: unknown): AskEntry | null {
@@ -64,7 +71,7 @@ export function parseAsk(x: unknown): AskEntry | null {
   const attribution = p["attribution"];
   if (typeof attribution !== "string" || attribution.trim() === "" || attribution.length > 2_000) return null;
   const notes = p["notes"];
-  if (notes !== undefined && !(Array.isArray(notes) && notes.every((n) => typeof n === "string" && n.trim() !== "" && n.length <= 2_000))) return null;
+  if (notes !== undefined && !(Array.isArray(notes) && notes.every(isNote))) return null;
   const sources = p["sources"];
   if (!Array.isArray(sources) || sources.length === 0 || sources.length > 40 || !sources.every((s) => typeof s === "string" && /^[a-z0-9_]{1,60}$/u.test(s))) return null;
   // Only a person's own request may ask Tankerkönig (data-steward C5): an answer that carries it is not a site answer, here too.
@@ -82,7 +89,7 @@ export function parseAsk(x: unknown): AskEntry | null {
       asOf: p["asOf"],
       attribution,
       sources: sources as string[],
-      ...(notes === undefined ? {} : { notes: notes as string[] }),
+      ...(notes === undefined ? {} : { notes }),
       ...(summarised === true ? { summarised: true as const } : {}),
     },
   };

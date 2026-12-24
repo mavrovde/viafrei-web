@@ -8,6 +8,7 @@
  * The rendered pages are held to "exactly one per answer" by
  * `e2e/connect-note.e2e.ts`.
  */
+import { HTML_LANG, judge } from "../e2e/language-purity.js";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +25,17 @@ const { MOTORWAY_EXTRAS_COPY } = await appReference(import.meta.url, "digest:src
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const read = (p: string): string => readFileSync(join(SRC, p), "utf8");
+
+describe("why the bridge is asked for by @latest", () => {
+  it("says so on the connect page in every language, in words the language check of the built pages takes", () => {
+    const found = LIVE_LANGS.flatMap((lang) => {
+      const text = connectClients(lang).find((c) => c.id === "stdio")!.after!;
+      expect(text, lang).toContain("@latest");
+      return judge(lang, { pageLang: HTML_LANG[lang] ?? lang, texts: [{ where: lang, text }], names: [], otherLang: [] }, []);
+    });
+    expect(found).toEqual([]);
+  });
+});
 
 describe("the note in every site language (#1001)", () => {
   it("the issue's German words, verbatim", () => {
@@ -88,7 +100,7 @@ describe("the note in every site language (#1001)", () => {
     expect(JSON.parse(code("copilot")!)).toEqual({ mcpServers: { viafrei: { type: "http", url: MCP_ENDPOINT } } });
     expect(JSON.parse(code("cursor")!)).toEqual({ mcpServers: { viafrei: { url: MCP_ENDPOINT } } });
     expect(JSON.parse(code("windsurf")!)).toEqual({ mcpServers: { viafrei: { serverUrl: MCP_ENDPOINT } } });
-    expect(code("stdio")).toBe("npx -y viafrei");
+    expect(code("stdio")).toBe("npx -y viafrei@latest");
     expect(code("chatgpt")).toBeUndefined();
     expect(code("leChat")).toBeUndefined();
     // Copilot's block names the sandbox's 403 and the host to allow, in every language
@@ -97,7 +109,7 @@ describe("the note in every site language (#1001)", () => {
       expect(after, lang).toContain("x-ms-block-by: sandbox-broker");
       expect(after, lang).toContain("403");
       expect(after, lang).toContain("mcp.viafrei.de");
-      expect(connectClients(lang).filter((c) => c.after !== undefined).map((c) => c.id)).toEqual(["copilot", "geminiCli"]);
+      expect(connectClients(lang).filter((c) => c.after !== undefined).map((c) => c.id)).toEqual(["copilot", "geminiCli", "stdio"]);
       // #1090: Copilot's guided flow — Global → Copilot Global, and the file it writes (the snippet is that file's format)
       const copilot = connectClients(lang).find((c) => c.id === "copilot")!.steps;
       for (const w of ["MCP: Add Server", "HTTP", "Global", "Copilot Global", "~/.copilot/mcp-config.json", "viafrei"]) expect(copilot, `${lang} ${w}`).toContain(w);

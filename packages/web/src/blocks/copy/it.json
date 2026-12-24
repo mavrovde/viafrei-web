@@ -1450,6 +1450,7 @@
           "buses": "autobus"
         },
         "unreadable": "orari non leggibili",
+        "partial": "una riga può valere solo per una parte dei posti della sua via, per altri possono valere regole più severe; i posti in cui vige anzitutto un divieto di fermata o di sosta, o la cui regola non è chiarita, non sono elencati",
         "noOccupancy": "la città non pubblica l’occupazione — non si sa se un posto è libero",
         "onSite": "vale la segnaletica sul posto"
       }

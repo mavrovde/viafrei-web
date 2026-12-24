@@ -597,6 +597,7 @@
     "genericSteps": "Minden kliens, amely Streamable HTTP-t beszél, a fenti címhez csatlakozik – fejlécek és kulcs nélkül.",
     "stdio": "Csak stdio-t ismerő kliensek",
     "stdioSteps": "A nyilvános npm-csomag hídja helyi stdio-szervert indít, amely a fenti címre továbbít:",
+    "stdioLatest": "Az @latest mindig a legújabb verziót tölti le; nélküle az npx továbbra is egy régi, tárolt példányt indít.",
     "notCoveredHeading": "Amire a ViaFrei nem válaszol",
     "notCoveredLead": "Hogy ne keresse azt, ami nincs:",
     "notCovered": {

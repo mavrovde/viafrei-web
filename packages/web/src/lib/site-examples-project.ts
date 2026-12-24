@@ -246,6 +246,7 @@ export function projectSiteExample(key: SiteExampleKey, structured: unknown, met
     return { ...p, names, asOf, attribution: credit, sources: used, summarised: true };
   }
   // the share-alike note carries the adapter's licence URI (CC BY-SA § 3(b)(2)): kept whatever else is dropped (C6)
-  const notes = [str(s["conditionNote"]), str(s["shareAlikeNote"])].filter((x): x is string => x !== null);
+  const notes = [str(s["conditionNote"]), str(s["shareAlikeNote"])].filter((x): x is string => x !== null)
+    .map((text) => ({ text, lang: "de" })); // every example is asked in German (`SITE_EXAMPLES`)
   return { ...p, names, asOf, attribution, sources: all, ...(notes.length === 0 ? {} : { notes }) };
 }

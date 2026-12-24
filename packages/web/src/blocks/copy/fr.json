@@ -1450,6 +1450,7 @@
           "buses": "autocars"
         },
         "unreadable": "horaires illisibles",
+        "partial": "une ligne peut ne concerner qu’une partie des places de sa rue, d’autres peuvent avoir des règles plus strictes ; les places où l’arrêt est d’abord interdit ou réglementé, ou dont la règle n’est pas déterminée, ne sont pas indiquées",
         "noOccupancy": "la ville ne publie aucune occupation — on ne sait pas si une place est libre",
         "onSite": "la signalisation sur place fait foi"
       }

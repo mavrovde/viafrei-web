@@ -2,7 +2,8 @@
  * One town of the world, Bonn, whose place page carries the surroundings blocks (viafrei-web#306, #307, #308, #309): its
  * bundled cards hold the city's measured traffic, the road context and the coaches as the API's own examples answer them
  * (`test/fixtures/api-city-examples.json`, recorded over made-up rows), and its park-and-ride sites the publisher's
- * forecast, for which no example is recorded (made up here, in the contract's shape). No other place, and no other page,
+ * forecast, for which no example is recorded (made up here, in the contract's shape); so are a loading bay with its rule,
+ * an on-street bay with two rules and a coach place with a long remark. No other place, and no other page,
  * is given any of them: every other bundle is the API's of today, which does not offer these cards.
  *
  * The examples lie at one point and one instant: their points move with the town's, their instants with the read, by
@@ -27,6 +28,7 @@ export const CITY_BLOCKS = [
   { card: "roads", id: "pcard-city-counts", rows: 1 },
   { card: "roads", id: "pcard-context-detour", rows: 1 },
   { card: "roads", id: "pcard-context-winter_service", rows: 2 },
+  { card: "roads", id: "pcard-context-loading_zone", rows: 1 },
   { card: "roads", id: "pcard-context-cameras", rows: 1 },
   { card: "stations", id: "pcard-coaches", rows: 3 },
 ] as const;
@@ -83,7 +85,36 @@ const FORECAST_CREDIT = {
   shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: "https://example.org/parkprognose",
 };
 
-/** The parking card with a forecast on each park-and-ride site, the first of them also with a measured count. */
+/** A point of the town `metres` north of its middle, and how far that is. */
+const northOf = (metres: number): Obj => ({ location: { lat: Number((CITY_TOWN.at.lat + metres / 111_320).toFixed(5)), lon: CITY_TOWN.at.lon }, distanceM: metres });
+/** The loading bay's rule, in its publisher's German. */
+export const LOADING_RULE = "werktags 8-14 h";
+/** The coach place's remark: fees, hours and the longest stay, longer than a phone's line. */
+export const COACH_REMARK = "Gebühr 5 € je Stunde, werktags 8-18 h, höchstens 3 Stunden; Ein- und Ausstieg nur an der Haltestelle nebenan";
+const BAYS_FAMILY = "parking_bays_example";
+const BAYS_CREDIT = {
+  family: BAYS_FAMILY, domain: "parking", publisher: "Beispielstadt", text: "Parkstände und Busplätze: Beispielstadt", licence: "CC BY 4.0", licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+  shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: "https://example.org/parkstaende",
+};
+
+/** The coach place and the on-street bays of the parking answer: a ticket by day, a stopping ban in the morning. */
+function bayRows(now: number): readonly Obj[] {
+  const row = { sourceFamily: BAYS_FAMILY, ref: null, detail: null, publishedSeenAt: new Date(Math.floor(now / QUARTER_MS) * QUARTER_MS).toISOString(), kindVariants: null };
+  return [
+    { ...row, kind: "coach_parking", id: "ex-c1", variant: "parking", name: "Beispielplatz", detail: COACH_REMARK, facts: { coaches: 4 }, ...northOf(400), kindTotal: 1, partsInside: 1 },
+    { ...row, kind: "street_parking", id: "ex-s1", variant: "ticket", name: "Marktstraße", facts: { when_1: "16:9_18", rule_2: "no_stopping", when_2: "15:6_9", max_minutes: 120, vehicles: "cars" }, ...northOf(120), kindTotal: 6, partsInside: 6 },
+  ];
+}
+
+/** The road context's example with a loading bay before its cameras, credited as the example's other rows. */
+function withLoadingBay(card: Card): Card {
+  const answer = card.answer as { readonly data: { readonly kinds: readonly { readonly items: readonly Obj[] }[] } };
+  const item = { ...answer.data.kinds[0]!.items[0], id: "ex-l1", variant: "load_deliver", name: "Hafenweg", detail: LOADING_RULE, detourState: null, validFrom: null, validTo: null, facts: {}, ...northOf(180) };
+  const bays = { kind: "loading_zone", name: null, nameLanguage: null, radiusM: 500, total: 1, variants: { load_deliver: 1 }, items: [item] };
+  return { ...card, answer: { ...answer, data: { ...answer.data, kinds: [...answer.data.kinds, bays] } } };
+}
+
+/** The parking card with a forecast on each park-and-ride site, the first of them also with a measured count, and the bays. */
 function withForecast(card: unknown, now: number): unknown {
   const answer = isObj(card) && isObj(card["answer"]) ? (card["answer"] as Envelope) : null;
   if (!isObj(card) || card["status"] !== 200 || answer === null || !Array.isArray(answer.data)) return card;
@@ -95,8 +126,9 @@ function withForecast(card: unknown, now: number): unknown {
     measured = true;
     return { ...x, occupancy, forecast: forecastAt(now) };
   });
-  const attribution = [...((answer.meta?.["attribution"] ?? []) as readonly unknown[]), FORECAST_CREDIT];
-  return { ...card, answer: { ...answer, data, meta: { ...answer.meta, attribution } } };
+  const attribution = [...((answer.meta?.["attribution"] ?? []) as readonly unknown[]), FORECAST_CREDIT, BAYS_CREDIT];
+  const around = { osmCarParks: null, osmDataAsOf: null, ...(isObj(answer.meta?.["around"]) ? answer.meta["around"] : {}), roadContext: bayRows(now) };
+  return { ...card, answer: { ...answer, data, meta: { ...answer.meta, attribution, around } } };
 }
 
 const FAILED: Card = { status: 503, answer: { type: "about:blank", title: "unavailable", status: 503 } };
@@ -118,6 +150,6 @@ export function withCityCards(body: Envelope, path: string, q: URLSearchParams, 
   const now = pageClock(body.data, clock);
   return {
     ...body,
-    data: { ...body.data, parking: withForecast(body.data["parking"], now), cityTraffic: exampleAt(EXAMPLES.listCityTraffic, now), roadContext: exampleAt(EXAMPLES.listRoadContext, now), coaches: exampleAt(EXAMPLES.listCoachDepartures, now) },
+    data: { ...body.data, parking: withForecast(body.data["parking"], now), cityTraffic: exampleAt(EXAMPLES.listCityTraffic, now), roadContext: withLoadingBay(exampleAt(EXAMPLES.listRoadContext, now)), coaches: exampleAt(EXAMPLES.listCoachDepartures, now) },
   };
 }

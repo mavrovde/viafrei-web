@@ -597,6 +597,7 @@
     "genericSteps": "Any client that speaks Streamable HTTP connects to the address above – no headers, no key.",
     "stdio": "stdio-only clients",
     "stdioSteps": "The bridge from the public npm package starts a local stdio server that forwards to the address above:",
+    "stdioLatest": "@latest always fetches the newest release; without it, npx goes on starting an old stored copy.",
     "notCoveredHeading": "What ViaFrei does not answer",
     "notCoveredLead": "So you don't look for what isn't there:",
     "notCovered": {

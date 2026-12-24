@@ -1506,6 +1506,7 @@
           "buses": "autobusy"
         },
         "unreadable": "časy nečitelné",
+        "partial": "řádek může platit jen pro část míst ve své ulici, pro jiná mohou platit přísnější pravidla; místa, kde platí především zákaz zastavení nebo stání nebo je pravidlo nevyjasněno, nejsou uvedena",
         "noOccupancy": "město nezveřejňuje obsazenost — není známo, zda je místo volné",
         "onSite": "platí značky na místě"
       }

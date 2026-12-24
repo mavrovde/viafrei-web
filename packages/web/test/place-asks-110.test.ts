@@ -17,6 +17,7 @@ import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { NEEDS, PLACE_CARD_ORDER, readPlaceCards, renderPlaceCards, type PlaceCardId } from "../src/blocks/place-cards.js";
+import { answerCreditsHtml } from "../src/lib/answer-html.js";
 import { answerText } from "../src/lib/ask.js";
 import { chargingAsk, parkingAsk, pharmacyAsk, PLACE_ASKS_RING_M, readPlaceAsks, registerIdOf, roadsAsk, spliceAnswers, weatherAsk, WEATHER_LOOKAHEAD_H } from "../src/lib/place-asks.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
@@ -254,5 +255,33 @@ describe("the place page from the API (#110)", () => {
       expect(all(a.place.html, ".pcard__ask").length, method).toBeGreaterThan(0);
       expect(m.calls.some((c) => c.operationId === "listPois"), method).toBe(false);
     }
+  });
+});
+
+describe("the language a live answer's note is marked with (viafrei-api#563)", () => {
+  const SAID = "Die Stadt trägt Baustellen vor allem in der Innenstadt ein.";
+  const notesOn = async (lang: Lang, meta: object): Promise<(string | undefined)[][]> => {
+    const plain = roadsBy({ jam: 2 });
+    const { cache } = cacheOf({
+      ...LIVE,
+      listRoadConditions: (u) => {
+        const r = plain(u) as { body: Env };
+        return ok({ ...r.body, meta: { ...(r.body.meta as object), ...meta } });
+      },
+    });
+    const set = await readPlaceAsks(cache, lang, AT, readPlaceCards(cache, lang, AT, { placeId: "koeln" }));
+    return all(answerCreditsHtml(lang, set.get("roadsNear")!), "p.qa-answer__note").filter((p) => !(p.attrs["class"] ?? "").includes("offer")).map((p) => [text(p), p.attrs["lang"]]);
+  };
+  const meta = (language: string, condition: string, said: string, textLanguage: string) => ({ language, notes: { condition: [condition, said], purpose: [] }, statements: [{ family: "koeln_baustellen", text: said, textLanguage, area: null }] });
+
+  it("de: both in German; en: the condition English, a statement not translated German", async () => {
+    expect(await notesOn("de", meta("de", "Eine Bedingung.", SAID, "de"))).toEqual([["Eine Bedingung.", "de"], [SAID, "de"]]);
+    expect(await notesOn("en", meta("en", "A condition.", SAID, "de"))).toEqual([["A condition.", "en"], [SAID, "de"]]);
+  });
+  it("a translated page: the condition English, the statement in the language the answer names", async () => {
+    expect(await notesOn("ro", meta("en", "A condition.", "Puține șantiere.", "ro"))).toEqual([["A condition.", "en"], ["Puține șantiere.", "ro"]]);
+  });
+  it("no mark where the answer does not say its language", async () => {
+    expect(await notesOn("en", { language: undefined, notes: { condition: ["A condition."], purpose: [] } })).toEqual([["A condition.", undefined]]);
   });
 });

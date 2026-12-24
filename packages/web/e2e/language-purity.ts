@@ -199,6 +199,8 @@ export const LATIN_COMMON: readonly string[] = [
   "Enter",
   "ViaFrei", "viafrei", "MCP", "Streamable", "HTTP", "SSE", "Claude", "claude.ai", "ChatGPT", "Connectors", "Create", "tools/list",
   "API", "npm", "npmjs.com/package/viafrei", "stdio", "GitHub", "Apache-2.0", "OpenStreetMap", "e-mail", "SMS", "DWD",
+  // why the connect and developers pages ask for the npm bridge's newest release: the command and its tag, as typed
+  "npx", "latest",
   "mcp.json", "verb_noun", "Europe/Berlin", "UTC", "SDK", "Smithery", "Glama", "Supercharger",
   // #1003: the assistants the connect steps name in their sentences (the note's line of names is translate="no"),
   // the buttons and panels of their UIs, the plan names Le Chat's rule refers to, and URL as the field is called

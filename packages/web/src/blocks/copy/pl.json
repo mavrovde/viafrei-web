@@ -1543,6 +1543,7 @@
           "buses": "autobusy"
         },
         "unreadable": "godziny nieczytelne",
+        "partial": "wiersz może dotyczyć tylko części miejsc na swojej ulicy, dla innych mogą obowiązywać surowsze zasady; miejsca, gdzie w pierwszej kolejności obowiązuje zakaz zatrzymywania się lub postoju albo zasada jest nieustalona, nie są wymienione",
         "noOccupancy": "miasto nie publikuje zajętości — nie wiadomo, czy miejsce jest wolne",
         "onSite": "obowiązują znaki na miejscu"
       }

@@ -190,9 +190,12 @@ const NOTE_GERMAN = /„[^“]*“|Rahmenrichtlinie für den Verkehrswarndienst|
 
 /**
  * A note as printed: verbatim, marked with the language its own text is in (`noteLang`), its German names and quotes
- * marked untranslated on a page that is not German; the RVWD condition in the page's own on a third language.
+ * marked untranslated on a page that is not German; the RVWD condition in the page's own on a third language. What a
+ * source says of its data (`meta.statements`) is in the language the answer names for it.
  */
 export function noteHtml(c: Pick<RenderContext, "lang" | "meta">, note: string): string {
+  const said = c.meta.statements?.find((x) => x.text === note);
+  if (said !== undefined) return `<span class="credit__note" lang="${s(said.textLanguage)}">${s(note)}</span>`;
   // our own speed-camera notice (the API's in German or English): in the page's own words on a third language, as the card says it
   if (c.lang !== "de" && c.lang !== "en" && SPEED_NOTICE.has(squashed(note))) {
     return `<span class="credit__note" lang="${c.lang}">${s(BLOCKS_COPY[c.lang].place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"))}</span>`;

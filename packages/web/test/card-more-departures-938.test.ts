@@ -4,7 +4,7 @@
  * viafrei-api's `/v1/stop-boards` (row #14), answered no-store and noindex; the card refresh keeps a
  * stop's opened steps; and the pager script is unchanged — no new script carries the steps.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { DEPARTURES_MORE_HEADERS, DEPARTURES_STEPS_MAX, DEPARTURES_STEPS_PER_REQUEST, cardMoreRoute, carriesDeparturesFold, carriesPager, departuresFold, openDeparturesSteps, placeOpenOf } from "../src/lib/card-more.js";
 import { createApiCache } from "../src/api/cache.js";
@@ -12,6 +12,10 @@ import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./
 import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { REFRESH_JS } from "../src/lib/card-refresh.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
 type Row = Record<string, unknown>;
@@ -154,17 +158,21 @@ describe("#938 E1: a stop's next departures through /fragment/more, from viafrei
     const spent = api(boards(times));
     await openDeparturesSteps(departuresFold("de", AT, STOP, AFTER, 1), `departures:6@${STOP}`, { ...spent.o, endsAt: Date.now() - 1 });
     expect(spent.m.calls.length).toBe(0);
-    // the first read takes the whole budget: no second one
+    // the reads take their time on a clock that only they move, so no load on the machine and no odd reading of its
+    // clock decides: a read that takes the whole budget has no second one, one that leaves half of it has
+    vi.useFakeTimers({ toFake: ["Date"], now: NOW });
     const reply = boards(times);
-    const slow = api((url) => {
-      const until = Date.now() + 600;
-      while (Date.now() < until) {
-        // the read outlasts the request's budget
-      }
-      return reply(url);
-    });
-    await openDeparturesSteps(departuresFold("de", AT, STOP, AFTER, 1), `departures:6@${STOP}`, { ...slow.o, endsAt: Date.now() + 500 });
-    expect(slow.m.calls.length).toBe(1);
+    const readsOf = async (readMs: number): Promise<number> => {
+      const slow = api((url) => {
+        vi.setSystemTime(Date.now() + readMs);
+        return reply(url);
+      });
+      await openDeparturesSteps(departuresFold("de", AT, STOP, AFTER, 1), `departures:6@${STOP}`, { ...slow.o, endsAt: Date.now() + 500 });
+      return slow.m.calls.length;
+    };
+    expect(await readsOf(600)).toBe(1);
+    expect(await readsOf(500)).toBe(1);
+    expect(await readsOf(250)).toBe(2);
   });
 
   it("the no-script ?stop=<id>&departures=N (1..DEPARTURES_STEPS_PER_REQUEST) is open=departures:N@<id>; anything else is nothing", () => {

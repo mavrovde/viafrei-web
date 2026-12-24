@@ -1496,6 +1496,7 @@
           "buses": "autobusi"
         },
         "unreadable": "laiki nav nolasāmi",
+        "partial": "rinda var attiekties tikai uz daļu savas ielas vietu, citām var būt stingrāki noteikumi; vietas, kur vispirms ir spēkā apstāšanās aizliegums vai ierobežojums vai noteikums nav noskaidrots, nav norādītas",
         "noOccupancy": "pilsēta noslogojumu nepublicē — vai vieta ir brīva, nav zināms",
         "onSite": "spēkā ir zīmes uz vietas"
       }

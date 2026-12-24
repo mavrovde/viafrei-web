@@ -124,12 +124,12 @@ describe("a kind of road context the site has no rule for", () => {
     expect(text(first(html, ".pcard__list li")!)).toContain("Musterplatz · 24 Stunden");
     expect(html).toContain("credit");
   });
-  it("marks a name in another language, and prints the publisher's German on the German page alone", () => {
+  it("marks a name in another language, and quotes the publisher's German, marked so, on every page but the German one", () => {
     for (const lang of LIVE_LANGS.filter((l) => l !== "de")) {
       const html = roadContextHtml(lang, withKind({ name: "Taxistand", nameLanguage: "de" }), NOW);
       expect(first(html, "#pcard-context-taxi_rank span")!.attrs["lang"], lang).toBe("de");
       expect(block(html), lang).toMatch(/Taxistand.*7/u);
-      expect(html, lang).not.toContain("24 Stunden");
+      expect(all(html, "q").map((q) => [q.attrs["lang"], text(q)]), lang).toEqual([["de", "24 Stunden"]]);
     }
   });
 });
@@ -165,10 +165,10 @@ describe("the cycle network near a place", () => {
     // a path is named by its type: two of one name are two paths, and neither vanishes
     const paths = rows(roadContextHtml("de", near("cycle_path", [{ name: "Einrichtungsradweg", distanceM: 100 }, { name: "Einrichtungsradweg", distanceM: 300 }]), NOW));
     expect(paths).toEqual([expect.stringMatching(/^Einrichtungsradweg · 100 m/u), expect.stringMatching(/^Einrichtungsradweg · 300 m/u)]);
-    // two ways of one network: told apart by the publisher's German words, which stand on the German page alone
+    // two ways of one network: told apart by the publisher's words, on every page
     const ways = near("cycle_route", [{ name: "Netz", detail: "Radfahrstreifen" }, { name: "Netz", detail: "Waldweg" }]);
     expect(rows(roadContextHtml("de", ways, NOW))).toHaveLength(2);
-    expect(rows(roadContextHtml("en", ways, NOW))).toHaveLength(1);
+    expect(rows(roadContextHtml("en", ways, NOW))).toEqual([expect.stringContaining("Radfahrstreifen"), expect.stringContaining("Waldweg")]);
   });
   it("says in every language of which day an old file is, once", () => {
     const old = near("cycle_path", [{ name: "Radfahrstreifen", detail: "Stand 29.04.2024", facts: { data_of: "2024-04-29" } }]);

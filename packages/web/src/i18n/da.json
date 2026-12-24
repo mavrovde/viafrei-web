@@ -597,6 +597,7 @@
     "genericSteps": "Enhver klient, der taler Streamable HTTP, forbinder til adressen ovenfor – uden ekstra hovedlinjer, uden nøgle.",
     "stdio": "Klienter kun med stdio",
     "stdioSteps": "Broen fra den offentlige npm-pakke starter en lokal stdio-server, der videresender til adressen ovenfor:",
+    "stdioLatest": "@latest henter altid den nyeste version; uden det bliver npx ved med at starte en gammel gemt kopi.",
     "notCoveredHeading": "Hvad ViaFrei ikke svarer på",
     "notCoveredLead": "Så du ikke leder efter det, der ikke findes:",
     "notCovered": {

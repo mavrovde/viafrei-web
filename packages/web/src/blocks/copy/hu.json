@@ -1449,6 +1449,7 @@
           "buses": "autóbuszok"
         },
         "unreadable": "az időpontok nem olvashatók",
+        "partial": "egy sor esetleg csak az adott utca helyeinek egy részére vonatkozik, másokra szigorúbb szabályok érvényesek lehetnek; azok a helyek, ahol elsősorban megállási tilalom vagy korlátozás érvényes, vagy a szabály tisztázatlan, nem szerepelnek a listában",
         "noOccupancy": "a város nem tesz közzé foglaltságot — nem ismert, szabad-e egy hely",
         "onSite": "a helyszíni táblák érvényesek"
       }

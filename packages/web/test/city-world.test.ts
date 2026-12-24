@@ -5,12 +5,13 @@
  */
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { first, text } from "@viafrei/design/testing";
+import { all, first, text } from "@viafrei/design/testing";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
-import { CITY_BLOCKS, CITY_SLUG, forecastAt, withCityCards, type CityMode } from "../e2e/api-world-city.js";
+import { CITY_BLOCKS, CITY_SLUG, COACH_REMARK, LOADING_RULE, forecastAt, withCityCards, type CityMode } from "../e2e/api-world-city.js";
 import { FROZEN_AT } from "../scripts/visual.js";
 import { createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { NEW_PLACE_CARDS } from "../src/api/place-cards.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { violationsOf, type Schema } from "./schema-violations.js";
 
@@ -35,6 +36,9 @@ describe("the world's town with the surroundings blocks", () => {
     for (const k of NEW_PLACE_CARDS) expect(violationsOf(b.data[k]?.answer, contract.schemas[SCHEMA[k]]!, contract.schemas), k).toEqual([]);
     const forecasts = b.data["parking"]!.answer.data.flatMap((x) => (x["forecast"] === undefined ? [] : [x["forecast"]]));
     expect(forecasts.length).toBeGreaterThan(0);
+    const bays = (b.data["parking"]!.answer as unknown as { meta: { around: { roadContext: unknown[] } } }).meta.around.roadContext;
+    expect(bays).toHaveLength(2);
+    for (const x of bays) expect(violationsOf(x, contract.schemas["ParkingContextItem"]!, contract.schemas)).toEqual([]);
     for (const f of forecasts) expect(violationsOf(f, contract.schemas["ParkingForecast"]!, contract.schemas)).toEqual([]);
   });
   it("no other place has any of them", async () => {
@@ -73,6 +77,14 @@ describe("the world's town with the surroundings blocks", () => {
       expect(html.split(`aria-labelledby="${b.id}"`)[1]?.split("</ul>")[0]?.split("<li>").length, b.id).toBe(b.rows + 1);
     }
     expect(first(html, "#pcard-parking [data-forecast]")).not.toBeNull();
+    // the bays: each rule and remark, the ban with its times, and what the on-street list leaves out
+    const sp = BLOCKS_COPY[lang].place.rc.streetParking;
+    const parking = text(first(html, "#pcard-parking")!);
+    expect(parking).toContain(`${sp.rule.no_stopping} ${sp.days.mon_fri} 06:00–09:00`);
+    expect(parking).toContain(sp.partial.slice(1));
+    expect(parking).toContain(COACH_REMARK);
+    expect(text(first(html, "#pcard-roads")!)).toContain(LOADING_RULE);
+    if (lang === "ru") expect(all(html, 'q[lang="de"]').map((q) => text(q))).toEqual(expect.arrayContaining([COACH_REMARK, LOADING_RULE]));
     if (lang === "de") expect(text(first(html, "#pcard-parking")!)).toMatch(/12.*Prognose des Herausgebers/su);
     expect(html).not.toContain("NaN");
   });

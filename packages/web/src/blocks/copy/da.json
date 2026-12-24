@@ -1449,6 +1449,7 @@
           "buses": "busser"
         },
         "unreadable": "tider ikke læsbare",
+        "partial": "en linje gælder muligvis kun nogle af parkeringsbåsene på sin gade, andre kan have strengere regler; båse, hvor der først og fremmest gælder standsnings- eller parkeringsforbud, eller hvor reglen er uafklaret, er ikke med på listen",
         "noOccupancy": "byen offentliggør ingen belægning — om en plads er ledig, vides ikke",
         "onSite": "skiltningen på stedet gælder"
       }

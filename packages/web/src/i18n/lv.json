@@ -597,6 +597,7 @@
     "genericSteps": "Jebkurš klients, kas atbalsta Streamable HTTP, pievienojas augstāk norādītajai adresei – bez galvenēm, bez atslēgas.",
     "stdio": "Klienti tikai ar stdio",
     "stdioSteps": "Tilts no publiskās npm pakotnes palaiž lokālu stdio serveri, kas pārsūta uz augstāk norādīto adresi:",
+    "stdioLatest": "@latest vienmēr ielādē jaunāko versiju; bez tā npx turpina palaist vecu saglabātu kopiju.",
     "notCoveredHeading": "Uz ko ViaFrei neatbild",
     "notCoveredLead": "Lai jūs nemeklētu to, kā nav:",
     "notCovered": {

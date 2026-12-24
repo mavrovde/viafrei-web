@@ -178,6 +178,8 @@ export type Attribution = {
 };
 /** One family's entry of meta.freshness: its data instant (null when unknown), and whether the API calls it stale by the family's own cadence (absent when it does not say); when its source was last asked and found current, where the answer says it. */
 export type FreshnessEntry = { readonly family: string; readonly dataAsOf: string | null; readonly stale?: boolean; readonly lastCheckedAt?: string | null };
+/** One entry of meta.statements: what a source says of its own data, and the language the text is in. */
+export type SourceStatement = { readonly family: string; readonly text: string; readonly textLanguage: string };
 export type NowMeta = {
   readonly requestId: string;
   readonly generatedAt: string;
@@ -188,6 +190,8 @@ export type NowMeta = {
   readonly warnings: readonly { readonly code: string; readonly detail: string }[];
   /** meta.notes by the family each note belongs to (every data answer of the contract carries it); {} when an answer does not. */
   readonly notesByFamily: Readonly<Record<string, { readonly condition: readonly string[]; readonly purpose: readonly string[] }>>;
+  /** meta.statements: which of the notes are what a source says of its data (viafrei-api#563); absent when none says anything. */
+  readonly statements?: readonly SourceStatement[];
   /** meta.freshness: each family's data instant (`dataAsOf`, null when unknown); absent when the answer carries none. */
   readonly freshness?: readonly FreshnessEntry[];
   /** meta.around (the parking answer's): what lies around the asked point beside the list, as the API sends it; absent when an answer carries none. */
@@ -271,6 +275,8 @@ export function standOf(meta: Pick<NowMeta, "asOf" | "freshness">, family?: stri
   return asOf === null ? null : { at: asOf, stale: false };
 }
 
+const isStatement = (v: unknown): v is SourceStatement => isObj(v) && typeof v["family"] === "string" && typeof v["text"] === "string" && typeof v["textLanguage"] === "string";
+
 /** An answer's meta, when it holds: `generatedAt` a date, every attribution complete, the notes present. */
 export function metaOf(meta: unknown): NowMeta | null {
   if (!isObj(meta)) return null;
@@ -288,6 +294,7 @@ export function metaOf(meta: unknown): NowMeta | null {
     notes: { condition: notes["condition"], purpose: notes["purpose"] },
     warnings: Array.isArray(meta["warnings"]) ? (meta["warnings"] as NowMeta["warnings"]) : [],
     notesByFamily: isObj(meta["notesByFamily"]) ? (meta["notesByFamily"] as NowMeta["notesByFamily"]) : {},
+    ...(Array.isArray(meta["statements"]) ? { statements: meta["statements"].filter(isStatement) } : {}),
     ...(Array.isArray(meta["freshness"]) ? { freshness: meta["freshness"].filter(isObj).flatMap(freshnessOf) } : {}),
     ...(isObj(meta["around"]) ? { around: meta["around"] } : {}),
     ...(Array.isArray(meta["related"]) ? { related: meta["related"] as readonly unknown[] } : {}),

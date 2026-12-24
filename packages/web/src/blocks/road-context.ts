@@ -7,7 +7,7 @@
  * the case of a closure; neither says that a road is closed, and the block says so. A loading bay is never "free" without
  * a published reading. A kind the answer does not name is not mentioned. One this page has no rule for is a source's own
  * (taxi ranks, say): it stands under the name and the count the API gives it, each entry by its name, with the
- * publisher's German words on the German page. The page has its own word for some of these (`context.names`: the cycle
+ * publisher's own words. Those are German, quoted and marked so on every other page. The page has its own word for some of these (`context.names`: the cycle
  * network), so that they are named in every language, the API's names being in seven; the rest of the rule is the same.
  */
 import { esc } from "@viafrei/design";
@@ -15,8 +15,10 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, type BlockRead } from "./common.js";
-import { ageHtml, blockHtml, capital, credits, dayOf, failedBlock, headHtml, isObj, nameHtml, noteHtml, num, objs, radiusText, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
+import { ageHtml, blockHtml, capital, credits, dayOf, failedBlock, headHtml, isObj, nameHtml, noteHtml, num, objs, quoteHtml, radiusText, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
+import { translatedNoteHtml, type MessageTranslation } from "./entry.js";
+import { detailTranslationOf } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
 
 const wordsOf = (lang: Lang) => BLOCKS_COPY[lang].place.city.context;
@@ -39,25 +41,43 @@ function detourFacts(lang: Lang, x: Obj, facts: Obj): readonly string[] {
   return [wordOf(d.for, str(x["variant"])) ?? d.for.other, ...(km === null ? [] : [fill(d.km, { km: distanceText(lang, km * 1000) })]), ...said, ...(from !== null && to !== null ? [`${from} – ${to}`] : until)];
 }
 
-/** A pedestrian zone's entrance: its sign, the hours of deliveries, the publisher's own words on the German page. */
+/** A pedestrian zone's entrance: its sign and the hours of deliveries. */
 function entranceFacts(lang: Lang, x: Obj, facts: Obj): readonly string[] {
   const e = wordsOf(lang).entrance;
   const windows = (str(facts["loading_windows"]) ?? "").split(",").filter((w) => w !== "").map((w) => w.trim().replace("-", "–"));
   const days = wordOf(e.days, str(facts["loading_days"])) ?? "";
   const loading = windows.length === 0 ? [] : [fill(e.loading, { days, windows: windows.join(e.and) }).replace(/\s+/gu, " ").trim()];
-  const said = str(x["detail"]);
-  return [wordOf(e.sign, str(x["variant"])) ?? e.sign.sign_not_listed, ...loading, ...(lang === "de" && said !== null ? [`laut Herausgeber: „${said}“`] : [])];
+  return [wordOf(e.sign, str(x["variant"])) ?? e.sign.sign_not_listed, ...loading];
 }
 
-/** A loading bay: its use in the page's words, its rule on the German page, what its sensor said and when. */
-function loadingFacts(lang: Lang, x: Obj, facts: Obj, now: Date): readonly string[] {
+/** The API's translation of an entry's words into the page's language, once it is made; null on the German page and without one. */
+function translatedOf(lang: Lang, x: Obj): MessageTranslation | null {
+  const t = lang === "de" || str(x["detail"]) === null ? null : detailTranslationOf(x);
+  return t?.state === "done" && t.language === lang && str(t.text) !== null ? t : null;
+}
+
+/** An entry's own words as the publisher states them, never read against the clock, and after them the API's translation where it gives one. */
+function saidHtml(lang: Lang, label: string, x: Obj): string {
+  const own = str(x["detail"]);
+  if (own === null) return "";
+  const t = translatedOf(lang, x);
+  return quoteHtml(lang, label, own) + (t === null ? "" : `; ${esc(BLOCKS_COPY[lang].entries.autoTranslation)}: <q lang="${lang}">${esc(t.text ?? "")}</q>`);
+}
+
+/** What the shown translations of `rows` owe: ours, automatic, the German binding, the models' credit; "" with none. */
+function translatedNote(lang: Lang, rows: readonly Obj[]): string {
+  const note = translatedNoteHtml(lang, rows.map((x) => ({ descriptionTranslation: translatedOf(lang, x) })));
+  return note === null ? "" : `<p class="pcard__note">${note}</p>`;
+}
+
+/** What a loading bay's sensor said and when, or that its reading is not published. */
+function loadingFacts(lang: Lang, facts: Obj, now: Date): readonly string[] {
   const l = wordsOf(lang).loading;
-  const rule = str(x["detail"]);
   const state = wordOf(l.state, str(facts["sensor_state"]));
   const at = instant(facts["sensor_read_at"]);
   const read = state === null || at === null ? null : fill(l.sensorRead, { state, at: berlinWhen(lang, at, now) });
   const sensor = facts["sensor"] === true ? [l.sensorUnpublished] : [];
-  return [...(lang === "de" && rule !== null ? [`Regel laut Herausgeber: „${rule}“`] : []), ...(read === null ? sensor : [read])];
+  return read === null ? sensor : [read];
 }
 
 /** The words after an entry's name, by its kind; none for a kind whose name says it all. */
@@ -69,7 +89,7 @@ function factsOf(lang: Lang, kind: Kind, x: Obj, now: Date): readonly string[] {
   switch (kind) {
     case "detour": return detourFacts(lang, x, facts);
     case "pedestrian_zone_access": return entranceFacts(lang, x, facts);
-    case "loading_zone": return loadingFacts(lang, x, facts, now);
+    case "loading_zone": return loadingFacts(lang, facts, now);
     case "winter_service": return some(wordOf(w.winter, variant));
     case "traffic_signal": return variant === "acoustic" ? [w.acoustic] : [];
     case "border_crossing": return variant === "ferry" ? [w.ferry] : [];
@@ -77,13 +97,13 @@ function factsOf(lang: Lang, kind: Kind, x: Obj, now: Date): readonly string[] {
   }
 }
 
-/** How an entry is called: a loading bay by its use, a border crossing with both its sides, else the publisher's name. */
+/** How an entry is called: a loading bay by its street and its use, a border crossing with both its sides, else the publisher's name. */
 function titleHtml(lang: Lang, kind: Kind, x: Obj): string {
   const name = str(x["name"]);
   const ref = str(x["ref"]);
   if (kind === "loading_zone") {
     const use = wordsOf(lang).loading.use;
-    return esc(wordOf(use, str(x["variant"])) ?? use.other);
+    return `${name === null ? "" : `${nameHtml(name)} · `}${esc(wordOf(use, str(x["variant"])) ?? use.other)}`;
   }
   // a road or route number the name does not already carry
   const numbered = (kind === "border_crossing" || kind === "motorway_detour") && ref !== null && name?.includes(ref) !== true ? ref : null;
@@ -99,10 +119,11 @@ function titleHtml(lang: Lang, kind: Kind, x: Obj): string {
 
 function itemRow(lang: Lang, kind: Kind, x: Obj, now: Date): string {
   const title = titleHtml(lang, kind, x);
-  const facts = factsOf(lang, kind, x, now).join("; ");
-  if (title === "") return `<li>${esc(facts === "" ? wordsOf(lang).head[kind] : facts)}${whereHtml(lang, x)}</li>`;
-  const said = facts === "" ? "" : ` (${esc(facts)})`;
-  return `<li>${title}${said}${whereHtml(lang, x)}</li>`;
+  const rule = kind === "loading_zone" ? saidHtml(lang, "Regel laut Herausgeber", x) : "";
+  const said = kind === "pedestrian_zone_access" ? saidHtml(lang, "laut Herausgeber", x) : "";
+  const facts = [rule, ...factsOf(lang, kind, x, now).map((f) => esc(f)), said].filter((f) => f !== "").join("; ");
+  if (title === "") return `<li>${facts === "" ? esc(wordsOf(lang).head[kind]) : facts}${whereHtml(lang, x)}</li>`;
+  return `<li>${title}${facts === "" ? "" : ` (${facts})`}${whereHtml(lang, x)}</li>`;
 }
 
 /** A list's head: how many there are and the circle they were counted in, in words; `bare` for an answer that does not state both. */
@@ -132,15 +153,16 @@ function kindNotes(lang: Lang, kind: Kind, k: Obj): readonly string[] {
 
 const familiesOf = (rows: readonly Obj[]): ReadonlySet<string> => new Set(rows.map((x) => String(x["sourceFamily"])));
 
-/** An entry of a kind this page has no rule for: its name, with the number of sections it stands for, and the publisher's own words on the German page. */
+/** An entry of a kind this page has no rule for: its name, with the number of sections it stands for, and the publisher's own words. */
 function otherRow(lang: Lang, x: Obj, sections: number): string {
   const said = [str(x["name"]), str(x["ref"])].filter((t, i, all): t is string => t !== null && (i === 0 || all[0]?.includes(t) !== true)).join(" ");
   // the day of the source's file, where the source states it: we saw the row today, the data may be years old
   const day = dayOf(lang, isObj(x["facts"]) ? x["facts"]["data_of"] : null);
-  const own = lang === "de" ? str(x["detail"]) : null;
-  const detail = day !== null && own !== null && /^Stand \d{2}\.\d{2}\.\d{4}$/u.test(own) ? null : own;
+  const own = str(x["detail"]);
+  const dated = day !== null && own !== null && /^Stand \d{2}\.\d{2}\.\d{4}$/u.test(own);
+  const detail = own === null || dated ? "" : lang === "de" ? esc(own) : saidHtml(lang, "", x);
   const asOf = day === null ? "" : esc(fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: day }));
-  return `<li>${[said === "" ? "" : `${nameHtml(said)}${sections > 1 ? ` (${figure(lang, sections)}×)` : ""}`, detail === null ? "" : esc(detail), asOf].filter((t) => t !== "").join(" · ")}${whereHtml(lang, x)}</li>`.replace("<li> · ", "<li>");
+  return `<li>${[said === "" ? "" : `${nameHtml(said)}${sections > 1 ? ` (${figure(lang, sections)}×)` : ""}`, detail, asOf].filter((t) => t !== "").join(" · ")}${whereHtml(lang, x)}</li>`.replace("<li> · ", "<li>");
 }
 
 /**
@@ -149,10 +171,10 @@ function otherRow(lang: Lang, x: Obj, sections: number): string {
  */
 const IN_SECTIONS: ReadonlySet<string> = new Set(["cycle_route"]);
 type Counted = { readonly x: Obj; readonly n: number };
-const eachOnce = (lang: Lang, rows: readonly Obj[]): readonly Counted[] => {
+const eachOnce = (rows: readonly Obj[]): readonly Counted[] => {
   const seen = new Map<string, Counted>();
   for (const x of rows) {
-    const key = JSON.stringify([x["name"], x["ref"], lang === "de" ? x["detail"] : null, x["sourceFamily"]]);
+    const key = JSON.stringify([x["name"], x["ref"], x["detail"], x["sourceFamily"]]);
     const held = seen.get(key);
     const nearer = held === undefined || (num(x["distanceM"]) ?? Infinity) < (num(held.x["distanceM"]) ?? Infinity);
     seen.set(key, { x: nearer ? x : held.x, n: (held?.n ?? 0) + 1 });
@@ -172,7 +194,7 @@ function otherKindHtml(lang: Lang, r: BlockRead, k: Obj, rows: readonly Obj[], n
   const total = num(k["total"]);
   const radiusM = num(k["radiusM"]);
   const text = total === null || radiusM === null ? called : esc(fill(w.otherKind, { kind: "\u0000", n: figure(lang, total), d: radiusText(lang, radiusM) })).replace("\u0000", () => called);
-  const body = `<p class="pcard__subhead" id="${esc(id)}">${text}</p>` + rowsHtml(lang, (kind !== null && IN_SECTIONS.has(kind) ? eachOnce(lang, rows) : rows.map((x) => ({ x, n: 1 }))).map(({ x, n }) => otherRow(lang, x, n)), id) + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  const body = `<p class="pcard__subhead" id="${esc(id)}">${text}</p>` + rowsHtml(lang, (kind !== null && IN_SECTIONS.has(kind) ? eachOnce(rows) : rows.map((x) => ({ x, n: 1 }))).map(({ x, n }) => otherRow(lang, x, n)), id) + translatedNote(lang, rows) + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 
@@ -185,7 +207,8 @@ function kindHtml(lang: Lang, r: BlockRead, k: Obj, now: Date): string {
   if (title === null) return otherKindHtml(lang, r, k, rows, now);
   const own = kind as Kind;
   const id = `pcard-context-${own}`;
-  const body = headHtml(id, headText(lang, wordsOf(lang).near[own], title, k)) + rowsHtml(lang, rows.map((x) => itemRow(lang, own, x, now)), id) + kindNotes(lang, own, k).map(noteHtml).join("") + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  const translated = own === "loading_zone" || own === "pedestrian_zone_access" ? translatedNote(lang, rows) : "";
+  const body = headHtml(id, headText(lang, wordsOf(lang).near[own], title, k)) + rowsHtml(lang, rows.map((x) => itemRow(lang, own, x, now)), id) + translated + kindNotes(lang, own, k).map(noteHtml).join("") + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 
