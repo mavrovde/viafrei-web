@@ -1650,7 +1650,12 @@
           "and": " és ",
           "onSite": "a helyszíni táblák érvényesek"
         },
-        "otherKind": "{kind}: {n} {d} sugarú körben"
+        "otherKind": "{kind}: {n} {d} sugarú körben",
+        "names": {
+          "cycle_route": "Kerékpáros útvonalak szakaszai",
+          "cycle_junction": "A kerékpáros hálózat csomópontjai",
+          "cycle_path": "Kerékpárutak szakaszai"
+        }
       },
       "coaches": {
         "title": "Távolsági buszok és magánvonatok a közelben",

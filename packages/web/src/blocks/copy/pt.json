@@ -1651,7 +1651,12 @@
           "and": " e ",
           "onSite": "aplica-se a sinalização no local"
         },
-        "otherKind": "{kind}: {n} num raio de {d}"
+        "otherKind": "{kind}: {n} num raio de {d}",
+        "names": {
+          "cycle_route": "Troços de percursos cicláveis",
+          "cycle_junction": "Nós da rede ciclável",
+          "cycle_path": "Troços de ciclovias"
+        }
       },
       "coaches": {
         "title": "Autocarros de longo curso e comboios de operadores privados nas proximidades",

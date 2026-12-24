@@ -7,7 +7,8 @@
  * the case of a closure; neither says that a road is closed, and the block says so. A loading bay is never "free" without
  * a published reading. A kind the answer does not name is not mentioned. One this page has no rule for is a source's own
  * (taxi ranks, say): it stands under the name and the count the API gives it, each entry by its name, with the
- * publisher's German words on the German page.
+ * publisher's German words on the German page. The page has its own word for some of these (`context.names`: the cycle
+ * network), so that they are named in every language, the API's names being in seven; the rest of the rule is the same.
  */
 import { esc } from "@viafrei/design";
 import { numberFormat } from "../lib/intl-formats.js";
@@ -134,21 +135,39 @@ const familiesOf = (rows: readonly Obj[]): ReadonlySet<string> => new Set(rows.m
 /** An entry of a kind this page has no rule for: its name, and the publisher's own words on the German page. */
 function otherRow(lang: Lang, x: Obj): string {
   const said = [str(x["name"]), str(x["ref"])].filter((t, i, all): t is string => t !== null && (i === 0 || all[0]?.includes(t) !== true)).join(" ");
-  const detail = lang === "de" ? str(x["detail"]) : null;
-  return `<li>${[said === "" ? "" : nameHtml(said), detail === null ? "" : esc(detail)].filter((t) => t !== "").join(" · ")}${whereHtml(lang, x)}</li>`.replace("<li> · ", "<li>");
+  // the day of the source's file, where the source states it: we saw the row today, the data may be years old
+  const day = dayOf(lang, isObj(x["facts"]) ? x["facts"]["data_of"] : null);
+  const own = lang === "de" ? str(x["detail"]) : null;
+  const detail = day !== null && own !== null && /^Stand \d{2}\.\d{2}\.\d{4}$/u.test(own) ? null : own;
+  const asOf = day === null ? "" : esc(fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: day }));
+  return `<li>${[said === "" ? "" : nameHtml(said), detail === null ? "" : esc(detail), asOf].filter((t) => t !== "").join(" · ")}${whereHtml(lang, x)}</li>`.replace("<li> · ", "<li>");
 }
+
+/** The kinds published in sections of a line: one route's sections near a place are one row, the nearest; the head counts them all. */
+const IN_SECTIONS: ReadonlySet<string> = new Set(["cycle_route", "cycle_path"]);
+const eachOnce = (lang: Lang, rows: readonly Obj[]): readonly Obj[] => {
+  const seen = new Map<string, Obj>();
+  for (const x of rows) {
+    const key = JSON.stringify([x["name"], x["ref"], lang === "de" ? x["detail"] : null, x["sourceFamily"]]);
+    const held = seen.get(key);
+    if (held === undefined || (num(x["distanceM"]) ?? Infinity) < (num(held["distanceM"]) ?? Infinity)) seen.set(key, x);
+  }
+  return [...seen.values()];
+};
 
 /** A kind a source brings with it: the API's name for it (its language marked where it is not the page's), or the block's title where it has none. */
 function otherKindHtml(lang: Lang, r: BlockRead, k: Obj, rows: readonly Obj[], now: Date): string {
   const w = wordsOf(lang);
-  const id = `pcard-context-${(str(k["kind"]) ?? "other").replace(/[^a-z0-9_-]/giu, "-")}`;
-  const name = str(k["name"]);
-  const of = str(k["nameLanguage"]);
+  const kind = str(k["kind"]);
+  const id = `pcard-context-${(kind ?? "other").replace(/[^a-z0-9_-]/giu, "-")}`;
+  const word = wordOf(w.names, kind);
+  const name = word ?? str(k["name"]);
+  const of = word === null ? str(k["nameLanguage"]) : lang;
   const called = name === null ? esc(w.title) : `<span${of === null || of === lang ? "" : ` lang="${esc(of)}"`}>${esc(capital(lang, name))}</span>`;
   const total = num(k["total"]);
   const radiusM = num(k["radiusM"]);
   const text = total === null || radiusM === null ? called : esc(fill(w.otherKind, { kind: "\u0000", n: figure(lang, total), d: radiusText(lang, radiusM) })).replace("\u0000", () => called);
-  const body = `<p class="pcard__subhead" id="${esc(id)}">${text}</p>` + rowsHtml(lang, rows.map((x) => otherRow(lang, x)), id) + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  const body = `<p class="pcard__subhead" id="${esc(id)}">${text}</p>` + rowsHtml(lang, (kind !== null && IN_SECTIONS.has(kind) ? eachOnce(lang, rows) : rows).map((x) => otherRow(lang, x)), id) + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 

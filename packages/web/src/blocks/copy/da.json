@@ -1650,7 +1650,12 @@
           "and": " og ",
           "onSite": "skiltningen på stedet gælder"
         },
-        "otherKind": "{kind}: {n} inden for {d}"
+        "otherKind": "{kind}: {n} inden for {d}",
+        "names": {
+          "cycle_route": "Strækninger af cykelruter",
+          "cycle_junction": "Knudepunkter i cykelnettet",
+          "cycle_path": "Strækninger af cykelstier"
+        }
       },
       "coaches": {
         "title": "Fjernbusser og private tog i nærheden",

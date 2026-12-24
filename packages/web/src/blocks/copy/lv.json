@@ -1709,7 +1709,12 @@
           "and": " un ",
           "onSite": "spēkā ir zīmes uz vietas"
         },
-        "otherKind": "{kind}: {n} ({d} rādiusā)"
+        "otherKind": "{kind}: {n} ({d} rādiusā)",
+        "names": {
+          "cycle_route": "Velomaršrutu posmi",
+          "cycle_junction": "Velotīkla mezglpunkti",
+          "cycle_path": "Veloceliņu posmi"
+        }
       },
       "coaches": {
         "title": "Tālsatiksmes autobusi un privātie vilcieni tuvumā",

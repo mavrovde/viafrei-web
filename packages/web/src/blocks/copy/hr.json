@@ -1709,7 +1709,12 @@
           "and": " i ",
           "onSite": "vrijedi signalizacija na licu mjesta"
         },
-        "otherKind": "{kind}: {n} u krugu od {d}"
+        "otherKind": "{kind}: {n} u krugu od {d}",
+        "names": {
+          "cycle_route": "Dionice biciklističkih ruta",
+          "cycle_junction": "Čvorišta biciklističke mreže",
+          "cycle_path": "Dionice biciklističkih staza"
+        }
       },
       "coaches": {
         "title": "Međugradski autobusi i privatni vlakovi u blizini",

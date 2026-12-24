@@ -1650,7 +1650,12 @@
           "and": " und ",
           "onSite": "es gilt die Beschilderung vor Ort"
         },
-        "otherKind": "{kind}: {n} im Umkreis von {d}"
+        "otherKind": "{kind}: {n} im Umkreis von {d}",
+        "names": {
+          "cycle_route": "Abschnitte von Radrouten",
+          "cycle_junction": "Knotenpunkte im Radnetz",
+          "cycle_path": "Abschnitte von Radwegen"
+        }
       },
       "coaches": {
         "title": "Fernbusse und private Fernzüge in der Nähe",

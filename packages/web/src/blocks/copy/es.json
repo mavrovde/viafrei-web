@@ -1651,7 +1651,12 @@
           "and": " y ",
           "onSite": "prevalece la señalización en el lugar"
         },
-        "otherKind": "{kind}: {n} en un radio de {d}"
+        "otherKind": "{kind}: {n} en un radio de {d}",
+        "names": {
+          "cycle_route": "Tramos de rutas ciclistas",
+          "cycle_junction": "Nudos de la red ciclista",
+          "cycle_path": "Tramos de carriles bici"
+        }
       },
       "coaches": {
         "title": "Autobuses de largo recorrido y trenes de operadores privados cercanos",

@@ -1651,7 +1651,12 @@
           "and": " e ",
           "onSite": "vale la segnaletica sul posto"
         },
-        "otherKind": "{kind}: {n} nel raggio di {d}"
+        "otherKind": "{kind}: {n} nel raggio di {d}",
+        "names": {
+          "cycle_route": "Tratti di percorsi ciclabili",
+          "cycle_junction": "Nodi della rete ciclabile",
+          "cycle_path": "Tratti di piste ciclabili"
+        }
       },
       "coaches": {
         "title": "Autobus a lunga percorrenza e treni di operatori privati nelle vicinanze",

@@ -1650,7 +1650,12 @@
           "and": " and ",
           "onSite": "the signs on site apply"
         },
-        "otherKind": "{kind}: {n} within {d}"
+        "otherKind": "{kind}: {n} within {d}",
+        "names": {
+          "cycle_route": "Sections of cycle routes",
+          "cycle_junction": "Cycle network junctions",
+          "cycle_path": "Sections of cycle paths"
+        }
       },
       "coaches": {
         "title": "Long-distance coaches and privately run trains nearby",

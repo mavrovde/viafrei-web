@@ -1709,7 +1709,12 @@
           "and": " și ",
           "onSite": "se aplică indicatoarele de la fața locului"
         },
-        "otherKind": "{kind}: {n} pe o rază de {d}"
+        "otherKind": "{kind}: {n} pe o rază de {d}",
+        "names": {
+          "cycle_route": "Secțiuni de trasee pentru biciclete",
+          "cycle_junction": "Noduri ale rețelei pentru biciclete",
+          "cycle_path": "Secțiuni de piste pentru biciclete"
+        }
       },
       "coaches": {
         "title": "Autocare și trenuri ale operatorilor privați în apropiere",

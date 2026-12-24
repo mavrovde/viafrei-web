@@ -1650,7 +1650,12 @@
           "and": " en ",
           "onSite": "de bebording ter plaatse geldt"
         },
-        "otherKind": "{kind}: {n} binnen {d}"
+        "otherKind": "{kind}: {n} binnen {d}",
+        "names": {
+          "cycle_route": "Delen van fietsroutes",
+          "cycle_junction": "Knooppunten in het fietsnetwerk",
+          "cycle_path": "Delen van fietspaden"
+        }
       },
       "coaches": {
         "title": "Langeafstandsbussen en particuliere treinen in de buurt",

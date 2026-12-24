@@ -1650,7 +1650,12 @@
           "and": " ve ",
           "onSite": "yerindeki trafik levhaları geçerlidir"
         },
-        "otherKind": "{kind}: {d} çevresinde {n}"
+        "otherKind": "{kind}: {d} çevresinde {n}",
+        "names": {
+          "cycle_route": "Bisiklet rotası bölümleri",
+          "cycle_junction": "Bisiklet ağı kavşak noktaları",
+          "cycle_path": "Bisiklet yolu bölümleri"
+        }
       },
       "coaches": {
         "title": "Yakındaki şehirlerarası otobüsler ve özel işletmeci trenleri",

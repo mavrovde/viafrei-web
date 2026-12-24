@@ -1748,7 +1748,12 @@
           "and": " ir ",
           "onSite": "galioja ženklai vietoje"
         },
-        "otherKind": "{kind}: {n} ({d} spinduliu)"
+        "otherKind": "{kind}: {n} ({d} spinduliu)",
+        "names": {
+          "cycle_route": "Dviračių maršrutų atkarpos",
+          "cycle_junction": "Dviračių tinklo mazgai",
+          "cycle_path": "Dviračių takų atkarpos"
+        }
       },
       "coaches": {
         "title": "Tarpmiestiniai autobusai ir privatūs traukiniai netoliese",

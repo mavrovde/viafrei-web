@@ -1748,7 +1748,12 @@
           "and": " a ",
           "onSite": "platí značenie na mieste"
         },
-        "otherKind": "{kind}: {n} v okruhu {d}"
+        "otherKind": "{kind}: {n} v okruhu {d}",
+        "names": {
+          "cycle_route": "Úseky cyklotrás",
+          "cycle_junction": "Uzlové body cyklistickej siete",
+          "cycle_path": "Úseky cyklochodníkov"
+        }
       },
       "coaches": {
         "title": "Diaľkové autobusy a súkromné vlaky v okolí",

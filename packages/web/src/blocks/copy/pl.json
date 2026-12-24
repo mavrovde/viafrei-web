@@ -1768,7 +1768,12 @@
           "and": " i ",
           "onSite": "obowiązują znaki na miejscu"
         },
-        "otherKind": "{kind}: {n} w promieniu {d}"
+        "otherKind": "{kind}: {n} w promieniu {d}",
+        "names": {
+          "cycle_route": "Odcinki tras rowerowych",
+          "cycle_junction": "Punkty węzłowe sieci rowerowej",
+          "cycle_path": "Odcinki dróg rowerowych"
+        }
       },
       "coaches": {
         "title": "Autobusy dalekobieżne i pociągi prywatne w pobliżu",

@@ -1651,7 +1651,12 @@
           "and": " et ",
           "onSite": "la signalisation sur place fait foi"
         },
-        "otherKind": "{kind} : {n} dans un rayon de {d}"
+        "otherKind": "{kind} : {n} dans un rayon de {d}",
+        "names": {
+          "cycle_route": "Tronçons d’itinéraires cyclables",
+          "cycle_junction": "Points-nœuds du réseau cyclable",
+          "cycle_path": "Tronçons de pistes cyclables"
+        }
       },
       "coaches": {
         "title": "Cars longue distance et trains d’opérateurs privés à proximité",

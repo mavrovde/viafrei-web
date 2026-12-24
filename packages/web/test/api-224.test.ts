@@ -134,6 +134,45 @@ describe("a kind of road context the site has no rule for", () => {
   });
 });
 
+describe("the cycle network near a place", () => {
+  const near = (kind: string, items: readonly Json[], k: Json = {}): BlockRead => {
+    const a = frankfurtContext();
+    const base = ((a.data["kinds"] as Json[])[0]!["items"] as Json[])[0]!;
+    return blockRead({ ...a, data: { ...a.data, kinds: [{ kind, name: null, nameLanguage: null, total: 40, radiusM: 500, variants: {}, items: items.map((x) => ({ ...base, ref: null, detail: null, variant: null, facts: {}, ...x })), ...k }] } });
+  };
+  const rows = (html: string): string[] => all(html, ".pcard__list li").map(text);
+  it("is named in every language in the page's own words, whatever language the API names it in", () => {
+    for (const lang of LIVE_LANGS)
+      for (const kind of ["cycle_route", "cycle_junction", "cycle_path"] as const) {
+        const html = roadContextHtml(lang, near(kind, [{ name: "Beispielroute" }], { name: "Radweg", nameLanguage: "de" }), NOW);
+        const head = first(html, `#pcard-context-${kind}`)!;
+        expect(text(head), `${lang} ${kind}`).toContain(BLOCKS_COPY[lang].place.city.context.names[kind]);
+        expect(text(head), `${lang} ${kind}`).toContain("40");
+        expect(first(html, `#pcard-context-${kind} span`)!.attrs["lang"], `${lang} ${kind}`).toBeUndefined();
+        expect(html).toContain("Beispielroute");
+      }
+    expect(new Set(LIVE_LANGS.map((l) => BLOCKS_COPY[l].place.city.context.names.cycle_route)).size).toBe(LIVE_LANGS.length);
+  });
+  it("shows the first page and folds only the later ones", () => {
+    const html = roadContextHtml("de", near("cycle_junction", Array.from({ length: 12 }, (_, i) => ({ name: `Knotenpunkt ${String(i + 1)}`, ref: String(i + 1) }))), NOW);
+    expect(rows(html)).toHaveLength(12);
+    expect(all(html.slice(0, html.indexOf("<details")), "li")).toHaveLength(5);
+  });
+  it("names a route once, by its nearest section, and every junction", () => {
+    const two = [{ name: "Route 1", distanceM: 300 }, { name: "Route 1", distanceM: 120 }, { name: "Route 2", distanceM: 400 }];
+    expect(rows(roadContextHtml("de", near("cycle_route", two), NOW))).toEqual([expect.stringMatching(/^Route 1 · 100 m/u), expect.stringMatching(/^Route 2.*400/u)]);
+    expect(rows(roadContextHtml("de", near("cycle_junction", two), NOW))).toHaveLength(3);
+    // two ways of one network: told apart by the publisher's German words, which stand on the German page alone
+    const ways = near("cycle_route", [{ name: "Netz", detail: "Radfahrstreifen" }, { name: "Netz", detail: "Waldweg" }]);
+    expect(rows(roadContextHtml("de", ways, NOW))).toHaveLength(2);
+    expect(rows(roadContextHtml("en", ways, NOW))).toHaveLength(1);
+  });
+  it("says in every language of which day an old file is, once", () => {
+    const old = near("cycle_path", [{ name: "Radfahrstreifen", detail: "Stand 29.04.2024", facts: { data_of: "2024-04-29" } }]);
+    for (const lang of LIVE_LANGS) expect(rows(roadContextHtml(lang, old, NOW))[0]!.match(/2024/gu), lang).toHaveLength(1);
+  });
+});
+
 describe("why the city traffic is empty, and the street's name", () => {
   it("a source that measures here and holds no value says so", () => {
     const a = hamburgTraffic();

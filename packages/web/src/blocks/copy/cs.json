@@ -1719,7 +1719,12 @@
           "and": " a ",
           "onSite": "platí značky na místě"
         },
-        "otherKind": "{kind}: {n} v okruhu {d}"
+        "otherKind": "{kind}: {n} v okruhu {d}",
+        "names": {
+          "cycle_route": "Úseky cyklotras",
+          "cycle_junction": "Uzlové body cyklistické sítě",
+          "cycle_path": "Úseky cyklostezek"
+        }
       },
       "coaches": {
         "title": "Dálkové autobusy a soukromé vlaky poblíž",
