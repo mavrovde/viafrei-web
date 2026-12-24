@@ -16,6 +16,7 @@
  * It is a fetch the client takes (`ApiFetch`), not a network interceptor: the client and the cache already take one,
  * and the site needs no new dependency for it. A test overrides one operation only for its special case.
  */
+import { NEW_PLACE_CARDS } from "../src/api/place-cards.js";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import type { ApiFetch, ApiResponse } from "../src/api/client.js";
@@ -215,9 +216,12 @@ export const PLACE_CARD_QUERIES: Readonly<Record<string, (at: string, place: str
   neighbours: (_at, place) => [`/v1/places/${encodeURIComponent(place)}/neighbours`, {}],
 };
 
-/** The cards the contract's `PlaceCardsData` names; each has its query above, or the mock is broken. */
+/**
+ * The cards the contract's `PlaceCardsData` names; each has its query above, or the mock is broken. The mock is an API that
+ * does not offer the `NEW_PLACE_CARDS`: a test puts its own in.
+ */
 const PLACE_CARD_NAMES: readonly string[] = Object.keys((SPEC.components?.schemas?.["PlaceCardsData"] as { readonly properties?: Readonly<Record<string, unknown>> } | undefined)?.properties ?? {});
-for (const name of PLACE_CARD_NAMES) if (PLACE_CARD_QUERIES[name] === undefined) throw new Error(`api mock: no query for listPlaceCards' card ${name}`);
+for (const name of PLACE_CARD_NAMES) if (!(NEW_PLACE_CARDS as readonly string[]).includes(name) && PLACE_CARD_QUERIES[name] === undefined) throw new Error(`api mock: no query for listPlaceCards' card ${name}`);
 
 export type MockReply = { readonly status: number; readonly body: unknown; readonly headers?: Readonly<Record<string, string>> };
 export type MockCall = { readonly operationId: string; readonly url: URL; readonly headers: Readonly<Record<string, string>> };

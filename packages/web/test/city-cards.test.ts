@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import { all, first, text, wellFormed } from "@viafrei/design/testing";
 import { createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";
-import { NEW_PLACE_CARDS } from "../src/api/place-cards.js";
+import { NEW_PLACE_CARDS, PLACE_CARD_PATHS } from "../src/api/place-cards.js";
 import { trimSiteAnswer } from "../src/api/trim.js";
 import { BLOCKS_COPY, fill, pluralWith } from "../src/blocks/copy.js";
 import { readPlaceCardsBundle, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
@@ -22,7 +22,8 @@ import { API_BASE, createApiMock, problem, snapshotOf } from "./api-mock.js";
 import { answer, CITY_NOW, coaches, frankfurtContext, hamburgContext, hamburgTraffic, karlsruheContext, type Answer } from "./city-answers.js";
 import { violationsOf, type Schema } from "./schema-violations.js";
 
-const contract = JSON.parse(readFileSync(new URL("./fixtures/api-city-schemas.json", import.meta.url), "utf8")) as { readonly cards: readonly string[]; readonly operations: Readonly<Record<string, string>>; readonly schemas: Readonly<Record<string, Schema>> };
+const contract = JSON.parse(readFileSync(new URL("./fixtures/api-openapi.json", import.meta.url), "utf8")) as { readonly components: { readonly schemas: Readonly<Record<string, Schema>> } };
+const schemas = contract.components.schemas;
 
 type Card = { readonly status: number; readonly answer: unknown };
 const ok = (a: Answer): Card => ({ status: 200, answer: a });
@@ -72,11 +73,11 @@ const none = (html: string): void => {
 };
 
 describe("the answers hold to the API's schemas", () => {
-  it.each([["listCityTraffic", hamburgTraffic()], ["listRoadContext", karlsruheContext()], ["listRoadContext", hamburgContext()], ["listRoadContext", frankfurtContext()], ["listCoachDepartures", coaches()]] as const)("%s", (op, a) => {
-    expect(violationsOf(a, contract.schemas[contract.operations[op] ?? ""]!, contract.schemas)).toEqual([]);
+  it.each([["CityTrafficEnvelope", hamburgTraffic()], ["RoadContextEnvelope", karlsruheContext()], ["RoadContextEnvelope", hamburgContext()], ["RoadContextEnvelope", frankfurtContext()], ["CoachesEnvelope", coaches()]] as const)("%s", (name, a) => {
+    expect(violationsOf(a, schemas[name]!, schemas)).toEqual([]);
   });
   it("the site reads the cards the API's bundle names", () => {
-    expect([...NEW_PLACE_CARDS].sort()).toEqual([...contract.cards].sort());
+    expect([...Object.keys(PLACE_CARD_PATHS), ...NEW_PLACE_CARDS].sort()).toEqual(Object.keys((schemas["PlaceCardsData"] as { readonly properties: object }).properties).sort());
   });
 });
 
@@ -208,7 +209,7 @@ describe("a publisher's German word on another page", () => {
     expect(counted).not.toMatch(/ 35 |stadteinwärts|Nord/u);
   });
   it("every code of the contract has its word in every language", () => {
-    const codes = (schema: string, field: string): string[] => ((contract.schemas[schema]?.["properties"] as Record<string, { enum: (string | null)[] }>)[field]?.enum ?? []).filter((x) => x !== null).sort();
+    const codes = (schema: string, field: string): string[] => ((schemas[schema]?.["properties"] as Record<string, { enum: (string | null)[] }>)[field]?.enum ?? []).filter((x) => x !== null).sort();
     for (const l of LIVE_LANGS) {
       const w = BLOCKS_COPY[l].place.city;
       expect(Object.keys(w.traffic.streetClass).sort(), l).toEqual(codes("CityTrafficSegment", "streetClassCode"));
@@ -220,8 +221,8 @@ describe("a publisher's German word on another page", () => {
 describe("the API's recorded examples", () => {
   const recorded = JSON.parse(readFileSync(new URL("./fixtures/api-city-examples.json", import.meta.url), "utf8")) as { readonly cards: Readonly<Record<string, Card>> } & Readonly<Record<string, Answer>>;
   const at = new Date("2026-03-30T00:00:00Z");
-  it.each(Object.keys(contract.operations))("%s holds to its schema", (op) => {
-    expect(violationsOf(recorded[op], contract.schemas[contract.operations[op] ?? ""]!, contract.schemas)).toEqual([]);
+  it.each([["listCityTraffic", "CityTrafficEnvelope"], ["listRoadContext", "RoadContextEnvelope"], ["listCoachDepartures", "CoachesEnvelope"]] as const)("%s holds to its schema", (op, name) => {
+    expect(violationsOf(recorded[op], schemas[name]!, schemas)).toEqual([]);
   });
   it("each renders its block, with its credit", async () => {
     const reads = await read({ cityTraffic: ok(recorded["listCityTraffic"]!), roadContext: ok(recorded["listRoadContext"]!), coaches: ok(recorded["listCoachDepartures"]!) });
@@ -352,7 +353,7 @@ describe("the park-and-ride forecast (#309)", () => {
   const measured = { free: 12, total: 100, percent: 88, state: "open", observedAt: "2026-12-23T08:58:00Z", asOf: "2026-12-23T08:58:00Z", stale: false };
 
   it("the schema of the forecast", () => {
-    expect(violationsOf(forecast, contract.schemas["ParkingForecast"]!, contract.schemas)).toEqual([]);
+    expect(violationsOf(forecast, schemas["ParkingForecast"]!, schemas)).toEqual([]);
   });
   it("named the publisher's forecast with its hours and edition, never a measurement; its source credited", () => {
     const html = render("de", parking(null));

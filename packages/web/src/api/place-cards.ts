@@ -40,9 +40,9 @@ export const PLACE_CARD_PATHS = {
 export type PlaceCardKey = keyof typeof PLACE_CARD_PATHS;
 
 /**
- * The cards of the bundle whose operations the site's copy of the contract does not hold yet: the city's measured
- * traffic (`listCityTraffic`), the road context (`listRoadContext`) and the coaches (`listCoachDepartures`). The site
- * reads them from the bundle alone; a bundle without one is an API that does not offer it (`newCardOf`).
+ * The cards of the bundle an API may not offer: the city's measured traffic (`listCityTraffic`), the road context
+ * (`listRoadContext`) and the coaches (`listCoachDepartures`). The site reads them from the bundle alone and asks none of
+ * their operations, so it names no path of theirs; a bundle without one is an API that does not offer it (`offersCard`).
  */
 export const NEW_PLACE_CARDS = ["cityTraffic", "roadContext", "coaches"] as const;
 export type NewPlaceCardKey = (typeof NEW_PLACE_CARDS)[number];

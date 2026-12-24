@@ -375,9 +375,10 @@ describe("the motorway page from the API", () => {
     const served = (id: string): unknown => widened(releasedSchema(id), id === "listMotorways" ? motorways() : (snapshotOf<unknown>(id) ?? exampleOf<unknown>(id)));
     // every list widened is meant to reach is non-empty as served, the planned closures among them
     // the empty lists the pages do not read: the detour guidance and each answer's own warnings (`meta.warnings`)
+    // and each answer's `meta.freshness`, which the recordings hold empty (its `role` is an enum since viafrei-api 2.24.0)
     const UNREAD = ["getMotorwayConditions .data.roadStatus.guidance"];
     const empty = ops.flatMap((id) => unwidenable(releasedSchema(id), served(id)).map((p) => `${id} ${p}`));
-    expect(empty.filter((x) => !UNREAD.includes(x) && !x.endsWith(" .meta.warnings"))).toEqual([]);
+    expect(empty.filter((x) => !UNREAD.includes(x) && !x.endsWith(" .meta.warnings") && !x.endsWith(" .meta.freshness"))).toEqual([]);
     const statuses = (served("getMotorwayConditions") as { data: { roadStatus: { items: { status: string }[] } | null } }).data.roadStatus?.items.map((x) => x.status) ?? [];
     expect(statuses).toContain("planned");
     let variants = 0;

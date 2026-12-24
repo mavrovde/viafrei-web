@@ -1,7 +1,6 @@
 /**
  * The answers of `listCityTraffic`, `listRoadContext` and `listCoachDepartures` near three places (viafrei-web#306, #307,
- * #308), written in the shape of the API's schemas (`fixtures/api-city-schemas.json`, held by `city-cards.test.ts`): their
- * operations are not in the site's copy of the contract yet. The API's own recorded examples (`fixtures/api-city-examples.json`)
+ * #308), written in the shape of the contract's schemas (held by `city-cards.test.ts`). The API's own recorded examples (`fixtures/api-city-examples.json`)
  * hold one case each; these hold the cases the issues name. The places are
  * the issues' (Hamburg, Karlsruhe, Frankfurt); every source, street, figure and time is made up.
  */
@@ -17,7 +16,7 @@ export const answer = (data: Record<string, unknown>, families: readonly string[
   data,
   meta: {
     asOf: "2026-12-23T08:56:00Z", generatedAt: CITY_NOW.toISOString(), requestId: "r", language: "de", warnings: [], notes: { condition: [], purpose: [] }, notesByFamily: {},
-    attribution: families.map((f) => credit(f, shareAlike)), freshness: families.map((family) => ({ family, dataAsOf: "2026-12-23T08:30:00Z", ageS: 1800, staleAfterS: 7200, lastCheckedAt: null, stale: false })),
+    attribution: families.map((f) => credit(f, shareAlike)), freshness: families.map((family) => ({ family, dataAsOf: "2026-12-23T08:30:00Z", ageS: 1800, staleAfterS: 7200, lastCheckedAt: null, stale: false, role: "source" })),
   },
   links: { self: "https://api.example.org/" },
 });
@@ -56,7 +55,7 @@ const KARLSRUHE = { lat: 49.01, lon: 8.4 };
 const item = (p: { readonly lat: number; readonly lon: number }, k: number, variant: string | null, name: string | null, own: Record<string, unknown> = {}) => ({
   id: `i${String(k)}`, sourceFamily: "city_roads", variant, name, ref: null, detail: null, detourState: null, validFrom: null, validTo: null, facts: null, location: near(p, k), distanceM: k * 111, publishedSeenAt: "2026-12-23T05:00:00Z", ...own,
 });
-const kind = (kindName: string, total: number, items: readonly unknown[], variants: Record<string, number> | null = null) => ({ kind: kindName, radiusM: 500, total, variants, items });
+const kind = (kindName: string, total: number, items: readonly unknown[], variants: Record<string, number> | null = null) => ({ kind: kindName, name: null, nameLanguage: null, radiusM: 500, total, variants, items });
 const noCameras = { radiusM: 2000, total: 0, items: [] };
 
 /** Karlsruhe: winter service and a detour route published for works, with its days, and one signed for a closed motorway. */

@@ -11,7 +11,7 @@
  * - `/v1/weather-risk`: `data.roadForecast` to its first `ROAD_FORECAST_READ` stations, the ones the place card's
  *   slippery look-ahead reads (it reads no further);
  * - `/v1/place-cards`: each card that answered (status 200) as its own operation's answer is trimmed (`PLACE_CARD_PATHS`),
- *   a failed card's problem as it came; a card whose operation the contract's copy does not hold yet
+ *   a failed card's problem as it came; a card whose operation the site does not ask itself
  *   (`NEW_PLACE_CARDS`) less what every answer is trimmed of.
  */
 import type { ApiEnvelope, ApiGetPath } from "./client.js";
