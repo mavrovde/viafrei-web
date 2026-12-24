@@ -82,11 +82,15 @@ COPY --from=build /src/scripts/geoip-build.mjs ./scripts/geoip-build.mjs
 COPY packages/web/static/fallback/index.html /srv/site-static/fallback/index.html
 COPY packages/web/static/preview/index.html /srv/site-static/preview/index.html
 COPY scripts/site-pages.txt /srv/site-static/site-pages.txt
+# The licence of this code, the notices of the material in it, and the licence texts of the npm packages both bundles
+# contain (packages/web/scripts/third-party.mjs; a bundled package without one fails the build).
+COPY LICENSE NOTICE /licenses/
+COPY --from=build /src/packages/web/dist/third-party /licenses/third_party/
 ARG VERSION=dev
 ARG GIT_SHA=unknown
 LABEL org.opencontainers.image.title="viafrei-web" \
       org.opencontainers.image.description="The viafrei.de site shell, its edge fallback and preview pages, the route map and the GeoIP builder" \
-      org.opencontainers.image.licenses="UNLICENSED" \
+      org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.source="https://github.com/mavrovde/viafrei-web" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${GIT_SHA}"

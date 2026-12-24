@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import node from "@astrojs/node";
 import svelte from "@astrojs/svelte";
+import { thirdPartyLicences } from "./scripts/third-party.mjs";
 
 /**
  * The node adapter with this shell's own server entry (#1332): `src/server/entry.ts` is the adapter's
@@ -51,7 +52,7 @@ export function nodeWithIdleTimeouts(options) {
 export default defineConfig({
   output: "server",
   adapter: nodeWithIdleTimeouts({ mode: "standalone" }),
-  integrations: [svelte()],
+  integrations: [svelte(), thirdPartyLicences()],
   server: { port: 8792, host: "127.0.0.1" },
   build: { inlineStylesheets: "never", assets: "_a" },
   devToolbar: { enabled: false },

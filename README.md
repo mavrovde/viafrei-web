@@ -99,7 +99,7 @@ The image is `ghcr.io/mavrovde/viafrei-web:X.Y.Z`.
 |---|---|
 | port | 8792 (`PORT`); the health check is `/healthz` |
 | user | uid 10001; it runs with a read-only root, and has no npm |
-| ships | `/app/packages/web/dist`, `/app/scripts/geoip-build.mjs`, `/srv/site-static/{fallback,preview}/index.html`, `/srv/site-static/site-pages.txt` |
+| ships | `/app/packages/web/dist`, `/app/scripts/geoip-build.mjs`, `/srv/site-static/{fallback,preview}/index.html`, `/srv/site-static/site-pages.txt`, `/licenses/{LICENSE,NOTICE,third_party}` |
 
 To build the GeoIP file with the image, with no network:
 
@@ -138,4 +138,4 @@ approximate location from the IP address is used, "IP Geolocation by DB-IP" (CC 
 
 ## Licence
 
-No licence has been chosen yet: there is no `LICENSE` file, and `package.json` says `UNLICENSED`.
+The code in this repository is licensed under the [Apache License 2.0](LICENSE); that covers the code only, not the data the site shows, nor the ViaFrei name and logo, and [NOTICE](NOTICE) lists the material of other publishers in it.

@@ -8,7 +8,8 @@
 // by package with the reason: sharp's libvips and its Windows/wasm builds (LGPL-3.0-or-later) are
 // optional DEV dependencies of Astro's image service, used at build time on the builder's own
 // platform; the image ships no native module (scripts/image-smoke.sh runs the built image, and the
-// runtime stage copies dist/ only). The workspace packages themselves carry no licence field.
+// runtime stage copies dist/ only). The workspace packages are this repository's own code
+// (Apache-2.0, LICENSE) and are not judged.
 // exit: 0 ok · 1 a licence not allowed · 2 could not read the lockfile
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

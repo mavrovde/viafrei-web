@@ -6,6 +6,8 @@
 #     privileges, and ships no npm and no npx;
 #   * /srv/site-static carries the fallback page, the preview page and site-pages.txt, each
 #     byte-identical to this tree's copy (packages/web/static/, scripts/site-pages.txt);
+#   * /licenses carries LICENSE and NOTICE, byte-identical to this tree's, and the licence texts of the
+#     packages the bundles contain;
 #   * /app/scripts/geoip-build.mjs builds a VFGEO1 file from the test fixture with no network;
 #   * the shell answers /healthz, renders /de with no digest behind it (every tile in its error
 #     state, never a missing page), sends a Content-Security-Policy, and answers 404 for a page
@@ -50,6 +52,16 @@ for pair in "fallback/index.html:packages/web/static/fallback/index.html" "previ
   if [ -n "$got" ] && [ "$got" = "$want" ]; then ok "/srv/site-static/$in is $src, byte for byte"
   else bad "/srv/site-static/$in is not $src (got '${got:-nothing}')"; fi
 done
+
+for f in LICENSE NOTICE; do
+  want="$(sha < "$ROOT/$f" | cut -c1-64)"
+  got="$(run --entrypoint sh "$IMAGE" -c "sha256sum < /licenses/$f" 2>/dev/null | cut -c1-64 || true)"
+  if [ -n "$got" ] && [ "$got" = "$want" ]; then ok "/licenses/$f is $f, byte for byte"
+  else bad "/licenses/$f is not $f (got '${got:-nothing}')"; fi
+done
+texts="$(run --entrypoint sh "$IMAGE" -c 'ls /licenses/third_party | wc -l' 2>/dev/null | tr -d ' ' || true)"
+if [ "${texts:-0}" -gt 5 ] 2>/dev/null; then ok "/licenses/third_party holds the licences of $texts bundled packages"
+else bad "/licenses/third_party holds no licence texts (got '${texts:-nothing}')"; fi
 
 # The fixture is far below the builder's German-range floor, so the floor is lowered for it alone.
 geo="$(docker run --rm -i "${HARDEN[@]}" --network none --entrypoint sh "$IMAGE" -c \
