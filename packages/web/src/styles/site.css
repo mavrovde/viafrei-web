@@ -2564,6 +2564,8 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--news > .block, .desk--connect > .block { padding-block: var(--s-3); }
   .desk--connect > .page-head { padding-block-end: 0; }
   .desk--connect { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
+  /* the first three sources stand side by side: each has its legal line under it, and the collapsed page keeps its height */
+  .desk--connect #sources > .wrap > .catalogue { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-4); align-items: start; padding-left: 0; font-size: var(--fs-1); }
   .desk--connect .asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); align-items: start; }
 }
 /* #1180: the top items after the phone's three (`TOP_ITEMS_DESK` in `@viafrei/design`) stand on a desktop only. */
