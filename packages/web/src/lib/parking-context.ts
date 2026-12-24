@@ -51,7 +51,8 @@ export function parkingTimesOf(code: unknown): readonly ParkingWindow[] | "unrea
 
 /**
  * An on-street bay row: its rules with their times, the maximum stay in minutes, the vehicles (null = any), its bays inside
- * the radius. A rule or a vehicle this site has no word for is said as unresolved, so that no bay looks freer than its source says.
+ * the radius. What it states and this site cannot read (a rule, times without a rule, a longest
+ * stay, a vehicle), and a first rule it does not state, is said as unresolved, so that no bay looks freer than its source says.
  */
 export function streetParkingFactsOf(variant: string | null, facts: Facts, partsInside: number | null): {
   readonly rules: readonly { readonly rule: StreetParkingRule; readonly times: readonly ParkingWindow[] | "unreadable" | null }[];
@@ -61,18 +62,22 @@ export function streetParkingFactsOf(variant: string | null, facts: Facts, parts
 } {
   const rule = (v: unknown): StreetParkingRule | null => (typeof v !== "string" || v.trim() === "" ? null : (STREET_PARKING_RULES as readonly string[]).includes(v) ? (v as StreetParkingRule) : "unresolved");
   const rules: { rule: StreetParkingRule; times: readonly ParkingWindow[] | "unreadable" | null }[] = [];
-  const first = rule(variant);
-  if (first !== null) rules.push({ rule: first, times: parkingTimesOf(facts["when_1"]) });
+  const states = (x: unknown): boolean => x !== undefined && x !== null && (typeof x !== "string" || x.trim() !== "");
+  const timesOf = (code: unknown): readonly ParkingWindow[] | "unreadable" | null => (states(code) && typeof code !== "string" ? "unreadable" : parkingTimesOf(code));
+  // a bay always has a first rule; a second or third one is stated by its word or by its times alone
+  rules.push({ rule: rule(variant) ?? "unresolved", times: timesOf(facts["when_1"]) });
   for (const i of ["2", "3"] as const) {
-    const r = rule(facts[`rule_${i}`]);
-    if (r !== null) rules.push({ rule: r, times: parkingTimesOf(facts[`when_${i}`]) });
+    const word = facts[`rule_${i}`];
+    if (states(word) || states(facts[`when_${i}`])) rules.push({ rule: rule(word) ?? "unresolved", times: timesOf(facts[`when_${i}`]) });
   }
   const m = facts["max_minutes"];
+  const maxMinutes = typeof m === "number" && Number.isInteger(m) && m > 0 ? m : null;
   const v = facts["vehicles"];
   const stated = typeof v === "string" ? v.split(",").map((x) => x.trim()).filter((x) => x !== "") : [];
   const vehicles = stated.filter((x): x is "cars" | "motorcycles" | "buses" => x === "cars" || x === "motorcycles" || x === "buses");
-  if (vehicles.length < stated.length && !rules.some((r) => r.rule === "unresolved" && r.times === null)) rules.push({ rule: "unresolved", times: null });
-  return { rules, maxMinutes: typeof m === "number" && Number.isInteger(m) && m > 0 ? m : null, vehicles: vehicles.length === 0 ? null : vehicles, bays: partsInside ?? 1 };
+  const unread = (states(m) && maxMinutes === null) || vehicles.length < stated.length || (states(v) && typeof v !== "string");
+  if (unread && !rules.some((r) => r.rule === "unresolved" && r.times === null)) rules.push({ rule: "unresolved", times: null });
+  return { rules, maxMinutes, vehicles: vehicles.length === 0 ? null : vehicles, bays: partsInside ?? 1 };
 }
 
 /** A rule's windows in a language's day words ("Mo–Fr 08:00–18:00, Sa 08:00–12:00"), the times as the publisher states them. */

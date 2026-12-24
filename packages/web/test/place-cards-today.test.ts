@@ -355,6 +355,19 @@ describe("the city's coach places and on-street bays: today's blocks of the city
     expect(rulesOf("unmanaged", { rule_2: "new_ban" })).toEqual(["unmanaged", "unresolved"]);
     expect(rulesOf("unmanaged", { vehicles: "trucks" })).toEqual(["unmanaged", "unresolved"]);
     expect(rulesOf("new_ban", { vehicles: "trucks" })).toEqual(["unresolved"]);
+    expect(rulesOf("unmanaged", { vehicles: ["trucks"] })).toEqual(["unmanaged", "unresolved"]);
+    // nothing said of a first rule; a longest stay that is no whole number; times without their rule, or in no text
+    for (const variant of [null, "", " "]) expect(rulesOf(variant, {})).toEqual(["unresolved"]);
+    for (const max_minutes of ["60", 7.5, 0, -5, true]) expect(streetParkingFactsOf("unmanaged", { max_minutes }, 1)).toMatchObject({ rules: [{ rule: "unmanaged" }, { rule: "unresolved" }], maxMinutes: null });
+    expect(streetParkingFactsOf("unmanaged", { when_2: "15:8_18", when_3: 8 }, 1).rules.slice(1)).toEqual([{ rule: "unresolved", times: [{ days: "mon_fri", from: "08:00", to: "18:00" }] }, { rule: "unresolved", times: "unreadable" }]);
+    // what is not stated stays unsaid
+    for (const none of [null, undefined, "", " "]) expect(rulesOf("ticket", { rule_2: none, when_2: none, max_minutes: none, vehicles: none })).toEqual(["ticket"]);
+  });
+
+  it("a bay without a first rule says so on the card, not its count alone", () => {
+    const sp = BLOCKS_COPY.en.place.rc.streetParking;
+    const card = cardIn(renderPlaceCards("en", { ...none, parking: parking([{ ...bays[0]!, variant: null, facts: null, partsInside: 3 }]) }, { label: "Köln", slug: "koeln", now: NOW }), "parking");
+    expect(core(all(card, "ul.pcard__list li")[0]!)).toContain(`(${sp.rule.unresolved}; 3 bays)`);
   });
 
   it("a translated page quotes the city's remark marked German and agrees the count with its plural rules; a bay kind without its total says no count", () => {
@@ -395,7 +408,7 @@ describe("the coach places' and bays' facts: today's reading of the publisher's 
   it("a coach place's count and remark; a bay's vehicles and stay only when stated", () => {
     for (const coaches of [2.5, 0, "3"]) expect(coachParkingFactsOf(null, { coaches }).coaches).toBeNull();
     expect(coachParkingFactsOf("  ", {}).remark).toBeNull();
-    expect(streetParkingFactsOf(null, { vehicles: "", max_minutes: 1.5 }, 2)).toEqual({ rules: [], maxMinutes: null, vehicles: null, bays: 2 });
+    expect(streetParkingFactsOf(null, { vehicles: "", max_minutes: 1.5 }, 2)).toEqual({ rules: [{ rule: "unresolved", times: null }], maxMinutes: null, vehicles: null, bays: 2 });
   });
 });
 
