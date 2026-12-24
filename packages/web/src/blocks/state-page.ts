@@ -29,9 +29,10 @@ import { motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { STATES, statePath } from "../site/states.js";
-import { atOf, berlinWhen, contextOf, creditsOf, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditsOf, lacksSources, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stateHead } from "./heads.js";
+import { eventHtml } from "./weather-words.js";
 import { entryHtml, familiesOfSituation, headlinedOf, ownHeadline, publishedHeadline, sourcesOfSituation, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { timelineHtml } from "./motorway-page.js";
@@ -121,7 +122,12 @@ function foot(lang: Lang, r: BlockRead, families: ReadonlySet<string> | null): s
   return list.length === 0 ? "" : `${staleSourcesHtml(lang, r, list)}<footer class="statepage__src">${sourcesFoot(lang, creditsOf(contextOf(lang, r), list))}</footer>`;
 }
 
+/** The sources of a Land's facts: the two registers they have come from so far; where the answer credits another in their place, every line of it. */
+const FACT_REGISTERS = ["bkg_gvisys", "destatis_gv"] as const;
+const factFamilies = (r: BlockRead): ReadonlySet<string> | null => (FACT_REGISTERS.every((f) => r.meta.attribution.some((a) => a.family === f)) ? new Set(FACT_REGISTERS) : null);
 const AUTOBAHN = new Set(["autobahn", "bkg_gvisys"]);
+/** The sources of a Land's road figures: the motorways' sweep, the districts' register, and every source of a report the answer lists. */
+const roadFamilies = (r: BlockRead): ReadonlySet<string> => new Set([...AUTOBAHN, ...situationsOf(r).map((x) => x.family)]);
 
 /** One situation of the answer, read for the page. */
 type Sit = { readonly id: string; readonly kind: string; readonly road: string; readonly family: string; readonly headline: string | null; /** ViaFrei's own word where the publisher gave no headline, by the page's language. */ readonly own: (lang: Lang) => string | null; readonly subtitle: string | null; readonly lengthM: number | null; readonly delayMin: number | null; readonly since: Date | null; readonly lat: number | null; readonly lon: number | null };
@@ -241,10 +247,11 @@ function roadTopItems(lang: Lang, reads: StateReads, now: Date): TopItem[] {
 }
 
 /** The first block's sentence: the counts in the Land, nothing on its roads, an old answer or none. */
-function firstSentence(lang: Lang, land: string, roads: unknown, counts: ReturnType<typeof landCountsOf> | null, listing: boolean): string {
+function firstSentence(lang: Lang, land: string, roads: unknown, counts: ReturnType<typeof landCountsOf> | null, listing: boolean, gap: boolean): string {
   const h = PAGE_HEAD_COPY[lang];
   if (!listing) return roads === null ? h.error : h.stale;
   const text = counts === null ? "" : countsText(lang, counts);
+  if (text === "" && gap) return BLOCKS_COPY[lang].gap.note;
   return fill(BLOCKS_COPY[lang].state.firstLine, { land, counts: text === "" ? h.now.nothing : text });
 }
 
@@ -257,7 +264,7 @@ export function stateFirstHtml(lang: Lang, code: string, reads: StateReads, now:
   const listing = roads !== null && !reads.roads.stale;
   const counts = roads === null ? null : landCountsOf(roads);
   const lamp: StatusLamp = listing && isObj(reads.roads.data) ? lampOf(reads.roads.data["lamp"]) : "unknown";
-  const sentence = firstSentence(lang, land, roads, counts, listing);
+  const sentence = firstSentence(lang, land, roads, counts, listing, lacksSources(reads.roads));
   const items: TopItem[] = listing ? roadTopItems(lang, reads, now) : [];
   const warns = reads.weather?.stale === false ? warningsOf(reads.weather) : null;
   for (const w of [...(warns ?? [])].filter((x) => x.level >= 2).sort((a, b) => b.level - a.level).slice(0, STATE_LIMITS.topWarnings)) items.push({ severity: "info", what: raw(esc(t.weather)), where: raw(esc(fill(t.weatherRow, { level: w.level, n: w.cells }))) });
@@ -297,7 +304,7 @@ function stateMapCard(lang: Lang, code: string, reads: StateReads): string {
     if (fig !== "") return `<section class="statepage__card" id="state-map"><h2>${esc(PAGE_HEAD_COPY[lang].map)}</h2>${fig}${mapRoads(lang, code, reads.motorways ?? null)}</section>`;
   }
   const points = situationsOf(reads.roads).flatMap((s) => (s.lat === null || s.lon === null ? [] : [{ kind: s.kind, lat: s.lat, lon: s.lon }]));
-  return mapCard(lang, landName(lang, code), extentOf(reads.facts?.data), points, foot(lang, reads.roads, AUTOBAHN), mapRoads(lang, code, reads.motorways ?? null));
+  return mapCard(lang, landName(lang, code), extentOf(reads.facts?.data), points, foot(lang, reads.roads, roadFamilies(reads.roads)), mapRoads(lang, code, reads.motorways ?? null));
 }
 
 /**
@@ -329,11 +336,12 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
   // GSC 2026-12-21: the road pages were reached through the sitemap alone; the Land's part of the road hub
   // (`/road?land=<key>`, noindex, follow) is linked from its Land page whatever the read answered
   const roadHub = `<p><a href="${esc(`/${lang}/road?land=${code}`)}">${fillHtml(t.roadsAll, { land: nameSpan(land) })}</a></p>`;
-  const tail = `<p class="statepage__honest">${esc(t.federal)}</p>${roadHub}<p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>${foot(lang, reads.roads, AUTOBAHN)}</section>`;
+  const tail = `<p class="statepage__honest">${esc(t.federal)}</p>${roadHub}<p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>${foot(lang, reads.roads, roadFamilies(reads.roads))}</section>`;
   if (roads === null || counts === null) return `${head}<p class="statepage__failed">${esc(t.sectionFailed)}</p>${tail}`;
   const stand = `<span class="statepage__stand">${esc(standOf(lang, reads.roads, now))}</span>`;
   const ct = countsText(lang, counts);
-  const summary = ct === "" ? `<p class="statepage__none">${fillHtml(t.nothing, { land: nameSpan(land) })} ${stand}</p>` : `<p class="statepage__counts">${esc(ct)} · ${stand}</p>`;
+  const gap = lacksSources(reads.roads);
+  const summary = ct === "" ? `<p class="statepage__none">${gap ? esc(BLOCKS_COPY[lang].gap.note) : fillHtml(t.nothing, { land: nameSpan(land) })} ${stand}</p>` : `<p class="statepage__counts">${esc(ct)} · ${stand}</p>${gap ? `<p class="statepage__honest">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : ""}`;
   const jamRows = longestJams(reads.jams).map((j) => {
     const words = lang === "de" ? [j.headline, j.subtitle].filter((x): x is string => x !== null).map((x) => `<span lang="de">${esc(x)}</span>`) : [];
     const facts = [
@@ -501,7 +509,8 @@ export function weatherCard(lang: Lang, code: string, r: BlockRead | null, now: 
   const items = [...rows]
     .sort((a, b) => b.level - a.level)
     .map((x) => {
-      const event = lang === "de" && x.event !== null ? `<span lang="de">${esc(x.event)}</span> · ` : "";
+      const name = eventHtml(lang, x.event);
+      const event = name === "" ? "" : `${name} · `;
       return `<li class="statepage__warn statepage__warn--${String(Math.min(4, x.level))}">${event}${esc(fill(t.weatherRow, { level: x.level, n: x.cells }))}</li>`;
     });
   return `${head}${oldLine}${pagedRows(lang, items, '<ul class="statepage__warnings">')}${foot(lang, r, null)}</section>`;
@@ -567,7 +576,7 @@ export function factsCard(lang: Lang, code: string, r: BlockRead | null): string
     `<li>${esc(fill(t.area, { area: nf.format(area) }))}</li>` +
     (capitals === "" ? "" : `<li>${esc(capitalWord)}: ${capitals}</li>`) +
     (neighbours === "" ? "" : `<li>${esc(t.neighbours)}: ${neighbours}</li>`) +
-    `</ul>${foot(lang, r, new Set(["bkg_gvisys", "destatis_gv"]))}</section>`
+    `</ul>${foot(lang, r, factFamilies(r))}</section>`
   );
 }
 
@@ -681,7 +690,7 @@ export function renderStateIndex(lang: Lang, rows: readonly (BlockRead | null)[]
     `<section class="stateindex" id="stateindex" data-title="${esc(indexTitle)}" data-description="${esc(fill(t.indexDescription, { stand: whenOf(lang, newest, now) }))}" data-robots="index, follow" data-path="/${lang}/states">` +
     `<p class="lead">${esc(t.indexLead)}</p>${stateIndexMapHtml(lang, lands)}<ul class="stateindex__list">${items}</ul>` +
     `<p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>` +
-    foot(lang, newest, AUTOBAHN) +
+    foot(lang, newest, roadFamilies(newest)) +
     `</section>`
   );
 }

@@ -31,6 +31,8 @@ function kept(rows: readonly string[]): { readonly rows: readonly string[]; read
   const parts = rows.map((r) => liftCredits(r, unruledCredit));
   return { rows: parts.map((p) => p.rest), lifted: parts.map((p) => p.lifted).join("") };
 }
+/** A phone's own line, after a list that is one page on a desktop and longer than a phone's: shown on a phone alone. */
+const phoneLine = (label: string): string => `<details class="pcard__more pcard__more--ph"><summary class="pcard__moresum">${label}</summary></details>`;
 /** A list's first page as a phone takes it. */
 export type PhonePage = {
   readonly rows: string;
@@ -46,8 +48,7 @@ export function phonePage(lang: Lang, rows: readonly string[], more: boolean, ph
   if (later.length === 0) return { rows: rows.join(""), hidden: "", fold: "", lifted: "" };
   const k = kept(later);
   const hidden = later.join("");
-  // the line of a list that is one page on a desktop and longer than a phone's: shown on a phone alone
-  const line = `<details class="pcard__more pcard__more--ph"><summary class="pcard__moresum">${lineHtml(lang, showAllText(lang, rows.length), hidden)}</summary></details>`;
+  const line = phoneLine(lineHtml(lang, showAllText(lang, rows.length), hidden));
   return { rows: phoneMarked([...rows.slice(0, phone), ...k.rows], phone).join(""), hidden, fold: more ? "" : line + k.lifted, lifted: more ? k.lifted : "" };
 }
 /** One list, its rows after the first page kept for the line right after it (`rowsFold`), a phone's as `phonePage`; `hidden` and `lifted` as there, for both. */
@@ -85,26 +86,31 @@ export function pagedRows(lang: Lang, rows: readonly string[], open: string, fir
   return `${open}${page.rows}${close}<details class="pcard__more pcard__rest"><summary class="pcard__moresum"${controls}>${summary}</summary><div class="pcard__morebody">${named}${folded.rest}${close}</div></details>${page.lifted}${folded.lifted}`;
 }
 
-/** The mark of a row after a list's first page, in a list that stays one list (`rowsFold`). */
-export const restRow = (i: number, first: number = PAGE_ROWS): string => (i < first ? "" : ' class="pcard__rest"');
+/** The mark of a row after a list's first page, or after a phone's (`phone`; 0: the same), in a list that stays one list (`rowsFold`). */
+export const restClass = (i: number, first: number = PAGE_ROWS, phone: number = PHONE_ROWS): string | undefined => (i >= first ? "pcard__rest" : phone > 0 && i >= phone ? "pcard__ph" : undefined);
+/** The same as an attribute. */
+export const restRow = (i: number): string => (restClass(i) === undefined ? "" : ` class="${restClass(i)!}"`);
 /**
  * The line that shows a list's later rows (`restRow`) or a table's second body: right after the list or the table's box, so
  * the list stays one list, with its columns and numbers; the stylesheet's `.pcard__more--rows` rule shows them, no script,
- * and also while the address names a row of the list (`#…`). "" for a list of one page.
+ * and also while the address names a row of the list (`#…`). A list of one page has none, or a phone's own when it is longer
+ * than a phone's page.
  * `label`: the line's own words, as HTML.
  */
-export const rowsFold = (lang: Lang, n: number, id: string, first: number = PAGE_ROWS, label: string = showAllText(lang, n)): string =>
-  n <= first ? "" : `<details class="pcard__more pcard__more--rows"><summary class="pcard__moresum" aria-controls="${esc(id)}">${label}</summary></details>`;
+export const rowsFold = (lang: Lang, n: number, id: string, first: number = PAGE_ROWS, label: string = showAllText(lang, n), phone: number = PHONE_ROWS): string =>
+  n <= first ? (phone > 0 && n > phone ? phoneLine(label) : "") : `<details class="pcard__more pcard__more--rows"><summary class="pcard__moresum" aria-controls="${esc(id)}">${label}</summary></details>`;
 
 /**
  * A table's body with its next pages folded: the rows after the first page stand in a second body of the same table, so
  * the columns keep their widths; `fold` is the line that shows them, to stand right after the table's box (the
  * stylesheet's `.pcard__more--rows` rule reads the `<details>` alone, no script). `id` names the second body.
  */
-export function pagedBody(lang: Lang, rows: readonly string[], id: string, first: number = PAGE_ROWS): { readonly body: string; readonly fold: string } {
-  if (rows.length <= first) return { body: `<tbody>${rows.join("")}</tbody>`, fold: "" };
+export function pagedBody(lang: Lang, rows: readonly string[], id: string, first: number = PAGE_ROWS, phone: number = PHONE_ROWS): { readonly body: string; readonly fold: string } {
+  const page = phoneMarked(rows.slice(0, first), phone).join("");
+  const fold = rowsFold(lang, rows.length, id, first, showAllText(lang, rows.length), phone);
+  if (rows.length <= first) return { body: `<tbody>${page}</tbody>`, fold };
   return {
-    body: `<tbody>${rows.slice(0, first).join("")}</tbody><tbody class="pcard__rest" id="${esc(id)}">${rows.slice(first).join("")}</tbody>`,
-    fold: rowsFold(lang, rows.length, id, first),
+    body: `<tbody>${page}</tbody><tbody class="pcard__rest" id="${esc(id)}">${rows.slice(first).join("")}</tbody>`,
+    fold,
   };
 }

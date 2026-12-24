@@ -202,6 +202,9 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_HEADERS_TIMEOUT_MS` | 125000 | 12500–299000 | server/entry.ts `withIdleTimeouts` | How long the server waits for a request's headers: above the keep-alive, below Node's 300 s requestTimeout. |
 | `WEB_SEARCH_STORE_CEILING_BYTES` | 25165824 | 2621440–251658240 | blocks/site-search.ts `SEARCH_API_BUDGET_BYTES` (ceiling) | The most held heap the search's store may have, whatever its share. |
 | `WEB_SITEMAP_STORE_CEILING_BYTES` | 25165824 | 2621440–251658240 | lib/sitemap-api.ts `SITEMAP_API_BUDGET_BYTES` (ceiling) | The most held heap the sitemaps' store may have, whatever its share. |
+| `WEB_SOURCES_REFRESH_MS` | 600000 | 60000–6000000 | site/source-list.ts `SOURCES_REFRESH_MS` | How often the list of the credited sources is asked of the API (/v1/sources): a source it newly lists stands on the site after at most this long, with no build. A failed ask keeps the last good list. |
+| `WEB_SOURCES_RETRY_MS` | 60000 | 6000–600000 | site/source-list.ts `SOURCES_RETRY_MS` | How soon the list of the sources is asked again after an ask that failed or an answer that is no such list. |
+| `WEB_SOURCES_LEAST` | 50 | 5–500 | site/source-list.ts `SOURCES_LEAST` | An answer with fewer sources than this is refused as no list of ours: the last good list stays. |
 | `WEB_NEWS_PAGE_LIMIT` | 100 | 10–1000 | blocks/news-traffic.ts `NEWS_PAGE_LIMIT` | Closures asked per page of the news read. |
 | `WEB_NEWS_MAX_PAGES` | 3 | 1–30 | blocks/news-traffic.ts `NEWS_MAX_PAGES` | Pages of the news read at most. |
 | `WEB_ROAD_SITUATIONS_READ` | 200 | 20–200 | blocks/road-page.ts `ROAD_SITUATIONS_READ` | Rows a road page reads (listRoadSituations limit), newest first: 200, the API's most, so the page lists every reading it holds (2026-12-15; 40 before). |

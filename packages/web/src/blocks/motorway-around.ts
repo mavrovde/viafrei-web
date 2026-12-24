@@ -18,6 +18,7 @@ import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
 import { MOTORWAY_REGISTER, motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
+import { withEntryLink } from "../site/source-entry.js";
 import { exitSlug } from "../site/slug.js";
 import { typedJunction } from "./junction-name.js";
 import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead } from "./common.js";
@@ -28,6 +29,7 @@ import { clipPolyline, contextSources, frameNum, pointBox, renderContext, safe, 
 import { distanceText } from "./place-fuel.js";
 import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
 import { frameOf } from "./state-map.js";
+import { eventHtml } from "./weather-words.js";
 
 type Copy = (typeof AROUND_COPY.langs)["de"];
 const COPY = AROUND_COPY.langs as Readonly<Record<Lang, Copy>>;
@@ -613,7 +615,7 @@ function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
     const delay = s.delayMin !== null && s.delayMin >= 1 ? ` · ${esc(fill(BLOCKS_COPY[lang].motorwayTop.delay, { m: s.delayMin }))}` : "";
     const m = s.location === null ? "" : mapLink(lang, s.location.lat, s.location.lon);
     head = `<strong>${esc(whatLine(lang, s))}</strong>${w === "" ? "" : ` · ${w}`}${delay}${m === "" ? "" : ` · ${m}`}`;
-  } else if (i.kind === "dwd") head = `<strong>${safe(c.kinds.dwd)}</strong>${lang === "de" ? own(i.name) : ""}${map()}`;
+  } else if (i.kind === "dwd") head = `<strong>${safe(c.kinds.dwd)}</strong>${i.name === null || i.name.trim() === "" ? "" : ` · ${eventHtml(lang, i.name.trim())}`}${map()}`;
   else if (i.kind in c.kinds) head = `<strong>${safe((c.kinds as Readonly<Record<string, string>>)[i.kind] ?? "")}</strong>${own(i.kind === "parking" || i.kind === "service" ? facilityName(lang, i.name) : i.name)}${map()}`;
   else head = `<strong>${safe(i.kind === "message" ? BLOCKS_COPY[lang].entries.kinds.other : COPY[lang].map.junction)}</strong>${own(i.name)}${map()}`;
   let jam = "";
@@ -699,7 +701,7 @@ function creditsHtml(lang: Lang, read: BlockRead, ids: ReadonlySet<string>): str
   const ctx = contextOf(lang, read);
   const seen = new Set<string>();
   const lines = read.meta.attribution.filter((x: Attribution) => ids.has(x.family) && !seen.has(x.family) && (seen.add(x.family), true)).map((x) => creditLine(ctx, x)).filter((x, i, all) => all.indexOf(x) === i);
-  return staleSourcesHtml(lang, read, read.meta.attribution.filter((x) => ids.has(x.family))) + (ids.has("bkg_vg2500") ? VG2500_CREDIT_DE : "") + lines.join("");
+  return staleSourcesHtml(lang, read, read.meta.attribution.filter((x) => ids.has(x.family))) + (ids.has("bkg_vg2500") ? withEntryLink(lang, VG2500_CREDIT_DE) : "") + lines.join("");
 }
 
 /** The block with no course to show: its head line and the plain note. */

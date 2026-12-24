@@ -385,6 +385,8 @@ export function judge(lang: string, page: PageText, verbatim: readonly string[],
     .sort((a, b) => b.length - a.length);
   if (page.pageLang !== (HTML_LANG[lang] ?? lang)) findings.push({ where: "html", text: page.pageLang, why: `the page says it is "${page.pageLang}"` });
   for (const { where, text } of page.texts) {
+    // a publisher's condition word for word in the page's own language: licence text as it is in any other
+    if (licence.includes(norm(text))) continue;
     let rest = text;
     for (const name of names) rest = rest.split(name).join(" ");
     if (umlaut.test(rest)) findings.push({ where, text, why: "a German letter" });

@@ -3,7 +3,8 @@
  * streets it measures (how many segments in each state, then the nearest that do not flow), and the newest count of each
  * counting site with the usual count of its hour. The one place that reads this answer.
  *
- * What is never said: that traffic is free where a source lists only what does not flow; a street name the publisher does
+ * An answer without a measured street or a count says why it is empty: nothing measured here now, or a source that did not
+ * answer. What is never said: that traffic is free where a source lists only what does not flow; a street name the publisher does
  * not give (the row then says its class and distance); a comparison where the history is too short (the row says so); a
  * count without the interval it was counted in.
  */
@@ -11,8 +12,8 @@ import { esc } from "@viafrei/design";
 import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, instant, type BlockRead } from "./common.js";
-import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, isObj, joined, lineHtml, nameHtml, noteHtml, num, objs, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
+import { berlinWhen, instant, leavesOut, type BlockRead } from "./common.js";
+import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, isObj, joined, lineHtml, nameHtml, noteHtml, num, objs, radiusText, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 
 /** The catalogue's word of each state, for a publisher's word it does not hold ("unknown" has its own). */
@@ -62,8 +63,8 @@ function stateHtml(lang: Lang, s: Obj, radiusM: number, id: string, now: Date): 
     return word === null || n === null ? [] : [`${figure(lang, n)} × ${word}`];
   });
   const listsAll = s["listsAll"] === true;
-  // a source that lists every segment and lists none here has nothing to say
-  if (levels.length === 0 && listsAll) return "";
+  // a source that lists every segment and lists none here measures the streets and holds no value now: said, not left out
+  if (levels.length === 0 && listsAll) return headHtml(id, w.title) + noteHtml(w.noneListed) + ageHtml(lang, [s["measuredUtc"]], now);
   const rows = objs(s["segments"]).flatMap((x) => segmentRow(lang, x, now) ?? []);
   return (
     headHtml(id, fill(w.head, { km: numberFormat(TAGS[lang], { maximumFractionDigits: 1 }).format(radiusM / 1000) })) +
@@ -173,7 +174,14 @@ function countsHtml(lang: Lang, rows: readonly Obj[], total: number, now: Date):
 
 const familiesOf = (x: Obj): readonly unknown[] => (Array.isArray(x["sourceFamilies"]) ? x["sourceFamilies"] : []);
 
-/** The blocks after the roads card's own rows; "" while the API does not offer them, and for a place no source measures or counts. */
+/** Why the answer holds nothing: a source is left out of it, or none measures here now, which says nothing about the traffic; "" for one that holds something. */
+function emptyHtml(lang: Lang, r: BlockRead, data: Obj, radiusM: number): string {
+  if (objs(data["states"]).length > 0 || objs(data["counts"]).length > 0) return "";
+  const w = wordsOf(lang).traffic;
+  return `<div>${headHtml(ID.traffic, w.title)}${noteHtml(leavesOut(r) ? BLOCKS_COPY[lang].gap.partial : fill(w.noMeasure, { d: radiusText(lang, radiusM) }))}</div>`;
+}
+
+/** The blocks after the roads card's own rows; "" while the API does not offer them. */
 export function cityTrafficHtml(lang: Lang, r: BlockRead | null | undefined, now: Date): string {
   if (r === undefined) return "";
   const radiusM = r !== null && isObj(r.data) ? num(r.data["radiusM"]) : null;
@@ -184,6 +192,7 @@ export function cityTrafficHtml(lang: Lang, r: BlockRead | null | undefined, now
     .filter((x) => x.html !== "");
   const counts = objs(r.data["counts"]).filter((x) => familiesOf(x).length > 0 && familiesOf(x).every((f) => credits(r, f)));
   return (
+    emptyHtml(lang, r, r.data, radiusM) +
     blockHtml(lang, r, now, shown.map((x) => x.html).join(""), new Set(shown.map((x) => x.family))) +
     blockHtml(lang, r, now, countsHtml(lang, counts, num(r.data["countsTotal"]) ?? 0, now), new Set(counts.flatMap((x) => familiesOf(x).map(String))))
   );

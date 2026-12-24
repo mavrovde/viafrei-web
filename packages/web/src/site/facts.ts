@@ -11,6 +11,7 @@
  * and refuses a typed figure in the copy deck.
  */
 import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredits } from "./source-list.js";
 import { NOTE_CLIENTS } from "./connect-clients.js";
 import { MOTORWAY_REGISTER } from "./motorways.js";
 import { LIVE_LANGS } from "./pages.js";
@@ -34,7 +35,7 @@ export function siteFacts(): SiteFacts {
     tools: catalogue.tools.length,
     prompts: catalogue.prompts.length,
     resources: catalogue.resources.length,
-    credits: catalogue.credits.length,
+    credits: sourceCredits().length,
     languages: LIVE_LANGS.length,
     motorways: MOTORWAY_REGISTER.length,
     assistants: NOTE_CLIENTS.length,

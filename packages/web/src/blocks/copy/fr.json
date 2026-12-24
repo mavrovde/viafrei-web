@@ -68,7 +68,9 @@
       "running": "en cours",
       "starts": "commence {rel}",
       "ends": "se termine {rel}",
-      "unknown": "période non communiquée"
+      "unknown": "période non communiquée",
+      "whole": "Travaux dans leur ensemble : {span}",
+      "phaseEnded": "cette phase est terminée"
     },
     "impact": {
       "full_closure": "Fermeture totale",
@@ -128,7 +130,8 @@
       "contractor": "Exécution : {names}",
       "responsible": "Responsable : {names}",
       "requester": "À la demande de : {names}"
-    }
+    },
+    "inGerman": "en allemand"
   },
   "mw": {
     "page": {
@@ -385,7 +388,8 @@
         "headTrucklounge": "Parkings poids lourds de la base de données « {db} » (ODbL), tenus à part — non recoupés avec les entrées ci-dessus",
         "headNrwPr": "P+R de {db} ({lic}), tenus à part — non recoupés avec les entrées ci-dessus",
         "offer": "Ces entrées proviennent de notre base de données dérivée de « {db} ». Sur demande, nous envoyons gratuitement la base de données que nous utilisons publiquement – sans les entrées que l’éditeur marque comme confidentielles – sous forme de copie lisible par machine (CSV) sous licence ODbL 1.0 – coordonnées dans les {link}.",
-        "notHeld": "aucun relevé d’occupation actuel disponible"
+        "notHeld": "aucun relevé d’occupation actuel disponible",
+        "headOther": "Entrées de {db} ({lic}), tenues séparément — non comparées aux données ci-dessus"
       }
     },
     "charging": {
@@ -856,6 +860,11 @@
         "head": "Recommandations de déviation de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (routage stratégique)",
         "guidanceHead": "Guidage du trafic de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (routage stratégique)",
         "notOurs": "Recommandation de la Niedersächsische Landesbehörde für Straßenbau und Verkehr, pas un itinéraire de ViaFrei."
+      },
+      "by": {
+        "head": "Recommandations de déviation : {by} (routage stratégique)",
+        "guidanceHead": "Guidage du trafic : {by} (routage stratégique)",
+        "notOurs": "Recommandation de {by}, pas un itinéraire de ViaFrei."
       }
     },
     "jam": {
@@ -1489,7 +1498,9 @@
           "main_road": "axe principal",
           "connecting_road": "voie de liaison",
           "residents_road": "voie de desserte"
-        }
+        },
+        "noMeasure": "Nous n'avons aucune mesure actuelle du trafic urbain dans un rayon de {d}. Cela ne dit rien du trafic lui-même.",
+        "noneListed": "Une source mesure les rues ici, mais ne donne en ce moment de valeur pour aucun tronçon."
       },
       "counts": {
         "head": "Trafic compté à proximité",
@@ -1639,6 +1650,12 @@
           },
           "and": " et ",
           "onSite": "la signalisation sur place fait foi"
+        },
+        "otherKind": "{kind} : {n} dans un rayon de {d}",
+        "names": {
+          "cycle_route": "Tronçons d’itinéraires cyclables",
+          "cycle_junction": "Points-nœuds du réseau cyclable",
+          "cycle_path": "Tronçons de pistes cyclables"
         }
       },
       "coaches": {
@@ -2247,5 +2264,21 @@
       "offerShort": "derniers prix des carburants signalés avec leur heure.",
       "aroundClock": "Ouverte 24 h/24."
     }
+  },
+  "gap": {
+    "note": "Toutes les sources n'ont pas répondu à l'instant : des fermetures et d'autres messages peuvent manquer ici.",
+    "partial": "Toutes les sources ne sont pas incluses ici : des entrées peuvent manquer."
+  },
+  "hazards": {
+    "thunderstorm": "Orage",
+    "wind": "Vent et tempête",
+    "rain": "Fortes pluies",
+    "snow": "Chutes de neige",
+    "ice": "Verglas",
+    "fog": "Brouillard",
+    "heat": "Chaleur",
+    "frost": "Gel",
+    "uv": "Fort rayonnement UV",
+    "flood": "Inondation ou dégel"
   }
 }

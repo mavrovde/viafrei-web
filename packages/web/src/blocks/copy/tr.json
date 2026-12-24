@@ -68,7 +68,9 @@
       "running": "şu an geçerli",
       "starts": "başlıyor: {rel}",
       "ends": "bitiyor: {rel}",
-      "unknown": "süre bildirilmedi"
+      "unknown": "süre bildirilmedi",
+      "whole": "Çalışmaların tamamı: {span}",
+      "phaseEnded": "bu aşama sona erdi"
     },
     "impact": {
       "full_closure": "Tam kapanış",
@@ -128,7 +130,8 @@
       "contractor": "Yüklenici: {names}",
       "responsible": "Sorumlu: {names}",
       "requester": "Talep eden: {names}"
-    }
+    },
+    "inGerman": "Almanca"
   },
   "mw": {
     "page": {
@@ -385,7 +388,8 @@
         "headTrucklounge": "“{db}” veritabanından tır parkları (ODbL), ayrı tutulur — yukarıdaki bilgilerle karşılaştırılmamıştır",
         "headNrwPr": "{db}'den P+R otoparkları ({lic}), ayrı tutulur — yukarıdaki bilgilerle karşılaştırılmamıştır",
         "offer": "Bu bilgiler, “{db}”tan türetilmiş veritabanımızdan gelir. Herkese açık kullandığımız veritabanını – yayıncının gizli olarak işaretlediği kayıtlar hariç – ODbL 1.0 lisansıyla makinece okunabilir bir kopya (CSV) olarak istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
-        "notHeld": "elimizde güncel doluluk bilgisi yok"
+        "notHeld": "elimizde güncel doluluk bilgisi yok",
+        "headOther": "{db} ({lic}) kayıtları, ayrı tutulur — yukarıdaki bilgilerle karşılaştırılmadı"
       }
     },
     "charging": {
@@ -856,6 +860,11 @@
         "head": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in sapma önerileri (stratejik yönlendirme)",
         "guidanceHead": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in trafik yönlendirmesi (stratejik yönlendirme)",
         "notOurs": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in önerisidir, ViaFrei'nin bir rotası değildir."
+      },
+      "by": {
+        "head": "Sapma önerileri: {by} (stratejik yönlendirme)",
+        "guidanceHead": "Trafik yönlendirmesi: {by} (stratejik yönlendirme)",
+        "notOurs": "Öneren: {by}. ViaFrei'nin bir rotası değildir."
       }
     },
     "jam": {
@@ -1488,7 +1497,9 @@
           "main_road": "ana cadde",
           "connecting_road": "bağlantı yolu",
           "residents_road": "yerel sokak"
-        }
+        },
+        "noMeasure": "{d} çevresinde şehir trafiğine ait güncel bir ölçümümüz yok. Bu, trafiğin kendisi hakkında bir şey söylemez.",
+        "noneListed": "Bir kaynak buradaki sokakları ölçüyor, ancak şu anda hiçbir kesim için değer bildirmiyor."
       },
       "counts": {
         "head": "Yakında sayılan trafik",
@@ -1638,6 +1649,12 @@
           },
           "and": " ve ",
           "onSite": "yerindeki trafik levhaları geçerlidir"
+        },
+        "otherKind": "{kind}: {d} çevresinde {n}",
+        "names": {
+          "cycle_route": "Bisiklet rotası bölümleri",
+          "cycle_junction": "Bisiklet ağı kavşak noktaları",
+          "cycle_path": "Bisiklet yolu bölümleri"
         }
       },
       "coaches": {
@@ -2246,5 +2263,21 @@
       "offerShort": "saatiyle en son bildirilen akaryakıt fiyatları.",
       "aroundClock": "24 saat açık."
     }
+  },
+  "gap": {
+    "note": "Şu anda her kaynak yanıt vermedi: kapanmalar ve diğer bildirimler burada eksik olabilir.",
+    "partial": "Burada her kaynak yer almıyor: bazı kayıtlar eksik olabilir."
+  },
+  "hazards": {
+    "thunderstorm": "Gök gürültülü fırtına",
+    "wind": "Rüzgâr ve fırtına",
+    "rain": "Şiddetli yağmur",
+    "snow": "Kar yağışı",
+    "ice": "Buzlanma",
+    "fog": "Sis",
+    "heat": "Aşırı sıcak",
+    "frost": "Don",
+    "uv": "Yüksek UV ışınımı",
+    "flood": "Sel veya kar erimesi"
   }
 }

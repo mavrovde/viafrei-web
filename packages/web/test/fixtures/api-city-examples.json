@@ -126,7 +126,8 @@
      "ageS": 60,
      "staleAfterS": 259200,
      "stale": false,
-     "lastCheckedAt": "2026-03-29T23:59:00Z"
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
     },
     {
      "family": "hh_verkehrszaehlstellen",
@@ -134,7 +135,8 @@
      "ageS": 60,
      "staleAfterS": 259200,
      "stale": false,
-     "lastCheckedAt": "2026-03-29T23:59:00Z"
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
     },
     {
      "family": "hh_verkehrszaehlung",
@@ -142,7 +144,8 @@
      "ageS": 60,
      "staleAfterS": 259200,
      "stale": false,
-     "lastCheckedAt": "2026-03-29T23:59:00Z"
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
     }
    ],
    "attribution": [
@@ -208,6 +211,8 @@
    "kinds": [
     {
      "kind": "detour",
+     "name": null,
+     "nameLanguage": null,
      "radiusM": 1500,
      "total": 1,
      "variants": {
@@ -241,6 +246,8 @@
     },
     {
      "kind": "winter_service",
+     "name": null,
+     "nameLanguage": null,
      "radiusM": 1000,
      "total": 2,
      "variants": {
@@ -317,7 +324,8 @@
      "ageS": 60,
      "staleAfterS": 10800,
      "stale": false,
-     "lastCheckedAt": "2026-03-29T23:59:00Z"
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
     },
     {
      "family": "karlsruhe_winterdienst",
@@ -325,7 +333,8 @@
      "ageS": 60,
      "staleAfterS": 259200,
      "stale": false,
-     "lastCheckedAt": "2026-03-29T23:59:00Z"
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
     }
    ],
    "attribution": [
@@ -457,12 +466,58 @@
    "asOf": "2026-03-29T23:59:00Z",
    "freshness": [
     {
+     "family": "flix-agencies",
+     "dataAsOf": "2026-03-29T23:59:00Z",
+     "ageS": 60,
+     "staleAfterS": 259200,
+     "stale": false,
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
+    },
+    {
+     "family": "flix-routes",
+     "dataAsOf": "2026-03-29T23:59:00Z",
+     "ageS": 60,
+     "staleAfterS": 259200,
+     "stale": false,
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
+    },
+    {
+     "family": "flix-service-dates",
+     "dataAsOf": "2026-03-29T23:59:00Z",
+     "ageS": 60,
+     "staleAfterS": 259200,
+     "stale": false,
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
+    },
+    {
      "family": "flix-stops",
      "dataAsOf": "2026-03-29T23:59:00Z",
      "ageS": 60,
      "staleAfterS": 259200,
      "stale": false,
-     "lastCheckedAt": "2026-03-29T23:59:00Z"
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
+    },
+    {
+     "family": "flix-stop-times",
+     "dataAsOf": "2026-03-29T23:59:00Z",
+     "ageS": 60,
+     "staleAfterS": 259200,
+     "stale": false,
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
+    },
+    {
+     "family": "flix-trips",
+     "dataAsOf": "2026-03-29T23:59:00Z",
+     "ageS": 60,
+     "staleAfterS": 259200,
+     "stale": false,
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
     },
     {
      "family": "flix-trip-updates",
@@ -470,14 +525,75 @@
      "ageS": 60,
      "staleAfterS": 259200,
      "stale": false,
-     "lastCheckedAt": "2026-03-29T23:59:00Z"
+     "lastCheckedAt": "2026-03-29T23:59:00Z",
+     "role": "source"
     }
    ],
    "attribution": [
     {
+     "family": "flix-agencies",
+     "domain": "transit",
+     "publisher": "Fernbus: Betreiber",
+     "text": "Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet",
+     "licence": "ODbL 1.0",
+     "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+     "shareAlike": true,
+     "shareAlikeOffer": "https://viafrei.de/impressum",
+     "termsUrl": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+     "sourceUrl": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1"
+    },
+    {
+     "family": "flix-routes",
+     "domain": "transit",
+     "publisher": "Fernbus: Linien",
+     "text": "Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet",
+     "licence": "ODbL 1.0",
+     "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+     "shareAlike": true,
+     "shareAlikeOffer": "https://viafrei.de/impressum",
+     "termsUrl": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+     "sourceUrl": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1"
+    },
+    {
+     "family": "flix-service-dates",
+     "domain": "transit",
+     "publisher": "Fernbus: Betriebstage",
+     "text": "Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet",
+     "licence": "ODbL 1.0",
+     "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+     "shareAlike": true,
+     "shareAlikeOffer": "https://viafrei.de/impressum",
+     "termsUrl": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+     "sourceUrl": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1"
+    },
+    {
      "family": "flix-stops",
      "domain": "transit",
      "publisher": "Fernbus: Halte",
+     "text": "Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet",
+     "licence": "ODbL 1.0",
+     "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+     "shareAlike": true,
+     "shareAlikeOffer": "https://viafrei.de/impressum",
+     "termsUrl": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+     "sourceUrl": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1"
+    },
+    {
+     "family": "flix-stop-times",
+     "domain": "transit",
+     "publisher": "Fernbus: Zeiten",
+     "text": "Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet",
+     "licence": "ODbL 1.0",
+     "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+     "shareAlike": true,
+     "shareAlikeOffer": "https://viafrei.de/impressum",
+     "termsUrl": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+     "sourceUrl": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1"
+    },
+    {
+     "family": "flix-trips",
+     "domain": "transit",
+     "publisher": "Fernbus: Fahrten",
      "text": "Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet",
      "licence": "ODbL 1.0",
      "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",

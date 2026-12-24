@@ -68,7 +68,9 @@
       "running": "in force now",
       "starts": "starts {rel}",
       "ends": "ends {rel}",
-      "unknown": "time not reported"
+      "unknown": "time not reported",
+      "whole": "Works as a whole: {span}",
+      "phaseEnded": "this phase has ended"
     },
     "impact": {
       "full_closure": "Full closure",
@@ -128,7 +130,8 @@
       "contractor": "Carried out by: {names}",
       "responsible": "Responsible: {names}",
       "requester": "At the request of: {names}"
-    }
+    },
+    "inGerman": "in German"
   },
   "mw": {
     "page": {
@@ -385,7 +388,8 @@
         "headTrucklounge": "Lorry parks from the “{db}” database (ODbL), held separately — not cross-checked with the entries above",
         "headNrwPr": "P+R sites from {db} ({lic}), held separately — not cross-checked with the entries above",
         "offer": "These entries come from our database derived from “{db}”. We send the database we use publicly – without the entries the publisher marks confidential – as a machine-readable copy (CSV) under the ODbL 1.0, free of charge on request – contact details in the {link}.",
-        "notHeld": "no current occupancy reading held"
+        "notHeld": "no current occupancy reading held",
+        "headOther": "Entries from {db} ({lic}), held separately — not cross-checked with the entries above"
       }
     },
     "charging": {
@@ -856,6 +860,11 @@
         "head": "Detour recommendations of the Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategic routing)",
         "guidanceHead": "Traffic guidance by the Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategic routing)",
         "notOurs": "Recommendation of the Niedersächsische Landesbehörde für Straßenbau und Verkehr, not a route of ViaFrei's."
+      },
+      "by": {
+        "head": "Detour recommendations by {by} (strategic routing)",
+        "guidanceHead": "Traffic guidance by {by} (strategic routing)",
+        "notOurs": "Recommendation by {by}, not a route of ViaFrei's."
       }
     },
     "jam": {
@@ -1488,7 +1497,9 @@
           "main_road": "main road",
           "connecting_road": "connecting road",
           "residents_road": "residential street"
-        }
+        },
+        "noMeasure": "We hold no current measurement of city traffic within {d}. That says nothing about the traffic itself.",
+        "noneListed": "A source measures the streets here but reports no value for any section right now."
       },
       "counts": {
         "head": "Counted traffic nearby",
@@ -1638,6 +1649,12 @@
           },
           "and": " and ",
           "onSite": "the signs on site apply"
+        },
+        "otherKind": "{kind}: {n} within {d}",
+        "names": {
+          "cycle_route": "Sections of cycle routes",
+          "cycle_junction": "Cycle network junctions",
+          "cycle_path": "Sections of cycle paths"
         }
       },
       "coaches": {
@@ -2246,5 +2263,21 @@
       "offerShort": "last reported fuel prices with their time.",
       "aroundClock": "Open around the clock."
     }
+  },
+  "gap": {
+    "note": "Not every source has answered just now: closures and other reports may be missing here.",
+    "partial": "Not every source is included here: entries may be missing."
+  },
+  "hazards": {
+    "thunderstorm": "Thunderstorm",
+    "wind": "Wind and storm",
+    "rain": "Heavy rain",
+    "snow": "Snowfall",
+    "ice": "Ice and slippery roads",
+    "fog": "Fog",
+    "heat": "Heat",
+    "frost": "Frost",
+    "uv": "High UV radiation",
+    "flood": "Flooding or thaw"
   }
 }

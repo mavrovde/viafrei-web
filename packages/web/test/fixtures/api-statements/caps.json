@@ -3,6 +3,74 @@
     "api_charging_near": {
       "maxMs": 25,
       "basis": "viafrei-api 2.20.0's budget, kept: 2.21.0's text measured 19.8 ms per call over 5,110 calls (2026-12-22), and three times that would let a doubling pass"
+    },
+    "api_area_situations": {
+      "maxMs": 90,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 43.1 ms per call over 2,456 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_crossing_lamp_warnings": {
+      "maxMs": 32,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 17.3 ms per call over 1,418 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_lamp_warnings_road": {
+      "maxMs": 5,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 3.3 ms per call over 183 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_lorry_place_city": {
+      "maxMs": 16,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 87.9 ms per call over 1,708 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_lorry_place_sevas": {
+      "maxMs": 29,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 20.8 ms per call over 1,708 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_motorway_messages": {
+      "maxMs": 75,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 25.3 ms per call over 149 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_motorway_road_weather": {
+      "maxMs": 21,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 10.2 ms per call over 121 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_motorway_warnings": {
+      "maxMs": 8,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 6.9 ms per call over 127 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_motorway_webcams": {
+      "maxMs": 36,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 17.4 ms per call over 149 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_provenance_static_probe": {
+      "maxMs": 5,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 7.5 ms per call over 300 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_register_probe": {
+      "maxMs": 5,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 7.2 ms per call over 600 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_road_lamp_warnings": {
+      "maxMs": 5,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 2.7 ms per call over 272 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_road_situations": {
+      "maxMs": 270,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 99.5 ms per call over 183 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_road_status_planned": {
+      "maxMs": 35,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 23.9 ms per call over 177 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_speed_osm": {
+      "maxMs": 30,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 11.3 ms per call over 1,485 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_speed_osm_along": {
+      "maxMs": 47,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 15.8 ms per call over 118 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_station_alerts": {
+      "maxMs": 26,
+      "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 11.6 ms per call over 2,896 calls (2026-12-24), and a release does not raise a budget"
     }
   }
 }

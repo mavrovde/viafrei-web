@@ -72,7 +72,9 @@
       "running": "în desfășurare",
       "starts": "începe {rel}",
       "ends": "se termină {rel}",
-      "unknown": "perioadă necomunicată"
+      "unknown": "perioadă necomunicată",
+      "whole": "Lucrările în ansamblu: {span}",
+      "phaseEnded": "această etapă s-a încheiat"
     },
     "impact": {
       "full_closure": "Închidere totală",
@@ -132,7 +134,8 @@
       "contractor": "Executant: {names}",
       "responsible": "Responsabil: {names}",
       "requester": "Solicitant: {names}"
-    }
+    },
+    "inGerman": "în germană"
   },
   "mw": {
     "page": {
@@ -398,7 +401,8 @@
         "headTrucklounge": "Parcări pentru camioane din baza de date „{db}” (ODbL), ținute separat — necomparate cu datele de mai sus",
         "headNrwPr": "Parcări P+R din {db} ({lic}), ținute separat — necomparate cu datele de mai sus",
         "offer": "Aceste informații provin din baza noastră de date derivată din „{db}”. Trimitem gratuit, la cerere, baza de date pe care o folosim public – fără înregistrările pe care editorul le marchează drept confidențiale – ca o copie în format citibil automat (CSV), sub licența ODbL 1.0 – date de contact în {link}.",
-        "notHeld": "nu avem date actuale despre ocupare"
+        "notHeld": "nu avem date actuale despre ocupare",
+        "headOther": "Înregistrări din {db} ({lic}), ținute separat — necomparate cu datele de mai sus"
       }
     },
     "charging": {
@@ -883,6 +887,11 @@
         "head": "Recomandări de ocolire ale Niedersächsische Landesbehörde für Straßenbau und Verkehr (rutare strategică)",
         "guidanceHead": "Dirijarea traficului de către Niedersächsische Landesbehörde für Straßenbau und Verkehr (rutare strategică)",
         "notOurs": "Recomandarea Niedersächsische Landesbehörde für Straßenbau und Verkehr, nu o rută a ViaFrei."
+      },
+      "by": {
+        "head": "Recomandări de ocolire ale {by} (rutare strategică)",
+        "guidanceHead": "Dirijarea traficului de către {by} (rutare strategică)",
+        "notOurs": "Recomandarea {by}, nu o rută a ViaFrei."
       }
     },
     "jam": {
@@ -1535,7 +1544,9 @@
           "main_road": "stradă principală",
           "connecting_road": "stradă de legătură",
           "residents_road": "stradă locală"
-        }
+        },
+        "noMeasure": "Pe o rază de {d} nu avem nicio măsurare actuală a traficului urban. Asta nu spune nimic despre traficul în sine.",
+        "noneListed": "O sursă măsoară străzile de aici, dar acum nu comunică nicio valoare pentru vreun tronson."
       },
       "counts": {
         "head": "Trafic numărat în apropiere",
@@ -1697,6 +1708,12 @@
           },
           "and": " și ",
           "onSite": "se aplică indicatoarele de la fața locului"
+        },
+        "otherKind": "{kind}: {n} pe o rază de {d}",
+        "names": {
+          "cycle_route": "Secțiuni de trasee pentru biciclete",
+          "cycle_junction": "Noduri ale rețelei pentru biciclete",
+          "cycle_path": "Secțiuni de piste pentru biciclete"
         }
       },
       "coaches": {
@@ -2306,5 +2323,21 @@
       "offerShort": "ultimele prețuri raportate ale carburanților cu ora.",
       "aroundClock": "Deschisă non-stop."
     }
+  },
+  "gap": {
+    "note": "Nu toate sursele au răspuns acum: aici pot lipsi închideri și alte anunțuri.",
+    "partial": "Nu toate sursele sunt incluse aici: pot lipsi înregistrări."
+  },
+  "hazards": {
+    "thunderstorm": "Furtună cu descărcări electrice",
+    "wind": "Vânt și furtună",
+    "rain": "Ploaie puternică",
+    "snow": "Ninsoare",
+    "ice": "Polei",
+    "fog": "Ceață",
+    "heat": "Caniculă",
+    "frost": "Îngheț",
+    "uv": "Radiație UV ridicată",
+    "flood": "Inundație sau dezgheț"
   }
 }

@@ -372,7 +372,17 @@ describe("the motorway page from the API", () => {
     const { m } = await page("de");
     const ops = [...new Set(m.calls.map((c) => c.operationId))].filter((id) => releasedSchema(id) !== undefined);
     expect(ops).toEqual(expect.arrayContaining(["getMotorwayConditions", "listMotorways", "getMotorwayTimeline", "listMotorwayCrossings", "listMotorwayWeatherWarnings", "listMotorwayRoadWeather"]));
-    const served = (id: string): unknown => widened(releasedSchema(id), id === "listMotorways" ? motorways() : (snapshotOf<unknown>(id) ?? exampleOf<unknown>(id)));
+    // the recordings of these four hold no freshness row, which the page reads its Stand and its sign from: one each
+    const FRESH: Readonly<Record<string, string>> = { getMotorwayTimeline: "autobahn", listMotorwayCrossings: "bast_lcl", listMotorwayWeatherWarnings: "dwd_warnings", listMotorwayRoadWeather: "dwd_road_catalogue" };
+    const fresh = (id: string, body: unknown): unknown => {
+      const family = FRESH[id];
+      const b = body as { readonly meta: { readonly generatedAt: string; readonly freshness: readonly unknown[] } };
+      if (family === undefined) return body;
+      expect(b.meta.freshness, `${id} was recorded without a freshness row`).toEqual([]);
+      const at = b.meta.generatedAt;
+      return { ...b, meta: { ...b.meta, freshness: [{ family, dataAsOf: at, ageS: 0, staleAfterS: 900, stale: false, lastCheckedAt: at, role: "source" }] } };
+    };
+    const served = (id: string): unknown => widened(releasedSchema(id), id === "listMotorways" ? motorways() : fresh(id, snapshotOf<unknown>(id) ?? exampleOf<unknown>(id)));
     // every list widened is meant to reach is non-empty as served, the planned closures among them
     // the empty lists the pages do not read: the detour guidance and each answer's own warnings (`meta.warnings`)
     const UNREAD = ["getMotorwayConditions .data.roadStatus.guidance"];
@@ -481,8 +491,9 @@ describe("the motorway page from the API", () => {
     const meta = conditions().meta;
     const warn = (level: number) => ({ warning: { headline: "Glätte", description: null, level, validity: { from: "2026-12-01T18:00:00Z", until: null } }, stretch: null, location: null });
     const w = weatherCard("en", blockOf({ data: { road: "A3", warnings: [warn(9), warn(2)] }, meta }), NOW);
-    expect(first(w, "#mw-w0 strong")).toBeNull();
-    expect(text(first(w, "#mw-w1 strong") ?? { text: "" })).toBe(BLOCKS_COPY.en.mw.warnLevel[2]);
+    // what it warns of leads in the page's words; the level follows where it has a name
+    expect(all(w, "#mw-w0 strong").map(text)).toEqual([BLOCKS_COPY.en.hazards.ice]);
+    expect(all(w, "#mw-w1 strong").map(text)).toEqual([BLOCKS_COPY.en.hazards.ice, BLOCKS_COPY.en.mw.warnLevel[2]]);
     const R = BLOCKS_COPY.en.mw.roadWeather;
     const hour = (roadCondition: number | null, surfaceTempC: number | null, airTempC: number | null) => ({ validAt: "2026-12-01T19:00:00Z", runAt: "2026-12-01T18:00:00Z", surfaceTempC, airTempC, roadCondition });
     const station = (name: string, h: ReturnType<typeof hour>, junction: { name: string } | null) => ({ name, segmentType: 1, junction, hours: [h] });

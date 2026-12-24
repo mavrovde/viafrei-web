@@ -76,7 +76,9 @@
       "running": "galioja dabar",
       "starts": "prasideda {rel}",
       "ends": "baigiasi {rel}",
-      "unknown": "laikotarpis nepraneštas"
+      "unknown": "laikotarpis nepraneštas",
+      "whole": "Visi darbai: {span}",
+      "phaseEnded": "šis etapas baigėsi"
     },
     "impact": {
       "full_closure": "Visiškas uždarymas",
@@ -136,7 +138,8 @@
       "contractor": "Vykdo: {names}",
       "responsible": "Atsako: {names}",
       "requester": "Prašytojas: {names}"
-    }
+    },
+    "inGerman": "vokiškai"
   },
   "mw": {
     "page": {
@@ -411,7 +414,8 @@
         "headTrucklounge": "Sunkvežimių aikštelės iš duomenų bazės „{db}“ (ODbL), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais",
         "headNrwPr": "P+R aikštelės iš {db} ({lic}), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais",
         "offer": "Šie įrašai gauti iš mūsų duomenų bazės, išvestos iš „{db}“. Mūsų viešai naudojamą duomenų bazę – be įrašų, kuriuos leidėjas pažymi kaip konfidencialius – paprašius nemokamai atsiunčiame kaip mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
-        "notHeld": "dabartinio užimtumo rodmens neturime"
+        "notHeld": "dabartinio užimtumo rodmens neturime",
+        "headOther": "Įrašai iš {db} ({lic}), tvarkomi atskirai — nesutikrinti su aukščiau pateiktais duomenimis"
       }
     },
     "charging": {
@@ -905,6 +909,11 @@
         "head": "Niedersächsische Landesbehörde für Straßenbau und Verkehr apvažiavimo rekomendacijos (strateginis maršrutizavimas)",
         "guidanceHead": "Niedersächsische Landesbehörde für Straßenbau und Verkehr eismo valdymas (strateginis maršrutizavimas)",
         "notOurs": "Niedersächsische Landesbehörde für Straßenbau und Verkehr rekomendacija, ne ViaFrei maršrutas."
+      },
+      "by": {
+        "head": "{by} apvažiavimo rekomendacijos (strateginis maršrutizavimas)",
+        "guidanceHead": "{by} eismo valdymas (strateginis maršrutizavimas)",
+        "notOurs": "{by} rekomendacija, ne ViaFrei maršrutas."
       }
     },
     "jam": {
@@ -1574,7 +1583,9 @@
           "main_road": "pagrindinė gatvė",
           "connecting_road": "jungiamoji gatvė",
           "residents_road": "vietinė gatvė"
-        }
+        },
+        "noMeasure": "{d} spinduliu neturime dabartinio miesto eismo matavimo. Apie patį eismą tai nieko nesako.",
+        "noneListed": "Šaltinis matuoja čia esančias gatves, bet šiuo metu nepateikia nė vienos atkarpos reikšmės."
       },
       "counts": {
         "head": "Suskaičiuotas eismas netoliese",
@@ -1736,6 +1747,12 @@
           },
           "and": " ir ",
           "onSite": "galioja ženklai vietoje"
+        },
+        "otherKind": "{kind}: {n} ({d} spinduliu)",
+        "names": {
+          "cycle_route": "Dviračių maršrutų atkarpos",
+          "cycle_junction": "Dviračių tinklo mazgai",
+          "cycle_path": "Dviračių takų atkarpos"
         }
       },
       "coaches": {
@@ -2346,5 +2363,21 @@
       "offerShort": "paskutinės praneštos degalų kainos su laiku.",
       "aroundClock": "Atidaryta visą parą."
     }
+  },
+  "gap": {
+    "note": "Šiuo metu atsakė ne visi šaltiniai: čia gali trūkti uždarymų ir kitų pranešimų.",
+    "partial": "Čia įtraukti ne visi šaltiniai: kai kurių įrašų gali trūkti."
+  },
+  "hazards": {
+    "thunderstorm": "Perkūnija",
+    "wind": "Vėjas ir audra",
+    "rain": "Smarkus lietus",
+    "snow": "Snygis",
+    "ice": "Plikledis",
+    "fog": "Rūkas",
+    "heat": "Karštis",
+    "frost": "Šalna ir šaltis",
+    "uv": "Stipri UV spinduliuotė",
+    "flood": "Potvynis ar atodrėkis"
   }
 }

@@ -21,7 +21,7 @@ import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { ROAD_LAND_SLUGS, roadAddress, roadPath } from "../site/roads.js";
 import { roadHeadOf, type RoadPageAnswer } from "../lib/road-page.js";
-import { berlinWhen, contextOf, creditsOf, type BlockRead } from "./common.js";
+import { berlinWhen, contextOf, creditsOf, lacksSources, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { roadHead, type HeadPair } from "./heads.js";
 import { mapLink } from "./map-app.js";
@@ -270,12 +270,12 @@ function itemHtml(lang: Lang, i: RoadItem, now: Date, credit: (families: readonl
 }
 
 /** #1182: the page opens like a motorway page — the lamp, the counted sentence with its Stand, the items in force and the jump chips. */
-function roadFirstHtml(lang: Lang, m: RoadPageModel): string {
+function roadFirstHtml(lang: Lang, m: RoadPageModel, gap: boolean): string {
   const c = BLOCKS_COPY[lang].road;
   const h = PAGE_HEAD_COPY[lang];
   const lamp = roadLampOf(m);
   const counts = roadPageCounts(lang, m.counts);
-  const sentence = counts === "" ? hole(fill(c.none, { road: "\u0000" }), name(m.road)) : `${name(m.road)}: ${esc(counts)}`;
+  const sentence = counts === "" && gap ? esc(BLOCKS_COPY[lang].gap.note) : counts === "" ? hole(fill(c.none, { road: "\u0000" }), name(m.road)) : `${name(m.road)}: ${esc(counts)}`;
   const stand = raw(esc(fill(c.stand, { t: berlinWhen(lang, m.at, m.at) })));
   const items: TopItem[] = m.items
     .filter((i) => i.group === "now")
@@ -334,7 +334,9 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
   const lead = land === null ? hole(fill(c.lead, { road: "\u0000" }), name(m.road)) : esc(fill(c.leadLand, { road: "\u0000", land: "\u0001" })).replace("\u0000", () => name(m.road)).replace("\u0001", () => name(land));
   const counts = roadPageCounts(lang, m.counts);
   const stand = `<span class="roadpage__stand">${esc(fill(c.stand, { t: berlinWhen(lang, now, now) }))}</span>`;
-  const summary = counts === "" ? `<p class="roadpage__none">${hole(fill(c.none, { road: "\u0000" }), name(m.road))} ${stand}</p>` : `<p class="roadpage__counts">${esc(counts)} · ${stand}</p>`;
+  const gap = lacksSources(read);
+  const missing = gap ? `<p class="roadpage__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
+  const summary = counts !== "" ? `<p class="roadpage__counts">${esc(counts)} · ${stand}</p>${missing}` : gap ? `${missing}<p>${stand}</p>` : `<p class="roadpage__none">${hole(fill(c.none, { road: "\u0000" }), name(m.road))} ${stand}</p>`;
   const groups = (["now", "soon", "ended"] as const)
     .map((g) => {
       const xs = m.items.filter((i) => i.group === g);
@@ -355,7 +357,7 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
     ` data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${robots}" data-road="${esc(m.road)}"` +
     (m.lastmod === null ? "" : ` data-lastmod="${day(m.lastmod)}"`) +
     (m.mainPlace === null || mainPath === null ? "" : ` data-place="${esc(m.mainPlace.name)}" data-place-path="${esc(mainPath)}"`);
-  return `<section class="roadpage" id="roadpage"${head}>${roadFirstHtml(lang, m)}<p class="lead roadpage__intro">${lead}</p>${summary}${roadMapHtml(lang, m, live)}${groups}${more}${places}${sources}</section>`;
+  return `<section class="roadpage" id="roadpage"${head}>${roadFirstHtml(lang, m, lacksSources(read))}<p class="lead roadpage__intro">${lead}</p>${summary}${roadMapHtml(lang, m, live)}${groups}${more}${places}${sources}</section>`;
 }
 
 export type RoadRead = { readonly kind: "ok"; readonly html: string } | { readonly kind: "missing" } | { readonly kind: "failed" };

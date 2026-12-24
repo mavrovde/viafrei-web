@@ -315,8 +315,9 @@ jobs:
         run: npm run web:build
       # The baselines are Linux renders of the Playwright container (docs/RELEASING.md); when none
       # is committed the job writes them, uploads them to be committed, and FAILS: a first run never
-      # passes on screenshots it compared with nothing. A dispatch (release-please's start of a
-      # release, a retry, a browser-only run on a branch) uploads what it rendered on any failure.
+      # passes on screenshots it compared with nothing. Where baselines are committed, the shots that
+      # failed are uploaded as this run took them, and nothing is rendered a second time (that took the
+      # job past its 15 minutes when many pages differed, run 51579870858).
       - name: Visual — every page, DE and EN, 375/768/1280, light and dark, ≤ 0.2 % from its Linux baseline
         id: visual
         run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual
@@ -331,10 +332,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Visual bootstrap — write the baselines this runner renders
-        if: failure() && steps.visual.outcome == 'failure' && (hashFiles('packages/web/e2e/__screenshots__/linux/**') == '' || github.event_name == 'workflow_dispatch')
+        if: failure() && steps.visual.outcome == 'failure' && hashFiles('packages/web/e2e/__screenshots__/linux/**') == ''
         run: VISUAL_OUT_DIR="$RUNNER_TEMP/visual-baselines" npm run web:visual -- --update
       - name: Visual bootstrap — upload them to be committed
-        if: failure() && steps.visual.outcome == 'failure' && (hashFiles('packages/web/e2e/__screenshots__/linux/**') == '' || github.event_name == 'workflow_dispatch')
+        if: failure() && steps.visual.outcome == 'failure' && hashFiles('packages/web/e2e/__screenshots__/linux/**') == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: visual-baselines-linux

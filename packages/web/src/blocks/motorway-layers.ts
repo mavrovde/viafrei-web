@@ -21,7 +21,7 @@ import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { Attribution } from "../home/germany-now.js";
 import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
-import { atOf, berlinWhen, contextOf, creditedFamilies, shownOccupancy, sourcesFoot, speedRowsOn, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditedFamilies, shownOccupancy, sourceNameOf, sourcesFoot, speedRowsOn, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat, pluralRules } from "../lib/intl-formats.js";
@@ -334,7 +334,7 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
   if (!Array.isArray(parking.data)) return cardHtml(lang, "parking", title, null, freshHtml(lang, parking, now), `<p class="motorway__error">${esc(c.parking.error)}</p>`);
   const rowsAll = parking.data.filter(isObj);
   const all = rowsAll.filter((x) => shareAlikeOf(parking, x) === null);
-  const saBlocks = (["trucklounge", "nrw_pr"] as const).flatMap((db) => {
+  const saBlocks = shareAlikeDbs(parking, rowsAll).flatMap((db) => {
     const rs = rowsAll.filter((x) => shareAlikeOf(parking, x) === db);
     return rs.length === 0 ? [] : [{ db, html: shareAlikeBlockHtml(lang, parking, db, rs, now), n: rs.length }];
   });
@@ -366,20 +366,37 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
  * M11 (today's `shareAlikeBlockHtml`): the share-alike parking databases the motorway read lists among its sites, each
  * held apart in a block of its own — its head, its rows, its own credit lines and its licence's sentence (the ODbL § 4.6
  * offer beside Trucklounge's rows, the CC BY-SA sentence and our adapter licence beside P+R NRW's) — never in the main
- * list, never counted by its chips. A family is one when the read's own credit row says share-alike.
+ * list, never counted by its chips. A family is one when the read's own credit row says share-alike. Two databases have
+ * words of their own; any other stands under the name and the licence its credit line gives, each family a block.
  */
 const SHARE_ALIKE_DB: Readonly<Record<string, "trucklounge" | "nrw_pr">> = { park_trucklounge_static: "trucklounge", park_trucklounge_dyn: "trucklounge", park_nrw_pr: "nrw_pr" };
 const SHARE_ALIKE_NAMES = { trucklounge: { db: "Trucklounge Ecopark", lic: "ODbL 1.0" }, nrw_pr: { db: "P+R NRW", lic: "CC BY-SA" } } as const;
 
 /** A row's share-alike database, when its family is one and the read credits that family as share-alike. */
-function shareAlikeOf(r: BlockRead, x: Record<string, unknown>): "trucklounge" | "nrw_pr" | null {
+function shareAlikeOf(r: BlockRead, x: Record<string, unknown>): string | null {
   const fam = str(x["sourceFamily"]) ?? "";
-  const db = SHARE_ALIKE_DB[fam];
-  return db !== undefined && r.meta.attribution.some((a) => a.family === fam && a.shareAlike === true) ? db : null;
+  return r.meta.attribution.some((a) => a.family === fam && a.shareAlike === true) ? (SHARE_ALIKE_DB[fam] ?? fam) : null;
+}
+/** The share-alike databases the rows come from: the two with words of their own first, then the others by their id. */
+function shareAlikeDbs(r: BlockRead, rows: readonly Record<string, unknown>[]): readonly string[] {
+  const all = new Set(rows.flatMap((x) => shareAlikeOf(r, x) ?? []));
+  const own = Object.keys(SHARE_ALIKE_NAMES).filter((d) => all.has(d));
+  return [...own, ...[...all].filter((d) => !own.includes(d)).sort((a, b) => (a < b ? -1 : 1))];
+}
+type OwnDb = keyof typeof SHARE_ALIKE_NAMES;
+const isOwnDb = (db: string): db is OwnDb => Object.hasOwn(SHARE_ALIKE_NAMES, db);
+/** What a database's block says of it: its name, its licence, its head, and which sentence that licence owes. */
+function shareAlikeWords(lang: Lang, r: BlockRead, db: string): { readonly db: string; readonly lic: string; readonly head: string; readonly owes: "odbl" | "by-sa" | "line" } {
+  const sa = BLOCKS_COPY[lang].mw.parking.sa;
+  if (isOwnDb(db)) return { ...SHARE_ALIKE_NAMES[db], ...(db === "trucklounge" ? { head: sa.headTrucklounge, owes: "odbl" } : { head: sa.headNrwPr, owes: "by-sa" }) };
+  const a = r.meta.attribution.find((x) => x.family === db);
+  const lic = a?.licence ?? "";
+  // any other share-alike licence: the credit line itself links its text
+  return { db: a === undefined ? db : sourceNameOf(a), lic, head: sa.headOther, owes: /ODbL|Open Database Licen[cs]e/u.test(lic) ? "odbl" : /CC BY-SA/u.test(lic) ? "by-sa" : "line" };
 }
 
 /** One share-alike database's block: its rows with their own occupancy words (P+R NRW's never carried). */
-function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: "trucklounge" | "nrw_pr", rows: readonly Record<string, unknown>[], now: Date): string {
+function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: string, rows: readonly Record<string, unknown>[], now: Date): string {
   const c = BLOCKS_COPY[lang];
   const sa = c.mw.parking.sa;
   const p = c.place.parking;
@@ -394,16 +411,20 @@ function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: "trucklounge" | "nrw_
     const parts = [`<strong>${esc(kind)}</strong>`, name === null ? "" : nameHtml(name), total === null ? "" : esc(fill(p.spaces, { n: total })), truck === null || truck <= 0 ? "" : esc(fill(p.truck, { n: truck })), reading].filter((t) => t !== "");
     return `<li>${parts.join(" · ")}${mapPart(lang, at?.lat, at?.lon)}</li>`;
   });
-  const names = { db: nameHtml(SHARE_ALIKE_NAMES[db].db), lic: nameHtml(SHARE_ALIKE_NAMES[db].lic) };
-  const head = db === "trucklounge" ? sa.headTrucklounge : sa.headNrwPr;
+  const own = shareAlikeWords(lang, r, db);
+  const cls = isOwnDb(db) ? db : "other";
+  const names = { db: nameHtml(own.db), lic: nameHtml(own.lic) };
+  const head = own.head;
   const link = `<a href="${esc(pathFor("impressum", lang))}">${esc(c.mw.parking.offerLink)}</a>`;
   const licence =
-    db === "trucklounge"
+    own.owes === "line"
+      ? ""
+      : own.owes === "odbl"
       ? `<p class="tile__licence">${fill(esc(sa.offer), { ...names, link })}</p>`
       : `<p class="tile__licence" lang="${lang}">${fill(esc(c.place.sa.adapter), names)} <a href="${esc(ADAPTER_LICENCE.url)}" rel="license noopener noreferrer">${esc(ADAPTER_LICENCE.name)}</a></p>`;
   // Trucklounge's readings are a feed of their own, with its own ODbL line; P+R NRW's rows never carry a reading
-  const families = db === "trucklounge" ? creditedFamilies(r, rows) : new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
-  return `<div class="pcard__osm pcard__sa pcard__sa--${db}"><p class="pcard__note"><strong>${fill(esc(head), names)}</strong></p>${pagedRows(lang, items, '<ul class="pcard__list">', CARD_FIRST)}${creditsFor(lang, r, families)}${licence}</div>`;
+  const families = db === "nrw_pr" ? new Set(rows.map((x) => str(x["sourceFamily"]) ?? "")) : creditedFamilies(r, rows);
+  return `<div class="pcard__osm pcard__sa pcard__sa--${cls}"><p class="pcard__note"><strong>${fill(esc(head), names)}</strong></p>${pagedRows(lang, items, '<ul class="pcard__list">', CARD_FIRST)}${creditsFor(lang, r, families)}${licence}</div>`;
 }
 
 /** The families the API credits OpenStreetMap's nearby objects under. */

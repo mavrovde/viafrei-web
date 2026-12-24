@@ -13,6 +13,9 @@
  *    answer that does not split its notes has each of them printed on every credit line, never dropped;
  *  - every age is the part's `ageS` plus how long the site's cache has held the answer.
  */
+import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
+import { entryLinkHtml } from "../site/source-entry.js";
+import { isShownSource } from "../site/source-list.js";
 import { creditTextOf } from "../site/summary-credit.js";
 import { pagedRows } from "../lib/card-rows.js";
 import { agePill, creditLine as creditFrame, esc, landNameOf, motorwayBadge, raw, tileFigure, tileHead, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
@@ -31,8 +34,7 @@ import { BLOCKS_COPY } from "../blocks/copy.js";
 import { mapLink } from "../blocks/map-app.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
 
-/** The licence of the figures we adapt from a share-alike source (CC BY-SA 4.0 § 3(b)(2)), as the main app states it. */
-export const ADAPTER_LICENCE = { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" } as const;
+export { ADAPTER_LICENCE };
 /** Up to this many source rows on a places tile, plus every stale one. */
 export const TILE_SOURCE_ROWS = 6;
 /** The ranked reports shown before the fold. */
@@ -234,7 +236,7 @@ export function creditLine(c: RenderContext, a: Attribution): string {
   const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(text)}</a>` : s(text);
   const licence = https(a.licenceUrl) ? ` · <a class="credit__licence" href="${s(a.licenceUrl)}" rel="license noopener noreferrer" lang="${c.lang}">${s(tt(c.lang, "tile.licenceText"))}</a>` : "";
   const notes = notesOf(c, a.family);
-  const after = licence + notes.map((n) => ` ${noteHtml(c, n)}`).join("");
+  const after = licence + entryLinkHtml(c.lang, a) + notes.map((n) => ` ${noteHtml(c, n)}`).join("");
   return creditFrame({ body: raw(body), after: raw(after), ...(notes.length === 0 ? {} : { modifier: "credit--note" }) });
 }
 
@@ -315,11 +317,19 @@ function quietTile(id: string, c: RenderContext, title: string, outcome: Outcome
   return section(id, c, { title, outcome, state, seen: state === "empty" ? seen : null, body: "", credits: [], ...extra });
 }
 
+/** The sentence of a tile that holds nothing while a source it asked did not answer: that, in the place of "nothing reported"; nothing to change when every one did. */
+/**
+ * Whether a source the tile may show did not answer. The API names in `missingSources` also the families it may not give
+ * under their licence; those the source list says it does not show (`shown`), or that it does not list, are no failure.
+ */
+const unanswered = (part: PartBase): boolean => part.missingSources.some(isShownSource);
+const gapNote = (lang: Lang, part: PartBase): { readonly note?: string } => (!unanswered(part) ? {} : { note: BLOCKS_COPY[lang].gap.note });
+
 /** The frame every tile judges first: a part that is not ok, or an ok part whose credits are missing, shows nothing. */
 function framed<P extends PartBase & { readonly figures?: unknown }>(id: string, c: RenderContext, title: string, part: P | undefined): { readonly part: P & { readonly figures: NonNullable<P["figures"]> }; readonly credits: readonly Attribution[]; readonly seen: NowSeen } | Rendered {
   if (part === undefined) return quietTile(id, c, title, "unavailable", null);
   const seen = aged(part.seen, c.heldS);
-  if (part.outcome !== "ok" || part.figures === undefined) return quietTile(id, c, title, part.outcome === "ok" ? "unavailable" : part.outcome, seen);
+  if (part.outcome !== "ok" || part.figures === undefined) return quietTile(id, c, title, part.outcome === "ok" ? "unavailable" : part.outcome, seen, part.outcome === "empty" ? gapNote(c.lang, part) : {});
   const credits = attributionsOf(c, part.sources);
   if (credits === null) return uncredited(quietTile(id, c, title, "unavailable", null));
   return { part: part as P & { readonly figures: NonNullable<P["figures"]> }, credits, seen };
@@ -484,12 +494,17 @@ function reportRow(c: RenderContext, item: NowReport): { readonly html: string; 
   return { html, omitted };
 }
 
+/** That a source the tile asked did not answer (`missingSources`), as its figures leave it out; "" when every one did. */
+const gapHtml = (lang: Lang, part: PartBase): string => (!unanswered(part) ? "" : `<p class="tile__sub">${s(BLOCKS_COPY[lang].gap.note)}</p>`);
+
 function reportsTile(c: RenderContext, part: NowTiles["reports"]): Rendered {
   const title = tt(c.lang, "digest.heading");
   const f = framed("reports", c, title, part);
   if (isRendered(f)) return f;
   const items = f.part.figures.items;
-  if (items.length === 0) return quietTile("reports", c, title, "empty", f.seen);
+  const gap = gapHtml(c.lang, f.part);
+  // with a source missing, none held is no "nothing reported": the tile says why instead
+  if (items.length === 0) return quietTile("reports", c, title, "empty", f.seen, gapNote(c.lang, f.part));
   const rows = items.map((i) => reportRow(c, i));
   const rest = rows.slice(REPORT_ROWS);
   const more =
@@ -498,7 +513,7 @@ function reportsTile(c: RenderContext, part: NowTiles["reports"]): Rendered {
       : `<details class="disclosure disclosure--plain"><summary class="disclosure__summary">${s(tt(c.lang, "tile.reports.more", { n: items.length }))}</summary>` +
         `<div class="disclosure__body"><ul class="reports">${rest.map((x) => x.html).join("")}</ul></div></details>`;
   const germanOnly = rows.some((x) => x.omitted) ? `<p class="tile__sub">${s(tt(c.lang, "tile.reports.germanOnly"))}</p>` : "";
-  const body = `<ul class="reports">${rows.slice(0, REPORT_ROWS).map((x) => x.html).join("")}</ul>` + more + germanOnly;
+  const body = `<ul class="reports">${rows.slice(0, REPORT_ROWS).map((x) => x.html).join("")}</ul>` + more + germanOnly + gap;
   return section("reports", c, { title, outcome: "ok", state: stateOf("ok", f.seen.stale), seen: f.seen, body, credits: f.credits });
 }
 
@@ -679,7 +694,7 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
   const creditHtml = n.attribution
     .map((a, i) => {
       const href = i === 0 ? link : https(a.sourceUrl) ? a.sourceUrl : null;
-      const licence = licenceLink(lang, a.licenceUrl);
+      const licence = licenceLink(lang, a.licenceUrl) + entryLinkHtml(lang, { family: "", text: a.text });
       return String(creditFrame({ body: raw(href === null ? s(a.text) : `<a href="${s(href)}" rel="license noopener noreferrer">${s(a.text)}</a>`), after: raw(licence + (i === 0 ? note : "")), ...(i === 0 && note !== "" ? { modifier: "credit--fuel" } : {}) }));
     })
     .join("");
@@ -858,7 +873,8 @@ function jamsTile(c: RenderContext, part: NowTiles["jams"]): Rendered {
   if (!b.current) return quietTile("jams", c, title, "unavailable", null, { body: `<p class="tile__sub jams__not-current">${s(tt(lang, "jams.notCurrent"))}</p>` });
   const rule = `<p class="tile__sub jams__rule">${s(tt(lang, "jams.rule", { km: b.radiusKm }))}</p>`;
   const total = b.cities.reduce((n, x) => n + x.count, 0);
-  if (total === 0) return section("jams", c, { title, outcome: "empty", state: "empty", seen: f.seen, body: `<p class="tile__sub jams__none">${s(tt(lang, "jams.none"))}</p>` + rule, credits: f.credits });
+  const gap = gapHtml(lang, f.part);
+  if (total === 0) return section("jams", c, { title, outcome: "empty", state: "empty", seen: f.seen, body: (gap === "" ? `<p class="tile__sub jams__none">${s(tt(lang, "jams.none"))}</p>` : "") + rule, credits: f.credits, ...gapNote(lang, f.part) });
   const order = b.cities.map((x, i) => ({ ...x, i })).sort((x, y) => y.count - x.count || x.i - y.i);
   const cities =
     `<h4 class="tile__title jams__heading">${s(tt(lang, "jams.perCity"))}</h4>` +
@@ -878,7 +894,7 @@ function jamsTile(c: RenderContext, part: NowTiles["jams"]): Rendered {
     const germanOnly = rows.some((x) => x.omitted) ? `<p class="tile__sub">${s(tt(lang, "tile.reports.germanOnly"))}</p>` : "";
     longest = `<h4 class="tile__title jams__heading">${s(tt(lang, "jams.longest"))}</h4><ul class="reports">${rows.map((x) => x.html).join("")}</ul>` + germanOnly;
   }
-  return section("jams", c, { title, outcome: "ok", state: stateOf("ok", f.seen.stale), seen: f.seen, body: cities + longest + rule, credits: f.credits });
+  return section("jams", c, { title, outcome: "ok", state: stateOf("ok", f.seen.stale), seen: f.seen, body: cities + longest + gap + rule, credits: f.credits });
 }
 
 // ---------------------------------------------------------------------------

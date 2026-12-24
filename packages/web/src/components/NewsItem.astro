@@ -5,7 +5,7 @@
  * and no source lines (nothing of its source is served yet).
  */
 import CreditItem from "./CreditItem.astro";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredits } from "../site/source-list.js";
 import { t } from "../i18n/index.js";
 import { calendarDay } from "../lib/dates.js";
 import type { NewsEntry, NewsText } from "../news/entries.js";
@@ -16,7 +16,7 @@ interface Props {
   lang: Lang;
 }
 const { e, lang } = Astro.props;
-const credits = new Map(catalogue.credits.map((c) => [c.id, c]));
+const credits = new Map(sourceCredits().map((c) => [c.id, c]));
 const sources = [...new Set(e.credits)].map((id) => credits.get(id)).filter((c) => c !== undefined);
 const connect = pathFor("connect", lang);
 ---

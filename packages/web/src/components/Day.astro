@@ -41,7 +41,7 @@
  * then the moment shows what is true today and says what is missing.
  */
 import { PAGE_HEAD_COPY } from "@viafrei/design";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredit } from "../site/source-list.js";
 import { foldSourcesFor, mayFold } from "../lib/fold-credits.js";
 import Answer from "./Answer.astro";
 import Ask from "./Ask.astro";
@@ -94,7 +94,7 @@ const moreIds = (m: Moment): readonly string[] => [
  */
 const aboveIds = (m: Moment, i: 2 | 3): readonly string[] => {
   const first = firstIds(m);
-  const printed = liveFor(m) === undefined || first.every((id) => catalogue.credits.some((c) => c.id === id)) ? first : [];
+  const printed = liveFor(m) === undefined || first.every((id) => sourceCredit(id) !== undefined) ? first : [];
   return [...printed, ...(i === 3 ? (m.answers[1]?.credits ?? []) : [])];
 };
 const show = (title: string): string => PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => title);

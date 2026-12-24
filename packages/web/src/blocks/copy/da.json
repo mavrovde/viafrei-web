@@ -68,7 +68,9 @@
       "running": "i gang nu",
       "starts": "begynder {rel}",
       "ends": "slutter {rel}",
-      "unknown": "tidsrum ikke meldt"
+      "unknown": "tidsrum ikke meldt",
+      "whole": "Arbejdet i alt: {span}",
+      "phaseEnded": "denne etape er afsluttet"
     },
     "impact": {
       "full_closure": "Totalspærring",
@@ -128,7 +130,8 @@
       "contractor": "Udføres af: {names}",
       "responsible": "Ansvarlig: {names}",
       "requester": "Efter anmodning fra: {names}"
-    }
+    },
+    "inGerman": "på tysk"
   },
   "mw": {
     "page": {
@@ -385,7 +388,8 @@
         "headTrucklounge": "Lastbilparkeringer fra databasen „{db}“ (ODbL), holdt for sig — ikke afstemt med oplysningerne ovenfor",
         "headNrwPr": "P+R-anlæg fra {db} ({lic}), holdt for sig — ikke afstemt med oplysningerne ovenfor",
         "offer": "Disse poster stammer fra vores database, der er afledt af „{db}“. Den database, vi bruger offentligt – uden de poster, udgiveren markerer som fortrolige – sender vi som maskinlæsbar kopi (CSV) under ODbL 1.0 gratis på forespørgsel – kontaktoplysninger i {link}.",
-        "notHeld": "ingen aktuel belægning hos os"
+        "notHeld": "ingen aktuel belægning hos os",
+        "headOther": "Poster fra {db} ({lic}), ført særskilt — ikke afstemt med oplysningerne ovenfor"
       }
     },
     "charging": {
@@ -856,6 +860,11 @@
         "head": "Omkørselsanbefalinger fra Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategisk routing)",
         "guidanceHead": "Trafikstyring fra Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategisk routing)",
         "notOurs": "Anbefaling fra Niedersächsische Landesbehörde für Straßenbau und Verkehr, ikke en rute fra ViaFrei."
+      },
+      "by": {
+        "head": "Omkørselsanbefalinger fra {by} (strategisk routing)",
+        "guidanceHead": "Trafikstyring fra {by} (strategisk routing)",
+        "notOurs": "Anbefaling fra {by}, ikke en rute fra ViaFrei."
       }
     },
     "jam": {
@@ -1488,7 +1497,9 @@
           "main_road": "hovedgade",
           "connecting_road": "forbindelsesvej",
           "residents_road": "beboelsesvej"
-        }
+        },
+        "noMeasure": "Vi har ingen aktuel måling af bytrafikken inden for {d}. Det siger intet om selve trafikken.",
+        "noneListed": "En kilde måler gaderne her, men melder lige nu ingen værdi for nogen strækning."
       },
       "counts": {
         "head": "Talt trafik i nærheden",
@@ -1638,6 +1649,12 @@
           },
           "and": " og ",
           "onSite": "skiltningen på stedet gælder"
+        },
+        "otherKind": "{kind}: {n} inden for {d}",
+        "names": {
+          "cycle_route": "Strækninger af cykelruter",
+          "cycle_junction": "Knudepunkter i cykelnettet",
+          "cycle_path": "Strækninger af cykelstier"
         }
       },
       "coaches": {
@@ -2246,5 +2263,21 @@
       "offerShort": "senest meldte brændstofpriser med tidspunkt.",
       "aroundClock": "Åben døgnet rundt."
     }
+  },
+  "gap": {
+    "note": "Ikke alle kilder har svaret lige nu: spærringer og andre meldinger kan mangle her.",
+    "partial": "Ikke alle kilder er med her: der kan mangle poster."
+  },
+  "hazards": {
+    "thunderstorm": "Tordenvejr",
+    "wind": "Blæst og storm",
+    "rain": "Kraftig regn",
+    "snow": "Snefald",
+    "ice": "Glat føre",
+    "fog": "Tåge",
+    "heat": "Hede",
+    "frost": "Frost",
+    "uv": "Kraftig UV-stråling",
+    "flood": "Oversvømmelse eller tøvejr"
   }
 }

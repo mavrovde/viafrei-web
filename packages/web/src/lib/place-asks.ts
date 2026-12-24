@@ -28,7 +28,7 @@ import type { ApiCache } from "../api/cache.js";
 import { atOf, creditedFamilies, oldWarningsOf, readBlock, type BlockRead } from "../blocks/common.js";
 import { standOf } from "../home/germany-now.js";
 import { placeParam, type PlaceCardReads } from "../blocks/place-cards.js";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { BUILT_CREDITS, sourceCredits, type SourceCredit } from "../site/source-list.js";
 import type { Lang } from "../site/pages.js";
 import { answerHtml } from "./answer-html.js";
 import { type AskEntry, type AskKey, type AskProjection, type AskSet } from "./ask.js";
@@ -83,11 +83,20 @@ const name = (v: unknown): string | null => (typeof v === "string" && v.trim() !
 const km = (m: number): number => Math.round(m / 100) / 10;
 
 /** The register ids, longest first: an API family is its register entry's id or one of its parts (`dwd_warnings` → `dwd`). */
-const REGISTER: readonly string[] = catalogue.credits.map((c) => c.id).sort((a, b) => b.length - a.length);
+const longestFirst = (list: readonly SourceCredit[]): readonly string[] => list.map((c) => c.id).sort((a, b) => b.length - a.length);
+/** The ids of the image's copy: the only lines whose wording for a summary is known (the API states none). */
+const BUILT_IDS = longestFirst(BUILT_CREDITS);
+let listed: { readonly of: readonly SourceCredit[]; readonly ids: readonly string[] } | null = null;
+/** The ids of the list as it is now (`site/source-list.ts`). */
+function listedIds(): readonly string[] {
+  const of = sourceCredits();
+  if (listed?.of !== of) listed = { of, ids: longestFirst(of) };
+  return listed.ids;
+}
 /** The register entry of an API family (the API names the Mobilithek feeds without their `mobilithek_` prefix), or null. */
-export function registerIdOf(family: string): string | null {
+export function registerIdOf(family: string, ids: readonly string[] = listedIds()): string | null {
   for (const f of [family, `mobilithek_${family}`]) {
-    const id = REGISTER.find((x) => f === x || f.startsWith(`${x}_`));
+    const id = ids.find((x) => f === x || f.startsWith(`${x}_`));
     if (id !== undefined) return id;
   }
   return null;
@@ -107,7 +116,7 @@ function entryOf(key: AskKey, tool: string, r: BlockRead, body: Body, families: 
   const used = families ?? r.meta.attribution.map((a) => a.family);
   const ids = [...new Set(used.map((f) => registerIdOf(f) ?? f))];
   if (ids.length === 0 || ids.some((id) => id === "tankerkoenig" || id === "tankerkoenig_hist")) return null;
-  if (summarised && !used.every((f) => registerIdOf(f) !== null)) return null;
+  if (summarised && !used.every((f) => registerIdOf(f, BUILT_IDS) !== null)) return null;
   const attribution = r.meta.attribution.filter((a) => used.includes(a.family)).map(creditTextOf).filter((x, i, all) => all.indexOf(x) === i).join(" · ");
   if (attribution === "") return null;
   const notes = r.meta.notes.condition.filter((n) => n.trim() !== "");

@@ -12,10 +12,11 @@
  *     by `test/negotiation.test.ts`; here, no `hreflang` outside it).
  */
 import type { ChildProcess } from "node:child_process";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
 import { htmlLangOf, reviewedLocales } from "../src/i18n/locales.js";
+import { creditEntries } from "../test/credit-entries.js";
 import { CONNECT_PROMPTS } from "../src/site/connect-prompts.js";
 import { CONNECT_EXAMPLES, LIVE_EXAMPLES, connectExamples, isRecorded, namesOf } from "../src/site/live-examples.js";
 import { FUEL_ASKS } from "../src/site/examples.js";
@@ -26,6 +27,8 @@ import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { OG_IMAGE, pageMeta } from "../src/site/meta.js";
 import { DEFAULT_LANG, LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
 import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
+import { entryAnchor } from "../src/site/source-anchor.js";
+import { listedSources, refreshSourceList } from "../src/site/source-list.js";
 import { MCP_REGISTRY_AUTH, llmsFullTxt, llmsTxt, robotsTxt, securityTxt, serverCard } from "../src/site/discovery.js";
 import { FAQ_PAGES, NO_JSON_LD, deployedVersion, structuredData } from "../src/site/structured-data.js";
 import { startShell } from "./server.js";
@@ -56,6 +59,9 @@ const creditLi = (l: (typeof LIVE_LANGS)[number], r: { readonly text: string; re
   return `<li lang="de"><a href="${r.url}" rel="noopener noreferrer">${datedAttribution(r.text, new Date())}</a>${link}${condition}</li>`;
 };
 
+/** The page without its sources' legal entries (each one closed fold under its credit line), so a credit line is compared whole. */
+const withoutEntries = (body: string): string => body.replace(/<details class="credit__legal"[^>]*>[\s\S]*?<\/details>/gu, "");
+
 const PORT = 8800;
 let shell: ChildProcess;
 let stub: Awaited<ReturnType<typeof startApiStandIn>>;
@@ -70,15 +76,20 @@ async function get(path: string): Promise<{ status: number; body: string }> {
 
 beforeAll(async () => {
   stub = await startApiStandIn();
+  // the texts this file builds itself (llms.txt) count the sources the shell reads from the same API, not the image's copy
+  expect(await refreshSourceList({ baseUrl: stub.url }), "the stand-in's source list").toBe(true);
   shell = await startShell(PORT, {
     VIAFREI_API_URL: stub.url,
+    WEB_SOURCES_RETRY_MS: "6000",
     IMPRESSUM_NAME: "Site Probe",
     IMPRESSUM_STREET: "Probeweg 3",
     IMPRESSUM_CITY: "00000 Probe",
     IMPRESSUM_EMAIL: "site@example.invalid",
   });
+  // the shell reads the API's source list after its first request: the pages are taken once it holds it
+  await vi.waitFor(async () => expect((await (await fetch(`http://127.0.0.1:${PORT}${pathFor("connect", "de")}`)).text()).includes("credit__legal"), "the source list").toBe(true), { timeout: 30_000, interval: 500 });
   for (const p of PAGES) for (const l of LIVE_LANGS) html.set(pathFor(p.id, l), (await get(pathFor(p.id, l))).body);
-});
+}, 60_000);
 
 afterAll(async () => {
   shell?.kill();
@@ -359,7 +370,7 @@ describe("real answers on the connect page (#472, v1.8.1)", () => {
   const unescape = (x: string): string => x.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
   for (const l of LIVE_LANGS) {
     it(`${pathFor("connect", l)}: every answer, its tool, its note, its names untranslated and its credit lines`, () => {
-      const body = unescape(html.get(pathFor("connect", l))!);
+      const body = unescape(withoutEntries(html.get(pathFor("connect", l))!));
       expect(body).toContain('id="answers"');
       for (const e of connectExamples(new Date())) {
         expect(all(body, "code").map(nodeText), `${l}: ${e.key}`).toContain(`${e.tool}`);
@@ -414,11 +425,31 @@ describe("every CC BY-type credit on the site links its licence text (owner 2026
   });
 });
 
+describe("every credit line leads to its source's legal entry (owner 2026-12-23)", () => {
+  for (const p of PAGES) {
+    // the connect page is the list of the sources: each entry stands there under its line
+    if (p.id === "connect") continue;
+    it(`${p.id}, in every language`, () => {
+      for (const l of LIVE_LANGS) expect(creditEntries(html.get(pathFor(p.id, l))!, new Date()).without, pathFor(p.id, l)).toEqual([]);
+    });
+  }
+  it("read lines that carry the link — not nothing", () => {
+    for (const id of ["start", "news", "examples"] as const) expect(creditEntries(html.get(pathFor(id, "de"))!, new Date()).linked, id).toBeGreaterThan(0);
+  });
+});
+
 describe("credit lines on the connect page (#142 item 5, #377 D4)", () => {
   const unescape = (x: string): string => x.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
   for (const l of LIVE_LANGS) {
     it(`${pathFor("connect", l)}: every live register row, byte for byte, lang="de", and the MTS-K note`, () => {
-      const body = unescape(html.get(pathFor("connect", l))!);
+      const page = html.get(pathFor("connect", l))!;
+      const body = unescape(withoutEntries(page));
+      // every listed source has its legal entry, under the anchor a card's credit line links to
+      const listed = listedSources();
+      expect(listed.length).toBeGreaterThan(250);
+      // the answer recorded from 2.19.0 leaves out the one source read only after its terms are accepted (the API lists it since 2.24.0): its line stands alone
+      expect(listed.filter((s) => s.facts === null).map((s) => s.credit.id)).toEqual(["toll_collect_sid"]);
+      expect(listed.filter((s) => s.facts !== null && !page.includes(`<details class="credit__legal" id="${entryAnchor(s.credit.id)}">`)).map((s) => s.credit.id), `${l}: listed without a legal entry`).toEqual([]);
       // planned AND discontinued rows hold no data and are withheld (holdsNoData in the register; #704 made DB BahnPark discontinued)
       const live = Object.entries(ATTRIBUTION as Record<string, AppAny>).filter(([, r]) => (r as { planned?: boolean }).planned !== true && (r as { discontinued?: unknown }).discontinued === undefined);
       expect(live.length).toBeGreaterThanOrEqual(15);

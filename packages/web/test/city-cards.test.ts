@@ -12,9 +12,9 @@ import { describe, expect, it } from "vitest";
 import { all, first, text, wellFormed } from "@viafrei/design/testing";
 import { createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";
-import { NEW_PLACE_CARDS } from "../src/api/place-cards.js";
+import { NEW_PLACE_CARDS, PLACE_CARD_PATHS } from "../src/api/place-cards.js";
 import { trimSiteAnswer } from "../src/api/trim.js";
-import { BLOCKS_COPY, pluralWith } from "../src/blocks/copy.js";
+import { BLOCKS_COPY, fill, pluralWith } from "../src/blocks/copy.js";
 import { readPlaceCardsBundle, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { PAGE_ROWS } from "../src/lib/card-rows.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -22,7 +22,8 @@ import { API_BASE, createApiMock, problem, snapshotOf } from "./api-mock.js";
 import { answer, CITY_NOW, coaches, frankfurtContext, hamburgContext, hamburgTraffic, karlsruheContext, type Answer } from "./city-answers.js";
 import { violationsOf, type Schema } from "./schema-violations.js";
 
-const contract = JSON.parse(readFileSync(new URL("./fixtures/api-city-schemas.json", import.meta.url), "utf8")) as { readonly cards: readonly string[]; readonly operations: Readonly<Record<string, string>>; readonly schemas: Readonly<Record<string, Schema>> };
+const contract = JSON.parse(readFileSync(new URL("./fixtures/api-openapi.json", import.meta.url), "utf8")) as { readonly components: { readonly schemas: Readonly<Record<string, Schema>> } };
+const schemas = contract.components.schemas;
 
 type Card = { readonly status: number; readonly answer: unknown };
 const ok = (a: Answer): Card => ({ status: 200, answer: a });
@@ -72,11 +73,11 @@ const none = (html: string): void => {
 };
 
 describe("the answers hold to the API's schemas", () => {
-  it.each([["listCityTraffic", hamburgTraffic()], ["listRoadContext", karlsruheContext()], ["listRoadContext", hamburgContext()], ["listRoadContext", frankfurtContext()], ["listCoachDepartures", coaches()]] as const)("%s", (op, a) => {
-    expect(violationsOf(a, contract.schemas[contract.operations[op] ?? ""]!, contract.schemas)).toEqual([]);
+  it.each([["CityTrafficEnvelope", hamburgTraffic()], ["RoadContextEnvelope", karlsruheContext()], ["RoadContextEnvelope", hamburgContext()], ["RoadContextEnvelope", frankfurtContext()], ["CoachesEnvelope", coaches()]] as const)("%s", (name, a) => {
+    expect(violationsOf(a, schemas[name]!, schemas)).toEqual([]);
   });
   it("the site reads the cards the API's bundle names", () => {
-    expect([...NEW_PLACE_CARDS].sort()).toEqual([...contract.cards].sort());
+    expect([...Object.keys(PLACE_CARD_PATHS), ...NEW_PLACE_CARDS].sort()).toEqual(Object.keys((schemas["PlaceCardsData"] as { readonly properties: object }).properties).sort());
   });
 });
 
@@ -86,7 +87,7 @@ describe("an API that does not offer the operations", () => {
     none(today);
     for (const c of [failed(404, "feature-disabled"), failed(403, "scope-missing")]) expect(await pageOf({ cityTraffic: c, roadContext: c, coaches: c })).toBe(today);
   });
-  it("a place with no data: no block, no claim", async () => {
+  it("a place with no data: one sentence why the city traffic is empty, no other block, no claim", async () => {
     const today = await pageOf({});
     const at = { lat: 53.55, lon: 9.99 };
     const empty = {
@@ -94,7 +95,13 @@ describe("an API that does not offer the operations", () => {
       roadContext: ok(answer({ location: at, kinds: [], cameras: { radiusM: 2000, total: 0, items: [] } }, [])),
       coaches: ok(answer({ location: at, radiusM: 5000, window: { from: "2026-12-23T09:00:00Z", until: "2026-12-23T13:00:00Z" }, departures: [] }, [])),
     };
-    expect(await pageOf(empty)).toBe(today);
+    const html = await pageOf(empty);
+    const why = blockOf(html, "pcard-city-traffic");
+    expect(text(first(why, ".pcard__note")!)).toBe(fill(BLOCKS_COPY.de.place.city.traffic.noMeasure, { d: "2 km" }));
+    expect(html.replace(why, "")).toBe(today);
+    // a source left out for its licence: that not every source is included, never that none measures here, nor that one did not answer
+    const cut = await pageOf({ cityTraffic: ok({ ...empty.cityTraffic.answer as Answer, meta: { ...(empty.cityTraffic.answer as Answer).meta, warnings: [{ code: "partial", detail: "A source family that could answer was withheld under the key's licence terms." }] } }) });
+    expect(text(first(blockOf(cut, "pcard-city-traffic"), ".pcard__note")!)).toBe(BLOCKS_COPY.de.gap.partial);
   });
 });
 
@@ -202,7 +209,7 @@ describe("a publisher's German word on another page", () => {
     expect(counted).not.toMatch(/ 35 |stadteinwärts|Nord/u);
   });
   it("every code of the contract has its word in every language", () => {
-    const codes = (schema: string, field: string): string[] => ((contract.schemas[schema]?.["properties"] as Record<string, { enum: (string | null)[] }>)[field]?.enum ?? []).filter((x) => x !== null).sort();
+    const codes = (schema: string, field: string): string[] => ((schemas[schema]?.["properties"] as Record<string, { enum: (string | null)[] }>)[field]?.enum ?? []).filter((x) => x !== null).sort();
     for (const l of LIVE_LANGS) {
       const w = BLOCKS_COPY[l].place.city;
       expect(Object.keys(w.traffic.streetClass).sort(), l).toEqual(codes("CityTrafficSegment", "streetClassCode"));
@@ -214,8 +221,8 @@ describe("a publisher's German word on another page", () => {
 describe("the API's recorded examples", () => {
   const recorded = JSON.parse(readFileSync(new URL("./fixtures/api-city-examples.json", import.meta.url), "utf8")) as { readonly cards: Readonly<Record<string, Card>> } & Readonly<Record<string, Answer>>;
   const at = new Date("2026-03-30T00:00:00Z");
-  it.each(Object.keys(contract.operations))("%s holds to its schema", (op) => {
-    expect(violationsOf(recorded[op], contract.schemas[contract.operations[op] ?? ""]!, contract.schemas)).toEqual([]);
+  it.each([["listCityTraffic", "CityTrafficEnvelope"], ["listRoadContext", "RoadContextEnvelope"], ["listCoachDepartures", "CoachesEnvelope"]] as const)("%s holds to its schema", (op, name) => {
+    expect(violationsOf(recorded[op], schemas[name]!, schemas)).toEqual([]);
   });
   it("each renders its block, with its credit", async () => {
     const reads = await read({ cityTraffic: ok(recorded["listCityTraffic"]!), roadContext: ok(recorded["listRoadContext"]!), coaches: ok(recorded["listCoachDepartures"]!) });
@@ -229,8 +236,9 @@ describe("the API's recorded examples", () => {
     expect(rowsOf(html, "pcard-coaches")).toEqual({ total: 3, open: 3 });
     for (const id of ["pcard-city-traffic", "pcard-city-counts", "pcard-context-detour", "pcard-context-cameras", "pcard-coaches"]) expect(first(blockOf(html, id), ".credit"), id).not.toBeNull();
   });
-  it("the bundle's own new cards, near a place with nothing, add nothing", async () => {
-    expect(await pageOf(recorded.cards)).toBe(await pageOf({}));
+  it("the bundle's own new cards, near a place with nothing, add nothing but why the city traffic is empty", async () => {
+    const html = await pageOf(recorded.cards);
+    expect(html.replace(blockOf(html, "pcard-city-traffic"), "")).toBe(await pageOf({}));
   });
 });
 
@@ -275,14 +283,14 @@ describe("the road context (#307)", () => {
     expect(cameras).toContain("Quelle city_cameras");
     expect(cameras).toContain("Stand 07:00");
   });
-  it("Frankfurt: pedestrian zone entrances and a border crossing; a kind not known is left out", async () => {
+  it("Frankfurt: pedestrian zone entrances and a border crossing; a kind not known stands under the block's own title while the API names none", async () => {
     const a = frankfurtContext();
     const kinds = a.data["kinds"] as Record<string, unknown>[];
     kinds.push({ ...kinds[0]!, kind: "constructor" });
     const html = await pageOf({ roadContext: ok(a) });
     expect(said(html, "pcard-context-pedestrian_zone_access")).toContain("Kapellenstraße (Zeichen 242 Fußgängerzone; Lieferverkehr werktags 06:00–12:00 und 18:30–21:00; laut Herausgeber: „Ladezeiten werktags 6-12“)");
     expect(said(html, "pcard-context-border_crossing")).toContain("B 10 Musterstadt – Exempleville (FR)");
-    expect(html).not.toContain("pcard-context-constructor");
+    expect(said(html, "pcard-context-constructor")).toContain(BLOCKS_COPY.de.place.city.context.title);
     // the German words of the publisher stand on the German page alone
     expect(await pageOf({ roadContext: ok(frankfurtContext()) }, "en")).not.toContain("Ladezeiten");
   });
@@ -345,7 +353,7 @@ describe("the park-and-ride forecast (#309)", () => {
   const measured = { free: 12, total: 100, percent: 88, state: "open", observedAt: "2026-12-23T08:58:00Z", asOf: "2026-12-23T08:58:00Z", stale: false };
 
   it("the schema of the forecast", () => {
-    expect(violationsOf(forecast, contract.schemas["ParkingForecast"]!, contract.schemas)).toEqual([]);
+    expect(violationsOf(forecast, schemas["ParkingForecast"]!, schemas)).toEqual([]);
   });
   it("named the publisher's forecast with its hours and edition, never a measurement; its source credited", () => {
     const html = render("de", parking(null));

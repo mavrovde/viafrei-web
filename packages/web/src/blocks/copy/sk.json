@@ -76,7 +76,9 @@
       "running": "platí teraz",
       "starts": "začína {rel}",
       "ends": "končí {rel}",
-      "unknown": "čas neuvedený"
+      "unknown": "čas neuvedený",
+      "whole": "Práce spolu: {span}",
+      "phaseEnded": "táto etapa sa skončila"
     },
     "impact": {
       "full_closure": "Úplná uzávierka",
@@ -136,7 +138,8 @@
       "contractor": "Zhotoviteľ: {names}",
       "responsible": "Zodpovedá: {names}",
       "requester": "Žiadateľ: {names}"
-    }
+    },
+    "inGerman": "v nemčine"
   },
   "mw": {
     "page": {
@@ -411,7 +414,8 @@
         "headTrucklounge": "Parkoviská pre kamióny z databázy „{db}“ (ODbL), vedené samostatne – neporovnané s údajmi vyššie",
         "headNrwPr": "Parkoviská P+R z {db} ({lic}), vedené samostatne – neporovnané s údajmi vyššie",
         "offer": "Tieto záznamy pochádzajú z našej databázy odvodenej z „{db}“. Databázu, ktorú verejne používame – bez záznamov, ktoré vydavateľ označuje ako dôverné –, pošleme ako strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 na požiadanie bezplatne – kontakt nájdete v {link}.",
-        "notHeld": "nemáme aktuálnu obsadenosť"
+        "notHeld": "nemáme aktuálnu obsadenosť",
+        "headOther": "Záznamy z {db} ({lic}), vedené oddelene — neporovnané s údajmi vyššie"
       }
     },
     "charging": {
@@ -905,6 +909,11 @@
         "head": "Odporúčania obchádzok Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategické smerovanie)",
         "guidanceHead": "Riadenie dopravy Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategické smerovanie)",
         "notOurs": "Odporúčanie Niedersächsische Landesbehörde für Straßenbau und Verkehr, nie trasa ViaFrei."
+      },
+      "by": {
+        "head": "Odporúčania obchádzok {by} (strategické smerovanie)",
+        "guidanceHead": "Riadenie dopravy {by} (strategické smerovanie)",
+        "notOurs": "Odporúčanie {by}, nie trasa ViaFrei."
       }
     },
     "jam": {
@@ -1574,7 +1583,9 @@
           "main_road": "hlavná ulica",
           "connecting_road": "spojovacia ulica",
           "residents_road": "miestna ulica"
-        }
+        },
+        "noMeasure": "V okruhu {d} nemáme žiadne aktuálne meranie mestskej dopravy. O samotnej doprave to nič nehovorí.",
+        "noneListed": "Zdroj meria tunajšie ulice, ale práve nehlási hodnotu pre žiadny úsek."
       },
       "counts": {
         "head": "Spočítaná premávka v okolí",
@@ -1736,6 +1747,12 @@
           },
           "and": " a ",
           "onSite": "platí značenie na mieste"
+        },
+        "otherKind": "{kind}: {n} v okruhu {d}",
+        "names": {
+          "cycle_route": "Úseky cyklotrás",
+          "cycle_junction": "Uzlové body cyklistickej siete",
+          "cycle_path": "Úseky cyklochodníkov"
         }
       },
       "coaches": {
@@ -2346,5 +2363,21 @@
       "offerShort": "naposledy hlásené ceny pohonných látok s časom.",
       "aroundClock": "Otvorené nonstop."
     }
+  },
+  "gap": {
+    "note": "Práve neodpovedali všetky zdroje: uzávery a iné hlásenia tu môžu chýbať.",
+    "partial": "Nie sú tu zahrnuté všetky zdroje: niektoré záznamy môžu chýbať."
+  },
+  "hazards": {
+    "thunderstorm": "Búrka",
+    "wind": "Vietor a víchrica",
+    "rain": "Silný dážď",
+    "snow": "Sneženie",
+    "ice": "Poľadovica",
+    "fog": "Hmla",
+    "heat": "Horúčava",
+    "frost": "Mráz",
+    "uv": "Vysoké UV žiarenie",
+    "flood": "Povodeň alebo odmäk"
   }
 }

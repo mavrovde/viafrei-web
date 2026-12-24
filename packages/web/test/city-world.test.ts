@@ -14,7 +14,7 @@ import { NEW_PLACE_CARDS } from "../src/api/place-cards.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { violationsOf, type Schema } from "./schema-violations.js";
 
-const contract = JSON.parse(readFileSync(new URL("./fixtures/api-city-schemas.json", import.meta.url), "utf8")) as { readonly schemas: Readonly<Record<string, Schema>> };
+const contract = (JSON.parse(readFileSync(new URL("./fixtures/api-openapi.json", import.meta.url), "utf8")) as { readonly components: { readonly schemas: Readonly<Record<string, Schema>> } }).components;
 const SCHEMA = { cityTraffic: "CityTrafficEnvelope", roadContext: "RoadContextEnvelope", coaches: "CoachesEnvelope" } as const;
 type Bundle = { data: Record<string, { status: number; answer: { data: Record<string, unknown>[] } }>; meta: Record<string, unknown> };
 

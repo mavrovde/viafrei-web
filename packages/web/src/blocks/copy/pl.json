@@ -76,7 +76,9 @@
       "running": "obowiązuje teraz",
       "starts": "zaczyna się {rel}",
       "ends": "kończy się {rel}",
-      "unknown": "okres nie podany"
+      "unknown": "okres nie podany",
+      "whole": "Prace w całości: {span}",
+      "phaseEnded": "ten etap się zakończył"
     },
     "impact": {
       "full_closure": "Całkowite zamknięcie",
@@ -136,7 +138,8 @@
       "contractor": "Wykonawca: {names}",
       "responsible": "Odpowiada: {names}",
       "requester": "Wnioskodawca: {names}"
-    }
+    },
+    "inGerman": "po niemiecku"
   },
   "mw": {
     "page": {
@@ -411,7 +414,8 @@
         "headTrucklounge": "Parkingi dla ciężarówek z bazy danych „{db}” (ODbL), prowadzone osobno — nieporównywane z powyższymi danymi",
         "headNrwPr": "Parkingi P+R z {db} ({lic}), prowadzone osobno — nieporównywane z powyższymi danymi",
         "offer": "Te wpisy pochodzą z naszej bazy danych utworzonej na podstawie „{db}”. Bazę, której publicznie używamy – bez wpisów oznaczonych przez wydawcę jako poufne – wyślemy jako kopię do odczytu maszynowego (CSV) na licencji ODbL 1.0 bezpłatnie na życzenie – kontakt: {link}.",
-        "notHeld": "nie mamy bieżącej zajętości"
+        "notHeld": "nie mamy bieżącej zajętości",
+        "headOther": "Wpisy z {db} ({lic}), prowadzone oddzielnie — nieporównane z danymi powyżej"
       }
     },
     "charging": {
@@ -910,6 +914,11 @@
         "head": "Zalecenia objazdów Niedersächsische Landesbehörde für Straßenbau und Verkehr (routing strategiczny)",
         "guidanceHead": "Sterowanie ruchem Niedersächsische Landesbehörde für Straßenbau und Verkehr (routing strategiczny)",
         "notOurs": "Zalecenie Niedersächsische Landesbehörde für Straßenbau und Verkehr, nie trasa ViaFrei."
+      },
+      "by": {
+        "head": "Zalecenia objazdów {by} (routing strategiczny)",
+        "guidanceHead": "Sterowanie ruchem {by} (routing strategiczny)",
+        "notOurs": "Zalecenie {by}, nie trasa ViaFrei."
       }
     },
     "jam": {
@@ -1582,7 +1591,9 @@
           "main_road": "główna ulica",
           "connecting_road": "ulica łącząca",
           "residents_road": "ulica lokalna"
-        }
+        },
+        "noMeasure": "W promieniu {d} nie mamy aktualnego pomiaru ruchu miejskiego. O samym ruchu nic to nie mówi.",
+        "noneListed": "Źródło mierzy ulice w tym miejscu, ale teraz nie podaje wartości dla żadnego odcinka."
       },
       "counts": {
         "head": "Policzony ruch w pobliżu",
@@ -1756,6 +1767,12 @@
           },
           "and": " i ",
           "onSite": "obowiązują znaki na miejscu"
+        },
+        "otherKind": "{kind}: {n} w promieniu {d}",
+        "names": {
+          "cycle_route": "Odcinki tras rowerowych",
+          "cycle_junction": "Punkty węzłowe sieci rowerowej",
+          "cycle_path": "Odcinki dróg rowerowych"
         }
       },
       "coaches": {
@@ -2366,5 +2383,21 @@
       "offerShort": "ostatnio zgłoszone ceny paliw z godziną.",
       "aroundClock": "Czynna całą dobę."
     }
+  },
+  "gap": {
+    "note": "Nie wszystkie źródła teraz odpowiedziały: może tu brakować zamknięć i innych komunikatów.",
+    "partial": "Nie uwzględniono tu wszystkich źródeł: niektórych wpisów może brakować."
+  },
+  "hazards": {
+    "thunderstorm": "Burza",
+    "wind": "Wiatr i wichura",
+    "rain": "Silny deszcz",
+    "snow": "Opady śniegu",
+    "ice": "Gołoledź",
+    "fog": "Mgła",
+    "heat": "Upał",
+    "frost": "Mróz",
+    "uv": "Silne promieniowanie UV",
+    "flood": "Powódź lub odwilż"
   }
 }

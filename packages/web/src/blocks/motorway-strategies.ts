@@ -15,7 +15,7 @@
 import { esc } from "@viafrei/design";
 import { pagedRows } from "../lib/card-rows.js";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, instant, type BlockRead } from "./common.js";
+import { berlinWhen, instant, sourceNameOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { registerAttribution } from "./motorway-first.js";
 import { sourceFreshHtml } from "./motorway-card.js";
@@ -24,21 +24,37 @@ import { creditsFor } from "./motorway-layers.js";
 /** The publishers' names, as they name themselves on every page. */
 const PUBLISHERS = { autobahn: "Autobahn GmbH", ni: "Niedersächsische Landesbehörde für Straßenbau und Verkehr" } as const;
 /**
- * The strategy sources the API serves, a closed list: each one's name and who publishes it, so whose recommendation a line
- * says it is. A source not listed here shows nothing: its publisher is not known, and would be claimed.
+ * The sources whose publisher the copy names in its own grammar, and their datasets' names. Any other source stands
+ * under the name its credit line gives (`strategy.by`); one the answer does not credit is not shown: nobody could say
+ * whose recommendation it is.
  */
 const STRATEGY_SOURCES = {
   routing_bab: { source: "Strategisches Routing", publisher: "autobahn" },
   routing_bayern: { source: "Strategisches Routing Bayern", publisher: "autobahn" },
   routing_dvl_ni: { source: "Verkehrsstrategien Niedersachsen", publisher: "ni" },
 } as const satisfies Readonly<Record<string, { readonly source: string; readonly publisher: keyof typeof PUBLISHERS }>>;
-export type StrategyFamily = keyof typeof STRATEGY_SOURCES;
-export const STRATEGY_FAMILIES = ["routing_bab", "routing_bayern", "routing_dvl_ni"] as const satisfies readonly StrategyFamily[];
-const familyOf = (v: unknown): StrategyFamily | null => STRATEGY_FAMILIES.find((f) => f === v) ?? null;
+type NamedFamily = keyof typeof STRATEGY_SOURCES;
+export type StrategyFamily = string;
+export const STRATEGY_FAMILIES = ["routing_bab", "routing_bayern", "routing_dvl_ni"] as const satisfies readonly NamedFamily[];
+const namedOf = (f: string): NamedFamily | null => STRATEGY_FAMILIES.find((x) => x === f) ?? null;
+/** The families given, those the copy names first and in their order, then the others by their id. */
+const inOrder = (fs: Iterable<string>): readonly string[] => {
+  const all = [...new Set(fs)];
+  return [...STRATEGY_FAMILIES.filter((f) => all.includes(f)), ...all.filter((f) => namedOf(f) === null).sort((a, b) => (a < b ? -1 : 1))];
+};
+/** A source's name by its credit line in the answer; null when the answer does not credit it. */
+const creditedName = (r: BlockRead, f: string): string | null => {
+  const a = r.meta.attribution.find((x) => x.family === f);
+  return a === undefined ? null : sourceNameOf(a);
+};
 /** The words that name a family's publisher: the head, the guidance head, whose recommendation it is. */
-const wordsBy = (lang: Lang, f: StrategyFamily): { readonly head: string; readonly guidanceHead: string; readonly notOurs: string } => {
+type Words = { readonly head: string; readonly guidanceHead: string; readonly notOurs: string };
+const wordsBy = (lang: Lang, r: BlockRead, f: StrategyFamily): Words | null => {
   const c = BLOCKS_COPY[lang].mw.strategy;
-  return STRATEGY_SOURCES[f].publisher === "ni" ? c.ni : c;
+  const named = namedOf(f);
+  if (named !== null) return STRATEGY_SOURCES[named].publisher === "ni" ? c.ni : c;
+  const by = creditedName(r, f);
+  return by === null ? null : { head: fill(c.by.head, { by }), guidanceHead: fill(c.by.guidanceHead, { by }), notOurs: fill(c.by.notOurs, { by }) };
 };
 
 /** One switched strategy as viafrei-api states it (`RoadStatusGuidance`), the texts trimmed, an empty one null. */
@@ -66,19 +82,20 @@ const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const TMC_LOCATED: StrategyFamily = "routing_bab";
 
 /** The strategies of an answer's two lists; one past its stated end at `at` (a kept answer's) is no longer in force, one of a source not current is not shown. */
-export function strategiesOf(rows: unknown, notCurrent: unknown, at: Date): Strategies {
+export function strategiesOf(rows: unknown, notCurrent: unknown, at: Date, staleAreStrategies = true): Strategies {
   const stale = arr(notCurrent);
   const isOld = (f: StrategyFamily): boolean => stale.some((x) => x["sourceFamily"] === f);
   const kept = arr(rows).flatMap((x): Strategy[] => {
     const road = str(x["road"]);
-    const family = familyOf(x["sourceFamily"]);
+    const family = str(x["sourceFamily"]);
     const until = instant(x["until"]);
     if (road === null || family === null || isOld(family) || (until !== null && until.getTime() <= at.getTime())) return [];
     const places = [str(x["from"]), str(x["to"])].filter((p): p is string => p !== null);
     return [{ road, family, detour: x["kind"] === "detour", via: str(x["via"]), words: str(x["words"]), title: str(x["title"]), titleEn: str(x["titleEnglish"]), wordsEn: str(x["wordsEnglish"]), places, until }];
   });
   // `listMotorwayPlans` names the plans' own sources beside the strategies': only a strategy source is said here, once
-  const old = STRATEGY_FAMILIES.flatMap((family) => {
+  const strategic = new Set<string>([...STRATEGY_FAMILIES, ...arr(rows).flatMap((x) => str(x["sourceFamily"]) ?? []), ...(staleAreStrategies ? stale.flatMap((x) => str(x["sourceFamily"]) ?? []) : [])]);
+  const old = inOrder(strategic).flatMap((family) => {
     const checks = stale.filter((x) => x["sourceFamily"] === family).flatMap((x) => instant(x["lastChecked"])?.getTime() ?? []);
     return checks.length === 0 ? [] : [{ family, checked: new Date(Math.max(...checks)) }];
   });
@@ -98,6 +115,8 @@ export function nearbyStrategies(motorways: unknown, at: Date): Strategies {
     plans.flatMap((p) => arr(p["strategies"])),
     plans.flatMap((p) => arr(p["sourcesNotRead"])),
     at,
+    // this list names the plans' own sources too, and nothing in it tells them from a strategy source
+    false,
   );
 }
 
@@ -116,7 +135,7 @@ function wordsOf(lang: Lang, s: Strategy): { readonly quotes: readonly string[];
 }
 
 /** One strategy: until when it is switched, where, over which roads, its words, whose recommendation it is. */
-function strategyLi(lang: Lang, s: Strategy, now: Date, withRoad: boolean, quotes: readonly string[]): string {
+function strategyLi(lang: Lang, s: Strategy, now: Date, withRoad: boolean, quotes: readonly string[], notOurs: string): string {
   const c = BLOCKS_COPY[lang].mw.strategy;
   const slot = (tpl: string, key: string, html: string): string => esc(fill(tpl, { [key]: "\u0000" })).replace("\u0000", () => html);
   const parts = [
@@ -125,7 +144,7 @@ function strategyLi(lang: Lang, s: Strategy, now: Date, withRoad: boolean, quote
     ...(s.via === null ? [] : [slot(c.via, "via", nameHtml(s.via))]),
     ...quotes,
   ];
-  return `<li>${withRoad ? `${nameHtml(s.road)} · ` : ""}${parts.join(" · ")}. ${esc(wordsBy(lang, s.family).notOurs)}</li>`;
+  return `<li>${withRoad ? `${nameHtml(s.road)} · ` : ""}${parts.join(" · ")}. ${esc(notOurs)}</li>`;
 }
 
 /**
@@ -136,21 +155,22 @@ function strategyLi(lang: Lang, s: Strategy, now: Date, withRoad: boolean, quote
  */
 export function strategiesHtml(lang: Lang, x: Strategies, r: BlockRead, now: Date, withRoad: boolean): string {
   const c = BLOCKS_COPY[lang].mw.strategy;
-  const groups = STRATEGY_FAMILIES.flatMap((family) => {
+  const groups = inOrder(x.rows.map((s) => s.family)).flatMap((family) => {
     const rows = x.rows.filter((s) => s.family === family);
-    if (rows.length === 0) return [];
-    const by = wordsBy(lang, family);
+    const by = wordsBy(lang, r, family);
+    if (by === null) return [];
     const said = rows.map((s) => ({ s, w: wordsOf(lang, s) }));
-    const lis = said.map(({ s, w }) => strategyLi(lang, s, now, withRoad, w.quotes));
+    const lis = said.map(({ s, w }) => strategyLi(lang, s, now, withRoad, w.quotes, by.notOurs));
     const time = sourceFreshHtml(lang, r, now, family);
     // called a detour only when the publisher calls every one listed a detour
     const head = `<p class="motorway__note"><strong>${esc(rows.every((s) => s.detour) ? by.head : by.guidanceHead)}</strong>${time === "" ? "" : ` ${time}`}</p>`;
     const german = said.some(({ w }) => w.omitted) ? `<p class="motorway__note">${esc(BLOCKS_COPY[lang].mw.messages.wordingGerman)}</p>` : "";
     return [`${head}${pagedRows(lang, lis, '<ul class="pcard__list">')}${german}`];
   });
-  const old = x.old.map(({ family, checked }) => {
-    const { source, publisher } = STRATEGY_SOURCES[family];
-    return `<p class="motorway__note">${esc(fill(c.stale, { source: "\u0000", t: berlinWhen(lang, checked, now) })).replace("\u0000", () => nameHtml(`${source} (${PUBLISHERS[publisher]})`))}</p>`;
+  const old = x.old.flatMap(({ family, checked }) => {
+    const named = namedOf(family);
+    const name = named === null ? creditedName(r, family) : `${STRATEGY_SOURCES[named].source} (${PUBLISHERS[STRATEGY_SOURCES[named].publisher]})`;
+    return name === null ? [] : `<p class="motorway__note">${esc(fill(c.stale, { source: "\u0000", t: berlinWhen(lang, checked, now) })).replace("\u0000", () => nameHtml(name))}</p>`;
   });
   return [...groups, ...old].join("");
 }

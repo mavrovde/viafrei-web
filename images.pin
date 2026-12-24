@@ -5,7 +5,7 @@
 #
 #   database  the viafrei-database release that migrates the integration run's
 #             database (scripts/stack.sh, the compose `migrate` service), which the
-#             pinned viafrei-api reads. Schema head 368.
+#             pinned viafrei-api reads. Schema head 437.
 #   api       the viafrei-api release the site's API client targets: packages/web/src/api/contract.ts is
 #             generated from its api/openapi.json at the same tag (scripts/api-contract.mjs), and a test
 #             holds the two versions equal. The digest is the one the release page names.
@@ -13,6 +13,6 @@
 #             carries for 14 days (viafrei-web#36; scripts/carry-previous.sh, release.yml).
 #             Repeatable. viafrei-app 2.6.65 is the image prod serves the site from until
 #             this repository's image replaces it; each later release adds the one before it.
-database ghcr.io/mavrovde/viafrei-database:0.9.4@sha256:09ee714035477cb0620b1861cb4ac60d7dba33a8427e18281f2dc55e9685f533
-api ghcr.io/mavrovde/viafrei-api:2.22.0@sha256:9fc628a67235ae9ddef8540ec224fbf474190af2426ac53fa054a75a86a705f4
+database ghcr.io/mavrovde/viafrei-database:0.36.1@sha256:8ae1dee5668960f3757331cfb8163f9a0256c1605d436b92632917ff590057f0
+api ghcr.io/mavrovde/viafrei-api:2.24.0@sha256:ebd4444bb8a174a0772cca46469ebd31b677c761196cf0d1d84b35ecfe2f0bb2
 carry ghcr.io/mavrovde/viafrei-app:2.6.65@sha256:3eee22bc58aabd71958225f62b966e917e4d2523727985e6feea0223c1da71b4

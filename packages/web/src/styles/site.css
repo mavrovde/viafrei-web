@@ -301,6 +301,15 @@ a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 .credits { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); overflow-wrap: anywhere; } /* a credit line quotes a URL verbatim; unbroken it widened /connect to 699 px on a 375 px phone */
 .credit--note { font-style: normal; }
 .credit__note { display: block; margin-top: var(--s-1); }
+/* a source's legal entry: one closed line of a full tap target's height under its credit line, opened by a tap or by a card's link to it; open in print */
+.credit__legal > summary { width: fit-content; min-height: var(--target); padding-block: calc((var(--target) - 1lh) / 2); font-size: var(--fs-0); color: var(--fg-muted); cursor: pointer; }
+@media print { .credit__legal::details-content { content-visibility: visible; display: block; height: auto; } }
+.credit__legal { scroll-margin-top: calc(var(--s-6) * 2); }
+.credit__facts { margin: var(--s-1) 0 0; font-size: var(--fs-0); color: var(--fg-muted); overflow-wrap: anywhere; }
+/* a part a line, its label and its text run in, with no box around the two (some 1,400 of them stand on the page) */
+.credit__facts > * { display: inline; margin: 0; }
+.credit__facts > dt::after { content: ": "; }
+.credit__facts > dd:not(:last-child)::after { content: "\A"; white-space: pre; }
 .srcrows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .srcrow { display: grid; gap: 2px; }
 .srcrow__fig { margin: 0; font-size: var(--fs-1); font-weight: 500; }
@@ -1541,6 +1550,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
   .pcard__more--ph { display: block; }
   .pcard__phonly { display: inline; }
   .pcard__wideonly { display: none; }
+  :has(+ .pcard__more:not([open])) > table > tbody > .pcard__ph,
   :has(+ .pcard__more:not([open])):not(:has(> .pcard__ph:target, > .pcard__ph :target), .pcard:has(:is(.amchips, .nbchips) :checked) *) > .pcard__ph { display: none; }
 }
 /* #1061: one road event as a driver reads it (cards/shared/entry-html.ts), and the pager's end line */
@@ -1734,7 +1744,9 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 @media (min-width: 900px) {
   /* one card per row on the connect page; on the examples page the answer cards take the row, the questions two a row */
   #answers .cards { grid-template-columns: minmax(0, 1fr); }
-  .cards:has(> .example) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards:has(> .example) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
+  /* the page of all examples stays within its 27 screens with the link to each source's legal entry in its credit lines */
+  .example .credits { gap: var(--s-1); line-height: 1.4; }
   .cards > .example:has(> .card.answer) { grid-column: 1 / -1; }
   #answers .card.answer, .example > .card.answer { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--s-5); align-items: start; }
   #answers .card.answer > h3, .example > .card.answer > h3 { grid-column: 1 / -1; }
@@ -2552,6 +2564,8 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--news > .block, .desk--connect > .block { padding-block: var(--s-3); }
   .desk--connect > .page-head { padding-block-end: 0; }
   .desk--connect { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
+  /* the first three sources stand side by side: each has its legal line under it, and the collapsed page keeps its height */
+  .desk--connect #sources > .wrap > .catalogue { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-4); align-items: start; padding-left: 0; font-size: var(--fs-1); }
   .desk--connect .asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); align-items: start; }
 }
 /* #1180: the top items after the phone's three (`TOP_ITEMS_DESK` in `@viafrei/design`) stand on a desktop only. */

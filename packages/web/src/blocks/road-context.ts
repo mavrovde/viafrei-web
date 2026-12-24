@@ -5,7 +5,10 @@
  *
  * A kind is shown only as what it is. A detour is a plan: a route published for works with its dates, or one signed for
  * the case of a closure; neither says that a road is closed, and the block says so. A loading bay is never "free" without
- * a published reading. A kind the answer does not name is not mentioned, and one this page does not know is left out.
+ * a published reading. A kind the answer does not name is not mentioned. One this page has no rule for is a source's own
+ * (taxi ranks, say): it stands under the name and the count the API gives it, each entry by its name, with the
+ * publisher's German words on the German page. The page has its own word for some of these (`context.names`: the cycle
+ * network), so that they are named in every language, the API's names being in seven; the rest of the rule is the same.
  */
 import { esc } from "@viafrei/design";
 import { numberFormat } from "../lib/intl-formats.js";
@@ -129,12 +132,57 @@ function kindNotes(lang: Lang, kind: Kind, k: Obj): readonly string[] {
 
 const familiesOf = (rows: readonly Obj[]): ReadonlySet<string> => new Set(rows.map((x) => String(x["sourceFamily"])));
 
+/** An entry of a kind this page has no rule for: its name, with the number of sections it stands for, and the publisher's own words on the German page. */
+function otherRow(lang: Lang, x: Obj, sections: number): string {
+  const said = [str(x["name"]), str(x["ref"])].filter((t, i, all): t is string => t !== null && (i === 0 || all[0]?.includes(t) !== true)).join(" ");
+  // the day of the source's file, where the source states it: we saw the row today, the data may be years old
+  const day = dayOf(lang, isObj(x["facts"]) ? x["facts"]["data_of"] : null);
+  const own = lang === "de" ? str(x["detail"]) : null;
+  const detail = day !== null && own !== null && /^Stand \d{2}\.\d{2}\.\d{4}$/u.test(own) ? null : own;
+  const asOf = day === null ? "" : esc(fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: day }));
+  return `<li>${[said === "" ? "" : `${nameHtml(said)}${sections > 1 ? ` (${figure(lang, sections)}×)` : ""}`, detail === null ? "" : esc(detail), asOf].filter((t) => t !== "").join(" · ")}${whereHtml(lang, x)}</li>`.replace("<li> · ", "<li>");
+}
+
+/**
+ * The kinds published in sections of a named line: one route's sections near a place are one row, the nearest, which says
+ * how many of the listed it stands for. A cycle path is none of them: its name is its type, so two of one name are two paths.
+ */
+const IN_SECTIONS: ReadonlySet<string> = new Set(["cycle_route"]);
+type Counted = { readonly x: Obj; readonly n: number };
+const eachOnce = (lang: Lang, rows: readonly Obj[]): readonly Counted[] => {
+  const seen = new Map<string, Counted>();
+  for (const x of rows) {
+    const key = JSON.stringify([x["name"], x["ref"], lang === "de" ? x["detail"] : null, x["sourceFamily"]]);
+    const held = seen.get(key);
+    const nearer = held === undefined || (num(x["distanceM"]) ?? Infinity) < (num(held.x["distanceM"]) ?? Infinity);
+    seen.set(key, { x: nearer ? x : held.x, n: (held?.n ?? 0) + 1 });
+  }
+  return [...seen.values()];
+};
+
+/** A kind a source brings with it: the API's name for it (its language marked where it is not the page's), or the block's title where it has none. */
+function otherKindHtml(lang: Lang, r: BlockRead, k: Obj, rows: readonly Obj[], now: Date): string {
+  const w = wordsOf(lang);
+  const kind = str(k["kind"]);
+  const id = `pcard-context-${(kind ?? "other").replace(/[^a-z0-9_-]/giu, "-")}`;
+  const word = wordOf(w.names, kind);
+  const name = word ?? str(k["name"]);
+  const of = word === null ? str(k["nameLanguage"]) : lang;
+  const called = name === null ? esc(w.title) : `<span${of === null || of === lang ? "" : ` lang="${esc(of)}"`}>${esc(capital(lang, name))}</span>`;
+  const total = num(k["total"]);
+  const radiusM = num(k["radiusM"]);
+  const text = total === null || radiusM === null ? called : esc(fill(w.otherKind, { kind: "\u0000", n: figure(lang, total), d: radiusText(lang, radiusM) })).replace("\u0000", () => called);
+  const body = `<p class="pcard__subhead" id="${esc(id)}">${text}</p>` + rowsHtml(lang, (kind !== null && IN_SECTIONS.has(kind) ? eachOnce(lang, rows) : rows.map((x) => ({ x, n: 1 }))).map(({ x, n }) => otherRow(lang, x, n)), id) + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  return blockHtml(lang, r, now, body, familiesOf(rows));
+}
+
 function kindHtml(lang: Lang, r: BlockRead, k: Obj, now: Date): string {
   const head = wordsOf(lang).head;
   const kind = str(k["kind"]);
   const title = wordOf(head, kind);
   const rows = objs(k["items"]).filter((x) => credits(r, x["sourceFamily"]));
-  if (title === null || rows.length === 0) return "";
+  if (rows.length === 0) return "";
+  if (title === null) return otherKindHtml(lang, r, k, rows, now);
   const own = kind as Kind;
   const id = `pcard-context-${own}`;
   const body = headHtml(id, headText(lang, wordsOf(lang).near[own], title, k)) + rowsHtml(lang, rows.map((x) => itemRow(lang, own, x, now)), id) + kindNotes(lang, own, k).map(noteHtml).join("") + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);

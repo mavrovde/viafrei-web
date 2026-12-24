@@ -4,7 +4,8 @@
  * own, then every rendering the block suites recorded: a list longer than its page with no next-page line fails here,
  * unless `WHOLE_LISTS` names it with a reason. The rendered pages are `e2e/cards-first-page.e2e.ts`.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FOLD_UNRULED_CREDITS } from "@viafrei/design";
@@ -12,14 +13,14 @@ import { all, first, text, type El } from "@viafrei/design/testing";
 import { LONGEST, WHOLE_LISTS } from "../e2e/page-list.js";
 import { snapshotOf, withAddedFields } from "./api-mock.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { markedRows, pagedBody, pagedRows, PAGE_ROWS, phonePage } from "../src/lib/card-rows.js";
+import { markedRows, pagedBody, pagedRows, PAGE_ROWS, phonePage, restClass, rowsFold } from "../src/lib/card-rows.js";
 
 const li = (n: number, inner = ""): string[] => Array.from({ length: n }, (_, i) => `<li>${String(i + 1)}${inner}</li>`);
 const classes = (e: El): string[] => (e.attrs["class"] ?? "").split(/\s+/u);
 const kids = (e: El): El[] => e.children.filter((c): c is El => "tag" in c);
 
-/** The lists of a page that show more than one page of rows with no next-page line; a list inside a closed fold is not in view, but a phone's own fold (`.fold`) stands open from 601 px. */
-function longLists(html: string): string[] {
+/** With `phone`: the folding lists that show a phone more than that many rows. Without: the lists of a page that show more than one page of rows with no next-page line; a list inside a closed fold is not in view, but a phone's own fold (`.fold`) stands open from 601 px. */
+function longLists(html: string, phone?: number): string[] {
   const out: string[] = [];
   for (const l of [...all(html, "ul"), ...all(html, "ol"), ...all(html, "tbody")]) {
     const chain: El[] = [];
@@ -27,14 +28,18 @@ function longLists(html: string): string[] {
     if (chain.some((e) => e.tag === "details" && !("open" in e.attrs) && !classes(e).includes("fold")) || chain.some((e) => e.tag === "nav")) continue;
     // a table's second body is shown by its line alone (`.pcard__more--rows`)
     if (l.tag === "tbody" && classes(l).includes("pcard__rest")) continue;
-    const page = chain.some((e) => classes(e).includes("mwk")) ? LONGEST.motorwayCard : LONGEST.list;
-    if (kids(l).length <= page || chain.some((e) => classes(e).some((c) => Object.hasOwn(WHOLE_LISTS, c)) || Object.hasOwn(WHOLE_LISTS, e.attrs["id"] ?? ""))) continue;
+    const page = phone ?? (chain.some((e) => classes(e).includes("mwk")) ? LONGEST.motorwayCard : LONGEST.list);
+    // `phone`: the rows a phone shows before a press; the marked ones wait
+    const rows = phone === undefined ? kids(l) : kids(l).filter((r) => !classes(r).includes("pcard__ph") && !classes(r).includes("pcard__rest"));
+    // a departure board has a first page of its own, which is no list's
+    if (phone !== undefined && chain.some((e) => classes(e).includes("pcard__board"))) continue;
+    if (rows.length <= page || chain.some((e) => classes(e).some((c) => Object.hasOwn(WHOLE_LISTS, c)) || Object.hasOwn(WHOLE_LISTS, e.attrs["id"] ?? ""))) continue;
     const next = chain.slice(0, 4).some((e) => {
       const beside = e.parent === null ? [] : kids(e.parent);
       const after = beside[beside.indexOf(e) + 1];
       return after !== undefined && after.tag === "details" && classes(after).includes("pcard__more");
     });
-    if (!next) out.push(`${chain.find((e) => e.attrs["id"] !== undefined)?.attrs["id"] ?? "?"} ${l.tag}.${classes(l).join(".")}: ${String(kids(l).length)}`);
+    if (next === (phone !== undefined)) out.push(`${chain.find((e) => e.attrs["id"] !== undefined)?.attrs["id"] ?? "?"} ${l.tag}.${classes(l).join(".")}: ${String(rows.length)}`);
   }
   return out;
 }
@@ -163,6 +168,38 @@ describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
       expect(text(phone)).toMatch(/^Nächste \d+ \(2–\d+ von 30\)$/u);
       const d = first(long, "details")!.attrs;
       expect(Number(/\d+/u.exec(d["data-loaded-ph"]!)![0]) - Number(/\d+/u.exec(d["data-loaded"]!)![0])).toBe(4);
+    });
+    it("every list of every page kind follows it: none reads the desktop's page alone", { timeout: 120_000 }, async () => {
+      const PHONE = 2;
+      vi.stubEnv("WEB_FOLD_CARD_ROWS_PHONE", String(PHONE));
+      vi.resetModules();
+      const { PAGES_OF_LISTS, listHtmlOf } = await import("./list-pages.js");
+      const found: string[] = [];
+      let marked = 0;
+      for (const page of Object.keys(PAGES_OF_LISTS)) {
+        const html = await listHtmlOf(page);
+        marked += all(html, ".pcard__ph").length;
+        found.push(...longLists(html, PHONE).map((x) => `${page}: ${x}`));
+      }
+      expect(marked).toBeGreaterThan(20);
+      expect(found).toEqual([]);
+    });
+    it("a list that stays one list, and a table, mark a phone's later rows and get one line", () => {
+      expect([0, 1, 2, 5].map((i) => restClass(i, 5, 2))).toEqual([undefined, undefined, "pcard__ph", "pcard__rest"]);
+      expect(restClass(4, 5, 0)).toBeUndefined();
+      expect(rowsFold("de", 4, "x", 5, undefined, 2)).toContain("pcard__more--ph");
+      expect(rowsFold("de", 4, "x", 5, undefined, 0)).toBe("");
+      const t = pagedBody("de", li(4), "rest", 5, 2);
+      expect(all(`<table>${t.body}</table>`, "li.pcard__ph")).toHaveLength(2);
+      expect(all(t.fold, "details")).toHaveLength(1);
+      expect(readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8")).toContain("> table > tbody > .pcard__ph,");
+    });
+    it("no page or block marks a list's later rows by a rule of its own", () => {
+      const src = fileURLToPath(new URL("../src/", import.meta.url));
+      const files = (readdirSync(src, { recursive: true }) as string[]).filter((f) => /\.(?:ts|astro|svelte)$/u.test(f) && f !== join("lib", "card-rows.ts"));
+      expect(files.length).toBeGreaterThan(200);
+      const own = files.filter((f) => /[<>]=? *PAGE_ROWS\b|slice\([^)]*PAGE_ROWS\)|<(?:li|tr)[^>]*pcard__(?:rest|ph)|: *"pcard__rest"/u.test(readFileSync(join(src, f), "utf8")));
+      expect(own).toEqual([]);
     });
     it("the motorway list of the home follows it", async () => {
       vi.stubEnv("WEB_FOLD_CARD_ROWS_PHONE", "1");

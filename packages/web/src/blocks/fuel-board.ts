@@ -24,7 +24,7 @@
  * town's slug.
  */
 import { agePill, creditLine as creditFrame, esc, landNameOf, raw, tileNote, tileShell, type RenderedState } from "@viafrei/design";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredit } from "../site/source-list.js";
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import type { NationalKeeper } from "../home/national-keeper.js";
@@ -38,6 +38,7 @@ import { SETTINGS } from "../lib/settings.js";
 import { datedCredit } from "../site/attribution-year.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import type { Lang } from "../site/pages.js";
+import { entryLinkHtml } from "../site/source-entry.js";
 import { rulingLinesOf } from "./place-fuel.js";
 
 export const FUEL_BOARD_PATH = "/v1/fuel/board" as const;
@@ -329,20 +330,20 @@ const notesOf = (meta: NowMeta): readonly string[] => [...meta.notes.condition, 
 function pricesCredit(lang: Lang, meta: NowMeta, a: Attribution): string {
   const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(a.text)}</a>` : s(a.text);
   const notes = notesOf(meta).map((n) => ` <span class="credit__note">${s(n)}</span>`).join("");
-  return creditFrame({ body: raw(body), after: raw(licenceLink(lang, a) + notes), ...(notes === "" ? {} : { modifier: "credit--fuel" }) });
+  return creditFrame({ body: raw(body), after: raw(licenceLink(lang, a) + entryLinkHtml(lang, a) + notes), ...(notes === "" ? {} : { modifier: "credit--fuel" }) });
 }
 
 /** The gazetteer's line: the register's prescribed links when its text is the register's, else linked as any line. */
 function gazetteerCredit(lang: Lang, a: Attribution, now: Date): string {
   const text = datedCredit(a.text, now);
-  const reg = catalogue.credits.find((c) => c.id === a.family && datedCredit(c.text, now) === text);
-  const parts = reg?.parts ?? null;
+  const reg = sourceCredit(a.family);
+  const parts = reg !== undefined && datedCredit(reg.text, now) === text ? reg.parts : null;
   if (parts !== null) {
     const dated = parts.map((p) => ({ ...p, text: datedCredit(p.text, now) }));
-    return creditFrame({ body: raw(dated.map((p) => (p.href === null ? s(p.text) : `<a href="${s(p.href)}" rel="license noopener noreferrer">${s(p.text)}</a>`)).join("")) });
+    return creditFrame({ body: raw(dated.map((p) => (p.href === null ? s(p.text) : `<a href="${s(p.href)}" rel="license noopener noreferrer">${s(p.text)}</a>`)).join("")), after: raw(entryLinkHtml(lang, a)) });
   }
   const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(text)}</a>` : s(text);
-  return creditFrame({ body: raw(body), after: raw(licenceLink(lang, a)) });
+  return creditFrame({ body: raw(body), after: raw(licenceLink(lang, a) + entryLinkHtml(lang, a)) });
 }
 
 // ---------------------------------------------------------------------------

@@ -19,6 +19,7 @@
  * route serves without a server.
  */
 import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredit, sourceCredits } from "./source-list.js";
 import { datedCredit } from "./attribution-year.js";
 import register from "../generated/register.json" with { type: "json" };
 import { t } from "../i18n/index.js";
@@ -285,7 +286,7 @@ function llmsBody(full: boolean, now: Date = new Date()): string {
     "",
     `Status: ${t("en", "beta.short")}`,
     "",
-    `Data: from official and open sources (${catalogue.credits.length} credit lines today). Every answer carries its source and its licence; the credit lines are listed in ${SITE_ORIGIN}${pathFor("connect", "en")}#sources and in ${SITE_ORIGIN}/llms-full.txt.`,
+    `Data: from official and open sources (${sourceCredits().length} credit lines today). Every answer carries its source and its licence; the credit lines are listed in ${SITE_ORIGIN}${pathFor("connect", "en")}#sources and in ${SITE_ORIGIN}/llms-full.txt.`,
     "",
     "## Connect",
     "",
@@ -366,8 +367,8 @@ function llmsBody(full: boolean, now: Date = new Date()): string {
       "## Sources and licences (credit lines as the licences require them, in German)",
       "",
       // The connect page's source list, line for line: the credit, its licence text, the publisher's condition of use where there is one, and the MTS-K note under the fuel credit.
-      ...catalogue.credits.map((c) => `- ${datedCredit(c.text, now)}${c.licence !== null ? ` — [${c.licence.name}](${c.licence.url})` : ""} (${c.url})${c.condition !== null ? ` ${c.condition}` : ""}`),
-      ...(catalogue.credits.some((c) => c.id === "tankerkoenig") ? ["", register.mtskNote] : []),
+      ...sourceCredits().map((c) => `- ${datedCredit(c.text, now)}${c.licence !== null ? ` — [${c.licence.name}](${c.licence.url})` : ""} (${c.url})${c.condition !== null ? ` ${c.condition}` : ""}`),
+      ...(sourceCredit("tankerkoenig") !== undefined ? ["", register.mtskNote] : []),
       "",
     );
   } else {

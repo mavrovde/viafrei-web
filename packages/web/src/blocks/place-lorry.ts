@@ -12,7 +12,7 @@ import { creditLine } from "../home/tiles-render.js";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
-import { contextOf, type BlockRead } from "./common.js";
+import { contextOf, sourceNameOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { lorryOfferHtml, lorryWhatHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
@@ -27,7 +27,7 @@ const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 
 /** The radius the API counts a network's restrictions and priority sections in (`groups`, `kinds`, `priority`: 5 km). */
 const LORRY_RADIUS_KM = 5;
-/** Each network's publisher as the block names it (prod's `LORRY_PUBLISHER`); the city network names its families' publishers. */
+/** Each network's publisher as the block names it (prod's `LORRY_PUBLISHER`); any other network by the names its credit lines give, never the API's `publisher` (a dataset title). */
 const NETWORK_PUBLISHER: Readonly<Record<string, string>> = { sevas: "NRW.Mobidrom (SEVAS)", ivm: "ivm Frankfurt RheinMain", hb: "VMZ Bremen" };
 /** The names inside the lorry copy, kept as names on a translated page (#449). */
 const LORRY_NAMES = /LKWÜberlStVAusnV|VMZ Bremen/gu;
@@ -103,7 +103,7 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
     const network = str(g["network"]) ?? "";
     const who =
       NETWORK_PUBLISHER[network] ??
-      ([...new Set(strs(g["coveredFamilies"]).flatMap((f) => (row(f)?.publisher === undefined ? [] : [row(f)!.publisher])))].join(", ") || network);
+      ([...new Set(strs(g["coveredFamilies"]).flatMap((f) => (row(f) === undefined ? [] : [sourceNameOf(row(f)!)])))].join(", ") || network);
     // an ODbL database's credit lines sit inside its block (K7.1, K5.2); the network's other families in the foot
     const own = credited.filter(odbl);
     for (const f of own) inBlock.add(f);

@@ -501,7 +501,7 @@ export function stationFamilies(data: unknown): readonly string[] {
     else if (typeof v === "object" && v !== null) {
       for (const [k, x] of Object.entries(v)) {
         if ((k === "sourceFamily" || k === "realtimeSource") && typeof x === "string") out.add(x);
-        else if (k === "sources" && Array.isArray(x)) {
+        else if ((k === "sources" || k === "alsoFamilies") && Array.isArray(x)) {
           for (const f of x) if (typeof f === "string") out.add(f);
         } else walk(x);
       }

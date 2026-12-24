@@ -72,7 +72,9 @@
       "running": "vrijedi sada",
       "starts": "počinje {rel}",
       "ends": "završava {rel}",
-      "unknown": "razdoblje nije objavljeno"
+      "unknown": "razdoblje nije objavljeno",
+      "whole": "Radovi u cjelini: {span}",
+      "phaseEnded": "ova je faza završila"
     },
     "impact": {
       "full_closure": "Potpuno zatvaranje",
@@ -132,7 +134,8 @@
       "contractor": "Izvođač: {names}",
       "responsible": "Odgovorna strana: {names}",
       "requester": "Podnositelj zahtjeva: {names}"
-    }
+    },
+    "inGerman": "na njemačkom"
   },
   "mw": {
     "page": {
@@ -398,7 +401,8 @@
         "headTrucklounge": "Parkirališta za kamione iz baze podataka „{db}“ (ODbL), vode se zasebno — nisu usklađena s gornjim podacima",
         "headNrwPr": "P+R parkirališta iz izvora {db} ({lic}), vode se zasebno — nisu usklađena s gornjim podacima",
         "offer": "Ovi unosi dolaze iz naše baze podataka izvedene iz „{db}“. Bazu podataka koju javno koristimo – bez unosa koje izdavač označava kao povjerljive – šaljemo kao strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0, besplatno na zahtjev – kontakt je u {link}.",
-        "notHeld": "nemamo trenutačnu popunjenost"
+        "notHeld": "nemamo trenutačnu popunjenost",
+        "headOther": "Unosi iz {db} ({lic}), vode se odvojeno — nisu uspoređeni s podacima iznad"
       }
     },
     "charging": {
@@ -883,6 +887,11 @@
         "head": "Preporuke obilaska Niedersächsische Landesbehörde für Straßenbau und Verkehr (strateško usmjeravanje)",
         "guidanceHead": "Vođenje prometa Niedersächsische Landesbehörde für Straßenbau und Verkehr (strateško usmjeravanje)",
         "notOurs": "Preporuka Niedersächsische Landesbehörde für Straßenbau und Verkehr, a ne ruta ViaFrei."
+      },
+      "by": {
+        "head": "Preporuke obilaska {by} (strateško usmjeravanje)",
+        "guidanceHead": "Vođenje prometa {by} (strateško usmjeravanje)",
+        "notOurs": "Preporuka {by}, a ne ruta ViaFrei."
       }
     },
     "jam": {
@@ -1535,7 +1544,9 @@
           "main_road": "glavna prometnica",
           "connecting_road": "spojna cesta",
           "residents_road": "lokalna ulica"
-        }
+        },
+        "noMeasure": "U krugu od {d} nemamo aktualno mjerenje gradskog prometa. To ništa ne govori o samom prometu.",
+        "noneListed": "Izvor mjeri ulice ovdje, ali trenutačno ne javlja vrijednost ni za jednu dionicu."
       },
       "counts": {
         "head": "Izbrojen promet u blizini",
@@ -1697,6 +1708,12 @@
           },
           "and": " i ",
           "onSite": "vrijedi signalizacija na licu mjesta"
+        },
+        "otherKind": "{kind}: {n} u krugu od {d}",
+        "names": {
+          "cycle_route": "Dionice biciklističkih ruta",
+          "cycle_junction": "Čvorišta biciklističke mreže",
+          "cycle_path": "Dionice biciklističkih staza"
         }
       },
       "coaches": {
@@ -2306,5 +2323,21 @@
       "offerShort": "zadnje prijavljene cijene goriva s vremenom.",
       "aroundClock": "Otvoreno 0–24."
     }
+  },
+  "gap": {
+    "note": "Trenutačno nisu odgovorili svi izvori: ovdje mogu nedostajati zatvaranja i druge obavijesti.",
+    "partial": "Ovdje nisu uključeni svi izvori: neki unosi mogu nedostajati."
+  },
+  "hazards": {
+    "thunderstorm": "Grmljavinsko nevrijeme",
+    "wind": "Vjetar i oluja",
+    "rain": "Jaka kiša",
+    "snow": "Snijeg",
+    "ice": "Poledica",
+    "fog": "Magla",
+    "heat": "Vrućina",
+    "frost": "Mraz",
+    "uv": "Jako UV zračenje",
+    "flood": "Poplava ili otapanje snijega"
   }
 }

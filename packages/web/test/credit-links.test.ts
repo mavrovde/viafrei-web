@@ -32,7 +32,7 @@ describe("the BKG line on the site's credit lists", () => {
     expect(readFileSync(join(SRC, "components", "Answer.astro"), "utf8")).toContain("<CreditList lang={lang} credits={full}");
     for (const f of [join(SRC, "components", "CreditList.astro"), join(SRC, "layouts", "ConnectPage.astro")]) {
       const src = readFileSync(f, "utf8");
-      expect(src, f).toContain("<CreditItem c={c} lang={lang} />");
+      expect(src, f).toMatch(/<CreditItem c=\{c\} lang=\{lang\}(?: entry=\{entries\.get\(c\.id\) \?\? null\})? \/>/u);
       expect(src, f).not.toContain('<li lang="de"><a href={c.url}');
     }
   });

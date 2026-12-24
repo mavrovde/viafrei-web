@@ -29,11 +29,12 @@ import type { Lang } from "../site/pages.js";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
-import { atOf, instant, berlinWhen, contextOf, creditsOf, DWD_WARNINGS_FAMILY, oldWarningsOf, oldWarningsReason, lampOn, readBlock, sourcesFoot, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, instant, berlinWhen, contextOf, creditsOf, DWD_WARNINGS_FAMILY, oldWarningsOf, oldWarningsReason, lacksSources, lampOn, readBlock, sourcesFoot, staleSourcesHtml, type BlockRead } from "./common.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { NO_CHARGING_FILTER, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { directionHtml, entryHtml, familiesOfSituation, footnoteHtml, sourcesOfSituation, whereHtml, type Situation } from "./entry.js";
+import { englishOf, germanFoldHtml, hazardWord } from "./weather-words.js";
+import { directionHtml, entryHtml, familiesOfSituation, footnoteHtml, phaseOf, sourcesOfSituation, whereHtml, type Situation } from "./entry.js";
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml, warningsFreshHtml, type CardRetry } from "./motorway-card.js";
@@ -80,7 +81,7 @@ type Junction = RoadJunction;
 type JunctionHref = (name: string, no: string | null | undefined) => string | null;
 type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count: number };
 /** A `roadStatus` item as viafrei-api states it: `title` and `subtitle` are nullable there, so they are here. */
-type RoadStatusItem = { readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null; readonly lat?: number | null; readonly lon?: number | null };
+type RoadStatusItem = { readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null; readonly lat?: number | null; readonly lon?: number | null; /** As a situation's (viafrei-api#553). */ readonly phase?: Situation["phase"] };
 /**
  * The conditions as `conditionsOf` admits them. viafrei-api states `roadWide` null exactly when its `motorway` is: it
  * holds no Autobahn GmbH reading of the road. Today's page then has no tick of the road in its window and writes the
@@ -101,7 +102,7 @@ type Conditions = {
 type SourceStamp = { readonly family: string; readonly lastCheckedAt: string | null; readonly possiblyStale: boolean };
 type TimelineHour = { readonly hour: number; readonly observed: boolean; readonly reached: boolean; readonly jams: number; readonly items: readonly { readonly headline: string; /** API 2.22: `viafrei` for our own word of a jam, never the operator's. */ readonly headlineBy?: string; readonly subtitle: string | null }[] };
 type Crossing = { readonly junction: Junction; readonly km: number | null; readonly roads: readonly { readonly road: string; readonly junction?: Junction | null; readonly lamp: Lamp | null }[] };
-type Warning = { readonly headline: string; readonly description: string | null; readonly level: number; readonly until: string | null; readonly stretch: { readonly from: { readonly name: string }; readonly to: { readonly name: string } } | null };
+type Warning = { /** What it warns of, by the answer's code or the DWD's event name. */ readonly hazard?: unknown; readonly event?: unknown; /** The DWD's own English text, as issued. */ readonly english?: { readonly headline: string; readonly description: string | null } | null; readonly headline: string; readonly description: string | null; readonly level: number; readonly until: string | null; readonly stretch: { readonly from: { readonly name: string }; readonly to: { readonly name: string } } | null };
 type RoadWeather = { readonly name: string; readonly location?: { readonly lat?: unknown; readonly lon?: unknown } | null; readonly segmentType: number | null; readonly junction: { readonly name: string } | null; readonly hours: readonly { readonly validAt: string; readonly runAt: string; readonly surfaceTempC: number | null; readonly airTempC: number | null; readonly roadCondition: number | null }[] };
 
 /** The API's answer for a motorway or exit page: the fragment, or why there is none. */
@@ -351,6 +352,7 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
   const fresh = freshHtml(lang, r, now, MOTORWAY_STAND_FAMILY);
   const at = atOf(r);
   const jams = jamsOf(r.data);
+  const gap = lacksSources(r);
   const out: string[] = [];
   let unplaced = 0;
   for (const kind of CARD_ORDER) {
@@ -365,7 +367,9 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
     const all = cutHere ? wholeListLink(lang, kind) : "";
     if (rows.length === 0) {
       if (cutHere) out.push(cardHtml(lang, kind, c.cards.kind[kind], null, fresh, all, cut));
-      else if (kind !== "warnings") out.push(cardHtml(lang, kind, c.cards.kind[kind], 0, fresh, `<p class="motorway__none">${esc(c.page.noneHere)}</p>`));
+      // a source did not answer: no kind is said to have none, and the first card says why
+      else if (gap && kind === "closures") out.push(cardHtml(lang, kind, c.cards.kind[kind], null, fresh, `<p class="motorway__none">${esc(BLOCKS_COPY[lang].gap.note)}</p>`));
+      else if (!gap && kind !== "warnings") out.push(cardHtml(lang, kind, c.cards.kind[kind], 0, fresh, `<p class="motorway__none">${esc(c.page.noneHere)}</p>`));
       continue;
     }
     const items = rows.map(({ s, anchor }) => {
@@ -417,11 +421,11 @@ function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string
   const body =
     headNote +
     (rows.length === 0
-      ? `<p class="pcard__note">${esc(fill(c.none, { d: days, t }))}</p>`
+      ? `<p class="pcard__note">${esc(lacksSources(r) ? BLOCKS_COPY[lang].gap.note : fill(c.none, { d: days, t }))}</p>`
       : `<p class="pcard__note">${esc(fill(c.intro, { t }))}</p>${listHtml(
           rows.map((x, i) => plannedRow(lang, x, i, now)),
         )}`);
-  return cardHtml(lang, "planned", BLOCKS_COPY[lang].mw.cards.kind.planned, rows.length, freshHtml(lang, r, now), body);
+  return cardHtml(lang, "planned", BLOCKS_COPY[lang].mw.cards.kind.planned, rows.length === 0 && lacksSources(r) ? null : rows.length, freshHtml(lang, r, now), body);
 }
 
 /** The other motorway's page at its own point of the interchange (today's `interchangePointPath`), or its whole page when that point is no named junction. */
@@ -528,12 +532,28 @@ export function warningsOf(data: unknown): readonly Warning[] | null {
     const s = isObj(x["stretch"]) ? x["stretch"] : null;
     const from = s === null ? null : junctionName(s["from"]);
     const to = s === null ? null : junctionName(s["to"]);
-    return [{ headline: w["headline"], description: textOrNull(w["description"]), level: w["level"], until: textOrNull(v["until"]), stretch: from === null || to === null ? null : { from: { name: from }, to: { name: to } } }];
+    return [{ hazard: w["hazard"], event: w["event"] ?? w["headline"], english: englishOf(w), headline: w["headline"], description: textOrNull(w["description"]), level: w["level"], until: textOrNull(v["until"]), stretch: from === null || to === null ? null : { from: { name: from }, to: { name: to } } }];
   });
 }
 
 /**
- * The DWD's official warnings on the road's stretches, their wording verbatim in German. A read that failed, or an
+ * A warning's lead and what stands behind its fold: on the German page the DWD's German text; on the English page its own
+ * English one; elsewhere, or without it, what it warns of in the page's words, the DWD's German text behind the fold.
+ */
+function warningWords(lang: Lang, w: Warning): { readonly head: string; readonly more: string } {
+  const official = (of: string, t: string): string => `<span class="pcard__official" lang="${of}">${esc(t)}</span>`;
+  const en = lang === "en" ? (w.english ?? null) : null;
+  if (en !== null) {
+    const more = en.description === null ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(BLOCKS_COPY[lang].mw.warnDetails)}</summary><div class="pcard__morebody"><p class="pcard__official" lang="en">${esc(en.description)}</p></div></details>`;
+    return { head: official("en", en.headline), more };
+  }
+  const word = lang === "de" ? null : hazardWord(lang, w.hazard, w.event);
+  if (word !== null) return { head: `<strong>${esc(word)}</strong>`, more: germanFoldHtml(lang, [w.headline, w.description]) };
+  return { head: `${official("de", w.headline)}${lang === "de" ? "" : ` (${esc(BLOCKS_COPY[lang].entries.inGerman)})`}`, more: germanFoldHtml(lang, [w.description]) };
+}
+
+/**
+ * The DWD's official warnings on the road's stretches, each in the page's language (`warningWords`). A read that failed, or an
  * answer without its list, is the card's error line, as on the main app's page: never "no warning" without the answer.
  */
 export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string {
@@ -552,8 +572,8 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
             const end = instant(w.until);
             const until = end === null ? "" : ` · —${esc(berlinWhen(lang, end, now))}`;
             const stretch = w.stretch === null ? "" : ` · ${esc(fill(c.weather.stretch, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => junctionNameHtml(lang, w.stretch!.from.name)).replace("\u0000b", () => junctionNameHtml(lang, w.stretch!.to.name))}`;
-            const more = w.description === null ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(c.warnDetails)}</summary><div class="pcard__morebody"><p class="pcard__official" lang="de">${esc(w.description)}</p></div></details>`;
-            return `<li id="mw-w${String(i)}"><span class="pcard__official" lang="de">${esc(w.headline)}</span>${level === "" ? "" : ` · <strong>${esc(level)}</strong>`}${until}${stretch}${more}</li>`;
+            const said = warningWords(lang, w);
+            return `<li id="mw-w${String(i)}">${said.head}${level === "" ? "" : ` · <strong>${esc(level)}</strong>`}${until}${stretch}${said.more}</li>`;
           })
           .join("")}</ul>`;
   return cardHtml(lang, "weather", c.cards.kind.weather, rows.length, warningsFreshHtml(lang, r, now), body + staleOf(lang, r));
@@ -984,10 +1004,10 @@ type LiveHeadInput = {
   readonly ampel?: Conditions | null;
 };
 
-/** The main app's `motorwayCountsText`: "2 Sperrungen · 1 Stau · 4 Baustellen", the warnings only when there are some. */
-function liveCountsText(lang: Lang, c: { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number }): string {
+/** The main app's `motorwayCountsText`: "2 Sperrungen · 1 Stau · 4 Baustellen", the warnings only when there are some; no zero with a source missing (`gap`). */
+function liveCountsText(lang: Lang, c: { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number }, gap = false): string {
   const n = BLOCKS_COPY[lang].mw.page.n;
-  return [plural(lang, n.closures, c.closures), plural(lang, n.jams, c.jams), ...(c.warnings > 0 ? [plural(lang, n.warnings, c.warnings)] : []), plural(lang, n.roadworks, c.roadworks)].join(" · ");
+  return (["closures", "jams", "warnings", "roadworks"] as const).filter((k) => c[k] > 0 || (k !== "warnings" && !gap)).map((k) => plural(lang, n[k], c[k])).join(" · ");
 }
 
 /** A copy line with one slot `{key}` filled by markup (a name), the rest escaped as text. */
@@ -1011,7 +1031,7 @@ function withSlots(text: string, vars: Readonly<Record<string, string | number>>
 export function liveHeadLine(lang: Lang, d: Conditions, cond: BlockRead, now: Date): string {
   const w = d.roadWide;
   if (w === null) return "";
-  const head = `<p class="motorway__counts"><strong>${esc(liveCountsText(lang, w))}</strong> ${freshHtml(lang, cond, now)}</p>`;
+  const head = `<p class="motorway__counts"><strong>${esc(liveCountsText(lang, w, lacksSources(cond)))}</strong> ${freshHtml(lang, cond, now)}</p>`;
   const byCard = { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
   for (const s of d.situations) {
     const k = SITUATION_CARD(s);
@@ -1019,11 +1039,11 @@ export function liveHeadLine(lang: Lang, d: Conditions, cond: BlockRead, now: Da
   }
   const whole = byCard.closures === w.closures && byCard.jams === w.jams && byCard.roadworks === w.roadworks;
   const dirOf = (s: Situation): string | null => (s.directionText === null || s.directionText.trim() === "" ? null : s.directionText.trim());
-  return head + (whole ? byDirectionHtml(lang, d, dirOf) : "") + nextClosureHtml(lang, d, now) + (byCard.jams > 0 && byCard.jams === w.jams ? jamTotalsHtml(lang, d, dirOf) : "");
+  return head + (whole ? byDirectionHtml(lang, d, dirOf, lacksSources(cond)) : "") + nextClosureHtml(lang, d, now) + (byCard.jams > 0 && byCard.jams === w.jams ? jamTotalsHtml(lang, d, dirOf) : "");
 }
 
 /** The counts per direction (the digest's `headerHtml`): only when two directions or more hold something. */
-function byDirectionHtml(lang: Lang, d: Conditions, dirOf: (s: Situation) => string | null): string {
+function byDirectionHtml(lang: Lang, d: Conditions, dirOf: (s: Situation) => string | null, gap: boolean): string {
   const c = BLOCKS_COPY[lang].mw.page;
   const by = new Map<string | null, { closures: number; jams: number; roadworks: number }>();
   for (const s of d.situations) {
@@ -1036,24 +1056,27 @@ function byDirectionHtml(lang: Lang, d: Conditions, dirOf: (s: Situation) => str
   }
   const rows = [...by].filter(([, e]) => e.closures + e.jams + e.roadworks > 0);
   if (rows.length < 2) return "";
-  const lis = rows.map(([dir, e]) => `<li>${withHtml(c.direction, { counts: liveCountsText(lang, { ...e, warnings: 0 }) }, "dir", dir === null ? esc(c.noDirection) : nameHtml(dir))}</li>`);
+  const lis = rows.map(([dir, e]) => `<li>${withHtml(c.direction, { counts: liveCountsText(lang, { ...e, warnings: 0 }, gap) }, "dir", dir === null ? esc(c.noDirection) : nameHtml(dir))}</li>`);
   return `<h3 class="motorway__h">${esc(c.byDirection)}</h3><ul class="motorway__dirs">${lis.join("")}</ul>`;
 }
+
+/** When a planned closure begins: the phase's own start where the answer states one. */
+const beginOf = (x: RoadStatusItem): number => phaseOf(x)?.from.getTime() ?? Date.parse(x.from ?? "");
 
 /** The next planned full closure that has not begun: its lead and direction as the planned card names them, its start. */
 function nextClosureHtml(lang: Lang, d: Conditions, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.page;
   let next: RoadStatusItem | null = null;
   for (const x of d.roadStatus?.items ?? []) {
-    const t = x.status === "planned" && x.from !== null ? Date.parse(x.from) : Number.NaN;
-    if (Number.isFinite(t) && t >= now.getTime() && (next === null || t < Date.parse(next.from ?? ""))) next = x;
+    const t = x.status === "planned" ? beginOf(x) : Number.NaN;
+    if (Number.isFinite(t) && t >= now.getTime() && (next === null || t < beginOf(next))) next = x;
   }
   if (next === null) return "";
   // the closure named as its entry names it (#449): its stretch and direction in the page's words, never the German title
   const s = plannedSituation(next, 0);
   const sub = (next.subtitle ?? "").trim();
   const where = s.position?.junctionFrom == null ? [plannedWhat(lang, next), ...(sub === "" ? [] : [nameHtml(sub)])].join(" · ") : [whereHtml(lang, s), directionHtml(lang, s)].filter((x) => x !== "").join(" · ");
-  return `<p class="motorway__next">${withHtml(c.nextClosure, { t: berlinWhen(lang, new Date(next.from ?? ""), now) }, "where", where)}</p>`;
+  return `<p class="motorway__next">${withHtml(c.nextClosure, { t: berlinWhen(lang, new Date(beginOf(next)), now) }, "where", where)}</p>`;
 }
 
 /** The jams' delay per named direction (the digest's `jamTotalsHtml`). */
@@ -1114,12 +1137,15 @@ function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
   // quiet is the ROAD's (0.11.7's `live.state`): a chosen stretch with nothing on it still has the road-wide counts line,
   // which no stretch splits; only a road with nothing reported anywhere says the quiet line
   const w = d.roadWide;
+  const gap = lacksSources(cond);
   const quiet = d.situations.length === 0 && (w === null || w.closures + w.jams + w.warnings + w.roadworks === 0);
   return (
     ampelHtml(lang, road, i.ampel ?? d, cond, now, scope) +
     head +
     (quiet ? "" : liveHeadLine(lang, d, cond, now)) +
-    (quiet ? `<p class="motorway__quiet">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
+    (quiet && !gap ? `<p class="motorway__quiet">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
+    // a source that did not answer is said, and nothing here then says that there is no closure
+    (gap ? `<p class="motorway__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "") +
     // the measured state of the whole road, under the counts (0.11.7's place for it), a quiet road's too
     measuredHtml(lang, measuredOf(cond.data), now) +
     (exit === null ? timelineHtml(lang, timeline?.data) : "")
@@ -1437,7 +1463,8 @@ function pageHtml(p: PageParts, rows: Conditions): string {
   const words = BLOCKS_COPY[lang].mw;
   const stand = fill(words.page.stand, { t: berlinWhen(lang, atOf(cond), now) });
   const countsLine = countsText(lang, d);
-  const lead = pageLead(words, road, exit, countsLine, stand, cond.stale);
+  // nothing counted while a source is missing is no quiet road: the lead then states no count
+  const lead = pageLead(words, road, exit, countsLine, stand, cond.stale || (countsLine === null && lacksSources(cond)));
   const junctionHref: JunctionHref = (name, no) => {
     const j = junctionOfName(junctions, name, no);
     return j === null ? null : motorwayExitPath(lang, road, junctionSlug(j));

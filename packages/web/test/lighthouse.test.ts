@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { HOME_REFRESH_CONTENT, HOME_REFRESH_S, HOME_REFRESH_URL, LIVE_LANGS } from "../src/site/pages.js";
 import { autoReloadScript, homeReload } from "../src/lib/auto-reload.js";
-import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, attemptScores, incompleteReason, judge, CHROME_FLAGS, chromeLaunch, lighthouseConfig, measureOnce, median, runWith, type Launch, type Scores } from "../scripts/lighthouse.js";
+import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, attemptScores, metricsLine, incompleteReason, judge, CHROME_FLAGS, chromeLaunch, lighthouseConfig, measureOnce, median, runWith, type Launch, type Scores } from "../scripts/lighthouse.js";
 
 const ok: Scores = { performance: 98, accessibility: 100, seo: 100, "best-practices": 100 };
 const runsOf = (s: Scores): Scores[] => Array.from({ length: RUNS }, () => s);
@@ -180,5 +180,10 @@ describe("one Lighthouse attempt, as the gate's loop reads it", () => {
     const r = run({ lhr: { categories: scored } });
     expect(r.lines).toEqual([]);
     expect(r.s).toEqual({ performance: 99, accessibility: 100, seo: 100, "best-practices": 100 });
+  });
+  it("says what a run under 100 is made of, and nothing of a full one", () => {
+    const audits = { "first-contentful-paint": { numericValue: 1200.4 }, "largest-contentful-paint": { numericValue: 2400 }, "speed-index": { numericValue: 1300 }, "total-blocking-time": { numericValue: 210 }, "cumulative-layout-shift": { numericValue: 0.0123 } };
+    expect(metricsLine("/de", 2, 94, audits)).toBe("  (/de: attempt 2 perf 94 — FCP 1200 ms, LCP 2400 ms, SI 1300 ms, TBT 210 ms, CLS 0.012, main thread ? ms)");
+    expect(metricsLine("/de", 2, 100, audits)).toBeNull();
   });
 });

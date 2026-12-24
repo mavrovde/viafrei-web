@@ -48,8 +48,22 @@ function fillHtml(template: string, slots: Readonly<Record<string, string>>, var
 
 /** The events each direction of an exit lists (today's `EXIT_WAYS_LIST_MAX`); the rest link to "reported now". */
 export const EXIT_WAYS_LIST_MAX = 3;
-/** The camera list's family: the one register of traffic cameras the answer holds (Hamburg's). */
-const CAMERA_FAMILY = "hh_verkehrskameras";
+
+/** The camera list the API has held so far: while it names no source on a camera, a credited one is this list. */
+const FIRST_CAMERA_LIST = "hh_verkehrskameras";
+/**
+ * The sources of the cameras listed: those the rows name; where none does, the first camera list when the answer
+ * credits it, else every line of the answer that no other part of it names (one line too many rather than cameras
+ * without their credit).
+ */
+function cameraFamilies(r: BlockRead, items: readonly Record<string, unknown>[]): ReadonlySet<string> {
+  const named = items.flatMap((x) => str(x["sourceFamily"]) ?? []);
+  if (named.length > 0) return new Set(named);
+  const all = r.meta.attribution.map((a) => a.family);
+  if (all.includes(FIRST_CAMERA_LIST)) return new Set([FIRST_CAMERA_LIST]);
+  const elsewhere = JSON.stringify(r.data);
+  return new Set(all.filter((f) => !elsewhere.includes(`"${f}"`)));
+}
 
 /** A junction as the along answer places a row at it. */
 type AlongJunction = { readonly id: string; readonly name: string; readonly number: string | null; readonly state: string | null };
@@ -492,7 +506,7 @@ export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string 
   // the portal's and the control centre's own names stay as their publisher writes them (#449): never translated
   const named = (t: string): string => (lang === "de" ? esc(t) : esc(t).replace(/Verkehrsportal Hamburg|Verkehrsleitzentrale/gu, (m) => `<span translate="no">${m}</span>`));
   const link = viewOn === null ? "" : `<a href="${esc(viewOn)}" rel="noopener noreferrer nofollow">${named(c.cameras.viewOn)}</a>. `;
-  return cardHtml(lang, "cameras", c.cards.kind.cameras, rows.length, freshHtml(lang, r, now), listHtml(rows) + `<p class="motorway__note">${link}${named(c.cameras.caveat)}</p>` + creditsFor(lang, r, new Set([CAMERA_FAMILY])));
+  return cardHtml(lang, "cameras", c.cards.kind.cameras, rows.length, freshHtml(lang, r, now), listHtml(rows) + `<p class="motorway__note">${link}${named(c.cameras.caveat)}</p>` + creditsFor(lang, r, cameraFamilies(r, items)));
 }
 
 /** Every card the along answer gives, in today's order: messages, bridges, detours, borders, then the lorry networks; the cameras stand with the layers. */

@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "description": "ViaFrei, the German Real-Time Mobility Context Platform for AI: the viafrei.de site shell (Astro SSR with Svelte islands). Reads no database: everything it shows comes from viafrei-api.",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
