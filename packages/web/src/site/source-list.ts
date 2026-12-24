@@ -221,8 +221,6 @@ export const listedSources = (): readonly ListedSource[] => current().list.sourc
 export const hiddenSources = (): readonly string[] => current().list.hidden;
 /** Whether the API lists a family and says that its data is shown (`shown`); false while it says neither. */
 export const isShownSource = (family: string): boolean => rows?.some((r) => r.credit.id === family && r.shown === true) ?? false;
-/** How many notes (conditions and purposes) the API's list states for a family; null while it does not list it. */
-export const legalNotesOf = (family: string): number | null => rows?.find((r) => r.credit.id === family)?.facts.notes.de.length ?? null;
 /** Every credit line now, in the list's order. */
 export const sourceCredits = (): readonly SourceCredit[] => current().credits;
 /** The credit line of a source id, or undefined. */
