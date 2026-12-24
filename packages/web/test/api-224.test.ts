@@ -160,8 +160,11 @@ describe("the cycle network near a place", () => {
   });
   it("names a route once, by its nearest section, and every junction", () => {
     const two = [{ name: "Route 1", distanceM: 300 }, { name: "Route 1", distanceM: 120 }, { name: "Route 2", distanceM: 400 }];
-    expect(rows(roadContextHtml("de", near("cycle_route", two), NOW))).toEqual([expect.stringMatching(/^Route 1 · 100 m/u), expect.stringMatching(/^Route 2.*400/u)]);
+    expect(rows(roadContextHtml("de", near("cycle_route", two), NOW))).toEqual([expect.stringMatching(/^Route 1 \(2×\) · 100 m/u), expect.stringMatching(/^Route 2.*400/u)]);
     expect(rows(roadContextHtml("de", near("cycle_junction", two), NOW))).toHaveLength(3);
+    // a path is named by its type: two of one name are two paths, and neither vanishes
+    const paths = rows(roadContextHtml("de", near("cycle_path", [{ name: "Einrichtungsradweg", distanceM: 100 }, { name: "Einrichtungsradweg", distanceM: 300 }]), NOW));
+    expect(paths).toEqual([expect.stringMatching(/^Einrichtungsradweg · 100 m/u), expect.stringMatching(/^Einrichtungsradweg · 300 m/u)]);
     // two ways of one network: told apart by the publisher's German words, which stand on the German page alone
     const ways = near("cycle_route", [{ name: "Netz", detail: "Radfahrstreifen" }, { name: "Netz", detail: "Waldweg" }]);
     expect(rows(roadContextHtml("de", ways, NOW))).toHaveLength(2);
