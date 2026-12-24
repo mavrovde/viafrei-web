@@ -1549,6 +1549,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
   .pcard__more--ph { display: block; }
   .pcard__phonly { display: inline; }
   .pcard__wideonly { display: none; }
+  :has(+ .pcard__more:not([open])) > table > tbody > .pcard__ph,
   :has(+ .pcard__more:not([open])):not(:has(> .pcard__ph:target, > .pcard__ph :target), .pcard:has(:is(.amchips, .nbchips) :checked) *) > .pcard__ph { display: none; }
 }
 /* #1061: one road event as a driver reads it (cards/shared/entry-html.ts), and the pager's end line */
