@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn, type ApiStandIn } from "../e2e/api-stand-in.js";
 import { WORLD_REQUESTS } from "../e2e/api-world.js";
+import { liveFamily } from "../e2e/api-world-facts.js";
 import { MOTORWAY_PROFILE_CARDS, setMotorwayScale } from "../e2e/api-world-motorway.js";
 import { FUEL_BOARD_PER_LAND } from "../src/blocks/fuel-board.js";
 import { violationsOf, type Schema } from "./schema-violations.js";
@@ -46,6 +47,42 @@ describe("the browser suites' world answers in the contract's shape", () => {
     if (only !== null) expect(field, `${template}'s data has ${only}`).toBeDefined();
     const found = only === null ? violations(body, schema!) : violations(body.data[only], field!, `$.data.${only}`);
     expect(found, found.join("\n")).toEqual([]);
+  });
+  const whole = async (url: string, template: string): Promise<{ readonly found: readonly string[]; readonly data: unknown; readonly meta: Readonly<Record<string, unknown>> }> => {
+    const body = (await (await fetch(api.url + url)).json()) as { readonly data: unknown; readonly meta: Readonly<Record<string, unknown>> };
+    return { found: violations(body, spec.paths[template]!.get!.responses["200"]!.content!["application/json"]!.schema!), data: body.data, meta: body.meta };
+  };
+  it.each(["de", "en"])("the source list, whole, with the legal details of every row (%s)", async (lang) => {
+    const { found, data } = await whole(`/v1/sources?lang=${lang}`, "/v1/sources");
+    expect(found, found.slice(0, 20).join("\n")).toEqual([]);
+    const rows = data as { readonly family: string; readonly conditions: readonly { readonly kind: string; readonly textLanguage: string | null }[]; readonly usage: Readonly<Record<string, unknown>> }[];
+    expect(rows.length).toBeGreaterThan(300);
+    const by = (f: string) => rows.find((r) => r.family === f)!;
+    expect(by("autobahn").usage).toMatchObject({ role: "sweep", scope: "national", precedence: 0, motorwayOperator: true, plannedOnly: false });
+    expect(by("traffic_berlin").usage).toMatchObject({ role: "source", scope: "land", precedence: 1000 });
+    expect(by("roadworks_akd").usage).toMatchObject({ plannedOnly: true, motorwayOperator: false });
+    // a source's notes are stated in both languages of the API, whichever is asked
+    expect(new Set(by("dwd_road_catalogue").conditions.map((c) => c.textLanguage))).toEqual(new Set(["de", "en"]));
+  });
+  it("a Land's road rows state how far their source reaches; what the recorded rows lack since earlier releases is known", async () => {
+    const { found, data } = await whole("/v1/states/05/road-conditions?lang=de", "/v1/states/{state}/road-conditions");
+    // fields the contract took before 2.24.0 and the recording of an older API does not hold
+    const OLDER = ["headlineBy", "jamEnd", "town", "autobahnList", "state", "notesByFamily"];
+    expect(found.filter((x) => !OLDER.some((k) => x.endsWith(`.${k}: required, absent`)))).toEqual([]);
+    const rows = (data as { readonly situations: readonly Readonly<Record<string, unknown>>[] }).situations;
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows.filter((x) => x["sourceFamily"] === "autobahn")) expect(r).toMatchObject({ scope: "national", precedence: 0, motorwayOperator: true, plannedOnly: false });
+  });
+  it("the country's summary, whose facilities are counts and no units", async () => {
+    expect((await whole("/v1/germany", "/v1/germany")).found.filter((x) => x.includes("facilities"))).toEqual([]);
+  });
+  it("a live charging site credits the source of its own state and no other site's; one without a live state none", async () => {
+    const { data, meta } = await whole("/v1/charging-options?at=50.93333,6.95&radius_m=5000&limit=5", "/v1/charging-options");
+    const also = Object.fromEntries((data as { sourceFamily: string; alsoFamilies: string[] }[]).map((x) => [x.sourceFamily, x.alsoFamilies]));
+    expect(also).toEqual({ afir_chargecloud_stat: ["afir_chargecloud_dyn"], bnetza_lsr: [], afir_enbw_stat: ["afir_enbw_dyn"] });
+    expect((meta["attribution"] as { family: string }[]).map((a) => a.family)).toEqual(expect.arrayContaining(["afir_chargecloud_dyn", "afir_enbw_dyn"]));
+    expect(liveFamily("afir_chargecloud_stat", ["afir_enbw_dyn", "ocpdb_chargecloud_dyn"])).toBe("ocpdb_chargecloud_dyn");
+    expect(liveFamily("bnetza_lsr", ["afir_enbw_dyn"])).toBeUndefined();
   });
   it("the validator refuses what breaks a schema (it is no pass-through)", () => {
     const s = { type: "object", additionalProperties: false, required: ["a"], properties: { a: { type: "integer", format: "int64", minimum: 1 }, b: { type: ["string", "null"], format: "date-time" } } };

@@ -26,11 +26,11 @@
  */
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
-import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, SPEC, createApiMock } from "../test/api-mock.js";
+import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
 import { fullFuelBoard, worldAnswer } from "./api-world.js";
 import { withCityCards, type CityMode } from "./api-world-city.js";
 import { equalOver } from "./api-world-equal.js";
-import { withSourceFacts } from "./api-world-facts.js";
+import { withLegalDetails, withSourceFacts } from "./api-world-facts.js";
 import { inGerman } from "./api-world-german.js";
 import { setMotorwayScale } from "./api-world-motorway.js";
 import { attributionOf, recordedLicenceUrl, servedCredits, withRouteColours } from "./api-world-station.js";
@@ -214,10 +214,6 @@ function withRecordedLicences(body: Envelope): Envelope {
   return { ...body, meta: { ...meta, ...("attribution" in meta ? { attribution: fix(meta["attribution"]) } : {}), ...("credits" in meta ? { credits: fix(meta["credits"]) } : {}) } };
 }
 
-/** A road situation: an object that holds all the contract's `RoadSituation` requires but the facts of its source. */
-const SITUATION_KEYS = ((SPEC.components?.schemas?.["RoadSituation"] as { readonly required?: readonly string[] } | undefined)?.required ?? []).filter((k) => !["scope", "precedence", "motorwayOperator", "plannedOnly"].includes(k));
-const isSituation = (o: Record<string, unknown>): boolean => SITUATION_KEYS.length > 0 && SITUATION_KEYS.every((k) => k in o);
-
 const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
 
 export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp; readonly nowUnanswered?: readonly string[]; readonly equalData?: boolean; readonly fuelBoard?: "full"; readonly sid?: { mode: SidMode; readonly place?: boolean }; readonly city?: { mode: CityMode; clock?: number } } = {}): Promise<ApiStandIn> {
@@ -306,12 +302,13 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           const credits = body.meta?.["attribution"];
           const credited = Array.isArray(credits) ? { ...body, meta: { ...body.meta, attribution: servedCredits(credits) } } : body;
           // a German read: the API's own notes in German, as the contract's `lang` says (the recordings are English)
-          const german = url.searchParams.get("lang") === "de" ? inGerman(credited) : credited;
+          const detailed = pathname === "/v1/sources" ? withLegalDetails(credited) : credited;
+          const german = url.searchParams.get("lang") === "de" ? inGerman(detailed) : detailed;
           // `nowUnanswered`: the home's topics the API could not read this time (a failed read: `unavailable`, no figures)
           const served = pathname === "/v1/germany/now" && o.nowUnanswered !== undefined ? withUnanswered(german, o.nowUnanswered) : german;
           res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" });
           // and a recorded line (in `meta.attribution` and `meta.credits`) carries its recorded licence address
-          res.end(JSON.stringify(withSourceFacts(withRecordedLicences(served), isSituation)));
+          res.end(JSON.stringify(withSourceFacts(withRecordedLicences(served))));
         },
         () => res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 })),
       );
