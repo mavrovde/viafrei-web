@@ -49,14 +49,17 @@ export function parkingTimesOf(code: unknown): readonly ParkingWindow[] | "unrea
   return out.length === 0 ? null : out;
 }
 
-/** An on-street bay row: its rules with their times, the maximum stay in minutes, the vehicles (null = any), its bays inside the radius. */
+/**
+ * An on-street bay row: its rules with their times, the maximum stay in minutes, the vehicles (null = any), its bays inside
+ * the radius. A rule or a vehicle this site has no word for is said as unresolved, so that no bay looks freer than its source says.
+ */
 export function streetParkingFactsOf(variant: string | null, facts: Facts, partsInside: number | null): {
   readonly rules: readonly { readonly rule: StreetParkingRule; readonly times: readonly ParkingWindow[] | "unreadable" | null }[];
   readonly maxMinutes: number | null;
   readonly vehicles: readonly ("cars" | "motorcycles" | "buses")[] | null;
   readonly bays: number;
 } {
-  const rule = (v: unknown): StreetParkingRule | null => (typeof v === "string" && (STREET_PARKING_RULES as readonly string[]).includes(v) ? (v as StreetParkingRule) : null);
+  const rule = (v: unknown): StreetParkingRule | null => (typeof v !== "string" || v.trim() === "" ? null : (STREET_PARKING_RULES as readonly string[]).includes(v) ? (v as StreetParkingRule) : "unresolved");
   const rules: { rule: StreetParkingRule; times: readonly ParkingWindow[] | "unreadable" | null }[] = [];
   const first = rule(variant);
   if (first !== null) rules.push({ rule: first, times: parkingTimesOf(facts["when_1"]) });
@@ -66,8 +69,10 @@ export function streetParkingFactsOf(variant: string | null, facts: Facts, parts
   }
   const m = facts["max_minutes"];
   const v = facts["vehicles"];
-  const vehicles = typeof v === "string" && v !== "" ? v.split(",").filter((x): x is "cars" | "motorcycles" | "buses" => x === "cars" || x === "motorcycles" || x === "buses") : null;
-  return { rules, maxMinutes: typeof m === "number" && Number.isInteger(m) && m > 0 ? m : null, vehicles: vehicles === null || vehicles.length === 0 ? null : vehicles, bays: partsInside ?? 1 };
+  const stated = typeof v === "string" ? v.split(",").map((x) => x.trim()).filter((x) => x !== "") : [];
+  const vehicles = stated.filter((x): x is "cars" | "motorcycles" | "buses" => x === "cars" || x === "motorcycles" || x === "buses");
+  if (vehicles.length < stated.length && !rules.some((r) => r.rule === "unresolved" && r.times === null)) rules.push({ rule: "unresolved", times: null });
+  return { rules, maxMinutes: typeof m === "number" && Number.isInteger(m) && m > 0 ? m : null, vehicles: vehicles.length === 0 ? null : vehicles, bays: partsInside ?? 1 };
 }
 
 /** A rule's windows in a language's day words ("Mo–Fr 08:00–18:00, Sa 08:00–12:00"), the times as the publisher states them. */

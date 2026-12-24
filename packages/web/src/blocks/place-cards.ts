@@ -74,6 +74,7 @@ import { placeMapHtml, roadMark, svgNameHtml, type PlaceMapMark } from "./place-
 import { placeLorry, type PlaceLorry } from "./place-lorry.js";
 import { sharingHtml } from "./place-sharing.js";
 import { statingFamilies } from "./road-statements.js";
+import { quoteHtml } from "./context-block.js";
 import { cityTrafficHtml } from "./city-traffic.js";
 import { roadContextHtml } from "./road-context.js";
 import { coachesHtml } from "./coach-departures.js";
@@ -1427,8 +1428,8 @@ function prRow(lang: Lang, x: Readonly<Record<string, unknown>>): string {
  * The city's coach places and on-street bays around the point (`meta.around.roadContext`), as today's city parking card
  * writes them (`roadContextHtml`, the two parking kinds): one block per kind in the answer's order, its head, each entry
  * with its name, the words of its facts and its distance, then the closing words (for the bays the count in the radius,
- * that no occupancy is published, and the signs on site bind); then the entries' own credit. Never one of the car parks
- * and never "free". The city's German remark is quoted on the German page only.
+ * that a line is not its whole street and the API holds back bays with a ban first, that no occupancy is published, and the signs on site bind); then the entries' own credit. Never one of the car parks
+ * and never "free". The city's German remark (fees, hours, longest stay) is quoted on every page, marked German.
  */
 function parkingContextHtml(lang: Lang, r: BlockRead): string {
   const items = arr(r.meta.around?.["roadContext"]).filter(isObj);
@@ -1437,25 +1438,25 @@ function parkingContextHtml(lang: Lang, r: BlockRead): string {
   const c = BLOCKS_COPY[lang].place.rc;
   const fmt = (n: number): string => numberFormat(lang).format(n);
   const cap = (t: string): string => t.charAt(0).toLocaleUpperCase(lang) + t.slice(1);
-  const words = (k: "coach_parking" | "street_parking", i: Readonly<Record<string, unknown>>): string => {
+  const wordsHtml = (k: "coach_parking" | "street_parking", i: Readonly<Record<string, unknown>>): string => {
     const facts = isObj(i["facts"]) ? i["facts"] : {};
     const variant = str(i["variant"]);
     if (k === "coach_parking") {
       const f = coachParkingFactsOf(str(i["detail"]), facts);
       return [
-        c.coach.variant[variant === "stop_only" ? "stop_only" : "parking"],
-        ...(f.coaches === null ? [] : [pluralWith(lang, c.coach.coaches, f.coaches, { n: fmt(f.coaches) })]),
-        ...(lang === "de" && f.remark !== null ? [`laut Stadt: „${f.remark}“`] : []),
+        esc(c.coach.variant[variant === "stop_only" ? "stop_only" : "parking"]),
+        ...(f.coaches === null ? [] : [esc(pluralWith(lang, c.coach.coaches, f.coaches, { n: fmt(f.coaches) }))]),
+        ...(f.remark === null ? [] : [quoteHtml(lang, "laut Stadt", f.remark)]),
       ].join("; ");
     }
     const sp = c.streetParking;
     const f = streetParkingFactsOf(variant, facts, num(i["partsInside"]));
-    return [
+    return esc([
       ...f.rules.map((x) => (x.times === null ? sp.rule[x.rule] : `${sp.rule[x.rule]} ${x.times === "unreadable" ? `(${sp.unreadable})` : parkingTimesText(x.times, sp.days)}`)),
       ...(f.maxMinutes === null ? [] : [fill(sp.maxStay, { min: fmt(f.maxMinutes) })]),
       ...(f.vehicles === null ? [] : [f.vehicles.map((v) => sp.vehicles[v]).join(", ")]),
       pluralWith(lang, sp.bays, f.bays, { n: fmt(f.bays) }),
-    ].join("; ");
+    ].join("; "));
   };
   const blocks = kinds.map((k) => {
     const mine = items.filter((i) => i["kind"] === k);
@@ -1463,14 +1464,14 @@ function parkingContextHtml(lang: Lang, r: BlockRead): string {
       const name = str(i["name"]);
       const m = num(i["distanceM"]);
       const q = pointAt(i);
-      return `<li>${name === null ? "" : `${nameHtml(name)} `}(${esc(words(k, i))})${m === null ? "" : ` · ${esc(distanceText(lang, m))}`}${mapPart(lang, q?.lat, q?.lon)}</li>`;
+      return `<li>${name === null ? "" : `${nameHtml(name)} `}(${wordsHtml(k, i)})${m === null ? "" : ` · ${esc(distanceText(lang, m))}`}${mapPart(lang, q?.lat, q?.lon)}</li>`;
     });
     const total = num(mine.map((i) => i["kindTotal"])[0]);
     const sp = c.streetParking;
     const note =
       k === "coach_parking"
         ? `${cap(c.coach.onSite)}.`
-        : `${total === null ? "" : `${cap(pluralWith(lang, sp.inRadius, total, { n: fmt(total), m: fmt(STREET_BAYS_RADIUS_M) }))}. `}${cap(sp.noOccupancy)}. ${cap(sp.onSite)}.`;
+        : `${total === null ? "" : `${cap(pluralWith(lang, sp.inRadius, total, { n: fmt(total), m: fmt(STREET_BAYS_RADIUS_M) }))}. `}${cap(sp.partial)}. ${cap(sp.noOccupancy)}. ${cap(sp.onSite)}.`;
     return `<div><p class="pcard__subhead">${esc(c.head[k])}</p>${list(rows, k)}<p class="tile__note">${esc(note)}</p></div>`;
   });
   const families = new Set(items.map((i) => str(i["sourceFamily"])).filter((f): f is string => f !== null));

@@ -1535,6 +1535,7 @@
           "buses": "autobusai"
         },
         "unreadable": "laikas neįskaitomas",
+        "partial": "kiekviena eilutė galioja tik daliai savo gatvės vietų, kitoms gali galioti griežtesnės taisyklės; vietos, kuriose pirmiausia galioja draudimas ar ribojimas sustoti arba taisyklė neaiški, nenurodytos",
         "noOccupancy": "miestas užimtumo neskelbia — ar vieta laisva, nežinoma",
         "onSite": "galioja ženklai vietoje"
       }

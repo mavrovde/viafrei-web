@@ -1535,6 +1535,7 @@
           "buses": "autobusy"
         },
         "unreadable": "časy nečitateľné",
+        "partial": "každý riadok platí len pre časť miest vo svojej ulici, pre iné môžu platiť prísnejšie pravidlá; miesta, kde platí predovšetkým zákaz zastavenia alebo státia alebo je pravidlo nevyjasnené, nie sú uvedené",
         "noOccupancy": "mesto nezverejňuje obsadenosť – či je miesto voľné, nie je známe",
         "onSite": "platí značenie na mieste"
       }

@@ -326,12 +326,12 @@ describe("the city's coach places and on-street bays: today's blocks of the city
     const [coachList, bayList] = all(card, "ul.pcard__list");
     expect(all(coachList!, "li").map(core)).toEqual(["Breslauer Platz (zum Parken; 4 Busse; laut Stadt: „Nur werktags“) · 500 m", "(nur zum Halten (Ein- und Aussteigen))", "Am Zoo (zum Parken; 1 Bus) · 800 m"]);
     expect(all(bayList!, "li").map(core)).toEqual([
-      "Komödienstraße (mit Parkschein Mo–Sa 08:00–18:00; mit Parkscheibe (Zeiten nicht lesbar); höchstens 120 min; Pkw; 3 Stellplätze) · 150 m",
-      "Tunisstraße (für Schwerbehinderte (Ausweis) Mo–Fr 08:00–18:00, Sa 08:30–12:00; ohne Bewirtschaftung; 1 Stellplatz) · 200 m",
+      "Komödienstraße (mit Parkschein Mo–Sa 08:00–18:00; mit Parkscheibe (Zeiten nicht lesbar); Regel ungeklärt; höchstens 120 min; Pkw; 3 Stellplätze) · 150 m",
+      "Tunisstraße (Regel ungeklärt; für Schwerbehinderte (Ausweis) Mo–Fr 08:00–18:00, Sa 08:30–12:00; ohne Bewirtschaftung; 1 Stellplatz) · 200 m",
     ]);
     expect(all(card, "p.tile__note").map(text)).toEqual([
       "Es gilt die Beschilderung vor Ort.",
-      "7 Stellplätze im Umkreis von 300 m. Die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt. Es gilt die Beschilderung vor Ort.",
+      "7 Stellplätze im Umkreis von 300 m. Jede Zeile gilt nur für einen Teil der Stellplätze ihrer Straße, andere können strengere Regeln haben; Stellplätze, an denen zuerst ein Haltverbot gilt oder die Regel ungeklärt ist, sind nicht aufgeführt. Die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt. Es gilt die Beschilderung vor Ort.",
     ]);
     const credits = card.slice(card.indexOf(c.head.coach_parking));
     expect(credits).toContain("Stadt Köln: koeln_coaches");
@@ -341,12 +341,30 @@ describe("the city's coach places and on-street bays: today's blocks of the city
     expect(card).not.toContain("frei ·");
   });
 
-  it("a translated page quotes no German remark and agrees the count with its plural rules; a bay kind without its total says no count", () => {
-    const ru = cardIn(renderPlaceCards("ru", { ...none, parking: parking([item({ facts: { coaches: 2 }, detail: "Nur werktags" })]) }, { label: "Köln", slug: "koeln", now: NOW }), "parking");
-    expect(core(all(ru, "ul.pcard__list li")[0]!)).toBe(`Platz (${BLOCKS_COPY.ru.place.rc.coach.variant.parking}; 2 автобуса) · 500 m`);
-    expect(ru).not.toContain("Nur werktags");
+  it("a street's second and third rules, their times, the stay and the vehicles stand in every language", () => {
+    const full = { ...bays[0]!, facts: { when_1: "16:8_18", rule_2: "disc", when_2: "6:8_12", rule_3: "no_stopping", when_3: "15:6_8", max_minutes: 120, vehicles: "cars,buses" } };
+    for (const lang of ["de", "en", "tr"] as const) {
+      const sp = BLOCKS_COPY[lang].place.rc.streetParking;
+      const row = core(all(cardIn(renderPlaceCards(lang, { ...none, parking: parking([full]) }, { label: "Köln", slug: "koeln", now: NOW }), "parking"), "ul.pcard__list li")[0]!);
+      expect(row, lang).toContain(`(${sp.rule.ticket} ${sp.days.mon_sat} 08:00–18:00; ${sp.rule.disc} ${sp.days.sat} 08:00–12:00; ${sp.rule.no_stopping} ${sp.days.mon_fri} 06:00–08:00; ${sp.maxStay.replace("{min}", "120")}; ${sp.vehicles.cars}, ${sp.vehicles.buses}; `);
+    }
+  });
+
+  it("a rule or a vehicle the site has no word for is unresolved, never left out; the same once", () => {
+    const rulesOf = (variant: string | null, facts: Record<string, unknown>) => streetParkingFactsOf(variant, facts, 1).rules.map((x) => x.rule);
+    expect(rulesOf("unmanaged", { rule_2: "new_ban" })).toEqual(["unmanaged", "unresolved"]);
+    expect(rulesOf("unmanaged", { vehicles: "trucks" })).toEqual(["unmanaged", "unresolved"]);
+    expect(rulesOf("new_ban", { vehicles: "trucks" })).toEqual(["unresolved"]);
+  });
+
+  it("a translated page quotes the city's remark marked German and agrees the count with its plural rules; a bay kind without its total says no count", () => {
+    const ru = cardIn(renderPlaceCards("ru", { ...none, parking: parking([item({ facts: { coaches: 2 }, detail: "Nur werktags <b>" })]) }, { label: "Köln", slug: "koeln", now: NOW }), "parking");
+    expect(core(all(ru, "ul.pcard__list li")[0]!)).toBe(`Platz (${BLOCKS_COPY.ru.place.rc.coach.variant.parking}; 2 автобуса; текст издателя, на немецком: Nur werktags <b>) · 500 m`);
+    expect(all(ru, "ul.pcard__list q").map((q) => [q.attrs["lang"], text(q)])).toEqual([["de", "Nur werktags <b>"]]);
+    const en = cardIn(renderPlaceCards("en", { ...none, parking: parking([item({ detail: "Nur werktags" })]) }, { label: "Köln", slug: "koeln", now: NOW }), "parking");
+    expect(core(all(en, "ul.pcard__list li")[0]!)).toContain("(for parking; the publisher's wording, in German: Nur werktags)");
     const noTotal = cardIn(pageOf({ parking: parking([{ ...bays[1]!, kindTotal: null }]) }), "parking");
-    expect(text(all(noTotal, "p.tile__note")[0]!)).toBe("Die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt. Es gilt die Beschilderung vor Ort.");
+    expect(text(all(noTotal, "p.tile__note")[0]!)).toBe("Jede Zeile gilt nur für einen Teil der Stellplätze ihrer Straße, andere können strengere Regeln haben; Stellplätze, an denen zuerst ein Haltverbot gilt oder die Regel ungeklärt ist, sind nicht aufgeführt. Die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt. Es gilt die Beschilderung vor Ort.");
   });
 
   it("none around, none read, or the lorry card: no block; the car parks keep their own list above", () => {

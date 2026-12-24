@@ -1449,6 +1449,7 @@
           "buses": "Busse"
         },
         "unreadable": "Zeiten nicht lesbar",
+        "partial": "jede Zeile gilt nur für einen Teil der Stellplätze ihrer Straße, andere können strengere Regeln haben; Stellplätze, an denen zuerst ein Haltverbot gilt oder die Regel ungeklärt ist, sind nicht aufgeführt",
         "noOccupancy": "die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt",
         "onSite": "es gilt die Beschilderung vor Ort"
       }

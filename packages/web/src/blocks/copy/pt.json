@@ -1450,6 +1450,7 @@
           "buses": "autocarros"
         },
         "unreadable": "horários ilegíveis",
+        "partial": "cada linha refere-se apenas a parte dos lugares da sua rua e outros podem ter regras mais rigorosas; os lugares onde vigora em primeiro lugar uma proibição de paragem ou de estacionamento, ou cuja regra está por esclarecer, não constam da lista",
         "noOccupancy": "a cidade não publica a ocupação — não se sabe se um lugar está livre",
         "onSite": "aplica-se a sinalização no local"
       }
