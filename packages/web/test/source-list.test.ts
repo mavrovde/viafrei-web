@@ -146,6 +146,10 @@ describe("a source's legal entry", () => {
     expect(sourceEntryHtml("en", s)).toMatch(new RegExp(`^<details class="credit__legal" id="${entryAnchor(s.credit.id)}"><summary lang="en">[^<]+</summary><dl class="credit__facts">.*</dl></details>$`, "u"));
     expect(entryLinkHtml("en", { family: "zz_unknown", text: "nobody" })).toBe("");
   });
+  it("the entry's line is a full tap target high, like every other control", () => {
+    const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
+    expect(/^\.credit__legal > summary \{([^}]*)\}/mu.exec(css)?.[1]).toContain("min-height: var(--target);");
+  });
   it("adds only that link to a page: every line, name and note stays as it was", { timeout: 60_000 }, async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-22T09:00:00Z"));
