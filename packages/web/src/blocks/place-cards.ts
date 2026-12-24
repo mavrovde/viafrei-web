@@ -1649,6 +1649,19 @@ export function roadsSummary(lang: Lang, n: RoadCounts, d: string, gap = false):
   return fill(c.roads.both, { some: said, none: fill(c.roads.none, { kinds }) });
 }
 /**
+ * The road sources the answer credits for what they say of their data at this place, though it gives no row of theirs
+ * (viafrei-api#563): a city that records little outside its centre, so that no entry is no all-clear. The API names a
+ * source beside the rows' own only for that; each is credited with its sentence, as rows of a card are. A source named
+ * anywhere in the answer's data, or in its road context, has its own place on the page.
+ */
+function statingFamilies(r: BlockRead): readonly { readonly sourceFamily: string }[] {
+  const named = JSON.stringify([r.data, r.meta.around ?? null]);
+  return r.meta.attribution
+    .filter((a) => a.domain === "roads" && (r.meta.notesByFamily[a.family]?.condition ?? []).length > 0 && !named.includes(JSON.stringify(a.family)))
+    .map((a) => ({ sourceFamily: a.family }));
+}
+
+/**
  * Roads: the messages around the point, each row the shared entry (the motorway pages' own), a message's own text as
  * prod web 0.11.7 printed it (`messageTextHtml`): on another language's page linked to its row on the German page of
  * `page` (the same rows in the same order in every language), and the translation's note under the list.
@@ -1669,7 +1682,7 @@ function roadsCard(lang: Lang, r: BlockRead | null, around: string, now: Date, p
   const missing = gap && counts !== BLOCKS_COPY[lang].gap.note ? `<p class="pcard__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
   const items = roadItems(lang, r, split.listed, page);
   const note = translatedNoteHtml(lang, split.listed.map((x) => x.s));
-  return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + missing + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, rows, true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
+  return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + missing + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, [...rows, ...statingFamilies(r)], true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
 }
 
 /**
