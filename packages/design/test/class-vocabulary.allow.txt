@@ -68,6 +68,7 @@ connect-note--ref
 credit__condition
 credit__entry
 credit__facts
+credit__legal
 credit-osmst
 credits
 crumbs

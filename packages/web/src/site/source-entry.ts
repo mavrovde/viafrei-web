@@ -3,7 +3,8 @@
  * under the source's credit line, its publisher and dataset, its licence with a link to the text, our changes, its terms
  * and the day they were last checked, what a share-alike licence asks and where the copy of our database can be had, and
  * every note to show word for word — each as the API states it (`source-list.ts`), none guessed: a part it does not
- * state is left out. A credit line on a card links to the entry of its source; the line beside the data stays whole.
+ * state is left out. The entry is one closed line under the credit line, which itself stands whole; print shows it open.
+ * A credit line on a card links to the entry of its source: the anchor is inside the fold, so following it opens it.
  *
  * The labels are the site's (`source-legal.json`, every language); licence names, credit lines and notes stay in their
  * own words. A class of use without a licence text is never called a licence: the entry says that there is none.
@@ -64,7 +65,10 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
   const alike = f.conditions.filter((x) => x.kind === "share_alike" && x.text !== null);
   if (alike.length > 0) {
     const offer = f.offerUrl === null ? [] : [said(outside(f.offerUrl, c.offerLink))];
-    shareAlike = row(c.shareAlike, [...conditionLines(lang, alike, new Set()), ...offer].join("<br />"));
+    // a page in a language the API holds no words of it in says it in the site's, never in English, beside the German
+    const ours = f.licence.kind === "text" && !alike.some((x) => x.lang === lang) ? [`${said(esc(c.adapted))} ${outside(f.licence.url, f.licence.name, "license noopener noreferrer")}`] : [];
+    const theirs = ours.length === 0 ? alike : alike.filter((x) => x.lang !== "en");
+    shareAlike = row(c.shareAlike, [...conditionLines(lang, theirs, new Set()), ...ours, ...offer].join("<br />"));
   } else if (f.shareAlike) {
     const own = f.licence.kind === "text" && ODBL.test(f.licence.name) ? f.licence : null;
     const under = own ?? ADAPTER_LICENCE;
@@ -91,7 +95,7 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
     // a condition the credit line prints already is not printed twice
     ...notes.filter((x) => x.n !== s.credit.condition).map((x) => row(c.notes, `<span lang="${x.lang}">${esc(x.n)}</span>`)),
   ].join("");
-  return rows === "" ? "" : `<dl class="credit__facts">${rows}</dl>`;
+  return rows === "" ? "" : `<details class="credit__legal"><summary lang="${lang}">${esc(c.entryLink)}</summary><dl class="credit__facts" id="${entryAnchor(s.credit.id)}">${rows}</dl></details>`;
 }
 
 /** The entries of the page that lists the sources, by source id. */

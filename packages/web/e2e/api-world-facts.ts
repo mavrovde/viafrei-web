@@ -100,7 +100,7 @@ export function withLegalDetails<T>(body: T): T {
     return {
       shown: true,
       sourceName: word(r["publisher"]).split(" — ")[0] ?? null,
-      publisherName: facts.publisherName ?? (/^[^:]+: (?:Datenquelle: )?(?:© )?([^,(]+?)(?: via |[,(]|$)/u.exec(line)?.[1]?.trim() || null),
+      publisherName: facts.publisherName ?? (/^[^:]+: (?:Datenquelle: )?(?:© )?([^,(]+?)(?: via | 20\d\d | — |[,(]|$)/u.exec(line)?.[1]?.trim() || null),
       databaseName: facts.databaseName ?? null,
       licenceTextUrl: kind === "licence_text" ? url : null,
       licenceUrlKind: kind,

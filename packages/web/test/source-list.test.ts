@@ -141,6 +141,8 @@ describe("a source's legal entry", () => {
     const s = listedSources().find((x) => x.facts !== null)!;
     const link = entryLinkHtml("en", { family: s.credit.id, text: s.credit.text });
     expect(link).toContain(`#${entryAnchor(listedIdOf({ family: s.credit.id, text: s.credit.text })!)}`);
+    // the entry is one closed fold, and the link's target is inside it: following the link opens it
+    expect(sourceEntryHtml("en", s)).toMatch(new RegExp(`^<details class="credit__legal"><summary lang="en">[^<]+</summary><dl class="credit__facts" id="${entryAnchor(s.credit.id)}">.*</dl></details>$`, "u"));
     expect(entryLinkHtml("en", { family: "zz_unknown", text: "nobody" })).toBe("");
   });
   it("adds only that link to a page: every line, name and note stays as it was", { timeout: 60_000 }, async () => {

@@ -27,6 +27,9 @@ import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp
 import { appReference } from "../test/app-reference.js";
 const { mustShow } = await appReference(import.meta.url, "@viafrei/digest");
 
+/** The line as the recorded rule read it: the link to the source's legal entry (owner 2026-12-23) came later and decides nothing. */
+const withoutEntryLink = (line: string): string => line.replace(/ · <a class="credit__entry"[^>]*>[^<]*<\/a>/u, "");
+
 const PORT = 9003;
 const PHONE = { width: 390, height: 844 } as const;
 const PATH = "/de?at=ags:05315000";
@@ -166,7 +169,7 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
     for (let i = 0; i < n; i++) {
       const fold = page.locator(both).nth(i);
       const lines = await fold.locator("p.credit").evaluateAll((ps) => ps.map((p) => p.outerHTML));
-      const kept = lines.map((h, j) => ({ h, j })).filter(({ h }) => mustShow(h));
+      const kept = lines.map((h, j) => ({ h, j })).filter(({ h }) => mustShow(withoutEntryLink(h)));
       if (kept.length === 0) continue;
       await fold.locator("> summary").focus();
       await page.keyboard.press("Enter");

@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { shortSource } from "@viafrei/design";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { LIVE_LANGS, pathFor, type PageId } from "../src/site/pages.js";
+import { listedSources, refreshSourceList, type ListedSource } from "../src/site/source-list.js";
 import { placePath } from "../src/site/places.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { MOTORWAY_ENDS } from "../src/blocks/motorway-ends.js";
@@ -65,6 +66,19 @@ const VERBATIM: readonly string[] = [
 // `<span translate="no" lang="de">` holding exactly `shortSource` of its register line, derived here the same way
 // the set is the register's possible prints; a text is matched against it whole and exactly, never by substring
 const PUBLISHERS: ReadonlySet<string> = new Set(catalogue.credits.map((c) => shortSource(c.text).replace(/\s+/g, " ").trim()));
+/**
+ * The words the API states of the listed sources, which the source list prints as they are (names, licences, changes,
+ * notes, the German conditions): licence text on the connect page alone. Any other German there is still a finding.
+ */
+const STATED: string[] = [];
+const statedOf = (s: ListedSource): readonly string[] => {
+  const f = s.facts;
+  // a line naming the year of retrieval is printed with the render's Berlin year
+  const line = datedAttribution(s.credit.text, new Date());
+  if (f === null) return [line];
+  const licence = f.licence.kind === "own" ? [] : [f.licence.name];
+  return [line, ...licence, f.publisherName, f.sourceName, f.databaseName, f.changes, f.summary, ...f.parts, ...f.notes.de, ...f.notes.en, ...f.conditions.filter((c) => c.kind !== "share_alike" || c.lang === "de").map((c) => c.text)].filter((x) => x !== null);
+};
 const USED = new Set<string>();
 let browser: Browser;
 let shell: ChildProcess;
@@ -74,6 +88,8 @@ let asks: Awaited<ReturnType<typeof startMcpStub>>;
 
 beforeAll(async () => {
   api = await startApiStandIn();
+  expect(await refreshSourceList({ baseUrl: api.url }), "the stand-in's source list").toBe(true);
+  STATED.push(...listedSources().flatMap(statedOf));
   asks = await startMcpStub();
   shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_MCP_URL: asks.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
@@ -102,7 +118,7 @@ describe("translated pages speak only their own language (#449)", () => {
           // the check read the page: a page whose text it could not reach would pass on nothing
           expect(text.texts.length, path).toBeGreaterThan(20);
           if (id === "start") expect(text.otherLang.filter((x) => x.lang === "de").length, `${path}: the tiles' credit lines were read`).toBeGreaterThan(3);
-          const findings = judge(lang, text, VERBATIM, USED, PUBLISHERS);
+          const findings = judge(lang, text, id === "connect" ? [...VERBATIM, ...STATED] : VERBATIM, USED, PUBLISHERS);
           expect(findings.map((f) => `${f.why} @ ${f.where}: ${f.text}`), path).toEqual([]);
         } finally {
           await page.close();
@@ -245,6 +261,11 @@ describe("the check itself can say NO", () => {
     expect(on("ru", ["Путь 8 D-G (1)"])).toEqual([]);
     expect(on("el", ["700 bar για φορτηγά"])).toEqual([]);
     expect(on("en", [], { otherLang: [{ lang: "de", text: MTSK_CONSUMER_NOTE }] })).toEqual([]);
+  });
+  it("accepts a condition printed word for word in the page's own language, its German original quoted inside, and nothing around it", () => {
+    const said = VERBATIM.find((v) => v.includes("Binding original: „"))!;
+    expect(on("en", [said])).toEqual([]);
+    expect(on("en", [`${said} Gesperrt und umgeleitet`]).length).toBeGreaterThan(0);
   });
   it("leaves the German page alone", () => {
     expect(on("de", ["Wann fährt der nächste Zug ab Köln Hbf?"])).toEqual([]);

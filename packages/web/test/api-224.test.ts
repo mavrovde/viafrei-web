@@ -97,6 +97,11 @@ describe("a source's legal details as listSources states them", () => {
     expect(facts(de)[LEGAL_COPY.de.conditions]).toBeUndefined();
     expect(de).not.toContain("4.0");
     expect(facts(entry(row, "en"))[LEGAL_COPY.en.shareAlike]?.[0]).toContain(said.en);
+    // a page in a language the API has no words in: the German and the site's own words, no English
+    const tr = facts(entry({ ...row, licenceTextUrl: url }, "tr"))[LEGAL_COPY.tr.shareAlike]?.[0];
+    expect(tr).toBe(`${said.de}${LEGAL_COPY.tr.adapted} CC BY-SA`);
+    // without a licence text to name, the API's English stands beside the German
+    expect(facts(entry(row, "tr"))[LEGAL_COPY.tr.shareAlike]?.[0]).toContain(said.en);
   });
   it("offers the share-alike copy where the API does", () => {
     expect(entry({ ...FULL, licence: "ODbL 1.0", licenceTextUrl: "https://opendatacommons.org/licenses/odbl/1-0/", shareAlike: true, exportUrl: "https://example.org/export" })).toContain("https://example.org/export");
