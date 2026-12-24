@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.25.1](https://github.com/mavrovde/viafrei-web/compare/v0.25.0...v0.25.1) (2026-12-24)
+
+
+### Fixed
+
+* bay rules on every page, a source's statement on the roads card, viafrei@latest ([#324](https://github.com/mavrovde/viafrei-web/issues/324)) ([f67f657](https://github.com/mavrovde/viafrei-web/commit/f67f657395e685652148ea725c734e28d01d106e))
+
 ## [0.25.0](https://github.com/mavrovde/viafrei-web/compare/v0.24.0...v0.25.0) (2026-12-24)
 
 
