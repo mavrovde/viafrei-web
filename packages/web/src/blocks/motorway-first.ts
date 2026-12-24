@@ -11,7 +11,7 @@
  *  - the page's sources: only the publishers whose rows the page shows, never every family an answer lists.
  */
 import { alwaysShownText, esc, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, TOP_ITEMS_DESK, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredit } from "../site/source-list.js";
 import type { Attribution } from "../home/germany-now.js";
 import { TAGS } from "../lib/dates.js";
 import { listFormat } from "../lib/intl-formats.js";
@@ -374,9 +374,9 @@ function holdsRows(v: unknown): boolean {
 }
 
 /** The register's line for the Länder the route names (BKG administrative units), as an answer's attribution. */
-/** A register line (generated/catalogue.json) as the page's sources list it, for a statement no read of this render carries. */
+/** A line of the source list (`site/source-list.ts`) as the page's sources list it, for a statement no read of this render carries. */
 export function registerAttribution(id: string): Attribution {
-  const r = catalogue.credits.find((x) => x.id === id);
+  const r = sourceCredit(id);
   if (r === undefined) throw new Error(`the register holds no ${id} line`);
   return { family: id, domain: "reference", publisher: r.text, text: r.text, licence: r.licence?.name ?? "", licenceUrl: r.licence?.url ?? "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: r.url };
 }

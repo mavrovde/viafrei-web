@@ -1,0 +1,72 @@
+/**
+ * A source's legal entry (owner 2026-12-23: "Show on the site all legal info also"): on the page that lists the sources,
+ * under the source's credit line, its publisher and dataset, its licence with a link to the text, our changes, its terms
+ * and the day they were last checked, what a share-alike licence asks and where the copy of our database can be had, and
+ * every note to show word for word — each as the API states it (`source-list.ts`), none guessed: a part it does not
+ * state is left out. A credit line on a card links to the entry of its source; the line beside the data stays whole.
+ *
+ * The labels are the site's (`source-legal.json`, every language); licence names, credit lines and notes stay in their
+ * own words. A class of use without a licence text is never called a licence: the entry says that there is none.
+ */
+import { esc } from "@viafrei/design";
+import { dateTimeFormat } from "../lib/intl-formats.js";
+import { TAGS } from "../lib/dates.js";
+import { ADAPTER_LICENCE } from "./adapter-licence.js";
+import { pathFor, type Lang } from "./pages.js";
+import copy from "./source-legal.json" with { type: "json" };
+import { listedIdOf, listedSources, type ListedSource } from "./source-list.js";
+
+export const LEGAL_COPY: Readonly<Record<Lang, (typeof copy)["de"]>> = copy;
+
+/** The anchor of a source's entry. */
+export const entryAnchor = (id: string): string => `source-${id.replace(/[^a-z0-9_-]/giu, "-")}`;
+
+const outside = (url: string, text: string, rel = "noopener noreferrer"): string => `<a href="${esc(url)}" rel="${rel}">${esc(text)}</a>`;
+const ODBL = /ODbL|Open Database Licen[cs]e/u;
+
+/** What stands under the source's credit line; "" for a source whose facts the API does not state. */
+export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
+  const f = s.facts;
+  if (f === null) return "";
+  const c = LEGAL_COPY[lang];
+  const said = (html: string): string => `<span lang="${lang}">${html}</span>`;
+  const row = (label: string, body: string): string => `<div><dt lang="${lang}">${esc(label)}</dt><dd>${body}</dd></div>`;
+  const named = (label: string, v: string | null): string => (v === null ? "" : row(label, `<span translate="no">${esc(v)}</span>`));
+  let licence = "";
+  if (f.licence.kind === "text") licence = row(c.licence, outside(f.licence.url, f.licence.name, "license noopener noreferrer"));
+  else if (f.licence.kind === "none") licence = row(c.licence, said(esc(c.noText)));
+  // our version of a share-alike source: an ODbL database's stays under its own licence, with the offer of a copy where the
+  // API states one; any other's figures under the adapter's licence
+  let shareAlike = "";
+  if (f.shareAlike) {
+    const own = f.licence.kind === "text" && ODBL.test(f.licence.name) ? f.licence : null;
+    const under = own ?? ADAPTER_LICENCE;
+    const offer = own === null || f.offerUrl === null ? "" : ` · ${said(outside(f.offerUrl, c.offerLink))}`;
+    shareAlike = row(c.shareAlike, `${said(esc(c.adapted))} ${outside(under.url, under.name, "license noopener noreferrer")}${offer}`);
+  }
+  // the notes word for word: the German ones on every page, the API's English ones beside them on a page that is not German
+  const notes = [...f.notes.de.map((n) => ({ lang: "de", n })), ...(lang === "de" ? [] : f.notes.en.filter((n) => !f.notes.de.includes(n)).map((n) => ({ lang: "en", n })))];
+  const day = f.checked === null ? null : dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", month: "long", year: "numeric" }).format(f.checked);
+  const sameLink = f.termsUrl === null || f.termsUrl === s.credit.url || (f.licence.kind === "text" && f.termsUrl === f.licence.url);
+  const rows = [
+    named(c.publisher, f.publisherName),
+    named(c.dataset, f.sourceName),
+    licence,
+    f.changes === null ? "" : row(c.changes, esc(f.changes)),
+    shareAlike,
+    sameLink ? "" : row(c.terms, said(outside(f.termsUrl ?? "", c.termsLink))),
+    day === null ? "" : row(c.checked, said(esc(day))),
+    // a condition the credit line prints already is not printed twice
+    ...notes.filter((x) => x.n !== s.credit.condition).map((x) => row(c.notes, `<span lang="${x.lang}">${esc(x.n)}</span>`)),
+  ].join("");
+  return rows === "" ? "" : `<dl class="credit__facts">${rows}</dl>`;
+}
+
+/** The entries of the page that lists the sources, by source id. */
+export const sourceEntries = (lang: Lang): ReadonlyMap<string, string> => new Map(listedSources().map((s) => [s.credit.id, sourceEntryHtml(lang, s)] as const));
+
+/** A credit line's link to its source's entry; "" while the list has none for it (the API was not read yet, or states nothing of it). */
+export function entryLinkHtml(lang: Lang, a: { readonly family: string; readonly text: string }): string {
+  const id = listedIdOf(a);
+  return id === null ? "" : ` · <a class="credit__entry" href="${esc(pathFor("connect", lang))}#${entryAnchor(id)}" lang="${lang}">${esc(LEGAL_COPY[lang].entryLink)}</a>`;
+}

@@ -7,16 +7,18 @@
  * nothing else; the text is the register's either way. A publisher's
  * condition of use stands under it (#454).
  */
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { entryAnchor } from "../site/source-entry.js";
+import type { SourceCredit as Credit } from "../site/source-list.js";
 import { t } from "../i18n/index.js";
 import { datedCredit } from "../site/attribution-year.js";
 import type { Lang } from "../site/pages.js";
 
-type Credit = (typeof catalogue.credits)[number];
-type Props = { readonly c: Credit; readonly lang: Lang };
-const { c, lang } = Astro.props;
+/** `entry`: the source's legal entry (`sourceEntryHtml`), on the page that lists the sources; absent or "": the line alone. */
+type Props = { readonly c: Credit; readonly lang: Lang; readonly entry?: string };
+const { c, lang, entry = "" } = Astro.props;
+const anchor = entry === "" ? undefined : entryAnchor(c.id);
 // #804: a line naming the year of retrieval says the reader's Berlin year, by this request's clock.
 const text = datedCredit(c.text, new Date());
 ---
 
-<li lang="de">{c.parts !== null ? c.parts.map((p) => (p.href === null ? p.text : <a href={p.href} rel="license noopener noreferrer">{p.text}</a>)) : <><a href={c.url} rel="noopener noreferrer">{text}</a>{c.licence !== null && <> · <a class="credit__licence" href={c.licence.url} rel="license noopener noreferrer" lang={lang}>{t(lang, "sources.licenceText")}</a></>}</>}{c.condition !== null && <><br /><span class="credit__condition">{c.condition}</span></>}</li>
+<li lang="de" id={anchor}>{c.parts !== null ? c.parts.map((p) => (p.href === null ? p.text : <a href={p.href} rel="license noopener noreferrer">{p.text}</a>)) : <><a href={c.url} rel="noopener noreferrer">{text}</a>{c.licence !== null && <> · <a class="credit__licence" href={c.licence.url} rel="license noopener noreferrer" lang={lang}>{t(lang, "sources.licenceText")}</a></>}</>}{c.condition !== null && <><br /><span class="credit__condition">{c.condition}</span></>}{entry !== "" && <Fragment set:html={entry} />}</li>

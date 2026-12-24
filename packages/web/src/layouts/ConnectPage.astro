@@ -35,6 +35,8 @@ import CreditItem from "../components/CreditItem.astro";
 import Ask from "../components/Ask.astro";
 import RoadSign from "../components/RoadSign.astro";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceEntries } from "../site/source-entry.js";
+import { sourceCredit, sourceCredits } from "../site/source-list.js";
 import register from "../generated/register.json" with { type: "json" };
 import { t } from "../i18n/index.js";
 import { CONNECT_PROMPTS, NPM_PACKAGE, answerFor } from "../site/connect-prompts.js";
@@ -87,6 +89,8 @@ const cards = splitFold(liveCards, EXAMPLES_OPEN, (e) => e.credits);
 const cardSources = foldSourcesFor(lang, cards.folded.flatMap((e) => e.credits));
 // #1180: the desktop dashboard's one script
 Astro.locals.hasScript = true;
+/** Each source's legal entry under its credit line. */
+const entries = sourceEntries(lang);
 ---
 
 <Base lang={lang} page="connect" desk={true} robots={asksAbout(params) ? "noindex, follow" : undefined}>
@@ -254,12 +258,12 @@ Astro.locals.hasScript = true;
       <p>{t(lang, "connectPage.sourcesLead")}</p>
       {/* #1179: on a phone the whole register is one "show all N" line (about forty screens open); open from 601 px up */}
       <details class="fold connect-sources">
-        <summary class="fold__summary">{PAGE_HEAD_COPY[lang].showAll.replace("{n}", () => String(catalogue.credits.length))}</summary>
+        <summary class="fold__summary">{PAGE_HEAD_COPY[lang].showAll.replace("{n}", () => String(sourceCredits().length))}</summary>
         <ul class="catalogue credits">
-          {catalogue.credits.map((c) => <CreditItem c={c} lang={lang} />)}
+          {sourceCredits().map((c) => <CreditItem c={c} lang={lang} entry={entries.get(c.id)} />)}
         </ul>
       </details>
-      {catalogue.credits.some((c) => c.id === "tankerkoenig") && <p class="muted" lang="de">{register.mtskNote}</p>}
+      {sourceCredit("tankerkoenig") !== undefined && <p class="muted" lang="de">{register.mtskNote}</p>}
     </div>
   </section>
 

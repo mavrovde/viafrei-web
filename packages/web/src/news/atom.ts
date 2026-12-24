@@ -17,7 +17,7 @@
  * never as UTC midnight, which is 01:00 or 02:00 in Berlin and a different
  * instant from the day the release was cut (review N4).
  */
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredits } from "../site/source-list.js";
 import { datedCredit } from "../site/attribution-year.js";
 import { isLang, t } from "../i18n/index.js";
 import { SITE_ORIGIN } from "../site/endpoints.js";
@@ -56,7 +56,7 @@ export function atomFeed(lang: Lang, entries: readonly NewsEntry[] = NEWS_ENTRIE
   const shown = entriesFor(lang, entries);
   const updated = berlinDay(newestNewsDate(shown));
   // #804: a line naming the year of retrieval says the reader's Berlin year, by this request's clock.
-  const credit = new Map(catalogue.credits.map((c) => [c.id, datedCredit(c.text, now)]));
+  const credit = new Map(sourceCredits().map((c) => [c.id, datedCredit(c.text, now)]));
   const items = shown.map((e) => {
     const sources = e.credits.map((id) => credit.get(id)).filter((x): x is string => x !== undefined);
     // A plan: "planned, no date yet", its question under "once it is there", and no source lines.

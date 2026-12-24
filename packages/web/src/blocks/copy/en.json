@@ -385,7 +385,8 @@
         "headTrucklounge": "Lorry parks from the “{db}” database (ODbL), held separately — not cross-checked with the entries above",
         "headNrwPr": "P+R sites from {db} ({lic}), held separately — not cross-checked with the entries above",
         "offer": "These entries come from our database derived from “{db}”. We send the database we use publicly – without the entries the publisher marks confidential – as a machine-readable copy (CSV) under the ODbL 1.0, free of charge on request – contact details in the {link}.",
-        "notHeld": "no current occupancy reading held"
+        "notHeld": "no current occupancy reading held",
+        "headOther": "Entries from {db} ({lic}), held separately — not cross-checked with the entries above"
       }
     },
     "charging": {
@@ -856,6 +857,11 @@
         "head": "Detour recommendations of the Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategic routing)",
         "guidanceHead": "Traffic guidance by the Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategic routing)",
         "notOurs": "Recommendation of the Niedersächsische Landesbehörde für Straßenbau und Verkehr, not a route of ViaFrei's."
+      },
+      "by": {
+        "head": "Detour recommendations by {by} (strategic routing)",
+        "guidanceHead": "Traffic guidance by {by} (strategic routing)",
+        "notOurs": "Recommendation by {by}, not a route of ViaFrei's."
       }
     },
     "jam": {

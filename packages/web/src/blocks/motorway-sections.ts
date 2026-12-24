@@ -15,7 +15,7 @@
  * Pure; every value is escaped here.
  */
 import { creditLine as creditFrame, esc, raw } from "@viafrei/design";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredit } from "../site/source-list.js";
 import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
@@ -485,7 +485,7 @@ export function citedHtml(text: string): string {
 
 /** The register's line for the curated rules, as every credit line is written. */
 function rulesAttribution(): Attribution {
-  const r = catalogue.credits.find((x) => x.id === "viafrei_rules");
+  const r = sourceCredit("viafrei_rules");
   if (r === undefined) throw new Error("the register holds no viafrei_rules line");
   return { family: "viafrei_rules", domain: "rules", publisher: r.text, text: r.text, licence: "", licenceUrl: "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: r.url };
 }

@@ -402,7 +402,8 @@
         "headTrucklounge": "Parkoviště pro kamiony z databáze „{db}“ (ODbL), vedená zvlášť — neporovnávaná s údaji výše",
         "headNrwPr": "Parkoviště P+R z {db} ({lic}), vedená zvlášť — neporovnávaná s údaji výše",
         "offer": "Tyto záznamy pocházejí z naší databáze odvozené z „{db}“. Databázi, kterou veřejně používáme – bez záznamů, které vydavatel označuje jako důvěrné –, vám na požádání zdarma pošleme jako strojově čitelnou kopii (CSV) pod licencí ODbL 1.0 – kontakt: {link}.",
-        "notHeld": "aktuální obsazenost nemáme"
+        "notHeld": "aktuální obsazenost nemáme",
+        "headOther": "Záznamy z {db} ({lic}), vedené odděleně — neporovnané s údaji výše"
       }
     },
     "charging": {
@@ -889,6 +890,11 @@
         "head": "Doporučení objížděk Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategické směrování)",
         "guidanceHead": "Řízení dopravy Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategické směrování)",
         "notOurs": "Doporučení Niedersächsische Landesbehörde für Straßenbau und Verkehr, nikoli trasa ViaFrei."
+      },
+      "by": {
+        "head": "Doporučení objížděk {by} (strategické směrování)",
+        "guidanceHead": "Řízení dopravy {by} (strategické směrování)",
+        "notOurs": "Doporučení {by}, nikoli trasa ViaFrei."
       }
     },
     "jam": {

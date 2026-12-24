@@ -411,7 +411,8 @@
         "headTrucklounge": "Parkoviská pre kamióny z databázy „{db}“ (ODbL), vedené samostatne – neporovnané s údajmi vyššie",
         "headNrwPr": "Parkoviská P+R z {db} ({lic}), vedené samostatne – neporovnané s údajmi vyššie",
         "offer": "Tieto záznamy pochádzajú z našej databázy odvodenej z „{db}“. Databázu, ktorú verejne používame – bez záznamov, ktoré vydavateľ označuje ako dôverné –, pošleme ako strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 na požiadanie bezplatne – kontakt nájdete v {link}.",
-        "notHeld": "nemáme aktuálnu obsadenosť"
+        "notHeld": "nemáme aktuálnu obsadenosť",
+        "headOther": "Záznamy z {db} ({lic}), vedené oddelene — neporovnané s údajmi vyššie"
       }
     },
     "charging": {
@@ -905,6 +906,11 @@
         "head": "Odporúčania obchádzok Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategické smerovanie)",
         "guidanceHead": "Riadenie dopravy Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategické smerovanie)",
         "notOurs": "Odporúčanie Niedersächsische Landesbehörde für Straßenbau und Verkehr, nie trasa ViaFrei."
+      },
+      "by": {
+        "head": "Odporúčania obchádzok {by} (strategické smerovanie)",
+        "guidanceHead": "Riadenie dopravy {by} (strategické smerovanie)",
+        "notOurs": "Odporúčanie {by}, nie trasa ViaFrei."
       }
     },
     "jam": {

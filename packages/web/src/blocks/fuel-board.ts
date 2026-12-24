@@ -24,7 +24,7 @@
  * town's slug.
  */
 import { agePill, creditLine as creditFrame, esc, landNameOf, raw, tileNote, tileShell, type RenderedState } from "@viafrei/design";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredit } from "../site/source-list.js";
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import type { NationalKeeper } from "../home/national-keeper.js";
@@ -335,8 +335,8 @@ function pricesCredit(lang: Lang, meta: NowMeta, a: Attribution): string {
 /** The gazetteer's line: the register's prescribed links when its text is the register's, else linked as any line. */
 function gazetteerCredit(lang: Lang, a: Attribution, now: Date): string {
   const text = datedCredit(a.text, now);
-  const reg = catalogue.credits.find((c) => c.id === a.family && datedCredit(c.text, now) === text);
-  const parts = reg?.parts ?? null;
+  const reg = sourceCredit(a.family);
+  const parts = reg !== undefined && datedCredit(reg.text, now) === text ? reg.parts : null;
   if (parts !== null) {
     const dated = parts.map((p) => ({ ...p, text: datedCredit(p.text, now) }));
     return creditFrame({ body: raw(dated.map((p) => (p.href === null ? s(p.text) : `<a href="${s(p.href)}" rel="license noopener noreferrer">${s(p.text)}</a>`)).join("")) });

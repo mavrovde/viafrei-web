@@ -9,7 +9,7 @@
  * (`presentation/site-examples.ts`) when the site began asking viafrei-mcp itself; the site's own examples only (the
  * place cards' answers are read from viafrei-api, `lib/place-asks.ts`).
  */
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredit } from "../site/source-list.js";
 import { datedCredit } from "../site/attribution-year.js";
 import type { AskKey, AskProjection } from "./ask.js";
 
@@ -218,7 +218,7 @@ const NOT_IN_WEATHER = new Set(["dwd_road"]);
 
 function summaryCredit(used: readonly string[], asOf: string): string | null {
   if (used.length === 0 || !used.every((id) => SUMMARISABLE.has(id))) return null;
-  const lines = used.map((id) => catalogue.credits.find((c) => c.id === id)).map((c) => (c === undefined ? null : (c.altered ?? c.text)));
+  const lines = used.map((id) => sourceCredit(id)).map((c) => (c === undefined ? null : (c.altered ?? c.text)));
   if (lines.some((l) => l === null)) return null;
   return lines.map((l) => datedCredit(l!, new Date(asOf))).join(" · ");
 }

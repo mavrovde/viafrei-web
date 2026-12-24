@@ -5862,6 +5862,31 @@
       }
     }
   },
+  "/v1/sources": {
+    "statements": {
+      "api_plan_drifted": {
+        "execMsPerCall": 5
+      },
+      "api_provenance": {
+        "execMsPerCall": 200
+      },
+      "api_provenance_fresh": {
+        "execMsPerCall": 12
+      },
+      "api_provenance_static": {
+        "execMsPerCall": 200
+      },
+      "api_provenance_static_probe": {
+        "execMsPerCall": 5
+      },
+      "api_register": {
+        "execMsPerCall": 200
+      },
+      "api_register_probe": {
+        "execMsPerCall": 5
+      }
+    }
+  },
   "/v1/speed-cameras": {
     "statements": {
       "api_feeding_holdings": {

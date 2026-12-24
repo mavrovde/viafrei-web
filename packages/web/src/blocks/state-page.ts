@@ -121,7 +121,12 @@ function foot(lang: Lang, r: BlockRead, families: ReadonlySet<string> | null): s
   return list.length === 0 ? "" : `${staleSourcesHtml(lang, r, list)}<footer class="statepage__src">${sourcesFoot(lang, creditsOf(contextOf(lang, r), list))}</footer>`;
 }
 
+/** The sources of a Land's facts: the two registers they have come from so far; where the answer credits another in their place, every line of it. */
+const FACT_REGISTERS = ["bkg_gvisys", "destatis_gv"] as const;
+const factFamilies = (r: BlockRead): ReadonlySet<string> | null => (FACT_REGISTERS.every((f) => r.meta.attribution.some((a) => a.family === f)) ? new Set(FACT_REGISTERS) : null);
 const AUTOBAHN = new Set(["autobahn", "bkg_gvisys"]);
+/** The sources of a Land's road figures: the motorways' sweep, the districts' register, and every source of a report the answer lists. */
+const roadFamilies = (r: BlockRead): ReadonlySet<string> => new Set([...AUTOBAHN, ...situationsOf(r).map((x) => x.family)]);
 
 /** One situation of the answer, read for the page. */
 type Sit = { readonly id: string; readonly kind: string; readonly road: string; readonly family: string; readonly headline: string | null; /** ViaFrei's own word where the publisher gave no headline, by the page's language. */ readonly own: (lang: Lang) => string | null; readonly subtitle: string | null; readonly lengthM: number | null; readonly delayMin: number | null; readonly since: Date | null; readonly lat: number | null; readonly lon: number | null };
@@ -297,7 +302,7 @@ function stateMapCard(lang: Lang, code: string, reads: StateReads): string {
     if (fig !== "") return `<section class="statepage__card" id="state-map"><h2>${esc(PAGE_HEAD_COPY[lang].map)}</h2>${fig}${mapRoads(lang, code, reads.motorways ?? null)}</section>`;
   }
   const points = situationsOf(reads.roads).flatMap((s) => (s.lat === null || s.lon === null ? [] : [{ kind: s.kind, lat: s.lat, lon: s.lon }]));
-  return mapCard(lang, landName(lang, code), extentOf(reads.facts?.data), points, foot(lang, reads.roads, AUTOBAHN), mapRoads(lang, code, reads.motorways ?? null));
+  return mapCard(lang, landName(lang, code), extentOf(reads.facts?.data), points, foot(lang, reads.roads, roadFamilies(reads.roads)), mapRoads(lang, code, reads.motorways ?? null));
 }
 
 /**
@@ -329,7 +334,7 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
   // GSC 2026-12-21: the road pages were reached through the sitemap alone; the Land's part of the road hub
   // (`/road?land=<key>`, noindex, follow) is linked from its Land page whatever the read answered
   const roadHub = `<p><a href="${esc(`/${lang}/road?land=${code}`)}">${fillHtml(t.roadsAll, { land: nameSpan(land) })}</a></p>`;
-  const tail = `<p class="statepage__honest">${esc(t.federal)}</p>${roadHub}<p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>${foot(lang, reads.roads, AUTOBAHN)}</section>`;
+  const tail = `<p class="statepage__honest">${esc(t.federal)}</p>${roadHub}<p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>${foot(lang, reads.roads, roadFamilies(reads.roads))}</section>`;
   if (roads === null || counts === null) return `${head}<p class="statepage__failed">${esc(t.sectionFailed)}</p>${tail}`;
   const stand = `<span class="statepage__stand">${esc(standOf(lang, reads.roads, now))}</span>`;
   const ct = countsText(lang, counts);
@@ -567,7 +572,7 @@ export function factsCard(lang: Lang, code: string, r: BlockRead | null): string
     `<li>${esc(fill(t.area, { area: nf.format(area) }))}</li>` +
     (capitals === "" ? "" : `<li>${esc(capitalWord)}: ${capitals}</li>`) +
     (neighbours === "" ? "" : `<li>${esc(t.neighbours)}: ${neighbours}</li>`) +
-    `</ul>${foot(lang, r, new Set(["bkg_gvisys", "destatis_gv"]))}</section>`
+    `</ul>${foot(lang, r, factFamilies(r))}</section>`
   );
 }
 
@@ -681,7 +686,7 @@ export function renderStateIndex(lang: Lang, rows: readonly (BlockRead | null)[]
     `<section class="stateindex" id="stateindex" data-title="${esc(indexTitle)}" data-description="${esc(fill(t.indexDescription, { stand: whenOf(lang, newest, now) }))}" data-robots="index, follow" data-path="/${lang}/states">` +
     `<p class="lead">${esc(t.indexLead)}</p>${stateIndexMapHtml(lang, lands)}<ul class="stateindex__list">${items}</ul>` +
     `<p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>` +
-    foot(lang, newest, AUTOBAHN) +
+    foot(lang, newest, roadFamilies(newest)) +
     `</section>`
   );
 }

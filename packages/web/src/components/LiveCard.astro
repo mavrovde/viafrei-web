@@ -13,7 +13,7 @@
 import { underOurWords } from "../site/summary-credit.js";
 import CreditList from "./CreditList.astro";
 import RoadSign from "./RoadSign.astro";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredit, type SourceCredit } from "../site/source-list.js";
 import { t } from "../i18n/index.js";
 import { connectNoteHtml } from "../lib/connect-note.js";
 import type { ConnectSource } from "@viafrei/design";
@@ -45,8 +45,7 @@ const withNames = (key: Parameters<typeof t>[1]): readonly Part[] => {
     .map((s, i) => (i % 2 === 0 ? { text: s, name: false } : { text: names[keys[Number(s)] ?? ""] ?? "", name: true }))
     .filter((p) => p.text !== "");
 };
-type Credit = (typeof catalogue.credits)[number];
-const credits = e.credits.map((id) => catalogue.credits.find((c) => c.id === id)).filter((c): c is Credit => c !== undefined).map(underOurWords);
+const credits = e.credits.map(sourceCredit).filter((c): c is SourceCredit => c !== undefined).map(underOurWords);
 const question = withNames(e.question);
 // owner 2026-12-02: a fuel card answers LIVE — no recorded figure, its answer (time, sentence, credit, note) from the API
 const live = e.domain === "fuel" && isExampleFuelKey(e.key) ? e.key : null;

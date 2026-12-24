@@ -385,7 +385,8 @@
         "headTrucklounge": "Kamionparkolók a(z) „{db}” adatbázisból (ODbL), külön kezelve — nincsenek összevetve a fenti bejegyzésekkel",
         "headNrwPr": "P+R parkolók innen: {db} ({lic}), külön kezelve — nincsenek összevetve a fenti bejegyzésekkel",
         "offer": "Ezek a bejegyzések a(z) „{db}” adatbázisból származtatott adatbázisunkból származnak. Az általunk nyilvánosan használt adatbázist – a kiadó által bizalmasnak jelölt bejegyzések nélkül – géppel olvasható másolatként (CSV) az ODbL 1.0 alatt kérésre ingyenesen elküldjük – elérhetőség: {link}.",
-        "notHeld": "nincs aktuális foglaltsági adatunk"
+        "notHeld": "nincs aktuális foglaltsági adatunk",
+        "headOther": "Bejegyzések innen: {db} ({lic}), külön kezelve — a fenti adatokkal nem egyeztetve"
       }
     },
     "charging": {
@@ -856,6 +857,11 @@
         "head": "A Niedersächsische Landesbehörde für Straßenbau und Verkehr terelési ajánlásai (stratégiai útvonalirányítás)",
         "guidanceHead": "A Niedersächsische Landesbehörde für Straßenbau und Verkehr forgalomirányítása (stratégiai útvonalirányítás)",
         "notOurs": "A Niedersächsische Landesbehörde für Straßenbau und Verkehr ajánlása, nem a ViaFrei útvonala."
+      },
+      "by": {
+        "head": "Terelési ajánlások: {by} (stratégiai útvonalirányítás)",
+        "guidanceHead": "Forgalomirányítás: {by} (stratégiai útvonalirányítás)",
+        "notOurs": "Ajánlás: {by}. Nem a ViaFrei útvonala."
       }
     },
     "jam": {

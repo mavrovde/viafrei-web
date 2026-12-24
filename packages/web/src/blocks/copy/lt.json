@@ -411,7 +411,8 @@
         "headTrucklounge": "Sunkvežimių aikštelės iš duomenų bazės „{db}“ (ODbL), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais",
         "headNrwPr": "P+R aikštelės iš {db} ({lic}), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais",
         "offer": "Šie įrašai gauti iš mūsų duomenų bazės, išvestos iš „{db}“. Mūsų viešai naudojamą duomenų bazę – be įrašų, kuriuos leidėjas pažymi kaip konfidencialius – paprašius nemokamai atsiunčiame kaip mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
-        "notHeld": "dabartinio užimtumo rodmens neturime"
+        "notHeld": "dabartinio užimtumo rodmens neturime",
+        "headOther": "Įrašai iš {db} ({lic}), tvarkomi atskirai — nesutikrinti su aukščiau pateiktais duomenimis"
       }
     },
     "charging": {
@@ -905,6 +906,11 @@
         "head": "Niedersächsische Landesbehörde für Straßenbau und Verkehr apvažiavimo rekomendacijos (strateginis maršrutizavimas)",
         "guidanceHead": "Niedersächsische Landesbehörde für Straßenbau und Verkehr eismo valdymas (strateginis maršrutizavimas)",
         "notOurs": "Niedersächsische Landesbehörde für Straßenbau und Verkehr rekomendacija, ne ViaFrei maršrutas."
+      },
+      "by": {
+        "head": "{by} apvažiavimo rekomendacijos (strateginis maršrutizavimas)",
+        "guidanceHead": "{by} eismo valdymas (strateginis maršrutizavimas)",
+        "notOurs": "{by} rekomendacija, ne ViaFrei maršrutas."
       }
     },
     "jam": {

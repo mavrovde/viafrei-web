@@ -398,7 +398,8 @@
         "headTrucklounge": "Parcări pentru camioane din baza de date „{db}” (ODbL), ținute separat — necomparate cu datele de mai sus",
         "headNrwPr": "Parcări P+R din {db} ({lic}), ținute separat — necomparate cu datele de mai sus",
         "offer": "Aceste informații provin din baza noastră de date derivată din „{db}”. Trimitem gratuit, la cerere, baza de date pe care o folosim public – fără înregistrările pe care editorul le marchează drept confidențiale – ca o copie în format citibil automat (CSV), sub licența ODbL 1.0 – date de contact în {link}.",
-        "notHeld": "nu avem date actuale despre ocupare"
+        "notHeld": "nu avem date actuale despre ocupare",
+        "headOther": "Înregistrări din {db} ({lic}), ținute separat — necomparate cu datele de mai sus"
       }
     },
     "charging": {
@@ -883,6 +884,11 @@
         "head": "Recomandări de ocolire ale Niedersächsische Landesbehörde für Straßenbau und Verkehr (rutare strategică)",
         "guidanceHead": "Dirijarea traficului de către Niedersächsische Landesbehörde für Straßenbau und Verkehr (rutare strategică)",
         "notOurs": "Recomandarea Niedersächsische Landesbehörde für Straßenbau und Verkehr, nu o rută a ViaFrei."
+      },
+      "by": {
+        "head": "Recomandări de ocolire ale {by} (rutare strategică)",
+        "guidanceHead": "Dirijarea traficului de către {by} (rutare strategică)",
+        "notOurs": "Recomandarea {by}, nu o rută a ViaFrei."
       }
     },
     "jam": {

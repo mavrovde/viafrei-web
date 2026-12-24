@@ -301,6 +301,10 @@ a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 .credits { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); overflow-wrap: anywhere; } /* a credit line quotes a URL verbatim; unbroken it widened /connect to 699 px on a 375 px phone */
 .credit--note { font-style: normal; }
 .credit__note { display: block; margin-top: var(--s-1); }
+.credit__facts { margin: var(--s-1) 0 0; display: grid; gap: 2px; font-size: var(--fs-0); color: var(--fg-muted); }
+.credit__facts > div { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); }
+.credit__facts dt::after { content: ":"; }
+.credit__facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .srcrows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .srcrow { display: grid; gap: 2px; }
 .srcrow__fig { margin: 0; font-size: var(--fs-1); font-weight: 500; }

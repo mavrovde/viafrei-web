@@ -8,11 +8,10 @@
  * stored nowhere.
  */
 import CreditItem from "./CreditItem.astro";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import type { SourceCredit as Credit } from "../site/source-list.js";
 import { foldSourcesFor, splitCredits } from "../lib/fold-credits.js";
 import type { Lang } from "../site/pages.js";
 
-type Credit = (typeof catalogue.credits)[number];
 interface Props {
   lang: Lang;
   credits: readonly Credit[];

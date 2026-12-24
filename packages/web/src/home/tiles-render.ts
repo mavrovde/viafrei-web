@@ -13,6 +13,8 @@
  *    answer that does not split its notes has each of them printed on every credit line, never dropped;
  *  - every age is the part's `ageS` plus how long the site's cache has held the answer.
  */
+import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
+import { entryLinkHtml } from "../site/source-entry.js";
 import { creditTextOf } from "../site/summary-credit.js";
 import { pagedRows } from "../lib/card-rows.js";
 import { agePill, creditLine as creditFrame, esc, landNameOf, motorwayBadge, raw, tileFigure, tileHead, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
@@ -31,8 +33,7 @@ import { BLOCKS_COPY } from "../blocks/copy.js";
 import { mapLink } from "../blocks/map-app.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
 
-/** The licence of the figures we adapt from a share-alike source (CC BY-SA 4.0 § 3(b)(2)), as the main app states it. */
-export const ADAPTER_LICENCE = { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" } as const;
+export { ADAPTER_LICENCE };
 /** Up to this many source rows on a places tile, plus every stale one. */
 export const TILE_SOURCE_ROWS = 6;
 /** The ranked reports shown before the fold. */
@@ -234,7 +235,7 @@ export function creditLine(c: RenderContext, a: Attribution): string {
   const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(text)}</a>` : s(text);
   const licence = https(a.licenceUrl) ? ` · <a class="credit__licence" href="${s(a.licenceUrl)}" rel="license noopener noreferrer" lang="${c.lang}">${s(tt(c.lang, "tile.licenceText"))}</a>` : "";
   const notes = notesOf(c, a.family);
-  const after = licence + notes.map((n) => ` ${noteHtml(c, n)}`).join("");
+  const after = licence + entryLinkHtml(c.lang, a) + notes.map((n) => ` ${noteHtml(c, n)}`).join("");
   return creditFrame({ body: raw(body), after: raw(after), ...(notes.length === 0 ? {} : { modifier: "credit--note" }) });
 }
 

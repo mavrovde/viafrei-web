@@ -9,17 +9,16 @@
  *   Chargepool AFIR offer's classes are ruled); the check stays for the next new class.
  * - FS3: a fold's summary names every publisher of the examples inside (`foldSourcesFor`).
  */
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredit, type SourceCredit as Credit } from "../site/source-list.js";
 import { alwaysShownText, foldSourcesFromTexts, unruledText } from "@viafrei/design";
 import { datedCredit } from "../site/attribution-year.js";
 import type { Lang } from "../site/pages.js";
 
 const FUEL = new Set(["tankerkoenig", "tankerkoenig_hist"]);
-const TEXT = new Map(catalogue.credits.map((c) => [c.id, c.text] as const));
 
 /** Whether an example credited to these register ids may stand inside a fold (FS5, FS8). */
 export function mayFold(ids: readonly string[]): boolean {
-  return ids.every((id) => !FUEL.has(id) && !unruledText(TEXT.get(id) ?? ""));
+  return ids.every((id) => !FUEL.has(id) && !unruledText(sourceCredit(id)?.text ?? ""));
 }
 
 /** FS3: the summary's "Quellen: …" line for the examples credited to these ids, each publisher once, whole, with the year its line carries (`datedCredit`). */
@@ -27,7 +26,7 @@ export function foldSourcesFor(lang: Lang, ids: readonly string[], now: Date = n
   return foldSourcesFromTexts(
     lang,
     [...new Set(ids)].flatMap((id) => {
-      const t = TEXT.get(id);
+      const t = sourceCredit(id)?.text;
       return t === undefined ? [] : [datedCredit(t, now)];
     }),
   );
@@ -46,8 +45,6 @@ export function splitFold<T>(items: readonly T[], n: number, idsOf: (x: T) => re
   return { open, folded };
 }
 
-/** A register credit line as the catalogue carries it. */
-type Credit = (typeof catalogue.credits)[number];
 
 /**
  * 2.6.19 (#746, the examples page): an answer card's credit list read by #1120's sources rule (data-steward ruling

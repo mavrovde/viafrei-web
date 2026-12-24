@@ -385,7 +385,8 @@
         "headTrucklounge": "Parcheggi per mezzi pesanti dal database «{db}» (ODbL), tenuti a parte — non confrontati con le indicazioni qui sopra",
         "headNrwPr": "Parcheggi di interscambio da {db} ({lic}), tenuti a parte — non confrontati con le indicazioni qui sopra",
         "offer": "Queste voci provengono dal nostro database derivato da «{db}». Su richiesta inviamo gratuitamente il database che usiamo pubblicamente – senza le voci che l’editore indica come riservate – come copia leggibile da una macchina (CSV) con licenza ODbL 1.0 – i contatti sono nelle {link}.",
-        "notHeld": "nessun dato attuale di occupazione disponibile"
+        "notHeld": "nessun dato attuale di occupazione disponibile",
+        "headOther": "Voci da {db} ({lic}), tenute separatamente — non confrontate con i dati sopra"
       }
     },
     "charging": {
@@ -856,6 +857,11 @@
         "head": "Raccomandazioni di deviazione della Niedersächsische Landesbehörde für Straßenbau und Verkehr (instradamento strategico)",
         "guidanceHead": "Guida del traffico della Niedersächsische Landesbehörde für Straßenbau und Verkehr (instradamento strategico)",
         "notOurs": "Raccomandazione della Niedersächsische Landesbehörde für Straßenbau und Verkehr, non un percorso di ViaFrei."
+      },
+      "by": {
+        "head": "Raccomandazioni di deviazione di {by} (instradamento strategico)",
+        "guidanceHead": "Guida del traffico di {by} (instradamento strategico)",
+        "notOurs": "Raccomandazione di {by}, non un percorso di ViaFrei."
       }
     },
     "jam": {

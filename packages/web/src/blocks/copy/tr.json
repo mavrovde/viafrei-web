@@ -385,7 +385,8 @@
         "headTrucklounge": "“{db}” veritabanından tır parkları (ODbL), ayrı tutulur — yukarıdaki bilgilerle karşılaştırılmamıştır",
         "headNrwPr": "{db}'den P+R otoparkları ({lic}), ayrı tutulur — yukarıdaki bilgilerle karşılaştırılmamıştır",
         "offer": "Bu bilgiler, “{db}”tan türetilmiş veritabanımızdan gelir. Herkese açık kullandığımız veritabanını – yayıncının gizli olarak işaretlediği kayıtlar hariç – ODbL 1.0 lisansıyla makinece okunabilir bir kopya (CSV) olarak istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
-        "notHeld": "elimizde güncel doluluk bilgisi yok"
+        "notHeld": "elimizde güncel doluluk bilgisi yok",
+        "headOther": "{db} ({lic}) kayıtları, ayrı tutulur — yukarıdaki bilgilerle karşılaştırılmadı"
       }
     },
     "charging": {
@@ -856,6 +857,11 @@
         "head": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in sapma önerileri (stratejik yönlendirme)",
         "guidanceHead": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in trafik yönlendirmesi (stratejik yönlendirme)",
         "notOurs": "Niedersächsische Landesbehörde für Straßenbau und Verkehr'in önerisidir, ViaFrei'nin bir rotası değildir."
+      },
+      "by": {
+        "head": "Sapma önerileri: {by} (stratejik yönlendirme)",
+        "guidanceHead": "Trafik yönlendirmesi: {by} (stratejik yönlendirme)",
+        "notOurs": "Öneren: {by}. ViaFrei'nin bir rotası değildir."
       }
     },
     "jam": {

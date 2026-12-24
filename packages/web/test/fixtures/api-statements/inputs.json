@@ -2136,6 +2136,18 @@
         "api_schema_facts"
       ]
     },
+    "/v1/sources": {
+      "p95Ms": 200,
+      "statements": [
+        "api_plan_drifted",
+        "api_provenance",
+        "api_provenance_fresh",
+        "api_provenance_static",
+        "api_provenance_static_probe",
+        "api_register",
+        "api_register_probe"
+      ]
+    },
     "/v1/speed-cameras": {
       "p95Ms": 200,
       "statements": [

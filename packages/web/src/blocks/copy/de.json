@@ -385,7 +385,8 @@
         "headTrucklounge": "Lkw-Parkplätze aus der Datenbank „{db}“ (ODbL), separat geführt — nicht mit den Angaben oben abgeglichen",
         "headNrwPr": "P+R-Anlagen aus {db} ({lic}), separat geführt — nicht mit den Angaben oben abgeglichen",
         "offer": "Diese Einträge stammen aus unserer aus „{db}“ abgeleiteten Datenbank. Die Datenbank, die wir öffentlich nutzen – ohne die Einträge, die der Herausgeber als vertraulich kennzeichnet –, senden wir als maschinenlesbare Kopie (CSV) unter der ODbL 1.0 auf Anfrage kostenlos – Kontakt im {link}.",
-        "notHeld": "keine aktuelle Belegung bei uns"
+        "notHeld": "keine aktuelle Belegung bei uns",
+        "headOther": "Einträge aus {db} ({lic}), separat geführt — nicht mit den Angaben oben abgeglichen"
       }
     },
     "charging": {
@@ -856,6 +857,11 @@
         "head": "Umleitungsempfehlungen der Niedersächsischen Landesbehörde für Straßenbau und Verkehr (strategisches Routing)",
         "guidanceHead": "Verkehrslenkung der Niedersächsischen Landesbehörde für Straßenbau und Verkehr (strategisches Routing)",
         "notOurs": "Empfehlung der Niedersächsischen Landesbehörde für Straßenbau und Verkehr, keine Routenempfehlung von ViaFrei."
+      },
+      "by": {
+        "head": "Umleitungsempfehlungen von {by} (strategisches Routing)",
+        "guidanceHead": "Verkehrslenkung von {by} (strategisches Routing)",
+        "notOurs": "Empfehlung von {by}, keine Routenempfehlung von ViaFrei."
       }
     },
     "jam": {

@@ -385,7 +385,8 @@
         "headTrucklounge": "Parkings poids lourds de la base de données « {db} » (ODbL), tenus à part — non recoupés avec les entrées ci-dessus",
         "headNrwPr": "P+R de {db} ({lic}), tenus à part — non recoupés avec les entrées ci-dessus",
         "offer": "Ces entrées proviennent de notre base de données dérivée de « {db} ». Sur demande, nous envoyons gratuitement la base de données que nous utilisons publiquement – sans les entrées que l’éditeur marque comme confidentielles – sous forme de copie lisible par machine (CSV) sous licence ODbL 1.0 – coordonnées dans les {link}.",
-        "notHeld": "aucun relevé d’occupation actuel disponible"
+        "notHeld": "aucun relevé d’occupation actuel disponible",
+        "headOther": "Entrées de {db} ({lic}), tenues séparément — non comparées aux données ci-dessus"
       }
     },
     "charging": {
@@ -856,6 +857,11 @@
         "head": "Recommandations de déviation de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (routage stratégique)",
         "guidanceHead": "Guidage du trafic de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (routage stratégique)",
         "notOurs": "Recommandation de la Niedersächsische Landesbehörde für Straßenbau und Verkehr, pas un itinéraire de ViaFrei."
+      },
+      "by": {
+        "head": "Recommandations de déviation : {by} (routage stratégique)",
+        "guidanceHead": "Guidage du trafic : {by} (routage stratégique)",
+        "notOurs": "Recommandation de {by}, pas un itinéraire de ViaFrei."
       }
     },
     "jam": {

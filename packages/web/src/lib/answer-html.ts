@@ -12,14 +12,13 @@
  * `test/answer-html.test.ts` holds the two to the same output.
  */
 import type { ConnectSource } from "@viafrei/design";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredit, type SourceCredit as Credit } from "../site/source-list.js";
 import { datedCredit } from "../site/attribution-year.js";
 import { t } from "../i18n/index.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { answerParts, answerState, answerTime, type AskEntry } from "./ask.js";
 import { connectNoteHtml } from "./connect-note.js";
 
-type Credit = (typeof catalogue.credits)[number];
 
 const ESC: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (s: string): string => s.replace(/[&<>"']/gu, (c) => ESC[c] ?? c);
@@ -100,7 +99,7 @@ function noteHtml(lang: Lang, n: string): string {
  * attribution is shown whole.
  */
 export function answerCreditsHtml(lang: Lang, e: AskEntry): string {
-  const credits = e.projection.sources.map((id) => catalogue.credits.find((c) => c.id === id));
+  const credits = e.projection.sources.map(sourceCredit);
   const known = credits.every((c): c is Credit => c !== undefined) ? credits : null;
   const creditBlock =
     known !== null

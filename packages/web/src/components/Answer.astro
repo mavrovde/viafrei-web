@@ -21,7 +21,7 @@
 import { underOurWords } from "../site/summary-credit.js";
 import CreditList from "./CreditList.astro";
 import { shortSource, type ConnectSource } from "@viafrei/design";
-import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { sourceCredit, type SourceCredit } from "../site/source-list.js";
 import { t, type MessageKey } from "../i18n/index.js";
 import { connectNoteHtml } from "../lib/connect-note.js";
 import { staysWhole } from "../lib/fold-credits.js";
@@ -57,11 +57,10 @@ const parts: readonly Part[] = t(lang, msg, { ...answer.values, ...holes })
   .split(HOLE)
   .map((s, i) => (i % 2 === 0 ? { text: s, name: false } : { text: answer.names[keys[Number(s)] ?? ""] ?? "", name: true }))
   .filter((p) => p.text !== "");
-type Credit = (typeof catalogue.credits)[number];
-const credits = answer.credits.map((id) => catalogue.credits.find((c) => c.id === id)).filter((c): c is Credit => c !== undefined).map(underOurWords);
+const credits = answer.credits.map(sourceCredit).filter((c): c is SourceCredit => c !== undefined).map(underOurWords);
 // data-steward on 2.6.19: a line that must stay whole (a condition, or an ALWAYS_SHOWN provider, Tankerkönig among them,
 // FS5) stands beside every answer it credits, never only above it
-const named = (c: Credit): boolean => above.includes(c.id) && !staysWhole(c);
+const named = (c: SourceCredit): boolean => above.includes(c.id) && !staysWhole(c);
 const full = credits.filter((c) => !named(c));
 const again = [...new Set(credits.filter(named).map((c) => shortSource(datedCredit(c.text, new Date()))))];
 if (answer.credits.includes("tankerkoenig")) throw new Error(`${msg}: a fuel answer is live (FuelLive), never a recorded Answer`);

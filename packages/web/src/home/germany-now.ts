@@ -15,6 +15,7 @@
 import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
 import { apiLangOf } from "../api/client.js";
+import { noteUsed } from "../site/source-used.js";
 
 export const NOW_PATH = "/v1/germany/now";
 
@@ -275,6 +276,7 @@ export function metaOf(meta: unknown): NowMeta | null {
   if (!isObj(meta)) return null;
   if (typeof meta["generatedAt"] !== "string" || Number.isNaN(Date.parse(meta["generatedAt"]))) return null;
   if (!Array.isArray(meta["attribution"]) || !meta["attribution"].every(isAttribution)) return null;
+  noteUsed(meta["attribution"]);
   const notes = meta["notes"];
   if (!isObj(notes) || !isStrings(notes["condition"]) || !isStrings(notes["purpose"])) return null;
   return {

@@ -398,7 +398,8 @@
         "headTrucklounge": "Kravas automašīnu stāvvietas no datubāzes „{db}“ (ODbL), glabātas atsevišķi — nav salīdzinātas ar augstāk esošajiem ierakstiem",
         "headNrwPr": "P+R stāvvietas no {db} ({lic}), glabātas atsevišķi — nav salīdzinātas ar augstāk esošajiem ierakstiem",
         "offer": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no „{db}“. Mūsu publiski izmantoto datubāzi – bez ierakstiem, ko izdevējs atzīmē kā konfidenciālus – pēc pieprasījuma bez maksas nosūtām kā mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
-        "notHeld": "pašreizēja noslogojuma rādījuma mums nav"
+        "notHeld": "pašreizēja noslogojuma rādījuma mums nav",
+        "headOther": "Ieraksti no {db} ({lic}), uzturēti atsevišķi — nav salīdzināti ar iepriekš minētajiem datiem"
       }
     },
     "charging": {
@@ -883,6 +884,11 @@
         "head": "Niedersächsische Landesbehörde für Straßenbau und Verkehr apbraucamo ceļu ieteikumi (stratēģiskā maršrutēšana)",
         "guidanceHead": "Niedersächsische Landesbehörde für Straßenbau und Verkehr satiksmes vadība (stratēģiskā maršrutēšana)",
         "notOurs": "Niedersächsische Landesbehörde für Straßenbau und Verkehr ieteikums, nevis ViaFrei maršruts."
+      },
+      "by": {
+        "head": "{by} apbraucamo ceļu ieteikumi (stratēģiskā maršrutēšana)",
+        "guidanceHead": "{by} satiksmes vadība (stratēģiskā maršrutēšana)",
+        "notOurs": "{by} ieteikums, nevis ViaFrei maršruts."
       }
     },
     "jam": {

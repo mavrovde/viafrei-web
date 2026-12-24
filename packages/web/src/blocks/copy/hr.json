@@ -398,7 +398,8 @@
         "headTrucklounge": "Parkirališta za kamione iz baze podataka „{db}“ (ODbL), vode se zasebno — nisu usklađena s gornjim podacima",
         "headNrwPr": "P+R parkirališta iz izvora {db} ({lic}), vode se zasebno — nisu usklađena s gornjim podacima",
         "offer": "Ovi unosi dolaze iz naše baze podataka izvedene iz „{db}“. Bazu podataka koju javno koristimo – bez unosa koje izdavač označava kao povjerljive – šaljemo kao strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0, besplatno na zahtjev – kontakt je u {link}.",
-        "notHeld": "nemamo trenutačnu popunjenost"
+        "notHeld": "nemamo trenutačnu popunjenost",
+        "headOther": "Unosi iz {db} ({lic}), vode se odvojeno — nisu uspoređeni s podacima iznad"
       }
     },
     "charging": {
@@ -883,6 +884,11 @@
         "head": "Preporuke obilaska Niedersächsische Landesbehörde für Straßenbau und Verkehr (strateško usmjeravanje)",
         "guidanceHead": "Vođenje prometa Niedersächsische Landesbehörde für Straßenbau und Verkehr (strateško usmjeravanje)",
         "notOurs": "Preporuka Niedersächsische Landesbehörde für Straßenbau und Verkehr, a ne ruta ViaFrei."
+      },
+      "by": {
+        "head": "Preporuke obilaska {by} (strateško usmjeravanje)",
+        "guidanceHead": "Vođenje prometa {by} (strateško usmjeravanje)",
+        "notOurs": "Preporuka {by}, a ne ruta ViaFrei."
       }
     },
     "jam": {

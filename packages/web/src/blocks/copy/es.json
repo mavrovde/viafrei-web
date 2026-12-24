@@ -385,7 +385,8 @@
         "headTrucklounge": "Aparcamientos para camiones de la base de datos «{db}» (ODbL), mantenidos aparte, sin contrastar con las entradas de arriba",
         "headNrwPr": "P+R de {db} ({lic}), mantenidos aparte, sin contrastar con las entradas de arriba",
         "offer": "Estas entradas proceden de nuestra base de datos derivada de «{db}». Si lo solicita, le enviamos gratis la base de datos que usamos públicamente, sin las entradas que el editor marca como confidenciales, como copia legible por máquina (CSV) bajo la ODbL 1.0; los datos de contacto están en el {link}.",
-        "notHeld": "no tenemos ninguna lectura actual de ocupación"
+        "notHeld": "no tenemos ninguna lectura actual de ocupación",
+        "headOther": "Entradas de {db} ({lic}), gestionadas por separado: no contrastadas con los datos de arriba"
       }
     },
     "charging": {
@@ -856,6 +857,11 @@
         "head": "Recomendaciones de desvío de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (enrutamiento estratégico)",
         "guidanceHead": "Guiado del tráfico de la Niedersächsische Landesbehörde für Straßenbau und Verkehr (enrutamiento estratégico)",
         "notOurs": "Recomendación de la Niedersächsische Landesbehörde für Straßenbau und Verkehr, no una ruta de ViaFrei."
+      },
+      "by": {
+        "head": "Recomendaciones de desvío de {by} (enrutamiento estratégico)",
+        "guidanceHead": "Guiado del tráfico de {by} (enrutamiento estratégico)",
+        "notOurs": "Recomendación de {by}, no una ruta de ViaFrei."
       }
     },
     "jam": {

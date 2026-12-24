@@ -21,6 +21,7 @@ import { warmPlaceIndex } from "./lib/place-page.js";
 import { warmStationIndex } from "./blocks/station-index.js";
 import { siteApiCache } from "./home/from-api.js";
 import { warmSitemaps } from "./lib/sitemap-warm.js";
+import { watchSourceList } from "./site/source-list.js";
 import { requestAgentClass } from "./overload/verified-class.js";
 import { REDIRECT_VARY, decideLanguage, languageResponse, mayRedirect } from "./i18n/lang-redirect.js";
 import { overloadGate, PASS_ROUTE, passRoute } from "./overload/challenge.js";
@@ -109,6 +110,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   warmPlaceIndex(env.apiUrl);
   // the station catalogue the station and place pages read their links and notices from (`warmStationIndex`)
   warmStationIndex(siteApiCache(env.apiUrl), env.apiUrl);
+  // the list of the credited sources, from the API now and every `WEB_SOURCES_REFRESH_MS` (`watchSourceList`)
+  watchSourceList(env.apiUrl);
   // the sitemaps built before the process is ready (`warmSitemaps`; `/healthz` answers 503 until then)
   warmSitemaps(env.apiUrl);
   // #1205: a claimed crawler's class is checked against its address (`overload/verified-class.ts`): a verified one

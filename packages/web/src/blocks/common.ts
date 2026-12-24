@@ -39,6 +39,9 @@ export type BlockRead = { readonly data: unknown; readonly meta: NowMeta; readon
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+/** A source's name as the site prints it: the one its credit line gives, never the API's `publisher` (a dataset title for our own use). */
+export const sourceNameOf = (a: Attribution): string => shortSource(a.text) || a.text;
+
 type Row = Readonly<Record<string, unknown>>;
 const listOf = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 
@@ -77,7 +80,9 @@ export function creditedFamilies(r: BlockRead, rows: readonly unknown[]): Readon
   const domains = new Set(shown.flatMap((x) => unnamedLive(x) ?? []));
   if (domains.size === 0) return out;
   const named = new Set(listOf(r.data).filter(isObj).flatMap(familiesOfRow));
-  for (const a of r.meta.attribution) if (domains.has(a.domain) && !a.shareAlike && !named.has(a.family)) out.add(a.family);
+  // a share-alike line of its own is owed only by the rows of a database under the same licence (its feed of readings)
+  const owed = new Set(shown.filter((x) => unnamedLive(x) !== null).map((x) => r.meta.attribution.find((a) => a.family === x["sourceFamily"] && a.shareAlike)?.licence));
+  for (const a of r.meta.attribution) if (domains.has(a.domain) && (!a.shareAlike || owed.has(a.licence)) && !named.has(a.family)) out.add(a.family);
   return out;
 }
 
@@ -187,16 +192,15 @@ export function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
 export function staleSourcesHtml(lang: Lang, r: BlockRead, shown: readonly Attribution[]): string {
   const old = new Map((r.meta.freshness ?? []).filter((f) => f.stale === true).map((f) => [f.family, instant(f.dataAsOf)]));
   if (old.size === 0) return "";
-  const nameOf = (a: Attribution): string => shortSource(a.text) || a.text;
   const byName = new Map<string, Date | null>();
   for (const a of shown) {
     const at = old.get(a.family);
     if (at === undefined) continue;
-    const name = nameOf(a);
+    const name = sourceNameOf(a);
     const seen = byName.get(name);
     if (seen === undefined || (at !== null && seen !== null && at.getTime() < seen.getTime())) byName.set(name, at);
   }
-  const mixed = new Set(shown.map(nameOf)).size > 1;
+  const mixed = new Set(shown.map(sourceNameOf)).size > 1;
   return [...byName].map(([name, at]) => staleNote(lang, at, atOf(r), mixed ? name : null)).join("");
 }
 

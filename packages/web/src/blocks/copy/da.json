@@ -385,7 +385,8 @@
         "headTrucklounge": "Lastbilparkeringer fra databasen „{db}“ (ODbL), holdt for sig — ikke afstemt med oplysningerne ovenfor",
         "headNrwPr": "P+R-anlæg fra {db} ({lic}), holdt for sig — ikke afstemt med oplysningerne ovenfor",
         "offer": "Disse poster stammer fra vores database, der er afledt af „{db}“. Den database, vi bruger offentligt – uden de poster, udgiveren markerer som fortrolige – sender vi som maskinlæsbar kopi (CSV) under ODbL 1.0 gratis på forespørgsel – kontaktoplysninger i {link}.",
-        "notHeld": "ingen aktuel belægning hos os"
+        "notHeld": "ingen aktuel belægning hos os",
+        "headOther": "Poster fra {db} ({lic}), ført særskilt — ikke afstemt med oplysningerne ovenfor"
       }
     },
     "charging": {
@@ -856,6 +857,11 @@
         "head": "Omkørselsanbefalinger fra Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategisk routing)",
         "guidanceHead": "Trafikstyring fra Niedersächsische Landesbehörde für Straßenbau und Verkehr (strategisk routing)",
         "notOurs": "Anbefaling fra Niedersächsische Landesbehörde für Straßenbau und Verkehr, ikke en rute fra ViaFrei."
+      },
+      "by": {
+        "head": "Omkørselsanbefalinger fra {by} (strategisk routing)",
+        "guidanceHead": "Trafikstyring fra {by} (strategisk routing)",
+        "notOurs": "Anbefaling fra {by}, ikke en rute fra ViaFrei."
       }
     },
     "jam": {

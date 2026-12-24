@@ -15,6 +15,7 @@
  */
 import register from "../generated/register.json" with { type: "json" };
 import { t } from "../i18n/index.js";
+import { addedCredits } from "../site/source-list.js";
 import { shownCredits } from "../site/attribution-year.js";
 import { EMBEDDED_TILES, type PageTiles } from "../lib/tiles.js";
 import type { Lang } from "../site/pages.js";
@@ -32,7 +33,9 @@ const clarityOn = Astro.locals.googleTag !== undefined && Astro.locals.clarityId
 const answered = [...EMBEDDED_TILES.map((id) => tiles[id]), ...tiles.facts, ...Object.values(tiles.pending)];
 const shown = answered.map((r) => (r !== null && r.fetched === "ok" ? r.html : "")).join("");
 // A line naming the year of retrieval is matched and printed DATED, as the tiles print it (#804, 2.2.6).
-const lines = shownCredits(Object.values(register.sources), shown, new Date());
+// The lines the API lists beyond the register's copy stand here by the same rule (`site/source-list.ts`).
+const further = addedCredits().map((c) => ({ attribution: c.text, url: c.url, licence: c.licence }));
+const lines = shownCredits([...Object.values(register.sources), ...further], shown, new Date());
 ---
 
 <section class="block" id="sources" aria-labelledby="sources-heading">

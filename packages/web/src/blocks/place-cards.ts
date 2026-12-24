@@ -44,7 +44,7 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, instant, shownOccupancy, berlinDayOf, berlinWhen, contextOf, creditedFamilies, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
+import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinDayOf, berlinWhen, contextOf, creditedFamilies, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -61,6 +61,7 @@ import { placePunctualityOf, punctualityCredits, punctualityLeadHtml, readPlaceP
 import { listFormat, numberFormat } from "../lib/intl-formats.js";
 import { creditsFor, nearChargerFamilies, nearSourceHtml, offerHtml, placeChargerHtml, placeNearHtml } from "./motorway-layers.js";
 import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
+import type { Attribution } from "../home/germany-now.js";
 import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../lib/parking-context.js";
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
 import { apiLangOf, apiTextLangOf } from "../api/client.js";
@@ -972,6 +973,21 @@ function warningHeadline(lang: Lang, w: Row): { readonly text: string; readonly 
   return text === null ? null : { text, from: en === null ? [] : [en] };
 }
 
+/**
+ * The sources of the road forecast shown: those its stations name; while the API names none, the DWD's forecast when the
+ * answer credits it, else every weather line of the answer but the warnings' own.
+ */
+const FIRST_ROAD_FORECAST = "dwd_road_forecast";
+function forecastSources(r: BlockRead): readonly Row[] {
+  const d = isObj(r.data) ? r.data : {};
+  const named = arr(d["roadForecast"]).filter(isObj).filter((x) => typeof x["sourceFamily"] === "string");
+  if (named.length > 0) return named;
+  const all = r.meta.attribution.filter((a) => a.domain === "weather").map((a) => a.family);
+  if (all.includes(FIRST_ROAD_FORECAST)) return [{ sourceFamily: FIRST_ROAD_FORECAST }];
+  const warned = new Set(arr(d["warnings"]).filter(isObj).map((w) => w["sourceFamily"]));
+  return all.filter((f) => f !== DWD_WARNINGS_FAMILY && !warned.has(f)).map((f) => ({ sourceFamily: f }));
+}
+
 /** The DWD warnings in force at the point; none is the card's clear line, never an all-clear without the answer. */
 function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false): string {
   const c = BLOCKS_COPY[lang].place;
@@ -993,7 +1009,7 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
   });
   const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
   // the forecast's line is credited beside the warnings' when it is shown (its station catalogue carries the same words, said once)
-  const german = road === "" ? rows : [...(rows.length === 0 && old === null ? [] : [{ sourceFamily: "dwd_warnings" }]), { sourceFamily: "dwd_road_forecast" }];
+  const german = road === "" ? rows : [...(rows.length === 0 && old === null ? [] : [{ sourceFamily: DWD_WARNINGS_FAMILY }]), ...forecastSources(r)];
   const credited = [...german, ...rows.flatMap((w) => warningHeadline(lang, w)?.from ?? [])];
   return cardHtml(lang, "warnings", c.title.warnings, (rows.length === 0 ? lead(old === null ? c.warnings.clear : BLOCKS_COPY[lang].state.weatherStale) : lead(count) + cardList(items, fold)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
 }
@@ -1021,6 +1037,8 @@ function windowMinutes(data: Record<string, unknown>): number {
 
 /** The city survey publishers, named on the card as their own credit lines name them (prod 0.11.7's `SURVEY_PUBLISHER`, #586, #612). */
 const SURVEY_PUBLISHER: Readonly<Record<string, string>> = { dresden_bf_haltestellen: "Landeshauptstadt Dresden", muenster_bf_haltestellen: "Stadtwerke Münster", vbb_haltestellenzugaenge: "VBB" };
+/** The national survey's two lists, labelled as the BFRK's and with their checked state. */
+const NATIONAL_SURVEYS: ReadonlySet<string> = new Set(["bfrk_spnv", "bfrk_oepnv"]);
 
 /**
  * What a step-free survey counted at a stop (`listStopBoards` include=survey, `stops[].survey`), as prod 0.11.7's
@@ -1028,10 +1046,10 @@ const SURVEY_PUBLISHER: Readonly<Record<string, string>> = { dresden_bf_halteste
  * "Ausstattung" disclosure under its departures. A city publisher states no data status, so it is named, never called
  * checked. Nothing when the answer carries no survey (an API before Release B, or a stop no survey lists).
  */
-export function stopSurveyHtml(lang: Lang, survey: unknown, facilities: unknown = null): string {
+export function stopSurveyHtml(lang: Lang, survey: unknown, facilities: unknown = null, attribution: readonly Attribution[] = []): string {
   const s = BLOCKS_COPY[lang].place.stations;
   const units = facilityUnitsOf(facilities);
-  const surveyLine = stopSurveyLine(lang, survey);
+  const surveyLine = stopSurveyLine(lang, survey, attribution);
   if (surveyLine === "" && units.length === 0) return "";
   // #1147: a unit out of service is said in the summary, per kind, without opening anything; named in the facts line
   const kinds = [...new Set(units.map((u) => u.kind))];
@@ -1064,7 +1082,7 @@ function facilityUnitsOf(facilities: unknown): readonly FacilityUnit[] {
 const facilityFamiliesOf = (facilities: unknown): readonly string[] => facilityUnitsOf(facilities).flatMap((u) => (u.family === null ? [] : [u.family]));
 
 /** The survey's line ("Erhebung VBB: 3 Aufzüge"), escaped; "" when the answer carries no survey that counted something. */
-function stopSurveyLine(lang: Lang, survey: unknown): string {
+function stopSurveyLine(lang: Lang, survey: unknown, attribution: readonly Attribution[]): string {
   if (!isObj(survey) || typeof survey["source"] !== "string") return "";
   const s = BLOCKS_COPY[lang].place.stations;
   const v = s.survey;
@@ -1080,7 +1098,10 @@ function stopSurveyLine(lang: Lang, survey: unknown): string {
     count(v.guidance, num(survey["guidance"])),
   ].filter((t): t is string => t !== null);
   if (counted.length === 0) return "";
-  const by = SURVEY_PUBLISHER[survey["source"]];
+  // a survey the site has no words of its own for is named by its credit line; the two national ones are the BFRK's
+  const source = survey["source"];
+  const line = NATIONAL_SURVEYS.has(source) ? undefined : attribution.find((a) => a.family === source);
+  const by = SURVEY_PUBLISHER[source] ?? (line === undefined ? undefined : sourceNameOf(line));
   const label = by !== undefined ? fill(v.labelBy, { by }) : survey["validated"] === true ? v.labelChecked : v.label;
   return esc(`${label}: ${counted.join(", ")}`);
 }
@@ -1140,10 +1161,10 @@ function stationsCard(lang: Lang, r: BlockRead | null, coaches: BlockRead | null
     const stopId = str(st["stopId"]);
     const last = lastPlannedOf(raw);
     const fold = deps.length === 0 || lat === null || lon === null || stopId === null || last === null ? "" : departuresFold(lang, `${lat.toFixed(6)},${lon.toFixed(6)}`, stopId, last, 1);
-    return `<li><span id="stations-r${String(k)}" class="pcard__stop">${head}</span>${sub}${deps.length === 0 ? "" : departuresTable(lang, deps, now) + fold}${stopSurveyHtml(lang, st["survey"], st["facilities"])}</li>`;
+    return `<li><span id="stations-r${String(k)}" class="pcard__stop">${head}</span>${sub}${deps.length === 0 ? "" : departuresTable(lang, deps, now) + fold}${stopSurveyHtml(lang, st["survey"], st["facilities"], r.meta.attribution)}</li>`;
   });
   // a survey said on a stop is credited beside the departures (its family is the survey's `source`)
-  const surveyed = shown.flatMap(({ st }) => [...(isObj(st["survey"]) && stopSurveyLine(lang, st["survey"]) !== "" ? [st["survey"]["source"]] : []), ...facilityFamiliesOf(st["facilities"])]);
+  const surveyed = shown.flatMap(({ st }) => [...(isObj(st["survey"]) && stopSurveyLine(lang, st["survey"], r.meta.attribution) !== "" ? [st["survey"]["source"]] : []), ...facilityFamiliesOf(st["facilities"])]);
   // 0.11.7's alerts under the stops: the first in a line, "Alle Meldungen (N)" in a fold, each shown one credited
   const alerts = stopAlertsHtml(lang, r, now);
   const families = [...shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])), ...surveyed, ...alerts.families].map((f) => ({ sourceFamily: f }));

@@ -411,7 +411,8 @@
         "headTrucklounge": "Parkingi dla ciężarówek z bazy danych „{db}” (ODbL), prowadzone osobno — nieporównywane z powyższymi danymi",
         "headNrwPr": "Parkingi P+R z {db} ({lic}), prowadzone osobno — nieporównywane z powyższymi danymi",
         "offer": "Te wpisy pochodzą z naszej bazy danych utworzonej na podstawie „{db}”. Bazę, której publicznie używamy – bez wpisów oznaczonych przez wydawcę jako poufne – wyślemy jako kopię do odczytu maszynowego (CSV) na licencji ODbL 1.0 bezpłatnie na życzenie – kontakt: {link}.",
-        "notHeld": "nie mamy bieżącej zajętości"
+        "notHeld": "nie mamy bieżącej zajętości",
+        "headOther": "Wpisy z {db} ({lic}), prowadzone oddzielnie — nieporównane z danymi powyżej"
       }
     },
     "charging": {
@@ -910,6 +911,11 @@
         "head": "Zalecenia objazdów Niedersächsische Landesbehörde für Straßenbau und Verkehr (routing strategiczny)",
         "guidanceHead": "Sterowanie ruchem Niedersächsische Landesbehörde für Straßenbau und Verkehr (routing strategiczny)",
         "notOurs": "Zalecenie Niedersächsische Landesbehörde für Straßenbau und Verkehr, nie trasa ViaFrei."
+      },
+      "by": {
+        "head": "Zalecenia objazdów {by} (routing strategiczny)",
+        "guidanceHead": "Sterowanie ruchem {by} (routing strategiczny)",
+        "notOurs": "Zalecenie {by}, nie trasa ViaFrei."
       }
     },
     "jam": {
