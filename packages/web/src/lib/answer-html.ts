@@ -2,7 +2,7 @@
  * One live answer as HTML (#744, #745): the `.qa-answer` card the moments use —
  * a head with "live", the data's time in an age pill and the tool; the
  * sentence, with the data's names `translate="no"`; a register credit line per
- * answering source; the result's legal notes verbatim, in German; the ODbL
+ * answering source; the result's legal notes verbatim; the ODbL
  * offer when an ODbL database answered.
  *
  * A string, not a component, because the place cards are a digest fragment the
@@ -17,7 +17,7 @@ import { entryLinkHtml } from "../site/source-entry.js";
 import { datedCredit } from "../site/attribution-year.js";
 import { t } from "../i18n/index.js";
 import { pathFor, type Lang } from "../site/pages.js";
-import { answerParts, answerState, answerTime, type AskEntry } from "./ask.js";
+import { answerParts, answerState, answerTime, type AskEntry, type AskNote } from "./ask.js";
 import { connectNoteHtml } from "./connect-note.js";
 
 
@@ -82,20 +82,20 @@ export function offerOsmHtml(lang: Lang, offerUrl: string): string {
 const SHARE_ALIKE_NOTE = /^Diese Angaben stehen unter (CC BY-SA) \(Share-alike\), so lizenziert sie die Quelle; unsere Bearbeitung geben wir unter (CC BY-SA [0-9.]+) \((https:\/\/creativecommons\.org\/licenses\/by-sa\/[0-9.]+\/)\) weiter/u;
 
 /**
- * One legal note of an answer, verbatim in German; the share-alike note on a translated page in the page's own words
+ * One legal note of an answer, verbatim, marked with the language it is written in (unmarked when unknown); the share-alike note on a translated page in the page's own words
  * (#449), its licence named and linked as the note links it, so its URI is never lost (C6); both licence names come
  * from the note, never from the copy deck (A7: a catalogue value names no licence).
  */
-function noteHtml(lang: Lang, n: string): string {
-  const sa = lang === "de" ? null : SHARE_ALIKE_NOTE.exec(n);
-  if (sa === null) return `<p class="qa-answer__note" lang="de">${esc(n)}</p>`;
+function noteHtml(lang: Lang, n: AskNote): string {
+  const sa = lang === "de" ? null : SHARE_ALIKE_NOTE.exec(n.text);
+  if (sa === null) return `<p class="qa-answer__note"${n.lang === null ? "" : ` lang="${esc(n.lang)}"`}>${esc(n.text)}</p>`;
   const licence = `<a href="${esc(sa[3] ?? "")}" rel="license noopener noreferrer">${esc(sa[2] ?? "")}</a>`;
   return `<p class="qa-answer__note" lang="${lang}">${esc(t(lang, "ask.shareAlike", { source: sa[1] ?? "", licence: "\u0000" })).replace("\u0000", () => licence)}</p>`;
 }
 
 /**
  * What stands under every live answer, wherever it is shown (the cards, the place cards, the sign — C3): a register
- * credit line per answering source with its licence link and condition, the result's legal notes verbatim in German,
+ * credit line per answering source with its licence link and condition, the result's legal notes verbatim,
  * and the ODbL offer. A source the shell's catalogue does not know is never left uncredited: then the tool's own
  * attribution is shown whole.
  */
@@ -107,7 +107,7 @@ export function answerCreditsHtml(lang: Lang, e: AskEntry): string {
       ? `<ul class="credits qa-answer__credits">${known.map((c) => creditHtml(c, lang, e.projection.summarised === true)).join("")}</ul>`
       : `<p class="qa-answer__credits live-ask__credit" lang="de">${esc(e.projection.attribution)}</p>`;
   // A legal note the register already prints under its credit line (the condition) is not printed twice.
-  const notes = (e.projection.notes ?? []).filter((n) => !(known ?? []).some((c) => c.condition === n));
+  const notes = (e.projection.notes ?? []).filter((n) => !(known ?? []).some((c) => c.condition === n.text));
   return creditBlock + notes.map((n) => noteHtml(lang, n)).join("") + offerHtml(lang, e.projection.sources);
 }
 

@@ -119,7 +119,11 @@ function entryOf(key: AskKey, tool: string, r: BlockRead, body: Body, families: 
   if (summarised && !used.every((f) => registerIdOf(f, BUILT_IDS) !== null)) return null;
   const attribution = r.meta.attribution.filter((a) => used.includes(a.family)).map(creditTextOf).filter((x, i, all) => all.indexOf(x) === i).join(" · ");
   if (attribution === "") return null;
-  const notes = r.meta.notes.condition.filter((n) => n.trim() !== "");
+  // a condition is written in the answer's language (the API's `lang`: German for de, English for every other), what a
+  // source says of its data in the language `meta.statements` names; only a purpose note is German always, and refused above
+  const said = new Map((r.meta.statements ?? []).map((x) => [x.text, x.textLanguage]));
+  const own = r.meta.language === "" ? null : r.meta.language;
+  const notes = r.meta.notes.condition.filter((n) => n.trim() !== "").map((text) => ({ text, lang: said.get(text) ?? own }));
   return {
     key,
     tool,
@@ -155,7 +159,7 @@ export function roadsAsk(jams: BlockRead | null, closures: BlockRead | null, res
   if (jams === null || closures === null || restrictions === null || j === null || c === null || x === null) return null;
   const variant = j > 0 ? "jams" : c + x > 0 ? "noJams" : "clear";
   const all = [jams, closures, restrictions].flatMap((y) => y.meta.attribution).filter((a, i, list) => list.findIndex((b) => b.family === a.family) === i);
-  const r: BlockRead = { ...jams, meta: { ...jams.meta, attribution: all, notes: { condition: [...new Set([jams, closures, restrictions].flatMap((y) => y.meta.notes.condition))], purpose: [jams, closures, restrictions].flatMap((y) => y.meta.notes.purpose) } } };
+  const r: BlockRead = { ...jams, meta: { ...jams.meta, attribution: all, statements: [jams, closures, restrictions].flatMap((y) => y.meta.statements ?? []), notes: { condition: [...new Set([jams, closures, restrictions].flatMap((y) => y.meta.notes.condition))], purpose: [jams, closures, restrictions].flatMap((y) => y.meta.notes.purpose) } } };
   return entryOf("roadsNear", "check_road_status", r, { variant, values: { jams: j, closed: c, restricted: x, km: PLACE_ASKS_RING_M / 1000 }, names: {} }, null);
 }
 

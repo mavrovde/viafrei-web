@@ -14,7 +14,7 @@ const entry = (notes: readonly string[]): AskEntry => ({
   key: "parking",
   tool: "find_parking",
   askedAt: "2026-12-11T06:00:00Z",
-  projection: { variant: "v", values: {}, names: {}, asOf: "2026-12-11T06:00:00Z", attribution: "Quelle", sources: [], notes },
+  projection: { variant: "v", values: {}, names: {}, asOf: "2026-12-11T06:00:00Z", attribution: "Quelle", sources: [], notes: notes.map((text) => ({ text, lang: "de" })) },
 });
 
 describe("the share-alike note (#449)", () => {

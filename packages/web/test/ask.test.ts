@@ -4,7 +4,7 @@ import { catalogue } from "../src/i18n/index.js";
 import { ANSWER_FRESH_MS, answerParts, answerState, answerText, ASK_KEYS, parseAsk, parseAsks, type AskEntry } from "../src/lib/ask.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
-/** What production served for the four national questions (recorded 2026-10-14 and 2026-11-05, `test/fixtures/asks.json`). */
+/** What production served for the four national questions (recorded 2026-10-14 and 2026-11-05, `test/fixtures/asks.json`), its note with its language as the projection gives it. */
 const FIXTURE = JSON.parse(readFileSync(new URL("./fixtures/asks.json", import.meta.url), "utf8")) as { examples: unknown[] };
 const ROADS = FIXTURE.examples.find((e) => (e as { key: string }).key === "roads");
 
@@ -24,7 +24,8 @@ describe("parseAsk — the shell takes exactly the store's shape", () => {
       { ...base, projection: { ...base.projection, values: { jams: "2" } } },
       { ...base, projection: { ...base.projection, attribution: " " } },
       { ...base, projection: { ...base.projection, asOf: "yesterday" } },
-      { ...base, projection: { ...base.projection, notes: [""] } },
+      { ...base, projection: { ...base.projection, notes: [{ text: "", lang: "de" }] } },
+      { ...base, projection: { ...base.projection, notes: [{ text: "x", lang: '"' }] } },
       { ...base, projection: { ...base.projection, sources: [] } },
       { ...base, projection: { ...base.projection, sources: ["Autobahn GmbH"] } },
       { ...base, projection: { ...base.projection, sources: undefined } },
