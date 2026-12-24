@@ -2,12 +2,12 @@
  * The developers page's quickstart (#992): one tab per client, each the configuration that client reads, built from
  * the ONE endpoint constant (`MCP_ENDPOINT`) and the release this build belongs to — nothing typed per tab that a
  * test could not read back. `test/developers-992.test.ts` parses every JSON and TOML tab, asserts each names the live
- * endpoint, and that the stdio line names the bridge package unpinned.
+ * endpoint, and that the stdio line names the bridge package by its newest release.
  *
  * The stdio bridge (`npx viafrei`) is published from the public repository only after that repository's sync, which
  * follows a platform release by hours or days, so pinning this build's version would print a package npm does not
- * hold yet (ETARGET). The tab names the package unpinned, as the connect page does (`connect-clients.ts`), and npm
- * resolves it to the bridge's newest release.
+ * hold yet (ETARGET). The tab asks for `@latest`, as the connect page does (`connect-clients.ts`): the bare name has
+ * npx go on running the copy it stored the first time, however old.
  *
  * The raw-HTTP tab and the try-it's curl are the SAME session — `initialize`, read `Mcp-Session-Id`, send
  * `notifications/initialized`, then the call — as the public MCP probe makes it, so what a reader pastes is what our
@@ -38,8 +38,8 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
  */
 export const TRY_IT_FALLBACK = { name: "find_charging_station", arguments: { place: "Leipzig", min_power_kw: 150, language: "de" } } as const;
 
-/** The stdio bridge, unpinned: npm resolves its newest published release (see the header). */
-export const stdioPackage = (): string => "viafrei";
+/** The stdio bridge by its newest published release (see the header). */
+export const stdioPackage = (): string => "viafrei@latest";
 
 /** One JSON-RPC body as a single-quoted shell argument (a `'` inside is closed, escaped and reopened). */
 const shellArg = (body: unknown): string => `'${JSON.stringify(body).replace(/'/g, `'\\''`)}'`;

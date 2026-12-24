@@ -597,6 +597,7 @@
     "genericSteps": "Svaki klijent koji govori Streamable HTTP povezuje se na gornju adresu – bez zaglavlja, bez ključa.",
     "stdio": "Klijenti samo sa stdio",
     "stdioSteps": "Most iz javnog npm paketa pokreće lokalni stdio poslužitelj koji prosljeđuje na gornju adresu:",
+    "stdioLatest": "@latest uvijek dohvaća najnoviju verziju; bez toga npx i dalje pokreće staru spremljenu kopiju.",
     "notCoveredHeading": "Na što ViaFrei ne odgovara",
     "notCoveredLead": "Da ne tražite ono čega nema:",
     "notCovered": {

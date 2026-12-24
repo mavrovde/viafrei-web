@@ -597,6 +597,7 @@
     "genericSteps": "Streamable HTTP konuşan her istemci yukarıdaki adrese bağlanır — başlık yok, anahtar yok.",
     "stdio": "Yalnızca stdio destekleyen istemciler",
     "stdioSteps": "Açık npm paketindeki köprü, yukarıdaki adrese ileten yerel bir stdio sunucusu başlatır:",
+    "stdioLatest": "@latest her zaman en yeni sürümü getirir; o olmadan npx eski, saklanmış bir kopyayı başlatmayı sürdürür.",
     "notCoveredHeading": "ViaFrei'nin yanıtlamadıkları",
     "notCoveredLead": "Olmayan şeyi aramayın diye:",
     "notCovered": {

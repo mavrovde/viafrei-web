@@ -597,6 +597,7 @@
     "genericSteps": "Cualquier cliente que hable Streamable HTTP se conecta a la dirección de arriba, sin cabeceras ni clave.",
     "stdio": "Clientes solo stdio",
     "stdioSteps": "El puente del paquete público de npm inicia un servidor stdio local que reenvía a la dirección de arriba:",
+    "stdioLatest": "@latest obtiene siempre la versión más reciente; sin ello, npx sigue iniciando una copia antigua guardada.",
     "notCoveredHeading": "Lo que ViaFrei no responde",
     "notCoveredLead": "Para que no busque lo que no hay:",
     "notCovered": {

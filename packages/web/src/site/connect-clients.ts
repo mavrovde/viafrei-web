@@ -49,6 +49,7 @@
  *   - OpenAI Codex: developers.openai.com/codex/mcp 308-redirects to learn.chatgpt.com; the command is unchanged.
  */
 import { t } from "../i18n/index.js";
+import { stdioPackage } from "./dev-quickstart.js";
 import { MCP_ENDPOINT } from "./endpoints.js";
 import { pathFor, type Lang } from "./pages.js";
 
@@ -99,11 +100,11 @@ const SNIPPET: Readonly<Partial<Record<ConnectClientId, string>>> = {
   geminiCli: `gemini mcp add --scope user --transport http viafrei ${MCP_ENDPOINT}`,
   windsurf: json({ mcpServers: { viafrei: { serverUrl: MCP_ENDPOINT } } }),
   codex: `codex mcp add viafrei --url ${MCP_ENDPOINT}`,
-  stdio: "npx -y viafrei",
+  stdio: `npx -y ${stdioPackage()}`,
 };
 
-/** A further sentence under the snippet: Copilot's sandbox allow-list (#1003); Gemini's trusted folder (#1090). */
-const AFTER = { copilot: "connectPage.copilotSandbox", geminiCli: "connectPage.geminiTrust" } as const satisfies Partial<Record<ConnectClientId, string>>;
+/** A further sentence under the snippet: Copilot's sandbox allow-list (#1003); Gemini's trusted folder (#1090); why the bridge is asked for by `@latest`. */
+const AFTER = { copilot: "connectPage.copilotSandbox", geminiCli: "connectPage.geminiTrust", stdio: "connectPage.stdioLatest" } as const satisfies Partial<Record<ConnectClientId, string>>;
 
 /**
  * #1090 (owner 2026-10-28): every client's OFFICIAL guide, as the vendor publishes it (final URLs after redirects,

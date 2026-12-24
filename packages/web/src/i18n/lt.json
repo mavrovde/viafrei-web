@@ -597,6 +597,7 @@
     "genericSteps": "Bet kuris klientas, palaikantis Streamable HTTP, jungiasi prie aukščiau esančio adreso – be antraščių, be rakto.",
     "stdio": "Tik stdio palaikantys klientai",
     "stdioSteps": "Tiltas iš viešo npm paketo paleidžia vietinį stdio serverį, kuris persiunčia į aukščiau esantį adresą:",
+    "stdioLatest": "@latest visada parsiunčia naujausią versiją; be jo npx toliau paleidžia seną išsaugotą kopiją.",
     "notCoveredHeading": "Į ką ViaFrei neatsako",
     "notCoveredLead": "Kad neieškotumėte to, ko nėra:",
     "notCovered": {

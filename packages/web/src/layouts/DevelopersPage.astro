@@ -291,6 +291,7 @@ const tryCurl = curlSession({ method: "tools/call", params: call === null ? TRY_
         {t(lang, "devPage.npmLead")} <a href={NPM_PACKAGE} rel="noopener noreferrer">viafrei</a>
       </p>
       <CodeBox lang={lang} code={`npx -y ${stdioPackage()}`} what="config" client="stdio" />
+      <p class="muted">{t(lang, "connectPage.stdioLatest")}</p>
       <p class="muted">{t(lang, "devPage.npmReserved")}</p>
       <h3 id="listings">{t(lang, "devPage.listingsHeading")}</h3>
       <p>{t(lang, "devPage.listingsLead")}</p>

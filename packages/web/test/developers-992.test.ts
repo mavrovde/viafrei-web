@@ -23,6 +23,7 @@ import { catalogue as deckOf, t, type MessageKey } from "../src/i18n/index.js";
 import { TRY_IT_MAX_AGE_MS, TRY_IT_MAX_BYTES, parseTryIt } from "../src/lib/try-it.js";
 import { MCP_ENDPOINT } from "../src/site/endpoints.js";
 import { TRY_IT_FALLBACK, quickTabs, stdioPackage } from "../src/site/dev-quickstart.js";
+import { connectClients } from "../src/site/connect-clients.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { DEVELOPERS, exampleAges, startPages, tooOld, type Pages } from "./pages-992.js";
 
@@ -124,7 +125,7 @@ describe("#992 a new tool appears with no page edit; a tool without its example 
 });
 
 describe("#992 the quickstart tabs", () => {
-  it("each config parses as JSON or TOML and names the endpoint; each shell line names it; stdio names the bridge unpinned (it is published after the public sync, #992 review S1)", () => {
+  it("each config parses as JSON or TOML and names the endpoint; each shell line names it; stdio names the bridge by @latest (never this build's version: it is published after the public sync, #992 review S1; never the bare name: npx then runs an old stored copy)", () => {
     const tabs = quickTabs();
     expect(tabs.map((x) => x.id)).toEqual(["claudeCode", "cursor", "vscode", "windsurf", "codex", "stdio", "http"]);
     for (const tab of tabs) {
@@ -135,14 +136,15 @@ describe("#992 the quickstart tabs", () => {
       if (tab.format === "toml") expect(parseToml(tab.code), tab.id).toEqual({ mcp_servers: { viafrei: { url: MCP_ENDPOINT } } });
       // the stdio bridge carries the endpoint itself; every other tab names it
       if (tab.id === "stdio") {
-        expect(JSON.parse(tab.code)).toEqual({ mcpServers: { viafrei: { command: "npx", args: ["-y", "viafrei"] } } });
+        expect(JSON.parse(tab.code)).toEqual({ mcpServers: { viafrei: { command: "npx", args: ["-y", "viafrei@latest"] } } });
       } else expect(tab.code, tab.id).toContain(MCP_ENDPOINT);
     }
-    expect(stdioPackage()).toBe("viafrei");
+    expect(stdioPackage()).toBe("viafrei@latest");
+    expect(connectClients("de").find((c) => c.id === "stdio")?.code).toBe("npx -y viafrei@latest");
     // the endpoint is the one constant: another endpoint moves every tab with it
     for (const tab of quickTabs("https://example.test/mcp")) {
       expect(tab.code, tab.id).not.toContain(MCP_ENDPOINT);
-      if (tab.id === "stdio") expect(tab.code).not.toContain("viafrei@");
+      if (tab.id === "stdio") expect(tab.code).not.toMatch(/viafrei@\d/u);
       else expect(tab.code, tab.id).toContain("https://example.test/mcp");
     }
   });

@@ -597,6 +597,7 @@
     "genericSteps": "Orice client care vorbește Streamable HTTP se conectează la adresa de mai sus — fără antete, fără cheie.",
     "stdio": "Clienți doar cu stdio",
     "stdioSteps": "Puntea din pachetul public npm pornește un server stdio local care trimite mai departe către adresa de mai sus:",
+    "stdioLatest": "@latest aduce întotdeauna cea mai nouă versiune; fără el, npx continuă să pornească o copie veche salvată.",
     "notCoveredHeading": "La ce nu răspunde ViaFrei",
     "notCoveredLead": "Ca să nu cauți ce nu există:",
     "notCovered": {

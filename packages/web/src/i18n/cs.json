@@ -597,6 +597,7 @@
     "genericSteps": "Každý klient, který umí Streamable HTTP, se připojí k adrese výše – bez hlaviček, bez klíče.",
     "stdio": "Klienti jen se stdio",
     "stdioSteps": "Most z veřejného balíčku npm spustí místní server stdio, který přeposílá na adresu výše:",
+    "stdioLatest": "@latest vždy stáhne nejnovější verzi; bez něj npx dál spouští starou uloženou kopii.",
     "notCoveredHeading": "Na co ViaFrei neodpovídá",
     "notCoveredLead": "Abyste nehledali, co neexistuje:",
     "notCovered": {

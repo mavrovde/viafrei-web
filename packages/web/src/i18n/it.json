@@ -597,6 +597,7 @@
     "genericSteps": "Qualsiasi client che parla Streamable HTTP si collega all’indirizzo qui sopra – senza intestazioni, senza chiave.",
     "stdio": "Client solo stdio",
     "stdioSteps": "Il bridge del pacchetto npm pubblico avvia un server stdio locale che inoltra all’indirizzo qui sopra:",
+    "stdioLatest": "@latest scarica sempre la versione più recente; senza, npx continua ad avviare una vecchia copia salvata.",
     "notCoveredHeading": "A che cosa ViaFrei non risponde",
     "notCoveredLead": "Così non cerca ciò che non c’è:",
     "notCovered": {
