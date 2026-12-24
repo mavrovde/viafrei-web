@@ -30,8 +30,8 @@ DIST="$OUT/app/packages/web/dist"
 for ref in $REFS; do
   hex="${ref##*@sha256:}"
   [[ "$hex" =~ ^[0-9a-f]{64}$ ]] || refuse "$ref is not pinned by digest"
-  "$DOCKER" pull --quiet "$ref" > /dev/null || refuse "$ref does not pull"
-  cid="$("$DOCKER" create "$ref")" || refuse "cannot create a container of $ref"
+  "$DOCKER" pull --quiet --platform linux/amd64 "$ref" > /dev/null || refuse "$ref does not pull"
+  cid="$("$DOCKER" create --platform linux/amd64 "$ref")" || refuse "cannot create a container of $ref"
   "$DOCKER" cp "$cid:/app/packages/web/dist" "$DIST/$hex"; rc=$?
   "$DOCKER" rm "$cid" > /dev/null || refuse "cannot remove the container of $ref"
   [[ "$rc" = 0 ]] || refuse "$ref has no /app/packages/web/dist"

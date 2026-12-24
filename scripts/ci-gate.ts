@@ -28,21 +28,20 @@ export const REQUIRED_WORKFLOWS = [".github/workflows/ci.yml", ".github/workflow
 
 /**
  * The jobs each required workflow must have RUN and passed: the required checks of docs/RELEASING.md,
- * less `Dependency review`, which runs on pull requests only, and `Catalogue parity mutants`, which runs on a
- * minor's release pull request or a dispatch only (its `if:` is never true on a push), so a release's push run
- * never has either (test/workflows.test.ts holds the two equal).
- * The browser job is not here: it is a job of release.yml itself, which publish needs.
+ * less `Dependency review`, which runs on pull requests only, so a release's push run never has it
+ * (test/workflows.test.ts holds the two equal). The browser suite, the DAST scan and the catalogue mutants are not
+ * here: they are pre-release.yml's, judged by scripts/pre-release-passed.sh.
  */
 export const REQUIRED_JOBS: Readonly<Record<(typeof REQUIRED_WORKFLOWS)[number], readonly string[]>> = {
   ".github/workflows/ci.yml": [
-    "Changes (code, or prose only)",
+    "Changes in CI (code, or prose only)",
     "Lint",
     "Unit tests",
     "Site gates",
     "Image (build, scan, smoke)",
     "Stack (the shell against the pinned releases)",
   ],
-  ".github/workflows/security.yml": ["Changes (code, or prose only)", "CodeQL (TypeScript)", "Dependency licences", "Secrets in history (gitleaks)", "DAST (OWASP ZAP against the container)"],
+  ".github/workflows/security.yml": ["Changes in Security (code, or prose only)", "CodeQL (TypeScript)", "Dependency licences", "Secrets in history (gitleaks)"],
 };
 
 export type Job = { readonly name: string; readonly status: string; readonly conclusion: string | null; readonly run_attempt?: number };
@@ -147,8 +146,8 @@ export function judgeCi(
 
 /**
  * The runs alone, no job read: both workflows' newest push-to-main runs concluded success. This is
- * what tells Release Please that both completions are in (after an ordinary merge only Lint and
- * Dependency licences run, so the jobs gate would refuse every one); it never releases anything.
+ * what tells Release Please that both completions are in (after an ordinary merge only the Changes jobs
+ * run, so the jobs gate would refuse every one); it never releases anything.
  */
 export function judgeRuns(runs: readonly Run[], sha: string, repo: string): GateResult {
   const none = Object.fromEntries(REQUIRED_WORKFLOWS.map((p) => [p, [] as readonly string[]]));

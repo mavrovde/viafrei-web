@@ -14,12 +14,13 @@
  *
  * WHY LINUX ONLY: macOS and the Ubuntu runner render text with different
  * fonts, so a baseline is a statement about one platform. Baselines are made
- * on the runner (CI's `web` job uploads them when they are missing) and
+ * on the runner (pre-release.yml's visual job uploads them when they are missing) and
  * committed from that artifact; anywhere else this script says so and does
  * not compare (`– DID NOT RUN`, exit 0) — a darwin run proves nothing either way.
  *
  *   npx tsx packages/web/scripts/visual.ts            # compare (CI)
  *   npx tsx packages/web/scripts/visual.ts --update   # write baselines to the out dir
+ *   … --shard=1/2                                     # every second shot (pre-release.yml runs the two side by side)
  *
  * Exit 1 names each image over the ratio; exit 2 is "could not check" — no
  * baselines on Linux (the bootstrap: run --update and commit the artifact), a
@@ -40,6 +41,7 @@ import { connectExamples } from "../src/site/live-examples.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { placePath } from "../src/site/places.js";
 import { PAGES, pathFor, type Lang } from "../src/site/pages.js";
+import { shardArg, shardWalk } from "./shard-arg.js";
 
 /** A person's browser: Playwright's default UA says HeadlessChrome, which the site treats as automation (crawlers.ts) and serves the crawler variant — the fuel board withheld. The shots are of what a person sees. */
 const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -358,9 +360,10 @@ export function compare(a: Buffer, b: Buffer): { readonly ratio: number } | { re
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const update = process.argv.includes("--update");
+  const shard = shardArg(process.argv.slice(2));
   const outDir = process.env["VISUAL_OUT_DIR"] ?? BASELINE_DIR;
   if (process.platform !== "linux") {
-    console.log(`– visual: DID NOT RUN on ${process.platform} — the baselines are Linux renders (CI's web job runs this gate)`);
+    console.log(`– visual: DID NOT RUN on ${process.platform} — the baselines are Linux renders (pre-release.yml's visual job runs this gate)`);
     process.exit(0);
   }
   if (!update && !existsSync(BASELINE_DIR)) {
@@ -422,6 +425,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const lines: string[] = [];
   let code: 0 | 1 | 2 = 0;
   let shots = 0;
+  const walk = shardWalk(shard);
   // A failing shot is kept for the release job to upload (VISUAL_ACTUAL_DIR): the next miss shows its own pixels, not a
   // re-shot that by construction passes.
   const actualDir = process.env["VISUAL_ACTUAL_DIR"] ?? "";
@@ -487,6 +491,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const cardsWant = connectExamples(FROZEN_AT).map((e) => e.key).sort((x, y) => x.localeCompare(y)).join(",");
     if (cardsSeen !== cardsWant) throw new Error(`the shell's connect page holds the cards [${cardsSeen}], the frozen clock's are [${cardsWant}]: build it with \`npm run web:build\` (VF_TEST_BUILD=1)`);
     for (const p of PAGES) for (const lang of LANGS) for (const width of WIDTHS) for (const scheme of SCHEMES) {
+      if (!walk.mine()) continue;
       const path = pathFor(p.id, lang);
       step(`page ${path} ${String(width)} ${scheme}`);
       mark("the context opens");
@@ -501,6 +506,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const where of MENUS) for (const lang of LANGS) for (const width of MENU_WIDTHS) for (const scheme of SCHEMES) {
+      if (!walk.mine()) continue;
       step(`menu ${where} ${lang} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
@@ -520,6 +526,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const width of QUIET_WIDTHS) for (const scheme of SCHEMES) {
+      if (!walk.mine()) continue;
       step(`quiet ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
@@ -537,6 +544,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const what of RELATED_SHOTS) for (const width of RELATED_WIDTHS) for (const scheme of SCHEMES) {
+      if (!walk.mine()) continue;
       const map = what === "map";
       step(`related ${what} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA, ...(map ? { geolocation: RELATED_POSITION, permissions: ["geolocation"] } : {}) });
@@ -556,6 +564,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const b of BOARD_SHOTS) for (const width of b.widths) for (const scheme of SCHEMES) {
+      if (!walk.mine()) continue;
       step(`board ${b.what} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
@@ -571,6 +580,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const scheme of SCHEMES) {
+      if (!walk.mine()) continue;
       step(`charging filter ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width: CHARGING_FILTER_SHOT.width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
@@ -586,6 +596,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const lang of CITY_SHOT.langs) for (const width of CITY_SHOT.widths) for (const scheme of SCHEMES) {
+      if (!walk.mine()) continue;
       step(`city cards ${lang} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
@@ -618,8 +629,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     await api.close();
   }
   for (const l of lines) console.log(l);
-  if (shots !== ((PAGES.length * WIDTHS.length + MENUS.length * MENU_WIDTHS.length) * LANGS.length + QUIET_WIDTHS.length + RELATED_SHOTS.length * RELATED_WIDTHS.length + BOARD_SHOT_COUNT + 1 + CITY_SHOT_COUNT) * SCHEMES.length) { code = 2; console.log(`✗ visual: could not check — ${shots} screenshots taken`); }
+  const wanted = ((PAGES.length * WIDTHS.length + MENUS.length * MENU_WIDTHS.length) * LANGS.length + QUIET_WIDTHS.length + RELATED_SHOTS.length * RELATED_WIDTHS.length + BOARD_SHOT_COUNT + 1 + CITY_SHOT_COUNT) * SCHEMES.length;
+  if (walk.seen() !== wanted || shots !== walk.taken() || shots === 0) { code = 2; console.log(`✗ visual: could not check — ${shots} screenshots taken of the shard's ${walk.taken()}, ${walk.seen()} of ${wanted} walked`); }
   if (update) console.log(`✓ visual: ${shots} baseline(s) written to ${outDir}`);
-  else if (code === 0) console.log(`✓ visual: ${shots} screenshot(s) within ${MAX_DIFF_RATIO * 100} % of their Linux baselines`);
+  else if (code === 0) console.log(`✓ visual: ${shots} screenshot(s) of shard ${shard.index}/${shard.count} within ${MAX_DIFF_RATIO * 100} % of their Linux baselines`);
   process.exit(code);
 }

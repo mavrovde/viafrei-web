@@ -1,19 +1,18 @@
 # Security checks on every pull request that touches more than prose (the `changes` job) and on a release's merge
-# commit; a new advisory against an unchanged tree is found by Dependabot and by a dispatch, not by
-# a schedule, which saves CI minutes. viafrei-database's security.yml with viafrei-api's licence allow-list: SAST (CodeQL),
-# dependencies (dependency review, licences), secrets
-# over the whole history (gitleaks), DAST (OWASP ZAP against the built shell). The image itself is
-# scanned by Trivy in ci.yml. Snyk runs from snyk.yml: weekly on main and once per release.
-# Nothing here reaches a database or a public host.
+# commit: SAST (CodeQL), dependencies (dependency review, licences) and secrets over the whole history (gitleaks). The
+# image is scanned by Trivy in ci.yml, and by OWASP ZAP (DAST) once per release, in pre-release.yml. A new advisory
+# against an unchanged tree is found by Dependabot, not by a schedule. Nothing here reaches a database or a public host.
 name: Security
 
 on:
   # To save CI minutes: pull requests, and on main only so the release gate has a
-  # run on the merge commit (scripts/ci-gate.sh reads its jobs). On main the heavy jobs run only on
-  # the merge of a release pull request (its subject starts `chore: release `). No schedule, and no
+  # run on the merge commit (scripts/ci-gate.sh reads its jobs). On main every job but `changes` runs
+  # only on the merge of a release pull request (its subject starts `chore: release `). No schedule, and no
   # workflow-level paths-ignore: a prose-only change is decided by the `changes` job below, so every
   # required check still reports (skipped), and no merge needs the administrator's bypass.
+  # Into main alone: a pull request moved to main from another base has no run, never the green one of that base.
   pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -30,7 +29,7 @@ env:
 
 jobs:
   changes:
-    name: Changes (code, or prose only)
+    name: Changes in Security (code, or prose only)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -40,6 +39,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0 # both ends of the diff
+          filter: blob:none # names only; the screenshots alone are 250 MB
+          sparse-checkout: scripts
       # scripts/changes.sh: `false` only when every changed file is prose (and no test reads it);
       # anything it cannot read is `true`. A dispatch always runs everything.
       - name: Does the change touch more than prose?
@@ -54,15 +55,10 @@ jobs:
           case "$EVENT" in
             pull_request)
               # The BASE revision's copy judges the diff, so a pull request cannot edit the rule that
-              # decides whether it is tested. The pull request's own copy is used only when the base
-              # has none: the bootstrap, before changes.sh was on main.
-              if git show "$PR_BASE:scripts/changes.sh" > "$RUNNER_TEMP/changes.sh" 2> /dev/null; then
-                judge="$RUNNER_TEMP/changes.sh"
-              else
-                judge=scripts/changes.sh
-                echo "::notice::changes: the base has no scripts/changes.sh (the bootstrap); the pull request's own copy judges"
-              fi
-              code="$(CHANGES_ROOT="$PWD" bash "$judge" "$PR_BASE" "$PR_HEAD")" ;;
+              # decides whether it is tested. A copy that cannot be read (this clone fetches it when it is
+              # asked for) fails the job; the pull request's own copy never stands in.
+              git show "$PR_BASE:scripts/changes.sh" > "$RUNNER_TEMP/changes.sh"
+              code="$(CHANGES_ROOT="$PWD" bash "$RUNNER_TEMP/changes.sh" "$PR_BASE" "$PR_HEAD")" ;;
             push) code="$(bash scripts/changes.sh "$BEFORE" "$AFTER")" ;;
             *) code=true ;;
           esac
@@ -81,6 +77,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: javascript-typescript
@@ -129,13 +129,17 @@ jobs:
   licenses:
     name: Dependency licences
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: "needs.changes.outputs.code == 'true' && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release '))"
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -155,13 +159,13 @@ jobs:
           fetch-depth: 0 # every commit, not only the tip
       # The configuration is .gitleaks.toml (the default rules plus one narrow test-literal exception), passed
       # explicitly: left to itself gitleaks reads the copy in the scanned tree, which a pull request can edit. On a
-      # pull request the BASE revision's copy judges, as with scripts/changes.sh; the pull request's own copy only
-      # when the base has none (the bootstrap). A .gitleaksignore anywhere in the tree is refused: gitleaks reads
+      # pull request the BASE revision's copy judges, as with scripts/changes.sh, and one that cannot be read
+      # fails the step. A .gitleaksignore anywhere in the tree is refused: gitleaks reads
       # one from the scanned tree whatever --gitleaks-ignore-path says (measured on v8.30.1), so a fingerprint
       # in it would silence a finding with no review of the exception.
       # The tool installer judges from the BASE revision on a pull request, as .gitleaks.toml does, so a pull
-      # request cannot hand this job a scanner of its own; the pull request's own copy only when the base has
-      # none (the bootstrap). A base missing from the clone fails the step, never falls back to the head's copy.
+      # request cannot hand this job a scanner of its own. A base copy that cannot be read fails the step; the
+      # pull request's own never stands in.
       - name: The tool installer (the base revision's on a pull request)
         env:
           EVENT: ${{ github.event_name }}
@@ -170,13 +174,8 @@ jobs:
           if [ "$EVENT" = pull_request ]; then
             # fetch-depth: 0 already holds the base; no fetch here (a --depth fetch would make the clone shallow)
             git cat-file -e "$PR_BASE^{commit}" || { echo "::error::the base revision $PR_BASE is not in the clone"; exit 1; }
-            if git cat-file -e "$PR_BASE:scripts/ci-tool.sh" 2> /dev/null; then
-              git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"
-              echo "ci-tool: the base revision's installer"
-            else
-              cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
-              echo "::notice::ci-tool: the base has no scripts/ci-tool.sh (the bootstrap); the pull request's own copy installs"
-            fi
+            git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"
+            echo "ci-tool: the base revision's installer"
           else
             cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
           fi
@@ -191,11 +190,11 @@ jobs:
             exit 1
           fi
           cfg="$RUNNER_TEMP/gitleaks.toml"
-          if [ "$EVENT" = pull_request ] && git show "$PR_BASE:.gitleaks.toml" > "$cfg" 2> /dev/null; then
+          if [ "$EVENT" = pull_request ]; then
+            git show "$PR_BASE:.gitleaks.toml" > "$cfg"
             echo "gitleaks: the base revision's .gitleaks.toml judges"
           elif [ -f .gitleaks.toml ]; then
             cp .gitleaks.toml "$cfg"
-            [ "$EVENT" != pull_request ] || echo "::notice::gitleaks: the base has no .gitleaks.toml (the bootstrap); the pull request's own copy judges"
           else
             echo "::error::no .gitleaks.toml to judge with"
             exit 1
@@ -208,46 +207,3 @@ jobs:
             exit 1
           fi
           "$gitleaks" git . --config "$cfg" --redact --no-banner --exit-code 1 --log-opts="--all"
-
-  zap:
-    name: DAST (OWASP ZAP against the container)
-    needs: changes
-    if: "needs.changes.outputs.code == 'true' && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release '))"
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      security-events: write # uploads the ZAP SARIF to code scanning
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # BuildKit by digest from mirror.gcr.io (Docker Hub's anonymous cache), not Docker Hub
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        with:
-          driver-opts: image=mirror.gcr.io/moby/buildkit@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          load: true
-          push: false
-          tags: viafrei-web:zap
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - name: ZAP baseline against the shell
-        env:
-          IMAGE: viafrei-web:zap
-        run: scripts/zap-scan.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: zap-report
-          path: zap-report/
-          retention-days: 1
-      - name: Upload SARIF to code scanning
-        if: always() && hashFiles('zap-report/zap.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
-        with:
-          sarif_file: zap-report/zap.sarif
-          category: zap

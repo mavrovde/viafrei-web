@@ -1,6 +1,6 @@
 /**
  * The browser suite's shards, cut by measured time (e2e/shard-plan.ts): the table of seconds lists every browser file
- * and nothing else, every file runs in exactly one shard, no shard of the release's matrix plans more than 9 minutes,
+ * and nothing else, every file runs in exactly one shard, no shard of the matrix plans more than 6 minutes,
  * and the axe parts together audit every page once. No browser runs here.
  */
 import { readdirSync } from "node:fs";
@@ -10,8 +10,8 @@ import { AXE_PARTS, a11yPaths, axePaths } from "../e2e/a11y-axe.js";
 import { missingSeconds, planShards, shardSeconds } from "../e2e/shard-plan.js";
 import { TimedSequencer } from "../e2e/timed-sequencer.js";
 
-/** The release's browser matrix (release.yml, web-e2e): `--shard k/SHARDS`. */
-const SHARDS = 6;
+/** The browser matrix (pre-release.yml, web-e2e): `--shard k/SHARDS`; test/workflows.test.ts holds the workflow to it. */
+const SHARDS = 9;
 const files = readdirSync(new URL("../e2e/", import.meta.url))
   .filter((f) => f.endsWith(".e2e.ts"))
   .map((f) => `packages/web/e2e/${f}`)
@@ -23,13 +23,13 @@ describe("the browser suite's shards, by measured time", () => {
     expect(Object.keys(shardSeconds()).sort()).toEqual(files);
   });
 
-  it("every file in exactly one shard of the release's matrix, none planned over 9 minutes, the longest at most the shortest plus one file", () => {
+  it("every file in exactly one shard of the matrix, none planned over 6 minutes, the longest at most the shortest plus one file", () => {
     const s = shardSeconds();
     const plan = planShards(files, SHARDS, s);
     expect(plan).toHaveLength(SHARDS);
     expect(plan.flat().sort()).toEqual(files);
     const totals = plan.map((p) => sum(p, s));
-    expect(Math.max(...totals)).toBeLessThanOrEqual(9 * 60);
+    expect(Math.max(...totals)).toBeLessThanOrEqual(6 * 60);
     expect(Math.max(...totals) - Math.min(...totals)).toBeLessThanOrEqual(Math.max(...Object.values(s)));
   });
 

@@ -44,10 +44,10 @@ bash scripts/visual-container.sh --update   # re-record packages/web/e2e/__scree
 ```
 
 In CI the browser suite, the visual comparison, Lighthouse, latency and the page-weight budget run
-once per release, in release.yml's `Web` job before the image is published, and on no pull request
+once per release, in `pre-release.yml` before the tag is made, and on no pull request
 or push, so a page change is checked here, in the container, before the push (see
-[RELEASING](docs/RELEASING.md#visual-baselines)). `gh workflow run release.yml --ref <branch>`
-runs that job alone on a branch and publishes nothing.
+[RELEASING](docs/RELEASING.md#visual-baselines)). `gh workflow run pre-release.yml --ref <branch>`
+runs them on a branch.
 
 ## Rules the gates hold
 
@@ -61,7 +61,7 @@ runs that job alone on a branch and publishes nothing.
   assets are listed as `browser`; that class is trusted by review, not enforced.
   The one reviewed list is `scripts/backends.allow`; a backend the site still reaches today is
   `pending`, with the issue that removes it, and an entry nothing uses fails as stale.
-- **Every job has a `timeout-minutes`**: at most 15 in `release.yml`, at most 30 elsewhere
+- **Every job has a `timeout-minutes`**: at most 15 in `release.yml` and `pre-release.yml`, at most 30 elsewhere
   (`test/workflows.test.ts`); a longer job is split into parallel jobs.
 - **The lastmod map changes only at a release** (`scripts/check_lastmod_commits.sh`; see
   [RELEASING](docs/RELEASING.md#the-lastmod-map-at-the-cut)).
@@ -69,11 +69,7 @@ runs that job alone on a branch and publishes nothing.
   for body text (`scripts/web-contrast.mjs` over `packages/design/tokens.css`).
 - **Every catalogue has every key in every language** (`packages/web/test/i18n-parity.test.ts`).
   `scripts/web-i18n-mutation.sh` proves that check can fail: five mutants per catalogue, each
-  on a copy. `--shard k/4` runs one of four disjoint shards (the mutants at the positions p with
-  p mod 4 = k - 1), as the four `Catalogue parity mutants shard` jobs do at a minor's release pull
-  request or a dispatch, gathered by the `Catalogue parity mutants` job; `--list` prints a
-  selection. A bad `--shard` or an empty shard is exit 2; `test/i18n-mutation.test.ts` proves the
-  four shards disjoint, complete and none empty.
+  on a copy. `pre-release.yml` runs them all before every release; `--list` prints them.
 - **`scripts/site-pages.txt` is generated** from `packages/web/src/site/pages.ts` by
   `packages/web/scripts/site-map.ts`. If the file drifts from the page map, `site-map.test.ts`
   fails.

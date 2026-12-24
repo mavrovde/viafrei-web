@@ -38,29 +38,30 @@ can be reported here; we pass it on.
 
 ## Automated checks
 
-To save CI minutes, only Snyk runs on a schedule (weekly on `main`), a pull request
+To save CI minutes, no workflow has a schedule, a pull request
 that changes prose only (`*.md`, `docs/`) skips every job but the one that decides so, and on
 `main` only the merge commit of a release pull request runs the full set (the release gate reads
-its jobs). Everything is run locally before the one push.
+its jobs); its unit shards are spared when the pull request passed on the same tree. The browser,
+DAST and mutation checks run once per release, on the release branch, and count for the tag of
+exactly that tree. Everything is run locally before the one push.
 
 | Check | Workflow | Runs on |
 |---|---|---|
-| type checking, linting, shell syntax, actionlint | CI (Lint) | every pull request, every push to `main` |
+| type checking, linting, shell syntax, actionlint | CI (Lint) | every pull request, a release's merge commit |
 | unit tests, with coverage | CI | every pull request, a release's merge commit |
 | contrast, boundary, static pages, the pins | CI (Site gates) | every pull request, a release's merge commit |
-| the i18n mutation proof | CI (Catalogue parity mutants, four shards) | a minor's release pull request, a dispatch |
-| the browser suite, page weight, Lighthouse, latency, visual | Release (Web) | every release, before the image is published; a dispatch on a branch |
+| the i18n mutation proof, every catalogue | Pre-release (Catalogue parity mutants) | every release, before the tag is made; a dispatch on a branch |
+| the browser suite, page weight, Lighthouse, latency, visual | Pre-release | every release, before the tag is made; a dispatch on a branch |
+| OWASP ZAP (DAST) | Pre-release | every release, before the tag is made; a dispatch on a branch |
 | Trivy over the image, the image smoke | CI (Image) | every pull request, a release's merge commit |
 | the shell against the pinned releases | CI (Stack) | every pull request, a release's merge commit |
 | SonarCloud | CI | every pull request, a release's merge commit |
-| CodeQL (SAST), gitleaks, OWASP ZAP (DAST) | Security | every pull request, a release's merge commit |
-| Snyk | Snyk | weekly on `main`; every release, before the image is published |
-| dependency licences | Security | every pull request, every push to `main` |
+| CodeQL (SAST), gitleaks | Security | every pull request, a release's merge commit |
+| dependency licences | Security | every pull request, a release's merge commit |
 | dependency review | Security | pull requests only |
-| OpenSSF Scorecard | Scorecard | by hand only |
 
-A new advisory against an unchanged tree is found by the weekly Snyk run on `main`, by Dependabot
-(monthly) and by a dispatch of Security.
+A new advisory against an unchanged tree is found by Dependabot's alerts, and one against a package of the
+image by the next Trivy scan.
 
 **What CodeQL reads.** Every source file except the test suites: `packages/*/test/` and
 `packages/web/e2e/` are left out (`.github/codeql/codeql-config.yml`), because no test file reaches
@@ -85,7 +86,7 @@ Some tests run against the private reference image pinned as `digest`, extracted
 (never committed). That is private compiled code, and some tests assert on its source text: a FAILING assertion of
 that kind prints the text it compared, into a CI log that anyone can read on this public
 repository. Coverage is limited to `packages/**` and leaves `.pinned/` out, and the uploaded
-artifacts (coverage, visual baselines, the ZAP report) are kept one day. A failing source-text
+artifacts (coverage, visual baselines, the ZAP report) are kept one to seven days. A failing source-text
 assertion is still printed in full; read such a failure, and fix it, without quoting the code
 it shows.
 
@@ -105,7 +106,6 @@ script, compose file or Dockerfile:
 | `mirror.gcr.io/zaproxy/zap-stable` | the DAST scan | `scripts/zap-scan.sh` |
 | `mirror.gcr.io/postgis/postgis` | the stack's throwaway database | `docker-compose.yml` |
 | `mirror.gcr.io/moby/buildkit` | every `setup-buildx-action` | `.github/workflows/*.yml` (`driver-opts`) |
-| `mirror.gcr.io/tonistiigi/binfmt` | the release's `setup-qemu-action` | `.github/workflows/release.yml` |
 
 ### Tools bumped by hand
 
@@ -135,5 +135,6 @@ its certificate names `release.yml@refs/tags/vX.Y.Z`. The tag rulesets
 ([RELEASING](docs/RELEASING.md#tag-rulesets-applied-once-by-a-repository-admin-no-workflow-applies-them))
 keep a `v*` tag from being moved or deleted, and the gate refuses a tag whose
 commit is not on `main` or is not the commit the run was started for.
+It also refuses a commit whose exact tree has no green pre-release run (`scripts/pre-release-passed.sh`).
 Before an image is built, `scripts/ghcr-not-released.sh` asks the registry
 whether `:X.Y.Z` already exists, and asks again before tagging.

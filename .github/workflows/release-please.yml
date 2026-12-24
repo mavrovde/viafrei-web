@@ -6,8 +6,8 @@
 #        DRAFT release (a draft makes no tag); otherwise opens or updates the
 #        release pull request (version in package.json and package-lock.json,
 #        a CHANGELOG section), but only while the released version has its tag
-#     ─▶ tag: CI and Security passed on the release commit, then the annotated
-#        tag vX.Y.Z is created on it (never moved: an existing tag is refused),
+#     ─▶ tag: CI and Security passed on the release commit and the pre-release
+#        run passed on its tree, then the annotated tag vX.Y.Z is created on it (never moved: an existing tag is refused),
 #        release.yml is started ON the tag (gh workflow run --ref vX.Y.Z), the
 #        job waits until that run has started (not cancelled) and links it,
 #        and then this workflow is started again, so the next release pull
@@ -91,8 +91,8 @@ jobs:
           sha=${RUN_SHA:-$GITHUB_SHA}
           gh api --paginate --slurp "repos/$GH_REPO/actions/runs?head_sha=$sha&per_page=100" > "$RUNNER_TEMP/runs.json"
           rc=0
-          # the runs alone: after an ordinary merge only Lint and Dependency licences run, and Release
-          # Please must still update its pull request; the tag job below reads the jobs (ci-gate.sh)
+          # the runs alone: after an ordinary merge only the Changes jobs run, and Release Please must
+          # still update its pull request; the tag job below reads the jobs (ci-gate.sh)
           node scripts/ci-gate.ts runs "$sha" "$GH_REPO" < "$RUNNER_TEMP/runs.json" || rc=$?
           case $rc in
             0) echo "ready=true" >> "$GITHUB_OUTPUT" ;;
@@ -211,6 +211,13 @@ jobs:
         run: |
           # the runs AND every required job of each: a run of skipped jobs concludes success too
           bash scripts/ci-gate.sh "$SHA"
+      # before the tag exists: a release without its browser run is refused here, and nothing is spent
+      - name: The pre-release run passed on exactly this tree
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ needs.release-please.outputs.sha }}
+        run: scripts/pre-release-passed.sh "$SHA"
       - name: Create the annotated tag (an existing tag is refused, never moved)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

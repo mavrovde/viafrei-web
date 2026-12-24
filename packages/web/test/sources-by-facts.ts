@@ -2,6 +2,9 @@
  * A new source needs no release of the site (owner 2026-12-23): on every page and card kind, a source nobody has heard
  * of is shown, credited and printed with its licence notes as the source it stands in for. `KNOWN` names what the site
  * still knows by name, with the reason; an entry that is no longer needed fails too.
+ *
+ * The suite is three files (sources-by-facts-<k>.test.ts) that run side by side, about 45 s each on the runner: as one
+ * file it took 138 s, longer than any other shard of the unit tests.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
@@ -18,15 +21,15 @@ import { fetchTilesFromApi } from "../src/home/from-api.js";
 
 const NOW = new Date("2026-12-22T09:00:00Z");
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
-beforeAll(async () => {
+const start = async (): Promise<void> => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
   api = await startApiStandIn({ city: { mode: "answer", clock: NOW.getTime() }, sid: { mode: "figures", place: true } });
-});
-afterAll(async () => {
+};
+const stop = async (): Promise<void> => {
   vi.useRealTimers();
   await api.close();
-});
+};
 const now = (): Date => NOW;
 const place = (slug: string): Render => async (cache) => {
   const a = await resolvePlacePageFromApi("de", slug, { cache, now, cardsBundle: true });
@@ -70,24 +73,39 @@ const KNOWN: Readonly<Record<string, { readonly pages: readonly string[]; readon
 
 const said = (html: string): number => html.split(INVENTED_NOTE).length - 1;
 
-describe("a source nobody has heard of", () => {
-  it.each(Object.entries(PAGES))("%s shows it as the source it stands in for", { timeout: 120_000 }, async (page, render) => {
-    const base = await renderWith(api.url, render);
-    expect(base.html.length).toBeGreaterThan(500);
-    const differs: string[] = [];
-    const noteLost: string[] = [];
-    for (const f of base.families) {
-      const x = await renderWith(api.url, render, (b) => renamed(b, f, INVENTED));
-      if (x.html.replaceAll(INVENTED, f) !== base.html) differs.push(f);
-      const before = await renderWith(api.url, render, (b) => noted(b, f, INVENTED_NOTE));
-      const after = await renderWith(api.url, render, (b) => noted(renamed(b, f, INVENTED), INVENTED, INVENTED_NOTE));
-      if (said(after.html) < said(before.html)) noteLost.push(f);
-    }
-    const known = Object.entries(KNOWN).filter(([, k]) => k.pages.includes(page)).map(([f]) => f);
-    expect([...differs].sort()).toEqual([...known].sort());
-    expect(noteLost.filter((f) => !known.includes(f))).toEqual([]);
+/** The pages of each file, by their measured seconds. */
+const PARTS: readonly (readonly string[])[] = [
+  ["motorway with cameras", "motorway", "motorways top", "stations top", "fuel board"],
+  ["Land", "station", "home tiles"],
+  ["big city", "city", "city state"],
+];
+
+/** Part `part` (1 to 3) of the suite. */
+export function sourcesSuite(part: number): void {
+  describe("a source nobody has heard of", () => {
+    beforeAll(start);
+    afterAll(stop);
+    it.each(PARTS[part - 1]!.map((page) => [page, PAGES[page]!] as const))("%s shows it as the source it stands in for", { timeout: 120_000 }, async (page, render) => {
+      const base = await renderWith(api.url, render);
+      expect(base.html.length).toBeGreaterThan(500);
+      const differs: string[] = [];
+      const noteLost: string[] = [];
+      for (const f of base.families) {
+        const x = await renderWith(api.url, render, (b) => renamed(b, f, INVENTED));
+        if (x.html.replaceAll(INVENTED, f) !== base.html) differs.push(f);
+        const before = await renderWith(api.url, render, (b) => noted(b, f, INVENTED_NOTE));
+        const after = await renderWith(api.url, render, (b) => noted(renamed(b, f, INVENTED), INVENTED, INVENTED_NOTE));
+        if (said(after.html) < said(before.html)) noteLost.push(f);
+      }
+      const known = Object.entries(KNOWN).filter(([, k]) => k.pages.includes(page)).map(([f]) => f);
+      expect([...differs].sort()).toEqual([...known].sort());
+      expect(noteLost.filter((f) => !known.includes(f))).toEqual([]);
+    });
+    it("is cut into parts that hold every page once", () => {
+      expect(PARTS.flat().sort()).toEqual(Object.keys(PAGES).sort());
+    });
+    it("gives a reason for each source the site knows by name", () => {
+      for (const k of Object.values(KNOWN)) expect(k.why.length).toBeGreaterThan(20);
+    });
   });
-  it("gives a reason for each source the site knows by name", () => {
-    for (const k of Object.values(KNOWN)) expect(k.why.length).toBeGreaterThan(20);
-  });
-});
+}

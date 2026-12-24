@@ -38,8 +38,8 @@ RUN mkdir -p /app/packages/web/dist && touch /app/packages/web/dist/NO-PREVIOUS-
 
 # The build stage runs on the BUILD platform, never under emulation: it ships only dist/ (JavaScript
 # and assets, the same bytes on every architecture; npm ci runs with --ignore-scripts, so no native
-# module is built). Under QEMU the linux/arm64 build ran past release.yml's 40-minute publish limit
-# (v0.1.0's first run, cancelled 2026-11-16).
+# module is built). The image is published for linux/amd64 alone; a laptop of another platform builds it
+# natively up to the runtime stage.
 FROM --platform=$BUILDPLATFORM mirror.gcr.io/library/node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
 WORKDIR /src
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 ASTRO_TELEMETRY_DISABLED=1
@@ -64,9 +64,7 @@ FROM mirror.gcr.io/library/node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d
 # tini forwards SIGTERM and reaps. npm and npx are removed: the shell never runs them, and npm's own
 # bundled dependencies are what an image scan reports (viafrei-database's measurement).
 # The packages are held at a FLOOR (>=), never an exact release: Alpine's index keeps only the newest release
-# of each package, and its architectures move at different times (2026-12-16: x86_64 had busybox 1.37.0-r34
-# while aarch64 still had r32), so an exact -rN pin breaks the build as soon as one arch moves, and no single
-# exact pin can build linux/amd64 and linux/arm64 together. The floor is the first release with the fix;
+# of each package, so an exact -rN pin breaks the build as soon as the package moves. The floor is the first release with the fix;
 # apk installs the newest release at or above it, and the published image is pinned by its digest.
 # libssl3/libcrypto3 >= 3.5.10-r0: the base image ships 3.5.9-r0, which carries CVE-2026-124709 (HIGH, fixed since 3.5.9-r2).
 # busybox/busybox-binsh/ssl_client >= 1.37.0-r32: the base image ships 1.37.0-r31, which carries CVE-2026-140044 (HIGH, fixed in r32).
