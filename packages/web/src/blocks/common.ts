@@ -132,8 +132,11 @@ export function lacksSources(r: BlockRead): boolean {
   return listOf(status["missingSources"]).length > 0 || partials(r).some((w) => typeof w["detail"] === "string" && NOT_ANSWERED.test(w["detail"]));
 }
 
-/** Whether an answer leaves a source out for whatever reason, its licence among them (`gap.partial`). */
-export const leavesOut = (r: BlockRead): boolean => partials(r).length > 0;
+/**
+ * Whether an answer leaves a source out for whatever reason, its licence among them (`gap.partial`): the warning
+ * `partial`, or `withheld`, the code of its own for the licence from viafrei-api 2.25.0 on.
+ */
+export const leavesOut = (r: BlockRead): boolean => partials(r).length > 0 || listOf(r.meta.warnings).some((w) => isObj(w) && w["code"] === "withheld");
 
 /** The instant the page is written at: the answer's own time plus how long the cache held it. */
 export const atOf = (r: BlockRead): Date => new Date(Date.parse(r.meta.generatedAt) + r.heldMs);

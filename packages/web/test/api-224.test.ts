@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { cityTrafficHtml } from "../src/blocks/city-traffic.js";
-import { lacksSources, type BlockRead } from "../src/blocks/common.js";
+import { lacksSources, leavesOut, type BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { phaseOf, whenText, type Situation } from "../src/blocks/entry.js";
 import { closuresOf } from "../src/blocks/news-traffic.js";
@@ -156,6 +156,16 @@ describe("a source that did not answer: nothing is said to be absent", () => {
     expect(lacksSources(read("getMotorwayConditions", { roadStatus: { missingSources: [] } }, WITHHELD))).toBe(false);
     expect(lacksSources(read("getMotorwayConditions", { roadStatus: { missingSources: ["x"] } }))).toBe(true);
     expect(lacksSources(read("getMotorwayConditions", { roadStatus: { missingSources: [] } }))).toBe(false);
+  });
+  it("a source left out for its licence is left out, under either code, and never said not to have answered", () => {
+    const own = { warnings: [{ code: "withheld", detail: "x" }] };
+    for (const w of [WITHHELD, own]) {
+      expect(leavesOut(read("listRoadConditions", {}, w))).toBe(true);
+      expect(lacksSources(read("listRoadConditions", {}, w))).toBe(false);
+      expect(cityTrafficHtml("de", blockRead({ data: answer({ radiusM: 1500, states: [], counts: [], countsTotal: 0 }, []).data, meta: { ...read("listRoadConditions").meta, ...w } }), NOW)).toContain(DE.gap.partial);
+    }
+    expect(leavesOut(read("listRoadConditions"))).toBe(false);
+    expect(leavesOut(read("listRoadConditions", {}, { warnings: [{ code: "data_stale", detail: "x" }] }))).toBe(false);
   });
   it("the motorway page: with nothing reported, the sentence and no \"none\"", async () => {
     const page = async (missingSources: readonly string[]): Promise<string> => {
