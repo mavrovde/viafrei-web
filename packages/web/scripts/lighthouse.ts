@@ -122,6 +122,16 @@ export function attemptScores(page: string, attempt: number, r: AttemptResult, l
   return null;
 }
 
+/** The audits a performance score is made of, and what is read beside them to find its cause. */
+const TIMES = { FCP: "first-contentful-paint", LCP: "largest-contentful-paint", SI: "speed-index", TBT: "total-blocking-time" } as const;
+/** One line per run that did not reach 100: its performance score and what it is made of, so that a red median can be explained from the job's log. */
+export function metricsLine(page: string, attempt: number, performance: number, audits: Readonly<Record<string, { readonly numericValue?: number } | undefined>>): string | null {
+  if (performance === 100) return null;
+  const of = (id: string): number | undefined => audits[id]?.numericValue;
+  const times = Object.entries(TIMES).map(([name, id]) => `${name} ${of(id)?.toFixed(0) ?? "?"} ms`);
+  return `  (${page}: attempt ${String(attempt)} perf ${String(performance)} — ${times.join(", ")}, CLS ${of("cumulative-layout-shift")?.toFixed(3) ?? "?"}, main thread ${of("mainthread-work-breakdown")?.toFixed(0) ?? "?"} ms)`;
+}
+
 export function median(xs: readonly number[]): number {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.floor(s.length / 2)]!;
@@ -175,6 +185,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         if (r) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
         const s = attemptScores(page, attempts, r, console.log);
         if (s !== null) rs.push(s);
+        const why = s === null || r === undefined ? null : metricsLine(page, attempts, s.performance, r.lhr.audits);
+        if (why !== null) console.log(why);
       }
       if (attempts > RUNS) console.log(`  (${page}: ${attempts} attempts for ${rs.length} complete runs)`);
       runs.set(page, rs);

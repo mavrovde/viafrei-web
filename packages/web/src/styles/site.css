@@ -305,10 +305,11 @@ a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 .credit__legal > summary { width: fit-content; min-height: var(--target); padding-block: calc((var(--target) - 1lh) / 2); font-size: var(--fs-0); color: var(--fg-muted); cursor: pointer; }
 @media print { .credit__legal::details-content { content-visibility: visible; display: block; height: auto; } }
 .credit__legal { scroll-margin-top: calc(var(--s-6) * 2); }
-.credit__facts { margin: var(--s-1) 0 0; display: grid; gap: 2px; font-size: var(--fs-0); color: var(--fg-muted); }
-.credit__facts > div { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); }
-.credit__facts dt::after { content: ":"; }
-.credit__facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.credit__facts { margin: var(--s-1) 0 0; font-size: var(--fs-0); color: var(--fg-muted); overflow-wrap: anywhere; }
+/* a part a line, its label and its text run in, with no box around the two (some 1,400 of them stand on the page) */
+.credit__facts > * { display: inline; margin: 0; }
+.credit__facts > dt::after { content: ": "; }
+.credit__facts > dd:not(:last-child)::after { content: "\A"; white-space: pre; }
 .srcrows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .srcrow { display: grid; gap: 2px; }
 .srcrow__fig { margin: 0; font-size: var(--fs-1); font-weight: 500; }
@@ -1743,7 +1744,9 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 @media (min-width: 900px) {
   /* one card per row on the connect page; on the examples page the answer cards take the row, the questions two a row */
   #answers .cards { grid-template-columns: minmax(0, 1fr); }
-  .cards:has(> .example) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards:has(> .example) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
+  /* the page of all examples stays within its 27 screens with the link to each source's legal entry in its credit lines */
+  .example .credits { gap: var(--s-1); line-height: 1.4; }
   .cards > .example:has(> .card.answer) { grid-column: 1 / -1; }
   #answers .card.answer, .example > .card.answer { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--s-5); align-items: start; }
   #answers .card.answer > h3, .example > .card.answer > h3 { grid-column: 1 / -1; }

@@ -134,7 +134,15 @@ describe("a source's legal entry", () => {
   });
   it("prints a note word for word: German, and the API's English beside it on another page", () => {
     const meta = { notesByFamily: { zz_new: { condition: ["Nur so."], purpose: [] } } };
-    for (const l of ["de", "tr"] as const) expect(all(entry(NEW, l, meta), "dd span").filter((e) => e.attrs["lang"] === "de").map(text)).toContain("Nur so.");
+    for (const l of ["de", "tr"] as const) expect(all(entry(NEW, l, meta), "dd").filter((e) => e.attrs["lang"] === "de").map(text)).toContain("Nur so.");
+  });
+  it("holds no element that carries nothing: a part is its label and its text, on some 300 entries of one page", () => {
+    holdSourceRows(sourceRowsOf(recorded));
+    const html = [...sourceEntries("de").values()].join("");
+    const count = (tag: string): number => all(html, tag).length;
+    expect(count("dt")).toBeGreaterThan(250);
+    expect(count("dd")).toBe(count("dt"));
+    expect([count("div"), count("dt[lang]"), /<dd[^>]*translate="no"[^>]*><span/u.test(html)]).toEqual([0, 0, false]);
   });
   it("has one entry per source with facts, and a card's credit line leads to it", () => {
     hold();

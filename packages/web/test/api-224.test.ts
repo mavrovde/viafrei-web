@@ -46,7 +46,8 @@ describe("a source's legal details as listSources states them", () => {
   };
   const facts = (html: string): Readonly<Record<string, readonly string[]>> => {
     const out: Record<string, string[]> = {};
-    for (const row of all(html, "dl.credit__facts div")) (out[text(first(row, "dt")!)] ??= []).push(text(first(row, "dd")!));
+    const labels = all(html, "dl.credit__facts dt");
+    all(html, "dl.credit__facts dd").forEach((dd, i) => (out[text(labels[i]!)] ??= []).push(text(dd)));
     return out;
   };
   afterEach(() => holdSourceRows(null));

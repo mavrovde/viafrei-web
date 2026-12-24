@@ -250,12 +250,13 @@ describe("a card's link to its source's legal entry (lib/connect-how.ts)", () =>
     try {
       const page = await visit(ctx, pathFor("connect", "de"));
       const facts = page.locator("details.credit__legal:not([open]) > .credit__facts");
-      const drawn = (): Promise<number> => facts.evaluateAll((ds) => ds.filter((d) => d.checkVisibility({ contentVisibilityAuto: true }) && d.getBoundingClientRect().height > 0).length);
+      // the height first: reading it lays the page out for the medium just set
+      const drawn = (): Promise<number> => facts.evaluateAll((ds) => ds.filter((d) => d.getBoundingClientRect().height > 0 && d.checkVisibility()).length);
       const all = await facts.count();
       expect(all).toBeGreaterThan(250);
       expect(await drawn(), "closed on the screen").toBe(0);
       await page.emulateMedia({ media: "print" });
-      expect(await drawn()).toBe(all);
+      await expect.poll(drawn, { timeout: 5000 }).toBe(all);
     } finally {
       await ctx.close();
     }

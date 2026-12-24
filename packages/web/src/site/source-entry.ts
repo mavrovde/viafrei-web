@@ -9,6 +9,9 @@
  *
  * The labels are the site's (`source-legal.json`, every language); licence names, credit lines and notes stay in their
  * own words. A class of use without a licence text is never called a licence: the entry says that there is none.
+ *
+ * The page carries some 300 entries, two thirds of its elements: a part is a `dt` and a `dd` with no box around them, a
+ * fact that is one text has no element of its own, and the credit's `<li lang="de">` already says what is German.
  */
 import { esc, textOf } from "@viafrei/design";
 import { dateTimeFormat } from "../lib/intl-formats.js";
@@ -51,9 +54,10 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
   const f = s.facts;
   if (f === null) return "";
   const c = LEGAL_COPY[lang];
-  const said = (html: string): string => `<span lang="${lang}">${html}</span>`;
-  const row = (label: string, body: string): string => `<div><dt lang="${lang}">${esc(label)}</dt><dd>${body}</dd></div>`;
-  const named = (label: string, v: string | null): string => (v === null ? "" : row(label, `<span translate="no">${esc(v)}</span>`));
+  const own = lang === "de" ? "" : ` lang="${lang}"`;
+  const said = (html: string): string => (own === "" ? html : `<span${own}>${html}</span>`);
+  const row = (label: string, body: string, attrs = ""): string => `<dt${own}>${esc(label)}</dt><dd${attrs}>${body}</dd>`;
+  const named = (label: string, v: string | null): string => (v === null ? "" : row(label, esc(v), ' translate="no"'));
   let licence = "";
   if (f.licence.kind === "text") licence = row(c.licence, outside(f.licence.url, f.licence.name, "license noopener noreferrer"));
   else if (f.licence.kind === "named") licence = row(c.licence, outside(f.licence.url, f.licence.name));
@@ -69,9 +73,9 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
     const theirs = ours.length === 0 ? alike : alike.filter((x) => x.lang !== "en");
     shareAlike = row(c.shareAlike, [...conditionLines(lang, theirs, new Set()), ...ours, ...offer].join("<br />"));
   } else if (f.shareAlike) {
-    const own = f.licence.kind === "text" && ODBL.test(f.licence.name) ? f.licence : null;
-    const under = own ?? ADAPTER_LICENCE;
-    const offer = own === null || f.offerUrl === null ? "" : ` · ${said(outside(f.offerUrl, c.offerLink))}`;
+    const same = f.licence.kind === "text" && ODBL.test(f.licence.name) ? f.licence : null;
+    const under = same ?? ADAPTER_LICENCE;
+    const offer = same === null || f.offerUrl === null ? "" : ` · ${said(outside(f.offerUrl, c.offerLink))}`;
     shareAlike = row(c.shareAlike, `${said(esc(c.adapted))} ${outside(under.url, under.name, "license noopener noreferrer")}${offer}`);
   }
   const conditions = conditionLines(lang, f.conditions.filter((x) => !alike.includes(x)), new Set([s.credit.condition, ...f.notes.de, ...f.notes.en]));
@@ -87,14 +91,14 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
     f.changes === null ? "" : row(c.changes, esc(f.changes)),
     shareAlike,
     ...conditions.map((x) => row(c.conditions, x)),
-    f.summary === null || f.summary === s.credit.text ? "" : row(c.summary, `<span translate="no">${esc(f.summary)}</span>`),
-    f.parts.length === 0 ? "" : row(c.parts, f.parts.map((p) => `<span translate="no">${esc(p)}</span>`).join("<br />")),
-    sameLink ? "" : row(c.terms, said(outside(f.termsUrl ?? "", c.termsLink))),
-    day === null ? "" : row(c.checked, said(esc(day))),
+    f.summary === null || f.summary === s.credit.text ? "" : row(c.summary, esc(f.summary), ' translate="no"'),
+    f.parts.length === 0 ? "" : row(c.parts, f.parts.map((p) => esc(p)).join("<br />"), ' translate="no"'),
+    sameLink ? "" : row(c.terms, outside(f.termsUrl ?? "", c.termsLink), own),
+    day === null ? "" : row(c.checked, esc(day), own),
     // a condition the credit line prints already is not printed twice
-    ...notes.filter((x) => x.n !== s.credit.condition).map((x) => row(c.notes, `<span lang="${x.lang}">${esc(x.n)}</span>`)),
+    ...notes.filter((x) => x.n !== s.credit.condition).map((x) => row(c.notes, esc(x.n), ` lang="${x.lang}"`)),
   ].join("");
-  return rows === "" ? "" : `<details class="credit__legal" id="${entryAnchor(s.credit.id)}"><summary lang="${lang}">${esc(c.entryLink)}</summary><dl class="credit__facts">${rows}</dl></details>`;
+  return rows === "" ? "" : `<details class="credit__legal" id="${entryAnchor(s.credit.id)}"><summary${own}>${esc(c.entryLink)}</summary><dl class="credit__facts">${rows}</dl></details>`;
 }
 
 /** The entries of the page that lists the sources, by source id. */
