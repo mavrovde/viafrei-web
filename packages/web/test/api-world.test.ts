@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn, type ApiStandIn } from "../e2e/api-stand-in.js";
 import { WORLD_REQUESTS } from "../e2e/api-world.js";
 import { liveFamily } from "../e2e/api-world-facts.js";
+import { germanNote } from "../e2e/api-world-german.js";
 import { MOTORWAY_PROFILE_CARDS, setMotorwayScale } from "../e2e/api-world-motorway.js";
 import { FUEL_BOARD_PER_LAND } from "../src/blocks/fuel-board.js";
 import { violationsOf, type Schema } from "./schema-violations.js";
@@ -224,5 +225,15 @@ describe("the equal world's stop boards in the contract's order (the Köln place
     expect(stops.length).toBeLessThanOrEqual(8);
     const rest = stops.slice(1).map((s) => s.distanceM);
     expect([...rest].sort((x, y) => x - y)).toEqual(rest);
+  });
+});
+
+const LIST_NOTES = (JSON.parse(readFileSync(new URL("./fixtures/api-snapshots/listSources.json", import.meta.url), "utf8")) as { meta: { notesByFamily: Record<string, { condition: string[]; purpose: string[] }> } }).meta.notesByFamily;
+describe("the source list's notes in German", () => {
+  it("every recorded English note has the German the API sends; none reaches a German page in English", () => {
+    const notes = Object.values(LIST_NOTES).flatMap((n) => [...n.condition, ...n.purpose]);
+    expect(notes.length).toBeGreaterThan(10);
+    // the fuel note is recorded in German: the register holds no other
+    expect(notes.filter((n) => germanNote(n) === n).map((n) => n.slice(0, 40))).toEqual(["Hinweis zu den Kraftstoffpreisdaten (MTS"]);
   });
 });

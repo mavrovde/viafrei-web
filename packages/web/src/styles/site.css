@@ -304,7 +304,8 @@ a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 /* a source's legal entry: one closed line under its credit line, opened by a tap or by a card's link to it; open in print */
 .credit__legal > summary { width: fit-content; min-height: 24px; font-size: var(--fs-0); color: var(--fg-muted); cursor: pointer; }
 @media print { .credit__legal::details-content { content-visibility: visible; display: block; height: auto; } }
-.credit__facts { scroll-margin-top: calc(var(--s-6) * 2); margin: var(--s-1) 0 0; display: grid; gap: 2px; font-size: var(--fs-0); color: var(--fg-muted); }
+.credit__legal { scroll-margin-top: calc(var(--s-6) * 2); }
+.credit__facts { margin: var(--s-1) 0 0; display: grid; gap: 2px; font-size: var(--fs-0); color: var(--fg-muted); }
 .credit__facts > div { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); }
 .credit__facts dt::after { content: ":"; }
 .credit__facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }

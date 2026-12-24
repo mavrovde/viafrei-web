@@ -6,7 +6,8 @@ import { renderWith } from "./invented-source.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import { LEGAL_COPY, entryAnchor, entryLinkHtml, sourceEntries, sourceEntryHtml } from "../src/site/source-entry.js";
+import { entryAnchor } from "../src/site/source-anchor.js";
+import { LEGAL_COPY, entryLinkHtml, sourceEntries, sourceEntryHtml } from "../src/site/source-entry.js";
 import { BUILT_CREDITS, hiddenSources, holdSourceRows, incompleteOf, licenceOf, listedIdOf, listedSources, refreshSourceList, sourceCredit, sourceCredits, sourceRowsOf } from "../src/site/source-list.js";
 import { clearUsed, noteUsed } from "../src/site/source-used.js";
 
@@ -141,8 +142,8 @@ describe("a source's legal entry", () => {
     const s = listedSources().find((x) => x.facts !== null)!;
     const link = entryLinkHtml("en", { family: s.credit.id, text: s.credit.text });
     expect(link).toContain(`#${entryAnchor(listedIdOf({ family: s.credit.id, text: s.credit.text })!)}`);
-    // the entry is one closed fold, and the link's target is inside it: following the link opens it
-    expect(sourceEntryHtml("en", s)).toMatch(new RegExp(`^<details class="credit__legal"><summary lang="en">[^<]+</summary><dl class="credit__facts" id="${entryAnchor(s.credit.id)}">.*</dl></details>$`, "u"));
+    // the entry is one closed fold, and the link's target is the fold: its line is in view before anything opens it
+    expect(sourceEntryHtml("en", s)).toMatch(new RegExp(`^<details class="credit__legal" id="${entryAnchor(s.credit.id)}"><summary lang="en">[^<]+</summary><dl class="credit__facts">.*</dl></details>$`, "u"));
     expect(entryLinkHtml("en", { family: "zz_unknown", text: "nobody" })).toBe("");
   });
   it("adds only that link to a page: every line, name and note stays as it was", { timeout: 60_000 }, async () => {

@@ -7,6 +7,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { connectHowScript, openConnectHow } from "../src/lib/connect-how.js";
 import { CONNECT_HOW_ID } from "../src/lib/connect-note.js";
+import { SOURCE_ANCHOR, entryAnchor } from "../src/site/source-anchor.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 
 type Fn = (e?: unknown) => void;
@@ -24,6 +25,9 @@ class El {
   closest(sel: string): El | null {
     const hit = sel === "a[href]" ? this.tag === "a" && this.attrs.has("href") : this.tag === sel;
     return hit ? this : (this.parent?.closest(sel) ?? null);
+  }
+  get parentElement(): El | null {
+    return this.parent;
   }
   getAttribute(n: string): string | null {
     return this.attrs.get(n) ?? null;
@@ -52,13 +56,21 @@ function page(opts: { hash?: string; loading?: boolean; target?: boolean } = {})
   const inner = new El("span", ref);
   const other = new El("a");
   other.setAttribute("href", "#clients");
-  const location = { hash: opts.hash ?? "" };
+  // a source's legal entry: a closed fold in the closed source list, inside an element that is neither
+  const list = new El("details");
+  const entry = new El("details", new El("li", list));
+  const location = {
+    hash: opts.hash ?? "",
+    get href(): string {
+      return `https://viafrei.de/de/connect${this.hash}`;
+    },
+  };
   const pushState = vi.fn((_s: unknown, _t: string, url: string) => {
     location.hash = url;
   });
   const document = {
     readyState: opts.loading === true ? "loading" : "complete",
-    getElementById: (id: string) => (id === CONNECT_HOW_ID && opts.target !== false ? target : null),
+    getElementById: (id: string) => (id === entryAnchor("dwd") ? entry : id === CONNECT_HOW_ID && opts.target !== false ? target : null),
     addEventListener: (n: string, f: Fn) => (on[n] ??= []).push(f),
   };
   const w = { document, location, history: { pushState }, addEventListener: (n: string, f: Fn) => (winOn[n] ??= []).push(f) };
@@ -67,7 +79,7 @@ function page(opts: { hash?: string; loading?: boolean; target?: boolean } = {})
     (on["click"] ?? []).forEach((f) => f(e));
     return e;
   };
-  return { w, details, target, ref, inner, other, pushState, click, fire: (n: string) => (on[n] ?? []).forEach((f) => f()), fireWin: (n: string) => (winOn[n] ?? []).forEach((f) => f()) };
+  return { w, list, entry, details, target, ref, inner, other, pushState, click, fire: (n: string) => (on[n] ?? []).forEach((f) => f()), fireWin: (n: string) => (winOn[n] ?? []).forEach((f) => f()) };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped text is the point
@@ -87,7 +99,7 @@ const opened = (p: ReturnType<typeof page>): void => {
 describe.each(runs)("the way to the one how-to (%s)", (_, run) => {
   it("a click on a reference (or inside one) opens the details, scrolls, focuses, and keeps the fragment in the address", () => {
     const p = page();
-    run(p.w, CONNECT_HOW_ID);
+    run(p.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
     expect(p.details.open).toBe(false);
     const e = p.click(p.inner);
     expect(e.preventDefault).toHaveBeenCalledOnce();
@@ -97,7 +109,7 @@ describe.each(runs)("the way to the one how-to (%s)", (_, run) => {
 
   it("a second click at the same address opens again without a second history entry", () => {
     const p = page({ hash: `#${CONNECT_HOW_ID}` });
-    run(p.w, CONNECT_HOW_ID);
+    run(p.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
     p.details.open = false;
     p.click(p.ref);
     expect(p.pushState).not.toHaveBeenCalled();
@@ -106,7 +118,7 @@ describe.each(runs)("the way to the one how-to (%s)", (_, run) => {
 
   it("a modified, middle or already-handled click on a reference is left to the browser (new tab, new window)", () => {
     const p = page();
-    run(p.w, CONNECT_HOW_ID);
+    run(p.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
     for (const m of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }, { defaultPrevented: true }]) {
       expect(p.click(p.ref, m).preventDefault, JSON.stringify(m)).not.toHaveBeenCalled();
     }
@@ -117,11 +129,11 @@ describe.each(runs)("the way to the one how-to (%s)", (_, run) => {
 
   it("any other click, a click on nothing, or a page without the how-to is left to the browser", () => {
     const p = page();
-    run(p.w, CONNECT_HOW_ID);
+    run(p.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
     for (const t of [p.other, new El("p"), null, { closest: undefined }]) expect(p.click(t).preventDefault, JSON.stringify(t)).not.toHaveBeenCalled();
     expect(p.details.open).toBe(false);
     const none = page({ target: false });
-    run(none.w, CONNECT_HOW_ID);
+    run(none.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
     expect(none.click(none.ref).preventDefault).not.toHaveBeenCalled();
     none.w.location.hash = `#${CONNECT_HOW_ID}`;
     none.fireWin("hashchange");
@@ -130,7 +142,7 @@ describe.each(runs)("the way to the one how-to (%s)", (_, run) => {
 
   it("a hashchange to the how-to opens it; to anything else, nothing", () => {
     const p = page();
-    run(p.w, CONNECT_HOW_ID);
+    run(p.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
     p.w.location.hash = "#clients";
     p.fireWin("hashchange");
     expect(p.details.open).toBe(false);
@@ -142,11 +154,11 @@ describe.each(runs)("the way to the one how-to (%s)", (_, run) => {
   it("a page opened at the how-to opens it at once, or once the document is parsed; a set tabindex is kept", () => {
     const now = page({ hash: `#${CONNECT_HOW_ID}` });
     now.target.setAttribute("tabindex", "0");
-    run(now.w, CONNECT_HOW_ID);
+    run(now.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
     expect(now.details.open).toBe(true);
     expect(now.target.getAttribute("tabindex")).toBe("0");
     const later = page({ hash: `#${CONNECT_HOW_ID}`, loading: true });
-    run(later.w, CONNECT_HOW_ID);
+    run(later.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
     expect(later.details.open).toBe(false);
     later.fire("DOMContentLoaded");
     opened(later);
@@ -155,14 +167,58 @@ describe.each(runs)("the way to the one how-to (%s)", (_, run) => {
   it("an open details stays open and the target is still shown", () => {
     const p = page();
     p.details.open = true;
-    run(p.w, CONNECT_HOW_ID);
+    run(p.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
     p.click(p.ref);
     opened(p);
   });
 });
 
+describe.each(runs)("the way to a source's legal entry (%s)", (_, run) => {
+  const at = `#${entryAnchor("dwd")}`;
+  const shown = (p: ReturnType<typeof page>): void => {
+    expect([p.entry.open, p.list.open], "the entry and the list around it").toEqual([true, true]);
+    expect(p.entry.scrolled).toEqual([{ block: "start" }]);
+    expect(p.entry.focused).toEqual([{ preventScroll: true }]);
+    expect(p.details.open, "the how-to stays as it was").toBe(false);
+  };
+
+  it("a page opened at an entry opens it and the list around it, at once or once the document is parsed", () => {
+    const now = page({ hash: at });
+    run(now.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
+    shown(now);
+    const later = page({ hash: at, loading: true });
+    run(later.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
+    expect(later.entry.open).toBe(false);
+    later.fire("DOMContentLoaded");
+    shown(later);
+  });
+
+  it("a hashchange to an entry opens it; to one the page does not have, nothing", () => {
+    const p = page();
+    run(p.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
+    p.w.location.hash = "#source-unknown";
+    p.fireWin("hashchange");
+    expect([p.entry.open, p.list.open]).toEqual([false, false]);
+    p.w.location.hash = at;
+    p.fireWin("hashchange");
+    shown(p);
+  });
+
+  it("a click is the browser's; at the address the page stands at already, which changes no hash, it opens the entry again", () => {
+    const p = page();
+    run(p.w, CONNECT_HOW_ID, SOURCE_ANCHOR);
+    const link = Object.assign(new El("a"), { hash: at, href: `https://viafrei.de/de/connect${at}` });
+    link.setAttribute("href", `/de/connect${at}`);
+    expect(p.click(link).preventDefault).not.toHaveBeenCalled();
+    expect(p.entry.open).toBe(false);
+    p.w.location.hash = at;
+    expect(p.click(link).preventDefault).not.toHaveBeenCalled();
+    shown(p);
+  });
+});
+
 describe("the page's call", () => {
-  it("is the minified text called with the window and the how-to's id", () => {
-    expect(connectHowScript()).toBe(`(${INLINE_SCRIPTS.connecthow})(window, "connect-how");`);
+  it("is the minified text called with the window, the how-to's id and the entries' prefix", () => {
+    expect(connectHowScript()).toBe(`(${INLINE_SCRIPTS.connecthow})(window, "connect-how", "source-");`);
   });
 });

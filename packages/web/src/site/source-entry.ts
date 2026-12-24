@@ -4,7 +4,8 @@
  * and the day they were last checked, what a share-alike licence asks and where the copy of our database can be had, and
  * every note to show word for word — each as the API states it (`source-list.ts`), none guessed: a part it does not
  * state is left out. The entry is one closed line under the credit line, which itself stands whole; print shows it open.
- * A credit line on a card links to the entry of its source: the anchor is inside the fold, so following it opens it.
+ * A credit line on a card links to the entry of its source: the anchor is the fold itself, whose line is seen
+ * without a script, and the header's script opens it (`lib/connect-how.ts`).
  *
  * The labels are the site's (`source-legal.json`, every language); licence names, credit lines and notes stay in their
  * own words. A class of use without a licence text is never called a licence: the entry says that there is none.
@@ -15,12 +16,10 @@ import { TAGS } from "../lib/dates.js";
 import { ADAPTER_LICENCE } from "./adapter-licence.js";
 import { pathFor, type Lang } from "./pages.js";
 import copy from "./source-legal.json" with { type: "json" };
+import { entryAnchor } from "./source-anchor.js";
 import { listedIdOf, listedSources, type ListedSource, type SourceCondition } from "./source-list.js";
 
 export const LEGAL_COPY: Readonly<Record<Lang, (typeof copy)["de"]>> = copy;
-
-/** The anchor of a source's entry. */
-export const entryAnchor = (id: string): string => `source-${id.replace(/[^a-z0-9_-]/giu, "-")}`;
 
 const outside = (url: string, text: string, rel = "noopener noreferrer"): string => `<a href="${esc(url)}" rel="${rel}">${esc(text)}</a>`;
 const ODBL = /ODbL|Open Database Licen[cs]e/u;
@@ -95,7 +94,7 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
     // a condition the credit line prints already is not printed twice
     ...notes.filter((x) => x.n !== s.credit.condition).map((x) => row(c.notes, `<span lang="${x.lang}">${esc(x.n)}</span>`)),
   ].join("");
-  return rows === "" ? "" : `<details class="credit__legal"><summary lang="${lang}">${esc(c.entryLink)}</summary><dl class="credit__facts" id="${entryAnchor(s.credit.id)}">${rows}</dl></details>`;
+  return rows === "" ? "" : `<details class="credit__legal" id="${entryAnchor(s.credit.id)}"><summary lang="${lang}">${esc(c.entryLink)}</summary><dl class="credit__facts">${rows}</dl></details>`;
 }
 
 /** The entries of the page that lists the sources, by source id. */

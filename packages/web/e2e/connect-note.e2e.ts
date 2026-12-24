@@ -32,7 +32,7 @@ import type { ChildProcess } from "node:child_process";
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Result } from "axe-core";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { connectClients } from "../src/site/connect-clients.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { pathFor } from "../src/site/pages.js";
@@ -58,7 +58,7 @@ let mcp: Awaited<ReturnType<typeof startMcpStub>>;
 beforeAll(async () => {
   api = await startApiStandIn();
   mcp = await startMcpStub();
-  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000", ...EXAMPLES_FIRST_PASS_ENV }));
+  shells.push(await startShell(PORT, { ...ID, WEB_SOURCES_RETRY_MS: "6000", VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000", ...EXAMPLES_FIRST_PASS_ENV }));
   shells.push(await startShell(TAG_PORT, { ...ID, VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000", GOOGLE_TAG: "G-0", ...EXAMPLES_FIRST_PASS_ENV }));
   // each shell holds the examples from its first pass on, as a running site does
   await examplesHeld(BASE, mcp);
@@ -204,6 +204,58 @@ describe("the one how-to: a reference's link opens it (lib/connect-how.ts)", () 
     try {
       const page = await visit(ctx, `${pathFor("start", "de")}#connect-how`);
       await expect.poll(async () => { const v = await page.evaluate<Seen>(inView); return { open: v.open, inView: v.inView }; }, { timeout: 5000 }).toEqual({ open: true, inView: true });
+    } finally {
+      await ctx.close();
+    }
+  });
+});
+
+describe("a card's link to its source's legal entry (lib/connect-how.ts)", () => {
+  // the shell reads the API's source list after its first request: until then no line has an entry
+  beforeAll(async () => {
+    await vi.waitFor(async () => expect((await (await fetch(`${BASE}${pathFor("connect", "de")}`)).text()).includes("credit__legal"), "the source list").toBe(true), { timeout: 30_000, interval: 500 });
+  }, 40_000);
+  type Entry = { id: string; open: boolean; list: boolean | null; facts: number; inView: boolean };
+  const entryAt = String.raw`(() => {
+    const e = document.getElementById(location.hash.slice(1));
+    if (e === null) return null;
+    const r = e.getBoundingClientRect();
+    const list = e.parentElement.closest("details");
+    return { id: e.id, open: e.open, list: list ? list.open : null, facts: e.querySelector("dl").getBoundingClientRect().height, inView: r.top >= 0 && r.top < innerHeight };
+  })()`;
+
+  it("on a phone the link opens the entry, and the closed source list around it, in view", async () => {
+    const ctx = await browser.newContext({ userAgent: PERSON_UA, viewport: { width: 390, height: 844 } });
+    try {
+      const page = await visit(ctx, pathFor("start", "de"));
+      // a source of the list's folded part, so both folds are closed before
+      const connect = await visit(ctx, pathFor("connect", "de"));
+      const folded = await connect.locator("details.connect-sources details.credit__legal").evaluateAll((ds) => ds.map((d) => d.id));
+      const hrefs = await page.locator("a.credit__entry").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
+      const href = hrefs.find((h) => folded.includes(h.split("#")[1] ?? ""));
+      expect(href, "a card credits a source of the folded part").toBeDefined();
+      const link = page.locator(`a.credit__entry[href="${href!}"]`).first();
+      // the line may stand in a closed fold of its card: a person opens that first
+      await link.evaluate((a) => { for (let d = a.closest("details"); d !== null; d = d.parentElement?.closest("details") ?? null) d.open = true; });
+      await link.click();
+      await page.waitForURL(`**${href!}`);
+      await expect.poll(async () => { const e = await page.evaluate<Entry | null>(entryAt); return e === null ? null : { ...e, facts: e.facts > 0 }; }, { timeout: 5000 }).toEqual({ id: href!.split("#")[1], open: true, list: true, facts: true, inView: true });
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  it("in print every closed entry is laid out", async () => {
+    const ctx = await browser.newContext({ userAgent: PERSON_UA, viewport: { width: 390, height: 844 } });
+    try {
+      const page = await visit(ctx, pathFor("connect", "de"));
+      const facts = page.locator("details.credit__legal:not([open]) > .credit__facts");
+      const drawn = (): Promise<number> => facts.evaluateAll((ds) => ds.filter((d) => d.checkVisibility({ contentVisibilityAuto: true }) && d.getBoundingClientRect().height > 0).length);
+      const all = await facts.count();
+      expect(all).toBeGreaterThan(250);
+      expect(await drawn(), "closed on the screen").toBe(0);
+      await page.emulateMedia({ media: "print" });
+      expect(await drawn()).toBe(all);
     } finally {
       await ctx.close();
     }
