@@ -314,8 +314,12 @@ describe("the road context (#307)", () => {
     expect(said(html, "pcard-context-pedestrian_zone_access")).toContain("Kapellenstraße (Zeichen 242 Fußgängerzone; Lieferverkehr werktags 06:00–12:00 und 18:30–21:00; laut Herausgeber: „Ladezeiten werktags 6-12“)");
     expect(said(html, "pcard-context-border_crossing")).toContain("B 10 Musterstadt – Exempleville (FR)");
     expect(said(html, "pcard-context-constructor")).toContain(BLOCKS_COPY.de.place.city.context.title);
-    // the German words of the publisher stand on the German page alone
-    expect(await pageOf({ roadContext: ok(frankfurtContext()) }, "en")).not.toContain("Ladezeiten");
+    // the publisher's German words stand on every page, marked German
+    for (const lang of ["en", "tr"] as const) {
+      const b = blockOf(await pageOf({ roadContext: ok(frankfurtContext()) }, lang), "pcard-context-pedestrian_zone_access");
+      expect(all(b, "q").map((q) => [q.attrs["lang"], text(q)]), lang).toEqual([["de", "Ladezeiten werktags 6-12"]]);
+      expect(b, lang).toContain(BLOCKS_COPY[lang].entries.inGerman);
+    }
   });
 });
 

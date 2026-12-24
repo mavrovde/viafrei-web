@@ -1496,7 +1496,7 @@
           "buses": "autobusi"
         },
         "unreadable": "vremena nisu čitljiva",
-        "partial": "svaki redak vrijedi samo za dio parkirnih mjesta u svojoj ulici, za druga mogu vrijediti stroža pravila; mjesta na kojima prvenstveno vrijedi zabrana zaustavljanja ili je pravilo nerazjašnjeno nisu navedena",
+        "partial": "redak može vrijediti samo za dio parkirnih mjesta u svojoj ulici, za druga mogu vrijediti stroža pravila; mjesta na kojima prvenstveno vrijedi zabrana zaustavljanja ili je pravilo nerazjašnjeno nisu navedena",
         "noOccupancy": "grad ne objavljuje zauzetost – nije poznato je li mjesto slobodno",
         "onSite": "vrijedi signalizacija na licu mjesta"
       }

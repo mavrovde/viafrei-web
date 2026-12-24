@@ -331,7 +331,7 @@ describe("the city's coach places and on-street bays: today's blocks of the city
     ]);
     expect(all(card, "p.tile__note").map(text)).toEqual([
       "Es gilt die Beschilderung vor Ort.",
-      "7 Stellplätze im Umkreis von 300 m. Jede Zeile gilt nur für einen Teil der Stellplätze ihrer Straße, andere können strengere Regeln haben; Stellplätze, an denen zuerst ein Haltverbot gilt oder die Regel ungeklärt ist, sind nicht aufgeführt. Die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt. Es gilt die Beschilderung vor Ort.",
+      "7 Stellplätze im Umkreis von 300 m. Eine Zeile gilt möglicherweise nur für einen Teil der Stellplätze ihrer Straße, andere können strengere Regeln haben; Stellplätze, an denen zuerst ein Haltverbot gilt oder die Regel ungeklärt ist, sind nicht aufgeführt. Die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt. Es gilt die Beschilderung vor Ort.",
     ]);
     const credits = card.slice(card.indexOf(c.head.coach_parking));
     expect(credits).toContain("Stadt Köln: koeln_coaches");
@@ -364,7 +364,7 @@ describe("the city's coach places and on-street bays: today's blocks of the city
     const en = cardIn(renderPlaceCards("en", { ...none, parking: parking([item({ detail: "Nur werktags" })]) }, { label: "Köln", slug: "koeln", now: NOW }), "parking");
     expect(core(all(en, "ul.pcard__list li")[0]!)).toContain("(for parking; the publisher's wording, in German: Nur werktags)");
     const noTotal = cardIn(pageOf({ parking: parking([{ ...bays[1]!, kindTotal: null }]) }), "parking");
-    expect(text(all(noTotal, "p.tile__note")[0]!)).toBe("Jede Zeile gilt nur für einen Teil der Stellplätze ihrer Straße, andere können strengere Regeln haben; Stellplätze, an denen zuerst ein Haltverbot gilt oder die Regel ungeklärt ist, sind nicht aufgeführt. Die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt. Es gilt die Beschilderung vor Ort.");
+    expect(text(all(noTotal, "p.tile__note")[0]!)).toBe("Eine Zeile gilt möglicherweise nur für einen Teil der Stellplätze ihrer Straße, andere können strengere Regeln haben; Stellplätze, an denen zuerst ein Haltverbot gilt oder die Regel ungeklärt ist, sind nicht aufgeführt. Die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt. Es gilt die Beschilderung vor Ort.");
   });
 
   it("none around, none read, or the lorry card: no block; the car parks keep their own list above", () => {

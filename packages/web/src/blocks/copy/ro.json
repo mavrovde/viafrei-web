@@ -1496,7 +1496,7 @@
           "buses": "autobuze"
         },
         "unreadable": "orele nu pot fi citite",
-        "partial": "fiecare rând se referă doar la o parte din locurile de pe strada sa, pentru altele pot fi valabile reguli mai stricte; locurile unde se aplică întâi o interdicție de oprire sau a căror regulă este neclarificată nu sunt listate",
+        "partial": "un rând se poate referi doar la o parte din locurile de pe strada sa, pentru altele pot fi valabile reguli mai stricte; locurile unde se aplică întâi o interdicție de oprire sau a căror regulă este neclarificată nu sunt listate",
         "noOccupancy": "orașul nu publică gradul de ocupare — nu se știe dacă un loc este liber",
         "onSite": "se aplică indicatoarele de la fața locului"
       }

@@ -1449,7 +1449,7 @@
           "buses": "bussen"
         },
         "unreadable": "tijden niet leesbaar",
-        "partial": "elke regel geldt maar voor een deel van de parkeervakken in die straat, voor andere kunnen strengere regels gelden; vakken waar in de eerste plaats een stop- of parkeerverbod geldt of waarvan de regel onduidelijk is, staan niet in de lijst",
+        "partial": "een regel geldt mogelijk maar voor een deel van de parkeervakken in die straat, voor andere kunnen strengere regels gelden; vakken waar in de eerste plaats een stop- of parkeerverbod geldt of waarvan de regel onduidelijk is, staan niet in de lijst",
         "noOccupancy": "de stad publiceert geen bezetting — of een plaats vrij is, is niet bekend",
         "onSite": "de bebording ter plaatse geldt"
       }

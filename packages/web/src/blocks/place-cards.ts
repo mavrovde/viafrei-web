@@ -1428,7 +1428,7 @@ function prRow(lang: Lang, x: Readonly<Record<string, unknown>>): string {
  * The city's coach places and on-street bays around the point (`meta.around.roadContext`), as today's city parking card
  * writes them (`roadContextHtml`, the two parking kinds): one block per kind in the answer's order, its head, each entry
  * with its name, the words of its facts and its distance, then the closing words (for the bays the count in the radius,
- * that a line is not its whole street and the API holds back bays with a ban first, that no occupancy is published, and the signs on site bind); then the entries' own credit. Never one of the car parks
+ * that a line may not be its whole street and the API holds back bays with a ban first, that no occupancy is published, and the signs on site bind); then the entries' own credit. Never one of the car parks
  * and never "free". The city's German remark (fees, hours, longest stay) is quoted on every page, marked German.
  */
 function parkingContextHtml(lang: Lang, r: BlockRead): string {
