@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.25.0](https://github.com/mavrovde/viafrei-web/compare/v0.24.0...v0.25.0) (2026-12-24)
+
+
+### Added
+
+* **site:** the site reads API 2.24.0: every source with its licence and terms, from the API at runtime ([#322](https://github.com/mavrovde/viafrei-web/issues/322)) ([5add227](https://github.com/mavrovde/viafrei-web/commit/5add227ab6830fe16619e76fbaaf663362ad4e34))
+
 ## [0.24.0](https://github.com/mavrovde/viafrei-web/compare/v0.23.0...v0.24.0) (2026-12-23)
 
 
