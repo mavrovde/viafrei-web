@@ -10,7 +10,7 @@
  * The labels are the site's (`source-legal.json`, every language); licence names, credit lines and notes stay in their
  * own words. A class of use without a licence text is never called a licence: the entry says that there is none.
  */
-import { esc } from "@viafrei/design";
+import { esc, textOf } from "@viafrei/design";
 import { dateTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import { ADAPTER_LICENCE } from "./adapter-licence.js";
@@ -105,3 +105,9 @@ export function entryLinkHtml(lang: Lang, a: { readonly family: string; readonly
   const id = listedIdOf(a);
   return id === null ? "" : ` · <a class="credit__entry" href="${esc(pathFor("connect", lang))}#${entryAnchor(id)}" lang="${lang}">${esc(LEGAL_COPY[lang].entryLink)}</a>`;
 }
+
+/**
+ * A credit line kept as finished HTML (a map's base, whose words and links its publisher prescribes), untouched, with the
+ * link to its source's entry after it: the source is found by the line's own words.
+ */
+export const withEntryLink = (lang: Lang, line: string): string => line.replace(/<\/p>$/u, () => `${entryLinkHtml(lang, { family: "", text: textOf(line).trim() })}</p>`);

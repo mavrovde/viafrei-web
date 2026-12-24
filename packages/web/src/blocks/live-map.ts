@@ -26,6 +26,7 @@ import { dateTimeFormat } from "../lib/intl-formats.js";
 import { datedCredit } from "../site/attribution-year.js";
 import { compareMotorways, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
+import { withEntryLink } from "../site/source-entry.js";
 import { stationPath } from "../site/stations.js";
 import { contextOf, readBlock, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
@@ -295,7 +296,7 @@ export function liveMapHtml(lang: Lang, x: LiveMapReads, at: LiveMapPlace): stri
     `</g></svg>`;
   const legend = [`<li><span class="mw-key mw-key--line" aria-hidden="true"></span>${esc(t.mapLine)}</li>`, ...(warm === "" ? [] : [`<li><span class="mw-key mw-key--hot" aria-hidden="true"></span>${esc(t.mapHot)}</li>`])];
   const cr = roadCredits(lang, x);
-  const credits = VG2500_CREDIT_DE + cr.lines + (warm === "" ? "" : cr.states);
+  const credits = withEntryLink(lang, VG2500_CREDIT_DE) + cr.lines + (warm === "" ? "" : cr.states);
   const scale = f === null ? "" : ` data-gw="${String(VG2500.width)}"`;
   const head = at.heading ? `<h2 class="motorway__h2" id="${ids.h}">${esc(t.mapHead)}</h2>` : "";
   return (
@@ -386,16 +387,16 @@ export const RAIL_INFRAGO_CREDIT_DE =
 export type OverlayCredits = { readonly lines: string; readonly states: string; readonly stations: string; readonly warn: string };
 
 /** The figure's credit lines for each combination of the toggles: a line exactly when an element of its source is drawn. */
-export function overlayCredits(roads: readonly MapRoad[], c: OverlayCredits, stations: number, kreise: number | null): Record<string, string> {
+export function overlayCredits(lang: Lang, roads: readonly MapRoad[], c: OverlayCredits, stations: number, kreise: number | null): Record<string, string> {
   const out: Record<string, string> = {};
   for (const key of LAYER_KEYS) {
     const l = layersOf(key);
     const drawn = roads.map((r) => drawnAs(r, l)).filter((d) => d !== null);
     out[key] =
-      VG2500_CREDIT_DE +
+      withEntryLink(lang, VG2500_CREDIT_DE) +
       (drawn.length > 0 ? c.lines : "") +
       (drawn.some((d) => d !== "line") ? c.states : "") +
-      (l.rail && RAIL_INFRAGO.d !== "" ? RAIL_INFRAGO_CREDIT_DE : "") +
+      (l.rail && RAIL_INFRAGO.d !== "" ? withEntryLink(lang, RAIL_INFRAGO_CREDIT_DE) : "") +
       (l.rail && stations > 0 ? c.stations : "") +
       (l.warn && kreise !== null && kreise > 0 ? c.warn : "");
   }
@@ -444,7 +445,7 @@ export function overlayPayload(lang: Lang, x: OverlayReads): { at: string | null
   const kreise = x.hour !== null ? null : x.warn === null ? [] : kreiseOnMap(lang, x.warn.data);
   const stations = x.stations === null ? 0 : stationsOf(x.stations.data).length;
   const cr = roadCredits(lang, x);
-  const credits = overlayCredits(roads, { ...cr, stations: creditsOfRead(lang, x.stations), warn: creditsOfRead(lang, x.warn, new Set(), true) }, stations, kreise === null ? null : kreise.length);
+  const credits = overlayCredits(lang, roads, { ...cr, stations: creditsOfRead(lang, x.stations), warn: creditsOfRead(lang, x.warn, new Set(), true) }, stations, kreise === null ? null : kreise.length);
   const at = x.hour === null ? null : (hours.find(([h]) => h === x.hour)?.[1] ?? `${String(x.hour).padStart(2, "0")}:00`);
   const warnAt = kreise === null || x.warn === null || !x.warn.stale ? null : berlinHm(new Date(Date.parse(x.warn.meta.generatedAt)));
   return { at, roads: roads.map((r) => [r.road, r.state ?? "", r.works ? 1 : 0, r.label]), kreise, credits, hours, warnAt };

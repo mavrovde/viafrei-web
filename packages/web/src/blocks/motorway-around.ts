@@ -18,6 +18,7 @@ import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
 import { MOTORWAY_REGISTER, motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
+import { withEntryLink } from "../site/source-entry.js";
 import { exitSlug } from "../site/slug.js";
 import { typedJunction } from "./junction-name.js";
 import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead } from "./common.js";
@@ -700,7 +701,7 @@ function creditsHtml(lang: Lang, read: BlockRead, ids: ReadonlySet<string>): str
   const ctx = contextOf(lang, read);
   const seen = new Set<string>();
   const lines = read.meta.attribution.filter((x: Attribution) => ids.has(x.family) && !seen.has(x.family) && (seen.add(x.family), true)).map((x) => creditLine(ctx, x)).filter((x, i, all) => all.indexOf(x) === i);
-  return staleSourcesHtml(lang, read, read.meta.attribution.filter((x) => ids.has(x.family))) + (ids.has("bkg_vg2500") ? VG2500_CREDIT_DE : "") + lines.join("");
+  return staleSourcesHtml(lang, read, read.meta.attribution.filter((x) => ids.has(x.family))) + (ids.has("bkg_vg2500") ? withEntryLink(lang, VG2500_CREDIT_DE) : "") + lines.join("");
 }
 
 /** The block with no course to show: its head line and the plain note. */

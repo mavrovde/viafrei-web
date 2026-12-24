@@ -694,7 +694,7 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
   const creditHtml = n.attribution
     .map((a, i) => {
       const href = i === 0 ? link : https(a.sourceUrl) ? a.sourceUrl : null;
-      const licence = licenceLink(lang, a.licenceUrl);
+      const licence = licenceLink(lang, a.licenceUrl) + entryLinkHtml(lang, { family: "", text: a.text });
       return String(creditFrame({ body: raw(href === null ? s(a.text) : `<a href="${s(href)}" rel="license noopener noreferrer">${s(a.text)}</a>`), after: raw(licence + (i === 0 ? note : "")), ...(i === 0 && note !== "" ? { modifier: "credit--fuel" } : {}) }));
     })
     .join("");

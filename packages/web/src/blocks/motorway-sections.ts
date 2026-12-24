@@ -24,6 +24,7 @@ import { dateTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import { motorwayExitPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
+import { entryLinkHtml, withEntryLink } from "../site/source-entry.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
@@ -442,7 +443,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     ...layerCredits(i.charging, layer.charging),
     ...layerCredits(i.roadWeather, layer.weather, true),
     // the warning marks are our summary of the DWD's areas: its "Datenbasis: …, zusammengefasst" line, never its Quelle line
-    ...(warnD === "" || DWD_SUMMARY === null ? [] : [creditFrame({ body: raw(`<span lang="${lang}">${esc(c.marksCredit)}</span> ${esc(DWD_SUMMARY)}`) })]),
+    ...(warnD === "" || DWD_SUMMARY === null ? [] : [creditFrame({ body: raw(`<span lang="${lang}">${esc(c.marksCredit)}</span> ${esc(DWD_SUMMARY)}`), after: raw(entryLinkHtml(lang, { family: "dwd", text: "" })) })]),
   ]
     .filter((x, k, xs) => xs.indexOf(x) === k)
     .join("");
@@ -456,7 +457,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     svg +
     `<figcaption><ul class="motorway__legend" aria-label="${esc(c.legend)}">${keys.join("")}</ul>${i.you == null ? "" : youMapLegendHtml(lang, i.you)}<p class="motorway__note">${esc(stand)}</p><p class="motorway__note">${esc(c.schematic)}</p>${gapsHtml}` +
     (notDrawn === 0 ? "" : `<p class="motorway__note">${esc(fill(c.notDrawn, { n: notDrawn }))}</p>`) +
-    `<div class="motorway__mapsrc"><p class="motorway__subhead">${esc(c.sources)}</p>${VG2500_CREDIT_DE}${credits}</div></figcaption>` +
+    `<div class="motorway__mapsrc"><p class="motorway__subhead">${esc(c.sources)}</p>${withEntryLink(lang, VG2500_CREDIT_DE)}${credits}</div></figcaption>` +
     `</figure>`
   );
 }
@@ -813,7 +814,7 @@ function routeExample(lang: Lang, i: AskInput): QA[] {
 /** One example: the question, the answer, its source line (or the foot of its many sources), and the connect note. */
 function exampleHtml(lang: Lang, x: QA, note: string): string {
   const c = BLOCKS_COPY[lang].mw.ask;
-  const by = '<span lang="de">' + esc(x.source ?? "") + "</span>";
+  const by = '<span lang="de">' + (x.source ?? "").split(" · ").map((text) => esc(text) + entryLinkHtml(lang, { family: "", text })).join(" · ") + "</span>";
   const src = x.source === null ? "" : `<p class="motorway__src">${fillHtml(c.source, { s: by })}</p>`;
   const foot = x.foot === undefined ? "" : `<div class="motorway__src">${x.foot}</div>`;
   return `<li><q class="pcard__q">${x.q}</q><p class="motorway__answer">${x.a}</p>${src}${foot}${note}</li>`;

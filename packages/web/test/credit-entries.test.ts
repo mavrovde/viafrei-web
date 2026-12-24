@@ -1,0 +1,82 @@
+/** Every credit line of every page kind leads to its source's legal entry (`credit-entries.ts`); the built pages are read by `e2e/site.e2e.ts`. */
+import { readFileSync } from "node:fs";
+import { textOf } from "@viafrei/design";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { startApiStandIn } from "../e2e/api-stand-in.js";
+import { CITY_SLUG } from "../e2e/api-world-city.js";
+import { VG2500_CREDIT_DE } from "../src/generated/vg2500.js";
+import { fuelBoardFromApi } from "../src/blocks/fuel-board.js";
+import { fetchMotorwayTopFromApi } from "../src/blocks/motorway-top.js";
+import { fetchStationTopFromApi } from "../src/blocks/station-top.js";
+import { fetchTilesFromApi } from "../src/home/from-api.js";
+import { answerCreditsHtml, creditHtml } from "../src/lib/answer-html.js";
+import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
+import { resolveStatePageFromApi } from "../src/lib/state-page.js";
+import { resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { entryAnchor } from "../src/site/source-anchor.js";
+import { withEntryLink } from "../src/site/source-entry.js";
+import { holdSourceRows, sourceCredit, sourceRowsOf } from "../src/site/source-list.js";
+import { creditEntries } from "./credit-entries.js";
+import { renderWith, type Render } from "./invented-source.js";
+import { resolvePlacePageFromApi } from "./place-page-api.js";
+
+const NOW = new Date("2026-12-22T09:00:00Z");
+const recorded = JSON.parse(readFileSync(new URL("./fixtures/api-snapshots/listSources.json", import.meta.url), "utf8")) as { data: Record<string, unknown>[] };
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
+beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  api = await startApiStandIn({ city: { mode: "answer", clock: NOW.getTime() }, sid: { mode: "figures", place: true } });
+  holdSourceRows(sourceRowsOf(recorded));
+});
+afterAll(async () => {
+  holdSourceRows(null);
+  vi.useRealTimers();
+  await api.close();
+});
+
+const now = (): Date => NOW;
+/** Every string of an answer's object, each on its own: the HTML as the page prints it. */
+const strings = (v: unknown): string => (typeof v === "string" ? v : typeof v === "object" && v !== null ? Object.values(v).map(strings).join("\n") : "");
+const place = (slug: string): Render => async (cache) => strings(await resolvePlacePageFromApi("de", slug, { cache, now, cardsBundle: true }));
+const motorway = (road: string): Render => async (cache) => strings(await resolveMotorwayPage("de", road, undefined, new URLSearchParams(), { cache, catalogue: cache, cardsBundle: true }));
+const PAGES: Readonly<Record<string, Render>> = {
+  "a big city": place("koeln"),
+  "a city": place(CITY_SLUG),
+  "a motorway": motorway("a7"),
+  "a Land": async (cache) => strings(await resolveStatePageFromApi("de", "nordrhein-westfalen", { cache, now })),
+  "a station": async (cache) => strings(await resolveStationPageFromApi("de", "koeln-hbf", { cache, now, cardsBundle: true })),
+  "the motorways' top": async (cache) => strings(await fetchMotorwayTopFromApi("de", cache)),
+  "the stations' top": async (cache) => strings(await fetchStationTopFromApi("de", cache)),
+  "the fuel board": async (cache) => (await fuelBoardFromApi(cache, "de")) ?? "",
+  "the home's tiles": async (cache) => strings(await fetchTilesFromApi("de", { cache, timeoutMs: 5000, fuel: true } as never)),
+};
+
+describe("a credit line leads to its source's legal entry", () => {
+  it.each(Object.entries(PAGES))("on %s", { timeout: 60_000 }, async (_page, render) => {
+    const { html } = await renderWith(api.url, render);
+    const found = creditEntries(html, NOW);
+    expect(found.linked).toBeGreaterThan(0);
+    expect(found.without).toEqual([]);
+  });
+  it("under a live answer, the summary's line of the weather service included", () => {
+    const entry = (sources: readonly string[], summarised = false) => ({ projection: { sources, attribution: "", ...(summarised ? { summarised: true } : {}) } }) as unknown as Parameters<typeof answerCreditsHtml>[1];
+    for (const html of [answerCreditsHtml("de", entry(["autobahn", "bast_lcl"])), answerCreditsHtml("en", entry(["dwd"], true))]) {
+      const found = creditEntries(html, NOW);
+      expect(found.without).toEqual([]);
+      expect(found.linked).toBeGreaterThan(0);
+    }
+    expect(creditHtml(sourceCredit("bkg_gvisys")!, "de")).toContain(`#${entryAnchor("bkg_gvisys")}"`);
+  });
+  it("a map's base line, which its publisher prescribes, stays word for word and gets the link once the API lists the source", () => {
+    expect(withEntryLink("de", VG2500_CREDIT_DE).replace(/ · <a class="credit__entry"[^>]*>[^<]*<\/a>/u, "")).toBe(VG2500_CREDIT_DE);
+    const row = { ...recorded.data.find((r) => r["family"] === "bkg_gvisys")!, family: "zz_map", attribution: textOf(VG2500_CREDIT_DE), shown: true };
+    holdSourceRows(sourceRowsOf({ ...recorded, data: [...recorded.data, row] }));
+    expect(withEntryLink("de", VG2500_CREDIT_DE)).toContain("credit__entry");
+    holdSourceRows(sourceRowsOf(recorded));
+  });
+  it("finds a line without the link", () => {
+    const text = sourceCredit("tankerkoenig")!.text;
+    expect(creditEntries(`<p class="x">${text}</p>`, NOW).without).toHaveLength(1);
+  });
+});

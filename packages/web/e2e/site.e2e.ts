@@ -16,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
 import { htmlLangOf, reviewedLocales } from "../src/i18n/locales.js";
+import { creditEntries } from "../test/credit-entries.js";
 import { CONNECT_PROMPTS } from "../src/site/connect-prompts.js";
 import { CONNECT_EXAMPLES, LIVE_EXAMPLES, connectExamples, isRecorded, namesOf } from "../src/site/live-examples.js";
 import { FUEL_ASKS } from "../src/site/examples.js";
@@ -421,6 +422,19 @@ describe("every CC BY-type credit on the site links its licence text (owner 2026
     }
     // the sweep found credit lines to judge, or it proved nothing
     expect(checked).toBeGreaterThanOrEqual(LIVE_LANGS.length * 15);
+  });
+});
+
+describe("every credit line leads to its source's legal entry (owner 2026-12-23)", () => {
+  for (const p of PAGES) {
+    // the connect page is the list of the sources: each entry stands there under its line
+    if (p.id === "connect") continue;
+    it(`${p.id}, in every language`, () => {
+      for (const l of LIVE_LANGS) expect(creditEntries(html.get(pathFor(p.id, l))!, new Date()).without, pathFor(p.id, l)).toEqual([]);
+    });
+  }
+  it("read lines that carry the link — not nothing", () => {
+    for (const id of ["start", "news", "examples"] as const) expect(creditEntries(html.get(pathFor(id, "de"))!, new Date()).linked, id).toBeGreaterThan(0);
   });
 });
 

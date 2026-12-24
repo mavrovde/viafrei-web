@@ -17,6 +17,7 @@
 import { esc } from "@viafrei/design";
 import { VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Lang } from "../site/pages.js";
+import { withEntryLink } from "../site/source-entry.js";
 import { berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { familiesOfSituation, whatText, type Situation } from "./entry.js";
@@ -144,6 +145,6 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
   // sources disclosure inside it would be a second fold a person must find
   const byRead = new Map<BlockRead, Set<string>>();
   for (const { m } of marks) for (const f of [m.family, ...(m.also ?? [])]) byRead.set(m.read, (byRead.get(m.read) ?? new Set<string>()).add(f));
-  const credits = (contextSources(ctx.drawn).includes("bkg_vg2500") ? VG2500_CREDIT_DE : "") + [...byRead].map(([r, f]) => creditLinesFor(lang, r, f)).join("");
+  const credits = (contextSources(ctx.drawn).includes("bkg_vg2500") ? withEntryLink(lang, VG2500_CREDIT_DE) : "") + [...byRead].map(([r, f]) => creditLinesFor(lang, r, f)).join("");
   return `<figure class="pam">${svg}<figcaption class="pam__cap"><span class="motorway__note">${esc(c.caption)}</span>${stand === null ? "" : `<span class="motorway__note">${esc(stand)}</span>`}${credits}</figcaption></figure>`;
 }

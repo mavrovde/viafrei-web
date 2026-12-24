@@ -7,6 +7,7 @@
 import { esc, PAGE_HEAD_COPY } from "@viafrei/design";
 import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Lang } from "../site/pages.js";
+import { withEntryLink } from "../site/source-entry.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 
 /** The most dots one Land's map draws (the main app's bound: it keeps the page's bytes). */
@@ -112,7 +113,7 @@ export function mapCard(lang: Lang, land: string, extent: LandExtent | null, poi
     `</svg>`;
   return (
     `<section class="statepage__card" id="state-map"><h2>${esc(PAGE_HEAD_COPY[lang].map)}</h2>` +
-    `<figure class="stmap">${svg}<figcaption><p class="statepage__method">${esc(t.mapNote)}</p><div class="statepage__src">${VG2500_CREDIT_DE}</div></figcaption></figure>${roads}${points.length === 0 ? "" : credits}</section>`
+    `<figure class="stmap">${svg}<figcaption><p class="statepage__method">${esc(t.mapNote)}</p><div class="statepage__src">${withEntryLink(lang, VG2500_CREDIT_DE)}</div></figcaption></figure>${roads}${points.length === 0 ? "" : credits}</section>`
   );
 }
 
@@ -141,6 +142,6 @@ export function stateIndexMapHtml(lang: Lang, lands: readonly IndexLand[]): stri
     `<figure class="stmap stmap--index">` +
     `<svg class="stmap__svg" viewBox="0 0 ${String(VG2500.width)} ${String(VG2500.height)}" role="group" aria-label="${esc(BLOCKS_COPY[lang].state.indexMap)}" preserveAspectRatio="xMidYMid meet">` +
     `<path class="mw-land" d="${VG2500.outline}"/><path class="mw-borders" d="${VG2500.borders}"/>${links}</svg>` +
-    `<figcaption><div class="statepage__src">${VG2500_CREDIT_DE}</div></figcaption></figure>`
+    `<figcaption><div class="statepage__src">${withEntryLink(lang, VG2500_CREDIT_DE)}</div></figcaption></figure>`
   );
 }

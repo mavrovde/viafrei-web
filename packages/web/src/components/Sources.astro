@@ -19,6 +19,7 @@ import { addedCredits } from "../site/source-list.js";
 import { shownCredits } from "../site/attribution-year.js";
 import { EMBEDDED_TILES, type PageTiles } from "../lib/tiles.js";
 import type { Lang } from "../site/pages.js";
+import { entryLinkHtml } from "../site/source-entry.js";
 
 interface Props {
   lang: Lang;
@@ -53,7 +54,7 @@ const lines = shownCredits([...Object.values(register.sources), ...further], sho
             {
               lines.map((l) => (
                 <li class="credit" lang="de">
-                  <a href={l.url} rel="license noopener noreferrer">{l.attribution}</a>{l.licence !== null && <> · <a class="credit__licence" href={l.licence.url} rel="license noopener noreferrer" lang={lang}>{t(lang, "sources.licenceText")}</a></>}
+                  <a href={l.url} rel="license noopener noreferrer">{l.attribution}</a>{l.licence !== null && <> · <a class="credit__licence" href={l.licence.url} rel="license noopener noreferrer" lang={lang}>{t(lang, "sources.licenceText")}</a></>}<Fragment set:html={entryLinkHtml(lang, { family: "", text: l.attribution })} />
                 </li>
               ))
             }
