@@ -68,7 +68,9 @@
       "running": "most érvényes",
       "starts": "kezdődik: {rel}",
       "ends": "véget ér: {rel}",
-      "unknown": "időszak nincs megadva"
+      "unknown": "időszak nincs megadva",
+      "whole": "A munkák egésze: {span}",
+      "phaseEnded": "ez a szakasz befejeződött"
     },
     "impact": {
       "full_closure": "Teljes útlezárás",
@@ -1494,7 +1496,9 @@
           "main_road": "főútvonal",
           "connecting_road": "összekötő út",
           "residents_road": "lakóutca"
-        }
+        },
+        "noMeasure": "{d} sugarú körben nincs aktuális mérésünk a városi forgalomról. Magáról a forgalomról ez semmit sem mond.",
+        "noneListed": "Egy forrás méri az itteni utcákat, de most egyetlen szakaszra sem közöl értéket."
       },
       "counts": {
         "head": "Számlált forgalom a közelben",
@@ -1644,7 +1648,8 @@
           },
           "and": " és ",
           "onSite": "a helyszíni táblák érvényesek"
-        }
+        },
+        "otherKind": "{kind}: {n} {d} sugarú körben"
       },
       "coaches": {
         "title": "Távolsági buszok és magánvonatok a közelben",
@@ -2252,5 +2257,20 @@
       "offerShort": "a legutóbb bejelentett üzemanyagárak időponttal.",
       "aroundClock": "Éjjel-nappal nyitva."
     }
+  },
+  "gap": {
+    "note": "Most nem minden forrás válaszolt: lezárások és más jelentések hiányozhatnak innen."
+  },
+  "hazards": {
+    "thunderstorm": "Zivatar",
+    "wind": "Szél és vihar",
+    "rain": "Erős eső",
+    "snow": "Havazás",
+    "ice": "Jeges, csúszós út",
+    "fog": "Köd",
+    "heat": "Hőség",
+    "frost": "Fagy",
+    "uv": "Erős UV-sugárzás",
+    "flood": "Árvíz vagy olvadás"
   }
 }

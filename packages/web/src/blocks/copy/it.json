@@ -68,7 +68,9 @@
       "running": "in corso",
       "starts": "inizia {rel}",
       "ends": "termina {rel}",
-      "unknown": "periodo non comunicato"
+      "unknown": "periodo non comunicato",
+      "whole": "Lavori nel complesso: {span}",
+      "phaseEnded": "questa fase è terminata"
     },
     "impact": {
       "full_closure": "Chiusura totale",
@@ -1495,7 +1497,9 @@
           "main_road": "strada principale",
           "connecting_road": "strada di collegamento",
           "residents_road": "strada locale"
-        }
+        },
+        "noMeasure": "Non abbiamo alcuna misura attuale del traffico cittadino nel raggio di {d}. Questo non dice nulla del traffico in sé.",
+        "noneListed": "Una fonte misura le strade qui, ma al momento non comunica valori per nessun tratto."
       },
       "counts": {
         "head": "Traffico conteggiato nelle vicinanze",
@@ -1645,7 +1649,8 @@
           },
           "and": " e ",
           "onSite": "vale la segnaletica sul posto"
-        }
+        },
+        "otherKind": "{kind}: {n} nel raggio di {d}"
       },
       "coaches": {
         "title": "Autobus a lunga percorrenza e treni di operatori privati nelle vicinanze",
@@ -2253,5 +2258,20 @@
       "offerShort": "ultimi prezzi dei carburanti segnalati con l’ora.",
       "aroundClock": "Aperto 24 ore su 24."
     }
+  },
+  "gap": {
+    "note": "Non tutte le fonti hanno risposto in questo momento: qui possono mancare chiusure e altre segnalazioni."
+  },
+  "hazards": {
+    "thunderstorm": "Temporale",
+    "wind": "Vento e tempesta",
+    "rain": "Forti piogge",
+    "snow": "Nevicata",
+    "ice": "Ghiaccio e strade scivolose",
+    "fog": "Nebbia",
+    "heat": "Caldo",
+    "frost": "Gelo",
+    "uv": "Forte radiazione UV",
+    "flood": "Alluvione o disgelo"
   }
 }

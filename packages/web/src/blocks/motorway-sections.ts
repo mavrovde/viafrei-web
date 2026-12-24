@@ -27,7 +27,7 @@ import { pathFor, type Lang } from "../site/pages.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { directionHtml, familiesOfSituation, ownHeadline, publishedHeadline, whereHtml, type Situation } from "./entry.js";
+import { directionHtml, familiesOfSituation, ownHeadline, phaseOf, publishedHeadline, whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
 import { pathsOf } from "./live-map.js";
 import { alteredLineOf, creditTextOf } from "../site/summary-credit.js";
@@ -44,7 +44,7 @@ export type RoadJunction = { readonly id: string; readonly number: string | null
 /** A report of the conditions, with the card it is listed in (`closures`, `jams`, `roadworks`, `warnings`) and its row's anchor. */
 export type PlacedReport = { readonly s: Situation & { readonly kind: string }; readonly card: "closures" | "jams" | "roadworks" | "warnings"; readonly anchor: string };
 /** A planned full closure of the coming days (`roadStatus`, status planned). */
-export type PlannedItem = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null };
+export type PlannedItem = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly phase?: Situation["phase"] };
 
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const svgName = (n: string): string => `<tspan translate="no">${esc(n)}</tspan>`;
@@ -724,7 +724,7 @@ function liveExamples(lang: Lang, i: AskInput, now: Date): QA[] {
 }
 
 /** What a planned closure states that its entry reads (`roadStatus.items`, the Q&A's `planned`). */
-export type PlannedTitled = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to?: string | null; readonly lat?: number | null; readonly lon?: number | null };
+export type PlannedTitled = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to?: string | null; readonly lat?: number | null; readonly lon?: number | null; readonly phase?: Situation["phase"] };
 
 /**
  * A planned closure as the situation an entry is written from (prod 0.11.7, #1061: "a planned closure is an entry"): its
@@ -747,6 +747,7 @@ export function plannedSituation(x: PlannedTitled, i: number): Situation {
     directionText: toward === null || toward === "" ? null : toward,
     location: typeof x.lat === "number" && typeof x.lon === "number" ? { lat: x.lat, lon: x.lon } : null,
     validity: { from: x.from ?? "", until: x.to ?? null },
+    ...(x.phase === undefined ? {} : { phase: x.phase }),
     lanes: null,
     delayMin: null,
     headline: title,
@@ -772,7 +773,8 @@ function plannedExample(lang: Lang, i: AskInput, now: Date): QA[] {
   const lead = p.title === null || p.title.trim() === "" ? esc(BLOCKS_COPY[lang].mw.kind.closure) : nameHtml(p.title);
   const what =
     ps.position?.junctionFrom == null ? ((p.subtitle ?? "") === "" ? lead : `${lead} · ${nameHtml(p.subtitle ?? "")}`) : [whereHtml(lang, ps), directionHtml(lang, ps)].filter((x) => x !== "").join(" · ");
-  const s = p.from === null ? t : berlinWhen(lang, new Date(p.from), now);
+  const begins = phaseOf(p)?.from ?? (p.from === null ? null : new Date(p.from));
+  const s = begins === null ? t : berlinWhen(lang, begins, now);
   return [{ q: fillHtml(c.qPlanned, { road: nameHtml(i.road) }, { d: PLANNED_DAYS }), a: fillHtml(c.aPlanned, { where: what }, { planned: plural(lang, c.plannedN, i.planned.length), s, t }), source: sourceOf(i.cond, "autobahn") }];
 }
 

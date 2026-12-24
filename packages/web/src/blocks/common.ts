@@ -115,6 +115,15 @@ export function blockReadOf(answer: CachedAnswer<unknown>): BlockRead | null {
   return meta === null ? null : { data: e["data"], meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
 }
 
+/**
+ * Whether an answer may lack the entries of a source that did not answer: the road status names them (`missingSources`),
+ * any other answer carries the warning `partial`. Such an answer never says that nothing is reported (`gap.note`).
+ */
+export function lacksSources(r: BlockRead): boolean {
+  const status = isObj(r.data) && isObj(r.data["roadStatus"]) ? r.data["roadStatus"] : {};
+  return listOf(status["missingSources"]).length > 0 || listOf(r.meta.warnings).some((w) => isObj(w) && w["code"] === "partial");
+}
+
 /** The instant the page is written at: the answer's own time plus how long the cache held it. */
 export const atOf = (r: BlockRead): Date => new Date(Date.parse(r.meta.generatedAt) + r.heldMs);
 

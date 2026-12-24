@@ -72,7 +72,9 @@
       "running": "vrijedi sada",
       "starts": "počinje {rel}",
       "ends": "završava {rel}",
-      "unknown": "razdoblje nije objavljeno"
+      "unknown": "razdoblje nije objavljeno",
+      "whole": "Radovi u cjelini: {span}",
+      "phaseEnded": "ova je faza završila"
     },
     "impact": {
       "full_closure": "Potpuno zatvaranje",
@@ -1541,7 +1543,9 @@
           "main_road": "glavna prometnica",
           "connecting_road": "spojna cesta",
           "residents_road": "lokalna ulica"
-        }
+        },
+        "noMeasure": "U krugu od {d} nemamo aktualno mjerenje gradskog prometa. To ništa ne govori o samom prometu.",
+        "noneListed": "Izvor mjeri ulice ovdje, ali trenutačno ne javlja vrijednost ni za jednu dionicu."
       },
       "counts": {
         "head": "Izbrojen promet u blizini",
@@ -1703,7 +1707,8 @@
           },
           "and": " i ",
           "onSite": "vrijedi signalizacija na licu mjesta"
-        }
+        },
+        "otherKind": "{kind}: {n} u krugu od {d}"
       },
       "coaches": {
         "title": "Međugradski autobusi i privatni vlakovi u blizini",
@@ -2312,5 +2317,20 @@
       "offerShort": "zadnje prijavljene cijene goriva s vremenom.",
       "aroundClock": "Otvoreno 0–24."
     }
+  },
+  "gap": {
+    "note": "Trenutačno nisu odgovorili svi izvori: ovdje mogu nedostajati zatvaranja i druge obavijesti."
+  },
+  "hazards": {
+    "thunderstorm": "Grmljavinsko nevrijeme",
+    "wind": "Vjetar i oluja",
+    "rain": "Jaka kiša",
+    "snow": "Snijeg",
+    "ice": "Poledica",
+    "fog": "Magla",
+    "heat": "Vrućina",
+    "frost": "Mraz",
+    "uv": "Jako UV zračenje",
+    "flood": "Poplava ili otapanje snijega"
   }
 }

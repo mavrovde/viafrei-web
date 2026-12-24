@@ -27,7 +27,10 @@ export type Situation = {
   readonly direction: "north" | "east" | "south" | "west" | "both" | "unknown";
   readonly directionText: string | null;
   readonly location: { readonly lat: number; readonly lon: number } | null;
+  /** The whole work's start and end. */
   readonly validity: { readonly from: string; readonly until: string | null };
+  /** The start and end of the phase whose words the row shows, of a work with several (viafrei-api#553); absent or null without one: read by `phaseOf` alone. */
+  readonly phase?: { readonly from?: string | null; readonly until?: string | null } | null;
   readonly lanes: { readonly closed: number | null; readonly total: number | null } | null;
   readonly delayMin: number | null;
   /** The publisher's title, or ViaFrei's own word for the kind (`headlineBy`); empty when the licence allows neither. */
@@ -195,14 +198,44 @@ export function relativeHint(lang: Lang, d: Date, now: Date): string {
   return f.format(Math.round(s / 86400), "day");
 }
 
-/** Line 3: when — the window with weekdays, "in force now" or the relative start. */
+/** The own time of the phase whose words a row shows (viafrei-api#553); null where the answer states none, so the row reads as before. */
+export function phaseOf(s: { readonly phase?: unknown }): { readonly from: Date; readonly until: Date | null } | null {
+  const p = typeof s.phase === "object" && s.phase !== null ? (s.phase as Readonly<Record<string, unknown>>) : {};
+  const at = (v: unknown): Date | null => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? new Date(v) : null);
+  const from = at(p["from"]);
+  return from === null ? null : { from, until: at(p["until"]) };
+}
+
+/** A window with its weekdays: from its start to its end, or that no end is reported. */
+function spanText(lang: Lang, from: number, until: number | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].entries.when;
+  const a = weekdayWhen(lang, new Date(from), now);
+  return until === null || !Number.isFinite(until) ? `${fill(c.from, { a })}, ${c.noEnd}` : fill(c.span, { a, b: weekdayWhen(lang, new Date(until), now) });
+}
+
+/**
+ * Line 3: when — the window with weekdays, "in force now" or the relative start. A row that shows the words of one phase
+ * of a work says that phase's time first, whether it runs, has yet to begin or has ended, then the whole work's as such.
+ */
 export function whenText(lang: Lang, s: Situation, now: Date): string {
   const c = BLOCKS_COPY[lang].entries.when;
-  const from = Date.parse(s.validity.from);
-  const until = s.validity.until === null ? null : Date.parse(s.validity.until);
-  if (!Number.isFinite(from)) return c.unknown;
-  const a = weekdayWhen(lang, new Date(from), now);
-  const span = until === null || !Number.isFinite(until) ? `${fill(c.from, { a })}, ${c.noEnd}` : fill(c.span, { a, b: weekdayWhen(lang, new Date(until), now) });
+  const phase = phaseOf(s);
+  const all = { from: Date.parse(s.validity.from), until: s.validity.until === null ? null : Date.parse(s.validity.until) };
+  if (phase !== null) {
+    const p = { from: phase.from.getTime(), until: phase.until?.getTime() ?? null };
+    if (p.from !== all.from || p.until !== all.until) {
+      const ended = p.until !== null && p.until <= now.getTime() ? ` · ${c.phaseEnded}` : "";
+      const whole = Number.isFinite(all.from) ? ` · ${fill(c.whole, { span: spanText(lang, all.from, all.until, now) })}` : "";
+      return `${windowText(lang, p.from, p.until, now)}${ended}${whole}`;
+    }
+  }
+  return Number.isFinite(all.from) ? windowText(lang, all.from, all.until, now) : c.unknown;
+}
+
+/** A window and how it lies to now. */
+function windowText(lang: Lang, from: number, until: number | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].entries.when;
+  const span = spanText(lang, from, until, now);
   const running = from <= now.getTime() && (until === null || until > now.getTime());
   const hint = running
     ? until === null

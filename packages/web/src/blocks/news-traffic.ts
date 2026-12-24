@@ -30,9 +30,9 @@ import { HOME_COPY, tt } from "../home/copy.js";
 import { creditLine, momentText } from "../home/tiles-render.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
-import { contextOf, type BlockRead } from "./common.js";
+import { contextOf, lacksSources, type BlockRead } from "./common.js";
 import { BLOCKS_COPY } from "./copy.js";
-import { headlinedOf, ownHeadline, publishedHeadline, type Headlined } from "./entry.js";
+import { headlinedOf, ownHeadline, phaseOf, publishedHeadline, type Headlined } from "./entry.js";
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangFor } from "../api/client.js";
@@ -99,7 +99,9 @@ export function closuresOf(data: unknown): readonly Closure[] {
     const said = headlinedOf(s, "closure");
     const v = isObj(s["validity"]) ? s["validity"] : {};
     const loc = isObj(s["location"]) ? s["location"] : {};
-    return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(publishedHeadline(said)), said, since: time(v["from"]), until: time(v["until"]), lat: num(loc["lat"]), lon: num(loc["lon"]), family, ...(Array.isArray(s["alsoFrom"]) ? { from: s["alsoFrom"].filter((f): f is string => typeof f === "string" && f !== family) } : {}) }];
+    // a work of several phases is closed for the time of the phase whose words it shows, not for the whole work's
+    const phase = phaseOf(s);
+    return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(publishedHeadline(said)), said, since: phase?.from ?? time(v["from"]), until: phase === null ? time(v["until"]) : phase.until, lat: num(loc["lat"]), lon: num(loc["lon"]), family, ...(Array.isArray(s["alsoFrom"]) ? { from: s["alsoFrom"].filter((f): f is string => typeof f === "string" && f !== family) } : {}) }];
   });
 }
 
@@ -221,7 +223,7 @@ export function renderNewsTraffic(lang: Lang, reads: NewsReads, now: Date): stri
   if (reads.pages === null || first === undefined) return `<p class="news-traffic news-traffic--error">${esc(c.unavailable)}</p>`;
   const byFamily = new Map<string, Attribution>(reads.pages.flatMap((p) => p.meta.attribution.map((a) => [a.family, a] as const)));
   const items = announcementsOf(reads.pages.flatMap((p) => closuresOf(p.data)), now, (f) => byFamily.has(f));
-  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(c.none)}</p>`;
+  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(reads.pages.some(lacksSources) ? BLOCKS_COPY[lang].gap.note : c.none)}</p>`;
   const ctx = contextOf(lang, first);
   return pagedRows(lang, items.map((a) => entryHtml(lang, a, now, ctx, byFamily)), '<ul class="news-list news-traffic">');
 }

@@ -68,7 +68,9 @@
       "running": "in force now",
       "starts": "starts {rel}",
       "ends": "ends {rel}",
-      "unknown": "time not reported"
+      "unknown": "time not reported",
+      "whole": "Works as a whole: {span}",
+      "phaseEnded": "this phase has ended"
     },
     "impact": {
       "full_closure": "Full closure",
@@ -1494,7 +1496,9 @@
           "main_road": "main road",
           "connecting_road": "connecting road",
           "residents_road": "residential street"
-        }
+        },
+        "noMeasure": "We hold no current measurement of city traffic within {d}. That says nothing about the traffic itself.",
+        "noneListed": "A source measures the streets here but reports no value for any section right now."
       },
       "counts": {
         "head": "Counted traffic nearby",
@@ -1644,7 +1648,8 @@
           },
           "and": " and ",
           "onSite": "the signs on site apply"
-        }
+        },
+        "otherKind": "{kind}: {n} within {d}"
       },
       "coaches": {
         "title": "Long-distance coaches and privately run trains nearby",
@@ -2252,5 +2257,20 @@
       "offerShort": "last reported fuel prices with their time.",
       "aroundClock": "Open around the clock."
     }
+  },
+  "gap": {
+    "note": "Not every source has answered just now: closures and other reports may be missing here."
+  },
+  "hazards": {
+    "thunderstorm": "Thunderstorm",
+    "wind": "Wind and storm",
+    "rain": "Heavy rain",
+    "snow": "Snowfall",
+    "ice": "Ice and slippery roads",
+    "fog": "Fog",
+    "heat": "Heat",
+    "frost": "Frost",
+    "uv": "High UV radiation",
+    "flood": "Flooding or thaw"
   }
 }

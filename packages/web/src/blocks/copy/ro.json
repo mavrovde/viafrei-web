@@ -72,7 +72,9 @@
       "running": "în desfășurare",
       "starts": "începe {rel}",
       "ends": "se termină {rel}",
-      "unknown": "perioadă necomunicată"
+      "unknown": "perioadă necomunicată",
+      "whole": "Lucrările în ansamblu: {span}",
+      "phaseEnded": "această etapă s-a încheiat"
     },
     "impact": {
       "full_closure": "Închidere totală",
@@ -1541,7 +1543,9 @@
           "main_road": "stradă principală",
           "connecting_road": "stradă de legătură",
           "residents_road": "stradă locală"
-        }
+        },
+        "noMeasure": "Pe o rază de {d} nu avem nicio măsurare actuală a traficului urban. Asta nu spune nimic despre traficul în sine.",
+        "noneListed": "O sursă măsoară străzile de aici, dar acum nu comunică nicio valoare pentru vreun tronson."
       },
       "counts": {
         "head": "Trafic numărat în apropiere",
@@ -1703,7 +1707,8 @@
           },
           "and": " și ",
           "onSite": "se aplică indicatoarele de la fața locului"
-        }
+        },
+        "otherKind": "{kind}: {n} pe o rază de {d}"
       },
       "coaches": {
         "title": "Autocare și trenuri ale operatorilor privați în apropiere",
@@ -2312,5 +2317,20 @@
       "offerShort": "ultimele prețuri raportate ale carburanților cu ora.",
       "aroundClock": "Deschisă non-stop."
     }
+  },
+  "gap": {
+    "note": "Nu toate sursele au răspuns acum: aici pot lipsi închideri și alte anunțuri."
+  },
+  "hazards": {
+    "thunderstorm": "Furtună cu descărcări electrice",
+    "wind": "Vânt și furtună",
+    "rain": "Ploaie puternică",
+    "snow": "Ninsoare",
+    "ice": "Polei",
+    "fog": "Ceață",
+    "heat": "Caniculă",
+    "frost": "Îngheț",
+    "uv": "Radiație UV ridicată",
+    "flood": "Inundație sau dezgheț"
   }
 }

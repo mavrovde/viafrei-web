@@ -68,7 +68,9 @@
       "running": "i gang nu",
       "starts": "begynder {rel}",
       "ends": "slutter {rel}",
-      "unknown": "tidsrum ikke meldt"
+      "unknown": "tidsrum ikke meldt",
+      "whole": "Arbejdet i alt: {span}",
+      "phaseEnded": "denne etape er afsluttet"
     },
     "impact": {
       "full_closure": "Totalspærring",
@@ -1494,7 +1496,9 @@
           "main_road": "hovedgade",
           "connecting_road": "forbindelsesvej",
           "residents_road": "beboelsesvej"
-        }
+        },
+        "noMeasure": "Vi har ingen aktuel måling af bytrafikken inden for {d}. Det siger intet om selve trafikken.",
+        "noneListed": "En kilde måler gaderne her, men melder lige nu ingen værdi for nogen strækning."
       },
       "counts": {
         "head": "Talt trafik i nærheden",
@@ -1644,7 +1648,8 @@
           },
           "and": " og ",
           "onSite": "skiltningen på stedet gælder"
-        }
+        },
+        "otherKind": "{kind}: {n} inden for {d}"
       },
       "coaches": {
         "title": "Fjernbusser og private tog i nærheden",
@@ -2252,5 +2257,20 @@
       "offerShort": "senest meldte brændstofpriser med tidspunkt.",
       "aroundClock": "Åben døgnet rundt."
     }
+  },
+  "gap": {
+    "note": "Ikke alle kilder har svaret lige nu: spærringer og andre meldinger kan mangle her."
+  },
+  "hazards": {
+    "thunderstorm": "Tordenvejr",
+    "wind": "Blæst og storm",
+    "rain": "Kraftig regn",
+    "snow": "Snefald",
+    "ice": "Glat føre",
+    "fog": "Tåge",
+    "heat": "Hede",
+    "frost": "Frost",
+    "uv": "Kraftig UV-stråling",
+    "flood": "Oversvømmelse eller tøvejr"
   }
 }

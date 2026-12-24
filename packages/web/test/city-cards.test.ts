@@ -14,7 +14,7 @@ import { createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";
 import { NEW_PLACE_CARDS } from "../src/api/place-cards.js";
 import { trimSiteAnswer } from "../src/api/trim.js";
-import { BLOCKS_COPY, pluralWith } from "../src/blocks/copy.js";
+import { BLOCKS_COPY, fill, pluralWith } from "../src/blocks/copy.js";
 import { readPlaceCardsBundle, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { PAGE_ROWS } from "../src/lib/card-rows.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -86,7 +86,7 @@ describe("an API that does not offer the operations", () => {
     none(today);
     for (const c of [failed(404, "feature-disabled"), failed(403, "scope-missing")]) expect(await pageOf({ cityTraffic: c, roadContext: c, coaches: c })).toBe(today);
   });
-  it("a place with no data: no block, no claim", async () => {
+  it("a place with no data: one sentence why the city traffic is empty, no other block, no claim", async () => {
     const today = await pageOf({});
     const at = { lat: 53.55, lon: 9.99 };
     const empty = {
@@ -94,7 +94,13 @@ describe("an API that does not offer the operations", () => {
       roadContext: ok(answer({ location: at, kinds: [], cameras: { radiusM: 2000, total: 0, items: [] } }, [])),
       coaches: ok(answer({ location: at, radiusM: 5000, window: { from: "2026-12-23T09:00:00Z", until: "2026-12-23T13:00:00Z" }, departures: [] }, [])),
     };
-    expect(await pageOf(empty)).toBe(today);
+    const html = await pageOf(empty);
+    const why = blockOf(html, "pcard-city-traffic");
+    expect(text(first(why, ".pcard__note")!)).toBe(fill(BLOCKS_COPY.de.place.city.traffic.noMeasure, { d: "2 km" }));
+    expect(html.replace(why, "")).toBe(today);
+    // a source that did not answer is the reason said, never that nothing is measured here
+    const cut = await pageOf({ cityTraffic: ok({ ...empty.cityTraffic.answer as Answer, meta: { ...(empty.cityTraffic.answer as Answer).meta, warnings: [{ code: "partial", detail: "x" }] } }) });
+    expect(said(cut, "pcard-city-traffic")).toContain(BLOCKS_COPY.de.gap.note);
   });
 });
 
@@ -229,8 +235,9 @@ describe("the API's recorded examples", () => {
     expect(rowsOf(html, "pcard-coaches")).toEqual({ total: 3, open: 3 });
     for (const id of ["pcard-city-traffic", "pcard-city-counts", "pcard-context-detour", "pcard-context-cameras", "pcard-coaches"]) expect(first(blockOf(html, id), ".credit"), id).not.toBeNull();
   });
-  it("the bundle's own new cards, near a place with nothing, add nothing", async () => {
-    expect(await pageOf(recorded.cards)).toBe(await pageOf({}));
+  it("the bundle's own new cards, near a place with nothing, add nothing but why the city traffic is empty", async () => {
+    const html = await pageOf(recorded.cards);
+    expect(html.replace(blockOf(html, "pcard-city-traffic"), "")).toBe(await pageOf({}));
   });
 });
 
@@ -275,14 +282,14 @@ describe("the road context (#307)", () => {
     expect(cameras).toContain("Quelle city_cameras");
     expect(cameras).toContain("Stand 07:00");
   });
-  it("Frankfurt: pedestrian zone entrances and a border crossing; a kind not known is left out", async () => {
+  it("Frankfurt: pedestrian zone entrances and a border crossing; a kind not known stands under the block's own title while the API names none", async () => {
     const a = frankfurtContext();
     const kinds = a.data["kinds"] as Record<string, unknown>[];
     kinds.push({ ...kinds[0]!, kind: "constructor" });
     const html = await pageOf({ roadContext: ok(a) });
     expect(said(html, "pcard-context-pedestrian_zone_access")).toContain("Kapellenstraße (Zeichen 242 Fußgängerzone; Lieferverkehr werktags 06:00–12:00 und 18:30–21:00; laut Herausgeber: „Ladezeiten werktags 6-12“)");
     expect(said(html, "pcard-context-border_crossing")).toContain("B 10 Musterstadt – Exempleville (FR)");
-    expect(html).not.toContain("pcard-context-constructor");
+    expect(said(html, "pcard-context-constructor")).toContain(BLOCKS_COPY.de.place.city.context.title);
     // the German words of the publisher stand on the German page alone
     expect(await pageOf({ roadContext: ok(frankfurtContext()) }, "en")).not.toContain("Ladezeiten");
   });

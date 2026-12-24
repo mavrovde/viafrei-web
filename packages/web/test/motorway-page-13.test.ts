@@ -481,8 +481,9 @@ describe("the motorway page from the API", () => {
     const meta = conditions().meta;
     const warn = (level: number) => ({ warning: { headline: "Glätte", description: null, level, validity: { from: "2026-12-01T18:00:00Z", until: null } }, stretch: null, location: null });
     const w = weatherCard("en", blockOf({ data: { road: "A3", warnings: [warn(9), warn(2)] }, meta }), NOW);
-    expect(first(w, "#mw-w0 strong")).toBeNull();
-    expect(text(first(w, "#mw-w1 strong") ?? { text: "" })).toBe(BLOCKS_COPY.en.mw.warnLevel[2]);
+    // what it warns of leads in the page's words; the level follows where it has a name
+    expect(all(w, "#mw-w0 strong").map(text)).toEqual([BLOCKS_COPY.en.hazards.ice]);
+    expect(all(w, "#mw-w1 strong").map(text)).toEqual([BLOCKS_COPY.en.hazards.ice, BLOCKS_COPY.en.mw.warnLevel[2]]);
     const R = BLOCKS_COPY.en.mw.roadWeather;
     const hour = (roadCondition: number | null, surfaceTempC: number | null, airTempC: number | null) => ({ validAt: "2026-12-01T19:00:00Z", runAt: "2026-12-01T18:00:00Z", surfaceTempC, airTempC, roadCondition });
     const station = (name: string, h: ReturnType<typeof hour>, junction: { name: string } | null) => ({ name, segmentType: 1, junction, hours: [h] });

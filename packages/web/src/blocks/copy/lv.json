@@ -72,7 +72,9 @@
       "running": "spēkā tagad",
       "starts": "sākas {rel}",
       "ends": "beidzas {rel}",
-      "unknown": "laiks nav paziņots"
+      "unknown": "laiks nav paziņots",
+      "whole": "Darbi kopumā: {span}",
+      "phaseEnded": "šis posms ir beidzies"
     },
     "impact": {
       "full_closure": "Pilnīga slēgšana",
@@ -1541,7 +1543,9 @@
           "main_road": "galvenā iela",
           "connecting_road": "savienojošā iela",
           "residents_road": "vietēja iela"
-        }
+        },
+        "noMeasure": "{d} rādiusā mums nav aktuāla pilsētas satiksmes mērījuma. Par pašu satiksmi tas neko nepasaka.",
+        "noneListed": "Avots mēra ielas šeit, bet šobrīd nesniedz vērtību nevienam posmam."
       },
       "counts": {
         "head": "Uzskaitītā satiksme tuvumā",
@@ -1703,7 +1707,8 @@
           },
           "and": " un ",
           "onSite": "spēkā ir zīmes uz vietas"
-        }
+        },
+        "otherKind": "{kind}: {n} ({d} rādiusā)"
       },
       "coaches": {
         "title": "Tālsatiksmes autobusi un privātie vilcieni tuvumā",
@@ -2312,5 +2317,20 @@
       "offerShort": "pēdējās ziņotās degvielas cenas ar laiku.",
       "aroundClock": "Atvērta visu diennakti."
     }
+  },
+  "gap": {
+    "note": "Šobrīd nav atbildējuši visi avoti: šeit var trūkt slēgšanu un citu ziņojumu."
+  },
+  "hazards": {
+    "thunderstorm": "Pērkona negaiss",
+    "wind": "Vējš un vētra",
+    "rain": "Stiprs lietus",
+    "snow": "Snigšana",
+    "ice": "Apledojums",
+    "fog": "Migla",
+    "heat": "Karstums",
+    "frost": "Sals",
+    "uv": "Augsts UV starojums",
+    "flood": "Plūdi vai atkusnis"
   }
 }

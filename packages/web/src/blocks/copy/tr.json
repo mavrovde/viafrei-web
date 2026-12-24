@@ -68,7 +68,9 @@
       "running": "şu an geçerli",
       "starts": "başlıyor: {rel}",
       "ends": "bitiyor: {rel}",
-      "unknown": "süre bildirilmedi"
+      "unknown": "süre bildirilmedi",
+      "whole": "Çalışmaların tamamı: {span}",
+      "phaseEnded": "bu aşama sona erdi"
     },
     "impact": {
       "full_closure": "Tam kapanış",
@@ -1494,7 +1496,9 @@
           "main_road": "ana cadde",
           "connecting_road": "bağlantı yolu",
           "residents_road": "yerel sokak"
-        }
+        },
+        "noMeasure": "{d} çevresinde şehir trafiğine ait güncel bir ölçümümüz yok. Bu, trafiğin kendisi hakkında bir şey söylemez.",
+        "noneListed": "Bir kaynak buradaki sokakları ölçüyor, ancak şu anda hiçbir kesim için değer bildirmiyor."
       },
       "counts": {
         "head": "Yakında sayılan trafik",
@@ -1644,7 +1648,8 @@
           },
           "and": " ve ",
           "onSite": "yerindeki trafik levhaları geçerlidir"
-        }
+        },
+        "otherKind": "{kind}: {d} çevresinde {n}"
       },
       "coaches": {
         "title": "Yakındaki şehirlerarası otobüsler ve özel işletmeci trenleri",
@@ -2252,5 +2257,20 @@
       "offerShort": "saatiyle en son bildirilen akaryakıt fiyatları.",
       "aroundClock": "24 saat açık."
     }
+  },
+  "gap": {
+    "note": "Şu anda her kaynak yanıt vermedi: kapanmalar ve diğer bildirimler burada eksik olabilir."
+  },
+  "hazards": {
+    "thunderstorm": "Gök gürültülü fırtına",
+    "wind": "Rüzgâr ve fırtına",
+    "rain": "Şiddetli yağmur",
+    "snow": "Kar yağışı",
+    "ice": "Buzlanma",
+    "fog": "Sis",
+    "heat": "Aşırı sıcak",
+    "frost": "Don",
+    "uv": "Yüksek UV ışınımı",
+    "flood": "Sel veya kar erimesi"
   }
 }

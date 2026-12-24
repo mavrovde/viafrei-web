@@ -17,9 +17,9 @@ import { TAGS } from "../lib/dates.js";
 import { listFormat } from "../lib/intl-formats.js";
 import { motorwayExitPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinWhen, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, lacksSources, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { familiesOfSituation, type Situation } from "./entry.js";
+import { familiesOfSituation, phaseOf, type Situation } from "./entry.js";
 import { distanceText } from "./place-fuel.js";
 import { metresBetween } from "./site-search.js";
 import type { PlacedReport } from "./motorway-sections.js";
@@ -85,14 +85,20 @@ export function whenOf(lang: Lang, card: PlacedReport["card"], from: Date, until
   return works && begun && from < until ? [raw(since(from)), raw(till(until))] : raw(till(until));
 }
 
+/** `whenOf` for a report: its phase's own time where the answer states one (its words are the phase's), and from when one that has not begun. */
+export function whenOfRow(lang: Lang, card: PlacedReport["card"], s: Situation, now: Date): Exclude<TopItem["when"], undefined> {
+  const phase = phaseOf(s);
+  const { from, until } = phase ?? { from: new Date(s.validity.from), until: s.validity.until === null ? null : new Date(s.validity.until) };
+  if (phase !== null && from.getTime() > now.getTime()) return raw(esc(fill(BLOCKS_COPY[lang].entries.when.from, { a: berlinWhen(lang, from, now) })));
+  return whenOf(lang, card, from, until, now);
+}
+
 /** One report as a first-block item: what, where (linked to its card) with its direction, and since or until when. */
 function itemOf(lang: Lang, road: string, x: PlacedReport, now: Date): TopItem {
   const h = PAGE_HEAD_COPY[lang];
   const s = x.s;
   const severity = SEVERITY[x.card];
-  const from = new Date(s.validity.from);
-  const until = s.validity.until === null ? null : new Date(s.validity.until);
-  const when = whenOf(lang, x.card, from, until, now);
+  const when = whenOfRow(lang, x.card, s, now);
   const dir = s.directionText === null || s.directionText.trim() === "" ? "" : ` · ${nameHtml(s.directionText.trim())}`;
   const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v !== "").join(" - ");
   return {
@@ -131,11 +137,11 @@ function firstSources(i: FirstInput): readonly string[] {
   return [...live, ...route].filter((x, k, xs) => xs.indexOf(x) === k);
 }
 
-/** The first block's sentence: the error when Autobahn GmbH was not read, the stale one, the counted line, or "nothing". */
-function firstSentence(h: (typeof PAGE_HEAD_COPY)[Lang], i: FirstInput): string {
+/** The first block's sentence: the error when Autobahn GmbH was not read, the stale one, the counted line, that a source did not answer, or "nothing". */
+function firstSentence(lang: Lang, h: (typeof PAGE_HEAD_COPY)[Lang], i: FirstInput): string {
   if (i.unread === true) return h.error;
   if (i.cond.stale) return h.stale;
-  return i.countsLine ?? h.nothing;
+  return i.countsLine ?? (lacksSources(i.cond) ? BLOCKS_COPY[lang].gap.note : h.nothing);
 }
 
 /** The first block: the lamp and the counted line, the first items, the sources, the jump chips. */
@@ -143,7 +149,7 @@ export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string 
   const h = PAGE_HEAD_COPY[lang];
   const kind = BLOCKS_COPY[lang].mw.cards.kind;
   const lamp: StatusLamp = i.cond.stale ? "unknown" : LAMP[i.lamp];
-  const sentence = firstSentence(h, i);
+  const sentence = firstSentence(lang, h, i);
   const stand = i.unread === true ? null : fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(i.cond), now) });
   const items = i.cond.stale ? [] : (["closures", "jams", "warnings", "roadworks"] as const).flatMap((card) => i.placed.filter((x) => x.card === card).slice(0, TOP_ITEMS_DESK).map((x) => itemOf(lang, i.road, x, now)));
   const texts = firstSources(i);

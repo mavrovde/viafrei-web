@@ -316,11 +316,14 @@ function quietTile(id: string, c: RenderContext, title: string, outcome: Outcome
   return section(id, c, { title, outcome, state, seen: state === "empty" ? seen : null, body: "", credits: [], ...extra });
 }
 
+/** The sentence of a tile that holds nothing while a source it asked did not answer: that, in the place of "nothing reported"; nothing to change when every one did. */
+const gapNote = (lang: Lang, part: PartBase): { readonly note?: string } => (part.missingSources.length === 0 ? {} : { note: BLOCKS_COPY[lang].gap.note });
+
 /** The frame every tile judges first: a part that is not ok, or an ok part whose credits are missing, shows nothing. */
 function framed<P extends PartBase & { readonly figures?: unknown }>(id: string, c: RenderContext, title: string, part: P | undefined): { readonly part: P & { readonly figures: NonNullable<P["figures"]> }; readonly credits: readonly Attribution[]; readonly seen: NowSeen } | Rendered {
   if (part === undefined) return quietTile(id, c, title, "unavailable", null);
   const seen = aged(part.seen, c.heldS);
-  if (part.outcome !== "ok" || part.figures === undefined) return quietTile(id, c, title, part.outcome === "ok" ? "unavailable" : part.outcome, seen);
+  if (part.outcome !== "ok" || part.figures === undefined) return quietTile(id, c, title, part.outcome === "ok" ? "unavailable" : part.outcome, seen, part.outcome === "empty" ? gapNote(c.lang, part) : {});
   const credits = attributionsOf(c, part.sources);
   if (credits === null) return uncredited(quietTile(id, c, title, "unavailable", null));
   return { part: part as P & { readonly figures: NonNullable<P["figures"]> }, credits, seen };
@@ -485,12 +488,17 @@ function reportRow(c: RenderContext, item: NowReport): { readonly html: string; 
   return { html, omitted };
 }
 
+/** That a source the tile asked did not answer (`missingSources`), as its figures leave it out; "" when every one did. */
+const gapHtml = (lang: Lang, part: PartBase): string => (part.missingSources.length === 0 ? "" : `<p class="tile__sub">${s(BLOCKS_COPY[lang].gap.note)}</p>`);
+
 function reportsTile(c: RenderContext, part: NowTiles["reports"]): Rendered {
   const title = tt(c.lang, "digest.heading");
   const f = framed("reports", c, title, part);
   if (isRendered(f)) return f;
   const items = f.part.figures.items;
-  if (items.length === 0) return quietTile("reports", c, title, "empty", f.seen);
+  const gap = gapHtml(c.lang, f.part);
+  // with a source missing, none held is no "nothing reported": the tile says why instead
+  if (items.length === 0) return quietTile("reports", c, title, "empty", f.seen, gapNote(c.lang, f.part));
   const rows = items.map((i) => reportRow(c, i));
   const rest = rows.slice(REPORT_ROWS);
   const more =
@@ -499,7 +507,7 @@ function reportsTile(c: RenderContext, part: NowTiles["reports"]): Rendered {
       : `<details class="disclosure disclosure--plain"><summary class="disclosure__summary">${s(tt(c.lang, "tile.reports.more", { n: items.length }))}</summary>` +
         `<div class="disclosure__body"><ul class="reports">${rest.map((x) => x.html).join("")}</ul></div></details>`;
   const germanOnly = rows.some((x) => x.omitted) ? `<p class="tile__sub">${s(tt(c.lang, "tile.reports.germanOnly"))}</p>` : "";
-  const body = `<ul class="reports">${rows.slice(0, REPORT_ROWS).map((x) => x.html).join("")}</ul>` + more + germanOnly;
+  const body = `<ul class="reports">${rows.slice(0, REPORT_ROWS).map((x) => x.html).join("")}</ul>` + more + germanOnly + gap;
   return section("reports", c, { title, outcome: "ok", state: stateOf("ok", f.seen.stale), seen: f.seen, body, credits: f.credits });
 }
 
@@ -859,7 +867,8 @@ function jamsTile(c: RenderContext, part: NowTiles["jams"]): Rendered {
   if (!b.current) return quietTile("jams", c, title, "unavailable", null, { body: `<p class="tile__sub jams__not-current">${s(tt(lang, "jams.notCurrent"))}</p>` });
   const rule = `<p class="tile__sub jams__rule">${s(tt(lang, "jams.rule", { km: b.radiusKm }))}</p>`;
   const total = b.cities.reduce((n, x) => n + x.count, 0);
-  if (total === 0) return section("jams", c, { title, outcome: "empty", state: "empty", seen: f.seen, body: `<p class="tile__sub jams__none">${s(tt(lang, "jams.none"))}</p>` + rule, credits: f.credits });
+  const gap = gapHtml(lang, f.part);
+  if (total === 0) return section("jams", c, { title, outcome: "empty", state: "empty", seen: f.seen, body: (gap === "" ? `<p class="tile__sub jams__none">${s(tt(lang, "jams.none"))}</p>` : "") + rule, credits: f.credits, ...gapNote(lang, f.part) });
   const order = b.cities.map((x, i) => ({ ...x, i })).sort((x, y) => y.count - x.count || x.i - y.i);
   const cities =
     `<h4 class="tile__title jams__heading">${s(tt(lang, "jams.perCity"))}</h4>` +
@@ -879,7 +888,7 @@ function jamsTile(c: RenderContext, part: NowTiles["jams"]): Rendered {
     const germanOnly = rows.some((x) => x.omitted) ? `<p class="tile__sub">${s(tt(lang, "tile.reports.germanOnly"))}</p>` : "";
     longest = `<h4 class="tile__title jams__heading">${s(tt(lang, "jams.longest"))}</h4><ul class="reports">${rows.map((x) => x.html).join("")}</ul>` + germanOnly;
   }
-  return section("jams", c, { title, outcome: "ok", state: stateOf("ok", f.seen.stale), seen: f.seen, body: cities + longest + rule, credits: f.credits });
+  return section("jams", c, { title, outcome: "ok", state: stateOf("ok", f.seen.stale), seen: f.seen, body: cities + longest + gap + rule, credits: f.credits });
 }
 
 // ---------------------------------------------------------------------------

@@ -68,7 +68,9 @@
       "running": "em curso",
       "starts": "começa {rel}",
       "ends": "termina {rel}",
-      "unknown": "período não comunicado"
+      "unknown": "período não comunicado",
+      "whole": "Obras no seu conjunto: {span}",
+      "phaseEnded": "esta fase terminou"
     },
     "impact": {
       "full_closure": "Corte total",
@@ -1495,7 +1497,9 @@
           "main_road": "via principal",
           "connecting_road": "via de ligação",
           "residents_road": "rua local"
-        }
+        },
+        "noMeasure": "Não temos nenhuma medição atual do trânsito urbano num raio de {d}. Isso nada diz sobre o trânsito em si.",
+        "noneListed": "Uma fonte mede as ruas daqui, mas neste momento não indica valor para nenhum troço."
       },
       "counts": {
         "head": "Trânsito contado nas proximidades",
@@ -1645,7 +1649,8 @@
           },
           "and": " e ",
           "onSite": "aplica-se a sinalização no local"
-        }
+        },
+        "otherKind": "{kind}: {n} num raio de {d}"
       },
       "coaches": {
         "title": "Autocarros de longo curso e comboios de operadores privados nas proximidades",
@@ -2253,5 +2258,20 @@
       "offerShort": "últimos preços de combustível comunicados com a hora.",
       "aroundClock": "Aberto 24 horas."
     }
+  },
+  "gap": {
+    "note": "Nem todas as fontes responderam neste momento: podem faltar aqui cortes e outros avisos."
+  },
+  "hazards": {
+    "thunderstorm": "Trovoada",
+    "wind": "Vento e tempestade",
+    "rain": "Chuva forte",
+    "snow": "Queda de neve",
+    "ice": "Gelo e piso escorregadio",
+    "fog": "Nevoeiro",
+    "heat": "Calor",
+    "frost": "Geada",
+    "uv": "Radiação UV elevada",
+    "flood": "Inundação ou degelo"
   }
 }

@@ -76,7 +76,9 @@
       "running": "obowiązuje teraz",
       "starts": "zaczyna się {rel}",
       "ends": "kończy się {rel}",
-      "unknown": "okres nie podany"
+      "unknown": "okres nie podany",
+      "whole": "Prace w całości: {span}",
+      "phaseEnded": "ten etap się zakończył"
     },
     "impact": {
       "full_closure": "Całkowite zamknięcie",
@@ -1588,7 +1590,9 @@
           "main_road": "główna ulica",
           "connecting_road": "ulica łącząca",
           "residents_road": "ulica lokalna"
-        }
+        },
+        "noMeasure": "W promieniu {d} nie mamy aktualnego pomiaru ruchu miejskiego. O samym ruchu nic to nie mówi.",
+        "noneListed": "Źródło mierzy ulice w tym miejscu, ale teraz nie podaje wartości dla żadnego odcinka."
       },
       "counts": {
         "head": "Policzony ruch w pobliżu",
@@ -1762,7 +1766,8 @@
           },
           "and": " i ",
           "onSite": "obowiązują znaki na miejscu"
-        }
+        },
+        "otherKind": "{kind}: {n} w promieniu {d}"
       },
       "coaches": {
         "title": "Autobusy dalekobieżne i pociągi prywatne w pobliżu",
@@ -2372,5 +2377,20 @@
       "offerShort": "ostatnio zgłoszone ceny paliw z godziną.",
       "aroundClock": "Czynna całą dobę."
     }
+  },
+  "gap": {
+    "note": "Nie wszystkie źródła teraz odpowiedziały: może tu brakować zamknięć i innych komunikatów."
+  },
+  "hazards": {
+    "thunderstorm": "Burza",
+    "wind": "Wiatr i wichura",
+    "rain": "Silny deszcz",
+    "snow": "Opady śniegu",
+    "ice": "Gołoledź",
+    "fog": "Mgła",
+    "heat": "Upał",
+    "frost": "Mróz",
+    "uv": "Silne promieniowanie UV",
+    "flood": "Powódź lub odwilż"
   }
 }

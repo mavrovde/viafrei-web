@@ -1,0 +1,216 @@
+/**
+ * What viafrei-api 2.24.0 states beyond 2.23: a source's legal details (`listSources`), kinds of road context the site has
+ * no rule for, the sources that did not answer (`missingSources`), and, prepared, the own time of the phase whose words a
+ * row shows (viafrei-api#553). Every field is optional: an answer without it renders as before. SYNTHETIC rows throughout.
+ */
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it } from "vitest";
+import { all, first, text } from "@viafrei/design/testing";
+import { cityTrafficHtml } from "../src/blocks/city-traffic.js";
+import { lacksSources, type BlockRead } from "../src/blocks/common.js";
+import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
+import { phaseOf, whenText, type Situation } from "../src/blocks/entry.js";
+import { closuresOf } from "../src/blocks/news-traffic.js";
+import { whenOfRow } from "../src/blocks/motorway-first.js";
+import { renderPlaceCards, roadsSummary, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { roadContextHtml } from "../src/blocks/road-context.js";
+import { trafficCard, type StateReads } from "../src/blocks/state-page.js";
+import { renderTile } from "./gap-tiles.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
+import { LEGAL_COPY, sourceEntryHtml } from "../src/site/source-entry.js";
+import { holdSourceRows, listedSources, sourceCredit, sourceRowsOf } from "../src/site/source-list.js";
+import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
+import { createApiCache } from "../src/api/cache.js";
+import { answer, frankfurtContext, hamburgTraffic, type Answer } from "./city-answers.js";
+import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
+
+const NOW = new Date("2026-12-24T09:00:00Z");
+const DE = BLOCKS_COPY.de;
+type Json = Record<string, unknown>;
+const blockRead = (a: { readonly data: unknown; readonly meta: unknown }): BlockRead => ({ data: a.data, meta: { notesByFamily: {}, warnings: [], ...(a.meta as object) } as unknown as BlockRead["meta"], heldMs: 0, stale: false });
+const read = (op: string, data: Json = {}, meta: Json = {}): BlockRead => {
+  const s = snapshotOf<{ data: Json; meta: Json }>(op)!;
+  return blockRead({ data: { ...s.data, ...data }, meta: { ...s.meta, ...meta } });
+};
+const PARTIAL = { warnings: [{ code: "partial", detail: "x" }] };
+
+describe("a source's legal details as listSources states them", () => {
+  const recorded = JSON.parse(readFileSync(new URL("./fixtures/api-snapshots/listSources.json", import.meta.url), "utf8")) as { data: Json[]; meta: Json };
+  const NEW = { family: "zz_new", publisher: "Testfeed", attribution: "Testdaten: Stadt Musterstadt", licence: "Eigene Bedingungen", licenceUrl: "https://example.org/terms", shareAlike: false, termsUrl: "https://example.org/terms", sourceUrl: "https://example.org/data", shown: true };
+  const FULL = { ...NEW, licenceTextUrl: null, licenceUrlKind: "source_terms", publisherName: "Stadt Musterstadt", sourceName: "Baustellen", databaseName: "Baustellenkataster", changesNote: null, exportUrl: null, termsCheckedAt: "2026-12-01", summaryText: "Datenbasis: Stadt Musterstadt, zusammengefasst", creditParts: [{ family: "zz_part", attribution: "Ortscodes: Testamt" }, { family: "zz_gone", attribution: null }], conditions: [] as Json[] };
+  const entry = (row: Json, lang: (typeof LIVE_LANGS)[number] = "de"): string => {
+    holdSourceRows(sourceRowsOf({ ...recorded, data: [...recorded.data, row] }));
+    return sourceEntryHtml(lang, listedSources().find((s) => s.credit.id === "zz_new")!);
+  };
+  const facts = (html: string): Readonly<Record<string, readonly string[]>> => {
+    const out: Record<string, string[]> = {};
+    for (const row of all(html, "dl.credit__facts div")) (out[text(first(row, "dt")!)] ??= []).push(text(first(row, "dd")!));
+    return out;
+  };
+  afterEach(() => holdSourceRows(null));
+
+  it("every detail stands under its label, in every language", () => {
+    for (const lang of LIVE_LANGS) {
+      const c = LEGAL_COPY[lang];
+      const f = facts(entry(FULL, lang));
+      expect(f[c.publisher], lang).toEqual(["Stadt Musterstadt"]);
+      expect(f[c.database], lang).toEqual(["Baustellenkataster"]);
+      expect(f[c.licence], lang).toEqual(["Eigene Bedingungen"]);
+      expect(f[c.parts], lang).toEqual(["Ortscodes: Testamt"]);
+      expect(f[c.summary], lang).toEqual(["Datenbasis: Stadt Musterstadt, zusammengefasst"]);
+      expect(f[c.checked], lang).toHaveLength(1);
+    }
+    expect(sourceCredit("zz_new")?.altered).toBe(FULL.summaryText);
+  });
+  it("links a licence's text only where the API says it is one; a class of use is no licence", () => {
+    const html = entry({ ...FULL, licence: "CC BY 4.0", licenceTextUrl: "https://creativecommons.org/licenses/by/4.0/legalcode", licenceUrlKind: "licence_text" });
+    expect(html).toContain("/by/4.0/legalcode");
+    expect(sourceCredit("zz_new")?.licence?.url).toContain("legalcode");
+    for (const licenceUrlKind of ["rights_class", "provider_page", null]) expect(facts(entry({ ...FULL, licenceUrlKind }))[LEGAL_COPY.de.licence]).toEqual([LEGAL_COPY.de.noText]);
+    // the source's own terms are linked by their name and are no licence text beside the credit line
+    entry(FULL);
+    expect(sourceCredit("zz_new")?.licence).toBeNull();
+  });
+  it("prints a condition's text word for word, the page's language beside the German, and our words for one without a text", () => {
+    const row = { ...FULL, conditions: [
+      { kind: "verbatim_note", text: "Nur so zeigen.", textLanguage: "de", url: "https://example.org/note" },
+      { kind: "verbatim_note", text: "Show only so.", textLanguage: "en", url: null },
+      { kind: "no_redistribution", text: null, textLanguage: null, url: null },
+      { kind: "share_alike", text: null, textLanguage: null, url: "https://example.org/sa" },
+      { kind: "constructor", text: null, textLanguage: null, url: null },
+    ] };
+    expect(facts(entry(row))[LEGAL_COPY.de.conditions]).toEqual(["Nur so zeigen.", LEGAL_COPY.de.noRedistribution]);
+    expect(facts(entry(row, "tr"))[LEGAL_COPY.tr.conditions]).toEqual(["Nur so zeigen.", "Show only so.", LEGAL_COPY.tr.noRedistribution]);
+    expect(entry(row)).toContain("https://example.org/note");
+  });
+  it("offers the share-alike copy where the API does", () => {
+    expect(entry({ ...FULL, licence: "ODbL 1.0", licenceTextUrl: "https://opendatacommons.org/licenses/odbl/1-0/", shareAlike: true, exportUrl: "https://example.org/export" })).toContain("https://example.org/export");
+  });
+});
+
+describe("a kind of road context the site has no rule for", () => {
+  const withKind = (k: Json): BlockRead => {
+    const a = frankfurtContext();
+    const kinds = a.data["kinds"] as Json[];
+    const item = (kinds[0]!["items"] as Json[])[0]!;
+    return blockRead(answerOf({ ...a, data: { ...a.data, kinds: [{ kind: "taxi_rank", total: 7, radiusM: 500, variants: {}, items: [{ ...item, name: "Musterplatz", ref: null, detail: "24 Stunden", variant: null, facts: {} }], ...k }] } }));
+  };
+  const answerOf = (a: Answer): Answer => a;
+  const block = (html: string): string => text(first(html, "#pcard-context-taxi_rank")!);
+  it("stands under the API's name with its count, each entry by its name, credited", () => {
+    const html = roadContextHtml("de", withKind({ name: "Taxistand", nameLanguage: "de" }), NOW);
+    expect(block(html)).toBe("Taxistand: 7 im Umkreis von 500 m");
+    expect(text(first(html, ".pcard__list li")!)).toContain("Musterplatz · 24 Stunden");
+    expect(html).toContain("credit");
+  });
+  it("marks a name in another language, and prints the publisher's German on the German page alone", () => {
+    for (const lang of LIVE_LANGS.filter((l) => l !== "de")) {
+      const html = roadContextHtml(lang, withKind({ name: "Taxistand", nameLanguage: "de" }), NOW);
+      expect(first(html, "#pcard-context-taxi_rank span")!.attrs["lang"], lang).toBe("de");
+      expect(block(html), lang).toMatch(/Taxistand.*7/u);
+      expect(html, lang).not.toContain("24 Stunden");
+    }
+  });
+});
+
+describe("why the city traffic is empty, and the street's name", () => {
+  it("a source that measures here and holds no value says so", () => {
+    const a = hamburgTraffic();
+    const state = { ...(a.data["states"] as Json[])[0]!, listsAll: true, counts: [], segments: [], notFlowing: 0 };
+    const html = cityTrafficHtml("de", blockRead({ ...a, data: { ...a.data, states: [state], counts: [] } }), NOW);
+    expect(text(first(html, "#pcard-city-traffic")!)).toBe(DE.place.city.traffic.title);
+    expect(html).toContain(DE.place.city.traffic.noneListed);
+    expect(html).toContain("credit");
+  });
+  it("a segment is named by its street where the source names it", () => {
+    const a = hamburgTraffic();
+    const state = (a.data["states"] as Json[])[0]!;
+    const seg = { ...(state["segments"] as Json[])[0]!, street: "Musterallee" };
+    expect(cityTrafficHtml("tr", blockRead({ ...a, data: { ...a.data, states: [{ ...state, segments: [seg] }] } }), NOW)).toContain('translate="no">Musterallee');
+  });
+  it("says it in every language", () => {
+    for (const lang of LIVE_LANGS) expect(cityTrafficHtml(lang, blockRead(answer({ radiusM: 1500, states: [], counts: [], countsTotal: 0 }, [])), NOW), lang).toMatch(/1[.,]5/u);
+  });
+});
+
+describe("a source that did not answer: nothing is said to be absent", () => {
+  it("is read from the road status and from the answer's warning", () => {
+    expect(lacksSources(read("listRoadConditions"))).toBe(false);
+    expect(lacksSources(read("listRoadConditions", {}, PARTIAL))).toBe(true);
+    expect(lacksSources(read("getMotorwayConditions", { roadStatus: { missingSources: ["x"] } }))).toBe(true);
+    expect(lacksSources(read("getMotorwayConditions", { roadStatus: { missingSources: [] } }))).toBe(false);
+  });
+  it("the motorway page: with nothing reported, the sentence and no \"none\"", async () => {
+    const page = async (missingSources: readonly string[]): Promise<string> => {
+      const s = snapshotOf<{ data: Json; meta: Json }>("getMotorwayConditions")!;
+      const body = { ...s, data: { ...s.data, lamp: "green", lampReasons: [], situations: [], roadWide: { closures: 0, jams: 0, warnings: 0, roadworks: 0 }, roadStatus: { ...(s.data["roadStatus"] as Json), items: [], missingSources } } };
+      const m = createApiMock({ respond: { getMotorwayConditions: () => ({ status: 200, body }) } });
+      const api = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+      const r = await resolveMotorwayPage("de", "a7", undefined, new URLSearchParams(), { cache: api, catalogue: api, cardsBundle: true });
+      return r.kind === "page" ? r.html : "";
+    };
+    const whole = text(first(await page([]), "#motorway")!);
+    const cut = text(first(await page(["x"]), "#motorway")!);
+    expect(whole).not.toContain(DE.gap.note);
+    expect(whole).toContain("kündigt die Autobahn GmbH auf dieser Autobahn keine Vollsperrung an");
+    expect(cut).toContain(DE.gap.note);
+    expect(cut).not.toMatch(/keine Vollsperrung an|Keine aktuellen Meldungen|0 Sperrungen|Sperrungen keine/u);
+  }, 30_000);
+  it("the place page: the card and the first block", () => {
+    const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
+    const page = (meta: Json): string => renderPlaceCards("de", { ...none, weather: read("getWeatherRisk", { lamp: "green", warnings: [], roadForecast: [] }), roads: read("listRoadConditions", { lamp: "green", lampReasons: [], situations: [] }, meta) }, { label: "Köln", slug: "koeln", now: NOW });
+    const clear = page({});
+    const cut = page(PARTIAL);
+    expect(clear).not.toContain(DE.gap.note);
+    expect(text(first(cut, "#place-status")!)).toContain(DE.gap.note);
+    expect(text(first(cut, "#pcard-roads")!)).toContain(DE.gap.note);
+    expect(text(first(cut, "#pcard-roads")!)).not.toContain("keine Sperrung");
+    expect(roadsSummary("de", { closures: 0, jams: 2, roadworks: 0 }, "5 km", true)).not.toMatch(/keine/u);
+    expect(roadsSummary("de", { closures: 0, jams: 2, roadworks: 0 }, "5 km")).toMatch(/keine/u);
+  });
+  it("the Land page's roads", () => {
+    const card = (meta: Json): string => text(first(trafficCard("de", "05", { roads: read("listStateRoadConditions", { situations: [], motorways: [], roads: [] }, meta), jams: null, facts: null, weather: null } as unknown as StateReads, NOW), "#state-traffic")!);
+    expect(card(PARTIAL)).toContain(DE.gap.note);
+    expect(card({})).not.toContain(DE.gap.note);
+  });
+  it.each(["reports", "jams"] as const)("the home's %s tile, with rows left out, with none and with an empty outcome", (tile) => {
+    for (const lang of LIVE_LANGS) {
+      const note = BLOCKS_COPY[lang].gap.note;
+      for (const kind of ["rows", "none", "empty"] as const) {
+        expect(renderTile(lang, tile, kind, ["x"]), `${lang} ${kind}`).toContain(note);
+        expect(renderTile(lang, tile, kind, []), `${lang} ${kind}`).not.toContain(note);
+      }
+    }
+    expect(renderTile("de", tile, "empty", ["x"])).not.toContain("nichts zu melden");
+    expect(renderTile("de", tile, "none", ["x"])).not.toMatch(/nichts zu melden|keine Staus/u);
+  });
+});
+
+describe("the own time of the phase whose words a row shows", () => {
+  const base = { ...(exampleOf<{ data: Situation }>("getRoadSituation").data), kind: "closure", blocked: true, validity: { from: "2026-12-01T08:00:00Z", until: "2027-03-01T08:00:00Z" } } as Situation;
+  const at = (from: string, until: string | null): Situation => ({ ...base, phase: { from, until } });
+  const w = DE.entries.when;
+  it("absent, null or without a start: as before", () => {
+    for (const phase of [undefined, null, {}, { from: null, until: null }, { from: "x" }]) expect(whenText("de", { ...base, ...(phase === undefined ? {} : { phase }) } as Situation, NOW)).toBe(whenText("de", base, NOW));
+    expect(whenText("de", at("2026-12-01T08:00:00Z", "2027-03-01T08:00:00Z"), NOW)).toBe(whenText("de", base, NOW));
+  });
+  it("in force, yet to begin, ended: the phase's time first, the whole work's as such", () => {
+    const [running] = [whenText("de", at("2026-12-20T08:00:00Z", "2026-12-30T08:00:00Z"), NOW)];
+    expect(running).toMatch(/^So\., 20\. Dez\., 09:00 – Mi\., 30\. Dez\., 09:00 · läuft jetzt, endet in 6 Tagen · Arbeiten insgesamt: Di\., 1\. Dez\./u);
+    const next = whenText("de", at("2026-12-28T08:00:00Z", "2026-12-30T08:00:00Z"), NOW);
+    expect(next).toContain("beginnt in 4 Tagen");
+    expect(next).not.toContain(w.running);
+    const past = whenText("de", at("2026-12-02T08:00:00Z", "2026-12-10T08:00:00Z"), NOW);
+    expect(past).toContain(w.phaseEnded);
+    expect(past).not.toContain(w.running);
+    for (const lang of LIVE_LANGS) expect(whenText(lang, at("2026-12-28T08:00:00Z", null), NOW), lang).toContain(BLOCKS_COPY[lang].entries.when.whole.replace("{span}", "").trim());
+  });
+  it("the first block says from when a phase that has not begun, and the news counts the phase", () => {
+    expect(String(whenOfRow("de", "closures", at("2026-12-28T08:00:00Z", "2026-12-30T08:00:00Z"), NOW))).toMatch(/^ab /u);
+    expect(String(whenOfRow("de", "closures", at("2026-12-20T08:00:00Z", "2026-12-30T08:00:00Z"), NOW))).toContain("30. Dez.");
+    const row = { ...at("2026-12-20T08:00:00Z", "2026-12-30T08:00:00Z"), sourceFamily: "autobahn" };
+    expect(closuresOf({ situations: [row] })[0]?.until).toEqual(phaseOf(row)?.until);
+    expect(closuresOf({ situations: [{ ...row, phase: null }] })[0]?.until).toEqual(new Date("2027-03-01T08:00:00Z"));
+    expect(fill(w.from, { a: "x" })).toBe("ab x");
+  });
+});

@@ -68,7 +68,9 @@
       "running": "läuft jetzt",
       "starts": "beginnt {rel}",
       "ends": "endet {rel}",
-      "unknown": "Zeitraum nicht gemeldet"
+      "unknown": "Zeitraum nicht gemeldet",
+      "whole": "Arbeiten insgesamt: {span}",
+      "phaseEnded": "dieser Bauabschnitt ist beendet"
     },
     "impact": {
       "full_closure": "Vollsperrung",
@@ -1494,7 +1496,9 @@
           "main_road": "Hauptverkehrsstraße",
           "connecting_road": "Verbindungsstraße",
           "residents_road": "Anliegerstraße"
-        }
+        },
+        "noMeasure": "Im Umkreis von {d} liegt uns keine aktuelle Messung des Stadtverkehrs vor. Über den Verkehr selbst sagt das nichts.",
+        "noneListed": "Eine Quelle misst die Straßen hier, meldet aber gerade zu keinem Abschnitt einen Wert."
       },
       "counts": {
         "head": "Gezählter Verkehr in der Nähe",
@@ -1644,7 +1648,8 @@
           },
           "and": " und ",
           "onSite": "es gilt die Beschilderung vor Ort"
-        }
+        },
+        "otherKind": "{kind}: {n} im Umkreis von {d}"
       },
       "coaches": {
         "title": "Fernbusse und private Fernzüge in der Nähe",
@@ -2252,5 +2257,20 @@
       "offerShort": "Zuletzt gemeldete Spritpreise mit Uhrzeit.",
       "aroundClock": "Rund um die Uhr geöffnet."
     }
+  },
+  "gap": {
+    "note": "Nicht jede Quelle hat gerade geantwortet: Sperrungen und andere Meldungen können hier fehlen."
+  },
+  "hazards": {
+    "thunderstorm": "Gewitter",
+    "wind": "Wind und Sturm",
+    "rain": "Starker Regen",
+    "snow": "Schneefall",
+    "ice": "Glätte",
+    "fog": "Nebel",
+    "heat": "Hitze",
+    "frost": "Frost",
+    "uv": "Hohe UV-Belastung",
+    "flood": "Hochwasser oder Tauwetter"
   }
 }

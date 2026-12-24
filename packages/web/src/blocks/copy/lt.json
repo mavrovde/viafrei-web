@@ -76,7 +76,9 @@
       "running": "galioja dabar",
       "starts": "prasideda {rel}",
       "ends": "baigiasi {rel}",
-      "unknown": "laikotarpis nepraneštas"
+      "unknown": "laikotarpis nepraneštas",
+      "whole": "Visi darbai: {span}",
+      "phaseEnded": "šis etapas baigėsi"
     },
     "impact": {
       "full_closure": "Visiškas uždarymas",
@@ -1580,7 +1582,9 @@
           "main_road": "pagrindinė gatvė",
           "connecting_road": "jungiamoji gatvė",
           "residents_road": "vietinė gatvė"
-        }
+        },
+        "noMeasure": "{d} spinduliu neturime dabartinio miesto eismo matavimo. Apie patį eismą tai nieko nesako.",
+        "noneListed": "Šaltinis matuoja čia esančias gatves, bet šiuo metu nepateikia nė vienos atkarpos reikšmės."
       },
       "counts": {
         "head": "Suskaičiuotas eismas netoliese",
@@ -1742,7 +1746,8 @@
           },
           "and": " ir ",
           "onSite": "galioja ženklai vietoje"
-        }
+        },
+        "otherKind": "{kind}: {n} ({d} spinduliu)"
       },
       "coaches": {
         "title": "Tarpmiestiniai autobusai ir privatūs traukiniai netoliese",
@@ -2352,5 +2357,20 @@
       "offerShort": "paskutinės praneštos degalų kainos su laiku.",
       "aroundClock": "Atidaryta visą parą."
     }
+  },
+  "gap": {
+    "note": "Šiuo metu atsakė ne visi šaltiniai: čia gali trūkti uždarymų ir kitų pranešimų."
+  },
+  "hazards": {
+    "thunderstorm": "Perkūnija",
+    "wind": "Vėjas ir audra",
+    "rain": "Smarkus lietus",
+    "snow": "Snygis",
+    "ice": "Plikledis",
+    "fog": "Rūkas",
+    "heat": "Karštis",
+    "frost": "Šalna ir šaltis",
+    "uv": "Stipri UV spinduliuotė",
+    "flood": "Potvynis ar atodrėkis"
   }
 }

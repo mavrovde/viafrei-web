@@ -1,6 +1,7 @@
 /** The runtime list of sources and their legal entries (`site/source-list.ts`, `site/source-entry.ts`). SYNTHETIC rows throughout. */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { all, text } from "@viafrei/design/testing";
 import { renderWith } from "./invented-source.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
@@ -131,8 +132,7 @@ describe("a source's legal entry", () => {
   });
   it("prints a note word for word: German, and the API's English beside it on another page", () => {
     const meta = { notesByFamily: { zz_new: { condition: ["Nur so."], purpose: [] } } };
-    expect(entry(NEW, "de", meta)).toContain('<span lang="de">Nur so.</span>');
-    expect(entry(NEW, "tr", meta)).toContain('<span lang="de">Nur so.</span>');
+    for (const l of ["de", "tr"] as const) expect(all(entry(NEW, l, meta), "dd span").filter((e) => e.attrs["lang"] === "de").map(text)).toContain("Nur so.");
   });
   it("has one entry per source with facts, and a card's credit line leads to it", () => {
     hold();

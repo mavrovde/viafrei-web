@@ -14,7 +14,7 @@ import { TAGS } from "../lib/dates.js";
 import { ADAPTER_LICENCE } from "./adapter-licence.js";
 import { pathFor, type Lang } from "./pages.js";
 import copy from "./source-legal.json" with { type: "json" };
-import { listedIdOf, listedSources, type ListedSource } from "./source-list.js";
+import { listedIdOf, listedSources, type ListedSource, type SourceCondition } from "./source-list.js";
 
 export const LEGAL_COPY: Readonly<Record<Lang, (typeof copy)["de"]>> = copy;
 
@@ -23,6 +23,29 @@ export const entryAnchor = (id: string): string => `source-${id.replace(/[^a-z0-
 
 const outside = (url: string, text: string, rel = "noopener noreferrer"): string => `<a href="${esc(url)}" rel="${rel}">${esc(text)}</a>`;
 const ODBL = /ODbL|Open Database Licen[cs]e/u;
+
+/**
+ * What the licence or the publisher asks beyond the credit line, a line each: a text word for word, in German on every page
+ * and in the page's own language beside it where the API holds one (English for a page without), or, for a condition with
+ * no text, the site's words for its kind. A text the entry or its credit line prints already is not printed twice; that
+ * our version is share-alike is a row of its own.
+ */
+function conditionLines(lang: Lang, all: readonly SourceCondition[], printed: ReadonlySet<string | null>): readonly string[] {
+  const c = LEGAL_COPY[lang];
+  const own: Readonly<Record<string, string>> = { no_redistribution: c.noRedistribution, accept_terms: c.acceptTerms };
+  const beside = all.some((x) => x.lang === lang) ? lang : "en";
+  const linked = (x: SourceCondition, html: string): string => (x.url === null ? html : `<a href="${esc(x.url)}" rel="noopener noreferrer">${html}</a>`);
+  const out = all.flatMap((x) => {
+    if (x.text === null) {
+      const said = Object.hasOwn(own, x.kind) ? own[x.kind] : undefined;
+      if (said !== undefined) return [linked(x, `<span lang="${lang}">${esc(said)}</span>`)];
+      return x.url === null || x.kind === "share_alike" ? [] : [`<span lang="${lang}">${outside(x.url, c.termsLink)}</span>`];
+    }
+    if (printed.has(x.text) || (x.lang !== null && x.lang !== "de" && x.lang !== beside) || (lang === "de" && x.lang === "en" && all.some((y) => y.lang === "de" && y.kind === x.kind))) return [];
+    return [linked(x, `<span${x.lang === null ? "" : ` lang="${esc(x.lang)}"`}>${esc(x.text)}</span>`)];
+  });
+  return [...new Set(out)];
+}
 
 /** What stands under the source's credit line; "" for a source whose facts the API does not state. */
 export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
@@ -34,6 +57,7 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
   const named = (label: string, v: string | null): string => (v === null ? "" : row(label, `<span translate="no">${esc(v)}</span>`));
   let licence = "";
   if (f.licence.kind === "text") licence = row(c.licence, outside(f.licence.url, f.licence.name, "license noopener noreferrer"));
+  else if (f.licence.kind === "named") licence = row(c.licence, outside(f.licence.url, f.licence.name));
   else if (f.licence.kind === "none") licence = row(c.licence, said(esc(c.noText)));
   // our version of a share-alike source: an ODbL database's stays under its own licence, with the offer of a copy where the
   // API states one; any other's figures under the adapter's licence
@@ -44,6 +68,7 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
     const offer = own === null || f.offerUrl === null ? "" : ` · ${said(outside(f.offerUrl, c.offerLink))}`;
     shareAlike = row(c.shareAlike, `${said(esc(c.adapted))} ${outside(under.url, under.name, "license noopener noreferrer")}${offer}`);
   }
+  const conditions = conditionLines(lang, f.conditions, new Set([s.credit.condition, ...f.notes.de, ...f.notes.en]));
   // the notes word for word: the German ones on every page, the API's English ones beside them on a page that is not German
   const notes = [...f.notes.de.map((n) => ({ lang: "de", n })), ...(lang === "de" ? [] : f.notes.en.filter((n) => !f.notes.de.includes(n)).map((n) => ({ lang: "en", n })))];
   const day = f.checked === null ? null : dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", month: "long", year: "numeric" }).format(f.checked);
@@ -51,9 +76,13 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
   const rows = [
     named(c.publisher, f.publisherName),
     named(c.dataset, f.sourceName),
+    named(c.database, f.databaseName),
     licence,
     f.changes === null ? "" : row(c.changes, esc(f.changes)),
     shareAlike,
+    ...conditions.map((x) => row(c.conditions, x)),
+    f.summary === null || f.summary === s.credit.text ? "" : row(c.summary, `<span translate="no">${esc(f.summary)}</span>`),
+    f.parts.length === 0 ? "" : row(c.parts, f.parts.map((p) => `<span translate="no">${esc(p)}</span>`).join("<br />")),
     sameLink ? "" : row(c.terms, said(outside(f.termsUrl ?? "", c.termsLink))),
     day === null ? "" : row(c.checked, said(esc(day))),
     // a condition the credit line prints already is not printed twice

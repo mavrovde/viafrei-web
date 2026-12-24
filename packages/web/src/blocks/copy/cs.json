@@ -72,7 +72,9 @@
       "running": "platí nyní",
       "starts": "začíná {rel}",
       "ends": "končí {rel}",
-      "unknown": "doba neuvedena"
+      "unknown": "doba neuvedena",
+      "whole": "Práce celkem: {span}",
+      "phaseEnded": "tato etapa skončila"
     },
     "impact": {
       "full_closure": "Úplná uzavírka",
@@ -1551,7 +1553,9 @@
           "main_road": "hlavní ulice",
           "connecting_road": "spojovací ulice",
           "residents_road": "místní ulice"
-        }
+        },
+        "noMeasure": "V okruhu {d} nemáme žádné aktuální měření městského provozu. O provozu samotném to nic neříká.",
+        "noneListed": "Zdroj zdejší ulice měří, ale právě nehlásí hodnotu pro žádný úsek."
       },
       "counts": {
         "head": "Sčítaný provoz poblíž",
@@ -1713,7 +1717,8 @@
           },
           "and": " a ",
           "onSite": "platí značky na místě"
-        }
+        },
+        "otherKind": "{kind}: {n} v okruhu {d}"
       },
       "coaches": {
         "title": "Dálkové autobusy a soukromé vlaky poblíž",
@@ -2322,5 +2327,20 @@
       "offerShort": "naposledy hlášené ceny pohonných hmot s časem.",
       "aroundClock": "Otevřeno nonstop."
     }
+  },
+  "gap": {
+    "note": "Ne každý zdroj právě odpověděl: uzavírky a další hlášení zde mohou chybět."
+  },
+  "hazards": {
+    "thunderstorm": "Bouřka",
+    "wind": "Vítr a vichřice",
+    "rain": "Silný déšť",
+    "snow": "Sněžení",
+    "ice": "Náledí",
+    "fog": "Mlha",
+    "heat": "Horko",
+    "frost": "Mráz",
+    "uv": "Vysoké UV záření",
+    "flood": "Povodeň nebo obleva"
   }
 }

@@ -29,9 +29,10 @@ import { motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { STATES, statePath } from "../site/states.js";
-import { atOf, berlinWhen, contextOf, creditsOf, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditsOf, lacksSources, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stateHead } from "./heads.js";
+import { hazardWord } from "./weather-words.js";
 import { entryHtml, familiesOfSituation, headlinedOf, ownHeadline, publishedHeadline, sourcesOfSituation, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { timelineHtml } from "./motorway-page.js";
@@ -246,10 +247,11 @@ function roadTopItems(lang: Lang, reads: StateReads, now: Date): TopItem[] {
 }
 
 /** The first block's sentence: the counts in the Land, nothing on its roads, an old answer or none. */
-function firstSentence(lang: Lang, land: string, roads: unknown, counts: ReturnType<typeof landCountsOf> | null, listing: boolean): string {
+function firstSentence(lang: Lang, land: string, roads: unknown, counts: ReturnType<typeof landCountsOf> | null, listing: boolean, gap: boolean): string {
   const h = PAGE_HEAD_COPY[lang];
   if (!listing) return roads === null ? h.error : h.stale;
   const text = counts === null ? "" : countsText(lang, counts);
+  if (text === "" && gap) return BLOCKS_COPY[lang].gap.note;
   return fill(BLOCKS_COPY[lang].state.firstLine, { land, counts: text === "" ? h.now.nothing : text });
 }
 
@@ -262,7 +264,7 @@ export function stateFirstHtml(lang: Lang, code: string, reads: StateReads, now:
   const listing = roads !== null && !reads.roads.stale;
   const counts = roads === null ? null : landCountsOf(roads);
   const lamp: StatusLamp = listing && isObj(reads.roads.data) ? lampOf(reads.roads.data["lamp"]) : "unknown";
-  const sentence = firstSentence(lang, land, roads, counts, listing);
+  const sentence = firstSentence(lang, land, roads, counts, listing, lacksSources(reads.roads));
   const items: TopItem[] = listing ? roadTopItems(lang, reads, now) : [];
   const warns = reads.weather?.stale === false ? warningsOf(reads.weather) : null;
   for (const w of [...(warns ?? [])].filter((x) => x.level >= 2).sort((a, b) => b.level - a.level).slice(0, STATE_LIMITS.topWarnings)) items.push({ severity: "info", what: raw(esc(t.weather)), where: raw(esc(fill(t.weatherRow, { level: w.level, n: w.cells }))) });
@@ -338,7 +340,8 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
   if (roads === null || counts === null) return `${head}<p class="statepage__failed">${esc(t.sectionFailed)}</p>${tail}`;
   const stand = `<span class="statepage__stand">${esc(standOf(lang, reads.roads, now))}</span>`;
   const ct = countsText(lang, counts);
-  const summary = ct === "" ? `<p class="statepage__none">${fillHtml(t.nothing, { land: nameSpan(land) })} ${stand}</p>` : `<p class="statepage__counts">${esc(ct)} · ${stand}</p>`;
+  const gap = lacksSources(reads.roads);
+  const summary = ct === "" ? `<p class="statepage__none">${gap ? esc(BLOCKS_COPY[lang].gap.note) : fillHtml(t.nothing, { land: nameSpan(land) })} ${stand}</p>` : `<p class="statepage__counts">${esc(ct)} · ${stand}</p>${gap ? `<p class="statepage__honest">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : ""}`;
   const jamRows = longestJams(reads.jams).map((j) => {
     const words = lang === "de" ? [j.headline, j.subtitle].filter((x): x is string => x !== null).map((x) => `<span lang="de">${esc(x)}</span>`) : [];
     const facts = [
@@ -506,7 +509,8 @@ export function weatherCard(lang: Lang, code: string, r: BlockRead | null, now: 
   const items = [...rows]
     .sort((a, b) => b.level - a.level)
     .map((x) => {
-      const event = lang === "de" && x.event !== null ? `<span lang="de">${esc(x.event)}</span> · ` : "";
+      const word = hazardWord(lang, null, x.event);
+      const event = lang === "de" ? (x.event === null ? "" : `<span lang="de">${esc(x.event)}</span> · `) : word === null ? "" : `${esc(word)} · `;
       return `<li class="statepage__warn statepage__warn--${String(Math.min(4, x.level))}">${event}${esc(fill(t.weatherRow, { level: x.level, n: x.cells }))}</li>`;
     });
   return `${head}${oldLine}${pagedRows(lang, items, '<ul class="statepage__warnings">')}${foot(lang, r, null)}</section>`;

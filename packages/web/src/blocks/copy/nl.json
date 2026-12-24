@@ -68,7 +68,9 @@
       "running": "nu van kracht",
       "starts": "begint {rel}",
       "ends": "eindigt {rel}",
-      "unknown": "periode niet gemeld"
+      "unknown": "periode niet gemeld",
+      "whole": "Werkzaamheden in totaal: {span}",
+      "phaseEnded": "deze fase is afgelopen"
     },
     "impact": {
       "full_closure": "Volledige afsluiting",
@@ -1494,7 +1496,9 @@
           "main_road": "hoofdverkeersweg",
           "connecting_road": "verbindingsweg",
           "residents_road": "woonstraat"
-        }
+        },
+        "noMeasure": "Binnen {d} hebben we geen actuele meting van het stadsverkeer. Over het verkeer zelf zegt dat niets.",
+        "noneListed": "Een bron meet de straten hier, maar meldt nu voor geen enkel traject een waarde."
       },
       "counts": {
         "head": "Geteld verkeer in de buurt",
@@ -1644,7 +1648,8 @@
           },
           "and": " en ",
           "onSite": "de bebording ter plaatse geldt"
-        }
+        },
+        "otherKind": "{kind}: {n} binnen {d}"
       },
       "coaches": {
         "title": "Langeafstandsbussen en particuliere treinen in de buurt",
@@ -2252,5 +2257,20 @@
       "offerShort": "laatst gemelde brandstofprijzen met tijd.",
       "aroundClock": "Dag en nacht open."
     }
+  },
+  "gap": {
+    "note": "Niet elke bron heeft zojuist geantwoord: afsluitingen en andere meldingen kunnen hier ontbreken."
+  },
+  "hazards": {
+    "thunderstorm": "Onweer",
+    "wind": "Wind en storm",
+    "rain": "Zware regen",
+    "snow": "Sneeuwval",
+    "ice": "Gladheid",
+    "fog": "Mist",
+    "heat": "Hitte",
+    "frost": "Vorst",
+    "uv": "Hoge uv-straling",
+    "flood": "Hoogwater of dooi"
   }
 }

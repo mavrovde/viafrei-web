@@ -91,6 +91,8 @@ const cardSources = foldSourcesFor(lang, cards.folded.flatMap((e) => e.credits))
 Astro.locals.hasScript = true;
 /** Each source's legal entry under its credit line. */
 const entries = sourceEntries(lang);
+/** The sources in view before the fold. */
+const SOURCES_OPEN = 3;
 ---
 
 <Base lang={lang} page="connect" desk={true} robots={asksAbout(params) ? "noindex, follow" : undefined}>
@@ -257,10 +259,14 @@ const entries = sourceEntries(lang);
       <h2 id="src-h">{t(lang, "connectPage.sourcesHeading")}</h2>
       <p>{t(lang, "connectPage.sourcesLead")}</p>
       {/* #1179: on a phone the whole register is one "show all N" line (about forty screens open); open from 601 px up */}
+      {/* the list's first rows stand in view at every width (owner 2026-12-22); only the later ones fold on a phone */}
+      <ul class="catalogue credits">
+        {sourceCredits().slice(0, SOURCES_OPEN).map((c) => <CreditItem c={c} lang={lang} entry={entries.get(c.id)} />)}
+      </ul>
       <details class="fold connect-sources">
         <summary class="fold__summary">{PAGE_HEAD_COPY[lang].showAll.replace("{n}", () => String(sourceCredits().length))}</summary>
         <ul class="catalogue credits">
-          {sourceCredits().map((c) => <CreditItem c={c} lang={lang} entry={entries.get(c.id)} />)}
+          {sourceCredits().slice(SOURCES_OPEN).map((c) => <CreditItem c={c} lang={lang} entry={entries.get(c.id)} />)}
         </ul>
       </details>
       {sourceCredit("tankerkoenig") !== undefined && <p class="muted" lang="de">{register.mtskNote}</p>}

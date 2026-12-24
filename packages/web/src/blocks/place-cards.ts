@@ -35,7 +35,8 @@ import { offersCard, PLACE_CARDS_PATH, type NewPlaceCardKey, type PlaceCardKey }
 import { metaOf, standOf } from "../home/germany-now.js";
 import { readSetting, SETTINGS } from "../lib/settings.js";
 import { alwaysShownText, esc, foldSummaryHtml, foldWhole, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, SECTION_ROWS, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
-import { whenOf } from "./motorway-first.js";
+import { whenOfRow } from "./motorway-first.js";
+import { englishOf, hazardWord } from "./weather-words.js";
 import { sectionNameHtml } from "./junction-name.js";
 import type { ApiCache, TellDeadline } from "../api/cache.js";
 import { withDeadline } from "../lib/fill.js";
@@ -44,7 +45,7 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinDayOf, berlinWhen, contextOf, creditedFamilies, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
+import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinDayOf, berlinWhen, contextOf, creditedFamilies, lacksSources, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -880,7 +881,7 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
   const counted = [plural(lang, w.closures, n("closures")), plural(lang, w.jams, n("jams")), plural(lang, w.warnings, n("warnings")), plural(lang, w.roadworks, n("roadworks"))].filter((_, i) => [n("closures"), n("jams"), n("warnings"), n("roadworks")][i]! > 0);
   // no road row and not green: the Ampel's first reason is the sentence ("nothing reported" would contradict the lamp)
   const byReason = read && counted.length === 0 && lamp !== "green" && reason !== undefined;
-  const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : byReason ? esc(reason) : esc(h.nothing);
+  const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : byReason ? esc(reason) : esc(lacksSources(roads) ? BLOCKS_COPY[lang].gap.note : h.nothing);
   const stand = read ? esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(roads), now) })) : null;
   // each item links to its row where a card lists it (the roads card's listed rows, the motorways card's Autobahn rows),
   // else to the card that holds it: an anchor no listed row carries is never linked
@@ -892,9 +893,7 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
     const card = cardOf(s);
     const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v.trim() !== "").join(" - ");
     const where = [s.road ? `<span translate="no">${esc(s.road)}</span>` : "", section === "" ? "" : sectionNameHtml(lang, section)].filter((x) => x !== "").join(" ");
-    const from = new Date(s.validity.from);
-    const until = s.validity.until === null ? null : new Date(s.validity.until);
-    return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? esc(whatText(lang, s)) : where}</a>`), when: whenOf(lang, card, from, until, now) };
+    return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? esc(whatText(lang, s)) : where}</a>`), when: whenOfRow(lang, card, s, now) };
   });
   const texts = rows.length > 0 || (read && lamp === "green") ? (roads?.meta.attribution ?? []).filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family))).map(creditTextOf) : [];
   const warned = byReason ? credits : [];
@@ -965,12 +964,13 @@ function roadForecastHtml(lang: Lang, d: Readonly<Record<string, unknown>>, now:
 
 /**
  * A warning's headline in the page's language: the DWD's German one on the German page, its own English one on the
- * English page (only as the DWD issued it, `unaltered`), with the row its source is credited by; null elsewhere.
+ * English page (only as the DWD issued it, `unaltered`), with the row its source is credited by; elsewhere what it warns
+ * of in the page's words (`own` false); null when the answer does not say.
  */
-function warningHeadline(lang: Lang, w: Row): { readonly text: string; readonly from: readonly Row[] } | null {
-  const en = lang === "en" && isObj(w["english"]) && w["english"]["unaltered"] === true ? w["english"] : null;
-  const text = lang === "de" ? str(w["headline"]) : en === null ? null : str(en["headline"]);
-  return text === null ? null : { text, from: en === null ? [] : [en] };
+function warningHeadline(lang: Lang, w: Row): { readonly text: string; readonly own: boolean; readonly from: readonly Row[] } | null {
+  const en = lang === "en" ? englishOf(w) : null;
+  const text = lang === "de" ? str(w["headline"]) : (en?.headline ?? hazardWord(lang, w["hazard"], w["event"]));
+  return text === null ? null : { text, own: lang === "de" || en !== null, from: en === null ? [] : [en.row] };
 }
 
 /**
@@ -1004,8 +1004,8 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
     const v = isObj(w["validity"]) ? w["validity"] : {};
     const until = instant(v["until"]);
     const when = until === null ? c.warnings.open : fill(c.warnings.until, { t: berlinWhen(lang, until, now) });
-    const headline = warningHeadline(lang, w)?.text ?? null;
-    return `<li>${headline === null ? "" : `<strong>${nameHtml(headline)}</strong> · `}${esc(word)} · ${esc(when)}</li>`;
+    const headline = warningHeadline(lang, w);
+    return `<li>${headline === null ? "" : `<strong>${headline.own ? nameHtml(headline.text) : esc(headline.text)}</strong> · `}${esc(word)} · ${esc(when)}</li>`;
   });
   const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
   // the forecast's line is credited beside the warnings' when it is shown (its station catalogue carries the same words, said once)
@@ -1631,17 +1631,17 @@ export type RoadCounts = Readonly<Record<(typeof ROAD_KINDS)[number], number>>;
 /**
  * Owner 2026-12-21: the roads card's summary names the kinds it counted first, in their order (closures, jams and
  * accidents, roadworks), each with its plural form, then the ring; the kinds it did not count follow in one "none"
- * clause. Nothing counted is one sentence for the ring. "2 ремонта в радиусе 5,0 km; перекрытий, пробок и аварий нет".
+ * clause, never with a source missing (`gap`): the card then says so. Nothing counted is one sentence for the ring. "2 ремонта в радиусе 5,0 km; перекрытий, пробок и аварий нет".
  */
-export function roadsSummary(lang: Lang, n: RoadCounts, d: string): string {
+export function roadsSummary(lang: Lang, n: RoadCounts, d: string, gap = false): string {
   const c = BLOCKS_COPY[lang].place;
   const ring = fill(c.ring, { d });
   const some = ROAD_KINDS.filter((k) => n[k] > 0);
   const none = ROAD_KINDS.filter((k) => n[k] === 0);
-  if (some.length === 0) return fill(c.roads.allNone, { ring });
+  if (some.length === 0) return gap ? BLOCKS_COPY[lang].gap.note : fill(c.roads.allNone, { ring });
   const counts = some.map((k) => plural(lang, c.roads.n[k], n[k])).join(", ");
   const said = fill(c.roads.some, { counts, ring });
-  if (none.length === 0) return said;
+  if (none.length === 0 || gap) return said;
   // each zero kind's nouns (jams: jams and accidents), joined as the language lists them ("or"; "and" where its negation reads so)
   const kinds = listFormat(TAGS[lang], { style: "long", type: c.roads.list === "conjunction" ? "conjunction" : "disjunction" }).format(none.flatMap((k) => c.roads.zero[k]));
   return fill(c.roads.both, { some: said, none: fill(c.roads.none, { kinds }) });
@@ -1657,15 +1657,17 @@ function roadsCard(lang: Lang, r: BlockRead | null, around: string, now: Date, p
   const split = roadRowsOf(r, at);
   if (r === null || split === null) return errorCard(lang, "roads", c.title.roads, c.error, around);
   const rows = split.roads.map((x) => x.s);
+  const gap = lacksSources(r);
   const d = ring(lang, PLACE_RINGS_M.roads);
   // Release B: the lorry networks' block (`include=lorry`), under the messages; none from an answer without it
   const lorry = placeLorry(lang, r);
-  if (rows.length === 0) return cardHtml(lang, "roads", c.title.roads, lead(fill(c.roads.clear, { d })) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, rows, true, lorry));
+  if (rows.length === 0) return cardHtml(lang, "roads", c.title.roads, lead(gap ? BLOCKS_COPY[lang].gap.note : fill(c.roads.clear, { d })) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, rows, true, lorry));
   const n = (k: (s: Situation) => boolean): number => rows.filter(k).length;
-  const counts = roadsSummary(lang, { closures: n((s) => s.kind === "closure"), jams: n((s) => s.kind === "jam" || s.kind === "accident"), roadworks: n((s) => s.kind === "roadworks") }, d);
+  const counts = roadsSummary(lang, { closures: n((s) => s.kind === "closure"), jams: n((s) => s.kind === "jam" || s.kind === "accident"), roadworks: n((s) => s.kind === "roadworks") }, d, gap);
+  const missing = gap && counts !== BLOCKS_COPY[lang].gap.note ? `<p class="pcard__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
   const items = roadItems(lang, r, split.listed, page);
   const note = translatedNoteHtml(lang, split.listed.map((x) => x.s));
-  return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, rows, true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
+  return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + missing + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, rows, true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
 }
 
 /**

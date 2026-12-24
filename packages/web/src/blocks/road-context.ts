@@ -5,7 +5,9 @@
  *
  * A kind is shown only as what it is. A detour is a plan: a route published for works with its dates, or one signed for
  * the case of a closure; neither says that a road is closed, and the block says so. A loading bay is never "free" without
- * a published reading. A kind the answer does not name is not mentioned, and one this page does not know is left out.
+ * a published reading. A kind the answer does not name is not mentioned. One this page has no rule for is a source's own
+ * (taxi ranks, say): it stands under the name and the count the API gives it, each entry by its name, with the
+ * publisher's German words on the German page.
  */
 import { esc } from "@viafrei/design";
 import { numberFormat } from "../lib/intl-formats.js";
@@ -129,12 +131,34 @@ function kindNotes(lang: Lang, kind: Kind, k: Obj): readonly string[] {
 
 const familiesOf = (rows: readonly Obj[]): ReadonlySet<string> => new Set(rows.map((x) => String(x["sourceFamily"])));
 
+/** An entry of a kind this page has no rule for: its name, and the publisher's own words on the German page. */
+function otherRow(lang: Lang, x: Obj): string {
+  const said = [str(x["name"]), str(x["ref"])].filter((t, i, all): t is string => t !== null && (i === 0 || all[0]?.includes(t) !== true)).join(" ");
+  const detail = lang === "de" ? str(x["detail"]) : null;
+  return `<li>${[said === "" ? "" : nameHtml(said), detail === null ? "" : esc(detail)].filter((t) => t !== "").join(" · ")}${whereHtml(lang, x)}</li>`.replace("<li> · ", "<li>");
+}
+
+/** A kind a source brings with it: the API's name for it (its language marked where it is not the page's), or the block's title where it has none. */
+function otherKindHtml(lang: Lang, r: BlockRead, k: Obj, rows: readonly Obj[], now: Date): string {
+  const w = wordsOf(lang);
+  const id = `pcard-context-${(str(k["kind"]) ?? "other").replace(/[^a-z0-9_-]/giu, "-")}`;
+  const name = str(k["name"]);
+  const of = str(k["nameLanguage"]);
+  const called = name === null ? esc(w.title) : `<span${of === null || of === lang ? "" : ` lang="${esc(of)}"`}>${esc(capital(lang, name))}</span>`;
+  const total = num(k["total"]);
+  const radiusM = num(k["radiusM"]);
+  const text = total === null || radiusM === null ? called : esc(fill(w.otherKind, { kind: "\u0000", n: figure(lang, total), d: radiusText(lang, radiusM) })).replace("\u0000", () => called);
+  const body = `<p class="pcard__subhead" id="${esc(id)}">${text}</p>` + rowsHtml(lang, rows.map((x) => otherRow(lang, x)), id) + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  return blockHtml(lang, r, now, body, familiesOf(rows));
+}
+
 function kindHtml(lang: Lang, r: BlockRead, k: Obj, now: Date): string {
   const head = wordsOf(lang).head;
   const kind = str(k["kind"]);
   const title = wordOf(head, kind);
   const rows = objs(k["items"]).filter((x) => credits(r, x["sourceFamily"]));
-  if (title === null || rows.length === 0) return "";
+  if (rows.length === 0) return "";
+  if (title === null) return otherKindHtml(lang, r, k, rows, now);
   const own = kind as Kind;
   const id = `pcard-context-${own}`;
   const body = headHtml(id, headText(lang, wordsOf(lang).near[own], title, k)) + rowsHtml(lang, rows.map((x) => itemRow(lang, own, x, now)), id) + kindNotes(lang, own, k).map(noteHtml).join("") + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);

@@ -34,8 +34,11 @@ export type SourceCredit = {
   readonly parts: readonly { readonly text: string; readonly href: string | null }[] | null;
 };
 
-/** A licence with its text; `none`: the provider names none, only a class of use; `own`: our own content, or nothing stated. */
-export type Licence = { readonly kind: "text"; readonly name: string; readonly url: string } | { readonly kind: "none" } | { readonly kind: "own" };
+/**
+ * A licence with its text; `named`: a statute or the source's own terms, which its link leads to and which is no licence
+ * text; `none`: the provider names none, only a class of use; `own`: our own content, or nothing stated.
+ */
+export type Licence = { readonly kind: "text" | "named"; readonly name: string; readonly url: string } | { readonly kind: "none" } | { readonly kind: "own" };
 
 /**
  * What the API states of a source beyond its credit line, each part null or empty where it states none: never guessed,
@@ -54,9 +57,20 @@ export type SourceFacts = {
   /** Where the copy of a share-alike database can be had. */
   readonly offerUrl: string | null;
   readonly termsUrl: string | null;
+  /** The database's name, where the licence asks for it. */
+  readonly databaseName: string | null;
+  /** What the licence or the publisher asks beyond the credit line, as `listSources` states it (`SourceCondition`). */
+  readonly conditions: readonly SourceCondition[];
+  /** The credit lines of further sources a row of this one may be credited to. */
+  readonly parts: readonly string[];
+  /** The credit line for its texts summarised or translated. */
+  readonly summary: string | null;
   /** The notes to show word for word, in the API's two languages. */
   readonly notes: { readonly de: readonly string[]; readonly en: readonly string[] };
 };
+
+/** `kind` is the API's word (no_redistribution, accept_terms, verbatim_note, share_alike, or one it added since). */
+export type SourceCondition = { readonly kind: string; readonly text: string | null; readonly lang: string | null; readonly url: string | null };
 
 export const SOURCES_PATH = "/v1/sources" as const;
 /** How often the list is asked, and how soon again after an ask that failed. */
@@ -90,6 +104,23 @@ export function licenceOf(name: string, link: unknown): Licence {
   return NO_LICENCE.test(name) || url === null || new URL(url).pathname === "/" ? { kind: "none" } : { kind: "text", name, url };
 }
 
+/** The kinds of link beside a licence's name that are its own words, though no licence text (`licenceUrlKind`). */
+const NAMED_KINDS: ReadonlySet<unknown> = new Set(["statute", "source_terms"]);
+/** A row's licence: by the API's own word of what each link leads to; an answer without these fields is read by `licenceOf`. */
+function licenceIn(row: Obj): Licence {
+  const name = words(row["licence"]);
+  const plain = licenceOf(name, row["licenceUrl"]);
+  if (plain.kind === "own" || !("licenceTextUrl" in row)) return plain;
+  const text = web(row["licenceTextUrl"]);
+  if (text !== null) return { kind: "text", name, url: text };
+  const url = web(row["licenceUrl"]);
+  return url !== null && NAMED_KINDS.has(row["licenceUrlKind"]) && !NO_LICENCE.test(name) ? { kind: "named", name, url } : { kind: "none" };
+}
+
+/** A row's conditions, one the API states without a word of any kind left out. */
+const conditionsIn = (row: Obj): readonly SourceCondition[] =>
+  (Array.isArray(row["conditions"]) ? row["conditions"] : []).filter(isObj).flatMap((c) => (words(c["kind"]) === "" ? [] : [{ kind: words(c["kind"]), text: words(c["text"]) || null, lang: words(c["textLanguage"]) || null, url: web(c["url"]) }]));
+
 /** A source whose publisher is a private person: it is never listed, counted or named, whatever else the API says. */
 const isPrivate = (row: Obj): boolean => [row["publisher"], row["publisherName"], row["attribution"]].some((v) => /\bPrivatperson\b/u.test(words(v)));
 const dayOf = (v: unknown): Date | null => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? new Date(v) : null);
@@ -104,11 +135,12 @@ function rowOf(row: unknown, notes: (family: string) => SourceFacts["notes"], of
   const text = words(row["attribution"]);
   const url = web(row["sourceUrl"]) ?? web(row["termsUrl"]);
   if (id === "" || text === "" || url === null) return null;
-  const licence = licenceOf(words(row["licence"]), row["licenceUrl"]);
+  const licence = licenceIn(row);
+  const summary = words(row["summaryText"]) || null;
   return {
-    credit: { id, text, url, licence: licence.kind === "text" ? { name: licence.name, url: licence.url } : null, condition: null, altered: null, verbatim: false, parts: null },
+    credit: { id, text, url, licence: licence.kind === "text" ? { name: licence.name, url: licence.url } : null, condition: null, altered: summary, verbatim: false, parts: null },
     shown: typeof row["shown"] === "boolean" ? row["shown"] : null,
-    facts: { licence, publisherName: words(row["publisherName"]) || null, sourceName: words(row["sourceName"]) || null, changes: words(row["changesNote"]) || null, checked: dayOf(row["termsCheckedAt"]), shareAlike: row["shareAlike"] === true, offerUrl: offer(id), termsUrl: web(row["termsUrl"]), notes: notes(id) },
+    facts: { licence, publisherName: words(row["publisherName"]) || null, sourceName: words(row["sourceName"]) || null, changes: words(row["changesNote"]) || null, checked: dayOf(row["termsCheckedAt"]), shareAlike: row["shareAlike"] === true, offerUrl: web(row["exportUrl"]) ?? offer(id), termsUrl: web(row["termsUrl"]), databaseName: words(row["databaseName"]) || null, conditions: conditionsIn(row), parts: [...new Set((Array.isArray(row["creditParts"]) ? row["creditParts"] : []).filter((p) => isObj(p) && !isPrivate(p)).flatMap((p) => words((p as Obj)["attribution"]) || []))], summary, notes: notes(id) },
   };
 }
 
