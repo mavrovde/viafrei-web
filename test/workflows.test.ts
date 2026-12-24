@@ -32,14 +32,11 @@ const SIBLING_PINS: Record<string, string> = {
   "docker/build-push-action": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
   "docker/login-action": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
   "docker/setup-buildx-action": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
-  "docker/setup-qemu-action": "99012661954931238ded8c8b007157a8430204e1",
   // v4.39.5, newer than the sibling pins at v4.39.3.
   "github/codeql-action/analyze": "915412ff23e8b7659517e607487dbeae018f2934",
   "github/codeql-action/init": "915412ff23e8b7659517e607487dbeae018f2934",
   "github/codeql-action/upload-sarif": "915412ff23e8b7659517e607487dbeae018f2934",
   "googleapis/release-please-action": "45996ed1f6d02564a971a2fa1b5860e934307cf7",
-  // v2.6.0, newer than the sibling pins at v2.5.0.
-  "ossf/scorecard-action": "23f22cd43608bae7a1f1fa2603d7314dee9538a5",
   "sigstore/cosign-installer": "881c63bd87e38389154debd8331404ce7ca8a3ab",
   // v8.5.1, the commit of the upstream tag v8.5.1, newer than viafrei-api main's v8.4.0 (4d1dc0c…).
   "SonarSource/sonarqube-scan-action": "70bad232163b09d998ea0707ee80c0ec80798c16",
@@ -135,83 +132,42 @@ const jobIf = (jobText: string): string => {
   return /^ {4}if: (.*)$/mu.exec(jobText)?.[1]?.trim() ?? "";
 };
 
-/** One `NAME: value` env line of a job's text. */
-const envOf = (jobText: string, name: string): string => new RegExp(`^ +${name}: (.*)$`, "mu").exec(jobText)?.[1] ?? "";
-
-/**
- * Every promise of the SNYK_DISABLED switch, against the two files' texts; [] when all hold.
- * The switch takes 'true' only (in any case, as GitHub compares strings): unset ('' in GitHub's
- * vars context), 'false' or anything else leaves Snyk on, exactly as before the switch.
- */
-const snykSwitchFaults = (sn: string, r: string): string[] => {
-  const out: string[] = [];
-  const on = (v: string): boolean => v.toLowerCase() === "true";
-  const runs = (label: string, cond: string, ctx: Record<string, ExprValue>, want: boolean, about: string): void => {
-    try {
-      const got = cond === "" ? true : Boolean(evalExpr(cond, ctx));
-      if (got !== want) out.push(`${label} runs=${String(got)} with ${about}`);
-    } catch (e) {
-      out.push(`${label}: ${(e as Error).message}`);
-    }
-  };
-  const switches = ["", "true", "false", "TRUE", "1"];
-  for (const v of switches) {
-    const ctx = { "vars.SNYK_DISABLED": v, "inputs.ref": "", "github.ref": "refs/heads/main" };
-    runs("snyk.yml's snyk job", jobIf(job(sn, "snyk")), ctx, !on(v), `SNYK_DISABLED='${v}'`);
-    runs("snyk.yml's switched-off job", jobIf(job(sn, "switched-off")), ctx, on(v), `SNYK_DISABLED='${v}'`);
+/** A named step's own shell text, dedented, from its `run:` (a block or one line). */
+const stepScript = (t: string, name: string): string => {
+  const lines = t.split("\n");
+  const at = lines.findIndex((l) => l.includes(`- name: ${name}`));
+  const run = lines.findIndex((l, i) => i > at && /^\s+run: /u.test(l));
+  expect(at, name).toBeGreaterThanOrEqual(0);
+  const one = /^\s+run: (?!\|)(.*)$/u.exec(lines[run] ?? "")?.[1];
+  if (one !== undefined) return one;
+  const indent = (lines[run + 1] ?? "").search(/\S/u);
+  const body: string[] = [];
+  for (const l of lines.slice(run + 1)) {
+    if (l.trim() !== "" && l.search(/\S/u) < indent) break;
+    body.push(l.slice(indent));
   }
-  const off = job(sn, "switched-off");
-  if (!off.includes('echo "::warning::Snyk was skipped by the switch') || !off.includes('>> "$GITHUB_STEP_SUMMARY"')) {
-    out.push("snyk.yml's switched-off job does not say in the run log and the summary that Snyk was skipped by the switch");
-  }
-  const snykIf = jobIf(job(r, "snyk"));
-  const publishIf = jobIf(job(r, "publish"));
-  const page = job(r, "release-page");
-  const pub = job(r, "publish");
-  for (const v of switches) {
-    for (const skip of [null, false, true]) {
-      const about = `SNYK_DISABLED='${v}', skip_snyk=${String(skip)}`;
-      const base: Record<string, ExprValue> = {
-        "vars.SNYK_DISABLED": v, "inputs.skip_snyk": skip, "needs.gate.outputs.publish": "true", "needs.gate.result": "success", "needs.web.result": "success",
-      };
-      const off2 = on(v) || skip === true;
-      runs("release.yml's snyk job", snykIf, base, !off2, about);
-      for (const result of ["success", "failure", "cancelled", "skipped"]) {
-        const ctx = { ...base, "needs.snyk.result": result };
-        const want = result === "success" || (result === "skipped" && off2);
-        try {
-          const got = Boolean(evalExpr(publishIf, ctx));
-          if (got !== want) out.push(`publish runs=${String(got)} with ${about}, snyk ${result}`);
-        } catch (e) {
-          out.push(`publish: ${(e as Error).message}`);
-        }
-      }
-      const by = (cond: string): string => {
-        try {
-          return String(evalExpr(cond, base) ?? "");
-        } catch (e) {
-          return `(${(e as Error).message})`;
-        }
-      };
-      const wantBy = skip === true ? "the skip_snyk dispatch input" : on(v) ? "the repository variable SNYK_DISABLED" : "";
-      const gotPage = by(envOf(page, "SNYK_SKIPPED_BY"));
-      if (gotPage !== wantBy) out.push(`the release page's SNYK_SKIPPED_BY is '${gotPage}' with ${about}`);
-      if (off2) {
-        const gotRun = by(envOf(pub, "SKIPPED_BY"));
-        if (gotRun !== wantBy) out.push(`publish's warning names '${gotRun}' with ${about}`);
-      }
-    }
-  }
-  if (!page.includes("            if [[ -n $SNYK_SKIPPED_BY ]]; then\n              printf '## Snyk\\n\\nSnyk was skipped by %s:")) out.push("the release page does not print SNYK_SKIPPED_BY");
-  if (!pub.includes("      - name: Snyk was skipped, by the input or the switch\n        if: needs.snyk.result == 'skipped'\n") || !pub.includes('echo "::warning::Snyk was skipped by $SKIPPED_BY;')) {
-    out.push("publish does not warn in the run log that Snyk was skipped");
-  }
-  return out;
+  return body.join("\n");
 };
 
+/** The exit code and GITHUB_OUTPUT of a step's text under the shell GitHub runs a step with. */
+const runStep = (script: string, env: Record<string, string>): { status: number; out: string } => {
+  const dir = mkdtempSync(join(tmpdir(), "wf-step-"));
+  try {
+    writeFileSync(join(dir, "step.sh"), script);
+    writeFileSync(join(dir, "out"), "");
+    const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", join(dir, "step.sh")], { env: { PATH: process.env["PATH"] ?? "", GITHUB_OUTPUT: join(dir, "out"), ...env }, stdio: "pipe" });
+    return { status: r.status ?? -1, out: readFileSync(join(dir, "out"), "utf8") };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+/** A job's `if:` without the YAML quotes. */
+const condOf = (t: string, id: string): string => jobIf(job(t, id)).replace(/^"(.*)"$/u, "$1");
+
 describe("the workflows", () => {
-  it("are the six this repository runs", () => {
-    expect(files).toEqual(["ci.yml", "release-please.yml", "release.yml", "scorecard.yml", "security.yml", "snyk.yml"]);
+  it("are the five this repository runs", () => {
+    expect(files).toEqual(["ci.yml", "pre-release.yml", "release-please.yml", "release.yml", "security.yml"]);
   });
 
   it("pin every action by a full commit sha, with its version beside it, and the sha the siblings pin", () => {
@@ -220,8 +176,6 @@ describe("the workflows", () => {
       for (const line of text(f).split("\n")) {
         const m = /^\s*(?:-\s+)?uses:\s*(\S+)(.*)$/u.exec(line);
         if (m === null) continue;
-        // a workflow of this repository, called by its path, is pinned by the commit that runs it
-        if ((m[1] ?? "").startsWith("./.github/workflows/")) continue;
         n++;
         const [action, sha] = (m[1] ?? "").split("@");
         expect(sha, `${f}: ${line.trim()}`).toMatch(/^[0-9a-f]{40}$/u);
@@ -243,9 +197,9 @@ describe("the workflows", () => {
   it("run every third-party image by digest (the ones CONTRIBUTING.md says are bumped by hand)", () => {
     const sources = files.map((f) => `.github/workflows/${f}`).concat(["Dockerfile", "docker-compose.yml", "scripts/zap-scan.sh"]);
     const all = sources.map((p) => read(p)).join("\n");
-    // every mirror.gcr.io reference of these four images, each pinned by digest (trivy's database, also
+    // every mirror.gcr.io reference of these three images, each pinned by digest (trivy's database, also
     // read from mirror.gcr.io, is data trivy fetches by its own tag, not an image run)
-    const pinned = ["zaproxy/zap-stable", "postgis/postgis", "moby/buildkit", "tonistiigi/binfmt"];
+    const pinned = ["zaproxy/zap-stable", "postgis/postgis", "moby/buildkit"];
     const refs = [...all.matchAll(/(?:^|[\s="])(mirror\.gcr\.io\/([\w.-]+\/[\w.-]+)(?::[\w.-]+)?)(@sha256:[0-9a-f]{64})?/gmu)].filter((r) => pinned.includes(r[2] ?? ""));
     for (const r of refs) expect(r[3], `${r[1] ?? ""} is not pinned by digest`).toBeDefined();
     for (const repo of pinned) expect(refs.some((r) => r[2] === repo), `${repo} is used nowhere`).toBe(true);
@@ -253,7 +207,7 @@ describe("the workflows", () => {
     expect(from.length).toBe(3); // the default carry stage (viafrei-web#36), the build, the runtime
     expect(new Set(from).size, "every stage is the one pinned node").toBe(1);
     for (const f of from) expect(f).toMatch(/^mirror\.gcr\.io\/library\/node:[\w.-]+@sha256:[0-9a-f]{64}$/u);
-    // The build stage runs natively; under QEMU the arm64 build overran the publish limit (v0.1.0).
+    // The build stage runs natively, so a laptop of another platform builds it without emulation.
     expect(read("Dockerfile")).toMatch(/^FROM --platform=\$BUILDPLATFORM mirror\.gcr\.io\/library\/node:\S+ AS build$/mu);
   });
 
@@ -319,14 +273,13 @@ describe("the workflows", () => {
   });
 
   it("scan the full history with gitleaks: no fetch in its job, the base checked present, a shallow clone refused", () => {
-    const t = text("security.yml");
-    const job = t.slice(t.indexOf("\n  gitleaks:\n"), t.indexOf("\n  gitleaks:\n") + t.slice(t.indexOf("\n  gitleaks:\n") + 1).search(/\n {2}[\w-]+:\n/u) + 1);
-    expect(job).toContain("fetch-depth: 0");
-    expect(job).not.toMatch(/git fetch/u);
-    expect(job).toContain('git cat-file -e "$PR_BASE^{commit}" ||');
-    const shallow = job.indexOf('[ "$(git rev-parse --is-shallow-repository)" != false ]');
+    const gitleaks = job(text("security.yml"), "gitleaks");
+    expect(gitleaks).toContain("fetch-depth: 0");
+    expect(gitleaks).not.toMatch(/git fetch/u);
+    expect(gitleaks).toContain('git cat-file -e "$PR_BASE^{commit}" ||');
+    const shallow = gitleaks.indexOf('[ "$(git rev-parse --is-shallow-repository)" != false ]');
     expect(shallow).toBeGreaterThan(-1);
-    expect(shallow).toBeLessThan(job.indexOf('"$gitleaks" git .'));
+    expect(shallow).toBeLessThan(gitleaks.indexOf('"$gitleaks" git .'));
   });
 
   it("run trivy from an empty directory and refuse an ignore or configuration file in the tree", () => {
@@ -356,52 +309,98 @@ describe("the workflows", () => {
     expect(r).not.toMatch(/npm publish/u);
   });
 
-  it("save CI minutes: no schedule but Snyk's weekly one, prose skips every job but one, heavy steps at a minor only", () => {
+  // Owner 2026-12-24: every image is built for linux/amd64 only.
+  it("build every image for linux/amd64 alone, with no emulation, and ask for the released ones by that platform", () => {
     for (const f of files) {
-      if (f !== "snyk.yml") expect(text(f), `${f} has a schedule`).not.toMatch(/^\s+schedule:/mu);
+      const t = text(f).split("\n").filter((l) => !l.includes("pkg:npm/")).join("\n");
+      expect(t, f).not.toMatch(/arm64|qemu|binfmt/iu);
+      for (const b of t.split("docker/build-push-action@").slice(1)) expect(b.split("\n      - ")[0], `${f}: a build names its platform`).toContain("          platforms: linux/amd64\n");
+    }
+    expect(text("release.yml").split("          platforms: linux/amd64\n").length - 1).toBe(2);
+    expect(read("scripts/pinned-database.sh")).toContain("docker run --rm --platform linux/amd64 ");
+    const carry = read("scripts/carry-previous.sh");
+    for (const c of ["pull --quiet", "create"]) expect(carry).toContain(`"$DOCKER" ${c} --platform linux/amd64 "$ref"`);
+    for (const image of ["VF_DATABASE_IMAGE", "VF_API_IMAGE"]) expect(read("docker-compose.yml")).toMatch(new RegExp(` {4}platform: linux/amd64[^\\n]*\\n {4}image: \\$\\{${image}:`, "u"));
+  });
+
+  it("save CI minutes: no schedule, prose skips every job but one, main runs a release's merge only", () => {
+    for (const f of files) {
+      expect(text(f), `${f} has a schedule`).not.toMatch(/^\s+schedule:/mu);
       expect(text(f), `${f} runs on a push to any branch`).not.toMatch(/^ {2}push:\n(?! {4}(branches: \[main\]|tags:))/mu);
     }
-    const minor = "github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'release-please--') && endsWith(github.event.pull_request.title, '.0'))";
-    const releasePush = "github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release ')";
-    const code = "needs.changes.outputs.code == 'true'";
     for (const f of ["ci.yml", "security.yml"]) {
       const t = text(f);
       // no workflow-level filter: a skipped workflow never reports its required checks (a merge would need the bypass)
       expect(t, `${f}: a workflow-level paths filter`).not.toMatch(/^\s+paths(-ignore)?:/mu);
-      expect(t, `${f}: the changes job`).toContain('  changes:\n    name: Changes (code, or prose only)\n');
-      // the base's copy judges; the pull request's own copy only when the base has none (the bootstrap)
-      expect(t).toContain('if git show "$PR_BASE:scripts/changes.sh" > "$RUNNER_TEMP/changes.sh" 2> /dev/null; then');
-      expect(t).toContain('code="$(CHANGES_ROOT="$PWD" bash "$judge" "$PR_BASE" "$PR_HEAD")" ;;');
+      expect(t, `${f}: the changes job`).toContain(`  changes:\n    name: Changes in ${f === "ci.yml" ? "CI" : "Security"} (code, or prose only)\n`);
+      // a pull request into another branch has no run, so none stays green when it is moved to main
+      expect(t, `${f}: pull requests into main alone`).toMatch(/\n {2}pull_request:\n {4}branches: \[main\]\n {2}push:\n/u);
       expect(t).toContain('push) code="$(bash scripts/changes.sh "$BEFORE" "$AFTER")" ;;');
       expect(t).toContain("*) code=true ;;");
       expect(t).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' }}");
-      // every other job needs the changes job and runs only on code
-      const jobs = [...t.matchAll(/^ {2}([a-z-]+):\n((?: {4}.*\n|\n)+?)(?= {4}runs-on:)/gmu)];
-      expect(jobs.length, `${f}: jobs read`).toBeGreaterThan(4);
-      for (const [, name, head] of jobs) {
-        if (name === "changes") continue;
-        expect(head, `${f} ${name ?? ""}: needs changes`).toMatch(/^ {4}needs: (changes|\[changes, [a-z]+\])$/mu);
-        const cond = (/^ {4}if: (.+)$/mu.exec(head ?? "")?.[1] ?? "").replace(/^"/u, "");
-        expect(cond.startsWith(code), `${f} ${name ?? ""}: runs only on code (${cond})`).toBe(true);
+      // every other job needs the changes job and runs on code alone: on a pull request, a dispatch or a release's merge
+      const jobs = [...t.matchAll(/^ {2}([a-z-]+):\n((?: {4}.*\n|\n)+?)(?= {4}runs-on:)/gmu)].map((m) => [m[1] ?? "", m[2] ?? ""] as const);
+      expect(jobs.length, `${f}: jobs read`).toBeGreaterThan(3);
+      for (const [name, head] of jobs) {
+        if (name === "changes" || name === "tree") continue;
+        expect(head, `${f} ${name}: needs changes`).toMatch(/^ {4}needs: (changes|\[changes(, [a-z-]+)+\])$/mu);
+        const always = name !== "dependency-review";
+        for (const [event, message, code, want] of [["pull_request", "", "true", true], ["pull_request", "", "false", false], ["workflow_dispatch", "", "true", always], ["push", "feat: x (#1)", "true", false], ["push", "chore: release 1.2.3 (#1)", "true", always]] as const) {
+          const ctx = { "github.event_name": event, "github.event.head_commit.message": message, "needs.changes.outputs.code": code, "needs.tree.outputs.same": "", "needs.unit.result": "success" };
+          expect(Boolean(evalExpr(condOf(t, name), ctx)), `${f} ${name} on ${event} '${message}', code=${code}`).toBe(want);
+        }
       }
-      expect(t).toContain(`${code} && (${releasePush})`);
     }
-    const ci = text("ci.yml");
-    // the catalogue parity mutants: four shards and their fan-in, at a minor only (test/i18n-mutation.test.ts cuts them)
-    const shards = job(ci, "mutants");
-    expect(shards).toContain(`    if: "${code} && (${releasePush}) && (${minor})"\n`);
-    expect(shards).toMatch(/\n {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}shard: \[1, 2, 3, 4\]\n/u);
-    expect(shards).toContain('        run: bash scripts/web-i18n-mutation.sh --shard "$SHARD/4"\n');
-    const fanIn = job(ci, "mutation");
-    expect(fanIn).toContain("    needs: [changes, mutants]\n");
-    expect(fanIn).toContain(`    if: "${code} && !cancelled() && (${releasePush}) && (${minor})"\n`);
-    expect(fanIn).toContain("          SHARDS: ${{ needs.mutants.result }}\n");
-    expect(fanIn).toContain("[[ $SHARDS == success ]] ||");
-    for (const j of [shards, fanIn]) expect(j).not.toContain("continue-on-error");
-    expect(ci.split("scripts/web-i18n-mutation.sh").length - 1, "the mutants run in the shard jobs alone").toBe(2);
     const prc = JSON.parse(read("release-please-config.json")) as { "pull-request-title-pattern": string };
     expect(prc["pull-request-title-pattern"], "the release-push condition reads the release commit by this title").toBe("chore: release ${version}");
-    expect(text("scorecard.yml")).toMatch(/\non:\n(?:\s*#[^\n]*\n)*\s+workflow_dispatch:\n\n/u);
+  });
+
+  it("run the unit suite in four shards behind one required check, spared only on a release's merge whose tree is tested", () => {
+    const ci = text("ci.yml");
+    expect(unitFaults(ci)).toEqual([]);
+    const plant = (from: string, to: string): string => {
+      expect(ci, from).toContain(from);
+      return unitFaults(ci.replace(from, to)).join("; ");
+    };
+    expect(plant("needs.tree.outputs.same != 'true'", "needs.tree.outputs.same == 'false'")).toContain("the shards run=false on pull_request");
+    expect(plant("    if: \"github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore: release ')\"\n", "    if: always()\n")).toContain("the tree job runs on pull_request");
+    expect(plant("always() && needs.changes", "!cancelled() && needs.changes")).toContain("the required fan-in can be skipped on a cancelled run");
+    expect(plant("        shard: [1, 2, 3, 4]\n", "        shard: [1, 2, 3]\n")).toContain("the matrix");
+    expect(plant('"$GITHUB_SHA" ci.yml coverage', '"$GITHUB_SHA" security.yml coverage')).toContain("same-tree.sh");
+    expect(plant("$SAME == true && $SHARDS == skipped", "$SHARDS == skipped")).toContain("push skipped success false");
+    expect(plant("[[ $SHARDS == success ]] ||", "[[ $SHARDS != failure ]] ||")).toContain("pull_request cancelled skipped");
+    expect(plant("for k in 1 2 3 4; do", "for k in 1 2 3; do")).toContain("shard 4");
+  });
+
+  it("hand SonarCloud the coverage of the run that tested the tree, and only of a green suite", () => {
+    const ci = text("ci.yml");
+    expect(job(ci, "sonar")).toContain("    needs: [changes, tree, unit]\n");
+    expect(job(ci, "sonar")).toContain("          run-id: ${{ needs.tree.outputs.run || github.run_id }}\n");
+    for (const result of ["failure", "cancelled", "skipped"]) expect(Boolean(evalExpr(condOf(ci, "sonar"), { "github.event_name": "pull_request", "github.event.head_commit.message": "", "needs.changes.outputs.code": "true", "needs.unit.result": result })), result).toBe(false);
+  });
+
+  it("give every job a name of its own: a required check two jobs report under one name is either of them", () => {
+    const names = files.flatMap((f) => [...text(f).matchAll(/^ {4}name: (.+)$/gmu)].map((m) => (m[1] ?? "").trim()));
+    expect(names.length).toBeGreaterThan(20);
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+  });
+
+  it("judge a pull request by the base's copy of the rules, and fail when it cannot be read", () => {
+    for (const f of ["ci.yml", "security.yml"]) {
+      expect(text(f), `${f}: a hidden failed read`).not.toMatch(/git (?:show|cat-file)[^\n]*2> \/dev\/null/u);
+      const script = stepScript(text(f), "Does the change touch more than prose?");
+      const dir = mkdtempSync(join(tmpdir(), "wf-base-"));
+      try {
+        // a git that answers for the base's copy, or fails as a blob that does not download does; the copy in the tree says "false"
+        writeFileSync(join(dir, "git"), '#!/usr/bin/env bash\n[ "$ANSWER" = yes ] || { echo "fatal: could not fetch" >&2; exit 128; }\necho "echo true"\n', { mode: 0o755 });
+        const judge = (ANSWER: string): { status: number; out: string } => runStep(script, { PATH: `${dir}:${process.env["PATH"] ?? ""}`, RUNNER_TEMP: dir, EVENT: "pull_request", PR_BASE: "b", PR_HEAD: "h", ANSWER });
+        expect(judge("yes"), f).toEqual({ status: 0, out: "code=true\n" });
+        expect(judge("no"), f).toMatchObject({ out: "" });
+        expect(judge("no").status, f).not.toBe(0);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }
   });
 
   it("name every required check of docs/RELEASING.md as a job", () => {
@@ -416,16 +415,12 @@ describe("the workflows", () => {
   it("gate a release on exactly the required checks that run on a push (scripts/ci-gate.ts REQUIRED_JOBS)", () => {
     const block = /<!-- required-checks:begin -->([\s\S]*?)<!-- required-checks:end -->/u.exec(read("docs/RELEASING.md"))?.[1] ?? "";
     const required = [...block.matchAll(/^- `([^`]+)`/gmu)].map((m) => m[1] ?? "");
-    // Dependency review runs on pull requests only, and the catalogue parity mutants on a minor's release pull
-    // request or a dispatch only, so a release's push run never has either
-    const pullOnly = ["Dependency review", "Catalogue parity mutants"];
+    // Dependency review runs on pull requests only, so a release's push run never has it
+    const pullOnly = ["Dependency review"];
     for (const c of pullOnly) expect(required).toContain(c);
     expect([...new Set(Object.values(REQUIRED_JOBS).flat())].sort()).toEqual(required.filter((c) => !pullOnly.includes(c)).sort());
-    // the mutants' fan-in never runs on a push: its if: asks for a dispatch or a release-please pull request
-    const fanInIf = /\n {2}mutation:\n[\s\S]*?\n {4}if: "([^"\n]+)"/u.exec(read(".github/workflows/ci.yml"))?.[1] ?? "";
-    expect(fanInIf).toContain("&& (github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'release-please--') && endsWith(github.event.pull_request.title, '.0')))");
     // the Changes job gates every other job of both workflows, so both runs must carry it
-    for (const jobs of Object.values(REQUIRED_JOBS)) expect(jobs).toContain("Changes (code, or prose only)");
+    for (const jobs of Object.values(REQUIRED_JOBS)) expect(jobs.filter((j) => j.startsWith("Changes in ")).length).toBe(1);
     for (const [wf, jobs] of Object.entries(REQUIRED_JOBS)) {
       const names = [...read(wf).matchAll(/^ {4}name: (.+)$/gmu)].map((m) => (m[1] ?? "").trim());
       for (const j of jobs) expect(names, `${wf}: ${j}`).toContain(j);
@@ -453,219 +448,87 @@ describe("the workflows", () => {
     expect(pub.indexOf("- name: GHCR_READ_TOKEN must be set")).toBeLessThan(pub.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}"));
     expect(pub.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}")).toBeLessThan(pub.indexOf("scripts/carry-previous.sh"));
     expect(pub).toContain("WEB_ASSETS_PREVIOUS=${{ steps.carry.outputs.refs }}");
-    for (const id of ["web-e2e", "web-judge", "web-visual"]) {
-      const web = job(r, id);
-      // the browser jobs read recordings of the retired app, never the app (viafrei-web#53)
-      expect(web, id).not.toContain("GHCR_READ_TOKEN");
-      expect(web, id).not.toContain("docker/login-action@");
+    // the pre-release run reads recordings of the retired app, never the app (viafrei-web#53), and holds no secret
+    const pre = text("pre-release.yml");
+    expect(pre).not.toMatch(/secrets\./u);
+    expect(pre).not.toContain("docker/login-action@");
+  });
+
+  it("run the browser suite, the budgets, the visual gate, the DAST scan and the mutants in pre-release.yml, and nowhere else", () => {
+    const pre = text("pre-release.yml");
+    for (const s of ["npm run web:e2e", "npm run web:browsers", "npm run web:build", "npm run web:budget", "npm run web:lighthouse", "npm run web:latency", "npm run web:visual", "scripts/zap-scan.sh", "scripts/web-i18n-mutation.sh"]) {
+      expect(pre.includes(s) || pre.includes(s.replace("npm run ", "\" npm run ")), s).toBe(true);
+      for (const f of files.filter((x) => x !== "pre-release.yml")) expect(text(f), `${f} runs ${s}`).not.toContain(s);
     }
-  });
-
-  // Owner 2026-11-15: Snyk weekly on main and once per release, never on a pull request or a push.
-  it("run Snyk weekly on main and once per release, before publish, never on a pull request or a push", () => {
-    const sn = text("snyk.yml");
-    expect(sn).toMatch(/^ {2}schedule:\n {4}- cron: "17 5 \* \* 1"/mu);
-    expect(sn).toMatch(/^ {2}workflow_call:\n/mu);
-    expect(sn).not.toMatch(/^ {2}(pull_request|push):/mu);
-    // anything but a call from release.yml runs on main only, and refuses (exit 2) rather than skipping
-    expect(sn).toContain("elif [[ $GITHUB_REF != refs/heads/main ]]; then");
-    expect(sn).toContain("./snyk test --all-projects --severity-threshold=high");
-    for (const f of files) if (f !== "snyk.yml") expect(text(f), `${f} runs the Snyk CLI`).not.toMatch(/snyk test/u);
-    const r = text("release.yml");
-    expect(r).toMatch(/\n {2}snyk:\n {4}name: Snyk \(dependencies\)\n {4}needs: gate\n {4}if: needs\.gate\.outputs\.publish == 'true' && inputs\.skip_snyk != true && vars\.SNYK_DISABLED != 'true'\n[\s\S]*? {4}uses: \.\/\.github\/workflows\/snyk\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.gate\.outputs\.commit \}\}/u);
-    expect(r).toMatch(/\n {2}publish:\n {4}name: [^\n]+\n {4}needs: \[gate, web, snyk\]\n/u);
-    // Snyk may be left out only by the skip_snyk dispatch input, off by default, or the SNYK_DISABLED switch; publish still needs the web job.
-    expect(r).toMatch(/\n {6}skip_snyk:\n {8}description: [^\n]+\n {8}type: boolean\n {8}default: false\n/u);
-    expect(r).toContain("${{ !cancelled() && needs.gate.result == 'success' && needs.gate.outputs.publish == 'true' && needs.web.result == 'success' &&");
-    expect(r).toContain("(needs.snyk.result == 'success' || ((inputs.skip_snyk == true || vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped')) }}");
-  });
-
-  // Owner 2026-12-10, SNYK_TOKEN expired: the repository variable SNYK_DISABLED = 'true' switches Snyk off.
-  // The job conditions are EVALUATED for every state of the switch and the skip_snyk input, then each
-  // planted fault must be reported, so the checks can say no.
-  it("switch Snyk off by SNYK_DISABLED alone: skipped, publish proceeds on that skip, a failed Snyk still blocks, the run and page say so", () => {
-    expect(snykSwitchFaults(text("snyk.yml"), text("release.yml"))).toEqual([]);
-  });
-
-  it("report each planted fault of the Snyk switch", () => {
-    const sn = text("snyk.yml");
-    const r = text("release.yml");
-    const plant = (t: string, from: string, to: string): string => {
-      expect(t, `the planted text ${from}`).toContain(from);
-      return t.replace(from, to);
-    };
-    const cases: [string, string, string, string][] = [
-      ["the release's snyk job ignores the switch", "release.yml's snyk job runs=true with SNYK_DISABLED='true'", sn,
-        plant(r, " && inputs.skip_snyk != true && vars.SNYK_DISABLED != 'true'\n", " && inputs.skip_snyk != true\n")],
-      ["publish refuses the switch's skip", "publish runs=false with SNYK_DISABLED='true', skip_snyk=null, snyk skipped", sn,
-        plant(r, "(inputs.skip_snyk == true || vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped'", "inputs.skip_snyk == true && needs.snyk.result == 'skipped'")],
-      ["publish passes any skip", "publish runs=true with SNYK_DISABLED='', skip_snyk=null, snyk skipped", sn,
-        plant(r, "(inputs.skip_snyk == true || vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped'", "needs.snyk.result == 'skipped'")],
-      ["publish passes a failed Snyk under the switch", "publish runs=true with SNYK_DISABLED='true', skip_snyk=null, snyk failure", sn,
-        plant(r, "(needs.snyk.result == 'success' || ((inputs.skip_snyk", "(needs.snyk.result != 'skipped' || vars.SNYK_DISABLED == 'true' || ((inputs.skip_snyk")],
-      ["the switch read as any value", "publish runs=true with SNYK_DISABLED='false', skip_snyk=null, snyk skipped", sn,
-        plant(r, "|| vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped'", "|| vars.SNYK_DISABLED != '') && needs.snyk.result == 'skipped'")],
-      ["the skip_snyk input lost", "publish runs=false with SNYK_DISABLED='', skip_snyk=true, snyk skipped", sn,
-        plant(r, "((inputs.skip_snyk == true || vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped')", "(vars.SNYK_DISABLED == 'true' && needs.snyk.result == 'skipped')")],
-      ["the weekly scan ignores the switch", "snyk.yml's snyk job runs=true with SNYK_DISABLED='true'", plant(sn, "    if: vars.SNYK_DISABLED != 'true'\n", ""), r],
-      ["the weekly scan off for good", "snyk.yml's snyk job runs=false with SNYK_DISABLED=''", plant(sn, "    if: vars.SNYK_DISABLED != 'true'\n", "    if: vars.SNYK_DISABLED == 'never'\n"), r],
-      ["the switched-off job silent", "snyk.yml's switched-off job runs=false with SNYK_DISABLED='true'", plant(sn, "    if: vars.SNYK_DISABLED == 'true'\n", "    if: vars.SNYK_DISABLED == 'yes'\n"), r],
-      ["the switched-off job on every run", "snyk.yml's switched-off job runs=true with SNYK_DISABLED=''", plant(sn, "    if: vars.SNYK_DISABLED == 'true'\n", ""), r],
-      ["no warning in the run log", "snyk.yml's switched-off job does not say", plant(sn, "echo \"::warning::Snyk was skipped by the switch", "echo \"Snyk was skipped by the switch"), r],
-      ["the page does not name the switch", "the release page's SNYK_SKIPPED_BY is '' with SNYK_DISABLED='true'", sn,
-        plant(r, "          SNYK_SKIPPED_BY: ${{ inputs.skip_snyk == true && 'the skip_snyk dispatch input' || vars.SNYK_DISABLED == 'true' && 'the repository variable SNYK_DISABLED' || '' }}",
-          "          SNYK_SKIPPED_BY: ${{ inputs.skip_snyk == true && 'the skip_snyk dispatch input' || '' }}")],
-      ["the page drops the note", "the release page does not print SNYK_SKIPPED_BY", sn,
-        plant(r, "            if [[ -n $SNYK_SKIPPED_BY ]]; then\n", "            if false; then\n")],
-      ["publish's warning dropped", "publish does not warn", sn,
-        plant(r, "          echo \"::warning::Snyk was skipped by $SKIPPED_BY;", "          echo \"Snyk was skipped by $SKIPPED_BY;")],
-    ];
-    for (const [label, want, s1, r1] of cases) expect(snykSwitchFaults(s1, r1).join("; "), label).toContain(want);
-  });
-
-  // The guard step's own shell text, run in both directions with the shell GitHub runs a step with.
-  const snykGuard = (refIn: string, ref: string): number => {
-    const lines = text("snyk.yml").split("\n");
-    const at = lines.findIndex((l) => l.includes("- name: The run scans main or a release's commit"));
-    const run = lines.findIndex((l, i) => i > at && l.trim() === "run: |");
-    expect(at).toBeGreaterThanOrEqual(0);
-    expect(run).toBeGreaterThan(at);
-    const indent = (lines[run + 1] ?? "").search(/\S/u);
-    const body: string[] = [];
-    for (const l of lines.slice(run + 1)) {
-      if (l.trim() !== "" && l.search(/\S/u) < indent) break;
-      body.push(l.slice(indent));
-    }
-    const dir = mkdtempSync(join(tmpdir(), "snyk-guard-"));
-    try {
-      writeFileSync(join(dir, "step.sh"), body.join("\n"));
-      return spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", join(dir, "step.sh")], { env: { ...process.env, REF_IN: refIn, GITHUB_REF: ref }, stdio: "pipe" }).status ?? -1;
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  };
-
-  it("refuse a Snyk run on any branch but main unless release.yml passed a commit, by running the guard", () => {
-    const sha = "0123456789abcdef0123456789abcdef01234567";
-    expect(snykGuard("", "refs/heads/feature")).toBe(2);
-    expect(snykGuard("", "refs/heads/main")).toBe(0);
-    expect(snykGuard(sha, "refs/tags/v0.1.0")).toBe(0);
-    expect(snykGuard("main", "refs/tags/v0.1.0")).toBe(2);
-    expect(snykGuard(`${sha}0`, "refs/heads/main")).toBe(2);
-    const sn = text("snyk.yml");
-    // the called run checks out the commit release.yml passed, not main's tip
-    expect(sn).toContain("          ref: ${{ inputs.ref || github.sha }}\n");
-    // a dispatch takes no input, so it cannot hand the guard a commit
-    expect(sn).toMatch(/^ {2}workflow_dispatch:\n {2}workflow_call:\n/mu);
-    expect(sn).toContain([
-      "        run: |",
-      "          mkdir -p sarif",
-      "          ./snyk test --all-projects --severity-threshold=high --sarif-file-output=sarif/snyk.sarif",
-      "      - name: Upload SARIF to code scanning",
-    ].join("\n"));
-    expect(text("release.yml")).toContain("    secrets:\n      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}\n\n");
-    for (const f of files) expect(text(f), `${f} inherits every secret`).not.toMatch(/secrets:\s*inherit/u);
-    // a failed scan is a failed run, at step or job level
-    expect(sn, "snyk.yml carries continue-on-error").not.toContain("continue-on-error");
-    // release.yml is the one caller
-    for (const f of files) if (f !== "release.yml") expect(text(f), `${f} references workflows/snyk.yml`).not.toContain("workflows/snyk.yml");
-    // a called run's SARIF is uploaded only when it is about the commit code scanning files it under
-    expect(sn).toContain([
-      "      - name: Upload SARIF to code scanning",
-      "        # A called run scans another commit than the caller's github.sha; its findings are",
-      "        # uploaded only when they belong to the commit code scanning files them under.",
-      "        if: always() && hashFiles('sarif/snyk.sarif') != '' && (inputs.ref == '' || inputs.ref == github.sha)",
-      "",
-    ].join("\n"));
-  });
-
-  it("run the browser suite once per release: release.yml's browser jobs, whose fan-in publish needs, and no CI job", () => {
-    const ci = text("ci.yml");
-    expect(ci, "ci.yml has a web job").not.toMatch(/^ {2}web(?:-e2e|-judge)?:$/mu);
-    expect(ci, "ci.yml names the Web job").not.toContain("Web (the site shell, built and judged)");
-    for (const s of ["web:e2e", "web:browsers", "web:build", "web:budget", "web:lighthouse", "web:latency", "web:visual"]) {
-      for (const f of files.filter((x) => x !== "release.yml")) expect(text(f), `${f} runs ${s}`).not.toContain(`npm run ${s}`);
-    }
-    const r = text("release.yml");
-    const when = "    if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'\n";
-    // the three browser jobs: same start, contents: read and nothing else, no npm cache, the gate's commit
-    const setup = ["npm run pinned", "npm run web:browsers", "npm run web:build"];
-    for (const id of ["web-e2e", "web-judge", "web-visual"]) {
-      const w = job(r, id);
-      expect(w, id).toMatch(/^ {4}name: [^\n]+\n {4}needs: gate\n/u);
-      expect(w, id).toContain(when);
-      expect(w, id).toContain("    timeout-minutes: 15\n");
-      expect(w, id).toMatch(/\n {4}permissions:\n {6}contents: read\n {4}steps:\n/u);
-      expect(w, id).not.toMatch(/cache: npm/u);
-      expect(w, id).toContain("ref: ${{ needs.gate.outputs.commit || github.sha }}");
+    expect(pre).toMatch(/\non:\n {2}workflow_dispatch:\n {2}pull_request:\n {4}paths: \[\.github\/workflows\/pre-release\.yml\]\n\n/u);
+    expect(pre, "a red step must be red").not.toContain("continue-on-error");
+    // the browser suite in nine disjoint file shards cut by measured time (packages/web/e2e/shard-plan.ts), all reported
+    const e2e = job(pre, "web-e2e");
+    expect(e2e).toContain("    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9]\n");
+    expect(e2e).toContain('          SHARD: ${{ matrix.shard }}\n        run: npm run web:e2e -- --shard="$SHARD/9"\n');
+    expect(read("packages/web/test/shard-plan.test.ts")).toContain("\nconst SHARDS = 9;\n");
+    const visual = job(pre, "web-visual");
+    expect(visual).toContain("    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2]\n");
+    expect(visual).toContain('        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual -- --shard="$SHARD/2"\n');
+    expect(visual, "the baselines are in this checkout").not.toContain("sparse-checkout");
+    // the shots that failed are uploaded as this run took them, and the bootstrap runs only without any baseline
+    expect(visual).toContain("        if: failure() && steps.visual.outcome == 'failure'\n        uses: actions/upload-artifact@");
+    expect(visual.split("&& hashFiles('packages/web/e2e/__screenshots__/linux/**') == ''\n").length - 1).toBe(2);
+    expect(visual.split("\n        if:").length - 1, "no other step is conditional").toBe(3);
+    for (const [id, steps] of [["web-e2e", ["npm run web:e2e"]], ["web-weight", ["npm run web:budget", "npm run web:latency"]], ["web-lighthouse", ["npm run web:lighthouse"]], ["web-visual", ["npm run web:visual -- --shard"]]] as const) {
+      const w = job(pre, id);
       let at = -1;
-      for (const st of setup) {
+      for (const st of ["npm ci --ignore-scripts", "npm run pinned", "npm run web:browsers", "npm run web:build", ...steps]) {
         const i = w.indexOf(st);
         expect(i, `${id} runs ${st} after the step before`).toBeGreaterThan(at);
         at = i;
       }
+      if (id !== "web-visual") expect(w, `${id}: no step is conditional`).not.toMatch(/\n {8}if:/u);
+      expect(w, id).not.toMatch(/cache: npm/u);
     }
-    // the suite in six disjoint file shards cut by measured time (packages/web/e2e/shard-plan.ts), every shard reported (no fail-fast)
-    const e2e = job(r, "web-e2e");
-    expect(e2e).toMatch(/^ {4}name: Web browser suite shard\n/u);
-    expect(e2e).toContain("    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2, 3, 4, 5, 6]\n");
-    expect(e2e).toContain("          SHARD: ${{ matrix.shard }}\n        run: npm run web:e2e -- --shard=\"$SHARD/6\"\n");
-    for (const st of ["web:budget", "web:lighthouse", "web:latency", "web:visual"]) expect(e2e, `the shards run ${st}`).not.toContain(`npm run ${st}`);
-    // the judgements, in order, none conditional; the visual gate is a job of its own (the 0.12.2 run met the cap with it here)
-    const judge = job(r, "web-judge");
-    expect(judge).not.toContain("npm run web:e2e");
-    expect(judge).not.toContain("npm run web:visual");
-    let at = -1;
-    for (const st of ["npm run web:build", "npm run web:budget", "npm run web:lighthouse", "npm run web:latency"]) {
-      const i = judge.indexOf(st);
-      expect(i, `web-judge runs ${st} after the step before`).toBeGreaterThan(at);
-      at = i;
+  });
+
+  it("gather every job of the pre-release run in one fan-in that only successes pass", () => {
+    const pre = text("pre-release.yml");
+    expect(fanInFaults(pre)).toEqual([]);
+    const plant = (from: string, to: string): string => {
+      expect(pre, from).toContain(from);
+      return fanInFaults(pre.replace(from, to)).join("; ");
+    };
+    expect(plant("web-visual, zap, mutants]", "web-visual, mutants]")).toContain("does not need zap");
+    expect(plant("mutants]\n    if: always()\n", "mutants]\n    if: ${{ !cancelled() }}\n")).toContain("does not run on every end");
+    expect(plant("LIGHTHOUSE VISUAL DAST MUTANTS; do", "LIGHTHOUSE VISUAL MUTANTS; do")).toContain("passes with DAST skipped");
+    expect(plant("== success ]] ||", "!= failure ]] ||")).toContain("passes with BROWSER_SUITE skipped");
+    expect(plant("DAST: ${{ needs.zap.result }}", "DAST: ${{ needs.mutants.result }}")).toContain("does not read zap");
+  });
+
+  it("publish only what the gate let through: CI, Security and the pre-release run of exactly the tag's tree", () => {
+    const r = text("release.yml");
+    const gate = job(r, "gate");
+    for (const s of ['bash scripts/ci-gate.sh "$SHA"', 'run: scripts/pre-release-passed.sh "$SHA"']) expect(gate).toContain(s);
+    expect(gate.split("        if: steps.tag.outputs.publish == 'true'\n").length - 1, "the setup and the two checks").toBe(3);
+    for (const [result, publish, want] of [["success", "true", true], ["failure", "true", false], ["skipped", "", false], ["cancelled", "true", false], ["success", "false", false], ["success", "", false]] as const) {
+      expect(Boolean(evalExpr(condOf(r, "publish"), { "needs.gate.result": result, "needs.gate.outputs.publish": publish })), `gate ${result}, publish='${publish}'`).toBe(want);
     }
-    expect(judge.split("\n        if:").length - 1, "no judgement is conditional").toBe(0);
-    // the visual gate, then its bootstrap, none conditional but the failed-shot upload and the two bootstrap steps
-    const visual = job(r, "web-visual");
-    expect(visual).not.toContain("npm run web:e2e");
-    for (const st of ["web:budget", "web:lighthouse", "web:latency"]) expect(visual, `the visual job runs no ${st}`).not.toContain(`npm run ${st}`);
-    at = -1;
-    for (const st of ["npm run web:build", "npm run web:visual\n", "npm run web:visual -- --update", "name: visual-baselines-linux"]) {
-      const i = visual.indexOf(st);
-      expect(i, `web-visual runs ${st} after the step before`).toBeGreaterThan(at);
-      at = i;
-    }
-    expect(visual.split("\n        if:").length - 1, "only the failed-shot upload and the two bootstrap steps are conditional").toBe(3);
-    // the shots that failed are uploaded as this run took them, on a visual failure only
-    expect(visual).toContain('        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual\n');
-    expect(visual).toContain("        if: failure() && steps.visual.outcome == 'failure'\n        uses: actions/upload-artifact@");
-    expect(visual).toContain("          name: visual-actual-linux\n          path: ${{ runner.temp }}/visual-actual\n");
-    // the fan-in keeps the name and fails on anything but three successes, a cancelled run aside
-    const web = job(r, "web");
-    expect(web).toMatch(/^ {4}name: Web \(the site shell, built and judged\)\n {4}needs: \[gate, web-e2e, web-judge, web-visual\]\n/u);
-    expect(web).toContain(`    if: "!cancelled() && (needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true')"\n`);
-    expect(web).toContain("[[ $SHARDS == success ]] || {");
-    expect(web).toContain("[[ $JUDGED == success ]] || {");
-    expect(web).toContain("[[ $VISUAL == success ]] || {");
-    expect(web).toContain("SHARDS: ${{ needs.web-e2e.result }}");
-    expect(web).toContain("JUDGED: ${{ needs.web-judge.result }}");
-    expect(web).toContain("VISUAL: ${{ needs.web-visual.result }}");
-    // publish needs it, so a failure blocks the signed image; verify, tag and the page need publish
-    expect(job(r, "publish")).toMatch(/^ {4}name: [^\n]+\n {4}needs: \[gate, web, snyk\]\n(?: {4}#[^\n]*\n)* {4}if: >-\n {6}\$\{\{ !cancelled\(\) && needs\.gate\.result == 'success' && needs\.gate\.outputs\.publish == 'true' && needs\.web\.result == 'success' &&\n/u);
     for (const j of ["verify", "tag", "release-page"]) expect(job(r, j), j).toMatch(/^ {4}name: [^\n]+\n {4}needs: \[gate, publish[\],]/u);
-    // explicit conditions: with Snyk skipped by skip_snyk, a default success() would skip the whole chain after publish
     expect(job(r, "verify")).toContain("    if: ${{ !cancelled() && needs.publish.result == 'success' }}\n");
     expect(job(r, "tag")).toContain("    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.verify.result == 'success' }}\n");
     expect(job(r, "release-page")).toContain("    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.tag.result == 'success' }}\n");
-    // a dispatch on a branch is the browser job alone: the gate checks nothing out and sets no publish
-    const gate = job(r, "gate");
-    expect(gate).toContain("      browser: ${{ steps.on.outputs.browser }}\n");
-    expect(gate).toContain('if [[ $GITHUB_EVENT_NAME == workflow_dispatch && $GITHUB_REF == refs/heads/* ]]; then');
-    expect(gate.split("        if: steps.on.outputs.browser == 'false'\n").length - 1, "the checkout and the tag check").toBe(2);
-    expect(r).toContain("  group: ${{ github.ref_type == 'branch' && format('browser-{0}', github.ref) || 'release' }}\n");
-    // the gate does not wait for a CI job that no longer exists
-    expect(Object.values(REQUIRED_JOBS).flat()).not.toContain("Web (the site shell, built and judged)");
+    expect(r).toContain("concurrency:\n  group: release\n  cancel-in-progress: false\n");
+    // a dispatch on a branch is refused before anything is checked out
+    const on = stepScript(r, "The run is on its tag");
+    expect(runStep(on, { TAG: "main", GITHUB_REF: "refs/heads/main" }).status).toBe(1);
+    expect(runStep(on, { TAG: "v1.2.3", GITHUB_REF: "refs/tags/v1.2.3" }).status).toBe(0);
+    // and before the tag is made, so a release without its run spends no version
+    const tag = job(text("release-please.yml"), "tag");
+    const at = ["bash scripts/ci-gate.sh", 'scripts/pre-release-passed.sh "$SHA"', "- name: Create the annotated tag"].map((s) => tag.indexOf(s));
+    expect(at[0]).toBeGreaterThan(0);
+    expect(at[1]).toBeGreaterThan(at[0] ?? 0);
+    expect(at[2]).toBeGreaterThan(at[1] ?? 0);
   });
 
   // viafrei-web#51 (the owner's decision 18 in #55): every test pipeline here stays at or under 30 minutes.
-  it("cap every job of every workflow at 30 minutes; a job that calls a workflow is capped by that workflow's jobs", () => {
+  it("cap every job of every workflow at 30 minutes, those of the release and the pre-release at 15", () => {
     let n = 0;
     for (const f of files) {
       const t = text(f);
@@ -674,7 +537,6 @@ describe("the workflows", () => {
       expect(ids.length, `${f} has jobs`).toBeGreaterThan(0);
       for (const id of ids) {
         const j = job(t, id);
-        if (/^ {4}uses: \.\/\.github\/workflows\/[\w-]+\.yml$/mu.test(j)) continue;
         const m = /^ {4}timeout-minutes: (\d+)$/mu.exec(j);
         expect(m, `${f} ${id} has timeout-minutes`).not.toBeNull();
         // the release's jobs at the owner's 15 minutes per job (release run 47804545479: a 25-minute shard)
@@ -698,6 +560,162 @@ describe("the workflows", () => {
     const doc = read("docs/RELEASING.md");
     expect(doc, "GitHub refuses an Integration bypass actor on a user-owned repository (422)").not.toMatch(/"actor_type": "Integration"/u);
     expect(doc).toContain('{ "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }');
+  });
+});
+
+/** Every promise of the sharded unit suite and of the tree that spares it, against ci.yml's text; [] when all hold. */
+function unitFaults(ci: string): string[] {
+  const out: string[] = [];
+  const release = "chore: release 1.2.3 (#1)";
+  for (const [event, message, same] of [["pull_request", "", ""], ["push", release, "false"], ["push", release, ""], ["push", release, "true"]] as const) {
+    const ctx = { "github.event_name": event, "github.event.head_commit.message": message, "needs.changes.outputs.code": "true", "needs.tree.outputs.same": same };
+    const shards = Boolean(evalExpr(condOf(ci, "unit-shards"), ctx));
+    if (shards !== (same !== "true")) out.push(`the shards run=${String(shards)} on ${event} same='${same}'`);
+    if (!evalExpr(condOf(ci, "unit"), ctx)) out.push(`the fan-in does not run on ${event} same='${same}'`);
+    if (Boolean(evalExpr(condOf(ci, "tree"), ctx)) !== (event === "push")) out.push(`the tree job runs on ${event}, or not on a release's merge`);
+  }
+  if (!condOf(ci, "unit").startsWith("always() && ")) out.push("the required fan-in can be skipped on a cancelled run");
+  if (!job(ci, "unit").includes("    name: Unit tests\n    needs: [changes, tree, unit-shards]\n")) out.push("the fan-in is not Unit tests over the shards");
+  const shards = job(ci, "unit-shards");
+  if (!shards.includes("      fail-fast: false\n      matrix:\n        shard: [1, 2, 3, 4]\n") || !shards.includes('npm run coverage -- --shard="$SHARD/4" ')) out.push("the matrix is not the four shards of --shard k/4");
+  if (!job(ci, "tree").includes('        run: scripts/same-tree.sh "$GITHUB_SHA" ci.yml coverage\n')) out.push("the tree job does not ask same-tree.sh about ci.yml and its coverage");
+  const script = stepScript(ci, "Every shard finished green, or the same tree is tested already");
+  for (const [event, SHARDS, TREE, SAME, want] of [
+    ["pull_request", "success", "skipped", "", "merge=true"],
+    ["push", "success", "success", "false", "merge=true"],
+    ["push", "skipped", "success", "true", "merge=false"],
+    ["pull_request", "skipped", "skipped", "", ""],
+    ["pull_request", "cancelled", "skipped", "", ""],
+    ["pull_request", "failure", "skipped", "", ""],
+    ["pull_request", "skipped", "success", "true", ""],
+    ["push", "skipped", "success", "false", ""],
+    ["push", "skipped", "failure", "true", ""],
+    ["push", "failure", "success", "true", ""],
+    ["push", "cancelled", "success", "true", ""],
+  ] as const) {
+    const r = runStep(script, { GITHUB_EVENT_NAME: event, SHARDS, TREE, SAME });
+    if ((r.status === 0) !== (want !== "") || r.out.trim() !== want) out.push(`the fan-in answers ${String(r.status)} '${r.out.trim()}' on ${event} ${SHARDS} ${TREE} ${SAME}`);
+  }
+  const asked = /for k in ([\d ]+); do/u.exec(stepScript(ci, "Four parts, one report"))?.[1]?.split(" ") ?? [];
+  for (const k of ["1", "2", "3", "4"]) if (!asked.includes(k)) out.push(`the merge does not ask for the report of shard ${k}`);
+  return out;
+}
+
+/** Every promise of pre-release.yml's fan-in, by running its step; [] when all hold. */
+function fanInFaults(pre: string): string[] {
+  const out: string[] = [];
+  const fan = job(pre, "pre-release");
+  const ids = [...(pre.split("\njobs:\n")[1] ?? "").matchAll(/^ {2}([a-z0-9-]+):\n/gmu)].map((m) => m[1] ?? "").filter((id) => id !== "pre-release");
+  if (ids.length !== 6) out.push(`${String(ids.length)} jobs read, not six`);
+  const needs = (/^ {4}needs: \[(.+)\]$/mu.exec(fan)?.[1] ?? "").split(", ");
+  for (const id of ids) {
+    if (!needs.includes(id)) out.push(`the fan-in does not need ${id}`);
+    if (!fan.includes(`: \${{ needs.${id}.result }}\n`)) out.push(`the fan-in does not read ${id}`);
+    if (jobIf(job(pre, id)) !== "") out.push(`${id} is conditional`);
+  }
+  if (jobIf(fan) !== "always()") out.push("the fan-in does not run on every end of the others");
+  if (!fan.startsWith("    name: Pre-release\n")) out.push("the fan-in is not the job pre-release-passed.sh asks for");
+  const names = [...fan.matchAll(/^ {10}([A-Z_]+): /gmu)].map((m) => m[1] ?? "");
+  const green = Object.fromEntries(names.map((n) => [n, "success"]));
+  const script = stepScript(pre, "Every check finished green");
+  if (runStep(script, green).status !== 0) out.push("the fan-in is red on successes alone");
+  for (const n of names) for (const bad of ["skipped", "cancelled", "failure", ""]) if (runStep(script, { ...green, [n]: bad }).status === 0) out.push(`the fan-in passes with ${n} ${bad}`);
+  return out;
+}
+
+/** Runs a script with a stand-in gh that answers by the start of the path (the --jq is not applied); an unlisted path is a failed read. */
+function withGh(script: string, args: string[], answers: Record<string, string>): { out: string; status: number; err: string; asked: string } {
+  const dir = mkdtempSync(join(tmpdir(), "wf-gh-"));
+  try {
+    const cases = Object.entries(answers).sort((a, b) => b[0].length - a[0].length).map(([k, v]) => `  *"repos/o/r/${k}"*) printf '%s\\n' '${v}' ;;`);
+    writeFileSync(join(dir, "gh"), `#!/usr/bin/env bash\necho "$*" >> "${dir}/asked"\ncase "$*" in\n${cases.join("\n")}\n  *) exit 1 ;;\nesac\n`, { mode: 0o755 });
+    writeFileSync(join(dir, "out"), "");
+    writeFileSync(join(dir, "asked"), "");
+    const r = spawnSync(join(REPO, "scripts", script), args, { env: { PATH: process.env["PATH"] ?? "", GH_REPO: "o/r", GH_BIN: join(dir, "gh"), GITHUB_OUTPUT: join(dir, "out") }, encoding: "utf8" });
+    return { out: readFileSync(join(dir, "out"), "utf8").trim(), status: r.status ?? -1, err: r.stderr, asked: readFileSync(join(dir, "asked"), "utf8") };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const [A40, B40, C40] = ["a", "b", "c"].map((c) => c.repeat(40)) as [string, string, string];
+const without = (o: Record<string, string>, k: string): Record<string, string> => Object.fromEntries(Object.entries(o).filter(([x]) => x !== k));
+
+describe("scripts/same-tree.sh", () => {
+  const JOBS = "skipped Tree tested already\nsuccess Lint\nsuccess Unit tests";
+  const ok: Record<string, string> = {
+    [`commits/${A40}/pulls`]: B40,
+    [`git/commits/${A40}`]: C40,
+    [`git/commits/${B40}`]: C40,
+    "actions/workflows/ci.yml/runs": "7 completed success",
+    "actions/runs/7/jobs": JOBS,
+    "actions/runs/7/artifacts": "coverage",
+  };
+  const args = [A40, "ci.yml", "coverage"];
+  it("says true, and names the run, when the head has exactly the same tree and every job of its run passed", () => {
+    expect(withGh("same-tree.sh", args, ok)).toMatchObject({ out: "run=7\nsame=true", status: 0 });
+  });
+  it.each<[string, Record<string, string>]>([
+    ["another tree", { ...ok, [`git/commits/${B40}`]: "d".repeat(40) }],
+    ["no pull request", { ...ok, [`commits/${A40}/pulls`]: "" }],
+    ["two pull requests", { ...ok, [`commits/${A40}/pulls`]: `${B40}\n${B40}` }],
+    ["a failed run", { ...ok, "actions/workflows/ci.yml/runs": "7 completed failure" }],
+    ["a run still going", { ...ok, "actions/workflows/ci.yml/runs": "7 in_progress null" }],
+    ["no run", { ...ok, "actions/workflows/ci.yml/runs": "null null null" }],
+    ["a skipped job in a green run", { ...ok, "actions/runs/7/jobs": `${JOBS}\nskipped Unit tests shard` }],
+    ["a cancelled job", { ...ok, "actions/runs/7/jobs": `${JOBS}\ncancelled Lint` }],
+    ["a run without jobs", { ...ok, "actions/runs/7/jobs": "" }],
+    ["an expired coverage report", { ...ok, "actions/runs/7/artifacts": "" }],
+    ["nothing readable", {}],
+    ["an unreadable tree", without(ok, `git/commits/${A40}`)],
+    ["unreadable runs", without(ok, "actions/workflows/ci.yml/runs")],
+    ["unreadable jobs", without(ok, "actions/runs/7/jobs")],
+    ["unreadable artifacts", without(ok, "actions/runs/7/artifacts")],
+  ])("says false on %s, so the shards run", (_n, answers) => {
+    expect(withGh("same-tree.sh", args, answers)).toMatchObject({ out: "same=false", status: 0 });
+  });
+  it("refuses a call without a commit, a workflow or an artifact", () => {
+    for (const bad of [["main", "ci.yml", "coverage"], [A40, "../ci", "coverage"], [A40, "ci.yml"]]) expect(withGh("same-tree.sh", bad, ok).status).toBe(2);
+  });
+});
+
+describe("scripts/pre-release-passed.sh", () => {
+  const JOBS = "success Web browser suite shard (1)\nsuccess DAST (OWASP ZAP against the container)\nsuccess Pre-release";
+  const RUNS = "actions/workflows/pre-release.yml/runs";
+  const ok: Record<string, string> = { [`git/commits/${A40}`]: C40, [RUNS]: "9 completed success", "actions/runs/9/jobs": JOBS };
+  const judge = (answers: Record<string, string>): number => withGh("pre-release-passed.sh", [A40], answers).status;
+
+  it("passes on a green dispatched run of exactly that tree, asked for by its tree", () => {
+    const r = withGh("pre-release-passed.sh", [A40], ok);
+    expect(r.status, r.err).toBe(0);
+    for (const s of ["event=workflow_dispatch", `.head_commit.tree_id == "${C40}"`, '.head_repository.full_name == "o/r"', "sort_by(.created_at) | last"]) expect(r.asked).toContain(s);
+  });
+
+  it("refuses a missing run and says what to run", () => {
+    const r = withGh("pre-release-passed.sh", [A40], { ...ok, [RUNS]: "" });
+    expect(r.status).toBe(1);
+    expect(r.err).toContain("gh workflow run pre-release.yml --ref");
+  });
+
+  it("refuses a run that is red, cancelled or not finished, and one with a job that is not a success", () => {
+    for (const bad of ["completed failure", "completed cancelled", "completed skipped", "completed timed_out", "in_progress null", "queued null"]) expect(judge({ ...ok, [RUNS]: `9 ${bad}` }), bad).toBe(1);
+    for (const bad of ["skipped", "cancelled", "failure", "null"]) for (const name of ["Web visual", "Pre-release"]) expect(judge({ ...ok, "actions/runs/9/jobs": `${JOBS}\n${bad} ${name}` }), `${bad} ${name}`).toBe(1);
+    expect(judge({ ...ok, "actions/runs/9/jobs": "success Web browser suite shard (1)" }), "no fan-in").toBe(1);
+    expect(judge({ ...ok, "actions/runs/9/jobs": "" }), "no job").toBe(1);
+  });
+
+  it("cannot judge (exit 2) what it cannot read, and never passes it", () => {
+    for (const k of Object.keys(ok)) expect(judge(without(ok, k)), k).toBe(2);
+    expect(judge({ ...ok, [`git/commits/${A40}`]: "null" })).toBe(2);
+    expect(withGh("pre-release-passed.sh", ["v1.2.3"], ok).status).toBe(2);
+  });
+
+  it("the filter it asks with keeps the newest run of this tree in this repository, a red one too", () => {
+    const run = (id: number, tree: string, day: number, conclusion: string, repo = "o/r"): unknown => ({ id, status: "completed", conclusion, created_at: `2026-01-0${String(day)}T00:00:00Z`, head_repository: { full_name: repo }, head_commit: { tree_id: tree } });
+    const asked = withGh("pre-release-passed.sh", [A40], ok).asked.split("\n").find((l) => l.includes(RUNS)) ?? "";
+    const filter = asked.split(" --jq ")[1] ?? "";
+    const pick = (...runs: unknown[]): string => execFileSync("jq", ["-r", filter], { input: JSON.stringify({ workflow_runs: runs }), encoding: "utf8" }).trim();
+    expect(pick(run(1, C40, 1, "success"), run(2, C40, 2, "failure"), run(3, B40, 3, "success"), run(4, C40, 4, "success", "x/r"))).toBe("2 completed failure");
+    expect(pick(run(3, B40, 3, "success"))).toBe("");
   });
 });
 

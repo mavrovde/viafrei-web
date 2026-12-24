@@ -90,7 +90,8 @@ with a message naming the variable.
 
 The image is `ghcr.io/mavrovde/viafrei-web:X.Y.Z`.
 
-- It is built for amd64 and arm64.
+- It is built for linux/amd64 only (older releases also carry linux/arm64); on an ARM machine pull and run it with
+  `--platform linux/amd64`.
 - It is signed with cosign (keyless), with SLSA provenance and an SPDX SBOM.
 - It is released only from a confirmed `vX.Y.Z` tag. There are no edge or sha tags (see
   [docs/RELEASING.md](docs/RELEASING.md)).

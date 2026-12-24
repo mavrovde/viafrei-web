@@ -11,6 +11,7 @@
 #                                             (its own `export-migrations`), unless already taken from it
 #   bash scripts/pinned-database.sh status    print the reference .pinned/database was taken from, or exit 1
 #
+# The release is built for linux/amd64 alone, so it is asked for by name: an ARM laptop runs it emulated.
 # Idempotent: a tree already taken from the pinned reference is kept.
 # exit: 0 ok · 1 not installed / installed from another reference · 2 could not run · 64 usage
 set -uo pipefail
@@ -37,7 +38,7 @@ if [ -f "$OUT/.ref" ] && [ "$(cat "$OUT/.ref")" = "$REF" ]; then
 fi
 command -v docker > /dev/null || refuse "no docker on PATH"
 rm -rf "$OUT"; mkdir -p "$OUT"
-docker run --rm --network none "$REF" export-migrations | tar -x -C "$OUT" || refuse "could not export the migrations of $REF"
+docker run --rm --platform linux/amd64 --network none "$REF" export-migrations | tar -x -C "$OUT" || refuse "could not export the migrations of $REF"
 [ -n "$(find "$OUT/db/baseline" -name '*_baseline.sql' 2> /dev/null)" ] || refuse "$REF exported no baseline"
 printf '%s' "$REF" > "$OUT/.ref"
 echo "✓ pinned-database: .pinned/database holds the migrations of $REF"

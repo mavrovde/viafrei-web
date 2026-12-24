@@ -1,4 +1,5 @@
 import { defineConfig } from "vitest/config";
+import { UnitSequencer } from "./test/unit-sequencer.js";
 
 /**
  * The unit suite of the site shell and the design building blocks (viafrei-web#2;
@@ -34,6 +35,8 @@ export default defineConfig({
     setupFiles: ["./test/offline-setup.ts", "./packages/web/test/api-env-setup.ts"],
     testTimeout: 20_000,
     hookTimeout: 30_000,
+    // `--shard k/n` cut by each file's measured seconds, not by the hash of its path (ci.yml's four unit jobs)
+    sequence: { sequencer: UnitSequencer },
     // This repository's own code only: the pinned viafrei-app under .pinned/ is private compiled code,
     // and a coverage report is uploaded (an artifact, the SonarCloud analysis) from a public repository.
     // `include` names what sonar.sources names (packages, scripts): a source the report leaves out is
@@ -46,7 +49,7 @@ export default defineConfig({
       // a test's goldens and a fixture folder's NOTICE are data, not sources: read as code they only fail to parse.
       // So is every file there that is no script or module (a shell script, a page template, a table, a note, an
       // image): V8 counts none of them, and each one only failed to parse and was left out with an error
-      exclude: [".pinned/**", "**/node_modules/**", "**/dist/**", "**/build/**", "**/*.test.ts", "**/*.e2e.ts", "**/__golden__/**", "**/fixtures/**/NOTICE", "**/*.{sh,astro,svelte,md,txt,tsv,csv,json,html,css,svg,png,webp,ico,allow,map,tsbuildinfo}", "**/.gitignore"],
+      exclude: [".pinned/**", "**/node_modules/**", "**/dist/**", "**/build/**", "**/*.test.ts", "**/*.e2e.ts", "**/__golden__/**", "**/fixtures/**/NOTICE", "**/*.{sh,astro,svelte,md,txt,tsv,csv,json,html,css,svg,png,webp,ico,allow,map,tsbuildinfo,go,mod,sum}", "**/.gitignore"],
     },
   },
 });

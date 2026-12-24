@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { CSP_NO_SCRIPT, GTAG_ORIGIN, contentSecurityPolicy, newNonce, noScriptPolicy, withNonce } from "../src/security/csp.js";
+import { challengePolicy } from "../src/overload/challenge.js";
+import { CSP_NO_SCRIPT, GTAG_ORIGIN, SECURITY_HEADERS, contentSecurityPolicy, newNonce, noScriptPolicy, securedRedirect, withNonce } from "../src/security/csp.js";
 
 /**
  * The two CSP cases of #375 A6 as pure functions — the browser half (zero
@@ -64,6 +65,29 @@ describe("contentSecurityPolicy (src/security/csp.ts)", () => {
     expect(csp).not.toMatch(/script-src[^;]*'self'/);
     expect(csp).not.toContain("unsafe-inline");
     expect(csp).toContain("frame-ancestors 'none'");
+  });
+
+  // The DAST scan reads these from the running container once per release (pre-release.yml); a pull request reads them here.
+  it("every policy the site can send refuses framing, a foreign base and every source it does not name", () => {
+    const policies: Record<string, string> = { redirect: CSP_NO_SCRIPT, challenge: challengePolicy(nonce) };
+    for (const tag of [undefined, "G-0"]) {
+      for (const script of [false, true]) policies[`page, tag ${String(tag)}, script ${String(script)}`] = contentSecurityPolicy(nonce, tag, script);
+    }
+    for (const [what, csp] of Object.entries(policies)) {
+      for (const d of ["default-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"]) expect(csp.split(";").map((s) => s.trim()), what).toContain(d);
+    }
+  });
+
+  it("the headers beside the policy, on a redirect too", () => {
+    expect(SECURITY_HEADERS).toEqual({
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
+      "Cross-Origin-Opener-Policy": "same-origin",
+    });
+    const r = securedRedirect(new Response(null, { status: 302, headers: { location: "/de" } }));
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) expect(r.headers.get(k), k).toBe(v);
+    expect(r.headers.get("content-security-policy")).toBe(CSP_NO_SCRIPT);
   });
 
   it("mirrors the digest's policy: same Google origins, same hardening directives", () => {

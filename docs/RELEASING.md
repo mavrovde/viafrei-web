@@ -11,16 +11,18 @@ to npm: `@viafrei/web` and `@viafrei/design` are private workspaces.
 ```text
 a Conventional Commit lands on main
   -> release-please keeps a release pull request open: package.json's version, CHANGELOG.md
-merge of the release pull request into main
+the release pull request is finished: its lastmod map is committed (below)
+  -> gh workflow run pre-release.yml --ref <its branch>: the browser suite in nine shards, page weight,
+     latency, Lighthouse, the visual comparison, the DAST scan, the catalogue mutants (about 8 minutes)
+merge of the release pull request into main, once that run is green
   -> CI and Security succeed on that commit (the newest run of each, a push to main), and every
      required job of each ran and passed: a run of skipped jobs concludes success too, so the run
      alone is not evidence (scripts/ci-gate.sh reads its jobs)
+  -> the pre-release run passed on exactly this commit's tree (scripts/pre-release-passed.sh)
   -> a draft GitHub release, then the annotated tag vX.Y.Z on that commit
-     (CI and Security checked again first; an existing tag is refused, never moved)
+     (all of it checked first; an existing tag is refused, never moved)
   -> release.yml, started on that tag:
-     gate -> the browser jobs, side by side, each at most 15 minutes: the browser suite in six
-             file shards, and the judgements (page weight, Lighthouse, latency, visual); `Web` gathers them
-     -> build linux/amd64 + linux/arm64 -> checks of the image -> push by digest
+     gate (the same checks again) -> build linux/amd64 -> checks of the image -> push by digest
      -> cosign sign (keyless) -> SLSA build provenance -> SPDX SBOM
      -> verify (pull, cosign verify, both attestations against the tag's commit, boot, /healthz)
      -> only then :X.Y.Z, :X.Y (newest patch of its minor) and :latest (newest tag)
@@ -32,12 +34,20 @@ There is no `edge` image, no image for a branch, a commit or a pull request, and
 A tag whose commit is not on `main`, whose version is not `package.json`'s, that has a suffix
 (`-rc.1`) or that is lightweight publishes nothing.
 
-The browser suite runs here and nowhere else in CI: once per release, as release.yml's `Web` job,
-between the gate and the publish, and `publish` needs it, so a failing page stops the signed image
-before anything is built. No pull request and no push to `main` runs it; it is run locally, in the
-Playwright container, before the push. To run it by hand on a branch:
-`gh workflow run release.yml --ref <branch>` runs the `Web` job alone on that branch's commit and
-publishes nothing (the gate skips every release check, and `publish` does not run).
+### A tree is tested once
+
+The merge of an up-to-date branch has exactly the branch's tree, so what passed there is not run again:
+
+- **The pre-release run** (`pre-release.yml`) counts for the tag of exactly its tree. The lookup reads the tree of
+  the release commit and the newest dispatched run on that tree: it must have concluded success, with every job of it
+  a success. No run, a red, cancelled or unfinished one, or one on a tree that differs in a single byte refuses the
+  release, first before the tag is made, then again before anything is built. A commit on the release branch after the
+  run (a new lastmod map, a rewritten changelog) needs a new run.
+- **The unit shards** are spared on the release's merge when the pull request's CI run passed on the same tree
+  (`scripts/same-tree.sh`, the job `Tree tested already`). Every required job still runs, and what cannot be told
+  runs the shards.
+
+The images are built for `linux/amd64` alone. Older releases also carry `linux/arm64`; what is published stays.
 
 ### The checks of the image (release.yml, before the push)
 
@@ -55,7 +65,7 @@ VFGEO1 file with no network, `/de` with no API reachable, the CSP header and a 4
 
 | artefact | where |
 |---|---|
-| the image | `ghcr.io/mavrovde/viafrei-web:X.Y.Z` (and `:X.Y`, `:latest`), multi-arch |
+| the image | `ghcr.io/mavrovde/viafrei-web:X.Y.Z` (and `:X.Y`, `:latest`), linux/amd64 |
 | the signature | cosign keyless, identity `release.yml@refs/tags/vX.Y.Z` of this repository |
 | provenance | `actions/attest-build-provenance`, pushed to the registry |
 | SBOM | SPDX JSON from `anchore/sbom-action`, attested |
@@ -93,18 +103,11 @@ A version tag is never reused, moved or deleted:
 - **The tag job failed before the tag existed:** fix the cause, `gh run rerun <run-id> --failed`.
 - **The tag job failed after the tag existed:** `gh workflow run release.yml --ref vX.Y.Z`, then
   `gh workflow run release-please.yml --ref main` for the next release pull request.
-- **The `Web` job failed:** nothing was built or published. A flaky run: `gh run rerun <run-id>
-  --failed`. A real fault is a fault in the tagged commit (below).
-- **The `Snyk` job failed:** nothing was built or published. An outage (the CLI download or
-  Snyk's service): `gh run rerun <run-id> --failed`. A high or critical advisory: fix it on `main`
-  and release a new patch. Snyk's free plan has a monthly test quota and `--all-projects` spends
-  one test per project; an exhausted quota fails this job like an advisory.
-- **Snyk itself cannot run for a while (an expired `SNYK_TOKEN`):** the repository variable
-  `SNYK_DISABLED` set to `true` switches Snyk off for every run, weekly and per release, until it
-  is unset. The Snyk job is skipped, the release publishes on that skip alone,
-  and the run's warning and the release page say Snyk was skipped by the switch; a Snyk job that
-  runs and fails still stops the release. For one release only, the `skip_snyk` dispatch input
-  does the same.
+- **The tag job or the gate found no green pre-release run on the tree:** nothing was tagged or built. Run
+  `gh workflow run pre-release.yml --ref main` while `main` still stands at the release commit (else push a branch at
+  that commit and name it), wait until it is green, then `gh run rerun <run-id> --failed`.
+- **A pre-release job failed:** a flaky one: `gh run rerun <run-id> --failed`; the run is judged by its last attempt.
+  A real fault is fixed on the release branch or on `main`, before anything is merged or tagged.
 - **The fault is in the tagged commit:** fix it on `main` and release a new patch.
   The fix opens the next release pull request only when its type releases (Version rules): a
   `test:` or `chore:` fix alone (re-recorded visual baselines, say) releases nothing, so the patch
@@ -129,26 +132,24 @@ Everything is verified locally before the single push, and nothing is pushed to 
 
 | workflow | triggers | what runs |
 |---|---|---|
-| CI | `pull_request` and `push` to `main`; `workflow_dispatch` | first the `Changes` job (`scripts/changes.sh`): when every changed file is prose, every other job is skipped. Otherwise, on a pull request every job; on `main` only `Lint`, unless the commit is a release's merge (`chore: release X.Y.Z`), which runs every job. The i18n mutations only on a dispatch or a minor's release pull request (`X.Y.0`). No browser check: that is Release's `Web` job |
-| Security | the same | the same `Changes` job; on `main` only `Dependency licences`, unless it is a release's merge |
+| CI | `pull_request` and `push` to `main`; `workflow_dispatch` | first the `Changes` job (`scripts/changes.sh`): when every changed file is prose, every other job is skipped. Otherwise every job, the unit tests in four shards; on `main` only for a release's merge (`chore: release X.Y.Z`), its unit shards spared when the same tree is tested. No browser check: that is Pre-release |
+| Security | the same | the same `Changes` job, then CodeQL, the licences, gitleaks; dependency review on a pull request; on `main` only for a release's merge |
+| Pre-release | `workflow_dispatch` on a branch; a pull request that changes the workflow itself | the browser suite (nine shards), page weight, latency, Lighthouse, visual (two shards), DAST, the catalogue mutants. Nothing published |
 | Release Please | `workflow_run` of CI and Security on `main`, `workflow_dispatch` | the release pull request, the draft, the tag |
-| Release | `push` of a `v*` tag, `workflow_dispatch` on a tag or a branch | on a tag: the gate, the `Web` job (the browser suite, page weight, Lighthouse, latency, visual), then Snyk and the publish. On a branch: the `Web` job alone, nothing published |
-| Scorecard | `workflow_dispatch` only | |
-| Snyk | `schedule` weekly on `main`, `workflow_dispatch` on `main`, `workflow_call` from Release | Snyk over the dependencies, SARIF to code scanning |
+| Release | `push` of a `v*` tag, `workflow_dispatch` on a tag | the gate, the publish, the verification, the tags, the release page |
 
 Lighthouse sometimes returns a run without a performance score (`NO_NAVSTART`: its trace lacks the start of
 the navigation). That is a fault of the tool, on changing pages. Of eight release runs read on 2026-12-22, six
 had it, 1 to 5 times among at least 35 audits, and one of them failed for it. `scripts/lighthouse.ts` repeats an
-incomplete audit, twice a page at the most; a third on one page ends the `Web judged` job with "could not check".
+incomplete audit, twice a page at the most; a third on one page ends the `Web judged (Lighthouse)` job with "could not check".
 Then run that one job again. The number of audits a page is not lowered.
 
-One workflow has a `schedule`: Snyk, weekly on `main` (Mondays 05:17 UTC). It runs again in
-every release before the image is published, and never on a pull request or a push. CI and Security cancel a pull request's older run
+No workflow has a `schedule`. CI and Security cancel a pull request's older run
 (`cancel-in-progress`). Dependabot opens its pull requests monthly.
 
 The push to `main` stays because the release gate (`scripts/ci-gate.ts`) requires CI and Security
 to have concluded success on the release's own merge commit, and Release Please starts from their
-completion; on any other merge they run `Lint` and `Dependency licences` alone.
+completion; on any other merge they run the `Changes` job alone, because the pull request passed on the same tree.
 
 ## Branch protection and required checks
 
@@ -157,31 +158,30 @@ completion; on any other merge they run `Lint` and `Dependency licences` alone.
 required by name:
 
 <!-- required-checks:begin -->
-- `Changes (code, or prose only)` (in both CI and Security: a broken one must not let a pull request merge untested)
+- `Changes in CI (code, or prose only)` (a broken one skips the jobs after it, and a skipped check passes)
+- `Changes in Security (code, or prose only)` (the same)
 - `Lint`
-- `Unit tests`
+- `Unit tests` (the fan-in of the four shards)
 - `Site gates`
-- `Catalogue parity mutants` (the fan-in of the four shards; skipped, so passing, except on a minor's release pull request or a dispatch)
 - `Image (build, scan, smoke)`
 - `Stack (the shell against the pinned releases)`
 - `CodeQL (TypeScript)`
 - `Dependency review`
 - `Dependency licences`
 - `Secrets in history (gitleaks)`
-- `DAST (OWASP ZAP against the container)`
 <!-- required-checks:end -->
 
-`test/workflows.test.ts` holds this list to the jobs that exist. `Web (the site shell, built and
-judged)` is not a required check: it is a job of `release.yml`, which runs on a tag, so no pull
-request ever reports it, and a required check that never reports would block every merge.
+`test/workflows.test.ts` holds this list to the jobs that exist. The jobs of `pre-release.yml` are not required checks:
+no pull request reports them, and a required check that never reports would block every merge. They are required by the
+release itself (`scripts/pre-release-passed.sh`).
 
 A pull request that changes prose only (`*.md`, `docs/`, LICENSE, CODEOWNERS, the issue and pull
 request templates) runs the `Changes` job and skips every other job; a skipped job satisfies its
 required check, so it merges like any other. A prose file a test reads (`TESTED_PROSE` in
 `scripts/changes.sh`, held to the tests by `test/workflows.test.ts`) counts as code. When
 `changes.sh` cannot read the diff it answers "code", so an error runs the jobs rather than skipping
-them. `SonarCloud analysis` and `Scorecard analysis` run and report but are not required: each depends on an
-outside service whose outage must not block a merge.
+them. `SonarCloud analysis` runs and reports but is not required: it depends on an outside service whose outage must
+not block a merge.
 
 ### Tag rulesets (applied once by a repository admin; no workflow applies them)
 
@@ -228,8 +228,7 @@ updates or deletes one.
   read only Dependabot secrets). A missing token fails the job by name (`GHCR_READ_TOKEN must be
   set`) before anything is pulled. `viafrei-database` and `viafrei-api` are public. Release.yml
   pushes and reads this repository's own image, and for that `GITHUB_TOKEN` is right.
-- **Secrets:** `GHCR_READ_TOKEN` and `SONAR_TOKEN`, each also as a Dependabot secret, and
-  `SNYK_TOKEN` as an Actions secret only (Snyk never runs on a pull request).
+- **Secrets:** `GHCR_READ_TOKEN` and `SONAR_TOKEN`, each also as a Dependabot secret.
   A missing token fails its job with a message naming the secret; it never passes as a skip.
 - **SonarCloud:** project `mavrovde_viafrei-web` in organisation `mavrovde`, automatic analysis off.
 - **The rulesets above, and branch protection with the required checks.**
@@ -247,6 +246,7 @@ is regenerated last, just before the release pull request is merged:
 gh pr checkout <the release pull request>   # its branch starts release-please--
 npx tsx packages/web/scripts/lastmod.ts
 git commit -am "chore(release): lastmod" && git push
+gh workflow run pre-release.yml --ref <that branch>   # last: a later commit needs a new run
 ```
 
 ## The pins (`images.pin`)
@@ -275,13 +275,12 @@ never `latest`, `edge` or a bare tag: `pins.sh lint` refuses each.
 
 The visual test compares screenshots against `packages/web/e2e/__screenshots__/linux/`. They are
 recorded on Linux only, in the amd64 Playwright container (on a laptop, never install a browser),
-and release.yml's `Web` job compares against them. To re-record after an intended change:
+and `pre-release.yml` compares against them. To re-record after an intended change:
 
 ```bash
 npm run pinned
 bash scripts/visual-container.sh --update   # writes packages/web/e2e/__screenshots__/linux/
 ```
 
-and commit the changed PNGs in the same pull request as the change, saying why each moved. The comparison runs in CI once per release, in release.yml's `Web` job, and on a dispatch of
-release.yml on a branch; a dispatched run (release-please starts every release that way) uploads
+and commit the changed PNGs in the same pull request as the change, saying why each moved. The comparison runs in CI once per release, in `pre-release.yml`, and on a dispatch of it on any branch; the run uploads
 the screenshots it took when the comparison fails.

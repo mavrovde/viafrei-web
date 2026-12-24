@@ -12,16 +12,9 @@
 # On a tag github.ref is refs/tags/vX.Y.Z and github.sha is the tag's commit,
 # so the signing identity is release.yml on a version tag whatever started it.
 #
-# The one run that is not a release: a maintainer's dispatch on a BRANCH
-# (gh workflow run release.yml --ref <branch>) runs the browser job (web, below)
-# alone, on that branch's commit, and publishes nothing; the gate checks out
-# nothing for it, and publish never runs. It has a concurrency group of its
-# own, so it never replaces a release waiting in the `release` group.
-#
 # A tag publishes only when every one of these holds, checked before anything
 # is built:
-#   - the run is on refs/tags/<the tag> (a dispatch on a branch publishes
-#     nothing: it runs the browser job alone);
+#   - the run is on refs/tags/<the tag> (a dispatch on a branch is refused);
 #   - it is an annotated tag vX.Y.Z with no suffix (on a tag push an rc or any
 #     other tag ends here, green, having published nothing; a dispatch on one
 #     is an error);
@@ -33,6 +26,10 @@
 #   - CI and Security concluded success on that commit, from a push to main
 #     of this repository, and every required job of each ran and passed
 #     (scripts/ci-gate.sh: a run of skipped jobs concludes success too);
+#   - the pre-release run (pre-release.yml: the browser suite, page weight,
+#     Lighthouse, latency, visual, DAST, the catalogue mutants) passed on
+#     exactly the tagged commit's tree (scripts/pre-release-passed.sh). It is
+#     looked up, not run again: a tree is tested once;
 #   - the tag has no published release page yet (a draft is expected).
 # Before the push: :X.Y.Z must not exist yet (a release is never rebuilt or
 # re-tagged; scripts/ghcr-not-released.sh), the image built from the tag must
@@ -45,16 +42,7 @@
 # the file the deployment's probes and smoke read.)
 #
 # Then, in this order, so a failure at any step leaves no tag behind:
-#   0. web: the browser job on the gate's commit: the site built, the browser
-#      suite (npm run web:e2e), the page-weight budget, Lighthouse, latency and
-#      the visual comparison against the Linux baselines. This is the only run
-#      of the browser suite in CI: no pull request or push runs it. A failure
-#      stops the release before anything is built, because publish needs it
-#      (as viafrei-database's publish needs its mutation check);
-#      snyk: Snyk over the dependencies of the same commit (snyk.yml, called);
-#      a high or critical advisory stops the release before anything is built;
-#      skipped only by the skip_snyk input or the SNYK_DISABLED switch (below);
-#   1. publish: linux/amd64 + linux/arm64 pushed BY DIGEST only (no tag),
+#   1. publish: linux/amd64 pushed BY DIGEST only (no tag),
 #      signed keyless with cosign, SLSA build provenance and an SPDX SBOM
 #      attested;
 #   2. verify: the digest is pulled, its signature verified against this
@@ -72,8 +60,7 @@
 #      is published.
 #
 # One release at a time: every run on a tag shares the single concurrency
-# group `release`, whatever the tag (a browser-only dispatch on a branch has a
-# group of its own). A running release is never cancelled; a run
+# group `release`, whatever the tag. A running release is never cancelled; a run
 # still pending behind it is replaced by a newer pending one (GitHub keeps one
 # pending run per group), which cancels it before it has done anything.
 name: Release
@@ -83,28 +70,15 @@ on:
     tags: ["v*"]
   # Started ON the tag (gh workflow run release.yml --ref vX.Y.Z): by
   # release-please.yml once it has created the tag, or by a maintainer to retry.
-  # On a branch (--ref <branch>): the browser job alone, nothing published.
-  # skip_snyk: only by a maintainer's dispatch on a tag, on the owner's word for that one release, when Snyk
-  # itself cannot run (an expired token, an outage); off by default, and a push or Release Please's dispatch
-  # never sets it. The run then says so in a warning, and every other gate still holds.
-  # SNYK_DISABLED: the repository variable that switches Snyk off for every run while it is 'true'
-  # (owner 2026-12-10, SNYK_TOKEN expired): the snyk job is skipped, publish proceeds on that skip
-  # alone, and the run's warning and the release page name the switch. A FAILED Snyk still blocks.
   workflow_dispatch:
-    inputs:
-      skip_snyk:
-        description: "Publish without the Snyk job (owner's one-time decision; Snyk itself unavailable)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 # One release at a time, whatever the tag; a running release is never
-# cancelled, a pending one can be replaced by a newer pending one. A browser-only
-# dispatch on a branch queues in a group of its own, never in `release`.
+# cancelled, a pending one can be replaced by a newer pending one.
 concurrency:
-  group: ${{ github.ref_type == 'branch' && format('browser-{0}', github.ref) || 'release' }}
+  group: release
   cancel-in-progress: false
 
 env:
@@ -122,7 +96,6 @@ jobs:
       contents: read
       actions: read # the workflow runs on the tagged commit (scripts/ci-gate.ts)
     outputs:
-      browser: ${{ steps.on.outputs.browser }}
       publish: ${{ steps.tag.outputs.publish }}
       version: ${{ steps.tag.outputs.version }}
       minor: ${{ steps.tag.outputs.minor }}
@@ -131,27 +104,17 @@ jobs:
       highest_in_minor: ${{ steps.tag.outputs.highest_in_minor }}
     steps:
       # First, before anything is checked out: whatever started it, a release
-      # runs on its tag, so github.sha is the tag's commit. A dispatch on a
-      # branch is the browser job alone: browser=true, and publish stays unset.
-      - name: The run is on its tag (or is a browser-only dispatch on a branch)
-        id: on
+      # runs on its tag, so github.sha is the tag's commit.
+      - name: The run is on its tag
         run: |
-          if [[ $GITHUB_EVENT_NAME == workflow_dispatch && $GITHUB_REF == refs/heads/* ]]; then
-            echo "::notice::a dispatch on $GITHUB_REF: the browser job runs on $GITHUB_SHA, and nothing is published"
-            echo "browser=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          [[ $GITHUB_REF == "refs/tags/$TAG" ]] || { echo "::error::release gate: this run is on $GITHUB_REF, not on a tag; start a release on its tag (gh workflow run release.yml --ref vX.Y.Z)"; exit 1; }
-          echo "browser=false" >> "$GITHUB_OUTPUT"
+          [[ $GITHUB_REF == "refs/tags/$TAG" ]] || { echo "::error::release gate: this run is on $GITHUB_REF, not on a tag; start a release on its tag (gh workflow run release.yml --ref vX.Y.Z). The browser checks of a branch are pre-release.yml"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.on.outputs.browser == 'false'
         with:
           ref: refs/tags/${{ env.TAG }}
           fetch-depth: 0
           persist-credentials: false
       - name: The tag is an annotated vX.Y.Z equal to package.json, on main
         id: tag
-        if: steps.on.outputs.browser == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -200,194 +163,18 @@ jobs:
         run: |
           # the runs AND every required job of each: a run of skipped jobs concludes success too
           bash scripts/ci-gate.sh "$SHA"
-
-  # The browser jobs, the only run of the browser suite in CI: browser tests once, as the
-  # pre-release. Every step runs a declared `npm run` script, never `npx`. They read no private
-  # image (the retired viafrei-app answers from recordings, viafrei-web#53; the pinned database
-  # image is public), so they log in nowhere and need nothing but contents: read. No npm cache: like the gate, they restore
-  # nothing another run wrote.
-  #
-  # Every job here is capped at 15 minutes, the owner's cap per job (it was 30: viafrei-web#51,
-  # the owner's decision 18 in #55). The suite took 40 minutes in one job (release runs 43794891967
-  # and 44390295238), so it runs as file shards side by side (`--shard k/6`: disjoint, together every
-  # file), the judgements (page weight, Lighthouse, latency) in a job beside them, and the visual
-  # gate in a third (it was in the judged job until the 0.12.2 run met the cap there). A shard's files are chosen by their measured seconds (packages/web/e2e/shard-plan.ts,
-  # shard-seconds.json), not by vitest's hash of their path: in release run 47804545479 the hash gave
-  # shard 1 of 4 a11y.e2e.ts (1014 s), tiles.e2e.ts and site.e2e.ts, 1448 s against 231–383 s for the
-  # others. The axe audit is now four files of its own (a11y-axe-<k>.e2e.ts, ~244 s each), and the
-  # six shards plan ~395 s of tests each, ~8 min of job with the ~80 s of setup.
-  # `web` is the fan-in publish needs, under the name it always had.
-  web-e2e:
-    name: Web browser suite shard
-    needs: gate
-    if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6]
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # the gate's commit on a release; the branch's on a browser-only dispatch
-          ref: ${{ needs.gate.outputs.commit || github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26.13.1 # the Node of the image (Dockerfile)
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run pinned
-      # The browsers are Playwright's own, with their system dependencies; the version comes from the
-      # lockfile, never "latest". Chromium only; no other browser is installed.
-      - name: Install Chromium for the browser checks
-        run: npm run web:browsers
-      - name: The site builds
-        run: npm run web:build
-      - name: Browser suite (CSP, consent, tiles, legal, routes, links, hreflang, axe in both schemes), one shard
+      - name: The pre-release run passed on exactly this tree
+        if: steps.tag.outputs.publish == 'true'
         env:
-          SHARD: ${{ matrix.shard }}
-        run: npm run web:e2e -- --shard="$SHARD/6"
-
-  web-judge:
-    name: Web judged (page weight, Lighthouse, latency)
-    needs: gate
-    if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'
-    runs-on: ubuntu-24.04
-    # measured 11.7 min with the visual gate inside it (release run 47804545479); the 0.12.2 run (49174101704)
-    # hit the 15-minute cap when the visual bootstrap ran after a visual miss, so the visual gate is a job of
-    # its own (web-visual), never a longer cap
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # the gate's commit on a release; the branch's on a browser-only dispatch
-          ref: ${{ needs.gate.outputs.commit || github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26.13.1 # the Node of the image (Dockerfile)
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run pinned
-      # The browsers are Playwright's own, with their system dependencies; the version comes from the
-      # lockfile, never "latest". Chromium only; no other browser is installed.
-      - name: Install Chromium for the browser checks
-        run: npm run web:browsers
-      - name: The site builds
-        run: npm run web:build
-      - name: Page weight (raw ≤ 700 KB, gzip < 200 KB, 2 requests, no third party)
-        run: npm run web:budget
-      - name: Lighthouse (perf ≥ 95, a11y 100, SEO ≥ 95, best ≥ 95, median of 5)
-        run: npm run web:lighthouse
-      - name: Latency (p95 ≤ 300 ms; slow and hanging tiles inside 2.5 s)
-        run: npm run web:latency
-
-  web-visual:
-    name: Web visual (every page against its Linux baseline)
-    needs: gate
-    if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'
-    runs-on: ubuntu-24.04
-    # its own job (the 0.12.2 run 49174101704 cancelled the judged job at the cap: the visual compare, then the
-    # bootstrap's second full render); with the build, the compare and a bootstrap it stays inside the cap
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # the gate's commit on a release; the branch's on a browser-only dispatch
-          ref: ${{ needs.gate.outputs.commit || github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26.13.1 # the Node of the image (Dockerfile)
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run pinned
-      # The browsers are Playwright's own, with their system dependencies; the version comes from the
-      # lockfile, never "latest". Chromium only; no other browser is installed.
-      - name: Install Chromium for the browser checks
-        run: npm run web:browsers
-      - name: The site builds
-        run: npm run web:build
-      # The baselines are Linux renders of the Playwright container (docs/RELEASING.md); when none
-      # is committed the job writes them, uploads them to be committed, and FAILS: a first run never
-      # passes on screenshots it compared with nothing. Where baselines are committed, the shots that
-      # failed are uploaded as this run took them, and nothing is rendered a second time (that took the
-      # job past its 15 minutes when many pages differed, run 51579870858).
-      - name: Visual — every page, DE and EN, 375/768/1280, light and dark, ≤ 0.2 % from its Linux baseline
-        id: visual
-        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual
-      # The shots that failed their comparison, as this run took them (a re-shot by the bootstrap below passes by
-      # construction and shows nothing of a miss).
-      - name: Visual — upload the shots that failed
-        if: failure() && steps.visual.outcome == 'failure'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: visual-actual-linux
-          path: ${{ runner.temp }}/visual-actual
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Visual bootstrap — write the baselines this runner renders
-        if: failure() && steps.visual.outcome == 'failure' && hashFiles('packages/web/e2e/__screenshots__/linux/**') == ''
-        run: VISUAL_OUT_DIR="$RUNNER_TEMP/visual-baselines" npm run web:visual -- --update
-      - name: Visual bootstrap — upload them to be committed
-        if: failure() && steps.visual.outcome == 'failure' && hashFiles('packages/web/e2e/__screenshots__/linux/**') == ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: visual-baselines-linux
-          path: ${{ runner.temp }}/visual-baselines
-          retention-days: 1
-
-  # The fan-in: green only when every shard, the judgements and the visual gate finished green. It runs unless the run
-  # was cancelled, so a job that failed, timed out or never started (its result is then failure,
-  # cancelled or skipped, never success) fails it, and publish, which needs it, never starts.
-  web:
-    name: Web (the site shell, built and judged)
-    needs: [gate, web-e2e, web-judge, web-visual]
-    if: "!cancelled() && (needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true')"
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - name: Every browser shard and the judgements finished green
-        env:
-          SHARDS: ${{ needs.web-e2e.result }}
-          JUDGED: ${{ needs.web-judge.result }}
-          VISUAL: ${{ needs.web-visual.result }}
-        run: |
-          [[ $SHARDS == success ]] || { echo "::error::the browser suite shards ended '$SHARDS', not success (see the Web browser suite shard jobs)"; exit 1; }
-          [[ $JUDGED == success ]] || { echo "::error::the judgements ended '$JUDGED', not success (see the Web judged job)"; exit 1; }
-          [[ $VISUAL == success ]] || { echo "::error::the visual gate ended '$VISUAL', not success (see the Web visual job)"; exit 1; }
-          echo "every browser suite shard, the judgements and the visual gate finished green"
-
-  # Snyk once per release, on the commit about to be published (snyk.yml; it also runs weekly on
-  # main). A high or critical advisory stops the release, as the browser suite does.
-  snyk:
-    name: Snyk (dependencies)
-    needs: gate
-    if: needs.gate.outputs.publish == 'true' && inputs.skip_snyk != true && vars.SNYK_DISABLED != 'true'
-    permissions:
-      contents: read
-      security-events: write
-    uses: ./.github/workflows/snyk.yml
-    with:
-      ref: ${{ needs.gate.outputs.commit }}
-    secrets:
-      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ steps.tag.outputs.commit }}
+        run: scripts/pre-release-passed.sh "$SHA"
 
   publish:
     name: Build, check, sign, attest, publish
-    needs: [gate, web, snyk]
-    # !cancelled(): a skipped Snyk job would otherwise skip this one (a skipped ancestor skips every default-if descendant). Snyk must have passed, or have been skipped by the
-    # skip_snyk dispatch input or the SNYK_DISABLED switch alone; the web job must have passed either way.
-    if: >-
-      ${{ !cancelled() && needs.gate.result == 'success' && needs.gate.outputs.publish == 'true' && needs.web.result == 'success' &&
-      (needs.snyk.result == 'success' || ((inputs.skip_snyk == true || vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped')) }}
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.result == 'success' && needs.gate.outputs.publish == 'true' }}
     runs-on: ubuntu-24.04
     # measured 2.3 min (release run 43794891967); capped at 15 with every job here
     timeout-minutes: 15
@@ -399,21 +186,14 @@ jobs:
     outputs:
       digest: ${{ steps.build.outputs.digest }}
     steps:
-      - name: Snyk was skipped, by the input or the switch
-        if: needs.snyk.result == 'skipped'
-        env:
-          SKIPPED_BY: ${{ inputs.skip_snyk == true && 'the skip_snyk dispatch input' || vars.SNYK_DISABLED == 'true' && 'the repository variable SNYK_DISABLED' || '' }}
-        run: |
-          echo "::warning::Snyk was skipped by $SKIPPED_BY; this release is published without a dependency scan"
-          echo "Snyk was skipped by $SKIPPED_BY; this release is published without a dependency scan." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.gate.outputs.commit }}
           persist-credentials: false
-      # binfmt by digest from mirror.gcr.io, not Docker Hub
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-        with:
-          image: mirror.gcr.io/tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
       # BuildKit by digest from mirror.gcr.io (Docker Hub's anonymous cache), not Docker Hub
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
@@ -422,6 +202,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
+          platforms: linux/amd64
           load: true
           push: false
           tags: viafrei-web:release-check
@@ -477,7 +258,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/amd64
           provenance: mode=max
           # By digest only: no tag exists until the verify job has passed (the tag job).
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
@@ -531,6 +312,10 @@ jobs:
         with:
           ref: ${{ needs.gate.outputs.commit }}
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -577,6 +362,10 @@ jobs:
         with:
           ref: ${{ needs.gate.outputs.commit }}
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
       # BuildKit by digest from mirror.gcr.io (Docker Hub's anonymous cache), not Docker Hub
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
@@ -625,6 +414,10 @@ jobs:
         with:
           ref: ${{ needs.gate.outputs.commit }}
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
       - name: The draft gets the digest and the verify commands, then is published
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -635,7 +428,6 @@ jobs:
           COMMIT: ${{ needs.gate.outputs.commit }}
           HIGHEST: ${{ needs.gate.outputs.highest }}
           HIGHEST_IN_MINOR: ${{ needs.gate.outputs.highest_in_minor }}
-          SNYK_SKIPPED_BY: ${{ inputs.skip_snyk == true && 'the skip_snyk dispatch input' || vars.SNYK_DISABLED == 'true' && 'the repository variable SNYK_DISABLED' || '' }}
         run: |
           find_releases() { gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | \"\(.id) \(.draft)\""; }
           found=$(find_releases)
@@ -657,11 +449,8 @@ jobs:
           {
             printf '%s\n\n## Container image\n\n' "$body"
             printf '\x60%s@%s\x60\n\n' "$IMAGE" "$DIGEST" # \x60 is a backquote
-            printf 'Tags %s, for linux/amd64 and linux/arm64, built from %s.\n\n' "$tags" "$COMMIT"
+            printf 'Tags %s, for linux/amd64, built from %s.\n\n' "$tags" "$COMMIT"
             printf 'The route map is attached as site-pages.txt and is in the image at /srv/site-static/site-pages.txt.\n\n'
-            if [[ -n $SNYK_SKIPPED_BY ]]; then
-              printf '## Snyk\n\nSnyk was skipped by %s: this release was published without a dependency scan. Every other gate held.\n\n' "$SNYK_SKIPPED_BY"
-            fi
             printf '## Verify\n\n```sh\n'
             printf "cosign verify %s@%s \\\\\n  --certificate-identity-regexp '%s' \\\\\n  --certificate-oidc-issuer %s \\\\\n  --certificate-github-workflow-sha %s\n" "$IMAGE" "$DIGEST" "$IDENTITY" "$ISSUER" "$COMMIT"
             printf "gh attestation verify oci://%s@%s --repo %s \\\\\n  --signer-workflow %s/.github/workflows/release.yml \\\\\n  --source-ref %s --source-digest %s\n" "$IMAGE" "$DIGEST" "$GH_REPO" "$GH_REPO" "$GITHUB_REF" "$COMMIT"

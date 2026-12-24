@@ -27,6 +27,7 @@ services:
       retries: 60
 
   migrate:
+    platform: linux/amd64 # the releases are built for it alone
     image: ${VF_DATABASE_IMAGE:?run through scripts/stack.sh, which reads images.pin}
     command: ["migrate"]
     environment:
@@ -37,6 +38,7 @@ services:
     restart: "no"
 
   api:
+    platform: linux/amd64
     image: ${VF_API_IMAGE:?run through scripts/stack.sh, which reads images.pin}
     read_only: true
     environment:

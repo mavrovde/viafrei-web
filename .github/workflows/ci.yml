@@ -1,23 +1,27 @@
-# Build and test on every pull request that touches more than prose (the `changes` job), and on a release's merge commit. Check names are stable: branch protection
-# requires them by name (docs/RELEASING.md). viafrei-database's ci.yml, with the site's own jobs:
-# the gates that judged packages/web in viafrei's Verify workflow (its static and web jobs) move
-# here unchanged, except the browser checks: those run once per release, as release.yml's `web`
-# job before publish (or by hand, a dispatch of release.yml on a branch), never on a pull request
-# or a push, and the database jobs (migration lint, PostGIS integration) have no counterpart:
-# this repository holds no schema and its runtime reads no database.
+# Build and test on every pull request that touches more than prose (the `changes` job), and on a release's merge commit.
+# Check names are stable: branch protection requires them by name (docs/RELEASING.md). The browser suite, the page
+# budgets, the visual comparison, the DAST scan and the catalogue mutants run once per release, in pre-release.yml.
+#
+# The same tree is tested once. A merge into main is the squash of an up-to-date branch, so its tree is the one the pull
+# request tested: an ordinary merge runs nothing again, and on a release's merge, whose jobs the release gate reads, the
+# unit shards are spared when the `tree` job finds that pull request's run green on exactly this tree
+# (scripts/same-tree.sh). Only the shards are: every required job runs.
 #
 # Every job that runs the suite first exports the pinned viafrei-database release's migrations (`npm run pinned`,
 # images.pin): the privacy tests read its schema. No job reads the retired app image (viafrei-web#53): what the
-# tests hold the site to is recorded under packages/web/test/fixtures/.
+# tests hold the site to is recorded under packages/web/test/fixtures/. The checkout leaves out the committed
+# screenshots (250 MB), which only pre-release.yml's visual job reads.
 name: CI
 
 on:
   # To save CI minutes: pull requests, and on main only so the release gate has a
-  # run on the merge commit (scripts/ci-gate.sh reads its jobs). On main the heavy jobs run only on
-  # the merge of a release pull request (its subject starts `chore: release `). No schedule, and no
+  # run on the merge commit (scripts/ci-gate.sh reads its jobs). On main every job but `changes` runs only
+  # on the merge of a release pull request (its subject starts `chore: release `). No schedule, and no
   # workflow-level paths-ignore: a prose-only change is decided by the `changes` job below, so every
   # required check still reports (skipped), and no merge needs the administrator's bypass.
+  # Into main alone: a pull request moved to main from another base has no run, never the green one of that base.
   pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -34,7 +38,7 @@ env:
 
 jobs:
   changes:
-    name: Changes (code, or prose only)
+    name: Changes in CI (code, or prose only)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -44,6 +48,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0 # both ends of the diff
+          filter: blob:none # names only; the screenshots alone are 250 MB
+          sparse-checkout: scripts
       # scripts/changes.sh: `false` only when every changed file is prose (and no test reads it);
       # anything it cannot read is `true`. A dispatch always runs everything.
       - name: Does the change touch more than prose?
@@ -58,15 +64,10 @@ jobs:
           case "$EVENT" in
             pull_request)
               # The BASE revision's copy judges the diff, so a pull request cannot edit the rule that
-              # decides whether it is tested. The pull request's own copy is used only when the base
-              # has none: the bootstrap, before changes.sh was on main.
-              if git show "$PR_BASE:scripts/changes.sh" > "$RUNNER_TEMP/changes.sh" 2> /dev/null; then
-                judge="$RUNNER_TEMP/changes.sh"
-              else
-                judge=scripts/changes.sh
-                echo "::notice::changes: the base has no scripts/changes.sh (the bootstrap); the pull request's own copy judges"
-              fi
-              code="$(CHANGES_ROOT="$PWD" bash "$judge" "$PR_BASE" "$PR_HEAD")" ;;
+              # decides whether it is tested. A copy that cannot be read (this clone fetches it when it is
+              # asked for) fails the job; the pull request's own copy never stands in.
+              git show "$PR_BASE:scripts/changes.sh" > "$RUNNER_TEMP/changes.sh"
+              code="$(CHANGES_ROOT="$PWD" bash "$RUNNER_TEMP/changes.sh" "$PR_BASE" "$PR_HEAD")" ;;
             push) code="$(bash scripts/changes.sh "$BEFORE" "$AFTER")" ;;
             *) code=true ;;
           esac
@@ -75,7 +76,7 @@ jobs:
   lint:
     name: Lint
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: "needs.changes.outputs.code == 'true' && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release '))"
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -84,6 +85,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -95,8 +100,8 @@ jobs:
       - name: Shell syntax
         run: for f in scripts/*.sh; do bash -n "$f"; done
       # The tool installer judges from the BASE revision on a pull request, as .gitleaks.toml does, so a pull
-      # request cannot hand this job a scanner of its own; the pull request's own copy only when the base has
-      # none (the bootstrap). A base that cannot be fetched fails the step, never falls back to the head's copy.
+      # request cannot hand this job a scanner of its own. A base copy that cannot be read fails the step; the
+      # pull request's own never stands in.
       - name: The tool installer (the base revision's on a pull request)
         env:
           EVENT: ${{ github.event_name }}
@@ -104,13 +109,8 @@ jobs:
         run: |
           if [ "$EVENT" = pull_request ]; then
             git fetch --quiet --no-tags --depth=1 origin "$PR_BASE"
-            if git cat-file -e "$PR_BASE:scripts/ci-tool.sh" 2> /dev/null; then
-              git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"
-              echo "ci-tool: the base revision's installer"
-            else
-              cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
-              echo "::notice::ci-tool: the base has no scripts/ci-tool.sh (the bootstrap); the pull request's own copy installs"
-            fi
+            git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"
+            echo "ci-tool: the base revision's installer"
           else
             cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
           fi
@@ -122,32 +122,132 @@ jobs:
           actionlint="$(bash "$RUNNER_TEMP/ci-tool.sh" actionlint)"
           "$actionlint" -no-color
 
-  unit:
-    name: Unit tests
-    needs: changes
-    if: "needs.changes.outputs.code == 'true' && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release '))"
+  # A release's merge whose tree the pull request tested: same=true spares the unit shards below, and `run` names the run
+  # whose coverage report SonarCloud reads instead. Anything that cannot be told is same=false, and the shards run.
+  tree:
+    name: Tree tested already
+    if: "github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore: release ')"
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 5
     permissions:
       contents: read
+      actions: read # the pull request's run, its jobs and its artifacts
+      pull-requests: read # the pull request merged as this commit
+    outputs:
+      same: ${{ steps.tree.outputs.same }}
+      run: ${{ steps.tree.outputs.run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: scripts
+      - name: Did the pull request's run pass on this very tree?
+        id: tree
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: scripts/same-tree.sh "$GITHUB_SHA" ci.yml coverage
+
+  # The unit suite in four disjoint file shards, cut by measured time (test/unit-sequencer.ts, test/unit-seconds.json).
+  # fail-fast is off, so one run reports every failing shard.
+  unit-shards:
+    name: Unit tests shard
+    needs: [changes, tree]
+    if: "!cancelled() && needs.changes.outputs.code == 'true' && needs.tree.outputs.same != 'true' && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release '))"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run pinned
-      # The unit suite with coverage, for the SonarCloud job (no threshold: viafrei held none for the
-      # site, and a new one is a decision of its own).
-      - run: npm run coverage
+      - name: The unit suite, one shard, with its part of the coverage
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: npm run coverage -- --shard="$SHARD/4" --reporter=default --reporter=blob --outputFile.blob="unit-blobs/blob-$SHARD.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-blob-${{ matrix.shard }}
+          path: unit-blobs/
+          retention-days: 1
+          if-no-files-found: error
+
+  # The fan-in, a required check: green only when every shard finished green and all four reports are there, or, on a
+  # release's merge, when the tree job found the same tree tested. It runs on every end of the shards, a cancelled run
+  # included: a skipped required check would read as passed.
+  unit:
+    name: Unit tests
+    needs: [changes, tree, unit-shards]
+    if: "always() && needs.changes.outputs.code == 'true' && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release '))"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Every shard finished green, or the same tree is tested already
+        id: shards
+        env:
+          SHARDS: ${{ needs.unit-shards.result }}
+          TREE: ${{ needs.tree.result }}
+          SAME: ${{ needs.tree.outputs.same }}
+        run: |
+          if [[ $GITHUB_EVENT_NAME == push && $TREE == success && $SAME == true && $SHARDS == skipped ]]; then
+            echo "the pull request's run passed on the same tree (see Tree tested already)"
+            echo "merge=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [[ $SHARDS == success ]] || { echo "::error::the unit test shards ended '$SHARDS', not success (see the Unit tests shard jobs)"; exit 1; }
+          echo "merge=true" >> "$GITHUB_OUTPUT"
+      - if: steps.shards.outputs.merge == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.shards.outputs.merge == 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - if: steps.shards.outputs.merge == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.shards.outputs.merge == 'true'
+        with:
+          pattern: unit-blob-*
+          path: unit-blobs
+          merge-multiple: true
+      # The parts as one coverage report, for the SonarCloud job (no threshold: viafrei held none for the
+      # site, and a new one is a decision of its own).
+      - name: Four parts, one report
+        if: steps.shards.outputs.merge == 'true'
+        run: |
+          for k in 1 2 3 4; do [[ -s unit-blobs/blob-$k.json ]] || { echo "::error::the report of shard $k is missing"; exit 1; }; done
+          npm run coverage:merge
+      # Seven days: the release's merge reads it instead of testing the same tree again.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.shards.outputs.merge == 'true'
         with:
           name: coverage
           path: coverage/lcov.info
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
 
   gates:
@@ -169,6 +269,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run pinned
+      - name: The prose rule of the Changes jobs, its self-test
+        run: bash scripts/changes.test.sh
       - name: Pins (images.pin parses; pins.sh self-test)
         run: bash scripts/pins.sh lint && bash scripts/pins.test.sh
       - name: Contrast (every declared pair, both themes) and its self-test
@@ -192,57 +294,6 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
 
-  # The catalogue parity sweep fails five ways per catalogue (scripts/web-i18n-mutation.sh), at a dispatch or a
-  # minor's release pull request only, in four parallel shards (the viafrei-database release split, mirrored):
-  # --shard k/4 takes the mutants at the positions p of the list with p mod 4 = k - 1, so the four are disjoint
-  # and together the whole list (test/i18n-mutation.test.ts proves it and holds this matrix to the count). Each
-  # shard makes its own unmutated control run. fail-fast is off, so one run reports every failing shard.
-  mutants:
-    name: Catalogue parity mutants shard
-    needs: changes
-    if: "needs.changes.outputs.code == 'true' && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release ')) && (github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'release-please--') && endsWith(github.event.pull_request.title, '.0')))"
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run pinned
-      # Exits 1 on a survivor and 2 on an empty shard or a red unmutated control, so neither reads as a pass.
-      - name: Every catalogue parity mutant of the shard
-        env:
-          SHARD: ${{ matrix.shard }}
-        run: bash scripts/web-i18n-mutation.sh --shard "$SHARD/4"
-
-  # The fan-in: green only when every shard finished green. It runs unless the run was cancelled, so a shard that
-  # failed, timed out or never started (its result is then failure, cancelled or skipped, never success) fails it.
-  mutation:
-    name: Catalogue parity mutants
-    needs: [changes, mutants]
-    if: "needs.changes.outputs.code == 'true' && !cancelled() && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release ')) && (github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'release-please--') && endsWith(github.event.pull_request.title, '.0')))"
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - name: Every shard finished with no survivor
-        env:
-          SHARDS: ${{ needs.mutants.result }}
-        run: |
-          [[ $SHARDS == success ]] || { echo "::error::the catalogue parity mutant shards ended '$SHARDS', not success: a survivor, a red control or a shard that did not finish (see the Catalogue parity mutants shard jobs)"; exit 1; }
-          echo "every catalogue parity mutant shard finished with no survivor"
-
   image:
     name: Image (build, scan, smoke)
     needs: changes
@@ -256,6 +307,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
       # BuildKit by digest from mirror.gcr.io (Docker Hub's anonymous cache), not Docker Hub
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
@@ -263,6 +318,7 @@ jobs:
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
+          platforms: linux/amd64
           load: true
           push: false
           tags: viafrei-web:ci
@@ -270,8 +326,8 @@ jobs:
             VERSION=ci
             GIT_SHA=${{ github.sha }}
       # The tool installer judges from the BASE revision on a pull request, as .gitleaks.toml does, so a pull
-      # request cannot hand this job a scanner of its own; the pull request's own copy only when the base has
-      # none (the bootstrap). A base that cannot be fetched fails the step, never falls back to the head's copy.
+      # request cannot hand this job a scanner of its own. A base copy that cannot be read fails the step; the
+      # pull request's own never stands in.
       - name: The tool installer (the base revision's on a pull request)
         env:
           EVENT: ${{ github.event_name }}
@@ -279,13 +335,8 @@ jobs:
         run: |
           if [ "$EVENT" = pull_request ]; then
             git fetch --quiet --no-tags --depth=1 origin "$PR_BASE"
-            if git cat-file -e "$PR_BASE:scripts/ci-tool.sh" 2> /dev/null; then
-              git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"
-              echo "ci-tool: the base revision's installer"
-            else
-              cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
-              echo "::notice::ci-tool: the base has no scripts/ci-tool.sh (the bootstrap); the pull request's own copy installs"
-            fi
+            git show "$PR_BASE:scripts/ci-tool.sh" > "$RUNNER_TEMP/ci-tool.sh"
+            echo "ci-tool: the base revision's installer"
           else
             cp scripts/ci-tool.sh "$RUNNER_TEMP/ci-tool.sh"
           fi
@@ -330,6 +381,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
       - name: GHCR_READ_TOKEN must be set
         env:
           GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
@@ -363,10 +418,13 @@ jobs:
 
   sonar:
     name: SonarCloud analysis
-    needs: [changes, unit]
-    if: "needs.changes.outputs.code == 'true' && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release '))"
+    needs: [changes, tree, unit]
+    if: "!cancelled() && needs.unit.result == 'success' && needs.changes.outputs.code == 'true' && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release '))"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # the coverage report of the pull request's run, where the tree job named one
     steps:
       - name: SONAR_TOKEN must be set
         env:
@@ -389,6 +447,8 @@ jobs:
         with:
           name: coverage
           path: coverage
+          run-id: ${{ needs.tree.outputs.run || github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: The coverage report is there
         run: test -s coverage/lcov.info
       - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
