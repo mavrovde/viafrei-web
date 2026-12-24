@@ -4,6 +4,7 @@ import { textOf } from "@viafrei/design";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { CITY_SLUG } from "../e2e/api-world-city.js";
+import { SID_CREDIT } from "../e2e/api-world-sid.js";
 import { VG2500_CREDIT_DE } from "../src/generated/vg2500.js";
 import { fuelBoardFromApi } from "../src/blocks/fuel-board.js";
 import { fetchMotorwayTopFromApi } from "../src/blocks/motorway-top.js";
@@ -15,7 +16,7 @@ import { resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { entryAnchor } from "../src/site/source-anchor.js";
 import { withEntryLink } from "../src/site/source-entry.js";
-import { holdSourceRows, sourceCredit, sourceRowsOf } from "../src/site/source-list.js";
+import { holdSourceRows, listedSources, sourceCredit, sourceRowsOf } from "../src/site/source-list.js";
 import { creditEntries } from "./credit-entries.js";
 import { renderWith, type Render } from "./invented-source.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
@@ -75,8 +76,25 @@ describe("a credit line leads to its source's legal entry", () => {
     expect(withEntryLink("de", VG2500_CREDIT_DE)).toContain("credit__entry");
     holdSourceRows(sourceRowsOf(recorded));
   });
-  it("finds a line without the link", () => {
+  it("the truck parking read only after its terms are accepted: the one source the recorded list leaves out, linked once the API lists it", { timeout: 60_000 }, async () => {
+    // the list was recorded from 2.19.0, which withheld such a source; since 2.24.0 the API lists it, with its terms
+    expect(listedSources().filter((s) => s.facts === null).map((s) => s.credit.id)).toEqual(["toll_collect_sid"]);
+    const row = { ...SID_CREDIT, attribution: SID_CREDIT.text, dataAsOf: null, status: "grey", shown: true };
+    holdSourceRows(sourceRowsOf({ ...recorded, data: [...recorded.data, row] }));
+    try {
+      expect(listedSources().filter((s) => s.facts === null)).toEqual([]);
+      const { html } = await renderWith(api.url, PAGES["a station"]!);
+      expect(textOf(html)).toContain(SID_CREDIT.text);
+      expect(html).toContain(`#${entryAnchor("toll_collect_sid")}"`);
+      expect(creditEntries(html, NOW).without).toEqual([]);
+    } finally {
+      holdSourceRows(sourceRowsOf(recorded));
+    }
+  });
+  it("finds each line without the link, beside a linked one too", () => {
     const text = sourceCredit("tankerkoenig")!.text;
+    const linked = creditHtml(sourceCredit("bkg_gvisys")!, "de").replace("</li>", ` · ${text}</li>`);
+    expect(creditEntries(linked, NOW)).toEqual({ without: [expect.stringContaining(text.slice(0, 40))], linked: 1 });
     expect(creditEntries(`<p class="x">${text}</p>`, NOW).without).toHaveLength(1);
   });
 });

@@ -447,7 +447,7 @@ describe("credit lines on the connect page (#142 item 5, #377 D4)", () => {
       // every listed source has its legal entry, under the anchor a card's credit line links to
       const listed = listedSources();
       expect(listed.length).toBeGreaterThan(250);
-      // the recorded answer leaves out the one source that is read only after its terms are accepted: its line stands alone
+      // the answer recorded from 2.19.0 leaves out the one source read only after its terms are accepted (the API lists it since 2.24.0): its line stands alone
       expect(listed.filter((s) => s.facts === null).map((s) => s.credit.id)).toEqual(["toll_collect_sid"]);
       expect(listed.filter((s) => s.facts !== null && !page.includes(`<details class="credit__legal" id="${entryAnchor(s.credit.id)}">`)).map((s) => s.credit.id), `${l}: listed without a legal entry`).toEqual([]);
       // planned AND discontinued rows hold no data and are withheld (holdsNoData in the register; #704 made DB BahnPark discontinued)

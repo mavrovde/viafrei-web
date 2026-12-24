@@ -4,26 +4,38 @@
  */
 import { textOf } from "@viafrei/design";
 import { datedCredit } from "../src/site/attribution-year.js";
+import { entryAnchor } from "../src/site/source-anchor.js";
 import { listedIdOf, sourceCredits } from "../src/site/source-list.js";
 
 /** An innermost paragraph or list item: its own opening tag, and its HTML up to its end or the next block's start. */
 const BLOCK = /<(p|li)\b([^>]*)>((?:(?!<\/?(?:p|li|ul|ol|div|footer|details)\b)[\s\S])*)/gu;
 
-/** The lines of a page that print the credit of a source with an entry, but no link to it; and how many lines carry one. */
+/**
+ * The credits of a page that print a listed source's line without the link to that source's entry, each on its own (a block
+ * may hold several), and how many carry it. A line inside a longer one is the longer one's.
+ */
 export function creditEntries(html: string, now: Date): { readonly without: readonly string[]; readonly linked: number } {
-  const lines = sourceCredits()
-    .filter((c) => listedIdOf({ family: c.id, text: c.text }) !== null)
-    .map((c) => [c.text, c.altered].flatMap((x) => (x === null ? [] : [textOf(datedCredit(x, now))])))
-    .flat();
+  const anchors = new Map<string, Set<string>>();
+  for (const c of sourceCredits()) {
+    const id = listedIdOf({ family: c.id, text: c.text });
+    if (id === null) continue;
+    for (const x of [c.text, c.altered]) {
+      if (x === null) continue;
+      const line = textOf(datedCredit(x, now));
+      anchors.set(line, (anchors.get(line) ?? new Set()).add(`#${entryAnchor(id)}"`));
+    }
+  }
+  const lines = [...anchors].sort(([a], [b]) => b.length - a.length);
   const without: string[] = [];
   let linked = 0;
   for (const [, , attrs = "", body = ""] of html.matchAll(BLOCK)) {
-    if (body.includes('class="credit__entry"')) {
-      linked++;
-      continue;
+    let text = textOf(body);
+    for (const [line, ids] of lines) {
+      if (!text.includes(line)) continue;
+      text = text.replaceAll(line, "\n");
+      if ([...ids].some((a) => body.includes(a))) linked++;
+      else without.push(`${attrs.trim()} | ${line.slice(0, 160)}`);
     }
-    const text = textOf(body);
-    if (lines.some((l) => text.includes(l))) without.push(`${attrs.trim()} | ${text.slice(0, 160)}`);
   }
   return { without: [...new Set(without)], linked };
 }
