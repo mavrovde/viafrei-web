@@ -37,6 +37,7 @@ import { boardFold, instantOf, nextOf, STATION_BOARD_STEPS, windowMinutesOf, typ
 import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
 import { LOCATION_PATH, whereaboutsOf } from "./charging-page.js";
 import { chargingItems, listedRoadSituations, nearbyQuery, parkingRow } from "./place-cards.js";
+import { statingFamilies } from "./road-statements.js";
 import { entryHtml, familiesOfSituation, sourcesOfSituation, type Situation } from "./entry.js";
 import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
 import { distanceText } from "./place-fuel.js";
@@ -673,7 +674,9 @@ function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date, point: 
   const within = roads === null || !isObj(roads.data) || !Array.isArray(roads.data["situations"]) ? null : (roads.data["situations"].filter(isObj) as unknown as readonly RoadRow[]).filter((x) => (num(x.distanceM) ?? Infinity) <= STATION_NEARBY.roadsOutM);
   const rows = within === null ? null : (listedRoadSituations(within, point) as readonly RoadRow[]);
   if (roads === null || rows === null) return { html: `<section class="stlive__roads">${head}${noteP(k.roadsError)}</section>`, foot: "", count: 0 };
-  if (rows.length === 0) return { html: `<section class="stlive__roads">${head}${noteP(fill(k.roadsNone, { d: distanceText(lang, STATION_NEARBY.roadsOutM) }))}${staleHtml(lang, roads, now)}</section>`, foot: "", count: 0 };
+  // a source that says something of its data here is credited with it, whether or not a row of it is listed
+  const stating = statingFamilies(roads);
+  if (rows.length === 0) return { html: `<section class="stlive__roads">${head}${noteP(fill(k.roadsNone, { d: distanceText(lang, STATION_NEARBY.roadsOutM) }))}${staleHtml(lang, roads, now)}</section>`, foot: stating.length === 0 ? "" : footOf(lang, roads, stating), count: 0 };
   const at = atOf(roads);
   // each message with its Stand (the publisher's last update of it, `updatedAt`), as 0.11.7's rows said it
   const standOfRow = (x: RoadRow): string => {
@@ -691,7 +694,7 @@ function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date, point: 
     staleHtml(lang, roads, now) +
     `</section>`;
   // every family that carries a listed site is credited, its folded members' too
-  return { html, foot: footOf(lang, roads, (within ?? rows).flatMap(familiesOfSituation)), count: rows.length };
+  return { html, foot: footOf(lang, roads, [...(within ?? rows).flatMap(familiesOfSituation), ...stating]), count: rows.length };
 }
 
 /**
