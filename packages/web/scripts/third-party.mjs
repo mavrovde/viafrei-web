@@ -13,6 +13,9 @@ import { join } from "node:path";
 const KEPT = new URL("./third-party/", import.meta.url);
 const TEXT = /^(?:licen[cs]e|copying|notice)(?:[.-].*)?$/iu;
 
+/** @type {(a: string, b: string) => number} */
+const byName = (a, b) => a.localeCompare(b, "en");
+
 /**
  * The folder of the npm package a bundled module comes from; null for our own code and for a module the bundler made.
  * @param {string} id
@@ -49,8 +52,8 @@ export function writeLicences(roots, out) {
     for (const f of files) copyFileSync(join(root, f.name), join(dir, f.name));
     done.push(name);
   }
-  if (bare.length > 0) throw new Error(`third-party: bundled without a licence text: ${bare.sort().join(", ")}`);
-  return [...new Set(done)].sort();
+  if (bare.length > 0) throw new Error(`third-party: bundled without a licence text: ${bare.toSorted(byName).join(", ")}`);
+  return [...new Set(done)].toSorted(byName);
 }
 
 /** The Astro integration: notes the packages of every bundle, and writes their licences once the build is done. */

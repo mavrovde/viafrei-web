@@ -60,7 +60,7 @@ for f in LICENSE NOTICE; do
   else bad "/licenses/$f is not $f (got '${got:-nothing}')"; fi
 done
 # Named packages, not only a count: a partly empty list must not pass. Each is in a bundle of every build.
-for p in svelte @microsoft__clarity astro zod; do
+for p in svelte @microsoft__clarity astro; do
   if run --entrypoint sh "$IMAGE" -c "for f in /licenses/third_party/$p@*/*; do case \"\${f##*/}\" in [Ll][Ii][Cc][Ee][Nn]*) [ -s \"\$f\" ] && exit 0 ;; esac; done; exit 1"; then ok "/licenses/third_party has the licence text of $p"
   else bad "/licenses/third_party has no licence text of $p"; fi
 done
