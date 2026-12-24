@@ -36,9 +36,10 @@ export type SourceCredit = {
 
 /**
  * A licence with its text; `named`: a statute or the source's own terms, which its link leads to and which is no licence
- * text; `none`: the provider names none, only a class of use; `own`: our own content, or nothing stated.
+ * text; `none`: a label without a licence text (a class of use, "no licence set", a bare name), printed word for word;
+ * `own`: our own content, or nothing stated.
  */
-export type Licence = { readonly kind: "text" | "named"; readonly name: string; readonly url: string } | { readonly kind: "none" } | { readonly kind: "own" };
+export type Licence = { readonly kind: "text" | "named"; readonly name: string; readonly url: string } | { readonly kind: "none"; readonly name: string } | { readonly kind: "own" };
 
 /**
  * What the API states of a source beyond its credit line, each part null or empty where it states none: never guessed,
@@ -101,7 +102,7 @@ const OWN_SITE = "viafrei.de";
 export function licenceOf(name: string, link: unknown): Licence {
   const url = web(link);
   if (name === "" || (url !== null && new URL(url).hostname === OWN_SITE)) return { kind: "own" };
-  return NO_LICENCE.test(name) || url === null || new URL(url).pathname === "/" ? { kind: "none" } : { kind: "text", name, url };
+  return NO_LICENCE.test(name) || url === null || new URL(url).pathname === "/" ? { kind: "none", name } : { kind: "text", name, url };
 }
 
 /** The kinds of link beside a licence's name that are its own words, though no licence text (`licenceUrlKind`). */
@@ -114,7 +115,7 @@ function licenceIn(row: Obj): Licence {
   const text = web(row["licenceTextUrl"]);
   if (text !== null) return { kind: "text", name, url: text };
   const url = web(row["licenceUrl"]);
-  return url !== null && NAMED_KINDS.has(row["licenceUrlKind"]) && !NO_LICENCE.test(name) ? { kind: "named", name, url } : { kind: "none" };
+  return url !== null && NAMED_KINDS.has(row["licenceUrlKind"]) && !NO_LICENCE.test(name) ? { kind: "named", name, url } : { kind: "none", name };
 }
 
 /** A row's conditions, one the API states without a word of any kind left out. */
@@ -218,6 +219,8 @@ function current(): NonNullable<typeof held> {
 export const listedSources = (): readonly ListedSource[] => current().list.sources;
 /** The families the API lists that are not shown. */
 export const hiddenSources = (): readonly string[] => current().list.hidden;
+/** Whether the API lists a family and says that its data is shown (`shown`); false while it says neither. */
+export const isShownSource = (family: string): boolean => rows?.some((r) => r.credit.id === family && r.shown === true) ?? false;
 /** Every credit line now, in the list's order. */
 export const sourceCredits = (): readonly SourceCredit[] => current().credits;
 /** The credit line of a source id, or undefined. */

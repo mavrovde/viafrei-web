@@ -116,13 +116,24 @@ export function blockReadOf(answer: CachedAnswer<unknown>): BlockRead | null {
 }
 
 /**
+ * The API's words, under the warning `partial`, for a source that did not answer. The same code also says that a source
+ * was withheld under its licence, which is no failure to answer: until the API gives the two cases codes of their own,
+ * its sentence tells them apart, and any other sentence claims nothing.
+ */
+const NOT_ANSWERED = /^The entries of these sources may be missing\b/u;
+const partials = (r: BlockRead): readonly Readonly<Record<string, unknown>>[] => listOf(r.meta.warnings).filter(isObj).filter((w) => w["code"] === "partial");
+
+/**
  * Whether an answer may lack the entries of a source that did not answer: the road status names them (`missingSources`),
- * any other answer carries the warning `partial`. Such an answer never says that nothing is reported (`gap.note`).
+ * any other answer says so in its warning. Such an answer never says that nothing is reported (`gap.note`).
  */
 export function lacksSources(r: BlockRead): boolean {
   const status = isObj(r.data) && isObj(r.data["roadStatus"]) ? r.data["roadStatus"] : {};
-  return listOf(status["missingSources"]).length > 0 || listOf(r.meta.warnings).some((w) => isObj(w) && w["code"] === "partial");
+  return listOf(status["missingSources"]).length > 0 || partials(r).some((w) => typeof w["detail"] === "string" && NOT_ANSWERED.test(w["detail"]));
 }
+
+/** Whether an answer leaves a source out for whatever reason, its licence among them (`gap.partial`). */
+export const leavesOut = (r: BlockRead): boolean => partials(r).length > 0;
 
 /** The instant the page is written at: the answer's own time plus how long the cache held it. */
 export const atOf = (r: BlockRead): Date => new Date(Date.parse(r.meta.generatedAt) + r.heldMs);

@@ -134,7 +134,8 @@
       "contractor": "Izpildītājs: {names}",
       "responsible": "Atbildīgais: {names}",
       "requester": "Pieprasītājs: {names}"
-    }
+    },
+    "inGerman": "vāciski"
   },
   "mw": {
     "page": {
@@ -2319,7 +2320,8 @@
     }
   },
   "gap": {
-    "note": "Šobrīd nav atbildējuši visi avoti: šeit var trūkt slēgšanu un citu ziņojumu."
+    "note": "Šobrīd nav atbildējuši visi avoti: šeit var trūkt slēgšanu un citu ziņojumu.",
+    "partial": "Šeit nav iekļauti visi avoti: daži ieraksti var trūkt."
   },
   "hazards": {
     "thunderstorm": "Pērkona negaiss",

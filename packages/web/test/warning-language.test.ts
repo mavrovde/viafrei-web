@@ -47,13 +47,27 @@ describe("an official warning in the reader's language", () => {
       expect(html.replace(/<details[\s\S]*?<\/details>/gu, ""), lang).not.toContain("DAUERREGEN");
       expect(html, lang).toContain(WARNING.headline);
       expect(html, lang).not.toContain(ENGLISH.headline);
-      expect(place(lang, w), lang).toContain(word);
+      // the German text stays within reach, said to be German in visible words
+      const label = `${BLOCKS_COPY[lang].mw.warnDetails} (${BLOCKS_COPY[lang].entries.inGerman})`;
+      expect(text(first(html, "details summary")!), lang).toBe(label);
+      const card = place(lang, w);
+      for (const part of [word, label, WARNING.headline, WARNING.description]) expect(card, lang).toContain(part);
       expect(stateWeather(lang, "05", read("listStateWeatherWarnings", { events: [{ event: "DAUERREGEN", level: 2, notices: 1, cells: 3, until: null }] }), NOW), lang).toContain(word);
     }
   });
+  it("the Land page: the DWD's English name on the English page; elsewhere our word with the DWD's own name, a German one said to be German", () => {
+    const land = (lang: Lang, event: string): string => text(first(stateWeather(lang, "05", read("listStateWeatherWarnings", { events: [{ event, level: 2, notices: 1, cells: 3, until: null }] }), NOW), ".statepage__warn")!);
+    expect(land("en", "wind gusts")).toMatch(/^wind gusts · /u);
+    expect(land("en", "STURMBÖEN")).toMatch(/^Wind and storm: STURMBÖEN \(in German\) · /u);
+    expect(land("de", "STURMBÖEN")).toMatch(/^STURMBÖEN · /u);
+    for (const lang of LIVE_LANGS.filter((l) => l !== "de" && l !== "en")) expect(land(lang, "wind gusts"), lang).toContain(`${BLOCKS_COPY[lang].hazards.wind}: wind gusts · `);
+  });
+  it("without a word for it, the German headline is said to be German", () => {
+    expect(motorway("en", { ...WARNING, hazard: "other", headline: "Amtliche WARNUNG", event: "SONSTIGES", english: null })).toContain("Amtliche WARNUNG</span> (in German)");
+  });
   it("reads the DWD's event names; a name it does not know has no word", () => {
     const en = BLOCKS_COPY.en.hazards;
-    const of: Readonly<Record<string, string | null>> = { "SCHWERES GEWITTER mit ORKANBÖEN und HEFTIGEM STARKREGEN": en.thunderstorm, GLATTEIS: en.ice, GLÄTTE: en.ice, SCHNEEVERWEHUNG: en.snow, STURMBÖEN: en.wind, NEBEL: en.fog, "STRENGER FROST": en.frost, HITZE: en.heat, "UV-INDEX": en.uv, "STARKES TAUWETTER": en.flood, "ergiebiger Dauerregen": en.rain, SONSTIGES: null };
+    const of: Readonly<Record<string, string | null>> = { "SCHWERES GEWITTER mit ORKANBÖEN und HEFTIGEM STARKREGEN": en.thunderstorm, GLATTEIS: en.ice, GLÄTTE: en.ice, SCHNEEVERWEHUNG: en.snow, STURMBÖEN: en.wind, NEBEL: en.fog, "STRENGER FROST": en.frost, HITZE: en.heat, "UV-INDEX": en.uv, "STARKES TAUWETTER": en.flood, "ergiebiger Dauerregen": en.rain, SONSTIGES: null, "heavy thunderstorms": en.thunderstorm, "black ice": en.ice, "slippery conditions": en.ice, "heavy snowfall": en.snow, "persistent rain": en.rain, "severe storm-force gusts": en.wind, thaw: en.flood };
     for (const [event, word] of Object.entries(of)) expect(hazardWord("en", null, event), event).toBe(word);
     expect(hazardWord("en", "other", "FROST")).toBe(en.frost);
     expect(hazardWord("en", "constructor")).toBeNull();

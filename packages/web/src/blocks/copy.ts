@@ -52,7 +52,7 @@ export type BlocksCopy = {
   readonly entries: typeof de.entries;
   /** What an official weather warning is of (`WeatherWarning.hazard`; "other" has no word). */
   readonly hazards: Readonly<Record<keyof typeof de.hazards, string>>;
-  /** That a source of the answer did not answer, where the page else said that nothing is reported (`lacksSources`). */
+  /** `note`: that a source did not answer, where the page else said that nothing is reported (`lacksSources`); `partial`: that not every source is included, for whatever reason (`leavesOut`). */
   readonly gap: Readonly<Record<keyof typeof de.gap, string>>;
   /** The motorway page's words: the main app's motorway, card, panel, Ampel, timeline, crossing, town, layer and plan words. */
   readonly mw: typeof de.mw;

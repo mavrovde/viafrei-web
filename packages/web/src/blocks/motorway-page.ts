@@ -33,7 +33,7 @@ import { atOf, instant, berlinWhen, contextOf, creditsOf, DWD_WARNINGS_FAMILY, o
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { NO_CHARGING_FILTER, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { englishOf, hazardWord } from "./weather-words.js";
+import { englishOf, germanFoldHtml, hazardWord } from "./weather-words.js";
 import { directionHtml, entryHtml, familiesOfSituation, footnoteHtml, phaseOf, sourcesOfSituation, whereHtml, type Situation } from "./entry.js";
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
@@ -540,14 +540,16 @@ export function warningsOf(data: unknown): readonly Warning[] | null {
  * A warning's lead and what stands behind its fold: on the German page the DWD's German text; on the English page its own
  * English one; elsewhere, or without it, what it warns of in the page's words, the DWD's German text behind the fold.
  */
-function warningWords(lang: Lang, w: Warning): { readonly head: string; readonly body: string } {
+function warningWords(lang: Lang, w: Warning): { readonly head: string; readonly more: string } {
   const official = (of: string, t: string): string => `<span class="pcard__official" lang="${of}">${esc(t)}</span>`;
-  const text = (of: string, t: string | null | undefined): string => (t === null || t === undefined ? "" : `<p class="pcard__official" lang="${of}">${esc(t)}</p>`);
   const en = lang === "en" ? (w.english ?? null) : null;
-  if (en !== null) return { head: official("en", en.headline), body: text("en", en.description) };
+  if (en !== null) {
+    const more = en.description === null ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(BLOCKS_COPY[lang].mw.warnDetails)}</summary><div class="pcard__morebody"><p class="pcard__official" lang="en">${esc(en.description)}</p></div></details>`;
+    return { head: official("en", en.headline), more };
+  }
   const word = lang === "de" ? null : hazardWord(lang, w.hazard, w.event);
-  if (word === null) return { head: official("de", w.headline), body: text("de", w.description) };
-  return { head: `<strong>${esc(word)}</strong>`, body: text("de", w.headline) + text("de", w.description) };
+  if (word !== null) return { head: `<strong>${esc(word)}</strong>`, more: germanFoldHtml(lang, [w.headline, w.description]) };
+  return { head: `${official("de", w.headline)}${lang === "de" ? "" : ` (${esc(BLOCKS_COPY[lang].entries.inGerman)})`}`, more: germanFoldHtml(lang, [w.description]) };
 }
 
 /**
@@ -571,8 +573,7 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
             const until = end === null ? "" : ` · —${esc(berlinWhen(lang, end, now))}`;
             const stretch = w.stretch === null ? "" : ` · ${esc(fill(c.weather.stretch, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => junctionNameHtml(lang, w.stretch!.from.name)).replace("\u0000b", () => junctionNameHtml(lang, w.stretch!.to.name))}`;
             const said = warningWords(lang, w);
-            const more = said.body === "" ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(c.warnDetails)}</summary><div class="pcard__morebody">${said.body}</div></details>`;
-            return `<li id="mw-w${String(i)}">${said.head}${level === "" ? "" : ` · <strong>${esc(level)}</strong>`}${until}${stretch}${more}</li>`;
+            return `<li id="mw-w${String(i)}">${said.head}${level === "" ? "" : ` · <strong>${esc(level)}</strong>`}${until}${stretch}${said.more}</li>`;
           })
           .join("")}</ul>`;
   return cardHtml(lang, "weather", c.cards.kind.weather, rows.length, warningsFreshHtml(lang, r, now), body + staleOf(lang, r));

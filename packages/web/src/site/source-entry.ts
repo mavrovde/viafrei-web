@@ -27,8 +27,7 @@ const ODBL = /ODbL|Open Database Licen[cs]e/u;
 /**
  * What the licence or the publisher asks beyond the credit line, a line each: a text word for word, in German on every page
  * and in the page's own language beside it where the API holds one (English for a page without), or, for a condition with
- * no text, the site's words for its kind. A text the entry or its credit line prints already is not printed twice; that
- * our version is share-alike is a row of its own.
+ * no text, the site's words for its kind. A text the entry or its credit line prints already is not printed twice.
  */
 function conditionLines(lang: Lang, all: readonly SourceCondition[], printed: ReadonlySet<string | null>): readonly string[] {
   const c = LEGAL_COPY[lang];
@@ -58,17 +57,21 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
   let licence = "";
   if (f.licence.kind === "text") licence = row(c.licence, outside(f.licence.url, f.licence.name, "license noopener noreferrer"));
   else if (f.licence.kind === "named") licence = row(c.licence, outside(f.licence.url, f.licence.name));
-  else if (f.licence.kind === "none") licence = row(c.licence, said(esc(c.noText)));
-  // our version of a share-alike source: an ODbL database's stays under its own licence, with the offer of a copy where the
-  // API states one; any other's figures under the adapter's licence
+  else if (f.licence.kind === "none") licence = row(c.licence, `<span translate="no">${esc(f.licence.name)}</span> · ${said(esc(c.noText))}`);
+  // our version of a share-alike source, in the API's own words, with the offer of a copy where it states one; for an
+  // answer without these words, an ODbL database's version stays under its own licence, any other's under the adapter's
   let shareAlike = "";
-  if (f.shareAlike) {
+  const alike = f.conditions.filter((x) => x.kind === "share_alike" && x.text !== null);
+  if (alike.length > 0) {
+    const offer = f.offerUrl === null ? [] : [said(outside(f.offerUrl, c.offerLink))];
+    shareAlike = row(c.shareAlike, [...conditionLines(lang, alike, new Set()), ...offer].join("<br />"));
+  } else if (f.shareAlike) {
     const own = f.licence.kind === "text" && ODBL.test(f.licence.name) ? f.licence : null;
     const under = own ?? ADAPTER_LICENCE;
     const offer = own === null || f.offerUrl === null ? "" : ` · ${said(outside(f.offerUrl, c.offerLink))}`;
     shareAlike = row(c.shareAlike, `${said(esc(c.adapted))} ${outside(under.url, under.name, "license noopener noreferrer")}${offer}`);
   }
-  const conditions = conditionLines(lang, f.conditions, new Set([s.credit.condition, ...f.notes.de, ...f.notes.en]));
+  const conditions = conditionLines(lang, f.conditions.filter((x) => !alike.includes(x)), new Set([s.credit.condition, ...f.notes.de, ...f.notes.en]));
   // the notes word for word: the German ones on every page, the API's English ones beside them on a page that is not German
   const notes = [...f.notes.de.map((n) => ({ lang: "de", n })), ...(lang === "de" ? [] : f.notes.en.filter((n) => !f.notes.de.includes(n)).map((n) => ({ lang: "en", n })))];
   const day = f.checked === null ? null : dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", month: "long", year: "numeric" }).format(f.checked);

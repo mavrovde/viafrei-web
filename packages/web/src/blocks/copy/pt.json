@@ -130,7 +130,8 @@
       "contractor": "Execução: {names}",
       "responsible": "Responsável: {names}",
       "requester": "A pedido de: {names}"
-    }
+    },
+    "inGerman": "em alemão"
   },
   "mw": {
     "page": {
@@ -2260,7 +2261,8 @@
     }
   },
   "gap": {
-    "note": "Nem todas as fontes responderam neste momento: podem faltar aqui cortes e outros avisos."
+    "note": "Nem todas as fontes responderam neste momento: podem faltar aqui cortes e outros avisos.",
+    "partial": "Nem todas as fontes estão incluídas aqui: podem faltar entradas."
   },
   "hazards": {
     "thunderstorm": "Trovoada",

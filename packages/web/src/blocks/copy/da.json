@@ -130,7 +130,8 @@
       "contractor": "Udføres af: {names}",
       "responsible": "Ansvarlig: {names}",
       "requester": "Efter anmodning fra: {names}"
-    }
+    },
+    "inGerman": "på tysk"
   },
   "mw": {
     "page": {
@@ -2259,7 +2260,8 @@
     }
   },
   "gap": {
-    "note": "Ikke alle kilder har svaret lige nu: spærringer og andre meldinger kan mangle her."
+    "note": "Ikke alle kilder har svaret lige nu: spærringer og andre meldinger kan mangle her.",
+    "partial": "Ikke alle kilder er med her: der kan mangle poster."
   },
   "hazards": {
     "thunderstorm": "Tordenvejr",

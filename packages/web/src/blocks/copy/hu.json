@@ -130,7 +130,8 @@
       "contractor": "Kivitelező: {names}",
       "responsible": "Felelős: {names}",
       "requester": "Kérelmező: {names}"
-    }
+    },
+    "inGerman": "németül"
   },
   "mw": {
     "page": {
@@ -2259,7 +2260,8 @@
     }
   },
   "gap": {
-    "note": "Most nem minden forrás válaszolt: lezárások és más jelentések hiányozhatnak innen."
+    "note": "Most nem minden forrás válaszolt: lezárások és más jelentések hiányozhatnak innen.",
+    "partial": "Itt nem szerepel minden forrás: bejegyzések hiányozhatnak."
   },
   "hazards": {
     "thunderstorm": "Zivatar",

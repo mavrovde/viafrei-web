@@ -138,7 +138,8 @@
       "contractor": "Wykonawca: {names}",
       "responsible": "Odpowiada: {names}",
       "requester": "Wnioskodawca: {names}"
-    }
+    },
+    "inGerman": "po niemiecku"
   },
   "mw": {
     "page": {
@@ -2379,7 +2380,8 @@
     }
   },
   "gap": {
-    "note": "Nie wszystkie źródła teraz odpowiedziały: może tu brakować zamknięć i innych komunikatów."
+    "note": "Nie wszystkie źródła teraz odpowiedziały: może tu brakować zamknięć i innych komunikatów.",
+    "partial": "Nie uwzględniono tu wszystkich źródeł: niektórych wpisów może brakować."
   },
   "hazards": {
     "thunderstorm": "Burza",

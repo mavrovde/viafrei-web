@@ -134,7 +134,8 @@
       "contractor": "Izvođač: {names}",
       "responsible": "Odgovorna strana: {names}",
       "requester": "Podnositelj zahtjeva: {names}"
-    }
+    },
+    "inGerman": "na njemačkom"
   },
   "mw": {
     "page": {
@@ -2319,7 +2320,8 @@
     }
   },
   "gap": {
-    "note": "Trenutačno nisu odgovorili svi izvori: ovdje mogu nedostajati zatvaranja i druge obavijesti."
+    "note": "Trenutačno nisu odgovorili svi izvori: ovdje mogu nedostajati zatvaranja i druge obavijesti.",
+    "partial": "Ovdje nisu uključeni svi izvori: neki unosi mogu nedostajati."
   },
   "hazards": {
     "thunderstorm": "Grmljavinsko nevrijeme",

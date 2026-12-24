@@ -138,7 +138,8 @@
       "contractor": "Vykdo: {names}",
       "responsible": "Atsako: {names}",
       "requester": "Prašytojas: {names}"
-    }
+    },
+    "inGerman": "vokiškai"
   },
   "mw": {
     "page": {
@@ -2359,7 +2360,8 @@
     }
   },
   "gap": {
-    "note": "Šiuo metu atsakė ne visi šaltiniai: čia gali trūkti uždarymų ir kitų pranešimų."
+    "note": "Šiuo metu atsakė ne visi šaltiniai: čia gali trūkti uždarymų ir kitų pranešimų.",
+    "partial": "Čia įtraukti ne visi šaltiniai: kai kurių įrašų gali trūkti."
   },
   "hazards": {
     "thunderstorm": "Perkūnija",

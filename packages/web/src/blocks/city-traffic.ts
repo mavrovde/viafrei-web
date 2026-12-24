@@ -12,7 +12,7 @@ import { esc } from "@viafrei/design";
 import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, instant, lacksSources, type BlockRead } from "./common.js";
+import { berlinWhen, instant, leavesOut, type BlockRead } from "./common.js";
 import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, isObj, joined, lineHtml, nameHtml, noteHtml, num, objs, radiusText, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 
@@ -174,11 +174,11 @@ function countsHtml(lang: Lang, rows: readonly Obj[], total: number, now: Date):
 
 const familiesOf = (x: Obj): readonly unknown[] => (Array.isArray(x["sourceFamilies"]) ? x["sourceFamilies"] : []);
 
-/** Why the answer holds nothing: a source did not answer, or none measures here now, which says nothing about the traffic; "" for one that holds something. */
+/** Why the answer holds nothing: a source is left out of it, or none measures here now, which says nothing about the traffic; "" for one that holds something. */
 function emptyHtml(lang: Lang, r: BlockRead, data: Obj, radiusM: number): string {
   if (objs(data["states"]).length > 0 || objs(data["counts"]).length > 0) return "";
   const w = wordsOf(lang).traffic;
-  return `<div>${headHtml(ID.traffic, w.title)}${noteHtml(lacksSources(r) ? BLOCKS_COPY[lang].gap.note : fill(w.noMeasure, { d: radiusText(lang, radiusM) }))}</div>`;
+  return `<div>${headHtml(ID.traffic, w.title)}${noteHtml(leavesOut(r) ? BLOCKS_COPY[lang].gap.partial : fill(w.noMeasure, { d: radiusText(lang, radiusM) }))}</div>`;
 }
 
 /** The blocks after the roads card's own rows; "" while the API does not offer them. */

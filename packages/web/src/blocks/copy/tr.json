@@ -130,7 +130,8 @@
       "contractor": "Yüklenici: {names}",
       "responsible": "Sorumlu: {names}",
       "requester": "Talep eden: {names}"
-    }
+    },
+    "inGerman": "Almanca"
   },
   "mw": {
     "page": {
@@ -2259,7 +2260,8 @@
     }
   },
   "gap": {
-    "note": "Şu anda her kaynak yanıt vermedi: kapanmalar ve diğer bildirimler burada eksik olabilir."
+    "note": "Şu anda her kaynak yanıt vermedi: kapanmalar ve diğer bildirimler burada eksik olabilir.",
+    "partial": "Burada her kaynak yer almıyor: bazı kayıtlar eksik olabilir."
   },
   "hazards": {
     "thunderstorm": "Gök gürültülü fırtına",

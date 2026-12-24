@@ -115,13 +115,14 @@ describe("a source's legal entry", () => {
     expect(html).not.toContain("internal title");
     expect(entry(NEW)).not.toContain(LEGAL_COPY.de.publisher);
   });
-  it("calls no class of use a licence, and links no home page as a licence text", () => {
-    expect(licenceOf("LICENSE_FREE_USE_OPEN_DATA", "https://mobilithek.info/")).toEqual({ kind: "none" });
-    expect(licenceOf("CC BY 4.0", "https://example.org/")).toEqual({ kind: "none" });
-    expect(licenceOf("Keine Lizenz gesetzt (AFIR)", "https://eur-lex.europa.eu/eli/reg/2023/1804/oj")).toEqual({ kind: "none" });
+  it("prints a label without a licence text word for word, says that none is linked, and links no home page as a licence text", () => {
+    expect(licenceOf("LICENSE_FREE_USE_OPEN_DATA", "https://mobilithek.info/")).toEqual({ kind: "none", name: "LICENSE_FREE_USE_OPEN_DATA" });
+    expect(licenceOf("CC BY 4.0", "https://example.org/")).toEqual({ kind: "none", name: "CC BY 4.0" });
+    expect(licenceOf("Keine Lizenz gesetzt (AFIR)", "https://eur-lex.europa.eu/eli/reg/2023/1804/oj")).toEqual({ kind: "none", name: "Keine Lizenz gesetzt (AFIR)" });
     const html = entry({ ...NEW, licence: "LICENSE_FREE_USE_OPEN_DATA", licenceUrl: "https://mobilithek.info/" });
     expect(html).toContain(LEGAL_COPY.de.noText);
-    expect(html).not.toMatch(/LICENSE_|mobilithek\.info/u);
+    expect(html).toContain("LICENSE_FREE_USE_OPEN_DATA");
+    expect(html).not.toContain("mobilithek.info");
   });
   it("states share-alike with its licence, and where the copy of an ODbL database can be had", () => {
     const odbl = { ...NEW, licence: "ODbL 1.0", licenceUrl: "https://opendatacommons.org/licenses/odbl/1-0/", shareAlike: true };

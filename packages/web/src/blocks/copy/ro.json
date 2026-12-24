@@ -134,7 +134,8 @@
       "contractor": "Executant: {names}",
       "responsible": "Responsabil: {names}",
       "requester": "Solicitant: {names}"
-    }
+    },
+    "inGerman": "în germană"
   },
   "mw": {
     "page": {
@@ -2319,7 +2320,8 @@
     }
   },
   "gap": {
-    "note": "Nu toate sursele au răspuns acum: aici pot lipsi închideri și alte anunțuri."
+    "note": "Nu toate sursele au răspuns acum: aici pot lipsi închideri și alte anunțuri.",
+    "partial": "Nu toate sursele sunt incluse aici: pot lipsi înregistrări."
   },
   "hazards": {
     "thunderstorm": "Furtună cu descărcări electrice",

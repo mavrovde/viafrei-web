@@ -15,6 +15,7 @@
  */
 import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 import { entryLinkHtml } from "../site/source-entry.js";
+import { isShownSource } from "../site/source-list.js";
 import { creditTextOf } from "../site/summary-credit.js";
 import { pagedRows } from "../lib/card-rows.js";
 import { agePill, creditLine as creditFrame, esc, landNameOf, motorwayBadge, raw, tileFigure, tileHead, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
@@ -317,7 +318,12 @@ function quietTile(id: string, c: RenderContext, title: string, outcome: Outcome
 }
 
 /** The sentence of a tile that holds nothing while a source it asked did not answer: that, in the place of "nothing reported"; nothing to change when every one did. */
-const gapNote = (lang: Lang, part: PartBase): { readonly note?: string } => (part.missingSources.length === 0 ? {} : { note: BLOCKS_COPY[lang].gap.note });
+/**
+ * Whether a source the tile may show did not answer. The API names in `missingSources` also the families it may not give
+ * under their licence; those the source list says it does not show (`shown`), or that it does not list, are no failure.
+ */
+const unanswered = (part: PartBase): boolean => part.missingSources.some(isShownSource);
+const gapNote = (lang: Lang, part: PartBase): { readonly note?: string } => (!unanswered(part) ? {} : { note: BLOCKS_COPY[lang].gap.note });
 
 /** The frame every tile judges first: a part that is not ok, or an ok part whose credits are missing, shows nothing. */
 function framed<P extends PartBase & { readonly figures?: unknown }>(id: string, c: RenderContext, title: string, part: P | undefined): { readonly part: P & { readonly figures: NonNullable<P["figures"]> }; readonly credits: readonly Attribution[]; readonly seen: NowSeen } | Rendered {
@@ -489,7 +495,7 @@ function reportRow(c: RenderContext, item: NowReport): { readonly html: string; 
 }
 
 /** That a source the tile asked did not answer (`missingSources`), as its figures leave it out; "" when every one did. */
-const gapHtml = (lang: Lang, part: PartBase): string => (part.missingSources.length === 0 ? "" : `<p class="tile__sub">${s(BLOCKS_COPY[lang].gap.note)}</p>`);
+const gapHtml = (lang: Lang, part: PartBase): string => (!unanswered(part) ? "" : `<p class="tile__sub">${s(BLOCKS_COPY[lang].gap.note)}</p>`);
 
 function reportsTile(c: RenderContext, part: NowTiles["reports"]): Rendered {
   const title = tt(c.lang, "digest.heading");

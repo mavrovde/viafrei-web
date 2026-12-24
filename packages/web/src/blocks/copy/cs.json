@@ -134,7 +134,8 @@
       "contractor": "Provádí: {names}",
       "responsible": "Odpovídá: {names}",
       "requester": "Žadatel: {names}"
-    }
+    },
+    "inGerman": "v němčině"
   },
   "mw": {
     "page": {
@@ -2329,7 +2330,8 @@
     }
   },
   "gap": {
-    "note": "Ne každý zdroj právě odpověděl: uzavírky a další hlášení zde mohou chybět."
+    "note": "Ne každý zdroj právě odpověděl: uzavírky a další hlášení zde mohou chybět.",
+    "partial": "Nejsou zde zahrnuty všechny zdroje: některé záznamy mohou chybět."
   },
   "hazards": {
     "thunderstorm": "Bouřka",

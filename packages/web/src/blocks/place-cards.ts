@@ -36,7 +36,7 @@ import { metaOf, standOf } from "../home/germany-now.js";
 import { readSetting, SETTINGS } from "../lib/settings.js";
 import { alwaysShownText, esc, foldSummaryHtml, foldWhole, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, SECTION_ROWS, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOfRow } from "./motorway-first.js";
-import { englishOf, hazardWord } from "./weather-words.js";
+import { englishOf, germanFoldHtml, hazardWord } from "./weather-words.js";
 import { sectionNameHtml } from "./junction-name.js";
 import type { ApiCache, TellDeadline } from "../api/cache.js";
 import { withDeadline } from "../lib/fill.js";
@@ -969,7 +969,7 @@ function roadForecastHtml(lang: Lang, d: Readonly<Record<string, unknown>>, now:
  */
 function warningHeadline(lang: Lang, w: Row): { readonly text: string; readonly own: boolean; readonly from: readonly Row[] } | null {
   const en = lang === "en" ? englishOf(w) : null;
-  const text = lang === "de" ? str(w["headline"]) : (en?.headline ?? hazardWord(lang, w["hazard"], w["event"]));
+  const text = lang === "de" ? str(w["headline"]) : (en?.headline ?? hazardWord(lang, w["hazard"], w["event"] ?? w["headline"]));
   return text === null ? null : { text, own: lang === "de" || en !== null, from: en === null ? [] : [en.row] };
 }
 
@@ -1005,7 +1005,9 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
     const until = instant(v["until"]);
     const when = until === null ? c.warnings.open : fill(c.warnings.until, { t: berlinWhen(lang, until, now) });
     const headline = warningHeadline(lang, w);
-    return `<li>${headline === null ? "" : `<strong>${headline.own ? nameHtml(headline.text) : esc(headline.text)}</strong> · `}${esc(word)} · ${esc(when)}</li>`;
+    // no text of the DWD's in the page's language: its German one stays within reach
+    const german = lang === "de" || headline?.own === true ? "" : germanFoldHtml(lang, [str(w["headline"]), str(w["description"])]);
+    return `<li>${headline === null ? "" : `<strong>${headline.own ? nameHtml(headline.text) : esc(headline.text)}</strong> · `}${esc(word)} · ${esc(when)}${german}</li>`;
   });
   const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
   // the forecast's line is credited beside the warnings' when it is shown (its station catalogue carries the same words, said once)

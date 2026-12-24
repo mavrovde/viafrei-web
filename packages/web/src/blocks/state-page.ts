@@ -32,7 +32,7 @@ import { STATES, statePath } from "../site/states.js";
 import { atOf, berlinWhen, contextOf, creditsOf, lacksSources, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stateHead } from "./heads.js";
-import { hazardWord } from "./weather-words.js";
+import { eventHtml } from "./weather-words.js";
 import { entryHtml, familiesOfSituation, headlinedOf, ownHeadline, publishedHeadline, sourcesOfSituation, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { timelineHtml } from "./motorway-page.js";
@@ -509,8 +509,8 @@ export function weatherCard(lang: Lang, code: string, r: BlockRead | null, now: 
   const items = [...rows]
     .sort((a, b) => b.level - a.level)
     .map((x) => {
-      const word = hazardWord(lang, null, x.event);
-      const event = lang === "de" ? (x.event === null ? "" : `<span lang="de">${esc(x.event)}</span> · `) : word === null ? "" : `${esc(word)} · `;
+      const name = eventHtml(lang, x.event);
+      const event = name === "" ? "" : `${name} · `;
       return `<li class="statepage__warn statepage__warn--${String(Math.min(4, x.level))}">${event}${esc(fill(t.weatherRow, { level: x.level, n: x.cells }))}</li>`;
     });
   return `${head}${oldLine}${pagedRows(lang, items, '<ul class="statepage__warnings">')}${foot(lang, r, null)}</section>`;

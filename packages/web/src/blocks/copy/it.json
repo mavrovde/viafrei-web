@@ -130,7 +130,8 @@
       "contractor": "Esecuzione: {names}",
       "responsible": "Responsabile: {names}",
       "requester": "Su richiesta di: {names}"
-    }
+    },
+    "inGerman": "in tedesco"
   },
   "mw": {
     "page": {
@@ -2260,7 +2261,8 @@
     }
   },
   "gap": {
-    "note": "Non tutte le fonti hanno risposto in questo momento: qui possono mancare chiusure e altre segnalazioni."
+    "note": "Non tutte le fonti hanno risposto in questo momento: qui possono mancare chiusure e altre segnalazioni.",
+    "partial": "Qui non sono incluse tutte le fonti: possono mancare voci."
   },
   "hazards": {
     "thunderstorm": "Temporale",

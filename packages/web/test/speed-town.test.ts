@@ -215,6 +215,8 @@ describe("a warning's headline in the page's language", () => {
     stale: false,
   });
   const warnings = (lang: Lang, e: unknown): string => card(page({ weather: weather(e) }, lang), "warnings");
+  /** The card less its folds: the DWD's German text stands behind one, on a page without its text in the page's language. */
+  const inView = (html: string): string => html.replace(/<details[\s\S]*?<\/details>/gu, "");
 
   it("the English page prints the DWD's English headline with its credit; the German one its German", () => {
     const en = warnings("en", english);
@@ -228,19 +230,23 @@ describe("a warning's headline in the page's language", () => {
     expect(de).not.toContain(EN.text);
   });
 
-  it("no English text, or one not proven the DWD's own: level and end alone, no German headline and no English credit", () => {
+  it("no English text, or one not proven the DWD's own: what it warns of in our words, the German text behind the fold, no English credit", () => {
     for (const e of [null, undefined, { ...english, unaltered: false }]) {
       const en = warnings("en", e);
-      expect(en).not.toContain("FROST");
+      expect(inView(en)).not.toContain("FROST");
+      expect(inView(en)).toContain(BLOCKS_COPY.en.hazards.frost);
+      expect(en).toContain("Amtliche WARNUNG vor FROST");
       expect(en).not.toContain(english.headline);
       expect(en).toContain(BLOCKS_COPY.en.place.warnings.level["1"]);
       expect(en).not.toContain(EN.text);
     }
   });
 
-  it.each(LIVE_LANGS.filter((l) => l !== "de" && l !== "en"))("%s: as before, no headline", (lang) => {
+  it.each(LIVE_LANGS.filter((l) => l !== "de" && l !== "en"))("%s: what it warns of in the page's words, the German text behind the fold", (lang) => {
     const html = warnings(lang, english);
-    expect(html).not.toContain("FROST");
+    expect(inView(html)).not.toContain("FROST");
+    expect(inView(html)).toContain(BLOCKS_COPY[lang].hazards.frost);
+    expect(html).toContain("Amtliche WARNUNG vor FROST");
     expect(html).not.toContain(english.headline);
   });
 });

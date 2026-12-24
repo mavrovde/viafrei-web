@@ -32,7 +32,9 @@ const read = (op: string, data: Json = {}, meta: Json = {}): BlockRead => {
   const s = snapshotOf<{ data: Json; meta: Json }>(op)!;
   return blockRead({ data: { ...s.data, ...data }, meta: { ...s.meta, ...meta } });
 };
-const PARTIAL = { warnings: [{ code: "partial", detail: "x" }] };
+const PARTIAL = { warnings: [{ code: "partial", detail: "The entries of these sources may be missing, because how they are answered cannot be read at the moment: x." }] };
+/** The same code for a source the key may not read: withheld, which is no failure to answer. */
+const WITHHELD = { warnings: [{ code: "partial", detail: "A source family that could answer was withheld under the key's licence terms." }] };
 
 describe("a source's legal details as listSources states them", () => {
   const recorded = JSON.parse(readFileSync(new URL("./fixtures/api-snapshots/listSources.json", import.meta.url), "utf8")) as { data: Json[]; meta: Json };
@@ -66,7 +68,9 @@ describe("a source's legal details as listSources states them", () => {
     const html = entry({ ...FULL, licence: "CC BY 4.0", licenceTextUrl: "https://creativecommons.org/licenses/by/4.0/legalcode", licenceUrlKind: "licence_text" });
     expect(html).toContain("/by/4.0/legalcode");
     expect(sourceCredit("zz_new")?.licence?.url).toContain("legalcode");
-    for (const licenceUrlKind of ["rights_class", "provider_page", null]) expect(facts(entry({ ...FULL, licenceUrlKind }))[LEGAL_COPY.de.licence]).toEqual([LEGAL_COPY.de.noText]);
+    for (const licenceUrlKind of ["rights_class", "provider_page", null]) expect(facts(entry({ ...FULL, licenceUrlKind }))[LEGAL_COPY.de.licence]).toEqual([`Eigene Bedingungen · ${LEGAL_COPY.de.noText}`]);
+    // a restriction the label states is shown, and never that there is no licence
+    for (const licence of ["LICENSE_RESTRICTED_USE_FREE_OF_CHARGE", "open data (Autobahn GmbH)"]) for (const lang of LIVE_LANGS) expect(facts(entry({ ...FULL, licence, licenceUrlKind: "rights_class" }, lang))[LEGAL_COPY[lang].licence], lang).toEqual([`${licence} · ${LEGAL_COPY[lang].noText}`]);
     // the source's own terms are linked by their name and are no licence text beside the credit line
     entry(FULL);
     expect(sourceCredit("zz_new")?.licence).toBeNull();
@@ -82,6 +86,17 @@ describe("a source's legal details as listSources states them", () => {
     expect(facts(entry(row))[LEGAL_COPY.de.conditions]).toEqual(["Nur so zeigen.", LEGAL_COPY.de.noRedistribution]);
     expect(facts(entry(row, "tr"))[LEGAL_COPY.tr.conditions]).toEqual(["Nur so zeigen.", "Show only so.", LEGAL_COPY.tr.noRedistribution]);
     expect(entry(row)).toContain("https://example.org/note");
+  });
+  it("states share-alike once, in the API's words alone", () => {
+    const url = "https://example.org/cc-by-sa";
+    const said = { de: "Unsere daraus abgeleitete Fassung steht unter derselben Lizenz: CC BY-SA.", en: "Our version derived from it is available under the same licence: CC BY-SA." };
+    const conditions = (["de", "en"] as const).map((l) => ({ kind: "share_alike", text: said[l], textLanguage: l, url }));
+    const row = { ...FULL, licence: "CC BY-SA", shareAlike: true, conditions };
+    const de = entry(row);
+    expect(facts(de)[LEGAL_COPY.de.shareAlike]).toEqual([said.de]);
+    expect(facts(de)[LEGAL_COPY.de.conditions]).toBeUndefined();
+    expect(de).not.toContain("4.0");
+    expect(facts(entry(row, "en"))[LEGAL_COPY.en.shareAlike]?.[0]).toContain(said.en);
   });
   it("offers the share-alike copy where the API does", () => {
     expect(entry({ ...FULL, licence: "ODbL 1.0", licenceTextUrl: "https://opendatacommons.org/licenses/odbl/1-0/", shareAlike: true, exportUrl: "https://example.org/export" })).toContain("https://example.org/export");
@@ -137,6 +152,8 @@ describe("a source that did not answer: nothing is said to be absent", () => {
   it("is read from the road status and from the answer's warning", () => {
     expect(lacksSources(read("listRoadConditions"))).toBe(false);
     expect(lacksSources(read("listRoadConditions", {}, PARTIAL))).toBe(true);
+    expect(lacksSources(read("listRoadConditions", {}, WITHHELD))).toBe(false);
+    expect(lacksSources(read("getMotorwayConditions", { roadStatus: { missingSources: [] } }, WITHHELD))).toBe(false);
     expect(lacksSources(read("getMotorwayConditions", { roadStatus: { missingSources: ["x"] } }))).toBe(true);
     expect(lacksSources(read("getMotorwayConditions", { roadStatus: { missingSources: [] } }))).toBe(false);
   });
@@ -174,8 +191,13 @@ describe("a source that did not answer: nothing is said to be absent", () => {
     expect(card({})).not.toContain(DE.gap.note);
   });
   it.each(["reports", "jams"] as const)("the home's %s tile, with rows left out, with none and with an empty outcome", (tile) => {
+    const recorded = snapshotOf<{ data: Json[] }>("listSources")!;
+    const row = (family: string, shown: boolean): Json => ({ ...recorded.data[0], family, shown });
+    holdSourceRows(sourceRowsOf({ ...recorded, data: [...recorded.data, row("x", true), row("x_withheld", false)] }));
     for (const lang of LIVE_LANGS) {
       const note = BLOCKS_COPY[lang].gap.note;
+      // a family the API may not show, or does not list, is no source that failed to answer
+      for (const kind of ["rows", "none", "empty"] as const) expect(renderTile(lang, tile, kind, ["x_withheld", "x_unlisted"]), lang).toBe(renderTile(lang, tile, kind, []));
       for (const kind of ["rows", "none", "empty"] as const) {
         expect(renderTile(lang, tile, kind, ["x"]), `${lang} ${kind}`).toContain(note);
         expect(renderTile(lang, tile, kind, []), `${lang} ${kind}`).not.toContain(note);
@@ -183,6 +205,7 @@ describe("a source that did not answer: nothing is said to be absent", () => {
     }
     expect(renderTile("de", tile, "empty", ["x"])).not.toContain("nichts zu melden");
     expect(renderTile("de", tile, "none", ["x"])).not.toMatch(/nichts zu melden|keine Staus/u);
+    holdSourceRows(null);
   });
 });
 

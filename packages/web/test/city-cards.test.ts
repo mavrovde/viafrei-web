@@ -98,9 +98,9 @@ describe("an API that does not offer the operations", () => {
     const why = blockOf(html, "pcard-city-traffic");
     expect(text(first(why, ".pcard__note")!)).toBe(fill(BLOCKS_COPY.de.place.city.traffic.noMeasure, { d: "2 km" }));
     expect(html.replace(why, "")).toBe(today);
-    // a source that did not answer is the reason said, never that nothing is measured here
-    const cut = await pageOf({ cityTraffic: ok({ ...empty.cityTraffic.answer as Answer, meta: { ...(empty.cityTraffic.answer as Answer).meta, warnings: [{ code: "partial", detail: "x" }] } }) });
-    expect(said(cut, "pcard-city-traffic")).toContain(BLOCKS_COPY.de.gap.note);
+    // a source left out for its licence: that not every source is included, never that none measures here, nor that one did not answer
+    const cut = await pageOf({ cityTraffic: ok({ ...empty.cityTraffic.answer as Answer, meta: { ...(empty.cityTraffic.answer as Answer).meta, warnings: [{ code: "partial", detail: "A source family that could answer was withheld under the key's licence terms." }] } }) });
+    expect(text(first(blockOf(cut, "pcard-city-traffic"), ".pcard__note")!)).toBe(BLOCKS_COPY.de.gap.partial);
   });
 });
 

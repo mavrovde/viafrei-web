@@ -130,7 +130,8 @@
       "contractor": "Uitvoering: {names}",
       "responsible": "Verantwoordelijk: {names}",
       "requester": "Op verzoek van: {names}"
-    }
+    },
+    "inGerman": "in het Duits"
   },
   "mw": {
     "page": {
@@ -2259,7 +2260,8 @@
     }
   },
   "gap": {
-    "note": "Niet elke bron heeft zojuist geantwoord: afsluitingen en andere meldingen kunnen hier ontbreken."
+    "note": "Niet elke bron heeft zojuist geantwoord: afsluitingen en andere meldingen kunnen hier ontbreken.",
+    "partial": "Niet elke bron is hier opgenomen: er kunnen gegevens ontbreken."
   },
   "hazards": {
     "thunderstorm": "Onweer",

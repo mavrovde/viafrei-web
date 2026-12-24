@@ -130,7 +130,8 @@
       "contractor": "Ausführung: {names}",
       "responsible": "Verantwortlich: {names}",
       "requester": "Auf Antrag von: {names}"
-    }
+    },
+    "inGerman": "auf Deutsch"
   },
   "mw": {
     "page": {
@@ -2259,7 +2260,8 @@
     }
   },
   "gap": {
-    "note": "Nicht jede Quelle hat gerade geantwortet: Sperrungen und andere Meldungen können hier fehlen."
+    "note": "Nicht jede Quelle hat gerade geantwortet: Sperrungen und andere Meldungen können hier fehlen.",
+    "partial": "Nicht jede Quelle ist hier enthalten: Einträge können fehlen."
   },
   "hazards": {
     "thunderstorm": "Gewitter",

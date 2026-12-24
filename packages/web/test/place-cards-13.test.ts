@@ -314,12 +314,15 @@ describe("the place cards from the API", () => {
     }
   });
 
-  it("print the German publishers' headlines on the German page only", () => {
+  it("print the German publishers' headlines on the German page; on another one behind the fold, said to be German", () => {
     const w = snap("getWeatherRisk");
     const warn = { headline: "Amtliche WARNUNG vor GLÄTTE", level: 2, validity: { from: NOW.toISOString(), until: new Date(NOW.getTime() + 3_600_000).toISOString() } };
     const reads = (): PlaceCardReads => ({ roads: null, weather: blockOf({ ...w, data: { lamp: "amber", warnings: [warn] } }), parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null });
     expect(text(card(renderPlaceCards("de", reads(), { label: "Köln", slug: "koeln", now: NOW }), "warnings"))).toContain("GLÄTTE");
-    expect(text(card(renderPlaceCards("en", reads(), { label: "Köln", slug: "koeln", now: NOW }), "warnings"))).not.toContain("GLÄTTE");
+    const en = card(renderPlaceCards("en", reads(), { label: "Köln", slug: "koeln", now: NOW }), "warnings");
+    expect(text(first(en, ".pcard__list details summary")!)).toContain(`(${BLOCKS_COPY.en.entries.inGerman})`);
+    expect(text(en).split("GLÄTTE")).toHaveLength(2);
+    expect(text(first(en, ".pcard__list details")!)).toContain("GLÄTTE");
   });
 
   it("list the motorways nearest first, each once at its nearest junction; a row that is no motorway's is left out (SYNTHETIC rows)", () => {

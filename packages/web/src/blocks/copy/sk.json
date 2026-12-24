@@ -138,7 +138,8 @@
       "contractor": "Zhotoviteľ: {names}",
       "responsible": "Zodpovedá: {names}",
       "requester": "Žiadateľ: {names}"
-    }
+    },
+    "inGerman": "v nemčine"
   },
   "mw": {
     "page": {
@@ -2359,7 +2360,8 @@
     }
   },
   "gap": {
-    "note": "Práve neodpovedali všetky zdroje: uzávery a iné hlásenia tu môžu chýbať."
+    "note": "Práve neodpovedali všetky zdroje: uzávery a iné hlásenia tu môžu chýbať.",
+    "partial": "Nie sú tu zahrnuté všetky zdroje: niektoré záznamy môžu chýbať."
   },
   "hazards": {
     "thunderstorm": "Búrka",

@@ -28,7 +28,7 @@ import { clipPolyline, contextSources, frameNum, pointBox, renderContext, safe, 
 import { distanceText } from "./place-fuel.js";
 import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
 import { frameOf } from "./state-map.js";
-import { hazardWord } from "./weather-words.js";
+import { eventHtml } from "./weather-words.js";
 
 type Copy = (typeof AROUND_COPY.langs)["de"];
 const COPY = AROUND_COPY.langs as Readonly<Record<Lang, Copy>>;
@@ -593,12 +593,6 @@ export function facilityName(lang: Lang, name: string | null): string | null {
   return own !== "" && !ROAD_WORDS.test(own) && !SENTENCE_WORDS.test(own) ? own : null;
 }
 
-/** What a DWD warning is of, in the page's words, by its German headline: the item carries no English one. */
-function warnedOf(lang: Lang, headline: string | null): string {
-  const word = hazardWord(lang, null, headline);
-  return word === null ? "" : ` · ${esc(word)}`;
-}
-
 /** One item of the list: its own words, its distance and side along the road, its junction, its map link. */
 function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
   const c = COPY[lang].around;
@@ -620,7 +614,7 @@ function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
     const delay = s.delayMin !== null && s.delayMin >= 1 ? ` · ${esc(fill(BLOCKS_COPY[lang].motorwayTop.delay, { m: s.delayMin }))}` : "";
     const m = s.location === null ? "" : mapLink(lang, s.location.lat, s.location.lon);
     head = `<strong>${esc(whatLine(lang, s))}</strong>${w === "" ? "" : ` · ${w}`}${delay}${m === "" ? "" : ` · ${m}`}`;
-  } else if (i.kind === "dwd") head = `<strong>${safe(c.kinds.dwd)}</strong>${lang === "de" ? own(i.name) : warnedOf(lang, i.name)}${map()}`;
+  } else if (i.kind === "dwd") head = `<strong>${safe(c.kinds.dwd)}</strong>${i.name === null || i.name.trim() === "" ? "" : ` · ${eventHtml(lang, i.name.trim())}`}${map()}`;
   else if (i.kind in c.kinds) head = `<strong>${safe((c.kinds as Readonly<Record<string, string>>)[i.kind] ?? "")}</strong>${own(i.kind === "parking" || i.kind === "service" ? facilityName(lang, i.name) : i.name)}${map()}`;
   else head = `<strong>${safe(i.kind === "message" ? BLOCKS_COPY[lang].entries.kinds.other : COPY[lang].map.junction)}</strong>${own(i.name)}${map()}`;
   let jam = "";
