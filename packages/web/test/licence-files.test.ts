@@ -26,14 +26,15 @@ describe("the licence of this repository", () => {
   it("the image carries LICENSE, NOTICE and the texts of the bundled packages", () => {
     const runtime = read("Dockerfile").split(/^FROM /mu).at(-1)!;
     expect(runtime).toMatch(/^COPY LICENSE NOTICE \/licenses\/$/mu);
-    expect(runtime).toMatch(/^COPY --from=build \/src\/packages\/web\/dist\/third-party \/licenses\/third_party\/$/mu);
+    expect(runtime).toMatch(/^COPY --from=build \/src\/third-party \/licenses\/third_party\/$/mu);
+    expect(read("Dockerfile"), "moved out of dist/, so the image holds them once").toContain("mv packages/web/dist/third-party /src/third-party");
     for (const f of ["!LICENSE", "!NOTICE"]) expect(read(".dockerignore").split("\n")).toContain(f);
   });
   it("NOTICE names every generated file that holds another publisher's data, with its credit line", () => {
     const notice = read("NOTICE");
-    for (const f of ["vg2500.ts", "vg2500-kreise.ts", "rail-infrago.ts", "motorway-ends.ts", "lcl-points.tsv", "live-examples.ts", "catalogue.json"]) expect(notice).toContain(f);
+    for (const f of ["vg2500.ts", "vg2500-kreise.ts", "rail-infrago.ts", "motorway-ends.ts", "lcl-points.tsv", "live-examples.ts", "catalogue.json", "claude-4-answer.webp", "phone-claude-4.webp", "phone-claude-4b.webp"]) expect(notice).toContain(f);
     const credits = (JSON.parse(read("packages/web/src/generated/catalogue.json")) as { credits: { id: string; text: string }[] }).credits;
-    for (const id of ["bast_lcl", "dbinfrago_streckennetz"]) expect(notice).toContain(credits.find((c) => c.id === id)!.text);
+    for (const id of ["autobahn", "bast_lcl", "dbinfrago_streckennetz"]) expect(notice).toContain(credits.find((c) => c.id === id)!.text);
   });
 });
 

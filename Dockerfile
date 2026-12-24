@@ -51,7 +51,8 @@ COPY packages/design packages/design
 COPY packages/web packages/web
 COPY scripts/site-pages.txt scripts/geoip-build.mjs scripts/
 RUN npm run build -w @viafrei/web \
- && test -f packages/web/dist/server/entry.mjs
+ && test -f packages/web/dist/server/entry.mjs \
+ && mv packages/web/dist/third-party /src/third-party
 # The carry (viafrei-web#36, the stage above): after the site's own build, so a changed
 # WEB_ASSETS_PREVIOUS re-runs only these steps. Plain node runs the .ts file (type stripping).
 ARG WEB_ASSETS_PREVIOUS=""
@@ -83,9 +84,10 @@ COPY packages/web/static/fallback/index.html /srv/site-static/fallback/index.htm
 COPY packages/web/static/preview/index.html /srv/site-static/preview/index.html
 COPY scripts/site-pages.txt /srv/site-static/site-pages.txt
 # The licence of this code, the notices of the material in it, and the licence texts of the npm packages both bundles
-# contain (packages/web/scripts/third-party.mjs; a bundled package without one fails the build).
+# contain (packages/web/scripts/third-party.mjs; a bundled package without one fails the build). The build stage moved
+# them out of dist/, so the image holds them once.
 COPY LICENSE NOTICE /licenses/
-COPY --from=build /src/packages/web/dist/third-party /licenses/third_party/
+COPY --from=build /src/third-party /licenses/third_party/
 ARG VERSION=dev
 ARG GIT_SHA=unknown
 LABEL org.opencontainers.image.title="viafrei-web" \

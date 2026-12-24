@@ -65,7 +65,13 @@ keeps the licence named with it, and the attribution line is the one to show.
 
   - Pictures of other products' screens in the connection guide
     (packages/web/src/assets/connect): Claude by Anthropic and Gemini CLI by
-    Google. The names and the designs belong to their owners.
+    Google. The names and the designs belong to their owners. Three of them also
+    show live data in an answer of Claude, under its publisher's terms and not
+    under the Apache License: claude-4-answer.webp (the A8), phone-claude-4.webp
+    and phone-claude-4b.webp (the A7) show closures, roadworks and traffic of
+    Die Autobahn GmbH des Bundes. The other pictures show menus, dialogs and
+    commands, no data of a publisher.
+      Verkehrsdaten: Autobahn GmbH des Bundes (https://verkehr.autobahn.de)
 
 Tests, examples and texts also name real roads, junctions, stations, towns and
 companies. Such a name alone is a fact, not a publisher's text, and is not
