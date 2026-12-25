@@ -36,7 +36,7 @@ export const CARD_RETRY_HEADERS: Readonly<Record<string, string>> = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 
-export type CardRetryAsk = { readonly lang: Lang; readonly road: string; readonly exit: string | null; readonly card: CardRetryKind };
+type CardRetryAsk = { readonly lang: Lang; readonly road: string; readonly exit: string | null; readonly card: CardRetryKind };
 
 /** A request read, or null when it is malformed. */
 export function cardRetryAskOf(params: URLSearchParams): CardRetryAsk | null {
@@ -63,7 +63,7 @@ export function cardSectionOf(html: string, id: string): string | null {
   return null;
 }
 
-export type CardRetryOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly endsAt?: number; readonly now?: () => Date };
+type CardRetryOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly endsAt?: number; readonly now?: () => Date };
 
 /**
  * The card read again: 200 with its section, 502 while its read still fails (the card again carries `data-retry`) or

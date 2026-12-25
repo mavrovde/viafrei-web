@@ -45,7 +45,7 @@ export type Licence = { readonly kind: "text" | "named"; readonly name: string; 
  * What the API states of a source beyond its credit line, each part null or empty where it states none: never guessed,
  * and never the API's `publisher`, which is a title of the dataset for our own use and no publisher's name.
  */
-export type SourceFacts = {
+type SourceFacts = {
   readonly licence: Licence;
   /** The publisher's and the dataset's own names. */
   readonly publisherName: string | null;
@@ -73,7 +73,7 @@ export type SourceFacts = {
 /** `kind` is the API's word (no_redistribution, accept_terms, verbatim_note, share_alike, or one it added since). */
 export type SourceCondition = { readonly kind: string; readonly text: string | null; readonly lang: string | null; readonly url: string | null };
 
-export const SOURCES_PATH = "/v1/sources" as const;
+const SOURCES_PATH = "/v1/sources" as const;
 /** How often the list is asked, and how soon again after an ask that failed. */
 export const SOURCES_REFRESH_MS = SETTINGS.sourcesRefreshMs;
 export const SOURCES_RETRY_MS = SETTINGS.sourcesRetryMs;
@@ -169,13 +169,13 @@ export function sourceRowsOf(de: unknown, en: unknown = null, least = SOURCES_LE
 
 /** One source of the list: its credit line and, where the API lists it, its facts. */
 export type ListedSource = { readonly credit: SourceCredit; readonly facts: SourceFacts | null };
-export type SourceList = { readonly sources: readonly ListedSource[]; /** The families the API lists that are not shown. */ readonly hidden: readonly string[] };
+type SourceList = { readonly sources: readonly ListedSource[]; /** The families the API lists that are not shown. */ readonly hidden: readonly string[] };
 
 /**
  * The list for an answer's rows: the copy's lines in their order, each in the API's words where they differ, then every
  * further line that may be shown, in the order of its words, once each.
  */
-export function sourceListOf(rows: readonly SourceRow[], used: (family: string) => boolean = isUsed, built: readonly SourceCredit[] = BUILT_CREDITS): SourceList {
+function sourceListOf(rows: readonly SourceRow[], used: (family: string) => boolean = isUsed, built: readonly SourceCredit[] = BUILT_CREDITS): SourceList {
   const byId = new Map(rows.map((r) => [r.credit.id, r] as const));
   const taken = new Set<string>();
   const sources: ListedSource[] = [];

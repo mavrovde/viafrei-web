@@ -22,7 +22,7 @@
  * exists to prevent.
  */
 
-export const STAGING_ENV = "VF_STAGING";
+const STAGING_ENV = "VF_STAGING";
 
 export const STAGING_ROBOTS_TAG = "noindex, nofollow";
 

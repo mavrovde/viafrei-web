@@ -13,12 +13,12 @@ type Words = { readonly head: string; readonly none: string; readonly yes: Reado
 const WORDS = COPY.langs as Readonly<Record<Lang, Words>>;
 const ORDER: readonly string[] = COPY.order;
 /** At most this many chips: what a person filters by, never the vocabulary (today's `AMENITY_CHIPS_MAX`). */
-export const AMENITY_CHIPS_MAX = 5;
+const AMENITY_CHIPS_MAX = 5;
 
 const listOf = (v: unknown): readonly string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 const isObj = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
 /** The amenities a site's publisher states present, in vocabulary order. */
-export const presentOf = (a: unknown): readonly string[] => (isObj(a) ? ORDER.filter((x) => listOf(a["present"]).includes(x)) : []);
+const presentOf = (a: unknown): readonly string[] => (isObj(a) ? ORDER.filter((x) => listOf(a["present"]).includes(x)) : []);
 
 /** One site's amenity line (see the file's head). */
 export function amenitiesHtml(lang: Lang, a: unknown): string {

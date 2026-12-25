@@ -30,19 +30,19 @@ import { metaOf } from "../home/germany-now.js";
 import { LIVE_MAP_READ_MS, ROAD_LIVE_MAP_ID, liveFrameOf, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
 import { showsOriginal } from "../i18n/original.js";
 
-export const ROAD_SITUATIONS_PATH = "/v1/roads/{road}/situations" as const;
+const ROAD_SITUATIONS_PATH = "/v1/roads/{road}/situations" as const;
 /** Rows a road page reads, newest first (the main app's page bound). */
 export const ROAD_SITUATIONS_READ = SETTINGS.roadSituationsRead;
 /** How long an ended item stays on the page (the main app's `ROAD_PAGE_RECENT_DAYS`). */
-export const ROAD_PAGE_RECENT_DAYS = 7;
+const ROAD_PAGE_RECENT_DAYS = 7;
 
-export type RoadKind = "closure" | "accident" | "jam" | "roadworks" | "restriction" | "warning" | "other";
+type RoadKind = "closure" | "accident" | "jam" | "roadworks" | "restriction" | "warning" | "other";
 const KINDS: ReadonlySet<string> = new Set<RoadKind>(["closure", "accident", "jam", "roadworks", "restriction", "warning", "other"]);
-export type RoadGroup = "now" | "soon" | "ended";
+type RoadGroup = "now" | "soon" | "ended";
 const RANK: Readonly<Record<RoadGroup, number>> = { now: 0, soon: 1, ended: 2 };
 
-export type RoadPlace = { readonly ags: string; readonly name: string; readonly slug: string | null };
-export type RoadItem = {
+type RoadPlace = { readonly ags: string; readonly name: string; readonly slug: string | null };
+type RoadItem = {
   readonly id: string;
   readonly group: RoadGroup;
   readonly kind: RoadKind;
@@ -59,7 +59,7 @@ export type RoadItem = {
   readonly families: readonly string[];
   readonly firstSeen: Date;
 };
-export type RoadPageModel = {
+type RoadPageModel = {
   /** The road's label (`B 51`) and its Land's key (null for a Bundesstraße). */
   readonly road: string;
   readonly land: string | null;
@@ -226,7 +226,7 @@ export function roadPageHead(lang: Lang, m: Pick<RoadPageModel, "road" | "land">
 }
 
 /** The counts of what is in force, "word: number" each; empty when nothing is. */
-export function roadPageCounts(lang: Lang, counts: RoadPageModel["counts"]): string {
+function roadPageCounts(lang: Lang, counts: RoadPageModel["counts"]): string {
   const c = BLOCKS_COPY[lang].road;
   return [
     ...(counts.closures > 0 ? [fill(c.closures, { n: counts.closures })] : []),
@@ -236,7 +236,7 @@ export function roadPageCounts(lang: Lang, counts: RoadPageModel["counts"]): str
 }
 
 /** #1182: the road's lamp — a closure in force is red, anything else in force amber, nothing in force green. */
-export function roadLampOf(m: Pick<RoadPageModel, "items">): StatusLamp {
+function roadLampOf(m: Pick<RoadPageModel, "items">): StatusLamp {
   const now = m.items.filter((i) => i.group === "now");
   return now.some((i) => i.closes) ? "red" : now.length > 0 ? "amber" : "green";
 }
@@ -361,7 +361,7 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
   return `<section class="roadpage" id="roadpage"${head}>${roadFirstHtml(lang, m, lacksSources(read))}<p class="lead roadpage__intro">${lead}</p>${summary}${roadMapHtml(lang, m, live)}${groups}${more}${places}${sources}</section>`;
 }
 
-export type RoadRead = { readonly kind: "ok"; readonly html: string } | { readonly kind: "missing" } | { readonly kind: "failed" };
+type RoadRead = { readonly kind: "ok"; readonly html: string } | { readonly kind: "missing" } | { readonly kind: "failed" };
 
 /** One road's page by its canonical id: its 404 is no road (the 404 page), any other failure unavailable. */
 export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: { readonly timeoutMs?: number; readonly now?: () => Date } = {}): Promise<RoadRead> {

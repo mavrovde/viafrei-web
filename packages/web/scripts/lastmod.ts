@@ -60,7 +60,7 @@ export const WEB_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const LASTMOD_FILE = join(WEB_ROOT, "src", "generated", "lastmod.json");
 
 /** The rows of the map: every page of `pages.ts` but the 404 and the News page, plus the place pages. */
-export type LastmodKey = `${PageId | "place" | "motorway"}:${Lang}`;
+type LastmodKey = `${PageId | "place" | "motorway"}:${Lang}`;
 export type { LastmodMapV2 } from "../src/site/lastmod-map.js";
 
 /** The route file each page is rendered from (the German legal pages share their layout with this one). */
@@ -140,7 +140,7 @@ function candidates(fromRel: string, spec: string): string[] {
  */
 export const LEGAL_LAYOUT = "src/layouts/Legal.astro";
 
-export type LegalTexts = Readonly<Record<string, string>>;
+type LegalTexts = Readonly<Record<string, string>>;
 
 /** Each legal page's text as a file under the web root; throws when two pages name the same file. */
 export function legalTextFiles(texts: LegalTexts = LEGAL_TEXTS): Readonly<Record<string, string>> {
@@ -265,7 +265,7 @@ function lowerBound(sorted: readonly string[], x: string): number {
 }
 
 /** The deck keys of one language that the files name (plus `extra`), as `key=value` lines, sorted. */
-export function deckLines(texts: readonly string[], flat: Readonly<Record<string, string>>, extra: readonly string[] = []): string[] {
+function deckLines(texts: readonly string[], flat: Readonly<Record<string, string>>, extra: readonly string[] = []): string[] {
   const { sorted, tops } = keyIndex(flat);
   const used = new Set<string>(extra.filter((k) => flat[k] !== undefined));
   for (const lit of dottedLiterals(texts)) {
@@ -413,7 +413,7 @@ export function freshProblems(text: string, hashes: Readonly<Record<string, stri
 export const todayBerlin = (now: Date = new Date()): string => berlinDay(now);
 
 /** The newest commit day (`YYYY-MM-DD`) among a page's content files — the seed of a row the map has never held. */
-export function gitDay(page: PageId | "place" | "motorway"): string | null {
+function gitDay(page: PageId | "place" | "motorway"): string | null {
   if (page === "404" || page === "news") return null;
   const files = closure(ENTRY[page]);
   const out = execFileSync(toolPath("git"), ["-c", "color.ui=false", "log", "-1", "--format=%cs", "--", ...files], { cwd: WEB_ROOT, encoding: "utf8" }).trim();
@@ -438,8 +438,6 @@ export function readMap(file: string = LASTMOD_FILE): LastmodMapV2 | null {
   const text = readIfPresent(file);
   return text === null ? null : parseMap(text);
 }
-
-export const renderMap = writeMap;
 
 /** `--check` / `--check-fresh` over the committed file: the lines to print and the exit status. */
 export function checkFile(text: string | null, fresh: boolean, hashes: Readonly<Record<string, string>>, today: string): { readonly lines: string[]; readonly code: 0 | 1 } {

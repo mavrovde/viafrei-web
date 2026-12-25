@@ -9,7 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { placeRoute } from "../src/lib/fragment-route.js";
 import { setLogSink } from "../src/lib/log.js";
-import { askRefresh, AUTO_RELOAD_URL, FUEL_FILL_HEAD_MAX_MS, FUEL_FILL_MARGIN_MS, FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, fillOf, fragmentAsks, fuelQuery, HELD, HOWS, isAutoReload, personAsks, type PostLike } from "../src/lib/fuel-refresh.js";
+import { askRefresh, AUTO_RELOAD_URL, FUEL_FILL_HEAD_MAX_MS, FUEL_FILL_MARGIN_MS, FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, fillOf, fragmentAsks, HELD, HOWS, isAutoReload, personAsks, type PostLike } from "../src/lib/fuel-refresh.js";
 import { HOME_REFRESH_CONTENT, HOME_REFRESH_S } from "../src/site/pages.js";
 import { placeFirstRender } from "../src/lib/place-first.js";
 import { resolvePlacePage } from "../src/lib/place-page.js";
@@ -171,15 +171,6 @@ describe("askRefresh — the answer of our own MCP process, never a provider", (
     const m = mcp("refreshed");
     expect(await askRefresh("ags:05334002", { url: undefined, timeoutMs: 50, fetchImpl: m.f })).toBeNull();
     expect(m.asked).toEqual([]);
-  });
-
-  it("puts the note in the fuel card's query: words, and the instant only after a stored refresh", () => {
-    expect(fuelQuery(null)).toBe("");
-    expect(fuelQuery({ state: "refreshed", at: 1_760_270_000_000 })).toBe("&fuel=refreshed&fuelAt=1760270000000");
-    expect(fuelQuery({ state: "pending", at: null })).toBe("&fuel=pending");
-    // #712: a queued request's place and ETA (seconds, rounded up) ride beside it
-    expect(fuelQuery({ state: "pending", at: null, queue: { position: 3, etaMs: 119_001 } })).toBe("&fuel=pending&fuelPos=3&fuelEta=120");
-    expect(fuelQuery({ state: "unavailable", at: null })).toBe("&fuel=unavailable");
   });
 });
 

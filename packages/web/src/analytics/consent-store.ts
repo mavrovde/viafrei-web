@@ -33,7 +33,7 @@ export type Decision = "granted" | "denied";
  */
 export const isConsentSheet = (o: { readonly clarity: string | undefined; readonly stateText: string | undefined }): boolean =>
   o.clarity === undefined && o.stateText === undefined;
-export type StoredDecision = { readonly decision: Decision; /** The UTC day the decision was made, `YYYY-MM-DD`. */ readonly day: string };
+type StoredDecision = { readonly decision: Decision; /** The UTC day the decision was made, `YYYY-MM-DD`. */ readonly day: string };
 
 const DAY_MS = 86_400_000;
 const utcDay = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
@@ -62,7 +62,7 @@ export function ageDays(s: StoredDecision, nowMs: number): number {
 }
 
 /** How many days this decision stands (R1). */
-export const standsFor = (d: Decision): number => (d === "denied" ? REFUSAL_DAYS : CONSENT_DAYS);
+const standsFor = (d: Decision): number => (d === "denied" ? REFUSAL_DAYS : CONSENT_DAYS);
 
 /** The decision that stands at `nowMs`, or null: nothing stored, or the decision ran out and the bar asks again. */
 export function standing(raw: string | null, nowMs: number): StoredDecision | null {

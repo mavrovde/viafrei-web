@@ -19,7 +19,7 @@ import { pathFor, type Lang } from "../site/pages.js";
 export const connectGuideHref = (lang: Lang): string => `${pathFor("connect", lang)}#clients`;
 
 /** The endpoint chip's words in `lang` (#1003). */
-export const chipWords = (lang: Lang): EndpointChipWords => ({ endpoint: MCP_ENDPOINT, copy: esc(t(lang, "connectNote.copy")), copied: esc(t(lang, "connectNote.copied")) });
+const chipWords = (lang: Lang): EndpointChipWords => ({ endpoint: MCP_ENDPOINT, copy: esc(t(lang, "connectNote.copy")), copied: esc(t(lang, "connectNote.copied")) });
 
 /** The endpoint chip on its own (the connect page, the "connected in 60 seconds" block), for one surface. */
 export function endpointChipHtml(lang: Lang, source: ConnectSource): Html {

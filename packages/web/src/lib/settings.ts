@@ -12,8 +12,8 @@
  */
 import { HEADERS_TIMEOUT_MS, KEEP_ALIVE_TIMEOUT_MS, UPSTREAM_IDLE_MS } from "@viafrei/design/http-idle";
 
-export type SettingKind = "int" | "frac";
-export type SettingSpec = {
+type SettingKind = "int" | "frac";
+type SettingSpec = {
   readonly env: string;
   readonly def: number;
   readonly kind: SettingKind;

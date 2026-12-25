@@ -92,7 +92,7 @@ function diagramHtml(d: NonNullable<NonNullable<ConnectClient["flow"]>["diagram"
 }
 
 /** The row's own check line: verified in the client (date, version), or checked against the guide only, with the reason — a draft line. */
-export function checkHtml(lang: Lang, c: ConnectClient): string {
+function checkHtml(lang: Lang, c: ConnectClient): string {
   const k = c.check;
   if (isVerified(k)) return `<p class="ccheck">${esc(t(lang, "connectPage.check.verified", { date: dayOf(lang, k.verified.date), version: k.verified.version }))}</p>`;
   const reason = t(lang, `connectPage.check.pending.${k.pending}`);

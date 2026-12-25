@@ -58,8 +58,8 @@ import { placeCardFramesHtml, placeCardsArea, readPlaceCardsBundle, STATION_CARD
 export const PLACE_CARDS_LATER_PATH = "/fragment/place-cards";
 
 /** The object pages whose around block can be read later, each with its own options of `placeCardsArea`. */
-export const CARDS_LATER_KINDS = ["charging", "fuel", "station", "exit"] as const;
-export type CardsLaterKind = (typeof CARDS_LATER_KINDS)[number];
+const CARDS_LATER_KINDS = ["charging", "fuel", "station", "exit"] as const;
+type CardsLaterKind = (typeof CARDS_LATER_KINDS)[number];
 
 /** What the fragment needs to render an object's area as its page did. */
 export type CardsLaterAsk = {
@@ -97,7 +97,7 @@ const SIGNED_SCOPE = "place-cards";
 /** The values a signature covers, as the query carries them (an absent one is empty), in this order. */
 const signedValues = (v: { readonly lang: string; readonly kind: string; readonly at: string; readonly label: string; readonly own?: string | undefined; readonly ev?: string | undefined }): readonly string[] => [v.lang, v.kind, v.at, v.label, v.own ?? "", v.ev ?? ""];
 /** What a test names instead of the process's keys and clock. */
-export type CardsLaterSigning = { readonly keys?: FragmentKeys | undefined; readonly nowMs?: number };
+type CardsLaterSigning = { readonly keys?: FragmentKeys | undefined; readonly nowMs?: number };
 
 /** The fragment's query for `a`. */
 export function cardsLaterQuery(a: CardsLaterAsk): string {
@@ -173,7 +173,7 @@ type RenderOptions = { readonly timeoutMs: number; readonly now?: () => Date };
  * Bounded: at most `WEB_PLACE_CARDS_LATER_FIRST_MAX` requests at once start so, each one more asks as a page's card does,
  * so a burst of them never stands before the crawled pages.
  */
-export async function cardsLaterRender(cache: ApiCache, a: CardsLaterAsk, o: RenderOptions): Promise<ObjectArea> {
+async function cardsLaterRender(cache: ApiCache, a: CardsLaterAsk, o: RenderOptions): Promise<ObjectArea> {
   if (asksFirst >= FIRST_MAX) return renderCards(cache, a, o, {});
   asksFirst++;
   try {

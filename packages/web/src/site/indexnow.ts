@@ -15,7 +15,7 @@ import { stagingOf } from "../lib/staging.js";
 import { SETTINGS } from "../lib/settings.js";
 
 /** IndexNow's own key rule: 8 to 128 characters of a-z, A-Z, 0-9 and `-`. */
-export const INDEXNOW_KEY_RE = /^[A-Za-z0-9-]{8,128}$/;
+const INDEXNOW_KEY_RE = /^[A-Za-z0-9-]{8,128}$/;
 
 /**
  * The configured key, or undefined when it is unset or not a valid IndexNow key — and always undefined on the

@@ -17,7 +17,7 @@ export const showsOriginal = (lang: Lang): boolean => lang === ORIGINAL_LANG;
 type Translated = { readonly language: string; readonly state: "done" | "pending" | "none"; readonly text: string | null };
 
 /** The words a page prints for a publisher's text: the original, its translation, or none (`pending`: it is being made). */
-export type PageWords =
+type PageWords =
   | { readonly by: "publisher"; readonly text: string }
   | { readonly by: "translation"; readonly text: string }
   | { readonly by: "none"; readonly pending: boolean };

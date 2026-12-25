@@ -39,7 +39,7 @@ const ESCAPES: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", "
 export const safe = (v: string | number): string => String(v).replace(/[&<>"']/gu, (c) => ESCAPES[c] ?? c);
 
 /** Each context group's class → the register id whose line it needs (null: our own drawing, no source). */
-export const MAP_CONTEXT_LAYERS = {
+const MAP_CONTEXT_LAYERS = {
   "mwc-fill": null,
   "mwc-land": "bkg_vg2500",
   "mwc-borders": "bkg_vg2500",
@@ -53,26 +53,26 @@ export const MAP_CONTEXT_LAYERS = {
   "mwc-scale": null,
   "mwc-north": null,
 } as const satisfies Readonly<Record<string, string | null>>;
-export type MapContextLayer = keyof typeof MAP_CONTEXT_LAYERS;
+type MapContextLayer = keyof typeof MAP_CONTEXT_LAYERS;
 
 /** The zoomed map draws VG2500 (outline, borders, Land names) only from this radius on (ruling, layer 3). */
-export const VG2500_MIN_RADIUS_KM = 25;
+const VG2500_MIN_RADIUS_KM = 25;
 /**
  * M32: at most this many context LABELS on the zoomed map — every `<text>` a context layer writes as a name: the
  * motorway shields, the Land names and the towns (the scale bar's figure is a measure, not a label). Shields are placed
  * first and the names share what is left …
  */
-export const ZOOM_LABELS_MAX = 12;
+const ZOOM_LABELS_MAX = 12;
 /** … and on the overview, where the towns are the Gemeinden of `OVERVIEW_MIN_POPULATION` or more. */
 export const OVERVIEW_LABELS_MAX = 40;
 export const OVERVIEW_MIN_POPULATION = 100_000;
 /** 2.4.6: the zoomed maps' town labels may stand this many label gaps from their dot (1: beside it). */
-export const ZOOM_LABEL_RINGS: readonly number[] = [1, 2.5, 4, 6, 8];
+const ZOOM_LABEL_RINGS: readonly number[] = [1, 2.5, 4, 6, 8];
 /** At most this many number shields of other motorways on one map (and never more than the label cap). */
-export const SHIELDS_MAX = 6;
+const SHIELDS_MAX = 6;
 /** A label's box: its text's width at this share of the font size per character, padded around. */
-export const CTX_CHAR_EM = 0.6;
-export const CTX_PAD_EM = 0.3;
+const CTX_CHAR_EM = 0.6;
+const CTX_PAD_EM = 0.3;
 
 export type Pt = { readonly x: number; readonly y: number };
 export type Box = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
@@ -90,16 +90,10 @@ export type MapTown = { readonly name: string; readonly x: number; readonly y: n
 export type MapContext = { readonly towns: readonly MapTown[]; readonly network: ReadonlyMap<string, readonly (readonly Pt[])[]>; readonly streets?: StreetLayer | null };
 
 /** one frame's streets as read (`readStreets`): per class (1 motorway … 6 residential), absolute frame path data. */
-export type StreetLayer = { readonly classes: readonly { readonly cls: number; readonly d: string }[] };
-
-/** the held context with one frame's streets on a COPY of it (the held object is never written). */
-export function withStreets(ctx: MapContext | null, streets: StreetLayer | null): MapContext | null {
-  if (streets === null || streets.classes.length === 0) return ctx;
-  return { towns: ctx?.towns ?? [], network: ctx?.network ?? new Map(), streets };
-}
+type StreetLayer = { readonly classes: readonly { readonly cls: number; readonly d: string }[] };
 
 /** The base map the borders and Land names come from: the VG2500 asset, or a test's. */
-export type BaseMap = {
+type BaseMap = {
   readonly outline: string;
   readonly borders: string;
   /** VG2500_LAN `GEN` at a label point inside each Land (the asset's build script, sha256 recorded). Absent: an asset built before the context layers. */
@@ -109,14 +103,14 @@ export type BaseMap = {
 };
 
 /** The committed asset, read through the optional fields a build before the context layers does not carry. */
-export const VG2500_BASE: BaseMap = VG2500;
+const VG2500_BASE: BaseMap = VG2500;
 
 // ---------------------------------------------------------------------------
 // Geometry: paths, clipping, simplification
 // ---------------------------------------------------------------------------
 
 /** An SVG path of the shape the asset writes (`M`, `m`, `L`, `l`, `z`; numbers only) as absolute polylines. */
-export function parsePath(d: string): { readonly pts: Pt[]; readonly closed: boolean }[] {
+function parsePath(d: string): { readonly pts: Pt[]; readonly closed: boolean }[] {
   const out: { pts: Pt[]; closed: boolean }[] = [];
   const tok = d.match(/[MmLlZz]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [];
   let cmd = "M";
@@ -200,7 +194,7 @@ export function clipPolyline(pts: readonly Pt[], r: Rect): Pt[][] {
 }
 
 /** A closed ring cut to a box (Sutherland–Hodgman): the part inside, empty when none is. */
-export function clipRing(ring: readonly Pt[], r: Rect): Pt[] {
+function clipRing(ring: readonly Pt[], r: Rect): Pt[] {
   type Edge = { inside: (p: Pt) => boolean; cut: (a: Pt, b: Pt) => Pt };
   const at = (a: Pt, b: Pt, t: number): Pt => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
   const edges: Edge[] = [
@@ -227,7 +221,7 @@ export function clipRing(ring: readonly Pt[], r: Rect): Pt[] {
 }
 
 /** Douglas–Peucker over frame points (iterative); the first and last are kept. */
-export function simplifyPts(pts: readonly Pt[], tol: number): Pt[] {
+function simplifyPts(pts: readonly Pt[], tol: number): Pt[] {
   if (pts.length <= 2 || tol <= 0) return [...pts];
   const keep = new Uint8Array(pts.length);
   keep[0] = 1;
@@ -262,7 +256,7 @@ export function simplifyPts(pts: readonly Pt[], tol: number): Pt[] {
  * Polylines as RELATIVE path data at `step` (1: whole km, 0.1: a tenth), the asset's own form: an absolute move, then
  * each point's offset from the last ROUNDED one, so the rounding never accumulates. `close`: each run a ring.
  */
-export function relPath(runs: readonly (readonly Pt[])[], step: number, close = false): string {
+function relPath(runs: readonly (readonly Pt[])[], step: number, close = false): string {
   const q = (v: number): number => Math.round(v / step) * step;
   const n = (v: number): string => {
     // a hundredth of a km for the VG250 borders of a small frame; a tenth or a whole km as before.
@@ -304,7 +298,7 @@ const within = (a: Rect, f: Rect): boolean => a.x0 >= f.x0 && a.x1 <= f.x1 && a.
  * marks as wide as the line under them; a size of half a step or more can no longer round to nothing. A frame of
  * u ≥ 0.5 (every overview, the 25 km zoom) keeps the tenth it always had, so its markup is unchanged.
  */
-export function frameDecimals(u: number): number {
+function frameDecimals(u: number): number {
   return Math.max(1, Math.min(6, Math.ceil(Math.log10(5 / u) - 1e-9)));
 }
 /** A number's text at `frameDecimals(u)`: trailing zeros dropped, never "-0". */
@@ -320,7 +314,7 @@ export function frameNum(u: number): (v: number) => string {
  * The step of a path's coordinates for a frame (`relPath`): whole km above 200 km across, a tenth above 20 km, a
  * hundredth below — so a 5 km place map's lines are not drawn on a grid a hundredth of its width wide.
  */
-export const pathStep = (vb: { readonly w: number; readonly h: number }): number => (Math.max(vb.w, vb.h) > 200 ? 1 : Math.max(vb.w, vb.h) > 20 ? 0.1 : 0.01);
+const pathStep = (vb: { readonly w: number; readonly h: number }): number => (Math.max(vb.w, vb.h) > 200 ? 1 : Math.max(vb.w, vb.h) > 20 ? 0.1 : 0.01);
 
 // ---------------------------------------------------------------------------
 // the streets (OpenStreetMap, ODbL 1.0)
@@ -330,7 +324,7 @@ export const pathStep = (vb: { readonly w: number; readonly h: number }): number
  * Each class's stroke width in mark units `u` (1 motorway … 6 residential): thinner than the other motorways (0.45 u)
  * and far thinner than the page's own line (0.7 u), so the streets read as ground and every mark stays on top.
  */
-export const STREET_W_U: Readonly<Record<number, number>> = { 1: 0.36, 2: 0.32, 3: 0.28, 4: 0.22, 5: 0.17, 6: 0.12 };
+const STREET_W_U: Readonly<Record<number, number>> = { 1: 0.36, 2: 0.32, 3: 0.28, 4: 0.22, 5: 0.17, 6: 0.12 };
 /**
  * The most bytes the streets may add to one map's markup (their path data and attributes). Classes are taken most
  * important first and a class that would pass the budget is left out WITH every class after it, so a map never shows
@@ -347,9 +341,9 @@ export const STREETS_BYTES_OVERVIEW = SETTINGS.mapStreetsBytesOverview;
  */
 export const MAP_GZIP_MAX = 60 * 1024;
 /** A run shorter than this many mark units is not drawn (a stub at the frame's edge, a fraction of a pixel). */
-export const STREET_MIN_RUN_U = 0.4;
+const STREET_MIN_RUN_U = 0.4;
 /** How many bytes of absolute path a class may bring per byte of budget left before it is not even parsed. */
-export const STREET_RAW_FACTOR = 4;
+const STREET_RAW_FACTOR = 4;
 
 /** A stroke width at the frame's precision, never "0": at least one step of `frameDecimals(u)` (the 2.4.6 `r1` defect). */
 export function strokeWidth(u: number, k: number): string {
@@ -361,7 +355,7 @@ export function strokeWidth(u: number, k: number): string {
  * Polylines as RELATIVE path data at the frame's own precision (`frameDecimals(u)`): an absolute move, then each point's
  * offset from the last ROUNDED one, so the rounding never accumulates; a point that rounds onto the last is skipped.
  */
-export function framePath(runs: readonly (readonly Pt[])[], u: number): string {
+function framePath(runs: readonly (readonly Pt[])[], u: number): string {
   const d = frameDecimals(u);
   const f = 10 ** d;
   const q = (v: number): number => Math.round(v * f);
@@ -395,7 +389,7 @@ export function framePath(runs: readonly (readonly Pt[])[], u: number): string {
  * its stubs dropped, inside `budget` bytes. "" when nothing is drawn — no class, no line in the frame, or not even the
  * first class within the budget. `classes`: the classes drawn, most important first.
  */
-export function streetsSvg(layer: StreetLayer | null | undefined, frame: Rect, u: number, budget: number): { readonly svg: string; readonly classes: readonly number[] } {
+function streetsSvg(layer: StreetLayer | null | undefined, frame: Rect, u: number, budget: number): { readonly svg: string; readonly classes: readonly number[] } {
   if (layer === null || layer === undefined) return { svg: "", classes: [] };
   const parts: { cls: number; path: string }[] = [];
   let bytes = 0;
@@ -427,11 +421,11 @@ export const pointBox = (p: Pt, half: number): Rect => ({ x0: p.x - half, y0: p.
 // ---------------------------------------------------------------------------
 
 /** A label to place: its anchor point, its text and its font size (frame units). */
-export type LabelAsk = { readonly x: number; readonly y: number; readonly text: string; readonly size: number; readonly dot: boolean };
-export type PlacedLabel = { readonly x: number; readonly y: number; readonly anchor: "start" | "middle" | "end"; readonly text: string; readonly size: number; readonly box: Rect; readonly at: Pt };
+type LabelAsk = { readonly x: number; readonly y: number; readonly text: string; readonly size: number; readonly dot: boolean };
+type PlacedLabel = { readonly x: number; readonly y: number; readonly anchor: "start" | "middle" | "end"; readonly text: string; readonly size: number; readonly box: Rect; readonly at: Pt };
 
 /** A label's box for a baseline at (x, y) with the given anchor. */
-export function labelBox(x: number, y: number, text: string, size: number, anchor: "start" | "middle" | "end"): Rect {
+function labelBox(x: number, y: number, text: string, size: number, anchor: "start" | "middle" | "end"): Rect {
   const w = [...text].length * size * CTX_CHAR_EM;
   const pad = size * CTX_PAD_EM;
   const x0 = anchor === "start" ? x : anchor === "middle" ? x - w / 2 : x - w;
@@ -447,7 +441,7 @@ const boxDist = (b: Rect, p: Pt): number => Math.hypot(Math.max(b.x0 - p.x, 0, p
  * the label stays nearer its own dot than any other; a label with no dot centred on its point) whose box lies
  * inside the frame and overlaps no box already taken. At most `cap` are placed; `taken` is extended with each one.
  */
-export function placeLabels(asks: readonly LabelAsk[], frame: Rect, taken: Rect[], cap: number, rings: readonly number[] = [1]): PlacedLabel[] {
+function placeLabels(asks: readonly LabelAsk[], frame: Rect, taken: Rect[], cap: number, rings: readonly number[] = [1]): PlacedLabel[] {
   const out: PlacedLabel[] = [];
   for (const a of asks) {
     if (out.length >= cap) break;
@@ -506,7 +500,7 @@ const kmText = (km: number): string => (km >= 1 ? String(km) : String(Math.round
 // The layers
 // ---------------------------------------------------------------------------
 
-export type ContextAsk = {
+type ContextAsk = {
   /** The frame (the SVG's view box), km in the asset's frame. */
   readonly vb: Box;
   /** The map's mark unit (`max(w, h) / 110`). */
@@ -542,7 +536,7 @@ export type ContextAsk = {
 export type ShieldLink = { readonly road: string; readonly at: Pt; readonly href: string; readonly label: string; readonly lamp: "red" | "yellow" | "green" | "grey" };
 
 /** What the context adds to an SVG: the parts under the route line, the parts over it, and the groups drawn. */
-export type ContextRender = {
+type ContextRender = {
   /** Fill, land, borders, the other motorways: drawn before the route line. */
   readonly under: string;
   /** Shields, towns, Land names, the scale and the north arrow: after the line, before the marks. */

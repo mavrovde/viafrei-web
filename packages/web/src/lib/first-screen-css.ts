@@ -90,7 +90,7 @@ export function classTable(source: string): Record<string, string> {
 }
 
 /** Splits a selector list at its top-level commas (not those inside `:is(…)`, `[…]` or a string). */
-export function splitSelectors(list: string): string[] {
+function splitSelectors(list: string): string[] {
   const out: string[] = [];
   let depth = 0;
   let quote = "";

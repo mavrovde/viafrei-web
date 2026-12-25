@@ -109,7 +109,7 @@ export const OLD_SPACE_BYTES: number = oldSpaceOf(HEAP_LIMIT_BYTES, process.exec
  * - `sitemap` (5.76 MiB): the sitemaps' lists of every kind (`lib/sitemap-api.ts`), one German copy.
  */
 export const HEAP_SHARES = { api: SETTINGS.heapShareApi, search: SETTINGS.heapShareSearch, sitemap: SETTINGS.heapShareSitemap } as const;
-export type HeapStore = keyof typeof HEAP_SHARES;
+type HeapStore = keyof typeof HEAP_SHARES;
 
 /** The least part of the old space the stores together leave to everything else. */
 export const HEAP_HEADROOM_FRACTION = SETTINGS.heapHeadroomFraction;

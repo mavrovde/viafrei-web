@@ -36,7 +36,7 @@ import { SETTINGS } from "./settings.js";
 import { budgetLeft } from "./page-budget.js";
 
 /** The public route. */
-export const CARD_MORE_ROUTE = "/fragment/more";
+const CARD_MORE_ROUTE = "/fragment/more";
 
 /** Headers of every answer: a live list after a person's cursor, kept by nobody (not the browser, not the edge), never indexed. */
 export const CARD_MORE_HEADERS: Readonly<Record<string, string>> = {
@@ -44,17 +44,15 @@ export const CARD_MORE_HEADERS: Readonly<Record<string, string>> = {
   "Cache-Control": "no-store",
   "X-Robots-Tag": "noindex, nofollow",
 };
-/** The departures step's headers (the same: a step is never kept). */
-export const DEPARTURES_MORE_HEADERS = CARD_MORE_HEADERS;
 
 /**
  * The place cards (the digest's `PLACE_CARD_IDS`): the no-script `?<card>=N` of a place page opens one of them, and
  * nothing else on that page is read as a pager parameter. The fuel card is not one (#1065).
  */
-export const PLACE_PAGER_CARDS = ["stations", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts"] as const;
+const PLACE_PAGER_CARDS = ["stations", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts"] as const;
 
 /** #938 E1: the `card` word of a stop's departures step on `/fragment/more`. */
-export const DEPARTURES_CARD = "departures";
+const DEPARTURES_CARD = "departures";
 /** A stop id as the API writes it (`stopId`). */
 const STOP_ID = /^[A-Za-z0-9:_.-]{1,64}$/;
 /** A point as the fold writes it: `lat,lon`, at most six decimals. */
@@ -85,10 +83,10 @@ export function placeOpenOf(params: URLSearchParams): string | null {
 }
 
 /** A departures step asked for: the stop, its point, the last departure shown, the steps already open. */
-export type DeparturesAsk = { readonly lang: Lang; readonly at: string; readonly stop: string; readonly after: string; readonly steps: number };
+type DeparturesAsk = { readonly lang: Lang; readonly at: string; readonly stop: string; readonly after: string; readonly steps: number };
 
 /** The public request read, or null when it is malformed (any card but a stop's departures is no request at all). */
-export function departuresAskOf(params: URLSearchParams): DeparturesAsk | null {
+function departuresAskOf(params: URLSearchParams): DeparturesAsk | null {
   const lang = params.get("lang") ?? "";
   const at = params.get("at") ?? "";
   const stop = params.get("stop") ?? "";
@@ -100,11 +98,11 @@ export function departuresAskOf(params: URLSearchParams): DeparturesAsk | null {
 }
 
 /** The fold's address for the next step after `after`. */
-export const departuresMoreOf = (lang: Lang, at: string, stop: string, after: string, steps: number): string =>
+const departuresMoreOf = (lang: Lang, at: string, stop: string, after: string, steps: number): string =>
   `${CARD_MORE_ROUTE}?card=${DEPARTURES_CARD}&lang=${lang}&at=${encodeURIComponent(at)}&stop=${encodeURIComponent(stop)}&after=${encodeURIComponent(after)}&steps=${String(steps)}`;
 
 /** The page's own address with the stop's first `steps` steps opened (`placeOpenOf`): the fold's no-script link. */
-export const departuresOpenHref = (stop: string, steps: number): string => `?stop=${encodeURIComponent(stop)}&${DEPARTURES_CARD}=${String(steps)}`;
+const departuresOpenHref = (stop: string, steps: number): string => `?stop=${encodeURIComponent(stop)}&${DEPARTURES_CARD}=${String(steps)}`;
 
 /**
  * The fold's no-script link: the page with the first `steps` steps opened while one request may open them all
@@ -182,14 +180,14 @@ export const lastPlannedOf = (raw: readonly Readonly<Record<string, unknown>>[])
     .pop() ?? null;
 
 /** `endsAt`: the request's deadline (epoch ms, `locals.budgetEndsAt`); a chain of steps stops when it is spent. */
-export type CardMoreOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date; readonly endsAt?: number };
+type CardMoreOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date; readonly endsAt?: number };
 
 /**
  * One step: the stop's departures after the cursor (at most `DEPARTURES_STEP_SIZE`), then the next fold; or the end of
  * the window; or, at the step limit, the line naming the time it was shown up to. Null when the read fails; "" for a stop the read
  * no longer lists (404).
  */
-export async function departuresStep(ask: DeparturesAsk, o: CardMoreOptions): Promise<string | null> {
+async function departuresStep(ask: DeparturesAsk, o: CardMoreOptions): Promise<string | null> {
   const r = await readBlock(o.cache, ask.lang, "/v1/stop-boards", { at: ask.at, from: ask.after, ...STEP_READ }, { timeoutMs: o.timeoutMs });
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"])) return null;
   const stop = r.data["stops"].filter(isObj).find((s) => s["stopId"] === ask.stop);
@@ -212,7 +210,7 @@ export async function departuresStep(ask: DeparturesAsk, o: CardMoreOptions): Pr
 }
 
 /** A motorway card's step asked for (#1061): the page (its road, its exit), the card, the list's length, the first row wanted. */
-export type MotorwayMoreAsk = { readonly lang: Lang; readonly road: string; readonly exit: string | null; readonly kind: MotorwayFilterKind; readonly n: number; readonly from: number };
+type MotorwayMoreAsk = { readonly lang: Lang; readonly road: string; readonly exit: string | null; readonly kind: MotorwayFilterKind; readonly n: number; readonly from: number };
 
 /**
  * The motorway step's request read, or null when it is malformed: `from` is a row a fold asks, one past a whole page
@@ -237,7 +235,7 @@ export function motorwayMoreAskOf(params: URLSearchParams, size: number = MOTORW
  * the next fold or the end line. 502 for a page the API did not answer, 404 for a road, exit or card it does not hold,
  * 409 for a list whose length is no longer the one the page was written with.
  */
-export async function motorwayStep(ask: MotorwayMoreAsk, o: CardMoreOptions): Promise<{ readonly status: number; readonly html: string }> {
+async function motorwayStep(ask: MotorwayMoreAsk, o: CardMoreOptions): Promise<{ readonly status: number; readonly html: string }> {
   // a fold stands only under a whole list (a card cut by the one read offers the whole list instead): the whole list
   const r = await fetchMotorwayPageFromApi(ask.lang, ask.road, o.cache, { timeoutMs: o.timeoutMs, ...(o.endsAt === undefined ? {} : { endsAt: o.endsAt }), pages: MOTORWAY_PAGER_PAGES_MAX, ...(ask.exit === null ? {} : { segment: ask.exit }) }, o.now);
   if (r.kind === "unavailable") return { status: 502, html: "" };

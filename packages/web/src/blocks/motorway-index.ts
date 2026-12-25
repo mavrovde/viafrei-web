@@ -36,13 +36,13 @@ export const INDEX_DESCRIPTION_MAX = SETTINGS.motorwayIndexDescriptionMax;
 /** The longest query the form takes (the main app's `INDEX_SEARCH_MAX`). */
 export const INDEX_SEARCH_MAX = SETTINGS.motorwayIndexSearchMax;
 
-export type IndexSort = "number" | "worst";
+type IndexSort = "number" | "worst";
 export type IndexQuery = { readonly q: string; readonly sort: IndexSort };
 
 /** One motorway of the index: its counts (null: the summary holds no current row of it), its lamp, its connections. */
-export type IndexRow = { readonly road: string; readonly counts: MotorwayCounts | null; readonly worstDelayS: number | null; readonly lamp: Lamp | null; readonly meets: readonly string[]; readonly hits?: readonly IndexHit[] };
+type IndexRow = { readonly road: string; readonly counts: MotorwayCounts | null; readonly worstDelayS: number | null; readonly lamp: Lamp | null; readonly meets: readonly string[]; readonly hits?: readonly IndexHit[] };
 /** A junction a text search matched (`MotorwayRow.hits`, proposed): its name, number and kind. */
-export type IndexHit = { readonly name: string; readonly number: string | null; readonly kind: string };
+type IndexHit = { readonly name: string; readonly number: string | null; readonly kind: string };
 
 /** The matched junctions of a row (`hits`): undefined without the field, the well-formed ones otherwise. */
 function hitsOf(v: unknown): readonly IndexHit[] | undefined {
@@ -55,7 +55,7 @@ function hitsOf(v: unknown): readonly IndexHit[] | undefined {
 }
 
 /** A text search: a query with no digit (a junction or a town); one with a digit is a motorway number. */
-export const isTextSearch = (q: string): boolean => q !== "" && !/\d/u.test(q);
+const isTextSearch = (q: string): boolean => q !== "" && !/\d/u.test(q);
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const count = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0;
@@ -67,7 +67,7 @@ function countsOf(v: unknown): MotorwayCounts | null {
 const meetsOf = (v: unknown): readonly string[] => (Array.isArray(v) ? (v as readonly unknown[]).flatMap((x) => (typeof x === "string" ? [x] : isObj(x) && typeof x["road"] === "string" ? [x["road"]] : [])) : []);
 
 /** The rows of a `listMotorways` answer in the natural order; null for another shape. */
-export function indexRowsOf(data: unknown): readonly IndexRow[] | null {
+function indexRowsOf(data: unknown): readonly IndexRow[] | null {
   if (!Array.isArray(data)) return null;
   const out: IndexRow[] = [];
   for (const x of data as readonly unknown[]) {
@@ -126,7 +126,7 @@ function summaryOf(rows: readonly IndexRow[]): IndexSummary {
 const kindWords = (lang: Lang, s: IndexSummary, k: SummaryKind): string => (s.kinds[k].n === 0 ? BLOCKS_COPY[lang].mwIndex.seo.none[k] : plural(lang, BLOCKS_COPY[lang].counts[k], s.kinds[k].n));
 
 /** The page's description from the sums (`indexDescriptionOf`), shortened by its own structure; null when it does not fit. */
-export function indexDescriptionOf(lang: Lang, s: IndexSummary | null, max: number = INDEX_DESCRIPTION_MAX): string | null {
+function indexDescriptionOf(lang: Lang, s: IndexSummary | null, max: number = INDEX_DESCRIPTION_MAX): string | null {
   if (s === null) return null;
   const list = listFormat(TAGS[lang], { style: "long", type: "conjunction" }).format(SUMMARY_KINDS.map((k) => kindWords(lang, s, k)));
   const text = fill(BLOCKS_COPY[lang].mwIndex.seo.description, { list });
@@ -175,7 +175,7 @@ function countsText(lang: Lang, n: MotorwayCounts): string {
 }
 
 /** The reads the index stands on: the motorways (null: no answer in time) and the live map (null: none drawn). */
-export type IndexReads = { readonly list: BlockRead | null; readonly map: Awaited<ReturnType<typeof readLiveMap>> };
+type IndexReads = { readonly list: BlockRead | null; readonly map: Awaited<ReturnType<typeof readLiveMap>> };
 
 /** A matched junction as the digest named it (`junctionHtml`): "AK Köln-Nord" on the German page, the kind in words elsewhere, linked to its exit page. */
 function hitHtml(lang: Lang, road: string, h: IndexHit): string {
@@ -187,7 +187,7 @@ function hitHtml(lang: Lang, road: string, h: IndexHit): string {
 }
 
 /** The index from its reads; null for an answer of another shape. A text search lists the rows the API matched (`q`) with their junctions. */
-export function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery, now: Date = new Date()): string | null {
+function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery, now: Date = new Date()): string | null {
   const text = isTextSearch(query.q);
   const c = BLOCKS_COPY[lang].mwIndex;
   const rows = x.list === null ? [] : indexRowsOf(x.list.data);

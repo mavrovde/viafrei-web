@@ -6,11 +6,11 @@
  */
 
 /** How an on-street bay is managed (the bay's variant and its second and third rules). */
-export const STREET_PARKING_RULES = ["ticket", "disc", "unmanaged", "disabled", "ev_charging", "loading", "sharing", "disabled_personal", "restricted_stopping", "no_stopping", "unresolved", "other"] as const;
-export type StreetParkingRule = (typeof STREET_PARKING_RULES)[number];
+const STREET_PARKING_RULES = ["ticket", "disc", "unmanaged", "disabled", "ev_charging", "loading", "sharing", "disabled_personal", "restricted_stopping", "no_stopping", "unresolved", "other"] as const;
+type StreetParkingRule = (typeof STREET_PARKING_RULES)[number];
 /** The days a rule's window holds on, as the publisher codes them (1–7 one weekday, 15 Mon–Fri, 16 Mon–Sat, 17 every day). */
-export type ParkingDays = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun" | "mon_fri" | "mon_sat" | "daily";
-export type ParkingWindow = { readonly days: ParkingDays; readonly from: string; readonly to: string };
+type ParkingDays = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun" | "mon_fri" | "mon_sat" | "daily";
+type ParkingWindow = { readonly days: ParkingDays; readonly from: string; readonly to: string };
 type Facts = Readonly<Record<string, unknown>>;
 
 const DAY_CODES: Readonly<Record<string, ParkingDays>> = { "1": "mon", "2": "tue", "3": "wed", "4": "thu", "5": "fri", "6": "sat", "7": "sun", "15": "mon_fri", "16": "mon_sat", "17": "daily" };

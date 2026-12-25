@@ -27,7 +27,7 @@ export type PickApiOptions = { readonly cache: ApiCache; readonly timeoutMs?: nu
  * came from; `missing` when the API knows no such key (the 404); `failed` when the read did not answer (the 503);
  * `digest` for a key the API has no read for.
  */
-export type PickFromApi =
+type PickFromApi =
   | { readonly kind: "point"; readonly at: string; readonly label: string; readonly read: BlockRead }
   | { readonly kind: "missing" }
   | { readonly kind: "failed" };

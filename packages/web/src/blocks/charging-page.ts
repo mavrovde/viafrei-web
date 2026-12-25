@@ -82,7 +82,7 @@ export function nearOf(card: BlockRead | null): BlockRead | null {
   return withRows(card, rows);
 }
 /** The characters a page heading may hold and still stand in two lines at 375 px. */
-export const HEADING_MAX = 34;
+const HEADING_MAX = 34;
 /** The most live-status dots a block draws; more points are said as "+n". */
 export const CHARGING_DOTS_MAX = 12;
 
@@ -183,7 +183,7 @@ export type Site = {
   readonly published: string | null;
 };
 /** The bay sensors beside a charger (the main app's `BayTally`): a bay with no current reading is unknown, never free. */
-export type BayTally = { readonly sensors: number; readonly free: number; readonly occupied: number; readonly unknown: number; readonly asOf: Date | null };
+type BayTally = { readonly sensors: number; readonly free: number; readonly occupied: number; readonly unknown: number; readonly asOf: Date | null };
 /** The Ladesäulenregister's family: a monthly file, never a live feed; its rows carry the register marker. */
 export const REGISTER_FAMILY = "bnetza_lsr";
 
@@ -191,7 +191,7 @@ const dateOf = (v: unknown): Date | null => {
   const t = str(v);
   return t === null || Number.isNaN(Date.parse(t)) ? null : new Date(t);
 };
-export function bayOf(v: unknown): BayTally | null {
+function bayOf(v: unknown): BayTally | null {
   if (!isObj(v)) return null;
   const sensors = num(v["sensors"]);
   const free = num(v["free"]);
@@ -200,7 +200,7 @@ export function bayOf(v: unknown): BayTally | null {
   if (sensors === null || sensors < 1 || free === null || occupied === null || unknown === null) return null;
   return { sensors, free, occupied, unknown, asOf: dateOf(v["asOf"]) };
 }
-export function endedOf(v: unknown): { readonly lastBodyAt: Date | null } | null {
+function endedOf(v: unknown): { readonly lastBodyAt: Date | null } | null {
   return isObj(v) ? { lastBodyAt: dateOf(v["lastPublishedAt"]) } : null;
 }
 
@@ -239,7 +239,7 @@ export function tallyOf(points: readonly Point[]): Tally {
   return t;
 }
 /** Free is green, none free amber; with nothing current the lamp does not know, and is never green. */
-export function chargingLamp(t: Tally): StatusLamp {
+function chargingLamp(t: Tally): StatusLamp {
   if (t.available + t.occupied + t.out_of_order === 0) return "unknown";
   return t.available > 0 ? "green" : "amber";
 }
@@ -263,13 +263,13 @@ function firstLine(lang: Lang, t: Tally, total: number, maxKw: number | null, pl
 }
 
 /** The site's map link (an OpenStreetMap point), or "". */
-export const mapLinkOf = (lang: Lang, s: { readonly lat: number | null; readonly lon: number | null }): string => {
+const mapLinkOf = (lang: Lang, s: { readonly lat: number | null; readonly lon: number | null }): string => {
   return mapLink(lang, s.lat, s.lon);
 };
 
 // --- the power class: the main app's `powerClassOf` (#1118, #1146), one rule for the card, the page and the tools
 /** At most this is AC (the band `ac`); a Type 2-only site up to `AC_TYPE2_MAX_KW` is AC too (a 43 kW AC charger). */
-export const AC_MAX_KW = 22.2;
+const AC_MAX_KW = 22.2;
 
 /**
  * A site's static facts for its search head (owner 2026-12-22 09:35: power and plugs, never a status): the most any
@@ -284,10 +284,10 @@ export function chargingFactsOf(lang: Lang, points: readonly Pick<Point, "maxKw"
   const plugs = CONNECTORS.filter((c) => points.some((p) => p.plugs.includes(c))).map((c) => CONNECTOR_NAME[c] ?? BLOCKS_COPY[lang].energy.type2);
   return { kw, fast: kw !== null && max !== null && max > AC_MAX_KW, plugs, points: points.length > 0 };
 }
-export const AC_TYPE2_MAX_KW = 43.5;
-export type PowerClass = "ac" | "dc" | "hpc";
+const AC_TYPE2_MAX_KW = 43.5;
+type PowerClass = "ac" | "dc" | "hpc";
 /** The class's own name, the same in every language (`translate="no"` where it is printed). */
-export const POWER_CLASS_NAME: Readonly<Record<PowerClass, string>> = { ac: "AC", dc: "DC", hpc: "HPC" };
+const POWER_CLASS_NAME: Readonly<Record<PowerClass, string>> = { ac: "AC", dc: "DC", hpc: "HPC" };
 /** `ac` up to 22 kW, `hpc` from 150 kW, `dc` between; null for no power; a Type 2-only site up to 43.5 kW is `ac`. */
 export function powerClassOf(kw: number | null, plugs: readonly Connector[] = []): PowerClass | null {
   if (kw === null || !Number.isFinite(kw) || kw <= 0) return null;
@@ -340,7 +340,7 @@ export function chargerBayHtml(lang: Lang, b: BayTally, now: Date): string {
 }
 
 /** The main app's `endedSourceDate`: the day in Berlin, "13 Oct 2026" in English, "13.10.2026" elsewhere. */
-export function endedSourceDate(lang: Lang, at: Date): string {
+function endedSourceDate(lang: Lang, at: Date): string {
   const opts: Intl.DateTimeFormatOptions = lang === "en" ? { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Berlin" } : { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" };
   return withoutYearMark(dateTimeFormat(TAGS[lang], opts).format(at));
 }
@@ -519,7 +519,7 @@ export function nearSitesOf(data: unknown, own: Pick<Site, "slug" | "id"> | null
     .sort((a, b) => a.metres - b.metres);
 }
 
-export type ChargingReads = { readonly site: BlockRead; readonly slug: string; readonly location: BlockRead | null; readonly near: BlockRead | null };
+type ChargingReads = { readonly site: BlockRead; readonly slug: string; readonly location: BlockRead | null; readonly near: BlockRead | null };
 
 /** The fragment; null when the site's answer names no site. */
 export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date): string | null {
@@ -645,7 +645,7 @@ export function areaLabelOf(s: Pick<Site, "operator" | "name" | "street">, town:
 }
 
 /** What the page's address resolves to: the page, the 404 page, the gone page for an answer under another slug (410, never a 301), or a 503. */
-export type ChargingResolved =
+type ChargingResolved =
   | {
       readonly kind: "page";
       readonly html: string;
@@ -662,7 +662,7 @@ export type ChargingResolved =
   | { readonly kind: "failed" };
 
 /** The around block's cards of the site's point, read once its Gemeinde is known (the bundled read), within `timeoutMs`. */
-export type ChargingCardsOf = (at: string, place: { readonly label: string; readonly slug: string } | null, timeoutMs: number) => Promise<PlaceCardReads>;
+type ChargingCardsOf = (at: string, place: { readonly label: string; readonly slug: string } | null, timeoutMs: number) => Promise<PlaceCardReads>;
 
 const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null => {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;

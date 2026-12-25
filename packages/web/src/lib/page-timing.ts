@@ -54,7 +54,7 @@ export type ReadMark = (() => void) & {
 
 const nothing = (): void => undefined;
 /** The mark of a read outside any request: it counts for no page. */
-export const NO_MARK: ReadMark = Object.assign((): void => undefined, { waits: nothing, queued: nothing, calling: nothing, called: nothing, bodyRead: nothing, heldOver: nothing });
+const NO_MARK: ReadMark = Object.assign((): void => undefined, { waits: nothing, queued: nothing, calling: nothing, called: nothing, bodyRead: nothing, heldOver: nothing });
 
 const add = (s: Sum, ms: number): void => {
   const v = Number.isFinite(ms) && ms > 0 ? ms : 0;

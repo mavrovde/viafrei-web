@@ -48,7 +48,7 @@ export const GTAG_ORIGIN = "https://www.googletagmanager.com";
 export const CLARITY_ORIGINS = ["https://*.clarity.ms", "https://c.bing.com"] as const;
 
 /** The origins a page may contact once analytics is consented to — the digest's list, verbatim. */
-export const GA_CONNECT_ORIGINS = [
+const GA_CONNECT_ORIGINS = [
   "https://www.google-analytics.com",
   "https://*.google-analytics.com",
   "https://*.analytics.google.com",

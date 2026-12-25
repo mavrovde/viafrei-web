@@ -28,7 +28,7 @@ import { atOf, berlinWhenDay, contextOf, creditsOf, readBlock, sourcesFoot, type
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { addressText, fuelNoteHtml, priceText, rulingLinesOf } from "./place-fuel.js";
 
-export const MOTORWAY_FUEL_API_PATH = "/v1/motorways/{road}/fuel-options" as const;
+const MOTORWAY_FUEL_API_PATH = "/v1/motorways/{road}/fuel-options" as const;
 /** Stations the layer shows, in the API's order (`WEB_MOTORWAY_FUEL_MAX`). */
 export const MOTORWAY_FUEL_MAX = SETTINGS.motorwayFuelMax;
 const ROOT = `<div class="motorway-fuel">`;
@@ -41,7 +41,7 @@ const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !=
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 
-export type MotorwayFuelStation = {
+type MotorwayFuelStation = {
   readonly id: string;
   readonly slug: string | null;
   readonly brand: string | null;
@@ -98,7 +98,7 @@ function stationRow(lang: Lang, s: MotorwayFuelStation, now: Date): string {
 }
 
 /** The layer from one answer; null when the answer does not hold (another shape, no ruling line): no price is shown. */
-export function renderMotorwayFuelFromApi(lang: Lang, road: string, read: BlockRead, now: Date): string | null {
+function renderMotorwayFuelFromApi(lang: Lang, road: string, read: BlockRead, now: Date): string | null {
   const d = read.data;
   if (!isObj(d) || !Array.isArray(d["stations"])) return null;
   const all = d["stations"].map(motorwayFuelStationOf);
@@ -123,7 +123,7 @@ export function renderMotorwayFuelFromApi(lang: Lang, road: string, read: BlockR
 }
 
 /** The sentence a request that is not a person's view gets: no datum, and nothing was asked. */
-export const motorwayFuelRefused = (lang: Lang): string => `${ROOT}<p class="motorway__note">${esc(BLOCKS_COPY[lang].mw.fuel.refused)}</p></div>`;
+const motorwayFuelRefused = (lang: Lang): string => `${ROOT}<p class="motorway__note">${esc(BLOCKS_COPY[lang].mw.fuel.refused)}</p></div>`;
 
 const SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const segmentOf = (v: string | null): string | null => (v !== null && v.length <= 80 && SEGMENT.test(v) ? v : null);
@@ -133,7 +133,7 @@ const segmentOf = (v: string | null): string | null => (v !== null && v.length <
  * the sentence with no read for a request that is not a person's view, 502 when a read did not answer or its answer
  * does not hold (today's API, the operation not served, included), else 200 with the layer. Never kept.
  */
-export type MotorwayFuelApiOptions = {
+type MotorwayFuelApiOptions = {
   readonly cache: ApiCache;
   readonly timeoutMs: number;
   readonly now?: () => Date;

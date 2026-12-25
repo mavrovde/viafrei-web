@@ -29,7 +29,7 @@ export type Identity = {
 export const REQUIRED_IDENTITY = ["IMPRESSUM_NAME", "IMPRESSUM_STREET", "IMPRESSUM_CITY", "IMPRESSUM_EMAIL"] as const;
 
 /** the deploy `LANDING_AUTHORITY_FALLBACK`, verbatim. */
-export const AUTHORITY_FALLBACK = "die Landesdatenschutzbehörde am Sitz des Verantwortlichen";
+const AUTHORITY_FALLBACK = "die Landesdatenschutzbehörde am Sitz des Verantwortlichen";
 
 /** What the legal pages print where a placeholder address would have been (F-9). German, like both pages. */
 export const ADDRESS_PENDING_NOTE = "Anschrift wird ergänzt";

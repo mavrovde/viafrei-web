@@ -22,8 +22,8 @@ import { LAND_KEYS } from "@viafrei/design";
 export const STATE_HEAD_TITLE_LIMIT = 100;
 export const STATE_HEAD_DESCRIPTION_LIMIT = 240;
 
-export const STATE_PAGE_SHAPE = /^<section class="statepage" id="statepage"([^>]*)>/;
-export const STATE_INDEX_SHAPE = /^<section class="stateindex" id="stateindex"([^>]*)>/;
+const STATE_PAGE_SHAPE = /^<section class="statepage" id="statepage"([^>]*)>/;
+const STATE_INDEX_SHAPE = /^<section class="stateindex" id="stateindex"([^>]*)>/;
 
 export type StateHead = {
   /** The fragment without the head attributes. */
@@ -63,14 +63,14 @@ export function stateHeadOf(fragment: string, slug: string): StateHead {
 }
 
 /** The index fragment without its head attributes (the page map gives the index its title). */
-export function stateIndexBody(fragment: string): string {
+function stateIndexBody(fragment: string): string {
   const root = STATE_INDEX_SHAPE.exec(fragment);
   if (root === null) return fragment;
   const kept = (root[1] ?? "").replace(/ data-(?:title|description|robots|path)="[^"]*"/g, "");
   return `<section class="stateindex" id="stateindex"${kept}>${fragment.slice(root[0].length)}`;
 }
 
-export type StatePageAnswer =
+type StatePageAnswer =
   | { readonly kind: "unavailable" }
   | { readonly kind: "missing" }
   | { readonly kind: "redirect"; readonly to: `/${string}` }
@@ -80,16 +80,16 @@ export type StatePageAnswer =
  * A Land page whose head is known before its cards: `head` from the page's own read (the Land's motorways; its `html`
  * empty), `page` the whole page once the card reads answered — the head it carries is the same (`stateHeadAttrs`).
  */
-export type StateStreamAnswer =
+type StateStreamAnswer =
   | { readonly kind: "unavailable" }
   | { readonly kind: "missing" }
   | { readonly kind: "redirect"; readonly to: `/${string}` }
   | { readonly kind: "page"; readonly slug: string; readonly path: `/${string}`; readonly head: StateHead; readonly page: Promise<StateHead> };
 
-export type StateIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string };
+type StateIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string };
 
 /** The API's path (viafrei-web#13): the site cache, the read deadline, the clock. */
-export type StateApiPath = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
+type StateApiPath = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
 
 /**
  * A Land page from the API: the same addresses as the digest's (another spelling 301, no Land 404), then the Land's

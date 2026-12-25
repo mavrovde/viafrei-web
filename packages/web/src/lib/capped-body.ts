@@ -7,7 +7,7 @@
  */
 
 /** What was read: the body's text, a body past the cap (`over`, a 413), or a stream that failed (`failed`, a 400). */
-export type CappedBody = { readonly kind: "ok"; readonly text: string } | { readonly kind: "over" } | { readonly kind: "failed" };
+type CappedBody = { readonly kind: "ok"; readonly text: string } | { readonly kind: "over" } | { readonly kind: "failed" };
 
 export async function cappedBody(req: Request, maxBytes: number): Promise<CappedBody> {
   const declared = Number(req.headers.get("content-length") ?? "0");

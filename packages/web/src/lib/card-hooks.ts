@@ -63,7 +63,7 @@ function shapeOf(origin: CardOrigin): { readonly prefix: string; readonly table:
 export const cardAnchorOf = (prefix: string, card: string): string => (card === "ampel" ? "place-ampel" : `${prefix}${card}`);
 
 /** The card's own fragment: what `/fragment/card` answers for it. */
-export const cardFragmentOf = (lang: Lang, origin: CardOrigin, card: string): string => `${CARD_REFRESH_ROUTE}?${shapeOf(origin).query}&card=${card}&lang=${lang}`;
+const cardFragmentOf = (lang: Lang, origin: CardOrigin, card: string): string => `${CARD_REFRESH_ROUTE}?${shapeOf(origin).query}&card=${card}&lang=${lang}`;
 
 /**
  * Every refreshable card of `html` with its hooks: its data on the article, its ↻ before the head closes. A card already

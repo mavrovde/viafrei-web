@@ -45,10 +45,10 @@ export const PHONE_CHECKED = "2026-11-01";
 export const PHONE_RECHECK_DAYS = 90;
 
 export const PHONE_CLIENT_IDS = ["claude", "chatgpt", "leChat", "perplexity", "gemini", "copilot"] as const;
-export type PhoneClientId = (typeof PHONE_CLIENT_IDS)[number];
-export type PhoneStatus = "steps" | "unclear" | "no";
+type PhoneClientId = (typeof PHONE_CLIENT_IDS)[number];
+type PhoneStatus = "steps" | "unclear" | "no";
 
-export type PhoneClient = {
+type PhoneClient = {
   readonly id: PhoneClientId;
   readonly name: string;
   readonly status: PhoneStatus;

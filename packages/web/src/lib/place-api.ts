@@ -51,7 +51,7 @@ export type PlaceApiOptions = {
   readonly index?: ApiCache;
 };
 
-export type PlaceApiAnswer =
+type PlaceApiAnswer =
   | { readonly kind: "place"; readonly place: PlaceFragment }
   | { readonly kind: "missing" }
   | { readonly kind: "far" }

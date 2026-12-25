@@ -15,10 +15,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
 /** The problem types told apart; anything else the API names is `other`. */
-export const API_PROBLEM_TYPES = ["overloaded", "rate-limited", "other"] as const;
-export type ApiProblemType = (typeof API_PROBLEM_TYPES)[number];
+const API_PROBLEM_TYPES = ["overloaded", "rate-limited", "other"] as const;
+type ApiProblemType = (typeof API_PROBLEM_TYPES)[number];
 /** The statuses counted: the API's refusals. */
-export const API_PROBLEM_STATUSES = [429, 503] as const;
+const API_PROBLEM_STATUSES = [429, 503] as const;
 /** A queued read the limiter failed at its deadline, counted beside the API's refusals. */
 export const LIMITER_PROBLEM = "limiter";
 /**
@@ -42,10 +42,10 @@ export const BLOCK_FAILED = "block_failed";
  * there); `limiter_late_ms`, how much later than its deadline a queued read was failed (the process's event loop lag).
  */
 export const LIMITER_DIAGNOSTICS = ["limiter_no_time", "limiter_in_flight", "limiter_queued", "limiter_oldest_ms", "limiter_late_ms"] as const;
-export type LimiterDiagnostic = (typeof LIMITER_DIAGNOSTICS)[number];
+type LimiterDiagnostic = (typeof LIMITER_DIAGNOSTICS)[number];
 
 /** The key of one count: `"429 overloaded"`, `"503 other"`, `limiter`, or one of the limiter's diagnostics. */
-export type ApiProblemKey = `${(typeof API_PROBLEM_STATUSES)[number]} ${ApiProblemType}` | typeof LIMITER_PROBLEM | typeof LIMITER_COLD | typeof LIMITER_STALE | typeof BLOCK_FAILED | LimiterDiagnostic;
+type ApiProblemKey = `${(typeof API_PROBLEM_STATUSES)[number]} ${ApiProblemType}` | typeof LIMITER_PROBLEM | typeof LIMITER_COLD | typeof LIMITER_STALE | typeof BLOCK_FAILED | LimiterDiagnostic;
 const KEYS: ReadonlySet<string> = new Set<string>([LIMITER_PROBLEM, LIMITER_COLD, LIMITER_STALE, BLOCK_FAILED, ...LIMITER_DIAGNOSTICS, ...API_PROBLEM_STATUSES.flatMap((s) => API_PROBLEM_TYPES.map((t) => `${String(s)} ${t}`))]);
 /** A key the log line may carry: one of the fixed vocabulary, nothing the API's body chose. */
 export const isApiProblemKey = (k: string): k is ApiProblemKey => KEYS.has(k);
@@ -62,7 +62,7 @@ export function problemTypeOf(body: unknown): ApiProblemType {
 }
 
 /** The refusals of one request, counted while its render runs (`inApiProblems`) and read once its body is read. */
-export type ApiProblemCount = Map<ApiProblemKey, number>;
+type ApiProblemCount = Map<ApiProblemKey, number>;
 const scope = new AsyncLocalStorage<ApiProblemCount>();
 
 /** A fresh count for one request. */

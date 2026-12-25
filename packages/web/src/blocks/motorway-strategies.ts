@@ -35,8 +35,8 @@ const STRATEGY_SOURCES = {
   routing_dvl_ni: { source: "Verkehrsstrategien Niedersachsen", publisher: "ni" },
 } as const satisfies Readonly<Record<string, { readonly source: string; readonly publisher: keyof typeof PUBLISHERS }>>;
 type NamedFamily = keyof typeof STRATEGY_SOURCES;
-export type StrategyFamily = string;
-export const STRATEGY_FAMILIES = ["routing_bab", "routing_bayern", "routing_dvl_ni"] as const satisfies readonly NamedFamily[];
+type StrategyFamily = string;
+const STRATEGY_FAMILIES = ["routing_bab", "routing_bayern", "routing_dvl_ni"] as const satisfies readonly NamedFamily[];
 const namedOf = (f: string): NamedFamily | null => STRATEGY_FAMILIES.find((x) => x === f) ?? null;
 /** The families given, those the copy names first and in their order, then the others by their id. */
 const inOrder = (fs: Iterable<string>): readonly string[] => {
@@ -59,7 +59,7 @@ const wordsBy = (lang: Lang, r: BlockRead, f: StrategyFamily): Words | null => {
 };
 
 /** One switched strategy as viafrei-api states it (`RoadStatusGuidance`), the texts trimmed, an empty one null. */
-export type Strategy = {
+type Strategy = {
   readonly road: string;
   readonly family: StrategyFamily;
   readonly detour: boolean;
@@ -72,7 +72,7 @@ export type Strategy = {
   readonly until: Date | null;
 };
 /** The strategies in force, and each source that is not current with its last check (one never read has none and is not said). */
-export type Strategies = { readonly rows: readonly Strategy[]; readonly old: readonly { readonly family: StrategyFamily; readonly checked: Date }[] };
+type Strategies = { readonly rows: readonly Strategy[]; readonly old: readonly { readonly family: StrategyFamily; readonly checked: Date }[] };
 export const NO_STRATEGIES: Strategies = { rows: [], old: [] };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

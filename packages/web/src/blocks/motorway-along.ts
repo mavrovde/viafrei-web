@@ -48,7 +48,7 @@ function fillHtml(template: string, slots: Readonly<Record<string, string>>, var
 }
 
 /** The events each direction of an exit lists (today's `EXIT_WAYS_LIST_MAX`); the rest link to "reported now". */
-export const EXIT_WAYS_LIST_MAX = 3;
+const EXIT_WAYS_LIST_MAX = 3;
 
 /** The camera list the API has held so far: while it names no source on a camera, a credited one is this list. */
 const FIRST_CAMERA_LIST = "hh_verkehrskameras";

@@ -29,7 +29,7 @@ const REPLACEMENT_WORD = /(?:^|[^A-Za-z])(?:SEV(?:[^A-Za-z]|$)|Ersatz|Schienener
 const EV_LINE = /^EV\s?\d/u;
 
 /** The GTFS bus route types. */
-export const isBusRouteType = (t: number): boolean => t === 3 || t === 11 || (t >= 200 && t <= 209) || (t >= 700 && t <= 716) || t === 800;
+const isBusRouteType = (t: number): boolean => t === 3 || t === 11 || (t >= 200 && t <= 209) || (t >= 700 && t <= 716) || t === 800;
 const isRailType = (t: number): boolean => t === 2 || (t >= 100 && t <= 117);
 
 export type TravelModeInput = { readonly routeType: number | null; readonly line: string | null; readonly category: string | null };
@@ -96,13 +96,13 @@ export type Departure = {
  * The fields of a departure that carry its route's colours (GTFS `route_color`, `route_text_color`; the API's Release B,
  * "#RRGGBB" or null, the key always present). Null, or an answer before that release, keeps the mode's token, as now.
  */
-export const LINE_COLOUR_FIELD = "lineColor";
-export const LINE_TEXT_COLOUR_FIELD = "lineTextColor";
+const LINE_COLOUR_FIELD = "lineColor";
+const LINE_TEXT_COLOUR_FIELD = "lineTextColor";
 /** The two inks a feed colour may carry its line name in: `--on-line` and `--on-line-ink` of the tokens. */
-export const LINE_INK = { light: "#ffffff", dark: "#131a24" } as const;
+const LINE_INK = { light: "#ffffff", dark: "#131a24" } as const;
 /** WCAG's text floor, the one `web-contrast.mjs` applies. */
-export const LINE_CONTRAST_MIN = 4.5;
-export type LineColour = { readonly bg: string; readonly ink: "light" | "dark" };
+const LINE_CONTRAST_MIN = 4.5;
+type LineColour = { readonly bg: string; readonly ink: "light" | "dark" };
 const channel = (c: number): number => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
 const luminanceOf = (hex: string): number => {
   const n = Number.parseInt(hex.slice(1), 16);
@@ -171,9 +171,9 @@ export const clock = (lang: Lang, d: Date): string => dateTimeFormat(TAGS[lang],
 const timeTag = (lang: Lang, at: Date): string => `<time datetime="${at.toISOString()}">${esc(clock(lang, at))}</time>`;
 
 /** The state of a departure: a class, a symbol and a word — every state has both. */
-export type DepartureState = { readonly kind: "cancelled" | "timetable" | "noforecast" | "ontime" | "late" | "early"; readonly strong: boolean; readonly symbol: string; readonly word: string; readonly spoken: string };
+type DepartureState = { readonly kind: "cancelled" | "timetable" | "noforecast" | "ontime" | "late" | "early"; readonly strong: boolean; readonly symbol: string; readonly word: string; readonly spoken: string };
 
-export function departureState(lang: Lang, d: Pick<Departure, "cancelled" | "live" | "noForecast" | "delayMin">): DepartureState {
+function departureState(lang: Lang, d: Pick<Departure, "cancelled" | "live" | "noForecast" | "delayMin">): DepartureState {
   const s = BLOCKS_COPY[lang].place.stations;
   if (d.cancelled) return { kind: "cancelled", strong: true, symbol: "✕", word: s.cancelled, spoken: s.cancelled };
   // a departure no live feed spoke for is the timetable's time, and says so — never "on time"
@@ -227,7 +227,7 @@ const isReplacementStopCode = (name: string): boolean => /^\s*Ersatz(?:\s+\d+)+\
 const TRACK_MODES: ReadonlySet<TravelMode> = new Set(["long", "regional", "sbahn"]);
 
 /** The platform cell's words: "Gl. 7" for a train, "Steig 2" for a tram, U-Bahn or bus. */
-export function platformText(lang: Lang, mode: TravelMode, p: string): string {
+function platformText(lang: Lang, mode: TravelMode, p: string): string {
   const b = BLOCKS_COPY[lang].place.stations.board;
   return fill(TRACK_MODES.has(mode) ? b.platform : b.stand, { p });
 }
@@ -247,7 +247,7 @@ export function lineBadge(line: string, mode: TravelMode, colour: LineColour | n
 const sevBadge = (lang: Lang): string => `<span class="pcard__sev"><span aria-hidden="true">🚌</span> ${esc(BLOCKS_COPY[lang].place.stations.replacementBus)}</span>`;
 
 /** The state cell: the symbol and the word, the spoken words for a screen reader where the shown one is short. */
-export function departureStateHtml(lang: Lang, d: Pick<Departure, "cancelled" | "live" | "noForecast" | "delayMin">): string {
+function departureStateHtml(lang: Lang, d: Pick<Departure, "cancelled" | "live" | "noForecast" | "delayMin">): string {
   const st = departureState(lang, d);
   const word = st.word === st.spoken ? esc(st.word) : `<span aria-hidden="true">${esc(st.word)}</span><span class="visually-hidden">${esc(st.spoken)}</span>`;
   return `<span class="pcard__state pcard__state--${st.kind}${st.strong ? " pcard__state--strong" : ""}"><span aria-hidden="true">${st.symbol}</span> ${word}</span>`;
@@ -258,7 +258,7 @@ export function departureStateHtml(lang: Lang, d: Pick<Departure, "cancelled" | 
  * head line, #1083) and the place column's words (#1092 item 3: "Gleis 8 D-G", "Steig 11", "Bussteig 85
  * (Ersatzverkehr)"; null keeps the short "Gl. 7").
  */
-export type BoardTableOptions = {
+type BoardTableOptions = {
   readonly tableClass?: string;
   readonly caption?: { readonly id: string; readonly html: string } | null;
   readonly place?: ((d: Departure) => string | null) | null;

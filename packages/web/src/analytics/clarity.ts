@@ -79,7 +79,7 @@ export type ClarityApi = {
  * carries either with a value starts no Clarity at all; both searches are full page loads, so the next page is
  * judged afresh. An address that cannot be read is treated as carrying one.
  */
-export const FREE_TEXT_PARAMS = ["find", "q"] as const;
+const FREE_TEXT_PARAMS = ["find", "q"] as const;
 
 export function carriesFreeText(href: string): boolean {
   let u: URL;

@@ -17,8 +17,6 @@ declare const __VF_TEST_CLOCK__: boolean | undefined;
 
 /** The variable a test build reads its frozen instant from. */
 export const FROZEN_NOW_ENV = "VF_FROZEN_NOW";
-/** The build-time variable that compiles the seam in (astro.config.mjs). */
-export const TEST_BUILD_ENV = "VF_TEST_BUILD";
 
 /** True only when the bundle was built with the seam (`VF_TEST_BUILD=1`); unbundled code (a unit test) reads a global. */
 export function testClockBuilt(): boolean {

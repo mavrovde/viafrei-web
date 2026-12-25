@@ -55,7 +55,7 @@ export function stationFactsOf(header: string | null): StationFacts | null {
 }
 
 /** #1092: the board's travel modes (the digest's `TRAVEL_MODES`; the shell reads no ingest package). */
-export const BOARD_TRAVEL_MODES = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
+const BOARD_TRAVEL_MODES = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
 
 /**
  * #1042, #1092: the person's choices the live part takes from the address, each by its own shape, in the digest's

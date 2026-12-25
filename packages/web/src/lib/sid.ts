@@ -72,7 +72,7 @@ const ROAD = /^A[1-9][0-9]{0,2}$/u;
 const MAX_BODY = SETTINGS.sidMaxBodyBytes;
 
 /** The terms page at section 2, in the page's language (German binding at the root, #707). */
-export const sidTermsPath = (lang: Lang): string => (lang === "de" ? "/terms#sid" : `/${lang}/terms#sid`);
+const sidTermsPath = (lang: Lang): string => (lang === "de" ? "/terms#sid" : `/${lang}/terms#sid`);
 
 /** `{terms}` filled with the link, everything else escaped. */
 function withTerms(lang: Lang, template: string): string {
@@ -189,7 +189,7 @@ function purposeNotesOf(r: BlockRead, rows: readonly Readonly<Record<string, unk
   return [...new Set(rows.flatMap(familiesOfRow))].flatMap((f) => r.meta.notesByFamily[f]?.purpose ?? []);
 }
 
-export type SidOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
+type SidOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
 
 /**
  * POST `/fragment/sid`: 403 without the click's token (the API is not asked), 400 for a malformed request, the

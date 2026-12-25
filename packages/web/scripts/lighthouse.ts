@@ -40,7 +40,7 @@ import { homeReload } from "../src/lib/auto-reload.js";
 export const PAGES = ["/de", "/en", "/de/connect", "/de/developers", "/de/business", "/de/fuel", "/de/examples"] as const;
 export const RUNS = 5;
 export const FLOORS = { performance: 95, accessibility: 100, seo: 95, "best-practices": 95 } as const;
-export type Category = keyof typeof FLOORS;
+type Category = keyof typeof FLOORS;
 export type Scores = Readonly<Record<Category, number>>;
 
 /**
@@ -62,7 +62,7 @@ export function lighthouseConfig(page: string): { extends: "lighthouse:default";
 
 /** What `measureOnce` needs of chrome-launcher and lighthouse: injected, so the tests hold the browser's life. */
 export type Launch = () => Promise<{ readonly port: number; kill(): void }>;
-export type RunLighthouse<R> = (url: string, port: number, page: string) => Promise<R>;
+type RunLighthouse<R> = (url: string, port: number, page: string) => Promise<R>;
 
 /**
  * One Lighthouse run of `page` in a browser of its own: launched for this run and killed after it, also when the run
@@ -106,7 +106,7 @@ export function incompleteReason(scores: Readonly<Record<Category, number>>, run
 }
 
 /** What one attempt's result carries that the judge reads. */
-export type AttemptResult = { readonly lhr: { readonly categories?: Partial<Record<Category, { readonly score: number | null } | undefined>>; readonly runtimeError?: { code?: string; message?: string } } } | undefined;
+type AttemptResult = { readonly lhr: { readonly categories?: Partial<Record<Category, { readonly score: number | null } | undefined>>; readonly runtimeError?: { code?: string; message?: string } } } | undefined;
 
 /** One attempt's scores, or null when it is incomplete — then one line says which page, which attempt, and why. */
 export function attemptScores(page: string, attempt: number, r: AttemptResult, log: (line: string) => void): Scores | null {

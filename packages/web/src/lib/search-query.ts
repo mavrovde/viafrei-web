@@ -18,12 +18,12 @@ import { canonicalMotorway } from "../site/motorways.js";
 import { isDigit, runEnd } from "./text-scan.js";
 
 export const SEARCH_QUERY_MIN = 2;
-export const SEARCH_QUERY_MAX = 60;
+const SEARCH_QUERY_MAX = 60;
 
-export type JunctionWord = "kreuz" | "dreieck" | "interchange" | "anschluss" | "junction";
+type JunctionWord = "kreuz" | "dreieck" | "interchange" | "anschluss" | "junction";
 
 /** The junction words, folded, with the kind each names (the main app's `JUNCTION_WORDS`). */
-export const JUNCTION_WORDS: Readonly<Record<string, JunctionWord>> = Object.freeze({
+const JUNCTION_WORDS: Readonly<Record<string, JunctionWord>> = Object.freeze({
   autobahnanschlussstelle: "anschluss",
   autobahnanschluss: "anschluss",
   autobahnausfahrt: "anschluss",

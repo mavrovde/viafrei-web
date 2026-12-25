@@ -22,10 +22,10 @@ import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from 
 import { readHeldCatalogue } from "./site-search.js";
 
 /** The catalogue's first list: the stations of these categories, by Land (today's `STATION_INDEX_LARGEST_MAX_CATEGORY`). */
-export const STATION_INDEX_LARGEST_MAX_CATEGORY = 3;
+const STATION_INDEX_LARGEST_MAX_CATEGORY = 3;
 
 /** One station of the catalogue as the index lists it. */
-export type IndexStation = {
+type IndexStation = {
   readonly slug: string;
   readonly name: string;
   readonly town: string | null;

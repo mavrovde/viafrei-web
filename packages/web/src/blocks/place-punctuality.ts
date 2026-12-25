@@ -21,13 +21,13 @@ import { contextOf, creditsOf, readBlock, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 
 /** The operation the lead reads (`listTransitDisruptions`). */
-export const TRANSIT_DISRUPTIONS_PATH = "/v1/transit-disruptions";
+const TRANSIT_DISRUPTIONS_PATH = "/v1/transit-disruptions";
 /** The fewest observed trips an area's row needs to state its share (`PUNCTUALITY_MIN_TRIPS`, the tool's `MIN_TRIPS`). */
 export const PUNCTUALITY_MIN_TRIPS = 30;
 /** The counted share of the reported trips under which a figure is withheld (`PUNCTUALITY_MIN_COVERAGE`). */
-export const PUNCTUALITY_MIN_COVERAGE = 0.5;
+const PUNCTUALITY_MIN_COVERAGE = 0.5;
 /** A typical worst delay above this (seconds) is no share to state (`PUNCTUALITY_IMPLAUSIBLE_TYPICAL_S`). */
-export const PUNCTUALITY_IMPLAUSIBLE_TYPICAL_S = 600;
+const PUNCTUALITY_IMPLAUSIBLE_TYPICAL_S = 600;
 /** The share late, in percent, from which the card asks for attention (`DISRUPTION_ATTENTION_PCT`). */
 export const DISRUPTION_ATTENTION_PCT = 25;
 /** The VRN realtime family: its figure counts buses and trams only, and says so. */

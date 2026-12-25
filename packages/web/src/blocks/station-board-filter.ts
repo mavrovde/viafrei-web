@@ -16,10 +16,10 @@ import { stationPath } from "../site/stations.js";
 import { stationLiveChoice } from "../lib/station.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 
-export const BOARD_TRAVEL = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
-export type BoardTravel = (typeof BOARD_TRAVEL)[number];
+const BOARD_TRAVEL = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
+type BoardTravel = (typeof BOARD_TRAVEL)[number];
 export type BoardSide = "dep" | "arr";
-export type BoardTime = { readonly kind: "now" } | { readonly kind: "in"; readonly min: 30 | 60 } | { readonly kind: "at"; readonly hhmm: string };
+type BoardTime = { readonly kind: "now" } | { readonly kind: "in"; readonly min: 30 | 60 } | { readonly kind: "at"; readonly hhmm: string };
 
 export type BoardFilter = {
   readonly side: BoardSide;
@@ -73,7 +73,7 @@ export function boardFilterQuery(f: BoardFilter): [string, string][] {
   return out;
 }
 
-export const BOARD_ANCHOR = "pcard-station-board";
+const BOARD_ANCHOR = "pcard-station-board";
 
 /** The page's own address under a choice, at the board. */
 export function boardHref(lang: Lang, slug: string, f: BoardFilter): string {
@@ -135,7 +135,7 @@ export function boardParams(f: BoardFilter, side: BoardSide, now: Date): Readonl
 
 // ---------------------------------------------------------------- the answer's choices
 
-export type PlaceKind = "track" | "stop" | "stand" | "plain";
+type PlaceKind = "track" | "stop" | "stand" | "plain";
 export type BoardChoices = {
   readonly total: number;
   readonly travel: readonly { readonly mode: BoardTravel; readonly n: number }[];

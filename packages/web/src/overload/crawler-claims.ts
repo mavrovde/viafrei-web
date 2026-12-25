@@ -7,7 +7,7 @@
  */
 import { AI_ASSISTANTS } from "../site/crawlers.js";
 
-export type CrawlerFamily = {
+type CrawlerFamily = {
   readonly name: string;
   /** What a User-Agent writes to CLAIM this crawler. */
   readonly ua: RegExp;

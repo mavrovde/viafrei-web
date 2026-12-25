@@ -20,11 +20,11 @@ import { phonePage } from "../lib/card-rows.js";
 
 /** How many motorways the home lists, on every screen (web#123 § 4, owner redesign 2026-12-06: was five on a phone and ten in
  * the desktop's heat strip); the rest are one click away in the Autobahn directory, the block's own call to every motorway. */
-export const MOTORWAY_TOP_MAX = 5;
+const MOTORWAY_TOP_MAX = 5;
 export const MOTORWAYS_PATH = "/v1/motorways";
 
 export type MotorwayCounts = { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number };
-export type MotorwayTopRow = { readonly road: string; readonly counts: MotorwayCounts; readonly worstDelayS: number | null; readonly ends: { readonly from: string; readonly to: string } | null };
+type MotorwayTopRow = { readonly road: string; readonly counts: MotorwayCounts; readonly worstDelayS: number | null; readonly ends: { readonly from: string; readonly to: string } | null };
 export type BlockState = "ok" | "empty" | "stale" | "unavailable" | "error";
 export type BlockHtml = { readonly html: string; readonly state: BlockState };
 

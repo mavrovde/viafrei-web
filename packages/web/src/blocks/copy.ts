@@ -37,7 +37,7 @@ import { pluralRules } from "../lib/intl-formats.js";
 
 /** A word with its plural forms (`Intl.PluralRules` categories; `other` always), `{n}` filled. */
 export type Plural = { readonly other: string } & Readonly<Partial<Record<"zero" | "one" | "two" | "few" | "many", string>>>;
-export type BlocksCopy = {
+type BlocksCopy = {
   readonly motorwayTop: Readonly<Record<keyof typeof de.motorwayTop, string>>;
   readonly counts: Readonly<Record<keyof typeof de.counts, Plural>>;
   readonly stationTop: Readonly<Record<keyof typeof de.stationTop, string>>;

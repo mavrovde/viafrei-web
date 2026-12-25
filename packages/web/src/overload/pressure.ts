@@ -14,7 +14,7 @@ import { SETTINGS } from "../lib/settings.js";
 export const PRESSURE_MIN_INTERVAL_MS = SETTINGS.pressureMinIntervalMs;
 export const PRESSURE_TIMEOUT_MS = SETTINGS.pressureTimeoutMs;
 
-export type PressureFetch = (url: string, init: { signal: AbortSignal }) => Promise<{ status: number; text(): Promise<string> }>;
+type PressureFetch = (url: string, init: { signal: AbortSignal }) => Promise<{ status: number; text(): Promise<string> }>;
 
 export type Pressure = { readonly saturated: () => Promise<boolean> };
 

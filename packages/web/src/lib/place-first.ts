@@ -64,7 +64,7 @@ export type FirstRenderOptions = {
 };
 
 /** `fuel` is always null since #981 C1: a document render asks nothing, so it has no refresh to report. */
-export type FirstRender =
+type FirstRender =
   | { readonly kind: "place"; readonly place: PlaceFragment; readonly fuel: FuelNote | null }
   /** The cards missed the deadline: `html` is the placeholder the filler fetches. */
   | { readonly kind: "deferred"; readonly html: string; readonly fuel: FuelNote | null; /** whether the cards' read was still running when the wait ended (late), not ended without cards (failed) */ readonly running: boolean }

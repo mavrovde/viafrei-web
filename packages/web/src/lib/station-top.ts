@@ -11,7 +11,7 @@ import { declareHomeSlots } from "./home-kept.js";
 
 declareHomeSlots(["station-top"]);
 
-export type StationTopFetched = { readonly kind: "ok" | "kept"; readonly html: string } | { readonly kind: "error"; readonly html: string };
+type StationTopFetched = { readonly kind: "ok" | "kept"; readonly html: string } | { readonly kind: "error"; readonly html: string };
 
 /**
  * The search form, the digest's own shape (`stationSearchForm`, held equal by `test/station-suggest-246.test.ts`): GET

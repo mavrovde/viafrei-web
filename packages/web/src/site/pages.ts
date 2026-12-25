@@ -162,7 +162,7 @@ export const HOME_BLOCKS = [
   "audience", // … under both: travellers, developers, business
   "sources", // the duplicate credit list of what is on the page, what we do not answer, privacy — and the footer
 ] as const;
-export type HomeBlock = (typeof HOME_BLOCKS)[number];
+type HomeBlock = (typeof HOME_BLOCKS)[number];
 
 /** The header anchors, in nav order — three, and the one filled action. */
 export const HOME_ANCHORS: readonly HomeBlock[] = ["day", "start", "tools"];

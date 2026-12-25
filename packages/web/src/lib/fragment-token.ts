@@ -94,7 +94,7 @@ export function fragmentExpiry(nowMs: number, lifetimeS: number = FRAGMENT_TOKEN
 export const FRAGMENT_REFUSALS = ["no_key", "unsigned", "malformed", "expired", "signature"] as const;
 export type FragmentVerdict = "ok" | (typeof FRAGMENT_REFUSALS)[number];
 
-export type FragmentCheck = {
+type FragmentCheck = {
   readonly keys: FragmentKeys | undefined;
   readonly scope: string;
   readonly values: readonly string[];

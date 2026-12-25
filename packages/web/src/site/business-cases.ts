@@ -23,7 +23,7 @@ import { logLine } from "../lib/log.js";
 import type { EmbeddedTileId, TileResult } from "../lib/tiles.js";
 import type { SignKind } from "./signs.js";
 
-export type BusinessCase = { readonly n: 1 | 2 | 3 | 4 | 5 | 6; readonly tile: EmbeddedTileId; readonly ask: AskKey | null; readonly sign: SignKind };
+type BusinessCase = { readonly n: 1 | 2 | 3 | 4 | 5 | 6; readonly tile: EmbeddedTileId; readonly ask: AskKey | null; readonly sign: SignKind };
 
 /** The hero's steps: an answer no case opens onto, so the page's six are six different ones. */
 export const BUSINESS_HERO_ASK: AskKey = "hydrogen";

@@ -20,9 +20,9 @@ const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !=
 const at = (v: unknown): Date | null => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? new Date(v) : null);
 const objs = (v: unknown): readonly Obj[] => (Array.isArray(v) ? v.filter(isObj) : []);
 
-export type Amount = { readonly amount: number; readonly currency: string; readonly tax: string };
+type Amount = { readonly amount: number; readonly currency: string; readonly tax: string };
 type OwnText = { readonly text: string; readonly lang: string };
-export type TimeFee = {
+type TimeFee = {
   readonly perMinute: Amount;
   readonly cap: number | null;
   readonly from: number | null;

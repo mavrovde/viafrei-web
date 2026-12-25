@@ -12,7 +12,7 @@ import type { Lang } from "./pages.js";
 import { ROUTE_WORDS, slugify } from "./slug.js";
 
 /** The path segment of a Land page: `state` in every language. */
-export const STATE_SEGMENT = ROUTE_WORDS.state;
+const STATE_SEGMENT = ROUTE_WORDS.state;
 
 /** The sixteen in AGS order: the slug, the ISO 3166-2 code and the English name — the aliases a reader may type. */
 export const STATES: readonly { readonly slug: string; readonly iso: string; readonly nameEn: string }[] = [

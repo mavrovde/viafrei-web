@@ -12,9 +12,9 @@
  */
 import { CODE_COPY_EVENT } from "../analytics/listener.js";
 
-export const CODE_BOX = "code-box";
-export const CODE_BOX_COPY = "code-box__copy";
-export const CODE_BOX_COPIED = "is-copied";
+const CODE_BOX = "code-box";
+const CODE_BOX_COPY = "code-box__copy";
+const CODE_BOX_COPIED = "is-copied";
 
 export function codeCopyScript(): string {
   const btn = `.${CODE_BOX_COPY}`;

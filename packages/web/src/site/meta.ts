@@ -118,24 +118,6 @@ export function fitDescription(text: string, max: number = DESCRIPTION_MAX): str
   return out.length >= DESCRIPTION_FIT_MIN ? out : cutAtWord(text, max);
 }
 
-/** What a result shows uncut on a phone: the bound a sentence-built description keeps (SEO audit 2026-12-22). */
-export const SENTENCES_MAX = 155;
-
-/**
- * A text's whole sentences, in order, each one that still fits within `max` taken and one that does not skipped (the
- * fuel board's lead: its second sentence is long, its third short); the first sentence alone when nothing else fits.
- * Never cut mid-word, never "…".
- */
-export function sentencesWithin(text: string, max: number): string {
-  const all = text.split(/(?<=[.!?])\s+/u);
-  let out = "";
-  for (const s of all) {
-    const next = out === "" ? s : `${out} ${s}`;
-    if (next.length <= max) out = next;
-  }
-  return out === "" ? (all[0] ?? text) : out;
-}
-
 /** The text cut at its last whole word within `max` characters, "…" included. */
 function cutAtWord(text: string, max: number): string {
   const room = text.slice(0, max - 1);
@@ -186,7 +168,7 @@ export function motorwayMeta(road: string, lang: Lang): PageMeta {
 }
 
 /** A station's address as its master data gives it. */
-export type StationAddress = { readonly street: string | null; readonly zip: string | null; readonly city: string | null };
+type StationAddress = { readonly street: string | null; readonly zip: string | null; readonly city: string | null };
 
 /**
  * A station page's own title and description (seo-heads-spec 2026-12-22, `stationHead`): "Mannheim Hbf: Abfahrten,
@@ -239,7 +221,7 @@ export function placeMeta(place: string, lang: Lang): PageMeta {
  * traffic words a searcher types ("Brandenburg an der Havel: Sperrungen, Verkehr aktuell"); `fitTitle` dropped the last
  * item first, so every name over 12 characters lost "Verkehr aktuell". A name too long for even one item is `fitTitle`'s.
  */
-export function placeTitle(full: string, max: number = TITLE_FIT): string {
+function placeTitle(full: string, max: number = TITLE_FIT): string {
   if (full.length <= max) return full;
   const bare = full.replace(BRAND_SUFFIX, "");
   const m = /^(.*?\s?:\s)(.+)$/u.exec(bare);

@@ -160,7 +160,7 @@ function chipOf(c: Laid): string {
   );
 }
 
-export type CardLayout = { readonly html: string; readonly grid: readonly string[]; readonly ref: readonly string[]; readonly quiet: readonly string[] };
+type CardLayout = { readonly html: string; readonly grid: readonly string[]; readonly ref: readonly string[]; readonly quiet: readonly string[] };
 
 /**
  * The lists' cards laid out as today's page lays them: the grid (`#mw-cards`) in the tier order, then the quiet line

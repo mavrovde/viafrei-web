@@ -68,7 +68,7 @@ export function lampOf(v: unknown): StatusLamp {
   return v === "yellow" ? "amber" : "unknown";
 }
 
-export type KindCounts = { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number };
+type KindCounts = { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number };
 type RoadCounts = KindCounts & { readonly road: string };
 const KINDS = ["closures", "jams", "warnings", "roadworks"] as const;
 const total = (c: KindCounts): number => c.closures + c.jams + c.warnings + c.roadworks;
@@ -523,7 +523,7 @@ export function weatherCard(lang: Lang, code: string, r: BlockRead | null, now: 
 }
 
 /** Charging, parking and lorries: where they stand instead (no figure per Land). */
-export function elsewhereCard(lang: Lang): string {
+function elsewhereCard(lang: Lang): string {
   const t = BLOCKS_COPY[lang].state;
   return `<section class="statepage__card" id="state-elsewhere"><h2>${esc(t.elsewhere)}</h2><ul class="statepage__honestlist"><li>${esc(t.chargingLine)}</li><li>${esc(t.parkingLine)}</li><li>${esc(t.lorryLine)}</li></ul></section>`;
 }

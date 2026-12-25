@@ -43,7 +43,7 @@ export const TILE_SOURCE_IDS = [
   "delfi_rt_tu",
 ] as const;
 
-export type RegisterCopy = {
+type RegisterCopy = {
   readonly _generated: string;
   /**
    * `licence`: the licence text the row's licence obliges a link to (CC BY 4.0

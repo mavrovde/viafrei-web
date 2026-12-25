@@ -16,7 +16,7 @@
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 
 /** The page's configuration: its language, the slot's id, the public route asked, the answer's required opening. */
-export type NearScriptConfig = { readonly lang: string; readonly slot: string; readonly route: string; readonly shape: string };
+type NearScriptConfig = { readonly lang: string; readonly slot: string; readonly route: string; readonly shape: string };
 
 /** The script's readable source (minified into `src/generated/inline-scripts.json` as `near`, #1064). */
 export const NEAR_JS = `var slot = document.getElementById(C.slot);

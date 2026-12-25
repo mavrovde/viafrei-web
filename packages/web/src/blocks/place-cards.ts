@@ -96,7 +96,7 @@ export const PLACE_LIMITS = { roads: 20, stations: 5, parking: 20, lorry: 3, cha
 /** The rows a listing card shows (the main app's `CARD_ROWS`). */
 export const PLACE_SHOWN = 3;
 /** The main app's rings, metres: a card's rows are those inside the ring its nearest row falls in. */
-export const PLACE_RINGS = [5_000, 15_000, 50_000] as const;
+const PLACE_RINGS = [5_000, 15_000, 50_000] as const;
 /** OpenStreetMap's car parks on the parking card, at most (the main app's `OSM_PARKING_CARD_MAX`). */
 export const OSM_PARKING_SHOWN = 5;
 /** An OpenStreetMap car park this near a listed site is that site (the main app's `OSM_TWIN_M`). */
@@ -109,7 +109,7 @@ const PR_FAMILIES: ReadonlySet<unknown> = new Set([PR_FAMILY, `mobilithek_${PR_F
 export const BAY_RADIUS_M = 1_000;
 export const BAY_ROWS = 3;
 /** The radius the API counts a city's on-street bays in (today's `ROAD_CONTEXT_RULES.street_parking.radiusM`). */
-export const STREET_BAYS_RADIUS_M = 300;
+const STREET_BAYS_RADIUS_M = 300;
 
 /**
  * The rows a card shows, as the main app's `withinRing`: those inside the ring its nearest row falls in, nearest
@@ -182,11 +182,11 @@ export type PlaceCardReads = {
 export const nearbyQuery = (at: string) => ({ at, radius_m: PLACE_RINGS_M.nearby, categories: ["junction", "motorways", ...NEEDS].join(",") });
 
 /** The neighbouring towns' operation: the towns around a place, its own Gemeinde left out. */
-export const NEIGHBOURS_PATH = "/v1/places/{placeId}/neighbours";
+const NEIGHBOURS_PATH = "/v1/places/{placeId}/neighbours";
 /** The driving rules' operation, asked with topic lez: the low-emission zone at a point. */
-export const ZONE_PATH = "/v1/driving-rules";
+const ZONE_PATH = "/v1/driving-rules";
 /** The zone read's query at `at`; `town` (the point's Gemeinde) also asks the curated list's entry, as today's card reads it by the Gemeinde. */
-export const zoneQuery = (at: string, town: string | null) => {
+const zoneQuery = (at: string, town: string | null) => {
   const city = cityOf(town);
   return { topic: "lez", at, ...(city === null ? {} : { city }) };
 };
@@ -196,7 +196,7 @@ export const zoneQuery = (at: string, town: string | null) => {
  * day it does, this function and its one call in `readPlaceCards` go, and `PlaceCardReads.bays` is read off the parking
  * answer instead. Nothing else reads the bays.
  */
-export function readBays(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number; readonly signal?: AbortSignal } = {}): Promise<BlockRead | null> {
+function readBays(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number; readonly signal?: AbortSignal } = {}): Promise<BlockRead | null> {
   return readBlock(cache, lang, "/v1/parking-bays", { at, kind: "disabled", radius_m: BAY_RADIUS_M, limit: BAY_ROWS }, t);
 }
 
@@ -562,7 +562,7 @@ const WATCHED: ReadonlySet<PlaceCardId> = new Set(["warnings", "stations", "road
  * A card's question lines (#110): "Ask your AI assistant: …" in the page's language with the place's name, the watch
  * line where the card has one, and the note that the answer needs ViaFrei connected — the digest's `card()` markup.
  */
-export function cardAskHtml(lang: Lang, id: PlaceCardId, place: string): string {
+function cardAskHtml(lang: Lang, id: PlaceCardId, place: string): string {
   const a = BLOCKS_COPY[lang].place.ask;
   const line = (q: string, modifier: string): string =>
     `<p class="pcard__ask${modifier}"><span class="pcard__asklabel">${esc(a.label)}:</span> <q class="pcard__q">${esc(fill(q, { place: "\u0000" })).replace("\u0000", () => nameHtml(place))}</q></p>`;
@@ -573,7 +573,7 @@ export function cardAskHtml(lang: Lang, id: PlaceCardId, place: string): string 
 const lead = (text: string): string => `<p class="pcard__lead">${esc(text)}</p>`;
 const note = (text: string): string => `<p class="pcard__note">${esc(text)}</p>`;
 /** The speed-camera notice: the court it cites (OLG Karlsruhe) is a proper name, untranslated. */
-export const speedNoticeHtml = (text: string): string => esc(text).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"));
+const speedNoticeHtml = (text: string): string => esc(text).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"));
 /**
  * #1176, as 0.11.7's card pager wrote a place card's list (`pagedListHtml` with `first: SECTION_ROWS`): its first rows
  * stand open, the rest behind one fold in the HTML, "alle N anzeigen" counting the whole list. A list that fits stands
@@ -711,7 +711,7 @@ const AMPEL_KIND: Readonly<Record<Lamp, string>> = { red: "attention", amber: "i
  * The inline traffic light (the digest's `ampelSvg`): three lamps in a vertical housing, the lit one filled, each with
  * its word; `p` keeps the ids unique, `line` is the id of the sentence that says why.
  */
-export function ampelSvg(lang: Lang, lamp: Lamp, p: string, line: string): string {
+function ampelSvg(lang: Lang, lamp: Lamp, p: string, line: string): string {
   const c = BLOCKS_COPY[lang].mw.ampel;
   const on = LAMP_WORD[lamp];
   const lamps = (["red", "yellow", "green"] as const)
@@ -1710,11 +1710,11 @@ function chargingCard(lang: Lang, r: BlockRead | null, now: Date, own: OwnSite |
  * to the filter as the API keeps it, asked only under a choice. The page filters the circle's sites itself, as the
  * station page does.
  */
-export type PlaceChargingFilter = { readonly filter: ChargingFilter; readonly circle: BlockRead | null; readonly limit: number; readonly narrowed?: BlockRead | null };
+type PlaceChargingFilter = { readonly filter: ChargingFilter; readonly circle: BlockRead | null; readonly limit: number; readonly narrowed?: BlockRead | null };
 /** The most sites one circle read holds (the API's `limit` maximum for `listChargingOptions`): a read under it held the whole circle. */
-export const PLACE_CHARGING_CIRCLE = 100;
+const PLACE_CHARGING_CIRCLE = 100;
 /** The circle read of a place's charging filter. */
-export const placeChargingCircleQuery = (at: string) => ({ at, radius_m: CHARGING_CARD_RADIUS_M, limit: PLACE_CHARGING_CIRCLE });
+const placeChargingCircleQuery = (at: string) => ({ at, radius_m: CHARGING_CARD_RADIUS_M, limit: PLACE_CHARGING_CIRCLE });
 
 /**
  * The reads a charging filter adds at `at`, asked beside the cards' own: none with no choice (the bar is drawn from the
@@ -1765,7 +1765,7 @@ function filteredChargingCard(lang: Lang, ev: PlaceChargingFilter, now: Date, ow
 const anchoredRows = (rows: readonly string[]): readonly string[] => rows.map((x, k) => x.replace(/^<li>/u, `<li id="charging-r${String(k)}">`));
 
 /** The rows without the page's own charging site (the main app's `withoutOwnCharging`); all of them when there is none. */
-export function withoutOwnSite<T extends Readonly<Record<string, unknown>>>(rows: readonly T[], own: OwnSite | null): readonly T[] {
+function withoutOwnSite<T extends Readonly<Record<string, unknown>>>(rows: readonly T[], own: OwnSite | null): readonly T[] {
   return rows.filter((x) => {
     const s = siteOf(x);
     return s === null || !isOwnSite(s, own);
@@ -2005,7 +2005,7 @@ const NATIONAL_ZONES = "uba_umweltzonen";
  * A zone row's name as today's card names it (today's site's `zoneNameOf`): the publisher's own name where it names
  * one, the word "Umweltzone" with its city where the name is a register key or lacks the city.
  */
-export function zoneNameOf(row: Readonly<Record<string, unknown>>): string {
+function zoneNameOf(row: Readonly<Record<string, unknown>>): string {
   const name = str(row["name"]) ?? "";
   const city = str(row["city"]);
   if (row["sourceFamily"] === NATIONAL_ZONES || REGISTER_KEY.test(name)) return city === null ? `Umweltzone (${str(row["publisher"]) ?? ""})` : `Umweltzone ${city}`;
@@ -2188,7 +2188,7 @@ function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
  * wide stylesheet opens from 601 px up with no script, and the whole card stays in the HTML (a crawler reads every row).
  * On a station page ({@link STATION_CARDS_OPEN}) the station's own block stands first and open, so every card of its area folds.
  */
-export const CARDS_OPEN = 1;
+const CARDS_OPEN = 1;
 export const STATION_CARDS_OPEN = 0;
 
 /** A card carrying a badge (a line's, a stop's): a class attribute that starts with `pcard__badge`. The quote is a
@@ -2223,7 +2223,7 @@ export function foldCard(lang: Lang, id: PlaceCardId, title: string, html: strin
 
 // ---------------------------------------------------------------- the set
 
-export type PlaceCardsOptions = {
+type PlaceCardsOptions = {
   /** The place's name, for the heading and the Ampel. */
   readonly label: string;
   /** The place page's slug: the heading's link and the fuel fragment's place; null for a point (an exit). */
@@ -2261,7 +2261,7 @@ export type PlaceCardsOptions = {
 };
 
 /** #1070: one motorway border crossing near a position outside Germany (`describeLocation`'s `borderCrossings`). */
-export type BorderCrossing = { readonly road: string; readonly name: string; readonly metres: number };
+type BorderCrossing = { readonly road: string; readonly name: string; readonly metres: number };
 
 /**
  * #1070: the nearest German town of a position outside Germany, and how far it lies; the motorway border crossings

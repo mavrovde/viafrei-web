@@ -39,7 +39,7 @@ export const MANIFEST_NAME = "carried-assets.json";
 /** The third argument of a release's very first carrying build, when no earlier image exists. */
 export const FIRST_BUILD = "first-build";
 
-export interface CarriedEntry {
+interface CarriedEntry {
   /** ISO time the file stopped being current: the earliest build that carried it. */
   readonly since: string;
 }
@@ -59,7 +59,7 @@ export function byCodePoint(a: string, b: string): number {
 }
 
 /** Every regular file under `dir`, as `/`-separated paths relative to it, sorted. */
-export function listFiles(dir: string): string[] {
+function listFiles(dir: string): string[] {
   const out: string[] = [];
   const walk = (d: string): void => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
@@ -89,7 +89,7 @@ export function readManifest(distDir: string): CarryManifest | null {
   return m as CarryManifest;
 }
 
-export interface CarryPlan {
+interface CarryPlan {
   /** name → entry, for the new manifest; also the files to copy. */
   readonly carried: Record<string, CarriedEntry>;
   /** Names older than CARRY_DAYS, left behind. */
@@ -97,7 +97,7 @@ export interface CarryPlan {
 }
 
 /** One earlier image: its `_a/` names and its manifest (null: none, every file was current there). */
-export interface CarrySource {
+interface CarrySource {
   readonly files: readonly string[];
   readonly manifest: CarryManifest | null;
 }

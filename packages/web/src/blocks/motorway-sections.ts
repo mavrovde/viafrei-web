@@ -47,7 +47,7 @@ export type RoadJunction = { readonly id: string; readonly number: string | null
 /** A report of the conditions, with the card it is listed in (`closures`, `jams`, `roadworks`, `warnings`) and its row's anchor. */
 export type PlacedReport = { readonly s: Situation & { readonly kind: string }; readonly card: "closures" | "jams" | "roadworks" | "warnings"; readonly anchor: string };
 /** A planned full closure of the coming days (`roadStatus`, status planned). */
-export type PlannedItem = { readonly term?: string; readonly sourceFamily?: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly wordsPhase?: Situation["wordsPhase"] };
+type PlannedItem = { readonly term?: string; readonly sourceFamily?: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly wordsPhase?: Situation["wordsPhase"] };
 
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const svgName = (n: string): string => `<tspan translate="no">${esc(n)}</tspan>`;
@@ -80,7 +80,7 @@ const exitHref = (lang: Lang, road: string, j: RoadJunction): string => motorway
 type MarkKind = "closure" | "roadworks" | "jam";
 const MARK_OF: Readonly<Record<PlacedReport["card"], MarkKind | null>> = { closures: "closure", roadworks: "roadworks", jams: "jam", warnings: null };
 
-export type RoadMapInput = {
+type RoadMapInput = {
   readonly lines: BlockRead | null;
   /** A render for a radius: the position, drawn on top with its legend line (and off the road the entry and the way to it). */
   readonly you?: PageYou | null;
@@ -224,7 +224,7 @@ const pointBox = (p: { readonly x: number; readonly y: number }, half: number): 
  */
 const DELAY_CHAR_EM = 0.6;
 const DELAY_PAD_EM = 0.25;
-export type DelayLabel = { readonly x: number; readonly y: number; readonly text: string; readonly box: Rect };
+type DelayLabel = { readonly x: number; readonly y: number; readonly text: string; readonly box: Rect };
 export function placeDelayLabels(marks: readonly { readonly x: number; readonly y: number; readonly delayMin: number }[], text: (m: number) => string, u: number): DelayLabel[] {
   const size = u * 1.9;
   const pad = size * DELAY_PAD_EM;
@@ -477,12 +477,12 @@ function creditsOf(lang: Lang, r: BlockRead, keep: (a: Attribution) => boolean):
 // ---------------------------------------------------------------------------
 
 /** The day today's page's curated motorway rules were last read against their sources (its `RULES_LAST_REVIEWED`). */
-export const RULES_REVIEWED = "2026-09-19";
+const RULES_REVIEWED = "2026-09-19";
 /** The statutes the rule lines cite: proper names, printed as the law writes them in every language. */
 const CITATIONS: readonly string[] = ["Autobahn-Richtgeschwindigkeits-V", "Notrufverordnung (NotrufV)", "§ 11 Abs. 2 StVO", "§ 30 Abs. 3 StVO", "§ 30 Abs. 4 StVO"];
 
 /** A rule line, its citation marked as a name. */
-export function citedHtml(text: string): string {
+function citedHtml(text: string): string {
   let out: string = esc(text);
   for (const c of CITATIONS) out = out.split(esc(c)).join(nameHtml(c));
   return out;
@@ -609,7 +609,7 @@ export function rulesHtml(lang: Lang, cond: BlockRead, ban = ""): string {
 // ---------------------------------------------------------------------------
 
 /** At most this many junctions named per answer, in road order (today's page's `FAQ_JUNCTIONS_MAX`). */
-export const FAQ_JUNCTIONS_MAX = 3;
+const FAQ_JUNCTIONS_MAX = 3;
 
 export type RoadCounts = { readonly closures: number; readonly roadworks: number; readonly jams: number };
 
@@ -651,9 +651,9 @@ export function faqHtml(lang: Lang, road: string, counts: RoadCounts, junctions:
 // ---------------------------------------------------------------------------
 
 /** How many example questions the block shows (today's page's `ASK_EXAMPLES`). */
-export const ASK_EXAMPLES = 3;
+const ASK_EXAMPLES = 3;
 /** The days the planned closures' question names (today's page's `PLANNED_DAYS`). */
-export const PLANNED_DAYS = 7;
+const PLANNED_DAYS = 7;
 
 /** `foot`: the credits of an answer from many sources as a card's foot shows them, in place of the source line. */
 type Credited = Pick<Attribution, "family" | "text">;
@@ -745,7 +745,7 @@ function liveExamples(lang: Lang, i: AskInput, now: Date): QA[] {
 export const isPlannedClosure = (x: { readonly term?: string }): boolean => x.term === undefined || x.term === "closure";
 
 /** What a planned closure states that its entry reads (`roadStatus.items`, the Q&A's `planned`). */
-export type PlannedTitled = { /** What the entry is called: closure, roadworks or restriction; a closure where it is not said. */ readonly term?: string; readonly sourceFamily?: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to?: string | null; readonly lat?: number | null; readonly lon?: number | null; readonly wordsPhase?: Situation["wordsPhase"]; readonly windowStarts?: readonly (string | null)[]; readonly windowEnds?: readonly (string | null)[] };
+type PlannedTitled = { /** What the entry is called: closure, roadworks or restriction; a closure where it is not said. */ readonly term?: string; readonly sourceFamily?: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to?: string | null; readonly lat?: number | null; readonly lon?: number | null; readonly wordsPhase?: Situation["wordsPhase"]; readonly windowStarts?: readonly (string | null)[]; readonly windowEnds?: readonly (string | null)[] };
 
 /**
  * A planned closure as the situation an entry is written from (prod 0.11.7, #1061: "a planned closure is an entry"): its

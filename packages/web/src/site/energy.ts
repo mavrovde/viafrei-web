@@ -23,7 +23,6 @@ import type { Lang } from "./pages.js";
 import { ROUTE_WORDS, hasInternalId, isSlug } from "./slug.js";
 
 export type EnergyKind = "fuel" | "charging";
-export const ENERGY_KINDS: readonly EnergyKind[] = ["fuel", "charging"];
 
 /** The length of the key an address published before #1200 ends with (the ingest's `PAGE_KEY_LEN`). */
 export const ENERGY_KEY_LEN = 10;

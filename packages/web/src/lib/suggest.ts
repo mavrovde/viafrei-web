@@ -24,11 +24,11 @@ import { renderResults, siteSearch, SITE_SEARCH_ROUTE } from "./site-search.js";
 import type { ApiSearchOptions } from "../blocks/site-search.js";
 
 /** The public route the station search asks (POST, JSON `{ q, lang }`). */
-export const STATION_SUGGEST_ROUTE = "/fragment/station-suggest";
+const STATION_SUGGEST_ROUTE = "/fragment/station-suggest";
 /** What the digest's answer begins with: the place search's list. */
-export const STATION_SUGGEST_SHAPE = /^<div class="place-suggest[ "]/;
+const STATION_SUGGEST_SHAPE = /^<div class="place-suggest[ "]/;
 /** At most this many names of a board's own list are shown at once. */
-export const NAMES_SUGGEST_MAX = 8;
+const NAMES_SUGGEST_MAX = 8;
 
 export const SUGGEST_JS = `var LANG = document.documentElement.lang || "de";
 var timers = new WeakMap(), asked = new WeakMap();

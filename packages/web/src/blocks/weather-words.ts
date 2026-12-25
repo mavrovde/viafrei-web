@@ -49,7 +49,7 @@ export function englishOf(w: Obj): { readonly headline: string; readonly descrip
  * An event name as the DWD issued it, with its language: its German names are written in capitals ("STURMBÖEN"), its
  * English ones, which the API gives an English-reading page, are not ("wind gusts").
  */
-export function eventNameHtml(lang: Lang, event: string): string {
+function eventNameHtml(lang: Lang, event: string): string {
   if (event !== event.toUpperCase()) return `<span lang="en" translate="no">${esc(event)}</span>`;
   return `<span lang="de" translate="no">${esc(event)}</span>${showsOriginal(lang) ? "" : ` (${esc(BLOCKS_COPY[lang].entries.inGerman)})`}`;
 }

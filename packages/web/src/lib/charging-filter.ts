@@ -61,7 +61,7 @@ export function chargingFilterForTopics(params: URLSearchParams, topics: readonl
 }
 
 /** How the digest's charging filter form begins (`chargingFilterBarHtml` in `cards/charging/filter-html.ts`). */
-export const CHARGING_FILTER_FORM_MARK = '<form class="tpf evf"';
+const CHARGING_FILTER_FORM_MARK = '<form class="tpf evf"';
 
 /** Whether a fragment carries the charging filter form: the page's CSP then says `form-action 'self'` (#716's rule). */
 export function carriesChargingFilterForm(html: string): boolean {

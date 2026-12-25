@@ -136,7 +136,7 @@ export const HOME_RAW_MAX = 300_000;
  * #1064: production's per-card entry counts on the motorway pages (the maximum over A1, A3 and A7 on 2026-10-25). A
  * measured motorway page below any of them is lighter than production and cannot be judged.
  */
-export type MotorwayProfile = {
+type MotorwayProfile = {
   readonly measured: string;
   readonly pages: readonly string[];
   readonly cards: Readonly<Record<string, number>>;
@@ -156,7 +156,7 @@ export function motorwayPlan<L extends string>(langs: readonly L[]): readonly { 
  * too — without `VF_MOTORWAY_AROUND` the motorway page carries no "around you" block, and the gate weighed a page
  * production does not serve. `test/budget.test.ts` holds this equal to the compose file.
  */
-export const SHELL_SWITCHES: Readonly<Record<string, string>> = { VF_MOTORWAY_AROUND: "1" };
+const SHELL_SWITCHES: Readonly<Record<string, string>> = { VF_MOTORWAY_AROUND: "1" };
 
 /** #1064: each motorway card's entry count, read off its header (`<data class="mwk__n" value=N>`); a card with no count is absent. */
 export function motorwayCards(html: string): Readonly<Record<string, number>> {
@@ -267,7 +267,7 @@ export function firstPaintRequests(html: string): number {
 }
 
 /** How `measure` is asked to read a page: its rung, its label, what must render, its own limits. */
-export type MeasureAs = { readonly ip?: string; readonly label?: string; readonly expect?: RegExp; readonly profile?: boolean; readonly rawMax?: number; readonly around?: boolean };
+type MeasureAs = { readonly ip?: string; readonly label?: string; readonly expect?: RegExp; readonly profile?: boolean; readonly rawMax?: number; readonly around?: boolean };
 
 /** A measured page's row from what `measure` read: the HTML, its status, its gzip total and third parties. */
 export function measuredRow(page: PageId, path: string, status: number, html: string, gz: number, thirdParty: readonly string[], as: MeasureAs): Measured {
@@ -396,7 +396,7 @@ async function measure(base: string, page: PageId, path: string, cache: Map<stri
 }
 
 /** The run's stand-ins and how to stop both. */
-export type StandIns = { readonly api: ApiStandIn; readonly mcp: McpStub; readonly close: () => Promise<void> };
+type StandIns = { readonly api: ApiStandIn; readonly mcp: McpStub; readonly close: () => Promise<void> };
 
 /**
  * The run's two stand-ins: viafrei-api's contract mock over HTTP, the world at production scale (#1064: the A1's and the

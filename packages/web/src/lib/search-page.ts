@@ -11,7 +11,7 @@ import { isKind, renderNone, renderResults, siteSearch, type Kind } from "./site
 import { SEARCH_RESULTS_DEADLINE_MS, type ApiSearchOptions } from "../blocks/site-search.js";
 import { SETTINGS } from "./settings.js";
 
-export type SearchPageAnswer = { readonly q: string; readonly html: string };
+type SearchPageAnswer = { readonly q: string; readonly html: string };
 
 /**
  * #1111 AC 7 (2.5.8): how long the results page waits for the digest — its kinds answer within 1 200 ms

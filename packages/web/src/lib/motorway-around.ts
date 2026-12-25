@@ -69,10 +69,10 @@ export function aroundRadius(params: URLSearchParams): { readonly km: number; re
  * address (narrowed inside the radius); null when none was asked for or the answer had no stretch. The main block is as the page
  * would embed it (`motorwayHeadOf`: its head attributes and intro taken off, the page keeps its static ones, G5.4).
  */
-export type AroundFragment = { readonly html: string; readonly main: string | null; readonly key: string; readonly label: string };
+type AroundFragment = { readonly html: string; readonly main: string | null; readonly key: string; readonly label: string };
 
 /** The element the POST answer carries the main block in, for the island to swap (a template: inert, never rendered where it lies). */
-export const MAIN_NEXT_ID = "mw-main-next";
+const MAIN_NEXT_ID = "mw-main-next";
 
 /** The layer ids the address may carry (`?layer=…&f=1`), forwarded as the address's view, never a position. */
 const layersOf = (v: unknown): readonly string[] | null =>

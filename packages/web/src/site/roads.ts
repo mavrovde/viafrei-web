@@ -13,7 +13,7 @@ import type { Lang } from "./pages.js";
 import { ROUTE_WORDS } from "./slug.js";
 
 /** The path segment of a road page: `road` in every language. */
-export const ROAD_SEGMENT = ROUTE_WORDS.road;
+const ROAD_SEGMENT = ROUTE_WORDS.road;
 
 /** The sixteen Länder's ISO codes, lower case — the first segment of a Land's road. */
 export const ROAD_LAND_SLUGS = ["sh", "hh", "ni", "hb", "nw", "he", "rp", "bw", "by", "sl", "be", "bb", "mv", "sn", "st", "th"] as const;

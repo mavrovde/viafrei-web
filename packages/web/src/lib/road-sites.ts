@@ -11,7 +11,7 @@ import { codeUnitOrder } from "./text-scan.js";
 /** How far apart two items of one site may lie on a road (a long works site's two directions, its ramps). */
 export const ROAD_SITE_FOLD_M = 3_000;
 /** A message on no numbered road is keyed by its street: two works sites of one long street fold only this close. */
-export const STREET_SITE_FOLD_M = 250;
+const STREET_SITE_FOLD_M = 250;
 /** The severity order inside one site: a closure outranks works outranks a restriction. */
 const SITE_SEVERITY: Readonly<Record<string, number>> = { closure: 0, roadworks: 1, restriction: 2 };
 const FOLDED_KINDS: ReadonlySet<Situation["kind"]> = new Set(["closure", "roadworks", "restriction"]);
@@ -56,7 +56,7 @@ function near(a: Situation, b: Situation): boolean {
   return metresApart(a.location, b.location) <= ((a.road ?? "").trim() === "" ? STREET_SITE_FOLD_M : ROAD_SITE_FOLD_M);
 }
 
-export type RoadSite<T> = { readonly first: T; readonly members: readonly T[]; readonly bothDirections: boolean };
+type RoadSite<T> = { readonly first: T; readonly members: readonly T[]; readonly bothDirections: boolean };
 
 /** Fold `rows` (nearest first) into their sites, in the order of each site's nearest member. */
 export function foldRoadSites<T>(rows: readonly T[], situationOf: (x: T) => Situation): readonly RoadSite<T>[] {

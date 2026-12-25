@@ -49,7 +49,7 @@ export const TRIP_FLUSH_MS = SETTINGS.tripFlushMs;
 /** What the gate did with a database page while the pool was saturated. */
 export type TripOutcome = "exempt_verified" | "pass" | "served" | "refused";
 
-export type TripCounters = {
+type TripCounters = {
   readonly exemptVerified: number;
   readonly pass: number;
   readonly served: number;

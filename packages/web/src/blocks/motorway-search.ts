@@ -17,11 +17,11 @@ import { distanceText } from "./place-fuel.js";
 /** The longest query read (the shell's `MOTORWAY_SEARCH_MAX`). */
 export const MOTORWAY_SEARCH_MAX = 60;
 /** How many suggestions a query that found nothing gets. */
-export const SUGGESTIONS_MAX = 5;
+const SUGGESTIONS_MAX = 5;
 /** How many results one group lists (the rest are counted, never dropped silently). */
-export const SEARCH_GROUP_MAX = 12;
+const SEARCH_GROUP_MAX = 12;
 /** The longest text a result prints of its row. */
-export const RESULT_TEXT_MAX = 180;
+const RESULT_TEXT_MAX = 180;
 
 /** The words of the signs and the LCL that mean one thing, folded: each alias → its one word. */
 const ABBREVIATIONS: Readonly<Record<string, string>> = {
@@ -66,9 +66,9 @@ export function queryOf(raw: string): SearchQuery {
 /** A group of results: the route's own groups, every card kind, the rules. */
 type CardKind = (typeof CARD_KINDS)[number][0];
 const KINDS: readonly CardKind[] = CARD_KINDS.map(([k]) => k);
-export type SearchGroup = "junctions" | "lands" | CardKind | "rules";
+type SearchGroup = "junctions" | "lands" | CardKind | "rules";
 
-export type SearchDoc = {
+type SearchDoc = {
   readonly group: SearchGroup;
   readonly text: string;
   readonly no?: string | null;
@@ -126,7 +126,7 @@ function wordsFound(named: readonly string[], tw: readonly string[]): "prefixes"
 }
 
 /** Levenshtein distance, bounded by `max` (anything above is `max + 1`). */
-export function editDistance(a: string, b: string, max = 99): number {
+function editDistance(a: string, b: string, max = 99): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i += 1) {
@@ -203,7 +203,7 @@ const timeOf = (html: string): Date | null => {
 };
 
 /** Every row of every card of the rendered page: its kind, its id (or the card's), its text, its point and its Stand. */
-export function cardDocs(html: string): readonly SearchDoc[] {
+function cardDocs(html: string): readonly SearchDoc[] {
   const out: SearchDoc[] = [];
   const kinds = new Set<string>(KINDS);
   const starts = [...html.matchAll(/<(?:section|details) class="[^"]*\bmwk\b[^"]*" id="mwk-([a-z]+)"/gu)];
@@ -225,7 +225,7 @@ export function cardDocs(html: string): readonly SearchDoc[] {
 }
 
 /** The route's searchables (every junction, every Land the route marks) and the rules' lines. */
-export function pageDocs(lang: Lang, html: string, junctions: readonly RoadJunction[] | null, at: Date): readonly SearchDoc[] {
+function pageDocs(lang: Lang, html: string, junctions: readonly RoadJunction[] | null, at: Date): readonly SearchDoc[] {
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/gu)].map((m) => m[1]!));
   const js = junctions ?? [];
   const route: SearchDoc[] = js.filter((j) => ids.has(junctionAnchor(j))).map((j) => ({ group: "junctions", text: j.name, no: j.number, junction: j, anchor: junctionAnchor(j), at: { lat: j.lat, lon: j.lon }, stand: at }));
@@ -242,7 +242,7 @@ export function pageDocs(lang: Lang, html: string, junctions: readonly RoadJunct
 }
 
 /** The groups in the page's order: the route first, the cards in the registry's order, the rules last. */
-export const GROUP_ORDER: readonly SearchGroup[] = ["junctions", "lands", ...KINDS, "rules"];
+const GROUP_ORDER: readonly SearchGroup[] = ["junctions", "lands", ...KINDS, "rules"];
 
 const cut = (s: string): string => (s.length <= RESULT_TEXT_MAX ? s : `${s.slice(0, RESULT_TEXT_MAX - 1).trimEnd()}…`);
 
@@ -287,7 +287,7 @@ function groupTitle(lang: Lang, g: SearchGroup): string {
   return BLOCKS_COPY[lang].mw.cards.kind[g];
 }
 
-export type SearchInput = {
+type SearchInput = {
   readonly road: string;
   readonly junctions: readonly RoadJunction[] | null;
   /** The text asked (`?find=`), "" for none. */

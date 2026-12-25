@@ -24,7 +24,7 @@ export const TOLL_COLLECT_SID_TERMS = "https://company.toll-collect.de/static/me
 /** Item c's source line: German and verbatim on every page. */
 export const SID_SOURCE_LINE = "Lkw-Stellplätze: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek";
 
-export type TermsText = {
+type TermsText = {
   readonly title: string;
   /** `{date}` the effective day, `{v}` the version. */
   readonly asOf: string;

@@ -39,7 +39,7 @@ export const STATION_NEAR_SLOT = "station-near-slot";
 export const STATION_NEAR_HEADERS: Readonly<Record<string, string>> = { "cache-control": "private, no-store", vary: "X-Forwarded-For" };
 
 /** The site's API cache and the read's deadline. */
-export type StationNearOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
+type StationNearOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
 
 /** The key the API is asked about: an `ags:` or a `slug:` as it is, a `pt:` snapped to its ~500 m cell (never finer), else null. */
 export function nearKeyOf(at: string): string | null {
@@ -49,7 +49,7 @@ export function nearKeyOf(at: string): string | null {
   return m === null ? null : cellKey(Number(m[1]), Number(m[2]));
 }
 
-export type StationNearIp = { readonly html: string | null; readonly usedGeoIp: boolean };
+type StationNearIp = { readonly html: string | null; readonly usedGeoIp: boolean };
 
 /** The block for a key; a read that threw is a failed block, logged by the route's path alone (never the key: the cell travels in it). */
 const nearOf = (o: StationNearOptions, lang: Lang, at: string): Promise<StationNearApi> =>

@@ -22,11 +22,11 @@ import { fileURLToPath } from "node:url";
 import { NEWS_ENTRIES, type NewsEntry } from "../src/news/entries.js";
 import { toolPath } from "./tool-path.js";
 
-export const PLANNED_LABEL = "planned";
+const PLANNED_LABEL = "planned";
 
 export type GhIssue = { readonly number: number; readonly title: string; readonly state: string; readonly labels: readonly string[] };
 
-export type PlanReport = {
+type PlanReport = {
   /** Open issues labelled `planned` with no plan entry. */
   readonly unlisted: readonly GhIssue[];
   /** Plan entries whose issue is closed, unlabelled or could not be read. */

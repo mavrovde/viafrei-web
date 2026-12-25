@@ -64,7 +64,7 @@ const ITEM = /<li class="place-sug[ "][\s\S]*?<\/li>/g;
  * places' group (0.11.7's "Orte", the place list's station line), which the location island keeps as a station with
  * that page. The places' group keeps its own rank (its places' best), so a station named exactly leads with its page.
  */
-export function stationPlaceLines(groups: readonly Group[]): Group[] {
+function stationPlaceLines(groups: readonly Group[]): Group[] {
   const st = groups.find((g) => g.kind === "station");
   const lines = st === undefined ? [] : [...st.items.matchAll(ITEM)].map((m) => m[0]).filter((li) => STATION_POINT.test(li));
   if (st === undefined || lines.length === 0) return [...groups];

@@ -47,9 +47,9 @@ export const FUEL_BOARD_PER_LAND = 3;
 /** A price older than this is no longer fresh (the digest's `DEFAULT_STALE_AFTER.fuel`): its row is dated as older. */
 export const FUEL_STALE_AFTER_S = SETTINGS.fuelStaleAfterS;
 /** The family whose line names the Länder (the BKG's administrative units). */
-export const GAZETTEER_FAMILY = "bkg_gvisys";
+const GAZETTEER_FAMILY = "bkg_gvisys";
 /** Where a station's name links: its town's page, at the fuel card (the digest's `FUEL_CARD_ANCHOR`). */
-export const FUEL_CARD_ANCHOR = "pcard-fuel";
+const FUEL_CARD_ANCHOR = "pcard-fuel";
 
 /**
  * The three grades, in the order the digest's register read printed them (`order by pr.code`), with the label and unit
@@ -66,8 +66,8 @@ const isGrade = (x: unknown): x is Grade => typeof x === "string" && GRADES.incl
 /** The German page writes the euro sign; keyed by the register's unit. */
 const FUEL_UNIT_DE: Readonly<Record<string, string>> = { "EUR/l": "€/l", "EUR/kg": "€/kg" };
 
-export type BoardTown = { readonly ags: string; readonly name: string; readonly slug: string | null };
-export type BoardStation = {
+type BoardTown = { readonly ags: string; readonly name: string; readonly slug: string | null };
+type BoardStation = {
   readonly brand: string | null;
   readonly name: string | null;
   readonly street: string | null;
@@ -79,8 +79,8 @@ export type BoardStation = {
   readonly observedAt: string;
   readonly current: boolean;
 };
-export type BoardLand = { readonly ags: string; readonly name: string; readonly nameEn: string; readonly heldCount: number; readonly stations: readonly BoardStation[] };
-export type SummaryCheapest = {
+type BoardLand = { readonly ags: string; readonly name: string; readonly nameEn: string; readonly heldCount: number; readonly stations: readonly BoardStation[] };
+type SummaryCheapest = {
   readonly price: string;
   readonly stationName: string | null;
   readonly brand: string | null;
@@ -93,9 +93,9 @@ export type SummaryCheapest = {
   readonly observedAt: string;
 };
 /** One grade of the summary: its register label and unit, the cheapest price, the median, and the newest price of it held (null: none). */
-export type SummaryGrade = { readonly grade: Grade; readonly label: string; readonly unit: string; readonly cheapest: SummaryCheapest | null; readonly median: string | null; readonly newestPriceAt: string | null };
+type SummaryGrade = { readonly grade: Grade; readonly label: string; readonly unit: string; readonly cheapest: SummaryCheapest | null; readonly median: string | null; readonly newestPriceAt: string | null };
 /** The sample the medians are of: its station count and the instants it spans (both null: no observation in it). */
-export type BoardSummary = { readonly grades: readonly SummaryGrade[]; readonly sampleStations: number; readonly sampleFrom: string | null; readonly sampleTo: string | null; readonly windowSeconds: number; readonly qualifier: string };
+type BoardSummary = { readonly grades: readonly SummaryGrade[]; readonly sampleStations: number; readonly sampleFrom: string | null; readonly sampleTo: string | null; readonly windowSeconds: number; readonly qualifier: string };
 export type FuelBoard = {
   readonly lands: readonly BoardLand[];
   readonly unplacedCount: number;

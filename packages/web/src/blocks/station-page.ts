@@ -79,7 +79,7 @@ export const STATION_AROUND_ROWS = 3;
  * A half's list (review of #200, the all-cards rule): its first `STATION_AROUND_ROWS` rows open, every other row in a
  * fold under "Alle n zeigen", so the card lists each site it read and none is held back.
  */
-export function aroundListHtml(lang: Lang, items: readonly string[]): string {
+function aroundListHtml(lang: Lang, items: readonly string[]): string {
   const open = items.slice(0, STATION_AROUND_ROWS);
   const rest = items.slice(STATION_AROUND_ROWS);
   const page = phonePage(lang, open, rest.length > 0);
@@ -89,14 +89,14 @@ export function aroundListHtml(lang: Lang, items: readonly string[]): string {
 /** The charging sites one read asks within that ring: the API's most, so the filter bar counts the whole circle. */
 export const STATION_CHARGING_CIRCLE = 100;
 /** The letters the stops are named with, nearest first (today's map and list). */
-export const STOP_LETTERS = "ABCDEFGH";
+const STOP_LETTERS = "ABCDEFGH";
 
 // --- around the station and its connections: the main app's `aroundCard` and `connectionsCard` (#1041)
 /** The places around a station: a walk from the entrance (the main app's `STATION_AROUND_M`), at most so many a kind. */
 export const STATION_AROUND_M = 300;
-export const STATION_AROUND_PER_KIND = 3;
+const STATION_AROUND_PER_KIND = 3;
 /** The closed list of kinds, each the OpenStreetMap `category=value` pairs that answer it, and the need that holds them. */
-export const STATION_POI_KINDS = {
+const STATION_POI_KINDS = {
   pharmacy: { pairs: ["amenity=pharmacy", "healthcare=pharmacy"], need: "health" },
   food: { pairs: ["amenity=restaurant", "amenity=fast_food", "amenity=cafe", "shop=bakery"], need: "food" },
   supermarket: { pairs: ["shop=supermarket", "building=supermarket"], need: "groceries" },
@@ -104,13 +104,13 @@ export const STATION_POI_KINDS = {
   atm: { pairs: ["amenity=atm"], need: "money" },
   hotel: { pairs: ["tourism=hotel", "building=hotel"], need: "lodging" },
 } as const;
-export type StationPoiKind = keyof typeof STATION_POI_KINDS;
-export const STATION_POI_ORDER: readonly StationPoiKind[] = ["pharmacy", "food", "supermarket", "police", "atm", "hotel"];
+type StationPoiKind = keyof typeof STATION_POI_KINDS;
+const STATION_POI_ORDER: readonly StationPoiKind[] = ["pharmacy", "food", "supermarket", "police", "atm", "hotel"];
 /** The stations near one (the main app's neighbour statement): within 25 km, at most five, the station itself left out. */
 export const STATION_NEAR_M = SETTINGS.stationNearM;
 export const STATION_NEIGHBOURS = SETTINGS.stationNeighbours;
 /** The junctions near a station: those of the nearby read (15 km), at most twelve, a numbered motorway's only. */
-export const STATION_JUNCTIONS = 12;
+const STATION_JUNCTIONS = 12;
 
 const nameHtml = (s: string): string => `<span translate="no">${esc(s)}</span>`;
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -141,7 +141,7 @@ export function aroundItemsOf(data: unknown): readonly AroundItem[] | null {
 const AROUND_FAMILY = "osm";
 
 /** Around the station: the pharmacies, food, supermarkets, police, cash machines and hotels within a walk, by kind. */
-export function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
+function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const k = BLOCKS_COPY[lang].station.around;
   const items = r === null ? null : aroundItemsOf(r.data);
   if (r === null || items === null) return staticCard("around", k.title, leadP(k.error));
@@ -301,8 +301,7 @@ const leadP = (text: string): string => `<p class="stpage__lead">${esc(text)}</p
 const noteP = (text: string): string => `<p class="stpage__note">${esc(text)}</p>`;
 
 /** The cards of the static part, today's order, each with its anchor (`station-<id>`, the page's jump list). */
-export const STATIC_CARDS = ["facilities", "around", "connections", "sources"] as const;
-type StaticCardId = (typeof STATIC_CARDS)[number];
+type StaticCardId = "facilities" | "around" | "connections" | "sources";
 /** A static card (today's `card`: a section `station-<id>`, its heading `station-<id>-h`). */
 function staticCard(id: StaticCardId, title: string, body: string, foot = ""): string {
   const f = foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`;
@@ -326,7 +325,7 @@ function windowMinutes(data: Record<string, unknown>): number {
 
 type Side = BoardSide;
 /** The board's view: the station's slug (its address) and the person's choices; absent, the bare board without a form. */
-export type BoardView = { readonly slug: string; readonly filter: BoardFilter };
+type BoardView = { readonly slug: string; readonly filter: BoardFilter };
 
 type LiveCopy = (typeof BLOCKS_COPY)[Lang]["station"]["live"];
 /** A panel's words: the departures' or the arrivals'. */
@@ -510,7 +509,7 @@ export const familyOf = (stopId: string | null): string | null => (stopId === nu
 /** A stop view's key: a family (`familyOf`) with its colons folded; the stop view reads nothing for any other shape. */
 export const STOP_KEY = /^[a-z]{2}-\d{5}-[A-Za-z0-9_.-]{1,60}$/u;
 /** A stop's view on the station's address (`/<lang>/station/<slug>/stop/<key>`, the key its family with the colons folded). */
-export const stopViewPath = (lang: Lang, slug: string, family: string): string => `${stationPath(lang, slug)}/stop/${family.replaceAll(":", "-")}`;
+const stopViewPath = (lang: Lang, slug: string, family: string): string => `${stationPath(lang, slug)}/stop/${family.replaceAll(":", "-")}`;
 /** "350 m · 5 Min. zu Fuß": the distance, then the walk (the main app's `walkText`). */
 const walkText = (lang: Lang, m: number): string => `${distanceText(lang, m)} · ${fill(BLOCKS_COPY[lang].place.stations.walk, { w: Math.max(1, Math.ceil(m / 80)) })}`;
 
@@ -598,7 +597,7 @@ function nearbyStopOf(x: Row, own: OwnStop, seen: Set<string>): Omit<NearbyStop,
 }
 
 /** The stops of the stop boards within the walk, the station's own left out (its family, or its page), nearest first, one per family, lettered. */
-export function nearbyStopsOf(data: unknown, own: OwnStop): readonly NearbyStop[] | null {
+function nearbyStopsOf(data: unknown, own: OwnStop): readonly NearbyStop[] | null {
   if (!isObj(data) || !Array.isArray(data["stops"])) return null;
   const seen = new Set<string>();
   return data["stops"]
@@ -819,13 +818,13 @@ export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | unde
 const LIFT_SYM: Readonly<Record<string, string>> = { elevator: "🛗", escalator: "↗", travelator: "→" };
 
 /** The tracks a lift's German position names ("zu Gleis 1", "Gleis 3/4", "Gleise 5 und 6"), in order; none when it names none. */
-export function liftTracks(position: string): readonly string[] {
+function liftTracks(position: string): readonly string[] {
   const m = /\bGleis(?:e|en)?\s+(\d+[a-z]?(?:\s*(?:\/|,|und|-|–|bis)\s*\d+[a-z]?)*)/iu.exec(position);
   return m === null ? [] : [...m[1]!.matchAll(/\d+[a-z]?/giu)].map((t) => t[0]);
 }
 
 /** The lifts and escalators (`listStationFacilities`): out of service first (the API's order), each with its state. */
-export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
+function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const l = BLOCKS_COPY[lang].station.live;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["facilities"])) return card(lang, "lifts", l.liftsTitle, leadP(l.liftsError));
   const counts = isObj(r.data["counts"]) ? r.data["counts"] : {};
@@ -894,7 +893,7 @@ function platformsOf(s: StationSections): readonly Readonly<Record<string, unkno
 }
 
 /** The platforms (`platforms` of the page: DB's station inventory): the station's own row, then each platform's. */
-export function platformsCard(lang: Lang, page: BlockRead, s: StationSections, now: Date): string {
+function platformsCard(lang: Lang, page: BlockRead, s: StationSections, now: Date): string {
   const p = BLOCKS_COPY[lang].station.platforms;
   const sec = s["platforms"];
   const list = platformsOf(s);
@@ -919,7 +918,7 @@ export function platformsCard(lang: Lang, page: BlockRead, s: StationSections, n
 }
 
 /** The disruptions (`service_alerts` of the page): each publisher's headline, the lines it names, at the station or not. */
-export function alertsCard(lang: Lang, page: BlockRead, s: StationSections, now: Date): string {
+function alertsCard(lang: Lang, page: BlockRead, s: StationSections, now: Date): string {
   const c = BLOCKS_COPY[lang].station;
   const sec = s["service_alerts"];
   if (sec === undefined || !Array.isArray(sec["alerts"])) return card(lang, "alerts", c.live.alertsTitle, leadP(c.live.alertsError));
@@ -944,7 +943,7 @@ const FLAG_SYM: Readonly<Record<string, string>> = {
 };
 
 /** The facilities DB's register states (`parking_charging.facilities.flags`), with the stepless access word first; none for a stop it does not hold. */
-export function facilitiesHtml(lang: Lang, page: BlockRead, s: StationSections): string {
+function facilitiesHtml(lang: Lang, page: BlockRead, s: StationSections): string {
   if (headerOf(s).stationNo === null) return "";
   const c = BLOCKS_COPY[lang].station.facilities;
   const facts = factsOf(lang, s);
@@ -1022,7 +1021,7 @@ export function chipsOf(s: StationSections, lifts: BlockRead | null, board: Bloc
 }
 
 /** The modes the station's own records name (its entries of `listStations`, by its EVA number or its page); null when the read failed. */
-export function recordModesOf(stations: BlockRead | null, h: StationHeader): readonly string[] | null {
+function recordModesOf(stations: BlockRead | null, h: StationHeader): readonly string[] | null {
   if (stations === null || !Array.isArray(stations.data)) return null;
   const own = stations.data.filter(isObj).filter((x) => (h.eva !== null && str(x["eva"]) === h.eva) || (h.slug !== null && str(x["slug"]) === h.slug));
   return own.flatMap((x) => arr(x["modes"]).flatMap((m) => (typeof m === "string" ? [m] : [])));
@@ -1111,7 +1110,7 @@ export function renderStationPage(lang: Lang, reads: StationReads, now: Date, fi
   return s === null || stationOsmOf(reads.page) === "unshowable" ? null : renderStationSections(lang, s, reads, now, filter, ev);
 }
 
-export type StationRender = { readonly html: string; readonly facts: StationFacts; readonly name: string; /** 2.4.6: the live part is its loading block. */ readonly liveLoading?: boolean };
+type StationRender = { readonly html: string; readonly facts: StationFacts; readonly name: string; /** 2.4.6: the live part is its loading block. */ readonly liveLoading?: boolean };
 
 /**
  * The OpenStreetMap match of the page answer: its credit when `data.odblDatabases` names it, null when it names none,

@@ -10,34 +10,12 @@
  * The page's script that fills a loading part in place is proven in a real browser (`e2e/station-246.e2e.ts`).
  */
 import { describe, expect, it } from "vitest";
-import { all, text } from "@viafrei/design/testing";
-import { stationPageLoading } from "../src/lib/station-live.js";
-import { stationHeadOf } from "../src/lib/station-head.js";
 import { REFRESH_JS } from "../src/lib/card-refresh.js";
-import { t } from "../src/i18n/index.js";
-import { LIVE_LANGS } from "../src/site/pages.js";
 import { askAgain, RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 
 
 
 
-
-describe("a slow static part is never a 503 for a station the shell can vouch for", () => {
-
-
-
-
-
-  it("the loading frame in every language: the name, the error sentence shown (no script), the loading one held for the script", () => {
-    for (const lang of LIVE_LANGS) {
-      const html = stationPageLoading(lang, "Köln <Hbf>");
-      expect(stationHeadOf(html).name, lang).toBe("Köln <Hbf>");
-      const ps = all(html, "p.stpage__note");
-      expect(ps.map((p) => [text(p), p.attrs.hidden !== undefined]), lang).toEqual([[t(lang, "tile.errorNote"), false], [t(lang, "tile.loading"), true]]);
-    }
-  });
-
-});
 
 describe("the page's script fills a loading part from the page itself", () => {
   it("asks the page's own address, a station page's three parts only, three tries, then the error sentence", () => {

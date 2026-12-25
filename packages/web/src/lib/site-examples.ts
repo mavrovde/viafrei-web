@@ -23,10 +23,10 @@ export const EXAMPLES_CALL_TIMEOUT_MS = SETTINGS.examplesCallTimeoutMs;
 export const EXAMPLES_MAX_AGE_MS = SETTINGS.examplesMaxAgeMs;
 
 /** How the site names itself in the handshake (the server's logs count its sessions by it). */
-export const EXAMPLES_CLIENT_NAME = "viafrei-site-examples";
+const EXAMPLES_CLIENT_NAME = "viafrei-site-examples";
 const EXAMPLES_CLIENT_VERSION = "1.0.0";
 
-export type SiteExample = { readonly key: SiteExampleKey; readonly tool: string; readonly args: Readonly<Record<string, unknown>> };
+type SiteExample = { readonly key: SiteExampleKey; readonly tool: string; readonly args: Readonly<Record<string, unknown>> };
 
 /** The questions, in the order they are asked; the tool names are the public catalogue's. */
 export const SITE_EXAMPLES: readonly SiteExample[] = [
@@ -40,10 +40,10 @@ export const SITE_EXAMPLES: readonly SiteExample[] = [
 ];
 
 /** The keys whose whole result is kept as the developers page's "try it" call. */
-export const TRY_IT_KEYS: ReadonlySet<SiteExampleKey> = new Set<SiteExampleKey>(["charging"]);
+const TRY_IT_KEYS: ReadonlySet<SiteExampleKey> = new Set<SiteExampleKey>(["charging"]);
 
 /** A whole call as the server answered it: what the "try it" prints. */
-export type HeldCall = {
+type HeldCall = {
   readonly tool: string;
   readonly args: Readonly<Record<string, unknown>>;
   readonly askedAt: string;

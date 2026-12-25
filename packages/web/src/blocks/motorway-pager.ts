@@ -71,7 +71,7 @@ function keptOf(data: Record<string, unknown>): number | null {
  * answer no counts, or the first cursor is not the offset past a full first page; a guess the chain does not confirm is
  * never used (`readConditionsPages`).
  */
-export function cursorsAhead(first: string, limit: unknown, kept: number | null, pages: number): readonly string[] {
+function cursorsAhead(first: string, limit: unknown, kept: number | null, pages: number): readonly string[] {
   const step = typeof limit === "number" ? limit : typeof limit === "string" && /^[0-9]{1,3}$/u.test(limit) ? Number(limit) : NaN;
   const at = Number(first);
   // the first page full at the asked limit names the cursor `limit` when the cursor is the offset; any other first cursor: no guess
@@ -82,7 +82,7 @@ export function cursorsAhead(first: string, limit: unknown, kept: number | null,
 }
 
 /** The conditions as `readConditionsPages` read them: the block's read, and whether the API holds rows past the pages read. */
-export type ConditionsRead = BlockRead & { readonly more: boolean };
+type ConditionsRead = BlockRead & { readonly more: boolean };
 
 /**
  * The conditions for `query` over up to `pages` pages: the first page as a block reads it, its `situations` joined by

@@ -27,20 +27,20 @@ import { startShell } from "../e2e/server.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 
 export const N = 200;
-export const P95_MAX_MS = 300;
+const P95_MAX_MS = 300;
 /**
  * The place cards' background fill over a slow or hanging API: the 2 s place-read deadline plus margin. Measured on
  * 2026-12-10 in the e2e image: 1 994 ms with every answer 1.9 s late (200, the cards), 2 048 ms hanging (503).
  */
-export const FILL_MAX_MS = 2500;
+const FILL_MAX_MS = 2500;
 /** The place key the fill asks: a point on the cell grid in Köln, which the API stand-in answers. */
 const FILL_AT = "pt:50.94,6.9575";
 /** The first render with a slow or hanging API (#564): the 500 ms panel deadline plus margin for the render itself. */
-export const FIRST_RENDER_MAX_MS = 900;
+const FIRST_RENDER_MAX_MS = 900;
 /** #1111 AC 7: the header's suggestion with one half hanging — its 300 ms deadline plus margin for the answer itself. */
-export const SUGGEST_LATE_MAX_MS = 400;
+const SUGGEST_LATE_MAX_MS = 400;
 /** #1111 AC 7: the two-second ceiling of a cold page (owner 2026-10-26), for the search page over a hanging API. */
-export const SEARCH_COLD_MAX_MS = 2000;
+const SEARCH_COLD_MAX_MS = 2000;
 
 export function p95(xs: readonly number[]): number {
   const s = [...xs].sort((a, b) => a - b);

@@ -133,7 +133,7 @@ export type CacheRule = {
   readonly keepStale?: true;
 };
 /** A part's last good answer (`CacheRule.partsOf`) and its age. */
-export type HeldPart = { readonly value: unknown; readonly ageMs: number };
+type HeldPart = { readonly value: unknown; readonly ageMs: number };
 
 /** An answer's Cache-Control as the cache honours it: no-store, else its max-age in ms when it names one. */
 export function cacheControlOf(v: string | null): { readonly noStore: boolean; readonly maxAgeMs?: number } {
@@ -155,7 +155,7 @@ export function answerHoldMs(cacheControl: string | null, age: string | null): n
   return hold > 0 ? hold : null;
 }
 /** A path whose answers are never kept: per visitor, or consent-gated. */
-export type CachePolicy = CacheRule | "never";
+type CachePolicy = CacheRule | "never";
 
 export const DEFAULT_RULE: CacheRule = { freshMs: SETTINGS.apiDefaultFreshMs, maxStaleMs: SETTINGS.apiDefaultMaxStaleMs };
 /** How often an essential read refused with a 429 is asked again, and the pause before attempt n (n times this). */
@@ -679,7 +679,7 @@ type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: nu
  * answer and with one.
  */
 export const ROUTE_OUTCOMES = ["fresh", "joined", "read", "revalidated", "stale", "error", "refused_cold", "refused_stale"] as const;
-export type RouteOutcome = (typeof ROUTE_OUTCOMES)[number];
+type RouteOutcome = (typeof ROUTE_OUTCOMES)[number];
 type Read =
   | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null; readonly age: string | null }
   | { readonly kind: "not-modified"; readonly cacheControl: string | null; readonly age: string | null }

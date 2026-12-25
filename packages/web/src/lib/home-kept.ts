@@ -26,11 +26,11 @@
  * fragment — so nothing a visitor sends can add one, and a motorway page or a
  * place card can never push a home block out.
  */
-import { LIVE_LANGS, type Lang } from "../site/pages.js";
+import { type Lang } from "../site/pages.js";
 
 /** A home slot: a tile, a fact, the pending slot, or the station panel. Type-only, so this module imports nothing of `tiles.ts`. */
 export type HomeSlot = `tile-${string}` | `fact-${string}` | `pending-${string}` | "station-top";
-export type HomeKey = `${HomeSlot}|${Lang}`;
+type HomeKey = `${HomeSlot}|${Lang}`;
 
 type Kept = { readonly at: number; readonly html: string; readonly maxAgeMs: number; readonly cadenceSeconds: number | null };
 const kept = new Map<HomeKey, Kept>();
@@ -40,11 +40,6 @@ const declared = new Set<HomeSlot>();
 /** Declare home slots (each module that owns one does, at load). */
 export function declareHomeSlots(slots: readonly HomeSlot[]): void {
   for (const s of slots) declared.add(s);
-}
-
-/** How many keys there can ever be: every declared slot in every live language. */
-export function homeKeptCapacity(): number {
-  return declared.size * LIVE_LANGS.length;
 }
 
 /** Keep a good answer of a home block, valid for `maxAgeSeconds`. A slot that was not declared, or a non-positive age, is not kept. */
@@ -63,9 +58,4 @@ export function keptHome(slot: HomeSlot, lang: Lang, now: number = Date.now()): 
 /** Forget every kept block (tests). */
 export function clearHomeKept(): void {
   kept.clear();
-}
-
-/** How many blocks are kept (tests). */
-export function homeKeptSize(): number {
-  return kept.size;
 }

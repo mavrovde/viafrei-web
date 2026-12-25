@@ -35,15 +35,15 @@ import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { SETTINGS } from "./settings.js";
 
 /** The public route the script asks. */
-export const LIVE_MAP_ROUTE = "/fragment/motorway-overlay";
+const LIVE_MAP_ROUTE = "/fragment/motorway-overlay";
 /** Where a toggle's state is kept once a person has clicked one. */
-export const LIVE_MAP_KEY = "viafrei.lmap";
+const LIVE_MAP_KEY = "viafrei.lmap";
 /** The overlay is asked again this often while the slider is at "now" and the tab is visible. */
 export const LIVE_MAP_REFRESH_MS = SETTINGS.liveMapRefreshMs;
 /** The most zoom: a twelfth of Germany's width (about 50 km). */
-export const LIVE_MAP_MAX_ZOOM = 12;
+const LIVE_MAP_MAX_ZOOM = 12;
 /** #1183: the public route of the layers' geometry and of the CC BY-SA layer. */
-export const MAP_LAYER_ROUTE = "/fragment/map-layer";
+const MAP_LAYER_ROUTE = "/fragment/map-layer";
 
 /**
  * The script's readable source (minified into `src/generated/inline-scripts.json` as `lmap`, #1064). `C`: `{ lang }`.
@@ -385,7 +385,7 @@ export function hasLiveMap(html: string): boolean {
 /** #1183 part 5: the home's slot for the national live map, filled by the loader (never by the server: the home's byte budget). */
 export const HOME_LIVE_MAP_SLOT = "lmap-home-slot";
 /** The public route of the home's figure. */
-export const LIVE_MAP_FIGURE_ROUTE = "/fragment/live-map";
+const LIVE_MAP_FIGURE_ROUTE = "/fragment/live-map";
 /** The public route of the live map's script as a file, the one the home's loader adds (`'strict-dynamic'` trusts it). */
 export const LIVE_MAP_SCRIPT_ROUTE = "/fragment/live-map.js";
 
@@ -446,7 +446,7 @@ export function isHomeFigure(body: string): boolean {
 }
 
 /** The class of the home map's own fold (`homeMapFold`), which the stylesheet opens on a tablet alone. */
-export const HOME_LIVE_MAP_FOLD = "lmap__homefold";
+const HOME_LIVE_MAP_FOLD = "lmap__homefold";
 
 /**
  * Review S2 of aa0dd63ee (#1180 AC 5): the home's figure folded whole behind its own line ("Karte anzeigen"), its credit
@@ -458,15 +458,6 @@ export const HOME_LIVE_MAP_FOLD = "lmap__homefold";
 export function homeMapFold(lang: Lang, figure: string): string {
   const label = PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => PAGE_HEAD_COPY[lang].map).replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
   return foldWhole(lang, figure, label, HOME_LIVE_MAP_FOLD);
-}
-
-/**
- * The fold's own share of the figure route's ETag (#1223 review N1): the shell sends a representation the digest did not
- * render, so its tag is the digest's plus this hash of the wrapper in that language — a release that changes the wrapper
- * changes the tag, and a browser holding the old wrapper is answered 200, never 304.
- */
-export function homeMapFoldTag(lang: Lang): string {
-  return createHash("sha256").update(homeMapFold(lang, "")).digest("hex").slice(0, 10);
 }
 
 const empty = (status: number, extra: Record<string, string> = {}): Response => new Response(null, { status, headers: { "cache-control": "no-store", ...extra } });

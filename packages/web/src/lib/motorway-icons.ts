@@ -5,7 +5,7 @@
  * the CSP holds). The digest's fragment carried this sprite; viafrei-api answers data, so the site draws it.
  */
 /** Each symbol's drawing (inside a 16 × 16 view box; strokes in `currentColor`, 1.5 wide, round ends). */
-export const ICON_SYMBOLS: Readonly<Record<string, string>> = {
+const ICON_SYMBOLS: Readonly<Record<string, string>> = {
     // a no-entry disc: the ring and its bar (Zeichen 267's plain shape)
     "mwi-closures": `<circle cx="8" cy="8" r="6.5"/><path d="M4.5 8h7" stroke-width="2.5"/>`,
     // a queue of cars

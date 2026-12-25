@@ -17,9 +17,9 @@ import type { DevClient } from "../analytics/events.js";
 import { MCP_ENDPOINT } from "./endpoints.js";
 
 /** The protocol revision the curl sessions ask for (the one the public MCP probe asks for). */
-export const CURL_PROTOCOL = "2025-06-18";
+const CURL_PROTOCOL = "2025-06-18";
 
-export type QuickTab = {
+type QuickTab = {
   readonly id: Exclude<DevClient, "tryit">;
   /** The client's own name (a product name: never translated, `translate="no"`). */
   readonly name: string;

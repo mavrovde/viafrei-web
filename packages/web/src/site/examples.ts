@@ -21,7 +21,7 @@ import type { SignKind } from "./signs.js";
 export type MomentKey = "commute" | "bus" | "station" | "driving" | "jam" | "parking" | "charging" | "places" | "watch";
 
 /** One, two or three of a kind — a moment's questions, in the deck's order (`q1`, `q2`, `q3`). */
-export type UpToThree<T> = readonly [T] | readonly [T, T] | readonly [T, T, T];
+type UpToThree<T> = readonly [T] | readonly [T, T] | readonly [T, T, T];
 
 export type Moment = {
   readonly key: MomentKey;
@@ -243,7 +243,7 @@ export const MOMENTS: readonly Moment[] = [
  * time and carries the Tankerkönig line and the MTS-K note as the API gives
  * them. Consumer information only (MTS-K).
  */
-export type FuelAskKey = "goerlitz" | "muenchen" | "leipzig" | "nuernberg";
+type FuelAskKey = "goerlitz" | "muenchen" | "leipzig" | "nuernberg";
 export type FuelAsk = { readonly key: FuelAskKey; readonly tool: "find_cheapest_fuel"; readonly answer: { readonly credits: readonly string[] } };
 
 /** One fuel request under the fuel tile: find_cheapest_fuel's question, answered live, credited to Tankerkönig. */

@@ -19,7 +19,7 @@ export type McpClient = {
   readonly close: () => Promise<void>;
 };
 
-export type McpClientOptions = {
+type McpClientOptions = {
   readonly url: string;
   readonly clientName: string;
   readonly clientVersion: string;

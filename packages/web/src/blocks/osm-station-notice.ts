@@ -22,7 +22,7 @@ import { showsOriginal } from "../i18n/original.js";
 /** The match's family, as the API credits it. */
 export const OSM_STATION_FAMILY = "osm_underground_stations";
 /** The database's name in `odblDatabases`, as the API gives it. */
-export const OSM_STATION_DATABASE = "OpenStreetMap";
+const OSM_STATION_DATABASE = "OpenStreetMap";
 /** The marker the notice carries, as today's. */
 export const OSM_STATION_MARKER = "data-osm-stations";
 

@@ -43,9 +43,9 @@ export const BUDGET_PAGES = ["/de", "/de/autobahn", "/de/autobahn/a7", "/de/auto
 export const SUBSTITUTE = { from: "/de/autobahn/a24", to: "/de/autobahn/a61" } as const;
 export const BUDGET = { lcpMs: 2_500, cls: 0.1, tbtMs: 200 } as const;
 export const AUDITS = { lcpMs: "largest-contentful-paint", cls: "cumulative-layout-shift", tbtMs: "total-blocking-time" } as const;
-export type Metric = keyof typeof BUDGET;
+type Metric = keyof typeof BUDGET;
 export type Metrics = Readonly<Record<Metric, number>>;
-export const PLANTS = ["unsized-image", "blocking-font"] as const;
+const PLANTS = ["unsized-image", "blocking-font"] as const;
 export type Plant = (typeof PLANTS)[number];
 
 /** One run's three metrics out of a Lighthouse result's audits, or null when one is missing or not a number. */
@@ -97,10 +97,10 @@ export function plantInto(html: string, plant: Plant): string {
 }
 
 /** The Accept-Language every run sends: a German page measured as a German visitor meets it. */
-export const GERMAN_VISITOR = "de-DE,de;q=0.9";
+const GERMAN_VISITOR = "de-DE,de;q=0.9";
 
 /** How late each planted asset is served (ms): late enough that the page has painted and is measured moving or waiting. */
-export const PLANT_DELAY_MS = 3_000;
+const PLANT_DELAY_MS = 3_000;
 const HERO = '<svg xmlns="http://www.w3.org/2000/svg" width="375" height="600"><rect width="375" height="600" fill="#888"/></svg>';
 const FONT_CSS = '@font-face{font-family:Plant;src:url(/_plant/plant.woff2) format("woff2");font-display:block}*{font-family:Plant,sans-serif!important}';
 
@@ -109,7 +109,7 @@ const FONT_CSS = '@font-face{font-family:Plant;src:url(/_plant/plant.woff2) form
  * observed and models a request's server time by its origin, so a late answer alone barely moves the simulated LCP
  * (measured: +0.3 s for a 3 s delay); the face's transfer before any text may paint is what a blocking font costs.
  */
-export const PLANT_FONT_BYTES = 800_000;
+const PLANT_FONT_BYTES = 800_000;
 const FONT = randomBytes(PLANT_FONT_BYTES);
 
 type PlantAsset = { readonly type: string; readonly body: string | Buffer };
@@ -133,7 +133,7 @@ export function plantAsset(path: string): PlantAsset & { readonly status: 200 | 
  * redirect) and no `content-security-policy`: the planted markup and its font are the plant's own, and the site's
  * policy allows no font at all.
  */
-export const FORWARDED_HEADERS = ["content-type", "cache-control", "vary", "etag", "last-modified", "content-language"] as const;
+const FORWARDED_HEADERS = ["content-type", "cache-control", "vary", "etag", "last-modified", "content-language"] as const;
 
 export function forwardedHeaders(upstream: IncomingHttpHeaders, length: number): OutgoingHttpHeaders {
   const out: OutgoingHttpHeaders = {};

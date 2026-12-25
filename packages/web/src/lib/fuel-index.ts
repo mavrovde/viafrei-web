@@ -34,7 +34,7 @@ function withPlace(lang: Lang, link: string): string {
 }
 
 /** The visitor's place on the fuel index: its name and its page's slug. */
-export type FuelHere = { readonly label: string; readonly slug: string };
+type FuelHere = { readonly label: string; readonly slug: string };
 
 /** The first block: the place's slot (a frame with no figure) or, with no place, the line that says how to get one. */
 export function fuelHereHtml(lang: Lang, here: FuelHere | null): string {

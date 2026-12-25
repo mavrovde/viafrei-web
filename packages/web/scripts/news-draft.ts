@@ -18,8 +18,8 @@ import { fileURLToPath } from "node:url";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { uncoveredCredits } from "../src/news/entries.js";
 
-export type ReleaseBlock = { readonly version: string; readonly date: string; readonly body: string };
-export type NewsDraft = { readonly issue: number; readonly title: string; readonly body: string; readonly release: string; readonly date: string };
+type ReleaseBlock = { readonly version: string; readonly date: string; readonly body: string };
+type NewsDraft = { readonly issue: number; readonly title: string; readonly body: string; readonly release: string; readonly date: string };
 
 /** A released `## [X.Y.Z] — YYYY-MM-DD` block of the CHANGELOG: the named one, or the newest. Null when none matches. */
 export function releaseBlock(md: string, version?: string): ReleaseBlock | null {

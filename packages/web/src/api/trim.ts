@@ -20,9 +20,9 @@ import { NEW_PLACE_CARDS, PLACE_CARD_PATHS, PLACE_CARDS_PATH, type PlaceCardKey 
 /** How many stations the slippery look-ahead reads (today's `ROAD_FORECAST_READ`): the place card's, and all that is kept. */
 export const ROAD_FORECAST_READ = 2;
 /** The answer's parts no renderer reads, on every answer. */
-export const UNREAD_META: readonly string[] = ["query", "terms"];
+const UNREAD_META: readonly string[] = ["query", "terms"];
 /** The data parts no renderer reads, by path. */
-export const UNREAD_DATA: Readonly<Partial<Record<ApiGetPath, readonly string[]>>> = {
+const UNREAD_DATA: Readonly<Partial<Record<ApiGetPath, readonly string[]>>> = {
   "/v1/road-conditions": ["sight"],
   "/v1/states/{state}/road-conditions": ["sight"],
 };

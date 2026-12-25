@@ -75,7 +75,7 @@ export const HOWS = ["ip", "page", "manual", "browser", "saved", "auto", "fill"]
  */
 export const HELD = "held" as const;
 /** The query parameter the home's automatic reload carries (`r=auto`): a marked render asks nothing. */
-export const AUTO_RELOAD_PARAM = "r";
+const AUTO_RELOAD_PARAM = "r";
 /** The meta refresh's target: the same page, marked. Relative, so it keeps the path (`site/pages.ts`, pinned equal by a test). */
 export const AUTO_RELOAD_URL = HOME_REFRESH_URL;
 /** Whether a URL is the home's automatic reload. */
@@ -88,7 +88,7 @@ export function isAutoReload(url: string | URL | undefined): boolean {
   }
 }
 export type How = (typeof HOWS)[number];
-export const isHow = (v: unknown): v is How => typeof v === "string" && (HOWS as readonly string[]).includes(v);
+const isHow = (v: unknown): v is How => typeof v === "string" && (HOWS as readonly string[]).includes(v);
 
 /** How long a background request (the island's POST) waits for it: just over viafrei-api's own 1 200 ms deadline for the source. */
 export const FUEL_REFRESH_BG_MS = SETTINGS.fuelRefreshBgMs;
@@ -365,12 +365,4 @@ export function fillOf(fuel: FuelNote | null, how: unknown, polls = 0, head = 0)
   const h = how === "fill" ? Math.min(Math.max(0, head), FUEL_FILL_HEAD_STEPS) : 0;
   const backoff = Math.min(FUEL_FILL_HEAD_MAX_MS, FUEL_FILL_MIN_MS * 2 ** h);
   return { how: "fill", delayMs: Math.min(FUEL_FILL_MAX_MS, Math.max(FUEL_FILL_MIN_MS, atEta, backoff)), polls: next, head: Math.min(h + 1, FUEL_FILL_HEAD_STEPS) };
-}
-
-/** The digest's query parameters for a note: `&fuel=…` and, after a stored refresh, `&fuelAt=…`. */
-export function fuelQuery(n: FuelNote | null): string {
-  if (n === null) return "";
-  // the digest takes the place and the ETA together; a place with no ETA (viafrei-api sends none, the old app's 2.6.60) is the plain pending note
-  const q = n.state === "pending" && n.queue?.etaMs !== undefined ? `&fuelPos=${String(n.queue.position)}&fuelEta=${String(Math.ceil(n.queue.etaMs / 1000))}` : "";
-  return `&fuel=${n.state}${n.state === "refreshed" && n.at !== null ? `&fuelAt=${String(n.at)}` : ""}${q}`;
 }

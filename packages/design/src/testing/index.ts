@@ -200,7 +200,7 @@ export function classesIn(html: string): ReadonlySet<string> {
   return new Set(elements(parse(html).root).flatMap(classesOf));
 }
 
-export type TileView = {
+type TileView = {
   readonly id: string;
   readonly state: RenderedState | "loading" | null;
   readonly title: string;

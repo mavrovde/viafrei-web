@@ -61,7 +61,7 @@ export type ApiLang = Lang;
  * it, `translation` and the German original beside (`RoadSituation.translation`). The site asks these in its own
  * language (`apiTextLangOf`); the translation fill runs in the API, the site only passes `lang`.
  */
-export const MESSAGE_TEXT_PATHS: ReadonlySet<string> = new Set([
+const MESSAGE_TEXT_PATHS: ReadonlySet<string> = new Set([
   "/v1/place-cards",
   "/v1/road-conditions",
   "/v1/states/{state}/road-conditions",
@@ -86,7 +86,7 @@ export type ApiClientOptions = {
   readonly env?: Readonly<Record<string, string | undefined>>;
 };
 
-export type ApiClient = {
+type ApiClient = {
   /** GET `path` (`/v1/…`) with `query`: the envelope, or null on any failure or a missed deadline. */
   readonly get: <T, P extends ApiGetPath = ApiGetPath>(path: P, params?: ApiParams<P>, o?: { readonly timeoutMs?: number; readonly lang?: ApiLang }) => Promise<ApiEnvelope<T> | null>;
 };

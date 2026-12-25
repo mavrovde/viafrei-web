@@ -34,7 +34,7 @@ export const EVENTS = [
 ] as const;
 
 /** #992: the business page's calls to action, each a closed-list word on its anchor (`data-vf-cta`). */
-export const BUSINESS_CTAS = ["contact", "pilot", "live"] as const;
+const BUSINESS_CTAS = ["contact", "pilot", "live"] as const;
 export type BusinessCta = (typeof BUSINESS_CTAS)[number];
 export function isBusinessCta(x: unknown): x is BusinessCta {
   return typeof x === "string" && (BUSINESS_CTAS as readonly string[]).includes(x);
@@ -42,7 +42,7 @@ export function isBusinessCta(x: unknown): x is BusinessCta {
 /** #992: what the developers page's copy buttons copy, and the quickstart tab (or the try-it) it was copied from. */
 export const DEV_COPY_WHATS = ["config", "curl"] as const;
 export type DevCopyWhat = (typeof DEV_COPY_WHATS)[number];
-export const DEV_CLIENTS = ["claudeCode", "cursor", "vscode", "windsurf", "codex", "stdio", "http", "tryit"] as const;
+const DEV_CLIENTS = ["claudeCode", "cursor", "vscode", "windsurf", "codex", "stdio", "http", "tryit"] as const;
 export type DevClient = (typeof DEV_CLIENTS)[number];
 export function isDevClient(x: unknown): x is DevClient {
   return typeof x === "string" && (DEV_CLIENTS as readonly string[]).includes(x);
@@ -57,7 +57,7 @@ export const CARD_EVENT_IDS = [
   "stations", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts", "fuel", "speed",
   "closures", "jams", "weather", "roadweather", "roadworks", "planned", "crossings", "detours", "messages", "cities", "cameras", "bridges", "borders",
 ] as const;
-export type CardEventId = (typeof CARD_EVENT_IDS)[number];
+type CardEventId = (typeof CARD_EVENT_IDS)[number];
 export function isCardEventId(x: unknown): x is CardEventId {
   return typeof x === "string" && (CARD_EVENT_IDS as readonly string[]).includes(x);
 }
@@ -66,12 +66,12 @@ export const CARD_STEP_MAX = 50;
 
 /** The rungs of the location ladder, as the event names them — never a place. */
 export const LOCATION_SOURCES = ["browser", "ip", "manual", "saved", "none"] as const;
-export type LocationSource = (typeof LOCATION_SOURCES)[number];
+type LocationSource = (typeof LOCATION_SOURCES)[number];
 export function isLocationSource(x: unknown): x is LocationSource {
   return typeof x === "string" && (LOCATION_SOURCES as readonly string[]).includes(x);
 }
 
-export type EventName = (typeof EVENTS)[number];
+type EventName = (typeof EVENTS)[number];
 
 /** The parameters each event may carry — enums and site paths, never a free string. */
 export type EventParams = {

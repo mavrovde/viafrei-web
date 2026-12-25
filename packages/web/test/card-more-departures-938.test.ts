@@ -6,7 +6,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import { DEPARTURES_MORE_HEADERS, DEPARTURES_STEPS_MAX, DEPARTURES_STEPS_PER_REQUEST, cardMoreRoute, carriesDeparturesFold, carriesPager, departuresFold, openDeparturesSteps, placeOpenOf } from "../src/lib/card-more.js";
+import { DEPARTURES_STEPS_MAX, DEPARTURES_STEPS_PER_REQUEST, cardMoreRoute, carriesDeparturesFold, carriesPager, departuresFold, openDeparturesSteps, placeOpenOf } from "../src/lib/card-more.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
 import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
@@ -57,7 +57,6 @@ describe("#938 E1: a stop's next departures through /fragment/more, from viafrei
     expect(r.status).toBe(200);
     expect(r.headers.get("cache-control")).toBe("no-store");
     expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow");
-    expect(DEPARTURES_MORE_HEADERS["Cache-Control"]).toBe("no-store");
     const body = await r.text();
     expect(body).toMatch(/^<table class="pcard__board">/u);
     expect(body.match(/<tr class="pcard__dep/gu)?.length).toBe(2);

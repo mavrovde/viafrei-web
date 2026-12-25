@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 export const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 type Obj = Record<string, unknown>;
 export type RuleNote = { readonly rule: string; readonly operationId: string; readonly what: string };
-export type Bodies = Readonly<Record<string, unknown>>;
+type Bodies = Readonly<Record<string, unknown>>;
 
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 /** Every object of a body, with the key it sits under (an array's items take the array's key). */
@@ -36,7 +36,7 @@ const cents = (x: number): number => Math.round(x * 100) / 100;
 
 /** The numbers the synthetic ids are given, by the recorded id: the same row has the same id in every file. */
 /** `person`: a private person's family key, and the pseudonymous key written in its place. */
-export type Ids = { readonly fuel: Map<string, number>; readonly road: Map<string, number>; readonly person: Map<string, string> };
+type Ids = { readonly fuel: Map<string, number>; readonly road: Map<string, number>; readonly person: Map<string, string> };
 const numberOf = (m: Map<string, number>, id: string): number => {
   let n = m.get(id);
   if (n === undefined) {
@@ -58,7 +58,7 @@ export type Rule = {
 // ---- 1. Tankerkönig (MTS-K) -------------------------------------------------------------------------------------
 
 const TK = /tankerk(?:oe|ö)nig/u;
-export const fuelIdOf = (n: number): string => `00000000-0000-4000-8000-${pad(n, 12)}`;
+const fuelIdOf = (n: number): string => `00000000-0000-4000-8000-${pad(n, 12)}`;
 const TK_ID = /^00000000-0000-4000-8000-\d{12}$/u;
 /** A made-up price per fuel, in whole cents; station N adds N cents. */
 const BASE_EUR: Readonly<Record<string, number>> = { diesel: 1.7, e10: 1.74, e5: 1.8 };
@@ -141,7 +141,7 @@ const OWN_KEYS = new Set(["sourceFamily", "family", "textLanguage", "state", "ro
 /** A subtree that is ViaFrei's own: the gazetteer town of the row's point (the point stands under the ruling). */
 const OWN_SUBTREES = new Set(["town"]);
 const ID_KEYS = new Set(["id", "siteIds", "eventKey"]);
-export const roadIdOf = (n: number): string => `beispiel-${pad(n, 3)}`;
+const roadIdOf = (n: number): string => `beispiel-${pad(n, 3)}`;
 const RESTRICTED_ID = /^(?:[\w:/#-]+[:#])?beispiel-\d{3}$/u;
 
 /** The restricted rows of a body: a row of a restricted family, and the motorway's live events (which name no family). */
@@ -276,7 +276,7 @@ function boardBreaches(list: readonly Obj[]): string[] {
 // ---- 4. Area punctuality ----------------------------------------------------------------------------------------
 
 /** Ten of Nordrhein-Westfalen's kreisfreie Städte: the cities the corpus keeps since 2026-12-02. */
-export const PUNCTUALITY_CITIES: readonly string[] = ["05111", "05112", "05113", "05114", "05116", "05122", "05124", "05314", "05315", "05913"];
+const PUNCTUALITY_CITIES: readonly string[] = ["05111", "05112", "05113", "05114", "05116", "05122", "05124", "05314", "05315", "05913"];
 const punctualityKept = (r: unknown): boolean => isObj(r) && (r["code"] === "de" || PUNCTUALITY_CITIES.includes(String(r["code"])));
 
 const punctualityTrim: Rule = {
@@ -545,7 +545,7 @@ const ODBL = "OpenStreetMap data (the families osm and osm_*): © OpenStreetMap 
 const BY_SA = "These files are adaptations licensed CC BY-SA 4.0 (Adapter's License). They are not under the repository licence.";
 
 /** The answers recorded later than the corpus around them, each with its day, as the NOTICE says it. */
-export const laterOf = (later: Readonly<Record<string, string>>): string => {
+const laterOf = (later: Readonly<Record<string, string>>): string => {
   const ids = Object.keys(later).sort(byCodeUnit);
   return ids.length === 0 ? "" : `, and recorded again later: ${ids.map((id) => `${id} on ${later[id] ?? ""}`).join(", ")}`;
 };

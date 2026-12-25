@@ -70,7 +70,7 @@ export function townPartRows(r: TownRead, held: readonly string[], now: Date): {
 // ---------------------------------------------------------------- the list's further parts, each behind a fold
 
 /** The `card` word of a further part on `/fragment/more`. */
-export const SPEED_CARD = "speed";
+const SPEED_CARD = "speed";
 /** A cursor as the API gives it: opaque, in the characters of a URL's query. */
 const CURSOR = /^[\w.~+/=:-]{1,512}$/u;
 const POINT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
