@@ -1065,7 +1065,33 @@
       "occupiedN": "optaget: {n}",
       "unknownN": "uden melding: {n}",
       "ended": "senest offentliggjort {d}, kilden er ophørt",
-      "endedUndated": "kilden er ophørt"
+      "endedUndated": "kilden er ophørt",
+      "prices": {
+        "from": "fra {p}",
+        "session": "startgebyr {p}",
+        "minute": "{p} pr. minut",
+        "included": "inkl. moms",
+        "excluded": "ekskl. moms",
+        "taxUnknown": "(moms ikke oplyst)",
+        "lastFrom": "fra {a} minutter",
+        "lastTo": "indtil {b} minutter",
+        "lastSpan": "fra {a} til {b} minutter",
+        "atFrom": "fra minut {a}",
+        "atTo": "til minut {b}",
+        "atSpan": "fra minut {a} til minut {b}",
+        "afterEnd": "{m} efter endt opladning",
+        "afterStart": "{m} efter opladningens start",
+        "cap": "højst {p}",
+        "validFrom": "gælder fra {t}",
+        "validUntil": "gælder til {t}",
+        "utc": "{h} UTC ifølge operatøren",
+        "operator": "med operatørens ord: {text}",
+        "plus": "dertil {fees}",
+        "differ": "andre gebyrer ved andre ladepunkter",
+        "stand": "pris pr. {t}",
+        "noStand": "prisens dato ikke oplyst",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {

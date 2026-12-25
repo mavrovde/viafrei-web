@@ -1097,7 +1097,33 @@
       "occupiedN": "{n} ocupate",
       "unknownN": "{n} fără citire",
       "ended": "publicat ultima dată la {d}, sursă întreruptă",
-      "endedUndated": "sursă întreruptă"
+      "endedUndated": "sursă întreruptă",
+      "prices": {
+        "from": "de la {p}",
+        "session": "taxă de pornire {p}",
+        "minute": "{p} pe minut",
+        "included": "cu TVA",
+        "excluded": "fără TVA",
+        "taxUnknown": "(taxa nu este indicată)",
+        "lastFrom": "de la {a} minute",
+        "lastTo": "până la {b} minute",
+        "lastSpan": "de la {a} la {b} minute",
+        "atFrom": "din minutul {a}",
+        "atTo": "până la minutul {b}",
+        "atSpan": "de la minutul {a} la minutul {b}",
+        "afterEnd": "{m} după terminarea încărcării",
+        "afterStart": "{m} după începerea încărcării",
+        "cap": "cel mult {p}",
+        "validFrom": "valabil din {t}",
+        "validUntil": "valabil până la {t}",
+        "utc": "{h} UTC conform operatorului",
+        "operator": "în cuvintele operatorului: {text}",
+        "plus": "plus {fees}",
+        "differ": "la alte puncte taxele diferă",
+        "stand": "preț la {t}",
+        "noStand": "data prețului nu este indicată",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {

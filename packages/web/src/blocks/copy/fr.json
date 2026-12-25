@@ -1066,7 +1066,33 @@
       "occupiedN": "occupées : {n}",
       "unknownN": "sans relevé : {n}",
       "ended": "dernière publication le {d}, source arrêtée",
-      "endedUndated": "source arrêtée"
+      "endedUndated": "source arrêtée",
+      "prices": {
+        "from": "à partir de {p}",
+        "session": "frais de démarrage {p}",
+        "minute": "{p} par minute",
+        "included": "TVA comprise",
+        "excluded": "hors TVA",
+        "taxUnknown": "(taxe non précisée)",
+        "lastFrom": "à partir de {a} minutes",
+        "lastTo": "jusqu’à {b} minutes",
+        "lastSpan": "de {a} à {b} minutes",
+        "atFrom": "à partir de la minute {a}",
+        "atTo": "jusqu’à la minute {b}",
+        "atSpan": "de la minute {a} à la minute {b}",
+        "afterEnd": "{m} après la fin de la charge",
+        "afterStart": "{m} après le début de la charge",
+        "cap": "au plus {p}",
+        "validFrom": "valable à partir du {t}",
+        "validUntil": "valable jusqu’au {t}",
+        "utc": "{h} UTC selon l’opérateur",
+        "operator": "selon les termes de l’opérateur : {text}",
+        "plus": "plus {fees}",
+        "differ": "d’autres frais aux autres points de charge",
+        "stand": "prix au {t}",
+        "noStand": "date du prix non précisée",
+        "points": "{points} : {prices}"
+      }
     },
     "parking": {
       "kind": {

@@ -1097,7 +1097,33 @@
       "occupiedN": "заузето: {n}",
       "unknownN": "без очитавања: {n}",
       "ended": "последњи пут објављено {d}, извор угашен",
-      "endedUndated": "извор угашен"
+      "endedUndated": "извор угашен",
+      "prices": {
+        "from": "од {p}",
+        "session": "почетна накнада {p}",
+        "minute": "{p} по минуту",
+        "included": "са ПДВ-ом",
+        "excluded": "без ПДВ-а",
+        "taxUnknown": "(порез није наведен)",
+        "lastFrom": "од {a} минута",
+        "lastTo": "до {b} минута",
+        "lastSpan": "од {a} до {b} минута",
+        "atFrom": "од {a}. минута",
+        "atTo": "до {b}. минута",
+        "atSpan": "од {a}. до {b}. минута",
+        "afterEnd": "{m} након завршетка пуњења",
+        "afterStart": "{m} након почетка пуњења",
+        "cap": "највише {p}",
+        "validFrom": "важи од {t}",
+        "validUntil": "важи до {t}",
+        "utc": "{h} UTC према оператеру",
+        "operator": "речима оператера: {text}",
+        "plus": "уз то {fees}",
+        "differ": "на другим местима друге накнаде",
+        "stand": "цена на дан {t}",
+        "noStand": "датум цене није наведен",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {

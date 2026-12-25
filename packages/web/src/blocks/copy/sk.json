@@ -1124,7 +1124,33 @@
       "occupiedN": "obsadené: {n}",
       "unknownN": "bez údaja: {n}",
       "ended": "naposledy zverejnené {d}, zdroj ukončený",
-      "endedUndated": "zdroj ukončený"
+      "endedUndated": "zdroj ukončený",
+      "prices": {
+        "from": "od {p}",
+        "session": "štartovací poplatok {p}",
+        "minute": "{p} za minútu",
+        "included": "s DPH",
+        "excluded": "bez DPH",
+        "taxUnknown": "(daň neuvedená)",
+        "lastFrom": "od {a} minút",
+        "lastTo": "do {b} minút",
+        "lastSpan": "od {a} do {b} minút",
+        "atFrom": "od {a}. minúty",
+        "atTo": "do {b}. minúty",
+        "atSpan": "od {a}. do {b}. minúty",
+        "afterEnd": "{m} po skončení nabíjania",
+        "afterStart": "{m} po začatí nabíjania",
+        "cap": "najviac {p}",
+        "validFrom": "platí od {t}",
+        "validUntil": "platí do {t}",
+        "utc": "{h} UTC podľa prevádzkovateľa",
+        "operator": "slovami prevádzkovateľa: {text}",
+        "plus": "k tomu {fees}",
+        "differ": "na iných bodoch iné poplatky",
+        "stand": "cena k {t}",
+        "noStand": "dátum ceny neuvedený",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {

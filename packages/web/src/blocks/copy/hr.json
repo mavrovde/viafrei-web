@@ -1097,7 +1097,33 @@
       "occupiedN": "zauzeto: {n}",
       "unknownN": "bez očitanja: {n}",
       "ended": "zadnji put objavljeno {d}, izvor ukinut",
-      "endedUndated": "izvor ukinut"
+      "endedUndated": "izvor ukinut",
+      "prices": {
+        "from": "od {p}",
+        "session": "početna naknada {p}",
+        "minute": "{p} po minuti",
+        "included": "s PDV-om",
+        "excluded": "bez PDV-a",
+        "taxUnknown": "(porez nije naveden)",
+        "lastFrom": "od {a} minuta",
+        "lastTo": "do {b} minuta",
+        "lastSpan": "od {a} do {b} minuta",
+        "atFrom": "od {a}. minute",
+        "atTo": "do {b}. minute",
+        "atSpan": "od {a}. do {b}. minute",
+        "afterEnd": "{m} nakon završetka punjenja",
+        "afterStart": "{m} nakon početka punjenja",
+        "cap": "najviše {p}",
+        "validFrom": "vrijedi od {t}",
+        "validUntil": "vrijedi do {t}",
+        "utc": "{h} UTC prema operateru",
+        "operator": "riječima operatera: {text}",
+        "plus": "uz to {fees}",
+        "differ": "na drugim mjestima druge naknade",
+        "stand": "cijena na dan {t}",
+        "noStand": "datum cijene nije naveden",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {

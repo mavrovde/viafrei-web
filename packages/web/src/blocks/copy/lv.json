@@ -1097,7 +1097,33 @@
       "occupiedN": "aizņemtas: {n}",
       "unknownN": "bez rādījuma: {n}",
       "ended": "pēdējoreiz publicēts {d}, avots pārtraukts",
-      "endedUndated": "avots pārtraukts"
+      "endedUndated": "avots pārtraukts",
+      "prices": {
+        "from": "no {p}",
+        "session": "sākuma maksa {p}",
+        "minute": "{p} minūtē",
+        "included": "ar PVN",
+        "excluded": "bez PVN",
+        "taxUnknown": "(nodoklis nav norādīts)",
+        "lastFrom": "no {a} min.",
+        "lastTo": "līdz {b} min.",
+        "lastSpan": "no {a} līdz {b} min.",
+        "atFrom": "no {a}. minūtes",
+        "atTo": "līdz {b}. minūtei",
+        "atSpan": "no {a}. līdz {b}. minūtei",
+        "afterEnd": "{m} pēc uzlādes beigām",
+        "afterStart": "{m} pēc uzlādes sākuma",
+        "cap": "ne vairāk kā {p}",
+        "validFrom": "spēkā no {t}",
+        "validUntil": "spēkā līdz {t}",
+        "utc": "{h} UTC pēc operatora datiem",
+        "operator": "operatora vārdiem: {text}",
+        "plus": "papildus {fees}",
+        "differ": "citos punktos citas maksas",
+        "stand": "cena uz {t}",
+        "noStand": "cenas datums nav norādīts",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {

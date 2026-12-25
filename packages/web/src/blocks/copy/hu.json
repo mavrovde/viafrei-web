@@ -1065,7 +1065,33 @@
       "occupiedN": "{n} foglalt",
       "unknownN": "{n} adat nélkül",
       "ended": "utoljára közzétéve: {d}, a forrás megszűnt",
-      "endedUndated": "a forrás megszűnt"
+      "endedUndated": "a forrás megszűnt",
+      "prices": {
+        "from": "{p}-tól",
+        "session": "indítási díj {p}",
+        "minute": "{p} percenként",
+        "included": "áfával",
+        "excluded": "áfa nélkül",
+        "taxUnknown": "(adó nincs megadva)",
+        "lastFrom": "{a} perctől",
+        "lastTo": "{b} percig",
+        "lastSpan": "{a} perctől {b} percig",
+        "atFrom": "a(z) {a}. perctől",
+        "atTo": "a(z) {b}. percig",
+        "atSpan": "a(z) {a}. perctől a(z) {b}. percig",
+        "afterEnd": "a töltés vége után {m}",
+        "afterStart": "a töltés kezdete után {m}",
+        "cap": "legfeljebb {p}",
+        "validFrom": "érvényes ettől: {t}",
+        "validUntil": "érvényes eddig: {t}",
+        "utc": "{h} UTC az üzemeltető szerint",
+        "operator": "az üzemeltető szavaival: {text}",
+        "plus": "továbbá {fees}",
+        "differ": "más töltőpontokon más díjak",
+        "stand": "ár dátuma: {t}",
+        "noStand": "az ár dátuma nincs megadva",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {

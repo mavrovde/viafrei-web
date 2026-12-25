@@ -1066,7 +1066,33 @@
       "occupiedN": "ocupadas: {n}",
       "unknownN": "sin lectura: {n}",
       "ended": "última publicación el {d}, fuente interrumpida",
-      "endedUndated": "fuente interrumpida"
+      "endedUndated": "fuente interrumpida",
+      "prices": {
+        "from": "desde {p}",
+        "session": "tarifa de inicio {p}",
+        "minute": "{p} por minuto",
+        "included": "IVA incl.",
+        "excluded": "IVA no incl.",
+        "taxUnknown": "(impuesto no indicado)",
+        "lastFrom": "a partir de {a} minutos",
+        "lastTo": "hasta {b} minutos",
+        "lastSpan": "de {a} a {b} minutos",
+        "atFrom": "a partir del minuto {a}",
+        "atTo": "hasta el minuto {b}",
+        "atSpan": "del minuto {a} al minuto {b}",
+        "afterEnd": "{m} tras el fin de la carga",
+        "afterStart": "{m} tras el inicio de la carga",
+        "cap": "como máximo {p}",
+        "validFrom": "válido desde {t}",
+        "validUntil": "válido hasta {t}",
+        "utc": "{h} UTC según el operador",
+        "operator": "en palabras del operador: {text}",
+        "plus": "además {fees}",
+        "differ": "en otros puntos, otras tarifas",
+        "stand": "precio a {t}",
+        "noStand": "fecha del precio no indicada",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {

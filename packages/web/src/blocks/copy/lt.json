@@ -1124,7 +1124,33 @@
       "occupiedN": "užimta: {n}",
       "unknownN": "be rodmens: {n}",
       "ended": "paskutinį kartą paskelbta {d}, šaltinis nutrauktas",
-      "endedUndated": "šaltinis nutrauktas"
+      "endedUndated": "šaltinis nutrauktas",
+      "prices": {
+        "from": "nuo {p}",
+        "session": "pradžios mokestis {p}",
+        "minute": "{p} už minutę",
+        "included": "su PVM",
+        "excluded": "be PVM",
+        "taxUnknown": "(mokestis nenurodytas)",
+        "lastFrom": "nuo {a} min.",
+        "lastTo": "iki {b} min.",
+        "lastSpan": "nuo {a} iki {b} min.",
+        "atFrom": "nuo {a}-os minutės",
+        "atTo": "iki {b}-os minutės",
+        "atSpan": "nuo {a}-os iki {b}-os minutės",
+        "afterEnd": "{m} pasibaigus įkrovimui",
+        "afterStart": "{m} prasidėjus įkrovimui",
+        "cap": "ne daugiau kaip {p}",
+        "validFrom": "galioja nuo {t}",
+        "validUntil": "galioja iki {t}",
+        "utc": "{h} UTC operatoriaus duomenimis",
+        "operator": "operatoriaus žodžiais: {text}",
+        "plus": "papildomai {fees}",
+        "differ": "kitose vietose kiti mokesčiai",
+        "stand": "kaina {t} duomenimis",
+        "noStand": "kainos data nenurodyta",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {

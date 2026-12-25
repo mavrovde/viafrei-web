@@ -1065,7 +1065,33 @@
       "occupiedN": "{n} dolu",
       "unknownN": "{n} verisiz",
       "ended": "son yayın {d}, kaynak durduruldu",
-      "endedUndated": "kaynak durduruldu"
+      "endedUndated": "kaynak durduruldu",
+      "prices": {
+        "from": "en az {p}",
+        "session": "başlangıç ücreti {p}",
+        "minute": "dakika başına {p}",
+        "included": "KDV dâhil",
+        "excluded": "KDV hariç",
+        "taxUnknown": "(vergi belirtilmemiş)",
+        "lastFrom": "{a} dakikadan itibaren",
+        "lastTo": "{b} dakikaya kadar",
+        "lastSpan": "{a}–{b} dakika arasında",
+        "atFrom": "{a}. dakikadan itibaren",
+        "atTo": "{b}. dakikaya kadar",
+        "atSpan": "{a}. dakikadan {b}. dakikaya kadar",
+        "afterEnd": "şarj bittikten sonra {m}",
+        "afterStart": "şarj başladıktan sonra {m}",
+        "cap": "en fazla {p}",
+        "validFrom": "{t} itibarıyla geçerli",
+        "validUntil": "{t} tarihine kadar geçerli",
+        "utc": "{h} UTC, işletmeciye göre",
+        "operator": "işletmecinin ifadesi: {text}",
+        "plus": "ayrıca {fees}",
+        "differ": "diğer noktalarda ücretler farklı",
+        "stand": "fiyat tarihi {t}",
+        "noStand": "fiyat tarihi belirtilmemiş",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {

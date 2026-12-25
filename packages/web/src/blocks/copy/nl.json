@@ -1065,7 +1065,33 @@
       "occupiedN": "{n} bezet",
       "unknownN": "{n} zonder melding",
       "ended": "laatst gepubliceerd op {d}, bron stopgezet",
-      "endedUndated": "bron stopgezet"
+      "endedUndated": "bron stopgezet",
+      "prices": {
+        "from": "vanaf {p}",
+        "session": "starttarief {p}",
+        "minute": "{p} per minuut",
+        "included": "incl. btw",
+        "excluded": "excl. btw",
+        "taxUnknown": "(btw niet vermeld)",
+        "lastFrom": "vanaf {a} minuten",
+        "lastTo": "tot {b} minuten",
+        "lastSpan": "van {a} tot {b} minuten",
+        "atFrom": "vanaf minuut {a}",
+        "atTo": "tot minuut {b}",
+        "atSpan": "van minuut {a} tot minuut {b}",
+        "afterEnd": "{m} na het einde van het laden",
+        "afterStart": "{m} na het begin van het laden",
+        "cap": "maximaal {p}",
+        "validFrom": "geldt vanaf {t}",
+        "validUntil": "geldt tot {t}",
+        "utc": "{h} UTC volgens de exploitant",
+        "operator": "in de woorden van de exploitant: {text}",
+        "plus": "daarbij {fees}",
+        "differ": "bij andere laadpunten andere kosten",
+        "stand": "prijs per {t}",
+        "noStand": "datum van de prijs niet vermeld",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {

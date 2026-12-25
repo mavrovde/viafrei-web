@@ -1065,7 +1065,33 @@
       "occupiedN": "{n} occupied",
       "unknownN": "{n} no reading",
       "ended": "last published {d}, source discontinued",
-      "endedUndated": "source discontinued"
+      "endedUndated": "source discontinued",
+      "prices": {
+        "from": "from {p}",
+        "session": "start fee {p}",
+        "minute": "{p} per minute",
+        "included": "incl. VAT",
+        "excluded": "plus VAT",
+        "taxUnknown": "(tax not stated)",
+        "lastFrom": "from {a} minutes",
+        "lastTo": "until {b} minutes",
+        "lastSpan": "from {a} to {b} minutes",
+        "atFrom": "from minute {a}",
+        "atTo": "until minute {b}",
+        "atSpan": "from minute {a} to minute {b}",
+        "afterEnd": "{m} after charging ends",
+        "afterStart": "{m} after charging starts",
+        "cap": "at most {p}",
+        "validFrom": "applies from {t}",
+        "validUntil": "applies until {t}",
+        "utc": "{h} UTC as the operator states",
+        "operator": "in the operator’s words: {text}",
+        "plus": "plus {fees}",
+        "differ": "other charge points have other fees",
+        "stand": "price as of {t}",
+        "noStand": "date of the price not stated",
+        "points": "{points}: {prices}"
+      }
     },
     "parking": {
       "kind": {
