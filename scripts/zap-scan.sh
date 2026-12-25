@@ -47,7 +47,7 @@ set -e
 docker cp vfweb-zap:/zap/wrk/zap.html "$OUT/" 2>/dev/null || true
 docker cp vfweb-zap:/zap/wrk/zap.json "$OUT/" 2>/dev/null || true
 [ -s "$OUT/zap.json" ] || { echo "✗ ZAP produced no report — the scan did not run" >&2; exit 2; }
-node "$ROOT/scripts/zap-sarif.mjs" "$OUT/zap.json" >"$OUT/zap.sarif"
+node "$ROOT/scripts/zap-sarif.mjs" <"$OUT/zap.json" >"$OUT/zap.sarif"
 # -I only stops ZAP failing on WARN; the verdict on every alert is ours.
 verdict=0
 node "$ROOT/scripts/zap-verdict.ts" "$OUT/zap.json" "$ROOT/scripts/zap-rules.tsv" || verdict=$?

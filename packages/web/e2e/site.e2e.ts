@@ -30,7 +30,7 @@ import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
 import { entryAnchor } from "../src/site/source-anchor.js";
 import { listedSources, refreshSourceList } from "../src/site/source-list.js";
 import { MCP_REGISTRY_AUTH, llmsFullTxt, llmsTxt, robotsTxt, securityTxt, serverCard } from "../src/site/discovery.js";
-import { FAQ_PAGES, NO_JSON_LD, deployedVersion, structuredData } from "../src/site/structured-data.js";
+import { NO_JSON_LD, deployedVersion, structuredData } from "../src/site/structured-data.js";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { appReference, type AppAny } from "../test/app-reference.js";
@@ -134,7 +134,6 @@ describe("JSON-LD in the head of every page, rendered (#531)", () => {
     }
   }
   it("no page carries FAQPage (data-steward fallback, #531)", () => {
-    expect(FAQ_PAGES).toEqual([]);
     for (const [path, body] of html) expect(body, path).not.toContain('"FAQPage"');
   });
 });

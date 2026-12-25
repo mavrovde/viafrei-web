@@ -395,7 +395,7 @@
   "packages/web/test/structured-data.test.ts": 0.1,
   "packages/web/test/terms.test.ts": 0.1,
   "packages/web/test/text-scan-13.test.ts": 0.1,
-  "packages/web/test/tile-contract.test.ts": 0.1,
+  "packages/web/test/tile-states.test.ts": 0.1,
   "packages/web/test/tiles-lib.test.ts": 0.1,
   "packages/web/test/tiles-render-13.test.ts": 0.1,
   "packages/web/test/topic-filter-1050.test.ts": 0.1,

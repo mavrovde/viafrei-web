@@ -20,6 +20,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NEWS_ENTRIES, type NewsEntry } from "../src/news/entries.js";
+import { toolPath } from "./tool-path.js";
 
 export const PLANNED_LABEL = "planned";
 
@@ -64,7 +65,7 @@ type Raw = { number: number; title: string; state: string; labels: { name: strin
 const toIssue = (r: Raw): GhIssue => ({ number: r.number, title: r.title, state: r.state, labels: r.labels.map((l) => l.name) });
 
 function gh(args: readonly string[], cwd: string): string {
-  return execFileSync("gh", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 30_000 });
+  return execFileSync(toolPath("gh"), args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 30_000 });
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {

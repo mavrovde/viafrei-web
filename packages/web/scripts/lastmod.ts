@@ -54,6 +54,7 @@ import { berlinDay, isDay, readMap as parseMap, writeMap, type LastmodMapV2 } fr
 import { LEGAL_TEXTS } from "../src/site/legal-texts.js";
 import { LIVE_LANGS, PAGES, type Lang, type PageId } from "../src/site/pages.js";
 import { codeUnitOrder } from "../src/lib/text-scan.js";
+import { toolPath } from "./tool-path.js";
 
 export const WEB_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const LASTMOD_FILE = join(WEB_ROOT, "src", "generated", "lastmod.json");
@@ -172,7 +173,7 @@ export function closure(entry: string, read: Reader = diskReader): string[] {
       stack.push(hit);
     }
   }
-  return [...seen].sort();
+  return [...seen].sort(codeUnitOrder);
 }
 
 /** What of a file counts: `catalogue.json` without its release block, everything else verbatim. */
@@ -274,7 +275,7 @@ export function deckLines(texts: readonly string[], flat: Readonly<Record<string
     const prefix = lit.endsWith(".") ? lit : `${lit}.`;
     for (let i = lowerBound(sorted, prefix); i < sorted.length && sorted[i]!.startsWith(prefix); i++) used.add(sorted[i]!);
   }
-  return [...used].sort().map((k) => `${k}=${flat[k]}`);
+  return [...used].sort(codeUnitOrder).map((k) => `${k}=${flat[k]}`);
 }
 
 /** The content hash of one page in one language. */
@@ -352,7 +353,7 @@ export function allHashes(from: Reader = diskReader): Record<LastmodKey, string>
 export function assignDates(prev: LastmodMapV2 | null, hashes: Readonly<Record<string, string>>, today: string): LastmodMapV2 {
   if (!isDay(today)) throw new Error(`lastmod: '${today}' is not YYYY-MM-DD`);
   const pages: Record<string, readonly [string, string]> = {};
-  for (const key of Object.keys(hashes).sort()) {
+  for (const key of Object.keys(hashes).sort(codeUnitOrder)) {
     const hash = hashes[key]!;
     const before = prev?.pages[key];
     pages[key] = [hash, before !== undefined && before[0] === hash ? before[1] : today];
@@ -390,9 +391,9 @@ export function shapeProblems(text: string, today: string): string[] {
 export function drift(m: LastmodMapV2, hashes: Readonly<Record<string, string>>): { readonly added: string[]; readonly removed: string[]; readonly moved: string[] } {
   const live = Object.keys(hashes);
   return {
-    added: live.filter((k) => m.pages[k] === undefined).sort(),
-    removed: Object.keys(m.pages).filter((k) => hashes[k] === undefined).sort(),
-    moved: live.filter((k) => m.pages[k] !== undefined && m.pages[k][0] !== hashes[k]).sort(),
+    added: live.filter((k) => m.pages[k] === undefined).sort(codeUnitOrder),
+    removed: Object.keys(m.pages).filter((k) => hashes[k] === undefined).sort(codeUnitOrder),
+    moved: live.filter((k) => m.pages[k] !== undefined && m.pages[k][0] !== hashes[k]).sort(codeUnitOrder),
   };
 }
 
@@ -415,7 +416,7 @@ export const todayBerlin = (now: Date = new Date()): string => berlinDay(now);
 export function gitDay(page: PageId | "place" | "motorway"): string | null {
   if (page === "404" || page === "news") return null;
   const files = closure(ENTRY[page]);
-  const out = execFileSync("git", ["-c", "color.ui=false", "log", "-1", "--format=%cs", "--", ...files], { cwd: WEB_ROOT, encoding: "utf8" }).trim();
+  const out = execFileSync(toolPath("git"), ["-c", "color.ui=false", "log", "-1", "--format=%cs", "--", ...files], { cwd: WEB_ROOT, encoding: "utf8" }).trim();
   return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : null;
 }
 

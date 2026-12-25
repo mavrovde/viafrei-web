@@ -109,12 +109,12 @@ sign and at the head of every report row.
   A fifth state, **`loading`**, is defined with the four in `@viafrei/design`
   (`packages/design/src/tile.ts`) and printed
   only by the shell's render-then-fill placeholder (`lib/fill.ts`);
-  `tile-contract.test.ts` fails on any other `is-loading` in `src/`. The tile
+  `tile-states.test.ts` fails on any other `is-loading` in `src/`. The tile
   frame itself — head, pill, figure, note, credit foot — is one builder,
   `tileShell`, in the same package, for every tile the shell renders.
-- **Rules:** `ok` → `stale` is decided by age (`freshness()`: three cadences);
+- **Rules:** `ok` → `stale` is decided by age (three cadences);
   `empty` and `error` are states of the source, decided from the API's answer, never
-  by age. The figure is never a round cap and never rounded (`figure()` prints
+  by age. The figure is never a round cap and never rounded (a page prints
   “61.804”, not “60.000+”). No `data-` attribute carries a figure; no JSON is
   embedded. **A tile with no credit line does not render** — `Tile.astro`
   throws, the build fails (D4 rule 3).

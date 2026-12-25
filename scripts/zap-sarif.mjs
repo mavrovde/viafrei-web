@@ -1,8 +1,8 @@
 // ZAP's JSON report as SARIF 2.1.0, for GitHub code scanning.
-// Usage: node scripts/zap-sarif.mjs zap.json > zap.sarif
+// Usage: node scripts/zap-sarif.mjs < zap.json > zap.sarif
 import { readFileSync } from "node:fs";
 
-const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+const report = JSON.parse(readFileSync(0, "utf8"));
 const level = (risk) => (Number(risk) >= 3 ? "error" : Number(risk) === 2 ? "warning" : "note");
 const alerts = (report.site ?? []).flatMap((s) => s.alerts ?? []);
 const rules = new Map();

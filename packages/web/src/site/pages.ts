@@ -116,28 +116,17 @@ export const ANALYTICS_PAGES: readonly PageId[] = ["start", "connect", "develope
 export const MEASURED_DYNAMIC_PAGES: readonly PageId[] = ["motorways"];
 
 /**
- * #717, the data-steward ruling's C-4 FALLBACK (lead, 2026-10-27): Microsoft
- * Clarity runs on the measured MAP ROWS only — the home, connect, developers,
- * business and the motorway index — and on NO dynamic page. A motorway page is
- * measured by GA (G1) but is not a Clarity page: its around map (the shields'
- * `aria-label`s, the `viewBox`, the position mark's path) and its radius block
- * (`id="mw-j-<lcd>"`, `id="mwc-<lcd>"`) carry position-derived values in
- * attributes the tag sends verbatim, and the IP rung puts that block in the
- * first HTML. The list is separate from GA's on purpose: narrowing Clarity
- * moves no GA page. `pages.test.ts` and `clarity-717.test.ts` pin it.
- */
-export const CLARITY_DYNAMIC_PAGES: readonly PageId[] = [];
-
-/**
  * What a page may measure, decided once for `Base.astro`: `ga` — the consent
  * island and Google Analytics (GA rule 6 and G1); `clarity` — Microsoft Clarity
- * on the same island (#717), a SUBSET of `ga`. `dynamic` is whether the page is
- * outside the map (a place, a station or a motorway page); `measure` is its
- * explicit G1 flag.
+ * on the same island (#717), a SUBSET of `ga`: the measured rows of the map and
+ * no dynamic page, because a motorway page carries values derived from the
+ * visitor's position in attributes Clarity would send. `dynamic` is whether the
+ * page is outside the map (a place, a station or a motorway page); `measure` is
+ * its explicit G1 flag.
  */
 export function measurementOf(page: PageId, dynamic: boolean, measure: boolean): { readonly ga: boolean; readonly clarity: boolean } {
   const ga = ANALYTICS_PAGES.includes(page) && (!dynamic || (measure && MEASURED_DYNAMIC_PAGES.includes(page)));
-  const clarity = ga && (!dynamic || CLARITY_DYNAMIC_PAGES.includes(page));
+  const clarity = ga && !dynamic;
   return { ga, clarity };
 }
 
