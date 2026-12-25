@@ -11,7 +11,7 @@ import { creditLinesFor, fastChargingOf, parkingCard, truckSpaceOf } from "../sr
 import { askExamples, askHtml } from "../src/blocks/motorway-sections.js";
 import { familiesIn } from "../src/blocks/motorway-first.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import type { PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { parkingChargingCard } from "../src/blocks/station-page.js";
 import { metaOf } from "../src/home/germany-now.js";
 import { chargingAsk, parkingAsk } from "../src/lib/place-asks.js";

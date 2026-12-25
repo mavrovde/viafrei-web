@@ -36,7 +36,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { fuelHead } from "./heads.js";
 import { areaLabelOf, CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN, LOCATION_PATH, nearItem, nearOf, nearSitesOf, whereaboutsOf, type NearSite, type Whereabouts } from "./charging-page.js";
 import { placeCardsArea } from "../features/place/set.js";
-import { readPlaceCardsBundle } from "./place-cards.js";
+import { readPlaceCardsBundle } from "../features/place/reads.js";
 import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";
 import type { ObjectArea } from "../lib/object-area.js";
 import { addressText, distanceText, gemeindeOf, priceText, rulingLinesOf } from "./place-fuel.js";

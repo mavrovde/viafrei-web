@@ -10,7 +10,7 @@
  */
 import { esc, SECTION_ROWS } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import type { PlaceCardReads } from "../../blocks/place-cards.js";
+import type { PlaceCardReads } from "./reads.js";
 import type { PlaceMapMark } from "../../blocks/place-map.js";
 import { connectNoteLineHtml } from "../../lib/connect-note.js";
 import { PAGE_ROWS, pagedRows } from "../../lib/card-rows.js";

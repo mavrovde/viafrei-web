@@ -17,7 +17,8 @@ import { fetchMotorwayPageFromApi, timelineHtml } from "../src/blocks/motorway-p
 import { renderNewsTraffic } from "../src/blocks/news-traffic.js";
 import { roadMapHtml } from "../src/blocks/motorway-sections.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import { placeFirstHtml, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { placeFirstHtml } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { placeMapHtml, roadMark } from "../src/blocks/place-map.js";
 import { weekBlock } from "../src/blocks/state-page.js";
 import { LIVE_LANGS } from "../src/site/pages.js";

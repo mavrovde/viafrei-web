@@ -12,7 +12,7 @@ import { entryHtml, ownHeadline, whatLine, type Situation } from "../src/blocks/
 import { roadMapHtml } from "../src/blocks/motorway-sections.js";
 import { announcementsOf, closuresOf, renderNewsTraffic } from "../src/blocks/news-traffic.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import type { PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { longBlock, stateFirstHtml, type StateReads } from "../src/blocks/state-page.js";
 import { foldRoadSites, roadSiteKey } from "../src/lib/road-sites.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";

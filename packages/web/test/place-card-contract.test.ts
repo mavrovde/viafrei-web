@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import type { PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { cardList, failedView, lead, placeCard, type CardContext, type PlaceCard } from "../src/features/place/card.js";
 import { placeCards } from "../src/features/place/register.js";
 import { placeCardFramesHtml, renderPlaceCards } from "../src/features/place/set.js";

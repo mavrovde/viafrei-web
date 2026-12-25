@@ -13,7 +13,7 @@ import { creditsOf } from "../src/shared/credit-lines.js";
 import { ampelHtml } from "../src/blocks/motorway-page.js";
 import { marksCreditHtml } from "../src/blocks/motorway-sections.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import type { PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { weatherCard as stateWeather } from "../src/blocks/state-page.js";
 import { answerCreditsHtml } from "../src/lib/answer-html.js";
 import { projectSiteExample } from "../src/lib/site-examples-project.js";

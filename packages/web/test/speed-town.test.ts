@@ -10,7 +10,7 @@ import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { placeCardsArea, renderPlaceCards } from "../src/features/place/set.js";
-import type { PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { checkDays, checkedDirection, checkPlace, oldListOf, PLACE_SPEED_TOWN_WAIT_MS, readTownSpeed, townSpeedRows, withTownRead } from "../src/blocks/speed-town.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { slugCardsFromApi } from "../src/lib/place-api.js";

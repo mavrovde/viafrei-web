@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import type { PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { metaOf } from "../src/home/germany-now.js";
 import { nearbyCard, type StationHeader } from "../src/blocks/station-page.js";

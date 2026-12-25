@@ -15,7 +15,7 @@ import { plannedSituation } from "../src/blocks/motorway-sections.js";
 import { messagesCard } from "../src/blocks/motorway-along.js";
 import { announcementsOf, closuresOf } from "../src/blocks/news-traffic.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import type { PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { roadContextHtml } from "../src/blocks/road-context.js";
 import { longClosures } from "../src/blocks/state-page.js";
 import { countsText, ownPageOf, speedFactsHtml, speedNotesHtml } from "../src/blocks/speed-facts.js";

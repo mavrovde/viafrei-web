@@ -16,7 +16,7 @@ import { NEW_PLACE_CARDS, PLACE_CARD_PATHS } from "../src/api/place-cards.js";
 import { trimSiteAnswer } from "../src/api/trim.js";
 import { BLOCKS_COPY, fill, pluralWith } from "../src/blocks/copy.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import { readPlaceCardsBundle, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { readPlaceCardsBundle, type PlaceCardReads } from "../src/features/place/reads.js";
 import { PAGE_ROWS } from "../src/lib/card-rows.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf } from "./api-mock.js";

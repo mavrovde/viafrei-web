@@ -12,7 +12,9 @@ import { bordersCard, bridgesCard, camerasCard, detoursCard, lorryCard, messages
 import { nearbyHtml, parkingCard, placeChargerHtml, placeNearHtml, speedCard } from "../src/blocks/motorway-layers.js";
 import { roadWeatherCard } from "../src/blocks/motorway-page.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import { NEEDS, parkingRow, readPlaceCards } from "../src/blocks/place-cards.js";
+import { NEEDS } from "../src/features/place/rules.js";
+import { parkingRow } from "../src/blocks/place-cards.js";
+import { readPlaceCards } from "../src/features/place/reads.js";
 import { readPlaceFuel, renderPlaceFuel } from "../src/blocks/place-fuel.js";
 import { placeLorry } from "../src/blocks/place-lorry.js";
 import { connectionsCard, nearbyCard, type StationHeader } from "../src/blocks/station-page.js";

@@ -13,7 +13,7 @@ import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./stat
 import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { placeCardsArea, STATION_CARDS_OPEN } from "../features/place/set.js";
-import { readPlaceCardsBundle, type PlaceCardReads } from "../blocks/place-cards.js";
+import { readPlaceCardsBundle, type PlaceCardReads } from "../features/place/reads.js";
 import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationFactsOf, stationNameHtml, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml, type StationSections } from "../blocks/station-page.js";
 import { stationHeadOf } from "./station-head.js";

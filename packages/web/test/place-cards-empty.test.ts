@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import type { PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { exampleOf } from "./api-mock.js";
 import { placeCards } from "../src/features/place/register.js";
 

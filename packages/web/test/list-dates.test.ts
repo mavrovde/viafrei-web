@@ -9,7 +9,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { listDates, statedDay } from "../src/blocks/context-block.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import type { PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { placeLorry } from "../src/blocks/place-lorry.js";
 import { roadContextHtml } from "../src/blocks/road-context.js";
 import { calendarDay } from "../src/lib/dates.js";

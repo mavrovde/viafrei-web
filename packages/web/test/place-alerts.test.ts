@@ -9,7 +9,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { alertsOf, cutHeadline, stopAlertsHtml } from "../src/blocks/place-alerts.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import type { PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { NOW } from "../e2e/fixture-world.js";
 import { snapshotOf } from "./api-mock.js";

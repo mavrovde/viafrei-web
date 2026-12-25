@@ -43,7 +43,7 @@ import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
 import { noteLocationAsked } from "../lib/page-timing.js";
-import type { PlaceCardReads } from "./place-cards.js";
+import type { PlaceCardReads } from "../features/place/reads.js";
 import { pricesLine, pricesOf, type Prices } from "./charging-prices.js";
 import { arr, isObj, num, objOf, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";

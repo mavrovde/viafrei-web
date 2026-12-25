@@ -9,7 +9,9 @@ import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import { OSM_PARKING_SHOWN, PLACE_LIMITS, PLACE_SHOWN, withinRing, type OwnSite, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { OSM_PARKING_SHOWN, withinRing, type OwnSite } from "../src/blocks/place-cards.js";
+import { PLACE_LIMITS, PLACE_SHOWN } from "../src/features/place/rules.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { exampleOf, snapshotOf } from "./api-mock.js";
 
 const NOW = new Date("2026-12-01T18:45:00Z");

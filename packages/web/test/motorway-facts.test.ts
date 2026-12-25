@@ -10,7 +10,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { NO_CHARGING_FILTER, type ChargingFilter } from "../src/blocks/charging-filter-bar.js";
 import { chargingCard } from "../src/blocks/motorway-layers.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import type { PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
 import { CHARGING_SITES_MAX, chargingGapHtml, longestGapOf } from "../src/blocks/motorway-charging-gap.js";
 import { jamHtml } from "../src/blocks/motorway-jam.js";
