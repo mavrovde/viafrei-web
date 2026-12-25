@@ -70,7 +70,8 @@
       "ends": "termina {rel}",
       "unknown": "período não comunicado",
       "whole": "Obras no seu conjunto: {span}",
-      "phaseEnded": "esta fase terminou"
+      "phaseEnded": "esta fase terminou",
+      "phaseNextUnread": "fim desta fase atingido, a seguinte ainda não foi lida"
     },
     "impact": {
       "full_closure": "Corte total",
@@ -154,6 +155,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "sem sentido indicado",
       "nextClosure": "Próximo corte total programado: {where}, a partir de {t}",
+      "counted": "Contados, em vigor e programados: {counts}",
       "jamTotalsHead": "Tempo perdido por sentido",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -260,6 +262,7 @@
       },
       "svgTitle": "Semáforo: {lamp}",
       "green": "Segundo as nossas fontes (dados das {t}), nada comunicado — sem garantia de estrada livre.",
+      "greenListed": "Segundo as nossas fontes (dados das {t}), nada em vigor comunicado — sem garantia de estrada livre.",
       "scope": {
         "road": "Para toda a {road}.",
         "choice": "Para a sua seleção na {road}.",
@@ -1269,7 +1272,17 @@
       "direction": "direção {d}",
       "stale": "dados de {year}, com mais de um ano",
       "yearly": "segundo a estatística anual de {year}",
-      "notice": "Nota de utilização (§ 23 Abs. 1c StVO): quem conduz um veículo não pode, durante a condução, operar nem utilizar qualquer dispositivo técnico ou função de aplicação que indique ou perturbe controlos de trânsito. Isto aplica-se também ao smartphone de um passageiro, se o condutor dele beneficiar (OLG Karlsruhe). As infrações custam 75 € e um ponto em Flensburg. Estas informações destinam-se apenas ao planeamento antes de iniciar a viagem ou durante uma paragem. As localizações provêm de fontes oficiais e abertas e podem estar incompletas ou desatualizadas; controlos móveis são possíveis a qualquer momento e em qualquer lugar. Respeite sempre o limite de velocidade em vigor. Não constitui aconselhamento jurídico."
+      "notice": "Nota de utilização (§ 23 Abs. 1c StVO): quem conduz um veículo não pode, durante a condução, operar nem utilizar qualquer dispositivo técnico ou função de aplicação que indique ou perturbe controlos de trânsito. Isto aplica-se também ao smartphone de um passageiro, se o condutor dele beneficiar (OLG Karlsruhe). As infrações custam 75 € e um ponto em Flensburg. Estas informações destinam-se apenas ao planeamento antes de iniciar a viagem ou durante uma paragem. As localizações provêm de fontes oficiais e abertas e podem estar incompletas ou desatualizadas; controlos móveis são possíveis a qualquer momento e em qualquer lugar. Respeite sempre o limite de velocidade em vigor. Não constitui aconselhamento jurídico.",
+      "counts": {
+        "checks": "controlos",
+        "vehicles": "veículos medidos",
+        "violations": "infrações",
+        "cases": "processos"
+      },
+      "reason": "Motivo indicado pela cidade",
+      "past": "As entradas com números são locais onde a cidade mediu no período indicado; isso não significa que esteja lá agora um radar.",
+      "page": "Página da cidade",
+      "office": "Informações da cidade"
     },
     "zone": {
       "head": "Zona de emissões reduzidas",
@@ -1635,7 +1648,9 @@
             "free": "livre",
             "occupied": "ocupado"
           },
-          "onSite": "aplica-se a sinalização no local"
+          "onSite": "aplica-se a sinalização no local",
+          "length": "{m} m de comprimento",
+          "emissionFree": "apenas para veículos sem emissões"
         },
         "entrance": {
           "sign": {
@@ -1658,7 +1673,8 @@
           "cycle_route": "Troços de percursos cicláveis",
           "cycle_junction": "Nós da rede ciclável",
           "cycle_path": "Troços de ciclovias"
-        }
+        },
+        "noPicture": "Aqui indica-se apenas onde estão as câmaras: a ViaFrei não tem imagens delas."
       },
       "coaches": {
         "title": "Autocarros de longo curso e comboios de operadores privados nas proximidades",

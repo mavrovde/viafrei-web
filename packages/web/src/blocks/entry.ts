@@ -28,10 +28,12 @@ export type Situation = {
   readonly direction: "north" | "east" | "south" | "west" | "both" | "unknown";
   readonly directionText: string | null;
   readonly location: { readonly lat: number; readonly lon: number } | null;
+  /** Set by the page on an item the API calls planned: its time is said, never that it is in force. */
+  readonly planOnly?: boolean;
   /** The whole work's start and end. */
   readonly validity: { readonly from: string; readonly until: string | null };
-  /** The start and end of the phase whose words the row shows, of a work with several (viafrei-api#553); absent or null without one: read by `phaseOf` alone. */
-  readonly phase?: { readonly from?: string | null; readonly until?: string | null } | null;
+  /** API 2.26.0: the phase whose words the row shows, of works told in phases (viafrei-api#553); absent for works told as a whole: read by `phaseOf` alone. */
+  readonly wordsPhase?: { readonly from: string | null; readonly until: string | null; readonly state: string } | null;
   readonly lanes: { readonly closed: number | null; readonly total: number | null } | null;
   readonly delayMin: number | null;
   /** The publisher's title, or ViaFrei's own word for the kind (`headlineBy`); empty when the licence allows neither. */
@@ -266,17 +268,105 @@ export function relativeHint(lang: Lang, d: Date, now: Date): string {
   return f.format(Math.round(s / 86400), "day");
 }
 
-/** The own time of the phase whose words a row shows (viafrei-api#553); null where the answer states none, so the row reads as before. */
-export function phaseOf(s: { readonly phase?: unknown }): { readonly from: Date; readonly until: Date | null } | null {
-  const p = typeof s.phase === "object" && s.phase !== null ? (s.phase as Readonly<Record<string, unknown>>) : {};
+/** The own time of the phase whose words a row shows (viafrei-api#553); null where the answer states none, so the row reads as before. A start or an end the publisher leaves open is null. */
+export function phaseOf(s: { readonly wordsPhase?: unknown }): { readonly from: Date | null; readonly until: Date | null } | null {
+  const p = typeof s.wordsPhase === "object" && s.wordsPhase !== null ? (s.wordsPhase as Readonly<Record<string, unknown>>) : {};
   const at = (v: unknown): Date | null => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? new Date(v) : null);
   const from = at(p["from"]);
-  return from === null ? null : { from, until: at(p["until"]) };
+  const until = at(p["until"]);
+  return from === null && until === null ? null : { from, until };
 }
 
-/** A window with its weekdays: from its start to its end, or that no end is reported. */
-function spanText(lang: Lang, from: number, until: number | null, now: Date): string {
+/**
+ * How the phase of a row's words stands at `now`; null for works told as a whole. The API's answer is kept for minutes and
+ * its `state` with it, so the clock may put a phase in force that was read as still to come, but never takes one out that
+ * was read as in force: at its end the next phase may start that minute, and only the next reading knows it (`reached`).
+ * Such a phase stands until the whole works end or the API says it has ended.
+ */
+export function phaseNow(s: { readonly wordsPhase?: unknown; readonly validity?: unknown }, now: Date): "not_begun" | "in_force" | "reached" | "ended" | null {
+  const phase = phaseOf(s);
+  if (phase === null) return null;
+  const t = now.getTime();
+  const { state } = s.wordsPhase as { readonly state?: unknown };
+  const works = Date.parse(String((s.validity as { readonly until?: unknown } | null | undefined)?.until));
+  const over = phase.until !== null && phase.until.getTime() <= t;
+  if (works <= t) return "ended";
+  if (state === "in_force") return over ? "reached" : "in_force";
+  if (over) return "ended";
+  if (phase.from !== null && phase.from.getTime() > t) return "not_begun";
+  return state === "ended" && phase.until === null ? "ended" : "in_force";
+}
+
+/** A closure (or any other row) as far as its time goes. */
+export type RowNow = "to_come" | "in_force" | "over";
+type Timed = { readonly wordsPhase?: unknown; readonly validity?: unknown };
+
+/**
+ * THE one rule of what is in force at `now`, for a row with a phase and for one told as a whole: every list, lamp, count,
+ * heading and map mark asks it. A phase by `phaseNow` (one whose end is reached with the next not read still stands); a
+ * row without one by its own start and end, an instant it does not state deciding nothing.
+ */
+export function rowNow(s: Timed, now: Date): RowNow {
+  const phase = phaseNow(s, now);
+  if (phase !== null) return phase === "not_begun" ? "to_come" : phase === "ended" ? "over" : "in_force";
+  const v = (s.validity ?? {}) as { readonly from?: unknown; readonly until?: unknown };
+  if (Date.parse(String(v.from)) > now.getTime()) return "to_come";
+  return Date.parse(String(v.until)) <= now.getTime() ? "over" : "in_force";
+}
+
+type LampRow = Timed & { readonly kind?: unknown; readonly road?: unknown; readonly blocked?: unknown; readonly closureScope?: unknown; /** The operator's own list a row is from: only its rows carry one. */ readonly autobahnList?: unknown; /** Set by the page on a planned closure of the road's status that has begun since the read. */ readonly announced?: unknown };
+
+/** Whether the row closes the carriageway or the whole road: what the red lamp stands for. */
+const closesRoad = (s: LampRow): boolean => s.blocked === true && s.closureScope !== "ramp";
+
+/** Whether a closure in force at `now` was still to come when the answer was written (`readAt`), so that its lamp and counts do not hold it. */
+function begunSince(s: LampRow, readAt: Date, now: Date): boolean {
+  if (!closesRoad(s) || rowNow(s, now) !== "in_force") return false;
+  if (s.announced === true) return true;
+  return phaseOf(s) === null ? rowNow(s, readAt) === "to_come" : (s.wordsPhase as { readonly state?: unknown }).state === "not_begun" && phaseOf(s)?.from !== null;
+}
+
+type Counted = Readonly<Record<string, unknown>>;
+const moreClosures = (c: Counted, n: number): Counted => (n > 0 && typeof c["closures"] === "number" ? { ...c, closures: c["closures"] + n } : c);
+
+/**
+ * An answer with `lamp`, `lampReasons` and `situations` as it stands at `now`. The answer is kept for minutes, while the
+ * page is written at every request: a closure that has begun since the answer was written (`readAt`), by its phase or by
+ * its own start, turns the lamp red here, counted as a full closure, without waiting for the next read. The road
+ * operator's counts (`roadWide`, a Land's `roads`) leave out its announced closures, so one begun since joins them; a
+ * phase's works have begun before and are not counted twice. Everything else, and an answer without such a closure, is the
+ * answer itself: the rows' own times are judged by the clock where they are written.
+ */
+export function lampedNow<T>(data: T, now: Date, readAt: Date): T {
+  if (typeof data !== "object" || data === null) return data;
+  const d = data as Readonly<Record<string, unknown>>;
+  if (!Array.isArray(d["situations"]) || !Array.isArray(d["lampReasons"])) return data;
+  const begun = (d["situations"] as readonly (LampRow | null)[]).filter((s): s is LampRow => s !== null && begunSince(s, readAt, now));
+  if (begun.length === 0) return data;
+  const reasons = d["lampReasons"] as readonly { readonly reason: string; readonly lamp: string; readonly count: number }[];
+  const counted = reasons.filter((r) => r.reason === "road_closed").reduce((n, r) => n + r.count, 0);
+  const uncounted = begun.filter((s) => s.kind === "closure" && (s.announced === true || (typeof s.autobahnList === "string" && phaseOf(s) === null)));
+  const wide = d["roadWide"], roads = d["roads"];
+  return {
+    ...data, lamp: "red", lampReason: "road_closed", lampReasons: [{ reason: "road_closed", lamp: "red", count: counted + begun.length }, ...reasons.filter((r) => r.reason !== "road_closed")],
+    ...(typeof wide === "object" && wide !== null ? { roadWide: moreClosures(wide as Counted, uncounted.length) } : {}),
+    ...(Array.isArray(roads) ? { roads: (roads as readonly Counted[]).map((r) => moreClosures(r, uncounted.filter((s) => s.road === r["road"]).length)) } : {}),
+  };
+}
+
+/** Whether the row is a closure of the carriageway or of the whole road that is not in force at `now`: it has not begun, or is over. */
+export const closureIdle = (s: unknown, now: Date): boolean => typeof s === "object" && s !== null && closesRoad(s) && rowNow(s, now) !== "in_force";
+
+/** The green lamp's line: that nothing is reported, or, over a list with a closure that is not in force, that nothing in force is. */
+export function greenText(lang: Lang, situations: unknown, now: Date): string {
+  const c = BLOCKS_COPY[lang].mw.ampel;
+  return Array.isArray(situations) && situations.some((s) => closureIdle(s, now)) ? c.greenListed : c.green;
+}
+
+/** A window with its weekdays: from its start to its end, or that no end is reported; its end alone where no start is stated. */
+function spanText(lang: Lang, from: number | null, until: number | null, now: Date): string {
   const c = BLOCKS_COPY[lang].entries.when;
+  if (from === null) return until === null ? c.unknown : fill(c.until, { b: weekdayWhen(lang, new Date(until), now) });
   const a = weekdayWhen(lang, new Date(from), now);
   return until === null || !Number.isFinite(until) ? `${fill(c.from, { a })}, ${c.noEnd}` : fill(c.span, { a, b: weekdayWhen(lang, new Date(until), now) });
 }
@@ -285,31 +375,33 @@ function spanText(lang: Lang, from: number, until: number | null, now: Date): st
  * Line 3: when — the window with weekdays, "in force now" or the relative start. A row that shows the words of one phase
  * of a work says that phase's time first, whether it runs, has yet to begin or has ended, then the whole work's as such.
  */
-export function whenText(lang: Lang, s: Situation, now: Date): string {
+export function whenText(lang: Lang, s: Pick<Situation, "validity" | "wordsPhase" | "planOnly">, now: Date): string {
   const c = BLOCKS_COPY[lang].entries.when;
   const phase = phaseOf(s);
   const all = { from: Date.parse(s.validity.from), until: s.validity.until === null ? null : Date.parse(s.validity.until) };
   if (phase !== null) {
-    const p = { from: phase.from.getTime(), until: phase.until?.getTime() ?? null };
+    const p = { from: phase.from?.getTime() ?? null, until: phase.until?.getTime() ?? null };
     if (p.from !== all.from || p.until !== all.until) {
-      const ended = p.until !== null && p.until <= now.getTime() ? ` · ${c.phaseEnded}` : "";
+      const stands = phaseNow(s, now);
+      const ended = stands === "ended" ? ` · ${c.phaseEnded}` : stands === "reached" ? ` · ${c.phaseNextUnread}` : "";
       const whole = Number.isFinite(all.from) ? ` · ${fill(c.whole, { span: spanText(lang, all.from, all.until, now) })}` : "";
-      return `${windowText(lang, p.from, p.until, now)}${ended}${whole}`;
+      return `${ended === "" ? windowText(lang, p.from, p.until, now) : spanText(lang, p.from, p.until, now)}${ended}${whole}`;
     }
   }
+  if (s.planOnly === true && rowNow(s, now) === "in_force" && Number.isFinite(all.from)) return spanText(lang, all.from, all.until, now);
   return Number.isFinite(all.from) ? windowText(lang, all.from, all.until, now) : c.unknown;
 }
 
 /** A window and how it lies to now. */
-function windowText(lang: Lang, from: number, until: number | null, now: Date): string {
+function windowText(lang: Lang, from: number | null, until: number | null, now: Date): string {
   const c = BLOCKS_COPY[lang].entries.when;
   const span = spanText(lang, from, until, now);
-  const running = from <= now.getTime() && (until === null || until > now.getTime());
+  const running = (from === null || from <= now.getTime()) && (until === null || until > now.getTime());
   const hint = running
     ? until === null
       ? c.running
       : `${c.running}, ${fill(c.ends, { rel: relativeHint(lang, new Date(until), now) })}`
-    : from > now.getTime()
+    : from !== null && from > now.getTime()
       ? fill(c.starts, { rel: relativeHint(lang, new Date(from), now) })
       : "";
   return [span, hint].filter((x) => x !== "").join(" · ");

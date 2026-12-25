@@ -70,7 +70,8 @@
       "ends": "eindigt {rel}",
       "unknown": "periode niet gemeld",
       "whole": "Werkzaamheden in totaal: {span}",
-      "phaseEnded": "deze fase is afgelopen"
+      "phaseEnded": "deze fase is afgelopen",
+      "phaseNextUnread": "einde van deze fase bereikt, de volgende is nog niet gelezen"
     },
     "impact": {
       "full_closure": "Volledige afsluiting",
@@ -154,6 +155,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "geen richting opgegeven",
       "nextClosure": "Volgende geplande volledige afsluiting: {where}, vanaf {t}",
+      "counted": "Geteld, van kracht en gepland: {counts}",
       "jamTotalsHead": "Vertraging per richting",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -260,6 +262,7 @@
       },
       "svgTitle": "Verkeerslicht: {lamp}",
       "green": "Volgens onze bronnen (stand {t}) niets gemeld — geen garantie voor een vrije weg.",
+      "greenListed": "Volgens onze bronnen (stand {t}) niets van kracht gemeld — geen garantie voor een vrije weg.",
       "scope": {
         "road": "Voor de hele {road}.",
         "choice": "Voor je keuze op de {road}.",
@@ -1268,7 +1271,17 @@
       "direction": "richting {d}",
       "stale": "gegevens uit {year}, ouder dan een jaar",
       "yearly": "volgens de jaarstatistiek van {year}",
-      "notice": "Gebruiksinstructie (§ 23 Abs. 1c StVO): wie een voertuig bestuurt, mag tijdens het rijden geen technisch apparaat en geen app-functie bedienen of gebruiken die verkeerscontroles weergeeft of verstoort. Dit geldt ook voor de smartphone van een passagier als de bestuurder daarvan profiteert (OLG Karlsruhe). Overtredingen kosten 75 € en één punt in Flensburg. Deze gegevens zijn uitsluitend bedoeld voor planning vóór vertrek of tijdens een stop. De locaties komen uit officiële en open bronnen en kunnen onvolledig of verouderd zijn; mobiele controles zijn altijd en overal mogelijk. Houd u altijd aan de geldende maximumsnelheid. Geen juridisch advies."
+      "notice": "Gebruiksinstructie (§ 23 Abs. 1c StVO): wie een voertuig bestuurt, mag tijdens het rijden geen technisch apparaat en geen app-functie bedienen of gebruiken die verkeerscontroles weergeeft of verstoort. Dit geldt ook voor de smartphone van een passagier als de bestuurder daarvan profiteert (OLG Karlsruhe). Overtredingen kosten 75 € en één punt in Flensburg. Deze gegevens zijn uitsluitend bedoeld voor planning vóór vertrek of tijdens een stop. De locaties komen uit officiële en open bronnen en kunnen onvolledig of verouderd zijn; mobiele controles zijn altijd en overal mogelijk. Houd u altijd aan de geldende maximumsnelheid. Geen juridisch advies.",
+      "counts": {
+        "checks": "controles",
+        "vehicles": "gemeten voertuigen",
+        "violations": "overtredingen",
+        "cases": "zaken"
+      },
+      "reason": "Reden volgens de stad",
+      "past": "Vermeldingen met cijfers zijn plaatsen waar de stad in de genoemde periode heeft gemeten; dat betekent niet dat er nu een flitser staat.",
+      "page": "Pagina van de stad",
+      "office": "Informatie bij de stad"
     },
     "zone": {
       "head": "Milieuzone",
@@ -1634,7 +1647,9 @@
             "free": "vrij",
             "occupied": "bezet"
           },
-          "onSite": "de bebording ter plaatse geldt"
+          "onSite": "de bebording ter plaatse geldt",
+          "length": "{m} m lang",
+          "emissionFree": "alleen voor emissievrije voertuigen"
         },
         "entrance": {
           "sign": {
@@ -1657,7 +1672,8 @@
           "cycle_route": "Delen van fietsroutes",
           "cycle_junction": "Knooppunten in het fietsnetwerk",
           "cycle_path": "Delen van fietspaden"
-        }
+        },
+        "noPicture": "Hier staat alleen waar de camera’s zijn: ViaFrei heeft er geen beelden van."
       },
       "coaches": {
         "title": "Langeafstandsbussen en particuliere treinen in de buurt",

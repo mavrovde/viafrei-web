@@ -70,7 +70,8 @@
       "ends": "ends {rel}",
       "unknown": "time not reported",
       "whole": "Works as a whole: {span}",
-      "phaseEnded": "this phase has ended"
+      "phaseEnded": "this phase has ended",
+      "phaseNextUnread": "end of this phase reached, the next one has not been read yet"
     },
     "impact": {
       "full_closure": "Full closure",
@@ -154,6 +155,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "no direction given",
       "nextClosure": "Next planned full closure: {where}, from {t}",
+      "counted": "Counted, in force and planned: {counts}",
       "jamTotalsHead": "Delay per direction",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -260,6 +262,7 @@
       },
       "svgTitle": "Traffic light: {lamp}",
       "green": "Nothing reported by our sources (as of {t}) — no guarantee of a clear road.",
+      "greenListed": "Nothing in force reported by our sources (as of {t}) — no guarantee of a clear road.",
       "scope": {
         "road": "For the whole {road}.",
         "choice": "For your choice on the {road}.",
@@ -1268,7 +1271,17 @@
       "direction": "direction {d}",
       "stale": "data from {year}, over a year old",
       "yearly": "according to the yearly statistics for {year}",
-      "notice": "Note on use (§ 23 Abs. 1c StVO): a person driving a vehicle may not, while driving, operate or use any technical device or app function that shows or disrupts traffic enforcement. This also applies to a passenger's smartphone if the driver benefits from it (OLG Karlsruhe). A violation costs €75 and one point in Flensburg. This information is meant only for planning before setting off or during a stop. The locations come from official and open sources and may be incomplete or out of date; mobile checks are possible at any time and anywhere. Always keep to the speed limit in force. Not legal advice."
+      "notice": "Note on use (§ 23 Abs. 1c StVO): a person driving a vehicle may not, while driving, operate or use any technical device or app function that shows or disrupts traffic enforcement. This also applies to a passenger's smartphone if the driver benefits from it (OLG Karlsruhe). A violation costs €75 and one point in Flensburg. This information is meant only for planning before setting off or during a stop. The locations come from official and open sources and may be incomplete or out of date; mobile checks are possible at any time and anywhere. Always keep to the speed limit in force. Not legal advice.",
+      "counts": {
+        "checks": "checks",
+        "vehicles": "vehicles measured",
+        "violations": "violations",
+        "cases": "cases"
+      },
+      "reason": "The town's reason",
+      "past": "Entries with figures are places where the town measured in the period named; that does not mean a camera stands there now.",
+      "page": "The town's page",
+      "office": "The town's office for questions"
     },
     "zone": {
       "head": "Low-emission zone",
@@ -1634,7 +1647,9 @@
             "free": "free",
             "occupied": "occupied"
           },
-          "onSite": "the signs on site apply"
+          "onSite": "the signs on site apply",
+          "length": "{m} m long",
+          "emissionFree": "only for zero-emission vehicles"
         },
         "entrance": {
           "sign": {
@@ -1657,7 +1672,8 @@
           "cycle_route": "Sections of cycle routes",
           "cycle_junction": "Cycle network junctions",
           "cycle_path": "Sections of cycle paths"
-        }
+        },
+        "noPicture": "This only says where the cameras are: ViaFrei holds no pictures from them."
       },
       "coaches": {
         "title": "Long-distance coaches and privately run trains nearby",

@@ -138,6 +138,15 @@ export function lacksSources(r: BlockRead): boolean {
  */
 export const leavesOut = (r: BlockRead): boolean => partials(r).length > 0 || listOf(r.meta.warnings).some((w) => isObj(w) && w["code"] === "withheld");
 
+/**
+ * The instant the API read what the answer says: its body may be written minutes later over a read it keeps. An entry of
+ * `meta.freshness` states it as its data's instant plus that data's age at the read; without one, when it was written.
+ */
+export function readAt(r: BlockRead): Date {
+  const reads = (r.meta.freshness ?? []).map((f) => Date.parse(f.dataAsOf ?? "") + (f.ageS ?? Number.NaN) * 1000).filter((t) => !Number.isNaN(t));
+  return new Date(Math.min(Date.parse(r.meta.generatedAt), ...reads));
+}
+
 /** The instant the page is written at: the answer's own time plus how long the cache held it. */
 export const atOf = (r: BlockRead): Date => new Date(Date.parse(r.meta.generatedAt) + r.heldMs);
 

@@ -29,7 +29,7 @@ import { entryLinkHtml, withEntryLink } from "../site/source-entry.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { directionHtml, familiesOfSituation, ownHeadline, phaseOf, publishedHeadline, titleHtml, whereHtml, type Situation } from "./entry.js";
+import { closureIdle, directionHtml, familiesOfSituation, ownHeadline, phaseOf, publishedHeadline, titleHtml, whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
 import { pathsOf } from "./live-map.js";
 import { alteredLineOf, creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
@@ -46,7 +46,7 @@ export type RoadJunction = { readonly id: string; readonly number: string | null
 /** A report of the conditions, with the card it is listed in (`closures`, `jams`, `roadworks`, `warnings`) and its row's anchor. */
 export type PlacedReport = { readonly s: Situation & { readonly kind: string }; readonly card: "closures" | "jams" | "roadworks" | "warnings"; readonly anchor: string };
 /** A planned full closure of the coming days (`roadStatus`, status planned). */
-export type PlannedItem = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly phase?: Situation["phase"] };
+export type PlannedItem = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly wordsPhase?: Situation["wordsPhase"] };
 
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const svgName = (n: string): string => `<tspan translate="no">${esc(n)}</tspan>`;
@@ -729,22 +729,23 @@ function liveExamples(lang: Lang, i: AskInput, now: Date): QA[] {
     const delay = jam.s.delayMin !== null && jam.s.delayMin >= 1 ? " " + esc(fill(c.delay, { m: jam.s.delayMin })) : "";
     out.push({ q: fillHtml(c.qJams, { road }), a: where === "" ? fillHtml(withoutExample(c.aJams), {}, { jams: plural(lang, n.jams, i.counts.jams), t }) : fillHtml(c.aJams, { where: where + delay }, { jams: plural(lang, n.jams, i.counts.jams), t }), by: autobahn });
   }
-  const closures = i.reports.filter((r) => r.card === "closures");
+  // the example of "is it closed now" is one that is closed now
+  const closures = i.reports.filter((r) => r.card === "closures" && !closureIdle(r.s, now));
   const closure = closures.find((r) => r.s.kind === "closure") ?? closures[0];
-  if (i.counts.closures > 0 && closure !== undefined) {
-    const where = exampleWhere(lang, closure.s);
+  if (i.counts.closures > 0 && i.reports.some((r) => r.card === "closures")) {
+    const where = closure === undefined ? "" : exampleWhere(lang, closure.s);
     out.push({ q: fillHtml(c.qClosures, { road }), a: where === "" ? fillHtml(withoutExample(c.aClosures), {}, { closures: plural(lang, n.closures, i.counts.closures), t }) : fillHtml(c.aClosures, { where }, { closures: plural(lang, n.closures, i.counts.closures), t }), by: autobahn });
   }
   return out;
 }
 
 /** What a planned closure states that its entry reads (`roadStatus.items`, the Q&A's `planned`). */
-export type PlannedTitled = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to?: string | null; readonly lat?: number | null; readonly lon?: number | null; readonly phase?: Situation["phase"] };
+export type PlannedTitled = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to?: string | null; readonly lat?: number | null; readonly lon?: number | null; readonly wordsPhase?: Situation["wordsPhase"]; readonly windowStarts?: readonly (string | null)[]; readonly windowEnds?: readonly (string | null)[] };
 
 /**
  * A planned closure as the situation an entry is written from (prod 0.11.7, #1061: "a planned closure is an entry"): its
  * stretch read from the publisher's title ("A7 | AS X - AS Y"), its direction from the subtitle ("Flensburg -> Füssen"),
- * its window from its start and end. The title itself is not printed: its words are German, and the entry says them in
+ * its window from its next validity window (night works hold the whole works' start), else its start and end. The title itself is not printed: its words are German, and the entry says them in
  * the page's own words.
  */
 export function plannedSituation(x: PlannedTitled, i: number): Situation {
@@ -761,8 +762,8 @@ export function plannedSituation(x: PlannedTitled, i: number): Situation {
     direction: "unknown",
     directionText: toward === null || toward === "" ? null : toward,
     location: typeof x.lat === "number" && typeof x.lon === "number" ? { lat: x.lat, lon: x.lon } : null,
-    validity: { from: x.from ?? "", until: x.to ?? null },
-    ...(x.phase === undefined ? {} : { phase: x.phase }),
+    validity: typeof x.windowStarts?.[0] === "string" ? { from: x.windowStarts[0], until: x.windowEnds?.[0] ?? null } : { from: x.from ?? "", until: x.to ?? null },
+    ...(x.wordsPhase === undefined ? {} : { wordsPhase: x.wordsPhase }),
     lanes: null,
     delayMin: null,
     headline: title,
@@ -788,7 +789,8 @@ function plannedExample(lang: Lang, i: AskInput, now: Date): QA[] {
   const lead = p.title === null || p.title.trim() === "" ? esc(BLOCKS_COPY[lang].mw.kind.closure) : nameHtml(p.title);
   const what =
     ps.position?.junctionFrom == null ? ((p.subtitle ?? "") === "" ? lead : `${lead} · ${nameHtml(p.subtitle ?? "")}`) : [whereHtml(lang, ps), directionHtml(lang, ps)].filter((x) => x !== "").join(" · ");
-  const begins = phaseOf(p)?.from ?? (p.from === null ? null : new Date(p.from));
+  const phase = phaseOf(p);
+  const begins = phase === null ? (p.from === null ? null : new Date(p.from)) : phase.from;
   const s = begins === null ? t : berlinWhen(lang, begins, now);
   return [{ q: fillHtml(c.qPlanned, { road: nameHtml(i.road) }, { d: PLANNED_DAYS }), a: fillHtml(c.aPlanned, { where: what }, { planned: plural(lang, c.plannedN, i.planned.length), s, t }), by: sourceOf(i.cond, "autobahn") }];
 }

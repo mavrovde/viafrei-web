@@ -50,7 +50,7 @@ describe("the head line under 'reported now'", () => {
   it("states the road-wide counts with their sign, the counts per direction and the jams' delay per direction when the read holds every report", () => {
     const d = conditions(whole, { closures: 1, jams: 3, warnings: 0, roadworks: 1 });
     const html = liveHeadLine("de", d, read(d), NOW);
-    expect(text(first(html, ".motorway__counts strong")!)).toBe("1 Sperrung · 3 Staus · 1 Baustelle");
+    expect(text(first(html, ".motorway__counts strong")!)).toBe("Gezählt, in Kraft und geplant: 1 Sperrung · 3 Staus · 1 Baustelle");
     expect(all(html, ".motorway__counts .fresh")).toHaveLength(1);
     const dirs = dirRows(html);
     expect(dirs).toEqual(["Hamburg: 0 Sperrungen · 2 Staus · 1 Baustelle", "Kassel: 1 Sperrung · 1 Stau · 0 Baustellen"]);
@@ -61,14 +61,14 @@ describe("the head line under 'reported now'", () => {
   it("says the same in English", () => {
     const d = conditions(whole, { closures: 1, jams: 3, warnings: 0, roadworks: 1 });
     const html = liveHeadLine("en", d, read(d), NOW);
-    expect(text(first(html, ".motorway__counts strong")!)).toBe("1 closure · 3 jams · 1 roadworks");
+    expect(text(first(html, ".motorway__counts strong")!)).toBe("Counted, in force and planned: 1 closure · 3 jams · 1 roadworks");
     expect(dirRows(html)).toEqual(["Hamburg: 0 closures · 2 jams · 1 roadworks", "Kassel: 1 closure · 1 jam · 0 roadworks"]);
   });
 
   it("splits nothing when the read holds only part of the reports the counts count: a split of a part would be a guess", () => {
     const d = conditions(whole, { closures: 4, jams: 9, warnings: 0, roadworks: 30 });
     const html = liveHeadLine("de", d, read(d), NOW);
-    expect(text(first(html, ".motorway__counts strong")!)).toBe("4 Sperrungen · 9 Staus · 30 Baustellen");
+    expect(text(first(html, ".motorway__counts strong")!)).toBe("Gezählt, in Kraft und geplant: 4 Sperrungen · 9 Staus · 30 Baustellen");
     expect(all(html, "ul.motorway__dirs")).toHaveLength(0);
   });
 
@@ -82,7 +82,7 @@ describe("the head line under 'reported now'", () => {
 
   it("says the warnings only when there are some", () => {
     const d = conditions([sit("hazard", null)], { closures: 0, jams: 0, warnings: 1, roadworks: 0 });
-    expect(text(first(liveHeadLine("de", d, read(d), NOW), ".motorway__counts strong")!)).toBe("0 Sperrungen · 0 Staus · 1 Warnmeldung · 0 Baustellen");
+    expect(text(first(liveHeadLine("de", d, read(d), NOW), ".motorway__counts strong")!)).toBe("Gezählt, in Kraft und geplant: 0 Sperrungen · 0 Staus · 1 Warnmeldung · 0 Baustellen");
   });
 
   it("names the next planned full closure that has not begun, by its stretch and direction (#449), never one already running", () => {

@@ -74,7 +74,8 @@
       "ends": "končí {rel}",
       "unknown": "doba neuvedena",
       "whole": "Práce celkem: {span}",
-      "phaseEnded": "tato etapa skončila"
+      "phaseEnded": "tato etapa skončila",
+      "phaseNextUnread": "konec této etapy nastal, další ještě nebyla načtena"
     },
     "impact": {
       "full_closure": "Úplná uzavírka",
@@ -158,6 +159,7 @@
       "direction": "směr {dir}: {counts}",
       "noDirection": "bez uvedeného směru",
       "nextClosure": "Nejbližší plánovaná úplná uzavírka: {where}, od {t}",
+      "counted": "Započteno, platné i plánované: {counts}",
       "jamTotalsHead": "Zdržení podle směru",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -271,6 +273,7 @@
       },
       "svgTitle": "Semafor: {lamp}",
       "green": "Podle našich zdrojů (stav {t}) nic hlášeno — to není záruka volné cesty.",
+      "greenListed": "Podle našich zdrojů (stav {t}) není hlášeno nic platného — to není záruka volné cesty.",
       "scope": {
         "road": "Pro celou {road}.",
         "choice": "Pro váš výběr na {road}.",
@@ -1320,7 +1323,17 @@
       "direction": "směr {d}",
       "stale": "údaje z roku {year}, starší než rok",
       "yearly": "podle roční statistiky za rok {year}",
-      "notice": "Upozornění k použití (§ 23 Abs. 1c StVO): kdo řídí vozidlo, nesmí během jízdy obsluhovat ani používat žádné technické zařízení ani funkci aplikace, která zobrazuje nebo ruší dopravní kontroly. To platí i pro chytrý telefon spolujezdce, pokud z něj řidič těží (OLG Karlsruhe). Přestupek stojí 75 € a jeden bod ve Flensburgu. Tyto údaje slouží pouze k plánování před jízdou nebo během zastávky. Místa pocházejí z úředních a otevřených zdrojů a mohou být neúplná nebo zastaralá; mobilní kontroly jsou možné kdykoli a kdekoli. Vždy dodržujte platnou nejvyšší povolenou rychlost. Nejde o právní poradenství."
+      "notice": "Upozornění k použití (§ 23 Abs. 1c StVO): kdo řídí vozidlo, nesmí během jízdy obsluhovat ani používat žádné technické zařízení ani funkci aplikace, která zobrazuje nebo ruší dopravní kontroly. To platí i pro chytrý telefon spolujezdce, pokud z něj řidič těží (OLG Karlsruhe). Přestupek stojí 75 € a jeden bod ve Flensburgu. Tyto údaje slouží pouze k plánování před jízdou nebo během zastávky. Místa pocházejí z úředních a otevřených zdrojů a mohou být neúplná nebo zastaralá; mobilní kontroly jsou možné kdykoli a kdekoli. Vždy dodržujte platnou nejvyšší povolenou rychlost. Nejde o právní poradenství.",
+      "counts": {
+        "checks": "kontroly",
+        "vehicles": "změřená vozidla",
+        "violations": "přestupky",
+        "cases": "případy"
+      },
+      "reason": "Důvod podle města",
+      "past": "Záznamy s čísly jsou místa, kde město v uvedeném období měřilo; neznamená to, že tam nyní stojí radar.",
+      "page": "Stránka města",
+      "office": "Informace města"
     },
     "zone": {
       "head": "Nízkoemisní zóna",
@@ -1703,7 +1716,9 @@
             "free": "volno",
             "occupied": "obsazeno"
           },
-          "onSite": "platí značky na místě"
+          "onSite": "platí značky na místě",
+          "length": "délka {m} m",
+          "emissionFree": "jen pro bezemisní vozidla"
         },
         "entrance": {
           "sign": {
@@ -1726,7 +1741,8 @@
           "cycle_route": "Úseky cyklotras",
           "cycle_junction": "Uzlové body cyklistické sítě",
           "cycle_path": "Úseky cyklostezek"
-        }
+        },
+        "noPicture": "Uvádíme jen, kde kamery jsou: ViaFrei z nich nemá žádné snímky."
       },
       "coaches": {
         "title": "Dálkové autobusy a soukromé vlaky poblíž",

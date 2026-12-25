@@ -269,10 +269,10 @@ describe("a source that did not answer: nothing is said to be absent", () => {
 
 describe("the own time of the phase whose words a row shows", () => {
   const base = { ...(exampleOf<{ data: Situation }>("getRoadSituation").data), kind: "closure", blocked: true, validity: { from: "2026-12-01T08:00:00Z", until: "2027-03-01T08:00:00Z" } } as Situation;
-  const at = (from: string, until: string | null): Situation => ({ ...base, phase: { from, until } });
+  const at = (from: string, until: string | null): Situation => ({ ...base, wordsPhase: { from, until, state: "in_force" } });
   const w = DE.entries.when;
   it("absent, null or without a start: as before", () => {
-    for (const phase of [undefined, null, {}, { from: null, until: null }, { from: "x" }]) expect(whenText("de", { ...base, ...(phase === undefined ? {} : { phase }) } as Situation, NOW)).toBe(whenText("de", base, NOW));
+    for (const wordsPhase of [undefined, null, {}, { from: null, until: null }, { from: "x" }]) expect(whenText("de", { ...base, ...(wordsPhase === undefined ? {} : { wordsPhase }) } as Situation, NOW)).toBe(whenText("de", base, NOW));
     expect(whenText("de", at("2026-12-01T08:00:00Z", "2027-03-01T08:00:00Z"), NOW)).toBe(whenText("de", base, NOW));
   });
   it("in force, yet to begin, ended: the phase's time first, the whole work's as such", () => {
@@ -281,7 +281,7 @@ describe("the own time of the phase whose words a row shows", () => {
     const next = whenText("de", at("2026-12-28T08:00:00Z", "2026-12-30T08:00:00Z"), NOW);
     expect(next).toContain("beginnt in 4 Tagen");
     expect(next).not.toContain(w.running);
-    const past = whenText("de", at("2026-12-02T08:00:00Z", "2026-12-10T08:00:00Z"), NOW);
+    const past = whenText("de", { ...at("2026-12-02T08:00:00Z", "2026-12-10T08:00:00Z"), wordsPhase: { from: "2026-12-02T08:00:00Z", until: "2026-12-10T08:00:00Z", state: "ended" } }, NOW);
     expect(past).toContain(w.phaseEnded);
     expect(past).not.toContain(w.running);
     for (const lang of LIVE_LANGS) expect(whenText(lang, at("2026-12-28T08:00:00Z", null), NOW), lang).toContain(BLOCKS_COPY[lang].entries.when.whole.replace("{span}", "").trim());
@@ -291,7 +291,7 @@ describe("the own time of the phase whose words a row shows", () => {
     expect(String(whenOfRow("de", "closures", at("2026-12-20T08:00:00Z", "2026-12-30T08:00:00Z"), NOW))).toContain("30. Dez.");
     const row = { ...at("2026-12-20T08:00:00Z", "2026-12-30T08:00:00Z"), sourceFamily: "autobahn" };
     expect(closuresOf({ situations: [row] })[0]?.until).toEqual(phaseOf(row)?.until);
-    expect(closuresOf({ situations: [{ ...row, phase: null }] })[0]?.until).toEqual(new Date("2027-03-01T08:00:00Z"));
+    expect(closuresOf({ situations: [{ ...row, wordsPhase: null }] })[0]?.until).toEqual(new Date("2027-03-01T08:00:00Z"));
     expect(fill(w.from, { a: "x" })).toBe("ab x");
   });
 });

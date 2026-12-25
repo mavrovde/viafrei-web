@@ -20,7 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { atOf, berlinWhen, lacksSources, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { wayOf } from "../home/report-text.js";
-import { familiesOfSituation, phaseOf, type Situation } from "./entry.js";
+import { familiesOfSituation, phaseNow, phaseOf, type Situation } from "./entry.js";
 import { distanceText } from "./place-fuel.js";
 import { metresBetween } from "./site-search.js";
 import type { PlacedReport } from "./motorway-sections.js";
@@ -86,11 +86,12 @@ export function whenOf(lang: Lang, card: PlacedReport["card"], from: Date, until
   return works && begun && from < until ? [raw(since(from)), raw(till(until))] : raw(till(until));
 }
 
-/** `whenOf` for a report: its phase's own time where the answer states one (its words are the phase's), and from when one that has not begun. */
+/** `whenOf` for a report: its phase's own time where the answer states one (its words are the phase's), and from when one that has not begun, a closure told as a whole too. */
 export function whenOfRow(lang: Lang, card: PlacedReport["card"], s: Situation, now: Date): Exclude<TopItem["when"], undefined> {
   const phase = phaseOf(s);
-  const { from, until } = phase ?? { from: new Date(s.validity.from), until: s.validity.until === null ? null : new Date(s.validity.until) };
-  if (phase !== null && from.getTime() > now.getTime()) return raw(esc(fill(BLOCKS_COPY[lang].entries.when.from, { a: berlinWhen(lang, from, now) })));
+  // a phase without a stated start says its end alone: the whole work's start is not its own; an end reached, with the next phase not read, is no end of the closure
+  const { from, until } = phase === null ? { from: new Date(s.validity.from), until: s.validity.until === null ? null : new Date(s.validity.until) } : { from: phase.from ?? new Date(Number.NaN), until: phaseNow(s, now) === "reached" ? null : phase.until };
+  if ((phase !== null || s.blocked) && from.getTime() > now.getTime()) return raw(esc(fill(BLOCKS_COPY[lang].entries.when.from, { a: berlinWhen(lang, from, now) })));
   return whenOf(lang, card, from, until, now);
 }
 

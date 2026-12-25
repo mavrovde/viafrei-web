@@ -221,7 +221,9 @@ export const PLACE_CARD_QUERIES: Readonly<Record<string, (at: string, place: str
  * does not offer the `NEW_PLACE_CARDS`: a test puts its own in.
  */
 const PLACE_CARD_NAMES: readonly string[] = Object.keys((SPEC.components?.schemas?.["PlaceCardsData"] as { readonly properties?: Readonly<Record<string, unknown>> } | undefined)?.properties ?? {});
-for (const name of PLACE_CARD_NAMES) if (!(NEW_PLACE_CARDS as readonly string[]).includes(name) && PLACE_CARD_QUERIES[name] === undefined) throw new Error(`api mock: no query for listPlaceCards' card ${name}`);
+/** What `PlaceCardsData` holds beside its cards: the texts of the cards in the language asked, which the site does not read. */
+const NO_CARD: ReadonlySet<string> = new Set(["cardTexts"]);
+for (const name of PLACE_CARD_NAMES) if (!NO_CARD.has(name) && !(NEW_PLACE_CARDS as readonly string[]).includes(name) && PLACE_CARD_QUERIES[name] === undefined) throw new Error(`api mock: no query for listPlaceCards' card ${name}`);
 
 export type MockReply = { readonly status: number; readonly body: unknown; readonly headers?: Readonly<Record<string, string>> };
 export type MockCall = { readonly operationId: string; readonly url: URL; readonly headers: Readonly<Record<string, string>> };

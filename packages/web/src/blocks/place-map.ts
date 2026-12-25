@@ -20,7 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { withEntryLink } from "../site/source-entry.js";
 import { berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { familiesOfSituation, whatText, type Situation } from "./entry.js";
+import { familiesOfSituation, rowNow, whatText, type Situation } from "./entry.js";
 import { contextSources, frameNum, renderContext } from "./map-context.js";
 import { creditLinesFor } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
@@ -56,9 +56,9 @@ export type PlaceMapMark = {
   readonly read: BlockRead;
 };
 
-/** A row's lamp, as the Ampel reads it: a closure, or a jam of 30 minutes or more, is red; every other row is yellow. */
-function rowLamp(s: Situation): "red" | "yellow" {
-  if (s.kind === "closure" || s.blocked) return "red";
+/** A row's lamp, as the Ampel reads it: a closure in force, or a jam of 30 minutes or more, is red; every other row is yellow. */
+function rowLamp(s: Situation, now: Date): "red" | "yellow" {
+  if ((s.kind === "closure" || s.blocked) && rowNow(s, now) === "in_force") return "red";
   if ((s.kind === "jam" || s.kind === "accident") && (s.delayMin ?? 0) >= JAM_RED_MIN) return "red";
   return "yellow";
 }
@@ -67,12 +67,12 @@ function rowLamp(s: Situation): "red" | "yellow" {
 export const svgNameHtml = (name: string): string => `<tspan translate="no">${esc(name)}</tspan>`;
 
 /** A road row's mark: its kind, and its road kept untranslated; listed in `card` (the roads card, or the motorways card's Autobahn GmbH rows). */
-export function roadMark(lang: Lang, s: Situation, anchor: string, card: "roads" | "motorways", read: BlockRead): PlaceMapMark | null {
+export function roadMark(lang: Lang, s: Situation, anchor: string, card: "roads" | "motorways", read: BlockRead, now: Date): PlaceMapMark | null {
   if (s.location === null) return null;
   const road = (s.road ?? "").trim();
   const word = whatText(lang, s);
   const roadHtml = road === "" ? "" : ` ${svgNameHtml(road)}`;
-  return { kind: "road", card, state: rowLamp(s), at: s.location, anchor, titleHtml: esc(word) + roadHtml, word, family: s.sourceFamily, also: familiesOfSituation(s).slice(1), read };
+  return { kind: "road", card, state: rowLamp(s, now), at: s.location, anchor, titleHtml: esc(word) + roadHtml, word, family: s.sourceFamily, also: familiesOfSituation(s).slice(1), read };
 }
 
 /** The order a mark is drawn and capped in (R8): a red road row, a yellow one, then every other mark. */

@@ -74,7 +74,8 @@
       "ends": "se termină {rel}",
       "unknown": "perioadă necomunicată",
       "whole": "Lucrările în ansamblu: {span}",
-      "phaseEnded": "această etapă s-a încheiat"
+      "phaseEnded": "această etapă s-a încheiat",
+      "phaseNextUnread": "sfârșitul acestei etape a fost atins, următoarea nu a fost încă citită"
     },
     "impact": {
       "full_closure": "Închidere totală",
@@ -158,6 +159,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "fără direcție indicată",
       "nextClosure": "Următoarea închidere completă planificată: {where}, de la {t}",
+      "counted": "Numărate, în vigoare și planificate: {counts}",
       "jamTotalsHead": "Întârziere pe direcții",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -270,6 +272,7 @@
       },
       "svgTitle": "Semafor: {lamp}",
       "green": "Conform surselor noastre (la {t}) nu este semnalat nimic — nu este o garanție că drumul este liber.",
+      "greenListed": "Conform surselor noastre (la {t}) nu este semnalat nimic în vigoare — nu este o garanție că drumul este liber.",
       "scope": {
         "road": "Pentru întreaga {road}.",
         "choice": "Pentru porțiunea aleasă de pe {road}.",
@@ -1310,7 +1313,17 @@
       "direction": "direcția {d}",
       "stale": "date din {year}, mai vechi de un an",
       "yearly": "conform statisticii anuale pe {year}",
-      "notice": "Notă privind utilizarea (§ 23 Abs. 1c StVO): cine conduce un vehicul nu are voie, în timpul mersului, să opereze sau să folosească vreun dispozitiv tehnic sau vreo funcție a unei aplicații care indică sau perturbă controalele de trafic. Acest lucru se aplică și smartphone-ului unui pasager, dacă șoferul beneficiază de el (OLG Karlsruhe). Încălcările costă 75 € și un punct la Flensburg. Aceste informații sunt destinate doar planificării înainte de plecare sau în timpul unei opriri. Locațiile provin din surse oficiale și deschise și pot fi incomplete sau depășite; controalele mobile sunt posibile oricând și oriunde. Respectați întotdeauna limita de viteză în vigoare. Nu constituie consultanță juridică."
+      "notice": "Notă privind utilizarea (§ 23 Abs. 1c StVO): cine conduce un vehicul nu are voie, în timpul mersului, să opereze sau să folosească vreun dispozitiv tehnic sau vreo funcție a unei aplicații care indică sau perturbă controalele de trafic. Acest lucru se aplică și smartphone-ului unui pasager, dacă șoferul beneficiază de el (OLG Karlsruhe). Încălcările costă 75 € și un punct la Flensburg. Aceste informații sunt destinate doar planificării înainte de plecare sau în timpul unei opriri. Locațiile provin din surse oficiale și deschise și pot fi incomplete sau depășite; controalele mobile sunt posibile oricând și oriunde. Respectați întotdeauna limita de viteză în vigoare. Nu constituie consultanță juridică.",
+      "counts": {
+        "checks": "controale",
+        "vehicles": "vehicule măsurate",
+        "violations": "încălcări",
+        "cases": "cazuri"
+      },
+      "reason": "Motivul indicat de oraș",
+      "past": "Înregistrările cu cifre sunt locuri în care orașul a măsurat în perioada indicată; asta nu înseamnă că acolo se află acum un radar.",
+      "page": "Pagina orașului",
+      "office": "Informații de la primărie"
     },
     "zone": {
       "head": "Zonă cu emisii reduse",
@@ -1693,7 +1706,9 @@
             "free": "liber",
             "occupied": "ocupat"
           },
-          "onSite": "se aplică indicatoarele de la fața locului"
+          "onSite": "se aplică indicatoarele de la fața locului",
+          "length": "lungime {m} m",
+          "emissionFree": "numai pentru vehicule fără emisii"
         },
         "entrance": {
           "sign": {
@@ -1716,7 +1731,8 @@
           "cycle_route": "Secțiuni de trasee pentru biciclete",
           "cycle_junction": "Noduri ale rețelei pentru biciclete",
           "cycle_path": "Secțiuni de piste pentru biciclete"
-        }
+        },
+        "noPicture": "Aici se arată doar unde se află camerele: ViaFrei nu deține imagini de la ele."
       },
       "coaches": {
         "title": "Autocare și trenuri ale operatorilor privați în apropiere",

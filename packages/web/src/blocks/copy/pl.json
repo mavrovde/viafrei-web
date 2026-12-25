@@ -78,7 +78,8 @@
       "ends": "kończy się {rel}",
       "unknown": "okres nie podany",
       "whole": "Prace w całości: {span}",
-      "phaseEnded": "ten etap się zakończył"
+      "phaseEnded": "ten etap się zakończył",
+      "phaseNextUnread": "koniec tego etapu osiągnięty, następny nie został jeszcze odczytany"
     },
     "impact": {
       "full_closure": "Całkowite zamknięcie",
@@ -162,6 +163,7 @@
       "direction": "kierunek {dir}: {counts}",
       "noDirection": "bez podanego kierunku",
       "nextClosure": "Najbliższe planowane całkowite zamknięcie: {where}, od {t}",
+      "counted": "Policzone, obowiązujące i planowane: {counts}",
       "jamTotalsHead": "Opóźnienie według kierunku",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -280,6 +282,7 @@
       },
       "svgTitle": "Światło: {lamp}",
       "green": "Według naszych źródeł (stan {t}) nic nie zgłoszono — to nie gwarancja przejezdnej drogi.",
+      "greenListed": "Według naszych źródeł (stan {t}) nie zgłoszono nic obowiązującego — to nie gwarancja przejezdnej drogi.",
       "scope": {
         "road": "Dla całej {road}.",
         "choice": "Dla Twojego wyboru na {road}.",
@@ -1352,7 +1355,17 @@
       "direction": "kierunek {d}",
       "stale": "dane z {year} r., starsze niż rok",
       "yearly": "według statystyki rocznej za {year} r.",
-      "notice": "Uwaga dotycząca użytkowania (§ 23 Abs. 1c StVO): osoba kierująca pojazdem nie może podczas jazdy obsługiwać ani używać żadnego urządzenia technicznego ani funkcji aplikacji, która wskazuje lub zakłóca kontrole ruchu drogowego. Dotyczy to również smartfona pasażera, jeśli kierowca z niego korzysta (OLG Karlsruhe). Wykroczenie kosztuje 75 € i jeden punkt we Flensburgu. Te informacje służą wyłącznie do planowania przed rozpoczęciem jazdy lub podczas postoju. Lokalizacje pochodzą ze źródeł urzędowych i otwartych i mogą być niekompletne lub nieaktualne; kontrole mobilne są możliwe zawsze i wszędzie. Zawsze przestrzegaj obowiązującego ograniczenia prędkości. To nie jest porada prawna."
+      "notice": "Uwaga dotycząca użytkowania (§ 23 Abs. 1c StVO): osoba kierująca pojazdem nie może podczas jazdy obsługiwać ani używać żadnego urządzenia technicznego ani funkcji aplikacji, która wskazuje lub zakłóca kontrole ruchu drogowego. Dotyczy to również smartfona pasażera, jeśli kierowca z niego korzysta (OLG Karlsruhe). Wykroczenie kosztuje 75 € i jeden punkt we Flensburgu. Te informacje służą wyłącznie do planowania przed rozpoczęciem jazdy lub podczas postoju. Lokalizacje pochodzą ze źródeł urzędowych i otwartych i mogą być niekompletne lub nieaktualne; kontrole mobilne są możliwe zawsze i wszędzie. Zawsze przestrzegaj obowiązującego ograniczenia prędkości. To nie jest porada prawna.",
+      "counts": {
+        "checks": "kontrole",
+        "vehicles": "zmierzone pojazdy",
+        "violations": "wykroczenia",
+        "cases": "sprawy"
+      },
+      "reason": "Powód podany przez miasto",
+      "past": "Wpisy z liczbami to miejsca, w których miasto prowadziło pomiary w podanym okresie; nie oznacza to, że stoi tam teraz fotoradar.",
+      "page": "Strona miasta",
+      "office": "Informacja miejska"
     },
     "zone": {
       "head": "Strefa ekologiczna",
@@ -1752,7 +1765,9 @@
             "free": "wolne",
             "occupied": "zajęte"
           },
-          "onSite": "obowiązują znaki na miejscu"
+          "onSite": "obowiązują znaki na miejscu",
+          "length": "długość {m} m",
+          "emissionFree": "tylko dla pojazdów bezemisyjnych"
         },
         "entrance": {
           "sign": {
@@ -1775,7 +1790,8 @@
           "cycle_route": "Odcinki tras rowerowych",
           "cycle_junction": "Punkty węzłowe sieci rowerowej",
           "cycle_path": "Odcinki dróg rowerowych"
-        }
+        },
+        "noPicture": "Podajemy tylko, gdzie znajdują się kamery: ViaFrei nie ma z nich obrazu."
       },
       "coaches": {
         "title": "Autobusy dalekobieżne i pociągi prywatne w pobliżu",

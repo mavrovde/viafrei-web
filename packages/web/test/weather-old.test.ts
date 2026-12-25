@@ -116,7 +116,7 @@ describe.each(LANGS)("old weather data, %s", (lang) => {
   it("the position's and the place's roads: a source out of sight is not a warning", () => {
     const reason = { reason: "limited_sight", lamp: "amber" as const, count: 2 };
     const around = { road: "A3", lamp: { lamp: "amber", reasons: [reason] }, items: [], onRoad: true, radiusKm: 25 } as unknown as Parameters<typeof aroundAmpelHtml>[1];
-    expect(reasons(aroundAmpelHtml(lang, around, null, NOW, NOW), "#motorway-ampel-around")).toEqual([c.mw.ampel.sight.word]);
+    expect(reasons(aroundAmpelHtml(lang, around, null, NOW, NOW, NOW), "#motorway-ampel-around")).toEqual([c.mw.ampel.sight.word]);
     expect(placeAmpelReason(lang, read("listRoadConditions", { lamp: "amber", lampReasons: [reason] }, []), null, NOW)).toBe(c.mw.ampel.sight.word);
   });
 
