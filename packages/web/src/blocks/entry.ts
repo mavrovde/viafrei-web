@@ -112,7 +112,7 @@ type EntryInput = {
 
 import { junctionNameHtml, wholeJunction } from "./junction-name.js";
 import { explanationOf, workFactsHtml, workTranslations } from "./work-facts.js";
-import { ORIGINAL_LANG, pageWords, showsOriginal } from "../i18n/original.js";
+import { ORIGINAL_LANG, pageWords, saysTheSame, showsOriginal } from "../i18n/original.js";
 import { translatedHtml, translationsNote, type MessageTranslation } from "../shared/translation.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 
@@ -551,8 +551,9 @@ export function messageTextHtml(lang: Lang, s: Pick<Situation, "description" | "
   const c = BLOCKS_COPY[lang].entries;
   const words = pageWords(lang, text, s.descriptionTranslation);
   if (words.by === "publisher") {
-    if (text.length <= MESSAGE_FOLD_CHARS) return { line: `${esc(c.wording)}: <q>${esc(text)}</q>`, fold: "" };
-    return { line: `${esc(c.wording)}: <q>${esc(firstSentence(text))} …</q>`, fold: more(esc(c.fullText), `<q>${esc(text)}</q>`) };
+    const quoted = (t: string): string => `<q${showsOriginal(lang) ? "" : ` lang="${ORIGINAL_LANG}"`}>${t}</q>`;
+    if (text.length <= MESSAGE_FOLD_CHARS) return { line: `${esc(c.wording)}: ${quoted(esc(text))}`, fold: "" };
+    return { line: `${esc(c.wording)}: ${quoted(`${esc(firstSentence(text))} …`)}`, fold: more(esc(c.fullText), quoted(esc(text))) };
   }
   const row = (s.road ?? "").trim() !== "" ? (s.road ?? "").trim() : whatText(lang, s as Situation);
   const arrow = ' <span aria-hidden="true">→</span>';
@@ -572,8 +573,8 @@ export function messageTextHtml(lang: Lang, s: Pick<Situation, "description" | "
  * The note under a road card that shows a translated message (#1031 part 2): ours, automatic, the German binding, and,
  * when the engine made a text, the models' credit (CC BY 4.0). Null on the German page or with no translated row.
  */
-export function translatedNoteHtml(lang: Lang, rows: readonly Pick<Situation, "descriptionTranslation" | "workFacts">[]): string | null {
-  return translationsNote(lang, rows.flatMap((s) => [s.descriptionTranslation, ...workTranslations(s)]));
+export function translatedNoteHtml(lang: Lang, rows: readonly (Pick<Situation, "descriptionTranslation" | "workFacts"> & { readonly description?: string | null })[]): string | null {
+  return translationsNote(lang, rows.flatMap((s) => [...(saysTheSame(s.description ?? "", s.descriptionTranslation?.text ?? null) ? [] : [s.descriptionTranslation]), ...workTranslations(s)]));
 }
 
 /** The map link of the situation's point, or nothing when it has none (or one outside Germany's box). */

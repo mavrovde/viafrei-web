@@ -31,7 +31,7 @@ import { BLOCKS_COPY } from "../blocks/copy.js";
 import { mapLink } from "../blocks/map-app.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
 import { showsOriginal } from "../i18n/original.js";
-import { foreignNotes, translatedHtml, translatedWords, translationOf, type ForeignText } from "../shared/translation.js";
+import { foreignHtml, foreignNotes, translationOf, type ForeignText } from "../shared/translation.js";
 import { isRvwd } from "../shared/credit-notes.js";
 import { creditedRows, notesOf, pricesCredit, tileCredits } from "../shared/credit-lines.js";
 import { nameHtml } from "../shared/html.js";
@@ -382,9 +382,9 @@ function foreignWhere(lang: Lang, item: NowReport): { readonly where: string } &
   /** The translation of a text the page has no words of its own for; whether there is one. */
   const said = (original: string | null, v: unknown): boolean => {
     const t: ForeignText = { original: original ?? "", translation: translationOf(v) };
-    const words = original === null ? null : translatedWords(lang, t);
+    const words = original === null ? null : foreignHtml(lang, t);
     if (words === null) return false;
-    parts.push(translatedHtml(lang, s(words)));
+    parts.push(words);
     translated.push(t);
     return true;
   };
@@ -774,10 +774,10 @@ function cityJamRow(c: RenderContext, j: NowJam): ReportRow | null {
     if (way?.both === true) where = s(BLOCKS_COPY[lang].entries.dir.both);
     else if (heading !== "") where = fill(lang, "jams.towards", { x: nameHtml(heading) });
     const t: ForeignText = { original: j.where, translation: translationOf(j.textTranslation) };
-    const words = j.origin === "police" ? translatedWords(lang, t) : null;
+    const words = j.origin === "police" ? foreignHtml(lang, t) : null;
     if (words !== null) {
       // the whole message, its direction in it
-      where = translatedHtml(lang, s(words));
+      where = words;
       translated.push(t);
     }
     omitted = j.origin === "police" && words === null;

@@ -44,7 +44,7 @@ import { distanceText } from "./place-fuel.js";
 import { AFFECTED_PATH, stationChips, stationTopRows } from "./station-top.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { showsOriginal } from "../i18n/original.js";
-import { foreignNotes, translatedHtml, translatedWords, translationOf, type ForeignText } from "../shared/translation.js";
+import { foreignHtml, foreignNotes, translationOf, type ForeignText } from "../shared/translation.js";
 import { arr, isObj, num, str } from "../shared/json.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 
@@ -450,8 +450,8 @@ function alertsBlock(lang: Lang, code: string, r: BlockRead | null, now: Date): 
     const until = Date.parse(str(x["until"]) ?? "");
     const untilHtml = Number.isNaN(until) ? "" : esc(fill(t.alert.alertUntil, { t: berlinWhen(lang, new Date(until), now) }));
     const words = showsOriginal(lang) ? `<span lang="de">${esc(str(x["header"]) ?? "")}</span>` : `<strong>${esc(t.alert.alert)}</strong>`;
-    const translated = translatedWords(lang, headlineOf(x));
-    return `<li>${[words, translated === null ? "" : translatedHtml(lang, esc(translated)), lineHtml, untilHtml].filter((f) => f !== "").join(" · ")}</li>`;
+    const translated = foreignHtml(lang, headlineOf(x)) ?? "";
+    return `<li>${[words, translated, lineHtml, untilHtml].filter((f) => f !== "").join(" · ")}</li>`;
   };
   const totalN = num(r.data["total"]) ?? all.length;
   const more = totalN > shown.length ? `<p class="statepage__more">${esc(fill(t.alert.alertsMore, { n: totalN - shown.length }))}</p>` : "";

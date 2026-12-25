@@ -63,8 +63,8 @@ describe("the language a read is asked in", () => {
     for (const p of MESSAGE_TEXT_PATHS) expect(apiLangFor(p, "ru", false), p).toBe("ru");
   });
   it("the setting is 0 or 1, 0 where it is not set", () => {
-    expect(readSettings({}).apiOwnLanguage).toBe(1);
-    expect(readSettings({ WEB_API_OWN_LANGUAGE: "0" }).apiOwnLanguage).toBe(0);
+    expect(readSettings({}).apiOwnLanguage).toBe(0);
+    expect(readSettings({ WEB_API_OWN_LANGUAGE: "1" }).apiOwnLanguage).toBe(1);
     expect(() => readSettings({ WEB_API_OWN_LANGUAGE: "2" })).toThrow(/WEB_API_OWN_LANGUAGE/u);
   });
 });

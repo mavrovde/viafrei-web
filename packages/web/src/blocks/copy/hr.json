@@ -1427,7 +1427,7 @@
       "counts": "U krugu od {d}: mjesta za osobe s invaliditetom sa senzorom: {n}, od toga javljeno slobodnih {free} i zauzetih {occupied}; ostala bez trenutačnog očitanja.",
       "permit": "Samo za imatelje parkirne iskaznice za osobe s invaliditetom. „Nema trenutačnog očitanja senzora“ znači nepoznato, a ne slobodno.",
       "site": "rezervirana mjesta: {n}{when} (bez senzora, popunjenost se ne objavljuje)",
-      "siteWhen": ", rezervirano: „{w}“",
+      "siteWhen": ", rezervirano: {w}",
       "siteCounts": "Bez senzora u krugu od {d}: lokacije: {sites}, ukupno rezerviranih mjesta: {spaces} — je li mjesto slobodno, ne objavljuje se.",
       "permitOnly": "Samo za imatelje parkirne iskaznice za osobe s invaliditetom."
     },

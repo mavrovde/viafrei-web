@@ -18,7 +18,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { showsOriginal } from "../i18n/original.js";
-import { foreignNotes, translatedHtml, translatedWords, translationOf, type ForeignText, type MessageTranslation } from "../shared/translation.js";
+import { foreignHtml, foreignNotes, foreignWords, translationOf, type ForeignText, type MessageTranslation } from "../shared/translation.js";
 import { isObj, strs } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 
@@ -66,8 +66,8 @@ function alertSentence(lang: Lang, a: Alert, now: Date, full: boolean): string {
     const facts = full ? [lines, at, until].filter((x) => x !== "").join(" · ") : "";
     return `<span class="pcard__official" lang="de">${esc(cutHeadline(a.header, full ? ALERT_FULL : ALERT_SHORT))}</span>${facts === "" ? "" : ` · ${facts}`}`;
   }
-  const said = translatedWords(lang, headlineOf(a));
-  return `<strong>${esc(s.alert)}</strong>${[said === null ? "" : translatedHtml(lang, esc(cutHeadline(said, full ? ALERT_FULL : ALERT_SHORT))), lines, at, until]
+  const said = foreignHtml(lang, headlineOf(a), { cut: (t) => cutHeadline(t, full ? ALERT_FULL : ALERT_SHORT) });
+  return `<strong>${esc(s.alert)}</strong>${[said ?? "", lines, at, until]
     .filter((x) => x !== "")
     .map((x) => ` · ${x}`)
     .join("")}`;
@@ -83,7 +83,7 @@ export function stopAlertsHtml(lang: Lang, r: BlockRead, now: Date, germanHref: 
   const stated = isObj(r.data) && typeof r.data["alertsTotal"] === "number" && Number.isInteger(r.data["alertsTotal"]) ? r.data["alertsTotal"] : null;
   const total = Math.max(stated ?? all.length, all.length);
   // the German note is the headline alone (cut to a line); elsewhere it already carries every fact
-  const words = showsOriginal(lang) ? first.header : (translatedWords(lang, headlineOf(first)) ?? "");
+  const words = showsOriginal(lang) ? first.header : (foreignWords(lang, headlineOf(first)) ?? "");
   const firstSaysAll = words.length <= ALERT_SHORT && (!showsOriginal(lang) || (first.lines.length === 0 && first.stops.length === 0 && first.until === null));
   const more = total - shown.length;
   const fold =

@@ -45,6 +45,16 @@ const PLACE_SCHEMA = (() => {
   return op?.parameters?.find((p) => p.name === "place")?.schema;
 })();
 
+describe("a message whose translation says the same again", () => {
+  it("is quoted in German, not called automatic, and owes no note", () => {
+    const same = { description: "A 3 Köln", descriptionTranslation: { language: "en", machine: true, state: "done" as const, text: "A 3  Köln" }, road: "A3", kind: "closure" as const, workFacts: null };
+    const line = messageTextHtml("en", same, "/de/x")?.line ?? "";
+    expect(all(line, "q").map((q) => [q.attrs["lang"], tx(line, "q")])).toEqual([["de", "A 3 Köln"]]);
+    expect(line).not.toContain(BLOCKS_COPY.en.entries.autoTranslation);
+    expect(translatedNoteHtml("en", [same])).toBeNull();
+  });
+});
+
 describe("a message's own text (messageTextHtml)", () => {
   it("is the description alone on the German page, folded after its first sentence when the description is long", () => {
     const de = BLOCKS_COPY.de.entries;

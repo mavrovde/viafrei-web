@@ -1385,7 +1385,7 @@
       "counts": "{d} körzetben: érzékelős mozgáskorlátozott parkolóhelyek: {n}, szabadnak jelentve: {free}, foglaltnak: {occupied}; a többinél nincs aktuális adat.",
       "permit": "Csak mozgáskorlátozott parkolási igazolvány birtokosainak. A „nincs aktuális érzékelőadat” ismeretlent jelent, nem szabadot.",
       "site": "fenntartott helyek: {n}{when} (érzékelő nélkül, foglaltságot nem tesznek közzé)",
-      "siteWhen": ", fenntartva: „{w}”",
+      "siteWhen": ", fenntartva: {w}",
       "siteCounts": "Érzékelő nélkül {d} körzetben: helyszínek: {sites}, összesen fenntartott helyek: {spaces} — azt, hogy egy hely szabad-e, nem teszik közzé.",
       "permitOnly": "Csak mozgáskorlátozott parkolási igazolvány birtokosainak."
     },

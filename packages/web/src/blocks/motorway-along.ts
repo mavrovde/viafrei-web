@@ -208,7 +208,7 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
   const body = listed.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list">${listed.map((x, k) => messageRow(lang, road, r, x, k, now)).join("")}</ul>`;
   const credits = creditsFor(lang, r, familiesOf(listed, ["sourceFamily", "creditedFamilies"]));
   // the translation's note under the list when a row shows one (ours, automatic, the German binding, the models' credit)
-  const note = translatedNoteHtml(lang, listed.map((x) => ({ descriptionTranslation: nonBlank(x["detail"]) === null ? null : translationOf(x["detailTranslation"]) })));
+  const note = translatedNoteHtml(lang, listed.map((x) => ({ description: nonBlank(x["detail"]), descriptionTranslation: nonBlank(x["detail"]) === null ? null : translationOf(x["detailTranslation"]) })));
   const translatedNote = note === null ? "" : `<p class="motorway__note">${note}</p>`;
   return cardHtml(lang, "messages", title, items.length, freshHtml(lang, r, now), body + german + translatedNote + told + cut + coverageHtml(lang, sight) + credits);
 }

@@ -1386,7 +1386,7 @@
       "counts": "Entro {d}: posti per disabili con sensore: {n}, segnalati liberi: {free}, occupati: {occupied}; gli altri senza rilevazione attuale.",
       "permit": "Solo per titolari di contrassegno di parcheggio per disabili. «Nessuna rilevazione attuale del sensore» significa sconosciuto, non libero.",
       "site": "posti riservati: {n}{when} (nessun sensore, nessuna occupazione pubblicata)",
-      "siteWhen": ", riservati: «{w}»",
+      "siteWhen": ", riservati: {w}",
       "siteCounts": "Senza sensore entro {d}: ubicazioni: {sites}, con in tutto {spaces} posti riservati — se un posto sia libero non viene pubblicato.",
       "permitOnly": "Solo per titolari di contrassegno di parcheggio per disabili."
     },

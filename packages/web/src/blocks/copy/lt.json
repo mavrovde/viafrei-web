@@ -1464,7 +1464,7 @@
       "counts": "{d} spinduliu: neįgaliųjų vietų su jutikliu {n}, iš jų pranešta laisvų {free} ir užimtų {occupied}; kitos dabartinio rodmens neturi.",
       "permit": "Tik turintiems neįgaliojo automobilio statymo kortelę. „Dabartinio jutiklio rodmens nėra“ reiškia nežinoma, o ne laisva.",
       "site": "rezervuotų vietų: {n}{when} (be jutiklio, užimtumas neskelbiamas)",
-      "siteWhen": ", rezervuota: „{w}“",
+      "siteWhen": ", rezervuota: {w}",
       "siteCounts": "Be jutiklio {d} spinduliu: vietų {sites}, jose iš viso rezervuotų vietų {spaces} — ar vieta laisva, neskelbiama.",
       "permitOnly": "Tik turintiems neįgaliojo automobilio statymo kortelę."
     },

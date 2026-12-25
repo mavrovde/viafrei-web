@@ -87,7 +87,7 @@ describe("each setting", () => {
 // the settings whose default 0 is today's behaviour (off): their bound is named, as no tenfold of 0 is one. The stale
 // shelf at most 128 MiB (a third of a 384 MiB old space), the timing line a switch, its minimum at most a minute, the
 // late hold's gate (LCP 3) every late-sheet page type's bit, a phone's own first page (0: the desktop's) a motorway card's page
-const OFF_BY_DEFAULT_MAX: Partial<Record<SettingKey, number>> = { apiCacheStaleShelfBytes: 134_217_728, pageTimingLine: 1, pageTimingMinMs: 60_000, lateHoldGatePages: 63, foldCardRowsPhone: 12 };
+const OFF_BY_DEFAULT_MAX: Partial<Record<SettingKey, number>> = { apiCacheStaleShelfBytes: 134_217_728, apiOwnLanguage: 1, pageTimingLine: 1, pageTimingMinMs: 60_000, lateHoldGatePages: 63, foldCardRowsPhone: 12 };
 
 describe("the ranges are plausible", () => {
   it("about a tenth to ten times each default (a fraction at most 1), or the bound named for it", () => {

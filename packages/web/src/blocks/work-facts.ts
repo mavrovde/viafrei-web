@@ -10,7 +10,7 @@ import { numberFormat } from "../lib/intl-formats.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { rowNow, type Situation } from "./entry.js";
-import { pageWords } from "../i18n/original.js";
+import { pageWords, saysTheSame, showsOriginal } from "../i18n/original.js";
 import { translationOf, type MessageTranslation } from "../shared/translation.js";
 
 type Facts = Readonly<Record<string, unknown>>;
@@ -20,7 +20,10 @@ const text = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/gu,
 /** The API's translations of the facts' texts, for the note under a list that shows one. */
 export function workTranslations(s: Pick<Situation, "workFacts">): readonly MessageTranslation[] {
   const f = factsOf(s);
-  return [f?.["hoursTextTranslation"], f?.["explanationTranslation"]].flatMap((t) => translationOf(t) ?? []);
+  return (["hoursText", "explanation"] as const).flatMap((k) => {
+    const t = translationOf(f?.[`${k}Translation`]);
+    return t === null || saysTheSame(text(f?.[k]), t.text) ? [] : [t];
+  });
 }
 
 /** What is built and why, as a message's text with its translation; null when none is published or the description says the same. */
@@ -51,7 +54,7 @@ export function workFactsHtml(lang: Lang, s: Situation, publisher: string | null
   const paths: Readonly<Record<string, string>> = stands === "to_come" ? c.pathsToCome : stands === "over" ? {} : c.paths;
   const hours = text(f["hoursText"]);
   const said = pageWords(lang, hours, translationOf(f["hoursTextTranslation"]));
-  const hoursHtml = said.by !== "none" ? esc(said.text) : `<span lang="de">${esc(hours)}</span> (${esc(BLOCKS_COPY[lang].entries.inGerman)})`;
+  const hoursHtml = said.by === "translation" || showsOriginal(lang) ? esc(said.by === "none" ? hours : said.text) : said.by === "publisher" ? `<span lang="de">${esc(hours)}</span>` : `<span lang="de">${esc(hours)}</span> (${esc(BLOCKS_COPY[lang].entries.inGerman)})`;
   const page = text(f["publisherPage"]);
   return [
     ...figure(f["remainingWidthM"], c.width, true),

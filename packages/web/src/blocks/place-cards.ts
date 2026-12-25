@@ -86,9 +86,9 @@ import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
 import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, readTownSpeed, townFold, type TownMoreAsk, townPartRows, townSizes, townSpeedRows, withTownRead } from "./speed-town.js";
 import { t } from "../i18n/index.js";
 import { showsOriginal } from "../i18n/original.js";
-import { foreignNotes, translatedWords, translationOf, type ForeignText } from "../shared/translation.js";
+import { foreignHtml, foreignNotes, translationOf, type ForeignText } from "../shared/translation.js";
 import { arr, isObj, num, str } from "../shared/json.js";
-import { nameHtml } from "../shared/html.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 import { metresBetween } from "../shared/geo.js";
 import { isSpeedNotice } from "../shared/credit-notes.js";
 
@@ -1421,12 +1421,12 @@ function baysHtml(lang: Lang, r: BlockRead | null, now: Date, page: string | nul
     const t = at === null ? null : berlinWhen(lang, at, now);
     const rule: ForeignText | null = b["sensor"] === true || str(b["reservedWhen"]) === null ? null : { original: str(b["reservedWhen"]) ?? "", translation: translationOf(b["reservedWhenTranslation"]) };
     if (rule !== null) rules.push(rule);
-    // days and hours: a rule without a translation is still read, so it stands as published
-    const reserved = rule === null ? null : (translatedWords(lang, rule) ?? rule.original);
+    // days and hours: a rule without a translation is still read, so it stands as published, quoted in German
+    const reserved = rule === null ? null : showsOriginal(lang) ? esc(rule.original) : (foreignHtml(lang, rule, { marked: false }) ?? `<q lang="de">${esc(rule.original)}</q>`);
     // a sensor-less site says its count and times, never free and never "no reading"
     const state =
       b["sensor"] !== true
-        ? `<span class="pcard__live pcard__live--stale">${esc(fill(w.site, { n: num(b["spaces"]) ?? 1, when: reserved === null ? "" : fill(w.siteWhen, { w: reserved }) }))}</span>`
+        ? `<span class="pcard__live pcard__live--stale">${fillHtml(w.site, { when: reserved === null ? "" : fillHtml(w.siteWhen, { w: reserved }) }, { n: num(b["spaces"]) ?? 1 })}</span>`
         : b["state"] === "free" || b["state"] === "occupied"
           ? `<span class="pcard__live">${esc(fill(w[b["state"]], { t: t ?? "?" }))}</span>`
           : `<span class="pcard__live pcard__live--stale">${esc(t === null ? w.none : fill(w.stale, { t }))}</span>`;

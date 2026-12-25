@@ -282,13 +282,14 @@ describe("the disabled-badge bays: today's block of the city parking card", () =
 
   it("in another language a site's hours are the API's, said to be translated by us without the engine's credit; as published while there are none", () => {
     const said = (o: Record<string, unknown>): string => cardIn(pageOf({ parking: read("listParkingOptions", []), bays: bays([bay({ sensor: false, spaces: 2, reservedWhen: "Mo-Fr 8-18 Uhr", ...o })], { staticSites: 1, staticSpaces: 2 }) }, "en"), "parking");
-    const done = said({ reservedWhenTranslation: { language: "en", machine: false, state: "done", text: "Mon to Fri 8 am to 6 pm" } });
-    expect(done).toContain("reserved: “Mon to Fri 8 am to 6 pm”");
+    const done = said({ reservedWhenTranslation: { language: "en", machine: false, state: "done", text: "Mon to Fri <8 am to 6 pm>" } });
+    expect(done).toContain("reserved: Mon to Fri &lt;8 am to 6 pm&gt; (no sensor");
     expect(done).not.toContain("Mo-Fr");
     expect(done).toContain(BLOCKS_COPY.en.entries.translatedNote);
     expect(done).toContain('href="/de/place/koeln#pcard-parking"');
     expect(done).not.toContain("Opus-MT");
-    expect(said({})).toContain("reserved: “Mo-Fr 8-18 Uhr”");
+    expect(all(said({}), ".pcard__live q").map((q) => [q.attrs["lang"], text(q)])).toEqual([["de", "Mo-Fr 8-18 Uhr"]]);
+    expect(said({ reservedWhen: "<b>Mo-Fr</b>" })).toContain("&lt;b&gt;Mo-Fr");
     expect(said({})).not.toContain(BLOCKS_COPY.en.entries.translatedNote);
   });
 

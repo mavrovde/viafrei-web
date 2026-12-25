@@ -1385,7 +1385,7 @@
       "counts": "Binnen {d}: gehandicaptenparkeerplaatsen met sensor: {n}, waarvan {free} vrij en {occupied} bezet gemeld; de rest zonder actuele melding.",
       "permit": "Alleen voor houders van een gehandicaptenparkeerkaart. “Geen actuele sensormelding” betekent onbekend, niet vrij.",
       "site": "gereserveerde plaatsen: {n}{when} (geen sensor, geen bezetting gepubliceerd)",
-      "siteWhen": ", gereserveerd: “{w}”",
+      "siteWhen": ", gereserveerd: {w}",
       "siteCounts": "Zonder sensor binnen {d}: locaties: {sites}, samen gereserveerde plaatsen: {spaces} — of een plaats vrij is, wordt niet gepubliceerd.",
       "permitOnly": "Alleen voor houders van een gehandicaptenparkeerkaart."
     },

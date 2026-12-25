@@ -1385,7 +1385,7 @@
       "counts": "Within {d}: {n} disabled-badge bays with a sensor, {free} reported free and {occupied} occupied; the rest have no current reading.",
       "permit": "For holders of a disabled parking permit only. “No current sensor reading” means unknown, not free.",
       "site": "reserved spaces: {n}{when} (no sensor, no occupancy published)",
-      "siteWhen": ", reserved: “{w}”",
+      "siteWhen": ", reserved: {w}",
       "siteCounts": "Without a sensor within {d}: {sites} site(s) with {spaces} reserved spaces between them — whether a space is free is not published.",
       "permitOnly": "For holders of a disabled parking permit only."
     },

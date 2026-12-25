@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { pageWords } from "../src/i18n/original.js";
 import { codeOf } from "../src/lib/first-screen-css.js";
-import { OPUS_MT_CREDIT, translatedHtml, translationOf, translationsNote, type MessageTranslation } from "../src/shared/translation.js";
+import { foreignHtml, OPUS_MT_CREDIT, translatedHtml, translationOf, translationsNote, type MessageTranslation } from "../src/shared/translation.js";
 
 const SRC = join(import.meta.dirname, "..", "src");
 const done: MessageTranslation = { language: "en", machine: true, state: "done", text: "Lift out of service" };
@@ -16,6 +16,10 @@ describe("a publisher's text on a page", () => {
     expect(pageWords("en", "Aufzug", done)).toEqual({ by: "translation", text: done.text });
     for (const t of [null, undefined, { ...done, state: "none" as const }, { ...done, language: "ru" }, { ...done, text: " " }]) expect(pageWords("en", "Aufzug", t)).toEqual({ by: "none", pending: false });
     expect(pageWords("en", "Aufzug", { ...done, state: "pending", text: null })).toEqual({ by: "none", pending: true });
+  });
+  it("a translation that says the original again is the publisher's own words, spaces aside", () => {
+    expect(pageWords("en", "S 11  Köln", { ...done, text: "S 11 Köln" })).toEqual({ by: "publisher", text: "S 11  Köln" });
+    expect(foreignHtml("en", { original: "S 11 <Köln>", translation: { ...done, text: "S 11 <Köln>" } })).toBe('<span lang="de">S 11 &lt;Köln&gt;</span>');
   });
   it("an answer's translation is read whole, and one of an unknown state is none", () => {
     expect(translationOf({ ...done, more: 1 })).toEqual(done);

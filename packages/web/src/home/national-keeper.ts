@@ -12,7 +12,7 @@
  *   of its fresh time left (`CachedReadOptions.aheadMs`), in the page's own lane, through the cache's single flight.
  *   A copy is therefore asked again with at least half of `KEEP_AHEAD_MS` of its fresh time to spare, and never expires
  *   between looks; one with more left costs no call. While that ask runs, a visitor gets the held copy and waits on no
- *   permit.
+ *   permit. One look asks at most `KEEP_AT_ONCE` keys at once, so homes in many languages never fill the limiter.
  * - Steady state, defaults (fresh 30 s, ahead 10 s, a look every 5 s): each key is asked once its copy is 20–25 s old,
  *   2.4 to 3 calls a minute, in the limiter's `first` lane: at most 18 a minute for a German and an English home, 78
  *   for homes in all 22 languages (18 with `WEB_API_OWN_LANGUAGE` at 0).
@@ -42,6 +42,9 @@ import { MOTORWAYS_PATH, NATIONAL_PATH } from "./national.js";
 
 /** A copy with this much or less of its fresh time left is asked again; the keeper looks every half of it. */
 export const KEEP_AHEAD_MS = SETTINGS.homeKeepAheadMs;
+
+/** How many reads one look asks at once. */
+const KEEP_AT_ONCE = SETTINGS.homeKeepAtOnce;
 
 export type NationalKeeper = {
   /** A home was rendered in `lang` with these needs: its keys are pinned and kept fresh from now on. */
@@ -76,7 +79,7 @@ const keyOf = (r: HomeRead): string => `${r.apiLang}|${r.path}|${JSON.stringify(
  * left before it is asked again; the keeper looks every `aheadMs / 2`. `forgetMs` (default the default rule's
  * `maxStaleMs`) is how long a language is kept after its last home view. `timer: false` leaves the looks to the caller.
  */
-export function createNationalKeeper(cache: ApiCache, o: { readonly aheadMs?: number; readonly forgetMs?: number; readonly backoffMs?: number; readonly now?: () => number; readonly timer?: boolean } = {}): NationalKeeper {
+export function createNationalKeeper(cache: ApiCache, o: { readonly aheadMs?: number; readonly forgetMs?: number; readonly backoffMs?: number; readonly atOnce?: number; readonly now?: () => number; readonly timer?: boolean } = {}): NationalKeeper {
   const aheadMs = o.aheadMs ?? KEEP_AHEAD_MS;
   const backoffMs = o.backoffMs ?? DEFAULT_RULE.freshMs;
   if (!(backoffMs > 0)) throw new Error("national keeper: the back-off must be above zero");
@@ -106,11 +109,15 @@ export function createNationalKeeper(cache: ApiCache, o: { readonly aheadMs?: nu
     };
     // languages that share a read (`en` for most of them) ask it once
     const due = new Map([...watched.values()].flatMap((w) => w.reads.map((read) => [keyOf(read), { read, timeoutMs: w.timeoutMs }] as const)));
-    await Promise.all([
-      ...[...due].map(([k, { read, timeoutMs }]) => ask(k, read.path, read.params, { apiLang: read.apiLang, timeoutMs })),
+    const asks = [
+      ...[...due].map(([k, { read, timeoutMs }]) => () => ask(k, read.path, read.params, { apiLang: read.apiLang, timeoutMs })),
       // a held-by-answer read only while a copy is held: no copy (a no-store answer) is the page's own read, as before
-      ...[...held].filter(([p]) => cache.holds(p, undefined, {})).map(([p, h]) => ask(`held|${p}`, p, undefined as never, { timeoutMs: h.timeoutMs })),
-    ]);
+      ...[...held].filter(([p]) => cache.holds(p, undefined, {})).map(([p, h]) => () => ask(`held|${p}`, p, undefined as never, { timeoutMs: h.timeoutMs })),
+    ];
+    const lane = async (): Promise<void> => {
+      for (let next = asks.shift(); next !== undefined; next = asks.shift()) await next();
+    };
+    await Promise.all(Array.from({ length: Math.min(o.atOnce ?? KEEP_AT_ONCE, asks.length) }, lane));
   };
   const startTimer = (): void => {
     if (timer === null && o.timer !== false) {

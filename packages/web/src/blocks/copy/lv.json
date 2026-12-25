@@ -1427,7 +1427,7 @@
       "counts": "{d} rādiusā: vietas personām ar invaliditāti ar sensoru {n}, no tām ziņotas brīvas {free} un aizņemtas {occupied}; pārējām nav pašreizēja rādījuma.",
       "permit": "Tikai invalīda stāvvietas atļaujas turētājiem. „Nav pašreizēja sensora rādījuma“ nozīmē nezināms, nevis brīvs.",
       "site": "rezervētas vietas: {n}{when} (bez sensora, noslogojums netiek publicēts)",
-      "siteWhen": ", rezervēts: „{w}“",
+      "siteWhen": ", rezervēts: {w}",
       "siteCounts": "Bez sensora {d} rādiusā: vietas {sites}, kurās kopā rezervētas vietas {spaces} — vai vieta ir brīva, netiek publicēts.",
       "permitOnly": "Tikai invalīda stāvvietas atļaujas turētājiem."
     },

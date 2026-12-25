@@ -48,7 +48,7 @@ import { isStationSlug, stationPath } from "../site/stations.js";
 import { calendarDay, berlinDayOf } from "../lib/dates.js";
 import { SETTINGS } from "../lib/settings.js";
 import { showsOriginal } from "../i18n/original.js";
-import { foreignNotes, translatedHtml, translatedWords, translationOf, type ForeignText, type MessageTranslation } from "../shared/translation.js";
+import { foreignHtml, foreignNotes, translationOf, type ForeignText, type MessageTranslation } from "../shared/translation.js";
 import { arr, int, isObj, num, str } from "../shared/json.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 
@@ -562,8 +562,8 @@ const germanCard = (slug: string | null, id: StationCardId): string | null => (s
 const headlineOf = (a: StopAlert): ForeignText => ({ original: a.header, translation: a.translation });
 /** The word for a disruption with its headline's translation, on a page in another language. */
 function alertWords(lang: Lang, x: ForeignText): string {
-  const said = translatedWords(lang, x);
-  return `<strong>${esc(BLOCKS_COPY[lang].state.alert.alert)}</strong>${said === null ? "" : ` · ${translatedHtml(lang, esc(cutHeadline(said)))}`}`;
+  const said = foreignHtml(lang, x, { cut: cutHeadline });
+  return `<strong>${esc(BLOCKS_COPY[lang].state.alert.alert)}</strong>${said === null ? "" : ` · ${said}`}`;
 }
 /** What stands under alerts on a page in another language (`foreignNotes`), each in a paragraph. `href`: the same list on the German page. */
 const alertNotes = (lang: Lang, texts: readonly ForeignText[], href: string | null, of: string): string =>
@@ -843,14 +843,13 @@ function liftsCard(lang: Lang, r: BlockRead | null, slug: string | null, now: Da
   const rows = r.data["facilities"].filter(isObj);
   if (rows.length === 0) return card(lang, "lifts", l.liftsTitle, leadP(l.liftsNone) + staleHtml(lang, r, now), footOf(lang, r), false, headSign(lang, r, now));
   const kinds = l.liftKind as Readonly<Record<string, string>>;
-  // the lifts' texts the list prints translated: quoted in each row, and said once under the list to be automatic translations
+  // the lifts' texts the list prints translated: plain in each row, and said once under the list to be automatic translations
   const shownTexts = new Map<string, ForeignText>();
   const translated = (original: string, v: unknown): string | null => {
     const t: ForeignText = { original, translation: translationOf(v) };
-    const said = translatedWords(lang, t);
-    if (said === null) return null;
-    shownTexts.set(original, t);
-    return `<q lang="${lang}">${esc(said)}</q>`;
+    const said = foreignHtml(lang, t, { marked: false });
+    if (said !== null) shownTexts.set(original, t);
+    return said;
   };
   const item = (x: Record<string, unknown>): string => {
     const kind = str(x["kind"]) ?? "other";

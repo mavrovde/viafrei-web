@@ -22,9 +22,17 @@ type PageWords =
   | { readonly by: "translation"; readonly text: string }
   | { readonly by: "none"; readonly pending: boolean };
 
-/** The words a page in `lang` prints for a publisher's `original`, given the API's `translation` of it (null: none came). */
+const squashed = (t: string): string => t.replace(/\s+/gu, " ").trim();
+/** Whether a translation only says its original again (names, numbers, a line's stops): nothing was translated. */
+export const saysTheSame = (original: string, translated: string | null): boolean => squashed(translated ?? "") === squashed(original);
+
+/**
+ * The words a page in `lang` prints for a publisher's `original`, given the API's `translation` of it (null: none came).
+ * A translation that is the original again is the publisher's own words, on any page: German, not marked as automatic.
+ */
 export function pageWords(lang: Lang, original: string, translation: Translated | null | undefined): PageWords {
   if (showsOriginal(lang)) return { by: "publisher", text: original };
   const text = translation?.state === "done" && translation.language === lang ? (translation.text ?? "").trim() : "";
-  return text === "" ? { by: "none", pending: translation?.state === "pending" } : { by: "translation", text };
+  if (text === "") return { by: "none", pending: translation?.state === "pending" };
+  return saysTheSame(original, text) ? { by: "publisher", text: original } : { by: "translation", text };
 }

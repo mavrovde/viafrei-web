@@ -5,7 +5,7 @@
  */
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY } from "../blocks/copy.js";
-import { pageWords, showsOriginal, type Translated } from "../i18n/original.js";
+import { ORIGINAL_LANG, pageWords, showsOriginal, type Translated } from "../i18n/original.js";
 import type { Lang } from "../site/pages.js";
 import { isObj } from "./json.js";
 
@@ -26,10 +26,18 @@ export const translatedHtml = (lang: Lang, quoted: string): string => `<span cla
 /** A publisher's German text with the API's translation of it. */
 export type ForeignText = { readonly original: string; readonly translation: MessageTranslation | null };
 
-/** The translation a page in another language prints for a text, or null: on the German page, and while there is none. */
-export function translatedWords(lang: Lang, x: ForeignText): string | null {
-  const w = pageWords(lang, x.original, x.translation);
-  return w.by === "translation" ? w.text : null;
+/** What a page in another language prints of a text: its translation, or the original where that says the same; null on the German page, and while there is no translation. */
+export function foreignWords(lang: Lang, x: ForeignText): string | null {
+  const w = showsOriginal(lang) ? null : pageWords(lang, x.original, x.translation);
+  return w === null || w.by === "none" ? null : w.text;
+}
+/** The same as HTML, `cut` to a length: an original marked as German; a translation said to be automatic, or plain (`marked` false) in a list whose note under it says so. */
+export function foreignHtml(lang: Lang, x: ForeignText, { cut = (t: string) => t, marked = true }: { readonly cut?: (t: string) => string; readonly marked?: boolean } = {}): string | null {
+  const words = foreignWords(lang, x);
+  if (words === null) return null;
+  const html = esc(cut(words));
+  if (pageWords(lang, x.original, x.translation).by === "publisher") return `<span lang="${ORIGINAL_LANG}">${html}</span>`;
+  return marked ? translatedHtml(lang, html) : html;
 }
 
 /**
@@ -39,11 +47,12 @@ export function translatedWords(lang: Lang, x: ForeignText): string | null {
  */
 export function foreignNotes(lang: Lang, texts: readonly ForeignText[], o: { readonly href: string | null; readonly of: string; readonly germanOnly: string }): readonly string[] {
   if (showsOriginal(lang)) return [];
-  const done = texts.filter((x) => translatedWords(lang, x) !== null);
+  const words = texts.map((x) => pageWords(lang, x.original, x.translation).by);
+  const done = texts.filter((_, i) => words[i] === "translation");
   const label = BLOCKS_COPY[lang].entries.originalGerman;
   const link = o.href === null ? "" : ` · <a href="${esc(o.href)}" hreflang="de" aria-label="${esc(`${label}: ${o.of}`)}">${esc(label)} <span aria-hidden="true">→</span></a>`;
   const note = translationsNote(lang, done.map((x) => x.translation));
-  return [...(note === null ? [] : [note + link]), ...(done.length === texts.length || o.germanOnly === "" ? [] : [esc(o.germanOnly)])];
+  return [...(note === null ? [] : [note + link]), ...(!words.includes("none") || o.germanOnly === "" ? [] : [esc(o.germanOnly)])];
 }
 
 /** The credit of the translation engine's models (CC BY 4.0), said under a list that shows one of its texts. */
