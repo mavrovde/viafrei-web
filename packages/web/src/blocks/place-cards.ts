@@ -86,6 +86,7 @@ import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
 import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, readTownSpeed, townFold, type TownMoreAsk, townPartRows, townSizes, townSpeedRows, withTownRead } from "./speed-town.js";
 import { t } from "../i18n/index.js";
 import { showsOriginal } from "../i18n/original.js";
+import { foreignNotes, translatedWords, translationOf, type ForeignText } from "../shared/translation.js";
 import { arr, isObj, num, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 import { metresBetween } from "../shared/geo.js";
@@ -1039,7 +1040,7 @@ function stopSurveyLine(lang: Lang, survey: unknown, attribution: readonly Attri
  * Land, the window and the skipped stops, credited by its own answer; the card asks for attention (its pill) when that
  * share does or a shown departure is cancelled. Each stop's line ends with its map links (" · Karte · Google Maps").
  */
-function stationsCard(lang: Lang, r: BlockRead | null, coaches: BlockRead | null | undefined, now: Date, catalogue: BlockRead | null | undefined, ownStation: string | null = null, punct: PlacePunctuality = { kind: "none" }, fold = false): string {
+function stationsCard(lang: Lang, r: BlockRead | null, coaches: BlockRead | null | undefined, now: Date, catalogue: BlockRead | null | undefined, ownStation: string | null = null, punct: PlacePunctuality = { kind: "none" }, fold = false, page: string | null = null): string {
   const c = BLOCKS_COPY[lang].place;
   const s = c.stations;
   const pLead = punctualityLeadHtml(lang, punct);
@@ -1089,7 +1090,8 @@ function stationsCard(lang: Lang, r: BlockRead | null, coaches: BlockRead | null
   // a survey said on a stop is credited beside the departures (its family is the survey's `source`)
   const surveyed = shown.flatMap(({ st }) => [...(isObj(st["survey"]) && stopSurveyLine(lang, st["survey"], r.meta.attribution) !== "" ? [st["survey"]["source"]] : []), ...facilityFamiliesOf(st["facilities"])]);
   // 0.11.7's alerts under the stops: the first in a line, "Alle Meldungen (N)" in a fold, each shown one credited
-  const alerts = stopAlertsHtml(lang, r, now);
+  const german = page !== null ? placePath("de", page) : ownStation !== null ? stationPath("de", ownStation) : null;
+  const alerts = stopAlertsHtml(lang, r, now, german === null ? null : `${german}#pcard-stations`);
   const families = [...shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])), ...surveyed, ...alerts.families].map((f) => ({ sourceFamily: f }));
   const body = before + lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + cardList(items, fold) + alerts.html + after + staleHtml(lang, r, now) + apart;
   const linksDecided = credit !== null && shown.some(({ st }) => { const s = str(st["slug"]); return links(s) && decided?.has(s) === true; });
@@ -1187,7 +1189,7 @@ export function parkingRow(lang: Lang, id: "parking" | "lorry", x: Readonly<Reco
 }
 
 /** Parking (or lorry parking): the nearest sites, each with its spaces and, where the operator publishes it, its occupancy. */
-function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, ringM: number, now: Date, nearby: BlockRead | null = null, from: Point | null = null, bays: BlockRead | null = null, fold = false): string {
+function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, ringM: number, now: Date, nearby: BlockRead | null = null, from: Point | null = null, bays: BlockRead | null = null, fold = false, page: string | null = null): string {
   const c = BLOCKS_COPY[lang].place;
   const p = c.parking;
   const title = c.title[id];
@@ -1198,7 +1200,7 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   // OpenStreetMap's car parks in a block of their own (the city card only)
   const osm = carParks === null ? "" : osmParkingHtml(lang, carParks, [...rows, ...pr.rows], from);
   // the disabled-badge bays, a block of their own (the city card only)
-  const bayBlock = id === "parking" ? baysHtml(lang, bays, now) : "";
+  const bayBlock = id === "parking" ? baysHtml(lang, bays, now, page) : "";
   // the city's coach places and on-street bays, blocks of their own under their own credit (the city card only)
   const context = id === "parking" ? parkingContextHtml(lang, r) : "";
   if (rows.length === 0 && osm === "" && pr.html === "" && bayBlock === "" && context === "") return cardHtml(lang, id, title, lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), footOf(lang, r, rows));
@@ -1405,18 +1407,22 @@ function bayAddress(b: Readonly<Record<string, unknown>>): string {
  * only when every bay counted has one), the nearest bays with their address, their state and their distance, the counts
  * over the radius, the permit sentence, and its own credit; "" when no bay is near or the read failed.
  */
-function baysHtml(lang: Lang, r: BlockRead | null, now: Date): string {
+function baysHtml(lang: Lang, r: BlockRead | null, now: Date, page: string | null): string {
   if (r === null || !isObj(r.data)) return "";
   const bays = arr(r.data["bays"]).filter(isObj);
   if (bays.length === 0) return "";
   const w = BLOCKS_COPY[lang].place.bays;
   const counts = isObj(r.data["counts"]) ? r.data["counts"] : {};
   const n = (k: string): number => num(counts[k]) ?? 0;
+  const rules: ForeignText[] = [];
   const items = bays.map((b) => {
     const address = bayAddress(b);
     const at = instant(b["messageAt"]);
     const t = at === null ? null : berlinWhen(lang, at, now);
-    const reserved = str(b["reservedWhen"]);
+    const rule: ForeignText | null = b["sensor"] === true || str(b["reservedWhen"]) === null ? null : { original: str(b["reservedWhen"]) ?? "", translation: translationOf(b["reservedWhenTranslation"]) };
+    if (rule !== null) rules.push(rule);
+    // days and hours: a rule without a translation is still read, so it stands as published
+    const reserved = rule === null ? null : (translatedWords(lang, rule) ?? rule.original);
     // a sensor-less site says its count and times, never free and never "no reading"
     const state =
       b["sensor"] !== true
@@ -1434,9 +1440,10 @@ function baysHtml(lang: Lang, r: BlockRead | null, now: Date): string {
     ...(n("staticSites") === 0 ? [] : [fill(w.siteCounts, { d, sites: n("staticSites"), spaces: n("staticSpaces") })]),
   ].join(" ");
   const families = new Set(bays.map((b) => str(b["sourceFamily"])).filter((f): f is string => f !== null));
+  const notes = foreignNotes(lang, rules, { href: page === null ? null : `${placePath("de", page)}#pcard-parking`, of: BLOCKS_COPY[lang].place.title.parking, germanOnly: "" });
   return (
     `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(n("staticSites") === 0 ? w.head : w.headStatic)}</strong></p>${list(items, "bays")}` +
-    `<p class="pcard__note">${esc(`${line} ${n("sensors") === 0 ? w.permitOnly : w.permit}`.trim())}</p>${creditsFor(lang, r, families)}</div>`
+    `<p class="pcard__note">${esc(`${line} ${n("sensors") === 0 ? w.permitOnly : w.permit}`.trim())}</p>${notes.map((n1) => `<p class="pcard__note">${n1}</p>`).join("")}${creditsFor(lang, r, families)}</div>`
   );
 }
 
@@ -2267,9 +2274,9 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const fold = o.slug !== null;
   const cards: Record<PlaceCardId, () => string> = {
     warnings: () => warningsCard(lang, reads.weather, o.now, fold),
-    stations: () => stationsCard(lang, reads.stops, reads.coaches, o.now, o.stations, o.ownStation ?? null, placePunctualityOf(reads.punctKreis, reads.punctLand), fold),
+    stations: () => stationsCard(lang, reads.stops, reads.coaches, o.now, o.stations, o.ownStation ?? null, placePunctualityOf(reads.punctKreis, reads.punctLand), fold, o.slug),
     fuel: () => (o.fuel === undefined ? fuelFrame(lang) : o.fuel === "" ? "" : cardHtml(lang, "fuel", c.title.fuel, o.fuel)),
-    parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby, reads.at ?? null, reads.bays ?? null, fold),
+    parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby, reads.at ?? null, reads.bays ?? null, fold, o.slug),
     // a point's rows are not its Gemeinde's: only a place's own cards link their rows to its German page
     roads: () => roadsCard(lang, reads.roads, cityTrafficHtml(lang, reads.cityTraffic, o.now) + roadContextHtml(lang, reads.roadContext, o.now), o.now, o.slug, reads.at ?? null, fold),
     motorways: () => motorwaysCard(lang, reads.nearby, o.now, reads.roads, o.slug, fold),

@@ -5,7 +5,7 @@
  */
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY } from "../blocks/copy.js";
-import { showsOriginal, type Translated } from "../i18n/original.js";
+import { pageWords, showsOriginal, type Translated } from "../i18n/original.js";
 import type { Lang } from "../site/pages.js";
 import { isObj } from "./json.js";
 
@@ -22,6 +22,29 @@ export function translationOf(v: unknown): MessageTranslation | null {
 
 /** A translated text as the page prints it: said to be an automatic translation, then `quoted` (its HTML) in the page's language. */
 export const translatedHtml = (lang: Lang, quoted: string): string => `<span class="entry__machine">${esc(BLOCKS_COPY[lang].entries.autoTranslation)}</span>: <q lang="${lang}">${quoted}</q>`;
+
+/** A publisher's German text with the API's translation of it. */
+export type ForeignText = { readonly original: string; readonly translation: MessageTranslation | null };
+
+/** The translation a page in another language prints for a text, or null: on the German page, and while there is none. */
+export function translatedWords(lang: Lang, x: ForeignText): string | null {
+  const w = pageWords(lang, x.original, x.translation);
+  return w.by === "translation" ? w.text : null;
+}
+
+/**
+ * What stands under a list of German texts on a page in another language: what the shown translations owe with the way
+ * to the originals (`href`: the same list on the German page, `of`: the list's name), then `germanOnly`, where a text
+ * has no translation. Nothing on the German page and for no text.
+ */
+export function foreignNotes(lang: Lang, texts: readonly ForeignText[], o: { readonly href: string | null; readonly of: string; readonly germanOnly: string }): readonly string[] {
+  if (showsOriginal(lang)) return [];
+  const done = texts.filter((x) => translatedWords(lang, x) !== null);
+  const label = BLOCKS_COPY[lang].entries.originalGerman;
+  const link = o.href === null ? "" : ` · <a href="${esc(o.href)}" hreflang="de" aria-label="${esc(`${label}: ${o.of}`)}">${esc(label)} <span aria-hidden="true">→</span></a>`;
+  const note = translationsNote(lang, done.map((x) => x.translation));
+  return [...(note === null ? [] : [note + link]), ...(done.length === texts.length || o.germanOnly === "" ? [] : [esc(o.germanOnly)])];
+}
 
 /** The credit of the translation engine's models (CC BY 4.0), said under a list that shows one of its texts. */
 export const OPUS_MT_CREDIT = "Opus-MT, Helsinki-NLP (Tiedemann, Thottingal)";

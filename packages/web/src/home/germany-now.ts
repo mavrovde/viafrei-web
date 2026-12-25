@@ -53,6 +53,7 @@ export type Part<F> = PartBase & { readonly figures?: F };
 export type NowPlace = {
   readonly kind: "section" | "note" | "junction" | "none";
   readonly text: string | null;
+  readonly textTranslation?: unknown;
   readonly name: string | null;
   readonly metres: number | null;
   readonly why: "no_coordinates" | "no_place_nearby" | "lookup_unavailable" | "gazetteer_not_loaded" | "gazetteer_not_attributable" | null;
@@ -63,6 +64,8 @@ export type NowReport = {
   readonly rank: number;
   readonly kind: string;
   readonly what: string | null;
+  /** `MessageTranslation` of `what`, as `textTranslation` of a place and of a jam: on a page in another language. */
+  readonly whatTranslation?: unknown;
   readonly whatVerbatim: string;
   readonly road: string | null;
   readonly place: NowPlace;
@@ -130,6 +133,7 @@ export type NowJam = {
   readonly where: string;
   readonly direction: string | null;
   readonly text: string | null;
+  readonly textTranslation?: unknown;
   readonly queueKm: number | null;
   readonly delaySeconds: number | null;
   readonly since: string | null;

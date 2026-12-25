@@ -25,12 +25,13 @@ import { slugify } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
 import { stationPath } from "../site/stations.js";
 import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes, wayOf, type Junction, type JunctionKind } from "./report-text.js";
-import type { Lang } from "../site/pages.js";
+import { pathFor, type Lang } from "../site/pages.js";
 import { HOME_COPY, tt, type CityKey, type TileKey } from "./copy.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
 import { mapLink } from "../blocks/map-app.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
 import { showsOriginal } from "../i18n/original.js";
+import { foreignNotes, translatedHtml, translatedWords, translationOf, type ForeignText } from "../shared/translation.js";
 import { isRvwd } from "../shared/credit-notes.js";
 import { creditedRows, notesOf, pricesCredit, tileCredits } from "../shared/credit-lines.js";
 import { nameHtml } from "../shared/html.js";
@@ -371,19 +372,40 @@ function germanWhere(item: NowReport): string {
   return [item.what === null || item.what === "" ? null : s(item.what), place === "" ? null : place].filter((x): x is string => x !== null).join(" · ");
 }
 
-/** A report's words in another language: the glossary's phrase and the structured place; omitted where either is not held. */
-function foreignWhere(lang: Lang, item: NowReport): { readonly where: string; readonly omitted: boolean } {
+/** A row of a tile: whether a German text of it is left out, and the texts it shows translated. */
+type ReportRow = { readonly html: string; readonly omitted: boolean; readonly translated: readonly ForeignText[] };
+
+/** A report's words in another language: the glossary's phrase and the structured place, each else the API's translation, marked as one; omitted where there is neither. */
+function foreignWhere(lang: Lang, item: NowReport): { readonly where: string } & Omit<ReportRow, "html"> {
   const parts: string[] = [];
+  const translated: ForeignText[] = [];
+  /** The translation of a text the page has no words of its own for; whether there is one. */
+  const said = (original: string | null, v: unknown): boolean => {
+    const t: ForeignText = { original: original ?? "", translation: translationOf(v) };
+    const words = original === null ? null : translatedWords(lang, t);
+    if (words === null) return false;
+    parts.push(translatedHtml(lang, s(words)));
+    translated.push(t);
+    return true;
+  };
   const phrase = item.what === null ? null : glossaryPhrase(lang, item.what);
   if (phrase !== null) parts.push(s(phrase));
+  const whatOut = item.what !== null && phrase === null && !said(item.what, item.whatTranslation);
   const place = structuredPlace(lang, item.place, item.road);
   if (place.html !== null) parts.push(place.html);
-  return { where: parts.join(" · "), omitted: (item.what !== null && phrase === null) || place.omitted };
+  const placeOut = place.omitted && !said(item.place.text, item.place.textTranslation);
+  return { where: parts.join(" · "), omitted: whatOut || placeOut, translated };
 }
 
-function reportRow(c: RenderContext, item: NowReport): { readonly html: string; readonly omitted: boolean } {
+/** What stands under the rows of a tile on a page in another language: what its translations owe, with the way to the German tile, then that some text is left out. */
+function rowNotes(lang: Lang, rows: readonly ReportRow[], tile: string, title: string): string {
+  const notes = foreignNotes(lang, rows.flatMap((x) => x.translated), { href: `${pathFor("start", "de")}#${tile}`, of: title, germanOnly: "" });
+  return [...notes, ...(rows.some((x) => x.omitted) ? [s(tt(lang, "tile.reports.germanOnly"))] : [])].map((n) => `<p class="tile__sub">${n}</p>`).join("");
+}
+
+function reportRow(c: RenderContext, item: NowReport): ReportRow {
   const lang = c.lang;
-  const { where, omitted } = showsOriginal(lang) ? { where: germanWhere(item), omitted: false } : foreignWhere(lang, item);
+  const { where, omitted, translated } = showsOriginal(lang) ? { where: germanWhere(item), omitted: false, translated: [] } : foreignWhere(lang, item);
   const since = item.since === null ? "" : `<p class="report__time">${s(tt(lang, "digest.since", { t: momentText(lang, new Date(item.since), now(c)) }))}</p>`;
   // the report's own point on the map and in the visitor's map app, as every row with a point carries them; none without one
   const map = item.location === null ? "" : mapLink(lang, item.location.lat, item.location.lon);
@@ -395,7 +417,7 @@ function reportRow(c: RenderContext, item: NowReport): { readonly html: string; 
     `<div><p class="report__kind">${s(tt(lang, kindKey(item.kind)))}</p>` +
     whereLine +
     `</div>${since}</li>`;
-  return { html, omitted };
+  return { html, omitted, translated };
 }
 
 /** That a source the tile asked did not answer (`missingSources`), as its figures leave it out; "" when every one did. */
@@ -416,7 +438,7 @@ function reportsTile(c: RenderContext, part: NowTiles["reports"]): Rendered {
       ? ""
       : `<details class="disclosure disclosure--plain"><summary class="disclosure__summary">${s(tt(c.lang, "tile.reports.more", { n: items.length }))}</summary>` +
         `<div class="disclosure__body"><ul class="reports">${rest.map((x) => x.html).join("")}</ul></div></details>`;
-  const germanOnly = rows.some((x) => x.omitted) ? `<p class="tile__sub">${s(tt(c.lang, "tile.reports.germanOnly"))}</p>` : "";
+  const germanOnly = rowNotes(c.lang, rows, "tile-reports", title);
   const body = `<ul class="reports">${rows.slice(0, REPORT_ROWS).map((x) => x.html).join("")}</ul>` + more + germanOnly + gap;
   return section("reports", c, { title, outcome: "ok", state: stateOf("ok", f.seen.stale), seen: f.seen, body, credits: f.credits });
 }
@@ -734,7 +756,7 @@ const cityName = (lang: Lang, key: string): string => (HOME_COPY[lang].cityNames
 const cityPath = (lang: Lang, key: string): string => placePath(lang, slugify((HOME_COPY.de.cityNames as Readonly<Record<string, string>>)[key as CityKey] ?? key));
 
 
-function cityJamRow(c: RenderContext, j: NowJam): { readonly html: string; readonly omitted: boolean } | null {
+function cityJamRow(c: RenderContext, j: NowJam): ReportRow | null {
   const lang = c.lang;
   // A police line whose licence attaches a condition (the Baden-Württemberg RVWD messages) stands on the German page only.
   if (!showsOriginal(lang) && j.origin === "police" && notesOf(c.meta, j.sourceFamily).some(isRvwd)) return null;
@@ -744,13 +766,21 @@ function cityJamRow(c: RenderContext, j: NowJam): { readonly html: string; reado
   parts.push(fill(lang, "jams.near", { city: nameLink(cityName(lang, j.city), cityPath(lang, j.city)) }));
   let where = "";
   let omitted = false;
+  const translated: ForeignText[] = [];
   if (showsOriginal(lang)) where = s(j.where);
   else {
     const way = wayOf(j.origin === "police" ? j.direction : autobahnHeading(j.where.split(" · ")[1] ?? null));
     const heading = way?.to ?? "";
     if (way?.both === true) where = s(BLOCKS_COPY[lang].entries.dir.both);
     else if (heading !== "") where = fill(lang, "jams.towards", { x: nameHtml(heading) });
-    omitted = j.origin === "police";
+    const t: ForeignText = { original: j.where, translation: translationOf(j.textTranslation) };
+    const words = j.origin === "police" ? translatedWords(lang, t) : null;
+    if (words !== null) {
+      // the whole message, its direction in it
+      where = translatedHtml(lang, s(words));
+      translated.push(t);
+    }
+    omitted = j.origin === "police" && words === null;
   }
   const road = j.roads[0] ?? null;
   const since = j.since === null ? "" : `<p class="report__time">${s(tt(lang, "jams.since", { t: berlinClock(lang, new Date(j.since), now(c)) }))}</p>`;
@@ -759,7 +789,7 @@ function cityJamRow(c: RenderContext, j: NowJam): { readonly html: string; reado
     `<li class="report report--jam">` +
     (road === null ? `<span class="shield shield--none" aria-hidden="true"></span>` : shield(lang, road)) +
     `<div><p class="report__kind">${parts.join(" · ")}</p>${whereHtml}</div>${since}</li>`;
-  return { html, omitted };
+  return { html, omitted, translated };
 }
 
 function jamsTile(c: RenderContext, part: NowTiles["jams"]): Rendered {
@@ -781,7 +811,7 @@ function jamsTile(c: RenderContext, part: NowTiles["jams"]): Rendered {
       order      .map((x) => `<li class="jams__city${x.count === 0 ? " jams__city--none" : ""}"><span class="jams__city-name" translate="no"><a href="${s(cityPath(lang, x.key))}">${s(cityName(lang, x.key))}</a></span> <span class="jams__city-n num">${s(intl(lang, x.count))}</span></li>`),
       '<ul class="jams__cities">',
     );
-  const rows: { readonly html: string; readonly omitted: boolean }[] = [];
+  const rows: ReportRow[] = [];
   for (const j of b.longest) {
     if (rows.length >= CITY_JAM_ROWS) break;
     const r = cityJamRow(c, j);
@@ -789,7 +819,7 @@ function jamsTile(c: RenderContext, part: NowTiles["jams"]): Rendered {
   }
   let longest = "";
   if (rows.length > 0) {
-    const germanOnly = rows.some((x) => x.omitted) ? `<p class="tile__sub">${s(tt(lang, "tile.reports.germanOnly"))}</p>` : "";
+    const germanOnly = rowNotes(lang, rows, "tile-jams", title);
     longest = `<h4 class="tile__title jams__heading">${s(tt(lang, "jams.longest"))}</h4><ul class="reports">${rows.map((x) => x.html).join("")}</ul>` + germanOnly;
   }
   return section("jams", c, { title, outcome: "ok", state: stateOf("ok", f.seen.stale), seen: f.seen, body: cities + longest + gap + rule, credits: f.credits });

@@ -30,7 +30,7 @@ const read = (id: string, data: unknown, meta: Partial<BlockRead["meta"]> = {}):
 /** The recorded parking meta's `around` with the OpenStreetMap car parks `osm`. */
 const osmAround = (osm: unknown[]): Partial<BlockRead["meta"]> => ({ around: { ...envOf("listParkingOptions").meta.around, osmCarParks: osm } });
 const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
-const pageOf = (reads: Partial<PlaceCardReads>) => renderPlaceCards("de", { ...none, ...reads }, { label: "Köln", slug: "koeln", now: NOW });
+const pageOf = (reads: Partial<PlaceCardReads>, lang: "de" | "en" = "de") => renderPlaceCards(lang, { ...none, ...reads }, { label: "Köln", slug: "koeln", now: NOW });
 const cardIn = (html: string, id: string): string => {
   const i = html.indexOf(`id="pcard-${id}"`);
   return i < 0 ? "" : html.slice(html.lastIndexOf("<article", i), html.indexOf("</article>", i));
@@ -278,6 +278,18 @@ describe("the disabled-badge bays: today's block of the city parking card", () =
       "reservierte Plätze: 1 (kein Sensor, keine Belegung veröffentlicht) · 150 m",
     ]);
     expect(text(all(block, "p.pcard__note")[1]!)).toBe(`Ohne Sensor im Umkreis von 1,0 km: 2 Standort(e) mit zusammen 3 reservierten Plätzen — ob ein Platz frei ist, wird nicht veröffentlicht. ${w.permitOnly}`);
+  });
+
+  it("in another language a site's hours are the API's, said to be translated by us without the engine's credit; as published while there are none", () => {
+    const said = (o: Record<string, unknown>): string => cardIn(pageOf({ parking: read("listParkingOptions", []), bays: bays([bay({ sensor: false, spaces: 2, reservedWhen: "Mo-Fr 8-18 Uhr", ...o })], { staticSites: 1, staticSpaces: 2 }) }, "en"), "parking");
+    const done = said({ reservedWhenTranslation: { language: "en", machine: false, state: "done", text: "Mon to Fri 8 am to 6 pm" } });
+    expect(done).toContain("reserved: “Mon to Fri 8 am to 6 pm”");
+    expect(done).not.toContain("Mo-Fr");
+    expect(done).toContain(BLOCKS_COPY.en.entries.translatedNote);
+    expect(done).toContain('href="/de/place/koeln#pcard-parking"');
+    expect(done).not.toContain("Opus-MT");
+    expect(said({})).toContain("reserved: “Mo-Fr 8-18 Uhr”");
+    expect(said({})).not.toContain(BLOCKS_COPY.en.entries.translatedNote);
   });
 
   it("no bay near, no counts, a failed read: no block; the lorry card never carries one", () => {

@@ -44,6 +44,7 @@ import { distanceText } from "./place-fuel.js";
 import { AFFECTED_PATH, stationChips, stationTopRows } from "./station-top.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { showsOriginal } from "../i18n/original.js";
+import { foreignNotes, translatedHtml, translatedWords, translationOf, type ForeignText } from "../shared/translation.js";
 import { arr, isObj, num, str } from "../shared/json.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 
@@ -434,7 +435,7 @@ function punctualityOf(r: BlockRead | null): readonly Punct[] | null {
   });
 }
 
-/** The alerts that name a stop in the Land: the publisher's words on the German page, the lines, the end; the rest counted. */
+/** The alerts that name a stop in the Land: the publisher's words on the German page, their translation elsewhere, the lines, the end; the rest counted. */
 function alertsBlock(lang: Lang, code: string, r: BlockRead | null, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const head = `<h3>${esc(t.alertsHead)}</h3>`;
@@ -442,17 +443,22 @@ function alertsBlock(lang: Lang, code: string, r: BlockRead | null, now: Date): 
   const all = r.data["alerts"].filter(isObj);
   if (all.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.alertsNone, { land: nameHtml(landName(lang, code)) })}</p>`;
   const shown = all.slice(0, STATE_LIMITS.alerts);
+  const headlineOf = (x: Record<string, unknown>): ForeignText => ({ original: str(x["header"]) ?? "", translation: translationOf(x["headerTranslation"]) });
   const item = (x: Record<string, unknown>): string => {
     const lines = arr(x["lines"]).filter((l): l is string => typeof l === "string").slice(0, 6);
     const lineHtml = lines.length === 0 ? "" : fillHtml(t.alert.alertLines, { lines: lines.map(nameHtml).join(", ") });
     const until = Date.parse(str(x["until"]) ?? "");
     const untilHtml = Number.isNaN(until) ? "" : esc(fill(t.alert.alertUntil, { t: berlinWhen(lang, new Date(until), now) }));
     const words = showsOriginal(lang) ? `<span lang="de">${esc(str(x["header"]) ?? "")}</span>` : `<strong>${esc(t.alert.alert)}</strong>`;
-    return `<li>${[words, lineHtml, untilHtml].filter((f) => f !== "").join(" · ")}</li>`;
+    const translated = translatedWords(lang, headlineOf(x));
+    return `<li>${[words, translated === null ? "" : translatedHtml(lang, esc(translated)), lineHtml, untilHtml].filter((f) => f !== "").join(" · ")}</li>`;
   };
   const totalN = num(r.data["total"]) ?? all.length;
   const more = totalN > shown.length ? `<p class="statepage__more">${esc(fill(t.alert.alertsMore, { n: totalN - shown.length }))}</p>` : "";
-  const german = showsOriginal(lang) || t.alert.germanOnly === "" ? "" : `<p class="statepage__method">${esc(t.alert.germanOnly)}</p>`;
+  const slug = STATES[Number(code) - 1]?.slug;
+  const german = foreignNotes(lang, shown.map(headlineOf), { href: slug === undefined ? null : `${statePath("de", slug)}#state-rail`, of: t.alertsHead, germanOnly: t.alert.germanOnly })
+    .map((n) => `<p class="statepage__method">${n}</p>`)
+    .join("");
   const families = new Set(shown.flatMap((x) => arr(x["sourceFamilies"]).filter((f): f is string => typeof f === "string")));
   return `${head}<ul class="statepage__alerts">${shown.map(item).join("")}</ul>${more}${german}${foot(lang, r, families)}`;
 }
