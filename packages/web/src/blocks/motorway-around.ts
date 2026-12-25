@@ -620,7 +620,8 @@ function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
   else if (i.kind === "message") {
     // the publisher's German title, in the page's words where it only names a road and its direction
     const title = titleHtml(lang, i.name);
-    head = `<strong>${safe(BLOCKS_COPY[lang].entries.kinds.other)}</strong>${title === "" ? "" : ` · ${title}`}${map()}`;
+    const kind = `<strong>${safe(BLOCKS_COPY[lang].entries.kinds.other)}</strong>`;
+    head = [kind, title].filter((x) => x !== "").join(" · ") + map();
   } else head = `<strong>${safe(COPY[lang].map.junction)}</strong>${own(i.name)}${map()}`;
   let jam = "";
   const x = i.jam;

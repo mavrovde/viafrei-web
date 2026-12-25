@@ -101,7 +101,8 @@ function itemOf(lang: Lang, road: string, x: PlacedReport, now: Date): TopItem {
   const severity = SEVERITY[x.card];
   const when = whenOfRow(lang, x.card, s, now);
   const way = wayOf(s.directionText);
-  const dir = way === null ? "" : ` · ${way.both ? esc(BLOCKS_COPY[lang].entries.dir.both) : nameHtml(way.to)}`;
+  const both = way?.both === true ? esc(BLOCKS_COPY[lang].entries.dir.both) : "";
+  const dir = way === null ? "" : ` · ${both || nameHtml(way.to)}`;
   const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v !== "").join(" - ");
   return {
     severity,

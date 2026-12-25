@@ -176,9 +176,11 @@ export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["ju
   return [head, placeHtml(lang, s), town, land].filter((x) => x !== "").join(" · ");
 }
 
-/** What no name of a place holds: the marks and words of a German sentence, each on its own ("Saarbrücken-Von-der-Heydt" is a name). */
-const GERMAN_PROSE =
-  /[,;:]|(?<![\p{L}\p{N}-])(?:zwischen|und|oder|nach|von|vom|vor|bis|bei|aus|in|auf|mit|für|wegen|km|beide[nr]?|gesperrt|frei|Stau|Ausfahrt|Einfahrt|Auffahrt|Abfahrt|Hitze|Notfall|Hochwasser|Meldung)(?![\p{L}\p{N}-])/iu;
+/** Words no name of a place holds, each on its own ("Saarbrücken-Von-der-Heydt" is a name): the joints of a German sentence and its words for the road. */
+const PROSE_WORDS: ReadonlySet<string> = new Set([
+  "zwischen", "und", "oder", "nach", "von", "vom", "vor", "bis", "bei", "aus", "in", "auf", "mit", "für", "wegen", "km", "beide", "beiden", "beider", "gesperrt", "frei",
+  "stau", "ausfahrt", "einfahrt", "auffahrt", "abfahrt", "hitze", "notfall", "hochwasser", "meldung",
+]);
 /**
  * A word for works, a closure, an accident or the weather, as a word of its own or at the end of a compound
  * ("Verkehrsunfall", "Ölspur"). No ending that names of places have as well: "Stau" (Lostau), "Brand" (Wüstenbrand),
@@ -189,10 +191,19 @@ const EVENT_ENDINGS = [
   "einrichtung", "maßnahme", "reparatur", "prüfung", "montage", "markierung", "verlegung", "pflege", "unfall", "unfälle", "behinderung", "störung", "umleitung", "einschränkung", "kontrolle", "panne", "fahrzeugbrand",
   "schaden", "schäden", "spur", "fahrbahn", "fahrstreifen", "verkehr", "gefahr", "warnung", "verkehrsmeldung", "störungsmeldung", "glätte", "glatteis", "nebel", "frost", "sturm", "sturmböen", "gewitter", "schneefall", "tauwetter", "dauerregen", "starkregen",
 ] as const;
-const EVENT_WORD = new RegExp(String.raw`(?:${EVENT_ENDINGS.join("|")})(?:en|n)?(?![\p{L}\p{N}])`, "iu");
+/** Whether a word ends in one of them, in the singular or the plural. */
+const isEventWord = (word: string): boolean => EVENT_ENDINGS.some((e) => word.endsWith(e) || word.endsWith(`${e}n`) || word.endsWith(`${e}en`));
 /** The small words inside a place's own name ("Neustadt an der Weinstraße"); any other word in lower case is prose. */
 const NAME_PARTICLES: ReadonlySet<string> = new Set(["am", "an", "der", "dem", "den", "im", "ob", "vorm", "a", "d", "i", "v"]);
-const isPlaceName = (t: string): boolean => /\p{Lu}/u.test(t) && !GERMAN_PROSE.test(t) && !EVENT_WORD.test(t) && (t.match(/(?<![\p{L}\p{N}])\p{Ll}+/gu) ?? []).every((w) => NAME_PARTICLES.has(w));
+const LOWER_CASE = /^\p{Ll}/u;
+/** Whether a text is a place's name: no mark or word of a sentence, no word for an event (each part of a hyphened word counts), and no other word in lower case. */
+function isPlaceName(t: string): boolean {
+  if (!/\p{Lu}/u.test(t) || /[,;:]/u.test(t)) return false;
+  const words = t.match(/[\p{L}\p{N}-]+/gu) ?? [];
+  if (words.some((w) => PROSE_WORDS.has(w.toLowerCase()))) return false;
+  const parts = words.flatMap((w) => w.split("-"));
+  return !parts.some((w) => isEventWord(w.toLowerCase()) || (LOWER_CASE.test(w) && !NAME_PARTICLES.has(w)));
+}
 
 /** A stretch of names, "AS Seesen - AS Echte" or "Hannover -> Kassel", its junction types in the page's words; null when a part is no name. */
 function stretchHtml(lang: Lang, stretch: string): string | null {
@@ -227,7 +238,8 @@ export function titleHtml(lang: Lang, title: string | null): string {
   const parts = rest.split("|").map((p) => titlePartHtml(lang, p.trim())).filter((p) => p !== "");
   if (parts.length === 0) return "";
   const body = parts.join(" · ");
-  return road === "" ? body : `${name(road)}${rest.startsWith("|") ? " · " : " "}${body}`;
+  if (road === "") return body;
+  return name(road) + (rest.startsWith("|") ? " · " : " ") + body;
 }
 
 /** Line 2: which direction; the destination is the publisher's place name, marked as a name. */

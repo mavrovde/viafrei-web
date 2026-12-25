@@ -86,9 +86,10 @@ export const statedDay = (x: Obj): string | null => {
 
 /** The date of a list, and which date it is: the publisher's ("Stand", the oldest) where every row states it, else the day we read it. */
 export function listDateHtml(lang: Lang, rows: readonly Obj[]): string {
-  const days = rows.flatMap((x) => statedDay(x) ?? []);
-  if (days.length === 0 || days.length < rows.length) return readHtml(lang, rows.map((x) => x["publishedSeenAt"]));
-  const oldest = days.reduce((a, b) => (a < b ? a : b));
+  // ISO days: the first in order is the oldest
+  const days = rows.flatMap((x) => statedDay(x) ?? []).sort((a, b) => Number(a > b) - Number(a < b));
+  const [oldest] = days;
+  if (oldest === undefined || days.length < rows.length) return readHtml(lang, rows.map((x) => x["publishedSeenAt"]));
   return noteHtml(capital(lang, fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: calendarDay(oldest, lang) })));
 }
 
