@@ -165,6 +165,25 @@ describe("the condition the warnings come with", () => {
       await api.close();
     }
   }, 60_000);
+  it("the motorway's sources keep the notes the conditions' answer names no family for", async () => {
+    const LOOSE = "SYNTHETIC: a note of no family";
+    const api = await startApiStandIn({ city: { mode: "answer" } });
+    const unsplit = async (url: string, init: unknown): Promise<Response> => {
+      const r = await noted(url, init);
+      if (!new URL(url).pathname.endsWith("/conditions")) return r;
+      const body = (await r.json()) as { meta: Meta };
+      Object.assign(body.meta, { notes: { condition: [LOOSE], purpose: [] }, notesByFamily: {} });
+      return new Response(JSON.stringify(body), { status: r.status, headers: r.headers });
+    };
+    try {
+      const html = await PAGES_OF_LISTS["a motorway"]!(createApiCache({ baseUrl: api.url, fetchImpl: unsplit as never, env: {}, rules: SITE_CACHE_RULES }));
+      const foot = text(first(html, "#mw-sources")!);
+      expect(foot).toContain(NOTE);
+      expect(foot.split(LOOSE)).toHaveLength(2);
+    } finally {
+      await api.close();
+    }
+  });
   it.each(["de", "tr"] as const)("the marks on the motorway's map carry it, %s", (lang) => {
     const w = read("getWeatherRisk");
     const textOf = (h: string): string => text(first(h, "p.credit")!);

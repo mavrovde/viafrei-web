@@ -19,7 +19,7 @@
  * fragment the layout loads (`motorway-fuel.ts`).
  */
 import { limitsUnsaidHtml } from "./work-facts.js";
-import { creditLine } from "../home/tiles-render.js";
+import { creditLine, looseNotes } from "../home/tiles-render.js";
 import { isWarningsFamily } from "../site/summary-credit.js";
 import { pagedRows, restRow, rowsFold } from "../lib/card-rows.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -1455,7 +1455,10 @@ function pageCreditsHtml(p: PageParts, ways: string): string {
   ];
   const ends = (exit === null && MOTORWAY_ENDS[p.road] !== undefined) || (!cond.stale && measured !== null && measured.near.length > 0);
   const used = usedAttributions({ cond, placed: p.placed, stated: measuredFamilies(measured), list: reads.list, route: (p.junctions ?? []).length > 0, reads: shown, ends });
-  return sourcesFoot(p.lang, creditsOf(contextOf(p.lang, withNotesOf(cond, [reads.list, ...shown])), used));
+  const noted = withNotesOf(cond, [reads.list, ...shown]);
+  // notes the conditions' answer names no family for: `creditsOf` prints them only where no note names one
+  const loose = noted === cond ? "" : looseNotes(contextOf(p.lang, cond));
+  return sourcesFoot(p.lang, creditsOf(contextOf(p.lang, noted), used) + loose);
 }
 
 /**
