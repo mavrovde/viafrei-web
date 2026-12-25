@@ -1477,6 +1477,7 @@
     },
     "badgeAttention": "Figyelem",
     "city": {
+      "readOn": "a lista beolvasva: {t}",
       "traffic": {
         "title": "Forgalmi állapot a közelben",
         "head": "Mért forgalmi állapot {km} km-en belül",

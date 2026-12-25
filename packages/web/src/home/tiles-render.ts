@@ -27,7 +27,7 @@ import { placePath } from "../site/places.js";
 import { slugify } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
 import { stationPath } from "../site/stations.js";
-import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes, type Junction, type JunctionKind } from "./report-text.js";
+import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes, wayOf, type Junction, type JunctionKind } from "./report-text.js";
 import type { Lang } from "../site/pages.js";
 import { HOME_COPY, tt, type CityKey, type TileKey } from "./copy.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
@@ -853,8 +853,10 @@ function cityJamRow(c: RenderContext, j: NowJam): { readonly html: string; reado
   let omitted = false;
   if (lang === "de") where = s(j.where);
   else {
-    const heading = j.origin === "police" ? j.direction : autobahnHeading(j.where.split(" · ")[1] ?? null);
-    if (heading !== null) where = fill(lang, "jams.towards", { x: nameHtml(heading) });
+    const way = wayOf(j.origin === "police" ? j.direction : autobahnHeading(j.where.split(" · ")[1] ?? null));
+    const heading = way?.to ?? "";
+    if (way?.both === true) where = s(BLOCKS_COPY[lang].entries.dir.both);
+    else if (heading !== "") where = fill(lang, "jams.towards", { x: nameHtml(heading) });
     omitted = j.origin === "police";
   }
   const road = j.roads[0] ?? null;

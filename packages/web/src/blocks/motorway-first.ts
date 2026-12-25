@@ -19,6 +19,7 @@ import { motorwayExitPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { atOf, berlinWhen, lacksSources, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { wayOf } from "../home/report-text.js";
 import { familiesOfSituation, phaseOf, type Situation } from "./entry.js";
 import { distanceText } from "./place-fuel.js";
 import { metresBetween } from "./site-search.js";
@@ -99,7 +100,9 @@ function itemOf(lang: Lang, road: string, x: PlacedReport, now: Date): TopItem {
   const s = x.s;
   const severity = SEVERITY[x.card];
   const when = whenOfRow(lang, x.card, s, now);
-  const dir = s.directionText === null || s.directionText.trim() === "" ? "" : ` · ${nameHtml(s.directionText.trim())}`;
+  const way = wayOf(s.directionText);
+  const both = way?.both === true ? esc(BLOCKS_COPY[lang].entries.dir.both) : "";
+  const dir = way === null ? "" : ` · ${both || nameHtml(way.to)}`;
   const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v !== "").join(" - ");
   return {
     severity,

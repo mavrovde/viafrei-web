@@ -1477,6 +1477,7 @@
     },
     "badgeAttention": "Dikkat",
     "city": {
+      "readOn": "liste {t} tarihinde okundu",
       "traffic": {
         "title": "Yakındaki trafik durumu",
         "head": "{km} km içinde ölçülen trafik durumu",

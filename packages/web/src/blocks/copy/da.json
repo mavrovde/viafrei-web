@@ -1477,6 +1477,7 @@
     },
     "badgeAttention": "Bemærk",
     "city": {
+      "readOn": "listen er læst den {t}",
       "traffic": {
         "title": "Trafiksituation i nærheden",
         "head": "Målt trafiksituation inden for {km} km",

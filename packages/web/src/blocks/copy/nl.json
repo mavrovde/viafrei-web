@@ -1477,6 +1477,7 @@
     },
     "badgeAttention": "Let op",
     "city": {
+      "readOn": "lijst gelezen op {t}",
       "traffic": {
         "title": "Verkeerssituatie in de buurt",
         "head": "Gemeten verkeerssituatie binnen {km} km",
