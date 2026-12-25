@@ -71,6 +71,34 @@
     "api_station_alerts": {
       "maxMs": 26,
       "basis": "viafrei-api 2.22.0's budget, kept: 2.24.0 changed the statement's text, which measured 11.6 ms per call over 2,896 calls (2026-12-24), and a release does not raise a budget"
+    },
+    "api_parking_corridor_sites": {
+      "maxMs": 30,
+      "basis": "viafrei-api 2.24.0's budget, kept: 2.26.0 changed the statement's text, which measured 11.8 ms per call over 59 calls (2026-12-25), and a release does not raise a budget"
+    },
+    "api_parking_next_road": {
+      "maxMs": 32,
+      "basis": "viafrei-api 2.24.0's budget, kept: 2.26.0 changed the statement's text, which measured 12.0 ms per call over 102 calls (2026-12-25), and a release does not raise a budget"
+    },
+    "api_parking_road": {
+      "maxMs": 45,
+      "basis": "viafrei-api 2.24.0's budget, kept: 2.26.0 changed the statement's text, which measured 15.3 ms per call over 102 calls (2026-12-25), and a release does not raise a budget"
+    },
+    "api_parking_road_scope": {
+      "maxMs": 40,
+      "basis": "viafrei-api 2.24.0's budget, kept: 2.26.0 changed the statement's text, which measured 17.8 ms per call over 51 calls (2026-12-25), and a release does not raise a budget"
+    },
+    "api_road_status_strategies": {
+      "maxMs": 8,
+      "basis": "viafrei-api 2.24.0's budget, kept: 2.26.0 changed the statement's text, which measured 2.7 ms per call over 193 calls (2026-12-25), and a release does not raise a budget"
+    },
+    "api_speed_official_along": {
+      "maxMs": 5,
+      "basis": "viafrei-api 2.24.0's budget, kept: 2.26.0 changed the statement's text, which measured 1.9 ms per call over 60 calls (2026-12-25), and a release does not raise a budget"
+    },
+    "api_state_situations": {
+      "maxMs": 411,
+      "basis": "viafrei-api 2.24.0's budget, kept: 2.26.0 changed the statement's text, which measured 153.0 ms per call over 385 calls (2026-12-25), and a release does not raise a budget"
     }
   }
 }

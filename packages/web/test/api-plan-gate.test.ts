@@ -215,6 +215,11 @@ describe("AC2: accepted scans, each bound to its statement's queryId", () => {
     for (const k of ["basis", "removedBy"]) {
       expect(() => parseAcceptedScans({ $acceptedScans: { measured: "d", scans: [{ ...rare, [k]: "" }] } }), k).toThrow(`api-statements.json: $acceptedScans.scans[0]: a rare scan has no ${k}`);
     }
+    // a scan carried to the statement's new text says the queryId it was measured on
+    expect(parseAcceptedScans({ $acceptedScans: { measured: "d", scans: [{ ...entry, measuredOn: "-3" }] } }).scans.get(`${entry.statement} ${entry.relation}`)?.why).toBe(
+      `${entry.kind}: ${entry.why}, measured on queryId -3, the text changed and the plan did not`,
+    );
+    for (const on of ["x", 3]) expect(() => parseAcceptedScans({ $acceptedScans: { measured: "d", scans: [{ ...entry, measuredOn: on }] } })).toThrow("scans[0]: measuredOn is not a queryId");
     expect(() => parseAcceptedScans({ $acceptedScans: { measured: "d", scans: [entry, entry] } })).toThrow("api-statements.json: $acceptedScans.scans[1]: api_lorry_rules public.lorry_rules is accepted twice");
   });
 
