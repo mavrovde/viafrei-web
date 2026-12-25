@@ -1744,6 +1744,11 @@
           "red": "obvykle plno"
         }
       }
+    },
+    "said": {
+      "city": "podle města",
+      "publisher": "podle vydavatele",
+      "rule": "pravidlo podle vydavatele"
     }
   },
   "board": {

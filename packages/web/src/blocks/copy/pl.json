@@ -1792,6 +1792,11 @@
           "red": "zwykle pełne"
         }
       }
+    },
+    "said": {
+      "city": "według miasta",
+      "publisher": "według wydawcy",
+      "rule": "zasada według wydawcy"
     }
   },
   "board": {

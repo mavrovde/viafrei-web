@@ -133,8 +133,8 @@ function titleHtml(lang: Lang, kind: Kind, x: Obj): string {
 
 function itemRow(lang: Lang, kind: Kind, x: Obj, now: Date): string {
   const title = titleHtml(lang, kind, x);
-  const rule = kind === "loading_zone" ? saidHtml(lang, "Regel laut Herausgeber", x) : "";
-  const said = kind === "pedestrian_zone_access" ? saidHtml(lang, "laut Herausgeber", x) : "";
+  const rule = kind === "loading_zone" ? saidHtml(lang, BLOCKS_COPY[lang].place.said.rule, x) : "";
+  const said = kind === "pedestrian_zone_access" ? saidHtml(lang, BLOCKS_COPY[lang].place.said.publisher, x) : "";
   const facts = [rule, ...factsOf(lang, kind, x, now).map((f) => esc(f)), said].filter((f) => f !== "").join("; ");
   if (title === "") return `<li>${facts === "" ? esc(wordsOf(lang).head[kind]) : facts}${whereHtml(lang, x)}</li>`;
   return `<li>${title}${facts === "" ? "" : ` (${facts})`}${whereHtml(lang, x)}</li>`;

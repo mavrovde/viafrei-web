@@ -1735,6 +1735,11 @@
           "red": "de obicei plin"
         }
       }
+    },
+    "said": {
+      "city": "potrivit orașului",
+      "publisher": "potrivit editorului",
+      "rule": "regulă potrivit editorului"
     }
   },
   "board": {

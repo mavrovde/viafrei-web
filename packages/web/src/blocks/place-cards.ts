@@ -1365,7 +1365,7 @@ function parkingContextHtml(lang: Lang, r: BlockRead): string {
       return [
         esc(c.coach.variant[variant === "stop_only" ? "stop_only" : "parking"]),
         ...(f.coaches === null ? [] : [esc(pluralWith(lang, c.coach.coaches, f.coaches, { n: fmt(f.coaches) }))]),
-        ...(f.remark === null ? [] : [quoteHtml(lang, "laut Stadt", f.remark)]),
+        ...(f.remark === null ? [] : [quoteHtml(lang, BLOCKS_COPY[lang].place.said.city, f.remark)]),
       ].join("; ");
     }
     const sp = c.streetParking;

@@ -1735,6 +1735,11 @@
           "red": "parasti pilns"
         }
       }
+    },
+    "said": {
+      "city": "pēc pilsētas datiem",
+      "publisher": "pēc izdevēja datiem",
+      "rule": "noteikums pēc izdevēja datiem"
     }
   },
   "board": {

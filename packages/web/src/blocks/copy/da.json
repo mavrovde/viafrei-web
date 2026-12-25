@@ -1678,6 +1678,11 @@
           "red": "som regel fuldt"
         }
       }
+    },
+    "said": {
+      "city": "ifølge byen",
+      "publisher": "ifølge udgiveren",
+      "rule": "regel ifølge udgiveren"
     }
   },
   "board": {

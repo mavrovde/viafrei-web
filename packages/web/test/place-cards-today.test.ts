@@ -372,10 +372,10 @@ describe("the city's coach places and on-street bays: today's blocks of the city
 
   it("a translated page quotes the city's remark marked German and agrees the count with its plural rules; a bay kind without its total says no count", () => {
     const ru = cardIn(renderPlaceCards("ru", { ...none, parking: parking([item({ facts: { coaches: 2 }, detail: "Nur werktags <b>" })]) }, { label: "Köln", slug: "koeln", now: NOW }), "parking");
-    expect(core(all(ru, "ul.pcard__list li")[0]!)).toBe(`Platz (${BLOCKS_COPY.ru.place.rc.coach.variant.parking}; 2 автобуса; текст издателя, на немецком: Nur werktags <b>) · 500 m`);
+    expect(core(all(ru, "ul.pcard__list li")[0]!)).toBe(`Platz (${BLOCKS_COPY.ru.place.rc.coach.variant.parking}; 2 автобуса; по данным города, на немецком: Nur werktags <b>) · 500 m`);
     expect(all(ru, "ul.pcard__list q").map((q) => [q.attrs["lang"], text(q)])).toEqual([["de", "Nur werktags <b>"]]);
     const en = cardIn(renderPlaceCards("en", { ...none, parking: parking([item({ detail: "Nur werktags" })]) }, { label: "Köln", slug: "koeln", now: NOW }), "parking");
-    expect(core(all(en, "ul.pcard__list li")[0]!)).toContain("(for parking; the publisher's wording, in German: Nur werktags)");
+    expect(core(all(en, "ul.pcard__list li")[0]!)).toContain("(for parking; according to the town, in German: Nur werktags)");
     const noTotal = cardIn(pageOf({ parking: parking([{ ...bays[1]!, kindTotal: null }]) }), "parking");
     expect(text(all(noTotal, "p.tile__note")[0]!)).toBe("Eine Zeile gilt möglicherweise nur für einen Teil der Stellplätze ihrer Straße, andere können strengere Regeln haben; Stellplätze, an denen zuerst ein Haltverbot gilt oder die Regel ungeklärt ist, sind nicht aufgeführt. Die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt. Es gilt die Beschilderung vor Ort.");
   });

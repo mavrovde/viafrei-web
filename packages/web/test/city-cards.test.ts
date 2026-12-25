@@ -295,7 +295,7 @@ describe("the road context (#307)", () => {
     expect(de).toHaveLength(2);
     expect(de[0]).toContain("Hafenweg · Laden und Liefern (Regel laut Herausgeber: „werktags 8-14 h“)");
     expect(de[1]).toContain("Hafenweg · Laden und Liefern (Regel laut Herausgeber: „Sa <8-12 h>“)");
-    expect((await rows("en"))[0]).toContain("Hafenweg · loading and deliveries (the publisher's wording, in German: werktags 8-14 h)");
+    expect((await rows("en"))[0]).toContain("Hafenweg · loading and deliveries (rule according to the publisher, in German: werktags 8-14 h)");
     const en = blockOf(await pageOf({ roadContext: ok(a) }, "en"), "pcard-context-loading_zone");
     const quotes = (html: string): (string | undefined)[][] => all(html, "q").map((q) => [q.attrs["lang"], text(q)]);
     expect(quotes(en)).toEqual([["de", "werktags 8-14 h"], ["de", "Sa <8-12 h>"]]);

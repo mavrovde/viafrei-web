@@ -1735,6 +1735,11 @@
           "red": "obično puno"
         }
       }
+    },
+    "said": {
+      "city": "prema gradu",
+      "publisher": "prema izdavaču",
+      "rule": "pravilo prema izdavaču"
     }
   },
   "board": {

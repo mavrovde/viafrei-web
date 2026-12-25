@@ -1678,6 +1678,11 @@
           "red": "meestal vol"
         }
       }
+    },
+    "said": {
+      "city": "volgens de stad",
+      "publisher": "volgens de uitgever",
+      "rule": "regel volgens de uitgever"
     }
   },
   "board": {

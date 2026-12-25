@@ -32,11 +32,11 @@ export const credits = (r: BlockRead, family: unknown): family is string => r.me
 export const joined = (parts: readonly string[]): string => parts.filter((p) => p !== "").join(" · ");
 export const noteHtml = (text: string): string => `<p class="pcard__note">${esc(text)}</p>`;
 
-/** A publisher's German words, quoted: under `label` on the German page, on every other as its wording in German, marked so. */
+/** A publisher's German words, quoted under `label` (none: as the publisher's wording); beyond the German page marked as German. */
 export function quoteHtml(lang: Lang, label: string, said: string): string {
   if (showsOriginal(lang)) return `${esc(label)}: „${esc(said)}“`;
   const c = BLOCKS_COPY[lang].entries;
-  return `${esc(`${c.wording}, ${c.inGerman}`)}: <q lang="de">${esc(said)}</q>`;
+  return `${esc(`${label === "" ? c.wording : label}, ${c.inGerman}`)}: <q lang="de">${esc(said)}</q>`;
 }
 
 /** How far a row is and where it lies on the map. */

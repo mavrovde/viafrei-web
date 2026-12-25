@@ -1678,6 +1678,11 @@
           "red": "meist voll"
         }
       }
+    },
+    "said": {
+      "city": "laut Stadt",
+      "publisher": "laut Herausgeber",
+      "rule": "Regel laut Herausgeber"
     }
   },
   "board": {

@@ -1678,6 +1678,11 @@
           "red": "általában tele"
         }
       }
+    },
+    "said": {
+      "city": "a város szerint",
+      "publisher": "a kiadó szerint",
+      "rule": "szabály a kiadó szerint"
     }
   },
   "board": {

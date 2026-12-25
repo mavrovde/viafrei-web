@@ -1678,6 +1678,11 @@
           "red": "usually full"
         }
       }
+    },
+    "said": {
+      "city": "according to the town",
+      "publisher": "according to the publisher",
+      "rule": "rule according to the publisher"
     }
   },
   "board": {

@@ -1772,6 +1772,11 @@
           "red": "paprastai pilna"
         }
       }
+    },
+    "said": {
+      "city": "miesto duomenimis",
+      "publisher": "leidėjo duomenimis",
+      "rule": "taisyklė leidėjo duomenimis"
     }
   },
   "board": {

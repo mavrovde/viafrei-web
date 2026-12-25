@@ -1679,6 +1679,11 @@
           "red": "normalmente completo"
         }
       }
+    },
+    "said": {
+      "city": "según la ciudad",
+      "publisher": "según el editor",
+      "rule": "norma según el editor"
     }
   },
   "board": {

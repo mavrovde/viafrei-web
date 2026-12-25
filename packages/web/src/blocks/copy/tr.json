@@ -1678,6 +1678,11 @@
           "red": "genellikle dolu"
         }
       }
+    },
+    "said": {
+      "city": "şehre göre",
+      "publisher": "yayıncıya göre",
+      "rule": "yayıncıya göre kural"
     }
   },
   "board": {

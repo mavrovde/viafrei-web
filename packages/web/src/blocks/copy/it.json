@@ -1679,6 +1679,11 @@
           "red": "di solito pieno"
         }
       }
+    },
+    "said": {
+      "city": "secondo la città",
+      "publisher": "secondo l’editore",
+      "rule": "regola secondo l’editore"
     }
   },
   "board": {
