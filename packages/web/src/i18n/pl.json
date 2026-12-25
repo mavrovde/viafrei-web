@@ -10,7 +10,6 @@
     "skip": "Przejdź do treści",
     "mainNav": "Nawigacja główna",
     "langNav": "Wybierz język",
-    "currentLang": "bieżący język",
     "sample": "Przykładowe wartości, nie dane na żywo",
     "crumbs": "Jesteś tutaj"
   },
@@ -963,7 +962,6 @@
     "pageTitle": "{place}: zamknięcia, roboty, ruch teraz – ViaFrei",
     "pageDescription": "Korki, roboty drogowe i zamknięcia w miejscowości {place}, do tego parkingi, ładowarki, ceny paliw i ostrzeżenia pogodowe – na żywo, ze źródłem.",
     "pageLead": "Wszystko, co ViaFrei wie teraz o miejscu {place} – z otwartych danych, ze źródłem przy każdej liczbie.",
-    "pageMissing": "Nie znamy tego miejsca.",
     "geoipModified": "wyciąg zmodyfikowany",
     "loadingCards": "Karty dla tego miejsca są ładowane …",
     "reloadCards": "Załaduj stronę ponownie, aby zobaczyć karty",
@@ -1000,7 +998,6 @@
         "ampel": "Sygnalizacja świetlna nadal ocenia wszystko – część jej powodów jest teraz ukryta."
       }
     },
-    "pageDescriptionRoads": "{place}: zamknięcia i roboty drogowe teraz na {roads} – a także korki, parkingi, ładowanie i ostrzeżenia, na żywo ze źródłem.",
     "topics": {
       "legend": "Tematy",
       "apply": "Zastosuj",
@@ -1012,7 +1009,6 @@
       "live": "Na żywo dla",
       "scope": "Obszar",
       "search": "Szukaj miejsca",
-      "searchHint": "Adres, kod pocztowy, dzielnica lub stacja",
       "locate": "Użyj mojej lokalizacji",
       "confirmQ": "Czy to właściwe miejsce?",
       "yes": "Tak",
@@ -1084,7 +1080,6 @@
     "connectDescription": "Jeden adres, bez klucza: podłącz ViaFrei w Claude, ChatGPT, Copilot, Cursor, Gemini CLI lub Le Chat i pytaj na żywo o korki, pociągi i parkingi.",
     "motorwaysTitle": "Korki i roboty na autostradach teraz – Niemcy – ViaFrei",
     "motorwaysDescription": "Wszystkie niemieckie autostrady na żywo: korki, zamknięcia, roboty, objazdy, parkingi i ładowanie, z mapą i stroną dla każdej autostrady.",
-    "motorwayH1": "Autostrada {road} teraz",
     "motorwayLead": "Korki, zamknięcia i roboty drogowe na {road}, na żywo z otwartych danych, ze źródłem i stanem.",
     "motorwaysH1": "Autostrady w Niemczech",
     "motorwaysLead": "Każda autostrada z bieżącymi komunikatami. Wybierz jedną, by zobaczyć korki, zamknięcia, roboty drogowe i jej przebieg.",
@@ -1098,7 +1093,6 @@
     "linksMotorways": "Autostrady na żywo",
     "linksPlaces": "Miasta na żywo",
     "allMotorways": "Wszystkie autostrady",
-    "allPlaces": "Więcej miast",
     "imprintDescription": "Nota prawna viafrei.de: kto prowadzi ViaFrei, platformę mobilności w czasie rzeczywistym dla asystentów AI, i jak skontaktować się z operatorem.",
     "privacyDescription": "Polityka prywatności viafrei.de: co ViaFrei przechowuje, a czego nie, jak działa zgoda i jakie masz prawa – bez konta i bez profilu.",
     "termsDescription": "Warunki korzystania z ViaFrei: na jakich warunkach możesz używać danych, takich jak zajętość parkingów dla ciężarówek Toll Collect GmbH.",
@@ -1171,7 +1165,6 @@
     "nearby": {
       "question": "Co jest tu w pobliżu?",
       "near": "Do {km} km: dworzec {station}; stacje ładowania: {charging}, parkingi: {parking} (najwyżej po trzy).",
-      "noStation": "Do {km} km brak dworca; stacje ładowania: {charging}, parkingi: {parking} (najwyżej po trzy).",
       "none": "Do {km} km nie ma zarejestrowanego dworca, stacji ładowania ani parkingu."
     },
     "poi": {

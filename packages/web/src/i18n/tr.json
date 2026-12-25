@@ -10,7 +10,6 @@
     "skip": "İçeriğe geç",
     "mainNav": "Ana gezinme",
     "langNav": "Dil seçin",
-    "currentLang": "geçerli dil",
     "sample": "Örnek değerler, canlı veri değil",
     "crumbs": "Buradasınız"
   },
@@ -963,7 +962,6 @@
     "pageTitle": "{place}: kapanışlar, yol çalışmaları, trafik – ViaFrei",
     "pageDescription": "{place} içinde trafik sıkışıklığı, yol çalışmaları ve kapanmalar; ayrıca otopark, şarj istasyonları, yakıt fiyatları ve hava uyarıları – canlı, kaynağıyla.",
     "pageLead": "ViaFrei’ın şu anda {place} hakkında bildiği her şey – açık verilerden, her rakamın kaynağıyla.",
-    "pageMissing": "Bu yeri tanımıyoruz.",
     "geoipModified": "özet düzenlendi",
     "loadingCards": "Bu yerin kartları yükleniyor …",
     "reloadCards": "Kartları görmek için sayfayı yeniden yükleyin",
@@ -1000,7 +998,6 @@
         "ampel": "Trafik ışığı hâlâ her şeyi değerlendiriyor – bazı gerekçeleri şu anda gizli."
       }
     },
-    "pageDescriptionRoads": "{place}: {roads} üzerinde şu an kapanışlar ve yol çalışmaları – ayrıca trafik, otopark, şarj ve uyarılar, kaynağıyla canlı.",
     "topics": {
       "legend": "Konular",
       "apply": "Uygula",
@@ -1012,7 +1009,6 @@
       "live": "Canlı:",
       "scope": "Alan",
       "search": "Yer ara",
-      "searchHint": "Adres, posta kodu, semt veya istasyon",
       "locate": "Konumumu kullan",
       "confirmQ": "Doğru yer mi?",
       "yes": "Evet",
@@ -1084,7 +1080,6 @@
     "connectDescription": "Tek adres, anahtar yok: ViaFrei'yi Claude, ChatGPT, Copilot, Cursor, Gemini CLI veya Le Chat'e bağlayın; trafik, tren ve otoparkı canlı sorun.",
     "motorwaysTitle": "Otoyol trafik ve yol çalışmaları şimdi – Almanya – ViaFrei",
     "motorwaysDescription": "Almanya'daki tüm otoyollar canlı: trafik, kapanışlar, yol çalışmaları, dolambaçlar, otopark ve şarj; harita ve her otoyol için bir sayfa.",
-    "motorwayH1": "{road} otoyolu şimdi",
     "motorwayLead": "{road} otoyolunda sıkışıklık, kapanmalar ve yol çalışmaları açık verilerden, her biri kaynağı ve saatiyle.",
     "motorwaysH1": "Almanya'daki otoyollar",
     "motorwaysLead": "Her otoyol güncel mesajlarıyla. Sıkışıklık, kapanmalar, çalışmalar ve güzergâh için birini seçin.",
@@ -1098,7 +1093,6 @@
     "linksMotorways": "Otoyollar canlı",
     "linksPlaces": "Şehirler canlı",
     "allMotorways": "Tüm otoyollar",
-    "allPlaces": "Diğer şehirler",
     "imprintDescription": "viafrei.de künyesi: yapay zekâ asistanları için gerçek zamanlı mobilite platformu ViaFrei'yi kimin işlettiği ve işletmeciye nasıl ulaşılacağı.",
     "privacyDescription": "viafrei.de gizlilik politikası: ViaFrei neyi saklar, neyi saklamaz, onay nasıl işler ve hangi haklara sahipsiniz – hesap yok, profil yok.",
     "termsDescription": "ViaFrei kullanım koşulları: Toll Collect GmbH'nin tır park yeri doluluğu gibi verileri hangi koşullarla kullanabileceğiniz.",
@@ -1171,7 +1165,6 @@
     "nearby": {
       "question": "Buraya yakın neler var?",
       "near": "{km} km'ye kadar: {station} istasyonu; şarj istasyonu: {charging}, otopark: {parking} (her türden en fazla üç gösterilir).",
-      "noStation": "{km} km'ye kadar istasyon yok; şarj istasyonu: {charging}, otopark: {parking} (her türden en fazla üç gösterilir).",
       "none": "{km} km'ye kadar ne istasyon ne şarj istasyonu ne de otopark kayıtlı."
     },
     "poi": {

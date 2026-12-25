@@ -10,7 +10,6 @@
     "skip": "Aller au contenu",
     "mainNav": "Navigation principale",
     "langNav": "Choisir la langue",
-    "currentLang": "langue actuelle",
     "sample": "Valeurs d’exemple, pas des données en direct",
     "crumbs": "Vous êtes ici"
   },
@@ -963,7 +962,6 @@
     "pageTitle": "{place} : fermetures, travaux, trafic en direct – ViaFrei",
     "pageDescription": "Bouchons, travaux et fermetures à {place}, ainsi que parkings, bornes de recharge, prix des carburants et alertes météo – en direct, chaque chiffre avec sa source.",
     "pageLead": "Tout ce que ViaFrei sait en ce moment sur {place} – à partir de données ouvertes, avec la source de chaque chiffre.",
-    "pageMissing": "Nous ne connaissons pas ce lieu.",
     "geoipModified": "extrait modifié",
     "loadingCards": "Les fiches de ce lieu se chargent …",
     "reloadCards": "Recharger la page pour voir les fiches",
@@ -1000,7 +998,6 @@
         "ampel": "Le feu tricolore continue de tout évaluer – certaines de ses raisons sont masquées pour l’instant."
       }
     },
-    "pageDescriptionRoads": "{place} : fermetures et travaux en ce moment sur {roads} – et bouchons, parkings, recharge et alertes, en direct avec la source.",
     "topics": {
       "legend": "Thèmes",
       "apply": "Appliquer",
@@ -1012,7 +1009,6 @@
       "live": "En direct pour",
       "scope": "Zone",
       "search": "Chercher un lieu",
-      "searchHint": "Adresse, code postal, quartier ou gare",
       "locate": "Utiliser ma position",
       "confirmQ": "Est-ce le bon lieu ?",
       "yes": "Oui",
@@ -1084,7 +1080,6 @@
     "connectDescription": "Une adresse, sans clé : connectez ViaFrei dans Claude, ChatGPT, Copilot, Cursor, Gemini CLI ou Le Chat et demandez bouchons, trains et parkings en direct.",
     "motorwaysTitle": "Bouchons et travaux d’autoroute en direct – Allemagne – ViaFrei",
     "motorwaysDescription": "Toutes les autoroutes allemandes en direct : bouchons, fermetures, travaux, déviations, parkings et recharge, avec une carte et une page par autoroute.",
-    "motorwayH1": "L’autoroute {road} en ce moment",
     "motorwayLead": "Bouchons, fermetures et travaux sur l’{road}, en direct depuis des données ouvertes, chacun avec sa source et son heure.",
     "motorwaysH1": "Les autoroutes d’Allemagne",
     "motorwaysLead": "Chaque autoroute avec ses signalements actuels. Choisissez-en une pour voir bouchons, fermetures, travaux et son tracé.",
@@ -1098,7 +1093,6 @@
     "linksMotorways": "Autoroutes en direct",
     "linksPlaces": "Villes en direct",
     "allMotorways": "Toutes les autoroutes",
-    "allPlaces": "Plus de villes",
     "imprintDescription": "Mentions légales de viafrei.de : qui exploite ViaFrei, la plateforme de mobilité en temps réel pour assistants IA, et comment joindre l’exploitant.",
     "privacyDescription": "Politique de confidentialité de viafrei.de : ce que ViaFrei conserve ou non, le fonctionnement du consentement et vos droits – sans compte ni profil.",
     "termsDescription": "Conditions d'utilisation de ViaFrei : à quelles conditions vous pouvez utiliser des données comme l'occupation des parkings poids lourds de Toll Collect GmbH.",
@@ -1171,7 +1165,6 @@
     "nearby": {
       "question": "Qu’y a-t-il près d’ici ?",
       "near": "Dans un rayon de {km} km : gare {station} ; stations de recharge : {charging}, stationnement : {parking} (trois au plus de chaque affichés).",
-      "noStation": "Aucune gare dans un rayon de {km} km ; stations de recharge : {charging}, stationnement : {parking} (trois au plus de chaque affichés).",
       "none": "Aucune gare, station de recharge ni parking n’est répertorié dans un rayon de {km} km."
     },
     "poi": {

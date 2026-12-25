@@ -10,7 +10,6 @@
     "skip": "Gå til indholdet",
     "mainNav": "Hovednavigation",
     "langNav": "Vælg sprog",
-    "currentLang": "aktivt sprog",
     "sample": "Eksempelværdier, ikke live-data",
     "crumbs": "Du er her"
   },
@@ -963,7 +962,6 @@
     "pageTitle": "{place}: spærringer, vejarbejde, trafik nu – ViaFrei",
     "pageDescription": "Kø, vejarbejde og spærringer i {place}, plus parkering, ladestandere, brændstofpriser og uvejrsvarsler – live fra åbne data, hvert tal med kilde.",
     "pageLead": "Alt, hvad ViaFrei ved om {place} lige nu – fra åbne data, med kilden ved hvert tal.",
-    "pageMissing": "Dette sted kender vi ikke.",
     "geoipModified": "uddrag bearbejdet",
     "loadingCards": "Kortene for dette sted indlæses …",
     "reloadCards": "Genindlæs siden for at se kortene",
@@ -1000,7 +998,6 @@
         "ampel": "Trafiklyset vurderer stadig alt – nogle af dets grunde er skjult lige nu."
       }
     },
-    "pageDescriptionRoads": "{place}: spærringer og vejarbejde nu på {roads} – plus kø, parkering, opladning og varsler, live med kilden.",
     "topics": {
       "legend": "Emner",
       "apply": "Anvend",
@@ -1012,7 +1009,6 @@
       "live": "Direkte for",
       "scope": "Område",
       "search": "Søg et sted",
-      "searchHint": "Adresse, postnummer, bydel eller station",
       "locate": "Brug min placering",
       "confirmQ": "Er det det rigtige sted?",
       "yes": "Ja",
@@ -1084,7 +1080,6 @@
     "connectDescription": "Én adresse, ingen nøgle: forbind ViaFrei i Claude, ChatGPT, Copilot, Cursor, Gemini CLI eller Le Chat, og spørg live om kø, tog og parkering.",
     "motorwaysTitle": "Kø og vejarbejde på motorvejen nu – Tyskland – ViaFrei",
     "motorwaysDescription": "Alle tyske motorveje live: kø, spærringer, vejarbejde, omkørsler, parkering og opladning, med et kort og en side for hver motorvej.",
-    "motorwayH1": "{road} nu",
     "motorwayLead": "Kø, spærringer og vejarbejde på {road}, live fra åbne data, med kilde og tidspunkt.",
     "motorwaysH1": "Motorveje i Tyskland",
     "motorwaysLead": "Hver motorvej med dens aktuelle meldinger. Vælg en for kø, spærringer, vejarbejde og forløb.",
@@ -1098,7 +1093,6 @@
     "linksMotorways": "Motorveje live",
     "linksPlaces": "Byer live",
     "allMotorways": "Alle motorveje",
-    "allPlaces": "Flere byer",
     "imprintDescription": "Kolofon for viafrei.de: hvem der driver ViaFrei, realtids-mobilitetsplatformen for AI-assistenter, og hvordan du når operatøren.",
     "privacyDescription": "Privatlivspolitik for viafrei.de: hvad ViaFrei gemmer og ikke gemmer, hvordan samtykke virker, og hvilke rettigheder du har – ingen konto.",
     "termsDescription": "ViaFreis brugsbetingelser: på hvilke betingelser du må bruge data som Toll Collect GmbH's belægning på lastbilparkeringer.",
@@ -1171,7 +1165,6 @@
     "nearby": {
       "question": "Hvad er der her i nærheden?",
       "near": "Inden for {km} km: station {station}; ladestationer: {charging}, parkering: {parking} (højst tre af hver vist).",
-      "noStation": "Ingen station inden for {km} km; ladestationer: {charging}, parkering: {parking} (højst tre af hver vist).",
       "none": "Inden for {km} km er der hverken en station, en ladestation eller en parkeringsplads."
     },
     "poi": {

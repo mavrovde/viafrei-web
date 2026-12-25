@@ -296,17 +296,11 @@
         "closure": "Fermeture totale",
         "ramp": "Entrée ou sortie fermée",
         "jam": "Bouchon",
-        "jamDelay": "Bouchon, {m} min de retard",
         "roadworks": "Travaux rétrécissant la chaussée",
         "warning": "Alerte trafic",
         "slippery": "Chaussée glissante selon la prévision météo routière",
-        "bridgeWind": "Pont fermé",
-        "bridgeRestricted": "Pont soumis à restrictions (vent)",
-        "wrongWay": "Conducteur à contresens",
         "object": "Objets sur la chaussée",
         "person": "Personnes sur la chaussée",
-        "animal": "Animaux sur la chaussée",
-        "accidentClosure": "Accident avec fermeture",
         "dwd": "Alerte météo : {level}",
         "message": "Message de la police ou du Land : {what}"
       },
@@ -357,7 +351,6 @@
       "row": "sur le trajet",
       "note": "Le feu de l’autre autoroute est celui que sa propre page affiche pour cet échangeur, selon la même règle ; gris signifie que nous ne l’avons pas lu à l’instant.",
       "connects": "reliée à {roads}",
-      "relatedHead": "Reliées sans échangeur",
       "relatedRows": "Bretelles et interruptions",
       "relatedLink": "{road} à cet endroit",
       "spur": "se détache de la {road} à {junction}",
@@ -389,7 +382,6 @@
       "stretch": "concerne le tronçon de {a} à {b}",
       "gloss": "notre traduction : {g}",
       "official": "Texte officiel",
-      "officialDe": "Texte officiel (page allemande)",
       "forecast": "Prévision de l’état de la chaussée"
     },
     "parking": {
@@ -443,7 +435,6 @@
       "head": "Fermetures et travaux prévus, {d} prochains jours",
       "intro": "Signalés comme prévus par les sources indiquées (état : {t}).",
       "none": "Aucune fermeture ni aucuns travaux ne sont signalés comme prévus sur cette autoroute pour les {d} prochains jours (état : {t}).",
-      "noneStretch": "L’Autobahn GmbH n’annonce aucune fermeture totale sur ce tronçon pour les {d} prochains jours (état : {t}) ; pour toute l’autoroute, effacez la sélection.",
       "from": "à partir de {t}",
       "error": "Les fermetures prévues ne peuvent pas être lues pour le moment.",
       "n": {
@@ -486,8 +477,7 @@
       "temp": "chaussée {v} °C",
       "tempNone": "température de la chaussée non indiquée",
       "slipNote": "Un risque de chaussée glissante prévu est une prévision de modèle pour ce point, pas une alerte officielle au verglas.",
-      "point": "Chaque ligne vaut pour l’emplacement de la station, pas pour toute la route.",
-      "clearAdd": "prévision de l’état de la chaussée (modèle, pas une mesure) à la station {station}, {d} : {cls}"
+      "point": "Chaque ligne vaut pour l’emplacement de la station, pas pour toute la route."
     },
     "km": "{km} depuis le début du trajet",
     "map": {
@@ -1405,7 +1395,6 @@
         "free": "gratuit",
         "public": "accès public"
       },
-      "termSource": "Le registre des bornes de la Bundesnetzagentur indique ces conditions ; « gratuit » aussi un opérateur dont le tarif ad hoc publié est de 0 (90 jours au plus).",
       "noMatch": "Aucun site de recharge dans un rayon de {d} ne correspond à votre choix : {filters}.",
       "matching": {
         "one": "{n} des {m} sites de recharge dans un rayon de {d} correspond",
@@ -1821,8 +1810,6 @@
       "chipStepFree": "Accès de plain-pied : {n} quais sur {total}",
       "boardTitle": "Départs",
       "boardLeadMixed": "Les prochains départs de cette gare, état {t}",
-      "boardDbStand": "DB, état {t}",
-      "colTrain": "Train",
       "boardMore": "Autres départs : {n}",
       "boardNone": "Selon l'horaire, aucun train ne part d'ici dans les {m} prochaines minutes.",
       "boardError": "Les départs ne sont pas lisibles pour le moment. Veuillez réessayer plus tard.",
@@ -1911,7 +1898,6 @@
       "lines": "Feu par ligne",
       "long": "Grandes lignes"
     },
-    "lampGrey": "Gris",
     "alertLines": "ligne {lines}",
     "around": {
       "title": "Autour de la gare",
@@ -1992,7 +1978,6 @@
     "warnings": "Avertissements : {n}",
     "roadworks": "Travaux : {n}",
     "nothing": "Aucune fermeture, aucun bouchon et aucuns travaux ne sont signalés sur les autoroutes en {land} en ce moment.",
-    "noListing": "Pas de situation autoroutière actuelle : les données d’Autobahn GmbH n’ont pas été lues au cours des 30 dernières minutes, cette page ne dit donc rien de ce qui est en vigueur.",
     "longestJams": "Les plus longs bouchons",
     "delay": "+{min} min",
     "since": "depuis {t}",
@@ -2092,7 +2077,6 @@
     "noScript": "Cette page a besoin de JavaScript pour charger les prix.",
     "wholeDay": "Ouvert 24 h/24",
     "around": "À proximité",
-    "nearFuel": "Stations-service à proximité",
     "allFuel": "Prix des carburants en Allemagne"
   },
   "lmap": {
@@ -2152,9 +2136,7 @@
     "places": "Localités sur la {road}",
     "sources": "Sources",
     "title": "{road} {place} : fermetures et travaux en cours",
-    "titleNoPlace": "{road} : fermetures et travaux en cours",
-    "descNow": "{road} maintenant : {counts}. Lieux, horaires et déviations, état {stand}.",
-    "descQuiet": "{road} : aucune fermeture ni aucun chantier signalé pour le moment, état {stand}."
+    "titleNoPlace": "{road} : fermetures et travaux en cours"
   },
   "mwIndex": {
     "townHits": "« {q} » sur ces autoroutes",

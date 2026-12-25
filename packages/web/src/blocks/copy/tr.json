@@ -296,17 +296,11 @@
         "closure": "Tam kapanış",
         "ramp": "Giriş veya çıkış kapalı",
         "jam": "Trafik sıkışıklığı",
-        "jamDelay": "Trafik sıkışıklığı, {m} dk gecikme",
         "roadworks": "Yolu daraltan yol çalışması",
         "warning": "Trafik uyarısı",
         "slippery": "Yol hava durumu tahminine göre kaygan yol",
-        "bridgeWind": "Köprü kapalı",
-        "bridgeRestricted": "Köprüde kısıtlama (rüzgâr)",
-        "wrongWay": "Ters yönde giden araç",
         "object": "Yolda cisimler",
         "person": "Yolda insanlar",
-        "animal": "Yolda hayvanlar",
-        "accidentClosure": "Kapanışlı kaza",
         "dwd": "Hava uyarısı: {level}",
         "message": "Polis veya eyalet bildirimi: {what}"
       },
@@ -357,7 +351,6 @@
       "row": "güzergâhta",
       "note": "Diğer otobanın trafik ışığı, kendi sayfasının bu kavşak için aynı kurala göre gösterdiğidir; gri, onu şu anda okumadığımız anlamına gelir.",
       "connects": "bağlantılı: {roads}",
-      "relatedHead": "Kavşaksız bağlantılı otoyollar",
       "relatedRows": "Bağlantı kolları ve kesintiler",
       "relatedLink": "{road} bu noktada",
       "spur": "{junction} yakınında {road} otoyolundan ayrılır",
@@ -389,7 +382,6 @@
       "stretch": "{a} ile {b} arasındaki kesimi etkiler",
       "gloss": "bizim çevirimiz: {g}",
       "official": "Resmi metin",
-      "officialDe": "Resmi metin (Almanca sayfa)",
       "forecast": "Yol yüzeyi tahmini"
     },
     "parking": {
@@ -443,7 +435,6 @@
       "head": "Önümüzdeki {d} gün için planlanan kapanmalar ve yol çalışmaları",
       "intro": "Belirtilen kaynaklar tarafından planlı olarak bildirildi ({t} itibarıyla).",
       "none": "Önümüzdeki {d} gün için bu otoyolda planlı kapanma veya yol çalışması bildirilmedi ({t} itibarıyla).",
-      "noneStretch": "Autobahn GmbH önümüzdeki {d} gün için bu kesimde tam kapanma duyurmuyor ({t} itibarıyla); otoyolun tamamı için seçimi kaldırın.",
       "from": "{t} itibarıyla",
       "error": "Planlanan kapanmalar şu anda okunamıyor.",
       "n": {
@@ -486,8 +477,7 @@
       "temp": "yol yüzeyi {v} °C",
       "tempNone": "yol yüzeyi sıcaklığı belirtilmemiş",
       "slipNote": "Tahmin edilen kaygan yol, o nokta için bir model tahminidir; resmî buzlanma uyarısı değildir.",
-      "point": "Her satır istasyonun bulunduğu yer içindir, yolun tamamı için değil.",
-      "clearAdd": "yol yüzeyi tahmini (model, ölçüm değil) {station} istasyonunda, {d}: {cls}"
+      "point": "Her satır istasyonun bulunduğu yer içindir, yolun tamamı için değil."
     },
     "km": "güzergâhın başından {km}",
     "map": {
@@ -1404,7 +1394,6 @@
         "free": "ücretsiz",
         "public": "herkese açık"
       },
-      "termSource": "Bu koşulları Bundesnetzagentur şarj istasyonu kaydı belirtir; „ücretsiz” bilgisini yayımlanan ad hoc tarifesi 0 olan bir işletmeci de verir (en fazla 90 günlük).",
       "noMatch": "{d} çevresinde seçime uyan şarj noktası yok: {filters}.",
       "matching": {
         "one": "{d} çevresindeki {m} şarj noktasından {n} tanesi uyuyor",
@@ -1820,8 +1809,6 @@
       "chipStepFree": "Basamaksız erişim: {total} perondan {n}",
       "boardTitle": "Kalkış",
       "boardLeadMixed": "Bu istasyondan sonraki kalkışlar, güncelleme {t}",
-      "boardDbStand": "DB, güncelleme {t}",
-      "colTrain": "Tren",
       "boardMore": "Diğer kalkışlar: {n}",
       "boardNone": "Tarifeye göre önümüzdeki {m} dakika içinde buradan tren kalkmıyor.",
       "boardError": "Kalkışlar şu anda okunamıyor. Lütfen daha sonra tekrar deneyin.",
@@ -1910,7 +1897,6 @@
       "lines": "Hat başına lamba",
       "long": "Uzun mesafe"
     },
-    "lampGrey": "Gri",
     "alertLines": "hat {lines}",
     "around": {
       "title": "İstasyonun çevresi",
@@ -1991,7 +1977,6 @@
     "warnings": "Uyarılar: {n}",
     "roadworks": "Yol çalışmaları: {n}",
     "nothing": "{land} otoyollarında şu anda hiçbir kapanma, sıkışıklık veya yol çalışması bildirilmiyor.",
-    "noListing": "Güncel otoyol durumu yok: Autobahn GmbH verileri son 30 dakikada okunmadı, bu yüzden bu sayfa neyin geçerli olduğu hakkında hiçbir şey söylemiyor.",
     "longestJams": "En uzun sıkışıklıklar",
     "delay": "+{min} dk",
     "since": "{t} itibarıyla",
@@ -2091,7 +2076,6 @@
     "noScript": "Fiyatları yüklemek için bu sayfanın JavaScript'e ihtiyacı var.",
     "wholeDay": "24 saat açık",
     "around": "Yakında",
-    "nearFuel": "Yakındaki akaryakıt istasyonları",
     "allFuel": "Almanya'da akaryakıt fiyatları"
   },
   "lmap": {
@@ -2151,9 +2135,7 @@
     "places": "{road} üzerindeki yerler",
     "sources": "Kaynaklar",
     "title": "{road} {place}: güncel kapanmalar ve yol çalışmaları",
-    "titleNoPlace": "{road}: güncel kapanmalar ve yol çalışmaları",
-    "descNow": "{road} şu anda: {counts}. Yerler, süreler ve sapaklar, {stand} itibarıyla.",
-    "descQuiet": "{road}: şu anda bildirilen kapanma veya yol çalışması yok, {stand} itibarıyla."
+    "titleNoPlace": "{road}: güncel kapanmalar ve yol çalışmaları"
   },
   "mwIndex": {
     "townHits": "“{q}” bu otobanlarda",

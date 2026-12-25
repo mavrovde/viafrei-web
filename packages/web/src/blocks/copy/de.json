@@ -296,17 +296,11 @@
         "closure": "Vollsperrung",
         "ramp": "Auf- oder Abfahrt gesperrt",
         "jam": "Stau",
-        "jamDelay": "Stau, {m} Min. Verzögerung",
         "roadworks": "Baustelle mit Einengung",
         "warning": "Warnmeldung",
         "slippery": "Glätte laut Straßenwetter-Prognose",
-        "bridgeWind": "Brücke gesperrt",
-        "bridgeRestricted": "Brücke mit Einschränkung (Wind)",
-        "wrongWay": "Falschfahrer",
         "object": "Gegenstände auf der Fahrbahn",
         "person": "Personen auf der Fahrbahn",
-        "animal": "Tiere auf der Fahrbahn",
-        "accidentClosure": "Unfall mit Sperrung",
         "dwd": "Wetterwarnung: {level}",
         "message": "Polizei- oder Landesmeldung: {what}"
       },
@@ -357,7 +351,6 @@
       "row": "im Verlauf",
       "note": "Die Ampel der anderen Autobahn ist die, die ihre eigene Seite für dieses Kreuz zeigt, nach derselben Regel; grau heißt, dass wir sie gerade nicht gelesen haben.",
       "connects": "verbunden mit {roads}",
-      "relatedHead": "Verbunden ohne Kreuz oder Dreieck",
       "relatedRows": "Abzweige und Unterbrechungen",
       "relatedLink": "{road} an dieser Stelle",
       "spur": "zweigt bei {junction} von der {road} ab",
@@ -389,7 +382,6 @@
       "stretch": "betrifft die Strecke von {a} bis {b}",
       "gloss": "unsere Übersetzung: {g}",
       "official": "Amtlicher Wortlaut",
-      "officialDe": "Amtlicher Wortlaut (Deutsch)",
       "forecast": "Vorhersage für die Fahrbahn"
     },
     "parking": {
@@ -443,7 +435,6 @@
       "head": "Geplante Sperrungen und Baustellen, nächste {d} Tage",
       "intro": "Von den genannten Quellen als geplant gemeldet (Stand {t}).",
       "none": "Für die nächsten {d} Tage ist auf dieser Autobahn keine Sperrung oder Baustelle als geplant gemeldet (Stand {t}).",
-      "noneStretch": "In diesem Abschnitt kündigt die Autobahn GmbH für die nächsten {d} Tage keine Vollsperrung an (Stand {t}); für die ganze Autobahn siehe ohne Auswahl.",
       "from": "ab {t}",
       "error": "Die geplanten Sperrungen sind gerade nicht lesbar.",
       "n": {
@@ -486,8 +477,7 @@
       "temp": "Fahrbahn {v} °C",
       "tempNone": "Fahrbahntemperatur nicht angegeben",
       "slipNote": "Eine prognostizierte Glätte-Klasse ist eine Modellvorhersage für diesen Punkt, keine amtliche Glättewarnung.",
-      "point": "Jede Zeile gilt für den Standort der Station, nicht für die ganze Strecke.",
-      "clearAdd": "Straßenwetter-Prognose (Modell, keine Messung) an der Station {station}, {d}: {cls}"
+      "point": "Jede Zeile gilt für den Standort der Station, nicht für die ganze Strecke."
     },
     "km": "{km} ab Anfang der Strecke",
     "map": {
@@ -1404,7 +1394,6 @@
         "free": "kostenlos",
         "public": "öffentlich zugänglich"
       },
-      "termSource": "Die Bedingungen nennt das Ladesäulenregister der Bundesnetzagentur; „kostenlos“ auch ein Betreiber, dessen veröffentlichter Ad-hoc-Tarif 0 beträgt (höchstens 90 Tage alt).",
       "noMatch": "Im Umkreis von {d} passt kein Ladestandort zur Auswahl: {filters}.",
       "matching": {
         "one": "{n} von {m} Ladestandorten im Umkreis von {d} passt",
@@ -1820,8 +1809,6 @@
       "chipStepFree": "Stufenfrei erreichbar: {n} von {total} Bahnsteigen",
       "boardTitle": "Abfahrt",
       "boardLeadMixed": "Die nächsten Abfahrten ab diesem Bahnhof, Stand {t}",
-      "boardDbStand": "DB, Stand {t}",
-      "colTrain": "Zug",
       "boardMore": "Weitere Abfahrten: {n}",
       "boardNone": "In den nächsten {m} Minuten fährt hier laut Fahrplan kein Zug ab.",
       "boardError": "Die Abfahrten sind gerade nicht lesbar. Bitte später erneut versuchen.",
@@ -1910,7 +1897,6 @@
       "lines": "Ampel je Linie",
       "long": "Fernverkehr"
     },
-    "lampGrey": "Grau",
     "alertLines": "Linie {lines}",
     "around": {
       "title": "Rund um den Bahnhof",
@@ -1991,7 +1977,6 @@
     "warnings": "Warnungen: {n}",
     "roadworks": "Baustellen: {n}",
     "nothing": "Auf den Autobahnen in {land} ist zurzeit keine Sperrung, kein Stau und keine Baustelle gemeldet.",
-    "noListing": "Kein aktueller Autobahn-Stand: Die Daten der Autobahn GmbH wurden in den letzten 30 Minuten nicht gelesen, daher sagt diese Seite nichts darüber, was gilt.",
     "longestJams": "Die längsten Staus",
     "delay": "+{min} Min.",
     "since": "seit {t}",
@@ -2091,7 +2076,6 @@
     "noScript": "Zum Laden der Preise braucht diese Seite JavaScript.",
     "wholeDay": "Rund um die Uhr geöffnet",
     "around": "In der Nähe",
-    "nearFuel": "Tankstellen in der Nähe",
     "allFuel": "Kraftstoffpreise in Deutschland"
   },
   "lmap": {
@@ -2151,9 +2135,7 @@
     "places": "Orte an der {road}",
     "sources": "Quellen",
     "title": "{road} {place}: Sperrung, Baustelle aktuell",
-    "titleNoPlace": "{road}: Sperrung, Baustelle aktuell",
-    "descNow": "{road} jetzt: {counts}. Orte, Zeiten und Umleitungen, Stand {stand}.",
-    "descQuiet": "{road}: derzeit keine Sperrung und keine Baustelle gemeldet, Stand {stand}."
+    "titleNoPlace": "{road}: Sperrung, Baustelle aktuell"
   },
   "mwIndex": {
     "townHits": "„{q}“ an diesen Autobahnen",

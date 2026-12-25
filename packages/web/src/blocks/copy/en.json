@@ -296,17 +296,11 @@
         "closure": "Full closure",
         "ramp": "Entry or exit closed",
         "jam": "Jam",
-        "jamDelay": "Jam, {m} min delay",
         "roadworks": "Roadworks narrowing the road",
         "warning": "Traffic warning",
         "slippery": "Slippery road in the road-weather forecast",
-        "bridgeWind": "Bridge closed",
-        "bridgeRestricted": "Bridge restricted (wind)",
-        "wrongWay": "Wrong-way driver",
         "object": "Objects on the road",
         "person": "People on the road",
-        "animal": "Animals on the road",
-        "accidentClosure": "Accident with closure",
         "dwd": "Weather warning: {level}",
         "message": "Police or state message: {what}"
       },
@@ -357,7 +351,6 @@
       "row": "in the route",
       "note": "The other motorway's traffic light is the one its own page shows for this interchange, by the same rule; grey means we have not read it just now.",
       "connects": "connects with {roads}",
-      "relatedHead": "Connected without an interchange",
       "relatedRows": "Spurs and interruptions",
       "relatedLink": "{road} at this point",
       "spur": "branches off the {road} at {junction}",
@@ -389,7 +382,6 @@
       "stretch": "affects the stretch from {a} to {b}",
       "gloss": "our translation: {g}",
       "official": "Official wording",
-      "officialDe": "Official wording (German page)",
       "forecast": "Road-surface forecast"
     },
     "parking": {
@@ -443,7 +435,6 @@
       "head": "Planned closures and roadworks, next {d} days",
       "intro": "Reported as planned by the sources named (as of {t}).",
       "none": "No closure or roadworks are reported as planned on this motorway for the next {d} days (as of {t}).",
-      "noneStretch": "Autobahn GmbH announces no full closure in this stretch for the next {d} days (as of {t}); for the whole motorway, clear the selection.",
       "from": "from {t}",
       "error": "The planned closures cannot be read right now.",
       "n": {
@@ -486,8 +477,7 @@
       "temp": "road surface {v} °C",
       "tempNone": "road-surface temperature not given",
       "slipNote": "A forecast slippery class is a model forecast for that point, not an official ice warning.",
-      "point": "Each line is for the station's own location, not for the whole road.",
-      "clearAdd": "road-surface forecast (model, not a measurement) at the {station} station, {d}: {cls}"
+      "point": "Each line is for the station's own location, not for the whole road."
     },
     "km": "{km} from the start of the route",
     "map": {
@@ -1404,7 +1394,6 @@
         "free": "free of charge",
         "public": "open to the public"
       },
-      "termSource": "The Bundesnetzagentur's charging register states these terms; \"free of charge\" also comes from an operator whose published ad-hoc tariff is 0 (at most 90 days old).",
       "noMatch": "No charging site within {d} matches your choice: {filters}.",
       "matching": {
         "one": "{n} of {m} charging sites within {d} matches",
@@ -1820,8 +1809,6 @@
       "chipStepFree": "Step-free access: {n} of {total} platforms",
       "boardTitle": "Departures",
       "boardLeadMixed": "The next departures from this station, as of {t}",
-      "boardDbStand": "DB, as of {t}",
-      "colTrain": "Train",
       "boardMore": "More departures: {n}",
       "boardNone": "According to the timetable, no train leaves here in the next {m} minutes.",
       "boardError": "The departures cannot be read right now. Please try again later.",
@@ -1910,7 +1897,6 @@
       "lines": "Lamp per line",
       "long": "Long-distance"
     },
-    "lampGrey": "Grey",
     "alertLines": "line {lines}",
     "around": {
       "title": "Around the station",
@@ -1991,7 +1977,6 @@
     "warnings": "Warnings: {n}",
     "roadworks": "Roadworks: {n}",
     "nothing": "No closure, no jam and no roadworks are reported on the motorways in {land} right now.",
-    "noListing": "No current motorway listing: the Autobahn GmbH's data has not been read in the last 30 minutes, so this page says nothing about what is in force.",
     "longestJams": "The longest jams",
     "delay": "+{min} min",
     "since": "since {t}",
@@ -2091,7 +2076,6 @@
     "noScript": "This page needs JavaScript to load the prices.",
     "wholeDay": "Open around the clock",
     "around": "Nearby",
-    "nearFuel": "Fuel stations nearby",
     "allFuel": "Fuel prices in Germany"
   },
   "lmap": {
@@ -2151,9 +2135,7 @@
     "places": "Places on the {road}",
     "sources": "Sources",
     "title": "{road} {place}: closures and roadworks now",
-    "titleNoPlace": "{road}: closures and roadworks now",
-    "descNow": "{road} now: {counts}. Places, times and detours, as of {stand}.",
-    "descQuiet": "{road}: no closure and no roadworks reported at the moment, as of {stand}."
+    "titleNoPlace": "{road}: closures and roadworks now"
   },
   "mwIndex": {
     "townHits": "“{q}” on these motorways",

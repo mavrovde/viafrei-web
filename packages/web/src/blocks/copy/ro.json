@@ -306,17 +306,11 @@
         "closure": "Închidere totală",
         "ramp": "Intrare sau ieșire închisă",
         "jam": "Ambuteiaj",
-        "jamDelay": "Ambuteiaj, {m} min întârziere",
         "roadworks": "Lucrări cu îngustarea drumului",
         "warning": "Avertizare de trafic",
         "slippery": "Drum alunecos conform prognozei meteo rutiere",
-        "bridgeWind": "Pod închis",
-        "bridgeRestricted": "Pod cu restricții (vânt)",
-        "wrongWay": "Șofer pe contrasens",
         "object": "Obiecte pe carosabil",
         "person": "Persoane pe carosabil",
-        "animal": "Animale pe carosabil",
-        "accidentClosure": "Accident cu închidere",
         "dwd": "Avertizare meteo: {level}",
         "message": "Mesaj al poliției sau al landului: {what}"
       },
@@ -369,7 +363,6 @@
       "row": "pe traseu",
       "note": "Semaforul celeilalte autostrăzi este cel pe care îl arată propria ei pagină pentru acest nod, după aceeași regulă; gri înseamnă că nu l-am citit chiar acum.",
       "connects": "legată cu {roads}",
-      "relatedHead": "Legate fără nod rutier",
       "relatedRows": "Ramificații și întreruperi",
       "relatedLink": "{road} în acest loc",
       "spur": "se desprinde din {road} la {junction}",
@@ -402,7 +395,6 @@
       "stretch": "privește porțiunea de la {a} la {b}",
       "gloss": "traducerea noastră: {g}",
       "official": "Textul oficial",
-      "officialDe": "Textul oficial (pagina germană)",
       "forecast": "Prognoza pentru carosabil"
     },
     "parking": {
@@ -456,7 +448,6 @@
       "head": "Închideri și lucrări planificate în următoarele {d} zile",
       "intro": "Raportate ca planificate de sursele indicate (situația la {t}).",
       "none": "Pentru următoarele {d} zile nu sunt raportate închideri sau lucrări planificate pe această autostradă (situația la {t}).",
-      "noneStretch": "Pe acest tronson Autobahn GmbH nu anunță nicio închidere totală pentru următoarele {d} zile (situația la {t}); pentru întreaga autostradă, anulați selecția.",
       "from": "de la {t}",
       "error": "Închiderile planificate nu pot fi citite acum.",
       "n": {
@@ -500,8 +491,7 @@
       "temp": "carosabil {v} °C",
       "tempNone": "temperatura carosabilului nu este indicată",
       "slipNote": "Un polei prognozat este o prognoză de model pentru acel punct, nu o avertizare oficială de polei.",
-      "point": "Fiecare rând este pentru locul stației, nu pentru întregul drum.",
-      "clearAdd": "prognoza carosabilului (model, nu măsurătoare) la stația {station}, {d}: {cls}"
+      "point": "Fiecare rând este pentru locul stației, nu pentru întregul drum."
     },
     "km": "{km} de la începutul traseului",
     "map": {
@@ -1446,7 +1436,6 @@
         "free": "gratuit",
         "public": "acces public"
       },
-      "termSource": "Registrul stațiilor de încărcare al Bundesnetzagentur indică aceste condiții; „gratuit” și un operator al cărui tarif ad-hoc publicat este 0 (cel mult 90 de zile).",
       "noMatch": "Pe o rază de {d} nicio stație de încărcare nu corespunde alegerii: {filters}.",
       "matching": {
         "one": "{n} din {m} stații de încărcare pe o rază de {d} corespunde",
@@ -1879,8 +1868,6 @@
       "chipStepFree": "Acces fără trepte: {n} din {total} peroane",
       "boardTitle": "Plecări",
       "boardLeadMixed": "Următoarele plecări din această gară, actualizat {t}",
-      "boardDbStand": "DB, actualizat {t}",
-      "colTrain": "Tren",
       "boardMore": "Alte plecări: {n}",
       "boardNone": "Conform orarului, în următoarele {m} minute nu pleacă niciun tren de aici.",
       "boardError": "Plecările nu pot fi citite acum. Vă rugăm să încercați mai târziu.",
@@ -1969,7 +1956,6 @@
       "lines": "Semafor pe linii",
       "long": "Lung parcurs"
     },
-    "lampGrey": "Gri",
     "alertLines": "linia {lines}",
     "around": {
       "title": "În jurul gării",
@@ -2050,7 +2036,6 @@
     "warnings": "Avertizări: {n}",
     "roadworks": "Lucrări: {n}",
     "nothing": "Pe autostrăzile din {land} nu este semnalată acum nicio închidere, niciun ambuteiaj și nicio lucrare.",
-    "noListing": "Nicio situație actuală a autostrăzilor: datele Autobahn GmbH nu au fost citite în ultimele 30 de minute, așa că această pagină nu spune nimic despre ce este în vigoare.",
     "longestJams": "Cele mai lungi ambuteiaje",
     "delay": "+{min} min",
     "since": "din {t}",
@@ -2150,7 +2135,6 @@
     "noScript": "Pentru a încărca prețurile, această pagină are nevoie de JavaScript.",
     "wholeDay": "Deschis non-stop",
     "around": "În apropiere",
-    "nearFuel": "Benzinării în apropiere",
     "allFuel": "Prețuri carburanți în Germania"
   },
   "lmap": {
@@ -2210,9 +2194,7 @@
     "places": "Localități pe drumul {road}",
     "sources": "Surse",
     "title": "{road} {place}: închideri și lucrări acum",
-    "titleNoPlace": "{road}: închideri și lucrări acum",
-    "descNow": "{road} acum: {counts}. Locuri, intervale și ocoliri, la {stand}.",
-    "descQuiet": "{road}: momentan nu este anunțată nicio închidere și nicio lucrare, la {stand}."
+    "titleNoPlace": "{road}: închideri și lucrări acum"
   },
   "mwIndex": {
     "townHits": "„{q}” pe aceste autostrăzi",

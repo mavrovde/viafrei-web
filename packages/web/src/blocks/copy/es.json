@@ -296,17 +296,11 @@
         "closure": "Corte total",
         "ramp": "Acceso o salida cerrados",
         "jam": "Atasco",
-        "jamDelay": "Atasco, {m} min de retraso",
         "roadworks": "Obras que estrechan la calzada",
         "warning": "Aviso de tráfico",
         "slippery": "Calzada deslizante en la previsión de meteorología vial",
-        "bridgeWind": "Puente cerrado",
-        "bridgeRestricted": "Puente con restricciones (viento)",
-        "wrongWay": "Conductor en sentido contrario",
         "object": "Objetos en la calzada",
         "person": "Personas en la calzada",
-        "animal": "Animales en la calzada",
-        "accidentClosure": "Accidente con cierre",
         "dwd": "Aviso meteorológico: {level}",
         "message": "Aviso de la policía o del estado: {what}"
       },
@@ -357,7 +351,6 @@
       "row": "en la ruta",
       "note": "El semáforo de la otra autopista es el que muestra su propia página para este enlace, con la misma regla; gris significa que no lo hemos leído justo ahora.",
       "connects": "conectada con {roads}",
-      "relatedHead": "Conectadas sin enlace",
       "relatedRows": "Ramales e interrupciones",
       "relatedLink": "{road} en este punto",
       "spur": "sale de la {road} en {junction}",
@@ -389,7 +382,6 @@
       "stretch": "afecta al tramo de {a} a {b}",
       "gloss": "nuestra traducción: {g}",
       "official": "Texto oficial",
-      "officialDe": "Texto oficial (página en alemán)",
       "forecast": "Previsión del estado de la calzada"
     },
     "parking": {
@@ -443,7 +435,6 @@
       "head": "Cortes y obras previstos, próximos {d} días",
       "intro": "Comunicados como previstos por las fuentes indicadas (actualizado: {t}).",
       "none": "No hay cortes ni obras comunicados como previstos en esta autopista para los próximos {d} días (actualizado: {t}).",
-      "noneStretch": "La Autobahn GmbH no anuncia ningún corte total en este tramo para los próximos {d} días (actualizado: {t}); para toda la autopista, borre la selección.",
       "from": "desde {t}",
       "error": "Los cortes previstos no se pueden leer en este momento.",
       "n": {
@@ -486,8 +477,7 @@
       "temp": "calzada {v} °C",
       "tempNone": "temperatura de la calzada no indicada",
       "slipNote": "Una previsión de calzada deslizante es la previsión de un modelo para ese punto, no un aviso oficial de hielo.",
-      "point": "Cada línea vale para la ubicación de la estación, no para toda la carretera.",
-      "clearAdd": "previsión del estado de la calzada (modelo, no medición) en la estación {station}, {d}: {cls}"
+      "point": "Cada línea vale para la ubicación de la estación, no para toda la carretera."
     },
     "km": "{km} desde el inicio de la ruta",
     "map": {
@@ -1405,7 +1395,6 @@
         "free": "gratuito",
         "public": "acceso público"
       },
-      "termSource": "El registro de puntos de carga de la Bundesnetzagentur indica estas condiciones; «gratuito» también un operador cuya tarifa ad hoc publicada es 0 (de 90 días como máximo).",
       "noMatch": "Ningún punto de recarga en un radio de {d} coincide con su selección: {filters}.",
       "matching": {
         "one": "{n} de {m} puntos de recarga en un radio de {d} coincide",
@@ -1821,8 +1810,6 @@
       "chipStepFree": "Acceso sin escalones: {n} de {total} andenes",
       "boardTitle": "Salidas",
       "boardLeadMixed": "Las próximas salidas desde esta estación, actualizado {t}",
-      "boardDbStand": "DB, actualizado {t}",
-      "colTrain": "Tren",
       "boardMore": "Más salidas: {n}",
       "boardNone": "Según el horario, ningún tren sale de aquí en los próximos {m} minutos.",
       "boardError": "Las salidas no se pueden leer en este momento. Inténtelo de nuevo más tarde.",
@@ -1911,7 +1898,6 @@
       "lines": "Semáforo por línea",
       "long": "Larga distancia"
     },
-    "lampGrey": "Gris",
     "alertLines": "línea {lines}",
     "around": {
       "title": "Alrededor de la estación",
@@ -1992,7 +1978,6 @@
     "warnings": "Avisos: {n}",
     "roadworks": "Obras: {n}",
     "nothing": "Ahora no se notifica ningún corte, atasco ni obra en las autopistas de {land}.",
-    "noListing": "Sin situación actual de las autopistas: los datos de Autobahn GmbH no se han leído en los últimos 30 minutos, por lo que esta página no dice nada sobre lo que está vigente.",
     "longestJams": "Los atascos más largos",
     "delay": "+{min} min",
     "since": "desde {t}",
@@ -2092,7 +2077,6 @@
     "noScript": "Esta página necesita JavaScript para cargar los precios.",
     "wholeDay": "Abierto las 24 horas",
     "around": "Cerca",
-    "nearFuel": "Gasolineras cercanas",
     "allFuel": "Precios del combustible en Alemania"
   },
   "lmap": {
@@ -2152,9 +2136,7 @@
     "places": "Lugares en la {road}",
     "sources": "Fuentes",
     "title": "{road} {place}: cortes y obras ahora",
-    "titleNoPlace": "{road}: cortes y obras ahora",
-    "descNow": "{road} ahora: {counts}. Lugares, horarios y desvíos, a {stand}.",
-    "descQuiet": "{road}: ahora no se informa de ningún corte ni de ninguna obra, a {stand}."
+    "titleNoPlace": "{road}: cortes y obras ahora"
   },
   "mwIndex": {
     "townHits": "«{q}» en estas autopistas",

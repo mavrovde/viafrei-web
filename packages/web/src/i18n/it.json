@@ -10,7 +10,6 @@
     "skip": "Vai al contenuto",
     "mainNav": "Navigazione principale",
     "langNav": "Scegli la lingua",
-    "currentLang": "lingua attuale",
     "sample": "Valori di esempio, non dati in tempo reale",
     "crumbs": "Sei qui"
   },
@@ -963,7 +962,6 @@
     "pageTitle": "{place}: chiusure, cantieri, traffico ora – ViaFrei",
     "pageDescription": "Traffico, code, lavori e chiusure a {place}, oltre a parcheggi, colonnine, prezzi dei carburanti e allerte meteo – in tempo reale da dati aperti, con la fonte.",
     "pageLead": "Tutto ciò che ViaFrei sa in questo momento su {place} – da dati aperti, con la fonte di ogni dato.",
-    "pageMissing": "Non conosciamo questo luogo.",
     "geoipModified": "estratto modificato",
     "loadingCards": "Caricamento delle schede per questo luogo …",
     "reloadCards": "Ricarica la pagina per vedere le schede",
@@ -1000,7 +998,6 @@
         "ampel": "Il semaforo continua a valutare tutto – alcuni dei suoi motivi sono nascosti in questo momento."
       }
     },
-    "pageDescriptionRoads": "{place}: chiusure e cantieri ora su {roads} – più code, parcheggi, ricarica e allerte, in diretta con la fonte.",
     "topics": {
       "legend": "Temi",
       "apply": "Applica",
@@ -1012,7 +1009,6 @@
       "live": "In diretta per",
       "scope": "Zona",
       "search": "Cerca un luogo",
-      "searchHint": "Indirizzo, CAP, quartiere o stazione",
       "locate": "Usa la mia posizione",
       "confirmQ": "È il luogo giusto?",
       "yes": "Sì",
@@ -1084,7 +1080,6 @@
     "connectDescription": "Un indirizzo, nessuna chiave: collega ViaFrei in Claude, ChatGPT, Copilot, Cursor, Gemini CLI o Le Chat e chiedi in diretta di code, treni e parcheggi.",
     "motorwaysTitle": "Code e cantieri in autostrada ora – Germania – ViaFrei",
     "motorwaysDescription": "Tutte le autostrade tedesche in diretta: code, chiusure, cantieri, deviazioni, parcheggi e ricarica, con una mappa e una pagina per autostrada.",
-    "motorwayH1": "Autostrada {road} adesso",
     "motorwayLead": "Code, chiusure e lavori sulla {road}, in tempo reale da dati aperti, ognuno con fonte e orario.",
     "motorwaysH1": "Autostrade in Germania",
     "motorwaysLead": "Ogni autostrada con le sue segnalazioni attuali. Ne scelga una per code, chiusure, lavori e il suo tracciato.",
@@ -1098,7 +1093,6 @@
     "linksMotorways": "Autostrade in tempo reale",
     "linksPlaces": "Città in tempo reale",
     "allMotorways": "Tutte le autostrade",
-    "allPlaces": "Altre città",
     "imprintDescription": "Note legali di viafrei.de: chi gestisce ViaFrei, la piattaforma di mobilità in tempo reale per assistenti IA, e come contattare il gestore.",
     "privacyDescription": "Informativa privacy di viafrei.de: cosa conserva ViaFrei e cosa no, come funziona il consenso e quali diritti hai – nessun account, nessun profilo.",
     "termsDescription": "Condizioni d'uso di ViaFrei: a quali condizioni potete usare dati come l'occupazione dei parcheggi per camion di Toll Collect GmbH.",
@@ -1171,7 +1165,6 @@
     "nearby": {
       "question": "Che cosa c’è qui vicino?",
       "near": "Entro {km} km: stazione {station}; stazioni di ricarica: {charging}, parcheggi: {parking} (al massimo tre per tipo).",
-      "noStation": "Nessuna stazione entro {km} km; stazioni di ricarica: {charging}, parcheggi: {parking} (al massimo tre per tipo).",
       "none": "Entro {km} km non risulta né una stazione né una stazione di ricarica né un parcheggio."
     },
     "poi": {

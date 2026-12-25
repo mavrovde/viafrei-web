@@ -296,17 +296,11 @@
         "closure": "Teljes útlezárás",
         "ramp": "Felhajtó vagy lehajtó lezárva",
         "jam": "Dugó",
-        "jamDelay": "Dugó, {m} perc késés",
         "roadworks": "Útszűkületet okozó útépítés",
         "warning": "Forgalmi figyelmeztetés",
         "slippery": "Csúszós útburkolat az útidőjárás-előrejelzésben",
-        "bridgeWind": "Híd lezárva",
-        "bridgeRestricted": "Híd korlátozva (szél)",
-        "wrongWay": "Forgalommal szemben haladó jármű",
         "object": "Tárgyak az úttesten",
         "person": "Emberek az úttesten",
-        "animal": "Állatok az úttesten",
-        "accidentClosure": "Baleset lezárással",
         "dwd": "Időjárási figyelmeztetés: {level}",
         "message": "Rendőrségi vagy tartományi bejelentés: {what}"
       },
@@ -357,7 +351,6 @@
       "row": "az útvonalon",
       "note": "A másik autópálya jelzőlámpája az, amelyet a saját oldala mutat ehhez a csomóponthoz, ugyanazon szabály szerint; a szürke azt jelenti, hogy épp nem olvastuk be.",
       "connects": "kapcsolódik: {roads}",
-      "relatedHead": "Csomópont nélkül kapcsolódó autópályák",
       "relatedRows": "Leágazások és megszakítások",
       "relatedLink": "{road} ezen a helyen",
       "spur": "{junction} közelében ágazik le erről: {road}",
@@ -389,7 +382,6 @@
       "stretch": "érintett szakasz: {a} – {b}",
       "gloss": "a mi fordításunk: {g}",
       "official": "Hivatalos szöveg",
-      "officialDe": "Hivatalos szöveg (német oldal)",
       "forecast": "Útburkolat-előrejelzés"
     },
     "parking": {
@@ -443,7 +435,6 @@
       "head": "Tervezett lezárások és útépítések, a következő {d} nap",
       "intro": "A megnevezett források tervezettként jelentették (állapot: {t}).",
       "none": "A következő {d} napra ezen az autópályán nem jelentettek tervezett lezárást vagy útépítést (állapot: {t}).",
-      "noneStretch": "Az Autobahn GmbH a következő {d} napra nem jelent be teljes útlezárást ezen a szakaszon (állapot: {t}); a teljes autópályához törölje a kijelölést.",
       "from": "kezdete: {t}",
       "error": "A tervezett lezárások most nem olvashatók.",
       "n": {
@@ -486,8 +477,7 @@
       "temp": "útfelület {v} °C",
       "tempNone": "az útfelület hőmérséklete nincs megadva",
       "slipNote": "Az előre jelzett csúszóssági osztály modell-előrejelzés arra a pontra, nem hivatalos jegesedési figyelmeztetés.",
-      "point": "Minden sor az állomás saját helyére vonatkozik, nem az egész útra.",
-      "clearAdd": "útburkolat-előrejelzés (modell, nem mérés), állomás: {station}, {d}: {cls}"
+      "point": "Minden sor az állomás saját helyére vonatkozik, nem az egész útra."
     },
     "km": "{km} az útvonal kezdetétől",
     "map": {
@@ -1404,7 +1394,6 @@
         "free": "ingyenes",
         "public": "nyilvános"
       },
-      "termSource": "Ezeket a feltételeket a Bundesnetzagentur töltőállomás-nyilvántartása közli; az „ingyenes” jelzést az az üzemeltető is, amelynek közzétett ad hoc díja 0 (legfeljebb 90 napos).",
       "noMatch": "{d} körzetben egyetlen töltőhely sem felel meg a választásnak: {filters}.",
       "matching": {
         "one": "{d} körzetben {m} töltőhelyből {n} felel meg",
@@ -1820,8 +1809,6 @@
       "chipStepFree": "Lépcsőmentes elérés: {total} peronból {n}",
       "boardTitle": "Indulás",
       "boardLeadMixed": "A következő indulások erről az állomásról, állapot: {t}",
-      "boardDbStand": "DB, állapot: {t}",
-      "colTrain": "Vonat",
       "boardMore": "További indulások: {n}",
       "boardNone": "A menetrend szerint a következő {m} percben innen nem indul vonat.",
       "boardError": "Az indulások most nem olvashatók. Kérjük, próbálja újra később.",
@@ -1910,7 +1897,6 @@
       "lines": "Lámpa vonalanként",
       "long": "Távolsági"
     },
-    "lampGrey": "Szürke",
     "alertLines": "vonal: {lines}",
     "around": {
       "title": "A pályaudvar környéke",
@@ -1991,7 +1977,6 @@
     "warnings": "Figyelmeztetések: {n}",
     "roadworks": "Útépítések: {n}",
     "nothing": "{land} autópályáin most nincs bejelentett lezárás, dugó vagy útépítés.",
-    "noListing": "Nincs aktuális autópálya-állapot: az Autobahn GmbH adatait az elmúlt 30 percben nem olvastuk be, így ez az oldal semmit sem mond arról, mi van érvényben.",
     "longestJams": "A leghosszabb dugók",
     "delay": "+{min} perc",
     "since": "{t} óta",
@@ -2091,7 +2076,6 @@
     "noScript": "Az árak betöltéséhez ennek az oldalnak JavaScriptre van szüksége.",
     "wholeDay": "Éjjel-nappal nyitva",
     "around": "A közelben",
-    "nearFuel": "Benzinkutak a közelben",
     "allFuel": "Üzemanyagárak Németországban"
   },
   "lmap": {
@@ -2151,9 +2135,7 @@
     "places": "Települések a(z) {road} út mentén",
     "sources": "Források",
     "title": "{road} {place}: aktuális lezárások és útépítések",
-    "titleNoPlace": "{road}: aktuális lezárások és útépítések",
-    "descNow": "{road} most: {counts}. Helyek, időpontok és terelések, állapot: {stand}.",
-    "descQuiet": "{road}: jelenleg nincs bejelentett lezárás és útépítés, állapot: {stand}."
+    "titleNoPlace": "{road}: aktuális lezárások és útépítések"
   },
   "mwIndex": {
     "townHits": "„{q}” ezeken az autópályákon",

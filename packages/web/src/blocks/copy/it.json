@@ -296,17 +296,11 @@
         "closure": "Chiusura totale",
         "ramp": "Entrata o uscita chiusa",
         "jam": "Coda",
-        "jamDelay": "Coda, {m} min di ritardo",
         "roadworks": "Lavori con restringimento della carreggiata",
         "warning": "Avviso sul traffico",
         "slippery": "Strada scivolosa secondo la previsione meteo stradale",
-        "bridgeWind": "Ponte chiuso",
-        "bridgeRestricted": "Ponte con limitazioni (vento)",
-        "wrongWay": "Veicolo contromano",
         "object": "Oggetti sulla carreggiata",
         "person": "Persone sulla carreggiata",
-        "animal": "Animali sulla carreggiata",
-        "accidentClosure": "Incidente con chiusura",
         "dwd": "Allerta meteo: {level}",
         "message": "Segnalazione della polizia o del Land: {what}"
       },
@@ -357,7 +351,6 @@
       "row": "nel percorso",
       "note": "Il semaforo dell’altra autostrada è quello che la sua pagina mostra per questo svincolo, con la stessa regola; grigio significa che non l’abbiamo letto proprio ora.",
       "connects": "collegata con {roads}",
-      "relatedHead": "Collegate senza svincolo",
       "relatedRows": "Diramazioni e interruzioni",
       "relatedLink": "{road} in questo punto",
       "spur": "si dirama dalla {road} presso {junction}",
@@ -389,7 +382,6 @@
       "stretch": "riguarda il tratto da {a} a {b}",
       "gloss": "nostra traduzione: {g}",
       "official": "Testo ufficiale",
-      "officialDe": "Testo ufficiale (pagina in tedesco)",
       "forecast": "Previsione per il manto stradale"
     },
     "parking": {
@@ -443,7 +435,6 @@
       "head": "Chiusure e lavori programmati, prossimi {d} giorni",
       "intro": "Segnalati come programmati dalle fonti indicate (aggiornato alle {t}).",
       "none": "Per i prossimi {d} giorni non risultano chiusure o lavori programmati su questa autostrada (aggiornato alle {t}).",
-      "noneStretch": "La Autobahn GmbH non annuncia alcuna chiusura totale su questo tratto per i prossimi {d} giorni (aggiornato alle {t}); per l’intera autostrada, annulli la selezione.",
       "from": "dal {t}",
       "error": "Le chiusure programmate al momento non sono leggibili.",
       "n": {
@@ -486,8 +477,7 @@
       "temp": "manto stradale {v} °C",
       "tempNone": "temperatura del manto stradale non indicata",
       "slipNote": "Una classe di strada scivolosa prevista è una previsione modellistica per quel punto, non un’allerta ufficiale per ghiaccio.",
-      "point": "Ogni riga vale per l’ubicazione della stazione, non per l’intera strada.",
-      "clearAdd": "previsione del manto stradale (modello, non misurazione) alla stazione {station}, {d}: {cls}"
+      "point": "Ogni riga vale per l’ubicazione della stazione, non per l’intera strada."
     },
     "km": "{km} dall’inizio del percorso",
     "map": {
@@ -1405,7 +1395,6 @@
         "free": "gratuito",
         "public": "accesso pubblico"
       },
-      "termSource": "Il registro delle colonnine della Bundesnetzagentur indica queste condizioni; «gratuito» anche un operatore la cui tariffa ad hoc pubblicata è 0 (al massimo di 90 giorni).",
       "noMatch": "Nessun sito di ricarica entro {d} corrisponde alla scelta: {filters}.",
       "matching": {
         "one": "{n} su {m} siti di ricarica entro {d} corrisponde",
@@ -1821,8 +1810,6 @@
       "chipStepFree": "Accesso senza gradini: {n} binari su {total}",
       "boardTitle": "Partenze",
       "boardLeadMixed": "Le prossime partenze da questa stazione, aggiornato {t}",
-      "boardDbStand": "DB, aggiornato {t}",
-      "colTrain": "Treno",
       "boardMore": "Altre partenze: {n}",
       "boardNone": "Secondo l'orario, nei prossimi {m} minuti non parte nessun treno da qui.",
       "boardError": "Le partenze non sono leggibili al momento. Riprovare più tardi.",
@@ -1911,7 +1898,6 @@
       "lines": "Semaforo per linea",
       "long": "Lunga percorrenza"
     },
-    "lampGrey": "Grigio",
     "alertLines": "linea {lines}",
     "around": {
       "title": "Intorno alla stazione",
@@ -1992,7 +1978,6 @@
     "warnings": "Avvisi: {n}",
     "roadworks": "Cantieri: {n}",
     "nothing": "Al momento sulle autostrade del {land} non è segnalata nessuna chiusura, nessuna coda e nessun cantiere.",
-    "noListing": "Nessuna situazione autostradale attuale: i dati di Autobahn GmbH non sono stati letti negli ultimi 30 minuti, quindi questa pagina non dice nulla su ciò che è in vigore.",
     "longestJams": "Le code più lunghe",
     "delay": "+{min} min",
     "since": "dal {t}",
@@ -2092,7 +2077,6 @@
     "noScript": "Per caricare i prezzi questa pagina ha bisogno di JavaScript.",
     "wholeDay": "Aperto 24 ore su 24",
     "around": "Nelle vicinanze",
-    "nearFuel": "Distributori nelle vicinanze",
     "allFuel": "Prezzi dei carburanti in Germania"
   },
   "lmap": {
@@ -2152,9 +2136,7 @@
     "places": "Località sulla {road}",
     "sources": "Fonti",
     "title": "{road} {place}: chiusure e cantieri attuali",
-    "titleNoPlace": "{road}: chiusure e cantieri attuali",
-    "descNow": "{road} ora: {counts}. Luoghi, orari e deviazioni, aggiornato a {stand}.",
-    "descQuiet": "{road}: al momento nessuna chiusura e nessun cantiere segnalato, aggiornato a {stand}."
+    "titleNoPlace": "{road}: chiusure e cantieri attuali"
   },
   "mwIndex": {
     "townHits": "«{q}» su queste autostrade",

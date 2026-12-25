@@ -296,17 +296,11 @@
         "closure": "Totalspærring",
         "ramp": "Til- eller frakørsel spærret",
         "jam": "Kø",
-        "jamDelay": "Kø, {m} min. forsinkelse",
         "roadworks": "Vejarbejde med indsnævring",
         "warning": "Trafikadvarsel",
         "slippery": "Glat føre ifølge vejvejrsprognosen",
-        "bridgeWind": "Bro spærret",
-        "bridgeRestricted": "Bro med begrænsning (vind)",
-        "wrongWay": "Spøgelsesbilist",
         "object": "Genstande på vejen",
         "person": "Personer på vejen",
-        "animal": "Dyr på vejen",
-        "accidentClosure": "Ulykke med spærring",
         "dwd": "Vejrvarsel: {level}",
         "message": "Melding fra politi eller delstat: {what}"
       },
@@ -357,7 +351,6 @@
       "row": "på ruten",
       "note": "Den anden motorvejs trafiklys er det, dens egen side viser for dette kryds, efter samme regel; gråt betyder, at vi ikke har læst det lige nu.",
       "connects": "forbundet med {roads}",
-      "relatedHead": "Forbundet uden motorvejskryds",
       "relatedRows": "Afgreninger og afbrydelser",
       "relatedLink": "{road} på dette sted",
       "spur": "afgrener fra {road} ved {junction}",
@@ -389,7 +382,6 @@
       "stretch": "gælder strækningen fra {a} til {b}",
       "gloss": "vores oversættelse: {g}",
       "official": "Officiel ordlyd",
-      "officialDe": "Officiel ordlyd (tysk side)",
       "forecast": "Prognose for vejbanen"
     },
     "parking": {
@@ -443,7 +435,6 @@
       "head": "Planlagte spærringer og vejarbejder, de næste {d} dage",
       "intro": "Meldt som planlagte af de nævnte kilder (pr. {t}).",
       "none": "Der er ikke meldt planlagte spærringer eller vejarbejder på denne motorvej de næste {d} dage (pr. {t}).",
-      "noneStretch": "Autobahn GmbH varsler ingen totalspærring på denne strækning de næste {d} dage (pr. {t}); for hele motorvejen skal du fjerne markeringen.",
       "from": "fra {t}",
       "error": "De planlagte spærringer kan ikke læses lige nu.",
       "n": {
@@ -486,8 +477,7 @@
       "temp": "vejbane {v} °C",
       "tempNone": "vejbanetemperatur ikke angivet",
       "slipNote": "En forventet glatføreklasse er en modelprognose for det punkt, ikke en officiel varsel om glat føre.",
-      "point": "Hver linje gælder for stationens egen placering, ikke for hele vejen.",
-      "clearAdd": "vejvejrsprognose (model, ikke en måling) ved stationen {station}, {d}: {cls}"
+      "point": "Hver linje gælder for stationens egen placering, ikke for hele vejen."
     },
     "km": "{km} fra rutens start",
     "map": {
@@ -1404,7 +1394,6 @@
         "free": "gratis",
         "public": "offentligt tilgængelig"
       },
-      "termSource": "Bundesnetzagenturs ladestanderregister oplyser disse vilkår; „gratis“ også en operatør, hvis offentliggjorte ad hoc-takst er 0 (højst 90 dage gammel).",
       "noMatch": "Intet ladested inden for {d} passer til dit valg: {filters}.",
       "matching": {
         "one": "{n} af {m} ladesteder inden for {d} passer",
@@ -1820,8 +1809,6 @@
       "chipStepFree": "Trinfri adgang: {n} af {total} perroner",
       "boardTitle": "Afgang",
       "boardLeadMixed": "De næste afgange fra denne station, opdateret {t}",
-      "boardDbStand": "DB, opdateret {t}",
-      "colTrain": "Tog",
       "boardMore": "Flere afgange: {n}",
       "boardNone": "Ifølge køreplanen kører intet tog herfra i de næste {m} minutter.",
       "boardError": "Afgangene kan ikke læses lige nu. Prøv igen senere.",
@@ -1910,7 +1897,6 @@
       "lines": "Lampe pr. linje",
       "long": "Fjerntrafik"
     },
-    "lampGrey": "Grå",
     "alertLines": "linje {lines}",
     "around": {
       "title": "Omkring stationen",
@@ -1991,7 +1977,6 @@
     "warnings": "Advarsler: {n}",
     "roadworks": "Vejarbejder: {n}",
     "nothing": "Der er lige nu ingen spærring, ingen kø og intet vejarbejde meldt på motorvejene i {land}.",
-    "noListing": "Ingen aktuel motorvejsstatus: Autobahn GmbH's data er ikke læst inden for de sidste 30 minutter, så denne side siger intet om, hvad der gælder.",
     "longestJams": "De længste køer",
     "delay": "+{min} min.",
     "since": "siden {t}",
@@ -2091,7 +2076,6 @@
     "noScript": "Denne side skal bruge JavaScript for at indlæse priserne.",
     "wholeDay": "Døgnåbent",
     "around": "I nærheden",
-    "nearFuel": "Tankstationer i nærheden",
     "allFuel": "Brændstofpriser i Tyskland"
   },
   "lmap": {
@@ -2151,9 +2135,7 @@
     "places": "Steder ved {road}",
     "sources": "Kilder",
     "title": "{road} {place}: aktuelle spærringer og vejarbejde",
-    "titleNoPlace": "{road}: aktuelle spærringer og vejarbejde",
-    "descNow": "{road} nu: {counts}. Steder, tider og omkørsler, status {stand}.",
-    "descQuiet": "{road}: i øjeblikket ingen meldt spærring og intet vejarbejde, status {stand}."
+    "titleNoPlace": "{road}: aktuelle spærringer og vejarbejde"
   },
   "mwIndex": {
     "townHits": "“{q}” på disse motorveje",

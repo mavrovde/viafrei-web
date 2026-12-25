@@ -10,7 +10,6 @@
     "skip": "Pereiti prie turinio",
     "mainNav": "Pagrindinė navigacija",
     "langNav": "Pasirinkite kalbą",
-    "currentLang": "dabartinė kalba",
     "sample": "Pavyzdinės vertės, ne gyvi duomenys",
     "crumbs": "Jūs esate čia"
   },
@@ -963,7 +962,6 @@
     "pageTitle": "{place}: uždarymai, kelio darbai, eismas – ViaFrei",
     "pageDescription": "Spūstys, kelio darbai ir uždarymai vietovėje {place}, taip pat parkavimas, įkrovimas, degalų kainos ir įspėjimai dėl orų – gyvai iš atvirųjų duomenų, su šaltiniu.",
     "pageLead": "Viskas, ką ViaFrei šiuo metu žino apie vietovę {place} – iš atvirųjų duomenų, su kiekvieno skaičiaus šaltiniu.",
-    "pageMissing": "Šios vietos nežinome.",
     "geoipModified": "ištrauka pakeista",
     "loadingCards": "Šios vietos kortelės įkeliamos …",
     "reloadCards": "Įkelkite puslapį iš naujo, kad pamatytumėte korteles",
@@ -1000,7 +998,6 @@
         "ampel": "Šviesoforas vis tiek vertina viską – kai kurios jo priežastys dabar paslėptos."
       }
     },
-    "pageDescriptionRoads": "{place}: uždarymai ir kelio darbai dabar keliuose {roads} – taip pat spūstys, parkavimas, įkrovimas ir įspėjimai, gyvai su šaltiniu.",
     "topics": {
       "legend": "Temos",
       "apply": "Taikyti",
@@ -1012,7 +1009,6 @@
       "live": "Tiesiogiai:",
       "scope": "Sritis",
       "search": "Ieškoti vietos",
-      "searchHint": "Adresas, pašto kodas, rajonas ar stotis",
       "locate": "Naudoti mano vietą",
       "confirmQ": "Ar tai tinkama vieta?",
       "yes": "Taip",
@@ -1084,7 +1080,6 @@
     "connectDescription": "Vienas adresas, be rakto: prijunkite ViaFrei prie Claude, ChatGPT, Copilot, Cursor, Gemini CLI ar Le Chat ir klauskite apie spūstis, traukinius.",
     "motorwaysTitle": "Spūstys ir kelio darbai greitkeliuose dabar – Vokietija – ViaFrei",
     "motorwaysDescription": "Visi Vokietijos greitkeliai gyvai: spūstys, uždarymai, kelio darbai, apvažiavimai, parkavimas ir įkrovimas, su žemėlapiu ir puslapiu kiekvienam.",
-    "motorwayH1": "Greitkelis {road} dabar",
     "motorwayLead": "Spūstys, uždarymai ir kelio darbai greitkelyje {road}, gyvai iš atvirųjų duomenų, kiekvienas su šaltiniu ir laiku.",
     "motorwaysH1": "Vokietijos greitkeliai",
     "motorwaysLead": "Kiekvienas greitkelis su dabartiniais pranešimais. Pasirinkite vieną – spūstys, uždarymai, kelio darbai ir jo trasa.",
@@ -1098,7 +1093,6 @@
     "linksMotorways": "Greitkeliai gyvai",
     "linksPlaces": "Miestai gyvai",
     "allMotorways": "Visi greitkeliai",
-    "allPlaces": "Daugiau miestų",
     "imprintDescription": "viafrei.de rekvizitai: kas valdo ViaFrei – realaus laiko judumo platformą DI asistentams – ir kaip susisiekti su operatoriumi.",
     "privacyDescription": "viafrei.de privatumo politika: ką ViaFrei saugo ir ko ne, kaip veikia sutikimas ir kokias teises turite – be paskyros ir profilio.",
     "termsDescription": "ViaFrei naudojimo sąlygos: kokiomis sąlygomis galite naudoti duomenis, pvz., Toll Collect GmbH sunkvežimių aikštelių užimtumą.",
@@ -1171,7 +1165,6 @@
     "nearby": {
       "question": "Kas yra netoliese?",
       "near": "{km} km spinduliu: stotis {station}; įkrovimo stotelių: {charging}, parkavimo vietų: {parking} (rodoma ne daugiau kaip po tris).",
-      "noStation": "{km} km spinduliu stoties nėra; įkrovimo stotelių: {charging}, parkavimo vietų: {parking} (rodoma ne daugiau kaip po tris).",
       "none": "{km} km spinduliu nenurodyta jokios stoties, įkrovimo stotelės ar parkavimo vietos."
     },
     "poi": {

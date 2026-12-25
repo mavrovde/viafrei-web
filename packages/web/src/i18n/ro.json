@@ -10,7 +10,6 @@
     "skip": "Salt la conținut",
     "mainNav": "Navigare principală",
     "langNav": "Alege limba",
-    "currentLang": "limba curentă",
     "sample": "Valori exemplu, nu date în timp real",
     "crumbs": "Vă aflați aici"
   },
@@ -963,7 +962,6 @@
     "pageTitle": "{place}: închideri, lucrări, trafic acum – ViaFrei",
     "pageDescription": "Blocaje, lucrări și închideri în {place}, plus parcări, stații de încărcare, prețuri la carburanți și avertizări meteo – în direct din date deschise, cu sursă.",
     "pageLead": "Tot ce știe ViaFrei acum despre {place} – din date deschise, cu sursa fiecărei cifre.",
-    "pageMissing": "Nu cunoaștem acest loc.",
     "geoipModified": "extras prelucrat",
     "loadingCards": "Cardurile pentru acest loc se încarcă …",
     "reloadCards": "Reîncărcați pagina pentru a vedea cardurile",
@@ -1000,7 +998,6 @@
         "ampel": "Semaforul evaluează în continuare totul – unele dintre motivele sale sunt acum ascunse."
       }
     },
-    "pageDescriptionRoads": "{place}: închideri și lucrări acum pe {roads} – plus blocaje, parcare, încărcare și avertizări, live din date deschise, cu sursa.",
     "topics": {
       "legend": "Subiecte",
       "apply": "Aplică",
@@ -1012,7 +1009,6 @@
       "live": "Live pentru",
       "scope": "Zonă",
       "search": "Caută un loc",
-      "searchHint": "Adresă, cod poștal, cartier sau gară",
       "locate": "Folosește locația mea",
       "confirmQ": "Este locul corect?",
       "yes": "Da",
@@ -1084,7 +1080,6 @@
     "connectDescription": "O adresă, fără cheie: conectați ViaFrei în Claude, ChatGPT, Copilot, Cursor, Gemini CLI sau Le Chat și întrebați despre blocaje, trenuri și parcări.",
     "motorwaysTitle": "Ambuteiaje și lucrări pe autostrăzi acum – Germania – ViaFrei",
     "motorwaysDescription": "Toate autostrăzile Germaniei live: blocaje, închideri, lucrări, ocoliri, parcare și încărcare, după număr sau situație, cu hartă și o pagină pentru fiecare.",
-    "motorwayH1": "Autostrada {road} acum",
     "motorwayLead": "Ambuteiaje, închideri și lucrări pe autostrada {road}, din date deschise, fiecare cu sursa și ora ei.",
     "motorwaysH1": "Autostrăzi în Germania",
     "motorwaysLead": "Fiecare autostradă cu mesajele actuale. Alege una pentru blocaje, închideri, lucrări și traseul ei.",
@@ -1098,7 +1093,6 @@
     "linksMotorways": "Autostrăzi în direct",
     "linksPlaces": "Orașe în direct",
     "allMotorways": "Toate autostrăzile",
-    "allPlaces": "Alte orașe",
     "imprintDescription": "Informații legale viafrei.de: cine operează ViaFrei, platforma de mobilitate în timp real pentru asistenți AI, și cum îl contactați pe operator.",
     "privacyDescription": "Politica de confidențialitate viafrei.de: ce stochează ViaFrei și ce nu, cum funcționează consimțământul și ce drepturi aveți – fără cont, fără profil.",
     "termsDescription": "Condițiile de utilizare ViaFrei: în ce condiții puteți folosi date precum gradul de ocupare al parcărilor pentru camioane al Toll Collect GmbH.",
@@ -1171,7 +1165,6 @@
     "nearby": {
       "question": "Ce este în apropiere?",
       "near": "Până la {km} km: gara {station}; stații de încărcare: {charging}, parcări: {parking} (cel mult trei din fiecare afișate).",
-      "noStation": "Până la {km} km nicio gară; stații de încărcare: {charging}, parcări: {parking} (cel mult trei din fiecare afișate).",
       "none": "Până la {km} km nu este înregistrată nicio gară, stație de încărcare sau parcare."
     },
     "poi": {

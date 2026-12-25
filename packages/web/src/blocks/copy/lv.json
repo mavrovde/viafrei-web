@@ -306,17 +306,11 @@
         "closure": "Pilnīga slēgšana",
         "ramp": "Uzbrauktuve vai nobrauktuve slēgta",
         "jam": "Sastrēgums",
-        "jamDelay": "Sastrēgums, kavējums {m} min",
         "roadworks": "Ceļa darbi sašaurina ceļu",
         "warning": "Satiksmes brīdinājums",
         "slippery": "Slidens ceļš pēc ceļu laikapstākļu prognozes",
-        "bridgeWind": "Tilts slēgts",
-        "bridgeRestricted": "Satiksme pa tiltu ierobežota (vējš)",
-        "wrongWay": "Pretējā virzienā braucošs transportlīdzeklis",
         "object": "Priekšmeti uz ceļa",
         "person": "Cilvēki uz ceļa",
-        "animal": "Dzīvnieki uz ceļa",
-        "accidentClosure": "Satiksmes negadījums ar slēgšanu",
         "dwd": "Brīdinājums par laikapstākļiem: {level}",
         "message": "Policijas vai federālās zemes ziņojums: {what}"
       },
@@ -369,7 +363,6 @@
       "row": "maršrutā",
       "note": "Otra autobāņa luksofors ir tas, ko šim mezglam rāda tā paša lapa pēc tā paša noteikuma; pelēks nozīmē, ka mēs to tikko neesam nolasījuši.",
       "connects": "savienots ar {roads}",
-      "relatedHead": "Savienoti bez mezgla",
       "relatedRows": "Atzari un pārtraukumi",
       "relatedLink": "{road} šajā vietā",
       "spur": "atzarojas no {road} pie {junction}",
@@ -402,7 +395,6 @@
       "stretch": "attiecas uz posmu no {a} līdz {b}",
       "gloss": "mūsu tulkojums: {g}",
       "official": "Oficiālais formulējums",
-      "officialDe": "Oficiālais formulējums (vāciskajā lapā)",
       "forecast": "Ceļa seguma prognoze"
     },
     "parking": {
@@ -456,7 +448,6 @@
       "head": "Plānotās slēgšanas un ceļa darbi, nākamās {d} dienas",
       "intro": "Norādītie avoti par tiem ziņo kā par plānotiem (dati uz: {t}).",
       "none": "Nākamajām {d} dienām uz šī autobāna nav ziņots par plānotām slēgšanām vai ceļa darbiem (dati uz: {t}).",
-      "noneStretch": "Autobahn GmbH nākamajām {d} dienām šajā posmā pilnīgu slēgšanu neizziņo (dati uz: {t}); lai redzētu visu autobānu, noņemiet izvēli.",
       "from": "no {t}",
       "error": "Plānotās slēgšanas pašlaik nevar nolasīt.",
       "n": {
@@ -500,8 +491,7 @@
       "temp": "ceļa segums {v} °C",
       "tempNone": "ceļa seguma temperatūra nav norādīta",
       "slipNote": "Prognozētā slidenuma klase ir modeļa prognoze šim punktam, nevis oficiāls brīdinājums par apledojumu.",
-      "point": "Katra rinda attiecas uz pašas stacijas atrašanās vietu, nevis uz visu ceļu.",
-      "clearAdd": "ceļa seguma prognoze (modelis, nevis mērījums) stacijā {station}, {d}: {cls}"
+      "point": "Katra rinda attiecas uz pašas stacijas atrašanās vietu, nevis uz visu ceļu."
     },
     "km": "{km} no maršruta sākuma",
     "map": {
@@ -1446,7 +1436,6 @@
         "free": "bez maksas",
         "public": "publiski pieejams"
       },
-      "termSource": "Šos nosacījumus norāda Bundesnetzagentur uzlādes staciju reģistrs; “bez maksas” – arī operators, kura publicētais ad hoc tarifs ir 0 (ne vecāks par 90 dienām).",
       "noMatch": "{d} rādiusā neviena uzlādes vieta neatbilst izvēlei: {filters}.",
       "matching": {
         "zero": "{d} rādiusā atbilst {n} no {m} uzlādes vietām",
@@ -1879,8 +1868,6 @@
       "chipStepFree": "Piekļuve bez pakāpieniem: {n} no {total} peroniem",
       "boardTitle": "Atiešana",
       "boardLeadMixed": "Nākamās atiešanas no šīs stacijas, dati {t}",
-      "boardDbStand": "DB, dati {t}",
-      "colTrain": "Vilciens",
       "boardMore": "Vēl atiešanas: {n}",
       "boardNone": "Saskaņā ar sarakstu nākamajās {m} minūtēs no šejienes neatiet neviens vilciens.",
       "boardError": "Atiešanas laikus pašlaik nevar nolasīt. Lūdzu, mēģiniet vēlāk.",
@@ -1969,7 +1956,6 @@
       "lines": "Luksofors pa līnijām",
       "long": "Tālsatiksme"
     },
-    "lampGrey": "Pelēks",
     "alertLines": "līnijas: {lines}",
     "around": {
       "title": "Ap staciju",
@@ -2050,7 +2036,6 @@
     "warnings": "Brīdinājumi: {n}",
     "roadworks": "Ceļa darbi: {n}",
     "nothing": "Uz automaģistrālēm zemē {land} pašlaik nav ziņots ne par slēgumu, ne sastrēgumu, ne ceļa darbiem.",
-    "noListing": "Nav pašreizējā automaģistrāļu stāvokļa: Autobahn GmbH dati pēdējās 30 minūtēs nav nolasīti, tāpēc šī lapa neko nesaka par to, kas ir spēkā.",
     "longestJams": "Garākie sastrēgumi",
     "delay": "+{min} min",
     "since": "kopš {t}",
@@ -2150,7 +2135,6 @@
     "noScript": "Lai ielādētu cenas, šai lapai vajadzīgs JavaScript.",
     "wholeDay": "Atvērts visu diennakti",
     "around": "Tuvumā",
-    "nearFuel": "Degvielas uzpildes stacijas tuvumā",
     "allFuel": "Degvielas cenas Vācijā"
   },
   "lmap": {
@@ -2210,9 +2194,7 @@
     "places": "Vietas pie ceļa {road}",
     "sources": "Avoti",
     "title": "{road} {place}: aktuālās slēgšanas un ceļa darbi",
-    "titleNoPlace": "{road}: aktuālās slēgšanas un ceļa darbi",
-    "descNow": "{road} tagad: {counts}. Vietas, laiki un apbraucamie ceļi, dati uz {stand}.",
-    "descQuiet": "{road}: pašlaik nav ziņots ne par slēgšanu, ne par ceļa darbiem, dati uz {stand}."
+    "titleNoPlace": "{road}: aktuālās slēgšanas un ceļa darbi"
   },
   "mwIndex": {
     "townHits": "“{q}” uz šiem autobāņiem",

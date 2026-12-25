@@ -10,7 +10,6 @@
     "skip": "Preskoči na sadržaj",
     "mainNav": "Glavna navigacija",
     "langNav": "Odaberite jezik",
-    "currentLang": "trenutačni jezik",
     "sample": "Primjeri vrijednosti, nisu podaci uživo",
     "crumbs": "Nalazite se ovdje"
   },
@@ -963,7 +962,6 @@
     "pageTitle": "{place}: zatvaranja, radovi, promet sada – ViaFrei",
     "pageDescription": "Gužve, radovi na cesti i zatvaranja u mjestu {place}, uz parking, punionice, cijene goriva i upozorenja na nevrijeme – uživo iz otvorenih podataka, s izvorom.",
     "pageLead": "Sve što ViaFrei upravo zna o mjestu {place} – iz otvorenih podataka, s izvorom svake brojke.",
-    "pageMissing": "Ovo mjesto ne poznajemo.",
     "geoipModified": "izvadak izmijenjen",
     "loadingCards": "Kartice za ovo mjesto se učitavaju …",
     "reloadCards": "Ponovno učitajte stranicu da biste vidjeli kartice",
@@ -1000,7 +998,6 @@
         "ampel": "Semafor i dalje ocjenjuje sve – neki od njegovih razloga sada su skriveni."
       }
     },
-    "pageDescriptionRoads": "{place}: zatvaranja i radovi sada na {roads} – uz gužve, parkiranje, punjenje i upozorenja, uživo s izvorom.",
     "topics": {
       "legend": "Teme",
       "apply": "Primijeni",
@@ -1012,7 +1009,6 @@
       "live": "Uživo za",
       "scope": "Područje",
       "search": "Traži mjesto",
-      "searchHint": "Adresa, poštanski broj, četvrt ili kolodvor",
       "locate": "Koristi moju lokaciju",
       "confirmQ": "Je li ovo pravo mjesto?",
       "yes": "Da",
@@ -1084,7 +1080,6 @@
     "connectDescription": "Jedna adresa, bez ključa: povežite ViaFrei u Claude, ChatGPT, Copilot, Cursor, Gemini CLI ili Le Chat i pitajte uživo o gužvama, vlakovima i parkingu.",
     "motorwaysTitle": "Gužve i radovi na autocestama sada – Njemačka – ViaFrei",
     "motorwaysDescription": "Sve njemačke autoceste uživo: gužve, zatvaranja, radovi, obilasci, parkiranje i punjenje, s kartom i stranicom za svaku autocestu.",
-    "motorwayH1": "{road} sada",
     "motorwayLead": "Zastoji, zatvaranja i radovi na cesti na {road}, uživo iz otvorenih podataka, svaki s izvorom i vremenom.",
     "motorwaysH1": "Autoceste u Njemačkoj",
     "motorwaysLead": "Svaka autocesta s trenutačnim obavijestima. Odaberite jednu za zastoje, zatvaranja, radove na cesti i njezinu trasu.",
@@ -1098,7 +1093,6 @@
     "linksMotorways": "Autoceste uživo",
     "linksPlaces": "Gradovi uživo",
     "allMotorways": "Sve autoceste",
-    "allPlaces": "Još gradova",
     "imprintDescription": "Impresum viafrei.de: tko upravlja ViaFrei, platformom za mobilnost u stvarnom vremenu za AI asistente, i kako kontaktirati operatera.",
     "privacyDescription": "Pravila privatnosti viafrei.de: što ViaFrei pohranjuje, a što ne, kako funkcionira privola i koja su vaša prava – bez računa i profila.",
     "termsDescription": "Uvjeti korištenja ViaFreija: pod kojim uvjetima smijete koristiti podatke poput popunjenosti parkirališta za kamione tvrtke Toll Collect GmbH.",
@@ -1171,7 +1165,6 @@
     "nearby": {
       "question": "Što je ovdje u blizini?",
       "near": "Do {km} km: kolodvor {station}; punionice: {charging}, parkirališta: {parking} (prikazano najviše po tri).",
-      "noStation": "Do {km} km nema kolodvora; punionice: {charging}, parkirališta: {parking} (prikazano najviše po tri).",
       "none": "Do {km} km nije naveden ni kolodvor, ni punionica, ni parkiralište."
     },
     "poi": {

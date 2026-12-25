@@ -316,17 +316,11 @@
         "closure": "Visiškas uždarymas",
         "ramp": "Įvažiavimas ar išvažiavimas uždarytas",
         "jam": "Spūstis",
-        "jamDelay": "Spūstis, vėlavimas {m} min.",
         "roadworks": "Kelio darbai siaurina kelią",
         "warning": "Eismo įspėjimas",
         "slippery": "Slidi kelio danga pagal kelių orų prognozę",
-        "bridgeWind": "Tiltas uždarytas",
-        "bridgeRestricted": "Eismas tiltu ribojamas (vėjas)",
-        "wrongWay": "Priešinga kryptimi važiuojanti transporto priemonė",
         "object": "Daiktai kelyje",
         "person": "Žmonės kelyje",
-        "animal": "Gyvūnai kelyje",
-        "accidentClosure": "Eismo įvykis su uždarymu",
         "dwd": "Įspėjimas dėl orų: {level}",
         "message": "Policijos ar žemės pranešimas: {what}"
       },
@@ -381,7 +375,6 @@
       "row": "maršrute",
       "note": "Kito greitkelio šviesoforas yra tas, kurį šiai sankryžai rodo jo paties puslapis pagal tą pačią taisyklę; pilka reiškia, kad jo ką tik neperskaitėme.",
       "connects": "susijęs su {roads}",
-      "relatedHead": "Sujungti be sankryžos",
       "relatedRows": "Atšakos ir pertrūkiai",
       "relatedLink": "{road} šioje vietoje",
       "spur": "atsišakoja nuo {road} ties {junction}",
@@ -415,7 +408,6 @@
       "stretch": "liečia atkarpą nuo {a} iki {b}",
       "gloss": "mūsų vertimas: {g}",
       "official": "Oficiali formuluotė",
-      "officialDe": "Oficiali formuluotė (vokiškame puslapyje)",
       "forecast": "Kelio dangos prognozė"
     },
     "parking": {
@@ -469,7 +461,6 @@
       "head": "Planuojami uždarymai ir kelio darbai, artimiausios {d} d.",
       "intro": "Nurodyti šaltiniai praneša juos kaip planuojamus (duomenys: {t}).",
       "none": "Artimiausioms {d} d. šiame greitkelyje nepranešta apie planuojamus uždarymus ar kelio darbus (duomenys: {t}).",
-      "noneStretch": "Autobahn GmbH artimiausioms {d} d. šioje atkarpoje visiško uždarymo neskelbia (duomenys: {t}); norėdami matyti visą greitkelį, panaikinkite pasirinkimą.",
       "from": "nuo {t}",
       "error": "Planuojamų uždarymų šiuo metu nuskaityti negalima.",
       "n": {
@@ -514,8 +505,7 @@
       "temp": "kelio danga {v} °C",
       "tempNone": "kelio dangos temperatūra nenurodyta",
       "slipNote": "Prognozuojama slidumo klasė yra modelio prognozė tam taškui, o ne oficialus įspėjimas apie plikledį.",
-      "point": "Kiekviena eilutė galioja pačios stoties vietai, o ne visam keliui.",
-      "clearAdd": "kelio dangos prognozė (modelis, ne matavimas) stotyje {station}, {d}: {cls}"
+      "point": "Kiekviena eilutė galioja pačios stoties vietai, o ne visam keliui."
     },
     "km": "{km} nuo maršruto pradžios",
     "map": {
@@ -1483,7 +1473,6 @@
         "free": "nemokamai",
         "public": "viešai prieinama"
       },
-      "termSource": "Šias sąlygas nurodo Bundesnetzagentur įkrovimo stotelių registras; „nemokamai“ – ir operatorius, kurio paskelbtas ad hoc tarifas yra 0 (ne senesnis nei 90 dienų).",
       "noMatch": "{d} spinduliu jokia įkrovimo vieta neatitinka pasirinkimo: {filters}.",
       "matching": {
         "one": "Tinka {n} iš {m} įkrovimo vietų {d} spinduliu",
@@ -1918,8 +1907,6 @@
       "chipStepFree": "Prieiga be laiptų: {n} iš {total} peronų",
       "boardTitle": "Išvykimas",
       "boardLeadMixed": "Artimiausi išvykimai iš šios stoties, duomenys {t}",
-      "boardDbStand": "DB, duomenys {t}",
-      "colTrain": "Traukinys",
       "boardMore": "Daugiau išvykimų: {n}",
       "boardNone": "Pagal tvarkaraštį per artimiausias {m} min. iš čia neišvyksta joks traukinys.",
       "boardError": "Išvykimų šiuo metu nepavyksta nuskaityti. Bandykite vėliau.",
@@ -2008,7 +1995,6 @@
       "lines": "Šviesoforas pagal linijas",
       "long": "Tolimojo susisiekimo"
     },
-    "lampGrey": "Pilka",
     "alertLines": "linijos: {lines}",
     "around": {
       "title": "Aplink stotį",
@@ -2089,7 +2075,6 @@
     "warnings": "Įspėjimai: {n}",
     "roadworks": "Kelio darbai: {n}",
     "nothing": "Žemės {land} greitkeliuose šiuo metu nepranešta apie jokį uždarymą, kamštį ar kelio darbus.",
-    "noListing": "Nėra dabartinės greitkelių būklės: Autobahn GmbH duomenys nebuvo nuskaityti per pastarąsias 30 minučių, todėl šis puslapis nieko nesako apie tai, kas galioja.",
     "longestJams": "Ilgiausi kamščiai",
     "delay": "+{min} min.",
     "since": "nuo {t}",
@@ -2189,7 +2174,6 @@
     "noScript": "Kainoms įkelti šiam puslapiui reikia JavaScript.",
     "wholeDay": "Atidaryta visą parą",
     "around": "Netoliese",
-    "nearFuel": "Degalinės netoliese",
     "allFuel": "Degalų kainos Vokietijoje"
   },
   "lmap": {
@@ -2249,9 +2233,7 @@
     "places": "Vietovės prie kelio {road}",
     "sources": "Šaltiniai",
     "title": "{road} {place}: dabartiniai uždarymai ir kelio darbai",
-    "titleNoPlace": "{road}: dabartiniai uždarymai ir kelio darbai",
-    "descNow": "{road} dabar: {counts}. Vietos, laikas ir apvažiavimai, duomenys {stand}.",
-    "descQuiet": "{road}: šiuo metu nepranešta nei apie uždarymus, nei apie kelio darbus, duomenys {stand}."
+    "titleNoPlace": "{road}: dabartiniai uždarymai ir kelio darbai"
   },
   "mwIndex": {
     "townHits": "„{q}“ prie šių greitkelių",

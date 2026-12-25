@@ -316,17 +316,11 @@
         "closure": "Całkowite zamknięcie",
         "ramp": "Wjazd lub zjazd zamknięty",
         "jam": "Korek",
-        "jamDelay": "Korek, {m} min opóźnienia",
         "roadworks": "Roboty drogowe ze zwężeniem",
         "warning": "Ostrzeżenie drogowe",
         "slippery": "Śliska nawierzchnia według prognozy pogody drogowej",
-        "bridgeWind": "Most zamknięty",
-        "bridgeRestricted": "Most z utrudnieniami (wiatr)",
-        "wrongWay": "Kierowca jadący pod prąd",
         "object": "Przedmioty na jezdni",
         "person": "Ludzie na jezdni",
-        "animal": "Zwierzęta na jezdni",
-        "accidentClosure": "Wypadek z zamknięciem",
         "dwd": "Ostrzeżenie pogodowe: {level}",
         "message": "Komunikat policji lub kraju związkowego: {what}"
       },
@@ -381,7 +375,6 @@
       "row": "na trasie",
       "note": "Sygnalizator drugiej autostrady to ten, który dla tego węzła pokazuje jej własna strona, według tej samej zasady; szary oznacza, że właśnie go nie odczytaliśmy.",
       "connects": "połączona z {roads}",
-      "relatedHead": "Połączone bez węzła",
       "relatedRows": "Odgałęzienia i przerwy",
       "relatedLink": "{road} w tym miejscu",
       "spur": "odgałęzia się od {road} przy {junction}",
@@ -415,7 +408,6 @@
       "stretch": "dotyczy odcinka {a} – {b}",
       "gloss": "nasze tłumaczenie: {g}",
       "official": "Urzędowa treść",
-      "officialDe": "Urzędowa treść (strona niemiecka)",
       "forecast": "Prognoza dla nawierzchni"
     },
     "parking": {
@@ -469,7 +461,6 @@
       "head": "Planowane zamknięcia i roboty drogowe, najbliższe {d} dni",
       "intro": "Zgłoszone jako planowane przez podane źródła (stan {t}).",
       "none": "Na najbliższe {d} dni nie zgłoszono na tej autostradzie planowanych zamknięć ani robót (stan {t}).",
-      "noneStretch": "Na tym odcinku Autobahn GmbH nie zapowiada całkowitego zamknięcia w ciągu najbliższych {d} dni (stan {t}); dla całej autostrady usuń wybór.",
       "from": "od {t}",
       "error": "Planowane zamknięcia są chwilowo nieczytelne.",
       "n": {
@@ -514,8 +505,7 @@
       "temp": "nawierzchnia {v} °C",
       "tempNone": "temperatura nawierzchni nie podana",
       "slipNote": "Prognozowana klasa śliskości to prognoza modelowa dla tego punktu, a nie urzędowe ostrzeżenie przed oblodzeniem.",
-      "point": "Każdy wiersz dotyczy lokalizacji stacji, a nie całej trasy.",
-      "clearAdd": "prognoza stanu nawierzchni (model, nie pomiar) na stacji {station}, {d}: {cls}"
+      "point": "Każdy wiersz dotyczy lokalizacji stacji, a nie całej trasy."
     },
     "km": "{km} od początku trasy",
     "map": {
@@ -1488,7 +1478,6 @@
         "free": "bezpłatnie",
         "public": "dostęp publiczny"
       },
-      "termSource": "Te warunki podaje rejestr ładowarek Bundesnetzagentur; „bezpłatnie” także operator, którego opublikowana taryfa ad hoc wynosi 0 (nie starsza niż 90 dni).",
       "noMatch": "Żadna stacja ładowania w promieniu {d} nie pasuje do wyboru: {filters}.",
       "matching": {
         "one": "{n} z {m} stacji ładowania w promieniu {d} pasuje",
@@ -1938,8 +1927,6 @@
       "chipStepFree": "Dostęp bez schodów: {n} z {total} peronów",
       "boardTitle": "Odjazdy",
       "boardLeadMixed": "Najbliższe odjazdy z tej stacji, stan {t}",
-      "boardDbStand": "DB, stan {t}",
-      "colTrain": "Pociąg",
       "boardMore": "Kolejne odjazdy: {n}",
       "boardNone": "Według rozkładu w ciągu najbliższych {m} minut nie odjeżdża stąd żaden pociąg.",
       "boardError": "Odjazdów nie da się teraz odczytać. Proszę spróbować później.",
@@ -2028,7 +2015,6 @@
       "lines": "Sygnalizator dla linii",
       "long": "Dalekobieżne"
     },
-    "lampGrey": "Szare",
     "alertLines": "linia {lines}",
     "around": {
       "title": "Wokół dworca",
@@ -2109,7 +2095,6 @@
     "warnings": "Ostrzeżenia: {n}",
     "roadworks": "Roboty drogowe: {n}",
     "nothing": "Na autostradach w kraju {land} nie zgłoszono obecnie żadnego zamknięcia, korka ani robót drogowych.",
-    "noListing": "Brak aktualnego stanu autostrad: dane Autobahn GmbH nie zostały odczytane w ciągu ostatnich 30 minut, więc ta strona nie mówi nic o tym, co obowiązuje.",
     "longestJams": "Najdłuższe korki",
     "delay": "+{min} min",
     "since": "od {t}",
@@ -2209,7 +2194,6 @@
     "noScript": "Do załadowania cen ta strona potrzebuje JavaScriptu.",
     "wholeDay": "Otwarte całą dobę",
     "around": "W pobliżu",
-    "nearFuel": "Stacje paliw w pobliżu",
     "allFuel": "Ceny paliw w Niemczech"
   },
   "lmap": {
@@ -2269,9 +2253,7 @@
     "places": "Miejscowości przy drodze {road}",
     "sources": "Źródła",
     "title": "{road} {place}: aktualne zamknięcia i roboty drogowe",
-    "titleNoPlace": "{road}: aktualne zamknięcia i roboty drogowe",
-    "descNow": "{road} teraz: {counts}. Miejsca, terminy i objazdy, stan na {stand}.",
-    "descQuiet": "{road}: obecnie brak zgłoszonych zamknięć i robót drogowych, stan na {stand}."
+    "titleNoPlace": "{road}: aktualne zamknięcia i roboty drogowe"
   },
   "mwIndex": {
     "townHits": "„{q}” na tych autostradach",

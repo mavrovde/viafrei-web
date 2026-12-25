@@ -10,7 +10,6 @@
     "skip": "Pāriet uz saturu",
     "mainNav": "Galvenā navigācija",
     "langNav": "Izvēlieties valodu",
-    "currentLang": "pašreizējā valoda",
     "sample": "Parauga vērtības, nevis tiešsaistes dati",
     "crumbs": "Jūs atrodaties šeit"
   },
@@ -963,7 +962,6 @@
     "pageTitle": "{place}: slēgšanas, ceļa darbi, satiksme – ViaFrei",
     "pageDescription": "Sastrēgumi, ceļa darbi un slēgti posmi vietā {place}, kā arī stāvvietas, uzlāde, degvielas cenas un brīdinājumi par laikapstākļiem – tiešsaistē, ar avotu.",
     "pageLead": "Viss, ko ViaFrei pašlaik zina par vietu {place} – no atvērtajiem datiem, ar katra skaitļa avotu.",
-    "pageMissing": "Šo vietu mēs nezinām.",
     "geoipModified": "izvilkums mainīts",
     "loadingCards": "Šīs vietas kartītes tiek ielādētas …",
     "reloadCards": "Pārlādējiet lapu, lai redzētu kartītes",
@@ -1000,7 +998,6 @@
         "ampel": "Luksofors joprojām vērtē visu – daži tā iemesli pašlaik ir paslēpti."
       }
     },
-    "pageDescriptionRoads": "{place}: slēgšanas un ceļa darbi tagad uz {roads} – arī sastrēgumi, stāvvietas, uzlāde un brīdinājumi, tiešsaistē ar avotu.",
     "topics": {
       "legend": "Tēmas",
       "apply": "Lietot",
@@ -1012,7 +1009,6 @@
       "live": "Tiešraidē:",
       "scope": "Apgabals",
       "search": "Meklēt vietu",
-      "searchHint": "Adrese, pasta indekss, rajons vai stacija",
       "locate": "Izmantot manu atrašanās vietu",
       "confirmQ": "Vai šī ir pareizā vieta?",
       "yes": "Jā",
@@ -1084,7 +1080,6 @@
     "connectDescription": "Viena adrese, bez atslēgas: pievienojiet ViaFrei Claude, ChatGPT, Copilot, Cursor, Gemini CLI vai Le Chat un jautājiet par sastrēgumiem un vilcieniem.",
     "motorwaysTitle": "Sastrēgumi un ceļa darbi autobāņos tagad – Vācija – ViaFrei",
     "motorwaysDescription": "Visas Vācijas autobāņi tiešsaistē: sastrēgumi, slēgšanas, ceļa darbi, apbraucamie ceļi, stāvvietas un uzlāde, ar karti un lapu katram autobānim.",
-    "motorwayH1": "Autobāns {road} tagad",
     "motorwayLead": "Sastrēgumi, slēgti posmi un ceļa darbi uz autobāna {road}, tiešsaistē no atvērtajiem datiem, katrs ar avotu un laiku.",
     "motorwaysH1": "Vācijas autobāni",
     "motorwaysLead": "Katrs autobāns ar pašreizējiem ziņojumiem. Izvēlieties vienu – sastrēgumi, slēgti posmi, ceļa darbi un tā trase.",
@@ -1098,7 +1093,6 @@
     "linksMotorways": "Autobāni tiešsaistē",
     "linksPlaces": "Pilsētas tiešsaistē",
     "allMotorways": "Visi autobāni",
-    "allPlaces": "Vairāk pilsētu",
     "imprintDescription": "viafrei.de rekvizīti: kas uztur ViaFrei – reāllaika mobilitātes platformu MI asistentiem – un kā sazināties ar operatoru.",
     "privacyDescription": "viafrei.de privātuma politika: ko ViaFrei glabā un ko ne, kā darbojas piekrišana un kādas ir jūsu tiesības – bez konta un bez profila.",
     "termsDescription": "ViaFrei lietošanas noteikumi: ar kādiem nosacījumiem drīkstat izmantot datus, piemēram, Toll Collect GmbH kravas auto stāvvietu noslodzi.",
@@ -1171,7 +1165,6 @@
     "nearby": {
       "question": "Kas ir tuvumā?",
       "near": "{km} km rādiusā: stacija {station}; uzlādes stacijas: {charging}, stāvvietas: {parking} (rāda ne vairāk kā trīs no katra veida).",
-      "noStation": "{km} km rādiusā stacijas nav; uzlādes stacijas: {charging}, stāvvietas: {parking} (rāda ne vairāk kā trīs no katra veida).",
       "none": "{km} km rādiusā nav norādīta neviena stacija, uzlādes stacija vai stāvvieta."
     },
     "poi": {

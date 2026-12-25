@@ -306,17 +306,11 @@
         "closure": "Potpuno zatvaranje",
         "ramp": "Ulaz ili izlaz zatvoren",
         "jam": "Zastoj",
-        "jamDelay": "Zastoj, kašnjenje {m} min",
         "roadworks": "Radovi na cesti sa suženjem",
         "warning": "Prometno upozorenje",
         "slippery": "Sklizak kolnik prema cestovnoj vremenskoj prognozi",
-        "bridgeWind": "Most zatvoren",
-        "bridgeRestricted": "Most s ograničenjem (vjetar)",
-        "wrongWay": "Vozač u suprotnom smjeru",
         "object": "Predmeti na kolniku",
         "person": "Osobe na kolniku",
-        "animal": "Životinje na kolniku",
-        "accidentClosure": "Prometna nesreća sa zatvaranjem",
         "dwd": "Upozorenje na vremenske uvjete: {level}",
         "message": "Obavijest policije ili savezne zemlje: {what}"
       },
@@ -369,7 +363,6 @@
       "row": "na ruti",
       "note": "Semafor druge autoceste je onaj koji za ovo čvorište prikazuje njezina vlastita stranica, po istom pravilu; sivo znači da ga upravo nismo pročitali.",
       "connects": "povezana s {roads}",
-      "relatedHead": "Povezane bez čvorišta",
       "relatedRows": "Odvojci i prekidi",
       "relatedLink": "{road} na ovom mjestu",
       "spur": "odvaja se od {road} kod {junction}",
@@ -402,7 +395,6 @@
       "stretch": "odnosi se na dionicu {a} – {b}",
       "gloss": "naš prijevod: {g}",
       "official": "Službeni tekst",
-      "officialDe": "Službeni tekst (njemačka stranica)",
       "forecast": "Prognoza stanja kolnika"
     },
     "parking": {
@@ -456,7 +448,6 @@
       "head": "Planirana zatvaranja i radovi na cesti, sljedećih {d} dana",
       "intro": "Navedeni izvori prijavljuju ih kao planirane (stanje {t}).",
       "none": "Za sljedećih {d} dana na ovoj autocesti nisu prijavljena planirana zatvaranja ni radovi (stanje {t}).",
-      "noneStretch": "Autobahn GmbH za sljedećih {d} dana ne najavljuje potpuno zatvaranje na ovoj dionici (stanje {t}); za cijelu autocestu poništite odabir.",
       "from": "od {t}",
       "error": "Planirana zatvaranja trenutačno nisu čitljiva.",
       "n": {
@@ -500,8 +491,7 @@
       "temp": "kolnik {v} °C",
       "tempNone": "temperatura kolnika nije navedena",
       "slipNote": "Prognozirani razred skliskosti modelska je prognoza za tu točku, a ne službeno upozorenje na poledicu.",
-      "point": "Svaki redak vrijedi za lokaciju postaje, a ne za cijelu dionicu.",
-      "clearAdd": "prognoza stanja kolnika (model, ne mjerenje) na postaji {station}, {d}: {cls}"
+      "point": "Svaki redak vrijedi za lokaciju postaje, a ne za cijelu dionicu."
     },
     "km": "{km} od početka rute",
     "map": {
@@ -1446,7 +1436,6 @@
         "free": "besplatno",
         "public": "javno dostupno"
       },
-      "termSource": "Ove uvjete navodi registar punionica Bundesnetzagentura; „besplatno” i operater čija je objavljena ad hoc tarifa 0 (najviše 90 dana stara).",
       "noMatch": "Nijedna punionica u krugu od {d} ne odgovara odabiru: {filters}.",
       "matching": {
         "one": "{n} od {m} punionica u krugu od {d} odgovara",
@@ -1879,8 +1868,6 @@
       "chipStepFree": "Pristup bez stepenica: {n} od {total} perona",
       "boardTitle": "Polasci",
       "boardLeadMixed": "Sljedeći polasci s ovog kolodvora, stanje {t}",
-      "boardDbStand": "DB, stanje {t}",
-      "colTrain": "Vlak",
       "boardMore": "Još polazaka: {n}",
       "boardNone": "Prema voznom redu u sljedećih {m} minuta odavde ne polazi nijedan vlak.",
       "boardError": "Polasci se trenutačno ne mogu pročitati. Pokušajte ponovno kasnije.",
@@ -1969,7 +1956,6 @@
       "lines": "Semafor po linijama",
       "long": "Daljinski promet"
     },
-    "lampGrey": "Sivo",
     "alertLines": "linija {lines}",
     "around": {
       "title": "Oko kolodvora",
@@ -2050,7 +2036,6 @@
     "warnings": "Upozorenja: {n}",
     "roadworks": "Radovi: {n}",
     "nothing": "Na autocestama u zemlji {land} trenutačno nije prijavljeno nijedno zatvaranje, gužva ni radovi.",
-    "noListing": "Nema aktualnog stanja autocesta: podaci Autobahn GmbH nisu pročitani u posljednjih 30 minuta, pa ova stranica ne govori ništa o tome što vrijedi.",
     "longestJams": "Najduže gužve",
     "delay": "+{min} min",
     "since": "od {t}",
@@ -2150,7 +2135,6 @@
     "noScript": "Za učitavanje cijena ova stranica treba JavaScript.",
     "wholeDay": "Otvoreno 0–24",
     "around": "U blizini",
-    "nearFuel": "Benzinske postaje u blizini",
     "allFuel": "Cijene goriva u Njemačkoj"
   },
   "lmap": {
@@ -2210,9 +2194,7 @@
     "places": "Mjesta na cesti {road}",
     "sources": "Izvori",
     "title": "{road} {place}: trenutačne zatvorbe i radovi",
-    "titleNoPlace": "{road}: trenutačne zatvorbe i radovi",
-    "descNow": "{road} sada: {counts}. Mjesta, termini i obilaznice, stanje {stand}.",
-    "descQuiet": "{road}: trenutačno nije prijavljena nijedna zatvorba ni radovi, stanje {stand}."
+    "titleNoPlace": "{road}: trenutačne zatvorbe i radovi"
   },
   "mwIndex": {
     "townHits": "„{q}” na ovim autocestama",

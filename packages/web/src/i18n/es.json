@@ -10,7 +10,6 @@
     "skip": "Ir al contenido",
     "mainNav": "Navegación principal",
     "langNav": "Elegir idioma",
-    "currentLang": "idioma actual",
     "sample": "Valores de ejemplo, no datos en directo",
     "crumbs": "Está aquí"
   },
@@ -963,7 +962,6 @@
     "pageTitle": "{place}: cierres, obras, tráfico en directo – ViaFrei",
     "pageDescription": "Atascos, obras y cierres en {place}, además de aparcamientos, cargadores, precios del combustible y avisos meteorológicos, en directo y con la fuente de cada dato.",
     "pageLead": "Todo lo que ViaFrei sabe ahora mismo sobre {place}, a partir de datos abiertos y con la fuente de cada cifra.",
-    "pageMissing": "No conocemos este lugar.",
     "geoipModified": "extracto modificado",
     "loadingCards": "Las fichas de este lugar se están cargando …",
     "reloadCards": "Vuelve a cargar la página para ver las fichas",
@@ -1000,7 +998,6 @@
         "ampel": "El semáforo lo sigue valorando todo; algunos de sus motivos están ocultos ahora."
       }
     },
-    "pageDescriptionRoads": "{place}: cierres y obras ahora en {roads} – además atascos, aparcamiento, recarga y avisos, en directo con su fuente.",
     "topics": {
       "legend": "Temas",
       "apply": "Aplicar",
@@ -1012,7 +1009,6 @@
       "live": "En directo para",
       "scope": "Zona",
       "search": "Buscar un lugar",
-      "searchHint": "Dirección, código postal, barrio o estación",
       "locate": "Usar mi ubicación",
       "confirmQ": "¿Es el lugar correcto?",
       "yes": "Sí",
@@ -1084,7 +1080,6 @@
     "connectDescription": "Una dirección, sin clave: conecte ViaFrei en Claude, ChatGPT, Copilot, Cursor, Gemini CLI o Le Chat y pregunte en directo por atascos, trenes y parking.",
     "motorwaysTitle": "Atascos y obras en autopistas ahora – Alemania – ViaFrei",
     "motorwaysDescription": "Todas las autopistas alemanas en directo: atascos, cierres, obras, desvíos, aparcamiento y recarga, con un mapa y una página por autopista.",
-    "motorwayH1": "La autopista {road} ahora",
     "motorwayLead": "Atascos, cierres y obras en la {road}, en directo con datos abiertos, cada uno con su fuente y su hora.",
     "motorwaysH1": "Autopistas de Alemania",
     "motorwaysLead": "Cada autopista con sus avisos actuales. Elija una para ver atascos, cierres, obras y su recorrido.",
@@ -1098,7 +1093,6 @@
     "linksMotorways": "Autopistas en directo",
     "linksPlaces": "Ciudades en directo",
     "allMotorways": "Todas las autopistas",
-    "allPlaces": "Más ciudades",
     "imprintDescription": "Aviso legal de viafrei.de: quién opera ViaFrei, la plataforma de movilidad en tiempo real para asistentes de IA, y cómo contactar con el operador.",
     "privacyDescription": "Política de privacidad de viafrei.de: qué guarda ViaFrei y qué no, cómo funciona el consentimiento y qué derechos tiene – sin cuenta ni perfil.",
     "termsDescription": "Condiciones de uso de ViaFrei: en qué condiciones puede utilizar datos como la ocupación de aparcamientos para camiones de Toll Collect GmbH.",
@@ -1171,7 +1165,6 @@
     "nearby": {
       "question": "¿Qué hay cerca de aquí?",
       "near": "En un radio de {km} km: estación {station}; estaciones de recarga: {charging}, aparcamiento: {parking} (como máximo tres de cada tipo).",
-      "noStation": "Ninguna estación en un radio de {km} km; estaciones de recarga: {charging}, aparcamiento: {parking} (como máximo tres de cada tipo).",
       "none": "No figura ninguna estación, estación de recarga ni aparcamiento en un radio de {km} km."
     },
     "poi": {

@@ -10,7 +10,6 @@
     "skip": "Přejít k obsahu",
     "mainNav": "Hlavní navigace",
     "langNav": "Vyberte jazyk",
-    "currentLang": "zvolený jazyk",
     "sample": "Ukázkové hodnoty, ne živá data",
     "crumbs": "Nacházíte se zde"
   },
@@ -963,7 +962,6 @@
     "pageTitle": "{place}: uzavírky, práce na silnici, doprava – ViaFrei",
     "pageDescription": "Kolony, práce na silnici a uzavírky v místě {place}, k tomu parkování, nabíječky, ceny paliv a varování před počasím – živě z otevřených dat, se zdrojem.",
     "pageLead": "Vše, co ViaFrei právě ví o místě {place} – z otevřených dat, se zdrojem u každého čísla.",
-    "pageMissing": "Toto místo neznáme.",
     "geoipModified": "výňatek upraven",
     "loadingCards": "Karty pro toto místo se načítají …",
     "reloadCards": "Načtěte stránku znovu a uvidíte karty",
@@ -1000,7 +998,6 @@
         "ampel": "Semafor dál hodnotí vše – některé jeho důvody jsou teď skryté."
       }
     },
-    "pageDescriptionRoads": "{place}: uzavírky a práce na silnici nyní na {roads} – k tomu kolony, parkování, nabíjení a výstrahy, živě se zdrojem.",
     "topics": {
       "legend": "Témata",
       "apply": "Použít",
@@ -1012,7 +1009,6 @@
       "live": "Živě pro",
       "scope": "Oblast",
       "search": "Hledat místo",
-      "searchHint": "Adresa, PSČ, čtvrť nebo nádraží",
       "locate": "Použít moji polohu",
       "confirmQ": "Je to správné místo?",
       "yes": "Ano",
@@ -1084,7 +1080,6 @@
     "connectDescription": "Jedna adresa, žádný klíč: připojte ViaFrei v Claude, ChatGPT, Copilot, Cursor, Gemini CLI nebo Le Chat a ptejte se živě na kolony, vlaky a parkování.",
     "motorwaysTitle": "Kolony a stavby na dálnicích teď – Německo – ViaFrei",
     "motorwaysDescription": "Všechny německé dálnice živě: kolony, uzavírky, práce na silnici, objížďky, parkování a nabíjení, s mapou a stránkou pro každou dálnici.",
-    "motorwayH1": "Dálnice {road} teď",
     "motorwayLead": "Kolony, uzavírky a práce na silnici na {road}, živě z otevřených dat, se zdrojem a stavem.",
     "motorwaysH1": "Dálnice v Německu",
     "motorwaysLead": "Každá dálnice s aktuálními hlášeními. Vyberte jednu a uvidíte kolony, uzavírky, práce na silnici a její průběh.",
@@ -1098,7 +1093,6 @@
     "linksMotorways": "Dálnice živě",
     "linksPlaces": "Města živě",
     "allMotorways": "Všechny dálnice",
-    "allPlaces": "Další města",
     "imprintDescription": "Tiráž viafrei.de: kdo provozuje ViaFrei, platformu mobility v reálném čase pro AI asistenty, a jak kontaktovat provozovatele.",
     "privacyDescription": "Zásady ochrany soukromí viafrei.de: co ViaFrei ukládá a co ne, jak funguje souhlas a jaká máte práva – bez účtu a bez profilu.",
     "termsDescription": "Podmínky použití ViaFrei: za jakých podmínek smíte používat data, jako je obsazenost parkovišť pro nákladní vozidla od Toll Collect GmbH.",
@@ -1171,7 +1165,6 @@
     "nearby": {
       "question": "Co je tu poblíž?",
       "near": "Do {km} km: nádraží {station}; nabíjecí stanice: {charging}, parkoviště: {parking} (z každého nejvýš tři).",
-      "noStation": "Do {km} km žádné nádraží; nabíjecí stanice: {charging}, parkoviště: {parking} (z každého nejvýš tři).",
       "none": "Do {km} km není evidováno nádraží, nabíjecí stanice ani parkoviště."
     },
     "poi": {
