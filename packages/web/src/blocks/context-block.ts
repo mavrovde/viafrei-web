@@ -95,8 +95,8 @@ export function statedDay(x: Obj): string | null {
  * words say. "" when none is stated.
  */
 function readText(lang: Lang, rows: readonly Obj[]): string {
-  const days = rows.flatMap((x) => readDay(x) ?? []);
-  return days.length === 0 ? "" : fill(BLOCKS_COPY[lang].place.city.readOn, { t: calendarDay(days.reduce((a, b) => (b < a ? b : a)), lang) });
+  const [first, ...rest] = rows.flatMap((x) => readDay(x) ?? []);
+  return first === undefined ? "" : fill(BLOCKS_COPY[lang].place.city.readOn, { t: calendarDay(rest.reduce((a, b) => (b < a ? b : a), first), lang) });
 }
 
 /** The dates of a list, each said for what it is. */
