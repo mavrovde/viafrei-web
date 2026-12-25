@@ -15,7 +15,7 @@ import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, ENERGY_ALTERNATIVES_SHOWN,
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { speedCard as motorwaySpeedCard } from "../src/blocks/motorway-layers.js";
 import { readBlock, type BlockRead } from "../src/blocks/common.js";
-import { cellCentreOf, geodesicMetres, LORRY_CELL_DEG, LORRY_CELL_LIMIT, lorryRowsAt, mergedRows, PLACE_LIMITS, PLACE_RINGS_M, readLorry, readSpeedCell, renderPlaceCards, SPEED_CELL_MARGIN_M, speedCellOf } from "../src/blocks/place-cards.js";
+import { cellCentreOf, geodesicMetres, LORRY_CELL_DEG, LORRY_CELL_LIMIT, lorryRowsAt, mergedRows, PLACE_LIMITS, PLACE_RINGS_M, readLorry, readSpeedCell, renderPlaceCards, SPEED_CELL_MARGIN_M, speedCellOf, readPlaceCards } from "../src/blocks/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
@@ -63,82 +63,45 @@ const counts = (m: ApiMock): Record<string, number> => {
 };
 
 describe("the API reads of one charging page", () => {
-  it("a cold page asks 14 reads, each operation pinned (one fewer than before: the sites nearby are the charging card's rows)", async () => {
+  it("a cold page asks three reads: the site, its whereabouts, its cards", async () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
-    expect(a.kind).toBe("page");
-    expect(counts(m)).toEqual({
-      getChargingSite: 1,
-      describeLocation: 1,
-      listChargingOptions: 1,
-      listRoadConditions: 1,
-      getWeatherRisk: 1,
-      listParkingOptions: 3,
-      listNearby: 1,
-      listStopBoards: 1,
-      listSpeedCameras: 1,
-      listParkingBays: 1,
-      listNeighbouringPlaces: 1,
-      getDrivingRules: 1,
-    });
-    expect(m.calls).toHaveLength(14);
+    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW })).kind).toBe("page");
+    expect(counts(m)).toEqual({ getChargingSite: 1, describeLocation: 1, listPlaceCards: 1 });
   });
 
-  it("a crawler's sweep of one page in the 22 site languages asks 48 reads, not 22 x 14: the 21 that ask lang=en share theirs but the message read, the whereabouts too", async () => {
+  it("a crawler's sweep of one page in the 22 site languages asks 26 reads, not 22 x 3: the 21 that ask lang=en share the site and the whereabouts, the cards are asked in the page's own language", async () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
     expect(LIVE_LANGS).toHaveLength(22);
-    for (const l of LIVE_LANGS) expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW, cardsBundle: false })).kind, l).toBe("page");
-    // German 14; English 14 shared by 21 languages, the whereabouts (`/v1/location` at the site's own point) too; the
-    // one message read (Release A: its texts in the page's own language, translated in the API) once more for each of
-    // the 20 other languages: 14 + 14 + 20
-    expect(m.calls).toHaveLength(48);
-    expect(m.calls.filter((c) => c.operationId === "describeLocation")).toHaveLength(2);
-    // every other URL is asked at most twice, once with lang=de and once with lang=en; the message read once per language
-    const message = new Set(m.calls.filter((c) => String(c.url).includes("lang=ru")).map((c) => c.operationId));
-    expect(message.size).toBe(1);
-    const byUrl = new Map<string, number>();
-    for (const c of m.calls.filter((x) => x.operationId !== "describeLocation" && !message.has(x.operationId))) {
-      const u = new URL(c.url);
-      u.searchParams.delete("lang");
-      byUrl.set(u.toString(), (byUrl.get(u.toString()) ?? 0) + 1);
-    }
-    expect(Math.max(...byUrl.values())).toBeLessThanOrEqual(2);
+    for (const l of LIVE_LANGS) expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW })).kind, l).toBe("page");
+    expect(counts(m)).toEqual({ getChargingSite: 2, describeLocation: 2, listPlaceCards: 22 });
   });
 
-  it("the same page a minute later asks only what changes by the minute: the zone, the speed cell and the whereabouts are kept", async () => {
+  it("the same page a minute later asks only what changes by the minute: the site and its cards, the whereabouts kept", async () => {
     let clock = NOW.getTime();
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => clock });
-    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
+    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
     const before = m.calls.length;
-    clock += 60_000;
-    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
+    clock += 61_000;
+    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
     const again = m.calls.slice(before).map((c) => c.operationId);
-    expect(again).not.toContain("getDrivingRules");
-    expect(again).not.toContain("listSpeedCameras");
-    expect(again).not.toContain("describeLocation");
-    // the default rule's life (30 s) is past: the live reads on it are asked again; the parking and charging lists
-    // nearby (`/v1/parking-options`, `/v1/charging-options`) have their own fresh times (WEB_PARKING_FRESH_MS,
-    // WEB_CHARGING_FRESH_MS, two minutes by default) and are kept
-    expect(again).toContain("getChargingSite");
-    expect(again).not.toContain("listParkingOptions");
-    expect(again).not.toContain("listChargingOptions");
-    expect(again).toHaveLength(14 - 3 - 4);
+    expect(again.sort()).toEqual(["getChargingSite", "listPlaceCards"]);
   });
 
-  it("a neighbouring site of the same speed cell, its page read next, does not ask the speed cameras again", async () => {
+  it("two points of the same speed cell, their cards read one by one, ask the speed cameras once", async () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
-    const before = m.calls.length;
-    const b = await resolveChargingPageFromApi("de", NEIGHBOUR, { cache, now: () => NOW, cardsBundle: false });
-    expect(b.kind).toBe("page");
-    const second = m.calls.slice(before);
-    expect(second.filter((c) => c.operationId === "listSpeedCameras")).toHaveLength(0);
-    // its other cards are its own point's
-    expect(second.filter((c) => c.operationId === "listStopBoards")).toHaveLength(1);
+    const at = (dLat: number): string => {
+      const p = (siteAt(SLUG, dLat).data as { location: { lat: number; lon: number } }).location;
+      return `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
+    };
+    await readPlaceCards(cache, "de", at(0));
+    await readPlaceCards(cache, "de", at(-0.002));
+    expect(counts(m)["listSpeedCameras"]).toBe(1);
+    // the other cards are each point's own
+    expect(counts(m)["listStopBoards"]).toBe(2);
   });
 });
 
@@ -146,14 +109,14 @@ describe("a refused read", () => {
   it("a refused card is that card's error line; the page stands with every other card", async () => {
     const m = mockOf({ listSpeedCameras: () => problem(429, "rate-limited"), listStopBoards: () => problem(429, "rate-limited") });
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
     if (a.kind !== "page" || a.area.kind !== "ok") throw new Error(`no page with cards: ${a.kind}`);
     const speed = first(a.area.html, "#pcard-speed");
     expect(speed).not.toBeNull();
     expect(text(speed!)).toContain(BLOCKS_COPY.de.place.error);
     expect(first(a.area.html, "#pcard-stations")).not.toBeNull();
-    // a card read is never asked again: only the site's own is essential
-    expect(counts(m)["listSpeedCameras"]).toBe(1);
+    // the cards are never asked again: only the site's own read is essential
+    expect(counts(m)["listPlaceCards"]).toBe(1);
     expect(all(a.area.html, "article.pcard").length).toBeGreaterThan(5);
   });
 
@@ -162,7 +125,7 @@ describe("a refused read", () => {
     const ids = ["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules"];
     const m = mockOf(Object.fromEntries(ids.map((k) => [k, fail])));
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
     expect(a.kind).toBe("page");
   });
 
@@ -171,7 +134,7 @@ describe("a refused read", () => {
     const m = mockOf({ getChargingSite: () => (++n === 1 ? problem(429, "rate-limited") : ok(siteAt(SLUG))) });
     const pauses: number[] = [];
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, sleep: (ms) => (pauses.push(ms), Promise.resolve()) });
-    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
     expect(a.kind).toBe("page");
     expect(counts(m)["getChargingSite"]).toBe(2);
     expect(pauses).toEqual([250]);
@@ -180,7 +143,7 @@ describe("a refused read", () => {
   it("refused at every attempt: asked 1 + ESSENTIAL_RETRIES times, then unavailable; any other failure is not asked again", async () => {
     const m = mockOf({ getChargingSite: () => problem(429, "rate-limited") });
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, sleep: () => Promise.resolve() });
-    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false })).kind).toBe("unavailable");
+    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW })).kind).toBe("unavailable");
     expect(m.calls).toHaveLength(1 + ESSENTIAL_RETRIES);
     const m5 = mockOf({ getChargingSite: () => problem(503, "unavailable") });
     const c5 = createApiCache({ baseUrl: API_BASE, fetchImpl: m5.fetch, env: {}, sleep: () => Promise.resolve() });
@@ -193,11 +156,11 @@ describe("a refused read", () => {
     let refuse = false;
     const m = mockOf({ getChargingSite: () => (refuse ? problem(429, "rate-limited") : ok(siteAt(SLUG))) });
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, now: () => clock, sleep: () => Promise.resolve() });
-    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
+    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
     refuse = true;
     clock += 60_000;
     const before = counts(m)["getChargingSite"] ?? 0;
-    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false })).kind).toBe("page");
+    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW })).kind).toBe("page");
     expect((counts(m)["getChargingSite"] ?? 0) - before).toBe(1);
   });
 });

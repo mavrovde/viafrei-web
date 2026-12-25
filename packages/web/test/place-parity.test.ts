@@ -68,10 +68,10 @@ const released = zoneWith({
   ],
   zoneVerdict: { kind: "transfer", zone: null, transfer: TRANSFER, exemptRoad: null, distanceM: null, plaque: { from: "curated_entry", entry: "Köln", plakette: "green", covered: true }, liftedOn: null, dataDate: null, boundaryReadAt: "2026-11-08T08:00:00Z" },
 });
-const pageOf = async (lang: Lang, respond: Readonly<Record<string, () => MockReply>> = {}, cardsBundle?: boolean) => {
+const pageOf = async (lang: Lang, respond: Readonly<Record<string, () => MockReply>> = {}) => {
   const m = createApiMock({ fields: ["StopBoard.slug"], respond: { listNeighbouringPlaces: neighbours, getDrivingRules: zone, ...respond } });
   mocks.push(m);
-  const a = await resolvePlacePageFromApi(lang, "koeln", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW, ...(cardsBundle === undefined ? {} : { cardsBundle }) });
+  const a = await resolvePlacePageFromApi(lang, "koeln", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
   if (a?.kind !== "page") throw new Error(`no page: ${String(a?.kind)}`);
   return { m, html: a.place.html };
 };
@@ -191,12 +191,6 @@ describe("the place page's cards against today's", () => {
     const inCard = (f: (card: string) => string): string => a.place.html.replace(NEIGHBOURS_CARD, f);
     turnsRed(check, a.place.html, inCard((c) => c.replace("</li>", `<span class="pcard__sub mwp-state">${esc(none)}</span></li>`)));
     turnsRed(check, a.place.html, inCard((c) => c.replace(esc(n.stateUnread), esc(n.note))));
-  });
-
-  it("asks the place's neighbours by its slug and the zone at its centre with its name (one read each, the rollback)", async () => {
-    const { m } = await pageOf("de", {}, false);
-    expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces").map((c) => c.url.pathname)).toEqual(["/v1/places/koeln/neighbours"]);
-    expect(m.calls.filter((c) => c.operationId === "getDrivingRules").map((c) => c.url.searchParams.get("city"))).toEqual(["Köln"]);
   });
 
   it("the bundled read asks them with the place's slug and name, and no read of their own", async () => {

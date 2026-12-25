@@ -23,7 +23,7 @@ import { PLACE_CARDS_PATH } from "../src/api/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: Record<string, unknown>; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -182,11 +182,11 @@ describe("the limiter", () => {
     const held = ["stations", "roads", "places", "exits"].map((kind) => lists.get("/v1/catalogue/{kind}", { kind }, { timeoutMs: 1_500 }));
     const m = mockOf();
     const pages = site(m.fetch, { limiter });
-    const page = await resolveChargingPageFromApi("de", SLUG, { cache: pages, now: () => NOW, cardsBundle: false });
+    const page = await resolveChargingPageFromApi("de", SLUG, { cache: pages, now: () => NOW });
     expect(slow).toBe(1);
     expect(page.kind).toBe("page");
     if (page.kind !== "page" || page.area.kind !== "ok") throw new Error("no cards");
-    expect(m.calls.length).toBe(14);
+    expect(m.calls.length).toBe(3);
     expect(await Promise.all(held)).toEqual(held.map(() => ({ state: "error" })));
   });
 
@@ -234,7 +234,7 @@ describe("the limiter", () => {
     };
     const cache = site(api);
     const t0 = Date.now();
-    const { pages, problems } = await withApiProblems(async () => ({ pages: await Promise.all(SLUGS.map((s) => resolveChargingPageFromApi("de", s, { cache, now: () => NOW, cardsBundle: false }))), problems: apiProblemsNow() }));
+    const { pages, problems } = await withApiProblems(async () => ({ pages: await Promise.all(SLUGS.map((s) => resolveChargingPageFromApi("de", s, { cache, now: () => NOW }))), problems: apiProblemsNow() }));
     const ms = Date.now() - t0;
     expect(refused).toBe(0);
     expect(peak).toBe(4);
@@ -247,8 +247,8 @@ describe("the limiter", () => {
     const late = problems?.limiter ?? 0;
     // within the pages' one deadline (2 s) and the cards' last answer
     expect(ms).toBeLessThan(2_000 + 300);
-    // each card read either reached the API or was failed by the limiter at its deadline
-    expect(m.calls.length + late).toBeGreaterThan(10 * 10);
+    // each page's three reads (the site, its whereabouts, its cards) reached the API or were failed by the limiter
+    expect(m.calls.length + late).toBeGreaterThanOrEqual(10 * 3);
   }, 10_000);
 });
 
@@ -440,7 +440,7 @@ describe("the limiter counts API permits: a bundled read holds the API's cards s
     };
     const limiter = createApiLimiter(max);
     const cache = site(api, { limiter });
-    const pages = await withApiProblems(() => Promise.all(SLUGS.map((s) => resolveChargingPageFromApi("de", s, { cache, now: () => NOW, cardsBundle: true }))));
+    const pages = await withApiProblems(() => Promise.all(SLUGS.map((s) => resolveChargingPageFromApi("de", s, { cache, now: () => NOW }))));
     expect(pages.map((p) => p.kind)).toEqual(SLUGS.map(() => "page"));
     expect(m.calls.filter((c) => c.operationId === "listPlaceCards").length).toBeGreaterThan(0);
     expect(peak).toBeGreaterThanOrEqual(PLACE_CARDS_BUNDLE_PERMITS);
@@ -556,12 +556,12 @@ describe("the trimmed answers", () => {
     expect(readFileSync(join(dir, "blocks/place-cards.ts"), "utf8")).toContain('arr(d["roadForecast"]).filter(isObj).slice(0, ROAD_FORECAST_READ)');
   });
 
-  it.each([true, false])("a charging page renders the same from the trimmed answers as from the whole ones (cards bundled: %s)", async (cardsBundle) => {
+  it("a charging page renders the same from the trimmed answers as from the whole ones", async () => {
     const whole = site(mockOf().fetch);
     const trimmed = site(mockOf().fetch, { trim: trimSiteAnswer });
     for (const lang of ["de", "en"] as const) {
-      const a = await resolveChargingPageFromApi(lang, SLUG, { cache: whole, now: () => NOW, cardsBundle });
-      const b = await resolveChargingPageFromApi(lang, SLUG, { cache: trimmed, now: () => NOW, cardsBundle });
+      const a = await resolveChargingPageFromApi(lang, SLUG, { cache: whole, now: () => NOW });
+      const b = await resolveChargingPageFromApi(lang, SLUG, { cache: trimmed, now: () => NOW });
       expect(a.kind).toBe("page");
       expect(JSON.stringify(b)).toBe(JSON.stringify(a));
     }
@@ -604,22 +604,5 @@ describe("the trimmed answers", () => {
     } finally {
       restore();
     }
-  });
-});
-
-describe("a refused card under the limiter is that card's error; the page answers", () => {
-  it("every card refused: the page still stands", async () => {
-    const m = createApiMock({
-      respond: {
-        getChargingSite: () => ok(siteAt(SLUG)),
-        describeLocation: () => ok(locationAnswer()),
-        ...Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules"].map((k) => [k, () => problem(429, "overloaded")])),
-      },
-    });
-    mocks.push(m);
-    const cache = site(m.fetch);
-    const r = await withApiProblems(async () => ({ page: await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false }), p: apiProblemsNow() }));
-    expect(r.page.kind).toBe("page");
-    expect(r.p?.["429 overloaded"]).toBeGreaterThan(5);
   });
 });

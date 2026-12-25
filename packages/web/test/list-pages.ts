@@ -11,13 +11,13 @@ import { renderWith, type Render } from "./invented-source.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 
 const strings = (v: unknown): string => (typeof v === "string" ? v : typeof v === "object" && v !== null ? Object.values(v).map(strings).join("\n") : "");
-const place = (slug: string): Render => async (cache) => strings(await resolvePlacePageFromApi("de", slug, { cache, cardsBundle: true }));
+const place = (slug: string): Render => async (cache) => strings(await resolvePlacePageFromApi("de", slug, { cache }));
 export const PAGES_OF_LISTS: Readonly<Record<string, Render>> = {
   "a big city": place("koeln"),
   "a city": place(CITY_SLUG),
-  "a motorway": async (cache) => strings(await resolveMotorwayPage("de", "a7", undefined, new URLSearchParams(), { cache, catalogue: cache, cardsBundle: true })),
+  "a motorway": async (cache) => strings(await resolveMotorwayPage("de", "a7", undefined, new URLSearchParams(), { cache, catalogue: cache })),
   "a Land": async (cache) => strings(await resolveStatePageFromApi("de", "nordrhein-westfalen", { cache })),
-  "a station": async (cache) => strings(await resolveStationPageFromApi("de", "koeln-hbf", { cache, cardsBundle: true })),
+  "a station": async (cache) => strings(await resolveStationPageFromApi("de", "koeln-hbf", { cache })),
   "the motorways' top": async (cache) => strings(await fetchMotorwayTopFromApi("de", cache)),
   "the stations' top": async (cache) => strings(await fetchStationTopFromApi("de", cache)),
   "the home's tiles": async (cache) => strings(await fetchTilesFromApi("de", { cache, timeoutMs: 5000, fuel: true } as never)),

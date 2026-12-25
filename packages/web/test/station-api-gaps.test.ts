@@ -368,8 +368,8 @@ describe("the stations card links a stop's page against the held catalogue, a ma
     mocks.push(m);
     return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
   };
-  const placePage = async (cat: Env | null, cardsBundle = false): Promise<string> => {
-    const a = await resolvePlacePageFromApi("de", "koeln", { cache: mock(cat).cache, now: () => NOW, cardsBundle });
+  const placePage = async (cat: Env | null): Promise<string> => {
+    const a = await resolvePlacePageFromApi("de", "koeln", { cache: mock(cat).cache, now: () => NOW });
     if (a?.kind !== "page") throw new Error(`no place page: ${String(a?.kind)}`);
     return a.place.html;
   };
@@ -377,8 +377,8 @@ describe("the stations card links a stop's page against the held catalogue, a ma
   const links = (html: string): string[] => all(card(html), ".pcard__stop a").map((x) => x.attrs["href"] ?? "");
   const notices = (html: string): number => html.match(/data-osm-stations/gu)?.length ?? 0;
 
-  it.each([false, true])("the place page (bundled: %s): the matched stop linked, the notice once, in the card's foot, today's words", async (bundled) => {
-    const html = await placePage(catalogue([MATCHED, ...ROWS]), bundled);
+  it("the place page: the matched stop linked, the notice once, in the card's foot, today's words", async () => {
+    const html = await placePage(catalogue([MATCHED, ...ROWS]));
     expect(links(html)).toContain("/de/station/koeln-rathaus");
     expect(notices(html)).toBe(1);
     const foot = first(card(html), "footer.pcard__foot");
@@ -457,7 +457,7 @@ describe("the stations card links a stop's page against the held catalogue, a ma
     await stationLinksOf(timed(catalogue(ROWS)), stops, 1_234);
     expect(asked).toEqual([1_234]);
     asked.length = 0;
-    const a = await resolvePlacePageFromApi("de", "koeln", { cache: timed(catalogue([MATCHED, ...ROWS])), now: () => NOW, cardsBundle: false, timeoutMs: 4_321 });
+    const a = await resolvePlacePageFromApi("de", "koeln", { cache: timed(catalogue([MATCHED, ...ROWS])), now: () => NOW, timeoutMs: 4_321 });
     expect(a?.kind).toBe("page");
     expect(asked).toHaveLength(1);
     expect(asked[0]).toBeGreaterThan(0);

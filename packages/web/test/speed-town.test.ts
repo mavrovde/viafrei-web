@@ -175,12 +175,12 @@ describe("the municipality's list hangs, everything else answers", () => {
     return { cache: createApiCache({ baseUrl: API_BASE, fetchImpl, env: {} }), asked: () => asked };
   };
 
-  it.each([true, false])("the place page (one bundle: %s) has its cards after this read's own wait, well inside the page's", async (cardsBundle) => {
+  it("the place page has its cards after this read's own wait, well inside the page's", async () => {
     const { cache, asked } = hanging();
     await cachedPlaceIndex(cache);
     vi.useFakeTimers();
     let html = "";
-    void slugCardsFromApi("de", "koeln", { cache, index: cache, timeoutMs: 2_000, cardsBundle }).then((a) => (html = a.kind === "place" ? a.place.html : a.kind));
+    void slugCardsFromApi("de", "koeln", { cache, index: cache, timeoutMs: 2_000 }).then((a) => (html = a.kind === "place" ? a.place.html : a.kind));
     await vi.advanceTimersByTimeAsync(PLACE_SPEED_TOWN_WAIT_MS + 50);
     expect(asked()).toBe(1);
     expect(html).toContain('id="pcard-speed"');
