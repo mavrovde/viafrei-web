@@ -20,7 +20,8 @@ import { fetchMotorwayIndexFromApi, indexQueryOf } from "../blocks/motorway-inde
 import { fetchMotorwayPageStreamed } from "../blocks/motorway-page.js";
 import { readBlock } from "../blocks/common.js";
 import { LOCATION_PATH } from "../blocks/charging-page.js";
-import { placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
+import { placeCardsArea } from "../features/place/set.js";
+import { readPlaceCardsBundle } from "../blocks/place-cards.js";
 import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pathFor } from "../site/pages.js";

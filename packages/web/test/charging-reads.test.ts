@@ -15,7 +15,8 @@ import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, ENERGY_ALTERNATIVES_SHOWN,
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { speedCard as motorwaySpeedCard } from "../src/blocks/motorway-layers.js";
 import { readBlock, type BlockRead } from "../src/blocks/common.js";
-import { cellCentreOf, geodesicMetres, LORRY_CELL_DEG, LORRY_CELL_LIMIT, lorryRowsAt, mergedRows, PLACE_LIMITS, PLACE_RINGS_M, readLorry, readSpeedCell, renderPlaceCards, SPEED_CELL_MARGIN_M, speedCellOf, readPlaceCards } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import { cellCentreOf, geodesicMetres, LORRY_CELL_DEG, LORRY_CELL_LIMIT, lorryRowsAt, mergedRows, PLACE_LIMITS, PLACE_RINGS_M, readLorry, readSpeedCell, SPEED_CELL_MARGIN_M, speedCellOf, readPlaceCards } from "../src/blocks/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";

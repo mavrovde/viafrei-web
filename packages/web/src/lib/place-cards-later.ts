@@ -52,7 +52,8 @@ import { SETTINGS } from "./settings.js";
 import { withRefreshHooks } from "./card-hooks.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { gemeindeOfPoint } from "../blocks/place-fuel.js";
-import { placeCardFramesHtml, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads, type PointGemeinde } from "../blocks/place-cards.js";
+import { placeCardFramesHtml, placeCardsArea, STATION_CARDS_OPEN, type PointGemeinde } from "../features/place/set.js";
+import { readPlaceCardsBundle, type PlaceCardReads } from "../blocks/place-cards.js";
 
 /** The fragment's path on this origin. */
 export const PLACE_CARDS_LATER_PATH = "/fragment/place-cards";

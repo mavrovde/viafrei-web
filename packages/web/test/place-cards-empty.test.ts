@@ -8,7 +8,8 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
-import { PLACE_CARD_ORDER, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import { PLACE_CARD_ORDER, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { exampleOf } from "./api-mock.js";
 
 const NOW = new Date("2026-12-01T18:45:00Z");

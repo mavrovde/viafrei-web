@@ -18,7 +18,8 @@ import { type ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS } from "../api/client.js";
 import { readChargingPage } from "../blocks/charging-page.js";
-import { placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
+import { placeCardsArea } from "../features/place/set.js";
+import { readPlaceCardsBundle } from "../blocks/place-cards.js";
 import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 import { attributeOf, shownValue } from "../shared/attributes.js";
 

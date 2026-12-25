@@ -17,7 +17,8 @@ import { codesOf, renderStationPage, stationOsmOf, type StationReads } from "../
 import type { Attribution } from "../src/home/germany-now.js";
 import { resolveStationIndexFromApi, resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
-import { placeCardsArea, stationLinksOf } from "../src/blocks/place-cards.js";
+import { placeCardsArea } from "../src/features/place/set.js";
+import { stationLinksOf } from "../src/blocks/place-cards.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, UNRECORDED, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 import { appReference } from "./app-reference.js";

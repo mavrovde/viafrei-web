@@ -9,7 +9,8 @@ import { berlinWhen, sourcesFoot, staleHtml, staleSourcesHtml, type BlockRead } 
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { creditsFor } from "../src/blocks/motorway-layers.js";
 import { crossingsCard, fetchMotorwayPageFromApi, weatherCard as motorwayWeather } from "../src/blocks/motorway-page.js";
-import { placeAmpelReason, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import { placeAmpelReason, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { firstHtml, sectionsOf } from "../src/blocks/station-page.js";
 import { citiesCard as stateCities, weatherCard as stateWeather } from "../src/blocks/state-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";

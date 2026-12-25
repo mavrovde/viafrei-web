@@ -13,7 +13,8 @@ import { sweepEntries } from "../e2e/entry-sweep.js";
 import { resolveMapApps } from "../src/blocks/map-app.js";
 import { alongCards, bordersCard, bridgesCard, camerasCard, coverageHtml, detoursCard, exitWaysHtml, lorryCard, lorryKindOf, lorryWhatHtml, messagesCard } from "../src/blocks/motorway-along.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
-import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import type { PlaceCardReads } from "../src/blocks/place-cards.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
 

@@ -13,7 +13,7 @@
  */
 import type { ApiCache } from "../api/cache.js";
 import { offerOsmHtml } from "../lib/answer-html.js";
-import { placeCardsArea } from "./place-cards.js";
+import { placeCardsArea } from "../features/place/set.js";
 import { FUEL_NONE, placeFuelError, placeFuelRefused, readPlaceFuel, renderPlaceFuel } from "./place-fuel.js";
 import { contextOf, readBlock, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";

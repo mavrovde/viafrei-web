@@ -8,7 +8,8 @@ import { all, first, text } from "@viafrei/design/testing";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { entryHtml, translatedNoteHtml, type Situation } from "../src/blocks/entry.js";
 import { explanationOf, limitsUnsaidHtml, workFactsHtml, workTranslations } from "../src/blocks/work-facts.js";
-import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import type { PlaceCardReads } from "../src/blocks/place-cards.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { exampleOf } from "./api-mock.js";
 

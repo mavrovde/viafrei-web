@@ -7,7 +7,8 @@
 import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
-import { nearbyQuery, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import { nearbyQuery, readPlaceCards, readPlaceCardsBundle, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, PLACE_CARD_QUERIES, snapshotOf } from "./api-mock.js";
 

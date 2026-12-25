@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, parse, text } from "@viafrei/design/testing";
-import { outsideHtml } from "../src/blocks/place-cards.js";
+import { outsideHtml } from "../src/features/place/set.js";
 import { borderTownOf } from "../src/lib/place-api.js";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";

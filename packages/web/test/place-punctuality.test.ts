@@ -9,7 +9,8 @@ import { all, first, text, type El } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { crossingsCard } from "../src/blocks/motorway-page.js";
-import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import type { PlaceCardReads } from "../src/blocks/place-cards.js";
 import { DISRUPTION_ATTENTION_PCT, placePunctualityOf, punctualityAreasOf, PUNCTUALITY_MIN_TRIPS } from "../src/blocks/place-punctuality.js";
 import { exampleOf, snapshotOf } from "./api-mock.js";
 
