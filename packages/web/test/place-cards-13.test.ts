@@ -681,19 +681,10 @@ describe("a point's low-emission zone block, today's rules", () => {
   it("an entry without a plaque and no lifted day says nothing — never 'has no zone', which a lifted entry must not read", () => {
     const entryOnly = zoneRead({ zones: [], zoneVerdict: { ...VERDICT, kind: "unknown", zone: null }, zoneCity: { name: "Köln", zone: null, plakette: null, covered: true } });
     const withBoundary = zoneRead({ zones: [ROW], zoneVerdict: VERDICT, zoneCity: { name: "Köln", zone: null, plakette: null, covered: true } });
-    const none = fill(z.none, { name: "Köln" });
-    const check = (h: string): void => {
-      expect(notes(h).some((n) => n.includes(none))).toBe(false);
-    };
     // no boundary: no block at all; a boundary: its sentence alone, the entry silent
     expect(zoneOf("de", entryOnly)).toBe("");
     const h = zoneOf("de", withBoundary);
-    expect(notes(h)[1]).toBe(fill(z.reviewed, { d: "1. Februar 2026" }));
-    check(h);
-    // mutant: the entry's "has no zone" said after the boundary
-    const mutant = h.replace(/(<p class="pcard__note">[^]*?<\/p>)/u, `$1<p class="pcard__note">${none}</p>`);
-    expect(mutant).not.toBe(h);
-    expect(() => check(mutant)).toThrow();
+    expect(notes(h).slice(1)).toEqual([fill(z.reviewed, { d: "1. Februar 2026" })]);
   });
 
   it("the boundary's distance in German and English as today's tool sentence (metres to 10, km to one decimal), the others the site's", () => {

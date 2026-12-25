@@ -10,7 +10,6 @@
     "skip": "Saltar para o conteúdo",
     "mainNav": "Navegação principal",
     "langNav": "Escolher idioma",
-    "sample": "Valores de exemplo, não são dados em tempo real",
     "crumbs": "Está aqui"
   },
   "nav": {
@@ -53,22 +52,6 @@
     "meta": "Exemplo: é assim que o seu assistente responde com o ViaFrei — abreviado, com valores de exemplo.",
     "badge": "{road} – página da autoestrada"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Ocorrências nas autoestradas"
-      },
-      "charging": {
-        "title": "Pontos de carregamento"
-      },
-      "lorry": {
-        "title": "Estacionamento para pesados"
-      },
-      "lifts": {
-        "title": "Elevadores e escadas rolantes"
-      }
-    }
-  },
   "tile": {
     "error": "ilegível neste momento",
     "errorNote": "Esta fonte não está a responder neste momento. Preferimos não mostrar nada a mostrar um número antigo como se fosse novo.",
@@ -90,8 +73,6 @@
     "count": "{n, plural, one {# ferramenta} other {# ferramentas}}"
   },
   "connect": {
-    "heading": "Ligado em sessenta segundos",
-    "lead": "Um endpoint, sem conta, sem chave. Escolha o seu cliente e siga os passos.",
     "endpointLabel": "Endpoint MCP (Streamable HTTP)",
     "legacyLabel": "Para clientes mais antigos (HTTP + SSE)",
     "clients": {
@@ -164,7 +145,6 @@
     "privacy": "Privacidade",
     "privacySettings": "Definições de privacidade",
     "terms": "Condições de utilização",
-    "languages": "Idiomas",
     "refresh": "Esta página recarrega a cada vinte minutos; cada cartão mostra a idade do seu número.",
     "openData": "Feito com dados abertos. Cada número indica a sua fonte."
   },
@@ -198,8 +178,7 @@
     "stationTop": {
       "head": "Estações agora: supressões, atrasos, avisos de perturbação, elevadores",
       "all": "Todas as estações",
-      "search": "Procurar uma estação",
-      "go": "Procurar"
+      "search": "Procurar uma estação"
     }
   },
   "tiles": {
@@ -225,7 +204,6 @@
       "again": "Também das fontes acima:"
     },
     "limitLabel": "Para ser honesto",
-    "cta": "Começar",
     "moments": {
       "commute": {
         "title": "De manhã, a caminho do trabalho",
@@ -245,7 +223,6 @@
         "q2": "Quando parte o próximo S-Bahn de Frankfurt Hauptwache?",
         "a1": "{s1}, a {km},{kmd} km; a seguir vêm {s2} e {s3}.",
         "limit": "Mostraremos o horário de cada paragem de autocarro e de elétrico assim que estiver carregado — até lá, as estações e a situação na sua região.",
-        "board": "Horário na sua paragem",
         "a2": "O próximo é o {l1} para {d1} às {t1} da linha {p1}, +{delay1} min, e o {l2} para {d2} às {t2}, +{delay2} min; não há atrasos maiores comunicados.",
         "q3": "Há comboios a partir com atraso da estação central de Leipzig neste momento?",
         "a3": "Sim, {late} de {total}, entre eles: o {l1} para {d1}, +{dl1} min, da linha {p1}, e o {l2} para {d2}, +{dl2} min; as restantes próximas partidas ({n}) estão a horas."
@@ -930,7 +907,6 @@
       "exact": "arredondada, cerca de 500 m",
       "approx": "aproximada (pela sua ligação à internet)",
       "chosen": "escolhido",
-      "saved": "guardado",
       "rough": "aproximada (navegador)"
     },
     "germany": "Toda a Alemanha",
@@ -960,7 +936,6 @@
     },
     "geoipCredit": "Local aproximado a partir do endereço IP:",
     "pageTitle": "{place}: cortes, obras, trânsito agora – ViaFrei",
-    "pageDescription": "Trânsito, filas, obras e cortes em {place}, mais estacionamento, carregamento, preços dos combustíveis e avisos meteorológicos – em direto, sempre com fonte.",
     "pageLead": "Tudo o que o ViaFrei sabe neste momento sobre {place} – de dados abertos, com a fonte de cada número.",
     "geoipModified": "extrato modificado",
     "loadingCards": "A carregar os cartões deste local …",
@@ -1008,7 +983,6 @@
     "head": {
       "live": "Ao vivo para",
       "scope": "Área",
-      "search": "Procurar um local",
       "locate": "Usar a minha localização",
       "confirmQ": "É o local certo?",
       "yes": "Sim",
@@ -1026,8 +1000,7 @@
       "recent": "Recentes",
       "popular": "Populares",
       "drop": "Remover {place}",
-      "found": "Sugestões: {n}",
-      "how": "Um local, uma morada ou uma estação da lista mostra os cartões de lá; Enter pesquisa em todo o site."
+      "found": "Sugestões: {n}"
     }
   },
   "newsPage": {
@@ -1201,8 +1174,6 @@
   },
   "search": {
     "label": "Pesquisar na ViaFrei",
-    "placeholder": "Local, autoestrada, estação, página …",
-    "submit": "Pesquisar",
     "title": "Pesquisa",
     "description": "Encontre locais, autoestradas, nós, estações e páginas da ViaFrei.",
     "hint": "Escreva pelo menos dois caracteres.",

@@ -1,7 +1,7 @@
 /**
  * #1051 — the root cause, held: `motorway-page.css` is inline in the page's head slot, and Astro appends the shared
  * site.css <link> AFTER that slot (`Base.astro` renders the slot, then `renderHead()`), so at equal specificity the shared
- * sheet wins. `.pcard` (site.css) beat `.mwk--fold` and `.mwk--compact`, and the quiet line's chips came out as framed
+ * sheet wins. `.pcard` (site.css) beat `.mwk--fold`, and the quiet line's chips came out as framed
  * cards inside framed pills.
  *
  * The rule this test holds: every rule of `motorway-page.css` that sets a property a site.css single-class rule also
@@ -112,7 +112,6 @@ describe("#1051: the motorway page's rules win over the shared sheet by scope, n
   const siteCss = readFileSync(SITE_CSS, "utf8");
 
   it("the pages were read, and carry the quiet line and its chips (the pairs this judges)", () => {
-    // the site's road page writes no reference block (`.mwk--compact` was the digest's); the quiet line's chips remain
     expect(html).toContain('id="mw-quiet"');
     expect(html).toContain("mwk-chip");
   });
@@ -149,9 +148,9 @@ describe("#1051: the motorway page's rules win over the shared sheet by scope, n
     expect(subjectClasses(".motorway-page .mwk-chip + .mwk-chip > summary::before")).toEqual([]);
     expect(subjectClasses(".motorway-page .mwk-chip[open]")).toEqual(["mwk-chip"]);
     expect(subjectClasses(".a .b.c:has(.d)")).toEqual(["b", "c"]);
-    expect(specificity(".motorway-page .mwk--compact")).toEqual([0, 2, 0]);
+    expect(specificity(".motorway-page .mwk--fold")).toEqual([0, 2, 0]);
     expect(specificity(".mwk[hidden]")).toEqual([0, 2, 0]);
-    expect(specificity(".mwk--compact")).toEqual([0, 1, 0]);
+    expect(specificity(".mwk--fold")).toEqual([0, 1, 0]);
     expect(specificity("#motorway-main summary::before")).toEqual([1, 0, 2]);
     expect(specificity(".a:has(.b) li")).toEqual([0, 2, 1]);
     expect(rulesOf("/* x { y } */ @media (min-width: 1px) { .a { color: red; } } .b, .c { margin: 0 }").map((r) => r.selectors)).toEqual([[".a"], [".b", ".c"]]);

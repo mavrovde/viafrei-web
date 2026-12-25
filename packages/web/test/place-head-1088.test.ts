@@ -220,7 +220,7 @@ describe("the headline's script, as shipped (#1088)", () => {
     expect(els["place-scope-de"]!.focused).toBe(1);
   });
   it("names its words in every language (the copy deck carries them, none empty)", () => {
-    for (const lang of LIVE_LANGS) for (const k of ["live", "scope", "search", "locate", "confirmQ", "yes", "other", "confirmed", "updated", "outside", "germanyHow", "germanyNote"] as const) expect(t(lang, `place.head.${k}`, { place: "X" }).length, `${lang} ${k}`).toBeGreaterThan(0);
+    for (const lang of LIVE_LANGS) for (const k of ["live", "scope", "locate", "confirmQ", "yes", "other", "confirmed", "updated", "outside", "germanyHow", "germanyNote"] as const) expect(t(lang, `place.head.${k}`, { place: "X" }).length, `${lang} ${k}`).toBeGreaterThan(0);
     for (const lang of LIVE_LANGS) expect(t(lang, "place.head.updated", { place: "X" }), lang).toContain("X");
   });
 });

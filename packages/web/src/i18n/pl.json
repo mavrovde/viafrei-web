@@ -10,7 +10,6 @@
     "skip": "Przejdź do treści",
     "mainNav": "Nawigacja główna",
     "langNav": "Wybierz język",
-    "sample": "Przykładowe wartości, nie dane na żywo",
     "crumbs": "Jesteś tutaj"
   },
   "nav": {
@@ -53,22 +52,6 @@
     "meta": "Przykład: tak odpowiada Twój asystent z ViaFrei — skrócone, z przykładowymi wartościami.",
     "badge": "{road} – strona autostrady"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Komunikaty z autostrad"
-      },
-      "charging": {
-        "title": "Punkty ładowania"
-      },
-      "lorry": {
-        "title": "Parkingi dla ciężarówek"
-      },
-      "lifts": {
-        "title": "Windy i schody ruchome"
-      }
-    }
-  },
   "tile": {
     "error": "chwilowo nieczytelne",
     "errorNote": "To źródło chwilowo nie odpowiada. Wolimy nie pokazać nic, niż podać starą liczbę jako nową.",
@@ -90,8 +73,6 @@
     "count": "{n, plural, one {# narzędzie} few {# narzędzia} many {# narzędzi} other {# narzędzia}}"
   },
   "connect": {
-    "heading": "Połączone w 60 sekund",
-    "lead": "Jeden adres, bez konta, bez klucza. Wybierz klienta i wykonaj kroki.",
     "endpointLabel": "Punkt końcowy MCP (Streamable HTTP)",
     "legacyLabel": "Dla starszych klientów (HTTP + SSE)",
     "clients": {
@@ -164,7 +145,6 @@
     "privacy": "Prywatność",
     "privacySettings": "Ustawienia prywatności",
     "terms": "Warunki korzystania",
-    "languages": "Języki",
     "refresh": "Ta strona odświeża się co 20 minut; każdy kafelek pokazuje, jak stara jest jego liczba.",
     "openData": "Zbudowane z otwartych danych. Każda liczba podaje swoje źródło."
   },
@@ -198,8 +178,7 @@
     "stationTop": {
       "head": "Dworce teraz: odwołania, opóźnienia, komunikaty o utrudnieniach, windy",
       "all": "Wszystkie dworce",
-      "search": "Szukaj dworca",
-      "go": "Szukaj"
+      "search": "Szukaj dworca"
     }
   },
   "tiles": {
@@ -225,7 +204,6 @@
       "again": "Również według źródeł powyżej:"
     },
     "limitLabel": "Szczerze mówiąc",
-    "cta": "Zaczynamy",
     "moments": {
       "commute": {
         "title": "Rano do pracy",
@@ -245,7 +223,6 @@
         "q2": "Kiedy odjeżdża najbliższa S-Bahn z przystanku Frankfurt Hauptwache?",
         "a1": "{s1}, {km},{kmd} km stąd; dalej {s2} i {s3}.",
         "limit": "Rozkład każdego przystanku autobusowego i tramwajowego pokażemy, gdy tylko zostanie wczytany — do tego czasu stacje i sytuację w Twoim regionie.",
-        "board": "Rozkład na Twoim przystanku",
         "a2": "Najbliższa: {l1}, kierunek {d1}, o {t1} z toru {p1}, +{delay1} min, oraz {l2}, kierunek {d2}, o {t2}, +{delay2} min; większych opóźnień nie zgłoszono.",
         "q3": "Czy z dworca głównego w Lipsku odjeżdżają teraz pociągi z opóźnieniem?",
         "a3": "Tak, {late} z {total}, w tym: {l1}, kierunek {d1}, +{dl1} min, z toru {p1}, oraz {l2}, kierunek {d2}, +{dl2} min; pozostałe najbliższe odjazdy ({n}) są punktualne."
@@ -930,7 +907,6 @@
       "exact": "zaokrąglone, ok. 500 m",
       "approx": "przybliżone (na podstawie połączenia internetowego)",
       "chosen": "wybrane",
-      "saved": "zapisane",
       "rough": "przybliżone (przeglądarka)"
     },
     "germany": "Całe Niemcy",
@@ -960,7 +936,6 @@
     },
     "geoipCredit": "Przybliżone miejsce na podstawie adresu IP:",
     "pageTitle": "{place}: zamknięcia, roboty, ruch teraz – ViaFrei",
-    "pageDescription": "Korki, roboty drogowe i zamknięcia w miejscowości {place}, do tego parkingi, ładowarki, ceny paliw i ostrzeżenia pogodowe – na żywo, ze źródłem.",
     "pageLead": "Wszystko, co ViaFrei wie teraz o miejscu {place} – z otwartych danych, ze źródłem przy każdej liczbie.",
     "geoipModified": "wyciąg zmodyfikowany",
     "loadingCards": "Karty dla tego miejsca są ładowane …",
@@ -1008,7 +983,6 @@
     "head": {
       "live": "Na żywo dla",
       "scope": "Obszar",
-      "search": "Szukaj miejsca",
       "locate": "Użyj mojej lokalizacji",
       "confirmQ": "Czy to właściwe miejsce?",
       "yes": "Tak",
@@ -1026,8 +1000,7 @@
       "recent": "Ostatnie",
       "popular": "Popularne",
       "drop": "Usuń {place}",
-      "found": "Podpowiedzi: {n}",
-      "how": "Miejsce, adres lub dworzec z listy pokazuje karty z tego miejsca; Enter przeszukuje całą stronę."
+      "found": "Podpowiedzi: {n}"
     }
   },
   "newsPage": {
@@ -1201,8 +1174,6 @@
   },
   "search": {
     "label": "Szukaj w ViaFrei",
-    "placeholder": "Miejsce, autostrada, dworzec, strona …",
-    "submit": "Szukaj",
     "title": "Wyszukiwanie",
     "description": "Znajdź miejsca, autostrady, węzły, dworce i strony ViaFrei.",
     "hint": "Wpisz co najmniej dwa znaki.",

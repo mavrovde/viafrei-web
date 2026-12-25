@@ -10,7 +10,6 @@
     "skip": "Salt la conținut",
     "mainNav": "Navigare principală",
     "langNav": "Alege limba",
-    "sample": "Valori exemplu, nu date în timp real",
     "crumbs": "Vă aflați aici"
   },
   "nav": {
@@ -53,22 +52,6 @@
     "meta": "Exemplu: așa răspunde asistentul tău cu ViaFrei — prescurtat, cu valori exemplu.",
     "badge": "{road} – pagina autostrăzii"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Anunțuri pe autostrăzi"
-      },
-      "charging": {
-        "title": "Puncte de încărcare"
-      },
-      "lorry": {
-        "title": "Parcări pentru camioane"
-      },
-      "lifts": {
-        "title": "Lifturi și scări rulante"
-      }
-    }
-  },
   "tile": {
     "error": "momentan indisponibil",
     "errorNote": "Această sursă nu răspunde acum. Preferăm să nu arătăm nimic decât să prezentăm o cifră veche drept nouă.",
@@ -90,8 +73,6 @@
     "count": "{n} instrumente"
   },
   "connect": {
-    "heading": "Conectat în 60 de secunde",
-    "lead": "O singură adresă, fără cont, fără cheie. Alege-ți clientul și urmează pașii.",
     "endpointLabel": "Adresă MCP (Streamable HTTP)",
     "legacyLabel": "Pentru clienți mai vechi (HTTP + SSE)",
     "clients": {
@@ -164,7 +145,6 @@
     "privacy": "Confidențialitate",
     "privacySettings": "Setări de confidențialitate",
     "terms": "Condiții de utilizare",
-    "languages": "Limbi",
     "refresh": "Pagina se reîncarcă la fiecare 20 de minute; fiecare tablou arată cât de veche este cifra sa.",
     "openData": "Construit din date deschise. Fiecare cifră își numește sursa."
   },
@@ -198,8 +178,7 @@
     "stationTop": {
       "head": "Gări acum: anulări, întârzieri, anunțuri de perturbări, lifturi",
       "all": "Toate gările",
-      "search": "Caută o gară",
-      "go": "Caută"
+      "search": "Caută o gară"
     }
   },
   "tiles": {
@@ -225,7 +204,6 @@
       "again": "De asemenea, din sursele de mai sus:"
     },
     "limitLabel": "Sincer vorbind",
-    "cta": "Începe",
     "moments": {
       "commute": {
         "title": "Dimineața spre serviciu",
@@ -245,7 +223,6 @@
         "q2": "Când pleacă următorul tren suburban din stația Hauptwache din Frankfurt?",
         "a1": "{s1}, la {km},{kmd} km; apoi {s2} și {s3}.",
         "limit": "Mersul fiecărei stații de autobuz și tramvai îl vom arăta după ce va fi încărcat — până atunci, gările și situația din regiunea ta.",
-        "board": "Mersul la stația ta",
         "a2": "Următorul este {l1} spre {d1} la {t1} de la linia {p1}, +{delay1} min, apoi {l2} spre {d2} la {t2}, +{delay2} min; întârzieri mai mari nu sunt raportate.",
         "q3": "Pleacă acum trenuri cu întârziere din Gara Centrală din Leipzig?",
         "a3": "Da, {late} din {total}, printre ele: {l1} spre {d1}, +{dl1} min, de la linia {p1}, și {l2} spre {d2}, +{dl2} min; celelalte {n} plecări următoare sunt la timp."
@@ -930,7 +907,6 @@
       "exact": "rotunjit, circa 500 m",
       "approx": "aproximativ (după conexiunea la internet)",
       "chosen": "ales",
-      "saved": "salvat",
       "rough": "aproximativ (browser)"
     },
     "germany": "Toată Germania",
@@ -960,7 +936,6 @@
     },
     "geoipCredit": "Loc aproximativ după adresa IP:",
     "pageTitle": "{place}: închideri, lucrări, trafic acum – ViaFrei",
-    "pageDescription": "Blocaje, lucrări și închideri în {place}, plus parcări, stații de încărcare, prețuri la carburanți și avertizări meteo – în direct din date deschise, cu sursă.",
     "pageLead": "Tot ce știe ViaFrei acum despre {place} – din date deschise, cu sursa fiecărei cifre.",
     "geoipModified": "extras prelucrat",
     "loadingCards": "Cardurile pentru acest loc se încarcă …",
@@ -1008,7 +983,6 @@
     "head": {
       "live": "Live pentru",
       "scope": "Zonă",
-      "search": "Caută un loc",
       "locate": "Folosește locația mea",
       "confirmQ": "Este locul corect?",
       "yes": "Da",
@@ -1026,8 +1000,7 @@
       "recent": "Recente",
       "popular": "Populare",
       "drop": "Elimină {place}",
-      "found": "Sugestii: {n}",
-      "how": "Un loc, o adresă sau o gară din listă arată cardurile de acolo; Enter caută în tot site-ul."
+      "found": "Sugestii: {n}"
     }
   },
   "newsPage": {
@@ -1201,8 +1174,6 @@
   },
   "search": {
     "label": "Căutare pe ViaFrei",
-    "placeholder": "Loc, autostradă, gară, pagină …",
-    "submit": "Caută",
     "title": "Căutare",
     "description": "Găsiți locuri, autostrăzi, noduri, gări și pagini pe ViaFrei.",
     "hint": "Introduceți cel puțin două caractere.",

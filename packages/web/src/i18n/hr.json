@@ -10,7 +10,6 @@
     "skip": "Preskoči na sadržaj",
     "mainNav": "Glavna navigacija",
     "langNav": "Odaberite jezik",
-    "sample": "Primjeri vrijednosti, nisu podaci uživo",
     "crumbs": "Nalazite se ovdje"
   },
   "nav": {
@@ -53,22 +52,6 @@
     "meta": "Primjer: ovako vaš asistent odgovara uz ViaFrei — skraćeno, s primjerima vrijednosti.",
     "badge": "{road} – stranica autoceste"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Obavijesti na autocestama"
-      },
-      "charging": {
-        "title": "Priključci za punjenje"
-      },
-      "lorry": {
-        "title": "Parkirališta za kamione"
-      },
-      "lifts": {
-        "title": "Dizala i pokretne stepenice"
-      }
-    }
-  },
   "tile": {
     "error": "trenutačno nečitljivo",
     "errorNote": "Ovaj izvor trenutačno ne odgovara. Radije ne pokazujemo ništa nego staru brojku kao novu.",
@@ -90,8 +73,6 @@
     "count": "{n, plural, one {# alat} few {# alata} other {# alata}}"
   },
   "connect": {
-    "heading": "Povezano za 60 sekundi",
-    "lead": "Jedna krajnja točka, bez računa, bez ključa. Odaberite svoj klijent i slijedite korake.",
     "endpointLabel": "MCP krajnja točka (Streamable HTTP)",
     "legacyLabel": "Za starije klijente (HTTP + SSE)",
     "clients": {
@@ -164,7 +145,6 @@
     "privacy": "Privatnost",
     "privacySettings": "Postavke privatnosti",
     "terms": "Uvjeti korištenja",
-    "languages": "Jezici",
     "refresh": "Ova se stranica ponovno učitava svakih 20 minuta; svaka pločica pokazuje koliko je stara njezina brojka.",
     "openData": "Izrađeno iz otvorenih podataka. Svaka brojka navodi svoj izvor."
   },
@@ -198,8 +178,7 @@
     "stationTop": {
       "head": "Kolodvori sada: otkazivanja, kašnjenja, obavijesti o smetnjama, dizala",
       "all": "Svi kolodvori",
-      "search": "Traži kolodvor",
-      "go": "Traži"
+      "search": "Traži kolodvor"
     }
   },
   "tiles": {
@@ -225,7 +204,6 @@
       "again": "Također prema izvorima iznad:"
     },
     "limitLabel": "Iskreno rečeno",
-    "cta": "Krenite",
     "moments": {
       "commute": {
         "title": "Jutarnji put na posao",
@@ -245,7 +223,6 @@
         "q2": "Kada polazi sljedeći S-Bahn sa stanice Frankfurt Hauptwache?",
         "a1": "{s1}, udaljen {km},{kmd} km; zatim {s2} i {s3}.",
         "limit": "Vozni red svake autobusne i tramvajske stanice prikazat ćemo čim bude učitan — do tada kolodvore i stanje u vašoj regiji.",
-        "board": "Vozni red na vašoj stanici",
         "a2": "Sljedeća je {l1} za {d1} u {t1} s kolosijeka {p1}, +{delay1} min, i {l2} za {d2} u {t2}, +{delay2} min; veća kašnjenja nisu prijavljena.",
         "q3": "Polaze li vlakovi s glavnog kolodvora u Leipzigu trenutačno s kašnjenjem?",
         "a3": "Da, {late} od {total}, među njima: {l1} za {d1}, +{dl1} min, s kolosijeka {p1}, i {l2} za {d2}, +{dl2} min; ostali sljedeći polasci ({n}) su na vrijeme."
@@ -930,7 +907,6 @@
       "exact": "zaokruženo, oko 500 m",
       "approx": "približno (prema vašoj internetskoj vezi)",
       "chosen": "odabrano",
-      "saved": "spremljeno",
       "rough": "približno (preglednik)"
     },
     "germany": "Cijela Njemačka",
@@ -960,7 +936,6 @@
     },
     "geoipCredit": "Približno mjesto prema IP adresi:",
     "pageTitle": "{place}: zatvaranja, radovi, promet sada – ViaFrei",
-    "pageDescription": "Gužve, radovi na cesti i zatvaranja u mjestu {place}, uz parking, punionice, cijene goriva i upozorenja na nevrijeme – uživo iz otvorenih podataka, s izvorom.",
     "pageLead": "Sve što ViaFrei upravo zna o mjestu {place} – iz otvorenih podataka, s izvorom svake brojke.",
     "geoipModified": "izvadak izmijenjen",
     "loadingCards": "Kartice za ovo mjesto se učitavaju …",
@@ -1008,7 +983,6 @@
     "head": {
       "live": "Uživo za",
       "scope": "Područje",
-      "search": "Traži mjesto",
       "locate": "Koristi moju lokaciju",
       "confirmQ": "Je li ovo pravo mjesto?",
       "yes": "Da",
@@ -1026,8 +1000,7 @@
       "recent": "Nedavno",
       "popular": "Popularno",
       "drop": "Ukloni {place}",
-      "found": "Prijedlozi: {n}",
-      "how": "Mjesto, adresa ili kolodvor s popisa prikazuje kartice ondje; Enter pretražuje cijelu stranicu."
+      "found": "Prijedlozi: {n}"
     }
   },
   "newsPage": {
@@ -1201,8 +1174,6 @@
   },
   "search": {
     "label": "Pretraži ViaFrei",
-    "placeholder": "Mjesto, autocesta, kolodvor, stranica …",
-    "submit": "Traži",
     "title": "Pretraživanje",
     "description": "Pronađite mjesta, autoceste, čvorove, kolodvore i stranice ViaFreija.",
     "hint": "Upišite barem dva znaka.",

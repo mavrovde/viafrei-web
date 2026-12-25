@@ -10,7 +10,6 @@
     "skip": "İçeriğe geç",
     "mainNav": "Ana gezinme",
     "langNav": "Dil seçin",
-    "sample": "Örnek değerler, canlı veri değil",
     "crumbs": "Buradasınız"
   },
   "nav": {
@@ -53,22 +52,6 @@
     "meta": "Örnek: asistanınız ViaFrei ile böyle yanıtlar — kısaltılmış, örnek değerlerle.",
     "badge": "{road} – otoyol sayfası"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Otoyol bildirimleri"
-      },
-      "charging": {
-        "title": "Şarj noktaları"
-      },
-      "lorry": {
-        "title": "Kamyon park yerleri"
-      },
-      "lifts": {
-        "title": "Asansörler ve yürüyen merdivenler"
-      }
-    }
-  },
   "tile": {
     "error": "şu anda okunamıyor",
     "errorNote": "Bu kaynak şu anda yanıt vermiyor. Eski bir rakamı yeniymiş gibi göstermektense hiçbir şey göstermemeyi tercih ederiz.",
@@ -90,8 +73,6 @@
     "count": "{n} araç"
   },
   "connect": {
-    "heading": "60 saniyede bağlanın",
-    "lead": "Tek adres, hesap yok, anahtar yok. İstemcinizi seçin ve adımları izleyin.",
     "endpointLabel": "MCP adresi (Streamable HTTP)",
     "legacyLabel": "Eski istemciler için (HTTP + SSE)",
     "clients": {
@@ -164,7 +145,6 @@
     "privacy": "Gizlilik",
     "privacySettings": "Gizlilik ayarları",
     "terms": "Kullanım koşulları",
-    "languages": "Diller",
     "refresh": "Bu sayfa her 20 dakikada bir yenilenir; her kutucuk rakamının ne kadar eski olduğunu gösterir.",
     "openData": "Açık verilerden oluşturuldu. Her rakam kaynağını belirtir."
   },
@@ -198,8 +178,7 @@
     "stationTop": {
       "head": "İstasyonlar şimdi: iptaller, gecikmeler, aksaklık duyuruları, asansörler",
       "all": "Tüm istasyonlar",
-      "search": "İstasyon ara",
-      "go": "Ara"
+      "search": "İstasyon ara"
     }
   },
   "tiles": {
@@ -225,7 +204,6 @@
       "again": "Yukarıdaki kaynaklardan da:"
     },
     "limitLabel": "Açıkçası",
-    "cta": "Başlayın",
     "moments": {
       "commute": {
         "title": "Sabah işe giderken",
@@ -245,7 +223,6 @@
         "q2": "Frankfurt'taki Hauptwache istasyonundan bir sonraki banliyö treni ne zaman?",
         "a1": "{s1}, {km},{kmd} km uzaklıkta; ardından {s2} ve {s3}.",
         "limit": "Her otobüs ve tramvay durağının saatlerini yüklendiği anda göstereceğiz — o zamana kadar istasyonlar ve bölgenizdeki durum.",
-        "board": "Durağınızdaki sefer saatleri",
         "a2": "Sıradaki, {d1} yönüne {l1}: saat {t1}, peron {p1}, +{delay1} dk; ardından {d2} yönüne saat {t2}'deki {l2}, +{delay2} dk; daha büyük gecikme bildirilmedi.",
         "q3": "Leipzig Ana Garı'ndan şu anda gecikmeli kalkan tren var mı?",
         "a3": "Evet, {total} içinden {late}, aralarında: {d1} yönüne {l1} +{dl1} dk gecikmeli, {p1} numaralı perondan; {d2} yönüne {l2} +{dl2} dk gecikmeli; sıradaki diğer {n} kalkış zamanında."
@@ -930,7 +907,6 @@
       "exact": "yuvarlatılmış, yaklaşık 500 m",
       "approx": "yaklaşık (internet bağlantınıza göre)",
       "chosen": "seçildi",
-      "saved": "kaydedildi",
       "rough": "yaklaşık (tarayıcı)"
     },
     "germany": "Tüm Almanya",
@@ -960,7 +936,6 @@
     },
     "geoipCredit": "IP adresinden yaklaşık yer:",
     "pageTitle": "{place}: kapanışlar, yol çalışmaları, trafik – ViaFrei",
-    "pageDescription": "{place} içinde trafik sıkışıklığı, yol çalışmaları ve kapanmalar; ayrıca otopark, şarj istasyonları, yakıt fiyatları ve hava uyarıları – canlı, kaynağıyla.",
     "pageLead": "ViaFrei’ın şu anda {place} hakkında bildiği her şey – açık verilerden, her rakamın kaynağıyla.",
     "geoipModified": "özet düzenlendi",
     "loadingCards": "Bu yerin kartları yükleniyor …",
@@ -1008,7 +983,6 @@
     "head": {
       "live": "Canlı:",
       "scope": "Alan",
-      "search": "Yer ara",
       "locate": "Konumumu kullan",
       "confirmQ": "Doğru yer mi?",
       "yes": "Evet",
@@ -1026,8 +1000,7 @@
       "recent": "Son seçilenler",
       "popular": "Popüler",
       "drop": "{place} kaldır",
-      "found": "Öneriler: {n}",
-      "how": "Listeden bir yer, adres veya istasyon oradaki kartları gösterir; Enter tüm sitede arar."
+      "found": "Öneriler: {n}"
     }
   },
   "newsPage": {
@@ -1201,8 +1174,6 @@
   },
   "search": {
     "label": "ViaFrei'de ara",
-    "placeholder": "Yer, otoyol, istasyon, sayfa …",
-    "submit": "Ara",
     "title": "Arama",
     "description": "ViaFrei'deki yerleri, otoyolları, kavşakları, istasyonları ve sayfaları bulun.",
     "hint": "En az iki karakter yazın.",

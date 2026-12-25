@@ -161,10 +161,6 @@
       "quiet": "No current reports (as of {t})",
       "liveError": "Autobahn GmbH's live reports cannot be read right now – we show nothing here rather than something wrong.",
       "stale": "Autobahn GmbH was last read at {t}, which is no longer current – we do not show it as current.",
-      "closures": "Closures",
-      "jams": "Jams",
-      "warnings": "Other warnings",
-      "roadworks": "Roadworks",
       "route": "Route",
       "ends": "From {a} to {b}",
       "lands": "Through {list}",
@@ -180,7 +176,6 @@
       "jamTotalsHead": "Delay per direction",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
-      "lead": "The {road} now: jams, closures and roadworks, live from Autobahn GmbH – with every junction and interchange.",
       "stand": "as of {t}",
       "n": {
         "closures": {
@@ -261,16 +256,12 @@
     "panels": {
       "state": {
         "live": "live",
-        "delayed": "delayed",
-        "stale": "stale",
-        "reference": "reference data"
+        "stale": "stale"
       },
       "dataDate": "data as of {d}",
-      "sources": "sources: {list}",
       "quiet": "Nothing reported:",
       "refBlock": "Bridges and borders",
       "checked": "checked {t}",
-      "never": "not read yet",
       "onAsk": "prices on request",
       "speedMore": "The source returns {m} locations at once; {n} more on this motorway are not listed."
     },
@@ -287,7 +278,6 @@
       "scope": {
         "road": "For the whole {road}.",
         "choice": "For your choice on the {road}.",
-        "radius": "Within {r} km of your position on the {road}.",
         "aroundDir": "Within {r} km, ahead of you in your direction of travel.",
         "aroundBoth": "Within {r} km, both directions — with a chosen direction only what lies ahead of you counts.",
         "offRoad": "Counted from the nearest junction."
@@ -336,7 +326,6 @@
     },
     "crossings": {
       "none": "By the register, the {road} meets no other motorway at an interchange.",
-      "unread": "The interchanges could not be read just now.",
       "interchanges": {
         "one": "{n} interchange",
         "other": "{n} interchanges"
@@ -350,14 +339,12 @@
       "grey": "not read yet",
       "row": "in the route",
       "note": "The other motorway's traffic light is the one its own page shows for this interchange, by the same rule; grey means we have not read it just now.",
-      "connects": "connects with {roads}",
       "relatedRows": "Spurs and interruptions",
       "relatedLink": "{road} at this point",
       "spur": "branches off the {road} at {junction}",
       "joins": "the {road} begins or ends on it at {junction}",
       "bridge": "bridges the interruption of the {road} between {a} and {b}",
-      "bridged": "is interrupted between {a} and {b}; the {road} links the parts",
-      "shield": "{road}, {junction} – {lamp}"
+      "bridged": "is interrupted between {a} and {b}; the {road} links the parts"
     },
     "cities": {
       "none": "No municipality lies within reach of an exit of the {road}.",
@@ -365,38 +352,22 @@
       "big": "large city",
       "mid": "medium-sized town",
       "exit": "exit {junction}, {km} to the town",
-      "place": "{city} on ViaFrei",
       "external": "external link, opens a new window",
       "website": "Website",
-      "more": {
-        "one": "show {n} more town",
-        "other": "show all {n} more towns"
-      },
       "rule": "Municipalities within {big} (large city), {mid} (medium-sized town) or {small} (others) in a straight line of an exit, each listed once at its nearest exit."
     },
     "weather": {
-      "head": "Weather along the motorway",
-      "warnings": "Official warnings of the Deutscher Wetterdienst",
       "none": "No official warning along the motorway.",
       "error": "The warnings cannot be read right now – so we do not say there is none.",
       "stretch": "affects the stretch from {a} to {b}",
-      "gloss": "our translation: {g}",
-      "official": "Official wording",
-      "forecast": "Road-surface forecast"
+      "gloss": "our translation: {g}"
     },
     "parking": {
-      "head": "Parking and rest",
-      "group": {
-        "autohof": "Truck stops (Autohof)",
-        "truck": "Lorry parks and service areas",
-        "car": "Car parks"
-      },
       "autohofNote": "\"Autohof\" by the name the operator gives – our grouping.",
       "at": "at {junction}",
       "along": "along the motorway",
       "none": "We hold no car park here.",
       "error": "The car parks cannot be read right now.",
-      "noLive": "No free-space figure: the operator reports none.",
       "osm": "More car parks mapped by OpenStreetMap",
       "offer": "These entries come from our database derived from OpenStreetMap. We send a complete machine-readable copy (CSV) under the ODbL 1.0 free of charge on request – contact details in the {link}.",
       "offerLink": "imprint",
@@ -409,15 +380,11 @@
       }
     },
     "charging": {
-      "head": "Charging",
-      "pending": "This motorway's charging stations are being read – they will be here on your next visit.",
       "error": "The charging stations cannot be read right now.",
       "none": "We hold no charging station here.",
-      "read": "Charging stations read {t}; each point's status with its own time.",
-      "anchors": "Charging stations within {d} of the junctions and service areas."
+      "read": "Charging stations read {t}; each point's status with its own time."
     },
     "fuel": {
-      "head": "Fuel prices",
       "noScript": "Loading the prices needs JavaScript on this page.",
       "loading": "Loading prices …",
       "failed": "The prices cannot be fetched right now.",
@@ -428,19 +395,13 @@
       "priceAt": "price from {t}",
       "closed": "closed",
       "none": "We know no filling station on this stretch.",
-      "refused": "The prices are shown only to a person viewing this page.",
-      "address": "search the address"
+      "refused": "The prices are shown only to a person viewing this page."
     },
     "planned": {
       "head": "Planned closures and roadworks, next {d} days",
       "intro": "Reported as planned by the sources named (as of {t}).",
       "none": "No closure or roadworks are reported as planned on this motorway for the next {d} days (as of {t}).",
-      "from": "from {t}",
-      "error": "The planned closures cannot be read right now.",
-      "n": {
-        "one": "{n} planned full closure",
-        "other": "{n} planned full closures"
-      }
+      "from": "from {t}"
     },
     "warnLevel": [
       "Advance information",
@@ -460,8 +421,6 @@
       "next": "{t}: {cls}, {temp}",
       "hoursHead": "The next hours at {station}",
       "air": "air {v} °C",
-      "rain": "rain {v} mm",
-      "snow": "snow {v} mm",
       "slip": "slippery class forecast from {t}: {cls}, {temp}",
       "noSlip": "no slippery class forecast until {t}",
       "cls": [
@@ -836,7 +795,6 @@
       "towardsEntry": "{km} from the entry towards {to}",
       "here": "here, where you are",
       "hereEntry": "at the entry",
-      "crow": "as the crow flies",
       "mapEntry": "Nearest entry {junction} – dashed line to your position",
       "mapEntryIp": "Nearest entry {junction} – dashed line to your approximate location",
       "mapEntryChosen": "Nearest entry {junction} – dashed line to the chosen place",
@@ -1026,8 +984,7 @@
         "restriction": "Restriction",
         "warning": "Warning",
         "other": "Report"
-      },
-      "delay": "+{m} min"
+      }
     },
     "charging": {
       "points": {
@@ -1327,7 +1284,6 @@
       "extent": "The zone covers the area described on the {link}, not necessarily the whole place.",
       "extentLink": "German page of this place",
       "excluded": "{name} has a low-emission zone; we may not pass its data on. Without a green plaque, better not drive in.",
-      "none": "{name} has no low-emission zone and requires no plaque.",
       "lifted": "{name}: the low-emission zone was lifted on {d}; no plaque is needed there any more — the signs on the spot still decide.",
       "reviewed": "Reviewed {d} · Informational, not legal advice.",
       "ask": "Which rules apply to the low-emission zone in {place}?",
@@ -1387,13 +1343,6 @@
       "apply": "Apply",
       "reset": "Reset filters",
       "summary": "Charging sites within {d}: {n}",
-      "terms": "Terms",
-      "term": {
-        "open247": "open 24/7",
-        "card": "card at the charger",
-        "free": "free of charge",
-        "public": "open to the public"
-      },
       "noMatch": "No charging site within {d} matches your choice: {filters}.",
       "matching": {
         "one": "{n} of {m} charging sites within {d} matches",
@@ -1828,9 +1777,7 @@
       },
       "platformLift": {
         "out": "out of service",
-        "ok": "working",
-        "unknown": "unknown",
-        "none": "no lift listed"
+        "ok": "working"
       },
       "alertsTitle": "Disruptions",
       "alertsNone": "No disruption notice for this station and its lines (as of {t}).",
@@ -2026,9 +1973,6 @@
     "stationsAll": "All stations in {land}",
     "roadsAll": "Roads with reports in {land}",
     "akd": {
-      "head": "Short-notice planned roadworks (Autobahn GmbH plan)",
-      "planned": "planned {span}",
-      "now": "planned for now, {span}",
       "note": "Short-duration roadworks are planned at short notice and often changed; they replace neither a permit for oversize and heavy transport nor the route check before setting off (our translation of the publisher's note)."
     },
     "longHead": "Full closures for more than a day",
@@ -2075,7 +2019,6 @@
     "failed": "The prices cannot be fetched right now.",
     "noScript": "This page needs JavaScript to load the prices.",
     "wholeDay": "Open around the clock",
-    "around": "Nearby",
     "allFuel": "Fuel prices in Germany"
   },
   "lmap": {

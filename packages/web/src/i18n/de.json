@@ -10,7 +10,6 @@
     "skip": "Zum Inhalt springen",
     "mainNav": "Hauptnavigation",
     "langNav": "Sprache wählen",
-    "sample": "Beispielwerte, keine Live-Daten",
     "crumbs": "Sie sind hier"
   },
   "nav": {
@@ -53,22 +52,6 @@
     "meta": "Beispiel: So antwortet Ihr Assistent mit ViaFrei — gekürzt, mit Beispielwerten.",
     "badge": "{road} – Autobahnseite"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Meldungen auf Autobahnen"
-      },
-      "charging": {
-        "title": "Ladepunkte"
-      },
-      "lorry": {
-        "title": "Lkw-Stellplätze"
-      },
-      "lifts": {
-        "title": "Aufzüge und Fahrtreppen"
-      }
-    }
-  },
   "tile": {
     "error": "gerade nicht lesbar",
     "errorNote": "Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.",
@@ -90,8 +73,6 @@
     "count": "{n} Werkzeuge"
   },
   "connect": {
-    "heading": "In 60 Sekunden verbunden",
-    "lead": "Ein Endpunkt, kein Konto, kein Schlüssel. Wählen Sie Ihren Client und folgen Sie den Schritten.",
     "endpointLabel": "MCP-Endpunkt (Streamable HTTP)",
     "legacyLabel": "Für ältere Clients (HTTP + SSE)",
     "clients": {
@@ -164,7 +145,6 @@
     "privacy": "Datenschutz",
     "privacySettings": "Datenschutz-Einstellungen",
     "terms": "Nutzungsbedingungen",
-    "languages": "Sprachen",
     "refresh": "Diese Seite lädt sich alle 20 Minuten neu; jede Kachel zeigt, wie alt ihre Zahl ist.",
     "openData": "Gebaut aus offenen Daten. Jede Zahl nennt ihre Quelle."
   },
@@ -198,8 +178,7 @@
     "stationTop": {
       "head": "Bahnhöfe jetzt: Ausfälle, Verspätungen, Störungsmeldungen, Aufzüge",
       "all": "Alle Bahnhöfe",
-      "search": "Bahnhof suchen",
-      "go": "Suchen"
+      "search": "Bahnhof suchen"
     }
   },
   "tiles": {
@@ -225,7 +204,6 @@
       "again": "Ebenso aus den Quellen oben:"
     },
     "limitLabel": "Ehrlich gesagt",
-    "cta": "Startklar machen",
     "moments": {
       "commute": {
         "title": "Morgens zur Arbeit",
@@ -245,7 +223,6 @@
         "q2": "Wann fährt die nächste S-Bahn ab Frankfurt Hauptwache?",
         "a1": "{s1}, {km},{kmd} km entfernt; danach {s2} und {s3}.",
         "limit": "Den Fahrplan jeder Bus- und Tramhaltestelle zeigen wir, sobald er geladen ist — bis dahin Bahnhöfe und die Lage in Ihrer Region.",
-        "board": "Fahrplan an Ihrer Haltestelle",
         "a2": "Als Nächstes die {l1} nach {d1} um {t1} von Gleis {p1}, +{delay1} Min., und die {l2} nach {d2} um {t2}, +{delay2} Min.; größere Verspätungen sind nicht gemeldet.",
         "q3": "Fahren am Leipziger Hauptbahnhof gerade Züge mit Verspätung ab?",
         "a3": "Ja, {late} von {total}, darunter: der {l1} nach {d1} mit +{dl1} Min. von Gleis {p1} und die {l2} nach {d2} mit +{dl2} Min.; die übrigen {n} der nächsten Abfahrten sind pünktlich."
@@ -930,7 +907,6 @@
       "exact": "gerundet, ca. 500 m",
       "approx": "ungefähr (über Ihre Internetverbindung)",
       "chosen": "gewählt",
-      "saved": "gespeichert",
       "rough": "ungefähr (Browser)"
     },
     "germany": "Ganz Deutschland",
@@ -960,7 +936,6 @@
     },
     "geoipCredit": "Ungefährer Ort aus der IP-Adresse:",
     "pageTitle": "{place}: Sperrungen, Baustellen, Verkehr aktuell – ViaFrei",
-    "pageDescription": "Stau, Baustellen und Sperrungen in {place}, dazu Parken, Ladesäulen, Tankpreise und Unwetterwarnungen – live aus offenen Daten, jede Zahl mit Quelle.",
     "pageLead": "Alles, was ViaFrei für {place} gerade weiß – aus offenen Daten, mit Quelle an jeder Zahl.",
     "geoipModified": "Auszug bearbeitet",
     "loadingCards": "Die Karten für diesen Ort werden geladen …",
@@ -1008,7 +983,6 @@
     "head": {
       "live": "Live für",
       "scope": "Bereich",
-      "search": "Ort suchen",
       "locate": "Meinen Standort verwenden",
       "confirmQ": "Stimmt der Ort?",
       "yes": "Ja",
@@ -1026,8 +1000,7 @@
       "recent": "Zuletzt",
       "popular": "Beliebt",
       "drop": "{place} entfernen",
-      "found": "Vorschläge: {n}",
-      "how": "Ein Ort, eine Adresse oder ein Bahnhof aus der Liste zeigt die Karten dort; Enter durchsucht die ganze Seite."
+      "found": "Vorschläge: {n}"
     }
   },
   "newsPage": {
@@ -1201,8 +1174,6 @@
   },
   "search": {
     "label": "Suche auf ViaFrei",
-    "placeholder": "Ort, Autobahn, Bahnhof, Seite …",
-    "submit": "Suchen",
     "title": "Suche",
     "description": "Orte, Autobahnen, Anschlussstellen, Bahnhöfe und Seiten von ViaFrei finden.",
     "hint": "Geben Sie mindestens zwei Zeichen ein.",

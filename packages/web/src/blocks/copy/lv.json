@@ -165,10 +165,6 @@
       "quiet": "Pašreizēju ziņojumu nav (dati uz: {t})",
       "liveError": "Autobahn GmbH tiešsaistes ziņojumus pašlaik nevar nolasīt – labāk šeit nerādām neko, nekā kaut ko nepareizu.",
       "stale": "Autobahn GmbH pēdējoreiz nolasīts {t}, kas vairs nav aktuāli – mēs to nerādām kā pašreizējo.",
-      "closures": "Slēgšanas",
-      "jams": "Sastrēgumi",
-      "warnings": "Citi brīdinājumi",
-      "roadworks": "Ceļa darbi",
       "route": "Trase",
       "ends": "No {a} līdz {b}",
       "lands": "Caur: {list}",
@@ -184,7 +180,6 @@
       "jamTotalsHead": "Kavējums pa virzieniem",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
-      "lead": "{road} tagad: sastrēgumi, slēgti posmi un ceļa darbi, tiešsaistē no Autobahn GmbH – ar katru mezglu un krustojumu.",
       "stand": "dati uz: {t}",
       "n": {
         "closures": {
@@ -271,16 +266,12 @@
     "panels": {
       "state": {
         "live": "aktuāls",
-        "delayed": "kavējas",
-        "stale": "novecojis",
-        "reference": "atsauces dati"
+        "stale": "novecojis"
       },
       "dataDate": "dati uz {d}",
-      "sources": "avoti: {list}",
       "quiet": "Nekas nav ziņots:",
       "refBlock": "Tilti un robežas",
       "checked": "pārbaudīts {t}",
-      "never": "vēl nav nolasīts",
       "onAsk": "cenas pēc pieprasījuma",
       "speedMore": "Avots vienlaikus sniedz {m} vietas; vēl {n} uz šīs automaģistrāles nav uzskaitītas."
     },
@@ -297,7 +288,6 @@
       "scope": {
         "road": "Visam autobānam {road}.",
         "choice": "Jūsu izvēlei uz {road}.",
-        "radius": "{r} km rādiusā no jūsu atrašanās vietas uz {road}.",
         "aroundDir": "{r} km rādiusā, priekšā jūsu braukšanas virzienā.",
         "aroundBoth": "{r} km rādiusā, abos virzienos — ar izvēlētu virzienu skaitās tikai tas, kas ir priekšā.",
         "offRoad": "Skaitīts no tuvākā mezgla."
@@ -346,7 +336,6 @@
     },
     "crossings": {
       "none": "Saskaņā ar reģistru {road} nevienā mezglā nesaskaras ar citu autobāni.",
-      "unread": "Mezglus pašlaik neizdevās nolasīt.",
       "interchanges": {
         "zero": "{n} mezglu",
         "one": "{n} mezgls",
@@ -362,14 +351,12 @@
       "grey": "vēl nav nolasīts",
       "row": "maršrutā",
       "note": "Otra autobāņa luksofors ir tas, ko šim mezglam rāda tā paša lapa pēc tā paša noteikuma; pelēks nozīmē, ka mēs to tikko neesam nolasījuši.",
-      "connects": "savienots ar {roads}",
       "relatedRows": "Atzari un pārtraukumi",
       "relatedLink": "{road} šajā vietā",
       "spur": "atzarojas no {road} pie {junction}",
       "joins": "{road} sākas vai beidzas uz tā pie {junction}",
       "bridge": "savieno {road} pārtraukumu starp {a} un {b}",
-      "bridged": "ir pārtraukts starp {a} un {b}; {road} savieno daļas",
-      "shield": "{road}, {junction} – {lamp}"
+      "bridged": "ir pārtraukts starp {a} un {b}; {road} savieno daļas"
     },
     "cities": {
       "none": "Neviena pašvaldība neatrodas {road} nobrauktuvju sasniedzamībā.",
@@ -377,39 +364,22 @@
       "big": "lielpilsēta",
       "mid": "vidēja pilsēta",
       "exit": "nobrauktuve {junction}, {km} līdz apdzīvotai vietai",
-      "place": "{city} vietnē ViaFrei",
       "external": "ārēja saite, atveras jaunā logā",
       "website": "Tīmekļa vietne",
-      "more": {
-        "zero": "rādīt vēl {n} apdzīvoto vietu",
-        "one": "rādīt vēl {n} apdzīvoto vietu",
-        "other": "rādīt visas vēl {n} apdzīvotās vietas"
-      },
       "rule": "Pašvaldības līdz {big} (lielpilsēta), {mid} (vidēja pilsēta) vai {small} (citas) taisnā līnijā no nobrauktuves, katra vienreiz pie tuvākās nobrauktuves."
     },
     "weather": {
-      "head": "Laikapstākļi gar autobānu",
-      "warnings": "Deutscher Wetterdienst oficiālie brīdinājumi",
       "none": "Gar autobānu oficiālu brīdinājumu nav.",
       "error": "Brīdinājumus pašlaik nevar nolasīt – tāpēc mēs nesakām, ka to nav.",
       "stretch": "attiecas uz posmu no {a} līdz {b}",
-      "gloss": "mūsu tulkojums: {g}",
-      "official": "Oficiālais formulējums",
-      "forecast": "Ceļa seguma prognoze"
+      "gloss": "mūsu tulkojums: {g}"
     },
     "parking": {
-      "head": "Stāvvietas un atpūta",
-      "group": {
-        "autohof": "Kravas automašīnu servisa centri (Autohof)",
-        "truck": "Kravas automašīnu stāvvietas un atpūtas vietas",
-        "car": "Autostāvvietas"
-      },
       "autohofNote": "„Autohof“ – pēc operatora dotā nosaukuma; grupējums ir mūsu.",
       "at": "pie {junction}",
       "along": "gar autobānu",
       "none": "Šeit mums nav nevienas stāvvietas.",
       "error": "Stāvvietas pašlaik nevar nolasīt.",
-      "noLive": "Brīvo vietu skaita nav: operators to neziņo.",
       "osm": "Vairāk autostāvvietu, kas atzīmētas OpenStreetMap",
       "offer": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no OpenStreetMap. Pēc pieprasījuma bez maksas nosūtām pilnu mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
       "offerLink": "rekvizītos",
@@ -422,15 +392,11 @@
       }
     },
     "charging": {
-      "head": "Uzlāde",
-      "pending": "Šī autobāna uzlādes stacijas tiek nolasītas – tās būs šeit jūsu nākamajā apmeklējumā.",
       "error": "Uzlādes stacijas pašlaik nevar nolasīt.",
       "none": "Šeit mums nav nevienas uzlādes stacijas.",
-      "read": "Uzlādes stacijas nolasītas {t}; katra punkta statuss ar savu laiku.",
-      "anchors": "Uzlādes stacijas līdz {d} no mezgliem un atpūtas vietām."
+      "read": "Uzlādes stacijas nolasītas {t}; katra punkta statuss ar savu laiku."
     },
     "fuel": {
-      "head": "Degvielas cenas",
       "noScript": "Lai ielādētu cenas, šajā lapā vajadzīgs JavaScript.",
       "loading": "Ielādē cenas …",
       "failed": "Cenas pašlaik nevar iegūt.",
@@ -441,20 +407,13 @@
       "priceAt": "cena no {t}",
       "closed": "slēgts",
       "none": "Šajā posmā mēs nezinām nevienu degvielas uzpildes staciju.",
-      "refused": "Cenas tiek rādītas tikai personai, kas skatās šo lapu.",
-      "address": "meklēt adresi"
+      "refused": "Cenas tiek rādītas tikai personai, kas skatās šo lapu."
     },
     "planned": {
       "head": "Plānotās slēgšanas un ceļa darbi, nākamās {d} dienas",
       "intro": "Norādītie avoti par tiem ziņo kā par plānotiem (dati uz: {t}).",
       "none": "Nākamajām {d} dienām uz šī autobāna nav ziņots par plānotām slēgšanām vai ceļa darbiem (dati uz: {t}).",
-      "from": "no {t}",
-      "error": "Plānotās slēgšanas pašlaik nevar nolasīt.",
-      "n": {
-        "zero": "{n} plānotas pilnīgas slēgšanas",
-        "one": "{n} plānota pilnīga slēgšana",
-        "other": "{n} plānotas pilnīgas slēgšanas"
-      }
+      "from": "no {t}"
     },
     "warnLevel": [
       "Iepriekšēja informācija",
@@ -474,8 +433,6 @@
       "next": "{t}: {cls}, {temp}",
       "hoursHead": "Nākamās stundas stacijā {station}",
       "air": "gaiss {v} °C",
-      "rain": "lietus {v} mm",
-      "snow": "sniegs {v} mm",
       "slip": "slidenuma klase prognozēta no {t}: {cls}, {temp}",
       "noSlip": "slidenuma klase nav prognozēta līdz {t}",
       "cls": [
@@ -862,7 +819,6 @@
       "towardsEntry": "{km} no iebrauktuves virzienā uz {to}",
       "here": "šeit, kur jūs esat",
       "hereEntry": "pie iebrauktuves",
-      "crow": "taisnā līnijā",
       "mapEntry": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar jūsu atrašanās vietu",
       "mapEntryIp": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar jūsu aptuveno atrašanās vietu",
       "mapEntryChosen": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar izvēlēto vietu",
@@ -1057,8 +1013,7 @@
         "restriction": "Ierobežojums",
         "warning": "Brīdinājums",
         "other": "Ziņojums"
-      },
-      "delay": "+{m} min"
+      }
     },
     "charging": {
       "points": {
@@ -1369,7 +1324,6 @@
       "extent": "Zona aptver teritoriju, kas aprakstīta {link}, ne obligāti visu vietu.",
       "extentLink": "šīs vietas vāciskajā lapā",
       "excluded": "{name} ir zemu emisiju zona; tās datus mēs nedrīkstam nodot. Bez zaļās uzlīmes labāk neiebrauciet.",
-      "none": "{name} nav zemu emisiju zonas, un uzlīme nav vajadzīga.",
       "lifted": "{name}: zemu emisiju zona atcelta {d}; uzlīme tur vairs nav vajadzīga — izšķir ceļa zīmes uz vietas.",
       "reviewed": "Pārskatīts {d} · Informācija, nevis juridiska konsultācija.",
       "ask": "Kādi noteikumi ir spēkā zemu emisiju zonā vietā {place}?",
@@ -1429,13 +1383,6 @@
       "apply": "Lietot",
       "reset": "Notīrīt filtrus",
       "summary": "Uzlādes vietas {d} rādiusā: {n}",
-      "terms": "Nosacījumi",
-      "term": {
-        "open247": "diennakts",
-        "card": "karte pie uzlādes stacijas",
-        "free": "bez maksas",
-        "public": "publiski pieejams"
-      },
       "noMatch": "{d} rādiusā neviena uzlādes vieta neatbilst izvēlei: {filters}.",
       "matching": {
         "zero": "{d} rādiusā atbilst {n} no {m} uzlādes vietām",
@@ -1887,9 +1834,7 @@
       },
       "platformLift": {
         "out": "nedarbojas",
-        "ok": "darbojas",
-        "unknown": "nav zināms",
-        "none": "lifts nav reģistrēts"
+        "ok": "darbojas"
       },
       "alertsTitle": "Traucējumi",
       "alertsNone": "Nav paziņojumu par traucējumiem šai stacijai un tās līnijām (dati {t}).",
@@ -2085,9 +2030,6 @@
     "stationsAll": "Visas stacijas: {land}",
     "roadsAll": "Ceļi ar ziņojumiem: {land}",
     "akd": {
-      "head": "Īstermiņā plānoti ceļa darbi (Autobahn GmbH plānošana)",
-      "planned": "plānots {span}",
-      "now": "saskaņā ar plānu tagad, {span}",
       "note": "Īslaicīgi ceļa darbi tiek plānoti īsā laikā un bieži mainīti; tie neaizstāj ne atļauju lielgabarīta un smagsvara pārvadājumiem, ne maršruta pārbaudi pirms izbraukšanas (mūsu izdevēja piezīmes tulkojums)."
     },
     "longHead": "Pilnīgas slēgšanas ilgāk par dienu",
@@ -2134,7 +2076,6 @@
     "failed": "Cenas pašlaik nevar iegūt.",
     "noScript": "Lai ielādētu cenas, šai lapai vajadzīgs JavaScript.",
     "wholeDay": "Atvērts visu diennakti",
-    "around": "Tuvumā",
     "allFuel": "Degvielas cenas Vācijā"
   },
   "lmap": {

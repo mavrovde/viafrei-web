@@ -161,10 +161,6 @@
       "quiet": "Güncel bildirim yok ({t} itibarıyla)",
       "liveError": "Autobahn GmbH'nin canlı bildirimleri şu anda okunamıyor – yanlış bir şey göstermektense hiçbir şey göstermiyoruz.",
       "stale": "Autobahn GmbH en son {t} saatinde okundu ve bu artık güncel değil – bunu güncelmiş gibi göstermiyoruz.",
-      "closures": "Kapatmalar",
-      "jams": "Sıkışıklıklar",
-      "warnings": "Diğer uyarılar",
-      "roadworks": "Yol çalışmaları",
       "route": "Güzergâh",
       "ends": "{a} ile {b} arası",
       "lands": "Geçtiği eyaletler: {list}",
@@ -180,7 +176,6 @@
       "jamTotalsHead": "Yöne göre zaman kaybı",
       "jamTotal": "{dir}: +{m} dk ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
-      "lead": "{road} şu anda: sıkışıklıklar, kapatmalar ve yol çalışmaları, Autobahn GmbH'den canlı – tüm kavşaklarla birlikte.",
       "stand": "{t} itibarıyla",
       "n": {
         "closures": {
@@ -261,16 +256,12 @@
     "panels": {
       "state": {
         "live": "güncel",
-        "delayed": "gecikmeli",
-        "stale": "eski",
-        "reference": "referans verisi"
+        "stale": "eski"
       },
       "dataDate": "{d} itibarıyla veri",
-      "sources": "kaynaklar: {list}",
       "quiet": "Bildirilen bir şey yok:",
       "refBlock": "Köprüler ve sınırlar",
       "checked": "kontrol: {t}",
-      "never": "henüz okunmadı",
       "onAsk": "fiyatlar talep üzerine",
       "speedMore": "Kaynak tek seferde {m} konum veriyor; bu otoyoldaki {n} konum daha listelenmedi."
     },
@@ -287,7 +278,6 @@
       "scope": {
         "road": "Tüm {road} için.",
         "choice": "{road} üzerindeki seçiminiz için.",
-        "radius": "{road} üzerinde konumunuzun {r} km çevresinde.",
         "aroundDir": "{r} km yarıçapta, gidiş yönünüzde önünüzde.",
         "aroundBoth": "{r} km yarıçapta, iki yönde — bir yön seçildiğinde yalnızca önünüzdekiler sayılır.",
         "offRoad": "En yakın kavşaktan itibaren hesaplanır."
@@ -336,7 +326,6 @@
     },
     "crossings": {
       "none": "Kayda göre {road} hiçbir kavşakta başka bir otoyolla buluşmuyor.",
-      "unread": "Kavşaklar şu anda okunamadı.",
       "interchanges": {
         "one": "{n} kavşak",
         "other": "{n} kavşak"
@@ -350,14 +339,12 @@
       "grey": "henüz okunmadı",
       "row": "güzergâhta",
       "note": "Diğer otobanın trafik ışığı, kendi sayfasının bu kavşak için aynı kurala göre gösterdiğidir; gri, onu şu anda okumadığımız anlamına gelir.",
-      "connects": "bağlantılı: {roads}",
       "relatedRows": "Bağlantı kolları ve kesintiler",
       "relatedLink": "{road} bu noktada",
       "spur": "{junction} yakınında {road} otoyolundan ayrılır",
       "joins": "{road} burada, {junction} yakınında başlar veya biter",
       "bridge": "{road} otoyolunun {a} ile {b} arasındaki kesintisini birleştirir",
-      "bridged": "{a} ile {b} arasında kesilir; parçaları {road} birleştirir",
-      "shield": "{road}, {junction} – {lamp}"
+      "bridged": "{a} ile {b} arasında kesilir; parçaları {road} birleştirir"
     },
     "cities": {
       "none": "{road} çıkışlarının erişim mesafesinde hiçbir belde yok.",
@@ -365,38 +352,22 @@
       "big": "büyük şehir",
       "mid": "orta büyüklükte şehir",
       "exit": "çıkış {junction}, yerleşime {km}",
-      "place": "ViaFrei'de {city}",
       "external": "harici bağlantı, yeni pencerede açılır",
       "website": "Web sitesi",
-      "more": {
-        "one": "{n} yerleşimi daha göster",
-        "other": "{n} yerleşimin tümünü daha göster"
-      },
       "rule": "Bir çıkışa kuş uçuşu {big} (büyük şehir), {mid} (orta büyüklükte şehir) veya {small} (diğerleri) mesafedeki belediyeler; her biri en yakın çıkışında bir kez."
     },
     "weather": {
-      "head": "Güzergâhta hava",
-      "warnings": "Deutscher Wetterdienst resmi uyarıları",
       "none": "Güzergâhta resmi uyarı yok.",
       "error": "Uyarılar şu anda okunamıyor – bu yüzden uyarı olmadığını söylemiyoruz.",
       "stretch": "{a} ile {b} arasındaki kesimi etkiler",
-      "gloss": "bizim çevirimiz: {g}",
-      "official": "Resmi metin",
-      "forecast": "Yol yüzeyi tahmini"
+      "gloss": "bizim çevirimiz: {g}"
     },
     "parking": {
-      "head": "Park ve dinlenme",
-      "group": {
-        "autohof": "Kamyon tesisleri (Autohof)",
-        "truck": "Kamyon otoparkları ve dinlenme tesisleri",
-        "car": "Otoparklar"
-      },
       "autohofNote": "\"Autohof\", işletmecinin verdiği ada göre – bizim gruplamamız.",
       "at": "{junction} yakınında",
       "along": "güzergâh üzerinde",
       "none": "Burada otopark bilgimiz yok.",
       "error": "Otoparklar şu anda okunamıyor.",
-      "noLive": "Boş yer bilgisi yok: işletmeci bildirmiyor.",
       "osm": "OpenStreetMap'e göre diğer otoparklar",
       "offer": "Bu bilgiler, OpenStreetMap'ten türetilmiş veritabanımızdan gelir. ODbL 1.0 lisansıyla tam, makinece okunabilir bir kopyayı (CSV) istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
       "offerLink": "Künye",
@@ -409,15 +380,11 @@
       }
     },
     "charging": {
-      "head": "Şarj",
-      "pending": "Bu otoyolun şarj istasyonları şu anda okunuyor – bir sonraki ziyaretinizde burada olacaklar.",
       "error": "Şarj istasyonları şu anda okunamıyor.",
       "none": "Burada şarj istasyonu bilgimiz yok.",
-      "read": "Şarj istasyonları {t} okundu; her noktanın durumu kendi saatiyle.",
-      "anchors": "Kavşaklara ve dinlenme tesislerine {d} mesafedeki şarj istasyonları."
+      "read": "Şarj istasyonları {t} okundu; her noktanın durumu kendi saatiyle."
     },
     "fuel": {
-      "head": "Akaryakıt fiyatları",
       "noScript": "Fiyatları yüklemek için bu sayfa JavaScript gerektirir.",
       "loading": "Fiyatlar yükleniyor …",
       "failed": "Fiyatlar şu anda alınamıyor.",
@@ -428,19 +395,13 @@
       "priceAt": "{t} fiyatı",
       "closed": "kapalı",
       "none": "Bu kesimde bildiğimiz bir istasyon yok.",
-      "refused": "Fiyatlar yalnızca bu sayfayı görüntüleyen bir kişiye gösterilir.",
-      "address": "adresi ara"
+      "refused": "Fiyatlar yalnızca bu sayfayı görüntüleyen bir kişiye gösterilir."
     },
     "planned": {
       "head": "Önümüzdeki {d} gün için planlanan kapanmalar ve yol çalışmaları",
       "intro": "Belirtilen kaynaklar tarafından planlı olarak bildirildi ({t} itibarıyla).",
       "none": "Önümüzdeki {d} gün için bu otoyolda planlı kapanma veya yol çalışması bildirilmedi ({t} itibarıyla).",
-      "from": "{t} itibarıyla",
-      "error": "Planlanan kapanmalar şu anda okunamıyor.",
-      "n": {
-        "one": "{n} planlanmış tam kapanma",
-        "other": "{n} planlanmış tam kapanma"
-      }
+      "from": "{t} itibarıyla"
     },
     "warnLevel": [
       "Ön bilgi",
@@ -460,8 +421,6 @@
       "next": "{t}: {cls}, {temp}",
       "hoursHead": "{station} için sonraki saatler",
       "air": "hava {v} °C",
-      "rain": "yağmur {v} mm",
-      "snow": "kar {v} mm",
       "slip": "{t} itibarıyla kaygan yol tahmini: {cls}, {temp}",
       "noSlip": "{t} saatine kadar kaygan yol tahmini yok",
       "cls": [
@@ -836,7 +795,6 @@
       "towardsEntry": "Girişten {km}, {to} yönünde",
       "here": "burada, bulunduğunuz yerde",
       "hereEntry": "girişte",
-      "crow": "kuş uçuşu",
       "mapEntry": "En yakın giriş {junction} – konumunuza kesikli çizgiyle bağlı",
       "mapEntryIp": "En yakın giriş {junction} – yaklaşık konumunuza kesikli çizgiyle bağlı",
       "mapEntryChosen": "En yakın giriş {junction} – seçilen yere kesikli çizgiyle bağlı",
@@ -1026,8 +984,7 @@
         "restriction": "Kısıtlama",
         "warning": "Uyarı",
         "other": "Bildirim"
-      },
-      "delay": "+{m} dk"
+      }
     },
     "charging": {
       "points": {
@@ -1327,7 +1284,6 @@
       "extent": "Bölge, {link} anlatılan alanı kapsar; yerleşim yerinin tamamını kapsamayabilir.",
       "extentLink": "bu yerin Almanca sayfasında",
       "excluded": "{name} bir düşük emisyon bölgesine sahip; bölgenin verilerini aktaramıyoruz. Yeşil etiket olmadan girmemeniz daha iyi olur.",
-      "none": "{name} düşük emisyon bölgesine sahip değil ve etiket istemiyor.",
       "lifted": "{name}: düşük emisyon bölgesi {d} tarihinde kaldırıldı; orada artık etiket gerekmiyor — yerindeki trafik işaretleri belirleyicidir.",
       "reviewed": "{d} tarihinde kontrol edildi · Bilgi amaçlıdır, hukuki danışmanlık değildir.",
       "ask": "{place} düşük emisyon bölgesinde hangi kurallar geçerli?",
@@ -1387,13 +1343,6 @@
       "apply": "Uygula",
       "reset": "Filtreleri sıfırla",
       "summary": "{d} çevresindeki şarj noktaları: {n}",
-      "terms": "Koşullar",
-      "term": {
-        "open247": "7/24 açık",
-        "card": "şarj cihazında kartla",
-        "free": "ücretsiz",
-        "public": "herkese açık"
-      },
       "noMatch": "{d} çevresinde seçime uyan şarj noktası yok: {filters}.",
       "matching": {
         "one": "{d} çevresindeki {m} şarj noktasından {n} tanesi uyuyor",
@@ -1828,9 +1777,7 @@
       },
       "platformLift": {
         "out": "arızalı",
-        "ok": "çalışıyor",
-        "unknown": "bilinmiyor",
-        "none": "kayıtlı asansör yok"
+        "ok": "çalışıyor"
       },
       "alertsTitle": "Aksaklıklar",
       "alertsNone": "Bu istasyon ve hatları için aksaklık duyurusu yok (güncelleme {t}).",
@@ -2026,9 +1973,6 @@
     "stationsAll": "{land} içindeki tüm istasyonlar",
     "roadsAll": "{land} içinde bildirim olan yollar",
     "akd": {
-      "head": "Kısa vadeli planlanan yol çalışmaları (Autobahn GmbH planlaması)",
-      "planned": "planlanan: {span}",
-      "now": "plana göre şu an: {span}",
       "note": "Kısa süreli yol çalışmaları kısa sürede planlanır ve sık değişir; ne gabari dışı ve ağır taşımacılık iznini ne de yola çıkmadan önceki güzergâh kontrolünü yerine tutar (yayıncının notunun bizim çevirimiz)."
     },
     "longHead": "Bir günden uzun süren tam kapanmalar",
@@ -2075,7 +2019,6 @@
     "failed": "Fiyatlar şu anda alınamıyor.",
     "noScript": "Fiyatları yüklemek için bu sayfanın JavaScript'e ihtiyacı var.",
     "wholeDay": "24 saat açık",
-    "around": "Yakında",
     "allFuel": "Almanya'da akaryakıt fiyatları"
   },
   "lmap": {

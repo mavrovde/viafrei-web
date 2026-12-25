@@ -569,7 +569,6 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 .kv dd { margin: 0; font-weight: var(--weight-strong); text-align: right; }
 .price { font-size: var(--fs-4); font-weight: var(--weight-strong); letter-spacing: -0.01em; }
 .price small { font-size: 0.55em; font-weight: 500; color: var(--fg-muted); }
-.tile--fuel .tile__num { font-size: var(--fs-4); }
 
 /* ----------------------------------------------------------- disclosure --- */
 .disclosure { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
@@ -1150,13 +1149,10 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 /* #894: a jam along its extent, and its end marked in ink, a square so it is not read as a jam dot. */
 .mw-jam-extent { fill: none; stroke: var(--stale); stroke-linecap: round; }
 .mw-jam-end { fill: none; stroke: var(--fg); stroke-linecap: square; }
-.mw-hatch { fill: var(--fg-muted); }
-/* #1114 (ruling 2): a closure and a roadworks along their extent on the LCL line, and the chevrons of the direction of travel
-   (decorative: the row's own direction line says it in words). */
+/* #1114 (ruling 2): a closure and a roadworks along their extent on the LCL line. */
 .mw-closure-ext, .mw-works-ext { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mw-closure-ext { stroke: var(--error); }
 .mw-works-ext { stroke: url(#mw-hatch); }
-.mw-chev { fill: none; stroke: var(--surface); stroke-width: 0.22; stroke-linecap: round; stroke-linejoin: round; }
 .mw-delay text { fill: var(--fg); font-family: var(--font); font-weight: var(--weight-strong); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .mw-stand { fill: var(--fg-muted); font-family: var(--font); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .motorway__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--fs-1); }
@@ -1898,7 +1894,6 @@ body:has(#pcard-station-lifts[hidden]) .pam-mark--in-station-lifts,
 body:has(#pcard-warnings[hidden]) .pam-mark--in-warnings { display: none; }
 .tpf__ampel { display: none; margin: var(--s-2) 0 0; }
 body:has(#pcard-roads[hidden]):has(.place-ampel .ampel__reason--in-roads) .tpf__ampel,
-body:has(#pcard-motorways[hidden]):has(.place-ampel .ampel__reason--in-motorways) .tpf__ampel,
 body:has(#pcard-warnings[hidden]):has(.place-ampel .ampel__reason--in-warnings) .tpf__ampel { display: block; }
 /* review N2 (2.3.23): a row's lamp dot with its word (`mw-lamp--<lamp>`) — on the road page's crossings card AND on the place
    page's Autobahn and Nachbarorte cards, so it lives here and not in the road page's own rules. */

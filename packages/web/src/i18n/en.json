@@ -10,7 +10,6 @@
     "skip": "Skip to content",
     "mainNav": "Main navigation",
     "langNav": "Choose language",
-    "sample": "Sample values, not live data",
     "crumbs": "You are here"
   },
   "nav": {
@@ -53,22 +52,6 @@
     "meta": "Example: how your assistant answers with ViaFrei — shortened, with sample values.",
     "badge": "{road} – motorway page"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Motorway reports"
-      },
-      "charging": {
-        "title": "Charge points"
-      },
-      "lorry": {
-        "title": "Lorry parking"
-      },
-      "lifts": {
-        "title": "Lifts and escalators"
-      }
-    }
-  },
   "tile": {
     "error": "not readable right now",
     "errorNote": "This source is not answering right now. We would rather show nothing than an old figure as a new one.",
@@ -90,8 +73,6 @@
     "count": "{n} tools"
   },
   "connect": {
-    "heading": "Connected in 60 seconds",
-    "lead": "One endpoint, no account, no key. Pick your client and follow the steps.",
     "endpointLabel": "MCP endpoint (Streamable HTTP)",
     "legacyLabel": "For older clients (HTTP + SSE)",
     "clients": {
@@ -164,7 +145,6 @@
     "privacy": "Privacy",
     "privacySettings": "Privacy settings",
     "terms": "Terms of use",
-    "languages": "Languages",
     "refresh": "This page reloads every 20 minutes; every tile shows how old its figure is.",
     "openData": "Built from open data. Every figure names its source."
   },
@@ -198,8 +178,7 @@
     "stationTop": {
       "head": "Stations now: cancellations, delays, disruption notices, lifts",
       "all": "All stations",
-      "search": "Find a station",
-      "go": "Search"
+      "search": "Find a station"
     }
   },
   "tiles": {
@@ -225,7 +204,6 @@
       "again": "Also from the sources above:"
     },
     "limitLabel": "To be honest",
-    "cta": "Get started",
     "moments": {
       "commute": {
         "title": "The morning commute",
@@ -245,7 +223,6 @@
         "q2": "When is the next S-Bahn from Frankfurt Hauptwache?",
         "a1": "{s1}, {km}.{kmd} km away; next come {s2} and {s3}.",
         "limit": "We will show the timetable of every bus and tram stop once it is loaded — until then, stations and the situation in your region.",
-        "board": "Timetable at your stop",
         "a2": "Next are the {l1} to {d1} at {t1} from platform {p1}, +{delay1} min, and the {l2} to {d2} at {t2}, +{delay2} min; no bigger delays are reported.",
         "q3": "Are trains leaving Leipzig main station late right now?",
         "a3": "Yes, {late} of {total}, among them: the {l1} to {d1}, +{dl1} min, from platform {p1}, and the {l2} to {d2}, +{dl2} min; the other {n} upcoming departures are on time."
@@ -930,7 +907,6 @@
       "exact": "rounded, about 500 m",
       "approx": "approximate (from your internet connection)",
       "chosen": "chosen",
-      "saved": "saved",
       "rough": "approximate (browser)"
     },
     "germany": "All of Germany",
@@ -960,7 +936,6 @@
     },
     "geoipCredit": "Approximate place from the IP address:",
     "pageTitle": "{place}: closures, roadworks, traffic now – ViaFrei",
-    "pageDescription": "Jams, roadworks and closures in {place}, plus parking, chargers, fuel prices and weather warnings – live from open data, every figure with its source.",
     "pageLead": "Everything ViaFrei knows about {place} right now – from open data, with the source of every figure.",
     "geoipModified": "extract modified",
     "loadingCards": "The cards for this place are loading …",
@@ -1008,7 +983,6 @@
     "head": {
       "live": "Live for",
       "scope": "Area",
-      "search": "Search a place",
       "locate": "Use my location",
       "confirmQ": "Is this the right place?",
       "yes": "Yes",
@@ -1026,8 +1000,7 @@
       "recent": "Recent",
       "popular": "Popular",
       "drop": "Remove {place}",
-      "found": "Suggestions: {n}",
-      "how": "A place, address or station from the list shows the cards there; Enter searches the whole site."
+      "found": "Suggestions: {n}"
     }
   },
   "newsPage": {
@@ -1201,8 +1174,6 @@
   },
   "search": {
     "label": "Search ViaFrei",
-    "placeholder": "Place, motorway, station, page …",
-    "submit": "Search",
     "title": "Search",
     "description": "Find places, motorways, junctions, stations and pages on ViaFrei.",
     "hint": "Type at least two characters.",

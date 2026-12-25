@@ -165,10 +165,6 @@
       "quiet": "Niciun mesaj actual (la {t})",
       "liveError": "Mesajele în direct ale Autobahn GmbH nu pot fi citite acum – mai bine nimic decât ceva greșit.",
       "stale": "Ultima citire de la Autobahn GmbH este din {t} și nu mai este actuală – nu o prezentăm ca actuală.",
-      "closures": "Închideri",
-      "jams": "Ambuteiaje",
-      "warnings": "Alte avertizări",
-      "roadworks": "Lucrări",
       "route": "Traseu",
       "ends": "De la {a} la {b}",
       "lands": "Prin {list}",
@@ -184,7 +180,6 @@
       "jamTotalsHead": "Întârziere pe direcții",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
-      "lead": "{road} acum: ambuteiaje, închideri și lucrări, în direct de la Autobahn GmbH – cu toate nodurile rutiere.",
       "stand": "la {t}",
       "n": {
         "closures": {
@@ -271,16 +266,12 @@
     "panels": {
       "state": {
         "live": "actual",
-        "delayed": "întârziat",
-        "stale": "învechit",
-        "reference": "date de referință"
+        "stale": "învechit"
       },
       "dataDate": "date la {d}",
-      "sources": "surse: {list}",
       "quiet": "Nimic semnalat:",
       "refBlock": "Poduri și frontiere",
       "checked": "verificat {t}",
-      "never": "încă necitit",
       "onAsk": "prețuri la cerere",
       "speedMore": "Sursa returnează {m} locații o dată; alte {n} de pe această autostradă nu sunt listate."
     },
@@ -297,7 +288,6 @@
       "scope": {
         "road": "Pentru întreaga {road}.",
         "choice": "Pentru porțiunea aleasă de pe {road}.",
-        "radius": "Pe o rază de {r} km în jurul poziției dumneavoastră pe {road}.",
         "aroundDir": "Pe o rază de {r} km, în fața dumneavoastră, în sensul de mers.",
         "aroundBoth": "Pe o rază de {r} km, în ambele sensuri — cu un sens ales contează doar ce se află în fața dumneavoastră.",
         "offRoad": "Calculat de la cel mai apropiat nod."
@@ -346,7 +336,6 @@
     },
     "crossings": {
       "none": "Conform registrului, {road} nu întâlnește nicio altă autostradă la un nod rutier.",
-      "unread": "Nodurile rutiere nu au putut fi citite acum.",
       "interchanges": {
         "one": "{n} nod rutier",
         "few": "{n} noduri rutiere",
@@ -362,14 +351,12 @@
       "grey": "încă necitit",
       "row": "pe traseu",
       "note": "Semaforul celeilalte autostrăzi este cel pe care îl arată propria ei pagină pentru acest nod, după aceeași regulă; gri înseamnă că nu l-am citit chiar acum.",
-      "connects": "legată cu {roads}",
       "relatedRows": "Ramificații și întreruperi",
       "relatedLink": "{road} în acest loc",
       "spur": "se desprinde din {road} la {junction}",
       "joins": "{road} începe sau se termină pe ea la {junction}",
       "bridge": "acoperă întreruperea {road} între {a} și {b}",
-      "bridged": "este întreruptă între {a} și {b}; {road} leagă părțile",
-      "shield": "{road}, {junction} – {lamp}"
+      "bridged": "este întreruptă între {a} și {b}; {road} leagă părțile"
     },
     "cities": {
       "none": "Nicio localitate nu se află în raza unei ieșiri de pe {road}.",
@@ -377,39 +364,22 @@
       "big": "oraș mare",
       "mid": "oraș mijlociu",
       "exit": "ieșirea {junction}, {km} până la localitate",
-      "place": "{city} pe ViaFrei",
       "external": "link extern, se deschide într-o fereastră nouă",
       "website": "Site web",
-      "more": {
-        "one": "afișați încă {n} localitate",
-        "few": "afișați toate cele {n} localități",
-        "other": "afișați toate cele {n} de localități"
-      },
       "rule": "Comune aflate la cel mult {big} (oraș mare), {mid} (oraș mijlociu) sau {small} (altele) în linie dreaptă de o ieșire, fiecare o singură dată la cea mai apropiată ieșire."
     },
     "weather": {
-      "head": "Vremea pe traseu",
-      "warnings": "Avertizări oficiale ale Deutscher Wetterdienst",
       "none": "Nicio avertizare oficială pe traseu.",
       "error": "Avertizările nu pot fi citite acum – de aceea nu spunem că nu există.",
       "stretch": "privește porțiunea de la {a} la {b}",
-      "gloss": "traducerea noastră: {g}",
-      "official": "Textul oficial",
-      "forecast": "Prognoza pentru carosabil"
+      "gloss": "traducerea noastră: {g}"
     },
     "parking": {
-      "head": "Parcare și odihnă",
-      "group": {
-        "autohof": "Stații pentru camioane (Autohof)",
-        "truck": "Parcări pentru camioane și zone de servicii",
-        "car": "Parcări"
-      },
       "autohofNote": "„Autohof” după numele dat de operator – gruparea noastră.",
       "at": "la {junction}",
       "along": "pe traseu",
       "none": "Aici nu avem nicio parcare.",
       "error": "Parcările nu pot fi citite acum.",
-      "noLive": "Fără date despre locuri libere: operatorul nu raportează.",
       "osm": "Alte parcări, conform OpenStreetMap",
       "offer": "Aceste informații provin din baza noastră de date derivată din OpenStreetMap. Trimitem gratuit, la cerere, o copie completă, în format citibil automat (CSV), sub licența ODbL 1.0 – date de contact în {link}.",
       "offerLink": "„Date legale”",
@@ -422,15 +392,11 @@
       }
     },
     "charging": {
-      "head": "Încărcare",
-      "pending": "Stațiile de încărcare ale acestei autostrăzi sunt citite acum – la următoarea vizită vor fi aici.",
       "error": "Stațiile de încărcare nu pot fi citite acum.",
       "none": "Aici nu avem nicio stație de încărcare.",
-      "read": "Stații de încărcare citite {t}; starea fiecărui punct cu ora sa.",
-      "anchors": "Stații de încărcare până la {d} de noduri și zonele de servicii."
+      "read": "Stații de încărcare citite {t}; starea fiecărui punct cu ora sa."
     },
     "fuel": {
-      "head": "Prețuri la carburant",
       "noScript": "Pentru încărcarea prețurilor, pagina are nevoie de JavaScript.",
       "loading": "Se încarcă prețurile …",
       "failed": "Prețurile nu pot fi obținute acum.",
@@ -441,20 +407,13 @@
       "priceAt": "preț de la {t}",
       "closed": "închis",
       "none": "Pe această porțiune nu cunoaștem nicio benzinărie.",
-      "refused": "Prețurile sunt afișate doar unei persoane care vizualizează această pagină.",
-      "address": "caută adresa"
+      "refused": "Prețurile sunt afișate doar unei persoane care vizualizează această pagină."
     },
     "planned": {
       "head": "Închideri și lucrări planificate în următoarele {d} zile",
       "intro": "Raportate ca planificate de sursele indicate (situația la {t}).",
       "none": "Pentru următoarele {d} zile nu sunt raportate închideri sau lucrări planificate pe această autostradă (situația la {t}).",
-      "from": "de la {t}",
-      "error": "Închiderile planificate nu pot fi citite acum.",
-      "n": {
-        "one": "{n} închidere totală planificată",
-        "few": "{n} închideri totale planificate",
-        "other": "{n} de închideri totale planificate"
-      }
+      "from": "de la {t}"
     },
     "warnLevel": [
       "Informare prealabilă",
@@ -474,8 +433,6 @@
       "next": "{t}: {cls}, {temp}",
       "hoursHead": "Orele următoare la {station}",
       "air": "aer {v} °C",
-      "rain": "ploaie {v} mm",
-      "snow": "ninsoare {v} mm",
       "slip": "polei prognozat de la {t}: {cls}, {temp}",
       "noSlip": "până la {t} nu se prognozează polei",
       "cls": [
@@ -862,7 +819,6 @@
       "towardsEntry": "{km} de la intrare, spre {to}",
       "here": "aici, unde sunteți",
       "hereEntry": "la intrare",
-      "crow": "în linie dreaptă",
       "mapEntry": "Cea mai apropiată intrare {junction} – legată punctat de poziția dvs.",
       "mapEntryIp": "Cea mai apropiată intrare {junction} – legată punctat de poziția dvs. aproximativă",
       "mapEntryChosen": "Cea mai apropiată intrare {junction} – legată punctat de locul ales",
@@ -1057,8 +1013,7 @@
         "restriction": "Restricție",
         "warning": "Avertizare",
         "other": "Mesaj"
-      },
-      "delay": "+{m} min"
+      }
     },
     "charging": {
       "points": {
@@ -1369,7 +1324,6 @@
       "extent": "Zona cuprinde aria descrisă pe {link} — nu neapărat întreaga localitate.",
       "extentLink": "pagina în germană a acestui loc",
       "excluded": "{name} are o zonă cu emisii reduse; nu avem voie să transmitem datele ei. Fără autocolant verde, mai bine nu intrați.",
-      "none": "{name} nu are zonă cu emisii reduse și nu cere autocolant.",
       "lifted": "{name}: zona cu emisii reduse a fost desființată la {d}; acolo nu mai este nevoie de autocolant — decid indicatoarele de pe loc.",
       "reviewed": "Verificat la {d} · Informativ, nu este consultanță juridică.",
       "ask": "Ce reguli se aplică în zona cu emisii reduse din {place}?",
@@ -1429,13 +1383,6 @@
       "apply": "Aplică",
       "reset": "Resetează filtrele",
       "summary": "Stații de încărcare pe o rază de {d}: {n}",
-      "terms": "Condiții",
-      "term": {
-        "open247": "non-stop",
-        "card": "card la stație",
-        "free": "gratuit",
-        "public": "acces public"
-      },
       "noMatch": "Pe o rază de {d} nicio stație de încărcare nu corespunde alegerii: {filters}.",
       "matching": {
         "one": "{n} din {m} stații de încărcare pe o rază de {d} corespunde",
@@ -1887,9 +1834,7 @@
       },
       "platformLift": {
         "out": "scos din funcțiune",
-        "ok": "funcționează",
-        "unknown": "necunoscut",
-        "none": "niciun lift înregistrat"
+        "ok": "funcționează"
       },
       "alertsTitle": "Perturbări",
       "alertsNone": "Niciun anunț de perturbări pentru această gară și liniile ei (actualizat {t}).",
@@ -2085,9 +2030,6 @@
     "stationsAll": "Toate gările din {land}",
     "roadsAll": "Drumuri cu anunțuri în {land}",
     "akd": {
-      "head": "Lucrări planificate pe termen scurt (planificarea Autobahn GmbH)",
-      "planned": "planificat {span}",
-      "now": "conform planului acum, {span}",
       "note": "Lucrările de scurtă durată sunt planificate cu puțin timp înainte și se schimbă des; ele nu înlocuiesc nici o autorizație pentru transporturi agabaritice și grele, nici verificarea traseului înainte de plecare (traducerea noastră a notei editorului)."
     },
     "longHead": "Închideri totale de mai mult de o zi",
@@ -2134,7 +2076,6 @@
     "failed": "Prețurile nu pot fi obținute acum.",
     "noScript": "Pentru a încărca prețurile, această pagină are nevoie de JavaScript.",
     "wholeDay": "Deschis non-stop",
-    "around": "În apropiere",
     "allFuel": "Prețuri carburanți în Germania"
   },
   "lmap": {

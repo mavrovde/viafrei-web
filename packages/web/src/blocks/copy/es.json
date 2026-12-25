@@ -161,10 +161,6 @@
       "quiet": "Ningún aviso actual (actualizado: {t})",
       "liveError": "Los avisos en directo de la Autobahn GmbH no se pueden leer en este momento: preferimos no mostrar nada aquí antes que algo incorrecto.",
       "stale": "La última lectura de la Autobahn GmbH es de {t} y ya no es actual: no la mostramos como actual.",
-      "closures": "Cierres",
-      "jams": "Atascos",
-      "warnings": "Otros avisos",
-      "roadworks": "Obras",
       "route": "Recorrido",
       "ends": "De {a} a {b}",
       "lands": "Atraviesa: {list}",
@@ -180,7 +176,6 @@
       "jamTotalsHead": "Retraso por sentido",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
-      "lead": "La {road} ahora: atascos, cierres y obras, en directo de la Autobahn GmbH, con cada salida y cada enlace.",
       "stand": "actualizado: {t}",
       "n": {
         "closures": {
@@ -261,16 +256,12 @@
     "panels": {
       "state": {
         "live": "actualizado",
-        "delayed": "con retraso",
-        "stale": "desactualizado",
-        "reference": "datos de referencia"
+        "stale": "desactualizado"
       },
       "dataDate": "datos a {d}",
-      "sources": "fuentes: {list}",
       "quiet": "Nada notificado:",
       "refBlock": "Puentes y fronteras",
       "checked": "comprobado {t}",
-      "never": "aún sin lectura",
       "onAsk": "precios a petición",
       "speedMore": "La fuente devuelve {m} ubicaciones a la vez; otras {n} de esta autopista no se muestran."
     },
@@ -287,7 +278,6 @@
       "scope": {
         "road": "Para toda la {road}.",
         "choice": "Para su selección en la {road}.",
-        "radius": "En un radio de {r} km de su posición en la {road}.",
         "aroundDir": "En un radio de {r} km, por delante de usted en su sentido de marcha.",
         "aroundBoth": "En un radio de {r} km, ambos sentidos; con un sentido elegido solo cuenta lo que tiene por delante.",
         "offRoad": "Contado desde la salida más cercana."
@@ -336,7 +326,6 @@
     },
     "crossings": {
       "none": "Según el registro, la {road} no se cruza con ninguna otra autopista en un enlace.",
-      "unread": "No se han podido leer los enlaces en este momento.",
       "interchanges": {
         "one": "{n} enlace",
         "other": "{n} enlaces"
@@ -350,14 +339,12 @@
       "grey": "aún sin leer",
       "row": "en la ruta",
       "note": "El semáforo de la otra autopista es el que muestra su propia página para este enlace, con la misma regla; gris significa que no lo hemos leído justo ahora.",
-      "connects": "conectada con {roads}",
       "relatedRows": "Ramales e interrupciones",
       "relatedLink": "{road} en este punto",
       "spur": "sale de la {road} en {junction}",
       "joins": "la {road} empieza o termina en ella en {junction}",
       "bridge": "salva la interrupción de la {road} entre {a} y {b}",
-      "bridged": "está interrumpida entre {a} y {b}; la {road} une las partes",
-      "shield": "{road}, {junction} – {lamp}"
+      "bridged": "está interrumpida entre {a} y {b}; la {road} une las partes"
     },
     "cities": {
       "none": "Ningún municipio queda al alcance de una salida de la {road}.",
@@ -365,38 +352,22 @@
       "big": "gran ciudad",
       "mid": "ciudad mediana",
       "exit": "salida {junction}, {km} hasta la localidad",
-      "place": "{city} en ViaFrei",
       "external": "enlace externo, se abre en una ventana nueva",
       "website": "Sitio web",
-      "more": {
-        "one": "mostrar {n} localidad más",
-        "other": "mostrar las {n} localidades restantes"
-      },
       "rule": "Municipios a menos de {big} (gran ciudad), {mid} (ciudad mediana) o {small} (otros) en línea recta de una salida, cada uno una vez en su salida más cercana."
     },
     "weather": {
-      "head": "El tiempo a lo largo de la autopista",
-      "warnings": "Avisos oficiales del Deutscher Wetterdienst",
       "none": "Ningún aviso oficial a lo largo de la autopista.",
       "error": "Los avisos no se pueden leer en este momento, así que no decimos que no haya ninguno.",
       "stretch": "afecta al tramo de {a} a {b}",
-      "gloss": "nuestra traducción: {g}",
-      "official": "Texto oficial",
-      "forecast": "Previsión del estado de la calzada"
+      "gloss": "nuestra traducción: {g}"
     },
     "parking": {
-      "head": "Aparcamiento y descanso",
-      "group": {
-        "autohof": "Áreas de servicio privadas (Autohof)",
-        "truck": "Aparcamientos para camiones y áreas de servicio",
-        "car": "Aparcamientos"
-      },
       "autohofNote": "«Autohof» según el nombre que da el operador; la agrupación es nuestra.",
       "at": "en {junction}",
       "along": "a lo largo de la autopista",
       "none": "Aquí no tenemos ningún aparcamiento.",
       "error": "Los aparcamientos no se pueden leer en este momento.",
-      "noLive": "Sin cifra de plazas libres: el operador no notifica ninguna.",
       "osm": "Más aparcamientos cartografiados por OpenStreetMap",
       "offer": "Estas entradas proceden de nuestra base de datos derivada de OpenStreetMap. Si lo solicita, le enviamos gratis una copia completa legible por máquina (CSV) bajo la ODbL 1.0; los datos de contacto están en el {link}.",
       "offerLink": "aviso legal",
@@ -409,15 +380,11 @@
       }
     },
     "charging": {
-      "head": "Recarga",
-      "pending": "Se están leyendo las estaciones de recarga de esta autopista: estarán aquí en su próxima visita.",
       "error": "Las estaciones de recarga no se pueden leer en este momento.",
       "none": "Aquí no tenemos ninguna estación de recarga.",
-      "read": "Estaciones de recarga leídas: {t}; el estado de cada punto, con su propia hora.",
-      "anchors": "Estaciones de recarga a menos de {d} de las salidas y áreas de servicio."
+      "read": "Estaciones de recarga leídas: {t}; el estado de cada punto, con su propia hora."
     },
     "fuel": {
-      "head": "Precios del combustible",
       "noScript": "Para cargar los precios hace falta JavaScript en esta página.",
       "loading": "Cargando precios …",
       "failed": "Los precios no se pueden obtener en este momento.",
@@ -428,19 +395,13 @@
       "priceAt": "precio de {t}",
       "closed": "cerrada",
       "none": "No conocemos ninguna gasolinera en este tramo.",
-      "refused": "Los precios solo se muestran a una persona que consulta esta página.",
-      "address": "buscar la dirección"
+      "refused": "Los precios solo se muestran a una persona que consulta esta página."
     },
     "planned": {
       "head": "Cortes y obras previstos, próximos {d} días",
       "intro": "Comunicados como previstos por las fuentes indicadas (actualizado: {t}).",
       "none": "No hay cortes ni obras comunicados como previstos en esta autopista para los próximos {d} días (actualizado: {t}).",
-      "from": "desde {t}",
-      "error": "Los cortes previstos no se pueden leer en este momento.",
-      "n": {
-        "one": "{n} corte total previsto",
-        "other": "{n} cortes totales previstos"
-      }
+      "from": "desde {t}"
     },
     "warnLevel": [
       "Información previa",
@@ -460,8 +421,6 @@
       "next": "{t}: {cls}, {temp}",
       "hoursHead": "Las próximas horas en {station}",
       "air": "aire {v} °C",
-      "rain": "lluvia {v} mm",
-      "snow": "nieve {v} mm",
       "slip": "calzada deslizante prevista desde {t}: {cls}, {temp}",
       "noSlip": "no se prevé calzada deslizante hasta {t}",
       "cls": [
@@ -836,7 +795,6 @@
       "towardsEntry": "{km} desde el acceso hacia {to}",
       "here": "aquí, donde está usted",
       "hereEntry": "en el acceso",
-      "crow": "en línea recta",
       "mapEntry": "Acceso más cercano {junction} – unido con línea discontinua a su posición",
       "mapEntryIp": "Acceso más cercano {junction} – unido con línea discontinua a su ubicación aproximada",
       "mapEntryChosen": "Acceso más cercano {junction} – unido con línea discontinua al lugar elegido",
@@ -1027,8 +985,7 @@
         "restriction": "Restricción",
         "warning": "Aviso",
         "other": "Incidencia"
-      },
-      "delay": "+{m} min"
+      }
     },
     "charging": {
       "points": {
@@ -1328,7 +1285,6 @@
       "extent": "La zona abarca el área descrita en la {link}, no necesariamente todo el lugar.",
       "extentLink": "página en alemán de este lugar",
       "excluded": "{name} tiene zona de bajas emisiones; no podemos transmitir sus datos. Sin etiqueta verde, mejor no entrar.",
-      "none": "{name} no tiene zona de bajas emisiones y no exige ninguna etiqueta.",
       "lifted": "{name}: la zona de bajas emisiones se suprimió el {d}; allí ya no hace falta ninguna etiqueta — decide la señalización en el lugar.",
       "reviewed": "Revisado el {d} · Información, no asesoramiento jurídico.",
       "ask": "¿Qué normas rigen en la zona de bajas emisiones de {place}?",
@@ -1388,13 +1344,6 @@
       "apply": "Aplicar",
       "reset": "Restablecer filtros",
       "summary": "Puntos de recarga en un radio de {d}: {n}",
-      "terms": "Condiciones",
-      "term": {
-        "open247": "24 horas",
-        "card": "tarjeta en el cargador",
-        "free": "gratuito",
-        "public": "acceso público"
-      },
       "noMatch": "Ningún punto de recarga en un radio de {d} coincide con su selección: {filters}.",
       "matching": {
         "one": "{n} de {m} puntos de recarga en un radio de {d} coincide",
@@ -1829,9 +1778,7 @@
       },
       "platformLift": {
         "out": "fuera de servicio",
-        "ok": "en servicio",
-        "unknown": "desconocido",
-        "none": "ningún ascensor registrado"
+        "ok": "en servicio"
       },
       "alertsTitle": "Incidencias",
       "alertsNone": "Ningún aviso de incidencias para esta estación y sus líneas (actualizado {t}).",
@@ -2027,9 +1974,6 @@
     "stationsAll": "Todas las estaciones de {land}",
     "roadsAll": "Carreteras con avisos en {land}",
     "akd": {
-      "head": "Obras planificadas a corto plazo (planificación de la Autobahn GmbH)",
-      "planned": "prevista {span}",
-      "now": "prevista ahora, {span}",
       "note": "Las obras de corta duración se planifican con poca antelación y cambian a menudo; no sustituyen ni un permiso para transportes especiales y pesados ni la comprobación del itinerario antes de salir (nuestra traducción de la nota del editor)."
     },
     "longHead": "Cortes totales desde hace más de un día",
@@ -2076,7 +2020,6 @@
     "failed": "Los precios no se pueden obtener ahora.",
     "noScript": "Esta página necesita JavaScript para cargar los precios.",
     "wholeDay": "Abierto las 24 horas",
-    "around": "Cerca",
     "allFuel": "Precios del combustible en Alemania"
   },
   "lmap": {

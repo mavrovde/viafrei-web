@@ -10,7 +10,6 @@
     "skip": "Aller au contenu",
     "mainNav": "Navigation principale",
     "langNav": "Choisir la langue",
-    "sample": "Valeurs d’exemple, pas des données en direct",
     "crumbs": "Vous êtes ici"
   },
   "nav": {
@@ -53,22 +52,6 @@
     "meta": "Exemple : la réponse de votre assistant avec ViaFrei — abrégée, avec des valeurs d’exemple.",
     "badge": "{road} – page de l’autoroute"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Signalements autoroutiers"
-      },
-      "charging": {
-        "title": "Points de recharge"
-      },
-      "lorry": {
-        "title": "Parkings poids lourds"
-      },
-      "lifts": {
-        "title": "Ascenseurs et escaliers mécaniques"
-      }
-    }
-  },
   "tile": {
     "error": "illisible pour le moment",
     "errorNote": "Cette source ne répond pas pour le moment. Nous préférons ne rien afficher plutôt qu’un ancien chiffre présenté comme nouveau.",
@@ -90,8 +73,6 @@
     "count": "{n, plural, one {# outil} other {# outils}}"
   },
   "connect": {
-    "heading": "Connecté en 60 secondes",
-    "lead": "Une adresse, aucun compte, aucune clé. Choisissez votre client et suivez les étapes.",
     "endpointLabel": "Point d’accès MCP (Streamable HTTP)",
     "legacyLabel": "Pour les clients plus anciens (HTTP + SSE)",
     "clients": {
@@ -164,7 +145,6 @@
     "privacy": "Confidentialité",
     "privacySettings": "Paramètres de confidentialité",
     "terms": "Conditions d'utilisation",
-    "languages": "Langues",
     "refresh": "Cette page se recharge toutes les 20 minutes ; chaque vignette indique l’âge de son chiffre.",
     "openData": "Construit à partir de données ouvertes. Chaque chiffre cite sa source."
   },
@@ -198,8 +178,7 @@
     "stationTop": {
       "head": "Gares en ce moment : suppressions, retards, avis de perturbation, ascenseurs",
       "all": "Toutes les gares",
-      "search": "Rechercher une gare",
-      "go": "Rechercher"
+      "search": "Rechercher une gare"
     }
   },
   "tiles": {
@@ -225,7 +204,6 @@
       "again": "Également d’après les sources ci-dessus :"
     },
     "limitLabel": "En toute honnêteté",
-    "cta": "Commencer",
     "moments": {
       "commute": {
         "title": "Le trajet du matin",
@@ -245,7 +223,6 @@
         "q2": "Quand part le prochain S-Bahn de Frankfurt Hauptwache ?",
         "a1": "{s1}, à {km},{kmd} km ; ensuite {s2} et {s3}.",
         "limit": "Nous afficherons les horaires de chaque arrêt de bus et de tram dès qu’ils seront chargés — d’ici là, les gares et la situation dans votre région.",
-        "board": "Horaires à votre arrêt",
         "a2": "Prochains départs : {l1} pour {d1} à {t1}, voie {p1}, +{delay1} min, et {l2} pour {d2} à {t2}, +{delay2} min ; aucun retard plus important n’est signalé.",
         "q3": "Les trains au départ de la gare centrale de Leipzig ont-ils du retard en ce moment ?",
         "a3": "Oui, {late} sur {total}, dont : le {l1} pour {d1}, +{dl1} min, voie {p1}, et le {l2} pour {d2}, +{dl2} min ; les {n} autres départs à venir sont à l’heure."
@@ -930,7 +907,6 @@
       "exact": "arrondi, environ 500 m",
       "approx": "approximatif (d’après votre connexion internet)",
       "chosen": "choisi",
-      "saved": "enregistré",
       "rough": "approximatif (navigateur)"
     },
     "germany": "Toute l’Allemagne",
@@ -960,7 +936,6 @@
     },
     "geoipCredit": "Lieu approximatif d’après l’adresse IP :",
     "pageTitle": "{place} : fermetures, travaux, trafic en direct – ViaFrei",
-    "pageDescription": "Bouchons, travaux et fermetures à {place}, ainsi que parkings, bornes de recharge, prix des carburants et alertes météo – en direct, chaque chiffre avec sa source.",
     "pageLead": "Tout ce que ViaFrei sait en ce moment sur {place} – à partir de données ouvertes, avec la source de chaque chiffre.",
     "geoipModified": "extrait modifié",
     "loadingCards": "Les fiches de ce lieu se chargent …",
@@ -1008,7 +983,6 @@
     "head": {
       "live": "En direct pour",
       "scope": "Zone",
-      "search": "Chercher un lieu",
       "locate": "Utiliser ma position",
       "confirmQ": "Est-ce le bon lieu ?",
       "yes": "Oui",
@@ -1026,8 +1000,7 @@
       "recent": "Récents",
       "popular": "Populaires",
       "drop": "Retirer {place}",
-      "found": "Suggestions : {n}",
-      "how": "Un lieu, une adresse ou une gare de la liste affiche les cartes de cet endroit ; Entrée cherche dans tout le site."
+      "found": "Suggestions : {n}"
     }
   },
   "newsPage": {
@@ -1201,8 +1174,6 @@
   },
   "search": {
     "label": "Rechercher sur ViaFrei",
-    "placeholder": "Lieu, autoroute, gare, page …",
-    "submit": "Rechercher",
     "title": "Recherche",
     "description": "Trouvez lieux, autoroutes, échangeurs, gares et pages de ViaFrei.",
     "hint": "Saisissez au moins deux caractères.",

@@ -5,7 +5,7 @@
  *
  * #1051 — THE CASCADE: this sheet is parsed BEFORE site.css. `Base.astro` renders the head slot (this <style>) and
  * Astro appends the shared stylesheet's <link> (`renderHead()`) after it, just before </head>; so at EQUAL specificity
- * the shared sheet wins (`.pcard` at site.css beat `.mwk--fold` and `.mwk--compact`, framing what was meant frameless).
+ * the shared sheet wins (`.pcard` there would frame what a rule of one class here means to be frameless).
  * Every rule here that overrides a site.css rule on the same element is therefore scoped under the page's container,
  * `.motorway-page` (#motorway-main): one class more, so it wins by construction — never `!important`, never by order.
  * `test/motorway-page-css.test.ts` holds that rule.
@@ -99,8 +99,6 @@
 /* #987: the reference panels (bridges, borders), compact at the end: one line per item, no card frame */
 .mwk-ref { margin-block: var(--s-4); border-block-start: 1px solid var(--line); padding-block-start: var(--s-3); }
 .mwk-ref__t { margin: 0 0 var(--s-2); font-weight: var(--weight-strong); }
-.motorway-page .mwk--compact { background: none; box-shadow: none; border: 0; padding: 0; margin-block-end: var(--s-3); }
-.mwk--compact .mwk__t { font-size: var(--fs-1); }
 /* #996–#999 (2.3.23): the search box and its grouped results, the links of the description, the crossings' lamps, the
    cities' external marker and class, the junction list's Land and gap markers. */
 .mws { margin-block: var(--s-3); }

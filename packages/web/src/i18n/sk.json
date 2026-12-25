@@ -10,7 +10,6 @@
     "skip": "Preskočiť na obsah",
     "mainNav": "Hlavná navigácia",
     "langNav": "Vybrať jazyk",
-    "sample": "Vzorové hodnoty, nie živé dáta",
     "crumbs": "Nachádzate sa tu"
   },
   "nav": {
@@ -53,22 +52,6 @@
     "meta": "Príklad: takto odpovedá váš asistent s ViaFrei – skrátene, so vzorovými hodnotami.",
     "badge": "{road} – stránka diaľnice"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Hlásenia na diaľniciach"
-      },
-      "charging": {
-        "title": "Nabíjacie body"
-      },
-      "lorry": {
-        "title": "Parkovanie pre kamióny"
-      },
-      "lifts": {
-        "title": "Výťahy a eskalátory"
-      }
-    }
-  },
   "tile": {
     "error": "teraz sa nedá načítať",
     "errorNote": "Tento zdroj teraz neodpovedá. Radšej neukážeme nič, ako staré číslo za nové.",
@@ -90,8 +73,6 @@
     "count": "{n, plural, one {# nástroj} few {# nástroje} many {# nástroja} other {# nástrojov}}"
   },
   "connect": {
-    "heading": "Pripojené za 60 sekúnd",
-    "lead": "Jedna adresa, žiadny účet, žiadny kľúč. Vyberte si klienta a postupujte podľa krokov.",
     "endpointLabel": "Koncový bod MCP (Streamable HTTP)",
     "legacyLabel": "Pre staršie klienty (HTTP + SSE)",
     "clients": {
@@ -164,7 +145,6 @@
     "privacy": "Ochrana súkromia",
     "privacySettings": "Nastavenia súkromia",
     "terms": "Podmienky používania",
-    "languages": "Jazyky",
     "refresh": "Táto stránka sa obnovuje každých 20 minút; každá dlaždica ukazuje, aké staré je jej číslo.",
     "openData": "Postavené z otvorených dát. Každé číslo uvádza svoj zdroj."
   },
@@ -198,8 +178,7 @@
     "stationTop": {
       "head": "Stanice teraz: zrušené spoje, meškania, hlásenia o mimoriadnostiach, výťahy",
       "all": "Všetky stanice",
-      "search": "Hľadať stanicu",
-      "go": "Hľadať"
+      "search": "Hľadať stanicu"
     }
   },
   "tiles": {
@@ -225,7 +204,6 @@
       "again": "Aj podľa zdrojov vyššie:"
     },
     "limitLabel": "Úprimne povedané",
-    "cta": "Pripraviť sa",
     "moments": {
       "commute": {
         "title": "Ráno do práce",
@@ -245,7 +223,6 @@
         "q2": "Kedy ide najbližší S-Bahn z Frankfurt Hauptwache?",
         "a1": "{s1}, {km},{kmd} km odtiaľto; ďalej {s2} a {s3}.",
         "limit": "Cestovný poriadok každej zastávky autobusu a električky ukážeme, len čo bude načítaný – dovtedy stanice a situáciu vo vašom regióne.",
-        "board": "Cestovný poriadok na vašej zastávke",
         "a2": "Najbližšie {l1} smer {d1} o {t1} z koľaje {p1}, +{delay1} min, a {l2} smer {d2} o {t2}, +{delay2} min; väčšie meškania hlásené nie sú.",
         "q3": "Odchádzajú z hlavnej stanice v Lipsku práve vlaky s meškaním?",
         "a3": "Áno, {late} z {total}, medzi nimi: {l1} smer {d1}, +{dl1} min, z koľaje {p1}, a {l2} smer {d2}, +{dl2} min; ostatné najbližšie odchody ({n}) sú včas."
@@ -930,7 +907,6 @@
       "exact": "zaokrúhlené, asi 500 m",
       "approx": "približne (podľa vášho internetového pripojenia)",
       "chosen": "vybrané",
-      "saved": "uložené",
       "rough": "približne (prehliadač)"
     },
     "germany": "Celé Nemecko",
@@ -960,7 +936,6 @@
     },
     "geoipCredit": "Približné miesto podľa IP adresy:",
     "pageTitle": "{place}: uzávierky, práce na ceste, doprava – ViaFrei",
-    "pageDescription": "Kolóny, práce na ceste a uzávierky v lokalite {place}, k tomu parkovanie, nabíjačky, ceny palív a varovania – naživo z otvorených dát, so zdrojom.",
     "pageLead": "Všetko, čo ViaFrei práve vie o mieste {place} – z otvorených dát, so zdrojom pri každom čísle.",
     "geoipModified": "výňatok upravený",
     "loadingCards": "Karty pre toto miesto sa načítavajú …",
@@ -1008,7 +983,6 @@
     "head": {
       "live": "Naživo pre",
       "scope": "Oblasť",
-      "search": "Hľadať miesto",
       "locate": "Použiť moju polohu",
       "confirmQ": "Je to správne miesto?",
       "yes": "Áno",
@@ -1026,8 +1000,7 @@
       "recent": "Nedávne",
       "popular": "Obľúbené",
       "drop": "Odstrániť {place}",
-      "found": "Návrhy: {n}",
-      "how": "Miesto, adresa alebo stanica zo zoznamu zobrazí karty odtiaľ; Enter prehľadá celý web."
+      "found": "Návrhy: {n}"
     }
   },
   "newsPage": {
@@ -1201,8 +1174,6 @@
   },
   "search": {
     "label": "Hľadať na ViaFrei",
-    "placeholder": "Miesto, diaľnica, stanica, stránka …",
-    "submit": "Hľadať",
     "title": "Vyhľadávanie",
     "description": "Nájdite miesta, diaľnice, križovatky, stanice a stránky ViaFrei.",
     "hint": "Zadajte aspoň dva znaky.",
