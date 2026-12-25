@@ -472,8 +472,8 @@ export function withAcceptedScans(
     const at = `accepted scan ${x.statement} ${x.relation}`;
     const now = ids.get(x.statement) ?? null;
     const gone = goneWhy(x.statement, listed, prepared, now);
-    if (gone !== null) {
-      notes.push(`${at}: left out, ${gone}`);
+    if (gone !== null || now === null) {
+      notes.push(`${at}: left out, ${gone ?? "the read reports no queryId"}`);
       return [];
     }
     if (now === x.queryId) return [{ ...x }];
