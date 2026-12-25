@@ -84,6 +84,13 @@ export function topicsQuery(chosen: readonly PlaceCardId[] | null): string {
 /** One card of a fragment: its id, its heading as printed, and whether it needs attention now. */
 export type TopicCard = { readonly id: PlaceCardId; readonly title: string; readonly attention: boolean };
 
+/** What stands between the tags of our own markup: a "<" opens a tag up to its ">"; one that never closes takes the rest with it. */
+const betweenTags = (html: string): string =>
+  html
+    .split("<")
+    .map((part, i) => (i === 0 ? part : part.includes(">") ? part.slice(part.indexOf(">") + 1) : ""))
+    .join("");
+
 /** The cards of a place fragment, in its order, each with its own heading (the icon left out). */
 export function topicCardsOf(html: string): readonly TopicCard[] {
   const out: TopicCard[] = [];
@@ -91,7 +98,7 @@ export function topicCardsOf(html: string): readonly TopicCard[] {
     const id = m[2] ?? "";
     if (!isId(id) || out.some((c) => c.id === id)) continue;
     const h = /<h3 class="pcard__title"[^>]*>([\s\S]*?)<\/h3>/.exec(m[3] ?? "");
-    const title = unescapeAttr((h?.[1] ?? "").replace(/<span class="pcard__icon"[^>]*>[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "")).trim();
+    const title = unescapeAttr(betweenTags((h?.[1] ?? "").replace(/<span class="pcard__icon"[^>]*>[\s\S]*?<\/span>/g, ""))).trim();
     out.push({ id, title: title === "" ? id : title, attention: / pcard--attention\b/.test(m[1] ?? "") });
   }
   return out;
