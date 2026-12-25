@@ -74,7 +74,8 @@
       "ends": "beidzas {rel}",
       "unknown": "laiks nav paziņots",
       "whole": "Darbi kopumā: {span}",
-      "phaseEnded": "šis posms ir beidzies"
+      "phaseEnded": "šis posms ir beidzies",
+      "phaseNextUnread": "šī posma beigas sasniegtas, nākamais vēl nav nolasīts"
     },
     "impact": {
       "full_closure": "Pilnīga slēgšana",
@@ -158,6 +159,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "virziens nav norādīts",
       "nextClosure": "Nākamā plānotā pilnīgā slēgšana: {where}, no {t}",
+      "counted": "Saskaitīts, spēkā esošie un plānotie: {counts}",
       "jamTotalsHead": "Kavējums pa virzieniem",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -270,6 +272,7 @@
       },
       "svgTitle": "Luksofors: {lamp}",
       "green": "Mūsu avoti neko neziņo (dati uz: {t}) — tas negarantē brīvu ceļu.",
+      "greenListed": "Mūsu avoti neziņo neko spēkā esošu (dati uz: {t}) — tas negarantē brīvu ceļu.",
       "scope": {
         "road": "Visam autobānam {road}.",
         "choice": "Jūsu izvēlei uz {road}.",
@@ -1310,7 +1313,17 @@
       "direction": "virziens {d}",
       "stale": "{year}. gada dati, vecāki par gadu",
       "yearly": "saskaņā ar {year}. gada statistiku",
-      "notice": "Piezīme par lietošanu (§ 23 Abs. 1c StVO): transportlīdzekļa vadītājs braukšanas laikā nedrīkst darbināt vai izmantot tehnisku ierīci vai lietotnes funkciju, kas parāda satiksmes kontroles pasākumus vai traucē tos. Tas attiecas arī uz pasažiera viedtālruni, ja vadītājs no tā gūst labumu (OLG Karlsruhe). Pārkāpums maksā 75 € un vienu soda punktu Flensburgā. Šī informācija paredzēta tikai plānošanai pirms brauciena vai apstāšanās laikā. Vietas iegūtas no oficiāliem un atvērtiem avotiem, un tās var būt nepilnīgas vai novecojušas; mobilās pārbaudes iespējamas jebkurā laikā un vietā. Vienmēr ievērojiet noteikto ātruma ierobežojumu. Tā nav juridiska konsultācija."
+      "notice": "Piezīme par lietošanu (§ 23 Abs. 1c StVO): transportlīdzekļa vadītājs braukšanas laikā nedrīkst darbināt vai izmantot tehnisku ierīci vai lietotnes funkciju, kas parāda satiksmes kontroles pasākumus vai traucē tos. Tas attiecas arī uz pasažiera viedtālruni, ja vadītājs no tā gūst labumu (OLG Karlsruhe). Pārkāpums maksā 75 € un vienu soda punktu Flensburgā. Šī informācija paredzēta tikai plānošanai pirms brauciena vai apstāšanās laikā. Vietas iegūtas no oficiāliem un atvērtiem avotiem, un tās var būt nepilnīgas vai novecojušas; mobilās pārbaudes iespējamas jebkurā laikā un vietā. Vienmēr ievērojiet noteikto ātruma ierobežojumu. Tā nav juridiska konsultācija.",
+      "counts": {
+        "checks": "pārbaudes",
+        "vehicles": "izmērītie transportlīdzekļi",
+        "violations": "pārkāpumi",
+        "cases": "lietas"
+      },
+      "reason": "Pilsētas norādītais iemesls",
+      "past": "Ieraksti ar skaitļiem ir vietas, kur pilsēta mērījusi norādītajā laikposmā; tas nenozīmē, ka tur tagad atrodas radars.",
+      "page": "Pilsētas lapa",
+      "office": "Pilsētas informācija"
     },
     "zone": {
       "head": "Zemu emisiju zona",
@@ -1693,7 +1706,9 @@
             "free": "brīva",
             "occupied": "aizņemta"
           },
-          "onSite": "spēkā ir zīmes uz vietas"
+          "onSite": "spēkā ir zīmes uz vietas",
+          "length": "garums {m} m",
+          "emissionFree": "tikai bezemisiju transportlīdzekļiem"
         },
         "entrance": {
           "sign": {
@@ -1716,7 +1731,8 @@
           "cycle_route": "Velomaršrutu posmi",
           "cycle_junction": "Velotīkla mezglpunkti",
           "cycle_path": "Veloceliņu posmi"
-        }
+        },
+        "noPicture": "Šeit norādīts tikai, kur atrodas kameras: ViaFrei nav to attēlu."
       },
       "coaches": {
         "title": "Tālsatiksmes autobusi un privātie vilcieni tuvumā",

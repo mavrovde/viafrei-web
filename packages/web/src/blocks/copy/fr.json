@@ -70,7 +70,8 @@
       "ends": "se termine {rel}",
       "unknown": "période non communiquée",
       "whole": "Travaux dans leur ensemble : {span}",
-      "phaseEnded": "cette phase est terminée"
+      "phaseEnded": "cette phase est terminée",
+      "phaseNextUnread": "fin de cette phase atteinte, la suivante n’a pas encore été lue"
     },
     "impact": {
       "full_closure": "Fermeture totale",
@@ -154,6 +155,7 @@
       "direction": "{dir} : {counts}",
       "noDirection": "sens non indiqué",
       "nextClosure": "Prochaine fermeture totale prévue : {where}, à partir de {t}",
+      "counted": "Comptés, en vigueur et prévus : {counts}",
       "jamTotalsHead": "Retard par sens",
       "jamTotal": "{dir} : +{m} min ({n})",
       "jamTotalNoDelay": "{dir} : {n}",
@@ -260,6 +262,7 @@
       },
       "svgTitle": "Feu tricolore : {lamp}",
       "green": "Rien de signalé par nos sources (état : {t}) — pas de garantie d’une route dégagée.",
+      "greenListed": "Rien de signalé en vigueur par nos sources (état : {t}) — pas de garantie d’une route dégagée.",
       "scope": {
         "road": "Pour l’ensemble de l’{road}.",
         "choice": "Pour votre sélection sur l’{road}.",
@@ -1269,7 +1272,17 @@
       "direction": "direction {d}",
       "stale": "données de {year}, de plus d’un an",
       "yearly": "selon les statistiques annuelles de {year}",
-      "notice": "Remarque sur l'utilisation (§ 23 Abs. 1c StVO) : la personne qui conduit un véhicule ne doit, pendant la conduite, ni faire fonctionner ni utiliser un appareil technique ou une fonction d'application qui signale ou perturbe les contrôles de la circulation. Cela vaut aussi pour le smartphone d'un passager si le conducteur en profite (OLG Karlsruhe). Une infraction coûte 75 € et un point à Flensburg. Ces informations sont destinées uniquement à la planification avant le départ ou pendant un arrêt. Les emplacements proviennent de sources officielles et ouvertes et peuvent être incomplets ou obsolètes ; des contrôles mobiles sont possibles à tout moment et partout. Respectez toujours la vitesse maximale autorisée. Ceci n'est pas un conseil juridique."
+      "notice": "Remarque sur l'utilisation (§ 23 Abs. 1c StVO) : la personne qui conduit un véhicule ne doit, pendant la conduite, ni faire fonctionner ni utiliser un appareil technique ou une fonction d'application qui signale ou perturbe les contrôles de la circulation. Cela vaut aussi pour le smartphone d'un passager si le conducteur en profite (OLG Karlsruhe). Une infraction coûte 75 € et un point à Flensburg. Ces informations sont destinées uniquement à la planification avant le départ ou pendant un arrêt. Les emplacements proviennent de sources officielles et ouvertes et peuvent être incomplets ou obsolètes ; des contrôles mobiles sont possibles à tout moment et partout. Respectez toujours la vitesse maximale autorisée. Ceci n'est pas un conseil juridique.",
+      "counts": {
+        "checks": "contrôles",
+        "vehicles": "véhicules mesurés",
+        "violations": "infractions",
+        "cases": "dossiers"
+      },
+      "reason": "Motif indiqué par la ville",
+      "past": "Les entrées chiffrées sont des lieux où la ville a effectué des mesures pendant la période indiquée ; cela ne signifie pas qu’un radar s’y trouve maintenant.",
+      "page": "Page de la ville",
+      "office": "Renseignements auprès de la ville"
     },
     "zone": {
       "head": "Zone à faibles émissions",
@@ -1635,7 +1648,9 @@
             "free": "libre",
             "occupied": "occupé"
           },
-          "onSite": "la signalisation sur place fait foi"
+          "onSite": "la signalisation sur place fait foi",
+          "length": "longueur {m} m",
+          "emissionFree": "réservé aux véhicules sans émissions"
         },
         "entrance": {
           "sign": {
@@ -1658,7 +1673,8 @@
           "cycle_route": "Tronçons d’itinéraires cyclables",
           "cycle_junction": "Points-nœuds du réseau cyclable",
           "cycle_path": "Tronçons de pistes cyclables"
-        }
+        },
+        "noPicture": "Seul l’emplacement des caméras est indiqué : ViaFrei n’en détient aucune image."
       },
       "coaches": {
         "title": "Cars longue distance et trains d’opérateurs privés à proximité",

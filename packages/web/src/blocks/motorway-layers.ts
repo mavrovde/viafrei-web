@@ -23,6 +23,7 @@ import type { Attribution } from "../home/germany-now.js";
 import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
 import { atOf, berlinWhen, contextOf, creditedFamilies, shownOccupancy, sourceNameOf, sourcesFoot, speedRowsOn, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
+import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat, pluralRules } from "../lib/intl-formats.js";
 import { chargingBlockHtml, type Point, type PointState, type Site } from "./charging-page.js";
@@ -620,7 +621,7 @@ export function fastChargingOf(r: BlockRead | null): { readonly n: number; reado
 // ---------------------------------------------------------------------------
 
 /** One row as the place card says it (kind, place, what it checks, the limits), then the junction's name. */
-function speedRow(lang: Lang, x: Record<string, unknown>): string {
+function speedRow(lang: Lang, x: Record<string, unknown>, page: string | null = null): string {
   const s = BLOCKS_COPY[lang].place.speed;
   const kind = str(x["kind"]);
   const enforces = str(x["enforces"]);
@@ -635,6 +636,7 @@ function speedRow(lang: Lang, x: Record<string, unknown>): string {
     enforces !== null && enforces in s.enforces ? esc(s.enforces[enforces as keyof typeof s.enforces]) : "",
     limit === null ? "" : esc(`${String(limit)} km/h`),
     lorry === null ? "" : esc(`${s.hgv} ${String(lorry)} km/h`),
+    ...speedFactsHtml(lang, x, page),
   ].filter((t) => t !== "");
   const junction = j === null ? "" : " · " + nameHtml(j);
   return `<li>${parts.join(" · ")}${mapPart(lang, at?.lat, at?.lon)}${junction}</li>`;
@@ -663,7 +665,8 @@ export function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   // review of #200: the page asks every location the API gives (`MOTORWAY_SPEED_ROWS`, its most); a corridor holding more
   // says so in words (the source's batch, the rest not listed), never a bare "+N"
   const plus = (n: number, given: number): string => (n > 0 ? `<p class="pcard__note">${esc(fill(c.mw.panels.speedMore, { n, m: given }))}</p>` : "");
-  const officialPart = official.length === 0 ? "" : listMore(lang, official.map((x) => speedRow(lang, x))) + plus(more, listed.length) + datesHtml(lang, official) + creditsFor(lang, r, fam(official));
+  const pageOf = ownPageOf(official);
+  const officialPart = official.length === 0 ? "" : listMore(lang, official.map((x) => speedRow(lang, x, pageOf(x)))) + speedNotesHtml(lang, official) + plus(more, listed.length) + datesHtml(lang, official) + creditsFor(lang, r, fam(official));
   const osmList = listMore(lang, osmRows.map((x) => speedRow(lang, x)), CARD_FIRST, "pcard__list");
   const osm = osmRows.length === 0 ? "" : `<div class="pcard__osm">${osmList}${plus(osmTotal - osmRows.length, osmRows.length)}${creditsFor(lang, r, fam(osmRows))}${offerHtml(lang)}</div>`;
   return cardHtml(lang, "speed", c.mw.cards.kind.speed, official.length + osmAll.length, freshHtml(lang, r, now), `<p class="pcard__note">${esc(c.place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"))}</p>${officialPart}${osm}`);

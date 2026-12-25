@@ -49,7 +49,7 @@ import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berli
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
-import { entryHtml, familiesOfSituation, messageAnchor, messageTextHtml, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
+import { entryHtml, familiesOfSituation, greenText, lampedNow, messageAnchor, messageTextHtml, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingCardQuery, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
@@ -80,6 +80,7 @@ import { roadContextHtml } from "./road-context.js";
 import { coachesHtml } from "./coach-departures.js";
 import { forecastFamilies, forecastHtml } from "./parking-forecast.js";
 import { stopAlertsHtml } from "./place-alerts.js";
+import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
 import { checkDays, checkedDirection, checkPlace, oldListOf, readTownSpeed, townSpeedRows, withTownRead } from "./speed-town.js";
 import { t } from "../i18n/index.js";
 
@@ -734,9 +735,10 @@ type AmpelPart = { readonly lamp: Lamp; readonly reasons: readonly AmpelReason[]
 function roadsAmpel(lang: Lang, roads: BlockRead | null, now: Date): AmpelPart {
   const c = BLOCKS_COPY[lang].place;
   const mw = BLOCKS_COPY[lang].mw.ampel;
-  const roadLamp = isObj(roads?.data) && isLamp(roads.data["lamp"]) ? roads.data["lamp"] : null;
+  const data = lampedNow(roads?.data, now);
+  const roadLamp = isObj(data) && isLamp(data["lamp"]) ? data["lamp"] : null;
   if (roads === null || roadLamp === null) return { lamp: "amber", reasons: [{ html: `<li class="ampel__reason ampel__reason--yellow">${esc(c.ampel.sightRoads)}</li>`, text: c.ampel.sightRoads }] };
-  const rs = arr(isObj(roads?.data) ? roads.data["lampReasons"] : null).filter((x): x is LampReason => isObj(x) && typeof x["reason"] === "string" && isLamp(x["lamp"]) && typeof x["count"] === "number" && x["count"] > 0);
+  const rs = arr(isObj(data) ? data["lampReasons"] : null).filter((x): x is LampReason => isObj(x) && typeof x["reason"] === "string" && isLamp(x["lamp"]) && typeof x["count"] === "number" && x["count"] > 0);
   // old reports are a reason of their own with their Stand, and never green
   const old = oldLampsOf(roads) ? fill(mw.sight.autobahnStale, { t: berlinWhen(lang, new Date(standOf(roads.meta, "autobahn")?.at ?? roads.meta.generatedAt), now) }) : null;
   const oldReason: readonly AmpelReason[] = old === null ? [] : [{ html: `<li class="ampel__reason ampel__reason--yellow ampel__reason--in-roads"><a href="#pcard-roads">${esc(old)}</a></li>`, text: old }];
@@ -823,7 +825,7 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const at = shown.length === 0 ? now : new Date(Math.min(...shown.map((x) => atOf(x).getTime())));
   const line =
     reasons.length === 0
-      ? `<strong class="ampel__word">${esc(mw.lamp[w])}</strong> — ${esc(fill(mw.green, { t: berlinWhen(lang, at, now) }))}`
+      ? `<strong class="ampel__word">${esc(mw.lamp[w])}</strong> — ${esc(fill(greenText(lang, isObj(roads?.data) ? roads.data["situations"] : null, now), { t: berlinWhen(lang, at, now) }))}`
       : `<strong class="ampel__word">${esc(mw.lamp[w])}</strong>`;
   const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", () => nameHtml(label));
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", () => nameHtml(label));
@@ -1990,7 +1992,7 @@ const listsStreets = (reads: PlaceCardReads, now: Date): boolean => {
  * One line per located site, and per street, direction, check and limit for the rows with no point: those that would read
  * the same are one line, an announced check's days joined on it. A row of a list over a year old says which year's it is, so it never reads as a current camera.
  */
-function speedItems(lang: Lang, rows: readonly Row[], now: Date): string[] {
+function speedItems(lang: Lang, rows: readonly Row[], pageOf: (x: Row) => string | null, now: Date): string[] {
   const s = BLOCKS_COPY[lang].place.speed;
   const lines = new Map<string, { readonly head: string; readonly tail: string; readonly days: Set<string> }>();
   for (const x of rows) {
@@ -2011,6 +2013,7 @@ function speedItems(lang: Lang, rows: readonly Row[], now: Date): string[] {
       limit === null ? "" : esc(`${String(limit)} km/h`),
       lorry === null ? "" : esc(`${s.hgv} ${String(lorry)} km/h`),
       old === null ? "" : esc(fill(old.yearly ? s.yearly : s.stale, { year: old.year })),
+      ...speedFactsHtml(lang, x, pageOf(x)),
     ].filter((t) => t !== "");
     const tail = facts.map((t) => ` · ${t}`).join("") + locationMap(lang, x["location"]);
     const days = checkDays(lang, x, now);
@@ -2030,13 +2033,14 @@ function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | und
   const ring = ringSpeedRows(r, now);
   if (r === null || ring === null) return errorCard(lang, "speed", c.title.speed);
   const streets = townSpeedRows(town, ring.official, now);
-  const rows = [...ring.official, ...streets.rows, ...ring.osm];
+  const official = [...ring.official, ...streets.rows];
+  const rows = [...official, ...ring.osm];
   // no site in the ring and none by street: no card, as prod 0.11.7's digest judged it (its speed judge `speedCardOf`,
   // line 91 at the digest release web 0.11.7 pinned: no official and no OpenStreetMap row is null, the card not written)
   if (rows.length === 0) return "";
   const read = streets.rows.length === 0 ? r : withTownRead(r, town);
   const more = streets.more === 0 ? "" : note(fill(s.moreTown, { n: streets.more }));
-  return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(speedItems(lang, rows, now), fold) + more + staleHtml(lang, read, now), footOf(lang, withoutSpeedNotice(read), rows));
+  return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(speedItems(lang, rows, ownPageOf(official), now), fold) + speedNotesHtml(lang, official) + more + staleHtml(lang, read, now), footOf(lang, withoutSpeedNotice(read), rows));
 }
 
 /**

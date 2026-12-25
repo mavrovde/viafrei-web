@@ -70,14 +70,16 @@ function translatedNote(lang: Lang, rows: readonly Obj[]): string {
   return note === null ? "" : `<p class="pcard__note">${note}</p>`;
 }
 
-/** What a loading bay's sensor said and when, or that its reading is not published. */
+/** A loading bay's length, that it is for vehicles without emissions, and what its sensor said and when, or that its reading is not published. */
 function loadingFacts(lang: Lang, facts: Obj, now: Date): readonly string[] {
   const l = wordsOf(lang).loading;
+  const m = num(facts["length_m"]);
+  const bay = [...(m === null ? [] : [fill(l.length, { m: figure(lang, m) })]), ...(facts["emission_free_only"] === true ? [l.emissionFree] : [])];
   const state = wordOf(l.state, str(facts["sensor_state"]));
   const at = instant(facts["sensor_read_at"]);
   const read = state === null || at === null ? null : fill(l.sensorRead, { state, at: berlinWhen(lang, at, now) });
   const sensor = facts["sensor"] === true ? [l.sensorUnpublished] : [];
-  return read === null ? sensor : [read];
+  return [...bay, ...(read === null ? sensor : [read])];
 }
 
 /** The words after an entry's name, by its kind; none for a kind whose name says it all. */
@@ -97,9 +99,20 @@ function factsOf(lang: Lang, kind: Kind, x: Obj, now: Date): readonly string[] {
   }
 }
 
+/**
+ * An entry's name without its own words at the end: a city that calls a loading bay by its kind and its rule, and gives
+ * the rule as the detail too, would have it said twice.
+ */
+function ownName(x: Obj): string | null {
+  const name = str(x["name"]);
+  const said = str(x["detail"]);
+  if (name === null || said === null || !name.endsWith(said)) return name;
+  return str(name.slice(0, -said.length).replace(/[\s:,;–-]+$/u, "")) ?? name;
+}
+
 /** How an entry is called: a loading bay by its street and its use, a border crossing with both its sides, else the publisher's name. */
 function titleHtml(lang: Lang, kind: Kind, x: Obj): string {
-  const name = str(x["name"]);
+  const name = ownName(x);
   const ref = str(x["ref"]);
   if (kind === "loading_zone") {
     const use = wordsOf(lang).loading.use;
@@ -212,13 +225,13 @@ function kindHtml(lang: Lang, r: BlockRead, k: Obj, now: Date): string {
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 
-/** Where a public camera stands; the answer carries no picture, so none is promised. */
+/** Where a public camera stands; we hold no picture of it, and the block says so. */
 function camerasHtml(lang: Lang, r: BlockRead, cameras: Obj, now: Date): string {
   const rows = objs(cameras["items"]).filter((x) => credits(r, x["sourceFamily"]));
   if (rows.length === 0) return "";
   const id = "pcard-context-cameras";
   const items = rows.map((x) => `<li>${nameHtml(str(x["label"]) ?? str(x["id"]) ?? "")}${whereHtml(lang, x)}</li>`);
-  const body = headHtml(id, headText(lang, wordsOf(lang).near.cameras, wordsOf(lang).cameras, cameras)) + rowsHtml(lang, items, id) + listDateHtml(lang, rows);
+  const body = headHtml(id, headText(lang, wordsOf(lang).near.cameras, wordsOf(lang).cameras, cameras)) + rowsHtml(lang, items, id) + noteHtml(wordsOf(lang).noPicture) + listDateHtml(lang, rows);
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 

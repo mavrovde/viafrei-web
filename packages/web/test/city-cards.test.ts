@@ -77,7 +77,8 @@ describe("the answers hold to the API's schemas", () => {
     expect(violationsOf(a, schemas[name]!, schemas)).toEqual([]);
   });
   it("the site reads the cards the API's bundle names", () => {
-    expect([...Object.keys(PLACE_CARD_PATHS), ...NEW_PLACE_CARDS].sort()).toEqual(Object.keys((schemas["PlaceCardsData"] as { readonly properties: object }).properties).sort());
+    // `cardTexts` is no card: the cards' texts in the language asked
+    expect([...Object.keys(PLACE_CARD_PATHS), ...NEW_PLACE_CARDS, "cardTexts"].sort()).toEqual(Object.keys((schemas["PlaceCardsData"] as { readonly properties: object }).properties).sort());
   });
 });
 

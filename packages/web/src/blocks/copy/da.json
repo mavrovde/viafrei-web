@@ -70,7 +70,8 @@
       "ends": "slutter {rel}",
       "unknown": "tidsrum ikke meldt",
       "whole": "Arbejdet i alt: {span}",
-      "phaseEnded": "denne etape er afsluttet"
+      "phaseEnded": "denne etape er afsluttet",
+      "phaseNextUnread": "denne etapes slutning er nået, den næste er endnu ikke læst"
     },
     "impact": {
       "full_closure": "Totalspærring",
@@ -154,6 +155,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "ingen retning angivet",
       "nextClosure": "Næste planlagte totalspærring: {where}, fra {t}",
+      "counted": "Talt, gældende og planlagte: {counts}",
       "jamTotalsHead": "Tidstab pr. retning",
       "jamTotal": "{dir}: +{m} min. ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -260,6 +262,7 @@
       },
       "svgTitle": "Trafiklys: {lamp}",
       "green": "Intet meldt ifølge vores kilder (pr. {t}) — ingen garanti for fri vej.",
+      "greenListed": "Intet gældende meldt ifølge vores kilder (pr. {t}) — ingen garanti for fri vej.",
       "scope": {
         "road": "For hele {road}.",
         "choice": "For dit valg på {road}.",
@@ -1268,7 +1271,17 @@
       "direction": "retning {d}",
       "stale": "data fra {year}, over et år gamle",
       "yearly": "ifølge årsstatistikken for {year}",
-      "notice": "Bemærkning om brug (§ 23 Abs. 1c StVO): den, der fører et køretøj, må under kørslen ikke betjene eller bruge noget teknisk apparat eller nogen app-funktion, der viser eller forstyrrer færdselskontrol. Det gælder også en passagers smartphone, hvis føreren har gavn af den (OLG Karlsruhe). Overtrædelser koster 75 € og ét point i Flensburg. Disse oplysninger er kun beregnet til planlægning før afgang eller under et ophold. Placeringerne stammer fra officielle og åbne kilder og kan være ufuldstændige eller forældede; mobile kontroller er mulige når som helst og overalt. Overhold altid den gældende hastighedsgrænse. Ikke juridisk rådgivning."
+      "notice": "Bemærkning om brug (§ 23 Abs. 1c StVO): den, der fører et køretøj, må under kørslen ikke betjene eller bruge noget teknisk apparat eller nogen app-funktion, der viser eller forstyrrer færdselskontrol. Det gælder også en passagers smartphone, hvis føreren har gavn af den (OLG Karlsruhe). Overtrædelser koster 75 € og ét point i Flensburg. Disse oplysninger er kun beregnet til planlægning før afgang eller under et ophold. Placeringerne stammer fra officielle og åbne kilder og kan være ufuldstændige eller forældede; mobile kontroller er mulige når som helst og overalt. Overhold altid den gældende hastighedsgrænse. Ikke juridisk rådgivning.",
+      "counts": {
+        "checks": "kontroller",
+        "vehicles": "målte køretøjer",
+        "violations": "overtrædelser",
+        "cases": "sager"
+      },
+      "reason": "Byens begrundelse",
+      "past": "Poster med tal er steder, hvor byen har målt i den nævnte periode; det betyder ikke, at der står en fartmåler der nu.",
+      "page": "Byens side",
+      "office": "Byens kontakt for spørgsmål"
     },
     "zone": {
       "head": "Miljøzone",
@@ -1634,7 +1647,9 @@
             "free": "ledig",
             "occupied": "optaget"
           },
-          "onSite": "skiltningen på stedet gælder"
+          "onSite": "skiltningen på stedet gælder",
+          "length": "{m} m lang",
+          "emissionFree": "kun for emissionsfri køretøjer"
         },
         "entrance": {
           "sign": {
@@ -1657,7 +1672,8 @@
           "cycle_route": "Strækninger af cykelruter",
           "cycle_junction": "Knudepunkter i cykelnettet",
           "cycle_path": "Strækninger af cykelstier"
-        }
+        },
+        "noPicture": "Her står kun, hvor kameraerne er: ViaFrei har ingen billeder fra dem."
       },
       "coaches": {
         "title": "Fjernbusser og private tog i nærheden",

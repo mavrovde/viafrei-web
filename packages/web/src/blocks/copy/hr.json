@@ -74,7 +74,8 @@
       "ends": "završava {rel}",
       "unknown": "razdoblje nije objavljeno",
       "whole": "Radovi u cjelini: {span}",
-      "phaseEnded": "ova je faza završila"
+      "phaseEnded": "ova je faza završila",
+      "phaseNextUnread": "dosegnut je kraj ove faze, sljedeća još nije očitana"
     },
     "impact": {
       "full_closure": "Potpuno zatvaranje",
@@ -158,6 +159,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "smjer nije naveden",
       "nextClosure": "Sljedeće planirano potpuno zatvaranje: {where}, od {t}",
+      "counted": "Prebrojeno, na snazi i planirano: {counts}",
       "jamTotalsHead": "Kašnjenje po smjeru",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -270,6 +272,7 @@
       },
       "svgTitle": "Semafor: {lamp}",
       "green": "Prema našim izvorima (stanje {t}) ništa nije prijavljeno — to nije jamstvo da je cesta prohodna.",
+      "greenListed": "Prema našim izvorima (stanje {t}) nije prijavljeno ništa što je na snazi — to nije jamstvo da je cesta prohodna.",
       "scope": {
         "road": "Za cijelu autocestu {road}.",
         "choice": "Za vaš odabir na autocesti {road}.",
@@ -1310,7 +1313,17 @@
       "direction": "smjer {d}",
       "stale": "podaci iz {year}., stariji od godinu dana",
       "yearly": "prema godišnjoj statistici za {year}.",
-      "notice": "Napomena o korištenju (§ 23 Abs. 1c StVO): tko upravlja vozilom, ne smije tijekom vožnje rukovati niti koristiti tehnički uređaj ili funkciju aplikacije koja prikazuje ili ometa nadzor prometa. To vrijedi i za pametni telefon suputnika ako vozač od njega ima koristi (OLG Karlsruhe). Prekršaji koštaju 75 € i jedan bod u Flensburgu. Ovi su podaci namijenjeni samo planiranju prije polaska ili tijekom zaustavljanja. Lokacije potječu iz službenih i otvorenih izvora i mogu biti nepotpune ili zastarjele; mobilne kontrole moguće su bilo kada i bilo gdje. Uvijek se pridržavajte važećeg ograničenja brzine. Nije pravni savjet."
+      "notice": "Napomena o korištenju (§ 23 Abs. 1c StVO): tko upravlja vozilom, ne smije tijekom vožnje rukovati niti koristiti tehnički uređaj ili funkciju aplikacije koja prikazuje ili ometa nadzor prometa. To vrijedi i za pametni telefon suputnika ako vozač od njega ima koristi (OLG Karlsruhe). Prekršaji koštaju 75 € i jedan bod u Flensburgu. Ovi su podaci namijenjeni samo planiranju prije polaska ili tijekom zaustavljanja. Lokacije potječu iz službenih i otvorenih izvora i mogu biti nepotpune ili zastarjele; mobilne kontrole moguće su bilo kada i bilo gdje. Uvijek se pridržavajte važećeg ograničenja brzine. Nije pravni savjet.",
+      "counts": {
+        "checks": "kontrole",
+        "vehicles": "izmjerena vozila",
+        "violations": "prekršaji",
+        "cases": "predmeti"
+      },
+      "reason": "Razlog koji navodi grad",
+      "past": "Unosi s brojkama mjesta su na kojima je grad mjerio u navedenom razdoblju; to ne znači da ondje sada stoji radar.",
+      "page": "Stranica grada",
+      "office": "Informacije grada"
     },
     "zone": {
       "head": "Ekološka zona",
@@ -1693,7 +1706,9 @@
             "free": "slobodno",
             "occupied": "zauzeto"
           },
-          "onSite": "vrijedi signalizacija na licu mjesta"
+          "onSite": "vrijedi signalizacija na licu mjesta",
+          "length": "duljina {m} m",
+          "emissionFree": "samo za vozila bez emisija"
         },
         "entrance": {
           "sign": {
@@ -1716,7 +1731,8 @@
           "cycle_route": "Dionice biciklističkih ruta",
           "cycle_junction": "Čvorišta biciklističke mreže",
           "cycle_path": "Dionice biciklističkih staza"
-        }
+        },
+        "noPicture": "Ovdje piše samo gdje se kamere nalaze: ViaFrei nema snimke s njih."
       },
       "coaches": {
         "title": "Međugradski autobusi i privatni vlakovi u blizini",

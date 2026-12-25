@@ -70,7 +70,8 @@
       "ends": "bitiyor: {rel}",
       "unknown": "süre bildirilmedi",
       "whole": "Çalışmaların tamamı: {span}",
-      "phaseEnded": "bu aşama sona erdi"
+      "phaseEnded": "bu aşama sona erdi",
+      "phaseNextUnread": "bu aşamanın sonuna gelindi, bir sonraki henüz okunmadı"
     },
     "impact": {
       "full_closure": "Tam kapanış",
@@ -154,6 +155,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "yön belirtilmemiş",
       "nextClosure": "Bir sonraki planlı tam kapatma: {where}, {t} itibarıyla",
+      "counted": "Sayılan, yürürlükte ve planlanan: {counts}",
       "jamTotalsHead": "Yöne göre zaman kaybı",
       "jamTotal": "{dir}: +{m} dk ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -260,6 +262,7 @@
       },
       "svgTitle": "Trafik ışığı: {lamp}",
       "green": "Kaynaklarımıza göre ({t} itibarıyla) bildirilen bir şey yok — bu, yolun açık olduğunun garantisi değildir.",
+      "greenListed": "Kaynaklarımıza göre ({t} itibarıyla) yürürlükte olan bir bildirim yok — bu, yolun açık olduğunun garantisi değildir.",
       "scope": {
         "road": "Tüm {road} için.",
         "choice": "{road} üzerindeki seçiminiz için.",
@@ -1268,7 +1271,17 @@
       "direction": "yön {d}",
       "stale": "{year} verisi, bir yıldan eski",
       "yearly": "{year} yıllık istatistiğine göre",
-      "notice": "Kullanım notu (§ 23 Abs. 1c StVO): araç kullanan kişi, sürüş sırasında trafik denetimlerini gösteren veya engelleyen hiçbir teknik cihazı ya da uygulama işlevini çalıştıramaz veya kullanamaz. Bu, sürücü yararlandığı takdirde bir yolcunun akıllı telefonu için de geçerlidir (OLG Karlsruhe). İhlaller 75 € para cezasına ve Flensburg'da bir puana yol açar. Bu bilgiler yalnızca yola çıkmadan önce veya mola sırasında planlama içindir. Konumlar resmi ve açık kaynaklardan gelir ve eksik veya güncel olmayabilir; mobil denetimler her zaman ve her yerde mümkündür. Her zaman geçerli hız sınırına uyun. Hukuki danışmanlık değildir."
+      "notice": "Kullanım notu (§ 23 Abs. 1c StVO): araç kullanan kişi, sürüş sırasında trafik denetimlerini gösteren veya engelleyen hiçbir teknik cihazı ya da uygulama işlevini çalıştıramaz veya kullanamaz. Bu, sürücü yararlandığı takdirde bir yolcunun akıllı telefonu için de geçerlidir (OLG Karlsruhe). İhlaller 75 € para cezasına ve Flensburg'da bir puana yol açar. Bu bilgiler yalnızca yola çıkmadan önce veya mola sırasında planlama içindir. Konumlar resmi ve açık kaynaklardan gelir ve eksik veya güncel olmayabilir; mobil denetimler her zaman ve her yerde mümkündür. Her zaman geçerli hız sınırına uyun. Hukuki danışmanlık değildir.",
+      "counts": {
+        "checks": "denetim",
+        "vehicles": "ölçülen araç",
+        "violations": "ihlal",
+        "cases": "işlem açılan olay"
+      },
+      "reason": "Şehrin belirttiği neden",
+      "past": "Rakam içeren kayıtlar, şehrin belirtilen dönemde ölçüm yaptığı yerlerdir; bu, orada şu anda radar olduğu anlamına gelmez.",
+      "page": "Şehrin sayfası",
+      "office": "Şehrin bilgi birimi"
     },
     "zone": {
       "head": "Düşük emisyon bölgesi",
@@ -1634,7 +1647,9 @@
             "free": "boş",
             "occupied": "dolu"
           },
-          "onSite": "yerindeki tabelalar geçerlidir"
+          "onSite": "yerindeki tabelalar geçerlidir",
+          "length": "{m} m uzunluğunda",
+          "emissionFree": "yalnızca emisyonsuz araçlar için"
         },
         "entrance": {
           "sign": {
@@ -1657,7 +1672,8 @@
           "cycle_route": "Bisiklet rotası bölümleri",
           "cycle_junction": "Bisiklet ağı kavşak noktaları",
           "cycle_path": "Bisiklet yolu bölümleri"
-        }
+        },
+        "noPicture": "Burada yalnızca kameraların nerede olduğu yazar: ViaFrei'de bu kameralardan görüntü yoktur."
       },
       "coaches": {
         "title": "Yakındaki şehirlerarası otobüsler ve özel işletmeci trenleri",

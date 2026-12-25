@@ -70,7 +70,8 @@
       "ends": "termina {rel}",
       "unknown": "periodo non comunicato",
       "whole": "Lavori nel complesso: {span}",
-      "phaseEnded": "questa fase è terminata"
+      "phaseEnded": "questa fase è terminata",
+      "phaseNextUnread": "fine di questa fase raggiunta, la successiva non è ancora stata letta"
     },
     "impact": {
       "full_closure": "Chiusura totale",
@@ -154,6 +155,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "nessuna direzione indicata",
       "nextClosure": "Prossima chiusura totale programmata: {where}, dal {t}",
+      "counted": "Conteggiati, in vigore e programmati: {counts}",
       "jamTotalsHead": "Tempo perso per direzione",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -260,6 +262,7 @@
       },
       "svgTitle": "Semaforo: {lamp}",
       "green": "Secondo le nostre fonti (aggiornato alle {t}) nulla di segnalato — nessuna garanzia di strada libera.",
+      "greenListed": "Secondo le nostre fonti (aggiornato alle {t}) nulla in vigore segnalato — nessuna garanzia di strada libera.",
       "scope": {
         "road": "Per tutta la {road}.",
         "choice": "Per la sua selezione sulla {road}.",
@@ -1269,7 +1272,17 @@
       "direction": "direzione {d}",
       "stale": "dati del {year}, più vecchi di un anno",
       "yearly": "secondo la statistica annuale del {year}",
-      "notice": "Avviso sull'uso (§ 23 Abs. 1c StVO): chi guida un veicolo non può, durante la guida, azionare né utilizzare alcun dispositivo tecnico o funzione di un'app che segnali o disturbi i controlli del traffico. Ciò vale anche per lo smartphone di un passeggero, se il conducente ne trae vantaggio (OLG Karlsruhe). Le violazioni costano 75 € e un punto a Flensburg. Queste informazioni servono solo per pianificare prima della partenza o durante una sosta. Le posizioni provengono da fonti ufficiali e aperte e possono essere incomplete o non aggiornate; i controlli mobili sono possibili in qualsiasi momento e ovunque. Rispetta sempre il limite di velocità in vigore. Non costituisce consulenza legale."
+      "notice": "Avviso sull'uso (§ 23 Abs. 1c StVO): chi guida un veicolo non può, durante la guida, azionare né utilizzare alcun dispositivo tecnico o funzione di un'app che segnali o disturbi i controlli del traffico. Ciò vale anche per lo smartphone di un passeggero, se il conducente ne trae vantaggio (OLG Karlsruhe). Le violazioni costano 75 € e un punto a Flensburg. Queste informazioni servono solo per pianificare prima della partenza o durante una sosta. Le posizioni provengono da fonti ufficiali e aperte e possono essere incomplete o non aggiornate; i controlli mobili sono possibili in qualsiasi momento e ovunque. Rispetta sempre il limite di velocità in vigore. Non costituisce consulenza legale.",
+      "counts": {
+        "checks": "controlli",
+        "vehicles": "veicoli misurati",
+        "violations": "violazioni",
+        "cases": "pratiche"
+      },
+      "reason": "Motivo indicato dalla città",
+      "past": "Le voci con cifre sono luoghi in cui la città ha misurato nel periodo indicato; ciò non significa che ora vi si trovi un autovelox.",
+      "page": "Pagina della città",
+      "office": "Informazioni della città"
     },
     "zone": {
       "head": "Zona a basse emissioni",
@@ -1635,7 +1648,9 @@
             "free": "libero",
             "occupied": "occupato"
           },
-          "onSite": "vale la segnaletica sul posto"
+          "onSite": "vale la segnaletica sul posto",
+          "length": "lunghezza {m} m",
+          "emissionFree": "solo per veicoli a emissioni zero"
         },
         "entrance": {
           "sign": {
@@ -1658,7 +1673,8 @@
           "cycle_route": "Tratti di percorsi ciclabili",
           "cycle_junction": "Nodi della rete ciclabile",
           "cycle_path": "Tratti di piste ciclabili"
-        }
+        },
+        "noPicture": "Qui è indicato solo dove si trovano le telecamere: ViaFrei non ne possiede immagini."
       },
       "coaches": {
         "title": "Autobus a lunga percorrenza e treni di operatori privati nelle vicinanze",

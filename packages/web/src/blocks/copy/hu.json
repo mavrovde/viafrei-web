@@ -70,7 +70,8 @@
       "ends": "véget ér: {rel}",
       "unknown": "időszak nincs megadva",
       "whole": "A munkák egésze: {span}",
-      "phaseEnded": "ez a szakasz befejeződött"
+      "phaseEnded": "ez a szakasz befejeződött",
+      "phaseNextUnread": "e szakasz vége elérkezett, a következőt még nem olvastuk be"
     },
     "impact": {
       "full_closure": "Teljes útlezárás",
@@ -154,6 +155,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "irány nincs megadva",
       "nextClosure": "Következő tervezett teljes útlezárás: {where}, kezdete: {t}",
+      "counted": "Összeszámolva, érvényben lévő és tervezett: {counts}",
       "jamTotalsHead": "Késés irányonként",
       "jamTotal": "{dir}: +{m} perc ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -260,6 +262,7 @@
       },
       "svgTitle": "Közlekedési lámpa: {lamp}",
       "green": "Forrásaink semmit sem jelentenek (állapot: {t}) — ez nem garancia a szabad útra.",
+      "greenListed": "Forrásaink semmi érvényben lévőt nem jelentenek (állapot: {t}) — ez nem garancia a szabad útra.",
       "scope": {
         "road": "A teljes {road} autópályára.",
         "choice": "Az Ön választására – {road}.",
@@ -1268,7 +1271,17 @@
       "direction": "irány {d}",
       "stale": "{year}. évi adat, egy évnél régebbi",
       "yearly": "a {year}. évi statisztika szerint",
-      "notice": "Használati tudnivaló (§ 23 Abs. 1c StVO): aki járművet vezet, vezetés közben nem működtethet és nem használhat olyan technikai eszközt vagy alkalmazásfunkciót, amely a közlekedési ellenőrzéseket jelzi vagy zavarja. Ez az utas okostelefonjára is vonatkozik, ha abból a vezető hasznot húz (OLG Karlsruhe). A szabálysértés 75 €-ba és egy flensburgi pontba kerül. Ezek az adatok kizárólag az indulás előtti vagy megállás közbeni tervezésre szolgálnak. A helyszínek hivatalos és nyílt forrásokból származnak, hiányosak vagy elavultak lehetnek; mobil ellenőrzés bármikor és bárhol lehetséges. Mindig tartsa be az érvényes sebességkorlátozást. Nem minősül jogi tanácsadásnak."
+      "notice": "Használati tudnivaló (§ 23 Abs. 1c StVO): aki járművet vezet, vezetés közben nem működtethet és nem használhat olyan technikai eszközt vagy alkalmazásfunkciót, amely a közlekedési ellenőrzéseket jelzi vagy zavarja. Ez az utas okostelefonjára is vonatkozik, ha abból a vezető hasznot húz (OLG Karlsruhe). A szabálysértés 75 €-ba és egy flensburgi pontba kerül. Ezek az adatok kizárólag az indulás előtti vagy megállás közbeni tervezésre szolgálnak. A helyszínek hivatalos és nyílt forrásokból származnak, hiányosak vagy elavultak lehetnek; mobil ellenőrzés bármikor és bárhol lehetséges. Mindig tartsa be az érvényes sebességkorlátozást. Nem minősül jogi tanácsadásnak.",
+      "counts": {
+        "checks": "ellenőrzések",
+        "vehicles": "mért járművek",
+        "violations": "szabálysértések",
+        "cases": "ügyek"
+      },
+      "reason": "A város által megadott ok",
+      "past": "A számokat tartalmazó bejegyzések olyan helyek, ahol a város a megadott időszakban mért; ez nem jelenti azt, hogy most is áll ott mérőkészülék.",
+      "page": "A város oldala",
+      "office": "A város tájékoztatása"
     },
     "zone": {
       "head": "Környezetvédelmi övezet",
@@ -1634,7 +1647,9 @@
             "free": "szabad",
             "occupied": "foglalt"
           },
-          "onSite": "a helyszíni táblák érvényesek"
+          "onSite": "a helyszíni táblák érvényesek",
+          "length": "{m} m hosszú",
+          "emissionFree": "csak kibocsátásmentes járműveknek"
         },
         "entrance": {
           "sign": {
@@ -1657,7 +1672,8 @@
           "cycle_route": "Kerékpáros útvonalak szakaszai",
           "cycle_junction": "A kerékpáros hálózat csomópontjai",
           "cycle_path": "Kerékpárutak szakaszai"
-        }
+        },
+        "noPicture": "Itt csak az szerepel, hol vannak a kamerák: a ViaFrei nem rendelkezik a képeikkel."
       },
       "coaches": {
         "title": "Távolsági buszok és magánvonatok a közelben",

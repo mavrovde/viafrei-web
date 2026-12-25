@@ -70,7 +70,8 @@
       "ends": "termina {rel}",
       "unknown": "periodo no comunicado",
       "whole": "Obras en conjunto: {span}",
-      "phaseEnded": "esta fase ha terminado"
+      "phaseEnded": "esta fase ha terminado",
+      "phaseNextUnread": "se ha llegado al final de esta fase; la siguiente aún no se ha leído"
     },
     "impact": {
       "full_closure": "Corte total",
@@ -154,6 +155,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "sentido no indicado",
       "nextClosure": "Próximo corte total previsto: {where}, desde {t}",
+      "counted": "Contados, en vigor y previstos: {counts}",
       "jamTotalsHead": "Retraso por sentido",
       "jamTotal": "{dir}: +{m} min ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -260,6 +262,7 @@
       },
       "svgTitle": "Semáforo: {lamp}",
       "green": "Nada notificado por nuestras fuentes (actualizado: {t}); no garantiza una vía despejada.",
+      "greenListed": "Nada en vigor notificado por nuestras fuentes (actualizado: {t}); no garantiza una vía despejada.",
       "scope": {
         "road": "Para toda la {road}.",
         "choice": "Para su selección en la {road}.",
@@ -1269,7 +1272,17 @@
       "direction": "dirección {d}",
       "stale": "datos de {year}, de hace más de un año",
       "yearly": "según la estadística anual de {year}",
-      "notice": "Aviso de uso (§ 23 Abs. 1c StVO): quien conduce un vehículo no puede, durante la conducción, manejar ni utilizar ningún dispositivo técnico ni función de una aplicación que muestre o perturbe los controles de tráfico. Esto también se aplica al smartphone de un acompañante si el conductor se beneficia de él (OLG Karlsruhe). Las infracciones cuestan 75 € y un punto en Flensburg. Esta información está destinada únicamente a la planificación antes de iniciar el viaje o durante una parada. Las ubicaciones proceden de fuentes oficiales y abiertas y pueden estar incompletas o desactualizadas; los controles móviles son posibles en cualquier momento y lugar. Respete siempre el límite de velocidad vigente. No constituye asesoramiento jurídico."
+      "notice": "Aviso de uso (§ 23 Abs. 1c StVO): quien conduce un vehículo no puede, durante la conducción, manejar ni utilizar ningún dispositivo técnico ni función de una aplicación que muestre o perturbe los controles de tráfico. Esto también se aplica al smartphone de un acompañante si el conductor se beneficia de él (OLG Karlsruhe). Las infracciones cuestan 75 € y un punto en Flensburg. Esta información está destinada únicamente a la planificación antes de iniciar el viaje o durante una parada. Las ubicaciones proceden de fuentes oficiales y abiertas y pueden estar incompletas o desactualizadas; los controles móviles son posibles en cualquier momento y lugar. Respete siempre el límite de velocidad vigente. No constituye asesoramiento jurídico.",
+      "counts": {
+        "checks": "controles",
+        "vehicles": "vehículos medidos",
+        "violations": "infracciones",
+        "cases": "expedientes"
+      },
+      "reason": "Motivo según la ciudad",
+      "past": "Las entradas con cifras son lugares donde la ciudad midió en el periodo indicado; eso no significa que ahora haya allí un radar.",
+      "page": "Página de la ciudad",
+      "office": "Información de la ciudad"
     },
     "zone": {
       "head": "Zona de bajas emisiones",
@@ -1635,7 +1648,9 @@
             "free": "libre",
             "occupied": "ocupado"
           },
-          "onSite": "prevalece la señalización en el lugar"
+          "onSite": "prevalece la señalización en el lugar",
+          "length": "{m} m de largo",
+          "emissionFree": "solo para vehículos sin emisiones"
         },
         "entrance": {
           "sign": {
@@ -1658,7 +1673,8 @@
           "cycle_route": "Tramos de rutas ciclistas",
           "cycle_junction": "Nudos de la red ciclista",
           "cycle_path": "Tramos de carriles bici"
-        }
+        },
+        "noPicture": "Aquí solo se indica dónde están las cámaras: ViaFrei no tiene imágenes de ellas."
       },
       "coaches": {
         "title": "Autobuses de largo recorrido y trenes de operadores privados cercanos",

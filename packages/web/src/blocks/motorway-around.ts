@@ -23,7 +23,7 @@ import { exitSlug } from "../site/slug.js";
 import { typedJunction } from "./junction-name.js";
 import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { familiesOfSituation, titleHtml, whatLine, whereHtml, type Situation } from "./entry.js";
+import { familiesOfSituation, greenText, lampedNow, titleHtml, whatLine, whereHtml, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { clipPolyline, contextSources, frameNum, pointBox, renderContext, safe, type MapContext, type Pt, type Rect, type ShieldLink } from "./map-context.js";
 import { distanceText } from "./place-fuel.js";
@@ -671,8 +671,11 @@ export function aroundAmpelHtml(lang: Lang, a: Around, dir: Sense | null, now: D
   const word = { red: "red", amber: "yellow", green: "green" } as const;
   const card = { red: "attention", amber: "info", green: "clear" } as const;
   const why: Readonly<Record<string, string>> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", weather_warning: "warning" };
-  const w = word[a.lamp.lamp];
-  const rows = a.lamp.reasons
+  // the answer is kept for minutes: a closure whose phase has begun since turns the lamp red here too
+  const situations = a.items.flatMap((i) => (i.situation === null ? [] : [i.situation]));
+  const lit = lampedNow({ lamp: a.lamp.lamp, lampReasons: a.lamp.reasons, situations }, now);
+  const w = word[lit.lamp];
+  const rows = lit.lampReasons
     .filter((x) => x.count > 0)
     .map((x) => {
       // a source out of sight is no warning, and its count is of sources, not of reports
@@ -685,11 +688,11 @@ export function aroundAmpelHtml(lang: Lang, a: Around, dir: Sense | null, now: D
       const pos = at === undefined ? "" : ` · ${esc(at.metres < 500 ? c.pos.here : fill(dir !== null ? c.pos.ahead : c.pos.away, { km: distanceText(lang, at.metres) }))}`;
       return { lamp: x.lamp, head: `${what}${pos}`, html: first >= 0 && first < AROUND_LIST_MAX ? `<a href="#${aroundAnchor(first)}">${text}</a>` : text };
     });
-  const line = rows.length === 0 ? `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${esc(fill(c.green, { t: berlinWhen(lang, asOf, now) }))}` : `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${rows[0]?.head ?? ""}`;
+  const line = rows.length === 0 ? `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${esc(fill(greenText(lang, situations, now), { t: berlinWhen(lang, asOf, now) }))}` : `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${rows[0]?.head ?? ""}`;
   const scope = `${fill(dir !== null ? c.scope.aroundDir : c.scope.aroundBoth, { r: a.radiusKm })}${a.onRoad ? "" : ` ${c.scope.offRoad}`}`;
   const list = rows.length === 0 ? "" : `<ol class="ampel__why" id="ampela-why" aria-label="${esc(c.reasonsLabel)}">${rows.map((x) => `<li class="ampel__reason ampel__reason--${word[x.lamp]}">${x.html}</li>`).join("")}</ol>`;
   const twin = rows.length === 0 ? "ampela-why" : "ampela-line";
-  return `<section class="pcard pcard--${card[a.lamp.lamp]} ampel ampel--${w}" id="motorway-ampel-around" aria-labelledby="ampela-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampela-h">${esc(fill(c.head, { road: a.road }))}</h2></header><div class="ampel__body">${ampelSvgHtml(lang, w, "ampela", "ampela-why")}<div class="ampel__text"><p class="ampel__line" id="${twin}">${line}</p><p class="motorway__note ampel__scope">${esc(scope)}</p>${list}</div></div>${ampelHowHtml(lang)}</section>`;
+  return `<section class="pcard pcard--${card[lit.lamp]} ampel ampel--${w}" id="motorway-ampel-around" aria-labelledby="ampela-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampela-h">${esc(fill(c.head, { road: a.road }))}</h2></header><div class="ampel__body">${ampelSvgHtml(lang, w, "ampela", "ampela-why")}<div class="ampel__text"><p class="ampel__line" id="${twin}">${line}</p><p class="motorway__note ampel__scope">${esc(scope)}</p>${list}</div></div>${ampelHowHtml(lang)}</section>`;
 }
 /** The Ampel reason code an item stands for (the conditions' codes), or null. */
 function reasonOf(i: AroundItem): string | null {

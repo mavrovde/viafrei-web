@@ -34,7 +34,7 @@ import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { NO_CHARGING_FILTER, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { englishOf, germanFoldHtml, hazardWord } from "./weather-words.js";
-import { directionHtml, entryHtml, familiesOfSituation, footnoteHtml, phaseOf, sourcesOfSituation, whereHtml, type Situation } from "./entry.js";
+import { directionHtml, entryHtml, familiesOfSituation, footnoteHtml, greenText, lampedNow, phaseOf, sourcesOfSituation, whereHtml, type Situation } from "./entry.js";
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml, warningsFreshHtml, type CardRetry } from "./motorway-card.js";
@@ -81,7 +81,7 @@ type Junction = RoadJunction;
 type JunctionHref = (name: string, no: string | null | undefined) => string | null;
 type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count: number };
 /** A `roadStatus` item as viafrei-api states it: `title` and `subtitle` are nullable there, so they are here. */
-type RoadStatusItem = { readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null; readonly lat?: number | null; readonly lon?: number | null; /** As a situation's (viafrei-api#553). */ readonly phase?: Situation["phase"] };
+type RoadStatusItem = { readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null; readonly lat?: number | null; readonly lon?: number | null; /** As a situation's (viafrei-api#553). */ readonly wordsPhase?: Situation["wordsPhase"] };
 /**
  * The conditions as `conditionsOf` admits them. viafrei-api states `roadWide` null exactly when its `motorway` is: it
  * holds no Autobahn GmbH reading of the road. Today's page then has no tick of the road in its window and writes the
@@ -131,7 +131,8 @@ const WHY: Readonly<Record<string, string>> = { road_closed: "closure", ramp_clo
 /** Where a reason's rows are on the page. */
 const WHY_CARD: Readonly<Record<string, string>> = { road_closed: "#mwk-closures", ramp_closed: "#mwk-closures", jam: "#mwk-jams", narrowing: "#mwk-roadworks", weather_warning: "#mwk-weather" };
 
-function conditionsOf(v: unknown): Conditions | null {
+function conditionsOf(read: unknown, now: Date): Conditions | null {
+  const v = lampedNow(read, now);
   if (!isObj(v) || (v["lamp"] !== "red" && v["lamp"] !== "amber" && v["lamp"] !== "green") || !(isObj(v["roadWide"]) || v["roadWide"] === null)) return null;
   return quietOf(cardedOf(v as unknown as Conditions));
 }
@@ -218,7 +219,7 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
   if (sightText !== null) rows.splice(rows.filter((x) => x.lamp === "red").length, 0, { lamp: "amber", head: esc(sightText), html: esc(sightText) });
   const line =
     rows.length === 0
-      ? `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${esc(fill(c.green, { t: berlinWhen(lang, atOf(r), now) }))}`
+      ? `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${esc(fill(greenText(lang, d.situations, now), { t: berlinWhen(lang, atOf(r), now) }))}`
       : `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${rows[0]?.head ?? ""}`;
   const reason = (x: Row): string => `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}">${x.html}</li>`;
   const why = rows.length === 0 ? "" : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${rows.map(reason).join("")}</ol>`;
@@ -1024,14 +1025,14 @@ function withSlots(text: string, vars: Readonly<Record<string, string | number>>
 
 /**
  * The head line under "reported now" (prod 0.11.7's digest `liveHtml` head: `motorway__counts`, `headerHtml`,
- * `jamTotalsHtml`), from the conditions this page already read: the road-wide counts with their sign; the counts per
+ * `jamTotalsHtml`), from the conditions this page already read: the road-wide counts (of the whole works' time, so said as counted, in force and planned) with their sign; the counts per
  * direction and the jams' delay per direction, both only when the read holds every report the counts count (a split of
  * a part would be a guess); and the next planned full closure of `roadStatus`.
  */
 export function liveHeadLine(lang: Lang, d: Conditions, cond: BlockRead, now: Date): string {
   const w = d.roadWide;
   if (w === null) return "";
-  const head = `<p class="motorway__counts"><strong>${esc(liveCountsText(lang, w, lacksSources(cond)))}</strong> ${freshHtml(lang, cond, now)}</p>`;
+  const head = `<p class="motorway__counts"><strong>${esc(fill(BLOCKS_COPY[lang].mw.page.counted, { counts: liveCountsText(lang, w, lacksSources(cond)) }))}</strong> ${freshHtml(lang, cond, now)}</p>`;
   const byCard = { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
   for (const s of d.situations) {
     const k = SITUATION_CARD(s);
@@ -1061,7 +1062,10 @@ function byDirectionHtml(lang: Lang, d: Conditions, dirOf: (s: Situation) => str
 }
 
 /** When a planned closure begins: the phase's own start where the answer states one. */
-const beginOf = (x: RoadStatusItem): number => phaseOf(x)?.from.getTime() ?? Date.parse(x.from ?? "");
+const beginOf = (x: RoadStatusItem): number => {
+  const phase = phaseOf(x);
+  return phase === null ? Date.parse(x.from ?? "") : (phase.from?.getTime() ?? Number.NaN);
+};
 
 /** The next planned full closure that has not begun: its lead and direction as the planned card names them, its start. */
 function nextClosureHtml(lang: Lang, d: Conditions, now: Date): string {
@@ -1426,7 +1430,7 @@ function pageFormHtml(p: PageParts): string {
 function pageHeadHtml(p: PageParts, search: string): string {
   const { lang, road, exit, reads } = p;
   const lamp = reads.exitLamp ?? null;
-  const ampel = lamp === null || lamp.stale ? null : conditionsOf(lamp.data);
+  const ampel = lamp === null || lamp.stale ? null : conditionsOf(lamp.data, p.now);
   const head = liveHead(lang, { road, d: p.d, cond: p.cond, timeline: reads.timeline, exit, search, unread: p.unread, kept: p.kept, chosen: choosesPart(p.view.chosen), ampel }, p.now);
   if (exit === null) return head;
   const ampelEnd = head.startsWith('<section class="pcard') ? head.indexOf("</section>") + "</section>".length : 0;
@@ -1496,7 +1500,7 @@ function pageHtml(p: PageParts, rows: Conditions): string {
 export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, o: Partial<MotorwayPageView> = {}): MotorwayApiAnswer {
   const view: MotorwayPageView = { ...PLAIN_VIEW, ...o };
   const cond0 = reads.cond;
-  const d = cond0 === null ? null : conditionsOf(cond0.data);
+  const d = cond0 === null ? null : conditionsOf(cond0.data, now);
   if (cond0 === null || d === null) return { kind: "unavailable" };
   const { cond, unread } = roadReadOf(cond0, d);
   const junctions = junctionsOf(reads.list, road);

@@ -78,7 +78,8 @@
       "ends": "baigiasi {rel}",
       "unknown": "laikotarpis nepraneštas",
       "whole": "Visi darbai: {span}",
-      "phaseEnded": "šis etapas baigėsi"
+      "phaseEnded": "šis etapas baigėsi",
+      "phaseNextUnread": "šio etapo pabaiga pasiekta, kitas dar nenuskaitytas"
     },
     "impact": {
       "full_closure": "Visiškas uždarymas",
@@ -162,6 +163,7 @@
       "direction": "{dir}: {counts}",
       "noDirection": "kryptis nenurodyta",
       "nextClosure": "Kitas planuojamas visiškas uždarymas: {where}, nuo {t}",
+      "counted": "Suskaičiuota, galiojantys ir planuojami: {counts}",
       "jamTotalsHead": "Vėlavimas pagal kryptį",
       "jamTotal": "{dir}: +{m} min. ({n})",
       "jamTotalNoDelay": "{dir}: {n}",
@@ -280,6 +282,7 @@
       },
       "svgTitle": "Šviesoforas: {lamp}",
       "green": "Mūsų šaltiniai nieko nepraneša (duomenys: {t}) — tai negarantuoja laisvo kelio.",
+      "greenListed": "Mūsų šaltiniai nepraneša nieko galiojančio (duomenys: {t}) — tai negarantuoja laisvo kelio.",
       "scope": {
         "road": "Visam greitkeliui {road}.",
         "choice": "Jūsų pasirinkimui greitkelyje {road}.",
@@ -1347,7 +1350,17 @@
       "direction": "kryptis {d}",
       "stale": "{year} m. duomenys, senesni nei metai",
       "yearly": "pagal {year} m. metinę statistiką",
-      "notice": "Pastaba dėl naudojimo (§ 23 Abs. 1c StVO): transporto priemonę vairuojantis asmuo važiuodamas negali valdyti ar naudoti jokio techninio prietaiso ar programėlės funkcijos, kuri rodo eismo kontrolės priemones arba joms trukdo. Tai taikoma ir keleivio išmaniajam telefonui, jei vairuotojas iš jo gauna naudos (OLG Karlsruhe). Pažeidimas kainuoja 75 € ir vieną baudos tašką Flensburge. Ši informacija skirta tik planuoti prieš kelionę arba sustojus. Vietos paimtos iš oficialių ir atvirų šaltinių ir gali būti neišsamios ar pasenusios; mobilūs patikrinimai galimi bet kada ir bet kur. Visada laikykitės galiojančio greičio apribojimo. Tai nėra teisinė konsultacija."
+      "notice": "Pastaba dėl naudojimo (§ 23 Abs. 1c StVO): transporto priemonę vairuojantis asmuo važiuodamas negali valdyti ar naudoti jokio techninio prietaiso ar programėlės funkcijos, kuri rodo eismo kontrolės priemones arba joms trukdo. Tai taikoma ir keleivio išmaniajam telefonui, jei vairuotojas iš jo gauna naudos (OLG Karlsruhe). Pažeidimas kainuoja 75 € ir vieną baudos tašką Flensburge. Ši informacija skirta tik planuoti prieš kelionę arba sustojus. Vietos paimtos iš oficialių ir atvirų šaltinių ir gali būti neišsamios ar pasenusios; mobilūs patikrinimai galimi bet kada ir bet kur. Visada laikykitės galiojančio greičio apribojimo. Tai nėra teisinė konsultacija.",
+      "counts": {
+        "checks": "patikrinimai",
+        "vehicles": "išmatuotos transporto priemonės",
+        "violations": "pažeidimai",
+        "cases": "bylos"
+      },
+      "reason": "Miesto nurodyta priežastis",
+      "past": "Įrašai su skaičiais yra vietos, kuriose miestas matavo nurodytu laikotarpiu; tai nereiškia, kad ten dabar stovi matuoklis.",
+      "page": "Miesto puslapis",
+      "office": "Miesto informacija"
     },
     "zone": {
       "head": "Mažos taršos zona",
@@ -1732,7 +1745,9 @@
             "free": "laisva",
             "occupied": "užimta"
           },
-          "onSite": "galioja ženklai vietoje"
+          "onSite": "galioja ženklai vietoje",
+          "length": "ilgis {m} m",
+          "emissionFree": "tik netaršioms transporto priemonėms"
         },
         "entrance": {
           "sign": {
@@ -1755,7 +1770,8 @@
           "cycle_route": "Dviračių maršrutų atkarpos",
           "cycle_junction": "Dviračių tinklo mazgai",
           "cycle_path": "Dviračių takų atkarpos"
-        }
+        },
+        "noPicture": "Čia nurodyta tik, kur yra kameros: „ViaFrei“ jų vaizdų neturi."
       },
       "coaches": {
         "title": "Tarpmiestiniai autobusai ir privatūs traukiniai netoliese",

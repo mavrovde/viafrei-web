@@ -16,7 +16,7 @@ import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { footnoteHtml, messageTextHtml, sourceNames, translatedNoteHtml, weekdayWhen, whereHtml, type MessageTranslation, type Situation } from "./entry.js";
+import { footnoteHtml, messageTextHtml, type MessageTranslation, phaseOf, type Situation, sourceNames, translatedNoteHtml, weekdayWhen, whenText, whereHtml } from "./entry.js";
 import { motorwayPath } from "../site/motorways.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, listHtml } from "./motorway-card.js";
@@ -186,7 +186,10 @@ function messageRow(lang: Lang, road: string, r: BlockRead, m: Record<string, un
   const others = [...new Set(credited.filter((f) => f !== author && f !== m["sourceFamily"] && f !== "bast_lcl").flatMap((f) => { const t = sourceNames(r.meta.attribution, f); return t.length === 0 ? [f] : t; }))];
   const also = others.length === 0 ? "" : `<span class="pcard__sub">${fillHtml(c.alsoBy, { list: others.map(nameHtml).join(", ") })}</span>`;
   const since = str(m["since"]);
-  const when = since === null ? "" : `<span class="entry__l entry__when">${esc(weekdayWhen(lang, new Date(since), now))}</span>`;
+  // the words of one phase of the works stand with that phase's time, then the whole works' as such
+  const phased = phaseOf(m) !== null;
+  const time = phased ? whenText(lang, { validity: { from: since ?? "", until: str(m["until"]) }, wordsPhase: m["wordsPhase"] as Situation["wordsPhase"] ?? null }, now) : since === null ? "" : weekdayWhen(lang, new Date(since), now);
+  const when = time === "" ? "" : `<span class="entry__l entry__when">${esc(time)}</span>`;
   const map = mapOf(lang, m["location"]).replace(/^ · /u, "");
   return (
     `<li id="mw-m${String(k)}"><div class="entry">` +

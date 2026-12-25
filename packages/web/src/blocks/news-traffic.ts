@@ -32,7 +32,7 @@ import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { contextOf, lacksSources, type BlockRead } from "./common.js";
 import { BLOCKS_COPY } from "./copy.js";
-import { headlinedOf, ownHeadline, phaseOf, publishedHeadline, type Headlined } from "./entry.js";
+import { headlinedOf, ownHeadline, phaseNow, phaseOf, publishedHeadline, type Headlined } from "./entry.js";
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangFor } from "../api/client.js";
@@ -70,6 +70,8 @@ const time = (v: unknown): Date | null => {
 /** One closure as the API states it, read for the rule. */
 export type Closure = {
   readonly id: string;
+  /** Of works told in phases: whether the phase is over; absent for works told as a whole. */
+  readonly over?: (now: Date) => boolean;
   /** `RoadSituation.eventKey`: the platform's own event key, the main app's permalink basis; null without one. */
   readonly key: string | null;
   readonly road: string | null;
@@ -101,7 +103,7 @@ export function closuresOf(data: unknown): readonly Closure[] {
     const loc = isObj(s["location"]) ? s["location"] : {};
     // a work of several phases is closed for the time of the phase whose words it shows, not for the whole work's
     const phase = phaseOf(s);
-    return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(publishedHeadline(said)), said, since: phase?.from ?? time(v["from"]), until: phase === null ? time(v["until"]) : phase.until, lat: num(loc["lat"]), lon: num(loc["lon"]), family, ...(Array.isArray(s["alsoFrom"]) ? { from: s["alsoFrom"].filter((f): f is string => typeof f === "string" && f !== family) } : {}) }];
+    return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(publishedHeadline(said)), said, since: phase === null ? time(v["from"]) : phase.from, until: phase === null ? time(v["until"]) : phase.until, ...(phase === null ? {} : { over: (now: Date) => phaseNow(s, now) === "ended" }), lat: num(loc["lat"]), lon: num(loc["lon"]), family, ...(Array.isArray(s["alsoFrom"]) ? { from: s["alsoFrom"].filter((f): f is string => typeof f === "string" && f !== family) } : {}) }];
   });
 }
 
@@ -129,7 +131,8 @@ function sameEvent(a: Closure, b: Closure): boolean {
 export function announcementsOf(closures: readonly Closure[], now: Date, credited: (family: string) => boolean = () => true, limit: number = ANNOUNCE_LIMIT): readonly Announcement[] {
   const t = now.getTime();
   const long = closures.filter((c): c is Closure & { until: Date } => {
-    if (!hasEnd(c.until) || c.until.getTime() <= t) return false;
+    // the end of a phase read as in force is no end of the closure: the next reading says what follows
+    if (!hasEnd(c.until) || (c.over === undefined ? c.until.getTime() <= t : c.over(now))) return false;
     const from = c.since === null ? t : Math.min(c.since.getTime(), t);
     return c.until.getTime() - from >= ANNOUNCE_MIN_S * 1000;
   });
