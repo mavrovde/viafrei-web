@@ -29,7 +29,7 @@ import { entryLinkHtml, withEntryLink } from "../site/source-entry.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { directionHtml, familiesOfSituation, ownHeadline, phaseOf, publishedHeadline, titleHtml, whereHtml, type Situation } from "./entry.js";
+import { closureIdle, directionHtml, familiesOfSituation, ownHeadline, phaseOf, publishedHeadline, titleHtml, whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
 import { pathsOf } from "./live-map.js";
 import { alteredLineOf, creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
@@ -729,10 +729,11 @@ function liveExamples(lang: Lang, i: AskInput, now: Date): QA[] {
     const delay = jam.s.delayMin !== null && jam.s.delayMin >= 1 ? " " + esc(fill(c.delay, { m: jam.s.delayMin })) : "";
     out.push({ q: fillHtml(c.qJams, { road }), a: where === "" ? fillHtml(withoutExample(c.aJams), {}, { jams: plural(lang, n.jams, i.counts.jams), t }) : fillHtml(c.aJams, { where: where + delay }, { jams: plural(lang, n.jams, i.counts.jams), t }), by: autobahn });
   }
-  const closures = i.reports.filter((r) => r.card === "closures");
+  // the example of "is it closed now" is one that is closed now
+  const closures = i.reports.filter((r) => r.card === "closures" && !closureIdle(r.s, now));
   const closure = closures.find((r) => r.s.kind === "closure") ?? closures[0];
-  if (i.counts.closures > 0 && closure !== undefined) {
-    const where = exampleWhere(lang, closure.s);
+  if (i.counts.closures > 0 && i.reports.some((r) => r.card === "closures")) {
+    const where = closure === undefined ? "" : exampleWhere(lang, closure.s);
     out.push({ q: fillHtml(c.qClosures, { road }), a: where === "" ? fillHtml(withoutExample(c.aClosures), {}, { closures: plural(lang, n.closures, i.counts.closures), t }) : fillHtml(c.aClosures, { where }, { closures: plural(lang, n.closures, i.counts.closures), t }), by: autobahn });
   }
   return out;

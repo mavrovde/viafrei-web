@@ -55,7 +55,7 @@ describe("a work two publishers state (alsoFrom) names both", () => {
     const one = place("de", [work()]);
     expect(srcOf(one, "#pcard-roads")).toContain("Stadt Musterstadt Baustellen");
     expect(one).not.toContain("Landesbetrieb Muster");
-    const map = (s: Situation): string => placeMapHtml("de", { lat: 50.94, lon: 6.95 }, 5000, [roadMark("de", s, "a", "roads", read({}))!], null, NOW);
+    const map = (s: Situation): string => placeMapHtml("de", { lat: 50.94, lon: 6.95 }, 5000, [roadMark("de", s, "a", "roads", read({}), NOW)!], null, NOW);
     expect(map(both)).toContain("Landesbetrieb Muster");
     expect(map(work())).not.toContain("Landesbetrieb Muster");
   });

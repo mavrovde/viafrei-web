@@ -295,32 +295,65 @@ export function phaseNow(s: { readonly wordsPhase?: unknown; readonly validity?:
   return state === "ended" && phase.until === null ? "ended" : "in_force";
 }
 
+/** A closure (or any other row) as far as its time goes. */
+export type RowNow = "to_come" | "in_force" | "over";
+type Timed = { readonly wordsPhase?: unknown; readonly validity?: unknown };
+
 /**
- * An answer with `lamp`, `lampReasons` and `situations` as it stands at `now`. The answer is kept for minutes (its
- * `state` of a phase is that of its reading), while the page is written at every request: a closure whose phase has begun
- * since turns the lamp red here, counted as a full closure, without waiting for the next read. Everything else, and an
- * answer without such a closure, is the answer itself: the rows' own times are judged by the clock where they are written.
+ * THE one rule of what is in force at `now`, for a row with a phase and for one told as a whole: every list, lamp, count,
+ * heading and map mark asks it. A phase by `phaseNow` (one whose end is reached with the next not read still stands); a
+ * row without one by its own start and end, an instant it does not state deciding nothing.
  */
-export function lampedNow<T>(data: T, now: Date): T {
+export function rowNow(s: Timed, now: Date): RowNow {
+  const phase = phaseNow(s, now);
+  if (phase !== null) return phase === "not_begun" ? "to_come" : phase === "ended" ? "over" : "in_force";
+  const v = (s.validity ?? {}) as { readonly from?: unknown; readonly until?: unknown };
+  if (Date.parse(String(v.from)) > now.getTime()) return "to_come";
+  return Date.parse(String(v.until)) <= now.getTime() ? "over" : "in_force";
+}
+
+type LampRow = Timed & { readonly kind?: unknown; readonly road?: unknown; readonly blocked?: unknown; readonly closureScope?: unknown; /** The operator's own list a row is from: only its rows carry one. */ readonly autobahnList?: unknown; /** Set by the page on a planned closure of the road's status that has begun since the read. */ readonly announced?: unknown };
+
+/** Whether the row closes the carriageway or the whole road: what the red lamp stands for. */
+const closesRoad = (s: LampRow): boolean => s.blocked === true && s.closureScope !== "ramp";
+
+/** Whether a closure in force at `now` was still to come when the answer was written (`readAt`), so that its lamp and counts do not hold it. */
+function begunSince(s: LampRow, readAt: Date, now: Date): boolean {
+  if (!closesRoad(s) || rowNow(s, now) !== "in_force") return false;
+  if (s.announced === true) return true;
+  return phaseOf(s) === null ? rowNow(s, readAt) === "to_come" : (s.wordsPhase as { readonly state?: unknown }).state === "not_begun" && phaseOf(s)?.from !== null;
+}
+
+type Counted = Readonly<Record<string, unknown>>;
+const moreClosures = (c: Counted, n: number): Counted => (n > 0 && typeof c["closures"] === "number" ? { ...c, closures: c["closures"] + n } : c);
+
+/**
+ * An answer with `lamp`, `lampReasons` and `situations` as it stands at `now`. The answer is kept for minutes, while the
+ * page is written at every request: a closure that has begun since the answer was written (`readAt`), by its phase or by
+ * its own start, turns the lamp red here, counted as a full closure, without waiting for the next read. The road
+ * operator's counts (`roadWide`, a Land's `roads`) leave out its announced closures, so one begun since joins them; a
+ * phase's works have begun before and are not counted twice. Everything else, and an answer without such a closure, is the
+ * answer itself: the rows' own times are judged by the clock where they are written.
+ */
+export function lampedNow<T>(data: T, now: Date, readAt: Date): T {
   if (typeof data !== "object" || data === null) return data;
   const d = data as Readonly<Record<string, unknown>>;
   if (!Array.isArray(d["situations"]) || !Array.isArray(d["lampReasons"])) return data;
-  const begun = (d["situations"] as readonly (Readonly<Record<string, unknown>> | null)[]).filter((s) =>
-    (s?.["wordsPhase"] as { readonly state?: unknown } | null | undefined)?.state === "not_begun" && s?.["blocked"] === true && s["closureScope"] !== "ramp" && phaseOf(s)?.from != null && phaseNow(s, now) === "in_force").length;
-  if (begun === 0) return data;
+  const begun = (d["situations"] as readonly (LampRow | null)[]).filter((s): s is LampRow => s !== null && begunSince(s, readAt, now));
+  if (begun.length === 0) return data;
   const reasons = d["lampReasons"] as readonly { readonly reason: string; readonly lamp: string; readonly count: number }[];
   const counted = reasons.filter((r) => r.reason === "road_closed").reduce((n, r) => n + r.count, 0);
-  return { ...data, lamp: "red", lampReason: "road_closed", lampReasons: [{ reason: "road_closed", lamp: "red", count: counted + begun }, ...reasons.filter((r) => r.reason !== "road_closed")] };
+  const uncounted = begun.filter((s) => s.kind === "closure" && (s.announced === true || (typeof s.autobahnList === "string" && phaseOf(s) === null)));
+  const wide = d["roadWide"], roads = d["roads"];
+  return {
+    ...data, lamp: "red", lampReason: "road_closed", lampReasons: [{ reason: "road_closed", lamp: "red", count: counted + begun.length }, ...reasons.filter((r) => r.reason !== "road_closed")],
+    ...(typeof wide === "object" && wide !== null ? { roadWide: moreClosures(wide as Counted, uncounted.length) } : {}),
+    ...(Array.isArray(roads) ? { roads: (roads as readonly Counted[]).map((r) => moreClosures(r, uncounted.filter((s) => s.road === r["road"]).length)) } : {}),
+  };
 }
 
-/** Whether the row is a closure of the carriageway or of the whole road that is not in force at `now`: its phase or its own time has not begun, or is over. */
-function closureIdle(s: unknown, now: Date): boolean {
-  if (typeof s !== "object" || s === null) return false;
-  const x = s as { readonly blocked?: unknown; readonly closureScope?: unknown; readonly validity?: { readonly from?: unknown; readonly until?: unknown } | null };
-  if (x.blocked !== true || x.closureScope === "ramp") return false;
-  const phase = phaseNow(x, now);
-  return phase === null ? Date.parse(String(x.validity?.from)) > now.getTime() || Date.parse(String(x.validity?.until)) <= now.getTime() : phase === "ended" || phase === "not_begun";
-}
+/** Whether the row is a closure of the carriageway or of the whole road that is not in force at `now`: it has not begun, or is over. */
+export const closureIdle = (s: unknown, now: Date): boolean => typeof s === "object" && s !== null && closesRoad(s) && rowNow(s, now) !== "in_force";
 
 /** The green lamp's line: that nothing is reported, or, over a list with a closure that is not in force, that nothing in force is. */
 export function greenText(lang: Lang, situations: unknown, now: Date): string {

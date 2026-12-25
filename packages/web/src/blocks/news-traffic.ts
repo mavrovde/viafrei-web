@@ -32,7 +32,7 @@ import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { contextOf, lacksSources, type BlockRead } from "./common.js";
 import { BLOCKS_COPY } from "./copy.js";
-import { headlinedOf, ownHeadline, phaseNow, phaseOf, publishedHeadline, type Headlined } from "./entry.js";
+import { headlinedOf, ownHeadline, phaseNow, phaseOf, rowNow, publishedHeadline, type Headlined } from "./entry.js";
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangFor } from "../api/client.js";
@@ -70,8 +70,9 @@ const time = (v: unknown): Date | null => {
 /** One closure as the API states it, read for the rule. */
 export type Closure = {
   readonly id: string;
-  /** Of works told in phases: whether the phase is over; absent for works told as a whole. */
-  readonly over?: (now: Date) => boolean;
+  /** Whether it is over (`rowNow`), and whether the end of its phase is reached with the next one not read. */
+  readonly over: (now: Date) => boolean;
+  readonly reached: (now: Date) => boolean;
   /** `RoadSituation.eventKey`: the platform's own event key, the main app's permalink basis; null without one. */
   readonly key: string | null;
   readonly road: string | null;
@@ -103,7 +104,7 @@ export function closuresOf(data: unknown): readonly Closure[] {
     const loc = isObj(s["location"]) ? s["location"] : {};
     // a work of several phases is closed for the time of the phase whose words it shows, not for the whole work's
     const phase = phaseOf(s);
-    return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(publishedHeadline(said)), said, since: phase === null ? time(v["from"]) : phase.from, until: phase === null ? time(v["until"]) : phase.until, ...(phase === null ? {} : { over: (now: Date) => phaseNow(s, now) === "ended" }), lat: num(loc["lat"]), lon: num(loc["lon"]), family, ...(Array.isArray(s["alsoFrom"]) ? { from: s["alsoFrom"].filter((f): f is string => typeof f === "string" && f !== family) } : {}) }];
+    return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(publishedHeadline(said)), said, since: phase === null ? time(v["from"]) : phase.from, until: phase === null ? time(v["until"]) : phase.until, over: (now) => rowNow(s, now) === "over", reached: (now) => phaseNow(s, now) === "reached", lat: num(loc["lat"]), lon: num(loc["lon"]), family, ...(Array.isArray(s["alsoFrom"]) ? { from: s["alsoFrom"].filter((f): f is string => typeof f === "string" && f !== family) } : {}) }];
   });
 }
 
@@ -132,7 +133,7 @@ export function announcementsOf(closures: readonly Closure[], now: Date, credite
   const t = now.getTime();
   const long = closures.filter((c): c is Closure & { until: Date } => {
     // the end of a phase read as in force is no end of the closure: the next reading says what follows
-    if (!hasEnd(c.until) || (c.over === undefined ? c.until.getTime() <= t : c.over(now))) return false;
+    if (!hasEnd(c.until) || c.over(now)) return false;
     const from = c.since === null ? t : Math.min(c.since.getTime(), t);
     return c.until.getTime() - from >= ANNOUNCE_MIN_S * 1000;
   });
@@ -242,7 +243,10 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
   const what = printed === null ? "" : `<p class="news-entry__text">${esc(printed)}</p>`;
   const germanOnly = lang !== "de" && words !== null && c.germanOnly !== "" ? `<p class="news-entry__note">${esc(c.germanOnly)}</p>` : "";
   const from = a.since;
-  const since = from === null ? "" : ` · ${esc(c.since.replace("{t}", () => momentText(lang, from, now)))}`;
+  // one that has not begun says from when it will be closed
+  const since = from === null ? "" : ` · ${esc((from.getTime() > now.getTime() ? BLOCKS_COPY[lang].entries.when.from.replace("{a}", () => momentText(lang, from, now)) : c.since.replace("{t}", () => momentText(lang, from, now))))}`;
+  // the end of a phase read as in force is no end of the closure
+  const until = a.reached(now) ? BLOCKS_COPY[lang].entries.when.phaseNextUnread : c.until.replace("{t}", () => momentText(lang, a.until, now));
   // the entry's own lines: its publisher's, then each other publisher of its copies, once per licence (the main app's rule);
   // a family the API lists the closure with (`alsoFrom`) is always named
   const publisher = byFamily.get(a.family);
@@ -251,7 +255,7 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
   return (
     `<li class="news-entry news-entry--traffic" id="${announcementId(a.key ?? a.id)}">` +
     `<p class="news-entry__meta"><span class="news-badge news-badge--traffic">${esc(c.badge)}</span> ` +
-    `<span class="news-entry__when">${esc(c.until.replace("{t}", () => momentText(lang, a.until, now)))}${since}</span></p>` +
+    `<span class="news-entry__when">${esc(until)}${since}</span></p>` +
     `<h3 class="news-entry__title">${road}${esc(tt(lang, "kind.closure"))}</h3>` +
     what +
     germanOnly +

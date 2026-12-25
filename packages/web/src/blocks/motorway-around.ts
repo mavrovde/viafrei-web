@@ -21,7 +21,7 @@ import type { Lang } from "../site/pages.js";
 import { withEntryLink } from "../site/source-entry.js";
 import { exitSlug } from "../site/slug.js";
 import { typedJunction } from "./junction-name.js";
-import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead, readAt } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { familiesOfSituation, greenText, lampedNow, titleHtml, whatLine, whereHtml, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
@@ -666,14 +666,14 @@ export function aroundCountHtml(lang: Lang, kinds: readonly (string | null)[] | 
 }
 
 /** The position's Ampel (`motorway-ampel-around`): the lamp, its reasons grouped by code, the scope line of the radius. */
-export function aroundAmpelHtml(lang: Lang, a: Around, dir: Sense | null, now: Date, asOf: Date): string {
+export function aroundAmpelHtml(lang: Lang, a: Around, dir: Sense | null, now: Date, asOf: Date, readAt: Date): string {
   const c = BLOCKS_COPY[lang].mw.ampel;
   const word = { red: "red", amber: "yellow", green: "green" } as const;
   const card = { red: "attention", amber: "info", green: "clear" } as const;
   const why: Readonly<Record<string, string>> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", weather_warning: "warning" };
-  // the answer is kept for minutes: a closure whose phase has begun since turns the lamp red here too
+  // the answer is kept for minutes: a closure that has begun since turns the lamp red here too
   const situations = a.items.flatMap((i) => (i.situation === null ? [] : [i.situation]));
-  const lit = lampedNow({ lamp: a.lamp.lamp, lampReasons: a.lamp.reasons, situations }, now);
+  const lit = lampedNow({ lamp: a.lamp.lamp, lampReasons: a.lamp.reasons, situations }, now, readAt);
   const w = word[lit.lamp];
   const rows = lit.lampReasons
     .filter((x) => x.count > 0)
@@ -794,7 +794,7 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
               ? `<p class="motorway__note mwa__inforce">${fillHtml(c.inForceRadiusOne, { r: a.radiusKm }, { a: jl(a.stretch.lo) })}</p>`
               : `<p class="motorway__note mwa__inforce">${fillHtml(c.inForceRadius, { r: a.radiusKm }, { a: jl(a.stretch.lo), b: jl(a.stretch.hi) })}</p>`);
   const live = v.liveUnavailable === true ? `<p class="motorway__note">${safe(c.liveUnavailable)}</p>` : "";
-  const ampel = aroundAmpelHtml(lang, a, v.dir ?? null, now, atOf(read));
+  const ampel = aroundAmpelHtml(lang, a, v.dir ?? null, now, atOf(read), readAt(read));
   return `<section class="mwa" id="motorway-around" aria-labelledby="mwa-h"${whole ? " data-mw-whole" : ""}>${ampel}<h2 class="motorway__h2" id="mwa-h">${head}</h2>${fallback}${abroad}${where}${nextLine}${piece}${way}${other}${trip}${map}${count}${inForce}${live}${order}${list}${more}</section>`;
 }
 

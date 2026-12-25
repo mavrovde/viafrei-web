@@ -46,7 +46,7 @@ describe("what a town states of its speed checks", () => {
       const li = all(html, "li").map(text);
       expect(li.find((l) => l.includes("Weg 1"))).toContain(`${w.counts.cases}: ${new Intl.NumberFormat(TAGS[lang]).format(5000)} (2024)`);
       expect(li.find((l) => l.includes("Weg 2"))).toContain(w.reason);
-      if (lang !== "de") expect(html).toContain('<q lang="de">Schulweg</q>');
+      if (lang !== "de") expect(all(html, "q[lang=de]").map(text)).toContain("Schulweg");
       const notes = all(html, ".pcard__note").map(text);
       expect(notes).toContain(w.past);
       expect(notes).toContain(`${w.page} (Beispielstadt)`);
@@ -144,6 +144,7 @@ describe("a phase whose start the publisher leaves open", () => {
 // The page is written at every request over an answer kept for minutes: the clock decides, not the answer's `state`.
 describe("a phase that begins or ends while its answer is kept", () => {
   const START = "2026-12-25T06:00:00Z", END = "2026-12-25T08:00:00Z";
+  const READ = new Date("2026-12-25T05:55:00Z");
   const wordsPhase = { from: START, until: END, state: "not_begun" };
   const s = { ...exampleOf<{ data: Situation }>("getRoadSituation").data, kind: "closure", blocked: true, closureScope: "carriageway", validity: { from: "2026-12-01T08:00:00Z", until: "2027-03-01T08:00:00Z" }, wordsPhase } as unknown as Situation;
   const reasons = [{ reason: "narrowing", lamp: "amber", count: 2 }];
@@ -153,8 +154,8 @@ describe("a phase that begins or ends while its answer is kept", () => {
     const own = whenText("de", s, now).split(" · Arbeiten insgesamt")[0]!;
     expect([own.includes(w.running), own.includes("beginnt"), own.includes(w.phaseEnded)]).toEqual([is === "runs", is === "to come", is === "over"]);
     const read = { lamp: "amber", lampReason: "narrowing", lampReasons: reasons, situations: [s] };
-    if (is === "runs") expect(lampedNow(read, now)).toMatchObject({ lamp: "red", lampReason: "road_closed", lampReasons: [{ reason: "road_closed", lamp: "red", count: 1 }, ...reasons] });
-    else expect(lampedNow(read, now)).toBe(read);
+    if (is === "runs") expect(lampedNow(read, now, READ)).toMatchObject({ lamp: "red", lampReason: "road_closed", lampReasons: [{ reason: "road_closed", lamp: "red", count: 1 }, ...reasons] });
+    else expect(lampedNow(read, now, READ)).toBe(read);
     expect(String(whenOfRow("de", "closures", s, now))).toMatch(is === "to come" ? /^ab / : /bis /u);
   });
   it.each([["07:59", "in_force"], ["08:00", "reached"], ["08:02", "reached"], ["20:00", "ended"]] as const)("read while it ran, delivered at %s: %s; the closure stands until the whole works end", (at, is) => {
@@ -194,12 +195,12 @@ describe("a phase that begins or ends while its answer is kept", () => {
   });
   it("only a closure of the carriageway the answer gave as still to come turns the lamp red, and it joins those counted", () => {
     const now = new Date("2026-12-25T06:05:00Z");
-    const lamp = (x: object, lampReasons: object[] = []): unknown => (lampedNow({ lamp: "amber", lampReasons, situations: [x] }, now) as { lamp: unknown }).lamp;
+    const lamp = (x: object, lampReasons: object[] = []): unknown => (lampedNow({ lamp: "amber", lampReasons, situations: [x] }, now, READ) as { lamp: unknown }).lamp;
     expect(lamp(s)).toBe("red");
     expect(lamp({ ...s, wordsPhase: { ...wordsPhase, until: null } })).toBe("red");
     for (const o of [{ blocked: false }, { closureScope: "ramp" }, { wordsPhase: undefined }, { wordsPhase: null }, { wordsPhase: { ...wordsPhase, state: "in_force" } }, { wordsPhase: { ...wordsPhase, from: null } }]) expect(lamp({ ...s, ...o }), JSON.stringify(o)).toBe("amber");
-    expect(lampedNow({ lamp: "red", lampReasons: [{ reason: "road_closed", lamp: "red", count: 3 }], situations: [s, s] }, now)).toMatchObject({ lampReasons: [{ count: 5 }] });
-    for (const x of [null, undefined, "x", {}, { lampReasons: [], situations: [null] }, { situations: [s] }, { lampReasons: [] }]) expect(lampedNow(x, now)).toBe(x);
+    expect(lampedNow({ lamp: "red", lampReasons: [{ reason: "road_closed", lamp: "red", count: 3 }], situations: [s, s] }, now, READ)).toMatchObject({ lampReasons: [{ count: 5 }] });
+    for (const x of [null, undefined, "x", {}, { lampReasons: [], situations: [null] }, { situations: [s] }, { lampReasons: [] }]) expect(lampedNow(x, now, READ)).toBe(x);
   });
   it("a Land's long closures: a phase counts from its own start and until its own end", () => {
     const at = (from: string | null, until: string | null): Row => ({ ...s, id: `${String(from)}/${String(until)}`, road: "A7", sourceFamily: "town_a", wordsPhase: { from, until, state: "in_force" } });
@@ -219,7 +220,7 @@ it("the position's Ampel: a kept answer's closure whose phase has begun since is
   const [begins, ends] = ["2026-12-20T06:00:00Z", "2026-12-25T08:00:00Z"];
   const item = (state: string): AroundItem => ({ kind: "closure", id: "x", along: 0, name: null, metres: 300, side: null, j: null, lat: 50, lon: 8, jam: null,
     situation: { blocked: true, closureScope: "carriageway", validity: { from: begins, until: null }, wordsPhase: { from: begins, until: ends, state } } as unknown as Situation });
-  const card = (state: string, at: string): string => aroundAmpelHtml("de", { road: "A7", onRoad: true, radiusKm: 10, items: [item(state)], lamp: { lamp: "green", reasons: [] } } as unknown as Around, null, new Date(at), new Date(at));
+  const card = (state: string, at: string): string => aroundAmpelHtml("de", { road: "A7", onRoad: true, radiusKm: 10, items: [item(state)], lamp: { lamp: "green", reasons: [] } } as unknown as Around, null, new Date(at), new Date(at), new Date("2026-12-19T06:00:00Z"));
   expect(card("not_begun", begins)).toMatch(/ampel--red.*Vollsperrung/su);
   expect(card("not_begun", "2026-12-20T05:59:00Z")).toContain("nichts in Kraft gemeldet");
   expect(card("ended", ends)).toMatch(/ampel--green.*nichts in Kraft gemeldet/su);

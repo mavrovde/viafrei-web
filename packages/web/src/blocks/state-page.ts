@@ -29,11 +29,11 @@ import { motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { STATES, statePath } from "../site/states.js";
-import { atOf, berlinWhen, contextOf, creditsOf, lacksSources, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditsOf, lacksSources, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead, readAt } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stateHead } from "./heads.js";
 import { eventHtml } from "./weather-words.js";
-import { entryHtml, familiesOfSituation, headlinedOf, lampedNow, ownHeadline, phaseNow, phaseOf, publishedHeadline, sourcesOfSituation, type Situation } from "./entry.js";
+import { entryHtml, familiesOfSituation, headlinedOf, lampedNow, ownHeadline, phaseOf, publishedHeadline, type RowNow, rowNow, sourcesOfSituation, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { timelineHtml } from "./motorway-page.js";
 import { LIVE_MAP_READ_MS, STATE_LIVE_MAP_ID, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
@@ -130,7 +130,7 @@ const AUTOBAHN = new Set(["autobahn", "bkg_gvisys"]);
 const roadFamilies = (r: BlockRead): ReadonlySet<string> => new Set([...AUTOBAHN, ...situationsOf(r).map((x) => x.family)]);
 
 /** One situation of the answer, read for the page. */
-type Sit = { readonly id: string; readonly kind: string; readonly road: string; readonly family: string; readonly headline: string | null; /** ViaFrei's own word where the publisher gave no headline, by the page's language. */ readonly own: (lang: Lang) => string | null; readonly subtitle: string | null; readonly lengthM: number | null; readonly delayMin: number | null; readonly since: Date | null; /** Whether the phase the words are of is over; never for works told as a whole. */ readonly over: (now: Date) => boolean; readonly lat: number | null; readonly lon: number | null };
+type Sit = { readonly id: string; readonly kind: string; readonly road: string; readonly family: string; readonly headline: string | null; /** ViaFrei's own word where the publisher gave no headline, by the page's language. */ readonly own: (lang: Lang) => string | null; readonly subtitle: string | null; readonly lengthM: number | null; readonly delayMin: number | null; readonly since: Date | null; /** Whether it is in force (`rowNow`). */ readonly stands: (now: Date) => RowNow; readonly lat: number | null; readonly lon: number | null };
 
 function situationsOf(r: BlockRead | null): readonly Sit[] {
   if (r === null || !isObj(r.data)) return [];
@@ -143,9 +143,9 @@ function situationsOf(r: BlockRead | null): readonly Sit[] {
     // the words of a phase are true from its own start: a closure of a phase that has not begun, or is over, is none in force
     const phase = phaseOf(x);
     const from = phase === null ? Date.parse(str(isObj(x["validity"]) ? x["validity"]["from"] : null) ?? "") : (phase.from?.getTime() ?? Number.NaN);
-    const over = (now: Date): boolean => phaseNow(x, now) === "ended";
+    const stands = (now: Date): RowNow => rowNow(x, now);
     const at = isObj(x["location"]) ? x["location"] : {};
-    return [{ id: str(x["id"]) ?? "", kind, road, family: str(x["sourceFamily"]) ?? "", headline: str(publishedHeadline(said)), own: (lang) => ownHeadline(lang, said), subtitle: str(x["subtitle"]), lengthM: num(x["lengthM"]), delayMin: num(x["delayMin"]), since: Number.isNaN(from) ? null : new Date(from), over, lat: num(at["lat"]), lon: num(at["lon"]) }];
+    return [{ id: str(x["id"]) ?? "", kind, road, family: str(x["sourceFamily"]) ?? "", headline: str(publishedHeadline(said)), own: (lang) => ownHeadline(lang, said), subtitle: str(x["subtitle"]), lengthM: num(x["lengthM"]), delayMin: num(x["delayMin"]), since: Number.isNaN(from) ? null : new Date(from), stands, lat: num(at["lat"]), lon: num(at["lon"]) }];
   });
 }
 
@@ -165,7 +165,7 @@ export function longestJams(r: BlockRead | null): readonly Sit[] {
 export function longClosures(r: BlockRead | null, now: Date): readonly Sit[] {
   const before = now.getTime() - STATE_LIMITS.longAgeH * 3_600_000;
   return situationsOf(r)
-    .filter((s) => s.kind === "closure" && s.since !== null && s.since.getTime() <= before && !s.over(now))
+    .filter((s) => s.kind === "closure" && s.since !== null && s.since.getTime() <= before && s.stands(now) === "in_force")
     .sort((a, b) => a.since!.getTime() - b.since!.getTime() || a.road.localeCompare(b.road, "de", { numeric: true }) || a.id.localeCompare(b.id))
     .slice(0, STATE_LIMITS.long);
 }
@@ -239,7 +239,7 @@ function roadTopItems(lang: Lang, reads: StateReads, now: Date): TopItem[] {
   const h = PAGE_HEAD_COPY[lang];
   const items: TopItem[] = [];
   const sits = situationsOf(reads.roads).filter((s) => s.family === "autobahn");
-  for (const s of sits.filter((x) => x.kind === "closure")) items.push({ severity: "closure", what: raw(esc(h.what.closure)), where: raw(link(motorwayPath(lang, s.road), s.road)), key: topKey("closure", s) });
+  for (const s of sits.filter((x) => x.kind === "closure" && x.stands(now) === "in_force")) items.push({ severity: "closure", what: raw(esc(h.what.closure)), where: raw(link(motorwayPath(lang, s.road), s.road)), key: topKey("closure", s) });
   for (const j of longestJams(reads.jams)) {
     const minutes = j.delayMin === null || j.delayMin <= 0 ? null : j.delayMin;
     const delay = minutes === null ? "" : ` · ${esc(fill(t.delay, { min: Math.round(minutes) }))}`;
@@ -263,7 +263,7 @@ export function stateFirstHtml(lang: Lang, code: string, reads: StateReads, now:
   const t = BLOCKS_COPY[lang].state;
   const h = PAGE_HEAD_COPY[lang];
   const land = landName(lang, code);
-  const data = lampedNow(reads.roads.data, now);
+  const data = lampedNow(reads.roads.data, now, readAt(reads.roads));
   const roads = roadsOf(data);
   const listing = roads !== null && !reads.roads.stale;
   const counts = roads === null ? null : landCountsOf(roads);
@@ -334,7 +334,7 @@ export function mapRoads(lang: Lang, code: string, r: BlockRead | null): string 
 export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const land = landName(lang, code);
-  const roads = roadsOf(reads.roads.data);
+  const roads = roadsOf(lampedNow(reads.roads.data, now, readAt(reads.roads)));
   const counts = roads === null ? null : landCountsOf(roads);
   const head = `<section class="statepage__card" id="state-traffic">${String(sectionHead({ id: "state-traffic-h", title: raw(esc(t.roads)), count: counts === null ? null : total(counts) }))}`;
   // GSC 2026-12-21: the road pages were reached through the sitemap alone; the Land's part of the road hub

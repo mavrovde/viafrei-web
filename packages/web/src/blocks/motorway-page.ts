@@ -29,12 +29,12 @@ import type { Lang } from "../site/pages.js";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
-import { atOf, instant, berlinWhen, contextOf, creditsOf, DWD_WARNINGS_FAMILY, oldWarningsOf, oldWarningsReason, lacksSources, lampOn, readBlock, sourcesFoot, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, instant, berlinWhen, contextOf, creditsOf, DWD_WARNINGS_FAMILY, oldWarningsOf, oldWarningsReason, lacksSources, lampOn, readBlock, sourcesFoot, staleSourcesHtml, type BlockRead, readAt } from "./common.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { NO_CHARGING_FILTER, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { englishOf, germanFoldHtml, hazardWord } from "./weather-words.js";
-import { directionHtml, entryHtml, familiesOfSituation, footnoteHtml, greenText, lampedNow, phaseOf, sourcesOfSituation, whereHtml, type Situation } from "./entry.js";
+import { closureIdle, directionHtml, entryHtml, familiesOfSituation, footnoteHtml, greenText, lampedNow, phaseOf, rowNow, sourcesOfSituation, whereHtml, type Situation } from "./entry.js";
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml, warningsFreshHtml, type CardRetry } from "./motorway-card.js";
@@ -81,7 +81,7 @@ type Junction = RoadJunction;
 type JunctionHref = (name: string, no: string | null | undefined) => string | null;
 type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count: number };
 /** A `roadStatus` item as viafrei-api states it: `title` and `subtitle` are nullable there, so they are here. */
-type RoadStatusItem = { readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null; readonly lat?: number | null; readonly lon?: number | null; /** As a situation's (viafrei-api#553). */ readonly wordsPhase?: Situation["wordsPhase"] };
+type RoadStatusItem = { readonly id?: string; readonly sourceFamily?: string; readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null; readonly lat?: number | null; readonly lon?: number | null; /** As a situation's (viafrei-api#553). */ readonly wordsPhase?: Situation["wordsPhase"] };
 /**
  * The conditions as `conditionsOf` admits them. viafrei-api states `roadWide` null exactly when its `motorway` is: it
  * holds no Autobahn GmbH reading of the road. Today's page then has no tick of the road in its window and writes the
@@ -131,8 +131,34 @@ const WHY: Readonly<Record<string, string>> = { road_closed: "closure", ramp_clo
 /** Where a reason's rows are on the page. */
 const WHY_CARD: Readonly<Record<string, string>> = { road_closed: "#mwk-closures", ramp_closed: "#mwk-closures", jam: "#mwk-jams", narrowing: "#mwk-roadworks", weather_warning: "#mwk-weather" };
 
-function conditionsOf(read: unknown, now: Date): Conditions | null {
-  const v = lampedNow(read, now);
+/** Whether a planned item is no plan any more: its stated start is reached, or its end. One without a stated start stays a plan. */
+function plannedReached(x: RoadStatusItem, now: Date): boolean {
+  if (x.status !== "planned") return false;
+  const stands = rowNow(plannedSituation(x, 0), now);
+  return stands === "over" || (stands === "in_force" && !Number.isNaN(beginOf(x)));
+}
+
+/**
+ * The answer with the planned closures of its road status that have begun since it was written taken out of the plans:
+ * each is its own row of the reports (the status names a report by its id without the family), or, where the answer
+ * lists none, stands there as one written from the plan, in force; one that is over already is in neither.
+ */
+function plansBegun(read: unknown, now: Date): unknown {
+  if (!isObj(read) || !isObj(read["roadStatus"]) || !Array.isArray(read["situations"])) return read;
+  const items = arr(read["roadStatus"]["items"]) as readonly RoadStatusItem[];
+  const begun = items.filter((x) => plannedReached(x, now));
+  if (begun.length === 0) return read;
+  const given = arr(read["situations"]);
+  const ids = new Set(given.map((s) => (isObj(s) ? s["id"] : null)));
+  const rows = begun.flatMap((x, i) => {
+    const s = { ...plannedSituation(x, i), sourceFamily: x.sourceFamily ?? "autobahn", announced: true };
+    return ids.has(`${s.sourceFamily}:${String(x.id)}`) || rowNow(s, now) !== "in_force" ? [] : [s];
+  });
+  return { ...read, situations: [...given, ...rows], roadStatus: { ...read["roadStatus"], items: items.filter((x) => !begun.includes(x)) } };
+}
+
+function conditionsOf(r: BlockRead, now: Date): Conditions | null {
+  const v = lampedNow(plansBegun(r.data, now), now, readAt(r));
   if (!isObj(v) || (v["lamp"] !== "red" && v["lamp"] !== "amber" && v["lamp"] !== "green") || !(isObj(v["roadWide"]) || v["roadWide"] === null)) return null;
   return quietOf(cardedOf(v as unknown as Conditions));
 }
@@ -325,10 +351,10 @@ const ROW_PREFIX = { closures: "c", jams: "j", roadworks: "r", warnings: "x" } a
  * announced items whose nearest junction is the page's, the road-wide counts the kept rows' own; a row with no point
  * is no row of any junction.
  */
-function stretchConditionsOf(d: Conditions, js: readonly Junction[], id: string): Conditions {
+function stretchConditionsOf(d: Conditions, js: readonly Junction[], id: string, now: Date): Conditions {
   const ours = (at: { readonly lat: number; readonly lon: number } | null): boolean => nearestJunction(js, at)?.id === id;
   const situations = d.situations.filter((s) => ours(s.location));
-  const n = (card: SituationCard): number => situations.filter((s) => SITUATION_CARD(s) === card).length;
+  const n = (card: SituationCard): number => situations.filter((s) => SITUATION_CARD(s) === card && !closureIdle(s, now)).length;
   const roadWide = d.roadWide === null ? null : { closures: n("closures"), jams: n("jams"), warnings: n("warnings"), roadworks: n("roadworks") };
   const point = (x: RoadStatusItem): { lat: number; lon: number } | null => (typeof x.lat === "number" && typeof x.lon === "number" ? { lat: x.lat, lon: x.lon } : null);
   const roadStatus = d.roadStatus === null ? null : { ...d.roadStatus, items: d.roadStatus.items.filter((x) => ours(point(x))) };
@@ -1430,7 +1456,7 @@ function pageFormHtml(p: PageParts): string {
 function pageHeadHtml(p: PageParts, search: string): string {
   const { lang, road, exit, reads } = p;
   const lamp = reads.exitLamp ?? null;
-  const ampel = lamp === null || lamp.stale ? null : conditionsOf(lamp.data, p.now);
+  const ampel = lamp === null || lamp.stale ? null : conditionsOf(lamp, p.now);
   const head = liveHead(lang, { road, d: p.d, cond: p.cond, timeline: reads.timeline, exit, search, unread: p.unread, kept: p.kept, chosen: choosesPart(p.view.chosen), ampel }, p.now);
   if (exit === null) return head;
   const ampelEnd = head.startsWith('<section class="pcard') ? head.indexOf("</section>") + "</section>".length : 0;
@@ -1500,7 +1526,7 @@ function pageHtml(p: PageParts, rows: Conditions): string {
 export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, o: Partial<MotorwayPageView> = {}): MotorwayApiAnswer {
   const view: MotorwayPageView = { ...PLAIN_VIEW, ...o };
   const cond0 = reads.cond;
-  const d = cond0 === null ? null : conditionsOf(cond0.data, now);
+  const d = cond0 === null ? null : conditionsOf(cond0, now);
   if (cond0 === null || d === null) return { kind: "unavailable" };
   const { cond, unread } = roadReadOf(cond0, d);
   const junctions = junctionsOf(reads.list, road);
@@ -1509,7 +1535,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const exit = found.exit;
   const stretch = pageStretchOf(reads, road, exit, view);
   // an exit page's cards and map list the junction's own rows; its head and Ampel keep the road's read
-  const rows = exit === null || junctions === null ? d : stretchConditionsOf(d, junctions, exit.id);
+  const rows = exit === null || junctions === null ? d : stretchConditionsOf(d, junctions, exit.id, now);
   const parts: PageParts = {
     lang,
     road,

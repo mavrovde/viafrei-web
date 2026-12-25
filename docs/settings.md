@@ -127,6 +127,7 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_EXITS_WARM_PAUSE_MS` | 5000 | 500–50000 | lib/sitemap-api.ts `EXITS_WARM_PAUSE_MS` | The pause between two tries of the exit list's read while a fresh process holds none; an exit page's robots are unknown until it does. |
 | `WEB_SITEMAP_PLACES_INDEX_TIMEOUT_MS` | 8000 | 800–80000 | pages/sitemap-places.xml.ts `INDEX_TIMEOUT_MS` | The digest's index can take longer than one tile: it lists every town. |
 | `WEB_PAGE_HELD_MAX_BYTES` | 8388608 | 1048576–83886080 | lib/page-held.ts `PAGE_HELD_MAX_BYTES` | Held crawler pages, gzip, in all. |
+| `WEB_PAGE_HELD_MAX_AGE_S` | 86400 | 8640–604800 | lib/page-held.ts `heldPage` | How old a held crawler page may be when it is still the answer; an older one is no answer, as its closures and counts are not of the day any more. |
 | `WEB_PAGE_HELD_ENTRY_MAX_BYTES` | 1048576 | 131072–10485760 | lib/page-held.ts `PAGE_HELD_ENTRY_MAX_BYTES` | One held crawler page, gzip, at most. |
 | `WEB_SITEMAP_HELD_MAX` | 2000 | 200–20000 | lib/sitemap-held.ts `SITEMAP_HELD_MAX` | Bound of the held bodies: every sitemap address of every language and part, with room to spare. |
 | `WEB_SITEMAP_HELD_MAX_BYTES` | 12582912 | 1310720–41943040 | lib/sitemap-held.ts `SITEMAP_HELD_MAX_BYTES` | Held sitemap bodies, gzip, in all. |

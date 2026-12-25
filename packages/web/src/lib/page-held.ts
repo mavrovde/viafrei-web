@@ -40,7 +40,7 @@ export const PAGE_HELD_ENTRY_MAX_BYTES = SETTINGS.pageHeldEntryMaxBytes;
 /** What the replay needs besides the body: the page's own declarations, which pick its CSP. */
 export type HeldFlags = { readonly hasScript: boolean; readonly hasForm: boolean; readonly clarityPage: boolean; readonly preloadSheet: string | null; readonly cacheControl: string | null };
 
-const store = new HeldStore<HeldFlags>(PAGE_HELD_MAX_BYTES, PAGE_HELD_ENTRY_MAX_BYTES);
+const store = new HeldStore<{ readonly at: number; readonly flags: HeldFlags }>(PAGE_HELD_MAX_BYTES, PAGE_HELD_ENTRY_MAX_BYTES);
 let refused = 0;
 
 /** The key of a page's copy: its address (path and query) and the map platform its links were written for. */
@@ -48,13 +48,14 @@ export const heldKey = (url: URL, mapPlatform: string | undefined): string => `$
 
 /** Keep `raw` (the body as rendered, before the middleware's nonce) for `key`, its `nonce` attribute removed. */
 export function holdPage(key: string, raw: string, nonce: string, flags: HeldFlags): boolean {
-  return store.set(key, raw.split(` nonce="${nonce}"`).join(""), flags);
+  return store.set(key, raw.split(` nonce="${nonce}"`).join(""), { at: Date.now(), flags });
 }
 
-/** The copy held for `key` (moved to the young end), or null. */
-export function heldPage(key: string): { readonly raw: string; readonly flags: HeldFlags } | null {
+/** The copy held for `key` (moved to the young end), or null: none, or one older than `pageHeldMaxAgeS`. */
+export function heldPage(key: string, now: number = Date.now()): { readonly raw: string; readonly flags: HeldFlags } | null {
   const e = store.get(key);
-  return e === null ? null : { raw: e.text, flags: e.meta };
+  if (e === null || now - e.meta.at > SETTINGS.pageHeldMaxAgeS * 1000) return null;
+  return { raw: e.text, flags: e.meta.flags };
 }
 
 const isGet = (method: string): boolean => method === "GET" || method === "HEAD";

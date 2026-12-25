@@ -177,7 +177,7 @@ export type Attribution = {
   readonly sourceUrl: string | null;
 };
 /** One family's entry of meta.freshness: its data instant (null when unknown), and whether the API calls it stale by the family's own cadence (absent when it does not say); when its source was last asked and found current, where the answer says it. */
-export type FreshnessEntry = { readonly family: string; readonly dataAsOf: string | null; readonly stale?: boolean; readonly lastCheckedAt?: string | null };
+export type FreshnessEntry = { readonly family: string; readonly dataAsOf: string | null; /** The data's age in whole seconds when the API read it. */ readonly ageS?: number; readonly stale?: boolean; readonly lastCheckedAt?: string | null };
 /** One entry of meta.statements: what a source says of its own data, and the language the text is in. */
 export type SourceStatement = { readonly family: string; readonly text: string; readonly textLanguage: string };
 export type NowMeta = {
@@ -244,7 +244,7 @@ export function asGermanyNow(envelope: unknown): GermanyNow | null {
 /** One family's freshness entry: its family and its data instant; none when it names no family. */
 function freshnessOf(f: Readonly<Record<string, unknown>>): FreshnessEntry[] {
   if (typeof f["family"] !== "string") return [];
-  return [{ family: f["family"], dataAsOf: typeof f["dataAsOf"] === "string" ? f["dataAsOf"] : null, ...(typeof f["stale"] === "boolean" ? { stale: f["stale"] } : {}), ...(typeof f["lastCheckedAt"] === "string" ? { lastCheckedAt: f["lastCheckedAt"] } : {}) }];
+  return [{ family: f["family"], dataAsOf: typeof f["dataAsOf"] === "string" ? f["dataAsOf"] : null, ...(typeof f["ageS"] === "number" ? { ageS: f["ageS"] } : {}), ...(typeof f["stale"] === "boolean" ? { stale: f["stale"] } : {}), ...(typeof f["lastCheckedAt"] === "string" ? { lastCheckedAt: f["lastCheckedAt"] } : {}) }];
 }
 
 /** The family whose tick is the motorway panels' Stand (the owner rule): the Autobahn GmbH feed. */

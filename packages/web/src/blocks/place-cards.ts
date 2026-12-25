@@ -45,11 +45,11 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinDayOf, berlinWhen, contextOf, creditedFamilies, lacksSources, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead } from "./common.js";
+import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinDayOf, berlinWhen, contextOf, creditedFamilies, lacksSources, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead, readAt } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
-import { entryHtml, familiesOfSituation, greenText, lampedNow, messageAnchor, messageTextHtml, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
+import { entryHtml, familiesOfSituation, greenText, lampedNow, messageAnchor, messageTextHtml, rowNow, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingCardQuery, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
@@ -735,7 +735,7 @@ type AmpelPart = { readonly lamp: Lamp; readonly reasons: readonly AmpelReason[]
 function roadsAmpel(lang: Lang, roads: BlockRead | null, now: Date): AmpelPart {
   const c = BLOCKS_COPY[lang].place;
   const mw = BLOCKS_COPY[lang].mw.ampel;
-  const data = lampedNow(roads?.data, now);
+  const data = lampedNow(roads?.data, now, roads === null ? now : readAt(roads));
   const roadLamp = isObj(data) && isLamp(data["lamp"]) ? data["lamp"] : null;
   if (roads === null || roadLamp === null) return { lamp: "amber", reasons: [{ html: `<li class="ampel__reason ampel__reason--yellow">${esc(c.ampel.sightRoads)}</li>`, text: c.ampel.sightRoads }] };
   const rs = arr(isObj(data) ? data["lampReasons"] : null).filter((x): x is LampReason => isObj(x) && typeof x["reason"] === "string" && isLamp(x["lamp"]) && typeof x["count"] === "number" && x["count"] > 0);
@@ -1637,13 +1637,16 @@ export type RoadCounts = Readonly<Record<(typeof ROAD_KINDS)[number], number>>;
 /**
  * Owner 2026-12-21: the roads card's summary names the kinds it counted first, in their order (closures, jams and
  * accidents, roadworks), each with its plural form, then the ring; the kinds it did not count follow in one "none"
- * clause, never with a source missing (`gap`): the card then says so. Nothing counted is one sentence for the ring. "2 ремонта в радиусе 5,0 km; перекрытий, пробок и аварий нет".
+ * clause, never with a source missing (`gap`): the card then says so. Closures listed
+ * that are not in force are not counted, and then none is said to be missing: `idle` is the sentence for a card that holds
+ * nothing else ("nothing in force is reported"). Nothing counted is one sentence for the ring. "2 ремонта в радиусе 5,0 km; перекрытий, пробок и аварий нет".
  */
-export function roadsSummary(lang: Lang, n: RoadCounts, d: string, gap = false): string {
+export function roadsSummary(lang: Lang, n: RoadCounts, d: string, gap = false, idle: string | null = null): string {
   const c = BLOCKS_COPY[lang].place;
   const ring = fill(c.ring, { d });
   const some = ROAD_KINDS.filter((k) => n[k] > 0);
-  const none = ROAD_KINDS.filter((k) => n[k] === 0);
+  const none = ROAD_KINDS.filter((k) => n[k] === 0 && !(k === "closures" && idle !== null));
+  if (some.length === 0 && idle !== null) return idle;
   if (some.length === 0) return gap ? BLOCKS_COPY[lang].gap.note : fill(c.roads.allNone, { ring });
   const counts = some.map((k) => plural(lang, c.roads.n[k], n[k])).join(", ");
   const said = fill(c.roads.some, { counts, ring });
@@ -1652,6 +1655,9 @@ export function roadsSummary(lang: Lang, n: RoadCounts, d: string, gap = false):
   const kinds = listFormat(TAGS[lang], { style: "long", type: c.roads.list === "conjunction" ? "conjunction" : "disjunction" }).format(none.flatMap((k) => c.roads.zero[k]));
   return fill(c.roads.both, { some: said, none: fill(c.roads.none, { kinds }) });
 }
+/** Whether a row is a closure in force: what makes its card urgent. */
+const shut = (s: Situation, now: Date): boolean => (s.kind === "closure" || s.blocked) && rowNow(s, now) === "in_force";
+
 /** The sources that say something of their data at the place (`road-statements.ts`), but Autobahn GmbH's two and those of the road context, which have their own card and block. */
 function statingRows(r: BlockRead): readonly { readonly sourceFamily: string }[] {
   const context = new Set(arr(r.meta.around?.["roadContext"]).map((x) => (isObj(x) ? x["sourceFamily"] : null)));
@@ -1676,11 +1682,12 @@ function roadsCard(lang: Lang, r: BlockRead | null, around: string, now: Date, p
   // no row: every source the answer names is credited, unless the lorry networks' credits stand in the foot
   if (rows.length === 0) return cardHtml(lang, "roads", c.title.roads, lead(gap ? BLOCKS_COPY[lang].gap.note : fill(c.roads.clear, { d })) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, lorry.foot.length === 0 ? [] : statingRows(r), true, lorry));
   const n = (k: (s: Situation) => boolean): number => rows.filter(k).length;
-  const counts = roadsSummary(lang, { closures: n((s) => s.kind === "closure"), jams: n((s) => s.kind === "jam" || s.kind === "accident"), roadworks: n((s) => s.kind === "roadworks") }, d, gap);
+  const idle = rows.some((s) => s.kind === "closure" && rowNow(s, now) !== "in_force");
+  const counts = roadsSummary(lang, { closures: n((s) => s.kind === "closure" && rowNow(s, now) === "in_force"), jams: n((s) => s.kind === "jam" || s.kind === "accident"), roadworks: n((s) => s.kind === "roadworks") }, d, gap, idle ? fill(BLOCKS_COPY[lang].mw.ampel.greenListed, { t: berlinWhen(lang, atOf(r), now) }) : null);
   const missing = gap && counts !== BLOCKS_COPY[lang].gap.note ? `<p class="pcard__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
   const items = roadItems(lang, r, split.listed, page);
   const note = translatedNoteHtml(lang, split.listed.map((x) => x.s));
-  return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + missing + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, [...rows, ...statingRows(r)], true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
+  return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + missing + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, [...rows, ...statingRows(r)], true, lorry), rows.some((s) => shut(s, now)));
 }
 
 /**
@@ -1697,7 +1704,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   const nearNote = translatedNoteHtml(lang, near.map((x) => x.s));
   const nearHtml = nearBlock + (nearBlock === "" || nearNote === null ? "" : `<p class="pcard__note">${nearNote}</p>`);
   const nearFoot = roads === null || near.length === 0 ? "" : footLines(lang, roads, near.map((x) => x.s), false);
-  const urgent = near.some((x) => x.s.kind === "closure" || x.s.blocked);
+  const urgent = near.some((x) => shut(x.s, now));
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["junctions"])) return errorCard(lang, "motorways", c.title.motorways);
   // `centred`: the junction is the location code list's (Release B's motorways), whose exits the motorway pages are;
   // a junction of the nearby answer's own list is named, not linked
@@ -2451,7 +2458,7 @@ function placeMapMarks(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions):
   if (roads !== null && split !== null) {
     for (const [card, rows] of [["roads", split.listed], ["motorways", split.motorways]] as const) {
       for (const x of rows) {
-        const m = roadMark(lang, x.s, x.anchor, card, roads);
+        const m = roadMark(lang, x.s, x.anchor, card, roads, o.now);
         if (m !== null) out.push(m);
       }
     }
