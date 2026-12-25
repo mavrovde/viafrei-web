@@ -6,7 +6,7 @@
 import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { isSearchQuery, SEARCH_MAX } from "../site/search.js";
-import { escQuoted as esc } from "../shared/html.js";
+import { escQuoted } from "../shared/html.js";
 import { isKind, renderNone, renderResults, siteSearch, type Kind } from "./site-search.js";
 import { SEARCH_RESULTS_DEADLINE_MS, type ApiSearchOptions } from "../blocks/site-search.js";
 import { SETTINGS } from "./settings.js";
@@ -28,10 +28,10 @@ export async function resolveSearchPage(lang: Lang, params: URLSearchParams, api
   const p = params.get("page") ?? "1";
   const page = /^[1-9]\d{0,2}$/.test(p) ? Number(p) : 1;
   if (q === "") return { q, html: "" };
-  if (!isSearchQuery(q)) return { q, html: `<p class="ss-hint">${esc(t(lang, "search.hint"))}</p>` };
+  if (!isSearchQuery(q)) return { q, html: `<p class="ss-hint">${escQuoted(t(lang, "search.hint"))}</p>` };
   const r = await siteSearch(lang, q, { mode: "page", kind, page }, { ...api, deadlineMs: Math.min(api.deadlineMs ?? SEARCH_RESULTS_DEADLINE_MS, SEARCH_PAGE_TIMEOUT_MS) });
   if (r !== null && r.groups.length > 0) return { q, html: renderResults(lang, q, r, { mode: "page", kind, page }) };
-  const partial = r !== null && r.partial.length > 0 ? `<p class="ss-partial">${esc(t(lang, "search.partial"))}</p>` : "";
+  const partial = r !== null && r.partial.length > 0 ? `<p class="ss-partial">${escQuoted(t(lang, "search.partial"))}</p>` : "";
   // 2.5.8 (AC 4): the nearest spellings came with the answer (`siteSearch` asks them only when nothing was found)
   return { q, html: renderNone(lang, q, r?.nearest ?? null).replace(/<\/div>$/, `${partial}</div>`) };
 }

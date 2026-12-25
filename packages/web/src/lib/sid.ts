@@ -40,7 +40,7 @@ import { lorryReportRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 import { cappedBody } from "./capped-body.js";
 import { SITE_ORIGIN } from "../site/endpoints.js";
 import { TERMS } from "../site/terms.js";
-import { isObj } from "../shared/json.js";
+import { isObj, objOf } from "../shared/json.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
@@ -122,9 +122,8 @@ async function fieldsOf(req: Request): Promise<Fields | null> {
   const read = await cappedBody(req, MAX_BODY);
   if (read.kind !== "ok") return null;
   try {
-    const v: unknown = JSON.parse(read.text);
-    if (typeof v !== "object" || v === null || Array.isArray(v)) return null;
-    const b = v as Record<string, unknown>;
+    const b = objOf(JSON.parse(read.text));
+    if (b === null) return null;
     const { at, road, ids, lang } = b;
     if (typeof ids !== "string" || !IDS.test(ids) || typeof lang !== "string" || !isLang(lang)) return null;
     // exactly one of the two: the point a place card was read at, or the road a motorway card was read for

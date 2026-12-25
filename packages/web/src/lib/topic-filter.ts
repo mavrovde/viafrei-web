@@ -20,6 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { filterCopy } from "./motorway-filter.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { allNone, esc } from "@viafrei/design";
+import { unescapeAttr } from "../shared/attributes.js";
 
 export const PLACE_CARD_IDS = ["stations", "fuel", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts", "speed"] as const;
 export type PlaceCardId = (typeof PLACE_CARD_IDS)[number];
@@ -83,8 +84,6 @@ export function topicsQuery(chosen: readonly PlaceCardId[] | null): string {
 /** One card of a fragment: its id, its heading as printed, and whether it needs attention now. */
 export type TopicCard = { readonly id: PlaceCardId; readonly title: string; readonly attention: boolean };
 
-const unescape = (s: string): string => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-
 /** The cards of a place fragment, in its order, each with its own heading (the icon left out). */
 export function topicCardsOf(html: string): readonly TopicCard[] {
   const out: TopicCard[] = [];
@@ -92,7 +91,7 @@ export function topicCardsOf(html: string): readonly TopicCard[] {
     const id = m[2] ?? "";
     if (!isId(id) || out.some((c) => c.id === id)) continue;
     const h = /<h3 class="pcard__title"[^>]*>([\s\S]*?)<\/h3>/.exec(m[3] ?? "");
-    const title = unescape((h?.[1] ?? "").replace(/<span class="pcard__icon"[^>]*>[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "")).trim();
+    const title = unescapeAttr((h?.[1] ?? "").replace(/<span class="pcard__icon"[^>]*>[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "")).trim();
     out.push({ id, title: title === "" ? id : title, attention: / pcard--attention\b/.test(m[1] ?? "") });
   }
   return out;

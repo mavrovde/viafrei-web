@@ -514,7 +514,7 @@ export function banStatesOf(junctions: readonly Pick<RoadJunction, "state">[], e
   return states.length === 0 ? null : states.join(",");
 }
 
-const banOf = (r: BlockRead | null | undefined): BanOutlook | null => (r === null || r === undefined || typeof r.data !== "object" || r.data === null || Array.isArray(r.data) ? null : (r.data as BanOutlook));
+const banOf = (r: BlockRead | null | undefined): BanOutlook | null => (isObj(r?.data) ? (r.data as unknown as BanOutlook) : null);
 
 /** A calendar day as a weekday and a date in the page's language, with its year when not `now`'s (today's `banDayText`). */
 function banDayText(lang: Lang, day: string, now: Date): string {

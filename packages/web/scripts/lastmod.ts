@@ -110,6 +110,14 @@ export const CHROME: readonly string[] = [
   // `api/trim.ts` (the fields the cache keeps of an answer), as each shapes what a page shows
   "src/api/cache.ts",
   "src/api/pending-operations.ts",
+  // the small shared helpers, which say no words of their own: named one by one, because a shared part that does (a
+  // credit line, a card's frame) is content
+  "src/shared/json.ts",
+  "src/shared/html.ts",
+  "src/shared/text.ts",
+  "src/shared/geo.ts",
+  "src/shared/attributes.ts",
+  "src/shared/answers.ts",
 ];
 
 export type Reader = (rel: string) => string | null;

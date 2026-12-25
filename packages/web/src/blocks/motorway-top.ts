@@ -76,7 +76,7 @@ export function topChips(lang: Lang, n: MotorwayCounts, delayS: number | null): 
 export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   const c = BLOCKS_COPY[lang].motorwayTop;
   const open = `<section class="motorway-top" id="motorway-top" aria-labelledby="motorway-top-t"><h2 class="motorway-top__h" id="motorway-top-t">${esc(c.head)}</h2>`;
-  // the catalogue of every motorway, the site's own register's isCount, in every state of the block
+  // the catalogue of every motorway, the site's own register's count, in every state of the block
   const all = `<p class="motorway-top__cta"><a class="btn btn--primary" href="${esc(pathFor("motorways", lang))}">${esc(fill(c.cta, { n: MOTORWAY_REGISTER.length }))} →</a></p>`;
   const note = (text: string, state: BlockState): BlockHtml => ({ html: `${open}<p class="motorway__note">${esc(text)}</p>${all}</section>`, state });
   if (r === null) return note(c.liveError, "error");

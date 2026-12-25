@@ -34,6 +34,7 @@ import { BLOCKS_COPY } from "../blocks/copy.js";
 import { mapLink } from "../blocks/map-app.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
 import { showsOriginal } from "../i18n/original.js";
+import { nameHtml } from "../shared/html.js";
 
 export { ADAPTER_LICENCE };
 /** Up to this many source rows on a places tile, plus every stale one. */
@@ -123,7 +124,6 @@ function fill(lang: Lang, key: TileKey, slots: Readonly<Record<string, string>>,
   return out;
 }
 
-const nameHtml = (n: string): string => `<span translate="no">${s(n)}</span>`;
 const nameLink = (n: string, href: string | null): string => (href === null ? nameHtml(n) : `<a href="${s(href)}" translate="no">${s(n)}</a>`);
 
 function shield(lang: Lang, road: string): string {

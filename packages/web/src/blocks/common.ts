@@ -14,7 +14,8 @@ import { TAGS, berlinDayOf } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { apiLangFor } from "../api/client.js";
-import { arr, isObj } from "../shared/json.js";
+import { arr, isObj, objOf } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 
 /**
@@ -151,8 +152,7 @@ export const atOf = (r: BlockRead): Date => new Date(Date.parse(r.meta.generated
  * The click's own answer (`accept_terms`) carries `termsRequired: false`, so a revealed figure still shows.
  */
 export function shownOccupancy(x: Readonly<Record<string, unknown>>): Record<string, unknown> | null {
-  const o = x["occupancy"];
-  return x["termsRequired"] === true || typeof o !== "object" || o === null || Array.isArray(o) ? null : (o as Record<string, unknown>);
+  return x["termsRequired"] === true ? null : objOf(x["occupancy"]);
 }
 
 /** An instant of an answer; null when it is absent or no date, so a malformed one is left out and never fails the page (a formatter throws on it). */
@@ -200,7 +200,7 @@ const STALE_OPEN = '<p class="pcard__note fresh fresh--stale">';
  */
 export function staleNote(lang: Lang, at: Date | null, now: Date, source: string | null = null): string {
   const c = BLOCKS_COPY[lang];
-  const name = source === null ? "" : `<span translate="no">${esc(source)}</span> · `;
+  const name = source === null ? "" : `${nameHtml(source)} · `;
   const words = at === null ? `<span class="fresh__w">${esc(c.mw.panels.state.stale)}</span>` : `<time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.sources.old, { t: berlinWhen(lang, at, now) }))}</time>`;
   return `${STALE_OPEN}${name}${words}</p>`;
 }
@@ -285,7 +285,7 @@ function creditsFoot(lang: Lang, credits: string, also: string): string {
   // line, K7.1): the short line names every provider of the card's lines (#1120), theirs first, as their lines stand
   const inside = also.match(BLOCK) ?? [];
   const names = [...new Set([...inside, ...blocks].filter((b) => isCredit(b) && !notesOnly(b)).map((b) => shortSource(textOf(b))).filter((n) => n !== ""))];
-  const list = names.map((n) => `<span translate="no">${esc(n)}</span>`).join(", ");
+  const list = names.map(nameHtml).join(", ");
   const line = names.length === 0 ? "" : `<p class="sources__line">${fill(esc(c.credits), { list })}</p>`;
   return `${line}${shown.join("")}<details class="sources"><summary>${esc(c.creditsMore)}</summary>${folded.join("")}</details>`;
 }

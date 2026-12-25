@@ -44,7 +44,7 @@ import { AFFECTED_PATH, stationChips, stationTopRows } from "./station-top.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { showsOriginal } from "../i18n/original.js";
 import { arr, isObj, num, str } from "../shared/json.js";
-import { fillHtml } from "../shared/html.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 
 
 /** The main app's figures: the jams and alerts a Land page lists, the towns its rail section names and the fewest trips one needs. */
@@ -102,7 +102,6 @@ export function countsText(lang: Lang, c: KindCounts): string {
 }
 
 
-const nameSpan = (s: string): string => `<span translate="no">${esc(s)}</span>`;
 const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
 
 /** The credit lines of the families a card shows, from its answer's attribution, each text once. */
@@ -317,7 +316,7 @@ export function mapRoads(lang: Lang, code: string, r: BlockRead | null): string 
   rows.sort((a, b) => a.road.localeCompare(b.road, "de", { numeric: true }));
   const t = BLOCKS_COPY[lang].state;
   const items = rows.map((x) => `<li>${link(motorwayPath(lang, x.road), x.road)}</li>`).join("");
-  return `<h3>${fillHtml(t.mapRoads, { land: nameSpan(landName(lang, code)) })}</h3><ul class="statepage__maproads">${items}</ul>${foot(lang, r, rows.some((x) => x.family === null) ? null : new Set(rows.map((x) => x.family ?? "")))}`;
+  return `<h3>${fillHtml(t.mapRoads, { land: nameHtml(landName(lang, code)) })}</h3><ul class="statepage__maproads">${items}</ul>${foot(lang, r, rows.some((x) => x.family === null) ? null : new Set(rows.map((x) => x.family ?? "")))}`;
 }
 
 /** Roads: the counts with their Stand, the longest jams, the motorways with reports, the method and the credits. */
@@ -329,13 +328,13 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
   const head = `<section class="statepage__card" id="state-traffic">${String(sectionHead({ id: "state-traffic-h", title: raw(esc(t.roads)), count: counts === null ? null : total(counts) }))}`;
   // GSC 2026-12-21: the road pages were reached through the sitemap alone; the Land's part of the road hub
   // (`/road?land=<key>`, noindex, follow) is linked from its Land page whatever the read answered
-  const roadHub = `<p><a href="${esc(`/${lang}/road?land=${code}`)}">${fillHtml(t.roadsAll, { land: nameSpan(land) })}</a></p>`;
+  const roadHub = `<p><a href="${esc(`/${lang}/road?land=${code}`)}">${fillHtml(t.roadsAll, { land: nameHtml(land) })}</a></p>`;
   const tail = `<p class="statepage__honest">${esc(t.federal)}</p>${roadHub}<p class="statepage__method">${esc(fill(t.method, { km: STATE_LIMITS.gemeindeKm }))}</p>${foot(lang, reads.roads, roadFamilies(reads.roads))}</section>`;
   if (roads === null || counts === null) return `${head}<p class="statepage__failed">${esc(t.sectionFailed)}</p>${tail}`;
   const stand = `<span class="statepage__stand">${esc(standOf(lang, reads.roads, now))}</span>`;
   const ct = countsText(lang, counts);
   const gap = lacksSources(reads.roads);
-  const summary = ct === "" ? `<p class="statepage__none">${gap ? esc(BLOCKS_COPY[lang].gap.note) : fillHtml(t.nothing, { land: nameSpan(land) })} ${stand}</p>` : `<p class="statepage__counts">${esc(ct)} · ${stand}</p>${gap ? `<p class="statepage__honest">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : ""}`;
+  const summary = ct === "" ? `<p class="statepage__none">${gap ? esc(BLOCKS_COPY[lang].gap.note) : fillHtml(t.nothing, { land: nameHtml(land) })} ${stand}</p>` : `<p class="statepage__counts">${esc(ct)} · ${stand}</p>${gap ? `<p class="statepage__honest">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : ""}`;
   const jamRows = longestJams(reads.jams).map((j) => {
     const words = showsOriginal(lang) ? [j.headline, j.subtitle].filter((x): x is string => x !== null).map((x) => `<span lang="de">${esc(x)}</span>`) : [];
     const facts = [
@@ -371,7 +370,7 @@ export function weekBlock(lang: Lang, code: string, r: BlockRead | null, now: Da
   const mine = (r.data["situations"].filter(isObj) as unknown as readonly Situation[])
     .filter((x) => x.kind === "roadworks" && isObj(x.validity) && starts(x) > now.getTime() && starts(x) <= until)
     .sort((a, b) => starts(a) - starts(b) || roadOf(a).localeCompare(roadOf(b), "de", { numeric: true }) || a.id.localeCompare(b.id));
-  if (mine.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.weekNone, { land: nameSpan(landName(lang, code)) })}</p>`;
+  if (mine.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.weekNone, { land: nameHtml(landName(lang, code)) })}</p>`;
   // every planned works is listed (2026-12-15: five, the rest only counted): the first five open, the rest in a fold
   const shown = mine;
   const rows = shown.map((x) => {
@@ -401,7 +400,7 @@ export function stationsBlock(lang: Lang, code: string, r: BlockRead | null): st
   const head = `<h3>${esc(t.stationsHead)}</h3>`;
   // GSC 2026-12-21: the station pages were reached through the sitemap alone ("URL is unknown"); the Land's whole
   // station list (`/station?land=<key>`, noindex, follow) is linked from its Land page whatever the read answered
-  const all = `<p><a href="${esc(`${pathFor("stations", lang)}?land=${code}`)}">${fillHtml(t.stationsAll, { land: nameSpan(landName(lang, code)) })}</a></p>`;
+  const all = `<p><a href="${esc(`${pathFor("stations", lang)}?land=${code}`)}">${fillHtml(t.stationsAll, { land: nameHtml(landName(lang, code)) })}</a></p>`;
   if (r === null || !Array.isArray(r.data)) return `${head}<p class="statepage__failed">${esc(t.sectionFailed)}</p>${all}`;
   const inLand = r.data.filter((x): x is Record<string, unknown> => isObj(x) && (str(x["districtCode"]) ?? "").startsWith(code));
   const shown = inLand
@@ -412,7 +411,7 @@ export function stationsBlock(lang: Lang, code: string, r: BlockRead | null): st
   // A row that names no families (an answer before the field) credits every family of the answer: never fewer. The
   // "none" answer is read from every family's figures, so it credits them all.
   const families = shown.some((x) => x.families === null) ? null : new Set(shown.flatMap((x) => x.families ?? []));
-  if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.stationsNone, { land: nameSpan(landName(lang, code)) })}</p>${all}${foot(lang, r, null)}`;
+  if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.stationsNone, { land: nameHtml(landName(lang, code)) })}</p>${all}${foot(lang, r, null)}`;
   const li = rows.map((x) => {
     const name = `<span class="sttop__n" translate="no">${esc(x.name)}</span><span class="sttop__c">${stationChips(lang, x)}</span>`;
     const entry = x.slug !== null && isStationSlug(x.slug) ? `<a class="sttop" href="${esc(stationPath(lang, x.slug))}">${name}</a>` : `<span class="sttop">${name}</span>`;
@@ -441,11 +440,11 @@ function alertsBlock(lang: Lang, code: string, r: BlockRead | null, now: Date): 
   const head = `<h3>${esc(t.alertsHead)}</h3>`;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["alerts"])) return `${head}<p class="statepage__failed">${esc(t.sectionFailed)}</p>`;
   const all = r.data["alerts"].filter(isObj);
-  if (all.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.alertsNone, { land: nameSpan(landName(lang, code)) })}</p>`;
+  if (all.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.alertsNone, { land: nameHtml(landName(lang, code)) })}</p>`;
   const shown = all.slice(0, STATE_LIMITS.alerts);
   const item = (x: Record<string, unknown>): string => {
     const lines = arr(x["lines"]).filter((l): l is string => typeof l === "string").slice(0, 6);
-    const lineHtml = lines.length === 0 ? "" : fillHtml(t.alert.alertLines, { lines: lines.map((l) => `<span translate="no">${esc(l)}</span>`).join(", ") });
+    const lineHtml = lines.length === 0 ? "" : fillHtml(t.alert.alertLines, { lines: lines.map(nameHtml).join(", ") });
     const until = Date.parse(str(x["until"]) ?? "");
     const untilHtml = Number.isNaN(until) ? "" : esc(fill(t.alert.alertUntil, { t: berlinWhen(lang, new Date(until), now) }));
     const words = showsOriginal(lang) ? `<span lang="de">${esc(str(x["header"]) ?? "")}</span>` : `<strong>${esc(t.alert.alert)}</strong>`;
@@ -480,7 +479,7 @@ export function railCard(lang: Lang, code: string, reads: StateReads, now: Date)
     .slice(0, STATE_LIMITS.railCities);
   const cityRows = cities.map((c) => {
     const name = c.name ?? c.code;
-    const named = c.slug !== null && isPlaceSlug(c.slug) ? link(placePath(lang, c.slug), name) : nameSpan(name);
+    const named = c.slug !== null && isPlaceSlug(c.slug) ? link(placePath(lang, c.slug), name) : nameHtml(name);
     return `<li>${named} · ${esc(fill(t.railCity, { late: c.late, trips: c.trips }))} (${String(pct(c.late, c.trips))} %)</li>`;
   });
   const list = cityRows.length === 0 ? "" : `<h3>${esc(t.railCities)}</h3><ol class="statepage__railcities">${cityRows.join("")}</ol>`;
@@ -499,7 +498,7 @@ export function weatherCard(lang: Lang, code: string, r: BlockRead | null, now: 
   // a kept copy past its life lists nothing; warnings the API itself calls old stand under the sentence that says so
   if (r.stale) return `${head}${oldLine}${staleHtml(lang, r, now)}</section>`;
   if (old !== null && rows.length === 0) return `${head}${oldLine}${foot(lang, r, null)}</section>`;
-  if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.weatherNone, { land: nameSpan(landName(lang, code)) })}</p>${foot(lang, r, null)}</section>`;
+  if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.weatherNone, { land: nameHtml(landName(lang, code)) })}</p>${foot(lang, r, null)}</section>`;
   const items = [...rows]
     .sort((a, b) => b.level - a.level)
     .map((x) => {
@@ -529,7 +528,7 @@ function townsOf(v: unknown): readonly Town[] {
     return name === null ? [] : [{ name, slug: str(c["slug"]), lamp: c["lamp"] === null || c["lamp"] === undefined ? null : lampOf(c["lamp"]), counts: countsOf(c["counts"]) }];
   });
 }
-const townLink = (lang: Lang, c: Town): string => (c.slug !== null && isPlaceSlug(c.slug) ? link(placePath(lang, c.slug), c.name) : nameSpan(c.name));
+const townLink = (lang: Lang, c: Town): string => (c.slug !== null && isPlaceSlug(c.slug) ? link(placePath(lang, c.slug), c.name) : nameHtml(c.name));
 
 /** The largest towns, each with its lamp and counts; no card when the answer holds none. */
 export function citiesCard(lang: Lang, r: BlockRead | null): string {
@@ -609,7 +608,7 @@ export function renderStateFragment(lang: Lang, slug: string, code: string, read
   return (
     `<section class="statepage" id="statepage"${head}>` +
     stateFirstHtml(lang, code, reads, now) +
-    `<p class="lead statepage__intro">${fillHtml(t.lead, { land: nameSpan(land) })}</p>` +
+    `<p class="lead statepage__intro">${fillHtml(t.lead, { land: nameHtml(land) })}</p>` +
     stateMapCard(lang, code, reads) +
     trafficCard(lang, code, reads, now) +
     railCard(lang, code, reads, now) +

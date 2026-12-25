@@ -4,6 +4,7 @@
  */
 import type { Lang } from "../site/pages.js";
 import { t } from "../i18n/index.js";
+import { escQuoted } from "../shared/html.js";
 
 export type PlaceFragment = {
   readonly html: string;
@@ -26,10 +27,5 @@ export type PlaceIndexEntry = { readonly slug: string; readonly name: string };
  * cards; the national blocks below are the page. Nothing in it names or locates the position.
  */
 export function farPlaceHtml(lang: Lang): string {
-  return `<section class="place" id="place-cards" aria-labelledby="place-title"><h2 class="place__title" id="place-title">${unsafeText(t(lang, "place.germany"))}</h2><p class="place__far">${unsafeText(t(lang, "place.outsideFar"))}</p></section>`;
-}
-
-/** Text into HTML: the five characters escaped, nothing else. */
-function unsafeText(s: string): string {
-  return s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+  return `<section class="place" id="place-cards" aria-labelledby="place-title"><h2 class="place__title" id="place-title">${escQuoted(t(lang, "place.germany"))}</h2><p class="place__far">${escQuoted(t(lang, "place.outsideFar"))}</p></section>`;
 }

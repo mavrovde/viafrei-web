@@ -19,7 +19,7 @@
  * The image files are imported by the Astro page (hashed under /_a/) and handed in as `shots`, so this module stays
  * plain TypeScript and the unit test renders it directly.
  */
-import { escQuoted as esc } from "../shared/html.js";
+import { escQuoted } from "../shared/html.js";
 import { t } from "../i18n/index.js";
 import { SHOTS_TAKEN, SHOT_META, isVerified, type ConnectClient, type ShotId } from "../site/connect-clients.js";
 import { htmlLangOf } from "../i18n/locales.js";
@@ -73,11 +73,11 @@ export function shotHtml(lang: Lang, id: ShotId, f: ShotFile): string {
   const size = `width="${String(f.width)}" height="${String(f.height)}"`;
   return (
     `<figure class="cshot" id="${shotAnchor(id)}">` +
-    `<a class="cshot__open" href="#${shotFullAnchor(id)}" aria-label="${esc(`${alt} ${t(lang, "connectPage.shot.open")}`)}">` +
-    `<img src="${esc(f.src)}" ${size} loading="lazy" decoding="async" alt="${esc(alt)}"></a>` +
-    `<figcaption>${esc(shotCaption(lang, id))}</figcaption>` +
-    `<a class="cshot__full" id="${shotFullAnchor(id)}" href="#${shotAnchor(id)}" aria-label="${esc(t(lang, "connectPage.shot.close"))}">` +
-    `<img src="${esc(f.src)}" ${size} loading="lazy" decoding="async" alt=""></a>` +
+    `<a class="cshot__open" href="#${shotFullAnchor(id)}" aria-label="${escQuoted(`${alt} ${t(lang, "connectPage.shot.open")}`)}">` +
+    `<img src="${escQuoted(f.src)}" ${size} loading="lazy" decoding="async" alt="${escQuoted(alt)}"></a>` +
+    `<figcaption>${escQuoted(shotCaption(lang, id))}</figcaption>` +
+    `<a class="cshot__full" id="${shotFullAnchor(id)}" href="#${shotAnchor(id)}" aria-label="${escQuoted(t(lang, "connectPage.shot.close"))}">` +
+    `<img src="${escQuoted(f.src)}" ${size} loading="lazy" decoding="async" alt=""></a>` +
     `</figure>`
   );
 }
@@ -85,18 +85,18 @@ export function shotHtml(lang: Lang, id: ShotId, f: ShotFile): string {
 function diagramHtml(d: NonNullable<NonNullable<ConnectClient["flow"]>["diagram"]>): string {
   // our own boxes and arrows (CSS), never an imitation of the client's look; the list IS the diagram in words
   return (
-    `<figure class="cdiag" aria-label="${esc(d.title)}">` +
-    `<ol class="cdiag__steps">${d.boxes.map((b) => `<li class="cdiag__box">${esc(b)}</li>`).join("")}</ol>` +
-    `<figcaption>${esc(d.caption)}</figcaption></figure>`
+    `<figure class="cdiag" aria-label="${escQuoted(d.title)}">` +
+    `<ol class="cdiag__steps">${d.boxes.map((b) => `<li class="cdiag__box">${escQuoted(b)}</li>`).join("")}</ol>` +
+    `<figcaption>${escQuoted(d.caption)}</figcaption></figure>`
   );
 }
 
 /** The row's own check line: verified in the client (date, version), or checked against the guide only, with the reason — a draft line. */
 function checkHtml(lang: Lang, c: ConnectClient): string {
   const k = c.check;
-  if (isVerified(k)) return `<p class="ccheck">${esc(t(lang, "connectPage.check.verified", { date: dayOf(lang, k.verified.date), version: k.verified.version }))}</p>`;
+  if (isVerified(k)) return `<p class="ccheck">${escQuoted(t(lang, "connectPage.check.verified", { date: dayOf(lang, k.verified.date), version: k.verified.version }))}</p>`;
   const reason = t(lang, `connectPage.check.pending.${k.pending}`);
-  return `<p class="ccheck"><span class="draft">${esc(t(lang, "connectPage.check.docs", { date: dayOf(lang, k.docs), reason }))}</span></p>`;
+  return `<p class="ccheck"><span class="draft">${escQuoted(t(lang, "connectPage.check.docs", { date: dayOf(lang, k.docs), reason }))}</span></p>`;
 }
 
 /** The block's body after its one-line steps (and its snippet): flow, availability, diagram, images, guides, check line. */
@@ -104,14 +104,14 @@ export function clientExtrasHtml(lang: Lang, c: ConnectClient, shots: Readonly<R
   const flow =
     c.flow === undefined
       ? ""
-      : `<ol class="csteps">${c.flow.steps.map((s) => `<li><p>${esc(s.text)}</p>${s.shots.map((id) => shotHtml(lang, id, shots[id])).join("")}</li>`).join("")}</ol>` +
-        (c.flow.avail === undefined ? "" : `<p class="muted">${esc(c.flow.avail)}</p>`) +
+      : `<ol class="csteps">${c.flow.steps.map((s) => `<li><p>${escQuoted(s.text)}</p>${s.shots.map((id) => shotHtml(lang, id, shots[id])).join("")}</li>`).join("")}</ol>` +
+        (c.flow.avail === undefined ? "" : `<p class="muted">${escQuoted(c.flow.avail)}</p>`) +
         (c.flow.diagram === undefined ? "" : diagramHtml(c.flow.diagram));
   const own = c.shots.map((id) => shotHtml(lang, id, shots[id])).join("");
   const label = c.id === "generic" ? t(lang, "connectPage.otherGuides") : `${t(lang, "connectPage.guide")}:`;
   const guides =
     c.guides.length === 0
       ? ""
-      : `<p class="cguide">${esc(label)} ${c.guides.map((g) => `<a href="${esc(g.href)}" target="_blank" rel="noopener noreferrer" translate="no">${esc(g.name)}</a>`).join(" · ")}</p>`;
+      : `<p class="cguide">${escQuoted(label)} ${c.guides.map((g) => `<a href="${escQuoted(g.href)}" target="_blank" rel="noopener noreferrer" translate="no">${escQuoted(g.name)}</a>`).join(" · ")}</p>`;
   return flow + own + guides + checkHtml(lang, c);
 }

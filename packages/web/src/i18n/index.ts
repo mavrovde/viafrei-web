@@ -39,6 +39,7 @@ import lv from "./lv.json" with { type: "json" };
 import el from "./el.json" with { type: "json" };
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
 import { TAGS } from "../lib/dates.js";
+import { isObj } from "../shared/json.js";
 
 type Leaves<T, P extends string = ""> = T extends string
   ? P
@@ -51,7 +52,7 @@ function flatten(tree: unknown, prefix = "", out: Record<string, string> = {}): 
     out[prefix] = tree;
     return out;
   }
-  if (tree === null || typeof tree !== "object" || Array.isArray(tree)) {
+  if (!isObj(tree)) {
     throw new Error(`i18n: '${prefix}' is neither a string nor an object — arrays are not part of the deck`);
   }
   for (const [k, v] of Object.entries(tree)) flatten(v, prefix === "" ? k : `${prefix}.${k}`, out);

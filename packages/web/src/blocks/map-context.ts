@@ -33,7 +33,7 @@
  */
 import { VG2500 } from "../generated/vg2500.js";
 import { SETTINGS } from "../lib/settings.js";
-import { escQuoted as safe } from "../shared/html.js";
+import { escQuoted } from "../shared/html.js";
 
 /** Each context group's class → the register id whose line it needs (null: our own drawing, no source). */
 const MAP_CONTEXT_LAYERS = {
@@ -656,9 +656,9 @@ export function renderContext(ask: ContextAsk): ContextRender {
     const b = boxAt(p, w, h);
     const dot = lamp === null ? "" : `<circle class="mwc-lamp mwc-lamp--${lamp}" cx="${r1(b.x0 + shieldSize * 0.55)}" cy="${r1(p.y)}" r="${r1(shieldSize * 0.3)}"/>`;
     const tx = lamp === null ? p.x : p.x + shieldSize * 0.45;
-    return `<rect x="${r1(b.x0)}" y="${r1(b.y0)}" width="${r1(w)}" height="${r1(h)}" rx="${r1(shieldSize * 0.3)}"/>${dot}<text x="${r1(tx)}" y="${r1(p.y + shieldSize * 0.36)}" font-size="${r1(shieldSize)}">${safe(road)}</text>`;
+    return `<rect x="${r1(b.x0)}" y="${r1(b.y0)}" width="${r1(w)}" height="${r1(h)}" rx="${r1(shieldSize * 0.3)}"/>${dot}<text x="${r1(tx)}" y="${r1(p.y + shieldSize * 0.36)}" font-size="${r1(shieldSize)}">${escQuoted(road)}</text>`;
   };
-  const anchor = (href: string, label: string, body: string): string => `<a href="${safe(href)}" aria-label="${safe(label)}">${body}</a>`;
+  const anchor = (href: string, label: string, body: string): string => `<a href="${escQuoted(href)}" aria-label="${escQuoted(label)}">${body}</a>`;
   // the shields at this road's own interchanges (and related contacts) first, each a link beside its point
   const linkedRoads = new Set<string>();
   for (const l of mode === "overview" ? [] : (ask.shieldLinks ?? [])) {
@@ -752,7 +752,7 @@ export function renderContext(ask: ContextAsk): ContextRender {
     }
   }
   const landPlaced = placeLabels(landAsks, rectOf(vb, u * 0.5), taken, cap - shields.length - linked.length);
-  add("mwc-lands", over, landPlaced.map((l) => `<text x="${r1(l.x)}" y="${r1(l.y)}" font-size="${r1(l.size)}">${safe(l.text)}</text>`).join(""), false, true);
+  add("mwc-lands", over, landPlaced.map((l) => `<text x="${r1(l.x)}" y="${r1(l.y)}" font-size="${r1(l.size)}">${escQuoted(l.text)}</text>`).join(""), false, true);
 
   const townSize = u * (mode === "overview" ? 1.6 : 1.9);
   const minPop = mode === "overview" ? OVERVIEW_MIN_POPULATION : 0;
@@ -770,7 +770,7 @@ export function renderContext(ask: ContextAsk): ContextRender {
     towns.length === 0
       ? ""
       : `<path d="${towns.map((t) => `M${r1(t.at.x)} ${r1(t.at.y)}h0`).join("")}" stroke-width="${r1(townSize * 0.42)}"/>` +
-          towns.map((t) => `<text x="${r1(t.x)}" y="${r1(t.y)}" font-size="${r1(t.size)}"${t.anchor === "start" ? "" : ` text-anchor="${t.anchor}"`}>${safe(t.text)}</text>`).join(""),
+          towns.map((t) => `<text x="${r1(t.x)}" y="${r1(t.y)}" font-size="${r1(t.size)}"${t.anchor === "start" ? "" : ` text-anchor="${t.anchor}"`}>${escQuoted(t.text)}</text>`).join(""),
     false,
     true,
   );

@@ -18,7 +18,7 @@ import { berlinTime } from "./dates.js";
 import { numberFormat } from "./intl-formats.js";
 import { ensureStarted, heldAsks } from "./site-examples.js";
 import { SETTINGS } from "./settings.js";
-import { objOf } from "../shared/json.js";
+import { isNum, objOf } from "../shared/json.js";
 
 export const ASK_KEYS = ["roads", "lorryPark", "hydrogen", "weatherLand", "transit", "charging", "chargingNear", "parking", "roadsNear", "weather", "nearby", "poi"] as const;
 export type AskKey = (typeof ASK_KEYS)[number];
@@ -66,7 +66,7 @@ export function parseAsk(x: unknown): AskEntry | null {
   const values = objOf(p["values"]);
   const names = objOf(p["names"]);
   if (values === null || names === null) return null;
-  if (!Object.values(values).every((v) => typeof v === "number" && Number.isFinite(v))) return null;
+  if (!Object.values(values).every(isNum)) return null;
   if (!Object.values(names).every(isName)) return null;
   const attribution = p["attribution"];
   if (typeof attribution !== "string" || attribution.trim() === "" || attribution.length > 2_000) return null;

@@ -25,7 +25,7 @@ import { motorwayPath, MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
 import { AGENT_CLASS_HEADER } from "./agent-class.js";
-import { escQuoted as esc } from "../shared/html.js";
+import { escQuoted } from "../shared/html.js";
 import { bodyOf } from "./fragment-route.js";
 import { personAsks } from "./fuel-refresh.js";
 import { logFragmentFailure } from "./log.js";
@@ -73,7 +73,7 @@ export async function spotRoute(req: Request, o: SpotOptions): Promise<Response>
     if (res.status === 200) {
       const hit = spotOf(lang, await res.json());
       if (hit !== null && SPOT_HREF.exec(hit.href)?.[1] === lang) {
-        return new Response(`<a class="vf-spot" href="${esc(hit.href)}">${esc(hit.label)}</a>`, { status: 200, headers: { ...HEADERS, "content-type": "text/html; charset=utf-8", "spot-href": hit.href, "spot-label": encodeURIComponent(hit.label) } });
+        return new Response(`<a class="vf-spot" href="${escQuoted(hit.href)}">${escQuoted(hit.label)}</a>`, { status: 200, headers: { ...HEADERS, "content-type": "text/html; charset=utf-8", "spot-href": hit.href, "spot-label": encodeURIComponent(hit.label) } });
       }
       logFragmentFailure(url, res.status, "spot answer not a page of ours", Date.now() - t0);
       return none();

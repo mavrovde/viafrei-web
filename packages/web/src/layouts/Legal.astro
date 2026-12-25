@@ -9,7 +9,7 @@
 import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import Base from "./Base.astro";
 import { t } from "../i18n/index.js";
-import { escQuoted as esc } from "../shared/html.js";
+import { esc } from "../lib/answer-html.js";
 import type { Identity } from "../lib/identity.js";
 import { LEGAL_TEXTS, type LegalPage } from "../site/legal-texts.js";
 import { pathFor, type Lang } from "../site/pages.js";

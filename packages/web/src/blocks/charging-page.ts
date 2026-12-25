@@ -44,7 +44,7 @@ import { SETTINGS } from "../lib/settings.js";
 import { noteLocationAsked } from "../lib/page-timing.js";
 import type { PlaceCardReads } from "./place-cards.js";
 import { pricesLine, pricesOf, type Prices } from "./charging-prices.js";
-import { arr, isObj, num, str } from "../shared/json.js";
+import { arr, isObj, num, objOf, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 
 export const CHARGING_SITE_PATH = "/v1/charging-options/{chargingId}" as const;
@@ -456,7 +456,6 @@ function headAttrs(o: { h1: string | null; title: string; description: string; n
 export type Whereabouts = { readonly town: { readonly name: string; readonly slug: string | null; readonly family: string | null } | null; readonly land: { readonly code: string; readonly family: string | null } | null; readonly exit: { readonly road: string; readonly number: string | null; readonly name: string; readonly metres: number; readonly family: string | null } | null };
 
 type Obj = Readonly<Record<string, unknown>>;
-const objOf = (v: unknown): Obj | null => (isObj(v) ? v : null);
 function townOf(g: Obj | null): Whereabouts["town"] {
   const name = str(g?.["name"]);
   if (name === null) return null;

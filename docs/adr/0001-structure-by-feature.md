@@ -24,7 +24,7 @@ pages  ->  features/<name>  ->  shared  ->  platform
 |---|---|---|
 | `pages/`, `layouts/` | routes: which features a page shows, status, headers | everything below |
 | `features/<name>/` | one subject: motorway, place, station, charging, fuel, parking, roads, state, news, search, home, map | `shared`, `platform`; another feature only through the register |
-| `shared/` | card, pager, credits, map drawing, HTML, texts and formats per language, reading JSON | `platform`, `packages/design`; it knows no feature |
+| `shared/` | card, pager, credits, map drawing, HTML, texts and formats per language, reading JSON, HTTP answers without a body | `platform`, `packages/design`; it knows no feature |
 | `platform/` | API client and cache, settings, log, overload, security | itself |
 
 Inside a feature:

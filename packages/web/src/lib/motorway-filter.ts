@@ -31,6 +31,7 @@ import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { allNone, esc } from "@viafrei/design";
 import { listFormat, numberFormat, pluralRules } from "./intl-formats.js";
 import { SETTINGS } from "./settings.js";
+import { unescapeAttr } from "../shared/attributes.js";
 
 /** How often the freshness signs' ages are repainted in the browser (`WEB_AGES_REPAINT_MS`), in both scripts' configuration. */
 const AGES_REPAINT_MS = SETTINGS.agesRepaintMs;
@@ -188,8 +189,7 @@ export function summaryText(lang: Lang, cards: readonly FilterCard[], shown: Rea
   const on = cards.filter((x) => shown.has(x.kind));
   if (on.length === 0) return c.nothing;
   const n = on.reduce((a, x) => a + (x.n ?? 0), 0);
-  const decode = (s: string): string => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-  const kinds = on.length === cards.length ? c.everything : kindsText(lang, on.map((x) => decode(x.title)));
+  const kinds = on.length === cards.length ? c.everything : kindsText(lang, on.map((x) => unescapeAttr(x.title)));
   return (radiusKm === null ? c.sum : c.sumR).replace("{kinds}", () => kinds).replace("{r}", () => String(radiusKm)).replace("{n}", () => entriesText(lang, c, n));
 }
 

@@ -113,11 +113,10 @@ type EntryInput = {
   readonly junctionHref?: (name: string, no: string | null | undefined) => string | null;
 };
 
-const name = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 import { junctionNameHtml, wholeJunction } from "./junction-name.js";
 import { explanationOf, workFactsHtml, workTranslations } from "./work-facts.js";
 import { ORIGINAL_LANG, pageWords, showsOriginal } from "../i18n/original.js";
-import { fillHtml } from "../shared/html.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 
 
 /**
@@ -140,7 +139,7 @@ function worksHtml(lang: Lang, s: Situation): string {
   const all: NonNullable<Situation["works"]> = Array.isArray(s.works) ? s.works : [];
   return WORKS_ROLES.flatMap((role) => {
     const names = [...new Set(all.filter((w) => w.role === role && WORKS_KINDS.has(w.kind) && typeof w.name === "string").map((w) => w.name.trim()))].filter((n) => n !== "");
-    return names.length === 0 ? [] : [fillHtml(c[role], { names: names.map(name).join(", ") })];
+    return names.length === 0 ? [] : [fillHtml(c[role], { names: names.map(nameHtml).join(", ") })];
   }).join(" · ");
 }
 
@@ -156,7 +155,7 @@ export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["ju
   // (0.11.7's `junctionNamed`): its type word from the kind the API states beside the bare name, then its number
   const plain = (n: string, no: string | null | undefined, kind: string | null | undefined): string => {
     const whole = junctionNameHtml(lang, wholeJunction({ name: n, kind: kind ?? null }));
-    return bare || no === null || no === undefined || no === "" ? whole : `${whole} (${name(no)})`;
+    return bare || no === null || no === undefined || no === "" ? whole : `${whole} (${nameHtml(no)})`;
   };
   // on a road page, today's row links the junction to its exit page
   const named = (n: string, no: string | null | undefined, kind: string | null | undefined): string => {
@@ -171,7 +170,7 @@ export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["ju
         : b !== null
           ? fillHtml(c.where.at, { a: named(b, p?.junctionToNumber, p?.junctionToKind) })
           : "";
-  const town = s.town === null || s.town === undefined ? "" : fillHtml(c.where.near, { town: s.town.slug === null ? name(s.town.name) : `<a href="/${lang}/${ROUTE_WORDS.place}/${esc(s.town.slug)}">${name(s.town.name)}</a>` });
+  const town = s.town === null || s.town === undefined ? "" : fillHtml(c.where.near, { town: s.town.slug === null ? nameHtml(s.town.name) : `<a href="/${lang}/${ROUTE_WORDS.place}/${esc(s.town.slug)}">${nameHtml(s.town.name)}</a>` });
   const land = s.state === null || s.state === undefined ? "" : esc((c.lands as Readonly<Record<string, string>>)[s.state] ?? "");
   return [head, placeHtml(lang, s), town, land].filter((x) => x !== "").join(" · ");
 }
@@ -232,21 +231,21 @@ const TITLE_ROAD = /^[ABLK] ?\d{1,4}(?=[\s|]|$)/u;
 export function titleHtml(lang: Lang, title: string | null): string {
   const t = (title ?? "").trim();
   if (t === "") return "";
-  if (showsOriginal(lang)) return name(t);
+  if (showsOriginal(lang)) return nameHtml(t);
   const road = TITLE_ROAD.exec(t)?.[0] ?? "";
   const rest = t.slice(road.length).trim();
   const parts = rest.split("|").map((p) => titlePartHtml(lang, p.trim())).filter((p) => p !== "");
   if (parts.length === 0) return "";
   const body = parts.join(" · ");
   if (road === "") return body;
-  return name(road) + (rest.startsWith("|") ? " · " : " ") + body;
+  return nameHtml(road) + (rest.startsWith("|") ? " · " : " ") + body;
 }
 
 /** Line 2: which direction; the destination is the publisher's place name, marked as a name. */
 export function directionHtml(lang: Lang, s: Situation): string {
   const c = BLOCKS_COPY[lang].entries.dir;
   const way = wayOf(s.directionText);
-  if (way !== null) return way.both ? esc(c.both) : fillHtml(c.toward, { to: name(way.to) });
+  if (way !== null) return way.both ? esc(c.both) : fillHtml(c.toward, { to: nameHtml(way.to) });
   return esc(s.direction === "both" ? c.both : c.unknown);
 }
 
@@ -600,7 +599,7 @@ export function entryHtml(lang: Lang, input: EntryInput, now: Date): string {
   const c = BLOCKS_COPY[lang].entries;
   const line = (open: string, html: string): string => (html === "" ? "" : `${open}${html}</span>`);
   // the publishers' names as every publisher name on the site: proper names a page does not translate
-  const sources = input.sources.length === 0 ? "" : fillHtml(c.sources, { list: input.sources.map(name).join(", ") });
+  const sources = input.sources.length === 0 ? "" : fillHtml(c.sources, { list: input.sources.map(nameHtml).join(", ") });
   // what is built and why: shortened in the row, whole on opening
   const reason = explanationOf(s);
   const why = reason === null ? null : messageTextHtml(lang, reason, null);

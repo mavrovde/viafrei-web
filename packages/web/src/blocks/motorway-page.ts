@@ -70,7 +70,7 @@ import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 import type { ExitVerdict } from "../lib/sitemap-api.js";
 import { showsOriginal } from "../i18n/original.js";
 import { anyText, arr, isObj } from "../shared/json.js";
-import { nameHtml } from "../shared/html.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 
 /** The around block's words the road page shares (the no-course note). */
 const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, { readonly noCourse: string; readonly stale: string }>>;
@@ -543,7 +543,7 @@ function relatedHtml(lang: Lang, road: string, rel: readonly Related[], junction
       (e.kind === "spur" || e.kind === "joins") && here !== null
         ? withHtml(c[e.kind], { road }, "junction", junctionNameHtml(lang, wholeJunction(here)))
         : (e.kind === "bridge" || e.kind === "bridged") && e.gap !== null
-          ? withSlots(c[e.kind], { road }, { a: end(e.gap[0]), b: end(e.gap[1]) })
+          ? fillHtml(c[e.kind], { a: end(e.gap[0]), b: end(e.gap[1]) }, { road })
           : esc(fill(c.relatedLink, { road: e.road }));
     const map = e.location === null ? "" : mapPart(lang, e.location.lat, e.location.lon);
     return `<li class="mwrel__row mwrel--${e.kind}" id="mwrel-${esc(e.road.toLowerCase().replace(/[^a-z0-9]/gu, ""))}"><span class="mwc__other">${badge} ${lamp}</span> – ${text}${map}</li>`;
@@ -1075,14 +1075,7 @@ function liveCountsText(lang: Lang, c: { readonly closures: number; readonly jam
 
 /** A copy line with one slot `{key}` filled by markup (a name), the rest escaped as text. */
 function withHtml(text: string, vars: Readonly<Record<string, string | number>>, key: string, html: string): string {
-  return withSlots(text, vars, { [key]: html });
-}
-
-/** `text` filled with `vars` escaped and each of `slots` put in as the markup it is (a junction's name: `translate="no"`). */
-function withSlots(text: string, vars: Readonly<Record<string, string | number>>, slots: Readonly<Record<string, string>>): string {
-  const keys = Object.keys(slots);
-  const marks = Object.fromEntries(keys.map((k, i) => [k, `\u0000${String(i)}\u0000`]));
-  return keys.reduce((out, k, i) => out.replace(`\u0000${String(i)}\u0000`, () => slots[k] ?? ""), esc(fill(text, { ...vars, ...marks })));
+  return fillHtml(text, { [key]: html }, vars);
 }
 
 /**
@@ -1455,7 +1448,11 @@ function pageCreditsHtml(p: PageParts, ways: string): string {
   const used = usedAttributions({ cond, placed: p.placed, stated: measuredFamilies(measured), list: reads.list, route: (p.junctions ?? []).length > 0, reads: shown, ends });
   const noted = withNotesOf(cond, [reads.list, ...shown]);
   // notes the conditions' answer names no family for: `creditsOf` prints them only where no note names one
-  const loose = noted === cond ? "" : looseNotes(contextOf(p.lang, cond));
+  // and leaves out one that stands beside a source's line here already; one of a source without a line here stays
+  const told = new Set(used.flatMap((a) => noted.meta.notesByFamily[a.family] ?? []).flatMap((n) => [...n.condition, ...n.purpose]));
+  const untold = (list: readonly string[]): readonly string[] => list.filter((n) => !told.has(n));
+  const { condition, purpose } = cond.meta.notes;
+  const loose = noted === cond ? "" : looseNotes(contextOf(p.lang, { ...cond, meta: { ...cond.meta, notes: { condition: untold(condition), purpose: untold(purpose) } } }));
   return sourcesFoot(p.lang, creditsOf(contextOf(p.lang, noted), used) + loose);
 }
 

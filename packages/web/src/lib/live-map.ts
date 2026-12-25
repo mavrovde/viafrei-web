@@ -457,6 +457,7 @@ const HOME_LIVE_MAP_FOLD = "lmap__homefold";
  * 0.3–1.3 screens taller than the place's column.
  */
 export function homeMapFold(lang: Lang, figure: string): string {
+  // between tags alone, where a quotation mark needs no escape, so the words stay as the texts have them
   const label = PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => PAGE_HEAD_COPY[lang].map).replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
   return foldWhole(lang, figure, label, HOME_LIVE_MAP_FOLD);
 }

@@ -29,6 +29,7 @@ export function stationLiveLoading(lang: Lang): string {
   return `<section class="stlive stpart--loading" id="station-live"><p class="stpage__note" role="status">${escapeText(t(lang, "tile.errorNote"))}</p><p class="stpage__note" hidden>${escapeText(t(lang, "tile.loading"))}</p></section>`;
 }
 
+/** Between tags alone, where a quotation mark needs no escape: the block is compared with the page's own words, which keep theirs. */
 const escapeText = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**

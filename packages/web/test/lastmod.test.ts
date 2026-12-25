@@ -19,6 +19,7 @@ import {
   checkFile,
   closure,
   contentFiles,
+  CHROME,
   diskReader,
   drift,
   ENTRY,
@@ -203,6 +204,15 @@ describe("the content rule is unchanged (#934 A3)", () => {
       expect(diskReader(rel), rel).not.toBeNull();
       expect(allHashes(editing(rel, (s) => `${s}\n// planted\n`)), rel).toEqual(live);
     }
+  });
+
+  it("the small shared helpers are no page's content, each named by itself: a new shared file would count", () => {
+    for (const m of ["json", "html", "text", "geo", "attributes", "answers"]) {
+      const rel = `src/shared/${m}.ts`;
+      expect(diskReader(rel), rel).not.toBeNull();
+      expect(allHashes(editing(rel, (s) => `${s}\n// planted\n`)), rel).toEqual(live);
+    }
+    expect(CHROME.filter((c) => c.startsWith("src/shared") && c.endsWith("/"))).toEqual([]);
   });
 
   it("the API files that shape what a page shows stay hashed: a change to each moves the pages that read it", () => {

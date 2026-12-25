@@ -40,7 +40,7 @@ import { isPlaceSlug, placePath } from "../site/places.js";
 import type { Lang } from "../site/pages.js";
 import { entryLinkHtml } from "../site/source-entry.js";
 import { rulingLinesOf } from "./place-fuel.js";
-import { isInstant, isObj } from "../shared/json.js";
+import { isCount, isInstant, isObj } from "../shared/json.js";
 
 export const FUEL_BOARD_PATH = "/v1/fuel/board" as const;
 /** The answer's bound on each Land's stations (`FuelBoardLand.stations`, maxItems 3): the note states it. */
@@ -111,7 +111,6 @@ export type FuelBoard = {
 // ---------------------------------------------------------------------------
 
 const strOrNull = (x: unknown): x is string | null => x === null || typeof x === "string";
-const count = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 0;
 const PRICE = /^\d{1,2}\.\d{1,3}$/u;
 const priceOrNull = (x: unknown): x is string | null => x === null || (typeof x === "string" && PRICE.test(x));
 
@@ -144,7 +143,7 @@ function stationOf(x: unknown): BoardStation | null {
 }
 
 function landOf(x: unknown): BoardLand | null {
-  if (!isObj(x) || typeof x["ags"] !== "string" || typeof x["name"] !== "string" || typeof x["nameEn"] !== "string" || !count(x["heldCount"]) || !Array.isArray(x["stations"])) return null;
+  if (!isObj(x) || typeof x["ags"] !== "string" || typeof x["name"] !== "string" || typeof x["nameEn"] !== "string" || !isCount(x["heldCount"]) || !Array.isArray(x["stations"])) return null;
   const stations = x["stations"].map(stationOf);
   if (stations.length > FUEL_BOARD_PER_LAND || stations.some((s) => s === null)) return null;
   return { ags: x["ags"], name: x["name"], nameEn: x["nameEn"], heldCount: x["heldCount"], stations: stations as BoardStation[] };
@@ -171,7 +170,7 @@ function sampleSpanOf(x: Record<string, unknown>): { readonly from: string | nul
 
 function summaryOf(x: unknown): BoardSummary | null | undefined {
   if (x === null || x === undefined) return null;
-  if (!isObj(x) || !Array.isArray(x["grades"]) || !count(x["sampleStations"]) || !count(x["windowSeconds"]) || typeof x["qualifier"] !== "string") return undefined;
+  if (!isObj(x) || !Array.isArray(x["grades"]) || !isCount(x["sampleStations"]) || !isCount(x["windowSeconds"]) || typeof x["qualifier"] !== "string") return undefined;
   const sample = sampleSpanOf(x);
   if (sample === undefined) return undefined;
   const grades: SummaryGrade[] = [];
@@ -202,7 +201,7 @@ export function fuelBoardOf(envelope: unknown): FuelBoard | null {
   if (!isObj(envelope) || !isObj(envelope["data"])) return null;
   const d = envelope["data"];
   const meta = boardMetaOf(envelope["meta"]);
-  if (meta === null || !Array.isArray(d["lands"]) || !count(d["unplacedCount"]) || !count(d["windowSeconds"]) || !count(d["heldSeconds"])) return null;
+  if (meta === null || !Array.isArray(d["lands"]) || !isCount(d["unplacedCount"]) || !isCount(d["windowSeconds"]) || !isCount(d["heldSeconds"])) return null;
   const lands = d["lands"].map(landOf);
   if (lands.some((l) => l === null)) return null;
   const summary = summaryOf(d["summary"]);

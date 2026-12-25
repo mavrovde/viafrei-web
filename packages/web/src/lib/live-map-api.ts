@@ -9,7 +9,7 @@ import type { ApiCache } from "../api/cache.js";
 import { HOME_LIVE_MAP_ID, kreiseLayerSvg, liveMapHtml, overlayPayload, railLayerSvg, readLiveMap, readOverlay } from "../blocks/live-map.js";
 import { contextOf, creditsOf, readBlock, type BlockRead } from "../blocks/common.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
-import { escQuoted as esc } from "../shared/html.js";
+import { escQuoted } from "../shared/html.js";
 import { isLang } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { homeMapFold, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "./live-map.js";
@@ -108,7 +108,7 @@ const SA_DATASET = "DELFI-Realtime SIRI ET";
 function saNoticeHtml(lang: Lang, texts: readonly string[]): string {
   const db = texts.map((x) => /„([^“]+)“/u.exec(x)?.[1]).find((x) => x !== undefined) ?? SA_DATASET;
   const licence = `<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">${SA_LICENCE}</a>`;
-  return `<p class="lmap__sa-licence">${esc(BLOCKS_COPY[lang].lmap.saLicence).replace("{db}", () => `<span lang="de">${esc(db)}</span>`).replace("{licence}", () => licence)}</p>`;
+  return `<p class="lmap__sa-licence">${escQuoted(BLOCKS_COPY[lang].lmap.saLicence).replace("{db}", () => `<span lang="de">${escQuoted(db)}</span>`).replace("{licence}", () => licence)}</p>`;
 }
 
 /**

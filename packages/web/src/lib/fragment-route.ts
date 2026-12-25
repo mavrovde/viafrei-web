@@ -30,6 +30,7 @@ import type { ApiCache } from "../api/cache.js";
 import { SETTINGS } from "./settings.js";
 import { cappedBody } from "./capped-body.js";
 import { emptyAnswer } from "../shared/answers.js";
+import { objOf } from "../shared/json.js";
 
 const MAX_BODY = SETTINGS.fragmentMaxBodyBytes;
 
@@ -39,8 +40,7 @@ export async function bodyOf(req: Request): Promise<Record<string, unknown> | nu
   const read = await cappedBody(req, MAX_BODY);
   if (read.kind !== "ok") return null;
   try {
-    const v: unknown = JSON.parse(read.text);
-    return typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+    return objOf(JSON.parse(read.text));
   } catch {
     return null;
   }
