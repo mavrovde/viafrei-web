@@ -64,7 +64,7 @@ function worstFirst(a: MotorwayTopRow, b: MotorwayTopRow): number {
 export function topChips(lang: Lang, n: MotorwayCounts, delayS: number | null): string {
   const w = BLOCKS_COPY[lang].counts;
   const delay = delayS !== null && delayS >= 60 ? ` ${fill(BLOCKS_COPY[lang].motorwayTop.delay, { m: Math.round(delayS / 60) })}` : "";
-  const chip = (kind: string, text: string): string => `<span class="mwk mwc--${kind}">${esc(text)}</span>`;
+  const chip = (kind: string, text: string): string => `<span class="mwc mwc--${kind}">${esc(text)}</span>`;
   return [
     n.closures > 0 ? chip("closure", plural(lang, w.closures, n.closures)) : "",
     n.jams > 0 ? chip("jam", plural(lang, w.jams, n.jams) + delay) : "",
