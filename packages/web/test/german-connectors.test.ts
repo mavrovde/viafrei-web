@@ -4,6 +4,7 @@
  * `/en/autobahn/a1` on 2026-12-24: "A1 Saarbrücken Richtung Trier", between two junctions. SYNTHETIC rows around it.
  * The German words of a publisher stand on such a page only where they are marked German (`lang="de"`).
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { all, parse, text, type El, type Node } from "@viafrei/design/testing";
 import AROUND_COPY from "../src/blocks/copy/motorway-around.json" with { type: "json" };
@@ -93,6 +94,20 @@ describe("the message of the A1", () => {
   });
   it("a title that is German prose, or only a road, is not printed on another page", () => {
     for (const t of ["A1 Unfall bei Trier", "Saarbrücken Richtung Trier zwischen Illingen und Eppelborn", "A1 Trier, Richtung Köln", "Vollsperrung", "A7 | Brückenarbeiten", "A7 Hannover - gesperrt", "A7 Fahrbahn verengt", "A1 Richtung Köln und Richtung Bonn", "A7", "", null]) expect(titleHtml("en", t), String(t)).toBe("");
+  });
+  it("a word for an accident, works or the weather is prose, at the end of a compound too", () => {
+    for (const t of ["Verkehrsunfall", "A7 | Verkehrsunfall", "Glätte", "Amtliche WARNUNG vor FROST", "GEWITTER", "NEBEL", "A7 Tagesbaustellen", "Baustelleneinrichtung", "Versorgungsarbeiten", "Verkehrsbehinderungen", "Grenzkontrolle", "Fahrbahnschäden", "Gefahrenstelle", "Stockender Verkehr", "Dauerregen", "Brückenprüfung", "Straße gesperrt", "Verkehrsführung geändert", "Stau"])
+      expect(titleHtml("en", t), t).toBe("");
+    // the arrow or dash joins names only: a stretch with an event at its end is no stretch
+    expect(titleHtml("en", "A3 | Köln - Ölspur")).toBe("");
+    for (const kinds of [BLOCKS_COPY.de.entries.kinds, BLOCKS_COPY.de.mw.kind, BLOCKS_COPY.de.mw.messages.kinds]) for (const word of Object.values(kinds)) expect(titleHtml("en", word), word).toBe("");
+  });
+  it("a place whose name looks like such a word stays", () => {
+    for (const n of ["Unterföhring", "Spurzem", "Lostau", "Wüstenbrand", "Aachen-Brand", "Offenbau", "Hasbruch", "Schnee-Eifel", "Niederpleis", "Stelle", "Regen", "Neustadt an der Weinstraße"]) expect(ownText(titleHtml("en", `A7 | ${n}`)), n).toBe(`A7 · ${n}`);
+    // every place of the recorded Location Code List: none ends in one of the words
+    const places = readFileSync(new URL("./fixtures/lcl/lcl-points.tsv", import.meta.url), "utf8").split("\n").map((l) => l.split("\t")[5] ?? "").filter((n) => /^\p{Lu}[\p{L}-]+$/u.test(n));
+    expect(places.length).toBeGreaterThan(1500);
+    expect([...new Set(places.filter((n) => titleHtml("en", `A7 | ${n}`) === ""))]).toEqual([]);
   });
   it.each([...LIVE_LANGS])("%s: an answer with no place to name says the count and the time, with no empty example", (lang) => {
     const c = BLOCKS_COPY[lang].mw.ask;

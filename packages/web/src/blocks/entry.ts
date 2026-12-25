@@ -176,12 +176,23 @@ export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["ju
   return [head, placeHtml(lang, s), town, land].filter((x) => x !== "").join(" · ");
 }
 
-/** What no name of a place holds: the marks and words of a German sentence, and its words for works and closures, compounds too. */
+/** What no name of a place holds: the marks and words of a German sentence, each on its own ("Saarbrücken-Von-der-Heydt" is a name). */
 const GERMAN_PROSE =
-  /[,;:]|(?<![\p{L}\p{N}])(?:zwischen|und|oder|nach|von|vom|bis|bei|aus|in|auf|mit|für|wegen|km|beide[nr]?|gesperrt|frei|Stau|Unfall|Gefahr|Umleitung|Einschränkung|Ausfahrt|Einfahrt|Auffahrt|Abfahrt|Fahrbahn|Fahrstreifen|\p{L}*(?:sperrung|baustelle|arbeiten|sanierung|erneuerung|verengung|neubau|ausbau|umbau))(?![\p{L}\p{N}])/iu;
+  /[,;:]|(?<![\p{L}\p{N}-])(?:zwischen|und|oder|nach|von|vom|vor|bis|bei|aus|in|auf|mit|für|wegen|km|beide[nr]?|gesperrt|frei|Stau|Ausfahrt|Einfahrt|Auffahrt|Abfahrt|Hitze|Notfall|Hochwasser|Meldung)(?![\p{L}\p{N}-])/iu;
+/**
+ * A word for works, a closure, an accident or the weather, as a word of its own or at the end of a compound
+ * ("Verkehrsunfall", "Ölspur"). No ending that names of places have as well: "Stau" (Lostau), "Brand" (Wüstenbrand),
+ * "Bau" (Offenbau), "Bruch" (Hasbruch), "Eis" (Niederpleis), "Stelle" and "Regen", which are towns, are whole words above or longer here.
+ */
+const EVENT_ENDINGS = [
+  "sperrung", "vollsperre", "nachtsperre", "baustelle", "gefahrenstelle", "unfallstelle", "engstelle", "arbeiten", "sanierung", "erneuerung", "verengung", "einengung", "neubau", "ausbau", "umbau", "abbau", "aufbau",
+  "einrichtung", "maßnahme", "reparatur", "prüfung", "montage", "markierung", "verlegung", "pflege", "unfall", "unfälle", "behinderung", "störung", "umleitung", "einschränkung", "kontrolle", "panne", "fahrzeugbrand",
+  "schaden", "schäden", "spur", "fahrbahn", "fahrstreifen", "verkehr", "gefahr", "warnung", "verkehrsmeldung", "störungsmeldung", "glätte", "glatteis", "nebel", "frost", "sturm", "sturmböen", "gewitter", "schneefall", "tauwetter", "dauerregen", "starkregen",
+] as const;
+const EVENT_WORD = new RegExp(String.raw`(?:${EVENT_ENDINGS.join("|")})(?:en|n)?(?![\p{L}\p{N}])`, "iu");
 /** The small words inside a place's own name ("Neustadt an der Weinstraße"); any other word in lower case is prose. */
-const NAME_PARTICLES: ReadonlySet<string> = new Set(["am", "an", "der", "dem", "den", "im", "ob", "vor", "vorm", "a", "d", "i", "v"]);
-const isPlaceName = (t: string): boolean => /\p{Lu}/u.test(t) && !GERMAN_PROSE.test(t) && (t.match(/(?<![\p{L}\p{N}])\p{Ll}+/gu) ?? []).every((w) => NAME_PARTICLES.has(w));
+const NAME_PARTICLES: ReadonlySet<string> = new Set(["am", "an", "der", "dem", "den", "im", "ob", "vorm", "a", "d", "i", "v"]);
+const isPlaceName = (t: string): boolean => /\p{Lu}/u.test(t) && !GERMAN_PROSE.test(t) && !EVENT_WORD.test(t) && (t.match(/(?<![\p{L}\p{N}])\p{Ll}+/gu) ?? []).every((w) => NAME_PARTICLES.has(w));
 
 /** A stretch of names, "AS Seesen - AS Echte" or "Hannover -> Kassel", its junction types in the page's words; null when a part is no name. */
 function stretchHtml(lang: Lang, stretch: string): string | null {
