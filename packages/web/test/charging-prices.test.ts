@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
+import { OPUS_MT_CREDIT } from "../src/shared/translation.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { chargingBlockHtml, siteOf } from "../src/blocks/charging-page.js";
 import { pricesLine, pricesOf, type Prices } from "../src/blocks/charging-prices.js";
@@ -74,7 +75,9 @@ describe("a point's prices", () => {
     const t = { state: "done", language: "en", text: "made", machine: true };
     const own = (o: Raw, lang: Lang = "en", whole = true): string => pricesLine(lang, [point({ timeFees: [fee(o)] })], whole, NOW);
     expect(own({ texts: [x("fr"), x("de"), x("en")], textTranslation: t })).toContain("in the operator’s words: said en");
-    expect(own({ texts: [x("fr"), x("de")], textTranslation: t })).toContain("words: made");
+    const made = own({ texts: [x("fr"), x("de")], textTranslation: t });
+    expect(plain(made)).toContain(`words: ${BLOCKS_COPY.en.entries.autoTranslation}: made (${BLOCKS_COPY.en.entries.translatedNote} ${OPUS_MT_CREDIT}`);
+    expect(all(made, "q").map((q) => q.attrs["lang"])).toEqual(["en"]);
     for (const textTranslation of [undefined, { ...t, state: "pending" }, { ...t, language: "ru" }]) expect(own({ texts: [x("fr"), x("de")], textTranslation })).toContain('words: <span lang="de">said de</span>');
     expect(own({ texts: [x("fr"), { language: "de" }] })).toMatch(/<span lang="fr">said fr</u);
     expect(own({ texts: [{ language: "de", text: "a <b>" }] }, "de")).toContain("laut Betreiber: a &lt;b&gt;");

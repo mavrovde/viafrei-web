@@ -345,9 +345,9 @@ describe("a station page linking a neighbour the match alone decided carries tod
   it("a fragment carrying the notice already gets no second, whatever it links", () => {
     const cat = catalogue(neighbours);
     const html = `<section><a href="/de/station/koeln-neumarkt">Köln Neumarkt</a>${osmStationNoticeHtml("de", metaOf(cat), OSM)}</section>`;
-    expect(withLinkedOsmNotice("de", html, metaOf(cat), { data: cat.data, meta: metaOf(cat) })).toBe(html);
+    expect(withLinkedOsmNotice("de", html, { data: cat.data, meta: metaOf(cat) })).toBe(html);
     const bare = "<section><a href=\"/de/station/koeln-neumarkt\">Köln Neumarkt</a></section>";
-    expect(withLinkedOsmNotice("de", bare, metaOf(cat), { data: cat.data, meta: metaOf(cat) })?.match(/data-osm-stations/gu)).toHaveLength(1);
+    expect(withLinkedOsmNotice("de", bare, { data: cat.data, meta: metaOf(cat) })?.match(/data-osm-stations/gu)).toHaveLength(1);
   });
 
   it("the station itself matched and a matched neighbour: one notice, never two", async () => {

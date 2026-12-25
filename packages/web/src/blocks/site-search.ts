@@ -32,7 +32,7 @@ import { esc, landNameOf } from "@viafrei/design";
 import { createApiCache, siteApiLimiter, type ApiCache, type ApiCacheOptions, type CacheRule } from "../api/cache.js";
 import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
-import { adapterLine, creditLine, type RenderContext } from "../home/tiles-render.js";
+import { creditBlocks } from "../shared/credit-lines.js";
 import { offerOsmHtml } from "../lib/answer-html.js";
 import { compareMotorways, motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
@@ -470,10 +470,7 @@ export function creditsHtml(lang: Lang, hits: readonly SearchHit[]): string {
   for (const r of reads) {
     const families = new Set(hits.filter((h) => h.read === r && h.family !== null).map((h) => h.family));
     const list: Attribution[] = r.meta.attribution.filter((a) => families.has(a.family));
-    const c: RenderContext = { lang, meta: r.meta, heldS: Math.floor(r.heldMs / 1000) };
-    for (const a of list) lines.push(creditLine(c, a));
-    const sa = list.find((a) => a.shareAlike);
-    if (sa !== undefined) lines.push(adapterLine(c, sa));
+    lines.push(...creditBlocks({ lang, meta: r.meta }, list));
     // the § 4.6 offer of the share-alike source a derived row came from, where the API's attribution names one
     const derived = new Set(hits.filter((h) => h.read === r && h.derived === true && h.family !== null).map((h) => h.family));
     for (const a of list) if (derived.has(a.family) && a.shareAlike && a.shareAlikeOffer !== null && /^https:\/\//u.test(a.shareAlikeOffer)) lines.push(offerOsmHtml(lang, a.shareAlikeOffer));

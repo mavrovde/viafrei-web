@@ -13,7 +13,7 @@
  */
 import { esc } from "@viafrei/design";
 import type { Attribution, NowMeta } from "../home/germany-now.js";
-import { creditLine } from "../home/tiles-render.js";
+import { creditLines } from "../shared/credit-lines.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
 import { BLOCKS_COPY } from "./copy.js";
@@ -39,7 +39,9 @@ export function osmNoticeOf(named: boolean, meta: NowMeta): Attribution | null |
 /** The notice: the line in the page's language (the answer's own on a German page), then the offer with the Impressum linked. */
 export function osmStationNoticeHtml(lang: Lang, meta: NowMeta, a: Attribution): string {
   const c = BLOCKS_COPY[lang].station.osm;
-  const line = creditLine({ lang, meta, heldS: 0 }, showsOriginal(lang) ? a : { ...a, text: c.line });
+  // one source of a list that prints every source with its notes: unsplit ones are of the others, and stand there
+  const named = { ...meta, notes: { condition: [], purpose: [] } };
+  const line = creditLines({ lang, meta: named }, [showsOriginal(lang) ? a : { ...a, text: c.line }]).join("");
   const [before = "", after = ""] = c.offer.split("{link}");
   const offer = `${esc(before)}<a href="${esc(pathFor("impressum", lang))}">${esc(c.link)}</a>${esc(after)}`;
   return `<div class="credit-osmst" ${OSM_STATION_MARKER}="1">${line}<p class="tile__licence">${offer}</p></div>`;
@@ -67,10 +69,9 @@ export function osmDecidedSlugsOf(data: unknown): ReadonlySet<string> {
  * A fragment linking the page of a station the match alone decided carries the notice once, at its end, before its
  * closing tag (today's `withOsmStationNotice`): unchanged when it carries the notice already or links no such station;
  * null (unshowable) when it links one and the catalogue does not credit the match. `catalogue` is the held station
- * catalogue (`readHeldCatalogue("stations")`): which station is matched, and the match's credit; `meta` the fragment's
- * own answer, its credit line's context.
+ * catalogue (`readHeldCatalogue("stations")`): which station is matched, and the match's credit.
  */
-export function withLinkedOsmNotice(lang: Lang, html: string, meta: NowMeta, catalogue: { readonly data: unknown; readonly meta: NowMeta }): string | null {
+export function withLinkedOsmNotice(lang: Lang, html: string, catalogue: { readonly data: unknown; readonly meta: NowMeta }): string | null {
   if (html.includes(OSM_STATION_MARKER)) return html;
   const decided = osmDecidedSlugsOf(catalogue.data);
   const a = osmNoticeOf(
@@ -79,7 +80,7 @@ export function withLinkedOsmNotice(lang: Lang, html: string, meta: NowMeta, cat
   );
   if (a === null) return html;
   if (a === "unshowable") return null;
-  const notice = osmStationNoticeHtml(lang, meta, a);
+  const notice = osmStationNoticeHtml(lang, catalogue.meta, a);
   const close = /<\/(?:section|article|div)>\s*$/u.exec(html);
   return close === null ? html + notice : html.slice(0, close.index) + notice + html.slice(close.index);
 }

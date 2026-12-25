@@ -26,7 +26,8 @@ import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
-import { creditLine, momentText } from "../home/tiles-render.js";
+import { momentText } from "../home/tiles-render.js";
+import { creditsOfSeveral, oncePerText, withNotesOf } from "../shared/credit-lines.js";
 import { publicationText, TAGS } from "../lib/dates.js";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { energyPath } from "../site/energy.js";
@@ -35,7 +36,7 @@ import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
-import { berlinWhen, berlinWhenDay, contextOf, withRows, type BlockRead } from "./common.js";
+import { berlinWhen, berlinWhenDay, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { chargingHead as chargingSearchHead, type ChargingFacts } from "./heads.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
@@ -539,9 +540,9 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
       ? ""
       : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => nearItem(lang, n)).join("")}</ul>`;
   const credits = pageCredits(reads, near, nearFamilies, used);
-  const ctx = contextOf(lang, reads.site);
+  const answers = [reads.site.meta, reads.near?.meta, reads.location?.meta] as const;
   const attrs = headAttrs({ h1: placeHeading(town, s.street), title, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug });
-  const sources = [...new Map([...credits.values()].map((a) => [`${a.text}\u0000${a.licence}`, a] as const)).values()].map((a) => creditLine(ctx, a)).join("");
+  const sources = creditsOfSeveral(lang, answers, oncePerText(withNotesOf(answers[0], answers), [...credits.values()]), { adapted: false });
   return (
     `<section class="energypage energypage--charging" id="energypage"${attrs}>` +
     chargingFirst(lang, s, t, now) +

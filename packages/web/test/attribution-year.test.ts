@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
-import { creditHtml } from "../src/lib/answer-html.js";
+import { registerCreditHtml } from "../src/shared/credit-lines.js";
 import register from "../src/generated/register.json" with { type: "json" };
 import { RETRIEVAL_YEAR, datedCredit, shownCredits } from "../src/site/attribution-year.js";
 import { foldSourcesFor } from "../src/lib/fold-credits.js";
@@ -26,10 +26,10 @@ describe("the year of retrieval on the site (#804)", () => {
     expect(aachen.map((c) => c.id).sort()).toEqual(["aachen_baustellen", "aachen_fussgaengerzonen", "aachen_umweltzone"]);
     for (const c of aachen) {
       expect(c.text).toContain(`Stadt Aachen (${RETRIEVAL_YEAR})`);
-      expect(creditHtml(c, "de", false, new Date("2026-12-31T22:59:00Z"))).toContain("Stadt Aachen (2026)");
-      expect(creditHtml(c, "en", false, new Date("2026-12-31T23:00:00Z"))).toContain("Stadt Aachen (2027)");
-      expect(creditHtml(c, "tr", false, new Date("2026-12-31T23:30:00Z"))).toContain("Stadt Aachen (2027)");
-      expect(creditHtml(c, "de", false, new Date("2026-12-31T23:30:00Z"))).not.toContain("{Jahr}");
+      expect(registerCreditHtml(c, "de", { now: new Date("2026-12-31T22:59:00Z") })).toContain("Stadt Aachen (2026)");
+      expect(registerCreditHtml(c, "en", { now: new Date("2026-12-31T23:00:00Z") })).toContain("Stadt Aachen (2027)");
+      expect(registerCreditHtml(c, "tr", { now: new Date("2026-12-31T23:30:00Z") })).toContain("Stadt Aachen (2027)");
+      expect(registerCreditHtml(c, "de", { now: new Date("2026-12-31T23:30:00Z") })).not.toContain("{Jahr}");
     }
   });
 
@@ -38,9 +38,9 @@ describe("the year of retrieval on the site (#804)", () => {
       const c = catalogue.credits.find((x) => x.id === id);
       expect(c, id).toBeDefined();
       expect(c!.text, id).toContain(`${RETRIEVAL_YEAR} — GeoNutzV`);
-      expect(creditHtml(c!, "de", false, new Date("2026-12-31T22:59:00Z")), id).toMatch(/ 2026 — GeoNutzV/u);
-      expect(creditHtml(c!, "en", false, new Date("2026-12-31T23:00:00Z")), id).toMatch(/ 2027 — GeoNutzV/u);
-      expect(creditHtml(c!, "en", false, new Date("2026-12-31T23:00:00Z")), id).not.toContain(RETRIEVAL_YEAR);
+      expect(registerCreditHtml(c!, "de", { now: new Date("2026-12-31T22:59:00Z") }), id).toMatch(/ 2026 — GeoNutzV/u);
+      expect(registerCreditHtml(c!, "en", { now: new Date("2026-12-31T23:00:00Z") }), id).toMatch(/ 2027 — GeoNutzV/u);
+      expect(registerCreditHtml(c!, "en", { now: new Date("2026-12-31T23:00:00Z") }), id).not.toContain(RETRIEVAL_YEAR);
     }
   });
 

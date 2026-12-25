@@ -2,6 +2,9 @@
  * Finds a second writing of a shared helper by what it does, not by how it is spelled: every function of a file that
  * needs nothing but its parameters, shared helpers and constants of its own file is run over the samples of each shared
  * function, and one that answers all of them alike is a copy. The object test is found by its three parts, in any order.
+ *
+ * Not seen: a function with a `for` or `while` loop, its own or in a constant it needs (a sample could run it for ever),
+ * one with a further parameter that has a default, an async one, and one that needs more of its file than its constants.
  */
 import { inspect } from "node:util";
 import { runInThisContext } from "node:vm";
@@ -42,8 +45,8 @@ const answer = (f: Fn, args: readonly unknown[]): string => {
 };
 const shared = SHARED.map(([name, f, asked]) => ({ name, asked, params: asked[0]?.length ?? 1, said: asked.map((a) => answer(f, a)) }));
 
-type FunctionNode = ts.ArrowFunction | ts.FunctionExpression | ts.FunctionDeclaration;
-const isFunction = (n: ts.Node): n is FunctionNode => (ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isFunctionDeclaration(n)) && n.body !== undefined;
+type FunctionNode = ts.ArrowFunction | ts.FunctionExpression | ts.FunctionDeclaration | ts.MethodDeclaration;
+const isFunction = (n: ts.Node): n is FunctionNode => (ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isFunctionDeclaration(n) || (ts.isMethodDeclaration(n) && ts.isObjectLiteralExpression(n.parent) && ts.isIdentifier(n.name))) && n.body !== undefined;
 const parse = (code: string): ts.SourceFile => ts.createSourceFile("x.ts", code, ts.ScriptTarget.Latest, true);
 /** An `.astro` file's own code: its frontmatter. */
 const codeOf = (file: string, source: string): string => (file.endsWith(".astro") ? (/^---\n([\s\S]*?)\n---/u.exec(source)?.[1] ?? "") : source);
@@ -60,7 +63,7 @@ function freeNames(js: string): ReadonlySet<string> {
     if ((ts.isParameter(n) || ts.isVariableDeclaration(n) || ts.isBindingElement(n) || ts.isFunctionDeclaration(n) || ts.isFunctionExpression(n)) && n.name !== undefined && ts.isIdentifier(n.name)) declared.add(n.name.text);
     if (!ts.isIdentifier(n)) return;
     const p = n.parent;
-    if ((ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n)) return;
+    if ((ts.isPropertyAccessExpression(p) && p.name === n) || ((ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p)) && p.name === n)) return;
     read.add(n.text);
   });
   return new Set([...read].filter((x) => !declared.has(x)));
@@ -83,7 +86,10 @@ function namesOf(file: ts.SourceFile): { readonly own: ReadonlyMap<string, strin
   return { own, imported };
 }
 
-/** The function as one to call; null when it needs something of its surroundings that is no constant of the file. */
+/** Code that could run for ever on a sample. */
+const loops = (code: string): boolean => /\b(?:while|for)\b/u.test(code);
+
+/** The function as one to call; null when it loops, or needs something of its surroundings that is no constant of the file. */
 function runnable(js: string, names: ReturnType<typeof namesOf>): Fn | null {
   const code: string[] = [];
   const given = new Map<string, Fn>();
@@ -95,11 +101,11 @@ function runnable(js: string, names: ReturnType<typeof namesOf>): Fn | null {
       const f = names.imported.get(n);
       if (f !== undefined) return given.set(n, f) !== undefined;
       const own = names.own.get(n);
-      if (own === undefined || !need(own)) return false;
+      if (own === undefined || loops(own) || !need(own)) return false;
       code.push(`const ${n} = ${own};`);
       return true;
     });
-  if (!need(js)) return null;
+  if (loops(js) || !need(js)) return null;
   try {
     return (runInThisContext(`((${[...given.keys()].join(", ")}) => { ${code.join("\n")}\nreturn (${js}); })`) as (...f: Fn[]) => Fn)(...given.values());
   } catch {
@@ -123,10 +129,11 @@ export function copiesIn(file: string, source: string): readonly string[] {
   each(parsed, (n) => {
     if (!isFunction(n) || onlyCalls(n) || n.modifiers?.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword) === true) return;
     const alike = shared.filter((s) => s.params === n.parameters.length || (s.params > 1 && n.parameters.length > 1));
-    if (alike.length === 0 || /\b(?:while|for)\b/u.test(n.getText())) return;
-    const f = runnable(jsOf(`(${n.getText().replace(/^(?:export |default )+/u, "")})`), names);
+    if (alike.length === 0) return;
+    const code = n.getText().replace(/^(?:export |default )+/u, "");
+    const f = runnable(jsOf(ts.isMethodDeclaration(n) ? `({ ${code} }).${n.name.getText()}` : `(${code})`), names);
     if (f === null) return;
-    const name = n.name?.text ?? (ts.isVariableDeclaration(n.parent) ? n.parent.name.getText() : "a function in place");
+    const name = n.name?.getText() ?? (ts.isVariableDeclaration(n.parent) ? n.parent.name.getText() : "a function in place");
     out.push(...alike.filter((s) => s.asked.every((a, i) => answer(f, a) === s.said[i])).map((s) => `${name} = ${s.name}`));
   });
   return out;

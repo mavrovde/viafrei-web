@@ -93,7 +93,7 @@ describe("the parking card's charger line (#891 C3)", () => {
 describe("the road card's lorry block (#943, #1193)", () => {
   const read = (data: unknown): BlockRead => ({
     data,
-    meta: { generatedAt: "2026-12-11T00:00:00Z", attribution: attributionOf({ sources: ["lorry_sevas_nrw"] }), notesByFamily: {} } as unknown as BlockRead["meta"],
+    meta: { generatedAt: "2026-12-11T00:00:00Z", attribution: attributionOf({ sources: ["lorry_sevas_nrw"] }), notes: { condition: [], purpose: [] }, notesByFamily: {} } as unknown as BlockRead["meta"],
     heldMs: 0,
     stale: false,
   });

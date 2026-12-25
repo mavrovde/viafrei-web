@@ -9,13 +9,13 @@ import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { rowNow, type MessageTranslation, type Situation } from "./entry.js";
+import { rowNow, type Situation } from "./entry.js";
 import { pageWords } from "../i18n/original.js";
+import { translationOf, type MessageTranslation } from "../shared/translation.js";
 
 type Facts = Readonly<Record<string, unknown>>;
 const factsOf = (s: Pick<Situation, "workFacts">): Facts | null => (typeof s.workFacts === "object" && s.workFacts !== null ? (s.workFacts as Facts) : null);
 const text = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/gu, " ").trim() : "");
-const translationOf = (v: unknown): MessageTranslation | null => (typeof v === "object" && v !== null ? (v as MessageTranslation) : null);
 
 /** The API's translations of the facts' texts, for the note under a list that shows one. */
 export function workTranslations(s: Pick<Situation, "workFacts">): readonly MessageTranslation[] {

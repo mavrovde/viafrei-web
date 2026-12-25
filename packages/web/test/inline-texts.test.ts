@@ -29,7 +29,7 @@ const TEXT_FILES: Readonly<Record<string, string>> = {
 /** A string that is no text of ours: `<file> <start of the string>`, and why it stays. */
 const KEPT: Readonly<Record<string, string>> = {
   "blocks/charging-filter-bar.ts HPC": "an abbreviation, the same in every language",
-  "blocks/entry.ts CC BY 4.0": "a licence's name",
+  "shared/translation.ts CC BY 4.0": "a licence's name",
   "blocks/live-map.ts , CC BY 4.0, bearbeitet": "a credit line, word for word",
   "blocks/map-context.ts km": "the unit's sign on the map's scale",
   "blocks/motorway-search.ts tr: rast": "a short form a visitor types for a rest area, no language",
@@ -151,12 +151,12 @@ const LANGUAGE_FACTS: Readonly<Record<string, readonly [times: number, why: stri
   "blocks/fuel-board.ts": [1, "a state's name: the API has the German and the English one"],
   "blocks/heads.ts": [2, "German nouns in a German page's title"],
   "blocks/live-map.ts": [1, "the map's words are the German catalogue with the page's own over it"],
-  "home/tiles-render.ts": [3, "a licence note that exists in German and English"],
   "layouts/Legal.astro": [1, "the German legal text is the binding one"],
   "lib/sid.ts": [2, "the terms' address, and the language of a note"],
   "pages/[lang]/datenschutz.astro": [1, "the German page has its own address"],
   "pages/[lang]/impressum.astro": [1, "the German page has its own address"],
   "pages/[lang]/terms.astro": [1, "the German page has its own address"],
+  "shared/credit-notes.ts": [1, "a licence note that exists in German and English"],
   "site/source-entry.ts": [5, "a source's own texts, each in the language it is written in"],
   "site/terms.ts": [1, "the terms' own date"],
 };

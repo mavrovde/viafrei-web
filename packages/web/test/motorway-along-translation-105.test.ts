@@ -9,9 +9,8 @@ import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { OPUS_MT_CREDIT } from "../src/blocks/entry.js";
+import { OPUS_MT_CREDIT, translationOf } from "../src/shared/translation.js";
 import {
-  detailTranslationOf,
   messageDetailHtml,
   messagesCard,
 } from "../src/blocks/motorway-along.js";
@@ -153,11 +152,9 @@ describe("the messages card's translated detail (viafrei-api#105 A1)", () => {
 
   it("reads the translation's fields defensively and keeps a done one with no text off the page", () => {
     expect(
-      detailTranslationOf({
-        detailTranslation: { state: "done", text: 3, machine: "yes" },
-      }),
+      translationOf({ state: "done", text: 3, machine: "yes" }),
     ).toEqual({ state: "done", language: "", machine: false, text: null });
-    expect(detailTranslationOf({})).toBeNull();
+    expect(translationOf({})).toBeNull();
     const html = card("en", [
       { ...base, detail: DETAIL, detailTranslation: { ...done, text: " " } },
     ]);

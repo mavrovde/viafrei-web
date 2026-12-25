@@ -6,7 +6,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, parse, text } from "@viafrei/design/testing";
-import { noteHtml, noteLang, type RenderContext } from "../src/home/tiles-render.js";
+import { noteHtml, noteLang } from "../src/shared/credit-notes.js";
+import type { RenderContext } from "../src/home/tiles-render.js";
 
 const meta = (language: string): RenderContext["meta"] => ({ requestId: "", generatedAt: "2026-10-03T08:00:00.000Z", language, asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} });
 const RVWD_EN =

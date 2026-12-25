@@ -92,9 +92,6 @@ export type Situation = {
   readonly lengthM?: number | null;
 };
 
-/** viafrei-api's `MessageTranslation`: a publisher's text in the page's language, `machine` when the engine made it. */
-export type MessageTranslation = { readonly language: string; readonly machine: boolean; readonly state: "done" | "pending" | "none"; readonly text: string | null };
-
 type EntryInput = {
   readonly situation: Situation;
   /** The publishers' names of every source that carries it (the attribution titles). */
@@ -116,6 +113,7 @@ type EntryInput = {
 import { junctionNameHtml, wholeJunction } from "./junction-name.js";
 import { explanationOf, workFactsHtml, workTranslations } from "./work-facts.js";
 import { ORIGINAL_LANG, pageWords, showsOriginal } from "../i18n/original.js";
+import { translatedHtml, translationsNote, type MessageTranslation } from "../shared/translation.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 
 
@@ -563,29 +561,19 @@ export function messageTextHtml(lang: Lang, s: Pick<Situation, "description" | "
   if (words.by === "translation") {
     const t = noteText(words.text);
     const original = `<span class="entry__original">${linked(c.originalGerman)}</span>`;
-    const label = `<span class="entry__machine">${esc(c.autoTranslation)}</span>`;
-    if (t.length <= MESSAGE_FOLD_CHARS) return { line: `${label}: <q lang="${lang}">${esc(t)}</q> · ${original}`, fold: "" };
-    return { line: `${label}: <q lang="${lang}">${esc(firstSentence(t))} …</q> · ${original}`, fold: more(esc(c.fullText), `<q lang="${lang}">${esc(t)}</q>`) };
+    if (t.length <= MESSAGE_FOLD_CHARS) return { line: `${translatedHtml(lang, esc(t))} · ${original}`, fold: "" };
+    return { line: `${translatedHtml(lang, `${esc(firstSentence(t))} …`)} · ${original}`, fold: more(esc(c.fullText), `<q lang="${lang}">${esc(t)}</q>`) };
   }
   const pending = words.pending ? ` · <span class="entry__pending">${esc(c.translationPending)}</span>` : "";
   return { line: `${esc(c.wording)}: ${linked(c.germanOnlyText)}${pending}`, fold: "" };
 }
-
-/** The credit of the translation engine's models (CC BY 4.0), said under a list that shows one of its texts. */
-export const OPUS_MT_CREDIT = "Opus-MT, Helsinki-NLP (Tiedemann, Thottingal)";
 
 /**
  * The note under a road card that shows a translated message (#1031 part 2): ours, automatic, the German binding, and,
  * when the engine made a text, the models' credit (CC BY 4.0). Null on the German page or with no translated row.
  */
 export function translatedNoteHtml(lang: Lang, rows: readonly Pick<Situation, "descriptionTranslation" | "workFacts">[]): string | null {
-  if (showsOriginal(lang)) return null;
-  const done = rows.flatMap((s) => [s.descriptionTranslation ?? null, ...workTranslations(s)]).filter((t): t is MessageTranslation => t?.state === "done" && (t.text ?? "").trim() !== "");
-  if (done.length === 0) return null;
-  const credit = done.some((t) => t.machine)
-    ? ` <span translate="no" lang="en">${esc(OPUS_MT_CREDIT)}</span> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>)`
-    : "";
-  return `${esc(BLOCKS_COPY[lang].entries.translatedNote)}${credit}`;
+  return translationsNote(lang, rows.flatMap((s) => [s.descriptionTranslation, ...workTranslations(s)]));
 }
 
 /** The map link of the situation's point, or nothing when it has none (or one outside Germany's box). */

@@ -14,7 +14,7 @@ export const ORIGINAL_LANG = "de";
 export const showsOriginal = (lang: Lang): boolean => lang === ORIGINAL_LANG;
 
 /** What the API says of a text's translation into the page's language. */
-type Translated = { readonly language: string; readonly state: "done" | "pending" | "none"; readonly text: string | null };
+export type Translated = { readonly language: string; readonly state: "done" | "pending" | "none"; readonly text: string | null };
 
 /** The words a page prints for a publisher's text: the original, its translation, or none (`pending`: it is being made). */
 type PageWords =

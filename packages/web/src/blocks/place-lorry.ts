@@ -8,7 +8,7 @@
 import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { esc } from "@viafrei/design";
 import type { Attribution } from "../home/germany-now.js";
-import { creditLine } from "../home/tiles-render.js";
+import { creditLines } from "../shared/credit-lines.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { calendarDay, TAGS, berlinDayOf } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
@@ -88,7 +88,7 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
     const own = credited.filter(odbl);
     for (const f of own) inBlock.add(f);
     for (const f of credited.filter((f) => !odbl(f))) foot.add(f);
-    const lines = own.flatMap((f) => (row(f) === undefined ? [] : [creditLine(ctx, row(f)!)])).join("");
+    const lines = creditLines(ctx, own.flatMap((f) => row(f) ?? [])).join("");
     const credits = lines === "" ? "" : `<footer class="pcard__lorry-credit">${lines}</footer>`;
     const km = esc(n(LORRY_RADIUS_KM));
     // a publisher that covers the place and lists nothing here says so — never silence, never an all-clear (#641)

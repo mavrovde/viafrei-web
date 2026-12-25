@@ -10,7 +10,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
+import { registerCreditHtml } from "../src/shared/credit-lines.js";
+import { sourceCredit } from "../src/site/source-list.js";
 
+const bkgLine = sourceCredit("bkg_gvisys")!;
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 
 describe("the BKG line on the site's credit lists", () => {
@@ -26,8 +29,9 @@ describe("the BKG line on the site's credit lists", () => {
   });
 
   it("is rendered by the one component every credit list uses, with no second licence link", () => {
-    const item = readFileSync(join(SRC, "components", "CreditItem.astro"), "utf8");
-    expect(item).toMatch(/c\.parts !== null \? c\.parts\.map/u);
+    expect(readFileSync(join(SRC, "components", "CreditItem.astro"), "utf8")).toContain("registerCreditHtml(c, lang");
+    expect(registerCreditHtml(bkgLine, "de").match(/<a /gu)).toHaveLength(bkgLine.parts!.filter((p) => p.href !== null).length + (registerCreditHtml(bkgLine, "de").includes("credit__entry") ? 1 : 0));
+    expect(registerCreditHtml(bkgLine, "de")).not.toContain("credit__licence");
     // 2.6.19 (#746): an example answer's lines go through CreditList, which renders each one with CreditItem.
     expect(readFileSync(join(SRC, "components", "Answer.astro"), "utf8")).toContain("<CreditList lang={lang} credits={full}");
     for (const f of [join(SRC, "components", "CreditList.astro"), join(SRC, "layouts", "ConnectPage.astro")]) {

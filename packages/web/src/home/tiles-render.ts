@@ -13,12 +13,9 @@
  *    answer that does not split its notes has each of them printed on every credit line, never dropped;
  *  - every age is the part's `ageS` plus how long the site's cache has held the answer.
  */
-import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
-import { entryLinkHtml } from "../site/source-entry.js";
 import { isShownSource } from "../site/source-list.js";
-import { creditTextOf } from "../site/summary-credit.js";
 import { pagedRows } from "../lib/card-rows.js";
-import { agePill, creditLine as creditFrame, esc, landNameOf, motorwayBadge, raw, tileFigure, tileHead, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
+import { agePill, esc, landNameOf, motorwayBadge, raw, tileFigure, tileHead, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { TAGS, berlinDayOf } from "../lib/dates.js";
 import { CLARITY_STOP_CLASS } from "../analytics/clarity.js";
@@ -34,9 +31,10 @@ import { BLOCKS_COPY } from "../blocks/copy.js";
 import { mapLink } from "../blocks/map-app.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isRvwd } from "../shared/credit-notes.js";
+import { creditedRows, notesOf, pricesCredit, tileCredits } from "../shared/credit-lines.js";
 import { nameHtml } from "../shared/html.js";
 
-export { ADAPTER_LICENCE };
 /** Up to this many source rows on a places tile, plus every stale one. */
 export const TILE_SOURCE_ROWS = 6;
 /** The ranked reports shown before the fold. */
@@ -154,104 +152,6 @@ function stateNote(lang: Lang, outcome: Outcome, state: RenderedState): string {
   return state === "stale" ? tileNote(s(tt(lang, "tile.staleNote"))) : "";
 }
 
-const RVWD = /Verkehrswarndienst|RVWD|Landesmeldestelle Baden-Württemberg/u;
-const RVWD_NAMES = /Rahmenrichtlinie für den Verkehrswarndienst|Landesmeldestelle Baden-Württemberg|Verkehrswarndienst|RVWD/gu;
-
-/** The notes a family's credit line carries: its own, or, when the answer does not split them, all of them. */
-function notesOf(c: RenderContext, family: string): readonly string[] {
-  const own = c.meta.notesByFamily[family];
-  return own === undefined ? [] : [...own.condition, ...own.purpose];
-}
-
-/**
- * The notes of an answer that does not split them by family (an answer without `meta.notesByFamily`): each printed once, after a
- * tile's credit lines, never dropped. They then also stand under a tile whose sources they do not concern, which the
- * `meta.notesByFamily` ends.
- */
-export function looseNotes(c: RenderContext): string {
-  if (Object.keys(c.meta.notesByFamily).length > 0) return "";
-  const notes = [...c.meta.notes.condition, ...c.meta.notes.purpose];
-  return notes.length === 0 ? "" : `<p class="credit credit--note">${notes.map((n) => noteHtml(c, n)).join(" ")}</p>`;
-}
-
-/**
- * The German a publisher's note carries into a translated page's note: its proper names (the RVWD's bodies, KVB's
- * company name) and its own words quoted („Diese Echtzeitdaten sind ungeprüft.“), each printed as a name a page
- * does not translate (`translate="no"`), as every publisher name on the site is.
- */
-const squashed = (t: string): string => t.replace(/\s+/gu, " ").trim();
-/** ViaFrei's own speed-camera notice as the API says it (German, English): the site's copy says it in every language. */
-const SPEED_NOTICE: ReadonlySet<string> = new Set([BLOCKS_COPY.de.place.speed.notice, BLOCKS_COPY.en.place.speed.notice].map(squashed));
-
-/** The API's note on the Hamburg car parks: its German quote is the city's own words. */
-const HAMBURG_NOTE = /^Free spaces of the Hamburg car parks: the publisher states („[^“]*“) — these real-time figures are unverified\.$/u;
-
-const NOTE_GERMAN = /„[^“]*“|Rahmenrichtlinie für den Verkehrswarndienst|Landesmeldestelle Baden-Württemberg|Verkehrswarndienst|Kölner Verkehrs-Betriebe AG/gu;
-
-/**
- * A note as printed: verbatim, marked with the language its own text is in (`noteLang`), its German names and quotes
- * marked untranslated on a page that is not German; the RVWD condition in the page's own on a third language. What a
- * source says of its data (`meta.statements`) is in the language the answer names for it.
- */
-export function noteHtml(c: Pick<RenderContext, "lang" | "meta">, note: string): string {
-  const said = c.meta.statements?.find((x) => x.text === note);
-  if (said !== undefined) return `<span class="credit__note" lang="${s(said.textLanguage)}">${s(note)}</span>`;
-  // our own speed-camera notice (the API's in German or English): in the page's own words on a third language, as the card says it
-  if (c.lang !== "de" && c.lang !== "en" && SPEED_NOTICE.has(squashed(note))) {
-    return `<span class="credit__note" lang="${c.lang}">${s(BLOCKS_COPY[c.lang].place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"))}</span>`;
-  }
-  if (c.lang !== "de" && c.lang !== "en" && RVWD.test(note)) return `<span class="credit__note" lang="${c.lang}">${s(tt(c.lang, "jams.rvwd")).replace(RVWD_NAMES, (m) => nameHtml(m))}</span>`;
-  // the Hamburg car parks' condition (the API's English, the city's German words quoted): on a third language in the
-  // page's own words, the city's sentence kept verbatim as a quote a page does not translate (#449)
-  const hh = c.lang !== "de" && c.lang !== "en" ? HAMBURG_NOTE.exec(note) : null;
-  if (hh !== null) return `<span class="credit__note" lang="${c.lang}">${s(tt(c.lang, "parking.hamburgNote", { quote: "\u0000" })).replace("\u0000", () => `<span translate="no">${s(hh[1] ?? "")}</span>`)}</span>`;
-  const text = showsOriginal(c.lang) ? s(note) : s(note).replace(NOTE_GERMAN, (m) => `<span translate="no">${m}</span>`);
-  const lang = noteLang(note);
-  return `<span class="credit__note"${lang === null ? "" : ` lang="${lang}"`}>${text}</span>`;
-}
-
-const GERMAN_WORDS = /(?<![\p{L}\p{N}])(?:der|die|das|und|nicht|ist|sind|für|von|zum|zur|den|dem|des|eine|ein|werden|wird|nur|mit|auf|bei|dürfen|daher)(?![\p{L}\p{N}])/gu;
-const ENGLISH_WORDS = /(?<![\p{L}\p{N}])(?:the|of|and|is|are|to|for|by|with|without|any|not|only|may|be|its|these|this|from|under|shown)(?![\p{L}\p{N}])/gu;
-const distinct = (text: string, words: RegExp): number => new Set(text.toLowerCase().match(words) ?? []).size;
-
-/**
- * The language a note is written in, by its own words: a note keeps the language it is in (the publisher's German,
- * or the API's English), whatever language the answer's data is in (`meta.language` speaks of the data, not of the
- * notes). German when at least two distinct German function words stand outside its names and quotes; English when
- * at least two English ones do; null when neither, and the note then carries no language of its own.
- */
-export function noteLang(note: string): "de" | "en" | null {
-  const own = note.replace(NOTE_GERMAN, " ");
-  if (distinct(own, GERMAN_WORDS) >= 2) return "de";
-  if (distinct(own, ENGLISH_WORDS) >= 2) return "en";
-  return null;
-}
-
-const https = (u: string | null | undefined): u is string => typeof u === "string" && u.startsWith("https://");
-
-/** owner 2026-10-05: the licence text beside a credit line that owes it, in the page's language; "" without an https address. */
-const licenceLink = (lang: Lang, url: string | null): string =>
-  url !== null && https(url) ? ` · <a class="credit__licence" href="${s(url)}" rel="license noopener noreferrer" lang="${lang}">${s(tt(lang, "tile.licenceText"))}</a>` : "";
-
-/** The notes a family's credit owes, as they stand after its line; "" for none. */
-export const creditNotesHtml = (c: RenderContext, family: string): string => notesOf(c, family).map((n) => ` ${noteHtml(c, n)}`).join("");
-
-/** One credit line: the attribution text linked to its source, the licence text, and the family's notes. */
-export function creditLine(c: RenderContext, a: Attribution): string {
-  const text = creditTextOf(a);
-  const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(text)}</a>` : s(text);
-  const licence = https(a.licenceUrl) ? ` · <a class="credit__licence" href="${s(a.licenceUrl)}" rel="license noopener noreferrer" lang="${c.lang}">${s(tt(c.lang, "tile.licenceText"))}</a>` : "";
-  const notes = creditNotesHtml(c, a.family);
-  const after = licence + entryLinkHtml(c.lang, a) + notes;
-  return creditFrame({ body: raw(body), after: raw(after), ...(notes === "" ? {} : { modifier: "credit--note" }) });
-}
-
-/** Beside a share-alike source: the licence our adapted figures are released under. */
-export function adapterLine(c: RenderContext, a: Attribution): string {
-  if (!a.shareAlike) return "";
-  return `<p class="tile__licence" lang="${c.lang}">${s(tt(c.lang, "tile.adapterLicence"))} <a href="${s(ADAPTER_LICENCE.url)}" rel="license noopener noreferrer">${s(ADAPTER_LICENCE.name)}</a></p>`;
-}
-
 /** The attribution of each family, in the order given; null when one is missing (then nothing may be shown). */
 function attributionsOf(c: RenderContext, families: readonly string[]): readonly Attribution[] | null {
   const out: Attribution[] = [];
@@ -262,9 +162,6 @@ function attributionsOf(c: RenderContext, families: readonly string[]): readonly
   }
   return out;
 }
-
-// one line once: the DWD's German and English warnings are one summary line
-const creditsHtml = (c: RenderContext, list: readonly Attribution[]): string => [...new Set(list.map((a) => creditLine(c, a) + adapterLine(c, a)))].join("");
 
 /**
  * One rendered tile, with the families its credit lines name, and for each the page the source register names for it
@@ -302,6 +199,7 @@ type Piece = {
 };
 
 function section(id: string, c: RenderContext, p: Piece): Rendered {
+  const credits = p.creditHtml ?? tileCredits(c, p.credits);
   const html = tileShell({
     id,
     state: p.state,
@@ -310,7 +208,7 @@ function section(id: string, c: RenderContext, p: Piece): Rendered {
     ...(p.figure === undefined ? {} : { figure: { value: p.figure.value === null ? null : s(p.figure.value), unit: s(p.figure.unit) } }),
     note: raw(p.note === undefined ? stateNote(c.lang, p.outcome, p.state) : tileNote(s(p.note))),
     body: raw(p.body),
-    credits: (p.creditHtml ?? creditsHtml(c, p.credits)) === "" ? [] : [raw((p.creditHtml ?? creditsHtml(c, p.credits)) + looseNotes(c))],
+    credits: credits === "" ? [] : [raw(credits)],
     ...(p.outcome === "ok" ? {} : { attrs: { "data-outcome": p.outcome } }),
     ...(p.marker === undefined ? {} : { marker: p.marker }),
   });
@@ -556,17 +454,17 @@ function placesTile(c: RenderContext, id: keyof typeof PLACES, part: NowTiles["c
   const shown = rows.filter((e, i) => i < TILE_SOURCE_ROWS || e.seen.stale);
   const hidden = rows.length - shown.length;
   const attr = (fam: string): Attribution => byFamily.find((a) => a.family === fam)!;
-  const rowHtml = (e: (typeof rows)[number]): string => {
+  const rowHtml = (e: (typeof rows)[number], line: (a: Attribution) => string): string => {
     const staleWords = e.seen.stale ? ` · ${s(tt(c.lang, "tile.stale"))}` : "";
     return (
       `<li class="srcrow${e.seen.stale ? " srcrow--stale" : ""}">` +
       `<p class="srcrow__fig"><span class="num">${s(intl(c.lang, count(e)))}</span> ${s(e.units === null ? tt(c.lang, k.sites) : tt(c.lang, k.unit))}` +
       `<span class="srcrow__age"> · ${s(ageWords(c.lang, e.seen))}${staleWords}</span></p>` +
-      creditLine(c, attr(e.sourceFamily)) +
-      adapterLine(c, attr(e.sourceFamily)) +
+      line(attr(e.sourceFamily)) +
       `</li>`
     );
   };
+  const credits = shown.map((e) => attr(e.sourceFamily));
   const more = hidden > 0 ? `<p class="tile__sub">${s(tt(c.lang, "tile.moreSources", { n: intl(c.lang, hidden) }))}</p>` : "";
   const leadWords =
     (hidden > 0 ? tt(c.lang, "tile.leadSourceSome", { n: rows.length, k: shown.length }) : tt(c.lang, "tile.leadSource", { n: rows.length })) +
@@ -578,8 +476,8 @@ function placesTile(c: RenderContext, id: keyof typeof PLACES, part: NowTiles["c
     seen: lead.seen,
     figure: { value: intl(c.lang, count(lead)), unit: `${tt(c.lang, lead.units === null ? k.sites : k.unit)} · ${leadWords}` },
     body: "",
-    credits: shown.map((e) => attr(e.sourceFamily)),
-    creditHtml: pagedRows(c.lang, shown.map(rowHtml), '<ul class="srcrows">') + more,
+    credits,
+    creditHtml: creditedRows(c, credits, (line) => pagedRows(c.lang, shown.map((e) => rowHtml(e, line)), '<ul class="srcrows">') + more),
   });
 }
 
@@ -692,17 +590,9 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
   const spanS = n.windowSeconds ?? Math.max(0, Math.round((Date.parse(first.observedTo) - Date.parse(first.observedFrom)) / 1000));
   const window = s(tt(lang, "fuel.board.landCount", { n: intl(lang, first.stations), w: duration(lang, spanS) }));
   const body = `<ul class="fuel-nat">${rows.join("")}</ul><p class="fuel-nat__window">${window}</p><p class="fuel-nat__qualifier">${s(tt(lang, "fuel.qualifier"))}</p>`;
-  const link = n.attributionUrl !== null && n.attributionUrl.startsWith("https://") ? n.attributionUrl : null;
-  // the board's credit (R6, today's `creditLine`): each line linked, the MTS-K note in the same element, `credit--fuel`,
-  // so the tile never folds away from its source (FS5)
-  const note = n.purpose === null ? "" : ` <span class="credit__note">${s(n.purpose)}</span>`;
-  // each line links its source (the prices' line the answer's `attributionUrl`) and, when its licence owes one, the licence text
+  // the prices' line links the answer's own address and carries the consumer notice, so the tile never folds away from it (FS5)
   const creditHtml = n.attribution
-    .map((a, i) => {
-      const href = i === 0 ? link : https(a.sourceUrl) ? a.sourceUrl : null;
-      const licence = licenceLink(lang, a.licenceUrl) + entryLinkHtml(lang, { family: "", text: a.text });
-      return String(creditFrame({ body: raw(href === null ? s(a.text) : `<a href="${s(href)}" rel="license noopener noreferrer">${s(a.text)}</a>`), after: raw(licence + (i === 0 ? note : "")), ...(i === 0 && note !== "" ? { modifier: "credit--fuel" } : {}) }));
-    })
+    .map((a, i) => pricesCredit(lang, { ...a, family: "" }, i === 0 ? n.attributionUrl : a.sourceUrl, i === 0 && n.purpose !== null ? [n.purpose] : []))
     .join("");
   const r = section("fuel", c, { title, outcome: "ok", state: "ok", seen: null, figure: { value: euro(lang, first.cheapestEur), unit: HOME_COPY[lang].fuelWords?.grades[first.grade] ?? first.grade }, body, credits: [], creditHtml, marker: CLARITY_STOP_CLASS });
   return { ...r, credits: ["tankerkoenig"] };
@@ -757,7 +647,7 @@ function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rende
   const ref = now(c);
   const state = stateOf("ok", f.seen.stale);
   const places = f.credits.filter((a) => a.domain === "places");
-  const delfi = creditsHtml(c, f.credits.filter((a) => a.domain !== "places"));
+  const delfi = tileCredits(c, f.credits.filter((a) => a.domain !== "places"));
   const live: string[] = [];
   if (f.seen.at !== null) live.push(tt(lang, "tile.punctuality.updated", { t: berlinClock(lang, new Date(f.seen.at), ref), age: ageWords(lang, f.seen) }));
   live.push(tt(lang, "tile.punctuality.windowShort", { m: b.windowMinutes }));
@@ -780,7 +670,7 @@ function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rende
       : `<ul class="punctuality__city-list">${b.cities.map(cityRow).join("")}</ul><p class="tile__sub punctuality__cities-rule">${s(tt(lang, "tile.punctuality.citiesRule"))}</p>`;
   let cities = "";
   if (places.length > 0) {
-    const cityCredits = b.cities.length > 0 ? creditsHtml(c, places) : "";
+    const cityCredits = b.cities.length > 0 ? tileCredits(c, places) : "";
     cities = panel("punctuality__cities", `<h4 class="tile__title">${s(tt(lang, "tile.punctuality.citiesHeading"))}</h4>`, `<div class="tile__body">${citiesBody}</div>`, delfi + cityCredits);
   }
   const top = Math.max(5, ...ranked.map((l) => l.sharePct));
@@ -847,7 +737,7 @@ const cityPath = (lang: Lang, key: string): string => placePath(lang, slugify((H
 function cityJamRow(c: RenderContext, j: NowJam): { readonly html: string; readonly omitted: boolean } | null {
   const lang = c.lang;
   // A police line whose licence attaches a condition (the Baden-Württemberg RVWD messages) stands on the German page only.
-  if (!showsOriginal(lang) && j.origin === "police" && notesOf(c, j.sourceFamily).some((n) => RVWD.test(n))) return null;
+  if (!showsOriginal(lang) && j.origin === "police" && notesOf(c.meta, j.sourceFamily).some(isRvwd)) return null;
   const parts: string[] = [s(tt(lang, "kind.jam"))];
   if (j.queueKm !== null) parts.push(s(tt(lang, "jams.km", { km: numberFormat(TAGS[lang], { maximumFractionDigits: 1 }).format(j.queueKm) })));
   if (j.delaySeconds !== null && j.delaySeconds >= 60) parts.push(s(tt(lang, "jams.delay", { m: Math.round(j.delaySeconds / 60) })));
@@ -983,8 +873,7 @@ export function renderFact(id: HomeFactId, facts: NowFacts, c: RenderContext): R
   const seen = part === undefined ? null : aged(part.seen, c.heldS);
   const state = stateOf(shown, seen?.stale ?? false);
   const { figure, sentence } = factWords(c, id, shown === "ok" ? part?.figures : undefined);
-  const own = shown === "ok" || shown === "empty" ? creditsHtml(c, credits ?? []) : "";
-  const lines = own === "" ? "" : own + looseNotes(c);
+  const lines = shown === "ok" || shown === "empty" ? tileCredits(c, credits ?? []) : "";
   const outcomeAttr = shown === "ok" ? "" : ` data-outcome="${shown}"`;
   const html =
     `<section class="tile tile--fact is-${state}" id="fact-${id}"${outcomeAttr}>` +

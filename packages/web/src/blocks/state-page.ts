@@ -23,14 +23,15 @@ import { limitsUnsaidHtml } from "./work-facts.js";
 import { pagedRows } from "../lib/card-rows.js";
 import { esc, jumpLinks, landNameOf, PAGE_HEAD_COPY, raw, sectionHead, statusLamp, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import { standOf as answerStand, type Attribution } from "../home/germany-now.js";
+import { standOf as answerStand } from "../home/germany-now.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { STATES, statePath } from "../site/states.js";
-import { atOf, berlinWhen, contextOf, creditsOf, lacksSources, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead, readAt } from "./common.js";
+import { atOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, readBlock, sourcesFoot, lampOn, staleHtml, staleSourcesHtml, type BlockRead, readAt } from "./common.js";
+import { creditsOf, oncePerText } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stateHead } from "./heads.js";
 import { eventHtml } from "./weather-words.js";
@@ -106,8 +107,7 @@ const link = (href: string, text: string): string => `<a href="${esc(href)}" tra
 
 /** The credit lines of the families a card shows, from its answer's attribution, each text once. */
 function foot(lang: Lang, r: BlockRead, families: ReadonlySet<string> | null): string {
-  const list: Attribution[] = [];
-  for (const a of r.meta.attribution) if ((families === null || families.has(a.family)) && !list.some((x) => x.text === a.text)) list.push(a);
+  const list = oncePerText(r.meta, r.meta.attribution.filter((a) => families === null || families.has(a.family)));
   return list.length === 0 ? "" : `${staleSourcesHtml(lang, r, list)}<footer class="statepage__src">${sourcesFoot(lang, creditsOf(contextOf(lang, r), list))}</footer>`;
 }
 
