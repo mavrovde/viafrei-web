@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.27.0](https://github.com/mavrovde/viafrei-web/compare/v0.26.0...v0.27.0) (2026-12-25)
+
+
+### Added
+
+* what a speed check is for, a loading bay's rules, and the time of a road work's phase ([#332](https://github.com/mavrovde/viafrei-web/issues/332)) ([809af5b](https://github.com/mavrovde/viafrei-web/commit/809af5b990510c57da29d7e6f64442a185e24363))
+
+
+### Fixed
+
+* the plan check judges after an API release that changes a statement's text ([#330](https://github.com/mavrovde/viafrei-web/issues/330)) ([eaec153](https://github.com/mavrovde/viafrei-web/commit/eaec153c88ef329d22f4553d6cef23db6a8a6814))
+
 ## [0.26.0](https://github.com/mavrovde/viafrei-web/compare/v0.25.1...v0.26.0) (2026-12-25)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "viafrei-web",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "ViaFrei's user interface: the viafrei.de site shell (Astro SSR with Svelte islands) and the design tokens and building blocks it is made of. Reads no database: everything it shows comes from viafrei-api.",
   "private": true,
   "type": "module",
