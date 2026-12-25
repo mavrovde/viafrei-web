@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.28.0](https://github.com/mavrovde/viafrei-web/compare/v0.27.0...v0.28.0) (2026-12-25)
+
+
+### Added
+
+* what cities state of their roadworks, what charging costs beside the kWh, every speed check page by page ([#333](https://github.com/mavrovde/viafrei-web/issues/333)) ([1ae2ac3](https://github.com/mavrovde/viafrei-web/commit/1ae2ac30d9700600370f021f242fc3ede8e378df))
+
 ## [0.27.0](https://github.com/mavrovde/viafrei-web/compare/v0.26.0...v0.27.0) (2026-12-25)
 
 
