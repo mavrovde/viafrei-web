@@ -4,7 +4,7 @@ import { type BlockRead, readBlock } from "../../blocks/common.js";
 import { SETTINGS } from "../../lib/settings.js";
 import { isObj } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { atText, cellCentreOf, geodesicMetres, type Point, pointAt } from "./cells.js";
+import { atText, cellCentreOf, geodesicMetres, type Point, pointAt, pointOf } from "./cells.js";
 import { PLACE_LIMITS, PLACE_RINGS_M } from "./rules.js";
 
 /**
@@ -23,8 +23,8 @@ export const SPEED_CELL_MARGIN_M = SETTINGS.speedCellMarginM;
 
 /** {@link speedCellOf} of a "lat,lon" text; the text itself when it is no point. */
 export function speedCellAt(at: string): string {
-  const [lat, lon] = at.split(",").map(Number);
-  return lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? at : speedCellOf({ lat, lon });
+  const point = pointOf(at);
+  return point === null ? at : speedCellOf(point);
 }
 
 /** The centre of the speed cell `at` lies in, "lat,lon". */
@@ -39,9 +39,8 @@ export function speedCellOf(at: Point): string {
  */
 export async function readSpeedCell(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number; readonly signal?: AbortSignal } = {}): Promise<BlockRead | null> {
   const atPoint = (): Promise<BlockRead | null> => readBlock(cache, lang, "/v1/speed-cameras", { at, radius_m: PLACE_RINGS_M.speed, limit: PLACE_LIMITS.speed }, t);
-  const [lat, lon] = at.split(",").map(Number);
-  if (lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon)) return atPoint();
-  const point = { lat, lon };
+  const point = pointOf(at);
+  if (point === null) return atPoint();
   const r = await readBlock(cache, lang, "/v1/speed-cameras", { at: speedCellOf(point), radius_m: PLACE_RINGS_M.speed + SPEED_CELL_MARGIN_M, limit: PLACE_LIMITS.speed }, t);
   if (r === null || !isObj(r.data)) return r;
   const blocks = [r.data["official"], r.data["osm"]];

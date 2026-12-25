@@ -72,6 +72,7 @@ function neighboursCard(lang: Lang, r: BlockRead | null, now: Date, fold = false
 export const NEIGHBOURS = placeCard({
   ...cardWords("neighbours"),
   icon: "🏙",
+  refresh: "byHand",
   asks: ["neighbours"],
   view: ({ neighbours }, c) => (neighbours === undefined ? null : neighboursCard(c.lang, neighbours, c.now, c.fold)),
   placeOnly: true,

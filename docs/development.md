@@ -56,24 +56,20 @@ a release; leave that file out of ordinary changes (see [RELEASING](RELEASING.md
 
 ### A new card on a place's page
 
-1. Write the card as a module: `placeCard({ ... })` from `packages/web/src/features/place/card.ts`. It names the reads it
-   asks for and turns them into what it shows: its rows, its "none" sentence or its error, and its credits.
+1. Write the card as a module in `packages/web/src/features/place/`: `placeCard({ ... })` from `card.ts`; `neighbours.ts`
+   is a short example. It names the reads it asks for and turns them into what it shows: its rows, its "none" sentence or
+   its error, and its credits. It also says how its reader refreshes it.
 2. Put its title and its question into the language files (`place.title`, `place.ask.q`).
-3. Add it to `packages/web/src/features/place/register.ts`, where it stands on the page.
+3. Register it: its name in `names.ts`, where it stands in the topic filter, and the card in `register.ts`, where it
+   stands on the page. The usage events are a browser's script and know the name alone, so the names are a file of their
+   own; `test/place-card-contract.test.ts` fails while one of the two is missing.
 
-The page, its frames, its jump links and its map take it from there. A card whose own code throws shows its error and is
+Everything else follows: the page, its frames, its jump links, its map, the reads made for it, its refresh in place, its
+further rows without a script, the topic filter and the usage events. A card whose own code throws shows its error and is
 logged (`place_card_failed`); the others stand.
 
-These places in `packages/web/src/` still know the cards by name; `test/place-card-contract.test.ts` fails while a
-registered card is missing in one of them and is not named there as an exception:
-
-- `lib/topic-filter.ts`, `PLACE_CARD_IDS`: the boxes of the topic filter, in their order.
-- `lib/card-more.ts`, `PLACE_PAGER_CARDS`: the cards an address without a script opens further.
-- `lib/card-hooks.ts`, `PLACE_REFRESH_SECONDS`: the cards a reader refreshes in place, and how often they do it by themselves.
-- `analytics/events.ts`, `CARD_EVENT_IDS`: the names a usage event may carry.
-
-A read the page does not ask yet is added to `PlaceCardReads` and asked for in both ways the cards are read:
-`readPlaceCards` (one request per read) and `readPlaceCardsBundle` (all in one).
+A read no card asks for yet is one key of `PlaceCardReads` and one row of `SOURCES` in `reads.ts`, which says how it is
+asked by itself and which part of the one request carries it. The compiler asks for the row.
 
 ## Tests
 

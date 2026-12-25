@@ -7,8 +7,7 @@
  * box ticked says so in one sentence with its way back — never an empty page. It replaced "Mein Tag" (#798): two
  * filters over the same cards are the chaos #990 removes.
  *
- * The topics are the digest's card ids (`PLACE_CARD_IDS`, `packages/digest/src/analysis/place.ts`, pinned equal by
- * `test/topic-filter-1050.test.ts` because this package imports no database package), and each box is labelled with
+ * The topics are the names of a place's cards (`features/place/names.ts`), and each box is labelled with
  * the card's OWN heading as the fragment printed it — the card copy of the digest in the page's language, never a
  * second list of names.
  *
@@ -17,12 +16,13 @@
  */
 import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
+import { PLACE_CARD_NAMES } from "../features/place/names.js";
 import { filterCopy } from "./motorway-filter.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { allNone, esc } from "@viafrei/design";
 import { unescapeAttr } from "../shared/attributes.js";
 
-export const PLACE_CARD_IDS = ["stations", "fuel", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts", "speed"] as const;
+export const PLACE_CARD_IDS = PLACE_CARD_NAMES;
 export type PlaceCardId = (typeof PLACE_CARD_IDS)[number];
 
 /**

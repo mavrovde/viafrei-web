@@ -4,7 +4,7 @@ import { type BlockRead, readBlock, withRows } from "../../blocks/common.js";
 import { SETTINGS } from "../../lib/settings.js";
 import { isObj, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { atText, cellCentreOf, geodesicMetres, type Point, pointAt } from "./cells.js";
+import { atText, cellCentreOf, geodesicMetres, type Point, pointAt, pointOf } from "./cells.js";
 import { PLACE_LIMITS, PLACE_RINGS_M } from "./rules.js";
 
 /**
@@ -50,9 +50,8 @@ export function lorryRowsAt(r: BlockRead, point: Point, centre: Point): BlockRea
 /** One lorry kind's read for the point `at`: off its cell's answer when that is exact (`lorryRowsAt`), else at the point. */
 async function readLorryKind(cache: ApiCache, lang: Lang, at: string, kind: (typeof LORRY_KINDS)[number], t: { readonly timeoutMs?: number; readonly signal?: AbortSignal }): Promise<BlockRead | null> {
   const atPoint = (): Promise<BlockRead | null> => readBlock(cache, lang, "/v1/parking-options", { at, radius_m: PLACE_RINGS_M.lorry, limit: PLACE_LIMITS.lorry, kind }, t);
-  const [lat, lon] = at.split(",").map(Number);
-  if (lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon)) return atPoint();
-  const point = { lat, lon };
+  const point = pointOf(at);
+  if (point === null) return atPoint();
   const centre = cellCentreOf(point, LORRY_CELL_DEG);
   const cell = await readBlock(cache, lang, "/v1/parking-options", { at: atText(centre), radius_m: PLACE_RINGS_M.lorry + LORRY_CELL_MARGIN_M, limit: LORRY_CELL_LIMIT, kind }, t);
   // a cell read that failed is the card's error, as a point read that failed is: no second read while the API refuses

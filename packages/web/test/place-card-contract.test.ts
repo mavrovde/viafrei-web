@@ -7,13 +7,16 @@ import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import type { PlaceCardReads } from "../src/features/place/reads.js";
+import { readPlaceCards, readPlaceCardsBundle, type PlaceCardReads } from "../src/features/place/reads.js";
 import { cardList, failedView, lead, placeCard, type CardContext, type PlaceCard } from "../src/features/place/card.js";
 import { placeCards } from "../src/features/place/register.js";
 import { placeCardFramesHtml, renderPlaceCards } from "../src/features/place/set.js";
 import { CARD_EVENT_IDS } from "../src/analytics/events.js";
-import { PLACE_REFRESH_SECONDS } from "../src/lib/card-hooks.js";
-import { PLACE_PAGER_CARDS } from "../src/lib/card-more.js";
+import { createApiCache } from "../src/api/cache.js";
+import { PLACE_CARD_NAMES, STATION_CARD_NAME } from "../src/features/place/names.js";
+import { placeRefreshSeconds } from "../src/lib/card-hooks.js";
+import { placePagerCards } from "../src/lib/card-more.js";
+import { API_BASE, createApiMock } from "./api-mock.js";
 import { setLogSink } from "../src/lib/log.js";
 import { PLACE_CARD_IDS } from "../src/lib/topic-filter.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -27,6 +30,7 @@ const context = (own: Partial<CardContext> = {}): CardContext => ({ label: "Must
 const FERRIES = placeCard({
   id: "ferries",
   icon: "⛴",
+  refresh: "byHand",
   title: () => "Fähren",
   question: () => "Welche Fähre fährt in {place}?",
   watch: () => "Sag mir, wenn in {place} eine Fähre ausfällt.",
@@ -143,15 +147,17 @@ describe("every registered card", () => {
     expect(turns.map((x) => x.id)).toEqual(["roads", "motorways", "parking", "lorry", "charging", "stations"]);
     expect(new Set(turns.map((x) => x.rank)).size).toBe(turns.length);
   });
-  it.each([
-    ["the topic filter", PLACE_CARD_IDS, []],
-    // the fuel card's prices are its script's own; the speed card opens its rows by street instead
-    ["the pager", PLACE_PAGER_CARDS, ["fuel", "speed"]],
-    // the fuel card's prices are asked by its own script
-    ["the refresh in place", Object.keys(PLACE_REFRESH_SECONDS), ["fuel"]],
-    ["the usage events", CARD_EVENT_IDS, []],
-  ] as const)("is known to %s, or is named here as an exception", (_list, names: readonly string[], exceptions: readonly string[]) => {
-    expect(cards.map((c) => c.id).filter((id) => !names.includes(id))).toEqual(exceptions);
+  it("carries one name of the list, and every name has its card but the station page's", () => {
+    expect([...cards.map((c) => c.id), STATION_CARD_NAME].sort()).toEqual([...PLACE_CARD_NAMES].sort());
+  });
+  it("follows from its entry into the topic filter and the usage events, by its name", () => {
+    expect(PLACE_CARD_IDS).toEqual(PLACE_CARD_NAMES);
+    expect(PLACE_CARD_NAMES.filter((name) => !(CARD_EVENT_IDS as readonly string[]).includes(name))).toEqual([]);
+  });
+  it("is refreshed at its own pace, and opened further unless it has no pages", () => {
+    const byHand = Object.fromEntries(["lorry", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "speed"].map((id) => [id, null]));
+    expect(placeRefreshSeconds()).toEqual({ ampel: 120, stations: 60, roads: 120, motorways: 120, charging: 300, parking: 300, warnings: 300, ...byHand });
+    expect(placePagerCards()).toEqual(["stations", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts"]);
   });
   const EMPTY: PlaceCardReads = {
     ...FAILED, roads: read({ situations: [], lamp: "green", lampReasons: [] }), parking: read([]), lorry: read([]), charging: read([]), stops: read({ stops: [] }), neighbours: read([]), weather: read({ warnings: [] }), speed: read({ official: [], osm: [] }),
@@ -176,5 +182,39 @@ describe("every registered card", () => {
     expect(view).toMatchObject({ state: "none" });
     expect(view?.state === "none" ? view.credits : "").toContain("Stadt Musterstadt");
     return expect(view?.body).toContain("pcard__lead");
+  });
+});
+
+describe("what is read is what the registered cards ask for", () => {
+  const AT = "50.9413,6.9583";
+  /** The reads made for a page of these cards alone: the operations asked one by one, and what is kept of the one request. */
+  const readsOf = async (register: readonly PlaceCard[], o: { readonly placeId?: string } = {}) => {
+    const m = createApiMock({});
+    const cache = () => createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    const alone = await readPlaceCards(cache(), "de", AT, o, register);
+    const asked = [...new Set(m.calls.map((c) => c.operationId))].sort();
+    m.calls.length = 0;
+    const bundled = await readPlaceCardsBundle(cache(), "de", AT, o, register);
+    return { asked, alone: Object.keys(alone).sort(), bundled: Object.keys(bundled).sort(), requests: m.calls.map((c) => c.operationId) };
+  };
+  it("no card: the set's own reads, its lamps, and in the one request its zone", async () => {
+    expect(await readsOf([])).toEqual({ asked: ["getWeatherRisk", "listRoadConditions"], alone: ["at", "roads", "weather"], bundled: ["at", "roads", "weather", "zone"], requests: ["listPlaceCards"] });
+  });
+  it("a new card brings the read it asks for, and no other", async () => {
+    const r = await readsOf([FERRIES]);
+    expect(r.asked).toEqual(["getWeatherRisk", "listParkingOptions", "listRoadConditions"]);
+    expect(r.alone).toEqual(["at", "parking", "roads", "weather"]);
+    expect(r.bundled).toEqual(["at", "parking", "roads", "weather", "zone"]);
+  });
+  it("the page's cards: every read, the neighbouring towns only of a place that has an id", async () => {
+    const own = ["at", "bays", "charging", "lorry", "nearby", "parking", "roads", "speed", "stops", "weather"];
+    const point = await readsOf(placeCards());
+    expect(point.alone).toEqual(own);
+    expect(point.bundled).toEqual(expect.arrayContaining([...own, "zone"]));
+    expect(point.bundled).not.toContain("neighbours");
+    const place = await readsOf(placeCards(), { placeId: "koeln" });
+    expect(place.alone).toEqual([...own, "neighbours"].sort());
+    expect(place.bundled).toContain("neighbours");
+    expect(place.asked).toContain("listNeighbouringPlaces");
   });
 });

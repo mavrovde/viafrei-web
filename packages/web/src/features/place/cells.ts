@@ -10,6 +10,12 @@ export const pointAt = (x: Readonly<Record<string, unknown>>): Point | null => {
   return lat === null || lon === null ? null : { lat, lon };
 };
 
+/** The point of a "lat,lon" text; null when it is none. */
+export function pointOf(at: string): Point | null {
+  const [lat, lon] = at.split(",").map(Number);
+  return lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? null : { lat, lon };
+}
+
 /** The centre of the grid cell of `deg` degrees that `at` lies in. */
 export function cellCentreOf(at: Point, deg: number): Point {
   const centre = (v: number): number => Number(((Math.floor(v / deg) + 0.5) * deg).toFixed(4));

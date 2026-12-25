@@ -16,6 +16,7 @@
  * clicked, and only when `GOOGLE_TAG` is set (rules 1, 2). This module is the
  * vocabulary; the bar is the mouth.
  */
+import { PLACE_CARD_NAMES } from "../features/place/names.js";
 import type { ConnectSource } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 
@@ -49,12 +50,11 @@ export function isDevClient(x: unknown): x is DevClient {
 }
 
 /**
- * #938 C5: the cards an event may name — the place cards and the motorway page's card kinds, a closed list (the
- * digest's `PLACE_CARD_IDS` and `MOTORWAY_KINDS`; the shell may not import the digest, `card-events.test.ts` holds
- * them equal). A card id names a kind of list, never a place, a line or a road.
+ * #938 C5: the cards an event may name — the place cards (`features/place/names.ts`) and the motorway page's card kinds,
+ * a closed list. A card id names a kind of list, never a place, a line or a road.
  */
 export const CARD_EVENT_IDS = [
-  "stations", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts", "fuel", "speed",
+  ...PLACE_CARD_NAMES,
   "closures", "jams", "weather", "roadweather", "roadworks", "planned", "crossings", "detours", "messages", "cities", "cameras", "bridges", "borders",
 ] as const;
 type CardEventId = (typeof CARD_EVENT_IDS)[number];

@@ -15,7 +15,7 @@ import { SEARCH_HELD_RULE, SEARCH_HELD_TIMEOUT_MS } from "../src/blocks/site-sea
 import { CATALOGUE_RULE, SITEMAP_API_TIMEOUT_MS } from "../src/lib/sitemap-api.js";
 import { LIVE_MAX_FRACTION } from "../scripts/place-heap-load.js";
 import { cellHalfDiagonalM } from "../src/lib/settings.js";
-import { PLACE_REFRESH_SECONDS, STATION_REFRESH_SECONDS } from "../src/lib/card-hooks.js";
+import { placeRefreshSeconds, STATION_REFRESH_SECONDS } from "../src/lib/card-hooks.js";
 import { cardRefreshScript, STATION_CARD_PUBLIC } from "../src/lib/card-refresh.js";
 import { cardPagerScript, DEPARTURES_STEP_SIZE } from "../src/lib/card-more.js";
 import { UNAVAILABLE_RETRY_AFTER_S } from "../src/lib/degraded.js";
@@ -277,7 +277,7 @@ describe("the cross-checks of the settings audit (owner 2026-12-16)", () => {
 
 describe("the defaults reproduce today's values (no change unless a variable is set)", () => {
   it("the cards' cadences, the station card's caching, the answers' Retry-After and Cache-Control", () => {
-    expect(PLACE_REFRESH_SECONDS).toMatchObject({ ampel: 120, stations: 60, roads: 120, motorways: 120, charging: 300, parking: 300, warnings: 300, lorry: null, speed: null });
+    expect(placeRefreshSeconds()).toMatchObject({ ampel: 120, stations: 60, roads: 120, motorways: 120, charging: 300, parking: 300, warnings: 300, lorry: null, speed: null });
     expect(STATION_REFRESH_SECONDS).toEqual({ board: 60, arrivals: 60, alerts: 120, nearby: 60, lifts: 300, platforms: 300, around: 300 });
     expect(STATION_CARD_PUBLIC).toBe("public, max-age=60, stale-while-revalidate=600, stale-if-error=600");
     expect([UNAVAILABLE_RETRY_AFTER_S, SITEMAP_RETRY_AFTER_S, SETTINGS.sitemapExitsRetryAfterS]).toEqual([60, 300, 180]);

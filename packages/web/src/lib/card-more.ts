@@ -33,6 +33,8 @@ import { MOTORWAY_FILTER_KINDS, type MotorwayFilterKind } from "./motorway-filte
 import { EXIT_SEGMENT } from "./motorway.js";
 import { codeUnitOrder } from "./text-scan.js";
 import { SETTINGS } from "./settings.js";
+import { PLACE_CARD_NAMES } from "../features/place/names.js";
+import { placeCards } from "../features/place/register.js";
 import { budgetLeft } from "./page-budget.js";
 import { isObj } from "../shared/json.js";
 import { unescapeAttr } from "../shared/attributes.js";
@@ -48,10 +50,13 @@ export const CARD_MORE_HEADERS: Readonly<Record<string, string>> = {
 };
 
 /**
- * The place cards (the digest's `PLACE_CARD_IDS`): the no-script `?<card>=N` of a place page opens one of them, and
- * nothing else on that page is read as a pager parameter. The fuel card is not one (#1065).
+ * The cards the no-script `?<card>=N` of a place page opens, one of them a request, and nothing else on that page is read
+ * as a pager parameter: every card but those that say they have no pages. The lifts' name is still read on old addresses.
  */
-export const PLACE_PAGER_CARDS = ["stations", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts"] as const;
+export const placePagerCards = (): readonly string[] => {
+  const unpaged = new Set(placeCards().flatMap((card) => (card.unpaged === true ? [card.id] : [])));
+  return PLACE_CARD_NAMES.filter((name) => !unpaged.has(name));
+};
 
 /** #938 E1: the `card` word of a stop's departures step on `/fragment/more`. */
 const DEPARTURES_CARD = "departures";
@@ -74,7 +79,7 @@ const STEP_READ = { radius_m: SETTINGS.departuresStepRadiusM, limit: SETTINGS.de
  * (N 1..`DEPARTURES_STEPS_PER_REQUEST`, the most one request opens) as `open=departures:<N>@<stop>`; null when there is none.
  */
 export function placeOpenOf(params: URLSearchParams): string | null {
-  for (const id of PLACE_PAGER_CARDS) {
+  for (const id of placePagerCards()) {
     const v = params.get(id);
     if (v !== null && /^(?:[2-9]|[1-9][0-9])$/.test(v)) return `${id}:${v}`;
   }

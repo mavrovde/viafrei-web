@@ -18,7 +18,7 @@ import type { Lang } from "../site/pages.js";
 import type { ApiCache } from "../api/cache.js";
 import { stationLiveChoice } from "./station.js";
 import { CHARGING_FILTER_PAIR_SOURCE, EVF_SUBMIT_JS, chargingFilterTail } from "./charging-filter.js";
-import { articleOf, cardAnchorOf, PLACE_REFRESH_SECONDS, STATION_REFRESH_SECONDS, type CardOrigin } from "./card-hooks.js";
+import { articleOf, cardAnchorOf, placeRefreshSeconds, STATION_REFRESH_SECONDS, type CardOrigin } from "./card-hooks.js";
 import { slugCardsFromApi } from "./place-api.js";
 import { resolveStationPageFromApi } from "./station-page.js";
 import { askAgain, RETRY_WAITS_MS } from "./fragment-retry.js";
@@ -59,7 +59,7 @@ export function validatorOf(asked: string | null): string | null {
 const STATION_LIVE_CARDS = Object.keys(STATION_REFRESH_SECONDS);
 
 /** The place cards a refresh may ask for (every one of the cadence table, the Ampel's too: the fuel card never, #1065). */
-const isPlaceCard = (card: string): boolean => card in PLACE_REFRESH_SECONDS;
+const isPlaceCard = (card: string): boolean => card in placeRefreshSeconds();
 
 /** What a refresh asks: the card's origin, the card, the language, the page's own choices (a station board's filters, a charging filter). */
 type CardRefreshAsk = { readonly origin: CardOrigin; readonly card: string; readonly lang: Lang; readonly params: URLSearchParams };

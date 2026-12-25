@@ -12,31 +12,23 @@ import type { Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
 import { stationPath } from "../site/stations.js";
 import { SETTINGS } from "./settings.js";
+import type { RefreshPace } from "../features/place/card.js";
+import { placeCards } from "../features/place/register.js";
 
 /** The public route of a card's refresh (the digest's `CARD_FRAGMENT_PATH`). */
 export const CARD_REFRESH_ROUTE = "/fragment/card";
 
-/** The place cards' cadences, seconds (the digest's `CARD_REFRESH_SECONDS`); null: refreshed by hand only. */
-export const PLACE_REFRESH_SECONDS: Readonly<Record<string, number | null>> = {
-  ampel: SETTINGS.cardRefreshRoadsS,
-  stations: SETTINGS.cardRefreshDeparturesS,
-  roads: SETTINGS.cardRefreshRoadsS,
-  motorways: SETTINGS.cardRefreshRoadsS,
-  charging: SETTINGS.cardRefreshStatesS,
-  parking: SETTINGS.cardRefreshStatesS,
-  warnings: SETTINGS.cardRefreshStatesS,
-  lorry: null,
-  groceries: null,
-  health: null,
-  money: null,
-  food: null,
-  lodging: null,
-  garage: null,
-  police: null,
-  toilets: null,
-  neighbours: null,
-  speed: null,
-};
+/** The pace a card names (`PlaceCard.refresh`), in seconds. */
+const REFRESH_SECONDS: Readonly<Record<RefreshPace, number>> = { departures: SETTINGS.cardRefreshDeparturesS, roads: SETTINGS.cardRefreshRoadsS, states: SETTINGS.cardRefreshStatesS };
+
+type RefreshTable = Readonly<Record<string, number | null>>;
+let placeTable: RefreshTable | undefined;
+/** The cadences of a place's cards and of its Ampel, seconds; null: refreshed by hand only. A card with a script of its own is in no table. */
+export const placeRefreshSeconds = (): RefreshTable =>
+  (placeTable ??= {
+    ampel: REFRESH_SECONDS.roads,
+    ...Object.fromEntries(placeCards().flatMap(({ id, refresh }) => (refresh === "never" ? [] : [[id, refresh === "byHand" ? null : REFRESH_SECONDS[refresh]] as const]))),
+  });
 
 /** A station page's live cards' cadences, seconds (the digest's `STATION_LIVE_REFRESH_SECONDS`). */
 export const STATION_REFRESH_SECONDS: Readonly<Record<string, number>> = {
@@ -53,9 +45,9 @@ export const STATION_REFRESH_SECONDS: Readonly<Record<string, number>> = {
 export type CardOrigin = { readonly place: string } | { readonly station: string; readonly area?: true; readonly choice?: string };
 
 /** The cards of one origin: the article id's prefix, the cadence table, the fragment's own parameters. */
-function shapeOf(origin: CardOrigin): { readonly prefix: string; readonly table: Readonly<Record<string, number | null>>; readonly query: string } {
-  if ("place" in origin) return { prefix: "pcard-", table: PLACE_REFRESH_SECONDS, query: `place=${encodeURIComponent(origin.place)}` };
-  if (origin.area === true) return { prefix: "pcard-", table: PLACE_REFRESH_SECONDS, query: `station=${encodeURIComponent(origin.station)}&area=1` };
+function shapeOf(origin: CardOrigin): { readonly prefix: string; readonly table: RefreshTable; readonly query: string } {
+  if ("place" in origin) return { prefix: "pcard-", table: placeRefreshSeconds(), query: `place=${encodeURIComponent(origin.place)}` };
+  if (origin.area === true) return { prefix: "pcard-", table: placeRefreshSeconds(), query: `station=${encodeURIComponent(origin.station)}&area=1` };
   return { prefix: "pcard-station-", table: STATION_REFRESH_SECONDS, query: `station=${encodeURIComponent(origin.station)}${origin.choice === undefined || origin.choice === "" ? "" : `&${origin.choice}`}` };
 }
 

@@ -22,4 +22,6 @@ export const FUEL = placeCard({
   view: (_, c) => (c.fuel === undefined ? fuelFrame(c.lang) : c.fuel === "" ? null : { state: "rows", body: c.fuel, credits: "" }),
   fresh: (_, c) => `<span class="fresh fresh--live"><span class="fresh__w">${esc(BLOCKS_COPY[c.lang].mw.panels.onAsk)}</span></span>`,
   neverFolded: true,
+  refresh: "never",
+  unpaged: true,
 });

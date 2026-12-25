@@ -4,13 +4,13 @@
  * A card ({@link PlaceCard}) says who it is, which reads it asks for and, from them, what it shows ({@link CardView}): its
  * rows, its "none" sentence or its error, and the credits of what it shows. It prints no frame and knows no other card.
  * The set (`set.ts`) prints every card of the register (`register.ts`) with {@link cardHtml}: the head with its place,
- * radius and age, the question for an assistant, the sources, the folds. So a new card is one module and one line of
- * the register, beside its words in the language files; the places that still know cards by name are listed in
- * `docs/development.md`, "A new card on a place's page".
+ * radius and age, the question for an assistant, the sources, the folds. So a new card is one module, its name in
+ * `names.ts` and its line in the register, beside its words in the language files: `docs/development.md`, "A new card on
+ * a place's page".
  */
 import { esc, SECTION_ROWS } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import type { PlaceCardReads } from "./reads.js";
+import type { PlaceCardReads, ReadKey } from "./reads.js";
 import type { PlaceMapMark } from "../../blocks/place-map.js";
 import { connectNoteLineHtml } from "../../lib/connect-note.js";
 import { PAGE_ROWS, pagedRows } from "../../lib/card-rows.js";
@@ -44,11 +44,11 @@ export type CardView =
     }
   | { readonly state: "failed"; readonly body: string };
 
-/** The reads of a place a card can ask for. */
-type ReadKey = Exclude<keyof PlaceCardReads, "at">;
+/** How often an open page refreshes a card by itself: as departures, as road reports or as states change (`lib/card-hooks.ts`). */
+export type RefreshPace = "departures" | "roads" | "states";
 
 export type PlaceCard = {
-  /** Its name in anchors (`#pcard-<id>`), in the topic filter and in the language files. */
+  /** Its name in anchors (`#pcard-<id>`) and in the language files; one of `names.ts`. */
   readonly id: string;
   readonly icon: string;
   readonly title: (lang: Lang) => string;
@@ -56,7 +56,7 @@ export type PlaceCard = {
   readonly question: (lang: Lang) => string;
   /** The second one, for a card an assistant can also watch. */
   readonly watch?: (lang: Lang) => string;
-  /** The reads it asks for; `view` is given no other (`placeCard`). */
+  /** The reads it asks for: they are made because a card asks (`reads.ts`), and `view` is given no other (`placeCard`). */
   readonly asks: readonly ReadKey[];
   /** What it shows; null: the page has no such card now. */
   readonly view: (reads: PlaceCardReads, c: CardContext) => CardView | null;
@@ -68,6 +68,10 @@ export type PlaceCard = {
   readonly unringed?: (reads: PlaceCardReads, c: CardContext) => boolean;
   /** The marks of its rows on the place's map; `rank`: whose marks come first where the map holds no more. */
   readonly map?: { readonly rank: number; readonly marks: (reads: PlaceCardReads, c: CardContext) => readonly PlaceMapMark[] };
+  /** How a reader's open page refreshes it in place: by itself at a pace, when asked (`byHand`), or not at all, as its own script does (`never`). */
+  readonly refresh: RefreshPace | "byHand" | "never";
+  /** A page without a script opens no further rows of it (`?<id>=N`, `lib/card-more.ts`). */
+  readonly unpaged?: true;
   /** A place's own card, none of a point's: not framed while an object's cards are read in the browser. */
   readonly placeOnly?: true;
   /** It stands open on a phone wherever it stands (the data terms of its prices). */

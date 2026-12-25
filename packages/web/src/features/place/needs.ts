@@ -46,4 +46,4 @@ function needCard(lang: Lang, need: Need, r: BlockRead | null, now: Date, fold =
 const NEED_ICON: Readonly<Record<Need, string>> = { groceries: "🛒", health: "⚕️", money: "🏧", food: "☕", lodging: "🛏️", garage: "🔧", police: "🚓", toilets: "🚻" };
 
 /** The everyday needs' cards, one each (`NEEDS`). */
-export const NEED_CARDS: readonly PlaceCard[] = NEEDS.map((need) => placeCard({ ...cardWords(need), icon: NEED_ICON[need], asks: ["nearby"], view: ({ nearby }, c) => needCard(c.lang, need, nearby, c.now, c.fold) }));
+export const NEED_CARDS: readonly PlaceCard[] = NEEDS.map((need) => placeCard({ ...cardWords(need), icon: NEED_ICON[need], refresh: "byHand", asks: ["nearby"], view: ({ nearby }, c) => needCard(c.lang, need, nearby, c.now, c.fold) }));
