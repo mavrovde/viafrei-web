@@ -234,14 +234,17 @@ const https = (u: string | null | undefined): u is string => typeof u === "strin
 const licenceLink = (lang: Lang, url: string | null): string =>
   url !== null && https(url) ? ` · <a class="credit__licence" href="${s(url)}" rel="license noopener noreferrer" lang="${lang}">${s(tt(lang, "tile.licenceText"))}</a>` : "";
 
+/** The notes a family's credit owes, as they stand after its line; "" for none. */
+export const creditNotesHtml = (c: RenderContext, family: string): string => notesOf(c, family).map((n) => ` ${noteHtml(c, n)}`).join("");
+
 /** One credit line: the attribution text linked to its source, the licence text, and the family's notes. */
 export function creditLine(c: RenderContext, a: Attribution): string {
   const text = creditTextOf(a);
   const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(text)}</a>` : s(text);
   const licence = https(a.licenceUrl) ? ` · <a class="credit__licence" href="${s(a.licenceUrl)}" rel="license noopener noreferrer" lang="${c.lang}">${s(tt(c.lang, "tile.licenceText"))}</a>` : "";
-  const notes = notesOf(c, a.family);
-  const after = licence + entryLinkHtml(c.lang, a) + notes.map((n) => ` ${noteHtml(c, n)}`).join("");
-  return creditFrame({ body: raw(body), after: raw(after), ...(notes.length === 0 ? {} : { modifier: "credit--note" }) });
+  const notes = creditNotesHtml(c, a.family);
+  const after = licence + entryLinkHtml(c.lang, a) + notes;
+  return creditFrame({ body: raw(body), after: raw(after), ...(notes === "" ? {} : { modifier: "credit--note" }) });
 }
 
 /** Beside a share-alike source: the licence our adapted figures are released under. */

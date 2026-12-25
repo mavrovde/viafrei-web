@@ -18,7 +18,7 @@ import { creditLine as creditFrame, esc, raw } from "@viafrei/design";
 import { sourceCredit } from "../site/source-list.js";
 import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Attribution } from "../home/germany-now.js";
-import { creditLine } from "../home/tiles-render.js";
+import { creditLine, creditNotesHtml } from "../home/tiles-render.js";
 import { wayOf } from "../home/report-text.js";
 import { connectNoteLineHtml, endpointChipHtml } from "../lib/connect-note.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
@@ -102,6 +102,15 @@ type FramePoint = { readonly x: number; readonly y: number };
 
 /** The register's line for our summary of the DWD warnings' areas ("Datenbasis: …, zusammengefasst"): the M25 marks' credit. */
 const DWD_SUMMARY = alteredLineOf("dwd_warnings");
+
+/** The credit of the warning marks: what they show, the summary line, the link to the source's entry and the notes the warnings' answer owes. */
+export function marksCreditHtml(lang: Lang, shows: string, warnings: BlockRead | null): string {
+  if (DWD_SUMMARY === null) return "";
+  const by = warnings?.meta.attribution.find((a) => isWarningsFamily(a.family));
+  const notes = warnings === null || by === undefined ? "" : creditNotesHtml(contextOf(lang, warnings), by.family);
+  const after = by === undefined ? "" : entryLinkHtml(lang, by) + notes;
+  return creditFrame({ body: raw(`<span lang="${lang}">${esc(shows)}</span> ${esc(DWD_SUMMARY)}`), after: raw(after), ...(notes === "" ? {} : { modifier: "credit--note" }) });
+}
 
 /**
  * M25 (today's page's `warnedRuns`): the road's line under each DWD warning in force, between the junctions its stretch
@@ -351,8 +360,6 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const all0 = pointMarks(lang, i);
   const layer = { parking: all0.parking.filter((m) => shown(m.p)), charging: all0.charging.filter((m) => shown(m.p)), weather: all0.weather.filter((m) => shown(m.p)) };
   const warnD = warnedPath(chains, i.warnings, shown);
-  // the warnings' own source, as their answer credits it: its line below leads to that source's entry
-  const warnedBy = i.warnings?.meta.attribution.find((a) => isWarningsFamily(a.family));
   // D13: with a direction the stretch ahead of the person and behind them shaded (off the road, cut at the entry)
   const cut = i.you == null ? null : i.you.entry !== null && !i.you.onRoad ? i.you.entry.j : i.you.anchor;
   const sides = i.you == null || cut === null ? null : aheadBehind(chains, frameOf(cut.lat, cut.lon), i.you.dir);
@@ -447,7 +454,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     ...layerCredits(i.charging, layer.charging),
     ...layerCredits(i.roadWeather, layer.weather, true),
     // the warning marks are our summary of the DWD's areas: its "Datenbasis: …, zusammengefasst" line, never its Quelle line
-    ...(warnD === "" || DWD_SUMMARY === null ? [] : [creditFrame({ body: raw(`<span lang="${lang}">${esc(c.marksCredit)}</span> ${esc(DWD_SUMMARY)}`), after: raw(warnedBy === undefined ? "" : entryLinkHtml(lang, warnedBy)) })]),
+    ...(warnD === "" ? [] : [marksCreditHtml(lang, c.marksCredit, i.warnings ?? null)]),
   ]
     .filter((x, k, xs) => xs.indexOf(x) === k)
     .join("");

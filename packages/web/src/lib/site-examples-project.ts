@@ -225,6 +225,12 @@ function summaryCredit(used: readonly string[], asOf: string): string | null {
 
 const BY_KEY: Readonly<Record<SiteExampleKey, (s: Record<string, unknown>) => Body | null>> = { roads, lorryPark, hydrogen, weatherLand, transit, charging, parking };
 
+/** An example's legal notes, marked German: every example is asked in German (`SITE_EXAMPLES`). */
+const notesOf = (texts: readonly (string | null)[]): Pick<AskProjection, "notes"> => {
+  const notes = texts.flatMap((text) => (text === null ? [] : [{ text, lang: "de" }]));
+  return notes.length === 0 ? {} : { notes };
+};
+
 export function projectSiteExample(key: SiteExampleKey, structured: unknown, meta: unknown): AskProjection | null {
   const s = obj(structured);
   if (s === null) return null;
@@ -239,14 +245,13 @@ export function projectSiteExample(key: SiteExampleKey, structured: unknown, met
   if (refusal(key, s, m) !== null || all.length === 0) return null;
   // asked by coordinate, a tool names the point itself; that is no place name
   const names = Object.fromEntries(Object.entries(p.names).filter(([k, v]) => !(k === "place" && COORDINATE.test(v))));
+  const condition = str(s["conditionNote"]) ?? str(m?.["conditionNote"]);
   if (key === "weatherLand") {
     const used = all.filter((id) => !NOT_IN_WEATHER.has(id));
     const credit = summaryCredit(used, asOf);
     if (credit === null) return null;
-    return { ...p, names, asOf, attribution: credit, sources: used, summarised: true };
+    return { ...p, names, asOf, attribution: credit, sources: used, summarised: true, ...notesOf([condition]) };
   }
   // the share-alike note carries the adapter's licence URI (CC BY-SA § 3(b)(2)): kept whatever else is dropped (C6)
-  const notes = [str(s["conditionNote"]), str(s["shareAlikeNote"])].filter((x): x is string => x !== null)
-    .map((text) => ({ text, lang: "de" })); // every example is asked in German (`SITE_EXAMPLES`)
-  return { ...p, names, asOf, attribution, sources: all, ...(notes.length === 0 ? {} : { notes }) };
+  return { ...p, names, asOf, attribution, sources: all, ...notesOf([condition, str(s["shareAlikeNote"])]) };
 }
