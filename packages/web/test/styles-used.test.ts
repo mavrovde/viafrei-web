@@ -27,7 +27,8 @@ const STARTS: Readonly<Record<string, readonly string[]>> = {
   "is-": RENDERED_STATES, // a tile's state
 };
 
-const css = (read("web/src", /\.css$/u) + read("design/src", /\.css$/u)).replace(/url\([^)]*\)/gu, "");
+const sheets = read("web/src", /\.css$/u) + read("design/src", /\.css$/u);
+const css = sheets.replace(/url\([^)]*\)/gu, "");
 const code = read("web/src", /\.(?:ts|astro)$/u) + read("design/src", /\.ts$/u);
 const written = new Set(code.match(/[\w-]+/gu));
 for (const [start, values] of Object.entries(STARTS)) for (const v of values) written.add(start + v);
@@ -44,6 +45,10 @@ describe("the stylesheets", () => {
     expect(classes.length).toBeGreaterThan(800);
     const unwritten = classes.filter((c) => !isWritten(c));
     expect(unwritten, "delete the style").toEqual([]);
+  });
+  it("a pattern a style paints with is drawn by the code: a missing one paints nothing", () => {
+    const painted = [...new Set([...sheets.matchAll(/url\(#([\w-]+)\)/gu)].map((m) => m[1] ?? ""))];
+    expect(painted.filter((id) => !code.includes(`id="${id}"`))).toEqual([]);
   });
   it("a class that only begins like a written one is refused", () => {
     expect(["mw-nobody", "am-nobody", "nb-nobody", "is-nobody", "mwc-nobody"].filter(isWritten)).toEqual([]);

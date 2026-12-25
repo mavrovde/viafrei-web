@@ -1144,15 +1144,14 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .mw-camera { stroke: var(--fg); stroke-linecap: square; }
 .mw-weather { stroke: var(--empty); }
 .mw-closure { stroke: var(--error); }
-.mw-roadworks { stroke: url(#mw-hatch); }
+.mw-roadworks { stroke: var(--fg-muted); }
 .mw-jam { stroke: var(--stale); }
 /* #894: a jam along its extent, and its end marked in ink, a square so it is not read as a jam dot. */
 .mw-jam-extent { fill: none; stroke: var(--stale); stroke-linecap: round; }
 .mw-jam-end { fill: none; stroke: var(--fg); stroke-linecap: square; }
 /* #1114 (ruling 2): a closure and a roadworks along their extent on the LCL line. */
-.mw-closure-ext, .mw-works-ext { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mw-closure-ext { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mw-closure-ext { stroke: var(--error); }
-.mw-works-ext { stroke: url(#mw-hatch); }
 .mw-delay text { fill: var(--fg); font-family: var(--font); font-weight: var(--weight-strong); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .mw-stand { fill: var(--fg-muted); font-family: var(--font); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .motorway__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--fs-1); }
@@ -1783,7 +1782,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .mwa__map { margin: var(--s-2) 0; display: flex; flex-direction: column; gap: var(--s-2); }
 .mwa__svg { max-height: 60vh; }
 .mwa-radius { fill: var(--accent-soft); fill-opacity: 0.55; stroke: var(--you); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-.mwa__svg .mw-roadworks { stroke: var(--fg-muted); }
 .mwa-warning, .mwa-dwd { fill: none; stroke: var(--stale); stroke-linecap: round; }
 .mwa-way { fill: none; stroke: var(--fg); }
 .mwa-nearest { fill: none; stroke: var(--fg-muted); stroke-linecap: round; }
