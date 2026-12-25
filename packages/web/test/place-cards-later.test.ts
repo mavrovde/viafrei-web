@@ -16,12 +16,15 @@ import { areaError } from "../src/lib/object-area.js";
 import { cardsLater, cardsLaterArea, cardsLaterAskOf, cardsLaterQuery, cardsLaterSigned, cardsLaterSignedQuery, PLACE_CARDS_LATER_PATH, placeCardsLaterRoute, placeCardsLaterScript, type CardsLaterAsk } from "../src/lib/place-cards-later.js";
 import { FRAGMENT_TOKEN_LIFETIME_S, FRAGMENT_TOKEN_SKEW_S, type FragmentKeys } from "../src/lib/fragment-token.js";
 import { setLogSink } from "../src/lib/log.js";
-import { PLACE_CARD_ORDER, readPlaceCardsBundle } from "../src/blocks/place-cards.js";
+import { readPlaceCardsBundle } from "../src/features/place/reads.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { GET, ALL } from "../src/pages/fragment/place-cards.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
+import { placeCards } from "../src/features/place/register.js";
+
+const PLACE_CARD_ORDER = placeCards().map((card) => card.id);
 
 const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
 /** A crawler that is no search engine and no assistant (those: `approved-agents-fragments.test.ts`). */

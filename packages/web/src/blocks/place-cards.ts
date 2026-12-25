@@ -25,95 +25,79 @@
 import { limitsUnsaidHtml } from "./work-facts.js";
 import { creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
 import { nearbyStrategies, NO_STRATEGIES, strategiesHtml, strategyFamilies } from "./motorway-strategies.js";
-import { packed } from "../lib/card-pack.js";
-import { hasRows, PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
+import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { amenitiesHtml, amenityChipsHtml } from "./parking-amenities.js";
 import { foldRoadSites, siteSituation } from "../lib/road-sites.js";
 import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
 import { junctionNameHtml } from "./junction-name.js";
 import { ROAD_FORECAST_READ } from "../api/trim.js";
-import { offersCard, PLACE_CARDS_PATH, type NewPlaceCardKey, type PlaceCardKey } from "../api/place-cards.js";
-import { metaOf, standOf } from "../home/germany-now.js";
-import { SETTINGS } from "../lib/settings.js";
-import { alwaysShownText, esc, foldSummaryHtml, foldWhole, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, SECTION_ROWS, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import { standOf } from "../home/germany-now.js";
+import { alwaysShownText, esc, foldWhole, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOfRow } from "./motorway-first.js";
 import { englishOf, germanFoldHtml, hazardWord } from "./weather-words.js";
 import { sectionNameHtml } from "./junction-name.js";
-import type { ApiCache, TellDeadline } from "../api/cache.js";
-import { withDeadline } from "../lib/fill.js";
+import type { ApiCache } from "../api/cache.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
-import { isPlaceSlug, placePath } from "../site/places.js";
+import { placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinWhen, contextOf, creditedFamilies, lacksSources, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead, readAt } from "./common.js";
-import { creditLines, creditsOf, withoutNotes } from "../shared/credit-lines.js";
+import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, lampOn, oldLampsOf, type BlockRead, readAt } from "./common.js";
+import { creditLines, withoutNotes } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, closedOnce, fill, plural, pluralWith, type Plural } from "./copy.js";
-import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { closureIdle, entryHtml, familiesOfSituation, greenText, lampedNow, messageAnchor, messageTextHtml, rowNow, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
-import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
-import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingCardQuery, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
+import { distanceText } from "./place-fuel.js";
+import { CHARGING_LIST_PATH, chargingBlockHtml, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
-import { areaLoading, type ObjectArea } from "../lib/object-area.js";
 import { connectNoteLineHtml } from "../lib/connect-note.js";
 import { calendarDay, TAGS, berlinDayOf } from "../lib/dates.js";
 import { mapPart } from "./map-app.js";
-import { placePunctualityOf, punctualityCredits, punctualityLeadHtml, readPlacePunctuality, type PlacePunctuality } from "./place-punctuality.js";
+import { placePunctualityOf, punctualityCredits, punctualityLeadHtml, type PlacePunctuality } from "./place-punctuality.js";
 import { listFormat, numberFormat } from "../lib/intl-formats.js";
 import { creditsFor, nearChargerFamilies, nearSourceHtml, offerHtml, placeChargerHtml, placeNearHtml } from "./motorway-layers.js";
 import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 import type { Attribution } from "../home/germany-now.js";
 import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../lib/parking-context.js";
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
-import { apiLangOf, apiTextLangOf } from "../api/client.js";
+import { apiLangOf } from "../api/client.js";
 import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import { readStationIndex } from "./station-index.js";
 import { sidGateHtml } from "../lib/sid.js";
 import { departuresFold, lastPlannedOf } from "../lib/card-more.js";
 import { placeMapHtml, roadMark, svgNameHtml, type PlaceMapMark } from "./place-map.js";
-import { placeLorry, type PlaceLorry } from "./place-lorry.js";
+import { placeLorry } from "./place-lorry.js";
 import { sharingHtml } from "./place-sharing.js";
 import { statingFamilies } from "./road-statements.js";
-import { listDateHtml, quoteHtml } from "./context-block.js";
-import { cityTrafficHtml } from "./city-traffic.js";
-import { roadContextHtml } from "./road-context.js";
+import { listDates, quoteHtml } from "./context-block.js";
 import { coachesHtml } from "./coach-departures.js";
 import { forecastFamilies, forecastHtml } from "./parking-forecast.js";
 import { stopAlertsHtml } from "./place-alerts.js";
 import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
-import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, readTownSpeed, townFold, type TownMoreAsk, townPartRows, townSizes, townSpeedRows, withTownRead } from "./speed-town.js";
-import { t } from "../i18n/index.js";
+import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, townFold, type TownMoreAsk, townPartRows, townSizes, townSpeedRows, withTownRead } from "./speed-town.js";
 import { showsOriginal } from "../i18n/original.js";
 import { foreignHtml, foreignNotes, translationOf, type ForeignText } from "../shared/translation.js";
+import { warningsFreshHtml } from "./motorway-card.js";
+import { cityTrafficHtml } from "./city-traffic.js";
+import { roadContextHtml } from "./road-context.js";
+import { cardList, cardWords, failedView, lead, list, note, placeCard, watchWords, type CardContext, type CardView } from "../features/place/card.js";
 import { arr, isObj, num, str } from "../shared/json.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 import { metresBetween } from "../shared/geo.js";
 import { isSpeedNotice } from "../shared/credit-notes.js";
+import { BAY_RADIUS_M, CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, PR_FAMILIES } from "../features/place/rules.js";
+import { type Point, pointAt } from "../features/place/cells.js";
+import type { PlaceCardReads } from "../features/place/reads.js";
+import { ageOf, footLines, footOf, isLamp, type Lamp, LAMP_WORD, lampHtml, locationMap, ring, type Row } from "../features/place/parts.js";
 
-/** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
-export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
-/**
- * How many rows each card asks for. The parking, lorry and charging cards show at most `PLACE_SHOWN` of them, the
- * main app's rule (`withinRing`); speed asks the API's most (50), as the main app lists every site in its ring.
- */
-export const PLACE_LIMITS = { roads: 20, stations: 5, parking: 20, lorry: 3, charging: CHARGING_CARD_LIMIT, speed: 50 } as const;
-/** The rows a listing card shows (the main app's `CARD_ROWS`). */
-export const PLACE_SHOWN = 3;
 /** The main app's rings, metres: a card's rows are those inside the ring its nearest row falls in. */
 const PLACE_RINGS = [5_000, 15_000, 50_000] as const;
 /** OpenStreetMap's car parks on the parking card, at most (the main app's `OSM_PARKING_CARD_MAX`). */
 export const OSM_PARKING_SHOWN = 5;
 /** An OpenStreetMap car park this near a listed site is that site (the main app's `OSM_TWIN_M`). */
 export { OSM_TWIN_M } from "../lib/parking-names.js";
-/** The share-alike P+R NRW database (CC BY-SA): its rows stand in a block of their own, never counted or compared with the main list's. */
-export const PR_FAMILY = "park_nrw_pr";
-/** The API's id of the database, and the register's (`mobilithek_` before it), which an answer may name too. */
-const PR_FAMILIES: ReadonlySet<unknown> = new Set([PR_FAMILY, `mobilithek_${PR_FAMILY}`]);
-/** The disabled-badge bays' radius and rows (today's `BAY_CARD_RADIUS_M`, `BAY_CARD_ROWS`). */
-export const BAY_RADIUS_M = 1_000;
-export const BAY_ROWS = 3;
+
 /** The radius the API counts a city's on-street bays in (today's `ROAD_CONTEXT_RULES.street_parking.radiusM`). */
 const STREET_BAYS_RADIUS_M = 300;
 
@@ -130,376 +114,6 @@ export function withinRing<T extends Readonly<Record<string, unknown>>>(rows: re
   const ringM = PLACE_RINGS.find((r) => (sorted[0]?.m ?? Infinity) <= r);
   return ringM === undefined ? null : { ringM, rows: sorted.filter((r) => r.m <= ringM).slice(0, max).map((r) => r.x) };
 }
-/** The everyday needs, each its own card, in the main app's order. */
-export const NEEDS = ["groceries", "health", "money", "food", "lodging", "garage", "police", "toilets"] as const;
-type Need = (typeof NEEDS)[number];
-/** The cards in the main app's order (the Ampel stands above them). */
-export const PLACE_CARD_ORDER = ["warnings", "stations", "fuel", "parking", "roads", "motorways", "lorry", "charging", ...NEEDS, "neighbours", "speed"] as const;
-export type PlaceCardId = (typeof PLACE_CARD_ORDER)[number];
-const ICON: Readonly<Record<PlaceCardId, string>> = {
-  warnings: "⛈", stations: "🚆", fuel: "⛽", parking: "🅿", roads: "🚧", motorways: "🛣", lorry: "🚛", charging: "🔌", groceries: "🛒", health: "⚕️",
-  money: "🏧", food: "☕", lodging: "🛏️", garage: "🔧", police: "🚓", toilets: "🚻", neighbours: "🏙", speed: "📷",
-};
-
-/** The reads themselves, without the point they were read at. */
-const blockReads = (reads: PlaceCardReads): readonly (BlockRead | null | undefined)[] => Object.entries(reads).flatMap(([k, v]) => (k === "at" ? [] : [v as BlockRead | null | undefined]));
-
-/** The reads of one place's cards; `neighbours` undefined: not asked (a point that is no place, an exit). */
-export type PlaceCardReads = {
-  /** The point the cards are read at; the compass word of an OpenStreetMap car park is taken from it. */
-  readonly at?: Point;
-  readonly roads: BlockRead | null;
-  readonly weather: BlockRead | null;
-  readonly parking: BlockRead | null;
-  readonly lorry: BlockRead | null;
-  readonly charging: BlockRead | null;
-  readonly nearby: BlockRead | null;
-  /** The nearest stops with their next departures (`listStopBoards`): the public transport card. */
-  readonly stops: BlockRead | null;
-  readonly speed: BlockRead | null;
-  /** The town's official list by its municipality key (`readTownSpeed`): undefined when not asked (no key), null when it failed. */
-  readonly speedTown?: BlockRead | null;
-  /** The disabled-badge bays around the point (`listParkingBays`, kind disabled): the parking card's block of them. */
-  readonly bays?: BlockRead | null;
-  readonly neighbours?: BlockRead | null;
-  /**
-   * The city's measured traffic, the road context and the coaches around the point (`NEW_PLACE_CARDS`), from the bundle
-   * alone: undefined when the API does not offer them or they were not asked (their blocks are absent), null when the
-   * read failed (the block says so).
-   */
-  readonly cityTraffic?: BlockRead | null;
-  readonly roadContext?: BlockRead | null;
-  readonly coaches?: BlockRead | null;
-  /**
-   * The low-emission zone at the point (`getDrivingRules`, topic lez): the published boundary there and the curated
-   * list's entry for the point's Gemeinde. Undefined: not asked (a place page's cards).
-   */
-  readonly zone?: BlockRead | null;
-  /**
-   * The public transport card's region lead (`listTransitDisruptions` at the place's Kreis and its Land, read side by
-   * side within the cards' deadline): undefined when not asked (no official key), null when a read failed.
-   */
-  readonly punctKreis?: BlockRead | null;
-  readonly punctLand?: BlockRead | null;
-};
-
-/** The nearby read's query at `at`: the junctions and every need. The station page asks the very same (one cached answer). */
-/** `motorways`: each nearest motorway with its catalogue row and its lamp, in the same read (the motorways card's lamps). */
-export const nearbyQuery = (at: string) => ({ at, radius_m: PLACE_RINGS_M.nearby, categories: ["junction", "motorways", ...NEEDS].join(",") });
-
-/** The neighbouring towns' operation: the towns around a place, its own Gemeinde left out. */
-const NEIGHBOURS_PATH = "/v1/places/{placeId}/neighbours";
-/** The driving rules' operation, asked with topic lez: the low-emission zone at a point. */
-const ZONE_PATH = "/v1/driving-rules";
-/** The zone read's query at `at`; `town` (the point's Gemeinde) also asks the curated list's entry, as today's card reads it by the Gemeinde. */
-const zoneQuery = (at: string, town: string | null) => {
-  const city = cityOf(town);
-  return { topic: "lez", at, ...(city === null ? {} : { city }) };
-};
-
-/**
- * The disabled-badge bays' own read. It is an extra read the API's parking answer is to carry in a later release; the
- * day it does, this function and its one call in `readPlaceCards` go, and `PlaceCardReads.bays` is read off the parking
- * answer instead. Nothing else reads the bays.
- */
-function readBays(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number; readonly signal?: AbortSignal } = {}): Promise<BlockRead | null> {
-  return readBlock(cache, lang, "/v1/parking-bays", { at, kind: "disabled", radius_m: BAY_RADIUS_M, limit: BAY_ROWS }, t);
-}
-
-/**
- * The speed card's read is shared by every point in one grid cell (`SPEED_CELL_DEG` square, about 2.2 km by 1.4 km):
- * it is asked once at the cell's centre, within the card's ring plus the cell's half diagonal (`SPEED_CELL_MARGIN_M`),
- * so it holds every site within the ring of any point of the cell. Each point then keeps the rows within its own ring
- * (`PLACE_RINGS_M.speed`), by the row's location, so the card lists what a read at the point lists. Neighbouring object
- * pages (the charging sites of one town, a station and its stops) thus ask the API once per cell, not once each. A row
- * without a location cannot be placed in a ring and is not listed. Where the cell holds more sites than the read's
- * limit, the API's choice of rows covers the wider ring, as at the point it covers the point's ring: either is a part.
- */
-export const SPEED_CELL_DEG = SETTINGS.speedCellMillideg / 1000;
-/** At least the cell's half diagonal, rounded up: 0.01 degrees of latitude (1.11 km) and of longitude at 47 degrees north (0.76 km) by default; checked at boot (`cellHalfDiagonalM`). */
-export const SPEED_CELL_MARGIN_M = SETTINGS.speedCellMarginM;
-
-/** The centre of the grid cell of `deg` degrees that `at` lies in. */
-export function cellCentreOf(at: Point, deg: number): Point {
-  const centre = (v: number): number => Number(((Math.floor(v / deg) + 0.5) * deg).toFixed(4));
-  return { lat: centre(at.lat), lon: centre(at.lon) };
-}
-const atText = (p: Point): string => `${String(p.lat)},${String(p.lon)}`;
-
-/** {@link speedCellOf} of a "lat,lon" text; the text itself when it is no point. */
-export function speedCellAt(at: string): string {
-  const [lat, lon] = at.split(",").map(Number);
-  return lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? at : speedCellOf({ lat, lon });
-}
-
-/** The centre of the speed cell `at` lies in, "lat,lon". */
-export function speedCellOf(at: Point): string {
-  return atText(cellCentreOf(at, SPEED_CELL_DEG));
-}
-
-/**
- * Metres between two points on the WGS 84 ellipsoid (Vincenty's inverse formula), the distance the API measures and
- * rounds into `distanceM`: on every recorded answer, `Math.round` of it is the API's figure to the metre, so a row
- * read at a cell's centre is given the distance a read at the page's own point gives it.
- */
-export function geodesicMetres(p: Point, q: Point): number {
-  const a = 6_378_137;
-  const f = 1 / 298.257223563;
-  const b = a * (1 - f);
-  const rad = Math.PI / 180;
-  const L = (q.lon - p.lon) * rad;
-  const U1 = Math.atan((1 - f) * Math.tan(p.lat * rad));
-  const U2 = Math.atan((1 - f) * Math.tan(q.lat * rad));
-  const [sU1, cU1, sU2, cU2] = [Math.sin(U1), Math.cos(U1), Math.sin(U2), Math.cos(U2)];
-  let lambda = L;
-  let sinS = 0;
-  let cosS = 1;
-  let sigma = 0;
-  let cos2A = 1;
-  let cos2M = 0;
-  for (let i = 0; i < 200; i++) {
-    const sinL = Math.sin(lambda);
-    const cosL = Math.cos(lambda);
-    sinS = Math.sqrt((cU2 * sinL) ** 2 + (cU1 * sU2 - sU1 * cU2 * cosL) ** 2);
-    if (sinS === 0) return 0;
-    cosS = sU1 * sU2 + cU1 * cU2 * cosL;
-    sigma = Math.atan2(sinS, cosS);
-    const sinA = (cU1 * cU2 * sinL) / sinS;
-    cos2A = 1 - sinA * sinA;
-    cos2M = cos2A === 0 ? 0 : cosS - (2 * sU1 * sU2) / cos2A;
-    const C = (f / 16) * cos2A * (4 + f * (4 - 3 * cos2A));
-    const prev = lambda;
-    lambda = L + (1 - C) * f * sinA * (sigma + C * sinS * (cos2M + C * cosS * (-1 + 2 * cos2M * cos2M)));
-    if (Math.abs(lambda - prev) < 1e-12) break;
-  }
-  const u2 = (cos2A * (a * a - b * b)) / (b * b);
-  const A = 1 + (u2 / 16_384) * (4_096 + u2 * (-768 + u2 * (320 - 175 * u2)));
-  const B = (u2 / 1_024) * (256 + u2 * (-128 + u2 * (74 - 47 * u2)));
-  const dS = B * sinS * (cos2M + (B / 4) * (cosS * (-1 + 2 * cos2M * cos2M) - (B / 6) * cos2M * (-3 + 4 * sinS * sinS) * (-3 + 4 * cos2M * cos2M)));
-  return b * A * (sigma - dS);
-}
-
-/**
- * The lorry card's two reads (lorry parks, rest areas) are shared by every point of a cell, as the speed card's: each
- * kind is asked once at the centre of the point's `LORRY_CELL_DEG` cell, within the card's 15 km plus the cell's half
- * diagonal (`LORRY_CELL_MARGIN_M`) and up to `LORRY_CELL_LIMIT` rows. A point keeps the rows within its own 15 km, the
- * nearest `PLACE_LIMITS.lorry` by their distance from the point (then by id, the API's order), each given that
- * distance (`geodesicMetres`, rounded as the API rounds): the rows and figures a read at the point gives.
- *
- * Exact or not used: a row the cell's answer left out (it holds `LORRY_CELL_LIMIT` rows) lies at least as far from the
- * centre as its farthest row, so at least that, less the point's distance from the centre, from the point. When that
- * bound does not prove the point's rows complete, or a row has no location, the kind is read at the point, as before.
- */
-export const LORRY_CELL_DEG = SETTINGS.lorryCellMillideg / 1000;
-/** At least the cell's half diagonal, rounded up: 2.78 km of latitude and 1.90 km of longitude at 47 degrees north for 0.05 degrees; checked at boot (`cellHalfDiagonalM`). */
-export const LORRY_CELL_MARGIN_M = SETTINGS.lorryCellMarginM;
-export const LORRY_CELL_LIMIT = SETTINGS.lorryCellLimit;
-const LORRY_KINDS = ["truck", "rest_area"] as const;
-
-/** The point's rows off a cell's answer of one lorry kind; null when they cannot be proved to be a point read's rows. */
-export function lorryRowsAt(r: BlockRead, point: Point, centre: Point): BlockRead | null {
-  if (!Array.isArray(r.data)) return r;
-  const rows = r.data.filter(isObj);
-  if (rows.length !== r.data.length) return null;
-  const placed = rows.map((x) => ({ x, at: pointAt(x) }));
-  if (placed.some((p) => p.at === null)) return null;
-  const truncated = rows.length >= LORRY_CELL_LIMIT;
-  const bound = truncated ? Math.max(...placed.map((p) => geodesicMetres(centre, p.at!))) - geodesicMetres(centre, point) : Number.POSITIVE_INFINITY;
-  const id = (x: Readonly<Record<string, unknown>>): string => str(x["id"]) ?? "";
-  const near = placed
-    .map((p) => ({ x: p.x, m: geodesicMetres(point, p.at!) }))
-    .filter((p) => p.m <= PLACE_RINGS_M.lorry)
-    .sort((a, b) => a.m - b.m || (id(a.x) < id(b.x) ? -1 : id(a.x) > id(b.x) ? 1 : 0));
-  const kept = near.slice(0, PLACE_LIMITS.lorry);
-  const exact = kept.length === PLACE_LIMITS.lorry ? kept[kept.length - 1]!.m < bound : PLACE_RINGS_M.lorry < bound;
-  if (!exact) return null;
-  return withRows(r, kept.map((p) => ({ ...p.x, distanceM: Math.round(p.m) })));
-}
-
-/** One lorry kind's read for the point `at`: off its cell's answer when that is exact (`lorryRowsAt`), else at the point. */
-async function readLorryKind(cache: ApiCache, lang: Lang, at: string, kind: (typeof LORRY_KINDS)[number], t: { readonly timeoutMs?: number; readonly signal?: AbortSignal }): Promise<BlockRead | null> {
-  const atPoint = (): Promise<BlockRead | null> => readBlock(cache, lang, "/v1/parking-options", { at, radius_m: PLACE_RINGS_M.lorry, limit: PLACE_LIMITS.lorry, kind }, t);
-  const [lat, lon] = at.split(",").map(Number);
-  if (lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon)) return atPoint();
-  const point = { lat, lon };
-  const centre = cellCentreOf(point, LORRY_CELL_DEG);
-  const cell = await readBlock(cache, lang, "/v1/parking-options", { at: atText(centre), radius_m: PLACE_RINGS_M.lorry + LORRY_CELL_MARGIN_M, limit: LORRY_CELL_LIMIT, kind }, t);
-  // a cell read that failed is the card's error, as a point read that failed is: no second read while the API refuses
-  if (cell === null) return null;
-  return lorryRowsAt(cell, point, centre) ?? atPoint();
-}
-
-/** The lorry card's read: both kinds (`readLorryKind`), merged (`mergedRows`). */
-export async function readLorry(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number; readonly signal?: AbortSignal } = {}): Promise<BlockRead | null> {
-  const [a, b] = await Promise.all(LORRY_KINDS.map((kind) => readLorryKind(cache, lang, at, kind, t)));
-  return mergedRows(a ?? null, b ?? null);
-}
-
-/**
- * The speed read of the cell `at` lies in, with only the rows within the card's ring of `at`. The API orders a block
- * by kind and street, not by distance, so a block the cell's answer filled to its limit may have left out a row within
- * the point's ring; then, or when a row has no location, the point is read as before (its own ring and limit).
- */
-export async function readSpeedCell(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number; readonly signal?: AbortSignal } = {}): Promise<BlockRead | null> {
-  const atPoint = (): Promise<BlockRead | null> => readBlock(cache, lang, "/v1/speed-cameras", { at, radius_m: PLACE_RINGS_M.speed, limit: PLACE_LIMITS.speed }, t);
-  const [lat, lon] = at.split(",").map(Number);
-  if (lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon)) return atPoint();
-  const point = { lat, lon };
-  const r = await readBlock(cache, lang, "/v1/speed-cameras", { at: speedCellOf(point), radius_m: PLACE_RINGS_M.speed + SPEED_CELL_MARGIN_M, limit: PLACE_LIMITS.speed }, t);
-  if (r === null || !isObj(r.data)) return r;
-  const blocks = [r.data["official"], r.data["osm"]];
-  if (!blocks.every(Array.isArray)) return r;
-  const full = blocks.some((b) => (b as unknown[]).length >= PLACE_LIMITS.speed);
-  const unplaced = blocks.some((b) => (b as unknown[]).some((x) => !isObj(x) || pointAt(x) === null));
-  if (full || unplaced) return atPoint();
-  const within = (v: unknown): unknown => (v as unknown[]).filter((x) => geodesicMetres(point, pointAt(x as Readonly<Record<string, unknown>>)!) <= PLACE_RINGS_M.speed);
-  return { ...r, data: { ...r.data, official: within(r.data["official"]), osm: within(r.data["osm"]) } };
-}
-
-/** The most characters of `listRoadConditions`' `place` (its schema's maxLength). */
-export const ROAD_PLACE_MAX = 80;
-
-/**
- * `listRoadConditions`' `place`: the name of the place whose page asks, so a translation names it as that page's card
- * note does; it changes no situation, count or lamp. Nothing off a place page, cut at a whole character to its maximum.
- */
-export function placeParam(name: string | null | undefined): { readonly place?: string } {
-  const n = (name ?? "").trim();
-  return n === "" ? {} : { place: [...n].slice(0, ROAD_PLACE_MAX).join("").trim() };
-}
-
-/**
- * Every card's read, in parallel, at `at` ("lat,lon"); `placeId` (a place's id or slug) also asks its neighbouring towns,
- * `placeName` names the place to the road read (`placeParam`).
- */
-export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly placeId?: string; readonly placeName?: string; readonly signal?: AbortSignal } = {}): Promise<PlaceCardReads> {
-  const t = { ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.signal === undefined ? {} : { signal: o.signal }) };
-  const r = PLACE_RINGS_M;
-  const [roads, weather, parking, lorry, charging, nearby, stops, speed, bays, neighbours] = await Promise.all([
-    readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: r.roads, limit: PLACE_LIMITS.roads, ...placeParam(o.placeName) }, t),
-    readBlock(cache, lang, "/v1/weather-risk", { at }, t),
-    readBlock(cache, lang, "/v1/parking-options", { at, radius_m: r.parking, limit: PLACE_LIMITS.parking }, t),
-    readLorry(cache, lang, at, t),
-    readBlock(cache, lang, CHARGING_LIST_PATH, chargingCardQuery(at), t),
-    readBlock(cache, lang, "/v1/nearby", nearbyQuery(at), t),
-    // #1147: each stop's lifts and escalators, for the stop's one "Ausstattung" disclosure
-    readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: r.stops, include: STOP_BOARD_INCLUDE }, t),
-    readSpeedCell(cache, lang, at, t),
-    readBays(cache, lang, at, t),
-    o.placeId === undefined ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: o.placeId }, t),
-  ]);
-  const [lat, lon] = at.split(",").map(Number);
-  const point = lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? {} : { at: { lat, lon } };
-  return { ...point, roads, weather, parking, lorry, charging, nearby, stops, speed, bays, ...(neighbours === undefined ? {} : { neighbours }) };
-}
-
-/**
- * What the stations card asks beside the departures (`listStopBoards` include), as the bundle's stops card asks it:
- * each stop's lifts and escalators, and its step-free survey (Release B).
- */
-export const STOP_BOARD_INCLUDE = "facilities,survey";
-/**
- * The API permits a bundled read holds at the site key's admission (`WEB_PLACE_CARDS_BUNDLE_PERMITS`, the API's
- * `cards_inflight` share): the site's limiter counts them, so its calls in flight never ask the key for more than its
- * share (`VIAFREI_API_MAX_IN_FLIGHT`).
- */
-export const PLACE_CARDS_BUNDLE_PERMITS = SETTINGS.placeCardsBundlePermits;
-
-/**
- * The town name the zone is asked with (`city`), as `zoneQuery` and the bundle pass it: 2 to 60 characters (code
- * points, as the API counts them), else none. The bundle refuses a city outside them with 400 for the whole request,
- * so such a name is never sent: the zone is then asked by the point alone.
- */
-const cityOf = (town: string | null | undefined): string | null => {
-  const n = town === null || town === undefined ? 0 : [...town].length;
-  return n >= 2 && n <= 60 ? (town ?? null) : null;
-};
-
-/**
- * Every card of `at` in one read (`listPlaceCards`), as `readPlaceCards` and the zone read (`zoneQuery`) answer them,
- * with the neighbouring towns of `placeId` when it is given: each card is its own operation's answer at the query
- * the single read asks, so it renders as that read's. The read is the limiter's card lane, under the caller's deadline;
- * its freshness is the bundle's own (its age, stale or not), the shortest of its cards' (`honourCacheControl`).
- * A card whose status is no 200 is that card's failure alone: its last good answer kept beside the bundle
- * (`partsOf`), stale, while the site may still serve it, else the card's error, as a failed single read is; the
- * bundle not read at all is every card's error.
- * The lorry card is its two kinds merged (`mergedRows`) and the speed card the point's own answer: the bundle asks
- * at the point, as the single reads do when their cell's answer is not exact (`readLorryKind`, `readSpeedCell`).
- */
-/**
- * A card's meta with the bundle's notes of the families it credits that its own `notesByFamily` does not state (the
- * card's own note wins), so each prints beside its family's credit (`creditLine`). Never when the card splits no note
- * by family yet carries notes of its own: those print once after its credits (`looseNotes`), which a family's note
- * would silence.
- */
-export function withBundleNotes(meta: Readonly<Record<string, unknown>>, bundle: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
-  const own = isObj(meta["notesByFamily"]) ? meta["notesByFamily"] : {};
-  const notes = isObj(meta["notes"]) ? meta["notes"] : {};
-  const loose = arr(notes["condition"]).length + arr(notes["purpose"]).length > 0;
-  if (Object.keys(own).length === 0 && loose) return meta;
-  const credited = arr(meta["attribution"]).filter(isObj).map((a) => str(a["family"])).filter((f): f is string => f !== null);
-  const add = Object.fromEntries(credited.filter((f) => own[f] === undefined && isObj(bundle[f])).map((f) => [f, bundle[f]]));
-  return Object.keys(add).length === 0 ? meta : { ...meta, notesByFamily: { ...own, ...add } };
-}
-
-/**
- * `tell`: the call tells the API its deadline, so the cards that are ready arrive inside it (`CachedReadOptions.tell`).
- * `first`: the bundle is the answer's own read, so it starts with the pages' own reads (`CachedReadOptions.first`).
- */
-export async function readPlaceCardsBundle(
-  cache: ApiCache,
-  lang: Lang,
-  at: string,
-  o: { readonly timeoutMs?: number; readonly tell?: TellDeadline; readonly first?: boolean; readonly placeId?: string; readonly town?: string | null } = {},
-): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
-  const city = cityOf(o.town);
-  const answer = await cache.get<unknown, typeof PLACE_CARDS_PATH>(
-    PLACE_CARDS_PATH,
-    { at, ...(o.placeId === undefined ? {} : { place: o.placeId }), ...(city === null ? {} : { city }) },
-    { apiLang: apiTextLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.tell === undefined ? {} : { tell: o.tell }), ...(o.first === true ? { first: true } : {}) },
-  );
-  const read = answer.state === "fresh" || answer.state === "stale";
-  // the bundle's `meta.notesByFamily`: each credited family's licence notes, beside that family's credit line
-  const bundleNotes = read && isObj(answer.envelope.meta) && isObj(answer.envelope.meta["notesByFamily"]) ? answer.envelope.meta["notesByFamily"] : {};
-  const cardOf = (data: unknown, k: PlaceCardKey | NewPlaceCardKey, heldMs: number, stale: boolean): BlockRead | null => {
-    const c = isObj(data) ? data[k] : undefined;
-    const e = isObj(c) && c["status"] === 200 ? c["answer"] : undefined;
-    if (!isObj(e) || !isObj(e["meta"])) return null;
-    const meta = metaOf(withBundleNotes(e["meta"], bundleNotes));
-    return meta === null ? null : { data: e["data"], meta, heldMs, stale };
-  };
-  const card = (k: PlaceCardKey | NewPlaceCardKey): BlockRead | null => {
-    if (!read) return null;
-    const now = cardOf(answer.envelope.data, k, answer.ageMs, answer.state === "stale");
-    const held = answer.parts?.[k];
-    // a card this answer failed: its last good answer, stale, while the site may serve it (`partsOf`)
-    return now !== null || held === undefined ? now : cardOf({ [k]: held.value }, k, held.ageMs, true);
-  };
-  // a card the API does not offer is absent, no failure (`offersCard`); nor is one of a bundle that was not read, whose
-  // other cards say so
-  const offered = <K extends NewPlaceCardKey>(k: K): { readonly [P in K]?: BlockRead | null } => (read && offersCard(answer.envelope.data, k) ? ({ [k]: card(k) } as { readonly [P in K]: BlockRead | null }) : {});
-  const lorryParks = card("lorryParks");
-  const restAreas = card("restAreas");
-  const [lat, lon] = at.split(",").map(Number);
-  const point = lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? {} : { at: { lat, lon } };
-  return {
-    ...point,
-    roads: card("roads"),
-    weather: card("weather"),
-    parking: card("parking"),
-    lorry: mergedRows(lorryParks, restAreas),
-    charging: card("charging"),
-    nearby: card("nearby"),
-    stops: card("stops"),
-    speed: card("speed"),
-    bays: card("bays"),
-    ...offered("cityTraffic"),
-    ...offered("roadContext"),
-    ...offered("coaches"),
-    ...(o.placeId === undefined ? {} : { neighbours: card("neighbours") }),
-    zone: card("rules"),
-  };
-}
 
 /** A place overview's named point, "lat,lon" to five places (the place page's cards' `at`); null without a name or a location. */
 export function namedPointOf(data: unknown): { readonly name: string; readonly at: string } | null {
@@ -510,125 +124,12 @@ export function namedPointOf(data: unknown): { readonly name: string; readonly a
   return { name, at: `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}` };
 }
 
-/**
- * The lorry card's two reads (lorry parks and rest areas, the main app's "Lkw-Parken und Rastanlagen") as one: their
- * rows nearest first, the credits of both, stale when either is; null when either did not answer with a list, so the
- * card says it could not be read rather than show half of what it names.
- */
-export function mergedRows(a: BlockRead | null, b: BlockRead | null): BlockRead | null {
-  if (a === null || b === null || !Array.isArray(a.data) || !Array.isArray(b.data)) return null;
-  const reads = [a, b];
-  const head = a;
-  const rows = reads.flatMap((x) => x.data as unknown[]);
-  const dist = (x: unknown): number => (isObj(x) && typeof x["distanceM"] === "number" ? x["distanceM"] : Number.POSITIVE_INFINITY);
-  const attribution = reads.flatMap((x) => x.meta.attribution).filter((x, i, all) => all.findIndex((y) => y.family === x.family && y.text === x.text) === i);
-  return { ...head, data: [...rows].sort((x, y) => dist(x) - dist(y)), meta: { ...head.meta, attribution }, stale: reads.some((x) => x.stale) };
-}
-
-type Row = Readonly<Record<string, unknown>>;
-/** A row's map links (" · Karte" and the map-app slot) from its `location`; nothing when the answer gives the row no point. */
-const locationMap = (lang: Lang, v: unknown): string => (isObj(v) ? mapPart(lang, num(v["lat"]), num(v["lon"])) : "");
-
-type Lamp = "red" | "amber" | "green";
-const isLamp = (v: unknown): v is Lamp => v === "red" || v === "amber" || v === "green";
 const LAMP_RANK: Readonly<Record<Lamp, number>> = { green: 0, amber: 1, red: 2 };
-const LAMP_WORD = { red: "red", amber: "yellow", green: "green" } as const;
+
 const worse = (a: Lamp, b: Lamp): Lamp => (LAMP_RANK[b] > LAMP_RANK[a] ? b : a);
 
-/** "Ampel dort: Gelb", the motorway pages' mark; grey when the lamp was not read. */
-function lampHtml(lang: Lang, lamp: Lamp | null): string {
-  const c = BLOCKS_COPY[lang].mw;
-  const w = lamp === null ? "grey" : LAMP_WORD[lamp];
-  return `<span class="mw-lamp mw-lamp--${w}"><span class="mw-lamp__dot" aria-hidden="true"></span>${esc(fill(c.crossings.lamp, { lamp: lamp === null ? c.crossings.grey : c.ampel.lamp[LAMP_WORD[lamp]] }))}</span>`;
-}
-
-/**
- * Where a card's question lines go (#110): after its body, before its sources, as the digest's `card()` places them. A
- * comment, filled by `renderPlaceCards` (which knows the place's name) and taken out of an error card, which asks nothing.
- */
-const ASK_SLOT = "<!--pcard-ask-->";
-
-/** The card's frame: its head (icon, title, and 0.11.7's "Achtung" pill on a card asking for attention), its body, its question lines' slot, the sources beside the rows. */
-/** `after`: a block of its own under the sources (0.11.7's `piece.after`, the shared bikes under the stops), inside the card's folds. */
-function cardHtml(lang: Lang, id: PlaceCardId, title: string, body: string, foot = "", attention = false, after = ""): string {
-  const f = foot === "" ? "" : `<footer class="pcard__foot" id="pcard-${id}-sources">${foot}</footer>`;
-  const content = `${body}${ASK_SLOT}${f}${after}`;
-  return `<article class="pcard pcard--${attention ? "attention" : "info"}" id="pcard-${id}" aria-labelledby="pcard-${id}-t"><header class="pcard__head"><h3 class="pcard__title" id="pcard-${id}-t"><span class="pcard__icon" aria-hidden="true">${ICON[id]}</span> ${esc(title)}</h3>${attention ? ` <span class="pcard__badge">${esc(BLOCKS_COPY[lang].place.badgeAttention)}</span>` : ""}</header>${rowsSplit(lang, id, content)}</article>`;
-}
-
-/** The cards an assistant can also watch for the reader (the digest's `words.watch`, `watch_situation`): their second line. */
-const WATCHED: ReadonlySet<PlaceCardId> = new Set(["warnings", "stations", "roads", "motorways", "charging"]);
-
-/**
- * A card's question lines (#110): "Ask your AI assistant: …" in the page's language with the place's name, the watch
- * line where the card has one, and the note that the answer needs ViaFrei connected — the digest's `card()` markup.
- */
-function cardAskHtml(lang: Lang, id: PlaceCardId, place: string): string {
-  const a = BLOCKS_COPY[lang].place.ask;
-  const line = (q: string, modifier: string): string =>
-    `<p class="pcard__ask${modifier}"><span class="pcard__asklabel">${esc(a.label)}:</span> <q class="pcard__q">${esc(fill(q, { place: "\u0000" })).replace("\u0000", () => nameHtml(place))}</q></p>`;
-  const watch = WATCHED.has(id) ? line(a.watch[id as keyof typeof a.watch], " pcard__ask--watch") : "";
-  return line(a.q[id], "") + watch + connectNoteLineHtml(lang, "place");
-}
-
-const lead = (text: string): string => `<p class="pcard__lead">${esc(text)}</p>`;
-const note = (text: string): string => `<p class="pcard__note">${esc(text)}</p>`;
 /** The speed-camera notice: the court it cites (OLG Karlsruhe) is a proper name, untranslated. */
 const speedNoticeHtml = (text: string): string => esc(text).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"));
-/**
- * #1176, as 0.11.7's card pager wrote a place card's list (`pagedListHtml` with `first: SECTION_ROWS`): its first rows
- * stand open, the rest behind one fold in the HTML, "alle N anzeigen" counting the whole list. A list that fits stands
- * whole. A Gemeinde's cards show `SECTION_ROWS` first; a point's cards, an object's area and every second list of a card
- * show the page of every other list, `PAGE_ROWS` (owner 2026-12-22: "next pages must be fold").
- *
- * The list carries its rows, its name within the card and its first page (`LIST`); `cardHtml`, which knows the language,
- * writes it (`pagedRows`).
- */
-const ROW_END = "<!--/row-->";
-/** The innermost list not written yet: a row may hold a list of its own. */
-const LIST = /<!--pcard-list:([a-z_]+):(\d+)-->((?:(?!<!--pcard-list:)[\s\S])*?)<!--\/pcard-list-->/gu;
-const list = (rows: readonly string[], name: string, first: number = PAGE_ROWS): string => `<!--pcard-list:${name}:${String(first)}-->${rows.join(ROW_END)}<!--/pcard-list-->`;
-/** A card's own list: `fold` on a Gemeinde's cards. */
-const cardList = (rows: readonly string[], fold: boolean): string => list(rows, "rows", fold ? SECTION_ROWS : PAGE_ROWS);
-/** The card's lists written: the first rows, then "alle N anzeigen" over the rest (0.11.7's `pcard__rest`), its publishers named when its rows credit any. */
-function rowsSplit(lang: Lang, id: PlaceCardId, html: string): string {
-  let out = html;
-  for (let before = ""; before !== out; ) {
-    before = out;
-    out = out.replace(LIST, (_m, name: string, first: string, rows: string) => pagedRows(lang, rows === "" ? [] : rows.split(ROW_END), '<ul class="pcard__list">', Number(first), `pcard-${id}-${name}-rest`));
-  }
-  return out;
-}
-const ring = (lang: Lang, m: number): string => distanceText(lang, m);
-
-/** The card's error sentence: the API did not answer, or its answer does not hold. Nothing was shown, so no credit. */
-function errorCard(lang: Lang, id: PlaceCardId, title: string, sentence = BLOCKS_COPY[lang].place.error, more = ""): string {
-  return cardHtml(lang, id, title, lead(sentence) + more).replace(ASK_SLOT, "");
-}
-
-/** The families no place card shows a datum of: fuel prices are the person-gated fragment's alone (`place-fuel.ts`). */
-const NEVER_CREDITED = new Set(["tankerkoenig"]);
-
-/**
- * The answer's credit lines beside a card's rows: every source the rows shown state (`creditedFamilies`), or, for a card that
- * shows none, every family the answer names. One answer can feed several cards (`listNearby`: stations, junctions,
- * needs), so a card credits its own rows' sources, never another card's.
- */
-function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
-  return sourcesFoot(lang, footLines(lang, r, rows, emptyCreditsAll, lorry), lorry?.inBlockCredits ?? "");
-}
-
-/** The credit lines of a card's foot (`footOf`): the families of the rows shown, or every family of an answer with none. */
-function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
-  const families = new Set(creditedFamilies(r, rows));
-  for (const f of lorry?.foot ?? []) families.add(f);
-  // P+R NRW is credited in its own block (`prBlock`), never in the card foot; so are the city's coach places and bays;
-  // and a lorry block's ODbL lines, which stand inside their block (#1193: each register line once per card)
-  const aside = new Set(arr(r.meta.around?.["roadContext"]).map((x) => (isObj(x) ? x["sourceFamily"] : null)));
-  const inBlock = lorry?.inBlock ?? new Set<string>();
-  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && !PR_FAMILIES.has(a.family) && !inBlock.has(a.family) && ((emptyCreditsAll && families.size === 0 && !aside.has(a.family)) || families.has(a.family)));
-  return staleSourcesHtml(lang, r, list) + creditsOf(contextOf(lang, r), list);
-}
 
 // ---------------------------------------------------------------- the Ampel
 
@@ -702,7 +203,7 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
   return { lamp: old !== null ? worse("amber", wxLamp) : wxLamp, reasons, source };
 }
 /** The place Ampel's first reason (the order its list shows them); none when it has none. */
-const firstReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): AmpelReason | undefined =>
+export const firstReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): AmpelReason | undefined =>
   [...roadsAmpel(lang, roads, now).reasons, ...weatherAmpel(lang, weather, now).reasons][0];
 /** The words of the place Ampel's first reason, without markup. */
 export const placeAmpelReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): string | undefined => firstReason(lang, roads, weather, now)?.text;
@@ -772,15 +273,16 @@ const FIRST_LAMP: Readonly<Record<string, StatusLamp>> = { red: "red", yellow: "
 
 /**
  * How many rows a card lists (the `<li>` of its list, those behind its "alle N anzeigen" too, as 0.11.7's `countOf`
- * counted the card's items), null when it lists none it counts: a jump chip's number (FS4). The
- * stations card is never counted: today's card holds stops, not items or rows (`countOf`), so its chip has no number.
+ * counted the card's items), null when it lists none: a jump chip's number (FS4).
  */
-function rowsCountOf(html: string): number | null {
-  if (html.includes('id="pcard-stations"')) return null;
+export function rowsCountOf(html: string): number | null {
   // the list's rows past its first ones stand behind its "alle N anzeigen" fold (`list`): they count too
   const m = /<ul class="pcard__list">([\s\S]*?)<\/ul>(?:<details class="pcard__more pcard__rest"><summary class="pcard__moresum"[^>]*>(?:(?!<\/summary>)[\s\S])*<\/summary><div class="pcard__morebody"><ul [^>]*class="pcard__list"[^>]*>([\s\S]*?)<\/ul>)?/u.exec(html);
   return m === null ? null : (`${m[1] ?? ""}${m[2] ?? ""}`.match(/<li\b/gu) ?? []).length;
 }
+
+/** A card the first block links to; `count` null: its chip has no number. */
+export type CardJump = { readonly id: string; readonly title: string; readonly count: number | null };
 
 /**
  * #1176 (prod 0.11.7's `placeFirstHtml`): a place page's first block (a point's cards — a station's, an exit's — have their
@@ -790,7 +292,7 @@ function rowsCountOf(html: string): number | null {
  * register line beside it and stands in a `data-nosnippet` box (FS11d), so the head reads no "now" from it.
  * `credits`: the register lines of the warnings card that `reason` rests on, shown when it is the sentence.
  */
-export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undefined, roads: BlockRead | null, cards: readonly { readonly id: PlaceCardId; readonly title: string; readonly html: string }[], now: Date, at: Point | null = null, credits: readonly string[] = []): string {
+export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undefined, roads: BlockRead | null, cards: readonly CardJump[], now: Date, at: Point | null = null, credits: readonly string[] = []): string {
   const h = PAGE_HEAD_COPY[lang];
   const w = BLOCKS_COPY[lang].counts;
   const read = roads !== null && isObj(roads.data) && Array.isArray(roads.data["situations"]);
@@ -820,7 +322,7 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
   const texts = rows.length > 0 || (read && lamp === "green") ? (roads?.meta.attribution ?? []).filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family))).map(creditTextOf) : [];
   const warned = byReason ? credits : [];
   const lines = [...texts, ...warned].filter(alwaysShownText);
-  const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: rowsCountOf(x.html) }));
+  const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: x.count }));
   const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand: stand === null ? null : raw(stand), id: "place-status" })) + String(topItems(items, raw(esc(h.top)))) + pageLinesHtml(lines);
   return PAGE_FIRST_OPEN + (lines.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + pageSourcesHtml(lang, [...sourcesOfTexts(texts, "#pcard-roads-sources"), ...sourcesOfTexts(warned, "#pcard-warnings-sources")]) + String(jumpLinks(links, raw(esc(h.jumps)))) + PAGE_FIRST_CLOSE;
 }
@@ -911,15 +413,15 @@ function forecastSources(r: BlockRead): readonly Row[] {
 }
 
 /** The DWD warnings in force at the point; none is the card's clear line, never an all-clear without the answer. */
-function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false): string {
+function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false): CardView | null {
   const c = BLOCKS_COPY[lang].place;
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"])) return errorCard(lang, "warnings", c.title.warnings);
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"])) return failedView(lang);
   const rows = r.data["warnings"].filter(isObj);
   // today's page: the road forecast stands in the card on every day, a warning in force or none
   const road = roadForecastHtml(lang, r.data, now);
   // none in force and no forecast: no card; the set's quiet block at its end says so (`quietHtml`)
   const old = oldWarningsOf(r);
-  if (rows.length === 0 && road === "" && old === null) return "";
+  if (rows.length === 0 && road === "" && old === null) return null;
   const items = rows.map((w) => {
     const level = num(w["level"]);
     const word = level !== null && String(level) in c.warnings.level ? c.warnings.level[String(level) as keyof typeof c.warnings.level] : "";
@@ -935,7 +437,7 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
   // the forecast's line is credited beside the warnings' when it is shown (its station catalogue carries the same words, said once)
   const german = road === "" ? rows : [...(rows.length === 0 && old === null ? [] : [{ sourceFamily: DWD_WARNINGS_FAMILY }]), ...forecastSources(r)];
   const credited = [...german, ...rows.flatMap((w) => warningHeadline(lang, w)?.from ?? [])];
-  return cardHtml(lang, "warnings", c.title.warnings, (rows.length === 0 ? lead(old === null ? c.warnings.clear : BLOCKS_COPY[lang].state.weatherStale) : lead(count) + cardList(items, fold)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
+  return { state: "rows", body: (rows.length === 0 ? lead(old === null ? c.warnings.clear : BLOCKS_COPY[lang].state.weatherStale) : lead(count) + cardList(items, fold)) + road + staleHtml(lang, r, now), credits: footOf(lang, r, credited), attention: true };
 }
 
 const STOP_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
@@ -1040,7 +542,7 @@ function stopSurveyLine(lang: Lang, survey: unknown, attribution: readonly Attri
  * Land, the window and the skipped stops, credited by its own answer; the card asks for attention (its pill) when that
  * share does or a shown departure is cancelled. Each stop's line ends with its map links (" · Karte · Google Maps").
  */
-function stationsCard(lang: Lang, r: BlockRead | null, coaches: BlockRead | null | undefined, now: Date, catalogue: BlockRead | null | undefined, ownStation: string | null = null, punct: PlacePunctuality = { kind: "none" }, fold = false, page: string | null = null): string {
+function stationsCard(lang: Lang, r: BlockRead | null, coaches: BlockRead | null | undefined, now: Date, catalogue: BlockRead | null | undefined, ownStation: string | null = null, punct: PlacePunctuality = { kind: "none" }, fold = false, page: string | null = null): CardView {
   const c = BLOCKS_COPY[lang].place;
   const s = c.stations;
   const pLead = punctualityLeadHtml(lang, punct);
@@ -1048,14 +550,14 @@ function stationsCard(lang: Lang, r: BlockRead | null, coaches: BlockRead | null
   const [before, after] = punct.kind === "figure" ? [pLead, ""] : ["", pLead];
   const pAttention = punct.kind === "figure" && punct.attention;
   const pFoot = (credited: ReadonlySet<string>): string => punctualityCredits(lang, punct, credited);
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"])) return errorCard(lang, "stations", c.title.stations, s.error, coachesHtml(lang, coaches, [], now));
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"])) return failedView(lang, s.error, coachesHtml(lang, coaches, [], now));
   const stops = r.data["stops"].filter(isObj).filter((x) => (num(x["distanceM"]) ?? Infinity) <= PLACE_RINGS_M.stops);
   const d = ring(lang, PLACE_RINGS_M.stops);
   // #711: the shared bikes, a block of their own under the card's sources (0.11.7's `after`), whether or not a stop is near
   const bikes = sharingHtml(lang, r, now);
   // #308: the coaches and private trains, after the local stops; a train a stop lists too stands once, at its stop
   const apart = coachesHtml(lang, coaches, stops.flatMap((x) => arr(x["departures"]).filter(isObj)), now);
-  if (stops.length === 0) return cardHtml(lang, "stations", c.title.stations, before + lead(fill(s.none, { d })) + after + staleHtml(lang, r, now) + apart, sourcesFoot(lang, footLines(lang, r) + pFoot(new Set(r.meta.attribution.map((a) => a.family)))), pAttention, bikes);
+  if (stops.length === 0) return { state: "none", body: before + lead(fill(s.none, { d })) + after + staleHtml(lang, r, now) + apart, credits: sourcesFoot(lang, footLines(lang, r) + pFoot(new Set(r.meta.attribution.map((a) => a.family)))), attention: pAttention, after: bikes };
   const shown = stops.map((st) => ({ st, deps: departuresOf(st["departures"]), raw: arr(st["departures"]).filter(isObj) }));
   // a stop's station page is linked only against the held catalogue — a page the OpenStreetMap match alone
   // decided brings the match's ODbL notice into the card's foot, once (the digest's place-tiles `card()`); with no
@@ -1097,7 +599,7 @@ function stationsCard(lang: Lang, r: BlockRead | null, coaches: BlockRead | null
   const linksDecided = credit !== null && shown.some(({ st }) => { const s = str(st["slug"]); return links(s) && decided?.has(s) === true; });
   const credited = new Set(families.map((f) => f.sourceFamily).filter((f): f is string => typeof f === "string"));
   const cancelled = shown.some(({ deps }) => deps.some((x) => x.cancelled));
-  return cardHtml(lang, "stations", c.title.stations, body, sourcesFoot(lang, footLines(lang, r, families) + pFoot(credited)) + (linksDecided ? osmStationNoticeHtml(lang, r.meta, credit) : ""), pAttention || cancelled, bikes);
+  return { state: "rows", body: body, credits: sourcesFoot(lang, footLines(lang, r, families) + pFoot(credited)) + (linksDecided ? osmStationNoticeHtml(lang, r.meta, credit) : ""), attention: pAttention || cancelled, after: bikes };
 }
 
 /**
@@ -1108,20 +610,6 @@ function stationsCard(lang: Lang, r: BlockRead | null, coaches: BlockRead | null
 export async function stationLinksOf(cache: ApiCache, stops: BlockRead | null, timeoutMs?: number): Promise<BlockRead | null | undefined> {
   const named = stops !== null && isObj(stops.data) && arr(stops.data["stops"]).some((x) => isObj(x) && isStationSlug(str(x["slug"]) ?? ""));
   return named ? readStationIndex(cache, timeoutMs) : undefined;
-}
-
-/**
- * The fuel card's frame, as the main app writes it: the slot the page's one script fills from the person-gated
- * fragment (`/fragment/place-fuel`) — its no-script, loading and failed sentences, and its output. No price is here.
- */
-function fuelFrame(lang: Lang): string {
-  const c = BLOCKS_COPY[lang].place;
-  const f = c.fuelSlot;
-  return cardHtml(lang, 
-    "fuel",
-    c.title.fuel,
-    `<div class="pcard__fuelslot"><p class="pcard__note pcard__fueljs">${esc(f.noScript)}</p><p class="pcard__note pcard__fuelloading" hidden>${esc(f.loading)}</p><p class="pcard__note pcard__fuelfailed" hidden>${esc(f.failed)}</p><div class="pcard__fuelout" aria-live="polite"></div></div>`,
-  );
 }
 
 type ParkingKind = keyof (typeof BLOCKS_COPY)["de"]["place"]["parking"]["kind"];
@@ -1189,11 +677,11 @@ export function parkingRow(lang: Lang, id: "parking" | "lorry", x: Readonly<Reco
 }
 
 /** Parking (or lorry parking): the nearest sites, each with its spaces and, where the operator publishes it, its occupancy. */
-function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, ringM: number, now: Date, nearby: BlockRead | null = null, from: Point | null = null, bays: BlockRead | null = null, fold = false, page: string | null = null): string {
+function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, ringM: number, now: Date, nearby: BlockRead | null = null, from: Point | null = null, bays: BlockRead | null = null, fold = false, page: string | null = null): CardView {
   const c = BLOCKS_COPY[lang].place;
   const p = c.parking;
   const title = c.title[id];
-  if (r === null || !Array.isArray(r.data)) return errorCard(lang, id, title);
+  if (r === null || !Array.isArray(r.data)) return failedView(lang);
   const { carParks, all, shown } = parkingRowsOf(id, r, nearby);
   const rows = shown?.rows ?? [];
   const pr = prBlock(lang, r, now, all.filter((x) => PR_FAMILIES.has(x["sourceFamily"])), rows, shown?.ringM ?? null);
@@ -1203,7 +691,7 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   const bayBlock = id === "parking" ? baysHtml(lang, bays, now, page) : "";
   // the city's coach places and on-street bays, blocks of their own under their own credit (the city card only)
   const context = id === "parking" ? parkingContextHtml(lang, r) : "";
-  if (rows.length === 0 && osm === "" && pr.html === "" && bayBlock === "" && context === "") return cardHtml(lang, id, title, lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  if (rows.length === 0 && osm === "" && pr.html === "" && bayBlock === "" && context === "") return { state: "none", body: lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), credits: footOf(lang, r, rows) };
   const withheld = rows.some((x) => x["termsRequired"] === true);
   // #891: each site with the amenities its publisher states, and the chips over the list (0.11.7 `parkingPiece`)
   // and what OpenStreetMap maps near it, a line of its own under the publisher's (#891 O3), credited once under the list;
@@ -1219,7 +707,7 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   const gateAt = from === null ? "" : `${from.lat.toFixed(6)},${from.lon.toFixed(6)}`;
   const gate = id === "lorry" && withheld ? sidGateHtml(lang, gateAt, rows.filter((x) => x["termsRequired"] === true).flatMap((x) => (typeof x["id"] === "string" ? [x["id"]] : []))) : "";
   const main = shown === null ? "" : lead(fill(c.ring, { d: ring(lang, shown.ringM) })) + chips + cardList(items, fold) + (gate === "" ? live : gate) + nearsrc;
-  return cardHtml(lang, id, title, main + pr.html + osm + bayBlock + context + staleHtml(lang, r, now), footOf(lang, r, [...rows, ...nearChargerFamilies(rows), ...forecastFamilies(lang, r, rows, now)]));
+  return { state: "rows", body: main + pr.html + osm + bayBlock + context + staleHtml(lang, r, now), credits: footOf(lang, r, [...rows, ...nearChargerFamilies(rows), ...forecastFamilies(lang, r, rows, now)]) };
 }
 
 /**
@@ -1235,15 +723,6 @@ function parkingRowsOf(id: "parking" | "lorry", r: BlockRead, nearby: BlockRead 
   const shown = withinRing(all.filter((x) => !PR_FAMILIES.has(x["sourceFamily"])), PLACE_SHOWN);
   return { carParks, all, shown };
 }
-
-type Point = { readonly lat: number; readonly lon: number };
-const pointAt = (x: Readonly<Record<string, unknown>>): Point | null => {
-  const l = isObj(x["location"]) ? x["location"] : {};
-  const lat = num(l["lat"]);
-  const lon = num(l["lon"]);
-  return lat === null || lon === null ? null : { lat, lon };
-};
-
 
 /**
  * OpenStreetMap's car parks around the point and the answer that credits them: the parking card's own read
@@ -1343,7 +822,7 @@ function prRow(lang: Lang, x: Readonly<Record<string, unknown>>): string {
  * The city's coach places and on-street bays around the point (`meta.around.roadContext`), as today's city parking card
  * writes them (`roadContextHtml`, the two parking kinds): one block per kind in the answer's order, its head, each entry
  * with its name, the words of its facts and its distance, then the closing words (for the bays the count in the radius,
- * that a line may not be its whole street and the API holds back bays with a ban first, that no occupancy is published, and the signs on site bind) and the list's date (`listDateHtml`); then the entries' own credit. Never one of the car parks
+ * that a line may not be its whole street and the API holds back bays with a ban first, that no occupancy is published, and the signs on site bind) and the list's dates (`listDates`); then the entries' own credit. Never one of the car parks
  * and never "free". The city's German remark (fees, hours, longest stay) is quoted on every page, marked German.
  */
 function parkingContextHtml(lang: Lang, r: BlockRead): string {
@@ -1375,11 +854,12 @@ function parkingContextHtml(lang: Lang, r: BlockRead): string {
   };
   const blocks = kinds.map((k) => {
     const mine = items.filter((i) => i["kind"] === k);
+    const dates = listDates(lang, mine);
     const rows = mine.map((i) => {
       const name = str(i["name"]);
       const m = num(i["distanceM"]);
       const q = pointAt(i);
-      return `<li>${name === null ? "" : `${nameHtml(name)} `}(${wordsHtml(k, i)})${m === null ? "" : ` · ${esc(distanceText(lang, m))}`}${mapPart(lang, q?.lat, q?.lon)}</li>`;
+      return `<li>${name === null ? "" : `${nameHtml(name)} `}(${wordsHtml(k, i)})${dates.row(i)}${m === null ? "" : ` · ${esc(distanceText(lang, m))}`}${mapPart(lang, q?.lat, q?.lon)}</li>`;
     });
     const total = num(mine.map((i) => i["kindTotal"])[0]);
     const sp = c.streetParking;
@@ -1387,7 +867,7 @@ function parkingContextHtml(lang: Lang, r: BlockRead): string {
       k === "coach_parking"
         ? `${cap(c.coach.onSite)}.`
         : `${total === null ? "" : `${cap(pluralWith(lang, sp.inRadius, total, { n: fmt(total), m: fmt(STREET_BAYS_RADIUS_M) }))}. `}${cap(sp.partial)}. ${cap(sp.noOccupancy)}. ${cap(sp.onSite)}.`;
-    return `<div><p class="pcard__subhead">${esc(c.head[k])}</p>${list(rows, k)}<p class="tile__note">${esc(note)}</p>${listDateHtml(lang, mine)}</div>`;
+    return `<div><p class="pcard__subhead">${esc(c.head[k])}</p>${list(rows, k)}<p class="tile__note">${esc(note)}</p>${dates.line}</div>`;
   });
   const families = new Set(items.map((i) => str(i["sourceFamily"])).filter((f): f is string => f !== null));
   return blocks.join("") + creditsFor(lang, r, families);
@@ -1588,24 +1068,24 @@ function statingRows(r: BlockRead): readonly { readonly sourceFamily: string }[]
  * `page` (the same rows in the same order in every language), and the translation's note under the list.
  * `around`: the city's measured traffic and the road context (#306, #307), blocks of their own after the card's own rows.
  */
-function roadsCard(lang: Lang, r: BlockRead | null, around: string, now: Date, page: string | null, at: Point | null, fold = false): string {
+function roadsCard(lang: Lang, r: BlockRead | null, around: string, now: Date, page: string | null, at: Point | null, fold = false): CardView {
   const c = BLOCKS_COPY[lang].place;
   const split = roadRowsOf(r, at);
-  if (r === null || split === null) return errorCard(lang, "roads", c.title.roads, c.error, around);
+  if (r === null || split === null) return failedView(lang, c.error, around);
   const rows = split.roads.map((x) => x.s);
   const gap = lacksSources(r);
   const d = ring(lang, PLACE_RINGS_M.roads);
   // Release B: the lorry networks' block (`include=lorry`), under the messages; none from an answer without it
   const lorry = placeLorry(lang, r);
   // no row: every source the answer names is credited, unless the lorry networks' credits stand in the foot
-  if (rows.length === 0) return cardHtml(lang, "roads", c.title.roads, lead(gap ? BLOCKS_COPY[lang].gap.note : fill(c.roads.clear, { d })) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, lorry.foot.length === 0 ? [] : statingRows(r), true, lorry));
+  if (rows.length === 0) return { state: "none", body: lead(gap ? BLOCKS_COPY[lang].gap.note : fill(c.roads.clear, { d })) + lorry.html + staleHtml(lang, r, now) + around, credits: footOf(lang, r, lorry.foot.length === 0 ? [] : statingRows(r), true, lorry) };
   const n = (k: (s: Situation) => boolean): number => rows.filter(k).length;
   const idle = rows.some((s) => s.kind === "closure" && rowNow(s, now) !== "in_force");
   const counts = roadsSummary(lang, { closures: n((s) => s.kind === "closure" && rowNow(s, now) === "in_force"), jams: n((s) => s.kind === "jam" || s.kind === "accident"), roadworks: n((s) => s.kind === "roadworks") }, d, gap, idle ? fill(BLOCKS_COPY[lang].mw.ampel.greenListed, { t: berlinWhen(lang, atOf(r), now) }) : null);
   const missing = gap && counts !== BLOCKS_COPY[lang].gap.note ? `<p class="pcard__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
   const items = roadItems(lang, r, split.listed, page);
   const note = translatedNoteHtml(lang, split.listed.map((x) => x.s));
-  return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + missing + limitsUnsaidHtml(lang, split.listed.map((x) => x.s)) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, [...rows, ...statingRows(r)], true, lorry), rows.some((s) => shut(s, now)));
+  return { state: "rows", body: lead(counts) + cardList(items, fold) + missing + limitsUnsaidHtml(lang, split.listed.map((x) => x.s)) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now) + around, credits: footOf(lang, r, [...rows, ...statingRows(r)], true, lorry), attention: rows.some((s) => shut(s, now)) };
 }
 
 /**
@@ -1615,7 +1095,7 @@ function roadsCard(lang: Lang, r: BlockRead | null, around: string, now: Date, p
  * them Autobahn GmbH's rows near the place, moved here from the roads card (prod 0.11.7, #715), credited beside the
  * junctions' lines by the road read's own.
  */
-function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockRead | null = null, page: string | null = null, fold = false): string {
+function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockRead | null = null, page: string | null = null, fold = false): CardView {
   const c = BLOCKS_COPY[lang].place;
   const near = roads === null ? [] : (roadRowsOf(roads)?.motorways ?? []);
   const nearBlock = roads === null || near.length === 0 ? "" : `<div class="pcard__near"><p class="pcard__subhead">${esc(c.motorways.near)}</p>${list(roadItems(lang, roads, near, page), "near")}</div>`;
@@ -1623,7 +1103,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   const nearHtml = nearBlock + limitsUnsaidHtml(lang, near.map((x) => x.s)) + (nearBlock === "" || nearNote === null ? "" : `<p class="pcard__note">${nearNote}</p>`);
   const nearFoot = roads === null || near.length === 0 ? "" : footLines(lang, roads, near.map((x) => x.s), false);
   const urgent = near.some((x) => shut(x.s, now));
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["junctions"])) return errorCard(lang, "motorways", c.title.motorways);
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["junctions"])) return failedView(lang);
   // `centred`: the junction is the location code list's (Release B's motorways), whose exits the motorway pages are;
   // a junction of the nearby answer's own list is named, not linked
   const nearest = new Map<string, { readonly name: string; readonly no: string | null; readonly distanceM: number; readonly centred: boolean; readonly location: unknown }>();
@@ -1662,7 +1142,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   const strategyBlock = strategies === "" ? "" : `<div class="pcard__near">${strategies}</div>`;
   const strategyRows = [...strategyFamilies(switched)].map((sourceFamily) => ({ sourceFamily }));
   const foot = (rows: readonly unknown[]): string => sourcesFoot(lang, footLines(lang, r, [...rows, ...strategyRows]) + nearFoot);
-  if (nearest.size === 0) return cardHtml(lang, "motorways", c.title.motorways, lead(fill(c.none, { d, list: c.title.motorways })) + nearHtml + staleHtml(lang, r, now), foot(r.data["junctions"]), urgent);
+  if (nearest.size === 0) return { state: "none", body: lead(fill(c.none, { d, list: c.title.motorways })) + nearHtml + staleHtml(lang, r, now), credits: foot(r.data["junctions"]), attention: urgent };
   const items = [...nearest.entries()]
     .sort((a, b) => a[1].distanceM - b[1].distanceM)
     .map(([road, j]) => {
@@ -1673,7 +1153,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   const first = [...nearest.entries()].sort((a, b) => a[1].distanceM - b[1].distanceM)[0]?.[0];
   const index = `<a href="${esc(pathFor("motorways", lang))}">${esc(c.motorways.indexLink)}</a>`;
   const links = `<p class="pcard__links">${first === undefined ? "" : `<a href="${esc(motorwayPath(lang, first))}">${esc(fill(c.motorways.pageLink, { road: first }))}</a> · `}${index}</p>`;
-  return cardHtml(lang, "motorways", c.title.motorways, lead(fill(c.motorways.lead, { d })) + cardList(items, fold) + nearHtml + strategyBlock + staleHtml(lang, r, now) + links, foot(r.data["junctions"]), urgent);
+  return { state: "rows", body: lead(fill(c.motorways.lead, { d })) + cardList(items, fold) + nearHtml + strategyBlock + staleHtml(lang, r, now) + links, credits: foot(r.data["junctions"]), attention: urgent };
 }
 
 /**
@@ -1684,12 +1164,12 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
  * On a charging site's own page (`own`) the site is no row of its card and no line of its sources (the main app's
  * `withoutOwnCharging`, then its credits of the rows shown): the rows the card holds, without the site.
  */
-function chargingCard(lang: Lang, r: BlockRead | null, now: Date, own: OwnSite | null = null, ev?: PlaceChargingFilter, fold = false): string {
+function chargingCard(lang: Lang, r: BlockRead | null, now: Date, own: OwnSite | null = null, ev?: PlaceChargingFilter, fold = false): CardView {
   const c = BLOCKS_COPY[lang].place;
   const k = c.charging;
   const filtered = ev === undefined ? null : filteredChargingCard(lang, ev, now, own, fold);
   if (filtered !== null && filtered.rows !== null) return filtered.rows;
-  if (r === null || !Array.isArray(r.data)) return errorCard(lang, "charging", c.title.charging);
+  if (r === null || !Array.isArray(r.data)) return failedView(lang);
   const intro = filtered?.intro ?? "";
   // the main app's rows: without the page's own site, inside the ring of the nearest, at most three; the main app
   // credits the rows it shows, so the page's own site, left out, is not credited either
@@ -1698,10 +1178,10 @@ function chargingCard(lang: Lang, r: BlockRead | null, now: Date, own: OwnSite |
   const shown = withinRing(others, PLACE_SHOWN);
   const kept = shown?.rows ?? [];
   const d = ring(lang, shown?.ringM ?? PLACE_RINGS_M.charging);
-  if (kept.length === 0) return cardHtml(lang, "charging", c.title.charging, lead(fill(c.none, { d, list: c.title.charging })) + intro + staleHtml(lang, r, now), footOf(lang, r, kept, others.length === sites.length));
+  if (kept.length === 0) return { state: "none", body: lead(fill(c.none, { d, list: c.title.charging })) + intro + staleHtml(lang, r, now), credits: footOf(lang, r, kept, others.length === sites.length) };
   const { items: rowsHtml, unknown } = chargingItems(lang, kept, now);
   const items = anchoredRows(rowsHtml);
-  return cardHtml(lang, "charging", c.title.charging, lead(fill(c.ring, { d })) + intro + cardList(items, fold) + (unknown ? note(k.unknownNote) : "") + staleHtml(lang, r, now), footOf(lang, r, kept, false));
+  return { state: "rows", body: lead(fill(c.ring, { d })) + intro + cardList(items, fold) + (unknown ? note(k.unknownNote) : "") + staleHtml(lang, r, now), credits: footOf(lang, r, kept, false) };
 }
 
 /**
@@ -1711,7 +1191,7 @@ function chargingCard(lang: Lang, r: BlockRead | null, now: Date, own: OwnSite |
  * to the filter as the API keeps it, asked only under a choice. The page filters the circle's sites itself, as the
  * station page does.
  */
-type PlaceChargingFilter = { readonly filter: ChargingFilter; readonly circle: BlockRead | null; readonly limit: number; readonly narrowed?: BlockRead | null };
+export type PlaceChargingFilter = { readonly filter: ChargingFilter; readonly circle: BlockRead | null; readonly limit: number; readonly narrowed?: BlockRead | null };
 /** The most sites one circle read holds (the API's `limit` maximum for `listChargingOptions`): a read under it held the whole circle. */
 const PLACE_CHARGING_CIRCLE = 100;
 /** The circle read of a place's charging filter. */
@@ -1741,7 +1221,7 @@ export function placeChargingFilter(filter: ChargingFilter, card: BlockRead | nu
  * (its counts would be short); a choice is then the API's narrowed read, the page's rule for the rest. Null: no
  * filter to draw (the circle's read failed and nothing is chosen).
  */
-function filteredChargingCard(lang: Lang, ev: PlaceChargingFilter, now: Date, own: OwnSite | null, fold: boolean): { readonly intro: string; readonly rows: string | null } | null {
+function filteredChargingCard(lang: Lang, ev: PlaceChargingFilter, now: Date, own: OwnSite | null, fold: boolean): { readonly intro: string; readonly rows: CardView | null } | null {
   const c = BLOCKS_COPY[lang].place;
   const anchor = "pcard-charging";
   const circle = ev.circle !== null && Array.isArray(ev.circle.data) ? ev.circle : null;
@@ -1757,9 +1237,9 @@ function filteredChargingCard(lang: Lang, ev: PlaceChargingFilter, now: Date, ow
   const shown = withinRing(v.shown, PLACE_SHOWN);
   const kept = shown?.rows ?? [];
   const d = ring(lang, shown?.ringM ?? CHARGING_CARD_RADIUS_M);
-  if (kept.length === 0) return { intro, rows: cardHtml(lang, "charging", c.title.charging, lead(fill(c.ring, { d })) + intro + chargingNoMatchHtml(lang, v, anchor) + staleHtml(lang, from, now), footOf(lang, from, [], true)) };
+  if (kept.length === 0) return { intro, rows: { state: "none", body: lead(fill(c.ring, { d })) + intro + chargingNoMatchHtml(lang, v, anchor) + staleHtml(lang, from, now), credits: footOf(lang, from, [], true) } };
   const { items, unknown } = chargingItems(lang, kept, now);
-  return { intro, rows: cardHtml(lang, "charging", c.title.charging, lead(fill(c.ring, { d })) + intro + cardList(anchoredRows(items), fold) + (unknown ? note(c.charging.unknownNote) : "") + staleHtml(lang, from, now), footOf(lang, from, kept, false)) };
+  return { intro, rows: { state: "rows", body: lead(fill(c.ring, { d })) + intro + cardList(anchoredRows(items), fold) + (unknown ? note(c.charging.unknownNote) : "") + staleHtml(lang, from, now), credits: footOf(lang, from, kept, false) } };
 }
 
 /** Each charging row under its anchor (`charging-r<k>`), which the place map's mark links (#1085 AC 2). */
@@ -1796,94 +1276,6 @@ export type OwnSite = { readonly slug: string };
 /** A row is the page's own site when it carries the page's slug (the main app's `withoutOwnCharging`: by slug alone). */
 export const isOwnSite = (s: { readonly slug: string | null }, own: OwnSite | null): boolean => own !== null && s.slug === own.slug;
 
-type NeedKind = keyof (typeof BLOCKS_COPY)["de"]["place"]["needs"]["kind"];
-/** OpenStreetMap's kind (`amenity=fast_food`) as the main app's need word key (`fastFood`). */
-function needKind(kind: string | null): NeedKind | null {
-  const v = kind?.split("=").pop() ?? "";
-  const special: Readonly<Record<string, string>> = { doctors: "doctor", post_office: "post", guest_house: "guestHouse", car_repair: "carRepair", car_wash: "carWash", fast_food: "fastFood" };
-  // every word of the list with an underscore is in `special`; any other is a single word or none of the list's
-  const key = special[v] ?? v;
-  return key in BLOCKS_COPY.de.place.needs.kind ? (key as NeedKind) : null;
-}
-
-/** One everyday need's card: the nearest places of that need in its radius (widened where few are near), per OSM. */
-function needCard(lang: Lang, need: Need, r: BlockRead | null, now: Date, fold = false): string {
-  const c = BLOCKS_COPY[lang].place;
-  const title = c.title[need];
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["needs"])) return errorCard(lang, need, title);
-  const part = r.data["needs"].filter(isObj).find((x) => x["need"] === need);
-  if (part === undefined || !Array.isArray(part["places"])) return errorCard(lang, need, title);
-  const d = ring(lang, num(part["radiusM"]) ?? 0);
-  const rows = part["places"].filter(isObj);
-  if (rows.length === 0) return cardHtml(lang, need, title, lead(fill(c.needs.none[need], { d })) + staleHtml(lang, r, now), footOf(lang, r, rows));
-  const items = rows.map((x) => {
-    const k = needKind(str(x["kind"]));
-    const name = str(x["name"]);
-    const dist = num(x["distanceM"]);
-    const street = [str(x["street"]), str(x["houseNo"])].filter((t): t is string => t !== null).join(" ");
-    const sub = [dist === null ? "" : esc(distanceText(lang, dist)), street === "" ? "" : nameHtml(street)].filter((t) => t !== "").join(" · ");
-    const kindHtml = k === null ? "" : `<span class="pcard__need">${esc(c.needs.kind[k])}</span> `;
-    const nameSpan = name === null ? "" : `<span class="pcard__stop">${nameHtml(name)}</span> `;
-    return `<li>${kindHtml}${nameSpan}<span class="pcard__sub">${sub}${locationMap(lang, x["location"])}</span></li>`;
-  });
-  return cardHtml(lang, need, title, lead(fill(part["widened"] === true ? c.needs.leadWide : c.needs.lead, { d })) + cardList(items, fold) + staleHtml(lang, r, now), footOf(lang, r, rows));
-}
-
-/** The reach a town's motorways are read within, by its size (today's site's `CITY_REACH`): a Großstadt's, a Mittelstadt's, any other's. */
-export const MOTORWAY_REACH_M = { large: SETTINGS.motorwayReachLargeM, mid: SETTINGS.motorwayReachMidM, small: SETTINGS.motorwayReachSmallM } as const;
-export function motorwayReachM(population: number | null): number {
-  if (population !== null && population >= 100_000) return MOTORWAY_REACH_M.large;
-  return population !== null && population >= 20_000 ? MOTORWAY_REACH_M.mid : MOTORWAY_REACH_M.small;
-}
-
-/**
- * A neighbour's state line (today's `placeStateHtml`): its motorways and their worst lamp, or that none is within its
- * reach. `roads` null (its motorways were not read): no line, never "no motorway" (today's `neighboursPiece`).
- */
-function neighbourState(lang: Lang, roads: readonly string[] | null, lamp: Lamp | null, population: number | null): string {
-  const n = BLOCKS_COPY[lang].place.neighbours;
-  if (roads === null) return "";
-  if (roads.length === 0) return `<span class="pcard__sub mwp-state">${esc(fill(n.alongNone, { d: distanceText(lang, motorwayReachM(population)) }))}</span>`;
-  const links = roads.map((x) => `<a href="${esc(motorwayPath(lang, x))}" translate="no">${esc(x)}</a>`).join(", ");
-  return `<span class="pcard__sub mwp-state">${esc(fill(n.along, { roads: "\u0000" })).replace("\u0000", () => links)} · ${lampHtml(lang, lamp)}</span>`;
-}
-
-/** A neighbour's motorways; null when the answer holds no list of them (they were not read). */
-function roadsOf(t: Readonly<Record<string, unknown>>): string[] | null {
-  const m = t["motorways"];
-  if (!Array.isArray(m)) return null;
-  return m
-    .filter(isObj)
-    .map((x) => str(x["road"]))
-    .filter((x): x is string => x !== null && /^A\d{1,3}$/u.test(x));
-}
-
-/** The neighbouring towns, each with its motorways and its lamp there (`listNeighbouringPlaces`). */
-function neighboursCard(lang: Lang, r: BlockRead | null, now: Date, fold = false): string {
-  const c = BLOCKS_COPY[lang].place;
-  const n = c.neighbours;
-  if (r === null || !Array.isArray(r.data)) return errorCard(lang, "neighbours", c.title.neighbours, n.unread);
-  const rows = r.data.filter(isObj);
-  const d = ring(lang, 60_000);
-  if (rows.length === 0) return cardHtml(lang, "neighbours", c.title.neighbours, lead(fill(n.none, { d })) + staleHtml(lang, r, now), footOf(lang, r, rows));
-  const items = rows.map((t) => {
-    const name = str(t["name"]) ?? "";
-    const slug = str(t["slug"]);
-    const town = slug !== null && isPlaceSlug(slug) ? `<a href="${esc(placePath(lang, slug))}" translate="no">${esc(name)}</a>` : nameHtml(name);
-    const pop = num(t["population"]);
-    const size = pop === null ? "" : pop >= 100_000 ? n.big : pop >= 20_000 ? n.mid : "";
-    const clsName = pop !== null && pop >= 100_000 ? "mwcity__cls mwcity__cls--big" : "mwcity__cls";
-    const cls = size === "" ? "" : ` <span class="${clsName}">${esc(size)}</span>`;
-    const dist = num(t["distanceM"]);
-    const lamp = lampOn(r, isLamp(t["lamp"]) ? t["lamp"] : null);
-    const loc = isObj(t["location"]) ? t["location"] : {};
-    return `<li>${town}${cls}${dist === null ? "" : ` · ${esc(distanceText(lang, dist))}`}${mapPart(lang, num(loc["lat"]), num(loc["lon"]))}${neighbourState(lang, roadsOf(t), lamp, pop)}</li>`;
-  });
-  // a state not read is said apart, never shown as "no motorway" (today's `neighboursPiece` and its `stateRead`)
-  const notes = rows.every((t) => roadsOf(t) !== null) ? n.note : n.stateUnread;
-  return cardHtml(lang, "neighbours", c.title.neighbours, lead(fill(n.lead, { d })) + cardList(items, fold) + note(notes) + staleHtml(lang, r, now), footOf(lang, r, rows));
-}
-
 /** The rows the card reads at the point itself, the ended checks left out: the official ones, then OpenStreetMap's. */
 function ringSpeedRows(r: BlockRead | null, now: Date): { readonly official: readonly Row[]; readonly osm: readonly Row[] } | null {
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"]) || !Array.isArray(r.data["osm"])) return null;
@@ -1892,7 +1284,7 @@ function ringSpeedRows(r: BlockRead | null, now: Date): { readonly official: rea
 }
 
 /** Whether the speed card lists rows by street alone: its chip then names no radius, since such a row has no distance. */
-const listsStreets = (reads: PlaceCardReads, now: Date): boolean => {
+const listsStreets = (reads: Pick<PlaceCardReads, "speed" | "speedTown">, now: Date): boolean => {
   const ring = ringSpeedRows(reads.speed, now);
   return ring !== null && townSpeedRows(reads.speedTown, ring.official, now).rows.length > 0;
 };
@@ -1936,17 +1328,17 @@ function speedItems(lang: Lang, rows: readonly Row[], pageOf: (x: Row) => string
 }
 
 /** `town`: the town's official list by its key, whose rows by street stand after the located official ones. */
-function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | undefined, now: Date, fold = false): string {
+function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | undefined, now: Date, fold = false): CardView | null {
   const c = BLOCKS_COPY[lang].place;
   const s = c.speed;
   const ring = ringSpeedRows(r, now);
-  if (r === null || ring === null) return errorCard(lang, "speed", c.title.speed);
+  if (r === null || ring === null) return failedView(lang);
   const streets = townSpeedRows(town, ring.official, now);
   const official = [...ring.official, ...streets.rows];
   const rows = [...official, ...ring.osm];
   // no site in the ring and none by street: no card, as prod 0.11.7's digest judged it (its speed judge `speedCardOf`,
   // line 91 at the digest release web 0.11.7 pinned: no official and no OpenStreetMap row is null, the card not written)
-  if (rows.length === 0) return "";
+  if (rows.length === 0) return null;
   // the list's further entries behind a fold, each opening one read; this part's rows with a
   // place beyond the ring are given by their number alone
   const rest = townFold(lang, town, townSizes(town).here, heldPast(town, ring.official.map((x) => String(x["id"]))));
@@ -1954,7 +1346,7 @@ function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | und
   const unlisted = streets.more - (rest === "" ? 0 : Math.max(0, size.total - size.here));
   const more = (unlisted <= 0 ? "" : note(fill(s.moreTown, { n: unlisted }))) + rest;
   const read = streets.rows.length === 0 && rest === "" ? r : withTownRead(r, town);
-  return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(speedItems(lang, rows, ownPageOf(official), now), fold) + speedNotesHtml(lang, official) + more + staleHtml(lang, read, now), footOf(lang, { ...read, meta: withoutNotes(read.meta, isSpeedNotice) }, rows));
+  return { state: "rows", body: `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(speedItems(lang, rows, ownPageOf(official), now), fold) + speedNotesHtml(lang, official) + more + staleHtml(lang, read, now), credits: footOf(lang, { ...read, meta: withoutNotes(read.meta, isSpeedNotice) }, rows) };
 }
 
 /**
@@ -2125,7 +1517,7 @@ const noteOf = (html: string): string => (html === "" ? "" : `<p class="pcard__n
  * zone data may not be passed on speaks through that entry alone: "outside the zone of <neighbour>" would then read as
  * all clear, so only a point inside a published boundary is told.
  */
-function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, centre: boolean): string {
+export function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, centre: boolean): string {
   if (r === null || !isObj(r.data)) return "";
   if (town === null && !(isObj(r.data["zoneVerdict"]) && r.data["zoneVerdict"]["kind"] === "inside")) return "";
   const { boundary, sentence, entry } = zoneSentencesOf(lang, r.data, { town, centre });
@@ -2143,7 +1535,7 @@ function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, centre: 
   );
 }
 
-function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
+export function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
   // a card is shown or quiet, never both: with the road forecast the warnings card stands and says the all-clear itself;
   // with old warnings nothing is clear, and that card says so
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"]) || r.data["warnings"].length > 0 || oldWarningsOf(r) !== null || roadForecastHtml(lang, r.data, now) !== "") return "";
@@ -2155,193 +1547,6 @@ function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
   );
 }
 
-/**
- * #1177/#1176 (owner 2026-11-05, decision 1), prod 0.11.7's `CARDS_OPEN`: on a phone a place's cards WITHOUT ROWS after the first stand
- * as their head, a legal notice if they carry one (#1040), and one "show" line; the rest of the card is a `.fold` that the
- * wide stylesheet opens from 601 px up with no script, and the whole card stays in the HTML (a crawler reads every row).
- * On a station page ({@link STATION_CARDS_OPEN}) the station's own block stands first and open, so every card of its area folds.
- */
-const CARDS_OPEN = 1;
-export const STATION_CARDS_OPEN = 0;
-
-/** A card carrying a badge (a line's, a stop's): a class attribute that starts with `pcard__badge`. The quote is a
- * character class so the source never opens a class literal the class register would read (`class-vocabulary`). */
-const BADGE_CLASS = /\bclass=["]pcard__badge/u;
-const NOTICE = /<p class="[^"]*\bpcard__notice\b[^"]*"[^>]*>[\s\S]*?<\/p>/gu;
-
-/**
- * A card after its head folded (the digest's `foldAround`). Data-steward ruling FS-2026-11-06: the card's credit lines fold
- * WITH its data in the same `<details>` (FS1); the summary names every publisher of those lines (FS3); when some of the
- * card's data stands outside the fold (its "attention" state, or the Ampel's link to it) the lines the sources component
- * keeps in view (`mustShow`) are lifted out under the fold (FS4); a line of a class the ruling did not read always is
- * (FS8). The fuel card, and any card carrying a Tankerkönig price line, never folds (FS5), and neither does a card with
- * rows (owner 2026-12-22, `hasRows`): its first rows stand in view at every width, the rest behind the list's own fold.
- */
-export function foldCard(lang: Lang, id: PlaceCardId, title: string, html: string, outside: boolean): string {
-  if (id === "fuel" || html.includes("credit--fuel") || hasRows(html)) return html;
-  const head = html.indexOf("</header>");
-  const end = html.lastIndexOf("</article>");
-  if (!html.startsWith("<article") || head < 0 || end < head) return html;
-  const top = html.slice(0, head + "</header>".length);
-  const notices: string[] = [];
-  const body = html.slice(top.length, end).replace(NOTICE, (n) => {
-    notices.push(n);
-    return "";
-  });
-  const { rest, lifted } = liftCredits(body, (b) => unruledCredit(b) || (outside && mustShow(b)));
-  const label = esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: title }));
-  const foot = lifted === "" ? "" : `<footer class="pcard__foot">${lifted}</footer>`;
-  return `${top}${notices.join("")}<details class="fold pcard__fold"><summary class="fold__summary">${foldSummaryHtml(lang, label, body)}</summary>${rest}</details>${foot}</article>`;
-}
-
-// ---------------------------------------------------------------- the set
-
-type PlaceCardsOptions = {
-  /** The place's name, for the heading and the Ampel. */
-  readonly label: string;
-  /** The place page's slug: the heading's link and the fuel fragment's place; null for a point (an exit). */
-  readonly slug: string | null;
-  readonly now: Date;
-  /**
-   * viafrei-web#103: the fuel card's body already read for this answer (a picked postcode's or district's island
-   * cards, which carry their prices as the digest's do), in place of the slot the page's script fills by `slug`;
-   * `""` leaves the card out (no station around the point). Absent: the slot.
-   */
-  readonly fuel?: string;
-  /**
-   * A point's cards (`slug` null): the page of the Gemeinde the point lies in, linked as the digest's point cards link
-   * it (`place__page`, the digest's place-tiles.ts `page` when the point has an ags). The page's one script reads the
-   * fuel card's prices for that place by this link, so without it a point's fuel card can only say it failed.
-   */
-  readonly pageSlug?: string;
-  /** A charging site's own page: the site, left out of the charging card (the main app's `withoutOwnCharging`). */
-  readonly ownCharging?: OwnSite;
-  /** #1081: a place page's charging filter and the circle it filters (`PlaceChargingFilter`); absent: the card has no bar. */
-  readonly chargingFilter?: PlaceChargingFilter;
-  /** #1084: a station's own page: its slug, whose stop the stations card marks as this page ("dieser Bahnhof"). */
-  readonly ownStation?: string;
-  /** A point's cards: the name of the Gemeinde they resolved to, which the zone block asks about (today's `cards.place.name`). */
-  readonly town?: string;
-  /**
-   * The held station catalogue (`stationLinksOf`): the stations card links a stop's station page only against it, and
-   * credits the OpenStreetMap match of a page it decided. Absent or null: the stops are named, not linked.
-   */
-  readonly stations?: BlockRead | null;
-  /** How many cards stand open before the rest fold on a phone: {@link CARDS_OPEN}, or a station page's {@link STATION_CARDS_OPEN}. */
-  readonly open?: number;
-  /** #1070: the position lay outside Germany near its border; these are its nearest German town's cards, that far away. */
-  readonly outside?: PlaceOutside;
-};
-
-/** #1070: one motorway border crossing near a position outside Germany (`describeLocation`'s `borderCrossings`). */
-type BorderCrossing = { readonly road: string; readonly name: string; readonly metres: number };
-
-/**
- * #1070: the nearest German town of a position outside Germany, and how far it lies; the motorway border crossings
- * near the position, and the credit line of the register they come from (HTML; empty when the answer credits none).
- */
-export type PlaceOutside = { readonly place: string; readonly metres: number; readonly crossings?: readonly BorderCrossing[]; readonly credit?: string };
-
-/**
- * #1070 (0.11.7's `outsideHtml`): the honest line over a border position's cards ("Außerhalb Deutschlands — nächster
- * deutscher Ort: Kehl, 4 km") and the nearest motorway border crossings, each linking its motorway page, under the
- * credit of the location code list they come from.
- */
-export function outsideHtml(lang: Lang, o: PlaceOutside): string {
-  const lead = `<p class="place__outside-lead"><strong>${esc(t(lang, "place.outsideLead", { place: "\u0000", d: distanceText(lang, o.metres) })).replace("\u0000", () => nameHtml(o.place))}</strong></p>`;
-  const crossings = o.crossings ?? [];
-  if (crossings.length === 0) return `<div class="place__outside">${lead}</div>`;
-  const items = crossings
-    .map((c) => `<li><a href="${esc(motorwayPath(lang, c.road))}" translate="no">${esc(c.road)}</a>${c.name === "" ? "" : ` · <span translate="no">${esc(c.name)}</span>`} · ${esc(distanceText(lang, c.metres))}</li>`)
-    .join("");
-  const foot = o.credit === undefined || o.credit === "" ? "" : `<footer class="place__outside-src">${o.credit}</footer>`;
-  return `<div class="place__outside">${lead}<p class="place__outside-cross">${esc(t(lang, "place.outsideCrossings"))}</p><ul class="place__outside-list">${items}</ul>${foot}</div>`;
-}
-
-/**
- * The whole set in the digest's root (`<section class="place" id="place-cards">`, the shape the place page and the
- * around block of an object page embed): the heading, the Ampel, then each card in the main app's order.
- */
-export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions): string {
-  const c = BLOCKS_COPY[lang].place;
-  // the main app's two headings: a place's own cards ("Für Köln"), or the cards near a point ("In der Nähe von A2 …")
-  const heading = esc(fill(o.slug === null ? c.headingNear : c.heading, { place: "\u0000" })).replace("\u0000", () => nameHtml(o.label));
-  const page = o.slug ?? o.pageSlug ?? null;
-  const share = page === null ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, page))}">${esc(c.pageLink)}</a></p>`;
-  // #1088 AC 3: each card's head names the place it was read for (on a point's cards, the Gemeinde's page links it)
-  const chipHref = o.slug !== null ? "#place" : o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
-  // 0.11.7 paged a Gemeinde's own cards, first rows open (#1176); a point's cards stood whole (`cardList`)
-  const fold = o.slug !== null;
-  const cards: Record<PlaceCardId, () => string> = {
-    warnings: () => warningsCard(lang, reads.weather, o.now, fold),
-    stations: () => stationsCard(lang, reads.stops, reads.coaches, o.now, o.stations, o.ownStation ?? null, placePunctualityOf(reads.punctKreis, reads.punctLand), fold, o.slug),
-    fuel: () => (o.fuel === undefined ? fuelFrame(lang) : o.fuel === "" ? "" : cardHtml(lang, "fuel", c.title.fuel, o.fuel)),
-    parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby, reads.at ?? null, reads.bays ?? null, fold, o.slug),
-    // a point's rows are not its Gemeinde's: only a place's own cards link their rows to its German page
-    roads: () => roadsCard(lang, reads.roads, cityTrafficHtml(lang, reads.cityTraffic, o.now) + roadContextHtml(lang, reads.roadContext, o.now), o.now, o.slug, reads.at ?? null, fold),
-    motorways: () => motorwaysCard(lang, reads.nearby, o.now, reads.roads, o.slug, fold),
-    lorry: () => parkingCard(lang, "lorry", reads.lorry, PLACE_RINGS_M.lorry, o.now, null, reads.at ?? null, null, fold),
-    charging: () => chargingCard(lang, reads.charging, o.now, o.ownCharging ?? null, o.chargingFilter, fold),
-    groceries: () => needCard(lang, "groceries", reads.nearby, o.now, fold),
-    health: () => needCard(lang, "health", reads.nearby, o.now, fold),
-    money: () => needCard(lang, "money", reads.nearby, o.now, fold),
-    food: () => needCard(lang, "food", reads.nearby, o.now, fold),
-    lodging: () => needCard(lang, "lodging", reads.nearby, o.now, fold),
-    garage: () => needCard(lang, "garage", reads.nearby, o.now, fold),
-    police: () => needCard(lang, "police", reads.nearby, o.now, fold),
-    toilets: () => needCard(lang, "toilets", reads.nearby, o.now, fold),
-    neighbours: () => (reads.neighbours === undefined ? "" : neighboursCard(lang, reads.neighbours, o.now, fold)),
-    speed: () => speedCard(lang, reads.speed, reads.speedTown, o.now, fold),
-  };
-  const ampel = placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now, reads.at ?? null, placeMapMarks(lang, reads, o));
-  const open = o.open ?? CARDS_OPEN;
-  const reason = firstReason(lang, reads.roads, reads.weather, o.now);
-  let shown = 0;
-  const jumps: { id: PlaceCardId; title: string; html: string }[] = [];
-  const bodies = PLACE_CARD_ORDER.map((id) => {
-    const html = withFresh(withPlaceChip(lang, id, cards[id](), o.label, chipHref, id !== "speed" || !listsStreets(reads, o.now)), cardFreshHtml(lang, id, reads, o.now)).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label));
-    if (!html.startsWith("<article")) return html;
-    jumps.push({ id, title: c.title[id], html });
-    shown += 1;
-    if (shown <= open) return html;
-    // the card's data stands outside its fold when it asks for attention, the Ampel links a reason to it, it carries a
-    // badge (a line's, a stop's), or its count stands in the first block's jump links (FS4)
-    const outside = html.startsWith(`<article class="pcard pcard--attention"`) || ampel.includes(`href="#pcard-${id}"`) || BADGE_CLASS.test(html) || (o.slug !== null && (rowsCountOf(html) ?? 0) > 0);
-    return foldCard(lang, id, c.title[id], html, outside);
-  }).filter((x) => x !== "");
-  // the stops with their departure boards take the full width, and so does the card before them (`site.css`,
-  // `.pcard__board`); in three columns the speed cameras' card does too
-  const board = (i: number): boolean => bodies[i]?.includes("pcard__board") ?? false;
-  const body = packed(bodies, (i, columns) => board(i) || board(i + 1) || (columns === 3 && bodies[i]!.includes(' id="pcard-speed"')));
-  return (
-    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reason?.text, reads.roads, jumps, o.now, reads.at ?? null, reason?.credits)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
-    ampel +
-    (body === "" ? "" : `<div class="place__cards">${body}</div>`) +
-    placeZoneHtml(lang, reads, o) +
-    quietHtml(lang, reads.weather, o.now) +
-    `</section>`
-  );
-}
-
-/**
- * The set's frame when its cards are read in the browser (`lib/place-cards-later.ts`): the heading and the page link a
- * render of the cards carries, then each card of the order with its head (icon, title, the place and radius chip) and
- * no data — the error sentence a page without script keeps, and the loading one the page's script shows while it asks
- * the cards (`ask`, the fragment's address, on the section). Nothing is read for it; the neighbouring towns, a place's
- * own card, are none of an object's area.
- */
-export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label: string; readonly pageSlug?: string }): string {
-  const c = BLOCKS_COPY[lang].place;
-  const heading = esc(fill(c.headingNear, { place: "\u0000" })).replace("\u0000", () => nameHtml(o.label));
-  const share = o.pageSlug === undefined ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, o.pageSlug))}">${esc(c.pageLink)}</a></p>`;
-  const chipHref = o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
-  const later = `<p class="pcard__note pcard__laterjs">${esc(c.laterNoScript)}</p><p class="pcard__note pcard__laterloading" hidden>${esc(t(lang, "tile.loading"))}</p><p class="pcard__note pcard__latererror" hidden>${esc(t(lang, "tile.errorNote"))}</p>`;
-  const body = PLACE_CARD_ORDER.filter((id) => id !== "neighbours")
-    .map((id) => withPlaceChip(lang, id, cardHtml(lang, id, c.title[id], later).replace(ASK_SLOT, ""), o.label, chipHref))
-    .join("");
-  return `<section class="place place--later" id="place-cards" aria-labelledby="place-title" data-vf-cards="${esc(ask)}"><h2 class="place__title" id="place-title">${heading}</h2>${share}<div class="place__cards">${body}</div></section>`;
-}
-
 /** A family the place map may draw a mark of (R1, R2, R5): never OpenStreetMap's or a register the ruling keeps off the map, never a share-alike database's. */
 function drawable(r: BlockRead, family: string | null): family is string {
   if (family === null || family === "" || /^osm|^tuc_|^lorry_(sevas|ivm)/u.test(family)) return false;
@@ -2351,207 +1556,130 @@ function drawable(r: BlockRead, family: string | null): family is string {
 /** The static timetable's family: a stop's position on the map is its (CC BY 4.0); no delay colours it (R2, M6). */
 const TIMETABLE_FAMILY = "delfi_static";
 
-/**
- * Every mark the place map may draw (prod 0.11.7's `placeMapMarks`, M35), before its cap: the road rows of the roads
- * card and Autobahn GmbH's of the motorways card, the parking and lorry sites, the chargers and the stops the cards
- * list, each under the anchor its card gave it. Only rows the cards show (R4), only those `drawable` (R1, R2, R5), and
- * never a reading the terms withhold (`termsRequired`). A site, a charger and a stop are drawn in their presence only.
- */
-function placeMapMarks(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions): readonly PlaceMapMark[] {
-  const c = BLOCKS_COPY[lang].place;
-  const out: PlaceMapMark[] = [];
-  const titled = (word: string, name: string | null): string => (name === null || name.trim() === "" ? esc(word) : `${esc(word)} · ${svgNameHtml(name)}`);
-  const roads = reads.roads;
-  const split = roadRowsOf(roads, reads.at ?? null);
-  if (roads !== null && split !== null) {
-    for (const [card, rows] of [["roads", split.listed], ["motorways", split.motorways]] as const) {
-      for (const x of rows) {
-        const m = roadMark(lang, x.s, x.anchor, card, roads, o.now);
-        if (m !== null) out.push(m);
-      }
-    }
-  }
-  for (const id of ["parking", "lorry"] as const) {
-    const r = id === "parking" ? reads.parking : reads.lorry;
-    if (r === null || !Array.isArray(r.data)) continue;
-    const rows = parkingRowsOf(id, r, id === "parking" ? reads.nearby : null).shown?.rows ?? [];
-    rows.forEach((x, k) => {
+// ---------------------------------------------------------------- the cards of the register (`features/place/register.ts`)
+
+/** A mark of one row on the place's map (only rows the card shows, R4; only a `drawable` family): under the row's anchor, titled with its name after the card's title. */
+function rowMark(c: CardContext, card: keyof (typeof BLOCKS_COPY)["de"]["place"]["title"], kind: PlaceMapMark["kind"], k: number, name: string | null, at: Point, family: string, read: BlockRead): PlaceMapMark {
+  const word = BLOCKS_COPY[c.lang].place.title[card];
+  const titleHtml = name === null || name.trim() === "" ? esc(word) : `${esc(word)} · ${svgNameHtml(name)}`;
+  return { kind, card, state: "neutral", at, anchor: `${card}-r${String(k)}`, titleHtml, word, family, read };
+}
+/** The marks of road rows a card shows (prod 0.11.7's M35), each under its row's anchor. */
+const roadMarks = (card: "roads" | "motorways", rows: readonly RoadRow[], read: BlockRead | null, c: CardContext): readonly PlaceMapMark[] => (read === null ? [] : rows.flatMap((x) => roadMark(c.lang, x.s, x.anchor, card, read, c.now) ?? []));
+/** The marks of a parking card's sites: never a reading the terms withhold (`termsRequired`), only a site's presence. */
+function parkingMarks(id: "parking" | "lorry", r: BlockRead | null, nearby: BlockRead | null, c: CardContext): readonly PlaceMapMark[] {
+  if (r === null || !Array.isArray(r.data)) return [];
+  return (parkingRowsOf(id, r, nearby).shown?.rows ?? []).flatMap((x, k) => {
+    const at = pointAt(x);
+    const family = str(x["sourceFamily"]);
+    return at === null || x["termsRequired"] === true || !drawable(r, family) ? [] : [rowMark(c, id, "parking", k, str(x["name"]), at, family, r)];
+  });
+}
+function chargingMarks(r: BlockRead | null, c: CardContext): readonly PlaceMapMark[] {
+  if (r === null || !Array.isArray(r.data)) return [];
+  const kept = withinRing(withoutOwnSite(r.data.filter(isObj), c.ownCharging ?? null), PLACE_SHOWN)?.rows ?? [];
+  return chargingItems(c.lang, kept, c.now).order.flatMap((x, k) => {
+    const at = pointAt(x);
+    const family = str(x["sourceFamily"]);
+    return at === null || !drawable(r, family) ? [] : [rowMark(c, "charging", "charging", k, str(x["name"]) ?? str(x["operator"]), at, family, r)];
+  });
+}
+function stopMarks(r: BlockRead | null, c: CardContext): readonly PlaceMapMark[] {
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"]) || !drawable(r, TIMETABLE_FAMILY) || !r.meta.attribution.some((a) => a.family === TIMETABLE_FAMILY)) return [];
+  return r.data["stops"]
+    .filter(isObj)
+    .filter((x) => (num(x["distanceM"]) ?? Infinity) <= PLACE_RINGS_M.stops)
+    .flatMap((x, k) => {
       const at = pointAt(x);
-      const family = str(x["sourceFamily"]);
-      if (at === null || x["termsRequired"] === true || !drawable(r, family)) return;
-      out.push({ kind: "parking", card: id, state: "neutral", at, anchor: `${id}-r${String(k)}`, titleHtml: titled(c.title[id], str(x["name"])), word: c.title[id], family, read: r });
+      return at === null ? [] : [rowMark(c, "stations", "station", k, str(x["name"]), at, TIMETABLE_FAMILY, r)];
     });
-  }
-  const ch = reads.charging;
-  if (ch !== null && Array.isArray(ch.data)) {
-    const kept = withinRing(withoutOwnSite(ch.data.filter(isObj), o.ownCharging ?? null), PLACE_SHOWN)?.rows ?? [];
-    chargingItems(lang, kept, o.now).order.forEach((x, k) => {
-      const at = pointAt(x);
-      const family = str(x["sourceFamily"]);
-      if (at === null || !drawable(ch, family)) return;
-      out.push({ kind: "charging", card: "charging", state: "neutral", at, anchor: `charging-r${String(k)}`, titleHtml: titled(c.title.charging, str(x["name"]) ?? str(x["operator"])), word: c.title.charging, family, read: ch });
-    });
-  }
-  const st = reads.stops;
-  if (st !== null && isObj(st.data) && Array.isArray(st.data["stops"]) && drawable(st, TIMETABLE_FAMILY) && st.meta.attribution.some((a) => a.family === TIMETABLE_FAMILY)) {
-    st.data["stops"]
-      .filter(isObj)
-      .filter((x) => (num(x["distanceM"]) ?? Infinity) <= PLACE_RINGS_M.stops)
-      .forEach((x, k) => {
-        const at = pointAt(x);
-        if (at === null) return;
-        out.push({ kind: "station", card: "stations", state: "neutral", at, anchor: `stations-r${String(k)}`, titleHtml: titled(c.title.stations, str(x["name"])), word: c.title.stations, family: TIMETABLE_FAMILY, read: st });
-      });
-  }
-  return out;
 }
 
-/** The radius a card answers from, for its chip (a card read in a ring of its own); null: no ring is named. */
-const CHIP_RING_M: Partial<Record<PlaceCardId, number>> = { roads: PLACE_RINGS_M.roads, stations: PLACE_RINGS_M.stops, parking: PLACE_RINGS_M.parking, lorry: PLACE_RINGS_M.lorry, charging: PLACE_RINGS_M.charging, speed: PLACE_RINGS_M.speed };
+export const WARNINGS = placeCard({
+  ...cardWords("warnings"),
+  ...watchWords("warnings"),
+  icon: "⛈",
+  refresh: "states",
+  asks: ["weather"],
+  view: ({ weather }, c) => warningsCard(c.lang, weather, c.now, c.fold),
+  fresh: ({ weather }, c) => ageOf(weather, c, warningsFreshHtml),
+});
+export const STATIONS = placeCard({
+  ...cardWords("stations"),
+  ...watchWords("stations"),
+  icon: "🚆",
+  refresh: "departures",
+  asks: ["stops", "coaches", "punctKreis", "punctLand"],
+  view: (reads, c) => stationsCard(c.lang, reads.stops, reads.coaches, c.now, c.stations, c.ownStation ?? null, placePunctualityOf(reads.punctKreis, reads.punctLand), c.fold, c.slug),
+  fresh: ({ stops }, c) => ageOf(stops, c),
+  ringM: PLACE_RINGS_M.stops,
+  map: { rank: 6, marks: ({ stops }, c) => stopMarks(stops, c) },
+  uncounted: true,
+});
 
-/**
- * #1088 AC 3 (the main app's `placeChip`): the chip in a card's head, the place the card was computed for and, where the
- * card answers from a ring, its radius ("Köln · 5 km"), so a card seen alone still says what it is for. It links the
- * place headline on a place's cards, the Gemeinde's page on a point's, and is plain text with no page to name.
- * `ringed` false: the card holds rows of no known distance, so no radius is named.
- */
-export function placeChipHtml(lang: Lang, id: PlaceCardId, at: string, href: string | null, ringed = true): string {
-  const ring = ringed ? CHIP_RING_M[id] : undefined;
-  const inner = `<span class="pcard__atname" translate="no">${esc(at)}</span>${ring === undefined ? "" : ` · ${esc(distanceText(lang, ring))}`}`;
-  return href === null ? `<span class="pcard__at">${inner}</span>` : `<a class="pcard__at" href="${esc(href)}">${inner}</a>`;
-}
+export const PARKING = placeCard({
+  ...cardWords("parking"),
+  icon: "🅿",
+  refresh: "states",
+  asks: ["parking", "nearby", "bays"],
+  view: (reads, c) => parkingCard(c.lang, "parking", reads.parking, PLACE_RINGS_M.parking, c.now, reads.nearby, reads.at ?? null, reads.bays ?? null, c.fold, c.slug),
+  fresh: ({ parking }, c) => ageOf(parking, c),
+  ringM: PLACE_RINGS_M.parking,
+  map: { rank: 3, marks: ({ parking, nearby }, c) => parkingMarks("parking", parking, nearby, c) },
+});
+export const LORRY = placeCard({
+  ...cardWords("lorry"),
+  icon: "🚛",
+  refresh: "byHand",
+  asks: ["lorry"],
+  view: ({ lorry, at }, c) => parkingCard(c.lang, "lorry", lorry, PLACE_RINGS_M.lorry, c.now, null, at ?? null, null, c.fold),
+  fresh: ({ lorry }, c) => ageOf(lorry, c),
+  ringM: PLACE_RINGS_M.lorry,
+  map: { rank: 4, marks: ({ lorry }, c) => parkingMarks("lorry", lorry, null, c) },
+});
+export const ROADS = placeCard({
+  ...cardWords("roads"),
+  ...watchWords("roads"),
+  icon: "🚧",
+  refresh: "roads",
+  asks: ["roads", "cityTraffic", "roadContext"],
+  // a point's rows are not its Gemeinde's: only a place's own cards link their rows to its German page
+  view: (reads, c) => roadsCard(c.lang, reads.roads, cityTrafficHtml(c.lang, reads.cityTraffic, c.now) + roadContextHtml(c.lang, reads.roadContext, c.now), c.now, c.slug, reads.at ?? null, c.fold),
+  fresh: ({ roads }, c) => ageOf(roads, c),
+  ringM: PLACE_RINGS_M.roads,
+  map: { rank: 1, marks: ({ roads, at }, c) => roadMarks("roads", roadRowsOf(roads, at ?? null)?.listed ?? [], roads, c) },
+});
+export const MOTORWAYS = placeCard({
+  ...cardWords("motorways"),
+  ...watchWords("motorways"),
+  icon: "🛣",
+  refresh: "roads",
+  asks: ["nearby", "roads"],
+  view: ({ nearby, roads }, c) => motorwaysCard(c.lang, nearby, c.now, roads, c.slug, c.fold),
+  fresh: ({ nearby }, c) => ageOf(nearby, c),
+  map: { rank: 2, marks: ({ roads, at }, c) => roadMarks("motorways", roadRowsOf(roads, at ?? null)?.motorways ?? [], roads, c) },
+});
+export const CHARGING = placeCard({
+  ...cardWords("charging"),
+  ...watchWords("charging"),
+  icon: "🔌",
+  refresh: "states",
+  asks: ["charging"],
+  view: ({ charging }, c) => chargingCard(c.lang, charging, c.now, c.ownCharging ?? null, c.chargingFilter, c.fold),
+  fresh: ({ charging }, c) => ageOf(charging, c),
+  ringM: PLACE_RINGS_M.charging,
+  map: { rank: 5, marks: ({ charging }, c) => chargingMarks(charging, c) },
+});
 
-/**
- * owner 2026-10-27 (the digest's place-tiles `card()`): the freshness sign in a card's head — the Stand of the read it
- * shows, live or stale, with the empty age the page's script writes; the fuel card's prices are read when a person asks,
- * so its sign says so instead of a clock. Reference data no polled feed reads (OpenStreetMap's everyday needs, the
- * gazetteer's neighbours) carries none, nor a card whose read failed (it says so itself).
- */
-function cardFreshHtml(lang: Lang, id: PlaceCardId, reads: PlaceCardReads, now: Date): string {
-  if (id === "fuel") return `<span class="fresh fresh--live"><span class="fresh__w">${esc(BLOCKS_COPY[lang].mw.panels.onAsk)}</span></span>`;
-  const read: Partial<Record<PlaceCardId, BlockRead | null | undefined>> = {
-    warnings: reads.weather,
-    stations: reads.stops,
-    parking: reads.parking,
-    roads: reads.roads,
-    motorways: reads.nearby,
-    lorry: reads.lorry,
-    charging: reads.charging,
-    speed: reads.speed,
-  };
-  const r = read[id];
-  // a kept answer past its life says so in the card's body (`staleHtml`), once
-  return r === null || r === undefined || r.stale ? "" : id === "warnings" ? warningsFreshHtml(lang, r, now) : freshHtml(lang, r, now);
-}
-
-/** A card with its sign at the end of its head, after the chip; "" stays "". */
-function withFresh(html: string, fresh: string): string {
-  const end = html.indexOf("</header>");
-  if (fresh === "" || !html.startsWith("<article") || end < 0) return html;
-  return html.slice(0, end) + fresh + html.slice(end);
-}
-
-/** A card with its chip at the end of its head; "" stays "". */
-function withPlaceChip(lang: Lang, id: PlaceCardId, html: string, at: string, href: string | null, ringed = true): string {
-  const end = html.indexOf("</header>");
-  if (!html.startsWith("<article") || end < 0) return html;
-  return html.slice(0, end) + placeChipHtml(lang, id, at, href, ringed) + html.slice(end);
-}
-
-/**
- * The zone block of a set (none when the zone was not asked): a place's page asks it of the place's centre, under the
- * place's name; a point's area of the point, under its Gemeinde's name.
- */
-function placeZoneHtml(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions): string {
-  if (reads.zone === undefined) return "";
-  const centre = o.slug !== null;
-  const town = centre ? o.label : (o.town ?? null);
-  return zoneHtml(lang, reads.zone, town, centre);
-}
-
-/** The newest instant of the reads (the page is written at it), or `fallback` when none answered. */
-export function placeCardsNow(reads: PlaceCardReads, fallback: Date): Date {
-  const all = blockReads(reads).filter((x): x is BlockRead => x !== null && x !== undefined);
-  return all.length === 0 ? fallback : new Date(Math.max(...all.map((x) => atOf(x).getTime())));
-}
-
-/** The Gemeinde a point's cards resolve to: its name, its place page's slug and its official key when named (`gemeindeOf`). */
-export type PointGemeinde = { readonly label: string; readonly slug: string; readonly ags?: string };
-
-/**
- * The cards around a point as an object page's area (a station's, a charging site's, an exit's, a picked postcode's):
- * every card read at `at`, rendered under `label`; the area's error when no read answered at all (nothing to show, no
- * credit). Today's cards of a point (today's site's `pt:` cards) also carry the neighbouring towns and the
- * low-emission zone: both are asked once the point's Gemeinde is known — the towns around that Gemeinde, the zone at
- * the point with the curated entry of that Gemeinde — beside the cards' own reads.
- */
-export async function placeCardsArea(
-  cache: ApiCache,
-  lang: Lang,
-  at: string,
-  label: string,
-  o: {
-    readonly timeoutMs?: number;
-    readonly now?: Date;
-    readonly fuel?: string | Promise<string>;
-    readonly place?: Promise<PointGemeinde | null> | PointGemeinde | null;
-    readonly ownCharging?: OwnSite;
-    /** #1084: a station's own page (its slug), marked in the stations card. */
-    readonly ownStation?: string;
-    /** The cards already read by the caller (the charging page's bundled read, `readPlaceCardsBundle`): nothing is read here. */
-    readonly reads?: PlaceCardReads | Promise<PlaceCardReads>;
-    /** How many cards stand open before the rest fold (`PlaceCardsOptions.open`). */
-    readonly open?: number;
-    /** #1070: the position lay outside Germany; its nearest German town (`PlaceCardsOptions.outside`). */
-    readonly outside?: PlaceOutside;
-    /** #1081: the charging filter the page's address names (a station's page): the charging card's bar and choice. */
-    readonly chargingFilter?: ChargingFilter;
-    /**
-     * #1166: where the caller's one deadline for these cards ends (epoch ms): every read here gets what is left of it,
-     * never a fresh `timeoutMs` of its own after the caller's earlier reads. Absent, each read has `timeoutMs`.
-     */
-    readonly endsAt?: number;
-    /** The point's own card reads (`readPlaceCards` at `at`), already asked by the caller beside its earlier reads. */
-    readonly cardReads?: Promise<PlaceCardReads>;
-    /**
-     * A place page's cards (a point's `pt:` page): the stations card's region lead and the rows by street of the
-     * municipality's speed-check list (`readTownSpeed`) are read too, by the Gemeinde's key,
-     * as on the place page by its slug. An object page's area (a station's, a charging site's, an exit's) reads none.
-     */
-    readonly regionLead?: boolean;
-  } = {},
-): Promise<ObjectArea> {
-  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
-  const left = (): { readonly timeoutMs?: number } => (o.endsAt === undefined ? t : { timeoutMs: Math.max(1, o.endsAt - Date.now()) });
-  // the point's Gemeinde beside the cards' reads: the link by which the page's script reads the fuel card's prices, the
-  // place whose neighbouring towns are listed and whose zone entry is read. `place`: the caller's own `describeLocation`
-  // read of the same point (a station's, a charging site's), so the point is described once per page, or null for none;
-  // else read here (a page's own point is kept, `SITE_CACHE_RULES`).
-  const place: Promise<PointGemeinde | null> = Promise.resolve(o.place === undefined ? gemeindeOfPoint(cache, lang, at, { ...t, nearest: true }) : o.place);
-  const singleReads = async (): Promise<PlaceCardReads> => {
-    // the Gemeinde's own cards are asked once it is named, with what is left of the deadline then
-    const aroundPoint = place.then((g) => {
-      const l = left();
-      // a place page's stations card's region lead (its Kreis and its Land) beside them, within the same deadline
-      return Promise.all([g === null ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: g.slug }, l), readBlock(cache, lang, ZONE_PATH, zoneQuery(at, g?.label ?? null), l), o.regionLead === true ? readPlacePunctuality(cache, lang, g?.ags, l) : Promise.resolve(undefined), o.regionLead === true ? readTownSpeed(cache, lang, speedCellAt(at), g?.ags, l) : Promise.resolve(undefined)]);
-    });
-    const [cardReads, [neighbours, zone, punct, speedTown]] = await Promise.all([o.cardReads ?? readPlaceCards(cache, lang, at, left()), aroundPoint]);
-    return { ...cardReads, ...(neighbours === undefined ? {} : { neighbours }), zone, ...(punct ?? {}), ...(speedTown === undefined ? {} : { speedTown }) };
-  };
-  const evReads = o.chargingFilter === undefined ? Promise.resolve(null) : placeChargingReads(cache, lang, at, o.chargingFilter, left());
-  const [reads, fuel, g, ev] = await Promise.all([
-    o.reads ?? singleReads(),
-    o.fuel,
-    place,
-    evReads,
-  ]);
-  // no card answered inside the deadline (a 5xx, a refusal, the deadline): the loading state, asked again by the page
-  if (blockReads(reads).every((x) => x === null || x === undefined)) return { kind: "loading", html: areaLoading(lang) };
-  // a read another page runs (joined) may end after this deadline: the stops are then named, not linked
-  const links = stationLinksOf(cache, reads.stops, left().timeoutMs);
-  const stations = await (o.endsAt === undefined ? links : withDeadline(links, Math.max(1, o.endsAt - Date.now()), null));
-  return {
-    kind: "ok",
-    html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(o.chargingFilter === undefined ? {} : { chargingFilter: placeChargingFilter(o.chargingFilter, reads.charging, ev) }), ...(o.open === undefined ? {} : { open: o.open }), ...(o.outside === undefined ? {} : { outside: o.outside }), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }), ...(o.ownStation === undefined ? {} : { ownStation: o.ownStation }) }),
-  };
-}
+export const SPEED = placeCard({
+  ...cardWords("speed"),
+  icon: "📷",
+  refresh: "byHand",
+  unpaged: true,
+  asks: ["speed", "speedTown"],
+  view: ({ speed, speedTown }, c) => speedCard(c.lang, speed, speedTown, c.now, c.fold),
+  fresh: ({ speed }, c) => ageOf(speed, c),
+  ringM: PLACE_RINGS_M.speed,
+  unringed: (reads, c) => listsStreets(reads, c.now),
+  wideInThree: true,
+});

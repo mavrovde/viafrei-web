@@ -14,7 +14,7 @@ import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { MESSAGE_FOLD_CHARS, messageAnchor, messageTextHtml, translatedNoteHtml, type Situation } from "../src/blocks/entry.js";
 import { OPUS_MT_CREDIT, type MessageTranslation } from "../src/shared/translation.js";
-import { ROAD_PLACE_MAX, placeParam } from "../src/blocks/place-cards.js";
+import { ROAD_PLACE_MAX, placeParam } from "../src/features/place/reads.js";
 import { slugCardsFromApi } from "../src/lib/place-api.js";
 import { API_BASE, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 

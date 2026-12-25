@@ -27,7 +27,7 @@ import { creditTextOf } from "../site/summary-credit.js";
 import type { ApiCache } from "../api/cache.js";
 import { atOf, creditedFamilies, oldWarningsOf, readBlock, type BlockRead } from "../blocks/common.js";
 import { standOf } from "../home/germany-now.js";
-import { placeParam, type PlaceCardReads } from "../blocks/place-cards.js";
+import { placeParam, type PlaceCardReads } from "../features/place/reads.js";
 import { BUILT_CREDITS, sourceCredits, type SourceCredit } from "../site/source-list.js";
 import type { Lang } from "../site/pages.js";
 import { answerHtml } from "./answer-html.js";

@@ -1521,6 +1521,7 @@
     "badgeAttention": "Pozor",
     "city": {
       "readOn": "popis pročitan {t}",
+      "stated": "datum izdavača: {t}",
       "traffic": {
         "title": "Stanje prometa u blizini",
         "head": "Izmjereno stanje prometa u krugu od {km} km",

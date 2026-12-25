@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CARD_REFRESH_HEADERS, REFRESH_JS, cardEtagOf, cardRefreshRoute, cardRefreshScript, carriesRefresh, validatorOf } from "../src/lib/card-refresh.js";
-import { articleOf, PLACE_REFRESH_SECONDS, STATION_REFRESH_SECONDS, withRefreshHooks } from "../src/lib/card-hooks.js";
+import { articleOf, placeRefreshSeconds, STATION_REFRESH_SECONDS, withRefreshHooks } from "../src/lib/card-hooks.js";
 import { slugCardsFromApi } from "../src/lib/place-api.js";
 import { createApiCache } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";
@@ -101,7 +101,7 @@ describe("#939, row #13: the card route re-reads viafrei-api", () => {
 
 describe("#939: the refresh script", () => {
   it("A2: holds no cadence of its own — no value of the cadence table is written in it", () => {
-    const values = new Set([...Object.values(PLACE_REFRESH_SECONDS), ...Object.values(STATION_REFRESH_SECONDS)].filter((x): x is number => x !== null));
+    const values = new Set([...Object.values(placeRefreshSeconds()), ...Object.values(STATION_REFRESH_SECONDS)].filter((x): x is number => x !== null));
     expect(values.size).toBeGreaterThan(0);
     for (const v of values) {
       expect(REFRESH_JS, String(v)).not.toMatch(new RegExp(`\\b${String(v)}\\b`));

@@ -54,6 +54,26 @@ npm test
 The page dates of the sitemaps (`packages/web/src/generated/lastmod.json`) are regenerated only at
 a release; leave that file out of ordinary changes (see [RELEASING](RELEASING.md#the-lastmod-map-at-the-cut)).
 
+### A new card on a place's page
+
+1. Write the card as a module in `packages/web/src/features/place/`: `placeCard({ ... })` from `card.ts`; `neighbours.ts`
+   is a short example. It names the reads it asks for and turns them into what it shows: its rows, its "none" sentence or
+   its error, and its credits. It also says how its reader refreshes it.
+2. Put its title and its question into the language files (`place.title`, `place.ask.q`).
+3. Register it: its name in `names.ts`, where it stands in the topic filter, and the card in `register.ts`, where it
+   stands on the page. The usage events are a browser's script and know the name alone, so the names are a file of their
+   own; `test/place-card-contract.test.ts` fails while one of the two is missing.
+
+Everything else follows: the page, its frames, its jump links, its map, the reads made for it, its refresh in place, its
+further rows without a script, the topic filter and the usage events. A card whose own code throws shows its error and is
+logged (`place_card_failed`); the others stand.
+
+One recorded file grows with the card on purpose: `test/__golden__/place-cards-13.tsv`, the texts of all cards. Write it
+anew with `npx vitest run packages/web/test/place-cards-13.test.ts -u` and read the difference: only the new card's lines.
+
+A read no card asks for yet is one key of `PlaceCardReads` and one row of `SOURCES` in `reads.ts`, which says how it is
+asked by itself and which part of the one request carries it. The compiler asks for the row.
+
 ## Tests
 
 - `npm test`: the unit tests of both packages.

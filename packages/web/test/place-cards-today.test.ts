@@ -9,7 +9,10 @@ import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { BAY_RADIUS_M, BAY_ROWS, PLACE_SHOWN, PR_FAMILY, ROAD_WEATHER_HOURS, readPlaceCards, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import { BAY_RADIUS_M, BAY_ROWS, PLACE_SHOWN, PR_FAMILY } from "../src/features/place/rules.js";
+import { ROAD_WEATHER_HOURS } from "../src/blocks/place-cards.js";
+import { readPlaceCards, type PlaceCardReads } from "../src/features/place/reads.js";
 import { sameParkingName } from "../src/lib/parking-names.js";
 import { coachParkingFactsOf, parkingTimesOf, streetParkingFactsOf } from "../src/lib/parking-context.js";
 import { metaOf } from "../src/home/germany-now.js";
@@ -289,7 +292,12 @@ describe("the disabled-badge bays: today's block of the city parking card", () =
     expect(done).toContain('href="/de/place/koeln#pcard-parking"');
     expect(done).not.toContain("Opus-MT");
     expect(all(said({}), ".pcard__live q").map((q) => [q.attrs["lang"], text(q)])).toEqual([["de", "Mo-Fr 8-18 Uhr"]]);
-    expect(said({ reservedWhen: "<b>Mo-Fr</b>" })).toContain("&lt;b&gt;Mo-Fr");
+    const own = { reservedWhen: "<b>Mo-Fr</b>" };
+    const german = cardIn(pageOf({ parking: read("listParkingOptions", []), bays: bays([bay({ sensor: false, spaces: 2, ...own })], { staticSites: 1, staticSpaces: 2 }) }), "parking");
+    for (const html of [said(own), german]) {
+      expect(html).toContain("&lt;b&gt;Mo-Fr&lt;/b&gt;");
+      expect(all(html, ".pcard__live b")).toEqual([]);
+    }
     expect(said({})).not.toContain(BLOCKS_COPY.en.entries.translatedNote);
   });
 

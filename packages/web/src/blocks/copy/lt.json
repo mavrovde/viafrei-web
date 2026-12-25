@@ -1558,6 +1558,7 @@
     "badgeAttention": "Dėmesio",
     "city": {
       "readOn": "sąrašas nuskaitytas {t}",
+      "stated": "leidėjo data: {t}",
       "traffic": {
         "title": "Eismo būklė netoliese",
         "head": "Išmatuota eismo būklė {km} km spinduliu",

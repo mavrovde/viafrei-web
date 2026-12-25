@@ -12,7 +12,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { startApiStandIn, type StandInSpot } from "./api-stand-in.js";
 import { CELL_DEG } from "../src/location/ladder.js";
-import { LORRY_CELL_DEG, SPEED_CELL_DEG } from "../src/blocks/place-cards.js";
+import { LORRY_CELL_DEG } from "../src/features/place/lorry-read.js";
+import { SPEED_CELL_DEG } from "../src/features/place/speed-read.js";
 
 const PORT = 8911;
 const BASE = `http://127.0.0.1:${String(PORT)}`;

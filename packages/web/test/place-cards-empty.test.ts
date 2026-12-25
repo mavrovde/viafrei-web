@@ -8,8 +8,12 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
-import { PLACE_CARD_ORDER, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { exampleOf } from "./api-mock.js";
+import { placeCards } from "../src/features/place/register.js";
+
+const PLACE_CARD_ORDER = placeCards().map((card) => card.id);
 
 const NOW = new Date("2026-12-01T18:45:00Z");
 const meta = exampleOf<{ meta: BlockRead["meta"] }>("listChargingOptions").meta;

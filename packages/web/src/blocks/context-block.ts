@@ -66,29 +66,58 @@ export function ageHtml(lang: Lang, instants: readonly unknown[], now: Date): st
   return at.length === 0 ? "" : noteHtml(fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: berlinWhen(lang, new Date(Math.min(...at)), now) }));
 }
 
-/**
- * The day WE last read the rows, in words that say so ("Liste gelesen am 24. Dezember 2026"): the oldest, so no row was read
- * earlier than the line says. For an instant the API gives of our read and not of the publisher's: `publishedSeenAt` moves
- * at every read of an unchanged list, however old the list is. "" when none is stated.
- */
-export function readHtml(lang: Lang, instants: readonly unknown[]): string {
-  const at = instants.flatMap((v) => instant(v)?.getTime() ?? []);
-  return at.length === 0 ? "" : noteHtml(capital(lang, fill(BLOCKS_COPY[lang].place.city.readOn, { t: calendarDay(berlinDayOf(new Date(Math.min(...at))), lang) })));
+/** A year that stands for "no date" where a source writes one: the first and the last its system knows. */
+const PLACEHOLDER_YEAR = /^(?:000[01]|9999)-/u;
+/** A day in the calendar (`YYYY-MM-DD`) that dates something; a placeholder dates nothing. */
+const realDay = (v: unknown): string | null => (typeof v === "string" && dayOf("de", v) !== null && !PLACEHOLDER_YEAR.test(v) ? v : null);
+/** The Berlin day of an instant; null where that is no real day. */
+function realDayOf(v: unknown): string | null {
+  const at = instant(v);
+  // a year before the first is written without its era, as if it were one of ours
+  return at === null || at.getUTCFullYear() < 1 ? null : realDay(berlinDayOf(at));
 }
 
-/** The publisher's own day of an entry (`facts.data_of`, `YYYY-MM-DD`), or null where it states none. */
-export const statedDay = (x: Obj): string | null => {
-  const day = isObj(x["facts"]) ? str(x["facts"]["data_of"]) : null;
-  return dayOf("de", day) === null ? null : day;
-};
+/** The day WE last read an entry: `lastReadAt`; `publishedSeenAt`, all an older API sends, is a read of ours too, never a date of the publisher's. */
+const readDay = (x: Obj): string | null => realDayOf(x["lastReadAt"]) ?? realDayOf(x["publishedSeenAt"]);
 
-/** The date of a list, and which date it is: the publisher's ("Stand", the oldest) where every row states it, else the day we read it. */
-export function listDateHtml(lang: Lang, rows: readonly Obj[]): string {
-  // ISO days: the first in order is the oldest
-  const days = rows.flatMap((x) => statedDay(x) ?? []).sort((a, b) => Number(a > b) - Number(a < b));
-  const [oldest] = days;
-  if (oldest === undefined || days.length < rows.length) return readHtml(lang, rows.map((x) => x["publishedSeenAt"]));
-  return noteHtml(capital(lang, fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: calendarDay(oldest, lang) })));
+/**
+ * The publisher's own day of an entry in Berlin, or null where it states none: `providerUpdatedAt`, else its
+ * `facts.data_of`. A placeholder is no day, nor is one after the day we read the entry: the next of the two is asked.
+ */
+export function statedDay(x: Obj): string | null {
+  const read = readDay(x);
+  const days = [realDayOf(x["providerUpdatedAt"]), realDay(isObj(x["facts"]) ? x["facts"]["data_of"] : null)];
+  return days.find((day) => day !== null && (read === null || day <= read)) ?? null;
+}
+
+/**
+ * The day WE last read the rows ("Liste gelesen am 24. Dezember 2026"): the oldest, so no row was read earlier than the
+ * words say. "" when none is stated.
+ */
+function readText(lang: Lang, rows: readonly Obj[]): string {
+  const [first, ...rest] = rows.flatMap((x) => readDay(x) ?? []);
+  return first === undefined ? "" : fill(BLOCKS_COPY[lang].place.city.readOn, { t: calendarDay(rest.reduce((a, b) => (b < a ? b : a), first), lang) });
+}
+
+/** The dates of a list, each said for what it is. */
+type ListDates = {
+  /** The publisher's day behind one entry (escaped); "" where the list says it for all, and for an entry that states none. */
+  readonly row: (x: Obj) => string;
+  /** The line under the list: the publisher's day where every entry has the same one, and the day we read the list. */
+  readonly line: string;
+};
+/** The one place that says how old a published list is: no entry is given a date that is not its own. */
+export function listDates(lang: Lang, rows: readonly Obj[]): ListDates {
+  const said = (day: string): string => fill(BLOCKS_COPY[lang].place.city.stated, { t: calendarDay(day, lang) });
+  const days = new Set(rows.map(statedDay));
+  const [one = null] = days.size === 1 ? days : [];
+  const all = one === null ? "" : said(one);
+  const row = (x: Obj): string => {
+    const day = all === "" ? statedDay(x) : null;
+    return day === null ? "" : ` · ${esc(said(day))}`;
+  };
+  const line = joined([all, readText(lang, rows)].map((t) => capital(lang, t)));
+  return { row, line: line === "" ? "" : noteHtml(line) };
 }
 
 /**

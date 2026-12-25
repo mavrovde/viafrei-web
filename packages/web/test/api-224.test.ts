@@ -12,7 +12,9 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { phaseOf, whenText, type Situation } from "../src/blocks/entry.js";
 import { closuresOf } from "../src/blocks/news-traffic.js";
 import { whenOfRow } from "../src/blocks/motorway-first.js";
-import { renderPlaceCards, roadsSummary, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import { roadsSummary } from "../src/blocks/place-cards.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { roadContextHtml } from "../src/blocks/road-context.js";
 import { trafficCard, type StateReads } from "../src/blocks/state-page.js";
 import { renderTile } from "./gap-tiles.js";
@@ -172,7 +174,7 @@ describe("the cycle network near a place", () => {
   });
   it("says in every language of which day an old file is, once", () => {
     const old = near("cycle_path", [{ name: "Radfahrstreifen", detail: "Stand 29.04.2024", facts: { data_of: "2024-04-29" } }]);
-    for (const lang of LIVE_LANGS) expect(rows(roadContextHtml(lang, old, NOW))[0]!.match(/2024/gu), lang).toHaveLength(1);
+    for (const lang of LIVE_LANGS) expect(roadContextHtml(lang, old, NOW).match(/2024/gu), lang).toHaveLength(1);
   });
 });
 

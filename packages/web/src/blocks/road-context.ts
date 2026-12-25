@@ -15,7 +15,7 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, type BlockRead } from "./common.js";
-import { blockHtml, capital, credits, dayOf, failedBlock, headHtml, listDateHtml, noteHtml, quoteHtml, radiusText, readHtml, rowsHtml, statedDay, whereHtml, wordOf, type Obj } from "./context-block.js";
+import { blockHtml, capital, credits, dayOf, failedBlock, headHtml, listDates, noteHtml, quoteHtml, radiusText, rowsHtml, statedDay, whereHtml, wordOf, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { distanceText } from "./place-fuel.js";
 import { pageWords, showsOriginal } from "../i18n/original.js";
@@ -132,13 +132,13 @@ function titleHtml(lang: Lang, kind: Kind, x: Obj): string {
   return nameHtml(`${own}${side}`);
 }
 
-function itemRow(lang: Lang, kind: Kind, x: Obj, now: Date): string {
+function itemRow(lang: Lang, kind: Kind, x: Obj, now: Date, dated: string): string {
   const title = titleHtml(lang, kind, x);
   const rule = kind === "loading_zone" ? saidHtml(lang, BLOCKS_COPY[lang].place.said.rule, x) : "";
   const said = kind === "pedestrian_zone_access" ? saidHtml(lang, BLOCKS_COPY[lang].place.said.publisher, x) : "";
   const facts = [rule, ...factsOf(lang, kind, x, now).map((f) => esc(f)), said].filter((f) => f !== "").join("; ");
-  if (title === "") return `<li>${facts === "" ? esc(wordsOf(lang).head[kind]) : facts}${whereHtml(lang, x)}</li>`;
-  return `<li>${title}${facts === "" ? "" : ` (${facts})`}${whereHtml(lang, x)}</li>`;
+  if (title === "") return `<li>${facts === "" ? esc(wordsOf(lang).head[kind]) : facts}${dated}${whereHtml(lang, x)}</li>`;
+  return `<li>${title}${facts === "" ? "" : ` (${facts})`}${dated}${whereHtml(lang, x)}</li>`;
 }
 
 /** A list's head: how many there are and the circle they were counted in, in words; `bare` for an answer that does not state both. */
@@ -169,15 +169,14 @@ function kindNotes(lang: Lang, kind: Kind, k: Obj): readonly string[] {
 const familiesOf = (rows: readonly Obj[]): ReadonlySet<string> => new Set(rows.map((x) => String(x["sourceFamily"])));
 
 /** An entry of a kind this page has no rule for: its name, with the number of sections it stands for, and the publisher's own words. */
-function otherRow(lang: Lang, x: Obj, sections: number): string {
+function otherRow(lang: Lang, x: Obj, sections: number, dated: string): string {
   const said = [str(x["name"]), str(x["ref"])].filter((t, i, all): t is string => t !== null && (i === 0 || all[0]?.includes(t) !== true)).join(" ");
-  // the day of the source's file, where the source states it: we saw the row today, the data may be years old
-  const day = dayOf(lang, statedDay(x));
   const own = str(x["detail"]);
-  const dated = day !== null && own !== null && /^Stand \d{2}\.\d{2}\.\d{4}$/u.test(own);
-  const detail = own === null || dated ? "" : showsOriginal(lang) ? esc(own) : saidHtml(lang, "", x);
-  const asOf = day === null ? "" : esc(fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: day }));
-  return `<li>${[said === "" ? "" : `${nameHtml(said)}${sections > 1 ? ` (${figure(lang, sections)}×)` : ""}`, detail, asOf].filter((t) => t !== "").join(" · ")}${whereHtml(lang, x)}</li>`.replace("<li> · ", "<li>");
+  // a source's words that are only the date the list says are not said twice; another date is the source's own statement
+  const day = statedDay(x);
+  const dateAlone = day !== null && own === `Stand ${day.split("-").reverse().join(".")}`;
+  const detail = own === null || dateAlone ? "" : showsOriginal(lang) ? esc(own) : saidHtml(lang, "", x);
+  return `<li>${[said === "" ? "" : `${nameHtml(said)}${sections > 1 ? ` (${figure(lang, sections)}×)` : ""}`, detail].filter((t) => t !== "").join(" · ")}${dated}${whereHtml(lang, x)}</li>`.replace("<li> · ", "<li>");
 }
 
 /**
@@ -186,13 +185,19 @@ function otherRow(lang: Lang, x: Obj, sections: number): string {
  */
 const IN_SECTIONS: ReadonlySet<string> = new Set(["cycle_route"]);
 type Counted = { readonly x: Obj; readonly n: number };
+/** Two sections as one row: the nearer, with the older of their publisher's dates, and none where one of them states none. */
+function mergedSection(a: Obj, b: Obj): Obj {
+  const near = (num(b["distanceM"]) ?? Infinity) < (num(a["distanceM"]) ?? Infinity) ? b : a;
+  const older = (statedDay(b) ?? "") < (statedDay(a) ?? "") ? b : a;
+  // the date with the read it is judged by
+  return { ...near, providerUpdatedAt: older["providerUpdatedAt"], facts: older["facts"], lastReadAt: older["lastReadAt"], publishedSeenAt: older["publishedSeenAt"] };
+}
 const eachOnce = (rows: readonly Obj[]): readonly Counted[] => {
   const seen = new Map<string, Counted>();
   for (const x of rows) {
     const key = JSON.stringify([x["name"], x["ref"], x["detail"], x["sourceFamily"]]);
     const held = seen.get(key);
-    const nearer = held === undefined || (num(x["distanceM"]) ?? Infinity) < (num(held.x["distanceM"]) ?? Infinity);
-    seen.set(key, { x: nearer ? x : held.x, n: (held?.n ?? 0) + 1 });
+    seen.set(key, { x: held === undefined ? x : mergedSection(held.x, x), n: (held?.n ?? 0) + 1 });
   }
   return [...seen.values()];
 };
@@ -209,7 +214,9 @@ function otherKindHtml(lang: Lang, r: BlockRead, k: Obj, rows: readonly Obj[], n
   const total = num(k["total"]);
   const radiusM = num(k["radiusM"]);
   const text = total === null || radiusM === null ? called : esc(fill(w.otherKind, { kind: "\u0000", n: figure(lang, total), d: radiusText(lang, radiusM) })).replace("\u0000", () => called);
-  const body = `<p class="pcard__subhead" id="${esc(id)}">${text}</p>` + rowsHtml(lang, (kind !== null && IN_SECTIONS.has(kind) ? eachOnce(rows) : rows.map((x) => ({ x, n: 1 }))).map(({ x, n }) => otherRow(lang, x, n)), id) + translatedNote(lang, rows) + readHtml(lang, rows.map((x) => x["publishedSeenAt"]));
+  const shown = kind !== null && IN_SECTIONS.has(kind) ? eachOnce(rows) : rows.map((x) => ({ x, n: 1 }));
+  const dates = listDates(lang, rows);
+  const body = `<p class="pcard__subhead" id="${esc(id)}">${text}</p>` + rowsHtml(lang, shown.map(({ x, n }) => otherRow(lang, x, n, dates.row(x))), id) + translatedNote(lang, rows) + dates.line;
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 
@@ -223,7 +230,8 @@ function kindHtml(lang: Lang, r: BlockRead, k: Obj, now: Date): string {
   const own = kind as Kind;
   const id = `pcard-context-${own}`;
   const translated = own === "loading_zone" || own === "pedestrian_zone_access" ? translatedNote(lang, rows) : "";
-  const body = headHtml(id, headText(lang, wordsOf(lang).near[own], title, k)) + rowsHtml(lang, rows.map((x) => itemRow(lang, own, x, now)), id) + translated + kindNotes(lang, own, k).map(noteHtml).join("") + listDateHtml(lang, rows);
+  const dates = listDates(lang, rows);
+  const body = headHtml(id, headText(lang, wordsOf(lang).near[own], title, k)) + rowsHtml(lang, rows.map((x) => itemRow(lang, own, x, now, dates.row(x))), id) + translated + kindNotes(lang, own, k).map(noteHtml).join("") + dates.line;
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 
@@ -232,8 +240,9 @@ function camerasHtml(lang: Lang, r: BlockRead, cameras: Obj, now: Date): string 
   const rows = objs(cameras["items"]).filter((x) => credits(r, x["sourceFamily"]));
   if (rows.length === 0) return "";
   const id = "pcard-context-cameras";
-  const items = rows.map((x) => `<li>${nameHtml(str(x["label"]) ?? str(x["id"]) ?? "")}${whereHtml(lang, x)}</li>`);
-  const body = headHtml(id, headText(lang, wordsOf(lang).near.cameras, wordsOf(lang).cameras, cameras)) + rowsHtml(lang, items, id) + noteHtml(wordsOf(lang).noPicture) + listDateHtml(lang, rows);
+  const dates = listDates(lang, rows);
+  const items = rows.map((x) => `<li>${nameHtml(str(x["label"]) ?? str(x["id"]) ?? "")}${dates.row(x)}${whereHtml(lang, x)}</li>`);
+  const body = headHtml(id, headText(lang, wordsOf(lang).near.cameras, wordsOf(lang).cameras, cameras)) + rowsHtml(lang, items, id) + noteHtml(wordsOf(lang).noPicture) + dates.line;
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 

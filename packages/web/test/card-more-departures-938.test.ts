@@ -9,7 +9,8 @@ import { all, first, text } from "@viafrei/design/testing";
 import { DEPARTURES_STEPS_MAX, DEPARTURES_STEPS_PER_REQUEST, cardMoreRoute, carriesDeparturesFold, carriesPager, departuresFold, openDeparturesSteps, placeOpenOf } from "../src/lib/card-more.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
-import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { REFRESH_JS } from "../src/lib/card-refresh.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 

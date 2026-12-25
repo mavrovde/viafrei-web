@@ -16,13 +16,18 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { NEEDS, PLACE_CARD_ORDER, readPlaceCards, renderPlaceCards, type PlaceCardId } from "../src/blocks/place-cards.js";
+import { renderPlaceCards } from "../src/features/place/set.js";
+import { NEEDS } from "../src/features/place/rules.js";
+import { readPlaceCards } from "../src/features/place/reads.js";
 import { answerCreditsHtml } from "../src/lib/answer-html.js";
 import { answerText } from "../src/lib/ask.js";
 import { chargingAsk, parkingAsk, pharmacyAsk, PLACE_ASKS_RING_M, readPlaceAsks, registerIdOf, roadsAsk, spliceAnswers, weatherAsk, WEATHER_LOOKAHEAD_H } from "../src/lib/place-asks.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { placeCards } from "../src/features/place/register.js";
+
+const PLACE_CARD_ORDER = placeCards().map((card) => card.id);
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -35,7 +40,7 @@ const AT = "50.94132,6.95795";
 const NOW = new Date(snap("listRoadConditions").meta.generatedAt);
 
 /** RECORDED from the digest's card goldens (2.6.57): heading, question lines, the note's link — per card, per language. */
-const DIGEST: Readonly<Record<"de" | "en", Readonly<Partial<Record<PlaceCardId, readonly [string, readonly string[], string]>>>>> = {
+const DIGEST: Readonly<Record<"de" | "en", Readonly<Record<string, readonly [string, readonly string[], string]>>>> = {
   de: {
     warnings: ["⛈ Unwetter", ["Fragen Sie Ihren KI-Assistenten: Gibt es gerade eine Unwetterwarnung für {place}?", "Fragen Sie Ihren KI-Assistenten: Sag mir hier im Chat Bescheid, sobald es für {place} eine Unwetterwarnung gibt."], "/de/connect#clients"],
     stations: ["🚆 Öffentlicher Verkehr", ["Fragen Sie Ihren KI-Assistenten: Was fährt als Nächstes in {place} ab, und ist es pünktlich?", "Fragen Sie Ihren KI-Assistenten: Sag mir hier im Chat Bescheid, wenn die nächsten Abfahrten in {place} Verspätung haben."], "/de/connect#clients"],

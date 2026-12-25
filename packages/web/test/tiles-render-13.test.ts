@@ -10,6 +10,7 @@ import { asGermanyNow, type GermanyNow, type NowReport, type NowSeen, type NowTi
 import { aged, duration, momentText, renderTile, TILE_SOURCE_ROWS, type RenderContext } from "../src/home/tiles-render.js";
 import { junctionOf } from "../src/home/report-text.js";
 import { HOME_COPY, tt } from "../src/home/copy.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
@@ -305,6 +306,13 @@ describe("the lifts, station, punctuality and jams tiles in their edge states", 
     const plain = jamsTile({ longest: [police] }, "en")?.html ?? "";
     expect(txt(plain, ".report__where")).toContain("Stuttgart");
     expect(plain).toContain(HOME_COPY.en.tiles["tile.reports.germanOnly"]);
+    // the translation is of the message: one that only says it again is the publisher's words, no automatic translation
+    const said = (textTranslation: string, text: string | null = "B10 zwischen A und B") => jamsTile({ longest: [jam({ ...police, text, textTranslation: { language: "en", machine: true, state: "done", text: textTranslation } })] }, "en")?.html ?? "";
+    expect(first(said("B10 zwischen A und B"), '.report__where span[lang="de"]')).not.toBeNull();
+    expect(said("B10 zwischen A und B")).not.toContain(BLOCKS_COPY.en.entries.translatedNote);
+    expect(said("B10 Stuttgart")).toContain(BLOCKS_COPY.en.entries.translatedNote);
+    // without a message of its own, the place is what was translated
+    expect(first(said("B10 Stuttgart", null), '.report__where span[lang="de"]')).not.toBeNull();
     // at most three rows
     expect(all(jamsTile({ longest: [jam(), jam(), jam(), jam()] })?.html ?? "", ".report").length).toBe(3);
   });

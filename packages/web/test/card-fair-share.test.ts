@@ -9,7 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { createApiLimiter, createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { apiProblemsNow, apiRequestNow, withApiProblems } from "../src/lib/api-problems.js";
-import { PLACE_CARDS_BUNDLE_PERMITS } from "../src/blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE_PERMITS } from "../src/features/place/reads.js";
 import type { ApiFetch } from "../src/api/client.js";
 import { API_BASE } from "./api-mock.js";
 

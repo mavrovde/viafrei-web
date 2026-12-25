@@ -1,0 +1,60 @@
+/** What several cards of a place write alike: the lamp, the map links and the age of a row or a card, the credits at its foot. */
+import { type BlockRead, contextOf, creditedFamilies, sourcesFoot, staleSourcesHtml } from "../../blocks/common.js";
+import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { mapPart } from "../../blocks/map-app.js";
+import { freshHtml, type warningsFreshHtml } from "../../blocks/motorway-card.js";
+import { distanceText } from "../../blocks/place-fuel.js";
+import type { PlaceLorry } from "../../blocks/place-lorry.js";
+import { creditsOf } from "../../shared/credit-lines.js";
+import { arr, isObj, num } from "../../shared/json.js";
+import type { Lang } from "../../site/pages.js";
+import type { CardContext } from "./card.js";
+import { PR_FAMILIES } from "./rules.js";
+import { esc } from "@viafrei/design";
+
+export type Row = Readonly<Record<string, unknown>>;
+
+/** A row's map links (" · Karte" and the map-app slot) from its `location`; nothing when the answer gives the row no point. */
+export const locationMap = (lang: Lang, v: unknown): string => (isObj(v) ? mapPart(lang, num(v["lat"]), num(v["lon"])) : "");
+
+export type Lamp = "red" | "amber" | "green";
+
+export const isLamp = (v: unknown): v is Lamp => v === "red" || v === "amber" || v === "green";
+
+export const LAMP_WORD = { red: "red", amber: "yellow", green: "green" } as const;
+
+/** "Ampel dort: Gelb", the motorway pages' mark; grey when the lamp was not read. */
+export function lampHtml(lang: Lang, lamp: Lamp | null): string {
+  const c = BLOCKS_COPY[lang].mw;
+  const w = lamp === null ? "grey" : LAMP_WORD[lamp];
+  return `<span class="mw-lamp mw-lamp--${w}"><span class="mw-lamp__dot" aria-hidden="true"></span>${esc(fill(c.crossings.lamp, { lamp: lamp === null ? c.crossings.grey : c.ampel.lamp[LAMP_WORD[lamp]] }))}</span>`;
+}
+
+export const ring = (lang: Lang, m: number): string => distanceText(lang, m);
+
+/** The families no place card shows a datum of: fuel prices are the person-gated fragment's alone (`place-fuel.ts`). */
+const NEVER_CREDITED = new Set(["tankerkoenig"]);
+
+/**
+ * The answer's credit lines beside a card's rows: every source the rows shown state (`creditedFamilies`), or, for a card that
+ * shows none, every family the answer names. One answer can feed several cards (`listNearby`: stations, junctions,
+ * needs), so a card credits its own rows' sources, never another card's.
+ */
+export function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
+  return sourcesFoot(lang, footLines(lang, r, rows, emptyCreditsAll, lorry), lorry?.inBlockCredits ?? "");
+}
+
+/** The credit lines of a card's foot (`footOf`): the families of the rows shown, or every family of an answer with none. */
+export function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
+  const families = new Set(creditedFamilies(r, rows));
+  for (const f of lorry?.foot ?? []) families.add(f);
+  // P+R NRW is credited in its own block (`prBlock`), never in the card foot; so are the city's coach places and bays;
+  // and a lorry block's ODbL lines, which stand inside their block (#1193: each register line once per card)
+  const aside = new Set(arr(r.meta.around?.["roadContext"]).map((x) => (isObj(x) ? x["sourceFamily"] : null)));
+  const inBlock = lorry?.inBlock ?? new Set<string>();
+  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && !PR_FAMILIES.has(a.family) && !inBlock.has(a.family) && ((emptyCreditsAll && families.size === 0 && !aside.has(a.family)) || families.has(a.family)));
+  return staleSourcesHtml(lang, r, list) + creditsOf(contextOf(lang, r), list);
+}
+
+/** The age of a card's read; none for one that failed, nor for a kept answer past its life, which the card's body says (`staleHtml`). */
+export const ageOf = (r: BlockRead | null | undefined, c: CardContext, sign: typeof warningsFreshHtml = freshHtml): string => (r === null || r === undefined || r.stale ? "" : sign(c.lang, r, c.now));

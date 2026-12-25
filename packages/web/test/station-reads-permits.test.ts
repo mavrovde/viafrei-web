@@ -11,7 +11,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectFrames } from "./object-cards-check.js";
 import { createApiCache, createApiLimiter, type ApiLane, type ApiLimiter } from "../src/api/cache.js";
-import { PLACE_CARDS_BUNDLE_PERMITS } from "../src/blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE_PERMITS } from "../src/features/place/reads.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { readStationParts } from "../src/blocks/station-page.js";
 import { API_BASE, UNRECORDED, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";

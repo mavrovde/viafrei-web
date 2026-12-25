@@ -18,7 +18,7 @@ import { apiProblemsNow, problemTypeOf, withApiProblems } from "../src/lib/api-p
 import { readEnv } from "../src/lib/env.js";
 import { formatLogLine, setLogSink } from "../src/lib/log.js";
 import { createSearchApiCache, readHeldCatalogue } from "../src/blocks/site-search.js";
-import { PLACE_CARDS_BUNDLE_PERMITS, readPlaceCardsBundle } from "../src/blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE_PERMITS, readPlaceCardsBundle } from "../src/features/place/reads.js";
 import { PLACE_CARDS_PATH } from "../src/api/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";

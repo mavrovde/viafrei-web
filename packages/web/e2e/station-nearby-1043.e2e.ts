@@ -8,7 +8,7 @@
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { PLACE_SHOWN } from "../src/blocks/place-cards.js";
+import { PLACE_SHOWN } from "../src/features/place/rules.js";
 import { stationPath } from "../src/site/stations.js";
 import { BRESLAUER_ALERT } from "./fixture-world.js";
 import { startApiStandIn } from "./api-stand-in.js";
