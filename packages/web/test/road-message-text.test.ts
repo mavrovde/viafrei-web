@@ -134,12 +134,12 @@ const ANCHOR = messageAnchor(KEY);
 
 describe("the place page's road card", () => {
   /** Köln's page, its first road row a message with an event key (and its translation on a page in another language). */
-  const page = async (lang: "de" | "en", bundle: boolean) => {
+  const page = async (lang: "de" | "en") => {
     const r = roads();
     const [s0] = r.data.situations;
     if (s0 === undefined) throw new Error("no recorded situation");
     r.data.situations[0] = { ...s0, eventKey: KEY, description: SHORT, ...(lang === "de" ? {} : { descriptionTranslation: tr("done", "Full closure after an accident.") }) };
-    // the place each road read was asked with: the page's own read, or the bundle's card read the API makes for it
+    // the place each road read was asked with: the bundle's card read the API makes for it
     const places: (string | null)[] = [];
     const m = createApiMock({
       fields: ["StopBoard.slug"],
@@ -152,42 +152,39 @@ describe("the place page's road card", () => {
     });
     mocks.push(m);
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
-    const a = await slugCardsFromApi(lang, "koeln", { cache, cardsBundle: bundle });
+    const a = await slugCardsFromApi(lang, "koeln", { cache });
     if (a.kind !== "place") throw new Error(`no place: ${a.kind}`);
     return { m, places, html: a.place.html, headline: typeof s0["headline"] === "string" ? s0["headline"] : "", kind: typeof s0["kind"] === "string" ? s0["kind"] : "" };
   };
 
-  for (const bundle of [false, true]) {
-    const how = bundle ? "bundled" : "card by card";
-    it(`${how}: every road read names the place`, async () => {
-      const { m, places } = await page("de", bundle);
-      expect(places.length).toBeGreaterThan(0);
-      expect(new Set(places)).toEqual(new Set(["Köln"]));
-      // bundled, the page reads no road read of its own: the bundle asks for the town, and the API names it
-      expect(m.calls.some((c) => c.operationId === "listRoadConditions")).toBe(!bundle);
-      if (bundle) expect(m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => c.url.searchParams.get("city"))).toEqual(["Köln"]);
-    });
+  it("every road read names the place", async () => {
+    const { m, places } = await page("de");
+    expect(places.length).toBeGreaterThan(0);
+    expect(new Set(places)).toEqual(new Set(["Köln"]));
+    // the page reads no road read of its own: the bundle asks for the town, and the API names it
+    expect(m.calls.some((c) => c.operationId === "listRoadConditions")).toBe(false);
+    expect(m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => c.url.searchParams.get("city"))).toEqual(["Köln"]);
+  });
 
-    it(`${how}: the English page prints the translation, linked to the same message on the German page, with the note`, async () => {
-      const { html } = await page("en", bundle);
-      const row = first(html, `#pcard-roads #${ANCHOR}`);
-      if (row === null) throw new Error("no road row at the event's anchor");
-      expect(tx(row, ".entry__wording q")).toBe("Full closure after an accident.");
-      expect(first(row, ".entry__original a")?.attrs["href"]).toBe(`/de/place/koeln#${ANCHOR}`);
-      expect(all(html, "#pcard-roads .pcard__note").map((p) => text(p)).some((t) => t.startsWith(BLOCKS_COPY.en.entries.translatedNote))).toBe(true);
-      // a row with no event key keeps its place's anchor (`pr-<its place in the read>`); which rows the card lists is
-      // prod 0.11.7's choice (nearest first, at most five), so the read's second row need not be among them
-      expect(all(html, "#pcard-roads li[id^='pr-']").length).toBeGreaterThan(0);
-    });
+  it("the English page prints the translation, linked to the same message on the German page, with the note", async () => {
+    const { html } = await page("en");
+    const row = first(html, `#pcard-roads #${ANCHOR}`);
+    if (row === null) throw new Error("no road row at the event's anchor");
+    expect(tx(row, ".entry__wording q")).toBe("Full closure after an accident.");
+    expect(first(row, ".entry__original a")?.attrs["href"]).toBe(`/de/place/koeln#${ANCHOR}`);
+    expect(all(html, "#pcard-roads .pcard__note").map((p) => text(p)).some((t) => t.startsWith(BLOCKS_COPY.en.entries.translatedNote))).toBe(true);
+    // a row with no event key keeps its place's anchor (`pr-<its place in the read>`); which rows the card lists is
+    // prod 0.11.7's choice (nearest first, at most five), so the read's second row need not be among them
+    expect(all(html, "#pcard-roads li[id^='pr-']").length).toBeGreaterThan(0);
+  });
 
-    it(`${how}: the German page quotes the description alone, the headline in the row's what line`, async () => {
-      const { html, headline, kind } = await page("de", bundle);
-      const row = first(html, `#pcard-roads #${ANCHOR}`);
-      if (row === null) throw new Error("no road row at the event's anchor");
-      expect(tx(row, ".entry__wording q")).toBe(SHORT);
-      const kinds: Readonly<Record<string, string>> = BLOCKS_COPY.de.entries.kinds;
-      expect(headline).not.toBe("");
-      expect(tx(row, ".entry__what")).toBe(`${kinds[kind] ?? kinds["other"] ?? ""} · ${headline}`);
-    });
-  }
+  it("the German page quotes the description alone, the headline in the row's what line", async () => {
+    const { html, headline, kind } = await page("de");
+    const row = first(html, `#pcard-roads #${ANCHOR}`);
+    if (row === null) throw new Error("no road row at the event's anchor");
+    expect(tx(row, ".entry__wording q")).toBe(SHORT);
+    const kinds: Readonly<Record<string, string>> = BLOCKS_COPY.de.entries.kinds;
+    expect(headline).not.toBe("");
+    expect(tx(row, ".entry__what")).toBe(`${kinds[kind] ?? kinds["other"] ?? ""} · ${headline}`);
+  });
 });

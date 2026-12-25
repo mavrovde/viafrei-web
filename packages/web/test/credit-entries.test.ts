@@ -39,14 +39,14 @@ afterAll(async () => {
 const now = (): Date => NOW;
 /** Every string of an answer's object, each on its own: the HTML as the page prints it. */
 const strings = (v: unknown): string => (typeof v === "string" ? v : typeof v === "object" && v !== null ? Object.values(v).map(strings).join("\n") : "");
-const place = (slug: string): Render => async (cache) => strings(await resolvePlacePageFromApi("de", slug, { cache, now, cardsBundle: true }));
-const motorway = (road: string): Render => async (cache) => strings(await resolveMotorwayPage("de", road, undefined, new URLSearchParams(), { cache, catalogue: cache, cardsBundle: true }));
+const place = (slug: string): Render => async (cache) => strings(await resolvePlacePageFromApi("de", slug, { cache, now }));
+const motorway = (road: string): Render => async (cache) => strings(await resolveMotorwayPage("de", road, undefined, new URLSearchParams(), { cache, catalogue: cache }));
 const PAGES: Readonly<Record<string, Render>> = {
   "a big city": place("koeln"),
   "a city": place(CITY_SLUG),
   "a motorway": motorway("a7"),
   "a Land": async (cache) => strings(await resolveStatePageFromApi("de", "nordrhein-westfalen", { cache, now })),
-  "a station": async (cache) => strings(await resolveStationPageFromApi("de", "koeln-hbf", { cache, now, cardsBundle: true })),
+  "a station": async (cache) => strings(await resolveStationPageFromApi("de", "koeln-hbf", { cache, now })),
   "the motorways' top": async (cache) => strings(await fetchMotorwayTopFromApi("de", cache)),
   "the stations' top": async (cache) => strings(await fetchStationTopFromApi("de", cache)),
   "the fuel board": async (cache) => (await fuelBoardFromApi(cache, "de")) ?? "",

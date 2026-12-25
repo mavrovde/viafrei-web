@@ -33,7 +33,7 @@ import { CLARITY_COOKIE, expireClarityCookies } from "../src/analytics/ga-cookie
 import { readEnv } from "../src/lib/env.js";
 import { CLARITY_ORIGINS, contentSecurityPolicy } from "../src/security/csp.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../src/site/motorways.js";
-import { ANALYTICS_PAGES, CLARITY_DYNAMIC_PAGES, LIVE_LANGS, measurementOf } from "../src/site/pages.js";
+import { ANALYTICS_PAGES, LIVE_LANGS, measurementOf } from "../src/site/pages.js";
 import { appFacts, appSource } from "./app-source.js";
 
 const WEB = new URL("../", import.meta.url).pathname;
@@ -316,7 +316,6 @@ describe("the C-4 fallback (2026-10-27): no Clarity on any motorway page", () =>
   });
 
   it("measurementOf: GA on every motorway route, Clarity on none; Clarity on the map rows of the island and nowhere else", () => {
-    expect([...CLARITY_DYNAMIC_PAGES]).toEqual([]);
     // what MotorwayPage hands Base, for every road and language and every stretch below it (one layout, one call)
     let routes = 0;
     for (const lang of LIVE_LANGS)

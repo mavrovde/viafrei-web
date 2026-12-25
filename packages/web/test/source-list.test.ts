@@ -163,7 +163,7 @@ describe("a source's legal entry", () => {
     vi.setSystemTime(new Date("2026-12-22T09:00:00Z"));
     const api = await startApiStandIn({});
     try {
-      const page = () => renderWith(api.url, async (cache) => JSON.stringify(await resolveMotorwayPage("de", "a7", undefined, new URLSearchParams(), { cache, catalogue: cache, cardsBundle: true })));
+      const page = () => renderWith(api.url, async (cache) => JSON.stringify(await resolveMotorwayPage("de", "a7", undefined, new URLSearchParams(), { cache, catalogue: cache })));
       const before = await page();
       hold();
       const after = await page();

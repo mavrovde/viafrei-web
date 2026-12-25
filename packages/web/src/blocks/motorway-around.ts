@@ -30,6 +30,7 @@ import { distanceText } from "./place-fuel.js";
 import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
 import { frameOf } from "./state-map.js";
 import { eventHtml } from "./weather-words.js";
+import { showsOriginal } from "../i18n/original.js";
 
 type Copy = (typeof AROUND_COPY.langs)["de"];
 const COPY = AROUND_COPY.langs as Readonly<Record<Lang, Copy>>;
@@ -331,14 +332,14 @@ const nameHtml = (n: string): string => `<span translate="no">${safe(n)}</span>`
 export function junctionHtml(lang: Lang, j: Pick<AroundJunction, "type" | "name">): string {
   // the API names a junction whole, as the LCL signs it ("AS Düren"): the type is said once, never "AS AS Düren"
   const name = typedJunction(j.name)?.name ?? j.name;
-  if (lang === "de") return nameHtml(`${j.type} ${name}`);
+  if (showsOriginal(lang)) return nameHtml(`${j.type} ${name}`);
   const c = COPY[lang];
   return safe(j.type === "AS" ? c.exit : c.interchange).replace("{n}", () => nameHtml(name));
 }
 /** The same words without markup, from the junction's values (an SVG text, a mark's label): escaped where written. */
 export function junctionText(lang: Lang, j: Pick<AroundJunction, "type" | "name">): string {
   const name = typedJunction(j.name)?.name ?? j.name;
-  if (lang === "de") return `${j.type} ${name}`;
+  if (showsOriginal(lang)) return `${j.type} ${name}`;
   const c = COPY[lang];
   return (j.type === "AS" ? c.exit : c.interchange).replace("{n}", () => name);
 }
@@ -589,7 +590,7 @@ export function facilityName(lang: Lang, name: string | null): string | null {
   const t = name.trim();
   const cut = t.replace(COUNTRY_PREFIX, "").replace(TRAILING_ID, "").trim();
   const listed = isPlaceholder(cut) ? t : cut;
-  if (lang === "de") return listed;
+  if (showsOriginal(lang)) return listed;
   const own = listed.replace(KIND_PREFIX, "").trim();
   return own !== "" && !ROAD_WORDS.test(own) && !SENTENCE_WORDS.test(own) ? own : null;
 }

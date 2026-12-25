@@ -99,8 +99,7 @@ const where = measurementOf(page, dynamic !== undefined, measure);
 const measured = tag !== undefined && where.ga;
 /**
  * #717: Microsoft Clarity rides on the SAME consent island, on the island's
- * pages that `measurementOf` names for it — never a motorway page (the C-4
- * fallback of 2026-10-27, `CLARITY_DYNAMIC_PAGES`). Such a page declares itself
+ * pages that `measurementOf` names for it — never a motorway page. Such a page declares itself
  * to the middleware (`locals.clarityPage`), which names Clarity's origins in the
  * CSP then and only then; and the whole <body> carries `data-clarity-mask`, so
  * every text of the page — the place bar, the position line, every price and

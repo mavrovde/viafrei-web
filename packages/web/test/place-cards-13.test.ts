@@ -7,8 +7,7 @@
 import { SECTION_ROWS } from "@viafrei/design";
 import { PAGE_ROWS } from "../src/lib/card-rows.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { withAgentClass } from "../src/lib/agent-class.js";
-import { expectFrames, expectTownCards } from "./object-cards-check.js";
+import { expectFrames } from "./object-cards-check.js";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
@@ -525,17 +524,10 @@ describe("the exit page's place cards", () => {
     expect(all(r.area.html, "a.place__page")).toEqual([]);
     expect(`${r.html}${r.area.html}`).not.toMatch(FUEL);
     expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
-    // bundled (the default): the point described once, then its cards in one read at the junction's point
+    // the point described once, then its cards in one read at the junction's point
     expect(m.calls.filter((c) => c.operationId === "describeLocation").map((c) => c.url.searchParams.get("at"))).toEqual(["48.60000,13.40000"]);
     expect(m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => c.url.searchParams.get("at"))).toEqual(["48.60000,13.40000"]);
     expect(m.calls.some((c) => c.operationId === "listRoadConditions")).toBe(false);
-    // one read per card (WEB_PLACE_CARDS_BUNDLE=0): each card's own read at the same point
-    const single = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }) } });
-    const r0 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache: single.cache, catalogue: single.cache, cardsBundle: false });
-    if (r0.kind !== "page" || r0.area?.kind !== "ok") throw new Error(`no area: ${r0.kind}`);
-    expect(r0.area.html).toMatch(AREA_SHAPE);
-    expect(single.m.calls.some((c) => c.operationId === "listPlaceCards")).toBe(false);
-    expect(single.m.calls.find((c) => c.operationId === "listRoadConditions")?.url.searchParams.get("at")).toBe("48.60000,13.40000");
   });
 
   // The fuel card is a slot the page's one script fills (lib/place-fuel.ts placeFuelScript): it reads the prices for
@@ -752,19 +744,6 @@ describe("owner 2026-12-21: the exit page's cards", () => {
       if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(r.kind);
       expectFrames(m.calls, r.area.html);
       expect(r.area.html).toContain('href="/de/place/passau"');
-    } finally {
-      vi.unstubAllEnvs();
-    }
-  });
-
-  it("WEB_TOWN_CARDS 1: a verified crawler's page asks the town's cards with its Gemeinde page's bundle, every point card at the exit", async () => {
-    vi.stubEnv("WEB_TOWN_CARDS", "1");
-    try {
-      const { m, page } = exitOf();
-      const r = await withAgentClass("search", page);
-      if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(r.kind);
-      expectTownCards(m.calls, "48.60000,13.40000", "passau");
-      expect(r.area.html).toMatch(/id="pcard-warnings"[^]*?<a class="pcard__at" href="\/de\/place\/passau">/u);
     } finally {
       vi.unstubAllEnvs();
     }

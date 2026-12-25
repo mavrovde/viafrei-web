@@ -19,6 +19,7 @@ import { t } from "../i18n/index.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { answerParts, answerState, answerTime, type AskEntry, type AskNote } from "./ask.js";
 import { connectNoteHtml } from "./connect-note.js";
+import { showsOriginal } from "../i18n/original.js";
 
 
 const ESC: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -87,7 +88,7 @@ const SHARE_ALIKE_NOTE = /^Diese Angaben stehen unter (CC BY-SA) \(Share-alike\)
  * from the note, never from the copy deck (A7: a catalogue value names no licence).
  */
 function noteHtml(lang: Lang, n: AskNote): string {
-  const sa = lang === "de" ? null : SHARE_ALIKE_NOTE.exec(n.text);
+  const sa = showsOriginal(lang) ? null : SHARE_ALIKE_NOTE.exec(n.text);
   if (sa === null) return `<p class="qa-answer__note"${n.lang === null ? "" : ` lang="${esc(n.lang)}"`}>${esc(n.text)}</p>`;
   const licence = `<a href="${esc(sa[3] ?? "")}" rel="license noopener noreferrer">${esc(sa[2] ?? "")}</a>`;
   return `<p class="qa-answer__note" lang="${lang}">${esc(t(lang, "ask.shareAlike", { source: sa[1] ?? "", licence: "\u0000" })).replace("\u0000", () => licence)}</p>`;

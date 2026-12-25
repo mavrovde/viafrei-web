@@ -34,7 +34,7 @@ import { berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from ".
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { fuelHead } from "./heads.js";
 import { areaLabelOf, CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN, LOCATION_PATH, nearItem, nearOf, nearSitesOf, whereaboutsOf, type NearSite, type Whereabouts } from "./charging-page.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea, readObjectCardsBundle, type readPlaceCardsBundle } from "./place-cards.js";
+import { placeCardsArea, readPlaceCardsBundle } from "./place-cards.js";
 import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";
 import type { ObjectArea } from "../lib/object-area.js";
 import { addressText, distanceText, gemeindeOf, priceText, rulingLinesOf } from "./place-fuel.js";
@@ -228,7 +228,7 @@ export async function readFuelStation(cache: ApiCache, lang: Lang, slug: string,
 }
 
 /** The fuel station's page from the API: the page, the 404 page, the gone page for an answer under another slug (410, never a 301) or a 503, with its around block (#1188). */
-export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { readonly cache: ApiCache; readonly timeoutMs?: number; readonly cardsBundle?: boolean }): Promise<EnergyPageAnswer> {
+export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { readonly cache: ApiCache; readonly timeoutMs?: number }): Promise<EnergyPageAnswer> {
   const r = await readFuelStation(api.cache, lang, raw, api);
   if (r.kind === "missing") return { kind: "missing" };
   if (r.kind === "failed") return { kind: "unavailable" };
@@ -241,9 +241,9 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): no bundle here
   const later = cardsLater();
-  // the sites nearby need the station's point alone: without the bundle (a person's page, or the single reads) they are
-  // read beside the whereabouts, one stage, not after it (2026-12-22: the page's reads ran station, whereabouts, nearby)
-  const nearBeside = later || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? nearReadOf(api.cache, lang, at, undefined, t) : undefined;
+  // the sites nearby need the station's point alone: without the bundle (a person's page) they are read
+  // beside the whereabouts, one stage, not after it (2026-12-22: the page's reads ran station, whereabouts, nearby)
+  const nearBeside = later ? nearReadOf(api.cache, lang, at, undefined, t) : undefined;
   // awaited below; a rejection before then is that await's
   nearBeside?.catch(() => undefined);
   const location = blockOf(await api.cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang: apiLangOf(lang), ...t }));
@@ -254,7 +254,7 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
   const label = areaLabelOf({ operator: r.station.brand, name: r.station.name, street: r.station.street }, town, raw);
   // the bundle takes two values of the whereabouts (the Gemeinde's slug: its neighbouring towns card; its name: the road
   // card's place and the zone's entry), so it is read after them
-  const reads = later ? undefined : await cardsBundleOf(api, lang, at, place, t);
+  const reads = later ? undefined : await readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(place === null ? {} : { placeId: place.slug, town: place.label }) });
   const nearRead = nearBeside === undefined ? await nearReadOf(api.cache, lang, at, reads, t) : await nearBeside;
   const html = renderFuelPage(lang, raw, r.read, r.station, location, nearRead);
   const area: ObjectArea = later ? await cardsLaterArea({ lang, kind: "fuel", at, label }, place) : await placeCardsArea(api.cache, lang, at, label, { place, ...t, ...(reads === undefined ? {} : { reads }) });
@@ -267,13 +267,7 @@ const pointOf = (s: FuelPageStation): string | null => (s.lat === null || s.lon 
 type ReadTimeout = { readonly timeoutMs?: number };
 type CardsBundle = Awaited<ReturnType<typeof readPlaceCardsBundle>>;
 
-/** Bundled (`cardsBundle`), the cards are one read for the point's Gemeinde, as the exit and station pages ask them; card by card, none here. */
-async function cardsBundleOf(api: { readonly cache: ApiCache; readonly cardsBundle?: boolean }, lang: Lang, at: string, place: { readonly slug: string; readonly label: string } | null, t: ReadTimeout): Promise<CardsBundle | undefined> {
-  if (!(api.cardsBundle ?? PLACE_CARDS_BUNDLE)) return undefined;
-  return readObjectCardsBundle(api.cache, lang, at, { ...t, ...(place === null ? {} : { placeId: place.slug, town: place.label }) });
-}
-
-/** The charging sites nearby: the charging card's rows — bundled, the cards' own answer; else the card's same read, one cached answer for both. */
+/** The charging sites nearby: the charging card's rows, from the cards' own answer where the page has them, else from the card's own read. */
 async function nearReadOf(cache: ApiCache, lang: Lang, at: string, reads: CardsBundle | undefined, t: ReadTimeout): Promise<BlockRead | null> {
   if (reads !== undefined) return nearOf(reads.charging);
   const card = blockOf(await cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang: apiLangOf(lang), ...t }));

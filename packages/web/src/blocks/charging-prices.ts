@@ -11,6 +11,7 @@ import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { ORIGINAL_LANG } from "../i18n/original.js";
 
 type Obj = Readonly<Record<string, unknown>>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -99,7 +100,7 @@ function minutesText(lang: Lang, f: TimeFee): string {
 
 /** The operator's own sentence: in the page's language, else its translation, else its German, else any it wrote. */
 function ownSentence(lang: Lang, f: TimeFee): string {
-  const x = f.texts.find((t) => t.lang === lang) ?? (f.translation?.lang === lang ? f.translation : null) ?? f.texts.find((t) => t.lang === "de") ?? f.texts[0];
+  const x = f.texts.find((t) => t.lang === lang) ?? (f.translation?.lang === lang ? f.translation : null) ?? f.texts.find((t) => t.lang === ORIGINAL_LANG) ?? f.texts[0];
   if (x === undefined) return "";
   const html = x.lang === lang ? esc(x.text) : `<span lang="${esc(x.lang)}">${esc(x.text)}</span>`;
   return esc(fill(BLOCKS_COPY[lang].place.charging.prices.operator, { text: "\u0000" })).replace("\u0000", () => html);

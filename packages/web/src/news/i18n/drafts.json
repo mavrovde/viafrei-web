@@ -1,0 +1,791 @@
+{
+  "blitzer-aus-openstreetmap": {
+    "de": {
+      "title": "Feste Blitzer aus OpenStreetMap",
+      "body": "ViaFrei nennt jetzt auch die festen Blitzer, die in OpenStreetMap eingetragen sind, und zwar in den Gemeinden Deutschlands, die keine eigene Liste fester Anlagen veröffentlichen. Sie stehen als eigener Block mit OpenStreetMap als Quelle; wo eine Stadt ihre festen Anlagen selbst veröffentlicht, nennt ViaFrei nur die Liste der Stadt. Die Angaben sind nur für die Planung vor der Fahrt oder während eines Halts bestimmt. Zu welcher Gemeinde ein Standort gehört, bestimmt ViaFrei nach dem nächstgelegenen Gemeindepunkt des amtlichen Ortsverzeichnisses – eine Näherung an die Gemeindegrenze.",
+      "ask": "Wo stehen an meiner Strecke durch Hamburg feste Blitzer?"
+    },
+    "en": {
+      "title": "Fixed speed cameras from OpenStreetMap",
+      "body": "ViaFrei now also names the fixed speed cameras mapped in OpenStreetMap, in the German municipalities that publish no list of fixed cameras of their own. They are listed as a block of their own, with OpenStreetMap named as their source; where a town publishes its own fixed cameras, ViaFrei names the town's list alone. The locations are meant only for planning before the trip or during a stop. Which municipality a location belongs to is decided by the nearest municipality point of the official gazetteer — an approximation of the municipal boundary.",
+      "ask": "Where are the fixed speed cameras on my route through Hamburg?"
+    },
+    "ru": {
+      "title": "Стационарные камеры скорости из OpenStreetMap",
+      "body": "ViaFrei теперь называет и стационарные камеры контроля скорости, отмеченные в OpenStreetMap, в тех общинах Германии, которые не публикуют собственный список стационарных камер. Они приводятся отдельным блоком с указанием OpenStreetMap как источника; где город сам публикует свои стационарные камеры, ViaFrei называет только список города. Данные предназначены только для планирования до поездки или во время остановки. К какой общине относится место, ViaFrei определяет по ближайшей точке общины в официальном справочнике населённых пунктов — это приближение к границе общины.",
+      "ask": "Где стоят стационарные камеры на моём маршруте через Гамбург?"
+    },
+    "bg": {
+      "title": "Стационарни камери за скорост от OpenStreetMap",
+      "body": "ViaFrei вече посочва и стационарните камери за скорост, отбелязани в OpenStreetMap, в общините в Германия, които не публикуват собствен списък на стационарните камери. Те са изброени в отделен блок с OpenStreetMap като източник; където градът сам публикува стационарните си камери, ViaFrei посочва само списъка на града. Данните са само за планиране преди пътуването или по време на спиране. Към коя община принадлежи дадено място, ViaFrei определя по най-близката точка на община в официалния справочник на населените места – приближение към границата на общината.",
+      "ask": "Къде има стационарни камери за скорост по маршрута ми през Хамбург?"
+    },
+    "uk": {
+      "title": "Стаціонарні камери швидкості з OpenStreetMap",
+      "body": "ViaFrei тепер називає й стаціонарні камери контролю швидкості, позначені в OpenStreetMap, у тих громадах Німеччини, які не публікують власного списку стаціонарних камер. Вони наведені окремим блоком з OpenStreetMap як джерелом; де місто саме публікує свої стаціонарні камери, ViaFrei називає лише список міста. Дані призначені лише для планування до поїздки або під час зупинки. До якої громади належить місце, ViaFrei визначає за найближчою точкою громади в офіційному довіднику населених пунктів — це наближення до межі громади.",
+      "ask": "Де стоять стаціонарні камери на моєму маршруті через Гамбург?"
+    },
+    "ro": {
+      "title": "Radare fixe din OpenStreetMap",
+      "body": "ViaFrei numește acum și radarele fixe cartografiate în OpenStreetMap, în comunele din Germania care nu publică o listă proprie de radare fixe. Ele sunt enumerate ca bloc separat, cu OpenStreetMap ca sursă; acolo unde un oraș își publică singur radarele fixe, ViaFrei numește doar lista orașului. Datele sunt doar pentru planificare înainte de drum sau în timpul unei opriri. Comuna căreia îi aparține un loc este stabilită după cel mai apropiat punct de comună din registrul oficial al localităților – o aproximare a limitei comunei.",
+      "ask": "Unde sunt radarele fixe pe traseul meu prin Hamburg?"
+    },
+    "tr": {
+      "title": "OpenStreetMap'ten sabit hız kameraları",
+      "body": "ViaFrei artık OpenStreetMap'te işaretlenmiş sabit hız kameralarını, kendi sabit kamera listesini yayımlamayan Alman belediyelerinde de gösteriyor. Bunlar kaynak olarak OpenStreetMap belirtilerek ayrı bir blok halinde listelenir; bir şehir sabit kameralarını kendisi yayımlıyorsa ViaFrei yalnızca şehrin listesini gösterir. Bilgiler yalnızca yolculuktan önce veya bir mola sırasında planlama içindir. Bir noktanın hangi belediyeye ait olduğunu ViaFrei, resmî yer adları dizinindeki en yakın belediye noktasına göre belirler; bu, belediye sınırına bir yaklaşımdır.",
+      "ask": "Hamburg üzerinden geçen güzergâhımda sabit hız kameraları nerede?"
+    }
+  },
+  "bundeslaender-seiten": {
+    "de": {
+      "title": "Eine Seite für jedes Bundesland",
+      "body": "Jedes der 16 Bundesländer hat jetzt eine eigene Seite: wie viele Vollsperrungen, Staus und Baustellen die Autobahn GmbH auf den Autobahnen im Land gerade meldet, die längsten Staus, dazu Fläche, Hauptstadt, Nachbarländer und die größten Städte, jede mit ihrer Seite. Assistenten bekommen dieselbe Übersicht, wenn sie nach den Autobahnen eines Bundeslands fragen.",
+      "ask": "Wie ist die Lage auf den Autobahnen in Bayern?"
+    },
+    "en": {
+      "title": "A page for every German state",
+      "body": "Each of the 16 German states now has a page of its own: how many closures, jams and roadworks the Autobahn GmbH reports on the motorways in the state right now, the longest jams, and the area, capital, neighbouring states and largest towns, each with its page. Assistants get the same overview when they ask about one state's motorways.",
+      "ask": "What is the situation on the motorways in Bavaria?"
+    },
+    "ru": {
+      "title": "Страница для каждой федеральной земли",
+      "body": "У каждой из 16 федеральных земель теперь есть своя страница: сколько перекрытий, пробок и дорожных работ Autobahn GmbH сообщает сейчас на автобанах земли, самые длинные пробки, а также площадь, столица, соседние земли и крупнейшие города, у каждого своя страница. Ассистенты получают тот же обзор, когда спрашивают об автобанах одной земли.",
+      "ask": "Какая обстановка на автобанах Баварии?"
+    },
+    "bg": {
+      "title": "Страница за всяка федерална провинция",
+      "body": "Всяка от 16-те федерални провинции вече има своя страница: колко затваряния, задръствания и ремонти Autobahn GmbH съобщава в момента по магистралите в провинцията, най-дългите задръствания, както и площ, столица, съседни провинции и най-големите градове, всеки със своя страница. Асистентите получават същия преглед, когато питат за магистралите на една провинция.",
+      "ask": "Каква е обстановката по магистралите в Бавария?"
+    },
+    "uk": {
+      "title": "Сторінка для кожної федеральної землі",
+      "body": "Кожна з 16 федеральних земель тепер має власну сторінку: скільки перекриттів, заторів і дорожніх робіт Autobahn GmbH повідомляє зараз на автобанах землі, найдовші затори, а також площа, столиця, сусідні землі та найбільші міста, кожне зі своєю сторінкою. Асистенти отримують той самий огляд, коли питають про автобани однієї землі.",
+      "ask": "Яка ситуація на автобанах Баварії?"
+    },
+    "ro": {
+      "title": "O pagină pentru fiecare land",
+      "body": "Fiecare dintre cele 16 landuri are acum propria pagină: câte închideri, ambuteiaje și lucrări raportează acum Autobahn GmbH pe autostrăzile din land, cele mai lungi ambuteiaje, precum și suprafața, capitala, landurile vecine și cele mai mari orașe, fiecare cu pagina sa. Asistenții primesc aceeași imagine de ansamblu când întreabă despre autostrăzile unui land.",
+      "ask": "Care este situația pe autostrăzile din Bavaria?"
+    },
+    "tr": {
+      "title": "Her eyalet için bir sayfa",
+      "body": "Almanya'nın 16 eyaletinin her birinin artık kendi sayfası var: Autobahn GmbH'nin eyaletteki otobanlarda şu anda bildirdiği kapanış, trafik sıkışıklığı ve yol çalışması sayısı, en uzun sıkışıklıklar ve ayrıca yüzölçümü, başkent, komşu eyaletler ve her biri kendi sayfasıyla en büyük şehirler. Asistanlar bir eyaletin otobanlarını sorduğunda aynı özeti alır.",
+      "ask": "Bavyera'daki otobanlarda durum nasıl?"
+    }
+  },
+  "strategisches-routing-autobahn": {
+    "de": {
+      "title": "Umleitungsempfehlungen der Autobahn GmbH",
+      "body": "Schaltet die Autobahn GmbH bei einem Stau oder einer Sperrung eine strategische Umleitung, nennt ViaFrei sie jetzt: auf der Seite der Autobahn unter den Umleitungen und in den Antworten zur Verkehrslage, immer als Empfehlung der Autobahn GmbH und nur, solange sie geschaltet ist.",
+      "ask": "Empfiehlt die Autobahn GmbH gerade eine Umleitung auf der A3?"
+    },
+    "en": {
+      "title": "Detour recommendations from the Autobahn operator",
+      "body": "When the Autobahn GmbH switches a strategic detour for a jam or a closure, ViaFrei now names it: on the motorway's page under the detours and in the traffic answers, always as the operator's recommendation and only while it is switched.",
+      "ask": "Is the Autobahn operator recommending a detour on the A3 right now?"
+    },
+    "ru": {
+      "title": "Рекомендации объезда от Autobahn GmbH",
+      "body": "Когда Autobahn GmbH включает стратегический объезд из-за пробки или перекрытия, ViaFrei теперь называет его: на странице автобана в разделе объездов и в ответах о дорожной обстановке, всегда как рекомендацию Autobahn GmbH и только пока он включён.",
+      "ask": "Рекомендует ли Autobahn GmbH сейчас объезд на A3?"
+    },
+    "bg": {
+      "title": "Препоръки за обход от Autobahn GmbH",
+      "body": "Когато Autobahn GmbH включи стратегически обход заради задръстване или затваряне, ViaFrei вече го посочва: на страницата на магистралата при обходите и в отговорите за движението, винаги като препоръка на Autobahn GmbH и само докато е включен.",
+      "ask": "Препоръчва ли Autobahn GmbH в момента обход на A3?"
+    },
+    "uk": {
+      "title": "Рекомендації об’їзду від Autobahn GmbH",
+      "body": "Коли Autobahn GmbH вмикає стратегічний об’їзд через затор або перекриття, ViaFrei тепер називає його: на сторінці автобану в розділі об’їздів і у відповідях про дорожню ситуацію, завжди як рекомендацію Autobahn GmbH і лише поки його ввімкнено.",
+      "ask": "Чи рекомендує Autobahn GmbH зараз об’їзд на A3?"
+    },
+    "ro": {
+      "title": "Recomandări de ocolire de la Autobahn GmbH",
+      "body": "Când Autobahn GmbH activează o ocolire strategică pentru un ambuteiaj sau o închidere, ViaFrei o numește acum: pe pagina autostrăzii, la ocoliri, și în răspunsurile despre trafic, mereu ca recomandare a Autobahn GmbH și doar cât timp este activă.",
+      "ask": "Recomandă Autobahn GmbH acum o ocolire pe A3?"
+    },
+    "tr": {
+      "title": "Autobahn GmbH'den sapma önerileri",
+      "body": "Autobahn GmbH bir trafik sıkışıklığı veya kapanma için stratejik bir sapma devreye aldığında ViaFrei artık bunu belirtir: otoyolun sayfasında sapmalar bölümünde ve trafik yanıtlarında, her zaman Autobahn GmbH'nin önerisi olarak ve yalnızca devrede olduğu sürece.",
+      "ask": "Autobahn GmbH şu anda A3'te bir sapma öneriyor mu?"
+    }
+  },
+  "verkehrslenkung-bayern-niedersachsen": {
+    "de": {
+      "title": "Verkehrslenkung in Bayern und Niedersachsen",
+      "body": "Schaltet die Autobahn GmbH in Bayern oder die Verkehrszentrale in Niedersachsen eine Verkehrslenkung (strategisches Routing), etwa zu den Parkplätzen einer Messe oder eines Stadions, nennt ViaFrei sie jetzt: in Bayern auf der Seite der Autobahn, in Niedersachsen beim Ort, und in den Antworten zur Verkehrslage – so, wie der Herausgeber sie nennt, in seinen Worten, nie als Route von ViaFrei und nur, solange sie geschaltet ist.",
+      "ask": "Lenkt die Autobahn GmbH gerade den Verkehr auf der A9 in Bayern?"
+    },
+    "en": {
+      "title": "Traffic guidance in Bavaria and Lower Saxony",
+      "body": "When the Autobahn GmbH in Bavaria or the traffic centre in Lower Saxony switches traffic guidance (strategic routing), to the car parks of a trade fair or a stadium for instance, ViaFrei now names it: in Bavaria on the motorway's page, in Lower Saxony at the place, and in the traffic answers – as the publisher calls it, in its own words, never as a route of ViaFrei's and only while it is switched.",
+      "ask": "Is the Autobahn GmbH guiding traffic on the A9 in Bavaria right now?"
+    },
+    "ru": {
+      "title": "Управление движением в Баварии и Нижней Саксонии",
+      "body": "Когда Autobahn GmbH в Баварии или центр управления движением в Нижней Саксонии включает управление движением (стратегическую маршрутизацию), например к парковкам выставки или стадиона, ViaFrei теперь называет его: в Баварии на странице автобана, в Нижней Саксонии у населённого пункта и в ответах о дорожной обстановке – так, как его называет издатель, его словами, никогда как маршрут ViaFrei и только пока оно включено.",
+      "ask": "Управляет ли Autobahn GmbH сейчас движением на A9 в Баварии?"
+    },
+    "bg": {
+      "title": "Управление на движението в Бавария и Долна Саксония",
+      "body": "Когато Autobahn GmbH в Бавария или центърът за управление на движението в Долна Саксония включи управление на движението (стратегическо маршрутизиране), например към паркингите на панаир или стадион, ViaFrei вече го посочва: в Бавария на страницата на магистралата, в Долна Саксония при населеното място и в отговорите за движението – така, както го нарича издателят, с неговите думи, никога като маршрут на ViaFrei и само докато е включено.",
+      "ask": "Управлява ли Autobahn GmbH в момента движението на A9 в Бавария?"
+    },
+    "uk": {
+      "title": "Керування рухом у Баварії та Нижній Саксонії",
+      "body": "Коли Autobahn GmbH у Баварії або центр керування рухом у Нижній Саксонії вмикає керування рухом (стратегічну маршрутизацію), наприклад до паркінгів виставки чи стадіону, ViaFrei тепер називає його: у Баварії на сторінці автобану, у Нижній Саксонії біля населеного пункту і у відповідях про дорожню ситуацію – так, як його називає видавець, його словами, ніколи як маршрут ViaFrei і лише поки його ввімкнено.",
+      "ask": "Чи керує Autobahn GmbH зараз рухом на A9 у Баварії?"
+    },
+    "ro": {
+      "title": "Dirijarea traficului în Bavaria și Saxonia Inferioară",
+      "body": "Când Autobahn GmbH în Bavaria sau centrul de trafic din Saxonia Inferioară activează o dirijare a traficului (rutare strategică), de exemplu spre parcările unui târg sau ale unui stadion, ViaFrei o numește acum: în Bavaria pe pagina autostrăzii, în Saxonia Inferioară la localitate și în răspunsurile despre trafic – așa cum o numește editorul, cu cuvintele lui, niciodată ca rută a ViaFrei și doar cât timp este activă.",
+      "ask": "Dirijează Autobahn GmbH acum traficul pe A9 în Bavaria?"
+    },
+    "tr": {
+      "title": "Bavyera ve Aşağı Saksonya'da trafik yönlendirmesi",
+      "body": "Bavyera'da Autobahn GmbH veya Aşağı Saksonya'daki trafik merkezi bir trafik yönlendirmesini (stratejik yönlendirme), örneğin bir fuarın veya stadyumun otoparklarına, devreye aldığında ViaFrei artık bunu belirtir: Bavyera'da otoyolun sayfasında, Aşağı Saksonya'da yerin yanında ve trafik yanıtlarında – yayıncının verdiği adla, onun sözleriyle, asla ViaFrei'nin bir rotası olarak değil ve yalnızca devrede olduğu sürece.",
+      "ask": "Autobahn GmbH şu anda Bavyera'da A9'da trafiği yönlendiriyor mu?"
+    }
+  },
+  "fussgaengerzonen-aachen": {
+    "de": {
+      "title": "Zufahrten zu Aachens Fußgängerzonen",
+      "body": "ViaFrei kennt jetzt die 80 Zufahrten zu den Fußgängerzonen, die die Stadt Aachen veröffentlicht, mit dem Verkehrszeichen dort und, wo die Stadt sie nennt, den Lieferzeiten. Wer nach den Straßen um einen Ort fragt, erfährt die nächsten Zufahrten, zum Beispiel „Lieferverkehr werktags 06:00–12:00 und 18:30–21:00“. Nennt die Stadt keine Zeiten, sagt ViaFrei auch keine.",
+      "ask": "Wann darf ich am Aachener Markt in die Fußgängerzone liefern?"
+    },
+    "en": {
+      "title": "Entrances to Aachen's pedestrian zones",
+      "body": "ViaFrei now knows the 80 entrances to the pedestrian zones the City of Aachen publishes, with the sign there and, where the city states them, the delivery hours. Ask about the roads around a place and you hear the nearest entrances, for example \"deliveries Mon–Sat 06:00–12:00 and 18:30–21:00\". Where the city states no hours, ViaFrei states none either.",
+      "ask": "When may I make deliveries into the pedestrian zone at Aachen's Markt?"
+    },
+    "ru": {
+      "title": "Въезды в пешеходные зоны Ахена",
+      "body": "ViaFrei теперь знает 80 въездов в пешеходные зоны, которые публикует город Ахен, с дорожным знаком и — где город их называет — временем доставки. Если спросить о дорогах вокруг какого-либо места, вы узнаете ближайшие въезды, например «доставка пн–сб 06:00–12:00 и 18:30–21:00». Если город время не называет, ViaFrei его тоже не называет.",
+      "ask": "Когда можно доставлять грузы в пешеходную зону у рыночной площади Ахена?"
+    },
+    "bg": {
+      "title": "Входове към пешеходните зони в Аахен",
+      "body": "ViaFrei вече познава 80-те входа към пешеходните зони, които публикува град Аахен, със знака там и — където градът ги посочва — часовете за доставки. Попитате ли за пътищата около дадено място, ще научите най-близките входове, например „доставки пн–сб 06:00–12:00 и 18:30–21:00“. Ако градът не посочва часове, ViaFrei също не посочва.",
+      "ask": "Кога мога да доставям в пешеходната зона на пазарния площад в Аахен?"
+    },
+    "uk": {
+      "title": "Вʼїзди до пішохідних зон Ахена",
+      "body": "ViaFrei тепер знає 80 вʼїздів до пішохідних зон, які публікує місто Ахен, із дорожнім знаком і — де місто їх називає — часом доставки. Якщо запитати про дороги навколо якогось місця, ви дізнаєтеся найближчі вʼїзди, наприклад «доставка пн–сб 06:00–12:00 і 18:30–21:00». Якщо місто часу не називає, ViaFrei теж його не називає.",
+      "ask": "Коли можна доставляти вантажі до пішохідної зони біля ринкової площі Ахена?"
+    },
+    "ro": {
+      "title": "Intrările în zonele pietonale din Aachen",
+      "body": "ViaFrei cunoaște acum cele 80 de intrări în zonele pietonale pe care le publică orașul Aachen, cu indicatorul de acolo și, unde orașul le menționează, orele de livrare. Întrebați despre drumurile din jurul unui loc și aflați intrările cele mai apropiate, de exemplu „livrări lun.–sâm. 06:00–12:00 și 18:30–21:00”. Unde orașul nu menționează ore, nici ViaFrei nu menționează.",
+      "ask": "Când pot face livrări în zona pietonală din Piața Markt din Aachen?"
+    },
+    "tr": {
+      "title": "Aachen'in yaya bölgelerine girişler",
+      "body": "ViaFrei artık Aachen şehrinin yayımladığı 80 yaya bölgesi girişini, oradaki trafik levhasıyla ve şehrin belirttiği yerlerde teslimat saatleriyle biliyor. Bir yerin çevresindeki yolları sorduğunuzda en yakın girişleri öğrenirsiniz, örneğin \"teslimat Pzt–Cmt 06:00–12:00 ve 18:30–21:00\". Şehir saat belirtmiyorsa ViaFrei de belirtmiyor.",
+      "ask": "Aachen'deki Markt'ta yaya bölgesine ne zaman teslimat yapabilirim?"
+    }
+  },
+  "verkehrsdetektion-berlin": {
+    "de": {
+      "title": "Üblicher Verkehr an Berlins Zählstellen",
+      "body": "ViaFrei liest jetzt das Archiv der Verkehrsdetektion Berlin: die stündlichen Zählungen von über 160 Messstellen an Berliner Hauptstraßen, die das Land monatsweise veröffentlicht. Wer nach den Straßen um einen Ort in Berlin fragt, erfährt, wie viele Fahrzeuge dort zu dieser Stunde an einem Werktag, Samstag oder Sonn- und Feiertag üblicherweise gezählt wurden, und wann die Spitzenstunde ist – mit dem Messmonat. Das Archiv ist Monate alt, deshalb sagen wir nie, wie es gerade aussieht.",
+      "ask": "Wie viel Verkehr ist an einem Werktag um 8 Uhr üblicherweise in der Grunerstraße in Berlin?"
+    },
+    "en": {
+      "title": "Usual traffic at Berlin's counting sites",
+      "body": "ViaFrei now reads the Verkehrsdetektion Berlin archive: the hourly counts of more than 160 measuring points on Berlin's main roads, which the State publishes month by month. Ask about the roads around a place in Berlin and you hear how many vehicles were usually counted there at this hour on a working day, a Saturday or a Sunday or holiday, and when the busiest hour is – with the month it was measured in. The archive is months old, so we never say what the street looks like right now.",
+      "ask": "How much traffic is there usually on Grunerstraße in Berlin at 8 am on a working day?"
+    },
+    "ru": {
+      "title": "Обычный трафик на счётных пунктах Берлина",
+      "body": "ViaFrei теперь читает архив Verkehrsdetektion Berlin: почасовые подсчёты более чем 160 точек измерения на главных улицах Берлина, которые земля публикует помесячно. Если спросить о дорогах вокруг какого-либо места в Берлине, вы узнаете, сколько машин там обычно насчитывали в этот час в рабочий день, субботу или воскресенье и праздник, и когда час пик — с месяцем измерения. Архиву несколько месяцев, поэтому мы никогда не говорим, что происходит на улице сейчас.",
+      "ask": "Какой трафик обычно на Грунерштрассе в Берлине в 8 утра в рабочий день?"
+    },
+    "bg": {
+      "title": "Обичаен трафик в точките за преброяване в Берлин",
+      "body": "ViaFrei вече чете архива Verkehrsdetektion Berlin: почасовите преброявания на над 160 точки на измерване по главните улици на Берлин, които провинцията публикува месец по месец. Попитате ли за пътищата около дадено място в Берлин, ще научите колко превозни средства обикновено са преброени там в този час в работен ден, събота или неделя и празник, и кога е пиковият час — с месеца на измерване. Архивът е на няколко месеца, затова никога не казваме как изглежда улицата в момента.",
+      "ask": "Какъв е обичайният трафик на Грунерщрасе в Берлин в 8 ч. в работен ден?"
+    },
+    "uk": {
+      "title": "Звичайний трафік на пунктах підрахунку Берліна",
+      "body": "ViaFrei тепер читає архів Verkehrsdetektion Berlin: погодинні підрахунки понад 160 точок вимірювання на головних вулицях Берліна, які земля публікує щомісяця. Якщо запитати про дороги навколо якогось місця в Берліні, ви дізнаєтеся, скільки транспорту там зазвичай нараховували цієї години в робочий день, суботу чи неділю й свято, і коли година пік — з місяцем вимірювання. Архіву кілька місяців, тому ми ніколи не кажемо, що відбувається на вулиці зараз.",
+      "ask": "Який зазвичай трафік на Грунерштрасе в Берліні о 8 ранку в робочий день?"
+    },
+    "ro": {
+      "title": "Traficul obișnuit la punctele de numărare din Berlin",
+      "body": "ViaFrei citește acum arhiva Verkehrsdetektion Berlin: numărările orare de la peste 160 de puncte de măsurare de pe arterele principale ale Berlinului, pe care landul le publică lună de lună. Întrebați despre drumurile din jurul unui loc din Berlin și aflați câte vehicule au fost numărate de obicei acolo la această oră într-o zi lucrătoare, sâmbătă sau duminică și sărbătoare, și când este ora de vârf — cu luna măsurării. Arhiva are câteva luni, de aceea nu spunem niciodată cum arată strada acum.",
+      "ask": "Cât trafic este de obicei pe Grunerstraße din Berlin la ora 8 într-o zi lucrătoare?"
+    },
+    "tr": {
+      "title": "Berlin'in sayım noktalarında olağan trafik",
+      "body": "ViaFrei artık Verkehrsdetektion Berlin arşivini okuyor: eyaletin ay ay yayımladığı, Berlin'in ana caddelerindeki 160'tan fazla ölçüm noktasının saatlik sayımları. Berlin'de bir yerin çevresindeki yolları sorduğunuzda, orada bu saatte bir iş gününde, cumartesi ya da pazar ve tatil günlerinde genellikle kaç aracın sayıldığını ve en yoğun saatin ne zaman olduğunu ölçüm ayıyla birlikte öğrenirsiniz. Arşiv birkaç aylık olduğu için sokağın şu anki durumunu asla söylemeyiz.",
+      "ask": "Berlin'deki Grunerstraße'de bir iş günü saat 8'de genellikle ne kadar trafik olur?"
+    }
+  },
+  "park-and-ride-berlin": {
+    "de": {
+      "title": "Park-and-Ride in Berlin und im Umland",
+      "body": "ViaFrei kennt jetzt die Park-and-Ride-Anlagen, die das Land Berlin veröffentlicht: 49 Anlagen in der Stadt und 59 im Umland, die der VBB erfasst hat, jeweils mit der Zahl der P+R-Stellplätze und, wo angegeben, Behindertenparkplätzen und zeitlichen Einschränkungen wie einem Wochenmarkt. Wie viele Plätze gerade frei sind, veröffentlicht niemand, und ViaFrei sagt das, statt es zu raten.",
+      "ask": "Gibt es am U-Bahnhof Rudow in Berlin einen P+R-Parkplatz?"
+    },
+    "en": {
+      "title": "Park and ride in and around Berlin",
+      "body": "ViaFrei now knows the park-and-ride sites the State of Berlin publishes: 49 in the city and 59 around it recorded by the VBB, each with its number of P+R spaces and, where given, disabled spaces and time restrictions such as a weekly market. Nobody publishes how many spaces are free right now, and ViaFrei says so instead of guessing.",
+      "ask": "Is there a park-and-ride car park at Rudow U-Bahn station in Berlin?"
+    },
+    "ru": {
+      "title": "Перехватывающие парковки в Берлине и пригородах",
+      "body": "ViaFrei теперь знает перехватывающие парковки (P+R), которые публикует земля Берлин: 49 в городе и 59 в пригородах по данным VBB, каждая с числом мест P+R, а где указано — мест для инвалидов и временных ограничений, например из-за рынка. Сколько мест свободно сейчас, никто не публикует, и ViaFrei так и говорит, а не гадает.",
+      "ask": "Есть ли парковка P+R у станции метро Рудов в Берлине?"
+    },
+    "bg": {
+      "title": "Паркирай и пътувай в Берлин и околностите",
+      "body": "ViaFrei вече познава паркингите „Паркирай и пътувай“ (P+R), които публикува провинция Берлин: 49 в града и 59 в околностите, отчетени от VBB, всеки с броя места P+R и, където е посочено, места за хора с увреждания и времеви ограничения като пазарен ден. Колко места са свободни в момента, никой не публикува, и ViaFrei го казва, вместо да гадае.",
+      "ask": "Има ли паркинг P+R до метростанция Рудов в Берлин?"
+    },
+    "uk": {
+      "title": "Перехоплювальні парковки в Берліні та передмісті",
+      "body": "ViaFrei тепер знає перехоплювальні парковки (P+R), які публікує земля Берлін: 49 у місті та 59 у передмісті за даними VBB, кожна з кількістю місць P+R і, де вказано, місць для людей з інвалідністю та часових обмежень, наприклад через ринок. Скільки місць вільно зараз, ніхто не публікує, і ViaFrei так і каже, а не вгадує.",
+      "ask": "Чи є парковка P+R біля станції метро Рудов у Берліні?"
+    },
+    "ro": {
+      "title": "Park and ride în Berlin și împrejurimi",
+      "body": "ViaFrei cunoaște acum parcările park-and-ride pe care le publică landul Berlin: 49 în oraș și 59 în împrejurimi, înregistrate de VBB, fiecare cu numărul de locuri P+R și, unde este indicat, locuri pentru persoane cu dizabilități și restricții de timp, cum ar fi o zi de piață. Câte locuri sunt libere acum nu publică nimeni, iar ViaFrei spune asta în loc să ghicească.",
+      "ask": "Există o parcare P+R la stația de metrou Rudow din Berlin?"
+    },
+    "tr": {
+      "title": "Berlin'de ve çevresinde park et-devam et",
+      "body": "ViaFrei artık Berlin eyaletinin yayımladığı park et-devam et (P+R) alanlarını biliyor: şehirde 49, çevrede VBB'nin kaydettiği 59 alan; her biri P+R park yeri sayısıyla ve belirtildiği yerde engelli park yerleri ve pazar günü gibi zaman kısıtlamalarıyla. Şu anda kaç yerin boş olduğunu kimse yayımlamıyor; ViaFrei tahmin etmek yerine bunu söylüyor.",
+      "ask": "Berlin'de Rudow metro istasyonunda P+R otoparkı var mı?"
+    }
+  },
+  "lieferzonen-muenchen": {
+    "de": {
+      "title": "Lade- und Lieferzonen in München",
+      "body": "ViaFrei kennt jetzt die Lade- und Lieferzonen, die die Landeshauptstadt München für Lieferdienste und Handwerksbetriebe ausweist, mit der Regel, die dort gilt. Wer nach den Straßen um einen Ort in München fragt, erfährt die nächsten Zonen, zum Beispiel „Laden, Liefern und Leisten (auch Handwerk); Regel laut Herausgeber: Eingeschränktes Halteverbot 0-24 Uhr“. Bei Zonen mit Belegungssensor sagen wir das dazu – den Messwert veröffentlicht die Stadt nicht, deshalb nennen wir nie eine Zone frei. Vor Ort gilt die Beschilderung.",
+      "ask": "Gibt es eine Lieferzone in der Nähe des Viktualienmarkts in München?"
+    },
+    "en": {
+      "title": "Loading and delivery bays in Munich",
+      "body": "ViaFrei now knows the loading and delivery bays the City of Munich marks out for delivery services and trades, with the rule that applies there. Ask about the roads around a place in Munich and you hear the nearest bays, for example \"loading, deliveries and trades' vehicles; the publisher's rule (German): Eingeschränktes Halteverbot 0-24 Uhr\". Where a bay has an occupancy sensor we say so – the city does not publish its reading, so we never call a bay free. The signs on site apply.",
+      "ask": "Is there a loading bay near the Viktualienmarkt in Munich?"
+    },
+    "ru": {
+      "title": "Зоны погрузки и доставки в Мюнхене",
+      "body": "ViaFrei теперь знает зоны погрузки и доставки, которые город Мюнхен выделяет для служб доставки и ремесленников, вместе с правилом, действующим там. Если спросить о дорогах вокруг какого-либо места в Мюнхене, вы узнаете ближайшие зоны и их правила. Если в зоне есть датчик занятости, мы об этом сообщаем — показания город не публикует, поэтому мы никогда не называем зону свободной. На месте действуют знаки.",
+      "ask": "Есть ли зона погрузки рядом с Виктуалиенмаркт в Мюнхене?"
+    },
+    "bg": {
+      "title": "Зони за товарене и доставка в Мюнхен",
+      "body": "ViaFrei вече познава зоните за товарене и доставка, които град Мюнхен отрежда за куриерски служби и занаятчии, заедно с правилото, което важи там. Попитате ли за пътищата около дадено място в Мюнхен, ще научите най-близките зони и техните правила. Когато зоната има сензор за заетост, казваме го — градът не публикува показанията му, затова никога не наричаме зона свободна. На място важат знаците.",
+      "ask": "Има ли зона за доставка близо до Виктуалиенмаркт в Мюнхен?"
+    },
+    "uk": {
+      "title": "Зони завантаження та доставки в Мюнхені",
+      "body": "ViaFrei тепер знає зони завантаження та доставки, які місто Мюнхен виділяє для служб доставки та ремісників, разом із правилом, що там діє. Якщо запитати про дороги навколо якогось місця в Мюнхені, ви дізнаєтеся найближчі зони та їхні правила. Якщо зона має датчик зайнятості, ми про це кажемо — місто не публікує його показання, тому ми ніколи не називаємо зону вільною. На місці діють знаки.",
+      "ask": "Чи є зона доставки поблизу Віктуалієнмаркт у Мюнхені?"
+    },
+    "ro": {
+      "title": "Zone de încărcare și livrare în München",
+      "body": "ViaFrei cunoaște acum zonele de încărcare și livrare pe care orașul München le rezervă serviciilor de livrare și meseriașilor, împreună cu regula care se aplică acolo. Întrebați despre drumurile din jurul unui loc din München și aflați zonele cele mai apropiate și regulile lor. Acolo unde o zonă are senzor de ocupare o spunem — orașul nu publică valorile, de aceea nu numim niciodată o zonă liberă. La fața locului se aplică indicatoarele.",
+      "ask": "Există o zonă de livrare lângă Viktualienmarkt din München?"
+    },
+    "tr": {
+      "title": "Münih'te yükleme ve teslimat alanları",
+      "body": "ViaFrei artık Münih Belediyesi'nin teslimat hizmetleri ve zanaatkârlar için ayırdığı yükleme ve teslimat alanlarını, orada geçerli kuralla birlikte biliyor. Münih'te bir yerin çevresindeki yolları sorduğunuzda en yakın alanları ve kurallarını öğrenirsiniz. Bir alanda doluluk sensörü varsa bunu belirtiriz — şehir ölçümü yayımlamadığı için hiçbir alanı boş diye nitelemeyiz. Yerindeki tabelalar geçerlidir.",
+      "ask": "Münih'te Viktualienmarkt yakınında bir teslimat alanı var mı?"
+    }
+  },
+  "umleitungsstrecken-schleswig-holstein": {
+    "de": {
+      "title": "Umleitungsstrecken in Schleswig-Holstein",
+      "body": "ViaFrei kennt jetzt die Umleitungsstrecken, die der Landesbetrieb Straßenbau und Verkehr Schleswig-Holstein um seine Baustellen ausschildert: für wen sie gelten, wie viel länger sie sind und bis wann. Wer nach den Straßen um einen Ort fragt, erfährt die nächsten Umleitungen, zum Beispiel „für Pkw und Lkw; 2,1 km länger; etwa 5 min mehr; bis 31. Oktober 2026“. Ist die Baustelle vorbei, nennt ViaFrei die Umleitung nicht mehr.",
+      "ask": "Gibt es in Oldenburg in Holstein gerade eine Umleitung?"
+    },
+    "en": {
+      "title": "Detour routes in Schleswig-Holstein",
+      "body": "ViaFrei now knows the detour routes Schleswig-Holstein's road authority signs around its road works: who they are for, how much longer they are and until when. Ask about the roads around a place and you hear the nearest detours, for example \"for cars and lorries; 2.1 km longer; about 5 min more; until 31 October 2026\". Once the works are over, ViaFrei no longer names the detour.",
+      "ask": "Is there a detour in Oldenburg in Holstein right now?"
+    },
+    "ru": {
+      "title": "Объездные маршруты в Шлезвиг-Гольштейне",
+      "body": "ViaFrei теперь знает объездные маршруты, которые дорожное ведомство земли Шлезвиг-Гольштейн обозначает вокруг своих дорожных работ: для кого они, насколько они длиннее и до какого числа действуют. Если спросить о дорогах вокруг какого-либо места, вы узнаете ближайшие объезды, например «для легковых и грузовых автомобилей; длиннее на 2,1 км; примерно на 5 мин дольше; до 31.10.2026». Когда работы закончены, ViaFrei объезд больше не называет.",
+      "ask": "Есть ли сейчас объезд в Ольденбурге-ин-Гольштейне?"
+    },
+    "bg": {
+      "title": "Обходни маршрути в Шлезвиг-Холщайн",
+      "body": "ViaFrei вече познава обходните маршрути, които пътната служба на провинция Шлезвиг-Холщайн обозначава около своите ремонти: за кого са, колко по-дълги са и до кога важат. Попитате ли за пътищата около дадено място, ще научите най-близките обходи, например „за леки и товарни автомобили; по-дълъг с 2,1 км; около 5 мин повече; до 31.10.2026 г.“. Когато ремонтът приключи, ViaFrei вече не посочва обхода.",
+      "ask": "Има ли в момента обход в Олденбург в Холщайн?"
+    },
+    "uk": {
+      "title": "Обʼїзні маршрути в Шлезвіг-Гольштейні",
+      "body": "ViaFrei тепер знає обʼїзні маршрути, які дорожня служба землі Шлезвіг-Гольштейн позначає навколо своїх дорожніх робіт: для кого вони, наскільки вони довші та до якої дати діють. Якщо запитати про дороги навколо якогось місця, ви дізнаєтеся найближчі обʼїзди, наприклад «для легкових і вантажних автомобілів; довший на 2,1 км; приблизно на 5 хв довше; до 31.10.2026». Коли роботи завершено, ViaFrei обʼїзд більше не називає.",
+      "ask": "Чи є зараз обʼїзд в Ольденбурзі-ін-Гольштейні?"
+    },
+    "ro": {
+      "title": "Rute ocolitoare în Schleswig-Holstein",
+      "body": "ViaFrei cunoaște acum rutele ocolitoare pe care autoritatea rutieră a landului Schleswig-Holstein le semnalizează în jurul lucrărilor sale: pentru cine sunt, cu cât sunt mai lungi și până când sunt valabile. Întrebați despre drumurile din jurul unui loc și aflați ocolirile cele mai apropiate, de exemplu „pentru autoturisme și camioane; cu 2,1 km mai lungă; cu aproximativ 5 min mai mult; până la 31.10.2026”. Când lucrările s-au încheiat, ViaFrei nu mai numește ruta ocolitoare.",
+      "ask": "Există acum o rută ocolitoare în Oldenburg in Holstein?"
+    },
+    "tr": {
+      "title": "Schleswig-Holstein'da alternatif güzergâhlar",
+      "body": "ViaFrei artık Schleswig-Holstein eyaletinin yol idaresinin yol çalışmalarının çevresinde işaretlediği alternatif güzergâhları biliyor: kimin için oldukları, ne kadar uzun oldukları ve ne zamana kadar geçerli oldukları. Bir yerin çevresindeki yolları sorduğunuzda en yakın alternatif güzergâhları öğrenirsiniz, örneğin \"otomobil ve kamyonlar için; 2,1 km daha uzun; yaklaşık 5 dk daha fazla; 31.10.2026 tarihine kadar\". Çalışmalar bittiğinde ViaFrei alternatif güzergâhı artık söylemiyor.",
+      "ask": "Oldenburg in Holstein'da şu anda bir alternatif güzergâh var mı?"
+    }
+  },
+  "umweltzone-essen": {
+    "de": {
+      "title": "Umweltzone Essen aus der Grenze der Stadt",
+      "body": "Ob ein Ort in Essen in der Umweltzone liegt, beantwortet ViaFrei jetzt aus der Grenze, die die Stadt Essen selbst veröffentlicht. Die gleiche Zone im Verzeichnis des Umweltbundesamts wird einmal genannt und beide Quellen werden angegeben; ist die Datei der Stadt veraltet, antwortet das Verzeichnis allein. Ausnahmen erteilt die Stadt, ViaFrei sagt dazu nichts.",
+      "ask": "Liegt der Essener Hauptbahnhof in der Umweltzone?"
+    },
+    "en": {
+      "title": "Essen's low-emission zone from the city's own boundary",
+      "body": "Whether a place in Essen lies inside the low-emission zone is now answered from the boundary the City of Essen publishes itself. The same zone in the Umweltbundesamt's register is named once and both sources are credited; if the city's file is out of date, the register answers alone. Exemptions are the city's to grant, and ViaFrei says nothing about them.",
+      "ask": "Is Essen Hauptbahnhof inside the low-emission zone?"
+    },
+    "ru": {
+      "title": "Экологическая зона Эссена по границе самого города",
+      "body": "Находится ли место в Эссене в экологической зоне, ViaFrei теперь отвечает по границе, которую публикует сам город Эссен. Та же зона в реестре Федерального ведомства по охране окружающей среды называется один раз, и указываются оба источника; если файл города устарел, отвечает один реестр. Исключения выдаёт город, ViaFrei о них ничего не говорит.",
+      "ask": "Находится ли главный вокзал Эссена в экологической зоне?"
+    },
+    "bg": {
+      "title": "Екологичната зона на Есен по границата на самия град",
+      "body": "Дали място в Есен е в екологичната зона, ViaFrei вече отговаря по границата, която публикува самият град Есен. Същата зона в регистъра на Федералната служба по околна среда се назовава веднъж и се посочват и двата източника; ако файлът на града е остарял, отговаря само регистърът. Изключенията се дават от града и ViaFrei не казва нищо за тях.",
+      "ask": "В екологичната зона ли е централната гара на Есен?"
+    },
+    "uk": {
+      "title": "Екологічна зона Ессена за межею самого міста",
+      "body": "Чи розташоване місце в Ессені в екологічній зоні, ViaFrei тепер відповідає за межею, яку публікує саме місто Ессен. Та сама зона в реєстрі Федерального відомства з охорони довкілля називається один раз, і зазначаються обидва джерела; якщо файл міста застарів, відповідає лише реєстр. Винятки надає місто, ViaFrei про них нічого не каже.",
+      "ask": "Чи розташований головний вокзал Ессена в екологічній зоні?"
+    },
+    "ro": {
+      "title": "Zona cu emisii reduse din Essen, după limita publicată de oraș",
+      "body": "Dacă un loc din Essen se află în zona cu emisii reduse, ViaFrei răspunde acum după limita pe care o publică chiar orașul Essen. Aceeași zonă din registrul Agenției Federale de Mediu este numită o singură dată și ambele surse sunt menționate; dacă fișierul orașului este învechit, răspunde doar registrul. Excepțiile le acordă orașul, iar ViaFrei nu spune nimic despre ele.",
+      "ask": "Gara centrală din Essen se află în zona cu emisii reduse?"
+    },
+    "tr": {
+      "title": "Essen'in düşük emisyon bölgesi, şehrin kendi sınırından",
+      "body": "Essen'deki bir yerin düşük emisyon bölgesinde olup olmadığını ViaFrei artık Essen şehrinin kendi yayımladığı sınırdan yanıtlıyor. Federal Çevre Ajansı'nın kaydındaki aynı bölge bir kez anılıyor ve iki kaynak da belirtiliyor; şehrin dosyası eskiyse yalnızca kayıt yanıtlıyor. İstisnaları şehir verir; ViaFrei bunlar hakkında bir şey söylemiyor.",
+      "ask": "Essen Merkez Garı düşük emisyon bölgesinde mi?"
+    }
+  },
+  "umweltzone-bochum": {
+    "de": {
+      "title": "Umweltzone Bochum aus der Grenze der Stadt",
+      "body": "Ob ein Ort in Bochum in der Umweltzone liegt, beantwortet ViaFrei jetzt aus der Grenze, die die Stadt Bochum selbst veröffentlicht. Die gleiche Zone im Verzeichnis des Umweltbundesamts wird einmal genannt und beide Quellen werden angegeben; ist die Datei der Stadt veraltet, antwortet das Verzeichnis allein. Ausnahmen erteilt die Stadt, ViaFrei sagt dazu nichts.",
+      "ask": "Liegt das Bochumer Rathaus in der Umweltzone?"
+    },
+    "en": {
+      "title": "Bochum's low-emission zone from the city's own boundary",
+      "body": "Whether a place in Bochum lies inside the low-emission zone is now answered from the boundary the City of Bochum publishes itself. The same zone in the Umweltbundesamt's register is named once and both sources are credited; if the city's file is out of date, the register answers alone. Exemptions are the city's to grant, and ViaFrei says nothing about them.",
+      "ask": "Is Bochum's town hall inside the low-emission zone?"
+    },
+    "ru": {
+      "title": "Экологическая зона Бохума по границе самого города",
+      "body": "Находится ли место в Бохуме в экологической зоне, ViaFrei теперь отвечает по границе, которую публикует сам город Бохум. Та же зона в реестре Федерального ведомства по охране окружающей среды называется один раз, и указываются оба источника; если файл города устарел, отвечает один реестр. Исключения выдаёт город, ViaFrei о них ничего не говорит.",
+      "ask": "Находится ли ратуша Бохума в экологической зоне?"
+    },
+    "bg": {
+      "title": "Екологичната зона на Бохум по границата на самия град",
+      "body": "Дали място в Бохум е в екологичната зона, ViaFrei вече отговаря по границата, която публикува самият град Бохум. Същата зона в регистъра на Федералната служба по околна среда се назовава веднъж и се посочват и двата източника; ако файлът на града е остарял, отговаря само регистърът. Изключенията се дават от града и ViaFrei не казва нищо за тях.",
+      "ask": "В екологичната зона ли е кметството на Бохум?"
+    },
+    "uk": {
+      "title": "Екологічна зона Бохума за межею самого міста",
+      "body": "Чи розташоване місце в Бохумі в екологічній зоні, ViaFrei тепер відповідає за межею, яку публікує саме місто Бохум. Та сама зона в реєстрі Федерального відомства з охорони довкілля називається один раз, і зазначаються обидва джерела; якщо файл міста застарів, відповідає лише реєстр. Винятки надає місто, ViaFrei про них нічого не каже.",
+      "ask": "Чи розташована ратуша Бохума в екологічній зоні?"
+    },
+    "ro": {
+      "title": "Zona cu emisii reduse din Bochum, după limita publicată de oraș",
+      "body": "Dacă un loc din Bochum se află în zona cu emisii reduse, ViaFrei răspunde acum după limita pe care o publică chiar orașul Bochum. Aceeași zonă din registrul Agenției Federale de Mediu este numită o singură dată și ambele surse sunt menționate; dacă fișierul orașului este învechit, răspunde doar registrul. Excepțiile le acordă orașul, iar ViaFrei nu spune nimic despre ele.",
+      "ask": "Primăria din Bochum se află în zona cu emisii reduse?"
+    },
+    "tr": {
+      "title": "Bochum'un düşük emisyon bölgesi, şehrin kendi sınırından",
+      "body": "Bochum'daki bir yerin düşük emisyon bölgesinde olup olmadığını ViaFrei artık Bochum şehrinin kendi yayımladığı sınırdan yanıtlıyor. Federal Çevre Ajansı'nın kaydındaki aynı bölge bir kez anılıyor ve iki kaynak da belirtiliyor; şehrin dosyası eskiyse yalnızca kayıt yanıtlıyor. İstisnaları şehir verir; ViaFrei bunlar hakkında bir şey söylemiyor.",
+      "ask": "Bochum belediye binası düşük emisyon bölgesinde mi?"
+    }
+  },
+  "grenzuebergaenge-brandenburg": {
+    "de": {
+      "title": "Grenzübergänge nach Polen in Brandenburg",
+      "body": "ViaFrei kennt jetzt die 13 Straßen-Grenzübergänge von Brandenburg nach Polen, die der Landesbetrieb Straßenwesen Brandenburg veröffentlicht, jeweils mit der Straße und dem deutschen und polnischen Ortsnamen. Wer nach dem Verkehr an einem Ort nahe der Grenze fragt, erfährt die nächsten Übergänge im Umkreis von 25 km, eine Fähre als Fähre. Wartezeiten veröffentlicht die Quelle nicht, und ViaFrei nennt keine.",
+      "ask": "Wie ist die Verkehrslage in Frankfurt (Oder)?"
+    },
+    "en": {
+      "title": "Border crossings to Poland in Brandenburg",
+      "body": "ViaFrei now knows the 13 road border crossings from Brandenburg to Poland that the Landesbetrieb Straßenwesen Brandenburg publishes, each with its road and the German and Polish place names. Ask about traffic at a place near the border and you learn the nearest crossings within 25 km, a ferry said as one. The source publishes no waiting times, and ViaFrei gives none.",
+      "ask": "What is the traffic like in Frankfurt (Oder)?"
+    },
+    "ru": {
+      "title": "Пограничные переходы в Польшу в Бранденбурге",
+      "body": "ViaFrei теперь знает 13 автомобильных пограничных переходов из Бранденбурга в Польшу, которые публикует Landesbetrieb Straßenwesen Brandenburg, — с дорогой и немецким и польским названием места. Если спросить о движении в месте у границы, вы узнаете ближайшие переходы в радиусе 25 км, паром — как паром. Время ожидания источник не публикует, и ViaFrei его не называет.",
+      "ask": "Какая дорожная обстановка во Франкфурте-на-Одере?"
+    },
+    "bg": {
+      "title": "Гранични пунктове към Полша в Бранденбург",
+      "body": "ViaFrei вече познава 13-те пътни гранични пункта от Бранденбург към Полша, които публикува Landesbetrieb Straßenwesen Brandenburg — всеки с пътя и германското и полското име на мястото. Попитате ли за движението на място близо до границата, ще научите най-близките пунктове в радиус 25 km, а фериботът е посочен като ферибот. Източникът не публикува време за чакане и ViaFrei не посочва такова.",
+      "ask": "Каква е пътната обстановка във Франкфурт на Одер?"
+    },
+    "uk": {
+      "title": "Прикордонні переходи до Польщі в Бранденбурзі",
+      "body": "ViaFrei тепер знає 13 автомобільних прикордонних переходів з Бранденбурга до Польщі, які публікує Landesbetrieb Straßenwesen Brandenburg, — з дорогою та німецькою й польською назвою місця. Якщо запитати про рух у місці біля кордону, ви дізнаєтеся найближчі переходи в радіусі 25 км, а пором названо поромом. Час очікування джерело не публікує, і ViaFrei його не називає.",
+      "ask": "Яка ситуація на дорогах у Франкфурті-на-Одері?"
+    },
+    "ro": {
+      "title": "Puncte de trecere a frontierei spre Polonia în Brandenburg",
+      "body": "ViaFrei cunoaște acum cele 13 puncte rutiere de trecere a frontierei din Brandenburg spre Polonia pe care le publică Landesbetrieb Straßenwesen Brandenburg, fiecare cu drumul și cu numele german și polonez al localității. Dacă întrebați despre trafic într-un loc de lângă frontieră, aflați cele mai apropiate puncte pe o rază de 25 km, iar un feribot este numit feribot. Sursa nu publică timpi de așteptare, iar ViaFrei nu dă niciunul.",
+      "ask": "Cum este traficul în Frankfurt (Oder)?"
+    },
+    "tr": {
+      "title": "Brandenburg'da Polonya'ya sınır kapıları",
+      "body": "ViaFrei artık Landesbetrieb Straßenwesen Brandenburg'un yayımladığı, Brandenburg'dan Polonya'ya geçen 13 kara yolu sınır kapısını, her birini yolu ve Almanca ve Lehçe yer adıyla biliyor. Sınıra yakın bir yerdeki trafiği sorduğunuzda 25 km içindeki en yakın kapıları öğrenirsiniz; bir feribot feribot olarak belirtilir. Kaynak bekleme sürelerini yayımlamıyor ve ViaFrei de vermiyor.",
+      "ask": "Frankfurt (Oder)'de trafik nasıl?"
+    }
+  },
+  "blindenampeln-frankfurt": {
+    "de": {
+      "title": "Ampeln mit Blindensignal in Frankfurt am Main",
+      "body": "ViaFrei kennt jetzt die 843 Ampeln, die die Stadt Frankfurt am Main veröffentlicht, und die 166 davon mit einem akustischen Signal für blinde und sehbehinderte Menschen. Wer nach einem Bahnhof oder einer Haltestelle fragt, erfährt, wie viele Ampeln im Umkreis von 300 m stehen und welche davon ein Blindensignal haben. Steht keine auf der Liste der Stadt, sagt ViaFrei genau das, und nicht, dass es keines gibt.",
+      "ask": "Gibt es an der Haltestelle Hauptfriedhof in Frankfurt Ampeln mit Blindensignal?"
+    },
+    "en": {
+      "title": "Traffic signals with acoustic signals for blind pedestrians in Frankfurt am Main",
+      "body": "ViaFrei now knows the 843 traffic signals the City of Frankfurt am Main publishes, and the 166 of them with an acoustic signal for blind and partially sighted people. Ask about a station or stop and you learn how many signals stand within 300 m and which of them have an acoustic signal. Where none is on the city's list, ViaFrei says exactly that, not that there is none.",
+      "ask": "Are there traffic signals with an acoustic signal for blind pedestrians at the Hauptfriedhof stop in Frankfurt?"
+    },
+    "ru": {
+      "title": "Светофоры со звуковым сигналом для незрячих во Франкфурте-на-Майне",
+      "body": "ViaFrei теперь знает 843 светофора, которые публикует город Франкфурт-на-Майне, и 166 из них со звуковым сигналом для незрячих и слабовидящих людей. Если спросить о вокзале или остановке, вы узнаете, сколько светофоров стоит в радиусе 300 м и у каких из них есть звуковой сигнал. Если в списке города нет ни одного, ViaFrei так и говорит, а не утверждает, что их нет.",
+      "ask": "Есть ли у остановки Hauptfriedhof во Франкфурте светофоры со звуковым сигналом для незрячих?"
+    },
+    "bg": {
+      "title": "Светофари със звуков сигнал за незрящи във Франкфурт на Майн",
+      "body": "ViaFrei вече познава 843-те светофара, които публикува град Франкфурт на Майн, и 166-те от тях със звуков сигнал за незрящи и слабовиждащи хора. Попитате ли за гара или спирка, ще научите колко светофара има в радиус 300 m и кои от тях имат звуков сигнал. Ако в списъка на града няма нито един, ViaFrei казва точно това, а не че няма такъв.",
+      "ask": "Има ли светофари със звуков сигнал за незрящи при спирка Hauptfriedhof във Франкфурт?"
+    },
+    "uk": {
+      "title": "Світлофори зі звуковим сигналом для незрячих у Франкфурті-на-Майні",
+      "body": "ViaFrei тепер знає 843 світлофори, які публікує місто Франкфурт-на-Майні, і 166 з них зі звуковим сигналом для незрячих і людей зі слабким зором. Якщо запитати про вокзал чи зупинку, ви дізнаєтеся, скільки світлофорів стоїть у радіусі 300 м і які з них мають звуковий сигнал. Якщо в переліку міста немає жодного, ViaFrei так і каже, а не стверджує, що їх немає.",
+      "ask": "Чи є біля зупинки Hauptfriedhof у Франкфурті світлофори зі звуковим сигналом для незрячих?"
+    },
+    "ro": {
+      "title": "Semafoare cu semnal acustic pentru nevăzători în Frankfurt am Main",
+      "body": "ViaFrei cunoaște acum cele 843 de semafoare pe care le publică orașul Frankfurt am Main și cele 166 dintre ele cu semnal acustic pentru persoanele nevăzătoare și cu deficiențe de vedere. Dacă întrebați despre o gară sau o stație, aflați câte semafoare se află pe o rază de 300 m și care dintre ele au semnal acustic. Dacă niciunul nu este pe lista orașului, ViaFrei spune exact asta, nu că nu există.",
+      "ask": "Există semafoare cu semnal acustic pentru nevăzători la stația Hauptfriedhof din Frankfurt?"
+    },
+    "tr": {
+      "title": "Frankfurt am Main'de görme engelliler için sesli sinyalli trafik ışıkları",
+      "body": "ViaFrei artık Frankfurt am Main şehrinin yayımladığı 843 trafik ışığını ve bunlardan görme engelli ve az gören kişiler için sesli sinyali olan 166'sını biliyor. Bir istasyonu veya durağı sorduğunuzda 300 m içinde kaç trafik ışığı olduğunu ve hangilerinde sesli sinyal bulunduğunu öğrenirsiniz. Şehrin listesinde hiçbiri yoksa ViaFrei tam olarak bunu söyler, hiç olmadığını değil.",
+      "ask": "Frankfurt'taki Hauptfriedhof durağında görme engelliler için sesli sinyalli trafik ışığı var mı?"
+    }
+  },
+  "winterdienst-karlsruhe": {
+    "de": {
+      "title": "Winterdienst in Karlsruhe",
+      "body": "ViaFrei kennt jetzt die 6 435 Straßenabschnitte, die der Winterdienst der Stadt Karlsruhe räumt, mit ihrer Priorität. Wer nach der Lage auf den Straßen eines Ortes fragt, erfährt, welche Straßen in der Nähe im Winter geräumt werden und welche zuerst. Steht eine Straße nicht auf dem Plan der Stadt, sagt ViaFrei nicht, dass sie nicht geräumt wird.",
+      "ask": "Welche Straßen am Ettlinger Tor in Karlsruhe räumt der Winterdienst zuerst?"
+    },
+    "en": {
+      "title": "Winter service in Karlsruhe",
+      "body": "ViaFrei now knows the 6,435 street sections the City of Karlsruhe's winter service clears, with their priority. Ask about the roads around a place and you learn which streets nearby are cleared in winter and which come first. Where a street is not on the city's plan, ViaFrei does not say it is not cleared.",
+      "ask": "Which streets near the Ettlinger Tor in Karlsruhe does the winter service clear first?"
+    },
+    "ru": {
+      "title": "Зимняя уборка дорог в Карлсруэ",
+      "body": "ViaFrei теперь знает 6 435 участков улиц, которые убирает зимняя служба города Карлсруэ, с их приоритетом. Если спросить о дорогах вокруг какого-либо места, вы узнаете, какие улицы поблизости убираются зимой и какие в первую очередь. Если улицы нет в плане города, ViaFrei не утверждает, что её не убирают.",
+      "ask": "Какие улицы у Ettlinger Tor в Карлсруэ зимняя служба убирает в первую очередь?"
+    },
+    "bg": {
+      "title": "Зимно почистване в Карлсруе",
+      "body": "ViaFrei вече познава 6 435-те участъка от улици, които зимната служба на град Карлсруе почиства, с техния приоритет. Попитате ли за пътищата около дадено място, ще научите кои улици наблизо се почистват през зимата и кои първи. Ако една улица не е в плана на града, ViaFrei не казва, че тя не се почиства.",
+      "ask": "Кои улици край Ettlinger Tor в Карлсруе зимната служба почиства първо?"
+    },
+    "uk": {
+      "title": "Зимове прибирання доріг у Карлсруе",
+      "body": "ViaFrei тепер знає 6 435 ділянок вулиць, які прибирає зимова служба міста Карлсруе, з їхнім пріоритетом. Якщо запитати про дороги навколо якогось місця, ви дізнаєтеся, які вулиці поблизу прибирають узимку і які першими. Якщо вулиці немає в плані міста, ViaFrei не стверджує, що її не прибирають.",
+      "ask": "Які вулиці біля Ettlinger Tor у Карлсруе зимова служба прибирає першими?"
+    },
+    "ro": {
+      "title": "Deszăpezirea în Karlsruhe",
+      "body": "ViaFrei cunoaște acum cele 6 435 de tronsoane de stradă pe care le deszăpezește serviciul de iarnă al orașului Karlsruhe, cu prioritatea lor. Dacă întrebați despre drumurile din jurul unui loc, aflați ce străzi din apropiere sunt deszăpezite iarna și care sunt primele. Dacă o stradă nu este în planul orașului, ViaFrei nu spune că nu este deszăpezită.",
+      "ask": "Ce străzi de lângă Ettlinger Tor din Karlsruhe deszăpezește mai întâi serviciul de iarnă?"
+    },
+    "tr": {
+      "title": "Karlsruhe'de kış hizmeti",
+      "body": "ViaFrei artık Karlsruhe şehrinin kış hizmetinin temizlediği 6.435 sokak kesimini öncelikleriyle birlikte biliyor. Bir yerin çevresindeki yolları sorduğunuzda yakındaki hangi sokakların kışın temizlendiğini ve hangilerinin önce geldiğini öğrenirsiniz. Bir sokak şehrin planında yoksa ViaFrei onun temizlenmediğini söylemez.",
+      "ask": "Karlsruhe'de Ettlinger Tor yakınında kış hizmeti önce hangi sokakları temizliyor?"
+    }
+  },
+  "lkw-verbote-dresden": {
+    "de": {
+      "title": "Lkw-Verbotszonen und Lkw-Vorrangrouten in Dresden",
+      "body": "ViaFrei liest jetzt die Lkw-Verbotszonen und das Lkw-Vorrangroutennetz, die die Landeshauptstadt Dresden veröffentlicht. Für einen Ort in Dresden sagt ViaFrei, ob dort ein Lkw-Verbot gilt und wie weit die nächste Lkw-Vorrangroute entfernt ist. Gewicht, Fahrzeugklasse und Zeiten nennt die Stadt nicht, und ViaFrei sagt das, statt sie zu raten: es gilt die Beschilderung vor Ort.",
+      "ask": "Gilt am Dresdner Altmarkt ein Lkw-Verbot?"
+    },
+    "en": {
+      "title": "Lorry ban zones and lorry priority routes in Dresden",
+      "body": "ViaFrei now reads the lorry ban zones and the lorry priority route network the City of Dresden publishes. For a place in Dresden, ViaFrei says whether a lorry ban applies there and how far away the nearest lorry priority route runs. The city does not state weight, vehicle class or times, and ViaFrei says so instead of guessing: the signs on site apply.",
+      "ask": "Is there a lorry ban at the Altmarkt in Dresden?"
+    },
+    "ru": {
+      "title": "Зоны запрета для грузовиков и приоритетные маршруты в Дрездене",
+      "body": "ViaFrei теперь читает зоны запрета для грузовиков и сеть приоритетных маршрутов для грузовиков, которые публикует столица земли Дрезден. Для места в Дрездене ViaFrei говорит, действует ли там запрет для грузовиков и как далеко ближайший приоритетный маршрут. Массу, класс транспортного средства и время город не указывает, и ViaFrei так и говорит, а не гадает: действуют знаки на месте.",
+      "ask": "Действует ли запрет для грузовиков на площади Альтмаркт в Дрездене?"
+    },
+    "bg": {
+      "title": "Зони със забрана за камиони и приоритетни маршрути в Дрезден",
+      "body": "ViaFrei вече чете зоните със забрана за камиони и мрежата от приоритетни маршрути за камиони, които публикува провинциалната столица Дрезден. За място в Дрезден ViaFrei казва дали там важи забрана за камиони и колко далеч е най-близкият приоритетен маршрут. Масата, класът на превозното средство и часовете градът не посочва и ViaFrei го казва, вместо да гадае: важат знаците на място.",
+      "ask": "Важи ли забрана за камиони на площад Алтмаркт в Дрезден?"
+    },
+    "uk": {
+      "title": "Зони заборони для вантажівок і пріоритетні маршрути в Дрездені",
+      "body": "ViaFrei тепер читає зони заборони для вантажівок і мережу пріоритетних маршрутів для вантажівок, які публікує столиця землі Дрезден. Для місця в Дрездені ViaFrei каже, чи діє там заборона для вантажівок і як далеко найближчий пріоритетний маршрут. Масу, клас транспортного засобу й час місто не вказує, і ViaFrei так і каже, а не вгадує: діють знаки на місці.",
+      "ask": "Чи діє заборона для вантажівок на площі Альтмаркт у Дрездені?"
+    },
+    "ro": {
+      "title": "Zone interzise camioanelor și rute prioritare pentru camioane în Dresda",
+      "body": "ViaFrei citește acum zonele interzise camioanelor și rețeaua de rute prioritare pentru camioane pe care le publică orașul Dresda. Pentru un loc din Dresda, ViaFrei spune dacă acolo se aplică o interdicție pentru camioane și cât de departe trece cea mai apropiată rută prioritară. Orașul nu precizează masa, categoria vehiculului sau orele, iar ViaFrei spune asta în loc să ghicească: se aplică indicatoarele de pe teren.",
+      "ask": "Există o interdicție pentru camioane în piața Altmarkt din Dresda?"
+    },
+    "tr": {
+      "title": "Dresden'de kamyon yasağı bölgeleri ve kamyon öncelikli güzergâhları",
+      "body": "ViaFrei artık Dresden eyalet başkentinin yayımladığı kamyon yasağı bölgelerini ve kamyon öncelikli güzergâh ağını okuyor. Dresden'deki bir yer için ViaFrei orada bir kamyon yasağı olup olmadığını ve en yakın kamyon öncelikli güzergâhının ne kadar uzakta olduğunu söylüyor. Şehir ağırlığı, araç sınıfını ve saatleri belirtmiyor; ViaFrei de tahmin etmek yerine bunu söylüyor: yerindeki işaretler geçerlidir.",
+      "ask": "Dresden'deki Altmarkt'ta kamyon yasağı var mı?"
+    }
+  },
+  "schwertransport-netz-hamburg": {
+    "de": {
+      "title": "Das Großraum- und Schwertransport-Netz in Hamburg",
+      "body": "ViaFrei liest jetzt das Großraum- und Schwertransport-Netz, das der Landesbetrieb Verkehr Hamburg veröffentlicht: die Strecken für Großraum- und Schwertransporte in und durch Hamburg. Für einen Ort in Hamburg nennt ViaFrei den nächsten Abschnitt mit seinen Straßen. Das Netz hilft beim Antrag in VEMAGS und ist keine Erlaubnis, und ViaFrei sagt das mit jeder Antwort.",
+      "ask": "Wo verläuft am Hamburger Rathaus das Netz für Schwertransporte?"
+    },
+    "en": {
+      "title": "Hamburg's network for oversize and heavy transport",
+      "body": "ViaFrei now reads the network for oversize and heavy transport that Hamburg's Landesbetrieb Verkehr publishes: the routes for oversize and heavy loads in and through Hamburg. For a place in Hamburg, ViaFrei names the nearest section with its streets. The network helps with an application in VEMAGS and is no permit, and ViaFrei says so with every answer.",
+      "ask": "Where does the heavy transport network run near Hamburg's Rathaus?"
+    },
+    "ru": {
+      "title": "Сеть для крупногабаритных и тяжеловесных перевозок в Гамбурге",
+      "body": "ViaFrei теперь читает сеть для крупногабаритных и тяжеловесных перевозок, которую публикует транспортное ведомство Гамбурга (Landesbetrieb Verkehr): маршруты для таких перевозок в Гамбурге и через него. Для места в Гамбурге ViaFrei называет ближайший участок с его улицами. Сеть помогает при подаче заявки в VEMAGS и не является разрешением, и ViaFrei говорит это в каждом ответе.",
+      "ask": "Где у Гамбургской ратуши проходит сеть для тяжеловесных перевозок?"
+    },
+    "bg": {
+      "title": "Мрежата за извънгабаритни и тежки превози в Хамбург",
+      "body": "ViaFrei вече чете мрежата за извънгабаритни и тежки превози, която публикува транспортната служба на Хамбург (Landesbetrieb Verkehr): маршрутите за такива превози в и през Хамбург. За място в Хамбург ViaFrei посочва най-близкия участък с неговите улици. Мрежата помага при заявлението във VEMAGS и не е разрешение, и ViaFrei го казва във всеки отговор.",
+      "ask": "Къде минава мрежата за тежки превози край кметството на Хамбург?"
+    },
+    "uk": {
+      "title": "Мережа для великогабаритних і великовагових перевезень у Гамбурзі",
+      "body": "ViaFrei тепер читає мережу для великогабаритних і великовагових перевезень, яку публікує транспортне відомство Гамбурга (Landesbetrieb Verkehr): маршрути для таких перевезень у Гамбурзі та через нього. Для місця в Гамбурзі ViaFrei називає найближчу ділянку з її вулицями. Мережа допомагає під час заявки у VEMAGS і не є дозволом, і ViaFrei каже це в кожній відповіді.",
+      "ask": "Де біля Гамбурзької ратуші проходить мережа для великовагових перевезень?"
+    },
+    "ro": {
+      "title": "Rețeaua pentru transporturi agabaritice și grele din Hamburg",
+      "body": "ViaFrei citește acum rețeaua pentru transporturi agabaritice și grele publicată de Landesbetrieb Verkehr din Hamburg: traseele pentru astfel de transporturi în și prin Hamburg. Pentru un loc din Hamburg, ViaFrei numește cel mai apropiat tronson cu străzile lui. Rețeaua ajută la cererea din VEMAGS și nu este o autorizație, iar ViaFrei spune asta în fiecare răspuns.",
+      "ask": "Pe unde trece rețeaua pentru transporturi grele lângă primăria din Hamburg?"
+    },
+    "tr": {
+      "title": "Hamburg'da ağır ve gabari dışı taşıma ağı",
+      "body": "ViaFrei artık Hamburg Landesbetrieb Verkehr'in yayımladığı ağır ve gabari dışı taşıma ağını okuyor: Hamburg içinde ve Hamburg üzerinden bu tür taşımalar için güzergâhlar. Hamburg'daki bir yer için ViaFrei en yakın kesimi sokaklarıyla birlikte veriyor. Ağ VEMAGS'taki başvuruya yardımcı olur ve bir izin değildir; ViaFrei bunu her yanıtta söylüyor.",
+      "ask": "Hamburg Belediye Sarayı yakınında ağır taşıma ağı nereden geçiyor?"
+    }
+  },
+  "verkehrszaehlung-hamburg": {
+    "de": {
+      "title": "Gezählter Verkehr in Hamburg",
+      "body": "ViaFrei liest jetzt die Verkehrszählung der Hamburger Behörde für Verkehr und Mobilitätswende: wie viele Kraftfahrzeuge die Infrarot-Zählstellen der Stadt in jeder Viertelstunde gezählt haben, und an vielen Stellen auch den Schwerverkehr. Wenn Sie nach den Straßen um einen Ort fragen, nennt ViaFrei die nächsten Zählquerschnitte mit ihrer Zahl und je Richtung, zum Beispiel \"133 Kfz zwischen 20:15 und 20:30\". Eine Zählung ist eine Menge, keine Aussage über Stau oder freie Fahrt, und ViaFrei sagt das dazu.",
+      "ask": "Wie viel Verkehr ist gerade am Hamburger Hauptbahnhof?"
+    },
+    "en": {
+      "title": "Counted traffic in Hamburg",
+      "body": "ViaFrei now reads the traffic counts of Hamburg's Behörde für Verkehr und Mobilitätswende: how many motor vehicles the city's infrared counting sites counted in each quarter hour, and at many sites the heavy vehicles too. When you ask about the roads around a place, ViaFrei names the nearest counting cross-sections with their number and by direction, for example \"133 motor vehicles between 20:15 and 20:30\". A count is a volume, not a statement about congestion or free flow, and ViaFrei says so.",
+      "ask": "How much traffic is there at Hamburg Hauptbahnhof right now?"
+    },
+    "ru": {
+      "title": "Подсчёт транспорта в Гамбурге",
+      "body": "ViaFrei теперь читает данные подсчёта транспорта гамбургского ведомства транспорта и мобильности: сколько автомобилей насчитали городские инфракрасные пункты учёта за каждую четверть часа, а во многих местах и грузовой транспорт. Когда вы спрашиваете о дорогах вокруг места, ViaFrei называет ближайшие сечения учёта с числом и по направлениям, например «133 автомобиля с 20:15 до 20:30». Подсчёт — это количество, а не сведения о пробке или свободном движении, и ViaFrei говорит об этом.",
+      "ask": "Сколько сейчас транспорта у главного вокзала Гамбурга?"
+    },
+    "bg": {
+      "title": "Преброен трафик в Хамбург",
+      "body": "ViaFrei вече чете преброяването на трафика на хамбургското ведомство за транспорт и мобилност: колко моторни превозни средства са преброили инфрачервените пунктове на града за всеки четвърт час, а на много места и тежкотоварните. Когато питате за пътищата около дадено място, ViaFrei назовава най-близките сечения за преброяване с броя и по посоки, например „133 превозни средства между 20:15 и 20:30“. Преброяването е брой, а не твърдение за задръстване или свободно движение, и ViaFrei го казва.",
+      "ask": "Колко е трафикът в момента до Централната гара на Хамбург?"
+    },
+    "uk": {
+      "title": "Підрахунок транспорту в Гамбурзі",
+      "body": "ViaFrei тепер читає дані підрахунку транспорту гамбурзького відомства транспорту й мобільності: скільки автомобілів нарахували міські інфрачервоні пункти обліку за кожну чверть години, а в багатьох місцях і вантажний транспорт. Коли ви питаєте про дороги навколо місця, ViaFrei називає найближчі перерізи обліку з кількістю та за напрямками, наприклад «133 автомобілі з 20:15 до 20:30». Підрахунок — це кількість, а не відомості про затор чи вільний рух, і ViaFrei про це каже.",
+      "ask": "Скільки зараз транспорту біля головного вокзалу Гамбурга?"
+    },
+    "ro": {
+      "title": "Trafic numărat în Hamburg",
+      "body": "ViaFrei citește acum numărătoarea traficului autorității pentru transport și mobilitate din Hamburg: câte autovehicule au numărat punctele de numărare cu infraroșu ale orașului în fiecare sfert de oră, iar în multe locuri și vehiculele grele. Când întrebați despre drumurile din jurul unui loc, ViaFrei numește cele mai apropiate secțiuni de numărare, cu numărul și pe sensuri, de exemplu „133 de autovehicule între 20:15 și 20:30”. O numărare este un volum, nu o afirmație despre ambuteiaj sau trafic fluid, iar ViaFrei spune asta.",
+      "ask": "Cât trafic este acum la gara centrală din Hamburg?"
+    },
+    "tr": {
+      "title": "Hamburg'da sayılan trafik",
+      "body": "ViaFrei artık Hamburg Ulaştırma ve Mobilite Dairesi'nin trafik sayımlarını okuyor: şehrin kızılötesi sayım noktalarının her çeyrek saatte kaç motorlu taşıt saydığı ve birçok noktada ağır vasıtalar. Bir yerin çevresindeki yolları sorduğunuzda ViaFrei en yakın sayım kesitlerini sayılarıyla ve yönlere göre söyler, örneğin \"20:15 ile 20:30 arasında 133 motorlu taşıt\". Bir sayım bir hacimdir; trafik sıkışıklığı ya da akıcı trafik hakkında bir ifade değildir ve ViaFrei bunu da söyler.",
+      "ask": "Hamburg Ana Tren İstasyonu'nda şu anda ne kadar trafik var?"
+    }
+  },
+  "reisebusparkplaetze-hamburg": {
+    "de": {
+      "title": "Plätze für Reisebusse in Hamburg",
+      "body": "ViaFrei kennt jetzt die Plätze, die Hamburg für Reisebusse ausweist: die Straße, wie viele Busse dort Platz haben und was die Stadt dazu schreibt, etwa \"Parkscheibe 2 Std.\" oder \"nur Ein- und Aussteigen\". Wenn Sie nach Parkplätzen um einen Ort fragen, nennt ViaFrei die nächsten drei in einem eigenen Abschnitt, die zum Parken zuerst. Ob dort gerade Platz frei ist, veröffentlicht die Stadt nicht; vor Ort gilt die Beschilderung.",
+      "ask": "Wo kann ein Reisebus am Hamburger Hauptbahnhof parken?"
+    },
+    "en": {
+      "title": "Places for coaches in Hamburg",
+      "body": "ViaFrei now knows the places Hamburg sets aside for coaches: the street, how many coaches fit and what the city says about it, such as a two-hour parking disc or setting down and picking up only. When you ask for parking around a place, ViaFrei names the nearest three in a section of their own, those for parking first. The city does not publish whether a space is free; the signs on site apply.",
+      "ask": "Where can a coach park near Hamburg Hauptbahnhof?"
+    },
+    "ru": {
+      "title": "Места для туристических автобусов в Гамбурге",
+      "body": "ViaFrei теперь знает места, которые Гамбург отводит для туристических автобусов: улицу, сколько автобусов там помещается и что пишет о месте город, например двухчасовой парковочный диск или только посадка и высадка. Когда вы спрашиваете о парковке вокруг места, ViaFrei называет три ближайших в отдельном разделе, сначала места для стоянки. Свободно ли место сейчас, город не публикует; на месте действуют знаки.",
+      "ask": "Где туристический автобус может встать у главного вокзала Гамбурга?"
+    },
+    "bg": {
+      "title": "Места за туристически автобуси в Хамбург",
+      "body": "ViaFrei вече познава местата, които Хамбург отрежда за туристически автобуси: улицата, колко автобуса се побират и какво пише градът за мястото, например двучасов паркинг диск или само качване и слизане. Когато питате за паркиране около дадено място, ViaFrei назовава трите най-близки в отделен раздел, първо тези за паркиране. Дали в момента има свободно място, градът не публикува; на място важат знаците.",
+      "ask": "Къде може да паркира туристически автобус до Централната гара на Хамбург?"
+    },
+    "uk": {
+      "title": "Місця для туристичних автобусів у Гамбурзі",
+      "body": "ViaFrei тепер знає місця, які Гамбург відводить для туристичних автобусів: вулицю, скільки автобусів там вміщується і що пише про місце місто, наприклад двогодинний паркувальний диск або лише посадка й висадка. Коли ви питаєте про паркування навколо місця, ViaFrei називає три найближчі в окремому розділі, спершу місця для стоянки. Чи вільне місце зараз, місто не публікує; на місці діють знаки.",
+      "ask": "Де туристичний автобус може стати біля головного вокзалу Гамбурга?"
+    },
+    "ro": {
+      "title": "Locuri pentru autocare în Hamburg",
+      "body": "ViaFrei cunoaște acum locurile pe care Hamburgul le rezervă autocarelor: strada, câte autocare încap și ce scrie orașul despre loc, de exemplu disc de parcare de două ore sau doar urcare și coborâre. Când întrebați despre parcare în jurul unui loc, ViaFrei le numește pe cele mai apropiate trei într-o secțiune separată, mai întâi pe cele pentru parcare. Orașul nu publică dacă un loc este liber; la fața locului se aplică indicatoarele.",
+      "ask": "Unde poate parca un autocar lângă gara centrală din Hamburg?"
+    },
+    "tr": {
+      "title": "Hamburg'da tur otobüsleri için yerler",
+      "body": "ViaFrei artık Hamburg'un tur otobüslerine ayırdığı yerleri biliyor: sokağı, kaç otobüsün sığdığını ve şehrin yer hakkında yazdıklarını, örneğin iki saatlik park diski ya da yalnızca yolcu indirme ve bindirme. Bir yerin çevresinde park yeri sorduğunuzda ViaFrei en yakın üç yeri ayrı bir bölümde, önce park içinkileri söyler. Bir yerin şu anda boş olup olmadığını şehir yayımlamaz; yerindeki işaretler geçerlidir.",
+      "ask": "Hamburg Ana Tren İstasyonu yakınında bir tur otobüsü nereye park edebilir?"
+    }
+  },
+  "bedarfsumleitungen-hamburg": {
+    "de": {
+      "title": "Bedarfsumleitungen in Hamburg",
+      "body": "ViaFrei kennt jetzt die Bedarfsumleitungen, die in Hamburg für den Verkehr einer gesperrten Autobahn ausgeschildert sind (Zeichen 460 und 455, etwa \"U 33\"). Wenn Sie nach den Straßen um einen Ort fragen, nennt ViaFrei die nächsten drei mit ihrer Nummer und der Straße ihres nächsten Abschnitts. Das ist ein Hinweis auf die Beschilderung, keine Routenempfehlung, und sagt nicht, ob eine Umleitung gerade in Gebrauch ist.",
+      "ask": "Welche Bedarfsumleitungen gibt es in Hamburg-Harburg?"
+    },
+    "en": {
+      "title": "Signed motorway detours in Hamburg",
+      "body": "ViaFrei now knows the numbered detours Hamburg signs for the traffic of a closed motorway (signs 460 and 455, such as \"U 33\"). When you ask about the roads around a place, ViaFrei names the nearest three with their number and the street of their nearest section. This is signage context, not a route recommendation, and it does not say whether a detour is in use.",
+      "ask": "Which signed motorway detours are there in Hamburg-Harburg?"
+    },
+    "ru": {
+      "title": "Объезды автомагистралей в Гамбурге",
+      "body": "ViaFrei теперь знает пронумерованные объезды, которые в Гамбурге обозначены для транспорта с перекрытой автомагистрали (знаки 460 и 455, например «U 33»). Когда вы спрашиваете о дорогах вокруг места, ViaFrei называет три ближайших с номером и улицей ближайшего участка. Это указание на дорожные знаки, а не рекомендация маршрута, и оно не говорит, используется ли объезд сейчас.",
+      "ask": "Какие объезды автомагистрали есть в Гамбург-Харбурге?"
+    },
+    "bg": {
+      "title": "Обходни маршрути на магистралите в Хамбург",
+      "body": "ViaFrei вече познава номерираните обходни маршрути, които в Хамбург са обозначени за движението от затворена магистрала (знаци 460 и 455, например „U 33“). Когато питате за пътищата около дадено място, ViaFrei назовава трите най-близки с номера им и улицата на най-близкия им участък. Това е указание за пътните знаци, а не препоръка за маршрут, и не казва дали обходът се използва в момента.",
+      "ask": "Какви обходни маршрути на магистралата има в Хамбург-Харбург?"
+    },
+    "uk": {
+      "title": "Обʼїзди автомагістралей у Гамбурзі",
+      "body": "ViaFrei тепер знає пронумеровані обʼїзди, які в Гамбурзі позначені для транспорту з перекритої автомагістралі (знаки 460 і 455, наприклад «U 33»). Коли ви питаєте про дороги навколо місця, ViaFrei називає три найближчі з номером і вулицею найближчої ділянки. Це вказівка на дорожні знаки, а не рекомендація маршруту, і вона не каже, чи використовується обʼїзд зараз.",
+      "ask": "Які обʼїзди автомагістралі є в Гамбург-Гарбурзі?"
+    },
+    "ro": {
+      "title": "Rute ocolitoare semnalizate pentru autostrăzi în Hamburg",
+      "body": "ViaFrei cunoaște acum rutele ocolitoare numerotate pe care Hamburgul le semnalizează pentru traficul unei autostrăzi închise (indicatoarele 460 și 455, de exemplu „U 33”). Când întrebați despre drumurile din jurul unui loc, ViaFrei le numește pe cele mai apropiate trei, cu numărul lor și strada celui mai apropiat tronson. Este o indicație privind semnalizarea, nu o recomandare de traseu, și nu spune dacă o rută ocolitoare este folosită acum.",
+      "ask": "Ce rute ocolitoare pentru autostradă există în Hamburg-Harburg?"
+    },
+    "tr": {
+      "title": "Hamburg'da işaretli otoyol alternatif güzergâhları",
+      "body": "ViaFrei artık Hamburg'un kapalı bir otoyolun trafiği için işaretlediği numaralı alternatif güzergâhları biliyor (460 ve 455 levhaları, örneğin \"U 33\"). Bir yerin çevresindeki yolları sorduğunuzda ViaFrei en yakın üç güzergâhı numarası ve en yakın kesiminin sokağıyla söyler. Bu, işaretlemeye ilişkin bir bilgidir, güzergâh önerisi değildir ve bir güzergâhın şu anda kullanılıp kullanılmadığını söylemez.",
+      "ask": "Hamburg-Harburg'da hangi otoyol alternatif güzergâhları var?"
+    }
+  },
+  "parkraum-hamburg": {
+    "de": {
+      "title": "Parkstände am Straßenrand in Hamburg",
+      "body": "ViaFrei kennt jetzt Hamburgs Verzeichnis der öffentlichen Parkstände am Straßenrand in den erfassten Gebieten. Wenn Sie nach Parkplätzen an einem Ort fragen, nennt ViaFrei, wie viele Stellplätze im Umkreis von 300 Metern liegen, und für die nächsten Straßen die Regel: Parkschein oder Parkscheibe, zu welchen Zeiten, die Höchstparkdauer. Ob ein Platz frei ist, veröffentlicht die Stadt nicht, und ViaFrei sagt es auch nicht.",
+      "ask": "Wo kann ich in St. Georg am Straßenrand parken?"
+    },
+    "en": {
+      "title": "On-street parking bays in Hamburg",
+      "body": "ViaFrei now knows Hamburg's register of public on-street parking bays in the areas the city has surveyed. When you ask about parking at a place, ViaFrei says how many bays lie within 300 metres and, for the nearest streets, the rule: pay and display or a parking disc, at which times, and the maximum stay. Whether a bay is free is not published by the city, and ViaFrei does not say it either.",
+      "ask": "Where can I park on the street in St. Georg, Hamburg?"
+    },
+    "ru": {
+      "title": "Парковочные места у дороги в Гамбурге",
+      "body": "ViaFrei теперь знает реестр Гамбурга с общественными парковочными местами у дороги в обследованных районах. Когда вы спрашиваете о парковке в каком-либо месте, ViaFrei говорит, сколько мест находится в радиусе 300 метров, и для ближайших улиц называет правило: парковочный билет или парковочный диск, в какое время и максимальную продолжительность стоянки. Свободно ли место, город не публикует, и ViaFrei этого тоже не говорит.",
+      "ask": "Где можно припарковаться у дороги в Санкт-Георге в Гамбурге?"
+    },
+    "bg": {
+      "title": "Места за паркиране по улиците в Хамбург",
+      "body": "ViaFrei вече познава регистъра на Хамбург с обществените места за паркиране по улиците в обследваните райони. Когато питате за паркиране на дадено място, ViaFrei казва колко места има в радиус от 300 метра и за най-близките улици назовава правилото: паркинг билет или паркинг диск, в кои часове и максималния престой. Дали едно място е свободно, градът не публикува и ViaFrei също не го казва.",
+      "ask": "Къде мога да паркирам на улицата в Санкт Георг в Хамбург?"
+    },
+    "uk": {
+      "title": "Паркувальні місця біля дороги в Гамбурзі",
+      "body": "ViaFrei тепер знає реєстр Гамбурга з громадськими паркувальними місцями біля дороги в обстежених районах. Коли ви питаєте про паркування в певному місці, ViaFrei каже, скільки місць є в радіусі 300 метрів, і для найближчих вулиць називає правило: паркувальний квиток чи паркувальний диск, у який час і найдовший час стоянки. Чи вільне місце, місто не публікує, і ViaFrei цього теж не каже.",
+      "ask": "Де можна припаркуватися біля дороги в Санкт-Георгі в Гамбурзі?"
+    },
+    "ro": {
+      "title": "Locuri de parcare pe stradă în Hamburg",
+      "body": "ViaFrei cunoaște acum registrul Hamburgului cu locurile publice de parcare pe stradă din zonele inventariate. Când întrebați despre parcare într-un loc, ViaFrei spune câte locuri se află pe o rază de 300 de metri și, pentru străzile cele mai apropiate, regula: tichet de parcare sau disc de parcare, la ce ore și durata maximă. Dacă un loc este liber, orașul nu publică, iar ViaFrei nu spune nici el.",
+      "ask": "Unde pot parca pe stradă în St. Georg, Hamburg?"
+    },
+    "tr": {
+      "title": "Hamburg'da yol kenarı park yerleri",
+      "body": "ViaFrei artık Hamburg'un, incelenen bölgelerdeki yol kenarı kamu park yerlerinin kaydını biliyor. Bir yerde park sorduğunuzda ViaFrei 300 metre içinde kaç park yeri olduğunu ve en yakın sokaklar için kuralı söyler: park fişi mi park diski mi, hangi saatlerde ve en uzun park süresi. Bir yerin boş olup olmadığını şehir yayımlamaz, ViaFrei de söylemez.",
+      "ask": "Hamburg St. Georg'da yol kenarına nereye park edebilirim?"
+    }
+  },
+  "ampeln-hamburg": {
+    "de": {
+      "title": "Ampeln in Hamburg",
+      "body": "ViaFrei kennt jetzt die Ampelanlagen in Hamburg. Wenn Sie nach den Straßen um einen Ort fragen, nennt ViaFrei, wie viele Anlagen im Umkreis von 500 Metern stehen, an Kreuzungen und an Fußgängerüberwegen, und an wie vielen eine Busanmeldung eingerichtet ist, wo die Stadt das veröffentlicht. Ob eine Ampel gerade Grün zeigt, sagt ViaFrei nicht.",
+      "ask": "Wie viele Ampeln gibt es am Hamburger Jungfernstieg?"
+    },
+    "en": {
+      "title": "Traffic signals in Hamburg",
+      "body": "ViaFrei now knows Hamburg's signal installations. When you ask about the roads around a place, ViaFrei says how many installations stand within 500 metres, at junctions and at pedestrian crossings, and at how many of them a bus registration point is set up, where the city publishes that. ViaFrei does not say whether a signal is green right now.",
+      "ask": "How many traffic lights are there at the Jungfernstieg in Hamburg?"
+    },
+    "ru": {
+      "title": "Светофоры в Гамбурге",
+      "body": "ViaFrei теперь знает светофорные объекты Гамбурга. Когда вы спрашиваете о дорогах вокруг места, ViaFrei говорит, сколько объектов находится в радиусе 500 метров, на перекрёстках и на пешеходных переходах, и на скольких из них предусмотрена регистрация автобусов, если город это публикует. Горит ли сейчас зелёный, ViaFrei не говорит.",
+      "ask": "Сколько светофоров на Юнгфернштиге в Гамбурге?"
+    },
+    "bg": {
+      "title": "Светофари в Хамбург",
+      "body": "ViaFrei вече познава светофарните уредби в Хамбург. Когато питате за пътищата около дадено място, ViaFrei казва колко уредби има в радиус от 500 метра, на кръстовища и на пешеходни пътеки, и на колко от тях е предвидена регистрация на автобуси, където градът публикува това. Дали светофарът свети зелено в момента, ViaFrei не казва.",
+      "ask": "Колко светофара има на Юнгфернщиг в Хамбург?"
+    },
+    "uk": {
+      "title": "Світлофори в Гамбурзі",
+      "body": "ViaFrei тепер знає світлофорні об'єкти Гамбурга. Коли ви питаєте про дороги навколо місця, ViaFrei каже, скільки об'єктів є в радіусі 500 метрів, на перехрестях і на пішохідних переходах, і на скількох із них передбачено реєстрацію автобусів, якщо місто це публікує. Чи горить зараз зелений, ViaFrei не каже.",
+      "ask": "Скільки світлофорів на Юнгфернштизі в Гамбурзі?"
+    },
+    "ro": {
+      "title": "Semafoare în Hamburg",
+      "body": "ViaFrei cunoaște acum instalațiile semaforizate din Hamburg. Când întrebați despre drumurile din jurul unui loc, ViaFrei spune câte instalații se află pe o rază de 500 de metri, la intersecții și la treceri de pietoni, și la câte dintre ele este prevăzută anunțarea autobuzelor, acolo unde orașul publică acest lucru. Dacă un semafor arată acum verde, ViaFrei nu spune.",
+      "ask": "Câte semafoare sunt la Jungfernstieg în Hamburg?"
+    },
+    "tr": {
+      "title": "Hamburg'da trafik ışıkları",
+      "body": "ViaFrei artık Hamburg'un trafik ışığı tesislerini biliyor. Bir yerin çevresindeki yolları sorduğunuzda ViaFrei 500 metre içinde, kavşaklarda ve yaya geçitlerinde kaç tesis olduğunu ve şehrin bunu yayımladığı yerlerde kaçında otobüs bildiriminin tanımlı olduğunu söyler. Bir ışığın şu anda yeşil olup olmadığını ViaFrei söylemez.",
+      "ask": "Hamburg Jungfernstieg'de kaç trafik ışığı var?"
+    }
+  },
+  "live-karte-bahn-wetter": {
+    "de": {
+      "title": "Die Autobahnkarte zeigt Bahn und Wetterwarnungen",
+      "body": "Die Karte auf der Autobahn-Übersicht zeigt jetzt auf Wunsch auch das Streckennetz der Bahn mit den großen Bahnhöfen und die Wetterwarnungen des Deutschen Wetterdienstes je Kreis. Verspätungen und Ausfälle an den Bahnhöfen sind eine eigene Ebene.",
+      "ask": "Gibt es gerade Unwetterwarnungen in Köln?"
+    },
+    "en": {
+      "title": "The motorway map shows rail and weather warnings",
+      "body": "The map on the motorway overview can now also show the rail network with the major stations, and the German Weather Service's warnings by district. Delays and cancellations at the stations are a layer of their own.",
+      "ask": "Are there any severe weather warnings in Cologne right now?"
+    }
+  }
+}

@@ -15,6 +15,7 @@ import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, leavesOut, type BlockRead } from "./common.js";
 import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, isObj, joined, lineHtml, nameHtml, noteHtml, num, objs, radiusText, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
+import { showsOriginal } from "../i18n/original.js";
 
 /** The catalogue's word of each state, for a publisher's word it does not hold ("unknown" has its own). */
 const LEVEL_WORD: Readonly<Record<string, string>> = { free: "fließender Verkehr", heavy: "dichter Verkehr", congested: "zäher Verkehr", standstill: "gestauter Verkehr" };
@@ -34,7 +35,7 @@ function levelText(lang: Lang, x: Obj): string | null {
 
 /** The class of a street without a name: the publisher's German on the German page, elsewhere its code's word; "" without a code. */
 function classText(lang: Lang, x: Obj): string {
-  const own = lang === "de" ? str(x["streetClass"]) : null;
+  const own = showsOriginal(lang) ? str(x["streetClass"]) : null;
   return own ?? wordOf(wordsOf(lang).traffic.streetClass, str(x["streetClassCode"])) ?? "";
 }
 
@@ -77,7 +78,7 @@ function stateHtml(lang: Lang, s: Obj, radiusM: number, id: string, now: Date): 
 
 /** Where a counted direction leads: the publisher's German on the German page, elsewhere its code's compass word; null without a code. */
 function directionText(lang: Lang, d: Obj): string | null {
-  const own = lang === "de" ? str(d["direction"]) : null;
+  const own = showsOriginal(lang) ? str(d["direction"]) : null;
   const heads = wordOf(wordsOf(lang).counts.compass, str(d["directionCode"]));
   return own ?? (heads === null ? null : `→ ${heads}`);
 }

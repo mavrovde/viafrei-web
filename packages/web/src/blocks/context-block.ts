@@ -16,6 +16,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { mapPart } from "./map-app.js";
 import { creditsFor } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
+import { showsOriginal } from "../i18n/original.js";
 
 export type Obj = Readonly<Record<string, unknown>>;
 export const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -33,7 +34,7 @@ export const noteHtml = (text: string): string => `<p class="pcard__note">${esc(
 
 /** A publisher's German words, quoted: under `label` on the German page, on every other as its wording in German, marked so. */
 export function quoteHtml(lang: Lang, label: string, said: string): string {
-  if (lang === "de") return `${esc(label)}: „${esc(said)}“`;
+  if (showsOriginal(lang)) return `${esc(label)}: „${esc(said)}“`;
   const c = BLOCKS_COPY[lang].entries;
   return `${esc(`${c.wording}, ${c.inGerman}`)}: <q lang="de">${esc(said)}</q>`;
 }

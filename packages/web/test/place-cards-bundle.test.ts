@@ -1,19 +1,19 @@
 /**
  * The bundled card read (`listPlaceCards`, `GET /v1/place-cards`): the place and charging pages read their cards in
  * one request in place of one read per card, and render each card from its `answer` exactly as from its single read.
+ * A point's page (`pt:`) still reads card by card, beside the description of its point: the two ways render the same.
  * Checked on the API mock, whose bundle is built from the single operations' own answers (`PLACE_CARD_QUERIES`), so
  * a page that renders differently in the two modes is the site's difference, never the fixtures'. One fixture is made
  * to answer at the asked point (`parkingAt`): the recorded parking answer is one list whatever is asked, and the single
  * lorry read derives its rows from its grid cell's answer by their distance to the page's point (`lorryRowsAt`), where
  * the bundle asks at the point, as the single read does when the cell's answer is not exact; an API that answers at
  * the asked point gives both the same rows, the fixed list does not.
- *  - parity: the rendered page, bundled and single, the same HTML (place and charging pages, de and en);
- *  - the read count of a cold page: one card read in place of eleven and more (the charging page's sites nearby are
+ *  - parity: the rendered cards, bundled and single, the same HTML (de, en, pl);
+ *  - the read count of a cold page: one card read (the charging page's sites nearby are
  *    the bundle's charging card, so that page asks three reads in all);
  *  - a failed card (a non-200 status inside the 200) is that card's error alone, as a failed single read is; its last
  *    good answer answers it while it may; the bundle with it is kept for its own (short) max-age;
  *  - the bundle not read at all: every card's error, the page stands;
- *  - the rollback setting `WEB_PLACE_CARDS_BUNDLE` (default on, 0 or 1);
  *  - the cache: the bundle is fresh no longer than its max-age and kept by its card lane; its cards trimmed as their
  *    own operations' answers are.
  */
@@ -26,13 +26,13 @@ import { apiLangOf, apiTextLangOf, type ApiFetch } from "../src/api/client.js";
 import { PLACE_CARD_PATHS, PLACE_CARDS_PATH } from "../src/api/place-cards.js";
 import { trimSiteAnswer, ROAD_FORECAST_READ } from "../src/api/trim.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { geodesicMetres, PLACE_CARDS_BUNDLE, PLACE_CARDS_BUNDLE_PERMITS, readPlaceCardsBundle } from "../src/blocks/place-cards.js";
+import { geodesicMetres, PLACE_CARDS_BUNDLE_PERMITS, placeCardsArea, readPlaceCardsBundle } from "../src/blocks/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { cachedPlaceIndex, clearHeldPlaceIndex } from "../src/lib/place-catalogue.js";
 import { catalogueOf } from "./place-api-fake.js";
-import { readSettings, SETTING_SPECS } from "../src/lib/settings.js";
+import { SETTING_SPECS } from "../src/lib/settings.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, OPS, PLACE_CARD_QUERIES, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -44,6 +44,8 @@ const snap = (id: string): Env => {
 };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
 const SLUG = "tanke-koeln-ludwigstr-6-qwertzuiop";
+/** The recorded place's own point. */
+const POINT = "50.93836,6.95513";
 const NOW = new Date(snap("getChargingSite").meta.generatedAt);
 const siteAt = (slug: string): Env => {
   const s = snap("getChargingSite");
@@ -101,15 +103,24 @@ const counts = (m: ApiMock): Record<string, number> => {
   for (const c of m.calls) out[c.operationId] = (out[c.operationId] ?? 0) + 1;
   return out;
 };
-const placePage = async (lang: Lang, cardsBundle: boolean, r: Readonly<Record<string, (url: URL) => MockReply>> = {}, m = mockOf(r), cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES })) => {
-  const a = await resolvePlacePageFromApi(lang, "koeln", { cache, now: () => NOW, cardsBundle });
+const placePage = async (lang: Lang, r: Readonly<Record<string, (url: URL) => MockReply>> = {}, m = mockOf(r), cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES })) => {
+  const a = await resolvePlacePageFromApi(lang, "koeln", { cache, now: () => NOW });
   if (a?.kind !== "page") throw new Error(`no place page: ${String(a?.kind)}`);
   return { m, html: a.place.html };
 };
-const chargingPage = async (lang: Lang, cardsBundle: boolean, r: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
+/** The cards of one point, from the bundle or from one read per card: the two ways `placeCardsArea` is given them. */
+const areaOf = async (lang: Lang, how: "bundle" | "single", r: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
   const m = mockOf(r);
   const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-  const a = await resolveChargingPageFromApi(lang, SLUG, { cache, now: () => NOW, cardsBundle });
+  const reads = how === "bundle" ? { reads: readPlaceCardsBundle(cache, lang, POINT, { placeId: "koeln", town: "Köln" }) } : {};
+  const a = await placeCardsArea(cache, lang, POINT, "Köln", { now: NOW, place: { slug: "koeln", label: "Köln" }, ...reads });
+  if (a.kind !== "ok") throw new Error(`no cards: ${a.kind}`);
+  return { m, html: a.html };
+};
+const chargingPage = async (lang: Lang, r: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
+  const m = mockOf(r);
+  const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
+  const a = await resolveChargingPageFromApi(lang, SLUG, { cache, now: () => NOW });
   if (a.kind !== "page" || a.area.kind !== "ok") throw new Error(`no charging page with cards: ${a.kind}`);
   return { m, page: a, html: a.area.html };
 };
@@ -121,25 +132,20 @@ describe("the bundle's cards are the single reads' queries", () => {
   });
 });
 
-describe("parity: a page renders the same bundled and read card by card", () => {
-  it.each(["de", "en", "pl"] as const)("the place page (%s)", async (lang) => {
-    const bundled = await placePage(lang, true);
-    const single = await placePage(lang, false);
-    // the API's languages per page: a message read (and the bundle that carries them) asks in the page's own language
+describe("parity: the cards of a point render the same from the bundle and from one read per card (a point's page, `lib/place-api.ts`)", () => {
+  it.each(["de", "en", "pl"] as const)("the area (%s)", async (lang) => {
+    const bundled = await areaOf(lang, "bundle");
+    const single = await areaOf(lang, "single");
+    // the API's languages: a message read (and the bundle that carries them) asks in the page's own language
     // (Release A, `apiTextLangOf`), every other read in the API's two (`apiLangOf`); the held station catalogue the
     // stations card links against is one read for every language, outside this
     const asked = (m: ApiMock): string[] => [...new Set(m.calls.filter((c) => c.operationId !== "listCatalogue").map((c) => c.url.searchParams.get("lang") ?? "none"))].sort();
-    const langs = [...new Set([apiLangOf(lang), apiTextLangOf(lang)])].sort();
-    expect(asked(bundled.m)).toEqual(langs);
-    expect(asked(single.m).filter((l) => l !== "none")).toEqual(langs);
+    expect(asked(bundled.m)).toEqual([apiTextLangOf(lang)]);
+    expect(asked(single.m).filter((l) => l !== "none")).toEqual([...new Set([apiLangOf(lang), apiTextLangOf(lang)])].sort());
+    expect(counts(bundled.m)["listPlaceCards"]).toBe(1);
+    expect(counts(single.m)["listPlaceCards"]).toBeUndefined();
     expect(bundled.html).toBe(single.html);
     expect(bundled.html).toContain('id="pcard-speed"');
-  });
-
-  it.each(["de", "en", "pl"] as const)("the charging page (%s): its whole answer, the around block's cards with it", async (lang) => {
-    const bundled = await chargingPage(lang, true);
-    const single = await chargingPage(lang, false);
-    expect(JSON.stringify(bundled.page)).toBe(JSON.stringify(single.page));
     expect(bundled.html).toContain('id="pcard-roads"');
   });
 
@@ -149,25 +155,19 @@ describe("parity: a page renders the same bundled and read card by card", () => 
       return { ...l, data: [{ ...l.data[0], road: "A3", name: "A3", exits: [{ id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 }] }] };
     };
     const conditions = (): unknown => snap("getMotorwayConditions");
-    const exitPage = async (cardsBundle: boolean) => {
+    const exitPage = async () => {
       const m = mockOf({ listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()), listSpeedCameras: speedAt });
       const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-      const a = await resolveMotorwayPage(lang, "a3", "exit-115-passau-nord", new URLSearchParams(), { cache, catalogue: cache, cardsBundle });
+      const a = await resolveMotorwayPage(lang, "a3", "exit-115-passau-nord", new URLSearchParams(), { cache, catalogue: cache });
       if (a.kind !== "page" || a.area?.kind !== "ok") throw new Error(`no exit page with cards: ${a.kind}`);
       return { m, html: a.html, area: a.area.html };
     };
-    const bundled = await exitPage(true);
-    const single = await exitPage(false);
+    const bundled = await exitPage();
     expect(counts(bundled.m)["listPlaceCards"]).toBe(1);
-    expect(counts(single.m)["listPlaceCards"]).toBeUndefined();
-    expect(bundled.html).toBe(single.html);
-    expect(bundled.area).toBe(single.area);
-    const odbl = (h: string): number => h.match(/ODbL/gu)?.length ?? 0;
-    expect(odbl(bundled.html + bundled.area)).toBe(odbl(single.html + single.area));
-    expect(odbl(bundled.area)).toBeGreaterThan(0);
-    // the speed read is asked at the exit and answers no site within its ring there: no speed card on either path, as
-    // prod 0.11.7's digest wrote none for an empty answer (the place page's own case above keeps its card with rows)
-    expect(counts(single.m)["listSpeedCameras"]).toBe(1);
+    expect(counts(bundled.m)["listSpeedCameras"]).toBeUndefined();
+    expect(bundled.area.match(/ODbL/gu)?.length ?? 0).toBeGreaterThan(0);
+    // the bundle's speed card names no site within its ring at the exit: no speed card (the area's own case above keeps
+    // its card with rows)
     expect(bundled.area).not.toContain('id="pcard-speed"');
   });
 });
@@ -176,17 +176,13 @@ describe("parity: a page renders the same bundled and read card by card", () => 
 const CATALOGUE_READS = 2;
 
 describe("the read count of a cold page", () => {
-  it("the place page: its overview and ONE card read, where the single reads are eleven and more", async () => {
-    const bundled = await placePage("de", true);
+  it("the place page: its overview and ONE card read", async () => {
+    const bundled = await placePage("de");
     // and the held station catalogue the stations card links its stops' pages against (its pages, held after); no
     // whereabouts read: the Gemeinde key it gave the digest's refresh is no longer asked (the fuel slot asks its point).
     // No place index read either: the page's cards never read the whole index, they take the key from the one the
     // process holds (none given here: no region lead, no punctuality read)
     expect(counts(bundled.m)).toEqual({ getPlaceOverview: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS });
-    const single = await placePage("de", false);
-    const cardReads = single.m.calls.filter((c) => c.operationId !== "getPlaceOverview" && c.operationId !== "describeLocation" && c.operationId !== "listCatalogue");
-    expect(cardReads.length).toBeGreaterThanOrEqual(11);
-    expect(cardReads.map((c) => c.operationId)).not.toContain("listPlaceCards");
   });
 
   it("the place page with a held index naming its slug: the region lead's two punctuality reads, the index never read by the page; a warm second view asks neither again", async () => {
@@ -198,7 +194,7 @@ describe("the read count of a cold page", () => {
     expect(counts(im)).toEqual({ listCatalogue: 1 });
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    const view = () => resolvePlacePageFromApi("de", "koeln", { cache, index, now: () => NOW, cardsBundle: true });
+    const view = () => resolvePlacePageFromApi("de", "koeln", { cache, index, now: () => NOW });
     await view();
     // the Kreis (Köln's 05315) and the Land (05): limit 1 each; the station catalogue as on every place page
     expect(counts(m)).toEqual({ getPlaceOverview: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS, listTransitDisruptions: 2, listSpeedCameras: 1 });
@@ -222,7 +218,7 @@ describe("the read count of a cold page", () => {
     const index = createApiCache({ baseUrl: API_BASE, fetchImpl: im.fetch, env: {}, rules: SITE_CACHE_RULES });
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    const a = await resolvePlacePageFromApi("de", "koeln", { cache, index, now: () => NOW, cardsBundle: true });
+    const a = await resolvePlacePageFromApi("de", "koeln", { cache, index, now: () => NOW });
     expect(a?.kind).toBe("page");
     expect(counts(m)["listTransitDisruptions"]).toBeUndefined();
     expect(counts(m)["listSpeedCameras"]).toBeUndefined();
@@ -232,32 +228,28 @@ describe("the read count of a cold page", () => {
     clearHeldPlaceIndex();
   });
 
-  it("the charging page: the site, its whereabouts and ONE card read, whose charging card is also its sites nearby, where the single reads are 14 in all", async () => {
-    const bundled = await chargingPage("de", true);
+  it("the charging page: the site, its whereabouts and ONE card read, whose charging card is also its sites nearby", async () => {
+    const bundled = await chargingPage("de");
     expect(counts(bundled.m)).toEqual({ getChargingSite: 1, describeLocation: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS });
     expect(bundled.m.calls.map((c) => c.operationId).filter((x) => x !== "listCatalogue")).toEqual(["getChargingSite", "describeLocation", "listPlaceCards"]);
-    expect(bundled.html).toBe((await chargingPage("de", false)).html);
-    const single = await chargingPage("de", false);
-    expect(single.m.calls.filter((c) => c.operationId !== "listCatalogue")).toHaveLength(14);
   });
 });
 
 describe("a failed card is that card's error alone", () => {
   const refused = { listSpeedCameras: () => problem(429, "rate-limited"), listStopBoards: () => problem(503, "overloaded") };
 
-  it.each(["place", "charging"] as const)("the %s page: two cards refused inside the bundle's 200 render as two refused single reads do", async (page) => {
-    const [bundled, single] = page === "place" ? await Promise.all([placePage("de", true, refused), placePage("de", false, refused)]) : await Promise.all([chargingPage("de", true, refused), chargingPage("de", false, refused)]);
+  it("two cards refused inside the bundle's 200 render as two refused single reads do", async () => {
+    const [bundled, single] = await Promise.all([areaOf("de", "bundle", refused), areaOf("de", "single", refused)]);
     expect(bundled.html).toBe(single.html);
     expect(text(first(bundled.html, "#pcard-speed")!)).toContain(BLOCKS_COPY.de.place.error);
     expect(text(first(bundled.html, "#pcard-roads")!)).not.toContain(BLOCKS_COPY.de.place.error);
     expect(counts(bundled.m)["listPlaceCards"]).toBe(1);
   });
 
-  it("the charging card refused: the charging page's sites nearby and its card fail together, the page the same in both modes", async () => {
-    const r = { listChargingOptions: () => problem(503, "overloaded") };
-    const [bundled, single] = await Promise.all([chargingPage("de", true, r), chargingPage("de", false, r)]);
-    expect(JSON.stringify(bundled.page)).toBe(JSON.stringify(single.page));
-    expect(text(first(bundled.html, "#pcard-charging")!)).toContain(BLOCKS_COPY.de.place.error);
+  it("the charging card refused: the charging page's sites nearby and its card fail together, the page stands", async () => {
+    const { page, html } = await chargingPage("de", { listChargingOptions: () => problem(503, "overloaded") });
+    expect(text(first(html, "#pcard-charging")!)).toContain(BLOCKS_COPY.de.place.error);
+    expect(page.kind === "page" ? page.head.html : "").not.toContain("energypage__near");
   });
 
   it("a bundle with a failed card is kept for its short max-age: at most one bundle read per max-age, the card answered by its last good answer", async () => {
@@ -326,13 +318,13 @@ describe("a failed card is that card's error alone", () => {
 
   it("the bundle not read at all: every card's error, the page stands", async () => {
     const r = { listPlaceCards: () => problem(503, "overloaded") };
-    const { html } = await placePage("de", true, r);
+    const { html } = await placePage("de", r);
     expect(text(first(html, "#pcard-roads")!)).toContain(BLOCKS_COPY.de.place.error);
     expect(text(first(html, "#pcard-speed")!)).toContain(BLOCKS_COPY.de.place.error);
     // the charging page stands with its around block in its loading state (the page's script asks again; without script
     // its one sentence is the cards' error), as when every single read failed — 0.11.7's area that did not answer
     const m = mockOf(r);
-    const a = await resolveChargingPageFromApi("de", SLUG, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES }), now: () => NOW, cardsBundle: true });
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES }), now: () => NOW });
     expect([a.kind, a.kind === "page" ? a.area.kind : null]).toEqual(["page", "loading"]);
   });
 });
@@ -416,26 +408,15 @@ describe("a no-store bundle costs no more reads than its cards' single reads (WE
     expect(b.roads?.stale).toBe(false);
   });
 
-  it.each(["place", "charging"] as const)("the %s page viewed again within the fresh time: one card read with the bundle, no more API calls than with single reads", async (page) => {
-    const views = async (cardsBundle: boolean) => {
-      const m = mockOf({ listParkingBays: emptyBays });
-      const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => NOW.getTime() });
-      for (let i = 0; i < 3; i++) {
-        if (page === "place") await placePage("de", cardsBundle, {}, m, cache);
-        else await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle });
-      }
-      return m;
-    };
-    const bundled = await views(true);
-    const single = await views(false);
-    expect(bundles(bundled)).toBe(1);
-    expect(bundled.calls.length).toBeLessThanOrEqual(single.calls.length);
-    // repeat views cost no read in either mode: every read is one the first view made, the whereabouts
-    // (`/v1/location` at the page's own point) included
-    const cached = (m: ApiMock) => m.calls;
-    expect(cached(bundled).length).toBe(new Set(cached(bundled).map((c) => c.url.toString())).size);
-    expect(cached(single).length).toBe(new Set(cached(single).map((c) => c.url.toString())).size);
-    expect(counts(bundled)["describeLocation"]).toBe(counts(single)["describeLocation"]);
+  it.each(["place", "charging"] as const)("the %s page viewed again within the fresh time costs no read: every read is one the first view made", async (page) => {
+    const m = mockOf({ listParkingBays: emptyBays });
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => NOW.getTime() });
+    for (let i = 0; i < 3; i++) {
+      if (page === "place") await placePage("de", {}, m, cache);
+      else await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    }
+    expect(bundles(m)).toBe(1);
+    expect(m.calls.length).toBe(new Set(m.calls.map((c) => c.url.toString())).size);
   });
 });
 
@@ -541,23 +522,6 @@ describe("the API language", () => {
       .filter((f) => f.endsWith(".ts") && f !== join("api", "client.ts"))
       .filter((f) => /lang === "de" \? "de" : "en"/u.test(readFileSync(join(src, f), "utf8")));
     expect(own).toEqual([]);
-  });
-});
-
-describe("the rollback setting", () => {
-  it("WEB_PLACE_CARDS_BUNDLE: on by default, 0 or 1, anything else refused", () => {
-    expect(SETTING_SPECS.placeCardsBundle).toMatchObject({ env: "WEB_PLACE_CARDS_BUNDLE", def: 1, min: 0, max: 1 });
-    expect(PLACE_CARDS_BUNDLE).toBe(true);
-    expect(readSettings({ WEB_PLACE_CARDS_BUNDLE: "0" }).placeCardsBundle).toBe(0);
-    expect(readSettings({ WEB_PLACE_CARDS_BUNDLE: "1" }).placeCardsBundle).toBe(1);
-    for (const v of ["2", "on", "true", "-1"]) expect(() => readSettings({ WEB_PLACE_CARDS_BUNDLE: v }), v).toThrow(/WEB_PLACE_CARDS_BUNDLE/u);
-  });
-
-  it("a page that names no mode follows the setting: the bundle", async () => {
-    const m = mockOf();
-    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    await resolvePlacePageFromApi("de", "koeln", { cache, now: () => NOW });
-    expect(counts(m)["listPlaceCards"]).toBe(1);
   });
 });
 

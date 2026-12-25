@@ -63,10 +63,10 @@ afterEach(() => {
   for (const m of mocks) m.assertClean();
   mocks = [];
 });
-const page = async (lang: Lang, respond: Readonly<Record<string, (url: URL) => MockReply>> = {}, cardsBundle?: boolean) => {
+const page = async (lang: Lang, respond: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
   const m = createApiMock({ fields: ["StopBoard.slug"], respond: { getStationPage: () => ok(pageOf()), listNearby: () => ok(nearby()), ...respond } });
   mocks.push(m);
-  const a = await resolveStationPageFromApi(lang, "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW, ...(cardsBundle === undefined ? {} : { cardsBundle }) });
+  const a = await resolveStationPageFromApi(lang, "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
   if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
   return { m, a };
 };
@@ -759,11 +759,10 @@ describe("the station's around block carries today's neighbouring towns and low-
       const d = s.data as Record<string, unknown>;
       return ok({ ...s, data: { ...d, gemeinde: { ...(d["gemeinde"] as object), slug: "koeln" } } });
     };
-    const { m, a } = await page("de", { getDrivingRules: zone, describeLocation: location }, false);
+    const { m, a } = await page("de", { getDrivingRules: zone, describeLocation: location });
     if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
     expect(all(a.area.html, "h3").map((h) => text(h)).at(-1)).toBe(BLOCKS_COPY.de.place.zone.head);
-    expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces").map((c) => c.url.pathname)).toEqual(["/v1/places/koeln/neighbours"]);
-    expect(m.calls.filter((c) => c.operationId === "getDrivingRules").map((c) => c.url.searchParams.get("city"))).toEqual(["Köln"]);
+    expect(m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => [c.url.searchParams.get("place"), c.url.searchParams.get("city")])).toEqual([["koeln", "Köln"]]);
   });
 });
 

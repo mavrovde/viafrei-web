@@ -10,7 +10,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { berlinDateTime, berlinTime, calendarDay } from "../src/lib/dates.js";
-import { figure, price } from "../src/components/tile-contract.js";
 import { answerParts, parseAsks } from "../src/lib/ask.js";
 import { summaryText, type FilterCard } from "../src/lib/motorway-filter.js";
 import { placeMeta } from "../src/site/meta.js";
@@ -58,7 +57,6 @@ function renderAll(): string {
     out += placeMeta("Köln", lang).description;
     for (const e of ASKS.values()) out += (answerParts(lang, e) ?? []).map((p) => p.text).join("");
   }
-  for (const lang of ["de", "en"] as const) out += figure(12_345, lang) + price(1.789, lang);
   out += berlinDay("2026-10-25");
   // the sitemap's lastmod of a page new since the cut, with the build instant prod sets
   out += releaseDay({ APP_BUILT_AT: "2026-10-28T22:59:00Z" });

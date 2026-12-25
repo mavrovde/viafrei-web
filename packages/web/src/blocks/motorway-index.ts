@@ -27,6 +27,7 @@ import { LIVE_MAP_INDEX_ID, liveMapHtml, readLiveMap } from "./live-map.js";
 import { freshHtml } from "./motorway-card.js";
 import { lampHtml, type Lamp } from "./motorway-page.js";
 import type { MotorwayCounts } from "./motorway-top.js";
+import { showsOriginal } from "../i18n/original.js";
 
 /** At most this many motorways are named per line of the summary, the rest as "+N" (the main app's `SUMMARY_ROADS_MAX`). */
 export const SUMMARY_ROADS_MAX = SETTINGS.motorwayIndexSummaryRoads;
@@ -181,7 +182,7 @@ function hitHtml(lang: Lang, road: string, h: IndexHit): string {
   const href = esc(motorwayExitPath(lang, road, exitSlug({ no: h.number, name: h.name })));
   const name = `<span translate="no">${esc(h.name)}</span>`;
   const type = h.kind === "interchange" ? "AK" : h.kind === "triangle" ? "AD" : "AS";
-  const text = lang === "de" ? `<span translate="no">${esc(`${type} ${h.name}`)}</span>` : esc(tt(lang, type === "AS" ? "where.exit" : "where.interchange", { n: "\u0000" })).replace("\u0000", () => name);
+  const text = showsOriginal(lang) ? `<span translate="no">${esc(`${type} ${h.name}`)}</span>` : esc(tt(lang, type === "AS" ? "where.exit" : "where.interchange", { n: "\u0000" })).replace("\u0000", () => name);
   return `<a href="${href}">${text}</a>`;
 }
 

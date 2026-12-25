@@ -722,23 +722,21 @@ describe("the motorway page's words", () => {
  */
 describe("an exit page's API reads", () => {
   const SEG = "exit-115-passau-nord";
-  const exitPage = async (cardsBundle: boolean, o: { readonly limiter?: ReturnType<typeof createApiLimiter>; readonly asked?: string[] } = {}) => {
+  const exitPage = async (o: { readonly limiter?: ReturnType<typeof createApiLimiter>; readonly asked?: string[] } = {}) => {
     const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
     mocks.push(m);
     const fetchImpl: typeof m.fetch = (u, init) => (o.asked?.push(new URL(u).pathname), m.fetch(u, init));
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl, env: {}, ...(o.limiter === undefined ? {} : { limiter: o.limiter }) });
     const { cache: catalogue } = cacheOf();
-    const r = await resolveMotorwayPage("de", "a3", SEG, new URLSearchParams(), { cache, catalogue, cardsBundle });
+    const r = await resolveMotorwayPage("de", "a3", SEG, new URLSearchParams(), { cache, catalogue });
     if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
     return { m, r, paths: m.calls.map((c) => c.url.pathname) };
   };
 
   it("asks no timeline: an exit page neither shows today's hours nor credits them; the road page keeps them", async () => {
-    for (const bundle of [true, false]) {
-      const { r, paths } = await exitPage(bundle);
-      expect(paths).not.toContain("/v1/motorways/A3/timeline");
-      expect(r.html).not.toContain('id="mw-tl"');
-    }
+    const { r, paths } = await exitPage();
+    expect(paths).not.toContain("/v1/motorways/A3/timeline");
+    expect(r.html).not.toContain('id="mw-tl"');
     const { m } = await page("de", {});
     expect(m.calls.map((c) => c.url.pathname)).toContain("/v1/motorways/A3/timeline");
   });
@@ -746,8 +744,8 @@ describe("an exit page's API reads", () => {
   /** The page's own reads (the road's), each once, the conditions one read (web 0.12.11: the cards link the rest); the area's after them. */
   const PAGE = ["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/weather", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/places", "/v1/motorways/A3/along", "/v1/map/layers/motorways", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/exits/lcl%3A115", "/v1/lorry-rules/outlook"];
 
-  it("bundled (the default), the area is two reads, the point then its cards: 16 reads, where the page asked 27 with its hours and one read per card", async () => {
-    const { r, paths } = await exitPage(true);
+  it("the area is two reads, the point then its cards: 16 reads in all", async () => {
+    const { r, paths } = await exitPage();
     expect(r.area?.kind).toBe("ok");
     expect([...paths].sort()).toEqual([...PAGE, "/v1/location", "/v1/place-cards"].sort());
     expect(paths.indexOf("/v1/location")).toBeLessThan(paths.indexOf("/v1/place-cards"));
@@ -757,14 +755,6 @@ describe("an exit page's API reads", () => {
     expect(paths.indexOf("/v1/location")).toBeLessThan(paths.indexOf("/v1/lorry-rules/outlook"));
     // asked with the exit's own read, as soon as the junction list named it
     expect(paths[paths.indexOf("/v1/location") + 1]).toMatch(/^\/v1\/motorways\/A3\/exits\//u);
-  });
-
-  it("one read per card (WEB_PLACE_CARDS_BUNDLE=0, the rollback) keeps the area's single reads: 26 reads", async () => {
-    const { r, paths } = await exitPage(false);
-    expect(r.area?.kind).toBe("ok");
-    expect(paths).not.toContain("/v1/place-cards");
-    expect(paths.filter((p) => p === "/v1/location")).toHaveLength(1);
-    expect(paths).toHaveLength(26);
   });
 
   it("web 0.12.13: the whole list's reads get what is left of its own deadline, not the page's per-read timeout", async () => {
@@ -827,7 +817,7 @@ describe("an exit page's API reads", () => {
       }) as ApiCache["get"],
     };
     const { cache: catalogue } = cacheOf();
-    const r = await resolveMotorwayPage("de", "a3", SEG, new URLSearchParams(), { cache, catalogue, cardsBundle: true });
+    const r = await resolveMotorwayPage("de", "a3", SEG, new URLSearchParams(), { cache, catalogue });
     expect(r.kind).toBe("page");
     const laneOf = (path: string, limit?: unknown): boolean[] => lanes.filter(([p, l]) => p === path && (limit === undefined || l === limit)).map(([, , f]) => f);
     expect(laneOf("/v1/motorways")).toEqual([true]);
@@ -893,7 +883,7 @@ describe("an exit page's API reads", () => {
     mocks.push(other);
     const cards = createApiCache({ baseUrl: API_BASE, fetchImpl: (u, init) => (asked.push(new URL(u).pathname), other.fetch(u, init)), env: {}, limiter });
     const card = cards.get("/v1/weather-risk", { at: "50.00000,8.00000" }, { timeoutMs: 1_500 });
-    const exit = exitPage(true, { limiter, asked });
+    const exit = exitPage({ limiter, asked });
     await new Promise((r) => setTimeout(r, 20));
     expect(asked).toEqual([]);
     for (const release of held) release!();

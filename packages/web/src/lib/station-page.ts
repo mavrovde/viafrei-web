@@ -12,7 +12,7 @@ import { stationAddress, stationPath } from "../site/stations.js";
 import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./station.js";
 import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea, readObjectCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads } from "../blocks/place-cards.js";
+import { placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads } from "../blocks/place-cards.js";
 import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationFactsOf, stationNameHtml, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml, type StationSections } from "../blocks/station-page.js";
 import { stationHeadOf } from "./station-head.js";
@@ -82,8 +82,6 @@ export type StationApiPath = {
   readonly cache: ApiCache;
   readonly timeoutMs?: number;
   readonly now?: () => Date;
-  /** The place cards in one bundled read, or one read each (default `PLACE_CARDS_BUNDLE`, `WEB_PLACE_CARDS_BUNDLE`). */
-  readonly cardsBundle?: boolean;
 };
 
 /**
@@ -100,10 +98,9 @@ export type StationApiPath = {
  *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and the
  *     reads at its point (`blocks/station-page.ts`), the place cards of its point (`placeCardsArea`). The point is
  *     described once, by the page's own answer (`whereaboutsReadOf`), or by a read of the page's own (`first`) when that
- *     carries no description; bundled (`cardsBundle`), the place cards are one read
+ *     carries no description; the place cards are one read
  *     (`readPlaceCardsBundle`) asked for the point's Gemeinde as soon as that is known, and its `listNearby` card is
- *     the station's own around read, so a page asks the API 11 times, not 23 (the cards' 11 single reads and the
- *     station's own `listNearby` become one read).
+ *     the station's own around read, so a page asks the API 11 times.
  * A part that failed says so in its card; the page itself stands with the station's own answer.
  */
 export async function resolveStationPageFromApi(lang: Lang, raw: string, api: StationApiPath, params: URLSearchParams = new URLSearchParams()): Promise<StationPageAnswer> {
@@ -194,10 +191,10 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   if (at !== null && told === null) noteLocationAsked();
   const location = at === null ? Promise.resolve(null) : told !== null ? Promise.resolve(told) : readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true });
   const placeOf = (x: BlockRead | null | undefined) => gemeindeOf(x?.data, { nearest: true });
-  // bundled: the cards are one read, asked as soon as the point's Gemeinde is known; its nearby card is the station's own
+  // the cards are one read, asked as soon as the point's Gemeinde is known; its nearby card is the station's own
   // owner 2026-12-21: anyone but a verified crawler gets the area cards in the browser (`lib/place-cards-later.ts`): no bundle here
   const later = cardsLater();
-  const bundle = at === null || later || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : location.then(placeOf).then((g) => readObjectCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
+  const bundle = at === null || later ? undefined : location.then(placeOf).then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
   const reading = readStationParts(api.cache, lang, a.slug, { ...t, at, eva: h.eva, filter, ev: chargingFilterOf(params), now, location, ...(bundle === undefined ? {} : { nearby: bundle.then((c) => c.nearby) }) });
   // the cards link the page of the station's Gemeinde from the one description of the point
   const place = bundle === undefined ? reading.then((x) => placeOf(x.location)) : location.then(placeOf);

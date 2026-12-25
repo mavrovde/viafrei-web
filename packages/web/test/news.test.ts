@@ -136,7 +136,7 @@ describe("the entries (#588)", () => {
     const one = { ...NEWS_ENTRIES[0]!, id: "only-de", date: "2099-01-01", text: { de: NEWS_ENTRIES[0]!.text.de! } };
     expect(entriesFor("de", [one]).map((e) => e.id)).toEqual(["only-de"]);
     expect(entriesFor("en", [one])).toEqual([]);
-    // every shipped entry has every live language (the fifteen of #753 from news/i18n/<lang>.json)
+    // every shipped entry has every live language (news/i18n/<lang>.json)
     for (const e of NEWS_ENTRIES) for (const l of LIVE_LANGS) expect(e.text[l], `${e.id} ${l}`).toBeDefined();
   });
 
@@ -176,7 +176,7 @@ describe("the CHANGELOG drafts (#588)", () => {
     const out = renderDrafts(draftsFrom(releaseBlock(md)!), ["planted_new_feed"]);
     expect(out).toContain("1 credits id(s) with no news entry: planted_new_feed");
     expect(out).toContain("issue: 901");
-    expect(out).toContain('ask: "TODO"');
+    expect(out).toContain('"ask":"TODO"');
   });
 
   // cross-repo(old-app): reads viafrei's CHANGELOG.md, the MCP server's release history; the catalogue it checks is generated in viafrei (scripts/generate-catalogue.ts) and arrives here as src/generated/*.json (viafrei-web#2, docs/moved-from-viafrei.md)
@@ -224,7 +224,7 @@ describe("the plans against GitHub's `planned` label (scripts/news-plans.ts, fix
 
   it("asks GitHub only through gh, with no shell and no network in this file", () => {
     const src = readFileSync(join(ROOT, "packages", "web", "scripts", "news-plans.ts"), "utf8");
-    expect(src).toContain('execFileSync("gh", args');
+    expect(src).toContain('execFileSync(toolPath("gh"), args');
     expect(src).not.toMatch(/\bexecSync\(|\bfetch\(|shell: true/);
   });
 });

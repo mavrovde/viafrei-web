@@ -1,0 +1,30 @@
+/**
+ * Original or translation: the one place that decides whether a page prints a publisher's own words.
+ *
+ * The sources of this site write German. The German page prints their words as they are; a page in another language
+ * prints the API's translation, marked as one, or says in its own words that the text is German only. How a card
+ * writes that is the card's matter; whether it may is decided here.
+ */
+import type { Lang } from "../site/pages.js";
+
+/** The language the publishers write in. */
+export const ORIGINAL_LANG = "de";
+
+/** Whether a page in `lang` prints the publishers' words, and their names, unmarked and as they are. */
+export const showsOriginal = (lang: Lang): boolean => lang === ORIGINAL_LANG;
+
+/** What the API says of a text's translation into the page's language. */
+type Translated = { readonly language: string; readonly state: "done" | "pending" | "none"; readonly text: string | null };
+
+/** The words a page prints for a publisher's text: the original, its translation, or none (`pending`: it is being made). */
+export type PageWords =
+  | { readonly by: "publisher"; readonly text: string }
+  | { readonly by: "translation"; readonly text: string }
+  | { readonly by: "none"; readonly pending: boolean };
+
+/** The words a page in `lang` prints for a publisher's `original`, given the API's `translation` of it (null: none came). */
+export function pageWords(lang: Lang, original: string, translation: Translated | null | undefined): PageWords {
+  if (showsOriginal(lang)) return { by: "publisher", text: original };
+  const text = translation?.state === "done" && translation.language === lang ? (translation.text ?? "").trim() : "";
+  return text === "" ? { by: "none", pending: translation?.state === "pending" } : { by: "translation", text };
+}

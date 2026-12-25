@@ -14,7 +14,7 @@
  *    prerender gets the error sentence (`areaError`) and the API is asked nothing; a browser that sends no
  *    `Sec-Fetch-*` header at all (Safari before 16.4) passes it only with the signed query below
  *    (`asksWithoutFetchMetadata`), a present but wrong header never;
- *  - one request for the whole set (the bundle, or the single reads where `WEB_PLACE_CARDS_BUNDLE` is 0), rendered by
+ *  - one request for the whole set (the bundle), rendered by
  *    the same `placeCardsArea` the page used, so the cards look as they did.
  *
  * The fragment answers only for a query a page issued (viafrei-web#287): the frames' query carries an expiry and a
@@ -52,7 +52,7 @@ import { readSetting, SETTINGS } from "./settings.js";
 import { withRefreshHooks } from "./card-hooks.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { gemeindeOfPoint } from "../blocks/place-fuel.js";
-import { PLACE_CARDS_BUNDLE, townCardsOn, placeCardFramesHtml, placeCardsArea, readObjectCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads, type PointGemeinde } from "../blocks/place-cards.js";
+import { placeCardFramesHtml, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads, type PointGemeinde } from "../blocks/place-cards.js";
 
 /** The fragment's path on this origin. */
 export const PLACE_CARDS_LATER_PATH = "/fragment/place-cards";
@@ -146,7 +146,7 @@ export function cardsLaterAskOf(url: URL): CardsLaterAsk | null {
 /** The document's around block when its cards are left to the browser: their frames, no read but the point's Gemeinde the page already holds. */
 export async function cardsLaterArea(a: CardsLaterAsk, place: Promise<PointGemeinde | null> | PointGemeinde | null, signing: CardsLaterSigning = {}): Promise<ObjectArea> {
   const g = await Promise.resolve(place).catch(() => null);
-  return { kind: "ok", html: placeCardFramesHtml(a.lang, cardsLaterSignedQuery(a, signing), { label: a.label, ...(g === null ? {} : { pageSlug: g.slug, ...(townCardsOn() ? { town: g.label } : {}) }) }) };
+  return { kind: "ok", html: placeCardFramesHtml(a.lang, cardsLaterSignedQuery(a, signing), { label: a.label, ...(g === null ? {} : { pageSlug: g.slug }) }) };
 }
 
 /** How long the point's Gemeinde may keep the cards waiting. */
@@ -162,10 +162,10 @@ let asksFirst = 0;
 /** No card answered. */
 const NO_READS: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
 
-type RenderOptions = { readonly timeoutMs: number; readonly cardsBundle?: boolean; readonly now?: () => Date };
+type RenderOptions = { readonly timeoutMs: number; readonly now?: () => Date };
 
 /**
- * The area of `a` as its page renders it for a verified crawler: the point's Gemeinde, the bundle (or the single reads),
+ * The area of `a` as its page renders it for a verified crawler: the point's Gemeinde, the bundle,
  * the page's own options. The cards are this request's whole answer, so its two reads (the point's Gemeinde and the
  * bundle) are its own: they start with the pages' own reads, in their order of arrival, and not behind every page's
  * cards. Prod 2026-12-23, 05:41 to 06:05: the bundle waited 929 ms at p95 for its permits among the cards of crawled
@@ -188,12 +188,12 @@ async function renderCards(cache: ApiCache, a: CardsLaterAsk, o: RenderOptions, 
   const endsAt = Date.now() + o.timeoutMs;
   const left = (): number => Math.max(1, endsAt - Date.now());
   const place = withDeadline(gemeindeOfPoint(cache, a.lang, a.at, { timeoutMs: o.timeoutMs, nearest: true, ...lane }), Math.min(PLACE_WAIT_MS, o.timeoutMs), null);
-  const bundled = (g: PointGemeinde | null): Promise<PlaceCardReads> => readObjectCardsBundle(cache, a.lang, a.at, { timeoutMs: left(), tell: TELL, ...lane, ...(g === null ? {} : { placeId: g.slug, town: g.label }) });
+  const bundled = (g: PointGemeinde | null): Promise<PlaceCardReads> => readPlaceCardsBundle(cache, a.lang, a.at, { timeoutMs: left(), tell: TELL, ...lane, ...(g === null ? {} : { placeId: g.slug, town: g.label }) });
   // a bundle another request runs (joined) may end after this deadline: this one is then no card, asked again
-  const reads = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? place.then((g) => withDeadline(bundled(g), left(), NO_READS)) : undefined;
+  const reads = place.then((g) => withDeadline(bundled(g), left(), NO_READS));
   const own = a.own === undefined ? {} : a.kind === "charging" ? { ownCharging: { slug: a.own } } : a.kind === "station" ? { ownStation: a.own } : {};
   const station = a.kind === "station" ? { open: STATION_CARDS_OPEN, chargingFilter: chargingFilterOf(new URLSearchParams(a.ev ?? "")) } : {};
-  const area = await placeCardsArea(cache, a.lang, a.at, a.label, { timeoutMs: o.timeoutMs, endsAt, place, ...own, ...station, ...(reads === undefined ? {} : { reads }), ...(o.now === undefined ? {} : { now: o.now() }) });
+  const area = await placeCardsArea(cache, a.lang, a.at, a.label, { timeoutMs: o.timeoutMs, endsAt, place, ...own, ...station, reads, ...(o.now === undefined ? {} : { now: o.now() }) });
   // a station's area refreshes card by card in place, as on its page (`lib/station-page.ts`)
   return area.kind === "ok" && a.kind === "station" && a.own !== undefined ? { kind: "ok", html: withRefreshHooks(a.lang, area.html, { station: a.own, area: true }) } : area;
 }
@@ -202,7 +202,7 @@ async function renderCards(cache: ApiCache, a: CardsLaterAsk, o: RenderOptions, 
  * `GET /fragment/place-cards`: 404 malformed; the sentence, nothing read, for anything but a person's view; 403,
  * nothing read, for a person's query no page signed; 503 when no card answered; else the cards.
  */
-export async function placeCardsLaterRoute(req: Request, cache: ApiCache, o: { readonly timeoutMs: number; readonly cardsBundle?: boolean; readonly now?: () => Date; readonly signing?: CardsLaterSigning }): Promise<Response> {
+export async function placeCardsLaterRoute(req: Request, cache: ApiCache, o: { readonly timeoutMs: number; readonly now?: () => Date; readonly signing?: CardsLaterSigning }): Promise<Response> {
   if (req.method !== "GET" && req.method !== "HEAD") return fuelAnswer(405, "");
   const a = cardsLaterAskOf(new URL(req.url));
   if (a === null) return fuelAnswer(404, "");

@@ -20,6 +20,7 @@ import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { translatedNoteHtml, type MessageTranslation } from "./entry.js";
 import { detailTranslationOf } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
+import { pageWords, showsOriginal } from "../i18n/original.js";
 
 const wordsOf = (lang: Lang) => BLOCKS_COPY[lang].place.city.context;
 type Kind = keyof (typeof BLOCKS_COPY)["de"]["place"]["city"]["context"]["head"];
@@ -52,8 +53,8 @@ function entranceFacts(lang: Lang, x: Obj, facts: Obj): readonly string[] {
 
 /** The API's translation of an entry's words into the page's language, once it is made; null on the German page and without one. */
 function translatedOf(lang: Lang, x: Obj): MessageTranslation | null {
-  const t = lang === "de" || str(x["detail"]) === null ? null : detailTranslationOf(x);
-  return t?.state === "done" && t.language === lang && str(t.text) !== null ? t : null;
+  const t = detailTranslationOf(x);
+  return pageWords(lang, str(x["detail"]) ?? "", str(x["detail"]) === null ? null : t).by === "translation" ? t : null;
 }
 
 /** An entry's own words as the publisher states them, never read against the clock, and after them the API's translation where it gives one. */
@@ -173,7 +174,7 @@ function otherRow(lang: Lang, x: Obj, sections: number): string {
   const day = dayOf(lang, statedDay(x));
   const own = str(x["detail"]);
   const dated = day !== null && own !== null && /^Stand \d{2}\.\d{2}\.\d{4}$/u.test(own);
-  const detail = own === null || dated ? "" : lang === "de" ? esc(own) : saidHtml(lang, "", x);
+  const detail = own === null || dated ? "" : showsOriginal(lang) ? esc(own) : saidHtml(lang, "", x);
   const asOf = day === null ? "" : esc(fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: day }));
   return `<li>${[said === "" ? "" : `${nameHtml(said)}${sections > 1 ? ` (${figure(lang, sections)}×)` : ""}`, detail, asOf].filter((t) => t !== "").join(" · ")}${whereHtml(lang, x)}</li>`.replace("<li> · ", "<li>");
 }

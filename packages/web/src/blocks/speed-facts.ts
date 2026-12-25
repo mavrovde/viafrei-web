@@ -10,6 +10,7 @@ import { calendarDay, TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { isObj, nameHtml, noteHtml, num, str, type Obj } from "./context-block.js";
 import { BLOCKS_COPY } from "./copy.js";
+import { showsOriginal } from "../i18n/original.js";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/u;
 
@@ -34,7 +35,7 @@ export function reasonHtml(lang: Lang, x: Obj): string {
   const own = str(x["reason"]);
   if (own === null) return "";
   const label = BLOCKS_COPY[lang].place.speed.reason;
-  return lang === "de" ? `${esc(label)}: „${esc(own)}“` : `${esc(`${label}, ${BLOCKS_COPY[lang].entries.inGerman}`)}: <q lang="de">${esc(own)}</q>`;
+  return showsOriginal(lang) ? `${esc(label)}: „${esc(own)}“` : `${esc(`${label}, ${BLOCKS_COPY[lang].entries.inGerman}`)}: <q lang="de">${esc(own)}</q>`;
 }
 
 /** The page a row names; null for none and for an address that is no web address. */

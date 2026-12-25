@@ -5,22 +5,16 @@
  *  - the page line's aggregates: the permit wait, the call up to the answer's head, the body's read, the permit held
  *    past the head, the calls, the joined reads and the stages of dependent reads (`lib/page-timing.ts`);
  *  - a permit goes back at the answer's head, before the body is read (`api/cache.ts` `read`);
- *  - a person's place page reads no card for its document (`lib/place-page.ts` `placeCardsInBrowser`), a verified
- *    crawler's reads them as before;
  *  - the stages of each page group, counted by the page line itself, for a person and for a verified crawler.
  */
-import { all, first, text } from "@viafrei/design/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiBodiesOpen, createApiCache, createApiLimiter, type ApiCache } from "../src/api/cache.js";
 import type { ApiFetch, ApiResponse } from "../src/api/client.js";
 import { withAgentClass, type AgentClass } from "../src/lib/agent-class.js";
 import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
-import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { resolveFuelPageFromApi } from "../src/blocks/fuel-page.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
-import { DEFAULT_PLACE_TIMEOUT_MS } from "../src/lib/env.js";
 import { pageTimingOf, readBegins, type PageTiming } from "../src/lib/page-timing.js";
-import { placeCardsInBrowser, resolvePlacePageStreamed } from "../src/lib/place-page.js";
 import { SETTING_SPECS } from "../src/lib/settings.js";
 import { resolveStationPageStreamed } from "../src/lib/station-page.js";
 import { readStationIndex } from "../src/blocks/station-index.js";
@@ -193,12 +187,11 @@ describe("the page line's aggregates over its reads", () => {
 });
 
 let mocks: ApiMock[] = [];
-// the object pages' production switch (the suite's own setup turns it off: `api-env-setup.ts`), and the place page's switch on
+// the object pages' production switch (the suite's own setup turns it off: `api-env-setup.ts`)
 beforeEach(() => {
   vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
   // an object page leaves its cards to the browser only while it can sign their query (`cardsLater`)
   vi.stubEnv("WEB_FRAGMENT_KEY", "0f".repeat(32));
-  vi.stubEnv("WEB_PLACE_PAGE_CARDS_LATER", "1");
 });
 afterEach(() => {
   for (const m of mocks) m.assertClean();
@@ -218,69 +211,6 @@ const mockOf = async (respond: Record<string, (url: URL) => MockReply> = {}): Pr
 };
 /** The page's own API calls, the held catalogue's left out. */
 const ops = (m: ApiMock): string[] => m.calls.map((c) => c.operationId).filter((id) => id !== "listCatalogue");
-const CRAWLER = new Request("https://viafrei.de/de/place/koeln", { headers: { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" } });
-const PERSON = new Request("https://viafrei.de/de/place/koeln", { headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" } });
-
-describe("a place page's cards are read in the browser for everyone but a verified crawler", () => {
-  const place = (cache: ApiCache, request: Request = PERSON) => resolvePlacePageStreamed("de", "koeln", { api: cache, index: cache, timeoutMs: DEFAULT_PLACE_TIMEOUT_MS, request });
-
-  it("a person's document asks the place's own read alone and carries the placeholder its filler fetches, with the no-script sentence of the card frames", async () => {
-    const { m, cache } = await mockOf();
-    const { answer, timing } = await asPage(null, async () => {
-      const a = await place(cache);
-      return a.kind === "streamed" ? { head: a.head, cards: await a.cards } : null;
-    });
-    expect(ops(m)).toEqual(["getPlaceOverview"]);
-    expect(timing).toMatchObject({ reads: 1, calls: 1, stages: 1 });
-    expect(answer?.head).toEqual({ label: "Köln", slug: "koeln", at: "slug:koeln" });
-    const html = answer?.cards.html ?? "";
-    expect(html).toContain('data-vf-fill="/fragment/place"');
-    expect(html).toContain("slug:koeln");
-    const note = first(html, "noscript p.place-fill__note");
-    expect(note === null ? null : text(note)).toBe(BLOCKS_COPY.de.place.laterNoScript);
-    expect(all(html, "article")).toEqual([]);
-    expect(answer?.cards).toMatchObject({ at: "slug:koeln", label: "Köln", point: false, slug: "koeln" });
-  });
-
-  it("a crawler that only names itself gets the same placeholder: the class nginx gave it is not the verified one", async () => {
-    const { m, cache } = await mockOf();
-    await asPage("crawler", async () => {
-      const a = await place(cache);
-      if (a.kind === "streamed") await a.cards;
-    });
-    expect(ops(m)).toEqual(["getPlaceOverview"]);
-  });
-
-  it("a verified crawler's document carries the cards whole, read as before", async () => {
-    const { m, cache } = await mockOf();
-    const { answer, timing } = await asPage("search", async () => {
-      const a = await place(cache, CRAWLER);
-      return a.kind === "streamed" ? a.cards : null;
-    });
-    expect(ops(m)).toContain("listPlaceCards");
-    expect(first(answer?.html ?? "", "section.place#place-cards")).not.toBeNull();
-    expect(all(answer?.html ?? "", "article").length).toBeGreaterThan(0);
-    expect(answer?.html).not.toContain("data-vf-fill");
-    // its overview, then the cards read at the overview's point
-    expect(timing.stages).toBe(2);
-  });
-
-  it("switched off (WEB_PLACE_PAGE_CARDS_LATER 0, the default), a person's document reads its cards as before", async () => {
-    // off by default: the filled page is not the whole page yet (`lib/place-page.ts`)
-    expect(SETTING_SPECS.placePageCardsLater).toMatchObject({ env: "WEB_PLACE_PAGE_CARDS_LATER", def: 0, min: 0, max: 1 });
-    expect(withAgentClass(null, placeCardsInBrowser)).toBe(true);
-    expect(withAgentClass("search", placeCardsInBrowser)).toBe(false);
-    vi.stubEnv("WEB_PLACE_PAGE_CARDS_LATER", "0");
-    expect(withAgentClass(null, placeCardsInBrowser)).toBe(false);
-    const { m, cache } = await mockOf();
-    const { answer } = await asPage(null, async () => {
-      const a = await place(cache);
-      return a.kind === "streamed" ? a.cards : null;
-    });
-    expect(ops(m)).toContain("listPlaceCards");
-    expect(all(answer?.html ?? "", "article").length).toBeGreaterThan(0);
-  });
-});
 
 describe("the stages of dependent reads, by page group, as the page line counts them", () => {
   type Ex = { data: Record<string, unknown>; meta: Record<string, unknown> };

@@ -422,7 +422,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { api, mcp, close } = await startStandIns();
   const geoDir = mkdtempSync(join(tmpdir(), "vf-budget-geo-"));
   const here = fileURLToPath(new URL(".", import.meta.url));
-  execFileSync("node", [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", join(geoDir, "geoip.vfgeo"), "--min-de-ranges", "1"], { input: readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv")), stdio: ["pipe", "ignore", "inherit"] });
+  execFileSync(process.execPath, [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", join(geoDir, "geoip.vfgeo"), "--min-de-ranges", "1"], { input: readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv")), stdio: ["pipe", "ignore", "inherit"] });
   const shell = await startShell(port, {
     GEOIP_FILE: join(geoDir, "geoip.vfgeo"),
     VIAFREI_API_URL: api.url,

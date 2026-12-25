@@ -221,7 +221,7 @@ describe("a source that did not answer: nothing is said to be absent", () => {
       const body = { ...s, data: { ...s.data, lamp: "green", lampReasons: [], situations: [], roadWide: { closures: 0, jams: 0, warnings: 0, roadworks: 0 }, roadStatus: { ...(s.data["roadStatus"] as Json), items: [], missingSources } } };
       const m = createApiMock({ respond: { getMotorwayConditions: () => ({ status: 200, body }) } });
       const api = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
-      const r = await resolveMotorwayPage("de", "a7", undefined, new URLSearchParams(), { cache: api, catalogue: api, cardsBundle: true });
+      const r = await resolveMotorwayPage("de", "a7", undefined, new URLSearchParams(), { cache: api, catalogue: api });
       return r.kind === "page" ? r.html : "";
     };
     const whole = text(first(await page([]), "#motorway")!);

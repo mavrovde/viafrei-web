@@ -20,7 +20,7 @@ import { fetchMotorwayIndexFromApi, indexQueryOf } from "../blocks/motorway-inde
 import { fetchMotorwayPageStreamed } from "../blocks/motorway-page.js";
 import { readBlock } from "../blocks/common.js";
 import { LOCATION_PATH } from "../blocks/charging-page.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea, readObjectCardsBundle } from "../blocks/place-cards.js";
+import { placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
 import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pathFor } from "../site/pages.js";
@@ -115,22 +115,18 @@ export type MotorwayApiPath = {
   readonly timeoutMs?: number;
   /** The request's deadline (epoch ms, `locals.budgetEndsAt`), for the conditions' later pages. */
   readonly endsAt?: number;
-  /** An exit page's place cards in one bundled read, or one read each (default `PLACE_CARDS_BUNDLE`, `WEB_PLACE_CARDS_BUNDLE`). */
-  readonly cardsBundle?: boolean;
 };
 
 /**
  * An exit page's "In der Nähe": the place cards at its junction's point, as the station page reads them. The point is
- * described once, as the page's own read (`first`); bundled (`cardsBundle`), the cards are one read
- * (`readPlaceCardsBundle`) asked for the point's Gemeinde as soon as that is known, with its neighbouring towns and
- * zone in it, so the area asks the API twice, not once per card; else one read per card (`placeCardsArea`'s own).
+ * described once, as the page's own read (`first`); the cards are one read (`readPlaceCardsBundle`) asked for the
+ * point's Gemeinde as soon as that is known, with its neighbouring towns and zone in it.
  */
 function exitArea(lang: Lang, at: string, label: string, api: MotorwayApiPath, t: { readonly timeoutMs?: number }): Promise<ObjectArea> {
   // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): the frames, the point's Gemeinde alone read
   if (cardsLater()) return cardsLaterArea({ lang, kind: "exit", at, label }, readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true }).then((x) => gemeindeOf(x?.data, { nearest: true })));
-  if (!(api.cardsBundle ?? PLACE_CARDS_BUNDLE)) return placeCardsArea(api.cache, lang, at, label, t);
   const place = readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true }).then((x) => gemeindeOf(x?.data, { nearest: true }));
-  const reads = place.then((g) => readObjectCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
+  const reads = place.then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
   return reads.then((r) => placeCardsArea(api.cache, lang, at, label, { ...t, place, reads: r }));
 }
 

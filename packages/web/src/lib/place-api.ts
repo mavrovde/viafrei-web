@@ -14,7 +14,7 @@ import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import { readPlacePunctuality } from "../blocks/place-punctuality.js";
 import { readTownSpeed } from "../blocks/speed-town.js";
-import { namedPointOf, PLACE_CARDS_BUNDLE, placeCardsArea, placeChargingFilter, placeChargingReads, type PlaceOutside, placeCardsNow, readPlaceCards, speedCellAt, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
+import { namedPointOf, placeCardsArea, placeChargingFilter, placeChargingReads, type PlaceOutside, placeCardsNow, readPlaceCards, speedCellAt, readPlaceCardsBundle, renderPlaceCards, stationLinksOf } from "../blocks/place-cards.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { contextOf, creditsOf, readBlock } from "../blocks/common.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
@@ -38,8 +38,6 @@ export type PlaceApiOptions = {
   readonly request?: AskingRequest;
   /** How a person's view is told (`document` for a page, `fragment` for the page's script); default `document`. */
   readonly view?: "document" | "fragment";
-  /** The cards in one bundled read, or one read each (default `PLACE_CARDS_BUNDLE`, `WEB_PLACE_CARDS_BUNDLE`). */
-  readonly cardsBundle?: boolean;
   /** Answer a point as its Gemeinde (the IP rung). */
   readonly snap?: boolean;
   /** How long a person's view waits for the live answers once the cards are in (default `PLACE_ASKS_SSR_MS`). */
@@ -84,12 +82,10 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   if (named === null) return { kind: "failed" };
   const { name, at } = named;
   const left = { timeoutMs: Math.max(1, endsAt - Date.now()) };
-  const bundled = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? readPlaceCardsBundle(o.cache, lang, at, { ...left, placeId: slug, town: name }) : null;
-  const cards = bundled ?? readPlaceCards(o.cache, lang, at, { ...left, placeId: slug, placeName: name });
+  const cards = readPlaceCardsBundle(o.cache, lang, at, { ...left, placeId: slug, town: name });
   // a person's view asks the cards' live answers beside the cards' reads; a crawler, a prefetch or a HEAD gets the
   // cards with their questions alone
   const answers = asking(o) ? readPlaceAsks(o.cache, lang, at, cards, { ...left, placeName: name }) : null;
-  const zoneRead = bundled === null ? readBlock(o.cache, lang, ZONE_PATH, zoneQuery(at, name), left) : bundled.then((r) => r.zone);
   // #1081: the charging card's filter over its circle, read once beside the cards (and, for a choice, narrowed by the API)
   const filter = chargingFilterOf(new URLSearchParams(o.ev ?? ""));
   // the region lead's two reads start with the cards' and share their deadline; a failed one leaves the lead out or says so
@@ -97,9 +93,9 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   // the municipality's speed-check list by street, which the API gives by its key only: one read more, held an hour, and
   // waited for a short time of its own (`PLACE_SPEED_TOWN_WAIT_MS`)
   const speedTownRead = typeof key === "string" ? readTownSpeed(o.cache, lang, speedCellAt(at), key.slice("ags:".length), left) : Promise.resolve(undefined);
-  const [cardReads, zone, ev, punct, speedTown] = await Promise.all([cards, zoneRead, placeChargingReads(o.cache, lang, at, filter, left), punctRead, speedTownRead]);
+  const [cardReads, ev, punct, speedTown] = await Promise.all([cards, placeChargingReads(o.cache, lang, at, filter, left), punctRead, speedTownRead]);
   const chargingFilter = placeChargingFilter(filter, cardReads.charging, ev);
-  const reads = { ...cardReads, zone, ...(punct ?? {}), ...(speedTown === undefined ? {} : { speedTown }) };
+  const reads = { ...cardReads, ...(punct ?? {}), ...(speedTown === undefined ? {} : { speedTown }) };
   const stations = await stationLinksOf(o.cache, reads.stops, Math.max(1, endsAt - Date.now()));
   const now = o.now?.() ?? new Date();
   const asks = answers === null ? EMPTY_ASKS : await withDeadline(answers, o.asksMs ?? PLACE_ASKS_SSR_MS, EMPTY_ASKS);

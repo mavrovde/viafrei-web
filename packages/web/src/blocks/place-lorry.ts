@@ -17,6 +17,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { lorryOfferHtml, lorryWhatHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
 import { mapPart } from "./map-app.js";
+import { showsOriginal } from "../i18n/original.js";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const arr = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
@@ -91,7 +92,7 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   const ctx = contextOf(lang, r);
   const row = (f: string): Attribution | undefined => r.meta.attribution.find((a) => a.family === f);
   const odbl = (f: string): boolean => /ODbL/u.test(row(f)?.licence ?? "");
-  const names = (t: string): string => (lang === "de" ? esc(t) : esc(t).replace(LORRY_NAMES, (x) => nameHtml(x)));
+  const names = (t: string): string => (showsOriginal(lang) ? esc(t) : esc(t).replace(LORRY_NAMES, (x) => nameHtml(x)));
   const networks = arr(lorry["networks"]).filter((g) => g["covered"] === true);
   const inBlock = new Set<string>();
   const foot = new Set<string>();

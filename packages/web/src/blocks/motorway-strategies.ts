@@ -20,6 +20,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { registerAttribution } from "./motorway-first.js";
 import { sourceFreshHtml } from "./motorway-card.js";
 import { creditsFor } from "./motorway-layers.js";
+import { showsOriginal } from "../i18n/original.js";
 
 /** The publishers' names, as they name themselves on every page. */
 const PUBLISHERS = { autobahn: "Autobahn GmbH", ni: "Niedersächsische Landesbehörde für Straßenbau und Verkehr" } as const;
@@ -125,12 +126,12 @@ function wordsOf(lang: Lang, s: Strategy): { readonly quotes: readonly string[];
   // a detour says its route in words alone; other guidance its title and comment, in German or in its own English
   const german = s.detour ? [s.words] : [s.title, s.words];
   const english = s.detour ? [null] : [s.titleEn, s.wordsEn];
-  const own = lang === "de" ? german : lang === "en" ? english : [];
+  const own = showsOriginal(lang) ? german : lang === "en" ? english : [];
   const said = [...new Set(own.filter((x): x is string => x !== null))];
-  const [open, close] = lang === "de" ? ["„", "“"] : ["“", "”"];
+  const [open, close] = showsOriginal(lang) ? ["„", "“"] : ["“", "”"];
   return {
     quotes: said.map((w) => `${open}<span lang="${lang}">${esc(w)}</span>${close}`),
-    omitted: lang !== "de" && german.some((w, i) => w !== null && (lang !== "en" || english[i] === null)),
+    omitted: !showsOriginal(lang) && german.some((w, i) => w !== null && (lang !== "en" || english[i] === null)),
   };
 }
 

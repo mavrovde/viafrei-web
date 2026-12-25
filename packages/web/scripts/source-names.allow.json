@@ -50,5 +50,5 @@
   "src/site/summary-credit.ts": { "ids": ["dwd_warnings"], "why": "legal duty: this one provider prescribes the words of the credit under a changed warning" },
   "src/site/source-list.ts": { "ids": ["mobilithek_"], "why": "the prefix the site's register writes before a feed id of the API: no source by itself" },
   "src/site/stada-credit.ts": { "ids": ["db_stada", "delfi_zhv"], "why": "the two registers a station's base data come from, named by the operation's contract" },
-  "src/site/structured-data.ts": { "ids": ["tankerkoenig", "db_stada", "delfi_zhv"], "why": "the two registers a station's base data come from, named by the operation's contract" }
+  "src/site/structured-data.ts": { "ids": ["db_stada", "delfi_zhv"], "why": "the two registers a station's base data come from, named by the operation's contract" }
 }

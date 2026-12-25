@@ -32,11 +32,11 @@ const stop = async (): Promise<void> => {
 };
 const now = (): Date => NOW;
 const place = (slug: string): Render => async (cache) => {
-  const a = await resolvePlacePageFromApi("de", slug, { cache, now, cardsBundle: true });
+  const a = await resolvePlacePageFromApi("de", slug, { cache, now });
   return a?.kind === "page" ? a.place.html : "";
 };
 const motorway = (road: string): Render => async (cache) => {
-  const a = await resolveMotorwayPage("de", road, undefined, new URLSearchParams(), { cache, catalogue: cache, cardsBundle: true });
+  const a = await resolveMotorwayPage("de", road, undefined, new URLSearchParams(), { cache, catalogue: cache });
   return a.kind === "page" ? a.html + (a.area?.kind === "ok" ? a.area.html : "") : "";
 };
 const PAGES: Readonly<Record<string, Render>> = {
@@ -46,7 +46,7 @@ const PAGES: Readonly<Record<string, Render>> = {
   "motorway with cameras": motorway("a7"),
   motorway: motorway("a3"),
   Land: async (cache) => JSON.stringify(await resolveStatePageFromApi("de", "nordrhein-westfalen", { cache, now })),
-  station: async (cache) => JSON.stringify(await resolveStationPageFromApi("de", "koeln-hbf", { cache, now, cardsBundle: true })),
+  station: async (cache) => JSON.stringify(await resolveStationPageFromApi("de", "koeln-hbf", { cache, now })),
   "motorways top": async (cache) => JSON.stringify(await fetchMotorwayTopFromApi("de", cache)),
   "stations top": async (cache) => JSON.stringify(await fetchStationTopFromApi("de", cache)),
   "fuel board": async (cache) => (await fuelBoardFromApi(cache, "de")) ?? "",

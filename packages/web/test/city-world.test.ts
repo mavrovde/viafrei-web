@@ -69,7 +69,7 @@ describe("the world's town with the surroundings blocks", () => {
     if (at === undefined) delete city.clock;
     else city.clock = at;
     const cache = createApiCache({ baseUrl: api.url, fetchImpl: fetch, env: {}, rules: SITE_CACHE_RULES });
-    const page = await resolvePlacePageFromApi(lang, CITY_SLUG, { cache, now: () => new Date(), cardsBundle: true });
+    const page = await resolvePlacePageFromApi(lang, CITY_SLUG, { cache, now: () => new Date() });
     if (page?.kind !== "page") throw new Error(`no page: ${String(page?.kind)}`);
     const html = page.place.html;
     for (const b of CITY_BLOCKS) {

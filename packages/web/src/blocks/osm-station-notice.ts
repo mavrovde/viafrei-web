@@ -17,6 +17,7 @@ import { creditLine } from "../home/tiles-render.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
 import { BLOCKS_COPY } from "./copy.js";
+import { showsOriginal } from "../i18n/original.js";
 
 /** The match's family, as the API credits it. */
 export const OSM_STATION_FAMILY = "osm_underground_stations";
@@ -37,7 +38,7 @@ export function osmNoticeOf(named: boolean, meta: NowMeta): Attribution | null |
 /** The notice: the line in the page's language (the answer's own on a German page), then the offer with the Impressum linked. */
 export function osmStationNoticeHtml(lang: Lang, meta: NowMeta, a: Attribution): string {
   const c = BLOCKS_COPY[lang].station.osm;
-  const line = creditLine({ lang, meta, heldS: 0 }, lang === "de" ? a : { ...a, text: c.line });
+  const line = creditLine({ lang, meta, heldS: 0 }, showsOriginal(lang) ? a : { ...a, text: c.line });
   const [before = "", after = ""] = c.offer.split("{link}");
   const offer = `${esc(before)}<a href="${esc(pathFor("impressum", lang))}">${esc(c.link)}</a>${esc(after)}`;
   return `<div class="credit-osmst" ${OSM_STATION_MARKER}="1">${line}<p class="tile__licence">${offer}</p></div>`;

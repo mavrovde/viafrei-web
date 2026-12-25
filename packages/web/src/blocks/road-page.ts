@@ -28,6 +28,7 @@ import { mapLink } from "./map-app.js";
 import { apiLangOf } from "../api/client.js";
 import { metaOf } from "../home/germany-now.js";
 import { LIVE_MAP_READ_MS, ROAD_LIVE_MAP_ID, liveFrameOf, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
+import { showsOriginal } from "../i18n/original.js";
 
 export const ROAD_SITUATIONS_PATH = "/v1/roads/{road}/situations" as const;
 /** Rows a road page reads, newest first (the main app's page bound). */
@@ -256,7 +257,7 @@ function itemHtml(lang: Lang, i: RoadItem, now: Date, credit: (families: readonl
   const map = mapLink(lang, i.lat, i.lon);
   const where = i.place !== null ? `${hole(fill(c.near, { place: "\u0000" }), placeLink(lang, i.place))}${map === "" ? "" : ` · ${map}`}` : map !== "" ? map : esc(c.noPoint);
   const words = [i.placeText, i.detailText].filter((x): x is string => x !== null);
-  const text = words.length === 0 ? "" : lang === "de" ? `<p class="roadpage__text" lang="de">${esc(words.join(" – "))}</p>` : c.germanOnly === "" ? "" : `<p class="roadpage__note">${esc(c.germanOnly)}</p>`;
+  const text = words.length === 0 ? "" : showsOriginal(lang) ? `<p class="roadpage__text" lang="de">${esc(words.join(" – "))}</p>` : c.germanOnly === "" ? "" : `<p class="roadpage__note">${esc(c.germanOnly)}</p>`;
   const detour = i.detourVia === null ? "" : `<p class="roadpage__detour">${hole(fill(c.detour, { via: "\u0000" }), name(i.detourVia))}</p>`;
   return (
     `<li class="roadpage__item roadpage__item--${i.group}" id="${i.id}">` +

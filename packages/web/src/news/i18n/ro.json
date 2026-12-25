@@ -1,0 +1,282 @@
+{
+  "blitzer-autobahnseiten": {
+    "title": "Locurile de control al vitezei pe paginile autostrăzilor",
+    "body": "Pagina unei autostrăzi și paginile nodurilor ei arată acum și locurile publicate de control al vitezei de-a lungul traseului, fiecare cu nodul căruia îi este atribuit — din listele oficiale ale orașelor și, unde niciun oraș nu publică una, din OpenStreetMap. Datele sunt destinate doar planificării înainte de călătorie sau în timpul unei opriri; cardul poartă mențiunea conform § 23 Abs. 1c StVO.",
+    "ask": "Plănuiesc o călătorie pe A 5 la Karlsruhe: unde sunt radarele fixe acolo?"
+  },
+  "flixbus-flixtrain-abfahrten": {
+    "title": "FlixBus și FlixTrain la plecări",
+    "body": "Pe lângă plecările transportului local, ViaFrei arată acum și autocarele FlixBus și trenurile FlixTrain care pleacă în apropierea unei stații — la stație și pe cardul gării. Unde FlixBus oferă o prognoză actuală, este dată ora așteptată, altfel ora din orar. Rezervările și prețurile sunt disponibile doar la FlixBus.",
+    "ask": "Când pleacă următorul FlixBus din Berlin ZOB?"
+  },
+  "blitzer-bottrop-essen-konstanz": {
+    "title": "Locuri de control al vitezei în Bottrop, Essen și Konstanz",
+    "body": "ViaFrei cunoaște acum și locurile de control al vitezei publicate de Bottrop, Essen și Konstanz: în Bottrop locurile actuale de măsurare, în Essen străzile controalelor mobile anunțate pentru săptămână, în Konstanz punctele fixe de măsurare ale orașului. Datele sunt doar pentru planificare înainte de drum sau în timpul unei opriri; fiecare răspuns poartă nota conform § 23 Abs. 1c StVO.",
+    "ask": "Plănuiesc o călătorie la Essen: unde sunt controale săptămâna aceasta?"
+  },
+  "aufzuege-u-bahnhoefe-berlin-brandenburg": {
+    "title": "Berlin și Brandenburg: lifturi și intrări în stațiile de metrou și tramvai",
+    "body": "ViaFrei citește acum lista intrărilor în stații a VBB. Pentru fiecare stație din Berlin și Brandenburg la care lista indică lifturi, se arată câte lifturi sunt și câte intrări dinspre stradă, și câte dintre ele au lift — inclusiv în stații doar de metrou, precum Hermannplatz, care nu sunt stații DB. Lista spune ce este construit, nu dacă un lift funcționează acum; ViaFrei indică data fișierului.",
+    "ask": "Are stația de metrou Hermannplatz un lift?"
+  },
+  "stadtbahn-stationen-unter-der-erde": {
+    "title": "Stațiile subterane de metrou ușor au pagina lor",
+    "body": "ViaFrei oferă acum și stațiilor subterane de metrou ușor (Stadtbahn) o pagină de stație proprie. Orarul nu spune dacă o stație de tramvai se află sub pământ; ViaFrei recunoaște acest lucru din datele OpenStreetMap, atunci când acolo este cartografiată o stație subterană pe o rază de 300 de metri. Pagina numește liniile care opresc acolo și următoarele lor plecări și indică OpenStreetMap ca sursă.",
+    "ask": "Ce pleacă următorul de la Neumarkt din Köln?"
+  },
+  "blitzer-standorte-planung": {
+    "title": "Radare de viteză pentru planificarea călătoriei",
+    "body": "ViaFrei cunoaște acum locurile de control al vitezei publicate de Aachen, Düsseldorf, Karlsruhe și Köln. Datele sunt doar pentru planificare înainte de drum sau în timpul unei opriri: conform § 23 Abs. 1c StVO, șoferul nu poate folosi o aplicație care arată controalele. Fiecare răspuns poartă această notă.",
+    "ask": "Plănuiesc o călătorie la Düsseldorf: unde sunt radarele fixe de acolo?"
+  },
+  "parken-trier": {
+    "title": "Parcări din Trier cu locuri libere",
+    "body": "ViaFrei citește acum parcările și locurile de parcare ale companiei municipale din Trier (SWT) cu locurile lor libere în timp real. Până acum ViaFrei nu cunoștea nicio parcare din Trier; acum numește 28 de parcări și câte locuri sunt libere acolo chiar acum.",
+    "ask": "Unde găsesc acum o parcare cu locuri libere în Trier?"
+  },
+  "parken-konstanz": {
+    "title": "Parcări din Konstanz cu locuri libere",
+    "body": "ViaFrei citește acum parcările orașului Konstanz cu locurile lor libere în timp real. Până acum ViaFrei știa doar unde sunt parcările din Konstanz; acum spune câte locuri sunt libere chiar acum. O parcare publicată de două surse apare o singură dată în răspuns, iar ambii editori sunt numiți.",
+    "ask": "Unde găsesc acum o parcare cu locuri libere în Konstanz?"
+  },
+  "parken-wiesbaden": {
+    "title": "Parcări etajate din Wiesbaden cu gradul lor de ocupare",
+    "body": "ViaFrei citește acum parcările etajate și subterane ale orașului Wiesbaden și gradul lor de ocupare în timp real: pentru fiecare, cât la sută este ocupată acum, după datele orașului. Când un raport este mai vechi, ViaFrei spune când a sosit, în loc să-l prezinte drept actual.",
+    "ask": "Unde găsesc acum o parcare cu locuri libere în Wiesbaden?"
+  },
+  "viafrei-2-3": {
+    "title": "ViaFrei 2.3: pagini de autostradă, mai multe surse și asistenți",
+    "body": "Fiecare autostradă are acum pagina ei, cu panouri pentru trafic, lucrări, parcare și încărcare, fiecare arătând cât de vechi sunt datele. Noi sunt lucrările și mesajele de trafic din mai multe landuri, mai mulți operatori de încărcare și recomandările strategice de ocolire ale Autobahn GmbH, de câte ori publică una. Plecările sunt corecte și la schimbarea orei. Conectați ViaFrei în Claude, ChatGPT și ceilalți asistenți de pe pagina de conectare – doar atunci răspunsurile sunt live.",
+    "ask": "Care este situația pe A3 acum?"
+  },
+  "kurzzeitbaustellen-hessen": {
+    "title": "Lucrări de noapte pe autostrăzi și lucrări rutiere în Hessa",
+    "body": "ViaFrei cunoaște acum lucrările de scurtă durată planificate ale Autobahn GmbH: închideri pe timp de noapte și benzi pentru o zi, fiecare cu propriile intervale de timp. În afara intervalului său, o astfel de lucrare este numită planificată, cu datele ei. Li se adaugă lucrările Hessen Mobil pe drumurile federale și ale landului și pe o parte din drumurile districtuale din Hessa.",
+    "ask": "Este A3 închisă la noapte?"
+  },
+  "nrw-baustellen-landesstrassen": {
+    "title": "Renania de Nord-Westfalia: lucrări pe drumurile federale, de land și de district",
+    "body": "ViaFrei citește acum lucrările Straßen.NRW de pe drumurile federale, de land și de district din Renania de Nord-Westfalia. Întrebați despre un drum sau un loc și ViaFrei numește lucrările de acolo. Lucrările care nu au început încă sunt numite planificate, cu data de început.",
+    "ask": "Sunt lucrări pe L968?"
+  },
+  "ausfallsicherheit-verkehrsmeldungen": {
+    "title": "Mai multă siguranță pentru mesajele de trafic și situația traficului",
+    "body": "ViaFrei citește acum și mesajele de trafic ale VIZ.NRW și ale centrului de raportare a traficului din Hamburg. Se adaugă lucrările planificate din Mecklenburg-Pomerania Inferioară și situația traficului pe fiecare bandă pe autostrăzile din Renania de Nord-Westfalia. Fiecare mesaj apare o singură dată și este numită fiecare sursă care îl transmite. Dacă o sursă cade, ViaFrei răspunde din cealaltă.",
+    "ask": "Sunt acum mesaje de trafic în Hamburg?"
+  },
+  "lkw-beschraenkungen-koeln": {
+    "title": "Limitele de masă și înălțime din Köln",
+    "body": "ViaFrei citește acum restricțiile rutiere pe care le publică orașul Köln: limite de masă pe poduri, înălțimi de trecere la pasaje și alte interdicții pentru camioane. Pentru un loc din Köln, ViaFrei le numește pe cele mai apropiate, cu tipul, valoarea și strada; când lipsește o valoare, ViaFrei spune asta. Se aplică indicatoarele de pe teren.",
+    "ask": "Ce limite de înălțime pentru camioane sunt lângă catedrala din Köln?"
+  },
+  "parken-kiel": {
+    "title": "Parcări, parcări supraetajate și P+R în Kiel",
+    "body": "ViaFrei citește acum parcările, parcările supraetajate și subterane și parcările Park & Ride pe care le publică orașul Kiel: 194 locații, cu poziția și tipul lor. Orașul nu publică nici numărul de locuri, nici gradul de ocupare, iar ViaFrei spune asta în loc să inventeze o cifră.",
+    "ask": "Unde există o parcare supraetajată în Kiel?"
+  },
+  "behindertenparkplaetze-frankfurt": {
+    "title": "Locuri de parcare pentru persoane cu dizabilități în Frankfurt am Main",
+    "body": "ViaFrei cunoaște acum cele 458 de amplasamente cu locuri pentru persoane cu dizabilități pe care le publică orașul Frankfurt am Main, în total 615 locuri rezervate, fiecare cu adresa, numărul de locuri și orele în care este rezervat. Niciun senzor nu arată dacă un loc este liber, iar ViaFrei spune asta în loc să ghicească.",
+    "ask": "Unde este un loc de parcare pentru persoane cu dizabilități lângă Römer, în Frankfurt?"
+  },
+  "lkw-netz-koeln": {
+    "title": "Rețeaua pentru camioane a orașului Köln",
+    "body": "ViaFrei citește acum legăturile pentru camioane pe care le publică orașul Köln: străzile pe care orașul dirijează traficul de camioane, în patru clase, de la autostradă până la legătura pentru livrări. Pentru un loc din Köln, ViaFrei numește cel mai apropiat tronson din fiecare clasă, cu străzile lui și data datelor, alături de restricțiile pentru camioane din SEVAS. Rețeaua nu înseamnă că drumul e liber: se aplică indicatoarele de pe teren.",
+    "ask": "Pe ce străzi dirijează Köln camioanele lângă catedrală?"
+  },
+  "verkehrslage-hamburg-bonn": {
+    "title": "Hamburg și Bonn: starea traficului măsurată în oraș",
+    "body": "ViaFrei citește acum, la fiecare cinci minute, starea traficului pe care Hamburg și Bonn o publică pentru străzile lor și spune, pentru un loc, câte segmente pe o rază de 10 km sunt aglomerate, cu circulație lentă sau blocate și cât de departe este cel mai apropiat ambuteiaj. Doar circulația lentă sau blocajul contează drept ambuteiaj, traficul aglomerat nu. Hamburg publică doar segmentele unde circulația nu este liberă, așa că acolo ViaFrei nu dă un număr de segmente libere. Când datele orașului sunt mai vechi de 30 de minute, ViaFrei nu spune nimic despre ele.",
+    "ask": "Cum este traficul acum în Hamburg?"
+  },
+  "muenchen-baustellen-umweltzone": {
+    "title": "München: lucrările orașului și propria limită a zonei cu emisii reduse",
+    "body": "ViaFrei citește acum lucrările rutiere pe care orașul München le publică pentru următoarele patru săptămâni și limita zonei sale cu emisii reduse, cu suprafețele de tranzit exceptate. Orașul înregistrează lucrările mai ales în centru și pe arterele principale; fiecare răspuns spune acest lucru. O interdicție temporară de oprire nu este socotită restricție a carosabilului. Pentru zonă decide limita orașului, iar registrul Agenției Federale de Mediu apare alături.",
+    "ask": "Ce lucrări rutiere sunt săptămâna aceasta în München?"
+  },
+  "lang-lkw-positivnetz": {
+    "title": "Poate circula aici un camion lung? Rețeaua BASt",
+    "body": "ViaFrei citește acum extrasul Institutului Federal de Cercetări Rutiere din rețeaua pentru camioane lungi și spune, pentru un drum, dacă este inclus în ea, iar pentru un loc, ce tronsoane din apropiere fac parte din ea. Potrivit BASt, extrasul nu este nici complet, nici obligatoriu din punct de vedere juridic și nu este destinat navigației; obligatorie este ordonanța, iar ViaFrei spune asta la fiecare răspuns. Rețeaua din Hamburg din testul pilot este dată cu situația din 2015.",
+    "ask": "Pot circula cu un camion lung pe A7?"
+  },
+  "durchfahrtshoehen-bremen": {
+    "title": "Limite de înălțime și de masă în Bremen",
+    "body": "ViaFrei citește acum limitele de înălțime și de masă pentru camioane pe care le publică Verkehrsmanagementzentrale Bremen. Pentru un loc din Bremen, ViaFrei dă cele mai apropiate înregistrări exact așa cum le publică VMZ Bremen, cu ziua în care au fost citite. Obligatorii sunt doar indicatoarele de pe teren; datele nu sunt destinate ghidării pe traseu, iar lipsa unei înregistrări nu înseamnă că nu există o restricție.",
+    "ask": "Ce limite de înălțime sunt pentru camionul meu în Bremen-Gröpelingen?"
+  },
+  "lkw-beschraenkungen-nrw-rheinmain": {
+    "title": "Limite de înălțime și de masă și interdicții pentru camioane în Renania de Nord-Westfalia și Rin-Main",
+    "body": "ViaFrei citește acum datele pentru camioane ale comunelor din Renania de Nord-Westfalia prin NRW.Mobidrom (SEVAS), precum și rețeaua prioritară și indicatoarele pentru camioane ale ivm pentru regiunea Frankfurt RheinMain. Pentru un loc, ViaFrei spune ce limite de înălțime, masă și lățime și ce interdicții pentru camioane sunt în apropiere, cine este exceptat și pe unde trece cea mai apropiată rută prioritară pentru camioane. Unde niciun editor nu publică astfel de date, ViaFrei spune asta în loc să anunțe că drumul e liber.",
+    "ask": "Sunt în Haan limite joase de înălțime pentru camionul meu?"
+  },
+  "barrierefreie-haltestellen-dresden-muenster": {
+    "title": "Dresda și Münster: ce stație este accesibilă fără trepte?",
+    "body": "ViaFrei citește acum registrul stațiilor orașului Dresda, cu 750 de stații de autobuz și tramvai, și lista stațiilor de autobuz accesibile ale Stadtwerke Münster. Pentru o stație din Dresda se arată la câte peroane urcarea este fără trepte, doar cu rampa vehiculului, parțial accesibilă sau neaccesibilă, împreună cu înălțimea bordurii. Pentru Münster se arată dacă stația este accesibilă sau parțial accesibilă, cu nota Stadtwerke Münster. O stație care lipsește din listă nu este raportată ca inaccesibilă.",
+    "ask": "Este stația Theaterplatz din Dresda accesibilă fără trepte?"
+  },
+  "barrierefreiheit-aus-openstreetmap": {
+    "title": "Accesibilitate din OpenStreetMap: înălțimea bordurii, benzi tactile și lifturi în stații din toată Germania",
+    "body": "ViaFrei citește acum exportul Universității Tehnice din Chemnitz, care adună din OpenStreetMap ce au cartografiat voluntarii în stații din toată Germania: înălțimea bordurii, borduri înalte, benzi tactile, lifturi, rampe, scări și scări rulante, pentru aproximativ 4.000 de stații. ViaFrei arată aceste date acolo unde niciun studiu oficial nu descrie stația și precizează că sunt cartografieri, nu un studiu: ce nu a introdus nimeni lipsește.",
+    "ask": "Are stația Lichtenauer Straße din Chemnitz bordură înaltă?"
+  },
+  "auslastung-mvv-regionalbus": {
+    "title": "Autobuzele regionale MVV: cât de plin este de obicei autobuzul",
+    "body": "La plecările unui autobuz regional din asociația de transport a Münchenului (MVV) scrie acum cât de plin este de obicei la acea oră, de la liber până la foarte aglomerat, doar locuri în picioare. Valorile provin din numărătorile automate de pasageri ale MVV și sunt valori tipice, nu în timp real. În zilele lucrătoare ViaFrei indică separat zilele de școală și vacanța, atunci când diferă.",
+    "ask": "Cât de plin este autobuzul 210 din Ottobrunn, Jahnstraße mâine dimineață?"
+  },
+  "ladestatus-hamburg": {
+    "title": "Hamburg: dacă o stație publică de încărcare este liberă acum, și de la oraș",
+    "body": "ViaFrei citește acum starea celor aproximativ 2.500 de puncte publice de încărcare, pe care Orașul Liber și Hanseatic Hamburg o publică pe măsură ce se schimbă. Ea completează stațiile pe care ViaFrei le cunoaște deja: la o stație din Hamburg se vede acum dacă este liberă, ocupată sau scoasă din funcțiune și de când, iar orașul este numit ca sursă.",
+    "ask": "Unde este liberă acum o stație de încărcare în Hamburg-Altona?"
+  },
+  "barrierefreiheit-baden-wuerttemberg": {
+    "title": "Baden-Württemberg: lifturi, rampe și benzi tactile în gări și stații",
+    "body": "ViaFrei citește acum studiul de accesibilitate al NVBW pentru 1.104 gări și 14.065 de stații de autobuz și tramvai din Baden-Württemberg. Lângă starea lifturilor dintr-o gară se vede acum ce s-a constatat la fața locului: câte lifturi, cu ce lățime a ușii și ce mărime a cabinei, cât de abrupte sunt rampele și câte peroane au bandă tactilă. Datele sunt date brute neverificate ale studiului, iar ViaFrei spune acest lucru.",
+    "ask": "Cât de accesibilă este gara Mannheim Hbf?"
+  },
+  "vrn-echtzeit-rhein-neckar": {
+    "title": "Autobuze și tramvaie în regiunea Rin-Neckar: date în timp real și de la VRN",
+    "body": "ViaFrei citește acum datele în timp real ale asociației de transport Rin-Neckar (VRN) pentru autobuze și tramvaie, de la Mannheim și Heidelberg până la Mainz și Kaiserslautern. Când datele la nivel național nu raportează nimic pentru unul dintre aceste districte, ViaFrei arată punctualitatea din datele VRN și precizează că trenurile nu sunt incluse.",
+    "ask": "Cât de punctuale sunt acum autobuzele și trenurile în Mannheim?"
+  },
+  "vbn-echtzeit-niedersachsen-bremen": {
+    "title": "Bremen și Saxonia Inferioară: date în timp real și de la VBN",
+    "body": "ViaFrei citește acum prognozele în timp real ale asociației de transport Bremen/Saxonia Inferioară (VBN) pentru autobuze, tramvaie și trenuri, de la Bremen și Oldenburg prin Hanovra și Braunschweig până la Göttingen și Osnabrück. Când datele la nivel național nu raportează nimic pentru Bremen sau pentru unul dintre aceste districte ori sunt depășite, ViaFrei arată punctualitatea din datele VBN și numește sursa.",
+    "ask": "Cât de punctuale sunt acum autobuzele și trenurile în Bremen?"
+  },
+  "baustellen-staedte-laender": {
+    "title": "Lucrări rutiere de la orașe și landuri",
+    "body": "ViaFrei cunoaște acum și lucrările rutiere pe care orașele și landurile le publică ele însele — de la Kiel și Schleswig-Holstein, prin Brandenburg, Berlin, Köln, Dortmund, Münster, Duisburg și Aachen, până la Frankfurt, Karlsruhe, Stuttgart, Freiburg și Ingolstadt. Fiecare lucrare apare o singură dată, cu fiecare sursă care o raportează.",
+    "ask": "Ce lucrări rutiere sunt acum în Dortmund?"
+  },
+  "umweltzone-am-punkt": {
+    "title": "Este acest loc într-o zonă cu emisii reduse?",
+    "body": "ViaFrei verifică o adresă sau un punct față de limitele publicate ale zonelor cu emisii reduse: în interior, într-o suprafață exceptată, în afară cu distanța — sau necunoscut. Se bazează pe limitele publicate de orașe și pe registrul Agenției Federale de Mediu cu toate zonele din Germania, fiecare cu data datelor.",
+    "ask": "Este Alexanderplatz în zona cu emisii reduse a Berlinului?"
+  },
+  "dortmund-sensoren-behindertenparkplaetze-ladeplaetze": {
+    "title": "Dortmund: locuri libere pentru persoane cu dizabilități și locul de lângă stația de încărcare",
+    "body": "În Dortmund, senzorii de pe stradă raportează dacă un loc pentru persoane cu dizabilități sau locul unei stații de încărcare este liber acum. Când cauți parcare, ViaFrei numește cele mai apropiate locuri pentru persoane cu dizabilități, iar la o stație de încărcare spune dacă locul ei este ocupat — de fiecare dată cu ora ultimului mesaj al senzorului.",
+    "ask": "Există un loc liber pentru persoane cu dizabilități lângă gara centrală din Dortmund?"
+  },
+  "zweite-quelle-berlin-sachsen-autobahn": {
+    "title": "Lucrări și închideri din două surse: Berlin, Saxonia și autostrăzile",
+    "body": "ViaFrei citește acum centrul de informații rutiere din Berlin, Landesmeldestelle Berlin, sistemul de informații despre închideri din Saxonia și lucrările Autobahn GmbH pentru următoarele 14 zile. Un mesaj pe care îl au două surse apare o singură dată în răspuns, iar ambele sunt numite; când o sursă nu este actuală, răspunde cealaltă singură, iar ocolirile din Saxonia ViaFrei le dă ca indicație a semnalizării, niciodată ca traseu.",
+    "ask": "Ce străzi sunt închise acum lângă mine în Berlin-Mitte?"
+  },
+  "baustellen-bayern-mv-umleitungen-nrw": {
+    "title": "Lucrări în Bavaria și Mecklenburg-Pomerania Inferioară, ocoliri în Renania de Nord-Westfalia",
+    "body": "ViaFrei citește acum lucrările și mesajele de trafic ale centrului de management al traficului din Bavaria, lucrările autorității rutiere din Mecklenburg-Pomerania Inferioară pe drumurile federale și regionale și ocolirile semnalizate ale Straßen.NRW. ViaFrei dă o ocolire ca indicație a semnalizării, niciodată ca recomandare de traseu.",
+    "ask": "Sunt lucrări pe B14 săptămâna viitoare?"
+  },
+  "verkehrslage-autobahn-nrw": {
+    "title": "Starea traficului la punctele de măsurare de pe autostrăzile din Renania de Nord-Westfalia",
+    "body": "ViaFrei citește acum starea traficului pe care Autobahn GmbH o măsoară la aproximativ 2.000 de puncte din Renania de Nord-Westfalia și spune, pentru o autostradă, unde traficul este liber, dens, lent sau blocat.",
+    "ask": "Cum este acum traficul pe A1 în Renania de Nord-Westfalia?"
+  },
+  "parken-wuppertal-leipzig-pr": {
+    "title": "Mai multe parcări în Wuppertal și parcări P+R în Leipzig cu locuri libere",
+    "body": "ViaFrei citește acum tabelul de parcări al orașului Wuppertal, care cunoaște cu 33 de parcări mai mult decât până acum, și parcările P+R ale biroului de transport și construcții rutiere din Leipzig, cu locuri libere în timp real, pentru prima dată și locurile libere de la Völkerschlachtdenkmal. O parcare publicată de două surse apare o singură dată în răspuns, iar ambii editori sunt numiți.",
+    "ask": "Unde sunt acum locuri P+R libere în Leipzig?"
+  },
+  "parken-freiburg-herrenberg-jena-vrr-karlsruhe": {
+    "title": "Parcare în Freiburg, Herrenberg, Jena, în zona VRR și locuri pentru camioane lângă Karlsruhe",
+    "body": "ViaFrei citește acum direct încă cinci editori: sistemul de ghidare la parcări și parcările P+R ale orașului Freiburg, cu locuri libere în timp real, parcările orașului Herrenberg, parcările și parcările supraetajate ale Kommunalservice Jena, parcările Park&Ride ale asociației de transport Rin-Ruhr și locurile pentru camioane ale TechnologieRegion Karlsruhe. Acolo unde un editor nu publică gradul de ocupare, ViaFrei spune asta în loc să inventeze o cifră.",
+    "ask": "Ce parcare din Freiburg are acum locuri libere?"
+  },
+  "live-antworten-auf-der-seite": {
+    "title": "Răspunsurile live ale asistentului dvs. AI pe pagina principală și pentru fiecare loc",
+    "body": "Lângă fiecare cifră de pe pagina principală stă acum întrebarea pe care o puteți pune asistentului AI și ce răspund chiar acum instrumentele ViaFrei: cu instrumentul, ora datelor și fiecare sursă. Cardurile unui loc arată și ele răspunsurile pentru acel loc, despre avertizări, drumuri, locuri din apropiere, încărcare și parcare. Este același răspuns pe care îl primește asistentul dvs. când este conectat la ViaFrei.",
+    "ask": "Este ceva închis acum pe drumurile din jurul orașului Pulheim?"
+  },
+  "autobahn-seiten": {
+    "title": "O pagină live pentru fiecare autostradă germană",
+    "body": "Toate cele 122 de autostrăzi au acum o pagină proprie, cu o hartă a traseului, închiderile, ambuteiajele și lucrările de acum și închiderile complete planificate pentru următoarele șapte zile, cu ocolirile lor. Sunt și parcări pentru camioane cu locuri libere, stații de încărcare după putere, vremea pe drum și avertizări, camere, interdicția pentru camioane și nodurile rutiere. Pagina principală arată cele zece autostrăzi pe care se întâmplă cel mai mult acum.",
+    "ask": "Care este situația pe A7 acum?"
+  },
+  "wasserstoff-bruecken-bahnhoefe": {
+    "title": "Stații de hidrogen, podurile din Schleswig-Holstein și mai mult despre fiecare gară",
+    "body": "ViaFrei cunoaște acum stațiile de hidrogen H2 Mobility cu pompele lor pentru autoturisme și camioane, starea podurilor mari din Schleswig-Holstein și parcările orașului Kassel cu gradul lor de ocupare. Pe paginile locurilor, la fiecare gară scrie ce lifturi și scări rulante funcționează, ce peroane sunt fără trepte și ce parcări sunt chiar lângă ea. Cardul vremii arată orele următoare la cea mai apropiată stație meteo rutieră, iar punctualitatea este dată acum pe district.",
+    "ask": "Unde este cea mai apropiată stație de hidrogen pentru un camion lângă Hamburg?"
+  },
+  "baustellen-bremen-kassel-leipzig": {
+    "title": "Lucrări și închideri în Bremen, Kassel, Leipzig și Rüsselsheim",
+    "body": "ViaFrei citește acum mesajele de trafic ale orașelor Bremen, Kassel, Leipzig și Rüsselsheim am Main, precum și lucrările și închiderile autorității rutiere din Saxonia Inferioară în afara autostrăzilor. Mesajele orașelor sunt și pe paginile locurilor, la fel ca cele din Köln și Hanovra.",
+    "ask": "Sunt acum închideri în centrul Bremenului?"
+  },
+  "ladepunkte-23-betreiber": {
+    "title": "Puncte de încărcare de la încă 23 de operatori",
+    "body": "ViaFrei citește acum publicațiile proprii ale altor 23 de operatori de stații de încărcare de pe platforma Mobilithek, printre ei EWE Go, LichtBlick, Qwello, Wirelane, chargecloud și vaylens. Unde un operator raportează dacă un punct de încărcare este liber, îl afișăm, dar niciodată dacă raportarea este mai veche de 30 de minute.",
+    "ask": "Unde este acum liberă o stație de încărcare în Münster?"
+  },
+  "autobahn-verkehrsmeldungen": {
+    "title": "Mesajele de trafic ale Autobahn GmbH, localizate",
+    "body": "ViaFrei citește acum la fiecare cinci minute mesajele Autobahn GmbH despre închideri și întârzieri. Mesajele sunt plasate pe autostrada lor și în punctele lor de referință, de exemplu noduri, prin lista de locații TMC a BASt.",
+    "ask": "Este închisă acum A620 lângă Saarbrücken?"
+  },
+  "muenchen-pr-prognosen": {
+    "title": "Parcări și P+R în München, cu prognoză",
+    "body": "ViaFrei cunoaște acum parcările etajate și parcările P+R din München. Unde o parcare P+R nu raportează ocuparea în timp real, oferim prognoza orașului pentru ora curentă, cu data ei, și niciodată ca locuri libere.",
+    "ask": "Unde pot parca într-un P+R în München și să continui cu metroul?"
+  },
+  "parkapi-baden-wuerttemberg": {
+    "title": "Locuri de parcare libere în Baden-Württemberg",
+    "body": "Ocuparea în timp real a parcărilor din Baden-Württemberg vine acum din ParkAPI de la MobiData BW, la fiecare cinci minute, doar din surse cu licență potrivită. O citire mai veche de 30 de minute după ceasul editorului nu este afișată ca ocupare.",
+    "ask": "Unde găsesc acum un loc liber într-o parcare din Karlsruhe?"
+  },
+  "bw-bedarfsumleitungen": {
+    "title": "Ocoliri semnalizate în Baden-Württemberg",
+    "body": "Când o închidere de autostradă din Baden-Württemberg se potrivește cu o ocolire publicată (Bedarfsumleitung), ViaFrei numește traseul U — ca indicație despre semnalizare, nu ca recomandare de traseu.",
+    "ask": "Există o ocolire semnalizată pentru închiderea de pe A8 lângă Stuttgart?"
+  },
+  "hamburg-baustellen-kameras": {
+    "title": "Lucrări și camere de trafic în Hamburg",
+    "body": "Pentru străzile din Hamburg, ViaFrei listează acum lucrările publicate din Bauweiser, curente sau planificate, citite din oră în oră, și până la două amplasamente de camere de trafic din apropiere — doar amplasamentele, niciodată o imagine.",
+    "ask": "Ce lucrări sunt acum în Hamburg-Eimsbüttel?"
+  },
+  "bemas-baden-wuerttemberg": {
+    "title": "Lucrări pe drumurile federale și regionale din Baden-Württemberg",
+    "body": "ViaFrei cunoaște acum lucrările curente și planificate de pe drumurile federale și regionale din Baden-Württemberg, citite la fiecare 15 minute din MobiData BW. Ce editorul nu aprobă pentru publicare nu afișăm.",
+    "ask": "Ce lucrări urmează pe B27 între Stuttgart și Tübingen?"
+  },
+  "dwd-strassenzustand": {
+    "title": "Prognoza stării drumului de la DWD",
+    "body": "Alături de avertizările meteo, ViaFrei oferă acum starea prognozată a drumului și temperatura carosabilului la cele mai apropiate stații meteo rutiere — marcate ca prognoză de model, nu ca măsurătoare și nu ca avertizare oficială.",
+    "ask": "Cum va fi starea drumului lângă Kassel mâine dimineață?"
+  },
+  "rastanlagen-lkw-stellplaetze": {
+    "title": "Zone de odihnă pe autostrăzi, cu locuri pentru camioane",
+    "body": "Plănuim să adăugăm datele Oficiului Federal pentru Logistică și Mobilitate despre zonele de odihnă cu servicii de pe autostrăzile federale: amplasare, nume și numărul estimat de locuri pentru camioane, în toată Germania. Numărul este o estimare a oficiului, nu ocuparea în timp real.",
+    "ask": "Care zonă de odihnă de pe A2 între Hanovra și Dortmund are cele mai multe locuri pentru camioane?"
+  },
+  "autobahn-umleitungsempfehlungen": {
+    "title": "Ocolirile recomandate de Autobahn GmbH",
+    "body": "Plănuim să adăugăm recomandările de ocolire ale companiei federale Autobahn GmbH: traseul pe care panourile dinamice de direcționare îl recomandă la ambuteiaje și închideri. Atunci ViaFrei va putea numi, pentru o închidere, ocolirea recomandată chiar de operator.",
+    "ask": "Cum ocolesc închiderea de pe A3?"
+  },
+  "lkw-parken-thiersheim": {
+    "title": "Autohof Thiersheim pe A93",
+    "body": "ViaFrei cunoaște acum locurile pentru camioane ale Autohof Thiersheim de pe A93 din tabelul propriu al parcării: 55 de locuri pentru camioane, adresa și poziția. Parcarea apare o singură dată în răspuns, deși o listează și tabelul național al parcărilor pentru camioane, iar ambele surse sunt numite. ViaFrei nu arată aici gradul de ocupare, pentru că editorul nu a mai raportat unul din aprilie.",
+    "ask": "Unde pot parca un camion pe A93 lângă Thiersheim?"
+  },
+  "lkw-stellplatzbelegung": {
+    "title": "Gradul de ocupare al parcărilor pentru camioane pe autostrăzi",
+    "body": "ViaFrei arată acum cât de ocupate sunt parcările pentru camioane de pe autostrăzi, din Stellplatz-Informationsdienst (SID) al Toll Collect GmbH. Cifrele apar doar după ce acceptați condițiile de utilizare, secțiunea 2: pe viafrei.de cu „Afișează gradul de ocupare”, în asistentul dumneavoastră de IA prin întrebarea pe care v-o pune. Datele pot fi inexacte sau depășite.",
+    "ask": "Unde sunt acum locuri libere pentru camioane pe A9 lângă Nürnberg?"
+  },
+  "echtzeit-vbn-connect": {
+    "title": "Date în timp real pentru autobuze și trenuri în zona VBN",
+    "body": "ViaFrei citește acum datele în timp real ale asociației de transport Bremen/Saxonia Inferioară (VBN, setul de date Connect). La stațiile din Bremen și din întreaga zonă VBN, plecările arată o întârziere din aceste date acolo unde niciun alt flux în timp real nu raportează cursa. Fiecare plecare apare o singură dată și este numită fiecare sursă care o transmite.",
+    "ask": "Când pleacă următorul autobuz din gara centrală Bremen?"
+  },
+  "strassen-auf-den-karten": {
+    "title": "Străzi pe hărți",
+    "body": "Hărțile paginilor de autostradă și ale paginilor de localitate desenează acum străzile din cadrul lor din OpenStreetMap: drumuri federale, regionale și județene și străzi rezidențiale, desenate de noi, fără serviciul de hărți al unui terț; autostrăzile însele le desenăm după lista de coduri de locație a BASt. Astfel, un mesaj de pe hartă poate fi legat de strada sa.",
+    "ask": "Care este situația pe A7 lângă Kassel?"
+  },
+  "einzelmeldungen-viz-nrw": {
+    "title": "Mesajele individuale ale VIZ.NRW ca încă o rezervă",
+    "body": "ViaFrei citește acum și mesajele individuale ale informațiilor de trafic din Renania de Nord-Westfalia de la VIZ.NRW. Ele asigură încă o dată mesajele de trafic din Renania de Nord-Westfalia: dacă o sursă cade, ViaFrei răspunde din alta. Fiecare mesaj apare o singură dată și este numită fiecare sursă care îl transmite.",
+    "ask": "Sunt acum mesaje de trafic pe A1 lângă Köln?"
+  }
+}

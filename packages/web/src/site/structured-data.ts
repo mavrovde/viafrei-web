@@ -7,10 +7,8 @@
  *   - SoftwareApplication on the home and the connect page — the service as a
  *     free MCP server, its endpoint, and the version the HOST reports
  *     (`APP_VERSION`, set by the deploy; omitted when unset, never guessed);
- *   - FAQPage on NO page (`FAQ_PAGES` is empty, data-steward fallback): an
- *     FAQ answer is shown on its own, without the credit lines that stand
- *     under it on `/connect`. The builder is kept for the day a ruling
- *     allows it; it would take the connect questions and their dated answers.
+ *   - FAQPage on NO page (data-steward ruling): an FAQ answer is shown on its
+ *     own, without the credit lines that stand under it on `/connect`.
  *
  * NOT ON THE FUEL PAGE: `/{lang}/fuel` is the station board and nothing else,
  * and the board's page carries nothing machine-readable (data-steward rulings
@@ -21,10 +19,8 @@
  * and Verdict 2 condition 6, `data-sources` skill): the station board and the
  * dated fuel examples may not be machine-readable, so nothing of them goes in
  * here. The graph is built from the deck, the endpoints, the listings and the
- * connect questions only; this file imports no live example, no board and no
- * register data, and a connect question whose
- * answer rests on the Tankerkönig credit is left out of the FAQ by
- * construction (`faqPrompts`). `test/live-examples.test.ts` (6) and
+ * site's own texts only; this file imports no live example, no board and no
+ * register data. `test/live-examples.test.ts` (6) and
  * `test/structured-data.test.ts` hold every page and language to that.
  *
  * ONE EXCEPTION (owner ruling of 2026-12-21, superseding #1167 S2 for this
@@ -47,9 +43,8 @@
  */
 import { searchPath } from "./search.js";
 import { t } from "../i18n/index.js";
-import { CONNECT_PROMPTS, BRIDGE_REPO, NPM_PACKAGE, SMITHERY_LISTING, answerFor, type ConnectPrompt } from "./connect-prompts.js";
+import { BRIDGE_REPO, NPM_PACKAGE, SMITHERY_LISTING } from "./connect-prompts.js";
 import { MCP_ENDPOINT, SITE_ORIGIN } from "./endpoints.js";
-import type { MomentAnswer } from "./examples.js";
 import { OG_IMAGE, motorwayMeta, pageMeta, placeMeta, stationMeta, type PageMeta } from "./meta.js";
 import { pathFor, type Lang, type PageId } from "./pages.js";
 import { motorwayPath } from "./motorways.js";
@@ -100,17 +95,6 @@ export const SAME_AS: readonly string[] = [...PUBLIC_REPOS, NPM_PACKAGE, MCP_REG
 export const NO_JSON_LD: readonly PageId[] = ["fuel"];
 /** The pages that describe the service itself, and so carry SoftwareApplication (#992: the business and developer pages too). */
 export const APP_PAGES: readonly PageId[] = ["start", "connect", "business", "developers"];
-/**
- * The pages that carry FAQPage: none (data-steward fallback, #531 review). An
- * FAQ answer is lifted out of the page on its own, and so would lose the
- * CC BY credit lines and the DWD's "Quelle: Deutscher Wetterdienst" (§ 7
- * DWD-Gesetz) that stand under it on `/connect`. The builder stays so the
- * decision is one line, and the tests pin that no page emits it.
- */
-export const FAQ_PAGES: readonly PageId[] = [];
-
-/** The register id of the fuel-price credit: an answer carrying it is MTS-K data, which no JSON-LD may hold. */
-const FUEL_CREDIT = "tankerkoenig";
 const ORG_ID = `${SITE_ORIGIN}/#organization`;
 const SITE_ID = `${SITE_ORIGIN}/#website`;
 const APP_ID = `${SITE_ORIGIN}/#mcp-server`;
@@ -120,22 +104,6 @@ export function deployedVersion(env: Readonly<Record<string, string | undefined>
   const v = (env["APP_VERSION"] ?? "").trim().replace(/^v/, "");
   return /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(v) ? v : undefined;
 }
-
-/**
- * The words the connect page prints under one question (`Answer.astro`): the
- * deck's sentence with the answer's figures and names filled in, then its
- * date in the page's words. Kept beside the template's own logic by
- * `test/structured-data.test.ts`, which compares it with the rendered page.
- */
-export function answerText(lang: Lang, msg: Parameters<typeof t>[1], answer: MomentAnswer): string {
-  // a fuel answer is live since 2026-12-02 (owner) and MTS-K data besides: never a recorded answer's words
-  if (answer.credits.includes(FUEL_CREDIT)) throw new Error(`${msg}: a fuel answer has no recorded words`);
-  const text = t(lang, msg, { ...answer.values, ...answer.names });
-  return `${text} (${t(lang, "day.answer.asOf", answer.values)})`;
-}
-
-/** The connect page's questions that may be FAQ entries: none whose answer carries the fuel credit (Verdict 2 condition 6). */
-export const faqPrompts = (lang: Lang): readonly ConnectPrompt[] => CONNECT_PROMPTS.filter((p) => !answerFor(p, lang).credits.includes(FUEL_CREDIT));
 
 export type JsonLd = { readonly "@context": "https://schema.org"; readonly "@graph": readonly Record<string, unknown>[] };
 
@@ -198,19 +166,6 @@ export function structuredData(page: PageId, lang: Lang, version: string | undef
   if (page === "states") graph.push(...pageNodes(lang, meta, pathFor(page, lang), statesCrumbs(lang)));
   // the road hub (2026-12-21) is the parent of every road page: the WebPage and the trail its route renders (`roadIndexJsonLd`).
   if (page === "roads") graph.push(...pageNodes(lang, meta, pathFor(page, lang), roadsCrumbs(lang)));
-  if (FAQ_PAGES.includes(page)) {
-    graph.push({
-      "@type": "FAQPage",
-      name: meta.title,
-      url: `${SITE_ORIGIN}${pathFor(page, lang)}`,
-      inLanguage: lang,
-      mainEntity: faqPrompts(lang).map((p) => ({
-        "@type": "Question",
-        name: t(lang, p.key),
-        acceptedAnswer: { "@type": "Answer", text: answerText(lang, p.answerKey, answerFor(p, lang)) },
-      })),
-    });
-  }
   return { "@context": "https://schema.org", "@graph": graph };
 }
 

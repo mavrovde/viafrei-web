@@ -16,7 +16,7 @@ import { join } from "node:path";
 
 export const ALLOWED = new Set(["0BSD", "Apache-2.0", "BlueOak-1.0.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "ISC", "MIT", "MPL-2.0"]);
 const EXCEPT = /^@img\/sharp-(libvips-[a-z0-9-]+|wasm32|win32-[a-z0-9]+)$/u;
-const ROOT = process.argv[2] ?? join(import.meta.dirname, "..");
+const ROOT = join(import.meta.dirname, "..");
 
 /** Is an SPDX expression (no parentheses nesting beyond one level) satisfied by the allow-list? */
 export function allowed(expr) {
@@ -43,6 +43,6 @@ for (const [path, p] of pkgs) {
   if (EXCEPT.test(name) && p.dev === true && p.optional === true) { excepted++; continue; }
   bad.push(`${name}: ${lic}`);
 }
-for (const [l, n] of [...count].sort()) console.log(`  ${String(n).padStart(4)}  ${l}`);
+for (const [l, n] of [...count].sort(([a], [b]) => (a < b ? -1 : 1))) console.log(`  ${String(n).padStart(4)}  ${l}`);
 if (bad.length > 0) { console.error(`✗ licences: ${String(bad.length)} package(s) outside the allow-list:\n  ${bad.join("\n  ")}`); process.exit(1); }
 console.log(`✓ licences: ${String(judged)} package(s), each on the allow-list (${String(excepted)} named build-only exception(s))`);
