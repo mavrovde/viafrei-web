@@ -29,15 +29,16 @@
  * carries the lowest committed budget of the statements it replaces under that endpoint, never more than any of
  * them, written back to the fixture as its `budgets` with the map they came `from`. The first read that measures
  * it replaces the carried budget, and the run drops the entry. The map records every statement the API prepares
- * (`prepared`, the mapper's `$prepared`): a listed, background, accepted-scan or successor name the API does not
- * prepare is refused, and so is a successor whose replaced statement the API still prepares.
+ * (`prepared`, the mapper's `$prepared`): a listed, background or successor name the API does not prepare is refused
+ * (an accepted scan of one is left out, and said), and so is a successor whose replaced statement the API still prepares.
  */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BUDGETS_FILE, DEFAULT_MIN_CALLS, SRC_DIR, calledEndpoints, rulesOf } from "./api-plan-gate.js";
+import { BUDGETS_FILE, DEFAULT_MIN_CALLS, SRC_DIR, calledEndpoints, parseStatements, rulesOf } from "./api-plan-gate.js";
 
 /** A statement with at least this many calls in the read gets a budget from its own mean. */
 /**
@@ -394,6 +395,12 @@ export type AcceptedScanEntry = {
   readonly kind: string;
   readonly why: string;
   readonly evidence: string;
+  /** The fingerprint (planPrint) of the statement's plan on production when the scan was measured. */
+  readonly plan: string;
+  /** The statement's mean ms per call on production when the scan was measured. */
+  readonly meanMs: number;
+  /** The mean ms per call a changed text of the statement may take and keep the scan accepted: twice `meanMs`, at least 1, never above the statement's lowest budget. */
+  readonly maxMs: number;
   readonly basis?: string;
   readonly removedBy?: string;
 };
@@ -404,29 +411,95 @@ export type AcceptedScansFixture = {
   readonly scans: readonly AcceptedScanEntry[];
 };
 
+/** What the read says of a statement the accepted scans name: the fingerprint of its plan (null without one) and its mean ms per call (null when the window holds none). */
+export type SeenStatement = { readonly plan: string | null; readonly meanMs: number | null };
+
 /**
- * The budgets with the accepted scans as `$acceptedScans`, each bound to its statement's queryId. A scan naming a
- * statement no endpoint lists, or measured on another queryId than the read reports (the statement's text changed),
- * is refused: measure it again.
+ * A plan's fingerprint: its nodes in order, each its type and relation. Neighbouring reads of the same kind of one
+ * table's day partitions are one node, as the partitions change every day; every other node counts, a repeated one too.
+ *
+ * What it cannot see: the ops answer gives a node's type and relation and nothing else. Another index of the same
+ * table, another filter or guard, a branch that never ran and now does, or a table that has grown leave it as it was,
+ * and show only in the mean ms per call: that is why a changed text also needs a call in the window and a mean within
+ * `maxMs`. A change that costs less than that allows is not seen by either.
  */
-export function withAcceptedScans(budgets: Budgets, inputs: Inputs, a: AcceptedScansFixture, read: Read): Budgets {
-  if (a.scans.length === 0) return budgets;
+export function planPrint(plan: readonly { readonly type: string; readonly relation: string | null }[]): string {
+  const nodes = plan.map((n) => {
+    const relation = n.relation ?? "-";
+    const table = relation.replace(/_\d{8}$/u, "");
+    // the "*" stands in no table name, so a partition is never taken for a table
+    return { day: table !== relation, text: `${n.type} ${table}${table === relation ? "" : "_*"}` };
+  });
+  const kept = nodes.filter((n, i) => !n.day || n.text !== nodes[i - 1]?.text);
+  return createHash("sha256").update(kept.map((n) => n.text).join("\n")).digest("hex").slice(0, 16);
+}
+
+/** Each statement of the ops answer as the accepted scans compare it; figures the database does not hold are none, and so is a plan it could not explain. */
+export const seenOf = (body: unknown): ReadonlyMap<string, SeenStatement> =>
+  new Map(
+    [...parseStatements(body).statements.values()].map((s) => [
+      s.name,
+      {
+        plan: s.explainError !== null || s.plan.length === 0 ? null : planPrint(s.plan),
+        meanMs: s.calls === 0 || !s.held || s.since === null ? null : s.execMs / s.calls,
+      },
+    ]),
+  );
+
+/** Why a scan measured on another text of its statement does not hold for the text the read reports, or null when it does. */
+function changedWhy(x: AcceptedScanEntry, seen: SeenStatement | undefined): string | null {
+  if (seen === undefined || seen.plan === null) return "the read gives no plan";
+  if (seen.plan !== x.plan) return "its plan is another";
+  if (seen.meanMs === null) return "no call in the window, cost unknown";
+  return seen.meanMs <= x.maxMs ? null : `${seen.meanMs.toFixed(1)} ms per call is over the ${String(x.maxMs)} ms it may take`;
+}
+
+/**
+ * The budgets with the accepted scans as `$acceptedScans`, each bound to its statement's queryId. An API release that
+ * changes a statement's text changes its queryId: its scan stays accepted, bound to the new queryId and naming the one
+ * it was measured on (`measuredOn`), when production's plan of the new text is the plan measured (planPrint, which says
+ * what it cannot see) and its mean ms per call in the window is within `maxMs`; without a call its cost is unknown. Otherwise the entry stays on the old queryId, and the gate judges that one scan red
+ * ("measure the scan again") and everything else as ever. An entry whose statement the API no longer prepares, lists
+ * or reports is left out. `notes` says each of these; none of them stops the run, or the gate would judge nothing.
+ */
+export function withAcceptedScans(
+  budgets: Budgets, inputs: Inputs, a: AcceptedScansFixture, read: Read, seen: ReadonlyMap<string, SeenStatement> = new Map(), notes: string[] = [],
+): Budgets {
   const listed = new Set(Object.values(inputs.endpoints).flatMap((e) => e.statements));
   const ids = new Map(read.statements.map((s) => [s.name, s.queryId]));
   const prepared = inputs.prepared === undefined ? null : new Set(inputs.prepared);
-  for (const x of a.scans) {
-    if (prepared !== null && !prepared.has(x.statement)) throw new Error(`accepted scan ${x.statement} ${x.relation}: the API does not prepare ${x.statement}`);
-    if (!listed.has(x.statement)) throw new Error(`accepted scan ${x.statement} ${x.relation}: no endpoint lists ${x.statement}`);
+  const scans = a.scans.flatMap((x) => {
+    const at = `accepted scan ${x.statement} ${x.relation}`;
     const now = ids.get(x.statement) ?? null;
-    if (now !== x.queryId) throw new Error(`accepted scan ${x.statement} ${x.relation}: measured on queryId ${x.queryId}, the read reports ${now ?? "none"}: measure it again`);
-  }
+    const gone = goneWhy(x.statement, listed, prepared, now);
+    if (gone !== null || now === null) {
+      notes.push(`${at}: left out, ${gone ?? "the read reports no queryId"}`);
+      return [];
+    }
+    if (now === x.queryId) return [{ ...x }];
+    const why = changedWhy(x, seen.get(x.statement));
+    if (why !== null) {
+      notes.push(`${at}: measured on queryId ${x.queryId}, the read reports ${now}, and ${why}: measure it again`);
+      return [{ ...x }];
+    }
+    notes.push(`${at}: the text changed (queryId ${x.queryId} to ${now}), the plan is the one measured and the cost within ${String(x.maxMs)} ms: still accepted`);
+    return [{ ...x, queryId: now, measuredOn: x.queryId }];
+  });
+  if (scans.length === 0) return budgets;
   return {
     ...budgets,
     $comment:
-      `${typeof budgets["$comment"] === "string" ? budgets["$comment"] : ""} $acceptedScans: the large sequential scans the gate accepts (${String(a.scans.length)}), each with its kind, ` +
+      `${typeof budgets["$comment"] === "string" ? budgets["$comment"] : ""} $acceptedScans: the large sequential scans the gate accepts (${String(scans.length)}), each with its kind, ` +
       "why and production's EXPLAIN ANALYZE evidence, each bound to the queryId of the statement it was measured on (accepted-scans.json).",
-    $acceptedScans: { measured: a.measured, scans: a.scans.map((x) => ({ ...x })) },
+    $acceptedScans: { measured: a.measured, scans },
   };
+}
+
+/** Why an accepted scan's statement is no more, or null when it still is. */
+function goneWhy(statement: string, listed: ReadonlySet<string>, prepared: ReadonlySet<string> | null, queryId: string | null): string | null {
+  if (prepared !== null && !prepared.has(statement)) return `the API does not prepare ${statement}`;
+  if (!listed.has(statement)) return `no endpoint lists ${statement}`;
+  return queryId === null ? "the read reports no queryId" : null;
 }
 
 export const render = (v: unknown): string => `${JSON.stringify(v, null, 2)}\n`;
@@ -452,7 +525,8 @@ export function generate(args: readonly string[], io: GenIo): { readonly code: n
   const [apiDir, readFile] = args;
   if (apiDir === undefined || readFile === undefined) return { code: 64, out: "usage: api-statements-gen.ts <viafrei-api checkout> <read.json>" };
   const { minCalls } = rulesOf(io.env ?? {});
-  const fresh = trimRead(JSON.parse(io.read(readFile)) as unknown);
+  const answer = JSON.parse(io.read(readFile)) as unknown;
+  const fresh = trimRead(answer);
   const read = carryRead(priorRead(io), fresh, minCalls);
   const successors = optionalFixture<Successors>(io, "successors.json");
   const src = (p: string): string => io.read(join(apiDir, p));
@@ -489,9 +563,11 @@ export function generate(args: readonly string[], io: GenIo): { readonly code: n
     resolved = Object.keys(successors.statements).length === 0 ? successors : resolveSuccessors(successors, JSON.parse(io.read(BUDGETS_FILE)) as Budgets, inputs, read);
     io.write(join(FIXTURES, "successors.json"), render(resolved));
   }
-  io.write(BUDGETS_FILE, render(withAcceptedScans(withCaps(deriveBudgets(inputs, read, background, resolved, minCalls), optionalFixture<Caps>(io, "caps.json")), inputs, accepted, read)));
+  const notes: string[] = [];
+  const seen = accepted.scans.length === 0 ? new Map<string, SeenStatement>() : seenOf(answer);
+  io.write(BUDGETS_FILE, render(withAcceptedScans(withCaps(deriveBudgets(inputs, read, background, resolved, minCalls), optionalFixture<Caps>(io, "caps.json")), inputs, accepted, read, seen, notes)));
   const carried = read.statements.filter((s) => s.from !== undefined).length;
-  return { code: 0, out: `api-statements.json: ${String(Object.keys(inputs.endpoints).length)} endpoint(s) from viafrei-api ${api}; ${String(carried)} statement(s) keep an earlier read's figures` };
+  return { code: 0, out: `api-statements.json: ${String(Object.keys(inputs.endpoints).length)} endpoint(s) from viafrei-api ${api}; ${String(carried)} statement(s) keep an earlier read's figures${notes.map((n) => `\n${n}`).join("")}` };
 }
 
 /** A fixture the run may go without: its parsed content, or null when it does not exist. */
