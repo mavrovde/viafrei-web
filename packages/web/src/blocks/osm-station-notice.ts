@@ -13,7 +13,7 @@
  */
 import { esc } from "@viafrei/design";
 import type { Attribution, NowMeta } from "../home/germany-now.js";
-import { creditLines } from "../shared/credit-lines.js";
+import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
 import { BLOCKS_COPY } from "./copy.js";
@@ -36,12 +36,10 @@ export function osmNoticeOf(named: boolean, meta: NowMeta): Attribution | null |
   return meta.attribution.find((a) => a.family === OSM_STATION_FAMILY) ?? "unshowable";
 }
 
-/** The notice: the line in the page's language (the answer's own on a German page), then the offer with the Impressum linked. */
-export function osmStationNoticeHtml(lang: Lang, meta: NowMeta, a: Attribution): string {
+/** The notice: the line in the page's language (the answer's own on a German page), then the offer with the Impressum linked. `alone`: no other line of this answer stands on the page, so its unowned notes stand here. */
+export function osmStationNoticeHtml(lang: Lang, meta: NowMeta, a: Attribution, alone = false): string {
   const c = BLOCKS_COPY[lang].station.osm;
-  // one source of a list that prints every source with its notes: unsplit ones are of the others, and stand there
-  const named = { ...meta, notes: { condition: [], purpose: [] } };
-  const line = creditLines({ lang, meta: named }, [showsOriginal(lang) ? a : { ...a, text: c.line }]).join("");
+  const line = creditLines({ lang, meta: alone ? meta : withoutUnowned(meta) }, [showsOriginal(lang) ? a : { ...a, text: c.line }]).join("");
   const [before = "", after = ""] = c.offer.split("{link}");
   const offer = `${esc(before)}<a href="${esc(pathFor("impressum", lang))}">${esc(c.link)}</a>${esc(after)}`;
   return `<div class="credit-osmst" ${OSM_STATION_MARKER}="1">${line}<p class="tile__licence">${offer}</p></div>`;
@@ -80,7 +78,7 @@ export function withLinkedOsmNotice(lang: Lang, html: string, catalogue: { reado
   );
   if (a === null) return html;
   if (a === "unshowable") return null;
-  const notice = osmStationNoticeHtml(lang, catalogue.meta, a);
+  const notice = osmStationNoticeHtml(lang, catalogue.meta, a, true);
   const close = /<\/(?:section|article|div)>\s*$/u.exec(html);
   return close === null ? html + notice : html.slice(0, close.index) + notice + html.slice(close.index);
 }

@@ -1,7 +1,7 @@
 /**
  * The credit of a source, written once. A licence's notes are law: word for word, never lost, each in the line of the
- * source it belongs to (`meta.notesByFamily`). An answer that does not split its notes has all of them printed after
- * its lines. Every function here that prints a line prints its notes too, and no other module may write one
+ * source it belongs to (`meta.notesByFamily`). A note of the answer that no source carries is printed after its lines,
+ * as are all of an answer that does not split them. Every function here that prints a line prints its notes too, and no other module may write one
  * (`test/credits-335.test.ts`), so a block cannot show a source without what its licence asks for.
  *
  * Two kinds of line: of an API answer (`creditLines`, `creditsOf` and those with a form of their own), and of the
@@ -32,19 +32,29 @@ export function notesOf(meta: NowMeta, family: string): readonly string[] {
   return own === undefined ? [] : allOf(own);
 }
 
-/** The notes of an answer that does not split them, in one line, those `told` beside a source left out; "" for none. */
+/** The notes of an answer that no source of it carries: its own caveat, or all of an answer that does not split them. */
+function unowned(meta: NowMeta): readonly string[] {
+  const owned = new Set(Object.values(meta.notesByFamily).flatMap(allOf));
+  return allOf(meta.notes).filter((n) => !owned.has(n));
+}
+/** The notes of the one line of an answer that takes the unowned ones too (the fuel prices'). */
+export const notesOfLine = (meta: NowMeta, family: string): readonly string[] => [...notesOf(meta, family), ...unowned(meta)];
+/** An answer whose unowned notes are printed elsewhere: its lines carry their sources' own alone. */
+export const withoutUnowned = (meta: NowMeta): NowMeta => ({ ...meta, notes: { condition: [], purpose: [] } });
+
+/** An answer's unowned notes in one line, those `told` beside a source left out; "" for none. */
 function looseNotes(c: CreditContext, told: readonly string[] = []): string {
   const notes = looseOf(c, told);
   return notes === "" ? "" : `<p class="credit credit--note">${notes}</p>`;
 }
 const looseOf = (c: CreditContext, told: readonly string[] = []): string =>
-  (Object.keys(c.meta.notesByFamily).length > 0 ? [] : allOf(c.meta.notes).filter((n) => !told.includes(n))).map((n) => noteHtml(c, n)).join(" ");
+  unowned(c.meta).filter((n) => !told.includes(n)).map((n) => noteHtml(c, n)).join(" ");
 
 /** Each family of `list` once, its first line. */
 export const oncePerFamily = (list: readonly Attribution[]): readonly Attribution[] => list.filter((a, i) => list.findIndex((b) => b.family === a.family) === i);
-/** `list` without a source whose words, licence and notes an earlier one says already (a publisher's list of sites and its counts). */
+/** `list` without a source whose words, links, licence and notes an earlier one says already (a publisher's list of sites and its counts). */
 export const oncePerText = (meta: NowMeta, list: readonly Attribution[]): readonly Attribution[] =>
-  list.filter((a, i) => !list.slice(0, i).some((b) => b.text === a.text && b.licence === a.licence && notesOf(meta, a.family).every((n) => notesOf(meta, b.family).includes(n))));
+  list.filter((a, i) => !list.slice(0, i).some((b) => b.text === a.text && b.sourceUrl === a.sourceUrl && b.licence === a.licence && b.licenceUrl === a.licenceUrl && notesOf(meta, a.family).every((n) => notesOf(meta, b.family).includes(n))));
 
 /** An answer without the notes a card says in its own words already. */
 export function withoutNotes(meta: NowMeta, said: (note: string) => boolean): NowMeta {

@@ -322,7 +322,9 @@ describe("a station page linking a neighbour the match alone decided carries tod
   };
 
   it("the neighbour linked and credited: the notice once, at the page's end, today's words", async () => {
-    const a = await resolve(catalogue(neighbours));
+    const cat = catalogue(neighbours);
+    // the catalogue's notes are other sources', as its split says
+    const a = await resolve({ ...cat, meta: { ...cat.meta, notesByFamily: { kvb_aufzugsstoerung: metaOf(cat).notes } } } as Env);
     expect(a.kind).toBe("page");
     if (a.kind !== "page") return;
     expect(linkedStationSlugs("de", a.html)).toContain("koeln-neumarkt");
@@ -340,6 +342,16 @@ describe("a station page linking a neighbour the match alone decided carries tod
   it("no linked neighbour decided by the match: no notice", async () => {
     const a = await resolve(catalogue([row("koeln-dom-hbf", "Köln Dom/Hbf", "05315000", null, "delfi_static"), { ...OSM_ROW, odblDatabases: [] }, ...ROWS]));
     expect(a.kind === "page" ? a.html : "x").not.toContain("data-osm-stations");
+  });
+
+  it("the notice of a linked neighbour stands alone, so it prints the match's own note and one the catalogue gives to no source", () => {
+    const cat = catalogue(neighbours);
+    const notes = (...condition: string[]) => ({ condition, purpose: [] });
+    const meta = { ...metaOf(cat), notes: notes("Own note", "Another's note", "Caveat"), notesByFamily: { [OSM_STATION_FAMILY]: notes("Own note"), other: notes("Another's note") } };
+    const html = withLinkedOsmNotice("de", "<section><a href=\"/de/station/koeln-neumarkt\">Köln Neumarkt</a></section>", { data: cat.data, meta }) ?? "";
+    expect(all(html, ".credit__note").map(text)).toEqual(["Own note", "Caveat"]);
+    // beside the other lines of its answer the notice leaves the caveat to them
+    expect(all(osmStationNoticeHtml("de", meta, OSM), ".credit__note").map(text)).toEqual(["Own note"]);
   });
 
   it("a fragment carrying the notice already gets no second, whatever it links", () => {

@@ -38,7 +38,7 @@ const PRINTED: Readonly<Record<string, (meta: NowMeta) => string>> = {
   pricesCredit: (meta) => credits.pricesCredit("de", A, null, [...meta.notes.condition, ...meta.notes.purpose]),
 };
 /** What prints no line of an answer: it chooses sources or notes, or prints the register's own line. */
-const OTHERS = ["notesOf", "oncePerFamily", "oncePerText", "withNotesOf", "withoutNotes", "registerCreditHtml"];
+const OTHERS = ["notesOf", "notesOfLine", "oncePerFamily", "oncePerText", "withNotesOf", "withoutNotes", "withoutUnowned", "registerCreditHtml"];
 
 describe("each function that prints a line prints its notes", () => {
   it("none is left out of this test", () => {
@@ -62,12 +62,20 @@ describe("each function that prints a line prints its notes", () => {
     const meta = { ...META, attribution: [twin, A] };
     expect(credits.oncePerText(meta, [twin, A])).toEqual([twin, A]);
     expect(credits.oncePerText({ ...meta, notesByFamily: {} }, [twin, A])).toEqual([twin]);
+    const elsewhere = [{ ...A, sourceUrl: "https://example.org/other" }, { ...A, licenceUrl: "https://example.org/other" }];
+    expect(credits.oncePerText({ ...meta, notesByFamily: {} }, [twin, ...elsewhere])).toEqual([twin, ...elsewhere]);
+  });
+  it("a note of the answer that no source carries is printed after its lines, once; the prices' line takes it", () => {
+    const meta = { ...META, notes: note("Note A <1>", "Note B", "Caveat") };
+    for (const [name, print] of Object.entries(PRINTED)) if (name !== "summaryCredit" && name !== "prescribedCredit") expect(notesIn(print(meta)).filter((n) => n === "Caveat"), name).toHaveLength(1);
+    expect(credits.notesOfLine(meta, "alpha")).toEqual(["Note A <1>", "Caveat"]);
+    expect(notesIn(credits.creditsOf({ lang: "de", meta: credits.withoutUnowned(meta) }))).toEqual(["Note A <1>", "Note B"]);
   });
   it("the credits of several answers: a loose note once, not beside its source a second time, and of the first answer alone where asked", () => {
     const first = { ...META, attribution: [B], notes: note("Note A <1>", "Loose"), notesByFamily: {} };
     const second = { ...META, attribution: [A], notes: note("Note A <1>", "Caveat"), notesByFamily: { alpha: note("Note A <1>") } };
     const third = { ...META, attribution: [A], notes: note("Third"), notesByFamily: {} };
-    expect(notesIn(credits.creditsOfSeveral("de", [first, second, third], [A, B]))).toEqual(["Note A <1>", "Loose", "Third"]);
+    expect(notesIn(credits.creditsOfSeveral("de", [first, second, third], [A, B]))).toEqual(["Note A <1>", "Loose", "Caveat", "Third"]);
     expect(notesIn(credits.creditsOfSeveral("de", [first, second, third], [A, B], { looseOf: "first" }))).toEqual(["Note A <1>", "Loose"]);
     expect(notesIn(credits.creditsOfSeveral("de", [first, second, third], [A], { looseOf: "first" }))).toEqual(["Note A <1>"]);
   });

@@ -145,6 +145,13 @@ describe("no price without its line and note", () => {
     expect(bkg).not.toContain("credit__licence");
   });
 
+  it("an answer that splits its notes has each in its own source's line, one of no source in the prices'", () => {
+    const b = board();
+    const bkg = { condition: ["SYNTHETIC: a note of the BKG"], purpose: [] };
+    const meta = { ...b.meta, notes: { condition: [...bkg.condition, "SYNTHETIC: a caveat"], purpose: [MTSK_NOTE] }, notesByFamily: { tankerkoenig: { condition: [], purpose: [MTSK_NOTE] }, bkg_gvisys: bkg } };
+    expect(creditsOf(renderFuelBoardTile("de", { ...b, meta }) ?? "").map((c) => all(c, ".credit__note").map(text))).toEqual([[MTSK_NOTE, "SYNTHETIC: a caveat"], bkg.condition]);
+  });
+
   const WITHOUT: readonly (readonly [string, (e: Json) => void])[] = [
     ["no Tankerkönig line", (e) => (e["meta"].credits = e["meta"].credits.filter((a: Json) => a["family"] !== "tankerkoenig"))],
     ["another Tankerkönig text", (e) => (e["meta"].credits[0].text = "Tankerkönig")],

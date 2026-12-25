@@ -36,7 +36,7 @@ import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { SETTINGS } from "../lib/settings.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import type { Lang } from "../site/pages.js";
-import { prescribedCredit, pricesCredit, withoutNotes } from "../shared/credit-lines.js";
+import { notesOfLine, prescribedCredit, pricesCredit, withoutUnowned } from "../shared/credit-lines.js";
 import { rulingLinesOf } from "./place-fuel.js";
 import { isCount, isInstant, isObj } from "../shared/json.js";
 
@@ -418,8 +418,8 @@ export function renderFuelBoardTile(lang: Lang, b: FuelBoard): string | null {
   const board = gazetteer === null ? "" : boardHtml(lang, b, now);
   const shown = quiet(summary.state) && board !== "" ? boardState(b, now) : summary;
   const note = board === "" && summary.state === "empty" ? tt(lang, "fuel.asked", { w: duration(lang, b.windowSeconds) }) : null;
-  // the board's answer carries one note, the consumers', and the prices' line is the one it belongs to
-  const credits = pricesCredit(lang, prices, prices.sourceUrl, [...b.meta.notes.condition, ...b.meta.notes.purpose]) + (gazetteer === null ? "" : prescribedCredit({ lang, meta: withoutNotes(b.meta, () => true) }, gazetteer, new Date()));
+  // the consumers' note belongs to the prices' line, as does one the answer gives to no source
+  const credits = pricesCredit(lang, prices, prices.sourceUrl, notesOfLine(b.meta, prices.family)) + (gazetteer === null ? "" : prescribedCredit({ lang, meta: withoutUnowned(b.meta) }, gazetteer, new Date()));
   const state = shown.state;
   return tileShell({
     id: "fuel",
