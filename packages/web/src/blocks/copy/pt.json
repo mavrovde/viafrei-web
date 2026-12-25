@@ -1282,8 +1282,7 @@
     "zone": {
       "head": "Zona de emissões reduzidas",
       "green": "{name}: zona de emissões reduzidas — entrada apenas com o dístico verde (grupo de emissões 4).",
-      "extent": "A zona abrange a área descrita na {link}, não necessariamente toda a localidade.",
-      "extentLink": "página em alemão deste local",
+      "plaque": "É obrigatório o dístico verde (grupo de emissões 4). É emitido pelos serviços de registo de veículos, TÜV/DEKRA/GTÜ/KÜS e oficinas autorizadas mediante apresentação do certificado de matrícula (parte I).",
       "excluded": "{name} tem uma zona de emissões reduzidas; não podemos transmitir os seus dados. Sem dístico verde, é melhor não entrar.",
       "lifted": "{name}: a zona de emissões reduzidas foi abolida em {d}; já não é preciso dístico — o que conta é a sinalização no local.",
       "reviewed": "Revisto em {d} · Informativo, não constitui aconselhamento jurídico.",
@@ -1293,7 +1292,7 @@
       "zoneIn": "{where} fica dentro da zona {zone}.",
       "zoneOut": "{where} fica fora da zona {zone}; o seu limite está a {d}.",
       "zoneReleased": "{where} fica numa área excluída na orla da zona de emissões reduzidas ({zone}).",
-      "zoneGreenFact": "Na prática, todas as zonas sinalizadas exigem o dístico verde; o que conta é o painel adicional.",
+      "zoneGreenFact": "Na prática, todas as zonas de emissões reduzidas sinalizadas exigem hoje o dístico verde (grupo de emissões 4). O painel adicional sob o sinal da zona indica de forma vinculativa qual o dístico válido. (Umweltbundesamt, Umweltzonen in Deutschland; não confirmado: se alguma zona ainda admite dísticos amarelos ou vermelhos — em caso de dúvida decide o painel adicional — consulte a fonte)",
       "zoneDate": "Dados da zona de {d} (data do editor).",
       "zoneRead": "Limite da zona lido pela última vez em {d}.",
       "doubt": "Nem todos os pormenores estão confirmados — consulte a fonte.",

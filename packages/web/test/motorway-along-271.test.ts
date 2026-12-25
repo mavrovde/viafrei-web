@@ -13,7 +13,7 @@ import { sweepEntries } from "../e2e/entry-sweep.js";
 import { resolveMapApps } from "../src/blocks/map-app.js";
 import { alongCards, bordersCard, bridgesCard, camerasCard, coverageHtml, detoursCard, exitWaysHtml, lorryCard, lorryKindOf, lorryWhatHtml, messagesCard } from "../src/blocks/motorway-along.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
-import { renderPlaceCards, LEZ_GREEN_PLAQUE, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import type { Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
 
@@ -324,10 +324,10 @@ describe("the place page's zone entry from 2.7.1's ZoneCity texts", () => {
   const notes = (h: string): string[] => all(h, "p.pcard__note").map((p) => text(p));
   const CITY = { name: "Köln", zone: "Umweltzone Köln: das Stadtgebiet innerhalb der Ringe.", plakette: "green", covered: true, excluded: false, excludedText: null, liftedOn: null, reviewedOn: "2026-10-22", source: "Umweltbundesamt, Liste der Umweltzonen", sourceUrl: "https://example.test", unconfirmed: null, unconfirmedNote: null };
 
-  it("German and English print the tool's sentence: name, zone, the green plaque or the excluded text, the source and its open doubt", () => {
-    expect(notes(zoneOf("de", blockOfRules(CITY)))[0]).toBe(`Köln: ${CITY.zone} ${LEZ_GREEN_PLAQUE.de} (${CITY.source})`);
+  it("German and English print the whole sentence: name, zone, the green plaque or the excluded text, the source and its open doubt", () => {
+    expect(notes(zoneOf("de", blockOfRules(CITY)))[0]).toBe(`Köln: ${CITY.zone} ${BLOCKS_COPY.de.place.zone.plaque} (${CITY.source})`);
     const doubt = { ...CITY, unconfirmed: "the exact edge", unconfirmedNote: "not confirmed: the exact edge — check the source" };
-    expect(notes(zoneOf("en", blockOfRules(doubt)))[0]).toBe(`Köln: ${CITY.zone} ${LEZ_GREEN_PLAQUE.en} (${CITY.source}; ${doubt.unconfirmedNote})`);
+    expect(notes(zoneOf("en", blockOfRules(doubt)))[0]).toBe(`Köln: ${CITY.zone} ${BLOCKS_COPY.en.place.zone.plaque} (${CITY.source}; ${doubt.unconfirmedNote})`);
     const excluded = { ...CITY, plakette: null, covered: false, excluded: true, zone: "Umweltzone.", excludedText: "Its data is under a closed licence." };
     expect(notes(zoneOf("en", blockOfRules(excluded)))[0]).toBe(`Köln: Umweltzone. Its data is under a closed licence. (${CITY.source})`);
     const lifted = { ...CITY, plakette: null, zone: "Lifted on 22.02.2024." };
@@ -336,17 +336,16 @@ describe("the place page's zone entry from 2.7.1's ZoneCity texts", () => {
     expect(notes(zoneOf("de", blockOfRules({ ...CITY, zone: null })))[0]).toBe(`${fill(BLOCKS_COPY.de.place.zone.green, { name: "Köln" })} ${fill(BLOCKS_COPY.de.place.zone.source, { s: CITY.source })}`);
   });
 
-  it("the other languages state the fact in their words, that a detail is open, and the source by name", () => {
+  it("the other languages print the same sentence in their words, the zone's description in English and marked as that", () => {
     const z = BLOCKS_COPY.fr.place.zone;
     const doubt = { ...CITY, unconfirmed: "x", unconfirmedNote: "y" };
-    const fr = notes(zoneOf("fr", blockOfRules(doubt)))[0] ?? "";
-    expect(fr.startsWith(fill(z.green, { name: "Köln" }))).toBe(true);
-    expect(fr).toContain(z.doubt);
-    expect(fr.endsWith(fill(z.source, { s: CITY.source }))).toBe(true);
-    const ex = notes(zoneOf("fr", blockOfRules({ ...CITY, covered: false, excluded: true })))[0] ?? "";
+    const html = zoneOf("fr", blockOfRules(doubt));
+    expect(notes(html)[0]).toBe(`Köln: ${CITY.zone} ${z.plaque} (${CITY.source}; ${z.doubt.replace(/\.$/u, "")})`);
+    expect(all(html, 'span[lang="en"]').map((s) => text(s))).toEqual([CITY.zone]);
+    // why the data is not given, and a lifted zone: the page's own words say it whole, no English beside them
+    const ex = notes(zoneOf("fr", blockOfRules({ ...CITY, plakette: null, covered: false, excluded: true, excludedText: "Closed." })))[0] ?? "";
     expect(ex).toBe(`${fill(z.excluded, { name: "Köln" })} ${fill(z.source, { s: CITY.source })}`);
     const noSource = notes(zoneOf("fr", blockOfRules({ ...CITY, source: null })))[0] ?? "";
-    expect(noSource.startsWith(fill(z.green, { name: "Köln" }))).toBe(true);
-    expect(noSource).not.toContain(fill(z.source, { s: "" }).trim());
+    expect(noSource).toBe(fill(z.green, { name: "Köln" }));
   });
 });

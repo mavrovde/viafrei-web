@@ -1361,8 +1361,7 @@
     "zone": {
       "head": "Strefa ekologiczna",
       "green": "{name}: strefa ekologiczna — wjazd tylko z zieloną plakietką (grupa emisji 4).",
-      "extent": "Strefa obejmuje obszar opisany na stronie {link}, niekoniecznie całą miejscowość.",
-      "extentLink": "niemieckiej stronie tego miejsca",
+      "plaque": "Wymagana jest zielona plakietka (grupa emisji 4). Wydają ją urzędy rejestracji pojazdów, TÜV/DEKRA/GTÜ/KÜS i uprawnione warsztaty po okazaniu dowodu rejestracyjnego (część I).",
       "excluded": "{name} ma strefę ekologiczną; jej danych nie możemy przekazywać. Bez zielonej plakietki lepiej nie wjeżdżać.",
       "lifted": "{name}: strefę ekologiczną zniesiono {d}; plakietka nie jest tam już potrzebna — rozstrzyga oznakowanie na miejscu.",
       "reviewed": "Sprawdzono {d} · Informacja, nie porada prawna.",
@@ -1372,7 +1371,7 @@
       "zoneIn": "{where} leży w strefie: {zone}.",
       "zoneOut": "{where} leży poza strefą: {zone}; jej granica jest {d} stąd.",
       "zoneReleased": "{where} leży na wyłączonym obszarze na skraju strefy ekologicznej ({zone}).",
-      "zoneGreenFact": "Praktycznie każda oznakowana strefa wymaga zielonej plakietki; rozstrzyga tabliczka pod znakiem.",
+      "zoneGreenFact": "Praktycznie każda oznakowana strefa ekologiczna wymaga dziś zielonej plakietki (grupa emisji 4). Która plakietka obowiązuje, wiążąco określa tabliczka pod znakiem strefy. (Umweltbundesamt, Umweltzonen in Deutschland; niepotwierdzone: czy gdzieś pojedyncza strefa dopuszcza jeszcze żółte lub czerwone plakietki — w razie wątpliwości rozstrzyga tabliczka — sprawdź u źródła)",
       "zoneDate": "Stan danych strefy: {d} (data wydawcy).",
       "zoneRead": "Granicę strefy ostatnio pobrano {d}.",
       "doubt": "Nie każdy szczegół jest potwierdzony — sprawdź u źródła.",

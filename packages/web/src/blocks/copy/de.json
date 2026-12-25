@@ -1281,8 +1281,7 @@
     "zone": {
       "head": "Umweltzone",
       "green": "{name}: Umweltzone — Einfahrt nur mit der grünen Plakette (Schadstoffgruppe 4).",
-      "extent": "Die Zone umfasst das auf der {link} beschriebene Gebiet, nicht unbedingt den ganzen Ort.",
-      "extentLink": "deutschen Seite dieses Orts",
+      "plaque": "Erforderlich: die grüne Plakette (Schadstoffgruppe 4). Sie gibt es bei Zulassungsstellen, TÜV/DEKRA/GTÜ/KÜS und anerkannten Werkstätten gegen Vorlage der Zulassungsbescheinigung Teil I.",
       "excluded": "{name} hat eine Umweltzone; ihre Daten dürfen wir nicht weitergeben. Ohne grüne Plakette besser nicht hineinfahren.",
       "lifted": "{name}: Die Umweltzone wurde am {d} aufgehoben; eine Plakette ist dort nicht mehr nötig — maßgeblich bleibt die Beschilderung vor Ort.",
       "reviewed": "Geprüft am {d} · Informativ, keine Rechtsberatung.",

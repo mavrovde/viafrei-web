@@ -1321,8 +1321,7 @@
     "zone": {
       "head": "Zonă cu emisii reduse",
       "green": "{name}: zonă cu emisii reduse — intrare doar cu autocolantul verde (grupa de emisii 4).",
-      "extent": "Zona cuprinde aria descrisă pe {link} — nu neapărat întreaga localitate.",
-      "extentLink": "pagina în germană a acestui loc",
+      "plaque": "Este obligatoriu autocolantul verde (grupa de emisii 4). Îl eliberează serviciile de înmatriculare, TÜV/DEKRA/GTÜ/KÜS și atelierele autorizate, la prezentarea certificatului de înmatriculare (partea I).",
       "excluded": "{name} are o zonă cu emisii reduse; nu avem voie să transmitem datele ei. Fără autocolant verde, mai bine nu intrați.",
       "lifted": "{name}: zona cu emisii reduse a fost desființată la {d}; acolo nu mai este nevoie de autocolant — decid indicatoarele de pe loc.",
       "reviewed": "Verificat la {d} · Informativ, nu este consultanță juridică.",
@@ -1332,7 +1331,7 @@
       "zoneIn": "{where} se află în zona cu emisii reduse {zone}.",
       "zoneOut": "{where} se află în afara zonei cu emisii reduse {zone}; limita ei este la {d}.",
       "zoneReleased": "{where} se află într-o suprafață exceptată la marginea zonei cu emisii reduse ({zone}).",
-      "zoneGreenFact": "Practic toate zonele semnalizate cer vigneta verde; decisiv este panoul suplimentar.",
+      "zoneGreenFact": "Practic toate zonele cu emisii reduse semnalizate cer astăzi autocolantul verde (grupa de emisii 4). Panoul suplimentar de sub indicatorul zonei stabilește obligatoriu ce autocolant este valabil. (Umweltbundesamt, Umweltzonen in Deutschland; neconfirmat: dacă undeva o zonă mai admite autocolante galbene sau roșii — în caz de dubiu decide panoul suplimentar — verificați la sursă)",
       "zoneDate": "Datele zonei la {d} (data editorului).",
       "zoneRead": "Limita zonei citită ultima dată la {d}.",
       "doubt": "Nu toate detaliile sunt confirmate — verificați la sursă.",
