@@ -81,7 +81,7 @@ type Junction = RoadJunction;
 type JunctionHref = (name: string, no: string | null | undefined) => string | null;
 type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count: number };
 /** A `roadStatus` item as viafrei-api states it: `title` and `subtitle` are nullable there, so they are here. */
-type RoadStatusItem = { readonly id?: string; readonly sourceFamily?: string; readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null; readonly lat?: number | null; readonly lon?: number | null; /** As a situation's (viafrei-api#553). */ readonly wordsPhase?: Situation["wordsPhase"] };
+type RoadStatusItem = { /** What the entry is called: closure, roadworks or restriction. */ readonly term?: string; readonly sourceFamily?: string; readonly publicationId?: string | null; /** The validity windows touching the days read, the next first. */ readonly windowStarts?: readonly (string | null)[]; readonly windowEnds?: readonly (string | null)[]; readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null; readonly lat?: number | null; readonly lon?: number | null; /** As a situation's (viafrei-api#553). */ readonly wordsPhase?: Situation["wordsPhase"] };
 /**
  * The conditions as `conditionsOf` admits them. viafrei-api states `roadWide` null exactly when its `motorway` is: it
  * holds no Autobahn GmbH reading of the road. Today's page then has no tick of the road in its window and writes the
@@ -131,34 +131,47 @@ const WHY: Readonly<Record<string, string>> = { road_closed: "closure", ramp_clo
 /** Where a reason's rows are on the page. */
 const WHY_CARD: Readonly<Record<string, string>> = { road_closed: "#mwk-closures", ramp_closed: "#mwk-closures", jam: "#mwk-jams", narrowing: "#mwk-roadworks", weather_warning: "#mwk-weather" };
 
-/** Whether a planned item is no plan any more: its stated start is reached, or its end. One without a stated start stays a plan. */
-function plannedReached(x: RoadStatusItem, now: Date): boolean {
-  if (x.status !== "planned") return false;
-  const stands = rowNow(plannedSituation(x, 0), now);
-  return stands === "over" || (stands === "in_force" && !Number.isNaN(beginOf(x)));
+/**
+ * The time a planned closure of the road's status is closed for now, when it has begun since the API's read (`read`):
+ * its phase, else the validity window that has opened (night works hold the start of the whole works), else its own
+ * start. Null for every other item: one still to come, works that close nothing (`term`), and one whose start the read
+ * already knew. That one is planned for another reason: outside its windows, or from a source that states plans alone.
+ */
+function begunPlan(x: RoadStatusItem, read: Date, now: Date): { readonly from: string; readonly until: string | null } | null {
+  if (x.status !== "planned" || x.term !== "closure") return null;
+  const phase = phaseOf(x);
+  const starts = x.windowStarts ?? [];
+  const times = phase !== null ? [{ from: phase.from?.toISOString() ?? null, until: phase.until?.toISOString() ?? null }]
+    : starts.length > 0 ? starts.map((from, i) => ({ from, until: x.windowEnds?.[i] ?? null }))
+    : [{ from: x.from, until: x.to }];
+  for (const t of times) {
+    const at = Date.parse(t.from ?? "");
+    if (at > read.getTime() && at <= now.getTime() && rowNow({ validity: t }, now) === "in_force") return { from: t.from!, until: t.until };
+  }
+  return null;
 }
 
+/** Whether a report is the planned item's own row: a traffic message's id ends in its publisher's id of it (`datex:<source>:<publicationId>`). */
+const isRowOf = (s: unknown, x: RoadStatusItem): boolean =>
+  isObj(s) && typeof s["id"] === "string" && typeof x.publicationId === "string" && x.publicationId !== "" && s["id"].startsWith("datex:") && s["id"].endsWith(`:${x.publicationId}`)
+  && [s["sourceFamily"], ...arr(s["alsoFrom"])].includes(x.sourceFamily);
+
 /**
- * The answer with the planned closures of its road status that have begun since it was written taken out of the plans:
- * each is its own row of the reports (the status names a report by its id without the family), or, where the answer
- * lists none, stands there as one written from the plan, in force; one that is over already is in neither.
+ * The answer with the planned closures of its road status that have begun since the read taken out of the plans: each is
+ * its own row of the reports, or, where the answer lists none, stands there as one written from the plan, in force.
  */
-function plansBegun(read: unknown, now: Date): unknown {
-  if (!isObj(read) || !isObj(read["roadStatus"]) || !Array.isArray(read["situations"])) return read;
-  const items = arr(read["roadStatus"]["items"]) as readonly RoadStatusItem[];
-  const begun = items.filter((x) => plannedReached(x, now));
-  if (begun.length === 0) return read;
-  const given = arr(read["situations"]);
-  const ids = new Set(given.map((s) => (isObj(s) ? s["id"] : null)));
-  const rows = begun.flatMap((x, i) => {
-    const s = { ...plannedSituation(x, i), sourceFamily: x.sourceFamily ?? "autobahn", announced: true };
-    return ids.has(`${s.sourceFamily}:${String(x.id)}`) || rowNow(s, now) !== "in_force" ? [] : [s];
-  });
-  return { ...read, situations: [...given, ...rows], roadStatus: { ...read["roadStatus"], items: items.filter((x) => !begun.includes(x)) } };
+function plansBegun(answer: unknown, read: Date, now: Date): unknown {
+  if (!isObj(answer) || !isObj(answer["roadStatus"]) || !Array.isArray(answer["situations"])) return answer;
+  const items = arr(answer["roadStatus"]["items"]) as readonly RoadStatusItem[];
+  const begun = items.flatMap((x) => { const time = begunPlan(x, read, now); return time === null ? [] : [{ x, time }]; });
+  if (begun.length === 0) return answer;
+  const given = arr(answer["situations"]);
+  const rows = begun.filter(({ x }) => !given.some((s) => isRowOf(s, x))).map(({ x, time }, i) => ({ ...plannedSituation(x, i), ...(phaseOf(x) === null ? { validity: time } : {}), sourceFamily: x.sourceFamily ?? "", announced: true }));
+  return { ...answer, situations: [...given, ...rows], roadStatus: { ...answer["roadStatus"], items: items.filter((x) => !begun.some((b) => b.x === x)) } };
 }
 
 function conditionsOf(r: BlockRead, now: Date): Conditions | null {
-  const v = lampedNow(plansBegun(r.data, now), now, readAt(r));
+  const v = lampedNow(plansBegun(r.data, readAt(r), now), now, readAt(r));
   if (!isObj(v) || (v["lamp"] !== "red" && v["lamp"] !== "amber" && v["lamp"] !== "green") || !(isObj(v["roadWide"]) || v["roadWide"] === null)) return null;
   return quietOf(cardedOf(v as unknown as Conditions));
 }
@@ -426,7 +439,8 @@ function plannedWhat(lang: Lang, x: RoadStatusItem): string {
  * and its start, each only when it has one.
  */
 function plannedRow(lang: Lang, x: RoadStatusItem, i: number, now: Date): string {
-  const s = plannedSituation(x, i);
+  // the API still calls it planned: a time of its own that holds now is its plan's, never "in force now"
+  const s = { ...plannedSituation(x, i), planOnly: true };
   if (s.position?.junctionFrom != null) return `<li id="mw-p${String(i)}">${entryHtml(lang, { situation: s, sources: [], wordingHidden: true }, now)}</li>`;
   const parts = [plannedWhat(lang, x)];
   if ((x.subtitle ?? "") !== "") parts.push(nameHtml(x.subtitle ?? ""));

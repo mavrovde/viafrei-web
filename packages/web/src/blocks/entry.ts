@@ -28,6 +28,8 @@ export type Situation = {
   readonly direction: "north" | "east" | "south" | "west" | "both" | "unknown";
   readonly directionText: string | null;
   readonly location: { readonly lat: number; readonly lon: number } | null;
+  /** Set by the page on an item the API calls planned: its time is said, never that it is in force. */
+  readonly planOnly?: boolean;
   /** The whole work's start and end. */
   readonly validity: { readonly from: string; readonly until: string | null };
   /** API 2.26.0: the phase whose words the row shows, of works told in phases (viafrei-api#553); absent for works told as a whole: read by `phaseOf` alone. */
@@ -373,7 +375,7 @@ function spanText(lang: Lang, from: number | null, until: number | null, now: Da
  * Line 3: when — the window with weekdays, "in force now" or the relative start. A row that shows the words of one phase
  * of a work says that phase's time first, whether it runs, has yet to begin or has ended, then the whole work's as such.
  */
-export function whenText(lang: Lang, s: Pick<Situation, "validity" | "wordsPhase">, now: Date): string {
+export function whenText(lang: Lang, s: Pick<Situation, "validity" | "wordsPhase" | "planOnly">, now: Date): string {
   const c = BLOCKS_COPY[lang].entries.when;
   const phase = phaseOf(s);
   const all = { from: Date.parse(s.validity.from), until: s.validity.until === null ? null : Date.parse(s.validity.until) };
@@ -386,6 +388,7 @@ export function whenText(lang: Lang, s: Pick<Situation, "validity" | "wordsPhase
       return `${ended === "" ? windowText(lang, p.from, p.until, now) : spanText(lang, p.from, p.until, now)}${ended}${whole}`;
     }
   }
+  if (s.planOnly === true && rowNow(s, now) === "in_force" && Number.isFinite(all.from)) return spanText(lang, all.from, all.until, now);
   return Number.isFinite(all.from) ? windowText(lang, all.from, all.until, now) : c.unknown;
 }
 

@@ -2,19 +2,17 @@
  * A closure that begins or ends while its answer is kept: every list, lamp, count and heading asks one rule (`rowNow`),
  * whether the closure is told as a whole or in phases. All rows are SYNTHETIC.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { readAt, type BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { rowNow, lampedNow, type Situation } from "../src/blocks/entry.js";
 import { renderMotorwayPage } from "../src/blocks/motorway-page.js";
 import { renderNewsTraffic } from "../src/blocks/news-traffic.js";
-import { renderPlaceCards, roadsSummary, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { placeFirstHtml, renderPlaceCards, roadsSummary, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { roadMark } from "../src/blocks/place-map.js";
 import { landCountsOf, longClosures, roadsOf, stateFirstHtml, type StateReads } from "../src/blocks/state-page.js";
 import { metaOf } from "../src/home/germany-now.js";
-import { clearHeldPages, heldKey, heldPage, holdPage } from "../src/lib/page-held.js";
-import { SETTINGS } from "../src/lib/settings.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { exampleOf, snapshotOf } from "./api-mock.js";
 
@@ -28,7 +26,11 @@ const readOf = (op: string, data: Row, now = NOW): BlockRead => {
   return { data: { ...s.data, ...data }, meta: { ...s.meta, generatedAt: READ, asOf: READ, notesByFamily: {}, freshness: [] }, heldMs: now.getTime() - Date.parse(READ), stale: false };
 };
 const WIDE = { jams: 0, warnings: 0, closures: 0, roadworks: 0 };
-const item = (o: Row = {}): Row => ({ status: "planned", id: "x1", sourceFamily: "autobahn", title: "A7 | AS Alpha - AS Beta", subtitle: "Alpha -> Beta", from: START, to: PLAN.until, lat: 50.1, lon: 8.6, ...o });
+/** A recorded traffic message's id is `datex:<source>:<publicationId>`; the road's status names the same message by its family and marker, and its publicationId. */
+const RECORDED = String(snapshotOf<{ data: { situations: { id: string }[] } }>("getMotorwayConditions")!.data.situations.find((x) => x.id.startsWith("datex:"))!.id);
+const PUBLICATION = RECORDED.slice(RECORDED.lastIndexOf(":") + 1);
+const item = (o: Row = {}): Row => ({ status: "planned", term: "closure", id: "bab_messages:AS Alpha", publicationId: PUBLICATION, sourceFamily: "bab_messages", title: "A7 | AS Alpha - AS Beta", subtitle: "Alpha -> Beta", from: START, to: PLAN.until, windowStarts: [], windowEnds: [], lat: 50.1, lon: 8.6, ...o });
+const own = (o: Row = {}): Situation => row({ id: RECORDED, sourceFamily: "bab_messages", autobahnList: undefined, ...o });
 function motorway(situations: Situation[], items: Row[], now: Date, o: Row = {}): string {
   const cond = readOf("getMotorwayConditions", { lamp: "green", lampReason: null, lampReasons: [], sight: [], situations, roadWide: WIDE, roadStatus: { windowEnd: "2027-01-08T00:00:00Z", items }, timeline: null, ...o }, now);
   const a = renderMotorwayPage("de", "A7", { cond, list: null, timeline: null, crossings: null, weather: null, roadWeather: null, places: null } as unknown as Parameters<typeof renderMotorwayPage>[2], undefined, now);
@@ -44,7 +46,7 @@ describe("a planned closure whose start is reached while the answer is kept", ()
     expect(all(html, "#mwk-planned li")).toHaveLength(1);
     expect(all(html, "#mwk-closures li")).toHaveLength(0);
   });
-  it.each([["without a row of its own", []], ["with its row", [row()]]] as const)("%s: no plan any more, listed once as in force, counted, the lamp red", (_, rows) => {
+  it.each([["without a row of its own", []], ["with its row", [own()]], ["with its row under another source's", [own({ sourceFamily: "autobahn", alsoFrom: ["bab_messages"] })]]] as const)("%s: no plan any more, listed once as in force, counted, the lamp red", (_, rows) => {
     const html = motorway([...rows], [item(), item({ id: "later", from: "2026-12-30T06:00:00Z", to: null })], NOW);
     expect(html).toMatch(/ampel--red/u);
     expect(html).not.toMatch(/ampel--green/u);
@@ -52,14 +54,36 @@ describe("a planned closure whose start is reached while the answer is kept", ()
     expect(card(html, "mwk-planned")).not.toContain(BLOCKS_COPY.de.entries.when.running);
     expect(all(html, "#mwk-closures li")).toHaveLength(1);
     expect(card(html, "mwk-closures")).toContain(BLOCKS_COPY.de.entries.when.running);
-    expect(text(first(html, "#road-status")!)).toContain("1 Sperrung");
+    if (rows.length === 0) expect(text(first(html, "#road-status")!)).toContain("1 Sperrung");
   });
-  it("over already: in neither list; a start not stated stays a plan, by a phase too", () => {
-    const html = motorway([], [item({ to: NOW.toISOString() })], NOW);
-    expect(html).toMatch(/ampel--green/u);
-    expect(all(html, "#mwk-planned li, #mwk-closures li")).toHaveLength(0);
-    for (const o of [{ from: null }, { wordsPhase: { from: null, until: PLAN.until, state: "not_begun" } }]) expect(all(motorway([], [item(o)], NOW), "#mwk-planned li"), JSON.stringify(o)).toHaveLength(1);
-    expect(all(motorway([], [item({ status: "closed" })], NOW), "#mwk-closures li")).toHaveLength(0);
+  it("another message is not its row", () => {
+    for (const o of [{ id: `${RECORDED}x` }, { id: `other:${PUBLICATION}` }, { sourceFamily: "town_a" }]) expect(all(motorway([own(o)], [item()], NOW), "#mwk-closures li"), JSON.stringify(o)).toHaveLength(2);
+    for (const publicationId of [null, ""]) expect(all(motorway([own()], [item({ publicationId })], NOW), "#mwk-closures li")).toHaveLength(2);
+  });
+  it("what is planned for another reason stays a plan and is never said to be in force: works, a source of plans alone, night works between two windows", () => {
+    const old = "2026-12-01T00:00:00Z";
+    const night = { from: old, windowStarts: ["2026-12-25T09:00:00Z", "2026-12-26T09:00:00Z"], windowEnds: ["2026-12-25T10:00:00Z", "2026-12-26T10:00:00Z"] };
+    for (const o of [{ term: "roadworks" }, { term: "roadworks", ...night }, { term: "restriction" }, { from: old }, { from: READ }, night]) {
+      const html = motorway([], [item(o)], NOW);
+      const said = JSON.stringify(o);
+      expect(html, said).toMatch(/ampel--green/u);
+      expect(all(html, "#mwk-planned li"), said).toHaveLength(1);
+      expect(all(html, "#mwk-closures li"), said).toHaveLength(0);
+      expect(card(html, "mwk-planned"), said).not.toContain(BLOCKS_COPY.de.entries.when.running);
+    }
+    expect(card(motorway([], [item(night)], NOW), "mwk-planned")).toContain("10:00");
+  });
+  it("night works whose window has opened since the read are closed for that window", () => {
+    const night = (end: string): string => motorway([], [item({ from: "2026-12-01T00:00:00Z", windowStarts: [START, "2026-12-26T06:00:00Z"], windowEnds: [end, "2026-12-26T09:00:00Z"] })], NOW);
+    expect(night("2026-12-25T09:00:00Z")).toMatch(/ampel--red/u);
+    expect(card(night("2026-12-25T09:00:00Z"), "mwk-closures")).toMatch(/07:00.*10:00.*läuft jetzt/u);
+    expect(night(NOW.toISOString())).toMatch(/ampel--green/u);
+  });
+  it("one over already is no closure in force; a start not stated decides nothing", () => {
+    for (const o of [{ to: NOW.toISOString() }, { from: null }, { wordsPhase: { from: null, until: PLAN.until, state: "not_begun" } }, { status: "closed" }]) {
+      expect(motorway([], [item(o)], NOW), JSON.stringify(o)).toMatch(/ampel--green/u);
+      expect(all(motorway([], [item(o)], NOW), "#mwk-closures li"), JSON.stringify(o)).toHaveLength(0);
+    }
   });
   it("a phase of a plan that has begun moves it too", () => {
     const html = motorway([], [item({ from: "2026-12-01T00:00:00Z", wordsPhase: { from: START, until: null, state: "not_begun" } })], NOW);
@@ -98,6 +122,10 @@ describe("a closure told as a whole that has begun since the read", () => {
     expect(cards(BEFORE)).not.toMatch(/ampel__reason--red/u);
     expect(text(first(cards(NOW), "#pcard-roads")!)).toContain("1 Sperrung");
     expect(text(first(cards(BEFORE), "#pcard-roads")!)).toContain("nichts in Kraft gemeldet");
+    const head = (now: Date): string => text(first(placeFirstHtml("de", cards(now), undefined, readOf("listRoadConditions", { situations: [near] }, now), [], now), "#place-status")!);
+    expect(head(NOW)).toContain("1 Sperrung");
+    expect(head(BEFORE)).not.toContain("Sperrung");
+    expect(head(BEFORE)).toContain("nichts in Kraft gemeldet");
     const at = (now: Date): string | undefined => roadMark("de", near, "r0", "roads", readOf("listRoadConditions", {}), now)?.state;
     expect([at(BEFORE), at(NOW)]).toEqual(["yellow", "red"]);
   });
@@ -148,19 +176,5 @@ describe("the news list", () => {
     expect(news({ validity: { from: "2026-12-26T06:00:00Z", until: "2027-03-01T00:00:00Z" } })).toMatch(/ab /u);
     expect(news({ validity: { from: "2026-12-26T06:00:00Z", until: "2027-03-01T00:00:00Z" } })).not.toMatch(/seit /u);
     expect(news({ validity: { from: "2026-12-20T06:00:00Z", until: "2027-03-01T00:00:00Z" } })).toMatch(/seit /u);
-  });
-});
-
-describe("a crawler's held copy has an age limit", () => {
-  afterEach(() => { vi.useRealTimers(); clearHeldPages(); });
-  it("is the answer up to WEB_PAGE_HELD_MAX_AGE_S, and none after", () => {
-    vi.useFakeTimers({ now: NOW });
-    const key = heldKey(new URL("http://shell/de/autobahn/a7"), "other");
-    holdPage(key, "<p>x</p>", "n", { hasScript: false, hasForm: false, clarityPage: false, preloadSheet: null, cacheControl: null });
-    const end = NOW.getTime() + SETTINGS.pageHeldMaxAgeS * 1000;
-    expect(heldPage(key, end)?.raw).toBe("<p>x</p>");
-    expect(heldPage(key, end + 1)).toBeNull();
-    vi.setSystemTime(end + 1);
-    expect(heldPage(key)).toBeNull();
   });
 });

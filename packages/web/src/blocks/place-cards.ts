@@ -49,7 +49,7 @@ import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berli
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
-import { entryHtml, familiesOfSituation, greenText, lampedNow, messageAnchor, messageTextHtml, rowNow, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
+import { closureIdle, entryHtml, familiesOfSituation, greenText, lampedNow, messageAnchor, messageTextHtml, rowNow, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingCardQuery, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
@@ -881,11 +881,13 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
   const rows = read ? (roads.data as { situations: unknown[] }).situations.filter(isObj).slice(0, PLACE_LIMITS.roads) as unknown as readonly Situation[] : [];
   const lamp: StatusLamp = read ? (FIRST_LAMP[/\bampel--(red|yellow|green)\b/u.exec(ampel)?.[1] ?? ""] ?? "unknown") : "unknown";
   const cardOf = (s: Situation): keyof typeof FIRST_SEVERITY => (FIRST_CARD as Readonly<Record<string, keyof typeof FIRST_SEVERITY>>)[s.kind] ?? "warnings";
-  const n = (k: keyof typeof FIRST_SEVERITY): number => rows.filter((s) => cardOf(s) === k).length;
+  // a closure still to come, or over, is listed, not counted; a green lamp over it says that nothing in force is reported
+  const n = (k: keyof typeof FIRST_SEVERITY): number => rows.filter((s) => cardOf(s) === k && (k !== "closures" || rowNow(s, now) === "in_force")).length;
+  const nothing = roads !== null && rows.some((s) => closureIdle(s, now)) ? fill(greenText(lang, rows, now), { t: berlinWhen(lang, atOf(roads), now) }) : h.nothing;
   const counted = [plural(lang, w.closures, n("closures")), plural(lang, w.jams, n("jams")), plural(lang, w.warnings, n("warnings")), plural(lang, w.roadworks, n("roadworks"))].filter((_, i) => [n("closures"), n("jams"), n("warnings"), n("roadworks")][i]! > 0);
   // no road row and not green: the Ampel's first reason is the sentence ("nothing reported" would contradict the lamp)
   const byReason = read && counted.length === 0 && lamp !== "green" && reason !== undefined;
-  const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : byReason ? esc(reason) : esc(lacksSources(roads) ? BLOCKS_COPY[lang].gap.note : h.nothing);
+  const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : byReason ? esc(reason) : esc(lacksSources(roads) ? BLOCKS_COPY[lang].gap.note : nothing);
   const stand = read ? esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(roads), now) })) : null;
   // each item links to its row where a card lists it (the roads card's listed rows, the motorways card's Autobahn rows),
   // else to the card that holds it: an anchor no listed row carries is never linked
