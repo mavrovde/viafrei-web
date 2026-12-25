@@ -2,6 +2,24 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.30.0](https://github.com/mavrovde/viafrei-web/compare/v0.29.0...v0.30.0) (2026-12-25)
+
+
+### Added
+
+* credits from one place, translated texts on every page ([#342](https://github.com/mavrovde/viafrei-web/issues/342)) ([842c5c0](https://github.com/mavrovde/viafrei-web/commit/842c5c05f1404f6847ff97cf334769289625c2ad))
+* **web:** the publishers' dates on the lists, one pattern for every card of a place ([#343](https://github.com/mavrovde/viafrei-web/issues/343)) ([e8004a2](https://github.com/mavrovde/viafrei-web/commit/e8004a248f1cf9950a3f8e70377a753aee956ea0)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+
+
+### Fixed
+
+* **place:** the traffic light above the map keeps its source's line, not the answer's loose note ([#344](https://github.com/mavrovde/viafrei-web/issues/344)) ([67cb9be](https://github.com/mavrovde/viafrei-web/commit/67cb9bee53f41cd99264c9b0ece96783079fee24)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+
+
+### Changed
+
+* the first shared parts, each written once ([#340](https://github.com/mavrovde/viafrei-web/issues/340)) ([8c5f623](https://github.com/mavrovde/viafrei-web/commit/8c5f623cf4f4d15007e3c277ac1497bb39134202))
+
 ## [0.29.0](https://github.com/mavrovde/viafrei-web/compare/v0.28.0...v0.29.0) (2026-12-25)
 
 
