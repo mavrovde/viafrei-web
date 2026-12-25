@@ -240,7 +240,9 @@
         "lon": 7.521
        },
        "distanceM": 334,
-       "publishedSeenAt": "2026-03-29T23:00:00Z"
+       "publishedSeenAt": "2026-03-29T23:00:00Z",
+       "lastReadAt": "2026-03-29T23:00:00Z",
+       "providerUpdatedAt": null
       }
      ]
     },
@@ -271,7 +273,9 @@
         "lon": 7.521
        },
        "distanceM": 111,
-       "publishedSeenAt": "2026-03-29T23:00:00Z"
+       "publishedSeenAt": "2026-03-29T23:00:00Z",
+       "lastReadAt": "2026-03-29T23:00:00Z",
+       "providerUpdatedAt": null
       },
       {
        "id": "ex-w2",
@@ -289,7 +293,9 @@
         "lon": 7.521
        },
        "distanceM": 222,
-       "publishedSeenAt": "2026-03-29T23:00:00Z"
+       "publishedSeenAt": "2026-03-29T23:00:00Z",
+       "lastReadAt": "2026-03-29T23:00:00Z",
+       "providerUpdatedAt": null
       }
      ]
     }
@@ -307,6 +313,8 @@
       },
       "distanceM": 222,
       "publishedSeenAt": "2026-03-29T23:00:00Z",
+      "lastReadAt": "2026-03-29T23:00:00Z",
+      "providerUpdatedAt": null,
       "sourceFamily": "hh_verkehrskameras"
      }
     ]

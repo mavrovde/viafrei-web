@@ -53,7 +53,7 @@ export const hamburgTraffic = (): Answer =>
 
 const KARLSRUHE = { lat: 49.01, lon: 8.4 };
 const item = (p: { readonly lat: number; readonly lon: number }, k: number, variant: string | null, name: string | null, own: Record<string, unknown> = {}) => ({
-  id: `i${String(k)}`, sourceFamily: "city_roads", variant, name, ref: null, detail: null, detourState: null, validFrom: null, validTo: null, facts: null, location: near(p, k), distanceM: k * 111, publishedSeenAt: "2026-12-23T05:00:00Z", ...own,
+  id: `i${String(k)}`, sourceFamily: "city_roads", variant, name, ref: null, detail: null, detourState: null, validFrom: null, validTo: null, facts: null, location: near(p, k), distanceM: k * 111, publishedSeenAt: "2026-12-23T05:00:00Z", lastReadAt: "2026-12-23T05:00:00Z", providerUpdatedAt: null, ...own,
 });
 const kind = (kindName: string, total: number, items: readonly unknown[], variants: Record<string, number> | null = null) => ({ kind: kindName, name: null, nameLanguage: null, radiusM: 500, total, variants, items });
 const noCameras = { radiusM: 2000, total: 0, items: [] };
@@ -81,7 +81,7 @@ export const hamburgContext = (): Answer =>
         kind("traffic_signal", 4, [item(HAMBURG, 1, "acoustic", "Musterstraße / Beispielallee"), item(HAMBURG, 2, "plain", "Hafenweg")], { acoustic: 1, plain: 3 }),
         kind("signal_installation", 5, [item(HAMBURG, 3, "junction", "Knoten 12")], { junction: 3, pedestrian_crossing: 2 }),
       ],
-      cameras: { radiusM: 2000, total: 9, items: [1, 2, 3].map((k) => ({ id: `k${String(k)}`, label: `Kamera Musterplatz ${String(k)}`, location: near(HAMBURG, k), distanceM: k * 111, publishedSeenAt: "2026-12-23T06:00:00Z", sourceFamily: "city_cameras" })) },
+      cameras: { radiusM: 2000, total: 9, items: [1, 2, 3].map((k) => ({ id: `k${String(k)}`, label: `Kamera Musterplatz ${String(k)}`, location: near(HAMBURG, k), distanceM: k * 111, publishedSeenAt: "2026-12-23T06:00:00Z", lastReadAt: "2026-12-23T06:00:00Z", providerUpdatedAt: null, sourceFamily: "city_cameras" })) },
     },
     ["city_roads", "city_cameras"],
   );

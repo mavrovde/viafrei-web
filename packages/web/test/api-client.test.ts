@@ -51,11 +51,12 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
     expect(API_GET_OPERATIONS[API_PRESSURE_PATH].operationId).toBe("getPressure");
   });
 
-  // The pin is viafrei-api 2.26.0 (the phase of works, what a town states of its speed checks, open kinds of road context); the client is generated from that release's own
-  // openapi.json, so the deploy pin and the contract are one version again.
-  it("is generated from the viafrei-api release images.pin pins", () => {
+  // The client speaks the contract production runs. The pin (images.pin `api`, the API of the integration run) is an older
+  // release: the checks of the API's queries are measured on it, and they move to the API's own repository first.
+  it("is generated from release 2.29.0; the pinned API is no newer", () => {
     const pin = /^api ghcr\.io\/mavrovde\/viafrei-api:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{64}$/mu.exec(readFileSync(fileURLToPath(new URL("../../../images.pin", import.meta.url)), "utf8"));
-    expect(pin?.[1]).toBe(API_CONTRACT.version);
+    expect(API_CONTRACT.version).toBe("2.29.0");
+    expect((pin?.[1] ?? "").localeCompare(API_CONTRACT.version, "en", { numeric: true })).toBeLessThanOrEqual(0);
   });
 
   it("answers the envelope on a 2xx JSON answer and null on anything else, capping the deadline", async () => {
