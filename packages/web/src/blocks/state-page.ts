@@ -44,6 +44,7 @@ import { AFFECTED_PATH, stationChips, stationTopRows } from "./station-top.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { showsOriginal } from "../i18n/original.js";
 import { arr, isObj, num, str } from "../shared/json.js";
+import { fillHtml } from "../shared/html.js";
 
 
 /** The main app's figures: the jams and alerts a Land page lists, the towns its rail section names and the fewest trips one needs. */
@@ -100,16 +101,6 @@ export function countsText(lang: Lang, c: KindCounts): string {
     .join(", ");
 }
 
-/** A template with some slots filled by markup: the text escaped, the slots as given. */
-function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
-  return template
-    .split(/(\{\w+\})/u)
-    .map((part) => {
-      const m = /^\{(\w+)\}$/u.exec(part);
-      return m?.[1] !== undefined && m[1] in slots ? (slots[m[1]] ?? "") : esc(part);
-    })
-    .join("");
-}
 
 const nameSpan = (s: string): string => `<span translate="no">${esc(s)}</span>`;
 const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;

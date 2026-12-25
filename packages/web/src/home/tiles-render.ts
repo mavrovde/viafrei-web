@@ -20,7 +20,7 @@ import { creditTextOf } from "../site/summary-credit.js";
 import { pagedRows } from "../lib/card-rows.js";
 import { agePill, creditLine as creditFrame, esc, landNameOf, motorwayBadge, raw, tileFigure, tileHead, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
-import { TAGS } from "../lib/dates.js";
+import { TAGS, berlinDayOf } from "../lib/dates.js";
 import { CLARITY_STOP_CLASS } from "../analytics/clarity.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
@@ -88,18 +88,17 @@ function ageWords(lang: Lang, seen: NowSeen): string {
   return tt(lang, "tile.ago", { d: duration(lang, seen.ageS) });
 }
 
-const berlinDay = (d: Date): string => dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
-const dayDelta = (at: Date, ref: Date): number => Math.round((Date.parse(berlinDay(at)) - Date.parse(berlinDay(ref))) / 86_400_000);
+const dayDelta = (at: Date, ref: Date): number => Math.round((Date.parse(berlinDayOf(at)) - Date.parse(berlinDayOf(ref))) / 86_400_000);
 
 /** A Berlin moment with the year only when it is not this year's. */
 export function berlinMoment(lang: Lang, d: Date, ref: Date): string {
-  const year = berlinDay(d).slice(0, 4) !== berlinDay(ref).slice(0, 4) ? { year: "numeric" as const } : {};
+  const year = berlinDayOf(d).slice(0, 4) !== berlinDayOf(ref).slice(0, 4) ? { year: "numeric" as const } : {};
   return dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", month: "short", ...year, hour: "2-digit", minute: "2-digit" }).format(d);
 }
 
 /** The Berlin clock time on the same day, else the moment. */
 export function berlinClock(lang: Lang, d: Date, ref: Date): string {
-  if (berlinDay(d) !== berlinDay(ref)) return berlinMoment(lang, d, ref);
+  if (berlinDayOf(d) !== berlinDayOf(ref)) return berlinMoment(lang, d, ref);
   return dateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
 }
 

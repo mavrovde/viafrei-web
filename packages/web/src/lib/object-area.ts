@@ -7,6 +7,7 @@
  */
 import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
+import { esc } from "@viafrei/design";
 
 export type ObjectArea = { readonly kind: "ok"; readonly html: string } | { readonly kind: "none" } | { readonly kind: "error"; readonly html: string } | { readonly kind: "loading"; readonly html: string };
 
@@ -24,5 +25,4 @@ export function areaLoading(lang: Lang): string {
   return `<section class="place stpart--loading" id="place-cards"><p class="place__none" role="status">${esc(t(lang, "tile.errorNote"))}</p><p class="place__none" hidden>${esc(t(lang, "tile.loading"))}</p></section>`;
 }
 
-const esc = (s: string): string => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 

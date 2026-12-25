@@ -15,11 +15,11 @@ import { distanceText } from "./place-fuel.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { arr, isObj, num, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 /** The most stations the block lists, nearest first (0.11.7's `SHARING_CARD_ROWS`). */
 export const SHARING_SHOWN = SETTINGS.sharingShown;
 
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const familiesOf = (v: unknown): readonly string[] => arr(v).flatMap((f) => (str(f) === null ? [] : [str(f) ?? ""]));
 
 /** The block under the stops card's foot, or "" when the answer carries no sharing part or it states nothing near. */

@@ -10,16 +10,12 @@ import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, standOf, type Attribution, type NowMeta } from "../home/germany-now.js";
 import { adapterLine, creditLine, looseNotes, type RenderContext } from "../home/tiles-render.js";
 import { dateTimeFormat, relativeTimeFormat } from "../lib/intl-formats.js";
-import { TAGS } from "../lib/dates.js";
+import { TAGS, berlinDayOf } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { apiLangFor } from "../api/client.js";
 import { arr, isObj } from "../shared/json.js";
 
-/** An instant's Europe/Berlin calendar day, `YYYY-MM-DD`. */
-export function berlinDayOf(at: Date): string {
-  return dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
-}
 
 /**
  * The speed rows still true on `now`'s Europe/Berlin day: an announced mobile check whose last day (`lastDay`, else
@@ -177,7 +173,7 @@ export function berlinWhen(lang: Lang, d: Date, now: Date): string {
 
 /** The main app's `berlinWhenDay`: yesterday by its word, else `berlinWhen`. */
 export function berlinWhenDay(lang: Lang, d: Date, now: Date): string {
-  const day = (x: Date): number => Date.parse(`${dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(x)}T00:00:00Z`);
+  const day = (x: Date): number => Date.parse(`${berlinDayOf(x)}T00:00:00Z`);
   if ((day(d) - day(now)) / 86_400_000 !== -1) return berlinWhen(lang, d, now);
   const word = relativeTimeFormat(TAGS[lang], { numeric: "auto" }).format(-1, "day");
   return `${word}, ${dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(d)}`;

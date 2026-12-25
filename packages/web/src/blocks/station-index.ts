@@ -12,7 +12,7 @@
 import { landNameOf } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 // today's escaping, the apostrophe included, so the catalogue is byte for byte today's
-import { esc } from "../lib/answer-html.js";
+import { escQuoted as esc } from "../shared/html.js";
 import { STATION_SEARCH_MAX } from "../lib/station.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";

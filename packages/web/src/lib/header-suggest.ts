@@ -11,7 +11,7 @@
  */
 import type { Lang } from "../site/pages.js";
 import { t } from "../i18n/index.js";
-import { esc } from "./answer-html.js";
+import { escQuoted as esc } from "../shared/html.js";
 import { renderNone, renderResults, siteSearch, type Group, type Kind, type Results } from "./site-search.js";
 import { SEARCH_SUGGEST_DEADLINE_MS, type ApiSearchOptions } from "../blocks/site-search.js";
 import { SETTINGS } from "./settings.js";

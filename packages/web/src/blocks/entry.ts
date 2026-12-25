@@ -117,16 +117,8 @@ const name = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 import { junctionNameHtml, wholeJunction } from "./junction-name.js";
 import { explanationOf, workFactsHtml, workTranslations } from "./work-facts.js";
 import { ORIGINAL_LANG, pageWords, showsOriginal } from "../i18n/original.js";
+import { fillHtml } from "../shared/html.js";
 
-/** A template with HTML slots: the template escaped, the slots put in as given. */
-function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
-  const keys = Object.keys(slots);
-  let out: string = esc(fill(template, Object.fromEntries(keys.map((k, i) => [k, `\u0000${String(i)}\u0000`]))));
-  keys.forEach((k, i) => {
-    out = out.replace(`\u0000${String(i)}\u0000`, () => slots[k] ?? "");
-  });
-  return out;
-}
 
 /**
  * A city roadwork's place as published: German on every page and marked so, never translated; "" when the row has none,

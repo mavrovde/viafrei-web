@@ -20,6 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { contextOf, creditsOf, readBlock, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { count, isObj } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 /** The operation the lead reads (`listTransitDisruptions`). */
 const TRANSIT_DISRUPTIONS_PATH = "/v1/transit-disruptions";
@@ -34,8 +35,6 @@ export const DISRUPTION_ATTENTION_PCT = 25;
 /** The VRN realtime family: its figure counts buses and trams only, and says so. */
 const VRN_FAMILY = "vrn_rt";
 
-/** A name as the cards write one: never translated (the place cards' `nameHtml`). */
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 
 /** A place's official key (eight digits) as `listTransitDisruptions` takes its Kreis and its Land; null for any other value. */
 export function punctualityAreasOf(ags: string | null | undefined): { readonly kreis: string; readonly land: string } | null {

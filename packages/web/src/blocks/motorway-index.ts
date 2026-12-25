@@ -29,6 +29,7 @@ import { lampHtml, type Lamp } from "./motorway-page.js";
 import type { MotorwayCounts } from "./motorway-top.js";
 import { showsOriginal } from "../i18n/original.js";
 import { isCount, isObj } from "../shared/json.js";
+import { fillHtml } from "../shared/html.js";
 
 /** At most this many motorways are named per line of the summary, the rest as "+N" (the main app's `SUMMARY_ROADS_MAX`). */
 export const SUMMARY_ROADS_MAX = SETTINGS.motorwayIndexSummaryRoads;
@@ -136,13 +137,6 @@ function indexDescriptionOf(lang: Lang, s: IndexSummary | null, max: number = IN
 }
 
 const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
-/** A text with `{name}` holes filled by markup: the text escaped, the markup as it is. */
-const fillHtml = (text: string, vars: Readonly<Record<string, string>>): string => {
-  const marks = Object.keys(vars).map((k, i) => [k, `\u0000${String(i)}\u0000`] as const);
-  let out: string = esc(fill(text, Object.fromEntries(marks)));
-  for (const [k, m] of marks) out = out.replace(m, vars[k] ?? "");
-  return out;
-};
 
 function summaryHtml(lang: Lang, s: IndexSummary, thumb: string): string {
   const c = BLOCKS_COPY[lang].mwIndex.seo;

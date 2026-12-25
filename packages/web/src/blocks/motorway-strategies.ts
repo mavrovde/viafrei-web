@@ -22,6 +22,7 @@ import { sourceFreshHtml } from "./motorway-card.js";
 import { creditsFor } from "./motorway-layers.js";
 import { showsOriginal } from "../i18n/original.js";
 import { isObj, objs, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 /** The publishers' names, as they name themselves on every page. */
 const PUBLISHERS = { autobahn: "Autobahn GmbH", ni: "Niedersächsische Landesbehörde für Straßenbau und Verkehr" } as const;
@@ -76,7 +77,6 @@ type Strategy = {
 type Strategies = { readonly rows: readonly Strategy[]; readonly old: readonly { readonly family: StrategyFamily; readonly checked: Date }[] };
 export const NO_STRATEGIES: Strategies = { rows: [], old: [] };
 
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 /** The strategy source whose rows are located through the BASt location code list, which is then credited beside it. */
 const TMC_LOCATED: StrategyFamily = "routing_bab";
 

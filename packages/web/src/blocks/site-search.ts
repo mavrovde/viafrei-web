@@ -48,6 +48,7 @@ import { SETTINGS } from "../lib/settings.js";
 import { apiLangOf } from "../api/client.js";
 import { PLACE_KEY_SCOPE, signedAsk } from "../lib/fragment-ask.js";
 import { arr, isObj, num, str } from "../shared/json.js";
+import { metresBetween } from "../shared/geo.js";
 
 /** The searched kinds, in the order a tie is broken by (`lib/site-search.ts` `SEARCHED_KINDS`). */
 export const API_SEARCH_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
@@ -250,13 +251,6 @@ type JunctionEntry = {
   readonly canonical: { readonly road: string; readonly number: string | null; readonly name: string };
 };
 
-const RAD = Math.PI / 180;
-export function metresBetween(a: { readonly lat: number; readonly lon: number }, b: { readonly lat: number; readonly lon: number }): number {
-  const dLat = (b.lat - a.lat) * RAD;
-  const dLon = (b.lon - a.lon) * RAD;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dLon / 2) ** 2;
-  return 2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(h)));
-}
 
 /** A junction's name as the LCL writes it, without the type word the register may put before it ("AS Passau-Nord"). */
 const bareName = (n: string): string => n.replace(/^(?:AS|AK|AD|AD\.|AK\.)\s+/u, "");

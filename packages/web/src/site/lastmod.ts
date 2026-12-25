@@ -15,16 +15,17 @@
 import map from "../generated/lastmod.json" with { type: "json" };
 import catalogue from "../generated/catalogue.json" with { type: "json" };
 import { entriesFor } from "../news/entries.js";
-import { berlinDay, fromParsed, isDay, type LastmodMapV2 } from "./lastmod-map.js";
+import { fromParsed, isDay, type LastmodMapV2 } from "./lastmod-map.js";
 import type { Lang, PageId } from "./pages.js";
 import { processEnv, type Env } from "../lib/process-env.js";
+import { berlinDayOf } from "../lib/dates.js";
 
 const ROWS = fromParsed(map).pages;
 
 /** The release day a page new since the cut carries: the build's Berlin day, else the catalogue's release date. */
 export function releaseDay(env: Env = processEnv()): string {
   const built = new Date((env["APP_BUILT_AT"] ?? "").trim());
-  if ((env["APP_BUILT_AT"] ?? "").trim() !== "" && !Number.isNaN(built.getTime())) return berlinDay(built);
+  if ((env["APP_BUILT_AT"] ?? "").trim() !== "" && !Number.isNaN(built.getTime())) return berlinDayOf(built);
   const day = catalogue.release.date;
   if (!isDay(day)) throw new Error(`lastmod: the catalogue's release date '${day}' is not YYYY-MM-DD`);
   return day;

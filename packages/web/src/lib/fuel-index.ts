@@ -21,7 +21,7 @@
  * line instead and the board's fragment is never asked for; search engines and the answer agents keep it under
  * `noarchive` (C5).
  */
-import { esc } from "./answer-html.js";
+import { escQuoted as esc } from "../shared/html.js";
 import { t } from "../i18n/index.js";
 import { placePath, POPULAR_PLACES, popularSlug } from "../site/places.js";
 import { pathFor, type Lang } from "../site/pages.js";

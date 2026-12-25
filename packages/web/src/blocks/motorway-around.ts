@@ -26,13 +26,15 @@ import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead, readAt }
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { familiesOfSituation, greenText, lampedNow, titleHtml, whatLine, whereHtml, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
-import { clipPolyline, contextSources, frameNum, pointBox, renderContext, safe, type MapContext, type Pt, type Rect, type ShieldLink } from "./map-context.js";
+import { clipPolyline, contextSources, frameNum, pointBox, renderContext, type MapContext, type Pt, type Rect, type ShieldLink } from "./map-context.js";
 import { distanceText } from "./place-fuel.js";
 import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
 import { frameOf } from "./state-map.js";
 import { eventHtml } from "./weather-words.js";
 import { showsOriginal } from "../i18n/original.js";
 import { anyText, arr, isObj, num } from "../shared/json.js";
+import { metresBetween } from "../shared/geo.js";
+import { escQuoted as safe } from "../shared/html.js";
 
 type Copy = (typeof AROUND_COPY.langs)["de"];
 const COPY = AROUND_COPY.langs as Readonly<Record<Lang, Copy>>;
@@ -351,14 +353,6 @@ const circle = (c: Pt, r: number): string => {
   return `M${r2(c.x - R)} ${r2(c.y)}a${r2(R)} ${r2(R)} 0 1 0 ${r2(2 * R)} 0a${r2(R)} ${r2(R)} 0 1 0 ${r2(-2 * R)} 0Z`;
 };
 const dotsAt = (r1: (v: number) => string, ps: readonly Pt[]): string => ps.map((p) => `M${r1(p.x)} ${r1(p.y)}h0`).join("");
-export const metresBetween = (aLat: number, aLon: number, bLat: number, bLon: number): number => {
-  const R = 6_371_000;
-  const rad = Math.PI / 180;
-  const dLat = (bLat - aLat) * rad;
-  const dLon = (bLon - aLon) * rad;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * rad) * Math.cos(bLat * rad) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
-};
 const COMPASS = (from: LL, to: LL): number => {
   const dy = to.lat - from.lat;
   const dx = (to.lon - from.lon) * Math.cos((from.lat * Math.PI) / 180);
@@ -751,7 +745,7 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
   const abroad = abroadJ === null ? "" : `<p class="mwa__outside">${fillHtml(c.outside, {}, { junction: junctionHtml(lang, abroadJ) })}${link(abroadJ.lat, abroadJ.lon)}</p>`;
   const other = a.other === null ? "" : `<p class="mwa__other">${safe(fillCopy(c.other, { road: a.other.road, km: distanceText(lang, a.other.metres) }))} <a href="${safe(motorwayPath(lang, a.other.road))}">${safe(a.other.road)}</a></p>`;
   const twinJ = entryJ ?? nearJ;
-  const twin = twinJ === null ? "" : `<p class="mwa__twin">${fillHtml(c.twin, { km: distanceText(lang, metresBetween(twinJ.lat, twinJ.lon, a.at.lat, a.at.lon)), dir: c.compass[COMPASS({ lat: twinJ.lat, lon: twinJ.lon }, a.at)] ?? "" }, { junction: junctionHtml(lang, twinJ) })}</p>`;
+  const twin = twinJ === null ? "" : `<p class="mwa__twin">${fillHtml(c.twin, { km: distanceText(lang, metresBetween(twinJ, a.at)), dir: c.compass[COMPASS({ lat: twinJ.lat, lon: twinJ.lon }, a.at)] ?? "" }, { junction: junctionHtml(lang, twinJ) })}</p>`;
   const drawnMap = aroundMapSvg(lang, a, v);
   const credits = new Set<string>(drawnMap.sources);
   // the block names a warning by its kind, counts it in its lamp and says which jam lies in one: our summary in every language

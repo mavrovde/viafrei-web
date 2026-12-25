@@ -46,7 +46,7 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinDayOf, berlinWhen, contextOf, creditedFamilies, lacksSources, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead, readAt } from "./common.js";
+import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinWhen, contextOf, creditedFamilies, lacksSources, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead, readAt } from "./common.js";
 import { BLOCKS_COPY, closedOnce, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -57,7 +57,7 @@ import { energyPath } from "../site/energy.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { areaLoading, type ObjectArea } from "../lib/object-area.js";
 import { connectNoteLineHtml } from "../lib/connect-note.js";
-import { calendarDay, TAGS } from "../lib/dates.js";
+import { calendarDay, TAGS, berlinDayOf } from "../lib/dates.js";
 import { mapPart } from "./map-app.js";
 import { placePunctualityOf, punctualityCredits, punctualityLeadHtml, readPlacePunctuality, type PlacePunctuality } from "./place-punctuality.js";
 import { listFormat, numberFormat } from "../lib/intl-formats.js";
@@ -86,6 +86,8 @@ import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownM
 import { t } from "../i18n/index.js";
 import { showsOriginal } from "../i18n/original.js";
 import { arr, isObj, num, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
+import { metresBetween } from "../shared/geo.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
@@ -521,7 +523,6 @@ export function mergedRows(a: BlockRead | null, b: BlockRead | null): BlockRead 
 }
 
 type Row = Readonly<Record<string, unknown>>;
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 /** A row's map links (" · Karte" and the map-app slot) from its `location`; nothing when the answer gives the row no point. */
 const locationMap = (lang: Lang, v: unknown): string => (isObj(v) ? mapPart(lang, num(v["lat"]), num(v["lon"])) : "");
 
@@ -1239,12 +1240,6 @@ const pointAt = (x: Readonly<Record<string, unknown>>): Point | null => {
   return lat === null || lon === null ? null : { lat, lon };
 };
 
-/** Great-circle metres between two points: enough to say two car parks are one. */
-function metresBetween(a: Point, b: Point): number {
-  const rad = Math.PI / 180;
-  const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
-  return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
-}
 
 /**
  * OpenStreetMap's car parks around the point and the answer that credits them: the parking card's own read

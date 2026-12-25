@@ -11,6 +11,7 @@ import type { Lang } from "../site/pages.js";
 import { bodyOf } from "./fragment-route.js";
 import type { ApiCache } from "../api/cache.js";
 import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
+import { esc } from "@viafrei/design";
 
 /** The page's first block (`PAGE_FIRST_OPEN` … `PAGE_FIRST_CLOSE`, `motorway-first-html.ts`). */
 export const PAGE_FIRST_OPEN = '<div class="pagefirst" id="page-first">';
@@ -29,7 +30,6 @@ export function commuteCard(lang: Lang, road: string, page: string): string | nu
     .slice(i + PAGE_FIRST_OPEN.length, j)
     .replace(/href="#/gu, `href="${href}#`)
     .replace(/ id="[^"]*"/gu, "");
-  const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   return `<section class="commute" id="commute-card" aria-labelledby="commute-h"><h2 class="commute__h" id="commute-h">${esc(t(lang, "star.commute"))}: <a href="${href}" translate="no">${esc(road)}</a></h2><div class="pagefirst">${inner}</div></section>`;
 }
 

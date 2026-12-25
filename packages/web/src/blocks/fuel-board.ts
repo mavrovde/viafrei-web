@@ -32,7 +32,7 @@ import { CLARITY_STOP_CLASS } from "../analytics/clarity.js";
 import { HOME_COPY, tt, type TileKey } from "../home/copy.js";
 import { metaOf, type Attribution, type NowMeta } from "../home/germany-now.js";
 import { berlinClock, berlinMoment, duration } from "../home/tiles-render.js";
-import { TAGS } from "../lib/dates.js";
+import { TAGS, berlinDayOf } from "../lib/dates.js";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { SETTINGS } from "../lib/settings.js";
 import { datedCredit } from "../site/attribution-year.js";
@@ -279,11 +279,10 @@ function stationHtml(lang: Lang, w: Where, cls: string): string {
 }
 
 const clock = (d: Date): string => dateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
-const berlinDay = (d: Date): string => dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 
 /** A window's two ends: clock times on one Berlin day, else each with its date (the digest's `windowEnds`). */
 function windowEnds(lang: Lang, from: Date, to: Date, now: Date): { readonly from: string; readonly to: string } {
-  if (berlinDay(from) !== berlinDay(to)) return { from: berlinMoment(lang, from, now), to: berlinMoment(lang, to, now) };
+  if (berlinDayOf(from) !== berlinDayOf(to)) return { from: berlinMoment(lang, from, now), to: berlinMoment(lang, to, now) };
   return { from: clock(from), to: clock(to) };
 }
 

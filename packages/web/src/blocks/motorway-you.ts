@@ -16,9 +16,10 @@ import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { mapPart } from "./map-app.js";
-import { fillHtml, junctionHtml, junctionNumberedHtml, metresBetween, youLegendHtml, youMarkSvg, IP_AREA_KM, type Around, type AroundHow, type AroundJunction } from "./motorway-around.js";
+import { fillHtml, junctionHtml, junctionNumberedHtml, youLegendHtml, youMarkSvg, IP_AREA_KM, type Around, type AroundHow, type AroundJunction } from "./motorway-around.js";
 import { distanceText } from "./place-fuel.js";
 import { typedJunction } from "./junction-name.js";
+import { metresBetween } from "../shared/geo.js";
 
 type LL = { readonly lat: number; readonly lon: number };
 
@@ -60,7 +61,7 @@ const chainsOf = (line: readonly (readonly LL[])[]): readonly Chain[] =>
   line.map((run) => {
     let s = 0;
     return run.map((p, i) => {
-      if (i > 0) s += metresBetween(run[i - 1]!.lat, run[i - 1]!.lon, p.lat, p.lon);
+      if (i > 0) s += metresBetween(run[i - 1]!, p);
       return { lat: p.lat, lon: p.lon, s };
     });
   });
@@ -95,12 +96,12 @@ function spotOn(chains: readonly Chain[], p: LL): { readonly chain: number; read
  * when the rule leaves it out; across a gap in the line the straight line from the position, signed by the road order.
  */
 export function alongByRule(you: PageYou, p: LL): number | null {
-  if (metresBetween(you.at.lat, you.at.lon, p.lat, p.lon) > you.radiusM) return null;
+  if (metresBetween(you.at, p) > you.radiusM) return null;
   const chains = chainsOf(you.line);
   const me = spotOn(chains, you.anchor);
   const q = spotOn(chains, p);
   if (me === null || q === null) return null;
-  const d = q.chain === me.chain ? q.along - me.along : Math.sign(q.chain - me.chain) * metresBetween(you.anchor.lat, you.anchor.lon, p.lat, p.lon);
+  const d = q.chain === me.chain ? q.along - me.along : Math.sign(q.chain - me.chain) * metresBetween(you.anchor, p);
   return Math.abs(d) <= you.radiusM ? d : null;
 }
 

@@ -70,6 +70,7 @@ import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 import type { ExitVerdict } from "../lib/sitemap-api.js";
 import { showsOriginal } from "../i18n/original.js";
 import { anyText, arr, isObj } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 /** The around block's words the road page shares (the no-course note). */
 const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, { readonly noCourse: string; readonly stale: string }>>;
@@ -123,7 +124,6 @@ type MotorwayApiAnswer =
   | { readonly kind: "unavailable" }
   | { readonly kind: "not-found" };
 
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const LAMP_WORD = { red: "red", amber: "yellow", green: "green" } as const;
 const LAMP_CARD = { red: "attention", amber: "info", green: "clear" } as const;
 

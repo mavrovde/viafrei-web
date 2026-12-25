@@ -19,7 +19,7 @@
  * The image files are imported by the Astro page (hashed under /_a/) and handed in as `shots`, so this module stays
  * plain TypeScript and the unit test renders it directly.
  */
-import { esc } from "./answer-html.js";
+import { escQuoted as esc } from "../shared/html.js";
 import { t } from "../i18n/index.js";
 import { SHOTS_TAKEN, SHOT_META, isVerified, type ConnectClient, type ShotId } from "../site/connect-clients.js";
 import { htmlLangOf } from "../i18n/locales.js";

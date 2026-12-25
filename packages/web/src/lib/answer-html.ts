@@ -20,10 +20,9 @@ import { pathFor, type Lang } from "../site/pages.js";
 import { answerParts, answerState, answerTime, type AskEntry, type AskNote } from "./ask.js";
 import { connectNoteHtml } from "./connect-note.js";
 import { showsOriginal } from "../i18n/original.js";
+import { escQuoted as esc } from "../shared/html.js";
 
 
-const ESC: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-export const esc = (s: string): string => s.replace(/[&<>"']/gu, (c) => ESC[c] ?? c);
 
 /**
  * `CreditItem.astro`, as a string. `summarised`: the sentence is our summary of the source's values, so a source that

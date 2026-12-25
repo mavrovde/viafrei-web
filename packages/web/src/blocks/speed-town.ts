@@ -5,7 +5,7 @@
  * the card's own read and the speed card lists both. A row by street carries no distance and no map link.
  */
 import type { ApiCache } from "../api/cache.js";
-import { TAGS } from "../lib/dates.js";
+import { TAGS, berlinDayOf } from "../lib/dates.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
 import { withDeadline } from "../lib/fill.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -13,7 +13,7 @@ import type { Lang } from "../site/pages.js";
 import { apiLangFor } from "../api/client.js";
 import { esc } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
-import { berlinDayOf, blockReadOf, speedRowsOn, type BlockRead } from "./common.js";
+import { blockReadOf, speedRowsOn, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { isObj } from "../shared/json.js";
 

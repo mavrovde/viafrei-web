@@ -10,17 +10,17 @@ import { esc } from "@viafrei/design";
 import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
 import { numberFormat } from "../lib/intl-formats.js";
-import { calendarDay, TAGS } from "../lib/dates.js";
+import { calendarDay, TAGS, berlinDayOf } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
-import { berlinDayOf, contextOf, sourceNameOf, type BlockRead } from "./common.js";
+import { contextOf, sourceNameOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { lorryOfferHtml, lorryWhatHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
 import { mapPart } from "./map-app.js";
 import { showsOriginal } from "../i18n/original.js";
 import { isObj, num, objs, str, strs } from "../shared/json.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 
 /** The radius the API counts a network's restrictions and priority sections in (`groups`, `kinds`, `priority`: 5 km). */
 const LORRY_RADIUS_KM = 5;
@@ -33,15 +33,6 @@ const HEAVY = "heavy_transport";
 /** Hamburg's long-lorry roads, permitted since 2015 (prod's `lorry_hh_langlkw`). */
 const HH_LONG = "lorry_hh_langlkw";
 
-/** A template with HTML slots: the template escaped, the slots put in as given. */
-function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
-  const keys = Object.keys(slots);
-  let out: string = esc(fill(template, Object.fromEntries(keys.map((k, i) => [k, `\u0000${String(i)}\u0000`]))));
-  Object.values(slots).forEach((v, i) => {
-    out = out.replace(`\u0000${String(i)}\u0000`, () => v);
-  });
-  return out;
-}
 
 /** What the road card's lorry part gives the card: its block, and which families its blocks credit inside themselves. */
 export type PlaceLorry = {

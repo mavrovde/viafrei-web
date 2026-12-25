@@ -9,9 +9,9 @@
 import { esc } from "@viafrei/design";
 import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
-import { calendarDay, publicationText, TAGS } from "../lib/dates.js";
+import { calendarDay, publicationText, TAGS, berlinDayOf } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
-import { berlinDayOf, berlinWhen, instant, staleHtml, type BlockRead } from "./common.js";
+import { berlinWhen, instant, staleHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { mapPart } from "./map-app.js";
 import { creditsFor } from "./motorway-layers.js";
@@ -20,7 +20,6 @@ import { showsOriginal } from "../i18n/original.js";
 import { isObj, num, str } from "../shared/json.js";
 
 export type Obj = Readonly<Record<string, unknown>>;
-export const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 /** A catalogue's own word for a code of an answer: a code never reaches a name of `Object.prototype`. */
 export const wordOf = (words: object, code: string | null): string | null => (code !== null && Object.hasOwn(words, code) ? str((words as Obj)[code]) : null);
 /** Whether the answer credits the family: a row without its source's line is not shown. */

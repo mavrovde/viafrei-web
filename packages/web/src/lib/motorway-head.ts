@@ -16,6 +16,7 @@
  * generic lead. A value that is not plausibly ours — empty, over the bound,
  * not naming the road — is ignored rather than printed.
  */
+import { attributeOf } from "../shared/attributes.js";
 
 type MotorwayHead = {
   /** The fragment without the head attributes and without the intro. */
@@ -58,15 +59,7 @@ const INTRO = /^<p class="lead motorway__intro">((?:(?!<\/?p[\s>])[\s\S])*)<\/p>
 /** The note under the intro, exactly this class (an Ampel's or a panel's note carries a second one). */
 const NOTE = /^<p class="motorway__note">((?:(?!<\/?p[\s>])[\s\S])*)<\/p>/;
 
-/** The five entities `safe()` writes, undone (the layout escapes again when it prints the value). */
-export function unescapeAttr(s: string): string {
-  return s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e: string) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[e] ?? "");
-}
 
-function attr(attrs: string, name: string): string | null {
-  const m = new RegExp(` ${name}="([^"]*)"`).exec(attrs);
-  return m === null ? null : unescapeAttr(m[1] ?? "");
-}
 
 /**
  * Plausibly the digest's: non-empty after trimming, within the bound, naming the road (or, #1110, the junction the page
@@ -100,13 +93,13 @@ export function motorwayHeadOf(road: string, fragment: string, lang: string | nu
   const root = ROOT.exec(fragment);
   if (root === null) return { html: fragment, title: null, description: null, first: null, intro: null, note: null, robots: null, exit: null, canonical: null };
   const attrs = root[1] ?? "";
-  const name = exitNameOf(attr(attrs, "data-exit"));
-  const title = plausible(attr(attrs, "data-title"), road, HEAD_TITLE_LIMIT, name);
-  const description = plausible(attr(attrs, "data-description"), road, HEAD_DESCRIPTION_LIMIT);
-  const r = attr(attrs, "data-robots");
+  const name = exitNameOf(attributeOf(attrs, "data-exit"));
+  const title = plausible(attributeOf(attrs, "data-title"), road, HEAD_TITLE_LIMIT, name);
+  const description = plausible(attributeOf(attrs, "data-description"), road, HEAD_DESCRIPTION_LIMIT);
+  const r = attributeOf(attrs, "data-robots");
   const robots = r === "index, follow" || r === "noindex, follow" || r === "unknown" ? r : null;
-  const exit = name === null ? null : { name, lat: coord(attr(attrs, "data-exit-lat"), 47, 56), lon: coord(attr(attrs, "data-exit-lon"), 5, 16) };
-  const c = attr(attrs, "data-canonical");
+  const exit = name === null ? null : { name, lat: coord(attributeOf(attrs, "data-exit-lat"), 47, 56), lon: coord(attributeOf(attrs, "data-exit-lon"), 5, 16) };
+  const c = attributeOf(attrs, "data-canonical");
   const cm = c === null ? null : EXIT_PATH.exec(c);
   const canonical = c !== null && cm !== null && exit !== null && (lang === null || cm[1] === lang) ? (c as `/${string}`) : null;
   const kept = attrs.replace(/ data-(?:title|description|robots|exit|exit-lat|exit-lon|canonical)="[^"]*"/g, "");
@@ -142,7 +135,7 @@ export function motorwayIndexHeadOf(fragment: string): { readonly html: string; 
   const root = INDEX_ROOT.exec(fragment);
   if (root === null) return { html: fragment, description: null };
   const attrs = root[1] ?? "";
-  const v = attr(attrs, "data-description")?.trim() ?? null;
+  const v = attributeOf(attrs, "data-description")?.trim() ?? null;
   const description = v === null || v === "" || v.length > HEAD_DESCRIPTION_LIMIT || /[<>{}]|\bundefined\b|\bnull\b/.test(v) ? null : v;
   const kept = attrs.replace(/ data-description="[^"]*"/g, "");
   return { html: `<section class="motorways" id="motorway-index"${kept}>${fragment.slice(root[0].length)}`, description };

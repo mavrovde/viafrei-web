@@ -28,6 +28,7 @@ import { atOf, berlinWhenDay, contextOf, creditsOf, readBlock, sourcesFoot, type
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { addressText, fuelNoteHtml, priceText, rulingLinesOf } from "./place-fuel.js";
 import { isObj, num, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 const MOTORWAY_FUEL_API_PATH = "/v1/motorways/{road}/fuel-options" as const;
 /** Stations the layer shows, in the API's order (`WEB_MOTORWAY_FUEL_MAX`). */
@@ -37,7 +38,6 @@ const ROOT = `<div class="motorway-fuel">`;
 const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
 type Grade = (typeof GRADE_ORDER)[number];
 const isGrade = (g: unknown): g is Grade => typeof g === "string" && (GRADE_ORDER as readonly string[]).includes(g);
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 
 type MotorwayFuelStation = {
   readonly id: string;

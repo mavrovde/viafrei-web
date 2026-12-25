@@ -28,21 +28,12 @@ import { TAGS } from "../lib/dates.js";
 import { junctionNameHtml } from "./junction-name.js";
 import { showsOriginal } from "../i18n/original.js";
 import { isObj, nonBlank, num, objs } from "../shared/json.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 
 /** A row's text or number, or the word the card says where the answer leaves it out. */
 const strOr = (v: unknown, fallback: string): string => nonBlank(v) ?? fallback;
 const numOr = (v: unknown, fallback: number): number => num(v) ?? fallback;
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 
-/** A template with HTML slots: the template escaped, the slots put in as given. */
-function fillHtml(template: string, slots: Readonly<Record<string, string>>, vars: Readonly<Record<string, string | number>> = {}): string {
-  const keys = Object.keys(slots);
-  let out: string = esc(fill(template, { ...vars, ...Object.fromEntries(keys.map((k, i) => [k, `\u0000${String(i)}\u0000`])) }));
-  Object.values(slots).forEach((v, i) => {
-    out = out.replace(`\u0000${String(i)}\u0000`, () => v);
-  });
-  return out;
-}
 
 /** The events each direction of an exit lists (today's `EXIT_WAYS_LIST_MAX`); the rest link to "reported now". */
 const EXIT_WAYS_LIST_MAX = 3;

@@ -19,7 +19,7 @@ import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { filterCopy } from "./motorway-filter.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
-import { allNone, esc as escHtml } from "@viafrei/design";
+import { allNone, esc } from "@viafrei/design";
 
 export const PLACE_CARD_IDS = ["stations", "fuel", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts", "speed"] as const;
 export type PlaceCardId = (typeof PLACE_CARD_IDS)[number];
@@ -105,7 +105,6 @@ export function applyTopics(html: string, chosen: readonly PlaceCardId[] | null)
   return html.replace(/<article class="pcard([^"]*)" id="pcard-([a-z]+)"/g, (all, _cls: string, id: string) => (keep.has(id) ? all : `${all} hidden`));
 }
 
-const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The copy of the bar: #983's words for "Alle", "Keine", "merken" (`filterCopy`), the topics' own for the rest. */
 function topicCopy(lang: Lang): Readonly<Record<"legend" | "apply" | "all" | "none" | "allLabel" | "noneLabel" | "save" | "saved" | "forget" | "nothing" | "shown" | "attention" | "ampel", string>> {
@@ -146,7 +145,7 @@ export function topicBarHtml(lang: Lang, cards: readonly TopicCard[], chosen: re
     .join("");
   const hidden = cards.filter((x) => x.attention && !on.has(x.id));
   // #1158: "Alle · Keine" is the one shared control (`@viafrei/design` `allNone`), its links the no-script targets
-  const allOpt = { text: escHtml(c.all), label: escHtml(c.allLabel), hook: "tpf__all", href: path } as const;
+  const allOpt = { text: esc(c.all), label: esc(c.allLabel), hook: "tpf__all", href: path } as const;
   const alerts = hidden
     .map((x) => `<a class="chip tpf__alert" href="${esc(`${path}${topicsQuery([...(chosen ?? []), x.id].filter((v, i, a) => a.indexOf(v) === i))}`)}" data-topic="${x.id}">${esc(c.attention.replace("{topic}", () => x.title))}</a>`)
     .join(" ");
@@ -158,7 +157,7 @@ export function topicBarHtml(lang: Lang, cards: readonly TopicCard[], chosen: re
     `<details class="fold tpf__fold"><summary class="fold__summary">${esc(c.legend)} (${String(cards.length)})</summary>` +
     `<div class="tpf__opts">${boxes}</div></details>` +
     `<input type="hidden" name="f" value="1">` +
-    `<p class="tpf__acts">${allNone({ all: allOpt, none: { text: escHtml(c.none), label: escHtml(c.noneLabel), hook: "tpf__none", href: `${path}?f=1` } })} ` +
+    `<p class="tpf__acts">${allNone({ all: allOpt, none: { text: esc(c.none), label: esc(c.noneLabel), hook: "tpf__none", href: `${path}?f=1` } })} ` +
     `<noscript><button type="submit" class="btn btn--sm tpf__apply">${esc(c.apply)}</button></noscript> <button type="button" class="btn btn--sm tpf__save" hidden>${esc(c.save)}</button> ` +
     `<span class="motorway__note tpf__kept" hidden>${esc(c.saved)} <button type="button" class="placebar__forget tpf__forget">${esc(c.forget)}</button></span></p>` +
     `</fieldset>` +

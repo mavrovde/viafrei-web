@@ -14,10 +14,10 @@
  */
 import type { Lang } from "../site/pages.js";
 import { stateAddress, statePath } from "../site/states.js";
-import { unescapeAttr } from "./motorway-head.js";
 import type { ApiCache } from "../api/cache.js";
 import { readStateParts, readStateRoads, readStateRow, renderStateFragment, renderStateIndex, stateCodeOf, stateHeadAttrs } from "../blocks/state-page.js";
 import { LAND_KEYS } from "@viafrei/design";
+import { attributeOf, shownValue } from "../shared/attributes.js";
 
 export const STATE_HEAD_TITLE_LIMIT = 100;
 export const STATE_HEAD_DESCRIPTION_LIMIT = 240;
@@ -35,28 +35,18 @@ export type StateHead = {
   readonly lastmod: string | null;
 };
 
-function attr(attrs: string, name: string): string | null {
-  const m = new RegExp(` ${name}="([^"]*)"`).exec(attrs);
-  return m === null ? null : unescapeAttr(m[1] ?? "");
-}
 
-const clean = (v: string | null, limit: number, must: string | null): string | null => {
-  if (v === null) return null;
-  const t = v.trim();
-  if (t === "" || t.length > limit || /[<>{}]|\bundefined\b|\bnull\b/.test(t) || (must !== null && !t.includes(must))) return null;
-  return t;
-};
 
 /** The head off a Land page's fragment, and the fragment without it. `slug`: a fragment about another Land is not this page's. */
 export function stateHeadOf(fragment: string, slug: string): StateHead {
   const root = STATE_PAGE_SHAPE.exec(fragment);
   if (root === null) return { html: fragment, title: null, description: null, name: null, lastmod: null };
   const attrs = root[1] ?? "";
-  const mine = attr(attrs, "data-land") === slug;
-  const name = mine ? clean(attr(attrs, "data-land-name"), 60, null) : null;
-  const title = name === null ? null : clean(attr(attrs, "data-title"), STATE_HEAD_TITLE_LIMIT, name);
-  const description = name === null ? null : clean(attr(attrs, "data-description"), STATE_HEAD_DESCRIPTION_LIMIT, name);
-  const lm = attr(attrs, "data-lastmod");
+  const mine = attributeOf(attrs, "data-land") === slug;
+  const name = mine ? shownValue(attributeOf(attrs, "data-land-name"), 60, null) : null;
+  const title = name === null ? null : shownValue(attributeOf(attrs, "data-title"), STATE_HEAD_TITLE_LIMIT, name);
+  const description = name === null ? null : shownValue(attributeOf(attrs, "data-description"), STATE_HEAD_DESCRIPTION_LIMIT, name);
+  const lm = attributeOf(attrs, "data-lastmod");
   const lastmod = lm !== null && /^\d{4}-\d{2}-\d{2}$/.test(lm) ? lm : null;
   const kept = attrs.replace(/ data-(?:title|description|robots|land|land-name|lastmod)="[^"]*"/g, "");
   return { html: `<section class="statepage" id="statepage"${kept}>${fragment.slice(root[0].length)}`, title, description, name, lastmod };

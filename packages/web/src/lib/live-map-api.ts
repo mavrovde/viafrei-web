@@ -9,7 +9,7 @@ import type { ApiCache } from "../api/cache.js";
 import { HOME_LIVE_MAP_ID, kreiseLayerSvg, liveMapHtml, overlayPayload, railLayerSvg, readLiveMap, readOverlay } from "../blocks/live-map.js";
 import { contextOf, creditsOf, readBlock, type BlockRead } from "../blocks/common.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
-import { esc } from "./answer-html.js";
+import { escQuoted as esc } from "../shared/html.js";
 import { isLang } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { homeMapFold, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "./live-map.js";

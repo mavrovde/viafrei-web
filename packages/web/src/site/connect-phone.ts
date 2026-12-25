@@ -33,7 +33,7 @@
  * Names only, never a logo (nominative use), the same in every language; every sentence about them is translated.
  */
 import { t, type MessageKey } from "../i18n/index.js";
-import { esc } from "../lib/answer-html.js";
+import { escQuoted as esc } from "../shared/html.js";
 import { dayOf, shotHtml, type ShotFile } from "../lib/connect-blocks.js";
 import { MCP_ENDPOINT } from "./endpoints.js";
 import type { ClientGuide, ShotId } from "./connect-clients.js";

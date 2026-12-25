@@ -3,7 +3,7 @@
  * (the station "Münster Hbf", the Land "Bayern", "Frankfurt am Main"), each marked as a name a page does not translate,
  * as every name the answers carry is. The German page prints the question as it is.
  */
-import { esc } from "./answer-html.js";
+import { escQuoted as esc } from "../shared/html.js";
 import type { Lang } from "../site/pages.js";
 import { showsOriginal } from "../i18n/original.js";
 

@@ -38,11 +38,11 @@ import { chargingGapHtml } from "./motorway-charging-gap.js";
 import type { RoadJunction } from "./motorway-first.js";
 import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingViewOf, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { arr, isObj, nonBlank, num } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
 type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
 
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const pointOf = (v: unknown): { readonly lat: number; readonly lon: number } | null => (isObj(v) && num(v["lat"]) !== null && num(v["lon"]) !== null ? { lat: v["lat"] as number, lon: v["lon"] as number } : null);
 
 /** The most rows a list shows before the rest folds behind "Show all N": every list's first page (`WEB_FOLD_CARD_ROWS`). */

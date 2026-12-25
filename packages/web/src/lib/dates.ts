@@ -19,6 +19,9 @@ const ALL_TAGS = {
 } as const;
 export const TAGS: Readonly<Record<Lang, string>> = ALL_TAGS;
 
+/** An instant's Europe/Berlin calendar day, `YYYY-MM-DD`: never the UTC day. */
+export const berlinDayOf = (at: Date): string => dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+
 export function berlinTime(at: Date, lang: Lang): string {
   return dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false }).format(at);
 }

@@ -9,7 +9,6 @@
  * converts it; it is never written.
  */
 
-import { dateTimeFormat } from "../lib/intl-formats.js";
 import { codeUnitOrder } from "../lib/text-scan.js";
 
 type LastmodEntry = readonly [hash: string, date: string];
@@ -44,13 +43,6 @@ export function writeMap(m: LastmodMapV2): string {
 /** The map in `text`, either version. */
 export const readMap = (text: string): LastmodMapV2 => fromParsed(JSON.parse(text) as unknown);
 
-/** The Europe/Berlin calendar day of an instant, `YYYY-MM-DD` (#925: never the UTC day). */
-export function berlinDay(at: Date): string {
-  // #1072: the sitemap asks this per page new since the cut, on every render — one kept formatter, not one per call
-  const parts = dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(at);
-  const get = (t: string): string => parts.find((p) => p.type === t)!.value;
-  return `${get("year")}-${get("month")}-${get("day")}`;
-}
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** A real calendar day in `YYYY-MM-DD` (2026-02-30 is not one). */

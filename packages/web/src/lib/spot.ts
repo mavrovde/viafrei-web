@@ -25,7 +25,7 @@ import { motorwayPath, MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
 import { AGENT_CLASS_HEADER } from "./agent-class.js";
-import { esc } from "./answer-html.js";
+import { escQuoted as esc } from "../shared/html.js";
 import { bodyOf } from "./fragment-route.js";
 import { personAsks } from "./fuel-refresh.js";
 import { logFragmentFailure } from "./log.js";

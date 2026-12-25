@@ -6,7 +6,7 @@
 import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { isSearchQuery, SEARCH_MAX } from "../site/search.js";
-import { esc } from "./answer-html.js";
+import { escQuoted as esc } from "../shared/html.js";
 import { isKind, renderNone, renderResults, siteSearch, type Kind } from "./site-search.js";
 import { SEARCH_RESULTS_DEADLINE_MS, type ApiSearchOptions } from "../blocks/site-search.js";
 import { SETTINGS } from "./settings.js";

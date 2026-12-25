@@ -33,10 +33,7 @@
  */
 import { VG2500 } from "../generated/vg2500.js";
 import { SETTINGS } from "../lib/settings.js";
-
-/** The platform's `safe` without its mask: the five entities, every string (an empty one stays empty). */
-const ESCAPES: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-export const safe = (v: string | number): string => String(v).replace(/[&<>"']/gu, (c) => ESCAPES[c] ?? c);
+import { escQuoted as safe } from "../shared/html.js";
 
 /** Each context group's class → the register id whose line it needs (null: our own drawing, no source). */
 const MAP_CONTEXT_LAYERS = {

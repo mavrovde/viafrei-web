@@ -38,6 +38,7 @@ import { SETTINGS } from "../lib/settings.js";
 import { apiLangFor } from "../api/client.js";
 import { showsOriginal } from "../i18n/original.js";
 import { isObj, num, str } from "../shared/json.js";
+import { metresBetween } from "../shared/geo.js";
 
 const ROADS_PATH = "/v1/states/{state}/road-conditions" as const;
 /** A closure is "long" from one day of planned duration (the main app's `ANNOUNCE_MIN_S`). */
@@ -110,13 +111,6 @@ export function closuresOf(data: unknown): readonly Closure[] {
 const hasEnd = (until: Date | null): until is Date => until !== null && until.getUTCFullYear() < OPEN_ENDED_YEAR;
 
 const normText = (s: string | null): string => (s ?? "").toLowerCase().replace(/\s+/gu, " ").trim();
-function metresBetween(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
-  const rad = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * rad;
-  const dLon = (b.lon - a.lon) * rad;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
-  return 2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(h)));
-}
 /** The main app's `sameRoadEvent` for two closures (one band): the same road and start, and the same words or two publishers' copies a kilometre apart. */
 function sameEvent(a: Closure, b: Closure): boolean {
   if (a.road === null || a.road !== b.road) return false;

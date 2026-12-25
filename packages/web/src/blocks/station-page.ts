@@ -21,7 +21,7 @@ import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import type { StationFacts } from "../lib/station.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditedFamilies, creditsOf, mustShow, readBlock, sourcesFoot, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditedFamilies, creditsOf, mustShow, readBlock, sourcesFoot, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stationLiveLoading } from "../lib/station-live.js";
 import { freshHtml } from "./motorway-card.js";
@@ -44,10 +44,11 @@ import { distanceText } from "./place-fuel.js";
 import { motorwayPath, MOTORWAY_NUMBER } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { calendarDay } from "../lib/dates.js";
+import { calendarDay, berlinDayOf } from "../lib/dates.js";
 import { SETTINGS } from "../lib/settings.js";
 import { showsOriginal } from "../i18n/original.js";
 import { arr, int, isObj, num, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 
 /** The board's rows asked (`WEB_STATION_BOARD_ROWS`): the API's most, the hour's window whole, so its fold holds every row it counts. */
@@ -109,7 +110,6 @@ export const STATION_NEIGHBOURS = SETTINGS.stationNeighbours;
 /** The junctions near a station: those of the nearby read (15 km), at most twelve, a numbered motorway's only. */
 const STATION_JUNCTIONS = 12;
 
-const nameHtml = (s: string): string => `<span translate="no">${esc(s)}</span>`;
 
 export type AroundItem = { readonly kind: StationPoiKind; readonly name: string; readonly street: string | null; readonly houseNo: string | null; readonly metres: number; readonly lat: number | null; readonly lon: number | null; readonly family: string | null };
 /** The places of the nearby answer's needs within `STATION_AROUND_M`, by kind, nearest first, at most so many a kind. */

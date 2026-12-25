@@ -7,7 +7,7 @@
  * address a Land page links. Only ids that are road pages (`isRoadId`) are linked; a Land with none says so.
  */
 import { landNameOf } from "@viafrei/design";
-import { esc } from "./answer-html.js";
+import { escQuoted as esc } from "../shared/html.js";
 import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { ROAD_LAND_SLUGS, isRoadId, roadLabelOfId, roadPath } from "../site/roads.js";

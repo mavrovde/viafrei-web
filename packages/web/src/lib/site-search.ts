@@ -16,7 +16,7 @@ import { entriesFor } from "../news/entries.js";
 import { pageMeta } from "../site/meta.js";
 import { PAGES, pathFor, type Lang, type PageId } from "../site/pages.js";
 import { isSearchQuery, searchPath } from "../site/search.js";
-import { esc } from "./answer-html.js";
+import { escQuoted as esc } from "../shared/html.js";
 import { apiSiteSearch, nearestSpellings, RESULTS_PER_PAGE, SEARCH_RESULTS_DEADLINE_MS, SEARCH_SUGGEST_DEADLINE_MS, SUGGEST_PER_KIND, type ApiSearchOptions, type NearestSpellings } from "../blocks/site-search.js";
 import { contextOf, creditsOf } from "../blocks/common.js";
 
