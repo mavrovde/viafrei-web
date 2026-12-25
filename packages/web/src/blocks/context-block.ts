@@ -66,20 +66,28 @@ export function ageHtml(lang: Lang, instants: readonly unknown[], now: Date): st
   return at.length === 0 ? "" : noteHtml(fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: berlinWhen(lang, new Date(Math.min(...at)), now) }));
 }
 
-/** When WE last read an entry: `lastReadAt`; `publishedSeenAt`, all an older API sends, is a read of ours too, never a date of the publisher's. */
-const readOf = (x: Obj): Date | null => instant(x["lastReadAt"]) ?? instant(x["publishedSeenAt"]);
+/** A year that stands for "no date" where a source writes one: the first and the last its system knows. */
+const PLACEHOLDER_YEAR = /^(?:000[01]|9999)-/u;
+/** A day in the calendar (`YYYY-MM-DD`) that dates something; a placeholder dates nothing. */
+const realDay = (v: unknown): string | null => (typeof v === "string" && dayOf("de", v) !== null && !PLACEHOLDER_YEAR.test(v) ? v : null);
+/** The Berlin day of an instant; null where that is no real day. */
+function realDayOf(v: unknown): string | null {
+  const at = instant(v);
+  // a year before the first is written without its era, as if it were one of ours
+  return at === null || at.getUTCFullYear() < 1 ? null : realDay(berlinDayOf(at));
+}
+
+/** The day WE last read an entry: `lastReadAt`; `publishedSeenAt`, all an older API sends, is a read of ours too, never a date of the publisher's. */
+const readDay = (x: Obj): string | null => realDayOf(x["lastReadAt"]) ?? realDayOf(x["publishedSeenAt"]);
 
 /**
- * The publisher's own day of an entry in Berlin (`providerUpdatedAt`, else its `facts.data_of`), or null where it states
- * none: a placeholder (the years 1 and 9999) is no day, nor is one after the day we read the entry.
+ * The publisher's own day of an entry in Berlin, or null where it states none: `providerUpdatedAt`, else its
+ * `facts.data_of`. A placeholder is no day, nor is one after the day we read the entry: the next of the two is asked.
  */
 export function statedDay(x: Obj): string | null {
-  const at = instant(x["providerUpdatedAt"]);
-  const fact = isObj(x["facts"]) ? str(x["facts"]["data_of"]) : null;
-  const day = at === null ? fact : berlinDayOf(at);
-  if (day === null || dayOf("de", day) === null) return null;
-  const read = readOf(x);
-  return read !== null && day > berlinDayOf(read) ? null : day;
+  const read = readDay(x);
+  const days = [realDayOf(x["providerUpdatedAt"]), realDay(isObj(x["facts"]) ? x["facts"]["data_of"] : null)];
+  return days.find((day) => day !== null && (read === null || day <= read)) ?? null;
 }
 
 /**
@@ -87,8 +95,8 @@ export function statedDay(x: Obj): string | null {
  * words say. "" when none is stated.
  */
 function readText(lang: Lang, rows: readonly Obj[]): string {
-  const at = rows.flatMap((x) => readOf(x)?.getTime() ?? []);
-  return at.length === 0 ? "" : fill(BLOCKS_COPY[lang].place.city.readOn, { t: calendarDay(berlinDayOf(new Date(Math.min(...at))), lang) });
+  const days = rows.flatMap((x) => readDay(x) ?? []);
+  return days.length === 0 ? "" : fill(BLOCKS_COPY[lang].place.city.readOn, { t: calendarDay(days.reduce((a, b) => (b < a ? b : a)), lang) });
 }
 
 /** The dates of a list, each said for what it is. */

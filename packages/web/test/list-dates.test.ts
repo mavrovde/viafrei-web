@@ -51,6 +51,24 @@ describe("the dates of a list, and which date is whose", () => {
     expect(statedDay(row({ facts: { data_of: "2026-12-24" } }))).toBe("2026-12-24");
     expect(statedDay(row({ facts: { data_of: "2026-12-25" } }))).toBeNull();
   });
+  const PLACEHOLDERS = ["0001-01-01T00:00:00Z", "0000-06-01T00:00:00Z", "-002026-06-01T00:00:00Z", "9999-12-31T00:00:00Z", "9999-12-31T23:59:59Z", "+275760-09-13T00:00:00Z"];
+  it.each(PLACEHOLDERS)("%s states nothing, whether or not we know the day we read the entry", (at) => {
+    for (const read of [{ publishedSeenAt: null }, { lastReadAt: "2026-12-24T10:00:00Z" }]) {
+      expect(statedDay({ ...read, providerUpdatedAt: at })).toBeNull();
+      expect(statedDay({ ...read, facts: { data_of: at.slice(0, at.indexOf("T")) } })).toBeNull();
+      expect(statedDay({ ...read, providerUpdatedAt: at, facts: { data_of: "2024-04-29" } }), "the fact is asked next").toBe("2024-04-29");
+    }
+  });
+  it("an instant after the day we read the entry leaves the word to `facts.data_of`; a year beside a placeholder is one", () => {
+    expect(statedDay(row({ providerUpdatedAt: "2027-01-01T00:00:00Z", facts: { data_of: "2024-04-29" } }))).toBe("2024-04-29");
+    expect(statedDay({ facts: { data_of: "9998-12-31" } })).toBe("9998-12-31");
+    expect(statedDay({ facts: { data_of: 20240429 } })).toBeNull();
+  });
+  it.each(PLACEHOLDERS)("%s is no day we read an entry", (at) => {
+    expect(listDates("de", [{ lastReadAt: at, publishedSeenAt: at }]).line).toBe("");
+    expect(notes(listDates("de", [{ lastReadAt: at, publishedSeenAt: "2026-12-20T10:00:00Z", ...APRIL }]).line)).toEqual(["Stand laut Herausgeber: 29. April 2024 · Liste gelesen am 20. Dezember 2026"]);
+    expect(notes(listDates("de", [row({ lastReadAt: at, publishedSeenAt: at }), row({})]).line)).toEqual(["Liste gelesen am 24. Dezember 2026"]);
+  });
   it("nothing stated, nothing said", () => {
     for (const rows of [[], [{ publishedSeenAt: null }], [{ lastReadAt: "no time", providerUpdatedAt: "no time" }]]) expect(listDates("de", rows)).toMatchObject({ line: "" });
   });
