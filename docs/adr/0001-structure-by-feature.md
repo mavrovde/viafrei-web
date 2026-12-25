@@ -1,6 +1,6 @@
 # 1. Structure by feature
 
-Status: proposed, 25 December 2026 ([#335](https://github.com/mavrovde/viafrei-web/issues/335))
+Status: accepted, 25 December 2026 ([#335](https://github.com/mavrovde/viafrei-web/issues/335))
 
 ## Today
 
