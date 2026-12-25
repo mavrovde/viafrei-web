@@ -14,7 +14,7 @@
  */
 import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
-import { apiLangOf } from "../api/client.js";
+import { apiLangFor } from "../api/client.js";
 import { noteUsed } from "../site/source-used.js";
 
 export const NOW_PATH = "/v1/germany/now";
@@ -302,12 +302,11 @@ export function metaOf(meta: unknown): NowMeta | null {
 export type NowRead = { readonly now: GermanyNow; readonly heldMs: number };
 
 /**
- * Asks the cache for the answer. The words are the site's, so the API is asked in German on a German
- * page and in English on every other (the only languages the client sends; the codes do not change with it, and the
- * notes are then printed in German or English, as every other attribution line is). `null`: no answer to render.
+ * Asks the cache for the answer. The words are the site's, and the codes do not change with the
+ * language asked (`apiLangFor`); the notes are printed in German or English, as every other attribution line is. `null`: no answer to render.
  */
 export async function readNow(cache: ApiCache, lang: Lang, needs: readonly string[], o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<NowRead | null> {
-  const answer = await cache.get<unknown>(NOW_PATH, { needs: needs.join(",") }, { apiLang: apiLangOf(lang), ...o });
+  const answer = await cache.get<unknown>(NOW_PATH, { needs: needs.join(",") }, { apiLang: apiLangFor(NOW_PATH, lang), ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const now = asGermanyNow(answer.envelope);
   return now === null ? null : { now, heldMs: answer.ageMs };

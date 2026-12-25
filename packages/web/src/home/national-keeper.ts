@@ -5,18 +5,20 @@
  * waited on a full limiter for them and was refused).
  *
  * - The keeper pins its own keys in the site cache (`ApiCache.pin`): the home's three reads, each with the home's own
- *   query, per API language (de, en), and the fuel board's one key (`watchHeld`) — seven keys at most, never a motorway page's `/v1/motorways?road=…` or any
- *   other page's. The pinned entries are capped at their share of the budget (`PIN_SHARE_PERCENT`).
+ *   query, in the language each is asked in (`apiLangFor`: `/v1/germany/now` in the page's own, the two others in de or
+ *   en), and the fuel board's one key (`watchHeld`): 27 keys at most, never a motorway page's `/v1/motorways?road=…` or
+ *   any other page's. The pinned entries are capped at their share of the budget (`PIN_SHARE_PERCENT`).
  * - Every half of `KEEP_AHEAD_MS` it looks at each key, and asks the API only for a copy with `KEEP_AHEAD_MS` or less
  *   of its fresh time left (`CachedReadOptions.aheadMs`), in the page's own lane, through the cache's single flight.
  *   A copy is therefore asked again with at least half of `KEEP_AHEAD_MS` of its fresh time to spare, and never expires
  *   between looks; one with more left costs no call. While that ask runs, a visitor gets the held copy and waits on no
  *   permit.
  * - Steady state, defaults (fresh 30 s, ahead 10 s, a look every 5 s): each key is asked once its copy is 20–25 s old,
- *   2.4 to 3 calls a minute; 3 keys, so at most 9 calls a minute per API language, in the limiter's `first` lane.
+ *   2.4 to 3 calls a minute, in the limiter's `first` lane: at most 18 a minute for a German and an English home, 78
+ *   for homes in all 22 languages (18 with `WEB_API_OWN_LANGUAGE` at 0).
  * - Failure mode (the API down or refusing): while a key's copy is not fresh, the keeper asks it at most once per fresh
- *   time (`backoffMs`, default the default rule's 30 s), not at every look: at most 2 calls a minute per key, 6 per
- *   API language. (Before its copy expires, an ask that failed is made again at the next look: at most 2 more.)
+ *   time (`backoffMs`, default the default rule's 30 s), not at every look: at most 2 calls a minute per key.
+ *   (Before its copy expires, an ask that failed is made again at the next look: at most 2 more.)
  *
  * - The fuel page's national board (`/v1/fuel/board`, owner 2026-12-11; `watchHeld`) is held only as the API's answer
  *   says (`ANSWER_HELD`): for its max-age minus its Age, the one latest copy, the newest replacing the old. The keeper
@@ -27,11 +29,11 @@
  *
  * Freshness stays the API's: a failed ask leaves the copy as it was, so it goes stale and then to error by the cache's
  * rule (`DEFAULT_RULE.maxStaleMs`) when the API does not answer; nothing is made fresh that the API did not say. A
- * language no home was rendered in for `maxStaleMs` is no longer asked (its pins stay: seven keys at most).
+ * language no home was rendered in for `maxStaleMs` is no longer asked (its pins stay: 27 keys at most).
  */
 import { DEFAULT_RULE, type ApiCache } from "../api/cache.js";
 import type { ApiGetPath, ApiLang } from "../api/client.js";
-import { apiLangOf } from "../api/client.js";
+import { apiLangFor, apiLangOf } from "../api/client.js";
 import { outsideRequests } from "../lib/outside-requests.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
@@ -51,21 +53,23 @@ export type NationalKeeper = {
   readonly watchHeld: (path: ApiGetPath, timeoutMs: number) => void;
   /** One look: each kept key asked again when its copy is near its end (the timer's; tests call it). One at a time. */
   readonly tick: () => Promise<void>;
-  /** The API languages and needs kept now. */
+  /** The homes kept now, each by its reads. */
   readonly kept: () => readonly string[];
   /** The looks made so far (a tick while one runs joins it). */
   readonly rounds: () => number;
   readonly stop: () => void;
 };
 
-type Watched = { readonly apiLang: ApiLang; readonly needs: string; readonly timeoutMs: number; seenAt: number };
+type HomeRead = { readonly path: ApiGetPath; readonly params: never; readonly apiLang: ApiLang };
+type Watched = { readonly reads: readonly HomeRead[]; readonly timeoutMs: number; seenAt: number };
 
-/** The home's three reads of one API language, as `fetchTilesFromApi` reads them (the same keys). */
-const homeReads = (w: { readonly needs: string }): readonly { readonly path: ApiGetPath; readonly params: never }[] => [
-  { path: NATIONAL_PATH, params: undefined as never },
-  { path: NOW_PATH, params: { needs: w.needs } as never },
-  { path: MOTORWAYS_PATH, params: undefined as never },
+/** The home's three reads in the site language `lang`, as `fetchTilesFromApi` reads them (the same keys). */
+const homeReads = (lang: Lang, needs: string): readonly HomeRead[] => [
+  { path: NATIONAL_PATH, params: undefined as never, apiLang: apiLangOf(lang) },
+  { path: NOW_PATH, params: { needs } as never, apiLang: apiLangFor(NOW_PATH, lang) },
+  { path: MOTORWAYS_PATH, params: undefined as never, apiLang: apiLangOf(lang) },
 ];
+const keyOf = (r: HomeRead): string => `${r.apiLang}|${r.path}|${JSON.stringify(r.params ?? null)}`;
 
 /**
  * A keeper of `cache`'s national reads. `aheadMs` (default `KEEP_AHEAD_MS`) is how much fresh time a copy may have
@@ -100,8 +104,10 @@ export function createNationalKeeper(cache: ApiCache, o: { readonly aheadMs?: nu
       if (a.state === "fresh") failedAt.delete(k);
       else failedAt.set(k, asked);
     };
+    // languages that share a read (`en` for most of them) ask it once
+    const due = new Map([...watched.values()].flatMap((w) => w.reads.map((read) => [keyOf(read), { read, timeoutMs: w.timeoutMs }] as const)));
     await Promise.all([
-      ...[...watched.values()].flatMap((w) => homeReads(w).map((r) => ask(`${w.apiLang}|${r.path}|${JSON.stringify(r.params ?? null)}`, r.path, r.params, { apiLang: w.apiLang, timeoutMs: w.timeoutMs }))),
+      ...[...due].map(([k, { read, timeoutMs }]) => ask(k, read.path, read.params, { apiLang: read.apiLang, timeoutMs })),
       // a held-by-answer read only while a copy is held: no copy (a no-store answer) is the page's own read, as before
       ...[...held].filter(([p]) => cache.holds(p, undefined, {})).map(([p, h]) => ask(`held|${p}`, p, undefined as never, { timeoutMs: h.timeoutMs })),
     ]);
@@ -122,14 +128,13 @@ export function createNationalKeeper(cache: ApiCache, o: { readonly aheadMs?: nu
   };
   return {
     watch: (lang, needs, timeoutMs) => {
-      const apiLang = apiLangOf(lang);
-      const key = `${apiLang}|${needs.join(",")}`;
+      const reads = homeReads(lang, needs.join(","));
+      const key = reads.map(keyOf).join(" ");
       const had = watched.get(key);
       if (had !== undefined) had.seenAt = now();
       else {
-        const w: Watched = { apiLang, needs: needs.join(","), timeoutMs, seenAt: now() };
-        watched.set(key, w);
-        for (const r of homeReads(w)) cache.pin(r.path, r.params, { apiLang });
+        watched.set(key, { reads, timeoutMs, seenAt: now() });
+        for (const r of reads) cache.pin(r.path, r.params, { apiLang: r.apiLang });
       }
       startTimer();
     },

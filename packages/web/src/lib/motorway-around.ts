@@ -21,7 +21,7 @@ import { motorwayIpCell } from "../location/server.js";
 import { placeScopeOf } from "./place-scope.js";
 import { bodyOf } from "./fragment-route.js";
 import type { ApiCache } from "../api/cache.js";
-import { apiLangOf } from "../api/client.js";
+import { apiLangFor } from "../api/client.js";
 import { aroundJunctionsOf, aroundNoCourseHtml, aroundOf, renderMotorwayAround, type AroundHow } from "../blocks/motorway-around.js";
 import { readBlock, type BlockRead } from "../blocks/common.js";
 import { metaOf } from "../home/germany-now.js";
@@ -121,7 +121,7 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
   // how the position was found, as the visitor's page found it (only `ip` changes the answer: an area, not a point)
   const found = (HOWS.has(how) ? how : "manual") as AroundHow;
   const params = { road, at: at.startsWith("pt:") ? at.slice("pt:".length) : at, radius_m: radius.km * 1000, how: found, ...(choice?.query ?? {}) };
-  const res = await o.api.get<unknown>("/v1/motorways/{road}/around", params, { apiLang: apiLangOf(lang), timeoutMs: o.timeoutMs, visitor: true });
+  const res = await o.api.get<unknown>("/v1/motorways/{road}/around", params, { apiLang: apiLangFor("/v1/motorways/{road}/around", lang), timeoutMs: o.timeoutMs, visitor: true });
   if (res.state !== "fresh" && res.state !== "stale") return null;
   const data = res.envelope.data;
   const place = isObj(data) && isObj(data["place"]) ? data["place"] : {};

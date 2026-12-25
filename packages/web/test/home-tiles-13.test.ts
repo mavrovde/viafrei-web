@@ -312,12 +312,12 @@ describe("the read through the site cache", () => {
     return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
   };
 
-  it("asks the declared operation with declared parameters, German for German and English for every other page", async () => {
+  it("asks the declared operation with declared parameters, each page in its own language", async () => {
     const { m, cache } = cacheOf();
     const r = await readNow(cache, "tr", NOW_NEEDS);
     expect(r?.now.data.tiles?.reports?.outcome).toBe("ok");
     await readNow(cache, "de", NOW_NEEDS);
-    expect(m.calls.map((c) => c.url.href.replace(/needs=[^&]*/u, "needs=…"))).toEqual([`${API_BASE}/v1/germany/now?needs=…&lang=en`, `${API_BASE}/v1/germany/now?needs=…&lang=de`]);
+    expect(m.calls.map((c) => c.url.href.replace(/needs=[^&]*/u, "needs=…"))).toEqual([`${API_BASE}/v1/germany/now?needs=…&lang=tr`, `${API_BASE}/v1/germany/now?needs=…&lang=de`]);
   });
 
   it("reads nothing from an API that does not answer the operation (one before group 1: a 404)", async () => {
