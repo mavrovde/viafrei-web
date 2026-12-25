@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.26.0](https://github.com/mavrovde/viafrei-web/compare/v0.25.1...v0.26.0) (2026-12-25)
+
+
+### Added
+
+* say when we read a list, and no German connecting words on other languages' pages ([#329](https://github.com/mavrovde/viafrei-web/issues/329)) ([dff74ed](https://github.com/mavrovde/viafrei-web/commit/dff74ed5e4527aa1d790c47d31deeba7cdd98585))
+
+
+### Build and CI
+
+* the image is linux/amd64 only, and a release is tested once, on exactly its own tree ([#326](https://github.com/mavrovde/viafrei-web/issues/326)) ([f609d15](https://github.com/mavrovde/viafrei-web/commit/f609d15566a8e374a0f9ae5c3fce6e21d4aef3a9))
+
 ## [0.25.1](https://github.com/mavrovde/viafrei-web/compare/v0.25.0...v0.25.1) (2026-12-24)
 
 
