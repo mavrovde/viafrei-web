@@ -397,7 +397,9 @@ export type AcceptedScanEntry = {
   readonly evidence: string;
   /** The fingerprint (planPrint) of the statement's plan on production when the scan was measured. */
   readonly plan: string;
-  /** The mean ms per call a changed text of the statement may take and keep the scan accepted: twice the slowest measured, at least 1. */
+  /** The statement's mean ms per call on production when the scan was measured. */
+  readonly meanMs: number;
+  /** The mean ms per call a changed text of the statement may take and keep the scan accepted: twice `meanMs`, at least 1, never above the statement's lowest budget. */
   readonly maxMs: number;
   readonly basis?: string;
   readonly removedBy?: string;
@@ -409,35 +411,54 @@ export type AcceptedScansFixture = {
   readonly scans: readonly AcceptedScanEntry[];
 };
 
-/** What the read says of a statement the accepted scans name: the fingerprint of its plan and its mean ms per call, null without a call in the window. */
-export type SeenStatement = { readonly plan: string; readonly meanMs: number | null };
+/** What the read says of a statement the accepted scans name: the fingerprint of its plan (null without one) and its mean ms per call (null when the window holds none). */
+export type SeenStatement = { readonly plan: string | null; readonly meanMs: number | null };
 
 /**
- * A plan's fingerprint: its nodes in order, each its type and relation. The day partitions of one table are one node,
- * as they change every day; any other difference (a guard gone, another join) is another plan.
+ * A plan's fingerprint: its nodes in order, each its type and relation. Neighbouring reads of the same kind of one
+ * table's day partitions are one node, as the partitions change every day; every other node counts, a repeated one too.
+ *
+ * What it cannot see: the ops answer gives a node's type and relation and nothing else. Another index of the same
+ * table, another filter or guard, a branch that never ran and now does, or a table that has grown leave it as it was,
+ * and show only in the mean ms per call: that is why a changed text also needs a call in the window and a mean within
+ * `maxMs`. A change that costs less than that allows is not seen by either.
  */
 export function planPrint(plan: readonly { readonly type: string; readonly relation: string | null }[]): string {
-  const nodes = plan.map((n) => `${n.type} ${(n.relation ?? "-").replace(/_\d{8}$/u, "_day")}`);
-  return createHash("sha256").update(nodes.filter((n, i) => n !== nodes[i - 1]).join("\n")).digest("hex").slice(0, 16);
+  const nodes = plan.map((n) => {
+    const relation = n.relation ?? "-";
+    const table = relation.replace(/_\d{8}$/u, "");
+    // the "*" stands in no table name, so a partition is never taken for a table
+    return { day: table !== relation, text: `${n.type} ${table}${table === relation ? "" : "_*"}` };
+  });
+  const kept = nodes.filter((n, i) => !n.day || n.text !== nodes[i - 1]?.text);
+  return createHash("sha256").update(kept.map((n) => n.text).join("\n")).digest("hex").slice(0, 16);
 }
 
-/** Each statement of the ops answer as the accepted scans compare it. */
+/** Each statement of the ops answer as the accepted scans compare it; figures the database does not hold are none, and so is a plan it could not explain. */
 export const seenOf = (body: unknown): ReadonlyMap<string, SeenStatement> =>
-  new Map([...parseStatements(body).statements.values()].map((s) => [s.name, { plan: planPrint(s.plan), meanMs: s.calls === 0 ? null : s.execMs / s.calls }]));
+  new Map(
+    [...parseStatements(body).statements.values()].map((s) => [
+      s.name,
+      {
+        plan: s.explainError !== null || s.plan.length === 0 ? null : planPrint(s.plan),
+        meanMs: s.calls === 0 || !s.held || s.since === null ? null : s.execMs / s.calls,
+      },
+    ]),
+  );
 
 /** Why a scan measured on another text of its statement does not hold for the text the read reports, or null when it does. */
 function changedWhy(x: AcceptedScanEntry, seen: SeenStatement | undefined): string | null {
-  if (seen === undefined) return "the read gives no plan";
+  if (seen === undefined || seen.plan === null) return "the read gives no plan";
   if (seen.plan !== x.plan) return "its plan is another";
-  if (seen.meanMs !== null && seen.meanMs > x.maxMs) return `${seen.meanMs.toFixed(1)} ms per call is over the ${String(x.maxMs)} ms measured`;
-  return null;
+  if (seen.meanMs === null) return "no call in the window, cost unknown";
+  return seen.meanMs <= x.maxMs ? null : `${seen.meanMs.toFixed(1)} ms per call is over the ${String(x.maxMs)} ms it may take`;
 }
 
 /**
  * The budgets with the accepted scans as `$acceptedScans`, each bound to its statement's queryId. An API release that
  * changes a statement's text changes its queryId: its scan stays accepted, bound to the new queryId and naming the one
- * it was measured on (`measuredOn`), when production's plan of the new text is the plan measured and its mean ms per
- * call is within `maxMs`. Otherwise the entry stays on the old queryId, and the gate judges that one scan red
+ * it was measured on (`measuredOn`), when production's plan of the new text is the plan measured (planPrint, which says
+ * what it cannot see) and its mean ms per call in the window is within `maxMs`; without a call its cost is unknown. Otherwise the entry stays on the old queryId, and the gate judges that one scan red
  * ("measure the scan again") and everything else as ever. An entry whose statement the API no longer prepares, lists
  * or reports is left out. `notes` says each of these; none of them stops the run, or the gate would judge nothing.
  */
@@ -461,7 +482,7 @@ export function withAcceptedScans(
       notes.push(`${at}: measured on queryId ${x.queryId}, the read reports ${now}, and ${why}: measure it again`);
       return [{ ...x }];
     }
-    notes.push(`${at}: the text changed (queryId ${x.queryId} to ${now}), the plan is the one measured: still accepted`);
+    notes.push(`${at}: the text changed (queryId ${x.queryId} to ${now}), the plan is the one measured and the cost within ${String(x.maxMs)} ms: still accepted`);
     return [{ ...x, queryId: now, measuredOn: x.queryId }];
   });
   if (scans.length === 0) return budgets;

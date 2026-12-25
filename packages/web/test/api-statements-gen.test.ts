@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { BUDGETS_FILE, rulesOf } from "../scripts/api-plan-gate.js";
 import {
   FACTOR, FIXTURES, MAPPER_DIR, generate, FLOOR_MS, MIN_CALLS, NO_STATEMENTS, PLACE_CARDS, carryRead, collectInputs, deriveBudgets, withCaps, type Caps, placePageStatements, render, routesOf, trimRead,
-  backgroundBudget, resolveSuccessors, withAcceptedScans, planPrint, type AcceptedScansFixture, type SeenStatement, type Background, type Inputs, type Read, type Successors,
+  backgroundBudget, resolveSuccessors, withAcceptedScans, planPrint, seenOf, type AcceptedScansFixture, type SeenStatement, type Background, type Inputs, type Read, type Successors,
 } from "../scripts/api-statements-gen.js";
 
 const fixture = <T>(f: string): T => JSON.parse(readFileSync(join(FIXTURES, f), "utf8")) as T;
@@ -150,7 +150,7 @@ describe("the background class (the API lane's kept-read statements, 2026-12-17)
 
 describe("the accepted scans (the API lane's EXPLAIN ANALYZE, 2026-12-17), each bound to its statement's queryId", () => {
   const inputs: Inputs = { api: "v2.16.1", endpoints: { "/v1/x": { p95Ms: 800, statements: ["api_x"] } } };
-  const scan = { statement: "api_x", relation: "public.t", queryId: "-7", kind: "never-executed", why: "never executed", evidence: "never executed, 0.1 ms", plan: "p1", maxMs: 2 };
+  const scan = { statement: "api_x", relation: "public.t", queryId: "-7", kind: "never-executed", why: "never executed", evidence: "never executed, 0.1 ms", plan: "p1", meanMs: 1, maxMs: 2 };
   const a: AcceptedScansFixture = { measured: "2026-12-17", scans: [scan] };
   const r: Read = { ...read([["api_x", 1, 1]]), statements: [{ name: "api_x", queryId: "-7", calls: 1, execMs: 1 }] };
   it("are written as $acceptedScans with their queryIds, whatever the map's version", () => {
@@ -167,13 +167,16 @@ describe("the accepted scans (the API lane's EXPLAIN ANALYZE, 2026-12-17), each 
   };
   it("whose statement's text changed and whose plan did not: bound to the new queryId, naming the one it was measured on", () => {
     const kept = [{ ...scan, queryId: "-7", measuredOn: "8" }];
-    const note = "accepted scan api_x public.t: the text changed (queryId 8 to -7), the plan is the one measured: still accepted";
-    for (const meanMs of [null, 0, 2]) expect(carry(new Map([["api_x", { plan: "p1", meanMs }]])), String(meanMs)).toEqual({ scans: kept, notes: [note] });
+    const note = "accepted scan api_x public.t: the text changed (queryId 8 to -7), the plan is the one measured and the cost within 2 ms: still accepted";
+    for (const meanMs of [0, 2]) expect(carry(new Map([["api_x", { plan: "p1", meanMs }]])), String(meanMs)).toEqual({ scans: kept, notes: [note] });
   });
   it("whose plan or cost is another: left on the old queryId, which the gate judges red, and said", () => {
     const said = (why: string): unknown => ({ scans: old.scans, notes: [`accepted scan api_x public.t: measured on queryId 8, the read reports -7, and ${why}: measure it again`] });
     expect(carry(new Map([["api_x", { plan: "p2", meanMs: 1 }]]))).toEqual(said("its plan is another"));
-    expect(carry(new Map([["api_x", { plan: "p1", meanMs: 2.1 }]]))).toEqual(said("2.1 ms per call is over the 2 ms measured"));
+    expect(carry(new Map([["api_x", { plan: "p1", meanMs: 2.1 }]]))).toEqual(said("2.1 ms per call is over the 2 ms it may take"));
+    // a branch that never ran and now does leaves the plan as it was: without a call nobody knows what it costs
+    expect(carry(new Map([["api_x", { plan: "p1", meanMs: null }]]))).toEqual(said("no call in the window, cost unknown"));
+    expect(carry(new Map([["api_x", { plan: null, meanMs: 1 }]]))).toEqual(said("the read gives no plan"));
     expect(carry(new Map())).toEqual(said("the read gives no plan"));
   });
   it("of a statement no endpoint lists, or the read reports without a queryId: left out, and said", () => {
@@ -192,7 +195,25 @@ describe("the accepted scans (the API lane's EXPLAIN ANALYZE, 2026-12-17), each 
       [n("Append"), n("Index Scan", "public.e_20261225"), n("Result"), n("Seq Scan", "public.t")],
       [n("Append"), n("Index Scan", "public.e_20261225"), n("Seq Scan", "public.u")],
       [n("Index Scan", "public.e_20261225"), n("Append"), n("Seq Scan", "public.t")],
-    ]) expect(planPrint(other)).not.toBe(base);
+      // a repeated neighbour that is no day partition is one more read of the table
+      [n("Append"), n("Index Scan", "public.e_20261225"), n("Seq Scan", "public.t"), n("Seq Scan", "public.t")],
+      [n("Append"), n("Append"), n("Index Scan", "public.e_20261225"), n("Seq Scan", "public.t")],
+      // the table itself, or one named like it, is not its partitions
+      [n("Append"), n("Index Scan", "public.e"), n("Seq Scan", "public.t")],
+      [n("Append"), n("Index Scan", "public.e_day"), n("Seq Scan", "public.t")],
+      [n("Append"), n("Index Scan", "public.e_20261225"), n("Index Scan", "public.f_20261225"), n("Seq Scan", "public.t")],
+    ]) expect(planPrint(other), JSON.stringify(other)).not.toBe(base);
+  });
+  it("the read's plan and mean count only where the database holds them", () => {
+    const plan = [{ type: "Seq Scan", relation: "public.t" }];
+    const seen = (o: object): SeenStatement | undefined => {
+      const s = { name: "api_x", queryId: "1", since: "2026-12-25T04:19:48Z", held: true, calls: 2, plans: 0, planMs: 0, execMs: 5, rows: 1, sharedBlocksRead: 0, tempBlocksRead: 0, tempBlocksWritten: 0, plan, seqScans: [], explainError: null, ...o };
+      return seenOf({ data: { window: { seconds: 300, from: "2026-12-25T04:19:48Z", to: "2026-12-25T04:24:48Z" }, statements: [s] } }).get("api_x");
+    };
+    const print = planPrint(plan);
+    expect(seen({})).toEqual({ plan: print, meanMs: 2.5 });
+    for (const o of [{ calls: 0, execMs: 0 }, { held: false }, { since: null }]) expect(seen(o), JSON.stringify(o)).toEqual({ plan: print, meanMs: null });
+    for (const o of [{ explainError: "failed" }, { plan: [] }]) expect(seen(o), JSON.stringify(o)).toEqual({ plan: null, meanMs: 2.5 });
   });
   it("the fixture's scans each carry the queryId the committed read reports for their statement", () => {
     const f = fixture<AcceptedScansFixture>("accepted-scans.json");
@@ -201,7 +222,16 @@ describe("the accepted scans (the API lane's EXPLAIN ANALYZE, 2026-12-17), each 
     for (const x of f.scans) {
       expect(x.queryId, x.statement).toBe(ids.get(x.statement));
       expect(x.plan, x.statement).toMatch(/^[0-9a-f]{16}$/u);
-      expect(x.maxMs, x.statement).toBeGreaterThanOrEqual(1);
+    }
+  });
+  it("the fixture's maxMs is twice production's mean, at least 1, and never above the statement's lowest budget", () => {
+    const map = JSON.parse(readFileSync(BUDGETS_FILE, "utf8")) as Record<string, { statements?: Record<string, { execMsPerCall: number }> }>;
+    for (const x of fixture<AcceptedScansFixture>("accepted-scans.json").scans) {
+      const budgets = Object.values(map).flatMap((e) => e.statements?.[x.statement]?.execMsPerCall ?? []);
+      expect(budgets.length, x.statement).toBeGreaterThan(0);
+      expect(x.meanMs, x.statement).toBeGreaterThan(0);
+      expect(x.evidence, x.statement).toContain(`production's mean ${String(x.meanMs)} ms per call`);
+      expect(x.maxMs, x.statement).toBe(Math.min(Math.max(1, Math.ceil(2 * x.meanMs)), ...budgets));
     }
   });
 });
@@ -278,7 +308,7 @@ describe("the map refuses a name the API does not prepare", () => {
       "successor api_snap: the API does not prepare it",
     );
     const notes: string[] = [];
-    const gone = { statement: "api_x", relation: "public.t", queryId: "-7", kind: "never-executed", why: "w", evidence: "e", plan: "p", maxMs: 1 };
+    const gone = { statement: "api_x", relation: "public.t", queryId: "-7", kind: "never-executed", why: "w", evidence: "e", plan: "p", meanMs: 0.1, maxMs: 1 };
     expect(withAcceptedScans({}, { ...inputs, prepared: ["api_snap"] }, { measured: "m", scans: [gone] }, r, new Map(), notes)).toEqual({});
     expect(notes).toEqual(["accepted scan api_x public.t: left out, the API does not prepare api_x"]);
   });
@@ -500,7 +530,7 @@ describe("the run", () => {
       [join(FIXTURES, "background.json")]: JSON.stringify({ measured: "m", statements: {} }),
       [join(FIXTURES, "accepted-scans.json")]: JSON.stringify({
         measured: "m",
-        scans: [{ statement: "api_fuel", relation: "public.fuel_stations", queryId: "11", kind: "never-executed", why: "w", evidence: "e", plan: planPrint(plan), maxMs: 24 }],
+        scans: [{ statement: "api_fuel", relation: "public.fuel_stations", queryId: "11", kind: "never-executed", why: "w", evidence: "e", plan: planPrint(plan), meanMs: 7.2, maxMs: 15 }],
       }),
     };
     const written: Record<string, string> = {};
@@ -512,7 +542,7 @@ describe("the run", () => {
       endpoints: () => ["/v1/fuel"],
     });
     expect(out.code).toBe(0);
-    expect(out.out).toContain("\naccepted scan api_fuel public.fuel_stations: the text changed (queryId 11 to 12), the plan is the one measured: still accepted");
+    expect(out.out).toContain("\naccepted scan api_fuel public.fuel_stations: the text changed (queryId 11 to 12), the plan is the one measured and the cost within 15 ms: still accepted");
     const map = JSON.parse(written[BUDGETS_FILE]!) as { $acceptedScans: AcceptedScansFixture };
     expect(map.$acceptedScans.scans).toMatchObject([{ queryId: "12", measuredOn: "11" }]);
   });

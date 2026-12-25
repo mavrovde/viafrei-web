@@ -22,8 +22,8 @@
  *     and `removedBy`, the change that ends it). Each entry is bound to the statement's `queryId` it was measured
  *     on (PostgreSQL's fingerprint of the statement's parsed text, which the ops endpoint reports): an API release
  *     that leaves the statement's text alone keeps the acceptance. One that changes it changes the queryId: the
- *     generator binds the scan to the new one when production's plan is still the plan measured (`measuredOn` names
- *     the queryId it was measured on, and the report says so); otherwise the scan is red until it is measured again;
+ *     generator binds the scan to the new one when production's plan is still the plan measured and its cost in the
+ *     window is within what was measured (`measuredOn` names the queryId it was measured on, and the report says so); otherwise the scan is red until it is measured again;
  *  3. exec ms per call at or below the statement's budget in `api-statements.json`, judged only on a statement with
  *     at least PLAN_GATE_MIN_CALLS calls in the window (default `DEFAULT_MIN_CALLS`, the same floor the generator
  *     budgets from: a mean of fewer calls is noise, not a measure; owner 2026-12-21). A statement under it is
