@@ -132,7 +132,28 @@
       "responsible": "Felelős: {names}",
       "requester": "Kérelmező: {names}"
     },
-    "inGerman": "németül"
+    "inGerman": "németül",
+    "workFacts": {
+      "width": "megmaradó szélesség {n} m",
+      "weight": "legfeljebb {n} t",
+      "speed": "sebességkorlátozás {n} km/h",
+      "length": "hossza {n} m",
+      "between": "innen: {a}, eddig: {b}",
+      "at": "itt: {a}",
+      "hours": "munkaidő a forrás szerint: {text}",
+      "page": "{publisher}: oldal erről a munkáról",
+      "paths": {
+        "carriageway": "úttest lezárva",
+        "footway": "járda lezárva",
+        "cycleway": "kerékpárút lezárva"
+      },
+      "pathsToCome": {
+        "carriageway": "az úttestet le fogják zárni",
+        "footway": "a járdát le fogják zárni",
+        "cycleway": "a kerékpárutat le fogják zárni"
+      },
+      "unsaid": "Ahol nem szerepel szélesség vagy súly, ott semmit sem tettek közzé; korlátozás ettől még lehet."
+    }
   },
   "mw": {
     "page": {
@@ -215,7 +236,7 @@
         "jams": "Torlódások",
         "warnings": "Egyéb figyelmeztetések",
         "roadworks": "Útépítések",
-        "planned": "Tervezett lezárások",
+        "planned": "Tervezett lezárások és munkák",
         "crossings": "Csomópontok és kapcsolódó autópályák",
         "messages": "Rendőrség és tartományok",
         "bridges": "Hidak",
@@ -419,9 +440,9 @@
       "address": "cím keresése"
     },
     "planned": {
-      "head": "Tervezett teljes útlezárások, a következő {d} nap",
-      "intro": "Az Autobahn GmbH bejelentette, még nem kezdődtek el (állapot: {t}).",
-      "none": "Az Autobahn GmbH a következő {d} napra nem jelent be teljes útlezárást ezen az autópályán (állapot: {t}).",
+      "head": "Tervezett lezárások és útépítések, a következő {d} nap",
+      "intro": "A megnevezett források tervezettként jelentették (állapot: {t}).",
+      "none": "A következő {d} napra ezen az autópályán nem jelentettek tervezett lezárást vagy útépítést (állapot: {t}).",
       "noneStretch": "Az Autobahn GmbH a következő {d} napra nem jelent be teljes útlezárást ezen a szakaszon (állapot: {t}); a teljes autópályához törölje a kijelölést.",
       "from": "kezdete: {t}",
       "error": "A tervezett lezárások most nem olvashatók.",
@@ -1044,7 +1065,34 @@
       "occupiedN": "{n} foglalt",
       "unknownN": "{n} adat nélkül",
       "ended": "utoljára közzétéve: {d}, a forrás megszűnt",
-      "endedUndated": "a forrás megszűnt"
+      "endedUndated": "a forrás megszűnt",
+      "prices": {
+        "from": "{p}-tól",
+        "session": "indítási díj {p}",
+        "minute": "{p} percenként",
+        "included": "áfával",
+        "excluded": "áfa nélkül",
+        "taxUnknown": "(adó nincs megadva)",
+        "lastFrom": "{a} perctől",
+        "lastTo": "{b} percig",
+        "lastSpan": "{a} perctől {b} percig",
+        "atFrom": "a(z) {a}. perctől",
+        "atTo": "a(z) {b}. percig",
+        "atSpan": "a(z) {a}. perctől a(z) {b}. percig",
+        "afterEnd": "a töltés vége után {m}",
+        "afterStart": "a töltés kezdete után {m}",
+        "cap": "legfeljebb {p}",
+        "validFrom": "érvényes ettől: {t}",
+        "validUntil": "érvényes eddig: {t}",
+        "utc": "{h} UTC az üzemeltető szerint",
+        "operator": "az üzemeltető szavaival: {text}",
+        "plus": "továbbá {fees}",
+        "differ": "más töltőpontokon más díjak",
+        "stand": "ár dátuma: {t}",
+        "noStand": "az ár dátuma nincs megadva",
+        "points": "{points}: {prices}",
+        "further": "továbbá az üzemeltető egyéb díjai"
+      }
     },
     "parking": {
       "kind": {

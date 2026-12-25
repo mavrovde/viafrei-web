@@ -508,8 +508,8 @@ export function chargingSiteOf(v: Record<string, unknown>): Site | null {
   const seen = str(st?.["observedAt"]);
   const when = seen === null ? null : new Date(seen);
   const counts: readonly [PointState, number][] = st === null ? [] : [["available", num(st["free"]) ?? 0], ["occupied", num(st["occupied"]) ?? 0], ["out_of_order", num(st["outOfOrder"]) ?? 0], ["stale", num(st["stale"]) ?? 0]];
-  const published: Point[] = counts.flatMap(([state, n]) => Array.from({ length: n }, (): Point => ({ state, at: when, maxKw, plugs: [], published: true })));
-  const rest: Point[] = Array.from({ length: Math.max(0, total - published.length) }, (): Point => ({ state: "unknown", at: null, maxKw, plugs: [], published: st !== null }));
+  const published: Point[] = counts.flatMap(([state, n]) => Array.from({ length: n }, (): Point => ({ state, at: when, maxKw, plugs: [], published: true, prices: null })));
+  const rest: Point[] = Array.from({ length: Math.max(0, total - published.length) }, (): Point => ({ state: "unknown", at: null, maxKw, plugs: [], published: st !== null, prices: null }));
   const last = str(v["lastPublishedAt"]);
   return {
     id,

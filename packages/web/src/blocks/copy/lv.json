@@ -136,7 +136,28 @@
       "responsible": "Atbildīgais: {names}",
       "requester": "Pieprasītājs: {names}"
     },
-    "inGerman": "vāciski"
+    "inGerman": "vāciski",
+    "workFacts": {
+      "width": "atlikušais platums {n} m",
+      "weight": "ne vairāk kā {n} t",
+      "speed": "ātruma ierobežojums {n} km/h",
+      "length": "garums {n} m",
+      "between": "no {a} līdz {b}",
+      "at": "pie {a}",
+      "hours": "darbu laiks pēc avota datiem: {text}",
+      "page": "{publisher}: lapa par šiem darbiem",
+      "paths": {
+        "carriageway": "brauktuve slēgta",
+        "footway": "ietve slēgta",
+        "cycleway": "veloceliņš slēgts"
+      },
+      "pathsToCome": {
+        "carriageway": "brauktuve tiks slēgta",
+        "footway": "ietve tiks slēgta",
+        "cycleway": "veloceliņš tiks slēgts"
+      },
+      "unsaid": "Kur nav norādīts platums vai svars, nekas nav publicēts; ierobežojums tomēr var būt."
+    }
   },
   "mw": {
     "page": {
@@ -224,7 +245,7 @@
         "jams": "Sastrēgumi",
         "warnings": "Citi brīdinājumi",
         "roadworks": "Ceļa darbi",
-        "planned": "Plānotās slēgšanas",
+        "planned": "Plānotās slēgšanas un ceļa darbi",
         "crossings": "Mezgli un saistītie autobāņi",
         "messages": "Policijas un zemju ziņojumi",
         "bridges": "Tilti",
@@ -432,9 +453,9 @@
       "address": "meklēt adresi"
     },
     "planned": {
-      "head": "Plānotās pilnīgās slēgšanas, nākamās {d} dienas",
-      "intro": "Paziņojis Autobahn GmbH, vēl nav sākušās (dati uz: {t}).",
-      "none": "Autobahn GmbH nākamajām {d} dienām uz šī autobāna pilnīgu slēgšanu neizziņo (dati uz: {t}).",
+      "head": "Plānotās slēgšanas un ceļa darbi, nākamās {d} dienas",
+      "intro": "Norādītie avoti par tiem ziņo kā par plānotiem (dati uz: {t}).",
+      "none": "Nākamajām {d} dienām uz šī autobāna nav ziņots par plānotām slēgšanām vai ceļa darbiem (dati uz: {t}).",
       "noneStretch": "Autobahn GmbH nākamajām {d} dienām šajā posmā pilnīgu slēgšanu neizziņo (dati uz: {t}); lai redzētu visu autobānu, noņemiet izvēli.",
       "from": "no {t}",
       "error": "Plānotās slēgšanas pašlaik nevar nolasīt.",
@@ -1076,7 +1097,34 @@
       "occupiedN": "aizņemtas: {n}",
       "unknownN": "bez rādījuma: {n}",
       "ended": "pēdējoreiz publicēts {d}, avots pārtraukts",
-      "endedUndated": "avots pārtraukts"
+      "endedUndated": "avots pārtraukts",
+      "prices": {
+        "from": "no {p}",
+        "session": "sākuma maksa {p}",
+        "minute": "{p} minūtē",
+        "included": "ar PVN",
+        "excluded": "bez PVN",
+        "taxUnknown": "(nodoklis nav norādīts)",
+        "lastFrom": "no {a} min.",
+        "lastTo": "līdz {b} min.",
+        "lastSpan": "no {a} līdz {b} min.",
+        "atFrom": "no {a}. minūtes",
+        "atTo": "līdz {b}. minūtei",
+        "atSpan": "no {a}. līdz {b}. minūtei",
+        "afterEnd": "{m} pēc uzlādes beigām",
+        "afterStart": "{m} pēc uzlādes sākuma",
+        "cap": "ne vairāk kā {p}",
+        "validFrom": "spēkā no {t}",
+        "validUntil": "spēkā līdz {t}",
+        "utc": "{h} UTC pēc operatora datiem",
+        "operator": "operatora vārdiem: {text}",
+        "plus": "papildus {fees}",
+        "differ": "citos punktos citas maksas",
+        "stand": "cena uz {t}",
+        "noStand": "cenas datums nav norādīts",
+        "points": "{points}: {prices}",
+        "further": "un citas operatora maksas"
+      }
     },
     "parking": {
       "kind": {

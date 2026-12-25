@@ -132,7 +132,28 @@
       "responsible": "Responsable : {names}",
       "requester": "À la demande de : {names}"
     },
-    "inGerman": "en allemand"
+    "inGerman": "en allemand",
+    "workFacts": {
+      "width": "largeur restante {n} m",
+      "weight": "au plus {n} t",
+      "speed": "limitation à {n} km/h",
+      "length": "longueur {n} m",
+      "between": "de {a} à {b}",
+      "at": "à {a}",
+      "hours": "horaires des travaux selon la source : {text}",
+      "page": "{publisher} : page sur ces travaux",
+      "paths": {
+        "carriageway": "chaussée fermée",
+        "footway": "trottoir fermé",
+        "cycleway": "piste cyclable fermée"
+      },
+      "pathsToCome": {
+        "carriageway": "la chaussée sera fermée",
+        "footway": "le trottoir sera fermé",
+        "cycleway": "la piste cyclable sera fermée"
+      },
+      "unsaid": "Là où aucune largeur ou aucun poids n’est indiqué, rien n’est publié ; une limite peut tout de même exister."
+    }
   },
   "mw": {
     "page": {
@@ -215,7 +236,7 @@
         "jams": "Bouchons",
         "warnings": "Autres alertes",
         "roadworks": "Travaux",
-        "planned": "Fermetures prévues",
+        "planned": "Fermetures et travaux prévus",
         "crossings": "Échangeurs et autoroutes reliées",
         "messages": "Messages police et Länder",
         "bridges": "Ponts",
@@ -419,9 +440,9 @@
       "address": "rechercher l’adresse"
     },
     "planned": {
-      "head": "Fermetures totales prévues, {d} prochains jours",
-      "intro": "Annoncées par l’Autobahn GmbH, pas encore commencées (état : {t}).",
-      "none": "L’Autobahn GmbH n’annonce aucune fermeture totale sur cette autoroute pour les {d} prochains jours (état : {t}).",
+      "head": "Fermetures et travaux prévus, {d} prochains jours",
+      "intro": "Signalés comme prévus par les sources indiquées (état : {t}).",
+      "none": "Aucune fermeture ni aucuns travaux ne sont signalés comme prévus sur cette autoroute pour les {d} prochains jours (état : {t}).",
       "noneStretch": "L’Autobahn GmbH n’annonce aucune fermeture totale sur ce tronçon pour les {d} prochains jours (état : {t}) ; pour toute l’autoroute, effacez la sélection.",
       "from": "à partir de {t}",
       "error": "Les fermetures prévues ne peuvent pas être lues pour le moment.",
@@ -1045,7 +1066,34 @@
       "occupiedN": "occupées : {n}",
       "unknownN": "sans relevé : {n}",
       "ended": "dernière publication le {d}, source arrêtée",
-      "endedUndated": "source arrêtée"
+      "endedUndated": "source arrêtée",
+      "prices": {
+        "from": "à partir de {p}",
+        "session": "frais de démarrage {p}",
+        "minute": "{p} par minute",
+        "included": "TVA comprise",
+        "excluded": "hors TVA",
+        "taxUnknown": "(taxe non précisée)",
+        "lastFrom": "à partir de {a} minutes",
+        "lastTo": "jusqu’à {b} minutes",
+        "lastSpan": "de {a} à {b} minutes",
+        "atFrom": "à partir de la minute {a}",
+        "atTo": "jusqu’à la minute {b}",
+        "atSpan": "de la minute {a} à la minute {b}",
+        "afterEnd": "{m} après la fin de la charge",
+        "afterStart": "{m} après le début de la charge",
+        "cap": "au plus {p}",
+        "validFrom": "valable à partir du {t}",
+        "validUntil": "valable jusqu’au {t}",
+        "utc": "{h} UTC selon l’opérateur",
+        "operator": "selon les termes de l’opérateur : {text}",
+        "plus": "plus {fees}",
+        "differ": "d’autres frais aux autres points de charge",
+        "stand": "prix au {t}",
+        "noStand": "date du prix non précisée",
+        "points": "{points} : {prices}",
+        "further": "plus d’autres frais de l’opérateur"
+      }
     },
     "parking": {
       "kind": {

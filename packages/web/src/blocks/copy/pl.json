@@ -140,7 +140,28 @@
       "responsible": "Odpowiada: {names}",
       "requester": "Wnioskodawca: {names}"
     },
-    "inGerman": "po niemiecku"
+    "inGerman": "po niemiecku",
+    "workFacts": {
+      "width": "pozostała szerokość {n} m",
+      "weight": "najwyżej {n} t",
+      "speed": "ograniczenie do {n} km/h",
+      "length": "długość {n} m",
+      "between": "od {a} do {b}",
+      "at": "przy {a}",
+      "hours": "godziny robót według źródła: {text}",
+      "page": "{publisher}: strona o tych robotach",
+      "paths": {
+        "carriageway": "jezdnia zamknięta",
+        "footway": "chodnik zamknięty",
+        "cycleway": "droga rowerowa zamknięta"
+      },
+      "pathsToCome": {
+        "carriageway": "jezdnia zostanie zamknięta",
+        "footway": "chodnik zostanie zamknięty",
+        "cycleway": "droga rowerowa zostanie zamknięta"
+      },
+      "unsaid": "Gdzie nie podano szerokości lub masy, nic nie opublikowano; ograniczenie mimo to może istnieć."
+    }
   },
   "mw": {
     "page": {
@@ -233,7 +254,7 @@
         "jams": "Korki",
         "warnings": "Inne ostrzeżenia",
         "roadworks": "Roboty drogowe",
-        "planned": "Planowane zamknięcia",
+        "planned": "Planowane zamknięcia i roboty",
         "crossings": "Węzły i połączone autostrady",
         "messages": "Komunikaty policji i krajów",
         "bridges": "Mosty",
@@ -445,9 +466,9 @@
       "address": "szukaj adresu"
     },
     "planned": {
-      "head": "Planowane całkowite zamknięcia, najbliższe {d} dni",
-      "intro": "Zapowiedziane przez Autobahn GmbH, jeszcze nierozpoczęte (stan {t}).",
-      "none": "Autobahn GmbH nie zapowiada na tej autostradzie żadnego całkowitego zamknięcia w ciągu najbliższych {d} dni (stan {t}).",
+      "head": "Planowane zamknięcia i roboty drogowe, najbliższe {d} dni",
+      "intro": "Zgłoszone jako planowane przez podane źródła (stan {t}).",
+      "none": "Na najbliższe {d} dni nie zgłoszono na tej autostradzie planowanych zamknięć ani robót (stan {t}).",
       "noneStretch": "Na tym odcinku Autobahn GmbH nie zapowiada całkowitego zamknięcia w ciągu najbliższych {d} dni (stan {t}); dla całej autostrady usuń wybór.",
       "from": "od {t}",
       "error": "Planowane zamknięcia są chwilowo nieczytelne.",
@@ -1108,7 +1129,34 @@
       "occupiedN": "zajęte: {n}",
       "unknownN": "bez odczytu: {n}",
       "ended": "ostatnia publikacja {d}, źródło wycofane",
-      "endedUndated": "źródło wycofane"
+      "endedUndated": "źródło wycofane",
+      "prices": {
+        "from": "od {p}",
+        "session": "opłata startowa {p}",
+        "minute": "{p} za minutę",
+        "included": "z VAT",
+        "excluded": "plus VAT",
+        "taxUnknown": "(podatku nie podano)",
+        "lastFrom": "od {a} minut",
+        "lastTo": "do {b} minut",
+        "lastSpan": "od {a} do {b} minut",
+        "atFrom": "od {a}. minuty",
+        "atTo": "do {b}. minuty",
+        "atSpan": "od {a}. do {b}. minuty",
+        "afterEnd": "{m} po zakończeniu ładowania",
+        "afterStart": "{m} po rozpoczęciu ładowania",
+        "cap": "najwyżej {p}",
+        "validFrom": "obowiązuje od {t}",
+        "validUntil": "obowiązuje do {t}",
+        "utc": "{h} UTC według operatora",
+        "operator": "słowami operatora: {text}",
+        "plus": "do tego {fees}",
+        "differ": "na innych punktach inne opłaty",
+        "stand": "cena na {t}",
+        "noStand": "daty ceny nie podano",
+        "points": "{points}: {prices}",
+        "further": "oraz dalsze opłaty operatora"
+      }
     },
     "parking": {
       "kind": {

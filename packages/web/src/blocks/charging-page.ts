@@ -43,6 +43,7 @@ import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
 import { noteLocationAsked } from "../lib/page-timing.js";
 import type { PlaceCardReads } from "./place-cards.js";
+import { pricesLine, pricesOf, type Prices } from "./charging-prices.js";
 
 export const CHARGING_SITE_PATH = "/v1/charging-options/{chargingId}" as const;
 export const CHARGING_NEAR_PATH = "/v1/charging-options" as const;
@@ -158,7 +159,7 @@ export function placeHeading(town: string | null, street: string | null): string
 
 /** A point's state as the page judges it: free only for a current `available`; reserved is taken; anything else unknown. */
 export type PointState = "available" | "occupied" | "out_of_order" | "stale" | "unknown";
-export type Point = { readonly state: PointState; readonly at: Date | null; readonly maxKw: number | null; readonly plugs: readonly Connector[]; readonly published: boolean };
+export type Point = { readonly state: PointState; readonly at: Date | null; readonly maxKw: number | null; readonly plugs: readonly Connector[]; readonly published: boolean; /** `ChargePoint.prices`: null where the operator publishes none. */ readonly prices: Prices | null };
 export type Tally = { readonly available: number; readonly occupied: number; readonly out_of_order: number; readonly stale: number; readonly unknown: number };
 
 export type Site = {
@@ -227,7 +228,7 @@ export function siteOf(data: unknown): Site | null {
     const av = isObj(p["availability"]) ? p["availability"] : null;
     const at = av === null ? null : str(av["observedAt"]);
     const types = arr(p["connectors"]).flatMap((c) => (isObj(c) && typeof c["type"] === "string" ? [c["type"]] : []));
-    return { state: stateOf(av?.["state"]), at: at === null || Number.isNaN(Date.parse(at)) ? null : new Date(at), maxKw: num(p["maxPowerKw"]), plugs: connectorsOf(types), published: av !== null };
+    return { state: stateOf(av?.["state"]), at: at === null || Number.isNaN(Date.parse(at)) ? null : new Date(at), maxKw: num(p["maxPowerKw"]), plugs: connectorsOf(types), published: av !== null, prices: pricesOf(p["prices"], p["furtherFee"]) };
   });
   return { id, slug: str(data["slug"]), name: str(data["name"]), operator: str(data["operator"]), lat: num(loc["lat"]), lon: num(loc["lon"]), street: str(a["street"]), number: str(a["number"]), postcode: str(a["postcode"]), city: str(a["city"]), points, family, bay: bayOf(data["bay"]), ended: endedOf(data["sourceEnded"]), published: str(data["sourceVersion"]) };
 }
@@ -373,6 +374,8 @@ function dotsHtml(t: Tally): string {
  *  1. the operator as a text badge, the site's own name where it is not the operator's, the address, then `where`
  *     (the card's distance and map link, the page's map link); the badge and name link the site's page (`page`);
  *  2. the highest power with its class chip, the points, a chip per plug the source publishes;
+ *     then what it costs, when published (`pricesLine`): all prices of one point, on the site's own page (`prices` "all")
+ *     every different one;
  *  3. the live state: the dots and the availability words where a feed states any point's (a register row states
  *     none, and says nothing here), or an ended source's line in their place;
  *  4. only when present: the bay beside the charger and the register marker with the register's own date;
@@ -380,10 +383,10 @@ function dotsHtml(t: Tally): string {
  *     status and its time (`Site.published`). It names no publisher (a collected feed's is not the operator): the
  *     credit line does. A register row's date stands with its marker.
  */
-export function chargingBlockHtml(lang: Lang, s: Site, now: Date, where: string, page: string | null = null): string {
+export function chargingBlockHtml(lang: Lang, s: Site, now: Date, where: string, page: string | null = null, prices: "one" | "all" = "one"): string {
   const extra = [...(s.bay === null ? [] : [chargerBayHtml(lang, s.bay, now)]), ...(s.family === REGISTER_FAMILY ? [registerHtml(lang, s)] : [])];
   const extraLine = extra.length === 0 ? "" : `<div class="evst__extra">${extra.join(" · ")}</div>`;
-  return `${chargingHead(s, where, page)}${chargingPowerLine(lang, s)}${chargingLive(lang, s, now)}${extraLine}${siteDataLine(lang, s)}`;
+  return `${chargingHead(s, where, page)}${chargingPowerLine(lang, s)}${pricesLine(lang, s.points, prices === "all", now)}${chargingLive(lang, s, now)}${extraLine}${siteDataLine(lang, s)}`;
 }
 
 /** The register marker, with the day of the register the row was read from, when stated. */
@@ -547,7 +550,7 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
     `<section class="energypage energypage--charging" id="energypage"${attrs}>` +
     chargingFirst(lang, s, t, now) +
     pointsTable(lang, s, now) +
-    `<div class="energypage__site">${chargingBlockHtml(lang, s, now, mapLinkOf(lang, s))}</div>` +
+    `<div class="energypage__site">${chargingBlockHtml(lang, s, now, mapLinkOf(lang, s), null, "all")}</div>` +
     nearList +
     `<p class="energypage__lead">${esc(e.chargingLead)}</p>` +
     `<ul class="energypage__facts">${facts.join("")}</ul>` +

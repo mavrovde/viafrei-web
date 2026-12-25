@@ -132,7 +132,28 @@
       "responsible": "Ansvarlig: {names}",
       "requester": "Efter anmodning fra: {names}"
     },
-    "inGerman": "på tysk"
+    "inGerman": "på tysk",
+    "workFacts": {
+      "width": "resterende bredde {n} m",
+      "weight": "højst {n} t",
+      "speed": "hastighedsgrænse {n} km/t",
+      "length": "{n} m lang",
+      "between": "fra {a} til {b}",
+      "at": "ved {a}",
+      "hours": "arbejdstider ifølge kilden: {text}",
+      "page": "{publisher}: side om dette vejarbejde",
+      "paths": {
+        "carriageway": "kørebane spærret",
+        "footway": "fortov spærret",
+        "cycleway": "cykelsti spærret"
+      },
+      "pathsToCome": {
+        "carriageway": "kørebanen vil blive spærret",
+        "footway": "fortovet vil blive spærret",
+        "cycleway": "cykelstien vil blive spærret"
+      },
+      "unsaid": "Hvor der ikke står en bredde eller en vægt, er intet offentliggjort; der kan alligevel være en grænse."
+    }
   },
   "mw": {
     "page": {
@@ -215,7 +236,7 @@
         "jams": "Køer",
         "warnings": "Andre advarsler",
         "roadworks": "Vejarbejder",
-        "planned": "Planlagte spærringer",
+        "planned": "Planlagte spærringer og vejarbejder",
         "crossings": "Motorvejskryds og forbundne motorveje",
         "messages": "Politi- og delstatsmeldinger",
         "bridges": "Broer",
@@ -419,9 +440,9 @@
       "address": "søg adressen"
     },
     "planned": {
-      "head": "Planlagte totalspærringer, de næste {d} dage",
-      "intro": "Varslet af Autobahn GmbH, endnu ikke begyndt (pr. {t}).",
-      "none": "Autobahn GmbH varsler ingen totalspærring på denne motorvej de næste {d} dage (pr. {t}).",
+      "head": "Planlagte spærringer og vejarbejder, de næste {d} dage",
+      "intro": "Meldt som planlagte af de nævnte kilder (pr. {t}).",
+      "none": "Der er ikke meldt planlagte spærringer eller vejarbejder på denne motorvej de næste {d} dage (pr. {t}).",
       "noneStretch": "Autobahn GmbH varsler ingen totalspærring på denne strækning de næste {d} dage (pr. {t}); for hele motorvejen skal du fjerne markeringen.",
       "from": "fra {t}",
       "error": "De planlagte spærringer kan ikke læses lige nu.",
@@ -1044,7 +1065,34 @@
       "occupiedN": "optaget: {n}",
       "unknownN": "uden melding: {n}",
       "ended": "senest offentliggjort {d}, kilden er ophørt",
-      "endedUndated": "kilden er ophørt"
+      "endedUndated": "kilden er ophørt",
+      "prices": {
+        "from": "fra {p}",
+        "session": "startgebyr {p}",
+        "minute": "{p} pr. minut",
+        "included": "inkl. moms",
+        "excluded": "ekskl. moms",
+        "taxUnknown": "(moms ikke oplyst)",
+        "lastFrom": "fra {a} minutter",
+        "lastTo": "indtil {b} minutter",
+        "lastSpan": "fra {a} til {b} minutter",
+        "atFrom": "fra minut {a}",
+        "atTo": "til minut {b}",
+        "atSpan": "fra minut {a} til minut {b}",
+        "afterEnd": "{m} efter endt opladning",
+        "afterStart": "{m} efter opladningens start",
+        "cap": "højst {p}",
+        "validFrom": "gælder fra {t}",
+        "validUntil": "gælder til {t}",
+        "utc": "{h} UTC ifølge operatøren",
+        "operator": "med operatørens ord: {text}",
+        "plus": "dertil {fees}",
+        "differ": "andre gebyrer ved andre ladepunkter",
+        "stand": "pris pr. {t}",
+        "noStand": "prisens dato ikke oplyst",
+        "points": "{points}: {prices}",
+        "further": "plus yderligere gebyrer fra operatøren"
+      }
     },
     "parking": {
       "kind": {

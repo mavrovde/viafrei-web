@@ -1,30 +1,27 @@
 {
   "window": {
-    "seconds": 300,
-    "from": "2026-12-25T04:19:48.144874178Z",
-    "to": "2026-12-25T04:24:48.287171433Z"
+    "seconds": 310,
+    "from": "2026-12-25T10:15:13.269942135Z",
+    "to": "2026-12-25T10:20:23.296050989Z"
   },
   "statements": [
     {
       "name": "api_address_exact",
-      "queryId": "7526032284536393108",
+      "queryId": "-4639939262536256264",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "execMs": 0
     },
     {
       "name": "api_address_nearest_door",
-      "queryId": "6948206928726418172",
+      "queryId": "-2859877697412511610",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "execMs": 0
     },
     {
       "name": "api_address_objects",
-      "queryId": "-1721511744632841138",
+      "queryId": "-4108110057353303868",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "execMs": 0
     },
     {
       "name": "api_affected_alerts",
@@ -77,10 +74,9 @@
     },
     {
       "name": "api_area_messages",
-      "queryId": "7591035536924657632",
-      "calls": 2575,
-      "execMs": 44968.583374999835,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "queryId": "-5803468488863285423",
+      "calls": 2347,
+      "execMs": 47988.30501299957
     },
     {
       "name": "api_area_punctuality_snapshot",
@@ -91,9 +87,9 @@
     },
     {
       "name": "api_area_situations",
-      "queryId": "-5672794266814959157",
-      "calls": 2435,
-      "execMs": 101773.85682000383
+      "queryId": "8221297492826683050",
+      "calls": 2348,
+      "execMs": 106256.19764400048
     },
     {
       "name": "api_area_trips",
@@ -216,9 +212,9 @@
     },
     {
       "name": "api_charging_corridor",
-      "queryId": "-165601887626798033",
-      "calls": 187,
-      "execMs": 22206.779890000238
+      "queryId": "-8195907579734669392",
+      "calls": 151,
+      "execMs": 25297.45769399999
     },
     {
       "name": "api_charging_feed_register",
@@ -243,15 +239,15 @@
     },
     {
       "name": "api_charging_near",
-      "queryId": "4757528460602938097",
-      "calls": 4215,
-      "execMs": 62306.3009280049
+      "queryId": "2120927320768283585",
+      "calls": 4187,
+      "execMs": 68194.25349200016
     },
     {
       "name": "api_charging_places_near",
-      "queryId": "-4266158696655520123",
-      "calls": 46,
-      "execMs": 1609.1780119999967
+      "queryId": "-6537059074218431584",
+      "calls": 45,
+      "execMs": 958.3691669999992
     },
     {
       "name": "api_charging_register_address",
@@ -325,10 +321,9 @@
     },
     {
       "name": "api_coverage_addresses",
-      "queryId": "-2195656098516242165",
+      "queryId": "-4429261592025997896",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "execMs": 0
     },
     {
       "name": "api_coverage_kinds",
@@ -360,10 +355,9 @@
     },
     {
       "name": "api_crossing_lamp_messages",
-      "queryId": "-3533584200539421099",
-      "calls": 1710,
-      "execMs": 58661.734687999844,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "queryId": "7692750172668019377",
+      "calls": 1468,
+      "execMs": 62857.63239899755
     },
     {
       "name": "api_crossing_lamp_warnings",
@@ -397,13 +391,15 @@
       "name": "api_feeding_holdings",
       "queryId": "798226849241747433",
       "calls": 1,
-      "execMs": 5.065819000000005
+      "execMs": 5.065819000000005,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_freshness_versions",
       "queryId": "-5261135556231065741",
       "calls": 285,
-      "execMs": 11269.484019000316
+      "execMs": 11269.484019000316,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_fuel_board",
@@ -582,17 +578,21 @@
     },
     {
       "name": "api_location_abroad_family",
-      "queryId": "-2475031051393117003",
+      "queryId": "-8580329913964560917",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_location_address",
-      "queryId": "1495667654632553808",
-      "calls": 23617,
-      "execMs": 77761.7,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "6110727319504722885",
+      "calls": 2839,
+      "execMs": 12644.16623899959
+    },
+    {
+      "name": "api_location_address_source",
+      "queryId": "-1716232711416120942",
+      "calls": 0,
+      "execMs": 0
     },
     {
       "name": "api_location_border_gemeinde",
@@ -610,24 +610,21 @@
     },
     {
       "name": "api_location_land_area",
-      "queryId": "-2346705458610752803",
-      "calls": 23615,
-      "execMs": 34530.3,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "-7386788179437138997",
+      "calls": 2427,
+      "execMs": 4758.106045000153
     },
     {
       "name": "api_location_place",
-      "queryId": "34555948850865660",
-      "calls": 8809,
-      "execMs": 37609.304172002245,
-      "from": "2026-12-22T16:04:26.605467276Z"
+      "queryId": "-1937009956939269359",
+      "calls": 5658,
+      "execMs": 25253.180664000567
     },
     {
       "name": "api_location_sectors",
-      "queryId": "5229383127547628791",
+      "queryId": "-6652698270646868318",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_location_state",
@@ -668,25 +665,29 @@
       "name": "api_lorry_place_city",
       "queryId": "-1590809448872268582",
       "calls": 2003,
-      "execMs": 8117.34165000217
+      "execMs": 8117.34165000217,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_lorry_place_hb",
       "queryId": "5579465236174157231",
       "calls": 2003,
-      "execMs": 1191.172727999743
+      "execMs": 1191.172727999743,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_lorry_place_ivm",
       "queryId": "8752012711992493265",
       "calls": 2003,
-      "execMs": 1112.6089079999656
+      "execMs": 1112.6089079999656,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_lorry_place_sevas",
       "queryId": "-8138635173533344764",
       "calls": 2003,
-      "execMs": 25862.151007990353
+      "execMs": 25862.151007990353,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_lorry_rules",
@@ -767,17 +768,15 @@
     },
     {
       "name": "api_motorway_car_parks",
-      "queryId": "2117682032258258520",
-      "calls": 328,
-      "execMs": 1632.2,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "2513853492303419321",
+      "calls": 39,
+      "execMs": 364.14233100000274
     },
     {
       "name": "api_motorway_context",
-      "queryId": "-9156997460817788370",
-      "calls": 206,
-      "execMs": 8779.81554,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "queryId": "8362576793793656871",
+      "calls": 102,
+      "execMs": 25979.52293899993
     },
     {
       "name": "api_motorway_counts",
@@ -930,7 +929,8 @@
       "name": "api_motorway_messages",
       "queryId": "-3812299764226180454",
       "calls": 67,
-      "execMs": 1461.3973659999829
+      "execMs": 1461.3973659999829,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_motorway_places",
@@ -943,7 +943,8 @@
       "name": "api_motorway_plans_now",
       "queryId": "-7128562116924929461",
       "calls": 155,
-      "execMs": 108.63978300000144
+      "execMs": 108.63978300000144,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_motorway_relay_munis",
@@ -996,23 +997,22 @@
     },
     {
       "name": "api_motorways",
-      "queryId": "-3876526380471790798",
-      "calls": 152,
-      "execMs": 25453.124292000004,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "queryId": "-2435277565888220101",
+      "calls": 132,
+      "execMs": 24654.937859999714
     },
     {
       "name": "api_motorways_live_land",
-      "queryId": "2077138923052658845",
-      "calls": 1,
-      "execMs": 141.33534700000018,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "queryId": "8203007839625670882",
+      "calls": 0,
+      "execMs": 0
     },
     {
       "name": "api_names_near",
       "queryId": "-3355399973741419466",
       "calls": 211,
-      "execMs": 8832.16197699937
+      "execMs": 8832.16197699937,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_national_accessibility",
@@ -1037,10 +1037,9 @@
     },
     {
       "name": "api_national_roads",
-      "queryId": "-4835536691348371116",
+      "queryId": "1086217773308740681",
       "calls": 4,
-      "execMs": 2337.6053279999996,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "execMs": 2229.6996900000013
     },
     {
       "name": "api_national_transit",
@@ -1058,10 +1057,9 @@
     },
     {
       "name": "api_near_national_border",
-      "queryId": "8226545399068973435",
+      "queryId": "-6495116801205139832",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_nearby_junctions_gazetteer",
@@ -1072,10 +1070,9 @@
     },
     {
       "name": "api_nearby_junctions_osm",
-      "queryId": "-4097153356147476069",
-      "calls": 37028,
-      "execMs": 251708.4,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "5647298871209253961",
+      "calls": 4158,
+      "execMs": 39918.766369999794
     },
     {
       "name": "api_nearby_motorways",
@@ -1086,79 +1083,69 @@
     },
     {
       "name": "api_nearby_need_cash_machine",
-      "queryId": "7770490746651466589",
+      "queryId": "3268303201160181394",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_nearby_need_food",
-      "queryId": "-4122199200264005705",
-      "calls": 26526,
-      "execMs": 22008.9,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "-4406153788844064567",
+      "calls": 3458,
+      "execMs": 5052.399702000315
     },
     {
       "name": "api_nearby_need_garage",
-      "queryId": "-4122199200264005705",
-      "calls": 26526,
-      "execMs": 22008.9,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "-4406153788844064567",
+      "calls": 3458,
+      "execMs": 5052.399702000315
     },
     {
       "name": "api_nearby_need_groceries",
-      "queryId": "-5936903861010098324",
-      "calls": 13261,
-      "execMs": 9706.2,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "-8794111812328132852",
+      "calls": 1729,
+      "execMs": 2033.7147010000335
     },
     {
       "name": "api_nearby_need_health",
-      "queryId": "-8261534230993877602",
-      "calls": 13263,
-      "execMs": 13464.8,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "-8213321636071337112",
+      "calls": 1729,
+      "execMs": 3090.802821000041
     },
     {
       "name": "api_nearby_need_lodging",
-      "queryId": "-3570486258360571668",
-      "calls": 13262,
-      "execMs": 8371.6,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "238481513998364299",
+      "calls": 1729,
+      "execMs": 1814.364296999982
     },
     {
       "name": "api_nearby_need_money",
-      "queryId": "-7590789466509718144",
-      "calls": 13262,
-      "execMs": 8729.5,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "4134975995758968813",
+      "calls": 1729,
+      "execMs": 1781.1071440000342
     },
     {
       "name": "api_nearby_need_pharmacy",
-      "queryId": "5187096167687952108",
+      "queryId": "-7996491948220464902",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_nearby_need_police",
-      "queryId": "6463064895948662572",
-      "calls": 26526,
-      "execMs": 6350,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "7595422956537127868",
+      "calls": 3458,
+      "execMs": 1243.5727969999898
     },
     {
       "name": "api_nearby_need_toilets",
-      "queryId": "6463064895948662572",
-      "calls": 26526,
-      "execMs": 6350,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "7595422956537127868",
+      "calls": 3458,
+      "execMs": 1243.5727969999898
     },
     {
       "name": "api_new_messages",
-      "queryId": "-8230482941001220238",
-      "calls": 9,
-      "execMs": 648.3462179999988
+      "queryId": "-7055624797799195758",
+      "calls": 10,
+      "execMs": 808.7196750000003
     },
     {
       "name": "api_now_jams_autobahn",
@@ -1171,7 +1158,8 @@
       "name": "api_now_jams_police",
       "queryId": "-8428765615955837649",
       "calls": 5,
-      "execMs": 1028.4333190000034
+      "execMs": 1028.4333190000034,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_now_junctions",
@@ -1198,7 +1186,8 @@
       "name": "api_now_reports",
       "queryId": "5090258320374217094",
       "calls": 4,
-      "execMs": 2560.034357000026
+      "execMs": 2560.034357000026,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_now_stations",
@@ -1223,10 +1212,9 @@
     },
     {
       "name": "api_osm_fuel_unpriced",
-      "queryId": "4991136655582314881",
+      "queryId": "-4641420793762317183",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_parking_circles",
@@ -1246,7 +1234,8 @@
       "name": "api_parking_corridor_sites",
       "queryId": "-1124796132490361554",
       "calls": 59,
-      "execMs": 698.7857590000058
+      "execMs": 698.7857590000058,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_parking_forecast",
@@ -1299,16 +1288,15 @@
     },
     {
       "name": "api_parking_nearby_osm",
-      "queryId": "-6712318056263944340",
-      "calls": 33557,
-      "execMs": 62189.8,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "371071973949860793",
+      "calls": 4140,
+      "execMs": 13846.904092999292
     },
     {
       "name": "api_parking_nearest_charging",
-      "queryId": "-3607677257604534378",
-      "calls": 1068,
-      "execMs": 16132.34267299989
+      "queryId": "-7406200643682732824",
+      "calls": 1026,
+      "execMs": 18973.591040999978
     },
     {
       "name": "api_parking_next_near",
@@ -1335,68 +1323,64 @@
       "name": "api_parking_next_road",
       "queryId": "1745900620000127916",
       "calls": 102,
-      "execMs": 1222.540156999923
+      "execMs": 1222.540156999923,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_parking_osm_near",
-      "queryId": "4803705600648655720",
-      "calls": 17068,
-      "execMs": 32078,
-      "from": "2026-12-20T08:53:20Z"
+      "queryId": "5558482038523102916",
+      "calls": 2280,
+      "execMs": 7529.757736999934
     },
     {
       "name": "api_parking_road",
       "queryId": "8628125254339612939",
       "calls": 102,
-      "execMs": 1558.2595130000846
+      "execMs": 1558.2595130000846,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_parking_road_context",
-      "queryId": "600945365451506561",
-      "calls": 2310,
-      "execMs": 3762.1039639999976,
-      "from": "2026-12-24T09:27:26.280120301Z"
+      "queryId": "-2169002801802030985",
+      "calls": 2280,
+      "execMs": 8913.92395799984
     },
     {
       "name": "api_parking_road_scope",
       "queryId": "-747216351449937269",
       "calls": 51,
-      "execMs": 906.8487250000035
+      "execMs": 906.8487250000035,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_place_address_by_place",
-      "queryId": "9034780030599687222",
+      "queryId": "7629654682276344757",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_address_by_place_prefix",
-      "queryId": "-8810665568956822879",
+      "queryId": "7792120934289317708",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_address_by_postcode",
-      "queryId": "3581903022326645625",
+      "queryId": "7675137905098340788",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_address_street_by_place",
-      "queryId": "-7530005767767367580",
+      "queryId": "-4761173273861495433",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_address_street_by_postcode",
-      "queryId": "8869833299925394730",
+      "queryId": "-3926943888662275936",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_addresses_loaded",
@@ -1428,10 +1412,9 @@
     },
     {
       "name": "api_place_junctions_named",
-      "queryId": "-8784300930356344396",
+      "queryId": "3966749098435179308",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_kreis_names",
@@ -1456,59 +1439,51 @@
     },
     {
       "name": "api_place_poi_anywhere",
-      "queryId": "-3332862815806114509",
+      "queryId": "-8269198566462686045",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_poi_by_place",
-      "queryId": "6858608139747190784",
+      "queryId": "4290426942206219859",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_poi_by_place_fuzzy",
-      "queryId": "8164672010001043997",
+      "queryId": "8495879116110846515",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_poi_category_by_place",
-      "queryId": "9081821807054741934",
+      "queryId": "-4415944172745446387",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_poi_category_near",
-      "queryId": "-1580112185942001368",
+      "queryId": "2718029555150067039",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_poi_category_nearest",
-      "queryId": "-4404335230361071890",
+      "queryId": "141969868411799944",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_poi_near",
-      "queryId": "-9116103730433052344",
+      "queryId": "3498859244438009743",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_poi_near_fuzzy",
-      "queryId": "8946745876495699491",
+      "queryId": "-2372023507159695655",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_poi_place_words",
@@ -1533,17 +1508,15 @@
     },
     {
       "name": "api_place_street_by_place",
-      "queryId": "7029006914634389585",
+      "queryId": "-8076697078159382561",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_place_street_by_postcode",
-      "queryId": "6874652374855219039",
+      "queryId": "1492684776708301805",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-20T08:53:20Z"
+      "execMs": 0
     },
     {
       "name": "api_places_motorways",
@@ -1575,14 +1548,13 @@
     },
     {
       "name": "api_poi_by_key",
-      "queryId": "6449913305983426586",
+      "queryId": "6006747422572436818",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "execMs": 0
     },
     {
       "name": "api_poi_match_bigrams",
-      "queryId": "-7805412929268401979",
+      "queryId": "-6999481006802336876",
       "calls": 31,
       "execMs": 710.2,
       "from": "2026-12-20T08:53:20Z"
@@ -1603,10 +1575,9 @@
     },
     {
       "name": "api_postcode_centre",
-      "queryId": "4437523053514738902",
+      "queryId": "-5776108905614758676",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "execMs": 0
     },
     {
       "name": "api_postcode_town",
@@ -1619,13 +1590,15 @@
       "name": "api_provenance",
       "queryId": "-5736417502294708156",
       "calls": 0,
-      "execMs": 0
+      "execMs": 0,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_provenance_all",
       "queryId": "1970211162521854850",
       "calls": 0,
-      "execMs": 0
+      "execMs": 0,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_provenance_fresh",
@@ -1638,13 +1611,15 @@
       "name": "api_provenance_static",
       "queryId": "6574410428854972260",
       "calls": 26,
-      "execMs": 2752.8066980000003
+      "execMs": 2752.8066980000003,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_provenance_static_probe",
       "queryId": "1736508591054708248",
       "calls": 300,
-      "execMs": 1960.3335610000067
+      "execMs": 1960.3335610000067,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_punctuality_snapshot_age",
@@ -1654,16 +1629,24 @@
       "from": "2026-12-21T12:23:58.923637892Z"
     },
     {
+      "name": "api_recommendation_ids",
+      "queryId": "911150719585950656",
+      "calls": 0,
+      "execMs": 0
+    },
+    {
       "name": "api_reference_versions",
       "queryId": "-7341368851673588882",
       "calls": 12,
-      "execMs": 3409.892842000001
+      "execMs": 3409.892842000001,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_register",
       "queryId": "7691612704999438434",
       "calls": 15,
-      "execMs": 1429.0619440000082
+      "execMs": 1429.0619440000082,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_register_differences",
@@ -1676,13 +1659,15 @@
       "name": "api_register_probe",
       "queryId": "-1597011373250240295",
       "calls": 600,
-      "execMs": 3508.9265920002654
+      "execMs": 3508.9265920002654,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_register_rows",
       "queryId": "-5210406205498019559",
       "calls": 15,
-      "execMs": 1261.3538900000858
+      "execMs": 1261.3538900000858,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_register_rows_bfrk_stops",
@@ -1737,7 +1722,8 @@
       "name": "api_register_rows_lorry_long_network",
       "queryId": "7877847048712121068",
       "calls": 0,
-      "execMs": 0
+      "execMs": 0,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_register_rows_lorry_sevas",
@@ -1810,6 +1796,12 @@
       "from": "2026-12-24T09:27:26.280120301Z"
     },
     {
+      "name": "api_register_unlisted",
+      "queryId": "-5139846512872801263",
+      "calls": 18,
+      "execMs": 324.6152129999973
+    },
+    {
       "name": "api_road",
       "queryId": "-6851733649230561278",
       "calls": 0,
@@ -1818,10 +1810,9 @@
     },
     {
       "name": "api_road_context_near",
-      "queryId": "-9118052651744652127",
-      "calls": 1329,
-      "execMs": 15553.992220999966,
-      "from": "2026-12-24T09:27:26.280120301Z"
+      "queryId": "-9132458096235038421",
+      "calls": 1471,
+      "execMs": 21177.213244000042
     },
     {
       "name": "api_road_coverage",
@@ -1832,10 +1823,9 @@
     },
     {
       "name": "api_road_covering",
-      "queryId": "-7519818515646114360",
+      "queryId": "5214584320582318972",
       "calls": 0,
-      "execMs": 0,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "execMs": 0
     },
     {
       "name": "api_road_forecast_checked",
@@ -1867,10 +1857,9 @@
     },
     {
       "name": "api_road_lamp_messages",
-      "queryId": "1980029682281849870",
-      "calls": 264,
-      "execMs": 8145.735169999991,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "queryId": "2082870992628431348",
+      "calls": 234,
+      "execMs": 8818.438901000074
     },
     {
       "name": "api_road_lamp_warnings",
@@ -1881,23 +1870,22 @@
     },
     {
       "name": "api_road_messages",
-      "queryId": "9093954413623031121",
-      "calls": 247,
-      "execMs": 8932.189078000003,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "queryId": "-2946016041865228810",
+      "calls": 107,
+      "execMs": 3747.2109490000003
     },
     {
       "name": "api_road_messages_stretch",
-      "queryId": "3718993631279616425",
-      "calls": 208,
-      "execMs": 8950.512030999997,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "queryId": "8831079709208429685",
+      "calls": 95,
+      "execMs": 4281.445932000017
     },
     {
       "name": "api_road_page",
       "queryId": "-8127037637553571554",
       "calls": 1,
-      "execMs": 11.369384999999966
+      "execMs": 11.369384999999966,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_road_points",
@@ -1915,15 +1903,15 @@
     },
     {
       "name": "api_road_situations",
-      "queryId": "5547665311980684521",
-      "calls": 72,
-      "execMs": 5747.951357999991
+      "queryId": "461430426744667945",
+      "calls": 107,
+      "execMs": 8087.351161999977
     },
     {
       "name": "api_road_situations_stretch",
-      "queryId": "7421917087374687991",
-      "calls": 59,
-      "execMs": 3376.8123139999807
+      "queryId": "8167374703127661142",
+      "calls": 95,
+      "execMs": 6467.290423999992
     },
     {
       "name": "api_road_sources",
@@ -1971,13 +1959,15 @@
       "name": "api_road_status_planned",
       "queryId": "-5118087681964718394",
       "calls": 188,
-      "execMs": 4800.629398999954
+      "execMs": 4800.629398999954,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_road_status_strategies",
       "queryId": "-7004150461641473903",
       "calls": 193,
-      "execMs": 527.2069410000113
+      "execMs": 527.2069410000113,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_road_status_ticks",
@@ -2030,13 +2020,13 @@
     },
     {
       "name": "api_situation",
-      "queryId": "-6216672315385821168",
+      "queryId": "-7102073568881582019",
       "calls": 0,
       "execMs": 0
     },
     {
       "name": "api_situations",
-      "queryId": "-8932799498359486659",
+      "queryId": "-8671172822491772121",
       "calls": 0,
       "execMs": 0
     },
@@ -2058,19 +2048,21 @@
       "name": "api_sources",
       "queryId": "-3843158996499325659",
       "calls": 0,
-      "execMs": 0
+      "execMs": 0,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_speed_official",
-      "queryId": "-7059054373559680083",
-      "calls": 1817,
-      "execMs": 733.9762689999698
+      "queryId": "-4146088563532280390",
+      "calls": 1474,
+      "execMs": 767.2948719999976
     },
     {
       "name": "api_speed_official_along",
       "queryId": "6637363795540536874",
       "calls": 60,
-      "execMs": 116.03610200000185
+      "execMs": 116.03610200000185,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_speed_official_cells",
@@ -2081,21 +2073,22 @@
     },
     {
       "name": "api_speed_official_place",
-      "queryId": "-1179616383197509123",
-      "calls": 41,
-      "execMs": 1.6304909999998927
+      "queryId": "-1015002755679438689",
+      "calls": 84,
+      "execMs": 30.050285999999986
     },
     {
       "name": "api_speed_osm",
-      "queryId": "2679971361437214495",
-      "calls": 1858,
-      "execMs": 24241.824472000764
+      "queryId": "-720564576569050204",
+      "calls": 1558,
+      "execMs": 20678.752797000372
     },
     {
       "name": "api_speed_osm_along",
       "queryId": "-6186895234382548699",
       "calls": 60,
-      "execMs": 1146.1100970000043
+      "execMs": 1146.1100970000043,
+      "from": "2026-12-25T04:19:48.144874178Z"
     },
     {
       "name": "api_spot_candidates",
@@ -2127,10 +2120,9 @@
     },
     {
       "name": "api_state_messages",
-      "queryId": "8099607907410774677",
-      "calls": 137,
-      "execMs": 15188.089668000022,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "queryId": "4134047868137407640",
+      "calls": 139,
+      "execMs": 17062.997953000187
     },
     {
       "name": "api_state_motorways",
@@ -2141,16 +2133,15 @@
     },
     {
       "name": "api_state_placed",
-      "queryId": "-5857150645899552405",
-      "calls": 137,
-      "execMs": 1881.7999739999968,
-      "from": "2026-12-22T21:54:16.131950948Z"
+      "queryId": "2039157649485596868",
+      "calls": 139,
+      "execMs": 2103.587461000032
     },
     {
       "name": "api_state_situations",
-      "queryId": "-3504084709738265183",
-      "calls": 385,
-      "execMs": 58886.69600300235
+      "queryId": "2283675830286701953",
+      "calls": 351,
+      "execMs": 56249.63764300221
     },
     {
       "name": "api_state_warnings",
@@ -2553,10 +2544,9 @@
     },
     {
       "name": "api_traffic_cameras_near",
-      "queryId": "4435666418919202865",
-      "calls": 1329,
-      "execMs": 24335.8516079979,
-      "from": "2026-12-24T09:27:26.280120301Z"
+      "queryId": "-5495828053636290768",
+      "calls": 1471,
+      "execMs": 39487.94832899928
     },
     {
       "name": "api_train_board",

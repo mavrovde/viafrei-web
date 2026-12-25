@@ -86,7 +86,7 @@ const todays = (): Envelope => {
   const roadWide = d["roadWide"] as Record<string, unknown>;
   Object.assign(d, {
     situations: [{ ...closure, road: ROAD, blocked: true, closureScope: "carriageway", headline: "A7 Beispielsperrung", location: { lat: 53.7, lon: 9.5 }, position: { fromKm: null, toKm: null, junctionFrom: "Probeort-3", junctionFromNumber: "4", junctionTo: "Probeort-4", junctionToNumber: "5" } }],
-    roadWide: { ...roadWide, closures: 1, jams: 0, warnings: 0, roadworks: 0 },
+    roadWide: { ...roadWide, closures: 1, jams: 0, warnings: 0, roadworks: 0, police: { jams: 0, closures: 0 } },
     roadStatus: { ...d.roadStatus, windowEnd: new Date(NOW.getTime() + 7 * DAY).toISOString(), items: [{ ...item, status: "planned", road: ROAD, title: "A7 Beispielsperrung geplant", subtitle: null, lat: 53, lon: 9.5, from: new Date(NOW.getTime() + 2 * DAY).toISOString() }] },
   });
   return c;

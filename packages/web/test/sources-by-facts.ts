@@ -59,7 +59,7 @@ const KNOWN: Readonly<Record<string, { readonly pages: readonly string[]; readon
   delfi_static: { pages: ["big city", "station"], why: "the national timetable, the base of the departure board" },
   kvb_aufzugsstoerung: { pages: ["big city", "station"], why: "one operator's own label of its units until StationFacility.label" },
   vbb_haltestellenzugaenge: { pages: ["big city", "station"], why: "a survey with a short name of its own; another is named by its credit line" },
-  autobahn: { pages: ["city state", "motorway with cameras", "motorway", "Land"], why: "the national sweep: its card, lamp and top rows until RoadSituation.scope and lampFamilies" },
+  autobahn: { pages: ["city state", "Land"], why: "the national sweep: its card, lamp and top rows until RoadSituation.scope and lampFamilies" },
   bast_lcl: { pages: ["motorway with cameras", "motorway", "station"], why: "the junction register, base of the road's line" },
   bkg_gvisys: { pages: ["motorway with cameras", "motorway", "Land", "fuel board"], why: "the municipality register, base of every town's name" },
   dwd_warnings: { pages: ["city", "motorway with cameras", "motorway", "Land"], why: "legal duty: this one provider prescribes the words of the credit under a changed warning" },

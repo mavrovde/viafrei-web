@@ -22,6 +22,7 @@
  * (`pcard__ask`, the digest's `card()` words), the cards an assistant can also watch a second line, then the "only with
  * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
+import { limitsUnsaidHtml } from "./work-facts.js";
 import { creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
 import { nearbyStrategies, NO_STRATEGIES, strategiesHtml, strategyFamilies } from "./motorway-strategies.js";
 import { packed } from "../lib/card-pack.js";
@@ -81,7 +82,7 @@ import { coachesHtml } from "./coach-departures.js";
 import { forecastFamilies, forecastHtml } from "./parking-forecast.js";
 import { stopAlertsHtml } from "./place-alerts.js";
 import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
-import { checkDays, checkedDirection, checkPlace, oldListOf, readTownSpeed, townSpeedRows, withTownRead } from "./speed-town.js";
+import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, readTownSpeed, townFold, type TownMoreAsk, townPartRows, townSizes, townSpeedRows, withTownRead } from "./speed-town.js";
 import { t } from "../i18n/index.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
@@ -1689,7 +1690,7 @@ function roadsCard(lang: Lang, r: BlockRead | null, around: string, now: Date, p
   const missing = gap && counts !== BLOCKS_COPY[lang].gap.note ? `<p class="pcard__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
   const items = roadItems(lang, r, split.listed, page);
   const note = translatedNoteHtml(lang, split.listed.map((x) => x.s));
-  return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + missing + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, [...rows, ...statingRows(r)], true, lorry), rows.some((s) => shut(s, now)));
+  return cardHtml(lang, "roads", c.title.roads, lead(counts) + cardList(items, fold) + missing + limitsUnsaidHtml(lang, split.listed.map((x) => x.s)) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now) + around, footOf(lang, r, [...rows, ...statingRows(r)], true, lorry), rows.some((s) => shut(s, now)));
 }
 
 /**
@@ -1704,7 +1705,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   const near = roads === null ? [] : (roadRowsOf(roads)?.motorways ?? []);
   const nearBlock = roads === null || near.length === 0 ? "" : `<div class="pcard__near"><p class="pcard__subhead">${esc(c.motorways.near)}</p>${list(roadItems(lang, roads, near, page), "near")}</div>`;
   const nearNote = translatedNoteHtml(lang, near.map((x) => x.s));
-  const nearHtml = nearBlock + (nearBlock === "" || nearNote === null ? "" : `<p class="pcard__note">${nearNote}</p>`);
+  const nearHtml = nearBlock + limitsUnsaidHtml(lang, near.map((x) => x.s)) + (nearBlock === "" || nearNote === null ? "" : `<p class="pcard__note">${nearNote}</p>`);
   const nearFoot = roads === null || near.length === 0 ? "" : footLines(lang, roads, near.map((x) => x.s), false);
   const urgent = near.some((x) => shut(x.s, now));
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["junctions"])) return errorCard(lang, "motorways", c.title.motorways);
@@ -2047,9 +2048,30 @@ function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | und
   // no site in the ring and none by street: no card, as prod 0.11.7's digest judged it (its speed judge `speedCardOf`,
   // line 91 at the digest release web 0.11.7 pinned: no official and no OpenStreetMap row is null, the card not written)
   if (rows.length === 0) return "";
-  const read = streets.rows.length === 0 ? r : withTownRead(r, town);
-  const more = streets.more === 0 ? "" : note(fill(s.moreTown, { n: streets.more }));
+  // the list's further entries behind a fold, each opening one read; an API without pages gives their number alone, as
+  // does this part of the list for its rows with a place beyond the ring
+  const rest = townFold(lang, town, townSizes(town).here, heldPast(town, ring.official.map((x) => String(x["id"]))));
+  const size = townSizes(town);
+  const unlisted = streets.more - (rest === "" ? 0 : Math.max(0, size.total - size.here));
+  const more = (unlisted <= 0 ? "" : note(fill(s.moreTown, { n: unlisted }))) + rest;
+  const read = streets.rows.length === 0 && rest === "" ? r : withTownRead(r, town);
   return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(speedItems(lang, rows, ownPageOf(official), now), fold) + speedNotesHtml(lang, official) + more + staleHtml(lang, read, now), footOf(lang, withoutSpeedNotice(read), rows));
+}
+
+/**
+ * A further part of a town's speed-check list (`townFold`): its rows as the card writes them, their notes and credits,
+ * then the next part's fold or the end of the list. Null when the read failed.
+ */
+export async function townSpeedStep(ask: TownMoreAsk, o: { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date }): Promise<string | null> {
+  const { lang } = ask;
+  const r = await readTownMore(o.cache, ask, { timeoutMs: o.timeoutMs });
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"])) return null;
+  const now = o.now?.() ?? new Date();
+  const { rows, past } = townPartRows(r, ask.held, now);
+  const { here, total } = townSizes(r);
+  const end = `<p class="pcard__note pager__end">${esc(fill(BLOCKS_COPY[lang].pager.listEnd, { n: total }))}</p>`;
+  const next = here === 0 ? "" : townFold(lang, r, ask.from + here, heldPast(r, ask.held));
+  return (rows.length === 0 ? "" : `<ul class="pcard__list">${speedItems(lang, rows, ownPageOf(rows), now).join("")}</ul>` + speedNotesHtml(lang, rows)) + (past === 0 ? "" : `<p class="pcard__note">${esc(fill(BLOCKS_COPY[lang].place.speed.moreTown, { n: past }))}</p>`) + (next === "" ? end : next);
 }
 
 /**

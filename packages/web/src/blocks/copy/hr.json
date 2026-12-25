@@ -136,7 +136,28 @@
       "responsible": "Odgovorna strana: {names}",
       "requester": "Podnositelj zahtjeva: {names}"
     },
-    "inGerman": "na njemačkom"
+    "inGerman": "na njemačkom",
+    "workFacts": {
+      "width": "preostala širina {n} m",
+      "weight": "najviše {n} t",
+      "speed": "ograničenje {n} km/h",
+      "length": "duljina {n} m",
+      "between": "od {a} do {b}",
+      "at": "kod {a}",
+      "hours": "vrijeme radova prema izvoru: {text}",
+      "page": "{publisher}: stranica o ovim radovima",
+      "paths": {
+        "carriageway": "kolnik zatvoren",
+        "footway": "nogostup zatvoren",
+        "cycleway": "biciklistička staza zatvorena"
+      },
+      "pathsToCome": {
+        "carriageway": "kolnik će biti zatvoren",
+        "footway": "nogostup će biti zatvoren",
+        "cycleway": "biciklistička staza bit će zatvorena"
+      },
+      "unsaid": "Gdje nije navedena širina ili masa, ništa nije objavljeno; ograničenje svejedno može postojati."
+    }
   },
   "mw": {
     "page": {
@@ -224,7 +245,7 @@
         "jams": "Zastoji",
         "warnings": "Ostala upozorenja",
         "roadworks": "Radovi na cesti",
-        "planned": "Planirana zatvaranja",
+        "planned": "Planirana zatvaranja i radovi",
         "crossings": "Čvorišta i povezane autoceste",
         "messages": "Policija i savezne zemlje",
         "bridges": "Mostovi",
@@ -432,9 +453,9 @@
       "address": "potraži adresu"
     },
     "planned": {
-      "head": "Planirana potpuna zatvaranja, sljedećih {d} dana",
-      "intro": "Najavio Autobahn GmbH, još nisu počela (stanje {t}).",
-      "none": "Autobahn GmbH za sljedećih {d} dana ne najavljuje potpuno zatvaranje na ovoj autocesti (stanje {t}).",
+      "head": "Planirana zatvaranja i radovi na cesti, sljedećih {d} dana",
+      "intro": "Navedeni izvori prijavljuju ih kao planirane (stanje {t}).",
+      "none": "Za sljedećih {d} dana na ovoj autocesti nisu prijavljena planirana zatvaranja ni radovi (stanje {t}).",
       "noneStretch": "Autobahn GmbH za sljedećih {d} dana ne najavljuje potpuno zatvaranje na ovoj dionici (stanje {t}); za cijelu autocestu poništite odabir.",
       "from": "od {t}",
       "error": "Planirana zatvaranja trenutačno nisu čitljiva.",
@@ -1076,7 +1097,34 @@
       "occupiedN": "zauzeto: {n}",
       "unknownN": "bez očitanja: {n}",
       "ended": "zadnji put objavljeno {d}, izvor ukinut",
-      "endedUndated": "izvor ukinut"
+      "endedUndated": "izvor ukinut",
+      "prices": {
+        "from": "od {p}",
+        "session": "početna naknada {p}",
+        "minute": "{p} po minuti",
+        "included": "s PDV-om",
+        "excluded": "bez PDV-a",
+        "taxUnknown": "(porez nije naveden)",
+        "lastFrom": "od {a} minuta",
+        "lastTo": "do {b} minuta",
+        "lastSpan": "od {a} do {b} minuta",
+        "atFrom": "od {a}. minute",
+        "atTo": "do {b}. minute",
+        "atSpan": "od {a}. do {b}. minute",
+        "afterEnd": "{m} nakon završetka punjenja",
+        "afterStart": "{m} nakon početka punjenja",
+        "cap": "najviše {p}",
+        "validFrom": "vrijedi od {t}",
+        "validUntil": "vrijedi do {t}",
+        "utc": "{h} UTC prema operateru",
+        "operator": "riječima operatera: {text}",
+        "plus": "uz to {fees}",
+        "differ": "na drugim mjestima druge naknade",
+        "stand": "cijena na dan {t}",
+        "noStand": "datum cijene nije naveden",
+        "points": "{points}: {prices}",
+        "further": "plus druge naknade operatora"
+      }
     },
     "parking": {
       "kind": {

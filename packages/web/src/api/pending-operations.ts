@@ -17,11 +17,13 @@ export const PENDING_GET_OPERATIONS = {} as const;
  * entry is the released operation's own entry (`src/generated/api-operations.ts`) with the proposed names added, so the
  * client may send them. Today's API refuses an undeclared parameter with 400, which a page reads as its error state.
  * `test/api-mock.test.ts` holds each added name to the proposals and fails once the released document declares it.
- * None is pending: the last one, `listPlaceCards.time_budget_ms`, is in the contract since viafrei-api 2.22.0.
+ * Pending: `listSpeedCameras.cursor` (viafrei-api 2.28.0), sent only with a cursor an answer gave, so never to an API without it.
  */
-export const PENDING_GET_PARAMETERS = {} as const;
+export const PENDING_GET_PARAMETERS = {
+  "/v1/speed-cameras": { operationId: "listSpeedCameras", path: [], query: ["at", "radius_m", "limit", "ags", "lang", "cursor"] },
+} as const;
 /** The proposed names of `PENDING_GET_PARAMETERS`, by operation id. */
-export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = {};
+export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = { listSpeedCameras: ["cursor"] };
 
 /**
  * Released operations whose path parameter the site proposes should also take a record's stable key

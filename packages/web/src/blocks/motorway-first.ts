@@ -10,6 +10,7 @@
  *    renders that section; then the junctions where something is reported now, each a link to its exit page;
  *  - the page's sources: only the publishers whose rows the page shows, never every family an answer lists.
  */
+import { isWarningsFamily } from "../site/summary-credit.js";
 import { alwaysShownText, esc, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, TOP_ITEMS_DESK, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { sourceCredit } from "../site/source-list.js";
 import type { Attribution } from "../home/germany-now.js";
@@ -122,6 +123,10 @@ export type FirstInput = {
   readonly counts: { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number };
   /** The road-wide counted line ("1 Sperrung, 2 Staus"), null when nothing is reported. */
   readonly countsLine: string | null;
+  /** The lamp's first reason in words, where nothing is counted under a lamp that is not green. */
+  readonly reason?: string | null;
+  /** That nothing in force is reported, where a closure still to come, or over, is listed. */
+  readonly idle?: string | null;
   readonly placed: readonly PlacedReport[];
   readonly junctions: readonly RoadJunction[] | null;
   readonly list: BlockRead | null;
@@ -133,10 +138,14 @@ export type FirstInput = {
   readonly ways?: string;
 };
 
-/** The register lines the first block's statements come from: the Autobahn GmbH's sweep, and the junctions' register when the route is counted. */
+/** The reports the first block may show, the gravest cards first. */
+const topPlaced = (i: FirstInput): readonly PlacedReport[] => (i.cond.stale ? [] : (["closures", "jams", "warnings", "roadworks"] as const).flatMap((card) => i.placed.filter((x) => x.card === card).slice(0, TOP_ITEMS_DESK)));
+
+/** The register lines the first block's statements come from: the Autobahn GmbH's sweep, the sources of the reports its line counts (a lamp's weather reason: the warnings'), and the junctions' register when the route is counted. */
 function firstSources(i: FirstInput): readonly string[] {
   if (i.cond.stale) return [];
-  const live = i.cond.meta.attribution.filter((a) => a.family === "autobahn").map((a) => a.text);
+  const shown = new Set(i.placed.flatMap((x) => familiesOfSituation(x.s)));
+  const live = i.cond.meta.attribution.filter((a) => a.family === "autobahn" || shown.has(a.family) || (i.countsLine === null && (i.reason ?? null) !== null && isWarningsFamily(a.family))).map((a) => a.text);
   const route = i.junctions !== null && i.junctions.length > 0 && i.list !== null ? i.list.meta.attribution.filter((a) => a.family === "bast_lcl").map((a) => a.text) : [];
   return [...live, ...route].filter((x, k, xs) => xs.indexOf(x) === k);
 }
@@ -145,7 +154,7 @@ function firstSources(i: FirstInput): readonly string[] {
 function firstSentence(lang: Lang, h: (typeof PAGE_HEAD_COPY)[Lang], i: FirstInput): string {
   if (i.unread === true) return h.error;
   if (i.cond.stale) return h.stale;
-  return i.countsLine ?? (lacksSources(i.cond) ? BLOCKS_COPY[lang].gap.note : h.nothing);
+  return i.countsLine ?? i.reason ?? i.idle ?? (lacksSources(i.cond) ? BLOCKS_COPY[lang].gap.note : h.nothing);
 }
 
 /** The first block: the lamp and the counted line, the first items, the sources, the jump chips. */
@@ -155,7 +164,7 @@ export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string 
   const lamp: StatusLamp = i.cond.stale ? "unknown" : LAMP[i.lamp];
   const sentence = firstSentence(lang, h, i);
   const stand = i.unread === true ? null : fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(i.cond), now) });
-  const items = i.cond.stale ? [] : (["closures", "jams", "warnings", "roadworks"] as const).flatMap((card) => i.placed.filter((x) => x.card === card).slice(0, TOP_ITEMS_DESK).map((x) => itemOf(lang, i.road, x, now)));
+  const items = topPlaced(i).map((x) => itemOf(lang, i.road, x, now));
   const texts = firstSources(i);
   const n = i.cond.stale ? { closures: 0, jams: 0, roadworks: 0 } : i.counts;
   const links: JumpLink[] = [

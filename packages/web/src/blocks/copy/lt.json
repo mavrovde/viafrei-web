@@ -140,7 +140,28 @@
       "responsible": "Atsako: {names}",
       "requester": "Prašytojas: {names}"
     },
-    "inGerman": "vokiškai"
+    "inGerman": "vokiškai",
+    "workFacts": {
+      "width": "likęs plotis {n} m",
+      "weight": "ne daugiau kaip {n} t",
+      "speed": "greičio ribojimas {n} km/h",
+      "length": "ilgis {n} m",
+      "between": "nuo {a} iki {b}",
+      "at": "prie {a}",
+      "hours": "darbų laikas šaltinio duomenimis: {text}",
+      "page": "{publisher}: puslapis apie šiuos darbus",
+      "paths": {
+        "carriageway": "važiuojamoji dalis uždaryta",
+        "footway": "šaligatvis uždarytas",
+        "cycleway": "dviračių takas uždarytas"
+      },
+      "pathsToCome": {
+        "carriageway": "važiuojamoji dalis bus uždaryta",
+        "footway": "šaligatvis bus uždarytas",
+        "cycleway": "dviračių takas bus uždarytas"
+      },
+      "unsaid": "Kur nenurodytas plotis ar svoris, nieko nepaskelbta; apribojimas vis tiek gali būti."
+    }
   },
   "mw": {
     "page": {
@@ -233,7 +254,7 @@
         "jams": "Spūstys",
         "warnings": "Kiti įspėjimai",
         "roadworks": "Kelio darbai",
-        "planned": "Planuojami uždarymai",
+        "planned": "Planuojami uždarymai ir darbai",
         "crossings": "Sankryžos ir susiję greitkeliai",
         "messages": "Policijos ir žemių pranešimai",
         "bridges": "Tiltai",
@@ -445,9 +466,9 @@
       "address": "ieškoti adreso"
     },
     "planned": {
-      "head": "Planuojami visiški uždarymai, artimiausios {d} d.",
-      "intro": "Paskelbė Autobahn GmbH, dar neprasidėję (duomenys: {t}).",
-      "none": "Autobahn GmbH artimiausioms {d} d. šiame greitkelyje visiško uždarymo neskelbia (duomenys: {t}).",
+      "head": "Planuojami uždarymai ir kelio darbai, artimiausios {d} d.",
+      "intro": "Nurodyti šaltiniai praneša juos kaip planuojamus (duomenys: {t}).",
+      "none": "Artimiausioms {d} d. šiame greitkelyje nepranešta apie planuojamus uždarymus ar kelio darbus (duomenys: {t}).",
       "noneStretch": "Autobahn GmbH artimiausioms {d} d. šioje atkarpoje visiško uždarymo neskelbia (duomenys: {t}); norėdami matyti visą greitkelį, panaikinkite pasirinkimą.",
       "from": "nuo {t}",
       "error": "Planuojamų uždarymų šiuo metu nuskaityti negalima.",
@@ -1103,7 +1124,34 @@
       "occupiedN": "užimta: {n}",
       "unknownN": "be rodmens: {n}",
       "ended": "paskutinį kartą paskelbta {d}, šaltinis nutrauktas",
-      "endedUndated": "šaltinis nutrauktas"
+      "endedUndated": "šaltinis nutrauktas",
+      "prices": {
+        "from": "nuo {p}",
+        "session": "pradžios mokestis {p}",
+        "minute": "{p} už minutę",
+        "included": "su PVM",
+        "excluded": "be PVM",
+        "taxUnknown": "(mokestis nenurodytas)",
+        "lastFrom": "nuo {a} min.",
+        "lastTo": "iki {b} min.",
+        "lastSpan": "nuo {a} iki {b} min.",
+        "atFrom": "nuo {a}-os minutės",
+        "atTo": "iki {b}-os minutės",
+        "atSpan": "nuo {a}-os iki {b}-os minutės",
+        "afterEnd": "{m} pasibaigus įkrovimui",
+        "afterStart": "{m} prasidėjus įkrovimui",
+        "cap": "ne daugiau kaip {p}",
+        "validFrom": "galioja nuo {t}",
+        "validUntil": "galioja iki {t}",
+        "utc": "{h} UTC operatoriaus duomenimis",
+        "operator": "operatoriaus žodžiais: {text}",
+        "plus": "papildomai {fees}",
+        "differ": "kitose vietose kiti mokesčiai",
+        "stand": "kaina {t} duomenimis",
+        "noStand": "kainos data nenurodyta",
+        "points": "{points}: {prices}",
+        "further": "ir kiti operatoriaus mokesčiai"
+      }
     },
     "parking": {
       "kind": {

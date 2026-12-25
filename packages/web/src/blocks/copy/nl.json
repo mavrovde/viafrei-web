@@ -132,7 +132,28 @@
       "responsible": "Verantwoordelijk: {names}",
       "requester": "Op verzoek van: {names}"
     },
-    "inGerman": "in het Duits"
+    "inGerman": "in het Duits",
+    "workFacts": {
+      "width": "resterende breedte {n} m",
+      "weight": "maximaal {n} t",
+      "speed": "snelheidslimiet {n} km/u",
+      "length": "{n} m lang",
+      "between": "van {a} tot {b}",
+      "at": "bij {a}",
+      "hours": "werktijden volgens de bron: {text}",
+      "page": "{publisher}: pagina over dit werk",
+      "paths": {
+        "carriageway": "rijbaan afgesloten",
+        "footway": "voetpad afgesloten",
+        "cycleway": "fietspad afgesloten"
+      },
+      "pathsToCome": {
+        "carriageway": "rijbaan wordt afgesloten",
+        "footway": "voetpad wordt afgesloten",
+        "cycleway": "fietspad wordt afgesloten"
+      },
+      "unsaid": "Waar geen breedte of gewicht staat, is niets gepubliceerd; er kan toch een beperking gelden."
+    }
   },
   "mw": {
     "page": {
@@ -215,7 +236,7 @@
         "jams": "Files",
         "warnings": "Andere waarschuwingen",
         "roadworks": "Wegwerkzaamheden",
-        "planned": "Geplande afsluitingen",
+        "planned": "Geplande afsluitingen en werkzaamheden",
         "crossings": "Knooppunten en verbonden autosnelwegen",
         "messages": "Politie- en deelstaatmeldingen",
         "bridges": "Bruggen",
@@ -419,9 +440,9 @@
       "address": "adres zoeken"
     },
     "planned": {
-      "head": "Geplande volledige afsluitingen, komende {d} dagen",
-      "intro": "Aangekondigd door Autobahn GmbH, nog niet begonnen (stand {t}).",
-      "none": "Autobahn GmbH kondigt voor de komende {d} dagen geen volledige afsluiting op deze snelweg aan (stand {t}).",
+      "head": "Geplande afsluitingen en wegwerkzaamheden, komende {d} dagen",
+      "intro": "Als gepland gemeld door de genoemde bronnen (stand {t}).",
+      "none": "Voor de komende {d} dagen zijn op deze snelweg geen geplande afsluitingen of wegwerkzaamheden gemeld (stand {t}).",
       "noneStretch": "Autobahn GmbH kondigt voor de komende {d} dagen geen volledige afsluiting op dit traject aan (stand {t}); hef de selectie op voor de hele snelweg.",
       "from": "vanaf {t}",
       "error": "De geplande afsluitingen zijn nu niet leesbaar.",
@@ -1044,7 +1065,34 @@
       "occupiedN": "{n} bezet",
       "unknownN": "{n} zonder melding",
       "ended": "laatst gepubliceerd op {d}, bron stopgezet",
-      "endedUndated": "bron stopgezet"
+      "endedUndated": "bron stopgezet",
+      "prices": {
+        "from": "vanaf {p}",
+        "session": "starttarief {p}",
+        "minute": "{p} per minuut",
+        "included": "incl. btw",
+        "excluded": "excl. btw",
+        "taxUnknown": "(btw niet vermeld)",
+        "lastFrom": "vanaf {a} minuten",
+        "lastTo": "tot {b} minuten",
+        "lastSpan": "van {a} tot {b} minuten",
+        "atFrom": "vanaf minuut {a}",
+        "atTo": "tot minuut {b}",
+        "atSpan": "van minuut {a} tot minuut {b}",
+        "afterEnd": "{m} na het einde van het laden",
+        "afterStart": "{m} na het begin van het laden",
+        "cap": "maximaal {p}",
+        "validFrom": "geldt vanaf {t}",
+        "validUntil": "geldt tot {t}",
+        "utc": "{h} UTC volgens de exploitant",
+        "operator": "in de woorden van de exploitant: {text}",
+        "plus": "daarbij {fees}",
+        "differ": "bij andere laadpunten andere kosten",
+        "stand": "prijs per {t}",
+        "noStand": "datum van de prijs niet vermeld",
+        "points": "{points}: {prices}",
+        "further": "plus verdere kosten van de exploitant"
+      }
     },
     "parking": {
       "kind": {

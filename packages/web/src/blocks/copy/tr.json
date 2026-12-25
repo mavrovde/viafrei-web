@@ -132,7 +132,28 @@
       "responsible": "Sorumlu: {names}",
       "requester": "Talep eden: {names}"
     },
-    "inGerman": "Almanca"
+    "inGerman": "Almanca",
+    "workFacts": {
+      "width": "kalan genişlik {n} m",
+      "weight": "en fazla {n} t",
+      "speed": "hız sınırı {n} km/sa",
+      "length": "{n} m uzunluğunda",
+      "between": "{a} ile {b} arasında",
+      "at": "{a} yakınında",
+      "hours": "kaynağa göre çalışma saatleri: {text}",
+      "page": "{publisher}: bu çalışmanın sayfası",
+      "paths": {
+        "carriageway": "taşıt yolu kapalı",
+        "footway": "yaya yolu kapalı",
+        "cycleway": "bisiklet yolu kapalı"
+      },
+      "pathsToCome": {
+        "carriageway": "taşıt yolu kapatılacak",
+        "footway": "yaya yolu kapatılacak",
+        "cycleway": "bisiklet yolu kapatılacak"
+      },
+      "unsaid": "Genişlik veya ağırlık belirtilmeyen yerde bu bilgi yayımlanmamıştır; yine de bir sınır olabilir."
+    }
   },
   "mw": {
     "page": {
@@ -215,7 +236,7 @@
         "jams": "Trafik sıkışıklıkları",
         "warnings": "Diğer uyarılar",
         "roadworks": "Yol çalışmaları",
-        "planned": "Planlı kapanmalar",
+        "planned": "Planlı kapanmalar ve yol çalışmaları",
         "crossings": "Kavşaklar ve bağlı otobanlar",
         "messages": "Polis ve eyalet bildirimleri",
         "bridges": "Köprüler",
@@ -419,9 +440,9 @@
       "address": "adresi ara"
     },
     "planned": {
-      "head": "Önümüzdeki {d} gün için planlanan tam kapanmalar",
-      "intro": "Autobahn GmbH tarafından duyuruldu, henüz başlamadı ({t} itibarıyla).",
-      "none": "Autobahn GmbH önümüzdeki {d} gün için bu otoyolda tam kapanma duyurmuyor ({t} itibarıyla).",
+      "head": "Önümüzdeki {d} gün için planlanan kapanmalar ve yol çalışmaları",
+      "intro": "Belirtilen kaynaklar tarafından planlı olarak bildirildi ({t} itibarıyla).",
+      "none": "Önümüzdeki {d} gün için bu otoyolda planlı kapanma veya yol çalışması bildirilmedi ({t} itibarıyla).",
       "noneStretch": "Autobahn GmbH önümüzdeki {d} gün için bu kesimde tam kapanma duyurmuyor ({t} itibarıyla); otoyolun tamamı için seçimi kaldırın.",
       "from": "{t} itibarıyla",
       "error": "Planlanan kapanmalar şu anda okunamıyor.",
@@ -1044,7 +1065,34 @@
       "occupiedN": "{n} dolu",
       "unknownN": "{n} verisiz",
       "ended": "son yayın {d}, kaynak durduruldu",
-      "endedUndated": "kaynak durduruldu"
+      "endedUndated": "kaynak durduruldu",
+      "prices": {
+        "from": "en az {p}",
+        "session": "başlangıç ücreti {p}",
+        "minute": "dakika başına {p}",
+        "included": "KDV dâhil",
+        "excluded": "KDV hariç",
+        "taxUnknown": "(vergi belirtilmemiş)",
+        "lastFrom": "{a} dakikadan itibaren",
+        "lastTo": "{b} dakikaya kadar",
+        "lastSpan": "{a}–{b} dakika arasında",
+        "atFrom": "{a}. dakikadan itibaren",
+        "atTo": "{b}. dakikaya kadar",
+        "atSpan": "{a}. dakikadan {b}. dakikaya kadar",
+        "afterEnd": "şarj bittikten sonra {m}",
+        "afterStart": "şarj başladıktan sonra {m}",
+        "cap": "en fazla {p}",
+        "validFrom": "{t} itibarıyla geçerli",
+        "validUntil": "{t} tarihine kadar geçerli",
+        "utc": "{h} UTC, işletmeciye göre",
+        "operator": "işletmecinin ifadesi: {text}",
+        "plus": "ayrıca {fees}",
+        "differ": "diğer noktalarda ücretler farklı",
+        "stand": "fiyat tarihi {t}",
+        "noStand": "fiyat tarihi belirtilmemiş",
+        "points": "{points}: {prices}",
+        "further": "ayrıca işletmecinin başka ücretleri"
+      }
     },
     "parking": {
       "kind": {

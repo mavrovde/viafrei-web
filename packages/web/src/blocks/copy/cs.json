@@ -136,7 +136,28 @@
       "responsible": "Odpovídá: {names}",
       "requester": "Žadatel: {names}"
     },
-    "inGerman": "v němčině"
+    "inGerman": "v němčině",
+    "workFacts": {
+      "width": "zbývající šířka {n} m",
+      "weight": "nejvýše {n} t",
+      "speed": "omezení na {n} km/h",
+      "length": "délka {n} m",
+      "between": "od {a} do {b}",
+      "at": "u {a}",
+      "hours": "doba prací podle zdroje: {text}",
+      "page": "{publisher}: stránka o těchto pracích",
+      "paths": {
+        "carriageway": "vozovka uzavřena",
+        "footway": "chodník uzavřen",
+        "cycleway": "cyklostezka uzavřena"
+      },
+      "pathsToCome": {
+        "carriageway": "vozovka bude uzavřena",
+        "footway": "chodník bude uzavřen",
+        "cycleway": "cyklostezka bude uzavřena"
+      },
+      "unsaid": "Kde není uvedena šířka nebo hmotnost, nic zveřejněno není; omezení přesto může platit."
+    }
   },
   "mw": {
     "page": {
@@ -224,7 +245,7 @@
         "jams": "Kolony",
         "warnings": "Další varování",
         "roadworks": "Práce na silnici",
-        "planned": "Plánované uzavírky",
+        "planned": "Plánované uzavírky a práce",
         "crossings": "Křižovatky a propojené dálnice",
         "messages": "Hlášení policie a zemí",
         "bridges": "Mosty",
@@ -436,9 +457,9 @@
       "address": "hledat adresu"
     },
     "planned": {
-      "head": "Plánované úplné uzavírky, příštích {d} dní",
-      "intro": "Ohlášeno Autobahn GmbH, dosud nezačalo (stav {t}).",
-      "none": "Autobahn GmbH na této dálnici neohlašuje na příštích {d} dní žádnou úplnou uzavírku (stav {t}).",
+      "head": "Plánované uzavírky a práce na silnici, příštích {d} dní",
+      "intro": "Uvedené zdroje je hlásí jako plánované (stav {t}).",
+      "none": "Na příštích {d} dní nejsou na této dálnici hlášeny žádné plánované uzavírky ani práce (stav {t}).",
       "noneStretch": "Na tomto úseku Autobahn GmbH neohlašuje na příštích {d} dní žádnou úplnou uzavírku (stav {t}); pro celou dálnici zrušte výběr.",
       "from": "od {t}",
       "error": "Plánované uzavírky teď nelze načíst.",
@@ -1086,7 +1107,34 @@
       "occupiedN": "obsazeno: {n}",
       "unknownN": "bez hlášení: {n}",
       "ended": "naposledy zveřejněno {d}, zdroj ukončen",
-      "endedUndated": "zdroj ukončen"
+      "endedUndated": "zdroj ukončen",
+      "prices": {
+        "from": "od {p}",
+        "session": "startovací poplatek {p}",
+        "minute": "{p} za minutu",
+        "included": "vč. DPH",
+        "excluded": "bez DPH",
+        "taxUnknown": "(daň neuvedena)",
+        "lastFrom": "od {a} minut",
+        "lastTo": "do {b} minut",
+        "lastSpan": "od {a} do {b} minut",
+        "atFrom": "od {a}. minuty",
+        "atTo": "do {b}. minuty",
+        "atSpan": "od {a}. do {b}. minuty",
+        "afterEnd": "{m} po skončení nabíjení",
+        "afterStart": "{m} po zahájení nabíjení",
+        "cap": "nejvýše {p}",
+        "validFrom": "platí od {t}",
+        "validUntil": "platí do {t}",
+        "utc": "{h} UTC podle provozovatele",
+        "operator": "slovy provozovatele: {text}",
+        "plus": "k tomu {fees}",
+        "differ": "na jiných bodech jiné poplatky",
+        "stand": "cena k {t}",
+        "noStand": "datum ceny neuvedeno",
+        "points": "{points}: {prices}",
+        "further": "plus další poplatky provozovatele"
+      }
     },
     "parking": {
       "kind": {

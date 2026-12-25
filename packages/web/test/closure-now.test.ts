@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { readAt, type BlockRead } from "../src/blocks/common.js";
-import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { rowNow, lampedNow, type Situation } from "../src/blocks/entry.js";
 import { renderMotorwayPage } from "../src/blocks/motorway-page.js";
 import { renderNewsTraffic } from "../src/blocks/news-traffic.js";
@@ -13,7 +13,7 @@ import { placeFirstHtml, renderPlaceCards, roadsSummary, type PlaceCardReads } f
 import { roadMark } from "../src/blocks/place-map.js";
 import { landCountsOf, longClosures, roadsOf, stateFirstHtml, type StateReads } from "../src/blocks/state-page.js";
 import { metaOf } from "../src/home/germany-now.js";
-import { LIVE_LANGS } from "../src/site/pages.js";
+import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { exampleOf, snapshotOf } from "./api-mock.js";
 
 type Row = Record<string, unknown>;
@@ -31,9 +31,9 @@ const RECORDED = String(snapshotOf<{ data: { situations: { id: string }[] } }>("
 const PUBLICATION = RECORDED.slice(RECORDED.lastIndexOf(":") + 1);
 const item = (o: Row = {}): Row => ({ status: "planned", term: "closure", id: "bab_messages:AS Alpha", publicationId: PUBLICATION, sourceFamily: "bab_messages", title: "A7 | AS Alpha - AS Beta", subtitle: "Alpha -> Beta", from: START, to: PLAN.until, windowStarts: [], windowEnds: [], lat: 50.1, lon: 8.6, ...o });
 const own = (o: Row = {}): Situation => row({ id: RECORDED, sourceFamily: "bab_messages", autobahnList: undefined, ...o });
-function motorway(situations: Situation[], items: Row[], now: Date, o: Row = {}): string {
+function motorway(situations: Situation[], items: Row[], now: Date, o: Row = {}, lang: Lang = "de"): string {
   const cond = readOf("getMotorwayConditions", { lamp: "green", lampReason: null, lampReasons: [], sight: [], situations, roadWide: WIDE, roadStatus: { windowEnd: "2027-01-08T00:00:00Z", items }, timeline: null, ...o }, now);
-  const a = renderMotorwayPage("de", "A7", { cond, list: null, timeline: null, crossings: null, weather: null, roadWeather: null, places: null } as unknown as Parameters<typeof renderMotorwayPage>[2], undefined, now);
+  const a = renderMotorwayPage(lang, "A7", { cond, list: null, timeline: null, crossings: null, weather: null, roadWeather: null, places: null } as unknown as Parameters<typeof renderMotorwayPage>[2], undefined, now);
   if (a.kind !== "page") throw new Error(a.kind);
   return a.html;
 }
@@ -89,6 +89,73 @@ describe("a planned closure whose start is reached while the answer is kept", ()
     const html = motorway([], [item({ from: "2026-12-01T00:00:00Z", wordsPhase: { from: START, until: null, state: "not_begun" } })], NOW);
     expect(html).toMatch(/ampel--red/u);
     expect(all(html, "#mwk-closures li")).toHaveLength(1);
+  });
+});
+
+describe("the motorway's first line agrees with its lamp and its lists", () => {
+  const RED = { lamp: "red", lampReasons: [{ reason: "road_closed", lamp: "red", count: 1 }] };
+  const line = (html: string): string => text(first(html, "#road-status")!);
+  const police = own({ validity: { from: "2026-12-01T00:00:00Z", until: null } });
+  it("a closure of another publisher alone is counted, in the line, under the lamp, in the questions", () => {
+    const html = motorway([police], [], NOW, RED);
+    expect(line(html)).toContain("1 Sperrung");
+    expect(text(first(html, ".motorway__counts")!)).toContain("1 Sperrung");
+    expect(text(first(html, ".motorway-faq")!)).toContain("auf der A7 jetzt gemeldet: 1 Sperrung");
+    expect(text(first(html, "#motorway")!)).not.toContain(BLOCKS_COPY.de.mw.page.quiet.split("(")[0]!);
+    // the operator's count stands where it holds more than the list
+    expect(line(motorway([police], [], NOW, { ...RED, roadWide: { ...WIDE, closures: 4, jams: 1 } }))).toContain("4 Sperrungen, 1 Stau");
+    // the messages the lamp counts beside the operator's reports join them; the list's rows are not added again
+    expect(line(motorway([police, { ...police, id: "datex:a:2" }], [], NOW, { ...RED, roadWide: { ...WIDE, closures: 1, police: { jams: 2, closures: 1 } } }))).toContain("2 Sperrungen, 2 Staus");
+    expect(line(motorway([own()], [], NOW, { roadWide: { ...WIDE, police: { jams: 0, closures: 1 } } }))).toContain("2 Sperrungen");
+  });
+  it("a police closure begun since the read joins the messages' count, beside the operator's", () => {
+    const wide = (closures: number): Row => ({ roadWide: { ...WIDE, closures, police: { jams: 0, closures: 0 } } });
+    expect(line(motorway([own()], [], NOW, wide(0)))).toContain("1 Sperrung ");
+    expect(line(motorway([own()], [], NOW, wide(1)))).toContain("2 Sperrungen");
+    expect(line(motorway([own()], [], BEFORE, wide(1)))).toContain("1 Sperrung ");
+    expect(lampedNow<Row>({ lamp: "green", lampReasons: [], situations: [own()], ...wide(0) }, NOW, new Date(READ))["roadWide"]).toEqual({ ...WIDE, police: { jams: 0, closures: 1 } });
+  });
+  it("the recorded A3 counts as its lamp does: 6 closures and 7 jams", () => {
+    const { data, meta } = snapshotOf<{ data: Row; meta: BlockRead["meta"] }>("getMotorwayConditions")!;
+    const cond = { data, meta: { ...meta, notesByFamily: {} }, heldMs: 0, stale: false };
+    const a = renderMotorwayPage("de", "A3", { cond, list: null, timeline: null, crossings: null, weather: null, roadWeather: null, places: null } as unknown as Parameters<typeof renderMotorwayPage>[2], undefined, new Date(meta.generatedAt));
+    expect(a.kind === "page" ? line(a.html) : "").toContain("6 Sperrungen, 7 Staus");
+  });
+  it.each(LIVE_LANGS)("%s: with nothing counted, the lamp's reason; over a closure to come, nothing in force; else nothing", (lang) => {
+    const c = BLOCKS_COPY[lang].mw.ampel;
+    const at = (o: Row, rows: Situation[] = []): string => line(motorway(rows, [], NOW, o, lang));
+    expect(at({ lamp: "amber", lampReasons: [{ reason: "narrowing", lamp: "amber", count: 0 }, { reason: "weather_warning", lamp: "amber", count: 2 }] })).toContain(`${c.why.warning} · ${fill(c.grouped, { n: 2 })}`);
+    expect(at({ lamp: "amber", lampReasons: [{ reason: "limited_sight", lamp: "amber", count: 1 }] })).toContain(c.sight.word);
+    expect(at({}, [row({ validity: { from: "2026-12-30T00:00:00Z", until: null } })])).toContain(c.greenListed.split("{t}")[0]!);
+    expect(at({})).not.toContain(c.greenListed.split("{t}")[0]!);
+  });
+});
+
+describe("what is planned is called what it is", () => {
+  // the head line with the next closure stands over a road with something counted
+  const COUNTED = { roadWide: { ...WIDE, jams: 1 } };
+  const later = { from: "2026-12-30T06:00:00Z", to: null };
+  it("works and restrictions are no closures: not in their row, not as the next closure, not in the example question", () => {
+    for (const [term, word] of [["roadworks", BLOCKS_COPY.de.entries.kinds.roadworks], ["restriction", BLOCKS_COPY.de.entries.kinds.restriction]] as const) {
+      const html = motorway([], [item({ ...later, term })], NOW, COUNTED);
+      const li = text(first(html, "#mwk-planned li")!);
+      expect(li).toContain(word);
+      expect(li).not.toMatch(/[Ss]perr/u);
+      expect(all(html, ".motorway__next")).toHaveLength(0);
+      expect(html).not.toContain("geplante Vollsperrung");
+      expect(text(first(motorway([], [item({ ...later, term, title: null, subtitle: null })], NOW), "#mwk-planned li")!)).not.toMatch(/[Ss]perr/u);
+    }
+  });
+  it("the next closure is the next closure, past nearer works, and is counted alone", () => {
+    const html = motorway([], [item({ ...later, from: "2026-12-26T06:00:00Z", term: "roadworks" }), item(later)], NOW, COUNTED);
+    expect(text(first(html, ".motorway__next")!)).toContain("30. Dez.");
+    expect(text(first(html, "#motorway")!)).toContain("1 geplante Vollsperrung.");
+  });
+  it.each(LIVE_LANGS)("%s: the card names both kinds, and no publisher for all", (lang) => {
+    const html = motorway([], [item({ ...later, term: "roadworks" })], NOW, {}, lang);
+    const p = BLOCKS_COPY[lang].mw.planned;
+    expect(card(html, "mwk-planned")).toContain(fill(p.head, { d: 14 }));
+    for (const x of [p.head, p.intro, p.none]) expect(x).not.toContain("Autobahn GmbH");
   });
 });
 

@@ -132,7 +132,28 @@
       "responsible": "Verantwortlich: {names}",
       "requester": "Auf Antrag von: {names}"
     },
-    "inGerman": "auf Deutsch"
+    "inGerman": "auf Deutsch",
+    "workFacts": {
+      "width": "Restbreite {n} m",
+      "weight": "höchstens {n} t",
+      "speed": "Tempo {n}",
+      "length": "{n} m lang",
+      "between": "von {a} bis {b}",
+      "at": "bei {a}",
+      "hours": "Arbeitszeiten laut Herausgeber: {text}",
+      "page": "{publisher}: Seite zu dieser Baustelle",
+      "paths": {
+        "carriageway": "Fahrbahn gesperrt",
+        "footway": "Gehweg gesperrt",
+        "cycleway": "Radweg gesperrt"
+      },
+      "pathsToCome": {
+        "carriageway": "Fahrbahn wird gesperrt",
+        "footway": "Gehweg wird gesperrt",
+        "cycleway": "Radweg wird gesperrt"
+      },
+      "unsaid": "Wo keine Breite oder kein Gewicht steht, ist nichts veröffentlicht; eine Grenze kann es trotzdem geben."
+    }
   },
   "mw": {
     "page": {
@@ -215,7 +236,7 @@
         "jams": "Staus",
         "warnings": "Weitere Warnmeldungen",
         "roadworks": "Baustellen",
-        "planned": "Geplante Sperrungen",
+        "planned": "Geplante Sperrungen und Baustellen",
         "crossings": "Kreuzungen und verbundene Autobahnen",
         "messages": "Polizei- und Landesmeldungen",
         "bridges": "Brücken",
@@ -419,9 +440,9 @@
       "address": "Adresse suchen"
     },
     "planned": {
-      "head": "Geplante Vollsperrungen, nächste {d} Tage",
-      "intro": "Angekündigt von der Autobahn GmbH, noch nicht begonnen (Stand {t}).",
-      "none": "Für die nächsten {d} Tage kündigt die Autobahn GmbH auf dieser Autobahn keine Vollsperrung an (Stand {t}).",
+      "head": "Geplante Sperrungen und Baustellen, nächste {d} Tage",
+      "intro": "Von den genannten Quellen als geplant gemeldet (Stand {t}).",
+      "none": "Für die nächsten {d} Tage ist auf dieser Autobahn keine Sperrung oder Baustelle als geplant gemeldet (Stand {t}).",
       "noneStretch": "In diesem Abschnitt kündigt die Autobahn GmbH für die nächsten {d} Tage keine Vollsperrung an (Stand {t}); für die ganze Autobahn siehe ohne Auswahl.",
       "from": "ab {t}",
       "error": "Die geplanten Sperrungen sind gerade nicht lesbar.",
@@ -1044,7 +1065,34 @@
       "occupiedN": "{n} belegt",
       "unknownN": "{n} ohne Meldung",
       "ended": "zuletzt veröffentlicht am {d}, Quelle eingestellt",
-      "endedUndated": "Quelle eingestellt"
+      "endedUndated": "Quelle eingestellt",
+      "prices": {
+        "from": "ab {p}",
+        "session": "Startgebühr {p}",
+        "minute": "{p} je Minute",
+        "included": "inkl. USt",
+        "excluded": "zzgl. USt",
+        "taxUnknown": "(Steuer nicht angegeben)",
+        "lastFrom": "ab {a} Minuten",
+        "lastTo": "bis {b} Minuten",
+        "lastSpan": "ab {a} bis {b} Minuten",
+        "atFrom": "ab Minute {a}",
+        "atTo": "bis Minute {b}",
+        "atSpan": "ab Minute {a} bis Minute {b}",
+        "afterEnd": "{m} nach Ladeende",
+        "afterStart": "{m} nach Ladebeginn",
+        "cap": "höchstens {p}",
+        "validFrom": "gilt ab {t}",
+        "validUntil": "gilt bis {t}",
+        "utc": "{h} UTC laut Betreiber",
+        "operator": "laut Betreiber: {text}",
+        "plus": "dazu {fees}",
+        "differ": "an anderen Ladepunkten andere Gebühren",
+        "stand": "Preisstand {t}",
+        "noStand": "Preisstand nicht angegeben",
+        "points": "{points}: {prices}",
+        "further": "dazu weitere Gebühren des Betreibers"
+      }
     },
     "parking": {
       "kind": {

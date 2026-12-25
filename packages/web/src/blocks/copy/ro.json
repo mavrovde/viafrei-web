@@ -136,7 +136,28 @@
       "responsible": "Responsabil: {names}",
       "requester": "Solicitant: {names}"
     },
-    "inGerman": "în germană"
+    "inGerman": "în germană",
+    "workFacts": {
+      "width": "lățime rămasă {n} m",
+      "weight": "cel mult {n} t",
+      "speed": "limită {n} km/h",
+      "length": "lungime {n} m",
+      "between": "de la {a} până la {b}",
+      "at": "la {a}",
+      "hours": "programul lucrărilor conform sursei: {text}",
+      "page": "{publisher}: pagina acestor lucrări",
+      "paths": {
+        "carriageway": "carosabil închis",
+        "footway": "trotuar închis",
+        "cycleway": "pistă de biciclete închisă"
+      },
+      "pathsToCome": {
+        "carriageway": "carosabilul va fi închis",
+        "footway": "trotuarul va fi închis",
+        "cycleway": "pista de biciclete va fi închisă"
+      },
+      "unsaid": "Unde nu este indicată o lățime sau o greutate, nu s-a publicat niciuna; o limită poate exista totuși."
+    }
   },
   "mw": {
     "page": {
@@ -224,7 +245,7 @@
         "jams": "Ambuteiaje",
         "warnings": "Alte avertizări",
         "roadworks": "Lucrări",
-        "planned": "Închideri planificate",
+        "planned": "Închideri și lucrări planificate",
         "crossings": "Noduri rutiere și autostrăzi legate",
         "messages": "Mesaje ale poliției și landurilor",
         "bridges": "Poduri",
@@ -432,9 +453,9 @@
       "address": "caută adresa"
     },
     "planned": {
-      "head": "Închideri totale planificate în următoarele {d} zile",
-      "intro": "Anunțate de Autobahn GmbH, încă neîncepute (situația la {t}).",
-      "none": "Pentru următoarele {d} zile Autobahn GmbH nu anunță nicio închidere totală pe această autostradă (situația la {t}).",
+      "head": "Închideri și lucrări planificate în următoarele {d} zile",
+      "intro": "Raportate ca planificate de sursele indicate (situația la {t}).",
+      "none": "Pentru următoarele {d} zile nu sunt raportate închideri sau lucrări planificate pe această autostradă (situația la {t}).",
       "noneStretch": "Pe acest tronson Autobahn GmbH nu anunță nicio închidere totală pentru următoarele {d} zile (situația la {t}); pentru întreaga autostradă, anulați selecția.",
       "from": "de la {t}",
       "error": "Închiderile planificate nu pot fi citite acum.",
@@ -1076,7 +1097,34 @@
       "occupiedN": "{n} ocupate",
       "unknownN": "{n} fără citire",
       "ended": "publicat ultima dată la {d}, sursă întreruptă",
-      "endedUndated": "sursă întreruptă"
+      "endedUndated": "sursă întreruptă",
+      "prices": {
+        "from": "de la {p}",
+        "session": "taxă de pornire {p}",
+        "minute": "{p} pe minut",
+        "included": "cu TVA",
+        "excluded": "fără TVA",
+        "taxUnknown": "(taxa nu este indicată)",
+        "lastFrom": "de la {a} minute",
+        "lastTo": "până la {b} minute",
+        "lastSpan": "de la {a} la {b} minute",
+        "atFrom": "din minutul {a}",
+        "atTo": "până la minutul {b}",
+        "atSpan": "de la minutul {a} la minutul {b}",
+        "afterEnd": "{m} după terminarea încărcării",
+        "afterStart": "{m} după începerea încărcării",
+        "cap": "cel mult {p}",
+        "validFrom": "valabil din {t}",
+        "validUntil": "valabil până la {t}",
+        "utc": "{h} UTC conform operatorului",
+        "operator": "în cuvintele operatorului: {text}",
+        "plus": "plus {fees}",
+        "differ": "la alte puncte taxele diferă",
+        "stand": "preț la {t}",
+        "noStand": "data prețului nu este indicată",
+        "points": "{points}: {prices}",
+        "further": "plus alte taxe ale operatorului"
+      }
     },
     "parking": {
       "kind": {

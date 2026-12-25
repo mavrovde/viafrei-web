@@ -132,7 +132,28 @@
       "responsible": "Responsible: {names}",
       "requester": "At the request of: {names}"
     },
-    "inGerman": "in German"
+    "inGerman": "in German",
+    "workFacts": {
+      "width": "{n} m of width left",
+      "weight": "at most {n} t",
+      "speed": "speed limit {n} km/h",
+      "length": "{n} m long",
+      "between": "from {a} to {b}",
+      "at": "at {a}",
+      "hours": "hours of work as published: {text}",
+      "page": "{publisher}: page on these works",
+      "paths": {
+        "carriageway": "carriageway closed",
+        "footway": "footway closed",
+        "cycleway": "cycle path closed"
+      },
+      "pathsToCome": {
+        "carriageway": "carriageway will be closed",
+        "footway": "footway will be closed",
+        "cycleway": "cycle path will be closed"
+      },
+      "unsaid": "Where no width or no weight is stated, none is published; there may still be a limit."
+    }
   },
   "mw": {
     "page": {
@@ -215,7 +236,7 @@
         "jams": "Jams",
         "warnings": "Other warnings",
         "roadworks": "Roadworks",
-        "planned": "Planned closures",
+        "planned": "Planned closures and roadworks",
         "crossings": "Interchanges and connected motorways",
         "messages": "Police and Land messages",
         "bridges": "Bridges",
@@ -419,9 +440,9 @@
       "address": "search the address"
     },
     "planned": {
-      "head": "Planned full closures, next {d} days",
-      "intro": "Announced by Autobahn GmbH, not started yet (as of {t}).",
-      "none": "Autobahn GmbH announces no full closure on this motorway for the next {d} days (as of {t}).",
+      "head": "Planned closures and roadworks, next {d} days",
+      "intro": "Reported as planned by the sources named (as of {t}).",
+      "none": "No closure or roadworks are reported as planned on this motorway for the next {d} days (as of {t}).",
       "noneStretch": "Autobahn GmbH announces no full closure in this stretch for the next {d} days (as of {t}); for the whole motorway, clear the selection.",
       "from": "from {t}",
       "error": "The planned closures cannot be read right now.",
@@ -1044,7 +1065,34 @@
       "occupiedN": "{n} occupied",
       "unknownN": "{n} no reading",
       "ended": "last published {d}, source discontinued",
-      "endedUndated": "source discontinued"
+      "endedUndated": "source discontinued",
+      "prices": {
+        "from": "from {p}",
+        "session": "start fee {p}",
+        "minute": "{p} per minute",
+        "included": "incl. VAT",
+        "excluded": "plus VAT",
+        "taxUnknown": "(tax not stated)",
+        "lastFrom": "from {a} minutes",
+        "lastTo": "until {b} minutes",
+        "lastSpan": "from {a} to {b} minutes",
+        "atFrom": "from minute {a}",
+        "atTo": "until minute {b}",
+        "atSpan": "from minute {a} to minute {b}",
+        "afterEnd": "{m} after charging ends",
+        "afterStart": "{m} after charging starts",
+        "cap": "at most {p}",
+        "validFrom": "applies from {t}",
+        "validUntil": "applies until {t}",
+        "utc": "{h} UTC as the operator states",
+        "operator": "in the operator’s words: {text}",
+        "plus": "plus {fees}",
+        "differ": "other charge points have other fees",
+        "stand": "price as of {t}",
+        "noStand": "date of the price not stated",
+        "points": "{points}: {prices}",
+        "further": "plus further fees of the operator"
+      }
     },
     "parking": {
       "kind": {

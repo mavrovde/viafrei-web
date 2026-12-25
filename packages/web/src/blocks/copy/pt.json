@@ -132,7 +132,28 @@
       "responsible": "Responsável: {names}",
       "requester": "A pedido de: {names}"
     },
-    "inGerman": "em alemão"
+    "inGerman": "em alemão",
+    "workFacts": {
+      "width": "largura restante {n} m",
+      "weight": "no máximo {n} t",
+      "speed": "limite de {n} km/h",
+      "length": "{n} m de comprimento",
+      "between": "de {a} a {b}",
+      "at": "em {a}",
+      "hours": "horário das obras segundo a fonte: {text}",
+      "page": "{publisher}: página sobre estas obras",
+      "paths": {
+        "carriageway": "faixa de rodagem cortada",
+        "footway": "passeio cortado",
+        "cycleway": "ciclovia cortada"
+      },
+      "pathsToCome": {
+        "carriageway": "a faixa de rodagem será cortada",
+        "footway": "o passeio será cortado",
+        "cycleway": "a ciclovia será cortada"
+      },
+      "unsaid": "Onde não consta uma largura ou um peso, nada foi publicado; ainda assim pode haver um limite."
+    }
   },
   "mw": {
     "page": {
@@ -215,7 +236,7 @@
         "jams": "Filas",
         "warnings": "Outros avisos",
         "roadworks": "Obras",
-        "planned": "Cortes programados",
+        "planned": "Cortes e obras programados",
         "crossings": "Nós e autoestradas ligadas",
         "messages": "Polícia e estados federados",
         "bridges": "Pontes",
@@ -419,9 +440,9 @@
       "address": "procurar a morada"
     },
     "planned": {
-      "head": "Cortes totais programados, próximos {d} dias",
-      "intro": "Anunciados pela Autobahn GmbH, ainda não iniciados (dados das {t}).",
-      "none": "A Autobahn GmbH não anuncia nenhum corte total nesta autoestrada para os próximos {d} dias (dados das {t}).",
+      "head": "Cortes e obras programados, próximos {d} dias",
+      "intro": "Comunicados como programados pelas fontes indicadas (dados das {t}).",
+      "none": "Não há cortes nem obras comunicados como programados nesta autoestrada para os próximos {d} dias (dados das {t}).",
       "noneStretch": "A Autobahn GmbH não anuncia nenhum corte total neste troço para os próximos {d} dias (dados das {t}); para toda a autoestrada, anule a seleção.",
       "from": "a partir de {t}",
       "error": "Os cortes programados não estão legíveis neste momento.",
@@ -1045,7 +1066,34 @@
       "occupiedN": "ocupados: {n}",
       "unknownN": "sem leitura: {n}",
       "ended": "última publicação a {d}, fonte descontinuada",
-      "endedUndated": "fonte descontinuada"
+      "endedUndated": "fonte descontinuada",
+      "prices": {
+        "from": "a partir de {p}",
+        "session": "taxa de início {p}",
+        "minute": "{p} por minuto",
+        "included": "IVA incl.",
+        "excluded": "IVA excl.",
+        "taxUnknown": "(imposto não indicado)",
+        "lastFrom": "a partir de {a} minutos",
+        "lastTo": "até {b} minutos",
+        "lastSpan": "de {a} a {b} minutos",
+        "atFrom": "a partir do minuto {a}",
+        "atTo": "até ao minuto {b}",
+        "atSpan": "do minuto {a} ao minuto {b}",
+        "afterEnd": "{m} após o fim do carregamento",
+        "afterStart": "{m} após o início do carregamento",
+        "cap": "no máximo {p}",
+        "validFrom": "válido a partir de {t}",
+        "validUntil": "válido até {t}",
+        "utc": "{h} UTC segundo o operador",
+        "operator": "nas palavras do operador: {text}",
+        "plus": "mais {fees}",
+        "differ": "noutros pontos, outras taxas",
+        "stand": "preço em {t}",
+        "noStand": "data do preço não indicada",
+        "points": "{points}: {prices}",
+        "further": "mais outras taxas do operador"
+      }
     },
     "parking": {
       "kind": {

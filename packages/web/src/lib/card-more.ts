@@ -25,6 +25,8 @@ import { departuresOf, departuresTable } from "../blocks/departures.js";
 import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
 import { MOTORWAY_PAGER_PAGES_MAX } from "../blocks/motorway-pager.js";
 import { boardStep } from "../blocks/station-page.js";
+import { townSpeedStep } from "../blocks/place-cards.js";
+import { townMoreAskOf } from "../blocks/speed-town.js";
 import { boardMoreAskOf } from "../blocks/station-board-more.js";
 import { cardRowsOf, cardStepHtml, MOTORWAY_CARD_PAGE_SIZE } from "../blocks/motorway-card-pager.js";
 import { MOTORWAY_FILTER_KINDS, type MotorwayFilterKind } from "./motorway-filter.js";
@@ -261,6 +263,12 @@ export async function cardMoreRoute(request: Request, o: CardMoreOptions): Promi
     const html = await boardStep(board, o);
     if (html === null) return refuse(502);
     return new Response(html, { status: 200, headers: CARD_MORE_HEADERS });
+  }
+  // a town's speed-check list past the card's read (`blocks/speed-town.ts`): one read per open
+  const town = townMoreAskOf(params);
+  if (town !== null) {
+    const html = await townSpeedStep(town, o);
+    return html === null ? refuse(502) : new Response(html, { status: 200, headers: CARD_MORE_HEADERS });
   }
   const ask = departuresAskOf(params);
   if (ask === null) return refuse(400);

@@ -132,7 +132,28 @@
       "responsible": "Responsabile: {names}",
       "requester": "Su richiesta di: {names}"
     },
-    "inGerman": "in tedesco"
+    "inGerman": "in tedesco",
+    "workFacts": {
+      "width": "larghezza residua {n} m",
+      "weight": "al massimo {n} t",
+      "speed": "limite di {n} km/h",
+      "length": "lunghezza {n} m",
+      "between": "da {a} a {b}",
+      "at": "presso {a}",
+      "hours": "orari dei lavori secondo la fonte: {text}",
+      "page": "{publisher}: pagina su questi lavori",
+      "paths": {
+        "carriageway": "carreggiata chiusa",
+        "footway": "marciapiede chiuso",
+        "cycleway": "pista ciclabile chiusa"
+      },
+      "pathsToCome": {
+        "carriageway": "la carreggiata sarà chiusa",
+        "footway": "il marciapiede sarà chiuso",
+        "cycleway": "la pista ciclabile sarà chiusa"
+      },
+      "unsaid": "Dove non è indicata una larghezza o un peso, non è pubblicato nulla; un limite può comunque esserci."
+    }
   },
   "mw": {
     "page": {
@@ -215,7 +236,7 @@
         "jams": "Code",
         "warnings": "Altri avvisi",
         "roadworks": "Lavori",
-        "planned": "Chiusure programmate",
+        "planned": "Chiusure e lavori programmati",
         "crossings": "Svincoli e autostrade collegate",
         "messages": "Messaggi di polizia e Länder",
         "bridges": "Ponti",
@@ -419,9 +440,9 @@
       "address": "cerca l’indirizzo"
     },
     "planned": {
-      "head": "Chiusure totali programmate, prossimi {d} giorni",
-      "intro": "Annunciate dalla Autobahn GmbH, non ancora iniziate (aggiornato alle {t}).",
-      "none": "La Autobahn GmbH non annuncia alcuna chiusura totale su questa autostrada per i prossimi {d} giorni (aggiornato alle {t}).",
+      "head": "Chiusure e lavori programmati, prossimi {d} giorni",
+      "intro": "Segnalati come programmati dalle fonti indicate (aggiornato alle {t}).",
+      "none": "Per i prossimi {d} giorni non risultano chiusure o lavori programmati su questa autostrada (aggiornato alle {t}).",
       "noneStretch": "La Autobahn GmbH non annuncia alcuna chiusura totale su questo tratto per i prossimi {d} giorni (aggiornato alle {t}); per l’intera autostrada, annulli la selezione.",
       "from": "dal {t}",
       "error": "Le chiusure programmate al momento non sono leggibili.",
@@ -1045,7 +1066,34 @@
       "occupiedN": "occupati: {n}",
       "unknownN": "senza rilevazione: {n}",
       "ended": "ultima pubblicazione il {d}, fonte sospesa",
-      "endedUndated": "fonte sospesa"
+      "endedUndated": "fonte sospesa",
+      "prices": {
+        "from": "da {p}",
+        "session": "costo di avvio {p}",
+        "minute": "{p} al minuto",
+        "included": "IVA incl.",
+        "excluded": "IVA escl.",
+        "taxUnknown": "(imposta non indicata)",
+        "lastFrom": "da {a} minuti",
+        "lastTo": "fino a {b} minuti",
+        "lastSpan": "da {a} a {b} minuti",
+        "atFrom": "dal minuto {a}",
+        "atTo": "fino al minuto {b}",
+        "atSpan": "dal minuto {a} al minuto {b}",
+        "afterEnd": "{m} dopo la fine della ricarica",
+        "afterStart": "{m} dopo l’inizio della ricarica",
+        "cap": "al massimo {p}",
+        "validFrom": "valido dal {t}",
+        "validUntil": "valido fino al {t}",
+        "utc": "{h} UTC secondo il gestore",
+        "operator": "nelle parole del gestore: {text}",
+        "plus": "più {fees}",
+        "differ": "altre tariffe agli altri punti di ricarica",
+        "stand": "prezzo al {t}",
+        "noStand": "data del prezzo non indicata",
+        "points": "{points}: {prices}",
+        "further": "più altri costi del gestore"
+      }
     },
     "parking": {
       "kind": {

@@ -86,7 +86,7 @@ describe("the world's quiet A61", () => {
     const html = a.kind === "page" ? a.html : "";
     const quiet = html.slice(html.indexOf('id="mw-quiet"'));
     const chips = [...quiet.matchAll(/class="mwk-chip__t"[^>]*>([^<]*)</gu)].map((m) => m[1]);
-    expect(chips).toEqual(["Sperrungen", "Staus", "Baustellen", "Geplante Sperrungen", "Umleitungen", "Polizei- und Landesmeldungen", "Städte an der Route", "Brücken", "Grenzübergänge"]);
+    expect(chips).toEqual(["Sperrungen", "Staus", "Baustellen", "Geplante Sperrungen und Baustellen", "Umleitungen", "Polizei- und Landesmeldungen", "Städte an der Route", "Brücken", "Grenzübergänge"]);
   });
 
   it("each card of the A61's grid and its reference block leads its head with its kind's icon, as 0.11.7's cardHtml did", async () => {
