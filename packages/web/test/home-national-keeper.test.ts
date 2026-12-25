@@ -5,7 +5,7 @@
  * fresh time; a home view then needs no permit for them, a visitor never waits on the keeper's ask, and when the API
  * does not answer the reads still go stale and then to error by the cache's rule.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_RULE, answerHoldMs, cacheClassOf, createApiCache, createApiLimiter, type ApiCache, type ApiLimiter } from "../src/api/cache.js";
 import { FUEL_BOARD_PATH, fuelBoardFromApi } from "../src/blocks/fuel-board.js";
 import { FIXTURE } from "./fuel-board-report.js";
@@ -18,6 +18,11 @@ import { clearHomeKept } from "../src/lib/home-kept.js";
 import { setLogSink } from "../src/lib/log.js";
 import { EMBEDDED_TILES } from "../src/lib/tiles.js";
 import { API_BASE, createApiMock, exampleOf } from "./api-mock.js";
+
+// each home's own `/v1/germany/now`: the most keys the keeper can hold (the settings are read when they are first imported)
+vi.hoisted(() => {
+  process.env["WEB_API_OWN_LANGUAGE"] = "1";
+});
 
 const HOME_OPS = ["getGermanyNow", "getNationalSummary", "listMotorways"];
 const BUDGET = 1_000_000;

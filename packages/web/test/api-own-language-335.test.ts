@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { apiLangFor, API_GET_OPERATIONS, MESSAGE_TEXT_PATHS, OWN_LANGUAGE_PATHS } from "../src/api/client.js";
-import { readSettings } from "../src/lib/settings.js";
+import { readSettings, SETTINGS } from "../src/lib/settings.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 type Param = { readonly $ref?: string; readonly name?: string; readonly schema?: { readonly $ref?: string; readonly enum?: readonly string[] } };
@@ -58,13 +58,13 @@ describe("the language a read is asked in", () => {
     }
   });
   it("on: the page's own; off: German for German, English for the others, message texts still the page's own", () => {
-    expect(apiLangFor("/v1/stop-boards", "ru")).toBe("ru");
+    expect(apiLangFor("/v1/stop-boards", "ru")).toBe(SETTINGS.apiOwnLanguage === 1 ? "ru" : "en");
     for (const p of OWN_LANGUAGE_PATHS) expect([apiLangFor(p, "de", false), apiLangFor(p, "ru", false), apiLangFor(p, "ru", true)], p).toEqual(["de", "en", "ru"]);
     for (const p of MESSAGE_TEXT_PATHS) expect(apiLangFor(p, "ru", false), p).toBe("ru");
   });
-  it("the setting is 0 or 1, 1 where it is not set", () => {
-    expect(readSettings({}).apiOwnLanguage).toBe(1);
-    expect(readSettings({ WEB_API_OWN_LANGUAGE: "0" }).apiOwnLanguage).toBe(0);
+  it("the setting is 0 or 1, 0 where it is not set", () => {
+    expect(readSettings({}).apiOwnLanguage).toBe(0);
+    expect(readSettings({ WEB_API_OWN_LANGUAGE: "1" }).apiOwnLanguage).toBe(1);
     expect(() => readSettings({ WEB_API_OWN_LANGUAGE: "2" })).toThrow(/WEB_API_OWN_LANGUAGE/u);
   });
 });
