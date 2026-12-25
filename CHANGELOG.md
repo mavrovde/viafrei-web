@@ -2,6 +2,19 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.29.0](https://github.com/mavrovde/viafrei-web/compare/v0.28.0...v0.29.0) (2026-12-25)
+
+
+### Added
+
+* visible repairs, four switches less, the page's own language prepared ([#339](https://github.com/mavrovde/viafrei-web/issues/339)) ([7212e64](https://github.com/mavrovde/viafrei-web/commit/7212e64ef1957f15a3edea6549d0279150b3cb7f))
+
+
+### Changed
+
+* first clean-up, texts out of the code and three old switches removed ([#336](https://github.com/mavrovde/viafrei-web/issues/336)) ([ee2a460](https://github.com/mavrovde/viafrei-web/commit/ee2a460ed18f0e3063261aae0d711ade5cc5977f))
+* second clean-up, unused code out and a consent script of 14 KB ([#338](https://github.com/mavrovde/viafrei-web/issues/338)) ([977eff8](https://github.com/mavrovde/viafrei-web/commit/977eff88f25b5f3d9695f6a19b8dd5693878fae0))
+
 ## [0.28.0](https://github.com/mavrovde/viafrei-web/compare/v0.27.0...v0.28.0) (2026-12-25)
 
 
