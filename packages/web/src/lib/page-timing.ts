@@ -13,8 +13,8 @@
  *    duration of its own on an answer, so its own share of a call is not known here;
  *  - `bodyMs` / `bodyMaxMs`: from the answer's head to its body read whole (this process's read and decompression);
  *  - `heldOverMs` / `heldOverMaxMs`: how long a permit was still held after the answer's head was read. The permit
- *    covers the API's call alone (`api/cache.ts` `read`), so this is 0 unless the read kept its permit through its body:
- *    the rollback (`WEB_API_PERMIT_AT_HEAD` 0), or a body one too many (`WEB_API_BODIES_OPEN_MAX`);
+ *    covers the API's call alone (`api/cache.ts` `read`), so this is 0 unless the read kept its permit through its body,
+ *    as one too many does (`WEB_API_BODIES_OPEN_MAX`);
  *    A call that got no answer counts too, up to its end or, still open when the line is written, up to then: a page that
  *    spent its time on calls the API never answered says so (prod 2026-12-23: two such pages said 0 calls, 0 ms);
  *  - `calls`: the API calls made for the page; `joined`: the reads that waited on a call another read had started

@@ -51,7 +51,6 @@ const post = (path: string, headers: Record<string, string>, body: unknown): Req
 
 beforeEach(() => {
   vi.stubEnv("WEB_FRAGMENT_KEY", KEY);
-  vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
 });
 afterEach(() => void vi.unstubAllEnvs());
 

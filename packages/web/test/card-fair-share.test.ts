@@ -1,5 +1,5 @@
 /**
- * The card lane's fair share (`createApiLimiter`, `WEB_API_CARD_FAIR_SHARE`). Prod 2026-12-09 (web 0.11.3): nearly
+ * The card lane's fair share (`createApiLimiter`). Prod 2026-12-09 (web 0.11.3): nearly
  * every degraded charging view had `problems.limiter: 1` and took its whole budget (p50 1.81 s of 2 s, the budget less
  * `LIMITER_MIN_START_MS`): its one card read, the bundled cards, read last with what was left of the page's deadline,
  * queued first in, first out behind the card bursts of station pages (each its own ten reads and its bundle at once)
@@ -7,9 +7,8 @@
  * fewest card permits starts first, so a page of one card read waits for permits, not for another page's burst.
  */
 import { describe, expect, it } from "vitest";
-import { createApiLimiter, API_CARD_FAIR_SHARE, createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
+import { createApiLimiter, createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { apiProblemsNow, apiRequestNow, withApiProblems } from "../src/lib/api-problems.js";
-import { SETTING_SPECS } from "../src/lib/settings.js";
 import { PLACE_CARDS_BUNDLE_PERMITS } from "../src/blocks/place-cards.js";
 import type { ApiFetch } from "../src/api/client.js";
 import { API_BASE } from "./api-mock.js";
@@ -20,11 +19,11 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
  * One station page's burst and one charging page's bundle on a limiter of 8; the order the queued card reads start in.
  * Strictly first in, first out past a head that does not fit unless `wideBypassMs` is given (`WEB_LIMITER_WIDE_BYPASS_MS`).
  */
-async function burstThenBundle(fairShare: boolean, wideBypassMs = 0): Promise<readonly string[]> {
+async function burstThenBundle(wideBypassMs = 0): Promise<readonly string[]> {
   const station = {};
   const charging = {};
   let page: object = station;
-  const l = createApiLimiter(8, { fairShare, ownerOf: () => page, wideBypassMs });
+  const l = createApiLimiter(8, { ownerOf: () => page, wideBypassMs });
   const order: string[] = [];
   // the station page holds all 8 permits and has its further reads queued: eight more single reads and its bundle
   const running = await Promise.all(Array.from({ length: 8 }, () => l.acquire("card", 5_000)));
@@ -52,25 +51,16 @@ async function burstThenBundle(fairShare: boolean, wideBypassMs = 0): Promise<re
 }
 
 describe("the card lane's fair share", () => {
-  it("is a validated setting, on by default", () => {
-    expect(SETTING_SPECS.apiCardFairShare).toMatchObject({ env: "WEB_API_CARD_FAIR_SHARE", def: 1, min: 0, max: 1 });
-    expect(API_CARD_FAIR_SHARE).toBe(true);
-  });
-
   it("a charging page's one bundle starts once its permits are free, not after a station page's whole burst", async () => {
-    const order = await burstThenBundle(true);
+    const order = await burstThenBundle();
     // four permits free: the charging page holds none, the station page four: the charging bundle is the head
     expect(order[0]).toBe("chargingBundle");
     // the station page's own reads keep their order
     expect(order.filter((x) => x !== "chargingBundle")).toEqual([...Array.from({ length: 8 }, (_, i) => `station${String(i)}`), "stationBundle"]);
   });
 
-  it("off (the rollback): first in, first out, the charging bundle last", async () => {
-    expect(await burstThenBundle(false)).toEqual([...Array.from({ length: 8 }, (_, i) => `station${String(i)}`), "stationBundle", "chargingBundle"]);
-  });
-
   it("reads outside any request share one page: among themselves first in, first out", async () => {
-    const l = createApiLimiter(1, { fairShare: true, ownerOf: () => undefined });
+    const l = createApiLimiter(1, { ownerOf: () => undefined });
     const order: number[] = [];
     const held = await l.acquire("card", 1_000);
     const reads = [1, 2, 3].map((n) => l.acquire("card", 1_000).then((r) => (order.push(n), r!(), r)));
@@ -82,7 +72,7 @@ describe("the card lane's fair share", () => {
   it("reads outside any request are charged what they hold: a queued one does not pass a page holding fewer", async () => {
     const page = {};
     let now: object | undefined;
-    const l = createApiLimiter(5, { fairShare: true, ownerOf: () => now });
+    const l = createApiLimiter(5, { ownerOf: () => now });
     // three permits held outside any request, two by the page: the limiter is full
     now = undefined;
     const outside = await Promise.all([l.acquire("card", 1_000), l.acquire("card", 1_000), l.acquire("card", 1_000)]);
@@ -112,7 +102,7 @@ describe("the card lane's fair share", () => {
     const station = {};
     const charging = {};
     let now: object = station;
-    const l = createApiLimiter(8, { fairShare: true, ownerOf: () => now });
+    const l = createApiLimiter(8, { ownerOf: () => now });
     const order: string[] = [];
     // the station page holds 7 card permits, one is free; its bundle queues at the head and waits for 4
     const running = await Promise.all(Array.from({ length: 7 }, () => l.acquire("card", 1_000)));
@@ -138,8 +128,8 @@ describe("the card lane's fair share", () => {
     // reads answer after 120 ms; the charging page's bundle has 600 ms: behind the burst (8 running, 32 queued, its
     // bundle) first in, first out it would start after about 600 ms, and the limiter fails it
     const answer = (): ReturnType<ApiFetch> => sleep(120).then(() => ({ status: 200, headers: { get: (n: string) => (n === "content-type" ? "application/json" : null) }, json: () => Promise.resolve({ data: [], meta: {} }) }));
-    const run = async (fairShare: boolean) => {
-      const limiter = createApiLimiter(8, { fairShare });
+    const run = async () => {
+      const limiter = createApiLimiter(8);
       const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: answer, env: {}, rules: SITE_CACHE_RULES, limiter });
       const burst = withApiProblems(async () => {
         await Promise.all([
@@ -156,7 +146,6 @@ describe("the card lane's fair share", () => {
       await burst;
       return charging;
     };
-    expect(await run(true)).toEqual({ state: "fresh", problems: undefined });
-    expect(await run(false)).toMatchObject({ state: "error", problems: { limiter: 1, limiter_in_flight: 8 } });
+    expect(await run()).toEqual({ state: "fresh", problems: undefined });
   }, 10_000);
 });

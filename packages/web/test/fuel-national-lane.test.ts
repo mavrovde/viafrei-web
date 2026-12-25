@@ -12,7 +12,7 @@ import { API_BASE, createApiMock } from "./api-mock.js";
 describe("the home's national fuel read asks in the limiter's first lane", () => {
   it("starts before card reads that queued earlier, when the one permit comes back", async () => {
     const m = createApiMock({ offered: ["getFuelNational"] });
-    const real = createApiLimiter(1, { fairShare: false });
+    const real = createApiLimiter(1);
     // the order the permits are granted in, by lane: the fuel read's is the only `first` one here
     const granted: string[] = [];
     const limiter: ApiLimiter = { ...real, acquire: (lane, waitMs, permits, signal) => real.acquire(lane, waitMs, permits, signal).then((r) => (r === null ? r : (granted.push(lane), r))) };

@@ -109,11 +109,9 @@ describe("the keys from the environment", () => {
 });
 
 describe("the start", () => {
-  it("no key while the cards are left to the browser is refused; a key, or the switch off, is not", () => {
-    expect(() => requireFragmentKeys({})).toThrow(/^WEB_FRAGMENT_KEY must be set .* while WEB_PLACE_CARDS_LATER is 1/u);
-    expect(() => requireFragmentKeys({ WEB_PLACE_CARDS_LATER: "1" })).toThrow(/WEB_FRAGMENT_KEY must be set/u);
+  it("no key is refused, and one of the wrong shape; a key is not", () => {
+    expect(() => requireFragmentKeys({})).toThrow(/^WEB_FRAGMENT_KEY must be set /u);
     expect(() => requireFragmentKeys({ [FRAGMENT_KEY_ENV]: A })).not.toThrow();
-    expect(() => requireFragmentKeys({ WEB_PLACE_CARDS_LATER: "0" })).not.toThrow();
-    expect(() => requireFragmentKeys({ WEB_PLACE_CARDS_LATER: "0", [FRAGMENT_KEY_ENV]: "nope" })).toThrow(/must be exactly 64 hex/u);
+    expect(() => requireFragmentKeys({ [FRAGMENT_KEY_ENV]: "nope" })).toThrow(/must be exactly 64 hex/u);
   });
 });

@@ -45,18 +45,13 @@ afterEach(() => {
 
 describe("who gets the cards in the document", () => {
   it("a verified search engine or AI assistant (the search lane) keeps them; anyone else, unverified claims included, gets the frames", () => {
-    vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
     vi.stubEnv("WEB_FRAGMENT_KEY", KEY_HEX);
     expect(withAgentClass("search", () => cardsLater())).toBe(false);
     expect(withAgentClass(null, () => cardsLater())).toBe(true);
     expect(withAgentClass("crawler", () => cardsLater())).toBe(true);
     expect(withAgentClass("seo", () => cardsLater())).toBe(true);
-    // the rollback: every document reads its cards, as before
-    vi.stubEnv("WEB_PLACE_CARDS_LATER", "0");
-    expect(withAgentClass(null, () => cardsLater())).toBe(false);
   });
   it("without a signing key no document leaves its cards to the browser: no frame could be answered", () => {
-    vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
     vi.stubEnv("WEB_FRAGMENT_KEY", "");
     expect(withAgentClass(null, () => cardsLater())).toBe(false);
     expect(() => cardsLaterSignedQuery(ASK)).toThrow(/no key/u);

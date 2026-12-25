@@ -56,21 +56,21 @@ describe("a read's permit covers the API's call alone", () => {
     expect(apiBodiesOpen()).toBe(0);
   });
 
-  it("the rollback (WEB_API_PERMIT_AT_HEAD 0): the permit is held until the body is read, and the page line says for how long", async () => {
-    expect(SETTING_SPECS.apiPermitAtHead).toMatchObject({ env: "WEB_API_PERMIT_AT_HEAD", def: 1, min: 0, max: 1 });
-    const limiter = createApiLimiter(1);
-    let body: (text: string) => void = () => undefined;
-    const slow: ApiResponse = { status: 200, headers: JSON_HEAD, json: () => Promise.reject(new Error("unused")), text: () => new Promise<string>((r) => (body = r)) };
-    const cache = createApiCache({ baseUrl: BASE, fetchImpl: () => Promise.resolve(slow), env: { WEB_API_PERMIT_AT_HEAD: "0" }, limiter });
+  it("a body one too many keeps its permit until it is read, and the page line says for how long", async () => {
+    const limiter = createApiLimiter(3);
+    const bodies: ((text: string) => void)[] = [];
+    const fetchImpl: ApiFetch = () => Promise.resolve({ status: 200, headers: JSON_HEAD, json: () => Promise.reject(new Error("unused")), text: () => new Promise<string>((r) => bodies.push(r)) });
+    const cache = createApiCache({ baseUrl: BASE, fetchImpl, env: { WEB_API_BODIES_OPEN_MAX: "2" }, limiter });
+    const others = ["1,1", "2,2"].map((at) => cache.get("/v1/weather-risk", { at }, {}));
+    await pass(5);
     const { answer, timing } = await asPage(null, async () => {
-      const read = cache.get("/v1/weather-risk", { at: "1,1" }, {});
+      const read = cache.get("/v1/weather-risk", { at: "3,3" }, {});
       await pass(20);
-      // the head is in, the body is not: the permit is still this read's, and no body is counted as open
       expect(limiter.stats()).toMatchObject({ inFlight: 1 });
-      expect(apiBodiesOpen()).toBe(0);
-      body(JSON.stringify({ data: { ok: true } }));
+      for (const b of bodies) b(JSON.stringify({ data: { ok: true } }));
       return read;
     });
+    await Promise.all(others);
     expect(answer.state).toBe("fresh");
     expect(limiter.stats()).toMatchObject({ inFlight: 0 });
     // held from the head to the body's arrival, 20 ms on the held clock
@@ -189,7 +189,6 @@ describe("the page line's aggregates over its reads", () => {
 let mocks: ApiMock[] = [];
 // the object pages' production switch (the suite's own setup turns it off: `api-env-setup.ts`)
 beforeEach(() => {
-  vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
   // an object page leaves its cards to the browser only while it can sign their query (`cardsLater`)
   vi.stubEnv("WEB_FRAGMENT_KEY", "0f".repeat(32));
 });

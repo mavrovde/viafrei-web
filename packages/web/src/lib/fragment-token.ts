@@ -19,7 +19,7 @@
  * Compared in constant time (`timingSafeEqual`). Neither a key nor a signature is ever logged.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { readSetting, SETTINGS } from "./settings.js";
+import { SETTINGS } from "./settings.js";
 import { processEnv, type Env } from "./process-env.js";
 
 /** How long after a page's render its fragment signatures are accepted, seconds. */
@@ -59,13 +59,11 @@ export function fragmentKeysFrom(env: Env): FragmentKeys | undefined {
 }
 
 /**
- * The start's rule (`server/entry.ts` `bootChecked`): while the pages leave their cards to the browser
- * (`WEB_PLACE_CARDS_LATER` 1, the default), the key that signs their queries must be set. A server without it would
- * render frames no fragment answers, so it does not start; with the switch at 0 it starts, and the fragment refuses
- * every query.
+ * The start's rule (`server/entry.ts` `bootChecked`): the pages leave their cards to the browser, so the key
+ * that signs their queries must be set. A server without it would render frames no fragment answers.
  */
 export function requireFragmentKeys(env: Env): void {
-  if (fragmentKeysFrom(env) === undefined && readSetting("placeCardsLater", env) === 1) throw new Error(`${FRAGMENT_KEY_ENV} must be set (64 hex characters, the same in every replica) while WEB_PLACE_CARDS_LATER is 1: the pages sign their card queries with it`);
+  if (fragmentKeysFrom(env) === undefined) throw new Error(`${FRAGMENT_KEY_ENV} must be set (64 hex characters, the same in every replica): the pages sign their card queries with it`);
 }
 
 let held: { readonly current: string; readonly previous: string; readonly keys: FragmentKeys | undefined } | null = null;

@@ -70,9 +70,7 @@ describe("each setting", () => {
       expect(s.doc.length, k).toBeGreaterThan(10);
     }
     expect(readSettings({})).toEqual(SETTING_DEFAULTS);
-    // the suite's setup turns WEB_PLACE_CARDS_LATER off (`api-env-setup.ts`): the setting a test process sets, read per request
-    expect({ ...SETTINGS, placeCardsLater: SETTING_DEFAULTS.placeCardsLater }).toEqual(SETTING_DEFAULTS);
-    expect(process.env["WEB_PLACE_CARDS_LATER"]).toBe("0");
+    expect(SETTINGS).toEqual(SETTING_DEFAULTS);
   });
 
   it.each(KEYS)("%s: an override is read, and a value out of range or not a number is refused naming its variable", (k) => {

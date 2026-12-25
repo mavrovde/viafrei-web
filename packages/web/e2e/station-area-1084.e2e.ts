@@ -33,13 +33,10 @@ const PROXY_PORT = 8938;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 const PROXIED = `http://127.0.0.1:${String(PROXY_PORT)}`;
 /** The proxied shell with the cards' frames switched off: the cards read with the page, as before 2026-12-21. */
-const FRAMES_OFF_PORT = 8939;
-const FRAMES_OFF = `http://127.0.0.1:${String(FRAMES_OFF_PORT)}`;
 const KOELN = stationPath("de", "koeln-hbf");
 let browser: Browser;
 let shell: ChildProcess;
 let proxiedShell: ChildProcess;
-let framesOffShell: ChildProcess;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let proxy: Server;
 /** How the proxy answers the station area: as the API does, a 503, or later than the shell waits. */
@@ -70,14 +67,12 @@ beforeAll(async () => {
   const proxyUrl = `http://127.0.0.1:${String((proxy.address() as AddressInfo).port)}`;
   shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   proxiedShell = await startShell(PROXY_PORT, { VIAFREI_API_URL: proxyUrl, WEB_TILE_TIMEOUT_MS: "500" });
-  framesOffShell = await startShell(FRAMES_OFF_PORT, { VIAFREI_API_URL: proxyUrl, WEB_TILE_TIMEOUT_MS: "500", WEB_PLACE_CARDS_LATER: "0" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
   proxiedShell?.kill();
-  framesOffShell?.kill();
   proxy?.closeAllConnections();
   await new Promise<void>((r) => (proxy ? proxy.close(() => r()) : r()));
   await api?.close();
@@ -228,29 +223,8 @@ describe("#1084: the place cards of the station's position", () => {
     await ctx.close();
   });
 
-  // the area's server-rendered loading state (2.4.6) stands where the cards are read with the page: with the cards'
-  // frames switched off (`WEB_PLACE_CARDS_LATER` 0), a 5xx or a deadline is that block's
-  // loading state, which says the error sentence without script
-  for (const mode of ["dead", "slow"] as const) {
-    it(`frames off: a ${mode} area is that block's loading state, which says the error sentence without script; the station's own cards render`, async () => {
-      areaMode = mode;
-      try {
-        const { ctx, page } = await open({ base: FRAMES_OFF, js: false });
-        expect(await page.locator(FRAMES).count()).toBe(0);
-        expect(await page.locator("section#place-cards.stpart--loading").count()).toBe(1);
-        expect((await page.locator("section#place-cards p.place__none:visible").textContent())?.trim()).toBe("Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.");
-        expect(await page.locator("section#place-cards article.pcard").count()).toBe(0);
-        expect(await page.locator("#pcard-station-board").count()).toBe(1);
-        expect(await page.locator("#pcard-station-lifts").count()).toBe(1);
-        await ctx.close();
-      } finally {
-        areaMode = "pass";
-      }
-    });
-  }
-
   // a verified crawler's document reads the area with the page (`cardsLater` is off for the `search` class), so a dead
-  // area is that block's loading state there, as in 2.4.6; a slow one is waited for on a crawler's budget (#1310) and
+  // area is that block's loading state there; a slow one is waited for on a crawler's budget (#1310) and
   // stands as cards. Each case on a language whose area the proxied shell has not read yet: the shell keeps the API's
   // answers per language, and a kept area answers in place of a dead one
   it("a verified crawler's document: a dead area is that block's loading state, which says the error sentence without script; the station's own cards render", async () => {

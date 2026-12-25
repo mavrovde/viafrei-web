@@ -18,7 +18,6 @@ import { FRAGMENT_DISALLOW } from "../src/site/discovery.js";
 import {
   CARD_RETRY_HEADERS,
   CARD_RETRY_KINDS,
-  CARD_RETRY_ON,
   CARD_RETRY_ROUTE,
   CARD_RETRY_WAITS_MS,
   cardRetryAskOf,
@@ -68,7 +67,6 @@ describe("the card's address", () => {
     expect(CARD_RETRY_ROUTE).toBe("/fragment/motorway-card");
     expect(CARD_RETRY_KINDS).toEqual(["parking", "charging"]);
     expect(CARD_RETRY_WAITS_MS).toEqual([1500, 3750]);
-    expect(CARD_RETRY_ON).toBe(1);
     expect(motorwayRetryHref("de", "A44", null, "parking")).toBe("/fragment/motorway-card?lang=de&road=A44&card=parking");
     expect(motorwayRetryHref("en", "A3", "exit-115-passau-nord", "charging")).toBe("/fragment/motorway-card?lang=en&road=A3&card=charging&exit=exit-115-passau-nord");
     for (const road of ["A0", "B1", "A1000", "a3", "A3 "]) expect(motorwayRetryHref("de", road, null, "parking"), road).toBeNull();
@@ -275,7 +273,7 @@ describe("the reserved space", () => {
   });
 });
 
-describe("the retry's settings (WEB_CARD_RETRY*), set on prod without a release", () => {
+describe("the retry's settings (WEB_CARD_RETRY_*), set on prod without a release", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.resetModules();
@@ -288,30 +286,12 @@ describe("the retry's settings (WEB_CARD_RETRY*), set on prod without a release"
     expect(cardRetryWaitsOf(1000, 2, 100)).toEqual([1000, 1000]);
   });
 
-  it("read from the environment: the waits the page writes, and off: no card carries a retry", async () => {
+  it("read from the environment: the waits the page writes", async () => {
     vi.stubEnv("WEB_CARD_RETRY_FIRST_WAIT_MS", "1000");
     vi.stubEnv("WEB_CARD_RETRY_TRIES", "3");
     vi.stubEnv("WEB_CARD_RETRY_BACKOFF_PERCENT", "200");
     vi.resetModules();
     expect((await import("../src/lib/motorway-retry-href.js")).CARD_RETRY_WAITS_MS).toEqual([1000, 2000, 4000]);
-    vi.stubEnv("WEB_CARD_RETRY", "0");
-    vi.resetModules();
-    const off = await import("../src/lib/motorway-retry-href.js");
-    expect(off.CARD_RETRY_ON).toBe(0);
-    expect(off.motorwayRetryHref("de", "A44", null, "parking")).toBeNull();
-    // the page then writes the card as before
-    const page = await import("../src/blocks/motorway-page.js");
-    const retry = await import("../src/lib/motorway-retry.js");
-    const { cache } = cacheOf(["listMotorwayParking", "listMotorwayCharging"]);
-    const r = await page.fetchMotorwayPageFromApi("de", "A3", cache, {}, () => NOW);
-    if (r.kind !== "page") throw new Error(r.kind);
-    expect(retry.cardSectionOf(r.html, "mwk-parking")).not.toBeNull();
-    expect(retry.carriesCardRetry(r.html)).toBe(false);
-  });
-
-  it("the switch passed: off gives no address", () => {
-    expect(motorwayRetryHref("de", "A44", null, "parking", false)).toBeNull();
-    expect(motorwayRetryHref("de", "A44", null, "parking", true)).not.toBeNull();
   });
 
   it("the fragment's own deadline", async () => {

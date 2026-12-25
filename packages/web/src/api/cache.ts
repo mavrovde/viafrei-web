@@ -47,7 +47,7 @@
  *   is this process's work on its one event loop, not the API's. The page's line says what each part took
  *   (`lib/page-timing.ts`: the permit wait, the call, the body's read, and the permit held past the head, 0). The
  *   bodies read so are bounded across the process (`WEB_API_BODIES_OPEN_MAX`: one more keeps its permit until it is
- *   read), and `WEB_API_PERMIT_AT_HEAD` 0 is the rollback: every permit held until its body is read.
+ *   read).
  * - **A verified crawler's read** (the request's class `search`, `lib/agent-class.ts`) waits for its permit through what is
  *   left of ITS page budget (#1310: the caller's `timeoutMs`, `withinBudget`), not through the cache's `maxTimeoutMs`:
  *   behind a full limiter its page was otherwise a 503 with nothing held (`lib/degraded.ts`). The API call itself, once
@@ -194,8 +194,6 @@ export const LIMITER_LATE_START_MS = SETTINGS.limiterLateStartMs;
  * seconds. With all the permits theirs, a page's reads would wait behind them; with one, three stay for the pages.
  */
 export const BACKGROUND_MAX_IN_FLIGHT = SETTINGS.backgroundMaxInFlight;
-/** Whether the card lane is shared fairly between pages (`createApiLimiter`); off, first in, first out (the rollback). */
-export const API_CARD_FAIR_SHARE = SETTINGS.apiCardFairShare === 1;
 
 /** Who a read is for: the page's own (`first`), a card of a page (`card`), or a held list no visitor waits on (`background`). */
 export type ApiLane = "first" | "card" | "background";
@@ -238,7 +236,7 @@ const LANES: readonly ApiLane[] = ["first", "card", "background"];
  * valid but slow: such a read starts only on an idle limiter and holds back the card and background lanes behind it,
  * so `max` should be at least twice the bundle's permits (`WEB_PLACE_CARDS_BUNDLE_PERMITS`; the deploy's pairing rule).
  *
- * The card lane's fair share (`fairShare`, `WEB_API_CARD_FAIR_SHARE`, on by default): the lane's head is chosen again
+ * The card lane's fair share: the lane's head is chosen again
  * at every start and every queued card read, as the queued card read of the page holding the fewest card permits in
  * flight, the earliest of those (the page is `ownerOf`, the request the read runs for; every read outside a request is
  * charged to one shared page of its own, so such reads compete as one page and are counted for what they hold). So:
@@ -250,12 +248,11 @@ const LANES: readonly ApiLane[] = ["first", "card", "background"];
  * A page that queues all its card reads at once (a station page: its own ten and the bundle) thus no longer stands its
  * whole burst ahead of a page with one card read (a charging or a place page: the bundle), which before waited out the
  * burst and failed at its deadline (prod 2026-12-09: a charging page's one lost read, the bundle, the page answered at
- * its budget). The lane order is unchanged. Off, the card lane is first in, first out.
+ * its budget).
  */
-export function createApiLimiter(max: number, o: { readonly fairShare?: boolean; readonly ownerOf?: () => object | undefined; readonly wideBypassMs?: number } = {}): ApiLimiter {
+export function createApiLimiter(max: number, o: { readonly ownerOf?: () => object | undefined; readonly wideBypassMs?: number } = {}): ApiLimiter {
   if (!(Number.isInteger(max) && max > 0)) throw new Error("api limiter: the calls in flight must be a positive integer");
   const backgroundMax = Math.max(1, Math.min(BACKGROUND_MAX_IN_FLIGHT, max - 1));
-  const fairShare = o.fairShare ?? API_CARD_FAIR_SHARE;
   const ownerOf = o.ownerOf ?? apiRequestNow;
   const wideBypassMs = o.wideBypassMs ?? LIMITER_WIDE_BYPASS_MS;
   if (!(Number.isFinite(wideBypassMs) && wideBypassMs >= 0)) throw new Error("api limiter: the wide bypass must be a finite number of ms, 0 or more");
@@ -293,10 +290,10 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
       pump();
     };
   };
-  // a lane's head: its earliest read, or on the card lane under the fair share the earliest of the page holding fewest
+  // a lane's head: its earliest read, or on the card lane the earliest of the page holding fewest
   const headOf = (lane: ApiLane): number => {
     const q = queues[lane];
-    if (lane !== "card" || !fairShare) return 0;
+    if (lane !== "card") return 0;
     let best = 0;
     for (let i = 1; i < q.length; i++) if (heldBy(q[i]!.owner) < heldBy(q[best]!.owner)) best = i;
     return best;
@@ -406,7 +403,7 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
 
 /** The calls in flight `env` sets (`API_MAX_IN_FLIGHT_ENV`, a setting), else the default; a value out of its range is refused. */
 /**
- * The answers of this process whose bodies are being read with their permit already returned (`WEB_API_PERMIT_AT_HEAD`):
+ * The answers of this process whose bodies are being read with their permit already returned:
  * counted across the caches, as the permits are, and never above `WEB_API_BODIES_OPEN_MAX`.
  */
 let bodiesOpen = 0;
@@ -833,7 +830,6 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   checkRule("the default", defaultRule);
   for (const [p, r] of Object.entries<CachePolicy | undefined>(o.rules ?? {})) if (r !== undefined && r !== "never") checkRule(p, r);
   const limiter = o.limiter ?? createApiLimiter(o.maxInFlight ?? API_MAX_IN_FLIGHT);
-  const permitAtHead = readSetting("apiPermitAtHead", env) === 1;
   const bodiesOpenMax = readSetting("apiBodiesOpenMax", env);
   const trim = o.trim ?? ((_p: ApiGetPath, e: ApiEnvelope<unknown>) => e);
   const entries = new Map<string, Entry>();
@@ -1052,12 +1048,12 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // compresses every body of a kilobyte or more, so reading one is several turns of this process's one event loop
       // (socket, zlib, stream); on a loop busy rendering, each turn waited behind a render while the permit was held,
       // the API long done (prod 2026-12-22: all 22 permits held, 47 reads queued, the API at 6.8 permits' worth of work)
-      // Bounded and reversible: at most `WEB_API_BODIES_OPEN_MAX` bodies are read so across the process, one more keeps
-      // its permit until it is read (the queue then holds the next call back, as before); `WEB_API_PERMIT_AT_HEAD` 0 keeps
-      // every permit so. A permit kept past the head is on the page's line (`heldOverMs`)
+      // Bounded: at most `WEB_API_BODIES_OPEN_MAX` bodies are read so across the process, one more keeps its permit until
+      // it is read (the queue then holds the next call back). A permit kept past the head is on the page's line
+      // (`heldOverMs`)
       headAt = performance.now();
       mark.called(headAt - sentAt);
-      if (permitAtHead && bodiesOpen < bodiesOpenMax) {
+      if (bodiesOpen < bodiesOpenMax) {
         bodiesOpen++;
         open = true;
         release();

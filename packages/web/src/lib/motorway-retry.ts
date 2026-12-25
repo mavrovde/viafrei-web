@@ -5,8 +5,7 @@
  * carries its own fragment's address (`data-retry`), its loading sentence beside the error (hidden) and a reserved
  * height (`.mwk--retry`, `styles/motorway-page.css`), and the page carries this script: it shows the loading sentence and
  * asks `/fragment/motorway-card` again, after `CARD_RETRY_WAITS_MS` (`WEB_CARD_RETRY_*`: two asks by default, at 1.5 s
- * and 5.25 s after the page; `WEB_CARD_RETRY=0` switches the retry off), and
- * swaps the card in once it is read; after the last failed ask the error sentence stands again.
+ * and 5.25 s after the page), and swaps the card in once it is read; after the last failed ask the error sentence stands again.
  *
  * Bounded so it cannot add load in a burst: at most `CARD_RETRY_WAITS_MS.length` asks a card a page view, each one
  * render of the page's own reads and the asked card's reads alone (`onlyCard`) through the same site API cache and so the
@@ -24,7 +23,7 @@ import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
 import { EXIT_SEGMENT } from "./motorway.js";
 import { CARD_RETRY_KINDS, type CardRetryKind } from "./motorway-retry-href.js";
 
-export { CARD_RETRY_KINDS, CARD_RETRY_ON, CARD_RETRY_ROUTE, CARD_RETRY_WAITS_MS, cardRetryWaitsOf, motorwayRetryHref, type CardRetryKind } from "./motorway-retry-href.js";
+export { CARD_RETRY_KINDS, CARD_RETRY_ROUTE, CARD_RETRY_WAITS_MS, cardRetryWaitsOf, motorwayRetryHref, type CardRetryKind } from "./motorway-retry-href.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { AGENT_CLASS_HEADER } from "./agent-class.js";
 import { personAsks } from "./fuel-refresh.js";
