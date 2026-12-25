@@ -82,7 +82,7 @@ import { coachesHtml } from "./coach-departures.js";
 import { forecastFamilies, forecastHtml } from "./parking-forecast.js";
 import { stopAlertsHtml } from "./place-alerts.js";
 import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
-import { checkDays, checkedDirection, checkPlace, oldListOf, readTownSpeed, townSpeedRows, withTownRead } from "./speed-town.js";
+import { checkDays, checkedDirection, checkPlace, oldListOf, readTownMore, readTownSpeed, townFold, type TownMoreAsk, townSizes, townSpeedRows, withTownRead } from "./speed-town.js";
 import { t } from "../i18n/index.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
@@ -2048,9 +2048,27 @@ function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | und
   // no site in the ring and none by street: no card, as prod 0.11.7's digest judged it (its speed judge `speedCardOf`,
   // line 91 at the digest release web 0.11.7 pinned: no official and no OpenStreetMap row is null, the card not written)
   if (rows.length === 0) return "";
-  const read = streets.rows.length === 0 ? r : withTownRead(r, town);
-  const more = streets.more === 0 ? "" : note(fill(s.moreTown, { n: streets.more }));
+  // the list's further entries behind a fold, each opening one read; an API without pages gives their number alone
+  const rest = townFold(lang, town, townSizes(town).here);
+  const more = rest !== "" ? rest : streets.more === 0 ? "" : note(fill(s.moreTown, { n: streets.more }));
+  const read = streets.rows.length === 0 && rest === "" ? r : withTownRead(r, town);
   return cardHtml(lang, "speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(speedItems(lang, rows, ownPageOf(official), now), fold) + speedNotesHtml(lang, official) + more + staleHtml(lang, read, now), footOf(lang, withoutSpeedNotice(read), rows));
+}
+
+/**
+ * A further part of a town's speed-check list (`townFold`): its rows as the card writes them, their notes and credits,
+ * then the next part's fold or the end of the list. Null when the read failed.
+ */
+export async function townSpeedStep(ask: TownMoreAsk, o: { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date }): Promise<string | null> {
+  const { lang } = ask;
+  const r = await readTownMore(o.cache, ask, { timeoutMs: o.timeoutMs });
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"])) return null;
+  const now = o.now?.() ?? new Date();
+  const { rows } = townSpeedRows(r, [], now);
+  const { here, total } = townSizes(r);
+  const end = `<p class="pcard__note pager__end">${esc(fill(BLOCKS_COPY[lang].pager.listEnd, { n: total }))}</p>`;
+  const next = here === 0 ? "" : townFold(lang, r, ask.from + here);
+  return (rows.length === 0 ? "" : `<ul class="pcard__list">${speedItems(lang, rows, ownPageOf(rows), now).join("")}</ul>` + speedNotesHtml(lang, rows)) + (next === "" ? end : next);
 }
 
 /**

@@ -85,7 +85,22 @@
     }
   },
   "x-proposed-operations": {},
-  "x-proposed-parameters": {},
+  "x-proposed-parameters": {
+    "listSpeedCameras.cursor": {
+      "in": "query",
+      "schema": {
+        "type": "string"
+      },
+      "description": "Where the official list goes on: `meta.page.nextCursor` of the answer before, every other parameter unchanged. Moves `official` alone.",
+      "x-source": "viafrei-api#547",
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
+    }
+  },
   "x-api-fixes": {
     "getChargingSite.retiredSlug": {
       "description": "A charging site's retired slug, asked without its key, answers 404 (reported by the API lane 2026-12-02) until a viafrei-database grant lets the API read the slug history. Until then, once getChargingSite takes a slug, a retired slug gives the site's 404 page on the API path. The fix is the grant and the API answering the current slug (data.slug), which the site already follows with a 301.",

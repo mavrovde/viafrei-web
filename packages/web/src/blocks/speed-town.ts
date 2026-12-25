@@ -10,7 +10,11 @@ import { dateTimeFormat } from "../lib/intl-formats.js";
 import { withDeadline } from "../lib/fill.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
-import { berlinDayOf, readBlock, speedRowsOn, type BlockRead } from "./common.js";
+import { apiLangFor } from "../api/client.js";
+import { esc } from "@viafrei/design";
+import { isLang } from "../i18n/index.js";
+import { berlinDayOf, blockReadOf, speedRowsOn, type BlockRead } from "./common.js";
+import { BLOCKS_COPY, fill } from "./copy.js";
 
 type Row = Readonly<Record<string, unknown>>;
 const isObj = (v: unknown): v is Row => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -22,13 +26,28 @@ export const PLACE_SPEED_TOWN_WAIT_MS = SETTINGS.placeSpeedTownWaitMs;
 /** The smallest circle the operation takes: only the rows with no point are used, so the located ones are kept few. */
 const TOWN_RADIUS_M = 1_000;
 
+/** A part of a town's list: where it goes on (`next`, the API's cursor), null on the last one and from an API without pages. */
+export type TownRead = BlockRead & { readonly list: { readonly at: string; readonly ags: string; readonly next: string | null } };
+
+/** One read of the list: its first part, or the one after `cursor`. */
+async function readTownPart(cache: ApiCache, lang: Lang, at: string, ags: string, cursor: string | null, o: { readonly timeoutMs?: number; readonly signal?: AbortSignal }): Promise<TownRead | null> {
+  const path = "/v1/speed-cameras" as const;
+  const a = await cache.get<unknown>(path, { at, radius_m: TOWN_RADIUS_M, limit: PLACE_SPEED_TOWN_ROWS, ags, ...(cursor === null ? {} : { cursor }) }, { apiLang: apiLangFor(path, lang), ...o });
+  const read = blockReadOf(a);
+  if (read === null) return null;
+  const meta = "envelope" in a && isObj(a.envelope) ? (a.envelope as Row)["meta"] : null;
+  const page = isObj(meta) ? meta["page"] : null;
+  const next = isObj(page) ? page["nextCursor"] : null;
+  return { ...read, list: { at, ags, next: typeof next === "string" && CURSOR.test(next) ? next : null } };
+}
+
 /**
  * The list of the municipality `ags` (eight digits), `at` a point in it; undefined without such a key: not asked. Null when
  * it failed or is not in after `PLACE_SPEED_TOWN_WAIT_MS`: the read then runs on to its own deadline, for the cache.
  */
-export async function readTownSpeed(cache: ApiCache, lang: Lang, at: string, ags: string | null | undefined, o: { readonly timeoutMs?: number; readonly signal?: AbortSignal } = {}): Promise<BlockRead | null | undefined> {
+export async function readTownSpeed(cache: ApiCache, lang: Lang, at: string, ags: string | null | undefined, o: { readonly timeoutMs?: number; readonly signal?: AbortSignal } = {}): Promise<TownRead | null | undefined> {
   if (typeof ags !== "string" || !/^\d{8}$/u.test(ags)) return undefined;
-  return withDeadline(readBlock(cache, lang, "/v1/speed-cameras", { at, radius_m: TOWN_RADIUS_M, limit: PLACE_SPEED_TOWN_ROWS, ags }, o), PLACE_SPEED_TOWN_WAIT_MS, null);
+  return withDeadline(readTownPart(cache, lang, at, ags, null, o), PLACE_SPEED_TOWN_WAIT_MS, null);
 }
 
 /** The list's rows by street, an announced check only while it is not over on `now`'s day, none `ring` (the card's own rows) holds; and how many the answer left out. */
@@ -38,6 +57,53 @@ export function townSpeedRows(r: BlockRead | null | undefined, ring: readonly Ro
   const rows = speedRowsOn(listed, now).filter(isObj).filter((x) => !isObj(x["location"]) && !held.has(x["id"]));
   const total = isObj(r?.data) ? r.data["officialTotal"] : null;
   return { rows, more: rows.length === 0 || typeof total !== "number" ? 0 : Math.max(0, total - listed.length) };
+}
+
+// ---------------------------------------------------------------- the list's further parts, each behind a fold
+
+/** The `card` word of a further part on `/fragment/more`. */
+export const SPEED_CARD = "speed";
+/** A cursor as the API gives it: opaque, in the characters of a URL's query. */
+const CURSOR = /^[\w.~+/=:-]{1,512}$/u;
+const POINT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
+
+/** A further part asked for: the town's list, the API's cursor, and how many entries stand before it. */
+export type TownMoreAsk = { readonly lang: Lang; readonly at: string; readonly ags: string; readonly after: string; readonly from: number };
+
+/** The public request read, or null when it is malformed. */
+export function townMoreAskOf(params: URLSearchParams): TownMoreAsk | null {
+  const v = (k: string): string => params.get(k) ?? "";
+  const [lang, at, ags, after, from] = [v("lang"), v("at"), v("ags"), v("after"), v("from")];
+  if (v("card") !== SPEED_CARD || !isLang(lang) || !POINT.test(at) || !/^\d{8}$/u.test(ags) || !CURSOR.test(after) || !/^[1-9]\d{0,5}$/u.test(from)) return null;
+  return { lang, at, ags, after, from: Number(from) };
+}
+
+/** Its read (`readTownPart`), on the caller's deadline. */
+export const readTownMore = (cache: ApiCache, ask: TownMoreAsk, o: { readonly timeoutMs?: number }): Promise<TownRead | null> => readTownPart(cache, ask.lang, ask.at, ask.ags, ask.after, o);
+
+/** How many entries a read of the list holds, whatever of them a page shows, and how many the whole list has. */
+export function townSizes(r: BlockRead | null | undefined): { readonly here: number; readonly total: number } {
+  const d = isObj(r?.data) ? r.data : {};
+  return { here: Array.isArray(d["official"]) ? d["official"].length : 0, total: typeof d["officialTotal"] === "number" ? d["officialTotal"] : 0 };
+}
+
+/**
+ * The fold of the list's next part, `from` entries standing before it: the card pager's `details.pager`, one read per
+ * opening, so a town's whole list is reachable and no page carries it unasked. "" where the list ends or the API gives
+ * no cursor. Without a script the opened fold holds a link to the part itself.
+ */
+export function townFold(lang: Lang, r: BlockRead | null | undefined, from: number): string {
+  const list = r === null || r === undefined || !("list" in r) ? null : (r as TownRead).list;
+  const { total } = townSizes(r);
+  if (list === null || list.next === null || from >= total) return "";
+  const c = BLOCKS_COPY[lang].pager;
+  const k = Math.min(PLACE_SPEED_TOWN_ROWS, total - from);
+  const url = `/fragment/more?${new URLSearchParams({ card: SPEED_CARD, lang, at: list.at, ags: list.ags, after: list.next, from: String(from) }).toString()}`;
+  const label = fill(c.listNext, { k, a: from + 1, b: from + k, n: total });
+  return (
+    `<details class="pcard__more pager" data-deps="1" data-more="${esc(url)}" data-loaded="${esc(fill(c.listLoaded, { k }))}" data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
+    `<summary class="pcard__moresum">${esc(label)}</summary><div class="pcard__morebody"><a href="${esc(url)}" rel="nofollow">${esc(label)}</a></div></details>`
+  );
 }
 
 /** The card's read with the town's: the credits, notes and source ages of both, stale when either is. */
