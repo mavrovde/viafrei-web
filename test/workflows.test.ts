@@ -20,9 +20,11 @@ const job = (t: string, id: string): string => {
   return m?.[1] ?? "";
 };
 
-/** The action pins of viafrei-database main (a92153a) and viafrei-api main (23b3f24), newest where they differ. */
+/** The action pins of viafrei-database main (a92153a) and viafrei-api main (23b3f24), newest where they differ;
+ *  actions/cache is this repository's own, v6.1.0 (55cc834), as no sibling keeps a cache by it. */
 const SIBLING_PINS: Record<string, string> = {
   "actions/attest-build-provenance": "4d101475d8b20a2381f78447822ac1eab6504dd8",
+  "actions/cache": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
   "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
   "actions/dependency-review-action": "bbc44d14a204704ccc493733616cd1e93a0321ec",
   "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
@@ -483,6 +485,13 @@ describe("the workflows", () => {
         expect(i, `${id} runs ${st} after the step before`).toBeGreaterThan(at);
         at = i;
       }
+      // Chromium's download is kept by Playwright's version alone, restored after the lockfile's install and before the browser's
+      const kept = w.indexOf("uses: actions/cache@");
+      expect(kept, `${id} restores Chromium`).toBeGreaterThan(w.indexOf("npm ci --ignore-scripts"));
+      expect(kept, id).toBeLessThan(w.indexOf("npm run web:browsers"));
+      expect(w, id).toContain("          path: ~/.cache/ms-playwright\n          key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}\n");
+      expect(w.split("uses: actions/cache").length - 1, `${id}: no other cache`).toBe(1);
+      expect(w, `${id}: another version's browser`).not.toMatch(/\n {10}restore-keys:/u);
       if (id !== "web-visual") expect(w, `${id}: no step is conditional`).not.toMatch(/\n {8}if:/u);
       expect(w, id).not.toMatch(/cache: npm/u);
     }

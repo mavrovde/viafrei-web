@@ -16,7 +16,8 @@
 # and 80 s of setup. The run is 15 jobs. Started right after a push to the release branch it shares the account's 20
 # runners with that push's 12 checks, which then wait: planned from the measured job times the checks end at 7.4 minutes
 # instead of 4.7, as this run does (7.1), and the merge waits for this run anyway. With fewer
-# shards this run itself, and so the release, would take longer. The jobs read no private image and hold no secret; they restore no cache.
+# shards this run itself, and so the release, would take longer. The jobs read no private image and hold no secret; the only
+# cache they restore is Chromium's download, and nothing that is published is built from it.
 # The checkout leaves out the committed screenshots (250 MB) in every job but the visual one.
 name: Pre-release
 
@@ -61,6 +62,16 @@ jobs:
       - run: npm run pinned
       # The browsers are Playwright's own, with their system dependencies; the version comes from the
       # lockfile, never "latest". Chromium only; no other browser is installed.
+      # The download is kept by that version: the install below fetches the browser only where the cache holds none, and
+      # always installs the system packages. No restore-keys: another version's browser is never taken.
+      - name: Playwright's version
+        id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Chromium of that version, kept from an earlier run
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}
       - name: Install Chromium for the browser checks
         run: npm run web:browsers
       - name: The site builds
@@ -87,6 +98,14 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run pinned
+      - name: Playwright's version
+        id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Chromium of that version, kept from an earlier run
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}
       - name: Install Chromium for the browser checks
         run: npm run web:browsers
       - name: The site builds
@@ -113,6 +132,14 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run pinned
+      - name: Playwright's version
+        id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Chromium of that version, kept from an earlier run
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}
       - name: Install Chromium for the browser checks
         run: npm run web:browsers
       - name: The site builds
@@ -137,6 +164,14 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run pinned
+      - name: Playwright's version
+        id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Chromium of that version, kept from an earlier run
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}
       - name: Install Chromium for the browser checks
         run: npm run web:browsers
       - name: The site builds
