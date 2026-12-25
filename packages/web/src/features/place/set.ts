@@ -12,17 +12,16 @@ import { motorwayPath } from "../../site/motorways.js";
 import { placePath } from "../../site/places.js";
 import { atOf, mustShow, readBlock, type BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { freshHtml, warningsFreshHtml } from "../../blocks/motorway-card.js";
 import { distanceText, gemeindeOfPoint } from "../../blocks/place-fuel.js";
 import type { ChargingFilter } from "../../blocks/charging-filter-bar.js";
 import { areaLoading, type ObjectArea } from "../../lib/object-area.js";
-import { placePunctualityOf, readPlacePunctuality } from "../../blocks/place-punctuality.js";
-import { cityTrafficHtml } from "../../blocks/city-traffic.js";
-import { roadContextHtml } from "../../blocks/road-context.js";
+import { readPlacePunctuality } from "../../blocks/place-punctuality.js";
 import { readTownSpeed } from "../../blocks/speed-town.js";
 import { t } from "../../i18n/index.js";
 import { nameHtml } from "../../shared/html.js";
-import { CHIP_RING_M, PLACE_RINGS_M, PLACE_CARD_ORDER, type PlaceCardId, blockReads, type PlaceCardReads, NEIGHBOURS_PATH, ZONE_PATH, zoneQuery, speedCellAt, readPlaceCards, ASK_SLOT, cardHtml, cardAskHtml, firstReason, placeAmpelHtml, rowsCountOf, placeFirstHtml, warningsCard, stationsCard, stationLinksOf, fuelFrame, parkingCard, roadsCard, motorwaysCard, chargingCard, type PlaceChargingFilter, placeChargingReads, placeChargingFilter, type OwnSite, needCard, neighboursCard, listsStreets, speedCard, zoneHtml, quietHtml, placeMapMarks } from "../../blocks/place-cards.js";
+import { cardHtml, type CardContext, type PlaceCard } from "./card.js";
+import { placeCards } from "./register.js";
+import { blockReads, type PlaceCardReads, NEIGHBOURS_PATH, ZONE_PATH, zoneQuery, speedCellAt, readPlaceCards, firstReason, placeAmpelHtml, rowsCountOf, placeFirstHtml, stationLinksOf, type PlaceChargingFilter, placeChargingReads, placeChargingFilter, type OwnSite, zoneHtml, quietHtml, type CardJump } from "../../blocks/place-cards.js";
 
 /**
  * #1177/#1176 (owner 2026-11-05, decision 1), prod 0.11.7's `CARDS_OPEN`: on a phone a place's cards WITHOUT ROWS after the first stand
@@ -46,8 +45,8 @@ const NOTICE = /<p class="[^"]*\bpcard__notice\b[^"]*"[^>]*>[\s\S]*?<\/p>/gu;
  * (FS8). The fuel card, and any card carrying a Tankerkönig price line, never folds (FS5), and neither does a card with
  * rows (owner 2026-12-22, `hasRows`): its first rows stand in view at every width, the rest behind the list's own fold.
  */
-export function foldCard(lang: Lang, id: PlaceCardId, title: string, html: string, outside: boolean): string {
-  if (id === "fuel" || html.includes("credit--fuel") || hasRows(html)) return html;
+function foldCard(lang: Lang, card: PlaceCard, html: string, outside: boolean): string {
+  if (card.neverFolded === true || html.includes("credit--fuel") || hasRows(html)) return html;
   const head = html.indexOf("</header>");
   const end = html.lastIndexOf("</article>");
   if (!html.startsWith("<article") || head < 0 || end < head) return html;
@@ -58,7 +57,7 @@ export function foldCard(lang: Lang, id: PlaceCardId, title: string, html: strin
     return "";
   });
   const { rest, lifted } = liftCredits(body, (b) => unruledCredit(b) || (outside && mustShow(b)));
-  const label = esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: title }));
+  const label = esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: card.title(lang) }));
   const foot = lifted === "" ? "" : `<footer class="pcard__foot">${lifted}</footer>`;
   return `${top}${notices.join("")}<details class="fold pcard__fold"><summary class="fold__summary">${foldSummaryHtml(lang, label, body)}</summary>${rest}</details>${foot}</article>`;
 }
@@ -129,9 +128,9 @@ export function outsideHtml(lang: Lang, o: PlaceOutside): string {
 
 /**
  * The whole set in the digest's root (`<section class="place" id="place-cards">`, the shape the place page and the
- * around block of an object page embed): the heading, the Ampel, then each card in the main app's order.
+ * around block of an object page embed): the heading, the Ampel, then each card of the register, in its order.
  */
-export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions): string {
+export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions, register: readonly PlaceCard[] = placeCards()): string {
   const c = BLOCKS_COPY[lang].place;
   // the main app's two headings: a place's own cards ("Für Köln"), or the cards near a point ("In der Nähe von A2 …")
   const heading = esc(fill(o.slug === null ? c.headingNear : c.heading, { place: "\u0000" })).replace("\u0000", () => nameHtml(o.label));
@@ -140,48 +139,29 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   // #1088 AC 3: each card's head names the place it was read for (on a point's cards, the Gemeinde's page links it)
   const chipHref = o.slug !== null ? "#place" : o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
   // 0.11.7 paged a Gemeinde's own cards, first rows open (#1176); a point's cards stood whole (`cardList`)
-  const fold = o.slug !== null;
-  const cards: Record<PlaceCardId, () => string> = {
-    warnings: () => warningsCard(lang, reads.weather, o.now, fold),
-    stations: () => stationsCard(lang, reads.stops, reads.coaches, o.now, o.stations, o.ownStation ?? null, placePunctualityOf(reads.punctKreis, reads.punctLand), fold, o.slug),
-    fuel: () => (o.fuel === undefined ? fuelFrame(lang) : o.fuel === "" ? "" : cardHtml(lang, "fuel", c.title.fuel, o.fuel)),
-    parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby, reads.at ?? null, reads.bays ?? null, fold, o.slug),
-    // a point's rows are not its Gemeinde's: only a place's own cards link their rows to its German page
-    roads: () => roadsCard(lang, reads.roads, cityTrafficHtml(lang, reads.cityTraffic, o.now) + roadContextHtml(lang, reads.roadContext, o.now), o.now, o.slug, reads.at ?? null, fold),
-    motorways: () => motorwaysCard(lang, reads.nearby, o.now, reads.roads, o.slug, fold),
-    lorry: () => parkingCard(lang, "lorry", reads.lorry, PLACE_RINGS_M.lorry, o.now, null, reads.at ?? null, null, fold),
-    charging: () => chargingCard(lang, reads.charging, o.now, o.ownCharging ?? null, o.chargingFilter, fold),
-    groceries: () => needCard(lang, "groceries", reads.nearby, o.now, fold),
-    health: () => needCard(lang, "health", reads.nearby, o.now, fold),
-    money: () => needCard(lang, "money", reads.nearby, o.now, fold),
-    food: () => needCard(lang, "food", reads.nearby, o.now, fold),
-    lodging: () => needCard(lang, "lodging", reads.nearby, o.now, fold),
-    garage: () => needCard(lang, "garage", reads.nearby, o.now, fold),
-    police: () => needCard(lang, "police", reads.nearby, o.now, fold),
-    toilets: () => needCard(lang, "toilets", reads.nearby, o.now, fold),
-    neighbours: () => (reads.neighbours === undefined ? "" : neighboursCard(lang, reads.neighbours, o.now, fold)),
-    speed: () => speedCard(lang, reads.speed, reads.speedTown, o.now, fold),
-  };
-  const ampel = placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now, reads.at ?? null, placeMapMarks(lang, reads, o));
+  const context: CardContext = { ...o, lang, fold: o.slug !== null };
+  const marks = register.flatMap((card) => card.map ?? []).sort((a, b) => a.rank - b.rank).flatMap((m) => m.marks(reads, context));
+  const ampel = placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now, reads.at ?? null, marks);
   const open = o.open ?? CARDS_OPEN;
   const reason = firstReason(lang, reads.roads, reads.weather, o.now);
-  let shown = 0;
-  const jumps: { id: PlaceCardId; title: string; html: string }[] = [];
-  const bodies = PLACE_CARD_ORDER.map((id) => {
-    const html = withFresh(withPlaceChip(lang, id, cards[id](), o.label, chipHref, id !== "speed" || !listsStreets(reads, o.now)), cardFreshHtml(lang, id, reads, o.now)).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label));
-    if (!html.startsWith("<article")) return html;
-    jumps.push({ id, title: c.title[id], html });
-    shown += 1;
-    if (shown <= open) return html;
+  const jumps: CardJump[] = [];
+  const cards = register.flatMap((card) => {
+    const view = card.view(reads, context);
+    if (view === null) return [];
+    const chip = placeChipHtml(lang, card, o.label, chipHref, card.unringed?.(reads, context) !== true);
+    const html = cardHtml(lang, card, view, chip + (card.fresh?.(reads, context) ?? ""), o.label);
+    const count = card.uncounted === true ? null : rowsCountOf(html);
+    jumps.push({ id: card.id, title: card.title(lang), count });
+    if (jumps.length <= open) return [{ card, html }];
     // the card's data stands outside its fold when it asks for attention, the Ampel links a reason to it, it carries a
     // badge (a line's, a stop's), or its count stands in the first block's jump links (FS4)
-    const outside = html.startsWith(`<article class="pcard pcard--attention"`) || ampel.includes(`href="#pcard-${id}"`) || BADGE_CLASS.test(html) || (o.slug !== null && (rowsCountOf(html) ?? 0) > 0);
-    return foldCard(lang, id, c.title[id], html, outside);
-  }).filter((x) => x !== "");
+    const outside = (view.state !== "failed" && view.attention === true) || ampel.includes(`href="#pcard-${card.id}"`) || BADGE_CLASS.test(html) || (o.slug !== null && (count ?? 0) > 0);
+    return [{ card, html: foldCard(lang, card, html, outside) }];
+  });
   // the stops with their departure boards take the full width, and so does the card before them (`site.css`,
-  // `.pcard__board`); in three columns the speed cameras' card does too
-  const board = (i: number): boolean => bodies[i]?.includes("pcard__board") ?? false;
-  const body = packed(bodies, (i, columns) => board(i) || board(i + 1) || (columns === 3 && bodies[i]!.includes(' id="pcard-speed"')));
+  // `.pcard__board`); in three columns a card may ask for it (`wideInThree`)
+  const board = (i: number): boolean => cards[i]?.html.includes("pcard__board") ?? false;
+  const body = packed(cards.map((x) => x.html), (i, columns) => board(i) || board(i + 1) || (columns === 3 && cards[i]?.card.wideInThree === true));
   return (
     `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reason?.text, reads.roads, jumps, o.now, reads.at ?? null, reason?.credits)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
     ampel +
@@ -196,17 +176,18 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
  * The set's frame when its cards are read in the browser (`lib/place-cards-later.ts`): the heading and the page link a
  * render of the cards carries, then each card of the order with its head (icon, title, the place and radius chip) and
  * no data — the error sentence a page without script keeps, and the loading one the page's script shows while it asks
- * the cards (`ask`, the fragment's address, on the section). Nothing is read for it; the neighbouring towns, a place's
- * own card, are none of an object's area.
+ * the cards (`ask`, the fragment's address, on the section). Nothing is read for it; a place's own cards (`placeOnly`: the
+ * neighbouring towns) are none of an object's area.
  */
-export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label: string; readonly pageSlug?: string }): string {
+export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label: string; readonly pageSlug?: string }, register: readonly PlaceCard[] = placeCards()): string {
   const c = BLOCKS_COPY[lang].place;
   const heading = esc(fill(c.headingNear, { place: "\u0000" })).replace("\u0000", () => nameHtml(o.label));
   const share = o.pageSlug === undefined ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, o.pageSlug))}">${esc(c.pageLink)}</a></p>`;
   const chipHref = o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
   const later = `<p class="pcard__note pcard__laterjs">${esc(c.laterNoScript)}</p><p class="pcard__note pcard__laterloading" hidden>${esc(t(lang, "tile.loading"))}</p><p class="pcard__note pcard__latererror" hidden>${esc(t(lang, "tile.errorNote"))}</p>`;
-  const body = PLACE_CARD_ORDER.filter((id) => id !== "neighbours")
-    .map((id) => withPlaceChip(lang, id, cardHtml(lang, id, c.title[id], later).replace(ASK_SLOT, ""), o.label, chipHref))
+  const body = register
+    .filter((card) => card.placeOnly !== true)
+    .map((card) => cardHtml(lang, card, { state: "rows", body: later, credits: "" }, placeChipHtml(lang, card, o.label, chipHref), null))
     .join("");
   return `<section class="place place--later" id="place-cards" aria-labelledby="place-title" data-vf-cards="${esc(ask)}"><h2 class="place__title" id="place-title">${heading}</h2>${share}<div class="place__cards">${body}</div></section>`;
 }
@@ -217,47 +198,10 @@ export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label
  * place headline on a place's cards, the Gemeinde's page on a point's, and is plain text with no page to name.
  * `ringed` false: the card holds rows of no known distance, so no radius is named.
  */
-export function placeChipHtml(lang: Lang, id: PlaceCardId, at: string, href: string | null, ringed = true): string {
-  const ring = ringed ? CHIP_RING_M[id] : undefined;
+function placeChipHtml(lang: Lang, card: PlaceCard, at: string, href: string | null, ringed = true): string {
+  const ring = ringed ? card.ringM : undefined;
   const inner = `<span class="pcard__atname" translate="no">${esc(at)}</span>${ring === undefined ? "" : ` · ${esc(distanceText(lang, ring))}`}`;
   return href === null ? `<span class="pcard__at">${inner}</span>` : `<a class="pcard__at" href="${esc(href)}">${inner}</a>`;
-}
-
-/**
- * owner 2026-10-27 (the digest's place-tiles `card()`): the freshness sign in a card's head — the Stand of the read it
- * shows, live or stale, with the empty age the page's script writes; the fuel card's prices are read when a person asks,
- * so its sign says so instead of a clock. Reference data no polled feed reads (OpenStreetMap's everyday needs, the
- * gazetteer's neighbours) carries none, nor a card whose read failed (it says so itself).
- */
-function cardFreshHtml(lang: Lang, id: PlaceCardId, reads: PlaceCardReads, now: Date): string {
-  if (id === "fuel") return `<span class="fresh fresh--live"><span class="fresh__w">${esc(BLOCKS_COPY[lang].mw.panels.onAsk)}</span></span>`;
-  const read: Partial<Record<PlaceCardId, BlockRead | null | undefined>> = {
-    warnings: reads.weather,
-    stations: reads.stops,
-    parking: reads.parking,
-    roads: reads.roads,
-    motorways: reads.nearby,
-    lorry: reads.lorry,
-    charging: reads.charging,
-    speed: reads.speed,
-  };
-  const r = read[id];
-  // a kept answer past its life says so in the card's body (`staleHtml`), once
-  return r === null || r === undefined || r.stale ? "" : id === "warnings" ? warningsFreshHtml(lang, r, now) : freshHtml(lang, r, now);
-}
-
-/** A card with its sign at the end of its head, after the chip; "" stays "". */
-function withFresh(html: string, fresh: string): string {
-  const end = html.indexOf("</header>");
-  if (fresh === "" || !html.startsWith("<article") || end < 0) return html;
-  return html.slice(0, end) + fresh + html.slice(end);
-}
-
-/** A card with its chip at the end of its head; "" stays "". */
-function withPlaceChip(lang: Lang, id: PlaceCardId, html: string, at: string, href: string | null, ringed = true): string {
-  const end = html.indexOf("</header>");
-  if (!html.startsWith("<article") || end < 0) return html;
-  return html.slice(0, end) + placeChipHtml(lang, id, at, href, ringed) + html.slice(end);
 }
 
 /**

@@ -1091,7 +1091,6 @@ place__outside-lead
 place__outside
 place__outside-cross
 place__outside-list
-pcard--attention
 fresh--live
 pam-mark
 pam-mark--ring

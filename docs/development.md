@@ -54,6 +54,17 @@ npm test
 The page dates of the sitemaps (`packages/web/src/generated/lastmod.json`) are regenerated only at
 a release; leave that file out of ordinary changes (see [RELEASING](RELEASING.md#the-lastmod-map-at-the-cut)).
 
+### A new card on a place's page
+
+1. Write the card as a module: `placeCard({ ... })` from `packages/web/src/features/place/card.ts`. It names the reads it
+   asks for and turns them into what it shows: its rows, its "none" sentence or its error, and its credits.
+2. Put its title and its question into the language files (`place.title`, `place.ask.q`).
+3. Add it to `packages/web/src/features/place/register.ts`, where it stands on the page.
+
+The page, its frames, its jump links and its map take it from there. A read the page does not ask yet is added to
+`PlaceCardReads`. The topic filter (`lib/topic-filter.ts`), the pager (`lib/card-more.ts`) and the usage events
+(`analytics/events.ts`) still hold lists of card names of their own.
+
 ## Tests
 
 - `npm test`: the unit tests of both packages.

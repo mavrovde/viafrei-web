@@ -13,7 +13,7 @@ import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { placeCardsArea, placeCardsNow, renderPlaceCards } from "../src/features/place/set.js";
-import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, readPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/blocks/place-cards.js";
+import { NEEDS, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, readPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/blocks/place-cards.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
 import { parkingChargingCard } from "../src/blocks/station-page.js";
 import { t } from "../src/i18n/index.js";
@@ -22,6 +22,9 @@ import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, RELEASED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { placeCards } from "../src/features/place/register.js";
+
+const PLACE_CARD_ORDER = placeCards().map((card) => card.id);
 
 /** An around block's shape: the place cards' section. */
 const AREA_SHAPE = /^<section class="place" id="place-cards"/;
