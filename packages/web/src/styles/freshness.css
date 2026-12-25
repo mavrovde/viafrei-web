@@ -12,5 +12,3 @@
 .fresh--delayed .fresh__i, .fresh--delayed .fresh__w { color: var(--stale); }
 .fresh--stale .fresh__i, .fresh--stale .fresh__w { color: var(--error); }
 .fresh--reference .fresh__i, .fresh--reference .fresh__w { color: var(--empty); }
-/* #1051 (D1): a panel's delayed or stale source, on its own line under the sign, with its own word and age */
-.fresh__lag { flex-basis: 100%; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 0.3em; }
