@@ -66,7 +66,10 @@ jobs:
       # always installs the system packages. No restore-keys: another version's browser is never taken.
       - name: Playwright's version
         id: playwright
-        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+        # read first: inside the echo a failed read would pass and leave a key without a version
+        run: |
+          version=$(node -p 'require("playwright/package.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Chromium of that version, kept from an earlier run
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -100,7 +103,10 @@ jobs:
       - run: npm run pinned
       - name: Playwright's version
         id: playwright
-        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+        # read first: inside the echo a failed read would pass and leave a key without a version
+        run: |
+          version=$(node -p 'require("playwright/package.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Chromium of that version, kept from an earlier run
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -134,7 +140,10 @@ jobs:
       - run: npm run pinned
       - name: Playwright's version
         id: playwright
-        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+        # read first: inside the echo a failed read would pass and leave a key without a version
+        run: |
+          version=$(node -p 'require("playwright/package.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Chromium of that version, kept from an earlier run
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -166,7 +175,10 @@ jobs:
       - run: npm run pinned
       - name: Playwright's version
         id: playwright
-        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+        # read first: inside the echo a failed read would pass and leave a key without a version
+        run: |
+          version=$(node -p 'require("playwright/package.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Chromium of that version, kept from an earlier run
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

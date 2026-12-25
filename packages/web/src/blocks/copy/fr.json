@@ -1478,7 +1478,7 @@
     },
     "badgeAttention": "Attention",
     "city": {
-      "readOn": "lu le {t}",
+      "readOn": "liste lue le {t}",
       "traffic": {
         "title": "État du trafic à proximité",
         "head": "État du trafic mesuré dans un rayon de {km} km",

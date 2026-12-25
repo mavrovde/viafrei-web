@@ -9,9 +9,10 @@ import { all, parse, text, type El, type Node } from "@viafrei/design/testing";
 import AROUND_COPY from "../src/blocks/copy/motorway-around.json" with { type: "json" };
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { entryHtml, titleHtml, type Situation } from "../src/blocks/entry.js";
+import { directionHtml, entryHtml, titleHtml, type Situation } from "../src/blocks/entry.js";
 import { aroundOf, renderMotorwayAround, type AroundJunction } from "../src/blocks/motorway-around.js";
-import { destinationOf } from "../src/home/report-text.js";
+import { wayOf } from "../src/home/report-text.js";
+import { withoutExample } from "../src/blocks/motorway-sections.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 
 const NOW = new Date("2026-12-24T07:09:00Z");
@@ -51,10 +52,15 @@ describe("the site's own words", () => {
 
 describe("the message of the A1", () => {
   it("names its destination alone, after the page's own word", () => {
-    expect(destinationOf("Saarbrücken Richtung Trier")).toBe("Trier");
-    expect(destinationOf("in Fahrtrichtung Trier")).toBe("Trier");
-    expect(destinationOf("Trier")).toBe("Trier");
-    for (const none of [null, undefined, " "]) expect(destinationOf(none)).toBeNull();
+    for (const d of ["Saarbrücken Richtung Trier", "in Fahrtrichtung Trier", "Richtung Trier", "Trier"]) expect(wayOf(d), d).toEqual({ both: false, to: "Trier" });
+    expect(wayOf("Richtung Köln und Bonn")).toEqual({ both: false, to: "Köln / Bonn" });
+    for (const none of [null, undefined, " "]) expect(wayOf(none)).toBeNull();
+  });
+  it("both directions are said in the page's own words, never as a destination", () => {
+    for (const d of ["beide Richtungen", "in beiden Fahrtrichtungen", "Richtung Köln und Richtung Bonn"]) {
+      expect(wayOf(d), d).toEqual({ both: true, to: "" });
+      for (const lang of LIVE_LANGS) expect(directionHtml(lang, situation({ directionText: d })), lang).toBe(BLOCKS_COPY[lang].entries.dir.both);
+    }
   });
   it.each(OTHERS)("%s: its entry says where and which way with no German word between the names", (lang) => {
     const html = entryHtml(lang, { situation: situation(), sources: ["Quelle A"] }, NOW);
@@ -68,9 +74,34 @@ describe("the message of the A1", () => {
     expect(title.replace(/\s/gu, "")).toBe(`A1 Saarbrücken · ${fill(BLOCKS_COPY[lang].entries.dir.toward, { to: "Trier" })}`.replace(/\s/gu, ""));
     expect(german(lang, title)).toEqual([]);
   });
-  it("a title that is a German sentence, or one that only names a road, is not printed on another page", () => {
-    for (const t of ["A1 Unfall bei Trier", "Saarbrücken Richtung Trier zwischen Illingen und Eppelborn", "A1 Trier, Richtung Köln", "Vollsperrung", "", null]) expect(titleHtml("en", t), String(t)).toBe("");
-    expect(ownText(titleHtml("en", "Richtung Trier"))).toBe("towards Trier");
+  it("a title made only of a road and names stays, its marks and junction types in the page's form", () => {
+    const en = (t: string): string => ownText(titleHtml("en", t)).replace(/\s+/gu, " ");
+    expect(en("A7 | AS Seesen - AS Echte")).toBe("A7 · Seesen junction – Echte junction");
+    expect(en("A7 Hannover - Kassel")).toBe("A7 Hannover – Kassel");
+    expect(en("A7 Hannover -> Kassel")).toBe("A7 Hannover → Kassel");
+    expect(en("A7 | Hannover → Kassel")).toBe("A7 · Hannover → Kassel");
+    expect(en("A1 | Saarbrücken Richtung Trier")).toBe("A1 · Saarbrücken · towards Trier");
+    expect(en("A65 Neustadt an der Weinstraße - Landau")).toBe("A65 Neustadt an der Weinstraße – Landau");
+    expect(en("Richtung Trier")).toBe("towards Trier");
+    // a part that is prose goes, the names stay
+    expect(en("A7 | AS Seesen - AS Echte | Vollsperrung")).toBe("A7 · Seesen junction – Echte junction");
+    for (const lang of OTHERS) for (const t of ["A7 | AS Seesen - AS Echte", "A7 Hannover - Kassel", "A7 Hannover -> Kassel"]) {
+      const said = ownText(titleHtml(lang, t));
+      expect(said, lang).toMatch(/A7.*(?:Seesen.*Echte|Hannover.*Kassel)/u);
+      expect(said, lang).not.toMatch(/(?<!\p{L})AS(?!\p{L})/u);
+    }
+  });
+  it("a title that is German prose, or only a road, is not printed on another page", () => {
+    for (const t of ["A1 Unfall bei Trier", "Saarbrücken Richtung Trier zwischen Illingen und Eppelborn", "A1 Trier, Richtung Köln", "Vollsperrung", "A7 | Brückenarbeiten", "A7 Hannover - gesperrt", "A7 Fahrbahn verengt", "A1 Richtung Köln und Richtung Bonn", "A7", "", null]) expect(titleHtml("en", t), String(t)).toBe("");
+  });
+  it.each([...LIVE_LANGS])("%s: an answer with no place to name says the count and the time, with no empty example", (lang) => {
+    const c = BLOCKS_COPY[lang].mw.ask;
+    for (const [full, count] of [[c.aJams, "{jams}"], [c.aClosures, "{closures}"]] as const) {
+      const said = withoutExample(full);
+      expect(said).not.toContain("{where}");
+      expect(said).toMatch(new RegExp(`${count.replace(/[{}]/gu, "\\$&")} \\([^()]*\\{t\\}[^()]*\\)\\.$`, "u"));
+      expect(full.startsWith(said.slice(0, said.indexOf(count) + count.length))).toBe(true);
+    }
   });
   it("the German page prints the publisher's title whole", () => {
     expect(ownText(titleHtml("de", ` ${MESSAGE} `))).toBe(MESSAGE);

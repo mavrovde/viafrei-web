@@ -490,6 +490,7 @@ describe("the workflows", () => {
       expect(kept, `${id} restores Chromium`).toBeGreaterThan(w.indexOf("npm ci --ignore-scripts"));
       expect(kept, id).toBeLessThan(w.indexOf("npm run web:browsers"));
       expect(w, id).toContain("          path: ~/.cache/ms-playwright\n          key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}\n");
+      expect(w, `${id}: a failed read of the version is red`).toContain("          version=$(node -p 'require(\"playwright/package.json\").version')\n          echo \"version=$version\" >> \"$GITHUB_OUTPUT\"\n");
       expect(w.split("uses: actions/cache").length - 1, `${id}: no other cache`).toBe(1);
       expect(w, `${id}: another version's browser`).not.toMatch(/\n {10}restore-keys:/u);
       if (id !== "web-visual") expect(w, `${id}: no step is conditional`).not.toMatch(/\n {8}if:/u);

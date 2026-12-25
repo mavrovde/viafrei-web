@@ -19,7 +19,7 @@ import { sourceCredit } from "../site/source-list.js";
 import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
-import { destinationOf } from "../home/report-text.js";
+import { wayOf } from "../home/report-text.js";
 import { connectNoteLineHtml, endpointChipHtml } from "../lib/connect-note.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
@@ -700,15 +700,19 @@ export function askExamples(lang: Lang, i: AskInput, now: Date): readonly QA[] {
   return out.slice(0, ASK_EXAMPLES);
 }
 
-/** Where a report is, as an example says it: its stretch, else its publisher's headline (`titleHtml`), else ViaFrei's own or the kind's word. */
-function exampleWhere(lang: Lang, s: Situation, kind: string): string {
+/** Where a report is, as an example says it: its stretch, else the places of its publisher's headline (`titleHtml`), else ViaFrei's own headline, else its direction; "" for none. */
+function exampleWhere(lang: Lang, s: Situation): string {
   const w = whereHtml(lang, s);
   if (w !== "") return w;
-  // a publisher's headline is German: another page takes only a place from it, else the direction, else the kind's word
   const title = titleHtml(lang, publishedHeadline(s));
   if (title !== "") return title;
-  return lang !== "de" && destinationOf(s.directionText) !== null ? directionHtml(lang, s) : esc(ownHeadline(lang, s) ?? kind);
+  const own = ownHeadline(lang, s);
+  if (own !== null) return esc(own);
+  return wayOf(s.directionText) === null ? "" : directionHtml(lang, s);
 }
+
+/** An answer's sentence without its example ("First: {where}", "for example {where}"): from the count to the time, as every language writes it. */
+export const withoutExample = (sentence: string): string => sentence.replace(/(\{(?:jams|closures)\})[^{}]*\{where\}/u, "$1");
 
 /** The jams and the closures, over a fresh read. */
 function liveExamples(lang: Lang, i: AskInput, now: Date): QA[] {
@@ -721,12 +725,16 @@ function liveExamples(lang: Lang, i: AskInput, now: Date): QA[] {
   const out: QA[] = [];
   const jam = i.reports.find((r) => r.card === "jams");
   if (i.counts.jams > 0 && jam !== undefined) {
+    const where = exampleWhere(lang, jam.s);
     const delay = jam.s.delayMin !== null && jam.s.delayMin >= 1 ? " " + esc(fill(c.delay, { m: jam.s.delayMin })) : "";
-    out.push({ q: fillHtml(c.qJams, { road }), a: fillHtml(c.aJams, { where: exampleWhere(lang, jam.s, BLOCKS_COPY[lang].mw.kind.jam) + delay }, { jams: plural(lang, n.jams, i.counts.jams), t }), by: autobahn });
+    out.push({ q: fillHtml(c.qJams, { road }), a: where === "" ? fillHtml(withoutExample(c.aJams), {}, { jams: plural(lang, n.jams, i.counts.jams), t }) : fillHtml(c.aJams, { where: where + delay }, { jams: plural(lang, n.jams, i.counts.jams), t }), by: autobahn });
   }
   const closures = i.reports.filter((r) => r.card === "closures");
   const closure = closures.find((r) => r.s.kind === "closure") ?? closures[0];
-  if (i.counts.closures > 0 && closure !== undefined) out.push({ q: fillHtml(c.qClosures, { road }), a: fillHtml(c.aClosures, { where: exampleWhere(lang, closure.s, BLOCKS_COPY[lang].mw.kind.closure) }, { closures: plural(lang, n.closures, i.counts.closures), t }), by: autobahn });
+  if (i.counts.closures > 0 && closure !== undefined) {
+    const where = exampleWhere(lang, closure.s);
+    out.push({ q: fillHtml(c.qClosures, { road }), a: where === "" ? fillHtml(withoutExample(c.aClosures), {}, { closures: plural(lang, n.closures, i.counts.closures), t }) : fillHtml(c.aClosures, { where }, { closures: plural(lang, n.closures, i.counts.closures), t }), by: autobahn });
+  }
   return out;
 }
 

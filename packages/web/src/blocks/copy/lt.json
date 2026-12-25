@@ -1563,7 +1563,7 @@
     },
     "badgeAttention": "Dėmesio",
     "city": {
-      "readOn": "nuskaityta {t}",
+      "readOn": "sąrašas nuskaitytas {t}",
       "traffic": {
         "title": "Eismo būklė netoliese",
         "head": "Išmatuota eismo būklė {km} km spinduliu",

@@ -27,15 +27,15 @@ const notes = (html: string): readonly string[] => all(html, "p.pcard__note").ma
 describe("the date of a list, and which date it is", () => {
   const row = (seen: string, data_of?: string): Json => ({ publishedSeenAt: seen, facts: data_of === undefined ? null : { data_of } });
   it("is the day of our oldest read, in Berlin, where the publisher states none", () => {
-    expect(notes(readHtml("de", ["2026-12-24T23:30:00Z", "2026-12-25T08:00:00Z"]))).toEqual(["Gelesen am 25. Dezember 2026"]);
-    expect(notes(listDateHtml("en", [row("2026-12-24T10:00:00Z"), row("2026-12-23T10:00:00Z")]))).toEqual(["Read on 23 December 2026"]);
+    expect(notes(readHtml("de", ["2026-12-24T23:30:00Z", "2026-12-25T08:00:00Z"]))).toEqual(["Liste gelesen am 25. Dezember 2026"]);
+    expect(notes(listDateHtml("en", [row("2026-12-24T10:00:00Z"), row("2026-12-23T10:00:00Z")]))).toEqual(["List read on 23 December 2026"]);
     expect(readHtml("de", [null, "no time"])).toBe("");
     expect(listDateHtml("de", [])).toBe("");
   });
   it("is the publisher's oldest where every row states it, never for a row that states none", () => {
     expect(notes(listDateHtml("de", [row("2026-12-24T10:00:00Z", "2026-05-27"), row("2026-12-24T10:00:00Z", "2024-04-29")]))).toEqual(["Stand 29. April 2024"]);
-    expect(notes(listDateHtml("de", [row("2026-12-24T10:00:00Z", "2024-04-29"), row("2026-12-24T10:00:00Z")]))).toEqual(["Gelesen am 24. Dezember 2026"]);
-    expect(notes(listDateHtml("de", [row("2026-12-24T10:00:00Z", "2024-02-31")])), "no such day").toEqual(["Gelesen am 24. Dezember 2026"]);
+    expect(notes(listDateHtml("de", [row("2026-12-24T10:00:00Z", "2024-04-29"), row("2026-12-24T10:00:00Z")]))).toEqual(["Liste gelesen am 24. Dezember 2026"]);
+    expect(notes(listDateHtml("de", [row("2026-12-24T10:00:00Z", "2024-02-31")])), "no such day").toEqual(["Liste gelesen am 24. Dezember 2026"]);
   });
   it("says it apart from a publisher's date in every language", () => {
     for (const lang of LIVE_LANGS) {
@@ -59,7 +59,7 @@ describe("the lists on the roads card", () => {
     const a: Answer = answer({ location: item.location, kinds: [{ kind: "cycle_path", name: null, nameLanguage: null, radiusM: 500, total: 1, variants: null, items: [item] }], cameras: { radiusM: 500, total: 0, items: [] } }, ["city_roads"]);
     const html = roadContextHtml("de", blockRead(a), NOW);
     expect(text(first(html, "li")!)).toContain("Stand 29. April 2024");
-    expect(notes(html)).toContain("Gelesen am 24. Dezember 2026");
+    expect(notes(html)).toContain("Liste gelesen am 24. Dezember 2026");
   });
   it("a state the publisher measured keeps its own time as such", () => {
     const html = cityTrafficHtml("de", blockRead(hamburgTraffic()), NOW);

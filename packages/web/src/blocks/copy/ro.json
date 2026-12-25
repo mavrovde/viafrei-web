@@ -1524,7 +1524,7 @@
     },
     "badgeAttention": "Atenție",
     "city": {
-      "readOn": "citit la {t}",
+      "readOn": "lista a fost citită la {t}",
       "traffic": {
         "title": "Starea traficului în apropiere",
         "head": "Starea traficului măsurată pe o rază de {km} km",

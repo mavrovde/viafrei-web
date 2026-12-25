@@ -1477,7 +1477,7 @@
     },
     "badgeAttention": "Achtung",
     "city": {
-      "readOn": "gelesen am {t}",
+      "readOn": "Liste gelesen am {t}",
       "traffic": {
         "title": "Verkehrslage in der Nähe",
         "head": "Gemessene Verkehrslage im Umkreis von {km} km",

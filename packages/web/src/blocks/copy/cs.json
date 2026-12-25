@@ -1534,7 +1534,7 @@
     },
     "badgeAttention": "Pozor",
     "city": {
-      "readOn": "načteno {t}",
+      "readOn": "seznam načten {t}",
       "traffic": {
         "title": "Stav dopravy poblíž",
         "head": "Měřený stav dopravy v okruhu {km} km",

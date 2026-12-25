@@ -18,7 +18,7 @@ import { dateTimeFormat, relativeTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { ROUTE_WORDS } from "../site/slug.js";
-import { destinationOf, TOWARD } from "../home/report-text.js";
+import { splitAtSpacedDashes, TOWARD, wayOf } from "../home/report-text.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 
 /** The released RoadSituation's fields the entry reads, `state` and `town` among them. */
@@ -176,27 +176,54 @@ export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["ju
   return [head, placeHtml(lang, s), town, land].filter((x) => x !== "").join(" · ");
 }
 
+/** What no name of a place holds: the marks and words of a German sentence, and its words for works and closures, compounds too. */
+const GERMAN_PROSE =
+  /[,;:]|(?<![\p{L}\p{N}])(?:zwischen|und|oder|nach|von|vom|bis|bei|aus|in|auf|mit|für|wegen|km|beide[nr]?|gesperrt|frei|Stau|Unfall|Gefahr|Umleitung|Einschränkung|Ausfahrt|Einfahrt|Auffahrt|Abfahrt|Fahrbahn|Fahrstreifen|\p{L}*(?:sperrung|baustelle|arbeiten|sanierung|erneuerung|verengung|neubau|ausbau|umbau))(?![\p{L}\p{N}])/iu;
+/** The small words inside a place's own name ("Neustadt an der Weinstraße"); any other word in lower case is prose. */
+const NAME_PARTICLES: ReadonlySet<string> = new Set(["am", "an", "der", "dem", "den", "im", "ob", "vor", "vorm", "a", "d", "i", "v"]);
+const isPlaceName = (t: string): boolean => /\p{Lu}/u.test(t) && !GERMAN_PROSE.test(t) && (t.match(/(?<![\p{L}\p{N}])\p{Ll}+/gu) ?? []).every((w) => NAME_PARTICLES.has(w));
+
+/** A stretch of names, "AS Seesen - AS Echte" or "Hannover -> Kassel", its junction types in the page's words; null when a part is no name. */
+function stretchHtml(lang: Lang, stretch: string): string | null {
+  const ways = stretch.split(/-{1,3}>|→/u).map((w) => splitAtSpacedDashes(w.trim()).map((n) => n.trim()));
+  if (!ways.flat().every(isPlaceName)) return null;
+  return ways.map((names) => names.map((n) => junctionNameHtml(lang, n)).join(" – ")).join(" → ");
+}
+
+/** One part of a title: a stretch, with the destination after the German word for the direction in the page's words; "" for prose. */
+function titlePartHtml(lang: Lang, part: string): string {
+  const said = part.split(TOWARD);
+  if (said.length === 1) return stretchHtml(lang, part) ?? "";
+  const from = said[0] === "" ? "" : stretchHtml(lang, said[0] ?? "");
+  const to = stretchHtml(lang, said[1] ?? "");
+  if (said.length > 2 || from === null || to === null) return "";
+  return [from, fillHtml(BLOCKS_COPY[lang].entries.dir.toward, { to })].filter((x) => x !== "").join(" · ");
+}
+
+/** The road a title begins with ("A7 | …", "A7 Hannover …"). */
+const TITLE_ROAD = /^[ABLK] ?\d{1,4}(?=[\s|]|$)/u;
 /**
- * A message's German title as a line of the page: whole on the German page. On every other the part before the German
- * word for the direction ("A1 Saarbrücken") and the destination in the page's words; a title that is no such place is
- * German prose and is not printed ("").
+ * A publisher's German title as a line of the page: whole on the German page. On every other its road and the names of
+ * its places, the junction types and the direction in the page's words; a part that is German prose is not printed, and
+ * a title that names no place is "".
  */
 export function titleHtml(lang: Lang, title: string | null): string {
   const t = (title ?? "").trim();
-  if (lang === "de" || t === "") return t === "" ? "" : name(t);
-  const parts = t.split(TOWARD);
-  const [from, to] = parts;
-  if (parts.length !== 2 || from === undefined || to === undefined || GERMAN_PROSE.test(from) || GERMAN_PROSE.test(to)) return "";
-  return [from === "" ? "" : name(from), fillHtml(BLOCKS_COPY[lang].entries.dir.toward, { to: name(to) })].filter((x) => x !== "").join(" · ");
+  if (t === "") return "";
+  if (lang === "de") return name(t);
+  const road = TITLE_ROAD.exec(t)?.[0] ?? "";
+  const rest = t.slice(road.length).trim();
+  const parts = rest.split("|").map((p) => titlePartHtml(lang, p.trim())).filter((p) => p !== "");
+  if (parts.length === 0) return "";
+  const body = parts.join(" · ");
+  return road === "" ? body : `${name(road)}${rest.startsWith("|") ? " · " : " "}${body}`;
 }
-/** The marks and words of a German sentence, which no name of a place holds. */
-const GERMAN_PROSE = /[,;:]|(?<![\p{L}\p{N}])(?:zwischen|und|nach|von|bis|bei|aus|in|auf|km|beide[nr]?|gesperrt|Stau|Sperrung|Baustelle|Unfall)(?![\p{L}\p{N}])/iu;
 
 /** Line 2: which direction; the destination is the publisher's place name, marked as a name. */
 export function directionHtml(lang: Lang, s: Situation): string {
   const c = BLOCKS_COPY[lang].entries.dir;
-  const to = destinationOf(s.directionText);
-  if (to !== null) return fillHtml(c.toward, { to: name(to) });
+  const way = wayOf(s.directionText);
+  if (way !== null) return way.both ? esc(c.both) : fillHtml(c.toward, { to: name(way.to) });
   return esc(s.direction === "both" ? c.both : c.unknown);
 }
 

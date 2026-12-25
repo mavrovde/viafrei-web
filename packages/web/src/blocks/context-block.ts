@@ -69,7 +69,7 @@ export function ageHtml(lang: Lang, instants: readonly unknown[], now: Date): st
 }
 
 /**
- * The day WE last read the rows, in words that say so ("Gelesen am 24. Dezember 2026"): the oldest, so no row was read
+ * The day WE last read the rows, in words that say so ("Liste gelesen am 24. Dezember 2026"): the oldest, so no row was read
  * earlier than the line says. For an instant the API gives of our read and not of the publisher's: `publishedSeenAt` moves
  * at every read of an unchanged list, however old the list is. "" when none is stated.
  */

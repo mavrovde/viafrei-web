@@ -1563,7 +1563,7 @@
     },
     "badgeAttention": "Pozor",
     "city": {
-      "readOn": "načítané {t}",
+      "readOn": "zoznam načítaný {t}",
       "traffic": {
         "title": "Dopravná situácia v okolí",
         "head": "Meraná dopravná situácia do {km} km",
