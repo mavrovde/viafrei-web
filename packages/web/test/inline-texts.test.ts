@@ -151,7 +151,6 @@ const LANGUAGE_FACTS: Readonly<Record<string, readonly [times: number, why: stri
   "blocks/fuel-board.ts": [1, "a state's name: the API has the German and the English one"],
   "blocks/heads.ts": [2, "German nouns in a German page's title"],
   "blocks/live-map.ts": [1, "the map's words are the German catalogue with the page's own over it"],
-  "blocks/place-lorry.ts": [1, "a date inside a source's condition"],
   "home/tiles-render.ts": [3, "a licence note that exists in German and English"],
   "layouts/Legal.astro": [1, "the German legal text is the binding one"],
   "lib/sid.ts": [2, "the terms' address, and the language of a note"],
