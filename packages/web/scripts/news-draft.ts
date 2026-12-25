@@ -47,14 +47,14 @@ export function draftsFrom(block: ReleaseBlock): NewsDraft[] {
 }
 
 export function renderDrafts(drafts: readonly NewsDraft[], flagged: readonly string[]): string {
-  const lines = [`// ${flagged.length} credits id(s) with no news entry: ${flagged.join(", ") || "none"}`, "// Drafts from the CHANGELOG — a person writes the wording (all seven languages) before it goes in entries.ts.", ""];
+  const lines = [`// ${flagged.length} credits id(s) with no news entry: ${flagged.join(", ") || "none"}`, "// Drafts from the CHANGELOG — a person writes the wording (every language, news/i18n/<lang>.json) before the entry goes in entries.ts.", ""];
   for (const d of drafts) {
     lines.push(
       "{",
       `  id: "TODO-${d.issue}", kind: "new", date: "${d.date}", release: "${d.release}", issue: ${d.issue},`,
       `  credits: [/* from: ${flagged.join(", ")} */], tool: "TODO",`,
-      `  text: { de: { title: ${JSON.stringify(d.title)}, body: ${JSON.stringify(d.body)}, ask: "TODO" } },`,
       "},",
+      `// news/i18n/<lang>.json: "TODO-${d.issue}": ${JSON.stringify({ title: d.title, body: d.body, ask: "TODO" })}`,
     );
   }
   return lines.join("\n") + "\n";

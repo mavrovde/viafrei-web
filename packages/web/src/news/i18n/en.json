@@ -1,0 +1,282 @@
+{
+  "blitzer-autobahnseiten": {
+    "title": "Speed camera locations on the motorway pages",
+    "body": "A motorway's page and the pages of its junctions now also show the published speed-enforcement locations along the route, each with the junction it is assigned to — from the cities' official lists and, where no city publishes one, from OpenStreetMap. They are meant only for planning before the trip or during a stop; the card carries the notice under § 23 Abs. 1c StVO.",
+    "ask": "I am planning a trip on the A 5 by Karlsruhe: where are the fixed speed cameras there?"
+  },
+  "flixbus-flixtrain-abfahrten": {
+    "title": "FlixBus and FlixTrain in the departures",
+    "body": "Beside the local transport departures, ViaFrei now also shows the FlixBus coaches and FlixTrain trains that leave near a stop — at the stop and on the station card. Where FlixBus provides a current prediction, the expected time is given, otherwise the timetable time. Booking and fares are only available from FlixBus itself.",
+    "ask": "When does the next FlixBus leave from Berlin ZOB?"
+  },
+  "blitzer-bottrop-essen-konstanz": {
+    "title": "Speed camera locations in Bottrop, Essen and Konstanz",
+    "body": "ViaFrei now also knows the speed-enforcement locations that Bottrop, Essen and Konstanz publish: Bottrop's current check sites, the streets of Essen's announced mobile checks for the week, and Konstanz's fixed measuring sites. They are meant only for planning before the trip or during a stop; every answer carries the notice under § 23 Abs. 1c StVO.",
+    "ask": "I am planning a trip to Essen: where are the checks this week?"
+  },
+  "aufzuege-u-bahnhoefe-berlin-brandenburg": {
+    "title": "Berlin and Brandenburg: lifts and entrances at U-Bahn and tram stations",
+    "body": "ViaFrei now reads the VBB's list of station entrances. For every station in Berlin and Brandenburg where it lists lifts, it says how many lifts there are and how many entrances from the street, and how many of those have a lift — including pure U-Bahn stations such as Hermannplatz that are no DB station. The list says what is built, not whether a lift is working now; ViaFrei gives the file's date with it.",
+    "ask": "Does the Hermannplatz U-Bahn station have a lift?"
+  },
+  "stadtbahn-stationen-unter-der-erde": {
+    "title": "Underground light-rail stations get their own page",
+    "body": "ViaFrei now gives underground light-rail (Stadtbahn) stations a station page of their own. The timetable does not say whether a tram stop lies underground; ViaFrei recognises it from OpenStreetMap data when an underground station is mapped there within 300 metres. The page names the lines that stop there and their next departures, and it names OpenStreetMap as its source.",
+    "ask": "What leaves Neumarkt in Cologne next?"
+  },
+  "blitzer-standorte-planung": {
+    "title": "Speed camera locations for trip planning",
+    "body": "ViaFrei now knows the speed-enforcement locations that Aachen, Düsseldorf, Karlsruhe and Cologne publish. They are meant only for planning before the trip or during a stop: under § 23 Abs. 1c StVO a driver may not use an app that shows traffic enforcement. Every answer carries this notice.",
+    "ask": "I am planning a trip to Düsseldorf: where are the fixed speed cameras there?"
+  },
+  "parken-trier": {
+    "title": "Car parks in Trier with free spaces",
+    "body": "ViaFrei now reads the car parks and parking lots of the Trier public utility (SWT) with their free spaces live. Until now ViaFrei knew no car park in Trier; now it names 28 car parks and lots and how many spaces are free there right now.",
+    "ask": "Where is there a car park with free spaces in Trier right now?"
+  },
+  "parken-konstanz": {
+    "title": "Car parks in Konstanz with free spaces",
+    "body": "ViaFrei now reads the car parks of the City of Konstanz with their free spaces live. Until now ViaFrei only knew where Konstanz's car parks are; now it says how many spaces are free right now. A car park two sources publish is listed once in the answer, and both publishers are named.",
+    "ask": "Where is there a car park with free spaces in Konstanz right now?"
+  },
+  "parken-wiesbaden": {
+    "title": "Car parks in Wiesbaden with their occupancy",
+    "body": "ViaFrei now reads the car parks and underground garages of the City of Wiesbaden and their occupancy live: for each one, how full it is right now in per cent, as the city reports it. When a report is older, ViaFrei says when it came instead of passing it off as current.",
+    "ask": "Where is there a car park with space in Wiesbaden right now?"
+  },
+  "viafrei-2-3": {
+    "title": "ViaFrei 2.3: motorway pages, more sources, more assistants",
+    "body": "Every motorway now has its page, with panels for traffic, roadworks, parking and charging, each showing how old its data is. New are roadworks and traffic messages from more states, more charging operators, and the Autobahn GmbH's strategic rerouting advice whenever it publishes one. Departures are right across the clock change too. Connect ViaFrei in Claude, ChatGPT and the other assistants on the connect page – only then are the answers live.",
+    "ask": "What is the situation on the A3 right now?"
+  },
+  "kurzzeitbaustellen-hessen": {
+    "title": "Night works on the motorways, and roadworks in Hessen",
+    "body": "ViaFrei now knows the Autobahn GmbH's planned short-duration works: night closures and lanes for a day, each with its own time windows. Outside its window such a works is called planned, with its dates. Hessen Mobil's roadworks on federal and state roads, and on some district roads in Hessen, come with them.",
+    "ask": "Is the A3 closed tonight?"
+  },
+  "nrw-baustellen-landesstrassen": {
+    "title": "North Rhine-Westphalia: roadworks on federal, state and district roads",
+    "body": "ViaFrei now reads Straßen.NRW's roadworks on the federal, state and district roads of North Rhine-Westphalia. Ask about a road or a place and ViaFrei names the works there. Works that have not started yet are named as planned, with their start date.",
+    "ask": "Are there roadworks on the L968?"
+  },
+  "ausfallsicherheit-verkehrsmeldungen": {
+    "title": "More resilience for traffic messages and traffic flow",
+    "body": "ViaFrei now also reads the traffic messages of VIZ.NRW and of the Hamburg traffic reporting centre. It also reads planned roadworks in Mecklenburg-Western Pomerania and the traffic flow per lane on the motorways of North Rhine-Westphalia. Each message is shown once, and every source that carries it is named. If one source fails, ViaFrei answers from the other.",
+    "ask": "Are there any traffic messages in Hamburg right now?"
+  },
+  "lkw-beschraenkungen-koeln": {
+    "title": "Cologne's weight and height limits",
+    "body": "ViaFrei now reads the road restrictions the City of Cologne publishes: weight limits on bridges, clearance heights at underpasses and other lorry bans. For a place in Cologne, ViaFrei names the nearest with their kind, value and street; where a value is missing, ViaFrei says so. The signs on site apply.",
+    "ask": "Which clearance heights apply to lorries near Cologne Cathedral?"
+  },
+  "parken-kiel": {
+    "title": "Car parks, multi-storeys and P+R in Kiel",
+    "body": "ViaFrei now reads the car parks, multi-storey car parks, underground garages and Park & Ride sites the City of Kiel publishes: 194 sites with their location and kind. The city publishes neither the number of spaces nor the occupancy, and ViaFrei says so instead of inventing a figure.",
+    "ask": "Where is there a multi-storey car park in Kiel?"
+  },
+  "behindertenparkplaetze-frankfurt": {
+    "title": "Disabled-badge bays in Frankfurt am Main",
+    "body": "ViaFrei now knows the 458 sites with disabled-badge bays the City of Frankfurt am Main publishes, 615 reserved spaces in all, each with its address, the number of spaces and the times they are reserved. No sensor reports whether a space is free, and ViaFrei says so instead of guessing.",
+    "ask": "Where is a disabled-badge bay near the Römer in Frankfurt?"
+  },
+  "lkw-netz-koeln": {
+    "title": "Cologne's own lorry network",
+    "body": "ViaFrei now reads the lorry connections the City of Cologne publishes: the streets the city routes lorry traffic over, in four classes from the motorway to the connection for deliveries. For a place in Cologne, ViaFrei names the nearest section of each class with its streets and the date of the data, beside the lorry restrictions from SEVAS. The network is not an all-clear: the signs on site apply.",
+    "ask": "Which streets does Cologne route lorries over near the cathedral?"
+  },
+  "verkehrslage-hamburg-bonn": {
+    "title": "Hamburg and Bonn: the measured traffic state in the city",
+    "body": "ViaFrei now reads, every five minutes, the traffic state Hamburg and Bonn publish for their streets, and says for a place how many segments within 10 km are heavy, slow-moving or at a standstill and how far away the nearest jam is. Only slow-moving traffic or a standstill counts as a jam, heavy traffic does not. Hamburg publishes only the segments that are not flowing freely, so ViaFrei gives no count of free segments there. When the city's reading is older than 30 minutes, ViaFrei says nothing about it.",
+    "ask": "How is the traffic in Hamburg right now?"
+  },
+  "muenchen-baustellen-umweltzone": {
+    "title": "Munich: the city's roadworks and its own low-emission-zone boundary",
+    "body": "ViaFrei now reads the roadworks the City of Munich publishes for the next four weeks, and the boundary of its low-emission zone with the released transfer areas. The city records roadworks mainly in the inner districts and on main roads; every answer says so. A temporary no-stopping zone is not counted as a restriction of the carriageway. For the zone, the city's own boundary decides, with the Umweltbundesamt's register beside it.",
+    "ask": "Which roadworks are there in Munich this week?"
+  },
+  "lang-lkw-positivnetz": {
+    "title": "May a long lorry drive here? BASt's positive network",
+    "body": "ViaFrei now reads the Federal Highway Research Institute's extract of the positive network for long lorries and says for a road whether it is listed, and for a place which roads nearby belong to it. BASt states that the extract is neither complete nor legally binding and not meant for navigation; the ordinance is what binds, and ViaFrei says so with every answer. Hamburg's network from the field trial is given with its 2015 date.",
+    "ask": "May I take a long lorry on the A7?"
+  },
+  "durchfahrtshoehen-bremen": {
+    "title": "Height and weight limits in Bremen",
+    "body": "ViaFrei now reads the height and weight limits for lorries that the Verkehrsmanagementzentrale Bremen publishes. For a place in Bremen, ViaFrei gives the nearest entries exactly as VMZ Bremen publishes them, with the day they were read. Only the signs on site are binding; the entries are not for route guidance, and where no entry is listed that does not mean there is no restriction.",
+    "ask": "What height limits are there for my lorry in Bremen-Gröpelingen?"
+  },
+  "lkw-beschraenkungen-nrw-rheinmain": {
+    "title": "Height limits, weight limits and lorry bans in North Rhine-Westphalia and Rhine-Main",
+    "body": "ViaFrei now reads the North Rhine-Westphalian municipalities' lorry data through NRW.Mobidrom (SEVAS) and ivm's lorry priority network and lorry signs for the Frankfurt RheinMain region. For a place, ViaFrei says which height, weight and width limits and lorry bans are nearby, who is exempt and where the nearest lorry priority route runs. Where no publisher publishes such data, ViaFrei says so instead of reporting an all-clear.",
+    "ask": "Are there low height limits for my lorry in Haan?"
+  },
+  "barrierefreie-haltestellen-dresden-muenster": {
+    "title": "Dresden and Münster: which stop is step-free?",
+    "body": "ViaFrei now reads the Landeshauptstadt Dresden's register of 750 bus and tram stops and Stadtwerke Münster's list of step-free bus stops. For a stop in Dresden it says at how many boarding points boarding is level, needs the vehicle's ramp, is limited or is not step-free, with the kerb height. For Münster it says whether the stop is step-free or partly so, with Stadtwerke Münster's note. A stop missing from the list is not reported as inaccessible.",
+    "ask": "Is the Theaterplatz stop in Dresden step-free?"
+  },
+  "barrierefreiheit-aus-openstreetmap": {
+    "title": "Step-free access from OpenStreetMap: kerb heights, tactile paving and lifts at stops across Germany",
+    "body": "ViaFrei now reads TU Chemnitz's export, which gathers from OpenStreetMap what volunteers have mapped at stops across Germany: kerb heights, raised kerbs, tactile paving, lifts, ramps, stairs and escalators, for some 4,000 stops. ViaFrei shows these facts where no official survey describes the stop, and says that they are mapped, not surveyed: what nobody has entered is missing.",
+    "ask": "Does the Lichtenauer Straße stop in Chemnitz have a raised kerb?"
+  },
+  "auslastung-mvv-regionalbus": {
+    "title": "MVV regional buses: how full the bus usually is",
+    "body": "The departures of a regional bus in the Munich transport association MVV now say how full it usually is at that time, from light to very busy with standing room only. The values come from MVV's automatic passenger counts and are typical values, not realtime. On weekdays ViaFrei gives school days and holidays separately when they differ.",
+    "ask": "How full is bus 210 from Ottobrunn, Jahnstraße tomorrow morning?"
+  },
+  "ladestatus-hamburg": {
+    "title": "Hamburg: whether a public charger is free right now, from the city too",
+    "body": "ViaFrei now reads the charging status of Hamburg's roughly 2,500 public charge points, which the Free and Hanseatic City of Hamburg publishes as it changes. It adds to the chargers ViaFrei already knows: a Hamburg charger now shows whether it is free, in use or out of order, and since when, and the city is named as the source.",
+    "ask": "Where is a charger free in Hamburg-Altona right now?"
+  },
+  "barrierefreiheit-baden-wuerttemberg": {
+    "title": "Baden-Württemberg: lifts, ramps and guidance strips at stations and stops",
+    "body": "ViaFrei now reads the NVBW's step-free access survey of 1,104 railway stations and 14,065 bus and tram stops in Baden-Württemberg. Beside the state of a station's lifts, it now shows what was surveyed on site: how many lifts, with which door width and cabin size, how steep the ramps are, and how many platforms have a tactile guidance strip. The data is the survey's unchecked raw data, and ViaFrei says so.",
+    "ask": "How step-free is Mannheim Hbf?"
+  },
+  "vrn-echtzeit-rhein-neckar": {
+    "title": "Buses and trams in the Rhine-Neckar area: realtime from VRN too",
+    "body": "ViaFrei now reads the Verkehrsverbund Rhein-Neckar's realtime data for buses and trams from Mannheim and Heidelberg to Mainz and Kaiserslautern. When the nationwide data reports nothing for one of these districts, or is out of date, ViaFrei shows punctuality from VRN's data and says that it carries no trains.",
+    "ask": "How punctual are buses and trains in Mannheim right now?"
+  },
+  "vbn-echtzeit-niedersachsen-bremen": {
+    "title": "Bremen and Lower Saxony: realtime from VBN too",
+    "body": "ViaFrei now reads the Verkehrsverbund Bremen/Niedersachsen's realtime predictions for buses, trams and trains, from Bremen and Oldenburg through Hanover and Braunschweig to Göttingen and Osnabrück. When the nationwide data reports nothing for Bremen or one of these districts, or is out of date, ViaFrei shows punctuality from VBN's data and names the source.",
+    "ask": "How punctual are buses and trains in Bremen right now?"
+  },
+  "baustellen-staedte-laender": {
+    "title": "Roadworks from cities and federal states",
+    "body": "ViaFrei now also knows the roadworks that cities and federal states publish themselves — from Kiel and Schleswig-Holstein through Brandenburg, Berlin, Cologne, Dortmund, Münster, Duisburg and Aachen to Frankfurt, Karlsruhe, Stuttgart, Freiburg and Ingolstadt. Each work is listed once, with every source that reports it.",
+    "ask": "Which roadworks are there in Dortmund right now?"
+  },
+  "umweltzone-am-punkt": {
+    "title": "Is this place in a low-emission zone?",
+    "body": "ViaFrei checks an address or a point against the published low-emission-zone boundaries: inside, in a released area, outside with the distance — or unknown. It reads the cities' own boundaries and the Umweltbundesamt's register of every German zone, each with the date of its data.",
+    "ask": "Is Alexanderplatz inside Berlin's low-emission zone?"
+  },
+  "dortmund-sensoren-behindertenparkplaetze-ladeplaetze": {
+    "title": "Dortmund: free disabled-badge bays and the bay beside a charger",
+    "body": "In Dortmund, sensors in the street report whether a disabled-badge bay or the bay of a charge point is free right now. When you look for parking, ViaFrei names the nearest disabled-badge bays, and at a charge point it says whether its bay is taken — each with the time of the sensor's last message.",
+    "ask": "Is there a free disabled-badge bay near Dortmund Hauptbahnhof?"
+  },
+  "zweite-quelle-berlin-sachsen-autobahn": {
+    "title": "Roadworks and closures from two sources: Berlin, Saxony and the motorways",
+    "body": "ViaFrei now reads Berlin's traffic information centre, the Landesmeldestelle Berlin, Saxony's closure information system and the Autobahn GmbH's roadworks for the next 14 days. A message two sources carry is listed once in the answer, and both are named; when one source is not current the other answers alone, and ViaFrei gives detours in Saxony as signage context, never as a route.",
+    "ask": "Which roads are closed near me in Berlin-Mitte right now?"
+  },
+  "baustellen-bayern-mv-umleitungen-nrw": {
+    "title": "Roadworks in Bavaria and Mecklenburg-Western Pomerania, detours in North Rhine-Westphalia",
+    "body": "ViaFrei now reads the roadworks and traffic messages of Bavaria's traffic management centre, the works of Mecklenburg-Western Pomerania's roads authority on federal and state roads, and Straßen.NRW's signed detours. ViaFrei gives a detour as signage context, never as a route recommendation.",
+    "ask": "Are there roadworks on the B14 next week?"
+  },
+  "verkehrslage-autobahn-nrw": {
+    "title": "The traffic state at the motorway measuring sites in North Rhine-Westphalia",
+    "body": "ViaFrei now reads the traffic state the Autobahn GmbH measures at about 2,000 sites in North Rhine-Westphalia and says for a motorway where traffic is free-flowing, dense, slow or at a standstill.",
+    "ask": "How is the traffic on the A1 in North Rhine-Westphalia right now?"
+  },
+  "parken-wuppertal-leipzig-pr": {
+    "title": "More car parks in Wuppertal and Leipzig's P+R sites with free spaces",
+    "body": "ViaFrei now reads the City of Wuppertal's car-park table, which knows 33 more car parks than before, and the Leipzig Verkehrs- und Tiefbauamt's P+R sites with live free spaces, for the first time with the free spaces at Völkerschlachtdenkmal. A site two sources publish is listed once in the answer, and both publishers are named.",
+    "ask": "Where are there free P+R spaces in Leipzig right now?"
+  },
+  "parken-freiburg-herrenberg-jena-vrr-karlsruhe": {
+    "title": "Parking in Freiburg, Herrenberg, Jena, the VRR area and lorry bays around Karlsruhe",
+    "body": "ViaFrei now reads five more publishers directly: the City of Freiburg's parking guidance system and P+R sites with live free spaces, the City of Herrenberg's car parks, Kommunalservice Jena's car parks, the Park&Ride sites of the Rhine-Ruhr transport association and the TechnologieRegion Karlsruhe's lorry bays. Where a publisher does not publish occupancy, ViaFrei says so instead of inventing a figure.",
+    "ask": "Which car park in Freiburg has free spaces right now?"
+  },
+  "live-antworten-auf-der-seite": {
+    "title": "Your AI assistant's live answers on the home page and for every place",
+    "body": "Beside every figure on the home page there is now the question you can ask your AI assistant, and what ViaFrei's tools are answering to it right now: with the tool, the time of the data and every source. A place's cards show the answers for that place too, on warnings, roads, places nearby, charging and parking. It is the same answer your assistant gets when it is connected to ViaFrei.",
+    "ask": "Is anything closed on the roads around Pulheim right now?"
+  },
+  "autobahn-seiten": {
+    "title": "A live page for every German motorway",
+    "body": "All 122 motorways now have a page of their own, with a map of the road, its closures, jams and roadworks right now, and the full closures planned for the next seven days with their detours. There are lorry parks with free spaces, chargers by power, road weather and warnings, cameras, the lorry ban and the interchanges as well. The home page shows the ten motorways with the most going on right now.",
+    "ask": "What is the situation on the A7 right now?"
+  },
+  "wasserstoff-bruecken-bahnhoefe": {
+    "title": "Hydrogen stations, Schleswig-Holstein's bridges and more on every station",
+    "body": "ViaFrei now knows H2 Mobility's hydrogen stations with their car and truck dispensers, the state of the large bridges in Schleswig-Holstein, and the City of Kassel's car parks with their occupancy. On the place pages, every station now says which lifts and escalators are running, which platforms are step-free and which car parks are right next to it. The weather card shows the next hours at the nearest road-weather station, and punctuality is now given for the district.",
+    "ask": "Where is the nearest hydrogen station for a truck near Hamburg?"
+  },
+  "baustellen-bremen-kassel-leipzig": {
+    "title": "Roadworks and closures in Bremen, Kassel, Leipzig and Rüsselsheim",
+    "body": "ViaFrei now reads the traffic messages of the cities of Bremen, Kassel, Leipzig and Rüsselsheim am Main, and the Lower Saxony road authority's works and closures away from the motorways. The cities' messages are also on the place pages, as are Cologne's and Hanover's.",
+    "ask": "Are there any closures in central Bremen right now?"
+  },
+  "ladepunkte-23-betreiber": {
+    "title": "Charge points from 23 more operators",
+    "body": "ViaFrei now reads the own Mobilithek publications of 23 more charge-point operators, among them EWE Go, LichtBlick, Qwello, Wirelane, chargecloud and vaylens. Where an operator reports whether a charge point is free, we show it, but never when the report is older than 30 minutes.",
+    "ask": "Where is a charging station free in Münster right now?"
+  },
+  "autobahn-verkehrsmeldungen": {
+    "title": "Autobahn GmbH traffic messages, located",
+    "body": "ViaFrei now reads the Autobahn GmbH's traffic messages on closures and delays every five minutes. The messages are placed on their motorway and at their reference points, such as junctions, through the BASt TMC location list.",
+    "ask": "Is the A620 near Saarbrücken closed right now?"
+  },
+  "muenchen-pr-prognosen": {
+    "title": "Car parks and park-and-ride in Munich, with forecasts",
+    "body": "ViaFrei now knows Munich's car parks and park-and-ride sites. Where a P+R site reports no live occupancy, we give the city's forecast for the current hour, with its date, and never as free spaces.",
+    "ask": "Where can I park at a park-and-ride in Munich and take the U-Bahn on?"
+  },
+  "parkapi-baden-wuerttemberg": {
+    "title": "Free parking spaces in Baden-Württemberg",
+    "body": "Live car-park occupancy across Baden-Württemberg now comes from MobiData BW's ParkAPI, every five minutes, from licensed sources only. A reading older than 30 minutes by the publisher's clock is not shown as occupancy.",
+    "ask": "Where can I find a free space in a car park in Karlsruhe right now?"
+  },
+  "bw-bedarfsumleitungen": {
+    "title": "Signed detours in Baden-Württemberg",
+    "body": "When an Autobahn closure in Baden-Württemberg matches a published Bedarfsumleitung, ViaFrei names the U-route — as a note on the signage, not as a route recommendation.",
+    "ask": "Is there a signed detour for the closure on the A8 near Stuttgart?"
+  },
+  "hamburg-baustellen-kameras": {
+    "title": "Roadworks and traffic cameras in Hamburg",
+    "body": "For Hamburg's city streets, ViaFrei now lists the released roadworks from the Bauweiser, current or planned, read hourly, and up to two nearby traffic camera locations — locations only, never an image.",
+    "ask": "Which roadworks are there in Hamburg-Eimsbüttel right now?"
+  },
+  "bemas-baden-wuerttemberg": {
+    "title": "Roadworks on federal and state roads in Baden-Württemberg",
+    "body": "ViaFrei now knows current and planned roadworks on Baden-Württemberg's federal and state roads, read every 15 minutes from the state's open mobility data service. Sites the publisher does not release for publication are never shown.",
+    "ask": "Which roadworks are coming up on the B27 between Stuttgart and Tübingen?"
+  },
+  "dwd-strassenzustand": {
+    "title": "Road-surface forecast from the DWD",
+    "body": "With the weather warnings, ViaFrei now gives the forecast road condition and surface temperature at the nearest road-weather stations — labelled as a model forecast, not a measurement and not an official warning.",
+    "ask": "What will the road surface be like near Kassel tomorrow morning?"
+  },
+  "rastanlagen-lkw-stellplaetze": {
+    "title": "Motorway rest areas with lorry capacity",
+    "body": "We plan to add the Federal Office for Logistics and Mobility's data on the managed rest areas on Germany's motorways: location, name and the estimated number of lorry spaces, for all of Germany. That number is the office's estimate, not live occupancy.",
+    "ask": "Which rest area on the A2 between Hanover and Dortmund has the most lorry spaces?"
+  },
+  "autobahn-umleitungsempfehlungen": {
+    "title": "Recommended detours from the Autobahn operator",
+    "body": "We plan to add the detour recommendations of the federal motorway operator: the route the dynamic guide signs recommend during jams and closures. ViaFrei could then name, for a closure, the detour the operator itself recommends.",
+    "ask": "How do I get around the closure on the A3?"
+  },
+  "lkw-parken-thiersheim": {
+    "title": "Autohof Thiersheim on the A93",
+    "body": "ViaFrei now knows the lorry spaces of the Autohof Thiersheim on the A93 from the truck stop's own table: 55 lorry spaces, its address and its location. The truck stop is listed once in the answer even though the national lorry-parking table lists it too, and both sources are named. ViaFrei shows no occupancy here, because the publisher has reported none since April.",
+    "ask": "Where can I park a lorry on the A93 near Thiersheim?"
+  },
+  "lkw-stellplatzbelegung": {
+    "title": "Truck-parking occupancy on the motorways",
+    "body": "ViaFrei now shows how full the lorry parks on the motorways are, from Toll Collect GmbH's Stellplatz-Informationsdienst (SID). The figures appear only once you accept the terms of use, section 2: on viafrei.de with \"Show occupancy\", in your AI assistant through the question it asks you. The figures may be inaccurate or out of date.",
+    "ask": "Where are lorry parks free on the A9 near Nuremberg right now?"
+  },
+  "echtzeit-vbn-connect": {
+    "title": "Live times for buses and trains in the VBN area",
+    "body": "ViaFrei now reads the real-time data of the Verkehrsverbund Bremen/Niedersachsen (VBN, the Connect dataset). At stops in Bremen and across the VBN area, departures show a delay from this data where no other real-time feed reports the trip. Each departure appears once, and every source that carries it is named.",
+    "ask": "When does the next bus leave from Bremen's main station?"
+  },
+  "strassen-auf-den-karten": {
+    "title": "Streets on the maps",
+    "body": "The maps of the motorway pages and the place pages now draw the streets of their frame from OpenStreetMap: federal, state and district roads and residential streets, drawn by us, with no third-party map service; the motorways themselves are drawn from BASt's Location Code List. A report on the map can now be matched to its street.",
+    "ask": "What is the situation on the A7 near Kassel?"
+  },
+  "einzelmeldungen-viz-nrw": {
+    "title": "VIZ.NRW's single traffic messages as a further fallback",
+    "body": "ViaFrei now also reads the single messages of the North Rhine-Westphalia traffic information from VIZ.NRW. They back up the traffic messages in North Rhine-Westphalia once more: if one source fails, ViaFrei answers from another. Each message is shown once, and every source that carries it is named.",
+    "ask": "Are there any traffic messages on the A1 near Cologne right now?"
+  }
+}

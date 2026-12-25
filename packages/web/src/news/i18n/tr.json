@@ -1,0 +1,282 @@
+{
+  "blitzer-autobahnseiten": {
+    "title": "Otoyol sayfalarında hız denetimi noktaları",
+    "body": "Bir otoyolun sayfası ve kavşaklarının sayfaları artık güzergâh boyunca yayımlanan hız denetimi noktalarını da, her birini atandığı kavşakla birlikte gösteriyor — şehirlerin resmi listelerinden ve hiçbir şehrin liste yayımlamadığı yerlerde OpenStreetMap'ten. Bilgiler yalnızca yolculuktan önce ya da bir mola sırasında planlama içindir; kart § 23 Abs. 1c StVO uyarınca uyarıyı taşır.",
+    "ask": "A 5 üzerinden Karlsruhe'ye bir yolculuk planlıyorum: orada sabit radarlar nerede?"
+  },
+  "flixbus-flixtrain-abfahrten": {
+    "title": "Kalkışlarda FlixBus ve FlixTrain",
+    "body": "ViaFrei artık yerel ulaşımın kalkışlarının yanında bir durağın yakınından kalkan FlixBus otobüslerini ve FlixTrain trenlerini de gösteriyor — durakta ve istasyon kartında. FlixBus güncel bir tahmin verdiğinde beklenen saat, aksi halde tarife saati verilir. Rezervasyon ve fiyatlar yalnızca FlixBus'ta.",
+    "ask": "Berlin ZOB'dan bir sonraki FlixBus ne zaman kalkıyor?"
+  },
+  "blitzer-bottrop-essen-konstanz": {
+    "title": "Bottrop, Essen ve Konstanz'da hız denetimi noktaları",
+    "body": "ViaFrei artık Bottrop, Essen ve Konstanz'ın yayımladığı hız denetimi noktalarını da biliyor: Bottrop'ta güncel ölçüm noktaları, Essen'de haftanın duyurulan mobil denetimlerinin sokakları, Konstanz'da şehrin sabit ölçüm noktaları. Bilgiler yalnızca yolculuktan önce veya bir mola sırasında planlama içindir; her yanıt § 23 Abs. 1c StVO notunu taşır.",
+    "ask": "Essen'e bir yolculuk planlıyorum: bu hafta nerede denetim var?"
+  },
+  "aufzuege-u-bahnhoefe-berlin-brandenburg": {
+    "title": "Berlin ve Brandenburg: metro ve tramvay istasyonlarında asansörler ve girişler",
+    "body": "ViaFrei artık VBB'nin istasyon girişleri listesini okuyor. Listenin asansör gösterdiği Berlin ve Brandenburg'daki her istasyon için kaç asansör ve sokaktan kaç giriş olduğu, bunlardan kaçında asansör bulunduğu belirtilir — Hermannplatz gibi DB istasyonu olmayan yalnızca metro istasyonlarında da. Liste neyin inşa edildiğini söyler, bir asansörün şu anda çalışıp çalışmadığını değil; ViaFrei dosyanın tarihini de verir.",
+    "ask": "Hermannplatz metro istasyonunda asansör var mı?"
+  },
+  "stadtbahn-stationen-unter-der-erde": {
+    "title": "Yeraltındaki hafif raylı istasyonların kendi sayfası var",
+    "body": "ViaFrei artık yeraltındaki hafif raylı sistem (Stadtbahn) istasyonlarına da kendi istasyon sayfasını veriyor. Bir tramvay durağının yeraltında olup olmadığını tarife söylemez; ViaFrei bunu, OpenStreetMap'te 300 metre içinde yeraltı istasyonu işaretlendiğinde OpenStreetMap verileriyle anlar. Sayfa orada duran hatları ve sonraki kalkışlarını gösterir ve kaynak olarak OpenStreetMap'i belirtir.",
+    "ask": "Köln'deki Neumarkt'tan sıradaki ne kalkıyor?"
+  },
+  "blitzer-standorte-planung": {
+    "title": "Yolculuk planlaması için hız kameraları",
+    "body": "ViaFrei artık Aachen, Düsseldorf, Karlsruhe ve Köln'ün yayımladığı hız denetimi noktalarını biliyor. Bilgiler yalnızca yolculuktan önce veya bir mola sırasında planlama içindir: § 23 Abs. 1c StVO'ya göre sürücü, denetimleri gösteren bir uygulama kullanamaz. Her yanıt bu notu taşır.",
+    "ask": "Düsseldorf'a bir yolculuk planlıyorum: oradaki sabit hız kameraları nerede?"
+  },
+  "parken-trier": {
+    "title": "Trier'deki otoparklar ve boş yerleri",
+    "body": "ViaFrei artık Trier belediye şirketinin (SWT) otoparklarını ve park alanlarını boş yerleriyle birlikte canlı okuyor. ViaFrei şimdiye kadar Trier'de hiçbir otopark bilmiyordu; şimdi 28 otoparkı ve park alanını ve orada şu anda kaç yerin boş olduğunu söylüyor.",
+    "ask": "Trier'de şu anda boş yeri olan bir otopark nerede?"
+  },
+  "parken-konstanz": {
+    "title": "Konstanz'daki otoparklar ve boş yerleri",
+    "body": "ViaFrei artık Konstanz şehrinin otoparklarını boş yerleriyle birlikte canlı okuyor. ViaFrei şimdiye kadar yalnızca Konstanz'daki otoparkların yerini biliyordu; şimdi şu anda kaç yerin boş olduğunu söylüyor. İki kaynağın yayımladığı bir otopark yanıtta bir kez yer alıyor ve iki yayıncının adı da veriliyor.",
+    "ask": "Konstanz'da şu anda boş yeri olan bir otopark nerede?"
+  },
+  "parken-wiesbaden": {
+    "title": "Wiesbaden'daki otoparklar ve doluluk oranları",
+    "body": "ViaFrei artık Wiesbaden şehrinin katlı ve yeraltı otoparklarını ve doluluklarını canlı okuyor: her biri için, şehrin bildirdiğine göre şu anda yüzde kaç dolu olduğu. Bir bildirim eskiyse ViaFrei onu güncelmiş gibi göstermek yerine ne zaman geldiğini söylüyor.",
+    "ask": "Wiesbaden'da şu anda yeri olan bir otopark nerede?"
+  },
+  "viafrei-2-3": {
+    "title": "ViaFrei 2.3: otoyol sayfaları, daha çok kaynak, daha çok asistan",
+    "body": "Her otoyolun artık trafik, yol çalışmaları, otopark ve şarj panelleri olan kendi sayfası var; her panel verisinin ne kadar eski olduğunu gösterir. Yeni olanlar: daha fazla eyaletten yol çalışmaları ve trafik mesajları, daha fazla şarj işletmecisi ve Autobahn GmbH yayımladığında stratejik yön değiştirme önerileri. Kalkış saatleri saat değişiminde de doğru. ViaFrei'yi Claude, ChatGPT ve bağlantı sayfasındaki diğer asistanlara bağlayın – yanıtlar ancak o zaman canlıdır.",
+    "ask": "A3'te şu anda durum ne?"
+  },
+  "kurzzeitbaustellen-hessen": {
+    "title": "Otoyollarda gece çalışmaları ve Hessen'de yol çalışmaları",
+    "body": "ViaFrei artık Autobahn GmbH'nin planlanmış kısa süreli çalışmalarını biliyor: gece kapatmaları ve bir günlük şerit çalışmaları, her biri kendi zaman aralıklarıyla. Böyle bir çalışma, kendi aralığının dışında tarihleriyle birlikte planlanmış olarak anılır. Bunlara Hessen Mobil'in Hessen'deki federal ve eyalet yollarında ve bazı ilçe yollarındaki çalışmaları ekleniyor.",
+    "ask": "A3 bu gece kapalı mı?"
+  },
+  "nrw-baustellen-landesstrassen": {
+    "title": "Kuzey Ren-Vestfalya: federal, eyalet ve ilçe yollarında yol çalışmaları",
+    "body": "ViaFrei artık Straßen.NRW'nin Kuzey Ren-Vestfalya'daki federal, eyalet ve ilçe yollarındaki yol çalışmalarını okuyor. Bir yolu ya da bir yeri sorun, ViaFrei oradaki çalışmaları söyler. Henüz başlamamış çalışmalar başlangıç tarihleriyle birlikte planlanmış olarak söylenir.",
+    "ask": "L968'de yol çalışması var mı?"
+  },
+  "ausfallsicherheit-verkehrsmeldungen": {
+    "title": "Trafik mesajları ve trafik durumu için daha fazla güvenilirlik",
+    "body": "ViaFrei artık VIZ.NRW'nin ve Hamburg eyalet trafik bildirim merkezinin trafik mesajlarını da okuyor. Buna Mecklenburg-Ön Pomeranya'daki planlanmış yol çalışmaları ve Kuzey Ren-Vestfalya otoyollarında şerit başına trafik durumu ekleniyor. Her mesaj bir kez gösterilir ve onu taşıyan her kaynak belirtilir. Bir kaynak devre dışı kalırsa ViaFrei diğerinden yanıt verir.",
+    "ask": "Hamburg'da şu anda trafik mesajı var mı?"
+  },
+  "lkw-beschraenkungen-koeln": {
+    "title": "Köln'ün ağırlık ve yükseklik sınırları",
+    "body": "ViaFrei artık Köln şehrinin yayımladığı yol kısıtlamalarını okuyor: köprülerdeki ağırlık sınırları, alt geçitlerdeki yükseklik sınırları ve diğer kamyon yasakları. Köln'deki bir yer için ViaFrei en yakınları türü, değeri ve sokağıyla veriyor; bir değer yoksa ViaFrei bunu söylüyor. Yerindeki işaretler geçerlidir.",
+    "ask": "Köln Katedrali çevresinde kamyonlar için hangi yükseklik sınırları var?"
+  },
+  "parken-kiel": {
+    "title": "Kiel'de otoparklar, katlı otoparklar ve P+R",
+    "body": "ViaFrei artık Kiel şehrinin yayımladığı otoparkları, katlı ve yeraltı otoparklarını ve Park & Ride alanlarını okuyor: konumu ve türüyle 194 yer. Şehir ne yer sayısını ne de doluluğu yayımlıyor; ViaFrei bir sayı uydurmak yerine bunu söylüyor.",
+    "ask": "Kiel'de nerede katlı otopark var?"
+  },
+  "behindertenparkplaetze-frankfurt": {
+    "title": "Frankfurt am Main'de engelli park yerleri",
+    "body": "ViaFrei artık Frankfurt am Main şehrinin yayımladığı, engelli park yeri bulunan 458 konumu biliyor: toplam 615 ayrılmış yer, her biri adresi, yer sayısı ve ayrıldığı saatlerle. Bir yerin boş olup olmadığını bildiren bir sensör yok; ViaFrei tahmin etmek yerine bunu söylüyor.",
+    "ask": "Frankfurt'ta Römer yakınında nerede engelli park yeri var?"
+  },
+  "lkw-netz-koeln": {
+    "title": "Köln şehrinin kamyon ağı",
+    "body": "ViaFrei artık Köln şehrinin yayımladığı kamyon bağlantılarını okuyor: şehrin kamyon trafiğini yönlendirdiği sokaklar, otoyoldan teslimat bağlantısına kadar dört sınıfta. Köln'deki bir yer için ViaFrei her sınıfın en yakın kesimini sokaklarıyla ve verinin tarihiyle, SEVAS'taki kamyon kısıtlamalarının yanında veriyor. Bu ağ bir serbest geçiş izni değildir: yerindeki trafik işaretleri geçerlidir.",
+    "ask": "Köln katedral çevresinde kamyonları hangi sokaklardan yönlendiriyor?"
+  },
+  "verkehrslage-hamburg-bonn": {
+    "title": "Hamburg ve Bonn: şehirde ölçülen trafik durumu",
+    "body": "ViaFrei artık Hamburg ve Bonn'un sokakları için yayımladığı trafik durumunu beş dakikada bir okuyor ve bir yer için 10 km içinde kaç kesimin yoğun, yavaş akan veya duran trafikte olduğunu ve en yakın sıkışıklığın ne kadar uzakta olduğunu söylüyor. Yalnızca yavaş akan veya duran trafik sıkışıklık sayılıyor, yoğun trafik sayılmıyor. Hamburg yalnızca serbest akmayan kesimleri yayımladığı için ViaFrei orada serbest kesim sayısı vermiyor. Şehrin verisi 30 dakikadan eskiyse ViaFrei bu konuda bir şey söylemiyor.",
+    "ask": "Hamburg'da şu an trafik nasıl?"
+  },
+  "muenchen-baustellen-umweltzone": {
+    "title": "Münih: belediyenin yol çalışmaları ve düşük emisyon bölgesinin kendi sınırı",
+    "body": "ViaFrei artık Münih Belediyesi'nin önümüzdeki dört hafta için yayımladığı yol çalışmalarını ve düşük emisyon bölgesinin sınırını, serbest bırakılan geçiş alanlarıyla birlikte okuyor. Belediye çalışmaları çoğunlukla şehir merkezinde ve ana caddelerde kaydediyor; her yanıtta bu belirtiliyor. Geçici durma yasağı, taşıt yolunun kısıtlanması sayılmıyor. Bölge için belediyenin kendi sınırı belirleyici, Federal Çevre Ajansı'nın kaydı yanında yer alıyor.",
+    "ask": "Bu hafta Münih'te hangi yol çalışmaları var?"
+  },
+  "lang-lkw-positivnetz": {
+    "title": "Uzun kamyon burada gidebilir mi? BASt'ın ağı",
+    "body": "ViaFrei artık Federal Karayolu Araştırma Enstitüsü'nün uzun kamyonlar için ağdan aldığı özeti okuyor ve bir yol için bu ağda yer alıp almadığını, bir yer için de yakındaki hangi kesimlerin bu ağa ait olduğunu söylüyor. BASt'a göre özet ne eksiksiz ne de hukuken bağlayıcıdır ve navigasyon için düşünülmemiştir; bağlayıcı olan yönetmeliktir ve ViaFrei bunu her yanıtta belirtiyor. Hamburg'un saha denemesinden kalan ağını ViaFrei 2015 tarihli hâliyle veriyor.",
+    "ask": "Uzun kamyonla A7'ye çıkabilir miyim?"
+  },
+  "durchfahrtshoehen-bremen": {
+    "title": "Bremen'de yükseklik ve ağırlık sınırları",
+    "body": "ViaFrei artık Verkehrsmanagementzentrale Bremen'in kamyonlar için yayımladığı yükseklik ve ağırlık sınırlarını okuyor. Bremen'deki bir yer için ViaFrei en yakın kayıtları VMZ Bremen'in yayımladığı şekliyle, okundukları günle birlikte veriyor. Yalnızca yerindeki trafik işaretleri bağlayıcıdır; veriler rota yönlendirmesi için değildir ve bir kaydın bulunmaması kısıtlama olmadığı anlamına gelmez.",
+    "ask": "Bremen-Gröpelingen'de kamyonum için hangi yükseklik sınırları var?"
+  },
+  "lkw-beschraenkungen-nrw-rheinmain": {
+    "title": "Kuzey Ren-Vestfalya ve Ren-Main'de yükseklik ve ağırlık sınırları ile kamyon yasakları",
+    "body": "ViaFrei artık Kuzey Ren-Vestfalya belediyelerinin kamyon verilerini NRW.Mobidrom (SEVAS) üzerinden, ivm'nin Frankfurt RheinMain bölgesi için kamyon öncelikli ağını ve kamyon tabelalarını da okuyor. Bir yer için ViaFrei, yakında hangi yükseklik, ağırlık ve genişlik sınırları ile kamyon yasakları bulunduğunu, kimlerin bunlardan muaf olduğunu ve en yakın kamyon öncelikli güzergâhın nereden geçtiğini söylüyor. Hiçbir yayıncının böyle veri yayımlamadığı yerde ViaFrei yolun açık olduğunu bildirmek yerine bunu söylüyor.",
+    "ask": "Haan'da kamyonum için alçak yükseklik sınırları var mı?"
+  },
+  "barrierefreie-haltestellen-dresden-muenster": {
+    "title": "Dresden ve Münster: hangi durak engelsiz?",
+    "body": "ViaFrei artık Dresden şehrinin 750 otobüs ve tramvay durağını kapsayan durak kaydını ve Stadtwerke Münster'in engelsiz otobüs durakları listesini okuyor. Dresden'deki bir durak için kaç peronda binişin basamaksız olduğu, yalnızca aracın rampasıyla mümkün olduğu, kısmen engelsiz olduğu ya da engelsiz olmadığı ve kaldırım yüksekliği gösterilir. Münster için durağın engelsiz mi yoksa kısmen engelsiz mi olduğu, Stadtwerke Münster'in notuyla birlikte gösterilir. Listede olmayan bir durak erişilemez olarak bildirilmiş sayılmaz.",
+    "ask": "Dresden'deki Theaterplatz durağı engelsiz mi?"
+  },
+  "barrierefreiheit-aus-openstreetmap": {
+    "title": "OpenStreetMap'ten erişilebilirlik: Almanya genelinde duraklarda kaldırım yüksekliği, hissedilebilir yüzeyler ve asansörler",
+    "body": "ViaFrei artık Chemnitz Teknik Üniversitesi'nin, gönüllülerin Almanya genelindeki duraklar için OpenStreetMap'e girdiklerini derleyen dışa aktarımını okuyor: kaldırım yükseklikleri, yüksek kaldırımlar, hissedilebilir yüzeyler, asansörler, rampalar, merdivenler ve yürüyen merdivenler, yaklaşık 4.000 durak için. ViaFrei bu bilgileri, durağı resmî bir araştırmanın tanımlamadığı yerlerde gösterir ve bunların araştırma değil haritalama olduğunu belirtir: kimsenin girmediği bilgi eksiktir.",
+    "ask": "Chemnitz'deki Lichtenauer Straße durağında yüksek kaldırım var mı?"
+  },
+  "auslastung-mvv-regionalbus": {
+    "title": "MVV bölgesel otobüsleri: otobüs genellikle ne kadar dolu",
+    "body": "Münih ulaşım birliği MVV'nin bölgesel otobüslerinin kalkışlarında artık otobüsün o saatte genellikle ne kadar dolu olduğu yazıyor: boştan, yalnızca ayakta yer kalan çok kalabalığa kadar. Değerler MVV'nin otomatik yolcu sayımlarından gelir; gerçek zamanlı değil, tipik değerlerdir. Hafta içi okul günleri ile tatil farklıysa ViaFrei bunları ayrı ayrı belirtir.",
+    "ask": "Ottobrunn, Jahnstraße'den kalkan 210 numaralı otobüs yarın sabah ne kadar dolu?"
+  },
+  "ladestatus-hamburg": {
+    "title": "Hamburg: herkese açık bir şarj noktası şu anda boş mu, artık şehirden de",
+    "body": "ViaFrei artık Hür ve Hansa Şehri Hamburg'un değiştikçe yayımladığı yaklaşık 2.500 herkese açık şarj noktasının durumunu okuyor. Bu, ViaFrei'nin zaten bildiği şarj istasyonlarını tamamlar: Hamburg'daki bir istasyonun boş, dolu ya da arızalı olduğu ve ne zamandan beri öyle olduğu artık görünür ve şehir kaynak olarak belirtilir.",
+    "ask": "Hamburg-Altona'da şu anda boş bir şarj noktası nerede?"
+  },
+  "barrierefreiheit-baden-wuerttemberg": {
+    "title": "Baden-Württemberg: istasyon ve duraklarda asansörler, rampalar ve hissedilebilir yüzeyler",
+    "body": "ViaFrei artık NVBW'nin Baden-Württemberg'deki 1.104 tren istasyonu ve 14.065 otobüs ve tramvay durağına ilişkin erişilebilirlik araştırmasını okuyor. Bir istasyondaki asansörlerin durumunun yanında yerinde tespit edilenler de görünüyor: kaç asansör olduğu, kapı genişliği ve kabin boyutu, rampaların ne kadar dik olduğu ve kaç peronda hissedilebilir yüzey bulunduğu. Veriler araştırmanın doğrulanmamış ham verileridir ve ViaFrei bunu belirtir.",
+    "ask": "Mannheim Hbf ne kadar engelsiz?"
+  },
+  "vrn-echtzeit-rhein-neckar": {
+    "title": "Ren-Neckar bölgesinde otobüs ve tramvaylar: VRN'den de gerçek zamanlı veri",
+    "body": "ViaFrei artık Ren-Neckar Ulaşım Birliği'nin (VRN) Mannheim ve Heidelberg'den Mainz ve Kaiserslautern'e kadar otobüs ve tramvaylara ait gerçek zamanlı verilerini okuyor. Ülke genelindeki veriler bu ilçelerden biri için şu anda bir şey bildirmediğinde ViaFrei dakikliği VRN verilerinden gösterir ve bunlarda tren bulunmadığını belirtir.",
+    "ask": "Mannheim'da otobüs ve trenler şu anda ne kadar dakik?"
+  },
+  "vbn-echtzeit-niedersachsen-bremen": {
+    "title": "Bremen ve Aşağı Saksonya: VBN'den de gerçek zamanlı veri",
+    "body": "ViaFrei artık Bremen/Aşağı Saksonya Ulaşım Birliği'nin (VBN) otobüs, tramvay ve trenlere ait gerçek zamanlı tahminlerini okuyor: Bremen ve Oldenburg'dan Hannover ve Braunschweig üzerinden Göttingen ve Osnabrück'e kadar. Ülke genelindeki veriler Bremen ya da bu ilçelerden biri için şu anda bir şey bildirmediğinde veya güncel olmadığında ViaFrei dakikliği VBN verilerinden gösterir ve kaynağı belirtir.",
+    "ask": "Bremen'de otobüs ve trenler şu anda ne kadar dakik?"
+  },
+  "baustellen-staedte-laender": {
+    "title": "Şehirlerin ve eyaletlerin yol çalışmaları",
+    "body": "ViaFrei artık şehirlerin ve eyaletlerin kendi yayımladığı yol çalışmalarını da biliyor — Kiel ve Schleswig-Holstein'dan Brandenburg, Berlin, Köln, Dortmund, Münster, Duisburg ve Aachen üzerinden Frankfurt, Karlsruhe, Stuttgart, Freiburg ve Ingolstadt'a kadar. Her çalışma, onu bildiren tüm kaynaklarla birlikte bir kez gösteriliyor.",
+    "ask": "Şu anda Dortmund'da hangi yol çalışmaları var?"
+  },
+  "umweltzone-am-punkt": {
+    "title": "Bu yer düşük emisyon bölgesinde mi?",
+    "body": "ViaFrei bir adresi ya da noktayı yayımlanmış düşük emisyon bölgesi sınırlarına göre denetliyor: içeride, serbest bırakılmış bir alanda, dışarıda mesafesiyle — ya da bilinmiyor. Şehirlerin kendi sınırlarını ve Federal Çevre Ajansı'nın tüm Alman bölgelerini içeren kaydını, her birini verinin tarihiyle okuyor.",
+    "ask": "Alexanderplatz Berlin'in düşük emisyon bölgesinde mi?"
+  },
+  "dortmund-sensoren-behindertenparkplaetze-ladeplaetze": {
+    "title": "Dortmund: boş engelli park yerleri ve şarj istasyonunun yanındaki yer",
+    "body": "Dortmund'da sokaklardaki sensörler, bir engelli park yerinin ya da bir şarj istasyonunun park yerinin şu anda boş olup olmadığını bildiriyor. ViaFrei park yeri ararken en yakın engelli park yerlerini, bir şarj istasyonunda ise park yerinin dolu olup olmadığını — her seferinde sensörün son mesajının saatiyle — söylüyor.",
+    "ask": "Dortmund Hauptbahnhof yakınında boş bir engelli park yeri var mı?"
+  },
+  "zweite-quelle-berlin-sachsen-autobahn": {
+    "title": "İki kaynaktan yol çalışmaları ve kapanışlar: Berlin, Saksonya ve otoyollar",
+    "body": "ViaFrei artık Berlin trafik bilgi merkezini, Landesmeldestelle Berlin'i, Saksonya kapanış bilgi sistemini ve Autobahn GmbH'nin önümüzdeki 14 günlük yol çalışmalarını okuyor. İki kaynağın taşıdığı bir mesaj yanıtta bir kez yer alıyor ve ikisi de anılıyor; bir kaynak güncel değilse diğeri tek başına yanıtlıyor ve ViaFrei Saksonya'daki sapmaları bir rota olarak değil, tabelalara işaret olarak veriyor.",
+    "ask": "Şu anda Berlin-Mitte'de yakınımda hangi yollar kapalı?"
+  },
+  "baustellen-bayern-mv-umleitungen-nrw": {
+    "title": "Bavyera ve Mecklenburg-Vorpommern'de yol çalışmaları, Kuzey Ren-Vestfalya'da sapmalar",
+    "body": "ViaFrei artık Bavyera trafik yönetim merkezinin yol çalışmalarını ve trafik mesajlarını, Mecklenburg-Vorpommern karayolları idaresinin federal ve eyalet yollarındaki çalışmalarını ve Straßen.NRW'nin tabelalı sapmalarını okuyor. ViaFrei bir sapmayı rota önerisi olarak değil, her zaman tabelalara işaret olarak veriyor.",
+    "ask": "Gelecek hafta B14'te yol çalışması var mı?"
+  },
+  "verkehrslage-autobahn-nrw": {
+    "title": "Kuzey Ren-Vestfalya'da otoyol ölçüm noktalarında trafik durumu",
+    "body": "ViaFrei artık Autobahn GmbH'nin Kuzey Ren-Vestfalya'da yaklaşık 2.000 noktada ölçtüğü trafik durumunu okuyor ve bir otoyol için trafiğin nerede akıcı, yoğun, ağır ya da durmuş olduğunu söylüyor.",
+    "ask": "Kuzey Ren-Vestfalya'da A1'de şu anda trafik nasıl?"
+  },
+  "parken-wuppertal-leipzig-pr": {
+    "title": "Wuppertal'de daha fazla otopark ve Leipzig'de boş yerli P+R alanları",
+    "body": "ViaFrei artık Wuppertal şehrinin, öncekinden 33 otopark daha fazlasını içeren otopark tablosunu ve Leipzig Ulaşım ve Yol Yapım Dairesi'nin canlı boş yer bilgisiyle P+R alanlarını okuyor; Völkerschlachtdenkmal'daki boş yerler de ilk kez var. İki kaynağın yayımladığı bir alan yanıtta bir kez yer alıyor ve iki yayıncı da anılıyor.",
+    "ask": "Leipzig'de şu anda nerede boş P+R yeri var?"
+  },
+  "parken-freiburg-herrenberg-jena-vrr-karlsruhe": {
+    "title": "Freiburg, Herrenberg, Jena, VRR bölgesinde otopark ve Karlsruhe çevresinde kamyon park yerleri",
+    "body": "ViaFrei artık beş yayıncıyı daha doğrudan okuyor: Freiburg şehrinin otopark yönlendirme sistemi ve canlı boş yer bilgisiyle P+R alanları, Herrenberg şehrinin otoparkları, Kommunalservice Jena'nın otoparkları ve katlı otoparkları, Ren-Ruhr ulaşım birliğinin Park&Ride alanları ve TechnologieRegion Karlsruhe'nin kamyon park yerleri. Bir yayıncı doluluk yayımlamıyorsa ViaFrei bir sayı uydurmak yerine bunu söylüyor.",
+    "ask": "Freiburg'da şu anda hangi katlı otoparkta boş yer var?"
+  },
+  "live-antworten-auf-der-seite": {
+    "title": "Yapay zekâ asistanınızın canlı yanıtları ana sayfada ve her yer için",
+    "body": "Ana sayfadaki her rakamın yanında artık yapay zekâ asistanınıza sorabileceğiniz soru ve ViaFrei araçlarının şu anda verdiği yanıt duruyor: araç, verinin saati ve her kaynakla birlikte. Bir yerin kartları da o yer için yanıtları gösteriyor: uyarılar, yollar, yakındaki yerler, şarj ve park. Bu, asistanınızın ViaFrei'ye bağlıyken aldığı yanıtın aynısı.",
+    "ask": "Pulheim çevresindeki yollarda şu anda kapalı bir yer var mı?"
+  },
+  "autobahn-seiten": {
+    "title": "Almanya'daki her otoyol için canlı bir sayfa",
+    "body": "122 otoyolun hepsinin artık kendi sayfası var: yolun haritası, şu anki kapanmalar, trafik sıkışıklıkları ve yol çalışmaları ile önümüzdeki yedi gün için planlanan tam kapanmalar ve alternatif güzergâhları. Ayrıca boş yeri olan kamyon otoparkları, güce göre şarj noktaları, yol havası ve uyarılar, kameralar, kamyon yasağı ve kavşaklar da var. Ana sayfa şu anda en çok şey olan on otoyolu gösteriyor.",
+    "ask": "A7'de şu anda durum nasıl?"
+  },
+  "wasserstoff-bruecken-bahnhoefe": {
+    "title": "Hidrojen istasyonları, Schleswig-Holstein köprüleri ve her istasyon hakkında daha fazlası",
+    "body": "ViaFrei artık H2 Mobility'nin otomobil ve kamyon pompalı hidrojen istasyonlarını, Schleswig-Holstein'daki büyük köprülerin durumunu ve Kassel şehrinin doluluk bilgili otoparklarını biliyor. Yer sayfalarında her istasyonun hangi asansör ve yürüyen merdivenlerinin çalıştığı, hangi peronların basamaksız olduğu ve hemen yanında hangi otoparkların bulunduğu yazıyor. Hava kartı en yakın yol hava istasyonunda sonraki saatleri gösteriyor; dakiklik artık ilçe için veriliyor.",
+    "ask": "Hamburg yakınında kamyon için en yakın hidrojen istasyonu nerede?"
+  },
+  "baustellen-bremen-kassel-leipzig": {
+    "title": "Bremen, Kassel, Leipzig ve Rüsselsheim'da yol çalışmaları ve kapanmalar",
+    "body": "ViaFrei artık Bremen, Kassel, Leipzig ve Rüsselsheim am Main şehirlerinin trafik mesajlarını ve Aşağı Saksonya karayolu idaresinin otoyollar dışındaki çalışma ve kapanmalarını okuyor. Şehirlerin mesajları, Köln ve Hannover'inkiler gibi yer sayfalarında da yer alıyor.",
+    "ask": "Bremen şehir merkezinde şu anda kapalı yol var mı?"
+  },
+  "ladepunkte-23-betreiber": {
+    "title": "23 operatörden daha şarj noktaları",
+    "body": "ViaFrei artık 23 şarj noktası operatörünün daha Mobilithek'teki kendi yayınlarını okuyor; aralarında EWE Go, LichtBlick, Qwello, Wirelane, chargecloud ve vaylens var. Bir operatör şarj noktasının boş olup olmadığını bildirdiğinde bunu gösteriyoruz, ancak bildirim 30 dakikadan eskiyse asla.",
+    "ask": "Münster'de şu anda boş bir şarj istasyonu nerede?"
+  },
+  "autobahn-verkehrsmeldungen": {
+    "title": "Autobahn GmbH trafik mesajları, konumuyla",
+    "body": "ViaFrei artık Autobahn GmbH'nin kapanma ve gecikme mesajlarını beş dakikada bir okuyor. Mesajlar, BASt'ın TMC konum listesi aracılığıyla kendi otoyollarına ve kavşak gibi referans noktalarına yerleştiriliyor.",
+    "ask": "Saarbrücken yakınındaki A620 şu anda kapalı mı?"
+  },
+  "muenchen-pr-prognosen": {
+    "title": "Münih'te otoparklar ve P+R, tahminle birlikte",
+    "body": "ViaFrei artık Münih'in katlı otoparklarını ve P+R alanlarını biliyor. Bir P+R alanı anlık doluluk bildirmediğinde, şehrin o saat için tahminini tarihiyle birlikte veriyoruz; bunu asla boş yer olarak göstermiyoruz.",
+    "ask": "Münih'te bir P+R'a park edip metroyla nereden devam edebilirim?"
+  },
+  "parkapi-baden-wuerttemberg": {
+    "title": "Baden-Württemberg'de boş park yerleri",
+    "body": "Baden-Württemberg'deki otoparkların anlık doluluğu artık MobiData BW'nin ParkAPI'sinden, beş dakikada bir ve yalnızca uygun lisanslı kaynaklardan geliyor. Yayıncının saatine göre 30 dakikadan eski bir veri doluluk olarak gösterilmez.",
+    "ask": "Karlsruhe'de şu anda boş yeri olan bir otopark nerede?"
+  },
+  "bw-bedarfsumleitungen": {
+    "title": "Baden-Württemberg'de tabelalı sapma yolları",
+    "body": "Baden-Württemberg'de bir otoyol kapanması yayımlanmış bir sapma yoluyla (Bedarfsumleitung) eşleştiğinde ViaFrei U-güzergâhını adıyla verir — rota önerisi olarak değil, tabelalara dair bir not olarak.",
+    "ask": "Stuttgart yakınındaki A8 kapanması için tabelalı bir sapma yolu var mı?"
+  },
+  "hamburg-baustellen-kameras": {
+    "title": "Hamburg'da yol çalışmaları ve trafik kameraları",
+    "body": "ViaFrei artık Hamburg'un şehir içi yolları için Bauweiser'deki yayımlanmış güncel veya planlı yol çalışmalarını saatlik olarak ve yakındaki en fazla iki trafik kamerasının konumunu veriyor — yalnızca konumlar, asla görüntü değil.",
+    "ask": "Hamburg-Eimsbüttel'de şu anda hangi yol çalışmaları var?"
+  },
+  "bemas-baden-wuerttemberg": {
+    "title": "Baden-Württemberg'in federal ve eyalet yollarında yol çalışmaları",
+    "body": "ViaFrei artık Baden-Württemberg'in federal ve eyalet yollarındaki güncel ve planlı yol çalışmalarını, MobiData BW'den 15 dakikada bir okuyarak biliyor. Yayıncının yayıma açmadığı çalışmaları göstermiyoruz.",
+    "ask": "Stuttgart ile Tübingen arasındaki B27'de hangi yol çalışmaları geliyor?"
+  },
+  "dwd-strassenzustand": {
+    "title": "DWD'den yol yüzeyi tahmini",
+    "body": "ViaFrei artık hava uyarılarının yanında en yakın yol hava istasyonlarındaki tahmini yol durumunu ve yüzey sıcaklığını veriyor — ölçüm ya da resmî uyarı olarak değil, model tahmini olarak işaretli.",
+    "ask": "Yarın sabah Kassel yakınlarında yol yüzeyi nasıl olacak?"
+  },
+  "rastanlagen-lkw-stellplaetze": {
+    "title": "Otoyollarda kamyon kapasiteli dinlenme tesisleri",
+    "body": "Federal Lojistik ve Mobilite Dairesi'nin federal otoyollardaki işletilen dinlenme tesislerine ait verilerini eklemeyi planlıyoruz: tüm Almanya için konum, ad ve tahmini kamyon park yeri sayısı. Bu sayı dairenin tahminidir, anlık doluluk değildir.",
+    "ask": "A2'de Hannover ile Dortmund arasında en çok kamyon park yeri olan dinlenme tesisi hangisi?"
+  },
+  "autobahn-umleitungsempfehlungen": {
+    "title": "Autobahn GmbH'nin önerdiği sapma yolları",
+    "body": "Federal otoyol şirketi Autobahn GmbH'nin sapma önerilerini eklemeyi planlıyoruz: dinamik yön levhalarının trafik sıkışıklığı ve kapanmalarda önerdiği güzergâh. ViaFrei o zaman bir kapanma için operatörün kendisinin önerdiği sapma yolunu söyleyebilecek.",
+    "ask": "A3'teki kapanmayı nasıl dolaşırım?"
+  },
+  "lkw-parken-thiersheim": {
+    "title": "A93 üzerindeki Autohof Thiersheim",
+    "body": "ViaFrei artık A93 üzerindeki Autohof Thiersheim'ın tır park yerlerini tesisin kendi tablosundan biliyor: 55 tır park yeri, adresi ve konumu. Tesis, ulusal tır park tablosu da onu listelese bile yanıtta bir kez yer alıyor ve iki kaynağın adı da veriliyor. Yayıncı nisandan beri doluluk bildirmediği için ViaFrei burada doluluk göstermiyor.",
+    "ask": "A93'te Thiersheim yakınında tırımı nereye park edebilirim?"
+  },
+  "lkw-stellplatzbelegung": {
+    "title": "Otoyollarda tır park yeri doluluğu",
+    "body": "ViaFrei artık otoyollardaki tır park yerlerinin doluluğunu Toll Collect GmbH'nin Stellplatz-Informationsdienst (SID) hizmetinden gösteriyor. Rakamlar yalnızca kullanım koşullarının 2. bölümünü kabul ettiğinizde görünür: viafrei.de'de \"Doluluğu göster\" ile, yapay zekâ asistanınızda size sorduğu soruyla. Veriler hatalı veya güncel olmayabilir.",
+    "ask": "Nürnberg yakınında A9'da şu anda boş tır park yeri nerede?"
+  },
+  "echtzeit-vbn-connect": {
+    "title": "VBN bölgesinde otobüs ve trenler için gerçek zamanlı bilgi",
+    "body": "ViaFrei artık Bremen/Aşağı Saksonya ulaşım birliğinin (VBN, Connect veri seti) gerçek zamanlı verilerini okuyor. Bremen'deki ve VBN bölgesinin tamamındaki duraklarda, başka hiçbir gerçek zamanlı kaynak seferi bildirmediğinde kalkışlar bu verilerden bir gecikme gösterir. Her kalkış bir kez görünür ve onu taşıyan her kaynak belirtilir.",
+    "ask": "Bremen Merkez Garı'ndan bir sonraki otobüs ne zaman kalkıyor?"
+  },
+  "strassen-auf-den-karten": {
+    "title": "Haritalarda sokaklar",
+    "body": "Otoyol sayfalarının ve yer sayfalarının haritaları artık kendi çerçevelerindeki sokakları OpenStreetMap'ten çiziyor: federal, eyalet ve ilçe yolları ve konut sokakları, üçüncü taraf bir harita hizmeti olmadan bizim tarafımızdan çizilir; otoyolların kendisini BASt'ın konum kodu listesinden çiziyoruz. Böylece haritadaki bir bildirim sokağıyla eşleştirilebilir.",
+    "ask": "Kassel yakınında A7'de durum nasıl?"
+  },
+  "einzelmeldungen-viz-nrw": {
+    "title": "VIZ.NRW'nin tekil mesajları ek bir yedek olarak",
+    "body": "ViaFrei artık VIZ.NRW'nin Kuzey Ren-Vestfalya trafik bilgilerindeki tekil mesajları da okuyor. Bunlar Kuzey Ren-Vestfalya'daki trafik mesajlarını bir kez daha güvenceye alır: bir kaynak devre dışı kalırsa ViaFrei başka bir kaynaktan yanıt verir. Her mesaj bir kez gösterilir ve onu taşıyan her kaynak belirtilir.",
+    "ask": "Köln yakınında A1'de şu anda trafik mesajı var mı?"
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "blitzer-autobahnseiten": {
+    "title": "Blitzer-Standorte auf den Autobahnseiten",
+    "body": "Die Seite einer Autobahn und die Seiten ihrer Anschlussstellen zeigen jetzt auch die veröffentlichten Standorte der Geschwindigkeitsüberwachung entlang der Strecke, jeweils mit der Anschlussstelle, der sie zugeordnet sind – aus den amtlichen Listen der Städte und, wo keine Stadt eine Liste veröffentlicht, aus OpenStreetMap. Die Angaben sind nur für die Planung vor der Fahrt oder während eines Halts bestimmt; die Karte trägt den Hinweis nach § 23 Abs. 1c StVO.",
+    "ask": "Ich plane eine Fahrt über die A 5 bei Karlsruhe: Wo stehen dort feste Blitzer?"
+  },
+  "flixbus-flixtrain-abfahrten": {
+    "title": "FlixBus und FlixTrain bei den Abfahrten",
+    "body": "ViaFrei zeigt jetzt neben den Abfahrten des Nahverkehrs auch die Fernbusse von FlixBus und die Züge von FlixTrain, die in der Nähe einer Haltestelle abfahren – an der Haltestelle und auf der Bahnhofskarte. Wo FlixBus eine aktuelle Prognose liefert, steht die erwartete Zeit dabei, sonst die Fahrplanzeit. Buchung und Preise gibt es nur bei FlixBus selbst.",
+    "ask": "Wann fährt der nächste FlixBus ab Berlin ZOB?"
+  },
+  "blitzer-bottrop-essen-konstanz": {
+    "title": "Blitzer-Standorte in Bottrop, Essen und Konstanz",
+    "body": "ViaFrei kennt jetzt auch die Standorte der Geschwindigkeitsüberwachung, die Bottrop, Essen und Konstanz veröffentlichen: in Bottrop die aktuellen Messstellen, in Essen die Straßen der angekündigten mobilen Kontrollen der Woche, in Konstanz die festen Messanlagen der Stadt. Die Angaben sind nur für die Planung vor der Fahrt oder während eines Halts bestimmt; jede Antwort trägt den Hinweis nach § 23 Abs. 1c StVO.",
+    "ask": "Ich plane eine Fahrt nach Essen: Wo wird diese Woche kontrolliert?"
+  },
+  "aufzuege-u-bahnhoefe-berlin-brandenburg": {
+    "title": "Berlin und Brandenburg: Aufzüge und Zugänge an U-Bahn- und Straßenbahnhöfen",
+    "body": "ViaFrei liest jetzt das Verzeichnis der Haltestellenzugänge des VBB. Für jeden Bahnhof in Berlin und Brandenburg, an dem es Aufzüge verzeichnet, steht da, wie viele Aufzüge es gibt und wie viele Zugänge von der Straße, davon wie viele mit Aufzug – auch an reinen U-Bahnhöfen wie Hermannplatz, die keine DB-Station sind. Das Verzeichnis sagt, was gebaut ist, nicht ob ein Aufzug gerade fährt; ViaFrei nennt dazu das Datum der Datei.",
+    "ask": "Hat der U-Bahnhof Hermannplatz einen Aufzug?"
+  },
+  "stadtbahn-stationen-unter-der-erde": {
+    "title": "Unterirdische Stadtbahnstationen mit eigener Seite",
+    "body": "ViaFrei gibt jetzt auch unterirdischen Stadtbahnstationen eine eigene Bahnhofsseite. Ob eine Straßenbahnhaltestelle unter der Erde liegt, sagt der Fahrplan nicht; ViaFrei erkennt es mit Daten von OpenStreetMap, wenn dort im Umkreis von 300 Metern eine unterirdische Station eingetragen ist. Die Seite nennt die Linien, die dort halten, und ihre nächsten Abfahrten, und sie nennt OpenStreetMap als Quelle.",
+    "ask": "Was fährt am Neumarkt in Köln als Nächstes ab?"
+  },
+  "blitzer-standorte-planung": {
+    "title": "Blitzer-Standorte für die Reiseplanung",
+    "body": "ViaFrei kennt jetzt die Standorte der Geschwindigkeitsüberwachung, die Aachen, Düsseldorf, Karlsruhe und Köln veröffentlichen. Die Angaben sind nur für die Planung vor der Fahrt oder während eines Halts bestimmt: Nach § 23 Abs. 1c StVO darf, wer fährt, keine App nutzen, die Verkehrskontrollen anzeigt. Jede Antwort trägt diesen Hinweis.",
+    "ask": "Ich plane eine Fahrt nach Düsseldorf: Wo stehen dort feste Blitzer?"
+  },
+  "parken-trier": {
+    "title": "Parkhäuser in Trier mit freien Plätzen",
+    "body": "ViaFrei liest jetzt die Parkhäuser und Parkplätze der Stadtwerke Trier mit ihren freien Plätzen live. Für Trier kannte ViaFrei bisher kein Parkhaus; jetzt nennt es 28 Parkhäuser und Parkplätze und wie viele Plätze dort gerade frei sind.",
+    "ask": "Wo ist in Trier gerade ein Parkhaus frei?"
+  },
+  "parken-konstanz": {
+    "title": "Parkhäuser in Konstanz mit freien Plätzen",
+    "body": "ViaFrei liest jetzt die Parkhäuser und Parkplätze der Stadt Konstanz mit ihren freien Plätzen live. Für Konstanz gab es bisher nur die Lage der Parkhäuser; jetzt nennt ViaFrei, wie viele Plätze gerade frei sind. Ein Parkhaus, das zwei Quellen veröffentlichen, steht einmal in der Antwort, und beide Herausgeber werden genannt.",
+    "ask": "Wo ist in Konstanz gerade ein Parkhaus frei?"
+  },
+  "parken-wiesbaden": {
+    "title": "Parkhäuser in Wiesbaden mit ihrer Belegung",
+    "body": "ViaFrei liest jetzt die Parkhäuser und Tiefgaragen der Landeshauptstadt Wiesbaden und ihre Belegung live: zu jedem Haus, zu wie viel Prozent es laut Stadt gerade belegt ist. Ist eine Meldung älter, sagt ViaFrei, wann sie kam, statt sie als aktuell auszugeben.",
+    "ask": "Wo ist in Wiesbaden gerade ein Parkhaus frei?"
+  },
+  "viafrei-2-3": {
+    "title": "ViaFrei 2.3: Autobahnseiten, mehr Quellen, mehr Assistenten",
+    "body": "Jede Autobahn hat jetzt ihre Seite mit Tafeln für Verkehr, Baustellen, Parken und Laden, jede mit dem Alter ihrer Daten. Neu sind Baustellen und Verkehrsmeldungen aus weiteren Ländern, mehr Ladesäulenbetreiber und die strategischen Umleitungsempfehlungen der Autobahn GmbH, sobald sie welche veröffentlicht. Abfahrten stimmen auch über die Zeitumstellung. ViaFrei verbinden Sie in Claude, ChatGPT und den anderen Assistenten der Verbinden-Seite – nur dann sind die Antworten live.",
+    "ask": "Wie ist die Lage auf der A3 gerade?"
+  },
+  "kurzzeitbaustellen-hessen": {
+    "title": "Nachtbaustellen auf Autobahnen und Baustellen in Hessen",
+    "body": "ViaFrei kennt jetzt die geplanten Arbeitsstellen kürzerer Dauer der Autobahn GmbH: nächtliche Sperrungen und Fahrstreifen für einen Tag, jede mit ihren eigenen Zeitfenstern. Außerhalb ihres Fensters heißt eine solche Baustelle „geplant“, mit ihren Daten. Dazu kommen die Baustellen von Hessen Mobil auf Bundes- und Landesstraßen und auf einem Teil der Kreisstraßen in Hessen.",
+    "ask": "Ist die A3 heute Nacht gesperrt?"
+  },
+  "nrw-baustellen-landesstrassen": {
+    "title": "Nordrhein-Westfalen: Baustellen auf Bundes-, Landes- und Kreisstraßen",
+    "body": "ViaFrei liest jetzt die Arbeitsstellen von Straßen.NRW auf den Bundes-, Landes- und Kreisstraßen in Nordrhein-Westfalen. Fragen Sie nach einer Straße oder einem Ort: ViaFrei nennt die Baustellen dort. Eine Baustelle, die erst noch beginnt, wird als geplant genannt, mit ihrem Beginn.",
+    "ask": "Gibt es Baustellen auf der L968?"
+  },
+  "ausfallsicherheit-verkehrsmeldungen": {
+    "title": "Mehr Ausfallsicherheit für Verkehrsmeldungen und Verkehrslage",
+    "body": "ViaFrei liest jetzt auch die Verkehrsmeldungen von VIZ.NRW und der Landesmeldestelle Hamburg. Dazu kommen die geplanten Baustellen in Mecklenburg-Vorpommern und die Verkehrslage je Fahrstreifen auf den Autobahnen in NRW. Jede Meldung erscheint nur einmal, und jede Quelle, die sie trägt, wird genannt. Fällt eine Quelle aus, antwortet ViaFrei aus der anderen.",
+    "ask": "Gibt es gerade Verkehrsmeldungen in Hamburg?"
+  },
+  "lkw-beschraenkungen-koeln": {
+    "title": "Gewichts- und Höhengrenzen der Stadt Köln",
+    "body": "ViaFrei liest jetzt die Straßenbeschränkungen, die die Stadt Köln veröffentlicht: Gewichtsgrenzen an Brücken, Durchfahrtshöhen an Unterführungen und weitere Lkw-Verbote. Für einen Ort in Köln nennt ViaFrei die nächsten mit Art, Wert und Straße; fehlt ein Wert, sagt ViaFrei das. Es gilt die Beschilderung vor Ort.",
+    "ask": "Welche Durchfahrtshöhen gibt es für Lkw am Kölner Dom?"
+  },
+  "parken-kiel": {
+    "title": "Parkplätze, Parkhäuser und P+R in Kiel",
+    "body": "ViaFrei liest jetzt die Parkplätze, Parkhäuser, Tiefgaragen und Park-&-Ride-Anlagen, die die Landeshauptstadt Kiel veröffentlicht: 194 Standorte mit ihrer Lage und Art. Die Stadt veröffentlicht dazu weder die Zahl der Plätze noch die Belegung, und ViaFrei sagt das, statt eine Zahl zu erfinden.",
+    "ask": "Wo gibt es in Kiel ein Parkhaus?"
+  },
+  "behindertenparkplaetze-frankfurt": {
+    "title": "Behindertenparkplätze in Frankfurt am Main",
+    "body": "ViaFrei kennt jetzt die 458 Standorte mit Behindertenparkplätzen, die die Stadt Frankfurt am Main veröffentlicht, zusammen 615 reservierte Plätze, jeweils mit Anschrift, Zahl der Plätze und den Zeiten, zu denen sie reserviert sind. Ein Sensor meldet dort nicht, ob ein Platz frei ist, und ViaFrei sagt das, statt es zu raten.",
+    "ask": "Wo ist in Frankfurt ein Behindertenparkplatz in der Nähe des Römers?"
+  },
+  "lkw-netz-koeln": {
+    "title": "Das Lkw-Netz der Stadt Köln",
+    "body": "ViaFrei liest jetzt die Lkw-Verbindungen, die die Stadt Köln veröffentlicht: die Straßen, über die die Stadt den Lkw-Verkehr führt, in vier Klassen von der Autobahn bis zur Verbindung für den Lieferverkehr. Für einen Ort in Köln nennt ViaFrei den nächsten Abschnitt jeder Klasse mit seinen Straßen und dem Stand der Daten, neben den Lkw-Beschränkungen aus SEVAS. Das Netz ist keine Freigabe: Es gilt die Beschilderung vor Ort.",
+    "ask": "Über welche Straßen führt Köln den Lkw-Verkehr am Dom?"
+  },
+  "verkehrslage-hamburg-bonn": {
+    "title": "Hamburg und Bonn: die gemessene Verkehrslage in der Stadt",
+    "body": "ViaFrei liest jetzt alle fünf Minuten die Verkehrslage, die Hamburg und Bonn für ihre Straßen veröffentlichen, und sagt für einen Ort, wie viele Abschnitte im Umkreis von 10 km dicht, zähfließend oder im Stillstand sind und wie weit der nächste Stau entfernt ist. Als Stau zählt nur zähfließender Verkehr oder Stillstand, dichter Verkehr nicht. Hamburg veröffentlicht nur die Abschnitte, die nicht frei fließen, deshalb nennt ViaFrei dort keine Zahl freier Abschnitte. Ist der Stand der Stadt älter als 30 Minuten, sagt ViaFrei nichts dazu.",
+    "ask": "Wie ist der Verkehr gerade in Hamburg?"
+  },
+  "muenchen-baustellen-umweltzone": {
+    "title": "München: Baustellen der Stadt und die eigene Grenze der Umweltzone",
+    "body": "ViaFrei liest jetzt die Baustellen, die die Landeshauptstadt München für die nächsten vier Wochen veröffentlicht, und die Grenze ihrer Umweltzone mit den freigegebenen Transferflächen. Die Stadt trägt Baustellen vor allem in der Innenstadt und an den Hauptverkehrsstraßen ein; das steht bei jeder Antwort. Vorübergehende Haltverbote gelten nicht als Einschränkung der Fahrbahn. Bei der Umweltzone entscheidet die Grenze der Stadt, das Verzeichnis des Umweltbundesamts steht daneben.",
+    "ask": "Welche Baustellen gibt es diese Woche in München?"
+  },
+  "lang-lkw-positivnetz": {
+    "title": "Darf der Lang-Lkw hier fahren? Das Positivnetz der BASt",
+    "body": "ViaFrei liest jetzt den Auszug der Bundesanstalt für Straßen- und Verkehrswesen aus dem Positivnetz für Lang-Lkw und sagt für eine Straße, ob sie darin verzeichnet ist, und für einen Ort, welche Strecken in der Nähe dazugehören. Der Auszug ist laut BASt weder vollständig noch rechtlich verbindlich und nicht für die Navigation gedacht; verbindlich ist die Verordnung, und ViaFrei sagt das bei jeder Antwort dazu. Hamburgs Netz aus dem Feldversuch nennt ViaFrei mit seinem Stand von 2015.",
+    "ask": "Darf ich mit dem Lang-Lkw auf die A7?"
+  },
+  "durchfahrtshoehen-bremen": {
+    "title": "Durchfahrtshöhen und Gewichtsgrenzen in Bremen",
+    "body": "ViaFrei liest jetzt die Durchfahrtshöhen und Gewichtsgrenzen, die die Verkehrsmanagementzentrale Bremen für Lkw veröffentlicht. Für einen Ort in Bremen nennt ViaFrei die nächsten Angaben genau so, wie die VMZ Bremen sie veröffentlicht, mit dem Tag, an dem sie gelesen wurden. Verbindlich ist allein die Beschilderung vor Ort; die Angaben sind nicht für die Routenführung bestimmt, und wo keine Angabe steht, heißt das nicht, dass keine Beschränkung besteht.",
+    "ask": "Welche Durchfahrtshöhen gibt es in Bremen-Gröpelingen für meinen Lkw?"
+  },
+  "lkw-beschraenkungen-nrw-rheinmain": {
+    "title": "Durchfahrtshöhen, Gewichtsgrenzen und Lkw-Verbote in Nordrhein-Westfalen und Rhein-Main",
+    "body": "ViaFrei liest jetzt die Lkw-Daten der Kommunen in Nordrhein-Westfalen über NRW.Mobidrom (SEVAS) und das Lkw-Vorrangnetz und die Lkw-Beschilderung der ivm für die Region Frankfurt RheinMain. Für einen Ort sagt ViaFrei, welche Durchfahrtshöhen, Gewichts- und Breitengrenzen und Lkw-Verbote in der Nähe stehen, wer davon ausgenommen ist und wo das nächste Lkw-Vorrangnetz verläuft. Wo kein Herausgeber solche Daten veröffentlicht, sagt ViaFrei das, statt eine Freigabe zu melden.",
+    "ask": "Gibt es in Haan niedrige Durchfahrtshöhen für meinen Lkw?"
+  },
+  "barrierefreie-haltestellen-dresden-muenster": {
+    "title": "Dresden und Münster: Welche Haltestelle ist barrierefrei?",
+    "body": "ViaFrei liest jetzt das Haltestellenkataster der Landeshauptstadt Dresden für 750 Bus- und Straßenbahnhaltestellen und die Liste der barrierefreien Bushaltestellen der Stadtwerke Münster. Für eine Haltestelle in Dresden steht da, an wie vielen Steigen der Einstieg stufenlos, nur mit der Rampe des Fahrzeugs, eingeschränkt oder gar nicht barrierefrei ist, dazu die Bordhöhe. Für Münster steht, ob die Haltestelle barrierefrei oder eingeschränkt barrierefrei ist, mit dem Hinweis der Stadtwerke. Eine Haltestelle, die nicht in der Liste steht, ist damit nicht als unzugänglich gemeldet.",
+    "ask": "Ist die Haltestelle Theaterplatz in Dresden barrierefrei?"
+  },
+  "barrierefreiheit-aus-openstreetmap": {
+    "title": "Barrierefreiheit aus OpenStreetMap: Bordhöhen, Leitsysteme und Aufzüge an Haltestellen in ganz Deutschland",
+    "body": "ViaFrei liest jetzt den Export der TU Chemnitz, der für Haltestellen in ganz Deutschland aus OpenStreetMap zusammenstellt, was Freiwillige dort eingetragen haben: Bordhöhen, Hochborde, taktile Leitsysteme, Aufzüge, Rampen, Treppen und Fahrtreppen, für gut 4 000 Haltestellen. ViaFrei zeigt diese Angaben, wo keine amtliche Erhebung die Haltestelle beschreibt, und sagt dazu, dass es Kartierungen sind und keine Erhebung: Was niemand eingetragen hat, fehlt.",
+    "ask": "Hat die Haltestelle Lichtenauer Straße in Chemnitz ein Hochbord?"
+  },
+  "auslastung-mvv-regionalbus": {
+    "title": "Regionalbusse im MVV: wie voll der Bus meistens ist",
+    "body": "Bei den Abfahrten eines Regionalbusses im Münchner Verkehrs- und Tarifverbund steht jetzt, wie voll er zu dieser Zeit meistens ist, von schwach besetzt bis sehr voll mit Stehplätzen. Die Werte stammen aus den automatischen Fahrgastzählungen des MVV und sind typische Werte, keine Echtzeit. An Werktagen nennt ViaFrei Schultage und Ferien getrennt, wenn sie sich unterscheiden.",
+    "ask": "Wie voll ist der Bus 210 ab Ottobrunn, Jahnstraße morgen früh?"
+  },
+  "ladestatus-hamburg": {
+    "title": "Hamburg: ob eine öffentliche Ladesäule gerade frei ist, auch von der Stadt",
+    "body": "ViaFrei liest jetzt den Ladestatus der rund 2 500 öffentlichen Ladepunkte, den die Freie und Hansestadt Hamburg laufend veröffentlicht. Er ergänzt die Ladesäulen, die ViaFrei schon kennt: An einer Hamburger Ladesäule steht jetzt, ob sie frei, belegt oder außer Betrieb ist und seit wann, und die Stadt wird als Quelle genannt.",
+    "ask": "Wo ist in Hamburg-Altona gerade eine Ladesäule frei?"
+  },
+  "barrierefreiheit-baden-wuerttemberg": {
+    "title": "Baden-Württemberg: Aufzüge, Rampen und Leitstreifen an Bahnhöfen und Haltestellen",
+    "body": "ViaFrei liest jetzt die Erhebung zur Barrierefreiheit der NVBW für 1 104 Bahnhöfe und 14 065 Bus- und Straßenbahnhaltestellen in Baden-Württemberg. An einem Bahnhof steht neben dem Zustand der Aufzüge, was vor Ort erhoben wurde: wie viele Aufzüge mit welcher Türbreite und Kabinengröße, wie steil die Rampen sind und wie viele Bahnsteige Blindenleitstreifen haben. Die Daten sind ungeprüfte Rohdaten der Erhebung, und ViaFrei sagt das dazu.",
+    "ask": "Wie barrierefrei ist Mannheim Hbf?"
+  },
+  "vrn-echtzeit-rhein-neckar": {
+    "title": "Busse und Straßenbahnen im Rhein-Neckar-Gebiet: Echtzeit auch vom VRN",
+    "body": "ViaFrei liest jetzt die Echtzeitdaten des Verkehrsverbunds Rhein-Neckar für Busse und Straßenbahnen von Mannheim und Heidelberg bis Mainz und Kaiserslautern. Melden die bundesweiten Daten für einen dieser Kreise gerade nichts oder sind sie veraltet, zeigt ViaFrei die Pünktlichkeit aus den Daten des VRN und sagt dazu, dass Züge darin nicht enthalten sind.",
+    "ask": "Wie pünktlich sind Busse und Bahnen in Mannheim gerade?"
+  },
+  "vbn-echtzeit-niedersachsen-bremen": {
+    "title": "Bremen und Niedersachsen: Echtzeit auch vom VBN",
+    "body": "ViaFrei liest jetzt die Echtzeitprognosen des Verkehrsverbunds Bremen/Niedersachsen für Busse, Straßenbahnen und Züge, von Bremen und Oldenburg über Hannover und Braunschweig bis Göttingen und Osnabrück. Melden die bundesweiten Daten für Bremen oder einen dieser Kreise gerade nichts oder sind sie veraltet, zeigt ViaFrei die Pünktlichkeit aus den Daten des VBN und nennt die Quelle dazu.",
+    "ask": "Wie pünktlich sind Busse und Bahnen in Bremen gerade?"
+  },
+  "baustellen-staedte-laender": {
+    "title": "Baustellen der Städte und Länder",
+    "body": "ViaFrei kennt jetzt auch die Baustellen, die Städte und Länder selbst veröffentlichen — von Kiel und Schleswig-Holstein über Brandenburg, Berlin, Köln, Dortmund, Münster, Duisburg und Aachen bis Frankfurt, Karlsruhe, Stuttgart, Freiburg und Ingolstadt. Jede Baustelle steht einmal da, mit jeder Quelle, die sie meldet.",
+    "ask": "Welche Baustellen gibt es gerade in Dortmund?"
+  },
+  "umweltzone-am-punkt": {
+    "title": "Liegt dieser Ort in einer Umweltzone?",
+    "body": "ViaFrei prüft eine Adresse oder einen Punkt gegen die veröffentlichten Grenzen der Umweltzonen: innerhalb, in einer freigegebenen Fläche, außerhalb mit Entfernung — oder unbekannt. Grundlage sind die Grenzen der Städte und das Verzeichnis des Umweltbundesamts mit allen deutschen Zonen, jeweils mit dem Stand der Daten.",
+    "ask": "Liegt der Alexanderplatz in der Berliner Umweltzone?"
+  },
+  "dortmund-sensoren-behindertenparkplaetze-ladeplaetze": {
+    "title": "Dortmund: freie Behindertenparkplätze und der Stellplatz an der Ladesäule",
+    "body": "In Dortmund melden Sensoren im Straßenraum, ob ein Behindertenparkplatz oder der Stellplatz einer Ladesäule gerade frei ist. ViaFrei nennt bei der Parkplatzsuche die nächsten Behindertenparkplätze und bei einer Ladesäule, ob ihr Stellplatz belegt ist — jeweils mit der Zeit der letzten Sensormeldung.",
+    "ask": "Gibt es einen freien Behindertenparkplatz in der Nähe des Dortmunder Hauptbahnhofs?"
+  },
+  "zweite-quelle-berlin-sachsen-autobahn": {
+    "title": "Baustellen und Sperrungen aus zwei Quellen: Berlin, Sachsen und die Autobahnen",
+    "body": "ViaFrei liest jetzt die Verkehrsinformationszentrale Berlin, die Landesmeldestelle Berlin, das Sperrinformationssystem Sachsen und die Arbeitsstellen der Autobahn GmbH für die nächsten 14 Tage. Eine Meldung, die zwei Quellen führen, steht einmal in der Antwort, und beide werden genannt; ist eine Quelle gerade nicht aktuell, antwortet die andere allein, und Umleitungen in Sachsen nennt ViaFrei als Hinweis auf die Beschilderung, nie als Route.",
+    "ask": "Welche Straßen sind gerade bei mir in Berlin-Mitte gesperrt?"
+  },
+  "baustellen-bayern-mv-umleitungen-nrw": {
+    "title": "Baustellen in Bayern und Mecklenburg-Vorpommern, Umleitungen in Nordrhein-Westfalen",
+    "body": "ViaFrei liest jetzt die Baustellen und Verkehrsmeldungen der Zentralstelle Verkehrsmanagement Bayern, die Arbeitsstellen des Landesamts für Straßenbau und Verkehr Mecklenburg-Vorpommern auf Bundes- und Landesstraßen und die ausgeschilderten Umleitungen von Straßen.NRW. Eine Umleitung nennt ViaFrei als Hinweis auf die Beschilderung, nie als Routenempfehlung.",
+    "ask": "Gibt es nächste Woche Baustellen auf der B14?"
+  },
+  "verkehrslage-autobahn-nrw": {
+    "title": "Die Verkehrslage an den Messstellen der Autobahnen in Nordrhein-Westfalen",
+    "body": "ViaFrei liest jetzt die Verkehrslage, die die Autobahn GmbH an rund 2 000 Messstellen in Nordrhein-Westfalen misst, und sagt für eine Autobahn, wo der Verkehr frei, dicht, zähfließend oder im Stillstand ist.",
+    "ask": "Wie ist gerade der Verkehr auf der A1 in Nordrhein-Westfalen?"
+  },
+  "parken-wuppertal-leipzig-pr": {
+    "title": "Mehr Parkhäuser in Wuppertal und P+R in Leipzig mit freien Plätzen",
+    "body": "ViaFrei liest jetzt die Parkhaus-Tabelle der Stadt Wuppertal, die 33 Parkhäuser und Parkplätze mehr kennt als bisher, und die P+R-Anlagen des Verkehrs- und Tiefbauamts Leipzig mit freien Plätzen live, darunter erstmals die freien Plätze am Völkerschlachtdenkmal. Eine Anlage, die zwei Quellen veröffentlichen, steht einmal in der Antwort, und beide Herausgeber werden genannt.",
+    "ask": "Wo gibt es in Leipzig gerade freie P+R-Plätze?"
+  },
+  "parken-freiburg-herrenberg-jena-vrr-karlsruhe": {
+    "title": "Parken in Freiburg, Herrenberg, Jena, im VRR und Lkw-Parkplätze um Karlsruhe",
+    "body": "ViaFrei liest jetzt fünf weitere Herausgeber direkt: das Parkleitsystem und die P+R-Anlagen der Stadt Freiburg mit freien Plätzen live, die Parkplätze der Stadt Herrenberg, die Parkplätze und Parkhäuser des Kommunalservice Jena, die Park&Ride-Anlagen im Verkehrsverbund Rhein-Ruhr und die Lkw-Parkplätze der TechnologieRegion Karlsruhe. Wo ein Herausgeber keine Belegung veröffentlicht, sagt ViaFrei das, statt eine Zahl zu erfinden.",
+    "ask": "Wo ist in Freiburg gerade ein Parkhaus mit freien Plätzen?"
+  },
+  "live-antworten-auf-der-seite": {
+    "title": "Live-Antworten Ihres KI-Assistenten auf der Startseite und bei jedem Ort",
+    "body": "Neben jeder Zahl auf der Startseite steht jetzt die Frage, die Sie Ihrem KI-Assistenten stellen können, und was die Werkzeuge von ViaFrei gerade darauf antworten: mit dem Werkzeug, der Uhrzeit der Daten und jeder Quelle. Auch die Karten eines Ortes zeigen die Antworten für diesen Ort, zu Warnungen, Straßen, Orten in der Nähe, Laden und Parken. Es ist dieselbe Antwort, die Ihr Assistent bekommt, wenn er mit ViaFrei verbunden ist.",
+    "ask": "Ist auf den Straßen um Pulheim gerade etwas gesperrt?"
+  },
+  "autobahn-seiten": {
+    "title": "Eine Live-Seite für jede deutsche Autobahn",
+    "body": "Alle 122 Autobahnen haben jetzt eine eigene Seite mit einer Karte ihres Verlaufs, den Sperrungen, Staus und Baustellen von jetzt und den geplanten Vollsperrungen der nächsten sieben Tage mit ihren Umleitungen. Dazu kommen Lkw-Parkplätze mit freien Plätzen, Ladesäulen nach Leistung, Straßenwetter und Warnungen, Kameras, das Lkw-Fahrverbot und die Autobahnkreuze. Die Startseite zeigt die zehn Autobahnen, auf denen gerade am meisten los ist.",
+    "ask": "Wie ist die Lage auf der A7 gerade?"
+  },
+  "wasserstoff-bruecken-bahnhoefe": {
+    "title": "Wasserstoff-Tankstellen, Brücken in Schleswig-Holstein und mehr zu jedem Bahnhof",
+    "body": "ViaFrei kennt jetzt die Wasserstoff-Tankstellen von H2 Mobility mit ihren Zapfpunkten für Pkw und Lkw, die Zustände der großen Brücken in Schleswig-Holstein und die Parkhäuser der Stadt Kassel mit ihrer Belegung. Auf den Ortsseiten steht bei jedem Bahnhof, welche Aufzüge und Fahrtreppen laufen, welche Steige stufenfrei sind und welche Parkhäuser direkt daneben liegen. Die Wetterkarte zeigt die nächsten Stunden an der nächsten Straßenwetterstation, und die Pünktlichkeit gilt jetzt für den Kreis.",
+    "ask": "Wo ist die nächste Wasserstoff-Tankstelle für einen Lkw bei Hamburg?"
+  },
+  "baustellen-bremen-kassel-leipzig": {
+    "title": "Baustellen und Sperrungen in Bremen, Kassel, Leipzig und Rüsselsheim",
+    "body": "ViaFrei liest jetzt die Verkehrsmeldungen der Städte Bremen, Kassel, Leipzig und Rüsselsheim am Main und die Arbeitsstellen und Sperrungen der niedersächsischen Landesbehörde außerhalb der Autobahnen. Die Meldungen der Städte stehen auch auf den Ortsseiten, ebenso die von Köln und Hannover.",
+    "ask": "Gibt es in Bremen gerade Sperrungen in der Innenstadt?"
+  },
+  "ladepunkte-23-betreiber": {
+    "title": "Ladepunkte von 23 weiteren Betreibern",
+    "body": "ViaFrei liest jetzt die eigenen Veröffentlichungen von 23 weiteren Ladepunkt-Betreibern auf der Mobilithek, darunter EWE Go, LichtBlick, Qwello, Wirelane, chargecloud und vaylens. Wo ein Betreiber meldet, ob ein Ladepunkt frei ist, zeigen wir das, aber nie, wenn die Meldung älter als 30 Minuten ist.",
+    "ask": "Wo ist in Münster gerade eine Ladesäule frei?"
+  },
+  "autobahn-verkehrsmeldungen": {
+    "title": "Verkehrsmeldungen der Autobahn GmbH, mit Ort",
+    "body": "ViaFrei liest jetzt alle fünf Minuten die Verkehrsmeldungen der Autobahn GmbH zu Sperrungen und Verlustzeiten. Die Meldungen werden über die TMC-Ortsliste der BASt ihrer Autobahn und ihren Bezugspunkten zugeordnet, etwa Anschlussstellen.",
+    "ask": "Ist die A620 bei Saarbrücken gerade gesperrt?"
+  },
+  "muenchen-pr-prognosen": {
+    "title": "Parkhäuser und P+R in München, mit Prognose",
+    "body": "ViaFrei kennt jetzt Münchens Parkhäuser und P+R-Anlagen. Wo eine P+R-Anlage keine Live-Belegung meldet, nennen wir die Prognose der Stadt für die aktuelle Stunde, mit ihrem Datum, und nie als freie Plätze.",
+    "ask": "Wo kann ich in München an einem P+R parken und mit der U-Bahn weiterfahren?"
+  },
+  "parkapi-baden-wuerttemberg": {
+    "title": "Freie Parkplätze in Baden-Württemberg",
+    "body": "Die Live-Belegung der Parkhäuser in Baden-Württemberg kommt jetzt aus MobiData BWs ParkAPI, alle fünf Minuten, nur aus Quellen mit passender Lizenz. Eine Meldung, die beim Herausgeber älter als 30 Minuten ist, zeigen wir nicht als Belegung.",
+    "ask": "Wo finde ich in Karlsruhe gerade einen freien Parkplatz im Parkhaus?"
+  },
+  "bw-bedarfsumleitungen": {
+    "title": "Ausgeschilderte Umleitungen in Baden-Württemberg",
+    "body": "Passt eine Autobahnsperrung in Baden-Württemberg zu einer veröffentlichten Bedarfsumleitung, nennt ViaFrei die U-Strecke — als Hinweis auf die Beschilderung, nicht als Routenempfehlung.",
+    "ask": "Gibt es eine ausgeschilderte Umleitung für die Sperrung auf der A8 bei Stuttgart?"
+  },
+  "hamburg-baustellen-kameras": {
+    "title": "Baustellen und Verkehrskameras in Hamburg",
+    "body": "Für Hamburgs Stadtstraßen nennt ViaFrei jetzt die freigegebenen Baustellen aus dem Bauweiser, aktuell oder geplant, stündlich gelesen, und bis zu zwei Standorte von Verkehrskameras in der Nähe — nur die Standorte, nie ein Bild.",
+    "ask": "Welche Baustellen gibt es gerade in Hamburg-Eimsbüttel?"
+  },
+  "bemas-baden-wuerttemberg": {
+    "title": "Baustellen auf Bundes- und Landesstraßen in Baden-Württemberg",
+    "body": "ViaFrei kennt jetzt die aktuellen und geplanten Baustellen auf den Bundes- und Landesstraßen in Baden-Württemberg, alle 15 Minuten aus MobiData BW gelesen. Was der Herausgeber nicht zur Veröffentlichung freigibt, zeigen wir nicht.",
+    "ask": "Welche Baustellen kommen auf der B27 zwischen Stuttgart und Tübingen?"
+  },
+  "dwd-strassenzustand": {
+    "title": "Vorhersage des Straßenzustands vom DWD",
+    "body": "Zu den Wetterwarnungen nennt ViaFrei jetzt den vorhergesagten Straßenzustand und die Fahrbahntemperatur an den nächsten Straßenwetterstationen — als Modellvorhersage gekennzeichnet, nicht als Messung und nicht als amtliche Warnung.",
+    "ask": "Wie wird der Straßenzustand morgen früh bei Kassel?"
+  },
+  "rastanlagen-lkw-stellplaetze": {
+    "title": "Rastanlagen an Autobahnen mit Lkw-Stellplätzen",
+    "body": "Wir planen, die Daten des Bundesamts für Logistik und Mobilität zu den bewirtschafteten Rastanlagen an Bundesautobahnen aufzunehmen: Lage, Name und die geschätzte Zahl der Lkw-Stellplätze, für ganz Deutschland. Die Zahl ist eine Schätzung des Amts, keine Live-Belegung.",
+    "ask": "Welche Rastanlage an der A2 zwischen Hannover und Dortmund hat die meisten Lkw-Stellplätze?"
+  },
+  "autobahn-umleitungsempfehlungen": {
+    "title": "Empfohlene Umleitungen der Autobahn GmbH",
+    "body": "Wir planen, die Umleitungsempfehlungen der Autobahn GmbH des Bundes aufzunehmen: die Strecke, die die dynamischen Wegweiser bei Staus und Sperrungen empfehlen. Dann kann ViaFrei zu einer Sperrung die Umleitung nennen, die der Betreiber selbst empfiehlt.",
+    "ask": "Wie umfahre ich die Sperrung auf der A3?"
+  },
+  "lkw-parken-thiersheim": {
+    "title": "Autohof Thiersheim an der A93",
+    "body": "ViaFrei kennt jetzt die Lkw-Plätze des Autohofs Thiersheim an der A93 aus der eigenen Tabelle des Autohofs: 55 Lkw-Stellplätze, Adresse und Lage. Der Autohof steht einmal in der Antwort, auch wenn ihn die bundesweite Lkw-Parkplatz-Tabelle ebenfalls führt, und beide Quellen werden genannt. Eine Belegung zeigt ViaFrei hier nicht, weil der Herausgeber seit April keine neue gemeldet hat.",
+    "ask": "Wo kann ich mit dem Lkw an der A93 bei Thiersheim parken?"
+  },
+  "lkw-stellplatzbelegung": {
+    "title": "Lkw-Stellplatzbelegung an der Autobahn",
+    "body": "ViaFrei zeigt jetzt die Belegung der Lkw-Parkplätze an den Autobahnen aus dem Stellplatz-Informationsdienst (SID) der Toll Collect GmbH. Die Zahlen erscheinen erst, wenn Sie den Nutzungsbedingungen, Abschnitt 2, zustimmen: auf viafrei.de mit „Belegung anzeigen“, in Ihrem KI-Assistenten mit der Frage, die er Ihnen stellt. Die Angaben können ungenau oder veraltet sein.",
+    "ask": "Wo sind an der A9 bei Nürnberg gerade Lkw-Parkplätze frei?"
+  },
+  "echtzeit-vbn-connect": {
+    "title": "Echtzeit für Bus und Bahn im VBN",
+    "body": "ViaFrei liest jetzt die Echtzeitdaten des Verkehrsverbunds Bremen/Niedersachsen (VBN, Datensatz Connect). An Haltestellen in Bremen und im VBN-Gebiet zeigen die Abfahrten eine Verspätung aus diesen Daten, wo kein anderer Echtzeit-Feed die Fahrt meldet. Jede Abfahrt erscheint einmal, und jede Quelle, die sie trägt, wird genannt.",
+    "ask": "Wann fährt der nächste Bus ab Bremen Hauptbahnhof?"
+  },
+  "strassen-auf-den-karten": {
+    "title": "Straßen auf den Karten",
+    "body": "Die Karten der Autobahnseiten und der Ortsseiten zeichnen jetzt die Straßen ihres Ausschnitts aus OpenStreetMap: Bundes-, Landes- und Kreisstraßen und Wohnstraßen, von uns gezeichnet, ohne Kartendienst eines Dritten; die Autobahnen selbst zeichnen wir aus der Location Code List der BASt. So lässt sich eine Meldung auf der Karte einer Straße zuordnen.",
+    "ask": "Wie ist die Lage auf der A7 bei Kassel?"
+  },
+  "einzelmeldungen-viz-nrw": {
+    "title": "Einzelmeldungen von VIZ.NRW als weitere Rückfallebene",
+    "body": "ViaFrei liest jetzt auch die Einzelmeldungen der Verkehrsinformationen NRW von VIZ.NRW. Sie sichern die Verkehrsmeldungen in Nordrhein-Westfalen ein weiteres Mal ab: Fällt eine Quelle aus, antwortet ViaFrei aus einer anderen. Jede Meldung erscheint nur einmal, und jede Quelle, die sie trägt, wird genannt.",
+    "ask": "Gibt es gerade Verkehrsmeldungen auf der A1 bei Köln?"
+  }
+}
