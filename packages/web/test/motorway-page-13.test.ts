@@ -602,7 +602,7 @@ describe("the exit page from the API", () => {
 
   it("an exit with nothing reported says so in its intro", async () => {
     const quiet = conditions();
-    Object.assign(quiet.data as object, { situations: [], roadWide: { closures: 0, jams: 0, warnings: 0, roadworks: 0 } });
+    Object.assign(quiet.data as object, { lamp: "green", lampReasons: [], situations: [], roadWide: { closures: 0, jams: 0, warnings: 0, roadworks: 0 } });
     const q = await page("en", { respond: { getMotorwayConditions: () => ok(quiet) } }, "exit-115-passau-nord");
     const head = motorwayHeadOf("A3", htmlOf(q.r), "en");
     const [before, after] = BLOCKS_COPY.en.mw.exitSeo.introQuiet.replace("{junction}", "AS Passau-Nord").replace("{road}", "A3").split("{stand}");

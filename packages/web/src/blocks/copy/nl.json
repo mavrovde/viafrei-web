@@ -236,7 +236,7 @@
         "jams": "Files",
         "warnings": "Andere waarschuwingen",
         "roadworks": "Wegwerkzaamheden",
-        "planned": "Geplande afsluitingen",
+        "planned": "Geplande afsluitingen en werkzaamheden",
         "crossings": "Knooppunten en verbonden autosnelwegen",
         "messages": "Politie- en deelstaatmeldingen",
         "bridges": "Bruggen",
@@ -440,9 +440,9 @@
       "address": "adres zoeken"
     },
     "planned": {
-      "head": "Geplande volledige afsluitingen, komende {d} dagen",
-      "intro": "Aangekondigd door Autobahn GmbH, nog niet begonnen (stand {t}).",
-      "none": "Autobahn GmbH kondigt voor de komende {d} dagen geen volledige afsluiting op deze snelweg aan (stand {t}).",
+      "head": "Geplande afsluitingen en wegwerkzaamheden, komende {d} dagen",
+      "intro": "Als gepland gemeld door de genoemde bronnen (stand {t}).",
+      "none": "Voor de komende {d} dagen zijn op deze snelweg geen geplande afsluitingen of wegwerkzaamheden gemeld (stand {t}).",
       "noneStretch": "Autobahn GmbH kondigt voor de komende {d} dagen geen volledige afsluiting op dit traject aan (stand {t}); hef de selectie op voor de hele snelweg.",
       "from": "vanaf {t}",
       "error": "De geplande afsluitingen zijn nu niet leesbaar.",

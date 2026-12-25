@@ -236,7 +236,7 @@
         "jams": "Bouchons",
         "warnings": "Autres alertes",
         "roadworks": "Travaux",
-        "planned": "Fermetures prévues",
+        "planned": "Fermetures et travaux prévus",
         "crossings": "Échangeurs et autoroutes reliées",
         "messages": "Messages police et Länder",
         "bridges": "Ponts",
@@ -440,9 +440,9 @@
       "address": "rechercher l’adresse"
     },
     "planned": {
-      "head": "Fermetures totales prévues, {d} prochains jours",
-      "intro": "Annoncées par l’Autobahn GmbH, pas encore commencées (état : {t}).",
-      "none": "L’Autobahn GmbH n’annonce aucune fermeture totale sur cette autoroute pour les {d} prochains jours (état : {t}).",
+      "head": "Fermetures et travaux prévus, {d} prochains jours",
+      "intro": "Signalés comme prévus par les sources indiquées (état : {t}).",
+      "none": "Aucune fermeture ni aucuns travaux ne sont signalés comme prévus sur cette autoroute pour les {d} prochains jours (état : {t}).",
       "noneStretch": "L’Autobahn GmbH n’annonce aucune fermeture totale sur ce tronçon pour les {d} prochains jours (état : {t}) ; pour toute l’autoroute, effacez la sélection.",
       "from": "à partir de {t}",
       "error": "Les fermetures prévues ne peuvent pas être lues pour le moment.",

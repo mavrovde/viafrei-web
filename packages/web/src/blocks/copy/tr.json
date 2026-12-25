@@ -236,7 +236,7 @@
         "jams": "Trafik sıkışıklıkları",
         "warnings": "Diğer uyarılar",
         "roadworks": "Yol çalışmaları",
-        "planned": "Planlı kapanmalar",
+        "planned": "Planlı kapanmalar ve yol çalışmaları",
         "crossings": "Kavşaklar ve bağlı otobanlar",
         "messages": "Polis ve eyalet bildirimleri",
         "bridges": "Köprüler",
@@ -440,9 +440,9 @@
       "address": "adresi ara"
     },
     "planned": {
-      "head": "Önümüzdeki {d} gün için planlanan tam kapanmalar",
-      "intro": "Autobahn GmbH tarafından duyuruldu, henüz başlamadı ({t} itibarıyla).",
-      "none": "Autobahn GmbH önümüzdeki {d} gün için bu otoyolda tam kapanma duyurmuyor ({t} itibarıyla).",
+      "head": "Önümüzdeki {d} gün için planlanan kapanmalar ve yol çalışmaları",
+      "intro": "Belirtilen kaynaklar tarafından planlı olarak bildirildi ({t} itibarıyla).",
+      "none": "Önümüzdeki {d} gün için bu otoyolda planlı kapanma veya yol çalışması bildirilmedi ({t} itibarıyla).",
       "noneStretch": "Autobahn GmbH önümüzdeki {d} gün için bu kesimde tam kapanma duyurmuyor ({t} itibarıyla); otoyolun tamamı için seçimi kaldırın.",
       "from": "{t} itibarıyla",
       "error": "Planlanan kapanmalar şu anda okunamıyor.",

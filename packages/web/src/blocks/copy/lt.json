@@ -254,7 +254,7 @@
         "jams": "Spūstys",
         "warnings": "Kiti įspėjimai",
         "roadworks": "Kelio darbai",
-        "planned": "Planuojami uždarymai",
+        "planned": "Planuojami uždarymai ir darbai",
         "crossings": "Sankryžos ir susiję greitkeliai",
         "messages": "Policijos ir žemių pranešimai",
         "bridges": "Tiltai",
@@ -466,9 +466,9 @@
       "address": "ieškoti adreso"
     },
     "planned": {
-      "head": "Planuojami visiški uždarymai, artimiausios {d} d.",
-      "intro": "Paskelbė Autobahn GmbH, dar neprasidėję (duomenys: {t}).",
-      "none": "Autobahn GmbH artimiausioms {d} d. šiame greitkelyje visiško uždarymo neskelbia (duomenys: {t}).",
+      "head": "Planuojami uždarymai ir kelio darbai, artimiausios {d} d.",
+      "intro": "Nurodyti šaltiniai praneša juos kaip planuojamus (duomenys: {t}).",
+      "none": "Artimiausioms {d} d. šiame greitkelyje nepranešta apie planuojamus uždarymus ar kelio darbus (duomenys: {t}).",
       "noneStretch": "Autobahn GmbH artimiausioms {d} d. šioje atkarpoje visiško uždarymo neskelbia (duomenys: {t}); norėdami matyti visą greitkelį, panaikinkite pasirinkimą.",
       "from": "nuo {t}",
       "error": "Planuojamų uždarymų šiuo metu nuskaityti negalima.",

@@ -54,7 +54,7 @@ import { OVERVIEW_MIN_POPULATION } from "./map-context.js";
 import { choiceJunctionsOf, choiceOf, type ChoiceAsk, type MotorwayChoice } from "../lib/motorway-choice.js";
 import { MOTORWAY_LAYERS } from "../lib/motorway.js";
 import { formJunctionsOf, motorwayFilterHtml, type FormRadius } from "./motorway-filter-form.js";
-import { askHtml, banStatesOf, faqHtml, lorryBanHtml, plannedSituation, roadLengthKm, roadMapHtml, rulesHtml, type PlacedReport, type RoadCounts } from "./motorway-sections.js";
+import { askHtml, banStatesOf, faqHtml, lorryBanHtml, isPlannedClosure, plannedSituation, roadLengthKm, roadMapHtml, rulesHtml, type PlacedReport, type RoadCounts } from "./motorway-sections.js";
 
 /** How many days after today the lorry ban's outlook looks ahead (today's `lorryBanOutlook` default, the API's too). */
 export const BAN_DAYS = 7;
@@ -82,7 +82,7 @@ type Junction = RoadJunction;
 type JunctionHref = (name: string, no: string | null | undefined) => string | null;
 type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count: number };
 /** A `roadStatus` item as viafrei-api states it: `title` and `subtitle` are nullable there, so they are here. */
-type RoadStatusItem = { /** What the entry is called: closure, roadworks or restriction. */ readonly term?: string; readonly sourceFamily?: string; readonly publicationId?: string | null; /** The validity windows touching the days read, the next first. */ readonly windowStarts?: readonly (string | null)[]; readonly windowEnds?: readonly (string | null)[]; readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null; readonly lat?: number | null; readonly lon?: number | null; /** As a situation's (viafrei-api#553). */ readonly wordsPhase?: Situation["wordsPhase"] };
+type RoadStatusItem = { /** What the entry is called: closure, roadworks or restriction. */ readonly term?: string;  readonly sourceFamily?: string; readonly publicationId?: string | null; /** The validity windows touching the days read, the next first. */ readonly windowStarts?: readonly (string | null)[]; readonly windowEnds?: readonly (string | null)[]; readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null; readonly lat?: number | null; readonly lon?: number | null; /** As a situation's (viafrei-api#553). */ readonly wordsPhase?: Situation["wordsPhase"] };
 /**
  * The conditions as `conditionsOf` admits them. viafrei-api states `roadWide` null exactly when its `motorway` is: it
  * holds no Autobahn GmbH reading of the road. Today's page then has no tick of the road in its window and writes the
@@ -167,7 +167,7 @@ function plansBegun(answer: unknown, read: Date, now: Date): unknown {
   const begun = items.flatMap((x) => { const time = begunPlan(x, read, now); return time === null ? [] : [{ x, time }]; });
   if (begun.length === 0) return answer;
   const given = arr(answer["situations"]);
-  const rows = begun.filter(({ x }) => !given.some((s) => isRowOf(s, x))).map(({ x, time }, i) => ({ ...plannedSituation(x, i), ...(phaseOf(x) === null ? { validity: time } : {}), sourceFamily: x.sourceFamily ?? "", announced: true }));
+  const rows = begun.filter(({ x }) => !given.some((s) => isRowOf(s, x))).map(({ x, time }, i) => ({ ...plannedSituation(x, i), ...(phaseOf(x) === null ? { validity: time } : {}), announced: true }));
   return { ...answer, situations: [...given, ...rows], roadStatus: { ...answer["roadStatus"], items: items.filter((x) => !begun.some((b) => b.x === x)) } };
 }
 
@@ -202,8 +202,25 @@ function roadReadOf(cond: BlockRead, d: Conditions): { readonly cond: BlockRead;
   return { cond: { ...cond, meta: { ...cond.meta, generatedAt: at, asOf: at, freshness }, heldMs: 0, stale: cond.stale || stamp.possiblyStale }, unread: false };
 }
 
-/** The road-wide counts; none without the road's reading. */
-const countsOf = (d: Conditions): RoadCounts & { readonly warnings: number } => d.roadWide ?? { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
+/**
+ * The counts the page says of the road: the road operator's road-wide ones, and never fewer than the reports in force that
+ * its cards list, which other publishers may state alone. A first line of the operator's counts said "nothing reported"
+ * under a red lamp, over a listed closure of the police. None without the road's reading.
+ */
+function countsOf(d: Conditions, now: Date): RoadCounts & { readonly warnings: number } {
+  if (d.roadWide === null) return { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
+  const listed = (card: SituationCard): number => d.situations.filter((s) => SITUATION_CARD(s) === card && rowNow(s, now) === "in_force").length;
+  return { closures: Math.max(d.roadWide.closures, listed("closures")), jams: Math.max(d.roadWide.jams, listed("jams")), warnings: Math.max(d.roadWide.warnings, listed("warnings")), roadworks: Math.max(d.roadWide.roadworks, listed("roadworks")) };
+}
+
+/** The lamp's first reason in words, for a first line that counts no report ("Wetterwarnung · 2 gemeldet"); null under a green lamp. */
+function reasonOfLamp(lang: Lang, d: Conditions, now: Date): string | null {
+  const c = BLOCKS_COPY[lang].mw.ampel;
+  const x = d.lampReasons.find((r) => r.count > 0);
+  if (d.lamp === "green" || x === undefined) return null;
+  if (x.reason === "limited_sight") return weatherSightOf(lang, d, now) ?? c.sight.word;
+  return `${c.why[(WHY[x.reason] ?? "warning") as keyof typeof c.why]} · ${fill(c.grouped, { n: x.count })}`;
+}
 
 export function lampHtml(lang: Lang, lamp: Lamp | null): string {
   const c = BLOCKS_COPY[lang].mw;
@@ -430,7 +447,8 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
  * listed here too, never dropped and never an empty row.
  */
 function plannedWhat(lang: Lang, x: RoadStatusItem): string {
-  return x.title === null || x.title.trim() === "" ? esc(BLOCKS_COPY[lang].mw.kind.closure) : nameHtml(x.title);
+  if (x.title !== null && x.title.trim() !== "") return nameHtml(x.title);
+  return esc(isPlannedClosure(x) ? BLOCKS_COPY[lang].mw.kind.closure : x.term === "roadworks" ? BLOCKS_COPY[lang].mw.kind.roadworks : BLOCKS_COPY[lang].entries.kinds.restriction);
 }
 
 
@@ -439,18 +457,20 @@ function plannedWhat(lang: Lang, x: RoadStatusItem): string {
  * page (#1061), the publisher's German title left out (#449); a title naming no stretch: its lead, then its subtitle
  * and its start, each only when it has one.
  */
-function plannedRow(lang: Lang, x: RoadStatusItem, i: number, now: Date): string {
+function plannedRow(lang: Lang, x: RoadStatusItem, i: number, r: BlockRead, now: Date): string {
   // the API still calls it planned: a time of its own that holds now is its plan's, never "in force now"
   const s = { ...plannedSituation(x, i), planOnly: true };
-  if (s.position?.junctionFrom != null) return `<li id="mw-p${String(i)}">${entryHtml(lang, { situation: s, sources: [], wordingHidden: true }, now)}</li>`;
+  const sources = x.sourceFamily === undefined ? [] : sourcesOfSituation(r.meta.attribution, s);
+  if (s.position?.junctionFrom != null) return `<li id="mw-p${String(i)}">${entryHtml(lang, { situation: s, sources, wordingHidden: true }, now)}</li>`;
   const parts = [plannedWhat(lang, x)];
   if ((x.subtitle ?? "") !== "") parts.push(nameHtml(x.subtitle ?? ""));
   const from = instant(x.from);
   if (from !== null) parts.push(esc(fill(BLOCKS_COPY[lang].mw.planned.from, { t: berlinWhen(lang, from, now) })));
+  parts.push(...sources.map(nameHtml));
   return `<li id="mw-p${String(i)}">${parts.join(" · ")}${mapPart(lang, x.lat, x.lon)}</li>`;
 }
 
-/** The planned full closures of the coming days (`roadStatus`, status planned). */
+/** The planned closures and works of the coming days (`roadStatus`, status planned), each called what it is and with its source. */
 function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.planned;
   if (d.roadStatus === null) return "";
@@ -465,7 +485,7 @@ function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string
     (rows.length === 0
       ? `<p class="pcard__note">${esc(lacksSources(r) ? BLOCKS_COPY[lang].gap.note : fill(c.none, { d: days, t }))}</p>`
       : `<p class="pcard__note">${esc(fill(c.intro, { t }))}</p>${listHtml(
-          rows.map((x, i) => plannedRow(lang, x, i, now)),
+          rows.map((x, i) => plannedRow(lang, x, i, r, now)),
         )}`);
   return cardHtml(lang, "planned", BLOCKS_COPY[lang].mw.cards.kind.planned, rows.length === 0 && lacksSources(r) ? null : rows.length, freshHtml(lang, r, now), body);
 }
@@ -759,9 +779,9 @@ function junctionsOf(r: BlockRead | null, road: string): readonly Junction[] | n
 }
 
 /** The road-wide counts, the zero ones left out ("6 Sperrungen, 6 Staus"), or null when all are zero. */
-function countsText(lang: Lang, d: Conditions): string | null {
+function countsText(lang: Lang, d: Conditions, now: Date): string | null {
   const n = BLOCKS_COPY[lang].mw.page.n;
-  const w = countsOf(d);
+  const w = countsOf(d, now);
   const parts = ([["closures", w.closures], ["jams", w.jams], ["warnings", w.warnings], ["roadworks", w.roadworks]] as const).filter(([, v]) => v > 0).map(([k, v]) => plural(lang, n[k], v));
   return parts.length === 0 ? null : parts.join(", ");
 }
@@ -1071,8 +1091,8 @@ function withSlots(text: string, vars: Readonly<Record<string, string | number>>
  * a part would be a guess); and the next planned full closure of `roadStatus`.
  */
 export function liveHeadLine(lang: Lang, d: Conditions, cond: BlockRead, now: Date): string {
-  const w = d.roadWide;
-  if (w === null) return "";
+  if (d.roadWide === null) return "";
+  const w = countsOf(d, now);
   const head = `<p class="motorway__counts"><strong>${esc(fill(BLOCKS_COPY[lang].mw.page.counted, { counts: liveCountsText(lang, w, lacksSources(cond)) }))}</strong> ${freshHtml(lang, cond, now)}</p>`;
   const byCard = { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
   for (const s of d.situations) {
@@ -1113,7 +1133,7 @@ function nextClosureHtml(lang: Lang, d: Conditions, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.page;
   let next: RoadStatusItem | null = null;
   for (const x of d.roadStatus?.items ?? []) {
-    const t = x.status === "planned" ? beginOf(x) : Number.NaN;
+    const t = x.status === "planned" && isPlannedClosure(x) ? beginOf(x) : Number.NaN;
     if (Number.isFinite(t) && t >= now.getTime() && (next === null || t < beginOf(next))) next = x;
   }
   if (next === null) return "";
@@ -1181,9 +1201,9 @@ function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
   }
   // quiet is the ROAD's (0.11.7's `live.state`): a chosen stretch with nothing on it still has the road-wide counts line,
   // which no stretch splits; only a road with nothing reported anywhere says the quiet line
-  const w = d.roadWide;
+  const w = countsOf(d, now);
   const gap = lacksSources(cond);
-  const quiet = d.situations.length === 0 && (w === null || w.closures + w.jams + w.warnings + w.roadworks === 0);
+  const quiet = d.situations.length === 0 && w.closures + w.jams + w.warnings + w.roadworks === 0;
   return (
     ampelHtml(lang, road, i.ampel ?? d, cond, now, scope) +
     head +
@@ -1200,7 +1220,7 @@ function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
 /** The live cards of a fresh answer: the reports' cards and the planned closures; none for an old one. */
 function liveCards(lang: Lang, d: Conditions, placed: readonly PlacedReport[], cond: BlockRead, now: Date, junctionHref: JunctionHref, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
   if (cond.stale) return { cards: [], foot: "" };
-  const live = situationCards(lang, placed, countsOf(d), cond, now, junctionHref, you);
+  const live = situationCards(lang, placed, countsOf(d, now), cond, now, junctionHref, you);
   return { cards: [...live.cards, plannedCard(lang, d, cond, now)], foot: live.foot };
 }
 
@@ -1487,8 +1507,8 @@ function pageEndHtml(p: PageParts, credits: string): string {
     routeHtml(lang, road, junctions, routeStretch, p.segment === undefined) +
     rulesHtml(lang, cond, lorryBanHtml(lang, reads.ban, now)) +
     `<footer class="motorway__foot" id="mw-sources">${credits}</footer>` +
-    (p.exit === null ? faqHtml(lang, road, countsOf(d), junctions, placed, cond, now) : "") +
-    askHtml(lang, { road, cond, list: reads.list, counts: countsOf(d), reports: cond.stale ? [] : placed, planned, junctions, truck: truckSpaceOf(parking, junctions ?? []), fast: fastChargingOf(charging), parking, charging, ban: reads.ban ?? null }, now)
+    (p.exit === null ? faqHtml(lang, road, countsOf(d, now), junctions, placed, cond, now) : "") +
+    askHtml(lang, { road, cond, list: reads.list, counts: countsOf(d, now), reports: cond.stale ? [] : placed, planned, junctions, truck: truckSpaceOf(parking, junctions ?? []), fast: fastChargingOf(charging), parking, charging, ban: reads.ban ?? null }, now)
   );
 }
 
@@ -1507,9 +1527,11 @@ function pageHtml(p: PageParts, rows: Conditions): string {
   const { lang, road, now, reads, d, cond, junctions, exit, placed } = p;
   const words = BLOCKS_COPY[lang].mw;
   const stand = fill(words.page.stand, { t: berlinWhen(lang, atOf(cond), now) });
-  const countsLine = countsText(lang, d);
+  const countsLine = countsText(lang, d, now);
+  const reason = countsLine === null ? reasonOfLamp(lang, d, now) : null;
+  const idle = countsLine === null && d.situations.some((s) => closureIdle(s, now));
   // nothing counted while a source is missing is no quiet road: the lead then states no count
-  const lead = pageLead(words, road, exit, countsLine, stand, cond.stale || (countsLine === null && lacksSources(cond)));
+  const lead = pageLead(words, road, exit, countsLine ?? reason, stand, cond.stale || (countsLine === null && reason === null && (idle || lacksSources(cond))));
   const junctionHref: JunctionHref = (name, no) => {
     const j = junctionOfName(junctions, name, no);
     return j === null ? null : motorwayExitPath(lang, road, junctionSlug(j));
@@ -1529,7 +1551,7 @@ function pageHtml(p: PageParts, rows: Conditions): string {
     pageEndHtml(p, pageCreditsHtml(p, ways));
   // the search reads the page it stands on, so a result only ever points at a row the page shows
   const page = body.replace(SEARCH, () => motorwaySearchHtml(lang, { road, junctions, find: p.view.find, page: body, slug: junctionSlug }, now));
-  const first = motorwayFirstHtml(lang, { road, lamp: d.lamp, cond, counts: countsOf(d), countsLine, placed, junctions, list: reads.list, map: map !== "", unread: p.unread, ways }, now);
+  const first = motorwayFirstHtml(lang, { road, lamp: d.lamp, cond, counts: countsOf(d, now), countsLine, reason, idle: idle ? fill(greenText(lang, d.situations, now), { t: berlinWhen(lang, atOf(cond), now) }) : null, placed, junctions, list: reads.list, map: map !== "", unread: p.unread, ways }, now);
   // the road's page: today's course sentence (the read stands in the first block); an exit page keeps its own read as its lead
   const intro =
     exit === null

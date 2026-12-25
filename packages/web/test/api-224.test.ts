@@ -227,9 +227,9 @@ describe("a source that did not answer: nothing is said to be absent", () => {
     const whole = text(first(await page([]), "#motorway")!);
     const cut = text(first(await page(["x"]), "#motorway")!);
     expect(whole).not.toContain(DE.gap.note);
-    expect(whole).toContain("kündigt die Autobahn GmbH auf dieser Autobahn keine Vollsperrung an");
+    expect(whole).toContain("ist auf dieser Autobahn keine Sperrung oder Baustelle als geplant gemeldet");
     expect(cut).toContain(DE.gap.note);
-    expect(cut).not.toMatch(/keine Vollsperrung an|Keine aktuellen Meldungen|0 Sperrungen|Sperrungen keine/u);
+    expect(cut).not.toMatch(/als geplant gemeldet|Keine aktuellen Meldungen|0 Sperrungen|Sperrungen keine/u);
   }, 30_000);
   it("the place page: the card and the first block", () => {
     const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };

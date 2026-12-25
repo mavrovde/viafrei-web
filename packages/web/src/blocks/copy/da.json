@@ -236,7 +236,7 @@
         "jams": "Køer",
         "warnings": "Andre advarsler",
         "roadworks": "Vejarbejder",
-        "planned": "Planlagte spærringer",
+        "planned": "Planlagte spærringer og vejarbejder",
         "crossings": "Motorvejskryds og forbundne motorveje",
         "messages": "Politi- og delstatsmeldinger",
         "bridges": "Broer",
@@ -440,9 +440,9 @@
       "address": "søg adressen"
     },
     "planned": {
-      "head": "Planlagte totalspærringer, de næste {d} dage",
-      "intro": "Varslet af Autobahn GmbH, endnu ikke begyndt (pr. {t}).",
-      "none": "Autobahn GmbH varsler ingen totalspærring på denne motorvej de næste {d} dage (pr. {t}).",
+      "head": "Planlagte spærringer og vejarbejder, de næste {d} dage",
+      "intro": "Meldt som planlagte af de nævnte kilder (pr. {t}).",
+      "none": "Der er ikke meldt planlagte spærringer eller vejarbejder på denne motorvej de næste {d} dage (pr. {t}).",
       "noneStretch": "Autobahn GmbH varsler ingen totalspærring på denne strækning de næste {d} dage (pr. {t}); for hele motorvejen skal du fjerne markeringen.",
       "from": "fra {t}",
       "error": "De planlagte spærringer kan ikke læses lige nu.",

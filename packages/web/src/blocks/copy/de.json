@@ -236,7 +236,7 @@
         "jams": "Staus",
         "warnings": "Weitere Warnmeldungen",
         "roadworks": "Baustellen",
-        "planned": "Geplante Sperrungen",
+        "planned": "Geplante Sperrungen und Baustellen",
         "crossings": "Kreuzungen und verbundene Autobahnen",
         "messages": "Polizei- und Landesmeldungen",
         "bridges": "Brücken",
@@ -440,9 +440,9 @@
       "address": "Adresse suchen"
     },
     "planned": {
-      "head": "Geplante Vollsperrungen, nächste {d} Tage",
-      "intro": "Angekündigt von der Autobahn GmbH, noch nicht begonnen (Stand {t}).",
-      "none": "Für die nächsten {d} Tage kündigt die Autobahn GmbH auf dieser Autobahn keine Vollsperrung an (Stand {t}).",
+      "head": "Geplante Sperrungen und Baustellen, nächste {d} Tage",
+      "intro": "Von den genannten Quellen als geplant gemeldet (Stand {t}).",
+      "none": "Für die nächsten {d} Tage ist auf dieser Autobahn keine Sperrung oder Baustelle als geplant gemeldet (Stand {t}).",
       "noneStretch": "In diesem Abschnitt kündigt die Autobahn GmbH für die nächsten {d} Tage keine Vollsperrung an (Stand {t}); für die ganze Autobahn siehe ohne Auswahl.",
       "from": "ab {t}",
       "error": "Die geplanten Sperrungen sind gerade nicht lesbar.",

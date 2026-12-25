@@ -236,7 +236,7 @@
         "jams": "Atascos",
         "warnings": "Otros avisos",
         "roadworks": "Obras",
-        "planned": "Cierres previstos",
+        "planned": "Cortes y obras previstos",
         "crossings": "Enlaces y autopistas conectadas",
         "messages": "Avisos de policía y estados",
         "bridges": "Puentes",
@@ -440,9 +440,9 @@
       "address": "buscar la dirección"
     },
     "planned": {
-      "head": "Cortes totales previstos, próximos {d} días",
-      "intro": "Anunciados por la Autobahn GmbH, aún no iniciados (actualizado: {t}).",
-      "none": "La Autobahn GmbH no anuncia ningún corte total en esta autopista para los próximos {d} días (actualizado: {t}).",
+      "head": "Cortes y obras previstos, próximos {d} días",
+      "intro": "Comunicados como previstos por las fuentes indicadas (actualizado: {t}).",
+      "none": "No hay cortes ni obras comunicados como previstos en esta autopista para los próximos {d} días (actualizado: {t}).",
       "noneStretch": "La Autobahn GmbH no anuncia ningún corte total en este tramo para los próximos {d} días (actualizado: {t}); para toda la autopista, borre la selección.",
       "from": "desde {t}",
       "error": "Los cortes previstos no se pueden leer en este momento.",

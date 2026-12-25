@@ -245,7 +245,7 @@
         "jams": "Kolony",
         "warnings": "Další varování",
         "roadworks": "Práce na silnici",
-        "planned": "Plánované uzavírky",
+        "planned": "Plánované uzavírky a práce",
         "crossings": "Křižovatky a propojené dálnice",
         "messages": "Hlášení policie a zemí",
         "bridges": "Mosty",
@@ -457,9 +457,9 @@
       "address": "hledat adresu"
     },
     "planned": {
-      "head": "Plánované úplné uzavírky, příštích {d} dní",
-      "intro": "Ohlášeno Autobahn GmbH, dosud nezačalo (stav {t}).",
-      "none": "Autobahn GmbH na této dálnici neohlašuje na příštích {d} dní žádnou úplnou uzavírku (stav {t}).",
+      "head": "Plánované uzavírky a práce na silnici, příštích {d} dní",
+      "intro": "Uvedené zdroje je hlásí jako plánované (stav {t}).",
+      "none": "Na příštích {d} dní nejsou na této dálnici hlášeny žádné plánované uzavírky ani práce (stav {t}).",
       "noneStretch": "Na tomto úseku Autobahn GmbH neohlašuje na příštích {d} dní žádnou úplnou uzavírku (stav {t}); pro celou dálnici zrušte výběr.",
       "from": "od {t}",
       "error": "Plánované uzavírky teď nelze načíst.",

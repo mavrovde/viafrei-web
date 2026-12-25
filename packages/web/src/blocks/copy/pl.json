@@ -254,7 +254,7 @@
         "jams": "Korki",
         "warnings": "Inne ostrzeżenia",
         "roadworks": "Roboty drogowe",
-        "planned": "Planowane zamknięcia",
+        "planned": "Planowane zamknięcia i roboty",
         "crossings": "Węzły i połączone autostrady",
         "messages": "Komunikaty policji i krajów",
         "bridges": "Mosty",
@@ -466,9 +466,9 @@
       "address": "szukaj adresu"
     },
     "planned": {
-      "head": "Planowane całkowite zamknięcia, najbliższe {d} dni",
-      "intro": "Zapowiedziane przez Autobahn GmbH, jeszcze nierozpoczęte (stan {t}).",
-      "none": "Autobahn GmbH nie zapowiada na tej autostradzie żadnego całkowitego zamknięcia w ciągu najbliższych {d} dni (stan {t}).",
+      "head": "Planowane zamknięcia i roboty drogowe, najbliższe {d} dni",
+      "intro": "Zgłoszone jako planowane przez podane źródła (stan {t}).",
+      "none": "Na najbliższe {d} dni nie zgłoszono na tej autostradzie planowanych zamknięć ani robót (stan {t}).",
       "noneStretch": "Na tym odcinku Autobahn GmbH nie zapowiada całkowitego zamknięcia w ciągu najbliższych {d} dni (stan {t}); dla całej autostrady usuń wybór.",
       "from": "od {t}",
       "error": "Planowane zamknięcia są chwilowo nieczytelne.",

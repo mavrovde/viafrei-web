@@ -236,7 +236,7 @@
         "jams": "Code",
         "warnings": "Altri avvisi",
         "roadworks": "Lavori",
-        "planned": "Chiusure programmate",
+        "planned": "Chiusure e lavori programmati",
         "crossings": "Svincoli e autostrade collegate",
         "messages": "Messaggi di polizia e Länder",
         "bridges": "Ponti",
@@ -440,9 +440,9 @@
       "address": "cerca l’indirizzo"
     },
     "planned": {
-      "head": "Chiusure totali programmate, prossimi {d} giorni",
-      "intro": "Annunciate dalla Autobahn GmbH, non ancora iniziate (aggiornato alle {t}).",
-      "none": "La Autobahn GmbH non annuncia alcuna chiusura totale su questa autostrada per i prossimi {d} giorni (aggiornato alle {t}).",
+      "head": "Chiusure e lavori programmati, prossimi {d} giorni",
+      "intro": "Segnalati come programmati dalle fonti indicate (aggiornato alle {t}).",
+      "none": "Per i prossimi {d} giorni non risultano chiusure o lavori programmati su questa autostrada (aggiornato alle {t}).",
       "noneStretch": "La Autobahn GmbH non annuncia alcuna chiusura totale su questo tratto per i prossimi {d} giorni (aggiornato alle {t}); per l’intera autostrada, annulli la selezione.",
       "from": "dal {t}",
       "error": "Le chiusure programmate al momento non sono leggibili.",

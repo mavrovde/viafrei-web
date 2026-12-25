@@ -236,7 +236,7 @@
         "jams": "Torlódások",
         "warnings": "Egyéb figyelmeztetések",
         "roadworks": "Útépítések",
-        "planned": "Tervezett lezárások",
+        "planned": "Tervezett lezárások és munkák",
         "crossings": "Csomópontok és kapcsolódó autópályák",
         "messages": "Rendőrség és tartományok",
         "bridges": "Hidak",
@@ -440,9 +440,9 @@
       "address": "cím keresése"
     },
     "planned": {
-      "head": "Tervezett teljes útlezárások, a következő {d} nap",
-      "intro": "Az Autobahn GmbH bejelentette, még nem kezdődtek el (állapot: {t}).",
-      "none": "Az Autobahn GmbH a következő {d} napra nem jelent be teljes útlezárást ezen az autópályán (állapot: {t}).",
+      "head": "Tervezett lezárások és útépítések, a következő {d} nap",
+      "intro": "A megnevezett források tervezettként jelentették (állapot: {t}).",
+      "none": "A következő {d} napra ezen az autópályán nem jelentettek tervezett lezárást vagy útépítést (állapot: {t}).",
       "noneStretch": "Az Autobahn GmbH a következő {d} napra nem jelent be teljes útlezárást ezen a szakaszon (állapot: {t}); a teljes autópályához törölje a kijelölést.",
       "from": "kezdete: {t}",
       "error": "A tervezett lezárások most nem olvashatók.",

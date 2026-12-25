@@ -245,7 +245,7 @@
         "jams": "Sastrēgumi",
         "warnings": "Citi brīdinājumi",
         "roadworks": "Ceļa darbi",
-        "planned": "Plānotās slēgšanas",
+        "planned": "Plānotās slēgšanas un ceļa darbi",
         "crossings": "Mezgli un saistītie autobāņi",
         "messages": "Policijas un zemju ziņojumi",
         "bridges": "Tilti",
@@ -453,9 +453,9 @@
       "address": "meklēt adresi"
     },
     "planned": {
-      "head": "Plānotās pilnīgās slēgšanas, nākamās {d} dienas",
-      "intro": "Paziņojis Autobahn GmbH, vēl nav sākušās (dati uz: {t}).",
-      "none": "Autobahn GmbH nākamajām {d} dienām uz šī autobāna pilnīgu slēgšanu neizziņo (dati uz: {t}).",
+      "head": "Plānotās slēgšanas un ceļa darbi, nākamās {d} dienas",
+      "intro": "Norādītie avoti par tiem ziņo kā par plānotiem (dati uz: {t}).",
+      "none": "Nākamajām {d} dienām uz šī autobāna nav ziņots par plānotām slēgšanām vai ceļa darbiem (dati uz: {t}).",
       "noneStretch": "Autobahn GmbH nākamajām {d} dienām šajā posmā pilnīgu slēgšanu neizziņo (dati uz: {t}); lai redzētu visu autobānu, noņemiet izvēli.",
       "from": "no {t}",
       "error": "Plānotās slēgšanas pašlaik nevar nolasīt.",

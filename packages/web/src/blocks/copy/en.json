@@ -236,7 +236,7 @@
         "jams": "Jams",
         "warnings": "Other warnings",
         "roadworks": "Roadworks",
-        "planned": "Planned closures",
+        "planned": "Planned closures and roadworks",
         "crossings": "Interchanges and connected motorways",
         "messages": "Police and Land messages",
         "bridges": "Bridges",
@@ -440,9 +440,9 @@
       "address": "search the address"
     },
     "planned": {
-      "head": "Planned full closures, next {d} days",
-      "intro": "Announced by Autobahn GmbH, not started yet (as of {t}).",
-      "none": "Autobahn GmbH announces no full closure on this motorway for the next {d} days (as of {t}).",
+      "head": "Planned closures and roadworks, next {d} days",
+      "intro": "Reported as planned by the sources named (as of {t}).",
+      "none": "No closure or roadworks are reported as planned on this motorway for the next {d} days (as of {t}).",
       "noneStretch": "Autobahn GmbH announces no full closure in this stretch for the next {d} days (as of {t}); for the whole motorway, clear the selection.",
       "from": "from {t}",
       "error": "The planned closures cannot be read right now.",

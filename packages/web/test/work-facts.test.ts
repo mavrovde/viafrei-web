@@ -74,10 +74,10 @@ describe("a road row", () => {
     const html = entry("de", row({ ...none, remainingWidthM: 3, explanation: long, publisherPage: "https://alpha.example/" }));
     expect(text(first(html, ".entry")!)).toContain("Restbreite 3 m");
     expect(html).toContain("Musterstadt</span>: Seite zu dieser Baustelle");
-    expect(html).toContain("<q>Hier wird die Leitung erneuert und der Belag ersetzt. …</q>");
+    expect(all(html, "q").map(text)).toContain("Hier wird die Leitung erneuert und der Belag ersetzt. …");
     expect(text(first(html, "details")!)).toContain("Ende");
     expect(all(entry("de", row({ ...none, explanation: "Kurz." })), "details")).toHaveLength(0);
-    expect(entry("de", row({ ...none, explanation: "Kurz." }))).toContain("<q>Kurz.</q>");
+    expect(all(entry("de", row({ ...none, explanation: "Kurz." })), "q").map(text)).toEqual(["Kurz."]);
   });
   it("says a reason that is the description once, and none where none is published", () => {
     expect(explanationOf(row({ ...none, explanation: "Neuer  Belag" }, { description: "Neuer Belag" }))).toBeNull();
@@ -87,7 +87,7 @@ describe("a road row", () => {
   it("on a page in another language the reason is translated or said to be German only, and the note under the list names the engine", () => {
     const t = { language: "en", machine: true, state: "done" as const, text: "New surface" };
     const s = row({ ...none, explanation: "Neuer Belag", explanationTranslation: t });
-    expect(entry("en", s)).toContain('<q lang="en">New surface</q>');
+    expect(all(entry("en", s), "q[lang=en]").map(text)).toEqual(["New surface"]);
     expect(entry("en", s)).not.toContain("Neuer Belag");
     const bare = entry("en", row({ ...none, explanation: "Neuer Belag" }));
     expect(bare).toContain(BLOCKS_COPY.en.entries.germanOnlyText);

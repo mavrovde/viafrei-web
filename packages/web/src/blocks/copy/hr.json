@@ -245,7 +245,7 @@
         "jams": "Zastoji",
         "warnings": "Ostala upozorenja",
         "roadworks": "Radovi na cesti",
-        "planned": "Planirana zatvaranja",
+        "planned": "Planirana zatvaranja i radovi",
         "crossings": "Čvorišta i povezane autoceste",
         "messages": "Policija i savezne zemlje",
         "bridges": "Mostovi",
@@ -453,9 +453,9 @@
       "address": "potraži adresu"
     },
     "planned": {
-      "head": "Planirana potpuna zatvaranja, sljedećih {d} dana",
-      "intro": "Najavio Autobahn GmbH, još nisu počela (stanje {t}).",
-      "none": "Autobahn GmbH za sljedećih {d} dana ne najavljuje potpuno zatvaranje na ovoj autocesti (stanje {t}).",
+      "head": "Planirana zatvaranja i radovi na cesti, sljedećih {d} dana",
+      "intro": "Navedeni izvori prijavljuju ih kao planirane (stanje {t}).",
+      "none": "Za sljedećih {d} dana na ovoj autocesti nisu prijavljena planirana zatvaranja ni radovi (stanje {t}).",
       "noneStretch": "Autobahn GmbH za sljedećih {d} dana ne najavljuje potpuno zatvaranje na ovoj dionici (stanje {t}); za cijelu autocestu poništite odabir.",
       "from": "od {t}",
       "error": "Planirana zatvaranja trenutačno nisu čitljiva.",

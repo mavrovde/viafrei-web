@@ -245,7 +245,7 @@
         "jams": "Ambuteiaje",
         "warnings": "Alte avertizări",
         "roadworks": "Lucrări",
-        "planned": "Închideri planificate",
+        "planned": "Închideri și lucrări planificate",
         "crossings": "Noduri rutiere și autostrăzi legate",
         "messages": "Mesaje ale poliției și landurilor",
         "bridges": "Poduri",
@@ -453,9 +453,9 @@
       "address": "caută adresa"
     },
     "planned": {
-      "head": "Închideri totale planificate în următoarele {d} zile",
-      "intro": "Anunțate de Autobahn GmbH, încă neîncepute (situația la {t}).",
-      "none": "Pentru următoarele {d} zile Autobahn GmbH nu anunță nicio închidere totală pe această autostradă (situația la {t}).",
+      "head": "Închideri și lucrări planificate în următoarele {d} zile",
+      "intro": "Raportate ca planificate de sursele indicate (situația la {t}).",
+      "none": "Pentru următoarele {d} zile nu sunt raportate închideri sau lucrări planificate pe această autostradă (situația la {t}).",
       "noneStretch": "Pe acest tronson Autobahn GmbH nu anunță nicio închidere totală pentru următoarele {d} zile (situația la {t}); pentru întreaga autostradă, anulați selecția.",
       "from": "de la {t}",
       "error": "Închiderile planificate nu pot fi citite acum.",

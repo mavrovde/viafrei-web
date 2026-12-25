@@ -60,7 +60,7 @@ describe("a point's prices", () => {
     expect(own({ texts: [x("fr"), x("de"), x("en")], textTranslation: t })).toContain("in the operator’s words: said en");
     expect(own({ texts: [x("fr"), x("de")], textTranslation: t })).toContain("words: made");
     for (const textTranslation of [undefined, { ...t, state: "pending" }, { ...t, language: "ru" }]) expect(own({ texts: [x("fr"), x("de")], textTranslation })).toContain('words: <span lang="de">said de</span>');
-    expect(own({ texts: [x("fr"), { language: "de" }] })).toContain('<span lang="fr">said fr</span>');
+    expect(own({ texts: [x("fr"), { language: "de" }] })).toMatch(/<span lang="fr">said fr</u);
     expect(own({ texts: [{ language: "de", text: "a <b>" }] }, "de")).toContain("laut Betreiber: a &lt;b&gt;");
     expect(own({ texts: [] })).not.toContain("words");
     expect(own({ texts: [x("en")] }, "en", false)).not.toContain("words");

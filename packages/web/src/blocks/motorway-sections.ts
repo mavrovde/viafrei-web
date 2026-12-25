@@ -46,7 +46,7 @@ export type RoadJunction = { readonly id: string; readonly number: string | null
 /** A report of the conditions, with the card it is listed in (`closures`, `jams`, `roadworks`, `warnings`) and its row's anchor. */
 export type PlacedReport = { readonly s: Situation & { readonly kind: string }; readonly card: "closures" | "jams" | "roadworks" | "warnings"; readonly anchor: string };
 /** A planned full closure of the coming days (`roadStatus`, status planned). */
-export type PlannedItem = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly wordsPhase?: Situation["wordsPhase"] };
+export type PlannedItem = { readonly term?: string; readonly sourceFamily?: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly wordsPhase?: Situation["wordsPhase"] };
 
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const svgName = (n: string): string => `<tspan translate="no">${esc(n)}</tspan>`;
@@ -721,32 +721,36 @@ function liveExamples(lang: Lang, i: AskInput, now: Date): QA[] {
   const n = BLOCKS_COPY[lang].mw.page.n;
   const road = nameHtml(i.road);
   const t = berlinWhen(lang, atOf(i.cond), now);
-  const autobahn = sourceOf(i.cond, "autobahn");
+  // the counts are the road operator's and those of every publisher whose reports the card lists
+  const by = (card: PlacedReport["card"]): Pick<QA, "by" | "foot"> => sourcesOf(lang, i.cond, new Set(["autobahn", ...i.reports.filter((r) => r.card === card).flatMap((r) => familiesOfSituation(r.s))]));
   const out: QA[] = [];
   const jam = i.reports.find((r) => r.card === "jams");
   if (i.counts.jams > 0 && jam !== undefined) {
     const where = exampleWhere(lang, jam.s);
     const delay = jam.s.delayMin !== null && jam.s.delayMin >= 1 ? " " + esc(fill(c.delay, { m: jam.s.delayMin })) : "";
-    out.push({ q: fillHtml(c.qJams, { road }), a: where === "" ? fillHtml(withoutExample(c.aJams), {}, { jams: plural(lang, n.jams, i.counts.jams), t }) : fillHtml(c.aJams, { where: where + delay }, { jams: plural(lang, n.jams, i.counts.jams), t }), by: autobahn });
+    out.push({ q: fillHtml(c.qJams, { road }), a: where === "" ? fillHtml(withoutExample(c.aJams), {}, { jams: plural(lang, n.jams, i.counts.jams), t }) : fillHtml(c.aJams, { where: where + delay }, { jams: plural(lang, n.jams, i.counts.jams), t }), ...by("jams") });
   }
   // the example of "is it closed now" is one that is closed now
   const closures = i.reports.filter((r) => r.card === "closures" && !closureIdle(r.s, now));
   const closure = closures.find((r) => r.s.kind === "closure") ?? closures[0];
   if (i.counts.closures > 0 && i.reports.some((r) => r.card === "closures")) {
     const where = closure === undefined ? "" : exampleWhere(lang, closure.s);
-    out.push({ q: fillHtml(c.qClosures, { road }), a: where === "" ? fillHtml(withoutExample(c.aClosures), {}, { closures: plural(lang, n.closures, i.counts.closures), t }) : fillHtml(c.aClosures, { where }, { closures: plural(lang, n.closures, i.counts.closures), t }), by: autobahn });
+    out.push({ q: fillHtml(c.qClosures, { road }), a: where === "" ? fillHtml(withoutExample(c.aClosures), {}, { closures: plural(lang, n.closures, i.counts.closures), t }) : fillHtml(c.aClosures, { where }, { closures: plural(lang, n.closures, i.counts.closures), t }), ...by("closures") });
   }
   return out;
 }
 
+/** Whether a planned item is a closure: planned works and restrictions stand in the same list. */
+export const isPlannedClosure = (x: { readonly term?: string }): boolean => x.term === undefined || x.term === "closure";
+
 /** What a planned closure states that its entry reads (`roadStatus.items`, the Q&A's `planned`). */
-export type PlannedTitled = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to?: string | null; readonly lat?: number | null; readonly lon?: number | null; readonly wordsPhase?: Situation["wordsPhase"]; readonly windowStarts?: readonly (string | null)[]; readonly windowEnds?: readonly (string | null)[] };
+export type PlannedTitled = { /** What the entry is called: closure, roadworks or restriction; a closure where it is not said. */ readonly term?: string; readonly sourceFamily?: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to?: string | null; readonly lat?: number | null; readonly lon?: number | null; readonly wordsPhase?: Situation["wordsPhase"]; readonly windowStarts?: readonly (string | null)[]; readonly windowEnds?: readonly (string | null)[] };
 
 /**
  * A planned closure as the situation an entry is written from (prod 0.11.7, #1061: "a planned closure is an entry"): its
  * stretch read from the publisher's title ("A7 | AS X - AS Y"), its direction from the subtitle ("Flensburg -> Füssen"),
  * its window from its next validity window (night works hold the whole works' start), else its start and end. The title itself is not printed: its words are German, and the entry says them in
- * the page's own words.
+ * the page's own words. Planned works and restrictions are entries of their own kind, never of a closure.
  */
 export function plannedSituation(x: PlannedTitled, i: number): Situation {
   const title = (x.title ?? "").trim();
@@ -758,7 +762,7 @@ export function plannedSituation(x: PlannedTitled, i: number): Situation {
   const toward = arrow < 0 ? null : sub.slice(arrow + 2).trim();
   return {
     id: `planned-${String(i)}`,
-    kind: "closure",
+    kind: isPlannedClosure(x) ? "closure" : x.term === "roadworks" ? "roadworks" : "restriction",
     direction: "unknown",
     directionText: toward === null || toward === "" ? null : toward,
     location: typeof x.lat === "number" && typeof x.lon === "number" ? { lat: x.lat, lon: x.lon } : null,
@@ -770,17 +774,18 @@ export function plannedSituation(x: PlannedTitled, i: number): Situation {
     description: null,
     textLanguage: "de",
     road: bar < 0 ? null : title.slice(0, bar).trim(),
-    blocked: true,
+    blocked: isPlannedClosure(x),
     closureScope: null,
     position: { junctionFrom: ends[0] ?? null, junctionTo: ends.length > 1 ? (ends[1] ?? null) : null },
-    sourceFamily: "autobahn",
+    sourceFamily: x.sourceFamily ?? "autobahn",
   };
 }
 
 /** The next planned closure. */
 function plannedExample(lang: Lang, i: AskInput, now: Date): QA[] {
-  const p = i.planned?.[0];
-  if (i.planned === null || p === undefined) return [];
+  const closures = i.planned?.filter(isPlannedClosure) ?? [];
+  const p = closures[0];
+  if (p === undefined) return [];
   const c = BLOCKS_COPY[lang].mw.ask;
   const t = berlinWhen(lang, atOf(i.cond), now);
   // the closure named by its stretch and direction in the page's words (#449), as its entry names it; a title without
@@ -792,7 +797,7 @@ function plannedExample(lang: Lang, i: AskInput, now: Date): QA[] {
   const phase = phaseOf(p);
   const begins = phase === null ? (p.from === null ? null : new Date(p.from)) : phase.from;
   const s = begins === null ? t : berlinWhen(lang, begins, now);
-  return [{ q: fillHtml(c.qPlanned, { road: nameHtml(i.road) }, { d: PLANNED_DAYS }), a: fillHtml(c.aPlanned, { where: what }, { planned: plural(lang, c.plannedN, i.planned.length), s, t }), by: sourceOf(i.cond, "autobahn") }];
+  return [{ q: fillHtml(c.qPlanned, { road: nameHtml(i.road) }, { d: PLANNED_DAYS }), a: fillHtml(c.aPlanned, { where: what }, { planned: plural(lang, c.plannedN, closures.length), s, t }), by: sourceOf(i.cond, p.sourceFamily ?? "autobahn") }];
 }
 
 /** A free lorry space and a fast charger, each with its junction. */
