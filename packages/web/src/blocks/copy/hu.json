@@ -132,7 +132,28 @@
       "responsible": "Felelős: {names}",
       "requester": "Kérelmező: {names}"
     },
-    "inGerman": "németül"
+    "inGerman": "németül",
+    "workFacts": {
+      "width": "megmaradó szélesség {n} m",
+      "weight": "legfeljebb {n} t",
+      "speed": "sebességkorlátozás {n} km/h",
+      "length": "hossza {n} m",
+      "between": "innen: {a}, eddig: {b}",
+      "at": "itt: {a}",
+      "hours": "munkaidő a forrás szerint: {text}",
+      "page": "{publisher}: oldal erről a munkáról",
+      "paths": {
+        "carriageway": "úttest lezárva",
+        "footway": "járda lezárva",
+        "cycleway": "kerékpárút lezárva"
+      },
+      "pathsToCome": {
+        "carriageway": "az úttestet le fogják zárni",
+        "footway": "a járdát le fogják zárni",
+        "cycleway": "a kerékpárutat le fogják zárni"
+      },
+      "unsaid": "Ahol nem szerepel szélesség vagy súly, ott semmit sem tettek közzé; korlátozás ettől még lehet."
+    }
   },
   "mw": {
     "page": {

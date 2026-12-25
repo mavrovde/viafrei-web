@@ -136,7 +136,28 @@
       "responsible": "Atbildīgais: {names}",
       "requester": "Pieprasītājs: {names}"
     },
-    "inGerman": "vāciski"
+    "inGerman": "vāciski",
+    "workFacts": {
+      "width": "atlikušais platums {n} m",
+      "weight": "ne vairāk kā {n} t",
+      "speed": "ātruma ierobežojums {n} km/h",
+      "length": "garums {n} m",
+      "between": "no {a} līdz {b}",
+      "at": "pie {a}",
+      "hours": "darbu laiks pēc avota datiem: {text}",
+      "page": "{publisher}: lapa par šiem darbiem",
+      "paths": {
+        "carriageway": "brauktuve slēgta",
+        "footway": "ietve slēgta",
+        "cycleway": "veloceliņš slēgts"
+      },
+      "pathsToCome": {
+        "carriageway": "brauktuve tiks slēgta",
+        "footway": "ietve tiks slēgta",
+        "cycleway": "veloceliņš tiks slēgts"
+      },
+      "unsaid": "Kur nav norādīts platums vai svars, nekas nav publicēts; ierobežojums tomēr var būt."
+    }
   },
   "mw": {
     "page": {

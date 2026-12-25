@@ -132,7 +132,28 @@
       "responsible": "Verantwoordelijk: {names}",
       "requester": "Op verzoek van: {names}"
     },
-    "inGerman": "in het Duits"
+    "inGerman": "in het Duits",
+    "workFacts": {
+      "width": "resterende breedte {n} m",
+      "weight": "maximaal {n} t",
+      "speed": "snelheidslimiet {n} km/u",
+      "length": "{n} m lang",
+      "between": "van {a} tot {b}",
+      "at": "bij {a}",
+      "hours": "werktijden volgens de bron: {text}",
+      "page": "{publisher}: pagina over dit werk",
+      "paths": {
+        "carriageway": "rijbaan afgesloten",
+        "footway": "voetpad afgesloten",
+        "cycleway": "fietspad afgesloten"
+      },
+      "pathsToCome": {
+        "carriageway": "rijbaan wordt afgesloten",
+        "footway": "voetpad wordt afgesloten",
+        "cycleway": "fietspad wordt afgesloten"
+      },
+      "unsaid": "Waar geen breedte of gewicht staat, is niets gepubliceerd; er kan toch een beperking gelden."
+    }
   },
   "mw": {
     "page": {

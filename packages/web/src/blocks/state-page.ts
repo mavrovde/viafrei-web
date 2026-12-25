@@ -19,6 +19,7 @@
  * A read that fails says so in its card; nothing is guessed. No fuel figure is read or written (MF1): the fuel card is
  * a plain link to the fuel page.
  */
+import { limitsUnsaidHtml } from "./work-facts.js";
 import { pagedRows } from "../lib/card-rows.js";
 import { esc, jumpLinks, landNameOf, PAGE_HEAD_COPY, raw, sectionHead, statusLamp, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
@@ -393,7 +394,7 @@ export function weekBlock(lang: Lang, code: string, r: BlockRead | null, now: Da
   const rest = rows.slice(STATE_LIMITS.week);
   const list = `<ul class="statepage__week">${open.join("")}</ul>${rest.length === 0 ? "" : `<details class="pcard__more statepage__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: rows.length }))}</summary><ul class="statepage__week">${rest.join("")}</ul></details>`}`;
   const note = shown.some((x) => x.sourceFamily === AKD_FAMILY) ? `<p class="statepage__method">${esc(t.akd.note)}</p>` : "";
-  return `${head}${list}${note}${foot(lang, r, new Set(shown.flatMap(familiesOfSituation)))}`;
+  return `${head}${list}${limitsUnsaidHtml(lang, shown)}${note}${foot(lang, r, new Set(shown.flatMap(familiesOfSituation)))}`;
 }
 const roadOf = (x: Situation): string => {
   const road = (x as unknown as { road?: unknown }).road;

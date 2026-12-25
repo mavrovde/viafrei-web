@@ -132,7 +132,28 @@
       "responsible": "Responsable : {names}",
       "requester": "À la demande de : {names}"
     },
-    "inGerman": "en allemand"
+    "inGerman": "en allemand",
+    "workFacts": {
+      "width": "largeur restante {n} m",
+      "weight": "au plus {n} t",
+      "speed": "limitation à {n} km/h",
+      "length": "longueur {n} m",
+      "between": "de {a} à {b}",
+      "at": "à {a}",
+      "hours": "horaires des travaux selon la source : {text}",
+      "page": "{publisher} : page sur ces travaux",
+      "paths": {
+        "carriageway": "chaussée fermée",
+        "footway": "trottoir fermé",
+        "cycleway": "piste cyclable fermée"
+      },
+      "pathsToCome": {
+        "carriageway": "la chaussée sera fermée",
+        "footway": "le trottoir sera fermé",
+        "cycleway": "la piste cyclable sera fermée"
+      },
+      "unsaid": "Là où aucune largeur ou aucun poids n’est indiqué, rien n’est publié ; une limite peut tout de même exister."
+    }
   },
   "mw": {
     "page": {

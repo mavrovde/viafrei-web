@@ -86,6 +86,10 @@ export type Situation = {
   readonly place?: string;
   /** API 2.22: whom a city roadwork is done for or by; public bodies and companies alone (the API's reviewed list). Both enumerations are open. */
   readonly works?: readonly { readonly role: string; readonly name: string; readonly kind: string }[];
+  /** API 2.28: what a city or Land states of its roadworks (width, limits, hours, reason, page), read by `work-facts.ts`; absent when it states none. */
+  readonly workFacts?: unknown;
+  /** The length of the stretch in metres. */
+  readonly lengthM?: number | null;
 };
 
 /** viafrei-api's `MessageTranslation`: a publisher's text in the page's language, `machine` when the engine made it. */
@@ -111,6 +115,7 @@ export type EntryInput = {
 
 const name = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 import { junctionNameHtml, wholeJunction } from "./junction-name.js";
+import { explanationOf, workFactsHtml, workTranslations } from "./work-facts.js";
 
 /** A template with HTML slots: the template escaped, the slots put in as given. */
 function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
@@ -578,9 +583,9 @@ export const OPUS_MT_CREDIT = "Opus-MT, Helsinki-NLP (Tiedemann, Thottingal)";
  * The note under a road card that shows a translated message (#1031 part 2): ours, automatic, the German binding, and,
  * when the engine made a text, the models' credit (CC BY 4.0). Null on the German page or with no translated row.
  */
-export function translatedNoteHtml(lang: Lang, rows: readonly Pick<Situation, "descriptionTranslation">[]): string | null {
+export function translatedNoteHtml(lang: Lang, rows: readonly Pick<Situation, "descriptionTranslation" | "workFacts">[]): string | null {
   if (lang === "de") return null;
-  const done = rows.map((s) => s.descriptionTranslation ?? null).filter((t): t is MessageTranslation => t?.state === "done" && (t.text ?? "").trim() !== "");
+  const done = rows.flatMap((s) => [s.descriptionTranslation ?? null, ...workTranslations(s)]).filter((t): t is MessageTranslation => t?.state === "done" && (t.text ?? "").trim() !== "");
   if (done.length === 0) return null;
   const credit = done.some((t) => t.machine)
     ? ` <span translate="no" lang="en">${esc(OPUS_MT_CREDIT)}</span> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>)`
@@ -600,6 +605,9 @@ export function entryHtml(lang: Lang, input: EntryInput, now: Date): string {
   const line = (open: string, html: string): string => (html === "" ? "" : `${open}${html}</span>`);
   // the publishers' names as every publisher name on the site: proper names a page does not translate
   const sources = input.sources.length === 0 ? "" : fillHtml(c.sources, { list: input.sources.map(name).join(", ") });
+  // what is built and why: shortened in the row, whole on opening
+  const reason = explanationOf(s);
+  const why = reason === null ? null : messageTextHtml(lang, reason, null);
   const src = [sources, mapHtml(lang, s)].filter((x) => x !== "").join(" · ");
   return (
     `<div class="entry"${input.id === undefined ? "" : ` id="${esc(input.id)}"`}>` +
@@ -607,12 +615,15 @@ export function entryHtml(lang: Lang, input: EntryInput, now: Date): string {
     line('<span class="entry__l entry__dir">', directionHtml(lang, s)) +
     line('<span class="entry__l entry__when">', esc(whenText(lang, s, now))) +
     line('<span class="entry__l entry__impact">', impactHtml(lang, s)) +
+    line('<span class="entry__l entry__impact">', workFactsHtml(lang, s, input.sources[0] ?? null, now)) +
     line('<span class="entry__l entry__what">', esc(input.what ?? whatLine(lang, s))) +
     line('<span class="entry__l entry__src">', src) +
     line('<span class="entry__l">', delayText(lang, s)) +
     line('<span class="entry__l">', worksHtml(lang, s)) +
     line('<span class="entry__l entry__wording">', input.wordingHidden === true ? "" : (input.wordingHtml ?? wordingHtml(lang, s))) +
+    line('<span class="entry__l entry__wording">', why?.line ?? "") +
     (input.tail ?? "") +
+    (why?.fold ?? "") +
     `</div>`
   );
 }

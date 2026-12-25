@@ -132,7 +132,28 @@
       "responsible": "Ansvarlig: {names}",
       "requester": "Efter anmodning fra: {names}"
     },
-    "inGerman": "på tysk"
+    "inGerman": "på tysk",
+    "workFacts": {
+      "width": "resterende bredde {n} m",
+      "weight": "højst {n} t",
+      "speed": "hastighedsgrænse {n} km/t",
+      "length": "{n} m lang",
+      "between": "fra {a} til {b}",
+      "at": "ved {a}",
+      "hours": "arbejdstider ifølge kilden: {text}",
+      "page": "{publisher}: side om dette vejarbejde",
+      "paths": {
+        "carriageway": "kørebane spærret",
+        "footway": "fortov spærret",
+        "cycleway": "cykelsti spærret"
+      },
+      "pathsToCome": {
+        "carriageway": "kørebanen vil blive spærret",
+        "footway": "fortovet vil blive spærret",
+        "cycleway": "cykelstien vil blive spærret"
+      },
+      "unsaid": "Hvor der ikke står en bredde eller en vægt, er intet offentliggjort; der kan alligevel være en grænse."
+    }
   },
   "mw": {
     "page": {

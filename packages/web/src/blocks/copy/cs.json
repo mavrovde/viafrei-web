@@ -136,7 +136,28 @@
       "responsible": "Odpovídá: {names}",
       "requester": "Žadatel: {names}"
     },
-    "inGerman": "v němčině"
+    "inGerman": "v němčině",
+    "workFacts": {
+      "width": "zbývající šířka {n} m",
+      "weight": "nejvýše {n} t",
+      "speed": "omezení na {n} km/h",
+      "length": "délka {n} m",
+      "between": "od {a} do {b}",
+      "at": "u {a}",
+      "hours": "doba prací podle zdroje: {text}",
+      "page": "{publisher}: stránka o těchto pracích",
+      "paths": {
+        "carriageway": "vozovka uzavřena",
+        "footway": "chodník uzavřen",
+        "cycleway": "cyklostezka uzavřena"
+      },
+      "pathsToCome": {
+        "carriageway": "vozovka bude uzavřena",
+        "footway": "chodník bude uzavřen",
+        "cycleway": "cyklostezka bude uzavřena"
+      },
+      "unsaid": "Kde není uvedena šířka nebo hmotnost, nic zveřejněno není; omezení přesto může platit."
+    }
   },
   "mw": {
     "page": {

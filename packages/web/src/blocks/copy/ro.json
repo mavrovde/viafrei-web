@@ -136,7 +136,28 @@
       "responsible": "Responsabil: {names}",
       "requester": "Solicitant: {names}"
     },
-    "inGerman": "în germană"
+    "inGerman": "în germană",
+    "workFacts": {
+      "width": "lățime rămasă {n} m",
+      "weight": "cel mult {n} t",
+      "speed": "limită {n} km/h",
+      "length": "lungime {n} m",
+      "between": "de la {a} până la {b}",
+      "at": "la {a}",
+      "hours": "programul lucrărilor conform sursei: {text}",
+      "page": "{publisher}: pagina acestor lucrări",
+      "paths": {
+        "carriageway": "carosabil închis",
+        "footway": "trotuar închis",
+        "cycleway": "pistă de biciclete închisă"
+      },
+      "pathsToCome": {
+        "carriageway": "carosabilul va fi închis",
+        "footway": "trotuarul va fi închis",
+        "cycleway": "pista de biciclete va fi închisă"
+      },
+      "unsaid": "Unde nu este indicată o lățime sau o greutate, nu s-a publicat niciuna; o limită poate exista totuși."
+    }
   },
   "mw": {
     "page": {

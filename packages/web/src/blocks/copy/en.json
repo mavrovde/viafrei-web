@@ -132,7 +132,28 @@
       "responsible": "Responsible: {names}",
       "requester": "At the request of: {names}"
     },
-    "inGerman": "in German"
+    "inGerman": "in German",
+    "workFacts": {
+      "width": "{n} m of width left",
+      "weight": "at most {n} t",
+      "speed": "speed limit {n} km/h",
+      "length": "{n} m long",
+      "between": "from {a} to {b}",
+      "at": "at {a}",
+      "hours": "hours of work as published: {text}",
+      "page": "{publisher}: page on these works",
+      "paths": {
+        "carriageway": "carriageway closed",
+        "footway": "footway closed",
+        "cycleway": "cycle path closed"
+      },
+      "pathsToCome": {
+        "carriageway": "carriageway will be closed",
+        "footway": "footway will be closed",
+        "cycleway": "cycle path will be closed"
+      },
+      "unsaid": "Where no width or no weight is stated, none is published; there may still be a limit."
+    }
   },
   "mw": {
     "page": {

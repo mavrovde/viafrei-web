@@ -132,7 +132,28 @@
       "responsible": "Verantwortlich: {names}",
       "requester": "Auf Antrag von: {names}"
     },
-    "inGerman": "auf Deutsch"
+    "inGerman": "auf Deutsch",
+    "workFacts": {
+      "width": "Restbreite {n} m",
+      "weight": "höchstens {n} t",
+      "speed": "Tempo {n}",
+      "length": "{n} m lang",
+      "between": "von {a} bis {b}",
+      "at": "bei {a}",
+      "hours": "Arbeitszeiten laut Herausgeber: {text}",
+      "page": "{publisher}: Seite zu dieser Baustelle",
+      "paths": {
+        "carriageway": "Fahrbahn gesperrt",
+        "footway": "Gehweg gesperrt",
+        "cycleway": "Radweg gesperrt"
+      },
+      "pathsToCome": {
+        "carriageway": "Fahrbahn wird gesperrt",
+        "footway": "Gehweg wird gesperrt",
+        "cycleway": "Radweg wird gesperrt"
+      },
+      "unsaid": "Wo keine Breite oder kein Gewicht steht, ist nichts veröffentlicht; eine Grenze kann es trotzdem geben."
+    }
   },
   "mw": {
     "page": {

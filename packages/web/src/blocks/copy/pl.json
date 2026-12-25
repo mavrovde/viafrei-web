@@ -140,7 +140,28 @@
       "responsible": "Odpowiada: {names}",
       "requester": "Wnioskodawca: {names}"
     },
-    "inGerman": "po niemiecku"
+    "inGerman": "po niemiecku",
+    "workFacts": {
+      "width": "pozostała szerokość {n} m",
+      "weight": "najwyżej {n} t",
+      "speed": "ograniczenie do {n} km/h",
+      "length": "długość {n} m",
+      "between": "od {a} do {b}",
+      "at": "przy {a}",
+      "hours": "godziny robót według źródła: {text}",
+      "page": "{publisher}: strona o tych robotach",
+      "paths": {
+        "carriageway": "jezdnia zamknięta",
+        "footway": "chodnik zamknięty",
+        "cycleway": "droga rowerowa zamknięta"
+      },
+      "pathsToCome": {
+        "carriageway": "jezdnia zostanie zamknięta",
+        "footway": "chodnik zostanie zamknięty",
+        "cycleway": "droga rowerowa zostanie zamknięta"
+      },
+      "unsaid": "Gdzie nie podano szerokości lub masy, nic nie opublikowano; ograniczenie mimo to może istnieć."
+    }
   },
   "mw": {
     "page": {

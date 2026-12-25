@@ -132,7 +132,28 @@
       "responsible": "Sorumlu: {names}",
       "requester": "Talep eden: {names}"
     },
-    "inGerman": "Almanca"
+    "inGerman": "Almanca",
+    "workFacts": {
+      "width": "kalan genişlik {n} m",
+      "weight": "en fazla {n} t",
+      "speed": "hız sınırı {n} km/sa",
+      "length": "{n} m uzunluğunda",
+      "between": "{a} ile {b} arasında",
+      "at": "{a} yakınında",
+      "hours": "kaynağa göre çalışma saatleri: {text}",
+      "page": "{publisher}: bu çalışmanın sayfası",
+      "paths": {
+        "carriageway": "taşıt yolu kapalı",
+        "footway": "yaya yolu kapalı",
+        "cycleway": "bisiklet yolu kapalı"
+      },
+      "pathsToCome": {
+        "carriageway": "taşıt yolu kapatılacak",
+        "footway": "yaya yolu kapatılacak",
+        "cycleway": "bisiklet yolu kapatılacak"
+      },
+      "unsaid": "Genişlik veya ağırlık belirtilmeyen yerde bu bilgi yayımlanmamıştır; yine de bir sınır olabilir."
+    }
   },
   "mw": {
     "page": {

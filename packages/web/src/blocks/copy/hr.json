@@ -136,7 +136,28 @@
       "responsible": "Odgovorna strana: {names}",
       "requester": "Podnositelj zahtjeva: {names}"
     },
-    "inGerman": "na njemačkom"
+    "inGerman": "na njemačkom",
+    "workFacts": {
+      "width": "preostala širina {n} m",
+      "weight": "najviše {n} t",
+      "speed": "ograničenje {n} km/h",
+      "length": "duljina {n} m",
+      "between": "od {a} do {b}",
+      "at": "kod {a}",
+      "hours": "vrijeme radova prema izvoru: {text}",
+      "page": "{publisher}: stranica o ovim radovima",
+      "paths": {
+        "carriageway": "kolnik zatvoren",
+        "footway": "nogostup zatvoren",
+        "cycleway": "biciklistička staza zatvorena"
+      },
+      "pathsToCome": {
+        "carriageway": "kolnik će biti zatvoren",
+        "footway": "nogostup će biti zatvoren",
+        "cycleway": "biciklistička staza bit će zatvorena"
+      },
+      "unsaid": "Gdje nije navedena širina ili masa, ništa nije objavljeno; ograničenje svejedno može postojati."
+    }
   },
   "mw": {
     "page": {

@@ -140,7 +140,28 @@
       "responsible": "Atsako: {names}",
       "requester": "Prašytojas: {names}"
     },
-    "inGerman": "vokiškai"
+    "inGerman": "vokiškai",
+    "workFacts": {
+      "width": "likęs plotis {n} m",
+      "weight": "ne daugiau kaip {n} t",
+      "speed": "greičio ribojimas {n} km/h",
+      "length": "ilgis {n} m",
+      "between": "nuo {a} iki {b}",
+      "at": "prie {a}",
+      "hours": "darbų laikas šaltinio duomenimis: {text}",
+      "page": "{publisher}: puslapis apie šiuos darbus",
+      "paths": {
+        "carriageway": "važiuojamoji dalis uždaryta",
+        "footway": "šaligatvis uždarytas",
+        "cycleway": "dviračių takas uždarytas"
+      },
+      "pathsToCome": {
+        "carriageway": "važiuojamoji dalis bus uždaryta",
+        "footway": "šaligatvis bus uždarytas",
+        "cycleway": "dviračių takas bus uždarytas"
+      },
+      "unsaid": "Kur nenurodytas plotis ar svoris, nieko nepaskelbta; apribojimas vis tiek gali būti."
+    }
   },
   "mw": {
     "page": {

@@ -18,6 +18,7 @@
  * directions (`getMotorwayExit`). A read that fails says so in its card where today's does; nothing is guessed. No fuel datum is read here: the fuel card stays the person-gated
  * fragment the layout loads (`motorway-fuel.ts`).
  */
+import { limitsUnsaidHtml } from "./work-facts.js";
 import { creditLine } from "../home/tiles-render.js";
 import { isWarningsFamily } from "../site/summary-credit.js";
 import { pagedRows, restRow, rowsFold } from "../lib/card-rows.js";
@@ -418,7 +419,7 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
     });
     // D13: on a page rendered for a position every list stands in the travel order around it, the divider between
     const list = you === null ? listHtml(items) : youListHtml(lang, you, items.map((li, k) => ({ li, d: eventAlong(you, rows[k]!.s.id, rows[k]!.s.location) })));
-    out.push(cardHtml(lang, kind, c.cards.kind[kind], rows.length, fresh, list + all + staleOf(lang, r, new Set(rows.flatMap(({ s }) => familiesOfSituation(s)))), cut));
+    out.push(cardHtml(lang, kind, c.cards.kind[kind], rows.length, fresh, list + all + limitsUnsaidHtml(lang, rows.map((x) => x.s)) + staleOf(lang, r, new Set(rows.flatMap(({ s }) => familiesOfSituation(s)))), cut));
   }
   return { cards: out, foot: footnoteHtml(lang, unplaced) };
 }

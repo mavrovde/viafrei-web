@@ -132,7 +132,28 @@
       "responsible": "Responsável: {names}",
       "requester": "A pedido de: {names}"
     },
-    "inGerman": "em alemão"
+    "inGerman": "em alemão",
+    "workFacts": {
+      "width": "largura restante {n} m",
+      "weight": "no máximo {n} t",
+      "speed": "limite de {n} km/h",
+      "length": "{n} m de comprimento",
+      "between": "de {a} a {b}",
+      "at": "em {a}",
+      "hours": "horário das obras segundo a fonte: {text}",
+      "page": "{publisher}: página sobre estas obras",
+      "paths": {
+        "carriageway": "faixa de rodagem cortada",
+        "footway": "passeio cortado",
+        "cycleway": "ciclovia cortada"
+      },
+      "pathsToCome": {
+        "carriageway": "a faixa de rodagem será cortada",
+        "footway": "o passeio será cortado",
+        "cycleway": "a ciclovia será cortada"
+      },
+      "unsaid": "Onde não consta uma largura ou um peso, nada foi publicado; ainda assim pode haver um limite."
+    }
   },
   "mw": {
     "page": {
