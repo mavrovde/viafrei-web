@@ -329,6 +329,22 @@ describe("the place cards from the API", () => {
     expect(text(first(en, ".pcard__list details")!)).toContain("GLÄTTE");
   });
 
+  it("a note no source of the weather answer carries stands on the warnings card alone, never on the Ampel above the map", () => {
+    const w = snap("getWeatherRisk");
+    const family = "dwd_warnings";
+    const own = { family, text: "Datenbasis: Deutscher Wetterdienst", licence: "CC BY 4.0", licenceUrl: null, sourceUrl: null, shareAlike: false };
+    const loose = "A note of the whole answer";
+    const warn = { headline: "Amtliche WARNUNG vor GLÄTTE", level: 2, validity: { from: NOW.toISOString(), until: new Date(NOW.getTime() + 3_600_000).toISOString() } };
+    const meta = { ...w.meta, attribution: [own], notes: { condition: [loose, "The source's own note"], purpose: [] }, notesByFamily: { [family]: { condition: ["The source's own note"], purpose: [] } } };
+    const weather: BlockRead = { ...blockOf({ data: { lamp: "amber", warnings: [warn] }, meta }), meta: meta as unknown as BlockRead["meta"] };
+    const html = renderPlaceCards("en", { roads: null, weather, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null }, { label: "Köln", slug: "koeln", now: NOW });
+    const lamp = text(one(html, "#place-ampel"));
+    expect(lamp).toContain(own.text);
+    expect(lamp).toContain("The source's own note");
+    expect(lamp).not.toContain(loose);
+    expect(text(card(html, "warnings"))).toContain(loose);
+  });
+
   it("list the motorways nearest first, each once at its nearest junction; a row that is no motorway's is left out (SYNTHETIC rows)", () => {
     const j = (road: string, name: string, distanceM: number) => ({ ...(nearby().data as { junctions: Record<string, unknown>[] }).junctions[0], road, name, distanceM });
     const junctions = [j("A3", "Beispiel-Ost", 5_200), j("A57", "Beispiel-Nord", 3_100), j("A57", "Beispiel-Mitte", 2_400), j("B55", "Keine", 100), j("A559/A4", "Kreuz", 900)];

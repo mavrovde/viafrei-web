@@ -43,7 +43,7 @@ import { exitSlug } from "../site/slug.js";
 import { placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, lampOn, oldLampsOf, type BlockRead, readAt } from "./common.js";
-import { creditLines, withoutNotes } from "../shared/credit-lines.js";
+import { creditLines, withoutNotes, withoutUnowned } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, closedOnce, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { closureIdle, entryHtml, familiesOfSituation, greenText, lampedNow, messageAnchor, messageTextHtml, rowNow, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
@@ -198,8 +198,9 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
     const source = f?.family.startsWith("dwd_road") === true ? mw.cards.kind.roadweather : mw.cards.kind.weather;
     reasons.push(yellow(f === undefined ? `${source}: ${mw.ampel.sight.word}` : `${source}: ${mw.panels.state.stale}${stand}`, false));
   }
-  // the count is our summary of the DWD's warnings: its line stands with the reason, as on the motorway's Ampel
-  const source = n > 0 && wxLamp !== "green" ? creditLines(contextOf(lang, weather), warned).join("") : "";
+  // the count is our summary of the DWD's warnings: its line stands with the reason, as on the motorway's Ampel;
+  // a note of the answer that no source carries stands once, on the warnings card this reason links to
+  const source = n > 0 && wxLamp !== "green" ? creditLines({ ...contextOf(lang, weather), meta: withoutUnowned(weather.meta) }, warned).join("") : "";
   return { lamp: old !== null ? worse("amber", wxLamp) : wxLamp, reasons, source };
 }
 /** The place Ampel's first reason (the order its list shows them); none when it has none. */
