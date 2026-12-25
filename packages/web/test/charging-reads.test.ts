@@ -11,7 +11,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache, ESSENTIAL_RETRIES, SITE_CACHE_RULES } from "../src/api/cache.js";
-import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, ENERGY_ALTERNATIVES_SHOWN, ENERGY_NEAR_M, nearOf } from "../src/blocks/charging-page.js";
+import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M } from "../src/features/place/rules.js";
+import { ENERGY_ALTERNATIVES_SHOWN, ENERGY_NEAR_M, nearOf } from "../src/blocks/charging-page.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { speedCard as motorwaySpeedCard } from "../src/blocks/motorway-layers.js";
 import { readBlock, type BlockRead } from "../src/blocks/common.js";

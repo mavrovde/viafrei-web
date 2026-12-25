@@ -41,9 +41,9 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { chargingHead as chargingSearchHead, type ChargingFacts } from "./heads.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
-import { SETTINGS } from "../lib/settings.js";
 import { noteLocationAsked } from "../lib/page-timing.js";
 import type { PlaceCardReads } from "../features/place/reads.js";
+import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M } from "../features/place/rules.js";
 import { pricesLine, pricesOf, type Prices } from "./charging-prices.js";
 import { arr, isObj, num, objOf, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
@@ -55,9 +55,6 @@ export const LOCATION_PATH = "/v1/location" as const;
 export const ENERGY_POINTS_SHOWN = 60;
 export const ENERGY_ALTERNATIVES_SHOWN = 3;
 export const ENERGY_NEAR_M = 1_500;
-/** The charging card of the cards around a point: its ring and its rows (the main app's 5 km and five). */
-export const CHARGING_CARD_RADIUS_M = SETTINGS.chargingCardRadiusM;
-export const CHARGING_CARD_LIMIT = SETTINGS.chargingCardLimit;
 export const CHARGING_LIST_PATH = CHARGING_NEAR_PATH;
 /**
  * The charging card's query at `at`. A charging page reads its sites nearby off this same answer (`nearOf`), the one its

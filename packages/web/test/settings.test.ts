@@ -26,7 +26,7 @@ import { LORRY_CELL_DEG, LORRY_CELL_LIMIT, LORRY_CELL_MARGIN_M } from "../src/fe
 import { motorwayReachM } from "../src/features/place/neighbours.js";
 import { SPEED_CELL_DEG, SPEED_CELL_MARGIN_M } from "../src/features/place/speed-read.js";
 import { FUEL_NEAR_RADIUS_M, FUEL_OUTER_RADIUS_M } from "../src/blocks/place-fuel.js";
-import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M } from "../src/blocks/charging-page.js";
+import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M } from "../src/features/place/rules.js";
 import { ADDRESS_SUGGEST_LIMIT, DISTRICT_ASK_LIMIT, DISTRICT_SUGGEST_LIMIT, PLACE_SUGGEST_LIMIT, POI_SUGGEST_LIMIT, RESULTS_PER_PAGE, SUGGEST_PER_KIND } from "../src/blocks/site-search.js";
 import { SID_MAX_IDS } from "../src/lib/sid.js";
 import { STREETS_BYTES_OVERVIEW, STREETS_BYTES_ZOOMED } from "../src/blocks/map-context.js";

@@ -48,7 +48,7 @@ import { BLOCKS_COPY, closedOnce, fill, plural, pluralWith, type Plural } from "
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { closureIdle, entryHtml, familiesOfSituation, greenText, lampedNow, messageAnchor, messageTextHtml, rowNow, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
 import { distanceText } from "./place-fuel.js";
-import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
+import { CHARGING_LIST_PATH, chargingBlockHtml, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { connectNoteLineHtml } from "../lib/connect-note.js";
@@ -86,7 +86,7 @@ import { arr, isObj, num, str } from "../shared/json.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 import { metresBetween } from "../shared/geo.js";
 import { isSpeedNotice } from "../shared/credit-notes.js";
-import { BAY_RADIUS_M, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, PR_FAMILIES } from "../features/place/rules.js";
+import { BAY_RADIUS_M, CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, PR_FAMILIES } from "../features/place/rules.js";
 import { type Point, pointAt } from "../features/place/cells.js";
 import type { PlaceCardReads } from "../features/place/reads.js";
 import { ageOf, footLines, footOf, isLamp, type Lamp, LAMP_WORD, lampHtml, locationMap, ring, type Row } from "../features/place/parts.js";

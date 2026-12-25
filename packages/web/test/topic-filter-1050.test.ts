@@ -27,9 +27,9 @@ const FRAG = `<section class="place" id="place-cards"><div class="place__cards">
 const PATH = "/de/place/kehl";
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
 
-describe("the topics are the digest's cards", () => {
-  it("the ids are the digest's PLACE_CARD_IDS, in its order (this package imports no database package, so the list is restated and pinned)", () => {
-    expect([...PLACE_CARD_IDS]).toEqual([...PLATFORM_IDS]);
+describe("the topics are the place's cards", () => {
+  it("hold every name an old address or a stored choice may carry (the digest's PLACE_CARD_IDS), in its order; a card added since stands among them", () => {
+    expect(PLACE_CARD_IDS.filter((id) => (PLATFORM_IDS as readonly string[]).includes(id))).toEqual([...PLATFORM_IDS]);
   });
   it("the digest still prints the shape the filter reads: the article's class and id, the h3 title and its icon span", () => {
     const tiles = appSource("packages/digest/src/presentation/place-tiles.ts");

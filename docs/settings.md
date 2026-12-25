@@ -288,8 +288,8 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_LORRY_CELL_LIMIT` | 50 | 5–100 | features/place/lorry-read.ts `LORRY_CELL_LIMIT` | Rows a lorry cell's read asks (/v1/parking-options limit, the API's most 100); a point whose rows it cannot prove complete is read at the point. |
 | `WEB_FUEL_NEAR_RADIUS_M` | 5000 | 1000–25000 | blocks/place-fuel.ts `FUEL_NEAR_RADIUS_M` | The fuel card's first ring, m (the API's least 1000); at most WEB_FUEL_OUTER_RADIUS_M, and at most 10 000 while WEB_FUEL_STATIONS_READ is above 10 (the API's rule for a site key). |
 | `WEB_FUEL_OUTER_RADIUS_M` | 10000 | 1000–25000 | blocks/place-fuel.ts `FUEL_OUTER_RADIUS_M` | The fuel card's second ring, read when the first holds no station, m; at most the 25 km of the data ruling, and at most 10 000 while WEB_FUEL_STATIONS_READ is above 10. |
-| `WEB_CHARGING_CARD_RADIUS_M` | 5000 | 500–50000 | blocks/charging-page.ts `CHARGING_CARD_RADIUS_M` | The radius of the charging page's around cards (/v1/charging-options radius_m, the API's most 50 km). |
-| `WEB_CHARGING_CARD_LIMIT` | 5 | 1–50 | blocks/charging-page.ts `CHARGING_CARD_LIMIT` | Points the charging page's around cards read (/v1/charging-options limit). |
+| `WEB_CHARGING_CARD_RADIUS_M` | 5000 | 500–50000 | features/place/rules.ts `CHARGING_CARD_RADIUS_M` | The radius of the charging page's around cards (/v1/charging-options radius_m, the API's most 50 km). |
+| `WEB_CHARGING_CARD_LIMIT` | 5 | 1–50 | features/place/rules.ts `CHARGING_CARD_LIMIT` | Points the charging page's around cards read (/v1/charging-options limit). |
 | `WEB_SEARCH_SUGGEST_PER_KIND` | 4 | 1–20 | blocks/site-search.ts `SUGGEST_PER_KIND` | Hits of each kind a search suggestion list shows. |
 | `WEB_SEARCH_RESULTS_PER_PAGE` | 20 | 2–50 | blocks/site-search.ts `RESULTS_PER_PAGE` | Hits a search results page shows. |
 | `WEB_SEARCH_PLACE_SUGGEST_LIMIT` | 8 | 1–10 | blocks/site-search.ts `PLACE_SUGGEST_LIMIT` | Towns a place suggestion reads and lists (/v1/places limit, the API's most 10). |

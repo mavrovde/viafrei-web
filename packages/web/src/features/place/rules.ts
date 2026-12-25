@@ -1,5 +1,9 @@
-/** How far and how many: what a place's cards ask for and show. */
-import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M } from "../../blocks/charging-page.js";
+/** How far and how many: what a place's cards ask for and show. It imports no card and no block: they are built from it while they load. */
+import { SETTINGS } from "../../lib/settings.js";
+
+/** The charging card of the cards around a point: its ring and its rows (the main app's 5 km and five). */
+export const CHARGING_CARD_RADIUS_M = SETTINGS.chargingCardRadiusM;
+export const CHARGING_CARD_LIMIT = SETTINGS.chargingCardLimit;
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;

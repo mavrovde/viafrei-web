@@ -130,13 +130,19 @@ export function outsideHtml(lang: Lang, o: PlaceOutside): string {
 }
 
 /** What a card makes, or `otherwise` where it throws: logged with the card's name, and the other cards stand. */
-function madeBy<T>(card: PlaceCard, part: "view" | "marks" | "age" | "circle" | "frame", make: () => T, otherwise: T): T {
+function madeBy<T>(card: PlaceCard, part: "title" | "view" | "marks" | "age" | "circle" | "frame", make: () => T, otherwise: T): T {
   try {
     return make();
   } catch (err) {
     logLine(50, { kind: "place_card_failed", key: `${card.id}/${part}`, err }, `the ${part} of a place's card threw; the other cards stand`);
     return otherwise;
   }
+}
+
+/** The card with its title read once for all who print it: its frame, its fold and its link in the first block; one that throws is called by its name. */
+function titled(lang: Lang, card: PlaceCard): PlaceCard {
+  const title = madeBy(card, "title", () => card.title(lang), card.id);
+  return { ...card, title: () => title };
 }
 
 /**
@@ -171,7 +177,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const chipHref = o.slug !== null ? "#place" : o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
   // 0.11.7 paged a Gemeinde's own cards, first rows open (#1176); a point's cards stood whole (`cardList`)
   const context: CardContext = { ...o, lang, fold: o.slug !== null };
-  const written = register.map((card) => ({ card, made: writtenCard(lang, card, reads, context, chipHref) }));
+  const written = register.map((x) => titled(lang, x)).map((card) => ({ card, made: writtenCard(lang, card, reads, context, chipHref) }));
   const marks = written
     .flatMap(({ card, made }) => (card.map === undefined || made?.threw === true ? [] : [{ card, map: card.map }]))
     .sort((a, b) => a.map.rank - b.map.rank)
@@ -220,7 +226,7 @@ export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label
   const later = `<p class="pcard__note pcard__laterjs">${esc(c.laterNoScript)}</p><p class="pcard__note pcard__laterloading" hidden>${esc(t(lang, "tile.loading"))}</p><p class="pcard__note pcard__latererror" hidden>${esc(t(lang, "tile.errorNote"))}</p>`;
   const body = register
     .filter((card) => card.placeOnly !== true)
-    .map((card) => cardHtml(lang, card, { state: "rows", body: later, credits: "" }, placeChipHtml(lang, card, o.label, chipHref), null))
+    .map((card) => cardHtml(lang, titled(lang, card), { state: "rows", body: later, credits: "" }, placeChipHtml(lang, card, o.label, chipHref), null))
     .join("");
   return `<section class="place place--later" id="place-cards" aria-labelledby="place-title" data-vf-cards="${esc(ask)}"><h2 class="place__title" id="place-title">${heading}</h2>${share}<div class="place__cards">${body}</div></section>`;
 }

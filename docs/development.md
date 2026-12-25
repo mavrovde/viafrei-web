@@ -68,6 +68,9 @@ Everything else follows: the page, its frames, its jump links, its map, the read
 further rows without a script, the topic filter and the usage events. A card whose own code throws shows its error and is
 logged (`place_card_failed`); the others stand.
 
+One recorded file grows with the card on purpose: `test/__golden__/place-cards-13.tsv`, the texts of all cards. Write it
+anew with `npx vitest run packages/web/test/place-cards-13.test.ts -u` and read the difference: only the new card's lines.
+
 A read no card asks for yet is one key of `PlaceCardReads` and one row of `SOURCES` in `reads.ts`, which says how it is
 asked by itself and which part of the one request carries it. The compiler asks for the row.
 

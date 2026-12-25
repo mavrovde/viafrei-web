@@ -107,21 +107,28 @@ export function placeParam(name: string | null | undefined): { readonly place?: 
  */
 export const STOP_BOARD_INCLUDE = "facilities,survey";
 
-/** What a read by itself is asked with: the point, and the place's id and name where the page has one. */
-type Alone = { readonly cache: ApiCache; readonly lang: Lang; readonly at: string; readonly t: { readonly timeoutMs?: number; readonly signal?: AbortSignal }; readonly placeId?: string; readonly placeName?: string };
+/** What a read by itself is asked with: the point, and the place's id where the page has one. */
+type Alone = { readonly cache: ApiCache; readonly lang: Lang; readonly at: string; readonly t: { readonly timeoutMs?: number; readonly signal?: AbortSignal }; readonly placeId?: string };
 /** The bundle's answer: `card`, one of its cards (null: it failed); `offered`, one the API may not offer (undefined: it does not). */
 type Bundled = { readonly card: (k: PlaceCardKey) => BlockRead | null; readonly offered: (k: NewPlaceCardKey) => BlockRead | null | undefined; readonly placeId?: string };
 /** A read a card can ask for. The zone is none: it is the set's own block. */
 export type ReadKey = Exclude<keyof PlaceCardReads, "at" | "zone">;
+
+/** A read that is always made: both ways answer it, if only by null, that it failed. */
+type WholeSource = { readonly alone: (q: Alone) => Promise<BlockRead | null>; readonly bundled: (b: Bundled) => BlockRead | null };
+/** A read that may be absent (`PlaceCardReads` marks it optional). */
+type PartSource = { readonly alone?: (q: Alone) => Promise<BlockRead | null> | undefined; readonly bundled?: (b: Bundled) => BlockRead | null | undefined };
+/** One row for each read; one that is never absent does not compile without both ways. */
+export type ReadSources = { readonly [K in ReadKey]: undefined extends PlaceCardReads[K] ? PartSource : WholeSource };
 
 /**
  * Where each read comes from, in the order the single ones are asked: `alone`, a request of its own; `bundled`, its card
  * of the one request; undefined from either: not asked. A read with neither rests on the place's official key, so the
  * page that knows it asks (`readTownSpeed`, `readPlacePunctuality`).
  */
-const SOURCES: Readonly<Record<ReadKey, { readonly alone?: (q: Alone) => Promise<BlockRead | null> | undefined; readonly bundled?: (b: Bundled) => BlockRead | null | undefined }>> = {
+const SOURCES: ReadSources = {
   roads: {
-    alone: ({ cache, lang, at, t, placeName }) => readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: PLACE_RINGS_M.roads, limit: PLACE_LIMITS.roads, ...placeParam(placeName) }, t),
+    alone: ({ cache, lang, at, t }) => readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: PLACE_RINGS_M.roads, limit: PLACE_LIMITS.roads }, t),
     bundled: (b) => b.card("roads"),
   },
   weather: { alone: ({ cache, lang, at, t }) => readBlock(cache, lang, "/v1/weather-risk", { at }, t), bundled: (b) => b.card("weather") },
@@ -146,8 +153,11 @@ const SOURCES: Readonly<Record<ReadKey, { readonly alone?: (q: Alone) => Promise
   punctLand: {},
 };
 
-/** The reads the set makes for itself, whatever its cards ask for: its Ampel, its first block and its map rest on them. */
-const SET_READS: readonly ReadKey[] = ["roads", "weather"];
+/**
+ * The reads made whatever the cards ask for: the Ampel and the first block rest on the roads and the weather, the live
+ * answers under the cards' questions (`lib/place-asks.ts`) on the weather, the charging and the parking.
+ */
+const SET_READS: readonly ReadKey[] = ["roads", "weather", "parking", "charging"];
 /** The reads to make for the cards of `register`, in the order of `SOURCES`. */
 function askedReads(register: readonly PlaceCard[]): readonly ReadKey[] {
   const asked = new Set([...SET_READS, ...register.flatMap((card) => card.asks)]);
@@ -161,17 +171,17 @@ function gathered(at: string, made: readonly (readonly [ReadKey, BlockRead | nul
 
 /**
  * Every read the cards of `register` ask for, in parallel, at `at` ("lat,lon"); `placeId` (a place's id or slug) also asks
- * its neighbouring towns, `placeName` names the place to the road read (`placeParam`).
+ * its neighbouring towns.
  */
 export async function readPlaceCards(
   cache: ApiCache,
   lang: Lang,
   at: string,
-  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly placeName?: string; readonly signal?: AbortSignal } = {},
+  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly signal?: AbortSignal } = {},
   register: readonly PlaceCard[] = placeCards(),
 ): Promise<PlaceCardReads> {
-  const { placeId, placeName, ...t } = o;
-  const q: Alone = { cache, lang, at, t, ...(placeId === undefined ? {} : { placeId }), ...(placeName === undefined ? {} : { placeName }) };
+  const { placeId, ...t } = o;
+  const q: Alone = { cache, lang, at, t, ...(placeId === undefined ? {} : { placeId }) };
   return gathered(at, await Promise.all(askedReads(register).map(async (k) => [k, await SOURCES[k].alone?.(q)] as const)));
 }
 

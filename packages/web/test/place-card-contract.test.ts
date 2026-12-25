@@ -3,11 +3,11 @@
  * page, and the page, its frames and its first block need to know nothing else of it; and every registered card keeps
  * its side: only the reads it asks for, an error without credits, a "none" with them. SYNTHETIC answers.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { readPlaceCards, readPlaceCardsBundle, type PlaceCardReads } from "../src/features/place/reads.js";
+import { readPlaceCards, readPlaceCardsBundle, type PlaceCardReads, type ReadSources } from "../src/features/place/reads.js";
 import { cardList, failedView, lead, placeCard, type CardContext, type PlaceCard } from "../src/features/place/card.js";
 import { placeCards } from "../src/features/place/register.js";
 import { placeCardFramesHtml, renderPlaceCards } from "../src/features/place/set.js";
@@ -124,6 +124,25 @@ describe("a card that throws", () => {
     expect(others(html)).toEqual(others(whole));
     expect(lines.map((l) => l["key"])).toEqual([`ferries/${part}`]);
   });
+  it("in its title: is called by its name wherever its title stands, keeps its rows, is logged once, and is still framed for the browser", () => {
+    const { html, lines } = broken({ title: boom });
+    const card = cardOf(html, "ferries")!;
+    expect(text(first(card, ".pcard__title")!)).toContain("ferries");
+    expect(all(card, "ul.pcard__list li")).toHaveLength(2);
+    expect(text(first(html, '#page-first a[href="#pcard-ferries"]')!)).toContain("ferries");
+    expect(others(html)).toEqual(others(whole));
+    expect(lines.map((l) => l["key"])).toEqual(["ferries/title"]);
+    // folded on a phone (nothing listed), and with its view broken too
+    expect(cardOf(broken({ title: boom, view: () => ({ state: "none", body: lead("Keine Fähre"), credits: "" }) }).html, "ferries")).not.toBeNull();
+    expect(broken({ title: boom, view: boom }).lines.map((l) => l["key"])).toEqual(["ferries/title", "ferries/view"]);
+    const back = setLogSink(() => undefined);
+    try {
+      const frames = placeCardFramesHtml("de", "/ask", { label: "Musterstadt" }, [...placeCards(), { ...FERRIES, title: boom }]);
+      expect(text(first(cardOf(frames, "ferries")!, ".pcard__title")!)).toContain("ferries");
+    } finally {
+      back();
+    }
+  });
   it("a card that does not throw is not logged, and its marks stand on the map", () => {
     const { html, lines } = broken({ map: { rank: 0, marks: () => [mark] } });
     expect(html).toContain("ferries-r0");
@@ -154,10 +173,12 @@ describe("every registered card", () => {
     expect(PLACE_CARD_IDS).toEqual(PLACE_CARD_NAMES);
     expect(PLACE_CARD_NAMES.filter((name) => !(CARD_EVENT_IDS as readonly string[]).includes(name))).toEqual([]);
   });
-  it("is refreshed at its own pace, and opened further unless it has no pages", () => {
+  it("is refreshed at its own pace, and opened further unless it has no pages: today's cards as before, a new one as it says", () => {
     const byHand = Object.fromEntries(["lorry", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "speed"].map((id) => [id, null]));
-    expect(placeRefreshSeconds()).toEqual({ ampel: 120, stations: 60, roads: 120, motorways: 120, charging: 300, parking: 300, warnings: 300, ...byHand });
-    expect(placePagerCards()).toEqual(["stations", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts"]);
+    expect(placeRefreshSeconds()).not.toHaveProperty("fuel");
+    expect(placeRefreshSeconds()).toMatchObject({ ampel: 120, stations: 60, roads: 120, motorways: 120, charging: 300, parking: 300, warnings: 300, ...byHand });
+    for (const id of ["fuel", "speed"]) expect(placePagerCards()).not.toContain(id);
+    expect(placePagerCards()).toEqual(expect.arrayContaining(["stations", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts"]));
   });
   const EMPTY: PlaceCardReads = {
     ...FAILED, roads: read({ situations: [], lamp: "green", lampReasons: [] }), parking: read([]), lorry: read([]), charging: read([]), stops: read({ stops: [] }), neighbours: read([]), weather: read({ warnings: [] }), speed: read({ official: [], osm: [] }),
@@ -197,14 +218,23 @@ describe("what is read is what the registered cards ask for", () => {
     const bundled = await readPlaceCardsBundle(cache(), "de", AT, o, register);
     return { asked, alone: Object.keys(alone).sort(), bundled: Object.keys(bundled).sort(), requests: m.calls.map((c) => c.operationId) };
   };
-  it("no card: the set's own reads, its lamps, and in the one request its zone", async () => {
-    expect(await readsOf([])).toEqual({ asked: ["getWeatherRisk", "listRoadConditions"], alone: ["at", "roads", "weather"], bundled: ["at", "roads", "weather", "zone"], requests: ["listPlaceCards"] });
+  it("no card: the reads of the lamps and of the live answers, and in the one request the zone", async () => {
+    const own = ["at", "charging", "parking", "roads", "weather"];
+    expect(await readsOf([])).toEqual({ asked: ["getWeatherRisk", "listChargingOptions", "listParkingOptions", "listRoadConditions"], alone: own, bundled: [...own, "zone"], requests: ["listPlaceCards"] });
   });
   it("a new card brings the read it asks for, and no other", async () => {
-    const r = await readsOf([FERRIES]);
-    expect(r.asked).toEqual(["getWeatherRisk", "listParkingOptions", "listRoadConditions"]);
-    expect(r.alone).toEqual(["at", "parking", "roads", "weather"]);
-    expect(r.bundled).toEqual(["at", "parking", "roads", "weather", "zone"]);
+    const r = await readsOf([{ ...FERRIES, asks: ["stops"] }]);
+    expect(r.asked).toEqual(["getWeatherRisk", "listChargingOptions", "listParkingOptions", "listRoadConditions", "listStopBoards"]);
+    expect(r.alone).toEqual(["at", "charging", "parking", "roads", "stops", "weather"]);
+    expect(r.bundled).toEqual(["at", "charging", "parking", "roads", "stops", "weather", "zone"]);
+  });
+  it("a read that is never absent does not compile without both its ways; one that may be, does", () => {
+    // @ts-expect-error the roads are always read: a row that asks nothing is none
+    const none: ReadSources["roads"] = {};
+    // @ts-expect-error nor is one that only the bundle answers
+    const half: ReadSources["roads"] = { bundled: () => null };
+    const absent: ReadSources["speedTown"] = {};
+    expect([none, half, absent]).toHaveLength(3);
   });
   it("the page's cards: every read, the neighbouring towns only of a place that has an id", async () => {
     const own = ["at", "bays", "charging", "lorry", "nearby", "parking", "roads", "speed", "stops", "weather"];
@@ -216,5 +246,18 @@ describe("what is read is what the registered cards ask for", () => {
     expect(place.alone).toEqual([...own, "neighbours"].sort());
     expect(place.bundled).toContain("neighbours");
     expect(place.asked).toContain("listNeighbouringPlaces");
+  });
+});
+
+describe("the modules a card is built from", () => {
+  it.each([
+    ["rules", () => import("../src/features/place/rules.js")],
+    ["reads", () => import("../src/features/place/reads.js")],
+    ["lorry-read", () => import("../src/features/place/lorry-read.js")],
+    ["speed-read", () => import("../src/features/place/speed-read.js")],
+    ["lib/place-asks", () => import("../src/lib/place-asks.js")],
+  ] as const)("%s loads as the first module, whatever imports it in a circle", async (_name, load) => {
+    vi.resetModules();
+    await expect(load()).resolves.toBeTypeOf("object");
   });
 });
