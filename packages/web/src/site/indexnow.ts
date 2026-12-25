@@ -13,6 +13,7 @@
  */
 import { stagingOf } from "../lib/staging.js";
 import { SETTINGS } from "../lib/settings.js";
+import { processEnv, type Env } from "../lib/process-env.js";
 
 /** IndexNow's own key rule: 8 to 128 characters of a-z, A-Z, 0-9 and `-`. */
 const INDEXNOW_KEY_RE = /^[A-Za-z0-9-]{8,128}$/;
@@ -21,7 +22,7 @@ const INDEXNOW_KEY_RE = /^[A-Za-z0-9-]{8,128}$/;
  * The configured key, or undefined when it is unset or not a valid IndexNow key — and always undefined on the
  * staging site (#1235, `lib/staging.ts`), so no submission for viafrei.de can be verified from it.
  */
-export function indexNowKey(env: Readonly<Record<string, string | undefined>> = process.env): string | undefined {
+export function indexNowKey(env: Env = processEnv()): string | undefined {
   if (stagingOf(env)) return undefined;
   const key = (env["INDEXNOW_KEY"] ?? "").trim();
   return INDEXNOW_KEY_RE.test(key) ? key : undefined;
@@ -35,7 +36,7 @@ const KEY_HEADERS = { "Content-Type": "text/plain; charset=utf-8", "Cache-Contro
  * 404 page, as for every other unmatched path (a body-less 404 Response is
  * passed through by the adapter as an empty 404, measured).
  */
-export function keyFileResponse(name: string | undefined, env: Readonly<Record<string, string | undefined>> = process.env): Response | null {
+export function keyFileResponse(name: string | undefined, env: Env = processEnv()): Response | null {
   const key = indexNowKey(env);
   if (key === undefined || name !== key) return null;
   return new Response(key, { status: 200, headers: KEY_HEADERS });

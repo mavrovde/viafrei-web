@@ -53,6 +53,7 @@ import { withRefreshHooks } from "./card-hooks.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { gemeindeOfPoint } from "../blocks/place-fuel.js";
 import { placeCardFramesHtml, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads, type PointGemeinde } from "../blocks/place-cards.js";
+import { processEnv } from "./process-env.js";
 
 /** The fragment's path on this origin. */
 export const PLACE_CARDS_LATER_PATH = "/fragment/place-cards";
@@ -90,7 +91,7 @@ const POINT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
  * signing key (`WEB_FRAGMENT_KEY`; the server does not start so, `requireFragmentKeys`) no query could be signed and
  * the fragment would refuse every frame, so the document reads its cards itself.
  */
-export const cardsLater = (): boolean => readSetting("placeCardsLater", process.env) === 1 && currentAgentClass() !== "search" && fragmentKeys() !== undefined;
+export const cardsLater = (): boolean => readSetting("placeCardsLater", processEnv()) === 1 && currentAgentClass() !== "search" && fragmentKeys() !== undefined;
 
 /** The signatures' scope: this fragment's, so no other fragment's signature opens it. */
 const SIGNED_SCOPE = "place-cards";

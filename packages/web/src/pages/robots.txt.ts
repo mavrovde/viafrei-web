@@ -10,9 +10,10 @@
 import type { APIRoute } from "astro";
 import { TEXT_HEADERS, robotsTxt } from "../site/discovery.js";
 import { STAGING_ROBOTS_TXT, stagingOf } from "../lib/staging.js";
+import { processEnv, type Env } from "../lib/process-env.js";
 
 /** #1235: the staging site (`VF_STAGING`, dev.viafrei.de) disallows every path to every crawler. */
-export function robotsBody(env: Readonly<Record<string, string | undefined>> = process.env): string {
+export function robotsBody(env: Env = processEnv()): string {
   return stagingOf(env) ? STAGING_ROBOTS_TXT : robotsTxt();
 }
 

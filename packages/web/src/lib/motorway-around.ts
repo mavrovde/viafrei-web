@@ -38,6 +38,7 @@ import { filterCardsOf } from "./motorway-filter.js";
 import { SETTINGS } from "./settings.js";
 import { AROUND_FRAGMENT_PATH, askSigned, keyAskOf, PLACE_KEY_SCOPE } from "./fragment-ask.js";
 import { logLine } from "./log.js";
+import { processEnv, type Env } from "./process-env.js";
 
 /** The radius chips (km) and the default, pinned by test/motorway-around.test.ts. */
 export const AROUND_CHIPS_KM = [5, 10, 25, 50, 100] as const;
@@ -53,7 +54,7 @@ const HOWS = new Set(["browser", "ip", "manual", "saved"]);
  * position bar and `/fragment/motorway-around` answers 404 — the page is exactly as before. `VF_MOTORWAY_AROUND=1`
  * turns it on (the e2e server sets it; production's `.env` does not until that ruling).
  */
-export function motorwayAroundOn(env: Readonly<Record<string, string | undefined>> = process.env): boolean {
+export function motorwayAroundOn(env: Env = processEnv()): boolean {
   return env["VF_MOTORWAY_AROUND"] === "1";
 }
 

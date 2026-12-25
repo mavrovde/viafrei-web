@@ -88,6 +88,7 @@ import { apiRequestNow, LIMITER_COLD, LIMITER_PROBLEM, LIMITER_STALE, noteApiMos
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 import { answeredCards } from "./place-cards.js";
 import { readBegins, type ReadMark } from "../lib/page-timing.js";
+import { processEnv, type Env } from "../lib/process-env.js";
 
 /** How long a copy is served without asking (`freshMs`), and how old the last good copy may be when the API fails. */
 export type CacheRule = {
@@ -412,13 +413,13 @@ let bodiesOpen = 0;
 /** The bodies being read outside a permit, now (tests, and the bound's own proof). */
 export const apiBodiesOpen = (): number => bodiesOpen;
 
-export function maxInFlightOf(env: Readonly<Record<string, string | undefined>>): number {
+export function maxInFlightOf(env: Env): number {
   return readSetting("apiMaxInFlight", env);
 }
 
 let siteLimiter: ApiLimiter | null = null;
 /** The one limiter of the site's key, for the life of the process: the site's, the search's and the sitemaps' caches. */
-export function siteApiLimiter(env: Readonly<Record<string, string | undefined>> = process.env): ApiLimiter {
+export function siteApiLimiter(env: Env = processEnv()): ApiLimiter {
   siteLimiter ??= createApiLimiter(maxInFlightOf(env));
   return siteLimiter;
 }
@@ -601,7 +602,7 @@ export type TellDeadline = { readonly param: string; readonly minMs: number; rea
 export type ApiCacheOptions = {
   readonly baseUrl: string;
   readonly fetchImpl?: ApiFetch;
-  readonly env?: Readonly<Record<string, string | undefined>>;
+  readonly env?: Env;
   /** An explicit budget, bytes: it may only lower the one derived from the heap limit (`apiCacheBudgetBytes`). */
   readonly budgetBytes?: number;
   /** The old space the budget is derived from (default: this process's, `OLD_SPACE_BYTES`). */
@@ -820,7 +821,7 @@ function anyOf(a: AbortSignal | undefined, b: AbortSignal | undefined): AbortSig
 
 export function createApiCache(o: ApiCacheOptions): ApiCache {
   const fetchImpl: ApiFetch = o.fetchImpl ?? ((url, init) => fetch(url, init));
-  const env = o.env ?? process.env;
+  const env = o.env ?? processEnv();
   const now = o.now ?? Date.now;
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const oldSpaceBytes = o.oldSpaceBytes ?? OLD_SPACE_BYTES;

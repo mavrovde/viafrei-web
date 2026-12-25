@@ -21,6 +21,7 @@
  * typo that silently left a staging host indexable is the failure this switch
  * exists to prevent.
  */
+import { processEnv, type Env } from "./process-env.js";
 
 const STAGING_ENV = "VF_STAGING";
 
@@ -33,7 +34,7 @@ const ON = new Set(["1", "true", "yes"]);
 const OFF = new Set(["", "0", "false", "no"]);
 
 /** Whether this process serves the staging site; throws on a value that is neither on nor off. */
-export function stagingOf(env: Readonly<Record<string, string | undefined>> = process.env): boolean {
+export function stagingOf(env: Env = processEnv()): boolean {
   const raw = (env[STAGING_ENV] ?? "").trim().toLowerCase();
   if (ON.has(raw)) return true;
   if (OFF.has(raw)) return false;

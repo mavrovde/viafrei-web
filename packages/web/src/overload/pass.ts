@@ -20,6 +20,7 @@
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { SETTINGS } from "../lib/settings.js";
+import type { Env } from "../lib/process-env.js";
 
 export const PASS_COOKIE = "__Host-vf_pass";
 const PASS_VERSION = "1";
@@ -104,7 +105,7 @@ export const PASS_KEY_HEX = /^[0-9a-fA-F]{64}$/;
  * host regenerates any value not of this shape (`the deploy`, `grep -Eqx '[0-9a-fA-F]{64}'`), so
  * the two rules are one: what the host keeps, the web accepts.
  */
-export function passKeyFrom(env: Readonly<Record<string, string | undefined>>): Buffer | undefined {
+export function passKeyFrom(env: Env): Buffer | undefined {
   const raw = (env[PASS_KEY_ENV] ?? "").trim();
   if (raw === "") return undefined;
   if (!PASS_KEY_HEX.test(raw)) throw new Error(`${PASS_KEY_ENV} must be exactly 64 hex characters (the host generates them)`);

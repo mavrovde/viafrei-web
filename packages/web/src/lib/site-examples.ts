@@ -16,6 +16,7 @@ import { outsideRequests } from "./outside-requests.js";
 import { readMcpUrl, SETTINGS } from "./settings.js";
 import { projectSiteExample, siteExampleRefusal, type SiteExampleKey } from "./site-examples-project.js";
 import type { AskEntry } from "./ask.js";
+import { processEnv } from "./process-env.js";
 
 export const EXAMPLES_INTERVAL_MS = SETTINGS.examplesIntervalMs;
 export const EXAMPLES_FIRST_DELAY_MS = SETTINGS.examplesFirstDelayMs;
@@ -60,7 +61,7 @@ let started = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 const defaultDeps = (): ExamplesDeps => {
-  const url = readMcpUrl((globalThis as { process?: { env?: Readonly<Record<string, string | undefined>> } }).process?.env ?? {});
+  const url = readMcpUrl(processEnv());
   return { connect: () => connectMcp({ url, clientName: EXAMPLES_CLIENT_NAME, clientVersion: EXAMPLES_CLIENT_VERSION, timeoutMs: EXAMPLES_CALL_TIMEOUT_MS }), now: Date.now };
 };
 

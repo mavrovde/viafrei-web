@@ -3,6 +3,7 @@ import { stagingOf } from "./staging.js";
 import { fragmentKeysFrom } from "./fragment-token.js";
 import { API_MAX_IN_FLIGHT } from "../api/cache.js";
 import { readSettings, SETTING_SPECS, SETTINGS } from "./settings.js";
+import { processEnv, type Env } from "./process-env.js";
 
 /**
  * What this process is told, and nothing else (#375 A2): where viafrei-api is,
@@ -74,7 +75,7 @@ export const MIN_READ_TIMEOUT_MS = SETTINGS.limiterMinStartMs + 1;
 /** The API origin a site without `VIAFREI_API_URL` reads (a local stack's). */
 export const LOCAL_API_URL = "http://127.0.0.1:8080";
 
-export function readEnv(env: Readonly<Record<string, string | undefined>> = process.env): WebEnv {
+export function readEnv(env: Env = processEnv()): WebEnv {
   // every operational setting (`lib/settings.ts`), validated here at boot with its cross-checks; the deadlines below
   // take their floor and ceiling from the same reading
   const settings = readSettings(env);

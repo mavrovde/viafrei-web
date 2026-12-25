@@ -11,6 +11,7 @@
  * This module imports only the design leaf's idle timeouts (their defaults live there), so any module may read it.
  */
 import { HEADERS_TIMEOUT_MS, KEEP_ALIVE_TIMEOUT_MS, UPSTREAM_IDLE_MS } from "@viafrei/design/http-idle";
+import { processEnv, type Env } from "./process-env.js";
 
 type SettingKind = "int" | "frac";
 type SettingSpec = {
@@ -283,7 +284,6 @@ export const SETTING_SPECS = {
 
 export type SettingKey = keyof typeof SETTING_SPECS;
 export type Settings = { readonly [K in SettingKey]: number };
-type Env = Readonly<Record<string, string | undefined>>;
 
 function valueOf(spec: SettingSpec, raw: string | undefined): number {
   const v = (raw ?? "").trim();
@@ -408,4 +408,4 @@ export function readMcpUrl(env: Env): string {
 export const SETTING_DEFAULTS: Settings = Object.fromEntries((Object.keys(SETTING_SPECS) as SettingKey[]).map((k) => [k, SETTING_SPECS[k].def])) as Settings;
 
 /** This process's settings, read once from its environment (none in a browser: the defaults). */
-export const SETTINGS: Settings = readSettings((globalThis as { process?: { env?: Env } }).process?.env ?? {});
+export const SETTINGS: Settings = readSettings(processEnv());

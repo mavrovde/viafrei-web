@@ -20,6 +20,7 @@
 import { AUTOSTART_DISABLED_BY_CALLER } from "./no-autostart.js";
 import { options, startServer as startAdapterServer } from "@astrojs/node/server.js";
 import { withIdleTimeouts, type IdleTimeouts } from "@viafrei/design/http-idle";
+import { processEnv, type Env } from "../lib/process-env.js";
 
 /** The adapter's standalone server with the configured idle keep-alive; what `entry.mjs` runs at start. */
 export function startServer(timeouts?: IdleTimeouts): ReturnType<typeof startAdapterServer> {
@@ -33,7 +34,7 @@ export function startServer(timeouts?: IdleTimeouts): ReturnType<typeof startAda
  * them (`WEB_KEEP_ALIVE_TIMEOUT_MS`, `WEB_HEADERS_TIMEOUT_MS`), else the message on stderr, `exit(1)` and null.
  * Imported here, not at the top, so a value the settings module itself refuses at import is caught the same way.
  */
-export async function bootChecked(env: Readonly<Record<string, string | undefined>>, exit: (code: number) => void = (c) => process.exit(c)): Promise<IdleTimeouts | null> {
+export async function bootChecked(env: Env, exit: (code: number) => void = (c) => process.exit(c)): Promise<IdleTimeouts | null> {
   try {
     const [{ readEnv }, { readSettings }, { requireFragmentKeys }] = await Promise.all([import("../lib/env.js"), import("../lib/settings.js"), import("../lib/fragment-token.js")]);
     readEnv(env);
@@ -51,7 +52,7 @@ export async function bootChecked(env: Readonly<Record<string, string | undefine
 // `options` is the adapter's virtual config module, which carries no type: read its one field as what it is.
 // The adapter's own rule: start in standalone mode unless the caller disabled the autostart.
 if ((options as { readonly mode?: unknown }).mode === "standalone" && !AUTOSTART_DISABLED_BY_CALLER) {
-  const timeouts = await bootChecked(process.env);
+  const timeouts = await bootChecked(processEnv());
   if (timeouts !== null) startServer(timeouts);
 }
 

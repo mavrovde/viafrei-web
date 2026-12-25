@@ -20,6 +20,7 @@
 import { readFileSync } from "node:fs";
 import { getHeapStatistics } from "node:v8";
 import { SETTINGS } from "./settings.js";
+import { processEnv } from "./process-env.js";
 
 const MiB = 1024 * 1024;
 /** V8's young generation is three semi-spaces; without the flag, the default this Node's V8 sizes (measured: 32 MiB). */
@@ -99,7 +100,7 @@ export function checkPodMemory(heapBytes: number | null, limitBytes: number | nu
 /** This process's heap limit, bytes, read once at load. */
 export const HEAP_LIMIT_BYTES: number = getHeapStatistics().heap_size_limit;
 /** This process's old space, bytes, read once at load: what the stores' budgets are shares of. */
-export const OLD_SPACE_BYTES: number = oldSpaceOf(HEAP_LIMIT_BYTES, process.execArgv, process.env["NODE_OPTIONS"]);
+export const OLD_SPACE_BYTES: number = oldSpaceOf(HEAP_LIMIT_BYTES, process.execArgv, processEnv()["NODE_OPTIONS"]);
 
 /**
  * Each heap store's share of the old space (budgets on the production flags' 96 MiB in brackets; the held sets they
@@ -139,7 +140,7 @@ export function checkShelfHeadroom(shelfBytes: number, shares: Readonly<Record<s
 }
 checkShelfHeadroom(SETTINGS.apiCacheStaleShelfBytes, HEAP_SHARES, OLD_SPACE_BYTES);
 checkPodMemory(
-  explicitHeapBytesOf(process.execArgv, process.env["NODE_OPTIONS"]),
+  explicitHeapBytesOf(process.execArgv, processEnv()["NODE_OPTIONS"]),
   containerMemoryLimitOf((path) => {
     try {
       return readFileSync(path, "utf8");

@@ -23,6 +23,7 @@ import type { RefreshTarget } from "../lib/fuel-refresh.js";
 import { readDeadline } from "../lib/read-deadline.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
+import { processEnv, type Env } from "../lib/process-env.js";
 
 export { readDeadline };
 
@@ -83,7 +84,7 @@ export const apiLangOf = (lang: Lang): ApiLang => (lang === "de" ? "de" : "en");
 export type ApiClientOptions = {
   readonly baseUrl: string;
   readonly fetchImpl?: ApiFetch;
-  readonly env?: Readonly<Record<string, string | undefined>>;
+  readonly env?: Env;
 };
 
 type ApiClient = {
@@ -92,7 +93,7 @@ type ApiClient = {
 };
 
 /** The request headers of one read: JSON, and the key when there is one. */
-export function apiHeaders(env: Readonly<Record<string, string | undefined>>): Record<string, string> {
+export function apiHeaders(env: Env): Record<string, string> {
   const h: Record<string, string> = { accept: "application/json" };
   const key = (env[API_KEY_ENV] ?? "").trim();
   if (key !== "") h["authorization"] = `Bearer ${key}`;
@@ -104,7 +105,7 @@ export function apiHeaders(env: Readonly<Record<string, string | undefined>>): R
  * site's own key, as the main app asks it since its 2.6.60 (`POST /v1/refreshes`). Undefined unless both are set (a
  * laptop): the card then answers from held prices. Server side only; the key goes into that POST's header and nowhere else.
  */
-export function refreshTarget(apiUrl: string | undefined, env: Readonly<Record<string, string | undefined>> = process.env): RefreshTarget | undefined {
+export function refreshTarget(apiUrl: string | undefined, env: Env = processEnv()): RefreshTarget | undefined {
   const key = (env[API_KEY_ENV] ?? "").trim();
   return apiUrl === undefined || key === "" ? undefined : { url: apiUrl, key };
 }
@@ -138,7 +139,7 @@ export function apiUrlOf<P extends ApiGetPath>(baseUrl: string, path: P, params:
 
 export function createApiClient(o: ApiClientOptions): ApiClient {
   const fetchImpl: ApiFetch = o.fetchImpl ?? ((url, init) => fetch(url, init));
-  const env = o.env ?? process.env;
+  const env = o.env ?? processEnv();
   return {
     get: async <T, P extends ApiGetPath = ApiGetPath>(path: P, params?: ApiParams<P>, opt?: { readonly timeoutMs?: number; readonly lang?: ApiLang }): Promise<ApiEnvelope<T> | null> => {
       const timeoutMs = Math.min(opt?.timeoutMs ?? API_MAX_TIMEOUT_MS, API_MAX_TIMEOUT_MS);

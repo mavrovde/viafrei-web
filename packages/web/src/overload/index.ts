@@ -9,6 +9,7 @@ import type { OverloadDeps } from "./challenge.js";
 import { createPassBook, passKeyFrom } from "./pass.js";
 import { createPressure } from "./pressure.js";
 import { createClientTrip } from "./trip.js";
+import { processEnv } from "../lib/process-env.js";
 
 let deps: OverloadDeps | undefined;
 
@@ -19,7 +20,7 @@ function pressureOf(env: { readonly apiUrl: string }) {
 
 /** The pass book's key: the replicas' shared one when the host set it (#1205). */
 function passBookDeps(): { key?: Buffer } {
-  const key = passKeyFrom(process.env);
+  const key = passKeyFrom(processEnv());
   return key === undefined ? {} : { key };
 }
 

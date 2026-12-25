@@ -72,7 +72,7 @@ describe("X-Robots-Tag", () => {
   });
   it("the middleware applies it to EVERY answer it passes, only when the switch is on, read once at load", () => {
     const mw = read("src/middleware.ts");
-    expect(mw).toMatch(/const STAGING = \(\(\): boolean => \{\s*try \{\s*return stagingOf\(process\.env\);/u);
+    expect(mw).toMatch(/const STAGING = \(\(\): boolean => \{\s*try \{\s*return stagingOf\(processEnv\(\)\);/u);
     expect(mw).toMatch(/catch \(err\) \{\s*logLine\(60, \{ kind: "config_refused", key: "staging" \}[^;]*;\s*process\.exit\(78\);/u);
     expect(mw).toContain("const response = await handle(context, next);");
     expect(mw).toContain("return STAGING ? withStagingRobots(response) : response;");
@@ -92,7 +92,7 @@ describe("analytics", () => {
   });
   it("the middleware gives no render a tag or a Clarity id on staging", () => {
     const mw = read("src/middleware.ts");
-    expect(mw).toContain('const googleTag = STAGING || process.env["GOOGLE_TAG"] === "" ? undefined : process.env["GOOGLE_TAG"];');
+    expect(mw).toContain('const googleTag = STAGING || processEnv()["GOOGLE_TAG"] === "" ? undefined : processEnv()["GOOGLE_TAG"];');
     expect(mw).toContain("const CLARITY = STAGING ? undefined : CLARITY_ID;");
     expect(mw).not.toMatch(/locals\.clarityId = CLARITY_ID/u);
   });

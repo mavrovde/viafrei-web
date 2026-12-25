@@ -51,6 +51,7 @@ import { motorwayPath } from "./motorways.js";
 import { placePath } from "./places.js";
 import { LCL_CREDIT } from "./lcl-credit.js";
 import { STADA_CREDIT, ZHV_CREDIT, type DatasetCredit } from "./stada-credit.js";
+import { processEnv, type Env } from "../lib/process-env.js";
 
 /**
  * A source's credit as the graph carries it (#1107): a `CreativeWork` — what schema.org's `isBasedOn` expects — and
@@ -100,7 +101,7 @@ const SITE_ID = `${SITE_ORIGIN}/#website`;
 const APP_ID = `${SITE_ORIGIN}/#mcp-server`;
 
 /** The version the host reports, without a leading `v`; undefined when the host reports none. */
-export function deployedVersion(env: Readonly<Record<string, string | undefined>> = process.env): string | undefined {
+export function deployedVersion(env: Env = processEnv()): string | undefined {
   const v = (env["APP_VERSION"] ?? "").trim().replace(/^v/, "");
   return /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(v) ? v : undefined;
 }
