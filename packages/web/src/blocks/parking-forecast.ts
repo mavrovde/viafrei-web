@@ -7,8 +7,9 @@ import { esc } from "@viafrei/design";
 import { dateTimeFormat } from "../lib/intl-formats.js";
 import type { Lang } from "../site/pages.js";
 import type { BlockRead } from "./common.js";
-import { credits, dayOf, isObj, objs, str, wordOf, type Obj } from "./context-block.js";
+import { credits, dayOf, wordOf, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { isObj, objs, str } from "../shared/json.js";
 
 type Band = { readonly from: number; readonly to: number; readonly cls: string };
 const DAY_MIN = 1440;

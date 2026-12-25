@@ -16,6 +16,7 @@ import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
 import { apiLangFor } from "../api/client.js";
 import { noteUsed } from "../site/source-used.js";
+import { isObj } from "../shared/json.js";
 
 export const NOW_PATH = "/v1/germany/now";
 
@@ -201,7 +202,6 @@ export type GermanyNow = {
   readonly meta: NowMeta;
 };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStrings = (v: unknown): v is readonly string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 
 function isSeen(v: unknown): v is NowSeen {

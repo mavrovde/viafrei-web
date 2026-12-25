@@ -69,6 +69,7 @@ import { pathsOf } from "./live-map.js";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 import type { ExitVerdict } from "../lib/sitemap-api.js";
 import { showsOriginal } from "../i18n/original.js";
+import { anyText, arr, isObj } from "../shared/json.js";
 
 /** The around block's words the road page shares (the no-course note). */
 const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, { readonly noCourse: string; readonly stale: string }>>;
@@ -122,8 +123,6 @@ type MotorwayApiAnswer =
   | { readonly kind: "unavailable" }
   | { readonly kind: "not-found" };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const LAMP_WORD = { red: "red", amber: "yellow", green: "green" } as const;
 const LAMP_CARD = { red: "attention", amber: "info", green: "clear" } as const;
@@ -580,8 +579,7 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
   return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length + related.length, freshHtml(lang, r, now), head + pagedRows(lang, items, '<ul class="pcard__list motorway__list mwc__list">', CARD_FIRST) + rel, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>` });
 }
 
-const textOrNull = (v: unknown): string | null => (typeof v === "string" ? v : null);
-const junctionName = (j: unknown): string | null => (isObj(j) ? textOrNull(j["name"]) : null);
+const junctionName = (j: unknown): string | null => (isObj(j) ? anyText(j["name"]) : null);
 
 /**
  * The warnings of `listMotorwayWeatherWarnings` (`data.warnings[]`: each the warning as getWeatherRisk states one, the
@@ -597,7 +595,7 @@ export function warningsOf(data: unknown): readonly Warning[] | null {
     const s = isObj(x["stretch"]) ? x["stretch"] : null;
     const from = s === null ? null : junctionName(s["from"]);
     const to = s === null ? null : junctionName(s["to"]);
-    return [{ hazard: w["hazard"], event: w["event"] ?? w["headline"], english: englishOf(w), headline: w["headline"], description: textOrNull(w["description"]), level: w["level"], until: textOrNull(v["until"]), stretch: from === null || to === null ? null : { from: { name: from }, to: { name: to } } }];
+    return [{ hazard: w["hazard"], event: w["event"] ?? w["headline"], english: englishOf(w), headline: w["headline"], description: anyText(w["description"]), level: w["level"], until: anyText(v["until"]), stretch: from === null || to === null ? null : { from: { name: from }, to: { name: to } } }];
   });
 }
 
@@ -662,7 +660,7 @@ export function roadWeatherCard(lang: Lang, r: BlockRead | null, now: Date): str
   });
   if (rows.length === 0) return "";
   const num = (v: number): string => numberFormat(lang, { maximumFractionDigits: 1 }).format(v).replace(/^-/, "−");
-  const run = instant(textOrNull(d["runAt"]) ?? rows[0]?.h.runAt);
+  const run = instant(anyText(d["runAt"]) ?? rows[0]?.h.runAt);
   const stale = d["stale"] === true ? `${esc(c.stale)} ` : "";
   const note = run === null ? "" : `<p class="motorway__note">${stale}${esc(fill(c.head, { t: berlinWhen(lang, run, now) }))}</p>`;
   const items = rows.map(({ s, h, next }, i) => {

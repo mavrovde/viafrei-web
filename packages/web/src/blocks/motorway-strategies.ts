@@ -21,6 +21,7 @@ import { registerAttribution } from "./motorway-first.js";
 import { sourceFreshHtml } from "./motorway-card.js";
 import { creditsFor } from "./motorway-layers.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isObj, objs, str } from "../shared/json.js";
 
 /** The publishers' names, as they name themselves on every page. */
 const PUBLISHERS = { autobahn: "Autobahn GmbH", ni: "Niedersächsische Landesbehörde für Straßenbau und Verkehr" } as const;
@@ -75,18 +76,15 @@ type Strategy = {
 type Strategies = { readonly rows: readonly Strategy[]; readonly old: readonly { readonly family: StrategyFamily; readonly checked: Date }[] };
 export const NO_STRATEGIES: Strategies = { rows: [], old: [] };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 /** The strategy source whose rows are located through the BASt location code list, which is then credited beside it. */
 const TMC_LOCATED: StrategyFamily = "routing_bab";
 
 /** The strategies of an answer's two lists; one past its stated end at `at` (a kept answer's) is no longer in force, one of a source not current is not shown. */
 export function strategiesOf(rows: unknown, notCurrent: unknown, at: Date, staleAreStrategies = true): Strategies {
-  const stale = arr(notCurrent);
+  const stale = objs(notCurrent);
   const isOld = (f: StrategyFamily): boolean => stale.some((x) => x["sourceFamily"] === f);
-  const kept = arr(rows).flatMap((x): Strategy[] => {
+  const kept = objs(rows).flatMap((x): Strategy[] => {
     const road = str(x["road"]);
     const family = str(x["sourceFamily"]);
     const until = instant(x["until"]);
@@ -95,7 +93,7 @@ export function strategiesOf(rows: unknown, notCurrent: unknown, at: Date, stale
     return [{ road, family, detour: x["kind"] === "detour", via: str(x["via"]), words: str(x["words"]), title: str(x["title"]), titleEn: str(x["titleEnglish"]), wordsEn: str(x["wordsEnglish"]), places, until }];
   });
   // `listMotorwayPlans` names the plans' own sources beside the strategies': only a strategy source is said here, once
-  const strategic = new Set<string>([...STRATEGY_FAMILIES, ...arr(rows).flatMap((x) => str(x["sourceFamily"]) ?? []), ...(staleAreStrategies ? stale.flatMap((x) => str(x["sourceFamily"]) ?? []) : [])]);
+  const strategic = new Set<string>([...STRATEGY_FAMILIES, ...objs(rows).flatMap((x) => str(x["sourceFamily"]) ?? []), ...(staleAreStrategies ? stale.flatMap((x) => str(x["sourceFamily"]) ?? []) : [])]);
   const old = inOrder(strategic).flatMap((family) => {
     const checks = stale.filter((x) => x["sourceFamily"] === family).flatMap((x) => instant(x["lastChecked"])?.getTime() ?? []);
     return checks.length === 0 ? [] : [{ family, checked: new Date(Math.max(...checks)) }];
@@ -111,10 +109,10 @@ export function conditionStrategies(data: unknown, at: Date): Strategies {
 
 /** A place's: those of every motorway `listNearby` lists (`motorways[].plans`). */
 export function nearbyStrategies(motorways: unknown, at: Date): Strategies {
-  const plans = arr(motorways).flatMap((m) => (isObj(m["plans"]) ? [m["plans"]] : []));
+  const plans = objs(motorways).flatMap((m) => (isObj(m["plans"]) ? [m["plans"]] : []));
   return strategiesOf(
-    plans.flatMap((p) => arr(p["strategies"])),
-    plans.flatMap((p) => arr(p["sourcesNotRead"])),
+    plans.flatMap((p) => objs(p["strategies"])),
+    plans.flatMap((p) => objs(p["sourcesNotRead"])),
     at,
     // this list names the plans' own sources too, and nothing in it tells them from a strategy source
     false,

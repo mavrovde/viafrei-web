@@ -17,11 +17,11 @@ import { LOCATION_PATH } from "./charging-page.js";
 import { namesOsm, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import { distanceText, placePointOf } from "./place-fuel.js";
 import { STATION_NEAR_M, STATION_NEIGHBOURS } from "./station-page.js";
+import { isObj } from "../shared/json.js";
 
 /** The block's root, as the digest wrote it and the near script checks it. */
 export const STATION_NEAR_OPEN = '<section class="station-near" id="station-near" aria-labelledby="station-near-t">';
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** A key's point (`lat,lon`, 5 decimals): a point as it is, a Gemeinde by its key or its page's slug at its overview's point. */
 async function pointOf(cache: ApiCache, lang: Lang, at: string, timeoutMs: number): Promise<string | null | undefined> {

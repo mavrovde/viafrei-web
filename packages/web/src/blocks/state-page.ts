@@ -43,11 +43,8 @@ import { distanceText } from "./place-fuel.js";
 import { AFFECTED_PATH, stationChips, stationTopRows } from "./station-top.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { showsOriginal } from "../i18n/original.js";
+import { arr, isObj, num, str } from "../shared/json.js";
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 
 /** The main app's figures: the jams and alerts a Land page lists, the towns its rail section names and the fewest trips one needs. */
 export const STATE_LIMITS = { long: 5, longAgeH: 24, situations: 100, jams: 5, alerts: 5, railCities: 5, railMinTrips: 20, topRoadworks: 5, topWarnings: 2, gemeindeKm: 20, week: 5, weekDays: 7, stations: 5, affected: 50 } as const;

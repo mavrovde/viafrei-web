@@ -44,6 +44,7 @@ import { SETTINGS } from "../lib/settings.js";
 import { noteLocationAsked } from "../lib/page-timing.js";
 import type { PlaceCardReads } from "./place-cards.js";
 import { pricesLine, pricesOf, type Prices } from "./charging-prices.js";
+import { arr, isObj, num, str } from "../shared/json.js";
 
 export const CHARGING_SITE_PATH = "/v1/charging-options/{chargingId}" as const;
 export const CHARGING_NEAR_PATH = "/v1/charging-options" as const;
@@ -86,10 +87,6 @@ const HEADING_MAX = 34;
 /** The most live-status dots a block draws; more points are said as "+n". */
 export const CHARGING_DOTS_MAX = 12;
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 const noTranslate = (s: string): string => `<span translate="no">${esc(s)}</span>`;
 const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
 

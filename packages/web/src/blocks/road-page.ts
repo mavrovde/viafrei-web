@@ -29,6 +29,7 @@ import { apiLangOf } from "../api/client.js";
 import { metaOf } from "../home/germany-now.js";
 import { LIVE_MAP_READ_MS, ROAD_LIVE_MAP_ID, liveFrameOf, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isObj, num, str } from "../shared/json.js";
 
 const ROAD_SITUATIONS_PATH = "/v1/roads/{road}/situations" as const;
 /** Rows a road page reads, newest first (the main app's page bound). */
@@ -73,9 +74,6 @@ type RoadPageModel = {
   readonly counts: { readonly closures: number; readonly works: number; readonly other: number };
 };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const date = (v: unknown): Date | null => {
   if (typeof v !== "string") return null;
   const t = Date.parse(v);

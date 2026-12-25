@@ -42,6 +42,7 @@ import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-na
 import { facilityName } from "./motorway-around.js";
 import { contextSources, OVERVIEW_LABELS_MAX, OVERVIEW_MIN_POPULATION, renderContext, type MapTown } from "./map-context.js";
 import { showsOriginal } from "../i18n/original.js";
+import { arr, isObj, nonBlank, objOf } from "../shared/json.js";
 
 /** A junction of the road, as `listMotorways` states it. */
 export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
@@ -55,7 +56,6 @@ const svgName = (n: string): string => `<tspan translate="no">${esc(n)}</tspan>`
 /** A junction named in the SVG's words, as {@link junctionNameHtml} names it, its name a `tspan`. */
 const svgJunction = (lang: Lang, n: string): string => junctionNameHtml(lang, n).replace(/<span translate="no">/gu, '<tspan translate="no">').replace(/<\/span>/gu, "</tspan>");
 const r1 = (n: number): string => String(Math.round(n * 10) / 10);
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** A template with HTML slots: the template escaped, the slots put in as given. */
 function fillHtml(template: string, slots: Readonly<Record<string, string>>, vars: Readonly<Record<string, string | number>> = {}): string {
@@ -167,9 +167,6 @@ export function warnedPath(chains: readonly (readonly FramePoint[])[], warnings:
 /** A point mark of a service layer: its frame point, the row it links to, the link's name and its publisher's family. */
 type PointMark = { readonly p: { readonly x: number; readonly y: number }; readonly anchor: string; readonly label: string; readonly family: string; readonly amen?: string | null };
 
-const objOf = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
-const listOf = (v: unknown): readonly unknown[] => (Array.isArray(v) ? (v as unknown[]) : []);
-const textOf = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
 function latLonOf(v: unknown): { readonly lat: number; readonly lon: number } | null {
   const o = objOf(v);
   const lat = o?.["lat"];
@@ -183,30 +180,30 @@ function pointMarks(lang: Lang, i: RoadMapInput): { readonly parking: PointMark[
   const named = (kind: string, n: string | null): string => (n === null ? esc(kind) : `${esc(kind)} · ${svgName(n)}`);
   // a road-weather station named after its junction ("AK Regensburg") says the junction type in the page's words (#449)
   const weatherName = (n: string | null): string => (n === null ? esc(c.weather) : `${esc(c.weather)} · ${svgJunction(lang, n)}`);
-  const parking = listOf(i.parking?.data).flatMap((v, k) => {
+  const parking = arr(i.parking?.data).flatMap((v, k) => {
     const o = objOf(v);
     const at = latLonOf(o?.["location"]);
     // a site whose reading is given only after the terms are accepted is never marked (today's `neverMarked`), nor a
     // share-alike database's site (M11: those stand in their own block beside the list, never on the map)
     if (o === null || at === null || o["termsRequired"] === true) return [];
-    const family = textOf(o["sourceFamily"]) ?? "";
+    const family = nonBlank(o["sourceFamily"]) ?? "";
     if (i.parking?.meta.attribution.some((a) => a.family === family && a.shareAlike === true) === true) return [];
-    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-pk${String(k)}`, label: named(c.parking, facilityName(lang, textOf(o["name"]))), family, amen: amenityLabel(lang, o["amenities"]) }];
+    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-pk${String(k)}`, label: named(c.parking, facilityName(lang, nonBlank(o["name"]))), family, amen: amenityLabel(lang, o["amenities"]) }];
   });
-  const charging = listOf(objOf(i.charging?.data)?.["sites"]).flatMap((v, k) => {
+  const charging = arr(objOf(i.charging?.data)?.["sites"]).flatMap((v, k) => {
     const o = objOf(v);
     const at = latLonOf(o?.["location"]);
-    const family = textOf(o?.["sourceFamily"]);
-    if (o === null || at === null || textOf(o["siteId"]) === null || family === null) return [];
-    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-ch${String(k)}`, label: named(c.charging, textOf(o["name"]) ?? textOf(o["operator"])), family }];
+    const family = nonBlank(o?.["sourceFamily"]);
+    if (o === null || at === null || nonBlank(o["siteId"]) === null || family === null) return [];
+    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-ch${String(k)}`, label: named(c.charging, nonBlank(o["name"]) ?? nonBlank(o["operator"])), family }];
   });
   const rw = objOf(i.roadWeather?.data);
   // the card's own rows: a station with its next hour, in its order (`mw-rw<i>`)
-  const stations = rw === null || rw["available"] === false ? [] : listOf(rw["stations"]).filter((v) => listOf(objOf(v)?.["hours"]).length > 0);
+  const stations = rw === null || rw["available"] === false ? [] : arr(rw["stations"]).filter((v) => arr(objOf(v)?.["hours"]).length > 0);
   const weather = stations.flatMap((v, k) => {
     const o = objOf(v);
     const at = latLonOf(o?.["location"]);
-    return o === null || at === null ? [] : [{ p: frameOf(at.lat, at.lon), anchor: `mw-rw${String(k)}`, label: weatherName(textOf(o["name"])), family: "" }];
+    return o === null || at === null ? [] : [{ p: frameOf(at.lat, at.lon), anchor: `mw-rw${String(k)}`, label: weatherName(nonBlank(o["name"])), family: "" }];
   });
   return { parking, charging, weather };
 }
@@ -266,10 +263,10 @@ function networkOf(lines: BlockRead, road: string): ReadonlyMap<string, readonly
  * the read failed or holds no feature collection.
  */
 export function townsOf(r: BlockRead | null | undefined): readonly MapTown[] {
-  const features = listOf(objOf(r?.data)?.["features"]);
+  const features = arr(objOf(r?.data)?.["features"]);
   return features.flatMap((f, i): MapTown[] => {
     const g = objOf(objOf(f)?.["geometry"]);
-    const c = listOf(g?.["coordinates"]);
+    const c = arr(g?.["coordinates"]);
     const name = objOf(objOf(f)?.["properties"])?.["name"];
     if (typeof name !== "string" || name.trim() === "" || typeof c[0] !== "number" || typeof c[1] !== "number") return [];
     return [{ name: name.trim(), ...frameOf(c[1], c[0]), pop: OVERVIEW_MIN_POPULATION + features.length - i }];

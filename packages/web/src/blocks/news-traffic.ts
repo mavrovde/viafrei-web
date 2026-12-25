@@ -37,6 +37,7 @@ import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from 
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangFor } from "../api/client.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isObj, num, str } from "../shared/json.js";
 
 const ROADS_PATH = "/v1/states/{state}/road-conditions" as const;
 /** A closure is "long" from one day of planned duration (the main app's `ANNOUNCE_MIN_S`). */
@@ -60,9 +61,6 @@ const NATIONAL_FAMILIES: ReadonlySet<string> = new Set(["autobahn", "roadworks_b
 const PRECEDENCE: Readonly<Record<string, number>> = { autobahn: 0, nms_events: 1, roadworks_bast: 2 };
 const precedenceOf = (family: string): number => PRECEDENCE[family] ?? 9;
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const time = (v: unknown): Date | null => {
   const t = typeof v === "string" ? Date.parse(v) : Number.NaN;
   return Number.isNaN(t) ? null : new Date(t);

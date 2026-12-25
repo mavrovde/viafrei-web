@@ -38,6 +38,7 @@ import { placeCardsArea, readPlaceCardsBundle } from "./place-cards.js";
 import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";
 import type { ObjectArea } from "../lib/object-area.js";
 import { addressText, distanceText, gemeindeOf, priceText, rulingLinesOf } from "./place-fuel.js";
+import { isObj, num, str } from "../shared/json.js";
 
 /** The pump's rows (the main app's `FUEL_GRADE_ORDER`, as the place card's columns). */
 const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
@@ -48,9 +49,6 @@ const FUEL_STATION_API_PATH = "/v1/fuel-options/{fuelId}" as const;
 /** The prices slot's root class (the main app's `renderFuelPrices`). */
 const FUEL_PRICES_ROOT = "fuel-station";
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const noTranslate = (s: string): string => `<span translate="no">${esc(s)}</span>`;
 const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
 

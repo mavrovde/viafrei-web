@@ -9,12 +9,11 @@ import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { count, isObj } from "../shared/json.js";
 
 /** The state at the road's counting sites, as viafrei-api states it (`MotorwayData.motorway.measured`). */
 export type Measured = { readonly sites: number; readonly standstill: number; readonly slow: number; readonly heavy: number; readonly free: number; readonly laneSites: number; readonly at: Date; readonly near: readonly string[] };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const count = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : null);
 
 /** The reading of a conditions answer's data; null for none, one without its time, or one missing a count. */
 export function measuredOf(data: unknown): Measured | null {

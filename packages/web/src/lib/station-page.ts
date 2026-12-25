@@ -30,6 +30,7 @@ import { keyNotFound } from "../api/pending-operations.js";
 import { noteLocationAsked } from "./page-timing.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { apiLangFor } from "../api/client.js";
+import { isObj } from "../shared/json.js";
 
 type StationPageAnswer =
   | { readonly kind: "unavailable" }
@@ -272,10 +273,9 @@ export async function resolveStationStop(lang: Lang, raw: string, key: string, a
     readBlock(api.cache, lang, "/v1/stations/{stationId}/departures", { stationId: a.slug, limit: 1 }, t),
   ]);
   if (stops === null) return { kind: "unavailable" };
-  const st = board !== null && isRecord(board.data) && isRecord(board.data["station"]) ? board.data["station"]["stopCode"] : null;
+  const st = board !== null && isObj(board.data) && isObj(board.data["station"]) ? board.data["station"]["stopCode"] : null;
   const view = stopViewHtml(lang, { slug: a.slug, name: h.name, family: typeof st === "string" ? st : null }, stops, key, api.now?.() ?? new Date());
   if (view === null) return { kind: OLD_STOP_KEY.test(key) ? "gone" : "missing" };
   return { kind: "page", slug: a.slug, html: view.html, path: stationStopPath(lang, a.slug, key), back: `${stationPath(lang, a.slug)}#pcard-station-nearby`, stop: view.stop, station: h.name, town: h.city };
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

@@ -37,14 +37,11 @@ import { facilityName } from "./motorway-around.js";
 import { chargingGapHtml } from "./motorway-charging-gap.js";
 import type { RoadJunction } from "./motorway-first.js";
 import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingViewOf, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
+import { arr, isObj, nonBlank, num } from "../shared/json.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
 type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const pointOf = (v: unknown): { readonly lat: number; readonly lon: number } | null => (isObj(v) && num(v["lat"]) !== null && num(v["lon"]) !== null ? { lat: v["lat"] as number, lon: v["lon"] as number } : null);
 
@@ -147,8 +144,8 @@ type Near = { readonly kind: AmenityKey; readonly name: string; readonly metres:
 function nearOf(v: unknown): readonly Near[] {
   return arr(v).flatMap((x) => {
     if (!isObj(x)) return [];
-    const kind = str(x["kind"]);
-    const name = str(x["name"]);
+    const kind = nonBlank(x["kind"]);
+    const name = nonBlank(x["name"]);
     const metres = num(x["distanceM"]);
     if (kind === null || !NEARBY_OSM.includes(kind as AmenityKey) || name === null || name.trim() === "" || metres === null) return [];
     const at = pointOf(x["location"]);
@@ -280,7 +277,7 @@ function readingHtml(lang: Lang, occ: unknown, now: Date): { readonly html: stri
   const state = occ["state"];
   const words = readingWords(p, state, free, total);
   if (words === "") return { html: "", free: false };
-  const at = str(occ["observedAt"]);
+  const at = nonBlank(occ["observedAt"]);
   const stand = at === null ? "" : ` (${fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, new Date(at), now) })})`;
   return { html: esc(words + stand), free: free !== null && free > 0 && state !== "closed" && state !== "full" };
 }
@@ -288,9 +285,9 @@ function readingHtml(lang: Lang, occ: unknown, now: Date): { readonly html: stri
 /** One operator's site: its kind, name, spaces and reading, the junction, its map link and its amenities. */
 function parkingRow(lang: Lang, x: Record<string, unknown>, index: number, js: readonly LayerJunction[], now: Date): string {
   const p = BLOCKS_COPY[lang].place.parking;
-  const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
+  const kind = p.kind[PARKING_KIND[nonBlank(x["kind"]) ?? ""] ?? "other"];
   // the site's own name (#449): on a translated page its German kind word goes ("Rastplatz X" → "X"), the kind says it
-  const name = facilityName(lang, str(x["name"]));
+  const name = facilityName(lang, nonBlank(x["name"]));
   const occ = shownOccupancy(x);
   const total = occ === null ? null : num(occ["total"]);
   const reading = readingHtml(lang, occ, now);
@@ -305,8 +302,8 @@ function parkingRow(lang: Lang, x: Record<string, unknown>, index: number, js: r
 
 /** One of OpenStreetMap's car parks: its name, its address, the junction, the distance, its map link. */
 function osmParkingRow(lang: Lang, o: Record<string, unknown>): string {
-  const own = facilityName(lang, str(o["name"]));
-  const street = [str(o["street"]), str(o["houseNumber"])].filter((t): t is string => t !== null).join(" ");
+  const own = facilityName(lang, nonBlank(o["name"]));
+  const street = [nonBlank(o["street"]), nonBlank(o["houseNumber"])].filter((t): t is string => t !== null).join(" ");
   const j = isObj(o["junction"]) ? (o["junction"] as unknown as LayerJunction) : null;
   const at = pointOf(o["location"]);
   const metres = num(o["distanceM"]);
@@ -343,12 +340,12 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
   // every site is listed (prod 2026-12-15: a whole road's card stopped at 50 and sent the rest to a stretch): the card
   // pager folds the rows past its first, in road order around the person on a radius's render (`youReadsOf`)
   const listed = all;
-  const ordered = ([0, 1, 2] as const).flatMap((g) => listed.filter((x) => groupOf(str(x["kind"]), str(x["name"])) === g));
+  const ordered = ([0, 1, 2] as const).flatMap((g) => listed.filter((x) => groupOf(nonBlank(x["kind"]), nonBlank(x["name"])) === g));
   const rows = ordered.map((x) => parkingRow(lang, x, rowsAll.indexOf(x), js, now));
   const alongOf = you === null ? null : new Map(keptOf(you, "parking", ordered.map(rowRef("id"))).map((k) => [k.i, k.d] as const));
-  const autohof = ordered.some((x) => groupOf(str(x["kind"]), str(x["name"])) === 0) ? `<p class="motorway__note">${esc(c.parking.autohofNote)}</p>` : "";
+  const autohof = ordered.some((x) => groupOf(nonBlank(x["kind"]), nonBlank(x["name"])) === 0) ? `<p class="motorway__note">${esc(c.parking.autohofNote)}</p>` : "";
   const credits = ordered.length === 0 ? "" : creditsFor(lang, parking, creditedFamilies(parking, ordered));
-  const gate = sidRoadGateHtml(lang, road, ordered.filter((x) => x["termsRequired"] === true).flatMap((x) => str(x["id"]) ?? []));
+  const gate = sidRoadGateHtml(lang, road, ordered.filter((x) => x["termsRequired"] === true).flatMap((x) => nonBlank(x["id"]) ?? []));
   // D7 (O3, O4): the OpenStreetMap line and the § 4.6 offer when a listed site names something OpenStreetMap maps near it
   const nearCredit = ordered.some((x) => nearOf(x["nearbyAmenities"]).length > 0) ? creditsFor(lang, parking, OSM_FAMILIES) : "";
   const nearsrc = nearCredit === "" ? "" : `<div class="pcard__nearsrc">${nearCredit}${offerHtml(lang)}</div>`;
@@ -375,7 +372,7 @@ const SHARE_ALIKE_NAMES = { trucklounge: { db: "Trucklounge Ecopark", lic: "ODbL
 
 /** A row's share-alike database, when its family is one and the read credits that family as share-alike. */
 function shareAlikeOf(r: BlockRead, x: Record<string, unknown>): string | null {
-  const fam = str(x["sourceFamily"]) ?? "";
+  const fam = nonBlank(x["sourceFamily"]) ?? "";
   return r.meta.attribution.some((a) => a.family === fam && a.shareAlike === true) ? (SHARE_ALIKE_DB[fam] ?? fam) : null;
 }
 /** The share-alike databases the rows come from: the two with words of their own first, then the others by their id. */
@@ -402,8 +399,8 @@ function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: string, rows: readonl
   const sa = c.mw.parking.sa;
   const p = c.place.parking;
   const items = rows.map((x) => {
-    const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
-    const name = facilityName(lang, str(x["name"]));
+    const kind = p.kind[PARKING_KIND[nonBlank(x["kind"]) ?? ""] ?? "other"];
+    const name = facilityName(lang, nonBlank(x["name"]));
     const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
     const total = occ === null ? null : num(occ["total"]);
     const truck = num(x["capacityTruck"]);
@@ -424,7 +421,7 @@ function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: string, rows: readonl
       ? `<p class="tile__licence">${fill(esc(sa.offer), { ...names, link })}</p>`
       : `<p class="tile__licence" lang="${lang}">${fill(esc(c.place.sa.adapter), names)} <a href="${esc(ADAPTER_LICENCE.url)}" rel="license noopener noreferrer">${esc(ADAPTER_LICENCE.name)}</a></p>`;
   // Trucklounge's readings are a feed of their own, with its own ODbL line; P+R NRW's rows never carry a reading
-  const families = db === "nrw_pr" ? new Set(rows.map((x) => str(x["sourceFamily"]) ?? "")) : creditedFamilies(r, rows);
+  const families = db === "nrw_pr" ? new Set(rows.map((x) => nonBlank(x["sourceFamily"]) ?? "")) : creditedFamilies(r, rows);
   return `<div class="pcard__osm pcard__sa pcard__sa--${cls}"><p class="pcard__note"><strong>${fill(esc(head), names)}</strong></p>${pagedRows(lang, items, '<ul class="pcard__list">', CARD_FIRST)}${creditsFor(lang, r, families)}${licence}</div>`;
 }
 
@@ -434,7 +431,7 @@ const OSM_FAMILIES: ReadonlySet<string> = new Set(["osm"]);
 /** A row's id (by the read's own key) and point, as `keptOf` reads them. */
 const rowRef =
   (key: string) =>
-  (x: Record<string, unknown>): { readonly id: string | null; readonly at: { readonly lat: number; readonly lon: number } | null } => ({ id: str(x[key]), at: pointOf(x["location"]) ?? null });
+  (x: Record<string, unknown>): { readonly id: string | null; readonly at: { readonly lat: number; readonly lon: number } | null } => ({ id: nonBlank(x[key]), at: pointOf(x["location"]) ?? null });
 
 /**
  * A render for a radius (`PageYou`): the parking and charging reads keep exactly the rows the around answer lists, by
@@ -481,9 +478,9 @@ export function truckSpaceOf(parking: BlockRead | null, js: readonly LayerJuncti
   const rows = parking.data.filter(isObj).flatMap((x) => {
     const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
     const free = occ === null ? null : num(occ["free"]);
-    const at = occ === null ? null : str(occ["observedAt"]);
-    if (groupOf(str(x["kind"]), str(x["name"])) === 2 || free === null || free <= 0 || at === null || occ?.["state"] === "closed" || x["termsRequired"] === true) return [];
-    return [{ name: str(x["name"]), junction: nearestJunction(js, pointOf(x["location"])), free, at: new Date(at), x }];
+    const at = occ === null ? null : nonBlank(occ["observedAt"]);
+    if (groupOf(nonBlank(x["kind"]), nonBlank(x["name"])) === 2 || free === null || free <= 0 || at === null || occ?.["state"] === "closed" || x["termsRequired"] === true) return [];
+    return [{ name: nonBlank(x["name"]), junction: nearestJunction(js, pointOf(x["location"])), free, at: new Date(at), x }];
   });
   const best = [...rows].sort((a, b) => b.free - a.free)[0];
   if (best === undefined) return null;
@@ -497,31 +494,31 @@ export function truckSpaceOf(parking: BlockRead | null, js: readonly LayerJuncti
 
 /** A site of `listMotorwayCharging` as the shared charging block reads one: its points by the answer's own tally. */
 function chargingSiteOf(v: Record<string, unknown>): Site | null {
-  const id = str(v["siteId"]);
-  const family = str(v["sourceFamily"]);
+  const id = nonBlank(v["siteId"]);
+  const family = nonBlank(v["sourceFamily"]);
   if (id === null || family === null) return null;
   const a = isObj(v["address"]) ? v["address"] : {};
   const at = pointOf(v["location"]);
   const st = isObj(v["status"]) ? v["status"] : null;
   const total = num(v["points"]) ?? num(st?.["total"]) ?? 0;
   const maxKw = num(v["maxPowerKw"]);
-  const seen = str(st?.["observedAt"]);
+  const seen = nonBlank(st?.["observedAt"]);
   const when = seen === null ? null : new Date(seen);
   const counts: readonly [PointState, number][] = st === null ? [] : [["available", num(st["free"]) ?? 0], ["occupied", num(st["occupied"]) ?? 0], ["out_of_order", num(st["outOfOrder"]) ?? 0], ["stale", num(st["stale"]) ?? 0]];
   const published: Point[] = counts.flatMap(([state, n]) => Array.from({ length: n }, (): Point => ({ state, at: when, maxKw, plugs: [], published: true, prices: null })));
   const rest: Point[] = Array.from({ length: Math.max(0, total - published.length) }, (): Point => ({ state: "unknown", at: null, maxKw, plugs: [], published: st !== null, prices: null }));
-  const last = str(v["lastPublishedAt"]);
+  const last = nonBlank(v["lastPublishedAt"]);
   return {
     id,
     slug: null,
-    name: str(v["name"]),
-    operator: str(v["operator"]),
+    name: nonBlank(v["name"]),
+    operator: nonBlank(v["operator"]),
     lat: at?.lat ?? null,
     lon: at?.lon ?? null,
-    street: str(a["street"]),
-    number: str(a["number"]),
-    postcode: str(a["postcode"]),
-    city: str(a["city"]),
+    street: nonBlank(a["street"]),
+    number: nonBlank(a["number"]),
+    postcode: nonBlank(a["postcode"]),
+    city: nonBlank(a["city"]),
     points: [...published, ...rest],
     family,
     bay: null,
@@ -550,7 +547,7 @@ export type MotorwayChargingBar = { readonly filter: ChargingFilter; readonly ci
 function barRowOf(x: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
   const st = isObj(x["status"]) ? x["status"] : null;
   const total = num(x["points"]) ?? num(st?.["total"]) ?? 0;
-  const observedAt = str(st?.["observedAt"]);
+  const observedAt = nonBlank(st?.["observedAt"]);
   const stale = st?.["stale"] === true;
   const states: string[] = st === null ? [] : [
     ...Array<string>(num(st["free"]) ?? 0).fill(stale ? "stale" : "available"),
@@ -611,9 +608,9 @@ export function fastChargingOf(r: BlockRead | null): { readonly n: number; reado
     .filter((x) => (num(x["maxPowerKw"]) ?? 0) >= FAST_KW);
   const first = [...fast].sort((a, b) => (num(b["maxPowerKw"]) ?? 0) - (num(a["maxPowerKw"]) ?? 0))[0];
   if (first === undefined) return null;
-  const address = isObj(first["address"]) ? [str(first["address"]["street"]), str(first["address"]["city"])].filter((t) => t !== null).join(", ") : "";
-  const label = str(first["name"]) ?? str(first["operator"]) ?? address;
-  return { n: fast.length, label, junction: isObj(first["junction"]) ? (first["junction"] as unknown as LayerJunction) : null, maxKw: num(first["maxPowerKw"]) ?? 0, families: new Set(fast.flatMap((x) => str(x["sourceFamily"]) ?? [])) };
+  const address = isObj(first["address"]) ? [nonBlank(first["address"]["street"]), nonBlank(first["address"]["city"])].filter((t) => t !== null).join(", ") : "";
+  const label = nonBlank(first["name"]) ?? nonBlank(first["operator"]) ?? address;
+  return { n: fast.length, label, junction: isObj(first["junction"]) ? (first["junction"] as unknown as LayerJunction) : null, maxKw: num(first["maxPowerKw"]) ?? 0, families: new Set(fast.flatMap((x) => nonBlank(x["sourceFamily"]) ?? [])) };
 }
 
 // ---------------------------------------------------------------------------
@@ -623,13 +620,13 @@ export function fastChargingOf(r: BlockRead | null): { readonly n: number; reado
 /** One row as the place card says it (kind, place, what it checks, the limits), then the junction's name. */
 function speedRow(lang: Lang, x: Record<string, unknown>, page: string | null = null): string {
   const s = BLOCKS_COPY[lang].place.speed;
-  const kind = str(x["kind"]);
-  const enforces = str(x["enforces"]);
-  const where = str(x["locationLabel"]) ?? str(x["street"]);
+  const kind = nonBlank(x["kind"]);
+  const enforces = nonBlank(x["enforces"]);
+  const where = nonBlank(x["locationLabel"]) ?? nonBlank(x["street"]);
   const limit = num(x["limitKmh"]);
   const lorry = num(x["lorryLimitKmh"]);
   const at = pointOf(x["location"]);
-  const j = isObj(x["junction"]) ? str(x["junction"]["name"]) : null;
+  const j = isObj(x["junction"]) ? nonBlank(x["junction"]["name"]) : null;
   const parts = [
     kind !== null && kind in s.kinds ? `<strong>${esc(s.kinds[kind as keyof typeof s.kinds])}</strong>` : "",
     where === null ? esc(s.unnamed) : nameHtml(where),
@@ -645,7 +642,7 @@ function speedRow(lang: Lang, x: Record<string, unknown>, page: string | null = 
 /** Each source's data date (today's `standText`), once per date the rows state. */
 function datesHtml(lang: Lang, rows: readonly Record<string, unknown>[]): string {
   // code-unit order, as a bare sort() orders: ISO dates in the order they are read
-  const dates = [...new Set(rows.map((x) => str(x["dataAsOf"])).filter((d): d is string => d !== null))].sort((a, b) => Number(a > b) - Number(a < b));
+  const dates = [...new Set(rows.map((x) => nonBlank(x["dataAsOf"])).filter((d): d is string => d !== null))].sort((a, b) => Number(a > b) - Number(a < b));
   return dates.map((d) => `<p class="pcard__note">${esc(fill(BLOCKS_COPY[lang].mw.panels.dataDate, { d: berlinWhen(lang, new Date(d.slice(0, 10) + "T12:00:00Z"), new Date(0)) }))}</p>`).join("");
 }
 
@@ -661,7 +658,7 @@ export function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const more = Math.max(0, (num(r.data["officialTotal"]) ?? listed.length) - listed.length);
   // every OpenStreetMap row the card counts is listed (prod 2026-12-15: A3 counted 30, listed 20), the long list folded
   const osmRows = osmAll;
-  const fam = (rows: readonly Record<string, unknown>[]): Set<string> => new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
+  const fam = (rows: readonly Record<string, unknown>[]): Set<string> => new Set(rows.map((x) => nonBlank(x["sourceFamily"]) ?? ""));
   // review of #200: the page asks every location the API gives (`MOTORWAY_SPEED_ROWS`, its most); a corridor holding more
   // says so in words (the source's batch, the rest not listed), never a bare "+N"
   const plus = (n: number, given: number): string => (n > 0 ? `<p class="pcard__note">${esc(fill(c.mw.panels.speedMore, { n, m: given }))}</p>` : "");

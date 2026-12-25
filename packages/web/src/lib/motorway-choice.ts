@@ -10,6 +10,7 @@
  * the two differences (north/south by latitude, east/west by longitude); "neg" its opposite.
  */
 import { junctionSlugs, exitSlug, readStretch, stretchSlug, towardsSlug } from "../site/slug.js";
+import { isObj, num } from "../shared/json.js";
 
 /** One junction of the API's register, in the road's order (`MotorwayExit`). */
 export type ChoiceJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number; readonly km: number | null; readonly order: number };
@@ -27,8 +28,6 @@ export type MotorwayChoice = {
   readonly query: { readonly from_exit?: string; readonly to_exit?: string; readonly direction?: Compass };
 };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 /** The junction's name as the exit pages slug it (`junctionSlug`): the AS/AK/AD prefix left out. */
 const bare = (name: string): string => name.replace(/^(?:AS|AK|AD|AD\.|AK\.)\s+/u, "");
 

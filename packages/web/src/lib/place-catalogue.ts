@@ -9,6 +9,7 @@ import type { ApiCache } from "../api/cache.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, CATALOGUE_PATH, SITEMAP_API_TIMEOUT_MS, nextCursorOf, sitemapApiCache } from "./sitemap-api.js";
 import { withDeadline } from "./fill.js";
 import { SETTINGS } from "./settings.js";
+import { isObj } from "../shared/json.js";
 
 /** One place page of the catalogue: its slug, its name and its Gemeinde key. */
 export type PlaceIndexEntry = { readonly slug: string; readonly name: string; readonly ags: string | null };
@@ -16,7 +17,6 @@ export type PlaceIndexEntry = { readonly slug: string; readonly name: string; re
 /** The list asks every Gemeinde, not the sitemap's largest (the proposed `min_population=0`). */
 const PLACE_INDEX_MIN_POPULATION = 0;
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 function entriesOf(d: unknown): { readonly total: number; readonly rows: readonly PlaceIndexEntry[] } | null {
   if (!isObj(d) || d["kind"] !== "places" || !Array.isArray(d["items"]) || typeof d["total"] !== "number") return null;

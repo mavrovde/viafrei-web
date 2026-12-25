@@ -33,9 +33,8 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { frameOf } from "./state-map.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangOf } from "../api/client.js";
+import { isNum, isObj } from "../shared/json.js";
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const n1 = (n: number): string => String(Math.round(n * 10) / 10);
 
 /** The simplification tolerance, km in the asset's frame (the main app's `OVERVIEW_TOLERANCE_KM`). */
@@ -61,7 +60,7 @@ const LIVE_MAP_CROP_PAD = 0.1;
  * a side, with the margin, in the asset's aspect; never wider than Germany. Null with no point.
  */
 export function liveFrameOf(points: readonly { readonly lat: number; readonly lon: number }[]): MapFrame | null {
-  const ps = points.filter((p) => fin(p.lat) && fin(p.lon)).map((p) => frameOf(p.lat, p.lon));
+  const ps = points.filter((p) => isNum(p.lat) && isNum(p.lon)).map((p) => frameOf(p.lat, p.lon));
   if (ps.length === 0) return null;
   const x0 = Math.min(...ps.map((p) => p.x));
   const x1 = Math.max(...ps.map((p) => p.x));
@@ -123,7 +122,7 @@ export function simplify(pts: readonly Pt[], tol: number): Pt[] {
 /** One chain of `[lon, lat]` positions as a path in the asset's frame; "" when fewer than two whole-km points remain. */
 function chainPath(coords: unknown): string {
   if (!Array.isArray(coords)) return "";
-  const full = coords.flatMap((c) => (Array.isArray(c) && fin(c[0]) && fin(c[1]) ? [frameOf(c[1], c[0])] : []));
+  const full = coords.flatMap((c) => (Array.isArray(c) && isNum(c[0]) && isNum(c[1]) ? [frameOf(c[1], c[0])] : []));
   const q = simplify(full, MAP_TOLERANCE_KM).map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }));
   const dedup = q.filter((p, i) => i === 0 || p.x !== q[i - 1]!.x || p.y !== q[i - 1]!.y);
   return dedup.length < 2 ? "" : `M${dedup.map((p) => `${String(p.x)} ${String(p.y)}`).join("L")}`;
@@ -163,7 +162,7 @@ const STATES: readonly string[] = ["free", "roadworks", "jam", "closure"];
 function countsOf(v: unknown): Counts | null {
   if (!isObj(v)) return null;
   const { closures, jams, warnings, roadworks } = v;
-  return fin(closures) && fin(jams) && fin(warnings) && fin(roadworks) ? { closures, jams, warnings, roadworks } : null;
+  return isNum(closures) && isNum(jams) && isNum(warnings) && isNum(roadworks) ? { closures, jams, warnings, roadworks } : null;
 }
 
 /** The main app's `motorwayCountsText`: "2 Sperrungen · 1 Stau · 4 Baustellen", warnings only when there are some. */
@@ -199,7 +198,7 @@ export function roadsOnMap(lang: Lang, drawn: Iterable<string>, states: unknown)
 /** The past full hours of today the states answer offers, as the overlay carries them: `[hour, "HH:00"]`. */
 export function hoursOf(states: unknown): [number, string][] {
   const hs = isObj(states) && Array.isArray(states["hours"]) ? states["hours"] : [];
-  return hs.flatMap((h) => (isObj(h) && fin(h["hour"]) && Number.isInteger(h["hour"]) && h["hour"] >= 0 && h["hour"] <= 23 ? [[h["hour"], `${String(h["hour"]).padStart(2, "0")}:00`] as [number, string]] : []));
+  return hs.flatMap((h) => (isObj(h) && isNum(h["hour"]) && Number.isInteger(h["hour"]) && h["hour"] >= 0 && h["hour"] <= 23 ? [[h["hour"], `${String(h["hour"]).padStart(2, "0")}:00`] as [number, string]] : []));
 }
 
 /** A frame of a cropped map, in the asset's units. */
@@ -423,7 +422,7 @@ export function kreiseOnMap(lang: Lang, data: unknown): [string, number, string]
       const ags = f["id"];
       const level = f["properties"]["level"];
       const name = KREIS_NAMES.get(ags);
-      if (!fin(level) || level < 1 || name === undefined) return [];
+      if (!isNum(level) || level < 1 || name === undefined) return [];
       const ev = (Array.isArray(f["properties"]["events"]) ? f["properties"]["events"] : []).filter((e): e is string => typeof e === "string" && e !== "");
       return [[ags, Math.min(4, Math.floor(level)), `${name} · ${warnLevelText(lang, level)}${ev.length > 0 ? ` · ${ev.join(", ")}` : ""}`]];
     })
@@ -464,7 +463,7 @@ export function stationsOf(data: unknown): Station[] {
     if (!isObj(f) || !isObj(f["geometry"]) || !isObj(f["properties"])) return [];
     const c = f["geometry"]["coordinates"];
     const { slug, name } = f["properties"];
-    if (f["geometry"]["type"] !== "Point" || !Array.isArray(c) || !fin(c[0]) || !fin(c[1]) || typeof slug !== "string" || !/^[a-z0-9-]+$/u.test(slug) || typeof name !== "string") return [];
+    if (f["geometry"]["type"] !== "Point" || !Array.isArray(c) || !isNum(c[0]) || !isNum(c[1]) || typeof slug !== "string" || !/^[a-z0-9-]+$/u.test(slug) || typeof name !== "string") return [];
     return [{ slug, name, lat: c[1], lon: c[0] }];
   });
 }

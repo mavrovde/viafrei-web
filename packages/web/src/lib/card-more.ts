@@ -34,6 +34,7 @@ import { EXIT_SEGMENT } from "./motorway.js";
 import { codeUnitOrder } from "./text-scan.js";
 import { SETTINGS } from "./settings.js";
 import { budgetLeft } from "./page-budget.js";
+import { isObj } from "../shared/json.js";
 
 /** The public route. */
 const CARD_MORE_ROUTE = "/fragment/more";
@@ -165,7 +166,6 @@ export async function openDeparturesSteps(html: string, open: string | null | un
   return out;
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const plannedOf = (x: Readonly<Record<string, unknown>>): string | null => (typeof x["plannedAt"] === "string" && AFTER.test(x["plannedAt"]) ? x["plannedAt"] : null);
 
 /**

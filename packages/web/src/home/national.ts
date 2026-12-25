@@ -23,6 +23,7 @@ import type { Lang } from "../site/pages.js";
 import { metaOf, newestOf, UNSEEN, type NowFact, type NowFacts, type NowLifts, type NowMeta, type NowSeen, type NowSourceCount, type NowTiles, type Part } from "./germany-now.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangOf } from "../api/client.js";
+import { isNum, isObj } from "../shared/json.js";
 
 export const NATIONAL_PATH = "/v1/germany";
 /** How often the digest rendered these tiles (its tile cadence); the API's answer does not name one. */
@@ -40,13 +41,11 @@ export type National = {
 };
 export type NationalRead = { readonly national: National; readonly heldMs: number };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const str = (v: unknown): v is string => typeof v === "string";
 const rows = <T>(v: unknown, ok: (x: Record<string, unknown>) => boolean): readonly T[] => (Array.isArray(v) ? (v.filter((x) => isObj(x) && ok(x)) as T[]) : []);
 
 function freshnessOf(meta: Record<string, unknown>): ReadonlyMap<string, NowSeen> {
-  const list = rows<Freshness>(meta["freshness"], (x) => str(x["family"]) && num(x["staleAfterS"]) && typeof x["stale"] === "boolean");
+  const list = rows<Freshness>(meta["freshness"], (x) => str(x["family"]) && isNum(x["staleAfterS"]) && typeof x["stale"] === "boolean");
   return new Map(list.map((f) => [f.family, { at: f.dataAsOf, ageS: f.ageS, staleAfterS: f.staleAfterS, stale: f.stale }]));
 }
 
@@ -71,21 +70,21 @@ export function asNational(envelope: unknown): National | null {
     );
   const lead = (list: readonly NowSourceCount[]): NowSourceCount | undefined => [...list].sort((a, b) => (b.units ?? b.sites) - (a.units ?? a.sites) || a.sourceFamily.localeCompare(b.sourceFamily, "en"))[0];
 
-  const charging = counts(rows<Charging>(d["charging"], (x) => num(x["sites"]) && num(x["chargePoints"]) && str(x["sourceFamily"]) && x["register"] !== true).map((c) => ({ sourceFamily: c.sourceFamily, sites: c.sites, units: c.chargePoints })));
-  const parking = rows<Count>(d["parking"], (x) => str(x["key"]) && num(x["count"]) && str(x["sourceFamily"]));
+  const charging = counts(rows<Charging>(d["charging"], (x) => isNum(x["sites"]) && isNum(x["chargePoints"]) && str(x["sourceFamily"]) && x["register"] !== true).map((c) => ({ sourceFamily: c.sourceFamily, sites: c.sites, units: c.chargePoints })));
+  const parking = rows<Count>(d["parking"], (x) => str(x["key"]) && isNum(x["count"]) && str(x["sourceFamily"]));
   /** One row per source over the given kinds: its sites, and its spaces when every row of it states them. */
   const parkingOf = (kinds: (k: string) => boolean): readonly NowSourceCount[] => {
     const by = new Map<string, { sites: number; units: number | null }>();
     for (const r of parking.filter((x) => kinds(x.key))) {
       const was = by.get(r.sourceFamily) ?? { sites: 0, units: 0 };
-      by.set(r.sourceFamily, { sites: was.sites + r.count, units: was.units === null || !num(r.spaces) ? null : was.units + r.spaces });
+      by.set(r.sourceFamily, { sites: was.sites + r.count, units: was.units === null || !isNum(r.spaces) ? null : was.units + r.spaces });
     }
     return counts([...by].map(([sourceFamily, v]) => ({ sourceFamily, ...v })));
   };
   const lorry = parkingOf((k) => k === "truck_parking");
   const carparks = parkingOf((k) => k !== "truck_parking");
 
-  const allFacilities = rows<Facility>(d["facilities"], (x) => str(x["kind"]) && str(x["state"]) && num(x["count"]) && num(x["stations"]) && str(x["sourceFamily"]));
+  const allFacilities = rows<Facility>(d["facilities"], (x) => str(x["kind"]) && str(x["state"]) && isNum(x["count"]) && isNum(x["stations"]) && str(x["sourceFamily"]));
   const bySource = new Map<string, number>();
   for (const f of allFacilities) bySource.set(f.sourceFamily, (bySource.get(f.sourceFamily) ?? 0) + f.count);
   const liftSource = [...bySource].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en"))[0]?.[0];
@@ -105,7 +104,7 @@ export function asNational(envelope: unknown): National | null {
   const fact = (e: NowSourceCount | undefined, figure: number | null): Part<NowFact> =>
     e === undefined || figure === null ? part<NowFact>([], UNSEEN, null) : part<NowFact>([e.sourceFamily], e.seen, { figure, ags: null, sourceFamily: e.sourceFamily });
   const lorryLead = lead(lorry.filter((e) => e.units !== null));
-  const onMotorways = rows<Count>(d["situations"], (x) => str(x["sourceFamily"]) && num(x["onMotorways"]));
+  const onMotorways = rows<Count>(d["situations"], (x) => str(x["sourceFamily"]) && isNum(x["onMotorways"]));
   const motorwayFamilies = [...new Set(onMotorways.filter((s) => (s.onMotorways ?? 0) > 0).map((s) => s.sourceFamily))];
   const motorwayTotal = onMotorways.reduce((n, s) => n + (s.onMotorways ?? 0), 0);
 
@@ -143,7 +142,7 @@ export function asMotorwayReports(envelope: unknown): { readonly roads: Part<Now
   if (!isObj(envelope) || !isObj(envelope["meta"])) return null;
   const meta = metaOf(envelope["meta"]);
   if (meta === null) return null;
-  const list = rows<{ readonly situations: number; readonly sourceFamily: string }>(envelope["data"], (x) => num(x["situations"]) && str(x["sourceFamily"]));
+  const list = rows<{ readonly situations: number; readonly sourceFamily: string }>(envelope["data"], (x) => isNum(x["situations"]) && str(x["sourceFamily"]));
   const seenOf = ((m) => (family: string): NowSeen => m.get(family) ?? UNSEEN)(freshnessOf(envelope["meta"]));
   const families = [...new Set(list.map((m) => m.sourceFamily))];
   const total = list.reduce((n, m) => n + m.situations, 0);

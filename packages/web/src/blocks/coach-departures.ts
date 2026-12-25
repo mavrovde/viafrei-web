@@ -11,10 +11,11 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, type BlockRead } from "./common.js";
-import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, isObj, joined, nameHtml, num, objs, radiusText, rowsHtml, str, whereHtml, type Obj } from "./context-block.js";
+import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, joined, nameHtml, radiusText, rowsHtml, whereHtml, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { sourceFreshHtml } from "./motorway-card.js";
 import { t } from "../i18n/index.js";
+import { isObj, num, objs, str } from "../shared/json.js";
 
 const ID = "pcard-coaches";
 /** A name with its hole filled by a name of the answer, which is no text to translate. */

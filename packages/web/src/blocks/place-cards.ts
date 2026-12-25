@@ -85,6 +85,7 @@ import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
 import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, readTownSpeed, townFold, type TownMoreAsk, townPartRows, townSizes, townSpeedRows, withTownRead } from "./speed-town.js";
 import { t } from "../i18n/index.js";
 import { showsOriginal } from "../i18n/original.js";
+import { arr, isObj, num, str } from "../shared/json.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
@@ -520,10 +521,6 @@ export function mergedRows(a: BlockRead | null, b: BlockRead | null): BlockRead 
 }
 
 type Row = Readonly<Record<string, unknown>>;
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 /** A row's map links (" · Karte" and the map-app slot) from its `location`; nothing when the answer gives the row no point. */
 const locationMap = (lang: Lang, v: unknown): string => (isObj(v) ? mapPart(lang, num(v["lat"]), num(v["lon"])) : "");

@@ -9,10 +9,9 @@ import type { Lang } from "../site/pages.js";
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY } from "./copy.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isObj, str } from "../shared/json.js";
 
 type Obj = Readonly<Record<string, unknown>>;
-const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 type Hazard = keyof (typeof BLOCKS_COPY)["de"]["hazards"];
 
 /** What the DWD's event names, German or English, speak of, the first that fits: "GEWITTER mit STURMBÖEN" is a thunderstorm, "GLATTEIS" is ice. */

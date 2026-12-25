@@ -34,6 +34,7 @@ import { PLACE_SITEMAP_MIN_POPULATION } from "../site/discovery.js";
 import { EXIT_SEGMENT, type ExitRegisterEntry } from "./motorway.js";
 import { codeUnitOrder } from "./text-scan.js";
 import { SETTINGS } from "./settings.js";
+import { isObj } from "../shared/json.js";
 
 /** The catalogue's kinds read whole through this cache; the parted kinds (charging, fuel, stops) are `sitemap-parts.ts`'s. */
 export type SitemapCatalogueKind = "places" | "exits" | "stations" | "roads" | "states";
@@ -71,7 +72,6 @@ export function sitemapApiCache(apiUrl: string): ApiCache {
 /** One record of the catalogue as the API states it. */
 export type CatalogueRow = { readonly slug: string; readonly lastModified: string | null };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 /** An instant the API states (RFC 3339 with its zone), or null; anything else is no instant. */
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
 const instantOf = (v: unknown): Date | null | undefined => {

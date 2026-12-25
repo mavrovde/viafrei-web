@@ -39,6 +39,7 @@ import { SETTINGS } from "./settings.js";
 import { AROUND_FRAGMENT_PATH, askSigned, keyAskOf, PLACE_KEY_SCOPE } from "./fragment-ask.js";
 import { logLine } from "./log.js";
 import { processEnv, type Env } from "./process-env.js";
+import { isObj } from "../shared/json.js";
 
 /** The radius chips (km) and the default, pinned by test/motorway-around.test.ts. */
 export const AROUND_CHIPS_KM = [5, 10, 25, 50, 100] as const;
@@ -100,7 +101,6 @@ const isStretch = (s: unknown): s is string => typeof s === "string" && s.length
 /** What an around read needs: the site's API cache and the read's deadline. */
 export type AroundReadOptions = { readonly api: ApiCache; readonly timeoutMs: number; readonly now?: () => Date };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /**
  * The block for one key, and the main block for the radius's stretch when `withMain`; null when the API did not answer

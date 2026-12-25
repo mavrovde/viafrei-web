@@ -15,9 +15,9 @@ import { esc } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
 import { berlinDayOf, blockReadOf, speedRowsOn, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { isObj } from "../shared/json.js";
 
 type Row = Readonly<Record<string, unknown>>;
-const isObj = (v: unknown): v is Row => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** The rows a place page asks of its town's list (`WEB_PLACE_SPEED_TOWN_ROWS`, the API's most). */
 export const PLACE_SPEED_TOWN_ROWS = SETTINGS.placeSpeedTownRows;

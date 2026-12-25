@@ -27,13 +27,10 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import { junctionNameHtml } from "./junction-name.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isObj, nonBlank, num, objs } from "../shared/json.js";
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 /** A row's text or number, or the word the card says where the answer leaves it out. */
-const strOr = (v: unknown, fallback: string): string => str(v) ?? fallback;
+const strOr = (v: unknown, fallback: string): string => nonBlank(v) ?? fallback;
 const numOr = (v: unknown, fallback: number): number => num(v) ?? fallback;
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 
@@ -58,7 +55,7 @@ const FIRST_CAMERA_LIST = "hh_verkehrskameras";
  * without their credit).
  */
 function cameraFamilies(r: BlockRead, items: readonly Record<string, unknown>[]): ReadonlySet<string> {
-  const named = items.flatMap((x) => str(x["sourceFamily"]) ?? []);
+  const named = items.flatMap((x) => nonBlank(x["sourceFamily"]) ?? []);
   if (named.length > 0) return new Set(named);
   const all = r.meta.attribution.map((a) => a.family);
   if (all.includes(FIRST_CAMERA_LIST)) return new Set([FIRST_CAMERA_LIST]);
@@ -70,9 +67,9 @@ function cameraFamilies(r: BlockRead, items: readonly Record<string, unknown>[])
 type AlongJunction = { readonly id: string; readonly name: string; readonly number: string | null; readonly state: string | null };
 const junctionOf = (v: unknown): AlongJunction | null => {
   if (!isObj(v)) return null;
-  const id = str(v["id"]);
-  const name = str(v["name"]);
-  return id === null || name === null ? null : { id, name, number: str(v["number"]), state: str(v["state"]) };
+  const id = nonBlank(v["id"]);
+  const name = nonBlank(v["name"]);
+  return id === null || name === null ? null : { id, name, number: nonBlank(v["number"]), state: nonBlank(v["state"]) };
 };
 const pointOf = (v: unknown): { readonly lat: number; readonly lon: number } | null => {
   if (!isObj(v)) return null;
@@ -177,8 +174,8 @@ function messageRow(lang: Lang, road: string, r: BlockRead, m: Record<string, un
   const copies = numOr(m["copies"], 1);
   const fold = copies > 1 ? `<span class="motorway__fold">${esc(plural(lang, c.fold, copies))}</span>` : "";
   const facts = [kind, delay, both, fold].filter((x) => x !== "").join(" · ");
-  const words = [...new Set([m["title"], m["place"], m["detail"]].map(str).filter((x): x is string => x !== null).map((x) => x.trim()))].join(" — ");
-  const author = str(m["authorFamily"]) ?? strOr(m["sourceFamily"], "");
+  const words = [...new Set([m["title"], m["place"], m["detail"]].map(nonBlank).filter((x): x is string => x !== null).map((x) => x.trim()))].join(" — ");
+  const author = nonBlank(m["authorFamily"]) ?? strOr(m["sourceFamily"], "");
   const authorName = sourceNames(r.meta.attribution, author)[0] ?? author;
   const translated = messageDetailHtml(lang, road, m, k);
   const wording = showsOriginal(lang) && words !== "" ? `<span class="pcard__sub">${fillHtml(c.wording, { source: nameHtml(authorName) })} <q lang="de">${esc(words)}</q></span>` : translated.line;
@@ -186,10 +183,10 @@ function messageRow(lang: Lang, road: string, r: BlockRead, m: Record<string, un
   // a family the answer credits no line to is named by its family, as today's `sourceTitle` falls back to the id
   const others = [...new Set(credited.filter((f) => f !== author && f !== m["sourceFamily"] && f !== "bast_lcl").flatMap((f) => { const t = sourceNames(r.meta.attribution, f); return t.length === 0 ? [f] : t; }))];
   const also = others.length === 0 ? "" : `<span class="pcard__sub">${fillHtml(c.alsoBy, { list: others.map(nameHtml).join(", ") })}</span>`;
-  const since = str(m["since"]);
+  const since = nonBlank(m["since"]);
   // the words of one phase of the works stand with that phase's time, then the whole works' as such
   const phased = phaseOf(m) !== null;
-  const time = phased ? whenText(lang, { validity: { from: since ?? "", until: str(m["until"]) }, wordsPhase: m["wordsPhase"] as Situation["wordsPhase"] ?? null }, now) : since === null ? "" : weekdayWhen(lang, new Date(since), now);
+  const time = phased ? whenText(lang, { validity: { from: since ?? "", until: nonBlank(m["until"]) }, wordsPhase: m["wordsPhase"] as Situation["wordsPhase"] ?? null }, now) : since === null ? "" : weekdayWhen(lang, new Date(since), now);
   const when = time === "" ? "" : `<span class="entry__l entry__when">${esc(time)}</span>`;
   const map = mapOf(lang, m["location"]).replace(/^ · /u, "");
   return (
@@ -213,9 +210,9 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
   const c = BLOCKS_COPY[lang].mw;
   const m = c.messages;
   const title = c.cards.kind.messages;
-  const sight = arr(p["policeSight"]);
+  const sight = objs(p["policeSight"]);
   if (failed(p)) return cardHtml(lang, "messages", title, null, freshHtml(lang, r, now), `<p class="motorway__error">${esc(m.error)}</p>${coverageHtml(lang, sight)}`);
-  const items = arr(p["items"]);
+  const items = objs(p["items"]);
   // every message is listed, the card pager folding the rows past its first (prod 2026-12-15: a card listed 40 and
   // only counted the rest)
   const listed = items;
@@ -226,7 +223,7 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
   const body = listed.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list">${listed.map((x, k) => messageRow(lang, road, r, x, k, now)).join("")}</ul>`;
   const credits = creditsFor(lang, r, familiesOf(listed, ["sourceFamily", "creditedFamilies"]));
   // the translation's note under the list when a row shows one (ours, automatic, the German binding, the models' credit)
-  const note = translatedNoteHtml(lang, listed.map((x) => ({ descriptionTranslation: str(x["detail"]) === null ? null : detailTranslationOf(x) })));
+  const note = translatedNoteHtml(lang, listed.map((x) => ({ descriptionTranslation: nonBlank(x["detail"]) === null ? null : detailTranslationOf(x) })));
   const translatedNote = note === null ? "" : `<p class="motorway__note">${note}</p>`;
   return cardHtml(lang, "messages", title, items.length, freshHtml(lang, r, now), body + german + translatedNote + told + cut + coverageHtml(lang, sight) + credits);
 }
@@ -241,13 +238,13 @@ export function bridgesCard(lang: Lang, r: BlockRead | null, now: Date): string 
   if (r === null || p === null || withheld(p) || failed(p)) return "";
   const c = BLOCKS_COPY[lang].mw;
   const b = c.bridges;
-  const items = arr(p["items"]);
+  const items = objs(p["items"]);
   const rows = items.map((x, k) => {
     // a bridge its publisher names nothing for (API 2.22, `nameBy`): the page's own word, never marked as a name
     const own = BLOCKS_COPY[lang].mw.roadWeather.segment.bridge;
     const named = x["nameBy"] === "viafrei" ? esc(own.charAt(0).toLocaleUpperCase(TAGS[lang]) + own.slice(1)) : nameHtml(strOr(x["name"], ""));
     const state = `<strong>${esc(x["state"] === "closed" ? b.closed : b.restricted)}</strong>`;
-    const text = str(x["text"]);
+    const text = nonBlank(x["text"]);
     const words = showsOriginal(lang) && text !== null ? ` · ${fillHtml(b.state, { state: `<q lang="de">${esc(text)}</q>` })}` : "";
     return `<li id="mw-b${String(k)}">${named} · ${state}${words}${mapOf(lang, x["location"])}</li>`;
   });
@@ -264,7 +261,7 @@ export type SwitchedBlock = { readonly n: number; readonly html: string };
 
 /** One standing detour's end, linked to its junction's route row when the answer places it there. */
 function standingEnd(no: unknown, name: unknown, j: AlongJunction | null): string {
-  const label = [str(no), str(name)].filter((x): x is string => x !== null).join(" ");
+  const label = [nonBlank(no), nonBlank(name)].filter((x): x is string => x !== null).join(" ");
   if (label === "") return "";
   return j === null ? nameHtml(label) : `<a class="mw-in" href="#${esc(junctionAnchor(j))}">${nameHtml(label)}</a>`;
 }
@@ -272,8 +269,8 @@ function standingEnd(no: unknown, name: unknown, j: AlongJunction | null): strin
 /** A detour the Land messages sign: its way, for whom, and the message's own words on the German page. */
 function signedDetourHtml(lang: Lang, x: Record<string, unknown>): string {
   const d = BLOCKS_COPY[lang].mw.detours;
-  const via = str(x["via"]);
-  const said = [str(x["title"]), str(x["place"])].filter((s): s is string => s !== null).join(" — ");
+  const via = nonBlank(x["via"]);
+  const said = [nonBlank(x["title"]), nonBlank(x["place"])].filter((s): s is string => s !== null).join(" — ");
   const viaHtml = via === null ? "" : ` · ${fillHtml(d.via, { via: nameHtml(via) })}`;
   const vehicles = x["vehiclesOnly"] === true ? ` · ${esc(d.vehicles)}` : "";
   const words = showsOriginal(lang) && said !== "" ? ` · <q lang="de">${esc(said)}</q>` : "";
@@ -286,7 +283,7 @@ function standingDetourHtml(lang: Lang, x: Record<string, unknown>): string {
   const a = standingEnd(x["fromNumber"], x["from"], junctionOf(x["fromJunction"]));
   const b = standingEnd(x["toNumber"], x["to"], junctionOf(x["toJunction"]));
   const between = a !== "" && b !== "" ? ` · ${fillHtml(d.between, { a, b })}` : "";
-  const dir = str(x["direction"]);
+  const dir = nonBlank(x["direction"]);
   const dirHtml = dir === null ? "" : ` · ${nameHtml(dir)}`;
   return `<li><strong>${fillHtml(d.bw, { u: nameHtml(strOr(x["uNumber"], "")) })}</strong>${between}${dirHtml}</li>`;
 }
@@ -296,7 +293,7 @@ function nearDetoursHtml(lang: Lang, near: readonly Record<string, unknown>[]): 
   if (near.length === 0) return "";
   const d = BLOCKS_COPY[lang].mw.detours;
   const rows = near.map((x) => {
-    const street = str(x["detail"]);
+    const street = nonBlank(x["detail"]);
     const nearest = street === null ? "" : `${fillHtml(d.nearest, { street: nameHtml(street) })}; `;
     return `<li>${nameHtml(strOr(x["name"], ""))} (${nearest}${esc(distanceText(lang, numOr(x["distanceM"], 0)))})${mapOf(lang, x["location"])}</li>`;
   });
@@ -315,10 +312,10 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date, switched
   const c = BLOCKS_COPY[lang].mw;
   const d = c.detours;
   const messages = partOf(r, "messages");
-  const signed = messages === null ? [] : arr(messages["detours"]);
+  const signed = messages === null ? [] : objs(messages["detours"]);
   // every standing detour is listed (prod 2026-12-15: the card stopped at 8 and only counted the rest)
-  const standing = arr(p["standing"]);
-  const near = arr(p["items"]);
+  const standing = objs(p["standing"]);
+  const near = objs(p["items"]);
   const rows = [...signed.map((x) => signedDetourHtml(lang, x)), ...standing.map((x) => standingDetourHtml(lang, x))];
   const n = rows.length + near.length;
   const credits = n === 0 ? "" : creditsFor(lang, r, familiesOf([...signed, ...standing, ...near]));
@@ -340,7 +337,7 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date, switched
 export function bordersCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const p = partOf(r, "borders");
   if (r === null || p === null || withheld(p) || failed(p)) return "";
-  const items = arr(p["items"]);
+  const items = objs(p["items"]);
   if (items.length === 0 && p["borderLand"] !== true) return "";
   const c = BLOCKS_COPY[lang].mw;
   const rows = items.map((x) => {
@@ -381,8 +378,8 @@ export function lorryWhatHtml(lang: Lang, x: Record<string, unknown>): string {
   const kind = lorryKindOf(strOr(x["kind"], "other"));
   const word = l.kind[kind];
   const value = num(x["value"]);
-  const unit = str(x["unit"]);
-  const sign = str(x["sign"]);
+  const unit = nonBlank(x["unit"]);
+  const sign = nonBlank(x["sign"]);
   let what: string;
   if (kind === "other") what = esc(sign === null ? word : `${word} ${sign}`);
   else if (value === null || unit === null) {
@@ -428,14 +425,14 @@ export function lorryCard(lang: Lang, r: BlockRead | null, order: ReadonlyMap<st
   const c = BLOCKS_COPY[lang].mw;
   const l = c.lorry;
   if (failed(p)) return cardHtml(lang, "lorry", c.cards.kind.lorry, null, freshHtml(lang, r, now), `<p class="motorway__error">${esc(l.error)}</p>`);
-  const blocks = arr(p["blocks"]);
+  const blocks = objs(p["blocks"]);
   if (blocks.length === 0) return "";
   const n = (x: number): string => numberFormat(TAGS[lang]).format(x);
   const counts = blocks.map((b) => {
     const who = nameHtml(strOr(b["publisher"], ""));
     const out: string[] = [];
     const restrictions = numOr(b["restrictions"], 0);
-    const kinds = arr(b["kinds"]).map((k) => `${esc(l.kind[lorryKindOf(strOr(k["kind"], "other"))])} ${esc(n(numOr(k["count"], 0)))}`).join(", ");
+    const kinds = objs(b["kinds"]).map((k) => `${esc(l.kind[lorryKindOf(strOr(k["kind"], "other"))])} ${esc(n(numOr(k["count"], 0)))}`).join(", ");
     if (restrictions > 0) out.push(`<li>${fillHtml(l.restrictions, { who, n: esc(n(restrictions)), kinds })}</li>`);
     const segments = numOr(b["prioritySegments"], 0);
     if (segments > 0) out.push(`<li>${fillHtml(l.priority, { who, n: esc(n(segments)), routes: esc(n(numOr(b["priorityRoutes"], 0))) })}</li>`);
@@ -456,18 +453,18 @@ export function lorryCard(lang: Lang, r: BlockRead | null, order: ReadonlyMap<st
       const at = a === null ? undefined : order.get(a.id);
       return a === null || at === undefined ? null : { a, at };
     };
-    for (const x of arr(b["items"])) {
+    for (const x of objs(b["items"])) {
       const p = placed(x["junctionFrom"]);
       if (p === null) {
         unplaced += 1;
         continue;
       }
-      const street = [str(x["street"]), str(x["municipality"])].filter((s): s is string => s !== null).join(", ");
+      const street = [nonBlank(x["street"]), nonBlank(x["municipality"])].filter((s): s is string => s !== null).join(", ");
       const what = street === "" ? lorryWhatHtml(lang, x) : `${lorryWhatHtml(lang, x)} — ${nameHtml(street)}`;
-      const hours = [showsOriginal(lang) ? str(x["days"]) : null, str(x["times"])].filter((s): s is string => s !== null).join(" ");
+      const hours = [showsOriginal(lang) ? nonBlank(x["days"]) : null, nonBlank(x["times"])].filter((s): s is string => s !== null).join(" ");
       rows.push({ at: p.at, html: lorryRowHtml(lang, placedWhere(lang, p.a, junctionOf(x["junctionTo"])), what, hours, publisher, x["location"]) });
     }
-    for (const x of arr(b["stretches"])) {
+    for (const x of objs(b["stretches"])) {
       const p = placed(x["junctionFrom"]);
       if (p === null) {
         unplaced += 1;
@@ -498,7 +495,7 @@ export function lorryCard(lang: Lang, r: BlockRead | null, order: ReadonlyMap<st
 export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const p = partOf(r, "webcams");
   if (r === null || p === null || withheld(p) || failed(p)) return "";
-  const items = arr(p["items"]);
+  const items = objs(p["items"]);
   if (items.length === 0) return "";
   const c = BLOCKS_COPY[lang].mw;
   const rows = items.map((x, k) => {
@@ -506,7 +503,7 @@ export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string 
     const at = j === null ? esc(c.parking.along) : fillHtml(c.parking.at, { junction: junctionLinkHtml(lang, j) });
     return `<li id="mw-cam${String(k)}">${nameHtml(strOr(x["label"], ""))} · ${at}${mapOf(lang, x["location"])}</li>`;
   });
-  const viewOn = str(p["viewOn"]);
+  const viewOn = nonBlank(p["viewOn"]);
   // the portal's and the control centre's own names stay as their publisher writes them (#449): never translated
   const named = (t: string): string => (showsOriginal(lang) ? esc(t) : esc(t).replace(/Verkehrsportal Hamburg|Verkehrsleitzentrale/gu, (m) => `<span translate="no">${m}</span>`));
   const link = viewOn === null ? "" : `<a href="${esc(viewOn)}" rel="noopener noreferrer nofollow">${named(c.cameras.viewOn)}</a>. `;
@@ -537,7 +534,7 @@ function stopHtml(lang: Lang, next: Record<string, unknown> | null, withinM: num
   const c = BLOCKS_COPY[lang].mw.exitWays;
   if (next === null) return `<p class="exitways__next">${esc(fill(c.noStop, { d: distanceText(lang, withinM) }))}</p>`;
   const kind = next["kind"] === "charging" ? c.charging : next["kind"] === "parking" ? c.parking : c.service;
-  const name = str(next["name"]);
+  const name = nonBlank(next["name"]);
   const ahead = numOr(next["aheadM"], 0);
   const where = ahead < 1 ? esc(c.atJunction) : esc(distanceText(lang, ahead));
   return `<p class="exitways__next"><strong>${esc(c.nextStop)}</strong>: ${esc(kind)}${name === null ? "" : ` · ${nameHtml(name)}`} · ${where}${mapOf(lang, next["at"])}</p>`;
@@ -548,10 +545,10 @@ function wayHtml(lang: Lang, w: Record<string, unknown>, live: string, aroundM: 
   const words = BLOCKS_COPY[lang].mw.messages.kinds;
   const kinds = words as Readonly<Record<string, string>>;
   const sense = w["direction"] === "neg" ? "neg" : "pos";
-  const to = isObj(w["towards"]) ? str(w["towards"]["name"]) : null;
+  const to = isObj(w["towards"]) ? nonBlank(w["towards"]["name"]) : null;
   const head = to === null ? esc(sense === "pos" ? "→" : "←") : fillHtml(c.towards, { to: nameHtml(to) });
   const id = `exit-ways-${sense}`;
-  const all = arr(w["situations"]);
+  const all = objs(w["situations"]);
   const listed = all.slice(0, EXIT_WAYS_LIST_MAX);
   const rest = all.length - listed.length;
   const events =
@@ -562,7 +559,7 @@ function wayHtml(lang: Lang, w: Record<string, unknown>, live: string, aroundM: 
         : `<ul class="exitways__list">${listed
             .map((s) => {
               const kind = strOr(s["kind"], "warning");
-              const title = str(s["title"]);
+              const title = nonBlank(s["title"]);
               const line = `<strong>${esc(kinds[kind] ?? words.other)}</strong>${title === null ? "" : ` · ${esc(title)}`}`;
               return `<li class="exitways__item exitways__item--${esc(kind)}">${line}<br><span class="exitways__pos">${esc(aheadText(lang, numOr(s["aheadM"], 0), numOr(s["distanceM"], 0)))}</span></li>`;
             })
@@ -579,7 +576,7 @@ export function exitWaysHtml(lang: Lang, r: BlockRead | null): string {
   if (r === null || !isObj(r.data)) return "";
   const d = r.data;
   const c = BLOCKS_COPY[lang].mw.exitWays;
-  const ways = arr(d["ways"]);
+  const ways = objs(d["ways"]);
   if (ways.length === 0) return "";
   const live = strOr(d["live"], "unread");
   const aroundM = numOr(d["aroundM"], 0);

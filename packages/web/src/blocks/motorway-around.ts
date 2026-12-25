@@ -32,6 +32,7 @@ import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
 import { frameOf } from "./state-map.js";
 import { eventHtml } from "./weather-words.js";
 import { showsOriginal } from "../i18n/original.js";
+import { anyText, arr, isObj, num } from "../shared/json.js";
 
 type Copy = (typeof AROUND_COPY.langs)["de"];
 const COPY = AROUND_COPY.langs as Readonly<Record<Lang, Copy>>;
@@ -130,10 +131,6 @@ export type AroundView = {
 // The answer, read
 // ---------------------------------------------------------------------------
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
 const ll = (v: unknown): LL | null => {
   if (!isObj(v)) return null;
   const lat = num(v["lat"]);
@@ -157,7 +154,7 @@ const JAM_PLACES: ReadonlySet<unknown> = new Set(["in", "behind", "other", "ahea
 /** The weather a jam lies in, by its source (the DWD's warning or the road's station); null for any other. */
 function jamWeatherOf(w: unknown): AroundJam["weather"] {
   if (!isObj(w) || (w["source"] !== "dwd" && w["source"] !== "road")) return null;
-  return { hazard: HAZARDS.has(str(w["hazard"]) ?? "") ? (w["hazard"] as Hazard) : null, source: w["source"] };
+  return { hazard: HAZARDS.has(anyText(w["hazard"]) ?? "") ? (w["hazard"] as Hazard) : null, source: w["source"] };
 }
 
 /** An item's jam as the answer states it, its junctions by `jOf`; null for an item without one. */
@@ -166,7 +163,7 @@ function aroundJamOf(v: unknown, jOf: (exitId: unknown) => number | null): Aroun
   return {
     where: JAM_PLACES.has(v["where"]) ? (v["where"] as AroundJam["where"]) : null,
     lastExit: jOf(v["lastExit"]),
-    lastRest: str(v["lastRest"]),
+    lastRest: anyText(v["lastRest"]),
     toEndM: num(v["toEndM"]),
     toEndMin: num(v["toEndMin"]),
     weather: jamWeatherOf(v["weather"]),
@@ -179,11 +176,11 @@ export function aroundJunctionsOf(list: unknown, road: string): AroundJunction[]
   const row = arr(list).find((x) => isObj(x) && x["road"] === road);
   return arr(isObj(row) ? row["exits"] : null).flatMap((x) => {
     if (!isObj(x)) return [];
-    const id = str(x["id"]);
-    const name = str(x["name"]);
+    const id = anyText(x["id"]);
+    const name = anyText(x["name"]);
     const at = ll(x);
-    const type = TYPE[str(x["kind"]) ?? ""];
-    return id === null || name === null || at === null || type === undefined ? [] : [{ id, type, no: str(x["number"]), name, ...at }];
+    const type = TYPE[anyText(x["kind"]) ?? ""];
+    return id === null || name === null || at === null || type === undefined ? [] : [{ id, type, no: anyText(x["number"]), name, ...at }];
   });
 }
 
@@ -223,21 +220,21 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
       ? { dir: tripSense, end: tripEnd, jams: num(tripV["jams"]) ?? 0, delayS: num(tripV["delayS"]) ?? 0 }
       : null;
   const otherV = data["other"];
-  const otherRoad = isObj(otherV) ? str(otherV["road"]) : null;
+  const otherRoad = isObj(otherV) ? anyText(otherV["road"]) : null;
   const otherM = isObj(otherV) ? num(otherV["distanceM"]) : null;
   const lampV = isObj(data["lamp"]) ? data["lamp"] : {};
   const lampOf = (v: unknown): "red" | "amber" | "green" => (v === "red" || v === "amber" ? v : "green");
   const items: AroundItem[] = arr(data["items"]).flatMap((x) => {
     if (!isObj(x)) return [];
-    const named = str(x["kind"]) ?? "";
+    const named = anyText(x["kind"]) ?? "";
     const kind = KIND_OF_API[named] ?? (named === "weather" ? "" : named);
     const loc = ll(x["location"]);
     const metres = num(x["distanceM"]);
     if (!KINDS.has(kind) || loc === null || metres === null) return [];
     // a word of ViaFrei's own (API 2.22) only says the kind again, which the page says itself
-    const name = x["nameBy"] === "viafrei" ? null : str(x["name"]);
+    const name = x["nameBy"] === "viafrei" ? null : anyText(x["name"]);
     const side = x["side"] === "pos" || x["side"] === "neg" ? x["side"] : null;
-    return [{ kind: kind as AroundItemKind, id: str(x["id"]), along: num(x["along"]), name, metres, side, j: jOf(x["exitId"]), ...loc, situation: isObj(x["situation"]) ? (x["situation"] as unknown as Situation) : null, jam: aroundJamOf(x["jam"], jOf) }];
+    return [{ kind: kind as AroundItemKind, id: anyText(x["id"]), along: num(x["along"]), name, metres, side, j: jOf(x["exitId"]), ...loc, situation: isObj(x["situation"]) ? (x["situation"] as unknown as Situation) : null, jam: aroundJamOf(x["jam"], jOf) }];
   });
   const counts = new Map<string, number>();
   // by the filter's kinds, as the count line's `<data>` names them (the API's `closure` is the filter's `closures`)
@@ -251,14 +248,14 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
   const place = isObj(data["place"]) ? data["place"] : {};
   const shields = [...arr(data["crossings"]), ...arr(data["related"])].flatMap((x) => {
     if (!isObj(x)) return [];
-    const r = str(x["road"]);
+    const r = anyText(x["road"]);
     const j = jOf(x["exitId"]);
     const o = isObj(x["otherExit"]) ? x["otherExit"] : null;
-    const name = o === null ? null : str(o["name"]);
+    const name = o === null ? null : anyText(o["name"]);
     if (r === null || j === null) return [];
-    const lamp = LAMP3[str(x["lamp"]) ?? ""] ?? "grey";
+    const lamp = LAMP3[anyText(x["lamp"]) ?? ""] ?? "grey";
     // the other road's page there, by the segment its own junction list writes (the type word is not part of it)
-    return [{ road: r, j, segment: name === null ? null : exitSlug({ no: str(o?.["number"]) ?? null, name: typedJunction(name)?.name ?? name }), lamp, asOf: x["lampStale"] === true }];
+    return [{ road: r, j, segment: name === null ? null : exitSlug({ no: anyText(o?.["number"]) ?? null, name: typedJunction(name)?.name ?? name }), lamp, asOf: x["lampStale"] === true }];
   });
   const map = isObj(data["map"]) ? data["map"] : {};
   const fr = isObj(map["frame"]) ? map["frame"] : {};
@@ -275,7 +272,7 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
       : {
           towns: arr(cx["towns"]).flatMap((t) => {
             const q = pt(t);
-            const name = isObj(t) ? str(t["name"]) : null;
+            const name = isObj(t) ? anyText(t["name"]) : null;
             return q === null || name === null ? [] : [{ name, ...q, pop: (isObj(t) ? num(t["pop"]) : null) ?? 0 }];
           }),
           network: new Map(arr(cx["network"]).flatMap((n) => (isObj(n) && typeof n["road"] === "string" ? [[n["road"], arr(n["chains"]).map(pts)] as const] : []))),

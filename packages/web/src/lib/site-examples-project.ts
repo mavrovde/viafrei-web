@@ -12,6 +12,7 @@
 import { sourceCredit } from "../site/source-list.js";
 import { datedCredit } from "../site/attribution-year.js";
 import type { AskKey, AskProjection } from "./ask.js";
+import { num, objOf, objs, str } from "../shared/json.js";
 
 /** The site's own example keys (the home, the business, developers and examples pages). */
 export type SiteExampleKey = Extract<AskKey, "roads" | "lorryPark" | "hydrogen" | "weatherLand" | "transit" | "charging" | "parking">;
@@ -22,19 +23,15 @@ type Body = Omit<AskProjection, "asOf" | "attribution" | "sources" | "notes" | "
 /** "51.340, 12.370": how a tool names a point it was asked by coordinate. */
 const COORDINATE = /^-?\d{1,3}(?:\.\d+)?,\s*-?\d{1,3}(?:\.\d+)?$/u;
 
-const obj = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 const iso = (v: unknown): string | null => {
   const s = str(v);
   return s !== null && !Number.isNaN(Date.parse(s)) ? new Date(s).toISOString() : null;
 };
-const rows = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.map(obj).filter((e): e is Record<string, unknown> => e !== null) : []);
 
 function roads(s: Record<string, unknown>): Body | null {
-  const first = obj(rows(s["byRoad"])[0]);
+  const first = objOf(objs(s["byRoad"])[0]);
   const road = str(first?.["road"]);
-  const c = obj(first?.["counts"]);
+  const c = objOf(first?.["counts"]);
   const jams = num(c?.["jams"]);
   const closures = num(c?.["closures"]);
   const works = num(c?.["roadworks"]);
@@ -42,7 +39,7 @@ function roads(s: Record<string, unknown>): Body | null {
   const values = { jams, closures, works };
   if (jams === 0) return { variant: "clear", values, names: { road } };
   // the jam with the longest delay, when the data gives one
-  const jamEvents = rows(s["events"]).filter((e) => e["kind"] === "jam" && num(e["delayMinutes"]) !== null);
+  const jamEvents = objs(s["events"]).filter((e) => e["kind"] === "jam" && num(e["delayMinutes"]) !== null);
   jamEvents.sort((a, b) => (num(b["delayMinutes"]) ?? 0) - (num(a["delayMinutes"]) ?? 0));
   const worst = jamEvents[0];
   const delay = worst === undefined ? null : num(worst["delayMinutes"]);
@@ -63,7 +60,7 @@ function lorryPark(s: Record<string, unknown>): Body | null {
 function hydrogen(s: Record<string, unknown>): Body | null {
   const km = num(s["radiusKm"]);
   if (km === null || !Array.isArray(s["stations"])) return null;
-  const first = obj(s["stations"][0]);
+  const first = objOf(s["stations"][0]);
   if (first === null) return { variant: "none", values: { km }, names: {} };
   const name = str(first["name"]);
   const address = str(first["addressText"]);
@@ -73,7 +70,7 @@ function hydrogen(s: Record<string, unknown>): Body | null {
 }
 
 function transit(s: Record<string, unknown>): Body | null {
-  const region = str(obj(s["region"])?.["name"]);
+  const region = str(objOf(s["region"])?.["name"]);
   const share = num(s["lateShare"]);
   const late = num(s["tripsLate"]);
   const trips = num(s["tripsObserved"]);
@@ -87,14 +84,14 @@ function transit(s: Record<string, unknown>): Body | null {
 
 /** A charging site's status (viafrei-mcp `status {free, occupied, total, observedAt, stale}`); a stale one is said as unknown, never as free. */
 function chargingStatus(x: Record<string, unknown>): { fresh: boolean; free: number | null; occupied: number | null; total: number | null } {
-  const st = obj(x["status"]);
+  const st = objOf(x["status"]);
   if (st !== null) return { fresh: st["stale"] !== true && iso(st["observedAt"]) !== null, free: num(st["free"]), occupied: num(st["occupied"]), total: num(st["total"]) };
-  const av = obj(x["availability"]);
+  const av = objOf(x["availability"]);
   return { fresh: iso(x["statusAsOf"]) !== null, free: num(av?.["available"]), occupied: num(av?.["occupied"]), total: num(av?.["total"]) };
 }
 
 function charging(s: Record<string, unknown>): Body | null {
-  const sites = rows(s["sites"]);
+  const sites = objs(s["sites"]);
   const place = str(s["place"])?.replace(/\s*\(\d{8}\)\s*$/u, "") ?? null;
   if (place === null) return null;
   if (sites.length === 0) return { variant: "none", values: {}, names: { place } };
@@ -104,7 +101,7 @@ function charging(s: Record<string, unknown>): Body | null {
     return st.fresh && (st.free ?? 0) + (st.occupied ?? 0) > 0;
   });
   const pick = live ?? sites[0]!;
-  const a = obj(pick["address"]);
+  const a = objOf(pick["address"]);
   const street = [str(a?.["street"]), str(a?.["houseNumber"]) ?? str(a?.["number"])].filter((x): x is string => x !== null).join(" ");
   const city = str(a?.["city"]);
   const kw = num(pick["maxPowerKw"]);
@@ -130,7 +127,7 @@ function hasOccupancyReadings(s: Record<string, unknown>, fac: readonly Record<s
 function parking(s: Record<string, unknown>): Body | null {
   const place = str(s["place"]);
   if (place === null) return null;
-  const fac = rows(s["facilities"]);
+  const fac = objs(s["facilities"]);
   const withFree = fac.filter((f) => num(f["spacesFree"]) !== null && f["occupancyStale"] !== true);
   const first = withFree[0];
   // #864: "no car park reports free spaces" only where readings exist; where nothing publishes one, the sentence says so
@@ -148,7 +145,7 @@ function weather(s: Record<string, unknown>): Body | null {
   if (s["available"] !== true || s["degraded"] === true) return null;
   const hours = num(s["lookaheadHours"]);
   if (hours === null || !Array.isArray(s["warnings"])) return null;
-  const warnings = rows(s["warnings"]);
+  const warnings = objs(s["warnings"]);
   if (warnings.length === 0) return { variant: "none", values: { hours }, names: {} };
   const level = num(s["highestLevel"]);
   const event = str(warnings[0]?.["event"]);
@@ -203,8 +200,8 @@ function refusal(key: SiteExampleKey, s: Record<string, unknown>, m: Record<stri
 
 /** Whether an answer may never be a site answer, and why (asked first by the store; `projectSiteExample` applies it too). */
 export function siteExampleRefusal(key: SiteExampleKey, structured: unknown, meta: unknown): SiteExampleRefusal | null {
-  const s = obj(structured);
-  return s === null ? null : refusal(key, s, obj(meta));
+  const s = objOf(structured);
+  return s === null ? null : refusal(key, s, objOf(meta));
 }
 
 /**
@@ -232,10 +229,10 @@ const notesOf = (texts: readonly (string | null)[]): Pick<AskProjection, "notes"
 };
 
 export function projectSiteExample(key: SiteExampleKey, structured: unknown, meta: unknown): AskProjection | null {
-  const s = obj(structured);
+  const s = objOf(structured);
   if (s === null) return null;
   const asOf = iso(s["asOf"]);
-  const m = obj(meta);
+  const m = objOf(meta);
   const attribution = str(m?.["attribution"]) ?? str(s["attribution"]);
   if (asOf === null || attribution === null) return null;
   const p = BY_KEY[key](s);

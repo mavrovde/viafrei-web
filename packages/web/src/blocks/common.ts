@@ -14,6 +14,7 @@ import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { apiLangFor } from "../api/client.js";
+import { arr, isObj } from "../shared/json.js";
 
 /** An instant's Europe/Berlin calendar day, `YYYY-MM-DD`. */
 export function berlinDayOf(at: Date): string {
@@ -37,13 +38,11 @@ export function speedRowsOn<T>(rows: readonly T[], now: Date): T[] {
 /** One read of an API answer: its data, its meta, and how long the site's cache has held it (stale = kept past its life). */
 export type BlockRead = { readonly data: unknown; readonly meta: NowMeta; readonly heldMs: number; readonly stale: boolean };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** A source's name as the site prints it: the one its credit line gives, never the API's `publisher` (a dataset title for our own use). */
 export const sourceNameOf = (a: Attribution): string => shortSource(a.text) || a.text;
 
 type Row = Readonly<Record<string, unknown>>;
-const listOf = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 
 /** The lists whose readings are always one feed of their own, with its own line in the register: a reading of such a row owes it by name. */
 const READINGS_OF: ReadonlyMap<unknown, string> = new Map([["park_trucklounge_static", "park_trucklounge_dyn"]]);
@@ -60,7 +59,7 @@ function reportFamily(x: Row): unknown {
  */
 export function familiesOfRow(x: Row): readonly string[] {
   const report = reportFamily(x);
-  return [...new Set([x["sourceFamily"], ...listOf(x["alsoFamilies"]), ...listOf(x["alsoFrom"]), ...listOf(x["alsoSourceFamilies"]), report])].filter((f): f is string => typeof f === "string" && f !== "");
+  return [...new Set([x["sourceFamily"], ...arr(x["alsoFamilies"]), ...arr(x["alsoFrom"]), ...arr(x["alsoSourceFamilies"]), report])].filter((f): f is string => typeof f === "string" && f !== "");
 }
 
 /** The domains whose sources may state a row's live part without the row naming them (no `alsoFamilies`, no `occupancy.sourceFamily`); null: none. */
@@ -79,7 +78,7 @@ export function creditedFamilies(r: BlockRead, rows: readonly unknown[]): Readon
   const out = new Set(shown.flatMap(familiesOfRow));
   const domains = new Set(shown.flatMap((x) => unnamedLive(x) ?? []));
   if (domains.size === 0) return out;
-  const named = new Set(listOf(r.data).filter(isObj).flatMap(familiesOfRow));
+  const named = new Set(arr(r.data).filter(isObj).flatMap(familiesOfRow));
   // a share-alike line of its own is owed only by the rows of a database under the same licence (its feed of readings)
   const owed = new Set(shown.filter((x) => unnamedLive(x) !== null).map((x) => r.meta.attribution.find((a) => a.family === x["sourceFamily"] && a.shareAlike)?.licence));
   for (const a of r.meta.attribution) if (domains.has(a.domain) && (!a.shareAlike || owed.has(a.licence)) && !named.has(a.family)) out.add(a.family);
@@ -121,7 +120,7 @@ export function blockReadOf(answer: CachedAnswer<unknown>): BlockRead | null {
  * its sentence tells them apart, and any other sentence claims nothing.
  */
 const NOT_ANSWERED = /^The entries of these sources may be missing\b/u;
-const partials = (r: BlockRead): readonly Readonly<Record<string, unknown>>[] => listOf(r.meta.warnings).filter(isObj).filter((w) => w["code"] === "partial");
+const partials = (r: BlockRead): readonly Readonly<Record<string, unknown>>[] => arr(r.meta.warnings).filter(isObj).filter((w) => w["code"] === "partial");
 
 /**
  * Whether an answer may lack the entries of a source that did not answer: the road status names them (`missingSources`),
@@ -129,14 +128,14 @@ const partials = (r: BlockRead): readonly Readonly<Record<string, unknown>>[] =>
  */
 export function lacksSources(r: BlockRead): boolean {
   const status = isObj(r.data) && isObj(r.data["roadStatus"]) ? r.data["roadStatus"] : {};
-  return listOf(status["missingSources"]).length > 0 || partials(r).some((w) => typeof w["detail"] === "string" && NOT_ANSWERED.test(w["detail"]));
+  return arr(status["missingSources"]).length > 0 || partials(r).some((w) => typeof w["detail"] === "string" && NOT_ANSWERED.test(w["detail"]));
 }
 
 /**
  * Whether an answer leaves a source out for whatever reason, its licence among them (`gap.partial`): the warning
  * `partial`, or `withheld`, the code of its own for the licence from viafrei-api 2.25.0 on.
  */
-export const leavesOut = (r: BlockRead): boolean => partials(r).length > 0 || listOf(r.meta.warnings).some((w) => isObj(w) && w["code"] === "withheld");
+export const leavesOut = (r: BlockRead): boolean => partials(r).length > 0 || arr(r.meta.warnings).some((w) => isObj(w) && w["code"] === "withheld");
 
 /**
  * The instant the API read what the answer says: its body may be written minutes later over a read it keeps. An entry of

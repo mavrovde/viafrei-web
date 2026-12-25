@@ -32,6 +32,7 @@ import { logFragmentFailure } from "./log.js";
 import { readDeadline } from "./read-deadline.js";
 import { SETTINGS } from "./settings.js";
 import { processEnv, type Env } from "./process-env.js";
+import { num } from "../shared/json.js";
 
 /** Under the island's 2 s, with the API's own deadline inside it. */
 export const SPOT_TIMEOUT_MS = SETTINGS.spotTimeoutMs;
@@ -44,7 +45,6 @@ type SpotOptions = { readonly baseUrl: string | undefined; readonly timeoutMs?: 
 
 const HEADERS = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } as const;
 const none = (status = 204): Response => new Response(null, { status, headers: { ...HEADERS } });
-const num = (x: unknown): number | null => (typeof x === "number" && Number.isFinite(x) ? x : null);
 
 /** C3: a person's fetch from this origin's page, and no class nginx gave a robot. */
 function spotAsks(req: Request): boolean {

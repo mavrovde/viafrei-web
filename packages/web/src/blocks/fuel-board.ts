@@ -40,6 +40,7 @@ import { isPlaceSlug, placePath } from "../site/places.js";
 import type { Lang } from "../site/pages.js";
 import { entryLinkHtml } from "../site/source-entry.js";
 import { rulingLinesOf } from "./place-fuel.js";
+import { isInstant, isObj } from "../shared/json.js";
 
 export const FUEL_BOARD_PATH = "/v1/fuel/board" as const;
 /** The answer's bound on each Land's stations (`FuelBoardLand.stations`, maxItems 3): the note states it. */
@@ -109,10 +110,8 @@ export type FuelBoard = {
 // The answer's shape
 // ---------------------------------------------------------------------------
 
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const strOrNull = (x: unknown): x is string | null => x === null || typeof x === "string";
 const count = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 0;
-const instant = (x: unknown): x is string => typeof x === "string" && !Number.isNaN(Date.parse(x));
 const PRICE = /^\d{1,2}\.\d{1,3}$/u;
 const priceOrNull = (x: unknown): x is string | null => x === null || (typeof x === "string" && PRICE.test(x));
 
@@ -129,7 +128,7 @@ function stationOf(x: unknown): BoardStation | null {
   if (!words.every((k) => strOrNull(x[k]))) return null;
   const town = townOf(x["town"]);
   const p = x["prices"];
-  if (town === undefined || !isObj(p) || !GRADES.every((g) => priceOrNull(p[g])) || !instant(x["observedAt"]) || typeof x["current"] !== "boolean") return null;
+  if (town === undefined || !isObj(p) || !GRADES.every((g) => priceOrNull(p[g])) || !isInstant(x["observedAt"]) || typeof x["current"] !== "boolean") return null;
   return {
     brand: x["brand"] as string | null,
     name: x["name"] as string | null,
@@ -154,7 +153,7 @@ function landOf(x: unknown): BoardLand | null {
 const CHEAPEST_WORDS = ["stationName", "brand", "street", "houseNo", "postcode", "city", "land"] as const;
 function cheapestOf(x: unknown): SummaryCheapest | null | undefined {
   if (x === null) return null;
-  if (!isObj(x) || typeof x["price"] !== "string" || !PRICE.test(x["price"]) || !CHEAPEST_WORDS.every((k) => strOrNull(x[k])) || !instant(x["observedAt"])) return undefined;
+  if (!isObj(x) || typeof x["price"] !== "string" || !PRICE.test(x["price"]) || !CHEAPEST_WORDS.every((k) => strOrNull(x[k])) || !isInstant(x["observedAt"])) return undefined;
   const town = townOf(x["town"]);
   const w = (k: (typeof CHEAPEST_WORDS)[number]): string | null => x[k] as string | null;
   return town === undefined
@@ -167,7 +166,7 @@ function sampleSpanOf(x: Record<string, unknown>): { readonly from: string | nul
   const from = x["sampleFrom"];
   const to = x["sampleTo"];
   if (from === null && to === null) return { from: null, to: null };
-  return instant(from) && instant(to) ? { from, to } : undefined;
+  return isInstant(from) && isInstant(to) ? { from, to } : undefined;
 }
 
 function summaryOf(x: unknown): BoardSummary | null | undefined {
@@ -177,7 +176,7 @@ function summaryOf(x: unknown): BoardSummary | null | undefined {
   if (sample === undefined) return undefined;
   const grades: SummaryGrade[] = [];
   for (const g of x["grades"]) {
-    if (!isObj(g) || !isGrade(g["grade"]) || !priceOrNull(g["median"]) || typeof g["label"] !== "string" || typeof g["unit"] !== "string" || !(g["newestPriceAt"] === null || instant(g["newestPriceAt"]))) return undefined;
+    if (!isObj(g) || !isGrade(g["grade"]) || !priceOrNull(g["median"]) || typeof g["label"] !== "string" || typeof g["unit"] !== "string" || !(g["newestPriceAt"] === null || isInstant(g["newestPriceAt"]))) return undefined;
     const cheapest = cheapestOf(g["cheapest"]);
     if (cheapest === undefined) return undefined;
     grades.push({ grade: g["grade"], label: g["label"], unit: g["unit"], cheapest, median: g["median"], newestPriceAt: g["newestPriceAt"] });

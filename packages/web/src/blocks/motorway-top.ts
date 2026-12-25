@@ -17,6 +17,7 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { phonePage } from "../lib/card-rows.js";
+import { isCount, isObj } from "../shared/json.js";
 
 /** How many motorways the home lists, on every screen (web#123 § 4, owner redesign 2026-12-06: was five on a phone and ten in
  * the desktop's heat strip); the rest are one click away in the Autobahn directory, the block's own call to every motorway. */
@@ -28,12 +29,10 @@ type MotorwayTopRow = { readonly road: string; readonly counts: MotorwayCounts; 
 export type BlockState = "ok" | "empty" | "stale" | "unavailable" | "error";
 export type BlockHtml = { readonly html: string; readonly state: BlockState };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const count = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0;
 function countsOf(v: unknown): MotorwayCounts | null {
   if (!isObj(v)) return null;
   const { closures, jams, warnings, roadworks } = v;
-  return count(closures) && count(jams) && count(warnings) && count(roadworks) ? { closures, jams, warnings, roadworks } : null;
+  return isCount(closures) && isCount(jams) && isCount(warnings) && isCount(roadworks) ? { closures, jams, warnings, roadworks } : null;
 }
 const endsOf = (v: unknown): MotorwayTopRow["ends"] => (isObj(v) && typeof v["from"] === "string" && typeof v["to"] === "string" && v["from"] !== "" && v["to"] !== "" ? { from: v["from"], to: v["to"] } : null);
 
@@ -77,7 +76,7 @@ export function topChips(lang: Lang, n: MotorwayCounts, delayS: number | null): 
 export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   const c = BLOCKS_COPY[lang].motorwayTop;
   const open = `<section class="motorway-top" id="motorway-top" aria-labelledby="motorway-top-t"><h2 class="motorway-top__h" id="motorway-top-t">${esc(c.head)}</h2>`;
-  // the catalogue of every motorway, the site's own register's count, in every state of the block
+  // the catalogue of every motorway, the site's own register's isCount, in every state of the block
   const all = `<p class="motorway-top__cta"><a class="btn btn--primary" href="${esc(pathFor("motorways", lang))}">${esc(fill(c.cta, { n: MOTORWAY_REGISTER.length }))} →</a></p>`;
   const note = (text: string, state: BlockState): BlockHtml => ({ html: `${open}<p class="motorway__note">${esc(text)}</p>${all}</section>`, state });
   if (r === null) return note(c.liveError, "error");

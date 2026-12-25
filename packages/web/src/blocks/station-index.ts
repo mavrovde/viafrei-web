@@ -20,6 +20,7 @@ import { contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import { readHeldCatalogue } from "./site-search.js";
+import { isObj, nonEmpty } from "../shared/json.js";
 
 /** The catalogue's first list: the stations of these categories, by Land (today's `STATION_INDEX_LARGEST_MAX_CATEGORY`). */
 const STATION_INDEX_LARGEST_MAX_CATEGORY = 3;
@@ -39,27 +40,25 @@ type IndexStation = {
 /** What the person asked: a search (`q`, already cleaned), one Land's list (`land`, its key), or neither. */
 export type IndexQuery = { readonly q: string; readonly land: string | null };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 
 /** The catalogue's stations (an entry without its slug or name is no station); null when the answer is no catalogue. */
 export function indexStationsOf(data: unknown): readonly IndexStation[] | null {
   if (!isObj(data) || !Array.isArray(data["items"])) return null;
   return data["items"].filter(isObj).flatMap((x): IndexStation[] => {
-    const slug = str(x["slug"]);
-    const name = str(x["name"]);
+    const slug = nonEmpty(x["slug"]);
+    const name = nonEmpty(x["name"]);
     if (slug === null || name === null) return [];
-    const ags = str(x["municipalityCode"]);
+    const ags = nonEmpty(x["municipalityCode"]);
     const category = x["category"];
     return [
       {
         slug,
         name,
-        town: str(x["town"]),
+        town: nonEmpty(x["town"]),
         category: typeof category === "number" && Number.isInteger(category) ? category : null,
         landKey: ags?.slice(0, 2) ?? "",
-        land: str(x["land"]),
-        family: str(x["sourceFamily"]),
+        land: nonEmpty(x["land"]),
+        family: nonEmpty(x["sourceFamily"]),
         osm: namesOsm(x["odblDatabases"]),
       },
     ];

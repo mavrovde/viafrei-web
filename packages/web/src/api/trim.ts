@@ -16,6 +16,7 @@
  */
 import type { ApiEnvelope, ApiGetPath } from "./client.js";
 import { NEW_PLACE_CARDS, PLACE_CARD_PATHS, PLACE_CARDS_PATH, type PlaceCardKey } from "./place-cards.js";
+import { isObj } from "../shared/json.js";
 
 /** How many stations the slippery look-ahead reads (today's `ROAD_FORECAST_READ`): the place card's, and all that is kept. */
 export const ROAD_FORECAST_READ = 2;
@@ -27,7 +28,6 @@ const UNREAD_DATA: Readonly<Partial<Record<ApiGetPath, readonly string[]>>> = {
   "/v1/states/{state}/road-conditions": ["sight"],
 };
 
-const isObj = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
 const without = (o: Readonly<Record<string, unknown>>, keys: readonly string[]): Record<string, unknown> => {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(o)) if (!keys.includes(k)) out[k] = v;

@@ -12,13 +12,10 @@ import type { Lang } from "../site/pages.js";
 import { berlinWhen } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { ORIGINAL_LANG } from "../i18n/original.js";
+import { isObj, num, objs, oneLine } from "../shared/json.js";
 
 type Obj = Readonly<Record<string, unknown>>;
-const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.replace(/\s+/gu, " ").trim() : null);
 const at = (v: unknown): Date | null => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? new Date(v) : null);
-const objs = (v: unknown): readonly Obj[] => (Array.isArray(v) ? v.filter(isObj) : []);
 
 type Amount = { readonly amount: number; readonly currency: string; readonly tax: string };
 type OwnText = { readonly text: string; readonly lang: string };
@@ -40,12 +37,12 @@ export type Prices = { readonly perKwh: Amount | null; readonly perMinute: Amoun
 
 function amountOf(v: unknown): Amount | null {
   const amount = isObj(v) ? num(v["amount"]) : null;
-  const currency = isObj(v) ? str(v["currency"]) : null;
-  return !isObj(v) || amount === null || currency === null ? null : { amount, currency, tax: str(v["tax"]) ?? "" };
+  const currency = isObj(v) ? oneLine(v["currency"]) : null;
+  return !isObj(v) || amount === null || currency === null ? null : { amount, currency, tax: oneLine(v["tax"]) ?? "" };
 }
 
 const ownText = (v: Obj): OwnText | null => {
-  const [text, lang] = [str(v["text"]), str(v["language"])];
+  const [text, lang] = [oneLine(v["text"]), oneLine(v["language"])];
   return text === null || lang === null ? null : { text, lang };
 };
 
@@ -54,9 +51,9 @@ function timeFeeOf(v: Obj): TimeFee | null {
   if (perMinute === null) return null;
   const t = v["textTranslation"];
   return {
-    perMinute, cap: num(v["capAmount"]), from: num(v["fromMinute"]), to: num(v["toMinute"]), countsFrom: str(v["countsFrom"]) ?? "",
+    perMinute, cap: num(v["capAmount"]), from: num(v["fromMinute"]), to: num(v["toMinute"]), countsFrom: oneLine(v["countsFrom"]) ?? "",
     hours: objs(v["hours"]).flatMap((h) => {
-      const [from, to] = [str(h["from"]), str(h["to"])];
+      const [from, to] = [oneLine(h["from"]), oneLine(h["to"])];
       return from === null || to === null ? [] : [{ from, to, days: Array.isArray(h["days"]) ? h["days"].filter((d): d is string => typeof d === "string") : [], utc: h["zone"] === "utc" }];
     }),
     validFrom: at(v["validFrom"]), validUntil: at(v["validUntil"]),

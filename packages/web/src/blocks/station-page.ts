@@ -47,11 +47,8 @@ import { isStationSlug, stationPath } from "../site/stations.js";
 import { calendarDay } from "../lib/dates.js";
 import { SETTINGS } from "../lib/settings.js";
 import { showsOriginal } from "../i18n/original.js";
+import { arr, int, isObj, num, str } from "../shared/json.js";
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const int = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) ? v : null);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 
 /** The board's rows asked (`WEB_STATION_BOARD_ROWS`): the API's most, the hour's window whole, so its fold holds every row it counts. */
 export const STATION_BOARD_ROWS = SETTINGS.stationBoardRows;
@@ -113,7 +110,6 @@ export const STATION_NEIGHBOURS = SETTINGS.stationNeighbours;
 const STATION_JUNCTIONS = 12;
 
 const nameHtml = (s: string): string => `<span translate="no">${esc(s)}</span>`;
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 export type AroundItem = { readonly kind: StationPoiKind; readonly name: string; readonly street: string | null; readonly houseNo: string | null; readonly metres: number; readonly lat: number | null; readonly lon: number | null; readonly family: string | null };
 /** The places of the nearby answer's needs within `STATION_AROUND_M`, by kind, nearest first, at most so many a kind. */

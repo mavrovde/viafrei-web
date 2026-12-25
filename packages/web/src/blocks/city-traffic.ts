@@ -13,9 +13,10 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, leavesOut, type BlockRead } from "./common.js";
-import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, isObj, joined, lineHtml, nameHtml, noteHtml, num, objs, radiusText, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
+import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, joined, lineHtml, nameHtml, noteHtml, radiusText, rowsHtml, whereHtml, wordOf, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isObj, num, objs, str } from "../shared/json.js";
 
 /** The catalogue's word of each state, for a publisher's word it does not hold ("unknown" has its own). */
 const LEVEL_WORD: Readonly<Record<string, string>> = { free: "fließender Verkehr", heavy: "dichter Verkehr", congested: "zäher Verkehr", standstill: "gestauter Verkehr" };

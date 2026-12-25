@@ -40,6 +40,7 @@ import { lorryReportRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 import { cappedBody } from "./capped-body.js";
 import { SITE_ORIGIN } from "../site/endpoints.js";
 import { TERMS } from "../site/terms.js";
+import { isObj } from "../shared/json.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
@@ -136,7 +137,6 @@ async function fieldsOf(req: Request): Promise<Fields | null> {
   }
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** A reading that says something: a free count, a percentage or a state (an empty reading is no figure, never a zero). */
 const hasFigure = (o: unknown): boolean => isObj(o) && ((typeof o["free"] === "number" && Number.isFinite(o["free"])) || (typeof o["percent"] === "number" && Number.isFinite(o["percent"])) || (typeof o["state"] === "string" && o["state"] !== ""));

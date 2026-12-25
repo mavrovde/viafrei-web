@@ -14,15 +14,11 @@ import { creditLinesFor } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
+import { arr, isObj, num, str } from "../shared/json.js";
 
 /** The most stations the block lists, nearest first (0.11.7's `SHARING_CARD_ROWS`). */
 export const SHARING_SHOWN = SETTINGS.sharingShown;
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const familiesOf = (v: unknown): readonly string[] => arr(v).flatMap((f) => (str(f) === null ? [] : [str(f) ?? ""]));
 

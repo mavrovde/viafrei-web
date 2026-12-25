@@ -12,12 +12,9 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { clock, departureWhenHtml, lineBadge, type Departure } from "./departures.js";
 import { distanceText } from "./place-fuel.js";
 import { boardHref, NO_FILTER, type BoardFilter } from "./station-board-filter.js";
+import { arr, int, isObj, str } from "../shared/json.js";
 
 type Row = Readonly<Record<string, unknown>>;
-const isObj = (v: unknown): v is Row => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const int = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) ? v : null);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 
 /** How many departures stand in the first block (today's `STATION_FIRST_DEPARTURES`). */
 export const STATION_FIRST_DEPARTURES = 3;

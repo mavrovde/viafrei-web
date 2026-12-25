@@ -18,6 +18,7 @@ import { pathFor, type Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
 import { BLOCKS_COPY } from "./copy.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isObj } from "../shared/json.js";
 
 /** The match's family, as the API credits it. */
 export const OSM_STATION_FAMILY = "osm_underground_stations";
@@ -55,12 +56,11 @@ export function linkedStationSlugs(lang: Lang, html: string): readonly string[] 
   return out;
 }
 
-const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** The slugs of the catalogue's entries the OpenStreetMap match alone decided (their `odblDatabases` name it). */
 export function osmDecidedSlugsOf(data: unknown): ReadonlySet<string> {
-  const items = isRec(data) && Array.isArray(data["items"]) ? (data["items"] as unknown[]) : [];
-  return new Set(items.flatMap((x) => (isRec(x) && typeof x["slug"] === "string" && namesOsm(x["odblDatabases"]) ? [x["slug"]] : [])));
+  const items = isObj(data) && Array.isArray(data["items"]) ? (data["items"] as unknown[]) : [];
+  return new Set(items.flatMap((x) => (isObj(x) && typeof x["slug"] === "string" && namesOsm(x["odblDatabases"]) ? [x["slug"]] : [])));
 }
 
 /**

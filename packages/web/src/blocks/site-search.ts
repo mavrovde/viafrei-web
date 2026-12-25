@@ -47,6 +47,7 @@ import { heapShareBytes } from "../lib/heap-budget.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangOf } from "../api/client.js";
 import { PLACE_KEY_SCOPE, signedAsk } from "../lib/fragment-ask.js";
+import { arr, isObj, num, str } from "../shared/json.js";
 
 /** The searched kinds, in the order a tie is broken by (`lib/site-search.ts` `SEARCHED_KINDS`). */
 export const API_SEARCH_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
@@ -111,10 +112,6 @@ type ApiSearchAnswer = {
   readonly credits: string;
 };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 const LATE: unique symbol = Symbol("late");
 /** `p`, or `LATE` when it has not settled within `ms` (or failed); the timer never holds the process. */
